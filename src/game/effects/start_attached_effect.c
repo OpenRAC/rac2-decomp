@@ -8,9 +8,9 @@
    only has an opaque search view of it. g_weapon_mods_owned is reached by an unsplit lui/addiu pair. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "game/hero.h"
 
 /* Declarations */
-extern s32 part_find_effect_slot_by_object(void *object);
 extern unsigned char g_weapon_mods_owned[] MACRO_ADDR;
 extern EffectParamsEntry g_effect_params_table[2][119];
 /* The matched slot consumer reads +0x0C as phase; creation clears its bits. */

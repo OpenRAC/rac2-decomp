@@ -8,16 +8,10 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "structs/collision.h"
+#include "game/collision.h"
 
-extern void gravity_get_up_direction(void *, void *, int);
-extern void mat_align_to_down_dir(void *, void *, int);
-extern float coll_get_ground_distance_below(void *, int, int);
-extern void gravity_offset_object_position(void *, void *, void *, float);
-extern float gravity_get_center_distance(void *);
-extern int CollLine(void *, void *, int, void *, int);
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
-extern int coll_test_point(void *, int, void *, float);
 extern CollisionHit g_collision_hit;
 /* Steps motion under a position-dependent gravity direction and answers collisions; returns motion flags. */
 /* Steps motion under a position-dependent gravity direction and answers collisions; returns motion flags. */

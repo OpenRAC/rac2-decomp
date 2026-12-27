@@ -7,10 +7,10 @@ extern char g_ship_saved_euler[] __attribute__((aligned(16))) MACRO_ADDR;
 extern char g_ship_record_position[] __attribute__((aligned(16))) MACRO_ADDR;
 
 /* Starts a ship transition: saves the position and orientation and sets its timer, scaled to 50 Hz. */
-void ship_start_transition_pal(char *position, char *euler, int frames)
+void ship_start_transition_pal(char *position, char *matrix, int frames)
 {
     g_ship_state = 1;
     g_ship_transition_timer = PAL_FRAMES(frames);
-    qcopy(g_ship_saved_euler, euler);
+    qcopy(g_ship_saved_euler, matrix);
     qcopy(g_ship_record_position, position);
 }

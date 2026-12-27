@@ -1,23 +1,22 @@
 #include "common.h"
+#include "structs/water_pool.h"
 #include "structs/moby.h"
-#include "pvars/water_surface.h"
 #include "game/gameplay.h"
+#include "game/hero.h"
 typedef struct { unsigned int unknown; int data_offset, length, extra; } PackedHeaderCountView;
 extern int gfx_get_packed_header_block_count(const PackedHeaderCountView *);
 extern void STUB_printf(void *, ...);
 extern char g_str_water_header_msg[], g_str_water_header_fmt[], g_str_water_header_register[];
 extern char g_str_water_header_count_fmt[], g_str_water_header_register_b[], g_str_water_header_size_fmt[];
-extern void water_set_tag_bits(void *, int);
-typedef struct { int id; int offsets[2]; int size; } WaterHeaderSlot;
 /* Register a model header and initialize both alternating water buffers. */
-int water_register_model_header(Moby *obj, int *count, int *used, WaterHeaderSlot *slots, int *buffer) {
-    WaterSurfaceVars *state = obj->pvars;
+int water_register_model_header(Moby *obj, int *count, int *used, WaterModel *slots, int *buffer) {
+    WaterControl *state = obj->pvars;
     int i = 0, size, twice, n;
     int *src, *dst, *dst2;
     for (; i < *count; i++) {
-        if (slots[i].id == obj->oclass) {
-            state->slot = i;
-            *(char **)&obj->collision = (char *)(buffer + slots[i].offsets[state->frame & 1]);
+        if (slots[i].oclass == obj->oclass) {
+            state->model = i;
+            *(char **)&obj->collision = (char *)(buffer + slots[i].offsets[state->is_frozen & 1]);
             return i;
         }
     }
@@ -33,7 +32,7 @@ int water_register_model_header(Moby *obj, int *count, int *used, WaterHeaderSlo
         raise_kernel_trap();
     }
     i = *count;
-    state->slot = i;
+    state->model = i;
     size = gfx_get_packed_header_block_count((PackedHeaderCountView *)obj->collision);
     twice = size * 2;
     if (*used + twice > 0x2000) {
@@ -42,7 +41,7 @@ int water_register_model_header(Moby *obj, int *count, int *used, WaterHeaderSlo
         STUB_printf(g_str_water_header_count_fmt, *count, *used, 0x2000);
         raise_kernel_trap();
     }
-    slots[i].id = obj->oclass;
+    slots[i].oclass = obj->oclass;
     slots[i].offsets[0] = *used;
     slots[i].offsets[1] = *used + size;
     slots[i].size = size;
@@ -59,6 +58,6 @@ int water_register_model_header(Moby *obj, int *count, int *used, WaterHeaderSlo
     water_set_tag_bits(obj, 0);
     *(char **)&obj->collision = (char *)(buffer + slots[i].offsets[1]);
     water_set_tag_bits(obj, 7);
-    water_select_table_slot(obj, (int)slots, (int)buffer);
+    water_select_table_slot(obj, slots, buffer);
     return i;
 }

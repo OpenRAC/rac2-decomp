@@ -11,7 +11,7 @@ extern ReflectUV g_reflect_uvs[57];
 extern float g_reflect_vertices[57][4];
 extern float g_reflect_source_vertices[57][4],g_reflect_normals[57][4],g_reflect_points[42][4],g_reflect_centers[42][4],g_reflect_uv_table[][2];
 extern short g_reflect_index_table[42][4][2];
-extern int g_effect_l03_texture_id __attribute__((sda)),g_effect_mode_field_a __attribute__((sda)),g_effect_mode_field_b __attribute__((sda)),g_effect_mode_field_c __attribute__((sda)),g_effect_mode_field_d __attribute__((sda)),g_effect_mode_field_e __attribute__((sda)),g_effect_packet_color __attribute__((sda));
+extern int g_effect_texture_id_l03 __attribute__((sda)),g_effect_mode_field_a __attribute__((sda)),g_effect_mode_field_b __attribute__((sda)),g_effect_mode_field_c __attribute__((sda)),g_effect_mode_field_d __attribute__((sda)),g_effect_mode_field_e __attribute__((sda)),g_effect_packet_color __attribute__((sda));
 extern float g_reflect_vector_length __attribute__((sda));
 extern CameraSystem g_camera_l03;
 
@@ -57,7 +57,7 @@ void DrawGadgebotSpawnContainer(Moby *moby){
   /* Dead store: keeps gcse's reaching register for the table's high half alive until cse2,
     so both preheaders share it (flow then deletes this statement). */
  verts=g_reflect_vertices;
- {u64 texture=GetEffectTextureDescriptor(g_effect_l03_texture_id);
+ {u64 texture=GetEffectTextureDescriptor(g_effect_texture_id_l03);
  flags=(u64)g_effect_mode_field_a;
  flags|=(u64)g_effect_mode_field_b<<2;
  flags|=(u64)g_effect_mode_field_c<<4;

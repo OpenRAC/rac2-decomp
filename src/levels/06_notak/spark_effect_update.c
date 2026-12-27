@@ -15,7 +15,7 @@ extern float g_spark_effect_param_a __attribute__((sda));
 extern float g_spark_local_offset_x __attribute__((sda));
 extern float g_spark_local_offset_y, g_spark_local_point_z;
 /* Updates a Notak effect object: it waits for a trigger, then sprays sparks and particles and removes itself. */
-void spark_l06_effect_update(Moby *moby) {
+void spark_effect_update_l06(Moby *moby) {
     float pos[4], vel[4];
     SparkEffectVars *vars = moby->pvars;
     int i;

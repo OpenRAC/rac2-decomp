@@ -14,8 +14,9 @@
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/math.h"
-
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+#include "game/particles.h"
+#include "game/moby.h"
+#include "game/weapons.h"
 
 /* UpdateAutoTargetFire has a unit of its own for -g (the nop pair before div.s, config/cflags.txt)
  * and its small-data tuning values (-G8). */
@@ -30,9 +31,6 @@ extern int g_current_game_mode_l00[] MACRO_ADDR;
 extern CameraSystem g_camera_l00;
 extern unsigned char *g_part_tex_ground_effect_l00 NOT_SDA;
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
-extern char *moby_get_or_find_target(void *, void *, float, float, float, float, float, int);
-extern TargetInfo *moby_get_target_info(char *);
-extern char *homing_l00_shot_spawn(void *, char *, char *);
 
 typedef struct {
     char pad[0x24];
@@ -43,14 +41,14 @@ typedef struct {
     char pad2C[12];
     int slot;
     float cooldown;
-} State;
+} AutoTargetFireState;
 
 /* Fires the Synthenoid's homing shot. When its cooldown has run out and the frame matches its
    slot (one frame in four), it looks for a target and remembers it in the state (0 if none or
    rejected). It shoots only in animation 2, more than 1.1 units above the hero along its own up
    axis and outside game mode 2: two sparks, a homing shot, a sound, then a new cooldown from the
    weapon's rate plus a random delay of up to 0.17. */
-void UpdateAutoTargetFire(Moby *moby, State *state)
+void UpdateAutoTargetFire(Moby *moby, AutoTargetFireState *state)
 {
     float muzzle_position[4], to_player[4], target[4], shot_offset[4];
     Moby *found;
@@ -99,7 +97,7 @@ void UpdateAutoTargetFire(Moby *moby, State *state)
             FastVecSub(shot_offset, target, muzzle_position);
             vec_scale_to_length(shot_offset, shot_offset, g_homing_speed);
             FastVecAdd(muzzle_position, muzzle_position, shot_offset);
-            homing_l00_shot_spawn(muzzle_position, moby, found);
+            homing_shot_spawn_l00(muzzle_position, moby, found);
             PlayMobySound(0, 0, moby);
             {
                 int selected = g_item_slot_to_record[ITEM_SYNTHENOID];

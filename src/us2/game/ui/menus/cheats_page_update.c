@@ -39,9 +39,9 @@ static __inline__ int shop_item(int index)
 int cheats_page_update_us2(void)
 {
     int result = 0;
-    int status;
+    int entry_cost;
     unsigned char *slot;
-    int limit = save_count_nonzero_flags();
+    int available = save_count_nonzero_flags();
     int flags = (int)g_pad_state.pressed_unmasked;
 
     if (flags & PAD_TRIANGLE) {
@@ -63,21 +63,21 @@ int cheats_page_update_us2(void)
                     break;
             } while (1);
         } else if (flags & 0x4000) {
-            int cur;
+            int next_index;
             ShopEntry *table;
             snd_play_from_global_bank(3, 0, 0);
-            cur = g_unlockable_options_cursor;
+            next_index = g_unlockable_options_cursor;
             table = g_unlockable_shop_table;
             do {
-                if (++cur >= 12)
-                    cur = 0;
-            } while (table[cur].cost == 100);
-            g_unlockable_options_cursor = cur;
+                if (++next_index >= 12)
+                    next_index = 0;
+            } while (table[next_index].cost == 100);
+            g_unlockable_options_cursor = next_index;
         }
         if (g_pad_state.pressed_unmasked & PAD_CROSS) {
             slot = (unsigned char *)g_unlockable_shop_table;
-            status = ((ShopEntry *)slot)[g_unlockable_options_cursor].cost;
-            if ((status != 0x5A && status <= limit)
+            entry_cost = ((ShopEntry *)slot)[g_unlockable_options_cursor].cost;
+            if ((entry_cost != 0x5A && entry_cost <= available)
                 || (shop_cost(g_unlockable_options_cursor) == 0x5A && g_item_enabled_flags[ITEM_NONE] != 0)) {
                 snd_play_from_global_bank(4, 0, 0);
                 slot = &g_cheats[shop_entry(g_unlockable_options_cursor)->item];

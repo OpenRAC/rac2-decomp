@@ -6,9 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-
-extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+#include "game/particles.h"
 
 /* part_emit_disk_particles_pal, the PAL copy of part_emit_disk_particles: the same C, where 1/60 becomes 1/50, the
  * three FloatToInt arguments take the 50 Hz scale, and the acceleration address sits in a local set
@@ -35,9 +33,9 @@ void part_emit_disk_particles_pal(Moby *object, void *position, int count,
     char *state = object->pvars;
     int start_color = g_disk_particle_start_color;
     int end_color = g_disk_particle_end_color;
-    int n;
-    float component, length, magnitude;
-    int kind, duration, size;
+    int particles_left;
+    float y, distance, max_speed;
+    int in_frames, mid_frames, out_frames;
     Particle *particle;
     Vec4 *acceleration;
 
@@ -46,19 +44,19 @@ void part_emit_disk_particles_pal(Moby *object, void *position, int count,
         end_color = g_disk_particle_alt_end_color;
     }
     if (count > 0) {
-        n = count;
+        particles_left = count;
         do {
         frame.offset.f[0] = FastCos(math_random_float_range(-PI, PI))
             * math_random_float_range(inner_radius, outer_radius);
-        component = FastSin(math_random_float_range(-PI, PI));
-        component *= math_random_float_range(inner_radius, outer_radius);
-        frame.offset.f[1] = component;
+        y = FastSin(math_random_float_range(-PI, PI));
+        y *= math_random_float_range(inner_radius, outer_radius);
+        frame.offset.f[1] = y;
         frame.offset.f[2] = 0.0f;
         matrix_mul_vec3(&frame.offset, &frame.offset, object->rot_rows);
-        length = FastVecLength(&frame.offset);
-        magnitude = speed * ((outer_radius - length) * 0.020000001f) / outer_radius;
+        distance = FastVecLength(&frame.offset);
+        max_speed = speed * ((outer_radius - distance) * 0.020000001f) / outer_radius;
         vec_scale_to_length(&frame.velocity, &frame.offset,
-                     math_random_float_range(magnitude / g_disk_particle_speed_divisor, magnitude));
+                     math_random_float_range(max_speed / g_disk_particle_speed_divisor, max_speed));
         frame.inherited.q = *(VecQuad *)state;
         frame.inherited.f[2] *= g_disk_particle_inherit_scale;
         FastVecAdd(&frame.velocity, &frame.velocity, &frame.inherited);
@@ -69,13 +67,13 @@ void part_emit_disk_particles_pal(Moby *object, void *position, int count,
         frame.offset.f[2] += g_disk_particle_offset_z;
         frame.velocity.f[3] = start_scale;
         frame.acceleration.f[3] = end_scale;
-        kind = FloatToInt((math_random_float_range(g_disk_particle_kind_min, g_disk_particle_kind_max) * 5.0f + 2.0f) * 0.16666667f);
-        duration = FloatToInt((math_random_float_range(g_disk_particle_duration_min, g_disk_particle_duration_max) * 5.0f + 2.0f) * 0.16666667f);
-        size = FloatToInt((math_random_float_range(g_disk_particle_size_min, g_disk_particle_size_max) * 5.0f + 2.0f) * 0.16666667f);
+        in_frames = FloatToInt((math_random_float_range(g_disk_particle_kind_min, g_disk_particle_kind_max) * 5.0f + 2.0f) * 0.16666667f);
+        mid_frames = FloatToInt((math_random_float_range(g_disk_particle_duration_min, g_disk_particle_duration_max) * 5.0f + 2.0f) * 0.16666667f);
+        out_frames = FloatToInt((math_random_float_range(g_disk_particle_size_min, g_disk_particle_size_max) * 5.0f + 2.0f) * 0.16666667f);
         particle = part_spawn_trail(&frame.offset, &frame.velocity, &frame.acceleration, start_color, end_color,
-                               kind, duration, size, -1);
+                               in_frames, mid_frames, out_frames, -1);
         if (particle && (rand() & 1))
             particle->blend = 0x48;
-        } while (--n != 0);
+        } while (--particles_left != 0);
     }
 }

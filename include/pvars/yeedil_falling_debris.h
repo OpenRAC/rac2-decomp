@@ -5,7 +5,7 @@
 
 /*
  * Class 4525.
- * Its update: falling_l20_debris_update.
+ * Its update: falling_debris_update_l20.
  */
 typedef struct YeedilFallingDebrisVars {
     /* 0x00 */ u8 pad_00[0x8];

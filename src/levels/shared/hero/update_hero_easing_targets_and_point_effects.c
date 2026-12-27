@@ -11,7 +11,6 @@
  * src/overlays/shared/hero_idle_and_animation.c (GPL-3.0). */
 
 extern HeroEase g_hero_joint_eases[];
-extern void hero_set_level_clock_and_bytes(short, unsigned char, unsigned char, unsigned char, float, float);
 
 /* Drive articulated offsets and emit the active pair of joint effects. */
 /* Swings the hero arms and body parts as the hero moves, and makes small effects at the hands when needed. */

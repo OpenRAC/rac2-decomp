@@ -8,11 +8,10 @@
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
+#include "game/weapons.h"
 
 extern int g_spherical_world __attribute__((sda));
-extern int weapon_is_target_in_range(char *p, char *q, float f12, float f13);
-extern float weapon_rate_aim_target(char *object, char *target);
-
 
 extern int g_current_game_mode __attribute__((sda));
 extern short g_decoy_moby_index_list[2] __attribute__((sda));
@@ -20,7 +19,6 @@ extern short g_dark_sheep_moby_index_list[2] __attribute__((sda));
 extern Moby *g_moby_pool_start __attribute__((sda));
 extern int g_aim_target_count __attribute__((sda));
 extern char *g_weapon_target_candidates_2[];
-extern char *weapon_pick_best_linked_target(char *, int, int *);
 
 /* Picks what the object should aim at: a chosen target, or the best-rated one among the player, decoys, other objects in a table and a fourth group, and records it. */
 int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, float range, float height)

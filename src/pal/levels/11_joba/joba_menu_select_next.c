@@ -13,22 +13,22 @@
 extern u8 g_game_flag_table[];
 extern char *g_joba_menu_challenge_table[2] __attribute__((sda));
 extern WeaponRow g_weapon_table_l11[];
-extern s32 hero_l11_set_move_state_pal(s32, s32);
+extern s32 hero_set_move_state_l11_pal(s32, s32);
 extern s32 arena_get_challenge_flag_index(s32);
 extern void arena_reset_encounter_pal(char *);
 extern void joba_menu_draw_header_count_box_pal(char *);
 
 /* Same shape as menu_select_next_usable: the selection moves to the next usable table entry (this
    table has 13 entries and only the record of entry 8 is checked). */
-void joba_menu_select_next_pal(Moby *object) {
-    JobaArenaVars *state = object->pvars;
+void joba_menu_select_next_pal(Moby *moby) {
+    JobaArenaVars *state = moby->pvars;
     s32 i;
     WeaponRow *record;
 
     if (g_hero.state.current != HERO_STATE_STAND_STILL)
-        hero_l11_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
+        hero_set_move_state_l11_pal(HERO_STATE_STAND_STILL, 1);
     if (PadPressedWithin(PAD_CROSS, 0x32, 0) != 0) {
-        moby_set_state(object, 7, -1);
+        moby_set_state(moby, 7, -1);
         state->selected_challenge = state->challenge;
         g_game_flag_table[0x49] = state->selected_challenge;
         for (i = state->selected_challenge + 1; i < 0xD; i++) {
@@ -46,8 +46,8 @@ void joba_menu_select_next_pal(Moby *object) {
             return;
         }
     } else if (PadPressedWithin(PAD_TRIANGLE, 0x32, 0) != 0) {
-        arena_reset_encounter_pal(object);
+        arena_reset_encounter_pal(moby);
     } else {
-        gfx_add_draw_callback_first(joba_menu_draw_header_count_box_pal, object);
+        gfx_add_draw_callback_first(joba_menu_draw_header_count_box_pal, moby);
     }
 }

@@ -22,8 +22,8 @@ extern VecQuad g_shop_preview_data_l00[] __attribute__((sda));
 extern char g_sway_vector_l00[], g_camera_reset_word_l00[];
 typedef struct {
     int words[2];
-} Pair;
-extern Pair g_shop_pair_table[];
+} ShopPurchaseMenuPair;
+extern ShopPurchaseMenuPair g_shop_pair_table[];
 extern int g_screen_width[] __attribute__((sda));
 extern int g_screen_height[] __attribute__((sda));
 extern int g_vram_display_address[] __attribute__((sda));
@@ -46,32 +46,12 @@ extern int sceGsSyncV(int);
 extern void cutscene_put_moby_on_head();
 extern void SetupGifPaging();
 extern void gfx_draw_item_with_pass();
-extern void mat_transform_array();
-extern void text_draw_scrolling_help();
-extern void DrawVendorItemSelectList();
-extern void DrawAmmoSelectList();
-extern void shop_draw_item_icon_strip();
-extern void shop_draw_vendor_item_list();
-extern void DrawVendorPurchasePrompt();
-extern void shop_draw_price_and_description();
-extern void shop_draw_upgrade_price_lines();
-extern void DrawSelectedItemInfoPanel();
-extern void DrawPurchaseActionPrompts();
-extern void DrawItemPurchaseButtonLabels();
-extern void shop_draw_buy_back_labels();
-extern void DrawSelectedItemPurchasePanel();
-extern void DrawVendorPurchasePanel();
-extern void DrawPurchaseAffordabilityPrompt();
-extern void DrawSelectedItemLimitStatus();
-extern void shop_draw_item_limit_text_box();
-extern void shop_step_message_states();
-extern void ref_L00_0037A610_00();
-extern void gfx_upload_image_to_gs_packets();
+extern void stub_nop_3_any();
 /* Initialize the selected menu view, draw its layered background, then render its models. */
 void shop_draw_purchase_menu_scene(void)
 {
     int ids[4];
-    Pair pair;
+    ShopPurchaseMenuPair pair;
     unsigned char matrices[128] __attribute__((aligned(16)));
     int red, green, blue, color;
     float scale;
@@ -191,7 +171,7 @@ void shop_draw_purchase_menu_scene(void)
         hud_update_record_handlers();
         level_run_callbacks_and_draw();
         if (g_shop_sub_menu_flag_l00 >= 1.0f) {
-            ref_L00_0037A610_00();
+            stub_nop_3_any();
             if (g_vendor_menu_state_l00.mode == 0) {
                 DrawVendorPurchasePrompt();
                 DrawPurchaseActionPrompts();

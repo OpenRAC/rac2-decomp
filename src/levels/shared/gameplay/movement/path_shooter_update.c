@@ -9,18 +9,12 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/enemies.h"
 #include "globals/path_shooter_state.h"
 extern int g_robot_kill_counter MACRO_ADDR;
 extern int g_current_game_mode_l12 MACRO_ADDR;
 extern LevelPath *g_paths_l12[];
-extern void path_enemy_init_scale(void *);
-extern int enemy_claim_attack_turn(void *,int);
 /* The wrapper leaves moby_step_controller's integer status in the return register. */
-extern void tourist_increment_counters(int);
-extern int path_find_next_stop_point(void *,int);
-extern int AimAtPathCursorAndAdvance(void *);
-extern void SpawnEffectParticleRing(void *);
-extern void enemy_tick_timers_age(void *);
 
 /* Updates a path-walking enemy (moby class 4076): it waits, shoots at the hero in bursts, walks its route and comes back to its start spot. */
 void path_shooter_update(Moby *obj) {

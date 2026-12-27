@@ -26,7 +26,6 @@
 #include "game/collision.h"
 #include "game/ui.h"
 #include "game/audio.h"
-#include "structs/level_floors.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DobboDebrisVars {
@@ -58,7 +57,7 @@ extern void DrawBeamLinkStrip(int, int, void *, int, int, int, int, int);
 extern unsigned char g_bouncing_weapon_index;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern int g_debris_l09_model_ptr __attribute__((sda));
+extern int g_debris_model_ptr_l09 __attribute__((sda));
 extern int g_ripple_surfaces_l09 __attribute__((sda)), g_ripple_surface_count_l09 __attribute__((sda));
 extern CollisionHit g_collision_hit_l09;
 extern WeaponRow g_weapon_table_l09[];
@@ -81,7 +80,7 @@ extern void beam_slot_clear_by_index(int);
 extern void UpdateBeamLinkStrips(void *, int);
 extern void DrawBeamLinks(Moby *);
 
-extern MobList ref_L09_002F8FD8_00;
+extern MobList g_scene_playback_state;
 extern int g_current_map_index __attribute__((sda));
 extern void gfx_draw_state_nine_pulsing_quad(void *);
 
@@ -91,8 +90,8 @@ void mob_list_update_flags(void) {
     int i;
 
     anim_start_startup_animations();
-    for (i = 0; i < ref_L09_002F8FD8_00.count; i++) {
-        Moby *mob = ref_L09_002F8FD8_00.mobs[i];
+    for (i = 0; i < g_scene_playback_state.count; i++) {
+        Moby *mob = g_scene_playback_state.mobs[i];
 
         if (mob != 0 && mob->oclass == 0xE29)
             mob->flags |= 0x800;
@@ -101,8 +100,8 @@ void mob_list_update_flags(void) {
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && mob->pvars != 0)
             math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
-    if (g_current_map_index == LEVEL_DOBBO && ref_L09_002F8FD8_00.mode == 1)
-        gfx_add_draw_callback_first(gfx_draw_state_nine_pulsing_quad, *(void **)((char *)&ref_L09_002F8FD8_00 + 0x194));
+    if (g_current_map_index == LEVEL_DOBBO && g_scene_playback_state.mode == 1)
+        gfx_add_draw_callback_first(gfx_draw_state_nine_pulsing_quad, *(void **)((char *)&g_scene_playback_state + 0x194));
 }
 
 /* Moves a falling debris piece, bounces it off the world and, when it lands hard, bursts it into sparks. */
@@ -179,7 +178,7 @@ void debris_update_falling(Moby *obj) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
                     model = g_collision_hit_l09.moby;
-                    if (((int)model->update) != g_debris_l09_model_ptr || model->oclass == 0x336) {
+                    if (((int)model->update) != g_debris_model_ptr_l09 || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_hit_l09.point);
                         reflect_vector(&frame.velocity, ctx, &g_collision_hit_l09.normal);
@@ -246,7 +245,7 @@ void debris_update_ground(Moby *obj) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
                 model = g_collision_hit_l09.moby;
-                if (((int)model->update) != g_debris_l09_model_ptr || model->oclass == 0x336) {
+                if (((int)model->update) != g_debris_model_ptr_l09 || model->oclass == 0x336) {
                     obj->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l09.point;
@@ -276,7 +275,7 @@ void debris_update_ground(Moby *obj) {
         if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(obj, &frame.velocity, &frame.normal);
     }
 }
 
@@ -315,28 +314,28 @@ void turn_record_update(unsigned char *moby) {
    duration in 150..200 is drawn and the record is marked active; in the active
    state the stored duration becomes a signed angle (DEG_PER_SEC(1) is
    2*pi/21600) which the resident step body folds into the record's angle. */
-void random_l09_offset_anim_start(Moby *moby) {
+void random_offset_anim_start_l09(Moby *moby) {
     MobyClass *type_data;
-    unsigned char *type_stats;
+    AnimSeq *type_stats;
     if (moby->state != 0)
         return;
     type_data = moby->pclass;
     type_stats = type_data->seqs[0];
     anim_start_blended(moby, 0,
-                  (int)((float)type_stats[0x10] * ((float)((int)moby % 3) * 0.333f)), 1);
+                  (int)((float)type_stats->nframes * ((float)((int)moby % 3) * 0.333f)), 1);
     moby_set_state(moby, 1, -1);
 }
 
-/* Same measured body as random_l09_offset_anim_start, at its own place in the level. */
-void random_l09_offset_anim_start_2(Moby *moby) {
+/* Same measured body as random_offset_anim_start_l09, at its own place in the level. */
+void random_offset_anim_start_2_l09(Moby *moby) {
     MobyClass *type_data;
-    unsigned char *type_stats;
+    AnimSeq *type_stats;
     if (moby->state != 0)
         return;
     type_data = moby->pclass;
     type_stats = type_data->seqs[0];
     anim_start_blended(moby, 0,
-                  (int)((float)type_stats[0x10] * ((float)((int)moby % 3) * 0.333f)), 1);
+                  (int)((float)type_stats->nframes * ((float)((int)moby % 3) * 0.333f)), 1);
     moby_set_state(moby, 1, -1);
 }
 

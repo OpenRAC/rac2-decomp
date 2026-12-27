@@ -28,48 +28,48 @@ static __inline__ void spawn_ring(char *obj, char *pos, char *velocity, float ra
 
 /* Bursts at pos: twelve sparks, three coloured rings, a damage ring for an owner, then the
    blast sphere and its sound. */
-void part_spawn_blast_burst_pal(char *obj, char *pos)
+void part_spawn_blast_burst_pal(char *owner, char *pos)
 {
     float velocity[4], sphere[4];
-    float size, scale, damage;
+    float blast_radius, spark_scale, damage_ring_radius;
     float speed;
-    int i, index, first, last, life;
+    int i, index, first_color, last_color, life;
     Particle *spark;
 
     *(VecQuad *)velocity = 0;
     velocity[2] = PAL_SPEED(PER_SEC(8));
-    damage = 4.0f;
-    size = 5.0f;
-    scale = 2.0f;
+    damage_ring_radius = 4.0f;
+    blast_radius = 5.0f;
+    spark_scale = 2.0f;
     for (i = 11; i >= 0; i--) {
         speed = math_random_float_range(8.0f, 10.0f) * (0.020000001f);
         index = math_random_int_below(6);
-        first = g_blast_burst_first_indices[index];
-        last = g_blast_burst_last_indices[index];
+        first_color = g_blast_burst_first_indices[index];
+        last_color = g_blast_burst_last_indices[index];
         life = math_random_int_range(12, 17);
-        spark = part_spawn_firework_spark(pos, velocity, first, last, scale * 400000.0f, life,
-                              math_random_int_range(25, 37), 0, 0, speed * scale);
+        spark = part_spawn_firework_spark(pos, velocity, first_color, last_color, spark_scale * 400000.0f, life,
+                              math_random_int_range(25, 37), 0, 0, speed * spark_scale);
         if (spark)
             spark->blend = 0x44;
     }
-    spawn_ring(obj, pos, (char *)velocity, 8.0f, 13, g_blast_burst_ring_param_a,
+    spawn_ring(owner, pos, (char *)velocity, 8.0f, 13, g_blast_burst_ring_param_a,
                D_L11_001B12F0_4[1], D_L11_001B12F0_4[2], D_L11_001B12F0_4[3]);
-    spawn_ring(obj, pos, (char *)velocity, 8.0f, 18, g_blast_burst_ring_param_b,
+    spawn_ring(owner, pos, (char *)velocity, 8.0f, 18, g_blast_burst_ring_param_b,
                D_L11_001B12F8_4[1], D_L11_001B12F8_4[2], D_L11_001B12F8_4[3]);
-    spawn_ring(obj, pos, (char *)velocity, 8.0f, 25, g_blast_burst_ring_param_c,
+    spawn_ring(owner, pos, (char *)velocity, 8.0f, 25, g_blast_burst_ring_param_c,
                D_L11_001B1300_4[1], D_L11_001B1300_4[2], D_L11_001B1300_4[3]);
-    if (obj && damage > 0.0f)
-        spawn_ring(obj, pos, (char *)velocity, damage, 22, 80, 50, 50, 20);
-    if (size != 0.0f) {
+    if (owner && damage_ring_radius > 0.0f)
+        spawn_ring(owner, pos, (char *)velocity, damage_ring_radius, 22, 80, 50, 50, 20);
+    if (blast_radius != 0.0f) {
         qcopy(sphere, pos);
-        sphere[3] = size;
+        sphere[3] = blast_radius;
         if (fast_bsphere_check(sphere, 100.0f) != -1) {
-            if (size > 0.0f)
-                g_blast_burst_template.scale[0] = g_blast_burst_template.scale[2] = g_blast_burst_template.scale[1] = size;
+            if (blast_radius > 0.0f)
+                g_blast_burst_template.scale[0] = g_blast_burst_template.scale[2] = g_blast_burst_template.scale[1] = blast_radius;
             else
                 g_blast_burst_template.scale[0] = g_blast_burst_template.scale[2] = g_blast_burst_template.scale[1] = 15;
             moby_spawn_template_effect(&g_blast_burst_template, pos, 0, 0);
         }
     }
-    snd_play_from_class_bank(0, 0, obj, 0xDF7);
+    snd_play_from_class_bank(0, 0, owner, 0xDF7);
 }

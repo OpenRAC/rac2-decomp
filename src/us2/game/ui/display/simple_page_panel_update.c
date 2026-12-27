@@ -19,7 +19,6 @@ void controls_screen_panel_draw_us2(void) {
         controls_screen_draw(&g_ui->controls_screen);
 }
 
-extern int controls_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int controls_screen_panel_update_us2(int value) {

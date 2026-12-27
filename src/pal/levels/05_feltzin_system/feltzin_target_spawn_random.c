@@ -9,26 +9,26 @@ extern void follower_start_random_push_pal(u8 *a0);
 
 /* Spawns a target moby at a random joint of the object and points it along that joint. */
 void feltzin_target_spawn_random_pal(u8 *moby) {
-    VecQuad vecs[6];
-    u8 *joint_world;
-    u8 *joint_point;
-    Moby *target;
-    s32 joint;
+    VecQuad v[6];
+    u8 *pw;
+    u8 *px;
+    Moby *spawned;
+    s32 point_index;
 
-    target = SpawnFreeLevelObjectById_pal(0x10F5, 1);
-    *(VecQuad *)vecs = 0;
-    ((f32 *)vecs)[2] = 1.0f;
-    if (target == 0)
+    spawned = SpawnFreeLevelObjectById_pal(0x10F5, 1);
+    *(VecQuad *)v = 0;
+    ((f32 *)v)[2] = 1.0f;
+    if (spawned == 0)
         return;
-    joint = math_random_int_range(0, 4);
-    joint_world = (u8 *)&vecs[1];
-    moby_transform_joint_to_world(moby, joint, joint_world);
-    joint_point = (u8 *)&vecs[2];
-    moby_transform_joint_point(moby, joint, joint_point);
-    qcopy(target->position, joint_world);
-    qcopy(target->rot_rows, joint_point);
-    FastVecCross(target->rot_rows[1], target->rot_rows, vecs);
-    vec_scale_to_length(target->rot_rows[1], target->rot_rows[1], 1.0f);
-    FastVecCross(target->rot_rows[2], target->rot_rows[1], target->rot_rows);
-    follower_start_random_push_pal(target);
+    point_index = math_random_int_range(0, 4);
+    pw = (u8 *)&v[1];
+    moby_transform_joint_to_world(moby, point_index, pw);
+    px = (u8 *)&v[2];
+    moby_transform_joint_point(moby, point_index, px);
+    qcopy(spawned->position, pw);
+    qcopy(spawned->rot_rows, px);
+    FastVecCross(spawned->rot_rows[1], spawned->rot_rows, v);
+    vec_scale_to_length(spawned->rot_rows[1], spawned->rot_rows[1], 1.0f);
+    FastVecCross(spawned->rot_rows[2], spawned->rot_rows[1], spawned->rot_rows);
+    follower_start_random_push_pal(spawned);
 }

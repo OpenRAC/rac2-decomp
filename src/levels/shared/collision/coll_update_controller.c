@@ -5,6 +5,8 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/system.h"
 
 /* Per-frame update of an object's controller record (moby_get_vars_word_18): runs at most once per
    frame counter value, keeps the record's previous result at +0x98, resets the record when a
@@ -13,10 +15,7 @@
    places in a delay slot is gp-relative. The matrix pointer m is set from the frame-offset-0
    array in a later extended basic block than its first use, so cse cannot turn it back into
    the frame pointer and it lives in a saved register across the calls, as in retail. */
-extern void timer_update_ticks_per_frame(void);
-extern void moby_start_attachment(char *, char *);
-extern void coll_probe_ground_ahead(char *, char *);
-extern void moby_l02_steer_toward_target(char *, char *, void *, void *, void *, void *, void *);
+extern void moby_steer_toward_target_l02(char *, char *, void *, void *, void *, void *, void *);
 extern void coll_update_ground_contact(char *, char *, void *, void *, void *);
 extern int g_level_frame_count_l02 __attribute__((sda));
 
@@ -49,7 +48,7 @@ int coll_update_controller(Moby *object, void *target, void *input) {
         qzero_nc(data->velocity);
     }
     data->last_frame = g_level_frame_count_l02;
-    moby_l02_steer_toward_target(object, data, target, input, &output0, &output1, m);
+    moby_steer_toward_target_l02(object, data, target, input, &output0, &output1, m);
     coll_move_resolve_collisions(object, data, &previous, &output1, m);
     coll_update_ground_contact(object, data, target, &previous, m);
     return data->result;

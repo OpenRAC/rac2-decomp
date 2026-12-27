@@ -11,7 +11,7 @@ extern float g_ribbon_core_scroll_u_alt __attribute__((sda));
 extern int g_core_effect_texture_id __attribute__((sda));
 extern int g_halo_effect_texture_id __attribute__((sda));
 extern u32 g_ribbon_core_color_alt __attribute__((sda));
-extern u32 g_ribbon_l00_halo_color_3 __attribute__((sda));
+extern u32 g_ribbon_halo_color_3_l00 __attribute__((sda));
 
 /* Draws the narrow ribbon and its camera-facing halo along the point chain.
  * The EE ABI orders the integer and FP banks independently: count is a3,
@@ -39,7 +39,7 @@ void DrawScrollingRibbonWithFadedEnds(Vec4 *points, u32 alpha, u32 outerAlpha, f
     halo.alpha = core.alpha;
     halo.tex1 = core.tex1;
     halo.clamp = core.clamp;
-    haloColor = g_ribbon_l00_halo_color_3 | (outerAlpha << 24);
+    haloColor = g_ribbon_halo_color_3_l00 | (outerAlpha << 24);
     halo.colors[3] = haloColor;
     halo.colors[2] = haloColor;
     halo.colors[1] = haloColor;
@@ -140,11 +140,11 @@ void DrawScrollingRibbonWithFadedEnds(Vec4 *points, u32 alpha, u32 outerAlpha, f
         FastVecSub(halo.corners[3], &last, &widthVector);
 
         if (i == 0) {
-            halo.colors[1] = g_ribbon_l00_halo_color_3;
-            halo.colors[0] = g_ribbon_l00_halo_color_3;
+            halo.colors[1] = g_ribbon_halo_color_3_l00;
+            halo.colors[0] = g_ribbon_halo_color_3_l00;
         } else if (i == count - 2) {
-            halo.colors[3] = g_ribbon_l00_halo_color_3;
-            halo.colors[2] = g_ribbon_l00_halo_color_3;
+            halo.colors[3] = g_ribbon_halo_color_3_l00;
+            halo.colors[2] = g_ribbon_halo_color_3_l00;
         } else if (i == 1) {
             halo.colors[1] = haloColor;
             halo.colors[0] = haloColor;

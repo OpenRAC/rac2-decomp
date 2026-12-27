@@ -56,53 +56,53 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
 
 /* Draws the Joba menu header and the count box with its message. (USA v2.00 text ids) */
 void joba_menu_draw_header_count_box_us2(Moby *moby) {
-    char buf1[0x20];
-    char buf2[0x70];
+    char boxBuf[0x20];
+    char lineBuf[0x70];
     JobaMenuDrawVars *state;
     char *text;
-    char *msg;
-    float x, s, half;
-    int r0, r1, r2, r3, one;
+    char *unitText;
+    float x, scale, half;
+    int titleY, boxX, boxY, boxH, one;
 
     joba_menu_draw_help_prompts(moby, 0);
     half = 0.5f;
     state = moby->pvars;
     text = (char *)GetLocalizedString(0x2DDB);
     one = 1;
-    s = g_hud_scale_l11;
+    scale = g_hud_scale_l11;
     x = (float)g_header_box_title_x[g_display_mode_index];
-    r0 = scaled_coord(g_header_box_title_y, s, half, one);
-    FontPrintScaled(x, (float)r0, g_header_box_title_color, text, g_header_box_title_scale, -1,
+    titleY = scaled_coord(g_header_box_title_y, scale, half, one);
+    FontPrintScaled(x, (float)titleY, g_header_box_title_color, text, g_header_box_title_scale, -1,
                   GetEffectTextureDescriptor(1), g_font_glyphs_small_l11);
-    s = g_hud_scale_l11;
-    r1 = scaled_coord(g_header_box_x, s, half, one);
-    r2 = scaled_coord(g_header_box_y, s, half, one);
-    r3 = scaled_coord(g_header_box_a_height, s, half, one);
-    FontSetWindow(buf1, r1, r2, g_header_box_window_left, g_header_box_window_right, g_header_box_a_window_arg, r3,
+    scale = g_hud_scale_l11;
+    boxX = scaled_coord(g_header_box_x, scale, half, one);
+    boxY = scaled_coord(g_header_box_y, scale, half, one);
+    boxH = scaled_coord(g_header_box_a_height, scale, half, one);
+    FontSetWindow(boxBuf, boxX, boxY, g_header_box_window_left, g_header_box_window_right, g_header_box_a_window_arg, boxH,
                   g_header_box_window_last_arg, 3);
     if (state->unk_1E8 == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] < 2) {
         text = (char *)GetLocalizedString(0x2E2C);
-        text_draw_window_large(buf1, g_header_box_large_window_color, text, strlen(text));
+        text_draw_window_large(boxBuf, g_header_box_large_window_color, text, strlen(text));
     } else if (state->unk_1E8 == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] < 2) {
         text = (char *)GetLocalizedString(0x2E2D);
-        text_draw_window_large(buf1, g_header_box_large_window_color, text, strlen(text));
+        text_draw_window_large(boxBuf, g_header_box_large_window_color, text, strlen(text));
     } else {
         text = (char *)GetLocalizedString(0x2DF8);
-        msg = (char *)GetLocalizedString(0x2DF4);
-        sprintf(buf2, g_str_count_line_format, text, state->unk_1E0, msg);
-        text_draw_window_large(buf1, g_header_box_large_window_color, buf2, strlen(buf2));
+        unitText = (char *)GetLocalizedString(0x2DF4);
+        sprintf(lineBuf, g_str_count_line_format, text, state->unk_1E0, unitText);
+        text_draw_window_large(boxBuf, g_header_box_large_window_color, lineBuf, strlen(lineBuf));
     }
     text = (char *)GetLocalizedString(0x2DDD);
     {
         float half = 0.5f;
         int one = 1;
 
-        s = g_hud_scale_l11;
-        r1 = scaled_coord(g_header_box_x, s, half, one);
-        r2 = scaled_coord(g_header_box_y, s, half, one);
-        r3 = scaled_coord(g_header_box_b_height, s, half, one);
-        FontSetWindow(buf1, r1, r2, g_header_box_window_left, g_header_box_window_right, g_header_box_b_window_arg, r3,
+        scale = g_hud_scale_l11;
+        boxX = scaled_coord(g_header_box_x, scale, half, one);
+        boxY = scaled_coord(g_header_box_y, scale, half, one);
+        boxH = scaled_coord(g_header_box_b_height, scale, half, one);
+        FontSetWindow(boxBuf, boxX, boxY, g_header_box_window_left, g_header_box_window_right, g_header_box_b_window_arg, boxH,
                       g_header_box_window_last_arg, 3);
     }
-    text_draw_window_small(buf1, g_header_box_small_window_color, text, strlen(text));
+    text_draw_window_small(boxBuf, g_header_box_small_window_color, text, strlen(text));
 }

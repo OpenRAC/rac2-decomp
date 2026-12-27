@@ -1,128 +1,114 @@
 #include "common.h"
+#include "structs/hud.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/weapons.h"
 
-typedef struct Anim28DF80_Frame {
-    u16 unk_0;
-    u16 frame_count;
-    u16 first_frame;
-    u8 pad6;
-    u8 frame_time;
-} Anim28DF80_Frame;
-typedef struct Anim28DF80_State {
-    short record_index;
-    u8 mode;
-    s32 current_frame;
-    char pad8[4];
-    s32 start_time;
-} Anim28DF80_State;
-extern Anim28DF80_Frame *g_hud_element_table __attribute__((sda));
+extern HudIcon *g_hud_icons __attribute__((sda));
 extern s32 g_level_frame_count __attribute__((sda));
 
 /* Picks the frame of an animation record: clamp, loop, ping-pong or one-shot. */
-s32 hud_pick_anim_frame_pal(Anim28DF80_State *anim) {
+s32 hud_pick_anim_frame_pal(HudIconAnim *anim) {
     s32 frame = 0;
-    Anim28DF80_Frame *record = g_hud_element_table + anim->record_index;
+    HudIcon *icon = &g_hud_icons[anim->icon];
 
-    if (record->unk_0 != 0xFFFF) {
+    if (icon->id != HUD_NO_ICON) {
         switch (anim->mode) {
         case 0:
-            frame = record->first_frame;
+            frame = icon->first_frame;
             break;
         case 1:
-            frame = record->first_frame + (g_level_frame_count - anim->start_time) / record->frame_time % record->frame_count;
+            frame = icon->first_frame + (g_level_frame_count - anim->start) / icon->frame_ticks % icon->count;
             break;
         case 2:
-            frame = (g_level_frame_count - anim->start_time) / record->frame_time % (record->frame_count * 2 - 2);
-            if (frame >= record->frame_count) {
-                s32 offset = frame + 2;
-                frame = record->frame_count * 2 - offset;
+            frame = (g_level_frame_count - anim->start) / icon->frame_ticks % (icon->count * 2 - 2);
+            if (frame >= icon->count) {
+                s32 sum = frame + 2;
+                frame = icon->count * 2 - sum;
             }
-            frame += record->first_frame;
+            frame += icon->first_frame;
             break;
         case 3:
-            if (anim->start_time < g_level_frame_count) {
-                frame = (g_level_frame_count - anim->start_time) / record->frame_time;
-                if (frame < record->frame_count * 2 - 2) {
-                    if (frame >= record->frame_count) {
-                        s32 offset = frame + 2;
-                        frame = record->frame_count * 2 - offset;
+            if (anim->start < g_level_frame_count) {
+                frame = (g_level_frame_count - anim->start) / icon->frame_ticks;
+                if (frame < icon->count * 2 - 2) {
+                    if (frame >= icon->count) {
+                        s32 sum = frame + 2;
+                        frame = icon->count * 2 - sum;
                     }
-                    frame += record->first_frame;
+                    frame += icon->first_frame;
                 } else {
-                    frame = record->first_frame;
+                    frame = icon->first_frame;
                     {
-                        s32 offset = math_random_int_below(25) + 8;
-                        anim->start_time = record->frame_count * 2 + offset;
+                        s32 sum = math_random_int_below(25) + 8;
+                        anim->start = icon->count * 2 + sum;
                     }
                 }
             } else {
-                frame = anim->current_frame;
+                frame = anim->frame;
             }
             break;
         }
     }
-    anim->current_frame = frame;
+    anim->frame = frame;
     return frame;
 }
 
-
-extern char g_hud_elements[];
-extern int g_hud_record_timer_flag __attribute__((sda));
-extern void hud_finish_element_setup(char *);
-extern void weapon_menu_update_entry(void);
+extern HudElement g_hud_elements[];
+extern int g_hud_keep_all_visible __attribute__((sda));
 
 /* Walks the records, caps their timers, moves their positions on, and lets a
    record run its own handler. */
-int hud_update_record_timers_pal(int run_handlers)
+int hud_update_record_timers_pal(int runHandlers)
 {
-    char *record;
-    char *record_end;
+    HudElement *element;
+    HudElement *end;
     int count = 0;
 
     weapon_menu_update_entry();
-    record = (char *)g_hud_elements;
-    record_end = (char *)g_hud_elements + 0x750;
+    element = g_hud_elements;
+    end = &g_hud_elements[HUD_ELEMENT_COUNT];
     do {
         int timer;
 
-        if ((*(int *)(record + 4) & 0x10) || g_hud_record_timer_flag) {
-            timer = *(int *)(record + 0x7C);
+        if ((element->flags & HUD_KEEP_VISIBLE) || g_hud_keep_all_visible) {
+            timer = element->timer;
             if (timer < 8) {
-                *(int *)(record + 0x7C) = 8;
+                element->timer = 8;
             }
-            timer = *(int *)(record + 0x7C);
+            timer = element->timer;
         } else {
-            timer = *(int *)(record + 0x7C);
+            timer = element->timer;
         }
 
         if (timer > 0) {
             timer = timer - 1;
-            *(int *)(record + 0x7C) = timer;
+            element->timer = timer;
             if (timer > 0) {
                 count++;
-                if (*(int *)(record + 0x6C) < 30) {
-                    *(int *)(record + 0x6C) = *(int *)(record + 0x6C) + 1;
+                if (element->slide < HUD_SLIDE_MAX) {
+                    element->slide = element->slide + 1;
                 }
-            } else if (*(int *)(record + 0x6C) >= -5) {
-                *(int *)(record + 0x6C) = *(int *)(record + 0x6C) - 1;
+            } else if (element->slide > HUD_SLIDE_HIDDEN) {
+                element->slide = element->slide - 1;
             }
-        } else if (*(int *)(record + 0x6C) >= -5) {
-            *(int *)(record + 0x6C) = *(int *)(record + 0x6C) - 1;
+        } else if (element->slide > HUD_SLIDE_HIDDEN) {
+            element->slide = element->slide - 1;
         }
 
-        if (*(int *)(record + 0x68) != 0) {
-            if (*(int *)(record + 0x6C) == -6) {
-                hud_finish_element_setup(record);
+        if (element->pending != 0) {
+            if (element->slide == HUD_SLIDE_HIDDEN) {
+                hud_finish_element_setup(element);
             }
         }
 
-        if (run_handlers != 0) {
-            void (*handler)(char *) = *(void (**)(char *))(record + 0x14);
+        if (runHandlers != 0) {
+            HudElementFunc handler = element->update;
             if (handler) {
-                handler(record);
+                handler(element);
             }
         }
-        record += 0x90;
-    } while ((int)record < (int)record_end);
+        element++;
+    } while ((int)element < (int)end);
     return count;
 }

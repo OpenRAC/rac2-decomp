@@ -71,7 +71,7 @@ Some jumps have rules of their own in `hero_update_airborne_steering`:
 
 ## Ground
 
-`hero_l00_update_ground_contact` sends a ray down through the hero. The other levels have a copy.
+`hero_update_ground_contact_l00` sends a ray down through the hero. The other levels have a copy.
 
 - They touch the ground when it is less than 0.02 away, and stand on it when it is no steeper than 50 degrees. When
   gravity is not straight down the slope does not count.
@@ -136,7 +136,7 @@ move of its own, one time in three.
 
 ## Being hit
 
-`hero_l01_apply_hazard_contact`, and its copies in other levels, look for an `Impact` for the hero's moby. Nothing happens
+`hero_apply_hazard_contact_l01`, and its copies in other levels, look for an `Impact` for the hero's moby. Nothing happens
 while they are hurt, dying, riding or still invulnerable.
 
 - For Ratchet something can take a part of the damage first, or all of it (`fade_reduce_value`; assumed: a shield).

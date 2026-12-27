@@ -1,63 +1,59 @@
 #include "common.h"
+#include "units.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "structs/moby.h"
+#include "structs/water_pool.h"
 #include "vector_math.h"
 
 /* water_init_object in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections). */
 
-
-extern void water_clear_ripple_grids(u8 *base, s32 count);
-extern void water_normalize_table(f32 factor);
-extern void level_setup_lighting(u8 *a0, u32 a1, u32 a2);
-extern void water_process_patches(u8 *a0, u32 a1, u32 a2);
-extern void water_link_neighbor_patches(u8 *a0, u32 a1);
-extern void water_copy_halfword_to_patches(u8 *dst, u16 *src, s32 count);
-extern int water_register_model_header(u32 a0, u32 a1, u32 a2, u32 a3, s32 t0);
-extern void water_select_table_slot(u32 a0, u32 a1, u32 a2);
-extern void water_start_ripple_patch(u32 a0, u32 a1, f32 f12, f32 f13, f32 f14,
-                              f32 f15);
+extern void water_start_ripple_patch(PoolTile *tiles, s32 count, f32 x, f32 y, f32 radius, f32 strength);
 
 /* Sets up the water object, builds its ripple patches and drops a few random ripples. */
-void water_init_object(u8 *setup) {
-    u8 *vars = *(u8 **)(*(u32 *)(setup + 0x28) + 0x68);
+void water_init_object(WaterBody *water) {
+    WaterControl *control = water->moby->pvars;
     f32 rippleX;
     f32 rippleY;
     s32 i;
     s32 j;
 
-    *(u8 *)(*(u32 *)(setup + 0x28) + 0xBC) = 0;
-    *(u16 *)(*(u32 *)(setup + 0x28) + 0x34) |= 1;
-    *(u16 *)(*(u32 *)(*(u32 *)(setup + 0x28) + 0x24) + 0x46) = 0x12;
-    *(u8 *)(vars + 0x15) = 0x19;
-    *(f32 *)(vars + 0x8) = *(f32 *)(vars + 0x8) * 0.017453294f;
-    *(f32 *)(vars + 0xC) = *(f32 *)(vars + 0xC) * 0.00029088825f;
-    water_register_model_header(*(u32 *)(setup + 0x28), *(u32 *)(setup + 0x20),
-                      *(u32 *)(setup + 0x24), *(u32 *)(setup + 0x1C),
-                      *(s32 *)(setup + 0x18));
-    water_select_table_slot(*(u32 *)(setup + 0x28), *(u32 *)(setup + 0x1C),
-                      *(s32 *)(setup + 0x18));
-    if (*(s32 *)(vars + 0x10) == 0) {
-        *(u8 *)(*(u32 *)(setup + 0x28) + 0x30) = 0xFF;
-        water_clear_ripple_grids(*(u8 **)(setup + 0x8), *(s32 *)(setup + 0x0));
+    water->moby->command = 0;
+    water->moby->flags |= 1;
+    water->moby->pclass->type = MOBY_TYPE_WATER;
+    control->shots_to_freeze = 0x19;
+    control->wave_angle = control->wave_angle * DEG(1);
+    control->wave_speed = control->wave_speed * PER_SEC(DEG(1));
+    water_register_model_header(water->moby, water->model_count,
+                      water->model_words_used, water->models,
+                      water->model_words);
+    water_select_table_slot(water->moby, water->models,
+                      water->model_words);
+    if (control->first_tile == 0) {
+        water->moby->update_dist = 0xFF;
+        water_clear_ripple_grids(water->tiles, water->tile_total);
         water_normalize_table(1.0f);
-        level_setup_lighting(*(u8 **)(setup + 0x8), *(u32 *)(setup + 0xC),
-                          *(u32 *)(setup + 0x0));
-        water_process_patches(*(u8 **)(setup + 0x8), *(u32 *)(setup + 0xC),
-                          *(u32 *)(setup + 0x0));
-        water_link_neighbor_patches(*(u8 **)(setup + 0x8), *(u32 *)(setup + 0x0));
-        water_copy_halfword_to_patches(*(u8 **)(setup + 0x8), *(u16 **)(setup + 0x10),
-                          *(s32 *)(setup + 0x0));
-        if (*(u8 *)(vars + 0x14) == 0) {
-            for (i = 0; i < *(s32 *)(setup + 0x0); i++) {
+        level_setup_lighting(water->tiles, water->tile_places,
+                          water->tile_total);
+        water_process_patches(water->tiles, water->tile_places,
+                          water->tile_total);
+        water_link_neighbor_patches(water->tiles, water->tile_total);
+        water_copy_halfword_to_patches(water->tiles, water->tile_blocks,
+                          water->tile_total);
+        if (control->is_frozen == 0) {
+            for (i = 0; i < water->tile_total; i++) {
                 for (j = 0; j < 2; j++) {
-                    rippleX = *(f32 *)(i * 0x1190 + *(s32 *)(setup + 0x8)) +
+                    rippleX = water->tiles[i].x +
                         math_random_float_range(-6.0f, 6.0f);
-                    rippleY = *(f32 *)(i * 0x1190 + *(s32 *)(setup + 0x8) + 0x4) +
+                    rippleY = water->tiles[i].y +
                         math_random_float_range(-6.0f, 6.0f);
-                    water_start_ripple_patch(*(u32 *)(setup + 0x8), *(u32 *)(setup + 0x0),
+                    water_start_ripple_patch(water->tiles, water->tile_total,
                                       rippleX, rippleY, 2.0f, 0.2f);
                 }
             }
         }
     }
-    *(u16 *)(*(u32 *)(setup + 0x28) + 0x32) = 0;
-    *(u8 *)(*(u32 *)(setup + 0x28) + 0x20) = 1;
+    water->moby->draw_dist = 0;
+    water->moby->state = 1;
 }

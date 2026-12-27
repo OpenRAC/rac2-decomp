@@ -9,7 +9,7 @@ f32 g_tether_max_aim_angle DATA_SECTION(D_L17_001AF018) = {
 #include "data_inc/D_L17_001AF018.inc"
 };
 
-f32 g_tether_l17_max_angle DATA_SECTION(D_L17_001AF01C) = {
+f32 g_tether_max_angle_l17 DATA_SECTION(D_L17_001AF01C) = {
 #include "data_inc/D_L17_001AF01C.inc"
 };
 
@@ -17,19 +17,19 @@ f32 g_tether_wave_step_a DATA_SECTION(D_L17_001AF020) = {
 #include "data_inc/D_L17_001AF020.inc"
 };
 
-f32 g_tether_l17_amp_start DATA_SECTION(D_L17_001AF024) = {
+f32 g_tether_amp_start_l17 DATA_SECTION(D_L17_001AF024) = {
 #include "data_inc/D_L17_001AF024.inc"
 };
 
-f32 g_tether_l17_amp_end DATA_SECTION(D_L17_001AF028) = {
+f32 g_tether_amp_end_l17 DATA_SECTION(D_L17_001AF028) = {
 #include "data_inc/D_L17_001AF028.inc"
 };
 
-f32 g_tether_l17_wave_speed_a DATA_SECTION(D_L17_001AF030) = {
+f32 g_tether_wave_speed_a_l17 DATA_SECTION(D_L17_001AF030) = {
 #include "data_inc/D_L17_001AF030.inc"
 };
 
-f32 g_tether_l17_wave_speed_b DATA_SECTION(D_L17_001AF038) = {
+f32 g_tether_wave_speed_b_l17 DATA_SECTION(D_L17_001AF038) = {
 #include "data_inc/D_L17_001AF038.inc"
 };
 
@@ -41,11 +41,11 @@ f32 g_tether_wave_scale_c DATA_SECTION(D_L17_001AF040) = {
 #include "data_inc/D_L17_001AF040.inc"
 };
 
-f32 g_tether_l17_radial_scale DATA_SECTION(D_L17_001AF044) = {
+f32 g_tether_radial_scale_l17 DATA_SECTION(D_L17_001AF044) = {
 #include "data_inc/D_L17_001AF044.inc"
 };
 
-f32 g_tether_l17_wave_speed_c DATA_SECTION(D_L17_001AF04C) = {
+f32 g_tether_wave_speed_c_l17 DATA_SECTION(D_L17_001AF04C) = {
 #include "data_inc/D_L17_001AF04C.inc"
 };
 
@@ -53,21 +53,21 @@ f32 g_tether_wave_step_c DATA_SECTION(D_L17_001AF050) = {
 #include "data_inc/D_L17_001AF050.inc"
 };
 
-f32 g_tether_l17_jitter_min DATA_SECTION(D_L17_001AF064) = 0;
+f32 g_tether_jitter_min_l17 DATA_SECTION(D_L17_001AF064) = 0;
 
-f32 g_tether_l17_jitter_max DATA_SECTION(D_L17_001AF068) = {
+f32 g_tether_jitter_max_l17 DATA_SECTION(D_L17_001AF068) = {
 #include "data_inc/D_L17_001AF068.inc"
 };
 
-f32 g_tether_l17_vec_scale DATA_SECTION(D_L17_001AF0A8) = {
+f32 g_tether_vec_scale_l17 DATA_SECTION(D_L17_001AF0A8) = {
 #include "data_inc/D_L17_001AF0A8.inc"
 };
 
-f32 g_tether_l17_angle_weight DATA_SECTION(D_L17_001AF0AC) = {
+f32 g_tether_angle_weight_l17 DATA_SECTION(D_L17_001AF0AC) = {
 #include "data_inc/D_L17_001AF0AC.inc"
 };
 
-f32 g_burst_l17_speed_scale DATA_SECTION(D_L17_001AF320) = {
+f32 g_burst_speed_scale_l17 DATA_SECTION(D_L17_001AF320) = {
 #include "data_inc/D_L17_001AF320.inc"
 };
 
@@ -279,7 +279,7 @@ f32 g_platform_tilt_period DATA_SECTION(D_L17_001B033C) = {
 #include "data_inc/D_L17_001B033C.inc"
 };
 
-s32 g_platform_l17_sound_flag DATA_SECTION(D_L17_001B0340) = 0;
+s32 g_platform_sound_flag_l17 DATA_SECTION(D_L17_001B0340) = 0;
 
 f32 g_platform_move_speed DATA_SECTION(D_L17_001B0344) = {
 #include "data_inc/D_L17_001B0344.inc"
@@ -385,7 +385,7 @@ f32 g_fan_var_value DATA_SECTION(D_L17_001B04BC) = {
 #include "data_inc/D_L17_001B04BC.inc"
 };
 
-f32 g_aim_l17_cone_degrees DATA_SECTION(D_L17_001B06A0) = {
+f32 g_aim_cone_degrees_l17 DATA_SECTION(D_L17_001B06A0) = {
 #include "data_inc/D_L17_001B06A0.inc"
 };
 
@@ -585,15 +585,15 @@ s32 g_spray_piece_param DATA_SECTION(D_L17_001B1F10) = {
 #include "data_inc/D_L17_001B1F10.inc"
 };
 
-char g_str_l17_link_debug_a[48] DATA_SECTION(D_L17_001B1FB8) = {
+char g_str_link_debug_a_l17[48] DATA_SECTION(D_L17_001B1FB8) = {
 #include "data_inc/D_L17_001B1FB8.inc"
 };
 
-char g_str_l17_link_debug_b[48] DATA_SECTION(D_L17_001B1FE8) = {
+char g_str_link_debug_b_l17[48] DATA_SECTION(D_L17_001B1FE8) = {
 #include "data_inc/D_L17_001B1FE8.inc"
 };
 
-char g_str_l17_link_debug_c[40] DATA_SECTION(D_L17_001B2018) = {
+char g_str_link_debug_c_l17[40] DATA_SECTION(D_L17_001B2018) = {
 #include "data_inc/D_L17_001B2018.inc"
 };
 

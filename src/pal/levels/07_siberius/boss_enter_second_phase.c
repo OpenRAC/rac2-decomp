@@ -17,7 +17,7 @@ extern f32 g_bomb_scale __attribute__((sda));
 
 extern f32 g_hero_reset_offset_z;
 
-extern u8 g_hero_l07_reset_position __attribute__((sda));
+extern u8 g_hero_reset_position_l07 __attribute__((sda));
 
 extern u16 **g_instance_groups_l07;
 
@@ -41,7 +41,7 @@ void boss_enter_second_phase_pal(Moby *moby)
     offset[2] = g_hero_reset_offset_z;
     vec_copy(offset_copy, offset);
     state = moby->pvars;
-    hero_reset_position_and_direction(&g_hero_l07_reset_position, offset_copy, 0, 1);
+    hero_reset_position_and_direction(&g_hero_reset_position_l07, offset_copy, 0, 1);
     moby->flags |= 2;
     moby->collision = 0;
     for (id_list = g_instance_groups_l07[state->mode];

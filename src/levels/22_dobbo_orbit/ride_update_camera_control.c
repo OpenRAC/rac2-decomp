@@ -18,9 +18,8 @@
 /* cam_update_control_zone is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line labels make the assembler pad its two divisions with two nops each, as retail
    has them (the same effect as flying_enemy_init_and_update). Each division stays on a line of its own.
-   The structs are partial layouts measured from this function.
    Measured on this body:
-   - the plain (unmarked) externs g_ride_entry_table, g_hero_flag_a, g_current_map_index and g_ride_camera_mode
+   - the plain (unmarked) externs g_camera_defs_l22, g_hero_flag_a, g_current_map_index and g_ride_camera_mode
      come out absolute (`lui`+op) outside delay slots and $gp-relative inside them, as retail;
      the floats marked sda are $gp-relative everywhere;
    - the entry address is an integer sum with the scaled index first, which gives retail's
@@ -31,53 +30,14 @@
    - the block that ends in `return` is written inside the loop: cc1 itself moves it behind
      the last clamp, where retail has it. */
 
-typedef struct Vars {
-    u8 pad00[0x20];
-    s32 active;         /* 0x20 */
-    f32 start_distance; /* 0x24 */
-    s32 cuboids[6];     /* 0x28 */
-    f32 near_distance;  /* 0x40 */
-    f32 near_height;    /* 0x44 */
-    f32 far_distance;   /* 0x48 */
-    f32 far_height;     /* 0x4C */
-    s32 steer_delay;    /* 0x50 */
-} Vars;
-
-typedef struct Entry {
-    f32 x; /* 0x00 */
-    f32 y; /* 0x04 */
-    f32 z; /* 0x08 */
-    u8 pad0C[0x10];
-    Vars *vars; /* 0x1C */
-} Entry;
-
-typedef struct MobyView {
-    u8 pad00[0x84];
-    s16 f84; /* 0x84 */
-} MobyView;
-
-
-typedef struct CamSub {
-    u8 pad000[0x250];
-    s32 f250; /* 0x250 */
-} CamSub;
-
-typedef struct CameraView {
-    u8 pad00[0x70];
-    CamSub *f70; /* 0x70 */
-    u8 pad74[0x12];
-    s16 f86; /* 0x86 */
-} CameraView;
-
-
-extern Entry *g_ride_entry_table;
+extern CameraDef *g_camera_defs_l22;
 
 extern s32 g_hero_flag_a;
 
 extern s32 g_current_map_index;
 
 
-extern CameraSystem g_camera_l22_state;
+extern CameraSystem g_camera_l22;
 
 extern s32 g_ride_camera_mode;
 
@@ -113,36 +73,36 @@ extern f32 g_ride_cam_gravity_dist __attribute__((sda));
 /* Camera control for a ride. Once the hero flag is set it records the starting distance to the
    hero; after that it chooses camera speeds, distance and height from the hero's state, from
    cuboids with fixed settings and from how far the ride has gone. */
-void ride_update_camera_control(MobyView *moby)
+void ride_update_camera_control(Camera *camera)
 {
-    Entry *ride_entry = (Entry *)(moby->f84 * 32 + (s32)g_ride_entry_table);
-    Vars *pvars = ride_entry->vars;
+    CameraDef *ride_entry = (CameraDef *)(camera->def_index * 32 + (s32)g_camera_defs_l22);
+    PlanetCameraInfo *pvars = (PlanetCameraInfo *)ride_entry->info;
     s32 i;
 
-    if (pvars->active == 0) {
+    if (pvars->started == 0) {
         if (g_hero_flag_a != 0 || (g_current_map_index == LEVEL_SNIVELAK && g_hero.state.current == HERO_STATE_BOUNCE_JUMP)) {
             f32 entry_position[4];
 
-            entry_position[0] = ride_entry->x;
-            entry_position[1] = ride_entry->y;
-            entry_position[2] = ride_entry->z;
+            entry_position[0] = ride_entry->position[0];
+            entry_position[1] = ride_entry->position[1];
+            entry_position[2] = ride_entry->position[2];
             entry_position[3] = 0.0f;
             pvars->start_distance = fast_vec_dist(entry_position, g_hero.motion.gravity_point);
-            pvars->active = 1;
+            pvars->started = 1;
         }
         return;
     }
-    if (((CameraView *)g_camera_l22_state.current)->f86 != 0
+    if (g_camera_l22.current->id != 0
         || (g_hero_flag_a == 0 && (g_current_map_index != LEVEL_SNIVELAK || g_hero.state.current != HERO_STATE_BOUNCE_JUMP))) {
-        if (g_ride_cam_gravity_dist < gravity_get_center_distance(g_camera_l22_state.pos)) {
+        if (g_ride_cam_gravity_dist < gravity_get_center_distance(g_camera_l22.pos)) {
             g_ride_camera_mode = 3;
         } else {
             g_ride_camera_mode = 0;
         }
-        cam_release_request_slot(moby);
+        cam_release_request_slot(camera);
         return;
     }
-    if (cam_claim_request_slot(moby) <= 0) {
+    if (cam_claim_request_slot(camera) <= 0) {
         return;
     }
     i = 0;
@@ -179,7 +139,7 @@ void ride_update_camera_control(MobyView *moby)
     if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
         s32 frames_to_collision;
 
-        ((CameraView *)g_camera_l22_state.current)->f70->f250 = 2;
+        ((FollowCameraState *)g_camera_l22.current->state_buf)->control.mode = 2;
         frames_to_collision = 0;
         if (g_hero.past_jump_apex != 0) {
             frames_to_collision = FloatToInt(hero_find_collision_time(90.0f, g_hero.jump_gravity, -1.0f));
@@ -217,7 +177,7 @@ void ride_update_camera_control(MobyView *moby)
             follow_camera_set_distance(1, camera_distance, 0.005f);
             follow_camera_set_height(camera_height, 0.005f);
         }
-        if (g_ride_cam_gravity_dist < gravity_get_center_distance(g_camera_l22_state.pos)) {
+        if (g_ride_cam_gravity_dist < gravity_get_center_distance(g_camera_l22.pos)) {
             g_ride_camera_mode = 3;
         } else {
             g_ride_camera_mode = 0;

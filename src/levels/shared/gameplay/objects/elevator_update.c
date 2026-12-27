@@ -3,18 +3,11 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/cuboid.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
 extern char g_sound_state[], g_camera_eye_l02[];
-extern void ref_L02_003EB8F8_02(void *);
-extern void ref_L02_003EB8F8_03(void *, int, int);
-extern float ref_L02_003EB8F8_04(float);
-extern float ref_L02_003EB8F8_05(void *, void *);
-extern void ref_L02_003EB8F8_06(void *, void *, void *);
-extern void ref_L02_003EB8F8_07(void *, void *, void *);
-extern int ref_L02_003EB8F8_08(void *, int);
-extern void ref_L02_003EB8F8_09(void *, void *, float, float, float, float);
-extern int ref_L02_003EB8F8_10(int, int, void *);
-extern void ref_L02_003EB8F8_11(int);
-extern void ref_L02_003EB8F8_12(void *, void *, void *, void *);
 typedef struct LiftData {
     char pad0[0x60];
     int waypoint;
@@ -28,7 +21,7 @@ typedef struct LiftData {
 extern Cuboid *g_elevator_stop_cuboids __attribute__((sda));
 extern Cuboid *g_elevator_stop_cuboids_abs MACRO_ADDR;
 /* Runs an elevator. It moves between its stops, changes direction when the player stands on it or calls it, and plays a sound while moving. */
-void elevator_l02_update(Moby *moby) {
+void elevator_update_l02(Moby *moby) {
     LiftData *data = moby->pvars;
     int old_position[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
@@ -39,13 +32,13 @@ void elevator_l02_update(Moby *moby) {
     qcopy(old_position,moby->position);
     switch (moby->state) {
     case 0:
-        if (!data) { ref_L02_003EB8F8_02(moby); return; }
+        if (!data) { DeleteMoby(moby); return; }
         qcopy(data->origin,moby->position);
-        ref_L02_003EB8F8_03(moby,1,-1);
+        moby_set_state(moby,1,-1);
         break;
     case 1:
         target_z = data->direction ? g_elevator_stop_cuboids[data->waypoint].position[2] : data->origin[2];
-        if (ref_L02_003EB8F8_04(target_z-moby->position[2]) < 2.0f) {
+        if (math_fabs(target_z-moby->position[2]) < 2.0f) {
             far_stop_z = g_elevator_stop_cuboids_abs[data->waypoint].position[2];
             
             if (g_hero.ground_moby==moby && g_hero.grounded_frames) {
@@ -54,9 +47,9 @@ void elevator_l02_update(Moby *moby) {
             } else {
                 if (g_hero.ground_moby!=moby || g_hero.ground_distance>0.2f) data->latched=0;
                 if (data->direction) {
-                        if (ref_L02_003EB8F8_04(g_hero.motion.pos[2]-data->origin[2])<4.0f && ref_L02_003EB8F8_05(g_hero.motion.pos,moby->position)<24.0f) data->direction=0;
+                        if (math_fabs(g_hero.motion.pos[2]-data->origin[2])<4.0f && vec_distance_xy(g_hero.motion.pos,moby->position)<24.0f) data->direction=0;
                     } else {
-                        if (ref_L02_003EB8F8_04(g_hero.motion.pos[2]-far_stop_z)<4.0f && ref_L02_003EB8F8_05(g_hero.motion.pos,moby->position)<24.0f) data->direction=1;
+                        if (math_fabs(g_hero.motion.pos[2]-far_stop_z)<4.0f && vec_distance_xy(g_hero.motion.pos,moby->position)<24.0f) data->direction=1;
                     }
             }
         }
@@ -64,31 +57,31 @@ void elevator_l02_update(Moby *moby) {
         delta_out=delta;
         if (data->direction) {
             if (g_hero.motion.pos[2]<moby->position[2]-1.0f || *(float *)((u8 *)g_camera_eye_l02 + 8)<moby->position[2]) {
-                ref_L02_003EB8F8_06(delta_out,g_camera_eye_l02,(char *)&g_elevator_stop_cuboids_abs[data->waypoint]+0x30);
-                ref_L02_003EB8F8_07(delta_out,delta_out,(char *)&g_elevator_stop_cuboids_abs[data->waypoint]+0x40);
-                if (ref_L02_003EB8F8_08(g_hero.motion.pos,data->waypoint) || (ref_L02_003EB8F8_04(delta[0])<1.0f && ref_L02_003EB8F8_04(delta[1])<1.0f)) {
+                FastVecSub(delta_out,g_camera_eye_l02,(&g_elevator_stop_cuboids_abs[data->waypoint])->position);
+                matrix_mul_vec3(delta_out,delta_out,(&g_elevator_stop_cuboids_abs[data->waypoint])->inverse[0]);
+                if (IsPointInCuboid(g_hero.motion.pos,data->waypoint) || (math_fabs(delta[0])<1.0f && math_fabs(delta[1])<1.0f)) {
                     if (moby->oclass==0xbf5 /* moby class 3061 */ ) target_z+=5.0f; else target_z+=3.0f;
                 }
                 speed+=speed;
             } else target_z+=0.15f;
         }
-        ref_L02_003EB8F8_09(&moby->position[2],&data->velocity,target_z,PER_SEC_SQ(7),speed,0.5f);
-        if (ref_L02_003EB8F8_04(moby->position[2]-target_z)<=data->velocity) {
+        math_step_value_toward_target(&moby->position[2],&data->velocity,target_z,PER_SEC_SQ(7),speed,0.5f);
+        if (math_fabs(moby->position[2]-target_z)<=data->velocity) {
             moby->position[2]=target_z;
             if (data->velocity!=0.0f) data->velocity=0.0f;
         }
         break;
     }
-    if (ref_L02_003EB8F8_04(data->velocity)>0.01f) {
+    if (math_fabs(data->velocity)>0.01f) {
         char *sound_slot=g_sound_state+data->sound*0x70;
-        if (*(char **)((u8 *)sound_slot + 0x88)!=moby || !*(unsigned char *)(sound_slot+0x74)) data->sound=ref_L02_003EB8F8_10(0,4,moby);
+        if (*(char **)((u8 *)sound_slot + 0x88)!=moby || !*(unsigned char *)(sound_slot+0x74)) data->sound=PlayMobySound(0,4,moby);
     } else {
         if (data->sound!=-1) {
             char *sound_slot=g_sound_state+data->sound*0x70;
-            if (*(char **)((u8 *)sound_slot + 0x88)==moby && *(unsigned char *)(sound_slot+0x74)) ref_L02_003EB8F8_11(data->sound);
+            if (*(char **)((u8 *)sound_slot + 0x88)==moby && *(unsigned char *)(sound_slot+0x74)) snd_stop_voice(data->sound);
         }
         data->sound=-1;
     }
-    ref_L02_003EB8F8_06(delta,moby->position,old_position);
-    ref_L02_003EB8F8_12((char *)data+0x20,delta,moby->rot,moby->rot);
+    FastVecSub(delta,moby->position,old_position);
+    moby_ride_from_poses((char *)data+0x20,delta,moby->rot,moby->rot);
 }

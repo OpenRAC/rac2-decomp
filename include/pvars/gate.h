@@ -5,7 +5,7 @@
 
 /*
  * Class 3429.
- * Its update: gate_l13_update.
+ * Its update: gate_update_l13.
  */
 typedef struct GateVars {
     /* 0x00 */ s32 starts_open;

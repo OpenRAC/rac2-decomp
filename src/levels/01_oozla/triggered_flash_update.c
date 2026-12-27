@@ -10,19 +10,18 @@ extern double g_flash_burst_param_a __attribute__((sda));
 
 /* Hand-adapted from hit_trigger_update. */
 extern int g_oozla_intro_timer;
-extern int ref_L01_00412E00_00 __attribute__((sda));
 /* Counts itself, waits for the player to trigger it and then flashes an effect. */
 void triggered_flash_update(Moby *moby) {
     TriggeredFlashVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
-        ref_L01_00412E00_00 = ref_L01_00412E00_00 + 1;
+        g_oozla_intro_timer = g_oozla_intro_timer + 1;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (moby_get_hit(moby, 0x04010000, 0) != 0 && vars->stays_on == 0) {
-            ref_L01_00412E00_00 = g_oozla_intro_timer - 1;
+            g_oozla_intro_timer = g_oozla_intro_timer - 1;
             moby_set_state(moby, 2, -1);
         }
         moby->hit_slot = MOBY_NO_HIT;

@@ -5,7 +5,7 @@ char g_hero_idle_choice_table[96] DATA_SECTION(D_L00_0025BC00) = {
 #include "data_inc/D_L00_0025BC00.inc"
 };
 
-u8 g_hero_l00_timer_records[336] DATA_SECTION(D_L00_0025BC60) = {
+u8 g_hero_timer_records_l00[336] DATA_SECTION(D_L00_0025BC60) = {
 #include "data_inc/D_L00_0025BC60.inc"
 };
 
@@ -27,7 +27,7 @@ f32 g_hero_action_curve_table[4][25] DATA_SECTION(D_L00_0025DB20) = {
 #include "data_inc/D_L00_0025DB20.inc"
 };
 
-u8 g_hero_l00_action_data_2[96] DATA_SECTION(D_L00_0025DCB0) = {
+u8 g_hero_action_data_2_l00[96] DATA_SECTION(D_L00_0025DCB0) = {
 #include "data_inc/D_L00_0025DCB0.inc"
 };
 
@@ -59,7 +59,7 @@ s16 g_glow_object_limit_pairs[156] DATA_SECTION(D_L00_00262260) = {
 #include "data_inc/D_L00_00262260.inc"
 };
 
-char g_item_l00_record_table[26480] DATA_SECTION(D_L00_00262620) = {
+char g_item_record_table_l00[26480] DATA_SECTION(D_L00_00262620) = {
 #include "data_inc/D_L00_00262620.inc"
 };
 
@@ -337,7 +337,7 @@ EffectTemplate g_big_effect_template DATA_SECTION(D_L00_002A28C0) = {
 #include "data_inc/D_L00_002A28C0.inc"
 };
 
-char g_str_l00_trigger_zone_debug[80] DATA_SECTION(D_L00_002A2CC0) = {
+char g_str_trigger_zone_debug_l00[80] DATA_SECTION(D_L00_002A2CC0) = {
 #include "data_inc/D_L00_002A2CC0.inc"
 };
 

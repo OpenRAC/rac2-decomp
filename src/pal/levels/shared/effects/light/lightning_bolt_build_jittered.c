@@ -2,8 +2,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-extern void ref_L00_00412230_00(void *, void *, void *, void *, void *, float);
-extern void ref_L00_00412230_01(void *, int, void *, int);
+extern void math_interpolate_cubic_vector_2_any(void *, void *, void *, void *, void *, float);
+extern void gfx_draw_beam_ribbon_through_points(void *, int, void *, int);
 
 /* Builds a jagged lightning bolt of 25 points between two ends, with small random wobble, and draws it (PAL: lower threshold, 8). */
 void lightning_bolt_build_jittered_pal(char *object, char *state) {
@@ -17,7 +17,7 @@ void lightning_bolt_build_jittered_pal(char *object, char *state) {
         end.q = *(VecQuad *)(state + 0x10);
         FastVecAdd(&start, &start, state + 0x20);
         FastVecAdd(&end, &end, state + 0x30);
-        ref_L00_00412230_00(&points[i], state + 0x20, state + 0x30, &start, &end, t);
+        math_interpolate_cubic_vector_2_any(&points[i], state + 0x20, state + 0x30, &start, &end, t);
         jitter.f[3] = 0;
         jitter.f[0] = math_random_float_range(-1.0f, 1.0f);
         jitter.f[1] = math_random_float_range(-1.0f, 1.0f);
@@ -26,7 +26,7 @@ void lightning_bolt_build_jittered_pal(char *object, char *state) {
         FastVecAdd(&points[i], &points[i], &jitter);
     }
     if (*(int *)(state + 0xA8) >= 8)
-        ref_L00_00412230_01(object, math_random_int_range(0x40, 0x80), points, 25);
+        gfx_draw_beam_ribbon_through_points(object, math_random_int_range(0x40, 0x80), points, 25);
     else
-        ref_L00_00412230_01(object, math_random_int_range(0, 0x40), points, 25);
+        gfx_draw_beam_ribbon_through_points(object, math_random_int_range(0, 0x40), points, 25);
 }

@@ -10,7 +10,7 @@
 extern float g_lancer_horizontal_arc __attribute__((section(".data")));
 extern float g_lancer_range __attribute__((section(".data")));
 extern float g_lancer_vertical_arc __attribute__((section(".data")));
-extern float ref_L00_003A7AF0_00 __attribute__((sda));
+extern float g_lancer_range_any __attribute__((sda));
 extern int g_lancer_state_int __attribute__((sda));
 extern int g_other_weapon_state_int __attribute__((sda));
 
@@ -57,7 +57,7 @@ void lancer_init_pal(Moby *object)
         range = 20.0f;
         g_lancer_range = range;
     } else {
-        ref_L00_003A7AF0_00 = range;
+        g_lancer_range_any = range;
     }
     g_lancer_vertical_arc = DEG(6);
 }

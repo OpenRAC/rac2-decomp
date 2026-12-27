@@ -7,8 +7,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "structs/collision.h"
-
-extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselShotVars {
@@ -29,8 +28,6 @@ extern CollisionHit g_last_ray_hit;
 typedef struct {
     float v[4];
 } L23Vec __attribute__((aligned(16)));
-
-extern void make_hit_descriptor(HitInfo *, u8 *, s32, L23Vec *, float);
 
 extern void part_start_random_scale_effect(void *, s32, s32);
 

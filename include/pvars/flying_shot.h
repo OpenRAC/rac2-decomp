@@ -8,7 +8,7 @@ struct Moby;
 
 /*
  * Class 4656.
- * Its update: flying_l23_shot_update.
+ * Its update: flying_shot_update_l23.
  */
 typedef struct FlyingShotVars {
     /* 0x00 */ f32 dir[4];

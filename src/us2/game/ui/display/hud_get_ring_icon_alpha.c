@@ -5,129 +5,115 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/particles.h"
-
+#include "game/text.h"
 
 /* Returns the alpha byte of the HUD label's color (the label at +0x378). */
-unsigned int hud_get_ring_icon_alpha_us2(UiHud *owner)
+unsigned int hud_get_ring_icon_alpha_us2(UiHud *screen)
 {
-    unsigned int color_address = (unsigned int)widget_get_colors(owner->ring_slots);
-    return *(unsigned int *)color_address & 0xff000000;
+    unsigned int address = (unsigned int)widget_get_colors(screen->ring_slots);
+    return *(unsigned int *)address & 0xff000000;
 }
-
 
 /* Stores the screen mode and shows the matching icon on the second widget. */
-void hud_set_counts_other_items_us2(UiHud *self, int mode)
+void hud_set_counts_other_items_us2(UiHud *screen, int mode)
 {
-    self->counts_other_items = mode;
+    screen->counts_other_items = mode;
     switch (mode) {
     case 0:
-        icon_set(&self->bolt_icon, 0x7567, 0);
+        icon_set(&screen->bolt_icon, 0x7567, 0);
         break;
     case 1:
-        icon_set(&self->bolt_icon, 0xEAA2, 0);
+        icon_set(&screen->bolt_icon, 0xEAA2, 0);
         break;
     }
 }
 
 
-extern void F72a1dff5_FUN_00349AB8(char *p, int a);
-extern void F72a1dff5_FUN_00349630(char *p, int a);
-extern void F72a1dff5_FUN_00336920(char *p, void *b, int c);
-
 /* Stores a value and, if the fade flag is set, clears it and restarts the HUD fades. */
-void hud_show_ammo_us2(UiHud *hud, void *item, int value)
+void hud_show_ammo_us2(UiHud *screen, void *sound, int value)
 {
-    hud->ammo_timer = value;
-    if (hud->ammo_hidden != 0) {
-        hud->ammo_hidden = 0;
-        F72a1dff5_FUN_00349AB8(&hud->ammo_panel_morph, 0);
-        F72a1dff5_FUN_00349AB8(&hud->ammo_frame_morph, 0);
-        F72a1dff5_FUN_00349AB8(&hud->ammo_label_morph, 0);
-        F72a1dff5_FUN_00349630(&hud->ammo_bar_fade, 1);
-        F72a1dff5_FUN_00349AB8(&hud->weapon_icon_morph, 0);
-        F72a1dff5_FUN_00336920(&hud->weapon_icon, item, 0);
+    screen->ammo_timer = value;
+    if (screen->ammo_hidden != 0) {
+        screen->ammo_hidden = 0;
+        morph_start_forward(&screen->ammo_panel_morph, 0);
+        morph_start_forward(&screen->ammo_frame_morph, 0);
+        morph_start_forward(&screen->ammo_label_morph, 0);
+        keyframes_start(&screen->ammo_bar_fade, 1);
+        morph_start_forward(&screen->weapon_icon_morph, 0);
+        icon_set(&screen->weapon_icon, sound, 0);
     }
-    if (hud->has_fixed_weapon != 0) {
-        F72a1dff5_FUN_00336920(&hud->weapon_icon, item, 0);
+    if (screen->has_fixed_weapon != 0) {
+        icon_set(&screen->weapon_icon, sound, 0);
     }
 }
 
-
-extern void F01bd4546_FUN_00335E68(char *p, int v);
-extern void F01bd4546_FUN_00349630(char *p, int v);
-extern void F01bd4546_FUN_00349678(char *p, float v);
 
 /* Stores a value and, if the fade flag is set, clears it and restarts six fading widgets at the PAL/NTSC speed. */
-void hud_show_ring_us2(UiHud *hud, int value)
+void hud_show_ring_us2(UiHud *screen, int value)
 {
-    UiKeyframes *widget_0;
-    UiKeyframes *widget_1;
-    UiKeyframes *widget_2;
-    UiKeyframes *widget_3;
-    UiKeyframes *widget_4;
-    UiKeyframes *widget_5;
+    UiKeyframes *fade1;
+    UiKeyframes *fade2;
+    UiKeyframes *fade3;
+    UiKeyframes *fade4;
+    UiKeyframes *fade5;
+    UiKeyframes *fade6;
 
-    hud->ring_timer = value;
-    if (hud->ring_hidden != 0) {
-        hud->ring_hidden = 0;
-        F01bd4546_FUN_00335E68(&hud->ring_cursor, 0);
-        widget_0 = &hud->ring_slot_fade;
-        widget_1 = &hud->ring_slot_scale;
-        widget_2 = &hud->ring_frame_fade;
-        widget_3 = &hud->ring_frame_scale;
-        widget_4 = &hud->ring_icon_fade;
-        widget_5 = &hud->ring_show;
-        F01bd4546_FUN_00349630(widget_0, 1);
-        F01bd4546_FUN_00349630(widget_1, 1);
-        F01bd4546_FUN_00349630(widget_2, 1);
-        F01bd4546_FUN_00349630(widget_3, 1);
-        F01bd4546_FUN_00349630(widget_4, 1);
-        F01bd4546_FUN_00349630(widget_5, 1);
-        F01bd4546_FUN_00349678(widget_0, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
-        F01bd4546_FUN_00349678(widget_1, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
-        F01bd4546_FUN_00349678(widget_2, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
-        F01bd4546_FUN_00349678(widget_3, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
-        F01bd4546_FUN_00349678(widget_4, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
-        F01bd4546_FUN_00349678(widget_5, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
+    screen->ring_timer = value;
+    if (screen->ring_hidden != 0) {
+        screen->ring_hidden = 0;
+        widget_set_visible(&screen->ring_cursor, 0);
+        fade1 = &screen->ring_slot_fade;
+        fade2 = &screen->ring_slot_scale;
+        fade3 = &screen->ring_frame_fade;
+        fade4 = &screen->ring_frame_scale;
+        fade5 = &screen->ring_icon_fade;
+        fade6 = &screen->ring_show;
+        keyframes_start(fade1, 1);
+        keyframes_start(fade2, 1);
+        keyframes_start(fade3, 1);
+        keyframes_start(fade4, 1);
+        keyframes_start(fade5, 1);
+        keyframes_start(fade6, 1);
+        keyframes_set_speed(fade1, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
+        keyframes_set_speed(fade2, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
+        keyframes_set_speed(fade3, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
+        keyframes_set_speed(fade4, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
+        keyframes_set_speed(fade5, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
+        keyframes_set_speed(fade6, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
     }
 }
-
 
 extern float *sprite_get_frame(void *);
 
 /* Shows the colored label with a pulsing color and the given value; any d-pad input restarts the pulse. */
-void hud_select_ring_slot_us2(UiHud *object, int visible, float value)
+void hud_select_ring_slot_us2(UiHud *screen, int text, float value)
 {
     int *color;
     UiSprite *label;
     if (g_pad_state.pressed_unmasked & PAD_DIRECTIONS)
         math_ping_pong_blend_values(0, 0, 1, 0, 1);
-    label = &object->ring_cursor;
+    label = &screen->ring_cursor;
     color = (int *)widget_get_colors((unsigned char *)label);
     *color = math_ping_pong_blend_values(0x60442D00, 0x70FFFEED, 20, 0, 0);
     *sprite_get_frame(label) = value;
-    widget_set_visible(label, visible);
+    widget_set_visible(label, text);
 }
 
 
-extern void F076896f4_FUN_00349AB8(void *, int);
-
 /* Stores a value and, if the fade flag is set, clears it and restarts four fading widgets. */
-void hud_show_bolts_us2(UiHud *hud, int value)
+void hud_show_bolts_us2(UiHud *screen, int value)
 {
-    hud->bolt_timer = value;
-    if (hud->bolts_hidden != 0) {
-        hud->bolts_hidden = 0;
-        F076896f4_FUN_00349AB8(&hud->bolt_panel_morph, 0);
-        F076896f4_FUN_00349AB8(&hud->bolt_frame_morph, 0);
-        F076896f4_FUN_00349AB8(&hud->bolt_label_morph, 0);
-        F076896f4_FUN_00349AB8(&hud->bolt_icon_morph, 0);
+    screen->bolt_timer = value;
+    if (screen->bolts_hidden != 0) {
+        screen->bolts_hidden = 0;
+        morph_start_forward(&screen->bolt_panel_morph, 0);
+        morph_start_forward(&screen->bolt_frame_morph, 0);
+        morph_start_forward(&screen->bolt_label_morph, 0);
+        morph_start_forward(&screen->bolt_icon_morph, 0);
     }
 }
 
-
 extern s32 hud_construct_us2(void *p);
-extern void *text_panel_shutdown(void *p);
 
 /* walks 26 consecutive 72-byte records calling one leaf per record, then calls four more leaves on fixed offsets of the same object and returns the object pointer */
 /* Constructs the HUD's 26 widget records and its other parts, and returns the HUD. */

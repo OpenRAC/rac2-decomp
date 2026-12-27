@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/hero.h"
-/* security_robot_update_pal, the PAL copy of security_robot_update: the same C, where rename turret_enemy_update becomes turret_enemy_update_pal; rename security_robot_play_idle becomes security_robot_play_idle_pal; rename anim_start_blended becomes anim_start_blended_pal; rename moby_start_anim_fast becomes moby_start_anim_fast_pal; rename moby_aim_at_target_offset becomes moby_aim_at_target_offset_pal; rename moby_l01_turn_toward_target becomes moby_l01_turn_toward_target_pal; rename moby_start_anim_slow becomes moby_start_anim_slow_pal; rename AimAtGroupEntityInCone becomes AimAtGroupEntityInCone_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal; rename security_robot_try_start_attack becomes security_robot_try_start_attack_pal; rename coll_check_move_to_point becomes coll_check_move_to_point_pal; rename moby_step_at_own_position_factor becomes moby_step_at_own_position_factor_pal; .... */
+/* security_robot_update_pal, the PAL copy of security_robot_update: the same C, where rename turret_enemy_update becomes turret_enemy_update_pal; rename security_robot_play_idle becomes security_robot_play_idle_pal; rename anim_start_blended becomes anim_start_blended_pal; rename moby_start_anim_fast becomes moby_start_anim_fast_pal; rename moby_aim_at_target_offset becomes moby_aim_at_target_offset_pal; rename moby_turn_toward_target_l01 becomes moby_turn_toward_target_l01_pal; rename moby_start_anim_slow becomes moby_start_anim_slow_pal; rename AimAtGroupEntityInCone becomes AimAtGroupEntityInCone_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal; rename security_robot_try_start_attack becomes security_robot_try_start_attack_pal; rename coll_check_move_to_point becomes coll_check_move_to_point_pal; rename moby_step_at_own_position_factor becomes moby_step_at_own_position_factor_pal; .... */
 #include "pvars/security_robot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -24,13 +24,12 @@ extern int security_robot_try_start_attack_pal(char *);
 extern int AimAtGroupEntityInCone_pal(char *);
 extern void security_robot_pick_wander_point(char *,char *);
 extern void security_robot_destroy_held_item_pal(char *,void *);
-extern float vec_normalized_direction_dot(char *,void *);
 extern char *arena_get_center_point(int);
 extern int arena_is_point_in_polygon(int,void *);
 extern void moby_set_anim_type_three_pal(char *,int,int);
 extern void anim_start_blended_pal(char *,int,int,int);
 extern void moby_aim_at_target_offset_pal(char *,void *);
-extern int moby_l01_turn_toward_target_pal(char *,void *);
+extern int moby_turn_toward_target_l01_pal(char *,void *);
 extern int moby_turn_toward_target_and_step_pal(char *,void *,float);
 extern int coll_check_move_to_point_pal(char *,void *);
 extern int moby_step_at_own_position_factor_pal(char *,float);
@@ -59,7 +58,7 @@ void security_robot_update_pal(Moby *self)
         phase=self->behavior;
         if (phase!=0 && phase!=2 && phase!=1 && phase!=7 && phase!=8) security_robot_play_idle_pal(self);
     }
-    if (state->partner) vec_copy(target, ((state->partner)+0x10));
+    if (state->partner) vec_copy(target, (state->partner->position));
     else vec_copy(target, &g_hero.motion);
     if (state->active) {
         FastVecSub(temp,target,self->position);
@@ -97,10 +96,10 @@ void security_robot_update_pal(Moby *self)
             p=((char *)state->goal);
             if (vec_distance_squared_xy(point,p)<4.0f) self->command=1;
             if (state->active) moby_aim_at_target_offset_pal(self,p);
-            else moby_l01_turn_toward_target_pal(self,p);
+            else moby_turn_toward_target_l01_pal(self,p);
         } else {
             if (state->active) moby_aim_at_target_offset_pal(self,point);
-            else moby_l01_turn_toward_target_pal(self,point);
+            else moby_turn_toward_target_l01_pal(self,point);
         }
         break;
     case 5:
@@ -110,7 +109,7 @@ void security_robot_update_pal(Moby *self)
         if (state->active) moby_aim_at_target_offset_pal(self,target);
         else if (!AimAtGroupEntityInCone_pal(self)) {
             switch(self->seq) {
-            case 2: moby_l01_turn_toward_target_pal(self,target); break;
+            case 2: moby_turn_toward_target_l01_pal(self,target); break;
             case 3: moby_turn_toward_target_and_step_pal(self,target,state->turn_speed); break;
             }
         }
@@ -129,7 +128,7 @@ void security_robot_update_pal(Moby *self)
     case 7:
         flags=moby_dispatch_action_by_kind(self,&state->reaction.fade.timer);
         if (state->info.health<=1.0f && state->child) {
-            vec_copy(temp, (((char *)state->child)+0x10));
+            vec_copy(temp, (state->child->position));
             security_robot_destroy_held_item_pal(self,temp);
         }
         if (state->info.health<=0.0f && !state->part_2B0.attached) {
@@ -170,7 +169,7 @@ void security_robot_update_pal(Moby *self)
         }
         if (self->command==1) {
             if (arena_is_point_in_polygon((int)self->parent,point)) moby_set_state(self,4,2);
-            moby_l01_turn_toward_target_pal(self,arena_get_center_point((int)self->parent));
+            moby_turn_toward_target_l01_pal(self,arena_get_center_point((int)self->parent));
         }
         break;
     case 7:
@@ -201,13 +200,13 @@ void security_robot_update_pal(Moby *self)
         else if (time<2.0f) {
             moby_set_controller_speed_limits(self,PAL_ACCEL(PER_SEC_SQ(20)),PAL_SPEED(PER_SEC(2)),PAL_ACCEL(DEG(0.2f)),PAL_SPEED(PER_SEC(DEG(1440))));
             if (state->active) moby_aim_at_target_offset_pal(self,target);
-            else moby_l01_turn_toward_target_pal(self,target);
+            else moby_turn_toward_target_l01_pal(self,target);
         } else if (time>10.0f && moby_get_anim_value(self)<17.0f) {
             if (state->active) coll_check_move_to_point_pal(self,target);
             else moby_step_at_own_position_factor_pal(self,angle);
         } else if (time<20.0f) {
             if (state->active) moby_aim_at_target_offset_pal(self,target);
-            else moby_l01_turn_toward_target_pal(self,target);
+            else moby_turn_toward_target_l01_pal(self,target);
         } else {
             if (state->active) coll_check_move_to_point_pal(self,target);
             else moby_step_at_own_position_factor_pal(self,angle);

@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
 
 /* enemy_update_explode_pal, the PAL copy of enemy_update_explode: the same C with the callees are PAL's
    moby_apply_damage_to_object_pal and SpawnExplosion_pal. */
@@ -26,14 +27,13 @@ typedef struct {
     float fA8;
 } L13_CD48Vars;
 
-extern void level_list_add_key(Moby *object);
 /* Updates an enemy that explodes as soon as its health has run out (PAL). */
 void enemy_update_explode_pal(Moby *moby)
 {
     L13_CD48Vars *vars = moby->pvars;
-    float pos[4] __attribute__((aligned(16)));
-    float forward[4] __attribute__((aligned(16)));
-    float back[4] __attribute__((aligned(16)));
+    float explosion_pos[4] __attribute__((aligned(16)));
+    float offset_axis_c0[4] __attribute__((aligned(16)));
+    float offset_axis_d0[4] __attribute__((aligned(16)));
 
     if (moby->state == 0) {
         level_list_add_key((Moby *)moby);
@@ -47,12 +47,12 @@ void enemy_update_explode_pal(Moby *moby)
         PlayMobySound(0, 0, moby);
     }
     if (vars->f20 <= 0.0f) {
-        qcopy(pos, moby->position);
-        vec_scale_to_length(back, moby->rot_rows[1], -2.0f);
-        FastVecAdd(pos, back, pos);
-        vec_scale_to_length(forward, moby->rot_rows, 1.5f);
-        FastVecAdd(pos, forward, pos);
-        SpawnExplosion_pal(pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.75f, 20.0f, 1, 0, 0, 0);
+        qcopy(explosion_pos, moby->position);
+        vec_scale_to_length(offset_axis_d0, moby->rot_rows[1], -2.0f);
+        FastVecAdd(explosion_pos, offset_axis_d0, explosion_pos);
+        vec_scale_to_length(offset_axis_c0, moby->rot_rows, 1.5f);
+        FastVecAdd(explosion_pos, offset_axis_c0, explosion_pos);
+        SpawnExplosion_pal(explosion_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.75f, 20.0f, 1, 0, 0, 0);
         DeleteMoby(moby);
     }
 }

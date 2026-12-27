@@ -20,7 +20,7 @@ extern void script_queue_keyed_request(int request_key, int request_value);
 #include "structs/vector.h"
 #include "structs/voice.h"
 
-extern u8 g_hero_l03_position[], g_request_queue_l03[], g_camera_eye_l03[];
+extern u8 g_hero_position_l03[], g_request_queue_l03[], g_camera_eye_l03[];
 extern HeroStateBlockData g_hero_l03;
 extern u8 g_endako_boss_flags[2] NOT_SDA;
 extern u8 *g_paths_l03[], *g_moby_pool_start_l03;
@@ -33,11 +33,9 @@ extern int g_level_frame_count_l03;
 extern void endako_boss_update_damage(void *);
 extern void endako_boss_pick_pose(void *,int);
 extern void boss_choose_next_behaviour(void *);
-extern u8 *spark_shot_spawn(void *,void *,void *,int);
 extern void endako_boss_add_target(void *,int);
 extern int math_is_value_within_step_us2(void *,float);
 extern u8 *object_spawn_and_init(void *,void *,void *,void *,int,float,float,int,int,float);
-extern char *part_create_interpolated_emitter(void *,int,void *,void *,void *,int,int,int);
 extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,int,int,int,int,float,float);
 extern float StepAngleTowardTarget(void *,int,float,float);
 extern void SetDeathBits_us2(void *,int,int);
@@ -54,14 +52,14 @@ typedef struct {
 /* Runs one frame of the Endako boss: waits for the hero, flies along its paths, picks attacks (fire shots, throw bombs, spin up) and plays its death. */
 void endako_boss_update_us2(Moby *moby) {
     EndakoBossVars *vars=moby->pvars;
-    float position[4] __attribute__((aligned(16)));
-    float velocity[4] __attribute__((aligned(16)));
-    float work[16] __attribute__((aligned(16)));
+    float a[4] __attribute__((aligned(16)));
+    float b[4] __attribute__((aligned(16)));
+    float c[16] __attribute__((aligned(16)));
     int i;
     endako_boss_update_damage(moby);
     switch(moby->state) {
     case 1:
-        if (IsPointInCuboid(g_hero_l03_position,((AttackState *)vars)->activation[vars->area])) {
+        if (IsPointInCuboid(g_hero_position_l03,((AttackState *)vars)->activation[vars->area])) {
             u8 *path;
             moby_set_state(moby,2,-1);
             moby->flags=(moby->flags&0xFFBE)|0x1000;
@@ -74,10 +72,10 @@ void endako_boss_update_us2(Moby *moby) {
             vars->base_rotation[2]=fast_arc_tan(g_hero_l03.position[0]-moby->position[0],g_hero_l03.position[1]-moby->position[1]);
             vars->blend=PER_SEC(10);
         }
-        if(IsPointInCuboid(g_hero_l03_position,vars->cuboid_index)) moby_set_state(moby,4,-1);
+        if(IsPointInCuboid(g_hero_position_l03,vars->cuboid_index)) moby_set_state(moby,4,-1);
         break;
     case 2:
-        if(IsPointInCuboid(g_hero_l03_position,((AttackState *)vars)->ready[vars->area])) {
+        if(IsPointInCuboid(g_hero_position_l03,((AttackState *)vars)->ready[vars->area])) {
             g_endako_boss_flags[0]=1; moby_set_state(moby,3,-1);
             vars->path_point=*(s32 *)((u8 *)(vars->path))-1;
         }
@@ -94,7 +92,7 @@ void endako_boss_update_us2(Moby *moby) {
         }
         break;
     case 4:
-        if(g_endako_boss_zone_check_enabled && IsPointInCuboid(g_hero_l03_position,vars->cuboid_index)) {
+        if(g_endako_boss_zone_check_enabled && IsPointInCuboid(g_hero_position_l03,vars->cuboid_index)) {
             if(g_endako_boss_launch_queued) moby_set_state(moby,5,-1);
             else if(req_push_queue(g_request_queue_l03,0x36)) {
                 g_endako_boss_launch_queued=1;req_launch_queued(g_request_queue_l03);moby_set_state(moby,5,-1);
@@ -141,17 +139,17 @@ void endako_boss_update_us2(Moby *moby) {
         break;
     }
     case 8: {
-        int done=1,count;
+        int done=1,n;
         for(i=0;i<2;i++) {
             if(((AttackState *)vars)->target[i]!=0) {
                 ApproachValue(&((AttackState *)vars)->blend[i],-((AttackState *)vars)->target[i],g_endako_boss_blend_rate*DEG_PER_SEC(1));
                 *(float *)((u8 *)vars + (0x178+i*0x80))=((AttackState *)vars)->blend[i];
                 if(math_fabs(((AttackState *)vars)->blend[i]+((AttackState *)vars)->target[i])>0.01f) done=0;
                 if(((g_level_frame_count_l03+i*4)&7)==0) {
-                    *(VecQuad *)(velocity)=0; velocity[1]=math_random_signed_float_range(0,0.1f);velocity[2]=math_random_signed_float_range(0,0.1f);velocity[3]=1;
-                    vec_copy(position, velocity);moby_transform_joint_point(moby,i+2,work);transform_vector(position,position,work);
-                    vec_scale_to_length(velocity,work,g_endako_boss_move_speed_a*PER_SEC(1));
-                    PlayMobySound(3,0,moby);count=spark_shot_spawn(moby,position,velocity,vars->info.damage);endako_boss_add_target(moby,count);
+                    *(VecQuad *)(b)=0; b[1]=math_random_signed_float_range(0,0.1f);b[2]=math_random_signed_float_range(0,0.1f);b[3]=1;
+                    vec_copy(a, b);moby_transform_joint_point(moby,i+2,c);transform_vector(a,a,c);
+                    vec_scale_to_length(b,c,g_endako_boss_move_speed_a*PER_SEC(1));
+                    PlayMobySound(3,0,moby);n=spark_shot_spawn(moby,a,b,vars->info.damage);endako_boss_add_target(moby,n);
                 }
             }
         }
@@ -171,33 +169,33 @@ void endako_boss_update_us2(Moby *moby) {
         if(moby->anim_flags&MOBY_ANIM_ENDED) moby_set_state(moby,11,-1);
         break;
     case 11: {
-        int count;
+        int n;
         if(flag_set_first_pending(moby) && moby->next_seq!=6) anim_start_blended(moby,6,0,5);
         if(math_is_value_within_step_us2(moby,2.0f)) {
-            moby_transform_joint_to_world(moby,4,position);qcopy(velocity,moby->rot_rows);velocity[2]=0;
-            vec_scale_to_length(velocity,velocity,g_endako_boss_move_speed_b*PER_SEC(1));
-            count=vars->info.attack_damage[1];PlayMobySound(4,0,moby);
-            object_spawn_and_init(moby,position,velocity,velocity,30,(float)count,(float)count,80,1,1.0f);
+            moby_transform_joint_to_world(moby,4,a);qcopy(b,moby->rot_rows);b[2]=0;
+            vec_scale_to_length(b,b,g_endako_boss_move_speed_b*PER_SEC(1));
+            n=vars->info.attack_damage[1];PlayMobySound(4,0,moby);
+            object_spawn_and_init(moby,a,b,b,30,(float)n,(float)n,80,1,1.0f);
         }
         if((moby->anim_flags&MOBY_ANIM_ENDED) && fast_dec_word_timer(&vars->timer_33C)) moby_set_state(moby,6,2);
         break;
     }
     case 12: {
-        int count;
+        int n;
         if(fast_dec_word_timer(&vars->timer_2E4)) {moby_set_state(moby,6,2);break;}
         if(moby->state_time && moby->state_time%g_endako_boss_attack_interval==0) {
-            moby_transform_joint_to_world(moby,vars->side>0?6:5,position);
+            moby_transform_joint_to_world(moby,vars->side>0?6:5,a);
             {float limit=g_endako_boss_height_limit, height, side, lateral;
-            count=g_endako_boss_turn_count; vars->side=-vars->side;
-            height=limit-position[2];
-            *(VecQuad *)(work)=0; work[0]=0.016666668f;
+            n=g_endako_boss_turn_count; vars->side=-vars->side;
+            height=limit-a[2];
+            *(VecQuad *)(c)=0; c[0]=0.016666668f;
             side=(float)vars->side*PER_SEC(1);
             lateral=g_endako_boss_lateral_offsets[vars->lane-1]*side;
-            work[2]=2*height/(float)count; work[1]=lateral;}
-            vec_copy(velocity, work);matrix_mul_vec3(velocity,velocity,moby->rot_rows);
-            FastVecScale(work,velocity,(float)(count>>1));FastVecAdd(work,work,position);FastVecSub(work,vars->aim.position,work);work[2]=0;
-            vec_scale_to_length(work,work,g_endako_boss_lateral_offsets[vars->lane-1]*PER_SEC(1));
-            part_create_interpolated_emitter(moby,0,position,velocity,work,count,300,vars->info.attack_damage[0]);
+            c[2]=2*height/(float)n; c[1]=lateral;}
+            vec_copy(b, c);matrix_mul_vec3(b,b,moby->rot_rows);
+            FastVecScale(c,b,(float)(n>>1));FastVecAdd(c,c,a);FastVecSub(c,vars->aim.position,c);c[2]=0;
+            vec_scale_to_length(c,c,g_endako_boss_lateral_offsets[vars->lane-1]*PER_SEC(1));
+            part_create_interpolated_emitter(moby,0,a,b,c,n,300,vars->info.attack_damage[0]);
         }
         break;
     }
@@ -209,24 +207,24 @@ void endako_boss_update_us2(Moby *moby) {
         if(flag_set_first_pending(moby)) {if(moby->next_seq!=8)anim_start_blended(moby,8,0,5);}
         else if(moby->next_seq!=0)anim_start_blended(moby,0,0,5);
         if(moby->state_time%45==0) {
-            *(VecQuad *)(velocity)=0;velocity[0]=math_random_float_range(-2,2);velocity[1]=math_random_float_range(-4,4);velocity[2]=math_random_float_range(-1,3);
-            vec_copy(position, velocity);matrix_mul_vec3(position,position,moby->rot_rows);FastVecAdd(position,position,moby->position);PlayMobySound(2,0,moby);
-            SpawnExplosion(position,0,25,20,20,20,45,1,0,0,0,0,1,20);
+            *(VecQuad *)(b)=0;b[0]=math_random_float_range(-2,2);b[1]=math_random_float_range(-4,4);b[2]=math_random_float_range(-1,3);
+            vec_copy(a, b);matrix_mul_vec3(a,a,moby->rot_rows);FastVecAdd(a,a,moby->position);PlayMobySound(2,0,moby);
+            SpawnExplosion(a,0,25,20,20,20,45,1,0,0,0,0,1,20);
         }
         StepAngleTowardTarget(vars->base_rotation,0,DEG_PER_SEC(900),PER_SEC(DEG(5)));
         vars->base_rotation[1]=vars->base_rotation[0];vars->path_point=vars->path_target;
         if(moby->state_time>=180) {
-            FastVecSub(position,g_camera_eye_l03,moby->position);vec_scale_to_length(position,position,1);part_spawn_blast_effect_moby(moby,moby->position,position,0);
+            FastVecSub(a,g_camera_eye_l03,moby->position);vec_scale_to_length(a,a,1);part_spawn_blast_effect_moby(moby,moby->position,a,0);
             moby_set_state(moby,15,-1);vars->path=0;vars->blend=-PER_SEC(5);
         } else vars->bob_phase=FastAddRotations(vars->bob_phase,(float)moby->state_time*DEG_PER_SEC_SQ(500));
         break;
     case 15: {
-        int count;
+        int n;
         float x;
         if(moby->state_time%15==0) {
-            *(VecQuad *)(velocity)=0;velocity[0]=math_random_float_range(-2,2);velocity[1]=math_random_float_range(-2,2);velocity[2]=math_random_float_range(0,3);
-            vec_copy(position, velocity);matrix_mul_vec3(position,position,moby->rot_rows);FastVecAdd(position,position,moby->position);PlayMobySound(2,0,moby);
-            SpawnExplosion(position,0,25,20,20,20,45,0,0,0,0,0,1,20);
+            *(VecQuad *)(b)=0;b[0]=math_random_float_range(-2,2);b[1]=math_random_float_range(-2,2);b[2]=math_random_float_range(0,3);
+            vec_copy(a, b);matrix_mul_vec3(a,a,moby->rot_rows);FastVecAdd(a,a,moby->position);PlayMobySound(2,0,moby);
+            SpawnExplosion(a,0,25,20,20,20,45,0,0,0,0,0,1,20);
         }
         StepAngleTowardTarget(vars->base_rotation,0,DEG(45),PER_SEC(DEG(90)));StepAngleTowardTarget(&vars->base_rotation[1],0,DEG(90),PER_SEC(DEG(90)));
         x=IntToFloat(moby->state_time);vars->blend-=x*0.0000925926f;vars->base_position[2]+=vars->blend;
@@ -234,8 +232,8 @@ void endako_boss_update_us2(Moby *moby) {
         if(vars->base_position[2]<vars->fall_start_z-12) {
             cam_end_override((s32)vars->camera_override);moby_set_flag_bit(g_moby_pool_start_l03+(vars->linked_moby<<8),0);script_queue_keyed_request(vars->request_key_B4,vars->request);
             if((s32)vars->eased_child)DeleteMoby((void *)(s32)vars->eased_child);
-            g_endako_boss_flags[1]=1;moby_mark_table_entry_flagged(moby->mission);count=vars->sound;
-            if(count!=-1) {if(g_sound_state.voices[count].moby==moby && g_sound_state.voices[count].state)snd_stop_voice(count);}
+            g_endako_boss_flags[1]=1;moby_mark_table_entry_flagged(moby->mission);n=vars->sound;
+            if(n!=-1) {if(g_sound_state.voices[n].moby==moby && g_sound_state.voices[n].state)snd_stop_voice(n);}
             vars->sound=-1;DeleteMoby(moby);return;
         }
         break;

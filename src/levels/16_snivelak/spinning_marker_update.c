@@ -18,13 +18,12 @@
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 typedef struct { VecQuad position,offset; HitInfo request; VecQuad direction; } MarkerWorkspace;
 extern void make_hit_descriptor(char *,int,int,float,ParticleTemplate *);
-extern void gfx_draw_pulsing_glow_strip(void *);
 extern int g_current_map_index;
 
 extern CollisionHit g_collision_hit_l16 NOT_SDA;
 extern Vec4 g_zero_vector_l16 MACRO_ADDR;
 extern float g_marker_spin_speed __attribute__((sda));
-extern float g_marker_l16_rise_speed __attribute__((sda));
+extern float g_marker_rise_speed_l16 __attribute__((sda));
 extern float g_marker_drift_rate __attribute__((sda));
 /* Runs a glowing marker that spins and pulses, and reports when the player or a shot touches it. */
 void spinning_marker_update(Moby *object)
@@ -72,7 +71,7 @@ common:
     if (state->has_started!=0.0f) {
         scale_vector(&local.position,object,0.0009765625f);
         state->angle=FastAddRotations(state->angle,g_marker_spin_speed*DEG_PER_SEC(1));
-        state->height+=(g_marker_l16_rise_speed+math_random_signed_float_range(0.25f,0.5f))*PER_SEC(1);
+        state->height+=(g_marker_rise_speed_l16+math_random_signed_float_range(0.25f,0.5f))*PER_SEC(1);
         if (state->height>1.0f) state->height-=1.0f;
         for(i=1;i<=2;i++) {
             value=((float *)state)[i]+g_marker_drift_rate*PER_SEC(1);

@@ -64,7 +64,7 @@ same header) and check that nothing but source text changed.
 
 [style.md](style.md): functions `snake_case`, system first (`yeti_update`,
 `hero_set_move_state`); a level's own copy of a routine other levels also have puts the level
-after the system (`hero_l04_update_state_machine`); globals `g_` + `snake_case`. Library and
+after the system (`hero_update_state_machine_l04`); globals `g_` + `snake_case`. Library and
 SDK routines keep their own spelling (`memchr`, `sceSifSendCmd`). Recovered names keep theirs.
 Names express observed behaviour unless their tier is recovered.
 
@@ -74,3 +74,15 @@ A release's own symbols (`func_PAL_...`, `func_US2_...`, `D_PAL_...`, `D_US2_...
 v1.01 name plus `_pal` or `_us2` (`hit_trigger_update_pal`); the counterpart comes from
 `build/<version>/carry.json` (changed code at the same place) or an identical fingerprint.
 Data names in release C state v1.01 addresses, so v1.01's global names apply there unchanged.
+
+## Link names (`ref_`)
+
+`ref_LNN_XXXXXXXX_kk` is the kk-th external of a function whose target is not the same in every
+program. Use one only when it is needed:
+
+- When one symbol has the target's address in every program that has the function, use that
+  symbol's name. `build/NN_*/config/undefined_symbols.ld` and `build/NN_*/build/program.map`
+  show the addresses.
+- Else give the `ref_` symbol a name in [../../config/layout_names.tsv](../../config/layout_names.tsv).
+  A function or variable that each program has its own copy of takes the name of the most common
+  copy plus `_any` (`hero_set_pair_flag_bit_any`).

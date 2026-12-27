@@ -14,9 +14,9 @@
 extern void part_draw_spinning_billboard_pair_pal(float scale, ThrowTarget *target,
                                     float *vector, int mode);
 
-void decoy_glove_draw_projectile_pal(Moby *owner)
+void decoy_glove_draw_projectile_pal(Moby *moby)
 {
-    ThrowTarget *target = owner->pvars;
+    ThrowTarget *target = moby->pvars;
     if (target->will_hit) {
         part_draw_spinning_billboard_pair_pal(1.0f, target, target->normal, 0);
     }
@@ -26,11 +26,11 @@ extern int D_18C0B4;
 
 /* The mode word at 0x18C0B4 must be 8 and the object's byte 0x43 must not be 6; the
  * helper then takes the object with mode 6, zero and ten. */
-void helipack_update_pal(Moby *object)
+void helipack_update_pal(Moby *moby)
 {
     if (D_18C0B4 == 8) {
-        if (object->next_seq != 6)
-            anim_start_blended(object, 6, 0, 8);
+        if (moby->next_seq != 6)
+            anim_start_blended(moby, 6, 0, 8);
     }
 }
 
@@ -98,11 +98,11 @@ void UpdateAnimatedPointLight_pal(Moby *actor) {
     LightState *s;
     Vec4 sphere, origin, offset;
     u8 startup;
-    int radius_reset, index;
+    int radiusReset, index;
     float low, high, intensity;
     if (!actor) return;
     s = actor->pvars;
-    radius_reset = 0;
+    radiusReset = 0;
     if (!s) return;
     if (!(u8)actor->state) {
         actor->update_dist = 0xFF;
@@ -154,7 +154,7 @@ void UpdateAnimatedPointLight_pal(Moby *actor) {
         } else qcopy(actor->position, &origin);
         if (s->interval[3] && FastDecTimer(&s->timer[3])) {
             s->timer[3] = PAL_FRAMES(s->interval[3]);
-            if (s->flags & 4) { radius_reset = 1; s->radius = s->minimumRadius; s->flags &= ~8; }
+            if (s->flags & 4) { radiusReset = 1; s->radius = s->minimumRadius; s->flags &= ~8; }
         }
         if (!(s->flags & 0x80000)) {
             if ((*(u64 *)&s->lifetime & 0x300000000ULL) == 0x200000000ULL) s->flags ^= 2;
@@ -177,13 +177,13 @@ void UpdateAnimatedPointLight_pal(Moby *actor) {
                 if (s->hold[3] && fast_dec_byte_timer(&s->delay[3])) s->flags ^= 2;
             }
         } else {
-            if (!s->interval[3] || radius_reset == 1) s->radius = math_random_float_range(s->minimumRadius, s->maximumRadius);
+            if (!s->interval[3] || radiusReset == 1) s->radius = math_random_float_range(s->minimumRadius, s->maximumRadius);
         }
         UPDATE_COLOR(0, 0x10000, 0x3000000000ULL, 0x2000000000ULL, 0x20, 0x80, 0x10, 0x40);
         UPDATE_COLOR(1, 0x20000, 0x30000000000ULL, 0x20000000000ULL, 0x200, 0x800, 0x100, 0x400);
         UPDATE_COLOR(2, 0x40000, 0x300000000000ULL, 0x200000000000ULL, 0x2000, 0x8000, 0x1000, 0x4000);
         if (s->light == -1) {
-            s->light = part_l00_alloc_effect_slot_2(actor->position, s->radius * 0.8f, IntToFloat(s->intensity) * 0.01f, s->rgb[0], s->rgb[1], s->rgb[2]);
+            s->light = part_alloc_effect_slot_2_l00(actor->position, s->radius * 0.8f, IntToFloat(s->intensity) * 0.01f, s->rgb[0], s->rgb[1], s->rgb[2]);
         } else {
             PointLight *entry = &g_point_lights_l00[s->light];
             qcopy((Vec4 *)entry->position, actor->position);

@@ -16,11 +16,8 @@
 #include "game/render.h"
 #include "game/save.h"
 #include "structs/camera.h"
+#include "game/moby.h"
 #include "globals/screen_adjust_offsets.h"
-
-extern void DeleteMoby(void *object);
-extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
-extern TargetInfo *moby_get_target_info(struct Moby *moby);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BlastVars {
@@ -74,8 +71,6 @@ extern float g_blast_ring_scale __attribute__((sda));
 extern short g_blast_ring_quad_indices[][4][2];
 extern QuadVector g_blast_ring_vertices[];
 extern float g_blast_ring_uvs[][2];
-extern void ref_L00_003E5710_00(void *, void *, int);
-extern void ref_L00_003E5978_00(void *, void *, int);
 
 /* Draws the 64-quad mesh at OBJECT: every corner of the shared vertex table is scaled by the
    state's size (doubled on the first two axes, a quarter on the third), turned by the object's
@@ -106,7 +101,7 @@ void blast_draw_ring_mesh_large(Moby *object)
     matrix[1][1] = state->unk_10 * 2.0f;
     matrix[2][2] = state->unk_10 * 0.25f;
     colors[0] = colors[1] = colors[2] = colors[3] = g_blast_ring_color + (state->unk_24 << 24);
-    ref_L00_003E5710_00(object->position, matrix[3], 1);
+    gravity_get_up_direction(object->position, matrix[3], 1);
     first_u = uv[0];
     first_v = &uv[0][1];
     quad = 0;
@@ -163,7 +158,7 @@ void blast_draw_ring_mesh_small(Moby *object)
     matrix[1][1] = state->unk_10 * 1.0f;
     matrix[2][2] = state->unk_10 * 0.125f;
     colors[0] = colors[1] = colors[2] = colors[3] = g_blast_ring_color + (state->unk_24 << 24);
-    ref_L00_003E5978_00(object->position, matrix[3], 1);
+    gravity_get_up_direction(object->position, matrix[3], 1);
     first_u = uv[0];
     first_v = &uv[0][1];
     quad = 0;
@@ -196,21 +191,13 @@ typedef float BlastVector[4] __attribute__((aligned(16)));
 extern WeaponRow g_weapon_table_l00[] __attribute__((nosda));
 extern CameraSystem g_camera_l00;
 extern char *g_blast_effect_records __attribute__((sda));
-extern char *g_blast_l00_pool;
-extern int *g_blast_l00_ripple_particles[] MACRO_ADDR;
+extern char *g_blast_pool_l00;
+extern int *g_blast_ripple_particles_l00[] MACRO_ADDR;
 extern float g_blast_uv_scroll_u __attribute__((sda));
 extern float g_blast_uv_scroll_v __attribute__((sda));
 extern char *D_L00_001B2B50_1 MACRO_ADDR;
 extern char *g_nearby_mobys_l00[];
-extern int mem_align_size_16(int);
-extern void blast_init_effect_record(void *,int,void *,void *,float);
-extern void part_spawn_blast_sparks(void *,void *);
 extern int coll_process_hit(void *, float, int, void *, int);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void blast_clear_state(void);
-extern void blast_update_effect_records(void *);
-extern void ref_L00_003E4BF0_00(void (*)(void *),void *);
-extern void mini_nuke_blast_draw(void *);
 typedef struct { char pad[0x10]; float phase; int timer; float rate; int alpha, unused, count, handle; } State4BF0;
 /* Updates the Mini-Nuke blast: it grows, hurts everything inside its radius, shakes the camera, then fades out and removes itself. */
 void mini_nuke_blast_update(Moby *object)
@@ -236,11 +223,11 @@ void mini_nuke_blast_update(Moby *object)
         data->handle=AcquireEntitySlot(object,0,&allocation);
         mem=level_get_slot_body(object->oclass,data->handle);
         g_blast_effect_records=mem;
-        g_blast_l00_pool=(char *)mem_align_size_16((int)(mem+0x50));
-        g_blast_l00_ripple_particles[0]=(int *)mem_align_size_16((int)(g_blast_l00_pool+0xA000));
+        g_blast_pool_l00=(char *)mem_align_size_16((int)(mem+0x50));
+        g_blast_ripple_particles_l00[0]=(int *)mem_align_size_16((int)(g_blast_pool_l00+0xA000));
         i=0;
-        do { g_blast_l00_ripple_particles[0][i]=0; i++; } while(i<144);
-        { char *p = g_blast_l00_pool+319*128+124;
+        do { g_blast_ripple_particles_l00[0][i]=0; i++; } while(i<144);
+        { char *p = g_blast_pool_l00+319*128+124;
         for(i=319;i>=0;i--,p-=128) *(int *)p=0; }
         *(int *)(D_L00_001B2B50_1+0x30)=0;
         qcopy(center,object->position);
@@ -311,5 +298,5 @@ destroy:
     if(g_blast_uv_scroll_u < -8.0f) g_blast_uv_scroll_u+=8.0f;
     if(g_blast_uv_scroll_v < -8.0f) g_blast_uv_scroll_v+=8.0f;
     blast_update_effect_records(object);
-    ref_L00_003E4BF0_00(mini_nuke_blast_draw,object);
+    gfx_register_overlay_draw_callback(mini_nuke_blast_draw,object);
 }

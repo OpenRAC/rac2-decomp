@@ -7,14 +7,13 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 extern int g_current_map_index;
 extern int g_lightning_point_count __attribute__((sda));
 extern LevelPath *g_paths_l11[];
 extern char g_ribbon_row_table[];
-extern void ResetBoltPointsToLine(void *);
-extern void lightning_rebuild_bolt_points(char *);
-extern void DrawObjectRibbonPair(char *);
 extern int gfx_add_point_light(void *, float, float, int);
 
 /* Advances the object's state and refreshes the last four points of its row in the level's

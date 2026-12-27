@@ -23,11 +23,10 @@
  * SOFTWARE.
  */
 #include "structs/vector.h"
-
-extern void ref_L22_0040DD20_00(void *a, void *b);
+#include "game/moby.h"
 
 /* Calls a helper on the object with a zeroed 16-byte vector. */
 void moby_call_with_zero_vector(void *moby) {
     VecQuad zero_vec = 0;
-    ref_L22_0040DD20_00(moby, &zero_vec);
+    moby_copy_vector_to_child(moby, &zero_vec);
 }

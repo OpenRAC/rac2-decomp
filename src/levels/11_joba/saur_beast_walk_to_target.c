@@ -10,18 +10,11 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
-
-
-extern void anim_start_blended(u8 *a0, u32 a1, u32 a2, u32 a3);
-
-extern void joint_turn_update(u8 *a0, void *a1, s32 a2, f32 f12, f32 f13);
-
-extern void joint_turn_set_cheat_scale(u8 *a0, void *a1, s32 a2, s32 a3, f32 f12);
+#include "game/animation.h"
 
 extern void *g_moby_group_lists_l11[];
 
 extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
-
 
 extern void saur_beast_draw_beam_quad(u8 *a0, f32 *a1);
 
@@ -76,7 +69,7 @@ int saur_beast_walk_to_target(Moby *object, void *target, f32 desiredHeading, f3
 void saur_beast_prepare_two_stage_anim(Moby *moby) {
     TribeFighterVars *vars = moby->pvars;
 
-    gfx_update_color_fade(moby, (u8 *)vars + 0x50);
+    gfx_update_color_fade(moby, &vars->fade);
     FastDecTimer(&vars->attack_delay);
     FastDecTimer(&vars->info.hit_timer);
     if (moby->state_time <= 0xFFFE)
@@ -122,7 +115,7 @@ extern CameraSystem g_camera_l11;
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Emits paired particles with opposite spin and randomized velocities. */
-void part_l11_spawn_paired_sparks(float *pos, int count) {
+void part_spawn_paired_sparks_l11(float *pos, int count) {
     float velocity[4], origin[4], direction[4], axis[4], offset[4];
     float size, angle;
     int i;
@@ -159,7 +152,7 @@ void part_l11_spawn_paired_sparks(float *pos, int count) {
 void anim_play_on_self_and_owner(Moby *moby, u32 self_anim, u32 owner_anim, u32 anim_arg2, u32 anim_arg3) {
     SaurBeastVars *vars = moby->pvars;
 
-    if ((u32)vars->target != 0) {
+    if (vars->target != 0) {
         anim_start_blended(moby, self_anim, anim_arg2, anim_arg3);
         anim_start_blended((u8 *)(u32)vars->target, owner_anim, anim_arg2, anim_arg3);
     } else if (moby->next_seq != self_anim) {
@@ -171,7 +164,7 @@ void anim_play_on_self_and_owner(Moby *moby, u32 self_anim, u32 owner_anim, u32 
 void saur_beast_step_timer_clear_flags(Moby *moby) {
     SaurBeastVars *vars = moby->pvars;
 
-    gfx_update_color_fade(moby, (u8 *)vars + 0x50);
+    gfx_update_color_fade(moby, &vars->fade);
     FastDecTimer(&vars->call_delay);
     FastDecTimer(&vars->timer_272);
     if (moby->state_time <= 0xFFFE)

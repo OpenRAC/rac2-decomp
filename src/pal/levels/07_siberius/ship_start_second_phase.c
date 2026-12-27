@@ -27,13 +27,13 @@ extern void hero_reset_position_and_direction_pal(void *obj, void *pos, s32 a2, 
    effect call and the camera-facing vector, then raises bit 2 of every record of the group. */
 void ship_start_second_phase_pal(Moby *moby, s32 group)
 {
-    f32 camera_rotation[4];
-    f32 hero_pos[4];
+    f32 look_angles[4];
+    f32 eye_pos[4];
     SiberiusShipVars *vars;
-    u16 *id_ptr;
+    u16 *entry;
     u8 *record;
-    f32 distance;
-    f32 *origin;
+    f32 flat_dist;
+    f32 *camera_origin;
 
     moby_set_state(moby, 5, -1);
     qcopy(moby->position, &g_ship_second_phase_pos);
@@ -50,19 +50,19 @@ void ship_start_second_phase_pal(Moby *moby, s32 group)
     vars->engine_scale = 1.0f;
     vars->unk_16BC = 0;
     hero_reset_position_and_direction_pal(&g_ship_second_phase_hero_rot, &g_ship_second_phase_hero_pos, 0x6F, 1);
-    vec_copy(hero_pos, &g_hero.motion);
-    hero_pos[2] = hero_pos[2] + 1.0f;
-    qzero_nc(camera_rotation);
-    origin = &g_ship_second_phase_camera_origin;
-    camera_rotation[2] = fast_arc_tan(g_hero.motion.pos[0] - g_ship_second_phase_camera_origin, g_hero.motion.pos[1] - g_ship_second_phase_camera_y);
-    distance = vec_distance_xy(hero_pos, origin);
-    camera_rotation[1] = fast_arc_tan(distance, g_ship_second_phase_camera_z - hero_pos[2]);
-    SetCamera5Pose(origin, camera_rotation, 1, 0, 0);
+    vec_copy(eye_pos, &g_hero.motion);
+    eye_pos[2] = eye_pos[2] + 1.0f;
+    qzero_nc(look_angles);
+    camera_origin = &g_ship_second_phase_camera_origin;
+    look_angles[2] = fast_arc_tan(g_hero.motion.pos[0] - g_ship_second_phase_camera_origin, g_hero.motion.pos[1] - g_ship_second_phase_camera_y);
+    flat_dist = vec_distance_xy(eye_pos, camera_origin);
+    look_angles[1] = fast_arc_tan(flat_dist, g_ship_second_phase_camera_z - eye_pos[2]);
+    SetCamera5Pose(camera_origin, look_angles, 1, 0, 0);
     moby_build_matrix(moby);
-    for (id_ptr = g_instance_groups_l07[group];
-         id_ptr != 0 && ((s16)id_ptr[-1] >= 0 || id_ptr == g_instance_groups_l07[group]) &&
-         (record = g_tie_table_l07 + ((*id_ptr & 0x7FFF) << 5)) != 0;
-         id_ptr++) {
+    for (entry = g_instance_groups_l07[group];
+         entry != 0 && ((s16)entry[-1] >= 0 || entry == g_instance_groups_l07[group]) &&
+         (record = g_tie_table_l07 + ((*entry & 0x7FFF) << 5)) != 0;
+         entry++) {
         record[0x1E] |= 4;
     }
     g_occlusion_mode_l07 = 0;

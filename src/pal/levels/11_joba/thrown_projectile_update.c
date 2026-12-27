@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/collision.h"
-/* thrown_l11_projectile_update_pal, the PAL copy of thrown_l11_projectile_update: the same C, where the spin step 1
+/* thrown_projectile_update_l11_pal, the PAL copy of thrown_projectile_update_l11: the same C, where the spin step 1
  * becomes 1.2f (also the distance test), 0.06666667f becomes 0.080000006f, 1.6666667f becomes
  * 2.0000002f and the particle counts 15, 10, 20 become 12, 8, 17 (the 50 Hz scale of each).
  */
@@ -14,7 +14,7 @@
 #include "pvars/thrown_projectile.h"
 #include "structs/vector.h"
 
-extern void part_l11_spawn_impact_burst_pal(float *,int);
+extern void part_spawn_impact_burst_l11_pal(float *,int);
 extern void *part_spawn_ground_effect(void *,int,float,float,unsigned int,int,int,void *,float,int);
 extern CollisionHit g_collision_hit_l11;
 extern Vec4 g_zero_vector_l11 MACRO_ADDR;
@@ -25,9 +25,9 @@ extern unsigned int g_thrown_projectile_spark_color_d __attribute__((sda));
 extern void projectile_run_trail_steps(char *);
 /* Moves a thrown projectile each frame, spawns its trail, and bursts into pieces when it hits
    something or runs out of time (PAL: 50 Hz timings). */
-void thrown_l11_projectile_update_pal(Moby *moby) {
-    float velocity[4]; char collision[48]; float pos[4],pos2[4];
-    ThrownProjectileVars *vars=moby->pvars;
+void thrown_projectile_update_l11_pal(Moby *obj) {
+    float vel[4]; char collision[48]; float pos[4],pos2[4];
+    ThrownProjectileVars *vars=obj->pvars;
     float scale=vars->grow;
     float *impact;
     vars->frames+=1;
@@ -35,18 +35,18 @@ void thrown_l11_projectile_update_pal(Moby *moby) {
         float size; int sign;
         vars->speed+=1.2f;
         vec_scale_to_length(&vars->velocity,vars->direction,vars->speed);
-        vec_scale_to_length(velocity,vars->direction,PAL_SPEED(PER_SEC(4)));
-        make_hit_descriptor(collision,moby,0x10001,velocity,scale);
-        *(unsigned short *)(collision+0x1A)=(u16)moby->oclass;
+        vec_scale_to_length(vel,vars->direction,PAL_SPEED(PER_SEC(4)));
+        make_hit_descriptor(collision,obj,0x10001,vel,scale);
+        *(unsigned short *)(collision+0x1A)=(u16)obj->oclass;
         FastVecAdd(&vars->velocity,vars,&vars->velocity);
-        if(CollLine(vars,&vars->velocity,0,moby,collision)) {
+        if(CollLine(vars,&vars->velocity,0,obj,collision)) {
             impact=g_collision_hit_l11.point.f;
             vec_copy(&vars->velocity, impact);
-            if(!flag_is_third_pending_set(moby)) {
-                part_l11_spawn_impact_burst_pal(impact,6);
-                moby_set_flag_bit(moby,1);
+            if(!flag_is_third_pending_set(obj)) {
+                part_spawn_impact_burst_l11_pal(impact,6);
+                moby_set_flag_bit(obj,1);
             }
-            DeleteMoby(moby); return;
+            DeleteMoby(obj); return;
         }
         size=math_random_float_range(1,4);
         sign=math_random_int_range(25,35); if(!sign) sign--;
@@ -55,25 +55,25 @@ void thrown_l11_projectile_update_pal(Moby *moby) {
         sign = -sign;
         part_spawn_ground_effect(vars,8,size*0.3f,size,g_thrown_projectile_spark_color_b,0,sign,&g_zero_vector_l11,0.0f,0);
         part_spawn_ground_effect(vars,8,size*0.04f,size*0.4f,g_thrown_projectile_spark_color_c,1,-sign,&g_zero_vector_l11,0.0f,0);
-        gfx_add_draw_callback_third(projectile_run_trail_steps,moby);
+        gfx_add_draw_callback_third(projectile_run_trail_steps,obj);
         return;
     } else if (vars->frames>=25 && vars->frames<34) {
         if(vec_distance_xy(vars,&vars->velocity)>1.2f) {
             float size; int sign;
             vars->speed+=1.2f;
             vec_scale_to_length(&vars->velocity,vars->direction,vars->speed);
-            vec_scale_to_length(velocity,vars->direction,PAL_SPEED(PER_SEC(4)));
-            make_hit_descriptor(collision,moby,0x10001,velocity,scale);
-            *(unsigned short *)(collision+0x1A)=(u16)moby->oclass;
+            vec_scale_to_length(vel,vars->direction,PAL_SPEED(PER_SEC(4)));
+            make_hit_descriptor(collision,obj,0x10001,vel,scale);
+            *(unsigned short *)(collision+0x1A)=(u16)obj->oclass;
             FastVecAdd(&vars->velocity,vars,&vars->velocity);
-            if(CollLine(vars,&vars->velocity,0,moby,collision)) {
+            if(CollLine(vars,&vars->velocity,0,obj,collision)) {
                 impact=g_collision_hit_l11.point.f;
             vec_copy(&vars->velocity, impact);
-                if(!flag_is_third_pending_set(moby)) {
-                    part_l11_spawn_impact_burst_pal(impact,3);
-                    moby_set_flag_bit(moby,1);
+                if(!flag_is_third_pending_set(obj)) {
+                    part_spawn_impact_burst_l11_pal(impact,3);
+                    moby_set_flag_bit(obj,1);
                 }
-                DeleteMoby(moby); return;
+                DeleteMoby(obj); return;
             }
             vec_scale_to_length(pos,vars->direction,PAL_SPEED(PER_SEC(100)));
             FastVecAdd(vars,vars,pos);
@@ -82,11 +82,11 @@ void thrown_l11_projectile_update_pal(Moby *moby) {
             qcopy(pos2,&vars->velocity); pos2[2]-=0.1f;
             part_spawn_ground_effect(pos2,12,size*0.3f,size,g_thrown_projectile_spark_color_a,0,sign,&g_zero_vector_l11,0.0f,0);
             part_spawn_ground_effect(pos2,17,size*0.4f,size*0.2f,g_thrown_projectile_spark_color_d,1,-sign,&g_zero_vector_l11,0.0f,0);
-            gfx_add_draw_callback_third(projectile_run_trail_steps,moby);
+            gfx_add_draw_callback_third(projectile_run_trail_steps,obj);
             return;
 
         }
         return;
     }
-    DeleteMoby(moby);
+    DeleteMoby(obj);
 }

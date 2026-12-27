@@ -20,12 +20,9 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/animation.h"
+#include "game/particles.h"
 #include "globals/gate_arm_flags.h"
-
-extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
-extern void part_spawn_explosion_with_sparks(struct Moby *moby, void *position, int sound, float scale,
-    float effect_size);
-extern void part_spawn_scaled_bolts(struct Moby *moby, int multiplier, float height);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct NotakObjectStartVars {
@@ -42,8 +39,7 @@ extern Particle *SpawnSpinningSparkParticle(char *, float, float, float, int, ch
 
 extern char g_effect_items[];
 
-extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
-extern int moby_l01_turn_toward_target();
+extern int moby_turn_toward_target_l01();
 extern int moby_turn_toward_target_and_step(float);
 
 extern char g_str_gate_message_c[];
@@ -60,7 +56,6 @@ extern void moby_set_byte_on_group(int, int);
 extern Impact *moby_get_hit(char *, int, int);
 /* Throws out a set of small debris particles around the object, one for each bit set in the mask. */
 extern void part_spawn_debris_mask(Moby *, int, void *, int, float, float, float, float);
-extern void moby_fade_out_update();
 extern int g_machine_hit_counter __attribute__((sda));
 extern int g_machine_hit_flag __attribute__((sda));
 /* Pushes the moby away and starts its tumbling fall with a burst of effects. */
@@ -161,7 +156,7 @@ void actor_aim_head_at_hero(Moby *moby)
 }
 
 /* A breakable object: waits to be hit, then bursts into particles and disappears. */
-void breakable_l06_object_update(Moby *moby)
+void breakable_object_update_l06(Moby *moby)
 {
     BreakableObject4050Vars *vars = moby->pvars;
 
@@ -191,7 +186,7 @@ void breakable_l06_object_update(Moby *moby)
     }
 }
 
-/* Same breakable object behaviour as breakable_l06_object_update, used by another object type. */
+/* Same breakable object behaviour as breakable_object_update_l06, used by another object type. */
 void breakable_object_alt_update(Moby *moby)
 {
     BreakableObjectAltVars *vars = moby->pvars;
@@ -429,7 +424,7 @@ void actor_tick_timers_spawn_dust(Moby *moby)
     int count;
     Particle *first;
     Particle *particle;
-    gfx_update_color_fade(moby, (char *)vars + 0x50);
+    gfx_update_color_fade(moby, &vars->fade);
     if (moby->command) {
         moby->command = 0;
         if (vars->timer < 300)
@@ -547,7 +542,7 @@ int actor_set_glow_effect(Moby *moby, int unused, int mode)
     int result;
 
     if (mode == 0) {
-        result = moby_l01_turn_toward_target();
+        result = moby_turn_toward_target_l01();
     } else {
         result = moby_turn_toward_target_and_step(vars->group_side);
     }
@@ -696,7 +691,7 @@ void wake_actors_trigger_update(Moby *moby)
     }
     vars = moby->pvars;
     hit_moby = (char *)moby_get_hit((char *)moby, 0x10000, 0);
-    if (hit_moby && *(short *)((char *)hit_moby->source + 0xAA) != 0xFE5 /* moby class 4069 */) {
+    if (hit_moby && hit_moby->source->oclass != 0xFE5 /* moby class 4069 */) {
         if (vars->first_group == 255) { part_emit_spark_burst_remove((char *)moby); return; }
         {
             id_list = g_moby_group_lists_l06[vars->first_group];

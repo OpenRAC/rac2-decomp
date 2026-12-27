@@ -18,7 +18,7 @@ typedef struct {
 } ObjVars;
 extern void moby_init_reach_and_position_pal(char *);
 extern void moby_activate_link_list(void);
-extern void follower_l05_update_pal(char *);
+extern void follower_update_l05_pal(char *);
 extern Moby *g_moby_pool_start_l05 __attribute__((sda));
 extern void moby_spawn_effect_once_pal(char *);
 extern void follower_start_wander_pal(char *);
@@ -41,7 +41,7 @@ void follower_moby_update_pal(Moby *obj)
         if (vars->hasCallback) level_append_object(obj, moby_activate_link_list, 0, 0);
         return;
     case 1:
-        follower_l05_update_pal(obj);
+        follower_update_l05_pal(obj);
         if (moby_process_collision_hit(obj, 0, 0, 0) == 1) snd_play_from_class_bank(1, 0, obj, 0x957);
         moby_check_player_in_view_and_range(obj, 0, 176.0f);
         if (common->is_active == 1) {
@@ -65,7 +65,7 @@ void follower_moby_update_pal(Moby *obj)
         }
         break;
     case 2:
-        follower_l05_update_pal(obj);
+        follower_update_l05_pal(obj);
         if (moby_process_collision_hit(obj, 0, 0, 0) == 1) snd_play_from_class_bank(1, 0, obj, 0x957);
         moby_check_player_in_view_and_range(obj, 0, 176.0f);
         if (common->is_active == 1) {

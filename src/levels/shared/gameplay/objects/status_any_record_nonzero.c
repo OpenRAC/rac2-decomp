@@ -11,10 +11,11 @@
 #include "pvars/lightning_strip_call_ctor.h"
 #include "structs/moby.h"
 #include "structs/flight_motion.h"
+#include "game/gameplay.h"
 
 extern short g_lightning_strip_timers[4];
 extern short g_lightning_strip_states[4];
-extern char g_lightning_l10_strip_points[];
+extern char g_lightning_strip_points_l10[];
 
 extern ShipItem g_ship_items_l10[];
 
@@ -66,7 +67,6 @@ void *CreateEnergyStrip(void *position, void *direction, s32 duration, s32 kind,
     return object;
 }
 
-extern void RebuildTimedLightningStripPoints(void *);
 extern u8 g_lightning_draw_callback_data[];
 
 /* Refreshes and then hands the constructor at 0x0039D9C0 to the callback list. */
@@ -98,15 +98,15 @@ void RebuildTimedLightningStripPoints(void *object) {
             for (i = 0; i < 8; i++) {
                 t = (f32)i * 0.1f;
                 if (i == 7) t = 1.0f;
-                math_l00_interpolate_cubic_vector(result, self->position, point, direction, direction, t);
-                qcopy(((f32 (*)[8][4])g_lightning_l10_strip_points)[strip][i], result);
+                math_interpolate_cubic_vector_l00(result, self->position, point, direction, direction, t);
+                qcopy(((f32 (*)[8][4])g_lightning_strip_points_l10)[strip][i], result);
             }
             for (j = 1; j < 7; j++) {
-                qcopy(result, ((f32 (*)[8][4])g_lightning_l10_strip_points)[0][j]);
+                qcopy(result, ((f32 (*)[8][4])g_lightning_strip_points_l10)[0][j]);
                 result[0] += math_random_signed_float_range(0.0f, state->jitter);
                 result[1] += math_random_signed_float_range(0.0f, state->jitter);
                 result[2] += math_random_signed_float_range(0.0f, state->jitter);
-                qcopy(((f32 (*)[8][4])g_lightning_l10_strip_points)[0][j], result);
+                qcopy(((f32 (*)[8][4])g_lightning_strip_points_l10)[0][j], result);
             }
         }
     }
@@ -114,7 +114,7 @@ void RebuildTimedLightningStripPoints(void *object) {
 
 extern int g_lightning_strip_counter __attribute__((sda));
 
-extern char g_lightning_l10_strip_points[];
+extern char g_lightning_strip_points_l10[];
 
 extern void DrawHrugisRibbon(void *, int, int, int, float, float, float, int, int);
 
@@ -124,7 +124,7 @@ void lightning_build_strip_from_records(Moby *moby) {
     LightningStripCallCtorVars *vars = moby->pvars;
 
     if (fast_dec_word_timer((char *)vars + 0x10) == 0) {
-        DrawHrugisRibbon(g_lightning_l10_strip_points, vars->third, vars->texture, 8,
+        DrawHrugisRibbon(g_lightning_strip_points_l10, vars->third, vars->texture, 8,
                           vars->height, vars->fade,
                           vars->width, vars->unk_14, vars->unk_18);
     } else {

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/draw.h"
 #include "game/render.h"
+#include "game/ui.h"
 
 extern int g_draw_enable_mask __attribute__((sda));
 
@@ -12,9 +13,6 @@ void gfx_render_frame_all_layers_pal(void) {
 }
 
 void menu_draw_pause_panels(int);
-extern unsigned int menu_get_second_value(void);
-extern void menu_draw_pause_panels(int);
-extern void menu_draw_message_panel(void);
 
 void gfx_render_frame_extra_layers_pal(void)
 {

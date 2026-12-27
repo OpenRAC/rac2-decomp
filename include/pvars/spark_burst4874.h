@@ -5,7 +5,7 @@
 
 /*
  * Class 4874.
- * Its update: spark_l13_burst_update.
+ * Its update: spark_burst_update_l13.
  */
 typedef struct SparkBurst4874Vars {
     /* 0x00 */ s32 unbreakable;

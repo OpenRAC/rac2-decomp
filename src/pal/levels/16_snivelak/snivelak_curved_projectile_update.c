@@ -25,7 +25,7 @@ void snivelak_curved_projectile_update_pal(Moby *self) {
     char *current;
     char *next;
     f32 *weight, *rate;
-    f32 *step_weight;
+    f32 *w;
     s32 i;
     switch (self->state) {
     case 0:
@@ -35,10 +35,10 @@ void snivelak_curved_projectile_update_pal(Moby *self) {
         next = vars->next_point;
         weight = (f32 *)(&vars->weight);
         rate = (f32 *)((char *)vars + 0x50);
-        step_weight = weight;
-        for (; i < 3; current += 16, weight++, next += 16, rate++, step_weight++, i++) {
+        w = weight;
+        for (; i < 3; current += 16, weight++, next += 16, rate++, w++, i++) {
             if (i == 0 || weight[-1] > g_curved_projectile_weight_limit)
-                math_step_value_toward_target(step_weight, rate, 1.0f,
+                math_step_value_toward_target(w, rate, 1.0f,
                               g_level_float_table_a_gp[i] * PAL_ACCEL(PER_SEC_SQ(1)),
                               g_level_float_table_a_gp[i] * PAL_ACCEL(PER_SEC_SQ(1)),
                               g_level_float_table_b_gp[i] * PAL_SPEED(PER_SEC(1)));
@@ -55,12 +55,12 @@ void snivelak_curved_projectile_update_pal(Moby *self) {
         break;
     case 1:
     {
-        char *end_position = self->position;
-        FastVecSub(delta, g_camera_l16.pos, end_position);
+        char *endPosition = self->position;
+        FastVecSub(delta, g_camera_l16.pos, endPosition);
         vec_scale_to_length(delta, delta, 1.0f);
-        part_spawn_blast_effect_moby_pal(self, end_position, delta, 0.0f);
+        part_spawn_blast_effect_moby_pal(self, endPosition, delta, 0.0f);
         /* radius 2.0f is the first FP argument: each register bank keeps its order */
-        coll_sweep_from_object(self, end_position, 2.0f, 0x10001, 0, 1, 0, 5.0f, 1.0f);
+        coll_sweep_from_object(self, endPosition, 2.0f, 0x10001, 0, 1, 0, 5.0f, 1.0f);
         DeleteMoby(self);
         break;
     }

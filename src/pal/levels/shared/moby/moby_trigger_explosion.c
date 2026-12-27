@@ -1,12 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-extern void moby_explode(u8 *a0, int a1, int a2);
+#include "game/gameplay.h"
 
 /* Runs the explosion routine for the object and makes it fully visible. */
 void moby_trigger_explosion_pal(Moby *moby) {
-    int explode_arg = (int)moby->pvars;
-    moby_explode(moby, explode_arg, explode_arg);
+    int vars = (int)moby->pvars;
+    moby_explode(moby, vars, vars);
     moby->update_dist = 0xFF;
 }

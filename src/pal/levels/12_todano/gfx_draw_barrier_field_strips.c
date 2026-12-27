@@ -21,7 +21,7 @@ typedef struct {
     u32 color[4];      /* 0x40 */
     f32 uv[4][2];      /* 0x50 */
     u64 reg[4];        /* 0x70 */
-} Packet;
+} GfxBarrierFieldPacket;
 
 typedef struct {
     s32 transform;     /* 0x00: index into g_cuboids_l12[0] */
@@ -32,11 +32,11 @@ typedef struct {
     s32 hit;           /* 0x4C */
     u8 pad50[0x54 - 0x50];
     s32 target;        /* 0x54 */
-} Vars;
+} GfxBarrierFieldVars;
 
 extern Transform *g_cuboids_l12[] __attribute__((sda));
 extern u32 g_barrier_quad_color __attribute__((sda));
-extern f32 g_barrier_l12_uv_table[4][2] MACRO_ADDR;
+extern f32 g_barrier_uv_table_l12[4][2] MACRO_ADDR;
 extern f32 g_barrier_l12_uv_table_gp[4][2] SDATA(D_L12_001B1B30) __attribute__((sda));
 extern s32 g_barrier_texture_id __attribute__((sda));
 extern s32 g_barrier_gs_state_a __attribute__((sda));
@@ -59,22 +59,22 @@ static __inline__ void CopyVector(V *dst, V *src)
    hero or a wall blocks it (PAL: 50 Hz phase step). */
 void gfx_draw_barrier_field_strips_pal(Moby *self)
 {
-    Packet quad;
-    V matrix[4], initial, low, high, axis;
-    V p0, p1, p2, p3, saved, cross, delta, view, measure;
-    Packet next;
-    Vars *vars = self->pvars;
-    s32 i, j, collision;
-    f32 phase, step, strip_pos, axis_length, next_phase, retreat, advance, old_distance;
+    GfxBarrierFieldPacket quad;
+    V offset_matrix[4], zero_angles, low, high, length_axis;
+    V left_near, left_far, right_near, right_far, full_right_near, side, to_hero, across, span;
+    GfxBarrierFieldPacket glow_quad;
+    GfxBarrierFieldVars *vars = self->pvars;
+    s32 i, j, clipped;
+    f32 phase, phase_step, strip_pos, axis_length, next_phase, gap_behind, gap_ahead, clipped_length;
 
-    initial.q = 0;
-    initial.f.w = 1.0f;
-    euler_to_matrix(matrix, &initial);
-    CopyVector(&matrix[3], &g_cuboids_l12[0][vars->transform].rows[3]);
+    zero_angles.q = 0;
+    zero_angles.f.w = 1.0f;
+    euler_to_matrix(offset_matrix, &zero_angles);
+    CopyVector(&offset_matrix[3], &g_cuboids_l12[0][vars->transform].rows[3]);
     for (i = 0; i < 4; i++) {
         quad.color[i] = g_barrier_quad_color;
         quad.uv[i][0] = g_barrier_l12_uv_table_gp[i][0];
-        quad.uv[i][1] = g_barrier_l12_uv_table[i][1];
+        quad.uv[i][1] = g_barrier_uv_table_l12[i][1];
         if (i < 2)
             quad.v[i].f.y = -quad.v[i].f.y;
         if (i & 1)
@@ -99,98 +99,98 @@ void gfx_draw_barrier_field_strips_pal(Moby *self)
     vars->phase = phase + PAL_SPEED(PER_SEC_SQ(30));
     if (vars->phase > 1.0f)
         vars->phase -= 1.0f;
-    step = 0.5f / g_cuboids_l12[0][vars->transform].rows[2].f.x;
+    phase_step = 0.5f / g_cuboids_l12[0][vars->transform].rows[2].f.x;
     for (i = 3; i >= 0; i--)
         quad.v[i].f.w = 0.0f;
     for (strip_pos = -1.0f; strip_pos <= 1.0f; strip_pos += 0.05f) {
-        collision = 0;
-        axis.q = 0;
-        axis.f.z = 1.0f;
-        axis.f.w = 1.0f;
-        matrix_mul_vec3(&axis, &axis, &g_cuboids_l12[0][vars->transform]);
-        axis_length = FastVecLength(&axis);
+        clipped = 0;
+        length_axis.q = 0;
+        length_axis.f.z = 1.0f;
+        length_axis.f.w = 1.0f;
+        matrix_mul_vec3(&length_axis, &length_axis, &g_cuboids_l12[0][vars->transform]);
+        axis_length = FastVecLength(&length_axis);
         if (vars->target != -1) {
-            retreat = 2.3f;
-            advance = 7.0f;
+            gap_behind = 2.3f;
+            gap_ahead = 7.0f;
         } else {
-            retreat = g_barrier_strip_retreat;
-            advance = g_barrier_strip_advance;
+            gap_behind = g_barrier_strip_retreat;
+            gap_ahead = g_barrier_strip_advance;
         }
         if (vars->hit) {
-            if (vars->position - retreat / axis_length * 1.5f <= strip_pos) {
-                if (vars->position + advance / axis_length * 0.5f > strip_pos) {
+            if (vars->position - gap_behind / axis_length * 1.5f <= strip_pos) {
+                if (vars->position + gap_ahead / axis_length * 0.5f > strip_pos) {
                     if (vars->target == -1)
                         continue;
-                    collision = 1;
+                    clipped = 1;
                 }
             }
         }
-        CopyVector(&p0, &low);
-        CopyVector(&p1, &low);
-        CopyVector(&p2, &high);
-        CopyVector(&p3, &high);
-        p0.f.z = strip_pos;
-        p2.f.z = strip_pos;
-        p1.f.z = strip_pos + 0.01f;
-        p3.f.z = strip_pos + 0.01f;
-        matrix_mul_vec3(&p0, &p0, &g_cuboids_l12[0][vars->transform]);
-        matrix_mul_vec3(&p1, &p1, &g_cuboids_l12[0][vars->transform]);
-        matrix_mul_vec3(&p2, &p2, &g_cuboids_l12[0][vars->transform]);
-        matrix_mul_vec3(&p3, &p3, &g_cuboids_l12[0][vars->transform]);
-        transform_vector(&p0, &p0, matrix);
-        transform_vector(&p1, &p1, matrix);
-        transform_vector(&p2, &p2, matrix);
-        transform_vector(&p3, &p3, matrix);
-        if (collision) {
-            CopyVector(&saved, &p2);
-            if (CollLine(&p0, &p2, 2, 0, 0)) {
-                CopyVector(&p2, (V *)g_collision_hit_l12.point.i);
-                CopyVector(&p3, (V *)g_collision_hit_l12.point.i);
+        CopyVector(&left_near, &low);
+        CopyVector(&left_far, &low);
+        CopyVector(&right_near, &high);
+        CopyVector(&right_far, &high);
+        left_near.f.z = strip_pos;
+        right_near.f.z = strip_pos;
+        left_far.f.z = strip_pos + 0.01f;
+        right_far.f.z = strip_pos + 0.01f;
+        matrix_mul_vec3(&left_near, &left_near, &g_cuboids_l12[0][vars->transform]);
+        matrix_mul_vec3(&left_far, &left_far, &g_cuboids_l12[0][vars->transform]);
+        matrix_mul_vec3(&right_near, &right_near, &g_cuboids_l12[0][vars->transform]);
+        matrix_mul_vec3(&right_far, &right_far, &g_cuboids_l12[0][vars->transform]);
+        transform_vector(&left_near, &left_near, offset_matrix);
+        transform_vector(&left_far, &left_far, offset_matrix);
+        transform_vector(&right_near, &right_near, offset_matrix);
+        transform_vector(&right_far, &right_far, offset_matrix);
+        if (clipped) {
+            CopyVector(&full_right_near, &right_near);
+            if (CollLine(&left_near, &right_near, 2, 0, 0)) {
+                CopyVector(&right_near, (V *)g_collision_hit_l12.point.i);
+                CopyVector(&right_far, (V *)g_collision_hit_l12.point.i);
             }
         }
-        FastVecSub(&delta, g_camera_l12.pos, &p0);
-        old_distance = 0.0f;
-        FastVecSub(&view, &p2, &p0);
-        FastVecCross(&cross, &delta, &view);
-        vec_scale_to_length(&cross, &cross, 1.0f);
-        vec_scale_to_length(quad.v, &cross, g_barrier_strip_half_width);
-        vec_scale_to_length(&quad.v[1], &cross, -g_barrier_strip_half_width);
-        vec_scale_to_length(&quad.v[2], &cross, g_barrier_strip_half_width);
-        vec_scale_to_length(&quad.v[3], &cross, -g_barrier_strip_half_width);
-        FastVecAdd(quad.v, quad.v, &p0);
-        FastVecAdd(&quad.v[1], &quad.v[1], &p0);
-        FastVecAdd(&quad.v[2], &quad.v[2], &p2);
-        FastVecAdd(&quad.v[3], &quad.v[3], &p2);
+        FastVecSub(&to_hero, g_camera_l12.pos, &left_near);
+        clipped_length = 0.0f;
+        FastVecSub(&across, &right_near, &left_near);
+        FastVecCross(&side, &to_hero, &across);
+        vec_scale_to_length(&side, &side, 1.0f);
+        vec_scale_to_length(quad.v, &side, g_barrier_strip_half_width);
+        vec_scale_to_length(&quad.v[1], &side, -g_barrier_strip_half_width);
+        vec_scale_to_length(&quad.v[2], &side, g_barrier_strip_half_width);
+        vec_scale_to_length(&quad.v[3], &side, -g_barrier_strip_half_width);
+        FastVecAdd(quad.v, quad.v, &left_near);
+        FastVecAdd(&quad.v[1], &quad.v[1], &left_near);
+        FastVecAdd(&quad.v[2], &quad.v[2], &right_near);
+        FastVecAdd(&quad.v[3], &quad.v[3], &right_near);
         draw_world_quad(&quad, 0, 1);
-        if (collision) {
-            FastVecSub(&measure, &quad.v[2], &quad);
-            old_distance = vector_length_sq(&measure);
-            CopyVector(&p2, &saved);
-            vec_scale_to_length(quad.v, &cross, g_barrier_strip_half_width);
-            vec_scale_to_length(&quad.v[1], &cross, -g_barrier_strip_half_width);
-            vec_scale_to_length(&quad.v[2], &cross, g_barrier_strip_half_width);
-            vec_scale_to_length(&quad.v[3], &cross, -g_barrier_strip_half_width);
-            FastVecAdd(quad.v, quad.v, &p0);
-            FastVecAdd(&quad.v[1], &quad.v[1], &p0);
-            FastVecAdd(&quad.v[2], &quad.v[2], &p2);
-            FastVecAdd(&quad.v[3], &quad.v[3], &p2);
+        if (clipped) {
+            FastVecSub(&span, &quad.v[2], &quad);
+            clipped_length = vector_length_sq(&span);
+            CopyVector(&right_near, &full_right_near);
+            vec_scale_to_length(quad.v, &side, g_barrier_strip_half_width);
+            vec_scale_to_length(&quad.v[1], &side, -g_barrier_strip_half_width);
+            vec_scale_to_length(&quad.v[2], &side, g_barrier_strip_half_width);
+            vec_scale_to_length(&quad.v[3], &side, -g_barrier_strip_half_width);
+            FastVecAdd(quad.v, quad.v, &left_near);
+            FastVecAdd(&quad.v[1], &quad.v[1], &left_near);
+            FastVecAdd(&quad.v[2], &quad.v[2], &right_near);
+            FastVecAdd(&quad.v[3], &quad.v[3], &right_near);
         }
-        next_phase = phase + step;
-        next = quad;
-        lerp_vector(next.v, quad.v, &quad.v[2], vars->phase);
-        lerp_vector(&next.v[2], quad.v, &quad.v[2], vars->phase + g_barrier_strip_phase_step);
-        lerp_vector(&next.v[1], &quad.v[1], &quad.v[3], vars->phase);
-        lerp_vector(&next.v[3], &quad.v[1], &quad.v[3], vars->phase + g_barrier_strip_phase_step);
+        next_phase = phase + phase_step;
+        glow_quad = quad;
+        lerp_vector(glow_quad.v, quad.v, &quad.v[2], vars->phase);
+        lerp_vector(&glow_quad.v[2], quad.v, &quad.v[2], vars->phase + g_barrier_strip_phase_step);
+        lerp_vector(&glow_quad.v[1], &quad.v[1], &quad.v[3], vars->phase);
+        lerp_vector(&glow_quad.v[3], &quad.v[1], &quad.v[3], vars->phase + g_barrier_strip_phase_step);
         for (j = 3; j >= 0; j--)
-            next.color[j] = g_barrier_next_quad_color;
+            glow_quad.color[j] = g_barrier_next_quad_color;
         phase = next_phase;
         if (next_phase > 0.0f)
             phase = next_phase - 1.0f;
-        if (collision) {
-            FastVecSub(&measure, &next, &quad);
-            if (old_distance <= vector_length_sq(&measure))
+        if (clipped) {
+            FastVecSub(&span, &glow_quad, &quad);
+            if (clipped_length <= vector_length_sq(&span))
                 continue;
         }
-        draw_world_quad(&next, 0, 1);
+        draw_world_quad(&glow_quad, 0, 1);
     }
 }

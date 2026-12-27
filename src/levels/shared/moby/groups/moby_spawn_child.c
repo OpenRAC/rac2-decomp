@@ -6,7 +6,7 @@
 extern void refresh_moby_spatial_bounds(void *);
 
 /* Creates a child object of the given kind at the parent's position and rotation, scaled like the parent, and starts it in the given state. */
-char *moby_l00_spawn_child(Moby *parent, int kind, int state)
+char *moby_spawn_child_l00(Moby *parent, int kind, int state)
 {
     Moby *child = CreateMoby(kind);
     if (child != 0) {

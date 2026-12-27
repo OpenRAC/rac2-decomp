@@ -18,10 +18,6 @@ typedef struct { u8 pad[0x48]; AnimEntry *seqs[1]; } AnimModel;
 extern u8 g_hero_current_anim_buffer_l00[];
 extern u8 g_hero_next_anim_buffer[];
 extern float g_hero_action_curve_table[][25];
-extern void hero_clear_anim_flags(void);
-extern void anim_sync_second_to_main(void);
-extern void hero_update_linked_object_clock(void);
-extern void hero_sync_linked_object_clock(void);
 
 /* Advances the hero animation, applies queued frames and sound triggers, and
    records the animation frame delta. */

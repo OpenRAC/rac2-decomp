@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/hero.h"
@@ -49,11 +50,6 @@ extern float g_moby_scale_mult_a SDATA(D_001AE8B0), g_moby_scale_mult_b SDATA(D_
 extern float g_moby_scale_mult_c SDATA(D_001AE8B8), g_moby_scale_mult_d SDATA(D_001AE8BC);
 extern float g_moby_scale_mult_e SDATA(D_001AE8C0), g_moby_scale_mult_f SDATA(D_001AE8C4), g_moby_scale_mult_g SDATA(D_001AE8C8);
 
-extern void reflect_vector(void *,void *,void *);
-extern void bolt_pickup_update_anchor(void *,void *,int);
-extern void part_spawn_trail_puff(void *,int);
-extern void CollectBolts(void *);
-
 /* Update a bolt pickup through initialization, falling, hopping, idle and collection. */
 void UpdateBoltPickupMoby(PickupMoby *moby)
 {
@@ -86,8 +82,8 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
             vars->rotation[2]=fast_arc_tan(hit.normal.f[0],hit.normal.f[1]);
             vars->rotation[1]=fast_arc_tan(hit.normal.f[2],vec_length_xy(hit.normal.f));
             if((PickupMoby *)hit.moby&&moby_get_ride(hit.moby)) {
-                PickupMoby *surface=(PickupMoby *)hit.moby;
-                vars->surface=surface;
+                Moby *surface=hit.moby;
+                vars->surface=(PickupMoby *)surface;
                 moby_get_attachment_rotation_angles(moby,surface,vars->position,vars->rotation,vars->position,vars->rotation);
             }
         }
@@ -151,8 +147,8 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
                 moby->state=2;
                 vars->hopLength=vars->hopRemaining=FloatToInt(math_random_float_range(30,40));
                 if((PickupMoby *)hit.moby&&moby_get_ride(hit.moby)) {
-                    PickupMoby *surface=(PickupMoby *)hit.moby;
-                    vars->surface=surface;
+                    Moby *surface=hit.moby;
+                    vars->surface=(PickupMoby *)surface;
                     moby_get_attachment_rotation_angles(moby,surface,vars->position,vars->rotation,vars->position,vars->rotation);
                 }
                 mat_get_euler_angles(moby->orientation,scratch.ground.other);

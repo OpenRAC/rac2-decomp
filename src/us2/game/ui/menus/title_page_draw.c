@@ -10,19 +10,16 @@ void SetupGifPaging(long);
 void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
-extern void resident_small_list_menu_draw_rows_alt(void);
 
 /* Draws a second kind of menu page between the start and end of screen drawing. */
 int title_page_draw_us2(void) {
     SetupGifPaging(0);
-    resident_small_list_menu_draw_rows_alt();
+    ui_draw_small_list_menu();
     DoGifPaging();
     return 0;
 }
 
 extern UiState *g_ui[] __attribute__((sda));
-extern void menu_set_value(char *, int);
-extern void small_list_menu_set_rows(char *, char *);
 extern char g_title_rows[];
 
 /* Sets up the text of a menu page when the menu data is loaded. */
@@ -34,9 +31,6 @@ int title_page_enter_us2(void)
     }
     return 0;
 }
-
-extern int resident_list_menu_update_alt(int);
-extern int list_menu_get_selected_record(unsigned char *);
 
 /* Reads the buttons on a menu page: cancel goes back, other keys close it, and confirm sends the chosen entry to the menu request handler. */
 int title_options_page_update_us2(void)
@@ -50,7 +44,7 @@ int title_options_page_update_us2(void)
     if (flags & 0x900)
         result = 1;
     else {
-        resident_list_menu_update_alt(flags);
+        ui_update_list_menu(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui[0]) {
             char *entry = (char *)list_menu_get_selected_record(&g_ui[0]->list_menu);
             struct { short unused; unsigned short id; int value; } request;

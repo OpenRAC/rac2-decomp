@@ -7,7 +7,7 @@ extern UiState *g_ui;
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int camera_screen_panel_update_us2(int value) {
     if (g_ui != 0)
-        return UpdateFourOptionMenuInput(&g_ui->camera_screen, value);
+        return camera_screen_update(&g_ui->camera_screen, value);
     return 0;
 }
 
@@ -19,7 +19,6 @@ void camera_screen_panel_draw_us2(void) {
         camera_screen_draw(&g_ui->camera_screen);
 }
 
-extern int helpdesk_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int helpdesk_screen_panel_update_us2(int value) {

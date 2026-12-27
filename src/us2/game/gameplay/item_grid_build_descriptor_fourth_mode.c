@@ -5,6 +5,7 @@
 #include "game/ui.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "game/system.h"
 
 extern char g_selection_menu_rows[];
 extern int g_item_grid_build_fourth_desc_a __attribute__((sda));
@@ -90,8 +91,7 @@ void item_grid_build_descriptor_second_mode_us2(char *menu)
 
 extern void gadget_screen_move_grid_us2(char *, int);
 extern void gadget_screen_move_pair_us2(char *, int);
-extern void gadget_screen_move_column(char *, int);
-extern int ref_L00_00345F70_00 __attribute__((sda));
+extern int g_selected_item_material __attribute__((sda));
 
 extern Vec2f g_selection_menu_title_offset __attribute__((section(".data")));
 extern float g_selection_menu_first_widget_x __attribute__((sda));
@@ -117,20 +117,20 @@ extern float g_selection_menu_text_c_y[] __attribute__((sda));
 
 /* Updates the selection menu: runs the input handler for the current mode, blends the cursor color and
    places the widgets relative to the menu position; returns 0 (USA v2.00 copy). */
-int gadget_screen_update_us2(UiGadgetScreen *menu,int buttons,int *out)
+int gadget_screen_update_us2(UiGadgetScreen *menu,int buttons,int *outMode)
 {
  Vec2f offset;
  int *color;
  int mode;
- *out=menu->group;
+ *outMode=menu->group;
  menu->selected=0;
  mode=menu->group;
- ref_L00_00345F70_00=-1;
+ g_selected_item_material=-1;
  offset=g_selection_menu_title_offset;
  switch(mode) {
- case 0:*out=0;gadget_screen_move_grid_us2(menu,buttons);break;
- case 3:*out=mode;gadget_screen_move_pair_us2(menu,buttons);break;
- case 1:*out=mode;gadget_screen_move_column(menu,buttons);break;
+ case 0:*outMode=0;gadget_screen_move_grid_us2(menu,buttons);break;
+ case 3:*outMode=mode;gadget_screen_move_pair_us2(menu,buttons);break;
+ case 1:*outMode=mode;gadget_screen_move_column(menu,buttons);break;
  }
  if(g_pad_state.pressed_unmasked&PAD_DIRECTIONS) math_ping_pong_blend_values(0,0,1,0,1);
  color=widget_get_colors(&menu->cursor);

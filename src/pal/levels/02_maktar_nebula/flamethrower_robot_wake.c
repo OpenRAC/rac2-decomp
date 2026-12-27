@@ -12,7 +12,7 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 
 /* brings the actor into its armed state */
-void flamethrower_robot_wake_pal(Moby *moby, int wait_threshold) {
+void flamethrower_robot_wake_pal(Moby *moby, int alertDelay) {
     FlamethrowerRobotVars *vars = moby->pvars;
     int one = 1;
     u32 flags;
@@ -31,7 +31,7 @@ void flamethrower_robot_wake_pal(Moby *moby, int wait_threshold) {
     flags = moby->flags;
     moby->unk_7F = 0;
     moby->flags = (flags | 0x1000) & 0xFFB8;
-    vars->alert_delay = wait_threshold;
+    vars->alert_delay = alertDelay;
     vars->reaction.flags = 0;
     if (vars->reaction.fade.timer != 0) {
         vars->reaction.fade.timer = 0;
@@ -48,7 +48,7 @@ extern void func_PAL_002A0F68(void *);
 /* arms the actor: its two effect tracks, then the shared state resets */
 void flamethrower_robot_knock_out_pal(Moby *moby) {
     FlamethrowerRobotVars *vars = moby->pvars;
-    float direction[3];
+    float burstVelocity[3];
 
     vars->was_hit = 0;
     vars->target = 0;
@@ -56,9 +56,9 @@ void flamethrower_robot_knock_out_pal(Moby *moby) {
         SpawnExplosion_pal(moby->position, 0, 5, 5, 0x19, 0x14, 0xA, 1, 0.5f, 0.0f,
                       1, 0, 0, 0);
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
-        vec_random_direction(direction, PAL_SPEED(PER_SEC(5)), PAL_SPEED(PER_SEC(7)));
-        FastVecAdd(direction, direction, vars->reaction.velocity);
-        part_spawn_masked_debris_pal(moby, 0xFF, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
+        vec_random_direction(burstVelocity, PAL_SPEED(PER_SEC(5)), PAL_SPEED(PER_SEC(7)));
+        FastVecAdd(burstVelocity, burstVelocity, vars->reaction.velocity);
+        part_spawn_masked_debris_pal(moby, 0xFF, burstVelocity, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     anim_start_blended_pal(moby, 0, 0, 3);
     func_PAL_002A0F68(moby);

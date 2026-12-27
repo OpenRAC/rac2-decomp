@@ -14,11 +14,12 @@ extern float FastDiffRots(float, float);
 extern void euler_rotation_basis(void *, void *);
 extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
     float maximum);
-/* flying_l07_l00_enemy_update_pal, the PAL copy of flying_l00_enemy_update: the same C, with rates per frame scaled by 6/5 (per frame
+/* flying_l00_enemy_update_l07_pal, the PAL copy of flying_enemy_update_l00: the same C, with rates per frame scaled by 6/5 (per frame
  * squared by 36/25), tick counts rescaled, and math_random_int_range's timers through the 50 Hz scale.
  */
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "game/enemies.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FlyingL07L00EnemyUpdateVars {
@@ -59,7 +60,6 @@ typedef struct FlyingL07L00EnemyUpdateVars {
     /* 0x380 */ f32 unk_380[4];
 } FlyingL07L00EnemyUpdateVars;
 
-
 extern int g_current_game_mode_l00 MACRO_ADDR;
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
 extern char g_str_flying_enemy_debug[];
@@ -76,12 +76,10 @@ extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int moby_step_controller_pal(char *, void *, float);
 extern void part_spawn_joint_hit_effects_pal(float, char *, void *, int);
-extern void robot_draw_joint_flash(char *);
 extern void robot_update_timers_limbs_pal(char *);
-extern void robot_draw_glow_effects(char *);
 
 /* Per-frame update of a flying enemy (PAL: 50 Hz timings). It idles, hovers and chases the player, takes hits, and crashes and explodes when its health runs out. */
-void flying_l07_l00_enemy_update_pal(Moby *moby)
+void flying_l00_enemy_update_l07_pal(Moby *moby)
 {
     float point[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));

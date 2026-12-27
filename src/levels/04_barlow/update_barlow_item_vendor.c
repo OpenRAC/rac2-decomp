@@ -19,8 +19,8 @@
 #include "game/ui.h"
 #include "structs/pad.h"
 
-extern CheckpointState g_level_l04_state;
-extern CheckpointState g_level_l04_checkpoint;
+extern CheckpointState g_level_state_l04;
+extern CheckpointState g_level_checkpoint_l04;
 
 extern u8 g_skill_point_zone_flag, g_level_event_flag NOT_SDA, g_level_event_byte, g_cheats;
 extern u32 g_scene_played_bits[];
@@ -34,7 +34,6 @@ extern int g_weapon_wheel_slot_seven_l04[] __attribute__((sda));
 extern RequestQueue g_request_queue_l04;
 
 typedef struct { u8 pad[0x9c]; int x9c; } OtherVars;
-extern void moby_reset_matching_effects_alt(char *);
 
 /* Offers the item in slot 0x27 of g_item_slot_to_record for sale: compares the currency with
    its cost, and on purchase plays a cutscene, charges the cost and clears the
@@ -60,8 +59,8 @@ void UpdateBarlowItemVendor(Moby *object)
             other->state = 2;
             ((OtherVars *)other->pvars)->x9c = 0;
             save = g_current_map_index<<10;
-            g_level_l04_state.mobys.gone[other->uid] = 0;
-            g_level_l04_checkpoint.mobys.gone[other->uid] = 0;
+            g_level_state_l04.mobys.gone[other->uid] = 0;
+            g_level_checkpoint_l04.mobys.gone[other->uid] = 0;
             index = (u16)other->uid;
             {
                 u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];
@@ -186,8 +185,8 @@ void UpdateBarlowItemVendor(Moby *object)
             other->state = 2;
             ((OtherVars *)other->pvars)->x9c = 0;
             save = g_current_map_index<<10;
-            g_level_l04_state.mobys.gone[other->uid] = 0;
-            g_level_l04_checkpoint.mobys.gone[other->uid] = 0;
+            g_level_state_l04.mobys.gone[other->uid] = 0;
+            g_level_checkpoint_l04.mobys.gone[other->uid] = 0;
             index = (u16)other->uid;
             {
                 u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];

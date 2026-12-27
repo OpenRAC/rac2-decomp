@@ -26,8 +26,8 @@
 #define NULL 0
 #endif
 
-extern s32 ref_L12_00388038_00;
-extern struct { s32 w0; s32 w1; s32 w2; } ref_L12_00388038_01;
+extern s32 g_current_game_mode;
+extern struct { s32 w0; s32 w1; s32 w2; } g_linked_chain_reset_values;
 extern void *g_todano_reset_chain_head __attribute__((sda));
 
 /* Moby class 3871 update. Resets and re-flags every object in a linked chain, but only in the
@@ -35,9 +35,9 @@ extern void *g_todano_reset_chain_head __attribute__((sda));
 void linked_chain_reset(void) {
     s8 *p ;
 
-    if (ref_L12_00388038_00 == 2) {
+    if (g_current_game_mode == 2) {
         s32 five  = 5;
-        s32 val  = ref_L12_00388038_01.w0;
+        s32 val  = g_linked_chain_reset_values.w0;
 
         if (val == five) {
             p = g_todano_reset_chain_head;

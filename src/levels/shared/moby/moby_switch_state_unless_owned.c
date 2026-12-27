@@ -1,13 +1,10 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/hero.h"
 #include "globals/cam_route_entry.h"
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-typedef struct {
-    u8 pad[0x1C];
-    s32 *data;
-} Entry;
 
 typedef struct {
     u8 pad[0x7E];
@@ -15,18 +12,18 @@ typedef struct {
     u8 pad2[4];
     s16 index;
     s16 owner;
-} Object;
+} MobySwitchStateObject;
 
-extern Entry *g_camera_defs_l13 MACRO_ADDR;
+extern CameraDef *g_camera_defs_l13 MACRO_ADDR;
 extern CamRouteEntry *g_rails_l13 __attribute__((sda));
 
 /* Switches the object to state 3 unless the player owns it and meets its condition. */
-void moby_switch_state_unless_owned(Object *obj) {
+void moby_switch_state_unless_owned(MobySwitchStateObject *obj) {
     s32 k;
-    s32 *data = g_camera_defs_l13[obj->index].data;
+    CameraInfo *data = g_camera_defs_l13[obj->index].info;
 
     if (g_hero.camera_id == obj->owner) {
-        k = data[0x24 / 4];
+        k = data->rule7_index;
         if (k < 0) {
             return;
         }

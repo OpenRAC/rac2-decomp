@@ -19,17 +19,17 @@ extern CameraSystem g_camera_l02;
 void part_spawn_rising_pal(char *point, int count) {
     float vel[4];
     float pos[4];
-    float push[4];
+    float tmp[4];
     int i;
 
     *(VecQuad *)vel = 0;
     vec_copy(pos, point);
     pos[2] += g_rising_particle_height_offset;
     pos[3] = 0;
-    FastVecSub(push, g_camera_l02.pos, pos);
-    push[2] = 0;
-    vec_scale_to_length(push, push, g_rising_particle_push_length);
-    FastVecAdd(pos, pos, push);
+    FastVecSub(tmp, g_camera_l02.pos, pos);
+    tmp[2] = 0;
+    vec_scale_to_length(tmp, tmp, g_rising_particle_push_length);
+    FastVecAdd(pos, pos, tmp);
     for (i = 0; i < count; i++) {
         vec_add_random_offset(pos, g_rising_particle_jitter);
         vel[2] = math_random_float_range(g_rising_particle_speed_min, g_rising_particle_speed_max) * PAL_SPEED(PER_SEC(1));

@@ -23,7 +23,7 @@ extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern int g_current_game_mode_l11;
-extern char g_str_l11_item_trigger_debug[];
+extern char g_str_item_trigger_debug_l11[];
 extern int g_level_frame_count_l11;
 extern Cuboid *g_cuboids_l11;
 extern RequestQueue g_request_queue_l11;
@@ -32,7 +32,7 @@ extern char g_str_debug_trigger[];
 
 
 /* Updates a trigger moby: it waits for the hero to step in, checks the needed items, plays the message, gives the reward item and then removes itself. */
-void item_l11_trigger_update(Moby *moby)
+void item_trigger_update_l11(Moby *moby)
 {
     ItemTriggerVars *vars = moby->pvars;
     int notify, i, missing, fail;
@@ -89,7 +89,7 @@ void item_l11_trigger_update(Moby *moby)
            on an 8-byte boundary. */
         do {
             if (missing != 0)
-                STUB_printf(g_str_l11_item_trigger_debug, g_current_map_index, vars->request_list);
+                STUB_printf(g_str_item_trigger_debug_l11, g_current_map_index, vars->request_list);
         } while (0);
         if (fail != 0) {
             vars->tail.b.has_request = 0;

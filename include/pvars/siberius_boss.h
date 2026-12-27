@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3679.
  * Its update: boss_update.
@@ -28,7 +30,7 @@ typedef struct SiberiusBossVars {
     /* 0x3E0 */ f32 move_goal[4];
     /* 0x3F0 */ f32 up[4];
     /* 0x400 */ f32 platform_offset[4];
-    /* 0x410 */ void *main_part;
+    /* 0x410 */ struct Moby *main_part;
     /* 0x414 */ Moby *child;
     /* 0x418 */ Moby *target;
     /* 0x41C */ s32 group_size;

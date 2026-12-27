@@ -25,12 +25,11 @@ extern short D_L00_001BF220_2[];
 
 extern DL000025be101 D_L00_0025BE10_1;
 
-extern int hero_test_reach_blend(float *out, float scale, float amount);
 /* Blends the camera angle pair toward the hero's reach and writes the clamped angles into the level's float block (PAL: 50 Hz timings). */
 void cam_update_blend_angles_pal(void)
 {
-    float distance;
-    float reach_gap, pitch_angle, yaw_angle, reach_scale;
+    float surface_distance;
+    float closeness, pitch_angle, yaw_angle, strength;
     int item_id;
 
     g_hero.item_near_wall = 0;
@@ -55,10 +54,10 @@ void cam_update_blend_angles_pal(void)
     D_L00_0025BE10_1.f6_d4 = PAL_ACCEL(0.05f);
     D_L00_0025BE10_1.f6_d8 = PAL_ACCEL(0.3f);
 
-    distance = fast_vec_dist(((Hero *)g_hero.motion.pos), D_L00_001BF220_2);
-    reach_gap = 1.3f - (distance - g_hero.capsule_radius);
-    reach_scale = reach_gap * 0.9615385f;
-    pitch_angle = reach_scale * (-70.0f * DEG(1));
+    surface_distance = fast_vec_dist(((Hero *)g_hero.motion.pos), D_L00_001BF220_2);
+    closeness = 1.3f - (surface_distance - g_hero.capsule_radius);
+    strength = closeness * 0.9615385f;
+    pitch_angle = strength * (-70.0f * DEG(1));
     if (-30.0f * DEG(1) < pitch_angle)
         pitch_angle = -30.0f * DEG(1);
     if (pitch_angle < (-70.0f * DEG(1)))
@@ -69,7 +68,7 @@ void cam_update_blend_angles_pal(void)
     if (item_id == 27 || item_id == 44) {
         float max_yaw = 40.0f * DEG(1);
 
-        yaw_angle = reach_scale * max_yaw;
+        yaw_angle = strength * max_yaw;
         if (max_yaw < yaw_angle)
             yaw_angle = max_yaw;
     }

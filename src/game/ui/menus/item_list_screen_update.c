@@ -6,7 +6,6 @@
 #include "game/hero.h"
 #include "game/ui.h"
 
-
 extern f32 g_item_menu_first_offset_x __attribute__((sda));
 
 extern f32 g_item_menu_second_offset_x __attribute__((sda));
@@ -27,15 +26,6 @@ extern f32 g_item_menu_fourth_offset_y;
 
 extern f32 g_item_menu_list_offset_y;
 
-
-extern void stub_store_two_floats(f32 a1, f32 a2, void *a0);
-
-extern void item_list_screen_update_title(void *a0);
-
-extern void item_list_screen_update_empty_label(void *a0);
-
-extern int item_list_update(void *a0, int a1);
-
 /* Moves every part of the item menu to its place, refreshes the labels and updates the list. */
 int item_list_screen_update(UiItemListScreen *self, int buttons)
 {
@@ -51,14 +41,11 @@ int item_list_screen_update(UiItemListScreen *self, int buttons)
     position = self->position;
     widget_set_position(&self->hint, g_item_menu_fourth_offset_x + position[0], g_item_menu_fourth_offset_y + position[1], 0.0f, 0.0f);
     position = self->position;
-    stub_store_two_floats(g_item_menu_list_offset_x + position[0], g_item_menu_list_offset_y + position[1], list);
+    item_list_set_position_l00(g_item_menu_list_offset_x + position[0], g_item_menu_list_offset_y + position[1], list);
     item_list_screen_update_title(self);
     item_list_screen_update_empty_label(self);
     return self->unk_1A0 = item_list_update(list, buttons);
 }
-
-
-extern void item_list_draw(void *a0);
 
 /* Draws the item menu: its frame, list, and the description of the selected item. */
 void item_list_screen_draw(UiItemListScreen *self)

@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Class 2715.
  * Its update: thrown_shot_update.
@@ -16,7 +18,7 @@ typedef struct ThrownShotVars {
     /* 0x20 */ s32 sound;
     /* 0x24 */ s32 start_pitch;
     /* 0x28 */ u8 pad_28[0x10];
-    /* 0x38 */ void *hit_object;
+    /* 0x38 */ struct Moby *hit_object;
     /* 0x3C */ s32 weapon_slot;
     /* 0x40 */ s32 weapon_class;
     /* 0x44 */ s32 effect_slot;

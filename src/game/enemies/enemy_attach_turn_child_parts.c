@@ -7,8 +7,7 @@
  * as a float argument). The two children are re-read through the cursor at each use,
  * and the position copy is qcopy(). */
 #include "structs/vector.h"
-
-extern void part_spawn_drifting_puff_pair(void *, int, void *);
+#include "game/particles.h"
 
 /* Attaches the two child parts to their parent, turns them by the given angle and sometimes puffs out a small effect at each one. */
 void enemy_attach_turn_child_parts(float angle, char *parent, char **children, int randomize, void *effect)

@@ -46,7 +46,6 @@ extern u8 g_level_event_flag_3;
 extern u8 g_bike_variant_flag __attribute__((nosda));
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
-extern void level_set_flag(void);
 extern void game_set_slowdown_factor_pal(void);
 extern void snd_play_indexed_pal(int);
 

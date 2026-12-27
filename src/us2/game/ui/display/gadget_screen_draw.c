@@ -3,31 +3,25 @@
 #include "game/ui.h"
 #include "game/particles.h"
 
-extern void Fd1c2476b_FUN_00336320(char *p);
-extern void Fd1c2476b_FUN_00336A78(char *p);
-extern void Fd1c2476b_FUN_003462A8(char *p);
-extern void Fd1c2476b_FUN_003463C8(char *p);
-extern void Fd1c2476b_FUN_003464D0(char *p);
-
 /* Draws the large menu screen: its parts and three item grid pages, when it is active (USA v2.00 copy). */
-void gadget_screen_draw_us2(char *menu)
+void gadget_screen_draw_us2(UiGadgetScreen *menu)
 {
-    if (*(int *)(menu + 0x4F8) == 0)
+    if (menu->enabled == 0)
         return;
-    Fd1c2476b_FUN_00336320(menu);
-    Fd1c2476b_FUN_00336320(menu + 76);
-    Fd1c2476b_FUN_00336320(menu + 152);
-    Fd1c2476b_FUN_00336320(menu + 228);
-    Fd1c2476b_FUN_00336A78(menu + 456);
-    Fd1c2476b_FUN_003462A8(menu);
-    Fd1c2476b_FUN_003463C8(menu);
-    Fd1c2476b_FUN_003464D0(menu);
-    Fd1c2476b_FUN_00336320(menu + 380);
-    Fd1c2476b_FUN_00336A78(menu + 784);
-    Fd1c2476b_FUN_00336A78(menu + 696);
-    Fd1c2476b_FUN_00336A78(menu + 872);
-    Fd1c2476b_FUN_00336A78(menu + 960);
-    Fd1c2476b_FUN_00336A78(menu + 1048);
+    sprite_draw(&menu->back);
+    sprite_draw(&menu->inner);
+    sprite_draw(&menu->frame);
+    sprite_draw(&menu->border);
+    label_draw(&menu->title);
+    gadget_screen_draw_page(menu);
+    item_grid_build_descriptor_fourth_mode(menu);
+    item_grid_build_descriptor_second_mode(menu);
+    sprite_draw(&menu->cursor);
+    label_draw(menu->group_titles);
+    label_draw(&menu->hint);
+    label_draw(&menu->group_titles[1]);
+    label_draw(&menu->group_titles[2]);
+    label_draw(&menu->group_titles[3]);
 }
 
 /* Constructs the parts of the large menu screen (USA v2.00 copy). */

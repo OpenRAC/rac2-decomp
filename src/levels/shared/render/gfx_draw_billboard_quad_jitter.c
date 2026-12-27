@@ -9,7 +9,7 @@
 #include "structs/world_quad.h"
 
 /* Quad vertices, basis vectors and the renderer packet share 16-byte vector storage. */
-typedef struct { Vec4 row[3]; Vec4 position; } Frame;
+typedef struct { Vec4 row[3]; Vec4 position; } GfxBillboardQuadFrame;
 extern Vec4 g_jitter_billboard_quad_corners[4];
 extern CameraSystem g_camera_l04;
 
@@ -18,7 +18,7 @@ void gfx_draw_billboard_quad_jitter(Vec4 *position, float size, float offset, fl
                        float unused, float jitter, int texture, int mode)
 {
     WorldQuad packet;
-    Frame frame;
+    GfxBillboardQuadFrame frame;
     /* One 64-byte scratch area: the roll angles (later the offset), then the roll rotation,
        whose first two rows are reused for the projection's centre and point. */
     struct {

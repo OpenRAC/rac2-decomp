@@ -12,6 +12,7 @@
 #include "structs/pad.h"
 #include "pvars/spring_holder.h"
 #include "structs/moby.h"
+#include "pal_frames.h"
 
 extern f32 g_spring_holder_params[];
 extern f32 g_spring_holder_offset __attribute__((sda));
@@ -35,7 +36,7 @@ void spring_holder_update_pal(Moby *moby)
     f32 height, distance, length;
 
     if (vars->contact) {
-        *(s32 *)((vars->contact) + 0x98) = 0;
+        vars->contact->collision = 0;
     }
     FastDecTimer(&vars->timer);
     switch (moby->state) {
@@ -66,18 +67,18 @@ void spring_holder_update_pal(Moby *moby)
         if (moby->state == 2) {
             if (g_pad_state.pressed & (PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) {
                 if (vars->contact) {
-                    switch (*(s16 *)((vars->contact) + 0xAA)) {
-                    case 0xB85:
-                    case 0xCFC:
+                    switch (vars->contact->oclass) {
+                    case 0xB85 /* moby class 2949 */:
+                    case 0xCFC /* moby class 3324 */:
                         moby_start_fall_state(vars->contact, (char *)vars + 0xE0);
                         break;
-                    case 0xFFD:
+                    case MOBY_CLASS_MEGACORP_LASER_BOT:
                         laser_bot_set_state_copy_vector(vars->contact, (char *)vars + 0xE0);
                         break;
                     }
-                    *(s32 *)((vars->contact) + 0x98) =
-                        *(s32 *)(*(char **)((vars->contact) + 0x24) + 0x10);
-                    vars->timer = 25;
+                    vars->contact->collision =
+                        *(s32 *)(*(char **)(((void *)vars->contact) + 0x24) + 0x10);
+                    vars->timer = PAL_FRAMES(30);
                     vars->contact = 0;
                     vars->velocity = 0;
                 } else if (!vars->timer && vars->length >= -1.5f) {
@@ -94,7 +95,7 @@ void spring_holder_update_pal(Moby *moby)
             vars->hang_z + g_spring_holder_offset - moby->position[2],
             PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(10)));
         math_step_value_toward_target(&vars->length, &vars->stretch_speed,
-            0.0f, PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(20)));
+            PAL_SPEED(0.0f), PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(20)));
         held_platform_move_by_input_pal(moby);
         break;
     }
@@ -110,7 +111,7 @@ void spring_holder_update_pal(Moby *moby)
         held_platform_move_by_input_pal(moby);
         moby_transform_joint_to_world(moby, 2, buf);
         if (coll_test_point(buf, 0, moby, 1.0f) || vars->length < g_spring_holder_min_height) {
-            contact = (char *)g_collision_hit_l03.moby;
+            contact = g_collision_hit_l03.moby;
             landed = 1;
             if (contact) {
                 switch (contact->oclass) {
@@ -162,18 +163,18 @@ void spring_holder_update_pal(Moby *moby)
     }
     case 4: {
         f32 height, y;
-        char *held = vars->contact;
+        Moby *held = vars->contact;
 
-        qcopy(buf, held + 0x10);
-        switch (*(s16 *)(held + 0xAA)) {
-        case 0xB85:
+        qcopy(buf, held->position);
+        switch (held->oclass) {
+        case 0xB85 /* moby class 2949 */:
             *(f32 *)(buf + 8) += 2.2f;
             break;
-        case 0xCFC:
+        case 0xCFC /* moby class 3324 */:
             height = 2.2f;
             y = *(f32 *)(buf + 8);
             goto add_height;
-        case 0xFFD:
+        case MOBY_CLASS_MEGACORP_LASER_BOT:
         default:
             y = *(f32 *)(buf + 8);
             height = 2.0f;
@@ -197,13 +198,13 @@ void spring_holder_update_pal(Moby *moby)
             moby_set_state(moby, 2, -1);
             vars->velocity = 0;
             vars->stretch_speed = 0;
-            switch (*(s16 *)((vars->contact) + 0xAA)) {
-            case 0xB85:
-            case 0xCFC:
+            switch (vars->contact->oclass) {
+            case 0xB85 /* moby class 2949 */:
+            case 0xCFC /* moby class 3324 */:
                 PlayMobySound(2, 0, moby);
                 object_store_mode_release(vars->contact, (s32)moby);
                 break;
-            case 0xFFD:
+            case MOBY_CLASS_MEGACORP_LASER_BOT:
                 PlayMobySound(2, 0, moby);
                 robot_set_speed_state(vars->contact, moby);
                 break;
@@ -213,7 +214,7 @@ void spring_holder_update_pal(Moby *moby)
     }
     }
     if (vars->contact) {
-        *(s32 *)((vars->contact) + 0x98) = *(s32 *)(*(char **)((vars->contact) + 0x24) + 0x10);
+        vars->contact->collision = *(s32 *)(*(char **)(((void *)vars->contact) + 0x24) + 0x10);
     }
     {
         s32 j;

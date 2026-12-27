@@ -14,7 +14,7 @@ extern int g_level_frame_count_l20;
 
 
 extern Moby *g_target_list_l20[];
-extern unsigned char g_hero_l20_timer_records[];
+extern unsigned char g_hero_timer_records_l20[];
 extern int g_current_game_mode_l20;
 extern float g_black_fade_l20, g_white_fade_l20;
 /* The equipment flag at 0x1A7AFF: a small-data object at a nonzero offset, length 2 for reorg. */
@@ -26,7 +26,7 @@ extern unsigned char g_hero_event_flags[] __attribute__((sda));
 /* Corresponds to RAC1 update_hero_timers_and_reach_state in
  * src/overlays/shared/hero_vehicle_and_collision.c. */
 /* Counts up the hero frame timers each frame, ticks down cooldowns and updates the hero reach distance. */
-void hero_l20_update_timers(void) {
+void hero_update_timers_l20(void) {
     Moby *m, *pos;
     HeroMotion *hero;
     float sum[4], delta[4];
@@ -95,7 +95,7 @@ void hero_l20_update_timers(void) {
     if (g_hero.health.hp && !g_current_game_mode_l20 && g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
         g_hero.move_lock_timer = 0;
         g_hero.health.hp = 0;
-        hero_l20_set_move_state(HERO_STATE_RECEIVER_BOT_DYING, 1);
+        hero_set_move_state_l20(HERO_STATE_RECEIVER_BOT_DYING, 1);
     }
     if (!g_current_game_mode_l20) {
         if (g_black_fade_l20>0) g_hero.black_fade_frames++;
@@ -126,7 +126,7 @@ void hero_l20_update_timers(void) {
             }
         }
     }
-    for (i = 0;i<4;i++) fast_dec_word_timer(g_hero_l20_timer_records+i*0x70);
+    for (i = 0;i<4;i++) fast_dec_word_timer(g_hero_timer_records_l20+i*0x70);
     g_hero.current_path_dist = 9999.0f;
     if (g_hero.air_frames && cam_get_view_space_height(g_hero.motion.velocity)<0) {
         if (g_hero.pos_history_count != 32) goto history_done;

@@ -26,12 +26,12 @@ extern char *part_spawn_blast_effect_moby_pal(void *,void *,void *,float);
    spawned entities ride along, falls apart when done, and blows up once its health is gone
    (PAL copy of sway_path_update). */
 void sway_path_update_pal(Moby *moby) {
-    float old[4] __attribute__((aligned(16))), temp[4] __attribute__((aligned(16)));
+    float old_pos[4] __attribute__((aligned(16))), scratch[4] __attribute__((aligned(16)));
     SwayPathVars *vars = moby->pvars;
     LevelPath *route;
     float x,y,z,t;
-    void *obj;
-    if ((unsigned)(moby->state-2)<3) qcopy(&old,moby->position);
+    void *spawned;
+    if ((unsigned)(moby->state-2)<3) qcopy(&old_pos,moby->position);
     switch (moby->state) {
     case 0: {
         float inv;
@@ -66,21 +66,21 @@ void sway_path_update_pal(Moby *moby) {
         { float limit=(float)(*((int *)vars->path)-2); if(limit<x)x=limit; }
         y=x+1.0f;
         {
-            int high_index=FloatToInt(y);
-            int low_index=FloatToInt(x);
+            int highIndex=FloatToInt(y);
+            int lowIndex=FloatToInt(x);
             char *path=vars->path;
-            char *lo=path+low_index*16;
-            path+=high_index*16;
-            z=*(float *)(path+0x10)-*(float *)(lo+0x10);
+            char *low_point=path+lowIndex*16;
+            path+=highIndex*16;
+            z=*(float *)(path+0x10)-*(float *)(low_point+0x10);
         }
         {
-            int high_index=FloatToInt(y);
-            int low_index=FloatToInt(x);
+            int highIndex=FloatToInt(y);
+            int lowIndex=FloatToInt(x);
             char *path=vars->path;
-            char *lo=path+low_index*16;
-            path+=high_index*16;
+            char *low_point=path+lowIndex*16;
+            path+=highIndex*16;
             t=*(float *)(path+0x14);
-            t=fast_arc_tan(z,t-*(float *)(lo+0x14));
+            t=fast_arc_tan(z,t-*(float *)(low_point+0x14));
         }
         t=1.0f-FastDiffRots(t,vars->path_rotation[2]); if(t<0.1f)t=0.1f;
         math_step_value_toward_target(&vars->path_amount,&vars->path_speed,(float)*((int *)vars->path)-1.0f,vars->max_speed,vars->acceleration,t*vars->braking);
@@ -89,8 +89,8 @@ void sway_path_update_pal(Moby *moby) {
         break;
     case 3:
         if(vars->group!=-1 && fast_dec_word_timer(&vars->timer)) {
-            obj=group_find_entity_in_state(vars->group);
-            if(obj){ qcopy(&temp,moby->position); temp[2]=coll_probe_ground_height_below(&temp,0,0.5f);PlayMobySound(0,0,moby);actor_reset_pose_register_child(obj,&temp);vars->timer=100; }
+            spawned=group_find_entity_in_state(vars->group);
+            if(spawned){ qcopy(&scratch,moby->position); scratch[2]=coll_probe_ground_height_below(&scratch,0,0.5f);PlayMobySound(0,0,moby);actor_reset_pose_register_child(spawned,&scratch);vars->timer=100; }
             else if(!moby_count_group_not_in_state(vars->group,-1))moby_set_state(moby,4,-1);
         }
         break;
@@ -103,11 +103,11 @@ void sway_path_update_pal(Moby *moby) {
     if(moby->in_view||moby->state==2||moby->state==4)sway_apply_wobble_pal(moby);
     if(moby->in_view) {
         if(moby->state<2)return;
-        if(moby->state<5){FastVecSub(&temp,moby->position,&old);part_spawn_spark_bursts_pal(moby,&temp);}
+        if(moby->state<5){FastVecSub(&scratch,moby->position,&old_pos);part_spawn_spark_bursts_pal(moby,&scratch);}
     }
     if(moby->state>=2){
-        Impact *hit=moby_get_hit(moby,0x10000,0); x=moby_update_aim_target_strength_pal(moby,hit);
+        Impact *hit_moby=moby_get_hit(moby,0x10000,0); x=moby_update_aim_target_strength_pal(moby,hit_moby);
         ApproachValue(&vars->info.health,0.0f,x); moby->hit_slot=MOBY_NO_HIT;
-        if(vars->info.health==0.0f){PlayMobySound(2,0,moby);part_spawn_masked_debris_pal(moby,0x7f7,g_zero_vector_l02,255,5.0f,10.0f,5.0f,10.0f);FastVecSub(&temp,g_camera_eye_l02,moby->position);vec_scale_to_length(&temp,&temp,1.0f);part_spawn_blast_effect_moby_pal(moby,moby->position,&temp,0.0f);DeleteMoby(moby);}
+        if(vars->info.health==0.0f){PlayMobySound(2,0,moby);part_spawn_masked_debris_pal(moby,0x7f7,g_zero_vector_l02,255,5.0f,10.0f,5.0f,10.0f);FastVecSub(&scratch,g_camera_eye_l02,moby->position);vec_scale_to_length(&scratch,&scratch,1.0f);part_spawn_blast_effect_moby_pal(moby,moby->position,&scratch,0.0f);DeleteMoby(moby);}
     }
 }

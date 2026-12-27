@@ -25,9 +25,7 @@ extern void vec_build_spherical_offset(s32, f32, f32, f32);
 
 extern float Fc3394786_FUN_002A7940(void);
 
-extern float Fc3394786_FUN_00283180(float);
 
-extern float Fc3394786_FUN_00283198(float);
 
 extern f32 FastCos (f32);
 
@@ -36,11 +34,11 @@ typedef struct family_27f9_object {
     float heading;
 } family_27f9_object;
 
-extern float F27f9be8e_FUN_00283BE0(float p, float x);
+extern float fast_subtract_rotations(float p, float x);
 
-extern float F27f9be8e_FUN_00282C48(float t);
+extern float math_fabs(float t);
 
-extern float F27f9be8e_FUN_00283B98(float x, float y);
+extern float FastAddRotations(float x, float y);
 
 /* The 16-byte store is written through a volatile quad pointer. Without the
    qualifier the compiler moves the quad store into the return's delay slot,
@@ -54,11 +52,9 @@ extern float F27f9be8e_FUN_00283B98(float x, float y);
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 
-extern float F5621621c_FUN_00283248(float a, float b);
 
-extern float F5621621c_FUN_00283180(float a);
 
-extern float F5621621c_FUN_00283198(float a);
+extern float FastSin(float a);
 
 extern void F5621621c_FUN_002A8E20(int v, void *rec);
 
@@ -66,7 +62,7 @@ typedef struct {
     char pad[16];
     float f16;
     float f20;
-} Node;
+} MobyQueueKnockbackNode;
 
 typedef struct {
     float f0;
@@ -82,11 +78,9 @@ typedef struct {
     int i32;
 } Rec_F5621621c;
 
-extern float Ff454dd77_FUN_00282C48(float a);
 
 extern void F8cb0f4c0_FUN_002AA198(float *, float);
 
-extern float F8cb0f4c0_FUN_00282C48(float);
 
 extern float FastVecLength(float *local);
 
@@ -165,9 +159,9 @@ void vec_random_direction(float *out, float lo, float hi) {
     float length = math_random_float_range(lo, hi);
     float yaw = Fc3394786_FUN_002A7940();
     float pitch = Fc3394786_FUN_002A7940();
-    out[0] = Fc3394786_FUN_00283180(yaw) * Fc3394786_FUN_00283198(pitch) * length;
-    out[1] = Fc3394786_FUN_00283198(yaw) * Fc3394786_FUN_00283198(pitch) * length;
-    out[2] = Fc3394786_FUN_00283180(pitch) * length;
+    out[0] = FastCos(yaw) * FastSin(pitch) * length;
+    out[1] = FastSin(yaw) * FastSin(pitch) * length;
+    out[2] = FastCos(pitch) * length;
 }
 
 /* Cubic interpolation from start (t = 0) to end (t = 1), using the neighboring values before and
@@ -241,7 +235,7 @@ float MobySpringTurn(family_27f9_object *moby,
     float old_velocity;
     float heading;
 
-    angle_error = F27f9be8e_FUN_00283BE0(target_angle, moby->heading);
+    angle_error = fast_subtract_rotations(target_angle, moby->heading);
     drive = angle_error * 6.366197f;
     if (drive > 1.0f) {
         drive = 1.0f;
@@ -261,14 +255,14 @@ float MobySpringTurn(family_27f9_object *moby,
             }
         }
     }
-    if (F27f9be8e_FUN_00282C48(angle_error) < velocity->bsphere[0]) {
-        velocity->bsphere[0] = F27f9be8e_FUN_00282C48(angle_error);
+    if (math_fabs(angle_error) < velocity->bsphere[0]) {
+        velocity->bsphere[0] = math_fabs(angle_error);
     } else {
-        if (velocity->bsphere[0] < -F27f9be8e_FUN_00282C48(angle_error)) {
-            velocity->bsphere[0] = -F27f9be8e_FUN_00282C48(angle_error);
+        if (velocity->bsphere[0] < -math_fabs(angle_error)) {
+            velocity->bsphere[0] = -math_fabs(angle_error);
         }
     }
-    heading = F27f9be8e_FUN_00283B98(moby->heading, velocity->bsphere[0]);
+    heading = FastAddRotations(moby->heading, velocity->bsphere[0]);
     moby->heading = heading;
     return heading;
 }
@@ -698,7 +692,7 @@ void moby_queue_knockback_for_nodes(Moby *attacker, Vec4f *center, int *targets,
     vec_copy(&center_copy, center);
     if (count <= 0) return;
     for (target_ptr = targets, i = count; i != 0; i--, target_ptr++) {
-        Node *target = (Node *)*target_ptr;
+        MobyQueueKnockbackNode *target = (MobyQueueKnockbackNode *)*target_ptr;
         float angle;
         if ((int)*target_ptr == skip_moby) continue;
         hit.i16 = attacker;
@@ -708,9 +702,9 @@ void moby_queue_knockback_for_nodes(Moby *attacker, Vec4f *center, int *targets,
         hit.i32 = hit_flags;
         hit.b24 = t2;
         hit.b25 = t3;
-        angle = F5621621c_FUN_00283248(target->f16 - center_ptr->x, target->f20 - center_ptr->y);
-        hit.f0 = F5621621c_FUN_00283180(angle) * push_speed;
-        hit.f4 = F5621621c_FUN_00283198(angle) * push_speed;
+        angle = fast_arc_tan(target->f16 - center_ptr->x, target->f20 - center_ptr->y);
+        hit.f0 = FastCos(angle) * push_speed;
+        hit.f4 = FastSin(angle) * push_speed;
         hit.f8 = lift_speed;
         hit.f12 = 5627.925f;
         F5621621c_FUN_002A8E20(*target_ptr, &hit);
@@ -723,18 +717,18 @@ f32 math_lerp_float(f32 start, f32 end, f32 t) { return start + (end - start) * 
 /* Moves an angle part of the way toward a target angle. */
 float math_move_angle_toward_target(float angle, float target, float factor)
 {
-    return F27f9be8e_FUN_00283B98(angle,
-            F27f9be8e_FUN_00283BE0(target, angle) * factor);
+    return FastAddRotations(angle,
+            fast_subtract_rotations(target, angle) * factor);
 }
 
 /* Advances the speed of a damped spring by one step, given the remaining distance to the goal.
    The speed is kept within max_speed (if positive) and never exceeds that distance. */
 void math_update_spring_velocity(float *velocity, float error, float acceleration, float damping, float max_speed)
 {
-    if (Ff454dd77_FUN_00282C48(error) < *velocity)
-        *velocity = Ff454dd77_FUN_00282C48(error);
-    else if (*velocity < -Ff454dd77_FUN_00282C48(error))
-        *velocity = -Ff454dd77_FUN_00282C48(error);
+    if (math_fabs(error) < *velocity)
+        *velocity = math_fabs(error);
+    else if (*velocity < -math_fabs(error))
+        *velocity = -math_fabs(error);
 
     *velocity = *velocity + (acceleration * error - damping * *velocity);
     if (0.0f < max_speed) {
@@ -744,10 +738,10 @@ void math_update_spring_velocity(float *velocity, float error, float acceleratio
             *velocity = -max_speed;
     }
 
-    if (Ff454dd77_FUN_00282C48(error) < *velocity)
-        *velocity = Ff454dd77_FUN_00282C48(error);
-    else if (*velocity < -Ff454dd77_FUN_00282C48(error))
-        *velocity = -Ff454dd77_FUN_00282C48(error);
+    if (math_fabs(error) < *velocity)
+        *velocity = math_fabs(error);
+    else if (*velocity < -math_fabs(error))
+        *velocity = -math_fabs(error);
 }
 
 /* Moves a number toward a target by at most one step and returns the remaining distance. */
@@ -760,7 +754,7 @@ float ApproachValue(float *value, float goal, float step) {
         change = -step;
     }
     *value = *value + change;
-    return Ff454dd77_FUN_00282C48(goal - *value);
+    return math_fabs(goal - *value);
 }
 
 /* Moves a whole number toward a target by at most one step and returns the remaining distance. */
@@ -793,7 +787,7 @@ float math_spring_float_to_goal(float *value, float *velocity, float target_valu
     F8cb0f4c0_FUN_002AA198(velocity, goal - value[0]);
     error = goal - (value[0] + velocity[0]);
     value[0] = value[0] + velocity[0];
-    abs_error = F8cb0f4c0_FUN_00282C48(error);
+    abs_error = math_fabs(error);
     threshold = threshold * 0.01f;
     if (abs_error < threshold) {
         value[0] = goal;

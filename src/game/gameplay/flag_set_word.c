@@ -1,8 +1,8 @@
 #include "common.h"
+#include "game/gameplay.h"
 #include "structs.h"
 
    /* current buffer */
-extern void flag_set_word(void);
 extern int g_flag_word __attribute__((sda));
 
 /* Sets a flag word. */

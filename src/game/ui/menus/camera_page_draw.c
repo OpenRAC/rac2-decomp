@@ -2,6 +2,7 @@
 #include "structs/pad.h"
 #include "structs/menu.h"
 #include "game/gameplay.h"
+#include "game/ui.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -9,7 +10,7 @@
  * Behavior:
  *   - Saves RA on stack
  *   - Calls SetupGifPaging(0)
- *   - Calls resident_choice_list_draw()
+ *   - Calls ui_draw_choice_list()
  *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
@@ -20,7 +21,7 @@ void SetupGifPaging(long);
 
 void DoGifPaging(void);
 
-void resident_camera_screen_draw(void);
+void ui_draw_camera_screen(void);
 
 /* 
  * Function: helpdesk_page_draw
@@ -28,7 +29,7 @@ void resident_camera_screen_draw(void);
  * Disassembly summary:
  * - Saves return address on stack
  * - Calls SetupGifPaging(0) (with zero argument)
- * - Calls resident_helpdesk_screen_draw()
+ * - Calls ui_draw_helpdesk_screen()
  * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
@@ -49,12 +50,10 @@ extern void SetupGifPaging(long param_1);
 unsigned long long camera_page_draw(void)
 {
     SetupGifPaging(0);
-    resident_camera_screen_draw();
+    ui_draw_camera_screen();
     DoGifPaging();
     return 0;
 }
-
-extern int resident_helpdesk_screen_update(int);
 
 /* Handles button input for a menu page: reports cancel or accept, and otherwise passes the buttons to the page handler. */
 int helpdesk_page_update(void) {
@@ -66,6 +65,6 @@ int helpdesk_page_update(void) {
     if (flags & 0x900)
         result = 1;
     else
-        resident_helpdesk_screen_update(flags);
+        ui_update_helpdesk_screen(flags);
     return result;
 }

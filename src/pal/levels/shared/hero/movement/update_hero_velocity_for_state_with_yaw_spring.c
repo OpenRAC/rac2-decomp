@@ -22,9 +22,9 @@ extern float math_approach_with_velocity(float *, float *, int, float, float, fl
  * Shares the resident views and locomotion arms with UpdateHeroVelocityForState. */
 void UpdateHeroVelocityForStateWithYawSpring_pal(void)
 {
-    union { VecQuad q; float f[3]; } local;
+    union { VecQuad q; float f[4]; } local;
     float smoothed;
-    float old_heading;
+    float oldHeading;
     int state = g_hero.state.current;
 
     if (state == HERO_STATE_PACK_JUMP) {
@@ -50,7 +50,7 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
         }
         if (13.0f <= g_hero.anim_frame && g_hero.anim_frame <= 30.0f) {
             if (27.0f < g_hero.anim_frame)
-                ApproachValue(&g_hero.ledge_jump_speed, 0.0f, PAL_ACCEL(PER_SEC_SQ(8)));
+                ApproachValue(&g_hero.ledge_jump_speed, PAL_SPEED(0.0f), PAL_ACCEL(PER_SEC_SQ(8)));
             else ApproachValue(&g_hero.ledge_jump_speed, PAL_SPEED(PER_SEC(2)), PAL_ACCEL(PER_SEC_SQ(8)));
         }
         local.f[0] = g_hero.ledge_jump_speed;
@@ -124,7 +124,7 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
             delta = fast_subtract_rotations(angle, g_hero.motion.rot[2]);
             hero_start_pose_offset(0.0f, 0.0f, delta);
         } else {
-            old_heading = g_hero.motion.move_yaw;
+            oldHeading = g_hero.motion.move_yaw;
             qcopy(&local, (VecQuad *)g_hero.motion.move_dir);
             if (g_hero.locked_on != 0) {
                 g_hero.motion.move_yaw = g_camera_l07.rot[2];
@@ -132,9 +132,9 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
             }
             hero_steer_heading(0, PAL_ACCEL(0.04f), PAL_ACCEL(0.2f), g_hero.air_turn_rate);
             if (g_hero.locked_on != 0) {
-                g_hero.lock_yaw = old_heading;
+                g_hero.lock_yaw = oldHeading;
                 qcopy((VecQuad *)g_hero.lock_dir, &local);
-                g_hero.motion.move_yaw = old_heading;
+                g_hero.motion.move_yaw = oldHeading;
                 qcopy((VecQuad *)g_hero.motion.move_dir, (VecQuad *)g_hero.lock_dir);
             }
         }

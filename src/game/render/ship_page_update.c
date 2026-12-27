@@ -99,7 +99,7 @@ default_rotation:
     color = math_ping_pong_blend_values(0xffffff, 0x606060, 30, 1, 0);
     for (i = 0; i < g_menu_system.preview_part_count; i++) {
         float step = 0.0057142857f;
-        preview_obj = g_menu_system.preview_parts + i * 0x100;
+        preview_obj = (char *)g_menu_system.preview_parts + i * 0x100;
         *(VecQuad *)preview_obj->position = pos.q;
         if (g_menu_system.preview_timer <= 0) {
             preview_obj->rot[0] = FastAddRotations(preview_obj->rot[0], (g_menu_system.preview_position[0] - preview_obj->rot[0]) * step);

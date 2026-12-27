@@ -110,7 +110,7 @@ void brawler_legs_update_us2(Actor *self)
     float direction[4] __attribute__((aligned(16)));
     float curve[4] __attribute__((aligned(16)));
     float distance, yaw, frame, facing, value;
-    short damage_kind;
+    short damageKind;
     int sound;
 
     walker_boss_update_damage(self);
@@ -122,11 +122,11 @@ void brawler_legs_update_us2(Actor *self)
     distance = vec_distance_xy(self->position, target);
     yaw = fast_arc_tan(target[0] - self->position[0], target[1] - self->position[1]);
     frame = moby_get_anim_value(self);
-    damage_kind = MOBY_CLASS_RATCHET;
+    damageKind = MOBY_CLASS_RATCHET;
     if (g_hero.damage_source_moby) {
-        damage_kind = g_hero.damage_source_moby->oclass;
+        damageKind = g_hero.damage_source_moby->oclass;
     }
-    if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.damage_source_moby == self || damage_kind == MOBY_CLASS_BEAM_ENDPOINT_AND_PARTICLES) {
+    if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.damage_source_moby == self || damageKind == MOBY_CLASS_BEAM_ENDPOINT_AND_PARTICLES) {
         state->forced = 1;
     }
     switch (self->mode) {

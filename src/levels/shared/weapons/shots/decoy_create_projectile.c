@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/decoy.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -35,7 +36,7 @@ static __inline__ int projectile_upgraded_weapon(void) {
 /* Creates a projectile and retires the oldest live entries when the shared list is full. */
 char *decoy_create_projectile(char *position, char *direction) {
     Moby *actor = CreateMoby(MOBY_CLASS_DECOY);
-    char *state;
+    DecoyVars *state;
     Moby *hero;
     Moby *oldest;
     int i, count, age, oldestAge;
@@ -43,33 +44,33 @@ char *decoy_create_projectile(char *position, char *direction) {
         actor->update_dist = 0xFF;
         actor->draw_dist = 0x1FF;
         actor->flags |= MOBY_OWN_MATRIX;
-        state = actor->pvars;
+        state = (DecoyVars *)actor->pvars;
         qcopy(actor->position, position);
-        qcopy(state + 0x10, direction);
+        qcopy(state->destination, direction);
         actor->state = 0;
         hero = g_hero.moby;
         qcopy(actor->rot_rows, hero->rot_rows);
         qcopy(actor->rot_rows[1], hero->rot_rows[1]);
         qcopy(actor->rot_rows[2], hero->rot_rows[2]);
-        *(int *)(state + 0x30) = 0;
-        *(int *)(state + 0x2C) = 0;
-        *(int *)(state + 0x28) = 0;
-        *(int *)(state + 0x20) = part_alloc_effect_slot(actor, 0, 1.0f, 1.0f, 1.0f);
+        state->is_shocked = 0;
+        state->timer_2C = 0;
+        state->timer_28 = 0;
+        state->effect_slot = part_alloc_effect_slot(actor, 0, 1.0f, 1.0f, 1.0f);
         moby_copy_hero_light(actor);
-        *(unsigned char *)(state + 7) = 250;
-        *(short *)(state + 0xC) = 4;
-        *(short *)(state + 0xE) = 15;
-        *(short *)state = 0;
-        *(unsigned char *)(state + 8) = 0;
-        *(unsigned char *)(state + 9) = 0;
-        *(int *)(state + 0x44) = 0;
-        *(int *)(state + 0x48) = 0;
-        *(int *)(state + 0x4C) = 0;
-        *(int *)(state + 0x40) = 0;
-        *(int *)(state + 0x3C) = 0;
-        *(int *)(state + 0x38) = 0;
-        if (projectile_standard_weapon() || projectile_upgraded_weapon()) *(float *)(state + 0x24) = 60.0f;
-        else *(float *)(state + 0x24) = 6.0f;
+        state->unk_07 = 250;
+        state->unk_0C = 4;
+        state->unk_0E = 15;
+        state->unk_00 = 0;
+        state->unk_08 = 0;
+        state->unk_09 = 0;
+        state->is_dying = 0;
+        state->side_distance = 0.0f;
+        state->speed = 0.0f;
+        state->is_listed = 0;
+        state->frames = 0;
+        state->parent = 0;
+        if (projectile_standard_weapon() || projectile_upgraded_weapon()) state->hits_left = 60.0f;
+        else state->hits_left = 6.0f;
         while (g_decoy_moby_index_list_l00[0] >= 6) {
             unsigned char retired = 5;
             oldest = 0;

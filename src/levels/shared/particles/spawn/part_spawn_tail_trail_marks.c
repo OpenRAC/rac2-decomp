@@ -5,19 +5,15 @@
 #include "structs/vector.h"
 #include "structs/particles/owner_following_spark.h"
 #include "vector_math.h"
-
-extern struct Particle *part_spawn_object_relative_particle(struct Moby *owner, void *position, void *velocity,
-    void *def, int adds);
-
+#include "game/particles.h"
 
 /* What the sparks of each mark share: each is a SparkDef. KEPT: s32, as the object holds a size of 4 for them. */
 extern s32 g_tail_trail_mark_first_params __attribute__((sda));
 extern s32 g_tail_trail_mark_second_params __attribute__((sda));
 extern s32 g_tail_trail_mark_third_params __attribute__((sda));
 
-
 /* Spawns three sparks at the tail of a moby that fly off backwards. */
-void part_l05_spawn_tail_trail_marks(Moby *moby)
+void part_spawn_tail_trail_marks_l05(Moby *moby)
 {
     Vec4 offset, velocity, tail, mark1, mark2, mark3;
     float speed_factor;

@@ -35,7 +35,7 @@ void vehicle_settle_on_ground_pal(Moby *object)
     float offset[4], center[4], normal[4];
     TimedGroundActorVars *state = object->pvars;
     int order[8] = {0, 4, 1, 7, 3, 5, 2, 6};
-    float a[4], b[4], c[4], axis[4], matrix[12];
+    float a[4], b[4], up[4], axis[4], matrix[12];
     float target[4];
     int count, hit, i;
     float (*points)[4];
@@ -62,8 +62,8 @@ void vehicle_settle_on_ground_pal(Moby *object)
             }
             FastVecScale(b, g_coll_hit_normal, 0.0009765625f);
             vec_scale_to_length(b, b, 1.0f);
-            vec_scale_to_length(c, g_vehicle_gravity_direction, -1.0f);
-            if (subtract_integer_with_clamp(FastVecDot(b, c) > 0.5f) || g_vehicle_align_override) {
+            vec_scale_to_length(up, g_vehicle_gravity_direction, -1.0f);
+            if (subtract_integer_with_clamp(FastVecDot(b, up) > 0.5f) || g_vehicle_align_override) {
                 qcopy(out, g_coll_hit_position);
                 ++out;
                 FastVecAdd(center, center, g_coll_hit_position);
@@ -96,10 +96,10 @@ void vehicle_settle_on_ground_pal(Moby *object)
             }
             FastVecScale(normal, normal, inv);
             vec_scale_to_length(a, normal, 1.0f);
-            vec_scale_to_length(c, moby->rot_rows[2], 1.0f);
+            vec_scale_to_length(up, moby->rot_rows[2], 1.0f);
             vec_scale_to_length(b, a, 1.0f);
-            FastVecCross(axis, c, b);
-            angle = FastVecDot(c, b) * (g_ridden_vehicle_ground_angle_scale * 0.5f);
+            FastVecCross(axis, up, b);
+            angle = FastVecDot(up, b) * (g_ridden_vehicle_ground_angle_scale * 0.5f);
             FastVecScale(b, axis, FastSin(angle));
             b[3] = FastCos(angle);
             quaternion_to_rotation_basis(b, matrix);

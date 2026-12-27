@@ -2,18 +2,18 @@
 #include "game/gameplay.h"
 /* Advances animation frames and decodes the current and next poses. */
 
-typedef union Frame {
+typedef union AdvanceDecodeAnimationFrame {
     unsigned int word;
     unsigned char *ptr;
     float *duration;
-} Frame;
+} AdvanceDecodeAnimationFrame;
 typedef struct Track {
     unsigned char pad00[0x10];
     unsigned char frames;
     unsigned char pad11[2];
     volatile unsigned char extra; /* Retail rereads this byte after testing it. */
     unsigned char pad14[8];
-    Frame data[1];
+    AdvanceDecodeAnimationFrame data[1];
 } Track;
 typedef struct Model {
     unsigned char pad00[8];

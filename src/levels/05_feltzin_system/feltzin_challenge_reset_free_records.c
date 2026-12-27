@@ -13,6 +13,7 @@
 #include "game/camera.h"
 #include "game/text.h"
 #include "game/particles.h"
+#include "game/vehicles.h"
 #include "globals/feltzin_challenge_state.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -74,9 +75,6 @@ extern int g_feltzin_record_b __attribute__((sda));
 extern int g_feltzin_menu_started __attribute__((sda));
 
 extern int g_feltzin_challenge_data __attribute__((sda));
-
-extern char *space_explosion_emit_burst(void *a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
-                              float f8);
 
 /* Same reset, plus the shutdown of the two cached records. */
 void feltzin_challenge_reset_free_records(void)

@@ -6,18 +6,16 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-
+#include "game/particles.h"
 
 /* number of live effects of this kind, and the five slots they occupy */
 extern float g_active_slot_effect_count __attribute__((sda));
 extern s32 g_slot_effect_in_use[5] MACRO_ADDR;
-extern u8 g_camera_l23_state[];
-
-extern void part_spawn_blue_explosion(void *);
+extern u8 g_camera_l23[];
 
 /* spawns object 0x11DF at pos with parent's orientation, when one of the five slots is free:
    fills its vars from the arguments and, if it is in view, grades it against the reference
-   point at g_camera_l23_state + 0x140 */
+   point at g_camera_l23 + 0x140 */
 /* Creates an effect object in one of five free slots, if any is free. It also shakes the
    camera when the hero is close. */
 void *slot_effect_create(u8 *pos, Moby *parent, s32 shake_camera, float scale, s32 a3, s32 a4, s32 a5,
@@ -79,16 +77,16 @@ void *slot_effect_create(u8 *pos, Moby *parent, s32 shake_camera, float scale, s
         if (fast_bsphere_check(&sphere, 128.0f) == 1) {
             pvars->delay = 0x19;
             pvars->unk_10 = 0.04f;
-            if (fast_vec_dist(pos, g_camera_l23_state + 0x140) < 48.0f && shake_camera != 0) {
-                u8 *hero_block = g_camera_l23_state;
+            if (fast_vec_dist(pos, g_camera_l23 + 0x140) < 48.0f && shake_camera != 0) {
+                u8 *hero_block = g_camera_l23;
                 *(s32 *)(hero_block + 0x16C) = 0;
                 *(s32 *)(hero_block + 0x168) = 0x28;
                 *(float *)(hero_block + 0x160) = 0.075f;
             }
             if (pvars->aim_check != 0) {
-                FastVecSub(&from_hero, moby->position, g_camera_l23_state + 0x140);
+                FastVecSub(&from_hero, moby->position, g_camera_l23 + 0x140);
                 vec_scale_to_length(&from_hero, &from_hero, 1.0f);
-                angle = FastArcSin(FastVecDot(&from_hero, g_camera_l23_state + 0x370));
+                angle = FastArcSin(FastVecDot(&from_hero, g_camera_l23 + 0x370));
                 if ((PI / 2) - angle < DEG(26)) {
                     pvars->aim_check = 1;
                 } else {

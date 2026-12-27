@@ -1,7 +1,6 @@
 #include "common.h"
 #include "structs/music.h"
 #include "game/audio.h"
-extern void snd_update_music_system(void);
 extern void spin_wait(s32);
 
 /* Runs the music and disc read steps once, or repeatedly until the disc read is idle when asked. Returns the read state (PAL). */

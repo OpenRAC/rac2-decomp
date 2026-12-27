@@ -13,6 +13,9 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/save.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/particles.h"
 #include "globals/object_preview_state.h"
 
 /* The object preview's sequencer (UpdateObjectPreviewSequence_us2), in a unit of its own: it is
@@ -33,14 +36,8 @@ extern int g_preview_start_frames_c SDATA(D_001AD804) __attribute__((sda));
 extern float g_fov_tangent;
 
 extern void gfx_register_final_draw_callback(void (*)(void), int);
-extern void shop_draw_preview_fade_overlay(void);
-extern void shop_draw_preview_dim_overlay(void);
-extern void shop_setup_preview_object(void);
-extern void PlaceObjectBeforeCamera(char *);
 /* Retail passes the object in $a0; the matched body does not read it. */
 extern void EmitParticlesBeforeCamera(char *);
-extern char *part_spawn_mode_effect_object(char *);
-extern void menu_advance_chain_entry(int);
 extern void help_show_message_for_id_us2(int);
 
 /* Steps the object preview through its eight states: wait for the subtitle
@@ -49,7 +46,7 @@ extern void help_show_message_for_id_us2(int);
 void UpdateObjectPreviewSequence_us2(void)
 {
     Moby *object;
-    char *current;
+    Moby *current;
     float angle, sine, tangent, zero;
 
     switch (g_object_preview_state.state) {

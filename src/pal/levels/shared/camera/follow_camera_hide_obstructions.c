@@ -24,12 +24,10 @@ extern float g_cam_follow_probe_minimum __attribute__((sda));
 extern int coll_process_hit(void *,int,void *,int,float);
 extern floatFastArcSin(float);
 extern int cam_follow_sweep_probe_pal(void *), cam_check_noop(void *);
-extern void *cam_follow_probe_collision(void *);
-extern float math_cosine_blend(float,float,float);
 extern int coll_is_point_in_grid(void *);
 typedef struct { char pad[16]; float pos[4]; char pad20[4]; struct { char pad[16]; int value; } *info; char pad28[112]; int visible; char pad9C[14]; short type; } Moby243;
 typedef struct { char pad[44]; float distance; } Move243;
-typedef struct { char pad[48]; float offset; short timer; char gap[4]; short flag; char gap2[16]; short counter, locked; } State243;
+typedef struct { char pad[48]; float offset; short timer; char gap[4]; short flag; char gap2[16]; short counter, locked; } FollowCameraHideState;
 /* Hides the mobs between the camera and the hero for the frame (restoring them afterwards), turns
    the camera away from nearby blockers, probes for collisions, eases the follow distance back out
    and resets the camera when it stays blocked. */
@@ -38,7 +36,7 @@ void follow_camera_hide_obstructions_pal(char *obj)
     FollowCameraState *base=*(char **)((u8 *)obj + 0x70);
     FollowCameraTarget *pos=&base->target;
     Move243 *move=(Move243 *)&base->orbit;
-    State243 *state=(State243 *)&base->collision;
+    FollowCameraHideState *state=(FollowCameraHideState *)&base->collision;
     CameraFollow *camera=(char *)g_camera_l00.follow.pos;
     char mid_point[16],to_moby[16],projected[16],side_dir[16],turn_axis[16];
     Moby243 *candidate;

@@ -8,8 +8,8 @@
 
 typedef struct { WorldQuad packet; VecQuad firstSide,secondSide,direction,end,scratch; } BeamWorkspace;
 extern CameraSystem g_camera_l19;
-extern float g_beam_l19_uv_u_table[] __attribute__((sda));
-extern float g_beam_l19_uv_v_table[] __attribute__((sda));
+extern float g_beam_uv_u_table_l19[] __attribute__((sda));
+extern float g_beam_uv_v_table_l19[] __attribute__((sda));
 
 /* Draws the object's 25-unit beam along its heading: a wide tinted quad, then a narrow white core. */
 void gfx_draw_beam_along_heading(Moby *moby)
@@ -30,8 +30,8 @@ void gfx_draw_beam_along_heading(Moby *moby)
     beam.packet.clamp=0;
     beam.packet.colors[0] = beam.packet.colors[1] = beam.packet.colors[2] = beam.packet.colors[3] = 0x80243278;
     for (i = 0; i < 4; i++) {
-        beam.packet.uv[i][0] = g_beam_l19_uv_u_table[i * 2];
-        beam.packet.uv[i][1] = g_beam_l19_uv_v_table[i * 2];
+        beam.packet.uv[i][0] = g_beam_uv_u_table_l19[i * 2];
+        beam.packet.uv[i][1] = g_beam_uv_v_table_l19[i * 2];
     }
     FastVecSub(&beam.scratch,moby->position,&beam.firstSide);
     *(VecQuad *)beam.packet.corners[0]=beam.scratch;
@@ -54,8 +54,8 @@ void gfx_draw_beam_along_heading(Moby *moby)
     beam.packet.clamp=0;
     beam.packet.colors[0] = beam.packet.colors[1] = beam.packet.colors[2] = beam.packet.colors[3] = 0x80808080;
     for (j = 0; j < 4; j++) {
-        beam.packet.uv[j][0] = g_beam_l19_uv_u_table[j * 2];
-        beam.packet.uv[j][1] = g_beam_l19_uv_v_table[j * 2];
+        beam.packet.uv[j][0] = g_beam_uv_u_table_l19[j * 2];
+        beam.packet.uv[j][1] = g_beam_uv_v_table_l19[j * 2];
     }
     FastVecSub(&beam.scratch,moby->position,&beam.firstSide);
     *(VecQuad *)beam.packet.corners[0]=beam.scratch;

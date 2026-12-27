@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/ui_pal.h"
 #include "structs/draw.h"
 #include "structs/gs_packet.h"
@@ -19,8 +20,8 @@ extern VecQuad g_shop_preview_data_l00[] __attribute__((sda));
 extern char g_sway_vector_l00[], g_camera_reset_word_l00[];
 typedef struct {
     int words[2];
-} Pair;
-extern Pair g_shop_pair_table[];
+} ShopPurchaseMenuPair;
+extern ShopPurchaseMenuPair g_shop_pair_table[];
 extern int g_screen_width[] __attribute__((sda));
 extern int g_screen_height[] __attribute__((sda));
 extern int g_vram_display_address[] __attribute__((sda));
@@ -45,13 +46,8 @@ extern void RenderFrame_pal();
 extern void SetupGifPaging();
 extern void gfx_draw_item_with_pass();
 extern void hud_update_record_handlers_pal();
-extern void mat_transform_array();
 extern int math_ping_pong_blend_values_pal();
-extern void text_draw_scrolling_help();
 extern void DrawVendorItemSelectList_pal();
-extern void DrawAmmoSelectList();
-extern void shop_draw_item_icon_strip();
-extern void shop_draw_vendor_item_list();
 extern void draw_vendor_purchase_prompt_pal();
 extern void shop_draw_price_and_description_pal();
 extern void shop_draw_upgrade_price_lines_pal();
@@ -60,24 +56,19 @@ extern void draw_purchase_affordability_prompt_pal();
 extern void draw_item_purchase_button_labels_pal();
 extern void shop_draw_buy_back_labels_pal();
 extern void draw_selected_item_purchase_panel_pal();
-extern void DrawVendorPurchasePanel();
-extern void DrawPurchaseAffordabilityPrompt();
-extern void DrawSelectedItemLimitStatus();
-extern void shop_draw_item_limit_text_box();
-extern void shop_l00_step_message_states_pal();
+extern void shop_step_message_states_l00_pal();
 extern void PrepareVendorSelectionPreview_pal();
-extern void ref_L00_0037A610_00();
-extern void gfx_upload_image_to_gs_packets();
+extern void stub_nop_3_any();
 
 /* Initialize the selected menu view, draw its layered background, then render its models. */
 void shop_draw_purchase_menu_scene_pal(void)
 {
     int ids[4];
-    Pair pair;
+    ShopPurchaseMenuPair pair;
     unsigned char matrices[128] __attribute__((aligned(16)));
-    int r, g, b, color;
+    int red, green, blue, color;
     float scale;
-    int c;
+    int handle;
     clear_large_picture(0);
     g_fov_tangent_l00[0] = 0.62f;
     UpdateViewContext();
@@ -85,12 +76,12 @@ void shop_draw_purchase_menu_scene_pal(void)
     switch (g_vendor_menu_state_l00.draw_ready) {
     case 0:
         if (g_vendor_menu_state_l00.draw_wanted)
-            *(unsigned short *)(g_vendor_menu_state_l00.moby + 0x34) |= 1;
+            g_vendor_menu_state_l00.moby->flags |= 1;
         g_draw_enable_mask_l00 = 0x100ff;
         if (g_vendor_menu_state_l00.draw_wanted)
             g_draw_enable_mask_l00 = 127;
         RenderFrame_pal();
-        *(unsigned short *)(g_vendor_menu_state_l00.moby + 0x34) &= 0xfffe;
+        g_vendor_menu_state_l00.moby->flags &= 0xfffe;
         if (!g_vendor_menu_state_l00.draw_wanted)
             break;
         {
@@ -104,7 +95,7 @@ void shop_draw_purchase_menu_scene_pal(void)
             g_packet_buffer_size_l00 = 0x60000;
             gfx_draw_item_with_pass(g_vendor_menu_state_l00.screen_copy);
             if (g_vendor_menu_state_l00.is_portable) {
-                qcopy((VecQuad *)&g_vendor_menu_state_l00.camera_rot, g_shop_saved_state_l00);
+                qcopy(&g_vendor_menu_state_l00.camera_rot, g_shop_saved_state_l00);
                 /* Save the three camera basis vectors before resetting the view. */
                 {
                     VecQuad * src = (VecQuad *)(g_shop_saved_state_l00 + 0x220);
@@ -154,9 +145,9 @@ void shop_draw_purchase_menu_scene_pal(void)
             float fr = (float)g_shop_color_r_l00[0] + dr * g_shop_sub_menu_flag_l00;
             float fb = (float)g_shop_color_b_l00[0] + db * g_shop_sub_menu_flag_l00;
             float fg = (float)g_shop_color_g_l00[0] + dg * g_shop_sub_menu_flag_l00;
-            r = fr;
-            g = fg;
-            b = fb;
+            red = fr;
+            green = fg;
+            blue = fb;
         }
         scale = g_shop_zoom_a_l00 + (g_shop_zoom_b_l00 - g_shop_zoom_a_l00) * g_shop_sub_menu_flag_l00;
         if (g_vendor_menu_state_l00.mode == 0) {
@@ -179,21 +170,21 @@ void shop_draw_purchase_menu_scene_pal(void)
             ids[1] = 0x7a;
             ids[2] = 0x7b;
         }
-        c = image_table_find((char *)g_ui_l00->images, ids[0]);
-        gfx_draw_scaled_object_two_axes(c, (r << 24) | 0x442d00, (float)(g_screen_width[0] >> 1), (float)(g_screen_height[0] >> 1), scale, scale, 0.0f);
-        c = image_table_find((char *)g_ui_l00->images, ids[1]);
-        gfx_draw_scaled_object_two_axes(c, (g << 24) | 0x241700, (float)(g_screen_width[0] >> 1), (float)(g_screen_height[0] >> 1), scale, scale, 0.0f);
-        c = image_table_find((char *)g_ui_l00->images, ids[2]);
-        color = (b << 24) | 0xf0c070;
-        gfx_draw_scaled_object_two_axes(c, color, (float)(g_screen_width[0] >> 1), (float)(g_screen_height[0] >> 1), scale, scale, 0.0f);
+        handle = image_table_find(g_ui_l00->images, ids[0]);
+        gfx_draw_scaled_object_two_axes(handle, (red << 24) | 0x442d00, (float)(g_screen_width[0] >> 1), (float)(g_screen_height[0] >> 1), scale, scale, 0.0f);
+        handle = image_table_find(g_ui_l00->images, ids[1]);
+        gfx_draw_scaled_object_two_axes(handle, (green << 24) | 0x241700, (float)(g_screen_width[0] >> 1), (float)(g_screen_height[0] >> 1), scale, scale, 0.0f);
+        handle = image_table_find(g_ui_l00->images, ids[2]);
+        color = (blue << 24) | 0xf0c070;
+        gfx_draw_scaled_object_two_axes(handle, color, (float)(g_screen_width[0] >> 1), (float)(g_screen_height[0] >> 1), scale, scale, 0.0f);
         if (g_vendor_menu_state_l00.mode != 1) {
-            c = image_table_find((char *)g_ui_l00->images, ids[3]);
-            gfx_draw_scaled_object_two_axes(c, color, (float)(g_screen_width[0] >> 1), (float)(g_screen_height[0] >> 1), scale, scale, 0.0f);
+            handle = image_table_find(g_ui_l00->images, ids[3]);
+            gfx_draw_scaled_object_two_axes(handle, color, (float)(g_screen_width[0] >> 1), (float)(g_screen_height[0] >> 1), scale, scale, 0.0f);
         }
         hud_update_record_handlers_pal();
         level_run_callbacks_and_draw();
         if (g_shop_sub_menu_flag_l00 >= 1.0f) {
-            ref_L00_0037A610_00();
+            stub_nop_3_any();
             if (g_vendor_menu_state_l00.mode == 0) {
                 draw_vendor_purchase_prompt_pal();
                 draw_purchase_affordability_prompt_pal();
@@ -201,7 +192,7 @@ void shop_draw_purchase_menu_scene_pal(void)
                 DrawVendorItemSelectList_pal();
                 text_draw_scrolling_help();
                 if (g_vendor_menu_state_l00.is_gadgetron)
-                    shop_l00_step_message_states_pal();
+                    shop_step_message_states_l00_pal();
                 if (g_vendor_menu_state_l00.models_ready) {
                     VU1_setScissor(158, 360, 115, 206);
                     tex_upload_object_textures(g_vendor_menu_state_l00.models, 1);
@@ -220,10 +211,10 @@ void shop_draw_purchase_menu_scene_pal(void)
                     pair = g_shop_pair_table[0];
                     mat_transform_array(g_vendor_menu_state_l00.models, 2, &pair, matrices);
                     {
-                        char * models = ((char *)g_vendor_menu_state_l00.models);
-                        qcopy(models + 0x210, matrices + 0x30);
-                        qcopy(models + 0x310, matrices + 0x70);
-                        refresh_moby_spatial_bounds(models + 0x200);
+                        Moby *models = ((char *)g_vendor_menu_state_l00.models);
+                        qcopy((char *)((u8 *)models + 0x210), matrices + 0x30);
+                        qcopy((char *)((u8 *)models + 0x310), matrices + 0x70);
+                        refresh_moby_spatial_bounds((char *)((u8 *)models + 0x200));
                     }
                     copy_matrix3x4(((char *)g_vendor_menu_state_l00.models) + 0x2c0, matrices);
                     copy_matrix3x4(((char *)g_vendor_menu_state_l00.models) + 0x3c0, matrices + 0x40);
@@ -240,11 +231,11 @@ void shop_draw_purchase_menu_scene_pal(void)
                 text_draw_scrolling_help();
                 if (g_vendor_menu_state_l00.models_ready) {
                     VU1_setScissor(32, 386, (int)(g_pal_aspect_scale_l00 * 64.0f + 0.5f), (int)(g_pal_aspect_scale_l00 * 229.0f + 0.5f));
-                    c = math_ping_pong_blend_values_pal(0xffffff, 0x606060, 30, 1, 0);
+                    handle = math_ping_pong_blend_values_pal(0xffffff, 0x606060, 30, 1, 0);
                     if (g_vendor_menu_state_l00.chosen_models[0] != -1)
-                        gfx_pack_render_command_fields(((char *)g_vendor_menu_state_l00.models) + (g_vendor_menu_state_l00.chosen_models[0] << 8), c, 14, 14, 0);
+                        gfx_pack_render_command_fields(((char *)g_vendor_menu_state_l00.models) + (g_vendor_menu_state_l00.chosen_models[0] << 8), handle, 14, 14, 0);
                     if (g_vendor_menu_state_l00.chosen_models[1] != -1)
-                        gfx_pack_render_command_fields(((char *)g_vendor_menu_state_l00.models) + (g_vendor_menu_state_l00.chosen_models[1] << 8), c, 14, 14, 0);
+                        gfx_pack_render_command_fields(((char *)g_vendor_menu_state_l00.models) + (g_vendor_menu_state_l00.chosen_models[1] << 8), handle, 14, 14, 0);
                     tex_upload_object_textures(g_vendor_menu_state_l00.models, g_vendor_menu_state_l00.model_count);
                     mem_restore_scratch_area();
                     tex_run_upload_and_setup();

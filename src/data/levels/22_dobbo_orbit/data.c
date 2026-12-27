@@ -1,11 +1,11 @@
 /* Level 22: objects of its data section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-u8 g_hero_l22_timer_records[336] DATA_SECTION(D_L22_0025DCE0) = {
+u8 g_hero_timer_records_l22[336] DATA_SECTION(D_L22_0025DCE0) = {
 #include "data_inc/D_L22_0025DCE0.inc"
 };
 
-u8 g_hero_l22_action_data[96] DATA_SECTION(D_L22_0025FD30) = {
+u8 g_hero_action_data_l22[96] DATA_SECTION(D_L22_0025FD30) = {
 #include "data_inc/D_L22_0025FD30.inc"
 };
 
@@ -37,6 +37,6 @@ s16 **g_map_trigger_links[26] DATA_SECTION(D_L22_002A3E20) = {
 #include "data_inc/D_L22_002A3E20.inc"
 };
 
-char g_str_l22_trigger_debug[80] DATA_SECTION(D_L22_002A6DB0) = {
+char g_str_trigger_debug_l22[80] DATA_SECTION(D_L22_002A6DB0) = {
 #include "data_inc/D_L22_002A6DB0.inc"
 };

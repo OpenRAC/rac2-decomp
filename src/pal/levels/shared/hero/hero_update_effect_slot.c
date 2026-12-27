@@ -10,19 +10,17 @@
 #include "structs/pad.h"
 
 extern char g_hero[];
-extern void hero_l22_update_speed_targets(void);
-extern void ref_L22_002B70F8_00(void);
-extern void ref_L22_002B70F8_01(void);
-extern void ref_L22_002B70F8_02(void);
+extern void weapon_wheel_init_pal(void);
+extern void UpdateRadialMenuSelection_pal(void);
+extern int DrawRadialSelectorPanel_pal(void);
 
 /* hero_update_effect_slot_pal, the PAL copy of hero_update_effect_slot: the same C, where the fade rates
    0.07f and 0.13f become 0.08400001f and 0.156f, the timer 5 becomes 4, and the three call
    arguments 7, 8 and 9 become 6, 7 and 7. fast_dec_word_timer is declared int, as at its other call
    sites: the ignored result keeps $v0 from the base load after the call. */
-extern int player_slot_has_object(void *);
 /* the two calls whose targets differ between levels 22 and 23 */
-extern void ref_L22_002AA678_00(void *, void *, int);
-extern void ref_L22_002AA678_01(void *, void *, int, int, int);
+extern void keyed_object_place_any(void *, void *, int);
+extern void homing_projectile_spawn_any(void *, void *, int, int, int);
 
 typedef struct {
     int unk0;
@@ -65,7 +63,7 @@ typedef struct {
    on the two level-specific actions, fades the effect out (releasing it at zero)
    or in, and creates it when it is allowed and absent. */
 void hero_update_effect_slot_pal(void) {
-    float point[4];
+    float v[4];
     int available;
     int i;
 
@@ -73,8 +71,8 @@ void hero_update_effect_slot_pal(void) {
         return;
     if (((Hero *)g_hero)->unk2294 == 1 && PadPressedWithin(PAD_TRIANGLE, 6, 0) && !player_slot_has_object(((Hero *)g_hero)->unk2290) &&
         ((Hero *)g_hero)->counts->unkC) {
-        hero_build_relative_point(point, 1, 2.0f, -2.1f, 8.7f);
-        ref_L22_002AA678_00(((Hero *)g_hero)->unk2290, point, 1);
+        hero_build_relative_point(v, 1, 2.0f, -2.1f, 8.7f);
+        keyed_object_place_any(((Hero *)g_hero)->unk2290, v, 1);
         ((Hero *)g_hero)->counts->unkC--;
     }
     available = 1;
@@ -135,16 +133,15 @@ void hero_update_effect_slot_pal(void) {
     if (((Hero *)g_hero)->effect->state == 4 && !((Hero *)g_hero)->timer) {
         ((Hero *)g_hero)->timer = 4;
         for (i = 0; i < 2; i++) {
-            moby_transform_joint_to_world(((Hero *)g_hero)->unk2290, i + 3, point);
-            vec_add_transformed_point(((Hero *)g_hero)->unk2290, point, 1.4f, 0, 0);
+            moby_transform_joint_to_world(((Hero *)g_hero)->unk2290, i + 3, v);
+            vec_add_transformed_point(((Hero *)g_hero)->unk2290, v, 1.4f, 0, 0);
             if (((Hero *)g_hero)->counts->unk8) {
-                ref_L22_002AA678_01(((Hero *)g_hero)->unk2290, point, 0, 0, ((Hero *)g_hero)->counts->unk0 != 0);
+                homing_projectile_spawn_any(((Hero *)g_hero)->unk2290, v, 0, 0, ((Hero *)g_hero)->counts->unk0 != 0);
                 ((Hero *)g_hero)->counts->unk8--;
             }
         }
     }
 }
-
 
 /* Restarts the run: resets the racer's state block, plays the two subsystem
    start-ups, then arms the racer for the mode the caller asked for.
@@ -152,7 +149,7 @@ void hero_update_effect_slot_pal(void) {
    so each frame of the body re-materialises the base instead of keeping it
    live across the calls; the three table entries are the routines the tuning
    table points at, whose places differ from level to level. */
-void hero_restart_in_mode_pal(int mode, int entry_id, void *moby_arg) {
+void hero_restart_in_mode_pal(int mode, int entryId, void *mobyArg) {
     char *hero = g_hero;
 
     cancel_hero_item_animation();
@@ -167,20 +164,20 @@ void hero_restart_in_mode_pal(int mode, int entry_id, void *moby_arg) {
     hero_clear_tracked_slots();
     attachment_reset_all();
     {
-        char *hero_2 = g_hero;
+        char *heroAfter = g_hero;
 
-        *(u8 *)(hero_2 + 0x22B4) = (u8)mode;
-        *(int *)(hero_2 + 0xC14) = (int)moby_arg;
-        *(int *)(hero_2 + 0x2290) = (int)moby_arg;
+        *(u8 *)(heroAfter + 0x22B4) = (u8)mode;
+        *(int *)(heroAfter + 0xC14) = (int)mobyArg;
+        *(int *)(heroAfter + 0x2290) = (int)mobyArg;
     }
     if ((mode & 0xFF) == 1) {
         if (g_pad_state.held & PAD_TRIANGLE) {
-            hud_set_slot_contents(0x23, 0, &ref_L22_002B70F8_00, &ref_L22_002B70F8_01,
-                          &ref_L22_002B70F8_02, 0, 0);
-            level_run_slot_callback(3);
+            hud_set_slot_contents(0x23, 0, &weapon_wheel_init_pal, &UpdateRadialMenuSelection_pal,
+                          &DrawRadialSelectorPanel_pal, 0, 0);
+            hud_init_element(3);
         }
     }
-    hero_l22_update_speed_targets();
+    hero_update_speed_targets_l22();
     {
         char *hero_3 = g_hero;
 
@@ -191,7 +188,7 @@ void hero_restart_in_mode_pal(int mode, int entry_id, void *moby_arg) {
         *(f32 *)(hero_3 + 0xC24) = 1.0f;
         hero_clear_queued_anim();
         light_moby_from_zones(*(int *)(hero_3 + 0x2290));
-        *(u16 *)(hero_3 + 0x24F2) = (u16)entry_id;
+        *(u16 *)(hero_3 + 0x24F2) = (u16)entryId;
         switch (mode) {
         case 1:
             *(u16 *)(hero_3 + 0x24D4) = *(u16 *)(hero_3 + 0x24CC);
@@ -204,5 +201,5 @@ void hero_restart_in_mode_pal(int mode, int entry_id, void *moby_arg) {
             break;
         }
     }
-    hero_l22_set_move_state(entry_id, 2);
+    hero_set_move_state_l22(entryId, 2);
 }

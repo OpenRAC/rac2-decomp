@@ -22,7 +22,7 @@ typedef struct GfxDraw2Vars {
 
 extern Moby *g_moby_pool_start_l06;
 extern CameraSystem g_camera_l06;
-extern int g_ribbon_l06_blend_a __attribute__((sda)),g_ribbon_l06_blend_b __attribute__((sda)),g_ribbon_l06_blend_c __attribute__((sda)),g_ribbon_l06_blend_d __attribute__((sda));
+extern int g_ribbon_blend_a_l06 __attribute__((sda)),g_ribbon_blend_b_l06 __attribute__((sda)),g_ribbon_blend_c_l06 __attribute__((sda)),g_ribbon_blend_d_l06 __attribute__((sda));
 extern int g_ribbon_color_start __attribute__((sda)),g_ribbon_color_end __attribute__((sda));
 extern float g_ribbon_uv_table[] SDATA(D_L06_001AF578);
 extern float g_ribbon_vertex_offsets[] SDATA(D_L06_001AF5A0);
@@ -31,7 +31,7 @@ extern float g_ribbon_uv_init_table[7] __attribute__((sda));
 extern float g_texture_scroll_step;
 extern int g_ripple_grid_duration,g_ripple_grid_fade_start;
 /* Draws the flowing ribbon of glowing strips for a ribbon moby. It fades the ribbon out when the player is far away. */
-void gfx_l06_draw_ribbon_effect(Moby *moby) {
+void gfx_draw_ribbon_effect_l06(Moby *moby) {
     GfxDraw2Vars *data = moby->pvars;
     char *base = g_moby_pool_start_l06[data->unk_0C].pvars;
     char scratch[(unsigned int)data->unk_04 * 0x40];
@@ -76,9 +76,9 @@ void gfx_l06_draw_ribbon_effect(Moby *moby) {
     }
     {
         u64 texture = GetEffectTextureDescriptor(14);
-        u64 packet_flags = (u64)g_ribbon_l06_blend_a | ((u64)g_ribbon_l06_blend_b << 2);
-        packet_flags |= (u64)g_ribbon_l06_blend_c << 4;
-        packet_flags |= (u64)g_ribbon_l06_blend_d << 6;
+        u64 packet_flags = (u64)g_ribbon_blend_a_l06 | ((u64)g_ribbon_blend_b_l06 << 2);
+        packet_flags |= (u64)g_ribbon_blend_c_l06 << 4;
+        packet_flags |= (u64)g_ribbon_blend_d_l06 << 6;
         packet_flags |= 0x8000000000ULL;
         ((u64 *)buffers.back.uv)[5] = texture;
         ((u64 *)buffers.front.uv)[5] = texture;

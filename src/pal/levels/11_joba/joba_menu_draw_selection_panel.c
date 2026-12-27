@@ -101,11 +101,11 @@ static __inline__ int hud_coord1(float value, float scale, float half)
 
 /* Draws the Joba challenge selection panel: the challenge title, its best score and counts, and
    the previous/next/confirm hints (PAL copy of joba_menu_draw_selection_panel). */
-void joba_menu_draw_selection_panel_pal(Moby *object) {
+void joba_menu_draw_selection_panel_pal(Moby *moby) {
     unsigned char box[32]; char buffer[64];
     unsigned char *state; char *text,*unit,*str; int *x5,*x7,*x8; int i,value,y2,y3,y4,y5,y6,y7,y8,bx,by,bh; u64 c1,c2,c3,c4,c5,c6,c7,c8; float half,h;
-    joba_menu_draw_help_prompts(object,1);
-    state=object->pvars;
+    joba_menu_draw_help_prompts(moby,1);
+    state=moby->pvars;
     text=((char *)GetLocalizedString(arena_get_challenge_title_text_id(SEL)));
     bx=hud_coord((float)g_selection_panel_x, g_hud_scale_l11, 0.5f);
     by=hud_coord((float)g_selection_panel_y, g_hud_scale_l11, 0.5f);

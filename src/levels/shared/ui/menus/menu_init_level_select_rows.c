@@ -14,7 +14,7 @@ extern int * volatile g_map_id_list_l07 __attribute__((sda));
 extern struct { char pad[0x230]; int selected; } g_map_overlay_state_l07;
 
 /* Fills the level menu rows from the level order list and selects the row for the current level. */
-int menu_l07_init_level_select_rows(char *obj) {
+int menu_init_level_select_rows_l07(char *obj) {
     int i, entry;
     int *list;
     for (i = 0; i < 28 && g_menu_entry_ids[i]; i++) {

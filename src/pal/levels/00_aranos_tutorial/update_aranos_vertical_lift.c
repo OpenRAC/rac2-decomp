@@ -11,11 +11,11 @@
 #include "game/hero.h"
 
 #include "structs/hero.h"
+
 typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; char *owner; } LiftSound;
-extern unsigned char g_sound_state[];
+
 typedef struct { char pad[0x140]; Vec4 from, to; char gap[0x30]; char *camera; } LiftCamera;
-extern LiftCamera g_camera_l00;
-extern const int g_menu_toggle_option;
+
 typedef struct {
     char head[0x20], transform[0x3C];
     int flags;
@@ -30,6 +30,10 @@ typedef struct {
     float phase, velocity;
     int trigger;
 } LiftContext;
+
+extern unsigned char g_sound_state[];
+extern LiftCamera g_camera_l00;
+extern const int g_menu_toggle_option;
 #define I(p, o) (*(int *)((p) + (o)))
 #define F(p, o) (*(float *)((p) + (o)))
 #define P(p, o) (*(char **)((p) + (o)))
@@ -59,7 +63,7 @@ typedef struct {
 void UpdateAranosVerticalLift_pal(Moby *moby) {
     char *obj = (char *)moby;
     struct { Vec4 old, rotation, delta, camera; } frame;
-    LiftContext *ctx = *(LiftContext **)(obj + 0x68);
+    LiftContext *ctx = ((Moby *)obj)->pvars;
 
     int value, handle;
     unsigned int brightness;
@@ -68,7 +72,7 @@ void UpdateAranosVerticalLift_pal(Moby *moby) {
     switch ((unsigned char)obj[0x20]) {
     case 0: {
         Moby *created;
-        *(unsigned short *)(obj + 0x34) |= 0x800;
+        ((Moby *)obj)->flags |= 0x800;
         ctx->flags |= 1;
         qcopy(&ctx->home, moby->position);
         ctx->velocity = 0.0f;
@@ -84,14 +88,14 @@ void UpdateAranosVerticalLift_pal(Moby *moby) {
         }
         ctx->counter = 0;
         ctx->sound = -1;
-        created = CreateMoby(0xC16);
+        created = CreateMoby(0xC16 /* moby class 3094 */);
         ctx->child = created;
         if (!created) {
             DeleteMoby(obj);
             return;
         }
         created->update_dist = obj[0x30];
-        *(short *)(ctx->child + 0x32) = *(short *)(obj + 0x32);
+        ((Moby *)ctx->child)->draw_dist = ((Moby *)obj)->draw_dist;
         ctx->child[0x31] = 1;
         {
             char *child = ctx->child;

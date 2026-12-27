@@ -35,7 +35,7 @@ void nearby_typed_objects_notify_pal(Moby *arg)
             return;
         if (state == MOBY_DELETED)
             return;
-        if (o == 0 || (int)o->pclass == 0 || *(short *)((int)o->pclass + 70) != 0x13)
+        if (o == 0 || o->pclass == 0 || o->pclass->type != 0x13)
             continue;
         if (fast_vec_dist(o->position, arg->position) < g_nearby_object_notify_range)
             pickup_start_fly_if_idle_pal(o, arg);

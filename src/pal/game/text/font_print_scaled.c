@@ -7,9 +7,6 @@ struct Glyph_F6668 { u8 u,v; signed char top,adv; };
 extern int g_text_flag_enabled;
 extern int g_screen_flag_enabled __attribute__((sda));
 extern int g_text_color_table[8] __attribute__((sda));
-extern void EmitTexturedRectangle(float x, float y, float draw_width, float draw_height,
-                         int u, int v, int width, int height,
-                         unsigned int *colors, u64 texture);
 
 /* FontPrintScaled_pal, the PAL copy of FontPrintScaled: the same C, with the VU1_addGSregister call that
    USA's text_draw_line makes before its loop. */

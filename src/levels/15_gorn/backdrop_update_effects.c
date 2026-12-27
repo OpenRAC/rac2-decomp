@@ -6,10 +6,10 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/hero.h"
+#include "game/particles.h"
 extern int g_backdrop_grid_enabled __attribute__((sda));
 extern Moby *g_moby_pool_start_l15 __attribute__((sda));
 extern void DrawScrollingGridLayers(void *,int);
-extern char *part_spawn_timed_effect_between_points(void *,void *);
 extern void gorn_part_spawn_spark_burst(void *,int,int);
 /* Draws the backdrop's scrolling grid and, each time a random timer of 90 to 350 frames runs
    out, spawns one or two effects between heights 800 and 400 around the tracked moby. If that

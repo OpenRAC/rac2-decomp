@@ -18,20 +18,20 @@ extern void SetupGifPaging(long);
 int movies_page_draw_us2(void)
 {
     int i, y = 274;
-    float depth;
+    float z;
 
     SetupGifPaging(0);
-    depth = 0.0f;
-    gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xD7), 0x60442D00, (float)(g_screen_width / 2), (float)g_extras_list_title_y, 1.0f, g_menu_alpha_scale, depth);
-    gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xD8), 0x60241700, (float)(g_screen_width / 2), (float)g_extras_list_title_y, 1.0f, g_menu_alpha_scale, depth);
-    gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xD9), 0x55F0C070, (float)(g_screen_width / 2), (float)g_extras_list_title_y, 1.0f, g_menu_alpha_scale, depth);
-    gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xDD), 0x55F0C070, (float)(g_screen_width / 2), (float)g_extras_list_title_y, 1.0f, g_menu_alpha_scale, depth);
+    z = 0.0f;
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xD7), 0x60442D00, (float)(g_screen_width / 2), (float)g_extras_list_title_y, 1.0f, g_menu_alpha_scale, z);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xD8), 0x60241700, (float)(g_screen_width / 2), (float)g_extras_list_title_y, 1.0f, g_menu_alpha_scale, z);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xD9), 0x55F0C070, (float)(g_screen_width / 2), (float)g_extras_list_title_y, 1.0f, g_menu_alpha_scale, z);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xDD), 0x55F0C070, (float)(g_screen_width / 2), (float)g_extras_list_title_y, 1.0f, g_menu_alpha_scale, z);
     text_draw_centered_small(179, 27, 0x80F0F0F0UL, GetLocalizedString(0x3095), -1);
     text_draw_centered_small(353, 375, 0x80F0F0F0UL, GetLocalizedString(0x2BE5), -1);
     text_draw_centered_small(181, 375, 0x80F0F0F0UL, GetLocalizedString(0x2C0B), -1);
     menu_draw_scroll_arrows_and_frame();
     for (i = 0; i < 5; i++, y += 20) {
-        int index = i + g_extras_page_cursor - 2, key;
+        int index = i + g_extras_page_cursor - 2, text_id;
         unsigned int color;
         char *text;
 
@@ -39,8 +39,8 @@ int movies_page_draw_us2(void)
             index += 5;
         if (index >= 5)
             index -= 5;
-        key = g_extras_page_unlocked[index] ? g_extras_page_text_ids[index * 2] : 0x2C56;
-        text = GetLocalizedString(key);
+        text_id = g_extras_page_unlocked[index] ? g_extras_page_text_ids[index * 2] : 0x2C56;
+        text = GetLocalizedString(text_id);
         if (i == 0 || i == 4)
             color = 0x10F0F0F0;
         else if (i == 1 || i == 3)

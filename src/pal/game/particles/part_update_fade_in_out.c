@@ -11,7 +11,7 @@ void part_update_fade_in_out_pal(char *particle)
 {
     char *state = particle + 32;
     int alpha;
-    unsigned int shifted;
+    u32 shifted_alpha;
     int color;
     if (fast_dec_word_timer(state)) {
         part_kill(particle);
@@ -24,13 +24,13 @@ void part_update_fade_in_out_pal(char *particle)
             alpha = *(int *)(state + 0x10) * *(int *)(particle + 0x20) / (PAL_FRAMES(g_particle_fade_lifetime) / 4);
         else
             alpha = *(int *)(state + 0x10);
-        shifted = (unsigned int)alpha << 24;
+        shifted_alpha = (unsigned int)alpha << 24;
         switch ((unsigned char)particle[3]) {
         case 72:
-            color = shifted + 0x004f4f4f;
+            color = shifted_alpha + 0x004f4f4f;
             break;
         default:
-            color = shifted + 0x007f7f7f;
+            color = shifted_alpha + 0x7F7F7F;
             break;
         }
         *(int *)(particle + 4) = color;

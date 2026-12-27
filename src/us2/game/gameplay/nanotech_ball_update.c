@@ -11,16 +11,19 @@
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "game/system.h"
+#include "game/save.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
-
-typedef struct Part {
+typedef struct NanotechBallPart {
     int f0;
     int f4;
     unsigned char b8;
     char p9[3];
     float fC;
     Vec4A pos;
-} Part;
+} NanotechBallPart;
 typedef struct Ext {
     int f0;
     union {
@@ -40,7 +43,7 @@ typedef struct D_2D9EA0 {
     Moby *owner;
     Vec4A pos;
     Vec4A v20;
-    Part *slots[8];
+    NanotechBallPart *slots[8];
     int f50;
     short flight_timer;
     unsigned char collected;
@@ -87,18 +90,11 @@ extern float math_random_signed_float_range(float, float);
 extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern float fast_vec_dist(void *, void *);
-extern int is_nanotech_ball_target_line_clear(void *);
 extern void FastVecScale(void *, void *, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, float, void *);
 extern int math_random_int_range(int, int);
-extern void update_nanotech_ball_slot_offsets(void);
 extern void gfx_register_world_draw_callback(void (*)(unsigned char *), Moby *);
-extern void draw_nanotech_ball(unsigned char *);
 extern float vec_distance_xy(void *, void *);
-extern void emitter_get_slot_position(void *, void *, int);
-extern void part_spawn_sparkles(void *);
-extern int EmitFourTimedParticlePairs(void *);
-extern void moby_ground_snapped_update(void *);
 extern float IntToFloat(int);
 
 /* Updates a nanotech ball. It floats around its crate, then flies to the player to heal them and disappears. */
@@ -249,7 +245,7 @@ void nanotech_ball_update_us2(Moby *moby) {
             else n = 40;
             for (i = 0; i < 8; i++) {
                 Particle *particle = 0;
-                Part *slot_particle = 0;
+                NanotechBallPart *slot_particle = 0;
                 emitter_get_slot_position(moby, &v10, i);
                 particle = part_spawn_bluish_fade(&v10, n, 2, 0);
                 if (particle != 0) {
@@ -327,7 +323,7 @@ void nanotech_ball_update_us2(Moby *moby) {
             FastVecScale(&v20, g_hero.gravity_dir, -g_nanotech_hero_offset);
             FastVecAdd(&v20, g_hero.motion.pos, &v20);
             for (i = 0; i < 8; i++) {
-                Part *particle = ball->slots[i];
+                NanotechBallPart *particle = ball->slots[i];
                 Ext *particle_vars;
                 if (particle == 0) continue;
                 particle_vars = (Ext *)(particle + 1);

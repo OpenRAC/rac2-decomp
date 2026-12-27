@@ -4,18 +4,16 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/hero.h"
+#include "game/particles.h"
 
 /* The -G8 sibling of hero_start_turn_sway_anim.c for the water grid renderer: its globals are read through $gp
    and the packet cursor through a macro address. */
 /* Adapted from RAC1 render_water_grids, GPL-3.0, with RAC2 blend/GS setup. */
-extern void BuildWaterRenderSetupPacket(void);
 extern void VU1_addGSregister(u32,u64);
 extern void ripple_heights_to_scratchpad(void *,void *);
 extern void water_submit_patch_at_pos(void *);
-extern void water_fill_grid_points(void *);
-extern void water_scroll_texture_coords(void *);
 extern u64 GetEffectTextureDescriptor(int);
-extern void water_cull_and_submit_tile(void *,int,int);
 extern CameraSystem g_camera_l04;
 extern union { u32 *words; char *bytes; } g_dma_packet_cursor_l04 MACRO_ADDR;
 extern int g_water_color_a __attribute__((sda));
@@ -24,7 +22,7 @@ extern int g_water_tween_color __attribute__((sda));
 extern int g_water_grid_index __attribute__((sda));
 extern int g_water_texture_id __attribute__((sda));
 extern int g_water_second_texture_id __attribute__((sda));
-extern int g_water_l04_second_alpha __attribute__((sda));
+extern int g_water_second_alpha_l04 __attribute__((sda));
 extern int g_water_alpha_index __attribute__((sda));
 extern float g_disturb_grid_params_l04, g_surface_box_origin_y_l04;
 typedef struct {
@@ -196,7 +194,7 @@ void render_water_grids(WaterGrid *water_grid, s32 count) {
             g_water_texture_id = texture_id;
             g_water_second_texture_id = second_texture_id;
         }
-        g_water_l04_second_alpha = water_grid->alpha2;
+        g_water_second_alpha_l04 = water_grid->alpha2;
         g_water_alpha_index = alpha_index;
         for (index = 0; index < 16; index++, mask = (s32)mask >> 1) {
             if (mask & 1) water_cull_and_submit_tile(water_grid, index, mode);

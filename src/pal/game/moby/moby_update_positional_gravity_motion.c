@@ -10,9 +10,7 @@
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
 extern void gravity_get_up_direction(void *, void *, int);
-extern void mat_align_to_down_dir(void *, void *, int);
 extern float coll_get_ground_distance_below(void *, int, int);
-extern void gravity_offset_object_position(void *, void *, void *, float);
 extern float gravity_get_center_distance(void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
@@ -24,7 +22,7 @@ extern CollisionHit g_collision_hit;
 int moby_update_positional_gravity_motion_pal(Moby *object, HitReaction *state)
 {
     float predicted[4] __attribute__((aligned(16)));
-    float old_position[4] __attribute__((aligned(16)));
+    float oldPosition[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
     float scaled[4] __attribute__((aligned(16)));
     float start[4] __attribute__((aligned(16)));
@@ -35,12 +33,12 @@ int moby_update_positional_gravity_motion_pal(Moby *object, HitReaction *state)
         float rotation[12];
         struct { float impulse[4], probe_start[4], probe_end[4]; } collision;
     } scratch __attribute__((aligned(16)));
-    float speed, root1, root2, angle, damped, flight_time;
+    float speed, root1, root2, angle, damped, flightTime;
     int result = 0;
     float length, approach, acceleration;
     TargetInfo *hit;
-    int fallback, ray_hit;
-    VecQuad *hit_point=&g_collision_hit.point.q;
+    int fallback, rayHit;
+    VecQuad *hitPoint=&g_collision_hit.point.q;
     gravity_get_up_direction(object->position, direction, 0);
     mat_align_to_down_dir(object->rot_rows, direction, 0);
     length = coll_get_ground_distance_below(object->position, 0, 0);
@@ -52,8 +50,8 @@ int moby_update_positional_gravity_motion_pal(Moby *object, HitReaction *state)
         gravity_offset_object_position(object,state->velocity,state->velocity,state->fall_gravity_now);
         acceleration = state->fall_gravity_now*FastVecLength(direction);
     }
-    qcopy(old_position,object->position);
-    gravity_offset_object_position(object,old_position,old_position,-state->height);
+    qcopy(oldPosition,object->position);
+    gravity_offset_object_position(object,oldPosition,oldPosition,-state->height);
     vec_scale_to_length(scaled,direction,-approach);
     FastVecSub(state->velocity,state->velocity,scaled);
     speed = FastVecLength(state->velocity);
@@ -70,10 +68,10 @@ int moby_update_positional_gravity_motion_pal(Moby *object, HitReaction *state)
     if (state->land_anim_time!=-1.0f && state->top_anim_time!=-1.0f) {
         switch (state->phase) {
         case 0:
-            flight_time = math_fabs(approach / acceleration);
-            if (flight_time>2.0f) {
+            flightTime = math_fabs(approach / acceleration);
+            if (flightTime>2.0f) {
                 float numerator=(state->top_anim_time-moby_get_anim_value(object))*2.0f;
-                float target = numerator / flight_time;
+                float target = numerator / flightTime;
                 if (target>0.0f) ApproachValue(&object->anim_speed,target,PAL_SPEED(0.1f));
             }
             break;
@@ -119,21 +117,21 @@ int moby_update_positional_gravity_motion_pal(Moby *object, HitReaction *state)
     euler_rotation_basis(scratch.rotation,normal);
     multiply_matrix3x3(object->rot_rows,object->rot_rows,scratch.rotation);
     FastVecAdd(object->position,object->position,state->velocity);
-    FastVecAdd(predicted,old_position,state->velocity);
+    FastVecAdd(predicted,oldPosition,state->velocity);
     FastVecAdd(start,predicted,state->velocity);
     coll_sweep_from_object(object,state->radius,start,0x4000000,1.0f,1.0f,0,1,0);
     if (FastVecLength(state->velocity)>state->radius) {
-        if (CollLine(old_position,predicted,0x24,object,0)) qcopy(predicted,hit_point);
+        if (CollLine(oldPosition,predicted,0x24,object,0)) qcopy(predicted,hitPoint);
     }
-    ray_hit=coll_test_point(predicted,state->radius,0x24,object);
+    rayHit=coll_test_point(predicted,state->radius,0x24,object);
     fallback=0;
-    if (!ray_hit) {
-        ray_hit=CollLine(predicted,object->position,0x24,object,0);
+    if (!rayHit) {
+        rayHit=CollLine(predicted,object->position,0x24,object,0);
         fallback=1;
-        if (!ray_hit) goto finish;
+        if (!rayHit) goto finish;
     }
     result |= 4;
-    if (fallback) qcopy(object->position,hit_point);
+    if (fallback) qcopy(object->position,hitPoint);
     else {
         qcopy(object->position,&g_collision_hit.pushed.q);
         vec_scale_to_length(temp,direction,state->height);

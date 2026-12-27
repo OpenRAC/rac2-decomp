@@ -29,39 +29,39 @@ f32 g_part_offset_positions[][4] DATA_SECTION(D_L26_001A9450) = {
 #include "data_inc/D_L26_001A9450.inc"
 };
 
-s32 g_thrown_l26_model_id DATA_SECTION(D_L26_001AC810) = {
+s32 g_thrown_model_id_l26 DATA_SECTION(D_L26_001AC810) = {
 #include "data_inc/D_L26_001AC810.inc"
 };
 
-f32 g_tether_l26_second_angle_limit DATA_SECTION(D_L26_001AF048) = {
+f32 g_tether_second_angle_limit_l26 DATA_SECTION(D_L26_001AF048) = {
 #include "data_inc/D_L26_001AF048.inc"
 };
 
-f32 g_tether_l26_angle_limit DATA_SECTION(D_L26_001AF04C) = {
+f32 g_tether_angle_limit_l26 DATA_SECTION(D_L26_001AF04C) = {
 #include "data_inc/D_L26_001AF04C.inc"
 };
 
-f32 g_tether_l26_wave_spacing_a DATA_SECTION(D_L26_001AF050) = {
+f32 g_tether_wave_spacing_a_l26 DATA_SECTION(D_L26_001AF050) = {
 #include "data_inc/D_L26_001AF050.inc"
 };
 
-f32 g_tether_l26_wave_amp_start DATA_SECTION(D_L26_001AF054) = {
+f32 g_tether_wave_amp_start_l26 DATA_SECTION(D_L26_001AF054) = {
 #include "data_inc/D_L26_001AF054.inc"
 };
 
-f32 g_tether_l26_wave_amp_end DATA_SECTION(D_L26_001AF058) = {
+f32 g_tether_wave_amp_end_l26 DATA_SECTION(D_L26_001AF058) = {
 #include "data_inc/D_L26_001AF058.inc"
 };
 
-f32 g_tether_l26_wave_speed_a DATA_SECTION(D_L26_001AF060) = {
+f32 g_tether_wave_speed_a_l26 DATA_SECTION(D_L26_001AF060) = {
 #include "data_inc/D_L26_001AF060.inc"
 };
 
-f32 g_tether_l26_swirl_speed DATA_SECTION(D_L26_001AF068) = {
+f32 g_tether_swirl_speed_l26 DATA_SECTION(D_L26_001AF068) = {
 #include "data_inc/D_L26_001AF068.inc"
 };
 
-f32 g_tether_l26_swirl_spacing DATA_SECTION(D_L26_001AF06C) = {
+f32 g_tether_swirl_spacing_l26 DATA_SECTION(D_L26_001AF06C) = {
 #include "data_inc/D_L26_001AF06C.inc"
 };
 
@@ -69,33 +69,33 @@ f32 g_tether_wave_amp_b DATA_SECTION(D_L26_001AF070) = {
 #include "data_inc/D_L26_001AF070.inc"
 };
 
-f32 g_tether_l26_radial_scale DATA_SECTION(D_L26_001AF074) = {
+f32 g_tether_radial_scale_l26 DATA_SECTION(D_L26_001AF074) = {
 #include "data_inc/D_L26_001AF074.inc"
 };
 
-f32 g_tether_l26_wave_speed_b DATA_SECTION(D_L26_001AF07C) = {
+f32 g_tether_wave_speed_b_l26 DATA_SECTION(D_L26_001AF07C) = {
 #include "data_inc/D_L26_001AF07C.inc"
 };
 
-f32 g_tether_l26_wave_spacing_b DATA_SECTION(D_L26_001AF080) = {
+f32 g_tether_wave_spacing_b_l26 DATA_SECTION(D_L26_001AF080) = {
 #include "data_inc/D_L26_001AF080.inc"
 };
 
-f32 g_tether_l26_jitter_min DATA_SECTION(D_L26_001AF094) = 0;
+f32 g_tether_jitter_min_l26 DATA_SECTION(D_L26_001AF094) = 0;
 
-f32 g_tether_l26_jitter_max DATA_SECTION(D_L26_001AF098) = {
+f32 g_tether_jitter_max_l26 DATA_SECTION(D_L26_001AF098) = {
 #include "data_inc/D_L26_001AF098.inc"
 };
 
-f32 g_tether_l26_dir_scale DATA_SECTION(D_L26_001AF0D8) = {
+f32 g_tether_dir_scale_l26 DATA_SECTION(D_L26_001AF0D8) = {
 #include "data_inc/D_L26_001AF0D8.inc"
 };
 
-f32 g_tether_l26_angle_score_weight DATA_SECTION(D_L26_001AF0DC) = {
+f32 g_tether_angle_score_weight_l26 DATA_SECTION(D_L26_001AF0DC) = {
 #include "data_inc/D_L26_001AF0DC.inc"
 };
 
-f32 g_aim_l26_cone_degrees DATA_SECTION(D_L26_001AFDB0) = {
+f32 g_aim_cone_degrees_l26 DATA_SECTION(D_L26_001AFDB0) = {
 #include "data_inc/D_L26_001AFDB0.inc"
 };
 
@@ -155,7 +155,7 @@ f32 g_flicker_rate DATA_SECTION(D_L26_001B0660) = {
 #include "data_inc/D_L26_001B0660.inc"
 };
 
-s32 g_effect_l26_texture_id DATA_SECTION(D_L26_001B0678) = {
+s32 g_effect_texture_id_l26 DATA_SECTION(D_L26_001B0678) = {
 #include "data_inc/D_L26_001B0678.inc"
 };
 

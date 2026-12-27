@@ -5,7 +5,7 @@
 
 /*
  * Class 2478.
- * Its update: fan_l17_update.
+ * Its update: fan_update_l17.
  */
 typedef struct FanVars {
     /* 0x00 */ f32 limit_y;

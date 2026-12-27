@@ -27,8 +27,8 @@ extern int g_shield_fade_param_b;
 
 /* mothership_update_shield_fade_pal, the PAL copy of mothership_update_shield_fade: the same C, with the two durations scaled for 50 Hz. */
 /* Advances the three-phase transition and updates its state vectors. */
-void mothership_update_shield_fade_pal(Moby *shield_moby) {
-    MothershipVars *state = shield_moby->pvars;
+void mothership_update_shield_fade_pal(Moby *obj) {
+    MothershipVars *state = obj->pvars;
     float scale;
     float active_fade, inactive_fade, active_duration, inactive_duration;
     union {
@@ -36,14 +36,14 @@ void mothership_update_shield_fade_pal(Moby *shield_moby) {
         float f[4];
     } axis;
 
-    if ((unsigned char)(shield_moby->state - 8) < 3) {
+    if ((unsigned char)(obj->state - 8) < 3) {
         scale = 0.0f;
         if (g_shield_fade_state == 0) {
             g_shield_fade_state = 1;
             g_shield_fade_counter = g_shield_fade_frames;
         } else if (g_shield_fade_state != 2) {
             if (state->joint26_part.attached == 0)
-                AttachManipulator(shield_moby, 0x26, &state->joint26_part);
+                AttachManipulator(obj, 0x26, &state->joint26_part);
             axis.q = 0;
             axis.f[2] = 1.0f;
             axis.f[3] = 1.0f;
@@ -55,14 +55,14 @@ void mothership_update_shield_fade_pal(Moby *shield_moby) {
         } else {
             g_shield_fade_counter = g_shield_fade_frames;
             if (state->joint26_part.attached == 0)
-                AttachManipulator(shield_moby, 0x26, &state->joint26_part);
+                AttachManipulator(obj, 0x26, &state->joint26_part);
             axis.q = 0;
             axis.f[2] = 1.0f;
             axis.f[3] = 1.0f;
             scale = (float)g_shield_fade_frames * g_shield_fade_time_scale;
             FastVecScale(state->joint26_part.offset.f, (char *)&axis, scale);
             if (state->joint27_part.attached == 0)
-                AttachManipulator(shield_moby, 0x27, &state->joint27_part);
+                AttachManipulator(obj, 0x27, &state->joint27_part);
             state->body_turn = 1.4726216f;
             build_axis_rotation_quaternion(state->joint27_part.quat.f, 1, 1.4726216f);
         }
@@ -78,7 +78,7 @@ void mothership_update_shield_fade_pal(Moby *shield_moby) {
         state->joint26_part.scale.f[0] = active_fade;
     } else if (g_shield_fade_state != 0) {
         if (state->joint26_part.attached == 0)
-            AttachManipulator(shield_moby, 0x26, &state->joint26_part);
+            AttachManipulator(obj, 0x26, &state->joint26_part);
         axis.q = 0;
         axis.f[2] = 1.0f;
         axis.f[3] = 1.0f;

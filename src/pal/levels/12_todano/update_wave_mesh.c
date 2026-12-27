@@ -72,44 +72,44 @@ void UpdateWaveMesh_pal(Moby *object)
         wave6 = FastSin(data->phase_c * 3.14159f) * 0.001f;
         wave7 = FastSin(data->phase_d * 3.14159f) * 0.001f;
         for (i = 0; i < 21; i++) {
-            float *vertex = g_barrier_vertex_table[i];
+            float *p = g_barrier_vertex_table[i];
 
-            vertex[2] += wave0;
+            p[2] += wave0;
         }
         for (i = 21; i < 42; i++) {
-            float *vertex = g_barrier_vertex_table[i];
+            float *p = g_barrier_vertex_table[i];
 
-            vertex[2] += wave1;
+            p[2] += wave1;
         }
         for (i = 42; i < 63; i++) {
-            float *vertex = g_barrier_vertex_table[i];
+            float *p = g_barrier_vertex_table[i];
 
-            vertex[2] += wave2;
+            p[2] += wave2;
         }
         for (i = 63; i < 84; i++) {
-            float *vertex = g_barrier_vertex_table[i];
+            float *p = g_barrier_vertex_table[i];
 
-            vertex[2] += wave3;
+            p[2] += wave3;
         }
         for (i = 84; i < 105; i++) {
-            float *vertex = g_barrier_vertex_table[i];
+            float *p = g_barrier_vertex_table[i];
 
-            vertex[2] += wave4;
+            p[2] += wave4;
         }
         for (i = 105; i < 126; i++) {
-            float *vertex = g_barrier_vertex_table[i];
+            float *p = g_barrier_vertex_table[i];
 
-            vertex[2] += wave5;
+            p[2] += wave5;
         }
         for (i = 126; i < 147; i++) {
-            float *vertex = g_barrier_vertex_table[i];
+            float *p = g_barrier_vertex_table[i];
 
-            vertex[2] += wave6;
+            p[2] += wave6;
         }
         for (i = 147; i < 168; i++) {
-            float *vertex = g_barrier_vertex_table[i];
+            float *p = g_barrier_vertex_table[i];
 
-            vertex[2] += wave7;
+            p[2] += wave7;
         }
         data->phase_a += 0.01f;
         data->phase_b += 0.01f;

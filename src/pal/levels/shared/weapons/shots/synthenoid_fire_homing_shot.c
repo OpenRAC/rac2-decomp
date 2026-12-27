@@ -9,11 +9,10 @@
 #include "game/audio.h"
 #include "game/math.h"
 
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/particles.h"
 #include "enums/item_id.h"
 extern int g_level_frame_count_l00 __attribute__((sda));
 extern float g_homing_param __attribute__((sda));
@@ -28,7 +27,7 @@ extern Vec4 g_zero_vector_l00 __attribute__((sda));
 extern char *moby_get_or_find_target(void *, void *, int, float, float, float, float, float);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern TargetInfo *moby_get_target_info(char *);
-extern char *homing_l00_shot_spawn_pal(void *, char *, char *);
+extern char *homing_shot_spawn_l00_pal(void *, char *, char *);
 typedef struct {
     char pad[0x24];
     unsigned char phase;
@@ -38,10 +37,10 @@ typedef struct {
     char pad2C[12];
     int slot;
     float cooldown;
-} State;
+} SynthenoidFireHomingState;
 
 /* Lets a Synthenoid pick a target in front of it and, when ready, fire a homing shot at it (PAL: 50 Hz cooldown). */
-void synthenoid_fire_homing_shot_pal(Moby *self, State *state)
+void synthenoid_fire_homing_shot_pal(Moby *self, SynthenoidFireHomingState *state)
 {
     float pos[4], v[4], target[4], dir[4];
     Moby *obj;
@@ -92,7 +91,7 @@ void synthenoid_fire_homing_shot_pal(Moby *self, State *state)
             FastVecSub(dir, target, pos);
             vec_scale_to_length(dir, dir, g_homing_speed);
             FastVecAdd(pos, pos, dir);
-            homing_l00_shot_spawn_pal(pos, self, obj);
+            homing_shot_spawn_l00_pal(pos, self, obj);
             PlayMobySound(0, 0, self);
             {
                 int selected = g_item_slot_to_record[ITEM_SYNTHENOID];

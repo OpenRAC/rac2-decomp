@@ -22,8 +22,8 @@ void security_robot_kill_us2(Moby *object, int skip_fade, int reset_now)
 {
     SecurityRobotVars *state = object->pvars;
     Manipulator *rig;
-    VecQuad vec;
-    float epsilon;
+    VecQuad burst_dir;
+    float tiny;
 
     state->info.health = 0;
     if (state->alert_kind == 1)
@@ -31,20 +31,20 @@ void security_robot_kill_us2(Moby *object, int skip_fade, int reset_now)
     state->alert_kind = 0;
     state->partner = 0;
     if (state->child != 0) {
-        vec = *(VecQuad *)((char *)(long)state->child + 0x10);
-        security_robot_destroy_held_item(object, &vec);
+        burst_dir = *(VecQuad *)((char *)(long)state->child + 0x10);
+        security_robot_destroy_held_item(object, &burst_dir);
     }
     if (state->part_2B0.attached == 0) {
         rig = &state->part_2B0;
         FastMemSet(rig, 0, 0x40);
         AttachManipulator(object, 3, rig);
-        epsilon = 1.0e-4f;
+        tiny = 1.0e-4f;
         state->part_2B0.scale_on = 1;
-        state->part_2B0.scale.f[2] = epsilon;
-        state->part_2B0.scale.f[1] = epsilon;
-        state->part_2B0.scale.f[0] = epsilon;
-        vec_random_direction((char *)&vec, 1.0f / 60.0f, PER_SEC(3));
-        part_spawn_masked_debris(object, 0x20, &vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
+        state->part_2B0.scale.f[2] = tiny;
+        state->part_2B0.scale.f[1] = tiny;
+        state->part_2B0.scale.f[0] = tiny;
+        vec_random_direction((char *)&burst_dir, 1.0f / 60.0f, PER_SEC(3));
+        part_spawn_masked_debris(object, 0x20, &burst_dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     object->collision = 0;
     object->flags &= ~MOBY_IS_TARGET;

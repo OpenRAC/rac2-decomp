@@ -3,12 +3,12 @@
 #include "vector_math.h"
 
 /* Flickers the glow light colour of a moby and fades its brightness byte up (when on) or down (when off) (PAL). */
-void glow_flicker_update_pal(void *moby, float *phase, int enable) {
+void glow_flicker_update_pal(void *moby, float *phase, int active) {
     unsigned char *bytes = (unsigned char *)moby;
     float wave;
     int color;
 
-    if (bytes[0x23] == 0 && enable == 0)
+    if (bytes[0x23] == 0 && active == 0)
         return;
 
     wave = FastAddRotations(*phase, 0.17453296f);
@@ -19,7 +19,7 @@ void glow_flicker_update_pal(void *moby, float *phase, int enable) {
         color = FastTweenColor(color, 0x8080FFFF, 0.3f);
     moby_set_light_color(moby, color);
 
-    if (enable != 0) {
+    if (active != 0) {
         if (bytes[0x23] < 0x3D)
             bytes[0x23] = bytes[0x23] + 3;
         else

@@ -11,10 +11,9 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 #include "globals/part_tex_by_type_data.h"
 #include "globals/camera_position_data.h"
-
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 /* snivelak_room_scene_update_pal, the PAL copy of snivelak_room_scene_update: the same C, where the frame numbers
    820, 822 and 870 and the particle lifetimes 20 and 30 go through the 50 Hz scale, the effect
@@ -36,7 +35,7 @@ extern void part_spawn_masked_debris_pal(char *, int, void *, float, float, floa
 void snivelak_room_scene_update_pal(void)
 {
     union { VecQuad q; float f[4]; } position;
-    float orientation[16], step[4], random_position[4];
+    float orientation[16], step[4], randomPosition[4];
     Moby *object;
     int i = 0;
     anim_start_startup_animations();
@@ -63,7 +62,7 @@ void snivelak_room_scene_update_pal(void)
             g_white_fade_l16 = 1.0f - fade;
         }
         if (g_scene_playback_state_l16.frame == 685) {
-            int particle_index;
+            int particleIndex;
             position.q = 0;
             position.f[0] = 0.2f;
             position.f[3] = 1.0f;
@@ -72,23 +71,23 @@ void snivelak_room_scene_update_pal(void)
             FastVecScale(step, orientation + 8, 0.15f);
             FastVecAdd(&position, &position, step);
             FastVecScale(step, orientation + 8, -PER_SEC(2));
-            particle_index = 29;
+            particleIndex = 29;
             do {
                 int random;
                 float scale;
                 Particle *particle;
-                random_position[0] = position.f[0] + math_random_signed_float_range(0.0f, 0.05f);
-                random_position[1] = position.f[1] + math_random_signed_float_range(0.0f, 0.05f);
-                random_position[2] = position.f[2] + math_random_signed_float_range(0.0f, 0.05f);
+                randomPosition[0] = position.f[0] + math_random_signed_float_range(0.0f, 0.05f);
+                randomPosition[1] = position.f[1] + math_random_signed_float_range(0.0f, 0.05f);
+                randomPosition[2] = position.f[2] + math_random_signed_float_range(0.0f, 0.05f);
                 random = math_random_int_below(255);
                 scale = 42000.0f;
-                part_spawn_gravity_fade(random_position, &g_zero_vector_l16, 17, 0x808080, random, 127, 0, scale, scale, 0.0f, 0);
+                part_spawn_gravity_fade(randomPosition, &g_zero_vector_l16, 17, 0x808080, random, 127, 0, scale, scale, 0.0f, 0);
                 scale = 273000.0f;
                 particle = part_spawn_gravity_fade(&position, &g_zero_vector_l16, 25, 0x406080, random, 16, 0, scale, scale, 0.0f, 0);
                 if (particle) particle->texture = *g_particle_texture_table_l16.material;
                 FastVecAdd(&position, &position, step);
-                particle_index--;
-            } while (particle_index >= 0);
+                particleIndex--;
+            } while (particleIndex >= 0);
         } else if (g_scene_playback_state_l16.frame == 725) {
             object = CreateMoby(0xa79);
             if (object) {

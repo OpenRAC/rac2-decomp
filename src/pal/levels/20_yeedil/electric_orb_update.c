@@ -19,33 +19,33 @@ extern int g_electric_orb_color_c;
 extern int g_electric_orb_color_d;
 
 /* Per-frame update of the electric orb: pulses its colour and queues its draw, or removes it when its timer ends. */
-void electric_orb_update_pal(Moby *orb) {
-    ElectricOrbVars *state = orb->pvars;
+void electric_orb_update_pal(Moby *moby) {
+    ElectricOrbVars *state = moby->pvars;
 
     if (fast_dec_word_timer(state) != 0) {
-        DeleteMoby(orb);
+        DeleteMoby(moby);
     } else {
         f32 phase_old = state->angle;
-        f32 phase, wave;
-        int color, blended, rgb, alpha_bits;
+        f32 newAngle, wave;
+        int blendColour, mixedColour, rgbPart, alphaPart;
 
         if (state->unk_0C != 0) {
-            phase = FastAddRotations(phase_old, (f32)g_electric_orb_spin_rate * PAL_SPEED(DEG_PER_SEC(1)));
-            state->angle = phase;
-            wave = FastSin(phase);
-            color = FastTweenColor(wave * 0.5f + 0.5f, g_electric_orb_color_a, g_electric_orb_color_b);
+            newAngle = FastAddRotations(phase_old, (f32)g_electric_orb_spin_rate * PAL_SPEED(DEG_PER_SEC(1)));
+            state->angle = newAngle;
+            wave = FastSin(newAngle);
+            blendColour = FastTweenColor(wave * 0.5f + 0.5f, g_electric_orb_color_a, g_electric_orb_color_b);
         } else {
-            phase = FastAddRotations(phase_old, (f32)g_electric_orb_spin_rate * PAL_SPEED(DEG_PER_SEC(1)));
-            state->angle = phase;
-            wave = FastSin(phase);
-            color = FastTweenColor(wave * wave * 0.5f + 0.5f, g_electric_orb_color_c, g_electric_orb_color_d);
+            newAngle = FastAddRotations(phase_old, (f32)g_electric_orb_spin_rate * PAL_SPEED(DEG_PER_SEC(1)));
+            state->angle = newAngle;
+            wave = FastSin(newAngle);
+            blendColour = FastTweenColor(wave * wave * 0.5f + 0.5f, g_electric_orb_color_c, g_electric_orb_color_d);
         }
-        blended = FastTweenColor(0.15f, state->alpha_bits | state->rgb, color);
-        rgb = blended & 0xFFFFFF;
-        alpha_bits = blended & 0xFF000000;
-        state->alpha_bits = alpha_bits;
-        state->rgb = rgb;
-        *(f32 *)&state->intensity = IntToFloat(alpha_bits >> 24) * 0.00390625f;
-        gfx_add_draw_callback_first(electric_orb_draw_pal, orb);
+        mixedColour = FastTweenColor(0.15f, state->alpha_bits | state->rgb, blendColour);
+        rgbPart = mixedColour & 0xFFFFFF;
+        alphaPart = mixedColour & 0xFF000000;
+        state->alpha_bits = alphaPart;
+        state->rgb = rgbPart;
+        *(f32 *)&state->intensity = IntToFloat(alphaPart >> 24) * 0.00390625f;
+        gfx_add_draw_callback_first(electric_orb_draw_pal, moby);
     }
 }

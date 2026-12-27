@@ -9,7 +9,7 @@
 #include "structs/hero.h"
 #include "pvars/aranos_prison_swing.h"
 extern void entity_start_launch_to_target(char *e, void *v, float a, float b, float c);
-extern s32 hero_l00_set_move_state_pal(int a0, int a1);
+extern s32 hero_set_move_state_l00_pal(int a0, int a1);
 extern unsigned short *g_moby_group_lists_l14[];
 extern Moby *g_moby_pool_start_l14 MACRO_ADDR;
 extern int g_moby_group_count_l14 __attribute__((sda));
@@ -18,36 +18,36 @@ extern Cuboid *g_cuboids_l14 MACRO_ADDR;
 /* Launch volume of a platform: throws every entity of its group that stands inside the box to the platform height, and does the same for the hero. */
 void UpdateLaunchVolume_pal(Moby *self) {
     float mtx[16] __attribute__((aligned(16)));
-    float off[4] __attribute__((aligned(16)));
-    float tmp[4] __attribute__((aligned(16)));
-    float vec[4] __attribute__((aligned(16)));
+    float local_offset[4] __attribute__((aligned(16)));
+    float projected[4] __attribute__((aligned(16)));
+    float launch_velocity[4] __attribute__((aligned(16)));
     AranosPrisonSwingVars *state = self->pvars;
-    unsigned short *list;
-    Moby *rider;
+    unsigned short *list_entry;
+    Moby *member;
     int inside;
-    float target_height;
-    float rise;
+    float top_height;
+    float rise_height;
     float fall;
     float duration;
 
     matrix_from_basis_rows(mtx, self->rot_rows);
-    for (list = g_moby_group_lists_l14[state->group_index];
+    for (list_entry = g_moby_group_lists_l14[state->group_index];
          (state->group_index & 0xFF) != 0xFF && state->group_index <= g_moby_group_count_l14 &&
-         list != 0 && ((list != 0 && (short)list[-1] >= 0) || list == g_moby_group_lists_l14[state->group_index]);
-         list++) {
-        rider = &g_moby_pool_start_l14[*list & 0x7FFF];
-        if (rider == 0)
+         list_entry != 0 && ((list_entry != 0 && (short)list_entry[-1] >= 0) || list_entry == g_moby_group_lists_l14[state->group_index]);
+         list_entry++) {
+        member = &g_moby_pool_start_l14[*list_entry & 0x7FFF];
+        if (member == 0)
             break;
-        if (rider->state != MOBY_FREE) {
-            if (rider->state != MOBY_DELETED) {
-                FastVecSub(off, rider->position, self->position);
-                vec_transform_by_object_or_given(self, off, off, mtx);
-                off[3] = 1.0f;
-                off[0] = off[0] + 2.0f;
-                inside = math_fabs(off[0]) < 1.0f && math_fabs(off[1]) < 1.0f;
+        if (member->state != MOBY_FREE) {
+            if (member->state != MOBY_DELETED) {
+                FastVecSub(local_offset, member->position, self->position);
+                vec_transform_by_object_or_given(self, local_offset, local_offset, mtx);
+                local_offset[3] = 1.0f;
+                local_offset[0] = local_offset[0] + 2.0f;
+                inside = math_fabs(local_offset[0]) < 1.0f && math_fabs(local_offset[1]) < 1.0f;
                 if (inside) {
-                    transform_vector(tmp, off, &g_cuboids_l14[state->table_index]);
-                    entity_start_launch_to_target((char *)rider, tmp,
+                    transform_vector(projected, local_offset, &g_cuboids_l14[state->table_index]);
+                    entity_start_launch_to_target((char *)member, projected,
                                       g_cuboids_l14[state->table_index].position[2] +
                                           math_random_float_range(1.0f, 2.0f),
                                       PAL_ACCEL(PER_SEC_SQ(20)), PAL_ACCEL(PER_SEC_SQ(20)));
@@ -57,21 +57,21 @@ void UpdateLaunchVolume_pal(Moby *self) {
     }
     if ((g_hero.ground_moby == self && g_hero.grounded_frames != 0) ||
         g_hero.ground_distance < 0.5f) {
-        FastVecSub(off, g_hero.motion.pos, self->position);
-        vec_transform_by_object_or_given(self, off, off, mtx);
-        off[3] = 1.0f;
-        off[0] = off[0] + 2.0f;
-        inside = math_fabs(off[0]) < 1.0f && math_fabs(off[1]) < 1.0f;
+        FastVecSub(local_offset, g_hero.motion.pos, self->position);
+        vec_transform_by_object_or_given(self, local_offset, local_offset, mtx);
+        local_offset[3] = 1.0f;
+        local_offset[0] = local_offset[0] + 2.0f;
+        inside = math_fabs(local_offset[0]) < 1.0f && math_fabs(local_offset[1]) < 1.0f;
         if (inside) {
-            transform_vector(tmp, off, &g_cuboids_l14[state->table_index]);
-            target_height = g_cuboids_l14[state->table_index].position[2] + 1.5f;
-            rise = target_height - g_hero.motion.pos[2];
-            rise *= 2.0f; duration = square_root(rise / 0.008f);
-            fall = (target_height - tmp[2]) * 2.0f; duration += square_root(fall / 0.008f);
-            FastVecSub(vec, tmp, g_hero.motion.pos); FastVecScale(vec, vec, 1.0f / duration);
-            vec[2] = square_root(rise * 0.008f);
-            hero_l00_set_move_state_pal(0x44, 1);
-            qcopy(g_hero.motion.velocity, vec);
+            transform_vector(projected, local_offset, &g_cuboids_l14[state->table_index]);
+            top_height = g_cuboids_l14[state->table_index].position[2] + 1.5f;
+            rise_height = top_height - g_hero.motion.pos[2];
+            rise_height *= 2.0f; duration = square_root(rise_height / 0.008f);
+            fall = (top_height - projected[2]) * 2.0f; duration += square_root(fall / 0.008f);
+            FastVecSub(launch_velocity, projected, g_hero.motion.pos); FastVecScale(launch_velocity, launch_velocity, 1.0f / duration);
+            launch_velocity[2] = square_root(rise_height * 0.008f);
+            hero_set_move_state_l00_pal(0x44, 1);
+            qcopy(g_hero.motion.velocity, launch_velocity);
         }
     }
 }

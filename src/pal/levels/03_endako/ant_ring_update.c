@@ -13,12 +13,12 @@
    re-checks the 0x70-stride table entry before refreshing the aim. */
 void ant_ring_update_pal(char *moby)
 {
-    Moby *obj = moby;
-    AntRingVars *vars = obj->pvars;
+    Moby *self = moby;
+    AntRingVars *vars = self->pvars;
 
-    switch (obj->state) {
+    switch (self->state) {
     case 0:
-        moby_set_state(obj, 1, -1);
+        moby_set_state(self, 1, -1);
         vars->turn_speed = math_random_signed_float_range(60.0f, 90.0f) * PAL_SPEED(DEG_PER_SEC(1));
         vars->sound = -1;
         break;
@@ -27,10 +27,10 @@ void ant_ring_update_pal(char *moby)
 
         if (has_sound != 0) {
 
-            if (g_sound_state.voices[vars->sound].moby != obj || g_sound_state.voices[vars->sound].state == 0)
-                vars->sound = PlayMobySound(0, 4, obj);
+            if (g_sound_state.voices[vars->sound].moby != self || g_sound_state.voices[vars->sound].state == 0)
+                vars->sound = PlayMobySound(0, 4, self);
         }
-        obj->rot[2] = FastAddRotations(obj->rot[2],
+        self->rot[2] = FastAddRotations(self->rot[2],
             vars->turn_speed);
         break;
     }

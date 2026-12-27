@@ -32,7 +32,7 @@ void moby_probe_surface_and_move_pal(Moby *self)
     float inverse[4], end[4], opposite[4], normal[4], hit[4];
     SpiderBotVars *state = self->pvars;
     int negative, count;
-    char *row_d, *row_e;
+    char *rowD, *rowE;
     float *inverse_ptr, *end_ptr;
     CollisionHit *result;
     int i;
@@ -50,18 +50,18 @@ void moby_probe_surface_and_move_pal(Moby *self)
         FastVecAdd(self->position, offset, self->position);
     }
     end_ptr = end;
-    row_d = self->rot_rows[1];
-    row_e = self->rot_rows[2];
+    rowD = self->rot_rows[1];
+    rowE = self->rot_rows[2];
     inverse_ptr = inverse;
     for (i = 0; i < 32; i++) {
         angle = IntToFloat(i);
         angle /= IntToFloat(31);
-        vec_scale_to_length(offset, row_d, g_vehicle_probe_radius);
+        vec_scale_to_length(offset, rowD, g_vehicle_probe_radius);
         angle *= (PI / 2);
         sine = FastSin(angle);
         if (!negative)
             sine = -sine;
-        FastVecScale(quat, row_e, sine);
+        FastVecScale(quat, rowE, sine);
         quat[3] = FastCos(angle);
         inverse[0] = -quat[0];
         inverse[1] = -quat[1];

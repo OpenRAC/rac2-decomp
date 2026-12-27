@@ -3,9 +3,11 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3383.
- * Its update: flying_l11_enemy_update.
+ * Its update: flying_enemy_update_l11.
  */
 typedef struct JobaEnemy3Vars {
     /* 0x000 */ MobyBlocks blocks;
@@ -17,7 +19,7 @@ typedef struct JobaEnemy3Vars {
     /* 0x220 */ u8 pad_220[0x30];
     /* 0x250 */ f32 home[4];
     /* 0x260 */ f32 spin[4];
-    /* 0x270 */ s32 target;
+    /* 0x270 */ struct Moby *target;
     /* 0x274 */ f32 angle;
     /* 0x278 */ s32 group;
     /* 0x27C */ s32 unk_27C;

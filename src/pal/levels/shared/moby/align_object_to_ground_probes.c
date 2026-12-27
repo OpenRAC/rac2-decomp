@@ -39,7 +39,7 @@ void AlignObjectToGroundProbes_pal(Moby *object)
     float offset[4], center[4], normal[4];
     AlignObjectToGroundProbesVars *state = object->pvars;
     GroundProbeOrder order = g_ground_probe_order;
-    float a[4], b[4], c[4], axis[4], matrix[12];
+    float scratch_a[4], scratch_b[4], scratch_c[4], axis[4], matrix[12];
     float target[4];
     int count, hit, i;
     float (*points)[4];
@@ -56,18 +56,18 @@ void AlignObjectToGroundProbes_pal(Moby *object)
     count = 0;
     for (i = 0; i < 8; i++) {
         float *probe = probes[order.index[i]];
-        FastVecAdd(a, probe, offset);
-        if (CollLine(probe, a, 18, object, 0)) {
+        FastVecAdd(scratch_a, probe, offset);
+        if (CollLine(probe, scratch_a, 18, object, 0)) {
             hit = 1;
             if (weapon_get_group(GetCollHitMaterial())) {
                 object->state = 9;
                 state->unk_20 = 8;
                 continue;
             }
-            FastVecScale(b, g_collision_hit_l00.normal.f, 0.0009765625f);
-            vec_scale_to_length(b, b, 1.0f);
-            vec_scale_to_length(c, g_gravity_direction_l00, -1.0f);
-            if (subtract_integer_with_clamp(FastVecDot(b, c) > 0.5f) || g_tracked_moby_flag) {
+            FastVecScale(scratch_b, g_collision_hit_l00.normal.f, 0.0009765625f);
+            vec_scale_to_length(scratch_b, scratch_b, 1.0f);
+            vec_scale_to_length(scratch_c, g_gravity_direction_l00, -1.0f);
+            if (subtract_integer_with_clamp(FastVecDot(scratch_b, scratch_c) > 0.5f) || g_tracked_moby_flag) {
                 qcopy(out, g_collision_hit_l00.point.f);
                 ++out;
                 FastVecAdd(center, center, g_collision_hit_l00.point.f);
@@ -90,23 +90,23 @@ void AlignObjectToGroundProbes_pal(Moby *object)
         if (count) {
             inv = 1.0f / IntToFloat(count);
             for (i = 0; i < count; ++i) {
-                FastVecSub(a, hits[i], moby->position);
-                FastVecSub(b, hits[i + 1 == count ? 0 : i + 1], moby->position);
-                vec_scale_to_length(a, a, 1.0f);
-                vec_scale_to_length(b, b, 1.0f);
-                FastVecCross(edges[i], b, a);
+                FastVecSub(scratch_a, hits[i], moby->position);
+                FastVecSub(scratch_b, hits[i + 1 == count ? 0 : i + 1], moby->position);
+                vec_scale_to_length(scratch_a, scratch_a, 1.0f);
+                vec_scale_to_length(scratch_b, scratch_b, 1.0f);
+                FastVecCross(edges[i], scratch_b, scratch_a);
                 vec_scale_to_length(edges[i], edges[i], 1.0f);
                 FastVecAdd(normal, normal, edges[i]);
             }
             FastVecScale(normal, normal, inv);
-            vec_scale_to_length(a, normal, 1.0f);
-            vec_scale_to_length(c, moby->rot_rows[2], 1.0f);
-            vec_scale_to_length(b, a, 1.0f);
-            FastVecCross(axis, c, b);
-            angle = FastVecDot(c, b) * (g_angle_scale * 0.5f);
-            FastVecScale(b, axis, FastSin(angle));
-            b[3] = FastCos(angle);
-            quaternion_to_rotation_basis(b, matrix);
+            vec_scale_to_length(scratch_a, normal, 1.0f);
+            vec_scale_to_length(scratch_c, moby->rot_rows[2], 1.0f);
+            vec_scale_to_length(scratch_b, scratch_a, 1.0f);
+            FastVecCross(axis, scratch_c, scratch_b);
+            angle = FastVecDot(scratch_c, scratch_b) * (g_angle_scale * 0.5f);
+            FastVecScale(scratch_b, axis, FastSin(angle));
+            scratch_b[3] = FastCos(angle);
+            quaternion_to_rotation_basis(scratch_b, matrix);
             multiply_matrix3x3(moby->rot_rows, matrix, moby->rot_rows);
             FastVecScale(center, center, inv);
             FastVecSub(target, center, moby->position);
@@ -114,8 +114,8 @@ void AlignObjectToGroundProbes_pal(Moby *object)
             FastVecAdd(target, target, moby->position);
             lerp_vector(moby->position, moby->position, target, g_moby_lerp_factor);
         }
-        vec_scale_to_length(a, moby->rot_rows[2], 0.15f);
-        FastVecAdd(a, moby->position, a);
+        vec_scale_to_length(scratch_a, moby->rot_rows[2], 0.15f);
+        FastVecAdd(scratch_a, moby->position, scratch_a);
         if (!grounded) {
             moby->state = 4;
             vec_scale_to_length(vars, moby->rot_rows, *(float *)(vars + 0x18));

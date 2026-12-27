@@ -11,9 +11,9 @@ extern float g_enemy_path_speed __attribute__((sda));
 extern u8 g_paths_l12[];
 
 /* Moves the enemy along a path toward the next point and says when it has reached the end (PAL: 50 Hz step). */
-int AdvanceAlongPath_pal(Moby *moby, u8 *path) {
+int AdvanceAlongPath_pal(Moby *moby, u8 *route) {
     RobotGuardVars *vars = moby->pvars;
-    u8 *zone = *(u8 **)(g_paths_l12 + (vars->path << 2));
+    u8 *home_path = *(u8 **)(g_paths_l12 + (vars->path << 2));
     float entry[4];
     float dir[4];
     float rot[4];
@@ -22,22 +22,22 @@ int AdvanceAlongPath_pal(Moby *moby, u8 *path) {
 
     if (vars->entry_point > 0) {
         src = (u8 *)(vars->entry_point << 4);
-        src += (s32)path;
+        src += (s32)route;
         src += 0x10;
     }
     else
-        src = zone + 0x10;
+        src = home_path + 0x10;
     qcopy(entry, src);
     if (vars->entry_point > 0) {
-        FastVecSub(rot, path + ((vars->entry_point << 4) + 0x10),
-                      path + (vars->entry_point << 4));
+        FastVecSub(rot, route + ((vars->entry_point << 4) + 0x10),
+                      route + (vars->entry_point << 4));
         vec_copy(dir, rot);
         len = FastVecLength(dir);
         if (g_enemy_path_speed * PAL_SPEED(PER_SEC(1)) < len)
             vec_scale_to_length(dir, dir, g_enemy_path_speed * PAL_SPEED(PER_SEC(1)));
         FastVecAdd(moby->position, moby->position, dir);
     } else {
-        FastVecSub(rot, zone + 0x10, path + (*(s32 *)path << 4));
+        FastVecSub(rot, home_path + 0x10, route + (*(s32 *)route << 4));
         vec_copy(dir, rot);
         len = FastVecLength(dir);
         if (g_enemy_path_speed * PAL_SPEED(PER_SEC(1)) < len)
@@ -45,19 +45,19 @@ int AdvanceAlongPath_pal(Moby *moby, u8 *path) {
         FastVecAdd(moby->position, moby->position, dir);
     }
     if (fast_vec_dist(moby->position, entry) <= 0.5f) {
-        s32 index = vars->entry_point;
+        s32 point_index = vars->entry_point;
 
-        if (index == -1)
+        if (point_index == -1)
             return 1;
-        if (*(s32 *)path - 1 == index) {
-            float ground;
+        if (*(s32 *)route - 1 == point_index) {
+            float ground_height;
 
             vars->entry_point = -1;
-            ground = coll_probe_ground_height_below(zone + 0x10, 0, 0.5f);
-            if (*(float *)(zone + 0x18) - ground < 10.0f)
-                *(float *)(zone + 0x18) = ground + 0.5f;
+            ground_height = coll_probe_ground_height_below(home_path + 0x10, 0, 0.5f);
+            if (*(float *)(home_path + 0x18) - ground_height < 10.0f)
+                *(float *)(home_path + 0x18) = ground_height + 0.5f;
         } else {
-            vars->entry_point = index + 1;
+            vars->entry_point = point_index + 1;
         }
     }
     return 0;

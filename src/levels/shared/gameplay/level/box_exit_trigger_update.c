@@ -25,10 +25,10 @@
 #include "structs/vector.h"
 
 extern s8 g_data_block_base[];
-f32 ref_L01_0042E0A8_00(f32);
-void ref_L01_0042E0A8_01(void *, void *, void *);
-void ref_L01_0042E0A8_02(void *, void *, void *);
-void ref_L01_0042E0A8_03(s32, s32);
+f32 math_fabs(f32);
+void FastVecSub(void *, void *, void *);
+void matrix_mul_vec3(void *, void *, void *);
+void script_queue_keyed_request(s32, s32);
 
 /* Checks if the player is inside a box around the moby and calls one of two actions when the player leaves on a side. */
 void box_exit_trigger_update(void *moby) {
@@ -38,20 +38,20 @@ void box_exit_trigger_update(void *moby) {
     Vec4f input;
     Vec4f transformed;
 
-    ref_L01_0042E0A8_01(&input, g_data_block_base - 0x6160, self + 0x40);
+    FastVecSub(&input, g_data_block_base - 0x6160, self + 0x40);
     input.w = 0.0f;
-    ref_L01_0042E0A8_02(&transformed, &input, self + 0x50);
-    if ((ref_L01_0042E0A8_00(transformed.x) <= limit) &&
-        (ref_L01_0042E0A8_00(transformed.y) <= limit) &&
-        (ref_L01_0042E0A8_00(transformed.z) <= limit)) {
+    matrix_mul_vec3(&transformed, &input, self + 0x50);
+    if ((math_fabs(transformed.x) <= limit) &&
+        (math_fabs(transformed.y) <= limit) &&
+        (math_fabs(transformed.z) <= limit)) {
         state[2] = 1;
         return;
     }
     if (state[2] != 0) {
         if (transformed.x < 0.0f) {
-            ref_L01_0042E0A8_03(state[1], state[4]);
+            script_queue_keyed_request(state[1], state[4]);
         } else {
-            ref_L01_0042E0A8_03(state[0], state[3]);
+            script_queue_keyed_request(state[0], state[3]);
         }
         state[2] = 0;
     }

@@ -32,7 +32,7 @@ extern int g_partner_mode_words[] __attribute__((sda));
 extern int g_weapon_wheel_slot_seven_l12[] __attribute__((sda));
 extern RequestQueue g_request_queue_l12;
 extern char *GetLocalizedString(int);
-extern int level_l00_call_module_handler_with_arg_9_us2(void *,int);
+extern int ui_show_help_short_l00_us2(void *,int);
 extern void text_print_localized_formatted(int,int);
 extern void value_set_entry_by_index_us2(int,int);
 /* Inlined, so its 0.3f is a constant loaded at each call rather than a pseudo shared across
@@ -109,7 +109,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
     case 3:
         if (g_item_owned_flags[ITEM_QWARK_STATUETTE]) moby_set_state(self,4,-1);
         else if (hero_is_reachable_for_count(self,10,2.5f)) {
-            level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x1325),2);
+            ui_show_help_short_l00_us2(GetLocalizedString(0x1325),2);
             level_apply_index_for_key(self);
         }
         break;

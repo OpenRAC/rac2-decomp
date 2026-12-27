@@ -31,7 +31,7 @@ extern void tab_screen_update_list_pal(void *a0, int a1);
 extern void tab_screen_update_cursor_pal(void *a0);
 
 /* This call target is not the unrelated function at Aranos 0x004370F8. */
-extern void ref_L00_003418C0_00(void *a0);
+extern void noop_a_any(void *a0);
 
 /* Updates the tabbed menu each frame: places its parts, sets the cursor color and returns the selected entry. */
 int tab_screen_update_pal(UiTabScreen *self, int arg1)
@@ -52,7 +52,7 @@ int tab_screen_update_pal(UiTabScreen *self, int arg1)
     *(int *)widget_get_colors(&((UiTabScreen *)self)->cursor) = math_ping_pong_blend_values_pal(0x60442D00, 0x70FFFEED, 20, 0, 0);
     tab_screen_update_list_pal(self, arg1);
     tab_screen_update_cursor_pal(self);
-    ref_L00_003418C0_00(self);
+    noop_a_any(self);
     return ((UiTabScreen *)self)->selected[self->tab];
 }
 

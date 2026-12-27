@@ -10,9 +10,9 @@
 
 extern int g_ring_tex_flags_table[4] __attribute__((sda));
 extern int g_ring_texture __attribute__((sda));
-extern unsigned int g_ring_l13_vertex_color __attribute__((sda));
+extern unsigned int g_ring_vertex_color_l13 __attribute__((sda));
 extern float g_ring_uv_table[4][2] __attribute__((sda));
-extern float g_ring_l13_uv_v_table[] __attribute__((sda));
+extern float g_ring_uv_v_table_l13[] __attribute__((sda));
 extern float g_ring_vertex_z __attribute__((sda));
 
 /* Draws the growing glowing ring effect of the warp ring as a circle of flat strips. */
@@ -44,8 +44,8 @@ void DrawMobyRadiusRing(void *opaque) {
     packet.clamp = GS_CLAMP_REPEAT;
     for (uvIndex = 0; uvIndex < 4; uvIndex++) {
         packet.uv[uvIndex][0] = g_ring_uv_table[uvIndex][0];
-        packet.uv[uvIndex][1] = g_ring_l13_uv_v_table[uvIndex * 2];
-        packet.colors[uvIndex] = g_ring_l13_vertex_color;
+        packet.uv[uvIndex][1] = g_ring_uv_v_table_l13[uvIndex * 2];
+        packet.colors[uvIndex] = g_ring_vertex_color_l13;
     }
     thickness = 0.1f;
     {

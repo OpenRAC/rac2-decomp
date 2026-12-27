@@ -2,7 +2,7 @@
 #include "units.h"
 #include "structs/moby.h"
 
-/* tv_l12_screens_update_us2, the USA v2.00 copy of tv_l01_screens_update: the same C with one more
+/* tv_screens_update_l12_us2, the USA v2.00 copy of tv_screens_update_l01: the same C with one more
  * test first in case 1. */
 
 extern s32 ref_L12_0041A0D0_00 __attribute__((sda));
@@ -12,7 +12,7 @@ extern void ref_L12_0041A0D0_01(s8 *, s32, s32);
 extern void ref_L12_0041A0D0_02(s8 *, s8 *, s32, s32, f32);
 
 /* Updates the TV screens moby: sets up in state 0, then scrolls the screens, speed depending on a mode value (v2.00). */
-void tv_l12_screens_update_us2(Moby *moby) {
+void tv_screens_update_l12_us2(Moby *moby) {
     s8 *state;
     u8 object_state;
 

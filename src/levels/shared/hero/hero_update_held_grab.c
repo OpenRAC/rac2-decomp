@@ -12,8 +12,8 @@
  * redundant-insn search"). */
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 extern s32 g_target_lock_disabled_l18 MACRO_ADDR;
-extern u8 *shooter_fire_shot(u8 *, s32);
 /* Handles the player grabbing and letting go of a held object, and triggers its pickup effect. */
 void hero_update_held_grab(void)
 {

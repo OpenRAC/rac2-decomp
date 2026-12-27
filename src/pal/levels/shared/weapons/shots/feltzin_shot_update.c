@@ -9,11 +9,9 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
-    int has_trail, float size);
-
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FeltzinShotUpdateVars {
@@ -27,12 +25,11 @@ typedef struct FeltzinShotUpdateVars {
 } FeltzinShotUpdateVars;
 
 extern float g_turn_rate __attribute__((sda));
-extern float g_turn_l05_limit __attribute__((sda));
+extern float g_turn_limit_l05 __attribute__((sda));
 extern float g_collision_radius_normal __attribute__((sda));
 extern float g_collision_radius_alt __attribute__((sda));
 extern CollisionHit g_collision_hit_l05;
 extern u8 *g_particle_texture_table_l05[] NOT_SDA;
-extern void moby_build_timer_vectors_from_matrix(void *,void *,void *,void *,float,float,float);
 extern void feltzin_shot_hit_pal(void *,void *,void *);
 
 /* Steers the projectile, tests its lifetime and collisions, and emits its trail. */
@@ -56,7 +53,7 @@ void feltzin_shot_update_pal(Moby *obj)
                 vec_scale_to_length(data, &temp, length);
             } else {
                 moby_build_timer_vectors_from_matrix(obj->position, data, data->target,
-                                   (char *)data + 0x14, turn, g_turn_l05_limit, 0.0f);
+                                   (char *)data + 0x14, turn, g_turn_limit_l05, 0.0f);
             }
         }
         temp.q = 0;

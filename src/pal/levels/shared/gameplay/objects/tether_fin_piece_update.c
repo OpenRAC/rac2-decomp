@@ -7,47 +7,48 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 
+#define FIN_PHASE_ONE 0x1000
+#define FIN_PHASE_STEP 0xC0
 
 /* Fin piece update: follows its owner, steps its spin along the point pairs and adds a random scale flicker. (PAL: 0x15 fin limit) */
-void tether_fin_piece_update_pal(Moby *object)
+void tether_fin_piece_update_pal(Moby *moby)
 {
-    TetherFinPieceVars *state = object->pvars;
-    Moby *other = state->owner;
-    unsigned char tag = other->state;
+    TetherFinPieceVars *vars = moby->pvars;
+    Moby *owner = vars->owner;
+    u8 owner_state = owner->state;
 
-    if (tag == 0 || (tag & 0xF0) == 0xF0) {
-        DeleteMoby(object);
+    if ((owner_state == 0) || ((owner_state & 0xF0) == 0xF0)) {
+        DeleteMoby(moby);
         return;
     }
-    if (other != 0) {
-        if ((object->flags & MOBY_HIDDEN) != (other->flags & MOBY_HIDDEN)) {
-            unsigned short bits = object->flags & ~MOBY_HIDDEN;
+    if (owner != 0) {
+        if ((moby->flags & MOBY_HIDDEN) != (owner->flags & 1)) {
+            u16 flags = moby->flags & ~MOBY_HIDDEN;
 
-            object->flags = bits;
-            bits |= *(unsigned short *)(((char *)state->owner) + 0x34) & 1;
-            object->flags = bits;
+            moby->flags = flags;
+            flags |= vars->owner->flags & 1;
+            moby->flags = flags;
         }
     }
-    if (g_hero.items[0].ready_frames < 0x15)
-        object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+    if (g_hero.items[0].ready_frames < 0x15) {
+        moby->flags |= (MOBY_HIDDEN | MOBY_NO_ANIM);
+    }
     {
-        int current = state->phase;
-        int next = current - 0xC0;
-        int delta = -0xC0;
+        int phase = vars->phase;
+        int next_phase = phase - FIN_PHASE_STEP;
+        int delta = -FIN_PHASE_STEP;
 
-        state->phase = next;
-        if (next >= 0x1001) {
-            delta = -0x10C0;
-            state->phase = current - 0x10C0;
-        } else if (next < 0) {
-            delta = 0xF40;
-            state->phase = current + 0xF40;
+        vars->phase = next_phase;
+        if (next_phase >= FIN_PHASE_ONE + 1) {
+            delta = -FIN_PHASE_STEP - FIN_PHASE_ONE;
+            vars->phase = phase - FIN_PHASE_STEP - FIN_PHASE_ONE;
+        } else if (next_phase < 0) {
+            delta = FIN_PHASE_ONE - FIN_PHASE_STEP;
+            vars->phase = phase + (FIN_PHASE_ONE - FIN_PHASE_STEP);
         }
-        offset_moby_class_point_pairs(object->pclass, 0, delta);
+        offset_moby_class_point_pairs(moby->pclass, 0, delta);
     }
-    object->scale = object->pclass->scale
-                                * state->size * math_random_float_range(0.5f, 1.0f);
-    object->rot[1] = FastAddRotations(object->rot[1],
-                                             math_wrap_angle_to_pi(state->size));
-    refresh_moby_spatial_bounds_from_basis(object);
+    moby->scale = moby->pclass->scale * vars->size * math_random_float_range(0.5f, 1.0f);
+    moby->rot[1] = FastAddRotations(moby->rot[1], math_wrap_angle_to_pi(vars->size));
+    refresh_moby_spatial_bounds_from_basis(moby);
 }

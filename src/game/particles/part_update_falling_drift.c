@@ -11,7 +11,8 @@
 #include "game/save.h"
 #include "structs/pad.h"
 #include "structs/collision.h"
-#include "globals/hud_group_size_entry.h"
+#include "structs/hud.h"
+#include "game/gameplay.h"
 
 /* ---- Particles ---- */
 
@@ -129,10 +130,6 @@ extern MenuPage g_page_quick_select[];
 extern MenuPage g_page_gadgets[];
 extern volatile int g_pause_menu_busy_flag __attribute__((sda));
 extern int (*g_menu_page_input_handlers[])(int pressed);
-extern void menu_start_notice_if_unpaused(void);
-extern int resident_mission_screen_place_parts(int arg);
-extern int map_page_update(int arg);
-extern int resident_list_screen_layout(int pressed);
 
 /* Checks the current menu page and reacts to button presses on it. */
 int menu_update_page_input(void)
@@ -149,12 +146,12 @@ int menu_update_page_input(void)
     } else if (g_menu_system.current == g_page_empty) {
         menu_start_notice_if_unpaused();
     } else if ((g_menu_system.current == g_page_map_missions) && !g_pause_menu_busy_flag) {
-        resident_mission_screen_place_parts(0);
+        ui_update_mission_screen(0);
     } else if ((g_menu_system.current == g_page_map) && !g_pause_menu_busy_flag) {
         if (map_page_update(0)) {
             g_menu_system.close_request = (g_menu_system.opened_as == MENU_PLANETS) ? MENU_CLOSE_TRAVEL : MENU_CLOSE;
         }
-        resident_list_screen_layout(g_pad_state.pressed_unmasked);
+        ui_update_list_screen(g_pad_state.pressed_unmasked);
         result = g_menu_system.next != g_page_map_missions;
     } else if (((g_menu_system.current == g_page_quick_select) && !g_pause_menu_busy_flag) ||
                ((g_menu_system.current == g_page_gadgets) && !g_pause_menu_busy_flag)) {
@@ -167,10 +164,8 @@ int menu_update_page_input(void)
 
 extern CollisionHit g_collision_hit;
 extern int g_menu_choice_table[] __attribute__((sda)); /* what the hero had before the menu */
-extern HudGroupSizeEntry *g_hud_group_size_table;
+extern HudFileHeader *g_hud_group_size_table;
 extern Moby *g_vram_frame_base __attribute__((sda));
-extern void Hud_SendResidentBank(int bank, int base, int immediate);
-extern void hud_unlink_bank_group(int bank);
 
 /* Closes the menu after a short wait and saves any changed choices. */
 void menu_close_and_save_choices(void)
@@ -202,12 +197,12 @@ void menu_close_and_save_choices(void)
     }
     g_vram_frame_base = g_menu_system.saved_texture_start;
     /* The menu had used the memory of the HUD's pictures (assumed). */
-    Hud_SendResidentBank(0, g_hud_group_size_table->bank_bases[0], 0);
+    Hud_SendResidentBank(0, g_hud_group_size_table->bank_address[0], 0);
     hud_unlink_bank_group(2);
-    if (g_hud_group_size_table->bank_bases[3]) {
+    if (g_hud_group_size_table->bank_address[3]) {
         hud_unlink_bank_group(3);
     }
-    if (g_hud_group_size_table->bank_bases[4]) {
+    if (g_hud_group_size_table->bank_address[4]) {
         hud_unlink_bank_group(4);
     }
     hud_meter_show(360);

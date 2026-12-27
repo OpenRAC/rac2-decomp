@@ -7,7 +7,7 @@
 #include "game/particles.h"
 #include "game/moby.h"
 #include "game/render.h"
-
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselEnemyHandleVars {
@@ -43,20 +43,15 @@ extern float g_mothership_hit_damage_floor __attribute__((sda));
 
 extern Moby *g_mothership_boss_moby __attribute__((sda));
 
-extern char g_camera_l23_state[];
-
+extern char g_camera_l23[];
 
 extern int mothership_is_held(void);
 
 extern void boss_start_fight_once(void);
 
-
 extern void mothership_attach_hit_effect(char *);
 
-
 extern Moby *cam_moby_create(char *, int, int, int, char *, char *, float *, float, float, int);
-
-extern void moby_fade_out_update(void);
 
 /* Updates the hit state of the object, and when its mask word still has bits set, spawns one
    particle per set bit (at most ten, fewer the fuller the value at +0x20 is), each launched at
@@ -82,7 +77,7 @@ void enemy_handle_hit_sparks(Moby *moby) {
     if (hit != 0) {
         vars->unk_147 = 0xFF;
         gfx_start_color_fade(moby, (char *)vars + 0x140);
-        part_l23_spawn_hit_sparks(hit->source);
+        part_spawn_hit_sparks_l23(hit->source);
         if (vars->damage_ratio <= g_mothership_hit_damage_floor) {
             mothership_attach_hit_effect(hit);
             vars->damage_ratio = g_mothership_hit_damage_floor;
@@ -106,7 +101,7 @@ void enemy_handle_hit_sparks(Moby *moby) {
                 if ((mask >> i) & 1) {
                     float angle, speed;
                     Moby *particle;
-                    char *base = g_camera_l23_state;
+                    char *base = g_camera_l23;
                     float spread = 90.0f;
                     float per_tick = PER_SEC(1);
                     float to_rad = DEG(1);

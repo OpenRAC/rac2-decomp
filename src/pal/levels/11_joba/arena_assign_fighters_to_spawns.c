@@ -53,8 +53,6 @@ extern u32 g_arena_challenge_table_2_l11 __attribute__((sda));
 extern s32 D_L11_001B35B8_1[] __attribute__((sda));
 extern f32 g_arena_spawn_time_scale __attribute__((sda));
 extern f32 g_arena_spawn_angle_scale __attribute__((sda));
-extern s32 moby_is_state_one_cleared_vars(u8 *);
-extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
 
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
 #define FOR_EACH_ID(p, off) \

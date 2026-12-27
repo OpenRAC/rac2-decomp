@@ -5,7 +5,7 @@
 
 /*
  * Class 4713.
- * Its update: triggered_l20_burst_update_2.
+ * Its update: triggered_burst_update_2_l20.
  */
 typedef struct TriggeredBurst4713Vars {
     /* 0x00 */ s32 unbreakable;

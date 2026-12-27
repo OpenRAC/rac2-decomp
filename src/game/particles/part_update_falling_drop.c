@@ -5,7 +5,7 @@
 #include "structs/particles/falling_drop.h"
 #include "vector_math.h"
 #include "game/render.h"
-
+#include "game/particles.h"
 
 /* WaterDrop.kind */
 enum {
@@ -21,8 +21,6 @@ typedef struct {
 extern float g_frame_time_scale __attribute__((sda));
 extern CameraSystem g_camera;
 /* KEPT: size comes before life here; the order in part_spawn_falling_drop's definition gives other code. */
-extern char *part_spawn_falling_drop(void *position, void *velocity, int color, int color_end, float size, int life,
-                                     int kind);
 extern GravityTable g_falling_drop_gravity;
 
 /* Updates a falling drop: it changes colour, fades near its end and near the camera, and is gone when it lands. One

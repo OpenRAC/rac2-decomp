@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@
 extern unsigned int g_level_frame_count_l16 MACRO_ADDR;
 
 /* Emits two particle layers from five bones, with velocity chosen by bone group. */
-void EmitSnivelakBoneParticles_pal(u8 *moby)
+void EmitSnivelakBoneParticles_pal(Moby *moby)
 {
     float position[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
@@ -32,7 +33,7 @@ void EmitSnivelakBoneParticles_pal(u8 *moby)
         part_spawn_scaling(position, velocity, 0xefff7f4f, 0xff0000, size, lifetime, -lifetime, 1);
     }
     for (bone = 3; bone < 5; bone++) {
-        vec_scale_to_length(velocity, moby + 0xc0, -(math_random_float_range(4.5f, 5.5f) * PAL_SPEED(PER_SEC(1))));
+        vec_scale_to_length(velocity, moby->rot_rows[0], -(math_random_float_range(4.5f, 5.5f) * PAL_SPEED(PER_SEC(1))));
         moby_transform_joint_to_world(moby, bone, position);
         if (g_level_frame_count_l16 & 1) {
             size = PAL_FRAMES(math_random_int_range(18, 22));

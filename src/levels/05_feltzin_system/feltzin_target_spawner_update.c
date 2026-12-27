@@ -7,11 +7,11 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/text.h"
 
 extern void *state_get_stored_pointer_value(u8 *a0);
 extern void level_append_object(u8 *a0, s32 a1, s32 a2, s32 a3);
 extern s32 list_count_ready_objects(u8 *a0);
-extern void level_set_object_state_field(u8 *a0, s32 a1);
 extern void feltzin_target_spawner_init(Moby *a0);
 extern void feltzin_target_spawn_random(u8 *a0);
 

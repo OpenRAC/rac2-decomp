@@ -50,7 +50,7 @@ int moby_turn_toward_nearby_enemy(Moby *moby) {
         FastVecAdd(aim_target, aim_target, target_moby->position);
         saved_turn_rate = vars->move.arrive_distance;
         vars->move.arrive_distance = 0.0001f;
-        moby_l01_turn_toward_target(moby, aim_target);
+        moby_turn_toward_target_l01(moby, aim_target);
         vars->move.arrive_distance = saved_turn_rate;
         return 1;
     }

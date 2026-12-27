@@ -2,6 +2,7 @@
 /* UpdateBoltPickupMoby_pal, the PAL copy of UpdateBoltPickupMoby: the same C, where the per-frame constants are
    rescaled for 50 Hz and the two hop lengths go through the float form of the 5/6 scale. */
 #include "common.h"
+#include "structs/moby.h"
 #include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "structs/hero.h"
@@ -51,8 +52,6 @@ extern int g_current_map_index SDATA(D_001A79F0);
 extern float g_moby_scale_mult_a SDATA(D_001AE8B0), g_moby_scale_mult_b SDATA(D_001AE8B4);
 extern float g_moby_scale_mult_c SDATA(D_001AE8B8), g_moby_scale_mult_d SDATA(D_001AE8BC);
 extern float g_moby_scale_mult_e SDATA(D_001AE8C0), g_moby_scale_mult_f SDATA(D_001AE8C4), g_moby_scale_mult_g SDATA(D_001AE8C8);
-extern void reflect_vector(void *,void *,void *);
-extern void bolt_pickup_update_anchor(void *,void *,int);
 extern int pickup_start_fly_to_target_pal(void *,void *,float,float);
 extern void part_spawn_trail_puff_pal(void *,int);
 extern void CollectBolts_pal(void *);
@@ -66,7 +65,7 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
         struct { float basis[12], offset[4], angles[4]; } attract;
     } scratch;
     float matrix[12];
-    int color_r,color_g,color_b;
+    int x,y,z;
     BoltVars *vars=pickup->pVars;
     switch(pickup->state) {
     case 0: {
@@ -88,8 +87,8 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
             vars->rotation[2]=fast_arc_tan(g_collision_hit.normal.f[0],g_collision_hit.normal.f[1]);
             vars->rotation[1]=fast_arc_tan(g_collision_hit.normal.f[2],vec_length_xy(g_collision_hit.normal.f));
             if((PickupMoby *)g_collision_hit.moby&&moby_get_ride(g_collision_hit.moby)) {
-                PickupMoby *surface=(PickupMoby *)g_collision_hit.moby;
-                vars->surface=surface;
+                Moby *surface=g_collision_hit.moby;
+                vars->surface=(PickupMoby *)surface;
                 moby_get_attachment_rotation_angles(pickup,surface,vars->position,vars->rotation,vars->position,vars->rotation);
             }
         }
@@ -101,9 +100,9 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
         vars->random1=math_random_angle();
         vars->initialHeight=pickup->position[2];
         moby_set_light_color(pickup,g_moby_light_color);
-        get_moby_color(pickup,&color_r,&color_g,&color_b);
+        get_moby_color(pickup,&x,&y,&z);
         gfx_pack_render_command_fields(pickup,0,13,0,0);
-        set_moby_color(pickup,color_r,color_g,color_b);
+        set_moby_color(pickup,x,y,z);
         switch((s16)(pickup->classId-13)) {
         case 0:pickup->scale=*(float *)((u8 *)pickup->pClass + 0x24)*g_moby_scale_mult_a;
             break;
@@ -153,8 +152,8 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
                 pickup->state=2;
                 vars->hopLength=vars->hopRemaining=FloatToInt((math_random_float_range(30,40)*5.0f+2.0f)*0.16666667f);
                 if((PickupMoby *)g_collision_hit.moby&&moby_get_ride(g_collision_hit.moby)) {
-                    PickupMoby *surface=(PickupMoby *)g_collision_hit.moby;
-                    vars->surface=surface;
+                    Moby *surface=g_collision_hit.moby;
+                    vars->surface=(PickupMoby *)surface;
                     moby_get_attachment_rotation_angles(pickup,surface,vars->position,vars->rotation,vars->position,vars->rotation);
                 }
                 mat_get_euler_angles(pickup->orientation,scratch.ground.other);

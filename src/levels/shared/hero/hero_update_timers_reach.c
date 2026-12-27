@@ -93,7 +93,7 @@ void hero_update_timers_reach(void) {
     if (g_hero.health.hp && !g_current_game_mode_l18 && g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
         g_hero.move_lock_timer = 0;
         g_hero.health.hp = 0;
-        hero_l18_set_move_state(HERO_STATE_RECEIVER_BOT_DYING, 1);
+        hero_set_move_state_l18(HERO_STATE_RECEIVER_BOT_DYING, 1);
     }
     if (!g_current_game_mode_l18) {
         if (g_black_fade_l18>0) g_hero.black_fade_frames++;

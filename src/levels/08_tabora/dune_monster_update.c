@@ -10,9 +10,11 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "structs/camera.h"
+#include "game/math.h"
+#include "game/save.h"
 
-extern CheckpointState g_level_l08_state;
-extern CheckpointState g_level_l08_checkpoint;
+extern CheckpointState g_level_state_l08;
+extern CheckpointState g_level_checkpoint_l08;
 
 extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
@@ -21,24 +23,17 @@ extern CameraSystem g_camera_l08;
 extern void hover_init_defaults(char *);
 extern void creature_update_hit_reaction(char *);
 extern int SelectNearestListedMoby(char *, char *, float, float, int, int, int, int);
-extern int vec_apply_scaled_value(char *, float);
 extern int moby_handle_is_gone(int);
 extern int moby_handle_is_past_early_state(int);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void part_spawn_dust_burst_motion(char *, void *, int, float, float, float, float, float, float);
 extern void creature_pick_random_target(char *);
-extern int rand(void);
 extern int moby_move_to_target_braking(char *, float, float, int, float, float, float);
 extern void creature_compute_aim_point(char *);
-extern int FastDecTimer(void *);
 extern int ClaimTaboraSlot(char *, int, int);
-extern float FastDiffRots(float, float);
 extern void dune_monster_sweep_attack(char *);
 extern void group_advance_turn(char *);
-extern int slot_release_by_key(char *);
 extern void group_remove_member(char *);
 extern void hover_update_follow_counters(char *);
-extern void UpdateNearestTarget(char *, void *);
 
 /* Per-frame state machine of a level-08 moby: wait for its trigger, rise above and sink
    below the height at +0x1C4, patrol and attack, recover
@@ -404,8 +399,8 @@ patrol_heading:
                 8.0f, 4.0f, 9.0f, 2.0f, -1, 30.0f, 1, 2, -1, 0, 0x810001);
         group_remove_member(actor);
         SetDeathBits(actor, 0, 3);
-        g_level_l08_state.mobys.gone[actor->uid] = 0;
-        g_level_l08_checkpoint.mobys.gone[actor->uid] = 0;
+        g_level_state_l08.mobys.gone[actor->uid] = 0;
+        g_level_checkpoint_l08.mobys.gone[actor->uid] = 0;
         id = ((u16)actor->uid);
         bits = &g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
         {

@@ -11,12 +11,12 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/particles.h"
 
 extern float FastDiffRots(float, float);
 extern void euler_rotation_basis(void *, void *);
 extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
     float maximum);
-
 
 /* The animations, named after the state that plays them (assumed). */
 enum {
@@ -46,11 +46,6 @@ extern void gfx_register_world_draw_callback(void (*draw)(Moby *), Moby *moby);
 extern int coll_test_hit_at_bone(Moby *moby, int joint, float radius, float damage, int mode, float unk_z, int unk_a, int unk_b, int unk_c);
 extern float math_spring_float_to_goal(s32 value, float goal, s32 speed, float acceleration, float damping, float max_speed);
 extern float vec_spring_to_target(s32 position, s32 target, s32 speed, float acceleration, float damping, float max_speed);
-extern void three_part_turret_init_update(Moby *moby);
-extern void three_part_turret_update_parts(Moby *moby);
-extern void three_part_turret_draw_effects(Moby *moby);
-extern void gfx_record_trail_point(Moby *moby);
-extern void gfx_draw_trail_ribbon(Moby *moby);
 
 /* Updates the enemy: it hovers or waits until the hero comes near or its group is alerted, comes down, walks to him and
    strikes. The first switch decides when that changes, the second does what the state needs. */

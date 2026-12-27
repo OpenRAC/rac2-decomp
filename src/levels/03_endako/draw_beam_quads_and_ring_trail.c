@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
 #include "moby_classes.h"
@@ -17,7 +18,7 @@
 #include "structs/usage_stat.h"
 #include "structs/gs_packet.h"
 
-extern CheckpointState g_level_l03_checkpoint;
+extern CheckpointState g_level_checkpoint_l03;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawBeamQuadsAndRingTrailVars {
@@ -51,7 +52,7 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
 {
     BeamQuad q[2];
     Vec4 cross, delta, side, start, end;
-    u8 hit[0x30] __attribute__((aligned(16)));
+    HitInfo hit __attribute__((aligned(16)));
     DrawBeamQuadsAndRingTrailVars *state = obj->pvars;
     int j, k, n, c, trail, mask;
     float alpha, scale, w;
@@ -67,9 +68,9 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
 
         mask = 1;
         if (obj->behavior == 2) mask = 0x10001;
-        make_hit_descriptor(hit, obj, mask, (u8 (*)[])&g_zero_vector_l03, (float)((u8 *)state)[0x34]);
+        make_hit_descriptor(&hit, obj, mask, (u8 (*)[])&g_zero_vector_l03, (float)((u8 *)state)[0x34]);
         {
-            int found = CollLine(&start, &end, 0, obj, hit);
+            int found = CollLine(&start, &end, 0, obj, &hit);
             BeamQuad *quads = q;
 
             if (found) qcopy(&end, g_collision_hit_l03.point.i);
@@ -184,7 +185,7 @@ void endako_exploding_barrier_update(Moby *obj)
             ((EntryGroup *)(g_barrel_entry_groups + group * 0x150))->active = 0;
         }
         index = obj->uid;
-        if (g_level_l03_checkpoint.mobys.gone[index]) {
+        if (g_level_checkpoint_l03.mobys.gone[index]) {
             DeleteMoby(obj);
         } else {
             bits = g_moby_nibble_table[(index >> 1) + (g_current_map_index << 10)];

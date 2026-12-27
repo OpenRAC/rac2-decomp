@@ -5,9 +5,8 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 
-extern void menu_clear_block_fields(void);
-extern void popup_set_flag_on(void *);
 extern volatile int g_menu_panel_active;
 extern UiState *g_ui __attribute__((sda));
 
@@ -33,23 +32,23 @@ extern void SetupGifPaging(long);
    while the menu is in its listing state. */
 int save_slot_location_text_draw_pal(int *box)
 {
-    char name_buffer[64];
-    int location;
-    int next;
-    int y;
+    char buf[64];
+    int locationIndex;
+    int extraText;
+    int lineOffset;
 
-    location = g_memcard_state.card[0].slots[((MenuList *)g_menu_system.current->focus)->selected].level % 0x1C;
+    locationIndex = g_memcard_state.card[0].slots[((MenuList *)g_menu_system.current->focus)->selected].level % 0x1C;
     SetupGifPaging(0);
     if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && g_menu_system.card_idle_frames >= 11 && g_memcard_state.card[0].type == CARD_TYPE_PS2) {
-        if (location == -1) {
+        if (locationIndex == -1) {
             text_draw_centered_small(box[6], box[7] + g_save_location_line_height / 2, 0x80F0F0F0, GetLocalizedString(0xE39), -1);
         } else {
-            next = g_menu_text_id_table[location * 2 + 1];
-            y = 0;
-            if (next < 0) y = g_save_location_line_height >> 1;
-            text_draw_centered_small(box[6], box[7] + y, 0x80F0F0F0, text_format_location_name(name_buffer, location), -1);
-            if (next >= 0) {
-                text_draw_centered_small(box[6], box[7] + g_save_location_line_height, 0x80F0F0F0, GetLocalizedString(g_menu_text_id_table[location * 2 + 1]), -1);
+            extraText = g_menu_text_id_table[locationIndex * 2 + 1];
+            lineOffset = 0;
+            if (extraText < 0) lineOffset = g_save_location_line_height >> 1;
+            text_draw_centered_small(box[6], box[7] + lineOffset, 0x80F0F0F0, text_format_location_name(buf, locationIndex), -1);
+            if (extraText >= 0) {
+                text_draw_centered_small(box[6], box[7] + g_save_location_line_height, 0x80F0F0F0, GetLocalizedString(g_menu_text_id_table[locationIndex * 2 + 1]), -1);
             }
         }
     }

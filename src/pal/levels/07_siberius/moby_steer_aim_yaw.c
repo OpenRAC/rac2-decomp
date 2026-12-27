@@ -22,41 +22,41 @@ extern f32 g_bomb_scale __attribute__((sda));
    record, and the two scaled fields of the state record. */
 void moby_steer_aim_yaw_pal(Moby *moby)
 {
-    u8 *world_state;
+    u8 *owner;
     SiberiusShipVars *vars;
-    u8 *cam_state;
-    Camera *world;
-    Moby *target_moby;
-    f32 *cam_pos;
-    f32 yaw_error;
+    u8 *record;
+    Camera *world_info;
+    Moby *target_obj;
+    f32 *dir_xy;
+    f32 aim_angle;
     f32 target_yaw;
-    f32 current_yaw;
+    f32 dir_angle;
     f32 max_turn_speed;
     f32 turn_accel;
     f32 pi;
 
-    world = g_camera_l07.current;
-    if (world->id != 0) {
+    world_info = g_camera_l07.current;
+    if (world_info->id != 0) {
         return;
     }
-    target_moby = g_turret_target_moby_l07;
-    if (target_moby == 0) {
+    target_obj = g_turret_target_moby_l07;
+    if (target_obj == 0) {
         return;
     }
     pi = PI;
-    world_state = world->state_buf;
+    owner = world_info->state_buf;
     vars = moby->pvars;
-    cam_pos = (f32 *)(world_state + 0x160);
-    target_yaw = FastAddRotations(target_moby->rot[2], pi);
-    cam_state = world_state + 0x1C0;
-    current_yaw = fast_arc_tan(cam_pos[0], cam_pos[1]);
-    yaw_error = fast_subtract_rotations(target_yaw, current_yaw);
+    dir_xy = (f32 *)(owner + 0x160);
+    target_yaw = FastAddRotations(target_obj->rot[2], pi);
+    record = owner + 0x1C0;
+    dir_angle = fast_arc_tan(dir_xy[0], dir_xy[1]);
+    aim_angle = fast_subtract_rotations(target_yaw, dir_angle);
     turn_accel = g_aim_yaw_turn_accel * PAL_ACCEL(DEG_PER_SEC_SQ(1));
     max_turn_speed = g_aim_yaw_max_turn_speed * PAL_SPEED(DEG_PER_SEC(1));
     if (g_aim_yaw_init_flag == 0) {
-        yaw_error = FastAddRotations(yaw_error, pi);
+        aim_angle = FastAddRotations(aim_angle, pi);
     }
-    math_approach_target_with_direction_mode(&yaw_error, &vars->aim_turn, 0.0f, turn_accel, turn_accel, max_turn_speed, 0);
-    *(f32 *)(cam_state + 0x1C) = 1.0f;
-    *(f32 *)(cam_state + 0x14) = -vars->aim_turn;
+    math_approach_target_with_direction_mode(&aim_angle, &vars->aim_turn, 0.0f, turn_accel, turn_accel, max_turn_speed, 0);
+    *(f32 *)(record + 0x1C) = 1.0f;
+    *(f32 *)(record + 0x14) = -vars->aim_turn;
 }

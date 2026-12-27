@@ -10,7 +10,7 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/math.h"
-
+#include "game/weapons.h"
 
 typedef struct {
     char pad00[0x14];
@@ -23,8 +23,6 @@ typedef struct {
 } Shard;
 
 extern CollisionHit g_collision_hit_l00;
-
-extern void shot_damage_around(void *, void *, void *);
 
 /* Moves a shard flying through the air. It bursts when it hits something or runs out of time, and is removed if it leaves the map. */
 void shard_projectile_update(Moby *obj)

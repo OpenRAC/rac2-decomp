@@ -19,7 +19,7 @@ extern float g_quad_packet_uv_pairs[][2] SDATA(D_L02_001B0A78);
 extern float g_quad_packet_extents[][4] MACRO_ADDR;
 extern float g_quad_packet_extents_gp[][4] SDATA(D_L02_001B0AB0);
 extern float g_quad_packet_extents_alt_gp[][4] SDATA(D_L02_001B0AF0);
-extern int g_quad_l02_packet_texture_id __attribute__((sda));
+extern int g_quad_packet_texture_id_l02 __attribute__((sda));
 extern unsigned int g_quad_packet_color_pair[] SDATA(D_L02_001B0B38);
 extern float g_quad_packet_extent_step __attribute__((sda));
 extern float g_quad_packet_uv_table[][2] MACRO_ADDR;
@@ -30,7 +30,7 @@ extern CameraSystem g_camera_l02;
  * visible object. Each bound of the first vertex loop is built in two steps beside its test:
  * loop.c moves such a pair out of the loop after the copy of offsetAddress, while a single load
  * would stay ahead of that copy. */
-void DrawRotatingObjectGroupEffects_pal(Moby *moby) {
+void DrawRotatingObjectGroupEffects_pal(Moby *actor) {
     float matrices[32][16] __attribute__((aligned(16)));
     float rotation[16] __attribute__((aligned(16)));
     unsigned int visible[32];
@@ -43,10 +43,10 @@ void DrawRotatingObjectGroupEffects_pal(Moby *moby) {
     unsigned short *entry;
     unsigned short id;
     float frame;
-    int count = 0, i = 0, layer, pass, next_layer, next_pass;
-    int uv_index;
+    int count = 0, i = 0, layer, pass, nextLayer, nextPass;
+    int uvIndex;
     int draw;
-    float *offset_address;
+    float *offsetAddress;
     unsigned int color;
     *(VecQuad *)probe = 0;
     probe[0] = 30.0f;
@@ -56,7 +56,7 @@ void DrawRotatingObjectGroupEffects_pal(Moby *moby) {
     point[0] = (frame * PER_SEC_SQ(6) + frame * PER_SEC_SQ(6)) * PI - PI;
     vec_copy(angles, point);
     euler_to_matrix(rotation, angles);
-    entry = g_moby_group_lists_l02[moby->group];
+    entry = g_moby_group_lists_l02[actor->group];
     while (count < 32) {
         Moby *object;
         id = *entry;
@@ -83,11 +83,11 @@ void DrawRotatingObjectGroupEffects_pal(Moby *moby) {
         matrix_mul_vec3(packet[i].corners[3], packet[i].corners[3], tilt);
     }
     multiply_matrix3x3(doubled, tilt, tilt);
-    for (pass = 0; pass < 16; pass = next_pass) {
+    for (pass = 0; pass < 16; pass = nextPass) {
         int pair = (pass & 1) ? 2 : 0;
-        next_pass = pass + 1;
-        for (layer = 0; layer < 1; layer = next_layer) {
-            next_layer = layer + 1;
+        nextPass = pass + 1;
+        for (layer = 0; layer < 1; layer = nextLayer) {
+            nextLayer = layer + 1;
             matrix_mul_vec3(packet[layer].corners[pair], packet[layer].corners[pair], doubled);
             matrix_mul_vec3(packet[layer].corners[pair + 1], packet[layer].corners[pair + 1], doubled);
             for (draw = 0; draw < count; draw++) {
@@ -95,43 +95,43 @@ void DrawRotatingObjectGroupEffects_pal(Moby *moby) {
             }
         }
     }
-    packet[0].tex0 = GetEffectTextureDescriptor(g_quad_l02_packet_texture_id);
-    for (uv_index = 0; uv_index < 4; uv_index++) {
-        packet[0].uv[uv_index][0] = g_quad_packet_uv_table_gp[uv_index][0];
-        packet[0].uv[uv_index][1] = g_quad_packet_uv_table[uv_index][1];
-        packet[0].colors[uv_index] = g_quad_packet_color_pair[uv_index & 1];
+    packet[0].tex0 = GetEffectTextureDescriptor(g_quad_packet_texture_id_l02);
+    for (uvIndex = 0; uvIndex < 4; uvIndex++) {
+        packet[0].uv[uvIndex][0] = g_quad_packet_uv_table_gp[uvIndex][0];
+        packet[0].uv[uvIndex][1] = g_quad_packet_uv_table[uvIndex][1];
+        packet[0].colors[uvIndex] = g_quad_packet_color_pair[uvIndex & 1];
     }
     set_identity_matrix(identity);
     {
-    int object_index;
-    for (object_index = 0; object_index < count; object_index++) {
+    int objectIndex;
+    for (objectIndex = 0; objectIndex < count; objectIndex++) {
         int vertex;
         float *geometry;
-        if (!visible[object_index]) continue;
-        FastVecSub(point, g_camera_l02.pos, matrices[object_index] + 12);
-        FastVecCross(normal, matrices[object_index], point);
+        if (!visible[objectIndex]) continue;
+        FastVecSub(point, g_camera_l02.pos, matrices[objectIndex] + 12);
+        FastVecCross(normal, matrices[objectIndex], point);
         normal[3] = 1.0f;
-        qcopy(identity + 12, matrices[object_index] + 12);
+        qcopy(identity + 12, matrices[objectIndex] + 12);
         geometry = (float *)g_quad_packet_extents_gp;
         {
-            float *geometry_ptr = geometry;
+            float *g = geometry;
             float (*vertex_ptr)[4] = packet[0].corners;
             float (*lower_end)[4], (*all_end)[4];
             do {
-                float extent = geometry_ptr[2];
-                offset_address = offset;
+                float extent = g[2];
+                offsetAddress = offset;
                 lower_end = g_quad_packet_extents;
                 lower_end += 2;
-                if ((int)geometry_ptr < (int)lower_end) extent += g_quad_packet_extent_step;
+                if ((int)g < (int)lower_end) extent += g_quad_packet_extent_step;
                 else extent -= g_quad_packet_extent_step;
                 vec_scale_to_length(*vertex_ptr, normal, extent);
-                vec_scale_to_length(offset, matrices[object_index], geometry_ptr[0]);
-                geometry_ptr += 4;
+                vec_scale_to_length(offset, matrices[objectIndex], g[0]);
+                g += 4;
                 FastVecAdd(*vertex_ptr, *vertex_ptr, offset);
                 vertex_ptr++;
                 all_end = g_quad_packet_extents;
                 all_end += 4;
-            } while ((int)geometry_ptr < (int)all_end);
+            } while ((int)g < (int)all_end);
         }
         draw_world_quad(packet, identity, 0);
         for (vertex = 0; vertex < 4; vertex++) {
@@ -145,7 +145,7 @@ void DrawRotatingObjectGroupEffects_pal(Moby *moby) {
         *(VecQuad *)offset = 0;
         offset[0] = 2.666f;
         offset[3] = 1.0f;
-        transform_vector(offset, offset_address, matrices[object_index]);
+        transform_vector(offset, offsetAddress, matrices[objectIndex]);
         frame = math_random_float_range(0.0f, 1.0f);
         color = FastTweenColor(g_quad_packet_colors_gp, g_quad_packet_colors[1], frame);
         frame = math_random_angle();

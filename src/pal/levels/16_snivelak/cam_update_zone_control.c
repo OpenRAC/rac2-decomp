@@ -6,41 +6,16 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "enums/level.h"
-#include "globals/control_zone_entry.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/pad.h"
-typedef struct Vars {
-    u8 pad00[0x20];
-    s32 f20;  
-    f32 f24;  
-    s32 f28[6];  
-    f32 f40;  
-    f32 f44;  
-    f32 f48;  
-    f32 f4C;  
-    s32 f50;  
-} Vars;
-typedef struct MobyView {
-    u8 pad00[0x84];
-    s16 f84;  
-} MobyView;
-typedef struct CamSub {
-    u8 pad000[0x250];
-    s32 f250;  
-} CamSub;
-typedef struct CameraView {
-    u8 pad00[0x70];
-    CamSub *f70;  
-    u8 pad74[0x12];
-    s16 f86;  
-} CameraView;
-extern ControlZoneEntry *g_control_zone_table;
+#include "game/hero.h"
+extern CameraDef *g_camera_defs_l23;
 extern s32 g_hero_special_mode;
 extern s32 g_current_map_index;
-extern CameraSystem g_camera_l23_state;
+extern CameraSystem g_camera_l23;
 extern s32 g_control_zone_mode;
 extern f32 g_control_zone_angle_rad __attribute__((sda));
 extern f32 g_control_zone_blend_dist __attribute__((sda));
@@ -56,50 +31,49 @@ extern f32 g_control_zone_aim_offset_b __attribute__((sda));
 extern f32 g_control_zone_tuning_deg __attribute__((sda));
 extern f32 g_control_zone_angle_deg __attribute__((sda));
 extern f32 g_control_zone_gravity_dist __attribute__((sda));
-extern f32 hero_solve_fall_collision_time(f32, f32, f32);
 
 /* Same body as cam_update_control_zone, with this function's own callees. */
-void cam_update_zone_control_pal(MobyView *moby)
+void cam_update_zone_control_pal(Camera *camera)
 {
-    ControlZoneEntry *entry = (ControlZoneEntry *)(moby->f84 * 32 + (s32)g_control_zone_table);
-    Vars *vars = entry->vars;
+    CameraDef *zone = (CameraDef *)(camera->def_index * 32 + (s32)g_camera_defs_l23);
+    PlanetCameraInfo *zone_vars = (PlanetCameraInfo *)zone->info;
     s32 i;
 
-    if (vars->f20 == 0) {
+    if (zone_vars->started == 0) {
         if (g_hero_special_mode != 0 || (g_current_map_index == LEVEL_SNIVELAK && g_hero.state.current == HERO_STATE_BOUNCE_JUMP)) {
-            f32 zone_pos[4];
+            f32 zone_position[4];
 
-            zone_pos[0] = entry->x;
-            zone_pos[1] = entry->y;
-            zone_pos[2] = entry->z;
-            zone_pos[3] = 0.0f;
-            vars->f24 = fast_vec_dist(zone_pos, g_hero.motion.gravity_point);
-            vars->f20 = 1;
+            zone_position[0] = zone->position[0];
+            zone_position[1] = zone->position[1];
+            zone_position[2] = zone->position[2];
+            zone_position[3] = 0.0f;
+            zone_vars->start_distance = fast_vec_dist(zone_position, g_hero.motion.gravity_point);
+            zone_vars->started = 1;
         }
         return;
     }
-    if (((CameraView *)g_camera_l23_state.current)->f86 != 0
+    if (g_camera_l23.current->id != 0
         || (g_hero_special_mode == 0 && (g_current_map_index != LEVEL_SNIVELAK || g_hero.state.current != HERO_STATE_BOUNCE_JUMP))) {
-        if (g_control_zone_gravity_dist < gravity_get_center_distance(g_camera_l23_state.pos)) {
+        if (g_control_zone_gravity_dist < gravity_get_center_distance(g_camera_l23.pos)) {
             g_control_zone_mode = 3;
         } else {
             g_control_zone_mode = 0;
         }
-        cam_release_request_slot(moby);
+        cam_release_request_slot(camera);
         return;
     }
-    if (cam_claim_request_slot(moby) <= 0) {
+    if (cam_claim_request_slot(camera) <= 0) {
         return;
     }
     i = 0;
     do {
-        if (vars->f28[i] < 0) {
+        if (zone_vars->cuboids[i] < 0) {
             break;
         }
-        if (IsPointInCuboid(g_hero.motion.pos, vars->f28[i]) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, zone_vars->cuboids[i]) != 0) {
             follow_camera_set_up_spring(0.04f, 0.2f);
-            follow_camera_set_distance(0, vars->f40, 0.003f);
-            follow_camera_set_height(vars->f44, 0.003f);
+            follow_camera_set_distance(0, zone_vars->near_distance, 0.003f);
+            follow_camera_set_height(zone_vars->near_height, 0.003f);
             return;
         }
         i++;
@@ -116,21 +90,21 @@ void cam_update_zone_control_pal(MobyView *moby)
     }
     follow_camera_start_slide();
     follow_camera_set_lateral_spring(g_control_zone_cam_speed, 0.2f);
-    if (fast_dec_word_timer(&vars->f50) != 0 && !(g_hero.motion.full_speed > 0.005f)) {
+    if (fast_dec_word_timer(&zone_vars->steer_delay) != 0 && !(g_hero.motion.full_speed > 0.005f)) {
         follow_camera_turn_to_direction_at(g_hero.moby->rot_rows, DEG_PER_SEC(18), 0.0f);
     }
     if (math_fabs(g_pad_state.analog[0]) >= 0.3f || math_fabs(g_pad_state.analog[1]) >= 0.3f) {
-        vars->f50 = 250;
+        zone_vars->steer_delay = 250;
     }
     if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
-        s32 fall_frames;
+        s32 frames_to_land;
 
-        ((CameraView *)g_camera_l23_state.current)->f70->f250 = 2;
-        fall_frames = 0;
+        ((FollowCameraState *)g_camera_l23.current->state_buf)->control.mode = 2;
+        frames_to_land = 0;
         if (g_hero.past_jump_apex != 0) {
-            fall_frames = FloatToInt(hero_solve_fall_collision_time(90.0f, g_hero.jump_gravity, -1.0f));
+            frames_to_land = FloatToInt(hero_solve_fall_collision_time(90.0f, g_hero.jump_gravity, -1.0f));
         }
-        if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP && (g_hero.past_jump_apex == 0 || fall_frames >= 17)) {
+        if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP && (g_hero.past_jump_apex == 0 || frames_to_land >= 17)) {
             follow_camera_set_lateral_spring(0.5f, 1.0f);
             follow_camera_set_up_spring(0.05f, 0.2f);
             moby_push_axis_to_linked_node(0.04f, 0.0f);
@@ -140,10 +114,10 @@ void cam_update_zone_control_pal(MobyView *moby)
             g_control_zone_angle_rad = g_control_zone_angle_deg * DEG(1);
             follow_camera_set_auto_pitch(g_control_zone_tuning_deg * DEG(1));
         } else {
-            f32 dist;
-            f32 ratio;
-            f32 blend_a;
-            f32 blend_b;
+            f32 distance_moved;
+            f32 blend;
+            f32 camera_distance;
+            f32 camera_height;
 
             follow_camera_set_look_height(0, g_control_zone_aim_offset_a, 0.03f);
             if (g_hero.state.control_mode == HERO_MODE_FALL) {
@@ -151,19 +125,19 @@ void cam_update_zone_control_pal(MobyView *moby)
             } else {
                 follow_camera_set_up_spring(0.015f, 0.2f);
             }
-            dist = fast_vec_dist(g_hero.motion.pos, g_hero.motion.gravity_point) - vars->f24;
-            if (g_control_zone_blend_dist < dist) {
-                dist = g_control_zone_blend_dist;
-            } else if (dist < 0.0f) {
-                dist = 0.0f;
+            distance_moved = fast_vec_dist(g_hero.motion.pos, g_hero.motion.gravity_point) - zone_vars->start_distance;
+            if (g_control_zone_blend_dist < distance_moved) {
+                distance_moved = g_control_zone_blend_dist;
+            } else if (distance_moved < 0.0f) {
+                distance_moved = 0.0f;
             }
-            ratio = dist / g_control_zone_blend_dist;
-            blend_a = (g_control_zone_blend_a_end - g_control_zone_blend_a_start) * ratio + g_control_zone_blend_a_start;
-            blend_b = (g_control_zone_blend_b_end - g_control_zone_blend_b_start) * ratio + g_control_zone_blend_b_start;
-            follow_camera_set_distance(1, blend_a, 0.005f);
-            follow_camera_set_height(blend_b, 0.005f);
+            blend = distance_moved / g_control_zone_blend_dist;
+            camera_distance = (g_control_zone_blend_a_end - g_control_zone_blend_a_start) * blend + g_control_zone_blend_a_start;
+            camera_height = (g_control_zone_blend_b_end - g_control_zone_blend_b_start) * blend + g_control_zone_blend_b_start;
+            follow_camera_set_distance(1, camera_distance, 0.005f);
+            follow_camera_set_height(camera_height, 0.005f);
         }
-        if (g_control_zone_gravity_dist < gravity_get_center_distance(g_camera_l23_state.pos)) {
+        if (g_control_zone_gravity_dist < gravity_get_center_distance(g_camera_l23.pos)) {
             g_control_zone_mode = 3;
         } else {
             g_control_zone_mode = 0;
@@ -190,22 +164,22 @@ void cam_update_zone_control_pal(MobyView *moby)
             follow_camera_set_distance(0, 4.0f, 0.003f);
             follow_camera_set_height(6.0f, 0.003f);
         } else {
-            f32 dist;
-            f32 ratio;
-            f32 blend_a;
-            f32 blend_b;
+            f32 distance_moved;
+            f32 blend;
+            f32 camera_distance;
+            f32 camera_height;
 
-            dist = fast_vec_dist(g_hero.motion.pos, g_hero.motion.gravity_point) - vars->f24;
-            if (g_control_zone_blend_dist < dist) {
-                dist = g_control_zone_blend_dist;
-            } else if (dist < 0.0f) {
-                dist = 0.0f;
+            distance_moved = fast_vec_dist(g_hero.motion.pos, g_hero.motion.gravity_point) - zone_vars->start_distance;
+            if (g_control_zone_blend_dist < distance_moved) {
+                distance_moved = g_control_zone_blend_dist;
+            } else if (distance_moved < 0.0f) {
+                distance_moved = 0.0f;
             }
-            ratio = dist / g_control_zone_blend_dist;
-            blend_a = (vars->f48 - vars->f40) * ratio + vars->f40;
-            blend_b = (vars->f4C - vars->f44) * ratio + vars->f44;
-            follow_camera_set_distance(0, blend_a, 0.003f);
-            follow_camera_set_height(blend_b, 0.003f);
+            blend = distance_moved / g_control_zone_blend_dist;
+            camera_distance = (zone_vars->far_distance - zone_vars->near_distance) * blend + zone_vars->near_distance;
+            camera_height = (zone_vars->far_height - zone_vars->near_height) * blend + zone_vars->near_height;
+            follow_camera_set_distance(0, camera_distance, 0.003f);
+            follow_camera_set_height(camera_height, 0.003f);
         }
     }
 }

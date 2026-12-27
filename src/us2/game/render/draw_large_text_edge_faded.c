@@ -10,7 +10,6 @@ extern VendorState g_vendor_menu_state;
 typedef struct { u8 u, v; signed char top, adv; } Glyph;
 
 extern Glyph g_font_glyphs_medium[];
-extern void EmitTexturedRectangle(float, float, float, float, int, int, int, int, u32 *, u64);
 
 /* Prints up to `limit` characters of `text` at (x, y) in the large font, fading each glyph out near the screen edges (USA v2.00). */
 void draw_large_text_edge_faded_us2(u64 color, u8 *text, int limit, float x, float y, float scale)
@@ -26,13 +25,13 @@ void draw_large_text_edge_faded_us2(u64 color, u8 *text, int limit, float x, flo
     float top;
     float dx;
     float dy;
-    double d;
+    double distance;
     int left;
     int right;
     int shade;
     int tint;
     u8 *cursor;
-    u32 c;
+    u32 argb;
     int accent;
 
     texture = GetEffectTextureDescriptor(2);
@@ -46,23 +45,23 @@ void draw_large_text_edge_faded_us2(u64 color, u8 *text, int limit, float x, flo
         if (glyphs[*cursor].adv != 0) {
             top = IntToFloat(glyphs[*cursor].top) * scale;
             if (shop->mode == 2) {
-                d = 215.0f - x;
-                if (d < 0)
-                    d = -d;
-                left = 0x80 - (int)d;
-                d = 215.0f - (x + size);
-                if (d < 0)
-                    d = -d;
-                right = 0x80 - (int)d;
+                distance = 215.0f - x;
+                if (distance < 0)
+                    distance = -distance;
+                left = 0x80 - (int)distance;
+                distance = 215.0f - (x + size);
+                if (distance < 0)
+                    distance = -distance;
+                right = 0x80 - (int)distance;
             } else {
-                d = 256.0f - x;
-                if (d < 0)
-                    d = -d;
-                left = 0x80 - (int)(d * 0.75);
-                d = 256.0f - (x + size);
-                if (d < 0)
-                    d = -d;
-                right = 0x80 - (int)(d * 0.75);
+                distance = 256.0f - x;
+                if (distance < 0)
+                    distance = -distance;
+                left = 0x80 - (int)(distance * 0.75);
+                distance = 256.0f - (x + size);
+                if (distance < 0)
+                    distance = -distance;
+                right = 0x80 - (int)(distance * 0.75);
             }
             if (left < 0)
                 left = 0;
@@ -82,10 +81,10 @@ void draw_large_text_edge_faded_us2(u64 color, u8 *text, int limit, float x, flo
                 EmitTexturedRectangle(x + dx, y + dy, size, size, g->u, g->v, 16, 16, colors, texture);
             }
             if (*cursor < 0x20) {
-                c = colors[0];
-                shade = (c & 0xFF) + ((c >> 8) & 0xFF) + ((c >> 16) & 0xFF);
+                argb = colors[0];
+                shade = (argb & 0xFF) + ((argb >> 8) & 0xFF) + ((argb >> 16) & 0xFF);
                 shade /= 3;
-                tint = (int)(c & 0xFF000000);
+                tint = (int)(argb & 0xFF000000);
                 tint += shade << 16;
                 tint += shade << 8;
                 shade += tint;

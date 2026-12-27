@@ -28,14 +28,14 @@ void swinging_mover_update_pal(Moby *self)
 {
     float pos[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
-    float delta[4] __attribute__((aligned(16)));
-    float d1[4] __attribute__((aligned(16)));
-    float d2[4] __attribute__((aligned(16)));
+    float movement[4] __attribute__((aligned(16)));
+    float offset_from_pivot[4] __attribute__((aligned(16)));
+    float end_offset_from_pivot[4] __attribute__((aligned(16)));
     SwingingMoverVars *vars = self->pvars;
-    char **ent;
-    float *dist;
+    char **child_slot;
+    float *child_distance;
     int i;
-    float length;
+    float distance;
     int side;
     VoicePoolRow *sound;
 
@@ -61,32 +61,32 @@ void swinging_mover_update_pal(Moby *self)
         }
         qcopy(vars->pivot, vars->first_end);
         vars->pivot[2] = vars->second_end[2];
-        FastVecSub(d1, vars->first_end, vars->pivot);
-        vars->second_length = FastVecLength(d1);
-        FastVecSub(d2, vars->second_end, vars->pivot);
-        vars->first_length = FastVecLength(d2);
-        FastVecCross(vars->swing_axis, d2, d1);
-        ent = (char **)vars->children;
-        dist = (float *)vars->child_distances;
+        FastVecSub(offset_from_pivot, vars->first_end, vars->pivot);
+        vars->second_length = FastVecLength(offset_from_pivot);
+        FastVecSub(end_offset_from_pivot, vars->second_end, vars->pivot);
+        vars->first_length = FastVecLength(end_offset_from_pivot);
+        FastVecCross(vars->swing_axis, end_offset_from_pivot, offset_from_pivot);
+        child_slot = (char **)vars->children;
+        child_distance = (float *)vars->child_distances;
         /* The four linked-entity ids are the words at st+0xD0, just before the distances at
            st+0xF0, so each one is read eight words back from its distance. */
         for (i = 3; i >= 0; i--) {
-            if (*(int *)(dist - 8) > 0) {
-                *ent = &g_moby_pool_start_l14[*(int *)(dist - 8)];
-                FastVecSub(d1, *ent + 0x10, vars->pivot);
-                length = FastVecLength(d1);
+            if (*(int *)(child_distance - 8) > 0) {
+                *child_slot = &g_moby_pool_start_l14[*(int *)(child_distance - 8)];
+                FastVecSub(offset_from_pivot, *child_slot + 0x10, vars->pivot);
+                distance = FastVecLength(offset_from_pivot);
                 if ((unsigned char)(s8)self->state == 4) {
-                    dist[0] = length;
-                    dist[4] = vars->second_length - vars->first_length + length;
+                    child_distance[0] = distance;
+                    child_distance[4] = vars->second_length - vars->first_length + distance;
                 } else {
-                    dist[4] = length;
-                    dist[0] = vars->first_length - vars->second_length + length;
+                    child_distance[4] = distance;
+                    child_distance[0] = vars->first_length - vars->second_length + distance;
                 }
             } else {
-                *ent = 0;
+                *child_slot = 0;
             }
-            ent++;
-            dist++;
+            child_slot++;
+            child_distance++;
         }
         if (moby_count_used_child_slots(self) != 0 && vars->cuboid_index >= 0) {
             moby_set_state(self, 1, -1);
@@ -169,6 +169,6 @@ void swinging_mover_update_pal(Moby *self)
         break;
     }
     moby_clear_dead_linked(self);
-    FastVecSub(delta, self->position, pos);
-    moby_ride_from_poses(&vars->ride, delta, rot, self->rot);
+    FastVecSub(movement, self->position, pos);
+    moby_ride_from_poses(&vars->ride, movement, rot, self->rot);
 }

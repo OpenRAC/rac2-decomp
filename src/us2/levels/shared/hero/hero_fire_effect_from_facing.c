@@ -16,11 +16,11 @@ extern Moby *effect_spawn_owned_moby_us2(void *, void *, void *, void *, int);
 void hero_fire_effect_from_facing_us2(char *position, char *owner) {
     float velocity[4];
     float angle;
-    WeaponRow *weapon;
+    WeaponRow *timing;
     Moby *target;
 
-    weapon = (WeaponRow *)&g_weapon_table_l00[g_seeker_weapon_index[0]].is_weapon;
-    angle = weapon->shot_speed * PER_SEC(1);
+    timing = (WeaponRow *)&g_weapon_table_l00[g_seeker_weapon_index[0]].is_weapon;
+    angle = timing->shot_speed * PER_SEC(1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         vec_scale_to_length(velocity, g_camera_l00.matrix[0], angle);
     } else if (g_hero.item_near_wall == 1) {

@@ -11,12 +11,12 @@
  * effect_spawner_update.c, whose field-order tuning block it follows. */
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/hero.h"
 
 extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 extern float g_barlow_enemy_move_time __attribute__((sda));
 extern u8 g_barlow_enemy_data_block[8] __attribute__((sda));
 extern CameraSystem g_camera_l04;
-extern void MoveCtl_Init(void *);
 extern void gadgetron_hound_flag_group(void *);
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 

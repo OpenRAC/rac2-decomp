@@ -3,12 +3,12 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "game/camera.h"
 extern CameraSystem g_camera_l00 __attribute__((section(".data")));
 extern char D_L00_001BF220_1[],g_coll_hit_point_l00[];
 extern void *g_cam_collision_mask_alt_l00[] __attribute__((sda));
 extern float g_cam_collision_base_radius __attribute__((sda));
 extern float ProjectPointOntoSegment(void *,void *,void *,void *,float);
-extern void cam_compute_push_out(void *,void *,void *,void *,void *,float,float);
 /* Pushes a camera point out of nearby walls. It tries up to three times and returns 1 if the point had to move. */
 int cam_push_point_out_of_walls(char *obj,void *point,int index,float blend,float radius)
 {
@@ -17,7 +17,7 @@ int cam_push_point_out_of_walls(char *obj,void *point,int index,float blend,floa
     char *movement=base+352;
     char *state=base+496;
     char *origin;
-    char *global=*(char **)((u8 *)(char *)g_camera_l00.current + 112);
+    char *global=g_camera_l00.current->state_buf;
     float threshold;
     float distance, limit;
     int result=0;

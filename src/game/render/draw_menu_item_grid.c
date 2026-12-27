@@ -12,11 +12,8 @@ extern int g_menu_panel_fill_color __attribute__((sda));
 extern int g_play_frame_count;
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_game_flag_table[];
-extern unsigned int help_find_record_marker_by_class(unsigned int);
-extern void hud_draw_sprite_subpixel_no_color(int, int, int, int, int, int);
 
 extern MenuSystem g_menu_system;
-extern void menu_row_icon_draw(char *, short *, int, int, int, int);
 
 /* Draws a grid of item icons with a pulsing frame on the highlighted one. */
 int DrawMenuItemGrid(char *object)

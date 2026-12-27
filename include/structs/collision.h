@@ -5,6 +5,8 @@
 #include "structs/vector.h"
 #include "structs/moby.h"
 
+struct Moby;
+
 /* What the last collision test hit. rac1-decomp's record (GPL-3.0): RAC2 has the same one. */
 typedef struct CollisionHit {
     s32 mesh; /* 0x00: the triangles of the level */
@@ -15,7 +17,7 @@ typedef struct CollisionHit {
        ever hit */
     u32 flags;
     s32 next_message; /* 0x14: moby_hits is a ring, this one is used next */
-    s32 moby; /* 0x18: the moby hit, or 0; for func_L00_001F2BE8 the first of those it found */
+    struct Moby *moby; /* 0x18: the moby hit, or 0; for func_L00_001F2BE8 the first of those it found */
     /* 0x1C: above 0 a triangle was hit, of the level or of a moby: 0x1000 + its byte, which is its func_L00_001F3958, its
        sound class << 5 and the 0x80 of COLL_SKIPS_OPEN. Below 0 a shape of a moby was hit: minus the address of its
        CollisionShape. 0 nothing. func_L00_001F2BE8 always writes 0x3F, no ground type */

@@ -8,11 +8,11 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 #include "globals/scene_marker_state.h"
 
 extern s32 g_current_map_index MACRO_ADDR;
 extern ScenePlaybackState g_scene_playback_state_l10;
-extern void *part_spawn_shockwave_burst(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
 extern u8 g_scene_spark_table[];
 
 /* Per-frame effects for the level 10 story scene: marks some objects as always drawn,

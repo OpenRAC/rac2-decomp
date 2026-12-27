@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
@@ -30,7 +31,7 @@ static inline void MeshStorePoint(Vec3f *point, Vec4 *value)
 }
 /* Draws the four-sided glowing mesh that faces the camera, as eight flipped copies of two vertex
  * sets, fading with opacity. (PAL: 50 Hz timings) */
-void mesh_draw_four_signs_pal(unsigned char *object, float opacity)
+void mesh_draw_four_signs_pal(Moby *object, float opacity)
 {
     Vec4 transform[4];
     Vec3f positions[148];
@@ -41,13 +42,13 @@ void mesh_draw_four_signs_pal(unsigned char *object, float opacity)
     g_mesh_uv_scroll += ((g_mesh_uv_scroll_rate) * 1.2f);
     if (g_mesh_uv_scroll >= 7.0f) g_mesh_uv_scroll -= 7.0f;
     { u64 texture = GetEffectTextureDescriptor(g_mesh_effect_texture);
-      origin = object + 0x10;
+      origin = (unsigned char *)object->position;
       VU1_addGSregister(GS_REG_TEX0, texture); }
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
     VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
     VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
     font_queue_vu_state();
-    FastVecSub(transform,(Vec4 *)g_camera_l00.pos,origin);
+    FastVecSub(transform,g_camera_l00.pos,origin);
     vec_scale_to_length(transform,transform,1.0f);
     FastVecCross(&transform[1],transform,g_hero.gravity_dir);
     vec_scale_to_length(&transform[1],&transform[1],-1.0f);

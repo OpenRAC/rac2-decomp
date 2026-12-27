@@ -1,7 +1,7 @@
 /* Level 14: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-s32 g_debris_l14_model_ptr DATA_SECTION(D_L14_001AC790) = {
+s32 g_debris_model_ptr_l14 DATA_SECTION(D_L14_001AC790) = {
 #include "data_inc/D_L14_001AC790.inc"
 };
 
@@ -13,31 +13,31 @@ f32 g_tether_side_range DATA_SECTION(D_L14_001AF0A8) = {
 #include "data_inc/D_L14_001AF0A8.inc"
 };
 
-f32 g_tether_l14_max_angle DATA_SECTION(D_L14_001AF0AC) = {
+f32 g_tether_max_angle_l14 DATA_SECTION(D_L14_001AF0AC) = {
 #include "data_inc/D_L14_001AF0AC.inc"
 };
 
-f32 g_tether_l14_wave_spacing DATA_SECTION(D_L14_001AF0B0) = {
+f32 g_tether_wave_spacing_l14 DATA_SECTION(D_L14_001AF0B0) = {
 #include "data_inc/D_L14_001AF0B0.inc"
 };
 
-f32 g_tether_l14_wave_amp_start DATA_SECTION(D_L14_001AF0B4) = {
+f32 g_tether_wave_amp_start_l14 DATA_SECTION(D_L14_001AF0B4) = {
 #include "data_inc/D_L14_001AF0B4.inc"
 };
 
-f32 g_tether_l14_wave_amp_end DATA_SECTION(D_L14_001AF0B8) = {
+f32 g_tether_wave_amp_end_l14 DATA_SECTION(D_L14_001AF0B8) = {
 #include "data_inc/D_L14_001AF0B8.inc"
 };
 
-f32 g_tether_l14_wave_speed DATA_SECTION(D_L14_001AF0C0) = {
+f32 g_tether_wave_speed_l14 DATA_SECTION(D_L14_001AF0C0) = {
 #include "data_inc/D_L14_001AF0C0.inc"
 };
 
-f32 g_tether_l14_swirl_speed DATA_SECTION(D_L14_001AF0C8) = {
+f32 g_tether_swirl_speed_l14 DATA_SECTION(D_L14_001AF0C8) = {
 #include "data_inc/D_L14_001AF0C8.inc"
 };
 
-f32 g_tether_l14_swirl_spacing DATA_SECTION(D_L14_001AF0CC) = {
+f32 g_tether_swirl_spacing_l14 DATA_SECTION(D_L14_001AF0CC) = {
 #include "data_inc/D_L14_001AF0CC.inc"
 };
 
@@ -57,17 +57,17 @@ f32 g_tether_pulse_spacing DATA_SECTION(D_L14_001AF0E0) = {
 #include "data_inc/D_L14_001AF0E0.inc"
 };
 
-f32 g_tether_l14_jitter_min DATA_SECTION(D_L14_001AF0F4) = 0;
+f32 g_tether_jitter_min_l14 DATA_SECTION(D_L14_001AF0F4) = 0;
 
-f32 g_tether_l14_jitter_max DATA_SECTION(D_L14_001AF0F8) = {
+f32 g_tether_jitter_max_l14 DATA_SECTION(D_L14_001AF0F8) = {
 #include "data_inc/D_L14_001AF0F8.inc"
 };
 
-f32 g_tether_l14_vec_scale DATA_SECTION(D_L14_001AF138) = {
+f32 g_tether_vec_scale_l14 DATA_SECTION(D_L14_001AF138) = {
 #include "data_inc/D_L14_001AF138.inc"
 };
 
-f32 g_tether_l14_score_weight DATA_SECTION(D_L14_001AF13C) = {
+f32 g_tether_score_weight_l14 DATA_SECTION(D_L14_001AF13C) = {
 #include "data_inc/D_L14_001AF13C.inc"
 };
 
@@ -95,7 +95,7 @@ f32 g_swing_offset DATA_SECTION(D_L14_001AFF0C) = {
 #include "data_inc/D_L14_001AFF0C.inc"
 };
 
-f32 g_aim_l14_cone_angle DATA_SECTION(D_L14_001B01C0) = {
+f32 g_aim_cone_angle_l14 DATA_SECTION(D_L14_001B01C0) = {
 #include "data_inc/D_L14_001B01C0.inc"
 };
 
@@ -259,39 +259,39 @@ f32 g_lightning_vertical_spacing DATA_SECTION(D_L14_001B165C) = {
 #include "data_inc/D_L14_001B165C.inc"
 };
 
-s32 g_ribbon_l14_draw_param_a DATA_SECTION(D_L14_001B1660) = {
+s32 g_ribbon_draw_param_a_l14 DATA_SECTION(D_L14_001B1660) = {
 #include "data_inc/D_L14_001B1660.inc"
 };
 
-s32 g_ribbon_l14_draw_param_b DATA_SECTION(D_L14_001B1668) = {
+s32 g_ribbon_draw_param_b_l14 DATA_SECTION(D_L14_001B1668) = {
 #include "data_inc/D_L14_001B1668.inc"
 };
 
-f32 g_lightning_l14_noise_min DATA_SECTION(D_L14_001B1670) = 0;
+f32 g_lightning_noise_min_l14 DATA_SECTION(D_L14_001B1670) = 0;
 
-f32 g_lightning_l14_noise_max DATA_SECTION(D_L14_001B1674) = {
+f32 g_lightning_noise_max_l14 DATA_SECTION(D_L14_001B1674) = {
 #include "data_inc/D_L14_001B1674.inc"
 };
 
-f32 g_ribbon_l14_uv_scroll DATA_SECTION(D_L14_001B1678) = 0;
+f32 g_ribbon_uv_scroll_l14 DATA_SECTION(D_L14_001B1678) = 0;
 
 f32 g_ribbon_scroll_speed DATA_SECTION(D_L14_001B167C) = {
 #include "data_inc/D_L14_001B167C.inc"
 };
 
-s32 g_ribbon_l14_core_color DATA_SECTION(D_L14_001B1680) = {
+s32 g_ribbon_core_color_l14 DATA_SECTION(D_L14_001B1680) = {
 #include "data_inc/D_L14_001B1680.inc"
 };
 
-s32 g_ribbon_l14_halo_color DATA_SECTION(D_L14_001B1684) = {
+s32 g_ribbon_halo_color_l14 DATA_SECTION(D_L14_001B1684) = {
 #include "data_inc/D_L14_001B1684.inc"
 };
 
-f32 g_ribbon_l14_core_width DATA_SECTION(D_L14_001B1688) = {
+f32 g_ribbon_core_width_l14 DATA_SECTION(D_L14_001B1688) = {
 #include "data_inc/D_L14_001B1688.inc"
 };
 
-f32 g_ribbon_l14_halo_width DATA_SECTION(D_L14_001B168C) = {
+f32 g_ribbon_halo_width_l14 DATA_SECTION(D_L14_001B168C) = {
 #include "data_inc/D_L14_001B168C.inc"
 };
 
@@ -319,11 +319,11 @@ f32 g_ribbon_fade_rate DATA_SECTION(D_L14_001B16A4) = {
 #include "data_inc/D_L14_001B16A4.inc"
 };
 
-s32 g_ribbon_l14_core_texture DATA_SECTION(D_L14_001B16A8) = {
+s32 g_ribbon_core_texture_l14 DATA_SECTION(D_L14_001B16A8) = {
 #include "data_inc/D_L14_001B16A8.inc"
 };
 
-s32 g_ribbon_l14_halo_texture DATA_SECTION(D_L14_001B16AC) = {
+s32 g_ribbon_halo_texture_l14 DATA_SECTION(D_L14_001B16AC) = {
 #include "data_inc/D_L14_001B16AC.inc"
 };
 

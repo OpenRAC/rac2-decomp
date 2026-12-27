@@ -11,31 +11,31 @@ extern int widescreen_screen_update_pal(void *, int);
 extern int g_widescreen_screen_prompt_ids[2] __attribute__((sda));
 
 /* Sets up the on/off option page (PAL): its button prompt bar, three labels, spacing and position. */
-void widescreen_screen_init_pal(UiToggleScreen *object, UiPool *owner)
+void widescreen_screen_init_pal(UiToggleScreen *menu, UiPool *owner)
 {
     int *allocation;
-    UiPromptBar *child;
-    int first_text, second_text;
-    object->pool = owner;
+    UiPromptBar *prompt;
+    int textA, textB;
+    menu->pool = owner;
     if (owner) {
         allocation = ui_use_cell(16, pool_alloc_cell(owner));
-        object->position = allocation;
+        menu->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
         allocation[3] = 0;
         allocation[0] = 0;
     }
-    *object->position = 255.0f;
-    object->position[1] = 195.0f;
-    child = &object->prompts;
-    prompt_bar_init_pal(child, owner, g_widescreen_screen_prompt_ids);
-    first_text = GetLocalizedString(0x10FC);
-    second_text = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, first_text, second_text, GetLocalizedString(0xB60));
-    prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
-    prompt_bar_set_spacing_pal(child, 0.65f);
-    object->selected = 0;
-    widescreen_screen_update_pal(object, 0);
+    *menu->position = 255.0f;
+    menu->position[1] = 195.0f;
+    prompt = &menu->prompts;
+    prompt_bar_init_pal(prompt, owner, g_widescreen_screen_prompt_ids);
+    textA = GetLocalizedString(0x10FC);
+    textB = GetLocalizedString(0xB5F);
+    prompt_bar_set_texts_pal(prompt, textA, textB, GetLocalizedString(0xB60));
+    prompt_bar_set_text_offsets_pal(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
+    prompt_bar_set_spacing_pal(prompt, 0.65f);
+    menu->selected = 0;
+    widescreen_screen_update_pal(menu, 0);
 }
 
 extern int camera_screen_update_pal(void *, int);
@@ -43,31 +43,31 @@ extern int camera_screen_update_pal(void *, int);
 extern int g_child_params_a[2] __attribute__((sda));
 
 /* Sets up an option page with its own on/off prompt: its button prompt bar, three labels, spacing and position. */
-void camera_screen_init_pal(UiToggleScreen *object, UiPool *owner)
+void camera_screen_init_pal(UiToggleScreen *self, UiPool *owner)
 {
     int *allocation;
-    UiPromptBar *child;
+    UiPromptBar *prompt;
     int first_text, second_text;
-    object->pool = owner;
+    self->pool = owner;
     if (owner) {
         allocation = ui_use_cell(16, pool_alloc_cell(owner));
-        object->position = allocation;
+        self->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
         allocation[3] = 0;
         allocation[0] = 0;
     }
-    *object->position = 255.0f;
-    object->position[1] = 195.0f;
-    child = &object->prompts;
-    prompt_bar_init_pal(child, owner, g_child_params_a);
+    *self->position = 255.0f;
+    self->position[1] = 195.0f;
+    prompt = &self->prompts;
+    prompt_bar_init_pal(prompt, owner, g_child_params_a);
     first_text = GetLocalizedString(0xBA9);
     second_text = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, first_text, second_text, GetLocalizedString(0xB60));
-    prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
-    prompt_bar_set_spacing_pal(child, 0.65f);
-    object->selected = 0;
-    camera_screen_update_pal(object, 0);
+    prompt_bar_set_texts_pal(prompt, first_text, second_text, GetLocalizedString(0xB60));
+    prompt_bar_set_text_offsets_pal(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
+    prompt_bar_set_spacing_pal(prompt, 0.65f);
+    self->selected = 0;
+    camera_screen_update_pal(self, 0);
 }
 
 
@@ -76,31 +76,31 @@ extern int helpdesk_screen_update_pal(void *, int);
 extern int g_child_params_b[2] __attribute__((sda));
 
 /* Sets up a two-toggle option page: its button prompt bar, three labels, spacing and position. */
-void helpdesk_screen_init_pal(UiToggleScreen *object, UiPool *owner)
+void helpdesk_screen_init_pal(UiToggleScreen *self, UiPool *owner)
 {
     int *allocation;
-    UiPromptBar *child;
+    UiPromptBar *prompt;
     int first_text, second_text;
-    object->pool = owner;
+    self->pool = owner;
     if (owner) {
         allocation = ui_use_cell(16, pool_alloc_cell(owner));
-        object->position = allocation;
+        self->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
         allocation[3] = 0;
         allocation[0] = 0;
     }
-    *object->position = 255.0f;
-    object->position[1] = 195.0f;
-    child = &object->prompts;
-    prompt_bar_init_pal(child, owner, g_child_params_b);
+    *self->position = 255.0f;
+    self->position[1] = 195.0f;
+    prompt = &self->prompts;
+    prompt_bar_init_pal(prompt, owner, g_child_params_b);
     first_text = GetLocalizedString(0xBA4);
     second_text = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, first_text, second_text, GetLocalizedString(0xB60));
-    prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
-    prompt_bar_set_spacing_pal(child, 0.2f);
-    object->selected = 0;
-    helpdesk_screen_update_pal(object, 0);
+    prompt_bar_set_texts_pal(prompt, first_text, second_text, GetLocalizedString(0xB60));
+    prompt_bar_set_text_offsets_pal(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
+    prompt_bar_set_spacing_pal(prompt, 0.2f);
+    self->selected = 0;
+    helpdesk_screen_update_pal(self, 0);
 }
 
 
@@ -109,14 +109,14 @@ extern int subtitles_screen_update_pal(void *, int);
 extern int g_child_params_c[2] __attribute__((sda));
 
 /* Sets up a single-toggle option page: its button prompt bar, three labels, spacing and position. */
-void subtitles_screen_init_pal(UiToggleScreen *object, UiPool *owner)
+void subtitles_screen_init_pal(UiToggleScreen *object, UiPool *argument)
 {
     int *allocation;
     UiPromptBar *child;
-    int first_text, second_text;
-    object->pool = owner;
-    if (owner) {
-        allocation = ui_use_cell(16, pool_alloc_cell(owner));
+    int text, second;
+    object->pool = argument;
+    if (argument) {
+        allocation = ui_use_cell(16, pool_alloc_cell(argument));
         object->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
@@ -126,10 +126,10 @@ void subtitles_screen_init_pal(UiToggleScreen *object, UiPool *owner)
     *object->position = 255.0f;
     object->position[1] = 195.0f;
     child = &object->prompts;
-    prompt_bar_init_pal(child, owner, g_child_params_c);
-    first_text = GetLocalizedString(0xBAA);
-    second_text = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, first_text, second_text, GetLocalizedString(0xB60));
+    prompt_bar_init_pal(child, argument, g_child_params_c);
+    text = GetLocalizedString(0xBAA);
+    second = GetLocalizedString(0xB5F);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.3f);
     object->selected = 0;
@@ -142,14 +142,14 @@ extern int controls_screen_update_pal(void *, int);
 extern int g_child_params_d[2] __attribute__((sda));
 
 /* Sets up a two-toggle option page: its button prompt bar, three labels, spacing and position. */
-void controls_screen_init_pal(UiToggleScreen *object, UiPool *owner)
+void controls_screen_init_pal(UiToggleScreen *object, UiPool *argument)
 {
     int *allocation;
     UiPromptBar *child;
-    int first_text, second_text;
-    object->pool = owner;
-    if (owner) {
-        allocation = ui_use_cell(16, pool_alloc_cell(owner));
+    int text, second;
+    object->pool = argument;
+    if (argument) {
+        allocation = ui_use_cell(16, pool_alloc_cell(argument));
         object->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
@@ -159,10 +159,10 @@ void controls_screen_init_pal(UiToggleScreen *object, UiPool *owner)
     *object->position = 255.0f;
     object->position[1] = 195.0f;
     child = &object->prompts;
-    prompt_bar_init_pal(child, owner, g_child_params_d);
-    first_text = GetLocalizedString(0xB72);
-    second_text = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, first_text, second_text, GetLocalizedString(0xB60));
+    prompt_bar_init_pal(child, argument, g_child_params_d);
+    text = GetLocalizedString(0xB72);
+    second = GetLocalizedString(0xB5F);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.4f);
     object->selected = 0;
@@ -175,14 +175,14 @@ extern int vibration_screen_update_pal(void *, int);
 extern int g_child_params_e[2] __attribute__((sda));
 
 /* Sets up a single-toggle option page: its button prompt bar, three labels, spacing and position. */
-void vibration_screen_init_pal(UiToggleScreen *object, UiPool *owner)
+void vibration_screen_init_pal(UiToggleScreen *object, UiPool *argument)
 {
     int *allocation;
     UiPromptBar *child;
-    int first_text, second_text;
-    object->pool = owner;
-    if (owner) {
-        allocation = ui_use_cell(16, pool_alloc_cell(owner));
+    int text, second;
+    object->pool = argument;
+    if (argument) {
+        allocation = ui_use_cell(16, pool_alloc_cell(argument));
         object->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
@@ -192,10 +192,10 @@ void vibration_screen_init_pal(UiToggleScreen *object, UiPool *owner)
     *object->position = 255.0f;
     object->position[1] = 195.0f;
     child = &object->prompts;
-    prompt_bar_init_pal(child, owner, g_child_params_e);
-    first_text = GetLocalizedString(0xB72);
-    second_text = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, first_text, second_text, GetLocalizedString(0xB60));
+    prompt_bar_init_pal(child, argument, g_child_params_e);
+    text = GetLocalizedString(0xB72);
+    second = GetLocalizedString(0xB5F);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.3f);
     object->selected = 0;
@@ -208,14 +208,14 @@ extern int single_toggle_d_update_pal(void *, int);
 extern int g_child_params_f[2] __attribute__((sda));
 
 /* Sets up a single-toggle option page: its button prompt bar, three labels, spacing and position. */
-void single_toggle_d_init_pal(UiToggleScreen *object, UiPool *owner)
+void single_toggle_d_init_pal(UiToggleScreen *object, UiPool *argument)
 {
     int *allocation;
     UiPromptBar *child;
-    int first_text, second_text;
-    object->pool = owner;
-    if (owner) {
-        allocation = ui_use_cell(16, pool_alloc_cell(owner));
+    int text, second;
+    object->pool = argument;
+    if (argument) {
+        allocation = ui_use_cell(16, pool_alloc_cell(argument));
         object->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
@@ -225,10 +225,10 @@ void single_toggle_d_init_pal(UiToggleScreen *object, UiPool *owner)
     *object->position = 255.0f;
     object->position[1] = 195.0f;
     child = &object->prompts;
-    prompt_bar_init_pal(child, owner, g_child_params_f);
-    first_text = GetLocalizedString(0xB72);
-    second_text = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, first_text, second_text, GetLocalizedString(0xB60));
+    prompt_bar_init_pal(child, argument, g_child_params_f);
+    text = GetLocalizedString(0xB72);
+    second = GetLocalizedString(0xB5F);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.4f);
     object->selected = 0;
@@ -241,14 +241,14 @@ extern int single_toggle_e_update_pal(void *, int);
 extern int g_child_params_g[2] __attribute__((sda));
 
 /* Sets up a single-toggle option page: its button prompt bar, three labels, spacing and position. */
-void single_toggle_e_init_pal(UiToggleScreen *object, UiPool *owner)
+void single_toggle_e_init_pal(UiToggleScreen *object, UiPool *argument)
 {
     int *allocation;
     UiPromptBar *child;
-    int first_text, second_text;
-    object->pool = owner;
-    if (owner) {
-        allocation = ui_use_cell(16, pool_alloc_cell(owner));
+    int text, second;
+    object->pool = argument;
+    if (argument) {
+        allocation = ui_use_cell(16, pool_alloc_cell(argument));
         object->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
@@ -258,10 +258,10 @@ void single_toggle_e_init_pal(UiToggleScreen *object, UiPool *owner)
     *object->position = 255.0f;
     object->position[1] = 195.0f;
     child = &object->prompts;
-    prompt_bar_init_pal(child, owner, g_child_params_g);
-    first_text = GetLocalizedString(0xB72);
-    second_text = GetLocalizedString(0xB5F);
-    prompt_bar_set_texts_pal(child, first_text, second_text, GetLocalizedString(0xB60));
+    prompt_bar_init_pal(child, argument, g_child_params_g);
+    text = GetLocalizedString(0xB72);
+    second = GetLocalizedString(0xB5F);
+    prompt_bar_set_texts_pal(child, text, second, GetLocalizedString(0xB60));
     prompt_bar_set_text_offsets_pal(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_pal(child, 0.4f);
     object->selected = 0;

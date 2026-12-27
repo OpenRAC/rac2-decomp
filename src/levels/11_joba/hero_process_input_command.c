@@ -40,14 +40,14 @@ void hero_process_input_command(void)
     if (command == GROUND_SLIPPERY_NO_LEDGE) g_hero.on_slip_ground = 1;
     if (g_hero.on_burning_ground) {
         if (active && g_hero.vehicle_mode == HERO_AS_CLANK && g_hero.state.current != HERO_STATE_CLANK_BURN_DEATH) {
-            hero_l11_set_move_state(HERO_STATE_CLANK_BURN_DEATH,1); return;
+            hero_set_move_state_l11(HERO_STATE_CLANK_BURN_DEATH,1); return;
         }
         if (g_hero.on_burning_ground && active &&
             (g_hero.state.current != HERO_STATE_BURN_JUMP || g_hero.past_jump_apex)) {
-            if (g_hero.health.hp) { hero_l11_set_move_state(HERO_STATE_BURN_JUMP,1); return; }
-            if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l11) { hero_l11_set_move_state(HERO_STATE_ELECTRIC_DEATH,1); return; }
-            if (*(int *)(((u8 *)g_hero.moby->pclass) + 0x1f0)) { hero_l11_set_move_state(HERO_STATE_BURN_DEATH,1); return; }
-            hero_l11_set_move_state(HERO_STATE_DYING,1); return;
+            if (g_hero.health.hp) { hero_set_move_state_l11(HERO_STATE_BURN_JUMP,1); return; }
+            if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l11) { hero_set_move_state_l11(HERO_STATE_ELECTRIC_DEATH,1); return; }
+            if (*(int *)(((u8 *)g_hero.moby->pclass) + 0x1f0)) { hero_set_move_state_l11(HERO_STATE_BURN_DEATH,1); return; }
+            hero_set_move_state_l11(HERO_STATE_DYING,1); return;
         }
     }
     if (g_hero.on_quicksand && g_hero.state.current != HERO_STATE_QUICKSAND_STUCK && g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&
@@ -55,16 +55,16 @@ void hero_process_input_command(void)
         g_hero.sink_surface_z-g_hero.motion.pos[2] > 0.0f &&
         (g_hero.state.current != HERO_STATE_QUICKSAND_JUMP || g_hero.past_jump_apex) &&
         (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
-        if (!g_hero.health.hp) { hero_l11_set_move_state(HERO_STATE_DEADLY_GROUND_SINK,1); return; }
-        hero_l11_set_move_state(HERO_STATE_QUICKSAND_STUCK,1); return;
+        if (!g_hero.health.hp) { hero_set_move_state_l11(HERO_STATE_DEADLY_GROUND_SINK,1); return; }
+        hero_set_move_state_l11(HERO_STATE_QUICKSAND_STUCK,1); return;
     }
     if (!g_hero.on_deadly_ground || g_hero.state.current == HERO_STATE_DEADLY_GROUND_SINK || g_hero.state.current == HERO_STATE_FATAL_FALL) return;
     if (!(math_fabs(g_hero.sink_surface_z-(g_hero.motion.pos[2]+0.25f)) < 1.0f)) return;
     if (!(g_hero.sink_surface_z-g_hero.motion.pos[2] > 0.0f)) return;
     if (!(g_hero.motion.displacement[2] < 0.0f) && g_hero.state.current != HERO_STATE_CHARGE_BOOTS) return;
     if (g_current_map_index == LEVEL_BOLDAN) {
-        hero_l11_set_move_state(HERO_STATE_FATAL_FALL, 1);
+        hero_set_move_state_l11(HERO_STATE_FATAL_FALL, 1);
         return;
     }
-    hero_l11_set_move_state(HERO_STATE_DEADLY_GROUND_SINK, 1);
+    hero_set_move_state_l11(HERO_STATE_DEADLY_GROUND_SINK, 1);
 }

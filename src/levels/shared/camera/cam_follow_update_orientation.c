@@ -40,7 +40,7 @@ void cam_follow_update_orientation(int reposition)
     FollowCameraState *state = object->state_buf;
     FollowCameraOrbit *movement = &state->orbit;
     FollowCameraTarget *transform = &state->target;
-    char *position;
+    float *position;
     char *target;
     float length;
     if (reposition) {
@@ -68,9 +68,9 @@ void cam_follow_update_orientation(int reposition)
     position = object->pos;
     {
         float *previous = object->prev_pos;
-        previous[0] = *(float *)position;
-        previous[1] = *(float *)(position + 4);
-        previous[2] = *(float *)(position + 8);
+        previous[0] = position[0];
+        previous[1] = position[1];
+        previous[2] = position[2];
     }
     qcopy(&scratch.up, g_camera_l00.follow.up_target);
     vec_scale_to_length(&scratch.scaled, &scratch.up, transform->look_height);

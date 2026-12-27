@@ -16,7 +16,7 @@ extern u8 g_moby_group_flags[];
 extern u8 g_str_linked_group_debug_a[],g_str_linked_group_debug_b[],g_str_linked_group_debug_c[];
 extern void STUB_printf(void *,...);
 extern void coll_hit_mobys_inside_box_copy(void *,void *);
-typedef struct {int index;short uid;signed char state;u8 pad;} Link;
+typedef struct {int index;short uid;signed char state;u8 pad;} LinkedMobyGroupLink;
 /* Counts the linked objects that are still alive, copies position and turn from its
    target, and removes itself when it is finished (moby class 4869). */
 void linked_moby_group_update(Moby *obj)
@@ -25,7 +25,7 @@ void linked_moby_group_update(Moby *obj)
     Moby *target=0;
     Moby *other;
     SmolgLinkedMobyVars *vars=obj->pvars;
-    Link *links=(Link *)vars->links,*link;
+    LinkedMobyGroupLink *links=(LinkedMobyGroupLink *)vars->links,*link;
     if(vars->linked_moby!=-1) target=&g_moby_pool_start_l17[vars->linked_moby];
     if (obj->mission == MISSION_NONE || !(g_moby_group_flags[obj->mission+g_current_map_index*16]&0x80)) {
         if(obj->state!=0) {

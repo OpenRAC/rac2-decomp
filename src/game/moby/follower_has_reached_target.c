@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/flight_motion.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -54,7 +55,7 @@ extern ListOverridePair g_object_override_pairs[];
 
 /* Picks a float threshold (1.0 or 8.0) from a callee status code, compares a probed float against it, and returns a boolean that also latches a trailing probe. */
 /* Checks if the follower has reached its target (closer than 1.0, or 8.0 in state 2) and is not dying; returns 1 if so. */
-int follower_has_reached_target(int *owner)
+int follower_has_reached_target(Moby *owner)
 {
     int result = 0;
     FlightMotion *vars = moby_get_motion_data(owner);
@@ -63,11 +64,11 @@ int follower_has_reached_target(int *owner)
     if (follower_get_state(owner) == 2)
         threshold = 8.0f;
 
-    if ((int)vars != 0) {
-        if (fast_vec_dist((char *)owner + 0x10, vars->goal) < threshold)
+    if (vars != 0) {
+        if (fast_vec_dist(owner->position, vars->goal) < threshold)
             result = follower_get_state(owner) != 8;
 
-        result = fast_dec_word_timer((char *)&vars->state_timer) != 0 ? 1 : result;
+        result = fast_dec_word_timer(&vars->state_timer) != 0 ? 1 : result;
     }
 
     return result;

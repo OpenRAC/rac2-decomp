@@ -9,21 +9,18 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "game/hero.h"
+#include "game/particles.h"
 
-
-extern void effect_init_moby_state(void *);
-extern void moby_recenter_group_vertices(void *);
-extern void math_refresh_random_vector_table(void);
-extern void rope_update_strand_points(u8 *);
 typedef void (*EffectDrawCallback)(void *);
 
-extern void ref_L03_0038A6D8_00(void *);
+extern void gfx_draw_beam_segment_pairs_any(void *);
 extern u8 *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern unsigned short g_timed_effect_id;
 
 /* Updates a moby (class 2832) that cycles through three timed states, draws its effect, and blows up with a sound when destroyed. */
 void timed_state_effect_update(Moby *object) {
-    TimedEffectVars *state = object->pvars;
+    TimedEffectVars *state = (TimedEffectVars *)object->pvars;
     union { VecQuad quad; float values[4]; } position;
     int handle;
     switch (object->state) {
@@ -32,7 +29,7 @@ void timed_state_effect_update(Moby *object) {
         if (state->pool_index != -1 && state->unk_14)
             route_set_node_enabled_flag(state->pool_index, object->position, 0);
         effect_init_moby_state(object);
-        if ((*(unsigned long long *)((unsigned char *)state + 0x38) & 0x1100000000ULL) == 0x1100000000ULL)
+        if ((*(unsigned long long *)&state->count & 0x1100000000ULL) == 0x1100000000ULL)
             moby_recenter_group_vertices(object);
         moby_set_state(object, 1, -1);
         break;
@@ -61,7 +58,7 @@ void timed_state_effect_update(Moby *object) {
         if (!(state->flags & 0x40))
             math_refresh_random_vector_table();
         rope_update_strand_points(object);
-        gfx_add_draw_callback_third(ref_L03_0038A6D8_00, object);
+        gfx_add_draw_callback_third(gfx_draw_beam_segment_pairs_any, object);
     }
     if (flag_is_third_pending_set(object)) {
         position.quad = 0;
@@ -71,7 +68,7 @@ void timed_state_effect_update(Moby *object) {
         if (state->pool_index != -1 && state->unk_14)
             route_set_node_enabled_flag(state->pool_index, object->position, 1);
         g_timed_effect_id = 0xFFFF;
-        handle = *(int *)((unsigned char *)state + 0xD8);
+        handle = *(int *)&state->handle;
         if (handle != -1) {
             if ((u8 *)g_sound_state.voices[handle].moby == object && g_sound_state.voices[handle].state)
                 snd_stop_voice(handle);

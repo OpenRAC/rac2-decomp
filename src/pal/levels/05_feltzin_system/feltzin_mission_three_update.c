@@ -15,7 +15,7 @@ extern s32 g_level_frame_count_l05;
 extern Cuboid *g_spheres_l05;
 
 /* Third Feltzin mission: on the first frame starts the challenge and spawns the listed objects, then pays the reward once the mission is complete. */
-void feltzin_mission_three_update_pal(u8 *actor) {
+void feltzin_mission_three_update_pal(u8 *moby) {
     s32 remaining;
     s32 object_count;
     u8 **objects;
@@ -42,5 +42,5 @@ void feltzin_mission_three_update_pal(u8 *actor) {
         }
     }
     if (g_level_challenge_state_l05.objectives == 0 && g_level_frame_count_l05 >= 6)
-        feltzin_mission_reward_update_pal(actor, 2);
+        feltzin_mission_reward_update_pal(moby, 2);
 }

@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/render.h"
-/* smasher_robot_update_pal, the PAL copy of smasher_robot_update: the same C, where rename smasher_robot_update_aim_and_init becomes smasher_robot_update_aim_and_init_pal; rename anim_start_blended becomes anim_start_blended_pal; rename moby_aim_at_target_offset becomes moby_aim_at_target_offset_pal; rename moby_l01_turn_toward_target becomes moby_l01_turn_toward_target_pal; rename moby_step_at_own_position_factor becomes moby_step_at_own_position_factor_pal; rename enemy_aim_at_group_entity_in_cone_b becomes enemy_aim_at_group_entity_in_cone_b_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal; rename coll_update_controller becomes coll_update_controller_pal; rename moby_step_controller becomes moby_step_controller_pal; rename coll_check_move_to_point becomes coll_check_move_to_point_pal; rename moby_set_anim_type_three becomes moby_set_anim_type_three_pal; rename smasher_robot_deactivate becomes smasher_robot_deactivate_pal. */
+/* smasher_robot_update_pal, the PAL copy of smasher_robot_update: the same C, where rename smasher_robot_update_aim_and_init becomes smasher_robot_update_aim_and_init_pal; rename anim_start_blended becomes anim_start_blended_pal; rename moby_aim_at_target_offset becomes moby_aim_at_target_offset_pal; rename moby_turn_toward_target_l01 becomes moby_turn_toward_target_l01_pal; rename moby_step_at_own_position_factor becomes moby_step_at_own_position_factor_pal; rename enemy_aim_at_group_entity_in_cone_b becomes enemy_aim_at_group_entity_in_cone_b_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal; rename coll_update_controller becomes coll_update_controller_pal; rename moby_step_controller becomes moby_step_controller_pal; rename coll_check_move_to_point becomes coll_check_move_to_point_pal; rename moby_set_anim_type_three becomes moby_set_anim_type_three_pal; rename smasher_robot_deactivate becomes smasher_robot_deactivate_pal. */
 #include "pvars/smasher_robot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,7 +19,7 @@ extern char *arena_get_center_point(int);
 extern int arena_is_point_in_polygon(int, void *);
 extern void smasher_robot_pick_wander_point(char *, void *);
 extern void smasher_robot_start_turn_around(char *);
-extern int moby_l01_turn_toward_target_pal(char *, void *);
+extern int moby_turn_toward_target_l01_pal(char *, void *);
 extern void moby_aim_at_target_offset_pal(char *, void *);
 extern int moby_step_at_own_position_factor_pal(char *, float);
 extern int moby_step_controller_pal(char *, void *, float);
@@ -60,7 +60,7 @@ void smasher_robot_update_pal(Moby *object)
             } else if (object->next_seq != 3) anim_start_blended_pal(object, 3, 0, 8);
         }
     }
-    if (state->target_moby) vec_copy(target, (((char *)state->target_moby) + 0x10));
+    if (state->target_moby) vec_copy(target, (state->target_moby->position));
     else vec_copy(target, &g_hero.motion);
     if (state->can_turn) {
         FastVecSub(direction, target, object->position);
@@ -101,7 +101,7 @@ void smasher_robot_update_pal(Moby *object)
         waypoint = ((char *)state->goal);
         if (object->command == 0 && vec_distance_xy(position, waypoint) < 0.5f) object->command = 1;
         else if (state->can_turn) moby_aim_at_target_offset_pal(object,waypoint);
-        else moby_l01_turn_toward_target_pal(object,waypoint);
+        else moby_turn_toward_target_l01_pal(object,waypoint);
     }
     switch (object->state) {
     case 3:
@@ -115,7 +115,7 @@ void smasher_robot_update_pal(Moby *object)
             object->command = 1;
         } else if (object->command == 1) {
             if (arena_is_point_in_polygon((int)object->parent,position)) moby_set_state(object,4,2);
-            moby_l01_turn_toward_target_pal(object,arena_get_center_point((int)object->parent));
+            moby_turn_toward_target_l01_pal(object,arena_get_center_point((int)object->parent));
         }
         break;
     case 5:

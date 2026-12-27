@@ -20,6 +20,7 @@
 #include "structs/pad.h"
 #include "enums/item_id.h"
 #include "structs/moby_blocks.h"
+#include "game/render.h"
 typedef struct {
     Moby *target;
     int lockTimer;
@@ -47,9 +48,8 @@ extern Moby *g_nearby_mobys_l00[];
 extern CollisionHit g_collision_hit_l00;
 extern WeaponRow g_weapon_table_alt[];
 extern u8 g_megarocket_rumble_waves[];
-extern s32 hero_l00_set_move_state_pal(int, int);
+extern s32 hero_set_move_state_l00_pal(int, int);
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
-extern void ref_L00_0040F6A0_00(void (*)(Moby *), Moby *);
 extern void charge_draw_glow_sprites_pal(Moby *);
 extern void *part_spawn_cloud_pal(void *, void *, int, int, unsigned int, int, float, float, float, float, float);
 extern int object_value_to_grade_pal(Moby *);
@@ -86,7 +86,7 @@ void megarocket_cannon_update_pal(Moby *moby)
         vars->chargeSound = -1;
     }
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     matrix_mul_vec3(&nozzle, &g_megarocket_nozzle_offset, moby->rot_rows);
     FastVecAdd(&nozzle, &nozzle, moby->position);
     if (g_hero.lock_target != 0)
@@ -177,7 +177,7 @@ void megarocket_cannon_update_pal(Moby *moby)
         vars->charge++;
         if (slot->voice.moby != moby || !slot->voice.state)
             vars->chargeSound = PlayMobySound(6, 4, moby);
-        ref_L00_0040F6A0_00(charge_draw_glow_sprites_pal, moby);
+        gfx_register_overlay_draw_callback(charge_draw_glow_sprites_pal, moby);
         level = g_item_ammo_counts[g_hero.items[0].item_id];
         if (level >= 5)
             level = 4;

@@ -7,15 +7,13 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "vector_math.h"
 
-
-extern void FastVecAdd(void *,void *,void *),FastVecScale(void *,void *,float),vec_random_direction(float *,float,float);
 extern intFastDecTimer(void *),math_random_int_below(int);
-extern float math_random_float_range(float,float);
 extern Vec4 g_zero_vector_l03 __attribute__((sda));
 extern CollisionHit g_collision_hit_l03;
 /* Moves a fired shot, leaves sparkles behind it, and removes it when it hits something or runs out of time. */
-void spark_l03_shot_update(Moby *moby) {
+void spark_shot_update_l03(Moby *moby) {
  float next[4],matrix[12],pos[4],step[4],particle[4];
  SparkShotVars *vars=moby->pvars;int i,color;float size;
  switch(moby->state) {
@@ -25,7 +23,7 @@ void spark_l03_shot_update(Moby *moby) {
  make_hit_descriptor(matrix,moby,0x10001,&g_zero_vector_l03,(float)vars->damage);
  if(CollLine(moby->position,next,0,vars->owner,matrix)){
  moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);
- part_l00_spawn_spark_burst_3((unsigned char *)g_collision_hit_l03.point.i,10,1);
+ part_spawn_spark_burst_3_l00((unsigned char *)g_collision_hit_l03.point.i,10,1);
  } else if(FastDecTimer(&vars->timer)){
  moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);
  } else {

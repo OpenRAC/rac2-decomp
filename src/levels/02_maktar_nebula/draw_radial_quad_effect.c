@@ -4,7 +4,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawRadialQuadEffectVars {
@@ -13,16 +13,12 @@ typedef struct DrawRadialQuadEffectVars {
     /* 0xE0 */ f32 unk_E0;
 } DrawRadialQuadEffectVars;
 
-
 extern void *arena_get_camera_point(char *);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void draw_world_quad(void *, int, int);
-extern void gfx_draw_aimed_effect_packet(void *, int, float, int, float, int, int);
 extern CameraSystem g_camera_l02;
 extern float g_spark_quad_uv_v_table[];
 extern float g_spark_alpha_max[];
 extern int g_spark_base_color __attribute__((sda));
-extern int g_spark_l02_quad_color __attribute__((sda));
+extern int g_spark_quad_color_l02 __attribute__((sda));
 extern int g_spark_inner_effect_param __attribute__((sda));
 extern int g_spark_outer_effect_param __attribute__((sda));
 extern int g_spark_segment_count __attribute__((sda));
@@ -34,8 +30,8 @@ extern float g_spark_outer_radius __attribute__((sda));
 extern float g_spark_inner_normal_length __attribute__((sda));
 extern float g_spark_outer_normal_length __attribute__((sda));
 extern float g_spark_center_drop __attribute__((sda));
-extern float g_spark_l02_size_min __attribute__((sda));
-extern float g_spark_l02_size_max __attribute__((sda));
+extern float g_spark_size_min_l02 __attribute__((sda));
+extern float g_spark_size_max_l02 __attribute__((sda));
 extern float g_spark_quad_uv_table[] SDATA(D_L02_001B1488);
 /* Draws two passes of each radial strip and two facing quads at its inner end.
    UVs scroll over time while the complete set rotates. */
@@ -94,9 +90,9 @@ void DrawRadialQuadEffect(Moby *actor) {
         FastVecAdd(temp, outer, no);
         vec_copy(quad.v[3], (temp));
         gfx_init_quad_packet_state(&quad, 0x2B, 1, 0x80);
-        quad.color[0]=quad.color[1]=quad.color[2]=quad.color[3]=g_spark_l02_quad_color;
+        quad.color[0]=quad.color[1]=quad.color[2]=quad.color[3]=g_spark_quad_color_l02;
         draw_world_quad(&quad, 0, 0);
-        size=math_random_float_range(g_spark_l02_size_min, g_spark_l02_size_max);
+        size=math_random_float_range(g_spark_size_min_l02, g_spark_size_max_l02);
         halfSize=size*0.5f;
         kind=math_random_int_range(0x50, 0x60);
         alpha=math_random_angle();

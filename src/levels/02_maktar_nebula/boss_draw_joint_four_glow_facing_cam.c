@@ -43,7 +43,7 @@ void boss_draw_joint_four_glow_facing_cam(Moby *moby) {
     if (g_boss_four_glow_cam_threshold < alignment) {
         color = vars->glow_color;
         alignment = alignment * alignment;
-        gfx_l00_draw_billboard_quad(jointPos, (color & 0xFFFFFF) | ((int)(alignment * (float)(int)(color >> 24)) << 24),
+        gfx_draw_billboard_quad_l00(jointPos, (color & 0xFFFFFF) | ((int)(alignment * (float)(int)(color >> 24)) << 24),
                           g_boss_four_glow_cam_size_b, g_boss_four_glow_cam_size_a);
     }
 }

@@ -32,73 +32,73 @@ extern f32 moby_update_aim_target_strength_pal(void *, void *);
    copy of the 0.2 limit holds one ulp more than 0.2f. */
 void swamp_monster_apply_damage_pal(Moby *moby)
 {
-    SwampMonsterEyeVars *vars = moby->pvars;
+    SwampMonsterEyeVars *state = moby->pvars;
     Impact *owned_effect;
-    Impact *target_effect;
-    Moby *entity;
-    TargetInfo *record;
-    u16 *group_entry;
-    f32 strength;
-    f32 push_speed;
-    s32 effect_value;
-    u16 cls;
+    Impact *hit_source;
+    Moby *group_member;
+    TargetInfo *hit_record;
+    u16 *member_list;
+    f32 damage;
+    f32 push_strength;
+    s32 hit_duration;
+    u16 class_id;
 
-    if (moby->behavior >= 5 && moby->behavior <= 6 && 0.0f < vars->info.health) {
+    if (moby->behavior >= 5 && moby->behavior <= 6 && 0.0f < state->info.health) {
         owned_effect = moby_get_hit(moby, 0x10000, 0);
-        target_effect = owned_effect;
-        if (vars->info.hit_timer >= 1)
-            target_effect = 0;
-        strength = moby_update_aim_target_strength_pal(moby, target_effect);
-        if (target_effect != 0 && 0.0f < strength) {
-            if (moby->group != MOBY_NO_GROUP && vars->first_arm != -1) {
-                cls = *(u16 *)((u8 *)target_effect->source + 0xAA);
-                effect_value = (cls == 0xCE4 || cls == 0xCE5) ? 50 : 0;
-                for (group_entry = g_moby_group_lists_l01[moby->group];
-                     moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l01[0] && group_entry != 0 &&
-                     ((group_entry != 0 && (short)group_entry[-1] >= 0) || group_entry == g_moby_group_lists_l01[moby->group]);
-                     group_entry++) {
-                    entity = D_L01_001B255C_sda[0] + ((*group_entry & 0x7FFF) << 8);
-                    if (entity == 0)
+        hit_source = owned_effect;
+        if (state->info.hit_timer >= 1)
+            hit_source = 0;
+        damage = moby_update_aim_target_strength_pal(moby, hit_source);
+        if (hit_source != 0 && 0.0f < damage) {
+            if (moby->group != MOBY_NO_GROUP && state->first_arm != -1) {
+                class_id = hit_source->source->oclass;
+                hit_duration = (class_id == 0xCE4 || class_id == 0xCE5) ? 50 : 0;
+                for (member_list = g_moby_group_lists_l01[moby->group];
+                     moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l01[0] && member_list != 0 &&
+                     ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_moby_group_lists_l01[moby->group]);
+                     member_list++) {
+                    group_member = D_L01_001B255C_sda[0] + ((*member_list & 0x7FFF) << 8);
+                    if (group_member == 0)
                         break;
-                    record = moby_get_target_info(entity);
-                    if (record != 0) {
-                        record->hit_timer = effect_value;
-                        record->health = record->health - strength;
-                        record->hit_kind = vars->info.hit_kind;
-                        *(s32 *)&record->attacker = vars->info.attacker;
-                        record->attack_time = vars->info.attack_time;
+                    hit_record = moby_get_target_info(group_member);
+                    if (hit_record != 0) {
+                        hit_record->hit_timer = hit_duration;
+                        hit_record->health = hit_record->health - damage;
+                        hit_record->hit_kind = state->info.hit_kind;
+                        *(s32 *)&hit_record->attacker = state->info.attacker;
+                        hit_record->attack_time = state->info.attack_time;
                     }
-                    entity->hit_slot = MOBY_NO_HIT;
+                    group_member->hit_slot = MOBY_NO_HIT;
                 }
             } else {
-                vars->info.health = vars->info.health - strength;
+                state->info.health = state->info.health - damage;
             }
         }
         moby->hit_slot = MOBY_NO_HIT;
-        if (vars->info.health < 0.0f) {
-            if (vars->linked_index != -1)
-                DeleteMoby(D_L01_001B255C_sda[0] + (vars->linked_index << 8));
-            vars->linked_index = -1;
+        if (state->info.health < 0.0f) {
+            if (state->linked_index != -1)
+                DeleteMoby(D_L01_001B255C_sda[0] + (state->linked_index << 8));
+            state->linked_index = -1;
             if (moby->next_seq != 5)
                 anim_start_blended_pal(moby, 5, 0, 10);
-            vars->info.health = 0.0f;
+            state->info.health = 0.0f;
             moby_set_state(moby, 0, 6);
             moby->flags = moby->flags & ~MOBY_IS_TARGET;
         } else {
-            if (1.0f <= strength) {
-                vars->has_goal = 0xC8;
+            if (1.0f <= damage) {
+                state->has_goal = 0xC8;
                 if (moby->next_seq != 4)
                     anim_start_blended_pal(moby, 4, 0, 3);
                 moby->flags = moby->flags & ~MOBY_IS_TARGET;
                 moby_set_state(moby, 0, 6);
             }
-            if (0.1f < strength) {
-                FastVecSub(vars->push, moby->position, g_hero.motion.pos);
-                push_speed = (strength + strength + 3.0f) * PAL_SPEED(PER_SEC(1));
-                if (0.24000001f < push_speed)
-                    push_speed = 0.24000001f;
-                vec_scale_to_length(vars->push, vars->push, push_speed);
-                vars->unk_98 = 0;
+            if (0.1f < damage) {
+                FastVecSub(state->push, moby->position, g_hero.motion.pos);
+                push_strength = (damage + damage + 3.0f) * PAL_SPEED(PER_SEC(1));
+                if (0.24000001f < push_strength)
+                    push_strength = 0.24000001f;
+                vec_scale_to_length(state->push, state->push, push_strength);
+                state->unk_98 = 0;
             }
         }
     } else {
@@ -106,5 +106,5 @@ void swamp_monster_apply_damage_pal(Moby *moby)
     }
     swamp_monster_sync_linked_parts_health(moby);
     if (moby->behavior >= 5 && moby->behavior <= 6)
-        hud_start_overlay(1, 0, vars->info.health / IntToFloat(vars->info.max_health));
+        hud_start_overlay(1, 0, state->info.health / IntToFloat(state->info.max_health));
 }

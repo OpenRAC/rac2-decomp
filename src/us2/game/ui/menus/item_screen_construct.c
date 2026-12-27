@@ -7,27 +7,24 @@
 #include "game/text.h"
 #include "globals/grid_menu_cursor_cells.h"
 
-extern void *F449e2f67_FUN_003361A8(char *menu);
-extern char *F449e2f67_FUN_00336968(char *menu);
-extern void *F449e2f67_FUN_003366D0(char *menu);
 
 /* Sets up the fourteen parts of the grid menu before they are filled in (USA v2.00 copy). */
 char *item_screen_construct_us2(UiItemScreen *menu)
 {
-    F449e2f67_FUN_003361A8(&menu->back);
-    F449e2f67_FUN_003361A8(&menu->inner);
-    F449e2f67_FUN_003361A8(&menu->frame);
-    F449e2f67_FUN_003361A8(&menu->border);
-    F449e2f67_FUN_003361A8(&menu->cursor);
-    F449e2f67_FUN_003361A8(&menu->cursor_frame);
-    F449e2f67_FUN_00336968(&menu->title);
-    F449e2f67_FUN_00336968(&menu->name_label);
-    F449e2f67_FUN_003366D0(&menu->icon);
-    F449e2f67_FUN_00336968(&menu->hint);
-    F449e2f67_FUN_00336968(&menu->status);
-    F449e2f67_FUN_00336968(menu->counters);
-    F449e2f67_FUN_00336968(&menu->counters[1]);
-    F449e2f67_FUN_00336968(&menu->counters[2]);
+    sprite_construct(&menu->back);
+    sprite_construct(&menu->inner);
+    sprite_construct(&menu->frame);
+    sprite_construct(&menu->border);
+    sprite_construct(&menu->cursor);
+    sprite_construct(&menu->cursor_frame);
+    label_construct(&menu->title);
+    label_construct(&menu->name_label);
+    icon_construct(&menu->icon);
+    label_construct(&menu->hint);
+    label_construct(&menu->status);
+    label_construct(menu->counters);
+    label_construct(&menu->counters[1]);
+    label_construct(&menu->counters[2]);
     return menu;
 }
 
@@ -47,16 +44,16 @@ extern UiState *g_ui[] __attribute__((sda));
    picks the first cell (USA v2.00 copy). */
 void item_screen_init_us2(UiItemScreen *self, UiPool *owner)
 {
-    int *buf;
+    int *allocation;
 
     self->pool = owner;
     if (owner) {
-        buf = ui_use_cell(16, pool_alloc_cell(owner));
-        self->position = buf;
-        buf[1] = 0;
-        buf[2] = 0;
-        buf[3] = 0;
-        buf[0] = 0;
+        allocation = ui_use_cell(16, pool_alloc_cell(owner));
+        self->position = allocation;
+        allocation[1] = 0;
+        allocation[2] = 0;
+        allocation[3] = 0;
+        allocation[0] = 0;
     }
     self->enabled = 1;
     self->position[0] = 250.0f;

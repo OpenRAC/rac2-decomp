@@ -69,7 +69,7 @@ void chainblade_update(Moby *self)
 
     g_chainblade_angle_step=(PI / 4);
     chainblade_handle_hits(self);
-    qcopy(target, (((ChainbladeVars *)state)->target)+0x10);
+    qcopy(target, ((ChainbladeVars *)state)->target->position);
     distance=vec_distance_xy(self->position,target);
     yaw=fast_arc_tan(target[0]-self->position[0],target[1]-self->position[1]);
     frame=moby_get_anim_value(self);
@@ -140,7 +140,7 @@ void chainblade_update(Moby *self)
         if (flag_set_first_pending(self) && self->next_seq!=1) anim_start_blended(self,1,0,10);
         if (!math_random_int_below(400)) chainblade_pick_idle_anim(self,-1);
         if (vec_distance_squared_xy(target,arenaPosition)<529.0f)
-            moby_l01_turn_toward_target(self,target);
+            moby_turn_toward_target_l01(self,target);
         else chainblade_pick_idle_anim(self,1);
         if ((self->seq==1 && frame>1.0f && frame<3.0f) || (frame>16.0f && frame<18.0f)) {
             EFFECT->shake[0].amplitude=0.05f; EFFECT->shake[0].frames=25; EFFECT->shake[0].frames_max=0;

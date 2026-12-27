@@ -10,16 +10,16 @@
 #include "pvars/debris_piece2.h"
 #include "structs/moby.h"
 
-extern void part_l00_spawn_explosion_burst_pal(void *, void *, float, float, int);
+extern void part_spawn_explosion_burst_l00_pal(void *, void *, float, float, int);
 extern char *SpawnExplosion_pal(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
 extern int coll_test_point(void *, int, float, void *);
 extern CollisionHit g_collision_hit_l04;
 extern void racer_draw_trail_pal(void *);
 
 /* Updates a debris piece: counts down its life, spins and falls, bounces off surfaces, then explodes or fades out and removes itself (PAL: 50 Hz timings). */
-void debris_l04_piece_update_pal(Moby *moby)
+void debris_piece_update_l04_pal(Moby *moby)
 {
-    float old_point[4];
+    float oldpoint[4];
     float rot[12];
     float point[4];
     float delta[4];
@@ -41,9 +41,9 @@ void debris_l04_piece_update_pal(Moby *moby)
         if (vars->flags & 4) gfx_add_draw_callback_third(racer_draw_trail_pal, moby);
         break;
     case 2:
-        matrix_mul_vec3(old_point, vars->probe_offset, moby->rot_rows);
-        FastVecAdd(old_point, old_point, moby->position);
-        if (vars->flags & 2) part_l00_spawn_explosion_burst_pal(moby, old_point, 0.3f, 10.0f, -1);
+        matrix_mul_vec3(oldpoint, vars->probe_offset, moby->rot_rows);
+        FastVecAdd(oldpoint, oldpoint, moby->position);
+        if (vars->flags & 2) part_spawn_explosion_burst_l00_pal(moby, oldpoint, 0.3f, 10.0f, -1);
         else SpawnExplosion_pal(moby->position, 0.5f, 0.0f, 0, 25, 20, 20, 20, 45, 0, 0, 0, 0, 0);
         goto destroy;
     case 3:
@@ -57,10 +57,10 @@ void debris_l04_piece_update_pal(Moby *moby)
         break;
     }
     euler_rotation_basis(rot, vars->angles);
-    matrix_mul_vec3(old_point, vars->probe_offset, moby->rot_rows);
+    matrix_mul_vec3(oldpoint, vars->probe_offset, moby->rot_rows);
     multiply_matrix3x3(moby->rot_rows, rot, moby->rot_rows);
     matrix_mul_vec3(point, vars->probe_offset, moby->rot_rows);
-    FastVecSub(delta, point, old_point);
+    FastVecSub(delta, point, oldpoint);
     FastVecSub(moby->position, moby->position, delta);
     FastVecAdd(moby->position, moby->position, vars);
     vars->velocity_z -= vars->gravity;

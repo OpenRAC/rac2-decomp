@@ -11,12 +11,12 @@
 extern void choice_list_set_mode(u8 *, int);
 extern UiState *g_ui[] __attribute__((sda));
 extern char g_choice_list_backdrop_desc[];
-extern char ref_003486A8_01[];
-extern char ref_003486A8_02[];
-extern char ref_003486A8_03[];
+extern char g_menu_widget_desc_second[];
+extern char g_menu_widget_desc_fourth[];
+extern char g_menu_frame_desc[];
 extern char g_choice_list_highlight_desc[];
 extern char g_choice_list_alt_backdrop_desc[];
-extern char ref_003486A8_06[];
+extern char g_menu_row_frame_sprite[];
 extern char g_choice_list_row_desc[];
 
 /* Sets up a menu page: allocates its position (250, 190) from the pool, builds its seven
@@ -45,13 +45,13 @@ void choice_list_init(UiChoiceList *menu, UiPool *data)
     }
     menu->position[1] = 190.0f;
     sprite_init((char *)menu + 0x0, g_choice_list_backdrop_desc, data);
-    sprite_init(&menu->border, ref_003486A8_01, data);
-    sprite_init(&menu->frame, ref_003486A8_02, data);
-    sprite_init(&menu->lines, ref_003486A8_03, data);
+    sprite_init(&menu->border, g_menu_widget_desc_second, data);
+    sprite_init(&menu->frame, g_menu_widget_desc_fourth, data);
+    sprite_init(&menu->lines, g_menu_frame_desc, data);
     sprite_init(&menu->highlight, g_choice_list_highlight_desc, data);
     sprite_init(&menu->row_back, g_choice_list_alt_backdrop_desc, data);
-    sprite_init(&menu->row_frame, ref_003486A8_06, data);
-    *(int *)((char *)menu + 0x410) = 0;
+    sprite_init(&menu->row_frame, g_menu_row_frame_sprite, data);
+    menu->unk_410 = 0;
     menu->count = 0;
     {
         int i;

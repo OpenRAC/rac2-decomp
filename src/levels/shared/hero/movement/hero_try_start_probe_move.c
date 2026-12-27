@@ -14,17 +14,17 @@
 void hero_try_start_probe_move(void)
 {
     Hero *heroBase = &g_hero;
-    char *matrixPtr = &heroBase->motion;
+    HeroMotion *matrixPtr = &heroBase->motion;
     VecQuad probe;
     float heightDiff;
 
-    FastVecScale((char *)&probe, heroBase, -0.75f);
+    FastVecScale(&probe, heroBase, -0.75f);
     FastVecAdd(&probe, &probe, matrixPtr);
     *(float *)((char *)&probe + 8) = *(float *)((char *)&probe + 8) + 0.5f;
-    *(float *)((char *)&probe + 8) = coll_probe_ground_height_below((char *)&probe, 0, 0.5f);
+    *(float *)((char *)&probe + 8) = coll_probe_ground_height_below(&probe, 0, 0.5f);
     heightDiff = math_fabs(heroBase->motion.pos[2] - *(float *)((char *)&probe + 8));
     if (0.3f < heightDiff)
         return;
     hero_start_target_state(matrixPtr, 1, heroBase->motion.rot[2]);
-    *(VecQuad *)matrixPtr = probe;
+    *(VecQuad *)matrixPtr->pos = probe;
 }

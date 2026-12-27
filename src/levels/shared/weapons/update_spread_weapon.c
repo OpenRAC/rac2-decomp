@@ -15,6 +15,10 @@
 #include "game/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "game/render.h"
+#include "game/particles.h"
+#include "game/system.h"
+#include "game/weapons.h"
 
 typedef float AlignedFloat4[4] __attribute__((aligned(16)));
 typedef float Mat3[12] __attribute__((aligned(16)));
@@ -51,7 +55,7 @@ typedef struct {
     float damage;         /* 0x1C */
     int count;            /* 0x20 */
     float extra;          /* 0x24: consumed by QueueMobyImpact */
-} Hit;
+} SpreadWeaponHit;
 
 extern u8 g_hero_weapon_id_index NOT_SDA;
 extern u8 g_spread_weapon_rumble_waves[];
@@ -69,15 +73,9 @@ extern float g_local_pos_y_offset __attribute__((sda));
 extern float g_local_pos_z_offset __attribute__((sda));
 extern int g_effect_state_param __attribute__((sda));
 
-extern void ref_L00_003D1D28_00(int, int);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
-extern void ref_L00_003D1D28_01(void *, void *);
-extern void RenderRadialRingAndQuad(u8 *);
-extern void lightning_update_arcs(u8 *);
 extern u8 *part_spawn_pulled_particle(void *, int, float, float, u32, int, int, void *, int, int, int, int);
-extern void InitEffectStrips(u8 *, void *, int);
 extern s32 coll_process_hit(void *, f32, s32, void *, s32);
-extern int weapon_fire_damage_ray(u8 *, void *, void *, Hit *);
 
 static inline void SetShake(float amount)
 {
@@ -111,7 +109,7 @@ void UpdateSpreadWeapon(Moby *self)
             self->state = 1;
     }
     if (g_hero.state.current == HERO_STATE_LOOK)
-        ref_L00_003D1D28_00(0x1D, 1);
+        stub_empty_8(0x1D, 1);
     fast_dec_float_timer(vars);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         u32 color;
@@ -183,7 +181,7 @@ void UpdateSpreadWeapon(Moby *self)
             fast_dec_word_timer(&vars->t28);
             fast_dec_word_timer(&vars->t44);
             if (vars->t8 != 0 || vars->tA != 0 || vars->t28 != 0 || vars->t44 != 0)
-                ref_L00_003D1D28_01(RenderRadialRingAndQuad, self);
+                gfx_register_overlay_draw_callback(RenderRadialRingAndQuad, self);
             lightning_update_arcs(self);
         }
         if (self->state == 2 || self->state == 3) {
@@ -237,14 +235,14 @@ void UpdateSpreadWeapon(Moby *self)
                     matrix_mul_vec3(world_pos, local_pos, cannon->rot_rows);
                     FastVecAdd(shot_state->muzzle_position, world_pos, cannon->position);
                     InitEffectStrips(cannon, shot_state->muzzle_position, 0);
-                    ref_L00_003D1D28_01(RenderRadialRingAndQuad, cannon);
+                    gfx_register_overlay_draw_callback(RenderRadialRingAndQuad, cannon);
                     PlayMobySound(0, 0, cannon);
                     if (shot_state->strong_shake)
                         SetShake(0.12f);
                     else
                         SetShake(0.06f);
                 } else {
-                    Hit hit;
+                    SpreadWeaponHit hit;
                     AlignedFloat4 up;
                     AlignedFloat4 side;
                     AlignedFloat4 fwd;

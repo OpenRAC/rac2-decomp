@@ -86,7 +86,6 @@ typedef struct VarsAE900 {
     int i78;                      /* 0x78 */
 } VarsAE900;
 
-
 /* The record handed to the collision test (its fifth argument). */
 
 /* Sound state has a 0x70-byte header followed by 52 0x70-byte voices. */
@@ -121,13 +120,9 @@ extern MobyAE900 *g_target_list_l00[];
 extern char g_moby_index_list_head[];
 extern PartTexByType g_particle_texture_table_l00;
 
-extern void UpdateMobyLinks(void);
-extern int PredictMineImpact(VarsAE900 *, MobyAE900 *, int);
-extern float math_clamp_angle_step(float, float, float);
 extern void *SpawnDistanceFadedParticle(void *, void *, unsigned int, float, float, int, float, int, int);
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern char *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
-extern char *part_spawn_falling_drop(void *, void *, int, int, float, int, int);
 
 /* Leaves the current state: stops the owned sound and resets the fall. */
 #define DETACH_AE900() \
@@ -316,8 +311,8 @@ void UpdateHeldBot(MobyAE900 *moby)
                     part_spawn_water_drop(&t120, &t130, math_random_int_below(2), life);
                 }
             } else if (vars->inWater != 0 || GetCollHitMaterial() != 0) {
-                if ((MobyAE900 *)g_collision_hit_l00.moby) {
-                    if (moby_is_in_special_class_range((MobyAE900 *)g_collision_hit_l00.moby) || (((MobyAE900 *)g_collision_hit_l00.moby)->flags & 0x1000)) {
+                if (g_collision_hit_l00.moby) {
+                    if (moby_is_in_special_class_range(g_collision_hit_l00.moby) || (((MobyAE900 *)g_collision_hit_l00.moby)->flags & 0x1000)) {
                         if (((MobyAE900 *)g_collision_hit_l00.moby)->oClass != moby->oClass && (MobyAE900 *)g_collision_hit_l00.moby != g_hero.moby
                             && (MobyAE900 *)g_collision_hit_l00.moby != vars->owner) {
                             moby->bBC = 1;
@@ -330,7 +325,7 @@ void UpdateHeldBot(MobyAE900 *moby)
                     }
                 }
                 if ((MobyAE900 *)g_collision_hit_l00.moby && ((MobyAE900 *)g_collision_hit_l00.moby)->oClass == moby->oClass) {
-                    FastVecSub((Vec4 *)g_collision_hit_l00.normal.i, &moby->pos, &((MobyAE900 *)g_collision_hit_l00.moby)->pos);
+                    FastVecSub(g_collision_hit_l00.normal.i, &moby->pos, &((MobyAE900 *)g_collision_hit_l00.moby)->pos);
                     if (vars->vel.f[2] < -9.8f * FRAME_AE900) {
                         moby->bBC = 1;
                         qcopy(&moby->pos, g_collision_hit_l00.point.i);
@@ -356,7 +351,7 @@ void UpdateHeldBot(MobyAE900 *moby)
                         vec_scale_to_length(&impulse, &impulse, 2.0f * FRAME_AE900);
                         vec_scale_to_length(&up, g_collision_hit_l00.normal.i, 1.0f);
                     } else {
-                        MobyAE900 *under = (MobyAE900 *)g_collision_hit_l00.moby;
+                        Moby *under = g_collision_hit_l00.moby;
 
                         if (under)
                             landed = moby_get_ride(under);
@@ -391,7 +386,7 @@ void UpdateHeldBot(MobyAE900 *moby)
                                     moby->state |= 4;
                                     moby->collData = *(int *)(moby->pClass + 0x10);
                                     if ((MobyAE900 *)g_collision_hit_l00.moby && landed)
-                                        vars->ground = (MobyAE900 *)g_collision_hit_l00.moby;
+                                        vars->ground = g_collision_hit_l00.moby;
                                 }
                             }
                         }
@@ -418,8 +413,8 @@ void UpdateHeldBot(MobyAE900 *moby)
                 vars->ground = 0;
                 goto check;
             alive:
-                if ((MobyAE900 *)g_collision_hit_l00.moby) {
-                    landed = moby_get_ride((MobyAE900 *)g_collision_hit_l00.moby);
+                if (g_collision_hit_l00.moby) {
+                    landed = moby_get_ride(g_collision_hit_l00.moby);
                     if (landed)
                         moby_transform_point_and_rotation_by_parent(moby, vars->ground, &moby->pos, moby->rot, &moby->pos, moby->rot);
                 }
@@ -432,8 +427,8 @@ void UpdateHeldBot(MobyAE900 *moby)
                 if (moby->pos.f[2] - floor < 1.0f / 90.0f) {
                     moby->pos.f[2] = floor;
                     vars->timer34 = 0;
-                    if ((MobyAE900 *)g_collision_hit_l00.moby && moby_get_ride((MobyAE900 *)g_collision_hit_l00.moby))
-                        vars->ground = (MobyAE900 *)g_collision_hit_l00.moby;
+                    if ((MobyAE900 *)g_collision_hit_l00.moby && moby_get_ride(g_collision_hit_l00.moby))
+                        vars->ground = g_collision_hit_l00.moby;
                 } else {
                     DETACH_AE900();
                 }
@@ -481,10 +476,10 @@ void UpdateHeldBot(MobyAE900 *moby)
                 qcopy(&probe_position, &moby->pos);
                 probe_position.f[2] += 0.35f;
                 if (coll_process_hit(&probe_position, 0.35f, 0x10, moby, &t140)) {
-                    MobyAE900 *blocker = (MobyAE900 *)g_collision_hit_l00.moby;
+                    Moby *blocker = g_collision_hit_l00.moby;
 
-                    if (blocker && blocker->oClass != 0x363 && blocker->oClass != 0x81F && blocker->oClass != 0x458
-                        && blocker->oClass != 0x365 && blocker->oClass != 0x367)
+                    if (blocker && blocker->oclass != 0x363 && blocker->oclass != 0x81F && blocker->oclass != 0x458
+                        && blocker->oclass != 0x365 && blocker->oclass != 0x367)
                         moby->bBC = 1;
                 }
                 qcopy(&probe_position, &moby->pos);
@@ -648,7 +643,7 @@ void UpdateHeldBot(MobyAE900 *moby)
                     color_b = gfx_swap_packed_color_channels(color_b, (&g_weapon_table_alt[g_item_slot_to_record[ITEM_34]])->level != 0);
                     size = math_random_float_range(0.15f * 210000.0f, 0.25f * 210000.0f);
                     life = math_random_int_range(90, 150);
-                    defs = (char **)&g_particle_texture_table_l00;
+                    defs = &g_particle_texture_table_l00;
                     tex = *(unsigned char *)defs[11];
                     part_spawn_spark(&t130, &t140, color_a, color_b, size, life, 1, tex, -1, 0);
                 }

@@ -10,6 +10,8 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/math.h"
+#include "game/particles.h"
+#include "game/vehicles.h"
 #include "globals/hoverbike_axes.h"
 
 extern CameraSystem g_camera_l04;
@@ -17,12 +19,8 @@ extern CollisionHit g_collision_hit_l04;
 /* const: retail loads the three rows past the flag stores before them. */
 extern const HoverbikeAxes g_hoverbike_axes;
 
-extern void racer_compute_route_lengths(u8 *);
-extern void UpdateRouteFollowerPace(u8 *, u8 *);
 extern void racer_update_boost_pad_contact(u8 *, u8 *);
-extern void hoverbike_update_racing_movement(u8 *, u8 *);
 extern void racer_update_checkpoint_progress(u8 *, u8 *);
-extern void racer_update_bike_lean(u8 *, u8 *);
 extern void FindNearestRoutePoint(u8 *, u8 *, void *, void *, void *, void *);
 
 /* Update of the path follower: state 0 lands it, scales its three axes and draws six random

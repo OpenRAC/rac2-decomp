@@ -128,8 +128,6 @@ void gfx_draw_glow_sphere(Moby *owner)
 
 extern char g_spark_slot_records[] __attribute__((nosda));
 
-extern void lightning_draw_curve(char *a0, char *a1);
-
 /* Walks the level's table of records and draws the two sprites of the record the owner
    holds, when that record is still free. The record's own field is the owner, the one
    after it says whether it is free. Without interblock scheduling the two skips stay likely

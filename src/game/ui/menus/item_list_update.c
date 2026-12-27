@@ -69,7 +69,6 @@ int item_list_update(UiItemList *self, int flags)
 }
 
 extern void item_list_draw_fade(Vec2f **);
-extern int item_list_get_alpha(char *, float, float, float, float, int);
 extern unsigned char g_item_slot_to_record[], g_weapon_table[];
 extern MenuColourQuad g_menu_list_normal_colour, g_menu_list_alternate_colour;
 extern float g_menu_list_highlight_float __attribute__((sda));

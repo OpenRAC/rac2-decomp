@@ -24,7 +24,7 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
     Moby *selected;
     Moby *candidate;
     TargetInfo *definition;
-    char *hit;
+    Moby *hit;
     Vec4 *pos; int index,accepted,visible;
     float best=g_sheepinator_beam_range,heading,elevation,delta,distance,dot,length,angle,radius;
     start->q=origin->q;

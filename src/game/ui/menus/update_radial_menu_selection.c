@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hud.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
@@ -12,22 +13,21 @@ extern void menu_advance_state_in_mode_seven(void);
 extern short g_weapon_wheel_slot_state, g_weapon_wheel_slot_six, g_weapon_wheel_slot_five, g_weapon_wheel_slot_seven;
 extern int g_radial_slot_count __attribute__((sda));
 extern int g_radial_menu_page_index;
-extern int **g_radial_menu_pages;
+extern HudRingSlot **g_radial_menu_pages;
 extern int g_radial_default_choices[] __attribute__((sda));
 extern unsigned char g_weapon_wheel_enabled;
 extern int g_weapon_wheel_state, g_weapon_wheel_open_frame, g_play_frame_count;
 extern int g_weapon_wheel_selected __attribute__((sda));
-typedef struct { char pad[0x64]; int handle; char pad68[4]; int timer; unsigned char fade[4]; int selected, state, timeout; } Selector;
 
 /* Reads the stick and buttons for the radial weapon menu and updates which slot is selected. Closes the menu when the button is let go. */
-void UpdateRadialMenuSelection(Selector *object)
+void UpdateRadialMenuSelection(HudElement *element)
 {
     float x, y, magnitude, angle;
     int old, choice;
-    unsigned char *fade = object->fade;
+    unsigned char *fade = element->fade;
     menu_set_state_word_three();
-    object->timeout = 180;
-    object->timer = 24;
+    element->timer = 180;
+    element->slide = HUD_SLIDE_SHOWN;
     g_pad_state.mode = 2;
     x = g_pad_state.analog_unmasked[2];
     y = g_pad_state.analog_unmasked[3];
@@ -37,51 +37,51 @@ void UpdateRadialMenuSelection(Selector *object)
         y /= magnitude;
     }
     angle = fast_arc_tan(x, y);
-    if ((object->state >> 24) == 0 && g_weapon_wheel_slot_state) {
+    if ((element->target >> 24) == 0 && g_weapon_wheel_slot_state) {
         if (g_pad_state.pressed_unmasked & PAD_DIRECTIONS || magnitude < 0.5f) goto reset_selection;
-        --object->state;
-        if (object->state == -1) {
+        --element->target;
+        if (element->target == -1) {
 reset_selection:
-            object->selected = -1;
-            object->state = 0x10000FF;
+            element->shown = -1;
+            element->target = HUD_RING_READY;
         }
     }
-    old = object->selected;
-    if ((object->state >> 24) == 1) {
+    old = element->shown;
+    if ((element->target >> 24) == 1) {
         if (magnitude > 0.0f) {
             if (magnitude > 0.9f) {
                 float a;
                 a = angle + PI + PI + (PI / 2) + PI / (float)g_radial_slot_count;
                 a = a * 0.15915494f * (float)g_radial_slot_count;
-                object->selected = (int)a % g_radial_slot_count;
+                element->shown = (int)a % g_radial_slot_count;
             }
         } else if (g_pad_state.pressed_unmasked & PAD_DIRECTIONS) {
             choice = old;
             if (g_pad_state.pressed_unmasked & PAD_UP) {
-                choice = choice == -1 ? g_radial_default_choices[4] : g_radial_menu_pages[g_radial_menu_page_index][choice * 7 + 4];
+                choice = choice == -1 ? g_radial_default_choices[4] : g_radial_menu_pages[g_radial_menu_page_index][choice].up;
             }
             if (g_pad_state.pressed_unmasked & PAD_DOWN) {
-                choice = choice == -1 ? g_radial_default_choices[5] : g_radial_menu_pages[g_radial_menu_page_index][choice * 7 + 5];
+                choice = choice == -1 ? g_radial_default_choices[5] : g_radial_menu_pages[g_radial_menu_page_index][choice].down;
             }
             if (g_pad_state.pressed_unmasked & PAD_LEFT) {
-                choice = choice == -1 ? g_radial_default_choices[2] : g_radial_menu_pages[g_radial_menu_page_index][choice * 7 + 2];
+                choice = choice == -1 ? g_radial_default_choices[2] : g_radial_menu_pages[g_radial_menu_page_index][choice].left;
             }
             if (g_pad_state.pressed_unmasked & PAD_RIGHT) {
-                choice = choice == -1 ? g_radial_default_choices[3] : g_radial_menu_pages[g_radial_menu_page_index][choice * 7 + 3];
+                choice = choice == -1 ? g_radial_default_choices[3] : g_radial_menu_pages[g_radial_menu_page_index][choice].right;
             }
-            object->selected = choice;
+            element->shown = choice;
         }
     }
-    if (object->selected != old) {
+    if (element->shown != old) {
         math_ping_pong_blend_values(0, 0, 1, 0, 1);
         fade[1] = 0;
         snd_play_from_global_bank(3, 0, 0);
     } else if (fade[1] < 8) ++fade[1];
     if (!(g_pad_state.held_unmasked & PAD_TRIANGLE)) {
         if (g_pad_state.released_unmasked & PAD_TRIANGLE) {
-            int current = object->selected;
+            int current = element->shown;
             if (current == -1) g_hero.antenna_flash_request = 0;
-            else g_hero.antenna_flash_request = g_radial_menu_pages[g_radial_menu_page_index][current * 7 + 6];
+            else g_hero.antenna_flash_request = g_radial_menu_pages[g_radial_menu_page_index][current].choice;
         }
         if (g_weapon_wheel_enabled) menu_advance_state_in_mode_seven();
         if (*fade) --*fade;
@@ -93,10 +93,10 @@ reset_selection:
     if (g_hero.antenna_flash_request == 5 && !g_weapon_wheel_slot_five)
         g_hero.antenna_flash_request = 0;
     if (!*fade) {
-        g_weapon_wheel_selected = object->selected;
-        g_weapon_wheel_state = object->state;
-        hud_close_element_by_key(object->handle);
-        object->timer = -6;
+        g_weapon_wheel_selected = element->shown;
+        g_weapon_wheel_state = element->target;
+        hud_close_element_by_key(element->id);
+        element->slide = HUD_SLIDE_HIDDEN;
         g_weapon_wheel_open_frame = g_play_frame_count;
     }
 }

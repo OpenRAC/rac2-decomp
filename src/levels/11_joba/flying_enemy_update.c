@@ -9,6 +9,8 @@
 #include "game/collision.h"
 #include "game/hero.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 extern int g_hollow_world_l11 __attribute__((sda));
 extern CollisionHit g_collision_hit_l11 NOT_SDA;
@@ -18,9 +20,6 @@ extern int enemy_aim_at_group_entity_in_cone_short(char *,void *);
 extern char *arena_get_center_point(char *);
 extern int arena_is_point_in_polygon(char *,void *);
 
-extern int flag_set_second_pending(void *),flag_set_first_pending(void *);
-extern float vec_get_heading_angle(void *,void *,void *),FastDiffRots(float,float);
-extern void euler_rotation_basis(void *,void *),mat_get_euler_angles(void *,void *);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 /* Starts an animation with the given blend, unless the moby is already playing it. */
 static __inline__ void SetAnimation(Moby *moby, int animation, int mode, int blend)
@@ -34,7 +33,7 @@ static __inline__ void FlyByDistance(char *moby, float *farPoint, float *nearPoi
     else moby_aim_at_target_offset(moby,nearPoint);
 }
 /* Runs the flying enemy: it hovers, chases and attacks the hero, and plays the matching animations in each state. */
-void flying_l11_enemy_update(Moby *moby)
+void flying_enemy_update_l11(Moby *moby)
 {
     float target_pos[4],delta[4],zero[4],matrix[4][4];
     JobaEnemy3Vars *pvars=moby->pvars, *arena_center;
@@ -94,7 +93,7 @@ void flying_l11_enemy_update(Moby *moby)
             char *home=(char *)pvars->home;
             if (!moby->command && vec_distance_xy(moby->position,home)<0.5f) moby->command=1;
             else if (pvars->was_hit) moby_aim_at_target_offset(moby,home);
-            else moby_l01_turn_toward_target(moby,home);
+            else moby_turn_toward_target_l01(moby,home);
         }
     }
     switch (moby->state) {
@@ -109,7 +108,7 @@ void flying_l11_enemy_update(Moby *moby)
             moby->command=1;
         } else if (moby->command==1) {
             if (arena_is_point_in_polygon((char *)moby->parent,moby->position)) moby_set_state(moby,5,2);
-            moby_l01_turn_toward_target(moby,arena_get_center_point((char *)moby->parent));
+            moby_turn_toward_target_l01(moby,arena_get_center_point((char *)moby->parent));
         }
         break;
     case 4:
@@ -120,7 +119,7 @@ void flying_l11_enemy_update(Moby *moby)
         vec_scale_to_length(zero,moby->rot_rows[2],pvars->move.clearance+pvars->move.radius);
         FastVecAdd(delta,moby->position,zero);
         path_clear=1;
-        if (coll_test_point(delta,5,moby,pvars->move.radius) && (char *)g_collision_hit_l11.moby && *(short *)((u8 *)(char *)g_collision_hit_l11.moby + 0xAA)==MOBY_CLASS_ARACHNOID) path_clear=0;
+        if (coll_test_point(delta,5,moby,pvars->move.radius) && (char *)g_collision_hit_l11.moby && g_collision_hit_l11.moby->oclass==MOBY_CLASS_ARACHNOID) path_clear=0;
         if (path_clear) {
             moby->collision=moby->pclass->collision;
             moby_set_state(moby,5,2);
@@ -166,7 +165,7 @@ void flying_l11_enemy_update(Moby *moby)
                 vec_scale_to_length(delta,moby->rot_rows,-4.0f);
                 FastVecAdd(delta,moby->position,delta);
                 pvars->move.flags|=0x10;
-                if (pvars->was_hit) moby_aim_at_target_offset(moby,delta); else moby_l01_turn_toward_target(moby,delta);
+                if (pvars->was_hit) moby_aim_at_target_offset(moby,delta); else moby_turn_toward_target_l01(moby,delta);
                 pvars->move.flags&=~0x10;
                 coll_test_hit_at_bone(moby, 0, 0.4f, pvars->info.damage, 1, 1.0f, 0, 1, 0);
             }

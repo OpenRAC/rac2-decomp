@@ -34,12 +34,8 @@ extern int g_ripple_surface_count;
 extern MegaturretList g_megaturret_list;
 extern Moby *g_megaturret_ride_mobys[];
 extern Vec3f g_megaturret_ride_offsets[];
-extern void projectile_cleanup_table_2(void);
-extern void matrix_from_basis_rows(void *,void *);
 extern void megaturret_find_target(void *),megaturret_aim_at_target(void *),megaturret_fire_shot(void *);
 extern void megaturret_update_fall(void *),projectile_apply_random_push_2(void *);
-extern void slot_list_remove(void *,int);
-extern void part_advance_grow_effect_2(void *);
 extern void projectile_check_hit_break_2(void *),moby_follow_attached_motion_2(void *),projectile_draw_effects_2(void *);
 /* The state machine of an object fired at a surface: flies and sweeps for a hit, sticks or
    bursts on what it hit, then follows what it stuck to until it is destroyed. */

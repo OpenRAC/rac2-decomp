@@ -30,6 +30,8 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 #include "structs/moby_blocks.h"
+#include "game/render.h"
+#include "game/weapons.h"
 
 /* the collision query's result */
 
@@ -41,18 +43,8 @@ extern int g_current_weapon_channel;
 extern void hud_add_moby_marker(void *, float, int, int, int, float, int, float, int);
 /* The binder: gfx_add_draw_callback_third in 23 programs, its twin gfx_queue_draw_callback in levels 08, 09,
    19 and 30, so the call carries a name without an address. */
-extern void ref_L00_0038BF18_00(void *, void *);
-extern void UpdateTrailStrips(void *);
-extern void weapon_sync_anim_to_hero(char *);
-extern void vec_scale_by_angle_limit(char *);
-extern int moby_is_missing_or_class_502(char *);
-extern void part_spawn_weapon_impact_sparks(char *);
-extern int coll_sweep_segment_for_hit(char *, char *, char *, char *, void *, void *, int);
-extern int record_is_current_flag_set(void);
-extern int record_is_current_byte_one(void);
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern void moby_trigger_nearby_response_us2(char *);
-extern void hero_set_anim_mode(int);
 
 /* Updates the hero's wrench object: checks what the swing hits, and handles the throw out and the return to the hero. */
 void wrench_update_us2(Moby *moby)
@@ -98,7 +90,7 @@ void wrench_update_us2(Moby *moby)
             hud_add_moby_marker(moby, 1.0f, 0xFF917267, 0, 0x25, 0.0f, -1, 90.0f, 4);
         }
         if (vars != 0 && vars->glow != 0.0f) {
-            ref_L00_0038BF18_00(UpdateTrailStrips, moby);
+            gfx_register_overlay_draw_callback(UpdateTrailStrips, moby);
         }
         if (g_current_weapon_channel == 0) {
             moby->flags &= ~0x10;
@@ -439,7 +431,7 @@ void wrench_update_us2(Moby *moby)
                 if (link == 0 || link->attack_time == 0 || *(char **)(&link->attacker) != moby) {
                     vec_copy(vectors[7], ((Moby *)g_collision_hit_l00.moby)->position);
                     LerpVector4(vectors[6], vectors[5], vectors[7], 0.5f);
-                    part_l00_spawn_spark_pairs(vectors[6], 5);
+                    part_spawn_spark_pairs_l00(vectors[6], 5);
                     vars->timer = 0x1E;
                     g_hero.wrench_hit_latch = 1;
                     PlayMobySound(record_is_current_byte_one(), 0, moby);

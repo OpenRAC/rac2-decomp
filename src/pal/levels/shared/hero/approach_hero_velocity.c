@@ -11,10 +11,10 @@
 /* Moves the hero's velocity toward the requested one, accelerating harder when reversing. */
 void ApproachHeroVelocity_pal(float rate)
 {
-    float v[4] __attribute__((aligned(16)));
-    float t[4] __attribute__((aligned(16)));
-    float u[4] __attribute__((aligned(16)));
-    float angle, speed, dot, len, velLen;
+    float wanted_vel[4] __attribute__((aligned(16)));
+    float target_copy[4] __attribute__((aligned(16)));
+    float flat_vel[4] __attribute__((aligned(16)));
+    float angle, speed, dot, wanted_len, current_len;
 
     switch (g_hero.gravity_mode) {
     case HERO_GRAVITY_WORLD_DOWN:
@@ -24,17 +24,17 @@ void ApproachHeroVelocity_pal(float rate)
             speed = PAL_SPEED(PER_SEC(5));
         if (g_hero.on_no_walk_moby && g_hero.state.current == HERO_STATE_DOUBLE_JUMP && speed > PAL_SPEED(PER_SEC(1)))
             speed = PAL_SPEED(PER_SEC(1));
-        v[0] = FastCos(angle) * speed;
-        v[1] = FastSin(angle) * speed;
-        v[2] = g_hero.motion.velocity[2];
-        dot = -(g_hero.motion.velocity[0] * v[0] + g_hero.motion.velocity[1] * v[1]);
-        len = vec_length_xy(v);
-        velLen = vec_length_xy(g_hero.motion.velocity);
-        if (len == 0.0f || velLen == 0.0f) {
+        wanted_vel[0] = FastCos(angle) * speed;
+        wanted_vel[1] = FastSin(angle) * speed;
+        wanted_vel[2] = g_hero.motion.velocity[2];
+        dot = -(g_hero.motion.velocity[0] * wanted_vel[0] + g_hero.motion.velocity[1] * wanted_vel[1]);
+        wanted_len = vec_length_xy(wanted_vel);
+        current_len = vec_length_xy(g_hero.motion.velocity);
+        if (wanted_len == 0.0f || current_len == 0.0f) {
             dot = 0.0f;
         } else {
-            dot /= len;
-            dot /= velLen;
+            dot /= wanted_len;
+            dot /= current_len;
         }
         dot += 1.0f;
         dot *= 1.5f;
@@ -43,31 +43,31 @@ void ApproachHeroVelocity_pal(float rate)
         if (dot < 1.0f)
             dot = 1.0f;
         rate *= dot;
-        FastVecSub(v, v, g_hero.motion.velocity);
-        if (vec_length_xy(v) > rate)
-            vec_set_length_xy(v, v, rate);
-        FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, v);
+        FastVecSub(wanted_vel, wanted_vel, g_hero.motion.velocity);
+        if (vec_length_xy(wanted_vel) > rate)
+            vec_set_length_xy(wanted_vel, wanted_vel, rate);
+        FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, wanted_vel);
         qcopy(g_hero.motion.resolved_velocity_xy, g_hero.motion.velocity);
-        vec_copy(t, g_hero.move_impulse);
-        g_hero.ground_speed = g_hero.motion.forward_speed - hero_get_speed_along_forward(t);
+        vec_copy(target_copy, g_hero.move_impulse);
+        g_hero.ground_speed = g_hero.motion.forward_speed - hero_get_speed_along_forward(target_copy);
         if (g_hero.locked_on)
             g_hero.ground_speed = g_hero.motion.flat_speed;
         break;
     case HERO_GRAVITY_OPPOSITE_GROUND_NORMAL:
     case HERO_GRAVITY_TOWARD_REFERENCE_POINT:
-        vec_copy(t, g_hero.motion.move_dir);
+        vec_copy(target_copy, g_hero.motion.move_dir);
         speed = g_hero.target_speed;
-        cam_set_view_space_height(v, t, 0.0f);
-        vec_scale_to_length(v, v, speed);
-        cam_set_view_space_height(u, g_hero.motion.velocity, 0.0f);
-        dot = -FastVecDot(u, v);
-        len = cam_get_view_space_vector_length(v);
-        velLen = cam_get_view_space_vector_length(g_hero.motion.velocity);
-        if (len == 0.0f || velLen == 0.0f) {
+        cam_set_view_space_height(wanted_vel, target_copy, 0.0f);
+        vec_scale_to_length(wanted_vel, wanted_vel, speed);
+        cam_set_view_space_height(flat_vel, g_hero.motion.velocity, 0.0f);
+        dot = -FastVecDot(flat_vel, wanted_vel);
+        wanted_len = cam_get_view_space_vector_length(wanted_vel);
+        current_len = cam_get_view_space_vector_length(g_hero.motion.velocity);
+        if (wanted_len == 0.0f || current_len == 0.0f) {
             dot = 0.0f;
         } else {
-            dot /= len;
-            dot /= velLen;
+            dot /= wanted_len;
+            dot /= current_len;
         }
         dot += 1.0f;
         dot *= 1.5f;
@@ -76,11 +76,11 @@ void ApproachHeroVelocity_pal(float rate)
         if (dot < 1.0f)
             dot = 1.0f;
         rate *= dot;
-        FastVecSub(v, v, g_hero.motion.velocity);
-        cam_set_view_space_height(v, v, 0.0f);
-        if (cam_get_view_space_vector_length(v) > rate)
-            cam_set_view_space_vector_length(v, v, rate);
-        FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, v);
+        FastVecSub(wanted_vel, wanted_vel, g_hero.motion.velocity);
+        cam_set_view_space_height(wanted_vel, wanted_vel, 0.0f);
+        if (cam_get_view_space_vector_length(wanted_vel) > rate)
+            cam_set_view_space_vector_length(wanted_vel, wanted_vel, rate);
+        FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, wanted_vel);
         g_hero.ground_speed = g_hero.motion.forward_speed;
         if (g_hero.locked_on)
             g_hero.ground_speed = g_hero.motion.flat_speed;

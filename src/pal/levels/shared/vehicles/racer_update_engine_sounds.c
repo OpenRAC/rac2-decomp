@@ -10,14 +10,14 @@
 
 /* Updates the bike engine sounds: starts the two engine loops if they are not playing and bends
    their volume and pitch with the bike speed (PAL). */
-void racer_update_engine_sounds_pal(Moby *moby, HoverbikeRacerVars *vars)
+void racer_update_engine_sounds_pal(Moby *racer, HoverbikeRacerVars *vars)
 {
     float elapsed, amount, original;
     if (vars->scrape_sound && fast_dec_word_timer(&vars->scrape_frames)) {
         int handle = vars->scrape_voice;
         if (handle != -1) {
             VoicePoolRow *record = VOICE_ROW(handle);
-            if (record->voice.moby == moby && record->voice.state)
+            if (record->voice.moby == racer && record->voice.state)
                 snd_stop_voice(handle);
         }
         vars->scrape_sound = 0;
@@ -26,19 +26,19 @@ void racer_update_engine_sounds_pal(Moby *moby, HoverbikeRacerVars *vars)
     }
     elapsed = vars->speed + vars->boost_speed - 0.060000002f;
     if (elapsed < 0.0f) elapsed = 0.0f;
-    if (!snd_is_voice_playing_for_owner(moby, vars->sound)) {
-        if (moby->state == 3)
-            vars->sound = PlayMobySound(20, 5, moby);
+    if (!snd_is_voice_playing_for_owner(racer, vars->sound)) {
+        if (racer->state == 3)
+            vars->sound = PlayMobySound(20, 5, racer);
         else
-            vars->sound = PlayMobySound(0, 5, moby);
+            vars->sound = PlayMobySound(0, 5, racer);
     }
-    if (!snd_is_voice_playing_for_owner(moby, vars->unk_334)) {
-        if (moby->state == 3)
-            vars->unk_334 = PlayMobySound(21, 5, moby);
+    if (!snd_is_voice_playing_for_owner(racer, vars->unk_334)) {
+        if (racer->state == 3)
+            vars->unk_334 = PlayMobySound(21, 5, racer);
         else
-            vars->unk_334 = PlayMobySound(1, 5, moby);
+            vars->unk_334 = PlayMobySound(1, 5, racer);
     }
-    if (snd_is_voice_playing_for_owner(moby, vars->sound)) {
+    if (snd_is_voice_playing_for_owner(racer, vars->sound)) {
         amount = elapsed * 2.4999998f;
         if (amount > 1.0f) amount = 1.0f;
         amount = 1.0f - amount;
@@ -47,7 +47,7 @@ void racer_update_engine_sounds_pal(Moby *moby, HoverbikeRacerVars *vars)
         if (amount > 1.0f) amount = 1.0f;
         snd_set_voice_pitch_bend(vars->sound, FloatToInt(amount * 2816.0f));
     }
-    if (snd_is_voice_playing_for_owner(moby, vars->unk_334)) {
+    if (snd_is_voice_playing_for_owner(racer, vars->unk_334)) {
         float limit;
         /* Same line on purpose: under -g a line note between the load and the
          * division adds a second nop. */

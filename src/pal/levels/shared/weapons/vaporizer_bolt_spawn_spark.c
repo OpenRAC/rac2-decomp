@@ -7,7 +7,6 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 
-/* vaporizer_bolt_spawn_spark_pal, the PAL copy of vaporizer_bolt_spawn_spark: the same C, where scale math_random_int_range(g_vaporizer_spark_lifetime_min, g_vaporizer_spark_lifetime_max). */
 typedef struct {
     Vec4 position;
     short lifetime, active;
@@ -17,6 +16,8 @@ typedef struct {
     float angle, scale;
     int tail;
 } EffectRecord64;
+
+/* vaporizer_bolt_spawn_spark_pal, the PAL copy of vaporizer_bolt_spawn_spark: the same C, where scale math_random_int_range(g_vaporizer_spark_lifetime_min, g_vaporizer_spark_lifetime_max). */
 extern int g_vaporizer_spark_lifetime_min __attribute__((sda));
 extern int g_vaporizer_spark_lifetime_max __attribute__((sda));
 extern float g_vaporizer_spark_spin_min __attribute__((sda));
@@ -32,10 +33,10 @@ extern float g_vaporizer_spark_scale_max __attribute__((sda));
 
 void vaporizer_bolt_spawn_spark_pal(Moby *object, Vec4 *position) {
     VaporizerBoltVars *state = object->pvars;
-    char *base = level_get_slot_body(0xC04, state->weapon_slot);
+    char *base = level_get_slot_body(MOBY_CLASS_VAPORIZER, state->weapon_slot);
     EffectRecord64 *record;
     int i;
-    base += *(int *)(level_get_slot_header(0xC04, state->weapon_slot) + 4);
+    base += *(int *)(level_get_slot_header(MOBY_CLASS_VAPORIZER, state->weapon_slot) + 4);
     record = (EffectRecord64 *)base;
     for (i = 0; i < 120; i++, record++) {
         if (record->active == 0) {

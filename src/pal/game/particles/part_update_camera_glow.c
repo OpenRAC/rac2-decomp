@@ -2,27 +2,25 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
-
-
-extern void part_kill(void *);
+#include "game/particles.h"
 
 /* Particle tick: age, fade the alpha by 0.01 a frame and drift; dead at zero. */
-void part_update_camera_glow_pal(Particle *p)
+void part_update_camera_glow_pal(Particle *particle)
 {
-    float *pl = p->data;
+    float *pl = particle->data;
     float a;
-    if (FastDecTimer(&p->timer) != 0) goto kill;
-    p->size += pl[4];
-    p->spin++;
+    if (FastDecTimer(&particle->timer) != 0) goto kill;
+    particle->size += pl[4];
+    particle->spin++;
     a = pl[5] - 0.012f;
     pl[5] = a > 0.0f ? a : 0.0f;
-    p->color &= 0xFFFFFF;
-    p->color |= FloatToInt(pl[5] * 255.0f) << 24;
+    particle->color &= 0xFFFFFF;
+    particle->color |= FloatToInt(pl[5] * 255.0f) << 24;
     if (pl[5] <= 0.0f) {
 kill:
-        part_kill(p);
+        part_kill(particle);
     } else {
-        FastVecAdd(p->position, p->position, pl);
+        FastVecAdd(particle->position, particle->position, pl);
         FastVecScale(pl, pl, 0.976f);
     }
 }

@@ -12,6 +12,8 @@
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/render.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 extern int IsPointInCuboid(void *point, int cuboid_index);
 extern void euler_rotation_basis(void *, void *);
@@ -20,29 +22,11 @@ extern int math_is_value_within_step(struct Moby *moby, float mark);
 extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
     float maximum);
 
-
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 extern LevelPath *g_paths_l00[];
 extern char g_str_shooting_enemy_debug[];
 extern void STUB_printf(const char *, ...);
-extern void DeleteMoby(void *);
-extern float moby_get_anim_value(void *);
-extern void SetDeathBits(void *, int, int);
-extern void moby_set_state(void *, int, int);
-extern float moby_turn_toward_position(void *, void *, void *, float, float, float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, float, float, float, int);
-extern void path_sample_position(void *, int, void *, void *, int, float);
-extern int group_claim_lead_token(char *);
-extern int group_pass_lead_token(char *);
-extern int group_is_moby_member(unsigned char *);
-extern int moby_is_target_outside_turn_limit(char *, float);
-extern void moby_turn_toward_target(char *);
-extern void *part_spawn_spinning_effect_moby(char *, void *, void *, int, int, float);
-extern void moby_wobble(char *, char *, char *, float, float, float);
 
 /* A moby's per-frame update: pvars at moby+0x68, a switch on moby+0x95, a switch on the state at
    moby+0x20, then the sound-slot keep-alive on pvars+0x2C4. The template vector is MACRO_ADDR: retail

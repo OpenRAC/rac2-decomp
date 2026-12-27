@@ -17,7 +17,6 @@
 #include "game/particles.h"
 #include "game/collision.h"
 
-extern void reflect_vector(void *,void *,void *);
 extern Particle *SpawnSpinningSparkParticle(void *,float,float,float,int,void *,float,unsigned int,int);
 extern void cam_flag_entry_for_hero_mode(void),effect_slot_free(int),DeleteMoby(void *);
 extern void projectile_damage_nearby_on_hit(void *,void *,void *,int);
@@ -30,13 +29,13 @@ extern int g_turret_target_moby_l00 __attribute__((sda));
 /* Updates a hoverbomb-style projectile: flies and trails sparks, bounces off walls, can be steered, and explodes on button release or when its timer runs out. */
 void hoverbomb_projectile_update_pal(Moby *moby)
 {
- float old[4],direction[4],vec_a[4],vec_b[4],vec_c[4];
+ float previous_position[4],view_direction[4],a[4],b[4],c[4];
  HoverbombProjectileVars *vars=moby->pvars;
  VoicePoolRow *sound_entry;
  int i,n,prior;float scale,speed,t,bounce;
- gravity_get_up_direction(moby->position,direction,1);
+ gravity_get_up_direction(moby->position,view_direction,1);
  vars->frames++;
- qcopy(old,moby->position);
+ qcopy(previous_position,moby->position);
  part_steer_effect_direction(vars->effect_slot,vars,0);
  scale=0.45f;
  FastVecAdd(moby->position,moby->position,vars);
@@ -45,11 +44,11 @@ void hoverbomb_projectile_update_pal(Moby *moby)
  short life=42;
  for(i=0;i<3;i++) {
    float third=0.3333f; float one=1.0f; int type=2;
-   vec_copy(vec_b, moby->position);
-   LerpVector4(vec_a,old,vec_b,IntToFloat(i)*third);
+   vec_copy(b, moby->position);
+   LerpVector4(a,previous_position,b,IntToFloat(i)*third);
    n=math_random_int_below(6);if(math_random_int_below(2))n=-n;
    t=vars->timer_2C/IntToFloat(42)*70000.0f+10000.0f;
-   { Particle *particle=SpawnSpinningSparkParticle(vec_a,0.025f,one,one,n,&g_zero_vector_l00,t,0x80808080,1);
+   { Particle *particle=SpawnSpinningSparkParticle(a,0.025f,one,one,n,&g_zero_vector_l00,t,0x80808080,1);
    if(particle) {
      Payload9C58 *payload;
      particle->timer=life;
@@ -60,14 +59,14 @@ void hoverbomb_projectile_update_pal(Moby *moby)
  }
  }
  if(vars->frames<6) {scale=IntToFloat(vars->frames)/IntToFloat(6);scale*=0.45f;
- qcopy(vec_a,moby->position);
- FastVecScale(vec_b,direction,vars->camera_distance);FastVecSub(vec_c,moby->position,vec_b);
- if(CollLine(vec_a,vec_c,18,moby,0))FastVecAdd(moby->position,g_collision_hit_l00.point.i,vec_b);
+ qcopy(a,moby->position);
+ FastVecScale(b,view_direction,vars->camera_distance);FastVecSub(c,moby->position,b);
+ if(CollLine(a,c,18,moby,0))FastVecAdd(moby->position,g_collision_hit_l00.point.i,b);
  }
  vars->wobble_phase=FastAddRotations(vars->wobble_phase,0.025f);
- FastVecScale(vec_a,direction,vars->camera_step);FastVecSub(moby->position,moby->position,vec_a);
+ FastVecScale(a,view_direction,vars->camera_step);FastVecSub(moby->position,moby->position,a);
  vars->camera_step=FastSin(vars->wobble_phase)*0.25f;
- FastVecScale(vec_a,direction,vars->camera_step);FastVecAdd(moby->position,moby->position,vec_a);
+ FastVecScale(a,view_direction,vars->camera_step);FastVecAdd(moby->position,moby->position,a);
  moby->rot[0]=FastAddRotations(moby->rot[0],vars->roll_speed);
  moby->rot[1]=FastAddRotations(moby->rot[1],vars->pitch_speed);
  moby->rot[2]=FastAddRotations(moby->rot[2],vars->yaw_speed);
@@ -76,14 +75,14 @@ void hoverbomb_projectile_update_pal(Moby *moby)
    qcopy(moby->position,g_collision_hit_l00.pushed.f);
    speed=FastVecLength(vars);bounce=speed*0.25f;if(bounce<PAL_SPEED(PER_SEC(2)))bounce=PAL_SPEED(PER_SEC(2));
    if(g_collision_hit_l00.moby) {
-     FastVecSub(vec_a,moby->position,(char *)g_collision_hit_l00.moby+0x10);
-     t=FastVecDot(direction,vec_a);FastVecScale(vec_b,direction,t);
-     FastVecAdd(vec_c,(char *)g_collision_hit_l00.moby+0x10,vec_b);
-     FastVecSub(vec_a,moby->position,vec_c);reflect_vector(vars,vars,vec_a);
+     FastVecSub(a,moby->position,g_collision_hit_l00.moby->position);
+     t=FastVecDot(view_direction,a);FastVecScale(b,view_direction,t);
+     FastVecAdd(c,g_collision_hit_l00.moby->position,b);
+     FastVecSub(a,moby->position,c);reflect_vector(vars,vars,a);
    } else {
-     FastVecScale(vec_a,g_collision_hit_l00.normal.f,0.0009765625f);vec_scale_to_length(vec_a,vec_a,1.0f);
-     t=FastVecDot(vec_a,direction);t=math_fabs(t);if(t>=0.8f)bounce=speed;
-     reflect_vector(vars,vars,vec_a);
+     FastVecScale(a,g_collision_hit_l00.normal.f,0.0009765625f);vec_scale_to_length(a,a,1.0f);
+     t=FastVecDot(a,view_direction);t=math_fabs(t);if(t>=0.8f)bounce=speed;
+     reflect_vector(vars,vars,a);
    }
    if(!vars->timer_44) {PlayMobySound(2,0,moby);vars->timer_44=12;}
    vec_scale_to_length(vars,vars,bounce);
@@ -111,8 +110,8 @@ void hoverbomb_projectile_update_pal(Moby *moby)
    if(g_pad_state.analog[2]!=0 || g_pad_state.analog[3]!=0) {
      float speed2=FastVecLength(vars);
      if(speed2!=0) {
-       FastVecScale(vec_a,g_camera_l00.matrix[1],-g_pad_state.analog[2]*PAL_SPEED(PER_SEC_SQ(15)));FastVecAdd(vars,vars,vec_a);
-       FastVecScale(vec_a,g_camera_l00.matrix[2],-g_pad_state.analog[3]*0.001f);FastVecAdd(vars,vars,vec_a);
+       FastVecScale(a,g_camera_l00.matrix[1],-g_pad_state.analog[2]*PAL_SPEED(PER_SEC_SQ(15)));FastVecAdd(vars,vars,a);
+       FastVecScale(a,g_camera_l00.matrix[2],-g_pad_state.analog[3]*0.001f);FastVecAdd(vars,vars,a);
        vec_scale_to_length(vars,vars,speed2);
      }
    }

@@ -12,8 +12,8 @@
 #include "game/render.h"
 #include "globals/flamethrower_palette.h"
 
-/* flamethrower_l11_robot_update: the Joba sentry's patrol, alert, attack and launch states; the twin of
- * flamethrower_l02_robot_update (flamethrower_robot_update.c). Own unit for -frac2-gcse-unsplit-edges.
+/* flamethrower_robot_update_l11: the Joba sentry's patrol, alert, attack and launch states; the twin of
+ * flamethrower_robot_update_l02 (flamethrower_robot_update.c). Own unit for -frac2-gcse-unsplit-edges.
  * - work[6] is one function-scope scratch array: retail reuses sp+0x10..0x5F across the head
  *   and cases 7, 9 and 12.
  * - Case 7 passes the particle template through tmpl, set just before the template is filled.
@@ -33,6 +33,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 extern FlamethrowerPalette g_particle_texture_table_l11;
 extern s32 g_hollow_world_l11 __attribute__((sda));
@@ -49,28 +51,13 @@ extern CollisionHit g_collision_hit_l11;
 extern Vec4 g_zero_vector_l11 MACRO_ADDR;
 
 extern void turret_enemy_update_b(u8 *);
-extern void moby_set_state(u8 *, s32, s32);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern u8 *arena_get_center_point(u8 *);
 extern void flamethrower_robot_pick_wander_point(u8 *, u8 *);
 extern void flamethrower_robot_start_turn_around(u8 *);
-extern int moby_aim_at_target_offset(u8 *, void *);
-extern int moby_l01_turn_toward_target(u8 *, void *);
 extern s32 arena_is_point_in_polygon(u8 *, u8 *);
-extern int moby_step_at_own_position_factor(u8 *, float);
 extern s32 enemy_aim_at_group_entity_in_cone_c(u8 *);
-extern s32 moby_turn_toward_target_and_step(u8 *, float *, float);
-extern s32 moby_step_controller(u8 *, void *, float);
-extern void moby_transform_joint_point(u8 *, s32, void *);
-extern void *part_spawn_gravity_fade(void *, void *, s32, u32, s32, s32, s32, float, float, float, s32);
 extern s32 coll_sweep_from_object(void *, void *, float, u32, float, float, s32, s32, s32);
-extern void *part_spawn_cloud(void *, void *, s32, s32, u32, s32, float, float, float, float, float);
-extern float moby_get_anim_value(u8 *);
-extern void *part_spawn_spinning_effect_moby(u8 *, void *, void *, s32, s32, float);
-extern unsigned long moby_dispatch_action_by_kind(u8 *, void *);
-extern void moby_set_anim_type_three(u8 *, s32, s32);
 extern void flamethrower_robot_deactivate(u8 *);
-extern void moby_rotate_about_point(u8 *, void *, float, float, float);
 extern void flamethrower_robot_finish_frame(u8 *);
 extern void flamethrower_robot_add_lights(u8 *);
 
@@ -81,7 +68,7 @@ static __inline__ void turn(u8 *object, float rate, float speed)
 }
 
 /* Update the Joba sentry's patrol, alert, attack and launch states. */
-void flamethrower_l11_robot_update(Moby *object)
+void flamethrower_robot_update_l11(Moby *object)
 {
     Vec4 target;
     Vec4 work[6];
@@ -113,7 +100,7 @@ void flamethrower_l11_robot_update(Moby *object)
             anim_start_blended(object, 3, 0, 10);
     }
     if (state->target)
-        target.q = *(VecQuad *)((state->target) + 0x10);
+        target.q = *(VecQuad *)(((void *)state->target) + 0x10);
     else
         target.q = *(VecQuad *)&g_hero.motion;
     if (state->active) {
@@ -160,7 +147,7 @@ void flamethrower_l11_robot_update(Moby *object)
         else if (state->active)
             moby_aim_at_target_offset(object, goal);
         else
-            moby_l01_turn_toward_target(object, goal);
+            moby_turn_toward_target_l01(object, goal);
     }
     switch (object->state) {
     case 3:
@@ -175,7 +162,7 @@ void flamethrower_l11_robot_update(Moby *object)
         } else if (object->command == 1) {
             if (arena_is_point_in_polygon(object->parent, pos))
                 moby_set_state(object, 4, 2);
-            moby_l01_turn_toward_target(object, arena_get_center_point(object->parent));
+            moby_turn_toward_target_l01(object, arena_get_center_point(object->parent));
         }
         break;
     case 5:
@@ -311,7 +298,7 @@ void flamethrower_l11_robot_update(Moby *object)
                 work[2].f[2] = 1.0f;
                 moby_transform_joint_to_world(object, 4, work);
                 if (state->target)
-                    matrix_mul_vec3(&work[2], &work[2], (state->target) + 0xC0);
+                    matrix_mul_vec3(&work[2], &work[2], state->target->rot_rows[0]);
                 else
                     matrix_mul_vec3(&work[2], &work[2], g_hero.moby->rot_rows);
                 FastVecAdd(&work[2], &work[2], &target);

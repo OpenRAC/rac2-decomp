@@ -4,17 +4,17 @@
 #include "structs/menu.h"
 #include "game/render.h"
 #include "game/save.h"
-#include "globals/hud_group_size_entry.h"
+#include "structs/hud.h"
 #include "structs/collision.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 extern MenuSystem g_menu_system;
 typedef struct { char pad[0xEC]; char *children[14]; } CallbackGroup;
 extern CollisionHit g_collision_hit;
 extern int g_menu_choice_table[] __attribute__((sda));
-extern HudGroupSizeEntry *g_hud_group_size_table;
+extern HudFileHeader *g_hud_group_size_table;
 extern Moby *g_vram_frame_base __attribute__((sda));
-extern void Hud_SendResidentBank(int, int, int);
-extern void hud_unlink_bank_group(int);
 extern void level_forward_value_b_pal(int);
 
 /* Closes the pause menu after its fade: runs the widget close callbacks, saves changed weapon choices to the hero state and returns the menu to its idle mode (PAL). */
@@ -41,11 +41,11 @@ void menu_close_and_save_choices_pal(void)
             g_hero.pending_item[j] = selected ? selected : 0x77;
     }
     g_vram_frame_base = g_menu_system.saved_texture_start;
-    Hud_SendResidentBank(0, g_hud_group_size_table->bank_bases[0], 0);
+    Hud_SendResidentBank(0, g_hud_group_size_table->bank_address[0], 0);
     hud_unlink_bank_group(2);
-    if (g_hud_group_size_table->bank_bases[3])
+    if (g_hud_group_size_table->bank_address[3])
         hud_unlink_bank_group(3);
-    if (g_hud_group_size_table->bank_bases[4])
+    if (g_hud_group_size_table->bank_address[4])
         hud_unlink_bank_group(4);
     level_forward_value_b_pal(300);
     level_forward_value(150);

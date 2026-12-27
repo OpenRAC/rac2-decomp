@@ -28,7 +28,6 @@ extern int g_is_pal_video __attribute__((sda));
 
 extern VendorState g_vendor_menu_state;
 extern int g_special_items_bought_flags __attribute__((sda));
-extern void shop_mark_bought_special_items_owned(void);
 
 /* shop_draw_selected_item_info_panel_us2, the v2.00 copy of DrawSelectedItemInfoPanel: the same panel, where the top
  * counter's y depends on ref_US2_L00_00378C38_00 and its icon's y and height on g_is_pal_video. */
@@ -203,9 +202,9 @@ void shop_draw_purchase_affordability_prompt_us2(void) {
     }
 }
 
-/* shop_l00_step_message_states_us2, the v2.00 copy of shop_step_message_states: the same state machine, where the
+/* shop_step_message_states_l00_us2, the v2.00 copy of shop_step_message_states: the same state machine, where the
  * prompts are looked up in the text table. */
-void shop_l00_step_message_states_us2(void) {
+void shop_step_message_states_l00_us2(void) {
     {
     switch (g_vendor_menu_state.special_step) {
     case 0:

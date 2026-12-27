@@ -1,20 +1,22 @@
 #include "common.h"
+#include "structs/space_ship_ammo.h"
 #include "structs/hero.h"
 #include "units.h"
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/animation.h"
 
 /* Small-data file: these bodies reach their globals through $gp / the
  * one-instruction model, so they only reproduce at -G8. */
 
 extern unsigned char g_flying_enemy_spawn_blocked[] __attribute__((sda));
-extern int *g_space_ship_pickup_slots[4] __attribute__((sda));
+extern SpaceShipAmmo *g_space_ship_ammo[4] __attribute__((sda));
 extern int g_space_ship_owner_moby __attribute__((sda));
 
-extern void ref_L22_003A1E50_00(char *, char *);
-extern void ref_L22_003A1E50_01(void *);
-extern void ref_L22_003A3C70_00(void *, int, int, int);
+extern void pickup_spawn_in_free_slot_any(void *, int, int, int);
 
 /* Per-frame housekeeping for a moby: advances its 16-bit age at +0x96 (stopping at 0xFFFF),
    counts down the timer at pvars +0x37C and runs two further helpers, one of them on pvars
@@ -22,23 +24,23 @@ extern void ref_L22_003A3C70_00(void *, int, int, int);
 void moby_update_timed(Moby *moby) {
     SpaceShipVars *pvars = moby->pvars;
     unsigned short *age;
-    ref_L22_003A1E50_00(moby, (char *)pvars + 0x50);
-    age = (unsigned short *)&moby->state_time;
+    gfx_update_color_fade(moby, &pvars->fade);
+    age = &moby->state_time;
     if (*age <= 0xFFFE) (*age)++;
     if (pvars->delay != 0) pvars->delay = pvars->delay - 1;
-    ref_L22_003A1E50_01(&pvars->has_landed);
-    ref_L22_003A1E50_01(g_flying_enemy_spawn_blocked);
+    fast_dec_word_timer(&pvars->has_landed);
+    fast_dec_word_timer(g_flying_enemy_spawn_blocked);
 }
 
-/* Counts down a timer in the first entry of a small table until it reaches zero. */
+/* Uses up one shot of the ship's second weapon. */
 void table_decrement_timer(void) {
-    int *pickup_slot = g_space_ship_pickup_slots[0];
-    if (pickup_slot[3] > 0) pickup_slot[3] = pickup_slot[3] - 1;
+    SpaceShipAmmo *ship_ammo = g_space_ship_ammo[0];
+    if (ship_ammo->second_ammo > 0) ship_ammo->second_ammo = ship_ammo->second_ammo - 1;
 }
 
 /* Forwards two values, with a fixed zero, to a helper on the stored object. */
 void stored_object_forward(int position, int a1) {
-    ref_L22_003A3C70_00(g_space_ship_owner_moby, position, a1, 0);
+    pickup_spawn_in_free_slot_any(g_space_ship_owner_moby, position, a1, 0);
 }
 
 /* ---- 0x003A48F8 / 0x003A4C68: the same scan of the small-data table at
@@ -82,8 +84,7 @@ extern float g_orbit_param_f __attribute__((sda));
 
 /* The two boot helpers the update calls; each sits at its own address in
  * every program that carries the function. */
-extern void ref_L22_003A45F0_00(void *, float, float, float, float); /* moby_set_controller_speed_limits */
-extern void ref_L22_003A45F0_01(void *, int, int, int);               /* anim_start_blended */
+extern void moby_set_controller_speed_limits(void *, float, float, float, float); /* moby_set_controller_speed_limits */
 
 /* Changes animation on the space ship moby and its attached child. Flag bit 0 sets the ship's
    speed limits and playback speed and starts the animation on the ship; bit 1 starts it on the
@@ -91,7 +92,7 @@ extern void ref_L22_003A45F0_01(void *, int, int, int);               /* anim_st
 void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int flags, float default_anim_speed) {
     Moby *obj = moby;
     SpaceShipVars *pvars = moby->pvars;
-    char *child;
+    Moby *child;
     float anim_speed;
     float max_accel;
     float max_speed;
@@ -108,7 +109,7 @@ void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int
                 max_speed = g_orbit_param_d * PER_SEC(1);
                 max_turn_accel = g_orbit_param_e * DEG_PER_SEC_SQ(1);
                 max_turn_speed = g_orbit_param_f * DEG_PER_SEC(1);
-                ref_L22_003A45F0_00(obj, max_accel, max_speed, max_turn_accel, max_turn_speed);
+                moby_set_controller_speed_limits(obj, max_accel, max_speed, max_turn_accel, max_turn_speed);
                 obj->anim_speed = 1.5f;
                 pvars->move.max_speed = 0.5f;
             } else {
@@ -116,7 +117,7 @@ void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int
                 max_speed = g_orbit_param_b * PER_SEC(1);
                 max_turn_accel = g_orbit_param_e * DEG_PER_SEC_SQ(1);
                 max_turn_speed = g_orbit_param_f * DEG_PER_SEC(1);
-                ref_L22_003A45F0_00(obj, max_accel, max_speed, max_turn_accel, max_turn_speed);
+                moby_set_controller_speed_limits(obj, max_accel, max_speed, max_turn_accel, max_turn_speed);
                 obj->anim_speed = 1.3f;
                 pvars->move.max_speed = PER_SEC(20);
             }
@@ -128,7 +129,7 @@ void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int
             pvars->move.turn_braking = g0;
             pvars->move.braking = g1;
             if (obj->next_seq != anim_id) {
-                ref_L22_003A45F0_01(obj, anim_id, anim_frame, blend_frames);
+                anim_start_blended(obj, anim_id, anim_frame, blend_frames);
             }
         }
     }
@@ -139,11 +140,11 @@ void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int
         obj->anim_speed = default_anim_speed;
     }
     anim_speed = obj->anim_speed;
-    *(float *)(((char *)pvars->child) + 0x48) = anim_speed;
+    pvars->child->anim_speed = anim_speed;
     if (flags & 2) {
-        child = (void *)pvars->child;
+        child = pvars->child;
         if (child != 0) {
-            ref_L22_003A45F0_01(child, anim_id, anim_frame, blend_frames);
+            anim_start_blended(child, anim_id, anim_frame, blend_frames);
         }
     }
 }

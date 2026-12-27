@@ -12,14 +12,13 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-#include "structs/level_floors.h"
+#include "game/collision.h"
 
-extern CheckpointState g_level_l08_state;
-extern CheckpointState g_level_l08_checkpoint;
+extern CheckpointState g_level_state_l08;
+extern CheckpointState g_level_checkpoint_l08;
 
 extern float math_step_value_toward_target(void *, float, void *, float, float, float);
 extern void part_spawn_dust_burst(void *, void *, int, float, float, float, float, float, float);
-extern int coll_test_point(void *, int, void *, float);
 extern float math_wrap_angle_to_pi(float);
 extern void sandfly_pick_flight_target(void *);
 extern int sandfly_move_toward_target(void *, float, float, float, float, float, float, float, float);
@@ -27,7 +26,7 @@ extern void sandfly_pick_random_target(void *);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void snd_stop_queued(void *);
 extern void part_spawn_ground_sparkles(void *);
-extern void part_l08_spawn_spark_shower(void *, void *);
+extern void part_spawn_spark_shower_l08(void *, void *);
 extern CollisionHit g_collision_hit_l08 NOT_SDA;
 extern int g_level_frame_count_l08 MACRO_ADDR;
 extern Vec4 g_zero_vector_l08 __attribute__((sda));
@@ -42,10 +41,10 @@ extern void sandfly_check_hit(char *);
 extern void sandfly_init(char *);
 extern void sandfly_tick_timers(char *);
 extern int SelectNearestListedMoby(char *, char *, float, float, int, int, int, int);
-extern int moby_l08_is_linked_running_2(int);
-extern int moby_l08_is_linked_gone_4(int);
-extern int moby_l08_is_linked_gone_3(int);
-extern int moby_l08_is_linked_running_or_gone_2(int);
+extern int moby_is_linked_running_2_l08(int);
+extern int moby_is_linked_gone_4_l08(int);
+extern int moby_is_linked_gone_3_l08(int);
+extern int moby_is_linked_running_or_gone_2_l08(int);
 extern void STUB_printf(char *, int, int);
 extern char g_str_sandfly_debug[];
 extern int FastDecTimer(short *);
@@ -77,7 +76,7 @@ void sandfly_update(Moby *actor) {
             Moby *other = &g_moby_pool_start_l08[id];
             if (other->mission != MISSION_NONE) {
                 unsigned short tag = (u16)other->uid;
-                if (g_level_l08_checkpoint.mobys.gone[(short)tag] ||
+                if (g_level_checkpoint_l08.mobys.gone[(short)tag] ||
                     ((g_moby_nibble_table[((short)tag >> 1) + (g_current_map_index << 10)] >> ((tag & 1) ? 4 : 0)) & 7)) {
                     unsigned short ownTag = (unsigned short)actor->uid;
                     if ((g_moby_nibble_table[((short)ownTag >> 1) + (g_current_map_index << 10)] >> ((ownTag & 1) ? 4 : 0)) & 7) goto destroy;
@@ -101,17 +100,17 @@ void sandfly_update(Moby *actor) {
             }
             break;
         case 1:
-            if (vars->moby_index_180 != -1) ready = moby_l08_is_linked_running_2(vars->moby_index_180) != 0;
+            if (vars->moby_index_180 != -1) ready = moby_is_linked_running_2_l08(vars->moby_index_180) != 0;
             else {
                 STUB_printf(g_str_sandfly_debug, actor->oclass, actor->uid);
                 vars->attack_step = 0;
             }
             break;
         case 2: condition = actor->command; goto normalize;
-        case 3: ready = moby_l08_is_linked_gone_4(vars->moby_index_1AC) != 0; break;
-        case 4: ready = moby_l08_is_linked_gone_3(vars->moby_index_180) != 0; break;
+        case 3: ready = moby_is_linked_gone_4_l08(vars->moby_index_1AC) != 0; break;
+        case 4: ready = moby_is_linked_gone_3_l08(vars->moby_index_180) != 0; break;
         case 5:
-            condition = moby_l08_is_linked_running_or_gone_2(vars->moby_index_184);
+            condition = moby_is_linked_running_or_gone_2_l08(vars->moby_index_184);
 normalize:
             ready = condition != 0;
             break;
@@ -375,16 +374,16 @@ normalize:
         u32 bits;
         if (flag_set_first_pending(actor)) PlayMobySound(1, 0, actor);
         part_spawn_ground_sparkles(actor);
-        part_l08_spawn_spark_shower(actor, &g_zero_vector_l08);
+        part_spawn_spark_shower_l08(actor, &g_zero_vector_l08);
         SpawnExplosionEffects(actor, vars->movement, 0, 0.0f, 0.0f, 4, 0, 0,
                       2.0f, 1.0f, 9.0f, 1.0f, -1, 0.0f, 0, 0, -1, 1, 0x810001);
         snd_stop_queued(actor);
         SetDeathBits(actor, 0, 3);
-        g_level_l08_state.mobys.gone[actor->uid] = actor->mission + 2;
+        g_level_state_l08.mobys.gone[actor->uid] = actor->mission + 2;
         kind = actor->mission;
         if (kind == 255 || (!(g_mission_flags_l08[(u8)kind] & 0x80) &&
                             (g_moby_group_flags[(u8)kind + (g_current_map_index << 4)] & 0x80))) {
-            g_level_l08_checkpoint.mobys.gone[actor->uid] = kind + 2;
+            g_level_checkpoint_l08.mobys.gone[actor->uid] = kind + 2;
         }
         tag = actor->uid;
         if (tag & 1) {

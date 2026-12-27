@@ -32,8 +32,8 @@ void helper_update_hit_test_pal(NODE *object)
     if (vars->f2C == 0) {
         part_draw_spinning_billboard_pair_pal(vars, (char *)vars + 0x10, 1.0f, 0);
     } else {
-        Vec2f offset = g_helper_hit_position;
+        Vec2f v = g_helper_hit_position;
 
-        part_draw_spinning_billboard_pair_pal(vars, (char *)vars + 0x10, 1.0f, &offset);
+        part_draw_spinning_billboard_pair_pal(vars, (char *)vars + 0x10, 1.0f, &v);
     }
 }

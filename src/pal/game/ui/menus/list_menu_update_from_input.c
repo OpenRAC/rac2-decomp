@@ -24,7 +24,6 @@ extern float g_list_menu_label_y_offset;
 extern float g_list_menu_item_x_offset __attribute__((sda));
 extern float g_list_menu_item_y_offset;
 extern float g_list_menu_scales[2] __attribute__((sda));
-extern int option_list_get_count(void *);
 extern void list_menu_noop_hook(void *);
 
 /* Positions and scales the list menu's parts from its entry count, handles input and returns the selected index. */

@@ -27,7 +27,7 @@ void follow_camera_build_view(Camera *cam)
     float dot, flat_length, eye_height, height_drop, length, pitch, pitch_target, ratio, smoothed_pitch, up_speed, speed;
     float v0[4], v1[4], v2[4], v3[4], v4[4];
 
-    view = (char *)g_camera_l00.follow.pos;
+    view = g_camera_l00.follow.pos;
     vars = cam->state_buf;
     follow = &vars->target;
     look_state = &vars->view;
@@ -108,9 +108,9 @@ void follow_camera_build_view(Camera *cam)
             vec_scale_to_length(cam, cam, 1.0f);
         }
     }
-    if (*(short *)look_state != 0) {
+    if (look_state->blend_frames != 0) {
         FastDecTimer(look_state);
-        ratio = IntToFloat(*(short *)look_state);
+        ratio = IntToFloat(look_state->blend_frames);
         lerp_vector(cam, cam, cam->type_data, ratio * look_state->blend_rate);
         vec_scale_to_length(cam, cam, 1.0f);
     }

@@ -8,6 +8,7 @@
 #include "game/gameplay.h"
 #include "game/save.h"
 #include "structs/pad.h"
+#include "game/particles.h"
 
 /* load_slot_menu_update_us2, the USA v2.00 copy of load_slot_menu_update, at -G32 like v1.01's unit. The same C, where the
    word g_map_state_flag becomes the accessors pending_request_get_us2/68 (one extra saved register), the back test also
@@ -32,15 +33,14 @@ extern char g_page_load[];
 extern void popup_set_row_us2(char *, int);
 extern int pending_request_get_us2(void);
 extern int pending_request_take_us2(void);
-extern void menu_init_block_fields(void);
 
 int load_slot_menu_update_us2(SaveMenu *menu)
 {
-    int old = menu->cursor;
+    int oldCursor = menu->cursor;
     int buttons;
 
     if (g_ui != 0)
-        popup_set_row_us2(&g_ui->popup, old);
+        popup_set_row_us2(&g_ui->popup, oldCursor);
     if (g_menu_system.card_op_pending != 0) {
         if (g_memcard_state.state >= CARD_FORMAT)
             return 0;
@@ -127,7 +127,7 @@ done:
         } else
             snd_play_from_global_bank(5, 0, 0);
     }
-    if (menu->cursor != old)
+    if (menu->cursor != oldCursor)
         snd_play_from_global_bank(3, 0, 0);
     return 0;
 }

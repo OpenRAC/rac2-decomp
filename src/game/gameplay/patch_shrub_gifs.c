@@ -17,13 +17,13 @@
 typedef struct {
     short a;
     short b;
-} T2;
+} PatchShrubGifsRecord;
 
 extern int g_shrub_index_list __attribute__((nosda));
 
-extern int *g_shrub_l04_class_table[];
+extern int *g_shrub_class_table_l04[];
 
-extern T2 g_shrub_patch_table[];
+extern PatchShrubGifsRecord g_shrub_patch_table[];
 
 extern int *g_dma_packet_cursor_l05 __attribute__((sda));
 
@@ -46,31 +46,24 @@ typedef struct {
     long long *table;
 } ResidentTable;
 
-extern void Fa2d20de7_FUN_002A7988(void *object, float first, float second);
+extern void part_spawn_random_direction_effect(void *object, float first, float second);
 
-extern void Fa2d20de7_FUN_00282CC0(char *first, char *second, void *third);
 
-extern int Fa2d20de7_FUN_002761F8(void *first, char *second, int mode, int value, int extra);
 
-extern void Fa2d20de7_FUN_00282CF0(void *first, void *second, void *third);
 
-extern void Fa2d20de7_FUN_00282D30(void *first, void *second, float value);
 
-extern short Fa2d20de7_D_001B5340[];
 
-extern short Fa2d20de7_D_001BAFA0[];
+extern short g_coll_hit_position[];
 
 extern int Fa2d20de7_D_001886CC[];
 
-extern char F391de845_D_001B5340[];
+extern char g_camera_eye[];
 
-extern float F391de845_FUN_00282E48(char *a, char *b);
 
 extern int snd_compute_falloff(void *curve, float distance, float near_distance, float far_distance);
 
 extern u8 g_sound_voice_records[];
 
-extern int F29eece9b_FUN_002E5AD0(char *p, int a1, char *a2, int a3, int a4);
 
 extern char F29eece9b_D_00188660[];
 
@@ -94,14 +87,14 @@ void patch_shrub_gifs(void)
     int *entry;
 
     for (indexPtr = &g_shrub_index_list; *indexPtr >= 0; indexPtr++) {
-        shrubClass = g_shrub_l04_class_table[*indexPtr];
+        shrubClass = g_shrub_class_table_l04[*indexPtr];
         for (i = 0; i < *(short *)((char *)shrubClass + 0x28); i++) {
             partTable = shrubClass + 16;
             partRecord = *(int **)((char *)partTable + (i << 3));
             partHeader = partRecord + 4;
             entry = (int *)((char *)partHeader + (partHeader[1] << 4)) + 4;
             for (j = 0; j < partHeader[0]; j++) {
-                T2 *patch = &g_shrub_patch_table[((unsigned char *)entry)[19]];
+                PatchShrubGifsRecord *patch = &g_shrub_patch_table[((unsigned char *)entry)[19]];
                 if (patch->a != 0)
                     entry[12] = (entry[12] & 0xFFFFC000) | patch->a;
                 if (patch->b != 0)
@@ -159,7 +152,7 @@ void gfx_resident_table_reset(void)
 typedef struct {
     int field0;
     int field4;
-} Entry3940;
+} GfxViewEntry;
 
 extern SkyShellDefinition *g_sky_data __attribute__((sda));
 
@@ -174,7 +167,7 @@ void gfx_process_view_entry(int index)
     SkyShellDefinition *sky = g_sky_data;
 
     if (index < sky->count) {
-        Entry3940 *shell = sky->entries[index];
+        GfxViewEntry *shell = sky->entries[index];
 
         if (shell->field4 != 0)
             gfx_sky_gouraud_pieces_draw(shell);
@@ -197,19 +190,19 @@ ASM_FUNC("asm/game", vec_transform_vectors_vu0_alt);
 /* Finds a spot near the listener by testing the ground and nearby walls, and pulls it back from a wall hit. */
 void snd_probe_listener_occlusion_point(void *object)
 {
-    Fa2d20de7_FUN_002A7988(object, 0.5f, 6.0f);
-    Fa2d20de7_FUN_00282CC0(object, object, Fa2d20de7_D_001B5340);
-    if (Fa2d20de7_FUN_002761F8(Fa2d20de7_D_001B5340, object, 130, Fa2d20de7_D_001886CC[0], 0)) {
-        Fa2d20de7_FUN_00282CF0(object, Fa2d20de7_D_001BAFA0, Fa2d20de7_D_001B5340);
-        Fa2d20de7_FUN_00282D30(object, object, 0.75f);
-        Fa2d20de7_FUN_00282CC0(object, object, Fa2d20de7_D_001B5340);
+    part_spawn_random_direction_effect(object, 0.5f, 6.0f);
+    FastVecAdd(object, object, g_camera_eye);
+    if (CollLine(g_camera_eye, object, 130, Fa2d20de7_D_001886CC[0], 0)) {
+        FastVecSub(object, g_coll_hit_position, g_camera_eye);
+        FastVecScale(object, object, 0.75f);
+        FastVecAdd(object, object, g_camera_eye);
     }
 }
 
 /* Works out how loud a sound should be from its distance to the listener. */
 int snd_compute_voice_volume_from_distance(SoundVoice *voice, char *position)
 {
-    float distance = F391de845_FUN_00282E48(position, F391de845_D_001B5340);
+    float distance = fast_vec_dist(position, g_camera_eye);
     VoiceDefinition *range = voice->definition;
 
     return snd_compute_falloff((float *)range, distance, range->near, range->far);
@@ -336,7 +329,7 @@ int PlayMobySound(int index, int flags, Moby *moby)
     classData = *(unsigned char *)(classData + 0xD);
     if (index >= classData)
         return -1;
-    voiceIndex = F29eece9b_FUN_002E5AD0((char *)(definitions + index * 32), flags, moby, 0, 1024);
+    voiceIndex = AllocateSoundVoice((char *)(definitions + index * 32), flags, moby, 0, 1024);
     if (voiceIndex >= 0) {
         voice = &F29eece9b_D_00188660[voiceIndex * 112];
         *(int *)(voice + 0x88) = (int)moby;

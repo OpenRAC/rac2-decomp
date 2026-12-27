@@ -4,11 +4,10 @@
 #include "common.h"
 #include "structs/effect_record.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/text.h"
 
 extern EffectRecord g_object_particles[300];
-extern void gfx_set_gs_register_constant(void);
-extern void stub_no_op(void);
-extern void gfx_draw_billboard_quad_with_uv(void *, int, float **, float, float, float);
 extern void part_draw_object_particle(char *);
 
 /* Draws every particle that belongs to an object, first as soft glows and then as flat quads. */

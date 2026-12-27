@@ -27,8 +27,6 @@ typedef struct {
     float amplitude;       /* 0x3C */
 } OceanVars;
 
-extern void DrawOceanWaterSheet(void *);
-
 extern CameraSystem g_camera_l06;
 extern LevelChunks g_level_chunks_l06;
 extern int g_current_map_index __attribute__((sda));
@@ -37,7 +35,7 @@ extern int g_arena_active_l06 __attribute__((sda));
 extern int g_underwater_tint_default_l06 __attribute__((sda));
 extern int g_level_frame_count_l06 __attribute__((sda));
 extern float g_water_surface_height __attribute__((sda));
-extern float g_water_l06_base_height __attribute__((sda));
+extern float g_water_base_height_l06 __attribute__((sda));
 extern Vec4 g_water_axes_matrix[3] __attribute__((sda));
 extern TexCoord g_water_layer_offsets[] __attribute__((sda));
 extern Vec4 g_water_prev_camera_pos SDATA(D_L06_001B3260);
@@ -63,7 +61,7 @@ void UpdateOceanWaterSheet(Moby *moby)
         return;
     if (g_current_map_index == LEVEL_JOBA && g_arena_active_l06 != 0)
         return;
-    g_water_l06_base_height = vars->level;
+    g_water_base_height_l06 = vars->level;
     if (moby->state == 0) {
         moby->state = 1;
         moby->update_dist = 0xFF;
@@ -75,7 +73,7 @@ void UpdateOceanWaterSheet(Moby *moby)
             g_water_layer_offsets[i].v = 0.0f;
         }
         qcopy(&g_water_prev_camera_pos, g_camera_l06.pos);
-        g_water_l06_base_height = vars->level;
+        g_water_base_height_l06 = vars->level;
         return;
     }
     if (IsPointInCuboid(g_hero.motion.pos, vars->outerArea)) {
@@ -121,7 +119,7 @@ void UpdateOceanWaterSheet(Moby *moby)
             g_water_layer_offsets[i].v += 1.0f;
     }
     wave_angle = IntToFloat(g_level_frame_count_l06 % 360) * 0.017444445f - 3.14f;
-    g_water_surface_height = g_water_l06_base_height + FastSin(wave_angle) * vars->amplitude;
+    g_water_surface_height = g_water_base_height_l06 + FastSin(wave_angle) * vars->amplitude;
     for (i = 0; i < 2; i++) {
         g_water_layer_offsets[i].u += g_ocean_uv_speeds_gp[i].u * g_frame_delta_scale;
         if (g_water_layer_offsets[i].u > 1.0f)

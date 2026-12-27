@@ -120,8 +120,6 @@ void shot_init_tables(void) {
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
-extern void moby_get_offset_point(void *, void *);
-
 extern int g_shot_record_next_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index __attribute__((nosda));
 
@@ -300,7 +298,7 @@ void lightning_strands_update(Moby *object)
                 float t = i * 0.1f;
                 if (i == 9)
                     t = 1.0f;
-                math_l00_interpolate_cubic_vector(out, g_hero.glow_pos[3], point, state + 0x40, delta, t);
+                math_interpolate_cubic_vector_l00(out, g_hero.glow_pos[3], point, state + 0x40, delta, t);
                 qcopy(g_lightning_strand_points[strand][i], out);
             }
         } else {

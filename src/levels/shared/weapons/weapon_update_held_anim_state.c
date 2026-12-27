@@ -21,7 +21,7 @@ typedef struct {
     short timer2;                 /* 0xD4 */
     u8 pad[1];
     u8 flag;                      /* 0xD7 */
-} Anim;
+} WeaponHeldAnim;
 
 extern int g_weapon_anim_skip_flag __attribute__((sda));
 extern u16 g_camera_default_frame_count __attribute__((sda)), g_weapon_anim_ctrl4_frames __attribute__((sda)), g_weapon_anim_ctrl2_frames __attribute__((sda)), g_weapon_aim_in_frames __attribute__((sda));
@@ -45,7 +45,7 @@ extern float g_weapon_aim_in_level __attribute__((sda)), g_weapon_aim15_level __
 void weapon_update_held_anim_state(Camera *moby)
 {
     char *moby_vars = moby->state_buf;
-    Anim *s = (Anim *)(moby_vars + 0x60);
+    WeaponHeldAnim *s = (WeaponHeldAnim *)(moby_vars + 0x60);
     if (g_weapon_anim_skip_flag) { g_weapon_anim_skip_flag = 0; return; }
     if (s->state == 0) {
         if (g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_LEVITATOR) GO(1, g_weapon_anim_ctrl2_frames)

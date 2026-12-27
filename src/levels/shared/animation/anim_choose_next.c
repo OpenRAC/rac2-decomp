@@ -6,21 +6,21 @@
 #include "game/audio.h"
 #include "pvars/space_ship.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 #include "globals/music_stream_state_data.h"
 
 /* The private data of the object, as far as this file uses it. */
 
 extern MusicStreamStateData g_music_stream_state;
 extern int g_anim_choose_next_disabled __attribute__((sda));
-extern int g_frame_l22_counter;
-extern void anim_start_free_slot_in_range(void *,int,int), anim_start_slot(void *,int);
+extern int g_frame_counter_l22;
 /* Chooses which animation the object should play next, based on its health, the player's state and a few level flags. */
 void anim_choose_next(Moby *obj) {
     SpaceShipVars *ctl = obj->pvars;
     float health_ratio = ctl->info.health / ctl->info.max_health;
     float seconds = g_hero.vehicle_hud_time * PER_SEC_SQ(3);
     if (g_anim_choose_next_disabled) return;
-    if (g_frame_l22_counter && !(ctl->unk_4E0 & 0x1000000)) {
+    if (g_frame_counter_l22 && !(ctl->unk_4E0 & 0x1000000)) {
         ctl->unk_4E0 |= 0x1000000;
         anim_start_free_slot_in_range(obj,0,2);
     }

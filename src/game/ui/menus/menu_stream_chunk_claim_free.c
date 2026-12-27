@@ -5,9 +5,9 @@
 typedef struct {
     int key;
     int flags;
-} Slot;
+} MenuStreamChunkSlot;
 
-extern Slot g_menu_chunk_table[] __attribute__((sda));
+extern MenuStreamChunkSlot g_menu_chunk_table[] __attribute__((sda));
 extern int menu_stream_chunk_get_size(int key);
 
 /* Takes the next free stream chunk of the wanted kind, marks it used and returns its key. Returns 0 if none is free. */

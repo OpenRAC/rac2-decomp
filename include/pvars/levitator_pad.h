@@ -5,7 +5,7 @@
 
 /*
  * Class 2274 (MOBY_CLASS_LEVITATOR_PAD).
- * Its update: levitator_l11_pad_update, levitator_l13_pad_update.
+ * Its update: levitator_pad_update_l11, levitator_pad_update_l13.
  */
 typedef struct LevitatorPadVars {
     /* 0x00 */ s32 cam_lock;

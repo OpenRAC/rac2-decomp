@@ -15,7 +15,7 @@ extern void *part_spawn_object_following_effect(void *, u8 *, s32, float, s32, s
 extern char *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, float);
 
 /* Waits for a trigger, then plays a burst of sparks and removes itself. */
-void spark_l13_burst_update(Moby *moby) {
+void spark_burst_update_l13(Moby *moby) {
     SparkBurst4874Vars *vars = moby->pvars;
 
     switch (moby->state) {

@@ -18,7 +18,7 @@ extern void projectile_update_orientation_pal(void *object);
 
 /* Moves the projectile, then explodes it on a hit or when its timer runs out, and destroys
    it then or once it leaves the 2..1021 world box; otherwise refreshes its orientation. */
-void projectile_l16_update_pal(Moby *object)
+void projectile_update_l16_pal(Moby *object)
 {
     Projectile5Vars *vars = object->pvars;
     float old[4] __attribute__((aligned(16)));

@@ -9,9 +9,8 @@
 #include "game/camera.h"
 #include "game/hero.h"
 typedef float RouteVector[4] __attribute__((aligned(16)));
-typedef struct { char pad0[0x20]; int path; int look; int target; float offset[3]; char pad38; unsigned char finished; char pad3a[2]; float speed; char pad40[0x18]; int lock; } CameraPath;
 typedef struct { int segment; float distance; float length; float scale; float travelled; short started; short stop; } PathMotion;
-extern unsigned char *g_camera_defs_l01;
+extern CameraDef *g_camera_defs_l01;
 extern LevelPath *g_paths_l01[];
 extern Moby *g_moby_pool_start_l01;
 extern CameraSystem g_camera_l01;
@@ -26,7 +25,7 @@ void UpdateSplinePathCamera(Camera *camera)
 {
     RouteVector old, up, direction, target;
     unsigned char *camera_vars = camera->state_buf;
-    CameraPath *config = *(CameraPath **)(g_camera_defs_l01 + camera->def_index * 32 + 0x1c);
+    PathCameraInfo *config = g_camera_defs_l01[camera->def_index].info;
     PathMotion *motion = (PathMotion *)(camera_vars + 0x40);
     LevelPath *path;
     PathCameraZoom *keys = (PathCameraZoom *)(camera_vars + 0x58);
@@ -34,13 +33,13 @@ void UpdateSplinePathCamera(Camera *camera)
     float span_travelled, span_length, local_distance;
     if (!motion->started) {
         LevelPath *start = g_paths_l01[config->path];
-        LevelPath *look = g_paths_l01[config->look];
-        if (config->lock) g_cutscene_active_flag_l01 = 1;
+        LevelPath *look = g_paths_l01[config->look_path];
+        if (config->is_cutscene) g_cutscene_active_flag_l01 = 1;
         motion->started = 1;
         qcopy(camera->pos, start->points);
-        target_index = config->target;
+        target_index = config->look_moby;
         if (target_index >= 0) {
-            float *src = config->offset;
+            float *src = config->look_offset;
             Moby *entity = &g_moby_pool_start_l01[target_index];
             up[0] = src[0]; up[1] = src[1]; up[2] = src[2];
             up[3] = 0;
@@ -65,7 +64,7 @@ void UpdateSplinePathCamera(Camera *camera)
         cam_set_value_target(0, 3, keys->old_fov, 0.005f, 0.2f, 0.0f);
         cam_set_transition_frames(4.0f);
         camera->transition_state = CAMERA_TRANSITION_CUT;
-        if (config->lock) g_camera_lock_flag_gp = 0;
+        if (config->is_cutscene) g_camera_lock_flag_gp = 0;
         SetHeroMoveState(0, 1);
         return;
     }
@@ -81,9 +80,9 @@ void UpdateSplinePathCamera(Camera *camera)
         }
     }
     motion->travelled += fast_vec_dist(old, camera->pos);
-    target_index = config->target;
+    target_index = config->look_moby;
     if (target_index >= 0) {
-        float *src = config->offset;
+        float *src = config->look_offset;
         Moby *entity = &g_moby_pool_start_l01[target_index];
         direction[0] = src[0]; direction[1] = src[1]; direction[2] = src[2];
         direction[3] = 0;
@@ -93,7 +92,7 @@ void UpdateSplinePathCamera(Camera *camera)
     } else {
         float progress = motion->travelled / motion->length * motion->scale;
         local_segment = 0; local_distance = 0;
-        Spline_AdvanceByDistance(g_paths_l01[config->look], direction, &local_segment, &local_distance, 0, progress);
+        Spline_AdvanceByDistance(g_paths_l01[config->look_path], direction, &local_segment, &local_distance, 0, progress);
         FastVecSub(up, direction, camera->pos);
     }
     FastVecScale(direction, g_hero.gravity_dir, -1.0f);

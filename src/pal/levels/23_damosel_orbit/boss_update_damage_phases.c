@@ -34,7 +34,6 @@ extern void SetDeathBits_pal(char *, int, int);
 extern void mothership_destroy_parts_pal(void);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern Moby *cam_moby_create_pal(char *, int, int, int, char *, char *, float *, int, float, float);
-extern void moby_fade_out_update(u8 *);
 
 /* Move through the encounter's damage phases, detaching pieces and spawning debris. */
 void boss_update_damage_phases_pal(Moby *object) {
@@ -58,11 +57,11 @@ void boss_update_damage_phases_pal(Moby *object) {
             return;
         }
         if (!*(u8 *)((u8 *)&g_player_stats + 0xFD) && object->state_time > PAL_FRAMES(g_boss_phase_timer_base + 60)) {
-            char *entry_state;
+            char *entryState;
             if (!g_mothership_moby) return;
-            entry_state = g_mothership_moby->pvars;
-            entry_state[13] = 1;
-            entry_state[8] = 0;
+            entryState = g_mothership_moby->pvars;
+            entryState[13] = 1;
+            entryState[8] = 0;
             moby_set_flag_bit((unsigned char *)g_mothership_moby, 1);
             g_mothership_moby = 0;
             return;

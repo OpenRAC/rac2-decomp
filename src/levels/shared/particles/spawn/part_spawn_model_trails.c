@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/particles.h"
-
+#include "game/collision.h"
 
 typedef float TrailVector[4] __attribute__((aligned(16)));
 /* Compiles only while a point is 16 bytes. */
@@ -27,7 +27,6 @@ typedef struct {
 #define PER_FRAME PER_SEC(1) /* 1 / 60: the speeds are in units a second */
 #define TO_RADIANS DEG(1)
 
-extern int coll_scatter_points_in_shapes(char *moby, int limit, Vec4f *out, int mask, float density);
 extern float g_unused_trail_float_gp SDATA(D_L00_001B0660); /* points for each unit (assumed) */
 extern int g_unused_trail_int_gp SDATA(D_L00_001B0664); /* texture */
 extern float g_trail_size_min_gp SDATA(D_L00_001B0668); /* smallest size */
@@ -35,7 +34,7 @@ extern float g_trail_l00_speed_min_gp SDATA(D_L00_001B0670); /* slowest start sp
 extern float g_trail_from_height_min_gp SDATA(D_L00_001B0680); /* slowest start speed upwards */
 extern int g_trail_duration_min_gp SDATA(D_L00_001B0690); /* shortest middle phase */
 extern float g_trail_size_max __attribute__((sda));
-extern float g_trail_l00_speed_max __attribute__((sda));
+extern float g_trail_speed_max_l00 __attribute__((sda));
 /* KEPT: NOT_SDA and -mno-split-addresses (config/cflags.txt): retail reads this one by its whole address. */
 extern float g_trail_speed_alt_min NOT_SDA;
 extern float g_trail_speed_alt_max __attribute__((sda));
@@ -62,7 +61,7 @@ void part_spawn_model_trails(u8 *moby, const TrailColors *colors, float opacity)
     count = coll_scatter_points_in_shapes(moby, MAX_POINTS, points, model->burn_particles, g_unused_trail_float_gp);
     for (i = 0; i < count; i++) {
         angle = math_random_angle();
-        speed = math_random_float_range(g_trail_l00_speed_min_gp, g_trail_l00_speed_max) * PER_FRAME;
+        speed = math_random_float_range(g_trail_l00_speed_min_gp, g_trail_speed_max_l00) * PER_FRAME;
         start_velocity[0] = FastCos(angle) * speed;
         start_velocity[1] = FastSin(angle) * speed;
         /* KEPT: the 0 and the two random sizes below are stored and then replaced, as in retail. */

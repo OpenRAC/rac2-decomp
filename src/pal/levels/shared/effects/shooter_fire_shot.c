@@ -7,6 +7,7 @@
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
+#include "game/enemies.h"
 
 /* Built with -frac2-keep-block-order (config/cflags.txt): the shared `return 0`
    block stays behind the projectile arm, as in retail. */
@@ -26,7 +27,6 @@ extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, flo
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float,
                           int, float, int, int, int, int, int);
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern char *receiver_bot_spawn_streak_projectile(void *, void *, void *, int, int, float, float, float);
 
 /* Fires from joint side + 2. When the sphere test at that point reports contact, it
    spawns an explosion there and sends a hit record to nearby objects; otherwise it
@@ -37,7 +37,7 @@ u8 *shooter_fire_shot_pal(Moby *moby, int side) {
     float range = g_shot_range_default;
     float speed = g_shot_speed_default;
     int mask;
-    float pos[4] __attribute__((aligned(16)));
+    float muzzle_pos[4] __attribute__((aligned(16)));
     HitInfo hit __attribute__((aligned(16)));
 
     switch (moby->oclass) {
@@ -46,11 +46,11 @@ u8 *shooter_fire_shot_pal(Moby *moby, int side) {
     case 0xED4 /* moby class 3796 */:
     default: range = g_shot_range_default; speed = g_shot_speed_default; break;
     }
-    moby_transform_joint_to_world(moby, side + 2, pos);
+    moby_transform_joint_to_world(moby, side + 2, muzzle_pos);
     mask = 1;
     if (!moby->command)
         mask = 0x10000;
-    if (coll_sweep_from_object(moby, pos, mask, 1, 3, 0, 0.35f, (float)vars->info.damage, g_shot_hit_height)) {
+    if (coll_sweep_from_object(moby, muzzle_pos, mask, 1, 3, 0, 0.35f, (float)vars->info.damage, g_shot_hit_height)) {
         hit.source = moby;
         hit.flags = 0x810001;
         hit.damage = (float)vars->info.damage;
@@ -61,16 +61,16 @@ u8 *shooter_fire_shot_pal(Moby *moby, int side) {
         hit.kind = 2;
         hit.strength = 3;
         hit.source_class = (u16)moby->oclass;
-        SpawnExplosionEffects_pal(moby, g_shooter_explosion_table, pos, 0.0f, 0.0f, 5, 2, 9, 0.0f, 0.0f, 9.0f, 1.1f, enemy_get_kind_index(moby), 0.0f, 0, 1, -2, 0, 0x810001);
-        coll_process_hit(pos, 16, moby, &hit, 1.0f);
+        SpawnExplosionEffects_pal(moby, g_shooter_explosion_table, muzzle_pos, 0.0f, 0.0f, 5, 2, 9, 0.0f, 0.0f, 9.0f, 1.1f, enemy_get_kind_index(moby), 0.0f, 0, 1, -2, 0, 0x810001);
+        coll_process_hit(muzzle_pos, 16, moby, &hit, 1.0f);
     } else {
         speed *= PAL_SPEED(PER_SEC(1));
         vec_scale_to_length(hit.push.f, moby->rot_rows, speed);
         if (!moby->command) {
-            float t = vec_distance_xy(pos, vars->aim.position) / speed;
-            hit.push.f[2] = (vars->aim.position[2] - pos[2]) / t;
+            float flight_frames = vec_distance_xy(muzzle_pos, vars->aim.position) / speed;
+            hit.push.f[2] = (vars->aim.position[2] - muzzle_pos[2]) / flight_frames;
         }
-        return receiver_bot_spawn_streak_projectile(pos, moby, hit.push.f, 1, 3, (float)vars->info.damage, range, g_shot_hit_height);
+        return receiver_bot_spawn_streak_projectile(muzzle_pos, moby, hit.push.f, 1, 3, (float)vars->info.damage, range, g_shot_hit_height);
     }
     return 0;
 }

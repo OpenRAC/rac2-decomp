@@ -2,10 +2,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 typedef struct { int id; unsigned char links[4]; unsigned char edges[4]; int reserved; Vec4A sphere; } RegionRecord;
 typedef struct { int count; int reserved[3]; Vec4A points[0]; } RegionGeometry;
 extern float (*g_paths_l03[])[4];
-extern int path_find_touching_polygon_corners(int, int, int *, int *);
 
 /* Takes a list of region ids, keeps the ones that connect to each other, links neighbours together and gives each region a bounding sphere. Returns how many regions were kept. */
 int path_build_region_link_graph(void *unused, int *ids, RegionRecord *records, int capacity) {

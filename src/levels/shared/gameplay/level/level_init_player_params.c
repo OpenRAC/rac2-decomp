@@ -24,7 +24,7 @@ void level_init_player_params(void)
     g_hero_aim_speed_start[0] = 0;
     g_hero.state.current = HERO_STATE_IDLE;
     hero_clear_queued_anim();
-    hero_l22_set_move_state(HERO_STATE_IDLE, 1);
+    hero_set_move_state_l22(HERO_STATE_IDLE, 1);
     trail_reset_slots();
     g_hero.giant_clank_weapon = g_pickup_entry_table;
 }

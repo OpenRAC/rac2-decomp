@@ -27,7 +27,7 @@ typedef struct { float f[2]; } BeamWidths;
 typedef struct { u8 b[2]; } BeamLayers;
 typedef struct { u32 rgba[2]; } BeamColours;
 
-extern const SparkRange g_spark_l02_range_2;
+extern const SparkRange g_spark_range_2_l02;
 extern const SparkSizes g_spark_sizes;
 extern const SparkColours g_spark_colours;
 extern const SparkKinds g_spark_kinds;
@@ -49,7 +49,7 @@ extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int)
    segment, falling at a speed drawn between the last two range words. */
 /* Draws a wavy glowing beam from the object to a target object and throws off sparks along it. */
 void DrawWavyBeamToTarget(Moby *moby) {
-    SparkRange range = g_spark_l02_range_2;
+    SparkRange range = g_spark_range_2_l02;
     SparkSizes sizes = g_spark_sizes;
     SparkColours colours = g_spark_colours;
     SparkKinds kinds = g_spark_kinds;

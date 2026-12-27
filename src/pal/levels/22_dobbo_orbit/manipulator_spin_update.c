@@ -14,7 +14,7 @@ extern f32 g_space_ship_param_y __attribute__((sda));
 /* Updates a ship enemy: ticks its timers, counts its age, attaches the manipulator and spins its rotation. */
 void l22_manipulator_spin_update_pal(s32 moby_arg) {
     Moby *moby = moby_arg;
-    FlyingEnemyVars *vars = (u32)moby->pvars;
+    FlyingEnemyVars *vars = moby->pvars;
 
     fast_dec_word_timer((int)&vars->attack_delay);
     FastDecTimer((s32)vars + 0x25C);
@@ -49,20 +49,20 @@ void ship_fire_trail_effects_pal(u8 *ship, f32 *target_pos, f32 scale_arg) {
 }
 
 /* Steers a moby toward a target point, optionally keeping the step inside the arena. */
-void moby_steer_toward_point_pal(s32 moby, s32 target, s32 push_out, f32 speed_arg) {
+void moby_steer_toward_point_pal(Moby *moby, s32 target, s32 push_out, f32 speed_arg) {
     u8 step[0x10];
     u8 next_pos[0x10];
     f32 speed = speed_arg;
 
-    FastVecSub(step, (void *)target, (void *)(moby + 0x10));
+    FastVecSub(step, target, moby->position);
     speed = speed * 0.020000001f;
     vec_scale_to_length(step, step, speed);
     if (push_out != 0) {
-        FastVecAdd(next_pos, (void *)(moby + 0x10), step);
+        FastVecAdd(next_pos, moby->position, step);
         arena_push_point_out(next_pos, 7.2f);
-        FastVecSub(step, next_pos, (void *)(moby + 0x10));
+        FastVecSub(step, next_pos, moby->position);
         vec_scale_to_length(step, step, speed);
     }
-    moby_check_target_point_from_offset(moby, target);
-    moby_copy_vector_to_child(moby, step);
+    moby_check_target_point_from_offset((s32)moby, target);
+    moby_copy_vector_to_child((s32)moby, step);
 }

@@ -14,14 +14,12 @@
 
 extern int g_current_game_mode_l01 MACRO_ADDR;
 
-extern void hero_update_subsystems(void);
 extern void hero_read_input_command_flags(void);
-extern void hero_l01_update_state_transitions_us2(void);
+extern void hero_update_state_transitions_l01_us2(void);
 extern void hero_update_zapper_us2(void);
 extern void hero_play_collection_voice_line_us2(void);
 extern void hero_update_stat_trackers_us2(void);
 extern void hero_update_collection_progress_us2(void);
-extern void weapon_update_equipped_effect(void);
 
 /* Per-frame game update for the hero and level (v2.00: pad input is masked while the hero timer runs). */
 void game_update_frame_us2(void) {
@@ -59,7 +57,7 @@ void game_update_frame_us2(void) {
     UpdateHeroInputAndHistory();
     hero_read_input_command_flags();
     ProbeLedgeGrab(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
-    hero_l01_update_state_transitions_us2();
+    hero_update_state_transitions_l01_us2();
     if (g_current_game_mode_l01 == 2 || g_current_game_mode_l01 == 6) {
         if (g_hero.hide_hero != 0)
             hero_set_objects_flag_bit();

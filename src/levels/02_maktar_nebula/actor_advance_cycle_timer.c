@@ -29,7 +29,7 @@ extern int g_actor_shared_state;
 
 extern char g_cutscene_camera_position[8] __attribute__((sda));
 
-extern char g_cutscene_l02_camera_rotation[8] __attribute__((sda));
+extern char g_cutscene_camera_rotation_l02[8] __attribute__((sda));
 
 extern char g_cutscene_camera_pose_start[8] __attribute__((sda));
 
@@ -105,7 +105,7 @@ void cutscene_setup_camera(char *moby) {
     SetCamera5Pose(g_cutscene_camera_pose_start, g_cutscene_camera_pose_end, 1, 0, 0);
     SetCamera5Mode(2, g_cutscene_camera_mode_arg);
     object_copy_vector_to_selected(g_cutscene_camera_position);
-    cam_set_state_rotation(g_cutscene_l02_camera_rotation);
+    cam_set_state_rotation(g_cutscene_camera_rotation_l02);
 }
 
 extern char *g_arena_challenge_table_2[] __attribute__((sda));
@@ -118,8 +118,6 @@ extern s32 g_moby_group_count_l02[] __attribute__((sda));
 extern u32 g_moby_group_lists_l02[];
 extern f32 g_cutscene_camera_time __attribute__((sda));
 extern f32 g_cutscene_camera_angle __attribute__((sda));
-extern s32 moby_is_state_one_cleared_vars(char *);
-extern void teleporter_bind_captured_object(char *, char *, f32, f32);
 
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
@@ -276,17 +274,15 @@ extern int arena_get_challenge_save_index(int);
 
 extern int arena_start_announcer_message(char *, int);
 
-extern int moby_compute_scaled_entry_value_shifted(int);
-
 /* With a1 == 0 and no count yet for arena_get_challenge_save_index(0), plays the hero's scene 7 with its
    word at +0x22C8 kept; otherwise picks the scene from a1 (6, 0xB or a random one), adds the
-   two scores and starts module_l00_call_handler_with_arg_4(0x168). Then counts the entry. The unit is built with
+   two scores and starts ui_show_meter_l00(0x168). Then counts the entry. The unit is built with
    -frac2-gcse-unsplit-edges and -frac2-keep-block-order (config/cflags.txt): the high half of
    g_game_flag_table is computed in the entry block, and the switch keeps its `b default` with the
    default body last, as in retail. `+= 1` keeps the counter's address out of the call. */
 /* Starts a scene, adds up the score, and counts how often it was shown. */
 void scene_start_count_views(Moby *moby, int sceneKind) {
-    MaktarNebulaArenaVars *state = moby->pvars;
+    MaktarNebulaArenaVars *state = (MaktarNebulaArenaVars *)moby->pvars;
     int savedWord;
     int score;
 
@@ -310,9 +306,9 @@ void scene_start_count_views(Moby *moby, int sceneKind) {
         }
         g_challenge_score_words[1] = g_challenge_score_words[1] + moby_compute_scaled_entry_value_shifted(sceneKind);
         score = moby_compute_scaled_entry_value(sceneKind);
-        *(int *)((char *)state + 0x110) = score;
+        *(int *)&state->score = score;
         g_player_bolts = g_player_bolts + score;
-        module_l00_call_handler_with_arg_4(0x168);
+        ui_show_meter_l00(0x168);
     }
     g_game_flag_table[arena_get_challenge_save_index(sceneKind)] += 1;
     MemcardSave(0, -1);
@@ -377,7 +373,7 @@ extern s32 arena_start_announcer_message(char *, s32);
 /* Chooses which message the actor says about the entity it is watching (Chainblade or Brawler Legs). */
 void actor_pick_watched_message(Moby *moby) {
     MaktarNebulaArenaVars *state = moby->pvars;
-    Moby *target = (char *)state->boss;
+    Moby *target = state->boss;
     char *chainbladeVars;
     char *brawlerVars;
     char *flagAddr;
@@ -434,7 +430,7 @@ extern s32 arena_get_challenge_save_index(s32);
 extern void arena_cancel_challenge_menu(char *);
 extern void arena_draw_info_panel(char *);
 
-/* Calls hero_l00_set_move_state(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
+/* Calls hero_set_move_state_l00(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
    PadPressedWithin(PAD_CROSS, 0x3C, 0) holds, the object changes state to 7 and its selection (state
    half-word 0x118) moves to the next entry of the table at g_arena_challenge_table_2 that is usable: the flag
    of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from
@@ -449,7 +445,7 @@ void menu_select_next_usable(Moby *moby) {
     WeaponRow *record;
 
     if (g_hero.state.current != HERO_STATE_STAND_STILL)
-        hero_l00_set_move_state(HERO_STATE_STAND_STILL, 1);
+        hero_set_move_state_l00(HERO_STATE_STAND_STILL, 1);
     if (PadPressedWithin(PAD_CROSS, 0x3C, 0) != 0) {
         moby_set_state(moby, 7, -1);
         for (i = state->selected_challenge + 1; i < 0xE; i++) {
@@ -458,7 +454,7 @@ void menu_select_next_usable(Moby *moby) {
             if (i >= 0xC && flag_is_byte_set() == 0)
                 continue;
             if (i == 7) {
-                record = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                record = &g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                 if (record->level == 0)
                     continue;
             }
@@ -598,14 +594,14 @@ void actor_update_camera_override(Moby *moby) {
         if (obj == 0) {
             vars->camera = cam_alloc_override_slot(5);
         } else {
-            u8 *attended = vars->boss;
+            Moby *attended = vars->boss;
 
             if (attended != 0) {
-                if (*(s16 *)(attended + 0xAA) == MOBY_CLASS_CHAINBLADE) {
+                if (attended->oclass == MOBY_CLASS_CHAINBLADE) {
                     obj->x = g_helper_offset_b_x;
                     (((Vec3f *)vars->camera))->y = g_helper_offset_b_y;
                     (((Vec3f *)vars->camera))->z = g_helper_offset_b_z;
-                } else if (*(s16 *)(attended + 0xAA) == MOBY_CLASS_B2_BRAWLER_LEGS) {
+                } else if (attended->oclass == MOBY_CLASS_B2_BRAWLER_LEGS) {
                     obj->x = g_helper_offset_c_x;
                     (((Vec3f *)vars->camera))->y = g_helper_offset_c_y;
                     (((Vec3f *)vars->camera))->z = g_helper_offset_c_z;

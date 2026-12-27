@@ -7,8 +7,8 @@
 
 extern int g_menu_entry_ids[];
 extern LevelMenuText g_menu_source_entries_l15[];
-extern char g_menu_l15_row_payload[];
-extern MenuPageItem g_menu_l15_row_table[];
+extern char g_menu_row_payload_l15[];
+extern MenuPageItem g_menu_row_table_l15[];
 /* Reloaded at each search step in retail. */
 extern int * volatile g_map_id_list_l15 __attribute__((sda));
 extern struct { char pad[0x230]; int selected; } g_map_overlay_state_l15;
@@ -18,13 +18,13 @@ int menu_build_rows(char *obj) {
     int i, entry;
     int *list;
     for (i = 0; i < 28 && g_menu_entry_ids[i]; i++) {
-        g_menu_l15_row_table[i].action = LIST_OPENS_PAGE;
-        g_menu_l15_row_table[i].page = g_menu_l15_row_payload;
-        g_menu_l15_row_table[i].text = g_menu_source_entries_l15[g_menu_entry_ids[i]].name;
-        g_menu_l15_row_table[i].subtext = g_menu_source_entries_l15[g_menu_entry_ids[i]].subtext;
+        g_menu_row_table_l15[i].action = LIST_OPENS_PAGE;
+        g_menu_row_table_l15[i].page = g_menu_row_payload_l15;
+        g_menu_row_table_l15[i].text = g_menu_source_entries_l15[g_menu_entry_ids[i]].name;
+        g_menu_row_table_l15[i].subtext = g_menu_source_entries_l15[g_menu_entry_ids[i]].subtext;
     }
     list = g_map_id_list_l15;
-    g_menu_l15_row_table[i].text = 0;
+    g_menu_row_table_l15[i].text = 0;
     *(int *)(obj + 0x40) = 0;
     *(unsigned int *)(obj + 0x30) |= 0x8000;
     for (i = 0, entry = list[0]; entry; entry = g_map_id_list_l15[++i]) {

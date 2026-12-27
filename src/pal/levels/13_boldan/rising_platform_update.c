@@ -20,7 +20,7 @@ extern s32 func_2AF870(u8 *);
 extern u8 g_str_rising_platform_sound[];
 
 /* Platform that sinks 6 units once its trigger moby reaches state 2, with a sound. */
-void rising_l13_platform_update_pal(Moby *moby) {
+void rising_platform_update_l13_pal(Moby *moby) {
     RisingPlatform3826Vars *vars = moby->pvars;
     if (moby->state == 0) {
         moby->flags |= 0x800;
@@ -29,10 +29,10 @@ void rising_l13_platform_update_pal(Moby *moby) {
         moby->state = 1;
     }
     if (moby->state == 1) {
-        u8 state_value = *((u8 *)g_moby_pool_start_l13[0] + (vars->trigger_index << 8) + 0x20);
-        if (state_value == 2) {
+        u8 v = *((u8 *)g_moby_pool_start_l13[0] + (vars->trigger_index << 8) + 0x20);
+        if (v == 2) {
             PlayMobySound(0, 0, moby);
-            moby->state = state_value;
+            moby->state = v;
         }
     }
     if (moby->state == 2) {
@@ -54,9 +54,9 @@ void rising_platform_sound_update_pal(Moby *moby) {
         moby->state = 1;
     }
     if (moby->state == 1) {
-        u8 state_value = *((u8 *)g_moby_pool_start_l13[0] + (vars->trigger_index << 8) + 0x20);
-        if (state_value == 2) {
-            moby->state = state_value;
+        u8 v = *((u8 *)g_moby_pool_start_l13[0] + (vars->trigger_index << 8) + 0x20);
+        if (v == 2) {
+            moby->state = v;
             STUB_printf(g_str_rising_platform_sound);
         }
     }

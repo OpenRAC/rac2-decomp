@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/save.h"
+#include "game/movie.h"
 #include "globals/scene_playback_state.h"
 #include "globals/moby_pool_start.h"
 
@@ -19,9 +20,7 @@ extern int g_frame_counter_3_gp SDATA(D_001B1598);
 extern int g_current_game_mode_gp SDATA(D_001A8BB0);
 
 extern void cutscene_start_scripted(void);
-extern int cutscene_update_scripted_actors(void);
 extern int sceGsSyncV(int);
-extern void cutscene_end_scripted(void);
 
 /* Links the queued scene entries' mobys to their predecessors, then runs its own game loop (mode
    2) with scripted actors until the game mode changes. Returns the last result of the actor

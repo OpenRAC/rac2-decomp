@@ -9,7 +9,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
-/* breakable_l01_object_update_2, in a unit of its own: retail reaches its globals with
+/* breakable_object_update_2_l01, in a unit of its own: retail reaches its globals with
    assembler macro loads (-mno-split-addresses), $gp-relative where they sit in
    a delay slot or are small-data views (SDATA), absolute elsewhere. */
 
@@ -36,7 +36,7 @@ typedef struct { int blocked, timer; } DestructionState;
    and once flag_set_first_pending reports done hides itself, counts in g_breakable_count
    for 120 frames and deletes itself. */
 /* Breakable object. When something hits it, it breaks into pieces, hides, and removes itself after a short wait. */
-void breakable_l01_object_update_2(Moby *object)
+void breakable_object_update_2_l01(Moby *object)
 {
     float velocity[4] __attribute__((aligned(16)));
     Vec4 tilt;
@@ -64,7 +64,7 @@ void breakable_l01_object_update_2(Moby *object)
             tilt.f[1] = -PER_SEC(0.9f);
             vec_local_offset_to_world(object, position, g_breakable_effect_offset_x_gp_gp[0], g_breakable_effect_offset_y_alt[0], g_breakable_offset_z[0]);
             matrix_mul_vec3(tilt.f, tilt.f, object->rot_rows[0]);
-            part_l01_spawn_spark_burst(position, tilt.f, 10, 0x3F7FFF3F, 0, 0.0066666673f, 1.0f, 1.03f);
+            part_spawn_spark_burst_l01(position, tilt.f, 10, 0x3F7FFF3F, 0, 0.0066666673f, 1.0f, 1.03f);
         } else
             part_spawn_masked_debris(object, 2, velocity, 1.0f, 3.0f, 2.0f, 5.0f, 255);
         part_spawn_scaled_bolts(object, 1, 0.0f);

@@ -34,8 +34,8 @@ void sweeping_laser_update_pal(Moby *object)
     SweepingLaserVars *state=object->pvars;
     Moby *target;
     VoicePoolRow *hit_voice;
-    VoicePoolRow *voice_b;
-    VoicePoolRow *voice_a;
+    VoicePoolRow *sound2;
+    VoicePoolRow *sound4;
     int handle;
     switch(object->state) {
     case 0:
@@ -50,14 +50,14 @@ void sweeping_laser_update_pal(Moby *object)
         moby_set_state((unsigned char *)object,1,-1);
         break;
     case 1:
-        voice_a=VOICE_ROW(state->sound);
-        if((voice_a->voice.moby)!=object || voice_a->voice.state==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
+        sound4=VOICE_ROW(state->sound);
+        if((sound4->voice.moby)!=object || sound4->voice.state==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
         vec_spring_to_target(object->position,state->target,&state->velocity,PAL_ACCEL(PER_SEC_SQ(4)),PAL_ACCEL(PER_SEC_SQ(8)),PAL_SPEED(PER_SEC(4)));
         if(vec_distance_xy(object->position,state->target)<PAL_SPEED(PER_SEC(2))) moby_set_state((unsigned char *)object,2,-1);
         break;
     case 2:
-        voice_b=VOICE_ROW(state->sound);
-        if((voice_b->voice.moby)!=object || voice_b->voice.state==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
+        sound2=VOICE_ROW(state->sound);
+        if((sound2->voice.moby)!=object || sound2->voice.state==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
         vec_spring_to_target(object->position,state,&state->velocity,PAL_ACCEL(PER_SEC_SQ(4)),PAL_ACCEL(PER_SEC_SQ(8)),PAL_SPEED(PER_SEC(4)));
         if(vec_distance_xy(object->position,state)<PAL_SPEED(PER_SEC(2))) moby_set_state((unsigned char *)object,1,-1);
         break;

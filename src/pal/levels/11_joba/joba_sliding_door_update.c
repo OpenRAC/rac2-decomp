@@ -17,14 +17,14 @@ void joba_sliding_door_update_pal(u8 *moby) {
     f32 duration;
     Moby *self = moby;
     JobaSlidingDoorVars *vars = self->pvars;
-    Moby *trigger = &g_moby_pool_start_l11[0][vars->linked_moby];
+    Moby *trigger_moby = &g_moby_pool_start_l11[0][vars->linked_moby];
     if (g_moby_group_flags[g_current_map_index[0]][self->mission] & 0x80) return;
     if (self->state == 0) {
         if (self->oclass == MOBY_CLASS_JOBA_SLIDING_DOOR) vars->unk_5C |= 1;
         self->state = 1;
     }
     if (self->state == 1) {
-        if (IsPointInCuboid(trigger->position, vars->cuboid_index)) {
+        if (IsPointInCuboid(trigger_moby->position, vars->cuboid_index)) {
             self->state = 2;
             if (g_sound_state.voices[vars->sound].moby != self || g_sound_state.voices[vars->sound].state == 0)
                 vars->sound = PlayMobySound(0, 4, self);
@@ -47,7 +47,7 @@ void joba_sliding_door_update_pal(u8 *moby) {
         }
     }
     if (self->state == 3) {
-        if (!IsPointInCuboid(trigger->position, vars->cuboid_index)) {
+        if (!IsPointInCuboid(trigger_moby->position, vars->cuboid_index)) {
             if (g_sound_state.voices[vars->sound].moby != self || g_sound_state.voices[vars->sound].state == 0)
                 vars->sound = PlayMobySound(0, 4, self);
             self->state = 4;

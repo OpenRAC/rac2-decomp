@@ -55,7 +55,7 @@ void yeedil_projectile_update_pal(Moby *moby)
         collided = 1;
         if (g_collision_hit_l20.surface < 0 &&
             ((u8 *)g_collision_hit_l20.moby != moby->parent || !state->timer) &&
-            *(short *)((u8 *)g_collision_hit_l20.moby + 0xaa) != moby->oclass) {
+            g_collision_hit_l20.moby->oclass != moby->oclass) {
             projectile_explode_pal((char *)moby, (char *)((u8 *)g_collision_hit_l20.moby == g_hero.moby ? 0x10001 : 0x10000));
             return;
         }
@@ -79,6 +79,6 @@ void yeedil_projectile_update_pal(Moby *moby)
         quaternion_to_rotation_basis(quaternion, spin);
         multiply_matrix3x3(moby->rot_rows, spin, moby->rot_rows);
     }
-    fast_dec_word_timer((int *)&state->timer);
-    if (fast_dec_word_timer((int *)&state->lifetime)) projectile_explode_pal(moby, 0);
+    fast_dec_word_timer(&state->timer);
+    if (fast_dec_word_timer(&state->lifetime)) projectile_explode_pal(moby, 0);
 }

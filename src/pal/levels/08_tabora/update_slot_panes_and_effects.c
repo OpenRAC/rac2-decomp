@@ -36,11 +36,11 @@ extern char *part_spawn_short_lived_pal(void *,void *,s32,s32);
    - In loop 2 the row element is stored and then updated: that store lasts until flow2 and
      makes the 50 insns that keep 1.0 in the loop while 0.3 is hoisted. */
 void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
-    f32 delta[4],point[4],step[4],basis[4][4],end_delta[4],end[4],velocity[4],temp[4];
+    f32 delta[4],point[4],step[4],basis[4][4],enddelta[4],end[4],velocity[4],temp[4];
     s32 first,second,i,j,k,light;
-    f32 spacing,previous,advance,height,half,angle_step,weight,wave,twist,sway,sway_sin,twist_cos,random,first_t,second_t;
+    f32 spacing,previous,advance,height,half,angleStep,weight,wave,twist,sway,sway_amount,twist_cos,random_value,index_f,k_f;
     Particle *effect;
-    char *data, *start_light, *end_light;
+    char *data, *light_data, *light_data2;
     Moby *owner;
     f32 (*first_row)[4],(*second_row)[4];
     s32 index=slot;
@@ -68,7 +68,7 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
     vec_scale_to_length(step,delta,spacing);
     previous=0;
     advance=0;
-    angle_step=(360.0f/(IntToFloat(20)*0.5f))*DEG(1);
+    angleStep=(360.0f/(IntToFloat(20)*0.5f))*DEG(1);
     for(i=0;i<19;i++){
         half=(advance+spacing)*0.5f;
         height=0;
@@ -83,19 +83,19 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
             previous=height;
         }
         FastVecAdd(point,point,step);
-        first_t=(f32)i;
+        index_f=(f32)i;
         weight=(IntToFloat(i)/IntToFloat(20))*0.3f+0.1f;
-        wave=math_wrap_angle_to_pi(g_beam_wave_angles[index]+first_t*angle_step);
+        wave=math_wrap_angle_to_pi(g_beam_wave_angles[index]+index_f*angleStep);
         weight=weight*FastSin(wave);
         first_row=g_slot_pane_points[first];
         first_row[i][1]=0;
         first_row[i][3]=1;
-        first_row[i][0]=spacing*first_t;
+        first_row[i][0]=spacing*index_f;
         first_row[i][2]=weight-height;
     }
     qcopy_nc(basis[3],g_slot_pane_matrices[index][3]);
-    FastVecSub(end_delta,g_beam_targets[index],basis[3]);
-    vec_scale_to_length(basis[0],end_delta,1.0f);
+    FastVecSub(enddelta,g_beam_targets[index],basis[3]);
+    vec_scale_to_length(basis[0],enddelta,1.0f);
     FastVecCross(basis[1],basis[0],g_hero.gravity_dir);
     vec_scale_to_length(basis[1],basis[1],-1.0f);
     FastVecCross(basis[2],basis[1],basis[0]);
@@ -103,27 +103,27 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
     vec_copy(g_beam_end_positions[index], (end));
     second_row=g_slot_pane_points[second];
     for(k=0;k<19;k++){
-        second_t=(f32)k;
+        k_f=(f32)k;
         (*second_row)[2]=0;
-        twist=math_wrap_angle_to_pi(g_beam_twist_angles[index]+second_t*DEG(57));
-        sway=math_wrap_angle_to_pi(g_beam_sway_angles[index]+second_t*0.20944f);
-        sway_sin=FastSin(sway)*0.5f;
+        twist=math_wrap_angle_to_pi(g_beam_twist_angles[index]+k_f*DEG(57));
+        sway=math_wrap_angle_to_pi(g_beam_sway_angles[index]+k_f*0.20944f);
+        sway_amount=FastSin(sway)*0.5f;
         twist_cos=FastSin(twist);
-        random=math_random_signed_float_range(0,0.2f);
+        random_value=math_random_signed_float_range(0,0.2f);
         (*second_row)[2]=g_slot_pane_points[first][k][2];
-        (*second_row)[2]=(*second_row)[2]+sway_sin*twist_cos+random;
+        (*second_row)[2]=(*second_row)[2]+sway_amount*twist_cos+random_value;
         (*second_row)[1]=FastCos(twist)*0.3f;
         (*second_row)[3]=1;
-        (*second_row)[0]=spacing*second_t;
+        (*second_row)[0]=spacing*k_f;
         second_row++;
     }
-    random=math_random_float_range(0.03f,0.12f);
+    random_value=math_random_float_range(0.03f,0.12f);
     *(VecQuad *)velocity=0;
     velocity[0]=1;
     velocity[3]=1;
     velocity[1]=math_random_float_range(-1,1);
     velocity[2]=math_random_float_range(-1,1);
-    vec_scale_to_length(velocity,velocity,random);
+    vec_scale_to_length(velocity,velocity,random_value);
     matrix_mul_vec3(velocity,velocity,g_slot_pane_matrices[index]);
     part_spawn_short_lived_pal(g_slot_pane_matrices[index][3],velocity,127,g_beam_slot_key[index]);
     if(!math_random_int_below(3)){
@@ -157,22 +157,22 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
         if(g_beam_light_masks[index]&1){
             vec_copy((temp), g_slot_pane_matrices[index][3]);
             temp[2]-=0.25f;
-            if(g_beam_start_light_ids[index]==-1) g_beam_start_light_ids[index]=part_l00_alloc_effect_slot_2(temp,g_beam_light_radius,0,2,1,2);
+            if(g_beam_start_light_ids[index]==-1) g_beam_start_light_ids[index]=part_alloc_effect_slot_2_l00(temp,g_beam_light_radius,0,2,1,2);
             light=g_beam_start_light_ids[index];
             if(light>=0){
-                start_light=(char *)&g_point_lights_l08[light];
-                vec_copy(start_light+0x10, (temp));
-                *(f32 *)(start_light+0x1C)=g_beam_light_radius;
+                light_data=(char *)&g_point_lights_l08[light];
+                vec_copy(light_data+0x10, (temp));
+                *(f32 *)(light_data+0x1C)=g_beam_light_radius;
             }
         }
         if(g_beam_light_masks[index]&2){
             end[2]+=0.5f;
-            if(g_beam_end_light_ids[index]==-1) g_beam_end_light_ids[index]=part_l00_alloc_effect_slot_2(end,g_beam_light_radius,0,2,1,2);
+            if(g_beam_end_light_ids[index]==-1) g_beam_end_light_ids[index]=part_alloc_effect_slot_2_l00(end,g_beam_light_radius,0,2,1,2);
             light=g_beam_end_light_ids[index];
             if(light>=0){
-                end_light=(char *)&g_point_lights_l08[light];
-                vec_copy(end_light+0x10, (end));
-                *(f32 *)(end_light+0x1C)=g_beam_light_radius;
+                light_data2=(char *)&g_point_lights_l08[light];
+                vec_copy(light_data2+0x10, (end));
+                *(f32 *)(light_data2+0x1C)=g_beam_light_radius;
             }
         }
     }

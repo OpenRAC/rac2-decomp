@@ -70,50 +70,50 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 
 /* Draws the list menu's rows centred on the screen: the background pieces, then each row's highlight, label
    box and text, with the selected row brighter. (USA v2.00) */
-void choice_list_draw_us2(char *object)
+void choice_list_draw_us2(char *rawMenu)
 {
-    int selected_color = math_ping_pong_blend_values(0x20FFFEED, 0x70FFFEED, 20, 0, 0);
-    int top_y, i, row_height, half_height, row_count;
-    float half_rows, row_height_f;
-    ListMenu *menu = (ListMenu *)object;
+    int color = math_ping_pong_blend_values(0x20FFFEED, 0x70FFFEED, 20, 0, 0);
+    int startY, i, spacing, halfHeight, rowCount;
+    float half, spacingF;
+    ListMenu *menu = (ListMenu *)rawMenu;
 
     if (menu->enabled) {
-        sprite_draw(object);
-        sprite_draw(object + 0x130);
-        sprite_draw(object + 0x4C);
-        sprite_draw(object + 0x98);
-        sprite_draw(object + 0xE4);
-        row_count = menu->count;
-        half_rows = (float)row_count * 0.5f;
-        row_height = label_y(object, g_list_menu_label_y, g_hud_scale[0], 0.5f, 1);
-        row_height_f = (float)row_height;
-        half_height = g_screen_height[0] >> 1;
-        top_y = (int)((float)half_height - row_height_f * half_rows);
+        sprite_draw(rawMenu);
+        sprite_draw(rawMenu + 0x130);
+        sprite_draw(rawMenu + 0x4C);
+        sprite_draw(rawMenu + 0x98);
+        sprite_draw(rawMenu + 0xE4);
+        rowCount = menu->count;
+        half = (float)rowCount * 0.5f;
+        spacing = label_y(rawMenu, g_list_menu_label_y, g_hud_scale[0], 0.5f, 1);
+        spacingF = (float)spacing;
+        halfHeight = g_screen_height[0] >> 1;
+        startY = (int)((float)halfHeight - spacingF * half);
         for (i = 0; i < menu->count; i++) {
             ListRect *rect;
             char *slot;
             ListVtable *vtable;
-            int row_color;
+            int rowColor;
 
             if (i == 7 && !menu->showSpecial)
                 continue;
-            rect = (ListRect *)((float *)widget_get_position(object + 0x17C));
+            rect = (ListRect *)((float *)widget_get_position(rawMenu + 0x17C));
             rect->x = g_centered_rows_rect_x_offset + menu->origin->x;
-            rect->y = (g_centered_rows_rect_y_base[0] + (float)i * g_centered_rows_rect_y_step) + (float)top_y;
-            row_color = i == menu->selected ? selected_color : 0x55F0C070;
-            *((int *)widget_get_colors(object + 0x1C8)) = row_color;
-            sprite_draw(object + 0x17C);
-            rect = (ListRect *)((float *)widget_get_position(object + 0x1C8));
+            rect->y = (g_centered_rows_rect_y_base[0] + (float)i * g_centered_rows_rect_y_step) + (float)startY;
+            rowColor = i == menu->selected ? color : 0x55F0C070;
+            *((int *)widget_get_colors(rawMenu + 0x1C8)) = rowColor;
+            sprite_draw(rawMenu + 0x17C);
+            rect = (ListRect *)((float *)widget_get_position(rawMenu + 0x1C8));
             rect->x = g_centered_rows_rect_x_offset + menu->origin->x;
-            rect->y = (g_centered_rows_rect_y_base[0] + (float)i * g_centered_rows_rect_y_step) + (float)top_y;
-            sprite_draw(object + 0x1C8);
-            slot = (char *)&((ListSlot *)(object + 0x218))[i];
+            rect->y = (g_centered_rows_rect_y_base[0] + (float)i * g_centered_rows_rect_y_step) + (float)startY;
+            sprite_draw(rawMenu + 0x1C8);
+            slot = (char *)&((ListSlot *)(rawMenu + 0x218))[i];
             rect = (ListRect *)((float *)widget_get_position(slot));
             rect->x = g_centered_rows_alt_x_offset + menu->origin->x;
-            rect->y = (g_centered_rows_alt_y_base[0] + (float)i * g_centered_rows_alt_y_step) + (float)top_y;
-            vtable = *(ListVtable **)(object + i * 88 + 0x248);
-            row_height = vtable->offset;
-            vtable->call(slot + row_height);
+            rect->y = (g_centered_rows_alt_y_base[0] + (float)i * g_centered_rows_alt_y_step) + (float)startY;
+            vtable = *(ListVtable **)((char *)rawMenu + i * 88 + 0x248);
+            spacing = vtable->offset;
+            vtable->call(slot + spacing);
         }
     }
 }

@@ -13,8 +13,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
-
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ExtermibotShrinkVars {

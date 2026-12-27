@@ -23,7 +23,7 @@ extern int g_effect_slot_alloc_count MACRO_ADDR;
 
 /* Takes a slot, the given one or with -1 the last free one, and fills it in. Returns its index, or -1 when none is
    free. */
-int part_l00_alloc_effect_slot(int slot_index, u16 unk_20, u16 unk_22, u16 unk_24, u16 unk_26, int unk_14, int unk_10)
+int part_alloc_effect_slot_l00(int slot_index, u16 unk_20, u16 unk_22, u16 unk_24, u16 unk_26, int unk_14, int unk_10)
 {
     LevelEffectSlot *slot;
     int i;

@@ -28,16 +28,16 @@ extern int arena_is_point_in_inner_zone(u8 *, u8 *);
 void drone_launcher_update_state_pal(Moby *moby)
 {
     JobaDroneVars *vars = moby->pvars;
-    float push[4];
-    float jitter[4];
-    float to_center[4];
+    float vec0[4];
+    float vec1[4];
+    float vec2[4];
     float aim_damage;
     float dot;
-    float length;
+    float len;
     int voice_index;
     Impact *slot;
-    VoicePoolRow *voice;
-    u8 *effect_obj;
+    VoicePoolRow *entry;
+    u8 *other;
 
     if (moby->state == 0) {
         *(s32 *)&vars->blocks.move = (int)&vars->move.radius;
@@ -69,7 +69,7 @@ void drone_launcher_update_state_pal(Moby *moby)
     }
     if (vars->mode == 0 && moby->state != 0xE &&
         g_hollow_world_l11 == 0) {
-        moby->flags |= MOBY_HAS_SHADOW;
+        moby->flags |= 0x400;
         if (moby->in_view != 0) {
             if (fast_vec_dist(moby->position, g_camera_l11.pos) < 24.0f) {
                 moby_update_ground_check(moby);
@@ -77,7 +77,7 @@ void drone_launcher_update_state_pal(Moby *moby)
             }
         }
     } else {
-        moby->flags &= ~MOBY_HAS_SHADOW;
+        moby->flags &= 0xFBFF;
     }
     if (moby->behavior >= 2) {
         if (snd_is_voice_playing_for_owner(moby, vars->slot) == 0)
@@ -86,8 +86,8 @@ void drone_launcher_update_state_pal(Moby *moby)
         if (snd_is_voice_playing_for_owner(moby, vars->slot)) {
             voice_index = vars->slot;
             if (voice_index != -1) {
-                voice = VOICE_ROW(voice_index);
-                if ((char *)voice->voice.moby == moby && voice->voice.state != VOICE_FREE)
+                entry = VOICE_ROW(voice_index);
+                if ((char *)entry->voice.moby == moby && entry->voice.state != VOICE_FREE)
                     snd_stop_voice(voice_index);
             }
             vars->slot = -1;
@@ -99,11 +99,11 @@ void drone_launcher_update_state_pal(Moby *moby)
         vars->move.flags |= 0x10;
     slot = moby_get_hit(moby, 0x10000, 0);
     if (slot != 0) {
-        effect_obj = *(u8 **)(&slot->source);
-        if (effect_obj != 0) {
-            if (*(short *)(effect_obj + 0xAA) == 0xA03)
+        other = *(u8 **)(&slot->source);
+        if (other != 0) {
+            if (*(short *)(other + 0xAA) == 0xA03)
                 *(int *)(&slot->damage) = 0;
-            else if (moby->in_view == 0 && *(short *)(effect_obj + 0xAA) == 0xB89)
+            else if (moby->in_view == 0 && *(short *)(other + 0xAA) == 0xB89)
                 *(int *)(&slot->damage) = 0;
         }
     }
@@ -112,30 +112,30 @@ void drone_launcher_update_state_pal(Moby *moby)
     vars->info.health -= aim_damage;
     if (aim_damage != 0.0f) {
         if (moby->state != 3 && moby->state != 0xE) {
-            vec_scale_to_length(push, slot->push, 1.2f);
-            vec_random_direction(jitter, -0.2f, 0.2f);
-            FastVecAdd(push, push, jitter);
+            vec_scale_to_length(vec0, slot->push, 1.2f);
+            vec_random_direction(vec1, -0.2f, 0.2f);
+            FastVecAdd(vec0, vec0, vec1);
             if (vars->mode == 0) {
-                push[2] = math_random_float_range(0.0f, 0.0f) * PAL_ACCEL(PER_SEC_SQ(1));
-                push[3] = HIT_PUSH_MARK;
+                vec0[2] = math_random_float_range(PAL_SPEED(0.0f), PAL_SPEED(0.0f)) * PAL_ACCEL(PER_SEC_SQ(1));
+                vec0[3] = HIT_PUSH_MARK;
             } else {
-                FastVecSub(to_center, arena_get_center_point(moby->parent),
+                FastVecSub(vec2, arena_get_center_point(moby->parent),
                               moby->position);
-                to_center[2] = 0.0f;
-                vec_scale_to_length(to_center, to_center, 1.0f);
-                dot = FastVecDot(push, to_center);
+                vec2[2] = 0.0f;
+                vec_scale_to_length(vec2, vec2, 1.0f);
+                dot = FastVecDot(vec0, vec2);
                 if (dot < 0.0f) {
-                    vec_scale_to_length(to_center, to_center, dot);
-                    length = FastVecLength(push);
-                    FastVecSub(push, push, to_center);
-                    vec_scale_to_length(push, push, length);
+                    vec_scale_to_length(vec2, vec2, dot);
+                    len = FastVecLength(vec0);
+                    FastVecSub(vec0, vec0, vec2);
+                    vec_scale_to_length(vec0, vec0, len);
                 }
             }
-            FastVecAdd(vars->move.velocity, vars->move.velocity, push);
-            vec_random_direction(jitter, PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG(0.4f)));
-            vars->spin[0] = FastAddRotations(vars->spin[0], jitter[0]);
-            vars->spin[1] = FastAddRotations(vars->spin[1], jitter[1]);
-            vars->spin[2] = FastAddRotations(vars->spin[2], jitter[2]);
+            FastVecAdd(vars->move.velocity, vars->move.velocity, vec0);
+            vec_random_direction(vec1, PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG(0.4f)));
+            vars->spin[0] = FastAddRotations(vars->spin[0], vec1[0]);
+            vars->spin[1] = FastAddRotations(vars->spin[1], vec1[1]);
+            vars->spin[2] = FastAddRotations(vars->spin[2], vec1[2]);
             gfx_start_color_fade_pal(moby, &vars->flash);
             moby_set_state(moby, 0xD, 4);
         }
@@ -143,20 +143,20 @@ void drone_launcher_update_state_pal(Moby *moby)
     if (vars->mode != 0) {
         matrix_from_basis_rows(vars->inverse_rot, moby->rot_rows);
         gravity_get_up_direction(moby->position, vars->up, 0);
-        if (arena_is_point_in_inner_zone(moby->parent, (u8 *)moby->position) == 0) {
+        if (arena_is_point_in_inner_zone(moby->parent, moby->position) == 0) {
             vars->info.health = 0;
             moby_set_state(moby, 0xE, 4);
         }
         if (moby->state != 0xE) {
-            length = moby->position[2];
-            effect_obj = arena_get_center_point(moby->parent);
-            FastVecSub(push, moby->position, effect_obj);
-            push[2] = 0.0f;
-            if (vector_length_sq(push) > 225.0f) {
-                vec_scale_to_length(push, push, 15.0f);
-                effect_obj = arena_get_center_point(moby->parent);
-                FastVecAdd(moby->position, push, effect_obj);
-                moby->position[2] = length;
+            len = moby->position[2];
+            other = arena_get_center_point(moby->parent);
+            FastVecSub(vec0, moby->position, other);
+            vec0[2] = 0.0f;
+            if (vector_length_sq(vec0) > 225.0f) {
+                vec_scale_to_length(vec0, vec0, 15.0f);
+                other = arena_get_center_point(moby->parent);
+                FastVecAdd(moby->position, vec0, other);
+                moby->position[2] = len;
             }
         }
     }

@@ -23,15 +23,12 @@
  */
 #include "structs/anchor_ring.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern f32 g_anchor_position_offsets[][4];
 extern f32 g_anchor_position_up_offset __attribute__((sda));
 
 /* Aliases that are part of the object; which helpers they are is assumed. */
-extern void ref_L22_003FBF00_02(void *out, void *vector, void *axis, f32 angle); /* math_apply_axis_rotation_to_quat */
-extern void ref_L22_003FBF00_03(void *out, void *vector, f32 length); /* vec_scale_to_length or FastVecScale */
-extern void ref_L22_003FBF00_04(void *out, void *vector, f32 length); /* the same */
-extern void ref_L22_003FBF00_05(void *out, void *a, void *b); /* FastVecAdd */
 
 /* Gives the position of one of the eight anchors around a moby. While the moby is in its first state, the light's own
    radius counts. */
@@ -44,14 +41,14 @@ void part_get_anchor_position(Moby *moby, void *out_position, s32 index)
     Particle *light;
 
     ring = moby->pvars;
-    ref_L22_003FBF00_02(offset, g_anchor_position_offsets[index], ring->axis, ring->angle);
+    math_apply_axis_rotation_to_quat(offset, g_anchor_position_offsets[index], ring->axis, ring->angle);
     light = ring->lights[index];
     if (light != 0) {
         if (moby->state == 0) {
-            ref_L22_003FBF00_03(offset, offset, ANCHOR_LIGHT(light)->radius);
+            vec_scale_to_length(offset, offset, ANCHOR_LIGHT(light)->radius);
         }
     }
-    ref_L22_003FBF00_04(up, moby->rot_rows[2], g_anchor_position_up_offset);
-    ref_L22_003FBF00_05(center, moby->position, up);
-    ref_L22_003FBF00_05(out_position, center, offset);
+    FastVecScale(up, moby->rot_rows[2], g_anchor_position_up_offset);
+    FastVecAdd(center, moby->position, up);
+    FastVecAdd(out_position, center, offset);
 }

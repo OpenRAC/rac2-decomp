@@ -22,16 +22,16 @@
    tests have no effect on the result; each do-while(0) group holds real statements. The unit
    builds with -malign-loops=2. */
 
-extern s32 g_screen_width MACRO_ADDR;
+extern s32 g_screen_width;
 extern s32 g_current_game_mode_alt MACRO_ADDR;
-extern u8 g_extras_unlocked_flag MACRO_ADDR;
+extern u8 g_extras_unlocked_flag;
 extern u8 g_language_settings[] __attribute__((sda)); /* the language byte is [4] */
 extern unsigned char g_pal_region_mode;
-extern UiState *g_ui_l10 MACRO_ADDR;
+extern UiState *g_ui_l10;
 extern f32 g_hud_scale_l10;
 extern s32 g_hud_mode_l10 MACRO_ADDR;
 extern f32 g_screen_l10_scale_gp SDATA(D_L10_001B2D84);
-extern s32 g_level_frame_count_l10 MACRO_ADDR;
+extern s32 g_level_frame_count_l10;
 extern s32 g_white_fade_l10 __attribute__((sda));
 extern s32 g_feltzin_selected_entry_l10 __attribute__((sda));
 extern s32 g_feltzin_challenge_data_l10[] MACRO_ADDR;
@@ -112,46 +112,46 @@ static __inline__ s32 sprite_y(void *handle, f32 y, f32 adjustment)
 }
 
 s32 menu_draw_mission_reward_pal(void) {
-    char buf[128];
-    f32 center, fade, image_y;
+    char text_buf[128];
+    f32 screen_center_x, pulse, image_y;
     void *sprite;
     char *text;
     s32 x, y, t, hx;
     
-    u32 blend, color;
+    u32 blink_color, color;
 
-    center = IntToFloat(g_screen_width) * 0.5f;
+    screen_center_x = IntToFloat(g_screen_width) * 0.5f;
     if (g_current_game_mode_alt != 0)
         return 1;
     if ((unsigned char *)g_ui_l10 != 0) {
         g_white_fade_l10 = 0;
         sprite = image_table_find(g_ui_l10->images, 0x45);
-        gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_hud_scale_l10, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
+        gfx_draw_scaled_object(sprite, screen_center_x, (f32)label_y(sprite, 200.0f, g_hud_scale_l10, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
         sprite = image_table_find(g_ui_l10->images, 0x44);
-        gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_hud_scale_l10, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
+        gfx_draw_scaled_object(sprite, screen_center_x, (f32)label_y(sprite, 200.0f, g_hud_scale_l10, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
         t = g_level_frame_count_l10 % 50;
         if (t >= 25)
-            fade = 1.0f - (f32)(t - 25) * 0.04f;
+            pulse = 1.0f - (f32)(t - 25) * 0.04f;
         else
-            fade = (f32)t * 0.04f;
-        blend = FastTweenColor(0x80FFDE8D, 0x60442D00, fade);
-        color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blend;
+            pulse = (f32)t * 0.04f;
+        blink_color = FastTweenColor(0x80FFDE8D, 0x60442D00, pulse);
+        color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blink_color;
         sprite = image_table_find(g_ui_l10->images, 0x4A);
         image_y = (f32)sprite_y(sprite, 291.0f, 2.0f);
         gfx_draw_scaled_object_two_axes(sprite, color, 259.0f, image_y, 1.0f, 1.0f, 0.0f);
-        color = (g_pad_state.held & PAD_LEFT) ? 0x80007FFF : blend;
+        color = (g_pad_state.held & PAD_LEFT) ? 0x80007FFF : blink_color;
         sprite = image_table_find(g_ui_l10->images, 0x4B);
         image_y = (f32)sprite_y(sprite, 291.0f, 2.0f);
         gfx_draw_scaled_object_two_axes(sprite, color, 251.0f, image_y, 1.0f, 1.0f, 0.0f);
-        sprintf(buf, GetLocalizedString(0xE97), g_feltzin_selected_entry_l10 + 1);
+        sprintf(text_buf, GetLocalizedString(0xE97), g_feltzin_selected_entry_l10 + 1);
         {
             s32 len;
 
-            hx = FloatToInt(center);
-            len = strlen(buf);
-            text_draw_centered_large(hx, 46, 0x80F0F0F0, buf, len);
+            hx = FloatToInt(screen_center_x);
+            len = strlen(text_buf);
+            text_draw_centered_large(hx, 46, 0x80F0F0F0, text_buf, len);
         }
-        x = FloatToInt(center);
+        x = FloatToInt(screen_center_x);
         switch (g_feltzin_selected_entry_l10) {
         case 0:
         {
@@ -174,8 +174,8 @@ s32 menu_draw_mission_reward_pal(void) {
             }
             text = GetLocalizedString(0xF0B);
             {
-                s32 ty = label_y(text, 131.0f, g_hud_scale_l10, 0.5f, 1);
-                text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, text, strlen(text));
+                s32 row = label_y(text, 131.0f, g_hud_scale_l10, 0.5f, 1);
+                text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0, text, strlen(text));
             }
             index = g_mission_completion_counts_gp[0];
             if (index >= 3)
@@ -184,13 +184,13 @@ s32 menu_draw_mission_reward_pal(void) {
             if (g_extras_unlocked_flag != 0)
                 color *= 10;
             if (color != 0) {
-                s32 len, ty;
+                s32 len, row;
                 do {
-                    sprintf(buf, GetLocalizedString(0xF04), color);
-                    ty = label_y(buf, 242.0f, g_hud_scale_l10, 0.5f, 1);
+                    sprintf(text_buf, GetLocalizedString(0xF04), color);
+                    row = label_y(text_buf, 242.0f, g_hud_scale_l10, 0.5f, 1);
                 } while (0);
-                len = strlen(buf);
-                text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, buf, len);
+                len = strlen(text_buf);
+                text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0ULL, text_buf, len);
             }
             if (g_language_settings[4] == 5) {
                 text_draw_medium(168, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
@@ -212,22 +212,22 @@ s32 menu_draw_mission_reward_pal(void) {
                 text_draw_centered_small(x, y, 0x80F0F0F0, text, strlen(text));
                 text = GetLocalizedString(0xF0C);
                 {
-                    s32 len, ty, len1, ty1;
-                    ty1 = label_y(text, 131.0f, g_hud_scale_l10, 0.5f, 1);
+                    s32 len, row, desc_len, desc_row;
+                    desc_row = label_y(text, 131.0f, g_hud_scale_l10, 0.5f, 1);
                     do {
-                        len1 = strlen(text);
-                        text_print_wrapped_default(117, ty1, 280, 400, 0x80F0F0F0, text, len1);
+                        desc_len = strlen(text);
+                        text_print_wrapped_default(117, desc_row, 280, 400, 0x80F0F0F0, text, desc_len);
                         index = g_feltzin_challenge_data_l10[1];
                         if (index >= 3)
                             index = 2;
                         color = g_reward_table_first[1][index];
                         if (g_extras_unlocked_flag != 0)
                             color *= 10;
-                        sprintf(buf, GetLocalizedString(0xF04), color);
-                        ty = label_y3(buf, 242.0f, g_hud_scale_l10, 0.5f, 1);
+                        sprintf(text_buf, GetLocalizedString(0xF04), color);
+                        row = label_y3(text_buf, 242.0f, g_hud_scale_l10, 0.5f, 1);
                     } while (0);
-                    len = strlen(buf);
-                    text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, buf, len);
+                    len = strlen(text_buf);
+                    text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0, text_buf, len);
                 }
                 if (g_language_settings[4] == 5) {
                     text_draw_medium(168, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
@@ -264,22 +264,22 @@ s32 menu_draw_mission_reward_pal(void) {
                 }
                 text = GetLocalizedString(0xF0D);
                 {
-                    s32 len, ty, len1, ty1;
-                    ty1 = label_y(text, 131.0f, g_hud_scale_l10, 0.5f, 1);
+                    s32 len, row, desc_len, desc_row;
+                    desc_row = label_y(text, 131.0f, g_hud_scale_l10, 0.5f, 1);
                     do {
-                        len1 = strlen(text);
-                        text_print_wrapped_default(117, ty1, 280, 400, 0x80F0F0F0, text, len1);
+                        desc_len = strlen(text);
+                        text_print_wrapped_default(117, desc_row, 280, 400, 0x80F0F0F0, text, desc_len);
                         index = g_feltzin_challenge_data_l10[2];
                         if (index >= 3)
                             index = 2;
                         color = g_reward_table_first[2][index];
                         if (g_extras_unlocked_flag != 0)
                             color *= 10;
-                        sprintf(buf, GetLocalizedString(0xF04), color);
-                        ty = label_y3(buf, 242.0f, g_hud_scale_l10, 0.5f, 1);
+                        sprintf(text_buf, GetLocalizedString(0xF04), color);
+                        row = label_y3(text_buf, 242.0f, g_hud_scale_l10, 0.5f, 1);
                     } while (0);
-                    len = strlen(buf);
-                    text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, buf, len);
+                    len = strlen(text_buf);
+                    text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0, text_buf, len);
                 }
                 if (g_language_settings[4] == 5) {
                     text_draw_medium(168, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
@@ -312,22 +312,22 @@ s32 menu_draw_mission_reward_pal(void) {
                 }
                 text = GetLocalizedString(0xF0F);
                 {
-                    s32 len, ty, len1, ty1;
-                    ty1 = label_y(text, 131.0f, g_hud_scale_l10, 0.5f, 1);
+                    s32 len, row, desc_len, desc_row;
+                    desc_row = label_y(text, 131.0f, g_hud_scale_l10, 0.5f, 1);
                     do {
-                        len1 = strlen(text);
-                        text_print_wrapped_default(117, ty1, 280, 400, 0x80F0F0F0, text, len1);
+                        desc_len = strlen(text);
+                        text_print_wrapped_default(117, desc_row, 280, 400, 0x80F0F0F0, text, desc_len);
                         index = g_feltzin_challenge_data_l10[3];
                         if (index >= 3)
                             index = 2;
                         color = g_reward_table_first[3][index];
                         if (g_extras_unlocked_flag != 0)
                             color *= 10;
-                        sprintf(buf, GetLocalizedString(0xF04), color);
-                        ty = label_y3(buf, 242.0f, g_hud_scale_l10, 0.5f, 1);
+                        sprintf(text_buf, GetLocalizedString(0xF04), color);
+                        row = label_y3(text_buf, 242.0f, g_hud_scale_l10, 0.5f, 1);
                     } while (0);
-                    len = strlen(buf);
-                    text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, buf, len);
+                    len = strlen(text_buf);
+                    text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0, text_buf, len);
                 }
                 if (g_language_settings[4] == 5) {
                     text_draw_medium(168, screen_coord(g_hud_mode_l10, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);

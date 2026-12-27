@@ -36,8 +36,8 @@ extern int g_current_map_index __attribute__((sda));
    from the one in the state-2 arm (retail keeps them in different registers). */
 void beam_emitter_update_pal(Moby *moby) {
     MaktarBeamEmitterVars *vars = moby->pvars;
-    Impact *contact;
-    Moby *target;
+    Impact *hitRecord;
+    Moby *hitOwner;
     s32 slot;
     float value;
 
@@ -72,11 +72,11 @@ void beam_emitter_update_pal(Moby *moby) {
             ApproachValue(&vars->power, 1.0f, PAL_SPEED(PER_SEC(1)));
         if (vars->power != 0.0f)
             gfx_add_draw_callback_first(beam_draw_wavy_to_target_pal, moby);
-        contact = moby_get_hit(moby, 0x10000, 0);
-        if (contact != 0) {
-            target = contact->source;
-            if (target != 0 && target->oclass == MOBY_CLASS_COUNTDOWN_EXPLOSIVE &&
-                fast_vec_dist(moby->position, target->position) < 5.0f) {
+        hitRecord = moby_get_hit(moby, 0x10000, 0);
+        if (hitRecord != 0) {
+            hitOwner = hitRecord->source;
+            if (hitOwner != 0 && hitOwner->oclass == MOBY_CLASS_COUNTDOWN_EXPLOSIVE &&
+                fast_vec_dist(moby->position, hitOwner->position) < 5.0f) {
                 g_beam_emitter_id = 0xFFFF;
                 moby_set_state(moby, 2, -1);
                 moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;

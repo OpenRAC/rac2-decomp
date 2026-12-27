@@ -12,10 +12,9 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 #include "globals/part_tex_by_type_data.h"
 #include "globals/camera_position_data.h"
-
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 /* snivelak_room_scene_update has a unit of its own (-G8, the quadword copy profile, gcse on): retail
    keeps the scene's %hi in $s7 for the whole body and adds %lo at each use, which is gcse's

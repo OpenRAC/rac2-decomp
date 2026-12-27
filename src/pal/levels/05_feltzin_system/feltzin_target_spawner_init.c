@@ -6,11 +6,9 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/text.h"
 
-
-extern void level_set_object_state_field(u8 *a0, s32 a1);
 extern void feltzin_target_spawner_init_pal(Moby *a0);
-
 
 /* Puts the spawner object into its active state and clears its timers. */
 void feltzin_target_spawner_init_pal(Moby *moby) {

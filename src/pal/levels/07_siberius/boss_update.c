@@ -14,12 +14,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
+typedef struct { u8 pad[0x30]; f32 pos[4]; u8 rest[0x40]; } PathRec;
+
 extern u8 g_boss_started_flag NOT_SDA;
 extern RequestQueue g_request_queue_l07 NOT_SDA;
-typedef struct { u8 pad[0x30]; f32 pos[4]; u8 rest[0x40]; } PathRec;
 extern PathRec *g_cuboids_l07[] __attribute__((sda));
 extern Moby *g_moby_pool_start_l07[] __attribute__((sda));
-extern f32 g_boss_l07_turn_rate_2;
+extern f32 g_boss_turn_rate_2_l07;
 extern s32 g_boss_active_flag;
 extern s32 g_boss_frame_offset;
 extern s32 g_current_game_mode_l07;
@@ -48,15 +49,15 @@ extern void siberius_gun_update_aim_pal(u8 *);
 /* Updates the boss. It runs the boss's states: waiting, intro, walking, several attacks, taking hits and the final death, and keeps its parts up to date every frame. */
 void boss_update_pal(Moby *moby)
 {
-    f32 position[4];
-    f32 rotation[4];
+    f32 pos[4];
+    f32 rot[4];
     SiberiusBossVars *vars = moby->pvars;
     UpdatePhasedDamageState_pal(moby);
     switch (moby->behavior) {
     case 0:
     case 1:
         if (moby->state != 3 && moby->state != 11) boss_setup_screen_effect_pal(moby);
-        if (moby->behavior == 0) g_boss_l07_turn_rate_2 = DEG(40);
+        if (moby->behavior == 0) g_boss_turn_rate_2_l07 = DEG(40);
         break;
     case 2:
         if (vars->camera) {
@@ -86,11 +87,11 @@ start_path:
     case 2:
         if (!game_is_either_mode_two()) {
             g_boss_started_flag=1;
-            vec_scale_to_length(position,(u8 *)&g_cuboids_l07[0][vars->mount_index]+0x10,8.0f);
-            FastVecAdd(position,position,g_cuboids_l07[0][vars->mount_index].pos);
-            qzero_nc(rotation);
-            rotation[2]=fast_arc_tan(g_cuboids_l07[0][vars->mount_index].pos[0]-position[0],g_cuboids_l07[0][vars->mount_index].pos[1]-position[1]);
-            hero_reset_position_and_direction_pal(position,rotation,0,1);
+            vec_scale_to_length(pos,(u8 *)&g_cuboids_l07[0][vars->mount_index]+0x10,8.0f);
+            FastVecAdd(pos,pos,g_cuboids_l07[0][vars->mount_index].pos);
+            qzero_nc(rot);
+            rot[2]=fast_arc_tan(g_cuboids_l07[0][vars->mount_index].pos[0]-pos[0],g_cuboids_l07[0][vars->mount_index].pos[1]-pos[1]);
+            hero_reset_position_and_direction_pal(pos,rot,0,1);
             boss_start_move_tier(moby,0,2);
             qcopy_nc(vars->move_goal,g_cuboids_l07[0][vars->mount_index].pos);
             vars->move_goal[2]+=1.5f;
@@ -121,8 +122,8 @@ start_path:
         else if (vars->handler_a<moby->state_time)
             moby_set_state(moby,vars->next_action,-1);
         if (vars->next_action==7) {
-            s32 frame = FloatToInt(38.083336f);
-            if (moby->state_time==vars->handler_a-frame) PlayMobySound(8,0,moby);
+            s32 n = FloatToInt(38.083336f);
+            if (moby->state_time==vars->handler_a-n) PlayMobySound(8,0,moby);
         }
         break;
     case 6: case 7: case 8: case 9:
@@ -136,7 +137,7 @@ start_path:
                 case 9: group_spawn_member_effect(moby); break;
                 case 8: group_launch_members_pal(moby); break;
                 }
-            } else if (moby->anim_flags&2) {
+            } else if (moby->anim_flags&MOBY_ANIM_ENDED) {
                 if (fast_dec_word_timer(&vars->wait_frames)) moby_set_state(moby,4,-1);
                 else moby_set_state(moby,5,-1);
             }
@@ -147,7 +148,7 @@ start_path:
             if (moby->next_seq!=7) anim_start_blended_pal(moby,7,0,17);
         }
         boss_move_toward_target_pal(moby,-1.0f);
-        if (moby->anim_flags&2) moby_set_state(moby,11,-1);
+        if (moby->anim_flags&MOBY_ANIM_ENDED) moby_set_state(moby,11,-1);
         break;
     case 11:
         if (flag_set_first_pending(moby)) {
@@ -155,8 +156,8 @@ start_path:
             vars->move_speed=PAL_SPEED(PER_SEC(65));
         }
         boss_move_toward_target_pal(moby,vars->move_speed);
-        ApproachValue((f32 *)&vars->move_speed,0.0f,0.008f);
-        ApproachValue((f32 *)&vars->move_goal[2],18.0f,PAL_SPEED(PER_SEC(2)));
+        ApproachValue(&vars->move_speed,0.0f,PAL_ACCEL(PER_SEC_SQ(20)));
+        ApproachValue(&vars->move_goal[2],18.0f,PAL_SPEED(PER_SEC(2)));
         if (!moby->in_view) {
             moby_set_state(moby,1,2);
             boss_reset_with_children(moby);
@@ -172,9 +173,9 @@ start_path:
         boss_move_toward_target_pal(moby,-1.0f);
         if (vars->info.health<=0.0f) {
             g_hero.reach_distance=40.0f;
-            coll_sweep_from_object(moby,g_cuboids_l07[0][vars->mount_index].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
+            coll_sweep_from_object(moby, g_cuboids_l07[0][vars->mount_index].pos, 0x10000, 50.0f, 100.0f, 0.0f, 0, 1, 0);
         }
-        if (moby->anim_flags&2) {
+        if (moby->anim_flags&MOBY_ANIM_ENDED) {
             if (vars->info.health<=0.0f) moby_set_state(moby,13,2);
             else {
                 switch(vars->tier) {
@@ -198,7 +199,7 @@ start_path:
         break;
     case 14:
         if (((moby->flags^1)&1) && g_current_game_mode_l07==GAME_MODE_CUTSCENE) boss_reset_with_children(moby);
-        coll_sweep_from_object(moby,g_cuboids_l07[0][vars->mount_index].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
+        coll_sweep_from_object(moby, g_cuboids_l07[0][vars->mount_index].pos, 0x10000, 50.0f, 100.0f, 0.0f, 0, 1, 0);
         if (!game_is_either_mode_two() && g_current_game_mode_l07!=GAME_MODE_CUTSCENE && g_current_game_mode_l07!=GAME_MODE_MOVIE && g_hero.state.control_mode!=HERO_MODE_DYING) {
             moby_mark_flag_and_append_to_list(8);
             data_set_small_value_and_refresh(8,1);

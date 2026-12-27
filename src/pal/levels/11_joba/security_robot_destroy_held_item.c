@@ -7,6 +7,7 @@
 #include "pvars/security_robot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "pal_frames.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SecurityRobot3Vars {
@@ -51,10 +52,10 @@ void security_robot_destroy_held_item_pal(Moby *self, VecQuad *pos) {
     if (self->in_view != 0) {
         vec_random_direction(vec, 0.120000005f, PAL_SPEED(PER_SEC(10)));
         FastVecAdd(vec, vec, &g_zero_vector_l02);
-        part_spawn_flying_fragment_pal(self, 0x9D8, ((char *)state->child) + 0x10, ((char *)state->child) + 0xF0,
+        part_spawn_flying_fragment_pal(self, 0x9D8, state->child->position, state->child->rot,
                     0, 0, vec, &g_zero_vector_l02, &g_zero_vector_l02, 0.004f);
     }
-    DeleteMoby((void *)state->child);
+    DeleteMoby(state->child);
     state->child = 0;
 }
 
@@ -81,20 +82,20 @@ void security_robot_init_pal(Moby *object, int mode, int active) {
     state->unk_6A = 0;
     state->unk_2E = 1;
     object->unk_7F = 0;
-    object->flags = (object->flags | MOBY_IS_TARGET) & ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
+    object->flags = (object->flags | 0x1000) & 0xFFB9;
     object->collision = object->pclass->collision;
     if (state->active != 0) {
         moby_set_state(object, 4, 2);
-        object->flags |= MOBY_OWN_MATRIX;
+        object->flags |= 0x100;
         anim_start_blended_pal(object, 0, 0, 0);
         func_PAL_002A0F68(object);
         moby_spawn_linked(object, 0, 2.0f, 2.0f);
     } else {
         if (object->next_seq != 0)
-            anim_start_blended_pal(object, 0, 0, 8);
+            anim_start_blended_pal(object, 0, 0, PAL_FRAMES(10));
         moby_set_state(object, 3, 1);
         object->in_view = 1;
-        object->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
+        object->flags &= 0xFEFE;
     }
     security_robot_spawn_held_item(object);
     state->mode = mode;

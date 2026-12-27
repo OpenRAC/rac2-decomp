@@ -52,12 +52,12 @@ enum BreakableState {
 
 /* The hit that waits for a moby, when it has one of the flags; else 0. */
 
-extern f32 g_l07_spawner_piece_lifetime_range[2] __attribute__((sda));
-extern f32 g_l07_spawner_piece_size_range[2] __attribute__((sda));
-extern f32 g_l07_spawner_piece_velocity_range[2] __attribute__((sda));
+extern f32 g_spawner_piece_lifetime_range_l07[2] __attribute__((sda));
+extern f32 g_spawner_piece_size_range_l07[2] __attribute__((sda));
+extern f32 g_spawner_piece_velocity_range_l07[2] __attribute__((sda));
 
 /* Updates a moby that breaks (class 4769): it waits for a hit, then flies into pieces and is deleted. */
-void effect_l07_spawner_update(Moby *moby_arg)
+void effect_spawner_update_l07(Moby *moby_arg)
 {
     Moby *moby = moby_arg;
     EffectSpawner4769Vars *vars = moby->pvars;
@@ -78,8 +78,8 @@ done:
         break;
     case BREAKABLE_BREAKS:
         PlayMobySound(0, 0, moby);
-        part_explode_object_into_pieces(moby, g_l07_spawner_piece_velocity_range, g_l07_spawner_piece_size_range,
-                                        g_l07_spawner_piece_lifetime_range, 0xFFFF, 0, -1, 0, 0xFFFF, 0xFF, 0);
+        part_explode_object_into_pieces(moby, g_spawner_piece_velocity_range_l07, g_spawner_piece_size_range_l07,
+                                        g_spawner_piece_lifetime_range_l07, 0xFFFF, 0, -1, 0, 0xFFFF, 0xFF, 0);
         DeleteMoby(moby);
         break;
     }

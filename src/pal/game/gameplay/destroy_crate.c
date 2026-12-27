@@ -45,7 +45,7 @@ void DestroyCrate_pal(Moby *self, int explode, CrateHit *hit)
 {
     float position[4], direction[4], velocity[4];
     CrateVars *vars = self->pvars;
-    Moby *crate;
+    Moby *p;
     int i, amount, kind;
 
     if (subtract_integer_with_clamp(g_level_frame_count - g_death_time_a) >= 2) {
@@ -68,12 +68,12 @@ void DestroyCrate_pal(Moby *self, int explode, CrateHit *hit)
         ((CrateVars *)vars->below->pvars)->above = vars->above;
         ((CrateVars *)vars->below->pvars)->flags |= 0x24;
     }
-    crate = self;
+    p = self;
     do {
-        CrateVars *crate_vars = crate->pvars;
-        crate_vars->flags |= 0x20;
-        crate = crate_vars->above;
-    } while (crate);
+        CrateVars *v = p->pvars;
+        v->flags |= 0x20;
+        p = v->above;
+    } while (p);
     qcopy(position, self->position);
     position[2] += 0.3f;
     part_spawn_flash_pal(position, 1, 0x40808080, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f);

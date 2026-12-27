@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3466.
  * Its update: arena_controller_update.
@@ -54,7 +56,7 @@ typedef struct JobaArenaVars {
     /* 0x16C */ u8 pad_16C[0x4];
     /* 0x170 */ s32 camera_guide;
     /* 0x174 */ u8 pad_174[0xC];
-    /* 0x180 */ s32 target;
+    /* 0x180 */ struct Moby *target;
     /* 0x184 */ void *watched_enemy;
     /* 0x188 */ u8 pad_188[0x4];
     /* 0x18C */ s32 spawn_slot;

@@ -53,7 +53,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
     int contacts, contact_kind, triggered;
     float range, fade;
 
-    gravity_get_up_direction(position, (char *)&direction, 1);
+    gravity_get_up_direction(position, &direction, 1);
     vec_transform_or_copy(position, position);
     if (object->state == 0) {
         float sweep_radius, min_facing;
@@ -61,7 +61,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
         qcopy(&previous, position);
         FastVecAdd(position, position, state);
         part_steer_effect_direction(state->effect_slot, state, 0);
-        vec_add_object_direction_scaled(position, (float *)state, 0.004055556f);
+        vec_add_object_direction_scaled(position, state, 0.004055556f);
         /* Set here rather than at its use: sched1 issues this constant right after the call, which
            leaves the %hi of the copy below in $v1 and the list pointer in $a1. */
         min_facing = 1.5f;
@@ -100,7 +100,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
                     if (target->in_view == 0 || moby_is_in_special_class_range(target) != 0)
                         continue;
                     description = moby_get_target_info(target);
-                    if (description != 0 && !(*(float *)description <= 0.0f) && target != 0 &&
+                    if (description != 0 && !(description->health <= 0.0f) && target != 0 &&
                         target->pclass != 0 &&
                         target->pclass->type == MOBY_TYPE_CREATURE) {
                         float distance = fast_vec_dist(target->position, object->position);
@@ -173,7 +173,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
                     Moby *target = g_nearby_mobys_l00[i];
                     TargetInfo *description = moby_get_target_info(target);
                     int special = moby_is_in_special_class_range(target);
-                    if (special != 0 || (description != 0 && *(float *)description > 0.0f &&
+                    if (special != 0 || (description != 0 && description->health > 0.0f &&
                                          description->hit_timer == 0)) {
                         QueueMobyImpact(target, &workspace.impact);
                         triggered = 1;

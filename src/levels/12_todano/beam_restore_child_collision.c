@@ -28,7 +28,7 @@
 #define NULL 0
 #endif
 
-extern void ref_L12_0041BDF8_00(void *);
+extern void helper_push_objects(void *);
 
 /* Gives the two beam helper objects back their normal collision. */
 void beam_restore_child_collision(Moby *object) {
@@ -40,7 +40,7 @@ void beam_restore_child_collision(Moby *object) {
     if (object != NULL) {
         if (object->oclass == MOBY_CLASS_SWEEPING_BEAM) {
             vars = object->pvars;
-            ref_L12_0041BDF8_00(object);
+            helper_push_objects(object);
             slot = (s8 **)(vars + 8);
             remaining = 1;
             do {

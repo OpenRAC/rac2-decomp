@@ -21,23 +21,23 @@ extern void anim_start_blended_pal(void *, int, int, int);
 /* Restarts the record's resident effect once it has settled, picking the
    variant by the resident query and the record's own byte 0x43. */
 /* Picks the evasive state the object should take while the resident timer runs. */
-void moby_pick_evasive_anim_state_pal(u8 *moby) {
-    Moby *self = moby;
-    HoveringObjectVars *effect = self->pvars;
-    int state;
+void moby_pick_evasive_anim_state_pal(u8 *object) {
+    Moby *self = object;
+    HoveringObjectVars *vars = self->pvars;
+    int nextMode;
 
-    if (FastDecTimer(&effect->turn_delay) == 0)
+    if (FastDecTimer(&vars->turn_delay) == 0)
         return;
-    if (effect->is_idle != 0 || math_random_float_range(0.0f, 1.0f) < 0.8f) {
+    if (vars->is_idle != 0 || math_random_float_range(0.0f, 1.0f) < 0.8f) {
         if (self->seq != 1)
-            state = 1;
+            nextMode = 1;
         else
-            state = 2;
-        if (self->next_seq != state)
-            anim_start_blended_pal(self, state, 0, 0x19);
+            nextMode = 2;
+        if (self->next_seq != nextMode)
+            anim_start_blended_pal(self, nextMode, 0, 0x19);
     } else {
         if (self->next_seq != 0)
             anim_start_blended_pal(self, 0, 0, 0x19);
     }
-    effect->turn_delay = PAL_FRAMES(FloatToInt(math_random_float_range(135.0f, 225.0f)));
+    vars->turn_delay = PAL_FRAMES(FloatToInt(math_random_float_range(135.0f, 225.0f)));
 }

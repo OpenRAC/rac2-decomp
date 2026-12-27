@@ -16,11 +16,10 @@
 extern CameraSystem g_camera_l00;
 extern unsigned char g_kilonoid_weapon_index;
 extern CollisionHit g_collision_hit_l00;
-extern void moby_pulse_axis_scale(void *);
 
 /* Allocate a projectile and initialize its position, velocity and random phases. */
 /* Creates a homing shot and sets its start place, speed and target. */
-char *homing_l00_shot_spawn(char *position, Moby *source, Moby *target)
+char *homing_shot_spawn_l00(char *position, Moby *source, Moby *target)
 {
     Vec4 scratch_a,scratch_b,scratch_c,scratch_d;
     Moby *object = CreateMoby(MOBY_CLASS_HOMING_SHOT_3);

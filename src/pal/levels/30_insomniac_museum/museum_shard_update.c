@@ -10,6 +10,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/weapons.h"
 typedef struct {
     char pad00[0x14];
     float life;
@@ -21,7 +22,6 @@ typedef struct {
 } Shard;
 extern CollisionHit g_collision_hit_l00;
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void shot_damage_around(void *, void *, void *);
 
 /* Moves a museum shard along its direction, explodes it and damages things around it when it hits something, leaves the level box or runs out of life, and queues its ground shadow (PAL version). */
 void museum_shard_update_pal(Moby *obj)

@@ -9,13 +9,13 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-/* part_l13_spawn_explosion_pal, the PAL copy of part_spawn_explosion: the same C, where the
+/* part_spawn_explosion_l13_pal, the PAL copy of part_spawn_explosion: the same C, where the
  * frame counts are scaled to 50 Hz and the per-frame rates grow by 6/5 (36/25 for
  * the acceleration). The two-pass emitter loops count up here: loop.c reverses them,
  * so their counter is set after the hoisted divisor, as retail has it. */
 
 extern float g_explosion_inner_radius_scale __attribute__((sda)), g_explosion_outer_radius_scale __attribute__((sda));
-extern int g_explosion_l13_flash_life __attribute__((sda));
+extern int g_explosion_flash_life_l13 __attribute__((sda));
 /* Keep the full vector size: sda selects symbolic address formation in cc1,
  * while the assembler keeps this 16 - byte object absolute under -G8. */
 extern Vec4 g_zero_vector_l13 __attribute__((sda));
@@ -30,13 +30,6 @@ typedef struct BurstPayload {
     u8 pad0C[0x10];
     float size;
 } BurstPayload;
-typedef struct BurstParticle {
-    u8 pad00[9];
-    u8 rate;
-    u16 lifetime;
-    u8 pad0C[0x14];
-    BurstPayload payload;
-} BurstParticle;
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, float, float, int);
 typedef struct BurstSettings {
     u8 pad00[0x14];
@@ -46,7 +39,7 @@ typedef struct BurstSettings {
 } BurstSettings;
 /* Spawns the explosion effect at the object: a flash, glowing sparks and smoke thrown outward
  * (PAL: 50 Hz timings). */
-void part_l13_spawn_explosion_pal(Moby *object)
+void part_spawn_explosion_l13_pal(Moby *object)
 {
     float position[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
@@ -60,19 +53,19 @@ void part_l13_spawn_explosion_pal(Moby *object)
         Particle *effect;
         inner = g_explosion_inner_radius_scale * state->scale * 210000.0f;
         outer = g_explosion_outer_radius_scale * state->scale * 210000.0f;
-        effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l13, PAL_FRAMES(g_explosion_l13_flash_life), 0x388EF7, 0, 100, 0, inner,
+        effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l13, PAL_FRAMES(g_explosion_flash_life_l13), 0x388EF7, 0, 100, 0, inner,
             outer, 0.0f, 0);
         if (effect) effect->texture = g_particle_texture_table_l13[92][0];
-        effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l13, PAL_FRAMES(g_explosion_l13_flash_life), 0xF76300, 0, 100, 0, inner,
+        effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l13, PAL_FRAMES(g_explosion_flash_life_l13), 0xF76300, 0, 100, 0, inner,
             outer, 0.0f, 0);
         if (effect) effect->texture = g_particle_texture_table_l13[92][0];
         for (i = 0; i < 2; i++) {
-            effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l13, PAL_FRAMES(g_explosion_l13_flash_life), 0xF78E38, 0, 127, 0,
+            effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l13, PAL_FRAMES(g_explosion_flash_life_l13), 0xF78E38, 0, 127, 0,
                 inner, outer, 0.0f, 0);
             if (effect) effect->texture = g_particle_texture_table_l13[92][5];
         }
         for (i = 0; i < 2; i++) {
-            effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l13, PAL_FRAMES(g_explosion_l13_flash_life), 0xF78E38, 0, 127, 0,
+            effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l13, PAL_FRAMES(g_explosion_flash_life_l13), 0xF78E38, 0, 127, 0,
                 inner, outer, 0.0f, 0);
             if (effect) effect->texture = g_particle_texture_table_l13[92][6];
         }
@@ -200,14 +193,14 @@ void part_l13_spawn_explosion_pal(Moby *object)
             effect = SpawnSpinningSparkParticle(position, 0.0f, 1.0f, sign, velocity, 0x7FFFA060, 1.01f,
                 state->scale * 315000.0f, 0);
             if (effect) {
-                BurstParticle *particle = (BurstParticle *)effect;
-                BurstPayload *payload = &particle->payload;
-                particle->lifetime = PAL_FRAMES(math_random_int_range(40, 70));
-                particle->rate = FloatToInt(4.0f) + 64;
+                Particle *particle = effect;
+                BurstPayload *payload = (BurstPayload *)particle->data;
+                particle->timer = PAL_FRAMES(math_random_int_range(40, 70));
+                particle->draw_range = FloatToInt(4.0f) + 64;
                 payload->kind = 3;
                 payload->size = IntToFloat(PAL_FRAMES(math_random_int_range(1, 10)));
                 payload->alpha = 64;
-                payload->fade = particle->lifetime;
+                payload->fade = (u16)particle->timer;
             }
         }
     }

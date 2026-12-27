@@ -1,5 +1,5 @@
 #include "names.h"
-/* minirocket_tube_update_pal, the PAL copy of minirocket_tube_update: the same C, where rename EmitLayeredSparks becomes EmitLayeredSparks_pal; rename hero_l00_set_move_state becomes hero_l00_set_move_state_pal; rename anim_start_blended becomes anim_start_blended_pal; rename part_spawn_fragment_fan_and_smoke becomes part_spawn_fragment_fan_and_smoke_pal; rename weapon_spawn_muzzle_effect becomes weapon_spawn_muzzle_effect_pal; rename set_hero_animation becomes set_hero_animation_pal; rename start_equipped_item_animation becomes start_equipped_item_animation_pal; lit 10 becomes 12. */
+/* minirocket_tube_update_pal, the PAL copy of minirocket_tube_update: the same C, where rename EmitLayeredSparks becomes EmitLayeredSparks_pal; rename hero_set_move_state_l00 becomes hero_set_move_state_l00_pal; rename anim_start_blended becomes anim_start_blended_pal; rename part_spawn_fragment_fan_and_smoke becomes part_spawn_fragment_fan_and_smoke_pal; rename weapon_spawn_muzzle_effect becomes weapon_spawn_muzzle_effect_pal; rename set_hero_animation becomes set_hero_animation_pal; rename start_equipped_item_animation becomes start_equipped_item_animation_pal; lit 10 becomes 12. */
 #include "common.h"
 #include "structs/moby_blocks.h"
 #include "structs/camera.h"
@@ -50,7 +50,7 @@ extern WeaponRow g_weapon_table_alt[];
 extern u8 g_minirocket_rumble_waves[];
 
 extern void EmitLayeredSparks_pal(void *);
-extern int hero_l00_set_move_state_pal(int, int);
+extern int hero_set_move_state_l00_pal(int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
 extern int coll_process_hit(float, void *, int, void *, void *);
@@ -81,7 +81,7 @@ void minirocket_tube_update_pal(Moby *moby)
     EmitLayeredSparks_pal(moby);
     fast_dec_float_timer(vars);
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (moby->seq == moby->next_seq && (moby->anim_flags & 2))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     if (g_hero.lock_target != 0)
@@ -262,7 +262,7 @@ void minirocket_tube_update_pal(Moby *moby)
         FastVecScale(&lift, &g_hero.moby->rot_rows[2], 0.3f);
         FastVecAdd(pos, pos, &lift);
         if (vars->light == -1) {
-            vars->light = part_l00_alloc_effect_slot_2(pos, 8.0f, 0.0f, alpha, width, power);
+            vars->light = part_alloc_effect_slot_2_l00(pos, 8.0f, 0.0f, alpha, width, power);
         } else {
             PointLight *light = &g_point_lights_l00[vars->light];
             qcopy(light->position, pos);

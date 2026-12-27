@@ -28,15 +28,16 @@ extern LevelPath *g_paths[];
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
    have the same EE interface. */
 extern void changeMode3173Six(void *, int, int) __asm__("func_002A7750");
+
 /* Updates the flying enemy each frame: handles its moods, rises, follows its path and attacks (PAL: 50 Hz timings). */
 void flyer_update_states_pal(Moby *self)
 {
     char *data = self->pvars;
-    int flags, voice, i;
+    int flags, n, i;
     VoicePoolRow *sound;
     LevelPath *path;
     float target[4], delta[4];
-    float wobble, height, saved_height;
+    float f, height, savedHeight;
     /* Written out here and at the end of state 3, not shared through a label: cross-jumping
        merges the two after sched1, which has to see DeleteMoby in the same block as the
        explosion's calls for it to set a3..t3 up before a0..a2. */
@@ -86,10 +87,10 @@ void flyer_update_states_pal(Moby *self)
     case 3:
         flags=moby_dispatch_action_by_kind_pal(self,data+0x60);
         if (flags&1) {
-            voice=*(int *)(data + 0x2A8);
-            if (voice!=-1) {
-                sound=VOICE_ROW(voice);
-                if ((char *)sound->voice.moby==self && sound->voice.state) snd_stop_voice(voice);
+            n=*(int *)(data + 0x2A8);
+            if (n!=-1) {
+                sound=VOICE_ROW(n);
+                if ((char *)sound->voice.moby==self && sound->voice.state) snd_stop_voice(n);
             }
             *(int *)(data + 0x2A8)=-1;
             part_spawn_explosion_pal(self->position,0,0,0,0,20,45,1,0.3f,20.0f,1,0,0,0);
@@ -117,9 +118,9 @@ void flyer_update_states_pal(Moby *self)
             moby_set_state(self,2,-1);
             self->position[2]=*(float *)(data + 0x28C);
         } else {
-            wobble=FastSin((float)self->state_time*0.14842157f)*0.02f;
-            if (self->position[2]>*(float *)(data + 0x28C)) self->position[2]-=wobble;
-            else self->position[2]+=wobble;
+            f=FastSin((float)self->state_time*0.14842157f)*0.02f;
+            if (self->position[2]>*(float *)(data + 0x28C)) self->position[2]-=f;
+            else self->position[2]+=f;
         }
         break;
     case 4:
@@ -144,9 +145,9 @@ void flyer_update_states_pal(Moby *self)
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 5:
-        saved_height=self->position[2];
+        savedHeight=self->position[2];
         moby_turn_toward_target_and_step_pal(self,data+0x230,*(float *)(data + 0x290));
-        self->position[2]=saved_height;
+        self->position[2]=savedHeight;
         if (vec_distance_xy(self->position,*(char **)(data + 0x240)+0x10)<1.3f) moby_set_state(self,7,-1);
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
@@ -176,7 +177,7 @@ void flyer_update_states_pal(Moby *self)
         break;
     case 10:
         if (self->anim_flags&2) {
-            if (self->next_seq) anim_start_blended_pal(self,0,0,12);
+            if (self->next_seq) anim_start_blended_pal(self,0,0,PAL_FRAMES(15));
             moby_set_state(self,5,-1);
         }
         break;

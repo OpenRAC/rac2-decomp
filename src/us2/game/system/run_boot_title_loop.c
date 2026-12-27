@@ -21,6 +21,10 @@
 #include "game/render.h"
 #include "globals/hero_moby_default.h"
 #include "structs/level_memory.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/moby.h"
 #include "globals/subtitle_state.h"
 #include "globals/subtitle_entry.h"
 #include "globals/loader_archives.h"
@@ -54,14 +58,8 @@ extern int g_loader_state_word MACRO_ADDR;
 extern float g_frame_time_scale MACRO_ADDR;
 
 extern int sceGsSyncV(int);
-extern void ShowSplashImage(int);
-extern void gfx_draw_splash_screen_frame(int);
-extern void menu_fill_shuffled_tile_table(unsigned short *);
 extern void ResetGsRegistersPr(void), gfx_render_frame_extra_layers_us2(void), gfx_call_frame_helper_zero_us2(void);
-extern void gfx_process_screen_copy_regions(void);
-extern void gfx_query_display_buffer(void);
 extern void UpdateModalState_us2(void);
-extern void InitializeHudSlotsAndBuffers(void);
 extern void level_init_systems(void), InitOnce(void);
 extern void gfx_load_texture_upload_params_us2(int *, int);
 extern void tex_load_pack_to_vram_us2(int);
@@ -71,13 +69,10 @@ extern void mc_update_state_us2(void);
 extern void level_init_callbacks_us2(void);
 extern int fast_decompress_us2(int, int);
 extern void game_mode_apply_request_us2(void);
-extern void snd_start_bank_load(int, int);
-extern void menu_reset_slots(void);
 extern void menu_update_pause_us2(void);
 extern int UpdatePlaybackScene_us2(void);
 extern void transition_draw_background_us2(void);
 extern void RunLevelTransition_us2(void);
-extern void gfx_reset_buffer_slot_table(void);
 extern void mpeg_play_movie_us2(void);
 
 static inline MemoryCardState *Memcard(void) { MemoryCardState *mc = &g_memcard_state; return mc; }
@@ -89,13 +84,13 @@ static inline int CardFree(MemoryCardState *mc) { return mc->card[0].free; }
 /* Runs the boot title loop: waits for the memory card check, shows the splash screens, unpacks the archive's resource tables and loads the first sound and HUD banks (USA v2.00). */
 void RunBootTitleLoop_us2(void)
 {
-    SubtitleEntry *tables[8];
-    int counts[8];
+    SubtitleEntry *subtitle_tables[8];
+    int subtitle_counts[8];
     short sequence[32];
     int frames = 0, loaded = 0, state;
     LoaderArchive *archive;
-    char *image, *extra;
-    float time;
+    char *background_image, *second_splash;
+    float ticks;
 
     g_menu_panel_active[0] = 1;
     InitOnce();
@@ -169,16 +164,16 @@ void RunBootTitleLoop_us2(void)
             part = (int *)((int)table + table[i]);
             count = part[0];
             part += 2;
-            tables[i] = (SubtitleEntry *)part;
-            counts[i] = count;
-            for (j = 0; j < counts[i]; j++)
-                tables[i][j].text += (int)tables[i] - 8;
+            subtitle_tables[i] = (SubtitleEntry *)part;
+            subtitle_counts[i] = count;
+            for (j = 0; j < subtitle_counts[i]; j++)
+                subtitle_tables[i][j].text += (int)subtitle_tables[i] - 8;
         }
     }
-    g_subtitle_state.count = counts[g_language_settings[4]];
-    g_subtitle_entries = tables[g_language_settings[4]];
-    image = (char *)(archive->offsets[0x10 / 4] + (int)archive);
-    extra = (char *)(archive->offsets[0x60 / 4] + (int)archive);
+    g_subtitle_state.count = subtitle_counts[g_language_settings[4]];
+    g_subtitle_entries = subtitle_tables[g_language_settings[4]];
+    background_image = (char *)(archive->offsets[0x10 / 4] + (int)archive);
+    second_splash = (char *)(archive->offsets[0x60 / 4] + (int)archive);
     {
         int i;
         for (i = 44; i >= 0; i--)
@@ -224,8 +219,8 @@ void RunBootTitleLoop_us2(void)
     req_launch_queued((LoaderMovie *)&g_request_queue);
     game_mode_apply_request_us2();
     while (!g_level_is_over[0]) {
-        g_subtitle_entries = tables[g_language_settings[4]];
-        g_subtitle_state.count = counts[g_language_settings[4]];
+        g_subtitle_entries = subtitle_tables[g_language_settings[4]];
+        g_subtitle_state.count = subtitle_counts[g_language_settings[4]];
         /* T1_COUNT, the timer-1 counter register. */
         g_timer_base_count += T1_COUNT;
         T1_COUNT = 0;
@@ -249,19 +244,19 @@ void RunBootTitleLoop_us2(void)
                 req_push_queue(&g_request_queue, sequence[1]);
                 req_launch_queued((LoaderMovie *)&g_request_queue);
             } else {
-                tex_upload_blocks_return_setup((int)(image + 0x10), g_vram_cursor[3], 512, 416);
+                tex_upload_blocks_return_setup((int)(background_image + 0x10), g_vram_cursor[3], 512, 416);
                 game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 6, 0, 0);
             }
             break;
         case GAME_MODE_MOVIE:
             mpeg_play_movie_us2();
-            if (extra) {
+            if (second_splash) {
                 int i;
-                ShowSplashImage((int)extra);
+                ShowSplashImage((int)second_splash);
                 for (i = 29; i >= 0; i--)
                     sceGsSyncV(0);
                 FadeToBlack(30);
-                extra = 0;
+                second_splash = 0;
             }
             break;
         case GAME_MODE_MENU:
@@ -297,8 +292,8 @@ void RunBootTitleLoop_us2(void)
         mc_update_state_us2();
         map_update_state_machine();
         VU1_syncChain(CHAIN_END);
-        time = IntToFloat(T1_COUNT);
-        g_frame_time_scale = time * (g_is_pal_video[0] ? 0.00008680556f : 0.00010416667f);
+        ticks = IntToFloat(T1_COUNT);
+        g_frame_time_scale = ticks * (g_is_pal_video[0] ? 0.00008680556f : 0.00010416667f);
         ResetGsRegistersPr();
         game_mode_apply_request_us2();
         g_play_frame_count[0]++;

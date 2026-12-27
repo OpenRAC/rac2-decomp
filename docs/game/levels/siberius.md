@@ -82,13 +82,13 @@ When it is hit during an attack that moves along a path, the path starts from it
 | 832 | [`visibomb_missile_watcher_update`](../../../src/levels/shared/weapons/visibomb_missile_watcher_update.c) | Marks the object not drawable, finds the first object of the global list with id 0xAC and counts one more frame in the object's state; checks the sixteen-byte regions of the state against the target's position and releases the count as soon as one holds. | 1 |
 | 1134 | [`platinum_bolt_update`](../../../src/levels/shared/gameplay/objects/platinum_bolt_update.c) | **Platinum Bolt** \*. Updates the Platinum Bolt: it floats and spins, throws off sparkles, and is collected when the hero touches it. | 2 |
 | 2487 | [`lamp_controller_update`](../../../src/levels/shared/math/math_random_curved_scale.c) | **Scenery Ship** \*. State machine of the controller object that owns a group id list. | 5 |
-| 3061 | [`elevator_l02_update`](../../../src/levels/shared/gameplay/objects/elevator_update.c) | Runs an elevator. It moves between its stops, changes direction when the player stands on it or calls it, and plays a sound while moving. | 1 |
-| 3168 | [`teleporter_l02_update`](../../../src/levels/shared/gameplay/objects/teleporter_update_2.c) | **Teleporter** \*. Run the control's activation, orbit and captured-object transition states. | 3 |
+| 3061 | [`elevator_update_l02`](../../../src/levels/shared/gameplay/objects/elevator_update.c) | Runs an elevator. It moves between its stops, changes direction when the player stands on it or calls it, and plays a sound while moving. | 1 |
+| 3168 | [`teleporter_update_l02`](../../../src/levels/shared/gameplay/objects/teleporter_update_2.c) | **Teleporter** \*. Run the control's activation, orbit and captured-object transition states. | 3 |
 | 3171 | [`collectible_pickup_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Updates a collectible pickup: when the player touches it, it is marked as collected and the counters go up. | 3 |
 | 3174 | [`rotating_parts_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Updates an object made of several parts that spin, and keeps its parts turning. | 13 |
-| 3305 | [`color_l00_fade_update`](../../../src/levels/shared/moby/moby_pulse_axis_scale.c) | Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. | 2 |
+| 3305 | [`color_fade_update_l00`](../../../src/levels/shared/moby/moby_pulse_axis_scale.c) | Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. | 2 |
 | 3325 | [`pulsing_glow_update`](../../../src/levels/shared/effects/light/pulsing_glow_update.c) | Pulsing glow marker: spins a phase stored in its record, derives a pulsing alpha from it and, while the distance test passes, spawns a 0xC0-tick light effect with that colour. | 28 |
-| 4769 | [`effect_l07_spawner_update`](../../../src/levels/shared/particles/spawn/part_spawn_falling_puff.c) | Updates a moby that breaks (class 4769): it waits for a hit, then flies into pieces and is deleted. | 4 |
+| 4769 | [`effect_spawner_update_l07`](../../../src/levels/shared/particles/spawn/part_spawn_falling_puff.c) | Updates a moby that breaks (class 4769): it waits for a hit, then flies into pieces and is deleted. | 4 |
 | 4909 | [`lens_flare_update`](../../../src/levels/shared/moby/moby_place_part_from_direction.c) | Updates the lens flare object. | 1 |
 
 ## Other files

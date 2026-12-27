@@ -6,11 +6,10 @@
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/math.h"
-
+#include "game/animation.h"
 
 extern int g_level_frame_count_l03;
 extern void *part_spawn_object_following_effect(float *, u8 *, int, float, int, int, float, int, int, int);
-extern void joint_turn_set_cheat_scale(void *, float *, int, int, float);
 
 /* Advance the warning light and emit its attached effect while it is visible. */
 void sweeper_bot_update_warning_light(Moby *entity)

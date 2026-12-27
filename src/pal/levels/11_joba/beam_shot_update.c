@@ -24,18 +24,18 @@ extern void joba_effect_prepare_offsets_pal(u8 *);
 
 /* Move and test the beam endpoint, then emit its fading or impact particles.
  * The interleaved particle arguments preserve the EE integer/FP register banks. */
-void beam_shot_update_pal(Moby *moby)
+void beam_shot_update_pal(Moby *object)
 {
     BeamQuery query;
     HitInfo impact;
-    JobaBeamShotVars *vars=moby->pvars;
+    JobaBeamShotVars *vars=object->pvars;
 
-    qcopy(&query.previous,moby->position);
-    gravity_get_up_direction(moby->position,&query.normal,1);
-    qcopy(&query.start,moby->position);
-    if(moby->state==0) {
-        FastVecAdd(moby->position,moby->position,vars->direction);
-        query.impact.source=moby;
+    qcopy(&query.previous,object->position);
+    gravity_get_up_direction(object->position,&query.normal,1);
+    qcopy(&query.start,object->position);
+    if(object->state==0) {
+        FastVecAdd(object->position,object->position,vars->direction);
+        query.impact.source=object;
         query.impact.flags=0x10001;
         query.impact.damage=vars->speed;
         query.impact.has_push=1;
@@ -44,25 +44,25 @@ void beam_shot_update_pal(Moby *moby)
         query.impact.push.f[3]=HIT_PUSH_MARK;
         query.impact.kind=1;
         query.impact.strength=1;
-        query.impact.source_class=(u16)moby->oclass;
-        if(CollLine(&query.start,moby->position,0,moby,0)) {
+        query.impact.source_class=(u16)object->oclass;
+        if(CollLine(&query.start,object->position,0,object,0)) {
             int same=0;
             if(g_collision_hit_l11.moby && vars->owner)
-                if(*(s16 *)(g_collision_hit_l11.moby+0xAA)==vars->owner->oclass) same=1;
+                if(g_collision_hit_l11.moby->oclass==vars->owner->oclass) same=1;
             if(!same) {
             if(!g_collision_hit_l11.moby) part_spray_smoke_and_sparks_pal(&g_collision_hit_l11.point,1,0);
-            else if(*(int *)(g_collision_hit_l11.moby+0x98)) part_spray_smoke_and_sparks_pal(&g_collision_hit_l11.point,1,1);
-            part_init_effect_record((char *)&impact,(int)moby,0x810001,vars->speed);
+            else if(g_collision_hit_l11.moby->collision) part_spray_smoke_and_sparks_pal(&g_collision_hit_l11.point,1,1);
+            part_init_effect_record(&impact,(int)object,0x810001,vars->speed);
             impact.kind=2;impact.strength=1;
             impact.source_class=vars->owner->oclass;
-            coll_process_hit(&g_collision_hit_l11.point,16,moby,&impact,0.2f);
-            DeleteMoby(moby);
+            coll_process_hit(&g_collision_hit_l11.point,16,object,&impact,0.2f);
+            DeleteMoby(object);
             return;
             }
         }
     }
-    if(fast_dec_word_timer((int *)&vars->timer)) {
-        u8 *position=moby->position;
+    if(fast_dec_word_timer(&vars->timer)) {
+        u8 *position=object->position;
         float size;
         int sign,left;
         float value,inner_scale,rate_scale;
@@ -83,7 +83,7 @@ void beam_shot_update_pal(Moby *moby)
             part_spawn_ground_effect(position,50,g_ground_effect_kind_b,size*0.245f,size*value,1,sign,&query.impact.push,0,g_ground_effect_param*rate_scale);
             sign=-sign;
         } while(--left>=0);
-        DeleteMoby(moby);
+        DeleteMoby(object);
         return;
     }
     if(vars->timer<13) {
@@ -97,12 +97,12 @@ void beam_shot_update_pal(Moby *moby)
             query.impact.push.f[1]=math_random_float_range(-1.0f,1.0f);
             query.impact.push.f[0]=math_random_float_range(-1.0f,1.0f);
             vec_scale_to_length(&query.impact.push,&query.impact.push,0.025f);
-            part_spawn_ground_effect(moby->position,50,g_ground_effect_kind_a,size*0.05f,size,0,sign,&query.impact.push,0,g_ground_effect_param*1.44f);
-            part_spawn_ground_effect(moby->position,50,g_ground_effect_kind_b,size*0.0035f,size*0.035f,1,sign,&query.impact.push,0,g_ground_effect_param*1.44f);
+            part_spawn_ground_effect(object->position,50,g_ground_effect_kind_a,size*0.05f,size,0,sign,&query.impact.push,0,g_ground_effect_param*1.44f);
+            part_spawn_ground_effect(object->position,50,g_ground_effect_kind_b,size*0.0035f,size*0.035f,1,sign,&query.impact.push,0,g_ground_effect_param*1.44f);
         }
     }
-    if(moby->position[0]<2.0f || moby->position[0]>1021.0f ||
-       moby->position[1]<2.0f || moby->position[1]>1021.0f ||
-       moby->position[2]<2.0f || moby->position[2]>1021.0f) DeleteMoby(moby);
-    else joba_effect_prepare_offsets_pal(moby);
+    if(object->position[0]<2.0f || object->position[0]>1021.0f ||
+       object->position[1]<2.0f || object->position[1]>1021.0f ||
+       object->position[2]<2.0f || object->position[2]>1021.0f) DeleteMoby(object);
+    else joba_effect_prepare_offsets_pal(object);
 }

@@ -72,7 +72,6 @@ typedef struct {
 } MenuStream;
 
 extern int menu_stream_chunk_set_latch(int);
-extern int menu_stream_chunk_clear_latch(int);
 extern int g_selected_map_index;
 /* The menu system's current page, g_menu_system.current. */
 extern MenuPage *g_active_menu_object;

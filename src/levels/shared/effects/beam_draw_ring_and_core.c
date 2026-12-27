@@ -38,7 +38,7 @@ extern float g_beam_ring_scale_start __attribute__((sda));
 extern float g_beam_ring_first_angle_deg __attribute__((sda));
 extern float g_beam_ring_step_angle_deg __attribute__((sda));
 extern float g_beam_ring_quad_length __attribute__((sda));
-extern float g_beam_l00_ring_alpha_scale __attribute__((sda));
+extern float g_beam_ring_alpha_scale_l00 __attribute__((sda));
 extern void gfx_init_quad_packet_state(QuadPacket *, int, int, int);
 extern void draw_world_quad(void *, int, int);
 extern void VU1_addGSregister(unsigned int, unsigned long long);
@@ -147,7 +147,7 @@ void beam_draw_ring_and_core(Moby *moby)
         FastVecAdd(quad.vertex[2], corner, vertical);
         FastVecSub(quad.vertex[3], corner, vertical);
         draw_world_quad(&quad, 0, 0);
-        quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = (FloatToInt(g_beam_l00_ring_alpha_scale * alpha) << 24) | 0x808080;
+        quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = (FloatToInt(g_beam_ring_alpha_scale_l00 * alpha) << 24) | 0x808080;
         VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
         gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, quad.color[0]);
     }

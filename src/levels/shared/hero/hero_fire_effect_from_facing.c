@@ -5,12 +5,11 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-
+#include "game/particles.h"
 
 extern unsigned char g_seeker_weapon_index[];
 extern CameraSystem g_camera_l00;
 extern void vec_compute_object_to_target(void *, void *, void *, int, float);
-extern Moby *effect_spawn_owned_moby(void *, void *, void *, void *);
 
 /* Fires a weapon effect from the hero in the direction the hero is facing. */
 char *hero_fire_effect_from_facing(char *position, Moby *moby) {

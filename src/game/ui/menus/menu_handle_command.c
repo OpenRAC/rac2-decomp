@@ -32,7 +32,6 @@
 extern s32 g_menu_action_callback_a;
 extern s32 g_menu_action_callback_b;
 extern s8 g_page_options[];
-extern void request_set_setting_b(s32);
 
 /* Handles one of five menu commands by number. Some call an optional callback, others open a sub screen. */
 s32 menu_handle_command(s32 command) {

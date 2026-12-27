@@ -6,7 +6,7 @@
 
 
 /* Sets the hero's target speeds for walking and turning each frame and eases the speed values toward them. */
-void hero_l19_update_speed_targets(void) {
+void hero_update_speed_targets_l19(void) {
     int phase;
     int movement;
     float distance;

@@ -8,8 +8,7 @@
 #include "game/render.h"
 #include "game/particles.h"
 #include "game/math.h"
-
-extern void level_list_add_key(Moby *);
+#include "game/gameplay.h"
 
 extern char *SpawnExplosion(void *, f32, int, int, int, int, int, int, int, int, int, int, int, f32);
 

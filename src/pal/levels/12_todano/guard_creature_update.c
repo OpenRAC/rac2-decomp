@@ -21,11 +21,11 @@ extern float g_guard_zone_range __attribute__((sda));
 
 /* Sets up the object's AI parameters on its first update, then refreshes its target state and
    clears it when the target leaves the object's zone. */
-void guard_creature_update_pal(Moby *moby) {
-    MutantSquirrelVars *vars=moby->pvars;
-    if(!moby->state) {
-        moby->pclass->type=5;
-        moby->flags|=MOBY_IS_TARGET;
+void guard_creature_update_pal(Moby *creature) {
+    MutantSquirrelVars *vars=creature->pvars;
+    if(!creature->state) {
+        creature->pclass->type=5;
+        creature->flags|=MOBY_IS_TARGET;
         vars->info.look_range=FloatToInt(15.0f);vars->info.look_height=FloatToInt(6.0f);
         vars->info.unk_09=1;
         vars->reaction.state=8; vars->reaction.behavior=3; vars->reaction.small_anim=11; vars->reaction.big_anim=11;
@@ -39,33 +39,33 @@ void guard_creature_update_pal(Moby *moby) {
         if(vars->fade_frames==0) vars->fade_frames=24;
         if(vars->unk_140) vars->info.health=1;
         vars->info.weight=3;
-        qcopy_nc(vars->velocity_step,moby->position);
+        qcopy_nc(vars->velocity_step,creature->position);
         vars->move.body_turns[0]=&vars->joint1_turn;vars->move.body_turns[1]=&vars->joint0_turn;
         vars->move.arrive_distance=1;vars->move.clearance=0.25f;vars->move.radius=0.5f;
         vars->move.max_step_up=0.4f;vars->move.max_step_down=0.4f;
         vars->move.max_slope=DEG(45);vars->move.walk_angle=DEG(30);
         vars->move.gravity=PAL_ACCEL(PER_SEC_SQ(20));
-        if(vars->jump_path!=-1) moby_set_state(moby,14,5);
+        if(vars->jump_path!=-1) moby_set_state(creature,14,5);
         else if(vars->start_path==-1) {
-            moby_set_state(moby,1,0);
-            if(moby->next_seq) anim_start_blended_pal(moby,0,0,0);
+            moby_set_state(creature,1,0);
+            if(creature->next_seq) anim_start_blended_pal(creature,0,0,0);
         } else {
-            moby_set_state(moby,9,4);
-            if(moby->next_seq!=14) anim_start_blended_pal(moby,14,0,0);
-            moby->position[2]+=4;moby->collision=0;
-            moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
+            moby_set_state(creature,9,4);
+            if(creature->next_seq!=14) anim_start_blended_pal(creature,14,0,0);
+            creature->position[2]+=4;creature->collision=0;
+            creature->flags=(creature->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
         }
     }
-    if(moby->in_view && fast_vec_dist(moby->position,g_camera_l12.pos)<24) {moby_update_ground_check(moby);moby->shadow_range=22;}
-    if(moby_apply_damage_to_object_pal(moby,&vars->reaction.fade.timer,0)) squirrel_alert_group(moby);
-    vars->sees_target=weapon_select_aim_target(moby,-1,0,0,vars->range,3);
+    if(creature->in_view && fast_vec_dist(creature->position,g_camera_l12.pos)<24) {moby_update_ground_check(creature);creature->shadow_range=22;}
+    if(moby_apply_damage_to_object_pal(creature,&vars->reaction.fade.timer,0)) squirrel_alert_group(creature);
+    vars->sees_target=weapon_select_aim_target(creature,-1,0,0,vars->range,3);
     if(vars->aim.moby) vars->target_368=(void *)vars->aim.moby; else vars->target_368=g_hero.moby;
     if(vars->sees_target==1) {
-        float range=g_guard_zone_range;
+        float zone_range=g_guard_zone_range;
         if(vars->zone!=-1) {
-            LevelPath *zone=g_paths_l12[vars->zone];
-            if(!point_in_path_xy(vars->aim.moby->position,zone->points,zone->count,range)) vars->sees_target=0;
+            LevelPath *zone_info=g_paths_l12[vars->zone];
+            if(!point_in_path_xy(vars->aim.moby->position,zone_info->points,zone_info->count,zone_range)) vars->sees_target=0;
         }
     }
-    value_set_and_smooth_pal(moby,&vars->aim_turn,1,1,g_guard_zone_range);
+    value_set_and_smooth_pal(creature,&vars->aim_turn,1,1,g_guard_zone_range);
 }

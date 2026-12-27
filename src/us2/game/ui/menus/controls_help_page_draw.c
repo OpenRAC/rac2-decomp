@@ -21,24 +21,24 @@ extern f32 g_001ABAC0 __attribute__((sda));
 
 /* Draws a simple pop-up box from three layered images with two centred texts. (USA v2.00) */
 s32 controls_help_page_draw_us2(void) {
-    s32 text_y;
-    s32 text_x;
+    s32 y_pos;
+    s32 x_pos;
 
     SetupGifPaging(0);
     if (g_ui != 0) {
         gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x8B), 0x60442D00, (f32)g_001ABAB0, (f32)g_popup_simple_y, 1.0f, g_menu_alpha_scale, g_001ABAC0);
         gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x8C), 0x55F0C070, (f32)g_001ABAB0, (f32)g_popup_simple_y, 1.0f, g_menu_alpha_scale, g_001ABAC0);
         gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x8D), 0x80FFDE8D, (f32)g_001ABAB0, (f32)g_popup_simple_y, 1.0f, g_menu_alpha_scale, 0.0f);
-        text_x = g_001ABAB0;
-        text_x = text_x + g_001ABAA8;
-        text_y = g_popup_simple_y;
-        text_y = text_y + g_popup_simple_offset_a;
-        text_draw_centered_small(text_x, text_y, (u64)0x80F0F0F0, GetLocalizedString(0x2BF7), -1);
-        text_x = g_001ABAB0;
-        text_x = text_x + g_001ABAB8;
-        text_y = g_popup_simple_y;
-        text_y = text_y + g_popup_simple_offset_b;
-        text_draw_centered_small(text_x, text_y, (u64)0x80F0F0F0, GetLocalizedString(0x2BE5), -1);
+        x_pos = g_001ABAB0;
+        x_pos = x_pos + g_001ABAA8;
+        y_pos = g_popup_simple_y;
+        y_pos = y_pos + g_popup_simple_offset_a;
+        text_draw_centered_small(x_pos, y_pos, (u64)0x80F0F0F0, GetLocalizedString(0x2BF7), -1);
+        x_pos = g_001ABAB0;
+        x_pos = x_pos + g_001ABAB8;
+        y_pos = g_popup_simple_y;
+        y_pos = y_pos + g_popup_simple_offset_b;
+        text_draw_centered_small(x_pos, y_pos, (u64)0x80F0F0F0, GetLocalizedString(0x2BE5), -1);
     }
     DoGifPaging();
     return 0;

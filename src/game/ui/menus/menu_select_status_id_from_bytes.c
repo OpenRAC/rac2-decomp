@@ -6,21 +6,21 @@
 
 extern unsigned char g_menu_status_flag_2 __attribute__((sda));
 extern unsigned char g_status_flag_b __attribute__((sda));
-extern unsigned short ref_L00_0030EE40_00;
+extern unsigned short g_menu_status_text_id_2;
 
 /* Checks two status bytes, sets an id to match, and returns 0, 1 or 2 for the combination. */
 int menu_select_status_id_from_bytes(void)
 {
     if (g_menu_status_flag_2 == 0 && g_status_flag_b == 0) {
-        ref_L00_0030EE40_00 = 0x28;
+        g_menu_status_text_id_2 = 0x28;
         return 0;
     }
     if (g_menu_status_flag_2 != 0 && g_status_flag_b == 0) {
-        ref_L00_0030EE40_00 = 0x29;
+        g_menu_status_text_id_2 = 0x29;
         return 1;
     }
     if (g_menu_status_flag_2 == 0 && g_status_flag_b != 0) {
-        ref_L00_0030EE40_00 = 0x29;
+        g_menu_status_text_id_2 = 0x29;
         return 2;
     }
     return 0;

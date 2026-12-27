@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Classes 4569, 4570, 4571, 4572, 4573.
  * Its update: siberius_ship_update.
@@ -29,7 +31,7 @@ typedef struct SiberiusShipVars {
     /* 0x0DC */ u8 pad_0DC[0x4];
     /* 0x0E0 */ s32 unk_0E0;
     /* 0x0E4 */ u8 pad_0E4[0x10];
-    /* 0x0F4 */ void *ship_part;
+    /* 0x0F4 */ struct Moby *ship_part;
     /* 0x0F8 */ Moby *target_F8;
     /* 0x0FC */ void *lift_moby;
     /* 0x100 */ Moby *target_100;
@@ -48,7 +50,7 @@ typedef struct SiberiusShipVars {
     /* 0x16B4 */ f32 unk_16B4;
     /* 0x16B8 */ f32 engine_scale;
     /* 0x16BC */ s32 unk_16BC;
-    /* 0x16C0 */ void *attachment;
+    /* 0x16C0 */ struct Moby *attachment;
     /* 0x16C4 */ f32 tilt;
     /* 0x16C8 */ f32 tilt_goal;
     /* 0x16CC */ s32 sound_id;

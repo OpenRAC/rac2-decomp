@@ -1,10 +1,11 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 #include "globals/surface_height_tiles.h"
 
 extern int g_vector_parent_moby __attribute__((sda));
-extern int moby_get_parent_transformed_point(int, int, int, int);
 
 /* shop_spawn_preview_light_burst lives in the boot and in every level, but the vector it scales, the
    four constants it passes and the five functions it calls all sit at a different
@@ -12,25 +13,15 @@ extern int moby_get_parent_transformed_point(int, int, int, int);
    linker reads their value from the retail bytes of the program it builds.
    The four constants are small data, so they are reached through $gp. */
 
-extern float ref_L00_00300048_06 __attribute__((sda));
+extern float g_preview_burst_ribbon_value_a __attribute__((sda));
 
-extern float ref_L00_00300048_07 __attribute__((sda));
+extern float g_preview_burst_ribbon_value_b __attribute__((sda));
 
-extern float ref_L00_00300048_08 __attribute__((sda));
+extern float g_preview_burst_ribbon_value_c __attribute__((sda));
 
-extern float ref_L00_00300048_09 __attribute__((sda));
+extern float g_preview_burst_ribbon_value_d __attribute__((sda));
 
 extern float g_light_burst_direction[];
-
-extern void ref_L00_00300048_01(f32 *, f32 *, f32);
-
-extern void ref_L00_00300048_02(f32 *, f32 *, f32 *);
-
-extern void ref_L00_00300048_03(f32 *, f32, f32);
-
-extern int ref_L00_00300048_04(int, int);
-
-extern void ref_L00_00300048_05(f32 *, f32 *, int, int, int, int, int, int, f32, f32, f32, f32);
 
 /* Spawns six light streaks with fixed colors. Each starts 9 units along a fixed direction from
    an origin vector and ends at a random offset from the point 3 units along it. The argument is
@@ -48,16 +39,16 @@ void shop_spawn_preview_light_burst(void *unused_object)
 
     i = 5;
     do {
-        ref_L00_00300048_01(offset, direction, 9.0f);
-        ref_L00_00300048_02(start, origin, offset);
-        ref_L00_00300048_03(end, 0.1f, 3.0f);
-        ref_L00_00300048_01(offset, direction, 3.0f);
-        ref_L00_00300048_02(end_base, origin, offset);
-        ref_L00_00300048_02(end, end_base, end);
-        ret = ref_L00_00300048_04(8, 12);
-        ref_L00_00300048_05(start, end, ret, 0x00808080, 0x00808080, 0x00FF1010, 0x00FF1010,
-                            0x00FF1010, ref_L00_00300048_06, ref_L00_00300048_07,
-                            ref_L00_00300048_08, ref_L00_00300048_09);
+        FastVecScale(offset, direction, 9.0f);
+        FastVecAdd(start, origin, offset);
+        vec_random_direction(end, 0.1f, 3.0f);
+        FastVecScale(offset, direction, 3.0f);
+        FastVecAdd(end_base, origin, offset);
+        FastVecAdd(end, end_base, end);
+        ret = math_random_int_range(8, 12);
+        part_spawn_ribbon_effect_moby(start, end, ret, 0x00808080, 0x00808080, 0x00FF1010, 0x00FF1010,
+                            0x00FF1010, g_preview_burst_ribbon_value_a, g_preview_burst_ribbon_value_b,
+                            g_preview_burst_ribbon_value_c, g_preview_burst_ribbon_value_d);
         i--;
     } while (i >= 0);
 }

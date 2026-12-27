@@ -19,30 +19,28 @@
 /* Sets the cloud puff up: the builder's record gets state 2, the effect is
    started, the object's own state and flags are written and its timer is set. */
 
-extern void pulsing_light_init_pal(u8 *arg0);
+extern void pulsing_light_init_pal(Moby *arg0);
 extern void pulsing_light_draw_group_glows(u8 *arg0);
-extern void moby_noop_callback(void);
 
 /* State 0 waits for state_get_stored_pointer_value, then sets the object up (with an optional
    callback pair); state 1 sets flag 0x1000 only in level 10 while
    level_get_pending_value is 2, advances the phase at +0x268 by pi/30 and pulses the
    colour at +0x78 with it.  g_current_map_index is the current level number. */
-extern void pulsing_light_init_pal(u8 *arg0);
-extern void moby_noop_callback(void);
+extern void pulsing_light_init_pal(Moby *arg0);
 extern void pulsing_light_draw_group_glows(u8 *arg0);
 
 /* Sets up the pulsing light: starts it in state 1, always drawn, and scaled from its class. */
-void pulsing_light_init_pal(u8 *moby) {
-    u8 *vars = ((Moby *)moby)->pvars;
+void pulsing_light_init_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     FlightMotion *hero_info = moby_get_motion_data(moby);
 
     hero_info->max_health = 1;
     moby_init_spawned_sub_object_pal(moby, 1);
     hero_info->shows_marker = 0;
     *(f32 *)(vars + 0x180) = 1.0f;
-    moby[0x30] = 0xFF;
-    moby[0x20] = 1;
-    ((Moby *)moby)->draw_dist = 0x1FF;
-    ((Moby *)moby)->flags |= 0x100;
-    ((Moby *)moby)->scale = ((Moby *)moby)->pclass->scale * 4.1f;
+    moby->update_dist = 0xFF;
+    moby->state = 1;
+    moby->draw_dist = 0x1FF;
+    moby->flags |= 0x100;
+    moby->scale = moby->pclass->scale * 4.1f;
 }

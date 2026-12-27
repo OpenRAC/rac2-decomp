@@ -1,7 +1,6 @@
 #include "common.h"
 #include "structs/ui.h"
-
-extern float meter_get_layout(char *object, int type, int *columns, int *rows, float *spacing, int *xOffset, int *yOffset, int *flag, float *extra);
+#include "game/ui.h"
 
 /* Works out where one tile of a grid goes: its x and y position, its size and which corner variant it uses. */
 void meter_place_tile(UiMeter *object, int type, int value, float *x, float *y, float *size, int *mode)

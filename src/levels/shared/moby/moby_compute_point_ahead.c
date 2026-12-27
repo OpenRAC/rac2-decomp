@@ -8,6 +8,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 /* Big level-side array: keep the absolute materialisation (`lui+addiu`), never $gp. */
 
@@ -179,8 +181,6 @@ int moby_count_teammates_by_side(Moby *object, float *point) {
     return score;
 }
 
-extern void part_spawn_at_attachment_points(unsigned char *);
-
 /* This function is in levels 3 and 14, which keep its data at other addresses. */
 extern int g_pulse_tint_kind_1_7_color_a __attribute__((sda));
 extern int g_pulse_tint_kind_1_7_color_b[3] __attribute__((sda));
@@ -287,13 +287,6 @@ void moby_pulse_tint(Moby *moby) {
 
 /* The level's own copies of the helpers this function calls, at another address in every level
    that has them. */
-extern void ref_L03_003C4240_00(unsigned char *, float);
-
-extern void ref_L03_003C4240_01(unsigned char *, void *, int, float, float, float);
-
-extern int ref_L03_003C4240_02(void *, void *, void *);
-
-extern void ref_L03_003C4240_03(void *, void *);
 
 /* Two level constants read through $gp: they sit in the resident image at another address in
    every level that has this function. */
@@ -316,16 +309,16 @@ void moby_turn_toward_move_direction(Moby *object) {
     if (turnSize > PER_SEC(1)) {
         turnValue = fast_arc_tan(vars->move.velocity[0], vars->move.velocity[1]);
         turnValue = FastAddRotations(turnValue, PI);
-        ref_L03_003C4240_00(object, turnValue);
+        moby_start_effect_from_entry(object, turnValue);
     }
-    ref_L03_003C4240_01(object, object->position, 0x10, object->rot[2],
+    moby_move_to_target_temp_limits(object, object->position, 0x10, object->rot[2],
                         g_turn_move_speed * PER_SEC(1),
                         g_turn_move_accel * PER_SEC_SQ(1));
-    ref_L03_003C4240_02((void *)vars->route, object->position, &vars->route_start);
+    route_lookup_node_index((void *)vars->route, object->position, &vars->route_start);
     target = (void *)vars->move.wall_moby;
     if (target != 0) {
         if (target->oclass == MOBY_CLASS_BRIDGEBOT || target->oclass == MOBY_CLASS_BOT ||
             target->oclass == MOBY_CLASS_GADGEBOT)
-            ref_L03_003C4240_03(vars->move.wall_moby, object->position);
+            moby_push_toward_target(vars->move.wall_moby, object->position);
     }
 }

@@ -7,6 +7,7 @@
 
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 typedef struct {
     Moby *actors[2];
     float steering[2];
@@ -33,7 +34,6 @@ extern Vec4 g_pair_game_muzzle_offset __attribute__((sda));
 extern float g_pair_game_centre_pull __attribute__((sda));
 extern int g_pair_game_shot_interval __attribute__((sda));
 extern void part_spawn_two_colored_sparkles_pal(Moby *actor, void *position);
-extern void *pair_game_spawn_shot(Moby *owner, void *position, void *velocity, void *player);
 extern void pair_game_apply_centre_pull_pal(float y, float z, float strength, float *vy, float *vz);
 
 /* Steers both actors from their controllers, applies thrust and firing, and moves them. */

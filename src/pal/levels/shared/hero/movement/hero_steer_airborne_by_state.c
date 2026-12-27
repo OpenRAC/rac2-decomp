@@ -9,6 +9,7 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "structs/camera.h"
+#include "pal_frames.h"
 
 /* hero_steer_airborne_by_state_pal, the PAL copy of hero_steer_airborne_by_state: the same C, where speeds become x6/5,
    accelerations x36/25 and frame counts x5/6 for 50 Hz. */
@@ -16,7 +17,6 @@
 extern int g_spherical_world_alt MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
 extern CameraSystem g_camera_l04;
-
 
 /* Per-state airborne steering; shares the hop-velocity state cases with
    rac1-decomp's hero_update_hop_velocity. */
@@ -31,7 +31,7 @@ void hero_steer_airborne_by_state_pal(void) {
         if (g_hero.state_timer >= 46) {
             ApproachValue(&g_hero.jump_gravity, PAL_ACCEL(PER_SEC_SQ(25)), PAL_ACCEL(PER_SEC_SQ(7)));
         }
-        if (g_hero.state_timer < 46) {
+        if (g_hero.state_timer < PAL_FRAMES(55)) {
             g_hero.target_speed = g_hero.long_jump_speed;
         } else {
             g_hero.target_speed = PAL_SPEED(PER_SEC(3.5f));
@@ -46,7 +46,7 @@ void hero_steer_airborne_by_state_pal(void) {
         }
         if (g_hero.anim_frame >= 13.0f && g_hero.anim_frame <= 30.0f) {
             if (g_hero.anim_frame > 27.0f) {
-                ApproachValue(&g_hero.ledge_jump_speed, 0.0f, PAL_ACCEL(PER_SEC_SQ(8)));
+                ApproachValue(&g_hero.ledge_jump_speed, PAL_SPEED(0.0f), PAL_ACCEL(PER_SEC_SQ(8)));
             } else {
                 ApproachValue(&g_hero.ledge_jump_speed, PAL_SPEED(PER_SEC(2)), PAL_ACCEL(PER_SEC_SQ(8)));
             }
@@ -128,7 +128,7 @@ void hero_steer_airborne_by_state_pal(void) {
             qcopy(probe_start, ((float *)g_hero.motion.move_dir));
             if (g_hero.locked_on) {
                 g_hero.motion.move_yaw = g_camera_l04.rot[2];
-                qcopy(((float *)g_hero.motion.move_dir), ((float *)g_camera_l04.matrix[0]));
+                qcopy(((float *)g_hero.motion.move_dir), g_camera_l04.matrix[0]);
             }
             hero_steer_heading(0, PAL_ACCEL(0.04f), PAL_ACCEL(0.2f), g_hero.air_turn_rate);
             if (g_hero.locked_on) {
@@ -145,7 +145,7 @@ void hero_steer_airborne_by_state_pal(void) {
             if (g_hero.state.control_mode == 2) {
                 float decel = g_hero.stickless_decel;
 
-                if (g_hero.on_ice_ground) decel = 6.8e-05f;
+                if (g_hero.on_ice_ground) decel = PAL_ACCEL(PER_SEC_SQ(0.17f));
                 speed = cam_get_view_space_vector_length(((float *)g_hero.motion.velocity));
                 ApproachValue(&speed, 0.0f, decel);
                 cam_set_view_space_vector_length(((float *)g_hero.motion.velocity), ((float *)g_hero.motion.velocity), speed);

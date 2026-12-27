@@ -33,17 +33,17 @@ float ReadPadFloatHistory(int n)
 
 
 /* Does nothing. */
-void nop_l00_stub_2(void)
+void nop_stub_2_l00(void)
 {
 }
 
 /* Does nothing. */
-void nop_l00_stub_3(void) {
+void nop_stub_3_l00(void) {
 }
 
 /* Moves both points of a two-point particle by its velocity and lowers its alpha by the
    velocity's w component each update, killing it once the alpha falls below zero. */
-void part_l00_update_fading_effect(Particle *particle)
+void part_update_fading_effect_l00(Particle *particle)
 {
     char *position = particle->position;
     char *second_position = particle->data;

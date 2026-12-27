@@ -6,11 +6,10 @@
 #include "vector_math.h"
 #include "game/save.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/weapons.h"
 
-extern void vaporizer_update_passes(char *);
-extern void vaporizer_add_chain_joint(char *, void *);
 extern void vaporizer_bolt_spawn_spark(char *, void *);
-extern int vaporizer_bolt_test_hit(char *, void *);
 
 /* Updates a Vaporizer bolt moby (class 3319). It moves each frame, leaves a trail and sparks
    behind it, and ends when it hits something, leaves the map, or runs out of time. */

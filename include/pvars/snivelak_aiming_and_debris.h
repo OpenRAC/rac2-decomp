@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3771.
  * Its update: UpdateSnivelakAimingAndDebris.
@@ -24,7 +26,7 @@ typedef struct SnivelakAimingAndDebrisVars {
     /* 0x268 */ u8 pad_268[0x4];
     /* 0x26C */ f32 part_heading;
     /* 0x270 */ f32 pitch_velocity;
-    /* 0x274 */ void *created;
+    /* 0x274 */ struct Moby *created;
     /* 0x278 */ f32 bob_offset;
     /* 0x27C */ u8 pad_27C[0x8];
     /* 0x284 */ f32 bob_phase;

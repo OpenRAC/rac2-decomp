@@ -14,7 +14,7 @@ extern void part_spawn_trail_particles(u8 *);
 
 /* Slides the object out and back by a fixed step each frame, moving a linked object
    with it, and sprays particles while it moves out. */
-void sliding_l18_platform_update(Moby *moby) {
+void sliding_platform_update_l18(Moby *moby) {
     DamoselSlidingPlatformVars *vars = moby->pvars;
     switch (moby->state) {
     case 0:

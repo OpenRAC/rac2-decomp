@@ -11,12 +11,16 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 
+typedef struct PickupVars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ s16 unk_0C;
+} PickupVars;
+
 /* The private data of the object, as far as this file uses it. */
 typedef struct PickupUpdateInteractiveVars {
     /* 0x00 */ u8 pad_00[0xC];
     /* 0x0C */ s16 unk_0C;
 } PickupUpdateInteractiveVars;
-
 
 typedef void (*DrawCallback)(void *);
 extern int g_current_game_mode_l00 __attribute__((sda));
@@ -29,7 +33,6 @@ extern char g_hero_position[];
 extern HeroMobyDefault g_hero_moby_default;
 extern int g_pickup_request_pending __attribute__((sda));
 extern void update_equipment_pieces_pal(void *);
-extern void ref_L00_003603C0_00(DrawCallback, void *);
 extern void gfx_draw_ground_shadow(void *);
 extern int level_release_matching_resource(int);
 
@@ -43,7 +46,7 @@ void pickup_update_interactive_pal(Moby *object) {
     Vec4 position;
     Vec4 offset;
     Vec4 angles;
-    PickupUpdateInteractiveVars *private = object->pvars;
+    PickupVars *private = object->pvars;
     char **slot;
     int index;
     short key;
@@ -56,14 +59,14 @@ void pickup_update_interactive_pal(Moby *object) {
         key = g_robot_part_ids_c_l00[(g_equipment_bits >> 4) & 1];
         for (index = 0; g_equipment_pieces_l00[index]; index++) {
             slot = g_equipment_pieces_l00 + index;
-            if (*(short *)(g_equipment_pieces_l00[index] + 0xAA) == key) {
+            if (((Moby *)g_equipment_pieces_l00[index])->oclass == key) {
                 shade = (int)(FastCos(IntToFloat((unsigned char)((unsigned char *)private)[0xE] - 128) * 0.024543693f) * 50.0f) + 140;
                 *(unsigned int *)(*slot + 0x78) = shade | (shade << 8) | (shade << 16);
                 *(unsigned short *)(*slot + 0x34) |= 0x10;
                 break;
             }
         }
-        ref_L00_003603C0_00(render_environment_mapped_object, object);
+        gfx_register_overlay_draw_callback(render_environment_mapped_object, object);
         if (vec_distance_xy(object->position, g_camera_l00.pos) < 32.0f)
             gfx_add_draw_callback_first(gfx_draw_ground_shadow, object);
     }
@@ -76,7 +79,7 @@ void pickup_update_interactive_pal(Moby *object) {
                 private->unk_0C = 1;
         }
     }
-    if (object->flags & MOBY_HIDDEN) private->unk_0C = 0;
+    if (object->flags & 1) private->unk_0C = 0;
     if (private->unk_0C) {
         available = TryClaimNotice(2, 0x12ea, 1) != 0;
         if ((g_pad_state.pressed & PAD_TRIANGLE) && available) {

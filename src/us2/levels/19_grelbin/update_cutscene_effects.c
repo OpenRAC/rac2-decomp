@@ -150,7 +150,7 @@ void UpdateCutsceneEffects_us2(void)
             }
         }
         if (g_current_map_index == LEVEL_GRELBIN && g_scene_playback_state_l19.selected == 5 && g_scene_playback_state_l19.frame == 1375) {
-            char *burst_actor = g_scene_playback_state_l19.objects[4];
+            char *burstActor = g_scene_playback_state_l19.objects[4];
             int n;
             for (n = 0; n < 47; n++) {
                 int color, style, life, red, gray, high;
@@ -159,7 +159,7 @@ void UpdateCutsceneEffects_us2(void)
                 angle = math_random_angle();
                 pitch = math_random_angle();
                 vec_build_spherical_offset(direction.f, radius, angle, pitch);
-                FastVecAdd((char *)&direction, (char *)&direction, burst_actor + 0x10);
+                FastVecAdd((char *)&direction, (char *)&direction, burstActor + 0x10);
                 radius = math_random_float_range(PER_SEC(0.37f), PER_SEC_SQ(84));
                 angle = math_random_angle();
                 pitch = math_random_angle();

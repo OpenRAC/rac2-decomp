@@ -13,7 +13,6 @@ extern int coll_process_hit(float, void *, int, int, int);
 
 extern unsigned char *g_part_tex_drifting, *g_part_tex_spark_trail_table;
 extern int rand(void);
-extern int color_decrease_alpha(void *, int);
 
 /* Qwen draft (branch qwen/autonomy, c8b09022), checked by tools/check.py */
 void part_kill(void *);
@@ -26,9 +25,9 @@ extern void func_002B9180_13(char *self);
 
 extern int func_00283CF0_6(float f);
 
-typedef struct { unsigned int f0, f4, f8, f12, f16, f20; } T;
+typedef struct { unsigned int f0, f4, f8, f12, f16, f20; } PartKeyframedRecord;
 
-struct T {
+struct PartKeyframedRecord {
     float a;
     float b;
     int c;
@@ -105,16 +104,16 @@ typedef struct {
 
 /* Keyframed particle: moves with drag, then blends its colour and size between the keyframes
    by elapsed time. (PAL: 1.2f scaled drag) */
-void part_update_keyframed_pal(char *self)
+void part_update_keyframed_pal(char *particle)
 {
-    char *motion = self + 0x20;
+    char *motion = particle + 0x20;
     ParticleKeyframes *keyframes = *(ParticleKeyframes **)(motion + 0x10);
     short elapsed;
     float duration, factor;
     FastVecScale(motion, motion, (((keyframes->scale - 1.0f)) * 1.2f) + 1.0f);
-    FastVecAdd(self + 0x10, self + 0x10, motion);
-    *(unsigned char *)(self + 8) += *(unsigned char *)(motion + 0x18);
-    elapsed = keyframes->lifetime - *(short *)(self + 0xA);
+    FastVecAdd(particle + 0x10, particle + 0x10, motion);
+    *(unsigned char *)(particle + 8) += *(unsigned char *)(motion + 0x18);
+    elapsed = keyframes->lifetime - *(short *)(particle + 0xA);
     if (keyframes->times[*(short *)(motion + 0x14) + 1] < elapsed &&
         *(short *)(motion + 0x14) < keyframes->last_index)
         ++*(short *)(motion + 0x14);
@@ -122,14 +121,14 @@ void part_update_keyframed_pal(char *self)
         keyframes->times[*(short *)(motion + 0x14)]);
     factor = (float)(elapsed -
         keyframes->times[*(short *)(motion + 0x14)]) / duration;
-    *(int *)(self + 4) = color_tween(
+    *(int *)(particle + 4) = color_tween(
         keyframes->colors[*(short *)(motion + 0x14)],
         keyframes->colors[*(short *)(motion + 0x14) + 1], factor);
-    *(float *)(self + 0xC) =
+    *(float *)(particle + 0xC) =
         ((float)keyframes->sizes[*(short *)(motion + 0x14)] +
          factor * (float)(keyframes->sizes[*(short *)(motion + 0x14) + 1] - keyframes->sizes[*(short *)(motion + 0x14)])) * 1000.0f;
-    if (FastDecTimer((short *)(self + 0xA)))
-        part_kill(self);
+    if (FastDecTimer((short *)(particle + 0xA)))
+        part_kill(particle);
 }
 
 /* Follows a sound emitter's moby: fades its volume byte (the top byte of +4) up by 4
@@ -137,7 +136,6 @@ void part_update_keyframed_pal(char *self)
    then places the emitter at the moby (or at its joint, pulled 0.4 of the way toward
    the camera). A dead or dying moby (state 0xFE/0xFD) or none lets the emitter finish
    and frees it. */
-extern int color_decrease_alpha(void *, int);
 
 /* Follows the particle's target (or one of its joints): the alpha fades towards the limit
    while the target is shown and out otherwise; a missing or dying target fades the particle

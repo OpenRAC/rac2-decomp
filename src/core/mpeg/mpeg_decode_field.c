@@ -3,15 +3,11 @@
 #include "structs.h"
 #include "game/gameplay.h"
 
-extern void mpeg_send_event_one(int);
-
 extern int mpeg_read_headers_until_picture(void *);
 
 extern int mpeg_stop_decoding(void *);
 
-
 extern int mpeg_decode_field(void *, int, int);
-
 
 typedef struct MpegHandle
 {
@@ -20,7 +16,6 @@ typedef struct MpegHandle
   unsigned char pad_C[0x34];
   MpegDecoder *unk40;
 } MpegHandle;
-
 
 /* rac1-decomp src/core/0012AC80.c: func_0012C0A0 */
 /* _decodeOrSkipField (libmpeg). Adapted from Lombyte (GPL-3.0) for PAL. */

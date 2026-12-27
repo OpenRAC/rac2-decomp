@@ -7,11 +7,11 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/text.h"
+#include "game/particles.h"
 
 extern int g_current_map_index;
-extern void slot_add_value_clamped(int, int);
 extern int g_glow_ring_follow_moby __attribute__((sda));
-extern void glow_l05_ring_draw(char *);
 
 /* Same shape as space_pickup_home_and_reward_a, on its own data slot and with its own tail. */
 void glow_pickup_collect_slot3_us2(Moby *object)
@@ -48,5 +48,5 @@ void glow_pickup_collect_slot3_us2(Moby *object)
         }
     }
     object->rot[2] = FastAddRotations(object->rot[2], 0.04f);
-    glow_l05_ring_draw(object);
+    glow_ring_draw_l05(object);
 }

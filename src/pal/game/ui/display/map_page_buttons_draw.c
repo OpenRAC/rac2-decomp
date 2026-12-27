@@ -1,60 +1,55 @@
 #include "common.h"
 
-extern void F70997ba9_FUN_002FC560(int a, int b);
-extern void F70997ba9_FUN_0027C540(int a);
-extern char *F70997ba9_FUN_00288FB8(int id);
-extern int F70997ba9_FUN_0027F198(void *p, int i);
-extern void F70997ba9_FUN_0027F120(void);
-extern void F70997ba9_FUN_0027F5B8(int a, int b, long c, void *d, int e);
-extern void F70997ba9_FUN_0027F110(void);
-extern void F70997ba9_FUN_0027C660(void);
+extern void text_draw_medium(int a, int b, long c, void *d, int e);
+extern void gfx_enable_screen_flag(void);
+extern void DoGifPaging(void);
 
 /* Draws five text labels in a column, sized to the widest one. */
-int map_page_buttons_draw_pal(int *menu)
+int map_page_buttons_draw_pal(int *object)
 {
-    int max_width;
+    int maxWidth;
     int width;
-    int label_x;
-    int row_height;
-    int row_y;
+    int xPos;
+    int rowStep;
+    int yPos;
 
-    F70997ba9_FUN_002FC560(66, 68);
-    F70997ba9_FUN_002FC560(71, 11);
-    F70997ba9_FUN_0027C540(0);
-    max_width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(2926), -1);
-    width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(2938), -1);
-    if (width >= max_width)
-        max_width = width;
+    VU1_addGSregister(66, 68);
+    VU1_addGSregister(71, 11);
+    SetupGifPaging(0);
+    maxWidth = text_measure_width_medium(GetLocalizedString(2926), -1);
+    width = text_measure_width_medium(GetLocalizedString(2938), -1);
+    if (width >= maxWidth)
+        maxWidth = width;
     if (*(int *)0x1A7A78 != 0) {
-        width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(2927), -1);
-        if (width >= max_width)
-            max_width = width;
+        width = text_measure_width_medium(GetLocalizedString(2927), -1);
+        if (width >= maxWidth)
+            maxWidth = width;
     }
-    width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(2939), -1);
-    if (width >= max_width)
-        max_width = width;
-    width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(2940), -1);
-    if (width >= max_width)
-        max_width = width;
-    width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(2912), -1);
-    if (width >= max_width)
-        max_width = width;
-    label_x = (menu[8] - max_width) >> 1;
-    if (label_x <= 1)
-        label_x = 2;
-    row_height = menu[9] / (*(int *)0x1A7A78 != 0 ? 7 : 6);
-    F70997ba9_FUN_0027F120();
-    row_y = row_height - 6;
-    F70997ba9_FUN_0027F5B8(label_x, row_y, 0x80FFA888L, F70997ba9_FUN_00288FB8(2926), -1);
-    row_y += row_height;
-    F70997ba9_FUN_0027F5B8(label_x, row_y, 0x80FFA888L, F70997ba9_FUN_00288FB8(2938), -1);
-    row_y += row_height;
-    F70997ba9_FUN_0027F5B8(label_x, row_y, 0x80FFA888L, F70997ba9_FUN_00288FB8(2939), -1);
-    row_y += row_height;
-    F70997ba9_FUN_0027F5B8(label_x, row_y, 0x80FFA888L, F70997ba9_FUN_00288FB8(2940), -1);
-    row_y += row_height;
-    F70997ba9_FUN_0027F5B8(label_x, row_y, 0x80FFA888L, F70997ba9_FUN_00288FB8(2912), -1);
-    F70997ba9_FUN_0027F110();
-    F70997ba9_FUN_0027C660();
+    width = text_measure_width_medium(GetLocalizedString(2939), -1);
+    if (width >= maxWidth)
+        maxWidth = width;
+    width = text_measure_width_medium(GetLocalizedString(2940), -1);
+    if (width >= maxWidth)
+        maxWidth = width;
+    width = text_measure_width_medium(GetLocalizedString(2912), -1);
+    if (width >= maxWidth)
+        maxWidth = width;
+    xPos = (object[8] - maxWidth) >> 1;
+    if (xPos <= 1)
+        xPos = 2;
+    rowStep = object[9] / (*(int *)0x1A7A78 != 0 ? 7 : 6);
+    gfx_disable_screen_flag();
+    yPos = rowStep - 6;
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(2926), -1);
+    yPos += rowStep;
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(2938), -1);
+    yPos += rowStep;
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(2939), -1);
+    yPos += rowStep;
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(2940), -1);
+    yPos += rowStep;
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(2912), -1);
+    gfx_enable_screen_flag();
+    DoGifPaging();
     return 2;
 }

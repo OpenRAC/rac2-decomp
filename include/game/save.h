@@ -22,5 +22,18 @@ extern int save_get_baseline_count(void);
 extern int save_is_record_value(int value, int index);
 extern void save_load_game_data_reset_menu(void);
 extern int slot_find_active_in_chain(int index);
+extern void FillSaveSlotInfo(char *src, int slot, int entry);
+extern int FindSlotTableKey(int id, int *out);
+extern void level_forward_pair(int first, int second);
+extern void level_run_update(void);
+extern void mc_show_message_on_problem(void);
+extern void save_build_file_names(void *record);
+extern void save_load_packet(int *packet);
+extern void save_mark_matching_level_slots(void);
+extern int save_pack_records(char *saveBuf, int slotIndex, int *records);
+extern void save_reset_slot_ids(void);
+extern int save_verify_block_checksum(char *buf);
+extern s32 slot_release_by_key(s32 slotKey);
+extern void update_nanotech_ball_slot_offsets(void);
 
 #endif /* GAME_SAVE_H */

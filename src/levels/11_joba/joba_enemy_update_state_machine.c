@@ -10,7 +10,6 @@
 #include "game/audio.h"
 #include "game/math.h"
 
-extern void aim_get_target_heading_distances(void *, void *, f32 *, f32 *, f32 *);
 extern f32 *arena_get_center_point(s32);
 extern f32 math_signed_triangle_area(void *, void *, void *);
 extern void mat_build_direction_roll(void *, void *, f32);

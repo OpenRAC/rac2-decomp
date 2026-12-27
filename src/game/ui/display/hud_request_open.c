@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "game/text.h"
 #include "enums/level.h"
 
 extern int g_hud_open_request __attribute__((sda));
@@ -22,8 +23,6 @@ int hud_is_open_done(void)
     return g_hud_open_state == 3;
 }
 
-extern void load_register_disc_read_callback(void), InitMemSlots(void);
-extern void text_clear_font_queue_buffer(void);
 extern void part_init_update_table(void), level_grant_starting_items(void);
 extern int g_vram_texture_base;
 extern int g_vram_cursor[] __attribute__((sda));

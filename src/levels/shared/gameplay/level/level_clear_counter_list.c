@@ -8,14 +8,13 @@
 #include "game/ui.h"
 #include "structs/vector.h"
 
-
 extern int g_counter_list_head;
 extern int g_counter_list_count_a __attribute__((sda));
 extern int g_counter_list_alt_head;
 extern int g_counter_list_count_b __attribute__((sda));
 
 /* Clears a list of five counters and a related value. */
-void level_l00_clear_counter_list(void) {
+void level_clear_counter_list_l00(void) {
     int count = 4;
     int *cursor = &g_counter_list_head;
 
@@ -28,7 +27,7 @@ void level_l00_clear_counter_list(void) {
 }
 
 /* Clears a second list of five counters and a related value. */
-void level_l00_clear_counter_list_2(void) {
+void level_clear_counter_list_2_l00(void) {
     int count = 4;
     int *cursor = &g_counter_list_alt_head;
 
@@ -45,7 +44,6 @@ extern int D_L00_001A8FB4_1 __attribute__((sda));
 extern int g_notice_style_l00;
 extern int g_hit_streak_hud_slot;
 extern int D_L00_001B2084_1 __attribute__((sda));
-extern void level_l00_call_module_handler_9(void);
 
 /* If the value matches the current one, resets that state and releases the resource, returning 1. */
 int level_release_matching_resource(int value) {
@@ -56,14 +54,13 @@ int level_release_matching_resource(int value) {
 
     g_notice_style_l00 = 0;
     D_L00_001A8FB4_1 = 0;
-    level_l00_call_module_handler_9();
+    ui_clear_message_box_l00();
     hud_close_element_by_key(D_L00_001B2084_1);
     g_hit_streak_hud_slot = -1;
     return 1;
 }
 
 extern Cuboid *g_cylinders;
-
 
 /* A box of the level (level_cuboids), or a place with a direction. */
 typedef struct LevelCuboid {
@@ -111,7 +108,7 @@ typedef struct {
 extern void refresh_moby_spatial_bounds(void *);
 extern int g_level_frame_count_l00 __attribute__((sda));
 extern char *g_shrub_table;
-extern char *g_shrub_l00_class_table[];
+extern char *g_shrub_class_table_l00[];
 /* Moves linked objects, lights and similar items to follow an object using a list of attachment entries. */
 void moby_update_attached_transforms(Moby *parent, AttachedTransformEntry *entries)
 {
@@ -207,7 +204,7 @@ void moby_update_attached_transforms(Moby *parent, AttachedTransformEntry *entri
             packed_height <<= 16;
             if (packed_width > 65536) packed_width = 65536;
             *(int *)(item + 0x2C) = packed_width | packed_height;
-            matrix_mul_vec3(data, g_shrub_l00_class_table[(unsigned char)data[0x1A]], item);
+            matrix_mul_vec3(data, g_shrub_class_table_l00[(unsigned char)data[0x1A]], item);
             scale_vector(data, data, *(float *)(item + 0x3C));
             FastVecAdd(data, data, item + 0x30);
             break;

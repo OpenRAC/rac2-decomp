@@ -16,7 +16,6 @@
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
-extern void moby_get_offset_point(void *, void *);
 
 extern int g_shot_record_next_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index __attribute__((nosda));

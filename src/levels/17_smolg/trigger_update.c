@@ -33,7 +33,7 @@ extern char g_str_trigger_debug_entry[];
 
 /* Updates a trigger object: it waits for the player, checks that the needed item or
    message is ready, runs a short scene, then gives the reward and removes itself. */
-void trigger_l17_update(Moby *moby)
+void trigger_update_l17(Moby *moby)
 {
     ItemTriggerVars *vars = moby->pvars;
     int notify, i, missing, fail;

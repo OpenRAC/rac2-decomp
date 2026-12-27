@@ -3,8 +3,8 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/render.h"
 /* Advances the stage cursor by 0x10, mirrors the clock, builds the view matrix and restarts the two render packets. */
-extern void gfx_append_vif_unpack_data(unsigned int, void *, unsigned int);
 extern int g_vram_frame_base __attribute__((sda));
 extern int g_vram_cursor __attribute__((sda));
 extern unsigned char *g_dma_packet_cursor __attribute__((sda));
@@ -12,7 +12,6 @@ extern unsigned char *g_render_frame_cursor __attribute__((sda));
 extern CameraSystem g_camera;
 extern int g_gfx_register_block_b[];
 extern void TfragProc(void);
-extern void gfx_build_render_list_markers(void);
 extern void gfx_write_register_with_sync(void *, unsigned int, unsigned int);
 
 /* Starts a render frame: remembers the DMA packet cursor and skips 0x10 bytes, resets the VRAM

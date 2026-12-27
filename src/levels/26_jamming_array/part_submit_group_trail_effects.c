@@ -44,7 +44,7 @@ void part_submit_group_trail_effects(Moby *object) {
         if (entity == 0)
             break;
         state = entity->pvars;
-        part_draw_trail_ribbon(g_trail_ribbon_template, 6, (u8 *)state + 0x80, (u8 *)state + 0x100, state->trail_index,
+        part_draw_trail_ribbon(g_trail_ribbon_template, 6, state->trail_pos[0], state->trail_rot[0], state->trail_index,
                       state->count, g_trail_effect_word_a, g_trail_effect_word_b, state->phase);
     }
 }
@@ -59,7 +59,6 @@ extern float g_flying_creature_turn_degrees __attribute__((sda));
 extern unsigned short g_flying_creature_value_a __attribute__((sda));
 extern unsigned short g_flying_creature_value_b;
 extern CameraSystem g_camera_l26;
-extern void moby_l26_set_group_alert_flag(void *);
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 
 /* Sets up a flying creature on its first frame. Each frame after that it reacts to the hero being
@@ -94,7 +93,7 @@ int flying_creature_update_state(Moby *object) {
             private->info.max_health = 3;
             private->info.health = 3.0f;
         }
-        enemy_spawn_child_parts(object, (char **)private->wobble_270, 0, 2);
+        enemy_spawn_child_parts(object, private->wobble_270, 0, 2);
         moby_set_state(object, 1, 0);
         if (object->next_seq) anim_start_blended(object, 0, 0, 0);
     }
@@ -102,7 +101,7 @@ int flying_creature_update_state(Moby *object) {
         moby_update_ground_check(object);
         object->shadow_range = 0x16;
     }
-    if (moby_apply_damage_to_object(object, &private->reaction, 0)) moby_l26_set_group_alert_flag(object);
+    if (moby_apply_damage_to_object(object, &private->reaction, 0)) moby_set_group_alert_flag_l26(object);
     private->attack_state = weapon_select_aim_target(object, private->unk_210, 16.0f, 0.0f, 0, 0);
     matrix_from_basis_rows(private->plane_out, object->rot_rows);
     gravity_get_up_direction(object->position, &private->pad_240[32], 0);

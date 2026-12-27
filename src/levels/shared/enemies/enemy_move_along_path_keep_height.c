@@ -5,14 +5,13 @@
 #include "pvars/robot_guard.h"
 #include "vector_math.h"
 #include "game/moby.h"
-
+#include "game/gameplay.h"
+#include "game/collision.h"
 
 extern LevelPath *g_paths_l12[];
 extern float g_enemy_height_limit SDATA(D_L12_001B0B14);
 extern float g_robot_guard_climb_speed SDATA(D_L12_001B0A54);
 extern char g_str_debug_ground_height[];
-extern void StepAngleTowardTarget(void *, int, float, float);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern double __extendsfdf2(float);
 extern void STUB_printf(const char *, ...);
 
@@ -29,7 +28,7 @@ void enemy_move_along_path_keep_height(Moby *object)
     char *position;
 
     state->move.velocity[2] = 0;
-    flags = moby_l01_turn_toward_target(object, &path->points[state->path_point]);
+    flags = moby_turn_toward_target_l01(object, &path->points[state->path_point]);
     if (object->behavior == ROBOT_GUARD_GOES_TO_POINT) {
         Moby *target = state->target;
         float angle = fast_arc_tan(target->position[0] - object->position[0],

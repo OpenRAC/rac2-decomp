@@ -21,18 +21,18 @@ extern void FastVecAdd(void *, void *, char *);
 /* Sprays the flame sprites of the object's grabbed target: while the target is the live flame moby it draws two bursts at each of its two hand points. */
 void guard_spray_flame_sprites_pal(Moby *moby)
 {
-    Vec4 hand_a, hand_b, origin, velocity_tmp;
+    Vec4 hand_a, hand_b, origin, offset;
     TrooperVars *vars = moby->pvars;
-    Moby *flame = vars->torso;
-    s32 big, small, flame_state;
+    Moby *partner = vars->torso;
+    s32 big_size, small_size, partner_state;
 
-    if (flame != 0 && flame->oclass == MOBY_CLASS_TROOPER_TORSO) {
-        flame_state = flame->state;
-        if (flame_state != MOBY_FREE) {
-            if (flame_state != MOBY_DELETED) {
-                velocity_tmp.q = 0;
-                velocity_tmp.f[2] = -(math_random_float_range(flame, 1.7f, 3.0f) * PAL_SPEED(PER_SEC(1)));
-                origin.q = (VecQuad)velocity_tmp.q;
+    if (partner != 0 && partner->oclass == MOBY_CLASS_TROOPER_TORSO) {
+        partner_state = partner->state;
+        if (partner_state != MOBY_FREE) {
+            if (partner_state != MOBY_DELETED) {
+                offset.q = 0;
+                offset.f[2] = -(math_random_float_range(partner, 1.7f, 3.0f) * PAL_SPEED(PER_SEC(1)));
+                origin.q = (VecQuad)offset.q;
                 FastVecAdd(&origin, &origin, vars->move.velocity);
                 moby_transform_joint_to_world(vars->torso, 5, &hand_a);
                 moby_transform_joint_to_world(vars->torso, 6, &hand_b);
@@ -43,12 +43,12 @@ void guard_spray_flame_sprites_pal(Moby *moby)
                     part_spawn_scaling(&hand_a, &origin, 0x6000FFFF, 0x80, PAL_FRAMES(math_random_int_range(0x14, 0x18)), 0x50, -10, 1);
                     part_spawn_scaling(&hand_b, &origin, 0x6000FFFF, 0x80, PAL_FRAMES(math_random_int_range(0x14, 0x18)), 0x50, -10, 1);
                 }
-                big = math_random_int_range(10, 0x19);
-                small = math_random_int_range(10, 15);
-                part_spawn_scaling(&hand_a, &origin, 0xEFFF7F4F, 0xFF0000, PAL_FRAMES(small), big, -big, 1);
-                big = math_random_int_range(10, 0x19);
-                small = math_random_int_range(10, 15);
-                part_spawn_scaling(&hand_b, &origin, 0xEFFF7F4F, 0xFF0000, PAL_FRAMES(small), big, -big, 1);
+                big_size = math_random_int_range(10, 0x19);
+                small_size = math_random_int_range(10, 15);
+                part_spawn_scaling(&hand_a, &origin, 0xEFFF7F4F, 0xFF0000, PAL_FRAMES(small_size), big_size, -big_size, 1);
+                big_size = math_random_int_range(10, 0x19);
+                small_size = math_random_int_range(10, 15);
+                part_spawn_scaling(&hand_b, &origin, 0xEFFF7F4F, 0xFF0000, PAL_FRAMES(small_size), big_size, -big_size, 1);
             }
         }
     }

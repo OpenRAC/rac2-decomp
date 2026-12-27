@@ -7,11 +7,11 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/text.h"
+#include "game/particles.h"
 
 extern Moby *g_glow_ring_draw_target_moby __attribute__((sda));
 extern int g_current_map_index;
-extern void slot_add_value_clamped(int, int);
-extern void glow_l05_ring_draw_4(void *);
 
 /* Turns the object towards the global target and clamps its aim cone; a target within
    half a unit takes the fast path, the rest the slow one (an angle step and an update). */
@@ -51,5 +51,5 @@ void glow_pickup_collect_slot4_us2(Moby *object)
         }
     }
     object->rot[2] = FastAddRotations(object->rot[2], 0.04f);
-    glow_l05_ring_draw_4(object);
+    glow_ring_draw_4_l05(object);
 }

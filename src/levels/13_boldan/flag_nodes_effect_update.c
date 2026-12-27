@@ -2,25 +2,25 @@
 #include "structs/moby.h"
 
 
-typedef struct Node {
+typedef struct FlagNodesEffectNode {
     u8 pad0[0x28];
-    struct Node *next;
+    struct FlagNodesEffectNode *next;
     u8 pad2[0x34 - 0x2C];
     u16 flags;
     u8 pad3[0x98 - 0x36];
     u32 f98;
     u8 pad4[0xAA - 0x9C];
     s16 fAA;
-} Node;
+} FlagNodesEffectNode;
 
 extern int g_current_game_mode_l13 __attribute__((sda));
 extern int g_level_state_word __attribute__((nosda));
-extern Node *g_moby_list_head_l13[1] __attribute__((sda));
+extern FlagNodesEffectNode *g_moby_list_head_l13[1] __attribute__((sda));
 
 /* state 0 starts the effect, state 1 flags every live node of four ids */
 /* Starts an effect, then in state 1 marks every live object of four kinds with a flag while the level is in a special mode. */
 void flag_nodes_effect_update(Moby *moby) {
-    Node *node;
+    FlagNodesEffectNode *node;
 
     switch (moby->state) {
     case 0:

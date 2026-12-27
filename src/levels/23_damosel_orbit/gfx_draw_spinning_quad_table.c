@@ -13,10 +13,11 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-typedef struct { s16 a; s16 b; } Pair;
+typedef struct { s16 a; s16 b; } GfxSpinningQuadPair;
 
-typedef struct { float angle; s32 alpha; } Vars;
+typedef struct { float angle; s32 alpha; } GfxSpinningQuadVars;
 
 extern Moby *g_mothership_boss_moby MACRO_ADDR;
 extern s32 g_spinning_quad_turn_speed MACRO_ADDR;
@@ -30,16 +31,11 @@ extern s32 g_quad_alpha_b __attribute__((sda));
 extern s32 g_quad_alpha_c __attribute__((sda));
 extern s32 g_quad_alpha_d __attribute__((sda));
 extern s32 g_quad_effect_texture __attribute__((sda));
-extern s32 g_quad_l23_color __attribute__((sda));
-extern float g_quad_l23_depth __attribute__((sda));
+extern s32 g_quad_color_l23 __attribute__((sda));
+extern float g_quad_depth_l23 __attribute__((sda));
 extern float g_spinning_quad_vertices[][4];
 extern float g_spinning_quad_uvs[][2];
-extern Pair g_spinning_quad_corner_pairs[][4];
-
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
+extern GfxSpinningQuadPair g_spinning_quad_corner_pairs[][4];
 
 /* Advances the spin angle and pulsing alpha, then draws the 40 quads of the level's quad table,
    oriented with the boss moby and lifted along its up axis. Does nothing without a boss. */
@@ -54,7 +50,7 @@ void gfx_draw_spinning_quad_table(Moby *moby) {
     float wave;
     s32 alpha_value;
     s32 base_alpha;
-    Vars *pvars;
+    GfxSpinningQuadVars *pvars;
     s32 period;
     s32 i;
     s32 j;
@@ -87,7 +83,7 @@ void gfx_draw_spinning_quad_table(Moby *moby) {
         qcopy_nc(position, g_mothership_boss_moby->position);
         *(VecQuad *)v4 = 0;
         v4[3] = 1.0f;
-        v4[2] = g_quad_l23_depth;
+        v4[2] = g_quad_depth_l23;
         vec_copy(offset, v4);
         multiply_vectors_xyz(offset, offset, g_mothership_boss_moby->rot_rows[2]);
         FastVecAdd(position, g_mothership_boss_moby->position, offset);
@@ -96,10 +92,10 @@ void gfx_draw_spinning_quad_table(Moby *moby) {
         euler_rotation_basis(spin_matrix, v4);
         multiply_matrix3x3(matrix, matrix, spin_matrix);
         position[3] = 1.0f;
-        quad.colors[3] = g_quad_l23_color;
-        quad.colors[2] = g_quad_l23_color;
-        quad.colors[1] = g_quad_l23_color;
-        quad.colors[0] = g_quad_l23_color;
+        quad.colors[3] = g_quad_color_l23;
+        quad.colors[2] = g_quad_color_l23;
+        quad.colors[1] = g_quad_color_l23;
+        quad.colors[0] = g_quad_color_l23;
         for (i = 0; i < 40; i++) {
             for (j = 0; j < 4; j++) {
                 uv_index = g_spinning_quad_corner_pairs[i][j].b;

@@ -22,80 +22,80 @@ extern int weapon_select_aim_target(char *, int, void *, int, float, float);
 
 /* Sets up the small Yeedil enemy on its first frame, then handles its hits, damage and death each frame (USA v2.00). */
 void yeedil_small_enemy_init_damage_us2(Moby *moby) {
-    YeedilSmallEnemyVars *vars = moby->pvars;
+    YeedilSmallEnemyVars *st = moby->pvars;
 
-    if (moby->state == 0) {
-        vars->reaction.radius = 0.5f;
-        vars->reaction.state = 5;
-        vars->reaction.behavior = 2;
-        vars->reaction.height = 0.6f;
-        vars->reaction.bounce = 0.15f;
-        vars->move.arrive_distance = 0.05f;
-        vars->move.clearance = 0.3f;
-        vars->move.radius = 0.5f;
-        vars->move.max_step_up = 0.4f;
-        vars->move.max_step_down = 2.0f;
-        vars->move.max_slope = DEG(90);
-        vars->move.walk_angle = DEG(45);
+    if (((Moby *)moby)->state == 0) {
+        st->reaction.radius = 0.5f;
+        st->reaction.state = 5;
+        st->reaction.behavior = 2;
+        st->reaction.height = 0.6f;
+        st->reaction.bounce = 0.15f;
+        st->move.arrive_distance = 0.05f;
+        st->move.clearance = 0.3f;
+        st->move.radius = 0.5f;
+        st->move.max_step_up = 0.4f;
+        st->move.max_step_down = 2.0f;
+        st->move.max_slope = DEG(90);
+        st->move.walk_angle = DEG(45);
         {
             float angle = math_random_signed_float_range(18.0f, 22.0f) * DEG(1);
             float speed = g_yeedil_small_speed_b * PER_SEC(1);
             float accel = g_yeedil_small_accel_a * PER_SEC_SQ(1);
 
-            vars->move.weave_min_frames = 0x78;
-            vars->move.weave_max_frames = 0xB4;
-            vars->move.weave_angle = angle;
-            vars->move.max_speed = speed;
-            vars->move.accel = accel;
-            vars->move.braking = accel;
+            st->move.weave_min_frames = 0x78;
+            st->move.weave_max_frames = 0xB4;
+            st->move.weave_angle = angle;
+            st->move.max_speed = speed;
+            st->move.accel = accel;
+            st->move.braking = accel;
         }
-        vars->move.flags |= 0x200;
-        vars->info.look_range = FloatToInt(8.0f);
-        vars->info.look_height = FloatToInt(12.0f);
-        vars->info.unk_09 = 1;
-        if (vars->info.max_health == 0) {
-            vars->info.max_health = 3;
-            vars->info.health = 3.0f;
+        st->move.flags |= 0x200;
+        st->info.look_range = FloatToInt(8.0f);
+        st->info.look_height = FloatToInt(12.0f);
+        st->info.unk_09 = 1;
+        if (st->info.max_health == 0) {
+            st->info.max_health = 3;
+            st->info.health = 3.0f;
         }
-        moby->collision = 0;
-        moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
+        ((Moby *)moby)->collision = 0;
+        ((Moby *)moby)->flags = (((Moby *)moby)->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 6, 3);
-        if (moby->next_seq != 0) {
+        if (((Moby *)moby)->next_seq != 0) {
             anim_start_blended(moby, 0, 0, 0);
         }
     }
 
-    vars->reaction.min_height = g_death_height_l20;
-    if (moby->state == 6) {
+    st->reaction.min_height = g_death_height_l20;
+    if (((Moby *)moby)->state == 6) {
         return;
     }
-    if (vars->info.morph == 2) {
-        moby->collision = 0;
-        moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
+    if (st->info.morph == 2) {
+        ((Moby *)moby)->collision = 0;
+        ((Moby *)moby)->flags = (((Moby *)moby)->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 6, 3);
     }
-    vars->info.morph = 1;
+    st->info.morph = 1;
 
-    if (moby->state == 7 && vars->info.health > 0.0f) {
+    if (((Moby *)moby)->state == 7 && st->info.health > 0.0f) {
         Impact *hit = moby_get_hit(moby, 0x10000, 0);
         float damage = moby_update_aim_target_strength(moby, hit);
 
-        ApproachValue(&vars->info.health, 0.0f, damage);
-        if (vars->info.health <= 0.0f) {
-            vars->unk_280 = 0;
+        ApproachValue(&st->info.health, 0.0f, damage);
+        if (st->info.health <= 0.0f) {
+            st->unk_280 = 0;
             SetDeathBits_us2(moby, 0, 3);
             part_queue_moby_for_glow(moby, 0, moby_enter_state_six);
             moby->hit_slot = MOBY_NO_HIT;
         }
     } else {
-        moby_apply_damage_to_object(moby, &vars->reaction.fade.timer, 0);
+        moby_apply_damage_to_object(moby, &st->reaction.fade.timer, 0);
     }
-    weapon_select_aim_target(moby, vars->aim_target, 0, 0, 64.0f, 0.0f);
+    weapon_select_aim_target(moby, st->aim_target, 0, 0, 64.0f, 0.0f);
 
-    if (vars->aim.found == 0) {
+    if (st->aim.found == 0) {
 
-        vars->aim.moby = g_hero.moby;
-        qcopy(vars->aim.position, g_hero.moby->position);
-        vars->aim.found = 1;
+        st->aim.moby = g_hero.moby;
+        qcopy(st->aim.position, g_hero.moby->position);
+        st->aim.found = 1;
     }
 }

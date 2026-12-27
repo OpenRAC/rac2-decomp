@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
-extern int g_level_l05_saved_value;
+extern int g_level_saved_value_l05;
 extern void menu_clear_level_choice(void);
 
 /* Returns the saved value and then calls a shared helper. */
 int level_get_saved_value_and_release(void) {
-    int value = g_level_l05_saved_value;
+    int value = g_level_saved_value_l05;
     menu_clear_level_choice();
     return value;
 }

@@ -72,9 +72,9 @@ void trooper_legs_init_pal(Moby *moby) {
     moby_set_controller_speed_limits(moby,first,second,third,fourth); }
     vars->move.flags|=0x80;vars->move.weave_angle=0;vars->move.max_anim_speed=3.0f;
     vars->move.weave_max_frames=0;vars->move.weave_min_frames=0;vars->move.anim_base_speed=0;
-    if(vars->after_entry_path!=-1)path_l01_compute_segment_lengths(g_paths_l09[vars->after_entry_path]);
-    if(vars->start_path!=-1)path_l01_compute_segment_lengths(g_paths_l09[vars->start_path]);
-    if(vars->fight_path!=-1)path_l01_compute_segment_lengths(g_paths_l09[vars->fight_path]);
+    if(vars->after_entry_path!=-1)path_compute_segment_lengths_l01(g_paths_l09[vars->after_entry_path]);
+    if(vars->start_path!=-1)path_compute_segment_lengths_l01(g_paths_l09[vars->start_path]);
+    if(vars->fight_path!=-1)path_compute_segment_lengths_l01(g_paths_l09[vars->fight_path]);
     torso=CreateMoby(MOBY_CLASS_MEGACORP_TROOPER_TORSO);
     if(torso) {
         vars->torso=torso;torso->draw_dist=(u16)moby->draw_dist;torso->update_dist=moby->update_dist;

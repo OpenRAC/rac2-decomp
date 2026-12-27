@@ -11,6 +11,7 @@
  * scalars; the moby table word g_moby_pool_start_l09 is a MACRO_ADDR scalar (tied lui/lw) and
  * the table index is summed shift-first, as retail. */
 #include "structs/moby.h"
+#include "game/enemies.h"
 #include "pvars/trooper.h"
 
 extern int g_trooper_debug_flag __attribute__((sda));
@@ -32,20 +33,7 @@ extern char g_str_trooper_debug_msg[];
 
 extern void STUB_printf(const char *, ...);
 extern void part_spawn_small_burst(void *, float);
-extern void shared_counter_acquire(void *);
-extern void trooper_clear_value_self_torso(void *);
-extern void trooper_copy_owner_value_self_torso(void *);
-extern int enemy_walk_to_next_path_point(void *, int);
 extern void TransferStateToNearestEligibleObject(void *);
-extern void trooper_rearm_spawn_timers(void *);
-extern void trooper_legs_update_frame(void *);
-extern void trooper_torso_update_attachment(void *);
-extern void trooper_attach_arm_parts(void *);
-extern int enemy_check_line_of_sight(void *, int, int, int);
-extern void trooper_fire_arm_shot(void *);
-extern void enemy_move_along_path(void *);
-extern void enemy_choose_next_action(void *);
-extern int enemy_process_activation(void *);
 
 /* Update for the Megacorp Trooper Legs (moby class 3343). It picks what the trooper does next: walk, aim, shoot or die. */
 void trooper_legs_update(Moby *moby)

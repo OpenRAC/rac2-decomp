@@ -11,6 +11,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/moby.h"
 typedef struct {
     Vec4 start, end;
     void *target;
@@ -26,8 +27,6 @@ extern float g_camera_basis_vectors_l00[4][4];
 extern PointLight g_point_lights_l00[];
 extern int g_beam_reset_flag_l00 __attribute__((sda));
 extern int gfx_add_point_light(void *, float, float, int);
-extern void SpawnEffectBurst(void *, int);
-extern void ref_L00_00396288_00(void *, void *);
 /* Maintains the beam's endpoint, light fade and looping sound state. */
 /* Per-frame update of the Tractor Beam moby. */
 void tractor_beam_update(Moby *actor) {
@@ -69,7 +68,7 @@ void tractor_beam_update(Moby *actor) {
             FastVecAdd(&beam->end, &beam->start, &beam->end);
         }
         InitializeBoltPointChain(actor); beam_update_chain_points(actor);
-        ref_L00_00396288_00(beam_draw_ribbons_level, actor);
+        gfx_register_overlay_draw_callback(beam_draw_ribbons_level, actor);
       }
     } else
         beam->target = 0;

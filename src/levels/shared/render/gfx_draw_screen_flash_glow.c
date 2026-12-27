@@ -14,11 +14,11 @@ typedef struct {
     short current, end, active, unused06;
     float first, second, opacity;
     int unused14, effect, flash, unused20, unused24, unused28, unused2C, unused30, unused34, visible;
-} Context;
+} GfxScreenFlashContext;
 extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern int g_current_map_index __attribute__((sda));
 extern CameraSystem g_camera_l00;
-extern void ref_L05_003FE430_00(void *, float, float, float, float, float, int, int);
+extern void gfx_draw_jittered_billboard_quad_l00(void *, float, float, float, float, float, int, int);
 
 /* Interpolates linearly from a to b by the fraction t. */
 static inline float lerp(float from, float to, float t)
@@ -31,7 +31,7 @@ void gfx_draw_screen_flash_glow(Moby *object)
 {
     WorldQuad packet;
     Vec4f up, difference, unit, center, horizontal, vertical, corner;
-    Context *context = object->pvars;
+    GfxScreenFlashContext *context = object->pvars;
     float amount, opacity, width;
     int delta;
     unsigned int color;
@@ -44,10 +44,10 @@ void gfx_draw_screen_flash_glow(Moby *object)
         delta = context->end - context->current;
         if (delta < 10) {
             amount = lerp(context->first, context->second, (float)delta * 0.1f);
-            ref_L05_003FE430_00(object->position, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
+            gfx_draw_jittered_billboard_quad_l00(object->position, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
         } else if ((unsigned short)(context->current - 46) < 4) {
             amount = lerp(context->first, context->second, (float)(context->current - 45) * 0.1f);
-            ref_L05_003FE430_00(object->position, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
+            gfx_draw_jittered_billboard_quad_l00(object->position, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
         }
     }
     if (context->active != 0 && g_current_map_index != LEVEL_BOLDAN && g_current_map_index != LEVEL_SNIVELAK && context->visible != 0) {

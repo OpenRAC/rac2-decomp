@@ -10,8 +10,6 @@ extern float g_follower_pull_speed __attribute__((sda));
 extern float g_follower_max_scale __attribute__((sda));
 extern float g_follower_height_scale __attribute__((sda));
 
-extern void follower_load_tuning_for_state(char *);
-
 /* One step of a follower: it is pulled towards its target and kept at its ride
    height, with the speed clamped, then moved. */
 /* Moves a follower toward its target and keeps it at a good height, with a speed limit. */

@@ -7,6 +7,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/hit_info.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
@@ -14,19 +15,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/save.h"
-
-extern void part_steer_effect_direction(int, void *, int);
-
-typedef struct {
-    Vec4 pos;
-    char pad10[8];
-    unsigned char kind;
-    unsigned char flag;
-    unsigned short type;
-    char pad1c[4];
-    int count;
-    char pad24[12];
-} HitInfo;
+#include "game/particles.h"
 
 extern unsigned char g_hit_scale_weapon_index __attribute__((nosda));
 extern CollisionHit g_collision_hit_l00;
@@ -35,15 +24,11 @@ extern Vec4 g_coll_hit_normal_l00;
 extern float g_direction_step_scale __attribute__((sda));
 extern float g_zero_vector_l00;
 
-extern void part_spawn_white_flash(void *, void *, int, float);
 extern void EmitRingAndDirectionalParticles(char *, int, void *, void *, float);
-extern unsigned char *part_spawn_accelerated_puff(void *, void *, void *, float, int, int);
 extern void gfx_draw_directional_sprite(char *, int, float, int, int, int, char *, float);
 extern Particle *SpawnSpinningSparkParticle(void *p, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
-extern void effect_clear_finished_entry(char *);
-extern void ref_L00_003DB118_00(void *, void *);
-extern void part_l00_update_burst_effect();
+extern void part_update_burst_effect_l00();
 
 /* Flies a glowing projectile with a trail, hurts what it touches, then bursts into sparks. */
 void UpdateCollidingTrailProjectile(Moby *moby)
@@ -131,15 +116,15 @@ void UpdateCollidingTrailProjectile(Moby *moby)
                     {
                     VecQuad hitPosition = *(VecQuad *)scratch_a;
                     hit.kind = 5;
-                    hit.pos.q = hitPosition;
-                    hit.pos.f[3] = 5627.925f;
-                    hit.count = 1;
-                    hit.flag = 1;
-                    hit.type = *(unsigned short *)(g_collision_hit_l00.moby + 0xAA);
+                    hit.push.q = hitPosition;
+                    hit.push.f[3] = 5627.925f;
+                    hit.has_push = 1;
+                    hit.strength = 1;
+                    hit.source_class = g_collision_hit_l00.moby->oclass;
                     QueueMobyImpact(g_collision_hit_l00.moby, &hit);
                     }
                     StartAttachedEffect(g_collision_hit_l00.moby, 0x3F, (int)moby->parent);
-                    vec_copy(scratch_b, g_collision_hit_l00.moby + 0x10);
+                    vec_copy(scratch_b, g_collision_hit_l00.moby->position);
                     scratch_b[2] = scratch_b[2] + 5.0f;
                     vec_copy(scratch_a, scratch_b);
                     scratch_a[2] = scratch_a[2] - 10.0f;
@@ -265,6 +250,6 @@ kill:
         effect_slot_free(vars->effect_slot);
         DeleteMoby(moby);
     } else {
-        ref_L00_003DB118_00(part_l00_update_burst_effect, moby);
+        gfx_register_overlay_draw_callback(part_update_burst_effect_l00, moby);
     }
 }

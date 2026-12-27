@@ -7,9 +7,6 @@ struct Glyph_F6668 { u8 u,v; signed char top,adv; };
 extern int g_text_flag_enabled;
 extern int g_screen_flag_enabled __attribute__((sda));
 extern int g_text_color_table[8] __attribute__((sda));
-extern void EmitTexturedRectangle(float x, float y, float draw_width, float draw_height,
-                         int u, int v, int width, int height,
-                         unsigned int *colors, u64 texture);
 
 /* Draws a string with the given font texture and glyph metrics at a float position and scale, handling colour-change and overlay characters. */
 void text_draw_scaled_us2(float x, float y, u64 color, u8 *text, s32 character_limit, float scale,

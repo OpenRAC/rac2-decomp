@@ -53,16 +53,16 @@ void hero_process_button_command(void)
     if (g_hero.on_burning_ground) {
         if (g_hero.on_burning_ground && active &&
             (g_hero.state.current != HERO_STATE_BURN_JUMP || g_hero.past_jump_apex)) {
-            if (g_hero.health.hp) { hero_l19_set_move_state(HERO_STATE_BURN_JUMP,1); return; }
-            if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l19) { hero_l19_set_move_state(HERO_STATE_ELECTRIC_DEATH,1); return; }
-            if (*(int *)(((u8 *)g_hero.moby->pclass) + 0x1f0)) { hero_l19_set_move_state(HERO_STATE_BURN_DEATH,1); return; }
-            hero_l19_set_move_state(HERO_STATE_DYING,1); return;
+            if (g_hero.health.hp) { hero_set_move_state_l19(HERO_STATE_BURN_JUMP,1); return; }
+            if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l19) { hero_set_move_state_l19(HERO_STATE_ELECTRIC_DEATH,1); return; }
+            if (*(int *)(((u8 *)g_hero.moby->pclass) + 0x1f0)) { hero_set_move_state_l19(HERO_STATE_BURN_DEATH,1); return; }
+            hero_set_move_state_l19(HERO_STATE_DYING,1); return;
         }
     }
     if (g_hero.on_ice_water && g_hero.state.current != HERO_STATE_FREEZE_IN_WATER &&
         math_fabs(g_hero.water_surface_z-(g_hero.motion.pos[2]+0.25f)) < 1.0f &&
         g_hero.water_surface_z-g_hero.motion.pos[2] > 0.0f &&
         (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
-        hero_l19_set_move_state(HERO_STATE_FREEZE_IN_WATER,1);
+        hero_set_move_state_l19(HERO_STATE_FREEZE_IN_WATER,1);
     }
 }

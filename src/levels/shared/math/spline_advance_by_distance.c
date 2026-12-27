@@ -2,12 +2,12 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-typedef struct { int count; int reserved[3]; Vec4 points[0]; } Path;
+typedef struct { int count; int reserved[3]; Vec4 points[0]; } SplineAdvanceDistancePath;
 
 /* rac1-decomp src/overlays/shared/moby_ground_collision.c: Spline_AdvanceByDistance.
  * Moves a distance along the path from segment *index at offset *offset, updates both and
  * writes the point reached to out; returns 1 when an end was passed. */
-int Spline_AdvanceByDistance(const Path *path, Vec4 *out, int *index, float *offset, int wrap, float step) {
+int Spline_AdvanceByDistance(const SplineAdvanceDistancePath *path, Vec4 *out, int *index, float *offset, int wrap, float step) {
     Vec4 delta;
     int reached = 0;
     int direction = 1;

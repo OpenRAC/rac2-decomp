@@ -5,8 +5,8 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-extern CheckpointState g_level_l03_checkpoint;
-extern CheckpointState g_level_l03_state;
+extern CheckpointState g_level_checkpoint_l03;
+extern CheckpointState g_level_state_l03;
 
 extern Moby *g_moby_pool_start_l03[] __attribute__((sda));
 
@@ -31,7 +31,7 @@ void trigger_phase_update(Moby *obj)
     case 0: {
         u16 id = (u16)obj->uid;
         int bits;
-        if (g_level_l03_checkpoint.mobys.gone[(s16)id] != 0) goto enabled;
+        if (g_level_checkpoint_l03.mobys.gone[(s16)id] != 0) goto enabled;
         bits = g_moby_nibble_table[((s16)id>>1)+(g_current_map_index[0]<<10)];
         if ((id&1) ? ((bits>>4)&7) : (bits&7)) {
         enabled:
@@ -69,10 +69,10 @@ void trigger_phase_update(Moby *obj)
                     i--;
                     handle_ptr++;
                 } while (i >= 0);
-                g_level_l03_state.mobys.gone[obj->uid] = obj->mission + 2;
+                g_level_state_l03.mobys.gone[obj->uid] = obj->mission + 2;
                 { u32 idx = obj->mission;
                 if (idx == 255 || (!(g_mission_flags_l03[(u8)idx]&0x80) && (g_moby_group_flags[(u8)idx+(g_current_map_index[0]<<4)]&0x80)))
-                    g_level_l03_checkpoint.mobys.gone[obj->uid] = idx + 2; }
+                    g_level_checkpoint_l03.mobys.gone[obj->uid] = idx + 2; }
                 moby_set_state(obj, 5, -1);
             } else {
                 int *handles = state->handles;

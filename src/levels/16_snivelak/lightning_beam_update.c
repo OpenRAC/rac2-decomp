@@ -8,6 +8,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/particles.h"
 
 extern Moby *g_moby_pool_start_l16;
 
@@ -16,7 +17,6 @@ extern int g_beam_done_flag __attribute__((sda));
 extern int g_streak_fade_end_l16 __attribute__((sda));
 extern int g_beam_blocked_flag __attribute__((sda));
 extern void start_vendor_beam_pulse(void *);
-extern void streak_effect_update(void *);
 extern void gfx_draw_electric_beam(void *);
 
 /* Stops the beam's sound if its voice slot still belongs to the recorded owner and is in use,
@@ -39,7 +39,7 @@ static __inline__ void clear_link(SnivelakLightningBeamVars *pvars)
 
 /* Advances the object's timed activation states and maintains its linked effect. */
 /* Runs the timed states of the lightning beam object and keeps its sound effect linked. */
-void lightning_l16_beam_update(Moby *moby)
+void lightning_beam_update_l16(Moby *moby)
 {
     SnivelakLightningBeamVars *pvars = moby->pvars;
     Moby *target;

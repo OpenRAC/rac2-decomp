@@ -2,6 +2,8 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/moby.h"
+#include "game/text.h"
 #include "globals/fading_text_layouts.h"
 #include "globals/fading_text_style.h"
 
@@ -11,9 +13,6 @@ extern void SetupGifPaging(int);
 /* The upload helper (src/game/render/gfx_copy_image_to_gs_blocks.c) returns a packed 64-bit texture descriptor. */
 extern int g_vram_display_address __attribute__((section(".sdata")));
 extern float g_screen_black_fade_level __attribute__((section(".sdata")));
-extern void text_draw_fading_line(int,float);
-extern void text_draw_caption_line(int,float);
-extern void text_draw_caption_bars(void);
 /* Draws the whole text screen wipe for one frame. */
 void text_draw_screen_wipe(void) {
  int i; float alpha;

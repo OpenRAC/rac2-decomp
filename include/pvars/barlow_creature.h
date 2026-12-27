@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 2234.
  * Its update: barlow_creature_update.
@@ -36,7 +38,7 @@ typedef struct BarlowCreatureVars {
     /* 0x2A4 */ u8 pad_2A4[0x2];
     /* 0x2A6 */ s16 was_hit;
     /* 0x2A8 */ u8 pad_2A8[0x4];
-    /* 0x2AC */ void *target_moby;
+    /* 0x2AC */ struct Moby *target_moby;
     /* 0x2B0 */ s32 idle_count;
     /* 0x2B4 */ f32 turn_velocity;
     /* 0x2B8 */ f32 anim;

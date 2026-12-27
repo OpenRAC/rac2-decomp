@@ -32,7 +32,7 @@ void hero_read_command_start_action(void)
     u8 saved = g_hero.ground_sound_class;
     int active;
 
-    FastMemZero16((short *)&g_hero.ground_type, 16);
+    FastMemZero16(&g_hero.ground_type, 16);
     g_hero.ground_type = command;
     g_hero.ground_sound_class = saved;
     g_hero.wading = 0;
@@ -54,10 +54,10 @@ void hero_read_command_start_action(void)
     if (g_hero.on_burning_ground) {
         if (g_hero.on_burning_ground && active &&
             (g_hero.state.current != HERO_STATE_BURN_JUMP || g_hero.past_jump_apex)) {
-            if (g_hero.health.hp) { hero_l16_set_move_state(HERO_STATE_BURN_JUMP,1); return; }
-            if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l16) { hero_l16_set_move_state(HERO_STATE_ELECTRIC_DEATH,1); return; }
-            if (*(int *)(((u8 *)g_hero.moby->pclass) + 0x1f0)) { hero_l16_set_move_state(HERO_STATE_BURN_DEATH,1); return; }
-            hero_l16_set_move_state(HERO_STATE_DYING,1); return;
+            if (g_hero.health.hp) { hero_set_move_state_l16(HERO_STATE_BURN_JUMP,1); return; }
+            if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l16) { hero_set_move_state_l16(HERO_STATE_ELECTRIC_DEATH,1); return; }
+            if (*(int *)(((u8 *)g_hero.moby->pclass) + 0x1f0)) { hero_set_move_state_l16(HERO_STATE_BURN_DEATH,1); return; }
+            hero_set_move_state_l16(HERO_STATE_DYING,1); return;
         }
     }
     if (g_hero.on_quicksand && g_hero.state.current != HERO_STATE_QUICKSAND_STUCK && g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&
@@ -65,22 +65,22 @@ void hero_read_command_start_action(void)
         g_hero.sink_surface_z-g_hero.motion.pos[2] > 0.0f &&
         (g_hero.state.current != HERO_STATE_QUICKSAND_JUMP || g_hero.past_jump_apex) &&
         (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
-        if (!g_hero.health.hp) { hero_l16_set_move_state(HERO_STATE_DEADLY_GROUND_SINK,1); return; }
-        hero_l16_set_move_state(HERO_STATE_QUICKSAND_STUCK,1); return;
+        if (!g_hero.health.hp) { hero_set_move_state_l16(HERO_STATE_DEADLY_GROUND_SINK,1); return; }
+        hero_set_move_state_l16(HERO_STATE_QUICKSAND_STUCK,1); return;
     }
     if (!g_hero.on_deadly_ground || g_hero.state.current == HERO_STATE_DEADLY_GROUND_SINK || g_hero.state.current == HERO_STATE_FATAL_FALL) return;
     if (!(math_fabs(g_hero.sink_surface_z-(g_hero.motion.pos[2]+0.25f)) < 1.0f)) return;
     if (!(g_hero.sink_surface_z-g_hero.motion.pos[2] > 0.0f)) return;
     if (!(g_hero.motion.displacement[2] < 0.0f) && g_hero.state.current != HERO_STATE_CHARGE_BOOTS) return;
     if (g_current_map_index == LEVEL_BOLDAN) {
-        hero_l16_set_move_state(HERO_STATE_FATAL_FALL, 1);
+        hero_set_move_state_l16(HERO_STATE_FATAL_FALL, 1);
         return;
     }
-    hero_l16_set_move_state(HERO_STATE_DEADLY_GROUND_SINK, 1);
+    hero_set_move_state_l16(HERO_STATE_DEADLY_GROUND_SINK, 1);
 }
 
 /* Moves the player out of walls and floors after a step; returns -1 if it was pushed far, 1 otherwise. */
-int hero_l16_push_out_of_collision(int mode)
+int hero_push_out_of_collision_l16(int mode)
 {
     Vec4A previous;
     Vec4A offset, displacement;
@@ -102,16 +102,16 @@ int hero_l16_push_out_of_collision(int mode)
     case 15:
         vec_clear_128(&offset);
         offset.z = 0.8f;
-        matrix_mul_vec3(&offset, &offset, ((char *)g_hero.moby) + 0xc0);
+        matrix_mul_vec3(&offset, &offset, g_hero.moby->rot_rows[0]);
         break;
     default:
         if (g_hero.gravity_mode || g_hero.ground_tilt_timer || facingUp) {
             if (g_hero.vehicle_mode == 2) {
-                cam_offset_point_in_view_space((VecQuad *)&offset, (VecQuad *)&offset, 5.0f);
+                cam_offset_point_in_view_space(&offset, &offset, 5.0f);
             } else if (g_hero.gravity_mode == 1 || g_hero.ground_tilt_timer) {
                 hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, 0.6f);
             } else if (g_spherical_world_l16) {
-                cam_offset_point_in_view_space((VecQuad *)&offset, (VecQuad *)&offset, 0.77f);
+                cam_offset_point_in_view_space(&offset, &offset, 0.77f);
             } else {
                 hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, g_hero.capsule_bottom);
             }
@@ -145,7 +145,7 @@ int hero_l16_push_out_of_collision(int mode)
         qcopy(&(*(VecQuad *)&g_hero.wall_contact_normal[0]), &g_collision_hit_l16.normal.q);
         qcopy(&(*(VecQuad *)&g_hero.wall_contact_point[0]), &g_collision_hit_l16.point.q);
         g_hero.wall_hit = 1;
-        g_hero.coll_hit_moby = (void *)g_collision_hit_l16.moby;
+        g_hero.coll_hit_moby = g_collision_hit_l16.moby;
     }
     FastVecSub(&(*(VecQuad *)&g_hero.motion.pos[0]), &(*(VecQuad *)&g_hero.motion.pos[0]), &offset);
     FastVecSub(&displacement, &(*(VecQuad *)&g_hero.motion.pos[0]), &previous);

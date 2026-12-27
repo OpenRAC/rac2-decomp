@@ -95,9 +95,9 @@ void brawler_legs_update_pal(Moby *self)
     Moby *child;
     float target[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
-    float burst_velocity[4] __attribute__((aligned(16)));
+    float curve[4] __attribute__((aligned(16)));
     float distance, yaw, frame, facing, value;
-    short damage_kind;
+    short damageKind;
     int sound;
 
     walker_boss_update_damage_pal(self);
@@ -109,11 +109,11 @@ void brawler_legs_update_pal(Moby *self)
     distance = vec_distance_xy(self->position, target);
     yaw = fast_arc_tan(target[0] - self->position[0], target[1] - self->position[1]);
     frame = moby_get_anim_value(self);
-    damage_kind = MOBY_CLASS_RATCHET;
+    damageKind = MOBY_CLASS_RATCHET;
     if (g_hero.damage_source_moby) {
-        damage_kind = g_hero.damage_source_moby->oclass;
+        damageKind = g_hero.damage_source_moby->oclass;
     }
-    if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.damage_source_moby == self || damage_kind == MOBY_CLASS_BEAM_ENDPOINT_AND_PARTICLES) {
+    if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.damage_source_moby == self || damageKind == MOBY_CLASS_BEAM_ENDPOINT_AND_PARTICLES) {
         state->forced = 1;
     }
     switch (self->state) {
@@ -181,7 +181,7 @@ void brawler_legs_update_pal(Moby *self)
             }
             if (self->anim_flags & 2) {
                 g_camera_l02.shake[0].amplitude = 0.35f;
-                g_camera_l02.shake[0].frames = 21;
+                g_camera_l02.shake[0].frames = PAL_FRAMES(25);
                 g_camera_l02.shake[0].frames_max = 0;
                 vec_clear_128(&state->xF0);
                 if (self->next_seq) {
@@ -508,10 +508,10 @@ void brawler_legs_update_pal(Moby *self)
             SpawnExplosion_pal(self->position, 0, 20, 0.7f, 0, 15, 10, 30, 1, 20.0f, 0, 0, 0, 0);
             moby_transform_joint_to_world(self, 8, direction);
             SpawnExplosion_pal(self->position, 0, 5, 0.7f, 15, 5, 25, 25, 1, 20.0f, 0, 0, 0, 0);
-            vec_random_direction(burst_velocity, PAL_ACCEL(PER_SEC(5)), PAL_ACCEL(PER_SEC(10)));
-            part_spawn_masked_debris_pal(self, 0xFFF, burst_velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255);
-            vec_random_direction(burst_velocity, PAL_SPEED(PER_SEC(8)), PAL_SPEED(PER_SEC(16)));
-            part_spawn_masked_debris_pal((g_moby_pool_start_l02 + ((BrawlerLegsVars *)self->pvars)->body), 0x1F, burst_velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+            vec_random_direction(curve, PAL_ACCEL(PER_SEC(5)), PAL_ACCEL(PER_SEC(10)));
+            part_spawn_masked_debris_pal(self, 0xFFF, curve, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+            vec_random_direction(curve, PAL_SPEED(PER_SEC(8)), PAL_SPEED(PER_SEC(16)));
+            part_spawn_masked_debris_pal((g_moby_pool_start_l02 + ((BrawlerLegsVars *)self->pvars)->body), 0x1F, curve, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             snd_play_from_class_bank(5, 0, self, 0xA44);
             brawler_switch_off_actor(self);
             state->scale[0] = state->scale[1] = state->scale[2] = 1.0f;

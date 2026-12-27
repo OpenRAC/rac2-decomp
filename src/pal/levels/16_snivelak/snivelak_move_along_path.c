@@ -21,11 +21,11 @@ void snivelak_move_along_path_pal(Moby *moby, float dt)
     float step[4] __attribute__((aligned(16)));
     SnivelakVars *state = moby->pvars;
     LevelPath *path = g_paths_l16[state->path];
-    int final_point = 1;
+    int finalPoint = 1;
     float distance, heading;
     float *orientation;
     moby->anim_speed = state->path_speed * 2.4999998f;
-    *(float *)((state->body) + 0x48) = moby->anim_speed;
+    state->body->anim_speed = moby->anim_speed;
     if (state->previous_220 == state->next_target && state->previous_224 == state->neighbor_1F8) {
         qcopy(point, state->point);
     } else {
@@ -33,7 +33,7 @@ void snivelak_move_along_path_pal(Moby *moby, float dt)
         if (previous == state->previous_220 || previous == state->previous_224 ||
             state->neighbor_228 != state->previous_220 || state->neighbor_228 != state->previous_224) snivelak_pick_next_path_segment(moby);
         qcopy(point, ((unsigned char *)&path->points[state->neighbor_228]));
-        final_point = 0;
+        finalPoint = 0;
     }
     orientation = &moby->rot[2];
     FastVecSub(delta, point, moby->position);
@@ -48,7 +48,7 @@ void snivelak_move_along_path_pal(Moby *moby, float dt)
         coll_test_hit_at_bone(moby, 6.0f, 0, 0x90000, 50.0f, 1.0f, 0, 1, 0);
         coll_test_hit_at_bone(moby, 6.0f, 1, 0x90000, 50.0f, 1.0f, 0, 1, 0);
     }
-    if (!final_point && distance < 0.5f) {
+    if (!finalPoint && distance < 0.5f) {
         int current = state->neighbor_228;
         int previous = state->previous_22C;
         if (previous < current) { state->previous_220 = previous; state->previous_224 = current; }

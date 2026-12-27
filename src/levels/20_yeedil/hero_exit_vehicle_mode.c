@@ -62,7 +62,7 @@ void hero_exit_vehicle_mode(s32 keep)
     attachment_reset_all();
     g_hero.vehicle_mode = HERO_AS_RATCHET;
     hud_set_slot_contents(35, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw, 0, 0);
-    level_run_slot_callback(3);
+    hud_init_element(3);
     attached = g_hero.vehicle_moby;
     if (attached) attached->flags &= ~6;
     g_hero.vehicle_moby = 0;
@@ -88,7 +88,7 @@ void hero_exit_vehicle_mode(s32 keep)
             goto done;
         }
     }
-    hero_l20_set_move_state(HERO_STATE_IDLE, 1);
+    hero_set_move_state_l20(HERO_STATE_IDLE, 1);
 done:
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) cam_reset_default();
 }

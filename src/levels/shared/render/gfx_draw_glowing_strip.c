@@ -8,7 +8,7 @@
 extern void gfx_init_quad_packet(void *);
 extern CameraSystem g_camera_l05;
 
-/* A single strip of the gfx_l00_draw_twin_beam_ribbons_2 kind from start to end, one colour, a caller
+/* A single strip of the gfx_draw_twin_beam_ribbons_2_l00 kind from start to end, one colour, a caller
    texture, the same width at both ends and each end's basis taken from that end. */
 /* Draws a flat glowing strip from a start point to an end point with a given color, texture
    and width. */

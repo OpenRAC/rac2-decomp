@@ -6,9 +6,9 @@
 #include "pvars/field_override.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
 
 extern void *cam_alloc_override_slot_pal(int);
-extern void field_override_apply_fields(char *);
 
 /* Starts the settings override when the player gets close and its condition is met, and undoes it
  * again when the condition stops being true. (PAL) */

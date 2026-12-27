@@ -19,8 +19,8 @@ typedef struct SpawnHeader {
 
 
 /* Creates a projectile trail moby with the given position, velocity and settings (PAL: 225 frames). */
-char *part_spawn_trail_effect_moby_pal(VecQuad *position, VecQuad *velocity, VecQuad *target, unsigned char count_min,
-                        unsigned char count_max, unsigned char interval, float damage, float unk_param, float approach_rate) {
+char *part_spawn_trail_effect_moby_pal(VecQuad *position, VecQuad *velocity, VecQuad *target, unsigned char unk_75,
+                        unsigned char unk_76, unsigned char unk_77, float unk_6C, float unk_param, float unk_64) {
     Moby *moby;
     Projectile3Vars *vars;
     Moby *header;
@@ -37,12 +37,12 @@ char *part_spawn_trail_effect_moby_pal(VecQuad *position, VecQuad *velocity, Vec
         qcopy(vars, velocity);
         qcopy(vars->trail_points, target);
         vars->life = 0xE1;
-        vars->count_min = count_min;
-        vars->count_max = count_max;
-        vars->interval = interval;
+        vars->count_min = unk_75;
+        vars->count_max = unk_76;
+        vars->interval = unk_77;
         vars->unk_68 = unk_param;
-        vars->damage = damage;
-        vars->approach_rate = approach_rate;
+        vars->damage = unk_6C;
+        vars->approach_rate = unk_64;
         refresh_moby_spatial_bounds(moby);
     }
     return moby;

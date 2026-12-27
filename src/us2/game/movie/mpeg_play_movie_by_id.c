@@ -8,6 +8,7 @@
 #include "globals/scene_playback_state.h"
 #include "structs/level_memory.h"
 #include "structs/disc_table.h"
+#include "game/ui.h"
 
 extern unsigned int g_scene_played_bits[];
 extern char g_str_movie_name[];
@@ -23,7 +24,6 @@ extern unsigned char g_language;
 extern int sceGsSyncVCallback(void *);
 extern int sceGsSyncV(int);
 extern int sceGsExecLoadImage(void *,void *);
-extern int mpeg_play_movie_2(int,int,void *,void *,int,int);
 
 /* mpeg_play_movie_by_id_us2, the USA v2.00 copy of mpeg_play_movie_by_id: the same C, where the texture
    descriptor's width and height become bytes and a format field at 0xE replaces the constant 0x13.

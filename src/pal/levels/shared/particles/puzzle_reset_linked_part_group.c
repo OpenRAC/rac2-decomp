@@ -30,56 +30,56 @@ typedef struct L02SpinSub {
 /* Measured pointer-list starts are accessed without guessing their capacities. */
 void puzzle_reset_linked_part_group_pal(Moby *moby)
 {
-    ChallengeControllerVars *parent = moby->pvars;
-    Moby **list;
-    Moby **turn;
-    Moby **spin;
+    ChallengeControllerVars *group = moby->pvars;
+    Moby **lists;
+    Moby **turning;
+    Moby **spinning;
     int i;
     int j;
 
-    parent->wait_timer = 0x3C;
+    group->wait_timer = 0x3C;
     i = 0;
-    if (parent->list_count > 0) {
-        list = (Moby **)((char *)parent + 0xC0);
+    if (group->list_count > 0) {
+        lists = (Moby **)(group->rotators);
         do {
-            Moby *obj = list[i];
-            L02ListSub *sub = obj->pvars;
+            Moby *part = lists[i];
+            L02ListSub *vars = part->pvars;
 
-            sub->f04 = 0;
-            sub->f14 = sub->f18;
-            sub->f08 = 0;
-            if (sub->f1C != 0)
-                sub->f1C->flags |= 0x41;
-            list[i]->flags &= 0xFFBE;
-        } while (++i < parent->list_count);
+            vars->f04 = 0;
+            vars->f14 = vars->f18;
+            vars->f08 = 0;
+            if (vars->f1C != 0)
+                vars->f1C->flags |= 0x41;
+            lists[i]->flags &= 0xFFBE;
+        } while (++i < group->list_count);
     }
     j = 0;
-    if (parent->turning_count > 0) {
-        turn = (Moby **)((char *)parent + 0x20);
+    if (group->turning_count > 0) {
+        turning = (Moby **)(group->gates);
         do {
-            Moby *obj = turn[j];
-            L02TurnSub *sub = obj->pvars;
-            float angle;
+            Moby *part = turning[j];
+            L02TurnSub *vars = part->pvars;
+            float turn;
 
-            sub->f14 = 0;
-            parent->completed = 0;
-            angle = (float)parent->turn_speed * (0.020000001f);
-            sub->f0C = -1.0f;
-            sub->f10 = angle;
-            qcopy((char *)turn[j] + 0x10, (char *)sub->f18 + 0x10);
-        } while (++j < parent->turning_count);
+            vars->f14 = 0;
+            group->completed = 0;
+            turn = (float)group->turn_speed * (0.020000001f);
+            vars->f0C = -1.0f;
+            vars->f10 = turn;
+            qcopy(turning[j]->position, (char *)vars->f18 + 0x10);
+        } while (++j < group->turning_count);
     }
     j = 0;
-    if (parent->spinning_count > 0) {
-        spin = (Moby **)((char *)parent + 0x70);
+    if (group->spinning_count > 0) {
+        spinning = (Moby **)(group->platforms);
         do {
-            Moby *obj = spin[j];
-            L02SpinSub *sub = obj->pvars;
+            Moby *part = spinning[j];
+            L02SpinSub *vars = part->pvars;
 
-            sub->f08 = 0;
-            sub->f04 = 0.040000003f;
-            sub->f0C = -1.0f;
-            qcopy((char *)spin[j] + 0x10, (char *)sub->f10 + 0x10);
-        } while (++j < parent->spinning_count);
+            vars->f08 = 0;
+            vars->f04 = 0.040000003f;
+            vars->f0C = -1.0f;
+            qcopy(spinning[j]->position, (char *)vars->f10 + 0x10);
+        } while (++j < group->spinning_count);
     }
 }

@@ -101,10 +101,10 @@ extern void hero_reset_speeds_and_vectors(void);
 extern s32 FastDecTimer(void *);
 extern s32 hero_get_movement_mode(void);
 extern float hero_get_stick_magnitude(void);
-extern void hero_l18_update_state_machine(void);
+extern void hero_update_state_machine_l18(void);
 extern void euler_to_matrix(void *, void *);
 extern void matrix_from_basis_rows(void *, void *);
-extern void hero_l18_update_speed_targets(void);
+extern void hero_update_speed_targets_l18(void);
 extern void hero_probe_ground_and_ledge(void);
 extern void hero_update_timers_reach(void);
 
@@ -152,8 +152,8 @@ void hero_update_frame_input(void)
         base->stick_y = (float)vertical;
     }
     base->stick_magnitude = hero_get_stick_magnitude();
-    hero_l18_update_state_machine();
-    ((Hero *)base)->yaw_history[((Hero *)base)->yaw_history_index] = base->motion.rot[2];
+    hero_update_state_machine_l18();
+    base->yaw_history[base->yaw_history_index] = base->motion.rot[2];
     base->yaw_history_index = (base->yaw_history_index + 1) % 32;
     if (++base->yaw_history_count > 32) base->yaw_history_count = 32;
     index = base->pos_history_index;
@@ -164,7 +164,7 @@ void hero_update_frame_input(void)
     euler_to_matrix(base, base->motion.rot);
     set_identity_matrix(base->inv_rot_matrix);
     matrix_from_basis_rows(base->inv_rot_matrix, base);
-    hero_l18_update_speed_targets();
+    hero_update_speed_targets_l18();
     hero_probe_ground_and_ledge();
     hero_update_timers_reach();
 }
@@ -224,7 +224,7 @@ void ClipHeroVelocityAtWall(s32 probe_facing)
     }
 }
 
-extern BatchA_A18_s32 ref_L18_002E4090_00(BatchA_A18_s32 a0, BatchA_A18_s32 a1);
+extern BatchA_A18_s32 SetHeroMoveState(BatchA_A18_s32 a0, BatchA_A18_s32 a1);
 
 /* When g_hero.vehicle_mode is 0 or 4, calls the handler with id 0 or 0x8D respectively, probably
    to play a sound. The handler's second argument is 2 if alternate is nonzero, else 1. */
@@ -232,10 +232,10 @@ void snd_start_mode_sound(BatchA_A18_s32 alternate) {
     BatchA_A18_s32 play_arg = alternate ? 2 : 1;
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
-        ref_L18_002E4090_00(0, play_arg);
+        SetHeroMoveState(0, play_arg);
         break;
     case HERO_AS_RECEIVER_BOT:
-        ref_L18_002E4090_00(0x8D, play_arg);
+        SetHeroMoveState(0x8D, play_arg);
         break;
     }
 }
@@ -362,12 +362,12 @@ void protopet_update_step(void *self) {
 
 /* Sets the turning flag in pvars and stores the heading from the moby to the target point as the
    angle to turn to. */
-void protopet_start_turn_toward_target(Moby *moby, BatchA_A18_u8 *target) {
+void protopet_start_turn_toward_target(Moby *moby, Moby *target) {
     BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
     *(unsigned short *)((char *)pvars + 0x290) = 1;
     *(float *)((char *)pvars + 0x264) =
-        fast_arc_tan(*(float *)(target + 0x0) - moby->position[0],
-                      *(float *)(target + 0x4) - moby->position[1]);
+        fast_arc_tan(target->bsphere[0] - moby->position[0],
+                      target->bsphere[1] - moby->position[1]);
 }
 
 /* Tells if the object has run out of time or steps. */
@@ -730,7 +730,7 @@ void protopet_wake_group_members(Moby *owner) {
 /* Disables the actor groups that belong to mode 0-4 of the owner's state block. */
 void L18_DisableModeGroups(Moby *owner, unsigned int mode)
 {
-    unsigned char *state = ((Moby *)owner)->pvars;
+    unsigned char *state = owner->pvars;
     unsigned short *entry;
     Moby *member;
     unsigned short flags;

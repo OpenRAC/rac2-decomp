@@ -24,8 +24,8 @@ void water_floater_update_pal(Moby *moby)
 {
     WaterFloaterVars *vars = moby->pvars;
     float snapshots[2][4] __attribute__((aligned(16)));
-    float push[4] __attribute__((aligned(16)));
-    float water_height, dist, delta;
+    float push_vec[4] __attribute__((aligned(16)));
+    float water_height, hero_distance, delta;
 
     if (!vars) {
         STUB_printf(g_str_water_floater_debug, moby->oclass, moby->uid);
@@ -53,13 +53,13 @@ void water_floater_update_pal(Moby *moby)
                           g_water_floater_speed * PAL_ACCEL(PER_SEC_SQ(1)), g_water_floater_limit, 3.0f);
         math_step_damped_spring_pal(&moby->position[1], (float *)(&vars->velocity[1]), vars->goal_y,
                           g_water_floater_speed * PAL_ACCEL(PER_SEC_SQ(1)), g_water_floater_limit, 3.0f);
-        dist = vec_distance_xy(moby->position, g_hero.motion.pos);
-        if (dist < g_water_floater_push_radius &&
+        hero_distance = vec_distance_xy(moby->position, g_hero.motion.pos);
+        if (hero_distance < g_water_floater_push_radius &&
             g_hero.motion.pos[2] < moby->position[2] + 0.8f) {
-            FastVecSub(push, moby->position, g_hero.motion.pos);
-            push[2] = 0;
-            vec_scale_to_length(push, push, (g_water_floater_push_radius - dist) * 0.08f);
-            FastVecAdd(moby->position, moby->position, push);
+            FastVecSub(push_vec, moby->position, g_hero.motion.pos);
+            push_vec[2] = 0;
+            vec_scale_to_length(push_vec, push_vec, (g_water_floater_push_radius - hero_distance) * 0.08f);
+            FastVecAdd(moby->position, moby->position, push_vec);
         }
         delta = water_height + vars->height_offset - moby->position[2];
         if (delta > 0.060000002f)

@@ -3,7 +3,7 @@
 /* Cubic interpolation of x, y and z between start (t = 0) and end (t = 1), shaped by the
    neighbouring points before and after. The endpoints are copied exactly; otherwise w is set to
    0. */
-void vec_l00_interpolate_cubic_2(float *out, float *start, float *end, float *prev, float *next, float t)
+void vec_interpolate_cubic_2_l00(float *out, float *start, float *end, float *prev, float *next, float t)
 {
     float t2, t3, cubic, quadratic, linear;
 

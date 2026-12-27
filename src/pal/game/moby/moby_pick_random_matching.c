@@ -2,58 +2,57 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 
-extern int F9a90bcc4_FUN_002A77E0(int count);
 
 /* Picks one at random of the entries whose first byte matches, and returns its scaled values (PAL). */
-int moby_pick_random_matching_pal(Moby *owner, int match_id, int *out_index,
-                                       float *out0, float *out1, float *out2, float *out3,
-                                       float *out4, float *out5, float *out6)
+int moby_pick_random_matching_pal(Moby *owner, int kind, int *outIndex,
+                                       float *outA, float *outB, float *outC, float *outD,
+                                       float *outE, float *outF, float *outG)
 {
-    int match_count;
+    int matches;
     int count;
     int i;
     int pick;
     int remaining;
-    u8 *record;
+    u8 *entry;
 
-    match_count = 0;
+    matches = 0;
     count = owner->pclass->seq_count;
     if (count != 0) {
-        int *table_ptr = (int *)((int)(owner->pclass) + 72);
-        u8 *slot_data;
+        int *slot = (int *)(owner->pclass->seqs);
+        u8 *info;
         remaining = count;
         do {
-            slot_data = *(u8 **)(*table_ptr + 20);
-            if (slot_data != 0 && *slot_data == match_id)
-                match_count++;
-            table_ptr++;
+            info = *(u8 **)(*slot + 20);
+            if (info != 0 && *info == kind)
+                matches++;
+            slot++;
             remaining--;
         } while (remaining != 0);
     }
 
-    if (match_count != 0)
+    if (matches != 0)
         goto second;
 
     return 0;
 
 found:
-    *out0 = *(float *)(record + 8) * 0.020000001f;
-    *out1 = *(float *)(record + 0xC) * 0.020000001f;
-    *out2 = *(float *)(record + 0x10) * 0.00040000002f;
-    *out3 = *(float *)(record + 0x14) * 0.00040000002f;
-    *out6 = *(float *)(record + 4) * 0.00040000002f;
-    *out4 = *(float *)(record + 0x18);
-    *out5 = *(float *)(record + 0x1C);
-    *out_index = i;
+    *outA = *(float *)(entry + 8) * 0.020000001f;
+    *outB = *(float *)(entry + 0xC) * 0.020000001f;
+    *outC = *(float *)(entry + 0x10) * 0.00040000002f;
+    *outD = *(float *)(entry + 0x14) * 0.00040000002f;
+    *outG = *(float *)(entry + 4) * 0.00040000002f;
+    *outE = *(float *)(entry + 0x18);
+    *outF = *(float *)(entry + 0x1C);
+    *outIndex = i;
     return 1;
 
 second:
-    pick = F9a90bcc4_FUN_002A77E0(match_count);
+    pick = math_random_int_below(matches);
     for (i = 0; i < owner->pclass->seq_count; i++) {
-        char *table = (char *)((int)(owner->pclass) + 72);
-        char *slot = *(char **)(table + i * 4);
-        record = *(u8 **)(slot + 0x14);
-        if (record == 0 || *record != match_id)
+        char *table = (char *)(owner->pclass->seqs);
+        char *slotEntry = *(char **)(table + i * 4);
+        entry = *(u8 **)(slotEntry + 0x14);
+        if (entry == 0 || *entry != kind)
             continue;
         if (pick == 0)
             goto found;

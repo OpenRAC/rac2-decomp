@@ -1,5 +1,5 @@
 /* warp_ring_update_us2, the v2.00 copy of warp_ring_update in level 13 and the twin of warp_ring_update_l30_us2: the
- * same C, where mode 0 also resets g_level_l13_once_flag from g_arena_state_flag, and the locked sound can come from g_saved_map_index.
+ * same C, where mode 0 also resets g_level_once_flag_l13 from g_arena_state_flag, and the locked sound can come from g_saved_map_index.
  * Each sound keeps its own call: jump2 cross-jumps them, and a selected value before one call becomes a movn. */
 #include "common.h"
 #include "units.h"
@@ -29,10 +29,9 @@ extern ObjectTableBase *g_moby_pool_start_l13;
 extern MotionSettings_L13 g_warp_ring_motion_settings __attribute__((sda));
 extern int g_arena_state_flag;
 extern int g_saved_map_index __attribute__((sda));
-extern int g_level_l13_once_flag __attribute__((sda));
+extern int g_level_once_flag_l13 __attribute__((sda));
 extern void l13_claim_notice_by_kind_us2(ObjectTableBase *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-extern void DrawMobyRadiusRing(void *);
 
 /* Updates a warp ring: when the hero targets it and presses the button, it carries the hero to the paired ring (or shows why it is locked) and animates the ring's glow. (USA v2.00) */
 void warp_ring_update_us2(ObjectTableBase *object)
@@ -48,9 +47,9 @@ void warp_ring_update_us2(ObjectTableBase *object)
     switch (object->mode) {
     case 0:
         object->mode = 1;
-        g_level_l13_once_flag = 0;
+        g_level_once_flag_l13 = 0;
         if (g_arena_state_flag == 1) {
-            g_level_l13_once_flag = 1;
+            g_level_once_flag_l13 = 1;
             g_arena_state_flag = 0;
         }
         return;
@@ -108,7 +107,7 @@ void warp_ring_update_us2(ObjectTableBase *object)
                 state->f20 = 0;
             } else {
                 if (state->locked) {
-                    if (g_level_l13_once_flag)
+                    if (g_level_once_flag_l13)
                         data_set_small_value_and_refresh(g_saved_map_index, 1);
                     else
                         data_set_small_value_and_refresh(13, 1);

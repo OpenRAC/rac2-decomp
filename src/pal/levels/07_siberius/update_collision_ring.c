@@ -52,41 +52,41 @@ extern f32 g_ring_edge_param_a __attribute__((sda));
 extern f32 g_ring_edge_param_b;
 
 /* Sample a closed ring, perform its collision passes, then emit its particles. */
-void UpdateCollisionRing_pal(Moby *moby)
+void UpdateCollisionRing_pal(Moby *object)
 {
     Frame frame;
-    UpdateCollisionRingVars *vars = moby->pvars;
+    UpdateCollisionRingVars *state = object->pvars;
     f32 *step_out;
-    u8 *position = moby->position;
+    u8 *position = object->position;
     s32 i, j, k, segment, next, size, count;
     u32 color0, color1, color;
     f32 angle, life, step;
 
     for (i = 0; i < 32; i++) {
         angle = (f32)(i * 2) * 0.09817477f - PI;
-        frame.points[i].f[0] = FastCos(angle) * vars->unk_24;
-        frame.points[i].f[1] = FastSin(angle) * vars->unk_24;
+        frame.points[i].f[0] = FastCos(angle) * state->unk_24;
+        frame.points[i].f[1] = FastSin(angle) * state->unk_24;
         frame.points[i].f[2] = 0.0f;
-        if (vars->unk_20 != 0)
-            matrix_mul_vec3(&frame.points[i], &frame.points[i], (vars->unk_20) + 0xC0);
-        FastVecAdd(&frame.points[i], &frame.points[i], moby->position);
+        if (state->unk_20 != 0)
+            matrix_mul_vec3(&frame.points[i], &frame.points[i], (state->unk_20) + 0xC0);
+        FastVecAdd(&frame.points[i], &frame.points[i], object->position);
         frame.points[i].f[3] = g_ring_edge_param_a;
     }
     qcopy(&frame.points[32], frame.points);
     for (j = 0; j < 32; j++) {
-        make_hit_descriptor(&frame.work.query, moby, 1, &g_zero_vector_l07, vars->unk_34);
+        make_hit_descriptor(&frame.work.query, object, 1, &g_zero_vector_l07, state->unk_34);
         frame.work.query.type = 0;
         frame.work.query.count = 1;
-        frame.work.query.classId = (u16)moby->oclass;
-        CollLine(&frame.points[j], &frame.points[j + 1], 9, moby, &frame.work.query);
+        frame.work.query.classId = (u16)object->oclass;
+        CollLine(&frame.points[j], &frame.points[j + 1], 9, object, &frame.work.query);
     }
-    color0 = FastTweenColor(g_ring_color_a & 0xFFFFFF, g_ring_color_a, vars->unk_28);
-    color1 = FastTweenColor(g_ring_color_b & 0xFFFFFF, g_ring_color_b, vars->unk_28);
+    color0 = FastTweenColor(g_ring_color_a & 0xFFFFFF, g_ring_color_a, state->unk_28);
+    color1 = FastTweenColor(g_ring_color_b & 0xFFFFFF, g_ring_color_b, state->unk_28);
     DrawTwoLayerPolylineRibbon(frame.points, g_ring_ribbon_layer_a, g_ring_ribbon_layer_b, 33,
-                     color0, color1, g_ring_edge_param_a, g_ring_edge_param_b, vars->unk_2C);
+                     color0, color1, g_ring_edge_param_a, g_ring_edge_param_b, state->unk_2C);
     if (!level_is_resident_flag_clear())
         return;
-    for (k = 0; (f32)k < (f32)g_ring_particle_density * vars->unk_24; k++) {
+    for (k = 0; (f32)k < (f32)g_ring_particle_density * state->unk_24; k++) {
         size = PAL_FRAMES(math_random_int_range(g_trail_size_range[0], g_trail_size_range[1]));
         count = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         life = math_random_float_range(g_trail_life_range, D_L07_001B0E78_4[1]) * 210000.0f;
@@ -102,7 +102,7 @@ void UpdateCollisionRing_pal(Moby *moby)
         vec_scale_to_length(&frame.work.particle.direction, &frame.work.particle.direction, step);
         frame.work.particle.point.f[3] = 2.0f;
         color = g_trail_particle_color;
-        FastTweenColor(color & 0xFFFFFF, color, vars->unk_28);
+        FastTweenColor(color & 0xFFFFFF, color, state->unk_28);
         part_spawn_cloud_pal(&frame.work.particle.point, &frame.work.particle.direction,
                      size, (s32)color >> 24, color & 0xFFFFFF,
                      count, life, 500.0f, 1.0f, 0.0f, 1.0f);

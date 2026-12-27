@@ -8,6 +8,7 @@
 #include "game/audio.h"
 #include "game/save.h"
 #include "structs/disc_table.h"
+#include "game/ui.h"
 
 extern DiscTable g_disc_table;
 
@@ -33,22 +34,20 @@ extern int g_movie_next_size __attribute__((sda));
 extern int g_movie_chunk_state[];
 extern char g_str_movie_name[];
 extern void msg_box_panel_init_short_us2(int, int);
-extern void req_flush_queue(void *);
 extern int sceGsExecLoadImage(void *,void *);
 extern void mc_update_state_us2(void);
-extern int mpeg_play_movie_2(void *,void *,char *,char *,int,int);
 extern int sceGsSyncVCallback(void *);
 void mpeg_play_movie_us2(void)
 {
     long packet[12] __attribute__((aligned(16)));
     long low, high;
     long base;
-    long high_flags;
-    int texture_index;
-    int frame, status, done, result;
-    int first, second, index;
+    long highFlags;
+    int textureIndex;
+    int queued_movie_id, queue_status, finished, result;
+    int decode_buffer_a, decode_buffer_b, toc_index;
     Display_5FB8 *displays;
-    char *destination;
+    char *chunk_buffer;
     Display_5FB8 *display;
     Stream_5FB8 *stream;
     Display_5FB8 *slot;
@@ -58,13 +57,13 @@ void mpeg_play_movie_us2(void)
         game_mode_end(0,0);
         return;
     }
-    first = g_movie_work_buffers[3];
-    second = g_movie_work_buffers[5];
-    destination = (char *)(second + 0xE0000);
+    decode_buffer_a = g_movie_work_buffers[3];
+    decode_buffer_b = g_movie_work_buffers[5];
+    chunk_buffer = (char *)(decode_buffer_b + 0xE0000);
     VU1_syncChain(CHAIN_END);
-    texture_index = 2;
+    textureIndex = 2;
     displays = g_movie_display_slots;
-    display = &displays[texture_index];
+    display = &displays[textureIndex];
     base = 0x3F70;
     sceGsSetDefLoadImage(packet,(short)base,(short)((1 << display->width) >> 6),display->psm,0,0,(short)(1 << display->width),(short)(1 << display->height));
     FlushCache(0);
@@ -74,66 +73,66 @@ void mpeg_play_movie_us2(void)
     FlushCache(0);
     sceGsExecLoadImage(packet,g_movie_texture_base + display->tex1 * 16);
     gfx_wait_paths_idle(0,0);
-    high_flags = 0x7ED8400000000L;
+    highFlags = 0x7ED8400000000L;
     low = ((long)((1 << display->width) >> 6) << 14) | (long)base;
     low = low | ((long)display->psm << 20);
     low = low | ((long)display->width << 26);
     low = low | ((long)display->height << 30);
-    high = low | high_flags;
-    displays[texture_index].packet = high | 0x4000000000000000ULL;
+    high = low | highFlags;
+    displays[textureIndex].packet = high | 0x4000000000000000ULL;
     FlushCache(0);
     snd_clear_all_voices();
     snd_wait_for_music_idle();
     snd_CheckLoadInProgress(0);
     g_music_state.queued_secondary_track = -1;
     while (g_memcard_state.state >= CARD_FORMAT || g_memcard_state.job >= 0) mc_update_state_us2();
-    frame = 0;
-    status = -1;
-    done = 0;
+    queued_movie_id = 0;
+    queue_status = -1;
+    finished = 0;
     for (;;) {
         int *descriptor;
         descriptor = g_movie_play_file_entry;
         if (descriptor != 0 && descriptor[0] != 0) {
-            load_read_disc_with_pause(destination,descriptor[0] + g_disc_table.movies_base,(descriptor[1] + 2047)/2048);
-            g_movie_chunk_state[0x4C/4] = (int)destination;
+            load_read_disc_with_pause(chunk_buffer,descriptor[0] + g_disc_table.movies_base,(descriptor[1] + 2047)/2048);
+            g_movie_chunk_state[0x4C/4] = (int)chunk_buffer;
             g_movie_chunk_state[0x34/4] = 0;
         } else {
             g_movie_chunk_state[0x4C/4] = 0;
             g_movie_chunk_state[0x34/4] = 0;
         }
         stream = (Stream_5FB8 *)g_movie_request_queue;
-        result = mpeg_play_movie_2((void *)g_movie_play_sector,(void *)g_movie_play_size,(char *)((first + 63) & -64),(char *)((second + 63) & -64),g_movie_play_mode,g_movie_play_flag != 0);
+        result = mpeg_play_movie_2((void *)g_movie_play_sector,(void *)g_movie_play_size,(char *)((decode_buffer_a + 63) & -64),(char *)((decode_buffer_b + 63) & -64),g_movie_play_mode,g_movie_play_flag != 0);
         stream->mode = (result ^ 1) == 0 ? 1 : stream->mode;
         if (result != 0) { stream->mode = 1; req_flush_queue(stream); }
         if (g_movie_request_queue[0] != 0) {
             g_movie_request_queue[0]++;
             if (g_movie_request_queue[0] >= 25) g_movie_request_queue[0] = 1;
-            index = cutscene_map_id_to_index(stream->frames[g_movie_request_queue[0]]);
-            g_movie_play_sector = g_disc_table.movies[index * 2 + 1].sector + g_disc_table.movies_base;
-            g_movie_next_size = g_disc_table.movies[index * 2 + 1].size;
+            toc_index = cutscene_map_id_to_index(stream->frames[g_movie_request_queue[0]]);
+            g_movie_play_sector = g_disc_table.movies[toc_index * 2 + 1].sector + g_disc_table.movies_base;
+            g_movie_next_size = g_disc_table.movies[toc_index * 2 + 1].size;
         } else if (stream->active == 0) {
-            done = 1;
+            finished = 1;
         } else {
-            req_pop_queue(stream,&frame,&status);
-            if (status == 0) {
-                index = cutscene_map_id_to_index(frame);
-                g_movie_play_sector = g_disc_table.movies[index * 2 + 1].sector + g_disc_table.movies_base;
-                g_movie_next_size = g_disc_table.movies[index * 2 + 1].size;
-            } else if (status == 1) {
-                done = 1;
+            req_pop_queue(stream,&queued_movie_id,&queue_status);
+            if (queue_status == 0) {
+                toc_index = cutscene_map_id_to_index(queued_movie_id);
+                g_movie_play_sector = g_disc_table.movies[toc_index * 2 + 1].sector + g_disc_table.movies_base;
+                g_movie_next_size = g_disc_table.movies[toc_index * 2 + 1].size;
+            } else if (queue_status == 1) {
+                finished = 1;
             }
         }
-        if (done) break;
+        if (finished) break;
     }
     snd_CheckLoadInProgress(0);
     sceGsSyncVCallback(g_str_movie_name);
     gfx_wait_paths_idle(0,0);
-    slot = &g_movie_display_slots[texture_index];
+    slot = &g_movie_display_slots[textureIndex];
     sceGsExecLoadImage(packet,g_movie_texture_base + slot->tex1 * 16);
     gfx_wait_paths_idle(0,0);
     gfx_reset_record_list();
     slot->packet = 0;
     VU1_initChain();
-    if (result == 0 && status == 1) game_mode_begin(GAME_MODE_CUTSCENE, GAME_MODE_STAYS,frame,0,0);
+    if (result == 0 && queue_status == 1) game_mode_begin(GAME_MODE_CUTSCENE, GAME_MODE_STAYS,queued_movie_id,0,0);
     else game_mode_end(0,0);
 }

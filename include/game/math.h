@@ -6,6 +6,7 @@
 #include "common.h"
 
 struct Moby;
+struct MoveController;
 
 extern void AddMobyToIndexList(void *, void *, int);
 extern void AppendVectorRingEntry(void *self, void *first, void *second, int value);
@@ -69,10 +70,10 @@ extern float math_eval_cubic_hermite(float t, float start_value, float start_tan
 extern f32 math_interpolate_between_limits(int low_limit, int high_limit, float low_value, float high_value);
 extern int math_is_below_plane_within_depth(float value);
 extern int math_is_value_within_step(struct Moby *moby, float mark);
-extern void math_l00_interpolate_cubic_vector(void *out, void *start, void *end, void *previous,
+extern void math_interpolate_cubic_vector_l00(void *out, void *start, void *end, void *previous,
     void *next, float ratio);
-extern int math_l00_return_argument(int);
-extern int math_l00_return_argument_2(int);
+extern int math_return_argument_l00(int);
+extern int math_return_argument_2_l00(int);
 extern f32 math_lerp_float(float start, float end, float t);
 extern int math_lerp_int(int from, int to, float fraction);
 extern int math_lerp_int_fraction(int from, int to, float fraction);
@@ -152,5 +153,25 @@ extern void vec_transform_or_copy(void *dest, void *source);
 extern void vec_turn_toward_target(void *, void *, void *, void *, void *, void *, float, float, float, float);
 extern void vec_unpack_from_word(void *result, void *source);
 extern f32 vector_length_sq(void *);
+extern void blinking_lamp_update(struct Moby *moby);
+extern void coll_probe_ground_ahead(struct Moby *moby, struct MoveController *controller);
+extern void level_clear_slot_table(void);
+extern int level_try_spend_counter(int amount);
+extern float mat_get_product_element(int origin, int matrix, int point, int index);
+extern float math_closest_point_on_segment_2d(float *out, const float *point, const float *start, const float *end);
+extern float math_distance_to_line(char *object, float *a1, float *a2);
+extern float math_facing_angle_from_vector(struct Moby *object, float *vec, const void *matrix);
+extern float math_fmin(float a, float b);
+extern void math_store_clamped_complement(struct Moby *object);
+extern s32 moby_get_kind_slot(struct Moby *moby);
+extern int moby_is_missing_or_class_502(struct Moby *moby);
+extern void part_spawn_sparks_around_moby(void *moby, char *base_velocity, void *shape_mask);
+extern unsigned int scene_get_state_word(void);
+extern void vec_add_along_axis(float *out, float *vector, float *axis, float amount);
+extern void vec_average_list(unsigned char *average, unsigned char *points, int count);
+extern void vec_compute_arc_side_direction(struct Moby *moby, s8 *center, s8 *out_direction, f32 radius);
+extern void vec_compute_ring_normal(struct Moby *object, void *position, void *out, float radius);
+extern void vec_interpolate(void *result, void *from, void *to, float t);
+extern void vec_local_to_world(struct Moby *object, char *output, float x, float y, float z);
 
 #endif /* GAME_MATH_H */

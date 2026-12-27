@@ -7,6 +7,7 @@
  * keeps the addiu of sp+32 ahead of the reload, as retail's delay slot has it.
  */
 #include "common.h"
+#include "structs/space_ship_ammo.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "structs/pad.h"
@@ -73,7 +74,7 @@ extern int math_is_value_within_step_us2(void *, float);
 extern void value_set_entry_by_index_us2(int, int);
 extern void * SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern int moby_update_collision_controller(void *);
-extern int hero_l22_set_move_state_us2(int, int);
+extern int hero_set_move_state_l22_us2(int, int);
 extern void math_steer_along_direction(void *, void *, void *, void *, float, float, float);
 extern void moby_update_timed(void *);
 extern void table_decrement_timer(void);
@@ -99,7 +100,7 @@ extern void stat_restore_random(s8 *);
 extern void part_spawn_scatter(s32, s32, s32, f32);
 extern s8 g_space_ship_flag __attribute__((nosda));
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
-extern s32 g_game_l22_mode MACRO_ADDR;
+extern s32 g_game_mode_l22 MACRO_ADDR;
 extern s32 g_trigger_event_flag MACRO_ADDR;
 extern void * g_space_ship_target_moby __attribute__((sda));
 extern s32 g_space_ship_init_flag __attribute__((sda));
@@ -145,8 +146,8 @@ extern f32 g_planet_radius MACRO_ADDR;
 extern s32 g_space_ship_max_health MACRO_ADDR;
 extern f32 g_space_ship_speed_param MACRO_ADDR;
 extern s32 g_space_ship_boost_timer MACRO_ADDR;
-extern void * g_space_ship_pickup_slots MACRO_ADDR;
-extern unsigned char g_camera_l22_position[];
+extern SpaceShipAmmo *g_space_ship_ammo MACRO_ADDR;
+extern unsigned char g_camera_position_l22[];
 extern unsigned char g_space_ship_scratch_vectors[];
 extern VecQuad g_spawn_point __attribute__((nosda));
 extern s8 *g_ship_path_table[];
@@ -211,13 +212,13 @@ void space_ship_update_us2(Moby *moby) {
     s16 val7;
     s32 *ptr3;
     s32 val8;
-    s32 debris_part;
+    Moby *debris_part;
     s32 val10;
-    s32 swept_part;
-    s32 firing_part;
-    s32 timed_part;
-    s32 attack_part;
-    s32 tracking_part;
+    Moby *swept_part;
+    Moby *firing_part;
+    Moby *timed_part;
+    Moby *attack_part;
+    Moby *tracking_part;
     s32 health_int;
     s32 gun_count;
     s32 facing_hero;
@@ -226,7 +227,7 @@ void space_ship_update_us2(Moby *moby) {
     s32 action_flags;
     s32 half_fade_time;
     s32 byte95_low;
-    s32 hidden_part;
+    Moby *hidden_part;
     s32 point_count;
     s8 **paths;
     s32 val26;
@@ -268,12 +269,12 @@ void space_ship_update_us2(Moby *moby) {
     u8 attack_part_anim;
     u8 tracking_part_anim;
     Moby *third_part;
-    void *wreck_effect;
-    void *second_part;
+    Moby *wreck_effect;
+    Moby *second_part;
     Moby *wreck_part;
-    void *falling_part;
+    Moby *falling_part;
     void *ptr12;
-    void *attached_effect;
+    Moby *attached_effect;
     void *lane_path;
     void *ship_surface_point;
     void *approach_point;
@@ -284,8 +285,8 @@ void space_ship_update_us2(Moby *moby) {
     void *probe_axis_b;
     SpaceShipVars *vars;
     void *target_vars;
-    void *end_effect;
-    void *exploded_part;
+    Moby *end_effect;
+    Moby *exploded_part;
     void *ptr25;
     Moby *listed_moby;
     Moby *other_moby;
@@ -293,7 +294,7 @@ void space_ship_update_us2(Moby *moby) {
     /* Before the fight starts: wait for, or set off, the intro using the moby of class 3950. */
     if (g_space_ship_init_flag == 0) {
         g_pad_state.pressed = 0;
-        if ((g_space_ship_target_moby == NULL) && (g_game_l22_mode != GAME_MODE_CUTSCENE) && (moby->state == 0)) {
+        if ((g_space_ship_target_moby == NULL) && (g_game_mode_l22 != GAME_MODE_CUTSCENE) && (moby->state == 0)) {
             for (listed_moby = g_trigger_event_list_head; listed_moby != NULL; listed_moby = listed_moby->next) {
                 if (listed_moby->oclass == MOBY_CLASS_TRIGGER_ZONE) {
                     g_space_ship_target_moby = listed_moby;
@@ -390,7 +391,7 @@ void space_ship_update_us2(Moby *moby) {
         arena_push_point_out(ship_surface_point, 0.0f);
         vars->center_distance = gravity_get_center_distance(moby->position);
         vars->hero_center_distance = gravity_get_center_distance((*(s32 *)((u8 *)hero_position + 0x2210)) + 0x10);
-        vars->flt = fast_vec_dist((VecQuad *)hero_position, moby->position);
+        vars->flt = fast_vec_dist(hero_position, moby->position);
         vars->range = fast_vec_dist(hero_surface_point, ship_surface_point);
         if (vars->flt < 50.0f) {
             vars->path_is_clear = WalkPathIsClear(moby, moby->position, hero_position);
@@ -404,7 +405,7 @@ void space_ship_update_us2(Moby *moby) {
             cancel_hero_item_animation();
             release_moby_animation_slot(g_hero.moby, &g_hero.vehicle_hp);
             g_hero.giant_clank_high_jump = 0;
-            hero_l22_set_move_state_us2(HERO_STATE_IDLE, 1);
+            hero_set_move_state_l22_us2(HERO_STATE_IDLE, 1);
             vars->has_new_goal = 0;
         }
         damage_phase = vars->hurt_stage;
@@ -425,7 +426,7 @@ void space_ship_update_us2(Moby *moby) {
             }
         }
         swept_part = vars->child;
-        coll_sweep_from_object(swept_part, swept_part + 0x10, 0x04000000, 5.4f, 1.0f, 1.0f, 0, 1, 0);
+        coll_sweep_from_object((s32)swept_part, (int)swept_part->position, 0x04000000, 5.4f, 1.0f, 1.0f, 0, 1, 0);
         /* Behaviour is chosen in two steps: first on the byte at +0x95, then on the ship's
            state. */
         byte95_case = moby->behavior;
@@ -437,7 +438,7 @@ void space_ship_update_us2(Moby *moby) {
                 } else if ((vars->has_landed != 0) && (vars->hurt_stage == 2)) {
                     moby_set_state(moby, 0x13, 9);
                 } else if (vars->is_hurt == 0) {
-                    if (((*(s32 *)((s8 *)g_space_ship_pickup_slots + 0xC)) != 0) || ((*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) != 0)) {
+                    if ((g_space_ship_ammo->second_ammo != 0) || (g_space_ship_ammo->ammo != 0)) {
                         moby_set_state(moby, 0x1D, 3);
                     } else if (math_random_int_below(2) == 0) {
                         moby_set_state(moby, 0x12, 9);
@@ -448,9 +449,9 @@ void space_ship_update_us2(Moby *moby) {
                     }
                 } else if (vars->info.health <= (f32) ((s32) g_space_ship_max_health / 6)) {
                     moby_set_state(moby, 0x12, 9);
-                } else if ((vars->ammo_max / 2 < (*(s32 *)((s8 *)g_space_ship_pickup_slots + 0xC))) || (vars->second_ammo_max / 2 < (*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)))) {
+                } else if ((vars->ammo_max / 2 < g_space_ship_ammo->second_ammo) || (vars->second_ammo_max / 2 < g_space_ship_ammo->ammo)) {
                     moby_set_state(moby, 0x1D, 3);
-                } else if ((math_random_int_below(2) == 0) && (((*(s32 *)((s8 *)g_space_ship_pickup_slots + 0xC)) != 0) || ((*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) != 0))) {
+                } else if ((math_random_int_below(2) == 0) && ((g_space_ship_ammo->second_ammo != 0) || (g_space_ship_ammo->ammo != 0))) {
                     moby_set_state(moby, 0x1D, 3);
                 } else if ((math_random_int_below(2) != 0) && (vars->hurt_stage == 0)) {
                     moby_set_state(moby, 0x1C, 3);
@@ -522,18 +523,18 @@ void space_ship_update_us2(Moby *moby) {
                     if ((g_hero.moby->next_seq == HERO_ANIM_RUN) && (damage_hit->source == (s32)g_hero.moby)) {
                         FastVecSub(&scratch[0].q, vars->current_position, vars->last_position);
                         vec_scale_to_length(((VecQuad *)vars->reaction.velocity), &scratch[0].q, g_space_ship_move_length);
-                        SpawnExplosion(vars->child + 0x10, 1, 0xA, 0xA, 0xA, 0x14, 0x32, 0, 1.2f, 20.0f, 0, 1, 0, 0);
+                        SpawnExplosion(vars->child->position, 1, 0xA, 0xA, 0xA, 0x14, 0x32, 0, 1.2f, 20.0f, 0, 1, 0, 0);
                     }
                 }
                 orbit_update(moby, (s32) moby->next_seq, 0, 4, 2, 1.0f);
                 anim_start_blended(vars->wreck_part, 6, 0, 4);
-                (*(f32 *)((s8 *)((vars->child)) + 0x48)) = 0.9f;
+                (vars->child->anim_speed) = 0.9f;
                 moby->anim_speed = 0.9f;
                 ship_anim = moby->next_seq;
                 if ((ship_anim == 4) || (ship_anim == 8)) {
                     player_slot_clear_object((s32) moby);
                 }
-            } else if (((*(u8 *)((s8 *)vars->wreck_part + 0x60)) & 2) && (math_random_int_below(3) == 0)) {
+            } else if (((vars->wreck_part->anim_flags) & 2) && (math_random_int_below(3) == 0)) {
                 anim_start_blended(vars->wreck_part, 7, 0, 4);
             }
             if (vars->has_child_hit == 0) {
@@ -552,7 +553,7 @@ void space_ship_update_us2(Moby *moby) {
         case 10:
             g_hero.move_lock_timer = 0xA;
             end_effect = vars->end_effect;
-            (*(u16 *)((s8 *)end_effect + 0x34)) = (u16) ((*(u16 *)((s8 *)end_effect + 0x34)) | 0x41);
+            (end_effect->flags) = (u16) ((end_effect->flags) | 0x41);
             if (flag_set_first_pending(moby) != 0) {
                 if ((vars->needs_levitator != 0) && (g_item_enabled_flags[ITEM_LEVITATOR] == 0)) {
                     g_item_enabled_flags[ITEM_LEVITATOR] = 1;
@@ -575,9 +576,9 @@ void space_ship_update_us2(Moby *moby) {
                     for (part_debris_index = 0; part_debris_index < 5; part_debris_index++) {
                         vec_random_direction(&scratch[0].q, g_space_ship_random_dir_a * PER_SEC(1), g_space_ship_random_dir_b * PER_SEC(1));
                         scratch[0].f[2] = math_fabs(scratch[0].f[2]) * g_space_ship_z_scale;
-                        matrix_mul_vec3(&scratch[0].q, &scratch[0].q, vars->child + 0xC0);
+                        matrix_mul_vec3(&scratch[0].q, &scratch[0].q, vars->child->rot_rows[0]);
                         debris_part = vars->child;
-                        part_debris = cam_moby_create((void *) debris_part, 1, (s32) (*(s16 *)((s8 *)debris_part + 0xAA)), part_debris_index, debris_part + 0x10, debris_part + 0xF0, &scratch[0].q, 0xFF, 30.0f, 15.0f);
+                        part_debris = cam_moby_create(debris_part, 1, (s32) (debris_part->oclass), part_debris_index, (int)debris_part->position, (int)debris_part->rot, &scratch[0].q, 0xFF, 30.0f, 15.0f);
                         *(s32 **)((s8 *)part_debris + 0x64) = &g_ship_model_marker;
                     }
                     for (ship_debris_index = 0; ship_debris_index < 2; ship_debris_index++) {
@@ -587,23 +588,23 @@ void space_ship_update_us2(Moby *moby) {
                         ship_debris = cam_moby_create(moby, 1, (s32) moby->oclass, ship_debris_index, moby->position, ((void *) moby->rot), &scratch[0].q, 0xFF, 30.0f, 15.0f);
                         *(s32 **)((s8 *)ship_debris + 0x64) = &g_ship_model_marker;
                     }
-                    SpawnExplosion(vars->child + 0x10, 0, 0x73, 0x50, 0x46, 0x4E, 0x4B, 1, 7.5f, 20.0f, 1, 1, 0, 0);
+                    SpawnExplosion(vars->child->position, 0, 0x73, 0x50, 0x46, 0x4E, 0x4B, 1, 7.5f, 20.0f, 1, 1, 0, 0);
                     SpawnExplosion(moby->position, 1, 0x2D, 0x28, 0x28, 0x28, 0x3A, 1, 3.0f, 20.0f, 1, 1, 0, 0);
                     moby->flags = (u16) (moby->flags | 0x41);
                     wreck_effect = vars->end_effect;
-                    (*(u16 *)((s8 *)wreck_effect + 0x34)) = (u16) ((*(u16 *)((s8 *)wreck_effect + 0x34)) | 0x41);
+                    (wreck_effect->flags) = (u16) ((wreck_effect->flags) | 0x41);
                     hidden_part = vars->child;
-                    (*(u16 *)((s8 *)hidden_part + 0x34)) = (u16) ((*(u16 *)((s8 *)hidden_part + 0x34)) | 0x41);
+                    (hidden_part->flags) = (u16) ((hidden_part->flags) | 0x41);
                     second_part = vars->second_part;
-                    (*(u16 *)((s8 *)second_part + 0x34)) = (u16) ((*(u16 *)((s8 *)second_part + 0x34)) | 0x41);
+                    (second_part->flags) = (u16) ((second_part->flags) | 0x41);
                     wreck_part = vars->wreck_part;
                     (*(VecQuad *)wreck_part->position) = *(VecQuad *)moby->position;
                     anim_start_blended(wreck_part, 6, 0, 4);
                     {
                         f32 v = g_space_ship_float_param_a;
-                        (*(f32 *)((s8 *)vars->wreck_part + 0x48)) = 3.2f;
+                        (vars->wreck_part->anim_speed) = 3.2f;
                         g_space_ship_speed_param = v;
-                        arena_push_point_out(vars->wreck_part + 0x10, v);
+                        arena_push_point_out(vars->wreck_part->position, v);
                     }
                     goto block_183;
                 }
@@ -623,23 +624,23 @@ void space_ship_update_us2(Moby *moby) {
                     DeleteMoby(moby);
                     return;
                 } else {
-                    if ((late_frames >= 0x105) && (moby->flags & 1) && (falling_part = vars->wreck_part, ((((*(u16 *)((s8 *)falling_part + 0x34)) ^ 1) & 1) != 0))) {
+                    if ((late_frames >= 0x105) && (moby->flags & 1) && (falling_part = vars->wreck_part, ((((*(u16 *)((u8 *)falling_part + 0x34)) ^ 1) & 1) != 0))) {
                         wreck_height = g_space_ship_speed_param - g_space_ship_float_param_b;
                         g_space_ship_speed_param = wreck_height;
                         if (wreck_height > 0.0f) {
-                            arena_push_point_out(falling_part + 0x10, wreck_height);
-                            (*(f32 *)((s8 *)vars->wreck_part + 0x48)) = 3.2f;
+                            arena_push_point_out(falling_part->position, wreck_height);
+                            (vars->wreck_part->anim_speed) = 3.2f;
                             MobyAnimAdvance(vars->wreck_part);
                             refresh_moby_spatial_bounds(vars->wreck_part);
                         } else {
-                            if (((*(u16 *)((s8 *)falling_part + 0x34)) ^ 1) & 1) {
-                                FastVecScale(&scratch[0].q, falling_part + 0xC0, 2.2f);
-                                FastVecAdd(&scratch[0].q, &scratch[0].q, vars->wreck_part + 0x10);
+                            if (((falling_part->flags) ^ 1) & 1) {
+                                FastVecScale(&scratch[0].q, falling_part->rot_rows[0], 2.2f);
+                                FastVecAdd(&scratch[0].q, &scratch[0].q, vars->wreck_part->position);
                                 arena_push_point_out(&scratch[0].q, 0.5f);
                                 SpawnExplosion(&scratch[0].q, 1, 0xA, 0xA, 0xA, 0xA, 0x14, 0, 0.9f, 20.0f, 0, 0, 0, 0);
                                 PlayMobySound(g_space_ship_sound_a, 0, moby);
                                 exploded_part = vars->wreck_part;
-                                (*(u16 *)((s8 *)exploded_part + 0x34)) = (u16) ((*(u16 *)((s8 *)exploded_part + 0x34)) | 0x41);
+                                (exploded_part->flags) = (u16) ((exploded_part->flags) | 0x41);
                             }
                         }
                     } else {
@@ -668,7 +669,7 @@ void space_ship_update_us2(Moby *moby) {
                     qzero_nc(&scratch[7].q);
                     mat_get_euler_angles(&workspace.pair.second, &scratch[0].q);
                     ship_position = moby->position;
-                    SetCamera5Pose(g_camera_l22_position, &scratch[0].q, 1, 0, 0);
+                    SetCamera5Pose(g_camera_position_l22, &scratch[0].q, 1, 0, 0);
                     orbit_update(moby, 0xE, 0, 4, 3, 0.6f);
                     vars->move.max_speed = 0.01f;
                     FastVecSub(&scratch[7].q, vars->last_position, ship_position);
@@ -693,8 +694,8 @@ void space_ship_update_us2(Moby *moby) {
                     scratch[3].q = (*(VecQuad *)((s8 *)g_space_ship_scratch_vectors + 0x20));
                     qzero_nc(&scratch[4].q);
                     mat_get_euler_angles(&workspace.shifted.basis, &workspace.shifted.rotation);
-                    SetCamera5Pose(g_camera_l22_position, &scratch[0].q, 1, 0, 0);
-                    FastVecSub(&scratch[0].q, moby->position, g_camera_l22_position);
+                    SetCamera5Pose(g_camera_position_l22, &scratch[0].q, 1, 0, 0);
+                    FastVecSub(&scratch[0].q, moby->position, g_camera_position_l22);
                     vec_scale_to_length(&scratch[0].q, &scratch[0].q, 1.0f);
                     scratch[2].q = (*(VecQuad *)moby->rot_rows[2]);
                     qzero_nc(&scratch[3].q);
@@ -710,27 +711,27 @@ void space_ship_update_us2(Moby *moby) {
                     scratch[6].b[9] = 1;
 
                     scratch[6].h[5] = g_hero.moby->oclass;
-                    coll_sweep_from_object((s32) moby, (s32) g_camera_l22_position, 0x90000, 10.0f, 100.0f, 0.0f, 0, 1, 0);
-                    probe_axis_a = g_camera_l22_position + 0x240;
-                    CollLine(g_camera_l22_position, vars->child + 0x10, 0x10, 0, &workspace.collision.query);
-                    probe_axis_b = g_camera_l22_position + 0x250;
+                    coll_sweep_from_object((s32) moby, (s32) g_camera_position_l22, 0x90000, 10.0f, 100.0f, 0.0f, 0, 1, 0);
+                    probe_axis_a = g_camera_position_l22 + 0x240;
+                    CollLine(g_camera_position_l22, vars->child->position, 0x10, 0, &workspace.collision.query);
+                    probe_axis_b = g_camera_position_l22 + 0x250;
                     FastVecScale(&hero_probe_start, ((s32)g_hero.moby) + 0xE0, 4.0f);
                     FastVecAdd(&hero_probe_start, &hero_probe_start, g_hero.motion.pos);
-                    CollLine(&hero_probe_start, vars->child + 0x10, 0x10, 0, &workspace.collision.query);
+                    CollLine(&hero_probe_start, vars->child->position, 0x10, 0, &workspace.collision.query);
                     side_offset = g_space_ship_scale * 6.875f;
                     negative_side_offset = -side_offset;
                     FastVecScale(&side_probe_start, probe_axis_a, side_offset);
-                    FastVecAdd(&side_probe_start, &side_probe_start, g_camera_l22_position);
-                    CollLine(&side_probe_start, vars->child + 0x10, 0x10, 0, &workspace.collision.query);
+                    FastVecAdd(&side_probe_start, &side_probe_start, g_camera_position_l22);
+                    CollLine(&side_probe_start, vars->child->position, 0x10, 0, &workspace.collision.query);
                     FastVecScale(&side_probe_start, probe_axis_a, negative_side_offset);
-                    FastVecAdd(&side_probe_start, &side_probe_start, g_camera_l22_position);
-                    CollLine(&side_probe_start, vars->child + 0x10, 0x10, 0, &workspace.collision.query);
+                    FastVecAdd(&side_probe_start, &side_probe_start, g_camera_position_l22);
+                    CollLine(&side_probe_start, vars->child->position, 0x10, 0, &workspace.collision.query);
                     FastVecScale(&side_probe_start, probe_axis_b, side_offset);
-                    FastVecAdd(&side_probe_start, &side_probe_start, g_camera_l22_position);
-                    CollLine(&side_probe_start, vars->child + 0x10, 0x10, 0, &workspace.collision.query);
+                    FastVecAdd(&side_probe_start, &side_probe_start, g_camera_position_l22);
+                    CollLine(&side_probe_start, vars->child->position, 0x10, 0, &workspace.collision.query);
                     FastVecScale(&side_probe_start, probe_axis_b, negative_side_offset);
-                    FastVecAdd(&side_probe_start, &side_probe_start, g_camera_l22_position);
-                    CollLine(&side_probe_start, vars->child + 0x10, 0x10, 0, &workspace.collision.query);
+                    FastVecAdd(&side_probe_start, &side_probe_start, g_camera_position_l22);
+                    CollLine(&side_probe_start, vars->child->position, 0x10, 0, &workspace.collision.query);
                 } else {
                     FadeToBlack(1);
                 }
@@ -769,15 +770,15 @@ block_183:
                 break;
             case 19:
                 firing_part = vars->child;
-                if ((*(u8 *)((s8 *)firing_part + 0x43)) == 3) {
-                    if (((*(u8 *)((s8 *)firing_part + 0x60)) & 2) && (((*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) == 0) || (vars->flt > 70.0f))) {
+                if ((firing_part->next_seq) == 3) {
+                    if (((firing_part->anim_flags) & 2) && ((g_space_ship_ammo->ammo == 0) || (vars->flt > 70.0f))) {
                         orbit_update(moby, 0xB, (s32) moby_get_anim_value(moby), 4, 2, 1.0f);
                     } else if ((moby_get_anim_value((void *) vars->child) >= 4.0f) && (vars->last_child_anim < 4.0f)) {
                         space_ship_run_attached_part_effect(moby, 1, (s32)g_hero.moby, 0, 0);
                     } else if ((moby_get_anim_value((void *) vars->child) >= 2.0f) && (vars->last_child_anim < 2.0f)) {
                         space_ship_run_attached_part_effect(moby, 2, (s32)g_hero.moby, 0, 0);
                     }
-                } else if ((vars->flt < 70.0f) && ((*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) != 0) && (vars->has_landed == 0)) {
+                } else if ((vars->flt < 70.0f) && (g_space_ship_ammo->ammo != 0) && (vars->has_landed == 0)) {
                     orbit_update(moby, 3, 0, 4, 2, 1.0f);
                     anim_start_blended(vars->wreck_part, 7, 0, 4);
                 }
@@ -791,9 +792,9 @@ block_183:
                     vec_scale_to_length(&scratch[0].q, &scratch[0].q, 1.0f);
                     if ((FastVecDot(moby->rot_rows, &scratch[0].q) < -0.5f) && (FastVecLength(&scratch[0].q) < 10.0f)) {
                         moby_set_state(moby, 0x21, 9);
-                        if ((*(s32 *)((s8 *)g_space_ship_pickup_slots + 0xC)) != 0) {
+                        if (g_space_ship_ammo->second_ammo != 0) {
                             vars->reload_attack_mode = 3;
-                        } else if ((*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) != 0) {
+                        } else if (g_space_ship_ammo->ammo != 0) {
                             vars->reload_attack_mode = 3;
                         } else {
                             vars->reload_attack_mode = 2;
@@ -814,10 +815,10 @@ block_183:
                     } else {
                         stat_restore_random(moby);
                         if ((((f32) ((s32) (g_space_ship_max_health * 2) / 3) <= vars->info.health) || (vars->info.health <= (f32) ((s32) g_space_ship_max_health / 6))
-                                || ((math_random_int_below(2) == 0) && (((*(s32 *)((s8 *)g_space_ship_pickup_slots + 0xC)) != 0) || ((*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) != 0))))
+                                || ((math_random_int_below(2) == 0) && ((g_space_ship_ammo->second_ammo != 0) || (g_space_ship_ammo->ammo != 0))))
                             && ((vars->has_landed == 0) || (vars->hurt_stage != 2))) {
                             if (((f32) ((s32) g_space_ship_max_health / 6) < vars->info.health)
-                                    && (((*(s32 *)((s8 *)g_space_ship_pickup_slots + 0xC)) != 0) || ((*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) != 0))
+                                    && ((g_space_ship_ammo->second_ammo != 0) || (g_space_ship_ammo->ammo != 0))
                                     && (math_random_int_below(5) == 0)) {
                                 moby_set_state(moby, 0x1D, 3);
                             } else {
@@ -979,21 +980,21 @@ block_183:
                     anim_start_blended(vars->wreck_part, 1, 0, 4);
                     vars->attack_delay = math_random_int_range(0x78, 0xF0);
                     vars->turn_delay = 0;
-                } else if ((*(u8 *)((s8 *)vars->wreck_part + 0x60)) & 2) {
+                } else if ((vars->wreck_part->anim_flags) & 2) {
                     if (math_random_int_below(4) == 0) {
                         anim_start_blended(vars->wreck_part, 7, 0, 4);
                     } else {
                         anim_start_blended(vars->wreck_part, 1, 0, 4);
                     }
                 }
-                if ((vars->attack_delay <= 0) || ((*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) == 0) || (vars->path_is_clear == 0)
+                if ((vars->attack_delay <= 0) || (g_space_ship_ammo->ammo == 0) || (vars->path_is_clear == 0)
                     || ((hero_distance_firing = vars->flt) > 60.0f)
-                    || ((timed_part = vars->child, ((*(u8 *)((s8 *)timed_part + 0x60)) & 2)) && (hero_distance_firing < g_space_ship_threshold))) {
+                    || ((timed_part = vars->child, ((timed_part->anim_flags) & 2)) && (hero_distance_firing < g_space_ship_threshold))) {
                     moby_set_state(moby, 5, 0);
-                } else if ((*(u8 *)((s8 *)timed_part + 0x60)) & 2) {
+                } else if ((timed_part->anim_flags) & 2) {
                     vars->turn_delay = 0;
-                } else if ((*(u8 *)((s8 *)timed_part + 0x43)) == 3) {
-                    if ((moby_get_anim_value((void *) timed_part) >= 4.0f) && (vars->last_child_anim < 4.0f)) {
+                } else if ((timed_part->next_seq) == 3) {
+                    if ((moby_get_anim_value(timed_part) >= 4.0f) && (vars->last_child_anim < 4.0f)) {
                         space_ship_run_attached_part_effect(moby, 1, (s32)g_hero.moby, 0, 0);
                     } else if ((moby_get_anim_value((void *) vars->child) >= 2.0f) && (vars->last_child_anim < 2.0f)) {
                         space_ship_run_attached_part_effect(moby, 2, (s32)g_hero.moby, 0, 0);
@@ -1018,13 +1019,13 @@ block_183:
                         WalkPathUpdate(moby);
                     }
                 } else if (move_anim == 0xB) {
-                    if (((*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) >= vars->ammo_needed) && (vars->flt > 32.0f)) {
+                    if ((g_space_ship_ammo->ammo >= vars->ammo_needed) && (vars->flt > 32.0f)) {
                         orbit_update(moby, 0, 0, 4, 1, 1.0f);
                     } else {
                         WalkPathUpdate(moby);
                     }
                 } else {
-                    if ((*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) < vars->ammo_needed) {
+                    if (g_space_ship_ammo->ammo < vars->ammo_needed) {
                         orbit_update(moby, 0xB, 0, 4, 1, 1.0f);
                         ((VecQuad *)vars->lane_target) = &g_hero.motion;
                         vars->ammo_needed = 0x3E8;
@@ -1059,7 +1060,7 @@ block_183:
                 moby_set_state(moby, 0x22, 5);
                 vars->range_side = 0;
                 if (vars->reload_attack_mode == 3) {
-                    if ((*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) == 0) {
+                    if (g_space_ship_ammo->ammo == 0) {
                         vars->reload_attack_mode = 0;
                     } else {
                         vars->reload_attack_mode = 1;
@@ -1091,17 +1092,17 @@ block_183:
                 if ((vars->attack_delay <= 0) || (vars->path_is_clear == 0) || (vars->is_leaving != 0)
                     || ((vars->has_landed != 0) && (vars->hurt_stage == 2))
                     || ((attack_mode_raw = (u16) vars->reload_attack_mode, (vars->reload_attack_mode == 1))
-                        && (((*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) == 0) || ((u16) moby->state_time >= 0x79)))) {
+                        && ((g_space_ship_ammo->ammo == 0) || ((u16) moby->state_time >= 0x79)))) {
                     ship_up = moby->rot_rows[2];
                     moby_set_state(moby, 0x24, 5);
                     orbit_update(moby, 2, 0, 4, 2, 1.0f);
                     vars->approach_speed = 0.0f;
                 } else {
                             attack_part = vars->child;
-                            if ((*(u8 *)((s8 *)attack_part + 0x60)) & 2) {
+                            if ((attack_part->anim_flags) & 2) {
                                 attack_mode_now = (s16) attack_mode_raw;
                                 if (attack_mode_now == 0) {
-                                    if ((*(s32 *)((s8 *)g_space_ship_pickup_slots + 0xC)) == 0) {
+                                    if (g_space_ship_ammo->second_ammo == 0) {
                                         ship_up = moby->rot_rows[2];
                                         moby_set_state(moby, 0x24, 5);
                                         orbit_update(moby, 6, 0, 4, 3, 1.0f);
@@ -1124,9 +1125,9 @@ block_183:
                                     }
                                 }
                             } else {
-                                attack_part_anim = (*(u8 *)((s8 *)attack_part + 0x43));
+                                attack_part_anim = (attack_part->next_seq);
                                 if (attack_part_anim == 3) {
-                                    if ((moby_get_anim_value((void *) attack_part) >= 4.0f) && (vars->last_child_anim < 4.0f)) {
+                                    if ((moby_get_anim_value(attack_part) >= 4.0f) && (vars->last_child_anim < 4.0f)) {
                                         space_ship_run_attached_part_effect(moby, 1, (s32)g_hero.moby, 0, 0);
                                         ship_up = moby->rot_rows[2];
                                     } else {
@@ -1136,9 +1137,9 @@ block_183:
                                         }
                                     }
                                 } else if (attack_part_anim == 14) {
-                                    if ((moby_get_anim_value((void *) attack_part) > 22.0f) && (moby_get_anim_value((void *) vars->child) < 55.0f)) {
+                                    if ((moby_get_anim_value(attack_part) > 22.0f) && (moby_get_anim_value((void *) vars->child) < 55.0f)) {
                                         ship_up = moby->rot_rows[2];
-                                        (*(f32 *)((s8 *)((vars->child)) + 0x48)) = 1.0f;
+                                        (vars->child->anim_speed) = 1.0f;
                                     } else {
                                         ship_up = moby->rot_rows[2];
                                         if (moby_get_anim_value((void *) vars->child) >= 10.0f) {
@@ -1150,7 +1151,7 @@ block_183:
                                             FastVecAdd(&scratch[1].q, &scratch[1].q, moby->rot_rows);
                                             FastVecAdd(d, d, &scratch[1].q);
                                             keyed_object_place(moby, d, 0);
-                                            (*(f32 *)((s8 *)((vars->child)) + 0x48)) = 0.35f;
+                                            (vars->child->anim_speed) = 0.35f;
                                             }
                                         }
                                     }
@@ -1163,9 +1164,9 @@ block_183:
                                             orbit_update(moby, 3, 0, 4, 2, 1.0f);
                                             anim_start_blended(vars->wreck_part, 5, 0, 4);
                                         } else if (reload_attack_mode == 0) {
-                                            special_count = (*(s32 *)((s8 *)g_space_ship_pickup_slots + 0xC));
+                                            special_count = g_space_ship_ammo->second_ammo;
                                             if (special_count > 0) {
-                                                (*(s32 *)((s8 *)g_space_ship_pickup_slots + 0xC)) = (s32) (special_count - 1);
+                                                g_space_ship_ammo->second_ammo = (s32) (special_count - 1);
                                             }
                                             orbit_update(moby, 0xE, 0, 4, 2, 1.0f);
                                             anim_start_blended(vars->wreck_part, 5, 0, 4);
@@ -1305,7 +1306,7 @@ block_183:
                     if ((vars->facing_hero != 0) && (vars->path_is_clear != 0)) {
                         hero_distance_attacking = vars->flt;
                         if (hero_distance_attacking < g_space_ship_threshold) {
-                            if ((math_random_int_below(5) == 0) && ((*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) != 0)) {
+                            if ((math_random_int_below(5) == 0) && (g_space_ship_ammo->ammo != 0)) {
                                 moby_set_state(moby, 0x21, 5);
                                 vars->reload_attack_mode = 3;
                             } else {
@@ -1314,9 +1315,9 @@ block_183:
                             }
                         } else if (hero_distance_attacking < 33.0f) {
                             use_special_attack = 0;
-                            use_gun_attack = (*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) != 0;
+                            use_gun_attack = g_space_ship_ammo->ammo != 0;
                             if (vars->hurt_stage > 0) {
-                                use_special_attack = (*(s32 *)((s8 *)g_space_ship_pickup_slots + 0xC)) != 0;
+                                use_special_attack = g_space_ship_ammo->second_ammo != 0;
                             }
                             if ((use_gun_attack != 0) && (use_special_attack != 0)) {
                                 if (math_random_int_below(2) != 0) {
@@ -1326,9 +1327,9 @@ block_183:
                                 }
                             }
                             if (use_gun_attack != 0) {
-                                gun_count = (*(s32 *)((s8 *)g_space_ship_pickup_slots + 8));
+                                gun_count = g_space_ship_ammo->ammo;
                                 if (gun_count >= 0x32) {
-                                    vars->ammo_needed = (s16) ((u16) (*(s32 *)((s8 *)g_space_ship_pickup_slots + 8)) - math_random_int_below(0x23));
+                                    vars->ammo_needed = (s16) ((u16) g_space_ship_ammo->ammo - math_random_int_below(0x23));
                                 } else {
                                     if (gun_count >= 3) {
                                         vars->ammo_needed = (s16) math_random_int_below(gun_count / 2);
@@ -1434,27 +1435,27 @@ block_183:
             if (vars->attack_kind == 3) {
             if ((list_has_key((s32) moby, (s32) vars->previous_lane) != 0) && ((u32) (moby->next_seq - 0xB) < 2)) {
                 tracking_part = vars->child;
-                tracking_part_anim = (*(u8 *)((s8 *)tracking_part + 0x43));
+                tracking_part_anim = (tracking_part->next_seq);
                 switch (tracking_part_anim) {
                 case 0xA:
-                    if ((moby_get_anim_value((void *) tracking_part) > 7.0f) && (moby_get_anim_value((void *) vars->child) < 12.0f)) {
+                    if ((moby_get_anim_value(tracking_part) > 7.0f) && (moby_get_anim_value((void *) vars->child) < 12.0f)) {
                         moby->collision = 0;
                         coll_test_hit_at_bone((void *) vars->child, 3, 4.0f, 50.0f, 0x8B0000, 0.0f, 0, 2, 0);
                         moby->collision = (s32) moby->pclass->collision;
                     }
-                    if ((*(u8 *)((s8 *)((vars->child)) + 0x60)) & 2) {
+                    if ((vars->child->anim_flags) & 2) {
                         vars->was_hit = 0;
                         orbit_update(moby, 9, 0, 4, 2, 1.0f);
                         vars->was_hit = 1;
                     }
                     break;
                 case 9:
-                    if ((moby_get_anim_value((void *) tracking_part) > 7.0f) && (moby_get_anim_value((void *) vars->child) < 12.0f)) {
+                    if ((moby_get_anim_value(tracking_part) > 7.0f) && (moby_get_anim_value((void *) vars->child) < 12.0f)) {
                         moby->collision = 0;
                         coll_test_hit_at_bone((void *) vars->child, 4, 4.0f, 50.0f, 0x8B0000, 0.0f, 0, 2, 0);
                         moby->collision = (s32) moby->pclass->collision;
                     }
-                    if ((*(u8 *)((s8 *)((vars->child)) + 0x60)) & 2) {
+                    if ((vars->child->anim_flags) & 2) {
                         vars->was_hit = 0;
                         orbit_update(moby, 0xA, 0, 4, 2, 1.0f);
                         vars->was_hit = 1;
@@ -1467,7 +1468,7 @@ block_183:
                     break;
                 }
                 vars->has_child_hit = 1;
-            } else if ((vars->has_child_hit != 0) && ((*(u8 *)((s8 *)((vars->child)) + 0x60)) & 2)) {
+            } else if ((vars->has_child_hit != 0) && ((vars->child->anim_flags) & 2)) {
                 vars->has_child_hit = 0;
                 vars->was_hit = 0;
                 anim_frame = moby_get_anim_value(moby);

@@ -3,10 +3,10 @@
 #include "structs/pad.h"
 #include "game/gameplay.h"
 
-extern void ref_PAL_L00_0034EC80_00(int);
+extern int ui_update_progressive_scan_screen_l00_pal(int);
 
 /* Handles menu input: reports the pause-menu value when the pending bit is set, otherwise reports 1 for a confirm or cancel button, or passes the flags on to a level module handler. */
-int level_l00_menu_input_update_pal(void) {
+int level_menu_input_update_l00_pal(void) {
     int result = 0;
     int flags = g_pad_state.pressed_unmasked;
     if (flags & PAD_TRIANGLE) {
@@ -15,18 +15,18 @@ int level_l00_menu_input_update_pal(void) {
     if (flags & 0x900)
         result = 1;
     else
-        ref_PAL_L00_0034EC80_00(flags);
+        ui_update_progressive_scan_screen_l00_pal(flags);
     return result;
 }
 
 extern void SetupGifPaging(long);
-extern void level_l00_call_module_handler_pal(void);
+extern void ui_draw_progressive_scan_screen_l00_pal(void);
 
 /* Brackets a level module handler call with GIF paging setup and flush, then returns zero. */
-int level_l00_paging_call_handler_pal(void)
+int level_paging_call_handler_l00_pal(void)
 {
   SetupGifPaging(0);
-  level_l00_call_module_handler_pal();
+  ui_draw_progressive_scan_screen_l00_pal();
   DoGifPaging();
   return 0;
 }

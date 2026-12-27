@@ -12,7 +12,7 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "structs/checkpoint.h"
-extern CheckpointState g_level_l02_checkpoint;
+extern CheckpointState g_level_checkpoint_l02;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index[] __attribute__((sda));
 extern int currentLevel_gp SDATA(D_001A79F0);
@@ -31,7 +31,6 @@ extern int g_pickup_color_a_abs[] __asm__("D_L02_001B0780") __attribute__((sda))
 extern int g_pickup_color_b SDATA(D_L02_001B0788);
 extern int g_pickup_color_b_abs[] __asm__("D_L02_001B0788") __attribute__((sda));
 extern int g_level_frame_count_l02[] __attribute__((sda));
-extern void DrawPulsingRingEffect(void *);
 extern void *part_spawn_hero_relative(void *,void *,int,float,int,int,int);
 typedef struct {
     int other, first, second; char pad0[8]; int auxiliary;
@@ -56,7 +55,7 @@ void progress_pickup_update(Moby *obj)
     case 0:
         d->f38=0; d->f3c=0; d->count=0;
         index=(unsigned short)obj->uid;
-        if(g_level_l02_checkpoint.mobys.gone[(short)index] ||
+        if(g_level_checkpoint_l02.mobys.gone[(short)index] ||
            ((initialPacked=g_moby_nibble_table[((short)index>>1)+(g_current_map_index[0]<<10)]),
             (index&1) ? ((initialPacked>>4)&7) : (initialPacked&7))) {
             moby_set_flag_bit((g_moby_pool_start_l02[0]+d->first),1);

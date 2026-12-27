@@ -20,7 +20,6 @@
  * never reads them, so this caller declares the arguments it really passes. */
 extern int snivelak_boss_update(void *);
 extern void SetDeathBits_us2(void *, int, int);
-extern void moby_fade_out_update(void *);
 extern void *part_create_flash(void *, int, int, int, int, int, int, int, float, int, int);
 extern int path_follow_points(void *, void *, float, float);
 extern float math_approach_target_with_direction_mode(float *, float *, float, float, float, float, int);
@@ -72,7 +71,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
                 if (!state->second_part_lost || state->third_part_lost)
                     if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
             }
-        } else if (state->has_timer && FastDecTimer((short *)&state->timer)) {
+        } else if (state->has_timer && FastDecTimer(&state->timer)) {
             moby_set_state(moby, 2, 1);
             state->has_timer = 0;
             if (state->call_delay < 300)
@@ -205,7 +204,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         } else if ((u8 *)g_collision_hit_l16.moby && ((u8 *)g_collision_hit_l16.moby == g_hero.moby ||
-                   *(short *)((u8 *)g_collision_hit_l16.moby + 0xaa) != 0xebb)) {
+                   g_collision_hit_l16.moby->oclass != 0xebb)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         }
         moby_transform_joint_to_world(moby, 3, position);
@@ -214,7 +213,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         } else if ((u8 *)g_collision_hit_l16.moby && ((u8 *)g_collision_hit_l16.moby == g_hero.moby ||
-                   *(short *)((u8 *)g_collision_hit_l16.moby + 0xaa) != 0xebb)) {
+                   g_collision_hit_l16.moby->oclass != 0xebb)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         }
         break;
@@ -238,7 +237,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         } else if ((u8 *)g_collision_hit_l16.moby && ((u8 *)g_collision_hit_l16.moby == g_hero.moby ||
-                   *(short *)((u8 *)g_collision_hit_l16.moby + 0xaa) != 0xebb)) {
+                   g_collision_hit_l16.moby->oclass != 0xebb)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         }
         moby_transform_joint_to_world(moby, 3, position);
@@ -247,7 +246,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         } else if ((u8 *)g_collision_hit_l16.moby && ((u8 *)g_collision_hit_l16.moby == g_hero.moby ||
-                   *(short *)((u8 *)g_collision_hit_l16.moby + 0xaa) != 0xebb)) {
+                   g_collision_hit_l16.moby->oclass != 0xebb)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         }
         break;
@@ -278,7 +277,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         } else if ((u8 *)g_collision_hit_l16.moby && ((u8 *)g_collision_hit_l16.moby == g_hero.moby ||
-                   *(short *)((u8 *)g_collision_hit_l16.moby + 0xaa) != 0xebb)) {
+                   g_collision_hit_l16.moby->oclass != 0xebb)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         }
         moby_transform_joint_to_world(moby, 3, position);
@@ -287,7 +286,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         } else if ((u8 *)g_collision_hit_l16.moby && ((u8 *)g_collision_hit_l16.moby == g_hero.moby ||
-                   *(short *)((u8 *)g_collision_hit_l16.moby + 0xaa) != 0xebb)) {
+                   g_collision_hit_l16.moby->oclass != 0xebb)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         }
         break;

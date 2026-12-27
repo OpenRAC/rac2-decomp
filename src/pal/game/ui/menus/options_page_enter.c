@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/menu_item.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/ui_pal.h"
@@ -26,7 +27,7 @@ int options_page_enter_pal(void)
     return 0;
 }
 
-/* planets_map_update_pal, the PAL copy of input_l00_update_return_zero: the same C, calling PAL's resident_popup_update_position. */
+/* planets_map_update_pal, the PAL copy of input_update_return_zero_l00: the same C, calling PAL's resident_popup_update_position. */
 extern int resident_popup_update_position(int);
 
 int planets_map_update_pal(void)
@@ -35,12 +36,9 @@ int planets_map_update_pal(void)
     return 0;
 }
 
-extern int resident_popup_update_position_alt(int);
-extern int resident_popup_update_position_alt(int);
-
 /* Passes the current pad buttons to the page button handler (PAL). */
 int load_prompts_update_pal(void) {
-    resident_popup_update_position_alt(g_pad_state.pressed_unmasked);
+    ui_update_popup(g_pad_state.pressed_unmasked);
     return 0;
 }
 
@@ -67,7 +65,6 @@ int menu_page_draw_list_pal(void)
 }
 
 extern UiState *g_ui[] __attribute__((sda));
-extern void menu_set_value(char *, int);
 extern void small_list_menu_set_rows_pal(char *, char *);
 extern char g_title_rows[];
 
@@ -92,7 +89,6 @@ int menu_page_draw_list_second_pal(void)
   return 0;
 }
 
-extern void list_menu_set_enabled(char *, int);
 extern void list_menu_set_record_table_pal(char *, char *);
 
 extern char g_ui_object_data[];
@@ -112,13 +108,12 @@ void SetupGifPaging(long);
 void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
-extern void resident_popup_draw_alt(void);
 
 /* Draws a menu page between the start and end of screen drawing (PAL). */
 long long card_prompts_draw_pal(void)
 {
     SetupGifPaging(0);
-    resident_popup_draw_alt();
+    ui_draw_popup();
     DoGifPaging();
     return 0;
 }
@@ -174,12 +169,10 @@ finish:
     return result;
 }
 
-extern void resident_small_list_menu_draw_rows_alt(void);
-
 /* Draws a menu page between the start and end of screen drawing (PAL). */
 int title_page_draw_pal(void) {
     SetupGifPaging(0);
-    resident_small_list_menu_draw_rows_alt();
+    ui_draw_small_list_menu();
     DoGifPaging();
     return 0;
 }
@@ -187,16 +180,15 @@ int title_page_draw_pal(void) {
 extern int menu_process_request_pal(int, int, int *);
 
 /* Processes a menu request with a throwaway result slot (PAL). */
-int menu_send_request_pal(int type, int value) {
+int menu_send_request_pal(int first, int second) {
     int result[4];
     result[0] = 0;
-    return menu_process_request_pal(type, value, result);
+    return menu_process_request_pal(first, second, result);
 }
 
 extern int g_save_menu_flags __attribute__((sda));
 extern char g_language __attribute__((sda));
 extern int g_map_targets[];
-extern void menu_clear_confirm_pending(void);
 
 /* Handles a request by type (0 and 1 do nothing): the others set a state code and its parameters in
    the block at g_menu_system, change the flags of g_save_menu_flags or call the helpers. Types 6 to 11 store 0
@@ -298,12 +290,12 @@ int menu_process_request_pal(int type, int value, int *result)
 }
 
 /* Processes the request stored in the selected row of a menu object (PAL). */
-int menu_process_selected_row_request_pal(char *object, int arg, int *result)
+int menu_process_selected_row_request_pal(MenuList *object, int arg, int *result)
 {
     typedef struct { int first, value, third; } Row;
-    Row *rows = *(Row **)(object + 0x34);
-    int index = *(int *)(object + 0x40);
-    return menu_process_request_pal(arg, rows[index].value, result);
+    Row *rows = object->items;
+    int index = object->selected;
+    return menu_process_request_pal(arg, *(int *)((u8 *)rows + 0x4 + (index) * 12), result);
 }
 
 /* Processes the request stored in a menu entry (PAL). */

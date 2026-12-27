@@ -7,6 +7,7 @@
 #include "game/render.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw2Vars {
@@ -22,7 +23,6 @@ typedef struct GfxDraw2Vars {
 
 extern int g_sheepinator_record_count __attribute__((sda));
 extern int g_sheepinator_slot_table[][4];
-extern void glow_ring_free_entries(void *);
 
 /* Cleans up when the object is removed: frees its effect slot and its sound, then deletes it. */
 void spark_destroy_moby_free_slot(Moby *object)
@@ -184,8 +184,6 @@ int group_pass_lead_token(Moby *self)
 }
 
 extern int g_spark_slot_pool;
-extern void gfx_draw_lightning_bolt_ribbon(char *, char *);
-extern void gfx_draw_glow_sprite(char *, unsigned int, float, char *, float, int, int);
 
 /* Updates every spark slot owned by this object and adds small glow sprites while they fly. */
 void spark_update_owned_slots(char *owner)

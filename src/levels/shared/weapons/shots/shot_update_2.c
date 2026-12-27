@@ -11,11 +11,10 @@ extern void gravity_get_up_direction(void *, void *, int);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_test_point(void *, int, float, void *);
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern void projectile_update_orientation(void *);
 
 /* Moves a shot, tests it against the level and its targets, and explodes it on contact or timeout. */
 /* This is the update of the shot moby of class 1502. */
-void shot_l16_update(Moby *m)
+void shot_update_l16(Moby *m)
 {
     float start[4], scratch[4], old[4];
     HitInfo probe;

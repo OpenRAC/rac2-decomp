@@ -19,14 +19,14 @@ extern char *SpawnExplosion(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, 
 /* Destroys a piece and its three linked parts, stops its sound, and makes an explosion. */
 void extermibot_destroy_piece_and_parts_pal(Moby *moby) {
     ExtermibotVars *vars;
-    s32 voice_slot;
+    s32 voiceSlot;
     vars = moby->pvars;
-    voice_slot = vars->voice_slot;
-    if (voice_slot != -1) {
-        u8 *record = g_data_block_base - 0x79A0 + voice_slot * 0x70;
-        if (*(u32 *)(record + 0x88) == (u32)moby) {
-            if (record[0x74] != 0) {
-                snd_stop_voice(voice_slot);
+    voiceSlot = vars->voice_slot;
+    if (voiceSlot != -1) {
+        u8 *voice = g_data_block_base - 0x79A0 + voiceSlot * 0x70;
+        if (*(u32 *)(voice + 0x88) == (u32)moby) {
+            if (voice[0x74] != 0) {
+                snd_stop_voice(voiceSlot);
             }
         }
     }
@@ -34,15 +34,15 @@ void extermibot_destroy_piece_and_parts_pal(Moby *moby) {
     SpawnExplosion(moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
     PlayMobySound(6, 0, moby);
     if ((u32)vars->target_7C0) {
-        DeleteMoby((void *)(u32)vars->target_7C0);
+        DeleteMoby(vars->target_7C0);
         vars->target_7C0 = 0;
     }
     if ((u32)vars->child_7C4) {
-        DeleteMoby((void *)(u32)vars->child_7C4);
+        DeleteMoby(vars->child_7C4);
         vars->child_7C4 = 0;
     }
     if ((u32)vars->child_7C8) {
-        DeleteMoby((void *)(u32)vars->child_7C8);
+        DeleteMoby(vars->child_7C8);
         vars->child_7C8 = 0;
     }
     DeleteMoby(moby);

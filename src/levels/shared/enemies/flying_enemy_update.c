@@ -15,7 +15,7 @@ extern float FastDiffRots(float, float);
 extern void euler_rotation_basis(void *, void *);
 extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
     float maximum);
-/* flying_l00_enemy_update (levels 00 and 07; 4,424 bytes): family F28, the same body as hovering_robot_update (boot),
+/* flying_enemy_update_l00 (levels 00 and 07; 4,424 bytes): family F28, the same body as hovering_robot_update (boot),
  * written from robot_update (src/game/enemies/robot_update.c).
  * g_current_game_mode_l00 (the mode word) is reached through the address macro (MACRO_ADDR): lui/lw in flow,
  * $gp in delay slots.  The part_spawn_joint_hit_effects table is an sda incomplete array.
@@ -24,25 +24,20 @@ extern float math_step_value_toward_target(void *value, void *velocity, float ta
  */
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "game/enemies.h"
 #include "pvars/robot.h"
 
 extern int g_current_game_mode_l00 MACRO_ADDR;
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
 extern char g_str_flying_enemy_debug[];
 
-extern int robot_init_check_health(char *);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
-extern void robot_spawn_death_debris(void *);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern void STUB_printf(const char *, ...);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern void part_spawn_joint_hit_effects(char *, void *, int, float);
-extern void robot_draw_joint_flash(char *);
-extern void robot_update_timers_limbs(char *);
-extern void robot_draw_glow_effects(char *);
 
 /* Per-frame update of a flying enemy. It idles, hovers and chases the player, takes hits, and crashes and explodes when its health runs out. */
-void flying_l00_enemy_update(Moby *self)
+void flying_enemy_update_l00(Moby *self)
 {
     float v[4] __attribute__((aligned(16)));
     float w[4] __attribute__((aligned(16)));

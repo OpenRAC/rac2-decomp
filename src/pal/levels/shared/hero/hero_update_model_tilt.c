@@ -10,8 +10,8 @@
 /* Updates the hero model for one special state. It tilts the model and copies a height value onto it, then moves the model by a small offset (PAL). */
 void hero_update_model_tilt_pal(void)
 {
-    float v[4];
-    float m[16];
+    float offset[4];
+    float matrix[16];
 
     if (g_hero.state.current == HERO_STATE_FREEZE_IN_WATER)
         moby_bob(g_hero.moby, &g_hero.bob_phase, &g_hero.bob_offset, 0.3f, 0.13962635f, -1.0f);
@@ -20,9 +20,9 @@ void hero_update_model_tilt_pal(void)
     if (g_hero.rail_switching != 0)
         return;
     g_hero.moby->rot[1] = g_hero.grind_roll;
-    *(VecQuad *)v = 0;
-    v[2] = 2.0f;
-    euler_to_matrix(m, g_hero.moby->rot);
-    transform_vector(v, v, m);
-    FastVecAdd(g_hero.moby->position, (&g_hero.motion), v);
+    *(VecQuad *)offset = 0;
+    offset[2] = 2.0f;
+    euler_to_matrix(matrix, g_hero.moby->rot);
+    transform_vector(offset, offset, matrix);
+    FastVecAdd(g_hero.moby->position, (&g_hero.motion), offset);
 }

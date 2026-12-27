@@ -10,7 +10,7 @@
 #include "structs/vector.h"
 #include "structs/usage_stat.h"
 
-extern CheckpointState g_level_l03_checkpoint;
+extern CheckpointState g_level_checkpoint_l03;
 /* endako_exploding_barrier_update_pal, the PAL copy of endako_exploding_barrier_update: the same C, where rename SpawnExplosion becomes SpawnExplosion_pal; rename ScatterObjectPieces becomes ScatterObjectPieces_pal. */
 #include "pvars/exploding_barrier.h"
 #include "structs/moby.h"
@@ -35,22 +35,22 @@ extern float g_barrier_piece_speeds[2] __attribute__((sda)), g_barrier_piece_spi
    2. States 2 and 3 spawn rows of three explosions at rising heights on a timer, then state 3 raises
    the counter (up to 7), sets subtitle row 60's key to 0xFFFF, scatters the object's pieces and removes it. The row
    pointer is set at the store so the table keeps its own lui/addiu base, as retail has it. */
-void endako_exploding_barrier_update_pal(Moby *moby)
+void endako_exploding_barrier_update_pal(Moby *obj)
 {
-    ExplodingBarrierVars *state = moby->pvars;
+    ExplodingBarrierVars *state = obj->pvars;
     u8 pos[16] __attribute__((aligned(16)));
     Impact *hit;
     Moby *other;
-    u16 *cursor;
+    u16 *p;
     int i, j, index, bits;
     u8 *counter;
     UsageStat *rows;
 
     if (!state) {
-        DeleteMoby(moby);
+        DeleteMoby(obj);
         return;
     }
-    switch (moby->state) {
+    switch (obj->state) {
     case 0: {
         int group;
 
@@ -60,74 +60,74 @@ void endako_exploding_barrier_update_pal(Moby *moby)
                     ((EntryGroup *)(g_barrel_entry_groups + group * 0x150))->entries[j] = 0;
             ((EntryGroup *)(g_barrel_entry_groups + group * 0x150))->active = 0;
         }
-        index = moby->uid;
-        if (g_level_l03_checkpoint.mobys.gone[index]) {
-            DeleteMoby(moby);
+        index = obj->uid;
+        if (g_level_checkpoint_l03.mobys.gone[index]) {
+            DeleteMoby(obj);
         } else {
             bits = g_moby_nibble_table[(index >> 1) + (g_current_map_index << 10)];
-            if ((u16)moby->uid & 1) {
-                if ((bits >> 4) & 7) DeleteMoby(moby);
-                else moby_set_state(moby, 1, -1);
+            if ((u16)obj->uid & 1) {
+                if ((bits >> 4) & 7) DeleteMoby(obj);
+                else moby_set_state(obj, 1, -1);
             } else {
-                if (bits & 7) DeleteMoby(moby);
-                else moby_set_state(moby, 1, -1);
+                if (bits & 7) DeleteMoby(obj);
+                else moby_set_state(obj, 1, -1);
             }
         }
         break;
     }
     case 1:
-        hit = moby_get_hit(moby, 0x10000, 0);
+        hit = moby_get_hit(obj, 0x10000, 0);
         if (hit && (other = hit->source) && other->oclass == MOBY_CLASS_EXPLOSIVE_CRATE_4 &&
-            moby->position[2] <= other->position[2] + 0.5f) {
-            for (cursor = g_moby_group_lists_l03[moby->group];
-                 moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l03 && cursor != 0 &&
-                 ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == g_moby_group_lists_l03[moby->group]); cursor++) {
-                other = &g_moby_pool_start_l03[*cursor & 0x7FFF];
+            obj->position[2] <= other->position[2] + 0.5f) {
+            for (p = g_moby_group_lists_l03[obj->group];
+                 obj->group != MOBY_NO_GROUP && obj->group <= g_moby_group_count_l03 && p != 0 &&
+                 ((p != 0 && (s16)p[-1] >= 0) || p == g_moby_group_lists_l03[obj->group]); p++) {
+                other = &g_moby_pool_start_l03[*p & 0x7FFF];
                 if (!other) break;
                 moby_set_state(other, 2, -1);
             }
         }
-        moby->hit_slot = MOBY_NO_HIT;
+        obj->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        if (flag_set_first_pending(moby)) {
+        if (flag_set_first_pending(obj)) {
             state->timer = 192;
             for (i = -1; i < 2; i++) {
-                vec_local_offset_to_world(moby, pos, (float)(i << 3), -6.0f, 5.0f);
+                vec_local_offset_to_world(obj, pos, (float)(i << 3), -6.0f, 5.0f);
                 SpawnExplosion_pal(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, 0, 0);
             }
             state->timer = 8;
         } else if (fast_dec_word_timer(&state->timer)) {
             for (i = -1; i < 2; i++) {
-                vec_local_offset_to_world(moby, pos, (float)(i << 3), -6.0f, 15.0f);
+                vec_local_offset_to_world(obj, pos, (float)(i << 3), -6.0f, 15.0f);
                 SpawnExplosion_pal(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, 0, 0);
             }
             state->timer = 8;
-            moby_set_state(moby, 3, -1);
+            moby_set_state(obj, 3, -1);
         }
         break;
     case 3:
         if (!fast_dec_word_timer(&state->timer)) break;
         for (i = -1; i < 2; i++) {
-            vec_local_offset_to_world(moby, pos, (float)(i << 3), -6.0f, 25.0f);
+            vec_local_offset_to_world(obj, pos, (float)(i << 3), -6.0f, 25.0f);
             SpawnExplosion_pal(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, i == 0, 0);
         }
-        if ((u16)moby->uid & 1) {
-            counter = g_moby_nibble_table + ((moby->uid >> 1) + (g_current_map_index << 10));
+        if ((u16)obj->uid & 1) {
+            counter = g_moby_nibble_table + ((obj->uid >> 1) + (g_current_map_index << 10));
             if (((*counter >> 4) & 7) != 7) *counter += 16;
         } else {
-            counter = g_moby_nibble_table + ((moby->uid >> 1) + (g_current_map_index << 10));
+            counter = g_moby_nibble_table + ((obj->uid >> 1) + (g_current_map_index << 10));
             if ((*counter & 7) != 7) *counter += 1;
         }
         rows = g_subtitle_history;
         rows[60].count = 0xFFFF;
         if (state->is_exploded)
-            ScatterObjectPieces_pal(moby, g_barrier_piece_lifetimes, g_barrier_piece_spin, g_barrier_piece_speeds,
+            ScatterObjectPieces_pal(obj, g_barrier_piece_lifetimes, g_barrier_piece_spin, g_barrier_piece_speeds,
                               0xFFFF, 0, -1, 1, 0xFFFF, 0xFF, fading_effect_update);
         else
-            ScatterObjectPieces_pal(moby, g_barrier_piece_lifetimes, g_barrier_piece_spin, g_barrier_piece_speeds,
+            ScatterObjectPieces_pal(obj, g_barrier_piece_lifetimes, g_barrier_piece_spin, g_barrier_piece_speeds,
                               0xFFFF, 0, -1, 1, 0xFFFF, 0xFF, 0);
-        DeleteMoby(moby);
+        DeleteMoby(obj);
         break;
     }
 }

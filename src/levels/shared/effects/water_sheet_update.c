@@ -9,7 +9,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
-#include "structs/level_floors.h"
+#include "game/particles.h"
 
 extern float g_frame_delta_scale;
 extern LevelChunks g_level_chunks_l09;
@@ -23,8 +23,6 @@ extern float g_water_sheet_v_speeds[] MACRO_ADDR;
 extern float g_water_sheet_z MACRO_ADDR;
 extern float g_water_sheet_base_z MACRO_ADDR;
 extern int g_level_frame_count_l09;
-
-extern void water_sheet_draw(void *);
 
 /* Per-frame update of the water sheet object: scrolls the water textures with the hero movement, bobs the water height with a wave, and queues the water draw. */
 void water_sheet_update(Moby *object)

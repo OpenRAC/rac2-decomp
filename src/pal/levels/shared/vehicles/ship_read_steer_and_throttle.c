@@ -24,37 +24,37 @@ extern unsigned int g_frame_counter MACRO_ADDR;
 extern UsageStat g_progress_statistics[];
 extern s32 g_ship_steer_hold_frames __attribute__((sda));
 extern s32 g_ship_steer_hold_counted __attribute__((sda));
-extern float ref_L00_00424F98_02 __attribute__((sda));
-extern float g_ship_throttle_divisor SDATA(ref_L00_00424F98_03);
+extern float g_cam_rotation_param __attribute__((sda));
+extern float g_ship_throttle_divisor SDATA(D_L00_001B14C4);
 
 /* The vehicle's steering and throttle inputs, with the stunt counter: holding the
    stick centred for a second counts one run and records the best time. */
-void ship_read_steer_and_throttle_pal(char *obj, float *x, float *y)
+void ship_read_steer_and_throttle_pal(char *vehicle, float *steerOut, float *throttle_out)
 {
-    Input *input = (Input *)(*(char **)(obj + 0x70) + 0x1C0);
-    unsigned int count;
+    Input *input = (Input *)(*(char **)(vehicle + 0x70) + 0x1C0);
+    unsigned int run_count;
     float stick_y;
 
     if (input->flags & 1) {
-        *x = 0.0f;
+        *steerOut = 0.0f;
     } else {
-        *x = g_pad_state.analog[RIGHT_X];
+        *steerOut = g_pad_state.analog[RIGHT_X];
         if (g_ship_steer_option == 0)
-            *x = -*x;
+            *steerOut = -*steerOut;
     }
-    if (*x == 0.0f) {
+    if (*steerOut == 0.0f) {
         g_ship_steer_hold_frames = 0;
         g_ship_steer_hold_counted = 0;
         if (input->steer != 0.0f)
-            *x = input->steer;
+            *steerOut = input->steer;
     } else {
-        input->steer_out = ref_L00_00424F98_02;
-        count = g_progress_statistics[8].count;
-        if ((unsigned short)count < 3) {
+        input->steer_out = g_cam_rotation_param;
+        run_count = g_progress_statistics[8].count;
+        if ((unsigned short)run_count < 3) {
             g_ship_steer_hold_frames++;
             if (g_ship_steer_hold_counted == 0 && g_ship_steer_hold_frames > 0x32) {
-                if ((unsigned short)count < 0xFFFF)
-                    g_progress_statistics[8].count = count + 1;
+                if ((unsigned short)run_count < 0xFFFF)
+                    g_progress_statistics[8].count = run_count + 1;
                 if (PAL_FRAMES(g_frame_counter) > g_progress_statistics[8].last_time)
                     g_progress_statistics[8].last_time = PAL_FRAMES(g_frame_counter);
                 g_ship_steer_hold_counted = 1;
@@ -63,17 +63,17 @@ void ship_read_steer_and_throttle_pal(char *obj, float *x, float *y)
         }
     }
     if (input->flags & 2) {
-        *y = 0.0f;
+        *throttle_out = 0.0f;
     } else {
         stick_y = g_pad_state.analog[RIGHT_Y];
-        *y = -stick_y;
+        *throttle_out = -stick_y;
         if (g_invert_aim_option == 0)
-            *y = stick_y;
-        if (*y != 0.0f)
+            *throttle_out = stick_y;
+        if (*throttle_out != 0.0f)
             return;
     }
     {
         float throttle = input->throttle;
-        *y = throttle / g_ship_throttle_divisor;
+        *throttle_out = throttle / g_ship_throttle_divisor;
     }
 }

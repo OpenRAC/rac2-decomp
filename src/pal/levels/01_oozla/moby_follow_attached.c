@@ -14,11 +14,11 @@ extern MobyEntry *g_moby_pool_start_l01 __attribute__((sda));
 extern LevelPath *g_paths_l01[] NOT_SDA;
 
 /* Pulls an object toward the platform or rider object its state points at, easing it each frame (PAL copy). */
-void moby_follow_attached_pal(void *arg, void *fallback) {
+void moby_follow_attached_pal(void *moby_arg, void *fallback) {
     f32 pos[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
     f32 matrix[16] __attribute__((aligned(16)));
-    Moby *obj = arg;
+    Moby *obj = moby_arg;
     MuckdwellerVars *state = obj->pvars;
     Moby *target;
     LevelPath *path;
@@ -51,9 +51,9 @@ void moby_follow_attached_pal(void *arg, void *fallback) {
         FastVecAdd(obj->position,obj->position,delta);
         if (obj->position[2]<pos[2]) obj->position[2]=pos[2]+0.001f;
     } else {
-        s32 path_index=state->move.area_path;
-        if(path_index!=-1) {
-            path=(unsigned char *)g_paths_l01[path_index];
+        s32 pathIndex=state->move.area_path;
+        if(pathIndex!=-1) {
+            path=(unsigned char *)g_paths_l01[pathIndex];
             if(path && !point_in_path_xy(obj->position,path->points,path->count)) qcopy(obj->position,fallback);
         }
         {

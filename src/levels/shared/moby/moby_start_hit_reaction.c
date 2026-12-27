@@ -7,11 +7,10 @@
 #include "game/animation.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "game/moby.h"
 
 /* Partial views of the reaction state and its owning object. */
 
-extern int moby_pick_random_matching(void *, int, int *, float *, float *, float *, float *,
-                         float *, float *, float *);
 extern int g_spherical_world_l05;
 extern int moby_steer_toward_nearby(void *, void *, void *, float, float, float);
 
@@ -34,10 +33,10 @@ int moby_start_hit_reaction(Moby *object, HitReaction *state, float *vector, int
     switch (reaction) {
     default:
     case 1:
-        *(u8 *)((u8 *)state + 7) = 255;
+        state->fade.color[0] = 255;
         break;
     case 2:
-        *(u8 *)((u8 *)state + 7) = 255;
+        state->fade.color[0] = 255;
         if (moby_pick_random_matching(object, 0, &index, &horizontal, &vertical, &duration, &delay, &a, &b, &scale))
             goto play;
         if (moby_pick_random_matching(object, 1, &index, &horizontal, &vertical, &duration, &delay, &a, &b, &scale))
@@ -53,7 +52,7 @@ int moby_start_hit_reaction(Moby *object, HitReaction *state, float *vector, int
         valid = 0;
         break;
     case 3:
-        *(u8 *)((u8 *)state + 7) = 255;
+        state->fade.color[0] = 255;
         if (moby_pick_random_matching(object, 1, &index, &horizontal, &vertical, &duration, &delay, &a, &b, &scale))
             goto play;
         if (moby_pick_random_matching(object, 0, &index, &horizontal, &vertical, &duration, &delay, &a, &b, &scale))
@@ -69,7 +68,7 @@ int moby_start_hit_reaction(Moby *object, HitReaction *state, float *vector, int
         valid = 0;
         break;
     case 6:
-        *(u8 *)((u8 *)state + 7) = 255;
+        state->fade.color[0] = 255;
         if (moby_pick_random_matching(object, 5, &index, &horizontal, &vertical, &duration, &delay, &a, &b, &scale)) {
             anim_start_blended(object, index, 0, 3);
         } else {
@@ -77,7 +76,7 @@ int moby_start_hit_reaction(Moby *object, HitReaction *state, float *vector, int
         }
         break;
     case 4:
-        *(u8 *)((u8 *)state + 7) = 255;
+        state->fade.color[0] = 255;
         state->flags |= 1;
         object->collision = 0;
         object->flags &= ~MOBY_IS_TARGET;
@@ -95,7 +94,7 @@ play:
         valid = 0;
         break;
     case 5:
-        *(u8 *)((u8 *)state + 7) = 255;
+        state->fade.color[0] = 255;
         state->flags |= 2;
         object->collision = 0;
         object->flags &= ~MOBY_IS_TARGET;

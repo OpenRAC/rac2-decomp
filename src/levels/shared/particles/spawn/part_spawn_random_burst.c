@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
@@ -32,7 +33,7 @@ extern Particle *part_create_orbiting_effect(void *center, float radius, float a
                                              float size_2, s16 life, s32 color, s32 picture, s32 adds);
 
 /* Spawns particles that circle a fixed point, with a random distance, speed and one of two looks for each. */
-void part_l18_spawn_random_burst(Moby *moby)
+void part_spawn_random_burst_l18(Moby *moby)
 {
     RandomBurstVars *vars = moby->pvars;
     s32 i;

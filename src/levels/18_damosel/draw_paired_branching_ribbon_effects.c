@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawPairedBranchingRibbonEffectsVars {
@@ -13,8 +14,7 @@ typedef struct DrawPairedBranchingRibbonEffectsVars {
     /* 0x806 */ u16 active;
 } DrawPairedBranchingRibbonEffectsVars;
 
-extern void curve_build_jittered_points_alt(void *, int, void *, float);
-extern void gfx_l18_draw_lightning_ribbon(void *, int, int, int, int, float, float);
+extern void gfx_draw_lightning_ribbon_l18(void *, int, int, int, int, float, float);
 /* EE register-bank argument order is unchanged by the FP interleaving. */
 
 /* The two records at state + 0x610/+0x6B0 share this layout. The updater
@@ -47,7 +47,7 @@ void DrawPairedBranchingRibbonEffects(Moby *obj) {
     size  =  strong ? math_random_float_range(0.02f, 0.12f) : math_random_float_range(0.02f, 0.07f);
     speed  =  strong ? math_random_float_range(2.0f, 6.0f) : math_random_float_range(2.0f, 3.0f);
     curve_build_jittered_points_alt(path, count, (u8 *)state + 0x610, width);
-    gfx_l18_draw_lightning_ribbon(path, count, life, 0x60FFFFFF, 0x30FF0000, size, speed);
+    gfx_draw_lightning_ribbon_l18(path, count, life, 0x60FFFFFF, 0x30FF0000, size, speed);
     if ((unsigned)(state->active - 2) < 2) {
         qcopy(control.endpoints[0], path[math_random_int_range(count - 6, count - 3)]);
         qcopy(control.endpoints[1], path[count - 2]);
@@ -58,13 +58,13 @@ void DrawPairedBranchingRibbonEffects(Moby *obj) {
         size = math_random_float_range(0.02f, 0.08f);
         speed = math_random_float_range(2.0f, 3.0f);
         curve_build_jittered_points_alt(branch, 6, &control, 0.05f);
-        gfx_l18_draw_lightning_ribbon(branch, 6, life, 0x60FF3030, 0x30FF0000, size, speed);
+        gfx_draw_lightning_ribbon_l18(branch, 6, life, 0x60FF3030, 0x30FF0000, size, speed);
     }
     life  =  strong ? math_random_int_range(48, 128) : math_random_int_range(48, 80);
     size  =  strong ? math_random_float_range(0.02f, 0.12f) : math_random_float_range(0.02f, 0.07f);
     speed  =  strong ? math_random_float_range(2.0f, 6.0f) : math_random_float_range(2.0f, 3.0f);
     curve_build_jittered_points_alt(path, count, (u8 *)state + 0x6B0, width);
-    gfx_l18_draw_lightning_ribbon(path, count, life, 0x60FFFFFF, 0x30FF0000, size, speed);
+    gfx_draw_lightning_ribbon_l18(path, count, life, 0x60FFFFFF, 0x30FF0000, size, speed);
     if ((unsigned)(state->active - 2) < 2) {
         qcopy(control.endpoints[0], path[math_random_int_range(count - 6, count - 3)]);
         qcopy(control.endpoints[1], path[count - 2]);
@@ -75,7 +75,7 @@ void DrawPairedBranchingRibbonEffects(Moby *obj) {
         size = math_random_float_range(0.02f, 0.08f);
         speed = math_random_float_range(2.0f, 3.0f);
         curve_build_jittered_points_alt(branch, 6, &control, 0.05f);
-        gfx_l18_draw_lightning_ribbon(branch, 6, life, 0x60FF3030, 0x30FF0000, size, speed);
+        gfx_draw_lightning_ribbon_l18(branch, 6, life, 0x60FF3030, 0x30FF0000, size, speed);
     }
     scale  =  state->unk_7E0 * 2.0f + 1.0f;
     moby_transform_joint_to_world(state->unk_7C8, 0, control.endpoints[0]);

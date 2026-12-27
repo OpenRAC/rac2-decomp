@@ -20,7 +20,7 @@ void entity_spawn_death_effects_b_pal(Moby *moby)
     float direction[4] __attribute__((aligned(16)));
     SiberiusShooterEntityVars *vars = moby->pvars;
     moby->collision = 0;
-    moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xefff;
+    moby->flags = (moby->flags | 0x41) & 0xefff;
     SetDeathBits_pal(moby, 0, 3);
     *(VecQuad *)position = 0;
     position[2] = 0.75f;
@@ -38,11 +38,11 @@ extern void *part_spawn_between_points_depth_push(char *, int, int, char *, int,
 /* Arm the object's mode ten and hand it to the shared launcher. */
 void entity_launch_member_b_pal(Moby *moby, int from_pos, int to_pos, int owner, int flag)
 {
-    int life;
+    int random_value;
 
     moby_set_state(moby, 8, -1);
     moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     moby->collision = moby->pclass->collision;
-    life = PAL_FRAMES(math_random_int_range(0x2D, 0x4B));
-    part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby->rot, life, owner, flag);
+    random_value = PAL_FRAMES(math_random_int_range(0x2D, 0x4B));
+    part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby->rot, random_value, owner, flag);
 }

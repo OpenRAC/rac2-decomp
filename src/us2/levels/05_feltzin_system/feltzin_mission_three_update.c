@@ -14,10 +14,10 @@ extern s32 g_level_frame_count_l05;
 extern Cuboid *g_spheres_l05;
 
 /* Feltzin mission three: spawns its targets on the first frame, then pays the reward when done. */
-void feltzin_mission_three_update_us2(u8 *actor) {
-    s32 n;
+void feltzin_mission_three_update_us2(u8 *moby) {
+    s32 remaining;
     s32 count;
-    u8 **p;
+    u8 **objects;
 
     if (g_feltzin_challenge_active == 0) {
         g_level_challenge_state_l05.pending = 0;
@@ -25,21 +25,21 @@ void feltzin_mission_three_update_us2(u8 *actor) {
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
-        p = level_get_object_list();
+        objects = level_get_object_list();
         count = level_get_saved_value();
         if (count > 0) {
-            n = count;
+            remaining = count;
             do {
-                if (*(s16 *)(*p + 0xAA) == 0xF73) {
-                    entry_spawn_list_objects_with_flag(*p, 1);
-                    moby_scatter_group_on_radius(*p, g_spheres_l05[g_level_challenge_state_l05.count].position, 64.0f);
-                    moby_set_group_random_push(*p, g_spheres_l05[g_level_challenge_state_l05.count].position, 64.0f);
+                if (*(s16 *)(*objects + 0xAA) == 0xF73) {
+                    entry_spawn_list_objects_with_flag(*objects, 1);
+                    moby_scatter_group_on_radius(*objects, g_spheres_l05[g_level_challenge_state_l05.count].position, 64.0f);
+                    moby_set_group_random_push(*objects, g_spheres_l05[g_level_challenge_state_l05.count].position, 64.0f);
                 }
-                n--;
-                p++;
-            } while (n);
+                remaining--;
+                objects++;
+            } while (remaining);
         }
     }
     if (g_level_challenge_state_l05.objectives == 0 && g_level_frame_count_l05 >= 6)
-        UpdateFeltzinMissionReward_us2(actor, 2);
+        UpdateFeltzinMissionReward_us2(moby, 2);
 }

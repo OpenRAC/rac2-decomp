@@ -4,6 +4,7 @@
 #include "game/ui.h"
 #include "game/save.h"
 #include "structs/vendor.h"
+#include "game/render.h"
 
 /* Partial model and class layouts measured from the item fields. */
 extern VendorState g_vendor_menu_state_l00;
@@ -21,7 +22,6 @@ extern int g_shop_price_third_x __attribute__((sda));
 extern int g_shop_price_third_y;
 extern float g_pal_aspect_scale_l00;
 extern int sprintf(char *, char *, ...);
-extern int text_measure_width_second_set(unsigned char *, int);
 
 /* Draws the upgrade name, its price and the player's current amount, each with a bolt icon, unless the upgrade is already owned. */
 void shop_draw_upgrade_price_lines(void) {

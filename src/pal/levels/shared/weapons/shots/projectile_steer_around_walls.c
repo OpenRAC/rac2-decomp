@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/collision.h"
 #include "pal_units.h"
 #include "vector_math.h"
@@ -13,18 +14,18 @@ typedef struct {
 } CollisionSteeringHit;
 
 /* Steers a projectile away from walls: probes ahead and below it and bends the heading and pitch away from what it finds. */
-void projectile_steer_around_walls_pal(char *object, float *heading, float *pitch)
+void projectile_steer_around_walls_pal(Moby *projectile, float *heading, float *pitch)
 {
     float probe[4] __attribute__((aligned(16)));
     float vector[4] __attribute__((aligned(16)));
     CollisionSteeringHit *hit;
     float distance, weight;
-    qcopy(vector, object + 0xc0);
+    qcopy(vector, projectile->rot_rows[0]);
     FastVecScale(probe, vector, 17.0f);
-    FastVecAdd(probe, probe, object + 0x10);
-    if (CollLine(object + 0x10, probe, 0, object, 0)) {
+    FastVecAdd(probe, probe, projectile->position);
+    if (CollLine(projectile->position, probe, 0, projectile, 0)) {
         hit = (CollisionSteeringHit *)g_collision_hit_l04.point.i;
-        FastVecSub(vector, object + 0x10, hit->point);
+        FastVecSub(vector, projectile->position, hit->point);
         distance = FastVecLength(vector);
         FastVecCross(probe, vector, hit->normal);
         weight = (distance - 2.0f) * PER_SEC(4);
@@ -32,10 +33,10 @@ void projectile_steer_around_walls_pal(char *object, float *heading, float *pitc
         if (probe[2] > 0.0f) *heading = FastAddRotations(*heading, (1.0f - weight) * PAL_SPEED(PER_SEC(DEG(130))));
         else *heading = fast_subtract_rotations(*heading, (1.0f - weight) * PAL_SPEED(PER_SEC(DEG(130))));
     }
-    FastVecScale(vector, object + 0xe0, -3.0f);
-    FastVecAdd(probe, vector, object + 0x10);
-    if (CollLine(object + 0x10, probe, 0, object, 0)) {
-        FastVecSub(vector, object + 0x10, g_collision_hit_l04.point.i);
+    FastVecScale(vector, projectile->rot_rows[2], -3.0f);
+    FastVecAdd(probe, vector, projectile->position);
+    if (CollLine(projectile->position, probe, 0, projectile, 0)) {
+        FastVecSub(vector, projectile->position, g_collision_hit_l04.point.i);
         distance = FastVecLength(vector);
         if (distance <= 1.0f) {
             if (*pitch > 0.0f) *pitch = 0.0f;

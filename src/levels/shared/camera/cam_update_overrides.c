@@ -18,13 +18,10 @@ typedef struct {
     int angle, expiry, flag60;
 } OverrideRecord;
 
-
-extern char g_cam_l00_override_slots[];
-#define SLOT(i) ((OverrideRecord *)(g_cam_l00_override_slots + (i) * 64))
+extern char g_cam_override_slots_l00[];
+#define SLOT(i) ((OverrideRecord *)(g_cam_override_slots_l00 + (i) * 64))
 extern int g_cam_override_selected_slot __attribute__((sda));
-extern void ref_L00_002D71A0_01(float, float);
-extern void ref_L00_002D71A0_00(void);
-extern void cam_set_override_extra(float);
+extern void level_set_flag_any(void);
 
 /* Each frame, picks the highest-priority camera override, applies its settings to the camera and returns its slot (or -1 if none). */
 int cam_update_overrides(void)
@@ -68,18 +65,18 @@ int cam_update_overrides(void)
     if (SLOT(selected)->flag26 != 0)
         follow_camera_lock_stick();
     if (SLOT(selected)->flag60 != 0)
-        ref_L00_002D71A0_00();
+        level_set_flag_any();
     if (SLOT(selected)->flag24 != 0) {
         follow_camera_no_pull_back();
         set_follow_camera_orbit_clamp_mode(0);
         follow_camera_start_slide();
-        ref_L00_002D71A0_01(0.01f, 0.2f);
+        follow_camera_set_up_spring(0.01f, 0.2f);
         follow_camera_set_lateral_spring(0.03f, 0.2f);
     }
     if (SLOT(selected)->flag25 != 0) {
         follow_camera_start_slide();
         follow_camera_set_lateral_spring(0.03f, 0.2f);
-        ref_L00_002D71A0_01(0.0075f, 0.2f);
+        follow_camera_set_up_spring(0.0075f, 0.2f);
     }
     if (SLOT(selected)->blend >= 0.0f)
         cam_set_value_target(0, 3, SLOT(selected)->blend, 0.005f, 0.2f, 0.0f);

@@ -29,9 +29,9 @@ typedef struct ShipProjectileVars {
 extern unsigned char g_bouncing_weapon_index;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_bounce_model_pointer __attribute__((sda));
-extern int g_ripple_l24_disturb_x __attribute__((sda)), g_ripple_l24_disturb_y __attribute__((sda));
+extern int g_ripple_disturb_x_l24 __attribute__((sda)), g_ripple_disturb_y_l24 __attribute__((sda));
 extern CollisionHit g_bounce_collision;
-extern WeaponRow g_weapon_l24_table[];
+extern WeaponRow g_weapon_table_l24[];
 
 
 /* Moves a bouncing projectile one step, bursts it into sparks on a first floor hit, and bounces it off walls. */
@@ -63,7 +63,7 @@ void projectile_update_bouncing_sparks(Moby *moby) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_weapon_l24_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_table_l24[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -75,7 +75,7 @@ void projectile_update_bouncing_sparks(Moby *moby) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec4 *spread;
-            RippleDisturb(g_ripple_l24_disturb_x, g_ripple_l24_disturb_y, 1,
+            RippleDisturb(g_ripple_disturb_x_l24, g_ripple_disturb_y_l24, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
@@ -138,7 +138,7 @@ void projectile_update_bouncing_sparks(Moby *moby) {
 
 
 /* Moves a projectile one step and bounces it off what it hits, using a stronger blast once it has bounced enough. */
-void projectile_l24_update_bouncing(Moby *moby) {
+void projectile_update_bouncing_l24(Moby *moby) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
@@ -161,7 +161,7 @@ void projectile_l24_update_bouncing(Moby *moby) {
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_weapon_l24_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_table_l24[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -206,6 +206,6 @@ void projectile_l24_update_bouncing(Moby *moby) {
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(moby, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(moby, &frame.velocity, &frame.normal);
     }
 }

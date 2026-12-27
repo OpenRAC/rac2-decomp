@@ -26,26 +26,13 @@ extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 extern void *moby_spawn_scaled_effect(void *data, float scale);
 extern int moby_step_controller(struct Moby *self, void *target, float amount);
 #include "game/math.h"
-extern void part_emit_sparkle(struct Moby *moby);
-extern void part_l00_spawn_impact_burst(struct Moby *moby, void *velocity, void *normal);
-extern void part_queue_moby_for_glow(void *, int, void *);
-extern void part_spawn_big_explosion(struct Moby *object, void *direction, void *axis);
-extern struct Moby *part_spawn_flying_fragment(struct Moby *source, int oclass, void *position, void *rotation,
-    int life, int flags, void *velocity, void *spin, void *bsphere, float gravity);
-extern void part_spawn_random_bubble(struct Moby *moby);
-extern struct Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
-extern void part_steer_effect_direction(int, void *, int);
-extern int GetCollHitMaterial(void);
-extern void UpdateEquipmentPieces(struct Moby *object);
-extern void get_moby_color(void *, void *, void *, void *);
-extern void reflect_vector(void *, void *, void *);
-extern void set_moby_color(void *, int, int, int);
 #include "game/collision.h"
 #include "game/render.h"
-extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
-extern void anim_start_startup_animations(void);
 #include "game/ui.h"
 #include "game/audio.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DebrisVars {
@@ -60,14 +47,10 @@ typedef struct DebrisVars {
 extern unsigned char g_bouncing_weapon_index;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern int g_debris_l02_model_id __attribute__((sda));
+extern int g_debris_model_id_l02 __attribute__((sda));
 extern int g_ripple_surfaces_l02 __attribute__((sda)), g_ripple_surface_count_l02 __attribute__((sda));
 extern CollisionHit g_collision_hit_l02;
 extern WeaponRow g_weapon_table_l02[];
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
-
-extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 
 extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
 
@@ -123,7 +106,7 @@ void armed_enemy_return_to_idle(Moby *self) {
 /* End-of-frame upkeep for the enemy: counts timers, moves the held object and checks for hits. */
 void armed_enemy_finish_frame(Moby *self) {
     ArmedEnemyVars *state = self->pvars;
-    FastDecTimer((short *)&state->timer);
+    FastDecTimer(&state->timer);
     if (self->state_time < 0xFFFF)
         self->state_time++;
     if ((int)(void *)state->child != 0) {
@@ -233,7 +216,7 @@ void level_update_moby_list_effects(void) {
 
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l02.count; i++) {
-        L02_Mob *mob = (Moby *)g_scene_playback_state_l02.objects[i];
+        L02_Mob *mob = g_scene_playback_state_l02.objects[i];
 
         if (mob != 0 && mob->type == 0xE29 /* moby class 3625 */)
             mob->flags |= 0x800;
@@ -325,7 +308,7 @@ void debris_update_with_sparks(Moby *moby) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     model = g_collision_hit_l02.moby;
-                    if (((int)model->update) != g_debris_l02_model_id || model->oclass == 0x336) {
+                    if (((int)model->update) != g_debris_model_id_l02 || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &g_collision_hit_l02.point);
                         reflect_vector(&frame.velocity, vars, &g_collision_hit_l02.normal);
@@ -345,7 +328,7 @@ void debris_update_with_sparks(Moby *moby) {
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         moby->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
+        FastVecAdd(&frame.velocity, &frame.velocity, vars);
     }
     if (moby->command) {
         effect_slot_free(vars->unk_1C);
@@ -354,7 +337,7 @@ void debris_update_with_sparks(Moby *moby) {
 }
 
 /* Moves a flying piece of debris and breaks it up when it hits something or has bounced too often. */
-void debris_l02_update(Moby *moby) {
+void debris_update_l02(Moby *moby) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
@@ -392,7 +375,7 @@ void debris_l02_update(Moby *moby) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 model = g_collision_hit_l02.moby;
-                if (((int)model->update) != g_debris_l02_model_id || model->oclass == 0x336) {
+                if (((int)model->update) != g_debris_model_id_l02 || model->oclass == 0x336) {
                     moby->command = 1;
                     {
                         void *source = &g_collision_hit_l02.point;
@@ -415,14 +398,14 @@ void debris_l02_update(Moby *moby) {
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         moby->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
+        FastVecAdd(&frame.velocity, &frame.velocity, vars);
     }
     if (moby->command) {
         effect_slot_free(vars->unk_1C);
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(moby, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(moby, &frame.velocity, &frame.normal);
     }
 }
 
@@ -467,9 +450,9 @@ int armed_enemy_try_close_attack(Moby *object) {
     dist = 100.0f;
     ang = 1.0f;
     if (state->partner != 0) {
-        dist = vec_distance_xy(object->position, (state->partner) + 0x10);
-        ang = fast_arc_tan(*(float *)((state->partner) + 0x10) - object->position[0],
-                            *(float *)((state->partner) + 0x14) - object->position[1]);
+        dist = vec_distance_xy(object->position, state->partner->position);
+        ang = fast_arc_tan(state->partner->position[0] - object->position[0],
+                            state->partner->position[1] - object->position[1]);
     }
     if (dist < 4.0f) {
         if (FastDiffRots(ang, object->rot[2]) < DEG_PER_SEC(900)) {
@@ -503,7 +486,7 @@ void armed_enemy_update_attack_variant(Moby *object) {
     if (19.0f <= time && time <= 31.0f) {
         moby_transform_joint_to_world(object, 0, start);
         moby_transform_joint_to_world(object, 1, end);
-        coll_project_point_on_segment(closest, start, end, (state->partner) + 0x10);
+        coll_project_point_on_segment(closest, start, end, state->partner->position);
         FastVecSub(remaining, closest, end);
         FastVecSub(span, start, end);
         fraction = FastVecLength(remaining);

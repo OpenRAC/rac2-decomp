@@ -25,14 +25,14 @@ void spawner_update_damage_timer_pal(Moby *moby, Spawner1885Vars *vars)
         vars->time_left = time_left;
         if (time_left > 0.0f) {
             vars->fade.color[0] = 0x5A;
-            gfx_start_color_fade(moby, (char *)vars + 0x50);
+            gfx_start_color_fade(moby, &vars->fade);
         } else {
             SetDeathBits(moby, 0, 3);
             moby->state = 2;
             vars->fade.color[0] = 0x78;
-            gfx_start_color_fade(moby, (char *)vars + 0x50);
+            gfx_start_color_fade(moby, &vars->fade);
         }
     }
     moby->hit_slot = 0xFF;
-    gfx_update_color_fade(moby, (char *)vars + 0x50);
+    gfx_update_color_fade(moby, &vars->fade);
 }

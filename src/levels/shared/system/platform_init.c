@@ -5,10 +5,6 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-
-extern void moby_find_nearby_record(char *);
-
-
 /* The level's own rate, read $gp-relative. */
 extern float g_platform_rotation_speed_degrees __attribute__((sda));
 

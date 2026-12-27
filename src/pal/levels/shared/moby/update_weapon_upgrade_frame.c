@@ -10,7 +10,7 @@
 #include "game/moby.h"
 #include "game/save.h"
 
-extern unsigned int ref_L00_0036F480_00(void);
+extern unsigned int stub_return_zero_4_any(void);
 extern u8 *build_resident_visibility_list(void);
 extern u8 *g_moby_list_head_l00 __attribute__((sda));
 extern void UpdateObjectPreviewSequence(void);
@@ -23,14 +23,14 @@ void update_weapon_upgrade_frame_pal(void)
 {
     u8 *head;
     Moby *object;
-    short id;
+    short class_id;
 
     SetBackgroundColor(0, 0, 0);
     if (g_level_game_mode == GAME_MODE_PLAY && (g_save_menu_flags & 1)) {
         if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0) == 0)
             return;
     }
-    if (ref_L00_0036F480_00() != 0)
+    if (stub_return_zero_4_any() != 0)
         return;
     game_reset_frame_counters();
     UpdateSoundVoices();
@@ -39,13 +39,13 @@ void update_weapon_upgrade_frame_pal(void)
     if (object != 0) {
         while (object != 0) {
             if ((signed char)object->state >= 0) {
-                id = object->oclass;
-                if (id == 0xDC1) {
+                class_id = object->oclass;
+                if (class_id == 0xDC1) {
                     object->update(object);
                     if ((object->flags & 4) == 0)
                         refresh_moby_spatial_bounds(object);
-                } else if (id == MOBY_CLASS_SYNTHENOID || id == MOBY_CLASS_KILONOID || id == 0x259
-                           || id == MOBY_CLASS_SHIELD_CHARGER || id == MOBY_CLASS_TESLA_BARRIER) {
+                } else if (class_id == MOBY_CLASS_SYNTHENOID || class_id == MOBY_CLASS_KILONOID || class_id == 0x259
+                           || class_id == MOBY_CLASS_SHIELD_CHARGER || class_id == MOBY_CLASS_TESLA_BARRIER) {
                     MobyAnimAdvance(object);
                     refresh_moby_spatial_bounds(object);
                 }
@@ -54,7 +54,7 @@ void update_weapon_upgrade_frame_pal(void)
         }
     }
     if (g_level_update_enable_flags[0])
-        hero_l00_update_frame_2();
+        hero_update_frame_2_l00();
     if (g_level_update_enable_flags[1])
         cam_update_state();
     UpdateObjectPreviewSequence();

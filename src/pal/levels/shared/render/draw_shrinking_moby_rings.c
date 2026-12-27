@@ -36,15 +36,15 @@ extern float g_white_fade_l01;
 void DrawShrinkingMobyRings_pal(Moby *moby)
 {
     RingQuad quads[4];
-    float mat[12];
-    float pos[4];
+    float moby_rotation[12];
+    float moby_position[4];
     float transform[12];
     float rot[4];
     DrawShrinkingMobyRingsVars *vars=moby->pvars;
-    float alpha,ring_height;
+    float alpha,half_height;
     int j,k;
-    copy_matrix_rotation(mat,moby->rot_rows);
-    qcopy(pos,moby->position);
+    copy_matrix_rotation(moby_rotation,moby->rot_rows);
+    qcopy(moby_position,moby->position);
     for(j=0;j<4;j++) {
         quads[j].g[1]=GetEffectTextureDescriptor(g_shrink_ring_texture_id);
         quads[j].g[2]=GS_TEX1_SMOOTH;
@@ -54,25 +54,25 @@ void DrawShrinkingMobyRings_pal(Moby *moby)
         quads[j].g[3]|=0x8000L<<24;
         quads[j].g[0]=0;
     }
-    ring_height=0.1f;
+    half_height=0.1f;
     alpha=(1.95f-vars->ring_radius)*2.0f;
     if(alpha>1) alpha=1; else if(alpha<0) alpha=0;
     if(vars->ring_radius<1.15f) {
-        float grow, shrink;
+        float t, shrink;
         Hero *hero;
         FastVecSub(g_hero.motion.platform_delta,moby->position,((char *)&g_hero + 0x100)-0x80);
         hero=((char *)&g_hero + 0x100)-0x100;
         *(int *)((u8 *)hero + 0x108)=0;
         vec_clamp_length(g_hero.motion.platform_delta,PAL_SPEED(PER_SEC(1)));
         shrink=vars->ring_radius;
-        grow=1.15f-shrink; if(grow<0)grow=0;
+        t=1.15f-shrink; if(t<0)t=0;
         {float fade=(0.2f-shrink)*5; if(fade<0)fade=0; g_white_fade_l01=fade;}
-        ring_height=grow+0.1f;
+        half_height=t+0.1f;
         if(moby->state!=7 && moby->state!=8) {
             if(shrink<0.65f) {
-                float v=shrink*1.5384616f;
+                float frame=shrink*1.5384616f;
                 hero->scale_sequence_step=1;
-                hero->body_scale[1]=v;hero->body_scale[0]=v;hero->body_scale[2]=2-v;
+                hero->body_scale[1]=frame;hero->body_scale[0]=frame;hero->body_scale[2]=2-frame;
             } else hero->scale_sequence_step=0;
         }
     }
@@ -93,17 +93,17 @@ void DrawShrinkingMobyRings_pal(Moby *moby)
             {float radius=vars->ring_radius; if(i)radius+=0.01f; quads[i].v[k][0]=radius;}
             if(k&1) {
                 switch(i) {
-                case 0:row[i].v[0][2]+=g_shrink_ring_base_height+ring_height;break;
+                case 0:row[i].v[0][2]+=g_shrink_ring_base_height+half_height;break;
                 case 1:row[i].v[0][2]+=g_shrink_ring_base_height+g_shrink_ring_height_offset;break;
-                case 2:row[i].v[0][2]+=(g_shrink_ring_base_height-ring_height*scale)+g_shrink_ring_height_offset;break;
-                case 3:row[i].v[0][2]+=(g_shrink_ring_base_height+ring_height*scale)+g_shrink_ring_height_offset;break;
+                case 2:row[i].v[0][2]+=(g_shrink_ring_base_height-half_height*scale)+g_shrink_ring_height_offset;break;
+                case 3:row[i].v[0][2]+=(g_shrink_ring_base_height+half_height*scale)+g_shrink_ring_height_offset;break;
                 }
             } else {
                 switch(i) {
-                case 0:row[i].v[0][2]+=g_shrink_ring_base_height-ring_height;break;
+                case 0:row[i].v[0][2]+=g_shrink_ring_base_height-half_height;break;
                 case 1:row[i].v[0][2]+=g_shrink_ring_base_height-g_shrink_ring_height_offset;break;
-                case 2:row[i].v[0][2]+=(g_shrink_ring_base_height-ring_height*scale)-g_shrink_ring_height_offset;break;
-                case 3:row[i].v[0][2]+=(g_shrink_ring_base_height+ring_height*scale)-g_shrink_ring_height_offset;break;
+                case 2:row[i].v[0][2]+=(g_shrink_ring_base_height-half_height*scale)-g_shrink_ring_height_offset;break;
+                case 3:row[i].v[0][2]+=(g_shrink_ring_base_height+half_height*scale)-g_shrink_ring_height_offset;break;
                 }
             }
         }
@@ -111,5 +111,5 @@ void DrawShrinkingMobyRings_pal(Moby *moby)
     }
     *(VecQuad *)rot=0;rot[2]=0.19634955f;
     euler_rotation_basis(transform,rot);
-    gfx_transform_and_draw_entries(quads,4,transform,32,mat);
+    gfx_transform_and_draw_entries(quads,4,transform,32,moby_rotation);
 }

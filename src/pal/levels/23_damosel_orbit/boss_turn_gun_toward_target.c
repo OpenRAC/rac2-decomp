@@ -12,43 +12,43 @@ extern float g_gun_turn_speed_degrees __attribute__((sda));
 extern void mothership_project_point_onto_surface(char *, float);
 
 /* Turns the boss gun joint toward its target. (PAL: 50 Hz timings) */
-void boss_turn_gun_toward_target_pal(Moby *boss) {
-    MothershipVars *state = boss->pvars;
-    float joint_matrix[16];
-    float target_point[4];
-    float target_dir[4];
-    float gun_axis[4];
-    float target_matrix[16];
-    float turn_axis[4];
-    float state_axis[4];
-    float turn_speed;
+void boss_turn_gun_toward_target_pal(Moby *moby) {
+    MothershipVars *state = moby->pvars;
+    float gunMatrix[16];
+    float aimPoint[4];
+    float aimDir[4];
+    float jointDir[4];
+    float jointMatrix[16];
+    float turnAxis[4];
+    float upDir[4];
+    float turnSpeed;
 
-    moby_transform_joint_point(boss, 0x22, joint_matrix);
+    moby_transform_joint_point(moby, 0x22, gunMatrix);
     if (state->was_active != 0) {
         if (state->joint22_part.attached == 0)
-            AttachManipulator(boss, 0x22, &state->joint22_part);
+            AttachManipulator(moby, 0x22, &state->joint22_part);
         build_axis_rotation_quaternion(state->joint22_part.quat.f, 2, state->gun_turn);
         state->gun_turn = fast_subtract_rotations(state->gun_turn, g_gun_turn_speed_degrees * PAL_SPEED(DEG_PER_SEC(1)));
     } else if (state->hatch_index != -1) {
-        FastVecSub(target_dir, state->aim_end, state->aim_start);
-        vec_scale_to_length(target_dir, target_dir, 10.0f);
-        FastVecAdd(target_point, target_dir, boss->position);
-        mothership_project_point_onto_surface((char *)target_point, 0.0f);
-        FastVecSub(target_dir, target_point, state->aim_start);
-        vec_scale_to_length(target_dir, target_dir, 1.0f);
-        moby_transform_joint_point(boss, state->hatch_index + 1, target_matrix);
-        vec_copy(gun_axis, target_matrix + 4);
-        if (FastVecDot(gun_axis, target_dir) < 0.95f) {
-            FastVecCross(turn_axis, gun_axis, target_dir);
-            vec_scale_to_length(state_axis, state->up, 1.0f);
-            if (0.0f < FastVecDot(turn_axis, state_axis))
-                turn_speed = g_gun_turn_speed_degrees;
+        FastVecSub(aimDir, state->aim_end, state->aim_start);
+        vec_scale_to_length(aimDir, aimDir, 10.0f);
+        FastVecAdd(aimPoint, aimDir, moby->position);
+        mothership_project_point_onto_surface((char *)aimPoint, 0.0f);
+        FastVecSub(aimDir, aimPoint, state->aim_start);
+        vec_scale_to_length(aimDir, aimDir, 1.0f);
+        moby_transform_joint_point(moby, state->hatch_index + 1, jointMatrix);
+        vec_copy(jointDir, jointMatrix + 4);
+        if (FastVecDot(jointDir, aimDir) < 0.95f) {
+            FastVecCross(turnAxis, jointDir, aimDir);
+            vec_scale_to_length(upDir, state->up, 1.0f);
+            if (0.0f < FastVecDot(turnAxis, upDir))
+                turnSpeed = g_gun_turn_speed_degrees;
             else
-                turn_speed = -g_gun_turn_speed_degrees;
+                turnSpeed = -g_gun_turn_speed_degrees;
             if (state->joint22_part.attached == 0)
-                AttachManipulator(boss, 0x22, &state->joint22_part);
+                AttachManipulator(moby, 0x22, &state->joint22_part);
             build_axis_rotation_quaternion(state->joint22_part.quat.f, 2, state->gun_turn);
-            state->gun_turn = fast_subtract_rotations(state->gun_turn, -(turn_speed * PAL_SPEED(DEG_PER_SEC(1))));
+            state->gun_turn = fast_subtract_rotations(state->gun_turn, -(turnSpeed * PAL_SPEED(DEG_PER_SEC(1))));
         }
     }
 }

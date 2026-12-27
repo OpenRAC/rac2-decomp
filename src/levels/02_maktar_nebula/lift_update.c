@@ -49,7 +49,7 @@ extern void lift_apply_wobble(u8 *);
  * math_approach_with_velocity): the ignored call_value is what orders the yaw loads.
  */
 /* A lift that carries the player between two stops: it waits for the player to step on, rides to the other stop and lets the player off. Update handler of moby class 3215. */
-void lift_l02_update(Moby *object)
+void lift_update_l02(Moby *object)
 {
     Vec4 old_position;
     Vec4 old_rotation;
@@ -128,7 +128,7 @@ void lift_l02_update(Moby *object)
             vec_transform_by_object_or_given(object, (char *)&delta, (char *)&delta, 0);
             if (delta.f[2] < -0.6f) {
                 STUB_printf(g_str_lift_distance, __extendsfdf2(distance));
-                hero_l00_set_move_state(HERO_STATE_STAND_STILL, 1);
+                hero_set_move_state_l00(HERO_STATE_STAND_STILL, 1);
                 moby_set_state(object, 2, -1);
             }
         } else if ((g_level_frame_count_l02[0] & 0x3F) == 0) {
@@ -209,7 +209,7 @@ void lift_l02_update(Moby *object)
                 s32 slot;
                 VoicePoolRow *sound_record;
                 if ((u16)ticks == 45)
-                    hero_l00_set_move_state(HERO_STATE_STAND_STILL, 1);
+                    hero_set_move_state_l00(HERO_STATE_STAND_STILL, 1);
                 slot = state->sound;
                 sound_record = VOICE_ROW(slot);
                 if ((u8 *)sound_record->voice.moby != object || !sound_record->voice.state)
@@ -218,7 +218,7 @@ void lift_l02_update(Moby *object)
         }
         if (g_black_fade_l02[0] >= 1.0f) {
             s32 slot;
-            hero_l00_set_move_state(HERO_STATE_IDLE, 1);
+            hero_set_move_state_l00(HERO_STATE_IDLE, 1);
             slot = state->sound;
             if (slot != -1) {
                 VoicePoolRow *sound_record = VOICE_ROW(slot);

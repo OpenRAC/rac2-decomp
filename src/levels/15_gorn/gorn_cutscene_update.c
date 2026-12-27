@@ -26,16 +26,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "pvars/gorn_controller.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct GornControllerVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ u8 pad_24[0x4];
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ u8 pad_2C[0x40];
-    /* 0x6C */ s32 timer;
-} GornControllerVars;
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
@@ -44,7 +37,7 @@ extern int g_feltzin_challenge_data_l15 __attribute__((sda));
 extern int g_gorn_cutscene_started_flag __attribute__((sda));
 extern int g_gorn_cutscene_active_flag __attribute__((sda));
 extern int g_gorn_message_counter __attribute__((sda));
-extern float g_cutscene_l15_camera_rotation[4] SDATA(D_L15_001B1540);
+extern float g_cutscene_camera_rotation_l15[4] SDATA(D_L15_001B1540);
 /* Retail takes the camera position's address $gp-relative and reaches its z absolutely. */
 extern float g_cutscene_camera_pos[4] MACRO_ADDR;
 extern float camera_pos[4] SDATA(D_L15_001B1550);
@@ -53,7 +46,6 @@ extern int g_level_frame_count_l15;
 extern Moby *g_moby_pool_start_l15;
 extern CollisionHit g_collision_hit_l15;
 
-extern void snd_clamp_copy_volumes(void);
 extern void gorn_finish_challenge_stage(void *, int);
 
 /* Runs the Gorn cutscene stage: starts the scene, aims the camera at the target, then hands control back. */
@@ -63,7 +55,7 @@ void gorn_cutscene_update(Moby *moby)
     Vector ahead;
     Vec4 up;
     Vector basis[3];
-    GornControllerVars *vars = moby->pvars;
+    GornControllerVars *vars = (GornControllerVars *)moby->pvars;
 
     if (g_mission_initialized_l15 == 0) {
         u8 **list;
@@ -74,7 +66,7 @@ void gorn_cutscene_update(Moby *moby)
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
-        vars->timer = 30;
+        vars->timer_6C = 30;
         list = level_get_object_list();
         count = level_get_saved_value();
         for (i = 0; i < count; i++) {
@@ -91,14 +83,14 @@ void gorn_cutscene_update(Moby *moby)
         u8 *target_pos;
         float distance;
 
-        if (fast_dec_word_timer(&vars->timer) == 0)
+        if (fast_dec_word_timer(&vars->timer_6C) == 0)
             return;
-        vars->timer = 60;
+        vars->timer_6C = 60;
         effect_remove_family_mobys();
-        target_moby = &g_moby_pool_start_l15[vars->unk_20];
+        target_moby = &g_moby_pool_start_l15[vars->linked_moby];
         target_pos = target_moby->position;
         qcopy(camera_pos, target_pos);
-        vec_scale_to_length(step, &target_moby->rot_rows[0][0], 196.0f);
+        vec_scale_to_length(step, target_moby->rot_rows[0], 196.0f);
         distance = 25.0f;
         FastVecAdd(ahead, target_pos, step);
         if (CollLine(target_pos, ahead, 0, target_moby, 0) != 0) {
@@ -110,33 +102,33 @@ void gorn_cutscene_update(Moby *moby)
             distance = -32.0f;
         else
             distance = distance * 0.5f;
-        vec_scale_to_length(step, &target_moby->rot_rows[0][0], distance);
+        vec_scale_to_length(step, target_moby->rot_rows[0], distance);
         FastVecAdd(camera_pos, camera_pos, step);
         g_cutscene_camera_pos[2] -= 16.0f;
         up.q = 0;
         up.f[2] = 1.0f;
-        qcopy(basis[0], &target_moby->rot_rows[0][0]);
+        qcopy(basis[0], target_moby->rot_rows[0]);
         qcopy(basis[2], up.f);
         FastVecCross(basis[1], basis[0], basis[2]);
         basis[0][3] = basis[1][3] = basis[2][3] = 0.0f;
-        mat_get_euler_angles(basis, g_cutscene_l15_camera_rotation);
-        ship_start_transition(camera_pos, g_cutscene_l15_camera_rotation, 300);
+        mat_get_euler_angles(basis, g_cutscene_camera_rotation_l15);
+        ship_start_transition(camera_pos, g_cutscene_camera_rotation_l15, 300);
         moby->state = 3;
         g_gorn_cutscene_started_flag = 1;
     } else if (g_gorn_cutscene_active_flag != 0) {
-        if (fast_dec_word_timer(&vars->timer) == 0)
+        if (fast_dec_word_timer(&vars->timer_6C) == 0)
             return;
-        *(int *)((u8 *)vars + 0x6C) = 10;
+        *(int *)&vars->timer_6C = 10;
         g_feltzin_challenge_data_l15++;
         snd_clamp_copy_volumes();
         MemcardSave(0, -1);
         g_feltzin_challenge_data_l15--;
-        moby_set_flag_bit(&g_moby_pool_start_l15[*(int *)((u8 *)vars + 0x28)], 1);
+        moby_set_flag_bit(&g_moby_pool_start_l15[*(int *)&vars->unk_28], 1);
         g_gorn_message_counter = 0;
         g_gorn_cutscene_active_flag = 0;
         hero_set_state_value_c(1);
         moby_mark_flag_and_append_to_list(0x10);
-    } else if (fast_dec_word_timer(&vars->timer) != 0) {
+    } else if (fast_dec_word_timer(&vars->timer_6C) != 0) {
         entry_init_all_registered();
         gorn_finish_challenge_stage(moby, 0);
     }

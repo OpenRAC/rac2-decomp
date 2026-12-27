@@ -3,9 +3,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
-
-extern Particle *part_alloc(int);
 extern unsigned char *g_distance_faded_particle_bytes[];
 
 /* Creates a moving particle, with a higher alpha when it spawns within 80 units (measured in x

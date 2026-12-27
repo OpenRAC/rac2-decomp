@@ -8,7 +8,7 @@ struct Moby;
 
 /*
  * Class 4495.
- * Its update: homing_l22_shot_update, homing_l23_shot_update.
+ * Its update: homing_shot_update_l22, homing_shot_update_l23.
  */
 typedef struct DobboOrbitHomingShotVars {
     /* 0x00 */ u8 pad_00[0x10];

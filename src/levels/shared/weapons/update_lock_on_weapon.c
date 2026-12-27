@@ -26,6 +26,8 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "structs/moby_blocks.h"
+#include "game/system.h"
+#include "game/weapons.h"
 #include "globals/charge_aim_config.h"
 
 typedef struct {
@@ -37,7 +39,7 @@ typedef struct {
     s16 flash_timer;
     int unknown20;
     int sound;
-} Vars;
+} LockOnWeaponVars;
 
 typedef float Vec[4] __attribute__((aligned(16)));
 
@@ -50,12 +52,10 @@ extern CollisionHit g_collision_hit_l00;
 extern PointLight g_point_lights_l00[];
 extern u8 g_lock_on_weapon_rumble_waves[];
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
-
 extern Moby *SelectBestTargetInCone(void *, void *, float, float, void *, void *, int, int, float, float, float, int, void *);
+
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern void weapon_spawn_muzzle_burst(void *);
-extern char *pair_choose_owner_for_key(void *, void *, int, int *, int);
 extern Moby *SpawnAimedProjectile(void *, void *, void *, void *, float, float, float, float);
 
 /* Passes its arguments straight on to hud_add_moby_marker to put a marker on a target. */
@@ -69,7 +69,7 @@ static __inline__ void MarkTarget(void *moby, float alpha, unsigned int color, v
    light. */
 void UpdateLockOnWeapon(Moby *moby)
 {
-    Vars *vars = moby->pvars;
+    LockOnWeaponVars *vars = moby->pvars;
     Vec4 aim_dir, origin, marker_pos;
     Moby *candidates[32];
     int candidate_count;
@@ -89,7 +89,7 @@ void UpdateLockOnWeapon(Moby *moby)
     }
     fast_dec_float_timer(vars);
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON, 1);
     can_fire = 1;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         if (fast_dec_word_timer(&g_hero.weapon_cooldown) == 0)
@@ -272,7 +272,7 @@ void UpdateLockOnWeapon(Moby *moby)
         FastVecScale(offset, &g_hero.moby->rot_rows[2], 0.3f);
         FastVecAdd(light_pos, light_pos, offset);
         if (vars->light_slot == -1) {
-            vars->light_slot = part_l00_alloc_effect_slot_2(light_pos, 8.0f, 0.0f, red, green, blue);
+            vars->light_slot = part_alloc_effect_slot_2_l00(light_pos, 8.0f, 0.0f, red, green, blue);
         } else {
             PointLight *light = &g_point_lights_l00[vars->light_slot];
 

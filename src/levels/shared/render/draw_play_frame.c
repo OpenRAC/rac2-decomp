@@ -9,7 +9,6 @@ void draw_play_frame(void) {
  RenderFrame();
 }
 
-
 /* Clears the screen to black, sets a draw setting and renders the frame. */
 void draw_puzzle_frame(void) {
  clear_large_picture(0);
@@ -36,17 +35,15 @@ extern int g_play_frame_count_l00;
 extern int g_vram_display_address;
 extern int g_screen_height;
 
-extern void ref_L00_002E73E0_00(int);
-extern int ref_L00_002E73E0_01(void);
-extern void ref_L00_002E73E0_02(void *, int, int);
+extern void VU1_syncChain(int);
 
 extern int sceGsSyncV(int);
 
 /* Starts a draw pass, bumps a frame counter and draws the given item. */
 void gfx_draw_item_with_pass(void *item) {
-    ref_L00_002E73E0_00(1);
+    VU1_syncChain(1);
     sceGsSyncV(0);
     g_play_frame_count_l00 = g_play_frame_count_l00 + 1;
-    ref_L00_002E73E0_01();
-    ref_L00_002E73E0_02(item, g_vram_display_address, g_screen_height << 11);
+    VU1_initChain();
+    gfx_copy_image_to_gs_blocks(item, g_vram_display_address, g_screen_height << 11);
 }

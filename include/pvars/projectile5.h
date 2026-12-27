@@ -8,7 +8,7 @@ struct Moby;
 
 /*
  * Class 3773.
- * Its update: projectile_l16_update.
+ * Its update: projectile_update_l16.
  */
 typedef struct Projectile5Vars {
     /* 0x00 */ u8 pad_00[0x10];

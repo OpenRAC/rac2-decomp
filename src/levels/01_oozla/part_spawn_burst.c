@@ -4,15 +4,13 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 #include "globals/burst_particle_config.h"
-
-extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 extern const BurstParticleConfig g_burst_particle_config;
 
 /* Shoots out a burst of coloured particles from the moby. */
-void part_l01_spawn_burst(Moby *source)
+void part_spawn_burst_l01(Moby *source)
 {
     float pos[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));

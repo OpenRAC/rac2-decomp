@@ -14,11 +14,11 @@ extern int g_list_page_field_table[2] __attribute__((sda));
 /* Draws a list page: its prompt bar and the language dependent list widget. */
 void list_page_draw_us2(UiListPage *object)
 {
-    UiOptionList *widget;
+    UiOptionList *p;
     prompt_bar_draw_us2(&object->prompts);
-    widget = &object->list;
-    menu_set_word_cc_us2(widget, g_list_page_field_table[g_language]);
-    option_list_draw_rows_us2(widget);
+    p = &object->list;
+    menu_set_word_cc_us2(p, g_list_page_field_table[g_language]);
+    option_list_draw_rows_us2(p);
 }
 
 extern void prompt_bar_init_us2(void *, void *, void *);

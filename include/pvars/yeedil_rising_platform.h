@@ -5,7 +5,7 @@
 
 /*
  * Class 4739.
- * Its update: rising_l20_platform_update.
+ * Its update: rising_platform_update_l20.
  */
 typedef struct YeedilRisingPlatformVars {
     /* 0x00 */ MobyBlocks blocks;

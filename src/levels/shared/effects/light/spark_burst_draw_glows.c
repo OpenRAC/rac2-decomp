@@ -3,7 +3,7 @@
 #include "structs/moby.h"
 #include "game/math.h"
 #include "game/render.h"
-
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SparkBurstVars {
@@ -15,11 +15,6 @@ typedef struct SparkBurstVars {
     /* 0x4C */ f32 unk_4C;
 } SparkBurstVars;
 
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern unsigned int FastTweenColor(int, int, float);
-extern float math_random_angle(void);
 extern int g_spark_glow_color_a_start __attribute__((sda));
 extern int g_spark_glow_color_a_end[] NOT_SDA;
 extern int g_spark_glow_color_b_start[] NOT_SDA;

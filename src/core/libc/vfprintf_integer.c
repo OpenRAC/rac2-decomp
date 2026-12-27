@@ -191,7 +191,7 @@ int VfprintfInteger(void *data, PrintFile *fp, const char *fmt0, char *ap)
         case 's':
             if ((cp = GET(char *)) == 0) cp = g_str_snprintf_null;
             if (prec >= 0) {
-                char *p = func_00115250(cp, 0, prec);
+                char *p = memchr(cp, 0, prec);
                 if (p != 0) {
                     size = p - cp;
                     if (size > prec) size = prec;

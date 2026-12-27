@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/tumbling_piece.h"
@@ -11,9 +12,9 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "structs/camera.h"
+#include "game/particles.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
-extern void SpawnBurstEffects(char *, char *);
 extern CameraSystem g_camera_l00;
 typedef struct SpawnState {
     short life;
@@ -65,8 +66,6 @@ typedef struct ObjectView {
 } ObjectView;
 
 extern void set_moby_color(Node24 *a, unsigned char b, unsigned char c, unsigned char d);
-
-extern void lightning_arcs_update_owned(char *a0);
 
 extern char g_tracked_target_records[];
 
@@ -218,7 +217,7 @@ void tracked_target_offsets_update(char *moby)
             target = *(char **)(slot + 0x18);
             FastVecScale(offset, offset, target->bsphere[3] * 0.000830025f);
             target = *(char **)(slot + 0x18);
-            offset[0] += *(float *)target * 0.0009765f;
+            offset[0] += target->bsphere[0] * 0.0009765f;
             offset[1] += target->bsphere[1] * 0.0009765f;
             offset[2] += target->bsphere[2] * 0.0009765f;
         }
@@ -228,12 +227,11 @@ void tracked_target_offsets_update(char *moby)
 }
 
 extern char g_tumbling_piece_records[];
-extern void part_emit_spark_particle_pairs(void *, int, int);
 /* Moves each of this object's 48 flying pieces toward its target. When a piece arrives it hits the target with damage and sparks, and the piece is freed. */
 void tumbling_pieces_update(Moby *moby)
 {
     VecQuad offset_vec[1];
-    char hit_event[48];
+    HitInfo hit_event;
     TargetInfo *link_data;
     char *current_pos, *start_pos;
     TumblingPiece *active_record;
@@ -297,11 +295,11 @@ void tumbling_pieces_update(Moby *moby)
             vec_scale_to_length(offset_vec, offset_vec, PER_SEC(2));
             amount = active_record->damage;
             *(int *)&moby->parent = *(int *)(*(char **)((char *)active_record + 0xcc) + 0x20);
-            make_hit_descriptor(hit_event, moby, 0x210000, offset_vec, amount);
-            hit_event[0x18] = 5;
-            hit_event[0x19] = 3;
-            *(short *)(hit_event + 0x1a) = moby->oclass;
-            QueueMobyImpact(active_record->target, hit_event);
+            make_hit_descriptor(&hit_event, moby, 0x210000, offset_vec, amount);
+            hit_event.kind = 5;
+            hit_event.strength = 3;
+            hit_event.source_class = moby->oclass;
+            QueueMobyImpact(active_record->target, &hit_event);
             active_record->has_hit = 1;
             part_emit_spark_particle_pairs(current_pos, 10, 1);
         }

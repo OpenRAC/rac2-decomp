@@ -14,20 +14,13 @@ extern int g_level_frame_count_l02;
 extern float g_chickenbot_wait_min __attribute__((sda));
 extern float D_L02_001B00F8_abs MACRO_ADDR;
 extern volatile float g_chickenbot_wait_max MACRO_ADDR;
-extern void enemy_init(void *);
-extern void moby_l02_explode_and_remove(void *);
-extern void moby_reset_turn_place(void *);
-extern void chickenbot_update_group_pulse_color(void *);
-extern void turret_clamp_aim_yaw_pitch(void *);
-extern void part_spawn_two_puffs(void *);
-extern int moby_run_entry_hook_by_mode(void *, void *, int);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
 
 /* Per-frame update of a creature with a state machine. It picks animations, wanders, turns toward the hero and runs, then checks its own state to move or attack. */
 void chickenbot_state_machine_update(Moby *moby)
 {
-    ChickenbotVars *vars = moby->pvars;
+    ChickenbotVars *vars = (ChickenbotVars *)moby->pvars;
     float angle, speed;
     int anim_index;
     VecQuad path_pos;
@@ -92,7 +85,7 @@ void chickenbot_state_machine_update(Moby *moby)
         unsigned int flags;
         flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
         if (flags & 1)
-            moby_l02_explode_and_remove(moby);
+            moby_explode_and_remove_l02(moby);
         else if (flags & 2) {
             if (vars->sees_target == 1)
                 moby_set_state(moby, 9, 2);
@@ -129,11 +122,11 @@ void chickenbot_state_machine_update(Moby *moby)
             speed = math_random_float_range(2, 5);
             vars->target[0] = FastCos(angle) * speed;
             vars->target[1] = FastSin(angle) * speed;
-            vars->target[2] = 0;
+            vars->target[2] = 0.0f;
             FastVecAdd(vars->target, vars->target, vars->path_pos);
-            if (*(int *)((char *)vars + 0x218) != -1) {
+            if (*(int *)&vars->path != -1) {
                 path_pos = *(VecQuad *)vars->path_pos;
-                path_clamp_move_to_area(&path_pos, vars->target, vars->target, *(int *)((char *)vars + 0x218), 1.5f);
+                path_clamp_move_to_area(&path_pos, vars->target, vars->target, *(int *)&vars->path, 1.5f);
             }
         }
         moby_run_entry_hook_by_mode(moby, vars->target, 0);
@@ -198,7 +191,7 @@ void chickenbot_state_machine_update(Moby *moby)
             speed = math_random_float_range(2, 5);
             vars->target[0] = FastCos(angle) * speed;
             vars->target[1] = FastSin(angle) * speed;
-            vars->target[2] = 0;
+            vars->target[2] = 0.0f;
             FastVecAdd(vars->target, vars->target, vars->path_pos);
             if (vars->path != -1) {
                 path_pos = *(VecQuad *)vars->path_pos;
@@ -257,7 +250,7 @@ void chickenbot_state_machine_update(Moby *moby)
         }
         break;
     case 12:
-        moby_l02_explode_and_remove(moby);
+        moby_explode_and_remove_l02(moby);
         break;
     }
     moby_reset_turn_place(moby);

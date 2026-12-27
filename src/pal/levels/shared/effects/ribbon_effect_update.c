@@ -28,16 +28,16 @@ typedef struct {
     u8 order[0x20];
     int effect;
     int timer;
-} Data;
+} RibbonEffectData;
 extern char g_str_ripple_error_a[], g_str_ripple_error_b[];
 extern Sequence g_ribbon_variant_sequence;
 extern float g_ripple_fade_duration __attribute__((sda));
-extern void gfx_l06_draw_ribbon_effect_pal(void);
+extern void gfx_draw_ribbon_effect_l06_pal(void);
 
 /* Updates a flowing ribbon of glowing strips. It picks a random order for the strips, plays a hum, and starts drawing the ribbon when the player is near (PAL). */
 void ribbon_effect_update_pal(Moby *obj) {
     Moby *moby = (Moby *)obj;
-    Data *data = moby->pvars;
+    RibbonEffectData *data = moby->pvars;
     /* State 0's shuffle and state 2's sphere share their temporary storage. */
     union {
         Sequence seq;
@@ -52,7 +52,7 @@ void ribbon_effect_update_pal(Moby *obj) {
     switch (moby->state) {
     case 0: {
         int i, j, k;
-        float r;
+        float sphere_radius;
         if (g_current_map_index == LEVEL_HRUGIS_CLOUD && g_hero.vehicle_mode == HERO_AS_CLANK) {
             DeleteMoby(obj);
             break;
@@ -60,33 +60,33 @@ void ribbon_effect_update_pal(Moby *obj) {
         buffer.seq = g_ribbon_variant_sequence;
         for (i = 0; i < 10; i++) {
             for (j = 0; j < math_random_int_below(9); j++) {
-                u8 swap = buffer.seq.x[j + 1];
+                u8 tmp = buffer.seq.x[j + 1];
                 buffer.seq.x[j + 1] = buffer.seq.x[j];
-                buffer.seq.x[j] = swap;
+                buffer.seq.x[j] = tmp;
             }
         }
         for (k = 0; k < data->count; k++)
             data->order[k] = buffer.seq.x[k];
-        r = FastAddRotations(moby->rot[2], DEG(90));
+        sphere_radius = FastAddRotations(moby->rot[2], DEG(90));
         moby->update_dist = 0x60;
         moby->state = 1;
-        moby->rot[2] = r;
+        moby->rot[2] = sphere_radius;
         data->effect = -1;
         data->timer = PAL_FRAMES(FloatToInt(g_ripple_fade_duration * 60.0f));
         moby->flags |= 0x41;
         break;
     }
     case 1: {
-        float r, h;
+        float sphere_radius, half_height;
         float sphere[4];
-        r = data->radius * 0.5f;
-        h = (float)data->count * data->step * 0.5f;
+        sphere_radius = data->radius * 0.5f;
+        half_height = (float)data->count * data->step * 0.5f;
         vec_copy(sphere, obj->position);
-        sphere[2] += h;
-        sphere[3] = square_root(h * h + r * r);
+        sphere[2] += half_height;
+        sphere[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
         if (fast_vec_dist(obj->position, g_camera_l06.pos) < 80.0f) {
             if ((float)fast_bsphere_check(sphere, 80.0f) >= 0.0f)
-                gfx_add_draw_callback_third(gfx_l06_draw_ribbon_effect_pal, obj);
+                gfx_add_draw_callback_third(gfx_draw_ribbon_effect_l06_pal, obj);
         }
         if (!snd_is_voice_playing_for_owner(obj, data->effect))
             data->effect = PlayMobySound(0, 4, obj);
@@ -94,23 +94,23 @@ void ribbon_effect_update_pal(Moby *obj) {
     }
     case 2: {
         int i;
-        float r, h;
+        float sphere_radius, half_height;
         fast_dec_word_timer(&data->timer);
         i = data->effect;
         if (i != -1) {
-            VoicePoolRow *sound = VOICE_ROW(i);
-            if ((char *)sound->voice.moby == obj && sound->voice.state)
+            VoicePoolRow *sound_effect = VOICE_ROW(i);
+            if ((char *)sound_effect->voice.moby == obj && sound_effect->voice.state)
                 snd_stop_voice(i);
         }
         data->effect = -1;
-        r = data->radius * 0.5f;
-        h = (float)data->count * data->step * 0.5f;
+        sphere_radius = data->radius * 0.5f;
+        half_height = (float)data->count * data->step * 0.5f;
         buffer.q = *(VecQuad *)obj->position;
-        buffer.f[2] += h;
-        buffer.f[3] = square_root(h * h + r * r);
+        buffer.f[2] += half_height;
+        buffer.f[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
         if (fast_vec_dist(obj->position, g_camera_l06.pos) < 80.0f &&
             (float)fast_bsphere_check(&buffer, 80.0f) >= 0.0f)
-            gfx_add_draw_callback_third(gfx_l06_draw_ribbon_effect_pal, obj);
+            gfx_add_draw_callback_third(gfx_draw_ribbon_effect_l06_pal, obj);
         break;
     }
     }

@@ -70,7 +70,7 @@ void chain_creature_fire_projectile_pal(RotorObject *obj)
     float offset[4];
     float velocity[4];
     float jitter[4];
-    float to_target[4];
+    float toTarget[4];
     RotorState *state = obj->state;
     char *projectile;
 
@@ -94,9 +94,9 @@ void chain_creature_fire_projectile_pal(RotorObject *obj)
     vec_random_direction(jitter, PAL_SPEED(PER_SEC(1)), 0.060000002f);
     jitter[2] = -PAL_SPEED(PER_SEC(5));
     qcopy_nc(velocity, jitter);
-    FastVecSub(to_target, state->aim, pos);
-    vec_scale_to_length(to_target, to_target, PAL_SPEED(PER_SEC(20)));
-    FastVecAdd(velocity, velocity, to_target);
+    FastVecSub(toTarget, state->aim, pos);
+    vec_scale_to_length(toTarget, toTarget, PAL_SPEED(PER_SEC(20)));
+    FastVecAdd(velocity, velocity, toTarget);
 
     projectile = moby_find_active_in_group(state->projectile_class);
     if (projectile)

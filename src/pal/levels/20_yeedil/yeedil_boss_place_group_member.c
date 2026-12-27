@@ -21,22 +21,22 @@ char *yeedil_boss_place_group_member_pal(Moby *moby, VecQuad *position) {
          (state->wave_group & 0xFF) != 0xFF && state->wave_group <= g_moby_group_count_l20 && rec != 0 &&
          ((rec != 0 && (s16)rec[-1] >= 0) || rec == g_moby_group_lists_l20[state->wave_group]);
          rec++) {
-        Moby *member = &g_moby_pool_start_l20[*rec & 0x7FFF];
+        Moby *e = &g_moby_pool_start_l20[*rec & 0x7FFF];
 
-        if ((char *)member != 0 && moby_is_state_six(member) != 0)
-            found = member;
+        if ((char *)e != 0 && moby_is_state_six(e) != 0)
+            found = e;
         break;
     }
     if (found != 0) {
-        char *member_pos = found->position;
-        char *member_vars;
+        char *p = found->position;
+        char *found_vars;
 
-        qcopy(member_pos, position);
+        qcopy(p, position);
         nanotech_crate_init(found);
-        moby_fuse_linked_objects(found, member_pos, found->rot, 0, 0);
-        member_vars = found->pvars;
-        *(int *)(member_vars + 0xAC) |= 8;
-        qcopy(&buf, member_pos);
+        moby_fuse_linked_objects(found, p, found->rot, 0, 0);
+        found_vars = found->pvars;
+        *(int *)(found_vars + 0xAC) |= 8;
+        qcopy(&buf, p);
         buf.f[2] -= 0.5f;
         glow_effect_create(found, &buf, 0x12C, 0);
     }

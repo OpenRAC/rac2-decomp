@@ -8,7 +8,7 @@
 extern f32 g_prompt_menu_data[2] __attribute__((sda));
 
 
-extern int menu_handle_page_input_a(u8 *, s32);
+extern int helpdesk_screen_update_l00(u8 *, s32);
 
 /* Sets up a menu with a button prompt bar, its labels and position, then runs its first update. */
 void helpdesk_screen_init(UiToggleScreen *self, UiPool *arg) {
@@ -35,5 +35,5 @@ void helpdesk_screen_init(UiToggleScreen *self, UiPool *arg) {
     prompt_bar_set_text_offsets(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing(prompt, 0.2f);
     self->selected = 0;
-    menu_handle_page_input_a(self, 0);
+    helpdesk_screen_update_l00(self, 0);
 }

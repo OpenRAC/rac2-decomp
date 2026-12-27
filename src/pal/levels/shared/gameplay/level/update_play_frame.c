@@ -14,6 +14,8 @@
 #include "game/ui.h"
 #include "structs/moby.h"
 #include "structs/pad.h"
+#include "game/hero.h"
+#include "game/system.h"
 
 /* update_play_frame_pal, the PAL copy of update_play_frame: the same C, with a second gate before
  * the third call, a state test on three more paths and the times scaled for 50 Hz. */
@@ -33,27 +35,16 @@ extern int g_notice_owner_l00 __attribute__((sda));
 extern int g_hollow_world_l00 __attribute__((sda));
 extern float g_black_fade_l00 __attribute__((sda));
 
-extern int level_get_flag_b(void);
 /* The neighbouring stub in most programs; another function in six of them. */
-extern unsigned int ref_L00_0036F488_00(void);
+extern unsigned int stub_return_zero_4_any_2(void);
 extern int level_get_return_value_pal(void);
 extern int mode_is_two_pal(void);
 extern int level_is_mode_98_to_100_pal(void);
-extern int level_is_mode_in_set(void);
-extern int level_run_mode_update_zero(void);
-extern int level_is_special_mode_active(void);
-extern void level_update_countdown_state_machine(void);
-extern void hud_request_open(void);
 extern void hero_update_button_hold_timers_pal(void);
-extern int level_is_counter_positive(void);
-extern int level_get_setting_value(void);
-extern void level_set_global_setting_value(int);
-extern void hero_update_hit_streak_effect(void);
-extern void module_l00_call_handler_with_arg_4_pal(int);
-extern void level_run_per_frame_passes(void);
+extern void ui_show_meter_l00_pal(int);
 extern void level_count_active_records(void);
-extern void hero_l00_update_frame_2_pal(void);
-extern void part_l00_update_effect_slots_pal(void);
+extern void hero_update_frame_2_l00_pal(void);
+extern void part_update_effect_slots_l00_pal(void);
 extern void cam_update_state_pal(void);
 extern s32 UpdateSoundVoices_pal(void);
 extern int hud_update_record_timers_pal(int);
@@ -75,14 +66,14 @@ void update_play_frame_pal(void)
     if (mode_is_two_pal() && !g_current_game_mode_l00 && level_get_return_value_pal()
         && !game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0))
         return;
-    if (ref_L00_0036F488_00())
+    if (stub_return_zero_4_any_2())
         return;
 
     special = 0;
     blocked = g_hero.state.current != HERO_STATE_RIDE;
     if (g_hero.ship_moby) {
-        int id = (((Moby *)g_hero.ship_moby))->oclass;
-        if (id == 0x905 || id == 0x85C || id == 0xEEF || id == 0x10EE)
+        int id = ((Moby *)g_hero.ship_moby)->oclass;
+        if (id == MOBY_CLASS_GLIDER || id == 0x85C /* moby class 2140 */ || id == MOBY_CLASS_MINING_VEHICLE || id == 0x10EE)
             special = 1;
     }
     blocked |= special;
@@ -157,7 +148,7 @@ normal:
         hero_update_hit_streak_effect();
     if (g_pad_state.pressed & PAD_L3) {
         if (g_hero.state.current != HERO_STATE_VISIBOMB && g_hero.state.current != HERO_STATE_RIDE) {
-            module_l00_call_handler_with_arg_4_pal(PAL_FRAMES(360));
+            ui_show_meter_l00_pal(PAL_FRAMES(360));
             module_call_table_handler(PAL_FRAMES(180));
         }
     }
@@ -170,9 +161,9 @@ normal:
         level_count_active_records();
         moby_update_visible_objects();
         snd_run_callbacks();
-        hero_l00_update_frame_2_pal();
+        hero_update_frame_2_l00_pal();
         part_update_all();
-        part_l00_update_effect_slots_pal();
+        part_update_effect_slots_l00_pal();
         cam_update_state_pal();
         UpdateSoundVoices_pal();
         UpdateLightingEnvironment();

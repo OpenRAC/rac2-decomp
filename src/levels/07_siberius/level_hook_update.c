@@ -24,9 +24,9 @@
  * SOFTWARE.
  */
 
-extern void ref_L07_003791E8_00();
+extern void DeleteMoby();
 
 /* Per-frame update for moby class 4853; it just calls the level's own update code. */
 void level_hook_update(void) {
-    ref_L07_003791E8_00();
+    DeleteMoby();
 }

@@ -12,8 +12,8 @@
 
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, char *, int, int, int);
-extern unsigned int g_beam_l30_quad_color;
-extern float g_beam_l30_spin_degrees;
+extern unsigned int g_beam_quad_color_l30;
+extern float g_beam_spin_degrees_l30;
 extern char *museum_projectile_spawn(void *, void *, void *, int, float);
 extern char g_str_museum_tweak_label_a[];
 extern char g_str_museum_tweak_label_b[];
@@ -52,8 +52,8 @@ extern int g_beam_width_a[] __attribute__((sda));
 extern int g_beam_width_b[] __attribute__((sda));
 extern int g_beam_width_c[] __attribute__((sda));
 extern int g_beam_width_d[] __attribute__((sda));
-extern int g_beam_l30_quad_texture[] __attribute__((sda));
-extern int g_beam_l30_glow_size[] __attribute__((sda));
+extern int g_beam_quad_texture_l30[] __attribute__((sda));
+extern int g_beam_glow_size_l30[] __attribute__((sda));
 extern int g_beam_alpha_a[] __attribute__((sda));
 extern int g_beam_alpha_b[] __attribute__((sda));
 extern int g_beam_alpha_c[] __attribute__((sda));
@@ -86,12 +86,12 @@ void museum_projectile_tester_update(Moby *moby) {
     unsigned int color;
     switch ((unsigned char)(s8)moby->state) {
     case 0:
-        color = g_beam_l30_quad_color;
+        color = g_beam_quad_color_l30;
         vars->red = color & 0xff;
         vars->green = (int)(color & 0xff00) >> 8;
         vars->blue = (color >> 16) & 0xff;
         vars->alpha = (unsigned int)color >> 24;
-        g_beam_l30_spin_degrees = 5.0f;
+        g_beam_spin_degrees_l30 = 5.0f;
         moby_set_state(moby,1,-1);
         break;
     case 1:
@@ -113,11 +113,11 @@ void museum_projectile_tester_update(Moby *moby) {
             MuseumTweakMenuAddItem(vars->child, g_beam_width_b, g_str_museum_tweak_label_b, 1, 0, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_width_c, g_str_museum_tweak_label_c, 1, 0, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_width_d, g_str_museum_tweak_label_d, 1, 0, 1000);
-            MuseumTweakMenuAddItem(vars->child, g_beam_l30_glow_size, g_str_museum_tweak_label_e, 1, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, g_beam_glow_size_l30, g_str_museum_tweak_label_e, 1, 0, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_spin_speed, g_str_museum_tweak_label_f, 1, -1000, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_back_offset_a, g_str_museum_tweak_label_g, 1, 0, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_back_offset_b, g_str_museum_tweak_label_h, 1, 0, 1000);
-            MuseumTweakMenuAddItem(vars->child, g_beam_l30_quad_texture, g_str_museum_tweak_label_i, 0, 0, 60);
+            MuseumTweakMenuAddItem(vars->child, g_beam_quad_texture_l30, g_str_museum_tweak_label_i, 0, 0, 60);
             MuseumTweakMenuAddItem(vars->child, g_sign_sparkle_flags_a_l30, g_str_museum_tweak_label_j, 0, 0, 60);
             MuseumTweakMenuAddItem(vars->child, g_sign_sparkle_flags_b_l30, g_str_museum_tweak_label_k, 0, 0, 60);
         }
@@ -162,7 +162,7 @@ void museum_projectile_tester_update(Moby *moby) {
         packed |= vars->blue << 16;
         packed |= vars->green << 8;
         packed |= vars->alpha;
-        g_beam_l30_quad_color = packed;
+        g_beam_quad_color_l30 = packed;
     }
     if (math_is_value_within_step(moby,1.0f)) {
         moby_transform_joint_point(moby,0,matrix);

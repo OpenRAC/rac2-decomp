@@ -17,7 +17,6 @@
 #include "game/render.h"
 #include "game/collision.h"
 
-
 typedef struct {
     Vec4 start, end;
     char *target;
@@ -38,7 +37,6 @@ extern UsageStat g_statistics_table[], g_progress_statistics[];
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern s16 gfx_add_point_light(void *, float, float, int);
 extern void InitializeElectricWaterBoltEffect(char *), hero_tether_beam_update(char *), beam_draw_ribbons(void *);
-extern void ref_L00_00392530_00(void (*)(void *), void *);
 
 /* Maintains two beam targets, their acquisition delays, ammunition and the light/sound state. */
 /* Per-frame update of the Tesla Claw moby. */
@@ -133,7 +131,7 @@ void tesla_claw_update(Moby *actor) {
             }
             InitializeElectricWaterBoltEffect(actor);
             hero_tether_beam_update(actor);
-            ref_L00_00392530_00(beam_draw_ribbons, actor);
+            gfx_register_overlay_draw_callback(beam_draw_ribbons, actor);
             } else {
                 beam->target = 0;
                 beam->secondary = 0;

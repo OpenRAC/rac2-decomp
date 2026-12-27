@@ -5,54 +5,53 @@
 #include "game/collision.h"
 
 #include "structs/vector.h"
+
 extern int g_current_map_index MACRO_ADDR;
 extern float g_particle_ground_vector[] MACRO_ADDR;
 
 /* Moves a falling particle with gravity and drag, and removes it when it leaves the map or sinks below the ground. */
-void part_update_falling_pal(Particle *part)
+void part_update_falling_pal(Particle *particle)
 {
-    float *f = (float *)part;
-    float *vel = f + 0xC;
-    float floor_z = vel[3];
+    Particle *fields = particle;
+    float *motion = (float *)&fields->data[16];
+    float floor_height = motion[3];
     float step[4] __attribute__((aligned(16)));
-    VecQuad pos_a, pos_b;
-    int cell_x, cell_y;
-    float height;
+    VecQuad pos1, pos2;
+    int old_x, old_y;
+    float ground_height;
 
     if (g_current_map_index == LEVEL_GORN) {
-        if (f[6] < floor_z) {
-            part_kill(part);
+        if (fields->position[2] < floor_height) {
+            part_kill(particle);
             return;
         }
-    } else if (f[6] < floor_z || f[4] < 0.0f || f[5] < 0.0f || f[4] > 1024.0f || f[5] > 1024.0f) {
-        part_kill(part);
+    } else if (fields->position[2] < floor_height || fields->position[0] < 0.0f || fields->position[1] < 0.0f || fields->position[0] > 1024.0f || fields->position[1] > 1024.0f) {
+        part_kill(particle);
         return;
     }
-    cell_x = (int)f[8];
-    cell_y = (int)f[9];
-    FastVecAdd(step, vel, g_particle_ground_vector);
-    FastVecAdd((char *)(f + 8), (char *)(f + 8), step);
-    FastVecAdd((char *)(f + 4), (char *)(f + 4), step);
-    if (part->timer != 2 && (cell_x != (int)f[8] || cell_y != (int)f[9])) {
-        pos_a = *(VecQuad *)(f + 8);
-        height = coll_get_heightmap_height(&pos_a);
-        if (height >= g_particle_ground_vector[4]) {
-            pos_b = *(VecQuad *)(f + 8);
-            floor_z = coll_get_heightmap_height(&pos_b);
+    old_x = (int)*(float *)fields->data;
+    old_y = (int)*(float *)&fields->data[4];
+    FastVecAdd(step, motion, g_particle_ground_vector);
+    FastVecAdd((char *)fields->data, fields->data, step);
+    FastVecAdd((char *)fields->position, fields->position, step);
+    if (particle->timer != 2 && (old_x != (int)*(float *)fields->data || old_y != (int)*(float *)&fields->data[4])) {
+        pos1 = *(VecQuad *)fields->data;
+        ground_height = coll_get_heightmap_height(&pos1);
+        if (ground_height >= g_particle_ground_vector[4]) {
+            pos2 = *(VecQuad *)fields->data;
+            floor_height = coll_get_heightmap_height(&pos2);
         } else {
-            floor_z = g_particle_ground_vector[4];
+            floor_height = g_particle_ground_vector[4];
         }
-        if (f[10] < floor_z) {
-            part_kill(part);
+        if (*(float *)&fields->data[8] < floor_height) {
+            part_kill(particle);
             return;
         }
     }
-    vel[2] -= 0.00392f;
-    vel[3] = floor_z + g_particle_ground_vector[2];
+    motion[2] -= 0.00392f;
+    motion[3] = floor_height + g_particle_ground_vector[2];
 }
 
-
-extern int ref_002BA8A0_01(float f);
 extern unsigned char *g_part_tex_glow;
 
 /* Allocates a one-byte record, nudges the source's field 8 up by 0.2, copies the source's
@@ -68,7 +67,7 @@ void part_spawn_glow_pal(void *source, int alpha)
     *(float *)((char *)source + 8) = *(float *)((char *)source + 8) + 0.2f;
     qcopy(part->position, source);
     part->color = (alpha << 24) | 0x00907070;
-    jitter = ref_002BA8A0_01(2.0f);
+    jitter = FloatToInt(2.0f);
     part->draw_range = (char)(jitter + 0x40);
     part->blend = 0x44;
     part->shape = 0;
@@ -80,18 +79,17 @@ void part_spawn_glow_pal(void *source, int alpha)
     part->texture = texture;
 }
 
-
 extern unsigned char *g_fading_texture_indices;
 
 /* part_update_fading_texture_pal, the PAL copy of part_update_fading_texture: the same C, with a lifetime of 22 frames for
  * 27, and the table index scaled to span the same ten entries: (22 - t) * 9 / 22 for (27 - t) / 3. */
-void part_update_fading_texture_pal(char *self)
+void part_update_fading_texture_pal(char *particle)
 {
-    int alpha = *(short *)(self + 0xA) * *(int *)(self + 0x20) / 22;
-    *(unsigned int *)(self + 4) = (*(unsigned int *)(self + 4) & 0xFFFFFF) | (alpha << 24);
-    if (FastDecTimer(self + 0xA)) {
-        part_kill(self);
+    int alpha = *(short *)(particle + 0xA) * *(int *)(particle + 0x20) / 22;
+    *(unsigned int *)(particle + 4) = (*(unsigned int *)(particle + 4) & 0xFFFFFF) | (alpha << 24);
+    if (FastDecTimer(particle + 0xA)) {
+        part_kill(particle);
     } else {
-        self[2] = g_fading_texture_indices[(22 - *(short *)(self + 0xA)) * 9 / 22];
+        particle[2] = g_fading_texture_indices[(22 - *(short *)(particle + 0xA)) * 9 / 22];
     }
 }

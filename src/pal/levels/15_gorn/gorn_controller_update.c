@@ -67,11 +67,10 @@ extern s32 g_level_frame_count_l15 __attribute__((sda));
 extern UiState *g_ui_l15 MACRO_ADDR;
 extern s32 g_reward_active_flag_l15 __attribute__((sda));
 
-extern s32 hero_l00_set_move_state_pal(s32 action, s32 animate);
+extern s32 hero_set_move_state_l00_pal(s32 action, s32 animate);
 extern s32 LockedEntryMenuInput_pal(void);
 extern void ship_save_transform_state_pal(void);
 extern s32 subtitle_request_voice_line_pal(s32 key, s32 selection);
-extern s32 status_any_record_nonzero(void);
 extern void gorn_cutscene_update_pal(Moby *moby);
 extern void gorn_stage_materials_apply_pal(Moby *moby);
 extern void scene_trigger_update_pal(Moby *moby);
@@ -80,7 +79,7 @@ extern void level_store_value_pair_pal(s32 a0, void (*callback)(void));
 extern s32 gorn_stage_hud_draw_pal(void);
 extern void mission_reset_counters_pal(void);
 extern void mission_reset_counters_alt_pal(void);
-extern s32 moby_l15_apply_hit_damage(Moby *moby, s32 keep);
+extern s32 moby_apply_hit_damage_l15(Moby *moby, s32 keep);
 
 /* Update of the Gorn mission controller; the same body as Hrugis's UpdateHrugisController.
    State 0 sets up the mission state, its callbacks and the controller's timers and
@@ -128,7 +127,7 @@ void gorn_controller_update_pal(Moby *moby)
         g_level_challenge_state_l15.reset = mission_reset_counters_pal;
         g_level_challenge_state_l15.reset_all = mission_reset_counters_alt_pal;
         g_gorn_save_loaded_flag = 0;
-        g_level_challenge_state_l15.on_hit = moby_l15_apply_hit_damage;
+        g_level_challenge_state_l15.on_hit = moby_apply_hit_damage_l15;
         g_level_challenge_state_l15.controller = moby;
         hero_set_state_value_a(1);
         hero_set_state_value_b(0);
@@ -163,7 +162,7 @@ void gorn_controller_update_pal(Moby *moby)
         if (g_gorn_message_counter++ < 5 || g_current_game_mode_l15 == 2)
             break;
 
-        hero_l00_set_move_state_pal(HERO_STATE_RIDE, 0);
+        hero_set_move_state_l00_pal(HERO_STATE_RIDE, 0);
         if (g_feltzin_needs_reset_l15) {
             hero_set_state_value_c(on);
             g_selected_mission_kind_l15 = LockedEntryMenuInput_pal();

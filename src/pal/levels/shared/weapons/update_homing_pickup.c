@@ -16,7 +16,7 @@ extern int g_current_map_index[] __attribute__((sda));
 extern unsigned short g_map_flag_word __attribute__((nosda));
 extern void glow_ring_draw_pulsing_sprites_pal(char *);
 extern int subtitle_request_voice_line_pal(int, int);
-extern int level_l00_call_module_handler_with_arg_9_pal(int, int);
+extern int ui_show_help_short_l00_pal(int, int);
 
 /* Flies the object at the cached class-0xFBF moby. On arrival it plays a sound, bumps the
    player-stat counter and deletes itself; until then it keeps turning. */
@@ -37,10 +37,10 @@ void UpdateHomingPickup_pal(Moby *object)
 
             object->scale = new_scale;
             {
-                float cap = class_data->scale * 0.3f;
+                float min_scale = class_data->scale * 0.3f;
 
-                if (new_scale < cap)
-                    object->scale = cap;
+                if (new_scale < min_scale)
+                    object->scale = min_scale;
             }
             vec_spring_to_target(object->position, g_homing_pickup_target->position, state->velocity,
                          PAL_ACCEL(PER_SEC_SQ(20)), PAL_ACCEL(PER_SEC_SQ(6)), PAL_SPEED(0.5f));
@@ -50,7 +50,7 @@ void UpdateHomingPickup_pal(Moby *object)
                 if (g_map_flag_word == 0 && g_current_map_index[0] == LEVEL_WUPASH_NEBULA)
                     subtitle_request_voice_line_pal(0xA3B, 0x92);
             } else {
-                level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x1282), -1);
+                ui_show_help_short_l00_pal(GetLocalizedString(0x1282), -1);
             }
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             g_player_bolts.counter = g_player_bolts.counter + 1;

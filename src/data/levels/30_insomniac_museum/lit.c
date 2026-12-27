@@ -1,7 +1,7 @@
 /* Level 30: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-s32 g_thrown_l30_model_id DATA_SECTION(D_L30_001AC790) = {
+s32 g_thrown_model_id_l30 DATA_SECTION(D_L30_001AC790) = {
 #include "data_inc/D_L30_001AC790.inc"
 };
 
@@ -123,11 +123,11 @@ char g_str_museum_look_debug[120] DATA_SECTION(D_L30_001AEE98) = {
 #include "data_inc/D_L30_001AEE98.inc"
 };
 
-f32 g_tether_l30_score_limit DATA_SECTION(D_L30_001AF118) = {
+f32 g_tether_score_limit_l30 DATA_SECTION(D_L30_001AF118) = {
 #include "data_inc/D_L30_001AF118.inc"
 };
 
-f32 g_tether_l30_max_angle DATA_SECTION(D_L30_001AF11C) = {
+f32 g_tether_max_angle_l30 DATA_SECTION(D_L30_001AF11C) = {
 #include "data_inc/D_L30_001AF11C.inc"
 };
 
@@ -135,53 +135,53 @@ f32 g_tether_height_wave_spacing DATA_SECTION(D_L30_001AF120) = {
 #include "data_inc/D_L30_001AF120.inc"
 };
 
-f32 g_tether_l30_amp_start DATA_SECTION(D_L30_001AF124) = {
+f32 g_tether_amp_start_l30 DATA_SECTION(D_L30_001AF124) = {
 #include "data_inc/D_L30_001AF124.inc"
 };
 
-f32 g_tether_l30_amp_end DATA_SECTION(D_L30_001AF128) = {
+f32 g_tether_amp_end_l30 DATA_SECTION(D_L30_001AF128) = {
 #include "data_inc/D_L30_001AF128.inc"
 };
 
-f32 g_tether_l30_height_phase_speed DATA_SECTION(D_L30_001AF130) = {
+f32 g_tether_height_phase_speed_l30 DATA_SECTION(D_L30_001AF130) = {
 #include "data_inc/D_L30_001AF130.inc"
 };
 
-f32 g_tether_l30_swirl_phase_speed DATA_SECTION(D_L30_001AF138) = {
+f32 g_tether_swirl_phase_speed_l30 DATA_SECTION(D_L30_001AF138) = {
 #include "data_inc/D_L30_001AF138.inc"
 };
 
-f32 g_tether_l30_swirl_spacing DATA_SECTION(D_L30_001AF13C) = {
+f32 g_tether_swirl_spacing_l30 DATA_SECTION(D_L30_001AF13C) = {
 #include "data_inc/D_L30_001AF13C.inc"
 };
 
-f32 g_tether_l30_amp_scale DATA_SECTION(D_L30_001AF140) = {
+f32 g_tether_amp_scale_l30 DATA_SECTION(D_L30_001AF140) = {
 #include "data_inc/D_L30_001AF140.inc"
 };
 
-f32 g_tether_l30_radial_scale DATA_SECTION(D_L30_001AF144) = {
+f32 g_tether_radial_scale_l30 DATA_SECTION(D_L30_001AF144) = {
 #include "data_inc/D_L30_001AF144.inc"
 };
 
-f32 g_tether_l30_amp_phase_speed DATA_SECTION(D_L30_001AF14C) = {
+f32 g_tether_amp_phase_speed_l30 DATA_SECTION(D_L30_001AF14C) = {
 #include "data_inc/D_L30_001AF14C.inc"
 };
 
-f32 g_tether_l30_amp_phase_spacing DATA_SECTION(D_L30_001AF150) = {
+f32 g_tether_amp_phase_spacing_l30 DATA_SECTION(D_L30_001AF150) = {
 #include "data_inc/D_L30_001AF150.inc"
 };
 
-f32 g_tether_l30_noise_min DATA_SECTION(D_L30_001AF164) = 0;
+f32 g_tether_noise_min_l30 DATA_SECTION(D_L30_001AF164) = 0;
 
-f32 g_tether_l30_noise_max DATA_SECTION(D_L30_001AF168) = {
+f32 g_tether_noise_max_l30 DATA_SECTION(D_L30_001AF168) = {
 #include "data_inc/D_L30_001AF168.inc"
 };
 
-f32 g_tether_l30_vec_scale DATA_SECTION(D_L30_001AF1A8) = {
+f32 g_tether_vec_scale_l30 DATA_SECTION(D_L30_001AF1A8) = {
 #include "data_inc/D_L30_001AF1A8.inc"
 };
 
-f32 g_tether_l30_score_weight DATA_SECTION(D_L30_001AF1AC) = {
+f32 g_tether_score_weight_l30 DATA_SECTION(D_L30_001AF1AC) = {
 #include "data_inc/D_L30_001AF1AC.inc"
 };
 
@@ -189,7 +189,7 @@ f32 g_vehicle_pickup_distance DATA_SECTION(D_L30_001AF8A0) = {
 #include "data_inc/D_L30_001AF8A0.inc"
 };
 
-f32 g_vehicle_l30_bob_amplitude DATA_SECTION(D_L30_001AF8A4) = {
+f32 g_vehicle_bob_amplitude_l30 DATA_SECTION(D_L30_001AF8A4) = {
 #include "data_inc/D_L30_001AF8A4.inc"
 };
 
@@ -209,15 +209,15 @@ f32 g_vehicle_tilt_z_rate DATA_SECTION(D_L30_001AF8B4) = {
 #include "data_inc/D_L30_001AF8B4.inc"
 };
 
-f32 g_vehicle_l30_turn_rate DATA_SECTION(D_L30_001AF8B8) = {
+f32 g_vehicle_turn_rate_l30 DATA_SECTION(D_L30_001AF8B8) = {
 #include "data_inc/D_L30_001AF8B8.inc"
 };
 
-f32 g_vehicle_l30_velocity_damping DATA_SECTION(D_L30_001AF8BC) = {
+f32 g_vehicle_velocity_damping_l30 DATA_SECTION(D_L30_001AF8BC) = {
 #include "data_inc/D_L30_001AF8BC.inc"
 };
 
-f32 g_vehicle_l30_vertical_damping DATA_SECTION(D_L30_001AF8C0) = {
+f32 g_vehicle_vertical_damping_l30 DATA_SECTION(D_L30_001AF8C0) = {
 #include "data_inc/D_L30_001AF8C0.inc"
 };
 
@@ -225,7 +225,7 @@ f32 g_vehicle_amount_scale DATA_SECTION(D_L30_001AF8C4) = {
 #include "data_inc/D_L30_001AF8C4.inc"
 };
 
-f32 g_vehicle_l30_max_speed DATA_SECTION(D_L30_001AF8C8) = {
+f32 g_vehicle_max_speed_l30 DATA_SECTION(D_L30_001AF8C8) = {
 #include "data_inc/D_L30_001AF8C8.inc"
 };
 
@@ -233,11 +233,11 @@ f32 g_vehicle_hover_height DATA_SECTION(D_L30_001AF8CC) = {
 #include "data_inc/D_L30_001AF8CC.inc"
 };
 
-f32 g_vehicle_l30_hover_spring DATA_SECTION(D_L30_001AF8D0) = {
+f32 g_vehicle_hover_spring_l30 DATA_SECTION(D_L30_001AF8D0) = {
 #include "data_inc/D_L30_001AF8D0.inc"
 };
 
-f32 g_vehicle_l30_probe_radius DATA_SECTION(D_L30_001AF8D4) = {
+f32 g_vehicle_probe_radius_l30 DATA_SECTION(D_L30_001AF8D4) = {
 #include "data_inc/D_L30_001AF8D4.inc"
 };
 
@@ -247,7 +247,7 @@ s32 g_vehicle_idle_anim DATA_SECTION(D_L30_001AF8D8) = {
 
 s32 g_vehicle_current_anim DATA_SECTION(D_L30_001AF8DC) = 0;
 
-f32 g_vehicle_l30_gravity DATA_SECTION(D_L30_001AF8E0) = {
+f32 g_vehicle_gravity_l30 DATA_SECTION(D_L30_001AF8E0) = {
 #include "data_inc/D_L30_001AF8E0.inc"
 };
 
@@ -295,7 +295,7 @@ f32 g_vehicle_speed_blend DATA_SECTION(D_L30_001AF90C) = {
 #include "data_inc/D_L30_001AF90C.inc"
 };
 
-f32 g_vehicle_l30_speed_limit DATA_SECTION(D_L30_001AF910) = {
+f32 g_vehicle_speed_limit_l30 DATA_SECTION(D_L30_001AF910) = {
 #include "data_inc/D_L30_001AF910.inc"
 };
 
@@ -351,11 +351,11 @@ f32 g_vehicle_contact_damage DATA_SECTION(D_L30_001AF958) = {
 #include "data_inc/D_L30_001AF958.inc"
 };
 
-f32 g_vehicle_l30_ground_offset DATA_SECTION(D_L30_001AF95C) = {
+f32 g_vehicle_ground_offset_l30 DATA_SECTION(D_L30_001AF95C) = {
 #include "data_inc/D_L30_001AF95C.inc"
 };
 
-f32 g_vehicle_l30_min_speed DATA_SECTION(D_L30_001AF960) = {
+f32 g_vehicle_min_speed_l30 DATA_SECTION(D_L30_001AF960) = {
 #include "data_inc/D_L30_001AF960.inc"
 };
 
@@ -363,7 +363,7 @@ f32 g_vehicle_start_health DATA_SECTION(D_L30_001AF964) = {
 #include "data_inc/D_L30_001AF964.inc"
 };
 
-f32 g_aim_l30_target_max_angle DATA_SECTION(D_L30_001B0380) = {
+f32 g_aim_target_max_angle_l30 DATA_SECTION(D_L30_001B0380) = {
 #include "data_inc/D_L30_001B0380.inc"
 };
 
@@ -475,7 +475,7 @@ f32 g_vehicle_near_distance DATA_SECTION(D_L30_001B16CC) = {
 #include "data_inc/D_L30_001B16CC.inc"
 };
 
-f32 g_vehicle_l30_bob_amplitude_2 DATA_SECTION(D_L30_001B16D0) = {
+f32 g_vehicle_bob_amplitude_2_l30 DATA_SECTION(D_L30_001B16D0) = {
 #include "data_inc/D_L30_001B16D0.inc"
 };
 
@@ -503,7 +503,7 @@ f32 g_vehicle_drag_scale DATA_SECTION(D_L30_001B16E8) = {
 #include "data_inc/D_L30_001B16E8.inc"
 };
 
-f32 g_vehicle_l30_vertical_damping_2 DATA_SECTION(D_L30_001B16EC) = {
+f32 g_vehicle_vertical_damping_2_l30 DATA_SECTION(D_L30_001B16EC) = {
 #include "data_inc/D_L30_001B16EC.inc"
 };
 
@@ -519,7 +519,7 @@ f32 g_vehicle_lift_controlled DATA_SECTION(D_L30_001B16F8) = {
 #include "data_inc/D_L30_001B16F8.inc"
 };
 
-f32 g_vehicle_l30_hover_spring_2 DATA_SECTION(D_L30_001B16FC) = {
+f32 g_vehicle_hover_spring_2_l30 DATA_SECTION(D_L30_001B16FC) = {
 #include "data_inc/D_L30_001B16FC.inc"
 };
 
@@ -533,7 +533,7 @@ s32 g_vehicle_animation_id DATA_SECTION(D_L30_001B1704) = {
 
 s32 g_vehicle_prev_animation_id DATA_SECTION(D_L30_001B1708) = 0;
 
-f32 g_vehicle_l30_gravity_2 DATA_SECTION(D_L30_001B170C) = {
+f32 g_vehicle_gravity_2_l30 DATA_SECTION(D_L30_001B170C) = {
 #include "data_inc/D_L30_001B170C.inc"
 };
 
@@ -579,7 +579,7 @@ f32 g_vehicle_steer_speed_blend DATA_SECTION(D_L30_001B1738) = {
 #include "data_inc/D_L30_001B1738.inc"
 };
 
-f32 g_vehicle_l30_speed_limit_2 DATA_SECTION(D_L30_001B173C) = {
+f32 g_vehicle_speed_limit_2_l30 DATA_SECTION(D_L30_001B173C) = {
 #include "data_inc/D_L30_001B173C.inc"
 };
 
@@ -631,7 +631,7 @@ f32 g_gauge_angle_offset_scale DATA_SECTION(D_L30_001B1794) = {
 #include "data_inc/D_L30_001B1794.inc"
 };
 
-f32 g_gauge_l30_screen_x DATA_SECTION(D_L30_001B1798) = {
+f32 g_gauge_screen_x_l30 DATA_SECTION(D_L30_001B1798) = {
 #include "data_inc/D_L30_001B1798.inc"
 };
 
@@ -647,11 +647,11 @@ f32 g_vehicle_hit_param_c DATA_SECTION(D_L30_001B17A4) = {
 #include "data_inc/D_L30_001B17A4.inc"
 };
 
-f32 g_vehicle_l30_ground_offset_2 DATA_SECTION(D_L30_001B17A8) = {
+f32 g_vehicle_ground_offset_2_l30 DATA_SECTION(D_L30_001B17A8) = {
 #include "data_inc/D_L30_001B17A8.inc"
 };
 
-f32 g_vehicle_l30_min_speed_2 DATA_SECTION(D_L30_001B17AC) = {
+f32 g_vehicle_min_speed_2_l30 DATA_SECTION(D_L30_001B17AC) = {
 #include "data_inc/D_L30_001B17AC.inc"
 };
 
@@ -665,7 +665,7 @@ f32 g_vehicle_hero_height_offset DATA_SECTION(D_L30_001B17B8) = {
 #include "data_inc/D_L30_001B17B8.inc"
 };
 
-s32 g_level_l30_once_flag DATA_SECTION(D_L30_001B17C0) = 0;
+s32 g_level_once_flag_l30 DATA_SECTION(D_L30_001B17C0) = 0;
 
 f32 g_vehicle_throttle_speed_scale DATA_SECTION(D_L30_001B17E4) = {
 #include "data_inc/D_L30_001B17E4.inc"
@@ -1061,7 +1061,7 @@ f32 g_burst_size_scale DATA_SECTION(D_L30_001B1EF8) = {
 #include "data_inc/D_L30_001B1EF8.inc"
 };
 
-f32 g_burst_l30_speed_scale DATA_SECTION(D_L30_001B1EFC) = {
+f32 g_burst_speed_scale_l30 DATA_SECTION(D_L30_001B1EFC) = {
 #include "data_inc/D_L30_001B1EFC.inc"
 };
 
@@ -1069,7 +1069,7 @@ s32 g_burst_particle_texture DATA_SECTION(D_L30_001B1F00) = {
 #include "data_inc/D_L30_001B1F00.inc"
 };
 
-f32 g_beam_l30_spin_degrees DATA_SECTION(D_L30_001B1F04) = {
+f32 g_beam_spin_degrees_l30 DATA_SECTION(D_L30_001B1F04) = {
 #include "data_inc/D_L30_001B1F04.inc"
 };
 
@@ -1097,15 +1097,15 @@ f32 g_beam_width_d DATA_SECTION(D_L30_001B1F1C) = {
 #include "data_inc/D_L30_001B1F1C.inc"
 };
 
-s32 g_beam_l30_quad_texture[1] DATA_SECTION(D_L30_001B1F20) = {
+s32 g_beam_quad_texture_l30[1] DATA_SECTION(D_L30_001B1F20) = {
 #include "data_inc/D_L30_001B1F20.inc"
 };
 
-f32 g_beam_l30_glow_size DATA_SECTION(D_L30_001B1F24) = {
+f32 g_beam_glow_size_l30 DATA_SECTION(D_L30_001B1F24) = {
 #include "data_inc/D_L30_001B1F24.inc"
 };
 
-u32 g_beam_l30_quad_color DATA_SECTION(D_L30_001B1F28) = {
+u32 g_beam_quad_color_l30 DATA_SECTION(D_L30_001B1F28) = {
 #include "data_inc/D_L30_001B1F28.inc"
 };
 
@@ -1201,11 +1201,11 @@ u32 g_beam_color_blue DATA_SECTION(D_L30_001B1F9C) = {
 #include "data_inc/D_L30_001B1F9C.inc"
 };
 
-f32 g_beam_l30_base_length_a DATA_SECTION(D_L30_001B1FA4) = {
+f32 g_beam_base_length_a_l30 DATA_SECTION(D_L30_001B1FA4) = {
 #include "data_inc/D_L30_001B1FA4.inc"
 };
 
-f32 g_beam_l30_base_length_b DATA_SECTION(D_L30_001B1FA8) = 0;
+f32 g_beam_base_length_b_l30 DATA_SECTION(D_L30_001B1FA8) = 0;
 
 f32 g_projectile_spawn_scale DATA_SECTION(D_L30_001B1FAC) = {
 #include "data_inc/D_L30_001B1FAC.inc"

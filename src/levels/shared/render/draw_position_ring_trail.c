@@ -22,7 +22,7 @@ extern TrailPoint *g_lava_gun_ring_entries __attribute__((sda));
 extern CameraSystem g_camera_l00;
 
 /* Not the same function in every level. */
-extern void ref_L00_0041B1B8_00(void *packet);
+extern void gfx_init_sprite_packet_small_any(void *packet);
 
 /* Draw the three layers. The outer layer is six times wider, and both widths
  * taper by 0.94 per segment. */
@@ -65,7 +65,7 @@ void DrawPositionRingTrail(Moby *self, float width)
     wideOffset.q = 0;
     wideOffset.f[3] = 1.0f;
     wideOffset.f[2] = narrowOffset.f[2] * 6.0f;
-    ref_L00_0041B1B8_00(&core);
+    gfx_init_sprite_packet_small_any(&core);
 
     core.uv[0][0] = state->unk_58;
     core.uv[0][1] = state->unk_5C;

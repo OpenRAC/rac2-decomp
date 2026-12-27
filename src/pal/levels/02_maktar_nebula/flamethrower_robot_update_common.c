@@ -27,20 +27,20 @@ extern void flamethrower_robot_knock_out_pal(u8 *);
 void flamethrower_robot_update_common_pal(Moby *moby) {
     FlamethrowerRobotVars *vars = moby->pvars;
     float matrix[16];
-    float turn_rate;
-    u8 *track;
-    Impact *hit;
-    Moby *target;
-    short target_class;
+    float turnRate;
+    u8 *glowPoint;
+    Impact *hitRecord;
+    Moby *hitOwner;
+    short hitClass;
 
     if (moby->state == 0) {
         vars->blocks.move = &vars->move.radius;
         vars->info.look_range = FloatToInt(15.0f);
         vars->info.look_height = FloatToInt(12.0f);
-        turn_rate = math_random_float_range(15.0f, 40.0f) * DEG(1);
+        turnRate = math_random_float_range(15.0f, 40.0f) * DEG(1);
         if (math_random_int_below(2) != 0)
-            turn_rate = -turn_rate;
-        vars->turn_direction = turn_rate;
+            turnRate = -turnRate;
+        vars->turn_direction = turnRate;
         if (math_random_int_below(2) == 1)
             moby->flags = moby->flags | MOBY_MIRRORED;
         vars->reaction.state = 8;
@@ -67,22 +67,22 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
         }
     }
     moby_transform_joint_to_world(moby, 1, vars->joint1_pos);
-    track = &vars->glow_size;
+    glowPoint = &vars->glow_size;
     moby_transform_joint_to_world(moby, 2, vars->joint2_pos);
     moby_transform_joint_point(moby, 3, matrix);
-    vec_clear_128(track);
+    vec_clear_128(glowPoint);
     vars->glow_size = 0.25f;
     vars->unk_2B8 = 0;
-    transform_vector(track, track, matrix);
-    FastVecAdd(track, track, matrix + 12);
+    transform_vector(glowPoint, glowPoint, matrix);
+    FastVecAdd(glowPoint, glowPoint, matrix + 12);
     if (moby->in_view != 0 && moby->state >= 3) {
-        hit = moby_get_hit(moby, 0x10000, 1);
-        if (hit != 0) {
-            target = *(u8 **)(&hit->source);
-            if (target != 0 && moby->in_view == 0) {
-                target_class = target->oclass;
-                if (target_class == MOBY_CLASS_SND_EMITTER || target_class == MOBY_CLASS_BEAM_HAZARD)
-                    *(int *)(&hit->damage) = 0;
+        hitRecord = moby_get_hit(moby, 0x10000, 1);
+        if (hitRecord != 0) {
+            hitOwner = *(u8 **)(&hitRecord->source);
+            if (hitOwner != 0 && moby->in_view == 0) {
+                hitClass = hitOwner->oclass;
+                if (hitClass == MOBY_CLASS_SND_EMITTER || hitClass == MOBY_CLASS_BEAM_HAZARD)
+                    *(int *)(&hitRecord->damage) = 0;
             }
         }
         if (moby_apply_damage_to_object_pal(moby, &vars->reaction.fade.timer, 0) == 5) {

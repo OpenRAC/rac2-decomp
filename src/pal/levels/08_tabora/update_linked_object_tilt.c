@@ -13,96 +13,96 @@ extern int seesaw_is_linked_switched_on(int);
 extern void moby_attach_parts(void *);
 
 /* Seesaw beam: tilts when the hero stands on either end and rocks back toward level, playing a creak sound as it moves (PAL: 50 Hz timings). */
-void UpdateLinkedObjectTilt_pal(Moby *object) {
-    LinkedObjectTiltVars *state = object->pvars;
-    float delta, previous, magnitude;
-    float damping;
-    int result;
-    switch ((unsigned char)(s8)object->state) {
+void UpdateLinkedObjectTilt_pal(Moby *moby) {
+    LinkedObjectTiltVars *vars = moby->pvars;
+    float tiltAccel, previousTilt, tiltScale;
+    float dampFactor;
+    int linkedOn;
+    switch ((unsigned char)(s8)moby->state) {
     case 0:
-        state->previous_tilt = 0;
-        if (state->first_end != -1) {
-            char *part = (char *)(((unsigned int)state->first_end << 8) + (unsigned int)g_moby_pool_start_l08);
-            int status = (unsigned char)part[0x20];
-            if (status != 0xFE) {
-                if (status != 0xFD) {
-                    state->beam_end_00 = part;
+        vars->previous_tilt = 0;
+        if (vars->first_end != -1) {
+            char *beamEnd = (char *)(((unsigned int)vars->first_end << 8) + (unsigned int)g_moby_pool_start_l08);
+            int partState = (unsigned char)beamEnd[0x20];
+            if (partState != 0xFE) {
+                if (partState != 0xFD) {
+                    vars->beam_end_00 = beamEnd;
                 }
             }
         }
-        if (state->second_end != -1) {
-            char *part = (char *)(((unsigned int)state->second_end << 8) + (unsigned int)g_moby_pool_start_l08);
-            int status = (unsigned char)part[0x20];
-            if (status != 0xFE) {
-                if (status != 0xFD) {
-                    state->beam_end_04 = part;
+        if (vars->second_end != -1) {
+            char *beamEnd = (char *)(((unsigned int)vars->second_end << 8) + (unsigned int)g_moby_pool_start_l08);
+            int partState = (unsigned char)beamEnd[0x20];
+            if (partState != 0xFE) {
+                if (partState != 0xFD) {
+                    vars->beam_end_04 = beamEnd;
                 }
             }
         }
-        state->linked_on = seesaw_is_linked_switched_on(state->moby_index);
-        object->state = 1;
+        vars->linked_on = seesaw_is_linked_switched_on(vars->moby_index);
+        moby->state = 1;
         break;
     case 1:
-        delta = 0;
+        tiltAccel = 0;
         if (g_hero.grounded_frames) {
-            if (g_hero.ground_moby == state->beam_end_00) {
-                float angular = FastCos(object->rot[1]);
-                float distance = vec_distance_xy(g_hero.motion.pos, object->position);
-                float coefficient = g_tilt_weight_factor;
-                angular *= PAL_ACCEL(DEG_PER_SEC_SQ(1));
-                delta = coefficient * angular * distance / g_tilt_distance_divisor;
+            if (g_hero.ground_moby == vars->beam_end_00) {
+                float tiltRate = FastCos(moby->rot[1]);
+                float heroDistance = vec_distance_xy(g_hero.motion.pos, moby->position);
+                float weightFactor = g_tilt_weight_factor;
+                tiltRate *= PAL_ACCEL(DEG_PER_SEC_SQ(1));
+                tiltAccel = weightFactor * tiltRate * heroDistance / g_tilt_distance_divisor;
             }
-            if (g_hero.ground_moby == state->beam_end_04) {
-                magnitude = FastCos(object->rot[1]);
-                delta = -(g_tilt_weight_factor * PAL_ACCEL(DEG_PER_SEC_SQ(1))) * magnitude * vec_distance_xy(g_hero.motion.pos, object->position) / g_tilt_distance_divisor;
+            if (g_hero.ground_moby == vars->beam_end_04) {
+                tiltScale = FastCos(moby->rot[1]);
+                tiltAccel = -(g_tilt_weight_factor * PAL_ACCEL(DEG_PER_SEC_SQ(1))) * tiltScale * vec_distance_xy(g_hero.motion.pos, moby->position) / g_tilt_distance_divisor;
             }
         }
         if (g_hero.state.control_mode == HERO_MODE_LEDGE) {
-            if (g_hero.ledge_moby == state->beam_end_00) {
-                float angular = FastCos(object->rot[1]);
-                float distance = vec_distance_xy(g_hero.motion.pos, object->position);
-                float coefficient = g_tilt_weight_factor;
-                angular *= PAL_ACCEL(DEG_PER_SEC_SQ(1));
-                delta = coefficient * angular * distance / g_tilt_distance_divisor;
+            if (g_hero.ledge_moby == vars->beam_end_00) {
+                float tiltRate = FastCos(moby->rot[1]);
+                float heroDistance = vec_distance_xy(g_hero.motion.pos, moby->position);
+                float weightFactor = g_tilt_weight_factor;
+                tiltRate *= PAL_ACCEL(DEG_PER_SEC_SQ(1));
+                tiltAccel = weightFactor * tiltRate * heroDistance / g_tilt_distance_divisor;
             }
-            if (g_hero.ledge_moby == state->beam_end_04) {
-                magnitude = FastCos(object->rot[1]);
-                delta = -(g_tilt_weight_factor * PAL_ACCEL(DEG_PER_SEC_SQ(1))) * magnitude * vec_distance_xy(g_hero.motion.pos, object->position) / g_tilt_distance_divisor;
+            if (g_hero.ledge_moby == vars->beam_end_04) {
+                tiltScale = FastCos(moby->rot[1]);
+                tiltAccel = -(g_tilt_weight_factor * PAL_ACCEL(DEG_PER_SEC_SQ(1))) * tiltScale * vec_distance_xy(g_hero.motion.pos, moby->position) / g_tilt_distance_divisor;
             }
         }
-        if (object->rot[1] > g_tilt_over_limit_degrees * DEG(1))
+        if (moby->rot[1] > g_tilt_over_limit_degrees * DEG(1))
             {
-            float offset = object->rot[1] - g_tilt_over_limit_degrees * DEG(1);
-            float range = g_tilt_range_degrees * DEG(1);
-            offset /= range;
-            delta -= g_tilt_restore_factor * (offset * PAL_ACCEL(DEG_PER_SEC_SQ(1)));
+            float overTilt = moby->rot[1] - g_tilt_over_limit_degrees * DEG(1);
+            float tiltRange = g_tilt_range_degrees * DEG(1);
+            overTilt /= tiltRange;
+            tiltAccel -= g_tilt_restore_factor * (overTilt * PAL_ACCEL(DEG_PER_SEC_SQ(1)));
         }
-        else if (object->rot[1] < -g_tilt_over_limit_degrees * DEG(1))
+        else if (moby->rot[1] < -g_tilt_over_limit_degrees * DEG(1))
             {
-            float offset = g_tilt_over_limit_degrees * DEG(1) + object->rot[1];
-            float range = g_tilt_range_degrees * DEG(1);
-            offset /= range;
-            delta -= g_tilt_restore_factor * (offset * PAL_ACCEL(DEG_PER_SEC_SQ(1)));
+            float overTilt = g_tilt_over_limit_degrees * DEG(1) + moby->rot[1];
+            float tiltRange = g_tilt_range_degrees * DEG(1);
+            overTilt /= tiltRange;
+            tiltAccel -= g_tilt_restore_factor * (overTilt * PAL_ACCEL(DEG_PER_SEC_SQ(1)));
         }
-        previous = state->previous_tilt;
-        state->previous_tilt += delta;
-        object->rot[1] = FastAddRotations(object->rot[1], state->previous_tilt);
-        if ((math_fabs(previous) < PAL_SPEED(DEG_PER_SEC(1)) && math_fabs(state->previous_tilt) > PAL_SPEED(DEG_PER_SEC(1))) ||
-            (math_fabs(previous) < 0.0017453296f && math_fabs(state->previous_tilt) > 0.0017453296f) ||
-            (math_fabs(previous) < 0.0034906592f && math_fabs(state->previous_tilt) > 0.0034906592f))
-            PlayMobySound(0, 0, object);
-        result = seesaw_is_linked_switched_on(state->moby_index);
-        if (math_fabs(object->rot[1]) > g_tilt_hero_trigger_degrees * DEG(1) && result) {
-            state->previous_tilt = 0;
-            object->state = 2;
+        previousTilt = vars->previous_tilt;
+        vars->previous_tilt += tiltAccel;
+        moby->rot[1] = FastAddRotations(moby->rot[1], vars->previous_tilt);
+        if ((math_fabs(previousTilt) < PAL_SPEED(DEG_PER_SEC(1)) && math_fabs(vars->previous_tilt) > PAL_SPEED(DEG_PER_SEC(1))) ||
+            (math_fabs(previousTilt) < 0.0017453296f && math_fabs(vars->previous_tilt) > 0.0017453296f) ||
+            (math_fabs(previousTilt) < 0.0034906592f && math_fabs(vars->previous_tilt) > 0.0034906592f))
+            PlayMobySound(0, 0, moby);
+        linkedOn = seesaw_is_linked_switched_on(vars->moby_index);
+        if (math_fabs(moby->rot[1]) > g_tilt_hero_trigger_degrees * DEG(1) && linkedOn) {
+            vars->previous_tilt = 0;
+            moby->state = 2;
         }
-        damping = g_tilt_damp_factor;
-        state->linked_on = result;
-        state->previous_tilt *= damping;
-        moby_attach_parts(object);
+        dampFactor = g_tilt_damp_factor;
+        vars->linked_on = linkedOn;
+        vars->previous_tilt *= dampFactor;
+        moby_attach_parts(moby);
         break;
     case 2:
-        if (!seesaw_is_linked_switched_on(state->moby_index)) object->state = 1;
+        if (!seesaw_is_linked_switched_on(vars->moby_index)) moby->state = 1;
         break;
     }
 }

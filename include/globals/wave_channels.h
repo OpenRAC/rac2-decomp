@@ -2,7 +2,7 @@
 #define GLOBALS_WAVE_CHANNELS_H
 #include "common.h"
 
-/* One entry of g_wave_l00_channels, g_wave_l04_channels: 8 entries. */
+/* One entry of g_wave_channels_l00, g_wave_channels_l04: 8 entries. */
 typedef struct WaveChannels {
     /* 0x000 */ u8 kind;
     /* 0x001 */ u8 permanent;

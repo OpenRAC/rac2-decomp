@@ -93,8 +93,8 @@ extern int arena_get_challenge_save_index(int);
    0xC4); an empty group, or a group word of 0xFF, ends the function. */
 /* Maps a value below 14 to an id (0x2F48 to 0x2F51, 0x2F6E and 0x3240 to 0x3242, in no regular
    order); any other value gives 0x2F48. */
-s32 arena_get_challenge_name_text_us2(u32 index) {
-    switch (index) {
+s32 arena_get_challenge_name_text_us2(u32 challenge) {
+    switch (challenge) {
     case 0:
         return 0x2dde;
     case 2:

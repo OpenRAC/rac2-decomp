@@ -22,37 +22,37 @@ extern int FloatToInt(float);
 extern PartTexByType g_particle_texture_table_l00;
 extern char *part_spawn_cloud_pal(void *,void *,int,int,int,int,float,float,float,float,float);
 /* Emits randomized smoke particles along the moby's motion since its previous position (PAL: lifetimes at 50 Hz). */
-void part_emit_shot_trail_pal(Moby *moby,void *previous)
+void part_emit_shot_trail_pal(Moby *moby,void *previous_position)
 {
- float initial[4],velocity[4],position[4],step[4];
- float scale, speed, ratio;
- float *start=initial;
+ float start_position[4],velocity[4],position[4],step[4];
+ float scale, size_step, spacing;
+ float *start=start_position;
  float *point;
- float *vel;
+ float *velocity_in;
  float *cursor;
- int n,type,time,flags,color;
+ int clouds_left,spin_speed,life,flags,color;
  Particle *particle;
- vec_copy(start, previous);
+ vec_copy(start, previous_position);
  scale=((HomingShot2Vars *)moby->pvars)->trail_length;
- n=FloatToInt(scale*10.0f);
+ clouds_left=FloatToInt(scale*10.0f);
  point=position;
  qcopy(point,start);
- FastVecSub(step,moby->position,initial);
- ratio=IntToFloat(n);
- ratio=scale/ratio;
- vec_scale_to_length(step,step,ratio);
- if(n>0) do {
- type=FloatToInt(math_random_signed_float_range(1.0f,3.0f));
+ FastVecSub(step,moby->position,start_position);
+ spacing=IntToFloat(clouds_left);
+ spacing=scale/spacing;
+ vec_scale_to_length(step,step,spacing);
+ if(clouds_left>0) do {
+ spin_speed=FloatToInt(math_random_signed_float_range(1.0f,3.0f));
  FastVecScale(-(math_random_float_range(0.2f,1.0f)*0.020000001f),velocity,g_hero.gravity_dir);
- time=math_random_int_range(30,45);
- speed=math_random_float_range(200.0f,1000.0f);
- if(rand()&2) {flags=32;color=0x404040;speed+=speed;}
+ life=math_random_int_range(30,45);
+ size_step=math_random_float_range(200.0f,1000.0f);
+ if(rand()&2) {flags=32;color=0x404040;size_step+=size_step;}
  else {flags=64;color=0x7F7F7F;}
- vel=velocity;
+ velocity_in=velocity;
  cursor=position;
- particle=part_spawn_cloud_pal(cursor,vel,PAL_FRAMES(time),flags,color,type,21000.0f,speed,1.0f,0,0);
+ particle=part_spawn_cloud_pal(cursor,velocity_in,PAL_FRAMES(life),flags,color,spin_speed,21000.0f,size_step,1.0f,0,0);
  FastVecAdd(cursor,cursor,step);
  if(particle) {particle->texture=g_particle_texture_table_l00.texture[0];particle->blend=flags==64?0x48:0x44;}
- n--;
- } while(n);
+ clouds_left--;
+ } while(clouds_left);
 }

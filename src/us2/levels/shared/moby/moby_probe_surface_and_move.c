@@ -35,10 +35,10 @@ extern CollisionHit g_collision_hit;
    add no insn at gcse, which keeps the 87 buckets. */
 void moby_probe_surface_and_move_us2(Moby *object)
 {
-    float base[4], sum[4], axis[4], first[4], rotated[4], temporary[4], inverse[4];
+    float origin[4], sum[4], offset[4], first[4], rotated[4], temp[4], inverse[4];
     float endpoint[4], opposite[4], normal[4], correction[4];
     SpiderBotVars *state = object->pvars;
-    int negative, hits, i, hit, last, type, surface;
+    int negative, count, i, hit, last, type, surface;
     float angle, sine, cosine;
     float speed, threshold, radius, zero, lift, drop;
     float step, span, quarter, x, y, z, nx, ny, nz;
@@ -59,21 +59,21 @@ void moby_probe_surface_and_move_us2(Moby *object)
         zero = 0.0f;
         if (!(radius <= zero)) negative = 0;
         vec_clear_128(sum);
-        hits = 0;
+        count = 0;
         lift = g_ridden_vehicle_probe_lift;
         drop = -lift;
-        vec_scale_to_length(base, g_vehicle_gravity_direction, drop);
-        FastVecAdd(base, base, self->position);
-        if (!g_vehicle_probe_skip && coll_process_triangles(base, g_ridden_vehicle_probe_radius)) {
-            FastVecSub(axis, g_collision_hit.pushed.f, base);
-            FastVecAdd(self->position, axis, self->position);
+        vec_scale_to_length(origin, g_vehicle_gravity_direction, drop);
+        FastVecAdd(origin, origin, self->position);
+        if (!g_vehicle_probe_skip && coll_process_triangles(origin, g_ridden_vehicle_probe_radius)) {
+            FastVecSub(offset, g_collision_hit.pushed.f, origin);
+            FastVecAdd(self->position, offset, self->position);
         }
         for (i = 0; i < 32; i++) {
             step = IntToFloat(i);
             last = 31;
             span = IntToFloat(last);
             angle = step / span;
-            vec_scale_to_length(axis, self->rot_rows[1], g_ridden_vehicle_probe_radius);
+            vec_scale_to_length(offset, self->rot_rows[1], g_ridden_vehicle_probe_radius);
             quarter = PI / 2;
             angle *= quarter;
             sine = FastSin(angle);
@@ -91,12 +91,12 @@ void moby_probe_surface_and_move_us2(Moby *object)
             nz = -z;
             inverse[2] = nz;
             inverse[3] = cosine;
-            multiply_quaternions(temporary, rotated, axis);
-            multiply_quaternions(first, temporary, inverse);
-            FastVecAdd(endpoint, first, base);
-            hit = CollLine(base, endpoint, 0, moby, 0);
+            multiply_quaternions(temp, rotated, offset);
+            multiply_quaternions(first, temp, inverse);
+            FastVecAdd(endpoint, first, origin);
+            hit = CollLine(origin, endpoint, 0, moby, 0);
             if (hit) {
-                hits++;
+                count++;
                 down = -1.0f;
                 FastVecScale(opposite, g_vehicle_gravity_direction, down);
                 unit = 0.0009765625f;
@@ -117,8 +117,8 @@ void moby_probe_surface_and_move_us2(Moby *object)
                 }
             }
         }
-        if (hits) {
-            total = (float)hits;
+        if (count) {
+            total = (float)count;
             divide_vector_xyz(sum, sum, total);
             FastVecAdd(self->position, self->position, sum);
         }

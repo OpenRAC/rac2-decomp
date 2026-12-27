@@ -3,6 +3,7 @@
 #include "structs/menu.h"
 #include "game/gameplay.h"
 #include "structs/usage_stat.h"
+#include "game/ui.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -10,14 +11,12 @@
  * Behavior:
  *   - Saves RA on stack
  *   - Calls SetupGifPaging(0)
- *   - Calls resident_choice_list_draw()
+ *   - Calls ui_draw_choice_list()
  *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
  */
 extern void SetupGifPaging(long);
-
-extern void resident_controls_screen_draw(void);
 
 void SetupGifPaging(long);
 
@@ -29,7 +28,7 @@ void DoGifPaging(void);
  * Disassembly summary:
  * - Saves return address on stack
  * - Calls SetupGifPaging(0) (with zero argument)
- * - Calls resident_helpdesk_screen_draw()
+ * - Calls ui_draw_helpdesk_screen()
  * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
@@ -50,7 +49,7 @@ extern void SetupGifPaging(long param_1);
 int controls_page_draw(void)
 {
     SetupGifPaging(0);
-    resident_controls_screen_draw();
+    ui_draw_controls_screen();
     DoGifPaging();
     return 0;
 }
@@ -58,7 +57,6 @@ int controls_page_draw(void)
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern UsageStat g_progress_statistics[];
-extern int resident_update_camera_screen_input(int);
 
 /* Handles button input for a menu page: counts the visit in the statistics and either accepts, cancels or passes the button to the page. */
 int camera_page_update(void)
@@ -76,6 +74,6 @@ int camera_page_update(void)
         if (g_frame_counter > g_progress_statistics[39].last_time) g_progress_statistics[39].last_time = g_frame_counter;
         g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1 << g_current_map_index)) | 0x80000000;
         result = 1;
-    } else resident_update_camera_screen_input(flags);
+    } else ui_update_camera_screen(flags);
     return result;
 }

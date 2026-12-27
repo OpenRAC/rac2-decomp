@@ -6,7 +6,7 @@
 
 /*
  * Class 3684.
- * Its update: bouncing_l00_shot_update.
+ * Its update: bouncing_shot_update_l00.
  */
 typedef struct ShotSpawnVars {
     /* 0x00 */ Vec4 velocity;

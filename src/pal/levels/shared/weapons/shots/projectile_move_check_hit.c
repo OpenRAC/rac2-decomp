@@ -10,7 +10,7 @@ extern float g_projectile_hit_push_scale __attribute__((sda));
 
 /* Copies the object's 16-byte block into the local copy, hands it to the shared
    test and, when the test accepts it, marks the object. */
-void projectile_l00_move_check_hit_pal(Moby *owner)
+void projectile_move_check_hit_l00_pal(Moby *owner)
 {
     char *target = owner->position;
     char *source = owner->pvars;

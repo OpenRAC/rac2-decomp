@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/hero.h"
 
-/* pulsing_l30_light_group_update_pal, the PAL copy of pulsing_light_group_update: the same C, where the period in word 8
+/* pulsing_light_group_update_l30_pal, the PAL copy of pulsing_light_group_update: the same C, where the period in word 8
    is scaled to 50 Hz and the frame counter is read with lui/lw instead of through $gp. The scale
    builds in the local's own register (retail's sll/addu/addiu/mflo all target it) only outside a
    loop's preserved subexpressions, so both loops call an inline helper that holds the colour.
@@ -33,7 +33,7 @@ static inline int pulse_colour(int *vars) {
  * group member whose +0x31 flag is set; states 1 and 2 set it on the counted targets. The colour
  * comes from PulseColor with words 10 and 11 and a phase angle of g_level_frame_count_l12 modulo
  * the period in word 8. */
-void pulsing_l30_light_group_update_pal(Moby *obj) {
+void pulsing_light_group_update_l30_pal(Moby *obj) {
     int *vars = obj->pvars;
     int i;
     int n;

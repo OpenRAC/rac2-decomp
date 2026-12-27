@@ -38,18 +38,17 @@ extern LevelMemory g_level_memory;
 extern int g_vram_display_address[] __attribute__((sda));
 extern int fast_decompress_pal(int, void *);
 extern int sceGsSyncV(int);
-extern void gfx_remove_dma_handlers(void);
 
 /* ShowSplashImage_pal, the PAL copy of ShowSplashImage: the same C with three more calls before the
    image draw (SetBackgroundColor, gfx_append_draw_list_header, clear_large_picture) and gfx_append_splash_packet_pal() before the
    second FlushCache(0). Draws the loaded splash image over 65 frames, fading its alpha from
    128 to 0. */
-void ShowSplashImage_pal(int image_src)
+void ShowSplashImage_pal(int arg)
 {
     int *data;
     int count;
 
-    fast_decompress_pal(image_src, g_level_memory.work);
+    fast_decompress_pal(arg, g_level_memory.work);
     FlushCache(0);
     for (count = 0x80; count >= 0; count -= 2) {
         VU1_initChain();
@@ -74,11 +73,11 @@ void ShowSplashImage_pal(int image_src)
 /* gfx_draw_splash_screen_frame_pal, the PAL copy of gfx_draw_splash_screen_frame: the same C with one more call,
    gfx_append_splash_packet_pal(), before the second FlushCache(0). */
 
-void gfx_draw_splash_screen_frame_pal(int image_src)
+void gfx_draw_splash_screen_frame_pal(int arg)
 {
     LevelMemory *memory = &g_level_memory;
     int *data;
-    fast_decompress_pal(image_src, memory->work);
+    fast_decompress_pal(arg, memory->work);
     FlushCache(0);
     VU1_initChain();
     gfx_install_dma_handlers();

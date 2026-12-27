@@ -8,6 +8,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "structs/vendor.h"
+#include "game/save.h"
 
 extern VendorState g_vendor_menu_state;
 extern int g_item_ammo_counts[];
@@ -17,10 +18,7 @@ extern int g_shop_left_hold_timer __attribute__((sda));
 extern int g_shop_right_hold_timer __attribute__((sda));
 extern int g_shop_prev_buttons __attribute__((sda));
 extern volatile PadState g_pad_state;
-extern void shop_build_vendor_weapon_list(int);
-extern int help_start_entry(int);
 extern void script_queue_hint_for_event(int);
-extern void level_forward_pair(int, int);
 #define ROW (g_vendor_menu_state.rows.items[g_vendor_menu_state.selected])
 #define BUTTONS (g_pad_state.buttons)
 /* Runs the buy dialog in the vendor screen: works out how many the player can afford, reads the buttons, and completes or cancels the purchase. */
@@ -143,7 +141,7 @@ void VendorPurchaseDialogUpdate(int *cancel, int *confirm)
                     script_queue_hint_for_event(g_vendor_menu_state.bought_item);
                     g_player_bolts -= price;
                     shop_build_vendor_weapon_list(0);
-                    if (g_vendor_menu_state.ammo_hud != -1) set_animation_parameter(g_vendor_menu_state.ammo_hud, 0);
+                    if (g_vendor_menu_state.ammo_hud != -1) hud_set_element_flags(g_vendor_menu_state.ammo_hud, 0);
                     g_vendor_menu_state.ammo_hud = -1;
                     if (ROW.is_ammo == 1) level_forward_pair(ROW.item, 0x112A880);
                     else if (g_vendor_menu_state.selected > g_vendor_menu_state.row_count - 1) g_vendor_menu_state.selected = g_vendor_menu_state.row_count - 1;

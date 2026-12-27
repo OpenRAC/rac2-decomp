@@ -12,20 +12,14 @@
 #include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/particles.h"
-extern int fast_dec_word_timer(void *);
-extern void math_store_angle_update_result(struct Moby *object, void *angle, int arg_a, int arg_b, float delta);
-extern void vec_add_object_direction_scaled(void *object, void *destination, float scale);
-extern void vec_set_length_xy(void *, void *, float);
-extern void vec_transform_or_copy(void *dest, void *source);
-extern int GetCollHitMaterial(void);
-extern void UpdateEquipmentPieces(struct Moby *object);
-extern void reflect_vector(void *, void *, void *);
-extern void coll_push_vector_from_negative_axes(void *basis, void *vec);
-extern void gravity_get_up_direction(void *origin, void *out_dir, int flag);
 #include "game/ui.h"
 #include "game/render.h"
 #include "game/camera.h"
 #include "game/animation.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/hero.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FlyingObjectVars {
@@ -44,15 +38,7 @@ extern int g_flying_model_id __attribute__((sda));
 extern int g_ripple_surfaces_l03 __attribute__((sda)), g_ripple_surface_count_l03 __attribute__((sda));
 extern CollisionHit g_collision_hit_l03;
 extern WeaponRow g_weapon_table_l03[];
-extern void RippleDisturb(int, int, int, float, float, float, float);
 extern char *moby_spawn_scaled_effect(void *, float);
-
-
-extern int CollLine(void *, void *, int, void *, int);
-extern float cam_get_view_space_height(void *);
-extern int math_solve_quadratic(float *, float *, float, float, float);
-
-
 
 extern ScenePlaybackState g_scene_playback_state_l03;
 extern s32 g_current_map_index __attribute__((sda));
@@ -60,7 +46,6 @@ extern f32 g_object_scale SDATA(D_L03_001A9420);
 extern s32 g_object_timer SDATA(D_L03_001A9424);
 /* Four rows of three quadwords, filled from twelve joints of one object. */
 extern VecQuad g_joint_world_matrices[][3];
-extern void EmitScaledObjectParticles(void *);
 
 /* Solve the forward collision time for each of the resident movement modes. */
 float hero_solve_motion_collision_time(float time, float acceleration, float height)
@@ -148,7 +133,6 @@ float hero_solve_motion_collision_time(float time, float acceleration, float hei
     return time;
 }
 
-
 /* Runs every frame in the Endako level. It marks and updates certain objects in the level list and moves the end-of-level scene along step by step. */
 void level_update_objects(void)
 {
@@ -220,7 +204,6 @@ s32 level_count_active_entries(void)
     return count;
 }
 
-
 extern MoveController *moby_get_vars_word_18(char *a0);
 /* The callee's parameters are listed in the order the retail code sets the
    registers up in: int, int, float, int, float, float. */
@@ -247,7 +230,6 @@ int enemy_aim_toward_target(Moby *self, float *target, char *third, float amount
     }
     return moby_move_to_target_temp_limits(self, target, angle, third, f13, f14);
 }
-
 
 /* Moves a flying object along its path each frame and checks what it hits. On a hit it either bursts into a splash with sparks or bounces off and tells the object to react. */
 void flying_object_update_splash(Moby *obj) {
@@ -351,7 +333,6 @@ void flying_object_update_splash(Moby *obj) {
     }
 }
 
-
 /* Moves a flying object along its path each frame and checks what it hits. On a hit it bounces off, using a different reaction once it has bounced many times. */
 void flying_object_update_bounce(Moby *obj) {
     struct {
@@ -421,6 +402,6 @@ void flying_object_update_bounce(Moby *obj) {
         if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(obj, &frame.velocity, &frame.normal);
     }
 }

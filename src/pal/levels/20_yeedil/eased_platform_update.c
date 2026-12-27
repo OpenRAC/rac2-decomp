@@ -7,7 +7,7 @@
 #include "vector_math.h"
 #include "globals/linked_moby_entry.h"
 
-extern CheckpointState g_level_l20_checkpoint;
+extern CheckpointState g_level_checkpoint_l20;
 
 #include "pvars/eased_platform.h"
 #include "structs/moby.h"
@@ -23,10 +23,10 @@ extern void hero_exit_vehicle_mode_pal(s32);
 /* Moves a platform (moby class 4687) smoothly from its start to the end of a path once it is triggered, then removes it. */
 void eased_platform_update_pal(Moby *moby) {
     EasedPlatformVars *state = moby->pvars;
-    VecQuad old_pos, old_rot, delta;
+    VecQuad start_pos, start_rot, offset;
 
-    qcopy(&old_pos, moby->position);
-    qcopy(&old_rot, moby->rot);
+    qcopy(&start_pos, moby->position);
+    qcopy(&start_rot, moby->rot);
     switch (moby->state) {
     case 0:
         if (state->target_cuboid == -1) {
@@ -39,7 +39,7 @@ void eased_platform_update_pal(Moby *moby) {
         qcopy(state->start_position, moby->position);
         qcopy(state->start_rotation, moby->rot);
         moby->flags |= MOBY_OWN_MATRIX;
-        if (g_level_l20_checkpoint.mobys.gone[state->needed_flag] != 0
+        if (g_level_checkpoint_l20.mobys.gone[state->needed_flag] != 0
             || (moby->mission != MISSION_NONE && state->uses_mission != 0
                 && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
             || (state->region != -1
@@ -80,9 +80,9 @@ void eased_platform_update_pal(Moby *moby) {
         t = state->progress;
         ease = (1.0f - FastCos(t * PI)) * 0.5f;
         vec_scale_to_length(moby->rot_rows[2], moby->rot_rows[2], 1.0f - ease);
-        FastVecSub(&delta, &g_cuboids_l20[state->target_cuboid].pos, state->start_position);
-        FastVecScale(&delta, &delta, ease);
-        FastVecAdd(moby->position, state->start_position, &delta);
+        FastVecSub(&offset, &g_cuboids_l20[state->target_cuboid].pos, state->start_position);
+        FastVecScale(&offset, &offset, ease);
+        FastVecAdd(moby->position, state->start_position, &offset);
         if (state->progress >= 1.0f) {
             moby_set_state(moby, 3, -1);
         }
@@ -100,7 +100,7 @@ void eased_platform_update_pal(Moby *moby) {
         break;
     }
     if (moby->state < 3) {
-        FastVecSub(&delta, moby->position, &old_pos);
-        moby_ride_from_poses(&state->ride, &delta, &old_rot, moby->rot);
+        FastVecSub(&offset, moby->position, &start_pos);
+        moby_ride_from_poses(&state->ride, &offset, &start_rot, moby->rot);
     }
 }

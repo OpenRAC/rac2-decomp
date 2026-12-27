@@ -17,25 +17,25 @@ extern void DeleteMoby(void *object);
 /* Blows the object up: plays a random sound, adds an effect and a burst of sparks, then removes it. (PAL copy) */
 void moby_explode_pal(u8 *moby, int arg1, int arg2) {
     Moby *obj = moby;
-    Impact *owned_slot;
-    int sound_base;
-    int sound_bank;
-    float velocity[4];
+    Impact *target;
+    int soundBase;
+    int soundId;
+    float offset[4];
 
-    owned_slot = moby_get_hit(moby, -1, 0);
-    if (owned_slot == 0)
+    target = moby_get_hit(moby, -1, 0);
+    if (target == 0)
         return;
     if (obj->oclass == MOBY_CLASS_TRIGGER_EXPLOSION) {
-        sound_base = 0xB;
-        sound_bank = 0xF7F;
+        soundBase = 0xB;
+        soundId = 0xF7F;
     } else {
-        sound_base = 0xC;
-        sound_bank = 0xE0B;
+        soundBase = 0xC;
+        soundId = 0xE0B;
     }
-    snd_play_from_class_bank(sound_base + math_random_int_below(3), 0, obj, sound_bank);
+    snd_play_from_class_bank(soundBase + math_random_int_below(3), 0, obj, soundId);
     part_spawn_explosion_with_sparks_pal(obj, obj->position, -1, 2.0f, 13.0f);
     PlayMobySound(0, 0, obj);
-    vec_scale_to_length(velocity, owned_slot->push, PAL_SPEED(PER_SEC(14)));
-    part_spawn_masked_debris_pal(obj, 3, velocity, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+    vec_scale_to_length(offset, target->push, PAL_SPEED(PER_SEC(14)));
+    part_spawn_masked_debris_pal(obj, 3, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
     DeleteMoby(obj);
 }

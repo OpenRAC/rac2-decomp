@@ -14,39 +14,39 @@ extern void part_spawn_masked_debris_pal(char *, int, float *, float, float, flo
 extern Vec4 g_zero_vector_l06 __attribute__((sda));
 
 /* When hit, bursts into a flash and six flying fragments, then removes itself. */
-void fragments_burst_on_hit_pal(Moby *moby)
+void fragments_burst_on_hit_pal(Moby *obj)
 {
-    float fragment_vel[4];
-    Impact *hit = moby_get_hit(moby, 0x4010000, 0);
+    float fragmentVel[4];
+    Impact *hit = moby_get_hit(obj, 0x4010000, 0);
     if (hit && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5) {
-        PlayMobySound(0, 0, moby);
-        SpawnExplosionEffects_pal(moby, moby->position, 0, 0.0f, 0.0f, 10, 3, 9,
+        PlayMobySound(0, 0, obj);
+        SpawnExplosionEffects_pal(obj, obj->position, 0, 0.0f, 0.0f, 10, 3, 9,
                       4.0f, 2.0f, 9.0f, 0.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
-        vec_random_direction(fragment_vel, PAL_SPEED(PER_SEC(4)), 0.120000005f);
-        fragment_vel[2] = math_fabs(fragment_vel[2]) * 1.5f;
-        FastVecAdd(fragment_vel, fragment_vel, &g_zero_vector_l06);
-        part_spawn_masked_debris_pal(moby, 1, fragment_vel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
-        vec_random_direction(fragment_vel, PAL_SPEED(PER_SEC(4)), 0.120000005f);
-        fragment_vel[2] = math_fabs(fragment_vel[2]) * 1.5f;
-        FastVecAdd(fragment_vel, fragment_vel, &g_zero_vector_l06);
-        part_spawn_masked_debris_pal(moby, 4, fragment_vel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
-        vec_random_direction(fragment_vel, PAL_SPEED(PER_SEC(4)), 0.120000005f);
-        fragment_vel[2] = math_fabs(fragment_vel[2]) * 1.5f;
-        FastVecAdd(fragment_vel, fragment_vel, &g_zero_vector_l06);
-        part_spawn_masked_debris_pal(moby, 8, fragment_vel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
-        vec_random_direction(fragment_vel, PAL_SPEED(PER_SEC(4)), 0.120000005f);
-        fragment_vel[2] = math_fabs(fragment_vel[2]) * 1.5f;
-        FastVecAdd(fragment_vel, fragment_vel, &g_zero_vector_l06);
-        part_spawn_masked_debris_pal(moby, 16, fragment_vel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
-        vec_random_direction(fragment_vel, PAL_SPEED(PER_SEC(4)), 0.120000005f);
-        fragment_vel[2] = math_fabs(fragment_vel[2]) * 1.5f;
-        FastVecAdd(fragment_vel, fragment_vel, &g_zero_vector_l06);
-        part_spawn_masked_debris_pal(moby, 32, fragment_vel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
-        vec_random_direction(fragment_vel, PAL_SPEED(PER_SEC(4)), 0.120000005f);
-        fragment_vel[2] = math_fabs(fragment_vel[2]) * 1.5f;
-        FastVecAdd(fragment_vel, fragment_vel, &g_zero_vector_l06);
-        part_spawn_masked_debris_pal(moby, 64, fragment_vel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
-        DeleteMoby(moby);
+        vec_random_direction(fragmentVel, PAL_SPEED(PER_SEC(4)), 0.120000005f);
+        fragmentVel[2] = math_fabs(fragmentVel[2]) * 1.5f;
+        FastVecAdd(fragmentVel, fragmentVel, &g_zero_vector_l06);
+        part_spawn_masked_debris_pal(obj, 1, fragmentVel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+        vec_random_direction(fragmentVel, PAL_SPEED(PER_SEC(4)), 0.120000005f);
+        fragmentVel[2] = math_fabs(fragmentVel[2]) * 1.5f;
+        FastVecAdd(fragmentVel, fragmentVel, &g_zero_vector_l06);
+        part_spawn_masked_debris_pal(obj, 4, fragmentVel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+        vec_random_direction(fragmentVel, PAL_SPEED(PER_SEC(4)), 0.120000005f);
+        fragmentVel[2] = math_fabs(fragmentVel[2]) * 1.5f;
+        FastVecAdd(fragmentVel, fragmentVel, &g_zero_vector_l06);
+        part_spawn_masked_debris_pal(obj, 8, fragmentVel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+        vec_random_direction(fragmentVel, PAL_SPEED(PER_SEC(4)), 0.120000005f);
+        fragmentVel[2] = math_fabs(fragmentVel[2]) * 1.5f;
+        FastVecAdd(fragmentVel, fragmentVel, &g_zero_vector_l06);
+        part_spawn_masked_debris_pal(obj, 16, fragmentVel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+        vec_random_direction(fragmentVel, PAL_SPEED(PER_SEC(4)), 0.120000005f);
+        fragmentVel[2] = math_fabs(fragmentVel[2]) * 1.5f;
+        FastVecAdd(fragmentVel, fragmentVel, &g_zero_vector_l06);
+        part_spawn_masked_debris_pal(obj, 32, fragmentVel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+        vec_random_direction(fragmentVel, PAL_SPEED(PER_SEC(4)), 0.120000005f);
+        fragmentVel[2] = math_fabs(fragmentVel[2]) * 1.5f;
+        FastVecAdd(fragmentVel, fragmentVel, &g_zero_vector_l06);
+        part_spawn_masked_debris_pal(obj, 64, fragmentVel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+        DeleteMoby(obj);
     }
-    moby->hit_slot = MOBY_NO_HIT;
+    obj->hit_slot = MOBY_NO_HIT;
 }

@@ -12,15 +12,13 @@ typedef struct {
     int timer;
 } OozlaCountdown;
 
-
 extern int g_oozla_intro_timer MACRO_ADDR;
 extern float g_draw_frame_time_ratio_l01, g_frame_time_scale_l01;
 extern int g_breakable_count MACRO_ADDR;
 extern int g_breakable_active_limit MACRO_ADDR;
-extern void part_l01_spawn_ring_of_sparks(void *, int, float, float, float, float);
 
 /* Breakable object. When something hits it, it breaks into pieces, hides, and removes itself after a short wait. */
-void breakable_l01_object_update(Moby *moby)
+void breakable_object_update_l01(Moby *moby)
 {
     OozlaCountdown *vars = moby->pvars;
 
@@ -41,12 +39,12 @@ void breakable_l01_object_update(Moby *moby)
     case 2:
         if (moby->in_view && g_draw_frame_time_ratio_l01 < 0.9f && g_frame_time_scale_l01 < 0.9f &&
             g_breakable_count < g_breakable_active_limit)
-            part_l01_spawn_ring_of_sparks(moby, 15, 1.5f, 6.5f, 1.5f, PER_SEC(4));
+            part_spawn_ring_of_sparks_l01(moby, 15, 1.5f, 6.5f, 1.5f, PER_SEC(4));
         else
-            part_l01_spawn_ring_of_sparks(moby, 6, 1.5f, 6.5f, 1.5f, PER_SEC(4));
+            part_spawn_ring_of_sparks_l01(moby, 6, 1.5f, 6.5f, 1.5f, PER_SEC(4));
         PlayMobySound(0, 0, moby);
         part_spawn_scaled_bolts(moby, 1, 0.0f);
-        moby_l00_spawn_child(moby, 0xF94, 0);
+        moby_spawn_child_l00(moby, 0xF94, 0);
         moby_set_state(moby, 3, -1);
         break;
     case 3:

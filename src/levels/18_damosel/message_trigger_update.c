@@ -24,16 +24,16 @@ extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern int g_current_game_mode_l18;
-extern char g_str_l18_message_trigger_debug[];
+extern char g_str_message_trigger_debug_l18[];
 extern int g_level_frame_count_l18;
 extern Cuboid *g_cuboids_l18;
 extern RequestQueue g_request_queue_l18;
 extern short **g_trigger_message_table[];
-extern char g_str_l18_trigger_debug[];
+extern char g_str_trigger_debug_l18[];
 
 
 /* A trigger that waits for the player to step into its area, then plays a short scene or message, gives an item if one is set, and removes itself. */
-void message_l18_trigger_update(Moby *moby)
+void message_trigger_update_l18(Moby *moby)
 {
     ItemTriggerVars *trigger_vars = moby->pvars;
     int notify, i, missing, fail;
@@ -78,7 +78,7 @@ void message_l18_trigger_update(Moby *moby)
                         continue;
                 }
                 if (req_push_queue(&g_request_queue_l18, entry_id) == 0 && i == 0) {
-                    STUB_printf(g_str_l18_trigger_debug, moby->oclass, moby->uid, g_current_map_index, trigger_vars->request_list, entry_id);
+                    STUB_printf(g_str_trigger_debug_l18, moby->oclass, moby->uid, g_current_map_index, trigger_vars->request_list, entry_id);
                     return;
                 }
                 fail = 0;
@@ -90,7 +90,7 @@ void message_l18_trigger_update(Moby *moby)
            on an 8-byte boundary. */
         do {
             if (missing != 0)
-                STUB_printf(g_str_l18_message_trigger_debug, g_current_map_index, trigger_vars->request_list);
+                STUB_printf(g_str_message_trigger_debug_l18, g_current_map_index, trigger_vars->request_list);
         } while (0);
         if (fail != 0) {
             trigger_vars->tail.b.has_request = 0;

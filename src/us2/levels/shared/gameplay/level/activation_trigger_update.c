@@ -7,7 +7,7 @@
 /* activation_trigger_update_us2, the USA v2.00 copy of activation_trigger_update: the same C, where the
    hero_reset_position_and_direction argument 0x6F becomes -1, case 4 tests before MemcardSave, and
    snd_play_indexed and SetHeroMoveState become snd_play_indexed_us2 and ref_US2_L01_0040153C_00
-   (SetHeroMoveState_us2 in level 1, hero_l08_set_move_state_us2 in level 8). */
+   (SetHeroMoveState_us2 in level 1, hero_set_move_state_l08_us2 in level 8). */
 #include "enums/level.h"
 #include "pvars/activation_trigger.h"
 #include "structs/moby.h"
@@ -24,7 +24,7 @@ extern unsigned char g_moby_group_flags[];
    read at an offset from its owner: retail never moves it into a delay slot. */
 extern int g_activation_trigger_scene_flags[] __attribute__((sda));
 extern char g_str_activation_trigger_no_region[];
-extern char ref_L01_003FFFE8_02[];
+extern char g_switch_debug_format[];
 extern char g_str_activation_trigger_no_scene_chunk[];
 extern char g_str_activation_trigger_no_group[];
 extern char *g_activation_trigger_cuboid_table __attribute__((sda));
@@ -42,10 +42,10 @@ void activation_trigger_update_us2(Moby *moby)
         if (vars->cuboid == -1)
             STUB_printf(g_str_activation_trigger_no_region, moby->uid);
         if (vars->unk_04 == -1)
-            STUB_printf(ref_L01_003FFFE8_02, moby->uid);
+            STUB_printf(g_switch_debug_format, moby->uid);
         if (vars->scene == -1)
             STUB_printf(g_str_activation_trigger_no_scene_chunk, moby->uid);
-        if (moby->mission != MISSION_NONE) {
+        if (moby->mission != 255) {
             if (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 128) {
                 DeleteMoby(moby);
                 break;
@@ -99,7 +99,7 @@ void activation_trigger_update_us2(Moby *moby)
         }
         break;
     case 4:
-        if (moby->mission != MISSION_NONE) {
+        if (moby->mission != 255) {
             int n = moby->mission;
 
             if (!(g_moby_group_flags[n + (g_current_map_index << 4)] & 128)) {

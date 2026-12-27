@@ -11,7 +11,7 @@ extern CameraSystem g_camera_alt;
 
 /* Draws a flash at a position, facing the camera and turned at random: three glows over each other, each half as big as
    the one before. They go from faint to white. */
-void part_l00_draw_camera_facing_flash(void *unused, f32 *position)
+void part_draw_camera_facing_flash_l00(void *unused, f32 *position)
 {
     WorldQuad quad __attribute__((aligned(16)));
     f32 matrix[4][4] __attribute__((aligned(16)));
@@ -20,7 +20,7 @@ void part_l00_draw_camera_facing_flash(void *unused, f32 *position)
     u32 color;
     float size;
 
-    gfx_l00_init_default_block(&quad);
+    gfx_init_default_block_l00(&quad);
     quad.tex0 = GetEffectTextureDescriptor(FLASH_TEXTURE);
     quad.tex1 = GS_TEX1_SMOOTH;
     quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);

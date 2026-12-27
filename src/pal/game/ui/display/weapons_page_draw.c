@@ -12,15 +12,7 @@ extern UiState *g_ui[] __attribute__((sda));
 extern int g_text_right_x_a __attribute__((sda));
 extern int g_text_right_y_a[] __attribute__((sda));
 
-
-extern void hud_init_lighting_colors(void *);
-
-extern void hud_reset_render_state(void *);
-
 extern void menu_attach_slot_packets_pal(char *);
-
-extern void gfx_draw_shadowed_sprite(void *, char *);
-
 
 /* weapons_page_draw_pal, the PAL copy of weapons_page_draw: the same C, where the text
  * position comes from two PAL words (469, 359) in place of 0x1B5 and the scaled

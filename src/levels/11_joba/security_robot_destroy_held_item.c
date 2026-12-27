@@ -20,9 +20,9 @@ void security_robot_destroy_held_item(Moby *self, VecQuad *pos) {
     if (self->in_view != 0) {
         vec_random_direction(vec, PER_SEC(6), PER_SEC(10));
         FastVecAdd(vec, vec, &g_zero_vector_l11);
-        part_spawn_flying_fragment(self, 0x9D8, (char *)state->child + 0x10, (char *)state->child + 0xF0,
+        part_spawn_flying_fragment(self, 0x9D8, state->child->position, state->child->rot,
                     0, 0, vec, &g_zero_vector_l11, &g_zero_vector_l11, PER_SEC_SQ(10));
     }
-    DeleteMoby((char *)state->child);
+    DeleteMoby(state->child);
     state->child = 0;
 }

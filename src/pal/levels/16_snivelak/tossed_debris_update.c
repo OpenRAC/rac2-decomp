@@ -36,7 +36,7 @@ extern void *part_spawn_water_drop_pal(void *, void *, int, int);
 extern void part_spawn_big_explosion_pal(void *, void *, void *);
 
 /* Moves a tossed bit of debris through the air, bounces it off surfaces, and makes a splash and sparks when it lands in water (PAL). */
-void tossed_debris_l16_update_pal(Moby *obj) {
+void tossed_debris_update_l16_pal(Moby *obj) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -138,26 +138,26 @@ void tossed_debris_l16_update_pal(Moby *obj) {
 }
 
 extern unsigned char g_bouncing_weapon_index;
-extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
+extern void part_spawn_impact_burst_l00_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
 
 /* Moves a bouncing piece of debris through the air. It bounces off surfaces and counts its bounces, then breaks up in a bigger way after 16 (PAL). */
-void bouncing_l16_debris_update_pal(Moby *obj) {
+void bouncing_debris_update_l16_pal(Moby *obj) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
     } frame;
     BouncingDebris2Vars *vars = obj->pvars;
-    char *position = obj->position;
+    char *state = obj->position;
     Moby *hit;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.040000003f;
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
-    qcopy(&frame.old, position);
-    FastVecAdd(position, position, vars);
-    gravity_get_up_direction(position, &frame.surface, 0);
+    qcopy(&frame.old, state);
+    FastVecAdd(state, state, vars);
+    gravity_get_up_direction(state, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.00044f);
     part_spawn_random_bubble_pal(obj);
     frame.packet.source = obj;
@@ -174,7 +174,7 @@ void bouncing_l16_debris_update_pal(Moby *obj) {
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
     (*(s32 *)&vars->roll_speed)++;
-    if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
+    if (CollLine(&frame.old, state, 0x10, obj, &frame.packet)) {
         hit = g_collision_hit_l00.moby;
         if (hit) {
             Moby *model;
@@ -195,7 +195,7 @@ void bouncing_l16_debris_update_pal(Moby *obj) {
         } else {
             if (g_collision_hit_l00.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &g_collision_hit_l00.point);
+                qcopy(state, &g_collision_hit_l00.point);
                 reflect_vector(&frame.velocity, vars, &g_collision_hit_l00.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
                 vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
@@ -210,6 +210,6 @@ void bouncing_l16_debris_update_pal(Moby *obj) {
         if (*(s32 *)&vars->roll_speed < 17)
             part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst_pal(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00_pal(obj, &frame.velocity, &frame.normal);
     }
 }

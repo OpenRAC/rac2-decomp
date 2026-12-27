@@ -11,13 +11,13 @@
 #include "globals/scene_playback_state.h"
 #include "structs/level_memory.h"
 #include "structs/disc_table.h"
+#include "game/vehicles.h"
 
 extern char g_scene_music_state[];
 
 extern short g_scene_reset_flag;
 
 extern void level_transition_scene_start();
-
 
 extern ScenePlaybackState g_scene_playback_state_l24;
 
@@ -90,7 +90,6 @@ void scene_init_list(int level)
 }
 
 extern unsigned int g_equipment_bits __attribute__((sda));
-extern void ship_spawn_engine_flame(void *, int, int);
 
 /* Draws the ship engine flames, three of them or just one depending on a game setting. */
 void ship_draw_engine_flames(void *object)
@@ -122,8 +121,6 @@ void hud_draw_planet_name(int alpha)
 
 extern short g_transition_mode;
 extern int g_draw_enable_mask __attribute__((sda));
-extern void gfx_render_frame_all_layers(void);
-extern void transition_render_scene(void);
 
 /* Draws the background of the transition screen for the current transition type. */
 void transition_draw_background(void)
@@ -145,7 +142,6 @@ void transition_draw_background(void)
 
 extern void snd_BankLoadFromEE_CB(void *, void (*)(int, long), long long);
 extern int sceGsSyncV(int);
-extern void snd_store_result(int, long);
 
 /* Starts a background load and waits until it reports back. */
 void load_run_async_and_wait(void *arg, int *status) {

@@ -2,6 +2,8 @@
 #define GLOBALS_SCENE_PLAYBACK_STATE_H
 #include "common.h"
 
+struct Moby;
+
 /* The record of g_scene_playback_state: scene frame/tick/objects block. */
 typedef struct ScenePlaybackState {
     /* 0x000 */ u8 pad_000[0x10];
@@ -19,7 +21,7 @@ typedef struct ScenePlaybackState {
     /* 0x04A */ u8 pad_04A[0x2];
     /* 0x04C */ s32 buffer;
     /* 0x050 */ char *capture;
-    /* 0x054 */ s32 equipment_moby;
+    /* 0x054 */ struct Moby *equipment_moby;
     /* 0x058 */ s32 done;
     /* 0x05C */ u8 pad_05C[0xC];
     /* 0x068 */ char *keys;

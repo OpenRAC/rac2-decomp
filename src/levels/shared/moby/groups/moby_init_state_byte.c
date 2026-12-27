@@ -15,8 +15,6 @@ void moby_init_state_byte(Moby *moby) {
     ((RobotGuardVars *)moby->pvars)->wait_timer = g_moby_init_state_value;
 }
 
-extern void group_draw_entity_glows(Moby *);
-
 /* The entity base and the frame counter are read bare (`lui`/`lw` in one register: `sda` sized
    over 8 bytes in a -G8 unit); the group count is a $gp scalar and the group table an ordinary
    array. The frame counter is read twice, once as the compare and once as the store: the array declaration gives
@@ -95,7 +93,7 @@ extern L12PairWord g_pulsing_group_tween_colors;
 /* Turns the entities of the object's group that are kind 0x11EB and in use (flag byte at +0x31
    set, state byte at +0x20 not 0xFE or 0xFD): the vector at g_pulsing_group_glow_vector is turned by the
    angle at +0x344 of the entity's private block and then by its matrix at +0x240, the colour
-   pair at g_pulsing_group_tween_colors is mixed by the fraction at +0x34C, and both go to gfx_l00_draw_billboard_quad. */
+   pair at g_pulsing_group_tween_colors is mixed by the fraction at +0x34C, and both go to gfx_draw_billboard_quad_l00. */
 void group_draw_entity_glows(Moby *moby) {
     u16 *list_start;
     u16 *entry;
@@ -120,12 +118,12 @@ void group_draw_entity_glows(Moby *moby) {
             FastVecScale(glow_position, g_pulsing_group_glow_vector, *(float *)(pvars + 0x344));
             transform_vector(glow_position, glow_position, pvars + 0x240);
             color = FastTweenColor(g_pulsing_group_tween_colors.a, g_pulsing_group_tween_colors.b, *(float *)(pvars + 0x34C));
-            gfx_l00_draw_billboard_quad(glow_position, color, *(float *)(pvars + 0x344) * 0.2f, 0.08f);
+            gfx_draw_billboard_quad_l00(glow_position, color, *(float *)(pvars + 0x344) * 0.2f, 0.08f);
         }
     }
 }
 
-extern void ref_L12_00429D60_00(void *, int, float, int, float, float, int, int, void *);
+extern void gfx_draw_laser_beam_any(void *, int, float, int, float, float, int, int, void *);
 extern float g_flare_scale __attribute__((sda));
 extern float g_flare_far_scale_mult __attribute__((sda));
 extern int g_laser_quad_state_a __attribute__((sda));
@@ -144,11 +142,11 @@ void part_spawn_two_flare_effects(Moby *object) {
     scale *= object->scale;
     flareAlpha = math_random_int_range(95, 111);
     random = math_random_angle();
-    ref_L12_00429D60_00(object->position, g_flare_texture_near, scale, flareAlpha, random, 1.0f, g_laser_quad_state_a, 2, object);
+    gfx_draw_laser_beam_any(object->position, g_flare_texture_near, scale, flareAlpha, random, 1.0f, g_laser_quad_state_a, 2, object);
     scale2 = g_flare_scale;
     scale2 *= object->scale;
     scale2 *= g_flare_far_scale_mult;
     flareAlpha2 = math_random_int_range(111, 127);
     random = math_random_angle();
-    ref_L12_00429D60_00(object->position, g_flare_texture_far, scale2, flareAlpha2, random, 1.0f, g_laser_quad_state_b, 2, object);
+    gfx_draw_laser_beam_any(object->position, g_flare_texture_far, scale2, flareAlpha2, random, 1.0f, g_laser_quad_state_b, 2, object);
 }

@@ -8,9 +8,9 @@ typedef struct { int value[38]; } Table38_7738;
 typedef struct { int value[13]; } Table13_7738;
 extern Table36_7738 g_vendor_entry_text_ids, g_vendor_entry_ids;
 extern Table36_7738 g_vendor_entry_flag_masks, g_vendor_entry_owned_values;
-extern Table36_7738 ref_L00_002F7738_04, ref_L00_002F7738_07;
+extern Table36_7738 g_vendor_entry_table_a, g_vendor_entry_table_b;
 extern Table38_7738 g_vendor_entry_required_skill_points;
-extern Table13_7738 ref_L00_002F7738_06;
+extern Table13_7738 g_vendor_entry_special;
 extern VendorState g_shop_list_vendor_state;
 extern unsigned int g_equipment_bits MACRO_ADDR;
 /* The initial values of i, j and k are dead; they set gcse's hash table size, which
@@ -22,10 +22,10 @@ void shop_build_vendor_list_by_flags(void)
     Table36_7738 extra = g_vendor_entry_ids;
     Table36_7738 masks = g_vendor_entry_flag_masks;
     Table36_7738 expected = g_vendor_entry_owned_values;
-    Table36_7738 a = ref_L00_002F7738_04;
+    Table36_7738 a = g_vendor_entry_table_a;
     Table38_7738 limits = g_vendor_entry_required_skill_points;
-    Table13_7738 special = ref_L00_002F7738_06;
-    Table36_7738 b = ref_L00_002F7738_07;
+    Table13_7738 special = g_vendor_entry_special;
+    Table36_7738 b = g_vendor_entry_table_b;
     int selected[20];
     int count = 0, i = 0, k = 0;
     int progress = save_count_nonzero_flags();

@@ -21,9 +21,7 @@ typedef struct {
     unsigned char data[1];
 } RestoreBlock;
 
-
 extern int g_restore_counter __attribute__((sda));
-extern int save_verify_block_checksum(char *);
 extern int memcmp(void *, void *, int);
 
 /* Restores a save packet into the blocks listed in `restore_entries`, using copy number `slot`

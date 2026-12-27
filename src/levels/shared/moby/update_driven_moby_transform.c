@@ -4,11 +4,15 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/vehicles.h"
 #include "globals/feltzin_challenge_state.h"
 
 extern char *g_camera_defs_l05, *g_moby_pool_start_l05;
 extern FeltzinChallengeState g_level_challenge_state_l05;
-extern char g_ship_l05_rumble_waves[];
+extern char g_ship_rumble_waves_l05[];
 extern float g_ship_moby_scale_factor __attribute__((sda));
 extern float g_ship_forward_offset __attribute__((sda));
 extern float g_ship_lift_offset_scale __attribute__((sda));
@@ -18,16 +22,6 @@ extern float g_cam_look_d_spring_length __attribute__((sda));
 /* The direction has an unknown complete extent; only its GP address is needed. */
 extern float direction[] SDATA(D_L05_001B1C00);
 
-extern float math_step_spring_damper_clamped(void *, float, float, float, float, float);
-extern float math_cosine_blend(float, float, float);
-extern float math_wrap_angle_to_pi(float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern int fast_dec_word_timer(void *);
-extern void ResolveLinkedMobyMovementCollisions(void *, void *);
-extern void ship_update_aim_point(void *, void *);
-extern void moby_sync_equipment_parts(void *);
-extern void UpdateShipWeapons(void *, void *);
-extern void ship_update_target_lock(void *);
 extern void ship_draw_lock_on_reticle(void);
 extern void ship_draw_aim_crosshair(void);
 
@@ -77,7 +71,7 @@ void UpdateDrivenMobyTransform(char *obj)
     FastVecAdd(moby->position, moby->position, lift_offset);
     if (g_level_challenge_state_l05.flag) {
         if (!fast_dec_word_timer(&g_level_challenge_state_l05.timer)) {
-            actuator_play_waves(g_ship_l05_rumble_waves);
+            actuator_play_waves(g_ship_rumble_waves_l05);
         } else {
             g_level_challenge_state_l05.flag = 0;
             g_level_challenge_state_l05.timer = 7;

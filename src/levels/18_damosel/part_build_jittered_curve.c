@@ -9,7 +9,7 @@
  * extrapolates its final point. The retail contract requires count >= 3,
  * count aligned 16-byte output vectors and four aligned control vectors. */
 /* The five-pointer/one-FP interpolation leaf differs between programs. */
-extern void ref_L18_0043F130_00(void *, void *, void *, void *, void *, float);
+extern void math_cubic_spline_point(void *, void *, void *, void *, void *, float);
 
 /* Same body as curve_build_jittered_points, with this function's own callees. */
 /* Builds a lightning-like curve of points along a smooth path, with small random wobble on the middle points. */
@@ -23,7 +23,7 @@ void part_build_jittered_curve(Vec4 *points, int count, Vec4 *control, float noi
     FastVecAdd(&second, &second, &control[1]);
     inverse = 1.0f / IntToFloat(count - 2);
     for (i = 0; i < count - 1; i++) {
-        ref_L18_0043F130_00(&points[i], control, &control[1], &first, &second, IntToFloat(i) * inverse);
+        math_cubic_spline_point(&points[i], control, &control[1], &first, &second, IntToFloat(i) * inverse);
         if (i > 0 && i < count - 2) {
             jitter.f[3] = 0.0f;
             jitter.f[0] = math_random_float_range(-1.0f, 1.0f);

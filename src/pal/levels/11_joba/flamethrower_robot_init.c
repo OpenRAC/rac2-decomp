@@ -30,18 +30,18 @@ void flamethrower_robot_init_pal(Moby *object, int mode, int active) {
     if (object->next_seq != 2)
         anim_start_blended_pal(object, 2, 0, 0);
     object->unk_7F = 0;
-    object->flags = (object->flags | MOBY_IS_TARGET) & ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
+    object->flags = (object->flags | 0x1000) & 0xFFB9;
     object->collision = object->pclass->collision;
     if (state->active != 0) {
         moby_set_state(object, 4, 2);
-        object->flags |= MOBY_OWN_MATRIX;
+        object->flags |= 0x100;
         anim_start_blended_pal(object, 2, 0, 0);
         func_PAL_002A0F68(object);
         moby_spawn_linked(object, 0, 2.0f, 2.0f);
     } else {
         moby_set_state(object, 3, 0);
         object->in_view = 1;
-        object->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
+        object->flags &= 0xFEFE;
     }
     state->mode = mode;
     state->unk_6A = 0;

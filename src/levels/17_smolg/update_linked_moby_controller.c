@@ -11,13 +11,12 @@
 
 /* A linked-entity row: entity index, the UID it had when linked, and an optional state that
    breaks the link. */
-typedef struct { int index; short uid; signed char state; unsigned char pad; } Link;
+typedef struct { int index; short uid; signed char state; unsigned char pad; } LinkedMobyControllerLink;
 extern char *g_moby_pool_start_l17[] __attribute__((sda));
 extern int g_current_map_index SDATA(D_001A79F0);
 extern char *entity_base_gp SDATA(D_L17_001B2C1C);
 extern unsigned char g_moby_group_flags[],g_moby_nibble_table[];
-extern char g_str_l17_link_debug_a[],g_str_l17_link_debug_b[],g_str_l17_link_debug_c[];
-extern int fast_dec_word_timer(void *);
+extern char g_str_link_debug_a_l17[],g_str_link_debug_b_l17[],g_str_link_debug_c_l17[];
 extern void coll_hit_mobys_inside_box(void *,void *);
 extern void STUB_printf(char *,...);
 /* Tracks up to five linked entities, syncs the target's position/rotation, and steps the
@@ -26,7 +25,7 @@ void UpdateLinkedMobyController(Moby *moby)
 {
     LinkedVars *vars=moby->pvars;
     Moby *target;
-    Link *row=(Link *)vars->links,*link;
+    LinkedMobyControllerLink *row=(LinkedMobyControllerLink *)vars->links,*link;
     int active,id,bits,half;
     float factor;
     if(vars->sound!=-1) {
@@ -78,7 +77,7 @@ void UpdateLinkedMobyController(Moby *moby)
             else if(vars->flags&0x40)qcopy(target->position,moby->position);
             if(vars->flags&0x20)qcopy(moby->rot,target->rot);
             else if(vars->flags&0x80)qcopy(target->rot,moby->rot);
-        } else STUB_printf(g_str_l17_link_debug_a);
+        } else STUB_printf(g_str_link_debug_a_l17);
         { int i; unsigned char *diag;
         for(diag=(unsigned char *)row,i=0;i<5;++i,diag+=8) {
             if(*(int *)diag!=-1) {
@@ -86,8 +85,8 @@ void UpdateLinkedMobyController(Moby *moby)
                 unsigned int offset=*(int *)diag<<8;
                 Moby *linked=(offset+(unsigned int)base);
                 *(unsigned short *)(diag+4)=(unsigned short)linked->oclass;
-                STUB_printf(g_str_l17_link_debug_b,((char *)moby-base)>>8,i,*(int *)diag,*(short *)(diag+4));
-            } else STUB_printf(g_str_l17_link_debug_c,((char *)moby-g_moby_pool_start_l17[0])>>8,i);
+                STUB_printf(g_str_link_debug_b_l17,((char *)moby-base)>>8,i,*(int *)diag,*(short *)(diag+4));
+            } else STUB_printf(g_str_link_debug_c_l17,((char *)moby-g_moby_pool_start_l17[0])>>8,i);
         }
         }
         { float factor=moby->pclass->scale;

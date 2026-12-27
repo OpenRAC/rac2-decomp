@@ -5,7 +5,7 @@
 
 /*
  * Class 1086.
- * Its update: entity_age_and_blend, falling_l00_debris_update, falling_l01_debris_update.
+ * Its update: entity_age_and_blend, falling_debris_update_l00, falling_debris_update_l01.
  */
 typedef struct FallingDebrisVars {
     /* 0x00 */ u8 pad_00[0x8];

@@ -13,7 +13,7 @@
 #include "game/audio.h"
 #include "game/camera.h"
 
-/* switch_l17_update_pal, the PAL copy of switch_l17_update: the same C. */
+/* switch_update_l17_pal, the PAL copy of switch_update_l17: the same C. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -22,11 +22,11 @@
 
 /* Counts the record's own timer down once, then hands the sub-object's four packed
    colour bytes and the measured scale to the level's own setter. */
-void effect_l17_spawner_update(s32 a0);
+void effect_spawner_update_l17(s32 a0);
 
 /* Sets the object's stage up: the first stage asks the level's own spawner for a child and
    gives up its handle, the second one only releases the handle. */
-void hit_l17_burst_update(s32 a0);
+void hit_burst_update_l17(s32 a0);
 
 /* The 0x30-byte record MoveCtl_Init fills with its defaults. */
 
@@ -53,10 +53,10 @@ extern LevelPath *g_paths_l17[];
    the lit colour and sets the player's status and speed; the first time (group set, id
    not collected, save nibble still zero) it also hands its group to cam_lock_entry,
    counts the id in its save nibble and passes the linked record to moby_set_flag_bit.
-   With the player inside its cuboid in mode 0x82 it calls hero_l13_set_move_state(6, 1). */
+   With the player inside its cuboid in mode 0x82 it calls hero_set_move_state_l13(6, 1). */
 void target_pad_update(u8 *obj);
 
-/* switch_l17_update_pal's state record. */
+/* switch_update_l17_pal's state record. */
 typedef struct {
     s32 path;                   /* 0x0: index into g_paths_l17, -1 for none */
     f32 marker;                 /* 0x4: point w values equal to it are cleared */
@@ -69,7 +69,7 @@ typedef struct {
    targets it in state 0 or, with the trigger set, the flag becomes set. Activating sets
    the lit colour, plays sound 0 (from state 1 only) and clears the w of every point of
    its path that equals the marker. */
-void switch_l17_update_pal(Moby *obj)
+void switch_update_l17_pal(Moby *obj)
 {
     L17SwitchVars *vars = obj->pvars;
     s32 shade;

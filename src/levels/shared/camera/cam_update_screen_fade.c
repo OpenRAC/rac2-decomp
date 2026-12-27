@@ -10,12 +10,12 @@
    absolute macro form (MACRO_ADDR arrays), also when the load lands in a call's delay slot. */
 extern int g_screen_fade_timer __attribute__((sda));
 extern int g_screen_fade_duration __attribute__((sda));
-extern float g_screen_l00_fade_scale __attribute__((sda));
+extern float g_screen_fade_scale_l00 __attribute__((sda));
 
 extern unsigned char g_fog_color_red_l00[] MACRO_ADDR;
 extern unsigned char g_fog_color_green_l00[] MACRO_ADDR;
 extern unsigned char g_fog_color_blue_l00[] MACRO_ADDR;
-extern float g_screen_l00_fade_scale_2[] MACRO_ADDR;
+extern float g_screen_fade_scale_2_l00[] MACRO_ADDR;
 extern float g_fog_near_l00[] MACRO_ADDR;
 extern float g_fog_far_l00[] MACRO_ADDR;
 extern float g_fog_near_intensity_l00[] MACRO_ADDR;
@@ -41,7 +41,7 @@ void cam_update_screen_fade(void)
         FloatToInt(IntToFloat(g_fog_color_blue_l00[0]) + (255.0f - IntToFloat(g_fog_color_blue_l00[0])) * ratio);
     g_view_params_l00.fog_near = g_fog_near_l00[0] + -g_fog_near_l00[0] * ratio;
     g_view_params_l00.fog_far =
-        g_fog_far_l00[0] + (g_screen_l00_fade_scale_2[0] * (g_screen_l00_fade_scale * 1024.0f) - g_fog_far_l00[0]) * ratio;
+        g_fog_far_l00[0] + (g_screen_fade_scale_2_l00[0] * (g_screen_fade_scale_l00 * 1024.0f) - g_fog_far_l00[0]) * ratio;
     g_view_params_l00.fog_near_value = g_fog_near_intensity_l00[0] + (255.0f - g_fog_near_intensity_l00[0]) * ratio;
     g_view_params_l00.fog_far_value = g_fog_far_intensity_l00[0] + (100.0f - g_fog_far_intensity_l00[0]) * ratio;
     UpdateViewContext();

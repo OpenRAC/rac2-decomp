@@ -19,49 +19,49 @@ extern Particle *SpawnSpinningSparkParticle(void *, float, float, int, void *, i
 /* Updates the trail particles around the beam object and draws them as sprites (PAL: both effect lifetimes scaled for 50 Hz). */
 void UpdateBeamTrailParticles_pal(Moby *object)
 {
-    float back_step[4];
+    float step[4];
     char *state = object->pvars;
-    char *target_vars;
+    char *other_vars;
     char *axis;
-    float step, size;
+    float random_value, sprite_size;
     Particle *effect;
     char *detail;
-    int sprite_kind, life_divisor;
+    int kind, life_divisor;
 
     if (g_current_map_index == LEVEL_FELTZIN_SYSTEM || g_current_map_index == LEVEL_WUPASH_NEBULA) {
-        target_vars = ((Moby *)((char *)g_moby_pool_start_l05 + (*(int *)(state + 0xA4) << 8)))->pvars;
+        other_vars = ((Moby *)((char *)g_moby_pool_start_l05 + (*(int *)(state + 0xA4) << 8)))->pvars;
         if (g_current_map_index == LEVEL_WUPASH_NEBULA ||
-            (!coll_is_point_inside_unit_sphere(object->position, *(int *)(target_vars + 4)) &&
-             !coll_is_point_inside_unit_sphere(object->position, *(int *)(target_vars + 8)) &&
-             !coll_is_point_inside_unit_sphere(object->position, *(int *)(target_vars + 0xC)) &&
-             !coll_is_point_inside_unit_sphere(object->position, *(int *)(target_vars + 0x10)))) {
-            char *p;
+            (!coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 4)) &&
+             !coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 8)) &&
+             !coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 0xC)) &&
+             !coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 0x10)))) {
+            char *particle;
             float *life;
             int i;
 
             axis = object->rot_rows;
-            p = state + 0xB0;
+            particle = state + 0xB0;
             life = (float *)(state + 0x1B0);
             for (i = 15; i >= 0; i--) {
                 if (*life <= 0.0f) {
-                    qcopy(p, axis);
-                    *(float *)(p) += math_random_float_range(-0.2f, 0.2f);
-                    *(float *)(p + 4) += math_random_float_range(-0.2f, 0.2f);
-                    *(float *)(p + 8) += math_random_float_range(-0.2f, 0.2f);
-                    vec_scale_to_length(p, p, math_random_float_range(24.0f, 30.0f));
-                    FastVecAdd(p, p, object->position);
+                    qcopy(particle, axis);
+                    *(float *)(particle) += math_random_float_range(-0.2f, 0.2f);
+                    *(float *)(particle + 4) += math_random_float_range(-0.2f, 0.2f);
+                    *(float *)(particle + 8) += math_random_float_range(-0.2f, 0.2f);
+                    vec_scale_to_length(particle, particle, math_random_float_range(24.0f, 30.0f));
+                    FastVecAdd(particle, particle, object->position);
                     *life = math_random_float_range(11.0f, 14.0f);
                 }
-                qcopy(back_step, axis);
-                step = math_random_float_range(0.15f, 0.25f);
-                vec_scale_to_length(back_step, back_step, -step);
-                *life -= step;
-                FastVecAdd(p, p, back_step);
-                size = math_random_float_range(0.07f, 0.12f);
-                step = math_random_float_range(0.0f, 1.0f);
-                gfx_draw_billboard_quad(p, 0x47, 0x7F7F6464, 0, size, 0.0f, step);
+                qcopy(step, axis);
+                random_value = math_random_float_range(0.15f, 0.25f);
+                vec_scale_to_length(step, step, -random_value);
+                *life -= random_value;
+                FastVecAdd(particle, particle, step);
+                sprite_size = math_random_float_range(0.07f, 0.12f);
+                random_value = math_random_float_range(0.0f, 1.0f);
+                gfx_draw_billboard_quad(particle, 0x47, 0x7F7F6464, 0, sprite_size, 0.0f, random_value);
                 life++;
-                p += 16;
+                particle += 16;
             }
         }
     }
@@ -70,7 +70,7 @@ void UpdateBeamTrailParticles_pal(Moby *object)
         int i;
 
         axis = object->rot_rows;
-        sprite_kind = 0x44;
+        kind = 0x44;
         life_divisor = 6;
         state += 0xB0;
         for (i = 3; i >= 0; i--) {
@@ -83,19 +83,19 @@ void UpdateBeamTrailParticles_pal(Moby *object)
                 FastVecAdd(state, state, object->position);
                 *life = math_random_float_range(10.0f, 30.0f);
             }
-            qcopy(back_step, axis);
-            step = math_random_float_range(0.15f, 0.25f);
-            vec_scale_to_length(back_step, back_step, -step);
-            *life -= step;
-            FastVecAdd(state, state, back_step);
+            qcopy(step, axis);
+            random_value = math_random_float_range(0.15f, 0.25f);
+            vec_scale_to_length(step, step, -random_value);
+            *life -= random_value;
+            FastVecAdd(state, state, step);
             effect = SpawnSpinningSparkParticle(state, 2.0f, 1.03f, 1, &g_zero_vector_l05, 0x0A786E64, 1.045f, 210000.0f, 0);
             if (effect) {
-                effect->blend = sprite_kind;
+                effect->blend = kind;
                 effect->timer = (math_random_int_range(40, 70) * 5 + 2) / life_divisor;
             }
             effect = SpawnSpinningSparkParticle(state, 1.8f, 1.03f, 1, &g_zero_vector_l05, 0x0AADA196, 1.045f, 210000.0f, 0);
             if (effect) {
-                effect->blend = sprite_kind;
+                effect->blend = kind;
                 detail = effect->data;
                 effect->timer = (math_random_int_range(40, 70) * 5 + 2) / life_divisor;
                 effect->draw_range = FloatToInt(4.0f) + 0x40;

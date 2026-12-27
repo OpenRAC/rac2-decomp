@@ -8,14 +8,14 @@
 #include "game/render.h"
 #include "structs/moby.h"
 
-extern float g_bolt_pickup_scale_1 SDATA(ref_00302470_03);
-extern float g_bolt_pickup_scale_5 SDATA(ref_00302470_04);
-extern float g_bolt_pickup_scale_20 SDATA(ref_00302470_05);
-extern float g_bolt_pickup_scale_50 SDATA(ref_00302470_06);
-extern float g_bolt_pickup_scale_100 SDATA(ref_00302470_07);
-extern float g_bolt_pickup_scale_500 SDATA(ref_00302470_08);
-extern float g_bolt_pickup_scale_1000 SDATA(ref_00302470_09);
-extern int g_bolt_pickup_light_color SDATA(ref_00302470_01);
+extern float g_bolt_pickup_scale_1 SDATA(D_001AE8B0);
+extern float g_bolt_pickup_scale_5 SDATA(D_001AE8B4);
+extern float g_bolt_pickup_scale_20 SDATA(D_001AE8B8);
+extern float g_bolt_pickup_scale_50 SDATA(D_001AE8BC);
+extern float g_bolt_pickup_scale_100 SDATA(D_001AE8C0);
+extern float g_bolt_pickup_scale_500 SDATA(D_001AE8C4);
+extern float g_bolt_pickup_scale_1000 SDATA(D_001AE8C8);
+extern int g_bolt_pickup_light_color SDATA(D_001AE8E0);
 extern Vec4 g_bolt_spawn_cull_origin __attribute__((nosda));
 extern int g_player_state_shorts[] MACRO_ADDR;
 extern void moby_set_light_color(void *, int);

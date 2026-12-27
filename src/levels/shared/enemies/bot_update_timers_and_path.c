@@ -4,9 +4,8 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/animation.h"
+#include "game/moby.h"
 
-extern void moby_pulse_tint(unsigned char *);
-extern int route_get_node_value(unsigned int, int);
 extern unsigned char g_cheat_big_head_clank;
 
 /* Per-frame update for a bot: ticks its timers, refreshes its path and aim, and picks its next waypoint. */

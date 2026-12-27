@@ -7,12 +7,11 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "structs/flight_motion.h"
+#include "game/gameplay.h"
 extern CameraSystem g_camera;
 extern void follower_clamp_range_spawn_sparks(unsigned char *);
 extern void follower_check_hazard_contact(unsigned char *);
 extern void follower_move_toward_target(unsigned char *);
-extern void follower_limit_speed(unsigned char *);
-extern void UpdateBankedOrientation(unsigned char *);
 extern s64 follower_try_place_at_saved_spot(unsigned char *);
 /* Per-frame update of a follower object: runs its helper steps, then acts on its state (flying out, orbiting, waiting, riding its target, being collected or dying). */
 void follower_update(Moby *owner)

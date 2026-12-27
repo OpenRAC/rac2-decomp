@@ -5,9 +5,7 @@
 #include "game/camera.h"
 #include "game/math.h"
 #include "game/moby.h"
-
-
-extern void field_override_apply_fields(char *);
+#include "game/gameplay.h"
 
 /* Starts the settings override when the player gets close and its condition is met, and undoes it again when the condition stops being true. */
 void field_override_update(Moby *object)

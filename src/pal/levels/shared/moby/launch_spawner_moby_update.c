@@ -16,6 +16,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
 
 typedef float L04_EE090Vec[4] __attribute__((aligned(16)));
 extern int g_level_frame_count_l04 MACRO_ADDR;
@@ -28,7 +29,6 @@ extern void moby_start_timed_effect(unsigned char *, unsigned char *);
 extern int moby_count_slot_objects_find_free(unsigned char *, unsigned char *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern unsigned char *SpawnChildMoby(void *, void *);
-extern void *level_build_spawn_record(void *, void *, void *, void *, void *, void *, int, int, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern void SetDeathBits_pal(void *, int, int);
 
@@ -65,11 +65,11 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
 {
     float target[4], delta[4], rotation[4], axis[4], position[4], velocity[4];
     L04_EE090Vars *vars = moby->pvars;
-    unsigned char *cursor;
-    Cuboid *chosen;
-    Moby *child;
-    int count, index;
-    float scale, z;
+    unsigned char *cursor_moby;
+    Cuboid *chosen_target;
+    Moby *shot;
+    int found_count, slot;
+    float speed_scale, ground_z;
 
     moby_start_timed_effect(moby, (unsigned char *)vars);
     if (moby->in_view && fast_vec_dist(moby->position, g_camera_l04.pos) < 24.0f) {
@@ -82,14 +82,14 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
         vars->speed = 1.0f;
         vars->shots = 0;
         if (g_level_frame_count_l04) {
-            cursor = 0;
-            count = 0;
-            while (!GetFirstMobyInGroup(&cursor, vars->group, 0, 0)) {
-                DeleteMoby(cursor);
-                count++;
+            cursor_moby = 0;
+            found_count = 0;
+            while (!GetFirstMobyInGroup(&cursor_moby, vars->group, 0, 0)) {
+                DeleteMoby(cursor_moby);
+                found_count++;
             }
-            if (count < vars->limit)
-                vars->limit = count;
+            if (found_count < vars->limit)
+                vars->limit = found_count;
             moby->state = 1;
         }
         break;
@@ -103,11 +103,11 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
             break;
         if (!math_random_int_below(7)) {
             void *ids, *path;
-            int n, path_count;
+            int n, pathCount;
             ids = 0;
             n = 0;
             path = 0;
-            path_count = 0;
+            pathCount = 0;
             if (vars->idList != -1) {
                 ids = &vars->idList;
                 n = 1;
@@ -115,9 +115,9 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
             if (vars->pathIndex != -1) {
                 LevelPath *d = g_paths_l04[vars->pathIndex];
                 path = d->points;
-                path_count = d->count;
+                pathCount = d->count;
             }
-            FindHeroOrMobyTarget(moby, &vars->goal, ids, n, path, path_count, vars->range);
+            FindHeroOrMobyTarget(moby, &vars->goal, ids, n, path, pathCount, vars->range);
         } else {
             unsigned char *q = vars->link;
             if (q && q[0x20] != 0xFE && q[0x20] != 0xFD) {
@@ -129,10 +129,10 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
         }
         if (vars->linkState == 2)
             break;
-        index = moby_count_slot_objects_find_free(moby, (unsigned char *)vars);
-        if (vars->fired >= vars->limit || index == -1)
+        slot = moby_count_slot_objects_find_free(moby, (unsigned char *)vars);
+        if (vars->fired >= vars->limit || slot == -1)
             break;
-        chosen = 0;
+        chosen_target = 0;
         if (vars->nearest) {
             int i;
             best = 100000.0f;
@@ -144,12 +144,12 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
                     Cuboid *q = &g_cuboids_l04[id];
                     distance = fast_vec_dist((*(L04_EE090Vec *)g_hero.motion.pos), q->position);
                     if (distance < best) {
-                        chosen = q;
+                        chosen_target = q;
                         best = distance;
                     }
                 }
             }
-            if (!chosen) {
+            if (!chosen_target) {
                 FastVecSub(target, &vars->goal, moby->position);
                 FastVecScale(target, target, 0.5f);
                 if (vars->range > 1.0f)
@@ -158,7 +158,7 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
                     vec_scale_to_length(target, target, 1.0f);
                 FastVecAdd(target, target, moby->position);
             } else {
-                qcopy_nc(target, chosen->position);
+                qcopy_nc(target, chosen_target->position);
             }
         } else {
             int i;
@@ -168,46 +168,46 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
             for (i = 0; i < 4; i++) {
                 int k = (i + start) % 4;
                 if (vars->targets[k] != -1) {
-                    chosen = &g_cuboids_l04[vars->targets[k]];
+                    chosen_target = &g_cuboids_l04[vars->targets[k]];
                     break;
                 }
             }
-            if (!chosen) {
+            if (!chosen_target) {
                 float radius = vars->range;
                 if (radius < 1.0f)
                     radius = 1.0f;
                 math_random_planar_offset(target, radius);
                 FastVecAdd(target, target, moby->position);
             } else {
-                qcopy_nc(target, chosen->position);
+                qcopy_nc(target, chosen_target->position);
             }
         }
-        if (chosen) {
-            FastVecScale(delta, chosen, math_random_float_range(-0.5f, 0.5f));
+        if (chosen_target) {
+            FastVecScale(delta, chosen_target, math_random_float_range(-0.5f, 0.5f));
             FastVecAdd(target, target, delta);
-            FastVecScale(delta, chosen->axes[1], math_random_float_range(-0.5f, 0.5f));
+            FastVecScale(delta, chosen_target->axes[1], math_random_float_range(-0.5f, 0.5f));
             FastVecAdd(target, target, delta);
         }
-        z = coll_probe_ground_height_below(target, 0, 3.0f);
-        if (z != 0)
-            target[2] = z;
+        ground_z = coll_probe_ground_height_below(target, 0, 3.0f);
+        if (ground_z != 0)
+            target[2] = ground_z;
         FastVecSub(delta, target, moby->position);
-        scale = FastVecLength(delta) * PAL_SPEED(PER_SEC(0.6f));
-        vec_scale_to_length(delta, delta, scale);
+        speed_scale = FastVecLength(delta) * PAL_SPEED(PER_SEC(0.6f));
+        vec_scale_to_length(delta, delta, speed_scale);
         moby_transform_joint_to_world(moby, 0, rotation);
         vec_scale_to_length(axis, delta, 0.05f);
         vec_add_random_offset(axis, 0.025f);
-        delta[2] = weapon_compute_shot_launch_speed(rotation, target, 0, scale, -0.00392f);
+        delta[2] = weapon_compute_shot_launch_speed(rotation, target, 0, speed_scale, -0.00392f);
         vec_copy(position, moby->position);
-        child = SpawnChildMoby(moby, position);
-        child->scale = child->pclass->scale;
+        shot = SpawnChildMoby(moby, position);
+        shot->scale = shot->pclass->scale;
         vec_random_direction(position, 2.0f, 3.0f);
         position[2] = 0;
         FastVecAdd(position, position, target);
         rotation[2] += 1.0f;
         *(VecQuad *)velocity = 0;
         velocity[2] = 3.0f;
-        level_build_spawn_record(child, rotation, velocity, position, velocity, &g_zero_vector_l04, 50, 0, 0);
+        level_build_spawn_record(shot, rotation, velocity, position, velocity, &g_zero_vector_l04, 50, 0, 0);
         vars->timer = PAL_FRAMES(vars->delay);
         vars->fired++;
         if (++vars->shots >= 19)

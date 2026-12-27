@@ -50,14 +50,14 @@ extern int g_prompt_bar_slot_colors[2] __attribute__((sda));
    spent list pointer, which keeps the compiler from hoisting it across the loop. */
 void prompt_bar_init_pal(UiPromptBar *object, UiPool *owner, short *list)
 {
-    char *first_offset, *third_offset;
-    UiLabel *text_third;
-    UiLabel *text_second;
-    char *sprite;
-    UiLabel *text_first;
-    char *second_offset;
-    short *flags, *p;
-    int *color;
+    char *vel278, *vel280;
+    UiLabel *rec1E0;
+    UiLabel *rec228;
+    char *slotRecord;
+    UiLabel *rec198;
+    char *vel288;
+    short *slotFlags, *slotIds;
+    int *slotColor;
     int i;
 
     object->pool = owner;
@@ -69,41 +69,41 @@ void prompt_bar_init_pal(UiPromptBar *object, UiPool *owner, short *list)
         allocation[3] = 0;
         allocation[0] = 0;
     }
-    first_offset = object->first_text_offset;
-    text_first = &object->first_text;
-    second_offset = object->second_text_offset;
-    text_second = &object->third_text;
-    flags = (short *)object->button_images;
-    text_third = &object->second_text;
-    color = g_prompt_bar_slot_colors;
-    sprite = object->buttons;
-    third_offset = object->third_text_offset;
-    p = list;
+    vel278 = object->first_text_offset;
+    rec198 = &object->first_text;
+    vel288 = object->second_text_offset;
+    rec228 = &object->third_text;
+    slotFlags = (short *)object->button_images;
+    rec1E0 = &object->second_text;
+    slotColor = g_prompt_bar_slot_colors;
+    slotRecord = object->buttons;
+    vel280 = object->third_text_offset;
+    slotIds = list;
     for (i = 4; i >= 0; i--) {
-        if (*p != 0) {
-            sprite_init(sprite, g_circle_menu_header_data + 8, owner);
-            *widget_get_colors(sprite) = *color;
-            sprite_set_image(sprite, g_ui[0]->images, *p);
+        if (*slotIds != 0) {
+            sprite_init(slotRecord, g_circle_menu_header_data + 8, owner);
+            *widget_get_colors(slotRecord) = *slotColor;
+            sprite_set_image(slotRecord, g_ui[0]->images, *slotIds);
         }
-        *flags = *p;
-        color++;
-        sprite += 0x4C;
-        p++;
-        flags++;
+        *slotFlags = *slotIds;
+        slotColor++;
+        slotRecord += 0x4C;
+        slotIds++;
+        slotFlags++;
     }
-    p = (short *)g_circle_menu_icon_data;
-    label_init_pal(text_first, p, owner);
-    memset(first_offset, 0, 8);
-    widget_set_position(text_first, 0.0f, 0.0f, 0.0f, 0.0f);
-    *widget_get_colors(text_first) = 0x80F0F0F0;
-    label_init_pal(text_second, p, owner);
-    memset(second_offset, 0, 8);
-    widget_set_position(text_second, 0.0f, 0.0f, 0.0f, 0.0f);
-    *widget_get_colors(text_second) = 0x80F0F0F0;
-    label_init_pal(text_third, p, owner);
-    memset(third_offset, 0, 8);
-    widget_set_position(text_third, 0.0f, 0.0f, 0.0f, 0.0f);
-    *widget_get_colors(text_third) = 0x80F0F0F0;
+    slotIds = (short *)g_circle_menu_icon_data;
+    label_init_pal(rec198, slotIds, owner);
+    memset(vel278, 0, 8);
+    widget_set_position(rec198, 0.0f, 0.0f, 0.0f, 0.0f);
+    *widget_get_colors(rec198) = 0x80F0F0F0;
+    label_init_pal(rec228, slotIds, owner);
+    memset(vel288, 0, 8);
+    widget_set_position(rec228, 0.0f, 0.0f, 0.0f, 0.0f);
+    *widget_get_colors(rec228) = 0x80F0F0F0;
+    label_init_pal(rec1E0, slotIds, owner);
+    memset(vel280, 0, 8);
+    widget_set_position(rec1E0, 0.0f, 0.0f, 0.0f, 0.0f);
+    *widget_get_colors(rec1E0) = 0x80F0F0F0;
     object->spacing = 0.0f;
     object->texts_enabled = 1;
     object->extras_enabled = 1;

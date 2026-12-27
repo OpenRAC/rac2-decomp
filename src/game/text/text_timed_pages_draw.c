@@ -3,13 +3,13 @@
 #include "game/text.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "game/ui.h"
 
 /* Draws a menu text box: the box from the menu's own geometry (pack_image_descriptor), then per
    state (+0x50) either the -1 terminated list of text ids at +0x34, centred by the line
    count at +0x3C, flagging +0x54 when it ends 0x18 above the bottom, or the single text
    id at +0x34 (states 4, 11, 15, 19). */
 extern void SetupGifPaging(long);
-extern void pack_image_descriptor(void *, char *);
 
 /* Draws a menu text box. Depending on the state at +0x50 it draws either the -1 terminated list
    of text ids at +0x34, setting +0x54 once the list ends above the bottom, or the single text id

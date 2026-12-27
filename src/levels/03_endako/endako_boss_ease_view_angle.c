@@ -41,7 +41,7 @@ void endako_boss_ease_view_angle(Moby *moby) {
 
     f12 = moby->position[0] - g_hero.motion.pos[0];
     f13 = moby->position[1] - g_hero.motion.pos[1];
-    s0 = *(u8 **)((u8 *)g_camera_l03.current + 0x70);
+    s0 = g_camera_l03.current->state_buf;
     hero_to_boss_angle = fast_arc_tan(f12, f13);
     /* The base moves on between the two reads: combine cannot then fold the
      * second read's address, so retail's addiu and based load remain. */

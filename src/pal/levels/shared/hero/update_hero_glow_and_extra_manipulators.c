@@ -22,30 +22,30 @@ extern float g_clank_blink_blend_by_frame[22];
  * (src/overlays/shared/hero_idle_and_animation.c, GPL-3.0).
  */
 void UpdateHeroGlowAndExtraManipulators_pal(void) {
-    Hero *hero;
-    Hero *g;
-    Hero *g2;
+    Hero *hero0;
+    Hero *hero1;
+    Hero *hero2;
     Moby *object;
-    int alpha, k, amp_int, red, blue, green, g_wave, r_wave, b_wave, period;
+    int alpha, green_base, red_wave, red, blue, green, green_offset, red_offset, blue_offset, period;
     float normalized, wave, amplitude;
     if (g_cheat_big_head_clank)
         ApproachValue(&g_hero_float_param_l00, 1.8f, 0.05f);
     else
         ApproachValue(&g_hero_float_param_l00, 1.0f, 0.05f);
-    hero = &g_hero;
-    if ((unsigned int)(hero->vehicle_mode - 1) < 2)
-        object = hero->moby;
+    hero0 = &g_hero;
+    if ((unsigned int)(hero0->vehicle_mode - 1) < 2)
+        object = hero0->moby;
     else {
-        if (hero->pack_disabled) return;
-        object = hero->items[3].moby2;
+        if (hero0->pack_disabled) return;
+        object = hero0->items[3].moby2;
     }
     if (object == 0) return;
-    g = &g_hero;
+    hero1 = &g_hero;
     object->flags |= MOBY_GLOWS;
     alpha = 128;
     green = 136;
     blue = 56;
-    if (g->health.hp == 1) blue = green;
+    if (hero1->health.hp == 1) blue = green;
     period = 92;
     normalized = IntToFloat(period);
     normalized = (float)(g_level_frame_count_l00 % period) / normalized;
@@ -53,25 +53,25 @@ void UpdateHeroGlowAndExtraManipulators_pal(void) {
     normalized = normalized * PI;
     wave = FastSin(normalized + -PI);
     amplitude = wave * 24.0f;
-    b_wave = FloatToInt(amplitude) + 12;
-    blue += b_wave;
-    k = FloatToInt(wave * 48.0f);
-    g_wave = k + 24;
-    amp_int = FloatToInt(amplitude);
-    green = k + 160;
-    r_wave = amp_int + 12;
-    red = amp_int + 76;
-    if (g->hurt_glow_timer != 0) {
+    blue_offset = FloatToInt(amplitude) + 12;
+    blue += blue_offset;
+    green_base = FloatToInt(wave * 48.0f);
+    green_offset = green_base + 24;
+    red_wave = FloatToInt(amplitude);
+    green = green_base + 160;
+    red_offset = red_wave + 12;
+    red = red_wave + 76;
+    if (hero1->hurt_glow_timer != 0) {
         float blend = 1.0f;
         int max = 33;
-        int age = g->hurt_glow_timer;
+        int age = hero1->hurt_glow_timer;
         if (max < age)
-            blend = IntToFloat(37 - g->hurt_glow_timer) / IntToFloat(4);
-        if (g->hurt_glow_timer < 17)
-            blend = IntToFloat(g->hurt_glow_timer) / IntToFloat(17);
-        blue -= FloatToInt((float)b_wave * blend);
-        green -= FloatToInt((float)g_wave * blend);
-        red -= FloatToInt((float)r_wave * blend);
+            blend = IntToFloat(37 - hero1->hurt_glow_timer) / IntToFloat(4);
+        if (hero1->hurt_glow_timer < 17)
+            blend = IntToFloat(hero1->hurt_glow_timer) / IntToFloat(17);
+        blue -= FloatToInt((float)blue_offset * blend);
+        green -= FloatToInt((float)green_offset * blend);
+        red -= FloatToInt((float)red_offset * blend);
         blue += FloatToInt(blend * 112.0f);
         green -= FloatToInt(blend * 72.0f);
     }
@@ -81,11 +81,11 @@ void UpdateHeroGlowAndExtraManipulators_pal(void) {
         color |= blue;
         object->glow_color = color;
     }
-    g2 = &g_hero;
-    if (g2->vehicle_mode != 0 || g2->state.current == 124) return;
-    if (FastDecTimer(&g2->clank_blink_delay) && object->next_seq == 1) {
-        g2->clank_blink_delay = math_random_int_range(42, 167);
-        g2->clank_blink_phase = 1;
+    hero2 = &g_hero;
+    if (hero2->vehicle_mode != 0 || hero2->state.current == 124) return;
+    if (FastDecTimer(&hero2->clank_blink_delay) && object->next_seq == 1) {
+        hero2->clank_blink_delay = math_random_int_range(42, 167);
+        hero2->clank_blink_phase = 1;
     }
     if (g_hero.clank_blink_phase == 0) return;
     g_hero.clank_blink_phase++;

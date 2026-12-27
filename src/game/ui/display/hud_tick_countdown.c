@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/hud.h"
 #include "structs/gs_packet.h"
+#include "game/ui.h"
 #include "enums/game_mode.h"
 
 extern unsigned int g_hud_countdown_timer __attribute__((sda));
@@ -11,24 +13,18 @@ void hud_tick_countdown(void)
         --g_hud_countdown_timer;
 }
 
-typedef struct Task {
-    u8 pad00[0x18];
-    void (*update)(struct Task *);
-    u8 pad1C[0x90 - 0x1C];
-} Task;
-
 extern s32 g_weapon_wheel_slot_seven[] __attribute__((sda));
 extern s32 g_cutscene_active_flag[] __attribute__((sda));
-extern s32 g_hud_sprite_color_word[] __attribute__((sda));
+extern s32 g_hud_z[] __attribute__((sda));
 extern s32 g_hud_record_active_a[] __attribute__((sda));
 extern s32 g_hud_record_fade[] __attribute__((sda));
 extern s32 g_hud_record_timer[] __attribute__((sda));
 extern s32 g_current_game_mode[] __attribute__((sda));
-extern Task g_hud_elements[];
+extern HudElement g_hud_elements[];
 
-/* Runs the update function of each of the thirteen HUD records, then fades the HUD overlay in or out. */
+/* Runs the draw function of each of the thirteen HUD records, then fades the HUD overlay in or out. */
 void hud_update_record_handlers(void) {
-    Task *record;
+    HudElement *record;
     s32 i;
 
     if (g_weapon_wheel_slot_seven[1] != 0 || g_cutscene_active_flag[0] != 0) {
@@ -36,10 +32,10 @@ void hud_update_record_handlers(void) {
         return;
     }
     record = g_hud_elements;
-    g_hud_sprite_color_word[0] = 0xFFFFF0;
-    for (i = 12; i >= 0; i--) {
-        if (record->update != 0) {
-            record->update(record);
+    g_hud_z[0] = 0xFFFFF0;
+    for (i = HUD_ELEMENT_COUNT - 1; i >= 0; i--) {
+        if (record->draw != 0) {
+            record->draw(record);
         }
         record++;
     }
@@ -66,17 +62,16 @@ void hud_update_record_handlers(void) {
     }
 }
 
-extern int hud_find_entry_index(int);
-extern unsigned short *g_hud_element_table;
-extern short *g_hud_texture_pair_table;
-extern unsigned int *g_hud_group_entries_b;
-extern unsigned int *g_hud_group_entries_a;
+extern HudIcon *g_hud_icons;
+extern HudFrame *g_hud_frames;
+extern HudTexture *g_hud_palettes;
+extern HudTexture *g_hud_images;
 
 /* Looks up the picture number for an icon and frame, or gives zero when it is missing. */
 int GetIconFrame(int key, int index)
 {
     int number = hud_find_entry_index(key);
-    unsigned short *row = (unsigned short *)(number * 8 + (unsigned int)g_hud_element_table);
+    unsigned short *row = (unsigned short *)(number * 8 + (unsigned int)g_hud_icons);
     if (row[0] == 65535)
         return 0;
     if (index >= row[1])
@@ -84,16 +79,15 @@ int GetIconFrame(int key, int index)
     {
         unsigned int mask = 0x80000000;
         int offset = row[2] + index;
-        short *pair = (short *)(offset * 4 + (unsigned int)*(short *volatile *)&g_hud_texture_pair_table);
-        if (!(g_hud_group_entries_b[pair[0] * 2] & mask)) {
-            return (g_hud_group_entries_a[pair[1] * 2] & mask) ? 0 : offset;
+        short *pair = (short *)(offset * 4 + (unsigned int)*(short *volatile *)&g_hud_frames);
+        if (!(g_hud_palettes[pair[0]].data & mask)) {
+            return (g_hud_images[pair[1]].data & mask) ? 0 : offset;
         }
     }
     return 0;
 }
 
-
-extern int *g_dma_five_quadword_cursor;
+extern union PacketCursor g_dma_five_quadword_cursor;
 extern int g_hud_sprite_depth;
 extern int g_screen_offset_x;
 extern int g_screen_offset_y;
@@ -102,35 +96,34 @@ extern int GetFrameTexture(int);
 /* Draws a flat picture on the screen at a pixel position and size, with a see-through amount. */
 void hud_draw_sprite(int texture, int x, int y, int width, int height, int alpha)
 {
-    short *texture_pair = (short *)((texture << 2) + (unsigned int)g_hud_texture_pair_table);
-    unsigned char *entry = (unsigned char *)((unsigned int)g_hud_group_entries_a + (texture_pair[1] << 3));
-    int texture_width = 1 << entry[6];
-    int texture_height = 1 << entry[7];
+    HudFrame *frame = (HudFrame *)((texture << 2) + (unsigned int)g_hud_frames);
+    HudTexture *image = &g_hud_images[frame->image];
+    int texture_width = 1 << image->width_log2;
+    int texture_height = 1 << image->height_log2;
     int *old_cursor;
     char *packet;
     int texture_word;
 
-    *(int *)g_dma_five_quadword_cursor = DMA_CNT(5);
-    *(int *)((char *)g_dma_five_quadword_cursor + 4) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 8) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = VIF_DIRECT(5);
-    old_cursor = g_dma_five_quadword_cursor;
-    g_dma_five_quadword_cursor = old_cursor + 4;
-    packet = (char *)g_dma_five_quadword_cursor;
-    *(long long *)(old_cursor + 4) = 0x7400000000008001LL;
-    *(long long *)(packet + 8) = GS_REGS_SPRITE;
+    g_dma_five_quadword_cursor.tag->tag = DMA_CNT(5);
+    g_dma_five_quadword_cursor.tag->addr = 0;
+    g_dma_five_quadword_cursor.tag->vif0 = 0;
+    g_dma_five_quadword_cursor.tag->vif1 = VIF_DIRECT(5);
+    old_cursor = g_dma_five_quadword_cursor.words;
+    g_dma_five_quadword_cursor.words = old_cursor + 4;
+    packet = g_dma_five_quadword_cursor.bytes;
+    GS_VALUE(packet, 0) = GIF_REGLIST_END(7);
+    GS_VALUE(packet, 1) = GS_REGS_SPRITE;
     texture_word = GetFrameTexture(texture);
-    *(long long *)(packet + 16) = texture_word;
-    *(long long *)(packet + 24) = 0x156;
-    *(long long *)(packet + 32) = ((long long)alpha << 24) | 0x7F7F7F;
-    *(long long *)(packet + 40) = 0;
-    *(long long *)(packet + 48) = ((x << 4) + g_screen_offset_x - 8) | ((long long)((y << 4) + g_screen_offset_y - 8) << 16) | ((long long)g_hud_sprite_depth << 32);
-    *(long long *)(packet + 56) = (texture_height << 20) + (texture_width << 4);
-    *(long long *)(packet + 64) = (((x + width) << 4) + g_screen_offset_x - 8) | ((long long)(((y + height) << 4) + g_screen_offset_y - 8) << 16) | ((long long)g_hud_sprite_depth << 32);
-    *(long long *)(packet + 72) = 0;
-    g_dma_five_quadword_cursor = (int *)((char *)g_dma_five_quadword_cursor + 0x50);
+    GS_VALUE(packet, 2) = texture_word;
+    GS_VALUE(packet, 3) = GS_PRIM_SPRITE | GS_PRIM_TEXTURE | GS_PRIM_BLEND | GS_PRIM_UV;
+    GS_VALUE(packet, 4) = GS_GREY_WITH_ALPHA(alpha);
+    GS_VALUE(packet, 5) = 0;
+    GS_VALUE(packet, 6) = GS_XYZ((x << 4) + g_screen_offset_x - 8, (y << 4) + g_screen_offset_y - 8, g_hud_sprite_depth);
+    GS_VALUE(packet, 7) = (texture_height << 20) + (texture_width << 4);
+    GS_VALUE(packet, 8) = GS_XYZ(((x + width) << 4) + g_screen_offset_x - 8, ((y + height) << 4) + g_screen_offset_y - 8, g_hud_sprite_depth);
+    GS_VALUE(packet, 9) = 0;
+    g_dma_five_quadword_cursor.addr += 0x50;
 }
-
 
 /* Draws a picture on the screen like the one above, but the picture size is the size given. */
 void hud_draw_sprite_sized_texture(int texture, int x, int y, int width, int height, int alpha)
@@ -139,95 +132,94 @@ void hud_draw_sprite_sized_texture(int texture, int x, int y, int width, int hei
     char *packet;
     int texture_word;
 
-    *(int *)g_dma_five_quadword_cursor = DMA_CNT(5);
-    *(int *)((char *)g_dma_five_quadword_cursor + 4) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 8) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = VIF_DIRECT(5);
-    old_cursor = g_dma_five_quadword_cursor;
-    g_dma_five_quadword_cursor = old_cursor + 4;
-    packet = (char *)g_dma_five_quadword_cursor;
-    *(long long *)(old_cursor + 4) = 0x7400000000008001LL;
-    *(long long *)(packet + 8) = GS_REGS_SPRITE;
+    g_dma_five_quadword_cursor.tag->tag = DMA_CNT(5);
+    g_dma_five_quadword_cursor.tag->addr = 0;
+    g_dma_five_quadword_cursor.tag->vif0 = 0;
+    g_dma_five_quadword_cursor.tag->vif1 = VIF_DIRECT(5);
+    old_cursor = g_dma_five_quadword_cursor.words;
+    g_dma_five_quadword_cursor.words = old_cursor + 4;
+    packet = g_dma_five_quadword_cursor.bytes;
+    GS_VALUE(packet, 0) = GIF_REGLIST_END(7);
+    GS_VALUE(packet, 1) = GS_REGS_SPRITE;
     texture_word = GetFrameTexture(texture);
-    *(long long *)(packet + 16) = texture_word;
-    *(long long *)(packet + 24) = 0x156;
-    *(long long *)(packet + 32) = ((long long)alpha << 24) | 0x7F7F7F;
-    *(long long *)(packet + 40) = 0;
-    *(long long *)(packet + 48) = ((x << 4) + g_screen_offset_x - 8) | ((long long)((y << 4) + g_screen_offset_y - 8) << 16) | ((long long)g_hud_sprite_depth << 32);
-    *(long long *)(packet + 56) = (height << 20) + (width << 4);
-    *(long long *)(packet + 64) = (((x + width) << 4) + g_screen_offset_x - 8) | ((long long)(((y + height) << 4) + g_screen_offset_y - 8) << 16) | ((long long)g_hud_sprite_depth << 32);
-    *(long long *)(packet + 72) = 0;
-    g_dma_five_quadword_cursor = (int *)((char *)g_dma_five_quadword_cursor + 0x50);
+    GS_VALUE(packet, 2) = texture_word;
+    GS_VALUE(packet, 3) = GS_PRIM_SPRITE | GS_PRIM_TEXTURE | GS_PRIM_BLEND | GS_PRIM_UV;
+    GS_VALUE(packet, 4) = GS_GREY_WITH_ALPHA(alpha);
+    GS_VALUE(packet, 5) = 0;
+    GS_VALUE(packet, 6) = GS_XYZ((x << 4) + g_screen_offset_x - 8, (y << 4) + g_screen_offset_y - 8, g_hud_sprite_depth);
+    GS_VALUE(packet, 7) = (height << 20) + (width << 4);
+    GS_VALUE(packet, 8) = GS_XYZ(((x + width) << 4) + g_screen_offset_x - 8, ((y + height) << 4) + g_screen_offset_y - 8, g_hud_sprite_depth);
+    GS_VALUE(packet, 9) = 0;
+    g_dma_five_quadword_cursor.addr += 0x50;
 }
-
 
 /* Draws a picture on the screen at a finer-than-pixel position and size, with a see-through amount. */
 void hud_draw_sprite_subpixel_no_color(int texture, int x, int y, int width, int height, int alpha)
 {
-    short *texture_pair = (short *)((texture << 2) + (unsigned int)g_hud_texture_pair_table);
-    unsigned char *entry = (unsigned char *)((unsigned int)g_hud_group_entries_a + (texture_pair[1] << 3));
-    int texture_width = 1 << entry[6];
-    int texture_height = 1 << entry[7];
+    HudFrame *frame = (HudFrame *)((texture << 2) + (unsigned int)g_hud_frames);
+    HudTexture *image = &g_hud_images[frame->image];
+    int texture_width = 1 << image->width_log2;
+    int texture_height = 1 << image->height_log2;
     int *old_cursor;
     char *packet;
     int texture_word;
 
-    *(int *)g_dma_five_quadword_cursor = DMA_CNT(5);
-    *(int *)((char *)g_dma_five_quadword_cursor + 4) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 8) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = VIF_DIRECT(5);
-    old_cursor = g_dma_five_quadword_cursor;
-    g_dma_five_quadword_cursor = old_cursor + 4;
-    packet = (char *)g_dma_five_quadword_cursor;
-    *(long long *)(old_cursor + 4) = 0x7400000000008001LL;
-    *(long long *)(packet + 8) = GS_REGS_SPRITE;
+    g_dma_five_quadword_cursor.tag->tag = DMA_CNT(5);
+    g_dma_five_quadword_cursor.tag->addr = 0;
+    g_dma_five_quadword_cursor.tag->vif0 = 0;
+    g_dma_five_quadword_cursor.tag->vif1 = VIF_DIRECT(5);
+    old_cursor = g_dma_five_quadword_cursor.words;
+    g_dma_five_quadword_cursor.words = old_cursor + 4;
+    packet = g_dma_five_quadword_cursor.bytes;
+    GS_VALUE(packet, 0) = GIF_REGLIST_END(7);
+    GS_VALUE(packet, 1) = GS_REGS_SPRITE;
     texture_word = GetFrameTexture(texture);
-    *(long long *)(packet + 16) = texture_word;
-    *(long long *)(packet + 24) = 0x156;
-    *(long long *)(packet + 32) = ((long long)alpha << 24) | 0x7F7F7F;
-    *(long long *)(packet + 40) = 0;
-    *(long long *)(packet + 48) = (x + g_screen_offset_x - 8) | ((long long)(y + g_screen_offset_y - 8) << 16) | ((long long)g_hud_sprite_depth << 32);
-    *(long long *)(packet + 56) = (texture_height << 20) + (texture_width << 4);
-    *(long long *)(packet + 64) = (x + width + g_screen_offset_x - 8) | ((long long)(y + height + g_screen_offset_y - 8) << 16) | ((long long)g_hud_sprite_depth << 32);
-    *(long long *)(packet + 72) = 0;
-    g_dma_five_quadword_cursor = (int *)((char *)g_dma_five_quadword_cursor + 0x50);
+    GS_VALUE(packet, 2) = texture_word;
+    GS_VALUE(packet, 3) = GS_PRIM_SPRITE | GS_PRIM_TEXTURE | GS_PRIM_BLEND | GS_PRIM_UV;
+    GS_VALUE(packet, 4) = GS_GREY_WITH_ALPHA(alpha);
+    GS_VALUE(packet, 5) = 0;
+    GS_VALUE(packet, 6) = GS_XYZ(x + g_screen_offset_x - 8, y + g_screen_offset_y - 8, g_hud_sprite_depth);
+    GS_VALUE(packet, 7) = (texture_height << 20) + (texture_width << 4);
+    GS_VALUE(packet, 8) = GS_XYZ(x + width + g_screen_offset_x - 8, y + height + g_screen_offset_y - 8, g_hud_sprite_depth);
+    GS_VALUE(packet, 9) = 0;
+    g_dma_five_quadword_cursor.addr += 0x50;
 }
 
 /* Draws a picture on the screen at a finer-than-pixel position with a chosen colour and see-through amount. */
 void DrawHudSpriteSubpixel(int texture, int x, int y, int width, int height, int alpha, unsigned int color)
 {
-    short *texture_pair = (short *)((texture << 2) + (unsigned int)g_hud_texture_pair_table);
-    unsigned char *entry = (unsigned char *)((unsigned int)g_hud_group_entries_a + (texture_pair[1] << 3));
-    int texture_width = 1 << entry[6];
-    int texture_height = 1 << entry[7];
+    HudFrame *frame = (HudFrame *)((texture << 2) + (unsigned int)g_hud_frames);
+    HudTexture *image = &g_hud_images[frame->image];
+    int texture_width = 1 << image->width_log2;
+    int texture_height = 1 << image->height_log2;
     int *old_cursor;
     char *packet;
     int texture_word;
     long long rgba;
 
-    *(int *)g_dma_five_quadword_cursor = DMA_CNT(5);
-    *(int *)((char *)g_dma_five_quadword_cursor + 4) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 8) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = VIF_DIRECT(5);
-    old_cursor = g_dma_five_quadword_cursor;
-    g_dma_five_quadword_cursor = old_cursor + 4;
-    packet = (char *)g_dma_five_quadword_cursor;
-    *(long long *)(old_cursor + 4) = 0x7400000000008001LL;
-    *(long long *)(packet + 8) = GS_REGS_SPRITE;
+    g_dma_five_quadword_cursor.tag->tag = DMA_CNT(5);
+    g_dma_five_quadword_cursor.tag->addr = 0;
+    g_dma_five_quadword_cursor.tag->vif0 = 0;
+    g_dma_five_quadword_cursor.tag->vif1 = VIF_DIRECT(5);
+    old_cursor = g_dma_five_quadword_cursor.words;
+    g_dma_five_quadword_cursor.words = old_cursor + 4;
+    packet = g_dma_five_quadword_cursor.bytes;
+    GS_VALUE(packet, 0) = GIF_REGLIST_END(7);
+    GS_VALUE(packet, 1) = GS_REGS_SPRITE;
     texture_word = GetFrameTexture(texture);
-    *(long long *)(packet + 16) = texture_word;
-    *(long long *)(packet + 24) = 0x156;
+    GS_VALUE(packet, 2) = texture_word;
+    GS_VALUE(packet, 3) = GS_PRIM_SPRITE | GS_PRIM_TEXTURE | GS_PRIM_BLEND | GS_PRIM_UV;
     rgba = (unsigned char)color;
     rgba |= (unsigned int)(unsigned char)(color >> 8) << 8;
     rgba |= (long long)(unsigned char)(color >> 16) << 16;
     rgba |= (long long)alpha << 24;
-    *(long long *)(packet + 32) = rgba;
-    *(long long *)(packet + 40) = 0;
-    *(long long *)(packet + 48) = (x + g_screen_offset_x - 8) | ((long long)(y + g_screen_offset_y - 8) << 16) | ((long long)g_hud_sprite_depth << 32);
-    *(long long *)(packet + 56) = (texture_height << 20) + (texture_width << 4);
-    *(long long *)(packet + 64) = (x + width + g_screen_offset_x - 8) | ((long long)(y + height + g_screen_offset_y - 8) << 16) | ((long long)g_hud_sprite_depth << 32);
-    *(long long *)(packet + 72) = 0;
-    g_dma_five_quadword_cursor = (int *)((char *)g_dma_five_quadword_cursor + 0x50);
+    GS_VALUE(packet, 4) = rgba;
+    GS_VALUE(packet, 5) = 0;
+    GS_VALUE(packet, 6) = GS_XYZ(x + g_screen_offset_x - 8, y + g_screen_offset_y - 8, g_hud_sprite_depth);
+    GS_VALUE(packet, 7) = (texture_height << 20) + (texture_width << 4);
+    GS_VALUE(packet, 8) = GS_XYZ(x + width + g_screen_offset_x - 8, y + height + g_screen_offset_y - 8, g_hud_sprite_depth);
+    GS_VALUE(packet, 9) = 0;
+    g_dma_five_quadword_cursor.addr += 0x50;
 }
 
 /* alpha is copied before a9 is reused for the texture height: retail loads the
@@ -242,33 +234,32 @@ void hud_draw_sprite_region(long long texture_word, int x, int y, int u_width_lo
     int alpha = a9;
 
     a9 = 1 << (v_height_log2 + 4);
-    *(int *)g_dma_five_quadword_cursor = DMA_CNT(5);
-    *(int *)((char *)g_dma_five_quadword_cursor + 4) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 8) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = VIF_DIRECT(5);
-    old_cursor = g_dma_five_quadword_cursor;
-    g_dma_five_quadword_cursor = old_cursor + 4;
-    packet = (char *)g_dma_five_quadword_cursor;
-    *(long long *)(old_cursor + 4) = 0x7400000000008001LL;
-    *(long long *)(packet + 8) = GS_REGS_SPRITE;
-    *(long long *)(packet + 16) = texture_word;
-    *(long long *)(packet + 24) = 0x156;
-    *(long long *)(packet + 32) = ((long long)alpha << 24) | 0x7F7F7F;
-    *(long long *)(packet + 40) = u | ((long long)v << 16);
-    *(long long *)(packet + 48) = (x + g_screen_offset_x - 8) | ((long long)(y + g_screen_offset_y - 8) << 16) | ((long long)g_hud_sprite_depth << 32);
-    *(long long *)(packet + 56) = (u + (1 << (u_width_log2 + 4))) | ((long long)(v + a9) << 16);
-    *(long long *)(packet + 64) = (x + width + g_screen_offset_x - 8) | ((long long)(y + height + g_screen_offset_y - 8) << 16) | ((long long)g_hud_sprite_depth << 32);
-    *(long long *)(packet + 72) = 0;
-    g_dma_five_quadword_cursor = (int *)((char *)g_dma_five_quadword_cursor + 0x50);
+    g_dma_five_quadword_cursor.tag->tag = DMA_CNT(5);
+    g_dma_five_quadword_cursor.tag->addr = 0;
+    g_dma_five_quadword_cursor.tag->vif0 = 0;
+    g_dma_five_quadword_cursor.tag->vif1 = VIF_DIRECT(5);
+    old_cursor = g_dma_five_quadword_cursor.words;
+    g_dma_five_quadword_cursor.words = old_cursor + 4;
+    packet = g_dma_five_quadword_cursor.bytes;
+    GS_VALUE(packet, 0) = GIF_REGLIST_END(7);
+    GS_VALUE(packet, 1) = GS_REGS_SPRITE;
+    GS_VALUE(packet, 2) = texture_word;
+    GS_VALUE(packet, 3) = GS_PRIM_SPRITE | GS_PRIM_TEXTURE | GS_PRIM_BLEND | GS_PRIM_UV;
+    GS_VALUE(packet, 4) = GS_GREY_WITH_ALPHA(alpha);
+    GS_VALUE(packet, 5) = u | ((long long)v << 16);
+    GS_VALUE(packet, 6) = GS_XYZ(x + g_screen_offset_x - 8, y + g_screen_offset_y - 8, g_hud_sprite_depth);
+    GS_VALUE(packet, 7) = (u + (1 << (u_width_log2 + 4))) | ((long long)(v + a9) << 16);
+    GS_VALUE(packet, 8) = GS_XYZ(x + width + g_screen_offset_x - 8, y + height + g_screen_offset_y - 8, g_hud_sprite_depth);
+    GS_VALUE(packet, 9) = 0;
+    g_dma_five_quadword_cursor.addr += 0x50;
 }
-
 
 /* The command cursor and the third coordinate word sit at a different address in
    every program, so they are per-level externals named after their level-00 place.
    The retail reaches them with lui+%lo, so they carry no sda attribute here: in this
    -G8 unit the bare symbol form would put them in small data and make the access
    $gp-relative. */
-extern int *g_dma_five_quadword_cursor;
+extern union PacketCursor g_dma_five_quadword_cursor;
 extern int g_hud_sprite_depth;
 extern int g_screen_offset_x;
 extern int g_screen_offset_y;
@@ -281,23 +272,23 @@ void hud_draw_quad_uv(int texture, int x0, int y0, int x1, int y1, int u0, int v
     char *packet;
     int texture_word;
 
-    *(int *)g_dma_five_quadword_cursor = DMA_CNT(5);
-    *(int *)((char *)g_dma_five_quadword_cursor + 4) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 8) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = VIF_DIRECT(5);
-    old_cursor = g_dma_five_quadword_cursor;
-    g_dma_five_quadword_cursor = old_cursor + 4;
-    packet = (char *)g_dma_five_quadword_cursor;
-    *(long long *)(old_cursor + 4) = 0x7400000000008001LL;
-    *(long long *)(packet + 8) = GS_REGS_SPRITE;
+    g_dma_five_quadword_cursor.tag->tag = DMA_CNT(5);
+    g_dma_five_quadword_cursor.tag->addr = 0;
+    g_dma_five_quadword_cursor.tag->vif0 = 0;
+    g_dma_five_quadword_cursor.tag->vif1 = VIF_DIRECT(5);
+    old_cursor = g_dma_five_quadword_cursor.words;
+    g_dma_five_quadword_cursor.words = old_cursor + 4;
+    packet = g_dma_five_quadword_cursor.bytes;
+    GS_VALUE(packet, 0) = GIF_REGLIST_END(7);
+    GS_VALUE(packet, 1) = GS_REGS_SPRITE;
     texture_word = GetFrameTexture(texture);
-    *(long long *)(packet + 16) = texture_word;
-    *(long long *)(packet + 24) = 0x156;
-    *(long long *)(packet + 32) = ((long long)alpha << 24) | 0x7F7F7F;
-    *(long long *)(packet + 40) = u0 | ((long long)v0 << 16);
-    *(long long *)(packet + 48) = (x0 + g_screen_offset_x - 8) | ((long long)(y0 + g_screen_offset_y - 8) << 16) | ((long long)g_hud_sprite_depth << 32);
-    *(long long *)(packet + 56) = u1 | ((long long)v1 << 16);
-    *(long long *)(packet + 64) = (x1 + g_screen_offset_x - 8) | ((long long)(y1 + g_screen_offset_y - 8) << 16) | ((long long)g_hud_sprite_depth << 32);
-    *(long long *)(packet + 72) = 0;
-    g_dma_five_quadword_cursor = (int *)((char *)g_dma_five_quadword_cursor + 0x50);
+    GS_VALUE(packet, 2) = texture_word;
+    GS_VALUE(packet, 3) = GS_PRIM_SPRITE | GS_PRIM_TEXTURE | GS_PRIM_BLEND | GS_PRIM_UV;
+    GS_VALUE(packet, 4) = GS_GREY_WITH_ALPHA(alpha);
+    GS_VALUE(packet, 5) = u0 | ((long long)v0 << 16);
+    GS_VALUE(packet, 6) = GS_XYZ(x0 + g_screen_offset_x - 8, y0 + g_screen_offset_y - 8, g_hud_sprite_depth);
+    GS_VALUE(packet, 7) = u1 | ((long long)v1 << 16);
+    GS_VALUE(packet, 8) = GS_XYZ(x1 + g_screen_offset_x - 8, y1 + g_screen_offset_y - 8, g_hud_sprite_depth);
+    GS_VALUE(packet, 9) = 0;
+    g_dma_five_quadword_cursor.addr += 0x50;
 }

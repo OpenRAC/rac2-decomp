@@ -1,5 +1,5 @@
 #include "names.h"
-/* DrawHrugisMissionHud_pal, the PAL copy of DrawHrugisMissionHud: the same C, where rename DrawFadingHudIconPairs becomes draw_fading_hud_icon_pairs_pal; rename level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_pal; rename math_split_time_into_parts becomes math_split_time_into_parts_pal; rename level_set_counter_plus_one becomes level_set_counter_plus_one_pal; rename module_l00_call_handler_2 becomes menu_draw_top_panel_pal. */
+/* DrawHrugisMissionHud_pal, the PAL copy of DrawHrugisMissionHud: the same C, where rename DrawFadingHudIconPairs becomes draw_fading_hud_icon_pairs_pal; rename ui_show_help_short_l00 becomes ui_show_help_short_l00_pal; rename math_split_time_into_parts becomes math_split_time_into_parts_pal; rename level_set_counter_plus_one becomes level_set_counter_plus_one_pal; rename ui_draw_help_box_l00 becomes menu_draw_top_panel_pal. */
 #include "common.h"
 #include "structs/ui_pal.h"
 #include "units.h"
@@ -13,6 +13,15 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "globals/mission_state.h"
+#include "structs/moby.h"
+
+typedef struct { u8 bytes[16]; } HrugisMissionHudBlock;
+
+typedef struct {
+    u8 pad00[0x34];
+    s32 blinkTimer;
+    s32 blinkOn;
+} HudBlinkVars;
 
 /* DrawHrugisMissionHud_pal (DrawHrugisMissionHud): the Hrugis Cloud mission HUD. The mission text for the
    current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites.
@@ -22,14 +31,7 @@
    conversion retail ends a block (the x and y conversions are made before it, the remaining draw
    arguments after it), and the display-mode compare holds the 1 that is set up at entry. */
 
-typedef struct { u8 bytes[16]; } Block;
-
 /* The HUD object's variables: the health bar blinks while health is low. */
-typedef struct {
-    u8 pad00[0x34];
-    s32 blinkTimer;
-    s32 blinkOn;
-} HudBlinkVars;
 
 extern u8 *g_hud_blink_moby __attribute__((sda));
 extern s32 g_selected_mission_kind __attribute__((sda));
@@ -58,13 +60,13 @@ extern s32 g_mission_time_value MACRO_ADDR;
 extern MissionState g_level_challenge_state_l10;
 extern f32 g_hud_marker_x_l10, g_hud_marker_y_l10;
 extern char g_str_hud_score_format[], g_str_hud_time_format[], g_str_hud_value_format[];
-extern Block g_hud_color_block_first, g_hud_color_block_second, g_hud_color_block_third;
+extern HrugisMissionHudBlock g_hud_color_block_first, g_hud_color_block_second, g_hud_color_block_third;
 extern ShipItem g_ship_items_l10[];
 
 extern void draw_fading_hud_icon_pairs_pal(s32, s32, s32, s32);
 extern s32 sprintf(char *, char *, ...);
 extern s32 hrugis_take_boss_flag_a(void), hrugis_take_boss_flag_b(void);
-extern int level_l00_call_module_handler_with_arg_9_pal(char *, s32);
+extern int ui_show_help_short_l00_pal(char *, s32);
 extern void math_split_time_into_parts_pal(s32, s32 *, s32 *, s32 *);
 /* (sprite, x, y, color, scale, angle): the EE passes the integer and float arguments in their own
    register banks. */
@@ -106,11 +108,11 @@ s32 DrawHrugisMissionHud_pal(void) {
     char text[128];
     char *label;
     u32 colors[2], colors2[2];
-    Block b0, b1, b2;
-    s32 a, b, c, score, idx, newidx, color, textX;
+    HrugisMissionHudBlock gradient_first, gradient_second, gradient_third;
+    s32 time_part0, time_part1, time_part2, score, idx, newidx, color, textX;
     void *object;
-    HudBlinkVars *data = *(HudBlinkVars **)(g_hud_blink_moby + 0x68);
-    f32 x, y, ratio, tmp, base, end, fill, tweenColor;
+    HudBlinkVars *data = ((Moby *)(u8 *)g_hud_blink_moby)->pvars;
+    f32 x, y, ratio, bar_right, base, end, fill, tweenColor;
     void *sprite0, *sprite2;
 
     switch (g_selected_mission_kind) {
@@ -134,9 +136,9 @@ s32 DrawHrugisMissionHud_pal(void) {
             g_hud_blink_timer_second = 150;
         }
         if (g_hud_blink_timer_first)
-            level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x10f1), -1);
+            ui_show_help_short_l00_pal(GetLocalizedString(0x10f1), -1);
         if (g_hud_blink_timer_second)
-            level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x10f2), -1);
+            ui_show_help_short_l00_pal(GetLocalizedString(0x10f2), -1);
         fast_dec_word_timer(&g_hud_blink_timer_first);
         fast_dec_word_timer(&g_hud_blink_timer_second);
         break;
@@ -177,9 +179,9 @@ s32 DrawHrugisMissionHud_pal(void) {
         sprintf(text, g_str_hud_score_format, label, g_gate_frame_counter);
         textX = g_hud_panel_third_x - 65;
         text_draw_medium(textX, label_y((void *)textX, g_hud_panel_third_y - 8, g_hud_scale_l10, half, 1), 0x80808080, text, 128);
-        math_split_time_into_parts_pal(g_mission_time_value, &a, &b, &c);
+        math_split_time_into_parts_pal(g_mission_time_value, &time_part0, &time_part1, &time_part2);
         label = GetLocalizedString(0xea8);
-        sprintf(text, g_str_hud_time_format, label, a, b, c);
+        sprintf(text, g_str_hud_time_format, label, time_part0, time_part1, time_part2);
         textX2 = g_hud_panel_first_x - 80;
         text_draw_medium(textX2, label_y((void *)textX2, g_hud_panel_first_y - 8, g_hud_scale_l10, half, 1), 0x80808080, text, 128);
         break;
@@ -248,9 +250,9 @@ s32 DrawHrugisMissionHud_pal(void) {
         }
         colors[1] = FastTweenColor(0x800000ff, 0x8000ff00, fill);
         colors[0] = 0x800000ff;
-        tmp = fill * 200.0f + 156.0f;
+        bar_right = fill * 200.0f + 156.0f;
         if (data->blinkOn)
-            gfx_draw_screen_rectangle(156, 14, (s32)tmp, 27, 1, colors);
+            gfx_draw_screen_rectangle(156, 14, (s32)bar_right, 27, 1, colors);
 
         /* Ammo bar. */
         idx = ship_item_get_owned_level(SHIP_ITEM_BOOST);
@@ -263,19 +265,19 @@ s32 DrawHrugisMissionHud_pal(void) {
         colors2[0] = 0x800000ff;
         colors2[1] = color;
         end = end * fill;
-        tmp = base + end;
+        bar_right = base + end;
         if (fill > 0.0f)
-            gfx_draw_screen_rectangle(450, 8, (s32)tmp, 19, 1, colors2);
+            gfx_draw_screen_rectangle(450, 8, (s32)bar_right, 19, 1, colors2);
 
         /* Weapon icons and the fill count. */
-        b0 = g_hud_color_block_first;
-        b1 = g_hud_color_block_second;
-        b2 = g_hud_color_block_third;
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 21, 7, 30, 30, &b1);
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, 0), 21, 7, 30, 30, &b0);
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_ship_items_l10[ship_item_get_owned_level(g_mission_record_index)].icon), 21, 7, 30, 30, &b2);
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 462, 9, 30, 30, &b1);
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_ship_items_l10[ship_item_get_owned_level(SHIP_ITEM_BOOST)].icon), 462, 9, 30, 30, &b2);
+        gradient_first = g_hud_color_block_first;
+        gradient_second = g_hud_color_block_second;
+        gradient_third = g_hud_color_block_third;
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 21, 7, 30, 30, &gradient_second);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, 0), 21, 7, 30, 30, &gradient_first);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_ship_items_l10[ship_item_get_owned_level(g_mission_record_index)].icon), 21, 7, 30, 30, &gradient_third);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 462, 9, 30, 30, &gradient_second);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_ship_items_l10[ship_item_get_owned_level(SHIP_ITEM_BOOST)].icon), 462, 9, 30, 30, &gradient_third);
         sprintf(text, g_str_hud_value_format, g_ship_items_l10[ship_item_get_owned_level(g_mission_record_index)].ammo,
                       g_ship_items_l10[ship_item_get_owned_level(g_mission_record_index)].max_ammo);
         text_draw_small(67, 5, 0x80808080, text, 128);

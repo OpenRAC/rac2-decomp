@@ -14,7 +14,7 @@
 extern CameraSystem g_twin_beam_camera_view;
 
 /* Construct two camera-facing ribbons with independently sized end caps. */
-void gfx_l00_draw_twin_beam_ribbons(Moby *owner)
+void gfx_draw_twin_beam_ribbons_l00(Moby *owner)
 {
     WorldQuad narrow, wide;
     Vec4A basis[4];
@@ -27,7 +27,7 @@ void gfx_l00_draw_twin_beam_ribbons(Moby *owner)
     vec_scale_to_length(&endPoint, state + 0x30, math_random_float_range(2.0f, 4.0f));
     matrix_mul_vec3(&endPoint, &endPoint, owner->rot_rows);
     FastVecAdd(&endPoint, &endPoint, &joint);
-    part_l00_draw_camera_facing_flash(owner, (float *)&startPoint);
+    part_draw_camera_facing_flash_l00(owner, (float *)&startPoint);
     narrow.tex0 = GetEffectTextureDescriptor(23);
     narrow.tex1 = GS_TEX1_SMOOTH;
     narrow.clamp = GS_CLAMP_REPEAT;
@@ -46,8 +46,8 @@ void gfx_l00_draw_twin_beam_ribbons(Moby *owner)
     wideWidth.w = 1.0f;
     thinWidth.z = math_random_float_range(0.1f, 0.3f);
     wideWidth.z = thinWidth.z + thinWidth.z;
-    gfx_l00_init_default_block((char *)&narrow);
-    gfx_l00_init_default_block((char *)&wide);
+    gfx_init_default_block_l00((char *)&narrow);
+    gfx_init_default_block_l00((char *)&wide);
     if (!(rand() & 1)) {
         narrow.uv[0][0] = 0;
         narrow.uv[0][1] = 0;

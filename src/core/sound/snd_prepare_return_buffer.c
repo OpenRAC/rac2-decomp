@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/gameplay.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -23,7 +24,6 @@
  * SOFTWARE.
  */
 
-extern void kernel_process_request_b();
 extern s32 *g_snd_rpc_reply_ptr __attribute__((sda));
 extern s32 g_snd_reply_count __attribute__((sda));
 

@@ -25,7 +25,7 @@
 #include "structs/voice.h"
 #include "structs/hero.h"
 
-extern void ref_L00_002A6708_00(s32, void *);
+extern void snd_stop_voice(s32, void *);
 
 
 /* Goes through nine tracked slots. If a slot still points at a live entry it runs a cleanup on it, then marks the slot as empty. */
@@ -72,7 +72,7 @@ void hero_clear_tracked_slots(void) {
         if (is_active == 0) {
             *slot_ptr = none;
         } else {
-            ref_L00_002A6708_00(slot_index, owner);
+            snd_stop_voice(slot_index, owner);
             *slot_ptr = none;
         }
     L_inc:

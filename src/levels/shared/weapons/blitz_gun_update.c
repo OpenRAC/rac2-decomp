@@ -18,6 +18,8 @@
 #include "game/animation.h"
 #include "game/camera.h"
 #include "structs/rumble.h"
+#include "game/render.h"
+#include "game/particles.h"
 extern RumbleWave g_blitz_gun_rumble_waves[];
 extern float g_blitz_gun_euler_angles[4] __attribute__((sda));
 extern unsigned int g_blitz_startup_ticks __attribute__((sda));
@@ -30,13 +32,9 @@ extern PadState g_pad_state NOT_SDA;
 extern CameraSystem g_camera_l00 NOT_SDA;
 extern Moby *g_nearby_mobys_l00[];
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
-extern void beam_draw_ring_and_core(void *);
 /* The binder: gfx_add_draw_callback_third in 23 programs, its twin gfx_queue_draw_callback in levels 08, 09,
    19 and 30, so the call carries a name without an address. */
-extern void ref_L00_003A53E8_00(void (*)(void *),void *);
 extern int coll_process_hit(void *, float, int, void *, int);
-extern void copy_matrix3x4(void *,void *);
-extern char *beam_trace_and_apply_damage(void *,void *,void *,void *);
 
 /* Starts a camera pulse of the given strength that lasts the given number of frames. */
 static inline void SetCameraPulse(CameraSystem *camera, float amount, int ticks)
@@ -53,7 +51,7 @@ static inline void SetCameraPulse(CameraSystem *camera, float amount, int ticks)
 void blitz_gun_update(Moby *moby)
 {
     BlitzGunVars *state = moby->pvars;
-    char damage[0x30];
+    HitInfo damage;
     float probe[4], side[4], forward[4], up[4], bias[4];
     float frame[3][4], orientation[3][4], matrix[4][4];
     float origin[4], rotatedBias[4];
@@ -77,7 +75,7 @@ void blitz_gun_update(Moby *moby)
             anim_start_blended_with_flags(moby,1,0,2,0);
     }
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON,1);
+        hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON,1);
     fast_dec_float_timer(state);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         unsigned int color;
@@ -148,7 +146,7 @@ void blitz_gun_update(Moby *moby)
             FastDecTimer(&state->delay);
             fast_dec_word_timer(&state->ticks);
             if (*(unsigned long *)&state->delay & 0xFFFFFFFF)
-                ref_L00_003A53E8_00(beam_draw_ring_and_core,moby);
+                gfx_register_overlay_draw_callback(beam_draw_ring_and_core,moby);
         }
         if ((unsigned int)(moby->state - 2) >= 2 || !FastDecTimer(&state->startup))
             return;
@@ -162,7 +160,7 @@ void blitz_gun_update(Moby *moby)
             moby_transform_joint_to_world(moby,0,state->muzzle_position);
             SpawnLayeredParticleBurst(moby,state->muzzle_position);
             qcopy(state->aim_direction, g_hero.facing);
-            ref_L00_003A53E8_00(beam_draw_ring_and_core,moby);
+            gfx_register_overlay_draw_callback(beam_draw_ring_and_core,moby);
             PlayMobySound(0,0,moby);
             if (state->is_firing)
                 SetCameraPulse(&g_camera_l00, 0.12f, 30);
@@ -176,13 +174,13 @@ void blitz_gun_update(Moby *moby)
         unsigned short id = (u16)moby->oclass;
         WeaponRow *weapon = &g_weapon_table_l00[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
         float power = weapon->damage;
-        *(int *)(damage + 0x14) = 0x10000;
-        *(int *)(damage + 0x20) = 1;
-        *(u8 *)(damage + 0x18) = 3;
-        *(u8 *)(damage + 0x19) = 2;
-        *(short *)(damage + 0x1A) = id;
-        *(float *)(damage + 0x1C) = power;
-        *(char **)(damage + 0x10) = moby;
+        damage.flags = 0x10000;
+        damage.has_push = 1;
+        damage.kind = 3;
+        damage.strength = 2;
+        damage.source_class = id;
+        damage.damage = power;
+        damage.source = moby;
         }
         FastVecScale(probe,moby->rot_rows[1],-1.35f);
         FastVecAdd(probe,probe,moby->position);
@@ -191,9 +189,9 @@ void blitz_gun_update(Moby *moby)
         count = coll_process_hit(probe, 1.5f, 1, g_hero.moby, 0);
         for (i = 0; i < count; i++) {
             if (g_nearby_mobys_l00[i] != g_hero.moby) {
-                FastVecScale(damage,moby->rot_rows[1],-1.5f);
-                *(float *)(damage + 0xC) = HIT_PUSH_MARK;
-                QueueMobyImpact(g_nearby_mobys_l00[i],damage);
+                FastVecScale(&damage,moby->rot_rows[1],-1.5f);
+                damage.push.f[3] = HIT_PUSH_MARK;
+                QueueMobyImpact(g_nearby_mobys_l00[i],&damage);
                 StartAttachedEffect(g_nearby_mobys_l00[i],26,moby);
             }
         }
@@ -234,7 +232,7 @@ void blitz_gun_update(Moby *moby)
                 FastVecScale(ray,ray,32.0f);
                 FastVecAdd(start,origin,rotatedBias);
                 FastVecAdd(end,start,ray);
-                hit = beam_trace_and_apply_damage(moby,start,end,damage);
+                hit = beam_trace_and_apply_damage(moby,start,end,&damage);
                 if (hit) {
                     masks[rayCount] = hit->collision;
                     hits[rayCount++] = hit;

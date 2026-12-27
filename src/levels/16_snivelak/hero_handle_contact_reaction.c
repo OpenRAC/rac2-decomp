@@ -62,7 +62,7 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
     }
     g_hero.damage_source_moby = entry->source;
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-        g_hero.hurt_moby = entry;
+        g_hero.last_impact = entry;
         g_hero.grind_hit = 1;
         return 0;
     }
@@ -85,7 +85,7 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
     case HERO_AS_RATCHET:
         contact_moby = g_hero.damage_source_moby;
         if (contact_moby != 0 && (contact_moby->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || contact_moby->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
-            hero_l16_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
+            hero_set_move_state_l16(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
@@ -96,7 +96,7 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
                 AdjustPlayerHealth(FloatToInt(hit_info->damage));
             }
             if (g_hero.health.hp == 0) {
-                hero_l16_set_move_state(HERO_STATE_HURT, 1);
+                hero_set_move_state_l16(HERO_STATE_HURT, 1);
             }
             g_hero.invulnerable_frames = 0x4D;
             if (g_hero.glow_quads_timer == 0) {
@@ -106,9 +106,9 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
             return 0;
         }
         if (entry->flags & 8) {
-            hero_l16_set_move_state(HERO_STATE_SURFACE_HURT, 1);
+            hero_set_move_state_l16(HERO_STATE_SURFACE_HURT, 1);
         } else {
-            hero_l16_set_move_state(HERO_STATE_HURT, 1);
+            hero_set_move_state_l16(HERO_STATE_HURT, 1);
         }
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&impulse);

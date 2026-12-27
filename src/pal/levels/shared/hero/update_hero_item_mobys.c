@@ -28,7 +28,6 @@
  * - random_range is a function-wide constant (RAC1: scale_ticks(0x78)); reload rematerialises it into v1.
  */
 
-
 extern int g_current_game_mode_l00[] __attribute__((sda));
 extern int g_hero_item_attach_enabled __attribute__((sda));
 extern float g_hero_item_step_scale __attribute__((sda));
@@ -41,7 +40,6 @@ extern u8 g_item_pose_template_c[], g_hero_pose_buffer_d[];
 extern u8 g_glow_records_l00[], g_hero_item_saved_pose[];
 extern void func_PAL_002A0F68(void *);
 extern void FilterTransformHistory_pal(void *, void *, int);
-extern int hero_is_slot_item_wrench(int), hero_is_slot_item_special(int), hero_is_slot_item_one_of_four(int);
 extern void PackPose(void *, void *, int, int, int);
 
 extern struct {

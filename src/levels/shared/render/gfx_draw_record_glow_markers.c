@@ -55,7 +55,7 @@ void gfx_draw_record_glow_markers(Moby *moby) {
         if (alignment > 0.5f) {
             alignment = alignment - 0.5f;
             alignment = alignment + alignment;
-            gfx_l00_draw_billboard_quad(position, math_lerp_int_fraction(0xFF8020, 0x88FF8020, alignment * alignment), 3.0f, 1.0f);
+            gfx_draw_billboard_quad_l00(position, math_lerp_int_fraction(0xFF8020, 0x88FF8020, alignment * alignment), 3.0f, 1.0f);
         }
     } while ((s16)*entry++ >= 0);
 }

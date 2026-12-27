@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3575.
  * Its update: drone_update.
@@ -18,7 +20,7 @@ typedef struct JobaDroneVars {
     /* 0x1A0 */ f32 up[4];
     /* 0x1B0 */ f32 spin[4];
     /* 0x1C0 */ s32 path;
-    /* 0x1C4 */ void *target;
+    /* 0x1C4 */ struct Moby *target;
     /* 0x1C8 */ f32 unk_1C8;
     /* 0x1CC */ f32 rise_goal;
     /* 0x1D0 */ f32 sway;

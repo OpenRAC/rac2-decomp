@@ -76,11 +76,11 @@ void UpdatePhasedDamageState(Moby *moby)
 
         g_boss_hit_counters[vars->info.hit_kind] += amount;
         vars->fade.color[0] = 150;
-        gfx_start_color_fade(moby, (u8 *)vars + 0x160, amount);
+        gfx_start_color_fade(moby, &vars->fade, amount);
         if (vars->tier < 2)
-            ApproachValue((f32 *)&vars->info.health, vars->health_goal, damage);
+            ApproachValue(&vars->info.health, vars->health_goal, damage);
         else
-            ApproachValue((f32 *)&vars->info.health, 0.0f, damage);
+            ApproachValue(&vars->info.health, 0.0f, damage);
         if (vars->info.morph == 2) {
             if ((f32)vars->tier <= 1.0f)
                 vars->info.health = vars->health_goal;

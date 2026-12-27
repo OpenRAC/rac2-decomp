@@ -33,20 +33,20 @@ void group_wake_members(u8 *arg0);
 /* Moves the object up and down along a sine wave around its target height, then emits the fire burst. */
 void moby_bob_along_sine_wave_pal(Moby *moby)
 {
-    Moby *self;
-    SnivelakVars *state;
-    float bob_height;
+    Moby *moby2;
+    SnivelakVars *vars;
+    float wave;
     float period = 100.0f;
 
-    self = moby;
-    state = moby->pvars;
-    bob_height = 10.0f;
-    if (self->state == 0xD || self->state == 0xF || self->state == 0xE || self->state == 0x11)
-        bob_height = 25.0f;
-    bob_height = bob_height + FastSin((float)(g_level_frame_count_l16 % FloatToInt(100.0f)) / period * (2 * PI) - PI);
-    math_step_value_toward_target(&self->position[2], &state->rise_speed, state->initial_height + bob_height,
+    moby2 = moby;
+    vars = moby->pvars;
+    wave = 10.0f;
+    if (moby2->state == 0xD || moby2->state == 0xF || moby2->state == 0xE || moby2->state == 0x11)
+        wave = 25.0f;
+    wave = wave + FastSin((float)(g_level_frame_count_l16 % FloatToInt(100.0f)) / period * (2 * PI) - PI);
+    math_step_value_toward_target(&moby2->position[2], &vars->rise_speed, vars->initial_height + wave,
                   0.012f, PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(10)));
-    snivelak_emit_fire_burst_pal(self);
+    snivelak_emit_fire_burst_pal(moby2);
 }
 
 /* Routes one transition request to the handle itself or to its first child, depending on

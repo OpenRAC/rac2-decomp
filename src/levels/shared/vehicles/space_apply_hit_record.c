@@ -7,16 +7,16 @@
 /* Builds a small hit record pointing from a source to an object and delivers it as damage. */
 void space_apply_hit_record(Moby *owner, float *source)
 {
-    u8 blk[0x30];
-    *(int *)(blk + 0x14) = 0x10000;
-    *(int *)(blk + 0x20) = 1;
-    blk[0x19] = 2;
-    *(u8 **)(blk + 0x10) = owner;
-    *(u16 *)(blk + 0x1A) = (u16)owner->oclass;
-    blk[0x18] = 0;
-    FastVecSub((float *)blk, owner->position, source);
-    vec_scale_to_length((float *)blk, (float *)blk, 1.0f);
-    *(float *)(blk + 0xC) = HIT_PUSH_MARK;
-    *(float *)(blk + 0x1C) = 5.0f;
-    QueueMobyImpact(owner, blk);
+    HitInfo blk;
+    blk.flags = 0x10000;
+    blk.has_push = 1;
+    blk.strength = 2;
+    blk.source = owner;
+    blk.source_class = (u16)owner->oclass;
+    blk.kind = 0;
+    FastVecSub(&blk, owner->position, source);
+    vec_scale_to_length(&blk, &blk, 1.0f);
+    blk.push.f[3] = HIT_PUSH_MARK;
+    blk.damage = 5.0f;
+    QueueMobyImpact(owner, &blk);
 }

@@ -1,4 +1,4 @@
-/* particle_l04_emitter_draw_pal, the PAL copy of DrawEmitterParticles: the same C, where wrap g_particle_life_rates[i] (({e}) * 8.0f); lit 8.0f becomes 9.6f. */
+/* particle_emitter_draw_l04_pal, the PAL copy of DrawEmitterParticles: the same C, where wrap g_particle_life_rates[i] (({e}) * 8.0f); lit 8.0f becomes 9.6f. */
 #include "common.h"
 #include "structs/cuboid.h"
 #include "structs/camera.h"
@@ -8,6 +8,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "game/hero.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ParticleL04EmitterDrawVars {
@@ -31,7 +32,7 @@ typedef struct ParticleL04EmitterDrawVars {
     /* 0x5F */ u8 rgb;
 } ParticleL04EmitterDrawVars;
 
-/* DrawEmitterParticles, the render callback that particle_l04_emitter_update
+/* DrawEmitterParticles, the render callback that particle_emitter_update_l04
  * (particle_emitter_update.c) registers. It builds a basis facing the camera and its
  * mirror, then draws each particle of the emitter's range: two faces of the
  * g_particle_quad_indices box for particles flagged in g_particle_sprite_flags, a fading sprite
@@ -45,27 +46,26 @@ extern float g_particle_speeds[],g_particle_sizes[];
 extern u8 g_particle_mirror_flags[],g_particle_sprite_flags[];
 extern float g_particle_uv_offsets[],g_particle_life_rates[];
 extern s16 g_particle_fade_in_timers[],g_particle_fade_out_timers[],g_particle_delay_timers[];
-extern float g_particle_l04_opacity_scale_2,g_particle_fade_scale;
+extern float g_particle_opacity_scale_2_l04,g_particle_fade_scale;
 extern u16 g_particle_delay_reload __attribute__((sda));
 extern int g_particle_base_opacity __attribute__((sda));
-extern float g_particle_l04_opacity_scale __attribute__((sda));
+extern float g_particle_opacity_scale_l04 __attribute__((sda));
 extern Vec4 g_particle_quad_vertices[] SDATA(D_L04_001AF340);
 extern u8 g_particle_color_weights[] SDATA(D_L04_001AF380);
-extern float g_particle_l04_uv_u_table[] SDATA(D_L04_001AF388);
-extern float g_particle_l04_uv_v_table[] MACRO_ADDR;
+extern float g_particle_uv_u_table_l04[] SDATA(D_L04_001AF388);
+extern float g_particle_uv_v_table_l04[] MACRO_ADDR;
 extern u8 g_particle_color_mask_table[] SDATA(D_L04_001AF3A8);
 extern Vec4A g_particle_vertex_offsets_a[],g_particle_vertex_offsets_b[];
 extern int g_particle_quad_indices[][4];
-extern float g_particle_l04_uv_v_table_2[],g_particle_l04_uv_u_table_2[],g_particle_uv_scroll_table[];
-extern float ref_L04_003C4050_00;
-extern void part_init_from_ranges(void *,int);
+extern float g_particle_uv_v_table_2_l04[],g_particle_uv_u_table_2_l04[],g_particle_uv_scroll_table[];
+extern float g_emitter_uv_scroll;
 
 static inline void TransformVertex(Vec4A *v, Vec4 *m)
 {
     transform_vector(v, v, m);
 }
 /* Draws the emitter particles: a camera-facing basis and its mirror, a quad or box face per particle, then the emitter's own box (PAL: 50 Hz scroll rate). */
-void particle_l04_emitter_draw_pal(Moby *moby) {
+void particle_emitter_draw_l04_pal(Moby *moby) {
     Vec4 position,up,basis[4],other[4];
     struct {
         Vec4A vertices[4];
@@ -129,12 +129,12 @@ void particle_l04_emitter_draw_pal(Moby *moby) {
         } else {
             if(g_particle_fade_in_timers[i]) {
                 FastDecTimer(&g_particle_fade_in_timers[i]);
-                opacity=FloatToInt((1.0f-IntToFloat(g_particle_fade_in_timers[i])*g_particle_l04_opacity_scale_2)*g_particle_l04_opacity_scale);
+                opacity=FloatToInt((1.0f-IntToFloat(g_particle_fade_in_timers[i])*g_particle_opacity_scale_2_l04)*g_particle_opacity_scale_l04);
             } else if(g_particle_fade_out_timers[i]) {
                 if(FastDecTimer(&g_particle_fade_out_timers[i])) {
                     part_init_from_ranges(moby,i); opacity=0;
                     g_particle_mirror_flags[i]=math_random_int_below(2);
-                } else opacity=FloatToInt(IntToFloat(g_particle_fade_out_timers[i])*g_particle_fade_scale*g_particle_l04_opacity_scale);
+                } else opacity=FloatToInt(IntToFloat(g_particle_fade_out_timers[i])*g_particle_fade_scale*g_particle_opacity_scale_l04);
             } else {
                 if(FastDecTimer(&g_particle_delay_timers[i])) g_particle_fade_out_timers[i]=g_particle_delay_reload;
                 opacity=g_particle_base_opacity;
@@ -147,8 +147,8 @@ void particle_l04_emitter_draw_pal(Moby *moby) {
                 vertex->y=g_particle_quad_vertices[k].f[1]*speed;
                 vertex->z=g_particle_quad_vertices[k].f[2]*size;
                 vertex->w=1.0f;
-                packet.uv[k].u=g_particle_l04_uv_u_table[k*2]-g_particle_uv_offsets[i];
-                packet.uv[k].v=g_particle_l04_uv_v_table[k*2];
+                packet.uv[k].u=g_particle_uv_u_table_l04[k*2]-g_particle_uv_offsets[i];
+                packet.uv[k].v=g_particle_uv_v_table_l04[k*2];
                 packet.colors[k]=(u32)opacity*g_particle_color_weights[k]|vars->unk_38;
                 TransformVertex(vertex,transform);
             }
@@ -169,8 +169,8 @@ void particle_l04_emitter_draw_pal(Moby *moby) {
                 vertex->z=g_particle_vertex_offsets_a[index].z*vars->unk_4C;
                 vertex->w=1.0f;
                 TransformVertex(vertex,basis);
-                packet.uv[k].u=g_particle_l04_uv_u_table_2[index*2]+ref_L04_003C4050_00;
-                packet.uv[k].v=g_particle_l04_uv_v_table_2[index*2];
+                packet.uv[k].u=g_particle_uv_u_table_2_l04[index*2]+g_emitter_uv_scroll;
+                packet.uv[k].v=g_particle_uv_v_table_2_l04[index*2];
                 packet.colors[k]=g_particle_color_mask_table[index]*0xFF000000|rgb;
             }
             draw_world_quad(&packet,0,0);

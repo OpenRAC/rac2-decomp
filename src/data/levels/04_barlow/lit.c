@@ -1,11 +1,11 @@
 /* Level 04: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-u8 g_hero_l04_particle_params_a[16] DATA_SECTION(D_L04_001A7CA0) = {
+u8 g_hero_particle_params_a_l04[16] DATA_SECTION(D_L04_001A7CA0) = {
 #include "data_inc/D_L04_001A7CA0.inc"
 };
 
-u8 g_hero_l04_particle_params_b[16] DATA_SECTION(D_L04_001A7CB0) = {
+u8 g_hero_particle_params_b_l04[16] DATA_SECTION(D_L04_001A7CB0) = {
 #include "data_inc/D_L04_001A7CB0.inc"
 };
 
@@ -25,7 +25,7 @@ u8 g_hero_state_ptr_table[8] DATA_SECTION(D_L04_001A7E00) = {
 #include "data_inc/D_L04_001A7E00.inc"
 };
 
-u32 g_race_l04_state_flag_c DATA_SECTION(D_L04_001A8EE4) = 0;
+u32 g_race_state_flag_c_l04 DATA_SECTION(D_L04_001A8EE4) = 0;
 
 s32 g_current_lap DATA_SECTION(D_L04_001A8FE4) = {
 #include "data_inc/D_L04_001A8FE4.inc"
@@ -37,11 +37,11 @@ void *g_race_callback_b DATA_SECTION(D_L04_001AA6A4) = 0;
 
 void *g_race_callback_d DATA_SECTION(D_L04_001AA6AC) = 0;
 
-s32 g_debris_l04_model_id DATA_SECTION(D_L04_001AC790) = {
+s32 g_debris_model_id_l04 DATA_SECTION(D_L04_001AC790) = {
 #include "data_inc/D_L04_001AC790.inc"
 };
 
-u8 g_hero_l04_state_data[1096] DATA_SECTION(D_L04_001ACE68) = {
+u8 g_hero_state_data_l04[1096] DATA_SECTION(D_L04_001ACE68) = {
 #include "data_inc/D_L04_001ACE68.inc"
 };
 
@@ -65,7 +65,7 @@ s32 g_water_second_texture_id DATA_SECTION(D_L04_001AD888) = {
 #include "data_inc/D_L04_001AD888.inc"
 };
 
-s32 g_water_l04_second_alpha DATA_SECTION(D_L04_001AD88C) = {
+s32 g_water_second_alpha_l04 DATA_SECTION(D_L04_001AD88C) = {
 #include "data_inc/D_L04_001AD88C.inc"
 };
 
@@ -259,39 +259,39 @@ f32 g_tether_lock_angle_limit DATA_SECTION(D_L04_001AF01C) = {
 #include "data_inc/D_L04_001AF01C.inc"
 };
 
-f32 g_tether_l04_wave_phase_step DATA_SECTION(D_L04_001AF020) = {
+f32 g_tether_wave_phase_step_l04 DATA_SECTION(D_L04_001AF020) = {
 #include "data_inc/D_L04_001AF020.inc"
 };
 
-f32 g_tether_l04_wave_amp_start DATA_SECTION(D_L04_001AF024) = {
+f32 g_tether_wave_amp_start_l04 DATA_SECTION(D_L04_001AF024) = {
 #include "data_inc/D_L04_001AF024.inc"
 };
 
-f32 g_tether_l04_wave_amp_end DATA_SECTION(D_L04_001AF028) = {
+f32 g_tether_wave_amp_end_l04 DATA_SECTION(D_L04_001AF028) = {
 #include "data_inc/D_L04_001AF028.inc"
 };
 
-f32 g_tether_l04_wave_phase_speed DATA_SECTION(D_L04_001AF030) = {
+f32 g_tether_wave_phase_speed_l04 DATA_SECTION(D_L04_001AF030) = {
 #include "data_inc/D_L04_001AF030.inc"
 };
 
-f32 g_tether_l04_spiral_phase_speed DATA_SECTION(D_L04_001AF038) = {
+f32 g_tether_spiral_phase_speed_l04 DATA_SECTION(D_L04_001AF038) = {
 #include "data_inc/D_L04_001AF038.inc"
 };
 
-f32 g_tether_l04_spiral_phase_step DATA_SECTION(D_L04_001AF03C) = {
+f32 g_tether_spiral_phase_step_l04 DATA_SECTION(D_L04_001AF03C) = {
 #include "data_inc/D_L04_001AF03C.inc"
 };
 
-f32 g_tether_l04_spiral_amp DATA_SECTION(D_L04_001AF040) = {
+f32 g_tether_spiral_amp_l04 DATA_SECTION(D_L04_001AF040) = {
 #include "data_inc/D_L04_001AF040.inc"
 };
 
-f32 g_tether_l04_spiral_radius DATA_SECTION(D_L04_001AF044) = {
+f32 g_tether_spiral_radius_l04 DATA_SECTION(D_L04_001AF044) = {
 #include "data_inc/D_L04_001AF044.inc"
 };
 
-f32 g_tether_l04_amp_phase_speed DATA_SECTION(D_L04_001AF04C) = {
+f32 g_tether_amp_phase_speed_l04 DATA_SECTION(D_L04_001AF04C) = {
 #include "data_inc/D_L04_001AF04C.inc"
 };
 
@@ -299,17 +299,17 @@ f32 g_tether_amp_phase_step DATA_SECTION(D_L04_001AF050) = {
 #include "data_inc/D_L04_001AF050.inc"
 };
 
-f32 g_tether_l04_jitter_min DATA_SECTION(D_L04_001AF064) = 0;
+f32 g_tether_jitter_min_l04 DATA_SECTION(D_L04_001AF064) = 0;
 
-f32 g_tether_l04_jitter_max DATA_SECTION(D_L04_001AF068) = {
+f32 g_tether_jitter_max_l04 DATA_SECTION(D_L04_001AF068) = {
 #include "data_inc/D_L04_001AF068.inc"
 };
 
-f32 g_tether_l04_vec_scale DATA_SECTION(D_L04_001AF0A8) = {
+f32 g_tether_vec_scale_l04 DATA_SECTION(D_L04_001AF0A8) = {
 #include "data_inc/D_L04_001AF0A8.inc"
 };
 
-f32 g_tether_l04_angle_score_weight DATA_SECTION(D_L04_001AF0AC) = {
+f32 g_tether_angle_score_weight_l04 DATA_SECTION(D_L04_001AF0AC) = {
 #include "data_inc/D_L04_001AF0AC.inc"
 };
 
@@ -317,7 +317,7 @@ s32 g_particle_base_opacity DATA_SECTION(D_L04_001AF330) = {
 #include "data_inc/D_L04_001AF330.inc"
 };
 
-f32 g_particle_l04_opacity_scale DATA_SECTION(D_L04_001AF334) = {
+f32 g_particle_opacity_scale_l04 DATA_SECTION(D_L04_001AF334) = {
 #include "data_inc/D_L04_001AF334.inc"
 };
 
@@ -329,7 +329,7 @@ u8 g_particle_color_weights[8] DATA_SECTION(D_L04_001AF380) = {
 #include "data_inc/D_L04_001AF380.inc"
 };
 
-f32 g_particle_l04_uv_u_table[1] DATA_SECTION(D_L04_001AF388) = {0};
+f32 g_particle_uv_u_table_l04[1] DATA_SECTION(D_L04_001AF388) = {0};
 
 u8 g_particle_color_mask_table[12] DATA_SECTION(D_L04_001AF3A8) = {
 #include "data_inc/D_L04_001AF3A8.inc"
@@ -427,7 +427,7 @@ f32 g_nuke_launch_height DATA_SECTION(D_L04_001B01AC) = {
 #include "data_inc/D_L04_001B01AC.inc"
 };
 
-AimQueryConfig g_nuke_l04_aim_query_config DATA_SECTION(D_L04_001B01B0) = {
+AimQueryConfig g_nuke_aim_query_config_l04 DATA_SECTION(D_L04_001B01B0) = {
 #include "data_inc/D_L04_001B01B0.inc"
 };
 
@@ -551,7 +551,7 @@ s32 g_water_second_effect_texture DATA_SECTION(D_L04_001B0784) = {
 #include "data_inc/D_L04_001B0784.inc"
 };
 
-s32 g_water_l04_second_alpha_2 DATA_SECTION(D_L04_001B0788) = {
+s32 g_water_second_alpha_2_l04 DATA_SECTION(D_L04_001B0788) = {
 #include "data_inc/D_L04_001B0788.inc"
 };
 
@@ -605,7 +605,7 @@ f32 g_race_checkpoint_duration DATA_SECTION(D_L04_001B0928) = 0;
 
 s32 g_race_mode_active_flag DATA_SECTION(D_L04_001B092C) = 0;
 
-s32 g_race_l04_state_flag_c_2 DATA_SECTION(D_L04_001B0930) = 0;
+s32 g_race_state_flag_c_2_l04 DATA_SECTION(D_L04_001B0930) = 0;
 
 s32 g_race_state_flag_d DATA_SECTION(D_L04_001B0934) = 0;
 
@@ -743,7 +743,7 @@ InitValues g_hoverbike_course_init_values DATA_SECTION(D_L04_001B0B98) = {
 #include "data_inc/D_L04_001B0B98.inc"
 };
 
-s32 g_level_l04_event_flag DATA_SECTION(D_L04_001B0BBC) = 0;
+s32 g_level_event_flag_l04 DATA_SECTION(D_L04_001B0BBC) = 0;
 
 s32 g_race_mode_started_flag DATA_SECTION(D_L04_001B0BC0) = 0;
 
@@ -755,7 +755,7 @@ s32 g_barlow_vendor_hint_done DATA_SECTION(D_L04_001B0CFC) = 0;
 
 s32 g_barlow_vendor_seen_inactive DATA_SECTION(D_L04_001B0D00) = 0;
 
-s32 g_lens_l04_flare_base_size DATA_SECTION(D_L04_001B0D08) = {
+s32 g_lens_flare_base_size_l04 DATA_SECTION(D_L04_001B0D08) = {
 #include "data_inc/D_L04_001B0D08.inc"
 };
 
@@ -771,11 +771,11 @@ u8 g_str_path_debug[48] DATA_SECTION(D_L04_001B1280) = {
 #include "data_inc/D_L04_001B1280.inc"
 };
 
-s32 g_barlow_l04_path_points_a[7][2] DATA_SECTION(D_L04_001B12B0) = {
+s32 g_barlow_path_points_a_l04[7][2] DATA_SECTION(D_L04_001B12B0) = {
 #include "data_inc/D_L04_001B12B0.inc"
 };
 
-s32 g_barlow_l04_path_points_b[3][2] DATA_SECTION(D_L04_001B12E8) = {
+s32 g_barlow_path_points_b_l04[3][2] DATA_SECTION(D_L04_001B12E8) = {
 #include "data_inc/D_L04_001B12E8.inc"
 };
 

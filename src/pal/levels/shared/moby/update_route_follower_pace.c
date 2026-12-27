@@ -12,22 +12,20 @@
 
 /* Own unit: the branch to the padding nop after the 15.0f constant needs -frac2-hazard-labels. */
 
-
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_current_lap __attribute__((sda));
 
 extern void UpdateRacerRouteChoice_pal(void *);
 extern int vec_find_nearest_point_index(void *, void *);
-extern float math_distance_to_line(void *, void *, void *);
 
 /* Paces a route follower: derives its speed from the time left and from a peer at +0x164,
    steers its lateral offset (+0x16C) and advances its point on the route at +0x110. */
 void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
 {
-    float to_next[4], to_peer[4], cross[4], tmp[4];
+    float toNext[4], toPeer[4], cross[4], tmp[4];
     unsigned char *peer_vars;
     float speed, distance;
-    int i, neighbor, next, old_index;
+    int i, neighbor, next, oldIndex;
 
     if (vars->taunt_delay)
         vars->taunt_delay--;
@@ -94,7 +92,7 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
                                                               target->position[1] - moby->position[1]));
 
                     if (angle > 0.0f)
-                        anim_start_blended((unsigned char *)vars->child, 8, 0, 10);
+                        anim_start_blended((unsigned char *)vars->child, 8, 0, PAL_FRAMES(12));
                     else
                         anim_start_blended((unsigned char *)vars->child, 7, 0, 10);
                     vars->taunt_delay = PAL_FRAMES(math_random_int_range(120, 180));
@@ -105,36 +103,36 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
                                                               target->position[1] - moby->position[1]));
 
                     if (angle > 0.0f)
-                        anim_start_blended((unsigned char *)vars->child, 5, 0, 10);
+                        anim_start_blended((unsigned char *)vars->child, 5, 0, PAL_FRAMES(12));
                     else
                         anim_start_blended((unsigned char *)vars->child, 6, 0, 10);
                     vars->taunt_delay = PAL_FRAMES(math_random_int_range(120, 300));
                 } else
-                    vars->taunt_delay = 50;
+                    vars->taunt_delay = PAL_FRAMES(60);
             }
-            vec_copy(to_next, vars->target->position);
-            closest = vec_find_nearest_point_index(to_next, vars->route);
+            vec_copy(toNext, vars->target->position);
+            closest = vec_find_nearest_point_index(toNext, vars->route);
             if (closest == 0 || closest == *(int *)vars->route - 1)
                 vars->route_distance = 0;
             else {
-                float next_dist, prev_dist;
+                float nextDist, prevDist;
                 int prev;
 
                 next = closest + 1;
                 prev = closest - 1;
-                next_dist = fast_vec_dist(vars->route + 16 + next * 16, vars->target->position);
-                prev_dist = fast_vec_dist(vars->route + 16 + prev * 16, vars->target->position);
+                nextDist = fast_vec_dist(vars->route + 16 + next * 16, vars->target->position);
+                prevDist = fast_vec_dist(vars->route + 16 + prev * 16, vars->target->position);
                 neighbor = prev;
-                if (next_dist < prev_dist)
+                if (nextDist < prevDist)
                     neighbor = next;
                 vars->route_distance = math_distance_to_line(vars->route + 16 + closest * 16,
                                                           vars->route + 16 + neighbor * 16,
                                                           vars->target->position);
                 FastVecSub(tmp, vars->route + 16 + next * 16, vars->route + 16 + closest * 16);
-                vec_copy(to_next, tmp);
+                vec_copy(toNext, tmp);
                 FastVecSub(tmp, vars->target->position, vars->route + 16 + closest * 16);
-                vec_copy(to_peer, tmp);
-                FastVecCross(cross, to_next, to_peer);
+                vec_copy(toPeer, tmp);
+                FastVecCross(cross, toNext, toPeer);
                 if (cross[2] > 0.0f)
                     vars->route_distance = -vars->route_distance;
                 if (vars->route_distance > 1.5f)
@@ -151,7 +149,7 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
             vars->cap = 0.1772f;
     }
 
-    old_index = vars->old_index;
+    oldIndex = vars->old_index;
     distance = vec_distance_xy(vars->route_target, moby->position);
     if ((vars->near_hero && distance < 15.0f) || (!vars->near_hero && distance < 5.0f)) {
         vars->target_distance += (vars->near_hero ? 15.0f : 5.0f) - distance;
@@ -180,7 +178,7 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
                           &vars->old_index, &vars->route_node, vars->route_target);
         }
     }
-    for (i = old_index; i <= vars->old_index; i++) {
+    for (i = oldIndex; i <= vars->old_index; i++) {
         unsigned char *point = vars->route + i * 16;
         float f = *(float *)(point + 0x1C);
 
@@ -208,8 +206,8 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
         }
     }
     distance = vars->route_offset + vars->route_distance;
-    to_next[0] = FastCos(FastAddRotations(moby->rot[2], DEG(90))) * distance;
-    to_next[1] = FastSin(FastAddRotations(moby->rot[2], DEG(90))) * distance;
-    to_next[2] = 0.0f;
-    add_vectors(to_peer, vars->route_target, to_next);
+    toNext[0] = FastCos(FastAddRotations(moby->rot[2], DEG(90))) * distance;
+    toNext[1] = FastSin(FastAddRotations(moby->rot[2], DEG(90))) * distance;
+    toNext[2] = 0.0f;
+    add_vectors(toPeer, vars->route_target, toNext);
 }

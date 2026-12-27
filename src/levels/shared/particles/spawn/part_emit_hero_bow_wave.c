@@ -3,6 +3,7 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 
 /* The parts of the hero that this file reads. */
 
@@ -10,8 +11,6 @@
 
 extern Hero g_hero_state_spawn_base; /* g_hero */
 /* KEPT: the floats come first; they go to registers of their own. */
-extern Particle *part_spawn_random_tinted_effect(float size, float turn_speed, float *position, float *velocity,
-                                                 float *surface_z);
 
 /* Now and then makes a splash on each side of the hero in the water. It is done after more than wait frames;
    the next wait is up to max_head_start frames shorter. */

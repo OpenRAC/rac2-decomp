@@ -7,14 +7,12 @@
 /* moby_update_rise_hold_fall_pal, the PAL copy of moby_update_rise_hold_fall: the same C, with the timers scaled to 50 Hz and
  * three callees taking their PAL names, as in src/pal/levels/shared/moby/rise_fall_moby_update.c. */
 #include "structs/moby.h"
+#include "game/ui.h"
 #include "pvars/rise_fall_moby.h"
 
-extern void surface_grid_build_control(void *);
 extern void surface_grid_update_wave_tables_pal(void *);
-extern void surface_grid_update_heights(void *);
 extern void surface_grid_update_pal(void *);
 extern void surface_grid_spawn_effect_pal(void *);
-extern void surface_grid_draw(void *);
 extern void gfx_register_early_draw_callback(void (*)(void *),void *);
 typedef struct { float x,y,a,b; float pad[4]; } Spark;
 extern Spark g_surface_grid_noise_table[];

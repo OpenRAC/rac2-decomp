@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "game/vehicles.h"
 
 /* race_selection_menu_update_us2, the v2.00 copy of UpdateRaceSelectionMenu: the same C, where the 0x840
    pad test is skipped on the frame that opens the selection (accept). */
@@ -24,8 +25,7 @@ extern Moby *g_moby_pool_start_l04, *g_race_bike_child_moby __attribute__((sda))
    entries are members of one object, so the row address adds base first. */
 typedef struct { int head; int flags; char rest[56]; } SelectEntry;
 extern struct { SelectEntry entry[5]; } g_race_challenge_table NOT_SDA;
-extern int hero_l04_set_move_state_us2(int,int);
-extern void racer_release_link_state(char *,char *);
+extern int hero_set_move_state_l04_us2(int,int);
 /* Five-entry selection: pad bits 0x8000/0x2000 move g_selected_race_index with wraparound;
    0x840 takes the entry if its flag is set or race_get_course_win_count of the previous entry
    is positive (sound 4, else 5), and 0x10 ends through racer_release_link_state. loop.c
@@ -48,7 +48,7 @@ void race_selection_menu_update_us2(Moby *moby, char *racer)
         g_selected_race_index = g_current_race_index;
         g_race_select_initialized = 1;
     }
-    if (S32_AT((char *)&g_hero,0x2294) != 0x31) hero_l04_set_move_state_us2(HERO_STATE_RIDE,1);
+    if (S32_AT((char *)&g_hero,0x2294) != 0x31) hero_set_move_state_l04_us2(HERO_STATE_RIDE,1);
     U16_AT(moby,0x34) |= 0x41;
     if (S32_AT(racer,0x1dc) != -1) {
         slot_moby = &g_moby_pool_start_l04[S32_AT(racer,0x1dc)];

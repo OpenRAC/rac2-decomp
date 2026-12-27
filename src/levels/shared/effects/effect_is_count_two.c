@@ -11,6 +11,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
+#include "game/render.h"
 
 extern int g_effect_moby_count __attribute__((sda));
 
@@ -66,16 +67,6 @@ void trail_effect_clear_pointer(void)
     g_trail_owner = 0;
 }
 
-
-extern int weapon_can_use_held(float f12);
-
-
-extern void electric_ribbons_update(char *p);
-
-extern void gfx_draw_glow_sphere(char *p);
-
-extern void effect_draw_trails(Moby *p);
-
 /* Gate followed by a fixed sequence of four bound helpers on the state record at offset 0x68. */
 /* Each frame, if the level allows it, draws this effect: sets up its sound, then runs its three drawing steps. */
 void trail_effect_update_draw(Moby *moby)
@@ -95,14 +86,11 @@ void trail_effect_update_draw(Moby *moby)
     effect_draw_trails(moby);
 }
 
-
 /* A float in the boot's small data: the sda attribute and this unit's -G8 make the
    reference to it $gp-relative, the way retail has it. */
 extern float g_moby_fire_shot_extra __attribute__((sda));
 
-
-extern void part_l00_spawn_spark_shower(char *a0, char *a1, void *a2);
-
+extern void part_spawn_spark_shower_l00(char *a0, char *a1, void *a2);
 
 extern void *SpawnProjectile(char *a0, void *a1, char *a2, int a3, float f12, float f13, float f14);
 
@@ -137,7 +125,7 @@ void moby_fire_shot(Moby *moby, char *shot)
 
     class_record2 = (char *)&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
     second_value = *(float *)(class_record2 + 0x70);
-    part_l00_spawn_spark_shower(moby, shot, velocity);
+    part_spawn_spark_shower_l00(moby, shot, velocity);
 
     mode = (int)g_hero.aim_target;
     if (mode != 0)
@@ -178,7 +166,7 @@ typedef struct {
     int unused;
     float size;
 } UiTrailParticle;
-extern void ref_L00_003C4F78_00(void *, int, int, int, int, int, int, int,
+extern void gfx_draw_ribbon_strip_any(void *, int, int, int, int, int, int, int,
                               int, int, int, float, float, float);
 
 /* Ages the four trail histories (20 points each), turns and clamps each head point, builds the
@@ -240,7 +228,7 @@ void effect_draw_trails(Moby *owner)
             effect->color = 0x407F7F7F;
             effect->size = g_trail_size_scale * 31500.002f;
         }
-        ref_L00_003C4F78_00(vertices, 20, 14, 14,
+        gfx_draw_ribbon_strip_any(vertices, 20, 14, 14,
                           g_trail_color_head, g_trail_color_head & 0xFFFFFF,
                           g_trail_color_tail | state->flags, g_trail_color_tail,
                           0, g_trail_point_counts[i] - 1, g_trail_point_counts[i],

@@ -6,6 +6,7 @@
 #include "game/collision.h"
 
 #include "structs/moby.h"
+
 extern int moby_pick_random_matching_pal(void *, int, int *, float *, float *, float *, float *,
                          float *, float *, float *);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -20,7 +21,7 @@ int moby_start_hit_reaction_pal(Moby *object, HitReaction *state, float *vector,
     float projected[4];
     float backward[4];
     int index;
-    float horizontal, vertical, duration, delay, value_a, value_b, scale;
+    float horizontal, vertical, duration, delay, a, b, scale;
     int valid = 1;
     float length;
 
@@ -32,78 +33,78 @@ int moby_start_hit_reaction_pal(Moby *object, HitReaction *state, float *vector,
     switch (reaction) {
     default:
     case 1:
-        *(u8 *)((u8 *)state + 7) = 255;
+        state->fade.color[0] = 255;
         break;
     case 2:
-        *(u8 *)((u8 *)state + 7) = 255;
-        if (moby_pick_random_matching_pal(object, 0, &index, &horizontal, &vertical, &duration, &delay, &value_a, &value_b, &scale))
+        state->fade.color[0] = 255;
+        if (moby_pick_random_matching_pal(object, 0, &index, &horizontal, &vertical, &duration, &delay, &a, &b, &scale))
             goto play;
-        if (moby_pick_random_matching_pal(object, 1, &index, &horizontal, &vertical, &duration, &delay, &value_a, &value_b, &scale))
+        if (moby_pick_random_matching_pal(object, 1, &index, &horizontal, &vertical, &duration, &delay, &a, &b, &scale))
             break;
         if (state->small_anim != 255) {
             horizontal *= 0.5f;
             vertical *= 0.5f;
-            value_a = state->small_top_time;
-            value_b = state->small_land_time;
+            a = state->small_top_time;
+            b = state->small_land_time;
             anim_start_blended_pal(object, state->small_anim, 0, 2);
             break;
         }
         valid = 0;
         break;
     case 3:
-        *(u8 *)((u8 *)state + 7) = 255;
-        if (moby_pick_random_matching_pal(object, 1, &index, &horizontal, &vertical, &duration, &delay, &value_a, &value_b, &scale))
+        state->fade.color[0] = 255;
+        if (moby_pick_random_matching_pal(object, 1, &index, &horizontal, &vertical, &duration, &delay, &a, &b, &scale))
             goto play;
-        if (moby_pick_random_matching_pal(object, 0, &index, &horizontal, &vertical, &duration, &delay, &value_a, &value_b, &scale))
+        if (moby_pick_random_matching_pal(object, 0, &index, &horizontal, &vertical, &duration, &delay, &a, &b, &scale))
             goto play;
         if (state->big_anim != 255) {
             horizontal *= 0.75f;
             vertical *= 0.75f;
-            value_a = state->big_top_time;
-            value_b = state->big_land_time;
+            a = state->big_top_time;
+            b = state->big_land_time;
             anim_start_blended_pal(object, state->big_anim, 0, 2);
             break;
         }
         valid = 0;
         break;
     case 6:
-        *(u8 *)((u8 *)state + 7) = 255;
-        if (moby_pick_random_matching_pal(object, 5, &index, &horizontal, &vertical, &duration, &delay, &value_a, &value_b, &scale)) {
+        state->fade.color[0] = 255;
+        if (moby_pick_random_matching_pal(object, 5, &index, &horizontal, &vertical, &duration, &delay, &a, &b, &scale)) {
             anim_start_blended_pal(object, index, 0, 2);
         } else {
             valid = 0;
         }
         break;
     case 4:
-        *(u8 *)((u8 *)state + 7) = 255;
+        state->fade.color[0] = 255;
         state->flags |= 1;
         object->collision = 0;
-        object->flags &= 0xefff;
-        if (moby_pick_random_matching_pal(object, 3, &index, &horizontal, &vertical, &duration, &delay, &value_a, &value_b, &scale)) {
+        object->flags &= ~MOBY_IS_TARGET;
+        if (moby_pick_random_matching_pal(object, 3, &index, &horizontal, &vertical, &duration, &delay, &a, &b, &scale)) {
 play:
             anim_start_blended_pal(object, index, 0, 2);
             break;
         }
         if (state->death_anim != 255) {
-            value_a = state->death_top_time;
-            value_b = state->death_land_time;
+            a = state->death_top_time;
+            b = state->death_land_time;
             anim_start_blended_pal(object, state->death_anim, 0, 2);
             break;
         }
         valid = 0;
         break;
     case 5:
-        *(u8 *)((u8 *)state + 7) = 255;
+        state->fade.color[0] = 255;
         state->flags |= 2;
         object->collision = 0;
-        object->flags &= 0xefff;
-        if (moby_pick_random_matching_pal(object, 4, &index, &horizontal, &vertical, &duration, &delay, &value_a, &value_b, &scale)) {
+        object->flags &= ~MOBY_IS_TARGET;
+        if (moby_pick_random_matching_pal(object, 4, &index, &horizontal, &vertical, &duration, &delay, &a, &b, &scale)) {
             anim_start_blended_pal(object, index, 0, 2);
         } else if (state->tumble_anim != 255) {
             horizontal *= 1.5f;
             vertical *= 1.5f;
-            value_a = state->death_top_time;
-            value_b = state->death_land_time;
+            a = state->death_top_time;
+            b = state->death_land_time;
             anim_start_blended_pal(object, state->tumble_anim, 0, 2);
         } else {
             valid = 0;
@@ -150,8 +151,8 @@ play:
             state->top_anim_time = -1.0f;
             state->land_anim_time = -1.0f;
         } else {
-            state->top_anim_time = value_a;
-            state->land_anim_time = value_b;
+            state->top_anim_time = a;
+            state->land_anim_time = b;
             state->gravity_now = duration;
             state->fall_gravity_now = delay;
             state->drag = scale;

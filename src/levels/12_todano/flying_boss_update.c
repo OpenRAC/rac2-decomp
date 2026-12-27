@@ -18,7 +18,7 @@ extern void timed_explosion_debris_update(void *);
 extern void part_spawn_masked_debris(void *,s32,void *,f32,f32,f32,f32,s32);
 extern void *SpawnExplosion(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
-extern void part_spawn_three_sparks(void *), part_l12_spawn_spark_spray(void *,s32);
+extern void part_spawn_three_sparks(void *), part_spawn_spark_spray_l12(void *,s32);
 extern u8 g_sound_state[], g_hero_position[];
 extern u8 g_item_enabled_flags[] __attribute__((sda));
 extern CameraSystem g_camera_l12;
@@ -53,7 +53,7 @@ void flying_boss_update(Moby *self) {
         damage=moby_update_aim_target_strength(self,moby_get_hit(self,0x230000,0));
         if (damage>0.0f) {
             pvars->fade.color[0]=255; pvars->fade.color[1]=128; pvars->fade.color[2]=128;
-            gfx_start_color_fade(self,(u8 *)pvars+0x50);
+            gfx_start_color_fade(self,&pvars->fade);
             pvars->info.health-=damage;
         }
         /* Out of health. The way it goes down depends on how many of these have been destroyed
@@ -109,7 +109,7 @@ void flying_boss_update(Moby *self) {
             g_camera_l12.shake[0].amplitude=0.2f; g_camera_l12.shake[0].frames=60; g_camera_l12.shake[0].frames_max=0;
             self->update_dist=255;
         }
-        part_l12_spawn_spark_spray(self,0);
+        part_spawn_spark_spray_l12(self,0);
         {
             L12Sound *slot=(L12Sound *)(g_sound_state+pvars->sound*0x70);
             if (slot->owner!=self || !slot->active) pvars->sound=PlayMobySound(3,4,self);
@@ -138,7 +138,7 @@ void flying_boss_update(Moby *self) {
                 L12Sound *slot=(L12Sound *)(g_sound_state+pvars->sound*0x70);
                 if (slot->owner!=self || !slot->active) pvars->sound=PlayMobySound(3,4,self);
             }
-            part_l12_spawn_spark_spray(self,0);
+            part_spawn_spark_spray_l12(self,0);
             if (!fast_dec_word_timer(&pvars->timer) && pvars->timer<140) part_spawn_three_sparks(self);
             self->position[2]+=pvars->rise_speed; pvars->rise_speed+=PER_SEC_SQ(0.8f);
         } else {
@@ -209,7 +209,7 @@ void flying_boss_update(Moby *self) {
         FastVecAdd(vec,self->position,vec);
         coll_sweep_from_object(self, vec, 4.0f, 0x10000, 1000.0f, 1.0f, 0, 1, 0);
         }
-        part_l12_spawn_spark_spray(self,1);
+        part_spawn_spark_spray_l12(self,1);
         break;
     case 7:
         if (flag_set_first_pending(self)) PlayMobySound(4,0,self);
@@ -242,5 +242,5 @@ void flying_boss_update(Moby *self) {
         return;
     }
     }
-    gfx_update_color_fade(self,(u8 *)pvars+0x50);
+    gfx_update_color_fade(self,&pvars->fade);
 }

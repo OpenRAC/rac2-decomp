@@ -11,18 +11,18 @@
 void coll_clamp_movement_vector_pal(void *unused, float *output, const VecQuad *input)
 {
     VecQuad vector;
-    float half_length;
-    float low_limit;
-    float high_limit;
+    float halfLength;
+    float lowLimit;
+    float highLimit;
 
     vector = *input;
-    half_length = FastVecLength(&vector) * 0.5f;
-    low_limit = FastSin(PAL_SPEED(PER_SEC(DEG(45))));
-    high_limit = FastSin(PAL_SPEED(PER_SEC(DEG(90))));
-    if (low_limit < half_length)
-        half_length = low_limit;
-    vec_set_direction_with_complement((float *)&vector, (float *)&vector, half_length);
+    halfLength = FastVecLength(&vector) * 0.5f;
+    lowLimit = FastSin(PAL_SPEED(PER_SEC(DEG(45))));
+    highLimit = FastSin(PAL_SPEED(PER_SEC(DEG(90))));
+    if (lowLimit < halfLength)
+        halfLength = lowLimit;
+    vec_set_direction_with_complement((float *)&vector, (float *)&vector, halfLength);
     multiply_quaternions(output, output, &vector);
-    if (high_limit < FastVecLength(output))
-        vec_set_direction_with_complement(output, output, high_limit);
+    if (highLimit < FastVecLength(output))
+        vec_set_direction_with_complement(output, output, highLimit);
 }

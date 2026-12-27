@@ -9,14 +9,11 @@
 #include "game/camera.h"
 #include "game/math.h"
 #include "game/moby.h"
-
-extern void hero_apply_mode_transform_reversed(int, int, float);
+#include "game/hero.h"
 
 extern int g_level_frame_count_alt;
 extern Moby *g_target_list_l00[];
 extern HeroEase g_hero_joint_eases[];
-
-extern void hero_build_relative_point(void *, int, float, float, float);
 
 /* Select an unobstructed target and update the clamped pitch/yaw aim angles. */
 void UpdateHeroAutoAimAngles(void)

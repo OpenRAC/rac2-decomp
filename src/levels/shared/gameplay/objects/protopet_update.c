@@ -1,14 +1,14 @@
 #include "common.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
+#include "game/collision.h"
+#include "game/enemies.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/system.h"
 
-extern int g_level_l18_mode_word;
+extern int g_level_mode_word_l18;
 extern int g_current_game_mode_l18;
-extern void protopet_init(void *);
-extern void protopet_check_hit_target(void *);
-extern void protopet_run_state_machine(void *);
-extern void enemy_update_move_by_type(void *);
-extern void protopet_update_step(void *);
 
 /* Per-frame update for the Protopet: sets it up on the first frame, then runs its checks and behavior. */
 void protopet_update(char *moby)
@@ -16,7 +16,7 @@ void protopet_update(char *moby)
     Moby *mobyAlias = moby;
     unsigned char stateId;
 
-    if (g_level_l18_mode_word == 0x13) {
+    if (g_level_mode_word_l18 == 0x13) {
         if (g_current_game_mode_l18 == GAME_MODE_CUTSCENE) {
             mobyAlias->collision = 0;
             mobyAlias->flags = (mobyAlias->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;

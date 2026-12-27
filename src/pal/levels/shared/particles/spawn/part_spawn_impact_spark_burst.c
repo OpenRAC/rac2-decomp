@@ -18,11 +18,11 @@ extern void *part_spawn_cloud_pal(float *out, float *dir, int a, int b, unsigned
    jittered by a random amount on each axis and fill the new record's fields, then spawn a
    second particle along a random direction with a random magnitude; the original game role
    is unknown. */
-void part_l00_spawn_impact_spark_burst_pal(float *origin)
+void part_spawn_impact_spark_burst_l00_pal(float *origin)
 {
-    float to_camera[4];
+    float toCamera[4];
     float dir[4];
-    float out[4];
+    float spawnPos[4];
     float ang;
     float scale;
     float mag;
@@ -31,38 +31,38 @@ void part_l00_spawn_impact_spark_burst_pal(float *origin)
     int id;
     int i;
     Particle *particle;
-    char *record;
+    char *extra;
 
-    FastVecSub(to_camera, g_camera_l00.pos, origin);
-    ang = fast_arc_tan(to_camera[0], to_camera[1]);
+    FastVecSub(toCamera, g_camera_l00.pos, origin);
+    ang = fast_arc_tan(toCamera[0], toCamera[1]);
 
     for (i = 19; i >= 0; i--) {
         f = math_random_float_range(0.2f, 3.0f);
         FastVecScale(dir, g_hero.gravity_dir, -(f * PAL_SPEED(PER_SEC(1))));
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         f = math_random_float_range(0.3f, 0.75f) * 210000.0f;
-        out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);
-        out[1] = origin[1] + math_random_signed_float_range(0.0f, 0.2f);
-        out[2] = origin[2] + math_random_signed_float_range(0.0f, 0.2f);
-        particle = part_spawn_spinning_spark_pal((char *)out, 0.0f, 1.0f, 1.01f, f, id, (char *)dir, 0x7F202020, 1);
+        spawnPos[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);
+        spawnPos[1] = origin[1] + math_random_signed_float_range(0.0f, 0.2f);
+        spawnPos[2] = origin[2] + math_random_signed_float_range(0.0f, 0.2f);
+        particle = part_spawn_spinning_spark_pal((char *)spawnPos, 0.0f, 1.0f, 1.01f, f, id, (char *)dir, 0x7F202020, 1);
         if (particle != 0) {
-            record = particle->data;
+            extra = particle->data;
             particle->blend = 0x44;
             particle->timer = 0x4B;
             particle->draw_range = FloatToInt(4.0f) + 0x40;
-            *(float *)(record + 0x1C) = IntToFloat(4);
-            *(int *)(record + 4) = 3;
-            *(unsigned char *)(record + 0xA) = 0x30;
-            *(unsigned char *)(record + 0xB) = *(unsigned char *)((char *)particle + 0xA);
+            *(float *)(extra + 0x1C) = IntToFloat(4);
+            *(int *)(extra + 4) = 3;
+            *(unsigned char *)(extra + 0xA) = 0x30;
+            *(unsigned char *)(extra + 0xB) = *(unsigned char *)((char *)particle + 0xA);
         }
         scale = math_random_float_range(1.0f, 2.0f);
         mag = math_random_float_range(0.0f, DEG(80));
         angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, DEG(80)));
         vec_build_spherical_offset(dir, scale * PAL_SPEED(PER_SEC(1)), angle, mag);
-        out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
-        out[1] = origin[1] + math_random_signed_float_range(0.0f, 0.1f);
-        out[2] = origin[2] + math_random_signed_float_range(0.0f, 0.1f);
-        part_spawn_cloud_pal(out, dir, 25, 127, 0x007F7F7F, id,
+        spawnPos[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
+        spawnPos[1] = origin[1] + math_random_signed_float_range(0.0f, 0.1f);
+        spawnPos[2] = origin[2] + math_random_signed_float_range(0.0f, 0.1f);
+        part_spawn_cloud_pal(spawnPos, dir, 25, 127, 0x007F7F7F, id,
                       math_random_float_range(0.1f, 0.5f) * 210000.0f, 500.0f, 1.0f, 0.0f, 1.0f);
     }
 }
@@ -74,9 +74,9 @@ void part_l00_spawn_impact_spark_burst_pal(float *origin)
    210000.0f, 500.0f, 1.0f, 0.0f and 1.0f; the original game role is unknown. */
 void part_spawn_small_spark_burst_pal(float *origin)
 {
-    float to_camera[4];
-    float dir[4];
-    float out[4];
+    float toCamera[4];
+    float direction[4];
+    float spawnPos[4];
     float ang;
     float angle;
     float scale;
@@ -85,8 +85,8 @@ void part_spawn_small_spark_burst_pal(float *origin)
     int id;
     int i;
 
-    FastVecSub(to_camera, g_camera_l00.pos, origin);
-    ang = fast_arc_tan(to_camera[0], to_camera[1]);
+    FastVecSub(toCamera, g_camera_l00.pos, origin);
+    ang = fast_arc_tan(toCamera[0], toCamera[1]);
 
     for (i = 19; i >= 0; i--) {
         scale = math_random_float_range(0.5f, 1.0f);
@@ -95,11 +95,11 @@ void part_spawn_small_spark_burst_pal(float *origin)
         speed = 210000.0f;
         mag = math_random_float_range(0.0f, DEG(80));
         angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, DEG(80)));
-        vec_build_spherical_offset(dir, scale * PAL_SPEED(PER_SEC(1)), angle, mag);
-        out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
-        out[1] = origin[1] + math_random_signed_float_range(0.0f, 0.1f);
-        out[2] = origin[2] + math_random_signed_float_range(0.0f, 0.1f);
-        part_spawn_cloud_pal(out, dir, 25, 127, 0x007F7F7F, id,
+        vec_build_spherical_offset(direction, scale * PAL_SPEED(PER_SEC(1)), angle, mag);
+        spawnPos[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
+        spawnPos[1] = origin[1] + math_random_signed_float_range(0.0f, 0.1f);
+        spawnPos[2] = origin[2] + math_random_signed_float_range(0.0f, 0.1f);
+        part_spawn_cloud_pal(spawnPos, direction, 25, 127, 0x007F7F7F, id,
                       math_random_float_range(0.05f, 0.2f) * speed, 500.0f, 1.0f, 0.0f, 1.0f);
     }
 }

@@ -46,29 +46,29 @@ void rotor_aim_at_entry_pal(Moby *obj, int index, int flag)
     Moby *base3;
     int offset = index * 4;
     char *entry;
-    float direction[3];
-    float strength;
+    float aim_vec[3];
+    float falloff;
     int random_value;
     int record;
 
     entry = arena_get_center_point(obj->parent);
 
     base1 = g_moby_pool_start_l11;
-    FastVecSub(direction, entry, ((char *)(base1 + (*(int *)(obj->pvars + offset + 0x330) << 8))) + 0x10);
+    FastVecSub(aim_vec, entry, ((char *)(base1 + (*(int *)(obj->pvars + offset + 0x330) << 8))) + 0x10);
     random_value = math_random_int_below(10) + 15;
-    vec_scale_to_length(direction, direction, (float)random_value * (0.020000001f));
-    vec_add_random_offset(direction, 0.020000001f);
+    vec_scale_to_length(aim_vec, aim_vec, (float)random_value * (0.020000001f));
+    vec_add_random_offset(aim_vec, 0.020000001f);
     random_value = math_random_int_below(5) + 5;
-    direction[2] = (float)random_value * (0.020000001f);
+    aim_vec[2] = (float)random_value * (0.020000001f);
 
-    strength = 1.0f - ((float)state->links_hit - 4.0f) * (1.0f / 6.0f);
-    if (strength > 1.0f)
-        strength = 1.0f;
-    if (strength < 0.0f)
-        strength = 0.0f;
+    falloff = 1.0f - ((float)state->links_hit - 4.0f) * (1.0f / 6.0f);
+    if (falloff > 1.0f)
+        falloff = 1.0f;
+    if (falloff < 0.0f)
+        falloff = 0.0f;
 
     base2 = g_moby_pool_start_l11;
-    InitializeRandomizedObjectMotion(((char *)&base2->bsphere[(*(int *)(obj->pvars + offset + 0x330)) * 64]), direction, g_rotor_aim_motion_speed * (0.00040000002f), strength);
+    InitializeRandomizedObjectMotion(((char *)&base2->bsphere[(*(int *)(obj->pvars + offset + 0x330)) * 64]), aim_vec, g_rotor_aim_motion_speed * (0.00040000002f), falloff);
 
     base3 = g_moby_pool_start_l11;
     /* The record's field at 0xB8 takes the object's own handle. */

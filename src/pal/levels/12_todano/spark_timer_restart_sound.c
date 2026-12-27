@@ -17,11 +17,11 @@ extern s32 g_spark_timer_min __attribute__((sda));
 
 /* Starts the sub-object's timer when it has finished, then tells the engine to
    advance to mode 1.  The gp word at 0x30D0 needs its `sda` declaration (measured). */
-void spark_timer_restart_sound_pal(Moby *moby) {
-    TodanoPathWanderingVars *vars = moby->pvars;
+void spark_timer_restart_sound_pal(Moby *self) {
+    TodanoPathWanderingVars *vars = self->pvars;
 
     if (fast_dec_word_timer(&vars->timer) != 0) {
         vars->timer = PAL_FRAMES(math_random_int_range(g_spark_timer_min, (s32)g_spark_timer_max));
-        PlayMobySound(1, 0, moby);
+        PlayMobySound(1, 0, self);
     }
 }

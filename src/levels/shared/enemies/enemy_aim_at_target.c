@@ -25,9 +25,8 @@
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
 
-extern void ref_L18_00428338_00(s8 *, s32, s8 *);
-extern s32 ref_L18_00428338_01(s8 *, s8 *, s8 *, s32, s32, s32, s32, f32, f32);
-extern f32 ref_L18_00428338_02 __attribute__((sda));
+extern s32 coll_cast_object_line(s8 *, s8 *, s8 *, s32, s32, s32, s32, f32, f32);
+extern f32 g_shot_hit_height __attribute__((sda));
 
 /* Lets the enemy aim at a target using two attachment points while in one state. Returns 0 in other states. */
 s32 enemy_aim_at_target(Moby *moby) {
@@ -37,9 +36,9 @@ s32 enemy_aim_at_target(Moby *moby) {
 
     vars = moby->pvars;
     if (moby->seq == 0xA) {
-        ref_L18_00428338_00(moby, 2, attach_point_a);
-        ref_L18_00428338_00(moby, 3, attach_point_b);
-        return ref_L18_00428338_01(moby, attach_point_a, attach_point_b, (moby->command ^ 1) == 0 ? 0x4010000 : 0x4000001, 2, 3, 0, (f32) vars->info.damage, ref_L18_00428338_02);
+        moby_transform_joint_to_world(moby, 2, attach_point_a);
+        moby_transform_joint_to_world(moby, 3, attach_point_b);
+        return coll_cast_object_line(moby, attach_point_a, attach_point_b, (moby->command ^ 1) == 0 ? 0x4010000 : 0x4000001, 2, 3, 0, (f32) vars->info.damage, g_shot_hit_height);
     }
     return 0;
 }

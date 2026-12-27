@@ -22,11 +22,11 @@
 
 extern float g_moby_probe_length __attribute__((sda));
 
-extern float g_water_l01_height __attribute__((sda));
+extern float g_water_height_l01 __attribute__((sda));
 
 /* Returns the height of the water surface in this level. */
 float level_get_water_height(void) {
-    return g_water_l01_height;
+    return g_water_height_l01;
 }
 
 extern Moby *g_moby_pool_start_l01 __attribute__((sda));

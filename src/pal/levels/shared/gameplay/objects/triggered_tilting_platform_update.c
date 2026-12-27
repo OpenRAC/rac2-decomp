@@ -7,7 +7,7 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 
-extern CheckpointState g_level_l19_checkpoint;
+extern CheckpointState g_level_checkpoint_l19;
 
 extern void mat_transform_offset_two_matrices(void *source, void *result, void *origin, void *rotation_a,
     void *rotation_b);
@@ -101,11 +101,11 @@ void triggered_tilting_platform_update_pal(PlatformActor *actor)
         if (state->notify && actor->gate_id_byte != 0xff &&
                 (g_moby_group_flags[actor->gate_id_byte + g_current_map_index_gp * 16] & 0x80))
             goto active;
-        if (g_level_l19_checkpoint.mobys.gone[state->trigger])
+        if (g_level_checkpoint_l19.mobys.gone[state->trigger])
             goto active;
         if (!state->gate) goto inactive_actor;
         id = actor->packed_gate;
-        if (g_level_l19_checkpoint.mobys.gone[(short)id]) goto active;
+        if (g_level_checkpoint_l19.mobys.gone[(short)id]) goto active;
         index = g_moby_nibble_table[((int)(id << 16) >> 17) + g_current_map_index[0] * 0x400];
         if (id & 1) {
             if ((index >> 4) & 7) goto active;

@@ -197,7 +197,7 @@ aliases only: no function is renamed and no bytes change.
 | `func_00284FC0` | 108 | `func_001FB598` | `PutDrawBufferSmall` | recovered | neighbours in the same order |
 | `func_00288F48` | 108 | `func_001FE4D0` | `Help_FindIndex` | recovered | 100 bytes or more |
 | `func_0028B338` | 148 | `func_L00_00235FF8` | `select_moby_context` | descriptive | neighbours in the same order |
-| `func_0028B6C8` | 116 | `func_001FFDA0` | `set_animation_parameter` | descriptive | neighbours in the same order |
+| `func_0028B6C8` | 116 | `func_001FFDA0` | `hud_set_element_flags` | descriptive | neighbours in the same order |
 | `func_0028B740` | 104 | `func_L00_00236400` | `hud_screen_position` | descriptive | no address fields |
 | `func_00293260` | 88 | `func_00203B18` | `relocate_asset_entry_pointers` | descriptive | no address fields |
 | `func_00294D80` | 196 | `func_00205660` | `register_8bit_texture` | descriptive | 100 bytes or more |

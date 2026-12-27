@@ -47,11 +47,8 @@ extern PointLight g_point_lights_l00[];
 extern WeaponRow g_weapon_table_alt[];
 extern u8 g_minirocket_rumble_waves[];
 
-extern void EmitLayeredSparks(void *);
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern void part_spawn_fragment_fan_and_smoke(Moby *);
-extern void weapon_spawn_muzzle_effect(Moby *);
 
 /* Acquires a stable target, fires and drives the short muzzle light. */
 /* Per-frame update for the Minirocket Tube moby: locks onto an enemy, fires a rocket and flashes the muzzle light. */
@@ -76,7 +73,7 @@ void minirocket_tube_update(Moby *moby)
     EmitLayeredSparks(moby);
     fast_dec_float_timer(vars);
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (moby->seq == moby->next_seq && (moby->anim_flags & 2))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     if (g_hero.lock_target != 0)
@@ -257,7 +254,7 @@ void minirocket_tube_update(Moby *moby)
         FastVecScale(&lift, &g_hero.moby->rot_rows[2], 0.3f);
         FastVecAdd(pos, pos, &lift);
         if (vars->light == -1) {
-            vars->light = part_l00_alloc_effect_slot_2(pos, 8.0f, 0.0f, alpha, width, power);
+            vars->light = part_alloc_effect_slot_2_l00(pos, 8.0f, 0.0f, alpha, width, power);
         } else {
             PointLight *light = &g_point_lights_l00[vars->light];
             qcopy(light->position, pos);

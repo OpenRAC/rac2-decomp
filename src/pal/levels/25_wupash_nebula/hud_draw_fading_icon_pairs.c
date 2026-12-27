@@ -4,6 +4,10 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/moby.h"
+
+typedef struct { u8 bytes[16]; } HudFadingIconBlock;
+
 /* hud_draw_fading_icon_pairs_pal, the PAL copy of hud_draw_fading_icon_pairs: the same C. */
 
 /* hud_draw_fading_icon_pairs_pal, this level's copy of DrawFadingHudIconPairs (DrawFadingHudIconPairs, in
@@ -18,8 +22,6 @@
    conversions are made before it, the remaining draw arguments after it), the display-mode compare
    holds a 1 in a saved register, and its last use leaves the unused saved $s2. */
 
-typedef struct { u8 bytes[16]; } Block;
-
 extern u8 *g_mission_moby __attribute__((sda));
 extern int g_hud_icon_pairs_initialized __attribute__((sda));
 extern int g_mission_last_map_index __attribute__((sda));
@@ -32,7 +34,7 @@ extern int g_hud_text_x_left __attribute__((sda)), g_hud_text_x_right __attribut
 extern int g_hud_icon_pair_y, g_hud_icon_pair_y_second, g_hud_text_y_left, g_hud_text_y_right;
 extern float g_hud_scale_l25;
 extern int g_hud_mode_l25;
-extern Block g_hud_sprite_color;
+extern HudFadingIconBlock g_hud_sprite_color;
 extern char g_str_hud_map_index_format[] MACRO_ADDR;
 /* (sprite, color, x, y, scale, alpha, angle) */
 extern s32 sprintf(char *, const char *, ...);
@@ -77,13 +79,13 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
     }
 
 /* Draws the HUD icon pairs: the first, the timed pair (faded in and out over its first and last ten frames), and two more. */
-void hud_draw_fading_icon_pairs_pal(s32 show_first, s32 show_second, s32 show_third, s32 show_fourth)
+void hud_draw_fading_icon_pairs_pal(s32 first, s32 second, s32 third, s32 fourth)
 {
-    u8 *vars = *(u8 **)(g_mission_moby + 0x68);
+    u8 *state = ((Moby *)g_mission_moby)->pvars;
     f32 fade;
     void *sprite;
     char text[128];
-    Block color;
+    HudFadingIconBlock color;
 
     if (g_hud_icon_pairs_initialized == 0) {
         g_mission_last_map_index = g_current_map_index[3];
@@ -91,22 +93,22 @@ void hud_draw_fading_icon_pairs_pal(s32 show_first, s32 show_second, s32 show_th
     }
     if (g_ui_l25 == 0)
         return;
-    if (show_first) {
+    if (first) {
         HUD_SPRITE(0xBD, 0x60442D00, g_hud_icon_pair_x, g_hud_icon_pair_y, -1.0f, 1.0f, 0.0f);
         HUD_SPRITE(0xBE, 0x55F0C070, g_hud_icon_pair_x, g_hud_icon_pair_y, -1.0f, 1.0f, 0.0f);
     }
-    if (show_second && g_mission_last_map_index < g_current_map_index[3]) {
-        if (fast_dec_word_timer(vars + 0x30) == 0) {
-            if (*(s32 *)(vars + 0x30) >= 291) {
-                fade = IntToFloat(250 - *(s32 *)(vars + 0x30)) * 0.1f;
+    if (second && g_mission_last_map_index < g_current_map_index[3]) {
+        if (fast_dec_word_timer(state + 0x30) == 0) {
+            if (*(s32 *)(state + 0x30) >= 291) {
+                fade = IntToFloat(250 - *(s32 *)(state + 0x30)) * 0.1f;
                 if (fade > 1.0f)
                     fade = 1.0f;
                 else if (fade < 0.0f)
                     fade = 0.0f;
                 HUD_SPRITE(0xBF, 0x60442D00, g_hud_icon_pair_x_second, g_hud_icon_pair_y_second, fade, fade, 0.0f);
                 HUD_SPRITE(0xC0, 0x55F0C070, g_hud_icon_pair_x_second, g_hud_icon_pair_y_second, fade, fade, 0.0f);
-            } else if (*(s32 *)(vars + 0x30) < 10) {
-                fade = IntToFloat(*(s32 *)(vars + 0x30)) * 0.1f;
+            } else if (*(s32 *)(state + 0x30) < 10) {
+                fade = IntToFloat(*(s32 *)(state + 0x30)) * 0.1f;
                 if (fade > 1.0f)
                     fade = 1.0f;
                 else if (fade < 0.0f)
@@ -114,7 +116,7 @@ void hud_draw_fading_icon_pairs_pal(s32 show_first, s32 show_second, s32 show_th
                 HUD_SPRITE(0xBF, 0x60442D00, g_hud_icon_pair_x_second, g_hud_icon_pair_y_second, fade, fade, 0.0f);
                 HUD_SPRITE(0xC0, 0x55F0C070, g_hud_icon_pair_x_second, g_hud_icon_pair_y_second, fade, fade, 0.0f);
             } else {
-                s32 text_x;
+                s32 textX;
 
                 HUD_SPRITE(0xBF, 0x60442D00, g_hud_icon_pair_x_second, g_hud_icon_pair_y_second, 1.0f, 1.0f, 0.0f);
                 HUD_SPRITE(0xC0, 0x55F0C070, g_hud_icon_pair_x_second, g_hud_icon_pair_y_second, 1.0f, 1.0f, 0.0f);
@@ -122,20 +124,20 @@ void hud_draw_fading_icon_pairs_pal(s32 show_first, s32 show_second, s32 show_th
                 hud_draw_sprite_gradient(GetIconFrame(0xEAA2, 3), g_hud_icon_pair_x_second - 51,
                               screen_coord(g_hud_mode_l25, (f32)(g_hud_icon_pair_y_second - 13), 1.0f), 28, 28, &color);
                 sprintf(text, g_str_hud_map_index_format, g_current_map_index[3]);
-                text_x = g_hud_icon_pair_x_second + 5;
-                text_draw_medium(text_x, label_y((void *)text_x, (f32)(g_hud_icon_pair_y_second + 2), g_hud_scale_l25, 0.5f, 1),
+                textX = g_hud_icon_pair_x_second + 5;
+                text_draw_medium(textX, label_y((void *)textX, (f32)(g_hud_icon_pair_y_second + 2), g_hud_scale_l25, 0.5f, 1),
                               0x80808080, text, 128);
             }
         } else {
             g_mission_last_map_index = g_current_map_index[3];
-            *(s32 *)(vars + 0x30) = 250;
+            *(s32 *)(state + 0x30) = 250;
         }
     }
-    if (show_third) {
+    if (third) {
         HUD_SPRITE(0xC1, 0x60442D00, g_hud_text_x_left, g_hud_text_y_left, 1.1f, 1.0f, 0.0f);
         HUD_SPRITE(0xC2, 0x55F0C070, g_hud_text_x_left, g_hud_text_y_left, 1.1f, 1.0f, 0.0f);
     }
-    if (show_fourth) {
+    if (fourth) {
         HUD_SPRITE(0xC1, 0x60442D00, g_hud_text_x_right, g_hud_text_y_right, 1.1f, 1.0f, 0.0f);
         HUD_SPRITE(0xC2, 0x55F0C070, g_hud_text_x_right, g_hud_text_y_right, 1.1f, 1.0f, 0.0f);
     }

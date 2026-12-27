@@ -31,7 +31,6 @@ extern void start_equipped_item_animation_pal(void);
 extern void spawn_effect_burst_pal(void *, int);
 extern void initialize_bolt_point_chain_pal(void *), beam_update_chain_points_pal(void *);
 extern void cancel_hero_item_animation_pal(void);
-extern void ref_PAL_L00_003995C8_00(void *, void *);
 
 /* Maintains the beam's endpoint, light fade and looping sound state. */
 void tractor_beam_update_pal(Moby *actor) {
@@ -73,7 +72,7 @@ void tractor_beam_update_pal(Moby *actor) {
             FastVecAdd(&beam->end, &beam->start, &beam->end);
         }
         initialize_bolt_point_chain_pal(actor); beam_update_chain_points_pal(actor);
-        ref_PAL_L00_003995C8_00(beam_draw_ribbons_level_pal, actor);
+        gfx_register_overlay_draw_callback(beam_draw_ribbons_level_pal, actor);
       }
     } else
         beam->target = 0;

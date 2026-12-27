@@ -21,7 +21,7 @@ typedef struct {
     int flags0, flags1, enabled, surface, active;
     float tolerance;
 } BounceQuery;
-extern char *ref_L00_003E7270_00(VecQuad *, VecQuad *);
+extern char *mini_nuke_blast_create(VecQuad *, VecQuad *);
 extern float g_nuke_move_speed;
 extern float g_mini_nuke_collision_response __attribute__((sda));
 extern float g_mini_nuke_collision_friction __attribute__((sda));
@@ -97,7 +97,7 @@ void mini_nuke_projectile_update_l01_pal(Moby *object) {
         break;
     case 2:
         PlayMobySound(0, 0, object);
-        spawn = ref_L00_003E7270_00((VecQuad *)object->position, (VecQuad *)(state + 0x20));
+        spawn = mini_nuke_blast_create((VecQuad *)object->position, (VecQuad *)(state + 0x20));
         *(int *)(spawn + 0xB8) = *(int *)(state + 0x30);
         effect_slot_free(*(int *)(state + 0x34));
         DeleteMoby(object);

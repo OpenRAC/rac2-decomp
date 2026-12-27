@@ -27,7 +27,7 @@ typedef struct FallingL04DebrisUpdateVars {
 extern float g_disturb_grid_params_l04 MACRO_ADDR, g_surface_box_origin_y_l04 MACRO_ADDR;
 #define NOT_SDA __attribute__((section(".data")))
 extern unsigned char g_bouncing_weapon_index;
-extern int g_debris_l04_model_id __attribute__((sda));
+extern int g_debris_model_id_l04 __attribute__((sda));
 extern CollisionHit g_collision_hit_l04;
 extern WeaponRow g_weapon_table_l04[];
 extern f32 g_particle_speeds[];
@@ -91,7 +91,7 @@ void falling_l04_debris_update_us2(Moby *obj) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
                 model = g_collision_hit_l04.moby;
-                if (((int)model->update) != g_debris_l04_model_id || model->oclass == 0x336) {
+                if (((int)model->update) != g_debris_model_id_l04 || model->oclass == 0x336) {
                     obj->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l04.point;
@@ -121,6 +121,6 @@ void falling_l04_debris_update_us2(Moby *obj) {
         if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(obj, &frame.velocity, &frame.normal);
     }
 }

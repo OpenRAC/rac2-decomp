@@ -8,7 +8,7 @@
  * lui/addiu; *(unsigned char *)g_hero.vehicle_mode, g_message_panel_flags and g_save_packet_buffer need absolute addressing;
  * g_last_map_index uses an incomplete sda view for its absolute store macro.
  * math_step_value_toward_target returns float; hud_set_slot_contents and UpdateSoundVoices return int.
- * ref_00286738_00 is 0x1A8A44 in the boot and 0x1A8D94 in every level, where
+ * g_weapon_wheel_min_frames is 0x1A8A44 in the boot and 0x1A8D94 in every level, where
  * visibomb_missile_watcher_update uses the name g_underwater_alt for a different word at 0x1A8A44.
  */
 
@@ -28,6 +28,9 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "structs/menu.h"
+#include "game/particles.h"
+#include "game/camera.h"
+#include "game/render.h"
 #include "globals/modal_state.h"
 
 typedef struct CameraObject CameraObject;
@@ -64,30 +67,13 @@ extern int g_modal_clear_flag __attribute__((sda));
 extern int g_modal_timer __attribute__((sda));
 extern int g_widescreen_flag;
 
-extern int flag_get_word(void);
-extern void flag_clear_word(void);
 extern int pending_request_get_us2(void);
 extern int pending_request_take_us2(void);
-extern int menu_is_known_screen_active(void);
-extern int menu_get_saved_value(void);
-extern void save_load_packet(int *);
-extern void menu_clear_confirm_pending(void);
 extern void menu_exit_overlay_us2(void);
-extern void level_restart_keep_progress(int);
-extern void cam_update_follow_rotation(char *, int);
-extern void cam_offset_direction(char *);
-extern void cam_apply_roll(float *);
-extern void level_hook_hero_button_hold_timers(void);
-extern void hud_request_letterbox_bars(void);
 extern void weapon_wheel_init(unsigned char *);
 extern void UpdateRadialMenuSelection();
 extern int DrawRadialSelectorPanel();
-extern void menu_start_notice_if_unpaused(void);
 extern void level_forward_value_b_us2(int);
-extern void hud_clear_flag_b(void);
-extern void hud_clear_flag_a(void);
-extern void request_set_setting_b(int);
-extern void gfx_apply_screen_aspect_mode(void);
 
 /* Run the active modal dialog, camera return, or display-confirmation phase. */
 void UpdateModalState_us2(void)
@@ -509,7 +495,7 @@ acceptReload:
             CameraObject *object = g_moby_pool_start;
             if (object < g_moby_pool_end) {
                 do {
-                    if (object->kind == 0xD3D && object->update)
+                    if (object->kind == 0xD3D /* moby class 3389 */ && object->update)
                         object->update(object);
                     ++object;
                 } while (object < g_moby_pool_end);

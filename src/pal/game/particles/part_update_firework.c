@@ -5,52 +5,51 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 
-extern void part_kill(void *);
 extern CameraSystem g_camera;
 extern char *part_spawn_firework_spark(void *,void *,int,int,int,int,int,float,int,float);
 extern float g_frame_time_scale MACRO_ADDR;
 /* Updates a firework rocket or burst particle: it rises and splits into sparks, fades its colour, and dies after its life runs out (PAL: 50 Hz timings). */
 void part_update_firework_pal(char *p)
 {
-    char *q=p+32;
+    char *firework=p+32;
     short *remaining;
     p[8]=(unsigned char)p[8]+1;
-    if (((q[0x19]^1)&1)) {
+    if (((firework[0x19]^1)&1)) {
         char *timer;
-        FastVecAdd(p+16,p+16,q);
-        if(q[0x19]&4) *(float *)(q+8)+=0.00392f;
-        FastVecScale(q,q,(q[0x19]&2)?0.6f:0.8f);
+        FastVecAdd(p+16,p+16,firework);
+        if(firework[0x19]&4) *(float *)(firework+8)+=0.00392f;
+        FastVecScale(firework,firework,(firework[0x19]&2)?0.6f:0.8f);
         timer = p + 56;
         remaining = (short *)(p + 10);
-        if(*(short *)(p+0xA)==FloatToInt((unsigned char)q[0x1b]*0.85f) && (unsigned char)q[0x1a]<2) {
-            if(!(q[0x19]&4)) {
+        if(*(short *)(p+0xA)==FloatToInt((unsigned char)firework[0x1b]*0.85f) && (unsigned char)firework[0x1a]<2) {
+            if(!(firework[0x19]&4)) {
                 int i, life, style;
                 float size;
                 i=4;
                 do {
                     --i;
-                    life=FloatToInt((unsigned char)q[0x1b]*math_random_float_range(0.9f,1.1f));
-                    style=(unsigned char)q[0x18];
+                    life=FloatToInt((unsigned char)firework[0x1b]*math_random_float_range(0.9f,1.1f));
+                    style=(unsigned char)firework[0x18];
                     size=math_random_float_range(0.85f,1.0f);
-                    part_spawn_firework_spark(p+16,q,*(int *)(q+0x10),*(int *)(q+0x14),life,style,(unsigned char)q[0x1a]+1,*(float *)(q+0x1C),(unsigned char)q[0x19],*(float *)(q+0xC)*size);
+                    part_spawn_firework_spark(p+16,firework,*(int *)(firework+0x10),*(int *)(firework+0x14),life,style,(unsigned char)firework[0x1a]+1,*(float *)(firework+0x1C),(unsigned char)firework[0x19],*(float *)(firework+0xC)*size);
                 }while(i>=0);
             }
         }
         {
-            if(!(q[0x19]&4)) {
+            if(!(firework[0x19]&4)) {
                 float size, duration, linear, quadratic, root, first, second, b;
-                float scaled8, scaled3, y;
-                size = *(float *)(q + 0x1C);
-                duration = IntToFloat((unsigned char)q[0x1b]);
-scaled8 = size * 8.0f;
-scaled3 = size * 3.0f;
-linear = (duration * 8.0f - duration * scaled3) / (size * scaled8 + scaled8);
+                float size_8, size_3, product;
+                size = *(float *)(firework + 0x1C);
+                duration = IntToFloat((unsigned char)firework[0x1b]);
+size_8 = size * 8.0f;
+size_3 = size * 3.0f;
+linear = (duration * 8.0f - duration * size_3) / (size * size_8 + size_8);
 quadratic = duration * 3.0f;
-                quadratic += linear * scaled8; quadratic /= size * -8.0f;
+                quadratic += linear * size_8; quadratic /= size * -8.0f;
                 duration -= IntToFloat(*(short *)(p + 0xA));
                 duration *= 4.0f;
-                y = quadratic * duration;
-                root = square_root(linear * linear - y);
+                product = quadratic * duration;
+                root = square_root(linear * linear - product);
                 first = (-linear + root) / (quadratic + quadratic);
 second = (-linear - root) / (quadratic + quadratic);
 *(float *)(p + 0xC) = first > second ? first : second;
@@ -58,36 +57,36 @@ second = (-linear - root) / (quadratic + quadratic);
                 if(b<10.0f) *(float *)(p+0xC)*=b*0.075f+0.25f;
             }
         }
-        if(q[0x19]&2) *(int *)(p+4)=FastTweenColor(*(int *)(q+0x10),0x0fffffff,(float)*(short *)(p+0xA)/(unsigned char)q[0x1b]);
-        else *(int *)(p+4)=FastTweenColor(*(int *)(q+0x14),*(int *)(q+0x10),(float)*(short *)(p+0xA)/(unsigned char)q[0x1b]);
+        if(firework[0x19]&2) *(int *)(p+4)=FastTweenColor(*(int *)(firework+0x10),0x0fffffff,(float)*(short *)(p+0xA)/(unsigned char)firework[0x1b]);
+        else *(int *)(p+4)=FastTweenColor(*(int *)(firework+0x14),*(int *)(firework+0x10),(float)*(short *)(p+0xA)/(unsigned char)firework[0x1b]);
         fast_dec_byte_timer(timer);
         if(FastDecTimer(remaining)) {
-            unsigned int flags = (unsigned char)q[0x19];
+            unsigned int flags = (unsigned char)firework[0x19];
             if(flags&2) {
                 float size;
-                q[0x1b] = (*(short *)(p+0xA) = (unsigned char)q[0x1b]*3);
-                q[0x19]=(q[0x19]&0xfd)|4;
+                firework[0x1b] = (*(short *)(p+0xA) = (unsigned char)firework[0x1b]*3);
+                firework[0x19]=(firework[0x19]&0xfd)|4;
                 size=math_random_float_range(1.6f,2.0f);
-                vec_scale_to_length(q,q,*(float *)(q+0xC)*size);
+                vec_scale_to_length(firework,firework,*(float *)(firework+0xC)*size);
             } else {
                 int life;
-*(int *)(q+0x10)=*(int *)(q+0x14);
-*(int *)(q+0x14)=((unsigned char)p[3]==0x48)?0:0x0f2f3f3f;
-flags|=1; q[0x19]=flags;
-life=math_random_int_range((unsigned char)q[0x1b]*2,(unsigned char)q[0x1b]*3);
-                if(q[0x19]&8) life*=5;
-                q[0x1b]=life;
+*(int *)(firework+0x10)=*(int *)(firework+0x14);
+*(int *)(firework+0x14)=((unsigned char)p[3]==0x48)?0:0x0f2f3f3f;
+flags|=1; firework[0x19]=flags;
+life=math_random_int_range((unsigned char)firework[0x1b]*2,(unsigned char)firework[0x1b]*3);
+                if(firework[0x19]&8) life*=5;
+                firework[0x1b]=life;
                 *(short *)(p+0xA)=(unsigned char)life;
             }
         }
     } else {
         int i, life;
-        i=FloatToInt((unsigned char)q[0x1b]*0.75f)+1;
-        life=FloatToInt((unsigned char)q[0x1b]*0.25f)+1;
-        *(float *)(q+8)+=0.0012f;
-        FastVecAdd(p+16,p+16,q);
-        FastVecScale(q,q,0.98f);
-        if(i<*(short *)(p+0xA)) *(int *)(p+4)=FastTweenColor(*(int *)(q+0x14),*(int *)(q+0x10),(float)(*(short *)(p+0xA)-i)/life);
+        i=FloatToInt((unsigned char)firework[0x1b]*0.75f)+1;
+        life=FloatToInt((unsigned char)firework[0x1b]*0.25f)+1;
+        *(float *)(firework+8)+=0.0012f;
+        FastVecAdd(p+16,p+16,firework);
+        FastVecScale(firework,firework,0.98f);
+        if(i<*(short *)(p+0xA)) *(int *)(p+4)=FastTweenColor(*(int *)(firework+0x14),*(int *)(firework+0x10),(float)(*(short *)(p+0xA)-i)/life);
         else if((unsigned char)p[3]==0x48) *(short *)(p+0xA)=0;
         else *(int *)(p+4)=(*(int *)(p+4)&0xffffff)|((*(short *)(p+0xA)*15/i)<<24);
         remaining = (short *)(p + 10);
@@ -96,97 +95,101 @@ life=math_random_int_range((unsigned char)q[0x1b]*2,(unsigned char)q[0x1b]*3);
     }
 }
 
-
 #include "common.h"
+#include "game/particles.h"
+#include "structs/particles/simple_types.h"
+#include "structs/moby.h"
+
+typedef struct {
+    u8 spin_speed;
+    u8 unk_01[3];
+    s32 is_fading; /* 0: it stays on its anchor */
+    Moby *anchor;
+} AnchoredFade;
+
 extern unsigned char *g_part_tex_flash, *g_part_tex_white_flash;
 
 /* Spawns a short-lived flash particle at a jittered position with a random spin direction and a random speed. */
 char *part_spawn_flash_pal(char *pos, int spin, int color, float spread, float low, float high, float accel, float size)
 {
-    Particle *p = part_alloc(13);
-    char *q;
-    if (p) {
-        qcopy(p->position, pos);
-        q = p->data;
-        p->color = color;
-        p->draw_range = FloatToInt(4.0f) + 64;
-        p->blend = 0x48;
-        *(float *)((char *)p + 0xC) = size;
-        p->shape = 0;
-        p->spin = 0;
-        p->texture = g_part_tex_flash[0];
-        p->position[0] += math_random_signed_float_range(0.0f, spread);
-        p->position[1] += math_random_signed_float_range(0.0f, spread);
-        p->position[2] += math_random_signed_float_range(0.0f, spread);
-        p->timer = 8;
-        *(int *)(q + 4) = 0;
+    Particle *particle = part_alloc(13);
+    FlashData *motion;
+    if (particle) {
+        qcopy(particle->position, pos);
+        motion = (FlashData *)particle->data;
+        particle->color = color;
+        particle->draw_range = FloatToInt(4.0f) + 64;
+        particle->blend = 0x48;
+        *(float *)((char *)particle + 0xC) = size;
+        particle->shape = 0;
+        particle->spin = 0;
+        particle->texture = g_part_tex_flash[0];
+        particle->position[0] += math_random_signed_float_range(0.0f, spread);
+        particle->position[1] += math_random_signed_float_range(0.0f, spread);
+        particle->position[2] += math_random_signed_float_range(0.0f, spread);
+        particle->timer = 8;
+        motion->fades_out = 0;
         if (math_random_int_below(2))
-            *(int *)(q + 8) = spin;
+            motion->spin = spin;
         else
-            *(int *)(q + 8) = -spin;
-        *(int *)(q + 0x14) = color & 0xffffff;
-        *(float *)(q + 0xC) = math_random_float_range(low, high);
-        *(float *)(q + 0x10) = accel;
+            motion->spin = -spin;
+        motion->color = color & 0xffffff;
+        motion->growth = math_random_float_range(low, high);
+        motion->rise = accel;
     }
-    return p;
+    return particle;
 }
-
-
-extern int Fd1c348f5_FUN_00282978(char *p);
-extern int Fd1c348f5_FUN_00283CF0(float v);
-extern void Fd1c348f5_FUN_002B9180(char *p);
 
 /* Updates a flash particle: it fades in, then holds and fades out again until it expires. */
-void part_update_flash_pal(char *p)
+void part_update_flash_pal(char *particle)
 {
-    char *q = p + 32;
-    int r;
-    int v;
-    float f;
+    char *q = particle + 32;
+    int expired;
+    int alpha_byte;
+    float fade_scale;
 
-    *(unsigned char *)(p + 8) = *(unsigned char *)(p + 8) + *(unsigned char *)(q + 8);
-    *(float *)(p + 0x18) = *(float *)(p + 0x18) + *(float *)(q + 0x10);
-    *(float *)(p + 0xC) = *(float *)(p + 0xC) * *(float *)(q + 0xC);
+    *(unsigned char *)(particle + 8) = *(unsigned char *)(particle + 8) + *(unsigned char *)(q + 8);
+    *(float *)(particle + 0x18) = *(float *)(particle + 0x18) + *(float *)(q + 0x10);
+    *(float *)(particle + 0xC) = *(float *)(particle + 0xC) * *(float *)(q + 0xC);
     if (*(int *)(q + 4) == 0) {
-        r = Fd1c348f5_FUN_00282978(p + 10);
-        if (r != 0) {
+        expired = FastDecTimer(particle + 10);
+        if (expired != 0) {
             *(int *)(q + 4) = 1;
-            *(short *)(p + 0xA) = 25;
-            *(int *)(p + 4) = *(int *)(q + 0x14) | 0x7f000000;
+            *(short *)(particle + 0xA) = 25;
+            *(int *)(particle + 4) = *(int *)(q + 0x14) | 0x7f000000;
         } else {
-            f = (float)(8 - *(short *)(p + 0xA)) * 12.0f;
-            v = Fd1c348f5_FUN_00283CF0(f);
-            *(int *)(p + 4) = ((v + 32) << 24) | *(int *)(q + 0x14);
+            fade_scale = (float)(8 - *(short *)(particle + 0xA)) * 12.0f;
+            alpha_byte = FloatToInt(fade_scale);
+            *(int *)(particle + 4) = ((alpha_byte + 32) << 24) | *(int *)(q + 0x14);
         }
     } else {
-        r = Fd1c348f5_FUN_00282978(p + 10);
-        if (r != 0) {
-            Fd1c348f5_FUN_002B9180(p);
+        expired = FastDecTimer(particle + 10);
+        if (expired != 0) {
+            part_kill(particle);
         } else {
-            f = (float)*(short *)(p + 0xA) * 5.08f;
-            v = Fd1c348f5_FUN_00283CF0(f);
-            *(int *)(p + 4) = (v << 24) | *(int *)(q + 0x14);
+            fade_scale = (float)*(short *)(particle + 0xA) * 5.08f;
+            alpha_byte = FloatToInt(fade_scale);
+            *(int *)(particle + 4) = (alpha_byte << 24) | *(int *)(q + 0x14);
         }
     }
 }
 
-
-extern void part_kill(void *);
-
 /* Particle tick: drift the position along its anchor, or fade out. */
-void part_update_anchored_fade_pal(Particle *p)
+void part_update_anchored_fade_pal(Particle *particle)
 {
-    float *pl = p->data;
-    p->spin += *(unsigned char *)pl;
-    if (((int *)pl)[1] == 0) {
-        float v[4] __attribute__((aligned(16)));
-        qcopy(p->position, ((Particle *)((void **)pl)[2])->position);
-        FastVecSub(v, g_camera.pos, p->position);
-        vec_scale_to_length(v, v, 0.01f);
-        FastVecAdd(p->position, p->position, v);
-    } else if (FastDecTimer(&p->timer)) {
-        part_kill(p);
+    AnchoredFade *data = (AnchoredFade *)particle->data;
+
+    particle->spin += data->spin_speed;
+    if (data->is_fading == 0) {
+        float to_camera[4] __attribute__((aligned(16)));
+
+        qcopy(particle->position, data->anchor->position);
+        FastVecSub(to_camera, g_camera.pos, particle->position);
+        vec_scale_to_length(to_camera, to_camera, 0.01f);
+        FastVecAdd(particle->position, particle->position, to_camera);
+    } else if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
     } else {
-        p->color = (FloatToInt(p->timer * 25.4f) << 24) | 0xFFFFFF;
+        particle->color = (FloatToInt(particle->timer * 25.4f) << 24) | 0xFFFFFF;
     }
 }

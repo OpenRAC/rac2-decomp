@@ -3,23 +3,18 @@
 #include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/vehicles.h"
 
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
 
-extern int ref_L04_00418A58_01;
-extern int ref_L04_00418A58_04[];
-extern int ref_L04_00418A58_00 __attribute__((sda));
+extern int g_race_time_ticks;
+extern int g_rider_entry_words[];
+extern int g_race_state_flag_c_2_l04 __attribute__((sda));
 extern Moby *g_hoverbike_linked_moby_pool __attribute__((sda));
 
-extern int ref_L04_00418A58_02(char *, int);
-extern int ref_L04_00418A58_03(int, int, char *);
-extern void ref_L04_00418A58_05(char *, char *);
-extern void ref_L04_00418A58_06(char *, char *);
-extern void ref_L04_00418A58_07(char *);
-extern void ref_L04_00418A58_08(void);
-extern void ref_L04_00418A58_09(char *, char *);
-extern void ref_L04_00418A58_10(char *);
-extern float ref_L04_00418A58_12(char *, char *, char *, char *, int, int);
+extern float UpdateNearestRoutePoint(char *, char *, char *, char *, int, int);
 
 /* Retargets the hero's entry state (clears its cached pointer record, scales both position records by a quarter), then refreshes each of the 21 linked object slots. */
 void hoverbike_update_rider_entry_state(Moby *obj, HoverbikeRacerVars *aux) {
@@ -29,16 +24,16 @@ void hoverbike_update_rider_entry_state(Moby *obj, HoverbikeRacerVars *aux) {
     int i;
     int none;
 
-    if (ref_L04_00418A58_00 != 0 && ref_L04_00418A58_01 < 12 && (g_pad_state.held & PAD_CROSS)) {
+    if (g_race_state_flag_c_2_l04 != 0 && g_race_time_ticks < 12 && (g_pad_state.held & PAD_CROSS)) {
         aux->start_delay = 240;
         aux->unk_650 = 240;
-        if (ref_L04_00418A58_02(obj, aux->crash_effect) == 0) {
-            aux->crash_effect = ref_L04_00418A58_03(15, 4, obj);
+        if (snd_is_voice_playing_for_owner(obj, aux->crash_effect) == 0) {
+            aux->crash_effect = PlayMobySound(15, 4, obj);
         }
-        ref_L04_00418A58_00 = 0;
+        g_race_state_flag_c_2_l04 = 0;
     }
     g_hero.camera_id = 26;
-    ref_L04_00418A58_04[0] = 0;
+    g_rider_entry_words[0] = 0;
     g_hero.item_select_blocked = 1;
     g_hero.hide_hero = 1;
     g_hero.moby->collision = 0;
@@ -46,19 +41,19 @@ void hoverbike_update_rider_entry_state(Moby *obj, HoverbikeRacerVars *aux) {
     obj->scale = obj->pclass->scale * 0.25f;
     rec = g_hero.moby;
     rec->scale = rec->pclass->scale * 0.25f;
-    ref_L04_00418A58_05(obj, aux);
-    ref_L04_00418A58_06(obj, aux);
-    ref_L04_00418A58_07(obj);
-    ref_L04_00418A58_08();
-    ref_L04_00418A58_09(obj, aux);
+    hoverboard_update_rider_physics(obj, aux);
+    racer_update_bike_animation(obj, aux);
+    racer_update_item_use(obj);
+    racer_update_trails();
+    racer_update_engine_sounds(obj, aux);
     if (obj->state == 3) {
         none = -1;
-        ref_L04_00418A58_10(obj);
+        racer_find_zone_slot(obj);
         for (slot = (int *)aux->slots_1E4, i = 20; i >= 0; i--) {
             if (*slot != none) {
                 Moby *entry = &g_hoverbike_linked_moby_pool[*slot];
                 e = entry->pvars;
-                FLD(e, float, 0x11C) = ref_L04_00418A58_12(entry, aux, e + 0x120, e + 0x124, FLD(e, int, 0x160), FLD(e, int, 0x244));
+                FLD(e, float, 0x11C) = UpdateNearestRoutePoint(entry, aux, e + 0x120, e + 0x124, FLD(e, int, 0x160), FLD(e, int, 0x244));
             }
             slot++;
         }

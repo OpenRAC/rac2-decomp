@@ -10,8 +10,7 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/render.h"
-
-extern struct Particle *part_spawn_short_lived(void *position, void *velocity, int max_alpha, struct Moby *owner);
+#include "game/particles.h"
 
 typedef float TaboraVec[4] __attribute__((aligned(16)));
 

@@ -15,7 +15,6 @@
 #include "game/math.h"
 #include "game/collision.h"
 
-
 typedef struct {
     Vec4 start, end;
     char *target;

@@ -10,6 +10,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/render.h"
+#include "game/weapons.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
@@ -17,7 +19,6 @@ extern int g_turret_target_moby_l00;
 
 extern CollisionHit g_collision_hit_l00;
 extern int gfx_add_point_light(void *, float, float, unsigned int);
-extern char *vaporizer_bolt_spawn(void *, void *, int, int);
 extern void ApplyAreaHitOrEmitParticles(char *, void *);
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
@@ -32,7 +33,7 @@ void AimAndSpawnBeamWithMuzzleFlashes(Moby *moby)
     float speed = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_PULSE_RIFLE]])->shot_speed * PER_SEC(1);
     int mode;
     char *model;
-    char *collision;
+    Moby *collision;
     if (g_hero.item_near_wall == 1) {
         moby_transform_joint_to_world(moby, 0, origin);
         vec_scale_to_length(velocity, moby->rot_rows[1], -speed);
@@ -50,7 +51,7 @@ void AimAndSpawnBeamWithMuzzleFlashes(Moby *moby)
         vec_compute_object_to_target(g_hero.aim_target, origin, velocity, speed);
     }
     if (g_turret_target_moby_l00) {
-        Moby *target = (void *)state->target;
+        Moby *target = state->target;
         if ((target && g_hero.item_mode) || (g_hero.aim_target && !g_hero.item_mode)) {
             if (target)
                 qcopy(targetPosition, target->position);
@@ -68,8 +69,8 @@ void AimAndSpawnBeamWithMuzzleFlashes(Moby *moby)
     FastVecScale(delta, moby->rot_rows, 0.275f);
     FastVecAdd(targetPosition, targetPosition, delta);
     if (coll_process_hit(targetPosition, 1.0f, 1, g_hero.moby, 0) &&
-        (((collision = (char *)g_collision_hit_l00.moby) && (model = *(char **)(collision + 0x24)) && *(short *)(model + 0x46) == 5) ||
-         moby_is_in_special_class_range((char *)g_collision_hit_l00.moby))) {
+        (((collision = (char *)g_collision_hit_l00.moby) && (model = (char *)collision->pclass) && *(short *)(model + 0x46) == 5) ||
+         moby_is_in_special_class_range(g_collision_hit_l00.moby))) {
         ApplyAreaHitOrEmitParticles(moby, targetPosition);
     } else {
         beam = vaporizer_bolt_spawn(origin, velocity, state->weapon_slot, mode);

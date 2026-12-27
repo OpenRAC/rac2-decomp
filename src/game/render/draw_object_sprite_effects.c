@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/hero.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawObjectSpriteEffectsVars {
@@ -12,10 +14,6 @@ typedef struct DrawObjectSpriteEffectsVars {
     /* 0x58 */ s32 alpha;
 } DrawObjectSpriteEffectsVars;
 
-extern void DrawParticleGlows(char *);
-extern void gfx_draw_facing_sprite(char *, int, int, float, char *, int, char *, float);
-extern void gfx_draw_facing_sprite_near_cam(char *, int, int, float, float, int, int, float);
-extern void DrawAndReleaseObjectParticles(char *);
 extern char g_spark_records[];
 
 /* Draws the glow, sparkle and particle effects of the object. */

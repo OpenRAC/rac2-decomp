@@ -7,7 +7,6 @@
 
 extern ShipItem g_ship_items_l05[];
 extern int g_level_challenge_state_l05[] MACRO_ADDR;
-extern char *pickup_spawn_homing_variant(char *);
 
 /* Runs one of two spawners, depending on whether slot 1 is missing or its value still equals
    its limit, and counts the spawn in the game's counters (its own one and the total). */

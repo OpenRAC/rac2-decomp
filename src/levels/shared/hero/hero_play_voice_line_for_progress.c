@@ -3,12 +3,12 @@
 #include "game/math.h"
 #include "game/save.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
 
 extern int g_scene_trigger_flag_l00;
 extern int g_voice_line_cooldown __attribute__((sda));
 extern u8 g_progress_flag;
 extern u8 g_item_enabled_flags[] __attribute__((sda));
-extern int level_get_resident_byte(void);
 
 /* Once the wait timer ends, picks a voice line to play from the current progress step, then restarts the timer. */
 void hero_play_voice_line_for_progress(void)

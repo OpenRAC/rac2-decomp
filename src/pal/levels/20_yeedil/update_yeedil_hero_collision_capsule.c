@@ -14,18 +14,18 @@ extern void UpdateYeedilHeroCollisionCapsule_pal(void);
 /* Grows or shrinks the hero collision capsule toward the size its current pose needs. (PAL: faster approach rate) */
 void UpdateYeedilHeroCollisionCapsule_pal(void)
 {
-    Hero *hero = &g_hero;
-    switch (hero->vehicle_mode) {
+    Hero *initial = &g_hero;
+    switch (initial->vehicle_mode) {
     case HERO_AS_CLANK:
-        hero->capsule_top_target = 0.59999996f;
-        hero->capsule_bottom_target = PER_SEC(27);
-        hero->capsule_radius_target = 0.3f;
+        initial->capsule_top_target = 0.59999996f;
+        initial->capsule_bottom_target = PER_SEC(27);
+        initial->capsule_radius_target = 0.3f;
         break;
     case HERO_AS_RATCHET:
     case HERO_AS_RECEIVER_BOT:
-        hero->capsule_top_target = 0.8f;
-        hero->capsule_bottom_target = 0.7f;
-        hero->capsule_radius_target = 0.45f;
+        initial->capsule_top_target = 0.8f;
+        initial->capsule_bottom_target = 0.7f;
+        initial->capsule_radius_target = 0.45f;
         break;
     }
     if (g_hero.state.control_mode == HERO_MODE_JUMP) {

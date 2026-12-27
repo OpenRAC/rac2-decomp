@@ -4,7 +4,7 @@
 #include "structs/moby.h"
 #include "game/animation.h"
 #include "game/math.h"
-
+#include "game/particles.h"
 
 /* the list of mobs: level 04 has it at 0x001BD3C0, every level at its own address */
 extern MobList g_level_update_mob_list;
@@ -19,12 +19,12 @@ void level_update_mob_list_by_type_us2(void) {
 
     anim_start_startup_animations();
     for (i = 0; i < g_level_update_mob_list.count; i++) {
-        Moby *mob = (Moby *)g_level_update_mob_list.mobs[i];
+        Moby *mob = g_level_update_mob_list.mobs[i];
 
-        if (mob != 0 && mob->oclass == 0xE29) {
+        if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */) {
             mob->flags |= 0x800;
         }
-        if (mob->oclass == 0xD54) {
+        if (mob->oclass == 0xD54 /* moby class 3412 */) {
             UpdateEquipmentPieces_us2(mob);
         }
         if (mob != 0) {

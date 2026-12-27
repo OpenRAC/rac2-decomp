@@ -26,13 +26,13 @@
  * from 54 rows to 14 (object in s2, retail's frame and order). Left: the two
  * impact branches are bnel with a0=object where retail has bnez with a0=impact
  * in the slot (reorg's simple pass, fall-through), and two mov.s/t2 orders.
- * Writing part_l11_spawn_impact_burst per arm makes the a0 load right but keeps bnel.
+ * Writing part_spawn_impact_burst_l11 per arm makes the a0 load right but keeps bnel.
  */
 #include "structs/moby.h"
 #include "pvars/thrown_projectile.h"
 #include "structs/vector.h"
 
-/* thrown_l11_projectile_update: a thrown projectile's per-frame update. Each frame it advances along its
+/* thrown_projectile_update_l11: a thrown projectile's per-frame update. Each frame it advances along its
    velocity and tests for a hit; frames below 25 always spawn the trail particles, frames 25-33
    only while the projectile is still moving, and at 34 it expires. On a hit it snaps to the
    impact point and, unless the predicate says otherwise, bursts (6 or 3 pieces) and is removed.
@@ -41,7 +41,7 @@
    which is why the object keeps $s2 and each arm loads the impact pointer before the shared
    burst call. The particle call's last two arguments are declared float-then-int (the same
    $t2/$f14 registers) so the $t2 zero lands in the call's delay slot as in retail. */
-extern void part_l11_spawn_impact_burst(float *,int);
+extern void part_spawn_impact_burst_l11(float *,int);
 extern void *part_spawn_ground_effect(void *,int,float,float,unsigned int,int,int,void *,float,int);
 extern CollisionHit g_collision_hit_l11;
 extern Vec4 g_zero_vector_l11 MACRO_ADDR;
@@ -51,7 +51,7 @@ extern unsigned int g_thrown_projectile_spark_color_c __attribute__((sda));
 extern unsigned int g_thrown_projectile_spark_color_d __attribute__((sda));
 extern void projectile_run_trail_steps(char *);
 /* Moves a thrown projectile each frame, spawns its trail, and bursts into pieces when it hits something or runs out of time. */
-void thrown_l11_projectile_update(Moby *obj) {
+void thrown_projectile_update_l11(Moby *obj) {
     float vel[4]; char collision[48]; float pos[4],pos2[4];
     ThrownProjectileVars *vars=obj->pvars;
     float scale=vars->grow;
@@ -69,7 +69,7 @@ void thrown_l11_projectile_update(Moby *obj) {
             impact=g_collision_hit_l11.point.f;
             vec_copy(&vars->velocity, impact);
             if(!flag_is_third_pending_set(obj)) {
-                part_l11_spawn_impact_burst(impact,6);
+                part_spawn_impact_burst_l11(impact,6);
                 moby_set_flag_bit(obj,1);
             }
             DeleteMoby(obj); return;
@@ -96,7 +96,7 @@ void thrown_l11_projectile_update(Moby *obj) {
                 impact=g_collision_hit_l11.point.f;
             vec_copy(&vars->velocity, impact);
                 if(!flag_is_third_pending_set(obj)) {
-                    part_l11_spawn_impact_burst(impact,3);
+                    part_spawn_impact_burst_l11(impact,3);
                     moby_set_flag_bit(obj,1);
                 }
                 DeleteMoby(obj); return;

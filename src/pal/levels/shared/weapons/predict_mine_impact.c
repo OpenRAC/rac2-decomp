@@ -18,7 +18,6 @@ typedef float ArcVector[4] __attribute__((aligned(16)));
 extern int g_current_game_mode_l00 MACRO_ADDR;
 extern CollisionHit g_collision_hit_l00;
 extern CameraSystem g_camera_l00;
-extern void gfx_draw_spinning_quad_pair(void *);
 
 /* Steps a thrown object's arc until it lands and records the impact point;
    RAC1's predict_mine_impact (overlays/shared/bolts_and_wrench.c) is the same routine. */

@@ -47,20 +47,20 @@ extern void moby_wobble(float, float, char *, char *, float, char *);
 /* shooting_enemy_update_pal, the PAL copy of shooting_enemy_update: the same C, with the 50 Hz rates and timers. */
 void shooting_enemy_update_pal(Moby *moby)
 {
-    f32 joint_pos[4] __attribute__((aligned(16)));
+    f32 muzzle_pos[4] __attribute__((aligned(16)));
     f32 target_pos[4] __attribute__((aligned(16)));
-    f32 aim_dir[4] __attribute__((aligned(16)));
-    f32 cross_axis[4] __attribute__((aligned(16)));
+    f32 shot_velocity[4] __attribute__((aligned(16)));
+    f32 turn_axis[4] __attribute__((aligned(16)));
     f32 to_target[4] __attribute__((aligned(16)));
     HoverEnemyVars *vars = moby->pvars;
-    Moby *tgt13;
-    Moby *tgt10;
-    Moby *tgt16;
-    f32 *pos;
+    Moby *turn_target;
+    Moby *shot_target;
+    Moby *volley_target;
+    f32 *aim_point;
     LevelPath *path;
-    int id;
-    int mode0, mode2, flags, st;
-    float h13, h12, floor12, y12, diff12, h5, diff5, dist10, dot, dist11, dist16, sx, sy, sz;
+    int voice_slot;
+    int idle_mode, walk_mode, damage_flags, st;
+    float landing_ground_z, descend_goal_z, stop_z, height, clearance, ground_z, ground_clearance, shot_anim_frame, dot, melee_anim_frame, volley_anim_frame, sx, sy, spark_drift;
 
     if (g_hero.vehicle_mode == HERO_AS_CLANK)
         return;
@@ -70,11 +70,11 @@ void shooting_enemy_update_pal(Moby *moby)
             break;
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
-        mode0 = vars->aim.found;
-        if (mode0 == 1 && vars->is_alert != 0) {
+        idle_mode = vars->aim.found;
+        if (idle_mode == 1 && vars->is_alert != 0) {
             if (fast_dec_word_timer(&vars->alert_delay) != 0) {
                 moby_set_state(moby, HOVER_ENEMY_NOTICES, HOVER_ENEMY_FIGHTS);
-                if (moby->next_seq != mode0)
+                if (moby->next_seq != idle_mode)
                     anim_start_blended(moby, 1, 0, 3);
             }
         } else if (vars->sees_target != 0) {
@@ -89,10 +89,10 @@ void shooting_enemy_update_pal(Moby *moby)
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             moby->anim_speed = 1.0f;
         }
-        mode2 = vars->aim.found;
-        if (mode2 == 1 && vars->is_alert != 0) {
+        walk_mode = vars->aim.found;
+        if (walk_mode == 1 && vars->is_alert != 0) {
             moby_set_state(moby, HOVER_ENEMY_NOTICES, HOVER_ENEMY_FIGHTS);
-            if (moby->next_seq != mode2)
+            if (moby->next_seq != walk_mode)
                 anim_start_blended(moby, 1, 0, 3);
         } else if (vars->walk_timer == 0) {
             moby_set_state(moby, HOVER_ENEMY_STANDS, HOVER_ENEMY_IS_CALM);
@@ -135,14 +135,14 @@ void shooting_enemy_update_pal(Moby *moby)
     case HOVER_ENEMY_IS_HIT:
         if (flag_set_first_pending(moby) != 0)
             vars->info.hit_timer = 0x32;
-        flags = moby_dispatch_action_by_kind(moby, &vars->reaction);
-        if ((flags & 1) || vars->info.health <= 0.0f) {
+        damage_flags = moby_dispatch_action_by_kind(moby, &vars->reaction);
+        if ((damage_flags & 1) || vars->info.health <= 0.0f) {
             part_spawn_explosion_with_sparks(moby, moby->position, -1, 1.0f, 13.0f);
             SetDeathBits(moby, 0, 3);
             DeleteMoby(moby);
             return;
         }
-        if (flags & 2) {
+        if (damage_flags & 2) {
             if (vars->aim.found == 1) {
                 moby_set_state(moby, HOVER_ENEMY_TURNS, HOVER_ENEMY_FIGHTS);
                 if (moby->next_seq != 7)
@@ -175,15 +175,15 @@ void shooting_enemy_update_pal(Moby *moby)
         moby_wobble(DEG(4), PAL_SPEED(PER_SEC(DEG(180))), moby, &vars->aim_pitch, PAL_SPEED(PER_SEC(DEG(45))), &vars->aim_yaw);
         break;
     case HOVER_ENEMY_DROPS:
-        tgt13 = vars->aim.moby;
+        turn_target = vars->aim.moby;
         vars->air_frames += 1;
-        if ((char *)tgt13 != 0) {
-            moby_turn_toward_position(moby, tgt13, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
+        if ((char *)turn_target != 0) {
+            moby_turn_toward_position(moby, turn_target, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
             math_spring_float_to_goal(&moby->rot[1], 0.0f, &vars->tilt_velocity, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
             math_spring_float_to_goal(moby->rot, 0.0f, &vars->tilt_velocity, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
-            h13 = coll_probe_ground_height_below(moby->position, 0, 0.5f);
-            if (moby->position[2] - h13 > 0.05f) {
-                moby->position[2] -= h13 * 0.00025f;
+            landing_ground_z = coll_probe_ground_height_below(moby->position, 0, 0.5f);
+            if (moby->position[2] - landing_ground_z > 0.05f) {
+                moby->position[2] -= landing_ground_z * 0.00025f;
             } else {
                 moby_set_state(moby, HOVER_ENEMY_LANDS, -1);
                 if (moby->next_seq != 0xE)
@@ -199,12 +199,12 @@ void shooting_enemy_update_pal(Moby *moby)
     case HOVER_ENEMY_COMES_DOWN:
         vars->air_frames += 1;
         moby_turn_toward_target(moby);
-        h12 = coll_probe_ground_height_below(moby->position, 0, 0.5f);
-        y12 = moby->position[2];
-        floor12 = vars->fight_height;
-        diff12 = y12 - h12;
-        h12 -= 3.0f;
-        if (floor12 != -1.0f && y12 <= floor12) {
+        descend_goal_z = coll_probe_ground_height_below(moby->position, 0, 0.5f);
+        height = moby->position[2];
+        stop_z = vars->fight_height;
+        clearance = height - descend_goal_z;
+        descend_goal_z -= 3.0f;
+        if (stop_z != -1.0f && height <= stop_z) {
             if (group_is_moby_member(moby) == 0) {
                 moby_set_state(moby, HOVER_ENEMY_SHOOTS_IN_AIR, -1);
                 if (moby->next_seq != 0x1D)
@@ -214,8 +214,8 @@ void shooting_enemy_update_pal(Moby *moby)
                 group_claim_lead_token(moby);
                 moby_set_state(moby, HOVER_ENEMY_MOVES_UP_OR_DOWN, -1);
             }
-        } else if (diff12 > 0.05f) {
-            math_step_value_toward_target(&moby->position[2], &vars->height_velocity, h12, PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(9.8f)), PAL_SPEED(PER_SEC(10)));
+        } else if (clearance > 0.05f) {
+            math_step_value_toward_target(&moby->position[2], &vars->height_velocity, descend_goal_z, PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(9.8f)), PAL_SPEED(PER_SEC(10)));
         } else {
             STUB_printf(g_str_shooting_enemy_debug, vars->air_frames);
             moby_set_state(moby, HOVER_ENEMY_LANDS, -1);
@@ -251,11 +251,11 @@ void shooting_enemy_update_pal(Moby *moby)
             math_spring_float_to_goal(&moby->rot[1], 0.0f, &vars->tilt_velocity, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
             euler_rotation_basis(moby->rot_rows, moby->rot);
             moby_turn_toward_position(moby, vars->aim.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
-            h5 = coll_probe_ground_height_below(moby->position, 0, 0.5f);
-            diff5 = moby->position[2] - h5;
-            h5 -= 3.0f;
-            if (diff5 > 0.05f) {
-                math_step_value_toward_target(&moby->position[2], &vars->height_velocity, h5, 0.030000001f, PAL_SPEED(PER_SEC(9.8f)), 0.3f);
+            ground_z = coll_probe_ground_height_below(moby->position, 0, 0.5f);
+            ground_clearance = moby->position[2] - ground_z;
+            ground_z -= 3.0f;
+            if (ground_clearance > 0.05f) {
+                math_step_value_toward_target(&moby->position[2], &vars->height_velocity, ground_z, 0.030000001f, PAL_SPEED(PER_SEC(9.8f)), 0.3f);
             } else {
                 moby_set_state(moby, HOVER_ENEMY_LANDS, -1);
                 if (moby->next_seq != 0xE)
@@ -291,38 +291,38 @@ void shooting_enemy_update_pal(Moby *moby)
                     anim_start_blended(moby, 0x10, 0, 6);
             }
         }
-        dist10 = moby_get_anim_value(moby);
+        shot_anim_frame = moby_get_anim_value(moby);
         if (math_is_value_within_step(moby, 17.0f) != 0) {
-            moby_transform_joint_to_world(moby, 4, joint_pos);
-            tgt10 = vars->aim.moby;
-            if (tgt10 == g_hero.moby) {
+            moby_transform_joint_to_world(moby, 4, muzzle_pos);
+            shot_target = vars->aim.moby;
+            if (shot_target == g_hero.moby) {
                 qcopy(target_pos, g_hero.motion.near_ground_point);
-                pos = target_pos;
+                aim_point = target_pos;
             } else {
-                if (tgt10 == 0)
+                if (shot_target == 0)
                     break;
-                qcopy(target_pos, tgt10->position);
-                pos = target_pos;
-                target_pos[2] += tgt10->bsphere[3] * 0.0009765625f;
+                qcopy(target_pos, shot_target->position);
+                aim_point = target_pos;
+                target_pos[2] += shot_target->bsphere[3] * 0.0009765625f;
             }
             if (moby_is_target_outside_turn_limit(moby, 10.0f) != 0) {
-                FastVecSub(to_target, pos, joint_pos);
-                qcopy(aim_dir, &g_zero_vector_l00);
-                aim_dir[0] = 1.0f;
-                matrix_mul_vec3(aim_dir, aim_dir, moby->rot_rows);
-                FastVecCross(cross_axis, aim_dir, to_target);
-                dot = FastVecDot(aim_dir, to_target);
+                FastVecSub(to_target, aim_point, muzzle_pos);
+                qcopy(shot_velocity, &g_zero_vector_l00);
+                shot_velocity[0] = 1.0f;
+                matrix_mul_vec3(shot_velocity, shot_velocity, moby->rot_rows);
+                FastVecCross(turn_axis, shot_velocity, to_target);
+                dot = FastVecDot(shot_velocity, to_target);
                 if (dot > 0.0f)
-                    math_apply_axis_rotation_to_quat(aim_dir, aim_dir, cross_axis, -0.17453294f);
+                    math_apply_axis_rotation_to_quat(shot_velocity, shot_velocity, turn_axis, -0.17453294f);
                 else
-                    math_apply_axis_rotation_to_quat(aim_dir, aim_dir, cross_axis, 0.17453294f);
+                    math_apply_axis_rotation_to_quat(shot_velocity, shot_velocity, turn_axis, 0.17453294f);
             } else {
-                FastVecSub(aim_dir, pos, joint_pos);
+                FastVecSub(shot_velocity, aim_point, muzzle_pos);
             }
-            vec_scale_to_length(aim_dir, aim_dir, PAL_SPEED(PER_SEC(20)));
-            part_spawn_spinning_effect_moby(moby, aim_dir, joint_pos, 0, 0, vars->info.damage);
-        } else if (dist10 < 17.0f && moby->next_seq == 0x1E) {
-            moby_transform_joint_to_world(moby, 4, joint_pos);
+            vec_scale_to_length(shot_velocity, shot_velocity, PAL_SPEED(PER_SEC(20)));
+            part_spawn_spinning_effect_moby(moby, shot_velocity, muzzle_pos, 0, 0, vars->info.damage);
+        } else if (shot_anim_frame < 17.0f && moby->next_seq == 0x1E) {
+            moby_transform_joint_to_world(moby, 4, muzzle_pos);
         }
         break;
     case HOVER_ENEMY_CLAWS:
@@ -339,8 +339,8 @@ void shooting_enemy_update_pal(Moby *moby)
                     anim_start_blended(moby, 0x1E, 0, 5);
             }
         }
-        dist11 = moby_get_anim_value(moby);
-        if (moby->seq == 0x10 && (dist11 <= 5.0f || (dist11 >= 12.0f && dist11 <= 15.0f)))
+        melee_anim_frame = moby_get_anim_value(moby);
+        if (moby->seq == 0x10 && (melee_anim_frame <= 5.0f || (melee_anim_frame >= 12.0f && melee_anim_frame <= 15.0f)))
             vars->claw_hits = 1;
         else
             vars->claw_hits = 0;
@@ -377,47 +377,47 @@ void shooting_enemy_update_pal(Moby *moby)
                     anim_start_blended(moby, 0x1A, 0, 0xC);
             }
         }
-        dist16 = moby_get_anim_value(moby);
+        volley_anim_frame = moby_get_anim_value(moby);
         if (math_is_value_within_step(moby, 16.0f) != 0) {
-            moby_transform_joint_to_world(moby, 4, joint_pos);
-            tgt16 = vars->aim.moby;
-            if (tgt16 == g_hero.moby) {
+            moby_transform_joint_to_world(moby, 4, muzzle_pos);
+            volley_target = vars->aim.moby;
+            if (volley_target == g_hero.moby) {
                 qcopy(target_pos, g_hero.motion.near_ground_point);
-                pos = target_pos;
+                aim_point = target_pos;
             } else {
-                if (tgt16 == 0)
+                if (volley_target == 0)
                     break;
-                qcopy(target_pos, tgt16->position);
-                pos = target_pos;
-                target_pos[2] += tgt16->bsphere[3] * 0.0009765625f;
+                qcopy(target_pos, volley_target->position);
+                aim_point = target_pos;
+                target_pos[2] += volley_target->bsphere[3] * 0.0009765625f;
             }
-            FastVecSub(aim_dir, pos, joint_pos);
-            vec_scale_to_length(aim_dir, aim_dir, PAL_SPEED(PER_SEC(20)));
+            FastVecSub(shot_velocity, aim_point, muzzle_pos);
+            vec_scale_to_length(shot_velocity, shot_velocity, PAL_SPEED(PER_SEC(20)));
             PlayMobySound(0xB, 0, moby);
-            part_spawn_spinning_effect_moby(moby, aim_dir, joint_pos, 0, 0, vars->info.damage);
-        } else if (dist16 < 17.0f && moby->next_seq == 0x1E) {
-            moby_transform_joint_to_world(moby, 4, joint_pos);
+            part_spawn_spinning_effect_moby(moby, shot_velocity, muzzle_pos, 0, 0, vars->info.damage);
+        } else if (volley_anim_frame < 17.0f && moby->next_seq == 0x1E) {
+            moby_transform_joint_to_world(moby, 4, muzzle_pos);
             sx = math_random_float_range(1.0f, 1.5f) * 210000.0f;
             sy = math_random_float_range(0.2f, 0.4f) * 210000.0f;
-            sz = math_random_signed_float_range(0.0f, 0.1f);
-            part_spawn_gravity_fade(joint_pos, &g_zero_vector_l00, 3, 0x808080, 9, 0x4F, 0, 0, sx, sy, sz);
+            spark_drift = math_random_signed_float_range(0.0f, 0.1f);
+            part_spawn_gravity_fade(muzzle_pos, &g_zero_vector_l00, 3, 0x808080, 9, 0x4F, 0, 0, sx, sy, spark_drift);
         }
         break;
     }
 
     st = moby->state;
     if (st == 12 || st == 13 || st == 14 || st == 16) {
-        VoicePoolRow *recA;
-        recA = VOICE_ROW(vars->hover_sound);
-        if ((char *)recA->voice.moby != moby || recA->voice.state == VOICE_FREE)
+        VoicePoolRow *held_voice;
+        held_voice = VOICE_ROW(vars->hover_sound);
+        if ((char *)held_voice->voice.moby != moby || held_voice->voice.state == VOICE_FREE)
             vars->hover_sound = PlayMobySound(10, 4, moby);
     } else {
-        VoicePoolRow *recB;
-        id = vars->hover_sound;
-        if (id != -1) {
-            recB = VOICE_ROW(id);
-            if ((char *)recB->voice.moby == moby && recB->voice.state != VOICE_FREE)
-                snd_stop_voice(id);
+        VoicePoolRow *ending_voice;
+        voice_slot = vars->hover_sound;
+        if (voice_slot != -1) {
+            ending_voice = VOICE_ROW(voice_slot);
+            if ((char *)ending_voice->voice.moby == moby && ending_voice->voice.state != VOICE_FREE)
+                snd_stop_voice(voice_slot);
         }
         vars->hover_sound = -1;
     }

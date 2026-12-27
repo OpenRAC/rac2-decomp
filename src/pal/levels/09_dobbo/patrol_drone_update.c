@@ -12,16 +12,14 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/render.h"
-#include "structs/level_floors.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/particles.h"
 
 extern int fast_bsphere_check(void *, float);
 extern void lerp_vector(void *, void *, void *, float);
 extern float math_wrap_angle_to_pi(float);
-extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
-    int has_trail, float size);
 /* patrol_drone_update_pal, the PAL copy of patrol_drone_update: the same C, where rename patrol_drone_init becomes patrol_drone_init_pal; rename sub_object_update_turn_ramps becomes sub_object_update_turn_ramps_pal; rename anim_start_blended becomes anim_start_blended_pal; rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename SetDeathBits becomes SetDeathBits_pal; rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; rename dobbo_fire_shots_at_hero becomes dobbo_fire_shots_at_hero_pal; rename part_spawn_joint_sparkles becomes part_spawn_joint_sparkles_pal; swap args at 13775; lit 0.060000002f becomes 0.05f; lit 0.1f becomes 10.0f. */
 #include "pvars/patrol_drone.h"
 
@@ -43,13 +41,11 @@ extern void dobbo_fire_shots_at_hero_pal(char *);
 extern void part_spawn_joint_sparkles_pal(char *);
 extern int aim_update_at_target(char *, int);
 extern void sub_object_ramp_channels(char *);
-extern void path_move_moby_smooth(char *);
 extern void sub_object_update_turn_ramps_pal(char *);
 extern void moby_rebuild_frame_if_visible(char *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_process_hit(void *, int, int, int, float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
-extern int find_nearest_path_point(void *, void *, void *, void *, void *, int, float, float, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
 extern void part_spawn_masked_debris_pal(void *, float, int, float, float, void *, float, int);
@@ -62,7 +58,7 @@ extern char *part_spawn_spinning_spark_pal(void *, float, float, float, int, voi
  * bounds and explodes on timeout or contact. */
 void patrol_drone_update_pal(Moby *obj)
 {
-    float point_a[4], point_b[4], previous[4];
+    float a[4], b[4], previous[4];
     PatrolDroneVars *data = obj->pvars;
     if (g_level_chunks_l09.count) {
         if (obj->position[2] < g_level_chunks_l09.plane_points[0][2] && g_level_chunks_l09.current == 1) return;
@@ -124,10 +120,10 @@ void patrol_drone_update_pal(Moby *obj)
         path_move_moby_smooth(obj);
         sub_object_update_turn_ramps_pal(obj);
         if (live) {
-            lerp_vector(point_a, data->last_target, data->aim_target, 0.5f);
-            qcopy(point_b, data->last_target);
-            count = coll_process_hit(point_a, 0, 0, 0, data->hit_radius * 0.48f);
-            if (!count) count = coll_process_hit(point_b, 0, 0, 0, data->hit_radius * 0.9f);
+            lerp_vector(a, data->last_target, data->aim_target, 0.5f);
+            qcopy(b, data->last_target);
+            count = coll_process_hit(a, 0, 0, 0, data->hit_radius * 0.48f);
+            if (!count) count = coll_process_hit(b, 0, 0, 0, data->hit_radius * 0.9f);
             if (count) {
                 for (i = 0; i < count; i++) {
                     Moby *candidate = g_nearby_mobys_l09[i];
@@ -179,7 +175,7 @@ void patrol_drone_update_pal(Moby *obj)
             }
             data->sound = -1;
             moby_set_state(obj, 4, -1);
-        } else if (obj->anim_flags & 2) {
+        } else if (obj->anim_flags & MOBY_ANIM_ENDED) {
             if (obj->next_seq) anim_start_blended_pal(obj, 0, 0, 10);
             data->life = 500;
             moby_set_state(obj, 3, -1);
@@ -188,29 +184,29 @@ void patrol_drone_update_pal(Moby *obj)
     case 3: {
         Moby *target;
         obj->glow_color = 0xFF00FFFF;
-        target = (void *)data->target;
+        target = data->target;
         if (target && target->oclass == data->target_class &&
             target->state != MOBY_FREE && target->state != MOBY_DELETED) {
             float phase, angle1, angle2, step1, step2;
             data->is_falling = 1;
             data->unk_422 = 1;
             aim_update_at_target(obj, 1);
-            qcopy(point_a, data->target->position);
-            point_a[2] += 0.5f;
-            qcopy(point_b, point_a);
-            point_b[2] -= 4.0f;
-            if (CollLine(point_a, point_b, 0x12, 0, 0)) qcopy(point_a, g_collision_hit_l09.point.i);
-            else point_a[2] -= 0.5f;
+            qcopy(a, data->target->position);
+            a[2] += 0.5f;
+            qcopy(b, a);
+            b[2] -= 4.0f;
+            if (CollLine(a, b, 0x12, 0, 0)) qcopy(a, g_collision_hit_l09.point.i);
+            else a[2] -= 0.5f;
             qcopy(previous, data->point);
             phase = IntToFloat(g_level_frame_count_l09[0]) + obj->uid * 36;
             angle1 = math_wrap_angle_to_pi(phase * 0.025f);
             angle2 = math_wrap_angle_to_pi(phase * PER_SEC(1));
             step1 = FastSin(angle1) + 1.5f;
             step2 = FastSin(angle2) + 1.5f;
-            point_a[0] += FastSin(angle2);
-            point_a[1] += FastCos(angle2);
-            math_spring_float_to_goal(data->point, point_a[0], &data->velocity_x, step1 * 0.003f, 0.2f, 0.0f);
-            math_spring_float_to_goal(&data->point[1], point_a[1], &data->velocity_y, step2 * 0.003f, 0.2f, 0.0f);
+            a[0] += FastSin(angle2);
+            a[1] += FastCos(angle2);
+            math_spring_float_to_goal(data->point, a[0], &data->velocity_x, step1 * 0.003f, 0.2f, 0.0f);
+            math_spring_float_to_goal(&data->point[1], a[1], &data->velocity_y, step2 * 0.003f, 0.2f, 0.0f);
             if (data->wall_path != -1) {
                 if (path_push_point_away(data->wall_path, data->point, data->point, data->hit_radius * 1.3f)) {
                     data->velocity_x = data->point[0] - previous[0];
@@ -219,23 +215,23 @@ void patrol_drone_update_pal(Moby *obj)
                 } else data->is_diving = 0;
             }
         } else {
-            Moby *replacement = (void *)data->aim.moby;
+            Moby *replacement = data->aim.moby;
             data->target = replacement;
             if (replacement && replacement->state != MOBY_FREE && replacement->state != MOBY_DELETED)
                 data->target_class = replacement->oclass;
         }
-        find_nearest_path_point(g_paths_l09[data->start_path], data->point, point_a,
+        find_nearest_path_point(g_paths_l09[data->start_path], data->point, a,
                          &data->save, &data->keep, 1, 20.0f, 5.0f, 0.0f);
         path_move_moby_smooth(obj);
-        qcopy(point_a, obj->position);
-        point_a[3] = 4.0f;
-        if (fast_bsphere_check(point_a, IntToFloat(obj->draw_dist)) >= 0) {
+        qcopy(a, obj->position);
+        a[3] = 4.0f;
+        if (fast_bsphere_check(a, IntToFloat(obj->draw_dist)) >= 0) {
             float *dst;
-            moby_transform_joint_to_world(obj, 8, point_b);
-            dst = (float *)data->color;
-            dst[0] = point_b[0];
-            dst[1] = point_b[1];
-            dst[2] = point_b[2];
+            moby_transform_joint_to_world(obj, 8, b);
+            dst = data->color;
+            dst[0] = b[0];
+            dst[1] = b[1];
+            dst[2] = b[2];
             data->drone_flags |= 8;
             sub_object_update_turn_ramps_pal(obj);
         }
@@ -260,7 +256,7 @@ void patrol_drone_update_pal(Moby *obj)
             }
         }
         if (data->aim.found == 1) {
-            if (data->target) data->target = (void *)data->aim.moby;
+            if (data->target) data->target = data->aim.moby;
             data->has_noticed = 1;
         }
         break;
@@ -280,11 +276,11 @@ void patrol_drone_update_pal(Moby *obj)
         data->sound = -1;
         SpawnExplosionEffects_pal(obj, &data->spin_x, obj->position, 0.0f, 0.0f, 5, 2, 4,
                      4.0f, 2.0f, 9.0f, 1.0f, 1, 15.0f, 1, 5, -1, 0, 0x810001);
-        FastVecSub(point_a, obj->position, g_hero.motion.pos);
-        point_a[2] = 0.0f;
-        vec_scale_to_length(point_a, point_a, math_random_float_range(0.09f, PAL_SPEED(0.2f)));
-        FastVecCross(point_b, g_hero.gravity_dir, point_a);
-        math_apply_axis_rotation_to_quat(&data->spin_x, point_a, g_hero.gravity_dir, math_random_signed_float_range(DEG(40), DEG(70)));
+        FastVecSub(a, obj->position, g_hero.motion.pos);
+        a[2] = 0.0f;
+        vec_scale_to_length(a, a, math_random_float_range(PAL_SPEED(0.075f), PAL_SPEED(0.2f)));
+        FastVecCross(b, g_hero.gravity_dir, a);
+        math_apply_axis_rotation_to_quat(&data->spin_x, a, g_hero.gravity_dir, math_random_signed_float_range(DEG(40), DEG(70)));
         data->spin_z = math_random_float_range(PAL_SPEED(0.1f),PAL_SPEED(0.2f));
         part_spawn_masked_debris_pal(obj, 3.0f, 0x7F, 6.0f, 3.0f, &g_zero_vector_l09, 6.0f, 0xFF);
         obj->scale *= 0.1f;

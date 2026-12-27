@@ -9,6 +9,7 @@
 #include "pvars/timed_record.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/hit_info.h"
 
 typedef struct {
     float vel[4];
@@ -53,14 +54,14 @@ extern ProjectileHitInfo g_projectile_hit_info;
 extern void part_start_random_scale_effect_pal(void *, s32, s32);
 
 /* Checks a projectile's path for a hit, queues the impact on the target and explodes the projectile. (PAL) */
-void projectile_check_hit_explode_pal(Moby *moby, u8 *prev_pos) {
+void projectile_check_hit_explode_pal(Moby *moby, u8 *old_pos) {
     TimedRecordVars *vars = moby->pvars;
-    u8 vec[16] __attribute__((aligned(16)));
-    u8 ev[0x30] __attribute__((aligned(16)));
-    u8 buf[16] __attribute__((aligned(16)));
+    u8 hit_dir[16] __attribute__((aligned(16)));
+    HitInfo hit_event __attribute__((aligned(16)));
+    u8 impact_pos[16] __attribute__((aligned(16)));
     Moby *target;
 
-    if (CollLine(prev_pos, moby->position, 0, moby, 0) == 0) {
+    if (CollLine(old_pos, moby->position, 0, moby, 0) == 0) {
         return;
     }
     target = g_projectile_hit_info.target;
@@ -76,16 +77,16 @@ void projectile_check_hit_explode_pal(Moby *moby, u8 *prev_pos) {
     if (vars->damage >= 50.0f) {
         vars->damage = 50.1f;
     }
-    vec_scale_to_length(vec, vars, 1.0f);
-    make_hit_descriptor(ev, moby, 0x8B0003, vec, vars->damage);
-    ev[0x18] = 5;
-    ev[0x19] = 3;
-    *(u16 *)(ev + 0x1A) = (u16)moby->oclass;
-    QueueMobyImpact(g_projectile_hit_info.target, ev);
+    vec_scale_to_length(hit_dir, vars, 1.0f);
+    make_hit_descriptor(&hit_event, moby, 0x8B0003, hit_dir, vars->damage);
+    hit_event.kind = 5;
+    hit_event.strength = 3;
+    hit_event.source_class = (u16)moby->oclass;
+    QueueMobyImpact(g_projectile_hit_info.target, &hit_event);
     part_start_random_scale_effect_pal(moby->position, 10, 1);
     if (g_projectile_hit_info.target == 0) {
-        qcopy(buf, moby->position);
-        part_start_random_scale_effect_pal(buf, 15, 0);
+        qcopy(impact_pos, moby->position);
+        part_start_random_scale_effect_pal(impact_pos, 15, 0);
     }
     moby->state = 2;
 }

@@ -10,6 +10,9 @@
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
+#include "game/math.h"
+
+typedef struct { int frame; } DamageClock;
 
 extern float vec_get_horizontal_offset_length(void *object, void *vector, void *matrix);
 /* moby_apply_damage_to_object_pal, the PAL copy of moby_apply_damage_to_object: the same C, where rename gfx_update_color_fade becomes gfx_update_color_fade_pal; rename moby_update_aim_target_strength becomes moby_update_aim_target_strength_pal; rename part_spawn_damage_debris becomes part_spawn_damage_debris_pal; rename ApplyObjectReaction becomes moby_start_hit_reaction_pal; scale timeout. */
@@ -18,10 +21,8 @@ extern int FastDecTimer(void *);
 extern float moby_update_aim_target_strength_pal(void *,void *);
 extern int part_spawn_damage_debris_pal(void *,void *,void *);
 extern char *g_moby_pool_start;
-typedef struct { int frame; } DamageClock;
 extern DamageClock g_level_frame_count;
 extern int D_001B1688_1;
-extern void vec_transform_and_scale(void *,void *,void *,int,float);
 extern int moby_start_hit_reaction_pal(void *,void *,void *,int);
 
 /* Applies a hit to an object: subtracts the damage from its health, grades the hit from light to fatal and starts the matching hit reaction (PAL: 50 Hz timeout). */
@@ -29,14 +30,14 @@ int moby_apply_damage_to_object_pal(Moby *object,HitReaction *state,int special)
 {
     float vector[4] __attribute__((aligned(16)));
     TargetInfo *health;
-    char *callback;
+    BreakableParts *callback;
     Impact *hit;
     float original,damage;
     int result=0,timeout;
     int kind;
     if (!(object->flags&MOBY_HAS_BLOCKS)) return 0;
-    health=*(char **)((u8 *)(object->pvars));
-    callback=*(char **)((u8 *)(object->pvars) + 0x1c);
+    health=((MobyBlocks *)object->pvars)->info;
+    callback=((MobyBlocks *)object->pvars)->parts;
     if (!state || !health) return 0;
     gfx_update_color_fade_pal(object,state);
     original=0.0f;
@@ -70,7 +71,7 @@ int moby_apply_damage_to_object_pal(Moby *object,HitReaction *state,int special)
     if (result>=2 && hit && health->hit_kind==10) {
         damage=vec_get_horizontal_offset_length(object,hit->push,0);
         FastVecSub(hit->push,object->position,g_hero.motion.pos);
-        vec_transform_and_scale(object,hit->push,hit->push,0,damage);
+        vec_transform_and_scale(object, hit->push, hit->push, damage, 0);
     }
     if (!result || (state->flags&3)) return 0;
     if (object->behavior==state->behavior && result<4) {

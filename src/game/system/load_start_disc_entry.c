@@ -11,7 +11,6 @@ extern DiscTable g_disc_table;
 extern LoadOwners g_load_slots;
 extern s32 g_load_slot_index __attribute__((sda));
 extern s32 g_load_slot_record[] __attribute__((sda));
-extern s32 load_start_disc_read_with_callback();
 extern void load_continue_stream();
 
 /* Starts loading entry `entry_index` of the disc table into `dest` if no load is in progress,

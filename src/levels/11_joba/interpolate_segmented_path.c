@@ -50,8 +50,8 @@ extern char g_effect_path_total_g[] __attribute__((sda));
 extern char g_effect_path_total_h[] __attribute__((sda));
 extern char g_effect_path_total_i[] __attribute__((sda));
 extern char g_effect_path_total_j[] __attribute__((sda));
-extern char g_path_l11_segment_velocities[];
-extern char g_path_l11_segment_velocities_2[];
+extern char g_path_segment_velocities_l11[];
+extern char g_path_segment_velocities_2_l11[];
 
 extern LevelPath *g_paths_l11[];
 extern char g_str_curve_stub_a[], g_str_curve_stub_b[], g_str_curve_stub_c[];
@@ -123,7 +123,7 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         if (start > 1.0f) start = 1.0f;
         time = start * *(float *)g_effect_path_total_e;
         origins = (int *)g_effect_path_origins_e;
-        velocities = (float *)g_path_l11_segment_velocities;
+        velocities = (float *)g_path_segment_velocities_l11;
         durations = (float *)g_effect_path_durations_e;
         starts = (float *)g_effect_path_starts_e;
         count = 6;
@@ -135,7 +135,7 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         if (start > 1.0f) start = 1.0f;
         time = start * *(float *)g_effect_path_total_f;
         origins = (int *)g_effect_path_origins_f;
-        velocities = (float *)g_path_l11_segment_velocities_2;
+        velocities = (float *)g_path_segment_velocities_2_l11;
         durations = (float *)g_effect_path_durations_f;
         starts = (float *)g_effect_path_starts_f;
         count = 8;

@@ -33,6 +33,7 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "structs/pad.h"
+#include "game/system.h"
 #include "enums/item_id.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 
@@ -53,13 +54,8 @@ extern CameraSystem g_camera_l00;
 extern char *g_nearby_mobys_l00[];
 extern PointLight g_point_lights_l00[];
 
-extern void lancer_init(char *);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
-extern void EmitParticleTrailLayers(char *);
-extern void part_spawn_line_at_moby(char *);
 extern int gfx_add_point_light(void *, float, float, int);
-extern int actuator_is_channel_active(int);
-extern char *CreateTargetedMovingEffect(void *, char *, char *, float);
 extern char *SpawnAimedShot(void *, char *, char *);
 extern int coll_process_hit(void *, float, int, void *, int);
 
@@ -67,7 +63,7 @@ extern int coll_process_hit(void *, float, int, void *, int);
 void lancer_update(Moby *moby)
 {
     Vector muzzle, targetPosition, playerPoint, offset, direction;
-    char damage[0x30] __attribute__((aligned(16)));
+    HitInfo damage __attribute__((aligned(16)));
     Vector center;
     LancerVars *state = moby->pvars;
     Moby *target = 0;
@@ -144,10 +140,10 @@ void lancer_update(Moby *moby)
                     component = moby_get_target_info(candidate);
                     if (component) {
                         *(float *)&state->recoil = component->aim_height;
-                        FastVecScale(direction, state->locked + 0xE0, component->aim_height);
-                        FastVecAdd(targetPosition, state->locked + 0x10, direction);
+                        FastVecScale(direction, (void *)state->locked + 0xE0, component->aim_height);
+                        FastVecAdd(targetPosition, state->locked->position, direction);
                     } else {
-                        qcopy(targetPosition, state->locked + 0x10);
+                        qcopy(targetPosition, state->locked->position);
                     }
                 }
             } else {
@@ -183,7 +179,7 @@ void lancer_update(Moby *moby)
     case 1: {
         int ready;
         if (g_hero.state.current == HERO_STATE_LOOK)
-            hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+            hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON, 1);
         ready = 1;
         if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
         {
@@ -236,23 +232,23 @@ void lancer_update(Moby *moby)
                     component = moby_get_target_info(g_nearby_mobys_l00[i]);
                     if (!component)
                         continue;
-                    *(int *)(damage + 0x14) = 0x10000;
-                    *(int *)(damage + 0x20) = 1;
-                    *(char **)(damage + 0x10) = moby;
-                    *(float *)(damage + 0x1C) = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_LANCER]])->damage;
+                    damage.flags = 0x10000;
+                    damage.has_push = 1;
+                    damage.source = moby;
+                    damage.damage = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_LANCER]])->damage;
                     FastVecSub(offset, g_nearby_mobys_l00[i] + 0x10, muzzle);
                     vec_scale_to_length(offset, offset, (&g_weapon_table_l00[g_item_slot_to_record[ITEM_LANCER]])->shot_speed * PER_SEC(1));
-                    qcopy(damage, offset);
-                    vec_scale_to_length(damage, damage, 1.0f);
-                    *(float *)(damage + 0xC) = HIT_PUSH_MARK;
-                    *(short *)(damage + 0x1A) = (moby->oclass);
-                    *(u8 *)(damage + 0x18) = 1;
-                    *(u8 *)(damage + 0x19) = 1;
-                    QueueMobyImpact(g_nearby_mobys_l00[i], damage);
+                    qcopy(&damage, offset);
+                    vec_scale_to_length(&damage, &damage, 1.0f);
+                    damage.push.f[3] = HIT_PUSH_MARK;
+                    damage.source_class = (moby->oclass);
+                    damage.kind = 1;
+                    damage.strength = 1;
+                    QueueMobyImpact(g_nearby_mobys_l00[i], &damage);
                     gravity_get_up_direction(g_nearby_mobys_l00[i] + 0x10, direction, 1);
                     FastVecScale(direction, direction, component->aim_height);
                     FastVecAdd(center, direction, g_nearby_mobys_l00[i] + 0x10);
-                    part_l00_spawn_spark_burst_3(center, 0x19, 1);
+                    part_spawn_spark_burst_3_l00(center, 0x19, 1);
                 }
             } else {
                 if ((g_pad_state.pressed &g_hero.items[0].button_mask) || g_lancer_fire_held == 1) {

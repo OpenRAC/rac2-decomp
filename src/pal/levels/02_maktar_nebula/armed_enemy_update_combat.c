@@ -11,25 +11,28 @@
 #include "game/collision.h"
 #include "game/particles.h"
 #include "game/camera.h"
-/* The animation flag byte belongs to the incoming actor. All six measured
- * reads use this one field view, including the two snapshots taken before the
- * distance comparison even on its abandon path. This is a partial view, never
- * an owning allocation. */
+#include "pal_frames.h"
+
 typedef struct {
     unsigned char reserved[0x60];
     volatile unsigned char animation_flags;
 } ActorAnimationFlags;
 
 typedef struct { char pad[0x10]; Vec4f position; } ActorPosition;
+
+/* The animation flag byte belongs to the incoming actor. All six measured
+ * reads use this one field view, including the two snapshots taken before the
+ * distance comparison even on its abandon path. This is a partial view, never
+ * an owning allocation. */
+
 extern int g_armed_enemy_attack_counter __attribute__((sda));
 extern void armed_enemy_update_pal(char *), armed_enemy_return_to_idle_pal(char *), moby_start_anim_fast_pal(char *), moby_start_anim_slow_pal(char *), armed_enemy_finish_frame(char *), armed_enemy_update_attack_variant(char *);
 extern void armed_enemy_pick_point_near_target(char *, float *), armed_enemy_release_held_object_pal(char *, VecQuad *), enemy_release_effect_record(char *), moby_set_anim_type_three_pal(void *, int, int);
 extern int AimAtGroupEntityInConeL02_pal(char *), armed_enemy_try_close_attack_pal(char *), arena_get_state_word(char *);
 extern char *arena_get_camera_point(char *);
 /* Retail forwards the final dot product in F0. */
-extern float vec_normalized_direction_dot(char *, char *);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern int moby_l01_turn_toward_target_pal(char *, char *);
+extern int moby_turn_toward_target_l01_pal(char *, char *);
 extern int moby_step_controller_pal(void *, void *, float);
 extern int moby_turn_toward_target_and_step_pal(char *, float *, float);
 extern int moby_step_at_own_position_factor_pal(u8 *, float);
@@ -43,56 +46,56 @@ void armed_enemy_update_combat_pal(Moby *self) {
     ArmedEnemyVars *state;
     Moby *owner;
     char *point;
-    char *target_object;
-    float heading, distance, turn, time, saved, target_x, target_y, self_x, self_y;
+    Moby *targetObject;
+    float heading, distance, turn, time, saved, targetX, targetY, selfX, selfY;
     unsigned long flags;
     long previous;
-    int anim_flags;
-    int state_byte = (u8)(s8)self->state;
-    if (state_byte == 1 || !self || state_byte == 0xFE || state_byte == 0xFD) return;
+    int animationFlags;
+    int stateByte = (u8)(s8)self->state;
+    if (stateByte == 1 || !self || stateByte == 0xFE || stateByte == 0xFD) return;
     state = self->pvars;
     armed_enemy_update_pal(self);
     flags = 0;
-    state_byte = (u8)(s8)self->state;
-    if (state_byte == 1 || state_byte == 0xFE || state_byte == 0xFD) return;
+    stateByte = (u8)(s8)self->state;
+    if (stateByte == 1 || stateByte == 0xFE || stateByte == 0xFD) return;
     if (!state->unk_2F6) {
         state->partner = 0;
         if ((u8)(s8)self->behavior != 2 && (u8)(s8)self->behavior != 7 && (u8)(s8)self->behavior != 1) armed_enemy_return_to_idle_pal(self);
     }
-    target_object = state->partner;
-    if (target_object) {
-        target.q = *(VecQuad *)(target_object + 0x10);
-        self_x = ((ActorPosition *)self)->position.x;
-        self_y = ((ActorPosition *)self)->position.y;
-        target_x = ((ActorPosition *)(state->partner))->position.x;
-        target_y = ((ActorPosition *)(state->partner))->position.y;
-        target_x -= self_x;
-        target_y -= self_y;
-        heading = fast_arc_tan(target_x, target_y);
+    targetObject = state->partner;
+    if (targetObject) {
+        target.q = *(VecQuad *)targetObject->position;
+        selfX = ((ActorPosition *)self)->position.x;
+        selfY = ((ActorPosition *)self)->position.y;
+        targetX = ((ActorPosition *)(state->partner))->position.x;
+        targetY = ((ActorPosition *)(state->partner))->position.y;
+        targetX -= selfX;
+        targetY -= selfY;
+        heading = fast_arc_tan(targetX, targetY);
     } else {
         target.q = *(VecQuad *)&g_hero.motion;
-        self_x = ((ActorPosition *)self)->position.x;
-        self_y = ((ActorPosition *)self)->position.y;
-        target_x = g_hero.motion.pos[0];
-        target_y = g_hero.motion.pos[1];
-        target_x -= self_x;
-        target_y -= self_y;
-        heading = fast_arc_tan(target_x, target_y);
+        selfX = ((ActorPosition *)self)->position.x;
+        selfY = ((ActorPosition *)self)->position.y;
+        targetX = g_hero.motion.pos[0];
+        targetY = g_hero.motion.pos[1];
+        targetX -= selfX;
+        targetY -= selfY;
+        heading = fast_arc_tan(targetX, targetY);
     }
     distance = vec_distance_xy(self->position, &target);
     switch ((u8)(s8)self->behavior) {
     case 2:
         if (flag_set_second_pending(self)) {
             owner = self->parent; point = arena_get_camera_point(owner);
-            if ((u8)(s8)self->next_seq != 3) anim_start_blended_pal(self, 3, 0, 8);
+            if ((u8)(s8)self->next_seq != 3) anim_start_blended_pal(self, 3, 0, PAL_FRAMES(10));
             self->command = 0; armed_enemy_pick_point_near_target(self, (float *)point); self->state_time = 10000;
         }
-        if ((u8)(s8)self->command == 1 && self->state_time > 250) {
+        if ((u8)(s8)self->command == 1 && self->state_time > PAL_FRAMES(300)) {
             switch (math_random_int_below(2)) {
-            case 0: if ((u8)(s8)self->next_seq != 1) anim_start_blended_pal(self, 1, 0, 8); break;
-            case 1: if (self->next_seq) anim_start_blended_pal(self, 0, 0, 8); break;
+            case 0: if ((u8)(s8)self->next_seq != 1) anim_start_blended_pal(self, 1, 0, PAL_FRAMES(10)); break;
+            case 1: if (self->next_seq) anim_start_blended_pal(self, 0, 0, PAL_FRAMES(10)); break;
             }
-            self->state_time = math_random_int_below(83);
+            self->state_time = math_random_int_below(PAL_FRAMES(100));
         }
         if (state->unk_2F6) moby_start_anim_fast_pal(self);
         point = state->goal;
@@ -107,7 +110,7 @@ void armed_enemy_update_combat_pal(Moby *self) {
     case 3:
         if (!AimAtGroupEntityInConeL02_pal(self)) {
             switch ((u8)(s8)self->seq) {
-            case 2: moby_l01_turn_toward_target_pal(self, (char *)&target); break;
+            case 2: moby_turn_toward_target_l01_pal(self, &target); break;
             case 3: moby_turn_toward_target_and_step_pal(self, target.f, state->turn_direction); break;
             }
         }
@@ -135,7 +138,7 @@ void armed_enemy_update_combat_pal(Moby *self) {
             part_spawn_masked_debris_pal(self, 0x20, scratch.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         }
         if (!(flags & 1UL)) {
-            if (!(state->info.health <= 0 && self->state_time > 50)) break;
+            if (!(state->info.health <= 0 && self->state_time > PAL_FRAMES(60))) break;
         }
         self->collision = 0; moby_set_anim_type_three_pal(self, 0, -1); part_queue_moby_for_glow(self, 0, enemy_release_effect_record);
         break;
@@ -146,17 +149,17 @@ void armed_enemy_update_combat_pal(Moby *self) {
             self->command = 0; if (self->next_seq) anim_start_blended_pal(self, 0, 0, 0); state->move.area_path = -1;
         }
         if (!self->command && (int)self->state_time > (int)state->delay) {
-            if ((u8)(s8)self->next_seq != 3) anim_start_blended_pal(self, 3, 0, 8); self->command = 1;
+            if ((u8)(s8)self->next_seq != 3) anim_start_blended_pal(self, 3, 0, PAL_FRAMES(10)); self->command = 1;
         } else if ((u8)(s8)self->command == 1) {
             owner = self->parent;
             if (coll_point_inside_record_volume(self->position, arena_get_state_word(owner))) {
                 moby_set_state(self, 4, 2); state->move.area_path = cam_hook_return_minus_one(self->parent);
             }
-            point = arena_get_camera_point(self->parent); moby_l01_turn_toward_target_pal(self, point);
+            point = arena_get_camera_point(self->parent); moby_turn_toward_target_l01_pal(self, point);
         }
         break;
     case 7:
-        if (distance < 4 || self->state_time > 375 || state->move.blocked_frames > 25) moby_start_anim_fast_pal(self);
+        if (distance < 4 || self->state_time > PAL_FRAMES(450) || state->move.blocked_frames > PAL_FRAMES(30)) moby_start_anim_fast_pal(self);
         break;
     case 6:
         if (distance > 14) {
@@ -166,13 +169,13 @@ void armed_enemy_update_combat_pal(Moby *self) {
         break;
     case 10:
         time = moby_get_anim_value(self); turn = vec_normalized_direction_dot(self, (char *)&target);
-        if (turn > 0.01f) { moby_set_state(self, 9, -1); if ((u8)(s8)self->next_seq != 5) anim_start_blended_pal(self, 5, 0, 8); }
-        else if (turn < -0.01f) { moby_set_state(self, 8, -1); if ((u8)(s8)self->next_seq != 4) anim_start_blended_pal(self, 4, 0, 8); moby_step_at_own_position_factor_pal(self, heading); break; }
+        if (turn > 0.01f) { moby_set_state(self, 9, -1); if ((u8)(s8)self->next_seq != 5) anim_start_blended_pal(self, 5, 0, PAL_FRAMES(10)); }
+        else if (turn < -0.01f) { moby_set_state(self, 8, -1); if ((u8)(s8)self->next_seq != 4) anim_start_blended_pal(self, 4, 0, PAL_FRAMES(10)); moby_step_at_own_position_factor_pal(self, heading); break; }
         else if (distance < 4) moby_set_state(self, 11, -1);
         else {
             if (time < 2) moby_set_controller_speed_limits(self, PAL_ACCEL(PER_SEC_SQ(20)), PAL_SPEED(PER_SEC(2)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(1440))));
             else if ((time > 10 && moby_get_anim_value(self) < 17) || !(time < 20)) goto face_target;
-            moby_l01_turn_toward_target_pal(self, (char *)&target); break;
+            moby_turn_toward_target_l01_pal(self, &target); break;
         }
 face_target:
         moby_step_at_own_position_factor_pal(self, heading); break;
@@ -193,7 +196,7 @@ face_target:
         }
         break;
     case 11:
-        if (flag_set_first_pending(self) && (u8)(s8)self->next_seq != 1) anim_start_blended_pal(self, 1, 0, 8);
+        if (flag_set_first_pending(self) && (u8)(s8)self->next_seq != 1) anim_start_blended_pal(self, 1, 0, PAL_FRAMES(10));
         moby_step_at_own_position_factor_pal(self, heading);
         /* fall through */
     case 19: case 20:
@@ -207,7 +210,7 @@ face_target:
             g_armed_enemy_attack_counter = 0; self->anim_speed = 1; moby_set_state(self, 15, -1);
             if ((u8)(s8)self->next_seq != 10) anim_start_blended_pal(self, 10, 10, 8);
         } else {
-            anim_flags = ((ActorAnimationFlags *)self)->animation_flags; previous = anim_flags;
+            animationFlags = ((ActorAnimationFlags *)self)->animation_flags; previous = animationFlags;
             if (distance > 4) goto abandon_attack;
             if (!(previous & 2)) break;
             previous = g_armed_enemy_attack_counter++;
@@ -232,7 +235,7 @@ face_target:
             g_armed_enemy_attack_counter = 0; self->anim_speed = 1; moby_set_state(self, 18, -1);
             if ((u8)(s8)self->next_seq != 13) anim_start_blended_pal(self, 13, 10, 8);
         } else {
-            anim_flags = ((ActorAnimationFlags *)self)->animation_flags; previous = anim_flags;
+            animationFlags = ((ActorAnimationFlags *)self)->animation_flags; previous = animationFlags;
             if (distance > 4) {
 abandon_attack:
                 self->anim_speed = 1; armed_enemy_return_to_idle_pal(self);

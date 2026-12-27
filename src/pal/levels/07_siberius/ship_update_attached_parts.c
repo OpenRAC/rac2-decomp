@@ -14,50 +14,50 @@
 typedef struct { f32 v[4]; } Vec;
 extern Vec g_ship_attach_offsets_left[2] __attribute__((sda));
 extern Vec g_ship_attach_offsets_right[2] __attribute__((sda));
-typedef struct {u8 pad[0x108];u8 *children[2];f32 angles[2];} State;
+typedef struct {u8 pad[0x108];u8 *children[2];f32 angles[2];} ShipAttachedPartsState;
 
 /* Creates the two side parts and the top attachment of a Siberius ship and keeps them attached to its body every frame. */
 void ship_update_attached_parts_pal(Moby *moby)
 {
- f32 matrix[16],old_position[4],old_rotation[4],delta[4],rotation[4];
+ f32 mat[16],oldpos[4],oldrot[4],delta[4],rotation[4];
  SiberiusShipVars *vars=moby->pvars;
  Moby *child;
- SiberiusShipVars *child_vars;
- VoicePoolRow *sound_slot;
- s32 i,sound_id,side_index;
+ SiberiusShipVars *part_vars;
+ VoicePoolRow *sound;
+ s32 i,sound_id,side;
  Moby *attachment;
- SiberiusShipVars *created_vars;
- State *ship_state=(State *)vars;
- copy_matrix_rotation(matrix,moby->rot_rows);
- qcopy(matrix+12,moby->position);
- matrix[15]=1.0f;
+ SiberiusShipVars *new_part_vars;
+ ShipAttachedPartsState *parts=(ShipAttachedPartsState *)vars;
+ copy_matrix_rotation(mat,moby->rot_rows);
+ qcopy(mat+12,moby->position);
+ mat[15]=1.0f;
  for(i=0;i<2;i++) {
-  child=ship_state->children[i];
+  child=parts->children[i];
   if(child==0) {
    child=CreateMoby(i?0x11e2:0x11e1);
    if(child) {
     moby_init_child_from_parent(child,moby);
     child->flags|=MOBY_HAS_BLOCKS | MOBY_OWN_MATRIX;
-    created_vars=child->pvars;
-    created_vars->blocks.ride=created_vars->pad_020;
-    created_vars->draw_flags|=2;
+    new_part_vars=child->pvars;
+    new_part_vars->blocks.ride=new_part_vars->pad_020;
+    new_part_vars->draw_flags|=2;
     euler_rotation_basis(child->rot_rows,child->rot);
    }
-   ship_state->children[i]=child;
-   ship_state->angles[i]=i?1.2f:-1.2f;
+   parts->children[i]=child;
+   parts->angles[i]=i?1.2f:-1.2f;
   } else {
-   qcopy_nc(old_position,child->position);
-   qcopy_nc(old_rotation,child->rot);
-   transform_vector(child->position,&g_ship_attach_offsets_left[i],matrix);
+   qcopy_nc(oldpos,child->position);
+   qcopy_nc(oldrot,child->rot);
+   transform_vector(child->position,&g_ship_attach_offsets_left[i],mat);
    qzero_nc(rotation);
-   rotation[1]=ship_state->angles[i];
+   rotation[1]=parts->angles[i];
    euler_rotation_basis(child->rot_rows,rotation);
-   multiply_matrix3x3(child->rot_rows,matrix,child->rot_rows);
+   multiply_matrix3x3(child->rot_rows,mat,child->rot_rows);
    refresh_moby_spatial_bounds(child);
-   child_vars=child->pvars;
-   FastVecSub(delta,child->position,old_position);
+   part_vars=child->pvars;
+   FastVecSub(delta,child->position,oldpos);
    mat_get_euler_angles(child->rot_rows,child->rot);
-   moby_ride_from_poses(child_vars->pad_020,delta,old_rotation,child->rot);
+   moby_ride_from_poses(part_vars->pad_020,delta,oldrot,child->rot);
   }
  }
  attachment=vars->attachment;
@@ -75,22 +75,22 @@ void ship_update_attached_parts_pal(Moby *moby)
    if(vars->tilt>=vars->tilt_goal) {
     sound_id=vars->sound_id;
     if(sound_id!=-1) {
-     sound_slot=VOICE_ROW(sound_id);
-     if((u8 *)sound_slot->voice.moby==moby && sound_slot->voice.state) snd_stop_voice(sound_id);
+     sound=VOICE_ROW(sound_id);
+     if((u8 *)sound->voice.moby==moby && sound->voice.state) snd_stop_voice(sound_id);
     }
     vars->sound_id=-1;
     attachment->in_view=0;
     attachment->flags|=MOBY_HIDDEN;
    }
   }
-  side_index=moby->oclass!=MOBY_CLASS_SIBERIUS_SHIP;
-  qcopy(attachment->position,&g_ship_attach_offsets_right[side_index]);
+  side=moby->oclass!=MOBY_CLASS_SIBERIUS_SHIP;
+  qcopy(attachment->position,&g_ship_attach_offsets_right[side]);
   attachment->position[2]+=vars->tilt;
-  transform_vector(attachment->position,attachment->position,matrix);
-  *(VecQuad *)old_position=0;
-  old_position[2]=(PI / 2);
-  euler_rotation_basis(attachment->rot_rows,old_position);
-  multiply_matrix3x3(attachment->rot_rows,matrix,attachment->rot_rows);
+  transform_vector(attachment->position,attachment->position,mat);
+  *(VecQuad *)oldpos=0;
+  oldpos[2]=(PI / 2);
+  euler_rotation_basis(attachment->rot_rows,oldpos);
+  multiply_matrix3x3(attachment->rot_rows,mat,attachment->rot_rows);
   refresh_moby_spatial_bounds(attachment);
  }
 }

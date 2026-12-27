@@ -5,16 +5,15 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
 #include "globals/sparkle_triangle.h"
 
-extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
-
 /* How fast it rises, in units per second squared. */
-extern float g_sparkle_l16_speed_min __attribute__((sda));
-extern float g_sparkle_l16_speed_max[] __attribute__((sda));
+extern float g_sparkle_speed_min_l16 __attribute__((sda));
+extern float g_sparkle_speed_max_l16[] __attribute__((sda));
 extern int g_sparkle_lifetime_min __attribute__((sda));
 extern int g_sparkle_lifetime_max[] __attribute__((sda));
-extern int g_sparkle_l16_color __attribute__((sda));
+extern int g_sparkle_color_l16 __attribute__((sda));
 extern int g_sparkle_field_b[] __attribute__((sda)); /* the colour of its other end (assumed) */
 extern SparkleTriangle g_sparkle_triangle; /* as the moby sees it */
 extern Vec4 g_zero_vector_l16 __attribute__((sda)); /* the velocity */
@@ -31,7 +30,7 @@ void part_spawn_sparkle_in_triangle(Moby *moby)
     f32 *moby_position;
     void *matrix;
 
-    gravity = -(math_random_float_range(g_sparkle_l16_speed_min, g_sparkle_l16_speed_max[0])
+    gravity = -(math_random_float_range(g_sparkle_speed_min_l16, g_sparkle_speed_max_l16[0])
                 * 0.00027777778f /* 1 / (60 * 60) */);
     life = math_random_int_range(g_sparkle_lifetime_min, g_sparkle_lifetime_max[0]);
     {
@@ -65,7 +64,7 @@ void part_spawn_sparkle_in_triangle(Moby *moby)
     FastVecAdd(position, position, moby_position);
     particle = part_spawn_trail_2(position, &g_zero_vector_l16, life, gravity);
     if (particle != 0) {
-        particle->color = g_sparkle_l16_color;
+        particle->color = g_sparkle_color_l16;
         *(s32 *)&particle->size = g_sparkle_field_b[0];
     }
 }

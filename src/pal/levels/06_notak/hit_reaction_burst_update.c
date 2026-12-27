@@ -27,75 +27,75 @@ extern CameraSystem g_camera_l06;
 
 extern unsigned char *g_part_tex_trail_l06;
 typedef struct { int timer; float speed, height; int handle; Vec4 velocity; } UpdateState;
-void hit_reaction_burst_update_pal(char *obj) {
+void hit_reaction_burst_update_pal(char *moby) {
     struct { Vec4 pos, direction, random; } frame;
-    UpdateState *state = *(UpdateState **)(obj+0x68);
+    UpdateState *vars = ((Moby *)moby)->pvars;
     Impact *hit;
     Particle *particle;
     float speed;
     char *position;
     Vec4 *velocity;
 
-    switch ((unsigned char)obj[0x20]) {
+    switch ((unsigned char)moby[0x20]) {
     case 0:
-        qcopy(&frame.pos,obj+0x10);
+        qcopy(&frame.pos,moby+0x10);
         frame.pos.f[2] += 10.0f;
-        FastVecAdd(&state->velocity,obj+0x10,&frame.pos);
-        state->handle=-1;
-        obj[0x20]=1;
+        FastVecAdd(&vars->velocity,moby+0x10,&frame.pos);
+        vars->handle=-1;
+        moby[0x20]=1;
         return;
     case 1:
-        hit=moby_get_hit(obj,0x10000,0);
+        hit=moby_get_hit(moby,0x10000,0);
         if (hit) {
-          if (*(short *)(*(char **)(&hit->source)+0xAA)!=0x8B8) {
+          if (*(short *)(*(char **)(&hit->source)+0xAA)!=0x8B8 /* moby class 2232 */) {
             if (math_random_int_below(3)==1) {
-                state->timer=PAL_FRAMES(math_random_int_range(20,10));
-                state->height=*(float *)(obj+0x18)+20.0f;
-                obj[0x20]=3;
+                vars->timer=PAL_FRAMES(math_random_int_range(20,10));
+                vars->height=*(float *)(moby+0x18)+20.0f;
+                moby[0x20]=3;
             } else {
-                state->timer=PAL_FRAMES(math_random_int_range(0,10));
-                obj[0x20]=2;
+                vars->timer=PAL_FRAMES(math_random_int_range(0,10));
+                moby[0x20]=2;
             }
 
           }
         }
-        *(unsigned char *)(obj+0xA8)=255;
+        ((Moby *)moby)->hit_slot=255;
         return;
     case 2:
-        if (fast_dec_word_timer(state)) {
+        if (fast_dec_word_timer(vars)) {
             float unit = 1.0f;
-            PlayMobySound(0,0,obj);
+            PlayMobySound(0,0,moby);
             frame.random.q=0;
             frame.random.f[2]=0.060000002f;
             FastVecSub(&frame.direction,g_camera_l06.pos,&frame.pos);
             vec_scale_to_length(&frame.direction,&frame.direction,unit);
-            part_spawn_blast_effect_moby_pal(obj,obj+0x10,&frame.direction,5.0f);
+            part_spawn_blast_effect_moby_pal(moby,moby+0x10,&frame.direction,5.0f);
             g_camera_l06.shake[2].amplitude=0.1f;
-            g_camera_l06.shake[2].frames=75;
+            g_camera_l06.shake[2].frames=PAL_FRAMES(90);
             g_camera_l06.shake[0].amplitude=0.2f;
-            g_camera_l06.shake[0].frames=50;
+            g_camera_l06.shake[0].frames=PAL_FRAMES(60);
             g_camera_l06.shake[0].frames_max=0;
-            coll_sweep_from_object(obj,3.0f,obj+0x10,0x10000,3.0f,1.0f,0,1,0);
-            part_spawn_masked_debris_pal(obj,0xEF,3.0f,&frame.random,6.0f,3.0f,6.0f,255);
-            DeleteMoby(obj);
+            coll_sweep_from_object(moby,3.0f,moby+0x10,0x10000,3.0f,1.0f,0,1,0);
+            part_spawn_masked_debris_pal(moby,0xEF,3.0f,&frame.random,6.0f,3.0f,6.0f,255);
+            DeleteMoby(moby);
         }
         return;
     case 3:
-        if (fast_dec_word_timer(state)) {obj[0x20]=2; return;}
-        math_step_value_toward_target(obj+0x18,state->height,&state->speed,PAL_ACCEL(PER_SEC_SQ(100)),PAL_ACCEL(PER_SEC_SQ(100)),PAL_SPEED(PER_SEC(20)));
-        *(float *)(obj+0xF0)=FastAddRotations(*(float *)(obj+0xF0),math_random_int_range(-10,10)*0.017453294f);
-        *(float *)(obj+0xF4)=FastAddRotations(*(float *)(obj+0xF4),math_random_int_range(-10,10)*0.017453294f);
-        *(float *)(obj+0xF8)=FastAddRotations(*(float *)(obj+0xF8),math_random_int_range(-5,25)*0.017453294f);
-        velocity=&state->velocity;
-        vec_scale_to_length(velocity,velocity,state->speed);
+        if (fast_dec_word_timer(vars)) {moby[0x20]=2; return;}
+        math_step_value_toward_target(moby+0x18,vars->height,&vars->speed,PAL_ACCEL(PER_SEC_SQ(100)),PAL_ACCEL(PER_SEC_SQ(100)),PAL_SPEED(PER_SEC(20)));
+        *(float *)(moby+0xF0)=FastAddRotations(*(float *)(moby+0xF0),math_random_int_range(-10,10)*0.017453294f);
+        *(float *)(moby+0xF4)=FastAddRotations(*(float *)(moby+0xF4),math_random_int_range(-10,10)*0.017453294f);
+        *(float *)(moby+0xF8)=FastAddRotations(*(float *)(moby+0xF8),math_random_int_range(-5,25)*0.017453294f);
+        velocity=&vars->velocity;
+        vec_scale_to_length(velocity,velocity,vars->speed);
         break;
     default:
         speed = 0.0f;
         return;
     }
-    speed=state->speed;
+    speed=vars->speed;
     frame.random.q=0;
-    position=obj+0x10;
+    position=moby+0x10;
     frame.random.f[0]=math_random_float_range(-1.0f,1.0f);
     frame.random.f[1]=math_random_float_range(-1.0f,1.0f);
     frame.random.f[2]=math_random_float_range(-1.0f,1.0f);
@@ -119,6 +119,6 @@ void hit_reaction_burst_update_pal(char *obj) {
             *(short *)(payload+0x1E)=0x7F;}
         }
     }
-    obj+=0x10;
-    part_spawn_cloud_pal(obj,&frame.direction,6,127,0xB0B0B0,3,80000.0f,40000.0f,1.0f,-0.0004f,0.0f);
+    moby+=0x10;
+    part_spawn_cloud_pal(moby,&frame.direction,6,127,0xB0B0B0,3,80000.0f,40000.0f,1.0f,-0.0004f,0.0f);
 }

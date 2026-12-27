@@ -8,7 +8,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern void UpdateHeroAttachment_pal(u32, void *, void *);
-extern void hero_probe_ground(void);
 extern void EaseHeroPositionToGoal_pal(void);
 
 /* Integrate hero motion, resolve contacts, and measure the resulting displacement. */
@@ -16,7 +15,7 @@ void HeroApplyMotionCollision_pal(void)
 {
     Vec4 initial, planar, vertical;
     Vec4 *resolved;
-    float limit, magnitude, component, saved_w;
+    float limit, magnitude, component, savedW;
     int state;
 
     qcopy(initial.f, g_hero.motion.pos);
@@ -96,9 +95,9 @@ void HeroApplyMotionCollision_pal(void)
     qcopy(planar.f, g_hero.motion.pos);
     if (FastVecLength(g_hero.motion.platform_delta) > 0.0001f) {
         FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, g_hero.motion.platform_delta);
-        saved_w = g_hero.motion.platform_delta[3];
+        savedW = g_hero.motion.platform_delta[3];
         vec_clear_128((VecQuad *)g_hero.motion.platform_delta);
-        g_hero.motion.platform_delta[3] = saved_w;
+        g_hero.motion.platform_delta[3] = savedW;
         hero_resolve_collision_with_rewind();
         hero_probe_ground();
         FastVecSub(g_hero.motion.displacement, g_hero.motion.pos, initial.f);

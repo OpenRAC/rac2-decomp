@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/render.h"
 #include "enums/level.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -25,9 +26,8 @@
  */
 
 extern s32 g_current_map_index;
-extern s8 ref_L11_0030ED58_00[];
-extern s32 ref_L11_0030ED58_01 __attribute__((sda));
-extern void ref_L11_0030ED58_02(s32 *, s32, s32, s32, s32);
+extern s8 g_scene_playback_state[];
+extern s32 g_progress_cue_quad __attribute__((sda));
 
 /* When the game is in state 11 and the level is in mode 2, picks one of three cues from a
    progress counter and starts it. */
@@ -38,7 +38,7 @@ void level_start_progress_cue(void) {
     s32 limit ;
 
     if (g_current_map_index == LEVEL_JOBA) {
-        level_state = ref_L11_0030ED58_00;
+        level_state = g_scene_playback_state;
         if ((*(s32 *)((s8 *)level_state + 0x30)) == 2) {
             progress = (*(s32 *)((s8 *)level_state + 0x34));
             cue_id = -1;
@@ -53,7 +53,7 @@ void level_start_progress_cue(void) {
                 }
             }
             if (cue_id != -1) {
-                ref_L11_0030ED58_02(&ref_L11_0030ED58_01, cue_id, 2, 0x80808080, 0);
+                DrawQuadWithRotatedUVs(&g_progress_cue_quad, cue_id, 2, 0x80808080, 0);
             }
         }
     }

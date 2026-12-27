@@ -30,10 +30,10 @@ extern float g_sender_size_range[] __attribute__((sda));
 /* Update the launcher state, dispatch its target effect and emit particles. */
 void entity_sender_update_pal(Moby *moby)
 {
-    float point_a[4] __attribute__((aligned(16)));
-    float point_b[4] __attribute__((aligned(16)));
-    float particle_pos[4] __attribute__((aligned(16)));
-    float particle_vel[4] __attribute__((aligned(16)));
+    float probe_pos[4] __attribute__((aligned(16)));
+    float aim_pos[4] __attribute__((aligned(16)));
+    float spark_pos[4] __attribute__((aligned(16)));
+    float spark_vel[4] __attribute__((aligned(16)));
     int count;
     SiberiusEntitySenderVars *vars = moby->pvars;
     unsigned char *target;
@@ -63,15 +63,15 @@ void entity_sender_update_pal(Moby *moby)
         if (fast_dec_word_timer(&vars->timer)) {
             target=entity_find_last_idle_member(vars->group,&count);
             if (target) {
-                *(VecQuad *)point_a=0;
-                point_a[2]=0.7f;
-                matrix_mul_vec3(point_a,point_a,moby->rot_rows);
-                FastVecAdd(point_a,point_a,moby->position);
-                if (!coll_test_point(point_a,0.5f,0,moby)) {
-                    *(VecQuad *)point_b=0;
-                    point_b[2]=0.5f;
-                    FastVecAdd(point_b,point_b,moby->position);
-                    entity_send_and_shrink(target,moby->position,point_b,vars->platform);
+                *(VecQuad *)probe_pos=0;
+                probe_pos[2]=0.7f;
+                matrix_mul_vec3(probe_pos,probe_pos,moby->rot_rows);
+                FastVecAdd(probe_pos,probe_pos,moby->position);
+                if (!coll_test_point(probe_pos,0.5f,0,moby)) {
+                    *(VecQuad *)aim_pos=0;
+                    aim_pos[2]=0.5f;
+                    FastVecAdd(aim_pos,aim_pos,moby->position);
+                    entity_send_and_shrink(target,moby->position,aim_pos,vars->platform);
                     PlayMobySound(0,0,moby);
                     vars->timer=50;
                 }
@@ -85,23 +85,23 @@ void entity_sender_update_pal(Moby *moby)
         }
         gfx_add_draw_callback_first(entity_draw_glow_disc,moby);
         if (moby->in_view && !math_random_int_below(5)) {
-            qzero_nc(point_b); qzero_nc(point_a);
+            qzero_nc(aim_pos); qzero_nc(probe_pos);
             if (vars->platform) {
-                moby_transform_point_and_rotation_by_parent(moby,(void *)vars->platform,moby->position,point_a,point_b,point_a);
-                FastVecSub(point_b,point_b,moby->position);
+                moby_transform_point_and_rotation_by_parent(moby,(void *)vars->platform,moby->position,probe_pos,aim_pos,probe_pos);
+                FastVecSub(aim_pos,aim_pos,moby->position);
             }
             angle=math_random_angle();
-            particle_pos[0]=FastCos(angle)*0.4f;
-            particle_pos[1]=FastSin(angle)*0.4f;
-            particle_pos[2]=0;
-            FastVecAdd(particle_pos,particle_pos,moby->position);
+            spark_pos[0]=FastCos(angle)*0.4f;
+            spark_pos[1]=FastSin(angle)*0.4f;
+            spark_pos[2]=0;
+            FastVecAdd(spark_pos,spark_pos,moby->position);
             size=math_random_float_range(g_sender_size_range[0],g_sender_size_range[1]);
             color=FastTweenColor(g_sender_color_pair_gp[0],g_sender_color_pair[1],math_random_float_range(0,1));
             speed=math_random_float_range(1,2);
             life=PAL_FRAMES(math_random_int_range(30,60));
-            qcopy(particle_vel,point_b);
-            particle_vel[2]=speed/IntToFloat(life);
-            part_spawn_hero_relative(particle_pos,particle_vel,color,size,(unsigned char)life,(unsigned char)math_random_int_below(255),0);
+            qcopy(spark_vel,aim_pos);
+            spark_vel[2]=speed/IntToFloat(life);
+            part_spawn_hero_relative(spark_pos,spark_vel,color,size,(unsigned char)life,(unsigned char)math_random_int_below(255),0);
         }
         break;
     case 3:

@@ -10,14 +10,9 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "structs/camera.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
-extern void moby_set_state(char *, int, int);
-extern Impact *moby_get_hit(char *,int,int);
-extern void DeleteMoby(char *);
-extern void part_spawn_scaled_bolts(char *, int, float);
-extern void moby_compute_local_point(char *, void *, float, float, float);
-extern void refresh_moby_spatial_bounds(char *);
-extern float moby_update_aim_target_strength(char *,char *);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, int);
@@ -45,17 +40,17 @@ void breakable_machine_update(Moby *moby) {
  damage=moby_update_aim_target_strength(moby,moby_get_hit(moby,0x230000,0));
  if(damage>0) {
  vars->fade.color[0]=255; vars->fade.color[1]=128; vars->fade.color[2]=128;
- gfx_start_color_fade(moby,(char *)vars+0x50);
+ gfx_start_color_fade(moby,&vars->fade);
  vars->info.health-=damage;
  }
  if(vars->info.health<0) moby_set_state(moby,2,-1);
- gfx_update_color_fade(moby,(char *)vars+0x50); ((unsigned char *)moby)[0xA8]=255; break;
+ gfx_update_color_fade(moby,&vars->fade); ((unsigned char *)moby)[0xA8]=255; break;
  case 2:
  if(flag_set_first_pending(moby)) {
  SpawnExplosion(moby->position, 1, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20);
  PlayMobySound(1,0,moby);
  }
- gfx_update_color_fade(moby,(char *)vars+0x50);
+ gfx_update_color_fade(moby,&vars->fade);
  vars->roll_speed+=DEG_PER_SEC(1);
  moby->rot[1]=FastAddRotations(moby->rot[1],vars->roll_speed);
  if(moby->rot[1]>0.62831855f && g_hero.state.current!=HERO_STATE_SURFACE_HURT) {

@@ -17,7 +17,7 @@ extern float g_tethered_body_param_b __attribute__((sda));
 extern float g_tethered_body_param_c __attribute__((sda));
 extern void pushable_moby_update_pal(void *, void *, f32, f32, f32, s32);
 
-/* hud_l20_draw_timer_bar_pal, the PAL copy of hud_draw_timer_bar: the same C as hud_l18_draw_timer_bar_pal, with
+/* hud_draw_timer_bar_l20_pal, the PAL copy of hud_draw_timer_bar: the same C as hud_draw_timer_bar_l18_pal, with
    the bar maximum scaled to 50 Hz, the blink cut-off 250 and the seconds divided by 50. */
 
 /* -G8 for the HUD layout words. Incomplete sda arrays keep the resource pointer and the screen
@@ -32,11 +32,11 @@ extern u32 g_timer_bar_color_a_end __attribute__((sda)), g_timer_bar_color_b_end
 extern s32 g_timer_bar_half_gap __attribute__((sda)), g_timer_bar_y __attribute__((sda));
 extern s32 g_timer_bar_width __attribute__((sda)), g_timer_bar_height __attribute__((sda));
 extern s32 g_timer_text_y __attribute__((sda)), g_timer_bar_y_offset __attribute__((sda));
-extern char g_str_l18_timer_format[];
+extern char g_str_timer_format_l18[];
 extern s32 sprintf(char *, char *, ...);
 extern void FontPrintCenterScaled_pal(s32, s32, s64, char *, s32, float);
 /* Draws the on-screen timer bar and countdown number when the player is in this special mode (PAL: 50 Hz timings). Returns 1 if it drew. */
-s32 hud_l20_draw_timer_bar_pal(void)
+s32 hud_draw_timer_bar_l20_pal(void)
 {
     s32 colors[2];
     char text[16];
@@ -73,7 +73,7 @@ s32 hud_l20_draw_timer_bar_pal(void)
                       g_timer_bar_y + g_timer_bar_height, 0xFFFFF1, colors);
         remaining = *(u16 *)(state + 0x3BC);
         if (remaining < 32 || remaining > 250 || (remaining & 24)) {
-            sprintf(text, g_str_l18_timer_format, (s16)remaining / 50);
+            sprintf(text, g_str_timer_format_l18, (s16)remaining / 50);
             FontPrintCenterScaled_pal(middle, g_timer_text_y + 1, 0xFF000000, text, 3, 0.96f);
             FontPrintCenterScaled_pal(middle, g_timer_text_y - 1, 0xFF000000, text, 3, 1.04f);
             FontPrintCenterScaled_pal(middle, g_timer_text_y, colors[0], text, 3, 1.0f);

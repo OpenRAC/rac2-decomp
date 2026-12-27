@@ -10,7 +10,7 @@
 #include "game/render.h"
 #include "game/collision.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -58,7 +58,7 @@ void sweeping_beam_update_pal(Moby *self)
         u16 id = (u16)self->uid;
         int i;
 
-        if (g_level_l12_checkpoint.mobys.gone[(s16)id])
+        if (g_level_checkpoint_l12.mobys.gone[(s16)id])
             goto Destroy;
         {
             int packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
@@ -196,14 +196,14 @@ Destroy:
     }
     {
         HeroMotion *query = &g_hero.motion;
-        float height, probe_z;
+        float height, t;
         float *pos;
 
         if (IsPointInCuboid(query, state->index)) {
-            probe_z = query->pos[2];
-            if (state->start[2] + 4.0f <= probe_z)
+            t = query->pos[2];
+            if (state->start[2] + 4.0f <= t)
                 height = state->heights[2];
-            else if (state->start[2] + 1.0f <= probe_z)
+            else if (state->start[2] + 1.0f <= t)
                 height = state->heights[1];
             else
                 height = state->heights[0];
@@ -228,10 +228,10 @@ Destroy:
                 beam_restore_child_collision(self);
             }
         } else if (IsPointInCuboid((unsigned char *)query->body_center, state->index)) {
-            probe_z = query->body_center[2];
-            if (state->start[2] + 4.0f <= probe_z)
+            t = query->body_center[2];
+            if (state->start[2] + 4.0f <= t)
                 height = state->heights[2];
-            else if (state->start[2] + 1.0f <= probe_z)
+            else if (state->start[2] + 1.0f <= t)
                 height = state->heights[1];
             else
                 height = state->heights[0];

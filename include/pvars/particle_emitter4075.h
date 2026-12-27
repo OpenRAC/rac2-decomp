@@ -5,7 +5,7 @@
 
 /*
  * Class 4075.
- * Its update: particle_l06_emitter_update.
+ * Its update: particle_emitter_update_l06.
  */
 typedef struct ParticleEmitter4075Vars {
     /* 0x00 */ s32 burst_delay;

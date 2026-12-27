@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern CheckpointState g_level_l09_checkpoint;
+extern CheckpointState g_level_checkpoint_l09;
 
 /* target_mover_update of mob_list_update_flags.c, in a unit of its own: its MACRO_ADDR declarations of
    g_current_map_index and the record bases are not the ones the rest of that file uses. Retail reads each
@@ -68,7 +68,7 @@ void target_mover_update(Moby *moby) {
         qcopy_nc(vars->rot, moby->rot);
         id = (u16)moby->uid;
         /* The byte is read once, ahead of the odd/even test, and each arm tests its own nibble. */
-        if (g_level_l09_checkpoint.mobys.gone[(s16)id]
+        if (g_level_checkpoint_l09.mobys.gone[(s16)id]
             || (bits = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)],
                 (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
             qcopy_nc(moby->position, g_cuboids_l09[vars->point].pos);

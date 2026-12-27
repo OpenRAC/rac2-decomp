@@ -8,8 +8,6 @@
 
 #include "pvars/slot.h"
 #include "structs/moby.h"
-extern int PickAmmoDropItem(char *, int *);
-extern char *SpawnWeaponAmmoPickup(float *, int, int, int);
 extern u8 *moby_create_effect_at_position(float *, int);
 extern void STUB_printf(const char *, ...);
 extern char g_str_slot_award[];
@@ -27,42 +25,42 @@ extern PlayerStats g_player_stats __attribute__((sda));
    one-shot (the flag at g_player_stats + 0x79, snd_play_from_global_bank, msg_box_show_short_text_id and g_scene_trigger_flag_l02) and
    adds 300 to g_player_bolts. Modes 1, 3, 4 and 5 call PlayMobySound with 2 first, any other mode
    with 3. */
-void slot_machine_award_prize_us2(Moby *moby) {
-    SlotVars *state = moby->pvars;
-    float a[4];
-    float b[4];
-    int out;
-    char *p;
-    unsigned int sel;
+void slot_machine_award_prize_us2(Moby *actor) {
+    SlotVars *state = actor->pvars;
+    float spawn_point[4];
+    float random_offset[4];
+    int ammo_item;
+    char *pickup_velocity;
+    unsigned int prize_mode;
 
-    moby_set_state(moby, 1, -1);
-    math_random_planar_offset(b, 1.0f);
-    moby_compute_local_point(moby, a, 3.0f, 0.0f, 2.0f);
-    FastVecAdd(a, b, a);
-    sel = state->mode_5C - 1;
-    switch (sel) {
+    moby_set_state(actor, 1, -1);
+    math_random_planar_offset(random_offset, 1.0f);
+    moby_compute_local_point(actor, spawn_point, 3.0f, 0.0f, 2.0f);
+    FastVecAdd(spawn_point, random_offset, spawn_point);
+    prize_mode = state->mode_5C - 1;
+    switch (prize_mode) {
     case 0:
-        PlayMobySound(2, 0x20, moby);
-        part_spawn_bolt_pickups(moby, 0xF, 0x41, 3, -1, 4, 0.0f);
+        PlayMobySound(2, 0x20, actor);
+        part_spawn_bolt_pickups(actor, 0xF, 0x41, 3, -1, 4, 0.0f);
         return;
     case 1:
         state->has_started = 1;
         g_hovering_object_count--;
-        moby_set_state(moby, 5, -1);
+        moby_set_state(actor, 5, -1);
         return;
     case 2:
-        PlayMobySound(2, 0x20, moby);
-        PickAmmoDropItem(moby, &out);
-        p = *(char **)(SpawnWeaponAmmoPickup(a, out, -1, 0) + 0x68);
-        FastVecScale(p, p, 0.35f);
+        PlayMobySound(2, 0x20, actor);
+        PickAmmoDropItem(actor, &ammo_item);
+        pickup_velocity = *(char **)(SpawnWeaponAmmoPickup(spawn_point, ammo_item, -1, 0) + 0x68);
+        FastVecScale(pickup_velocity, pickup_velocity, 0.35f);
         return;
     case 3:
-        PlayMobySound(2, 0x20, moby);
-        moby_create_effect_at_position(a, 0);
+        PlayMobySound(2, 0x20, actor);
+        moby_create_effect_at_position(spawn_point, 0);
         STUB_printf(g_str_slot_award);
         return;
     case 4:
-        PlayMobySound(2, 0x20, moby);
+        PlayMobySound(2, 0x20, actor);
         if (g_player_stats.once == 0) {
             g_player_stats.once = 1;
             snd_play_from_global_bank(1, 0, 0);
@@ -72,7 +70,7 @@ void slot_machine_award_prize_us2(Moby *moby) {
         g_player_bolts += 300;
         return;
     default:
-        PlayMobySound(3, 0x20, moby);
+        PlayMobySound(3, 0x20, actor);
         return;
     }
 }

@@ -1,10 +1,6 @@
 #include "common.h"
 #include "structs/movie.h"
-extern int mpeg_dec_print_message(void *, int *);
-extern int mpeg_dec_callback_add_dma(void);
-extern int mpeg_dec_callback_save_state(void);
-extern int mpeg_dec_callback_restore_state(void);
-extern int mpeg_dec_callback_get_timestamp(void *, void *);
+#include "game/movie.h"
 
 typedef int (*MpegCallback)(void *mpeg, void *cb_data, void *data);
 /* What sce_mpeg_add_callback asks for (the numbers are those of the library). */

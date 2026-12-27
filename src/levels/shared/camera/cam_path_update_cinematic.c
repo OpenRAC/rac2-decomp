@@ -9,7 +9,7 @@
 #include "game/camera.h"
 
 typedef struct CamKeys { char pad[0x60]; float vals[8]; int ids[8]; } CamKeys;
-extern char *g_camera_defs_l00 MACRO_ADDR;
+extern CameraDef *g_camera_defs_l00 MACRO_ADDR;
 extern float g_black_fade_l00 MACRO_ADDR;
 extern Moby *g_moby_pool_start_l00 MACRO_ADDR;
 extern LevelPath *g_paths_l00[];
@@ -27,7 +27,7 @@ void FastVecCross(void *,void *,void *);
 float FastSin(float);
 float FastCos(float);
 void UpdateViewContext(void);
-s32 hero_l00_set_move_state(int,int);
+s32 hero_set_move_state_l00(int,int);
 int Spline_AdvanceByDistance(void *,void *,int *,float *,float,int);
 int FastDecTimer(void *);
 float math_cosine_blend(float,float,float);
@@ -51,11 +51,11 @@ void cam_path_update_cinematic(Camera *camera) {
     float t;
 
     vars = camera->state_buf;
-    follow = &vars->run;
+    follow = (PathCameraRun *)(&vars->run);
     k = &vars->zoom;
-    settings = *(char **)(g_camera_defs_l00 + camera->def_index * 0x20 + 0x1C);
+    settings = g_camera_defs_l00[camera->def_index].info;
     g_cinematic_phase_flag = 1;
-    phase = *(short *)((char *)follow + 0x14);
+    phase = *(short *)&follow->stage;
 
     /* Phases: 0 raises the fade (probably a screen fade) and then places the camera; 1 lowers it
        while following the path; 2 raises it again and hands control back; 3 is finished. */
@@ -113,7 +113,7 @@ void cam_path_update_cinematic(Camera *camera) {
             camera->transition_state = CAMERA_TRANSITION_CUT;
             g_cutscene_active_flag_l00 = 0;
             if (settings->keep_hero_state == 0) {
-                hero_l00_set_move_state(HERO_STATE_IDLE, 1);
+                hero_set_move_state_l00(HERO_STATE_IDLE, 1);
             }
         }
         if (settings->move_in_fade == 0) {
@@ -157,10 +157,10 @@ void cam_path_update_cinematic(Camera *camera) {
                 return;
             }
         }
-        fov_keys = settings;
+        fov_keys = (PathCameraInfo *)settings;
         i = 0;
         while (i < 7 && fov_keys->ids[i] >= 0 && fov_keys->ids[i + 1] >= 0) {
-            if (*(int *)follow >= fov_keys->ids[i] && *(int *)follow < fov_keys->ids[i + 1]) {
+            if (follow->segment >= fov_keys->ids[i] && follow->segment < fov_keys->ids[i + 1]) {
                 ViewParams *view_params;
                 float distance_into_span = 0.0f;
                 float segment_progress = follow->segment_dist;
@@ -171,12 +171,12 @@ void cam_path_update_cinematic(Camera *camera) {
                 float cosine;
                 int j;
                 int j2;
-                for (j = fov_keys->ids[i]; j < *(int *)follow; j++) {
+                for (j = fov_keys->ids[i]; j < follow->segment; j++) {
                     distance_into_span = distance_into_span + path->points[j].w;
                 }
                 span_length = distance_into_span;
                 distance_into_span = distance_into_span + segment_progress;
-                for (j2 = *(int *)follow; j2 < fov_keys->ids[i + 1]; j2++) {
+                for (j2 = follow->segment; j2 < fov_keys->ids[i + 1]; j2++) {
                     span_length = span_length + path->points[j2].w;
                 }
                 fov_degrees = math_cosine_blend(fov_keys->vals[i], fov_keys->vals[i + 1], distance_into_span / span_length);

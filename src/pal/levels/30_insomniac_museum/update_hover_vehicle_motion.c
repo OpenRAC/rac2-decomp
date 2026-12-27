@@ -32,13 +32,13 @@ extern float g_vehicle_yaw_target_scale __attribute__((sda));
 extern float g_vehicle_steer_uncontrolled_bonus __attribute__((sda));
 extern float g_vehicle_lift_uncontrolled __attribute__((sda));
 extern float g_vehicle_throttle_speed_scale __attribute__((sda));
-extern float g_vehicle_l30_min_speed_2 __attribute__((sda));
-extern float g_vehicle_l30_ground_offset_2 __attribute__((sda));
+extern float g_vehicle_min_speed_2_l30 __attribute__((sda));
+extern float g_vehicle_ground_offset_2_l30 __attribute__((sda));
 extern float g_vehicle_hit_param_c __attribute__((sda));
 extern float g_vehicle_hit_param_b __attribute__((sda));
 extern float g_vehicle_hit_param_a __attribute__((sda));
 extern float g_vehicle_brake_strength __attribute__((sda));
-extern float g_vehicle_l30_speed_limit_2 __attribute__((sda));
+extern float g_vehicle_speed_limit_2_l30 __attribute__((sda));
 extern float g_vehicle_steer_speed_blend __attribute__((sda));
 extern float g_vehicle_input_yaw_scale __attribute__((sda));
 extern float g_vehicle_pitch_follow_b __attribute__((sda));
@@ -50,13 +50,13 @@ extern float g_vehicle_roll_speed_scale __attribute__((sda));
 extern float g_vehicle_roll_follow __attribute__((sda));
 extern float g_vehicle_drag_scale_b __attribute__((sda));
 extern float g_vehicle_drag_scale_a __attribute__((sda));
-extern float g_vehicle_l30_gravity_2 __attribute__((sda));
+extern float g_vehicle_gravity_2_l30 __attribute__((sda));
 extern float g_vehicle_ground_probe_radius __attribute__((sda));
-extern float g_vehicle_l30_hover_spring_2 __attribute__((sda));
+extern float g_vehicle_hover_spring_2_l30 __attribute__((sda));
 extern float g_vehicle_lift_controlled __attribute__((sda));
 extern float g_vehicle_turn_speed __attribute__((sda));
 extern float g_vehicle_drive_scale __attribute__((sda));
-extern float g_vehicle_l30_vertical_damping_2 __attribute__((sda));
+extern float g_vehicle_vertical_damping_2_l30 __attribute__((sda));
 extern float g_vehicle_drag_scale __attribute__((sda));
 extern float g_vehicle_steer_yaw_scale __attribute__((sda));
 extern float g_vehicle_jump_boost __attribute__((sda));
@@ -72,7 +72,7 @@ typedef struct {
     float control;
     char gap6c[0x30];
     int jump_timer;
-} Motion;
+} HoverVehicleMotion;
 extern CollisionHit g_collision_hit_l30;
 extern void hover_read_inputs_full(float *,float *,float *,float *,float *,float *);
 extern void part_spawn_museum_dust_burst_pal(void *,void *,int,float,float,float,float,float,float);
@@ -87,10 +87,10 @@ void UpdateHoverVehicleMotion_pal(Moby *object,int input)
         Vec4A pos;
         union { Vec4A inverse[4]; struct { Vec4A delta, normal; } contact; } scratch;
     } frame;
-    Motion *motion=object->pvars;
+    HoverVehicleMotion *motion=object->pvars;
     struct { float steer, throttle, yaw, brake, strafe, jump; } in;
-    float control, height, speed, turn_speed, lift, sign, amplitude, desired_height, acceleration, brake_scale;
-    float speed_limit, steering_delta, drive_ratio, drive, angle_delta, target_angle, projection, steer_radians, roll_speed, target_roll, steering_boost, strafe_delta, strafe_scale, yaw_half;
+    float control, height, speed, turnSpeed, lift, sign, amplitude, desiredHeight, acceleration, brakeScale;
+    float speedLimit, steeringDelta, driveRatio, drive, angleDelta, targetAngle, projection, steerRadians, rollSpeed, targetRoll, steeringBoost, strafeDelta, strafeScale, yawHalf;
     int special, apply;
     in.jump=in.strafe=in.brake=in.yaw=in.throttle=in.steer=0.0f;
     if(input) hover_read_inputs_full(&in.steer,&in.throttle,&in.yaw,&in.brake,&in.strafe,&in.jump);
@@ -104,42 +104,42 @@ void UpdateHoverVehicleMotion_pal(Moby *object,int input)
     in.yaw*=DEG(1);
     in.yaw*=g_vehicle_input_yaw_scale;
     speed=FastVecLength(motion)*motion->control;
-    turn_speed=g_vehicle_turn_speed*PAL_SPEED(PER_SEC(1));
-    speed_limit=g_vehicle_l30_speed_limit_2*PAL_SPEED(PER_SEC(1));
-    steering_delta=in.steer*((speed<speed_limit?speed:speed_limit)/speed_limit*g_vehicle_steer_speed_blend+(1.0f-g_vehicle_steer_speed_blend)+g_vehicle_steer_uncontrolled_bonus*(1.0f-motion->control));
-    steering_delta*=PAL_SPEED(DEG_PER_SEC(1));
-    motion->yaw=FastAddRotations(motion->yaw,g_vehicle_steer_yaw_scale*steering_delta);
-    steer_radians=in.steer*DEG(1);
-    roll_speed=g_vehicle_roll_speed_scale*steer_radians;
-    roll_speed*=motion->control;
-    target_roll=roll_speed*(g_vehicle_roll_throttle_blend*in.throttle+(1.0f-g_vehicle_roll_throttle_blend));
-    motion->roll+=(target_roll-object->rot[0])*g_vehicle_roll_follow;
+    turnSpeed=g_vehicle_turn_speed*PAL_SPEED(PER_SEC(1));
+    speedLimit=g_vehicle_speed_limit_2_l30*PAL_SPEED(PER_SEC(1));
+    steeringDelta=in.steer*((speed<speedLimit?speed:speedLimit)/speedLimit*g_vehicle_steer_speed_blend+(1.0f-g_vehicle_steer_speed_blend)+g_vehicle_steer_uncontrolled_bonus*(1.0f-motion->control));
+    steeringDelta*=PAL_SPEED(DEG_PER_SEC(1));
+    motion->yaw=FastAddRotations(motion->yaw,g_vehicle_steer_yaw_scale*steeringDelta);
+    steerRadians=in.steer*DEG(1);
+    rollSpeed=g_vehicle_roll_speed_scale*steerRadians;
+    rollSpeed*=motion->control;
+    targetRoll=rollSpeed*(g_vehicle_roll_throttle_blend*in.throttle+(1.0f-g_vehicle_roll_throttle_blend));
+    motion->roll+=(targetRoll-object->rot[0])*g_vehicle_roll_follow;
     frame.dir.x=FastCos(motion->yaw);
     frame.dir.y=FastSin(motion->yaw); frame.dir.z=0;
     if(in.throttle<0) in.throttle*=g_vehicle_reverse_throttle_scale;
     sign=1.0f;
     if(in.throttle<0) sign=-1.0f;
-    amplitude=math_fabs(in.steer); drive_ratio=IntegerPower(2,(turn_speed-speed)/turn_speed);
-    steering_boost=g_vehicle_steer_boost_scale*amplitude;
-    steering_boost*=sign;
-    drive=in.throttle+steering_boost;
+    amplitude=math_fabs(in.steer); driveRatio=IntegerPower(2,(turnSpeed-speed)/turnSpeed);
+    steeringBoost=g_vehicle_steer_boost_scale*amplitude;
+    steeringBoost*=sign;
+    drive=in.throttle+steeringBoost;
     drive*=PAL_ACCEL(PER_SEC_SQ(1));
     object->anim_speed+=(in.throttle*g_vehicle_throttle_speed_scale-object->anim_speed)*0.02f;
     drive*=g_vehicle_drive_scale;
-    acceleration=drive*drive_ratio;
+    acceleration=drive*driveRatio;
     FastVecAdd(&frame.old,(Vec4A *)object->position,motion);
     height=coll_probe_ground_height_below(&frame.old,0,0.5f);
     special=0;
     if(GetCollHitMaterial()==1 || GetCollHitMaterial()==11) special=1;
     if(object->position[2]<height+lift+0.3f && special) object->state=5;
-    desired_height=height+lift;
+    desiredHeight=height+lift;
     if(g_vehicle_jump_timer_max-g_vehicle_jump_boost_window<motion->jump_timer) motion->velocity.z+=g_vehicle_jump_boost*PAL_ACCEL(PER_SEC_SQ(1));
-    else motion->velocity.z-=g_vehicle_l30_gravity_2*PAL_ACCEL(PER_SEC_SQ(1));
+    else motion->velocity.z-=g_vehicle_gravity_2_l30*PAL_ACCEL(PER_SEC_SQ(1));
     if(height!=0) {
         apply=1;
-        if(desired_height<frame.old.z) {
-            angle_delta=fast_subtract_rotations(in.yaw,motion->pitch);
-            motion->pitch=FastAddRotations(motion->pitch,angle_delta*g_vehicle_pitch_follow_b);
+        if(desiredHeight<frame.old.z) {
+            angleDelta=fast_subtract_rotations(in.yaw,motion->pitch);
+            motion->pitch=FastAddRotations(motion->pitch,angleDelta*g_vehicle_pitch_follow_b);
             if(g_current_map_index==LEVEL_TABORA) apply=0;
         } else {
             if(motion->jump_timer==0 && in.jump>0.2f) motion->jump_timer=PAL_FRAMES(g_vehicle_jump_timer_max);
@@ -147,10 +147,10 @@ void UpdateHoverVehicleMotion_pal(Moby *object,int input)
                 frame.old.z=height;
                 FastVecScale(motion,motion,g_vehicle_drag_scale_b);
             }
-            motion->velocity.z+=((desired_height-frame.old.z)*g_vehicle_l30_hover_spring_2-motion->velocity.z)*g_vehicle_l30_hover_spring_2;
+            motion->velocity.z+=((desiredHeight-frame.old.z)*g_vehicle_hover_spring_2_l30-motion->velocity.z)*g_vehicle_hover_spring_2_l30;
             if(in.brake>0) {
-                brake_scale=1.0f-g_vehicle_brake_strength*in.brake;
-                motion->velocity.x*=brake_scale; motion->velocity.y*=brake_scale;
+                brakeScale=1.0f-g_vehicle_brake_strength*in.brake;
+                motion->velocity.x*=brakeScale; motion->velocity.y*=brakeScale;
             }
             {
                 Vec4A *right=frame.matrix, *up, *ahead=&frame.matrix[2];
@@ -161,21 +161,21 @@ void UpdateHoverVehicleMotion_pal(Moby *object,int input)
             }
             qzero_nc(&frame.matrix[3]);
             mat_get_euler_angles(frame.matrix,&frame.pos);
-            yaw_half=in.yaw*0.5f;
-            target_angle=FastAddRotations(-frame.pos.y,yaw_half*(g_vehicle_yaw_target_scale*(motion->control+1.0f)));
-            angle_delta=fast_subtract_rotations(target_angle,motion->pitch);
-            motion->pitch=FastAddRotations(motion->pitch,angle_delta*g_vehicle_pitch_follow_a);
+            yawHalf=in.yaw*0.5f;
+            targetAngle=FastAddRotations(-frame.pos.y,yawHalf*(g_vehicle_yaw_target_scale*(motion->control+1.0f)));
+            angleDelta=fast_subtract_rotations(targetAngle,motion->pitch);
+            motion->pitch=FastAddRotations(motion->pitch,angleDelta*g_vehicle_pitch_follow_a);
             FastVecScale(motion,motion,g_vehicle_drag_scale);
             matrix_from_basis_rows(frame.scratch.inverse,(Vec4A *)object->rot_rows[0]);
             transform_vector(motion,motion,frame.scratch.inverse);
-            motion->velocity.y*=g_vehicle_l30_vertical_damping_2;
+            motion->velocity.y*=g_vehicle_vertical_damping_2_l30;
             matrix_mul_vec3(motion,motion,(Vec4A *)object->rot_rows[0]);
         }
         if(apply) {
             vec_scale_to_length(&frame.accel,(Vec4A *)object->rot_rows[0],acceleration);
-            strafe_delta=in.strafe*PAL_ACCEL(PER_SEC_SQ(1));
-            strafe_scale=g_vehicle_strafe_scale*strafe_delta;
-            vec_scale_to_length(frame.matrix,(Vec4A *)object->rot_rows[1],strafe_scale*motion->control);
+            strafeDelta=in.strafe*PAL_ACCEL(PER_SEC_SQ(1));
+            strafeScale=g_vehicle_strafe_scale*strafeDelta;
+            vec_scale_to_length(frame.matrix,(Vec4A *)object->rot_rows[1],strafeScale*motion->control);
             FastVecAdd(&frame.accel,&frame.accel,frame.matrix);
             FastVecAdd(motion,motion,&frame.accel);
         }
@@ -206,9 +206,9 @@ void UpdateHoverVehicleMotion_pal(Moby *object,int input)
         part_spawn_museum_dust_burst_pal(object,(Vec4A *)&g_collision_hit_l30.point,g_museum_dust_param_a,g_museum_dust_param_b,g_museum_dust_param_c,g_museum_dust_param_d,g_museum_dust_param_e,g_museum_dust_param_f,1.0f);
     }
     moby_transform_joint_to_world(object,0,&frame.matrix[3]);
-    frame.matrix[3].z+=g_vehicle_l30_ground_offset_2;
+    frame.matrix[3].z+=g_vehicle_ground_offset_2_l30;
     coll_process_hit(&frame.matrix[3],0,object,frame.matrix,g_vehicle_hit_param_a);
-    if(FastVecLength(motion)>g_vehicle_l30_min_speed_2*PAL_SPEED(PER_SEC(1))) {
+    if(FastVecLength(motion)>g_vehicle_min_speed_2_l30*PAL_SPEED(PER_SEC(1))) {
         moby_transform_joint_to_world(object,1,&frame.scratch.contact.delta);
         coll_process_hit(&frame.scratch.contact.delta,0,object,frame.matrix,g_vehicle_hit_param_c);
     }

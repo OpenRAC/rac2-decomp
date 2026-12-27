@@ -5,7 +5,7 @@
 
 /*
  * Class 4346.
- * Its update: spark_l01_burst_update.
+ * Its update: spark_burst_update_l01.
  */
 typedef struct SparkBurstVars {
     /* 0x00 */ s32 unbreakable;

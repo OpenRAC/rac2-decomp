@@ -44,6 +44,8 @@
 #include "structs/level_memory.h"
 #include "globals/level_text_entry.h"
 #include "structs/checkpoint.h"
+#include "game/ui.h"
+#include "game/particles.h"
 
 /* Reads the next value of the file at p. */
 #define TAKE(type, into) \
@@ -199,10 +201,10 @@ extern int g_shrub_count MACRO_ADDR;
 extern InstanceMatrix *g_shrub_matrix_table MACRO_ADDR;
 extern unsigned char *g_shrub_data_table MACRO_ADDR;
 extern ShrubInstance *g_shrub_table_end MACRO_ADDR;
-extern int g_level_l00_pointer_table[];
-extern ShrubClassEntry *g_shrub_l00_class_table[];
+extern int g_level_pointer_table_l00[];
+extern ShrubClassEntry *g_shrub_class_table_l00[];
 extern unsigned char g_shrub_slot_by_class_l00[];
-extern CameraDefEntry *g_camera_defs_l00 MACRO_ADDR;
+extern CameraDef *g_camera_defs_l00 MACRO_ADDR;
 extern int g_camera_def_count MACRO_ADDR;
 extern int g_collectible_value_table[][3];
 extern int g_collectible_bonus_table[][3];
@@ -215,7 +217,7 @@ extern short g_moby_index_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_group_flags[];
 extern unsigned char g_moby_nibble_table[];
-extern CheckpointState g_level_l00_checkpoint;
+extern CheckpointState g_level_checkpoint_l00;
 extern unsigned char g_mission_flags_l00[] MACRO_ADDR;
 extern int g_moby_group_lists_l00[];
 extern int g_moby_group_count_l00 MACRO_ADDR;
@@ -245,25 +247,13 @@ extern char *g_setup_heap_pointer MACRO_ADDR;
 extern char *g_underwater_tint_l00 MACRO_ADDR;
 
 extern void moby_clear_object_slots(void);
-extern void SetFrameTimingMode(int);
 extern void STUB_printf(const char *, ...);
 extern void LightShrubs(void *);
 extern void resolve_lookup_record(void *);
-extern void level_store_value_in_table_slot(void *, int);
 extern void counter_clear_group(void);
 extern int fast_decompress_us2(void *, void *);
 extern void InitializeHero_us2(void);
-extern void hero_reset_to_idle(void);
-extern void SetupLevelCameras(void);
 extern void level_init_object_tables_us2(void);
-extern void menu_reset_state(void);
-extern void level_clear_slot_table(void);
-extern void level_l00_clear_counter_list(void);
-extern void level_l00_clear_counter_list_2(void);
-extern void moby_clear_fading_list(void);
-extern void gfx_enable_draw_flag(void);
-extern void sheep_clear_active_list(void);
-extern void pickup_update_interactive(unsigned char *);
 
 /* Loads the level gameplay data (ties, shrubs, mobys, paths) into the level heap and returns the next free heap address. */
 char *load_level_data_us2(int reload)
@@ -608,13 +598,13 @@ char *load_level_data_us2(int reload)
         heap += g_shrub_count << 6;
         if (g_shrub_count)
             FastMemSet(g_shrub_matrix_table, 0, g_shrub_count << 6);
-        g_shrub_data_table = (unsigned char *)heap;
+        g_shrub_data_table = heap;
         heap += g_shrub_count * 0x60;
         heap = ALIGN64(heap);
         if (g_shrub_count)
             FastMemSet(g_shrub_data_table, 0, g_shrub_count * 0x60);
         last = -1;
-        g_level_l00_pointer_table[1] = (int)g_shrub_data_table;
+        g_level_pointer_table_l00[1] = (int)g_shrub_data_table;
         g_shrub_table_end = g_shrub_table + g_shrub_count;
         for (i = 0; i < g_shrub_count; i++) {
             LevelShrubRecord *record = (LevelShrubRecord *)section;
@@ -627,10 +617,10 @@ char *load_level_data_us2(int reload)
             shrub->class_slot = cls;
             if (cls != last) {
                 last = cls;
-                g_shrub_l00_class_table[cls]->first_instance = shrub;
-                g_shrub_l00_class_table[cls]->instance_count = 0;
+                g_shrub_class_table_l00[cls]->first_instance = shrub;
+                g_shrub_class_table_l00[cls]->instance_count = 0;
             }
-            g_shrub_l00_class_table[cls]->instance_count++;
+            g_shrub_class_table_l00[cls]->instance_count++;
             shrub->index = i;
             raw_distance = record->draw_distance;
             shrub->draw_distance = raw_distance;
@@ -638,10 +628,10 @@ char *load_level_data_us2(int reload)
                 shrub->draw_distance = 16.0f;
             shrub->b1B = 0;
             shrub->h1E = 0xFFFF;
-            if (g_shrub_l00_class_table[cls]->mip_packet) {
+            if (g_shrub_class_table_l00[cls]->mip_packet) {
                 float t;
 
-                shrub->b17 = FloatToInt(*g_shrub_l00_class_table[cls]->mip_packet);
+                shrub->b17 = FloatToInt(*g_shrub_class_table_l00[cls]->mip_packet);
                 t = IntToFloat(shrub->b17) + 24.0f;
                 if (shrub->draw_distance < t)
                     shrub->draw_distance = t;
@@ -651,7 +641,7 @@ char *load_level_data_us2(int reload)
             qcopy(&m->row[2], record->matrix[2]);
             qcopy(&m->row[3], record->matrix[3]);
             section += sizeof(LevelShrubRecord);
-            m->row[3].f[3] = g_shrub_l00_class_table[cls]->scale_020;
+            m->row[3].f[3] = g_shrub_class_table_l00[cls]->scale_020;
             a = (FastVecLength(m->row) + FastVecLength(&m->row[1])) * 0.5f;
             b = FastVecLength(&m->row[2]);
             w = FloatToInt(a * 4096.0f);
@@ -671,10 +661,10 @@ char *load_level_data_us2(int reload)
             m->row[0].i[3] = (blue << 16) | g | r;
             shrub->h1C = *(unsigned short *)section;
             section += 0x10;
-            matrix_mul_vec3(shrub, g_shrub_l00_class_table[cls], m);
+            matrix_mul_vec3(shrub, g_shrub_class_table_l00[cls], m);
             scale = FastVecLength(m->row);
             scale = math_max_float(scale, FastVecLength(&m->row[1]));
-            shrub->bounds.f[3] = g_shrub_l00_class_table[cls]->radius * math_max_float(scale, FastVecLength(&m->row[2]));
+            shrub->bounds.f[3] = g_shrub_class_table_l00[cls]->radius * math_max_float(scale, FastVecLength(&m->row[2]));
             scale_vector(shrub, shrub, m->row[3].f[3]);
             FastVecAdd(shrub, shrub, &m->row[3]);
         }
@@ -749,7 +739,7 @@ char *load_level_data_us2(int reload)
         char *section = PART(cameras);
         int n = *(int *)section;
 
-        g_camera_defs_l00 = (CameraDefEntry *)heap;
+        g_camera_defs_l00 = heap;
         section += PART_HEAD_SIZE;
         g_camera_def_count = n;
         heap += n << 5;
@@ -757,7 +747,7 @@ char *load_level_data_us2(int reload)
             FastMemSet(g_camera_defs_l00, 0, n << 5);
         heap = ALIGN64(heap);
         if (g_camera_def_count > 0) {
-            CameraDefEntry *entry = g_camera_defs_l00;
+            CameraDefEntry *entry = (CameraDefEntry *)g_camera_defs_l00;
             int left = g_camera_def_count;
 
         copy_record:
@@ -790,10 +780,10 @@ char *load_level_data_us2(int reload)
             int size = n * 0x90;
             int i;
 
-            g_sound_state.updaters = (SoundInstance *)heap;
+            g_sound_state.updaters = heap;
             heap += size;
             heap = ALIGN64(heap);
-            FastMemSet((SoundInstance *)g_sound_state.updaters, 0, size);
+            FastMemSet(g_sound_state.updaters, 0, size);
             for (i = 0; i < g_sound_state.updater_count; i++) {
                 SoundInstance *entry = (SoundInstance *)g_sound_state.updaters + i;
 
@@ -869,7 +859,7 @@ char *load_level_data_us2(int reload)
                 }
             }
             if (!skip && flags) {
-                if (g_level_l00_checkpoint.mobys.gone[uid]) {
+                if (g_level_checkpoint_l00.mobys.gone[uid]) {
                     skip = 1;
                 } else if (flags & (MOBY_SPAWN_UNTIL_MISSION | MOBY_SPAWN_AFTER_MISSION)) {
                     if (g_mission_flags_l00[mission] & 0x80) {
@@ -1013,17 +1003,17 @@ char *load_level_data_us2(int reload)
         Moby *m;
 
         for (i = 0; i < g_camera_def_count; i++) {
-            int row = g_camera_defs_l00[i].ent;
+            CameraInfo *row = g_camera_defs_l00[i].info;
 
-            if (row < 0) {
-                g_camera_defs_l00[i].ent = 0;
+            if ((int)row < 0) {
+                g_camera_defs_l00[i].info = 0;
             } else {
-                int size = table[row].size;
-                char *src = data + table[row].offset;
+                int size = table[(int)row].size;
+                char *src = data + table[(int)row].offset;
 
-                g_camera_defs_l00[i].ent = (int)heap;
+                g_camera_defs_l00[i].info = heap;
                 FastMemCopy(heap, src, size);
-                table[row].offset = (int)heap;
+                table[(int)row].offset = (int)heap;
                 heap += size;
             }
         }
@@ -1130,7 +1120,7 @@ char *load_level_data_us2(int reload)
 
                 g_moby_group_lists_l00[i] = g;
                 src = (unsigned short *)g;
-                dst = (short *)src;
+                dst = src;
                 g_moby_group_count_l00 = i + 1;
                 do {
                     int id = *src;
@@ -1639,8 +1629,8 @@ char *load_level_data_us2(int reload)
     level_init_object_tables_us2();
     menu_reset_state();
     level_clear_slot_table();
-    level_l00_clear_counter_list();
-    level_l00_clear_counter_list_2();
+    level_clear_counter_list_l00();
+    level_clear_counter_list_2_l00();
     moby_clear_fading_list();
     gfx_enable_draw_flag();
     g_level_counter_a = 0;

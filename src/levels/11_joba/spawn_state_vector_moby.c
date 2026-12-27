@@ -19,10 +19,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/animation.h"
 
-extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
-
-extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
 /* A path stores its point count in a 16-byte header, followed by vectors. */
 typedef struct RotorPath {
@@ -136,7 +134,7 @@ void projectile_run_trail_steps(Moby *moby)
 extern CameraSystem g_camera_l11;
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 /* Throws out a burst of puffy particles from a point, each flying off at a random angle and speed. */
-void part_l11_spawn_impact_burst(float *pos, int count) {
+void part_spawn_impact_burst_l11(float *pos, int count) {
     float velocity[4], origin[4], direction[4], axis[4], offset[4];
     float size, angle;
     int i;
@@ -377,7 +375,7 @@ void enemy_reset_to_idle(Moby *obj)
     obj->flags = (obj->flags & 0xEFFF) | 0x47;
 }
 
-extern unsigned char g_moby_l11_script_data[];
+extern unsigned char g_moby_script_data_l11[];
 
 extern void func_80338398(void *a0, void *a1, int a2, int a3, float f12);
 extern void rotor_tick_timers(char *p);
@@ -393,7 +391,7 @@ void chain_creature_update_body(Moby *moby)
     ChainCreatureVars *vars = moby->pvars;
     int i;
 
-    gfx_add_draw_callback_first(g_moby_l11_script_data, moby);
+    gfx_add_draw_callback_first(g_moby_script_data_l11, moby);
 
     for (i = 12; i >= 0; i--)
         ;
@@ -739,7 +737,6 @@ int chain_creature_follow_path(Moby *object)
 }
 
 /* rotor_tick_timers: attempt kept in drafts (112 bytes, expected 116). */
-
 
 /* Releases the object's measured slot and clears the six flags of its record. */
 void chain_creature_clear_sound_flags(Moby *obj)

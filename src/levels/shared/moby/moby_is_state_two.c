@@ -6,6 +6,7 @@
 #include "game/animation.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyCopyVars {
@@ -124,15 +125,11 @@ void moby_rebuild_frame_from_transform(Moby *object) {
     vars->tilt_speed_x = math_random_angle();
 }
 
-extern void gfx_l02_draw_beam_strips(u8 *);
-extern void gfx_draw_beam_end_flare(u8 *);
-extern void gfx_draw_beam_spark_point(u8 *);
-
 /* One setup pass, then the five body passes of the resident effect. */
 void gfx_draw_beam_effect_passes(u8 *object) {
     int i;
 
-    gfx_l02_draw_beam_strips(object);
+    gfx_draw_beam_strips_l02(object);
     i = 4;
     gfx_draw_beam_end_flare(object);
     do {

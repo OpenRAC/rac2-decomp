@@ -28,13 +28,14 @@ extern float D_L11_001B2388_block[] __asm__("D_L11_001B2388") __attribute__((sda
 extern char g_carrier_particle_c[] NOT_SDA __attribute__((sda));
 extern char g_carrier_particle_b[] NOT_SDA __attribute__((sda));
 extern char g_carrier_particle_a[] SDATA(D_L11_001B2358);
+
 /* Per-frame update of the level-11 companion carrier: it spawns its companion, bobs while the player is inside its area, and fires three shots (PAL: 50 Hz timings). */
 void companion_carrier_update_pal(Moby *moby)
 {
-    float vec[4], pos[4], world_dir[4], local_dir[4];
+    float vec[4], pos[4], dir[4], tmp[4];
     CompanionCarrierVars *vars = moby->pvars;
     int active=0, i, ready;
-    float t, sin_value, cos_value;
+    float spread, sine, cosine;
     switch ((unsigned char)(s8)moby->state) {
     case 0:
         vars->child=CreateMoby(MOBY_CLASS_TRIBE_FIGHTER);
@@ -58,26 +59,26 @@ void companion_carrier_update_pal(Moby *moby)
         vars->child->flags&=0xFFBE;
         moby->collision=moby->pclass->collision;
         ready=1;
-        if(vars->linked_moby!=-1) { Moby *target=&g_moby_pool_start_l11[0][vars->linked_moby]; ready=0; if((unsigned char)(char)target->state!=3) ready=active; }
+        if(vars->linked_moby!=-1) { Moby *linked=&g_moby_pool_start_l11[0][vars->linked_moby]; ready=0; if((unsigned char)(char)linked->state!=3) ready=active; }
         if (ready && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index))
             moby_set_state(moby,2,-1);
         break;
     case 2:
         active=1;
-        t=math_random_float_range(0.0f,0.333f);
+        spread=math_random_float_range(0.0f,0.333f);
         for(i=0;i<3;i++) {
             moby_transform_joint_to_world(moby,i==0?3:i==1?2:4,vec);
-            *(VecQuad *)local_dir = 0;
-            local_dir[0]=math_random_float_range(-1.0f,1.0f);
-            local_dir[3]=1.0f;
-            local_dir[1]=t+t-1.0f;
-            t+=0.333f;
-            vec_copy(world_dir, local_dir);
-            transform_vector(world_dir,world_dir,&g_cuboids_l11[0][vars->cuboid]);
+            *(VecQuad *)tmp = 0;
+            tmp[0]=math_random_float_range(-1.0f,1.0f);
+            tmp[3]=1.0f;
+            tmp[1]=spread+spread-1.0f;
+            spread+=0.333f;
+            vec_copy(dir, tmp);
+            transform_vector(dir,dir,&g_cuboids_l11[0][vars->cuboid]);
             {
                 float high = D_L11_001B2388_block[1];
                 float low = g_carrier_float_params;
-                hoverbike_bomb_spawn_pal(moby,vec,world_dir,math_random_float_range(low,high)*PAL_ACCEL(PER_SEC_SQ(1)));
+                hoverbike_bomb_spawn_pal(moby,vec,dir,math_random_float_range(low,high)*PAL_ACCEL(PER_SEC_SQ(1)));
             }
         }
         moby_set_state(moby,3,-1);
@@ -89,13 +90,13 @@ void companion_carrier_update_pal(Moby *moby)
     }
     if(active) {
         vars->bob_phase=FastAddRotations(vars->bob_phase,0.04188791f);
-        sin_value=FastCos(vars->bob_phase);
-        cos_value=FastSin(vars->bob_phase);
+        sine=FastCos(vars->bob_phase);
+        cosine=FastSin(vars->bob_phase);
         moby->position[2]-=vars->bob_offset;
-        vars->bob_offset=cos_value*0.1f;
+        vars->bob_offset=cosine*0.1f;
         moby->position[2]+=vars->bob_offset;
-        moby->rot[1]+=cos_value*0.0015f;
-        moby->rot[0]+=sin_value*0.0015f;
+        moby->rot[1]+=cosine*0.0015f;
+        moby->rot[0]+=sine*0.0015f;
         vec_copy(vars->child->rot, moby->rot);
         FastVecScale(vec,moby->rot_rows[2],1.46f);
         FastVecAdd(vars->child->position,moby->position,vec);

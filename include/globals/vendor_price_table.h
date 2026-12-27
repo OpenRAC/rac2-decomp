@@ -2,7 +2,7 @@
 #define GLOBALS_VENDOR_PRICE_TABLE_H
 #include "common.h"
 
-/* The record of g_vendor_l17_price_table: hi lo prices vs bolts. */
+/* The record of g_vendor_price_table_l17: hi lo prices vs bolts. */
 typedef struct VendorPriceTable {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ s32 price;

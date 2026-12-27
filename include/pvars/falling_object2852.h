@@ -5,7 +5,7 @@
 
 /*
  * Class 2852.
- * Its update: falling_l01_object_update.
+ * Its update: falling_object_update_l01.
  */
 typedef struct FallingObject2852Vars {
     /* 0x00 */ f32 velocity_x;

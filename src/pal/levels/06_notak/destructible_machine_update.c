@@ -23,61 +23,61 @@ extern unsigned char g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((s
 extern CameraSystem g_camera_l06;
 
 /* Runs a destructible machine: it waits until hit, then charges up and finally blows apart with a big effect. */
-void destructible_machine_update_pal(Moby *moby)
+void destructible_machine_update_pal(Moby *obj)
 {
-    DestructibleMachineVars *vars = moby->pvars;
-    switch (moby->state) {
+    DestructibleMachineVars *vars = obj->pvars;
+    switch (obj->state) {
     case 0:
-        part_spawn_radial_emitters(moby);
+        part_spawn_radial_emitters(obj);
         g_machine_hit_counter = 10;
         g_machine_hit_flag_gp = 0;
-        moby_set_state(moby, 1, -1);
+        moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) &&
+        if (moby_get_hit(obj, 0x4010000, 0) &&
             !moby_count_group_not_in_state(vars->second_group, -1) &&
             !moby_count_group_not_in_state(vars->third_group, -1) &&
             !moby_count_group_not_in_state(vars->fourth_group, -1) &&
             !moby_count_group_not_in_state(vars->first_group, -1))
-            moby_set_state(moby, 3, -1);
-        moby->hit_slot = MOBY_NO_HIT;
+            moby_set_state(obj, 3, -1);
+        obj->hit_slot = MOBY_NO_HIT;
         break;
     case 3:
-        if (flag_set_first_pending(moby)) {
-            part_spawn_debris_pieces_pal(moby);
-            moby->scale *= .9f;
-            set_moby_color(moby, 255, 127, 127);
-            moby->flags |= 0x200;
+        if (flag_set_first_pending(obj)) {
+            part_spawn_debris_pieces_pal(obj);
+            obj->scale *= .9f;
+            set_moby_color(obj, 255, 127, 127);
+            obj->flags |= 0x200;
             vars->timer = 150;
             g_camera_l06.shake[2].amplitude = .02f;
             g_camera_l06.shake[2].frames = 150;
             g_camera_l06.shake[0].amplitude = .4f;
             g_camera_l06.shake[0].frames = 100;
             g_camera_l06.shake[0].frames_max = 0;
-            PlayMobySound(0, 0, moby);
+            PlayMobySound(0, 0, obj);
         }
-        object_ring_spin_update_pal(moby);
+        object_ring_spin_update_pal(obj);
         if (g_machine_hit_counter < 127) ++g_machine_hit_counter;
-        if (fast_dec_word_timer(&vars->timer)) moby_set_state(moby, 4, -1);
+        if (fast_dec_word_timer(&vars->timer)) moby_set_state(obj, 4, -1);
         break;
     case 4:
-        if (flag_set_first_pending(moby)) {
-            PlayMobySound(1, 0, moby);
+        if (flag_set_first_pending(obj)) {
+            PlayMobySound(1, 0, obj);
             if (!g_item_enabled_flags[ITEM_DECOY_GLOVE]) {
                 g_item_enabled_flags[ITEM_DECOY_GLOVE] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_pal(0x1233, -1);
                 g_scene_trigger_flag_l06 = 1;
             }
-            moby_spawn_large_explosion_pal(moby->position, 1, 25, 20, 20, 20, 45, 1, 1, 1, 1, 7);
-            part_spawn_scaled_bolts_pal(moby, 20, 0);
+            moby_spawn_large_explosion_pal(obj->position, 1, 25, 20, 20, 20, 45, 1, 1, 1, 1, 7);
+            part_spawn_scaled_bolts_pal(obj, 20, 0);
             g_machine_hit_flag[0] = 1;
             g_camera_l06.shake[2].amplitude = .05f;
             g_camera_l06.shake[2].frames = 150;
             g_camera_l06.shake[0].amplitude = .05f;
             g_camera_l06.shake[0].frames = 100;
             g_camera_l06.shake[0].frames_max = 0;
-            DeleteMoby(moby);
+            DeleteMoby(obj);
         }
     }
 }

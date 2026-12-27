@@ -11,7 +11,7 @@ extern int g_hit_flash_piece_param SDATA(D_L00_001B1370);
 extern char g_hit_flash_piece_table_b[8] SDATA(D_L00_001B1368);
 extern char g_hit_flash_piece_table_a[8] SDATA(D_L00_001B1360);
 /* Spawns a small flash effect where the object hits something, then removes itself. */
-void hit_l00_flash_update(Moby *object) {
+void hit_flash_update_l00(Moby *object) {
     float minimum[4],maximum[4],size[4];
     FlashVars *state=object->pvars;
     Impact *hit;

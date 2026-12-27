@@ -11,7 +11,6 @@
 #include "pvars/robot.h"
 
 /* Camera position used by the facing-vector helpers. */
-extern void group_alert_peers_type_a(char *);
 extern void robot_destroy_child_cleanup(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
@@ -81,13 +80,13 @@ int robot_init_check_health_pal(Moby *object)
         if(CollLine(data->glow_position,data->drop_position,0,object,0)) qcopy(data->drop_position,g_collision_hit.point.f);
         if(!data->starts_high && data->drop_point==-1) {
             object->position[2]=coll_probe_ground_height_below(object->position,0,0.5f);
-            moby_set_state((unsigned char *)object,1,0);
+            moby_set_state(object,1,0);
             if(object->next_seq) anim_start_blended_pal(object,0,0,0);
         } else {
-            moby_set_state((unsigned char *)object,3,2);
+            moby_set_state(object,3,2);
             if(object->next_seq!=11) anim_start_blended_pal(object,11,0,0);
             object->collision=0;data->info.aim_height=2.5f;
-            child=CreateMoby(0xab7);
+            child=CreateMoby(0xab7 /* moby class 2743 */);
             data->hit_box=child;
             if(!child) return 1;
             child->update_dist=object->update_dist;
@@ -99,12 +98,12 @@ int robot_init_check_health_pal(Moby *object)
             refresh_moby_spatial_bounds(data->hit_box);
         }
         if(data->drop_point!=-1) {
-            moby_set_state((unsigned char *)object,2,0);
+            moby_set_state(object,2,0);
             qcopy(data->drop_position,g_cuboids+(data->drop_point<<7)+0x30);
             object->update_dist=0x80;
         }
     }
-    if(object->in_view && fast_vec_dist(object->position,(char *)g_camera.pos)<24.0f) {
+    if(object->in_view && fast_vec_dist(object->position,g_camera.pos)<24.0f) {
         moby_update_ground_check(object);object->shadow_range=22;
     }
     moby_transform_joint_to_world(object,0,data->glow_position);
@@ -149,8 +148,6 @@ int robot_init_check_health_pal(Moby *object)
     if(special) {robot_destroy_child_cleanup(object);return 1;}
     return 0;
 }
-
-extern void group_alert_peers_type_a(char *);
 
 void robot_destroy_child_cleanup(char *object);
 

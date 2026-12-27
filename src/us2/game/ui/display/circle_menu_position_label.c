@@ -35,7 +35,7 @@ extern int g_circle_menu_icon_offset_y;
 extern float g_circle_menu_sin_scale __attribute__((sda));
 extern float g_circle_menu_self_offset_x __attribute__((sda));
 extern float g_circle_menu_self_offset_y;
-typedef struct { int first, second, color; float angle; short id; short pad; int text; } Entry;
+typedef struct { int first, second, color; float angle; short id; short pad; int text; } CircleMenuEntry;
 typedef struct { char pad[8]; short n; void (*fn)(char *); } Vtable;
 extern int *widget_get_colors(void *);
 
@@ -70,14 +70,14 @@ void circle_menu_draw_us2(UiCircleMenu *self)
             int one = 1;
             float cs, sn;
 
-            cs = self->radius * FastCos(((Entry *)self->entries)[i].angle);
-            sn = self->radius * FastSin(((Entry *)self->entries)[i].angle);
-            icon_set(rec, ((Entry *)self->entries)[i].first, ((Entry *)self->entries)[i].second);
+            cs = self->radius * FastCos(((CircleMenuEntry *)self->entries)[i].angle);
+            sn = self->radius * FastSin(((CircleMenuEntry *)self->entries)[i].angle);
+            icon_set(rec, ((CircleMenuEntry *)self->entries)[i].first, ((CircleMenuEntry *)self->entries)[i].second);
             position = self->position;
             widget_set_position(rec, position[0] + (float)g_circle_menu_icon_offset_x + cs,
                           position[1] + (float)g_circle_menu_icon_offset_y + g_circle_menu_sin_scale * sn, 0.0f, 0.0f);
             mode = ((int *)&self->modes[i]);
-            *widget_get_colors(rec) = (*mode == one) ? 0x80808080 : ((Entry *)self->entries)[i].color;
+            *widget_get_colors(rec) = (*mode == one) ? 0x80808080 : ((CircleMenuEntry *)self->entries)[i].color;
             widget_set_visible(rec, *mode != 2);
             icon_draw(rec);
             if (i == self->selected) {
@@ -89,12 +89,12 @@ void circle_menu_draw_us2(UiCircleMenu *self)
                     widget_set_position(self->sprites, position[0] + g_circle_menu_self_offset_x + cs,
                                   position[1] + g_circle_menu_self_offset_y + g_circle_menu_sin_scale * sn, 0.0f, 0.0f);
                     {
-                        int text = ((Entry *)self->entries)[i].text;
+                        int text = ((CircleMenuEntry *)self->entries)[i].text;
 
                         if (text != 0) {
                             label_set_text(&self->label, text);
                         } else {
-                            text = GetLocalizedString(((Entry *)self->entries)[i].id);
+                            text = GetLocalizedString(((CircleMenuEntry *)self->entries)[i].id);
                             label_set_text(&self->label, text);
                         }
                         label_draw(&self->label);
@@ -114,44 +114,44 @@ extern int g_circle_menu_icon_colors __attribute__((sda));
 extern char g_circle_menu_header_data[], g_circle_menu_icon_data[];
 
 /* Builds the circle menu's four icon sprites from the list of label ids, clears the entry modes and stores the entry table (PAL: PAL field offsets). */
-void circle_menu_init_entries_us2(UiCircleMenu *menu, int *label_ids, char *entries)
+void circle_menu_init_entries_us2(UiCircleMenu *obj, int *iconIds, char *table)
 {
-    char *sprite = (char *)menu->sprites;
-    int *colors = (int *)&g_circle_menu_icon_colors;
+    char *icon = (char *)obj->sprites;
+    int *iconColor = (int *)&g_circle_menu_icon_colors;
     int i;
-    int count;
-    int *modes;
-    int offset;
+    int entryCount;
+    int *entryMode;
+    int tableOffset;
 
     for (i = 3; i >= 0; i--) {
-        if (*label_ids != 0) {
-            sprite_init(sprite, g_circle_menu_icon_data, (int)menu->pool);
-            *(int *)widget_get_colors(sprite) = *colors;
-            sprite_set_image(sprite, g_ui[0]->images, *label_ids);
+        if (*iconIds != 0) {
+            sprite_init(icon, g_circle_menu_icon_data, (int)obj->pool);
+            *(int *)widget_get_colors(icon) = *iconColor;
+            sprite_set_image(icon, g_ui[0]->images, *iconIds);
         } else {
-            sprite_set_image(sprite, g_ui[0]->images, 0);
-            widget_set_visible(sprite, 0);
+            sprite_set_image(icon, g_ui[0]->images, 0);
+            widget_set_visible(icon, 0);
         }
-        sprite += 76;
-        colors += 1;
-        label_ids += 1;
+        icon += 76;
+        iconColor += 1;
+        iconIds += 1;
     }
-    menu->count = 0;
-    menu->entries = entries;
-    count = 0;
-    if (*(int *)(entries + 4) != -1) {
+    obj->count = 0;
+    obj->entries = table;
+    entryCount = 0;
+    if (*(int *)(table + 4) != -1) {
         /* The named -1 makes the compiler keep the loop's comparison constant
            in the preheader, where the retail body has it. */
         int minus = -1;
-        offset = 0;
-        modes = (int *)menu->modes;
+        tableOffset = 0;
+        entryMode = (int *)obj->modes;
         do {
-            *modes++ = 0;
-            offset += 0x18;
-            menu->count = menu->count + 1;
-            count++;
-            if (*(int *)(offset + (int)(int)menu->entries + 4) == minus)
+            *entryMode++ = 0;
+            tableOffset += 0x18;
+            obj->count = obj->count + 1;
+            entryCount++;
+            if (*(int *)(tableOffset + (int)(int)obj->entries + 4) == minus)
                 break;
-        } while (count < 16);
+        } while (entryCount < 16);
     }
 }

@@ -29,7 +29,7 @@ void shooter_entity_base_update_b_pal(Moby *moby)
     float from[4] __attribute__((aligned(16)));
     float to[4] __attribute__((aligned(16)));
     SiberiusShooterEntityVars *vars=moby->pvars;
-    Impact *effect_slot;
+    Impact *hit_record;
     float turn;
     if (!moby->state) {
         vars->info.look_range=FloatToInt(15.0f);
@@ -88,11 +88,11 @@ void shooter_entity_base_update_b_pal(Moby *moby)
         moby_update_ground_check(moby);
         moby->shadow_range=22;
     }
-    effect_slot=moby_get_hit(moby,0x10000,0);
-    if (effect_slot && *(char **)(&effect_slot->source)) {
-        if (*(short *)(*(char **)(&effect_slot->source)+0xAA)==0xB7F) moby->hit_slot=255;
-        else if (fast_vec_dist(*(char **)(&effect_slot->source)+0x10,moby->position)<32.0f) {
-            qcopy(from,*(char **)(&effect_slot->source)+0x10);
+    hit_record=moby_get_hit(moby,0x10000,0);
+    if (hit_record && *(char **)(&hit_record->source)) {
+        if (*(short *)(*(char **)(&hit_record->source)+0xAA)==0xB7F) moby->hit_slot=255;
+        else if (fast_vec_dist(*(char **)(&hit_record->source)+0x10,moby->position)<32.0f) {
+            qcopy(from,*(char **)(&hit_record->source)+0x10);
             from[2]+=0.5f;
             qcopy(to,moby->position);
             to[2]+=0.5f;

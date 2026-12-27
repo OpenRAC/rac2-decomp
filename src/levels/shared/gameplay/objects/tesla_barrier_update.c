@@ -15,6 +15,8 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/system.h"
 #include "globals/part_tex_by_type.h"
 #include "globals/help_entry_state.h"
 
@@ -53,27 +55,8 @@ extern float g_tesla_effect_size __attribute__((sda));
 extern int g_tesla_effect_color __attribute__((sda));
 /* Ribbon spread: g_ribbon_spread in most levels, 0x001AFF80 in 00_aranos_tutorial. */
 extern float g_tesla_ribbon_spread __attribute__((sda));
-extern void fade_tick_timer(void);
-extern unsigned char *CreateTrailOwnerMoby(int);
-extern int weapon_can_use_held(float);
-extern void fade_reset_level(void);
-extern float math_fabs(float);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern int FastTweenColor(int, int, float);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern int math_random_int_range(int,int);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(void *,float,float,float);
 extern int coll_process_hit(void *, float, int, void *, int);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecSub(void *,void *,void *);
-extern void part_l00_spawn_spark_pairs_2(void *,int);
 extern char *lightning_arc_spawn(void *,int);
-extern float math_random_float_range(float,float);
-extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
-extern void trail_effect_update_draw(void *);
 typedef struct { char pad0[0x46]; short category; } MobyInfo;
 typedef struct EffectContext EffectContext;
 typedef struct { char pad0[4]; Moby *moby; char pad8[8]; float dx,dy,dz; } ParticleOwner;
@@ -214,7 +197,7 @@ void tesla_barrier_update(Moby *self)
                 QueueMobyImpact(object,&packet);
                 FastVecScale(scaled,&packet,g_glow_sphere_scale*0.3f);
                 FastVecAdd(output,self->position,scaled);
-                part_l00_spawn_spark_pairs_2(output,pvars->colour);
+                part_spawn_spark_pairs_2_l00(output,pvars->colour);
                 pvars->spark_cooldown=0.5f;
             }
         }

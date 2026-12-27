@@ -16,75 +16,75 @@ extern u8 g_moby_group_flags[][16];
 
 /* Steps a seven-state swing, easing the angle at 0xF0 between -90 and -75/-85 degrees, then
    places the linked table entity at this one's position, offset along two of its axes. */
-void swinging_linked_moby_update_pal(u8 *moby) {
-    f32 up_offset[4], side_offset[4];
-    Moby *swing = moby;
-    SwingingLinkedVars *vars = swing->pvars;
+void swinging_linked_moby_update_pal(u8 *moby_arg) {
+    f32 front_offset[4], side_offset[4];
+    Moby *moby = moby_arg;
+    SwingingLinkedVars *vars = moby->pvars;
     Moby *linked = &g_moby_pool_start_l11[0][vars->linked_moby];
-    u8 *linked_pos;
+    u8 *pos;
 
-    switch (swing->state) {
+    switch (moby->state) {
     case 0:
-        moby_set_state(swing, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (flag_is_third_pending_set(linked)) {
-            PlayMobySound(0, 0, swing);
-            moby_set_state(swing, 2, -1);
+            PlayMobySound(0, 0, moby);
+            moby_set_state(moby, 2, -1);
         }
-        if (g_moby_group_flags[g_current_map_index[0]][swing->mission] & 0x80) {
-            swing->rot[0] = fast_subtract_rotations(swing->rot[0], DEG(90));
-            moby_set_state(swing, 6, -1);
+        if (g_moby_group_flags[g_current_map_index[0]][moby->mission] & 0x80) {
+            moby->rot[0] = fast_subtract_rotations(moby->rot[0], DEG(90));
+            moby_set_state(moby, 6, -1);
         }
         break;
     case 2:
-        math_step_value_toward_target(swing->rot, &vars->velocity, -DEG(90), 0.000767945f,
+        math_step_value_toward_target(moby->rot, &vars->velocity, -DEG(90), 0.000767945f,
                       251.32744f, 349.06592f);
-        if (swing->rot[0] <= -DEG(90)) {
+        if (moby->rot[0] <= -DEG(90)) {
             vars->velocity = 0;
-            moby_set_state(swing, 3, -1);
-            PlayMobySound(1, 0, swing);
+            moby_set_state(moby, 3, -1);
+            PlayMobySound(1, 0, moby);
         }
         break;
     case 3:
-        math_step_value_toward_target(swing->rot, &vars->velocity, -PAL_TO_USA_SPEED(DEG(90)), PAL_ACCEL(DEG(1)),
+        math_step_value_toward_target(moby->rot, &vars->velocity, -PAL_TO_USA_SPEED(DEG(90)), PAL_ACCEL(DEG(1)),
                       PAL_ACCEL(DEG_PER_SEC_SQ(90)), PAL_SPEED(DEG_PER_SEC(3000)));
-        if (swing->rot[0] >= -PAL_TO_USA_SPEED(DEG(90))) {
+        if (moby->rot[0] >= -PAL_TO_USA_SPEED(DEG(90))) {
             vars->velocity = 0;
-            moby_set_state(swing, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
-        math_step_value_toward_target(swing->rot, &vars->velocity, -DEG(90), PAL_ACCEL(DEG_PER_SEC_SQ(90)),
+        math_step_value_toward_target(moby->rot, &vars->velocity, -DEG(90), PAL_ACCEL(DEG_PER_SEC_SQ(90)),
                       PAL_ACCEL(DEG(10)), PAL_SPEED(PER_SEC(DEG(10000))));
-        if (swing->rot[0] <= -DEG(90)) {
+        if (moby->rot[0] <= -DEG(90)) {
             vars->velocity = 0;
-            moby_set_state(swing, 5, -1);
-            PlayMobySound(1, 0, swing);
+            moby_set_state(moby, 5, -1);
+            PlayMobySound(1, 0, moby);
         }
         break;
     case 5:
-        math_step_value_toward_target(swing->rot, &vars->velocity, -DEG(85), PAL_ACCEL(DEG(1)),
+        math_step_value_toward_target(moby->rot, &vars->velocity, -DEG(85), PAL_ACCEL(DEG(1)),
                       PAL_ACCEL(DEG_PER_SEC_SQ(90)), PAL_SPEED(DEG_PER_SEC(3000)));
-        if (swing->rot[0] >= -DEG(85)) {
+        if (moby->rot[0] >= -DEG(85)) {
             vars->velocity = 0;
-            moby_set_state(swing, 6, -1);
+            moby_set_state(moby, 6, -1);
         }
         break;
     case 6:
-        math_step_value_toward_target(swing->rot, &vars->velocity, -DEG(90), PAL_ACCEL(DEG_PER_SEC_SQ(90)),
+        math_step_value_toward_target(moby->rot, &vars->velocity, -DEG(90), PAL_ACCEL(DEG_PER_SEC_SQ(90)),
                       PAL_ACCEL(DEG(10)), PAL_SPEED(PER_SEC(DEG(10000))));
-        if (swing->rot[0] <= -DEG(90)) {
+        if (moby->rot[0] <= -DEG(90)) {
             vars->velocity = 0;
-            moby_set_state(swing, 7, -1);
-            PlayMobySound(1, 0, swing);
+            moby_set_state(moby, 7, -1);
+            PlayMobySound(1, 0, moby);
         }
         break;
     }
-    linked_pos = linked->position;
-    qcopy(linked_pos, swing->position);
-    vec_scale_to_length(up_offset, swing->rot_rows[2], 5.7f);
-    FastVecAdd(linked_pos, linked_pos, up_offset);
-    vec_scale_to_length(side_offset, swing->rot_rows[1], 0.35f);
-    FastVecAdd(linked_pos, linked_pos, side_offset);
+    pos = linked->position;
+    qcopy(pos, moby->position);
+    vec_scale_to_length(front_offset, moby->rot_rows[2], 5.7f);
+    FastVecAdd(pos, pos, front_offset);
+    vec_scale_to_length(side_offset, moby->rot_rows[1], 0.35f);
+    FastVecAdd(pos, pos, side_offset);
 }

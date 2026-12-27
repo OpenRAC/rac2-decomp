@@ -5,7 +5,6 @@
 #include "vector_math.h"
 #include "structs/flight_motion.h"
 
-
 /* The list of ids each object holds, and the table of live objects the ids index. */
 extern unsigned short *g_moby_group_lists_l05[];
 
@@ -15,8 +14,6 @@ extern Moby *g_moby_pool_start_l05;
 /* The game's counters, of which the third counts the objects in flight. */
 extern int g_level_challenge_state_l05[];
 
-
-extern int moby_get_link_value(char *);
 extern void moby_clear_links(char *);
 
 /* Walks the list of ids the object holds, and frees every id whose object is still free and

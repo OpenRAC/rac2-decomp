@@ -8,16 +8,14 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/animation.h"
+#include "game/vehicles.h"
 
 /* Own unit: the branch to the padding nop after the 15.0f constant needs -frac2-hazard-labels. */
-
 
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_current_lap __attribute__((sda));
 
-extern void UpdateRacerRouteChoice(void *);
 extern int vec_find_nearest_point_index(void *, void *);
-extern float math_distance_to_line(void *, void *, void *);
 
 /* Paces a route follower: derives its speed from the time left and from a peer at +0x164,
    steers its lateral offset (+0x16C) and advances its point on the route at +0x110. */

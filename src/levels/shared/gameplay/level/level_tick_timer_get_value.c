@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "game/math.h"
@@ -13,7 +14,7 @@ extern int g_hud_overlay_result_code __attribute__((sda));
 int level_tick_timer_get_value(void) {
     if (g_current_game_mode_l01 == 0) {
         if (fast_dec_word_timer(&g_hud_overlay_timer))
-            level_clear_table_entry(0);
+            ui_clear_late_hook(0);
     }
     return g_hud_overlay_result_code;
 }
@@ -42,8 +43,8 @@ int level_get_table_entry_short(int index)
    pair, a closed door, a nonzero key field, the third mode and the $gp flag, then asks
    the helper whether the doubled radius fits, and finally whether the stored count
    covers the caller's index. */
-int hero_is_reachable_for_count(u8 *target, int minCount, f32 radius) {
-    Hero *hero = (unsigned char *)&g_hero;
+int hero_is_reachable_for_count(Moby *target, int minCount, f32 radius) {
+    Hero *hero = &g_hero;
     int limit = minCount;
     f32 radiusCopy = radius;
     int heroState = hero->state.current;
@@ -63,7 +64,7 @@ int hero_is_reachable_for_count(u8 *target, int minCount, f32 radius) {
         return 0;
     if (g_current_game_mode_l01 != 0)
         return 0;
-    distance = fast_vec_dist(target + 0x10, (char *)hero + 0x80);
+    distance = fast_vec_dist(target->position, &hero->motion);
     if (radiusCopy + radiusCopy < distance)
         return 0;
     return g_level_frame_count_alt2 >= limit;

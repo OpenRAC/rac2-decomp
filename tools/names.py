@@ -42,7 +42,7 @@ IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 COLUMNS = ("symbol", "name", "tier", "source", "evidence", "alts")
 LOCAL_SOURCE = "config/names_local.tsv"
 TABLE_HEAD = ("# Readable names; see docs/contributing/names.md. tools/names.py local merges\n"
-              "# config/names_local.tsv into it (a local row's evidence stays there). Columns:\n"
+              "# config/names_local.tsv into it (the evidence stays there and in config/layout_names.tsv). Columns:\n"
               "# symbol\tname\ttier\tsource\tevidence\talternatives\n")
 
 

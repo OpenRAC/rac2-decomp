@@ -7,12 +7,12 @@
 #include "game/math.h"
 
 
-extern Vec4 ref_00306680_00 __attribute__((nosda)); /* a place the burst turns to, the camera (assumed) */
+extern Vec4 g_camera_eye __attribute__((nosda)); /* a place the burst turns to, the camera (assumed) */
 extern float g_impact_burst_speed_min __attribute__((sda)); /* speeds are in units a second */
 extern float g_impact_burst_speed_max __attribute__((sda));
 extern float g_impact_burst_rise_speed_min __attribute__((sda));
 extern float g_impact_burst_rise_speed_max __attribute__((sda));
-extern float ref_00306680_05 __attribute__((sda)); /* the gravity */
+extern float g_ribbon_smoke_gravity __attribute__((sda)); /* the gravity */
 extern float g_impact_burst_size_min __attribute__((sda));
 extern float g_impact_burst_size_max __attribute__((sda));
 extern Particle *part_spawn_ground_effect(void *position, int life, float size_start, float size_end, u32 color, int picture, int spin_side, void *velocity, float gravity, int position_w);
@@ -27,7 +27,7 @@ extern Particle *part_spawn_ground_effect(void *position, int life, float size_s
 void part_spawn_impact_burst(void *origin, int count)
 {
     Vec4 velocity, position, direction, axis, along_axis, pull;
-    Vec4 *anchor = &ref_00306680_00;
+    Vec4 *anchor = &g_camera_eye;
     Particle *particle;
     float size, speed, angle, axis_length;
     int unused, side, i;
@@ -56,20 +56,20 @@ void part_spawn_impact_burst(void *origin, int count)
         position.f[2] += math_random_signed_float_range(0.0f, 0.15f);
         if (!(rand() & 1)) {
             FastVecScale(&velocity, &velocity, 1.5f);
-            particle = part_spawn_ground_effect(&position, 60, size * 0.35f, size, RED, 0, side, &velocity, ref_00306680_05, 1);
+            particle = part_spawn_ground_effect(&position, 60, size * 0.35f, size, RED, 0, side, &velocity, g_ribbon_smoke_gravity, 1);
             if (particle) {
                 particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
             }
-            particle = part_spawn_ground_effect(&position, 60, size * 0.245f, size * 0.7f, WHITE, 1, -side, &velocity, ref_00306680_05, 1);
+            particle = part_spawn_ground_effect(&position, 60, size * 0.245f, size * 0.7f, WHITE, 1, -side, &velocity, g_ribbon_smoke_gravity, 1);
         } else {
-            FastVecSub(&pull, &ref_00306680_00, &position);
+            FastVecSub(&pull, &g_camera_eye, &position);
             vec_scale_to_length(&pull, &pull, speed);
             FastVecAdd(&velocity, &velocity, &pull);
-            particle = part_spawn_ground_effect(&position, 40, size * 2.05f, size, RED, 0, side, &velocity, ref_00306680_05, 1);
+            particle = part_spawn_ground_effect(&position, 40, size * 2.05f, size, RED, 0, side, &velocity, g_ribbon_smoke_gravity, 1);
             if (particle) {
                 particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
             }
-            particle = part_spawn_ground_effect(&position, 40, size * 1.4350001f, size * 0.7f, WHITE, 1, -side, &velocity, ref_00306680_05, 1);
+            particle = part_spawn_ground_effect(&position, 40, size * 1.4350001f, size * 0.7f, WHITE, 1, -side, &velocity, g_ribbon_smoke_gravity, 1);
         }
         if (particle) {
             particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);

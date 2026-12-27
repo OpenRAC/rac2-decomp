@@ -5,6 +5,7 @@
 
 #include "structs/moby.h"
 #include "structs/hero.h"
+
 extern int moby_enter_hit_state_pal(unsigned char *, int);
 extern unsigned short *g_moby_group_lists_l18[];
 extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
@@ -44,7 +45,7 @@ int SelectGroupMembersAndTarget_pal(Moby *owner, int slot) {
             }
         }
     }
-    if ((char *)source == 0) return 0;
+    if (source == 0) return 0;
     for (i = 0; i < 1; i++) {
         {
             unsigned short *entry;
@@ -83,7 +84,7 @@ int SelectGroupMembersAndTarget_pal(Moby *owner, int slot) {
             }
         }
     }
-    if ((char *)selected == 0) {
+    if (selected == 0) {
         {
             unsigned short *entry;
             for (entity = 0, entry = g_moby_group_lists_l18[L18_SelectionGroupId(state, slot, 0x10)];
@@ -99,10 +100,10 @@ int SelectGroupMembersAndTarget_pal(Moby *owner, int slot) {
                 }
             }
         }
-        if ((char *)selected == 0) goto fail;
+        if (selected == 0) goto fail;
     }
     protopet_setup_target_transforms(source, entity, (void *)L18_SelectionGroupId(state, slot, 0x10));
-    protopet_attach_to_target((unsigned char *)secondary[0], source, 0);
+    protopet_attach_to_target(secondary[0], source, 0);
     moby_enter_hit_state_pal(selected, 1);
     return 1;
 fail:

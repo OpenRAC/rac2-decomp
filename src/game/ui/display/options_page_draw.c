@@ -1,10 +1,10 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/gameplay.h"
+#include "game/ui.h"
 
 extern float g_hud_scale[] __attribute__((sda));
 extern void SetupGifPaging(int);
-extern void resident_tab_screen_draw_alt(void);
 
 /* Draw centered text in scaled screen coordinates. */
 int options_page_draw(void)
@@ -13,7 +13,7 @@ int options_page_draw(void)
     int y;
 
     SetupGifPaging(0);
-    resident_tab_screen_draw_alt();
+    ui_draw_tab_screen_2();
     position = 329.0f;
     y = (int)(g_hud_scale[0] * position + 0.5f);
     /* One-pass text draw group after coordinate conversion. */

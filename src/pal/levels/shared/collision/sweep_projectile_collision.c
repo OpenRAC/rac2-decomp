@@ -42,7 +42,7 @@ typedef struct {
     Moby *ignored;               
 } ProjectileVars;
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern void part_l04_spawn_burst_pal(void *, void *, int, int);
+extern void part_spawn_burst_l04_pal(void *, void *, int, int);
 extern Collision g_collision_hit_l04;
 extern CollisionHit g_coll_hit_position_l04;
 
@@ -54,10 +54,10 @@ extern CollisionHit g_coll_hit_position_l04;
    marks the hit point; any other surface hit sets fBC to 1 and moves to the hit point.
    Moby and stopping surface hits fill response, hitNormal and hitDelta. The final
    position is written back to *position; the result is 0 unless a moby was hit. */
-Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float *position,
-    float *direction, float *response, float *hit_normal, float *hit_delta)
+Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float *position, float *direction,
+                               float *bounce, float *hit_normal, float *hit_edge)
 {
-    float pos[4];
+    float current[4];
     float unit[4];
     float step[4];
     CollisionProbe probe;
@@ -70,9 +70,9 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
     float stride = 0;
     float dot;
     int line_hit;
-    int collided = 0;
+    int has_hit = 0;
 
-    vec_copy(pos, position);
+    vec_copy(current, position);
     probe.flags = 0x30000;
     probe.radius = 2;
     probe.owner = projectile;
@@ -85,10 +85,10 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
     probe.oClass = projectile->oclass;
     probe.v[2] = 1;
 
-    FastVecAdd(step, pos, direction);
-    line_hit = CollLine(pos, step, 0, vars->ignored, &probe);
+    FastVecAdd(step, current, direction);
+    line_hit = CollLine(current, step, 0, vars->ignored, &probe);
     if (line_hit) {
-        collided = 1;
+        has_hit = 1;
         remaining = 0;
     } else {
         stride = 0.49f;
@@ -98,7 +98,7 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
         else
             qzero(unit);
     }
-    while (remaining > 0 && !collided) {
+    while ((remaining > 0) && !has_hit) {
         if (stride < remaining) {
             FastVecScale(step, unit, stride);
             remaining -= stride;
@@ -106,25 +106,25 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
             FastVecScale(step, unit, remaining);
             remaining = 0;
         }
-        FastVecAdd(pos, pos, step);
-        if (coll_process_hit(0.5f, pos, 0, vars->ignored, &probe))
-            collided = 1;
+        FastVecAdd(current, current, step);
+        if (coll_process_hit(0.5f, current, 0, vars->ignored, &probe))
+            has_hit = 1;
     }
 
-    if (collided) {
+    if (has_hit) {
         if (g_collision_hit_l04.moby) {
             if (g_collision_hit_l04.moby != vars->ignored) {
                 projectile->command = 2;
                 hit_moby = g_collision_hit_l04.moby;
                 if (hit_moby->oclass == MOBY_CLASS_PATH_FOLLOWER)
-                    qcopy(pos, projectile->position);
+                    qcopy(current, projectile->position);
                 else
-                    qcopy(pos, hit_moby->position);
-                FastVecSub(hit_delta, &g_coll_hit_position_l04.f30, &g_coll_hit_position_l04.f40);
-                vec_scale_to_length(hit_delta, hit_delta, 1);
+                    qcopy(current, hit_moby->position);
+                FastVecSub(hit_edge, &g_coll_hit_position_l04.f30, &g_coll_hit_position_l04.f40);
+                vec_scale_to_length(hit_edge, hit_edge, 1);
                 result = projectile;
-                reflect_vector(response, direction, &g_coll_hit_position_l04.normal);
-                vec_scale_to_length(response, response, 0.040000003f);
+                reflect_vector(bounce, direction, &g_coll_hit_position_l04.normal);
+                vec_scale_to_length(bounce, bounce, 0.040000003f);
                 vec_scale_to_length(hit_normal, (char *)&g_coll_hit_position_l04.normal, 1);
             }
         } else if (g_collision_hit_l04.count > 0) {
@@ -135,58 +135,55 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
             if (dot > 0 && dot < 0.707f) {
                 FastVecScale(&g_collision_hit_l04.hit.normal, &g_collision_hit_l04.hit.normal, dot);
                 FastVecAdd(direction, direction, &g_collision_hit_l04.hit.normal);
-                add_vectors(target, pos, direction);
+                add_vectors(target, current, direction);
                 projectile->rot[2] = fast_arc_tan(direction[0], direction[1]);
                 projectile->rot[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
                 *(VecQuad *)hit_point = (VecQuad)g_collision_hit_l04.hit.point.q;
-                part_l04_spawn_burst_pal(hit_point, direction, 4, 0);
+                part_spawn_burst_l04_pal(hit_point, direction, 4, 0);
             } else {
                 projectile->command = 1;
-                qcopy(pos, &g_coll_hit_position_l04.point);
-                FastVecSub(hit_delta, &g_coll_hit_position_l04.f30, &g_coll_hit_position_l04.f40);
-                vec_scale_to_length(hit_delta, hit_delta, 1);
-                reflect_vector(response, direction, &g_coll_hit_position_l04.normal);
-                vec_scale_to_length(response, response, 0.040000003f);
+                qcopy(current, &g_coll_hit_position_l04.point);
+                FastVecSub(hit_edge, &g_coll_hit_position_l04.f30, &g_coll_hit_position_l04.f40);
+                vec_scale_to_length(hit_edge, hit_edge, 1);
+                reflect_vector(bounce, direction, &g_coll_hit_position_l04.normal);
+                vec_scale_to_length(bounce, bounce, 0.040000003f);
                 vec_scale_to_length(hit_normal, (char *)&g_coll_hit_position_l04.normal, 1);
             }
         }
     }
-    vec_copy(position, pos);
+    vec_copy(position, current);
     return result;
 }
 
-
-extern void ref_L04_003FA5A8_00(void *, float, float, float);
-extern unsigned char *ref_L04_003FA5A8_01(void *, void *, void *, float *, float *, float *, float, float);
-extern void ref_L04_003FA5A8_02(void *, void *, void *);
-extern void ref_L04_003FA5A8_03(void *, void *, void *, void *, void *, void *, void *);
+extern unsigned char *bike_find_aim_target(void *, void *, void *, float *, float *, float *, float, float);
+extern void SweepProjectileCollision_any(void *, void *, void *, void *, void *, void *, void *);
 
 /* Spawns a homing rocket for an owner: picks a target if none is given, sets its speed, turning and lifetime values and starts it moving. */
 unsigned char *homing_rocket_spawn_pal(Moby *owner, float *pos,
     Moby *target, float x, float y, float z, float angle, float tilt)
 {
     float origin[4], matrix[16], position[4];
-    Moby *moby = CreateMoby(0xABD);
+    Moby *rocket = CreateMoby(0xABD);
     unsigned char *state;
 
-    if (moby != 0) {
-        moby->update_dist = 255;
-        moby->draw_dist = 255;
-        moby->in_view = 1;
-        moby->state = 0;
-        moby->rot[2] = angle;
-        moby->rot[1] = tilt;
-        moby->scale =
-            *(float *)(*(unsigned char **)(&moby->pclass) + 0x24) * 3.0f;
-        state = moby->pvars;
+    if (rocket != 0) {
+        rocket->update_dist = 0xFF;
+        rocket->draw_dist = 0xFF;
+        rocket->in_view = 1;
+        rocket->state = 0;
+        rocket->rot[2] = angle;
+        rocket->rot[1] = tilt;
+        rocket->scale =
+            *(float *)(*(unsigned char **)(&rocket->pclass) + 0x24) * 3.0f;
+        state = rocket->pvars;
         if (target == 0) {
-            ref_L04_003FA5A8_00(matrix, PAL_SPEED(PER_SEC(20)), angle, tilt);
+            vec_build_spherical_offset(matrix, PAL_SPEED(PER_SEC(20)), angle, tilt);
             vec_copy(position, pos);
-            target = ref_L04_003FA5A8_01(moby, position, matrix, &x, &y, &z,
+            target = bike_find_aim_target(rocket, position, matrix, &x, &y, &z,
                 0.3490659f, 30.0f);
         }
         *(void **)(state + 0x20) = owner;
-        qcopy(moby->position, pos);
+        qcopy(rocket->position, pos);
         *(int *)(state + 0x48) = 1;
         *(float *)(state + 0x44) = 1.0000001f;
         *(int *)(state + 0x34) = 0;
@@ -212,17 +209,16 @@ unsigned char *homing_rocket_spawn_pal(Moby *owner, float *pos,
         }
         vec_copy(origin, owner->position);
         origin[2] = pos[2];
-        ref_L04_003FA5A8_02(matrix, pos, origin);
+        FastVecSub(matrix, pos, origin);
         if (target != 0 && target->oclass != MOBY_CLASS_HOVERBIKE_RACE) {
-            ref_L04_003FA5A8_03(moby, state, origin, matrix,
+            SweepProjectileCollision_any(rocket, state, origin, matrix,
                 matrix + 12, matrix + 4, matrix + 8);
         }
-        refresh_moby_spatial_bounds(moby);
-        moby->scale += moby->scale;
+        refresh_moby_spatial_bounds(rocket);
+        rocket->scale += rocket->scale;
     }
-    return moby;
+    return rocket;
 }
-
 
 typedef struct {
     unsigned char pad0[0x74];
@@ -257,7 +253,7 @@ void blast_effect_update_pal(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    if (25.0f < vars->age && vars->timer == 0) {
+    if ((25.0f < vars->age) && (vars->timer == 0)) {
         vars->timer = FloatToInt(12.833334f);
     } else {
         moby_damage_in_firing_cone_pal(moby, vars);

@@ -13,13 +13,13 @@
 #include "globals/scene_playback_state.h"
 #include "globals/view_params.h"
 #include "structs/level_memory.h"
+#include "game/movie.h"
+#include "game/camera.h"
 
 extern void snd_play_sound_vol_pan_pmpb(int, int, int, int, int, int, int, int);
 extern void scene_start_sequence_for_state_us2(void);
 extern char g_effect_record_table_2[];
 extern void snd_StopAllSounds(void);
-extern void scene_load_texture_block(void);
-extern int cam_set_from_selected_record(void);
 extern void UpdateEquipmentPieces_us2(int);
 
 extern float g_black_fade MACRO_ADDR;

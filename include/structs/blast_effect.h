@@ -5,13 +5,13 @@
 
 /*
  * The effect of a blast: one record (g_blast_effect_records) and the sprites that belong to it
- * (g_blast_l00_pool). blast_init_effect_record and AllocateOwnedEffectParticle fill them in.
+ * (g_blast_pool_l00). blast_init_effect_record and AllocateOwnedEffectParticle fill them in.
  */
 
 #define BLAST_RECORD_COUNT 1
 #define BLAST_PIECE_COUNT 320
 
-typedef struct {
+typedef struct BlastRecord {
     /* 0x00 */ f32 direction[4]; /* the caller's start vector (assumed) */
     /* 0x10 */ f32 side[4]; /* the pieces fly out along this, turned around direction */
     /* 0x20 */ f32 position[4];
@@ -25,7 +25,7 @@ typedef struct {
 } BlastRecord;
 
 /* Each "start", "end" pair is what the value between them goes from and to. */
-typedef struct {
+typedef struct BlastPiece {
     /* 0x00 */ f32 position[4];
     /* 0x10 */ f32 direction[4];
     /* 0x20 */ f32 unk_20;
@@ -51,7 +51,7 @@ typedef struct {
     /* 0x70 */ s32 unk_70; /* how it is drawn; always 2 */
     /* 0x74 */ s32 state;
     /* 0x78 */ s32 kind; /* 0 to 2 */
-    /* 0x7C */ BlastRecord *owner; /* 0: the piece is free */
+    /* 0x7C */ struct BlastRecord *owner; /* 0: the piece is free */
 } BlastPiece;
 
 #endif /* STRUCTS_BLAST_EFFECT_H */

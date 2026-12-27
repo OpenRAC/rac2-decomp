@@ -6,7 +6,7 @@
 /* menu_draw_two_line_panel_pal (656 bytes, Endako): the PAL copy of menu_draw_two_line_panel
  * (src/levels/03_endako/menu_draw_two_line_panel.c), the two-line menu panel: the same code, only
  * its addresses and its four text ids differ, and its second sizing call reaches another
- * callee in PAL (ref_PAL_L03_003CB058_00). Same C and unit flags (config/cflags.txt); label_y/label_y2 are the
+ * callee in PAL (hud_draw_help_box_pal). Same C and unit flags (config/cflags.txt); label_y/label_y2 are the
  * dead-test helpers allowed by owner ruling (7 November 2026). */
 
 typedef struct MenuCoordinate { float x, y; } MenuCoordinate;
@@ -22,8 +22,8 @@ extern float g_hud_scale_l03 __attribute__((sda));
 extern char g_str_panel_label_format[], g_str_menu_label_format[];
 extern unsigned char g_panel_line_flag[] __attribute__((sda));
 extern int sprintf(char *, char *, ...);
-extern void sub_object_get_value_first(char *);
-extern int ref_PAL_L03_003CB058_00(char *);
+extern void hud_update_help_box_l00(char *);
+extern void hud_draw_help_box_pal(char *);
 
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
@@ -72,31 +72,31 @@ int menu_draw_two_line_panel_pal(void)
 
         {
             char *title;
-            float row, x, c, d;
+            float row, x, scale_x, scale_y;
 
             do {
                 title = (char *)image_table_find(g_ui_l03->images, 0xc6);
                 row = (float)label_y(title, g_panel_title_y, g_hud_scale_l03, 0.5f, 1);
                 x = g_panel_text_x;
-                c = g_panel_param_c;
-                d = g_panel_param_d;
+                scale_x = g_panel_param_c;
+                scale_y = g_panel_param_d;
             } while (0);
-            gfx_draw_scaled_object_two_axes(title, 0x60442d00, x, row, c, d, 0.0f);
+            gfx_draw_scaled_object_two_axes(title, 0x60442d00, x, row, scale_x, scale_y, 0.0f);
         }
         {
             char *title;
-            float row, x, c, d;
+            float row, x, scale_x, scale_y;
 
             do {
             do {
                 title = (char *)image_table_find(g_ui_l03->images, 0xc7);
                 row = (float)label_y2(title, g_panel_title_y, g_hud_scale_l03, 0.5f, 1);
                 x = g_panel_text_x;
-                c = g_panel_param_c;
-                d = g_panel_param_d;
+                scale_x = g_panel_param_c;
+                scale_y = g_panel_param_d;
             } while (0);
             do {
-                gfx_draw_scaled_object_two_axes(title, 0x55f0c070, x, row, c, d, 0.0f);
+                gfx_draw_scaled_object_two_axes(title, 0x55f0c070, x, row, scale_x, scale_y, 0.0f);
                 i = 0;
             } while (0);
             } while (0);
@@ -104,27 +104,27 @@ int menu_draw_two_line_panel_pal(void)
         one = 1;
         {
             int keys[4] = {2912,3705,4345,4346};
-            unsigned char buffer[128];
-            unsigned char *buf;
-            buf = buffer;
+            unsigned char text_buffer[128];
+            unsigned char *text;
+            text = text_buffer;
             do {
                 int shift = 5;
                 int x;
                 unsigned char *label = GetLocalizedString(keys[i]);
                 if (i == one) {
-                    sprintf(buf, g_str_panel_label_format, label, g_remote_view_index + 1);
+                    sprintf(text, g_str_panel_label_format, label, g_remote_view_index + 1);
                     shift = -4;
                 } else {
-                    sprintf(buf, g_str_menu_label_format, label);
+                    sprintf(text, g_str_menu_label_format, label);
                 }
                 x = FloatToInt(g_panel_line_coords[i].x);
-                text_draw_centered_medium(x, FloatToInt((float)screen_coord(g_hud_mode_l03, g_panel_line_coords[i].y, (float)shift, one)), 0x80808080UL, buf, 0x80);
+                text_draw_centered_medium(x, FloatToInt((float)screen_coord(g_hud_mode_l03, g_panel_line_coords[i].y, (float)shift, one)), 0x80808080UL, text, 0x80);
                 i++;
             } while (i < 4);
         }
         if (g_panel_line_flag[0]) {
-            sub_object_get_value_first((char *)g_ui_l03->hud.bars);
-            ref_PAL_L03_003CB058_00((char *)g_ui_l03->hud.bars);
+            hud_update_help_box_l00((char *)g_ui_l03->hud.bars);
+            hud_draw_help_box_pal((char *)g_ui_l03->hud.bars);
         }
     }
     return 1;

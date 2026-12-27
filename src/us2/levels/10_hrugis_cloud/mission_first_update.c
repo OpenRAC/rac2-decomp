@@ -37,10 +37,10 @@ extern void *g_gate_first __attribute__((sda)), *g_gate_second __attribute__((sd
 
 void mission_first_update_us2(Moby *object)
 {
-    char **objects;
-    int count;
+    char **moby_list;
+    int result;
     HrugisFinishMissionRewardVars *vars = object->pvars;
-    char *group;
+    char *target_moby;
     int i;
     if (!g_mission_initialized) {
         union { VecQuad q; float f[4]; } start_point, end_point;
@@ -51,10 +51,10 @@ void mission_first_update_us2(Moby *object)
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
-        objects = level_get_object_list();
-        count = level_get_saved_value();
-        for (i = 0; i < count; i++) {
-            if (*(short *)(objects[i] + 0xAA) == 0xF85) entry_spawn_list_objects_with_flag(objects[i], 1);
+        moby_list = level_get_object_list();
+        result = level_get_saved_value();
+        for (i = 0; i < result; i++) {
+            if (*(short *)(moby_list[i] + 0xAA) == 0xF85) entry_spawn_list_objects_with_flag(moby_list[i], 1);
         }
         cloud_destroy_leftover_objects();
         cloud_spawn_objects(75,16);
@@ -71,9 +71,9 @@ void mission_first_update_us2(Moby *object)
             g_gate_second = 0;
         }
     }
-    group = level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BOSS);
-    count = group ? group_count_alive(group) : 0;
-    if (!count) {
+    target_moby = level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BOSS);
+    result = target_moby ? group_count_alive(target_moby) : 0;
+    if (!result) {
         entry_init_all_registered();
         if (g_no_first_completion_flag) {
             if (fast_dec_word_timer(&vars->timer_58)) {
@@ -93,12 +93,12 @@ void mission_first_update_us2(Moby *object)
 }
 
 void mission_second_update_us2(u8 *moby) {
-    u8 **objects;
-    int count;
+    u8 **moby_list;
+    int moby_count;
     int i;
-    Moby *object;
-    void *group;
-    int alive;
+    Moby *current;
+    void *target_moby;
+    int targets_left;
 
     if (g_mission_initialized == 0) {
         g_mission_initialized = 1;
@@ -106,19 +106,19 @@ void mission_second_update_us2(u8 *moby) {
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
-        objects = level_get_object_list();
-        count = level_get_saved_value();
-        for (i = 0; i < count; i++) {
-            object = objects[i];
-            switch (object->oclass) {
+        moby_list = level_get_object_list();
+        moby_count = level_get_saved_value();
+        for (i = 0; i < moby_count; i++) {
+            current = moby_list[i];
+            switch (current->oclass) {
             case MOBY_CLASS_HRUGIS_BEAM:
-                entry_spawn_list_objects_with_flag(object, 1);
+                entry_spawn_list_objects_with_flag(current, 1);
                 break;
             case MOBY_CLASS_FLYING_ENEMY_4:
-                entry_spawn_list_objects_with_flag(object, 1);
-                moby_scatter_group_on_radius(objects[i], g_spheres_alt[g_level_challenge_state_l10.idx].position, 64.0f);
-                moby_set_group_random_push(objects[i], g_spheres_alt[g_level_challenge_state_l10.idx].position, 64.0f);
-                hrugis_set_group_states(objects[i]);
+                entry_spawn_list_objects_with_flag(current, 1);
+                moby_scatter_group_on_radius(moby_list[i], g_spheres_alt[g_level_challenge_state_l10.idx].position, 64.0f);
+                moby_set_group_random_push(moby_list[i], g_spheres_alt[g_level_challenge_state_l10.idx].position, 64.0f);
+                hrugis_set_group_states(moby_list[i]);
                 break;
             }
         }
@@ -133,9 +133,9 @@ void mission_second_update_us2(u8 *moby) {
             g_gate_second = 0;
         }
     }
-    group = level_find_object_by_class_id(MOBY_CLASS_FLYING_ENEMY_4);
-    alive = group ? group_count_alive(group) : 0;
-    if (alive == 0) {
+    target_moby = level_find_object_by_class_id(MOBY_CLASS_FLYING_ENEMY_4);
+    targets_left = target_moby ? group_count_alive(target_moby) : 0;
+    if (targets_left == 0) {
         hrugis_finish_mission_reward_us2(moby, 1);
     }
     if (list_count_ready_objects(level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BEAM)) == 0) {

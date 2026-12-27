@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hud.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
 #include "globals/screen_adjust_offsets.h"
@@ -31,7 +32,7 @@ void gfx_draw_screen_tint_step(char *tint_data) {
     }
 }
 
-extern char *g_clear_color_dma_cursor;
+extern union PacketCursor g_clear_color_dma_cursor;
 
 extern char g_gfx_clear_packet_a[];
 
@@ -45,11 +46,11 @@ void gfx_set_clear_color_packet(int red, int green, int blue, int alpha)
     rgbaq |= ((unsigned long)blue << 16);
     rgbaq |= ((unsigned long)alpha << 24);
     VU1_addGSregister(GS_REG_RGBAQ, rgbaq);
-    *(int *)g_clear_color_dma_cursor = DMA_REF(20);
-    *(char **)(g_clear_color_dma_cursor + 4) = g_gfx_clear_packet_a;
-    *(int *)(g_clear_color_dma_cursor + 8) = 0;
-    *(int *)(g_clear_color_dma_cursor + 0xC) = VIF_DIRECT(20);
-    g_clear_color_dma_cursor = g_clear_color_dma_cursor + 16;
+    g_clear_color_dma_cursor.tag->tag = DMA_REF(20);
+    *(char **)(g_clear_color_dma_cursor.bytes + 4) = g_gfx_clear_packet_a;
+    g_clear_color_dma_cursor.tag->vif0 = 0;
+    g_clear_color_dma_cursor.tag->vif1 = VIF_DIRECT(20);
+    g_clear_color_dma_cursor.addr += 16;
 }
 
 extern int *g_dma_packet_cursor __attribute__((section(".sdata")));
@@ -63,7 +64,7 @@ extern long g_clear_color_word_a __attribute__((sda));
 extern long g_clear_color_word_b __attribute__((sda));
 extern int g_clear_color_word_c __attribute__((section(".sdata")));
 extern long g_texture_upload_params[];
-extern char g_hud_state[] __attribute__((sda));
+extern HudState g_hud_state __attribute__((sda));
 
 /* SetupGifPaging, after RAC1 draw.c (GPL-3.0): marks the packet cursor in
    D_001B15F4 and reserves 0x10 bytes, restarts the texture allocation cursor,
@@ -93,8 +94,8 @@ void SetupGifPaging(int keepEntries) {
     g_clear_color_word_b = 0;
     g_clear_color_word_c = 0;
     if (keepEntries == 0) {
-        for (i = 0; i < *(int *)(*(char **)(g_hud_state + 0x18) + 0x44); i++) {
-            unsigned short *el = (unsigned short *)(i * 8 + *(int *)(g_hud_state + 0x24) + 4);
+        for (i = 0; i < g_hud_state.header->image_ends[4]; i++) {
+            unsigned short *el = &((HudTexture *)(i * 8 + (int)g_hud_state.images))->gs_block;
 
             if (*el >= (g_vram_display_address >> 8)) {
                 *el = 0;
@@ -103,8 +104,8 @@ void SetupGifPaging(int keepEntries) {
         {
             int j;
 
-            for (j = 0; j < *(int *)(*(char **)(g_hud_state + 0x18) + 0x24); j++) {
-                *(short *)(*(char **)(g_hud_state + 0x28) + j * 8 + 4) = 0;
+            for (j = 0; j < g_hud_state.header->palette_ends[4]; j++) {
+                g_hud_state.palettes[j].gs_block = 0;
             }
         }
     }

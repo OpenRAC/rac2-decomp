@@ -67,7 +67,7 @@ void ReinitializeActorAndChild(Moby *actor, int use_alt_state) {
         moby_set_state(actor, 2, 0);
         state->hit_source = 0;
     } else moby_set_state(actor, 4, 0);
-    *(short *)((char *)state + 0x288) = FloatToInt(math_random_float_range(600.0f, 1200.0f));
+    state->unk_288 = FloatToInt(math_random_float_range(600.0f, 1200.0f));
     state->is_hurt = 0;
     state->phase = 0;
     if (state->flash != 0) {

@@ -5,7 +5,6 @@
 
 extern int sif_sregs[];
 
-
 extern int sif_cmd_dmac_handler_id;
 
 extern int sif_cmd_init_done;
@@ -36,11 +35,7 @@ typedef struct {
 
 extern u32 sif_command_dma_destination[];
 
-
-extern s32 sceSifSetDma();
-
 extern s32 isceSifSetDma();
-
 
 typedef signed int s32_1B4C8;
 

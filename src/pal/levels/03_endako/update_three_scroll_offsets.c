@@ -34,11 +34,11 @@ void UpdateThreeScrollOffsets_pal(Moby *moby)
         s32 i;
 
         for (i = 2; i >= 0; i--) {
-            f32 offset = *dst - *src * PAL_SPEED(PER_SEC(1));
+            f32 scrolled = *dst - *src * PAL_SPEED(PER_SEC(1));
 
-            *dst = offset;
-            if (offset < -1.0f)
-                *dst = offset + 1.0f;
+            *dst = scrolled;
+            if (scrolled < -1.0f)
+                *dst = scrolled + 1.0f;
             src++;
             dst++;
         }

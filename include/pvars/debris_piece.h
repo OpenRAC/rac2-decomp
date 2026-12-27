@@ -5,7 +5,7 @@
 
 /*
  * Classes 2599, 2600.
- * Its update: debris_l01_piece_update.
+ * Its update: debris_piece_update_l01.
  */
 typedef struct DebrisPieceVars {
     /* 0x00 */ u8 pad_00[0x8];

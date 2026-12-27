@@ -17,13 +17,13 @@ typedef struct TrailL03L03ProjectileUpdatePal2Vars {
     /* 0x18 */ s32 unk_18;
 } TrailL03L03ProjectileUpdatePal2Vars;
 
-extern void part_l00_spawn_spark_burst_3_pal(void *,int,int);
+extern void part_spawn_spark_burst_3_l00_pal(void *,int,int);
 extern intFastDecTimer(void *);
 extern Vec4 g_zero_vector_l03 __attribute__((sda));
 extern CollisionHit g_collision_hit_l03;
 
 /* Advances the trail, resolves a collision, then settles and fades the object. (PAL: 50 Hz timers) */
-void trail_l03_l03_projectile_update_pal_2(Moby *moby) {
+void trail_l03_projectile_update_pal_2_l03(Moby *moby) {
  float next_position[4],matrix[12],trail_position[4],trail_step[4],particle_position[4];
  TrailL03L03ProjectileUpdatePal2Vars *vars=moby->pvars;int i,color;float size;
  switch(moby->state) {
@@ -33,7 +33,7 @@ void trail_l03_l03_projectile_update_pal_2(Moby *moby) {
  make_hit_descriptor(matrix,moby,0x10001,&g_zero_vector_l03,(float)vars->unk_18);
  if(CollLine(moby->position,next_position,0,vars->unk_14,matrix)){
  moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);
- part_l00_spawn_spark_burst_3_pal((unsigned char *)g_collision_hit_l03.point.i,10,1);
+ part_spawn_spark_burst_3_l00_pal((unsigned char *)g_collision_hit_l03.point.i,10,1);
  } else if(FastDecTimer((u8 *)vars+0x10)){
  moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);
  } else {

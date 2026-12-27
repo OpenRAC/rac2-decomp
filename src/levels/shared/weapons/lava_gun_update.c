@@ -29,13 +29,12 @@ extern char *g_lava_gun_beam_slots __attribute__((sda));
 extern Moby *g_nearby_mobys_l00[];
 extern int g_spherical_world_l00;
 extern int g_current_game_mode_l00;
-extern char ref_L00_00419C98_00[];
+extern char lava_gun_draw_shot[];
 extern int coll_process_hit(char *, float, int, char *, int);
-extern void ref_L00_00419C98_01(void *, char *);
 
 /* Initializes the effect tables on first update, processes nearby targets while active,
    and advances the emission vector and scrolling phases. */
-void lava_l00_gun_update(Moby *moby)
+void lava_gun_update_l00(Moby *moby)
 {
     float stream_velocity[4];
     union { VecQuad word; float v[4]; } direction;
@@ -97,7 +96,7 @@ void lava_l00_gun_update(Moby *moby)
         math_spring_float_to_goal(&vars->stream_speed,&vars->stream_accel,0,0.06f,0.01f,0.125f);
         vars->fire_frames=0;
     }
-    if (g_hero.state.current==HERO_STATE_LOOK) hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON,1);
+    if (g_hero.state.current==HERO_STATE_LOOK) hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON,1);
     moby_transform_joint_to_world(moby,0,vars);
     vec_clear_128(stream_velocity); stream_velocity[1]=-1;
     matrix_mul_vec3(stream_velocity,stream_velocity,moby->rot_rows);
@@ -116,6 +115,6 @@ void lava_l00_gun_update(Moby *moby)
     vars->scroll_2-=0.025f; if (vars->scroll_2<=-8) vars->scroll_2+=8;
     if (vars->stream_speed!=0) { lava_gun_update_blobs(moby); lava_gun_update_ring_entries(moby); }
     else { vars->ring_count=0; vars->ring_tail=0; vars->ring_head=0; vars->ring_frames=0; }
-    part_l00_update_effect_slots_2(moby);
-    if (g_current_game_mode_l00!=GAME_MODE_CUTSCENE && ((unsigned char *)moby)[0x31]) ref_L00_00419C98_01(ref_L00_00419C98_00,moby);
+    part_update_effect_slots_2_l00(moby);
+    if (g_current_game_mode_l00!=GAME_MODE_CUTSCENE && ((unsigned char *)moby)[0x31]) gfx_register_overlay_draw_callback(lava_gun_draw_shot,moby);
 }

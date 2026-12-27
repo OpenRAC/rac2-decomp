@@ -5,7 +5,7 @@
 
 /*
  * Class 4698.
- * Its update: debris_l20_update.
+ * Its update: debris_update_l20.
  */
 typedef struct YeedilDebrisVars {
     /* 0x00 */ u8 pad_00[0x8];

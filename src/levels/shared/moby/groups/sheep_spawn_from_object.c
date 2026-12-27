@@ -20,27 +20,25 @@ typedef struct {
     s32 f70;
     s32 f74;
     s32 f78;
-} Vars;
+} SheepObjectVars;
 
 typedef struct {
     u8 pad00[0xE];
     u8 mode;
     u8 pad0F[0x17 - 0xF];
     u8 f17;
-} Link;
+} SheepObjectLink;
 
 extern s32 g_hollow_world_alt[] __attribute__((sda));
 extern s32 g_spherical_world_alt[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
-
-extern void sheep_add_to_active_list(void *);
 
 /* Spawns moby 0xE7D at self's position: random scale, orientation copied from self's matrix or randomised, then starts it in state 4. */
 /* Turns a thrown object into a Sheep (moby class 3709) at the same spot and adds it to the list of active sheep. */
 Moby *sheep_spawn_from_object(Moby *self) {
     f32 mtx[16] __attribute__((aligned(16)));
     Moby *m;
-    Vars *vars;
+    SheepObjectVars *vars;
     TargetInfo *link;
     WeaponRow *w;
     f32 rate;
@@ -82,7 +80,7 @@ Moby *sheep_spawn_from_object(Moby *self) {
         if (m->flags & 0x1000) {
             SetDeathBits(self, 0, 3);
         }
-        if ((Link *)link != 0 && link->morph == 1) {
+        if ((SheepObjectLink *)link != 0 && link->morph == 1) {
             link->morph = 2;
         } else {
             DeleteMoby(self);

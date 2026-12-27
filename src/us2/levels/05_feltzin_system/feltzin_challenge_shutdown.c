@@ -85,6 +85,7 @@ void feltzin_challenge_shutdown_us2(void)
     p->objectives = 0;
     *(int *)((u8 *)p + 0xC) = 0;
     g_feltzin_needs_reset = 1;
+    p->pending = 1;
     p->health = 100;
     g_feltzin_challenge_active = 0;
     p->wave = 0;

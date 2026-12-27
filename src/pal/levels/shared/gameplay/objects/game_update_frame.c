@@ -15,8 +15,7 @@ extern int g_current_game_mode_l01 MACRO_ADDR;
 
 extern void hero_update_subsystems_pal(void);
 extern void hero_read_input_command_flags(void);
-extern void hero_l01_update_state_transitions_pal(void);
-extern void weapon_update_equipped_effect(void);
+extern void hero_update_state_transitions_l01_pal(void);
 
 /* Runs one frame of the main game update: reads input, moves the hero and camera, and updates effects and menus. A shorter path is used when the game is in a special mode. */
 void game_update_frame_pal(void) {
@@ -31,7 +30,7 @@ void game_update_frame_pal(void) {
     UpdateHeroInputAndHistory_pal();
     hero_read_input_command_flags();
     ProbeLedgeGrab_pal(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
-    hero_l01_update_state_transitions_pal();
+    hero_update_state_transitions_l01_pal();
     if (g_current_game_mode_l01 == 2 || g_current_game_mode_l01 == 6) {
         if (g_hero.hide_hero != 0)
             hero_set_objects_flag_bit();

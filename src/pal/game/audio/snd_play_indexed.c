@@ -9,14 +9,14 @@ extern void value_set_entry_by_index_pal(int, int);
    other player. */
 void snd_play_indexed_pal(int index)
 {
-    SndIndexedTable table = g_snd_indexed_table;
+    SndIndexedTable sounds = g_snd_indexed_table;
 
     if (index < 0)
         index = 0;
     if (index > 20)
         index = 20;
     if (index == 3)
-        value_set_entry_by_index_pal(table.items[3], 0xC8);
+        value_set_entry_by_index_pal(sounds.items[3], 0xC8);
     else
-        ForceClaimNotice(8, table.items[index], 0x96);
+        ForceClaimNotice(8, sounds.items[index], 0x96);
 }

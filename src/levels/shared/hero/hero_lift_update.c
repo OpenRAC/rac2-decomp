@@ -12,13 +12,13 @@
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 
 extern LevelPath *g_paths_l06[];
 extern s32 g_current_map_index;
 extern float g_lift_path_offset __attribute__((sda));
 extern CameraSystem g_camera_l06 NOT_SDA;
 extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, s32);
-extern void part_spawn_splash_burst(void *,void *);
 typedef struct {
     char p0[0x48];
     u8 timerA;
@@ -75,7 +75,7 @@ void hero_lift_update(Moby *obj)
         }
         break;
     case 1:
-        qcopy(pos,(char *)&g_paths_l06[data->path]->points[data->point].x);
+        qcopy(pos,&g_paths_l06[data->path]->points[data->point].x);
         math_approach_target_with_direction_mode(&obj->rot[2], fast_arc_tan(pos[0]-obj->position[0],pos[1]-obj->position[1]), &data->turn, DEG_PER_SEC(3), DEG_PER_SEC(3), PER_SEC(DEG(180)), 0);
         vec_scale_to_length(step,obj->rot_rows,PER_SEC(3));
         FastVecAdd(obj->position,obj->position,step);
@@ -88,7 +88,7 @@ void hero_lift_update(Moby *obj)
         fast_dec_word_timer(&data->wait);
         if (math_fabs(g_hero.water_surface_z-data->homeZ)<0.8f && g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !IsPointInCuboid(g_hero.motion.pos,data->range)) {
             if (data->wait == 0) {
-                *(float *)((u8 *)obj + 0xF4) = -1.5533432f;
+                obj->rot[1] = -1.5533432f;
                 obj->rot[2] = FastAddRotations(g_camera_l06.rot[2],DEG(90));
                 euler_rotation_basis(obj->rot_rows,obj->rot);
                 qcopy(obj->position,g_hero.motion.pos);
@@ -106,7 +106,7 @@ void hero_lift_update(Moby *obj)
                 g_hero.hide_hero = 1;
             }
         } else if (g_hero.state.current!=HERO_STATE_WATER_JUMP) {
-            if (point_in_path_xy(g_hero.motion.pos,(char *)g_paths_l06[data->path]->points,g_paths_l06[data->path]->count)) data->wait=data->insideWait;
+            if (point_in_path_xy(g_hero.motion.pos,g_paths_l06[data->path]->points,g_paths_l06[data->path]->count)) data->wait=data->insideWait;
             else data->wait=data->outsideWait;
         }
         break;

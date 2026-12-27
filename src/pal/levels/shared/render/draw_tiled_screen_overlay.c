@@ -18,7 +18,7 @@ void DrawTiledScreenOverlay_pal(Moby *actor) {
     u64 texture;
     int color;
     int columns, rows, row, column, nextRow;
-    int u, v, x, y;
+    int tex_u, tex_v, x, y;
     float tick, limit, phase, opacity;
     int base;
     float scale[2];
@@ -30,20 +30,20 @@ void DrawTiledScreenOverlay_pal(Moby *actor) {
     rows = g_screen_width.width / 32 + 1;
     columns = g_screen_width.height / 32 + 1;
     for (row = 0; row < rows; row++) {
-        int *p = g_tile_int_table;
+        int *offset_ptr = g_tile_int_table;
         for (column = 0; column < columns; column++) {
             pos[0] = (float)(row << 5);
             pos[1] = (float)(column << 5);
-            phase = (float)*p;
+            phase = (float)*offset_ptr;
             tick = IntToFloat(state->unk_140);
             limit = IntToFloat(75);
             opacity = (tick * 127.5f) / limit;
             color = (FloatToInt(opacity) << 24) + 0x00FF7F7F;
-            u = math_random_int_below(32);
-            v = math_random_int_below(32);
+            tex_u = math_random_int_below(32);
+            tex_v = math_random_int_below(32);
             x = FloatToInt(pos[0] - phase);
             y = FloatToInt(pos[1] - phase);
-            DrawTexturedQuad(x, y, 32, 32, u, v, 32, 32, color, texture);
+            DrawTexturedQuad(x, y, 32, 32, tex_u, tex_v, 32, 32, color, texture);
         }
     }
 }

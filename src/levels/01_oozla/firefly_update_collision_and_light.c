@@ -49,7 +49,7 @@ void firefly_update_collision_and_light(Moby *moby)
             qcopy(effect_position, object_position);
             effect_position[2] += 1.0f;
             vars->glow_level = 0.01f;
-            vars->glow_slot = part_l00_alloc_effect_slot_2(effect_position, 4.0f, 0.0f, 0.01f, 0.009f, 0.003f);
+            vars->glow_slot = part_alloc_effect_slot_2_l00(effect_position, 4.0f, 0.0f, 0.01f, 0.009f, 0.003f);
         } else {
             vars->glow_level += 0.01f;
             if (vars->glow_level > 1.0f) vars->glow_level = 1.0f;

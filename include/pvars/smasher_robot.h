@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3535.
  * Its update: smasher_robot_update.
@@ -21,7 +23,7 @@ typedef struct SmasherRobotVars {
     /* 0x270 */ u8 pad_270[0x200];
     /* 0x470 */ f32 goal[4];
     /* 0x480 */ f32 turn_center[4];
-    /* 0x490 */ s32 target_moby;
+    /* 0x490 */ struct Moby *target_moby;
     /* 0x494 */ f32 speed;
     /* 0x498 */ u8 pad_498[0x4];
     /* 0x49C */ f32 angle;

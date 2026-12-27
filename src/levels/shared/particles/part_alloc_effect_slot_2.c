@@ -24,7 +24,7 @@ extern PointLight g_point_lights_l00[];
 extern u8 g_light_buffers_l00[][0x400];
 
 /* Takes one of eight point lights (assumed) and sets it up. Returns its index, or -1 when all are in use. */
-int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0C, float red, float green, float blue)
+int part_alloc_effect_slot_2_l00(void *position, float radius, float unk_0C, float red, float green, float blue)
 {
     int i;
     PointLight *light;

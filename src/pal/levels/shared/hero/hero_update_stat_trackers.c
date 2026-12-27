@@ -11,6 +11,7 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "structs/usage_stat.h"
+#include "game/gameplay.h"
 #include "globals/player_bolts.h"
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
@@ -40,13 +41,12 @@ extern unsigned char g_item_owned_flags[] __attribute__((sda));
 
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_level_frame_count_alt MACRO_ADDR;
-extern void level_advance_checked_cursor(void);
 /* Tracks hero stats and milestones: gives the collection reward, counts quick left-right stick flicks and long hero moves, and fires voice lines on a timer (PAL). */
 void hero_update_stat_trackers_pal(void)
 {
-    float v[4], mag;
-    int sign,i,count;
-    Hero *state;
+    float stick[4], stick_magnitude;
+    int is_negative,i,item_count;
+    Hero *hero_state;
     if((g_equipment_bits&0xbb50)==0xbb50 && !g_hero_event_flags[0xD]) {
         g_hero_event_flags[0xD]=1;
         (void)snd_play_from_global_bank(1,0,0);
@@ -54,48 +54,48 @@ void hero_update_stat_trackers_pal(void)
         g_scene_trigger_flag_l00=1;
     }
     if(!g_subtitle_history[33].count && g_current_map_index<5 && !g_progress_statistics.f1d4 && g_hero.state.current!=HERO_STATE_LOOK && g_hero.state.current!=HERO_STATE_LOOK_WITH_WEAPON) {
-        qzero_nc(v);
-        v[0]=g_pad_state.analog[0];
-        v[1]=g_pad_state.analog[1];
-        mag=math_fabs(v[0]);
-        sign=v[0]<0.0f;
-        state=&g_hero;
-        switch(state->stick_sway_step) {
+        qzero_nc(stick);
+        stick[0]=g_pad_state.analog[0];
+        stick[1]=g_pad_state.analog[1];
+        stick_magnitude=math_fabs(stick[0]);
+        is_negative=stick[0]<0.0f;
+        hero_state=&g_hero;
+        switch(hero_state->stick_sway_step) {
         case 0:
-            if(mag>0.8f) {
-                state->stick_sway_left=sign;
-                state->stick_sway_step=1;
-                state->stick_sway_hold_frames=0;
-                state->stick_sway_frames=0;
+            if(stick_magnitude>0.8f) {
+                hero_state->stick_sway_left=is_negative;
+                hero_state->stick_sway_step=1;
+                hero_state->stick_sway_hold_frames=0;
+                hero_state->stick_sway_frames=0;
             }
             break;
         case 1:
-            ++state->stick_sway_hold_frames;
-            if(mag<0.2f) {
-                if(state->stick_sway_hold_frames>=9) { state->stick_sway_frames=0; state->stick_sway_step=2; } else
-                state->stick_sway_step=0;
-            } else if(state->stick_sway_left!=sign) {
-                if(state->stick_sway_hold_frames>=9) { state->stick_sway_frames=0; state->stick_sway_step=3; } else
-                state->stick_sway_step=0;
+            ++hero_state->stick_sway_hold_frames;
+            if(stick_magnitude<0.2f) {
+                if(hero_state->stick_sway_hold_frames>=9) { hero_state->stick_sway_frames=0; hero_state->stick_sway_step=2; } else
+                hero_state->stick_sway_step=0;
+            } else if(hero_state->stick_sway_left!=is_negative) {
+                if(hero_state->stick_sway_hold_frames>=9) { hero_state->stick_sway_frames=0; hero_state->stick_sway_step=3; } else
+                hero_state->stick_sway_step=0;
             }
             break;
         case 2:
-            ++state->stick_sway_frames;
-            if(mag>0.8f && sign!=state->stick_sway_left) {
-                state->stick_sway_frames=0; state->stick_sway_step=3;
+            ++hero_state->stick_sway_frames;
+            if(stick_magnitude>0.8f && is_negative!=hero_state->stick_sway_left) {
+                hero_state->stick_sway_frames=0; hero_state->stick_sway_step=3;
                 break;
             }
             if(g_hero.stick_sway_frames>100) g_hero.stick_sway_step=0;
             break;
         case 3:
-            ++state->stick_sway_frames;
-            if(state->stick_sway_frames>33 && state->stick_sway_frames>state->stick_sway_hold_frames+17) {
+            ++hero_state->stick_sway_frames;
+            if(hero_state->stick_sway_frames>33 && hero_state->stick_sway_frames>hero_state->stick_sway_hold_frames+17) {
                 if(g_progress_statistics.f1e0<65535) ++g_progress_statistics.f1e0;
                 if((unsigned int)(PAL_FRAMES(g_frame_counter))>g_progress_statistics.f1e4) g_progress_statistics.f1e4=PAL_FRAMES(g_frame_counter);
                 { unsigned int bit = 1 << g_current_map_index; g_progress_statistics.f1e8=(g_progress_statistics.f1e8|bit)|0x80000000; }
                 if(g_progress_statistics.f1e0>=2) subtitle_request_voice_line(0x9ca,0x21);
-                state->stick_sway_step=0;
-            } else if(mag<0.2f || sign==g_hero.stick_sway_left) g_hero.stick_sway_step=0;
+                hero_state->stick_sway_step=0;
+            } else if(stick_magnitude<0.2f || is_negative==g_hero.stick_sway_left) g_hero.stick_sway_step=0;
             break;
         }
     }
@@ -103,11 +103,11 @@ void hero_update_stat_trackers_pal(void)
         if(!g_subtitle_history[61].count && !g_tutorial_stat_flag[0]) {
             unsigned char *map=g_item_slot_to_record;
             WeaponRow *entries=(WeaponRow *)&g_weapon_table_l00[0].is_weapon;
-            count=0;
+            item_count=0;
             for(i=0;i<56;i++) {
-                if(!entries[*(unsigned char *)(i+(unsigned int)map)].slot && i!=10 && g_item_owned_flags[i]) count++;
+                if(!entries[*(unsigned char *)(i+(unsigned int)map)].slot && i!=10 && g_item_owned_flags[i]) item_count++;
             }
-            if(count>=9) subtitle_request_voice_line(0x9e6,0x3d);
+            if(item_count>=9) subtitle_request_voice_line(0x9e6,0x3d);
         }
         if(g_hero.state.control_mode==HERO_MODE_SWIM && g_hero.control_mode_timer>250 && !g_hero.pack_disabled && !g_subtitle_history[122].count && !g_hero.dive_lockout && *(int *)(((char *)g_hero.moby->pclass)+0x134)) subtitle_request_voice_line(0xa23,0x7a);
         if(((int *)&g_player_bolts)[2]==80 && !g_subtitle_history[137].count) {

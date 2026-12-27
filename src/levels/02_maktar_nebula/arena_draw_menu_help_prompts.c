@@ -5,8 +5,6 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 
-extern void VU1_addGSregister(u32 final_word, u64 value);
-extern void gfx_append_draw_list_packet_c(void);
 /* arena_draw_menu_help_prompts: the help-prompt HUD lines (labels 0x49/0x48, then a pulsing colour
  * from FastTweenColor, the 0x4b line when the selection is nonzero and the first available
  * 0x4a entry after it). Twin of joba_menu_draw_help_prompts.
@@ -18,8 +16,8 @@ extern void gfx_append_draw_list_packet_c(void);
 #include "structs/moby.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "structs/pad.h"
+#include "game/render.h"
 #include "enums/item_id.h"
-
 
 extern UiState *g_ui_l02;
 extern float g_hud_scale_l02;
@@ -28,7 +26,6 @@ extern u8 g_item_slot_to_record[], g_game_flag_table[];
 extern WeaponRow g_weapon_table_l02[];
 extern u8 *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
 
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern int arena_get_challenge_save_index(int);
 
 extern float g_help_prompt_scale __attribute__((sda));
@@ -36,20 +33,20 @@ extern int g_help_prompt_x __attribute__((sda));
 extern int g_help_prompt_y __attribute__((sda));
 extern int g_help_prompt_button_x __attribute__((sda));
 extern int g_help_prompt_button_y __attribute__((sda));
-extern int g_help_l02_prompt_next_x __attribute__((sda));
-extern int g_help_l02_prompt_next_y __attribute__((sda));
-extern unsigned int g_help_l02_prompt_color_a __attribute__((sda));
-extern unsigned int g_help_l02_prompt_color_b __attribute__((sda));
+extern int g_help_prompt_next_x_l02 __attribute__((sda));
+extern int g_help_prompt_next_y_l02 __attribute__((sda));
+extern unsigned int g_help_prompt_color_a_l02 __attribute__((sda));
+extern unsigned int g_help_prompt_color_b_l02 __attribute__((sda));
 extern unsigned int g_help_prompt_pressed_color __attribute__((sda));
 extern unsigned int g_help_prompt_alt_color __attribute__((sda));
 
-extern int g_hud_l02_mode;
+extern int g_hud_mode_l02;
 
 /* label_y: dead-test HUD helper allowed by owner ruling (7 November 2026; precedent
    src/levels/15_gorn/gorn_hud_draw_sprites.c); `one` as active per the hud_draw_overlay ruling. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
-    int mode = g_hud_l02_mode;
+    int mode = g_hud_mode_l02;
     float scaled = value * scale + half;
     int result = scaled;
     void *copy;
@@ -84,15 +81,15 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
     fy = (float)label_y(label, (float)g_help_prompt_y, g_hud_scale_l02, 0.5f, one);
     sc = 1.0f;
     z = 0.0f;
-    gfx_draw_scaled_object_two_axes(label, g_help_l02_prompt_color_b, x, fy, g_help_prompt_scale, sc, z);
+    gfx_draw_scaled_object_two_axes(label, g_help_prompt_color_b_l02, x, fy, g_help_prompt_scale, sc, z);
     label = (char *)image_table_find((unsigned char *)((u8 *)g_ui_l02 + entry), 0x48);
     x = (float)g_help_prompt_x;
     fy = (float)label_y(label, (float)g_help_prompt_y, g_hud_scale_l02, 0.5f, 1);
-    gfx_draw_scaled_object_two_axes(label, g_help_l02_prompt_color_a, x, fy, g_help_prompt_scale, sc, z);
+    gfx_draw_scaled_object_two_axes(label, g_help_prompt_color_a_l02, x, fy, g_help_prompt_scale, sc, z);
     phase = g_level_frame_count_l02 % 50;
     if (phase >= 25) pulse = sc - (float)(phase - 25) * 0.04f;
     else pulse = (float)phase * 0.04f;
-    color = FastTweenColor(g_help_l02_prompt_color_a, g_help_l02_prompt_color_b, pulse);
+    color = FastTweenColor(g_help_prompt_color_a_l02, g_help_prompt_color_b_l02, pulse);
     if (enabled) {
         if (state->selected_challenge != 0) {
             label = (char *)image_table_find(g_ui_l02->images, 0x4b);
@@ -115,8 +112,8 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
             label = (char *)image_table_find(g_ui_l02->images, 0x4a);
             one = 1;
             button_color = (g_pad_state.held & PAD_RIGHT) ? g_help_prompt_alt_color : color;
-            next_x = (float)g_help_l02_prompt_next_x;
-            fy = (float)label_y(label, (float)g_help_l02_prompt_next_y, g_hud_scale_l02, 0.5f, one);
+            next_x = (float)g_help_prompt_next_x_l02;
+            fy = (float)label_y(label, (float)g_help_prompt_next_y_l02, g_hud_scale_l02, 0.5f, one);
             gfx_draw_scaled_object_two_axes(label, button_color, next_x, fy, g_help_prompt_scale, 1.0f, 0.0f);
             break;
         }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/render.h"
+#include "game/movie.h"
 
 extern char *g_movie_player_state[] __attribute__((sda));
 extern int g_widescreen_flag __attribute__((sda));
@@ -9,7 +10,6 @@ extern void BuildFrameDmaChain(void *, int);
 extern int sceDmaGetChan(int);
 /* The catalogue retains the legacy name; its measured entry is 00127220. */
 extern void func_00127220(int *, int);
-extern char *mpeg_get_ring_buffer_position(volatile int *);
 extern volatile int g_mpeg_field_wait_flag[] __attribute__((sda));
 extern volatile int g_mpeg_vblank_count[] __attribute__((sda));
 extern volatile int g_mpeg_video_frame_state[] __attribute__((sda));

@@ -8,51 +8,51 @@
 #include "pvars/falling_chunk.h"
 #include "structs/music.h"
 #include "structs/moby.h"
+#include "game/render.h"
 
 extern CollisionHit g_collision_hit;
 extern void STUB_printf(const char *, ...);
 extern char g_str_hero_under_falling_debug[];
 extern int g_ripple_surfaces[] __attribute__((sda));
 extern int g_ripple_surface_count[] __attribute__((sda));
-extern int stub_empty_30(void);
 
 /* Checks whether a falling object is above a surface-grid object and records on it whether it landed, sinking or was over water (v2.00 copy). */
-void hero_check_under_falling_object_us2(Moby *moby)
+void hero_check_under_falling_object_us2(Moby *self)
 {
-    unsigned char *target = (unsigned char *)g_collision_hit.moby;
-    FallingChunkVars *state = moby->pvars;
+    Moby *hero_slot = g_collision_hit.moby;
+    FallingChunkVars *vars = self->pvars;
     Moby *object;
-    unsigned char *object_vars;
-    FallingChunkVars *probe;
-    float aux[4];
-    float result[4];
+    unsigned char *player_vars;
+    FallingChunkVars *player_vars2;
+    float aux_vec[4];
+    float ground_vec[4];
     int mode;
 
-    if (target == 0) {
-        if (state->lock_mode != 2)
+    if (hero_slot == 0) {
+        if (vars->lock_mode != 2)
             return;
     }
-    mode = state->lock_mode;
-    object = target;
+    mode = vars->lock_mode;
+    object = hero_slot;
     if (mode == 2)
-        object = state->player;
+        object = vars->player;
     if (object->pclass->type == 18) {
-        object_vars = object->pvars;
-        if (object_vars != 0) {
-            if (*(short *)(object_vars + 0x16) == 0) {
-                *(int *)result = 0;
+        player_vars = object->pvars;
+        if (player_vars != 0) {
+            if (*(short *)(player_vars + 0x16) == 0) {
+                *(int *)ground_vec = 0;
                 if (mode != 2)
-                    SampleSurfaceHeightMap(result, aux, moby->position[0], moby->position[1], moby->position[2]);
+                    SampleSurfaceHeightMap(ground_vec, aux_vec, self->position[0], self->position[1], self->position[2]);
                 else
-                    SampleSurfaceHeightMap(result, aux, state->wave_position[0], state->wave_position[1], state->wave_position[2]);
-                probe = object->pvars;
-                if (moby->position[2] > result[0] && probe->velocity[3] == 0.0f) {
-                    state->player = object;
-                    state->lock_mode = 2;
+                    SampleSurfaceHeightMap(ground_vec, aux_vec, vars->wave_position[0], vars->wave_position[1], vars->wave_position[2]);
+                player_vars2 = object->pvars;
+                if (self->position[2] > ground_vec[0] && player_vars2->velocity[3] == 0.0f) {
+                    vars->player = object;
+                    vars->lock_mode = 2;
                     return;
                 }
-                if (object_vars[0x14] == 0) {
-                    RippleDisturb(g_ripple_surfaces[0], g_ripple_surface_count[0], 1, moby->position[0], moby->position[1], 0.5f, -0.03f);
+                if (player_vars[0x14] == 0) {
+                    RippleDisturb(g_ripple_surfaces[0], g_ripple_surface_count[0], 1, self->position[0], self->position[1], 0.5f, -0.03f);
                     if (stub_empty_30() == 0) {
                         object->command += 1;
                         if (object->command >= 25) {
@@ -63,15 +63,15 @@ void hero_check_under_falling_object_us2(Moby *moby)
                             moby_set_byte_on_group(object->group, object->command);
                     }
                 }
-                state->has_burst = 0;
+                vars->has_burst = 0;
             } else {
-                state->has_burst = 1;
+                vars->has_burst = 1;
             }
         } else {
             STUB_printf(g_str_hero_under_falling_debug, object->oclass);
         }
-        state->lock_mode = 1;
+        vars->lock_mode = 1;
     } else {
-        state->lock_mode = 0;
+        vars->lock_mode = 0;
     }
 }

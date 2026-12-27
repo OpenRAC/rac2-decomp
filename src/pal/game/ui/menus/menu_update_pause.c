@@ -18,7 +18,7 @@
  * Behavior:
  *   - Saves RA on stack
  *   - Calls SetupGifPaging(0)
- *   - Calls resident_choice_list_draw()
+ *   - Calls ui_draw_choice_list()
  *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
@@ -29,7 +29,7 @@
  * Disassembly summary:
  * - Saves return address on stack
  * - Calls SetupGifPaging(0) (with zero argument)
- * - Calls resident_helpdesk_screen_draw()
+ * - Calls ui_draw_helpdesk_screen()
  * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0

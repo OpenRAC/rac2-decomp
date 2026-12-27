@@ -15,8 +15,8 @@ extern float g_glow_flare_size_b __attribute__((sda));
 extern int g_glow_flare_color_a __attribute__((sda));
 extern int g_glow_flare_color_b __attribute__((sda));
 extern float g_glow_flare_distance __attribute__((sda));
-extern void ref_L11_004507B0_00(WorldQuad *quad); /* gives a quad its default corners (assumed) */
-extern void vec_l11_scale_four(WorldQuad *quad, float scale); /* scales its corners */
+extern void part_reset_quad_record_any(WorldQuad *quad); /* gives a quad its default corners (assumed) */
+extern void vec_scale_four_l11(WorldQuad *quad, float scale); /* scales its corners */
 
 /* Draws a glow at a position, facing the camera and offset units nearer to it, and two flares behind and before its
    owner. The owner's own data starts with the direction of the flares. flags chooses how the glow blends. */
@@ -30,7 +30,7 @@ void part_draw_glow_sprite_flares(void *center, u32 color, float size, int alpha
     float *position = center;
 
     u32 packed_color;
-    ref_L11_004507B0_00(&quad);
+    part_reset_quad_record_any(&quad);
     quad.tex0 = GetEffectTextureDescriptor(texture);
     quad.tex1 = GS_TEX1_SMOOTH;
     quad.alpha = ((u64)flags << 2) | 0x8000000040ULL; /* 1: GS_BLEND_MIX | GS_BLEND_FIXED(128), 2: GS_BLEND_ADD | GS_BLEND_FIXED(128) */
@@ -54,7 +54,7 @@ void part_draw_glow_sprite_flares(void *center, u32 color, float size, int alpha
     matrix[13] = position[1] + to_camera[1];
     matrix[14] = position[2] + to_camera[2];
     matrix[15] = 1.0f;
-    vec_l11_scale_four(&quad, size);
+    vec_scale_four_l11(&quad, size);
     draw_world_quad(&quad, matrix, 0);
     if (g_glow_flare_disabled == 0) {
         vec_scale_to_length(flare, direction, g_glow_flare_distance);

@@ -3,11 +3,11 @@
 #include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/ui.h"
 
 /* -G8 sibling for src/game/ui/menus/menu_get_saved_state.c: menu_set_mode stores through $gp into the
    small-data word g_menu_mode, which only comes out gp-relative in a file built
    with -G8. */
-
 
 typedef struct {
     char reserved00[0x40];
@@ -27,8 +27,6 @@ typedef struct {
 extern Limits g_modal_state;
 extern s32 g_current_game_mode;
 extern s32 g_menu_mode __attribute__((sda));
-
-extern s32 menu_is_state_seven(void);
 
 /* Switches the menu to a new mode. It clears the menu counters, plays the menu sound and may start a pause. */
 void menu_set_mode(s32 newMode, s32 modeArg)

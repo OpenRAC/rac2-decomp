@@ -25,9 +25,9 @@
 #include "pvars/timer_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/text.h"
 
-extern s32 ref_L22_00415A48_00(s32 *a, void *b);
-extern s32 ref_L22_00415A48_01(s32 a, s32 b);
+extern s32 fast_dec_word_timer(s32 *a, void *b);
 extern struct { s32 w0; s32 w1; s32 w2; } g_timer_hud_words;
 
 /* Sets up a timer on first run, then resets it to 0x708 (1800 frames) and calls a helper when a condition is met. */
@@ -43,9 +43,9 @@ void timer_trigger_update(Moby *moby) {
     }
     if (moby->state == 1) {
         hud_state = (void *) g_timer_hud_words.w0;
-        if ((ref_L22_00415A48_00(vars, moby) != 0) && ((hud_state->unk_08) == 0)) {
+        if ((fast_dec_word_timer(vars, moby) != 0) && ((hud_state->unk_08) == 0)) {
             if ((hud_state->unk_0C) == 0) {
-                ref_L22_00415A48_01(0x9FD, 0x54);
+                subtitle_request_voice_line(0x9FD, 0x54);
                 vars->unk_00 = 0x708;
             }
         }

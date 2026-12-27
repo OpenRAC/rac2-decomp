@@ -20,7 +20,7 @@
    (compiler-notes.md); the sized `sda` declarations are the $gp ones. */
 
 
-extern float g_burst_l16_particle_count __attribute__((sda));   /* particle count (200.0) */
+extern float g_burst_particle_count_l16 __attribute__((sda));   /* particle count (200.0) */
 extern int g_burst_color_a_start __attribute__((sda));     /* color_a colour pair */
 extern int g_burst_color_a_end[] __attribute__((sda));
 extern int g_burst_color_b_start[] __attribute__((sda));   /* color_b colour pair */
@@ -45,7 +45,7 @@ void part_emit_outside_central_box_pal(Moby *object)
     float size;
     float blend;
 
-    for (i = 0; (float)i < g_burst_l16_particle_count; ++i) {
+    for (i = 0; (float)i < g_burst_particle_count_l16; ++i) {
         *(VecQuad *)random = 0;
         random[0] = math_random_signed_float_range(0.0f, 26.0f);
         random[1] = math_random_signed_float_range(0.0f, 8.0f);

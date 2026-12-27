@@ -9,10 +9,8 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 #include "globals/hero_part_state.h"
-
-extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 extern ScenePlaybackState g_scene_playback_state_l26;
 extern int g_current_map_index[] __attribute__((sda));
@@ -50,7 +48,7 @@ void hero_update_part_objects_us2(void) {
         hero = &g_scene_playback_state_l26;
         slot = (char * *)&hero->objects[i];
         object = *slot;
-        if (object && ((Moby *)object)->oclass == 0xE29) {
+        if (object && ((Moby *)object)->oclass == 0xE29 /* moby class 3625 */) {
             ((Moby *)object)->flags |= 0x800;
         }
         if (((Moby *)object)->oclass == 0xD54) UpdateEquipmentPieces_us2(object);

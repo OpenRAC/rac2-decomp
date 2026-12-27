@@ -20,8 +20,6 @@ extern int g_hero_health_percent;
 extern int g_nanotech_last_time __attribute__((sda)), g_nanotech_cooldown __attribute__((sda));
 extern Moby *g_turret_target_moby;
 
-extern char *part_spawn_flash(char *pos, int spin, int color, float spread, float low, float high,
-                           float accel, float size);
 extern void part_spawn_masked_debris(char *self, int mask, float *arg2, float, float, float, float, unsigned char);
 extern char *SpawnExplosion(void *position, float size, int flash, int n0, int n1, int n2, int n3, int n4, int orient, int mode, int extra, int flags, char *owner, float distance);
 

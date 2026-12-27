@@ -11,8 +11,6 @@
 
 /* Adapted from the public RAC1 pause-menu grid renderer (GPL-3.0). */
 
-extern int widget_is_visible(void *);
-extern int icon_get_id(void *);
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_item_slot_to_record[];
 extern GameFlagTable g_game_flag_table;

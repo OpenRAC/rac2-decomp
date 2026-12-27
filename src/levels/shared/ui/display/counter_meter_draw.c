@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/render.h"
+#include "game/gameplay.h"
 
 /* counter_meter_draw - 972 bytes, 2 placements
    levels/8_tabora @0x003DB518, levels/19_grelbin @0x003C4548
@@ -32,8 +33,6 @@ extern s32 g_screen_height MACRO_ADDR;
 extern Style g_counter_meter_style;
 extern char g_str_counter_meter_count[];
 
-extern void gfx_append_draw_list_packet_b(void);
-extern s32 mode_get_selector(void);
 extern s32 sprintf(char *, char *, ...);
 
 /* A screen y scaled for the display and rounded, four pixels lower in display mode 1. */

@@ -19,7 +19,6 @@ extern void extermibot_shrink_piece_and_parts(u8 *, int);
 extern void extermibot_advance_piece_to_state(u8 *);
 extern void leader_start_moving(u8 *);
 extern void leader_steer(u8 *, int, int);
-extern int path_step_along_point(u8 *, void *, int, void *, int, float);
 extern void part_spawn_masked_debris(u8 *, int, void *, float, float, float, float, int);
 extern LevelPath *g_paths_l18[];
 

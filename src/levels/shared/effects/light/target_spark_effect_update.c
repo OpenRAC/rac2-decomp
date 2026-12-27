@@ -4,12 +4,11 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/particles.h"
 #include "globals/target_spark_slots.h"
-extern void tracked_target_offsets_update(void *);
-extern void ref_L00_00410D20_00(void (*)(void *), void *);
-extern void tumbling_pieces_update(void *);
 extern void target_apply_slot_color(void *);
-extern void tumbling_piece_spawn(void *, void *, void *, void *, void *, int, int, int, void *, float);
 extern int coll_process_hit(void *, float, int, void *, int);
 extern TargetSparkSlots g_target_spark_slots[];
 extern char *g_target_spark_hit_mobys[];
@@ -95,5 +94,5 @@ void target_spark_effect_update(Moby *moby) {
             --*(int *)&slot->end[8];
     }
     tumbling_pieces_update(moby);
-    ref_L00_00410D20_00(tracked_target_offsets_update, moby);
+    gfx_register_overlay_draw_callback(tracked_target_offsets_update, moby);
 }

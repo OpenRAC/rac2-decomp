@@ -7,11 +7,12 @@
 #include "game/save.h"
 #include "game/collision.h"
 
-extern CheckpointState g_level_l09_checkpoint;
+extern CheckpointState g_level_checkpoint_l09;
 
 #include "pvars/dobbo_switch_controller.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/render.h"
 
 extern char *g_moby_pool_start_l09 __attribute__((sda));
 extern char *D_L09_001B285C_1 MACRO_ADDR;
@@ -28,7 +29,6 @@ extern void dobbo_release_linked(char *);
 extern s32 dobbo_release_linked_if_ready(char *);
 extern void dobbo_update_item_indicator(char *);
 extern void hero_reset_position_and_direction_pal(char *, char *, s32, s32);
-extern void moby_set_flags_by_index(s32, s32, s32, s32);
 
 /* Per-frame update of the Dobbo switch controller (moby class 3485): it turns linked lights, doors and lifts on and off as the hero uses it. */
 void switch_controller_update_pal(Moby *obj)
@@ -78,7 +78,7 @@ void switch_controller_update_pal(Moby *obj)
             if (index5 == -1) goto inactive;
             {
                 id = *(u16 *)((index5<<8) + (u32)g_moby_pool_start_l09 + 0xB2);
-                if (!g_level_l09_checkpoint.mobys.gone[(s16)id]) {
+                if (!g_level_checkpoint_l09.mobys.gone[(s16)id]) {
                     bits = g_moby_nibble_table[g_current_map_index][(s16)id>>1];
                     if (!((id & 1) ? ((bits>>4)&7) : (bits&7))) goto inactive;
                 }
@@ -223,7 +223,7 @@ after_release:
         index12 = data->second_switch;
         if (index12 != -1) {
             Cuboid *other = &g_cuboids_l09[index12];
-            hero_reset_position_and_direction_pal((char *)other->position,(char *)other->rotation,0,0);
+            hero_reset_position_and_direction_pal(other->position,other->rotation,0,0);
         }
         dobbo_release_linked_if_ready(obj);
         moby_set_state(obj,6,-1);

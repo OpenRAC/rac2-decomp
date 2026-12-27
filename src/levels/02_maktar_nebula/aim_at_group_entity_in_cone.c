@@ -16,7 +16,7 @@ extern u16 *g_moby_group_lists_l02[];
 extern u8 *D_L02_001B359C_1[] __attribute__((sda));
 extern int g_moby_group_count_l02 __attribute__((sda));
 extern float g_enemy_aim_range __attribute__((sda));
-extern float g_enemy_l02_aim_cone_degrees __attribute__((sda));
+extern float g_enemy_aim_cone_degrees_l02 __attribute__((sda));
 extern float g_enemy_turn_angle_degrees __attribute__((sda));
 
 
@@ -43,7 +43,7 @@ int AimAtGroupEntityInConeL02(Moby *self) {
             continue;
         if (!(vec_distance_xy(((Moby *)self)->position, entity->position) < g_enemy_aim_range))
             continue;
-        if (!(FastDiffRots(self->rot[2], fast_arc_tan(entity->position[0] - self->position[0], entity->position[1] - self->position[1])) < g_enemy_l02_aim_cone_degrees * DEG(1)))
+        if (!(FastDiffRots(self->rot[2], fast_arc_tan(entity->position[0] - self->position[0], entity->position[1] - self->position[1])) < g_enemy_aim_cone_degrees_l02 * DEG(1)))
             continue;
         if (id_ptr == 0)
             return 0;
@@ -56,7 +56,7 @@ int AimAtGroupEntityInConeL02(Moby *self) {
         FastVecAdd(aim_point, aim_point, entity->position);
         saved_step = state->move.arrive_distance;
         state->move.arrive_distance = 0.0001f;
-        moby_l01_turn_toward_target(self, aim_point);
+        moby_turn_toward_target_l01(self, aim_point);
         state->move.arrive_distance = saved_step;
         return 1;
     }

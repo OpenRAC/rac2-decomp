@@ -21,17 +21,7 @@
 
 extern char *g_shrub_table_l02 __attribute__((sda));
 
-
-
 extern char g_stage_draw_callback[];
-
-extern void moby_attach_child_first_free_slot(char *, char *);
-
-extern s32 moby_has_any_child_slot_used(char *);
-
-extern void moby_reset_scale_switch_state3(char *);
-
-extern s32 moby_is_state_two_no_children(char *);
 
 extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 
@@ -54,8 +44,6 @@ extern s32 arena_start_announcer_message(Moby *, s32);
 extern CameraSystem g_camera_l02;
 
 extern Cuboid *g_cuboids_l02 __attribute__((sda));
-
-
 
 extern int D_0017A80;
 
@@ -207,7 +195,7 @@ void arena_tick_controller(char *actor) {
     fast_dec_word_timer(&state->action_delay);
     if (actorAlias->state > 1)
         gfx_add_draw_callback_third(g_stage_draw_callback, actorAlias);
-    module_l00_call_handler_2();
+    ui_draw_help_box_l00();
 }
 
 /* Sets the arena controller back to its starting values and puts it in the waiting state. */
@@ -531,7 +519,7 @@ void arena_set_current_boss(Moby *actor, Moby *boss) {
     s16 classId;
     if ((u32)shared->follow.look_moby == (u32)state->boss)
         *(u32 *)&shared->follow.look_moby = 0;
-    if ((u32)shared->follow.look_moby == 0) {
+    if (shared->follow.look_moby == 0) {
         *(u32 *)&shared->follow.look_moby = (u32)boss;
         shared->follow.look_frames = 0;
     }
@@ -637,9 +625,6 @@ inc5c:
 
 extern Moby *g_moby_pool_start_l02 __attribute__((section(".sdata")));
 extern s32 g_moby_group_count_l02[] __attribute__((sda));
-extern s16 moby_get_vars_counter(char *);
-extern void moby_set_vars_counter_to_1(char *);
-extern void moby_clear_vars_counter(char *);
 
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(p, off) \
@@ -689,9 +674,6 @@ void arena_match_active_count_a(Moby *actor, s32 wantedCount) {
         }
     }
 }
-
-extern void moby_set_busy_flag(char *);
-extern void moby_clear_busy_flag(char *);
 
 /* Counts the entities of the object's group (state word 0x4C) for which moby_get_busy_flag holds, then
    sets (moby_set_busy_flag) or clears (moby_clear_busy_flag) entities until the count equals A1. */
@@ -782,7 +764,7 @@ void arena_update_group_enemies(Moby *actor) {
             break;
         }
     }
-    if (coll_point_inside_record_volume((char *)g_hero.motion.pos, state->arena_volume) == 0)
+    if (coll_point_inside_record_volume(g_hero.motion.pos, state->arena_volume) == 0)
         hero_record_play_counters();
 }
 
@@ -817,7 +799,7 @@ void arena_cancel_challenge_menu(Moby *actor) {
         heroPos[2] = 2.16f;
         hero_reset_position_and_direction(g_cuboids_l02[state->exit_cuboid].position, heroPos, 0, 1);
     }
-    level_capture_checkpoint_state((char *)g_hero.motion.pos, g_hero.motion.rot);
+    level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
     arena_reset_group_enemies(actor);
     arena_match_active_count_a(actor, 0);
     arena_match_active_count_b(actor, 0);
@@ -826,11 +808,11 @@ void arena_cancel_challenge_menu(Moby *actor) {
 }
 
 /* Returns 1 when the entity's marker is on and it is more than 25 units away from the hero. */
-s32 arena_is_entity_far_from_hero(char *entity) {
+s32 arena_is_entity_far_from_hero(Moby *entity) {
     char pos[16];
     s32 result = 0;
     moby_transform_joint_to_world(entity, 0, pos);
-    if (*(u8 *)(entity + 0x31) != 0) {
+    if (entity->in_view != 0) {
         if (vec_distance_xy(pos, g_hero.motion.pos) > 25.0f)
             result = 1;
     }
@@ -907,8 +889,6 @@ fail:
 }
 
 extern char *g_moby_list_head_l02 __attribute__((sda));
-extern void moby_copy_sub_byte_40_to_25(char *);
-extern void moby_copy_vars_byte_40_to_25(char *);
 extern void moby_raise_state_to_eight(char *);
 extern void moby_raise_state_to_eight_copy(char *);
 extern void moby_release_slots_retire(char *);

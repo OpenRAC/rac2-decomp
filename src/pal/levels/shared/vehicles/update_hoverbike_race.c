@@ -13,7 +13,7 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/ui.h"
-/* update_hoverbike_race_pal, the PAL copy of UpdateHoverbikeRace: the same C, where rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename hero_l04_set_move_state becomes hero_l04_set_move_state_pal; rename load_scene_chunk becomes load_scene_chunk_pal; rename level_store_value_pair becomes level_store_value_pair_pal; rename UpdateSoundVoices becomes UpdateSoundVoices_pal; rename race_reset_controller becomes race_reset_controller_pal; rename hoverbike_update_rider_entry_state becomes hoverbike_update_rider_entry_state_pal; rename MobyAnimAdvance becomes func_PAL_002A0F68; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal; rename race_update_player_progress becomes race_update_player_progress_pal; rename hoverbike_update_rail_grind_trick becomes hoverbike_update_rail_grind_trick_pal; rename hero_record_play_counters becomes hero_record_play_counters_pal. */
+/* update_hoverbike_race_pal, the PAL copy of UpdateHoverbikeRace: the same C, where rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename hero_set_move_state_l04 becomes hero_set_move_state_l04_pal; rename load_scene_chunk becomes load_scene_chunk_pal; rename level_store_value_pair becomes level_store_value_pair_pal; rename UpdateSoundVoices becomes UpdateSoundVoices_pal; rename race_reset_controller becomes race_reset_controller_pal; rename hoverbike_update_rider_entry_state becomes hoverbike_update_rider_entry_state_pal; rename MobyAnimAdvance becomes func_PAL_002A0F68; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal; rename race_update_player_progress becomes race_update_player_progress_pal; rename hoverbike_update_rail_grind_trick becomes hoverbike_update_rail_grind_trick_pal; rename hero_record_play_counters becomes hero_record_play_counters_pal. */
 /* update_hoverbike_race_pal, the hoverbike race controller of Barlow and Joba. Its own -G8 unit,
  * built with -g (config/cflags.txt): the line notes give retail's nop pair before case 2's div.s. */
 #include "structs/voice.h"
@@ -21,6 +21,8 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "structs/pad.h"
+#include "game/vehicles.h"
+#include "game/particles.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
@@ -55,10 +57,10 @@ extern int g_race_progress_counter __attribute__((sda));
 extern int g_race_banner_timer __attribute__((sda));
 extern int g_race_voice_pending __attribute__((sda));
 extern int g_race_mode_active_flag __attribute__((sda));
-extern int g_race_l04_state_flag_c_2 __attribute__((sda));
+extern int g_race_state_flag_c_2_l04 __attribute__((sda));
 extern int g_race_state_flag_d __attribute__((sda));
 extern int g_race_trick_state __attribute__((sda));
-extern int g_level_l04_event_flag __attribute__((sda));
+extern int g_level_event_flag_l04 __attribute__((sda));
 extern int g_race_mode_started_flag __attribute__((sda));
 extern float g_black_fade_l04 __attribute__((sda));
 extern int g_level_frame_count_l04 __attribute__((sda));
@@ -72,7 +74,7 @@ extern CollisionHit g_collision_hit_l04;
 extern float g_fov_tangent_l04 NOT_SDA;
 extern void hero_record_play_counters_pal(void);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
-extern int hero_l04_set_move_state_pal(int, int);
+extern int hero_set_move_state_l04_pal(int, int);
 extern int subtitle_request_voice_line_pal(int, int);
 extern void load_scene_chunk_pal(int, int);
 extern void level_store_value_pair_pal(int, void *);
@@ -82,26 +84,14 @@ extern int UpdateSoundVoices_pal(void);
 extern void part_refresh_active_records(void *);
 extern void racer_activate_linked(void *);
 extern void race_reset_controller_pal(void *, int);
-extern void racer_release_link_state(void *, void *);
-extern void UpdateRaceSelectionMenu(void *, void *);
-extern void race_recompute_branch_route_links(void *);
 extern void FindNearestRoutePoint(void *, void *, void *, void *, void *, int);
-extern int racer_is_in_jump_window(int, int, float);
 extern int race_update_player_progress_pal(void *, void *);
-extern void math_step_angle_offset(void *, void *, float, float);
-extern void trail_clear_by_owner(void *);
-extern s32 hud_draw_race_ruler(void);
 extern void hoverbike_update_rider_entry_state_pal(void *, void *);
 extern void hoverbike_update_rail_grind_trick_pal(void *, void *);
-extern void hoverbike_init_race_course(void *);
 extern void barlow_init_animation_paths(void);
-extern void race_set_state_flags_a(void);
 /* race_set_state_flag_b in Barlow; Joba places its copy elsewhere. */
-extern void ref_L04_00419918_00(void);
-extern void race_set_state_flags_c(void);
-extern int race_draw_results_panel(void);
+extern void race_set_state_flag_b_any(void);
 extern void racer_draw_glow_effects(void);
-extern s32 DrawRaceStandingsHud(void);
 
 #define M_(p, t, o) (((struct { u8 pad[o]; t v; } *)(p))->v)
 #define I(p, o) M_(p, int, o)
@@ -154,9 +144,9 @@ void update_hoverbike_race_pal(Moby *self)
         I(s, 0x330) = -1;
         I(s, 0x334) = -1;
         g_race_callback_a = race_set_state_flags_a;
-        g_race_callback_b = ref_L04_00419918_00;
+        g_race_callback_b = race_set_state_flag_b_any;
         g_race_callback_c = race_set_state_flags_c;
-        g_race_callback_d = ref_L04_00419918_00;
+        g_race_callback_d = race_set_state_flag_b_any;
         set_identity_rotation_rows(g_route_frame_delta);
         g_race_controller = self;
         barlow_init_animation_paths();
@@ -279,7 +269,7 @@ void update_hoverbike_race_pal(Moby *self)
             I(s, 0x330) = -1;
         }
         if (g_current_map_index == 0xCE) {
-            hero_l04_set_move_state_pal(HERO_STATE_BIKE_RACE, 1);
+            hero_set_move_state_l04_pal(HERO_STATE_BIKE_RACE, 1);
         } else {
             if (I(s, 0x198) != -1) {
                 if (I(s, 0x19C) != -1) {
@@ -292,7 +282,7 @@ void update_hoverbike_race_pal(Moby *self)
                 Q(self, 0xd) = Q(NODE(I(s, 0x198)), 0x30);
                 Q(self, 0xF0) = Q(NODE(I(s, 0x198)), 0x70);
             }
-            hero_l04_set_move_state_pal(HERO_STATE_RIDE, 1);
+            hero_set_move_state_l04_pal(HERO_STATE_RIDE, 1);
             load_scene_chunk_pal(1, I(s, 0x488));
             I(s, 0x58) |= 1;
             I(s, 0x340) = 0;
@@ -372,7 +362,7 @@ void update_hoverbike_race_pal(Moby *self)
         }
         switch (self->command) {
         case 0:
-            g_level_l04_event_flag = 0;
+            g_level_event_flag_l04 = 0;
             UpdateRaceSelectionMenu(self, s);
             level_store_value_pair_pal(0, race_draw_results_panel);
             return;
@@ -405,7 +395,7 @@ void update_hoverbike_race_pal(Moby *self)
             g_race_banner_timer = 0;
             g_race_warning_stage = 0;
             level_store_value_pair_pal(0, hud_draw_race_ruler);
-            g_race_l04_state_flag_c_2 = 0;
+            g_race_state_flag_c_2_l04 = 0;
             g_race_trick_state = 0;
             trail_clear_by_owner(0);
             g_race_bike_mode = 0;
@@ -446,9 +436,9 @@ void update_hoverbike_race_pal(Moby *self)
             PlayMobySound(0xE, 0, self);
             self->command = 5;
             if (g_pad_state.held & PAD_CROSS) {
-                g_race_l04_state_flag_c_2 = 0;
+                g_race_state_flag_c_2_l04 = 0;
             } else {
-                g_race_l04_state_flag_c_2 = 1;
+                g_race_state_flag_c_2_l04 = 1;
             }
             return;
         case 5:
@@ -628,7 +618,7 @@ void update_hoverbike_race_pal(Moby *self)
                     path = I(s, 0x484);
                 }
                 Q(a, 0) = Q(NODE(I(s, 0x19C)), 0x70);
-                if (g_level_l04_event_flag != 0) {
+                if (g_level_event_flag_l04 != 0) {
                     a[2] = 0.92f;
                 }
                 if (I(s, 0x320) == 1 && g_current_race_index == 0) {

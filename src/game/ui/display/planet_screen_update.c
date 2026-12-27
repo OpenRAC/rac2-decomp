@@ -2,11 +2,10 @@
 #include "structs/ui.h"
 #include "game/ui.h"
 #include "game/text.h"
+#include "game/render.h"
 
 /* The x offsets use small-data loads; incomplete SDA y declarations retain
  * the absolute macro loads without claiming an unmeasured array extent. */
-extern void planet_screen_place_counters(void *);
-extern int map_page_update(int);
 extern char g_map_overlay_state[], g_circle_menu_icon_data[];
 extern int g_menu_text_id_table[];
 extern float g_info_panel_offset_x_first __attribute__((sda));

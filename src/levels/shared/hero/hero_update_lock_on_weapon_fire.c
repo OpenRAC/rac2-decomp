@@ -11,10 +11,8 @@
 #include "game/moby.h"
 #include "game/hero.h"
 #include "game/math.h"
+#include "game/particles.h"
 #include "globals/part_tex_by_type.h"
-
-extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
-    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 
 typedef struct {
     char pad0[0x46];
@@ -32,11 +30,10 @@ typedef struct {
     int colour;
     char pad4[0xc0 - 0x7c];
     float mat[16];
-} Obj2318;
+} HeroLockOnObject;
 
 extern unsigned char g_inventory_have_flags[] __attribute__((sda));
-extern Obj2318 *g_target_list_l00[];
-extern void *clank_zapper_spawn(void *, int, void *, int);
+extern HeroLockOnObject *g_target_list_l00[];
 extern PartTexByType g_particle_texture_table_l00;
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 
@@ -57,16 +54,16 @@ void hero_update_lock_on_weapon_fire(void) {
     if (g_hero.beam_hit && !g_hero.vehicle_mode && (g_inventory_have_flags[1] || g_inventory_have_flags[0x41])) {
         if ((hero_slot_item_id(3) == ITEM_THRUSTER_PACK || hero_slot_item_id(3) == ITEM_HELI_PACK) && !g_hero.pack_disabled) {
             if (fast_dec_word_timer(&g_hero.beam_timer)) {
-                Obj2318 *object;
+                HeroLockOnObject *object;
                 for (object_index = 0; (object = g_target_list_l00[object_index]) != 0; object_index++) {
                     if (object->type && object->type->kind == 5 && object && object->state != MOBY_FREE && object->state != MOBY_DELETED && moby_get_target_info(object)) {
                         FastVecSub(scratch_vec, object->pos, g_hero.motion.pos);
                         if (!(16.0f < vec_length_xy(scratch_vec))) g_hero.beam_target = object;
                     }
                 }
-                if (g_hero.beam_target && (((Obj2318 *)g_hero.beam_target))->type->kind == 5 && (((Obj2318 *)g_hero.beam_target))->state != MOBY_FREE && (((Obj2318 *)g_hero.beam_target))->state != MOBY_DELETED
-                    && CollLine(g_hero.glow_pos[3], (((Obj2318 *)g_hero.beam_target))->pos, 0, (int)g_hero.moby, 0)) {
-                    FastVecSub(scratch_vec, (((Obj2318 *)g_hero.beam_target))->pos, g_hero.motion.pos);
+                if (g_hero.beam_target && (((HeroLockOnObject *)g_hero.beam_target))->type->kind == 5 && (((HeroLockOnObject *)g_hero.beam_target))->state != MOBY_FREE && (((HeroLockOnObject *)g_hero.beam_target))->state != MOBY_DELETED
+                    && CollLine(g_hero.glow_pos[3], (((HeroLockOnObject *)g_hero.beam_target))->pos, 0, (int)g_hero.moby, 0)) {
+                    FastVecSub(scratch_vec, (((HeroLockOnObject *)g_hero.beam_target))->pos, g_hero.motion.pos);
                     if (vec_length_xy(scratch_vec) < 16.0f) {
                         record = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
                         if (record->unk_58 > 0) {
@@ -82,7 +79,7 @@ void hero_update_lock_on_weapon_fire(void) {
                     }
                 }
             } else {
-                angle = FastDiffRots(fast_arc_tan((((Obj2318 *)g_hero.beam_target))->pos[0] - g_hero.motion.pos[0], (((Obj2318 *)g_hero.beam_target))->pos[1] - g_hero.motion.pos[1]), g_hero.motion.rot[2]);
+                angle = FastDiffRots(fast_arc_tan((((HeroLockOnObject *)g_hero.beam_target))->pos[0] - g_hero.motion.pos[0], (((HeroLockOnObject *)g_hero.beam_target))->pos[1] - g_hero.motion.pos[1]), g_hero.motion.rot[2]);
                 if (angle > DEG(80) && g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].level) {
                     Moby *weapon = g_hero.items[3].moby2;
                     weapon->glow_color = 0x800000ff;

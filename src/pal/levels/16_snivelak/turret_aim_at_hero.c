@@ -7,19 +7,19 @@
 #include "game/math.h"
 #include "game/animation.h"
 
-/* turret_l16_aim_at_hero_pal, the PAL copy of turret_l16_aim_at_hero: the same C, where the lead doubling
+/* turret_aim_at_hero_l16_pal, the PAL copy of turret_aim_at_hero_l16: the same C, where the lead doubling
    becomes 2 * 5/6 and the turn rates take a 6/5 squared correction at 50 Hz. */
 
 extern float g_turret_ease_rate_a __attribute__((sda));
 extern float g_turret_ease_rate_b __attribute__((sda));
 
 /* Turns the turret toward the hero, easing its yaw and pitch joints (PAL: 50 Hz rates). */
-void turret_l16_aim_at_hero_pal(Moby *moby)
+void turret_aim_at_hero_l16_pal(Moby *moby)
 {
-    float joint_pos[4];
+    float partPos[4];
     float target[4];
     SnivelakActivationVars *state;
-    u8 *origin;
+    u8 *aimPoint;
     float value;
     float scale;
     float rate;
@@ -27,18 +27,18 @@ void turret_l16_aim_at_hero_pal(Moby *moby)
     fast_dec_word_timer(&state->call_delay);
     FastDecTimer(&state->timer_23C);
     if (moby->state_time < 0xFFFF) ++moby->state_time;
-    moby_transform_joint_to_world(moby, 0, joint_pos);
+    moby_transform_joint_to_world(moby, 0, partPos);
     if (moby->state != 4) {
-        origin = ((u8 *)state->aim.position);
-        value = fast_vec_dist(joint_pos, origin) - 1.0f;
+        aimPoint = ((u8 *)state->aim.position);
+        value = fast_vec_dist(partPos, aimPoint) - 1.0f;
         FastVecScale(target, (unsigned char *)g_hero.motion.displacement, value * 1.6666666f);
         target[2] = 0.0f;
-        FastVecAdd(target, target, origin);
-        FastVecSub(joint_pos, target, joint_pos);
-        state->joint0_turn.goal[2] = fast_subtract_rotations(fast_arc_tan(joint_pos[0], joint_pos[1]), moby->rot[2]);
-        moby_transform_joint_to_world(moby, 1, joint_pos);
-        FastVecSub(joint_pos, target, joint_pos);
-        value = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(joint_pos), joint_pos[2]), moby->rot[1]);
+        FastVecAdd(target, target, aimPoint);
+        FastVecSub(partPos, target, partPos);
+        state->joint0_turn.goal[2] = fast_subtract_rotations(fast_arc_tan(partPos[0], partPos[1]), moby->rot[2]);
+        moby_transform_joint_to_world(moby, 1, partPos);
+        FastVecSub(partPos, target, partPos);
+        value = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(partPos), partPos[2]), moby->rot[1]);
         if (value > DEG(30)) value = DEG(30);
         else if (value < -DEG(30)) value = -DEG(30);
         state->joint1_turn.goal[1] = value;

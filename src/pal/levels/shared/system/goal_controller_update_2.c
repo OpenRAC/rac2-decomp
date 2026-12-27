@@ -10,7 +10,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "structs/collision.h"
-/* goal_l01_controller_update_pal, the PAL copy of goal_controller_update (src/levels/shared/system/goal_controller_update.c):
+/* goal_controller_update_l01_pal, the PAL copy of goal_controller_update (src/levels/shared/system/goal_controller_update.c):
  * the same C, where the step 0.13333334f becomes 0.16000001f, the angle -0.052359886f becomes
  * -0.062831864f, the score timer 240 becomes 200, the PAL callees take their func_PAL_ names, and both
  * timer limits are scaled for 50 Hz. Built with -O2 -G8 -ffunction-sections.
@@ -42,18 +42,15 @@ extern char *g_scene_switch_moby_l00;
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 extern CollisionHit g_collision_hit_l00;
 extern CameraSystem g_camera_l00;
-extern int sheep_board_create_objects(char *);
-extern void DrawThreeObjectCounters(void *);
 extern void twin_guns_update_and_fire_pal(void *),sheep_board_update_pal(void *);
 /* The retail caller passes the object even though the current callee body does not use it. */
-extern void sheep_board_update_same_class(void *),part_l00_spawn_random_burst(void *),sheep_board_destroy_objects(void *);
+extern void sheep_board_update_same_class(void *),part_spawn_random_burst_l00(void *),sheep_board_destroy_objects(void *);
 extern void part_spawn_goal_hit_pal(unsigned char *,void *);
 extern int coll_process_hit(void *,float,int,char *,void *);
-extern void refresh_moby_spatial_bounds(void *);
 extern void part_spawn_goal_score_pal(void *,void *);
 
 /* Update the two-player goal controller and its moving scoring objects. */
-void goal_l01_controller_update_pal(Moby *object)
+void goal_controller_update_l01_pal(Moby *object)
 {
     struct { Vec4f local; ControllerMatrix inverse; } workspace;
     ControllerOwnerState *owner;
@@ -71,7 +68,7 @@ void goal_l01_controller_update_pal(Moby *object)
                 mode=g_current_game_mode_l00;
             }
             if (mode==7 && sheep_board_create_objects((char *)object)) {
-                set_identity_rotation_rows((ControllerMatrix *)g_camera_l00.matrix[0]);
+                set_identity_rotation_rows(g_camera_l00.matrix[0]);
                 moby_set_state(object,1,-1);
             } else {
                 unsigned int timer=object->state_time;
@@ -93,7 +90,7 @@ void goal_l01_controller_update_pal(Moby *object)
             twin_guns_update_and_fire_pal(object);
             sheep_board_update_pal(object);
             sheep_board_update_same_class(object);
-            part_l00_spawn_random_burst(object);
+            part_spawn_random_burst_l00(object);
             if (g_current_game_mode_l00!=GAME_MODE_PUZZLE) {
                 sheep_board_destroy_objects(object);
                 goto destroy;
@@ -111,7 +108,7 @@ void goal_l01_controller_update_pal(Moby *object)
             part_spawn_goal_hit_pal(object,position);
             if (coll_process_hit(position,0.01f,0,object->parent,0) &&
                 g_collision_hit_l00.moby) {
-                FastVecSub(&workspace.local,position,g_collision_hit_l00.moby+0x10);
+                FastVecSub(&workspace.local,position,g_collision_hit_l00.moby->position);
                 vec_transform_by_object_or_given(g_collision_hit_l00.moby,&workspace.local,&workspace.local,0);
                 if (workspace.local.z>=0.0f && workspace.local.z<=g_goal_local_z_max) {
                     moby_queue_hit(g_collision_hit_l00.moby,(int)object,0x10000,position,&g_zero_vector_l00,1.0f);
@@ -147,8 +144,8 @@ destroy:
             owner=*(ControllerOwnerState **)(g_scene_switch_moby_l00+0x68);
             object->rot[0]=FastAddRotations(object->rot[0],-0.062831864f);
             FastVecAdd(vector,vector,motion);
-            matrix_from_basis_rows(&workspace.inverse,(ControllerMatrix *)g_camera_l00.matrix[0]);
-            FastVecSub(&workspace.local,vector,(Vec4f *)g_camera_l00.pos);
+            matrix_from_basis_rows(&workspace.inverse,g_camera_l00.matrix[0]);
+            FastVecSub(&workspace.local,vector,g_camera_l00.pos);
             matrix_mul_vec3(&workspace.local,&workspace.local,&workspace.inverse);
             if (math_fabs(workspace.local.y-0.5f)<0.02f) {
                 for (index=0,goal=&owner->goals[0].z;index<2;index++) {

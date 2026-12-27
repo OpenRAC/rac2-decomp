@@ -18,10 +18,6 @@
 #include "structs/collision.h"
 #include "globals/target_lock_aim_angles.h"
 
-extern TargetLockAimAngles g_target_lock_aim_angles;
-extern HeroEase g_hero_joint_eases[];
-extern CameraSystem g_camera_l00;
-extern CollisionHit g_collision_hit_l00;
 typedef struct {
     unsigned char *target;
     short targetId, delay;
@@ -33,6 +29,11 @@ typedef struct {
     union { int bits; float value; } charge;
     int charge2, held, handle;
 } AimState;
+
+extern TargetLockAimAngles g_target_lock_aim_angles;
+extern HeroEase g_hero_joint_eases[];
+extern CameraSystem g_camera_l00;
+extern CollisionHit g_collision_hit_l00;
 extern AimState *g_target_lock_aim_state __attribute__((sda));
 extern int g_target_lock_timer __attribute__((sda));
 extern int g_target_lock_disabled __attribute__((sda));
@@ -43,7 +44,7 @@ extern float g_target_lock_aim_damping __attribute__((sda));
 extern void moby_collect_special_into_table(void),moby_save_and_clear_values(void),moby_restore_saved_values(void);
 extern unsigned char *SelectCurrentOrPreferredTarget(void *,void *,float,float,float,float,float,void *);
 extern void hud_add_moby_marker(void *,float,unsigned int,void *,int,float,int,float,int);
-extern s32 hero_l00_set_move_state_pal(int,int);
+extern s32 hero_set_move_state_l00_pal(int,int);
 extern void start_equipped_item_animation_pal(void),cancel_hero_item_animation_pal(void);
 extern void target_tether_draw_beam_pal(void);
 
@@ -59,7 +60,7 @@ void target_lock_on_update_pal(Moby *object,AimState *state)
     int initialized=state->mode;
     g_target_lock_aim_state=state;
     if (!initialized) {
-        state->targetId=-1;
+        state->targetId=-1; state->timer=g_target_lock_timer;
         state->charge.bits=0; state->charge2=0; state->target=0;
         state->delay=0; state->height.bits=0; state->special=0;
         state->timer=PAL_FRAMES(g_target_lock_timer);
@@ -92,8 +93,8 @@ void target_lock_on_update_pal(Moby *object,AimState *state)
             FastVecScale(&direction,entry+0xe0,descriptor->aim_height);
             FastVecAdd(&target,entry+0x10,&direction);
         } else qcopy(&target,entry+0x10);
-        if (!old || *(unsigned char *)((u8 *)old + 0x20)==254 || *(unsigned char *)((u8 *)old + 0x20)==253 ||
-            (descriptor && descriptor->health<=0.0f) || !*(unsigned char *)((u8 *)old + 0x31) || g_hero.item_near_wall) {
+        if (!old || old[32]==254 || old[32]==253 ||
+            (descriptor && descriptor->health<=0.0f) || !old[49] || g_hero.item_near_wall) {
             state->target=0; state->targetId=-1; state->height.bits=0;
         } else g_hero.aim_target=old;
     }
@@ -149,7 +150,7 @@ void target_lock_on_update_pal(Moby *object,AimState *state)
         matrix_from_basis_rows(matrix,object->rot_rows);
         transform_vector(&direction,&state->direction,matrix);
         if (g_hero.vehicle_mode!=HERO_AS_RECEIVER_BOT) {
-            g_target_lock_aim_angles.yaw=FastAddRotations((PI / 2),fast_arc_tan(direction.f[0],direction.f[1]));
+            g_target_lock_aim_angles.yaw=FastAddRotations(PI / 2,fast_arc_tan(direction.f[0],direction.f[1]));
             g_target_lock_aim_angles.pitch=-fast_arc_tan(vec_length_xy(&direction),direction.f[2]);
         } else {
             g_hero_joint_eases[36].rot_target.f[2]=fast_arc_tan(direction.f[0],direction.f[1]);
@@ -157,7 +158,7 @@ void target_lock_on_update_pal(Moby *object,AimState *state)
         }
     }
     if (state->mode==1 && g_hero.state.current!=HERO_STATE_VISIBOMB && g_hero.state.current!=HERO_STATE_RIDE) {
-        if (g_hero.state.current==HERO_STATE_LOOK) hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON,1);
+        if (g_hero.state.current==HERO_STATE_LOOK) hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON,1);
         if (g_hero.vehicle_mode!=HERO_AS_RECEIVER_BOT) joint_turn_update(object,&g_target_lock_aim_angles,g_hero.vehicle_mode==HERO_AS_RECEIVER_BOT?5:0,g_target_lock_aim_acceleration*1.44f,g_target_lock_aim_damping*1.44f);
         if (g_hero.grounded_frames && !g_hero.air_frames && !g_target_lock_disabled && !g_hero.item_use_locked && (g_pad_state.held&g_hero.items[0].button_mask) && (g_hero.items[0].ready_frames>=13 || g_hero.vehicle_mode==HERO_AS_RECEIVER_BOT)) {
             if (!state->held) {

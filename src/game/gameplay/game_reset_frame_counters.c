@@ -134,6 +134,7 @@ gated:
 
 /* Applies the current cutscene camera key and returns its flag byte. */
 #include "common.h"
+#include "game/movie.h"
 #include "globals/scene_playback_state.h"
 
 typedef struct { u8 pad00[0xC]; u8 kind; u8 pad0D[3]; f32 w0[4]; } CamRec;
@@ -218,7 +219,6 @@ int game_is_either_mode_two(void)
     return g_requested_game_mode_l05 == GAME_MODE_CUTSCENE || g_current_game_mode_l05 == GAME_MODE_CUTSCENE;
 }
 
-extern void mpeg_begin_movie_playback(int sector, int size, int file, int mode, int flag);
 extern int g_movie_size;
 extern RequestQueue g_request_queue;
 extern unsigned char g_language[] __attribute__((sda));
@@ -250,7 +250,7 @@ void mpeg_start_movie_from_toc(int movie_id)
         int mask = 1 << (movie_id & 31);
         g_scene_played_bits[(unsigned)movie_id >> 2] |= mask;
     }
-    req_mark_queued_in_flag_table((int *)&g_request_queue);
+    req_mark_queued_in_flag_table(&g_request_queue);
     mpeg_begin_movie_playback(g_disc_table.movies[index * 2 + 1].sector + g_disc_table.movies_base,
                   g_disc_table.movies[index * 2 + 1].size,
                   (int)&g_disc_table.movies[index * 2],
@@ -263,7 +263,7 @@ extern int g_movie_music_stream;
 extern int g_movie_state_flags[];
 extern int g_requested_game_mode;
 extern void (*g_movie_end_callback)(int);
-extern int ref_L00_002F5EF8_01;
+extern int g_cutscene_end_callback_arg_any;
 
 /* Runs when a movie ends: brings back the music and screen, then calls the waiting callback. */
 void mpeg_resume_after_movie(void)
@@ -283,7 +283,7 @@ void mpeg_resume_after_movie(void)
         {
             g_movie_end_callback(g_cutscene_end_callback_arg);
             *(void (*volatile *)(int))&g_movie_end_callback = 0;
-            ref_L00_002F5EF8_01 = 0;
+            g_cutscene_end_callback_arg_any = 0;
         }
     }
     ;
@@ -310,9 +310,7 @@ extern int g_movie_play_mode __attribute__((sda));
 extern int g_movie_next_size __attribute__((sda));
 extern int g_movie_chunk_state[];
 extern char g_str_movie_name[];
-extern void req_flush_queue(void *);
 extern int sceGsExecLoadImage(void *,void *);
-extern int mpeg_play_movie_2(void *,void *,char *,char *,int,int);
 extern int sceGsSyncVCallback(void *);
 /* Plays the movie that was set up for playback and any that follow it in the queue, then
    restores the screen texture and either starts the next scene or ends the request. With no
@@ -463,7 +461,6 @@ extern unsigned char g_weapon_mods_for_sale[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern unsigned char g_weapon_mods_owned[] MACRO_ADDR;
 extern VendorState g_vendor_menu_state;
-extern int shop_row_field_matches_value(int owner, int key, int channel);
 extern int g_movie_state_words[];
 
 /* Works out which weapon upgrades can be bought and adds a row to the shop list for each one. */
@@ -533,8 +530,8 @@ void BuildShopChannelList(void)
         }
     }
 }
-typedef struct { unsigned char pad0[0x3C]; char *destination; unsigned char pad1[0x24]; int clear; } State;
-extern State g_shop_message_box;
+typedef struct { unsigned char pad0[0x3C]; char *destination; unsigned char pad1[0x24]; int clear; } GameFrameCountersState;
+extern GameFrameCountersState g_shop_message_box;
 extern int sprintf(char *, const char *, ...);
 extern const char g_str_shop_message_format[];
 
@@ -565,7 +562,7 @@ void shop_close_sub_menu(void)
     gfx_select_packet_buffer_setup();
     PlayMobySound(5, 17, g_vendor_menu_state.moby);
     if (g_vendor_menu_state.is_portable) {
-        qcopy((char *)g_camera.rot, &g_vendor_menu_state.camera_rot.q);
+        qcopy(g_camera.rot, &g_vendor_menu_state.camera_rot.q);
         { VecQuad *dst = g_camera.matrix[0];
           ShopPreviewData *src = &g_shop_preview_data;
           dst[0] = src->unk_000; dst[1] = src->unk_010; dst[2] = src->unk_020; }
@@ -600,7 +597,6 @@ void shop_close_sub_menu(void)
 extern int g_shop_right_hold_timer, g_shop_left_hold_timer;
 extern int g_shop_prev_buttons __attribute__((sda));
 extern int g_item_ammo_counts[];
-extern void shop_close_sub_menu(void);
 
 /* Handles the shop menu buttons: scroll up and down, buy or select, and leave. */
 void UpdateShopMenuInput(void)
@@ -629,7 +625,7 @@ void UpdateShopMenuInput(void)
                     PlayMobySound(1, 17, state->moby);
                     if (state->ammo_hud != -1) {
                         if (state->mode == 0)
-                            set_animation_parameter(state->ammo_hud, 0);
+                            hud_set_element_flags(state->ammo_hud, 0);
                     }
                     g_vendor_menu_state.ammo_hud = -1;
                 }
@@ -658,7 +654,7 @@ void UpdateShopMenuInput(void)
                     PlayMobySound(1, 17, state->moby);
                     if (state->ammo_hud != -1) {
                         if (state->mode == 0)
-                            set_animation_parameter(state->ammo_hud, 0);
+                            hud_set_element_flags(state->ammo_hud, 0);
                     }
                     g_vendor_menu_state.ammo_hud = -1;
                 }
@@ -677,7 +673,7 @@ void UpdateShopMenuInput(void)
                     int *kinds = &state->rows.items[0].is_ammo;
                     if (*(int *)((char *)kinds + state->selected * stride) == 0) {
                         cost = GetSelectedShopItemPrice();
-                        if ((*(int *)&g_player_bolts) >= cost) goto activate;
+                        if (((&g_player_bolts)->bolts) >= cost) goto activate;
                     }
                     if (*(int *)((char *)kinds + state->selected * stride) != 1) goto rejected;
                     {
@@ -686,7 +682,7 @@ void UpdateShopMenuInput(void)
                         record = &g_weapon_table[g_item_slot_to_record[id]];
                         if (owned >= record->max_ammo) goto rejected;
                     }
-                    if ((*(int *)&g_player_bolts) < record->round_price) goto rejected;
+                    if (((&g_player_bolts)->bolts) < record->round_price) goto rejected;
                 }
 activate:
                 if (g_vendor_menu_state.models_ready) g_vendor_menu_state.change_step = 1;
@@ -713,7 +709,6 @@ void shop_run_menu_input(void)
 typedef struct { u8 u, v; signed char top, adv; } Glyph;
 
 extern Glyph g_font_glyphs_medium[];
-extern void EmitTexturedRectangle(float, float, float, float, int, int, int, int, u32 *, u64);
 
 /* Prints up to `limit` characters of `text` from (x, y) at `scale`, in the large font, fading
    each glyph's left and right edges out with their distance from the screen centre (215 on

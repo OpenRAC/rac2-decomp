@@ -24,8 +24,8 @@
  */
 #include "enums/level.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
 
-extern void ref_L09_003F9040_00(s8 *, s32, s32, s32);
 extern s32 g_current_map_index;
 extern s32 g_moby_tint_rgb_map8 __attribute__((sda));
 extern s32 g_moby_tint_colour_word_map8 __attribute__((sda));
@@ -43,7 +43,7 @@ void level_apply_colour_tint(Moby *moby) {
         packed_value = g_moby_tint_rgb_map8;
         alpha_mask = 0xFF000000;
         if ((packed_value & alpha_mask) != 0) {
-            ref_L09_003F9040_00(moby, packed_value & 0xFF, (packed_value >> 8) & 0xFF, (packed_value >> 16) & 0xFF);
+            set_moby_color(moby, packed_value & 0xFF, (packed_value >> 8) & 0xFF, (packed_value >> 16) & 0xFF);
         }
         color_word = g_moby_tint_colour_word_map8;
         goto block_9;
@@ -51,7 +51,7 @@ void level_apply_colour_tint(Moby *moby) {
         packed_value = g_moby_tint_rgb_map20;
         alpha_mask = 0xFF000000;
         if ((packed_value & alpha_mask) != 0) {
-            ref_L09_003F9040_00(moby, packed_value & 0xFF, (packed_value >> 8) & 0xFF, (packed_value >> 16) & 0xFF);
+            set_moby_color(moby, packed_value & 0xFF, (packed_value >> 8) & 0xFF, (packed_value >> 16) & 0xFF);
         }
         color_word = g_moby_tint_colour_word_map20;
         goto block_9;

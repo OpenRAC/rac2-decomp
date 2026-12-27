@@ -2,9 +2,7 @@
 #include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-
-extern char *part_spawn_spark_moby(char *moby, float *position, float *velocity,
-                             int flags, float size, float life);
+#include "game/particles.h"
 
 /* Emit three rings of particles around the moby's local frame.
  * The flat velocity[2] = 0.0f below is dead (flow deletes it), but it gives

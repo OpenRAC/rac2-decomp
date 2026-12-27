@@ -17,7 +17,7 @@ extern f32 g_flyer_velocity_max;
 extern f32 g_boss_move_tier_table __attribute__((sda));
 extern f32 g_flyer_min_distance __attribute__((sda));
 extern f32 g_flyer_max_distance __attribute__((sda));
-extern f32 g_flyer_l07_speed __attribute__((sda));
+extern f32 g_flyer_speed_l07 __attribute__((sda));
 extern f32 g_flyer_height_offset __attribute__((sda));
 extern f32 g_flyer_height_angle_scale __attribute__((sda));
 extern f32 g_flyer_turn_rate __attribute__((sda));
@@ -30,8 +30,8 @@ void flyer_steer_pal(Moby *moby)
 {
  f32 offset[4];
  SiberiusBossVars *vars=moby->pvars;
- s32 change;
- f32 distance,angle,step;
+ s32 needs_new_heading;
+ f32 distance,angle,turn_step;
  if (!moby->behavior) {
   FastVecSub(offset,vars->aim.position,vars->target->position);
   vec_transform_by_object_or_given(vars->target,offset,offset,0);
@@ -45,22 +45,22 @@ void flyer_steer_pal(Moby *moby)
  } else {
   if (vars->turn_side<0) vars->turn_side=-vars->turn_side;
   else if (vec_distance_xy(moby->position,vars->move_goal)<2.0f) {
-   change=0;
+   needs_new_heading=0;
    distance=vec_distance_xy(vars->aim.position,moby->position);
-   if(distance<g_flyer_min_distance) change=1;
-   else if(distance>g_flyer_max_distance) change=1;
+   if(distance<g_flyer_min_distance) needs_new_heading=1;
+   else if(distance>g_flyer_max_distance) needs_new_heading=1;
    if(fast_dec_word_timer((s32 *)&vars->turn_side)) {
-    change=1;
+    needs_new_heading=1;
     vars->turn_side=PAL_FRAMES(FloatToInt(math_interpolate_between_limits(5,15,(f32)g_flyer_interp_min,(f32)g_flyer_interp_max)));
     vars->turn_side+=PAL_FRAMES(math_random_int_range(0,60));
    }
-   if(change) {
-    step=math_random_float_range(10.0f,40.0f)*DEG(1);
+   if(needs_new_heading) {
+    turn_step=math_random_float_range(10.0f,40.0f)*DEG(1);
     angle=fast_arc_tan(moby->position[0]-g_camera_l07.pos[0],moby->position[1]-g_camera_l07.pos[1]);
-    if(fast_subtract_rotations(angle,g_camera_l07.rot[2])*step>0.0f) step=-step;
-    angle=FastAddRotations(g_camera_l07.rot[2],step);
-    vars->move_goal[0]=FastCos(angle)*g_flyer_l07_speed;
-    vars->move_goal[1]=FastSin(angle)*g_flyer_l07_speed;
+    if(fast_subtract_rotations(angle,g_camera_l07.rot[2])*turn_step>0.0f) turn_step=-turn_step;
+    angle=FastAddRotations(g_camera_l07.rot[2],turn_step);
+    vars->move_goal[0]=FastCos(angle)*g_flyer_speed_l07;
+    vars->move_goal[1]=FastSin(angle)*g_flyer_speed_l07;
     vars->move_goal[2]=0.0f;
     FastVecAdd(vars->move_goal,vars->move_goal,vars->aim.position);
    }

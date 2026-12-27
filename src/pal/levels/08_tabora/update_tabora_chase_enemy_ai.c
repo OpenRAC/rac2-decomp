@@ -17,17 +17,16 @@
 #include "game/math.h"
 #include "structs/checkpoint.h"
 
-extern CheckpointState g_level_l08_state;
-extern CheckpointState g_level_l08_checkpoint;
+extern CheckpointState g_level_state_l08;
+extern CheckpointState g_level_checkpoint_l08;
 extern void crawler_update_hits_aim_pal(void *), herd_animal_init_pal(void *), crawler_choose_goal(void *), crawler_tick_timers_pal(void *), crawler_spawn_spit_effect_pal(void *);
-extern int rand(void);
-extern int moby_l08_is_linked_running(int),moby_l08_is_linked_gone_2(int),moby_l08_is_linked_gone(int),moby_l08_is_linked_running_or_gone(int);
+extern int moby_is_linked_running_l08(int),moby_is_linked_gone_2_l08(int),moby_is_linked_gone_l08(int),moby_is_linked_running_or_gone_l08(int);
 extern void STUB_printf(void *,int,int),anim_start_blended_pal(void *,int,int,int);
 extern int SelectNearestListedMoby(void *,void *,float,float,int,int,int,int);
 extern int moby_step_at_own_position_pal(void *);
 extern void part_spawn_radial_dust_puffs_pal(void *,void *,int,float,float,float,float,float,float);
 extern int crawler_move_toward_goal_pal(void *,float,float,float,float,float,float,float);
-extern int moby_l01_turn_toward_target_pal(void *,void *);
+extern int moby_turn_toward_target_l01_pal(void *,void *);
 extern int moby_step_at_own_position_factor_pal(void *,float);
 extern floatFastDiffRots(float,float);
 extern u8 g_str_debug_object_ids[];
@@ -61,13 +60,13 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
                 {trigger=SelectNearestListedMoby(object,state+0x210,(float)*(s16 *)((u8 *)state + 0x408),0,*(int *)((u8 *)state + 0x410),*(int *)((u8 *)state + 0x418),*(int *)((u8 *)state + 0x414),-1)^2; goto trigger_test;}
             break;
         case 1:
-            if(*(int *)((u8 *)state + 0x400)!=-1) ready=moby_l08_is_linked_running(*(int *)((u8 *)state + 0x400))!=0;
+            if(*(int *)((u8 *)state + 0x400)!=-1) ready=moby_is_linked_running_l08(*(int *)((u8 *)state + 0x400))!=0;
             else {STUB_printf(g_str_debug_object_ids,object->oclass,object->uid); *(u8 *)((u8 *)state + 0x40D)=0;}
             break;
         case 2: trigger=object->command;goto trigger_test;
-        case 3: ready=moby_l08_is_linked_gone_2(*(int *)((u8 *)state + 0x468))!=0;break;
-        case 4: ready=moby_l08_is_linked_gone(*(int *)((u8 *)state + 0x400))!=0;break;
-        case 5: trigger=moby_l08_is_linked_running_or_gone(*(int *)((u8 *)state + 0x404));
+        case 3: ready=moby_is_linked_gone_2_l08(*(int *)((u8 *)state + 0x468))!=0;break;
+        case 4: ready=moby_is_linked_gone_l08(*(int *)((u8 *)state + 0x400))!=0;break;
+        case 5: trigger=moby_is_linked_running_or_gone_l08(*(int *)((u8 *)state + 0x404));
         trigger_test: ready=trigger!=0;break;
         }
         if(object->command&2) ready=1;
@@ -315,7 +314,7 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
         }
         break;
     case 10:
-        *(float *)((u8 *)state + 0x154)=0.1f;moby_l01_turn_toward_target_pal(object,state+0x3E0);
+        *(float *)((u8 *)state + 0x154)=0.1f;moby_turn_toward_target_l01_pal(object,state+0x3E0);
         if(!(*(int *)((u8 *)state + 0x1B4)&0x100))moby_set_state(object,7,0);
         break;
     case 11: {
@@ -324,10 +323,10 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
         part_spawn_sparks_around(object);part_spawn_yellow_spark_burst_pal(object,&g_zero_vector_l08);
         SpawnExplosionEffects_pal(object,&g_zero_vector_l08,0,0,0,4,0,0,2,1,9,1,-1,0,0,0,-1,1,0x810001);
         SetDeathBits_pal(object,0,3);
-        g_level_l08_state.mobys.gone[object->uid]=object->mission+2;
+        g_level_state_l08.mobys.gone[object->uid]=object->mission+2;
         index=object->mission;
         if(index==0xFF || (idx=index, !(g_mission_flags_l08[idx]&0x80) && (g_moby_group_flags[idx+(g_current_map_index<<4)]&0x80)))
-            g_level_l08_checkpoint.mobys.gone[object->uid]=object->mission+2;
+            g_level_checkpoint_l08.mobys.gone[object->uid]=object->mission+2;
         if((u16)object->uid&1) {
             u8 *flag=g_moby_nibble_table+((object->uid>>1)+(g_current_map_index<<10));
             if(((*flag>>4)&7)!=7)*flag+=0x10;

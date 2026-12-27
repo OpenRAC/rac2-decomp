@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/particles.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -23,19 +24,18 @@
  * SOFTWARE.
  */
 
-extern s8 g_orbit_spark_l00_records[];
-extern void ref_L00_003BCDC0_01(s32, void *);
+extern s8 g_orbit_spark_records_l00[];
 
 /* Finds every sprite record owned by this moby and passes it to a helper. */
 void spark_process_owned_records(s32 owner) {
     s8 *record;
     s8 *table_end;
 
-    record = g_orbit_spark_l00_records;
+    record = g_orbit_spark_records_l00;
     table_end = record + 0xB00;
     do {
         if (*(s32 *)(record + 0xA0) == owner) {
-            ref_L00_003BCDC0_01(owner, record);
+            lightning_build_and_draw_ribbon(owner, record);
         }
         record += 0xB0;
     } while ((s32) record < (s32) table_end);

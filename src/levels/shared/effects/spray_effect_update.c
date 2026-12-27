@@ -9,11 +9,10 @@ extern s32 g_spray_piece_table_a __attribute__((sda));
 extern s32 g_spray_piece_table_b __attribute__((sda));
 extern s32 g_spray_piece_table_c __attribute__((sda));
 extern s32 g_spray_piece_param __attribute__((sda));
-extern void vec_local_to_world(char *, void *, float, float, float);
 extern void *part_spawn_object_following_effect(void *, char *, s32, float, s32, s32, float, s32, s32, s32);
 extern char *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, float);
 
-/* The triggered_l20_burst_update_2 three-state effect for level 17: the start point is taken from the
+/* The triggered_burst_update_2_l20 three-state effect for level 17: the start point is taken from the
    object (vec_local_to_world) and the closing spray is sized by the object's scale.
    part_explode_object_into_pieces is void here: a value-returning prototype moves the 0xFFFF
    argument's load. */

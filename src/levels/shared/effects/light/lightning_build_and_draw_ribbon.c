@@ -16,7 +16,7 @@
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers. */
 
-extern void ref_L00_003BCE28_00(void *out, void *a, void *b, void *c, void *d, float f);
+extern void vec_interpolate_cubic_2_any_2(void *out, void *a, void *b, void *c, void *d, float f);
 
 extern void DrawTaperedTwoLayerRibbon(void *a0, unsigned int a1, void *a2, int a3);
 
@@ -46,7 +46,7 @@ void lightning_build_and_draw_ribbon(char *moby, char *state)
         *end_control = *end_offset;
         FastVecAdd(start_control, start_control, start_point);
         FastVecAdd(end_control, end_control, end_point);
-        ref_L00_003BCE28_00(&points[i], start_point, end_point, start_control, end_control, fraction);
+        vec_interpolate_cubic_2_any_2(&points[i], start_point, end_point, start_control, end_control, fraction);
         i++;
     } while (i < 8);
 
@@ -142,7 +142,7 @@ void effect_update_spark_slots(Moby *owner)
             StartAttachedEffect(slot->target, 0x3E, (int)owner->parent);
             PlayMobySound(1, 0, owner);
             vec_scale_to_length(v, v, -1.0f);
-            part_l00_spawn_spark_burst_2(&slot->pos, v, 9, 0xFF0000);
+            part_spawn_spark_burst_2_l00(&slot->pos, v, 9, 0xFF0000);
             slot->hit = 1;
         }
         if (fast_dec_word_timer(&slot->life)) {

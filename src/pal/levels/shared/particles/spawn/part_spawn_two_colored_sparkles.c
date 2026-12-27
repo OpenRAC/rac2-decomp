@@ -15,18 +15,18 @@ extern int g_two_color_sparkle_kind_min __attribute__((sda));
 extern int g_two_color_sparkle_kind_ranges[] __attribute__((sda));
 
 /* Spawns two small sparkles at a position, colored by the object's state. (PAL: 50 Hz timings) */
-void part_spawn_two_colored_sparkles_pal(Moby *object, void *position)
+void part_spawn_two_colored_sparkles_pal(Moby *moby, void *position)
 {
     float velocity[4];
-    void *first = object->pvars;
+    void *first = moby->pvars;
     unsigned char kind = PAL_FRAMES(math_random_int_range(g_two_color_sparkle_kind_min, g_two_color_sparkle_kind_ranges[0]));
-    int *color = &g_two_color_sparkle_colors[(unsigned char)(s8)object->command][0];
-    int *color2;
+    int *color = &g_two_color_sparkle_colors[(unsigned char)(s8)moby->command][0];
+    int *second_color;
     unsigned char random = math_random_int_below(255);
     part_spawn_hero_relative(position, first, *color, kind, random, 0, g_two_color_sparkle_param_a);
     vec_random_direction(velocity, g_two_color_sparkle_speed_min * (0.020000001f), g_two_color_sparkle_speed_max * (0.020000001f));
     kind = PAL_FRAMES(math_random_int_range(g_two_color_sparkle_kind_ranges[1], g_two_color_sparkle_kind_ranges[2]));
-    color2 = (int *)((char *)g_two_color_sparkle_colors + (((unsigned char)(s8)object->command << 3) | 4));
+    second_color = (int *)((char *)g_two_color_sparkle_colors + (((unsigned char)(s8)moby->command << 3) | 4));
     random = math_random_int_below(255);
-    part_spawn_hero_relative(position, velocity, *color2, kind, random, 0, g_two_color_sparkle_param_b);
+    part_spawn_hero_relative(position, velocity, *second_color, kind, random, 0, g_two_color_sparkle_param_b);
 }

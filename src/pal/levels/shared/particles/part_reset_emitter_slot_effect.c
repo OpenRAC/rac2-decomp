@@ -15,12 +15,12 @@ extern int g_glow_effect_blends[] __attribute__((sda));
 
 /* Clears the four emitters' 137 vectors of the object's slot, gives each a random speed, and
    starts the emitters around the object's position with random fades and lifetimes. */
-void part_reset_emitter_slot_effect_pal(Moby *obj)
+void part_reset_emitter_slot_effect_pal(Moby *moby)
 {
-    SpaceExplosionVars *state = obj->pvars;
-    char *position = obj->position;
+    SpaceExplosionVars *state = moby->pvars;
+    char *position = moby->position;
     int i, j;
-    float *emitter_pos;
+    float *group_position;
 
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 137; j++) {
@@ -38,22 +38,22 @@ void part_reset_emitter_slot_effect_pal(Moby *obj)
             float jitter = math_random_float_range(0.0f, 0.5f) + -0.25f;
             int offset = i * 16 + state->slot * 64;
 
-            emitter_pos = (float *)((char *)g_emitter_group_positions + offset);
-            emitter_pos[0] += jitter;
+            group_position = (float *)((char *)g_emitter_group_positions + offset);
+            group_position[0] += jitter;
         }
         {
             float jitter = math_random_float_range(0.0f, 0.5f) + -0.25f;
             int offset = i * 16 + state->slot * 64;
 
-            emitter_pos = (float *)((char *)g_emitter_group_positions + offset);
-            emitter_pos[1] += jitter;
+            group_position = (float *)((char *)g_emitter_group_positions + offset);
+            group_position[1] += jitter;
         }
         {
             float jitter = math_random_float_range(0.0f, 0.5f) + -0.25f;
             int offset = i * 16 + state->slot * 64;
 
-            emitter_pos = (float *)((char *)g_emitter_group_positions + offset);
-            emitter_pos[2] += jitter;
+            group_position = (float *)((char *)g_emitter_group_positions + offset);
+            group_position[2] += jitter;
         }
     }
     g_glow_effect_scales[state->slot] = 0.01f;

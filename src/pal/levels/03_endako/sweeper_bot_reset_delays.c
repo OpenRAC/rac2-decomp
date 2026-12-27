@@ -45,17 +45,17 @@ void endako_boss_blend_parts(u8 *entity);
 
 /* walks moby's stream, asking math_random_int_range for the value it stores at +0x2D8
  * of every record whose halfword at +0xAA is 0xFF3 */
-void sweeper_bot_reset_delays_pal(Moby *moby) {
+void sweeper_bot_reset_delays_pal(Moby *entity) {
     StreamEntry *entry;
-    StreamEntry *cursor;
+    StreamEntry *p;
     Moby *record;
 
-    if (moby->group == MOBY_NO_GROUP) return;
-    entry = (StreamEntry *)g_moby_group_lists_l03[moby->group];
+    if (entity->group == MOBY_NO_GROUP) return;
+    entry = (StreamEntry *)g_moby_group_lists_l03[entity->group];
     if (entry == 0) return;
-    cursor = entry;
+    p = entry;
     do {
-        record = &g_moby_pool_start_l03[cursor->raw & 0x7FFF];
+        record = &g_moby_pool_start_l03[p->raw & 0x7FFF];
         if ((signed char)record->state >= 0) {
             if (record->oclass == MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
                 u8 *owner = record->pvars;
@@ -63,8 +63,8 @@ void sweeper_bot_reset_delays_pal(Moby *moby) {
                 *(int *)(owner + 0x2D8) = (((int)(math_random_int_range(0x28, 0x32)) * 5 + 2) / 6);
             }
         }
-        if ((s16)cursor->raw < 0) break;
-        cursor++;
+        if ((s16)p->raw < 0) break;
+        p++;
     } while (1);
 }
 

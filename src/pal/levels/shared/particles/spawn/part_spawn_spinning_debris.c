@@ -7,6 +7,16 @@
 
 #include "moby_classes.h"
 #include "structs/vector.h"
+
+#define SPINNING_DEBRIS_CLASS 121
+typedef struct {
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ s32 min_life;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 max_life;
+    /* 0x1C */ s32 effect_slot;
+} SpinningDebrisVars;
+
 typedef struct {
     char pad00[0x10];
     VecQuad position;
@@ -24,33 +34,33 @@ typedef struct {
 
 /* Spawns object 0x79 at A1 with the state vector A2 (the mini_nuke_projectile_spawn spawner): a random
    spin on all three axes, a 30..300 frame timer and its effect handle. */
-MobyView *part_l00_spawn_spinning_debris_pal(VecQuad *position, VecQuad *state_vector)
+Moby *part_spawn_spinning_debris_l00_pal(VecQuad *position, VecQuad *velocity)
 {
     Moby *moby;
-    char *vars;
-    float lo;
-    float hi;
+    SpinningDebrisVars *vars;
+    float min_angle;
+    float max_angle;
 
-    moby = CreateMoby(MOBY_CLASS_BOMB);
+    moby = CreateMoby(SPINNING_DEBRIS_CLASS);
     if (moby != 0) {
-        moby->update_dist = 0xFF;
-        moby->draw_dist = 0x1FF;
+        moby->update_dist = 255;
+        moby->draw_dist = 511;
         moby->in_view = 1;
         vars = moby->pvars;
         moby->state = 0;
         qcopy(moby->position, position);
-        *(VecQuad *)vars = *state_vector;
-        lo = -PI;
-        hi = PI;
-        *(int *)(vars + 0x14) = 0;
-        *(int *)(vars + 0x10) = 0x19;
-        *(int *)(vars + 0x18) = 0xFA;
-        moby->rot[0] = math_random_float_range(lo, hi);
-        moby->rot[1] = math_random_float_range(lo, hi);
-        moby->rot[2] = math_random_float_range(lo, hi);
-        *(int *)&moby->rot[3] = 0;
+        *(VecQuad *)vars->velocity = *velocity;
+        min_angle = -PI;
+        max_angle = PI;
+        vars->unk_14 = 0;
+        vars->min_life = 0x19;
+        vars->max_life = 0xFA;
+        moby->rot[0] = math_random_float_range(min_angle, max_angle);
+        moby->rot[1] = math_random_float_range(min_angle, max_angle);
+        moby->rot[2] = math_random_float_range(min_angle, max_angle);
+        moby->rot[3] = 0;
         refresh_moby_spatial_bounds(moby);
-        *(int *)(vars + 0x1C) = part_alloc_effect_slot(moby, 0, 1.0f, 1.0f, 1.0f);
+        vars->effect_slot = part_alloc_effect_slot(moby, 0, 1.0f, 1.0f, 1.0f);
     }
     return moby;
 }

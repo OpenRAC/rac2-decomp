@@ -43,7 +43,7 @@ void UpdateSnivelakSteering_pal(Moby *object)
 {
     SteeringWorkspace local;
     SnivelakTurretVars *state = object->pvars;
-    float acceleration, target, deceleration, new_magnitude;
+    float acceleration, target, deceleration, newMagnitude;
 
     qcopy(&local.position, object->position);
     qcopy(&local.angles, object->rot);
@@ -71,18 +71,18 @@ void UpdateSnivelakSteering_pal(Moby *object)
         target = 0.0f;
     }
     {
-        float old_magnitude = math_fabs(state->turn_speed);
-        new_magnitude = math_fabs(target);
-        if (new_magnitude < old_magnitude)
+        float oldMagnitude = math_fabs(state->turn_speed);
+        newMagnitude = math_fabs(target);
+        if (newMagnitude < oldMagnitude)
             ApproachValue(&state->turn_speed, target, deceleration);
         else
             ApproachValue(&state->turn_speed, target, acceleration);
     }
     {
-        float input_y = g_steering_angle_settings.filtered_y;
+        float inputY = g_steering_angle_settings.filtered_y;
         deceleration = smallRateSettings.deceleration*PAL_ACCEL(DEG_PER_SEC_SQ(1));
-        if (input_y != 0.0f) {
-            if (math_fabs(input_y) >= 1.0f) {
+        if (inputY != 0.0f) {
+            if (math_fabs(inputY) >= 1.0f) {
                 float turn = -g_steering_angle_settings.filtered_y;
                 acceleration = g_steering_rate_settings.high_acceleration*PAL_ACCEL(DEG_PER_SEC_SQ(1));
                 target = g_steering_rate_settings.high_speed*(turn*PAL_SPEED(DEG_PER_SEC(1)));
@@ -96,9 +96,9 @@ void UpdateSnivelakSteering_pal(Moby *object)
         }
     }
     {
-        float old_magnitude = math_fabs(state->speed);
-        new_magnitude = math_fabs(target);
-        if (new_magnitude < old_magnitude)
+        float oldMagnitude = math_fabs(state->speed);
+        newMagnitude = math_fabs(target);
+        if (newMagnitude < oldMagnitude)
             ApproachValue(&state->speed, target, deceleration);
         else
             ApproachValue(&state->speed, target, acceleration);

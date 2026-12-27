@@ -31,30 +31,30 @@ void trail_spawn_group_burst_pal(float x, float y, float z)
     Vec4f position, velocity;
     Vec4f delta;
     BurstEffectA colors_a, colors_b;
-    int c0, c1, c2, r, g, blue;
+    int flash_red, flash_green, flash_blue, tint_red, tint_green, tint_blue;
     /* The initial value only changes gcse's table size, which orders the three
        RGB pointer spills as retail has them; flow deletes the store. */
-    int n = 0, ca, cb, t0, t1;
+    int total = 0, spark_color, spark_end_color, spark_life, t1;
     float distance, fade, speed, one;
 
     *(VecQuad *)&position = 0;
     position.x = x;
     position.y = y;
     position.z = z;
-    n = coll_process_hit(&position, 16, (int)g_hero.moby, 0, 3.0f);
+    total = coll_process_hit(&position, 16, (int)g_hero.moby, 0, 3.0f);
     one = 1.0f;
-    moby_queue_knockback_for_nodes((int)g_hero.moby, &position, g_nearby_mobys_l00, n, 0, 0x830000, 2, 1, 8.0f, one, one);
+    moby_queue_knockback_for_nodes((int)g_hero.moby, &position, g_nearby_mobys_l00, total, 0, 0x830000, 2, 1, 8.0f, one, one);
     *(VecQuad *)&velocity = 0;
     velocity.z = 0.040000003f;
     FastVecSub(&delta, g_camera_l00.pos, &position);
     distance = FastVecLength(&delta);
-    n = distance < 6.0f ? FloatToInt(distance) + 1 : 4;
+    total = distance < 6.0f ? FloatToInt(distance) + 1 : 4;
     fade = 0.0f;
     if (distance < 7.0f)
         fade = 7.0f - distance;
     {
         int count;
-        for (count = 0; count < n; count++) {
+        for (count = 0; count < total; count++) {
             speed = math_random_float_range(8.0f, 10.0f) * (0.020000001f);
             speed -= fade * (0.020000001f);
             colors_a = g_burst_effect_a;
@@ -62,37 +62,37 @@ void trail_spawn_group_burst_pal(float x, float y, float z)
             {
                 int choice = math_random_int_below(6);
                 WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
-                ca = gfx_swap_packed_color_channels(colors_a.colors[choice], entry->level != 0);
+                spark_color = gfx_swap_packed_color_channels(colors_a.colors[choice], entry->level != 0);
                 choice = math_random_int_below(6);
                 entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
-                cb = gfx_swap_packed_color_channels(colors_b.colors[choice], entry->level != 0);
+                spark_end_color = gfx_swap_packed_color_channels(colors_b.colors[choice], entry->level != 0);
             }
-            t0 = math_random_int_range(12, 17);
+            spark_life = math_random_int_range(12, 17);
             t1 = math_random_int_range(21, 25);
-            part_spawn_firework_spark(&position, &velocity, ca, cb, 400000.0f, t0, t1, speed, 0, 0);
+            part_spawn_firework_spark(&position, &velocity, spark_color, spark_end_color, 400000.0f, spark_life, t1, speed, 0, 0);
         }
     }
     if (distance > 9.0f) {
         part_create_explosion((int)g_hero.moby, &position, &velocity, 12, 127, 127, 127, 32, one * 4.0f);
-        r = 127;
-        g = 32;
-        blue = 0;
-        swap_color_channel_words(&r, &g, &blue, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
-        part_create_explosion((int)g_hero.moby, &position, &velocity, 20, r, g, blue, 32, one * 4.0f);
+        tint_red = 127;
+        tint_green = 32;
+        tint_blue = 0;
+        swap_color_channel_words(&tint_red, &tint_green, &tint_blue, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
+        part_create_explosion((int)g_hero.moby, &position, &velocity, 20, tint_red, tint_green, tint_blue, 32, one * 4.0f);
     }
-    c0 = 127;
-    c1 = 63;
-    c2 = 0;
-    swap_color_channel_words(&c0, &c1, &c2, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
-    part_create_explosion((int)g_hero.moby, &position, &velocity, 17, c0, c1, c2, 48, one * 4.0f);
-    c0 = 96;
-    c1 = 16;
-    c2 = 0;
-    swap_color_channel_words(&c0, &c1, &c2, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
-    part_create_explosion((int)g_hero.moby, &position, &velocity, 22, c0, c1, c2, 64, one * 3.5f);
-    c0 = 32;
-    c1 = 0;
-    c2 = 0;
-    swap_color_channel_words(&c0, &c1, &c2, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
-    part_create_explosion((int)g_hero.moby, &position, &velocity, 24, c0, c1, c2, 32, one * 3.0f);
+    flash_red = 127;
+    flash_green = 63;
+    flash_blue = 0;
+    swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
+    part_create_explosion((int)g_hero.moby, &position, &velocity, 17, flash_red, flash_green, flash_blue, 48, one * 4.0f);
+    flash_red = 96;
+    flash_green = 16;
+    flash_blue = 0;
+    swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
+    part_create_explosion((int)g_hero.moby, &position, &velocity, 22, flash_red, flash_green, flash_blue, 64, one * 3.5f);
+    flash_red = 32;
+    flash_green = 0;
+    flash_blue = 0;
+    swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
+    part_create_explosion((int)g_hero.moby, &position, &velocity, 24, flash_red, flash_green, flash_blue, 32, one * 3.0f);
 }

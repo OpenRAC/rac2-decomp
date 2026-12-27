@@ -23,7 +23,7 @@ extern void guard_creature_update_pal(u8 *);
 extern void joint_slots_reset_advance_pal(u8 *);
 extern void anim_start_blended_pal(u8 *,int,int,int);
 extern void SetDeathBits_pal(u8 *,int,int);
-extern int moby_l01_turn_toward_target_pal(u8 *,void *);
+extern int moby_turn_toward_target_l01_pal(u8 *,void *);
 extern int moby_step_controller_pal(u8 *,void *,float);
 extern void squirrel_alert_group(u8 *);
 extern int coll_test_hit_at_bone(u8 *,int,int,int,int,int,float,float,float);
@@ -138,7 +138,7 @@ void mutant_squirrel_update_pal(Moby *moby) {
         break;
     case 2: {
         int hit;
-        hit=moby_l01_turn_toward_target_pal(moby,&vars->step_x);
+        hit=moby_turn_toward_target_l01_pal(moby,&vars->step_x);
         if((moby->state_time>=26 && (hit&0x80)) || moby->state_time>=501) {
             moby_set_state(moby,1,-1);
             vars->idle_frames=PAL_FRAMES(math_random_int_range(300,500));
@@ -163,7 +163,7 @@ void mutant_squirrel_update_pal(Moby *moby) {
         }
         break; }
     case 6:
-        if(moby_l01_turn_toward_target_pal(moby,vars->target_368->position)&0x80) {
+        if(moby_turn_toward_target_l01_pal(moby,vars->target_368->position)&0x80) {
             moby_set_state(moby,7,-1);
             if(moby->next_seq!=8) anim_start_blended_pal(moby,8,0,17);
         }
@@ -173,13 +173,13 @@ void mutant_squirrel_update_pal(Moby *moby) {
             moby_set_state(moby,6,-1);
             if(moby->next_seq!=7) anim_start_blended_pal(moby,7,0,8);
         } else {
-            float time;
+            float anim_time;
             u8 *yaw=&moby->rot[2];
             Moby *target=(void *)vars->target_368;
             angle=fast_arc_tan(target->position[0]-moby->position[0],target->position[1]-moby->position[1]);
             StepAngleTowardTarget(yaw,0,angle,0.06981318f);
-            time=moby_get_anim_value(moby);
-            if(12.0f<=time && time<=14.0f) coll_test_hit_at_bone(moby,2,1,0,1,0,0.25f,vars->info.damage,1.0f);
+            anim_time=moby_get_anim_value(moby);
+            if(12.0f<=anim_time && anim_time<=14.0f) coll_test_hit_at_bone(moby,2,1,0,1,0,0.25f,vars->info.damage,1.0f);
             moby_step_at_own_position_pal(moby);
         }
         break;
@@ -195,22 +195,22 @@ void mutant_squirrel_update_pal(Moby *moby) {
         }
         break; }
     case 11:
-        moby_l01_turn_toward_target_pal(moby,vars->target_374->position);
+        moby_turn_toward_target_l01_pal(moby,vars->target_374->position);
         if(vars->move.target_distance<2.0f) {
             moby_set_state(moby,12,-1);
             if(moby->next_seq!=8) anim_start_blended_pal(moby,8,0,17);
         }
         break;
     case 12: {
-        float time;
+        float anim_time;
         if(vars->target_374) {
-            moby_l01_turn_toward_target_pal(moby,vars->target_374->position);
-            time=moby_get_anim_value(moby);
-            if(11.0f<=time) {
+            moby_turn_toward_target_l01_pal(moby,vars->target_374->position);
+            anim_time=moby_get_anim_value(moby);
+            if(11.0f<=anim_time) {
                 int release=1;
                 matrix_mul_vec3(temp,g_squirrel_vec,moby->rot_rows);
                 FastVecAdd(temp,temp,moby->position);
-                if(!(14.0f<=time)) release=0;
+                if(!(14.0f<=anim_time)) release=0;
                 sub_object_start_move_pal(vars->target_374,temp,moby->rot,release);
                 if(release) vars->target_374=0;
             }

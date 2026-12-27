@@ -14,6 +14,7 @@
 #include "structs/moby.h"
 #include "enums/hero_anim.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_level_progress_flags[];
@@ -29,7 +30,6 @@ extern int g_sparkle_chance __attribute__((sda));
 extern int g_platinum_bolt_counter __attribute__((sda));
 extern int g_platinum_bolt_timer __attribute__((sda));
 extern int g_cutscene_active_flag_l01 __attribute__((sda));
-extern void part_spawn_sparkle_trail_above_ground(void*),teleporter_start_arrival(void*),cam_blend_moby_update(void*),bobbing_l01_moby_update(void*);
 extern void value_set_entry_by_index_us2(int,int);
 
 /* Runs a platinum bolt: it bobs and spins until Ratchet grabs it, then records the pickup and saves (USA v2.00). */
@@ -118,7 +118,7 @@ void platinum_bolt_update_us2(Moby *moby)
             qcopy_nc(moby->rot,player);
         }
         if ((unsigned char)moby->seq==1) {
-            bobbing_l01_moby_update(moby);
+            bobbing_moby_update_l01(moby);
             if (!math_random_int_below(10)) part_spawn_sparkle_trail_above_ground(moby);
             if (moby->anim_flags&MOBY_ANIM_ENDED) {
                 if (moby->next_seq) anim_start_blended(moby,0,0,0);

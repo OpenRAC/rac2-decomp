@@ -10,15 +10,15 @@
 
 extern void SetupGifPaging(long);
 
-extern void resident_item_screen_draw(void);
+extern void ui_draw_item_screen(void);
 
 extern void SetupGifPaging(long arg0);
 
 extern void SetupGifPaging(long param_1);
 
-extern int F750245c6_D_001A7340 __attribute__((sda));
+extern int g_screen_width __attribute__((sda));
 
-extern void F750245c6_FUN_0028FC48(int a, int b, int c, int d, char *e, int f);
+extern void AppendScreenRectPacket(int a, int b, int c, int d, char *e, int f);
 
 extern UiState *g_ui[] __attribute__((sda));
 
@@ -46,11 +46,11 @@ extern int g_menu_scroll_timer;
 
 extern int g_menu_toggle_option __attribute__((sda));
 
-extern int resident_help_log_screen_update(int);
+extern int ui_update_help_log_screen(int);
 
-extern void resident_help_log_screen_draw(void);
+extern void ui_draw_help_log_screen(void);
 
-extern int resident_controls_screen_update(int);
+extern int ui_update_controls_screen(int);
 
 /*
  * Disassembled at 0x002cd220
@@ -58,7 +58,7 @@ extern int resident_controls_screen_update(int);
  * Behavior:
  *   - Saves RA on stack
  *   - Calls SetupGifPaging(0)
- *   - Calls resident_choice_list_draw()
+ *   - Calls ui_draw_choice_list()
  *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
@@ -74,7 +74,7 @@ void DoGifPaging(void);
  * Disassembly summary:
  * - Saves return address on stack
  * - Calls SetupGifPaging(0) (with zero argument)
- * - Calls resident_helpdesk_screen_draw()
+ * - Calls ui_draw_helpdesk_screen()
  * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
@@ -92,7 +92,7 @@ void DoGifPaging(void);
 long long items_page_draw(void)
 {
     SetupGifPaging(0LL);
-    resident_item_screen_draw();
+    ui_draw_item_screen();
     DoGifPaging();
     return 0LL;
 }
@@ -127,13 +127,13 @@ void menu_draw_text_highlight_frame(int textWidth, char *color)
 {
     int centerX, halfWidth, right, left;
     halfWidth = textWidth / 2 + 5;
-    centerX = F750245c6_D_001A7340 / 2;
+    centerX = g_screen_width / 2;
     left = centerX - halfWidth;
     right = centerX + halfWidth;
-    F750245c6_FUN_0028FC48(left - 2, 312, right + 4, 314, color, 0);
-    F750245c6_FUN_0028FC48(left - 2, 333, right + 4, 335, color, 0);
-    F750245c6_FUN_0028FC48(left - 2, 313, left, 334, color, 0);
-    F750245c6_FUN_0028FC48(right + 2, 313, right + 4, 334, color, 0);
+    AppendScreenRectPacket(left - 2, 312, right + 4, 314, color, 0);
+    AppendScreenRectPacket(left - 2, 333, right + 4, 335, color, 0);
+    AppendScreenRectPacket(left - 2, 313, left, 334, color, 0);
+    AppendScreenRectPacket(right + 2, 313, right + 4, 334, color, 0);
 }
 
 /* Gives the object its text-list pointer when the menu list exists. */
@@ -236,14 +236,14 @@ int first_person_page_update(void)
 
 /* Passes the current pad buttons to the menu update helper. */
 int help_log_page_update(void) {
-    resident_help_log_screen_update(g_pad_state.pressed_unmasked);
+    ui_update_help_log_screen(g_pad_state.pressed_unmasked);
     return 0;
 }
 
 /* Draws a menu screen through the shared screen-drawing helper and reports that nothing was chosen. */
 int help_log_page_draw(void) {
     SetupGifPaging(0);
-    resident_help_log_screen_draw();
+    ui_draw_help_log_screen();
     DoGifPaging();
     return 0;
 }
@@ -258,6 +258,6 @@ int controls_page_update(void) {
     if (flags & 0x900)
         result = 1;
     else
-        resident_controls_screen_update(flags);
+        ui_update_controls_screen(flags);
     return result;
 }

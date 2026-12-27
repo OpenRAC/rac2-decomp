@@ -1,5 +1,5 @@
 #include "names.h"
-/* update_lock_on_weapon_l03_pal, the PAL copy of UpdateLockOnWeapon: the same C, where rename-macro hero_l03_set_move_state becomes hero_l03_set_move_state_pal; rename start_equipped_item_animation becomes start_equipped_item_animation_pal; rename weapon_spawn_muzzle_burst becomes weapon_spawn_muzzle_burst_pal; rename SpawnAimedProjectile becomes aimed_projectile_spawn_pal; rename cancel_hero_item_animation becomes cancel_hero_item_animation_pal; rename hero_l00_set_move_state becomes hero_l03_set_move_state_pal. */
+/* update_lock_on_weapon_l03_pal, the PAL copy of UpdateLockOnWeapon: the same C, where rename-macro hero_set_move_state_l03 becomes hero_set_move_state_l03_pal; rename start_equipped_item_animation becomes start_equipped_item_animation_pal; rename weapon_spawn_muzzle_burst becomes weapon_spawn_muzzle_burst_pal; rename SpawnAimedProjectile becomes aimed_projectile_spawn_pal; rename cancel_hero_item_animation becomes cancel_hero_item_animation_pal; rename hero_set_move_state_l00 becomes hero_set_move_state_l03_pal. */
 /* update_lock_on_weapon_l03_pal (UpdateLockOnWeapon): gathers the mobys in a cone ahead of the weapon, marks
  * each one, fires a shot at the target with a cooldown from the weapon table and sets a muzzle
  * light. It needs its own unit for -frac2-zero-ti-por and -frac2-hazard-labels.
@@ -27,6 +27,7 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "structs/moby_blocks.h"
+#include "game/system.h"
 #include "globals/charge_aim_config.h"
 
 typedef struct {
@@ -38,7 +39,7 @@ typedef struct {
     s16 timer;
     int unknown20;
     int sound;
-} Vars;
+} LockOnWeaponVars;
 
 typedef float Vec[4] __attribute__((aligned(16)));
 
@@ -52,13 +53,12 @@ extern PointLight g_point_lights_l00[];
 extern u8 g_lock_on_weapon_rumble_waves[];
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
 
-extern int hero_l03_set_move_state_pal(int, int);
+extern int hero_set_move_state_l03_pal(int, int);
 extern Moby *SelectBestTargetInCone(void *, void *, float, float, void *, void *, int, int, float, float, float, int, void *);
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
 extern void start_equipped_item_animation_pal(void);
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void weapon_spawn_muzzle_burst_pal(void *);
-extern char *pair_choose_owner_for_key(void *, void *, int, int *, int);
 extern Moby *aimed_projectile_spawn_pal(void *, void *, void *, void *, float, float, float, float);
 extern void cancel_hero_item_animation_pal(void);
 
@@ -70,7 +70,7 @@ static __inline__ void MarkTarget(void *moby, float alpha, unsigned int color, v
 /* Updates the lock-on weapon moby: gathers the mobys in a cone ahead of it, marks them, fires a shot at the target with a cooldown from the weapon table and sets a muzzle light. (PAL) */
 void update_lock_on_weapon_l03_pal(Moby *moby)
 {
-    Vars *vars = moby->pvars;
+    LockOnWeaponVars *vars = moby->pvars;
     Vec4 direction, origin, aim;
     Moby *list[32];
     int count;
@@ -90,7 +90,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
     }
     fast_dec_float_timer(vars);
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l03_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        hero_set_move_state_l03_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     ready = 1;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         if (fast_dec_word_timer(&g_hero.weapon_cooldown) == 0)
@@ -273,7 +273,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
         FastVecScale(offset, &g_hero.moby->rot_rows[2], 0.3f);
         FastVecAdd(spot, spot, offset);
         if (vars->light == -1) {
-            vars->light = part_l00_alloc_effect_slot_2(spot, 8.0f, 0.0f, red, green, blue);
+            vars->light = part_alloc_effect_slot_2_l00(spot, 8.0f, 0.0f, red, green, blue);
         } else {
             PointLight *light = &g_point_lights_l00[vars->light];
 

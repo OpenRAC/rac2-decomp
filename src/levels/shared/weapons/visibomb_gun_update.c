@@ -12,12 +12,12 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "structs/usage_stat.h"
+#include "game/weapons.h"
 extern UsageStat g_statistics_table[];
 extern int g_current_game_mode_l00[] __attribute__((sda)), g_requested_game_mode_l00[] __attribute__((sda));
 extern u32 g_frame_counter MACRO_ADDR;
 extern u32 g_current_map_index[] __attribute__((sda));
 extern CameraSystem g_camera_l00;
-extern char *visibomb_create_missile(char *, char *, float, float);
 /* Starts the tether when the shared input and movement gates permit it. */
 /* Per-frame update of the Visibomb Gun moby. */
 void visibomb_gun_update(Moby *actor) {
@@ -30,11 +30,11 @@ void visibomb_gun_update(Moby *actor) {
     state = actor->pvars;
     ready = 1;
     fast_dec_word_timer(state);
-    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) ready = 0; }
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) ready = 0; }
     else g_hero.weapon_cooldown = 40;
     if (g_current_game_mode_l00[0] || g_requested_game_mode_l00[0] != -2 || !(g_pad_state.pressed & g_hero.items[0].button_mask) || state->fire_delay || state->missile || g_hero.item_use_locked) goto finish;
     if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode == HERO_MODE_JUMP || g_hero.state.control_mode == HERO_MODE_GLIDE || g_hero.state.control_mode == HERO_MODE_ATTACK || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GRAPPLE_SWING || g_hero.state.control_mode == HERO_MODE_NO_CONTROL || g_hero.state.control_mode == HERO_MODE_PUSHBACK || g_hero.state.control_mode == HERO_MODE_THRUSTER_SLAM || g_hero.state.control_mode >= 13 || g_hero.state.current == HERO_STATE_STAND_STILL || g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE) goto finish;
-    if (((char *)g_camera_l00.current && *(short *)((char *)g_camera_l00.current + 0x86) == 5) || !g_hero.grounded_frames || g_hero.items[0].ready_frames < 23) goto finish;
+    if (((char *)g_camera_l00.current && g_camera_l00.current->id == 5) || !g_hero.grounded_frames || g_hero.items[0].ready_frames < 23) goto finish;
     if (g_hero.ground_moby && (g_hero.ground_moby->oclass == MOBY_CLASS_TELEPORTER_3 || g_hero.ground_moby->oclass == MOBY_CLASS_TELEPORTER) && ready) goto finish;
     if (weapon_spend_ammo(-1, 1)) {
         pitch = 0.0f;

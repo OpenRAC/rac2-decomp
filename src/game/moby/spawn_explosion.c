@@ -8,8 +8,8 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
-extern void EmitExplosionParticles(char *, void *, void *, float);
 /* The camera: its position at 0x140 and the shake fields part_emit_blast_and_shake also sets. */
 extern CameraSystem g_camera;
 

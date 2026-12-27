@@ -13,20 +13,20 @@ extern Particle *SpawnSpinningSparkParticle(float, float, float, float,
                                     void *, int, void *, int, int);
 
 /* Spawns a spinning spark particle at a joint of the Gorn ship, thrown away from the hero. (PAL: 50 Hz speeds and lifetimes) */
-void gorn_part_spawn_puff_pal(Moby *object, int joint, int spread_mode, float radius) {
+void gorn_part_spawn_puff_pal(Moby *object, int joint_index, int joint, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
     Particle *particle;
     unsigned char *data;
     int one = 1;
 
-    moby_transform_joint_to_world(object, joint, initial);
+    moby_transform_joint_to_world(object, joint_index, initial);
     heading = fast_arc_tan(g_camera_l15.pos[0] - object->position[0],
                             g_camera_l15.pos[1] - object->position[1]);
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);
-    if (spread_mode != 0) {
+    if (joint != 0) {
         speed = math_random_float_range(radius * PAL_SPEED(PER_SEC(1)), radius * 2 * PAL_SPEED(PER_SEC(1)));
         tilt = math_random_signed_float_range(0, DEG(80));
     } else {

@@ -7,7 +7,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-extern MobList ref_L13_00306F38_00;
+extern MobList g_scene_playback_state;
 extern int g_current_map_index __attribute__((sda));
 
 /* Sets up the level's objects each load: shows some, runs setup on others, and prepares two special ones. (USA v2.00) */
@@ -15,8 +15,8 @@ void boldan_init_level_objects_us2(void) {
     int i;
 
     anim_start_startup_animations();
-    for (i = 0; i < ref_L13_00306F38_00.count; i++) {
-        Moby *mob = ref_L13_00306F38_00.mobs[i];
+    for (i = 0; i < g_scene_playback_state.count; i++) {
+        Moby *mob = g_scene_playback_state.mobs[i];
 
         if (mob != 0 && mob->oclass == 0xE29)
             mob->flags |= 0x800;
@@ -30,14 +30,14 @@ void boldan_init_level_objects_us2(void) {
         }
     }
     if (g_current_map_index == LEVEL_BOLDAN) {
-        switch (ref_L13_00306F38_00.mode) {
+        switch (g_scene_playback_state.mode) {
         case 0:
-            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x1A0))->parts_left = 7;
-            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x1A4))->parts_left = 7;
+            (*(Moby **)((char *)&g_scene_playback_state + 0x1A0))->parts_left = 7;
+            (*(Moby **)((char *)&g_scene_playback_state + 0x1A4))->parts_left = 7;
             break;
         case 1:
-            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x19C))->parts_left = 7;
-            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x1A0))->parts_left = 7;
+            (*(Moby **)((char *)&g_scene_playback_state + 0x19C))->parts_left = 7;
+            (*(Moby **)((char *)&g_scene_playback_state + 0x1A0))->parts_left = 7;
             break;
         }
     }

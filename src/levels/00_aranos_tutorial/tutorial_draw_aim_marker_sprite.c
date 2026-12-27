@@ -251,7 +251,7 @@ void part_spawn_three_bursts(unsigned char *moby)
     }
 }
 
-extern CheckpointState g_level_l00_checkpoint;
+extern CheckpointState g_level_checkpoint_l00;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_current_game_mode_l00 __attribute__((sda));
@@ -275,7 +275,7 @@ void aranos_controller_update(Moby *object)
         vars->second_part_2 = 0;
         object->update_dist = 255;
         object->state = 1;
-        if (!g_level_l00_checkpoint.mobys.gone[(short)(u16)object->uid]) {
+        if (!g_level_checkpoint_l00.mobys.gone[(short)(u16)object->uid]) {
             int count_byte = g_moby_nibble_table[((short)(u16)object->uid >> 1) + (g_current_map_index << 10)];
             /* One 3-bit count per nibble; the low bit of the number picks the nibble. */
             if (!(((u16)object->uid & 1) ? (count_byte >> 4) & 7 : count_byte & 7)) {

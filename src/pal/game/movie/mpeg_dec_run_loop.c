@@ -1,17 +1,14 @@
 #include "common.h"
 #include "game/ui.h"
 #include "structs/movie.h"
-
+#include "game/movie.h"
 
 /* mpeg_vibuf_align_pending_bytes : rounds a field to a multiple of 2048 under a semaphore */
 
-
 /* mpeg_vibuf_get_queued_bytes : waits, then combines two fields shifted by 11 */
-
 
 /* a % b as a helper: once inlined, its zero-divisor check is tested against $0 */
 static inline int ring_mod(int a, int b) { return a % b; }
-
 
 /* viBufModifyPts : walks the transfer ring, trimming one message out of the slots */
 /* Calls an engine helper and returns 1. */
@@ -27,7 +24,6 @@ extern char *g_movie_player_state[] __attribute__((sda));
    12-byte body), asks the object for the two memory ranges it holds, and moves them into
    the packet.  The two addresses are turned into 32-bit engine addresses. */
 
-
 extern int mpeg_dec_run_loop_pal(void *);
 extern void STUB_printf();
 extern char g_str_mpeg_dec_loop_message[];
@@ -35,7 +31,6 @@ extern char g_str_mpeg_dec_loop_debug[];
 extern int mpeg_read_indirect_word(void *);
 extern void sceMpegReset(void *);
 extern int mpeg_set_output_buffer(void *, void *, int);
-extern void *mpeg_vobuf_get_next_frame(char *);
 extern void mpeg_build_frame_packet_pal(void *, void *, int, int, int);
 
 /* Main video decode loop: waits for a free output frame, decodes into it, and passes it on until stopped. */

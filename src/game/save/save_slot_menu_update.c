@@ -28,8 +28,6 @@ extern SaveClock g_cd_clock_buffer;
 extern int g_save_slot_cursor;
 extern char g_page_title_save[];
 extern char g_page_save[];
-extern void save_start_to_slot(int, int);
-extern void menu_set_confirm_pending(void);
 
 /* Handles the save-game slot menu: moves the cursor over the four slots, asks before overwriting a used slot, and updates the slot summary after a save finishes. */
 int save_slot_menu_update(SaveMenu *menu)

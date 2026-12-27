@@ -17,26 +17,26 @@ extern s32 g_hit_burst_piece_table_a __attribute__((sda));
 
 /* Sets the object's stage up: the first stage asks the level's own spawner for a child and
    gives up its handle, the second one only releases the handle. */
-void hit_l17_burst_update_pal(Moby *obj)
+void hit_burst_update_l17_pal(Moby *moby)
 {
-    u8 stage = obj->state;
+    u8 stage = moby->state;
 
     switch (stage) {
     case 0:
-        moby_set_state(obj, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(obj, 0x4010001, 0) != 0) {
-            moby_set_state(obj, 2, -1);
-            obj->hit_slot = 0xFF;
+        if (moby_get_hit(moby, 0x4010001, 0) != 0) {
+            moby_set_state(moby, 2, -1);
+            moby->hit_slot = 0xFF;
         }
         break;
     case 2:
-        part_explode_object_into_pieces(obj, &g_hit_burst_piece_table_c, &g_hit_burst_piece_table_b, &g_hit_burst_piece_table_a,
+        part_explode_object_into_pieces(moby, &g_hit_burst_piece_table_c, &g_hit_burst_piece_table_b, &g_hit_burst_piece_table_a,
                           0xFFFF, 0, g_hit_burst_piece_param, 0, 0xFFFF, 0xFF, 0);
-        SpawnExplosion((int)obj->position, 0, 12, 10, 10, 10, 0, 0,
-                      obj->scale * 10.0f, 20.0f, 1, 0, 0, 0);
-        DeleteMoby(obj);
+        SpawnExplosion((int)moby->position, 0, 12, 10, 10, 10, 0, 0,
+                      moby->scale * 10.0f, 20.0f, 1, 0, 0, 0);
+        DeleteMoby(moby);
         break;
     }
 }
@@ -44,9 +44,9 @@ void hit_l17_burst_update_pal(Moby *obj)
 extern Moby *g_moby_pool_start_l17;
 
 /* Steers toward the linked object and maintains its movement sound. */
-void follower_l17_update_pal(Moby *obj)
+void follower_update_l17_pal(Moby *obj)
 {
-    float stage[4] __attribute__((aligned(16)));
+    float velocity[4] __attribute__((aligned(16)));
     float target[4] __attribute__((aligned(16)));
     float dir[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
@@ -58,10 +58,10 @@ void follower_l17_update_pal(Moby *obj)
     }
     state->ride.flags |= 4;
     state->info.unk_1E |= 8;
-    stage[0] = FastCos(obj->rot[2]) * (0.080000006f);
-    stage[1] = FastSin(obj->rot[2]) * (0.080000006f);
-    stage[2] = 0;
-    moby_ride_from_poses(&state->ride, stage, obj->rot, obj->rot);
+    velocity[0] = FastCos(obj->rot[2]) * (0.080000006f);
+    velocity[1] = FastSin(obj->rot[2]) * (0.080000006f);
+    velocity[2] = 0;
+    moby_ride_from_poses(&state->ride, velocity, obj->rot, obj->rot);
 
     if (state->linked_moby == -1 ||
         !moby_get_ride(&g_moby_pool_start_l17[state->linked_moby])) {
@@ -77,10 +77,10 @@ void follower_l17_update_pal(Moby *obj)
         dir[2] = 0;
         state->step = FastVecDot(target, dir);
     }
-    stage[0] = FastCos(obj->rot[2]) * state->step;
-    stage[1] = FastSin(obj->rot[2]) * state->step;
-    stage[2] = 0;
-    moby_ride_from_poses(&state->ride, stage, obj->rot, obj->rot);
+    velocity[0] = FastCos(obj->rot[2]) * state->step;
+    velocity[1] = FastSin(obj->rot[2]) * state->step;
+    velocity[2] = 0;
+    moby_ride_from_poses(&state->ride, velocity, obj->rot, obj->rot);
     obj->anim_speed = state->step * PAL_TO_USA_SPEED(14.999999f);
 
     if (math_fabs(obj->anim_speed) < 0.1f) {

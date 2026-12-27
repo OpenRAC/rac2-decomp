@@ -130,8 +130,8 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
         }
         break;
     case 3: {
-        u8 *fade_target=g_moby_pool_start_l16[0][state->object_index];
-        if ((*(u16 *)(fade_target+0x34)&1)) {
+        u8 *fadeTarget=g_moby_pool_start_l16[0][state->object_index];
+        if ((*(u16 *)(fadeTarget+0x34)&1)) {
             if (object->alpha) {
                 object->collision=0;
                 if (object->alpha>3) object->alpha-=4;
@@ -139,7 +139,7 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
                 break;
             }
         }
-        if (((*(u16 *)(fade_target+0x34)^1)&1)) {
+        if (((*(u16 *)(fadeTarget+0x34)^1)&1)) {
             if (object->alpha<124) object->alpha+=4;
             else {
                 object->alpha=128;

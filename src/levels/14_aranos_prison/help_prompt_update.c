@@ -32,6 +32,7 @@
 #include "game/ui.h"
 #include "globals/billboard_matrix.h"
 #include "structs/hero.h"
+#include "game/collision.h"
 #include "globals/screen_adjust_offsets.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -68,7 +69,6 @@ extern Vec4 g_zero_vector_l14 __attribute__((sda));
 /* The same entity-base pointer is read both absolutely and through $gp. */
 extern Moby *g_moby_l14_pool_gp SDATA(D_L14_001B259C);
 extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
-extern int coll_test_point(void *, int, void *, float);
 
 extern BillboardMatrix g_billboard_matrix;
 
@@ -76,8 +76,6 @@ extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, floa
 extern void enemy_attach_turn_child_parts(float, void *, void *, int, void *);
 
 extern CollisionHit g_collision_hit_l14;
-
-extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 
 typedef struct {
     int zone[4];
@@ -98,7 +96,6 @@ extern int g_current_game_mode_l14 __attribute__((sda));
 extern short g_weapon_wheel_slot_six_l14[] __attribute__((sda));
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern void gfx_run_screen_update_steps(int);
 
 /* True once the gadget in slot 10 has been upgraded. */
 static inline int prisonGadgetUpgraded(void)
@@ -239,7 +236,6 @@ void path_compute_probe_direction(char *self, char *out_dir, int keep_direction)
 }
 
 extern Moby *g_moby_pool_start_l14 __attribute__((sda));
-extern void route_init_pool_record(void *);
 
 typedef struct {
     int id;
@@ -307,7 +303,7 @@ extern void func_423B30();
 extern void func_423BD8();
 
 /* Sets the actor up on its first frame, then updates it and its animations every frame. */
-void space_l14_tourist_update(Moby *self)
+void space_tourist_update_l14(Moby *self)
 {
     if (self->state == 0) {
         actor_init(self);
@@ -376,7 +372,7 @@ typedef struct {
 } PrisonLiftEntity;
 
 extern Cuboid *g_cuboids_l14 __attribute__((sda));
-extern int g_lift_l14_scene_flag;
+extern int g_lift_scene_flag_l14;
 extern char g_lift_module_handler_arg[];
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
@@ -389,7 +385,6 @@ extern unsigned char g_help_unlocked_flags[] __attribute__((sda));
 extern u8 g_lift_scene_flag;
 
 extern void moby_activate_group_entities(void *);
-extern int level_l00_call_module_handler_with_arg_10(int, int);
 extern void part_update_slot_triggered_record(void *);
 extern int guard_is_defeated(void *);
 extern int lift_is_moving(void *);
@@ -438,7 +433,7 @@ void lift_scene_update(Moby *moby) {
                 moby_set_state(moby, 4, -1);
             } else if (g_moby_group_flags[state->text54 + g_current_map_index * 16] & 0x80) {
                 moby_set_state(moby, 3, -1);
-            } else if (g_lift_l14_scene_flag != 0) {
+            } else if (g_lift_scene_flag_l14 != 0) {
                 moby_set_state(moby, 1, -1);
             } else {
                 moby_set_state(moby, 2, -1);
@@ -447,7 +442,7 @@ void lift_scene_update(Moby *moby) {
         break;
     case 1:
         if (IsPointInCuboid(g_hero.motion.pos, state->enter_trigger)) {
-            level_l00_call_module_handler_with_arg_10((int)g_lift_module_handler_arg, 1);
+            ui_show_help_long_l00((int)g_lift_module_handler_arg, 1);
             g_notice_style_l14 = 2;
             g_notice_owner_l14 = 8;
             if (g_pad_state.pressed & PAD_TRIANGLE)
@@ -515,7 +510,7 @@ void lift_scene_update(Moby *moby) {
             DeleteMoby(lift);
             beam = &g_moby_pool_start_l14[state->beam];
             beam->flags = (beam->flags & ~0x41) | 0x1000;
-            beam->collision = *(int *)((char *)beam->pclass + 0x10);
+            beam->collision = beam->pclass->collision;
             qcopy(&pos, g_cuboids_l14[state->gate_camera].position);
             if (g_hero.vehicle_mode == HERO_AS_CLANK)
                 hero_reset_carried_objects(0);
@@ -541,7 +536,7 @@ void lift_scene_update(Moby *moby) {
         if (flag_set_first_pending(moby)) {
             state->wait_timer = state->fade_length;
             state->fade_timer = state->fade_length * 2;
-            hero_l00_set_move_state(HERO_STATE_STAND_STILL, 1);
+            hero_set_move_state_l00(HERO_STATE_STAND_STILL, 1);
         }
         if (fast_dec_word_timer(&state->wait_timer))
             moby_set_state(moby, state->next_state, -1);
@@ -653,7 +648,7 @@ void hud_init_display_width_value(Moby *self)
     moby_set_state(self, 1, -1);
 }
 
-/* Per-object state of the sliding gate (sliding_l14_gate_update). */
+/* Per-object state of the sliding gate (sliding_gate_update_l14). */
 typedef struct {
     int linked[4];
     int f10;
@@ -690,7 +685,7 @@ typedef struct {
 
 /* Gate logic: opens when the player nears, is hit open by linked objects, and
    hands off to the next object when it slides clear. */
-void sliding_l14_gate_update(PrisonEntity *self)
+void sliding_gate_update_l14(PrisonEntity *self)
 {
     float work_vec[4] __attribute__((aligned(16)));
     float front[4] __attribute__((aligned(16)));

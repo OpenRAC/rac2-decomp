@@ -8,6 +8,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
 
 /* The moby fields SelectCurrentOrPreferredTarget reads. */
 
@@ -22,7 +24,6 @@ typedef struct {
 } TargetVars;
 
 /* The hero fields SelectCurrentOrPreferredTarget reads. */
-
 extern Moby *SelectBestTargetInCone(void *origin, void *direction, float angle0, float angle1, int *count, Moby **candidates, int capacity, int, float range, float angle2, float angle3, int, void *config);
 
 extern Moby *D_L06_001B2820_1 __attribute__((sda));
@@ -50,8 +51,6 @@ typedef struct NODE {
 } NODE;
 
 extern Vec2f g_helper_hit_position;
-
-extern void part_draw_spinning_billboard_pair(float, void *, void *, void *);
 
 extern float g_pair_game_wrap_half_width __attribute__((sda));
 

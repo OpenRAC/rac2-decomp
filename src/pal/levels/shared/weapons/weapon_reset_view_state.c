@@ -25,7 +25,7 @@ typedef struct {
     short hDA;                    /* 0xDA */
     float fDC, fE0, fE4, fE8;     /* 0xDC */
     unsigned short hEC;           /* 0xEC */
-} View;
+} WeaponViewStateView;
 
 typedef struct {
     char pad0[0x2C];
@@ -37,7 +37,7 @@ typedef struct {
     float f48, f4C;               /* 0x48 */
     float v50[1];                 /* 0x50 */
     float f54, f58;               /* 0x54 */
-} Motion;
+} WeaponViewStateMotion;
 
 typedef struct {
     char pad0[0x10];
@@ -69,25 +69,25 @@ typedef struct {
     char pad12[0x20 - 0x12];
     Recoil recoil;                /* 0x20 */
     char pad5C[0x60 - 0x5C];
-    View view;                    /* 0x60 */
+    WeaponViewStateView view;                    /* 0x60 */
     char pad150[0x160 - 0x150];
-    Motion motion;                /* 0x160 */
+    WeaponViewStateMotion motion;                /* 0x160 */
     char pad1BC[0x1C0 - 0x1BC];
     Temp temp;                    /* 0x1C0 */
     char pad1E8[0x1F0 - 0x1E8];
     Aim aim;                      /* 0x1F0 */
     char pad240[0x240 - 0x240];
     Sway sway;                    /* 0x240 */
-} State;
+} WeaponViewState;
 
 /* The object: only its state pointer is used here. */
 typedef struct {
     char pad0[0x70];
-    State *state;                 /* 0x70 */
+    WeaponViewState *state;                 /* 0x70 */
 } StateOwner;
 
 extern float g_cam_rotation_param;
-extern State *g_weapon_view_state __attribute__((nosda));
+extern WeaponViewState *g_weapon_view_state __attribute__((nosda));
 extern float g_weapon_view_reset_param_a __attribute__((sda)), g_weapon_view_reset_param_b __attribute__((sda));
 extern float g_camera_default_view_x __attribute__((sda)), g_camera_default_view_y __attribute__((sda));
 extern int g_camera_default_angle_short __attribute__((sda));
@@ -101,10 +101,10 @@ extern float g_camera_default_plane_param __attribute__((sda));
    then restores the view, aim and sway defaults from the level tuning values. */
 void weapon_reset_view_state_pal(StateOwner *object)
 {
-    State *state;
-    float view_default_x, view_default_y, aim0, aim1, aim2;
-    Motion *motion, *defaults;
-    View *view, *default_view;
+    WeaponViewState *state;
+    float viewDefaultX, viewDefaultY, aim0, aim1, aim2;
+    WeaponViewStateMotion *motion, *defaults;
+    WeaponViewStateView *view, *defaultView;
     Recoil *recoil;
     char *temporary;
     Aim *aim;
@@ -120,7 +120,7 @@ void weapon_reset_view_state_pal(StateOwner *object)
     motion = &state->motion;
     view = &state->view;
     defaults = &g_weapon_view_state->motion;
-    default_view = &g_weapon_view_state->view;
+    defaultView = &g_weapon_view_state->view;
     if (motion->h3C)
         motion->f2C = math_step_spring_damper_clamped(motion->v44, motion->f2C, motion->f40, motion->f48,
                                     g_weapon_view_reset_param_a, *(float *)(temporary + 0x1C));
@@ -136,7 +136,7 @@ void weapon_reset_view_state_pal(StateOwner *object)
     if (view->hDA)
         view->fB0 = math_step_spring_damper_clamped(view->vBC, view->fB0, view->fB4, view->fB8, 0.2f, 0.0f);
     else
-        view->fB0 = math_step_spring_damper_clamped(view->vBC, view->fB0, default_view->fB0, view->fB8,
+        view->fB0 = math_step_spring_damper_clamped(view->vBC, view->fB0, defaultView->fB0, view->fB8,
                                   0.2f, 0.0f);
     motion->h3C = 0;
     motion->h3E = 0;
@@ -159,11 +159,11 @@ void weapon_reset_view_state_pal(StateOwner *object)
                       recoil->f34, recoil->f38, 1.0f);
     recoil->f2C = 0.0f;
 
-    view_default_x = g_camera_default_view_x;
-    view_default_y = g_camera_default_view_y;
+    viewDefaultX = g_camera_default_view_x;
+    viewDefaultY = g_camera_default_view_y;
     view->bD6 = 0;
-    view->fDC = view_default_x;
-    view->fE4 = view_default_y;
+    view->fDC = viewDefaultX;
+    view->fE4 = viewDefaultY;
     view->fE0 = 0.2f;
     view->fE8 = 0.2f;
     view->hEC = PAL_FRAMES(g_camera_default_angle_short);

@@ -6,14 +6,12 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/particles.h"
 
 typedef float AlignedVec4[4] __attribute__((aligned(16)));
 
 extern s16 g_effect_object_id MACRO_ADDR;
 extern s32 g_menu_choice_table[] MACRO_ADDR;
-
-extern void shop_setup_preview_object(void);
-extern Moby *part_init_shared_effect_object(s32 oclass, s32 seq);
 
 /* Puts the shared preview moby in the place of a moby, as the item that is chosen now. What the class of a weapon needs
    is loaded first, and the hero's entries for it are cleared. */

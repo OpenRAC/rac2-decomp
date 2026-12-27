@@ -9,34 +9,35 @@
 #include "pvars/snivelak_aiming_and_debris.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/hit_info.h"
 
 extern void snivelak_sync_child(u8 *);
 
 /* Updates the boss turret each frame: animates it and shoots at the hero when he is lined up (PAL). */
-void boss_turret_update_pal(Moby *moby)
+void boss_turret_update_pal(Moby *arg)
 {
     float delta[4];
     float pos[4];
-    u8 query[0x30];
+    HitInfo query;
     SnivelakAimingAndDebrisVars *state;
     Hero *hero;
-    state = moby->pvars;
+    state = arg->pvars;
     fast_dec_word_timer(&state->call_delay);
-    if (moby->state_time < 0xFFFF) ++moby->state_time;
-    snivelak_sync_child(moby);
-    if (!state->joint7_part.attached) AttachManipulator(moby, 7, &state->joint7_part);
+    if (arg->state_time < 0xFFFF) ++arg->state_time;
+    snivelak_sync_child(arg);
+    if (!state->joint7_part.attached) AttachManipulator(arg, 7, &state->joint7_part);
     build_axis_rotation_quaternion(state->joint7_part.quat.f, 2, state->part_heading);
     state->part_heading = fast_subtract_rotations(state->part_heading, PAL_SPEED(DEG_PER_SEC(1430)));
     if (state->third_part_lost) {
-        make_hit_descriptor(query, moby, 1, moby->rot_rows[2], 10.0f);
-        *(u16 *)(query + 0x1A) = (u16)moby->oclass;
-        vec_copy(pos, moby->position);
+        make_hit_descriptor(&query, arg, 1, arg->rot_rows[2], 10.0f);
+        query.source_class = (u16)arg->oclass;
+        vec_copy(pos, arg->position);
         pos[2] += 3.5f;
-        vec_scale_to_length(delta, moby->rot_rows, -1.3f);
+        vec_scale_to_length(delta, arg->rot_rows, -1.3f);
         FastVecAdd(pos, delta, pos);
         hero = (unsigned char *)&g_hero;
         if (math_fabs(hero->motion.pos[2] - pos[2]) < 0.1f &&
             vec_distance_xy(pos, &hero->motion) < 9.1f)
-            QueueMobyImpact(((s32)hero->moby), query);
+            QueueMobyImpact(((s32)hero->moby), &query);
     }
 }

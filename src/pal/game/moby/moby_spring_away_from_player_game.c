@@ -13,7 +13,7 @@ typedef struct MobySpringAwayFromPlayerGameVars {
     /* 0x4C */ f32 speed;
 } MobySpringAwayFromPlayerGameVars;
 
-extern char ref_0030E8A8_00[];
+extern char g_coll_hit_position[];
 
 extern void moby_get_facing_direction(char *, float *);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
@@ -54,7 +54,7 @@ void moby_spring_away_from_player_game_pal(Moby *obj)
     FastVecScale(probe_above, facing, 0.5f);
     FastVecAdd(probe_above, obj->position, probe_above);
     if (CollLine(probe_above, probe_below, 2, 0, 0)) {
-        qcopy(ground_point, ref_0030E8A8_00);
+        qcopy(ground_point, g_coll_hit_position);
         mode = 0;
     } else {
         mode = 1;

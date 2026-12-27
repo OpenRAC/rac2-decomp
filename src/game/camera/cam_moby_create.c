@@ -9,7 +9,6 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 extern void cam_moby_init_tracking(void *, int, int, void *, void *, float, unsigned char);
-extern void moby_fade_out_update(void);
 
 /* Creates a camera object, inherits the parent's settings and initializes tracking. */
 Moby *cam_moby_create(Moby *parent, int mode, int type, int index,

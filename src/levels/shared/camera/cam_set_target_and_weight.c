@@ -4,9 +4,9 @@
 #include "structs/vector.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/camera.h"
 
 extern void clear_vector_xyz(char *p);
-extern void cam_update_angles_to_target(char *p);
 
 #define ORBIT_VALUES 5
 /* An orbit camera slot: a Camera whose type_data holds the view angles and the five orbit values. */

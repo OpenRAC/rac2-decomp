@@ -27,8 +27,8 @@ void homing_bomb_tick_fuse_pal(Moby *moby)
     }
     {
         Impact *id = moby_get_hit(moby, 0x10000, 0);
-        f32 fuse_angle = moby_update_aim_target_strength_pal(moby, (s32)id);
-        ApproachValue(&vars->info.health, 0.0f, fuse_angle);
+        f32 angle = moby_update_aim_target_strength_pal(moby, (s32)id);
+        ApproachValue(&vars->info.health, 0.0f, angle);
     }
     if (vars->info.health <= 0.0f)
         moby_set_state(moby, 3, -1);
@@ -40,25 +40,25 @@ extern float g_bomb_elapsed_param __attribute__((sda));
 
 /* The incoming second pointer is live at the first vector subtraction. */
 /* Steers the homing bomb toward the target point: eases its speed and turns it flat toward the target (PAL: 50 Hz timings). */
-void homing_bomb_move_to_target_pal(Moby *moby, float *target)
+void homing_bomb_move_to_target_pal(Moby *self, float *target)
 {
-    Vec4 offset, velocity, delta, angles, rotation_input;
+    Vec4 offset, velocity, delta, angles, rotationInput;
     float matrix[12] __attribute__((aligned(16)));
-    HomingBombVars *vars;
+    HomingBombVars *state;
     u8 *movement;
-    u8 *position = moby->position;
+    u8 *position = self->position;
     float rate, elapsed;
-    vars = moby->pvars;
+    state = self->pvars;
     FastVecSub(&offset, target, position);
     rate = g_bomb_rate * (0.00040000002f);
     elapsed = g_bomb_elapsed_param * (0.020000001f);
-    movement = (u8 *)vars + 0x50;
+    movement = (u8 *)state + 0x50;
     offset.f[2] = 0.0f;
-    math_step_value_toward_target(&moby->position[2], (float *)((u8 *)vars + 0x5C), vars->rest_yaw, rate, rate, elapsed);
+    math_step_value_toward_target(&self->position[2], (float *)((u8 *)state + 0x5C), state->rest_yaw, rate, rate, elapsed);
     vec_scale_to_length(&velocity, &offset, elapsed);
-    rotation_input.q = 0;
-    rotation_input.f[2] = vars->turn_speed;
-    angles.q = (VecQuad)rotation_input.q;
+    rotationInput.q = 0;
+    rotationInput.f[2] = state->turn_speed;
+    angles.q = (VecQuad)rotationInput.q;
     euler_rotation_basis(matrix, &angles);
     matrix_mul_vec3(&velocity, &velocity, matrix);
     FastVecSub(&delta, &velocity, movement);

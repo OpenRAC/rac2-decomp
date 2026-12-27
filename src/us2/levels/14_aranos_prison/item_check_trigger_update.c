@@ -29,33 +29,33 @@ extern int g_level_frame_count_l14;
 extern Cuboid *g_cuboids_l14;
 extern RequestQueue g_request_queue_l14;
 extern short **g_item_trigger_lists[];
-extern char g_str_l14_item_trigger_debug[];
+extern char g_str_item_trigger_debug_l14[];
 
 
 /* Item-check trigger (USA v2.00): when the hero enters its zone, it queues the linked item
    requests and launches them, then marks itself done and saves the game. */
-void item_check_trigger_update_us2(Moby *moby)
+void item_check_trigger_update_us2(Moby *trigger)
 {
-    ItemTriggerVars *vars = moby->pvars;
-    int notify, i, missing, fail;
+    ItemTriggerVars *vars = trigger->pvars;
+    int notify, index, missing, fail;
     int played;
 
-    switch (moby->state) {
+    switch (trigger->state) {
     case 0:
         if ((vars->item != -1 && g_map_visited_flags[vars->item] != 0)
-            || (moby->mission != 0xFF && (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80))) {
-            DeleteMoby(moby);
+            || (trigger->mission != 0xFF && (g_moby_group_flags[trigger->mission + g_current_map_index * 16] & 0x80))) {
+            DeleteMoby(trigger);
             break;
         }
-        moby_set_state(moby, 1, -1);
+        moby_set_state(trigger, 1, -1);
     case 1:
-        if (vars->is_on == 0 && flag_is_third_pending_set(moby) == 0 && moby->command == 0)
+        if (vars->is_on == 0 && flag_is_third_pending_set(trigger) == 0 && trigger->command == 0)
             break;
         vars->is_on = 1;
-        moby_set_state(moby, 2, -1);
+        moby_set_state(trigger, 2, -1);
     case 2:
         if (vars->is_on == 0) {
-            moby_set_state(moby, 1, -1);
+            moby_set_state(trigger, 1, -1);
             break;
         }
         if (g_hero.state.current == HERO_STATE_VISIBOMB)
@@ -69,17 +69,17 @@ void item_check_trigger_update_us2(Moby *moby)
         fail = 1;
         missing = 1;
         if (g_item_trigger_lists[g_current_map_index] != 0 && g_item_trigger_lists[g_current_map_index][vars->request_list] != 0) {
-            for (i = 0; g_item_trigger_lists[g_current_map_index][vars->request_list][i] != -1; i++) {
-                int e = g_item_trigger_lists[g_current_map_index][vars->request_list][i];
+            for (index = 0; g_item_trigger_lists[g_current_map_index][vars->request_list][index] != -1; index++) {
+                int item_id = g_item_trigger_lists[g_current_map_index][vars->request_list][index];
 
                 missing = 0;
                 if (vars->tail.b.repeats == 0) {
-                    int bit = 1 << (e & 0x1F);
-                    if (g_scene_played_bits[(unsigned int)e >> 2] & bit)
+                    int bit = 1 << (item_id & 0x1F);
+                    if (g_scene_played_bits[(unsigned int)item_id >> 2] & bit)
                         continue;
                 }
-                if (req_push_queue(&g_request_queue_l14, e) == 0 && i == 0) {
-                    STUB_printf(g_str_l14_item_trigger_debug, moby->oclass, moby->uid, g_current_map_index, vars->request_list, e);
+                if (req_push_queue(&g_request_queue_l14, item_id) == 0 && index == 0) {
+                    STUB_printf(g_str_item_trigger_debug_l14, trigger->oclass, trigger->uid, g_current_map_index, vars->request_list, item_id);
                     return;
                 }
                 fail = 0;
@@ -95,22 +95,22 @@ void item_check_trigger_update_us2(Moby *moby)
         } while (0);
         if (fail != 0) {
             vars->tail.b.has_request = 0;
-            moby_set_state(moby, 4, -1);
+            moby_set_state(trigger, 4, -1);
             break;
         }
         vars->tail.b.has_request = 1;
         req_launch_queued(&g_request_queue_l14);
         if (g_level_frame_count_l14 < 5 || (g_current_map_index == LEVEL_NOTAK && vars->request_list == 0))
             game_set_slowdown_factor();
-        moby_set_state(moby, 3, -1);
+        moby_set_state(trigger, 3, -1);
         break;
     case 3:
         if (game_is_either_mode_two() == 0) {
             if (vars->link != -1) {
-                Cuboid *o = &g_cuboids_l14[vars->link];
-                hero_reset_position_and_direction(o->position, o->rotation, 0, 1);
+                Cuboid *linked_entry = &g_cuboids_l14[vars->link];
+                hero_reset_position_and_direction(linked_entry->position, linked_entry->rotation, 0, 1);
             }
-            moby_set_state(moby, 4, -1);
+            moby_set_state(trigger, 4, -1);
         }
         if (g_current_map_index != LEVEL_ARANOS_TUTORIAL)
             break;
@@ -125,16 +125,16 @@ void item_check_trigger_update_us2(Moby *moby)
                 snd_play_indexed_us2(vars->item);
             notify = 1;
         }
-        if (moby->mission != 0xFF && !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)) {
-            moby_mark_table_entry_flagged(moby->mission);
+        if (trigger->mission != 0xFF && !(g_moby_group_flags[trigger->mission + g_current_map_index * 16] & 0x80)) {
+            moby_mark_table_entry_flagged(trigger->mission);
             notify = 1;
         }
         if (vars->count != 0 && (vars->tail.word & 0xFFFF0000)) {
             if (vars->link != -1) {
-                Cuboid *o = &g_cuboids_l14[vars->link];
-                level_capture_checkpoint_state(o->position, o->rotation);
+                Cuboid *linked_entry = &g_cuboids_l14[vars->link];
+                level_capture_checkpoint_state(linked_entry->position, linked_entry->rotation);
             } else
-                level_capture_checkpoint_state((moby->position), (moby->rot));
+                level_capture_checkpoint_state((trigger->position), (trigger->rot));
         }
         if (vars->tail.low != -1)
             data_set_small_value_and_refresh(vars->tail.low, 1);
@@ -149,14 +149,14 @@ void item_check_trigger_update_us2(Moby *moby)
                 snd_play_indexed_us2(vars->item);
             played = 1;
         }
-        if (moby->mission != 0xFF && !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)) {
-            moby_mark_table_entry_flagged(moby->mission);
+        if (trigger->mission != 0xFF && !(g_moby_group_flags[trigger->mission + g_current_map_index * 16] & 0x80)) {
+            moby_mark_table_entry_flagged(trigger->mission);
             played = 1;
         }
         if (vars->count > 0 && (vars->tail.word & 0xFFFF0000)) {
             if (vars->link != -1) {
-                Cuboid *o = &g_cuboids_l14[vars->link];
-                level_capture_checkpoint_state(o->position, o->rotation);
+                Cuboid *linked_entry = &g_cuboids_l14[vars->link];
+                level_capture_checkpoint_state(linked_entry->position, linked_entry->rotation);
             } else
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         }
@@ -164,7 +164,7 @@ void item_check_trigger_update_us2(Moby *moby)
             data_set_small_value_and_refresh(vars->tail.low, 1);
         else if ((played != 0 || vars->tail.b.has_request != 0) && vars->count != vars->tail.low)
             MemcardSave(0, -1);
-        DeleteMoby(moby);
+        DeleteMoby(trigger);
         break;
     }
 }

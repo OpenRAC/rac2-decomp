@@ -35,7 +35,7 @@ void arena_update_challenge_menu(Moby *object)
     int i, found;
     PadState *input;
     if (game_mode_get_last()==5) return;
-    if (g_hero.state.current!=HERO_STATE_STAND_STILL) hero_l00_set_move_state(HERO_STATE_STAND_STILL,1);
+    if (g_hero.state.current!=HERO_STATE_STAND_STILL) hero_set_move_state_l00(HERO_STATE_STAND_STILL,1);
     if (state->timer_11A==0) {
         if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->selected_challenge<13) {
             for (i=state->selected_challenge+1;i<14;i++) {

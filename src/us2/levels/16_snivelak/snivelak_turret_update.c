@@ -44,7 +44,7 @@ extern int subtitle_request_voice_line_us2(int, int);
 extern f32 math_approach_target_with_direction_mode(float *, float *, float, float, float, float, int);
 extern void turret_set_camera_matrices(char *), FireAlternatingMuzzleShot(char *), cam_update_turret_follow(char *), UpdateSnivelakSteering(char *), turret_reset_camera_state(char *), turret_explode_into_debris(char *);
 extern void hud_add_moby_marker(char *, unsigned, int, int, int, int, float, float, float);
-extern void AdjustPlayerHealth_us2(int), module_l00_call_handler_with_arg_4_us2(int);
+extern void AdjustPlayerHealth_us2(int), ui_show_meter_l00_us2(int);
 
 /* Updates the turret the player can climb into: waiting, being used, aiming, firing and being destroyed (USA v2.00 copy). */
 void snivelak_turret_update_us2(Moby *self) {
@@ -166,7 +166,7 @@ void snivelak_turret_update_us2(Moby *self) {
         } else {
             g_hero.invulnerable_frames = 60;
         }
-        module_l00_call_handler_with_arg_4_us2(360);
+        ui_show_meter_l00_us2(360);
     }
     self->hit_slot = 0xff;
 }

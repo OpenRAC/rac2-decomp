@@ -24,7 +24,7 @@ extern int g_spherical_world_l08;
 extern Vec4 g_zero_vector_l08 MACRO_ADDR;
 extern int g_tether_beam_cooldown_l08;
 extern short g_tether_slot_timers_l08[] MACRO_ADDR;
-extern short g_tether_l08_segment_fades[] MACRO_ADDR;
+extern short g_tether_segment_fades_l08[] MACRO_ADDR;
 extern short g_tether_reset_times_l08[] MACRO_ADDR;
 extern short g_tether_x_offsets_l08[] MACRO_ADDR;
 extern CameraSystem g_camera_l08;
@@ -37,7 +37,7 @@ extern float g_tether_chain_heights_l08[];
 extern Vec4 g_tether_chain_offsets_l08[];
 extern float g_tether_chain_mirror_heights_l08[];
 extern TetherBoltBefore g_tether_rope_headers[];
-extern TetherBolt g_tether_l08_rope_nodes[];
+extern TetherBolt g_tether_rope_nodes_l08[];
 
 extern float g_tether_reach_l08 __attribute__((sda));
 extern float g_tether_rope_slack_a __attribute__((sda));
@@ -65,7 +65,7 @@ extern int coll_process_hit(void *, int, char *, void *, float);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
 /* Updates the lock-on tether: a chain of twenty points hanging from the hero to up to two locked targets, with its glow spots and sparks (PAL). */
-void hero_l16_lock_on_tether_update_pal(Moby *self)
+void hero_lock_on_tether_update_l16_pal(Moby *self)
 {
     int locked = (&g_weapon_table_l08[g_item_slot_to_record[ITEM_TESLA_CLAW]])->level != 0;
     float reach = g_tether_reach_l08 * 0.05f;
@@ -478,33 +478,33 @@ void hero_l16_lock_on_tether_update_pal(Moby *self)
         }
         if (FastDecTimer(&g_tether_slot_timers_l08[k]) != 0) {
             g_tether_slot_timers_l08[k] = PAL_FRAMES(g_tether_reset_times_l08[k]);
-            g_tether_l08_segment_fades[k] = 0;
+            g_tether_segment_fades_l08[k] = 0;
             angle0 = math_random_signed_float_range(0.52359885f, 1.0471977f);
             angle1 = math_random_float_range(-1.0471977f, 0.17453295f);
             FastVecScale(s2B0, v60, ksize);
             math_apply_axis_rotation_to_quat(s2B0, s2B0, g_hero.basis[1], angle1);
             math_apply_axis_rotation_to_quat(s2B0, s2B0, g_hero.basis[2], angle0);
-            qcopy(g_tether_l08_rope_nodes[k].points, hb.q);
+            qcopy(g_tether_rope_nodes_l08[k].points, hb.q);
             ks = 1.0f;
-            FastVecAdd(&g_tether_l08_rope_nodes[k].points[1], hb.q, s2B0);
+            FastVecAdd(&g_tether_rope_nodes_l08[k].points[1], hb.q, s2B0);
             for (j1 = 2; j1 < 5; j1++) {
                 FastVecSub(hb.q + 4, &g_tether_rope_headers[k].points[j1 - 1], g_camera_l08.pos);
                 kf = math_random_float_range(0.17453295f, 0.9599312f) * ks;
                 ks = -ks;
                 math_apply_axis_rotation_to_quat(s2B0, s2B0, hb.q + 4, kf);
-                FastVecAdd(g_tether_l08_rope_nodes[k].points + j1, &g_tether_rope_headers[k].points[j1 - 1], s2B0);
+                FastVecAdd(g_tether_rope_nodes_l08[k].points + j1, &g_tether_rope_headers[k].points[j1 - 1], s2B0);
             }
         } else {
             for (j2 = 1; j2 < 5; j2++) {
                 q = tmp[j2];
-                FastVecSub(q, g_tether_l08_rope_nodes[k].points + j2, &g_tether_rope_headers[k].points[j2 - 1]);
+                FastVecSub(q, g_tether_rope_nodes_l08[k].points + j2, &g_tether_rope_headers[k].points[j2 - 1]);
                 q[0] = q[0] + math_random_signed_float_range(0.0f, 0.1f);
                 q[1] = q[1] + math_random_signed_float_range(0.0f, 0.1f);
                 q[2] = q[2] + math_random_signed_float_range(0.0f, 0.1f);
             }
-            qcopy(g_tether_l08_rope_nodes[k].points, hb.q);
+            qcopy(g_tether_rope_nodes_l08[k].points, hb.q);
             for (j2 = 1; j2 < 5; j2++)
-                FastVecAdd(g_tether_l08_rope_nodes[k].points + j2, &g_tether_rope_headers[k].points[j2 - 1], tmp[j2]);
+                FastVecAdd(g_tether_rope_nodes_l08[k].points + j2, &g_tether_rope_headers[k].points[j2 - 1], tmp[j2]);
             {
                 int x = g_tether_x_offsets_l08[k];
                 int y = g_tether_slot_timers_l08[k];
@@ -517,7 +517,7 @@ void hero_l16_lock_on_tether_update_pal(Moby *self)
             }
             {
                 fade = FloatToInt((1.0f - kf) * 32.0f);
-                g_tether_l08_segment_fades[k] = fade;
+                g_tether_segment_fades_l08[k] = fade;
             }
         }
     }

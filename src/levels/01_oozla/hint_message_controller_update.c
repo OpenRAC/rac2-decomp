@@ -96,7 +96,6 @@ extern HintFlags g_game_flag_table;
 extern u8 *g_cuboids_l01 __attribute__((sda)), *g_moby_pool_start_l01 __attribute__((sda));
 extern Moby *g_moby_list_head_l01 __attribute__((sda));
 extern u32 g_frame_counter MACRO_ADDR;
-extern s32 level_get_table_entry_short(s32);
 extern void subtitle_begin_close(void);
 /* Each frame: tests the hero's position against the cuboids listed in the moby's pvars (IsPointInCuboid)
    and, from those and the saved counters, starts the numbered messages and scene dialogues. */

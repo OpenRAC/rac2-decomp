@@ -15,47 +15,47 @@ extern f32 *arena_get_center_point(s32);
 /* Moves a Joba enemy around the arena: speeds its orbit angle up or down by its state, places
    it on the orbit circle around the arena centre and turns it to face along the orbit (PAL: 50
    Hz rates). */
-void joba_enemy_update_orbit_pal(u8 *moby) {
-    Moby *enemy = moby;
-    ArachnoidVars *vars = enemy->pvars;
-    f32 speed_limit, orbit_speed, trig_value;
-    switch (enemy->seq) {
+void joba_enemy_update_orbit_pal(u8 *moby_arg) {
+    Moby *moby = moby_arg;
+    ArachnoidVars *vars = moby->pvars;
+    f32 limit, orbit_speed, trig;
+    switch (moby->seq) {
     case 1:
         orbit_speed = vars->speed - g_joba_orbit_accel * PAL_ACCEL(DEG_PER_SEC_SQ(1));
-        speed_limit = g_joba_orbit_speed_limit * PAL_SPEED(DEG_PER_SEC(1));
+        limit = g_joba_orbit_speed_limit * PAL_SPEED(DEG_PER_SEC(1));
         vars->speed = orbit_speed;
-        if (orbit_speed > speed_limit) vars->speed = speed_limit;
-        else if (orbit_speed < -speed_limit) vars->speed = -speed_limit;
+        if (orbit_speed > limit) vars->speed = limit;
+        else if (orbit_speed < -limit) vars->speed = -limit;
         vars->orbit_angle = FastAddRotations(vars->orbit_angle, vars->speed);
         break;
     case 2:
         orbit_speed = vars->speed + g_joba_orbit_accel * PAL_ACCEL(DEG_PER_SEC_SQ(1));
-        speed_limit = g_joba_orbit_speed_limit * PAL_SPEED(DEG_PER_SEC(1));
+        limit = g_joba_orbit_speed_limit * PAL_SPEED(DEG_PER_SEC(1));
         vars->speed = orbit_speed;
-        if (orbit_speed > speed_limit) vars->speed = speed_limit;
-        else if (orbit_speed < -speed_limit) vars->speed = -speed_limit;
+        if (orbit_speed > limit) vars->speed = limit;
+        else if (orbit_speed < -limit) vars->speed = -limit;
         vars->orbit_angle = FastAddRotations(vars->orbit_angle, vars->speed);
         break;
     case 0: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: break;
     }
-    if (enemy->state == 5 || enemy->state == 9) return;
-    if ((s32)enemy->parent) {
-        trig_value = FastCos(vars->orbit_angle);
-        enemy->position[0] = g_joba_orbit_radius * trig_value + arena_get_center_point((s32)enemy->parent)[0];
-        trig_value = FastSin(vars->orbit_angle);
-        enemy->position[1] = g_joba_orbit_radius * trig_value + arena_get_center_point((s32)enemy->parent)[1];
+    if (moby->state == 5 || moby->state == 9) return;
+    if ((s32)moby->parent) {
+        trig = FastCos(vars->orbit_angle);
+        moby->position[0] = g_joba_orbit_radius * trig + arena_get_center_point((s32)moby->parent)[0];
+        trig = FastSin(vars->orbit_angle);
+        moby->position[1] = g_joba_orbit_radius * trig + arena_get_center_point((s32)moby->parent)[1];
     }
-    if (enemy->behavior == 2) {
-        enemy->position[2] = g_orbit_enemy_start_z;
-        enemy->rot[1] = -DEG(90);
-        *(s32 *)enemy->rot = 0;
-        enemy->rot[2] = vars->orbit_angle;
-        euler_rotation_basis(enemy->rot_rows, enemy->rot);
-    } else if (enemy->behavior == 1) {
-        enemy->position[2] = g_orbit_enemy_alt_z;
-        enemy->rot[1] = DEG(90);
-        *(s32 *)enemy->rot = 0;
-        enemy->rot[2] = FastAddRotations(PI, vars->orbit_angle);
-        euler_rotation_basis(enemy->rot_rows, enemy->rot);
+    if (moby->behavior == 2) {
+        moby->position[2] = g_orbit_enemy_start_z;
+        moby->rot[1] = -DEG(90);
+        *(s32 *)moby->rot = 0;
+        moby->rot[2] = vars->orbit_angle;
+        euler_rotation_basis(moby->rot_rows, moby->rot);
+    } else if (moby->behavior == 1) {
+        moby->position[2] = g_orbit_enemy_alt_z;
+        moby->rot[1] = DEG(90);
+        *(s32 *)moby->rot = 0;
+        moby->rot[2] = FastAddRotations(PI, vars->orbit_angle);
+        euler_rotation_basis(moby->rot_rows, moby->rot);
     }
 }

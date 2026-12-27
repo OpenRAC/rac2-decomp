@@ -4,24 +4,16 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/render.h"
+#include "game/camera.h"
 
 /* The three resident copy helpers in this unit need the grouped `lq`/`sq`
    profile with its scheduler barrier (-frac2-qcopy -frac2-qcopy-barrier). */
 
-
 extern CameraSystem g_camera;
 extern unsigned char g_cheat_mirrored_levels[] __attribute__((sda));
-extern void cam_update_black_fade(void);
-extern void cam_update_white_fade(void);
-extern void cam_select_coll_masks(void);
-extern void cam_update_follow_hero(void);
-extern int cam_update_active(void);
 extern void cam_begin_mode_change_pal(void *);
-extern int stub_empty_21(void);
 extern void cam_update_shake_pal(void *, int);
-extern void cam_update_grounded(void);
-extern void gfx_blend_fog_from_cam_region(void *);
-extern void cam_update_fov_transition(void);
 
 /* Updates the camera state each frame: copies the target object's vectors into it and rebuilds its derived vectors. */
 void cam_update_state_pal(void) {

@@ -16,6 +16,7 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/text.h"
 #include "pvars/snivelak_turret.h"
 typedef struct {
     char pre[0x80];
@@ -40,11 +41,9 @@ extern int g_snivelak_target, g_notice_owner_l16;
 extern int g_notice_style_l16 __attribute__((sda));
 extern int g_turret_local_offset __attribute__((sda));
 extern float g_turret_angle_offset __attribute__((sda)), g_turret_hero_range __attribute__((sda));
-extern int subtitle_request_voice_line(int, int);
 extern f32 math_approach_target_with_direction_mode(float *, float *, float, float, float, float, int);
 extern void turret_set_camera_matrices(char *), FireAlternatingMuzzleShot(char *), cam_update_turret_follow(char *), UpdateSnivelakSteering(char *), turret_reset_camera_state(char *), turret_explode_into_debris(char *);
 extern void hud_add_moby_marker(char *, unsigned, int, int, int, int, float, float, float);
-extern void AdjustPlayerHealth(int), module_l00_call_handler_with_arg_4(int);
 
 void snivelak_turret_update(Moby *self) {
     char offset_pos[16];
@@ -165,7 +164,7 @@ void snivelak_turret_update(Moby *self) {
         } else {
             g_hero.invulnerable_frames = 60;
         }
-        module_l00_call_handler_with_arg_4(360);
+        ui_show_meter_l00(360);
     }
     self->hit_slot = 0xff;
 }

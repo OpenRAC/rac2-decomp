@@ -14,7 +14,6 @@ extern float g_aim_turn_table[] SDATA(D_L00_001A7F58);
 extern CollisionHit g_collision_hit_l00;
 extern char g_quad_copy_buffer[];
 extern void get_moby_light_direction(void *, void *);
-extern float math_fmin(float, float);
 /* The bounds also have raw-word clear operations in the retail code. */
 
 /* Works out how tall and wide the hero counts as for collisions. It fires four short rays around the hero and uses what they hit. */

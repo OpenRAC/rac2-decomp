@@ -28,8 +28,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-
-extern void part_claim_trail_node(void *owner, void *offset, s32 alpha);
+#include "game/particles.h"
 
 /* Moves the debris pieces of an owner: they circle the hero's facing direction and move along it, leave a glowing
    trail that fades with their life, and are freed when it runs out. */

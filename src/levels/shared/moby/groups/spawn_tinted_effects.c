@@ -5,9 +5,7 @@
 #include "vector_math.h"
 #include "game/camera.h"
 #include "game/gameplay.h"
-
-
-extern void glow_fade_update(char *);
+#include "game/particles.h"
 
 /* Spawn count effects around origin, tinted by color (0xAABBGGRR). */
 void SpawnTintedEffects(char *owner, void *origin, int count, int mode,

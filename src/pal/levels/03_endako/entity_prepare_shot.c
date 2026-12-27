@@ -27,25 +27,25 @@ extern s32 flag_is_third_pending_set();
 /* Sets the entity up for a shot: the state's own counter, its two blend rates and the
  * frame the shot was prepared on. */
 s32 entity_prepare_shot_pal(Moby *moby) {
-    EndakoEntityPrepareVars *state = moby->pvars;
+    EndakoEntityPrepareVars *vars = moby->pvars;
     f32 turn_scale;
-    f32 speed_scale;
-    s32 frame;
+    f32 move_speed;
+    s32 v0;
 
-    if (state->unk_284 == -1) return 0;
+    if (vars->unk_284 == -1) return 0;
     if (moby->state != 9) return 0;
 
     if (flag_is_third_pending_set() == 0) {
         moby->hit_slot = MOBY_NO_HIT;
-        speed_scale = g_robot_speed_scale * PAL_ACCEL(PER_SEC_SQ(1));
+        move_speed = g_robot_speed_scale * PAL_ACCEL(PER_SEC_SQ(1));
         turn_scale = g_robot_turn_scale * PAL_SPEED(PER_SEC(1));
-        frame = state->unk_24;
-        state->unk_98 = 0;
-        state->turn_speed = turn_scale;
-        state->unk_33C = 6.0f;
-        state->move_speed_134 = speed_scale;
-        state->move_speed_130 = speed_scale;
-        state->unk_20 = (f32)frame;
+        v0 = vars->unk_24;
+        vars->unk_98 = 0;
+        vars->turn_speed = turn_scale;
+        vars->unk_33C = 6.0f;
+        vars->move_speed_134 = move_speed;
+        vars->move_speed_130 = move_speed;
+        vars->unk_20 = (f32)v0;
         moby->hit_slot = MOBY_NO_HIT;
         moby->collision = moby->pclass->collision;
         moby_copy_hero_light(moby);

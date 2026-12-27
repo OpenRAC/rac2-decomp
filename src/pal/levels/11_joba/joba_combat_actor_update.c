@@ -49,7 +49,7 @@ extern char *arena_get_center_point(void *);
 extern int arena_is_point_in_polygon(void *, void *);
 extern int arena_get_group_index(void *);
 extern void fighter_pick_goal_near_target(void *, void *);
-extern int moby_l01_turn_toward_target_pal(void *, void *);
+extern int moby_turn_toward_target_l01_pal(void *, void *);
 extern void moby_set_anim_type_three_pal(void *, int, int);
 extern void fighter_choose_action(void *);
 extern void fighter_reset_to_idle(char *);
@@ -115,7 +115,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
         }
         if (fighter->command == 0 && vec_distance_xy(fighter->position, vars->goal) < 0.5f)
             fighter->command = 1;
-        else moby_l01_turn_toward_target_pal(fighter, vars->goal);
+        else moby_turn_toward_target_l01_pal(fighter, vars->goal);
         break;
     case 3:
         break;
@@ -140,7 +140,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
         } else if (fighter->command == 1) {
             if (arena_is_point_in_polygon(fighter->parent, fighter->position))
                 moby_set_state(fighter, 4, 2);
-            moby_l01_turn_toward_target_pal(fighter, arena_get_center_point(fighter->parent));
+            moby_turn_toward_target_l01_pal(fighter, arena_get_center_point(fighter->parent));
         }
         break;
     case 5:
@@ -156,7 +156,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
             moby_set_controller_speed_limits(fighter, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
             if (fighter->next_seq != 2) anim_start_blended_pal(fighter, 2, 0, 8);
         }
-        moby_l01_turn_toward_target_pal(fighter, target);
+        moby_turn_toward_target_l01_pal(fighter, target);
         if (g_fighter_action_distance < distance) fighter_choose_action(fighter);
         else if (distance < 2.7f) fighter_choose_action(fighter);
         break;
@@ -219,13 +219,13 @@ void joba_combat_actor_update_pal(Moby *fighter)
             vars->aim_target = 0;
         }
         if (vars->aim_target) {
-            moby_l01_turn_toward_target_pal(fighter, vars->aim_target->position);
+            moby_turn_toward_target_l01_pal(fighter, vars->aim_target->position);
             MobySpringTurn(fighter,
                           fast_arc_tan(vars->aim_target->position[0] - fighter->position[0],
                                         vars->aim_target->position[1] - fighter->position[1]),
                           0.001f, 0.01f, &vars->turn_rate, 0.1f);
         } else {
-            moby_l01_turn_toward_target_pal(fighter, target);
+            moby_turn_toward_target_l01_pal(fighter, target);
             MobySpringTurn(fighter, heading, 0.001f, 0.01f, &vars->turn_rate, 0.1f);
         }
         moby_transform_joint_to_world(fighter, 1, scratch);
@@ -243,7 +243,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
         scratch[1] = 4.0f * FastSin(fighter->rot[2]);
         scratch[2] = 0.0f;
         FastVecAdd(scratch, fighter->position, scratch);
-        moby_l01_turn_toward_target_pal(fighter, scratch);
+        moby_turn_toward_target_l01_pal(fighter, scratch);
         moby_transform_joint_to_world(fighter, 1, hit_pos);
         joba_damage_objects_in_radius(fighter, (int)hit_pos, g_fighter_damage_radius, (float)vars->contact_damage, 100.0f, g_fighter_damage_param_b,
                           g_fighter_hit_param_b, g_fighter_hit_param_d, g_fighter_hit_param_f);
@@ -257,7 +257,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
         scratch[1] = 4.0f * FastSin(fighter->rot[2]);
         scratch[2] = 0.0f;
         FastVecAdd(scratch, fighter->position, scratch);
-        moby_l01_turn_toward_target_pal(fighter, scratch);
+        moby_turn_toward_target_l01_pal(fighter, scratch);
         MobySpringTurn(fighter, heading, 0.001f, 0.01f, &vars->turn_rate, 0.1f);
         moby_transform_joint_to_world(fighter, 1, hit_pos);
         joba_damage_objects_in_radius(fighter, (int)hit_pos, g_fighter_damage_radius, 0.0f, 100.0f, g_fighter_damage_param_a,

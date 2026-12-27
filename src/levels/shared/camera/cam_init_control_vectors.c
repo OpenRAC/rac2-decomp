@@ -5,9 +5,7 @@
 #include "structs/vector.h"
 #include "game/math.h"
 #include "game/moby.h"
-
-extern void cam_orbit_init(char *p);
-
+#include "game/camera.h"
 
 /* Installs two aligned control vectors, raises the first Z component and
  * copies it into the saved state before clearing and refreshing the blend. */

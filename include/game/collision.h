@@ -42,5 +42,25 @@ extern float gravity_get_center_distance(void *position);
 extern void gravity_get_dir_at_object(void *, void *, int);
 extern void gravity_get_up_direction(void *origin, void *out_dir, int flag);
 extern void gravity_offset_position(void *position, void *result, void *base, float distance);
+extern void SweepMobyArcProbe(struct Moby *object);
+extern void coll_apply_velocity_and_resolve(struct Moby *self, struct MoveController *ctl, float *target,
+    void *unused_output);
+extern int coll_check_ground_below_point(void *probe_pos, void *self_moby, int reject_flagged, float up_offset,
+    float down_offset);
+extern int coll_check_sphere_hit(struct Moby *object, struct MoveController *record);
+extern int coll_find_closest_joint_record(void *attachment, void *joint_matrices, int joint_count, void *point,
+    void *axis, void *joint_position, void *inverse_matrix);
+extern float coll_find_ground_height_floor(void *position, float first, float second, float floor);
+extern float coll_get_distance_if_in_field(void *obj, float delta);
+extern float coll_get_ground_height_with_limit(void *position, float first, float second, float floor, float limit);
+extern int coll_is_object_well_above_ground(struct Moby *self, struct MoveController *ctl);
+extern void coll_prune_index_set_by_projection(struct Moby *moby, int slot, const float *direction);
+extern int coll_resolve_object(struct Moby *self, struct MoveController *ctl);
+extern int coll_resolve_wall_floor(struct Moby *moby, struct MoveController *controller);
+extern int coll_sweep_segment_for_hit(char *startA, char *startB, char *endA, char *endB, void *hitInfoA,
+    void *hitInfoB, int stepCount);
+extern void creature_resolve_ground_coll(struct Moby *moby, struct MoveController *state, char *target_position,
+    char *old_position, char *snap_to_ground);
+extern void protopet_check_hit_target(struct Moby *object);
 
 #endif /* GAME_COLLISION_H */

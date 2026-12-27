@@ -25,18 +25,15 @@
 #include "pvars/hero_pull_and_hurt_on_contact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
 
 extern const s32 g_player_stats;
 extern s32 g_snivelak_cuboid_table;
 extern struct { s32 w0; s32 w1; s32 w2; } g_snivelak_coll_line_hit_moby;
-extern s32 ref_L16_003D6D00_02(s8 *, s32);
-extern void ref_L16_003D6D00_03(s8 *, s32, s8 *);
-extern void ref_L16_003D6D00_04(s8 *, s8 *, f32);
-extern void ref_L16_003D6D00_05(s8 *, s8 *, s8 *);
-extern s32 ref_L16_003D6D00_06(s8 *, s8 *, s32, s32, s32);
-extern s32 ref_L16_003D6D00_07();
-extern void ref_L16_003D6D00_08(s8 *, s32, s32);
-extern void ref_L16_003D6D00_09(s32, s32);
 
 /* Pulls the hero to this object and hurts him when he is in range. */
 void hero_pull_and_hurt_on_contact(Moby *moby) {
@@ -52,21 +49,21 @@ void hero_pull_and_hurt_on_contact(Moby *moby) {
         moby->state = 1;
     }
     hero = &g_hero.motion;
-    if (ref_L16_003D6D00_02(hero, vars->cuboid) != 0) {
+    if (IsPointInCuboid(hero, vars->cuboid) != 0) {
         hero_base = hero - 0x80;
         if ((*(s32 *)((s8 *)hero_base + 0x229C)) != 0xF) {
             hero_pos = hero + 0x270;
-            ref_L16_003D6D00_03(hero_pos, g_snivelak_cuboid_table + (vars->cuboid << 7) + 0x30, hero);
-            ref_L16_003D6D00_04(hero_pos, hero_pos, 1.0f);
+            FastVecSub(hero_pos, g_snivelak_cuboid_table + (vars->cuboid << 7) + 0x30, hero);
+            vec_set_length_xy(hero_pos, hero_pos, 1.0f);
             (*(f32 *)((s8 *)hero_base + 0x2FC)) = 2.0f;
             (*(s16 *)((s8 *)hero_base + 0x218)) = 5;
             (*(s32 *)((s8 *)hero_base + 0x2F8)) = 0;
             if ((*(s32 *)((s8 *)hero_base + 0x340)) != 0 && (*(s32 *)((s8 *)hero_base + 0x2294)) != 0x38) {
-                ref_L16_003D6D00_05(offset, hero, hero_pos);
-                if (ref_L16_003D6D00_06(hero + 0x60, offset, 0, (*(s32 *)((s8 *)hero_base + 0x2290)), 0) != 0 && ref_L16_003D6D00_07() != 2 && g_snivelak_coll_line_hit_moby.w0 == 0) {
-                    ref_L16_003D6D00_08(hero + 0x244C, 0, (s32)((f32)g_player_stats * 0.333f));
+                FastVecAdd(offset, hero, hero_pos);
+                if (CollLine(hero + 0x60, offset, 0, (*(s32 *)((s8 *)hero_base + 0x2290)), 0) != 0 && GetCollHitMaterial() != 2 && g_snivelak_coll_line_hit_moby.w0 == 0) {
+                    math_step_int_toward_target(hero + 0x244C, 0, (s32)((f32)g_player_stats * 0.333f));
                     if ((*(s32 *)((s8 *)hero_base + 0x24CC)) != 0) {
-                        ref_L16_003D6D00_09(0x38, 1);
+                        SetHeroMoveState(0x38, 1);
                     }
                 }
             }

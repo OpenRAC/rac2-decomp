@@ -44,12 +44,8 @@ extern void mystic_handle_entity_list(L08Thing *);
 extern u8 g_cheats[] __attribute__((sda));
 extern s32 g_current_game_mode_l08[] __attribute__((sda));
 
-extern s32 level_get_saved_count(void);
-extern void moby_disable_object_list_flags(void);
 extern void text_print_localized_formatted(int, ...);
-extern void moby_restore_object_list_flags(void);
 extern void STUB_printf(const char *, ...);
-
 
 /* One 0x100-byte entity of the table at g_moby_pool_start_l08. */
 extern Moby *g_moby_pool_start_l08 MACRO_ADDR;
@@ -66,7 +62,6 @@ extern u8 g_game_flag_table[];
 extern int g_mystic_prices[];
 extern RequestQueue g_request_queue_l08;
 extern char g_str_mystic_debug[];
-
 
 /* An interaction state machine at byte 0x20: offers an item for its price while
    the quantity at g_player_stats+0x1A covers it, then buys the remaining quantity back

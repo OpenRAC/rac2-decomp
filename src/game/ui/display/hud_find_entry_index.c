@@ -5,13 +5,13 @@
  * (retail increments in the delay slot of the end test). The table pointer is an sda
  * word, read with the lw macro, and both early exits share the one return. */
 
-extern u16 *g_hud_element_table __attribute__((sda));
+extern HudIcon *g_hud_icons __attribute__((sda));
 
 
 /* Finds the position of the entry with this id in the 8-byte entry table and returns it. */
 /* rac1-decomp src/game/ui/hud.c: Hud_GetIconIndex() */
 int hud_find_entry_index(int icon_id) {
-    HudIcon *icons = g_hud_element_table;
+    HudIcon *icons = g_hud_icons;
     int i = 0;
 
     while (icons[i].id != HUD_NO_ICON && icons[i].id != icon_id) {

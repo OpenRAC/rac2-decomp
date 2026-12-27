@@ -27,7 +27,7 @@ extern s32 g_quad_gs_lo_bits_c[] __attribute__((sda));
 extern s32 g_quad_gs_lo_bits_d[] __attribute__((sda));
 extern s32 g_quad_gs_lo_bits_e[] __attribute__((sda));
 extern s32 g_quad_gs_lo_bits_f[] __attribute__((sda));
-extern s32 g_effect_l11_texture_id __attribute__((sda));
+extern s32 g_effect_texture_id_l11 __attribute__((sda));
 extern float g_quad_uv_v_corner_d[] __attribute__((sda));
 extern s32 g_quad_gs_lo_bits_a __attribute__((sda));
 extern s32 g_effect_quad_gs_bits_b __attribute__((sda));
@@ -42,7 +42,7 @@ extern float g_quad_uv_v_corner_c[] __attribute__((sda));
 extern float g_quad_min_progress __attribute__((sda));
 extern float g_ribbon_scale_target_a __attribute__((sda));
 extern float g_quad_height_max __attribute__((sda));
-extern float g_quad_l11_depth __attribute__((sda));
+extern float g_quad_depth_l11 __attribute__((sda));
 extern float g_quad_wave_amplitude __attribute__((sda));
 extern s32 g_effect_tex_color_table[2] __attribute__((sda));
 extern float g_quad_uv_corner_table[4][2] __attribute__((sda));
@@ -58,7 +58,7 @@ void DrawPointLoopRibbon(Moby *moby) {
     float height;
     float depth;
     if (state->unk_1BC < g_quad_min_progress) return;
-    quad.tex0 = GetEffectTextureDescriptor(g_effect_l11_texture_id);
+    quad.tex0 = GetEffectTextureDescriptor(g_effect_texture_id_l11);
     pos1 = quad.corners[1];
     pos2 = quad.corners[2];
     pos3 = quad.corners[3];
@@ -78,7 +78,7 @@ void DrawPointLoopRibbon(Moby *moby) {
     for (i = 0; i < points->count - 1; i = next_i) {
         mask = 0xFFFFFF;
         qcopy(quad.corners[0], (char *)&points->points[i + 1]);
-        depth = g_quad_l11_depth;
+        depth = g_quad_depth_l11;
         quad.corners[0][2] -= depth;
         qcopy(pos1, &points->points[i]);
         quad.corners[1][2] -= depth;
@@ -113,7 +113,7 @@ void DrawPointLoopRibbon(Moby *moby) {
         draw_world_quad(&quad, 0, 0);
     }
     qcopy(quad.corners[0], points->points);
-    depth = g_quad_l11_depth;
+    depth = g_quad_depth_l11;
     quad.corners[0][2] -= depth;
     qcopy(pos1, (char *)((u8 *)points + (points->count) * 16));
     quad.corners[1][2] -= depth;

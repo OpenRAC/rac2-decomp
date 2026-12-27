@@ -23,10 +23,10 @@ typedef struct TrailL03L03ProjectileUpdateVars {
 extern float g_trail_projectile_trace_length __attribute__((sda));
 extern Vec4 g_zero_vector_l03 __attribute__((sda));
 extern CollisionHit g_collision_hit_l03;
-extern void part_l00_spawn_spark_burst_3_pal(void *, int, int);
+extern void part_spawn_spark_burst_3_l00_pal(void *, int, int);
 
 /* Advances the trail, resolves a collision, then settles and fades the object. */
-void trail_l03_l03_projectile_update_pal(Moby *obj)
+void trail_l03_projectile_update_l03_pal(Moby *obj)
 {
     float next_position[4], trace_end[4], matrix[12], particle_position[4], trail_position[4], trail_step[4];
     int i, color;
@@ -55,7 +55,7 @@ void trail_l03_l03_projectile_update_pal(Moby *obj)
             vec_copy((char *)state + 0x20, g_collision_hit_l03.point.f);
             vec_copy(state->unk_10, g_collision_hit_l03.normal.f);
             state->unk_34 = g_trail_projectile_trace_length;
-            part_l00_spawn_spark_burst_3_pal(g_collision_hit_l03.point.f, 10, 1);
+            part_spawn_spark_burst_3_l00_pal(g_collision_hit_l03.point.f, 10, 1);
             moby_set_state(obj, 1, -1);
         }
         vec_copy(obj->position, (next_position));

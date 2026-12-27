@@ -17,6 +17,7 @@
 #include "game/render.h"
 #include "structs/collision.h"
 #include "structs/pad.h"
+#include "game/particles.h"
 typedef struct { Vec4f rows[4]; } __attribute__((aligned(16))) ControllerMatrix;
 typedef struct {
     Vec4f goals[2];
@@ -37,15 +38,10 @@ extern char *g_scene_switch_moby_l00;
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 extern CollisionHit g_collision_hit_l00;
 extern CameraSystem g_camera_l00;
-extern int sheep_board_create_objects(char *);
-extern void DrawThreeObjectCounters(void *);
 extern void twin_guns_update_and_fire(void *),sheep_board_update(void *);
 /* The retail caller passes the object even though the current callee body does not use it. */
-extern void sheep_board_update_same_class(void *),part_l00_spawn_random_burst(void *),sheep_board_destroy_objects(void *);
-extern void part_spawn_goal_hit(unsigned char *,void *);
+extern void sheep_board_update_same_class(void *),part_spawn_random_burst_l00(void *),sheep_board_destroy_objects(void *);
 extern int coll_process_hit(void *,float,int,char *,void *);
-extern void refresh_moby_spatial_bounds(void *);
-extern void part_spawn_goal_score(void *,void *);
 
 /* Update the two-player goal controller and its moving scoring objects. */
 void goal_controller_update(Moby *object)
@@ -66,7 +62,7 @@ void goal_controller_update(Moby *object)
                 mode=g_current_game_mode_l00;
             }
             if (mode==7 && sheep_board_create_objects((char *)object)) {
-                set_identity_rotation_rows((ControllerMatrix *)g_camera_l00.matrix[0]);
+                set_identity_rotation_rows(g_camera_l00.matrix[0]);
                 moby_set_state(object,1,-1);
             } else {
                 unsigned int timer=object->state_time;
@@ -88,7 +84,7 @@ void goal_controller_update(Moby *object)
             twin_guns_update_and_fire(object);
             sheep_board_update(object);
             sheep_board_update_same_class(object);
-            part_l00_spawn_random_burst(object);
+            part_spawn_random_burst_l00(object);
             if (g_current_game_mode_l00!=GAME_MODE_PUZZLE) {
                 sheep_board_destroy_objects(object);
                 goto destroy;
@@ -104,7 +100,7 @@ void goal_controller_update(Moby *object)
         part_spawn_goal_hit(object,position);
         if (coll_process_hit(position,0.01f,0,object->parent,0) &&
             g_collision_hit_l00.moby) {
-            FastVecSub(&workspace.local,position,g_collision_hit_l00.moby+0x10);
+            FastVecSub(&workspace.local,position,g_collision_hit_l00.moby->position);
             vec_transform_by_object_or_given(g_collision_hit_l00.moby,&workspace.local,&workspace.local,0);
             if (workspace.local.z>=0.0f && workspace.local.z<=g_goal_local_z_max) {
                 moby_queue_hit(g_collision_hit_l00.moby,(int)object,0x10000,position,&g_zero_vector_l00,1.0f);
@@ -136,8 +132,8 @@ destroy:
             owner=*(ControllerOwnerState **)(g_scene_switch_moby_l00+0x68);
             object->rot[0]=FastAddRotations(object->rot[0],-PER_SEC(DEG(180)));
             FastVecAdd(vector,vector,motion);
-            matrix_from_basis_rows(&workspace.inverse,(ControllerMatrix *)g_camera_l00.matrix[0]);
-            FastVecSub(&workspace.local,vector,(Vec4f *)g_camera_l00.pos);
+            matrix_from_basis_rows(&workspace.inverse,g_camera_l00.matrix[0]);
+            FastVecSub(&workspace.local,vector,g_camera_l00.pos);
             matrix_mul_vec3(&workspace.local,&workspace.local,&workspace.inverse);
             if (math_fabs(workspace.local.y-0.5f)<0.02f) {
                 for (index=0,goal=&owner->goals[0].z;index<2;index++) {

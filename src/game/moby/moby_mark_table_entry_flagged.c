@@ -10,20 +10,21 @@
 #include "game/animation.h"
 #include "game/ui.h"
 #include "structs/moby_blocks.h"
+#include "game/gameplay.h"
 #include "globals/player_stats.h"
 
 extern CheckpointState g_level_checkpoint;
 extern CheckpointState g_level_state;
 
-extern int ref_L00_00312060_01;
+extern int g_current_map_index_small;
 
-extern unsigned char ref_L00_00312060_00[];
+extern unsigned char g_moby_group_flags[];
 
 /* Sets the high flag bit on one entry of a small table, unless the index is 255. */
 void moby_mark_table_entry_flagged(unsigned int index)
 {
     if (index != 255)
-        ref_L00_00312060_00[index + (unsigned int)ref_L00_00312060_01 * 16] |= 0x80;
+        g_moby_group_flags[index + (unsigned int)g_current_map_index_small * 16] |= 0x80;
 }
 
 void gfx_pack_render_command_fields(unsigned long long *command_words, unsigned long long upper_field, unsigned long long middle_field, unsigned long long low_field, unsigned long long tail_field);
@@ -136,10 +137,7 @@ extern short g_map_two_base_reward;
 
 extern unsigned char g_mission_flags[] MACRO_ADDR, g_moby_group_flags[] MACRO_ADDR;
 extern int g_hero_health_percent;
-extern void moby_count_kill_or_event(Moby *, int);
 extern void STUB_printf(char *, int, int, int);
-extern int stat_scale_by_nibble_lookup(char *, int, int);
-extern void moby_spawn_bolt_pickups(Moby *, int, int, int, int, int, float);
 
 /* Gives out the reward when an enemy or crate is destroyed: counts the kill, works out the bolts and scatters them. */
 void SetDeathBits(Moby *moby, int flags, int arg)
@@ -246,7 +244,7 @@ typedef struct {
     unsigned char *anims[1];
 } Model;
 
-extern VecQuad ref_L00_002A7470_00[];
+extern VecQuad g_blend_matrices[];
 
 /* Starts an animation on an object, blending into it over some frames, or switching at once if there are none. */
 void anim_start_blended(Moby *object, int animation, int frame, int rate)
@@ -266,11 +264,11 @@ void anim_start_blended(Moby *object, int animation, int frame, int rate)
 
     if (0.025f < object->anim_time ||
         (unsigned int)object->anim_slots != 0 ||
-        *(unsigned int *)((unsigned char *)object + 0x54) != 0) {
+        object->manips != 0) {
         slot = moby_alloc_object_slot(object);
         if (slot >= 0) {
             capture_moby_blend_pose(object, slot | 0x300);
-            qcopy(&ref_L00_002A7470_00[slot], object->unk_80);
+            qcopy(&g_blend_matrices[slot], object->unk_80);
             if (object->seq != 0xFF)
                 object->unk_A9 = object->seq;
             object->seq = 0xFF;
@@ -283,7 +281,7 @@ void anim_start_blended(Moby *object, int animation, int frame, int rate)
     update_moby_animation_state(object);
     object->anim_speed = 1.0f;
     reciprocal = 1.0f / IntToFloat(rate);
-    object->anim_time = 0;
+    object->anim_time = 0.0f;
     object->anim_flags &= 0xFD;
     object->blend_rate = reciprocal;
     object->loop_sound = (((Model *)object->pclass))->anims[animation][0x11];

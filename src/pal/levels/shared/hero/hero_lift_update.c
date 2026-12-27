@@ -1,4 +1,4 @@
-/* hero_l09_lift_update_pal, the PAL copy of hero_lift_update: the same C as hero_l06_lift_update_pal. */
+/* hero_lift_update_l09_pal, the PAL copy of hero_lift_update: the same C as hero_lift_update_l06_pal. */
 #include "common.h"
 #include "structs/path.h"
 #include "structs/camera.h"
@@ -44,7 +44,7 @@ typedef struct {
 
 /* Updates the hero lift: wanders on its path until the hero stands on it, then carries the hero up
    and launches it (PAL: 50 Hz timings). */
-void hero_l09_lift_update_pal(Moby *moby)
+void hero_lift_update_l09_pal(Moby *moby)
 {
     float pos[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
@@ -78,7 +78,7 @@ void hero_l09_lift_update_pal(Moby *moby)
         }
         break;
     case 1:
-        qcopy(pos,(char *)&g_paths_l06[data->path]->points[data->point].x);
+        qcopy(pos,&g_paths_l06[data->path]->points[data->point].x);
         math_approach_target_with_direction_mode(&moby->rot[2],fast_arc_tan(pos[0]-moby->position[0],pos[1]-moby->position[1]),0.0012566373f,0.0012566373f,0.062831864f,&data->turn,0);
         vec_scale_to_length(step,moby->rot_rows,0.060000002f);
         FastVecAdd(moby->position,moby->position,step);
@@ -91,7 +91,7 @@ void hero_l09_lift_update_pal(Moby *moby)
         fast_dec_word_timer(&data->wait);
         if (math_fabs(g_hero.water_surface_z-data->homeZ)<0.8f && g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !IsPointInCuboid(g_hero.motion.pos,data->range)) {
             if (data->wait == 0) {
-                *(float *)((u8 *)moby + 0xF4) = -1.5533432f;
+                moby->rot[1] = -1.5533432f;
                 moby->rot[2] = FastAddRotations(g_camera_l06.rot[2],1.5707965f);
                 euler_rotation_basis(moby->rot_rows,moby->rot);
                 qcopy(moby->position,g_hero.motion.pos);
@@ -109,7 +109,7 @@ void hero_l09_lift_update_pal(Moby *moby)
                 g_hero.hide_hero = 1;
             }
         } else if (g_hero.state.current!=HERO_STATE_WATER_JUMP) {
-            if (point_in_path_xy(g_hero.motion.pos,(char *)g_paths_l06[data->path]->points,g_paths_l06[data->path]->count)) data->wait=PAL_FRAMES(data->insideWait);
+            if (point_in_path_xy(g_hero.motion.pos,g_paths_l06[data->path]->points,g_paths_l06[data->path]->count)) data->wait=PAL_FRAMES(data->insideWait);
             else data->wait=PAL_FRAMES(data->outsideWait);
         }
         break;

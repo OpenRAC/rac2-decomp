@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "structs/camera.h"
 
-#include "pvars/part_l16_spawn_explosion_burst.h"
+#include "pvars/part_spawn_explosion_burst_l16.h"
 #include "structs/moby.h"
 
 /* emit_scaled_particle_burst_pal, the PAL copy of EmitScaledParticleBurst: the same C, with the five random

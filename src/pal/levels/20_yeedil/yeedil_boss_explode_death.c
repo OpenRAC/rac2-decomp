@@ -46,22 +46,22 @@ extern float g_yeedil_death_accel_range_b[] MACRO_ADDR;
 extern float g_death_height_l20 __attribute__((sda));
 
 extern void moby_queue_hit(char *object, int kind, int bits, float strength, void *position, void *vector);
-extern char *debris_l20_spawn_piece_pal(char *, char *, char *, char *);
+extern char *debris_spawn_piece_l20_pal(char *, char *, char *, char *);
 
 /* Runs the big enemy death. It stops its sounds, removes nearby leftovers, damages everything in its two groups and bursts out sparks and debris. (PAL: 50 Hz timings) */
 void yeedil_boss_explode_death_pal(Moby *self) {
     YeedilBossVars *s = self->pvars;
-    char *self_pos;
-    char *obj;
+    char *self_position;
+    char *other;
     float height;
     float scale;
     Vec4 pos;
-    Vec4 vel;
-    Vec4 acc;
-    int color_start;
-    int color_end;
-    int lifetime_a;
-    int lifetime_b;
+    Vec4 velocity;
+    Vec4 accel;
+    int color_a;
+    int color_b;
+    int c;
+    int d;
     float sample;
 
     PlayMobySound(17, 0, self);
@@ -84,13 +84,13 @@ void yeedil_boss_explode_death_pal(Moby *self) {
         }
     }
     s->group_index_1858++;
-    self_pos = self->position;
-    obj = g_moby_pool_start_l20;
-    if (obj <= g_moby_pool_end_l20 && (unsigned char)obj[0x20] != 255) {
+    self_position = self->position;
+    other = g_moby_pool_start_l20;
+    if (other <= g_moby_pool_end_l20 && (unsigned char)other[0x20] != 255) {
         char *bound;
 
         for (;;) {
-            unsigned short type = *(unsigned short *)(obj + 0xAA);
+            unsigned short type = *(unsigned short *)(other + 0xAA);
 
             if ((unsigned short)(type - 0x1233) >= 2 && (short)type != 0x1231) {
                 if ((short)type != 0x1232) {
@@ -100,18 +100,18 @@ void yeedil_boss_explode_death_pal(Moby *self) {
                     }
                 }
             }
-            if (!(math_fabs(self->position[2] - *(float *)((u8 *)obj + 0x18)) < 10.0f)) {
+            if (!(math_fabs(self->position[2] - *(float *)((u8 *)other + 0x18)) < 10.0f)) {
                 bound = g_moby_pool_end_l20;
             } else {
-                DeleteMoby(obj);
+                DeleteMoby(other);
                 bound = g_moby_pool_end_l20;
             }
         next_object:
-            obj += 256;
-            if (bound < obj) {
+            other += 256;
+            if (bound < other) {
                 goto objects_done;
             }
-            if ((unsigned char)obj[0x20] != 255) {
+            if ((unsigned char)other[0x20] != 255) {
                 continue;
             }
             break;
@@ -170,7 +170,7 @@ objects_done:
             }
         }
     }
-    sample = coll_probe_ground_height_below(self_pos, 0, 0.5f) - 2.0f;
+    sample = coll_probe_ground_height_below(self_position, 0, 0.5f) - 2.0f;
     height = self->position[2] - 0.5f;
     g_death_height_l20 = sample;
     {
@@ -183,18 +183,18 @@ objects_done:
             transform_vector(&pos, &pos, &g_cuboids_l20[s->path_index]);
             pos.f[2] = height + math_random_float_range(-0.5f, 0.5f);
             sample = math_random_float_range(0.0f, 1.0f);
-            color_start = FastTweenColor(g_yeedil_death_color_table_gp, g_yeedil_death_color_table[1], sample);
+            color_a = FastTweenColor(g_yeedil_death_color_table_gp, g_yeedil_death_color_table[1], sample);
             sample = math_random_float_range(0.0f, 1.0f);
-            color_end = FastTweenColor(g_yeedil_death_color_table[2], g_yeedil_death_color_table[3], sample);
+            color_b = FastTweenColor(g_yeedil_death_color_table[2], g_yeedil_death_color_table[3], sample);
             scale = g_yeedil_death_scales[math_random_int_below(2)];
-            vec_clear_128(&vel);
-            vel.f[3] = scale;
-            vec_clear_128(&acc);
-            acc.f[3] = scale;
-            acc.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[0], g_yeedil_death_accel_range[1]) * PAL_SPEED(PER_SEC(1));
-            lifetime_a = PAL_FRAMES(math_random_int_range(1, g_yeedil_death_range_table_gp));
-            lifetime_b = PAL_FRAMES(math_random_int_range(g_yeedil_death_range_table[1], g_yeedil_death_range_table[2]));
-            part_spawn_trail(&pos, &vel, &acc, color_start, color_end, lifetime_a, lifetime_b, 50, g_yeedil_death_trail_param);
+            vec_clear_128(&velocity);
+            velocity.f[3] = scale;
+            vec_clear_128(&accel);
+            accel.f[3] = scale;
+            accel.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[0], g_yeedil_death_accel_range[1]) * PAL_SPEED(PER_SEC(1));
+            c = PAL_FRAMES(math_random_int_range(1, g_yeedil_death_range_table_gp));
+            d = PAL_FRAMES(math_random_int_range(g_yeedil_death_range_table[1], g_yeedil_death_range_table[2]));
+            part_spawn_trail(&pos, &velocity, &accel, color_a, color_b, c, d, 50, g_yeedil_death_trail_param);
         }
     }
     {
@@ -206,11 +206,11 @@ objects_done:
             pos.f[1] = math_random_float_range(-1.0f, 1.0f);
             transform_vector(&pos, &pos, &g_cuboids_l20[s->path_index]);
             pos.f[2] = height + math_random_float_range(-0.5f, 0.5f);
-            qzero_nc(&vel);
-            vel.f[2] = math_random_angle();
-            qzero_nc(&acc);
-            acc.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[4], g_yeedil_death_accel_range_b[1]) * PAL_SPEED(PER_SEC(1));
-            debris_l20_spawn_piece_pal(self, (char *)&pos, (char *)&vel, (char *)&acc);
+            qzero_nc(&velocity);
+            velocity.f[2] = math_random_angle();
+            qzero_nc(&accel);
+            accel.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[4], g_yeedil_death_accel_range_b[1]) * PAL_SPEED(PER_SEC(1));
+            debris_spawn_piece_l20_pal(self, (char *)&pos, (char *)&velocity, (char *)&accel);
         }
     }
 }

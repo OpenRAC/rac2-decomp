@@ -86,7 +86,7 @@ void UpdateHeroSlotCallbacks_pal(void)
 extern void cancel_hero_item_animation_pal(void);
 extern void UpdateHeroSlotCallbacks_pal(void);
 extern void hero_update_collision_capsule_pal(void);
-extern int hero_l00_set_move_state_pal(int, int);
+extern int hero_set_move_state_l00_pal(int, int);
 extern char g_str_timed_state_text_a[];
 extern char g_str_timed_state_text_b[];
 extern char g_str_timed_state_text_c[];
@@ -94,53 +94,53 @@ extern char g_str_timed_state_text_c[];
 /* Reset the hero update state, install the requested mode and object, and update the mode-one counters. */
 void SetHeroMode_pal(int mode, int value, char *object)
 {
-    char *p;
-    char *current;
-    int count;
+    Hero *hero;
+    char *currentMoby;
+    int newHealth;
 
     cancel_hero_item_animation_pal();
-    p = (char *)g_hero_state_byte_view;
-    p[0x22B6] = 1;
+    hero = (Hero *)g_hero_state_byte_view;
+    hero->force_wrench = 1;
     UpdateHeroSlotCallbacks_pal();
-    *(int *)(p + 0x2290) = *(int *)(p + 0xC18);
-    moby_trail_end(p + 0x18E0);
-    moby_trail_end(p + 0x1A30);
-    current = *(char **)(p + 0x2290);
-    *(int *)(current + 0x9C) = -1;
-    if (mode != 4 || (unsigned char)p[0x22B4] != mode)
+    hero->moby = hero->own_moby;
+    moby_trail_end(((char *)hero + 6368));
+    moby_trail_end(((char *)hero + 6704));
+    currentMoby = hero->moby;
+    *(int *)(currentMoby + 0x9C) = -1;
+    if (mode != 4 || (unsigned char)hero->vehicle_mode != mode)
         hero_set_objects_flag_bit();
     hero_clear_tracked_slots();
     attachment_reset_all();
     {
-        char *q = (char *)g_hero_state_byte_view;
+        Hero *heroAlias = (Hero *)g_hero_state_byte_view;
 
-        q[0x22B4] = (char)mode;
-        *(int *)(q + 0xC14) = (int)object;
-        *(int *)(q + 0x2290) = (int)object;
+        heroAlias->vehicle_mode = (char)mode;
+        heroAlias->vehicle_moby = (int)object;
+        heroAlias->moby = (int)object;
         if ((unsigned char)mode == 1 && (g_pad_state.held & PAD_TRIANGLE) != 0) {
             hud_set_slot_contents(0x23, 0, g_str_timed_state_text_a,
                              g_str_timed_state_text_b, g_str_timed_state_text_c, 0, 0);
-            level_run_slot_callback(3);
+            hud_init_element(3);
         }
         {
-            char *r = (char *)g_hero_state_byte_view;
+            char *heroBlock = g_hero_state_byte_view;
 
             hero_update_collision_capsule_pal();
-            *(float *)(r + 0x250) = *(float *)(r + 0x258);
-            *(float *)(r + 0x254) = *(float *)(r + 0x25C);
-            *(unsigned short *)(*(char **)(r + 0x2290) + 0x34) |= 6;
-            *(float *)(r + 0xC24) = *(float *)(r + 0xC20) = 1.0f;
+            *(float *)(heroBlock + 0x250) = *(float *)(heroBlock + 0x258);
+            *(float *)(heroBlock + 0x254) = *(float *)(heroBlock + 0x25C);
+            *(unsigned short *)(*(char **)(heroBlock + 0x2290) + 0x34) |= 6;
+            *(float *)(heroBlock + 0xC24) = *(float *)(heroBlock + 0xC20) = 1.0f;
             hero_clear_queued_anim();
-            light_moby_from_zones(*(char **)(r + 0x2290));
-            *(short *)(r + 0x24F2) = (short)value;
+            light_moby_from_zones(*(char **)(heroBlock + 0x2290));
+            *(short *)(heroBlock + 0x24F2) = (short)value;
             if (mode == 1) {
-                *(short *)(r + 0x24D4) = *(short *)(r + 0x24CC);
-                count = *(int *)(r + 0x24D0);
-                *(int *)(r + 0x24CC) = count;
-                if (count >= 5)
-                    *(int *)(r + 0x24CC) = 4;
+                *(short *)(heroBlock + 0x24D4) = *(short *)(heroBlock + 0x24CC);
+                newHealth = *(int *)(heroBlock + 0x24D0);
+                *(int *)(heroBlock + 0x24CC) = newHealth;
+                if (newHealth >= 5)
+                    *(int *)(heroBlock + 0x24CC) = 4;
             }
-            hero_l00_set_move_state_pal(value, 2);
+            hero_set_move_state_l00_pal(value, 2);
         }
     }
 }

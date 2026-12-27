@@ -12,7 +12,6 @@
 #include "structs/camera.h"
 
 extern void gfx_setup_offscreen_target(int, int, float);
-extern void gfx_call_sync_helper(void);
 typedef struct { Vec4f position; float angles[4]; Vec4f vertices[4]; float width, height; Moby *moby; } CaptureObject;
 extern ScenePlaybackState g_scene_playback_state;
 extern CameraSystem g_camera;

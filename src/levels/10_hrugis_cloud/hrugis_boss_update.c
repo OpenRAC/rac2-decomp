@@ -9,7 +9,6 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-
 /* hrugis_boss_update needs -fstrict-aliasing and -g (config/cflags.txt). With strict aliasing retail
    can load the table base g_moby_pool_start_l10 ahead of the reload at 0x2B0: a pointer load cannot alias the
    int store before it. Accesses through RAC1's Vec4 union have alias set 0, so they keep their order
@@ -101,8 +100,8 @@ void hrugis_boss_update(Moby *moby) {
             part_spawn_dark_smoke_radius(moby, 0, math_random_float_range(1.8f, 2.8f));
         if (!hit)
             break;
-        part_spawn_shockwave_burst((pvars->list_2C0) + 0x10, 0, 1.0f, 50, 30, 30, 30, 40, 1, 1, 1, 0);
-        part_spawn_shockwave_burst((pvars->list_2C4) + 0x10, 0, 1.0f, 50, 30, 30, 30, 40, 1, 1, 0, 0);
+        part_spawn_shockwave_burst(pvars->list_2C0->position, 0, 1.0f, 50, 30, 30, 30, 40, 1, 1, 1, 0);
+        part_spawn_shockwave_burst(pvars->list_2C4->position, 0, 1.0f, 50, 30, 30, 30, 40, 1, 1, 0, 0);
         moby_detach_manipulator(pvars->list_2C0, &pvars->part_2F0);
         moby_detach_manipulator(pvars->list_2C0, &pvars->part_330);
         moby_detach_manipulator(pvars->list_2C4, &pvars->part_370);
@@ -111,10 +110,10 @@ void hrugis_boss_update(Moby *moby) {
         ((u8 *)pvars)[0x331] = 0;
         ((u8 *)pvars)[0x371] = 0;
         ((u8 *)pvars)[0x3B1] = 0;
-        child = *(u8 **)(*(u8 **)((pvars->list_2C0) + 0x68) + 0x18);
+        child = *(u8 **)(pvars->list_2C0->pvars + 0x18);
         if (child)
             DeleteMoby(child);
-        child = *(u8 **)(*(u8 **)((pvars->list_2C4) + 0x68) + 0x18);
+        child = *(u8 **)(pvars->list_2C4->pvars + 0x18);
         if (child)
             DeleteMoby(child);
         DeleteMoby(pvars->list_2C0);
@@ -143,19 +142,19 @@ void hrugis_boss_update(Moby *moby) {
                 pvars->unk_2D4 = PI;
                 pvars->unk_2E0 += curve_t;
             }
-            child_pos = (pvars->childpos) + 0x10;
+            child_pos = pvars->childpos->position;
             qcopy(&oldpos, child_pos);
             curve_t = (FastCos(pvars->unk_2D4 - PI) + 1.0f) * 0.5f;
-            math_l00_interpolate_cubic_vector(child_pos, pvars->segment_start, pvars->segment_end, pvars->previous, pvars->point, curve_t);
-            FastVecSub(&delta, (pvars->childpos) + 0x10, &oldpos);
+            math_interpolate_cubic_vector_l00(child_pos, pvars->segment_start, pvars->segment_end, pvars->previous, pvars->point, curve_t);
+            FastVecSub(&delta, pvars->childpos->position, &oldpos);
             if (FastVecLength(&delta) >= 0.0001f) {
-                vec_scale_to_length((pvars->childpos) + 0xC0, &delta, 1.0f);
-                ((Vec4 *)((pvars->childpos) + 0xC0))->i[3] = 0;
-                FastVecCross((pvars->childpos) + 0xD0, (pvars->childpos) + 0xC0, &up);
-                ((Vec4 *)((pvars->childpos) + 0xD0))->i[3] = 0;
-                vec_scale_to_length((pvars->childpos) + 0xD0, (pvars->childpos) + 0xD0, 1.0f);
-                FastVecCross((pvars->childpos) + 0xE0, (pvars->childpos) + 0xD0, (pvars->childpos) + 0xC0);
-                ((Vec4 *)((pvars->childpos) + 0xE0))->i[3] = 0;
+                vec_scale_to_length(pvars->childpos->rot_rows[0], &delta, 1.0f);
+                ((Vec4 *)(pvars->childpos->rot_rows[0]))->i[3] = 0;
+                FastVecCross(((void *)pvars->childpos) + 0xD0, pvars->childpos->rot_rows[0], &up);
+                ((Vec4 *)(((void *)pvars->childpos) + 0xD0))->i[3] = 0;
+                vec_scale_to_length(((void *)pvars->childpos) + 0xD0, ((void *)pvars->childpos) + 0xD0, 1.0f);
+                FastVecCross(((void *)pvars->childpos) + 0xE0, ((void *)pvars->childpos) + 0xD0, pvars->childpos->rot_rows[0]);
+                ((Vec4 *)(((void *)pvars->childpos) + 0xE0))->i[3] = 0;
             } else {
                 moby_transform_joint_to_world(pvars->childpos, 0, &tail_a);
                 moby_transform_joint_to_world(pvars->childpos, 1, &tail_b);
@@ -172,8 +171,8 @@ void hrugis_boss_update(Moby *moby) {
             }
             /* Samples the flight curve in sixteen pieces; the results are not used. */
             for (i = 0; i < 16; i++) {
-                math_l00_interpolate_cubic_vector(&tail_a, pvars->segment_start, pvars->segment_end, pvars->previous, pvars->point, IntToFloat(i) * 0.0625f);
-                math_l00_interpolate_cubic_vector(&tail_b, pvars->segment_start, pvars->segment_end, pvars->previous, pvars->point, IntToFloat(i + 1) * 0.0625f);
+                math_interpolate_cubic_vector_l00(&tail_a, pvars->segment_start, pvars->segment_end, pvars->previous, pvars->point, IntToFloat(i) * 0.0625f);
+                math_interpolate_cubic_vector_l00(&tail_b, pvars->segment_start, pvars->segment_end, pvars->previous, pvars->point, IntToFloat(i + 1) * 0.0625f);
             }
             if (pvars->unk_2E0 >= 1.0f) {
                 pvars->timer = 0;

@@ -1,13 +1,12 @@
 #include "common.h"
 #include "structs/music.h"
 #include "structs/disc_table.h"
+#include "game/gameplay.h"
 
 extern DiscTable g_disc_table;
 
 extern void snd_PlayVAGStreamByLocEx_CB(int, int, int, int, int, int, int, int, int, int,
                          void (*)(int, long), unsigned long);
-
-extern void request_store_result_move_to_done(int, long);
 
 /* If the third stream channel is idle (handle 0) and table entry index is present, claim
    it (handle -1, state 1, crossfade 1, track, mode, 10 / 48000, volume) and start the

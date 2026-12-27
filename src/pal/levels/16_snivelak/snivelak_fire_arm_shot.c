@@ -55,8 +55,8 @@ void snivelak_fire_arm_shot_pal(Moby *moby)
         state->gun_side = index;
         vec_copy(child, g_snivelak_child_template);
         if (index) child[1] = -child[1];
-        matrix_mul_vec3(child, child, (state->body) + 0xC0);
-        FastVecAdd(child, child, (state->body) + 0x10);
+        matrix_mul_vec3(child, child, state->body->rot_rows[0]);
+        FastVecAdd(child, child, state->body->position);
         vec_copy(target, g_snivelak_target + 0x10);
         target[2] += 4.0f;
         if (CollLine(child, target, 2, state->body, 0))

@@ -24,8 +24,8 @@ typedef struct MuseumBeamTweakUpdateVars {
 
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, char *, int, int, int);
-extern unsigned int g_beam_l30_quad_color;
-extern float g_beam_l30_spin_degrees;
+extern unsigned int g_beam_quad_color_l30;
+extern float g_beam_spin_degrees_l30;
 extern int math_is_value_within_step_pal(void *, float);
 extern char *museum_projectile_spawn_pal(void *, void *, void *, int, float);
 extern char g_str_museum_tweak_label_a[];
@@ -65,8 +65,8 @@ extern int g_beam_width_a[] __attribute__((sda));
 extern int g_beam_width_b[] __attribute__((sda));
 extern int g_beam_width_c[] __attribute__((sda));
 extern int g_beam_width_d[] __attribute__((sda));
-extern int g_beam_l30_quad_texture[] __attribute__((sda));
-extern int g_beam_l30_glow_size[] __attribute__((sda));
+extern int g_beam_quad_texture_l30[] __attribute__((sda));
+extern int g_beam_glow_size_l30[] __attribute__((sda));
 extern int g_beam_alpha_a[] __attribute__((sda));
 extern int g_beam_alpha_b[] __attribute__((sda));
 extern int g_beam_alpha_c[] __attribute__((sda));
@@ -99,12 +99,12 @@ void museum_beam_tweak_update_pal(Moby *obj) {
     unsigned int color;
     switch ((unsigned char)(s8)obj->state) {
     case 0:
-        color = g_beam_l30_quad_color;
+        color = g_beam_quad_color_l30;
         vars->unk_10 = color & 0xff;
         vars->unk_14 = (int)(color & 0xff00) >> 8;
         vars->unk_18 = (color >> 16) & 0xff;
         vars->unk_1C = (unsigned int)color >> 24;
-        g_beam_l30_spin_degrees = 5.0f;
+        g_beam_spin_degrees_l30 = 5.0f;
         moby_set_state(obj,1,-1);
         break;
     case 1:
@@ -126,11 +126,11 @@ void museum_beam_tweak_update_pal(Moby *obj) {
             MuseumTweakMenuAddItem(vars->child, g_beam_width_b, g_str_museum_tweak_label_b, 1, 0, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_width_c, g_str_museum_tweak_label_c, 1, 0, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_width_d, g_str_museum_tweak_label_d, 1, 0, 1000);
-            MuseumTweakMenuAddItem(vars->child, g_beam_l30_glow_size, g_str_museum_tweak_label_e, 1, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, g_beam_glow_size_l30, g_str_museum_tweak_label_e, 1, 0, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_spin_speed, g_str_museum_tweak_label_f, 1, -1000, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_back_offset_a, g_str_museum_tweak_label_g, 1, 0, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_back_offset_b, g_str_museum_tweak_label_h, 1, 0, 1000);
-            MuseumTweakMenuAddItem(vars->child, g_beam_l30_quad_texture, g_str_museum_tweak_label_i, 0, 0, 60);
+            MuseumTweakMenuAddItem(vars->child, g_beam_quad_texture_l30, g_str_museum_tweak_label_i, 0, 0, 60);
             MuseumTweakMenuAddItem(vars->child, g_sign_sparkle_flags_a_l30, g_str_museum_tweak_label_j, 0, 0, 60);
             MuseumTweakMenuAddItem(vars->child, g_sign_sparkle_flags_b_l30, g_str_museum_tweak_label_k, 0, 0, 60);
         }
@@ -175,7 +175,7 @@ void museum_beam_tweak_update_pal(Moby *obj) {
         packed |= vars->unk_18 << 16;
         packed |= vars->unk_14 << 8;
         packed |= vars->unk_1C;
-        g_beam_l30_quad_color = packed;
+        g_beam_quad_color_l30 = packed;
     }
     if (math_is_value_within_step_pal(obj,1.0f)) {
         moby_transform_joint_point(obj,0,matrix);
@@ -209,10 +209,10 @@ extern void *g_tweak_item_ptrs[];
 extern char *g_tweak_item_labels[];
 extern unsigned char g_tweak_item_types[] __attribute__((sda)) NOT_SDA;
 /* Draws the museum tweak menu: a title, up to sixteen item labels with their values, and a marker at the selected item (PAL version). */
-void museum_tweak_menu_draw_pal(Moby *obj) {
+void museum_tweak_menu_draw_pal(Moby *moby) {
     char text[256];
     int i = 0, count = 0;
-    int *vars = obj->pvars;
+    int *vars = moby->pvars;
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     AppendScreenRectPacket(g_museum_menu_box_left, g_museum_menu_box_top, g_museum_menu_box_right, g_museum_menu_box_top + g_museum_menu_line_height * (vars[1] < 17 ? vars[1] : 16), g_museum_menu_box_color, 0);
     text_draw_coloured(2, 8, g_museum_menu_title_color, GetLocalizedString(0xB60), -1);

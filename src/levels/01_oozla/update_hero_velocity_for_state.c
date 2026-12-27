@@ -10,7 +10,7 @@
 #include "structs/camera.h"
 
 extern int g_spherical_world_l01 MACRO_ADDR;
-extern float g_hero_l01_speed_threshold MACRO_ADDR;
+extern float g_hero_speed_threshold_l01 MACRO_ADDR;
 extern CameraSystem g_camera_l01;
 
 /* Update directional movement for the active player locomotion state. */
@@ -127,7 +127,7 @@ void UpdateHeroVelocityForState(void)
         qcopy((VecQuad *)g_hero.motion.momentum, (VecQuad *)g_hero.move_impulse);
         {
             float damping = PER_SEC_SQ(20);
-            if (g_hero.target_speed < g_hero_l01_speed_threshold * 0.0033333336f) {
+            if (g_hero.target_speed < g_hero_speed_threshold_l01 * 0.0033333336f) {
                 if (g_hero.state.control_mode == HERO_MODE_FALL) {
                     float rate = g_hero.stickless_decel;
                     smoothed = cam_get_view_space_vector_length((char *)(VecQuad *)g_hero.motion.velocity);

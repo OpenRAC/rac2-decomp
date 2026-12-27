@@ -10,7 +10,7 @@ extern float g_jitter_trail_alpha_scale;
 extern char g_trail_points[];
 extern float g_jitter_trail_core_width __attribute__((sda));
 extern float g_jitter_trail_halo_width __attribute__((sda));
-extern void gfx_l00_draw_ribbon_with_halo_2(void *, int, int, int, float, float, float);
+extern void gfx_draw_ribbon_with_halo_2_l00(void *, int, int, int, float, float, float);
 /* Draws each of the four jitter trails that still has time left, as a ribbon with a halo whose
    alpha is the trail's value times the global alpha scale. */
 void jitter_trail_draw(void)
@@ -20,7 +20,7 @@ void jitter_trail_draw(void)
     for (i = 0; i < 4; i++) {
         if (g_jitter_trail_timers[i] != 0) {
             int alpha = FloatToInt(IntToFloat(g_jitter_trail_alphas[i]) * g_jitter_trail_alpha_scale);
-            gfx_l00_draw_ribbon_with_halo_2(g_trail_points + i * 0x50, alpha, alpha, 5, g_jitter_trail_core_width, g_jitter_trail_halo_width, 0.2f);
+            gfx_draw_ribbon_with_halo_2_l00(g_trail_points + i * 0x50, alpha, alpha, 5, g_jitter_trail_core_width, g_jitter_trail_halo_width, 0.2f);
         }
     }
 }

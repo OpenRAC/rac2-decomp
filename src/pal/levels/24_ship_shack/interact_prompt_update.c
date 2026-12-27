@@ -18,31 +18,31 @@ extern int g_prompt_hidden_flag;
 /* Shows the interact prompt for this object: when the hero is close, facing it and free to act, it claims the notice, and a press of the button starts the request. */
 void interact_prompt_update_pal(Moby *moby)
 {
-    unsigned int in_range;
-    int claimed;
-    float *vars = moby->pvars;
+    unsigned int permitted;
+    int selected;
+    float *pathState = moby->pvars;
     switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        in_range = 1;
-        claimed = 0;
-        math_store_angle_update_result(moby, vars,
+        permitted = 1;
+        selected = 0;
+        math_store_angle_update_result(moby, pathState,
                           g_prompt_angle_a, g_prompt_angle_b, PAL_SPEED(DEG_PER_SEC(150)));
         if (g_hero.state.control_mode && g_hero.state.current != HERO_STATE_STOP) {
-            if (g_hero.state.control_mode != HERO_MODE_RUN) in_range = 0;
+            if (g_hero.state.control_mode != HERO_MODE_RUN) permitted = 0;
         }
         if (vec_distance_xy(moby->position, (Vec4f *)g_hero.motion.pos) > 3.0f ||
             math_fabs(g_hero.motion.pos[2] - moby->position[2]) > 0.7f)
-            in_range = 0;
+            permitted = 0;
         if (FastDiffRots(g_hero.motion.rot[2],
               fast_arc_tan(moby->position[0] - g_hero.motion.pos[0],
                             moby->position[1] - g_hero.motion.pos[1])) > DEG(90))
-            in_range = 0;
-        if (g_hero.state.current == HERO_STATE_VISIBOMB || g_hero.state.current == HERO_STATE_RIDE) in_range = 0;
-        if (in_range) claimed = TryClaimNotice(1, 0x12EB, 1) != 0;
-        if ((g_pad_state.pressed & PAD_TRIANGLE) && claimed) {
+            permitted = 0;
+        if (g_hero.state.current == HERO_STATE_VISIBOMB || g_hero.state.current == HERO_STATE_RIDE) permitted = 0;
+        if (permitted) selected = TryClaimNotice(1, 0x12EB, 1) != 0;
+        if ((g_pad_state.pressed & PAD_TRIANGLE) && selected) {
             game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK, (int)moby, 0, 0);
             moby->state = 2;
         }

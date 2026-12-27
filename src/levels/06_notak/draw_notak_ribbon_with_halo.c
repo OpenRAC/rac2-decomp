@@ -6,7 +6,7 @@
 #include "game/render.h"
 #include "structs/world_quad.h"
 extern CameraSystem g_camera_l06;
-extern int g_ribbon_l06_core_texture __attribute__((sda)), g_ribbon_l06_halo_texture __attribute__((sda));
+extern int g_ribbon_core_texture_l06 __attribute__((sda)), g_ribbon_halo_texture_l06 __attribute__((sda));
 
 /* Draws the narrow ribbon and its camera-facing halo along the point chain.
  * The EE ABI orders the integer and FP banks independently: count is a3,
@@ -17,14 +17,14 @@ void DrawNotakRibbonWithHalo(Vec4 *points, u32 alpha, u32 outerAlpha, float core
     float length, initialLength, haloLength, firstLength, lastLength;
     int i;
     u32 coreColor, haloColor;
-    core.tex0 = GetEffectTextureDescriptor(g_ribbon_l06_core_texture);
+    core.tex0 = GetEffectTextureDescriptor(g_ribbon_core_texture_l06);
     coreColor = 0xFFFFFF | (alpha << 24);
     core.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     core.tex1 = GS_TEX1_SMOOTH;
     core.clamp = GS_CLAMP_REPEAT;
     core.colors[3] = coreColor; core.colors[2] = coreColor;
     core.colors[1] = coreColor; core.colors[0] = coreColor;
-    halo.tex0 = GetEffectTextureDescriptor(g_ribbon_l06_halo_texture);
+    halo.tex0 = GetEffectTextureDescriptor(g_ribbon_halo_texture_l06);
     halo.alpha = core.alpha; halo.tex1 = core.tex1; halo.clamp = core.clamp;
     haloColor = 0x7F2020 | (outerAlpha << 24);
     halo.colors[3] = haloColor; halo.colors[2] = haloColor;

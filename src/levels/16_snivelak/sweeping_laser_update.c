@@ -13,11 +13,8 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "game/moby.h"
 #include "globals/particle_template.h"
-
-extern void global_object_start(void *, int value);
-extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
-extern void tracked_moby_set_state(int use_first_state, int slot_value);
 
 typedef struct { VecQuad beam; HitInfo request; VecQuad closest; } LaserWorkspace;
 extern CollisionHit g_collision_hit_l16;
@@ -25,7 +22,6 @@ extern char *g_hud_timer_a_state_l16 MACRO_ADDR;
 extern char *g_sweeping_laser_target_b MACRO_ADDR;
 extern Vec4 g_zero_vector_l16 MACRO_ADDR;
 extern void DrawBeamQuads(void *);
-extern void make_hit_descriptor(char *, int, int, ParticleTemplate *, float);
 /* Swings a laser beam between two points, plays its sound, and hurts whatever the beam touches. */
 void sweeping_laser_update(Moby *object)
 {

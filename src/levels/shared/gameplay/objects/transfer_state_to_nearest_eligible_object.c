@@ -5,6 +5,7 @@
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 
 extern int g_moby_group_count_l09 __attribute__((sda));
 
@@ -16,11 +17,6 @@ extern unsigned short *g_moby_group_lists_l09[];
 extern LevelPath *g_paths_l09[];
 
 extern int g_trooper_spawn_delay_max __attribute__((sda));
-
-
-extern int trooper_legs_find_largest_value(unsigned char *);
-
-extern int trooper_legs_count_with_value(unsigned char *, int);
 
 /* Finds the nearest suitable enemy and hands it this enemy's path and job. */
 void TransferStateToNearestEligibleObject(Moby *object) {

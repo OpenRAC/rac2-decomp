@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
 #include "globals/glow_entry.h"
 
 extern unsigned char g_cheats[] __attribute__((sda));
@@ -10,8 +12,6 @@ extern float g_big_head_scale_l00 __attribute__((sda));
 extern float g_hero_float_param_l00 __attribute__((sda));
 extern GlowEntry g_big_head_manipulator_l00 __attribute__((sda));
 extern GlowEntry g_glow_records_l00[];
-extern void level_spawn_glow_object(char *);
-extern void level_update_glow_objects(char *);
 
 /* Sets the two option-dependent scales, attaches manipulator 24 to the object (scaled 0.92, or
    0.97 of the first scale and the first scale itself) unless object kind 0xF6B, then either

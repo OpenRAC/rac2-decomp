@@ -5,7 +5,7 @@
 
 /*
  * Class 4855.
- * Its update: homing_l20_shot_update.
+ * Its update: homing_shot_update_l20.
  */
 typedef struct YeedilHomingShotVars {
     /* 0x00 */ u8 pad_00[0x10];

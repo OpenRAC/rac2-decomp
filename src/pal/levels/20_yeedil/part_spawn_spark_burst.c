@@ -11,23 +11,23 @@ extern void *part_spawn_cloud_pal(float *out, float *dir, int a, int b, unsigned
 extern CameraSystem g_camera_l20;
 
 /* Throws 20 bursts of sparks and smoke out from a point. */
-void part_l20_spawn_spark_burst_pal(float *origin)
+void part_spawn_spark_burst_l20_pal(float *origin)
 {
     float to_camera[4];
     float dir[4];
     float out[4];
-    float camera_angle;
+    float ang;
     float scale;
     float mag;
     float angle;
     float rand_value;
     int id;
     int i;
-    char *effect;
-    char *effect_data;
+    char *smoke;
+    char *smoke_ext;
 
     FastVecSub(to_camera, g_camera_l20.pos, origin);
-    camera_angle = fast_arc_tan(to_camera[0], to_camera[1]);
+    ang = fast_arc_tan(to_camera[0], to_camera[1]);
 
     for (i = 19; i >= 0; i--) {
         rand_value = math_random_float_range(0.2f, 3.0f);
@@ -37,20 +37,20 @@ void part_l20_spawn_spark_burst_pal(float *origin)
         out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);
         out[1] = origin[1] + math_random_signed_float_range(0.0f, 0.2f);
         out[2] = origin[2] + math_random_signed_float_range(0.0f, 0.2f);
-        effect = part_spawn_spinning_spark_pal((char *)out, 0.0f, 1.0f, 1.01f, rand_value, id, (char *)dir, 0x7F202020, 0);
-        if (effect != 0) {
-            effect_data = effect + 32;
-            *(unsigned char *)(effect + 3) = 0x44;
-            *(short *)(effect + 0xA) = 0x4B;
-            *(unsigned char *)(effect + 9) = FloatToInt(4.0f) + 0x40;
-            *(float *)(effect_data + 0x1C) = IntToFloat(4);
-            *(int *)(effect_data + 4) = 3;
-            *(unsigned char *)(effect_data + 0xA) = 0x30;
-            *(unsigned char *)(effect_data + 0xB) = *(unsigned char *)(effect + 0xA);
+        smoke = part_spawn_spinning_spark_pal((char *)out, 0.0f, 1.0f, 1.01f, rand_value, id, (char *)dir, 0x7F202020, 0);
+        if (smoke != 0) {
+            smoke_ext = smoke + 32;
+            *(unsigned char *)(smoke + 3) = 0x44;
+            *(short *)(smoke + 0xA) = 0x4B;
+            *(unsigned char *)(smoke + 9) = FloatToInt(4.0f) + 0x40;
+            *(float *)(smoke_ext + 0x1C) = IntToFloat(4);
+            *(int *)(smoke_ext + 4) = 3;
+            *(unsigned char *)(smoke_ext + 0xA) = 0x30;
+            *(unsigned char *)(smoke_ext + 0xB) = *(unsigned char *)(smoke + 0xA);
         }
         scale = math_random_float_range(1.0f, 2.0f);
         mag = math_random_float_range(0.0f, DEG(80));
-        angle = FastAddRotations(camera_angle, math_random_signed_float_range(0.0f, DEG(80)));
+        angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, DEG(80)));
         vec_build_spherical_offset(dir, scale * PAL_SPEED(PER_SEC(1)), angle, mag);
         out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
         out[1] = origin[1] + math_random_signed_float_range(0.0f, 0.1f);

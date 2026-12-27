@@ -21,7 +21,7 @@ void endako_boss_update_attachment_pal(Moby *entity) {
     if (obj == 0) {
         Moby *made = CreateMoby(0xC49);
         state->eased_child = made;
-        if ((char *)made != 0) {
+        if (made != 0) {
             moby_init_child_from_parent(made, 0);
         }
         return;
@@ -32,20 +32,20 @@ void endako_boss_update_attachment_pal(Moby *entity) {
         obj->flags |= MOBY_HIDDEN;
         (((char *)state->eased_child))[0x31] = 0;
     } else {
-        char *cur;
+        Moby *cur;
         obj->flags &= ~MOBY_HIDDEN;
         (((char *)state->eased_child))[0x31] = 1;
         cur = state->eased_child;
         state->child_turn.goal[2] = fast_subtract_rotations(
-            fast_arc_tan(g_hero.motion.pos[0] - *(float *)(cur + 0x10),
-                          g_hero.motion.pos[1] - *(float *)(cur + 0x14)),
+            fast_arc_tan(g_hero.motion.pos[0] - cur->position[0],
+                          g_hero.motion.pos[1] - cur->position[1]),
             entity->rot[2]);
         joint_turn_update(state->eased_child, &state->child_turn, 0, PAL_ACCEL(0.03f), PAL_ACCEL(0.3f));
         value_set_and_smooth_pal(state->eased_child, &state->child_turn, 0, 1, 2.5f);
     }
     {
-        u8 *last = state->eased_child;
-        if ((last[0x60] & 2) && last[0x43] == 1) {
+        Moby *last = state->eased_child;
+        if ((last->anim_flags & 2) && last->next_seq == 1) {
             anim_start_blended_pal(last, 0, 0, 8);
         }
     }

@@ -5,8 +5,6 @@
 #include "game/moby.h"
 
 extern int g_nanotech_cooldown __attribute__((sda));
-extern int PickAmmoDropItem(void *, int *);
-extern char *SpawnWeaponAmmoPickup(void *, int, int, int);
 
 /* Selects the object's drop kind, emits the requested count, and resets its
  * halfword at +0xB4 before handing it to the state helper. */

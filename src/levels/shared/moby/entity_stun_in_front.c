@@ -34,7 +34,7 @@ void entity_stun_in_front(Moby *obj, float value) {
     float offset[4];
     unsigned short *idPtr;
     Moby *entity;
-    u8 *entityVars;
+    BotVars *entityVars;
 
     if (obj->group == 0xFF)
         return;
@@ -52,9 +52,9 @@ void entity_stun_in_front(Moby *obj, float value) {
             vec_transform_by_object_or_given(obj, offset, offset, 0);
             if (offset[0] > 0.0f && offset[0] < 1.0f && math_fabs(offset[1]) < 0.7f &&
                 math_fabs(offset[2]) < 0.5f) {
-                entityVars = entity->pvars;
+                entityVars = (BotVars *)entity->pvars;
                 moby_set_state(entity, 5, 1);
-                *(float *)(entityVars + 0x374) = value;
+                entityVars->dodge_yaw = value;
                 entity->state_time = 0;
             }
         }
@@ -110,7 +110,7 @@ int group_is_nearest_to_target(Moby *obj, u8 *target) {
     return 1;
 }
 
-typedef struct { u8 b[0x10]; } Local16;
+typedef struct { u8 b[0x10]; } MobyComputeOppositeLocals;
 
 extern f32 g_moby_opposite_point_distance __attribute__((sda));
 
@@ -122,8 +122,8 @@ extern void refresh_moby_spatial_bounds(u8 *);
 
 /* Computes two points on opposite sides of the object, one along its direction and one against it. */
 void moby_compute_opposite_points(Moby *obj, u8 *outA, u8 *outB) {
-    Local16 dirA;
-    Local16 dirB;
+    MobyComputeOppositeLocals dirA;
+    MobyComputeOppositeLocals dirB;
 
     vec_scale_to_length(dirA.b, obj->rot_rows, g_moby_opposite_point_distance);
     FastVecScale(dirB.b, dirA.b, -1.0f);

@@ -10,6 +10,7 @@
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/particles.h"
 #include "globals/page_preview.h"
 #include "globals/save_slot_rows.h"
 #include "globals/map_overlay_state.h"
@@ -41,8 +42,6 @@ int menu_blend_highlight_color(int start, int first, int second)
     return FastTweenColor(first, second, fraction);
 }
 
-extern void menu_clear_block_fields(void);
-extern void popup_set_flag_on(void *);
 extern volatile int g_menu_panel_active;
 extern UiState *g_ui __attribute__((sda));
 

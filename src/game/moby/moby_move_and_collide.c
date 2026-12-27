@@ -1,16 +1,10 @@
 #include "common.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern void FastVecSub(void *, void *, void *);
 extern int coll_test_point(void *, float, int, void *);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
 extern CollisionHit g_collision_hit;
 
 /* Moves an object by a step, pushing it out of walls and down onto the floor, and reports what it touched. */

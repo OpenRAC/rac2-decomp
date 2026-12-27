@@ -15,17 +15,17 @@
 
 extern int g_current_game_mode_l03 MACRO_ADDR;
 
-extern void ref_L03_002AD540_00(void);
-extern void ref_L03_002AD540_01(void);
-extern void ref_L03_002AD540_02(void);
-extern void ref_L03_002AD540_03(char *a0, char *a1, char *a2);
-extern void ref_L03_002AD540_04(void);
-extern void ref_L03_002AD540_05(void);
+extern void hero_update_frame_any(void);
+extern void UpdateHeroInputAndHistory_any(void);
+extern void hero_process_action_command_any(void);
+extern void hero_find_ledge_grab_any(char *a0, char *a1, char *a2);
+extern void FindGrindRail_any(void);
+extern void hero_decide_state_any(void);
 extern void hero_update_zapper_us2(void);
 extern void hero_play_collection_voice_line_us2(void);
 extern void hero_update_stat_trackers_us2(void);
 extern void hero_update_collection_progress_us2(void);
-extern void ref_L03_002AD540_06(void);
+extern void UpdateHeroBlinkAndItemTint_any(void);
 
 /* Runs the per-frame hero update for the level 3 build, restoring the pad words afterwards (USA v2.00). */
 void level_update_frame_us2(void) {
@@ -54,17 +54,17 @@ void level_update_frame_us2(void) {
     g_hero.glow_draw_queued = 0;
     g_hero.draw_queue_count = 0;
     if (g_hero.vehicle_mode != HERO_AS_RATCHET) {
-        ref_L03_002AD540_00();
+        hero_update_frame_any();
         pad->held = held;
         pad->pressed = pressed;
         return;
     }
     AdvanceHeroAnimation();
-    ref_L03_002AD540_01();
-    ref_L03_002AD540_02();
-    ref_L03_002AD540_03(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
-    ref_L03_002AD540_04();
-    ref_L03_002AD540_05();
+    UpdateHeroInputAndHistory_any();
+    hero_process_action_command_any();
+    hero_find_ledge_grab_any(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
+    FindGrindRail_any();
+    hero_decide_state_any();
     if (g_current_game_mode_l03 == GAME_MODE_CUTSCENE || g_current_game_mode_l03 == GAME_MODE_SPACE) {
         if (g_hero.hide_hero != 0)
             hero_set_objects_flag_bit();
@@ -122,7 +122,7 @@ void level_update_frame_us2(void) {
         Hero *q = &g_hero;
         light_moby_from_zones((int)q->moby);
     }
-    ref_L03_002AD540_06();
+    UpdateHeroBlinkAndItemTint_any();
     UpdateHeroMobyProbedHeightBounds();
     {
         PadState *q = &g_pad_state;

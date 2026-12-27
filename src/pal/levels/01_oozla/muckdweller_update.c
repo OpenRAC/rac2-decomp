@@ -37,34 +37,34 @@ typedef struct { s16 value; } Timer16;
 
 /* Runs the moby's state machine on obj[0x95]; from state 3 on, except 5, it then eases the
    rotation at 0xF4 and 0xF0 towards a direction, each angle clamped to 40 degrees. */
-void muckdweller_update_pal(Moby *moby)
+void muckdweller_update_pal(Moby *obj)
 {
     f32 delta[4] __attribute__((aligned(16)));
     f32 pos[4] __attribute__((aligned(16)));
     f32 matrix[16] __attribute__((aligned(16)));
     f32 inverse[16] __attribute__((aligned(16)));
-    f32 old_inverse[16] __attribute__((aligned(16)));
+    f32 oldInverse[16] __attribute__((aligned(16)));
     f32 height;
-    MuckdwellerVars *state = moby->pvars;
+    MuckdwellerVars *state = obj->pvars;
     f32 rate, speed, angle, pitch;
     s32 result;
 
-    if (moby->behavior)
-        muckdweller_update_targeting(moby);
-    switch (moby->behavior) {
+    if (obj->behavior)
+        muckdweller_update_targeting(obj);
+    switch (obj->behavior) {
     case 0:
-        muckdweller_init_pal(moby);
+        muckdweller_init_pal(obj);
         break;
     case 1:
         if (state->unk_3D0) {
-            moby->flags |= 1;
-            moby->collision = 0;
-            moby->in_view = 0;
+            obj->flags |= 1;
+            obj->collision = 0;
+            obj->in_view = 0;
         }
         if (state->aim.found == 1 && FastDecTimer(&state->timer_3D4)) {
             if (state->unk_3D0) {
-                muckdweller_find_farthest_anchor(moby, pos);
-                FastVecSub(delta, pos, moby->position);
+                muckdweller_find_farthest_anchor(obj, pos);
+                FastVecSub(delta, pos, obj->position);
                 rate = PER_SEC(2);
                 if (FastVecLength(delta) * rate < PAL_SPEED(PER_SEC(8)))
                     speed = FastVecLength(delta) * rate;
@@ -72,90 +72,90 @@ void muckdweller_update_pal(Moby *moby)
                     speed = PAL_SPEED(PER_SEC(8));
                 vec_scale_to_length(delta, delta, speed);
                 height = 0;
-                delta[2] = weapon_compute_shot_launch_speed(moby->position, pos, &height, speed, -PAL_ACCEL(0.005f));
+                delta[2] = weapon_compute_shot_launch_speed(obj->position, pos, &height, speed, -PAL_ACCEL(0.005f));
                 qcopy(state->reaction.velocity, delta);
                 qcopy(state->target_390, pos);
-                if (moby->next_seq != 12)
-                    anim_start_blended_pal(moby, 12, 0, 2);
+                if (obj->next_seq != 12)
+                    anim_start_blended_pal(obj, 12, 0, 2);
                 if (height > 0)
-                    moby->anim_speed = 51.0f / height;
-                moby->collision = moby->pclass->collision;
-                moby->in_view = 1;
-                moby->flags &= 0xfffe;
-                moby_set_state(moby, 0, 2);
+                    obj->anim_speed = 51.0f / height;
+                obj->collision = obj->pclass->collision;
+                obj->in_view = 1;
+                obj->flags &= 0xfffe;
+                moby_set_state(obj, 0, 2);
             } else {
                 if (state->path_c != -1)
                     state->aim_target = state->path_c;
-                if (moby->next_seq != 7)
-                    anim_start_blended_pal(moby, 7, 0, math_random_int_range(7, 12));
-                moby_set_state(moby, 3, 3);
+                if (obj->next_seq != 7)
+                    anim_start_blended_pal(obj, 7, 0, math_random_int_range(7, 12));
+                moby_set_state(obj, 3, 3);
             }
         }
         break;
     case 2: {
         f32 distance;
 
-        FastVecAdd(moby->position, moby->position, state->reaction.velocity);
-        MobySpringTurn(moby, fast_arc_tan(state->aim.position[0] - moby->position[0], state->aim.position[1] - moby->position[1]),
+        FastVecAdd(obj->position, obj->position, state->reaction.velocity);
+        MobySpringTurn(obj, fast_arc_tan(state->aim.position[0] - obj->position[0], state->aim.position[1] - obj->position[1]),
                       state->move.turn_accel, state->move.braking, state->move.max_turn_speed * 2, &state->move.turn_velocity);
         state->reaction.velocity[2] -= PAL_ACCEL(0.005f);
-        if (state->reaction.velocity[2] <= 0 && math_fabs(moby->position[2] - state->target_390[2]) < -state->reaction.velocity[2]) {
-            moby->anim_speed = 1;
-            moby->position[2] = state->target_390[2];
+        if (state->reaction.velocity[2] <= 0 && math_fabs(obj->position[2] - state->target_390[2]) < -state->reaction.velocity[2]) {
+            obj->anim_speed = 1;
+            obj->position[2] = state->target_390[2];
             state->reaction.velocity[2] = 0;
-            distance = vec_distance_xy(moby->position, state->target_390);
+            distance = vec_distance_xy(obj->position, state->target_390);
             if (distance < FastVecLength(state->reaction.velocity)) {
-                qcopy(moby->position, state->target_390);
+                qcopy(obj->position, state->target_390);
                 qzero(state->reaction.velocity);
             }
-            if (moby->anim_flags & 2) {
-                qcopy(state->target_2B0, moby->position);
-                if (moby->next_seq != 6)
-                    anim_start_blended_pal(moby, 6, 0, 10);
-                moby->anim_speed = 1;
+            if (obj->anim_flags & 2) {
+                qcopy(state->target_2B0, obj->position);
+                if (obj->next_seq != 6)
+                    anim_start_blended_pal(obj, 6, 0, 10);
+                obj->anim_speed = 1;
                 state->turn_offset = math_random_signed_float_range(20, 45) * DEG(1);
                 if (state->path_c != -1)
                     state->aim_target = state->path_c;
                 if (state->unk_3D3)
-                    moby_set_state(moby, 2, 3);
+                    moby_set_state(obj, 2, 3);
                 else {
                     if (state->chase_path != -1)
                         state->move.area_path = state->chase_path;
-                    moby_set_state(moby, 3, 3);
+                    moby_set_state(obj, 3, 3);
                 }
             }
         }
         break;
     }
     case 3:
-        switch (moby->state) {
+        switch (obj->state) {
         case 1:
-            if ((moby->anim_flags & 2) && !state->timer_3D8) {
+            if ((obj->anim_flags & 2) && !state->timer_3D8) {
                 int wait = math_random_int_range(180, 440);
 
                 wait = PAL_FRAMES(wait);
                 state->timer_3D8 = wait;
-                if (moby->next_seq != 6)
-                    anim_start_blended_pal(moby, 6, 7, math_random_int_range(7, 12));
-                moby_set_state(moby, 2, -1);
+                if (obj->next_seq != 6)
+                    anim_start_blended_pal(obj, 6, 7, math_random_int_range(7, 12));
+                moby_set_state(obj, 2, -1);
             }
             break;
         case 2:
-            moby_move_keeping_transform_alt_pal(moby, state->target_2B0);
-            if (!moby->frame) {
+            moby_move_keeping_transform_alt_pal(obj, state->target_2B0);
+            if (!obj->frame) {
                 if ((state->aim.found == 1 || state->timer_3D6) &&
-                    (state->linked_moby != -1 || (*(s32 *)state->target_uid == moby->uid && !state->timer_404))) {
+                    (state->linked_moby != -1 || (*(s32 *)state->target_uid == obj->uid && !state->timer_404))) {
                     if (state->chase_path != -1)
                         state->move.area_path = state->chase_path;
                     state->timer_3D6 = 300;
                     if (state->linked_moby != -1) {
-                        if (moby->next_seq != 7)
-                            anim_start_blended_pal(moby, 7, 0, math_random_int_range(7, 12));
-                        moby_set_state(moby, 3, -1);
+                        if (obj->next_seq != 7)
+                            anim_start_blended_pal(obj, 7, 0, math_random_int_range(7, 12));
+                        moby_set_state(obj, 3, -1);
                     } else {
-                        if (moby->next_seq != (rand() & 1) + 2)
-                            anim_start_blended_pal(moby, (rand() & 1) + 2, 0, math_random_int_range(7, 12));
-                        moby_set_state(moby, 5, -1);
+                        if (obj->next_seq != (rand() & 1) + 2)
+                            anim_start_blended_pal(obj, (rand() & 1) + 2, 0, math_random_int_range(7, 12));
+                        moby_set_state(obj, 5, -1);
                     }
                 } else {
                     Timer16 timer = *(Timer16 *)&state->timer_3D8;
@@ -164,13 +164,13 @@ void muckdweller_update_pal(Moby *moby)
                         break;
                     if (!state->timer_3D6 && state->linked_moby == -1) {
                         state->timer_3D8 = 100;
-                        if (moby->next_seq != (rand() & 1))
-                            anim_start_blended_pal(moby, rand() & 1, 0, 12);
-                        moby_set_state(moby, 1, 3);
+                        if (obj->next_seq != (rand() & 1))
+                            anim_start_blended_pal(obj, rand() & 1, 0, 12);
+                        moby_set_state(obj, 1, 3);
                     } else if (!timer.value && state->linked_moby == -1) {
-                        if (moby->next_seq != (rand() & 1) + 4)
-                            anim_start_blended_pal(moby, (rand() & 1) | 4, 0, 12);
-                        moby_set_state(moby, 1, 3);
+                        if (obj->next_seq != (rand() & 1) + 4)
+                            anim_start_blended_pal(obj, (rand() & 1) | 4, 0, 12);
+                        moby_set_state(obj, 1, 3);
                     }
                 }
             }
@@ -178,53 +178,53 @@ void muckdweller_update_pal(Moby *moby)
         case 3: {
             f32 distance;
 
-            moby_move_keeping_transform_pal(moby, state->target_390);
-            distance = vec_distance_xy(moby->position, state->target_390);
-            if (moby->anim_flags & 2) {
+            moby_move_keeping_transform_pal(obj, state->target_390);
+            distance = vec_distance_xy(obj->position, state->target_390);
+            if (obj->anim_flags & 2) {
                 if ((state->aim.moby->oclass != MOBY_CLASS_BURSTING_POD && distance <= 3) ||
                     (state->aim.moby->oclass == MOBY_CLASS_BURSTING_POD && distance < 1)) {
                     state->timer_404 = 150;
                     state->distance = 0.3f;
                     state->particle = 0;
-                    if (moby->next_seq != 8)
-                        anim_start_blended_pal(moby, 8, 0, math_random_int_range(4, 7));
-                    moby_set_state(moby, 0, 4);
+                    if (obj->next_seq != 8)
+                        anim_start_blended_pal(obj, 8, 0, math_random_int_range(4, 7));
+                    moby_set_state(obj, 0, 4);
                 }
                 if (state->aim.found != 1 && !state->timer_3D6 && state->linked_moby == -1 && !math_random_int_below(39)) {
                     if (!math_random_int_below(3)) {
                         state->timer_404 = 150;
                         state->distance = 0.3f;
                         state->particle = 0;
-                        if (moby->next_seq != 8)
-                            anim_start_blended_pal(moby, 8, 0, math_random_int_range(4, 7));
-                        moby_set_state(moby, 0, 4);
+                        if (obj->next_seq != 8)
+                            anim_start_blended_pal(obj, 8, 0, math_random_int_range(4, 7));
+                        moby_set_state(obj, 0, 4);
                     } else {
-                        if (moby->next_seq != 6)
-                            anim_start_blended_pal(moby, 6, 0, math_random_int_range(12, 18));
-                        moby_set_state(moby, 4, 3);
+                        if (obj->next_seq != 6)
+                            anim_start_blended_pal(obj, 6, 0, math_random_int_range(12, 18));
+                        moby_set_state(obj, 4, 3);
                     }
                 }
             }
             break;
         }
         case 4:
-            moby_move_keeping_transform_alt_pal(moby, state->target_2B0);
-            if (moby->anim_flags & 2) {
-                if (!state->timer_404 || vec_distance_xy(moby->position, g_hero.motion.pos) > 7) {
+            moby_move_keeping_transform_alt_pal(obj, state->target_2B0);
+            if (obj->anim_flags & 2) {
+                if (!state->timer_404 || vec_distance_xy(obj->position, g_hero.motion.pos) > 7) {
                     state->timer_3D8 = 50;
-                    if (moby->next_seq != (rand() & 1) + 4)
-                        anim_start_blended_pal(moby, (rand() & 1) | 4, 0, 12);
-                    moby_set_state(moby, 1, 3);
+                    if (obj->next_seq != (rand() & 1) + 4)
+                        anim_start_blended_pal(obj, (rand() & 1) | 4, 0, 12);
+                    moby_set_state(obj, 1, 3);
                 }
             }
             break;
         case 5:
-            MobySpringTurn(moby, fast_arc_tan(state->aim.position[0] - moby->position[0], state->aim.position[1] - moby->position[1]),
+            MobySpringTurn(obj, fast_arc_tan(state->aim.position[0] - obj->position[0], state->aim.position[1] - obj->position[1]),
                           state->move.turn_accel * 2, state->move.braking, state->move.max_turn_speed * 2, &state->move.turn_velocity);
-            if (moby->anim_flags & 2) {
-                if (moby->next_seq != 7)
-                    anim_start_blended_pal(moby, 7, 0, math_random_int_range(7, 12));
-                moby_set_state(moby, 3, -1);
+            if (obj->anim_flags & 2) {
+                if (obj->next_seq != 7)
+                    anim_start_blended_pal(obj, 7, 0, math_random_int_range(7, 12));
+                moby_set_state(obj, 3, -1);
             }
             break;
         }
@@ -233,65 +233,65 @@ void muckdweller_update_pal(Moby *moby)
         f32 distance;
         Moby *target;
 
-        distance = moby_get_anim_value(moby);
+        distance = moby_get_anim_value(obj);
         target = state->aim.moby;
-        math_approach_target_with_direction_mode(&moby->rot[2], fast_arc_tan(target->position[0] - moby->position[0], target->position[1] - moby->position[1]),
+        math_approach_target_with_direction_mode(&obj->rot[2], fast_arc_tan(target->position[0] - obj->position[0], target->position[1] - obj->position[1]),
                       state->move.turn_accel, state->move.turn_braking, state->move.max_turn_speed, &state->move.turn_velocity, 0);
-        if (moby->seq == 8 && distance >= 18 && distance <= 23) {
-            moby->anim_speed = 0.4f;
-            coll_test_hit_at_bone(moby, 0, 0x4000001, 0, 1, 0, 0.2f, (f32)state->info.damage, 1);
-            muckdweller_fire_spit_shot_pal(moby, 0);
+        if (obj->seq == 8 && distance >= 18 && distance <= 23) {
+            obj->anim_speed = 0.4f;
+            coll_test_hit_at_bone(obj, 0, 0x4000001, 0, 1, 0, 0.2f, (f32)state->info.damage, 1);
+            muckdweller_fire_spit_shot_pal(obj, 0);
         } else {
-            moby->anim_speed = 1;
-            muckdweller_fire_spit_shot_pal(moby, 1);
+            obj->anim_speed = 1;
+            muckdweller_fire_spit_shot_pal(obj, 1);
         }
-        if (moby->seq == 8 && distance >= 25) {
-            state->mouth_x = FastCos(moby->rot[2]) * 3.25f;
-            state->mouth_y = FastSin(moby->rot[2]) * 3.25f;
+        if (obj->seq == 8 && distance >= 25) {
+            state->mouth_x = FastCos(obj->rot[2]) * 3.25f;
+            state->mouth_y = FastSin(obj->rot[2]) * 3.25f;
             state->mouth_z = 0;
-            FastVecAdd(&state->mouth_x, &state->mouth_x, moby->position);
+            FastVecAdd(&state->mouth_x, &state->mouth_x, obj->position);
             *(f32 *)&state->mouth_z = coll_probe_ground_height_below(&state->mouth_x, 0, 0.5f) + 0.025f;
-            part_spawn_puffs_around_point(moby, 1);
+            part_spawn_puffs_around_point(obj, 1);
         }
-        if (moby->anim_flags & 2) {
-            if (moby->next_seq != 6)
-                anim_start_blended_pal(moby, 6, 0, math_random_int_range(12, 18));
-            moby_set_state(moby, 4, 3);
+        if (obj->anim_flags & 2) {
+            if (obj->next_seq != 6)
+                anim_start_blended_pal(obj, 6, 0, math_random_int_range(12, 18));
+            moby_set_state(obj, 4, 3);
         }
         break;
     }
     case 5:
-        result = moby_dispatch_action_by_kind(moby, &state->reaction.fade.timer);
+        result = moby_dispatch_action_by_kind(obj, &state->reaction.fade.timer);
         if (result & 1)
-            moby_set_state(moby, 0, 6);
+            moby_set_state(obj, 0, 6);
         else if (result & 2) {
             state->group_index = -1;
-            part_spawn_moving_bubbles_pal(moby);
+            part_spawn_moving_bubbles_pal(obj);
             if (state->chase_path != -1)
                 state->move.area_path = state->chase_path;
             if (state->path_c != -1)
                 state->aim_target = state->path_c;
             state->timer_3D6 = 500;
             state->timer_3D8 = 25;
-            if (moby->next_seq != (rand() & 1) + 4)
-                anim_start_blended_pal(moby, (rand() & 1) | 4, 0, 12);
-            moby_set_state(moby, 1, 3);
+            if (obj->next_seq != (rand() & 1) + 4)
+                anim_start_blended_pal(obj, (rand() & 1) | 4, 0, 12);
+            moby_set_state(obj, 1, 3);
         }
         break;
     case 6:
-        SetDeathBits_pal(moby, 0, 3);
-        part_spawn_moving_bubbles_pal(moby);
-        part_spawn_puffs_around_point(moby, 1);
-        part_queue_moby_for_glow(moby, 0, 0);
+        SetDeathBits_pal(obj, 0, 3);
+        part_spawn_moving_bubbles_pal(obj);
+        part_spawn_puffs_around_point(obj, 1);
+        part_queue_moby_for_glow(obj, 0, 0);
         break;
     }
-    if (moby->behavior != 5 && moby->behavior >= 3) {
+    if (obj->behavior != 5 && obj->behavior >= 3) {
         *(VecQuad *)pos = 0;
-        pos[2] = moby->rot[2];
+        pos[2] = obj->rot[2];
         vec_copy(delta, pos);
         euler_to_matrix(matrix, delta);
         matrix_from_basis_rows(inverse, matrix);
-        matrix_from_basis_rows(old_inverse, moby->rot_rows);
+        matrix_from_basis_rows(oldInverse, obj->rot_rows);
         {
             f32 *v;
             Moby *target = state->move.ground_moby;
@@ -314,10 +314,10 @@ void muckdweller_update_pal(Moby *moby)
             pitch = DEG(40);
         else if (pitch < -DEG(40))
             pitch = -DEG(40);
-        math_approach_target_with_direction_mode(&moby->rot[1], angle, PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG_PER_SEC(6)),
+        math_approach_target_with_direction_mode(&obj->rot[1], angle, PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG_PER_SEC(6)),
                       PAL_SPEED(PER_SEC(DEG(360))), &state->pitch_velocity, 0);
-        math_approach_target_with_direction_mode(moby->rot, pitch, PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG_PER_SEC(6)),
+        math_approach_target_with_direction_mode(obj->rot, pitch, PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG_PER_SEC(6)),
                       PAL_SPEED(PER_SEC(DEG(360))), &state->yaw_velocity, 0);
     }
-    muckdweller_tick_timers_pal(moby);
+    muckdweller_tick_timers_pal(obj);
 }

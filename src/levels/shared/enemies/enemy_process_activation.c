@@ -7,7 +7,7 @@
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "structs/hero.h"
-extern int trooper_legs_count_with_value(void *, int);
+#include "game/particles.h"
 extern void STUB_printf(const char *, ...);
 extern char g_str_enemy_activation_debug[];
 extern int g_level_frame_count_l09[] __attribute__((sda));

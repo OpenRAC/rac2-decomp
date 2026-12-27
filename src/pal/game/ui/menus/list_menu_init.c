@@ -20,12 +20,12 @@ extern void widget_set_scale(void *, float, float, float, float);
    253.0 and 200.0 in it, names the four children at +0x00, +0x4C, +0xE4 and
    +0x130, gives each of them its colour and its metric, and ends with the
    object's own fields at +0x170, +0x174, +0x178 and +0x17C. */
-void list_menu_init_pal(UiListMenu *object, UiPool *parent)
+void list_menu_init_pal(UiListMenu *object, UiPool *arg)
 {
     int *allocation;
-    object->pool = parent;
-    if (parent != 0) {
-        allocation = ui_use_cell(16, pool_alloc_cell(parent));
+    object->pool = arg;
+    if (arg != 0) {
+        allocation = ui_use_cell(16, pool_alloc_cell(arg));
         object->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
@@ -35,11 +35,11 @@ void list_menu_init_pal(UiListMenu *object, UiPool *parent)
     object->enabled = 1;
     object->position[0] = 253.0f;
     object->position[1] = 200.0f;
-    sprite_init(&object->back, g_menu_widget_desc_first, parent);
-    sprite_init(&object->frame, g_menu_widget_desc_third, parent);
-    sprite_init(&object->cursor, g_menu_frame_desc, parent);
-    icon_init(&object->icon, g_menu_small_icon_desc, parent);
-    option_list_init(&object->list, parent);
+    sprite_init(&object->back, g_menu_widget_desc_first, arg);
+    sprite_init(&object->frame, g_menu_widget_desc_third, arg);
+    sprite_init(&object->cursor, g_menu_frame_desc, arg);
+    icon_init(&object->icon, g_menu_small_icon_desc, arg);
+    option_list_init(&object->list, arg);
     *widget_get_colors(&object->back) = 0x60442D00;
     *widget_get_colors(&object->frame) = 0x55F0C070;
     *widget_get_colors(&object->cursor) = 0x70FFFEED;

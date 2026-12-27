@@ -10,7 +10,7 @@
 #include "game/camera.h"
 #include "pvars/scripted_pickup.h"
 
-extern CheckpointState g_level_l20_checkpoint;
+extern CheckpointState g_level_checkpoint_l20;
 
 /* scripted_pickup_update: a scripted moby's three states. Its unit is -G8, so the global
    loads are single macro instructions (absolute for g_moby_pool_start_l20, $gp for the
@@ -38,7 +38,7 @@ void scripted_pickup_update(Moby *self) {
             break;
         }
         uid = (u16)self->uid;
-        if (g_level_l20_checkpoint.mobys.gone[(s16)uid]) {
+        if (g_level_checkpoint_l20.mobys.gone[(s16)uid]) {
             self->state = 3;
             break;
         }

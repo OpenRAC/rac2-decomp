@@ -6,14 +6,14 @@
 #include "game/audio.h"
 
 
-extern double ref_L12_00420838_00 __attribute__((sda));
-extern double ref_L12_00420838_01 __attribute__((sda));
-extern double ref_L12_00420838_02 __attribute__((sda));
-extern int ref_L12_00420838_03 __attribute__((sda));
+extern double g_hit_flash_explode_value_a __attribute__((sda));
+extern double g_hit_flash_explode_value_b __attribute__((sda));
+extern double g_hit_flash_explode_value_c __attribute__((sda));
+extern int g_hit_flash_explode_value_d __attribute__((sda));
 
 /* Hand-adapted from hit_trigger_update. */
 /* Waits until the hero hits it, then plays a flash, a sound and an effect. */
-void hit_l12_flash_update(Moby *self) {
+void hit_flash_update_l12(Moby *self) {
     Flash4364Vars *vars = self->pvars;
 
     switch (self->state) {
@@ -28,9 +28,9 @@ void hit_l12_flash_update(Moby *self) {
         self->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        part_explode_object_into_pieces(self, &ref_L12_00420838_02, &ref_L12_00420838_01, &ref_L12_00420838_00, 0xFFFF, 0, ref_L12_00420838_03, 0,
+        part_explode_object_into_pieces(self, &g_hit_flash_explode_value_c, &g_hit_flash_explode_value_b, &g_hit_flash_explode_value_a, 0xFFFF, 0, g_hit_flash_explode_value_d, 0,
                     0xFFFF, 0xFF, 0);
-        moby_l00_spawn_child(self, 0x110D, 0);
+        moby_spawn_child_l00(self, 0x110D, 0);
         DeleteMoby(self);
         break;
     }

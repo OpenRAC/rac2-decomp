@@ -25,6 +25,7 @@ extern void VU1_addGSregister(u32 final_word, u64 value);
    center + 50. */
 #include "structs/moby.h"
 #include "globals/water_camera.h"
+
 extern int g_screen_width, g_is_pal_video;
 extern int g_current_map_index;
 extern int g_current_map_index_word __attribute__((sda));
@@ -111,13 +112,13 @@ static __inline__ int hud_coord1(float value, float scale, float half, int activ
 int race_draw_results_panel_pal(void)
 {
     char buffer[128];
-    Moby *moby = g_race_controller;
-    unsigned char *vars = moby->pvars;
+    Moby *controller = g_race_controller;
+    unsigned char *vars = controller->pvars;
     int center = (int)((float)g_screen_width * 0.5f);
     float angle = 0.56217057f, tangent;
     unsigned int tint;
     PadState *input;
-    int count, shift, reward, x;
+    int count, shift, reward, time, minutes, x, row;
     void *icon;
     float scale, centerf, py;
     int one;
@@ -145,14 +146,14 @@ int race_draw_results_panel_pal(void)
     one = 1;
     input = &g_pad_state;
     tint = 0x80f0f0f0;
-    if (!(input->held & 0x2000)) tint = count;
+    if (!(input->held & PAD_RIGHT)) tint = count;
     icon = image_table_find(g_ui_l04->images,0x4a);
     gfx_draw_scaled_object_two_axes(icon,259.0f,tint,(float)label_y(icon, 283.0f, g_hud_scale_l04, 0.5f, one),1.0f,1.0f,0.0f);
     tint = 0x80f0f0f0;
-    if (!(input->held & 0x8000)) tint = count;
+    if (!(input->held & PAD_LEFT)) tint = count;
     icon = image_table_find(g_ui_l04->images,0x4b);
     gfx_draw_scaled_object_two_axes(icon,251.0f,tint,(float)label_y(icon, 283.0f, g_hud_scale_l04, 0.5f, one),1.0f,1.0f,0.0f);
-    if (moby->state != 3) {
+    if (controller->state != 3) {
         float projection_angle = *(float *)(vars+0x28c)*DEG_PER_SEC(30);
         float sine = FastSin(projection_angle);
         g_view_params_l04.fov = sine / FastCos(projection_angle);
@@ -204,7 +205,7 @@ int race_draw_results_panel_pal(void)
             TEXTR(col,shift+230,buffer); }
     } else {
             char *fmt;
-            label = GetLocalizedString(0xe98); CENTER(150,label);
+            CENTER(150,GetLocalizedString(0xe98));
             fmt = g_str_race_time_format_a;
             { char *str = GetLocalizedString(0xea2);
             reward = g_race_challenge_table[g_selected_race_index].rewards[count];

@@ -3,10 +3,7 @@
 #include "structs/particle.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-
-extern void part_emit_hero_radial_particles(void);
-extern struct Particle *part_spawn_scaling(void *position, void *velocity, int color, int end_color, int life,
-    int size_start, int size_gain, int adds);
+#include "game/particles.h"
 
 /* The parts of the hero that this file reads. */
 

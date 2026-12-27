@@ -5,7 +5,7 @@
 
 /*
  * Class 2591.
- * Its update: path_l11_follower_update.
+ * Its update: path_follower_update_l11.
  */
 typedef struct PathFollowerVars {
     /* 0x00 */ s32 path;

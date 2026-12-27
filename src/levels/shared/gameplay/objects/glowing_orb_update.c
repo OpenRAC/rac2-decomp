@@ -25,10 +25,9 @@ extern float g_orb_hit_radius_max __attribute__((sda));
 extern float g_orb_hit_radius_min __attribute__((sda));
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 extern CollisionHit g_collision_hit_l00;
-extern void gravity_offset_position(void *,void *,void *,float);
 extern int FastDecTimer(short *),fast_dec_word_timer(int *);
-extern void lerp_vector(void *,void *,void *,float),ref_L00_003B3450_00(void (*)(void *),void *);
-extern void coll_object_with_walls(void *),jitter_trail_reset_slots(void *),UpdateJitterTrails(void *),DrawTimedQuadEffects(void *),part_l00_spawn_spark_ring(void *),UpdateTimedEvents(void *),part_spawn_spark_burst_away_from_camera(void *),blast_broadcast_area_message(void *);
+extern void lerp_vector(void *,void *,void *,float),gfx_register_overlay_draw_callback(void (*)(void *),void *);
+extern void coll_object_with_walls(void *),jitter_trail_reset_slots(void *),UpdateJitterTrails(void *),DrawTimedQuadEffects(void *),part_spawn_spark_ring_l00(void *),UpdateTimedEvents(void *),part_spawn_spark_burst_away_from_camera(void *),blast_broadcast_area_message(void *);
 /* Updates the glowing orb weapon: it flies out, slows down, then hovers and pulses with rings and sparks, and finally bursts. It goes away at once if the weapon is no longer held. */
 void glowing_orb_update(Moby *object)
 {
@@ -72,14 +71,14 @@ void glowing_orb_update(Moby *object)
         object->rot[0]=FastAddRotations(object->rot[0],ctx->rotC);
         object->rot[1]=FastAddRotations(object->rot[1],ctx->rot10);
         UpdateJitterTrails(object);
-        ref_L00_003B3450_00(DrawTimedQuadEffects,object);
+        gfx_register_overlay_draw_callback(DrawTimedQuadEffects,object);
         if(coll_test_point(object->position,0,g_hero.moby,0.25f)) qcopy(object->position,&g_collision_hit_l00.pushed.q);
         if(object->position[0]<2.0f || object->position[0]>1021.0f || object->position[1]<2.0f || object->position[1]>1021.0f || object->position[2]<2.0f || object->position[2]>1021.0f) {
         DeleteMoby(object);return;
         }
         if(FastDecTimer(&ctx->timerA) && !g_active_orb) {
             object->state=3;ctx->timer14=g_effect_lifetime_frames;
-            g_active_orb=(int)object;part_l00_spawn_spark_ring(object);
+            g_active_orb=(int)object;part_spawn_spark_ring_l00(object);
         }
         return;
     }
@@ -88,7 +87,7 @@ void glowing_orb_update(Moby *object)
         object->rot[1]=FastAddRotations(object->rot[1],ctx->rot10);
         UpdateJitterTrails(object);UpdateTimedEvents(object);
         if(ctx->timer8>=60) part_spawn_spark_burst_away_from_camera(object);
-        ref_L00_003B3450_00(DrawTimedQuadEffects,object);
+        gfx_register_overlay_draw_callback(DrawTimedQuadEffects,object);
         fast_dec_word_timer(&ctx->timer14);
         if(ctx->timer14) {
             fraction=IntToFloat(ctx->timer14);fraction/=IntToFloat(g_effect_lifetime_frames);

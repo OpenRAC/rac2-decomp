@@ -111,7 +111,7 @@ void yeti_update(char *obj)
         break;
     case 8:
         if(flag_set_first_pending(obj)) moby_set_controller_speed_limits(obj,PER_SEC_SQ(6),PER_SEC(3),DEG(0.4f),PER_SEC(DEG(2880)));
-        moby_l01_turn_toward_target(obj,((YetiVars *)data)->walk_goal);
+        moby_turn_toward_target_l01(obj,((YetiVars *)data)->walk_goal);
         if(vec_distance_xy(obj+0x10,((YetiVars *)data)->walk_goal)<0.5f) {moby_set_state(obj,3,-1); if(B(obj,0x43)!=1) anim_start_blended(obj,1,0,10);}
         break;
     case 3:
@@ -151,7 +151,7 @@ void yeti_update(char *obj)
         float attackDistance;
         if(flag_set_first_pending(obj)) { SOLID(); }
         attackDistance=moby_get_anim_value(obj);
-        if(attackDistance>4.0f && attackDistance<15.0f) moby_l01_turn_toward_target(obj,((YetiVars *)data)->aim.position);
+        if(attackDistance>4.0f && attackDistance<15.0f) moby_turn_toward_target_l01(obj,((YetiVars *)data)->aim.position);
         if(math_is_value_within_step(obj,30.0f)) {
             if(B(obj,0x43)!=7) anim_start_blended(obj,7,0,10);moby_set_state(obj,24,-1);
             if(math_random_int_below(3)) {if(B(obj,0x43)!=6) anim_start_blended(obj,6,0,10);} else if(math_random_int_below(2)) {if(B(obj,0x43)!=13) anim_start_blended(obj,13,41,10);}

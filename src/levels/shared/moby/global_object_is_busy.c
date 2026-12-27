@@ -13,7 +13,8 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/math.h"
-
+#include "game/render.h"
+#include "game/enemies.h"
 
 extern unsigned char *g_global_object_data __attribute__((sda));
 
@@ -75,8 +76,6 @@ extern int D_L00_001B19C8_1[] __attribute__((sda));
 extern char *D_L00_001B1EA8_1[] __attribute__((sda));
 extern float g_nearby_object_notify_range __attribute__((sda));
 
-extern int pickup_start_fly_if_idle(char *a, char *b);
-
 /* walks the object list once the shared flag is set, stopping at either special state and
    otherwise acting on the entries whose handle reports type 0x13 */
 void nearby_typed_objects_notify(Moby *arg)
@@ -93,7 +92,7 @@ void nearby_typed_objects_notify(Moby *arg)
             return;
         if (state == MOBY_DELETED)
             return;
-        if (o == 0 || (int)o->pclass == 0 || *(short *)((int)o->pclass + 70) != 0x13)
+        if (o == 0 || o->pclass == 0 || o->pclass->type != 0x13)
             continue;
         if (fast_vec_dist(o->position, arg->position) < g_nearby_object_notify_range)
             pickup_start_fly_if_idle(o, arg);
@@ -105,10 +104,7 @@ extern int g_requested_game_mode_l00;
 extern int g_hollow_world_l00;
 extern void CalculateAimedLaunchVelocity(void *out, void *pos, int a, float c, float d, float e, float f, int b);
 extern void moby_get_facing_direction(void *a, void *b);
-extern char *spider_bot_create(void *pos, void *offset);
 /* gfx_add_draw_callback_third in most levels; another function in levels 08, 09, 19 and 30 */
-extern void ref_L00_004029E8_00(void (*f)(char *), char *arg);
-extern void object_run_effect_if_active(char *arg);
 
 /* per-frame update of a four-state object: probes the ground below it (ctx+44 set means
    "not usable now": global flags, a blocking surface, some player states or attached/hit
@@ -121,7 +117,6 @@ void placement_object_update(Moby *obj)
     Moby *hit;
     int surface, blocked, ready;
     PlacementObjectVars *ctx = obj->pvars;
-
 
     if (g_hero.items[0].state == HERO_ITEM_RELEASED)
         g_placement_object_current = 0;
@@ -199,5 +194,5 @@ void placement_object_update(Moby *obj)
             obj->state = 1;
         break;
     }
-    ref_L00_004029E8_00(object_run_effect_if_active, obj);
+    gfx_register_overlay_draw_callback(object_run_effect_if_active, obj);
 }

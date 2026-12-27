@@ -56,11 +56,11 @@ void grulch_update_pal(Moby *object)
         if (!object->in_view) return;
         vars->is_calm=1;
         object->collision=0;
-        object->flags=(object->flags|0x41)&0xEFFF;
+        object->flags=(object->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
         return;
     }
     if (vars->is_calm) {
-        object->flags=(object->flags&0xFFBE)|0x1000;
+        object->flags=(object->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
         object->collision=object->pclass->collision;
         vars->is_calm=0;
     }
@@ -118,10 +118,10 @@ restore_collision:
         if(vars->idle_count==1 && vars->timer_440==0) {
             grulch_activate_group_members_pal(object);
             moby_set_state(object,10,2);
-            if(object->next_seq!=2) anim_start_blended_pal(object,2,0,12);
+            if(object->next_seq!=2) anim_start_blended_pal(object,2,0,PAL_FRAMES(14));
         } else if(vars->bark_delay==0) {
             moby_set_state(object,1,0);
-            if(object->next_seq!=0) anim_start_blended_pal(object,0,0,10);
+            if(object->next_seq!=0) anim_start_blended_pal(object,0,0,PAL_FRAMES(12));
         }
         break;
     case 2:
@@ -145,7 +145,7 @@ restore_collision:
                 if(vars->idle_count==1 && vars->timer_440==0) {
                     grulch_activate_group_members_pal(object);
                     moby_set_state(object,4,2);
-                    if(object->next_seq!=9) anim_start_blended_pal(object,9,0,12);
+                    if(object->next_seq!=9) anim_start_blended_pal(object,9,0,PAL_FRAMES(14));
                 } else {
                     moby_set_state(object,2,1);
                     vars->bark_delay=FloatToInt((math_random_float_range(vars->bark_period*0.8f,vars->bark_period*1.2f)*300.0f+2.0f)*0.16666667f);
@@ -173,17 +173,17 @@ restore_collision:
     case 1:
         FastDecTimer((short *)&vars->timer_400);
         if(object->next_seq==0 && vars->timer_400!=0) {
-            if(object->next_seq!=9) anim_start_blended_pal(object,9,0,12);
+            if(object->next_seq!=9) anim_start_blended_pal(object,9,0,PAL_FRAMES(14));
         }
         if(vars->timer_400>17) ApproachValue((float *)(&vars->wander.speed),g_grulch_approach_speed_a*0.020000001f,PAL_ACCEL(PER_SEC_SQ(7)));
         else ApproachValue((float *)(&vars->wander.speed),0.0f,PAL_ACCEL(PER_SEC_SQ(7)));
         if(object->next_seq==9) {
             object->anim_speed=0.8f;
             if(vars->timer_400==0) {
-                if(object->next_seq!=math_random_int_below(2)) anim_start_blended_pal(object,math_random_int_below(2),0,10);
+                if(object->next_seq!=math_random_int_below(2)) anim_start_blended_pal(object,math_random_int_below(2),0,PAL_FRAMES(12));
             }
             moby_wander_around_home_point_pal(object,&vars->wander,0.35f,0.25f);
-        } else if((object->next_seq==0 || object->next_seq==1) && (object->anim_flags&2)) {
+        } else if((object->next_seq==0 || object->next_seq==1) && (object->anim_flags&MOBY_ANIM_ENDED)) {
             vars->timer_400=math_random_int_range(100,417);
             if(object->next_seq!=9) anim_start_blended_pal(object,9,0,10);
         }
@@ -214,7 +214,7 @@ restore_collision:
         StepAngleTowardTarget(&object->rot[2],0,fast_arc_tan(g_hero.motion.pos[0]-object->position[0],g_hero.motion.pos[1]-object->position[1]),PAL_SPEED(PER_SEC(DEG(360))));
         break;
     case 4:
-        if(flag_set_first_pending(object)) vars->timer_418=math_random_int_range(67,83);
+        if(flag_set_first_pending(object)) vars->timer_418=math_random_int_range(PAL_FRAMES(80),PAL_FRAMES(100));
         object->anim_speed=1.0f;
         if(vec_distance_xy(object->position,vars->target_408->position)<=g_grulch_near_distance) {
             moby_set_state(object,5,2);
@@ -230,7 +230,7 @@ restore_collision:
                 if(side==0) angle=-angle;
                 vars->angle=angle;
             }
-            vars->timer_418=math_random_int_range(125,167);
+            vars->timer_418=math_random_int_range(PAL_FRAMES(150),PAL_FRAMES(200));
             moby_set_state(object,5,2);
             if(object->next_seq!=6) anim_start_blended_pal(object,6,2,5);
         }
@@ -242,16 +242,16 @@ restore_collision:
                 if(math_is_value_within_step_pal(object,10.0f)) {
                     if(coll_sweep_from_object(object,1.0f,object->position,0x4000001,vars->damage,1.0f,0,1,0)>0) vars->has_hit=1;
                     else vars->has_hit=0;
-                } else if(object->seq==6 && ((object->anim_flags&2) || math_is_value_within_step_pal(object,11.0f))) {
+                } else if(object->seq==6 && ((object->anim_flags&MOBY_ANIM_ENDED) || math_is_value_within_step_pal(object,11.0f))) {
                     if(vec_distance_xy(object->position,vars->target_408->position)>g_grulch_near_distance) {
                         if((vec_distance_xy(object->position,vars->target_408->position)==0.0f ? 1.0f : 0.0f)>g_grulch_near_distance) {
                             if(math_random_int_range(0,7)>0) {
                                 moby_set_state(object,11,2);
-                                if(object->next_seq!=7) anim_start_blended_pal(object,7,0,12);
+                                if(object->next_seq!=7) anim_start_blended_pal(object,7,0,PAL_FRAMES(14));
                             }
                         } else {
                             moby_set_state(object,6,2);
-                            if(object->next_seq!=9) anim_start_blended_pal(object,9,0,12);
+                            if(object->next_seq!=9) anim_start_blended_pal(object,9,0,PAL_FRAMES(14));
                         }
                     }
                 }
@@ -259,7 +259,7 @@ restore_collision:
         }
         break;
     case 11:
-        if(object->anim_flags&2) {
+        if(object->anim_flags&MOBY_ANIM_ENDED) {
             moby_set_state(object,4,2);
             if(object->next_seq!=9) anim_start_blended_pal(object,9,0,0);
         }
@@ -274,17 +274,17 @@ restore_collision:
             object->anim_speed=-1.0f;
         }
         moby_move_to_target_temp_limits_pal(object,vars->target_3E0,16,fast_arc_tan(vars->target_3E0[0]-object->position[0],vars->target_3E0[1]-object->position[1]),-1.0f,-1.0f);
-        if(object->seq==2 && (object->anim_flags&2)) {
+        if(object->seq==2 && (object->anim_flags&MOBY_ANIM_ENDED)) {
             if(object->next_seq!=9) anim_start_blended_pal(object,9,0,8);
             object->anim_speed=1.0f;
         }
-        if(object->seq==9 && (object->anim_flags&2)) {
+        if(object->seq==9 && (object->anim_flags&MOBY_ANIM_ENDED)) {
             if(vars->has_hit==0) {
                 moby_set_state(object,4,2);
                 if(object->next_seq!=9) anim_start_blended_pal(object,9,0,5);
             } else {
                 moby_set_state(object,11,2);
-                if(object->next_seq!=7) anim_start_blended_pal(object,7,0,12);
+                if(object->next_seq!=7) anim_start_blended_pal(object,7,0,PAL_FRAMES(14));
                 vars->has_hit=0;
             }
 restore_animation_speed:
@@ -303,7 +303,7 @@ restore_animation_speed:
         MobySpringTurn(object,angle,(float *)(&vars->turn_velocity),0.05f,0.3f,PAL_SPEED(PER_SEC(DEG(360))));
         if(object->anim_flags&2) {
             moby_set_state(object,4,-1);
-            if(object->next_seq!=9) anim_start_blended_pal(object,9,0,12);
+            if(object->next_seq!=9) anim_start_blended_pal(object,9,0,PAL_FRAMES(15));
         }
         break;
     case 9:

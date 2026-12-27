@@ -3,14 +3,14 @@
 #include "vector_math.h"
 #include "game/camera.h"
 #include "game/hero.h"
+#include "game/weapons.h"
 #include "pvars/megarocket_cannon.h"
 
 typedef struct {
     char pad0[0x20];
     float f20;
-} Sub;
+} SequencedChildPart;
 
-extern void *projectile_spawn_targeted(int a, void *b, int c, char *d, float e, float f, float g, float h);
 extern float g_sequenced_child_offset_table[4][4] __attribute__((sda));
 extern int g_sequenced_child_flag __attribute__((nosda));
 
@@ -43,7 +43,7 @@ void sequenced_child_spawn(Moby *self)
     }
     child = (Moby *)projectile_spawn_targeted((int)self, spawnPos, vars->slot, (char *)offset, vars->turn_rate, 4.0f, 8.0f, 0.5f);
     if (child != 0) {
-        Sub *childVars;
+        SequencedChildPart *childVars;
         weapon_spend_ammo(-1, 1);
         g_sequenced_child_flag = 1;
         child->parent = self;

@@ -10,36 +10,36 @@ extern UiState *g_ui[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
 extern MenuGrid g_menu_cursor_object;
 extern MenuFlagTarget *g_menu_flag_target;
-extern int resident_gadget_screen_update(int first, void *second);
+extern int ui_update_gadget_screen(int first, void *second);
 
 /* Handles the menu input flags and updates the cursor flags of the highlighted entry (PAL). */
 int gadgets_page_update_pal(void)
 {
-    int local[4];
+    int scratch[4];
     int first = menu_get_setting_value();
     int result = 0;
-    int flags = g_pad_state.pressed_unmasked;
+    int pressed = g_pad_state.pressed_unmasked;
 
-    if (flags & 0x10) {
+    if (pressed & 0x10) {
         return menu_go_back();
     }
 
-    if (flags & 0x900) {
+    if (pressed & 0x900) {
         result = 1;
     } else {
-        resident_gadget_screen_update(flags, local);
+        ui_update_gadget_screen(pressed, scratch);
     }
 
     if (g_ui[0] != 0) {
-        int second = menu_get_setting_value();
-        if (first == second && g_music_state.read_state == 0 &&
-            ((g_menu_cursor_object.down == second && g_menu_cursor_object.cols == 2) ||
-             (g_menu_cursor_object.left == second && g_menu_cursor_object.cols == 4))) {
+        int after = menu_get_setting_value();
+        if (first == after && g_music_state.read_state == 0 &&
+            ((g_menu_cursor_object.down == after && g_menu_cursor_object.cols == 2) ||
+             (g_menu_cursor_object.left == after && g_menu_cursor_object.cols == 4))) {
             g_menu_flag_target->flags &= -5;
         } else {
             g_menu_flag_target->flags |= 4;
         }
-        g_menu_cursor_object.right = second;
+        g_menu_cursor_object.right = after;
     }
     return result;
 }

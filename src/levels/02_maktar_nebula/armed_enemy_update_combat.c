@@ -28,7 +28,6 @@ extern void armed_enemy_pick_point_near_target(char *, float *), armed_enemy_rel
 extern int AimAtGroupEntityInConeL02(char *), armed_enemy_try_close_attack(char *), arena_get_state_word(char *);
 extern char *arena_get_camera_point(char *);
 /* Retail forwards the final dot product in F0. */
-extern float vec_normalized_direction_dot(char *, char *);
 /* This interleaving preserves the four integer and four FP argument banks. */
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, u8);
 /* Runs the armed enemy's target selection and combat animation state machines. */
@@ -37,7 +36,7 @@ void armed_enemy_update_combat(Moby *self) {
     ArmedEnemyVars *state;
     Moby *owner;
     char *point;
-    char *targetObject;
+    Moby *targetObject;
     float heading, distance, turn, time, saved, targetX, targetY, selfX, selfY;
     unsigned long flags;
     long previous;
@@ -55,7 +54,7 @@ void armed_enemy_update_combat(Moby *self) {
     }
     targetObject = state->partner;
     if (targetObject) {
-        target.q = *(VecQuad *)(targetObject + 0x10);
+        target.q = *(VecQuad *)targetObject->position;
         selfX = ((ActorPosition *)self)->position.x;
         selfY = ((ActorPosition *)self)->position.y;
         targetX = ((ActorPosition *)(state->partner))->position.x;
@@ -101,7 +100,7 @@ void armed_enemy_update_combat(Moby *self) {
     case 3:
         if (!AimAtGroupEntityInConeL02(self)) {
             switch ((u8)(s8)self->seq) {
-            case 2: moby_l01_turn_toward_target(self, &target); break;
+            case 2: moby_turn_toward_target_l01(self, &target); break;
             case 3: moby_turn_toward_target_and_step(self, target.f, state->turn_direction); break;
             }
         }
@@ -146,7 +145,7 @@ void armed_enemy_update_combat(Moby *self) {
             if (coll_point_inside_record_volume(self->position, arena_get_state_word(owner))) {
                 moby_set_state(self, 4, 2); state->move.area_path = cam_hook_return_minus_one(self->parent);
             }
-            point = arena_get_camera_point(self->parent); moby_l01_turn_toward_target(self, point);
+            point = arena_get_camera_point(self->parent); moby_turn_toward_target_l01(self, point);
         }
         break;
     case 7:
@@ -166,7 +165,7 @@ void armed_enemy_update_combat(Moby *self) {
         else {
             if (time < 2) moby_set_controller_speed_limits(self, PER_SEC_SQ(20), PER_SEC(2), DEG(0.2f), PER_SEC(DEG(1440)));
             else if ((time > 10 && moby_get_anim_value(self) < 17) || !(time < 20)) goto face_target;
-            moby_l01_turn_toward_target(self, &target); break;
+            moby_turn_toward_target_l01(self, &target); break;
         }
 face_target:
         moby_step_at_own_position_factor(self, heading); break;

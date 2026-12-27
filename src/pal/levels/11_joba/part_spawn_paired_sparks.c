@@ -3,13 +3,13 @@
 #include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-/* part_l11_spawn_paired_sparks_pal, the PAL copy of part_l11_spawn_paired_sparks: the same C, where template sibling part_l04_spawn_spinning_pairs_pal. */
+/* part_spawn_paired_sparks_l11_pal, the PAL copy of part_spawn_paired_sparks_l11: the same C, where template sibling part_spawn_spinning_pairs_l04_pal. */
 
 extern CameraSystem g_camera_l04;
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
 /* Emits paired particles with opposite spin and randomized velocities. */
-void part_l11_spawn_paired_sparks_pal(float *pos, int count) {
+void part_spawn_paired_sparks_l11_pal(float *pos, int count) {
     float velocity[4], origin[4], direction[4], axis[4], offset[4];
     float size, angle;
     int i;

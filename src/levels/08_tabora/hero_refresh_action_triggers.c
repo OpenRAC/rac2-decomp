@@ -80,7 +80,7 @@ void hero_refresh_action_triggers(void)
         math_fabs(g_hero.water_surface_z - (g_hero.motion.pos[2] + 0.25f)) < 1.0f &&
         g_hero.water_surface_z - g_hero.motion.pos[2] > 0.0f &&
         (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
-        hero_l08_set_move_state(HERO_STATE_FREEZE_IN_WATER, 1);
+        hero_set_move_state_l08(HERO_STATE_FREEZE_IN_WATER, 1);
     } else if ((char)g_hero.on_quicksand && g_hero.state.current != HERO_STATE_QUICKSAND_STUCK &&
         g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&
         math_fabs(g_hero.sink_surface_z - (g_hero.motion.pos[2] + 0.25f)) < 1.0f &&
@@ -88,17 +88,17 @@ void hero_refresh_action_triggers(void)
         (g_hero.state.current != HERO_STATE_QUICKSAND_JUMP || (char)g_hero.past_jump_apex) &&
         (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
         if (!g_hero.health.hp)
-            hero_l08_set_move_state(HERO_STATE_DEADLY_GROUND_SINK, 1);
+            hero_set_move_state_l08(HERO_STATE_DEADLY_GROUND_SINK, 1);
         else
-            hero_l08_set_move_state(HERO_STATE_QUICKSAND_STUCK, 1);
+            hero_set_move_state_l08(HERO_STATE_QUICKSAND_STUCK, 1);
     } else if ((char)g_hero.on_deadly_ground && g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&
         g_hero.state.current != HERO_STATE_FATAL_FALL &&
         math_fabs(g_hero.sink_surface_z - (g_hero.motion.pos[2] + 0.25f)) < 1.0f &&
         g_hero.sink_surface_z - g_hero.motion.pos[2] > 0.0f &&
         (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
         if (g_current_map_index == LEVEL_BOLDAN)
-            hero_l08_set_move_state(HERO_STATE_FATAL_FALL, 1);
+            hero_set_move_state_l08(HERO_STATE_FATAL_FALL, 1);
         else
-            hero_l08_set_move_state(HERO_STATE_DEADLY_GROUND_SINK, 1);
+            hero_set_move_state_l08(HERO_STATE_DEADLY_GROUND_SINK, 1);
     }
 }

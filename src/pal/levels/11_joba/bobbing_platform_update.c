@@ -9,7 +9,7 @@
 
 
 /* Makes the object bob out and back along its direction in a smooth wave, restarting its sound each cycle (PAL: 50 Hz step sizes). */
-void bobbing_l11_platform_update_pal(Moby *object) {
+void bobbing_platform_update_l11_pal(Moby *object) {
     float movement[4];
     BobbingPlatformVars *vars = object->pvars;
     if (vars == 0) {

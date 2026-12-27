@@ -25,6 +25,6 @@ void boss_draw_joint_four_glow(Moby *moby)
     moby_transform_joint_point(moby, 4, jointMatrix);
     transform_vector(localOffset, g_boss_four_glow_local_offset, jointMatrix);
     FastVecAdd(emitter.position, emitter.position, localOffset);
-    gfx_l00_draw_billboard_quad(emitter.position, vars->glow_color,
+    gfx_draw_billboard_quad_l00(emitter.position, vars->glow_color,
             g_boss_four_glow_size_b, g_boss_four_glow_size_a);
 }

@@ -21,7 +21,7 @@
  */
 #include "structs/moby.h"
 #include "structs/hero.h"
-
+#include "game/particles.h"
 
 typedef struct {
     int done;
@@ -47,7 +47,6 @@ extern PointLight g_point_lights[];
 extern int g_nearby_mobys[];
 extern int g_blast_state_flag __attribute__((sda));
 extern int coll_process_hit(void *, float, int, void *, int);
-extern void part_claim_lightning_bolt(void *,void *,int), part_claim_debris_piece(void *), math_init_random_direction_table(void *);
 extern void part_init_trail_sparkle_pairs(void *);
 extern void part_update_debris_pieces(void *), part_update_trail_nodes(void *);
 extern void part_update_lightning_bolts(void *), gfx_update_screen_fade(void);

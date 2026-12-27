@@ -8,6 +8,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/blast_effect.h"
 
 typedef struct {
     Vec4f position, direction;
@@ -17,10 +18,10 @@ typedef struct {
     int colorStart, color, colorEnd, unused70, state, kind;
     char *owner;
 } Effect;
-extern Effect *g_blast_l00_pool_2 MACRO_ADDR;
+extern BlastPiece *g_blast_pool_2_l00 MACRO_ADDR;
 
 /* Ages the blast pool records that belong to one owner: it moves and fades them, and frees each one when its time runs out (PAL: 50 Hz counts). */
-void blast_update_pool_records_pal(char *owner)
+void blast_update_pool_records_pal(BlastRecord *owner)
 {
     Vec4f displacement, velocity;
     Effect *record;
@@ -31,8 +32,8 @@ void blast_update_pool_records_pal(char *owner)
 
     i = 0;
     vec_clear_128(&displacement);
-    for (; i < 320; i++) {
-        record = (Effect *)(i * sizeof(Effect) + (unsigned int)g_blast_l00_pool_2);
+    for (; i < BLAST_PIECE_COUNT; i++) {
+        record = (BlastPiece *)(i * sizeof(BlastPiece) + (unsigned int)g_blast_pool_2_l00);
         if (record->owner == owner) {
             numerator = IntToFloat(record->remaining);
             denominator = IntToFloat(record->duration);
@@ -98,5 +99,6 @@ interpolate:
                 }
             }
         }
+next:;
     }
 }

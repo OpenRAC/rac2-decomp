@@ -9,7 +9,7 @@
 /* Spawns a kind-0xB1B object owned by OWNER at POSITION: opaque, a 0.015 rate, its state
    taking the two vectors, the three floats (in reverse order), a 0x10E word and the
    three bytes (the last twice). Returns the object, or 0. */
-u8 *object_spawn_and_init_pal(char *owner, void *position, void *first, void *second,
+u8 *object_spawn_and_init_pal(char *owner, void *position, void *velocity, void *second_velocity,
                         u8 a, u8 b, u8 c, f32 x, f32 y, f32 z)
 {
     Moby *object;
@@ -23,8 +23,8 @@ u8 *object_spawn_and_init_pal(char *owner, void *position, void *first, void *se
         object->parent = owner;
         object->state = 0;
         state = object->pvars;
-        qcopy(state, first);
-        qcopy(state->trail_points, second);
+        qcopy(state, velocity);
+        qcopy(state->trail_points, second_velocity);
         state->approach_rate = z;
         state->count_min = a;
         state->count_max = b;

@@ -27,7 +27,7 @@ This repository has each function once:
 | `src/data/` | the data, by program |
 | `src/pal/`, `src/us2/` | what is different in PAL and in the USA version 2.00 |
 
-A name such as `g_level_l04_state` is the address of a variable in one level: most variables are at another place in each.
+A name such as `g_level_state_l04` is the address of a variable in one level: most variables are at another place in each.
 `config/names.tsv` has every name.
 
 ## Three tables of functions

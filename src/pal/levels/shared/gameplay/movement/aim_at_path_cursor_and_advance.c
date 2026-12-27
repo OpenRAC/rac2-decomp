@@ -9,29 +9,29 @@ extern int moby_step_controller_pal(char *a, char *b, f32 c);
 /* Aim pass over the slot the 0x110 record names: measure the two position differences,
    turn them into an angle, hand the slot to the shared pass, and step the 0x224 cursor
    when the pass reports one of the 0x8F bits. */
-s32 AimAtPathCursorAndAdvance_pal(char *moby_arg)
+s32 AimAtPathCursorAndAdvance_pal(char *obj)
 {
-    Moby *moby = moby_arg;
+    Moby *moby = obj;
     PathEnemyVars *vars = moby->pvars;
-    char *zone_table = g_paths_l12;
-    s32 zone = *(s32 *)(zone_table + vars->zone * 4);
+    char *tbl = g_paths_l12;
+    s32 path = *(s32 *)(tbl + vars->zone * 4);
     s32 point_offset = vars->cursor << 4;
-    char *src = (char *)point_offset;
+    char *source = (char *)point_offset;
     char *point;
     int copy[4] __attribute__((aligned(16)));
-    f32 delta_x;
-    f32 delta_y;
+    f32 dx;
+    f32 dy;
     f32 angle;
     s32 point_index;
 
-    src += zone;
-    src += 0x10;
-    qcopy_nc(copy, src);
-    point = (char *)zone + point_offset;
-    delta_x = *(f32 *)(point + 0x10) - moby->position[0];
-    delta_y = *(f32 *)(point + 0x14) - moby->position[1];
-    angle = fast_arc_tan(delta_x, delta_y);
-    if ((moby_step_controller_pal(moby, (char *)zone + ((vars->cursor << 4) + 0x10), angle) & 0x8F) != 0) {
+    source += path;
+    source += 0x10;
+    qcopy_nc(copy, source);
+    point = (char *)path + point_offset;
+    dx = *(f32 *)(point + 0x10) - moby->position[0];
+    dy = *(f32 *)(point + 0x14) - moby->position[1];
+    angle = fast_arc_tan(dx, dy);
+    if ((moby_step_controller_pal(moby, (char *)path + ((vars->cursor << 4) + 0x10), angle) & 0x8F) != 0) {
         point_index = vars->cursor;
         if (point_index == vars->stop_point)
             return 1;

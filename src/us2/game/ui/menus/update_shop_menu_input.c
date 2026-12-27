@@ -66,7 +66,7 @@ void UpdateShopMenuInput_us2(void)
     WeaponRow *record;
     if (state->buy_step) return;
     {
-        PadState *input = (PadState *)&g_pad_state;
+        PadState *input = &g_pad_state;
         if ((input->pressed_unmasked & PAD_RIGHT) ||
                 (g_shop_right_hold_timer >= 16 && g_shop_right_hold_timer % 10 == 1)) {
             if (state->row_scroll < 57) {
@@ -85,7 +85,7 @@ void UpdateShopMenuInput_us2(void)
                     PlayMobySound(1, 17, state->moby);
                     if (state->ammo_hud != -1) {
                         if (state->mode == 0)
-                            set_animation_parameter(state->ammo_hud, 0);
+                            hud_set_element_flags(state->ammo_hud, 0);
                     }
                     g_vendor_menu_state.ammo_hud = -1;
                 }
@@ -93,7 +93,7 @@ void UpdateShopMenuInput_us2(void)
         }
     }
     {
-        PadState *input = (PadState *)&g_pad_state;
+        PadState *input = &g_pad_state;
         VendorState *state;
         if ((input->pressed_unmasked & PAD_LEFT) ||
                 (g_shop_left_hold_timer >= 16 && g_shop_left_hold_timer % 10 == 1)) {
@@ -114,7 +114,7 @@ void UpdateShopMenuInput_us2(void)
                     PlayMobySound(1, 17, state->moby);
                     if (state->ammo_hud != -1) {
                         if (state->mode == 0)
-                            set_animation_parameter(state->ammo_hud, 0);
+                            hud_set_element_flags(state->ammo_hud, 0);
                     }
                     g_vendor_menu_state.ammo_hud = -1;
                 }
@@ -122,7 +122,7 @@ void UpdateShopMenuInput_us2(void)
         }
     }
     {
-        PadState *input = (PadState *)&g_pad_state;
+        PadState *input = &g_pad_state;
         VendorState *state;
         if (((input->pressed_unmasked & PAD_CROSS) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode != 3) ||
             ((input->pressed_unmasked & PAD_CROSS) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode == 3 &&
@@ -133,16 +133,16 @@ void UpdateShopMenuInput_us2(void)
                     int *kinds = &state->rows.items[0].is_ammo;
                     if (*(int *)((char *)kinds + state->selected * stride) == 0) {
                         cost = GetSelectedShopItemPrice();
-                        if ((*(int *)&g_player_bolts) >= cost) goto activate;
+                        if (((&g_player_bolts)->bolts) >= cost) goto activate;
                     }
                     if (*(int *)((char *)kinds + state->selected * stride) != 1) goto rejected;
                     {
                         int id = state->rows.items[state->selected].item;
                         int owned = g_item_ammo_counts[id];
-                        record = (char *)&g_weapon_table[g_item_slot_to_record[id]];
+                        record = &g_weapon_table[g_item_slot_to_record[id]];
                         if (owned >= record->max_ammo) goto rejected;
                     }
-                    if ((*(int *)&g_player_bolts) < record->round_price) goto rejected;
+                    if (((&g_player_bolts)->bolts) < record->round_price) goto rejected;
                 }
 activate:
                 if (g_vendor_menu_state.models_ready) g_vendor_menu_state.change_step = 1;

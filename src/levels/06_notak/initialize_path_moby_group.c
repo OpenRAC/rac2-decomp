@@ -9,7 +9,7 @@
 #include "structs/moby.h"
 #include "pvars/path_group_member.h"
 
-extern float g_bob_l06_amplitude __attribute__((sda));
+extern float g_bob_amplitude_l06 __attribute__((sda));
 
 extern unsigned short *g_moby_group_lists_l06[];
 extern MobyEntryData *g_moby_pool_start_l06;
@@ -92,7 +92,7 @@ void UpdatePathMobySpacing(Moby *moby)
                  moby->position, moby->rot, 0, state->path_position);
     phase = FastAddRotations(state->phase, state->phase_speed);
     state->phase = phase;
-    moby->position[2] += g_bob_l06_amplitude * FastSin(phase);
+    moby->position[2] += g_bob_amplitude_l06 * FastSin(phase);
     length = *((int *)state->path);
     pathPosition = state->path_position + state->speed;
     state->path_position = pathPosition;
@@ -124,12 +124,12 @@ void UpdatePathMobySpacing(Moby *moby)
                 state->next_speed = nextSpeed;
             }
         }
-        if (*(unsigned char *)((state->neighbour) + 0x20) == 2 &&
+        if (state->neighbour->state == 2 &&
             gap < state->margin * 3.0f) {
             state->start_speed = state->next_speed;
             state->next_speed = 0;
         }
-        if (*(unsigned char *)((state->neighbour) + 0x20) == 3) {
+        if (state->neighbour->state == 3) {
             state->next_speed = state->start_speed;
             state->neighbour = *(char **)(&other->neighbour);
         }

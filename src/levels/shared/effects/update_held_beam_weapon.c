@@ -18,8 +18,8 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/render.h"
-
-extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+#include "game/moby.h"
+#include "game/weapons.h"
 
 typedef struct { unsigned char pad[0x38]; int sound; unsigned char tail[4]; } UpdateArc;
 typedef struct { unsigned char pad[0x30]; int active; unsigned char tail[0xC]; } UpdatePoint;
@@ -34,10 +34,7 @@ extern unsigned char *g_lava_gun_beam_slots_l07 __attribute__((sda));
 extern int g_spherical_world_l07;
 extern int g_current_game_mode_l07;
 extern int coll_process_hit(void *, float, int, void *, int);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern s32 hero_l07_set_move_state(int, int);
-extern void ref_L07_00416510_00(void);
-
+extern s32 hero_set_move_state_l07(int, int);
 
 /* Updates the held weapon, target damage requests, sound and beam effects. */
 /* This is the per-frame update of the Lava Gun moby (class 1481). */
@@ -146,7 +143,7 @@ void UpdateHeldBeamWeapon(Moby *object)
         math_spring_float_to_goal((float *)&data->stream_speed, (float *)&data->stream_accel, 0.0f, 0.06f, 0.01f, 0.125f);
         data->fire_frames = 0;
     }
-    if (g_hero.state.current == HERO_STATE_LOOK) hero_l07_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK) hero_set_move_state_l07(HERO_STATE_LOOK_WITH_WEAPON, 1);
     moby_transform_joint_to_world(object, 0, data);
     vec_clear_128(&vector);
     vector.f[1] = -1.0f;
@@ -178,7 +175,7 @@ void UpdateHeldBeamWeapon(Moby *object)
         data->ring_head = 0;
         data->ring_frames = 0;
     }
-    part_l00_update_effect_slots_2(object);
+    part_update_effect_slots_2_l00(object);
     if (g_current_game_mode_l07 != GAME_MODE_CUTSCENE && object->in_view)
-        gfx_add_draw_callback_third(ref_L07_00416510_00, object);
+        gfx_add_draw_callback_third(lava_gun_draw_shot, object);
 }

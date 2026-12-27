@@ -8,7 +8,7 @@ struct Moby;
 
 /*
  * Class 2581.
- * Its update: sliding_l02_platform_update.
+ * Its update: sliding_platform_update_l02.
  */
 typedef struct SlidingPlatformVars {
     /* 0x00 */ u8 pad_00[0x10];

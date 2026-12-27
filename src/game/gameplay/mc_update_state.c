@@ -85,15 +85,11 @@ extern int sceMcOpen(int, int, char *, int);
 extern int sceMcRead(int fd, void *buf, int nbyte);
 extern int sceMcClose(int);
 extern int sceMcMkdir(int, int, char *);
-extern int mem_compute_sized_offset(int, void *);
 extern int sceMcWrite(int fd, void *buffer, int size);
 extern int sceMcDelete(int port, int slot, char *fname);
 extern void STUB_printf(void *, ...);
-extern void FillSaveSlotInfo(char *, int, int);
 extern int MemcardRestoreData(char *, int, int *);
-extern void save_reset_slot_ids(void);
 extern int sceMcSeek(int, int, int);
-extern int save_verify_block_checksum(void *);
 
 /* Runs one step of the memory card state machine: checks cards, reads the directory, loads, saves and formats files. */
 void mc_update_state(void)

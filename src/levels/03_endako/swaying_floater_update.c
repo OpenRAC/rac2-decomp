@@ -109,7 +109,7 @@ void swaying_floater_update(Moby *obj)
         *(VecQuad *)tmp_vec = 0;
         tmp_vec[2] = 1.0f / 15.0f;
         if (!math_random_int_below(2))
-            part_l01_spawn_spark_burst(obj->position, tmp_vec, 1, 0x40202020, 1, 0.0066666673f, 0.9f, 1.02f);
+            part_spawn_spark_burst_l01(obj->position, tmp_vec, 1, 0x40202020, 1, 0.0066666673f, 0.9f, 1.02f);
         obj->rot[2] = FastAddRotations(obj->rot[2], PER_SEC(DEG(720)));
         FastVecAdd(obj->position, obj->position, vars->drift);
         {
@@ -126,7 +126,7 @@ void swaying_floater_update(Moby *obj)
         Impact *effect;
 
         PlayMobySound(0, 0, obj);
-        effect = moby_l00_spawn_child(obj, 0x113D, obj->update_dist);
+        effect = moby_spawn_child_l00(obj, 0x113D, obj->update_dist);
         if (effect) {
             part_explode_object_into_pieces(effect, g_level_data_block_c_gp, g_level_data_block_b_gp, g_level_data_block_a_gp, 65535, 1,
                               g_floater_effect_arg, 6, 65535, 255, 0);

@@ -5,10 +5,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
-
-
-extern char *part_spawn_sized(char *object, int a1, float f12, u32 a2, float f13, int a3);
-
+#include "game/particles.h"
 
 /* Creates a small moving effect object at a position, aims it along a direction and returns it. */
 char *moby_spawn_aimed_effect(Moby *object, float *direction, char *position, float speed)

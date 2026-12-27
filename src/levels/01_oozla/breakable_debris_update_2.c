@@ -29,10 +29,10 @@ extern Vec4 g_zero_vector_l01 NOT_SDA;
 extern void part_spawn_masked_debris(char *, s32, char *, float, float, float, float, s32);
 extern void part_spawn_scaled_bolts(char *, s32, float);
 extern void part_explode_object_into_pieces(char *, void *, void *, void *, s32, s32, s32, s32, s32, u8, void *);
-extern void part_l01_spawn_spark_burst(float, float, float, void *, void *, s32, u32, s32);
+extern void part_spawn_spark_burst_l01(float, float, float, void *, void *, s32, u32, s32);
 
 /* Update for a breakable object that throws debris with a sound when hit, then retires after a timer. */
-void breakable_l01_debris_update_2(Moby *obj)
+void breakable_debris_update_2_l01(Moby *obj)
 {
     Vec4 velocity, jitter, position;
     BreakableDebris3890Vars *vars = obj->pvars;
@@ -65,7 +65,7 @@ void breakable_l01_debris_update_2(Moby *obj)
             jitter.f[1] = -PER_SEC(0.9f);
             vec_local_offset_to_world(obj, &position, g_breakable_effect_offset_x, g_breakable_effect_offset_y, g_breakable_effect_offset_z);
             matrix_mul_vec3(&jitter, &jitter, obj->rot_rows);
-            part_l01_spawn_spark_burst(0.0066666673f, 1.0f, 1.03f, &position, &jitter, 10, 0x80808080, 0);
+            part_spawn_spark_burst_l01(0.0066666673f, 1.0f, 1.03f, &position, &jitter, 10, 0x80808080, 0);
             moby_set_state(obj, 3, -1);
         } else {
             part_spawn_masked_debris(obj, 17, &g_zero_vector_l01, 1.0f, 3.0f, 2.0f, 5.0f, 255);

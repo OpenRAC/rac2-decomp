@@ -33,11 +33,8 @@ extern LevelPath *g_paths_l18[];
 
 extern int coll_process_hit(void *, float, int, void *, int);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
-extern int path_advance(void *, void *, int, s16 *, int, float);
 extern void protopet_start_turn_toward_target(void *, void *);
-extern int protopet_is_action_finished(void *);
 extern int protopet_is_near_pickup_ready(void *, void *);
-extern int protopet_is_target_close_front(void *, void *);
 extern int protopet_find_for_group(void *);
 extern int protopet_is_in_state_substate(void *);
 
@@ -152,7 +149,7 @@ void protopet_run_state_machine(Moby *moby)
                 anim_start_blended(moby, math_random_int_below(2) + 1, 0, math_random_int_range(9, 0xF));
             }
             vars->call_delay = math_random_int_range(0x1E0, 0x258);
-        } else if ((s32)vars->linked_pet != 0) {
+        } else if (vars->linked_pet != 0) {
             moby_set_state(moby, 0xB, -1);
         } else if (vars->route_278 != -1) {
             moby_set_state(moby, 0xD, -1);
@@ -242,7 +239,7 @@ void protopet_run_state_machine(Moby *moby)
         if (moby->seq == 5 && hero_distance < 10.0f) {
             moby_set_controller_speed_limits(moby, PER_SEC(5), PER_SEC(20), 0.1939255f, PER_SEC(DEG(10000)));
             if (moby->prev_state == 0xB && vars->linked_pet != 0) {
-                protopet_start_turn_toward_target(moby, (vars->linked_pet) + 0x10);
+                protopet_start_turn_toward_target(moby, vars->linked_pet->position);
             } else {
                 protopet_start_turn_toward_target(moby, vars->aim.position);
             }
@@ -290,8 +287,8 @@ void protopet_run_state_machine(Moby *moby)
             vars->turn_speed = DEG(1);
             break;
         }
-        qcopy_nc(vars->point, (vars->linked_pet) + 0x10);
-        if (protopet_is_in_state_substate(vars->linked_pet) != 0 && protopet_is_target_close_front(moby, (vars->linked_pet) + 0x10) != 0) {
+        qcopy_nc(vars->point, vars->linked_pet->position);
+        if (protopet_is_in_state_substate(vars->linked_pet) != 0 && protopet_is_target_close_front(moby, vars->linked_pet->position) != 0) {
             moby_set_state(moby, 0xA, -1);
             break;
         }

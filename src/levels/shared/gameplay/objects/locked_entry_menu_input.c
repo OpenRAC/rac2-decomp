@@ -13,7 +13,7 @@ extern int g_feltzin_selected_entry __attribute__((sda));
 extern int g_feltzin_challenge_data __attribute__((sda));
 extern int D_L05_001B1350_4[] MACRO_ADDR;
 #define PAD ((PadState *)g_pad_state)
-extern void ref_L05_0041ED18_00(void);
+extern void menu_draw_feltzin_mission_result_any(void);
 
 /* A four-entry menu: up and down move the cursor (wrapping); accepting an entry needs the flags of
    every entry before it and returns its index, otherwise -2. The words after the first flag are
@@ -25,7 +25,7 @@ int LockedEntryMenuInput(void)
     unsigned int buttons;
 
     if (g_ui_alt[0] && !g_feltzin_menu_opened) {
-        level_store_value_pair(0, ref_L05_0041ED18_00);
+        level_store_value_pair(0, menu_draw_feltzin_mission_result_any);
         g_feltzin_intro_done = 0;
         g_feltzin_menu_opened = 1;
     }

@@ -17,7 +17,7 @@ extern float g_spinning_move_length __attribute__((sda));
 void spinning_object_move_along_ground_pal(Moby *object)
 {
     MotionWorkspace local;
-    SpinningObjectVars *vars=object->pvars;
+    SpinningObjectVars *state=object->pvars;
     float alignment;
     hero_resolve_stick_direction(0,1.0f);
     qcopy(&local.previous,g_hero.motion.move_dir);
@@ -29,13 +29,13 @@ void spinning_object_move_along_ground_pal(Moby *object)
     matrix_mul_vec3(&local.velocity,&local.velocity,object->rot_rows);
     alignment=FastVecDot(&local.previous,g_hero.motion.move_dir);
     if (g_hero.stick_magnitude>0.5f && alignment>0.5f)
-        ApproachValue(&vars->roll_speed,alignment*PAL_SPEED(PER_SEC(5)),0.002f);
-    else ApproachValue(&vars->roll_speed,0.0f,0.002f);
-    if (vars->roll_speed!=0.0f) {
-        vec_scale_to_length(&local.lateral,g_hero.motion.move_dir,vars->roll_speed);
+        ApproachValue(&state->roll_speed,alignment*PAL_SPEED(PER_SEC(5)),0.002f);
+    else ApproachValue(&state->roll_speed,0.0f,0.002f);
+    if (state->roll_speed!=0.0f) {
+        vec_scale_to_length(&local.lateral,g_hero.motion.move_dir,state->roll_speed);
         FastVecAdd(&local.velocity,&local.velocity,&local.lateral);
-        vars->roll+=vars->roll_speed/(vars->radius*(2 * PI));
-        if (vars->roll>1.0f) vars->roll=1.0f;
+        state->roll+=state->roll_speed/(state->radius*(2 * PI));
+        if (state->roll>1.0f) state->roll=1.0f;
     }
     FastVecAdd(&local.velocity,&local.velocity,object->position);
     FastMemZero16(g_hero.motion.velocity,0xa0);

@@ -7,7 +7,7 @@
 
 
 
-/* hero_l09_update_blend_channels_pal, the PAL copy of hero_l09_update_blend_channels: the same C, where the
+/* hero_update_blend_channels_l09_pal, the PAL copy of hero_update_blend_channels_l09: the same C, where the
    ramp step 0.02f becomes 0.024f and the last call's 0.02f, 0.3f and 0.06666667f become
    0.028800001f, 0.43200004f and 0.080000006f. */
 
@@ -15,9 +15,9 @@
    word, the two state words and the mode byte, then the aim check decides
    whether the channels are ramped towards their targets or the distance to
    the target is measured. */
-void hero_l09_update_blend_channels_pal(void) {
+void hero_update_blend_channels_l09_pal(void) {
     int mode;
-    int hero_state_id;
+    int action;
     float distance;
 
     if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
@@ -34,15 +34,15 @@ void hero_l09_update_blend_channels_pal(void) {
             }
         }
     } else {
-        hero_state_id = g_hero.state.current;
-        if (hero_state_id == HERO_STATE_FALL) {
+        action = g_hero.state.current;
+        if (action == HERO_STATE_FALL) {
             g_hero.capsule_bottom_target = 0.5f;
-        } else if (hero_state_id == HERO_STATE_CROUCH) {
+        } else if (action == HERO_STATE_CROUCH) {
             g_hero.capsule_top_target = PER_SEC(21);
         } else if ((u32)(mode - 0x11) < 2) {
             g_hero.capsule_top_target = 0;
             g_hero.capsule_bottom_target = 0;
-        } else if (hero_state_id == HERO_STATE_FREEZE_IN_WATER) {
+        } else if (action == HERO_STATE_FREEZE_IN_WATER) {
             g_hero.capsule_radius_target = 0.8f;
         }
     }
@@ -64,14 +64,14 @@ slow:
         /* The channel block sits 0x250 into the runtime block; the block pointer
            is taken first and the runtime block is reached back from it. */
         u8 *channels = &g_hero.capsule_top;
-        u8 *runtime = channels - 0x250;
+        u8 *hero = channels - 0x250;
         float step = PAL_SPEED(0.02f);
-        ApproachValue((float *)channels, *(float *)(runtime + 0x258), step);
-        ApproachValue((float *)(channels + 4), *(float *)(runtime + 0x25C), step);
+        ApproachValue((float *)channels, *(float *)(hero + 0x258), step);
+        ApproachValue((float *)(channels + 4), *(float *)(hero + 0x25C), step);
         math_spring_float_to_goal(
             (float *)(channels + 0x14),
             (float *)(channels + 0x18),
-            *(float *)(runtime + 0x260),
+            *(float *)(hero + 0x260),
             PAL_ACCEL(0.02f),
             PAL_ACCEL(0.3f),
             PAL_SPEED(PER_SEC(4)));

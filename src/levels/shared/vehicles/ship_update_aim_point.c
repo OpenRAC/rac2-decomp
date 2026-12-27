@@ -10,19 +10,19 @@ void ship_update_aim_point(char *obj, Moby *moby)
 {
     CameraSystem *state = moby->pvars;
     char *obj_alias = obj;
-    char *input = *(char **)(obj + 0x70) + 0x50;
+    CameraSystem *input = (CameraSystem *)(*(char **)(obj + 0x70) + 0x50);
     char blend[16];
     char scratch[16];
 
-    *(float *)((char *)state + 0x0) = (*(float *)(input + 0x68)
-                            / (*(float *)(input + 0x78) * DEG(1)))
+    state->to_view[0][0] = (input->view_matrix[2][2]
+                            / (input->view_matrix[3][2] * DEG(1)))
                            * state->follow.side_dist;
-    state->to_view[0][1] = (-*(float *)(input + 0x64)
-                            / (*(float *)(input + 0x74) * DEG(1)))
+    state->to_view[0][1] = (-input->view_matrix[2][1]
+                            / (input->view_matrix[3][1] * DEG(1)))
                            * state->follow.up_dist;
     FastVecScale(blend, obj_alias, state->follow.hero_dist);
     FastVecAdd(blend, obj_alias + 0x30, blend);
-    FastVecScale(scratch, obj_alias + 0x10, *(float *)((char *)state + 0x0));
+    FastVecScale(scratch, obj_alias + 0x10, state->to_view[0][0]);
     FastVecAdd(blend, blend, scratch);
     FastVecScale(scratch, obj_alias + 0x20, state->to_view[0][1]);
     FastVecAdd(state->to_view[2], blend, scratch);

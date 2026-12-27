@@ -9,7 +9,7 @@ short comment that says why.
 | What | Style | Example |
 |---|---|---|
 | Function | `snake_case`, system first | `hero_set_move_state`, `yeti_update` |
-| Copy of a function in one level | system, then level | `hero_l04_update_state_machine` |
+| Copy of a function in one level | system, then level | `hero_update_state_machine_l04` |
 | Global | `g_` + `snake_case` | `g_active_yeti_count` |
 | File-local data | `s_` + `snake_case` | `s_fade_timer` |
 | Local variable, parameter | `snake_case` | `path_point`, `moby` |

@@ -23,10 +23,10 @@ extern void drone_init_state(char *, int, int);
    and counts the class the script's identifier names. */
 s32 arena_place_and_start_fighter_pal(Moby *object, Moby *fighter) {
     JobaArenaVars *state = object->pvars;
-    f32 step = g_arena_fighter_turn_step;
+    f32 turnStep = g_arena_fighter_turn_step;
     f32 value;
 
-    value = FastAddRotations(state->turn_phase, step);
+    value = FastAddRotations(state->turn_phase, turnStep);
     state->turn_phase = value;
     value = FastCos(value);
     fighter->position[0] = g_arena_fighter_velocity_scale * value;

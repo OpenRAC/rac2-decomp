@@ -6,10 +6,9 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/math.h"
-#include "globals/space_ship_pickup_slots.h"
+#include "game/gameplay.h"
+#include "game/vehicles.h"
 #include "globals/ship_path_entry.h"
-
-extern void arena_push_point_out(void *point, float extra);
 
 /* The private data of the object, as far as this file uses it. */
 
@@ -22,7 +21,7 @@ extern ShipPathEntry *g_ship_path_table[];
 
 typedef union Path_2160 { VecQuad q; float f[4]; int count; } Path_2160;
 typedef struct PathData_2160 { int count; char pad04[12]; Path_2160 points[1]; } PathData_2160;
-typedef struct State_2160 {
+typedef struct WalkPathState {
     char pad000[0x190]; int f190;
     char pad194[0x10C]; int paths[44];
     short state, direction, path, point;
@@ -36,16 +35,14 @@ typedef struct State_2160 {
     char pad3DC[36]; char flat[16];
     char pad410[8]; int f418;
     char pad41C[32]; float angle;
-} State_2160;
-extern int WalkPathIsClear(Moby *, VecQuad *, VecQuad *);
-extern int space_ship_trace_safe_point_ahead(void *);
+} WalkPathState;
 extern void lane_store_nearest_point_as_current(void *, int);
 extern void WalkPathPickNext(Moby *, int, int, float);
 /* Steers the ship along its flight lanes toward a target point. It picks a lane, moves from point to point and goes around anything in the way. */
 void WalkPathUpdate_pal(Moby *moby) {
     char target[16], flat[16], point[16];
     float neighbor_distances[2];
-    State_2160 *ship = moby->pvars;
+    WalkPathState *ship = moby->pvars;
     int path_clear, avoid_active, path_mode, next_point;
     float target_distance;
     qcopy_nc(target, ship->target);

@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 4576.
  * Its update: yeedil_boss_update.
@@ -37,7 +39,7 @@ typedef struct YeedilBossVars {
     /* 0x17F0 */ f32 unk_17F0;
     /* 0x17F4 */ s32 previous_mode;
     /* 0x17F8 */ s32 choice;
-    /* 0x17FC */ void *prey;
+    /* 0x17FC */ struct Moby *prey;
     /* 0x1800 */ f32 tilt;
     /* 0x1804 */ f32 grab_turn;
     /* 0x1808 */ s32 last_frame;

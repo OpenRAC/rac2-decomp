@@ -13,10 +13,10 @@ typedef struct {
     short frame, end_frame, active, unused06;
     float first, second, opacity;
     int unused14, effect, flash, unused20, unused24, unused28, unused2C, unused30, unused34, visible;
-} Context;
+} ScreenFlashGlowContext;
 extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern CameraSystem g_camera_l00;
-extern void ref_L00_00415AA0_00(void *, float, float, float, float, float, int, int);
+extern void gfx_draw_jittered_billboard_quad_copy_any(void *, float, float, float, float, float, int, int);
 
 static inline float lerp(float a, float b, float t)
 {
@@ -28,7 +28,7 @@ void screen_flash_and_glow_draw(Moby *moby)
 {
     WorldQuad packet;
     Vec4f up, to_moby, near_offset, center, horizontal, vertical, corner;
-    Context *vars = moby->pvars;
+    ScreenFlashGlowContext *vars = moby->pvars;
     float amount, opacity, width;
     int frames_left;
     unsigned int color;
@@ -41,10 +41,10 @@ void screen_flash_and_glow_draw(Moby *moby)
         frames_left = vars->end_frame - vars->frame;
         if (frames_left < 10) {
             amount = lerp(vars->first, vars->second, (float)frames_left * 0.1f);
-            ref_L00_00415AA0_00(moby->position, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
+            gfx_draw_jittered_billboard_quad_copy_any(moby->position, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
         } else if ((unsigned short)(vars->frame - 46) < 4) {
             amount = lerp(vars->first, vars->second, (float)(vars->frame - 45) * 0.1f);
-            ref_L00_00415AA0_00(moby->position, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
+            gfx_draw_jittered_billboard_quad_copy_any(moby->position, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
         }
     }
     if (vars->active != 0) {

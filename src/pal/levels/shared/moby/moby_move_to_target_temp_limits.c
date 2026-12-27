@@ -3,12 +3,12 @@
 #include "game/moby.h"
 
 /* Set the record's fields for the call, then put the old ones back. */
-int moby_move_to_target_temp_limits_pal(void *moby, void *target, int flag_mask, float step_param, float max_speed, float accel) {
+int moby_move_to_target_temp_limits_pal(void *moby, void *target, int flag_mask, float step_amount, float max_speed, float accel) {
     MoveController *controller;
     int old_flags;
     float old_max_speed;
     float old_accel;
-    int result;
+    int status;
 
     controller = (char *)moby_get_vars_word_18(moby);
     if ((char *)controller == 0)
@@ -21,9 +21,9 @@ int moby_move_to_target_temp_limits_pal(void *moby, void *target, int flag_mask,
     old_accel = controller->accel;
     if (0.0f < accel)
         controller->accel = accel;
-    result = moby_step_controller(moby, target, step_param);
+    status = moby_step_controller(moby, target, step_amount);
     controller->flags = old_flags;
     controller->max_speed = old_max_speed;
     controller->accel = old_accel;
-    return result;
+    return status;
 }

@@ -13,13 +13,12 @@
 #include "globals/loader_archives.h"
 /* RunLevelTransition_us2, the USA v2.00 copy of RunLevelTransition: the same C, where rename mc_update_state becomes mc_update_state_us2; rename UpdatePlaybackScene becomes UpdatePlaybackScene_us2; rename transition_draw_background becomes transition_draw_background_us2; rename snd_set_reverb_ex becomes snd_set_reverb_ex; rename snd_ResolveBankXREFS becomes snd_ResolveBankXREFS; rename snd_StreamSafeCdCallback becomes snd_StreamSafeCdCallback. */
 extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
-extern char g_sound_state[], g_scene_music_state[], g_hero_moby_default[], g_memcard_state[], g_view_params[], g_collision_hit[], g_visibility_bitmap[], g_str_transition_handle[], D_001C5540[], g_effect_record_table_2[], g_scene_playback_state[];
+extern char g_sound_state[], g_scene_music_state[], g_hero_moby_default[], g_memcard_state[], g_view_params[], g_collision_hit[], g_visibility_bitmap[], g_str_transition_handle[], g_moby_animation_state_pool[], g_effect_record_table_2[], g_scene_playback_state[];
 extern int g_equipment_pieces[];
 extern int g_transition_pending_sound __attribute__((sda)), g_transition_flag __attribute__((sda));
 extern void *snd_StreamSafeCdCallback(void (*)(s32));
 extern int sceGsSyncV(int), UpdatePlaybackScene_us2(void), ServiceLevelArchiveLoad(void);
 extern void moby_clear_object_slots(), STUB_printf(), mc_update_state_us2(), gfx_remove_dma_handlers(), load_level_disc_table(), InitializeLevelRuntime(), transition_draw_background_us2();
-extern int LoadLevelChunkFromDisc();
 extern int g_last_map_index[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));

@@ -87,7 +87,7 @@ void UpdateAnimatedPointLight(Moby *actor) {
     }
     qcopy(&sphere, actor->position); sphere.f[3] = s->radius;
     if (fast_bsphere_check(&sphere, 255) != -1) {
-        if (s->parent) qcopy(&origin, ((char *)s->parent + 0x10));
+        if (s->parent) qcopy(&origin, (s->parent->position));
         else qcopy(&origin, &s->origin);
         if (!(s->flags & 0x800000)) {
             if (s->flags & 0x100000) {
@@ -104,7 +104,7 @@ void UpdateAnimatedPointLight(Moby *actor) {
                 u32 saved = *(u32 *)&s->offset.f[3]; s->offset.f[3] = 0;
                 qcopy(&offset, &s->offset); *(u32 *)&s->offset.f[3] = saved;
             }
-            if ((s->flags & 0x400000) && s->parent) matrix_mul_vec3(&offset, &offset, (char *)s->parent + 0xC0);
+            if ((s->flags & 0x400000) && s->parent) matrix_mul_vec3(&offset, &offset, s->parent->rot_rows[0]);
             FastVecAdd(actor->position, &origin, &offset);
         } else qcopy(actor->position, &origin);
         if (s->interval[3] && FastDecTimer(&s->timer[3])) {
@@ -138,10 +138,10 @@ void UpdateAnimatedPointLight(Moby *actor) {
         UPDATE_COLOR(1, 0x20000, 0x30000000000ULL, 0x20000000000ULL, 0x200, 0x800, 0x100, 0x400);
         UPDATE_COLOR(2, 0x40000, 0x300000000000ULL, 0x200000000000ULL, 0x2000, 0x8000, 0x1000, 0x4000);
         if (s->light == -1) {
-            s->light = part_l00_alloc_effect_slot_2(actor->position, s->radius * 0.8f, IntToFloat(s->intensity) * 0.01f, s->rgb[0], s->rgb[1], s->rgb[2]);
+            s->light = part_alloc_effect_slot_2_l00(actor->position, s->radius * 0.8f, IntToFloat(s->intensity) * 0.01f, s->rgb[0], s->rgb[1], s->rgb[2]);
         } else {
             PointLight *entry = &g_point_lights_l00[s->light];
-            qcopy((Vec4 *)entry->position, actor->position);
+            qcopy(entry->position, actor->position);
             entry->radius = s->radius * 0.8f;
             entry->red = s->rgb[0]; entry->green = s->rgb[1]; entry->blue = s->rgb[2];
             *(f32 *)((u8 *)entry + 0xC) = IntToFloat(s->intensity) * 0.01f;

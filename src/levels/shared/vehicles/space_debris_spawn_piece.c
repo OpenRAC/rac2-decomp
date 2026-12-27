@@ -1,7 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "game/moby.h"
-extern void moby_randomize_reach_and_angles(char *);
 extern float g_shot_reach_table[] SDATA(D_L05_001AFB68);
 
 /* Spawns one flying piece of a given kind at a position, sized to match its owner. */

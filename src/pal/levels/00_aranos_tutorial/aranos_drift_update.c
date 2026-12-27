@@ -185,16 +185,16 @@ void aranos_spark_burst_update_pal(AranosMoby *obj) {
         snd_play_from_class_bank(math_random_int_range(0, 1), 0, obj, 0xC0A);
         switch (obj->classId) {
         case 0xC0A:
-            moby_l00_spawn_child(obj, 0xC10, 0);
+            moby_spawn_child_l00(obj, 0xC10, 0);
             break;
         case 0xC0B:
-            moby_l00_spawn_child(obj, 0xC11, 0);
+            moby_spawn_child_l00(obj, 0xC11, 0);
             break;
         case 0xC0C:
-            moby_l00_spawn_child(obj, 0xC12, 0);
+            moby_spawn_child_l00(obj, 0xC12, 0);
             break;
         case 0xC0D:
-            moby_l00_spawn_child(obj, 0xC13, 0);
+            moby_spawn_child_l00(obj, 0xC13, 0);
             break;
         case 0xE01:
             obj->f7C = 0x8001;

@@ -5,14 +5,13 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 #include "globals/scene_playback_state.h"
 extern void part_draw_sprite_trail(void *, void *, int, float, float, float, unsigned int);
-extern void part_update_effect_records(void *);
 extern void part_add_effect_record(void *, void *);
 extern float g_engine_flame_offsets __attribute__((sda));
 extern float g_engine_flame_velocity[4];
 extern ScenePlaybackState g_scene_playback_state;
-
 
 /* Draws one engine flame of the ship and adds a smoky puff behind it. */
 void ship_spawn_engine_flame(void *object, int index, int alternate)

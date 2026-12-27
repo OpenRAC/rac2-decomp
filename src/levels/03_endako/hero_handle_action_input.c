@@ -37,14 +37,14 @@ void hero_handle_action_input(void)
     if (action == GROUND_SLIPPERY_NO_LEDGE) g_hero.on_slip_ground = 1;
     if (g_hero.on_burning_ground) {
         if (active && g_hero.vehicle_mode == HERO_AS_CLANK && g_hero.state.current != HERO_STATE_CLANK_BURN_DEATH) {
-            hero_l03_set_move_state(HERO_STATE_CLANK_BURN_DEATH, 1);
+            hero_set_move_state_l03(HERO_STATE_CLANK_BURN_DEATH, 1);
         } else if (g_hero.on_burning_ground && active) {
             if (g_hero.state.current == HERO_STATE_BURN_JUMP && !g_hero.past_jump_apex) return;
-            if (g_hero.health.hp) hero_l03_set_move_state(HERO_STATE_BURN_JUMP, 1);
-            else if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l03) hero_l03_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
+            if (g_hero.health.hp) hero_set_move_state_l03(HERO_STATE_BURN_JUMP, 1);
+            else if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l03) hero_set_move_state_l03(HERO_STATE_ELECTRIC_DEATH, 1);
             else if (*(int *)(((char *)g_hero.moby->pclass) + 0x1f0))
-                hero_l03_set_move_state(HERO_STATE_BURN_DEATH, 1);
-            else hero_l03_set_move_state(HERO_STATE_DYING, 1);
+                hero_set_move_state_l03(HERO_STATE_BURN_DEATH, 1);
+            else hero_set_move_state_l03(HERO_STATE_DYING, 1);
         }
     }
 }

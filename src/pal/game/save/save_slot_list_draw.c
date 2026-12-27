@@ -93,7 +93,7 @@ int save_slot_list_draw_pal(char *menu)
             text_draw_medium(g_save_slot_text_x + (long)(g_save_slot_icon_height + 6), y + g_save_slot_text_y_offset, color, text, -1);
 
             if (record->extra) {
-                int icon_right, extra_x;
+                int iconRight, extraX;
 
                 hud_draw_sprite(GetIconFrame(0xE99D, 4), g_save_slot_text_x + g_save_slot_extra_icon_offset, y + g_save_slot_text_y_offset, g_save_slot_icon_width,
                               g_save_slot_icon_height, 128);
@@ -101,9 +101,9 @@ int save_slot_list_draw_pal(char *menu)
                 if (extra > 99)
                     extra = 99;
                 sprintf(text, g_str_save_slot_score_fmt, extra);
-                icon_right = g_save_slot_icon_height + 2;
-                extra_x = g_save_slot_text_x + icon_right;
-                text_draw_medium((long)extra_x + g_save_slot_extra_icon_offset, y + g_save_slot_text_y_offset, color, text, -1);
+                iconRight = g_save_slot_icon_height + 2;
+                extraX = g_save_slot_text_x + iconRight;
+                text_draw_medium((long)extraX + g_save_slot_extra_icon_offset, y + g_save_slot_text_y_offset, color, text, -1);
             }
 
             score = record->score;

@@ -8,8 +8,8 @@
 #define CAMERA_MATRIX_OFFSET 0x230 /* from the position of the camera */
 
 extern Particle *part_spawn_hero_relative(void *position, void *velocity, int color, float size, int life, int spin, int follows_hero);
-extern float g_explosion_l00_speed_min __attribute__((sda)); /* units per second */
-extern float g_explosion_l00_speed_max;
+extern float g_explosion_speed_min_l00 __attribute__((sda)); /* units per second */
+extern float g_explosion_speed_max_l00;
 extern float g_sparkle_size_a __attribute__((sda)); /* the size of the first one */
 extern float g_sparkle_size_b; /* and of the others */
 extern int g_sparkle_color_a __attribute__((sda));
@@ -34,8 +34,8 @@ void part_spawn_camera_sparkles(void)
     life = math_random_int_range(g_sparkle_kind_min, g_sparkle_kind_ranges[0]);
     spin = math_random_int_below(255);
     part_spawn_hero_relative(center, &g_zero_vector_l00, g_sparkle_color_a, g_sparkle_size_a, life, spin, 0);
-    vec_random_direction(velocity, g_explosion_l00_speed_min * (1.0f / 60.0f),
-                         g_explosion_l00_speed_max * (1.0f / 60.0f));
+    vec_random_direction(velocity, g_explosion_speed_min_l00 * (1.0f / 60.0f),
+                         g_explosion_speed_max_l00 * (1.0f / 60.0f));
     while (i < g_sparkle_count) {
         i++;
         vec_random_direction(position, 0.0f, 0.25f);

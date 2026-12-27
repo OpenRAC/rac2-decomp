@@ -108,7 +108,7 @@ void drone_update(Moby *moby)
     f32 from_center[4];
     f32 basis[4][4];
     JobaDroneVars *pvars;
-    u8 *center;
+    f32 *center;
     f32 target_distance;
     f32 goal_height;
 
@@ -150,7 +150,7 @@ void drone_update(Moby *moby)
         if (moby->command == 1) {
             if (arena_is_point_in_polygon(moby->parent, moby->position) != 0)
                 moby_set_state(moby, 7, 3);
-            moby_l01_turn_toward_target(moby, arena_get_center_point(moby->parent));
+            moby_turn_toward_target_l01(moby, arena_get_center_point(moby->parent));
         }
         break;
     }
@@ -195,10 +195,10 @@ void drone_update(Moby *moby)
                 FastVecSub(from_center, work_point, center);
                 from_center[2] = 0.0f;
                 vec_scale_to_length(from_center, from_center, 15.0f - pvars->unk_1C8);
-                work_point[0] = *(f32 *)center + from_center[0];
-                work_point[1] = *(f32 *)(center + 4) + from_center[1];
+                work_point[0] = center[0] + from_center[0];
+                work_point[1] = center[1] + from_center[1];
             } else {
-                work_point[2] = pvars->unk_1C8 + *(f32 *)(center + 8);
+                work_point[2] = pvars->unk_1C8 + center[2];
             }
             FastVecSub(work_vector, work_point, moby->position);
             lim = 2.0f;
@@ -248,7 +248,7 @@ void drone_update(Moby *moby)
             }
             flag = target_distance < 4.0f;
         } else {
-            goal_height = *(f32 *)(center + 8) + 0.5f;
+            goal_height = center[2] + 0.5f;
             math_step_value_toward_target(&moby->position[2], &pvars->motion[2], goal_height, PER_SEC_SQ(20), PER_SEC_SQ(100), PER_SEC(10));
             moby_turn_toward_target_and_step(moby, target_position, pvars->unk_1D0);
             if (math_fabs(moby->position[2] - goal_height) < 0.1f &&
@@ -294,9 +294,9 @@ void drone_update(Moby *moby)
         if (pvars->mode != 0) {
             moby_aim_at_target_offset(moby, work_point);
         } else {
-            math_step_value_toward_target(&moby->position[2], &pvars->motion[2], *(f32 *)(center + 8) + 0.5f, PER_SEC_SQ(20), PER_SEC_SQ(100),
+            math_step_value_toward_target(&moby->position[2], &pvars->motion[2], center[2] + 0.5f, PER_SEC_SQ(20), PER_SEC_SQ(100),
                           PER_SEC(10));
-            moby_l01_turn_toward_target(moby, work_point);
+            moby_turn_toward_target_l01(moby, work_point);
         }
         if (g_hero.damage_source_moby == moby) {
             moby_set_state(moby, 12, -1);
@@ -398,15 +398,15 @@ void drone_update(Moby *moby)
         moby->rot[1] = FastAddRotations(moby->rot[1], pvars->unk_1B0[1]);
         moby->rot[2] = FastAddRotations(moby->rot[2], pvars->unk_1B0[2]);
     }
-    if (center != 0 && pvars->mode == 0 && moby->position[2] <= *(f32 *)(center + 8) + 0.4f) {
+    if (center != 0 && pvars->mode == 0 && moby->position[2] <= center[2] + 0.4f) {
         if (moby->in_view == 0) {
             pvars->motion[2] = PER_SEC(1);
-            moby->position[2] = *(f32 *)(center + 8) + 0.3f;
+            moby->position[2] = center[2] + 0.3f;
         } else if (coll_test_point(moby->position, 6, 0, 0.3f) != 0) {
             f32 s;
             s32 n;
             pvars->motion[2] = PER_SEC(1);
-            moby->position[2] = *(f32 *)(center + 8) + 0.3f;
+            moby->position[2] = center[2] + 0.3f;
             work_point[0] = moby->position[0] + math_random_float_range(-0.01f, 0.01f);
             work_point[1] = moby->position[1] + math_random_float_range(-0.01f, 0.01f);
             work_point[2] = moby->position[2] - 0.3f;

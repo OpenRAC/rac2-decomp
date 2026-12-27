@@ -3,6 +3,7 @@
 #include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/hero.h"
+#include "game/ui.h"
 /* game_mode_begin starts a request for slot `index`. Its result is the first of these that applies:
  * -1 when g_request_enabled_flag is zero; -3 when index is not negative and g_game_mode_blocked[index] is non-zero; -2
  * when mode is 1 and the stack g_game_mode_stack already holds 8 words (g_game_mode_stack_depth); 0 when g_requested_game_mode
@@ -33,7 +34,6 @@ extern int g_current_game_mode;
 extern LevelChunks g_level_chunks __attribute__((nosda));
 extern int g_game_mode_blocked[2];
 extern int g_game_mode_stack[2];
-extern void menu_set_setting(int);
 
 /* Starts a request for a slot, unless one is already running or the slot is blocked, and returns a code saying whether it started. */
 int game_mode_begin(int index, int mode, int argA, int argB, unsigned char *flag)

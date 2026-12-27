@@ -33,12 +33,12 @@ typedef struct OozlaGfxDrawVars {
 
 typedef float Vec[4] __attribute__((aligned(16)));
 extern float g_ribbon_length __attribute__((sda));
-extern float g_ribbon_l01_segment_count __attribute__((sda));
+extern float g_ribbon_segment_count_l01 __attribute__((sda));
 extern float g_ribbon_width __attribute__((sda));
-extern int g_ribbon_l01_blend_a __attribute__((sda));
-extern int g_ribbon_l01_blend_b __attribute__((sda));
-extern int g_ribbon_l01_blend_c __attribute__((sda));
-extern int g_ribbon_l01_blend_d __attribute__((sda));
+extern int g_ribbon_blend_a_l01 __attribute__((sda));
+extern int g_ribbon_blend_b_l01 __attribute__((sda));
+extern int g_ribbon_blend_c_l01 __attribute__((sda));
+extern int g_ribbon_blend_d_l01 __attribute__((sda));
 extern int g_ribbon_blend_fix __attribute__((sda));
 extern float g_ribbon_alpha_scale __attribute__((sda));
 extern float g_ribbon_color_a_red __attribute__((sda));
@@ -72,13 +72,13 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
     int color;
     int pass;
     quad.tex0 = GetEffectTextureDescriptor(pvars->unk_B4+0x3F);
-    segment_length = g_ribbon_length / g_ribbon_l01_segment_count;
+    segment_length = g_ribbon_length / g_ribbon_segment_count_l01;
     scroll = (g_ribbon_scroll_rate * (1.0f/60.0f)) / segment_length;
     start_offset = -(g_ribbon_length*0.5f);
     quad.tex1 = GS_TEX1_SMOOTH;
-    alpha_blend = (long)g_ribbon_l01_blend_a | ((long)g_ribbon_l01_blend_b << 2);
-    alpha_blend |= (long)g_ribbon_l01_blend_c << 4;
-    alpha_blend |= (long)g_ribbon_l01_blend_d << 6;
+    alpha_blend = (long)g_ribbon_blend_a_l01 | ((long)g_ribbon_blend_b_l01 << 2);
+    alpha_blend |= (long)g_ribbon_blend_c_l01 << 4;
+    alpha_blend |= (long)g_ribbon_blend_d_l01 << 6;
     alpha_blend |= (long)g_ribbon_blend_fix << 32;
     quad.alpha = alpha_blend;
     quad.clamp = GS_CLAMP_REPEAT;
@@ -88,7 +88,7 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
     vec_scale_to_length(step_along,moby->rot_rows,segment_length);
     vec_scale_to_length(half_side,moby->rot_rows[1],-(g_ribbon_width*0.5f));
     vec_scale_to_length(edge_offset,moby->rot_rows[1],g_ribbon_width*((1.0f-g_ribbon_texture_repeat)*0.5f));
-    progress_step = 1.0f / g_ribbon_l01_segment_count;
+    progress_step = 1.0f / g_ribbon_segment_count_l01;
     for(pass=0;pass<5;pass++) {
         texture_v=0.0f;
         switch(pass) {

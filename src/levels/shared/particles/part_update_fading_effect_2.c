@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
+#include "structs/menu.h"
 #include "structs/particles/fading_drift_alt.h"
 #include "structs/particles/growing_fading.h"
 #include "vector_math.h"
@@ -16,7 +17,6 @@
 
 extern void FastMemSet(void *, int, int);
 extern void vec_transform_or_copy(void *dest, void *source);
-
 
 /* ---- Particles ---- */
 
@@ -28,7 +28,7 @@ extern void vec_transform_or_copy(void *dest, void *source);
 /* Turns a vector along with what the hero stands on (assumed). */
 
 /* Updates a particle that fades in or out while it drifts and falls. It is removed when its life runs out. */
-void part_l00_update_fading_effect_2(Particle *particle)
+void part_update_fading_effect_2_l00(Particle *particle)
 {
     f32 velocity[4];
     FadingFall *fall;
@@ -62,7 +62,7 @@ void part_remove_finished_effect(Particle *particle)
 }
 
 /* Updates a particle that fades in or out while it drifts and falls. It is removed when its life runs out. */
-void part_l00_update_fading_effect_3(Particle *particle)
+void part_update_fading_effect_3_l00(Particle *particle)
 {
     f32 velocity[4];
     FadingFall *fall;
@@ -121,7 +121,7 @@ typedef struct {
     int count;
     int unk_04[3];
     Vec4 points[0]; /* count of them */
-} Path;
+} NearestPathPointPath;
 
 /* KEPT: the head of a path is as long as one point; path->points[i] compiles to another order. */
 #define PATH_POINT(path, i) (((const Vec4 *)(path))[(i) + 1])
@@ -171,7 +171,7 @@ float vec_measure_distance_with_height(void *a, void *b, float max_height)
 }
 
 /* Moves a point along a path; returns whether it came to the end. */
-extern int Spline_AdvanceByDistance(const Path *path, Vec4 *point, int *index, float *offset, float distance,
+extern int Spline_AdvanceByDistance(const NearestPathPointPath *path, Vec4 *point, int *index, float *offset, float distance,
                                     int wrap);
 /* Gives the nearest place on a piece of a path, and returns how far it is. */
 extern float ProjectPointOntoSegment(Vec4 *out, const Vec4 *point, const Vec4 *start, const Vec4 *end,
@@ -181,7 +181,7 @@ extern float ProjectPointOntoSegment(Vec4 *out, const Vec4 *point, const Vec4 *s
  * Counterpart of rac1-decomp's find_nearest_path_point (moby_ground_collision.c). */
 /* It first looks every step units along the path and returns 0 when nothing is within range, then looks closely around
    the best place. index and offset say where on the path the result is. */
-int find_nearest_path_point(const Path *path, const Vec4 *point, Vec4 *out, int *index, float *offset, int wrap,
+int find_nearest_path_point(const NearestPathPointPath *path, const Vec4 *point, Vec4 *out, int *index, float *offset, int wrap,
                             float range, float step, float max_height)
 {
     Vec4 current, a, b, candidate;
@@ -285,11 +285,6 @@ int level_get_stored_global_pointer(void)
 
 /* ---- Pause menu ---- */
 
-typedef struct MenuPage {
-    /* 0x00 */ u8 unk_00[0xE0];
-    /* 0xE0 */ struct MenuPage *back; /* the page for the back button, 0: none */
-} MenuPage;
-
 /* The first part of PauseMenu in src/game/particles/part_update_fading_drift_alt.c. KEPT: a shorter copy, since the
    object notes the size of an extern. */
 typedef struct {
@@ -299,7 +294,6 @@ typedef struct {
     /* 0x01C */ u8 unk_01C[0x118];
     /* 0x134 */ s32 close_locked; /* not 0: the buttons do not close the menu */
 } PauseMenu;
-
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x34];
@@ -330,47 +324,11 @@ extern PauseMenu g_menu_system_l00;
 extern int g_level_reset_value;
 extern int D_L00_001A904C_3 __attribute__((sda)); /* linker name; the address of the module, 0: not loaded (assumed) */
 
-extern int item_screen_get_selected_text(int grid);
-extern int list_page_get_selected_record(int page); /* a MenuEntry * */
-extern int list_menu_get_selected_record(int list); /* a MenuEntry * */
-
 extern void SetupGifPaging(long arg);
 /* KEPT: the same two by other linker names, which are part of the object. */
 
 /* These call into the module: they draw a part of the menu, */
-extern void module_l00_call_handler_4(void);
-extern void module_l00_call_handler_6(void);
-extern void module_l00_call_handler_9(void);
-extern void module_l00_call_handler_10(void);
-extern void module_l00_call_handler_11(void);
-extern void module_l00_call_handler_14(void);
-extern void module_l00_call_handler_15(void);
-extern void module_l00_call_handler_16(void);
-extern void module_l00_call_handler_17(void);
-extern void module_l00_call_handler_18(void);
-extern void module_l00_call_handler_19(void);
-extern void level_l00_call_module_handler(void);
-extern void level_l00_call_module_handler_2(void);
-extern void level_l00_call_module_handler_3(void);
-extern void level_l00_call_module_handler_4(void);
-extern void level_l00_call_module_handler_5(void);
-extern void level_l00_call_module_handler_6(void);
-extern void level_l00_call_module_handler_7(void);
-extern void level_l00_call_module_handler_8(void);
-extern void menu_draw_module_prompts(void);
 /* and these give it the pressed buttons. */
-extern int module_l00_call_handler_with_arg_9(int pressed);
-extern int module_l00_call_handler_with_arg_12(int pressed);
-extern int module_l00_call_handler_with_arg_15(int pressed);
-extern int module_l00_call_handler_with_arg_16(int pressed);
-extern int module_l00_call_handler_with_arg_18(int pressed);
-extern int module_l00_call_handler_with_arg_19(int pressed);
-extern int level_l00_call_module_handler_with_arg(int pressed);
-extern int level_l00_call_module_handler_with_arg_2(int pressed);
-extern int level_l00_call_module_handler_with_arg_3(int pressed);
-extern int level_l00_call_module_handler_with_arg_4(int pressed);
-extern int level_l00_call_module_handler_with_arg_5(int pressed);
-extern int level_l00_call_module_handler_with_arg_11(int pressed);
 
 /*
  * The functions that handle the buttons of a page are alike. Triangle goes to the page before this one, or returns -1
@@ -380,58 +338,58 @@ extern int level_l00_call_module_handler_with_arg_11(int pressed);
  */
 
 /* Does nothing and returns 0. */
-unsigned int return_l00_zero(void)
+unsigned int return_zero_l00(void)
 {
     return 0;
 }
 
 /* Does nothing and returns 0. */
-int return_l00_zero_2(void)
+int return_zero_2_l00(void)
 {
     return 0;
 }
 
 /* Draws a part of the menu. Returns 0. */
-int level_l00_run_setup_return_zero(void)
+int level_run_setup_return_zero_l00(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_4();
+    ui_draw_choice_list_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Draws a part of the menu. Returns 0. */
-unsigned long long level_l00_run_setup_return_zero_long(void)
+unsigned long long level_run_setup_return_zero_long_l00(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_6();
+    ui_draw_gadget_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Does nothing and returns 0. */
-int return_l00_zero_3(void)
+int return_zero_3_l00(void)
 {
     return 0;
 }
 
 /* Does nothing and returns 0. */
-int return_l00_zero_4(void)
+int return_zero_4_l00(void)
 {
     return 0;
 }
 
 /* Draws a part of the menu. Returns 0. */
-int level_l00_run_setup_return_zero_2(void)
+int level_run_setup_return_zero_2_l00(void)
 {
     SetupGifPaging(0);
-    level_l00_call_module_handler_8();
+    ui_draw_quick_select_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Gives a widget the text of the chosen entry. Returns 0. */
-int level_l00_store_table_entry_in_object(MenuWidget *widget)
+int level_store_table_entry_in_object_l00(MenuWidget *widget)
 {
     if (D_L00_001A904C_3 != 0) {
         widget->text = item_screen_get_selected_text(D_L00_001A904C_3 + MENU_GRID);
@@ -440,22 +398,22 @@ int level_l00_store_table_entry_in_object(MenuWidget *widget)
 }
 
 /* Draws a part of the menu. Returns 0. */
-long long level_l00_run_setup_return_zero_long_2(void)
+long long level_run_setup_return_zero_long_2_l00(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_11();
+    ui_draw_item_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Does nothing and returns 0. */
-int return_l00_zero_5(void)
+int return_zero_5_l00(void)
 {
     return 0;
 }
 
 /* Gives a widget the text of the chosen entry. Returns 0. */
-int level_l00_store_table_entry_in_object_2(MenuWidget *widget)
+int level_store_table_entry_in_object_2_l00(MenuWidget *widget)
 {
     if (D_L00_001A904C_3 != 0) {
         widget->text = (int)tab_screen_get_selected_value(D_L00_001A904C_3 + MENU_TABS);
@@ -464,25 +422,25 @@ int level_l00_store_table_entry_in_object_2(MenuWidget *widget)
 }
 
 /* Does nothing and returns 0. */
-int return_l00_zero_6(void)
+int return_zero_6_l00(void)
 {
     return 0;
 }
 
 /* Does nothing and returns 0. */
-int return_l00_zero_7(void)
+int return_zero_7_l00(void)
 {
     return 0;
 }
 
 /* Does nothing and returns 0. */
-int return_l00_zero_8(void)
+int return_zero_8_l00(void)
 {
     return 0;
 }
 
 /* Does nothing and returns 0. */
-int return_l00_zero_9(void)
+int return_zero_9_l00(void)
 {
     return 0;
 }
@@ -490,21 +448,21 @@ int return_l00_zero_9(void)
 /* Gives the pressed buttons to a part of the menu. Returns 0. */
 int pad_run_input_update_return_zero(void)
 {
-    module_l00_call_handler_with_arg_15(g_pad_state.pressed_unmasked);
+    ui_update_help_log_screen_l00(g_pad_state.pressed_unmasked);
     return 0;
 }
 
 /* Draws a part of the menu. Returns 0. */
-int level_l00_run_setup_return_zero_3(void)
+int level_run_setup_return_zero_3_l00(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_15();
+    ui_draw_help_log_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Handles the buttons of a page. */
-int pad_l00_update_input_callback(void)
+int pad_update_input_callback_l00(void)
 {
     int result = 0;
     int pressed = g_pad_state.pressed_unmasked;
@@ -526,7 +484,7 @@ done:
     if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
     } else {
-        module_l00_call_handler_with_arg_16(pressed);
+        ui_update_controls_screen_l00(pressed);
     }
     return result;
 }
@@ -555,7 +513,7 @@ done:
     if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
     } else {
-        module_l00_call_handler_with_arg_12(pressed);
+        ui_update_tab_screen_l00(pressed);
         if ((pad->pressed_unmasked & PAD_CROSS) && D_L00_001A904C_3) {
             MenuEntry *entry = tab_screen_get_selected_entry(D_L00_001A904C_3 + MENU_TABS);
             MenuAction request;
@@ -569,25 +527,25 @@ done:
 }
 
 /* Draws a part of the menu. Returns 0. */
-int level_l00_run_setup_return_zero_4(void)
+int level_run_setup_return_zero_4_l00(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_16();
+    ui_draw_controls_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Draws a part of the menu. Returns 0. */
-unsigned long long level_l00_run_setup_return_zero_long_3(void)
+unsigned long long level_run_setup_return_zero_long_3_l00(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_17();
+    ui_draw_camera_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Handles the buttons of a page. */
-int pad_l00_update_input_callback_2(void)
+int pad_update_input_callback_2_l00(void)
 {
     int result = 0;
     int pressed = g_pad_state.pressed_unmasked;
@@ -609,22 +567,22 @@ done:
     if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
     } else {
-        module_l00_call_handler_with_arg_18(pressed);
+        ui_update_helpdesk_screen_l00(pressed);
     }
     return result;
 }
 
 /* Draws a part of the menu. Returns 0. */
-unsigned long long level_l00_run_setup_return_zero_long_4(void)
+unsigned long long level_run_setup_return_zero_long_4_l00(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_18();
+    ui_draw_helpdesk_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Handles the buttons of a page. */
-int pad_l00_update_input_callback_3(void)
+int pad_update_input_callback_3_l00(void)
 {
     int result = 0;
     int pressed = g_pad_state.pressed_unmasked;
@@ -646,22 +604,22 @@ done:
     if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
     } else {
-        module_l00_call_handler_with_arg_19(pressed);
+        ui_update_subtitles_screen_l00(pressed);
     }
     return result;
 }
 
 /* Draws a part of the menu. Returns 0. */
-int level_l00_run_setup_return_zero_5(void)
+int level_run_setup_return_zero_5_l00(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_19();
+    ui_draw_subtitles_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Handles the buttons of a page. */
-int pad_l00_update_input_callback_4(void)
+int pad_update_input_callback_4_l00(void)
 {
     int result = 0;
     int pressed = g_pad_state.pressed_unmasked;
@@ -683,22 +641,22 @@ done:
     if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
     } else {
-        level_l00_call_module_handler_with_arg_4(pressed);
+        ui_update_vibration_screen_l00(pressed);
     }
     return result;
 }
 
 /* Draws a part of the menu. Returns 0. */
-int level_l00_run_setup_return_zero_6(void)
+int level_run_setup_return_zero_6_l00(void)
 {
     SetupGifPaging(0);
-    level_l00_call_module_handler_5();
+    ui_draw_vibration_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Handles the buttons of a page. */
-int pad_l00_update_input_callback_5(void)
+int pad_update_input_callback_5_l00(void)
 {
     int result = 0;
     int pressed = g_pad_state.pressed_unmasked;
@@ -720,31 +678,31 @@ done:
     if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
     } else {
-        level_l00_call_module_handler_with_arg_3(pressed);
+        ui_update_sound_screen_l00(pressed);
     }
     return result;
 }
 
 /* Draws a part of the menu. Returns 0. */
-int level_l00_run_setup_return_zero_7(void)
+int level_run_setup_return_zero_7_l00(void)
 {
     SetupGifPaging(0);
-    level_l00_call_module_handler_4();
+    ui_draw_sound_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Draws a part of the menu. Returns 0. */
-int level_l00_run_setup_return_zero_8(void)
+int level_run_setup_return_zero_8_l00(void)
 {
     SetupGifPaging(0);
-    level_l00_call_module_handler();
+    ui_draw_progressive_scan_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Handles the buttons of a page. */
-int pad_l00_update_input_callback_6(void)
+int pad_update_input_callback_6_l00(void)
 {
     int result = 0;
     int pressed = g_pad_state.pressed_unmasked;
@@ -766,22 +724,22 @@ done:
     if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
     } else {
-        level_l00_call_module_handler_with_arg(pressed);
+        ui_update_widescreen_screen_l00(pressed);
     }
     return result;
 }
 
 /* Draws a part of the menu. Returns 0. */
-long setup_l00_run_three_return_zero(void)
+long setup_run_three_return_zero_l00(void)
 {
     SetupGifPaging(0);
-    level_l00_call_module_handler_2();
+    ui_draw_widescreen_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Handles the buttons of a page with a list; Cross starts what the chosen entry stands for. */
-int input_l00_callback_send_request(void)
+int input_callback_send_request_l00(void)
 {
     int result = 0;
     PadState *pad = &g_pad_state;
@@ -804,7 +762,7 @@ done:
     if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
     } else {
-        level_l00_call_module_handler_with_arg_2(pressed);
+        ui_update_list_page_l00(pressed);
         if ((pad->pressed_unmasked & PAD_CROSS) && D_L00_001A904C_3) {
             MenuEntry *entry = (MenuEntry *)list_page_get_selected_record(D_L00_001A904C_3 + MENU_LIST_PAGE);
             MenuAction request;
@@ -818,19 +776,19 @@ done:
 }
 
 /* Draws a part of the menu. Returns 0. */
-unsigned long long setup_l00_run_three_return_zero_2(void)
+unsigned long long setup_run_three_return_zero_2_l00(void)
 {
     SetupGifPaging(0);
-    level_l00_call_module_handler_3();
+    ui_draw_list_page_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Draws a part of the menu. Returns 0. */
-int setup_l00_run_three_return_zero_3(void)
+int setup_run_three_return_zero_3_l00(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_14();
+    ui_draw_item_list_screen_l00();
     DoGifPaging();
     return 0;
 }
@@ -845,21 +803,21 @@ int table_store_entry_in_object(MenuWidget *widget)
 }
 
 /* Gives the pressed buttons to a part of the menu. Returns 0. */
-int input_l00_update_return_zero(void)
+int input_update_return_zero_l00(void)
 {
-    level_l00_call_module_handler_with_arg_11(g_pad_state.pressed_unmasked);
+    ui_update_popup_l00(g_pad_state.pressed_unmasked);
     return 0;
 }
 
 /* Gives the pressed buttons to a part of the menu. Returns 0. */
-int input_l00_update_return_zero_2(void)
+int input_update_return_zero_2_l00(void)
 {
-    level_l00_call_module_handler_with_arg_11(g_pad_state.pressed_unmasked);
+    ui_update_popup_l00(g_pad_state.pressed_unmasked);
     return 0;
 }
 
 /* Draws a part of the menu. Returns 0. */
-long long setup_l00_run_three_return_zero_4(void)
+long long setup_run_three_return_zero_4_l00(void)
 {
     SetupGifPaging(0);
     menu_draw_module_prompts();
@@ -868,22 +826,22 @@ long long setup_l00_run_three_return_zero_4(void)
 }
 
 /* Does nothing and returns 0. */
-int stub_l00_return_zero(void)
+int stub_return_zero_l00(void)
 {
     return 0;
 }
 
 /* Draws a part of the menu. Returns 0. */
-int setup_l00_run_three_return_zero_5(void)
+int setup_run_three_return_zero_5_l00(void)
 {
     SetupGifPaging(0);
-    level_l00_call_module_handler_7();
+    ui_draw_small_list_menu_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Handles the buttons of a page with a list; Cross starts what the chosen entry stands for. */
-int input_l00_callback_send_request_2(void)
+int input_callback_send_request_2_l00(void)
 {
     int result = 0;
     PadState *pad = &g_pad_state;
@@ -906,7 +864,7 @@ done:
     if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
     } else {
-        level_l00_call_module_handler_with_arg_5(pressed);
+        ui_update_list_menu_l00(pressed);
         if ((pad->pressed_unmasked & PAD_CROSS) && D_L00_001A904C_3) {
             MenuEntry *entry = (MenuEntry *)list_menu_get_selected_record(D_L00_001A904C_3 + MENU_LIST);
             MenuAction request;
@@ -920,61 +878,61 @@ done:
 }
 
 /* Draws a part of the menu. Returns 0. */
-int setup_l00_run_three_return_zero_6(void)
+int setup_run_three_return_zero_6_l00(void)
 {
     SetupGifPaging(0);
-    level_l00_call_module_handler_6();
+    ui_draw_list_menu_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Gives the pressed buttons to a part of the menu. Returns 0. */
-int input_l00_update_return_zero_3(void)
+int input_update_return_zero_3_l00(void)
 {
-    module_l00_call_handler_with_arg_9(g_pad_state.pressed_unmasked);
+    ui_update_map_screen_l00(g_pad_state.pressed_unmasked);
     return 0;
 }
 
 /* Draws a part of the menu. Returns 0. */
-int setup_l00_run_three_return_zero_7(void)
+int setup_run_three_return_zero_7_l00(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_9();
+    ui_draw_map_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Sets a value back to -1. Returns 0. */
-int state_l00_reset_to_minus_one(void)
+int state_reset_to_minus_one_l00(void)
 {
     g_level_reset_value = -1;
     return 0;
 }
 
 /* Does nothing and returns 0. */
-int stub_l00_return_zero_2(void)
+int stub_return_zero_2_l00(void)
 {
     return 0;
 }
 
 /* Draws a part of the menu. Returns 0. */
-int setup_l00_run_three_return_zero_8(void)
+int setup_run_three_return_zero_8_l00(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_10();
+    ui_draw_planet_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Sets a value back to -1. Returns 0. */
-int state_l00_reset_to_minus_one_2(void)
+int state_reset_to_minus_one_2_l00(void)
 {
     g_level_reset_value = -1;
     return 0;
 }
 
 /* Does nothing and returns 0. */
-unsigned int stub_l00_return_zero_3(void)
+unsigned int stub_return_zero_3_l00(void)
 {
     return 0;
 }
@@ -1002,20 +960,20 @@ void counter_count_calls_bump(void)
 }
 
 /* Always returns 1. */
-int stub_l00_return_one(void)
+int stub_return_one_l00(void)
 {
     return 1;
 }
 
-extern char g_level_l00_state[];
-extern char g_level_l00_checkpoint[];
+extern char g_level_state_l00[];
+extern char g_level_checkpoint_l00[];
 extern char g_work_area_clear_buffer[] __attribute__((sda));
 
 /* Clears three work areas. */
 void mem_clear_work_areas(void)
 {
-    FastMemSet(g_level_l00_state, 0, 0xC70);
-    FastMemSet(g_level_l00_checkpoint, 0, 0xC70);
+    FastMemSet(g_level_state_l00, 0, 0xC70);
+    FastMemSet(g_level_checkpoint_l00, 0, 0xC70);
     FastMemSet(g_work_area_clear_buffer, 0, 0x40);
 }
 

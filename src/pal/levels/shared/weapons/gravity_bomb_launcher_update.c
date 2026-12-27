@@ -16,6 +16,7 @@
 #include "game/camera.h"
 #include "globals/gravity_bomb_aim_config.h"
 #include "structs/rumble.h"
+#include "game/render.h"
 
 #define PAD ((PadState *)g_pad_state)
 extern GravityBombAimConfig g_gravity_bomb_aim_config;
@@ -33,7 +34,6 @@ extern void cancel_hero_item_animation_pal(void);
 extern void start_equipped_item_animation_pal(void);
 extern char *gravity_bomb_spawn_projectile_pal(int, char *, char *);
 extern void weapon_draw_aim_effect_pal(void *);
-extern void ref_L00_003EE4C0_00(void (*)(void *), void *);
 
 /* Updates the Gravity Bomb launcher held by the hero: it picks an aim target, and when fire is pressed it launches a bomb and starts the cooldown (PAL: 50 Hz). */
 void gravity_bomb_launcher_update_pal(Moby *object) {
@@ -86,8 +86,8 @@ void gravity_bomb_launcher_update_pal(Moby *object) {
                 gravity_bomb_spawn_projectile_pal((int)object, (char *)&position, (char *)&config);
                 PlayMobySound(0, 0, object);
                 {
-                WeaponRow *tuning = (WeaponRow *)&g_weapon_table_l00[g_gravity_bomb_weapon_index[0]].is_weapon;
-                state->timer = 1.0f / tuning->shots_per_second;
+                WeaponRow *tu = (WeaponRow *)&g_weapon_table_l00[g_gravity_bomb_weapon_index[0]].is_weapon;
+                state->timer = 1.0f / tu->shots_per_second;
             }
             } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_gravity_bomb_fire_held == 1) {
                 PlayMobySound(1, 0, object);
@@ -103,5 +103,5 @@ void gravity_bomb_launcher_update_pal(Moby *object) {
         }
     }
     fast_dec_float_timer(&state->timer);
-    ref_L00_003EE4C0_00(weapon_draw_aim_effect_pal, object);
+    gfx_register_overlay_draw_callback(weapon_draw_aim_effect_pal, object);
 }

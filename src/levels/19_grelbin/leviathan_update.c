@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
 #include "structs/collision.h"
@@ -18,12 +19,10 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/render.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
 
-extern CheckpointState g_level_l19_checkpoint;
-
-extern struct Particle *part_spawn_fading_drift(void *position, void *velocity, int life, int color, int spin_speed,
-    int start_alpha, int end_alpha, float start_size, float end_size, float gravity, int picture);
-extern void part_spawn_random_direction_effect(void *, float, float);
+extern CheckpointState g_level_checkpoint_l19;
 
 extern Vec4 g_zero_vector_l19 MACRO_ADDR;
 extern CollisionHit g_collision_hit_l19;
@@ -31,7 +30,6 @@ extern CameraSystem g_camera_l19;
 extern char g_particle_texture_table_l19[];
 extern char *g_moby_group_lists_l19[];
 extern Moby *g_moby_pool_start_l19 __attribute__((sda));
-extern void moby_fade_out_update(void *);
 extern int g_leviathan_particle_param __attribute__((sda));
 extern int g_active_yeti_count __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
@@ -45,7 +43,7 @@ void leviathan_update(Moby *moby)
 {
     float burst_vel[4] __attribute__((aligned(16)));
     float particle_vel[4] __attribute__((aligned(16)));
-    char hit_matrix[0x30] __attribute__((aligned(16)));
+    HitInfo hit_matrix __attribute__((aligned(16)));
     char body_matrix[0x40] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
@@ -145,7 +143,7 @@ void leviathan_update(Moby *moby)
         if (moby->anim_flags&MOBY_ANIM_ENDED) {SetDeathBits(moby,0,3);DeleteMoby(moby);return;}
     {
     HomingCollectibleVars *childState;
-    if (vars->info.health<=0.0f && math_is_value_within_step(moby,45.0f) && !(g_level_l19_checkpoint.mobys.gone[(s16)(flags=(u16)moby->uid)])) {
+    if (vars->info.health<=0.0f && math_is_value_within_step(moby,45.0f) && !(g_level_checkpoint_l19.mobys.gone[(s16)(flags=(u16)moby->uid)])) {
         int counts=g_moby_nibble_table[((s16)flags>>1)+(g_current_map_index<<10)];
         if (!((flags&1) ? (counts>>4)&7 : counts&7)) {
             spawnedActor=CreateMoby(MOBY_CLASS_HOMING_COLLECTIBLE);
@@ -268,7 +266,7 @@ void leviathan_update(Moby *moby)
                 particle->texture=*(u8 *)((u8 *)*(char **)((u8 *)g + 0xD4));
             }
         }
-        make_hit_descriptor(hit_matrix,moby,0x10001,&g_zero_vector_l19,(float)vars->info.damage);
+        make_hit_descriptor(&hit_matrix,moby,0x10001,&g_zero_vector_l19,(float)vars->info.damage);
         moby_transform_joint_point(moby,0,body_matrix);
         qcopy(particle_vel,body_matrix+0x30);
         vec_scale_to_length(offset,body_matrix,0.25f);
@@ -276,7 +274,7 @@ void leviathan_update(Moby *moby)
         FastVecSub(delta,vars->aim_point,particle_vel);
         vec_scale_to_length(delta,delta,vars->pull_speed*60.0f);
         FastVecAdd(delta,delta,particle_vel);
-        CollLine(particle_vel,delta,0,moby,hit_matrix);
+        CollLine(particle_vel,delta,0,moby,&hit_matrix);
         if (moby->state_time>40) {
             vars->second_radius-=0.05f;
             if (vars->second_radius<=0.0f) {

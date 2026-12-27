@@ -7,6 +7,8 @@
 #include "game/gameplay.h"
 #include "structs/camera.h"
 #include "structs/gs_packet.h"
+#include "structs/moby.h"
+
 /* render_environment_mapped_object_pal, the PAL copy of render_environment_mapped_object: the same C. */
 
 /* func_PAL_002EDA88 draws the 38 environment-mapped quads of a 43-vertex mesh, as RAC1's
@@ -35,7 +37,7 @@ void render_environment_mapped_object_pal(void *object)
  unsigned int color;
  float fraction;
  int i, j, next;
- char *env_object = object;
+ Moby *object_bytes = object;
  float (*points)[4] = g_env_object_points;
  float (*normals)[4] = g_env_object_normals;
  short (*quads)[8] = g_env_object_quads;
@@ -49,8 +51,8 @@ void render_environment_mapped_object_pal(void *object)
  moby_transform_joint_point(object, 0, matrix);
  transform = matrix;
  if (g_current_game_mode == GAME_MODE_PLAY || g_current_game_mode == GAME_MODE_CUTSCENE) {
-  if (math_fabs(g_camera.pos[0] - *(float *)(env_object + 0x10)) < 16.0f &&
-      math_fabs(g_camera.pos[1] - *(float *)(env_object + 0x14)) < 16.0f) active = 1;
+  if (math_fabs(g_camera.pos[0] - object_bytes->position[0]) < 16.0f &&
+      math_fabs(g_camera.pos[1] - object_bytes->position[1]) < 16.0f) active = 1;
  } else active = 1;
  if (g_current_game_mode == GAME_MODE_SPACE && g_transition_mode == 2) active = 0;
  if (active || g_env_map_state == 1) {
@@ -58,15 +60,15 @@ void render_environment_mapped_object_pal(void *object)
   fast_dec_word_timer(&g_env_map_fade_timer);
   fraction = IntToFloat(g_env_map_fade_timer) / IntToFloat(50);
   {
-  float *xform = transform;
-  float (*object_normals)[4] = normals;
-  float (*object_points)[4] = points;
+  float *world_matrix = transform;
+  float (*model_normals)[4] = normals;
+  float (*model_points)[4] = points;
   for (i = 0; i < 43; i++) {
    float divisor, x;
-   transform_vector(g_env_map_points[i], object_points[i], xform);
+   transform_vector(g_env_map_points[i], model_points[i], world_matrix);
    FastVecSub(ray, g_env_map_points[i], g_camera.pos);
    vec_scale_to_length(ray, ray, 1.0f);
-   transform_vector(normal, object_normals[i], xform);
+   transform_vector(normal, model_normals[i], world_matrix);
    vec_scale_to_length(normal, normal, 0.1f);
    FastVecScale(reflected, normal, 2.0f * FastVecDot(normal, ray));
    FastVecSub(reflected, ray, reflected);
@@ -95,8 +97,8 @@ void render_environment_mapped_object_pal(void *object)
   g_env_map_fade_timer = 50;
  } else {
   float (*dest)[4] = g_env_map_points;
-  float (*object_points)[4] = points;
-  for (i = 0; i < 43; i++) transform_vector(dest[i], object_points[i], transform);
+  float (*model_points)[4] = points;
+  for (i = 0; i < 43; i++) transform_vector(dest[i], model_points[i], transform);
   g_env_map_fade_timer = 50;
  }
  for (i = 0; i < 38; i = next) {

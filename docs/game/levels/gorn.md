@@ -14,7 +14,7 @@ The code is in [`src/levels/15_gorn/`](../../../src/levels/15_gorn) (29 files). 
 
 | Class | Update | What it is | Placed |
 |---|---|---|---|
-| 2501 | [`ranged_l15_enemy_update`](../../../src/levels/15_gorn/ranged_enemy_update.c) | **Thugs-4-Less Brute**. Ranged enemy on Gorn (USA v2.00): a state machine that idles, walks, aims at the hero and shoots, or bites up close, and can follow a path. | made by code |
+| 2501 | [`ranged_enemy_update_l15`](../../../src/levels/15_gorn/ranged_enemy_update.c) | **Thugs-4-Less Brute**. Ranged enemy on Gorn (USA v2.00): a state machine that idles, walks, aims at the hero and shoots, or bites up close, and can follow a path. | made by code |
 | 3950 | [`trigger_pickup_update`](../../../src/levels/15_gorn/trigger_pickup_update.c) | Updates a trigger object that waits for the player, plays its message or cutscene, and then hands out its item or opens its link. | 2 |
 | 4511 | [`UpdateGornController`](../../../src/levels/15_gorn/update_gorn_controller.c) | Update of the Gorn mission controller; the same body as Hrugis's UpdateHrugisController. | 1 |
 | 4522 | [`gorn_armed_update`](../../../src/levels/15_gorn/moby_set_record_callback.c) | Per-frame update of this moby (class 4522): runs the level update once it is armed. | made by code |
@@ -31,7 +31,7 @@ The code is in [`src/levels/15_gorn/`](../../../src/levels/15_gorn) (29 files). 
 | 2391 | [`space_enemy_move_and_fire`](../../../src/levels/shared/vehicles/space_enemy_move_and_fire.c) | Update of a space enemy. State 0 initializes it; states 1 and 2 move it, handle hits, fire at the target and keep its looping sound playing. | 35 |
 | 3174 | [`rotating_parts_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Updates an object made of several parts that spin, and keeps its parts turning. | 4 |
 | 3970 | [`moby_follow_point_route`](../../../src/levels/shared/moby/moby_follow_point_route.c) | Moves the object along a route of points each frame and restarts it from the route start when it is new. | 1 |
-| 3987 | [`flying_l10_enemy_update`](../../../src/levels/shared/enemies/flying_enemy_update_2.c) | Update for moby class 3987, a flying enemy. It attacks, picks a live target and keeps its sound going. | 32 |
+| 3987 | [`flying_enemy_update_l10`](../../../src/levels/shared/enemies/flying_enemy_update_2.c) | Update for moby class 3987, a flying enemy. It attacks, picks a live target and keeps its sound going. | 32 |
 | 4031 | [`equipment_holder_update`](../../../src/levels/shared/gameplay/objects/equipment_holder_update.c) | Updates the equipment holder object (moby class 4031). | 1 |
 
 ## Other files

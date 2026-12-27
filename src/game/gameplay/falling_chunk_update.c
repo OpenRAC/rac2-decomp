@@ -12,14 +12,9 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/ui.h"
+#include "game/hero.h"
 
 extern float g_falling_chunk_random_range SDATA(D_001B0228);
-extern char *part_spawn_drifting_2(void *, void *, int);
-extern int moby_place_at_collision_point_mirror(void *, void *);
-extern void hero_check_under_falling_object(void *);
-extern void part_spawn_ground_impact_effect(void *);
-extern void part_emit_spark_burst(void *);
-extern void moby_do_nothing(void);
 
 /* Updates a flying chunk (class 3032): it drops under gravity, sprays sparks, lands on the ground, bounces and fades out. */
 void falling_chunk_update(Moby *moby)

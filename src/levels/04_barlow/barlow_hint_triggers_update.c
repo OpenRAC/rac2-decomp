@@ -20,6 +20,7 @@
 #include "pvars/hint_triggers.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/system.h"
 #include "enums/item_id.h"
 
 typedef struct { unsigned short count, pad; unsigned int maximum; int levels; } Statistics;
@@ -36,9 +37,8 @@ extern int g_barlow_vendor_seen_inactive __attribute__((sda));
 
 extern LensFlare g_lens_flare_state_l04;
 extern void lens_flare_reset_light_position(void *);
-extern void sparkle_init_table(void *);
 extern float screen_query_point_value(void *);
-extern void gfx_l04_draw_lens_flare(void);
+extern void gfx_draw_lens_flare_l04(void);
 /* Returns the bit mask for a level number. */
 static __inline__ unsigned int BarlowLevelBit(int level) { return 1 << level; }
 
@@ -120,5 +120,5 @@ void barlow_hint_triggers_update(Moby *moby)
         break;
     }
     g_lens_flare_state_l04.intensity=screen_query_point_value(moby);
-    gfx_add_draw_callback_first(gfx_l04_draw_lens_flare,moby);
+    gfx_add_draw_callback_first(gfx_draw_lens_flare_l04,moby);
 }

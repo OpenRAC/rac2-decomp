@@ -16,8 +16,8 @@ typedef struct GfxDraw12Vars {
 } GfxDraw12Vars;
 
 extern CameraSystem g_camera_l03;
-extern float g_beam_l03_uv_u_table[][2] SDATA(D_L03_001B05B0);
-extern float g_beam_l03_uv_v_table[][2] __attribute__((sda));
+extern float g_beam_uv_u_table_l03[][2] SDATA(D_L03_001B05B0);
+extern float g_beam_uv_v_table_l03[][2] __attribute__((sda));
 extern int g_glowing_beam_step_count __attribute__((sda));
 extern float g_glowing_beam_drop __attribute__((sda));
 extern float g_glowing_beam_phase_scale __attribute__((sda));
@@ -26,7 +26,7 @@ extern int g_glowing_beam_colors_gp[] SDATA(D_L03_001B05E0);
 /* Emits four particles at the actor, then builds two quads and draws them once per g_glowing_beam_step_count
    step, fading between the state's two phase colours. `alpha` also supplies the w of both end vectors. */
 /* Draws a glowing beam: puffs of sparks at the object, then two scrolling strips that fade out along their length. */
-void gfx_l03_draw_glowing_beam(Moby *moby)
+void gfx_draw_glowing_beam_l03(Moby *moby)
 {
     float matrix[4][4] __attribute__((aligned(16)));
     WorldQuad beam[2] __attribute__((aligned(16)));
@@ -75,8 +75,8 @@ void gfx_l03_draw_glowing_beam(Moby *moby)
         for(j=0;j<2;j++) {
             qcopy(beam[j].corners[i],ends[j]);
             if(i&1) beam[j].corners[i][0]=-beam[j].corners[i][0];
-            beam[j].uv[i][0]=g_beam_l03_uv_u_table[i][0]+(vars->unk_2C+j*0.5f);
-            beam[j].uv[i][1]=g_beam_l03_uv_v_table[i][0];
+            beam[j].uv[i][0]=g_beam_uv_u_table_l03[i][0]+(vars->unk_2C+j*0.5f);
+            beam[j].uv[i][1]=g_beam_uv_v_table_l03[i][0];
         }
     }
     }

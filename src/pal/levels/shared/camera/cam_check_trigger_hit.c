@@ -25,80 +25,80 @@ extern D0018c7506c78 D_0018C750_6C78;
 typedef struct { char pad[0x20]; short count, active, timer; } TransitionState;
 /* Counts the hero hits on a camera trigger: switches the camera when it is hit often enough (PAL: six
    hits, 25 frame timer), records the best time, and steers the camera back while the timer runs. */
-int cam_check_trigger_hit_pal(char *trigger, Camera *other)
+int cam_check_trigger_hit_pal(Camera *trigger_obj, Camera *other_obj)
 {
-    float temp[4] __attribute__((aligned(16)));
-    char v1[16] __attribute__((aligned(16)));
-    char v2[16] __attribute__((aligned(16)));
-    TransitionState *trans = *(TransitionState **)(g_camera_defs_l00[0].table + *(short *)(trigger + 0x84)*32 + 28);
+    float scratch[4] __attribute__((aligned(16)));
+    char dir_a[16] __attribute__((aligned(16)));
+    char dir_b[16] __attribute__((aligned(16)));
+    TransitionState *transition = *(TransitionState **)(g_camera_defs_l00[0].table + trigger_obj->def_index*32 + 28);
     Camera *owner;
-    char *hit;
-    int type;
+    char *blocker;
+    int hero_identity;
     int otherType, ownerType;
-    float len, dot;
+    float length_product, dot_value;
     if (g_cam_trigger_skip_once) { g_cam_trigger_skip_once = 0; return 0; }
-    type = g_hero.camera_id;
-    { int identity = *(short *)(trigger + 0x86);
+    hero_identity = g_hero.camera_id;
+    { int identity = trigger_obj->id;
     g_cam_trigger_skip_once = 0;
-    if (type == identity || type == HERO_CAMERA_LOOK_WITH_WEAPON) {
+    if (hero_identity == identity || hero_identity == HERO_CAMERA_LOOK_WITH_WEAPON) {
         owner = g_camera_l00.current;
-        otherType = other->id;
+        otherType = other_obj->id;
         if (otherType == 0 || otherType == 10 || otherType == 14 || otherType == 2) {
             ownerType = owner->id;
             if (ownerType == 0 || ownerType == 10 || ownerType == 14 || ownerType == 2) {
-                vec_copy(temp, &g_hero.motion);
-                hit = FindIntersectingGridPrimitive(temp, 0.25f);
-                if (hit && (*(int *)(hit + 0x18) & 1)) return 0;
-                trans->timer = 0;
-                trans->active = 1;
-                trans->count++;
-                if (trans->count >= 6) {
-                    if (owner->id == 0) *(char *)(trigger + 0x7C) = 5;
+                vec_copy(scratch, &g_hero.motion);
+                blocker = FindIntersectingGridPrimitive(scratch, 0.25f);
+                if (blocker && (*(int *)(blocker + 0x18) & 1)) return 0;
+                transition->timer = 0;
+                transition->active = 1;
+                transition->count++;
+                if (transition->count >= 6) {
+                    if (owner->id == 0) trigger_obj->priority = 5;
                     return 1;
                 }
-                temp[0] = FastCos(g_hero.motion.rot[2]);
-                temp[1] = FastSin(g_hero.motion.rot[2]);
-                temp[2] = 0;
-                follow_camera_turn_to_direction_at(temp, DEG(4), temp[2]);
+                scratch[0] = FastCos(g_hero.motion.rot[2]);
+                scratch[1] = FastSin(g_hero.motion.rot[2]);
+                scratch[2] = 0;
+                follow_camera_turn_to_direction_at(scratch, DEG(4), scratch[2]);
                 goto timer;
             }
         }
-        trans->count = 0;
-        trans->active = 0;
+        transition->count = 0;
+        transition->active = 0;
         goto timer;
     }
     }
-    trans->count = 0;
-    if (trans->active != 0) {
-        trans->active = 0;
+    transition->count = 0;
+    if (transition->active != 0) {
+        transition->active = 0;
         if (*(short *)(D_L00_001B8C80_6C78.owner + 0x86) == 0) {
             if (D_0018C750_6C78.count < 65535) ++D_0018C750_6C78.count;
             if (PAL_FRAMES(g_frame_counter[0]) > D_0018C750_6C78.time) D_0018C750_6C78.time = PAL_FRAMES(g_frame_counter[0]);
             D_0018C750_6C78.flags = (D_0018C750_6C78.flags | (1 << g_current_map_index[0])) | 0x80000000;
-            dot = FastVecDot(D_L00_001B8C80_6C78.axis, D_L00_001B8C80_6C78.owner);
-            FastVecScale(temp, D_L00_001B8C80_6C78.axis, dot);
-            FastVecSub(v1, D_L00_001B8C80_6C78.owner, temp);
-            dot = FastVecDot(D_L00_001B8C80_6C78.axis, g_hero.moby->rot_rows);
-            FastVecScale(temp, D_L00_001B8C80_6C78.axis, dot);
-            FastVecSub(v2, g_hero.moby->rot_rows, temp);
-            len = FastVecLength(v2);
-            if (len != 0.0f) {
-                len *= FastVecLength(v1);
+            dot_value = FastVecDot(D_L00_001B8C80_6C78.axis, D_L00_001B8C80_6C78.owner);
+            FastVecScale(scratch, D_L00_001B8C80_6C78.axis, dot_value);
+            FastVecSub(dir_a, D_L00_001B8C80_6C78.owner, scratch);
+            dot_value = FastVecDot(D_L00_001B8C80_6C78.axis, g_hero.moby->rot_rows);
+            FastVecScale(scratch, D_L00_001B8C80_6C78.axis, dot_value);
+            FastVecSub(dir_b, g_hero.moby->rot_rows, scratch);
+            length_product = FastVecLength(dir_b);
+            if (length_product != 0.0f) {
+                length_product *= FastVecLength(dir_a);
             }
-            if (len != 0.0f) {
-                dot = FastArcSin(FastVecDot(v2, v1) / len);
-                if (DEG(80) <= (PI / 2) - dot) { cam_reset_default(); return 0; }
+            if (length_product != 0.0f) {
+                dot_value = FastArcSin(FastVecDot(dir_b, dir_a) / length_product);
+                if (DEG(80) <= (PI / 2) - dot_value) { cam_reset_default(); return 0; }
             }
-            trans->timer = 25;
+            transition->timer = 25;
         }
     }
 timer:
-    if (trans->timer) {
-        FastDecTimer((char *)&trans->timer);
-        temp[0] = FastCos(g_hero.motion.rot[2]);
-        temp[1] = FastSin(g_hero.motion.rot[2]);
-        temp[2] = 0;
-        follow_camera_turn_to_direction_at(temp, DEG(8), temp[2]);
+    if (transition->timer) {
+        FastDecTimer(&transition->timer);
+        scratch[0] = FastCos(g_hero.motion.rot[2]);
+        scratch[1] = FastSin(g_hero.motion.rot[2]);
+        scratch[2] = 0;
+        follow_camera_turn_to_direction_at(scratch, DEG(8), scratch[2]);
     }
     return 0;
 }

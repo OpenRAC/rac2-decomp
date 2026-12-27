@@ -1,8 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/render.h"
 
-extern void gfx_l00_draw_ribbon_with_halo(void *, int, int, int, f32, f32, f32);
-extern void gfx_l00_draw_billboard_flare(void *);
+extern void gfx_draw_ribbon_with_halo_l00(void *, int, int, int, f32, f32, f32);
 
 extern s16 g_arc_timers[] __attribute__((sda));
 extern s16 g_arc_alphas[] __attribute__((sda));
@@ -23,11 +23,11 @@ void UpdateScaledRecords(char *object) {
         if (*enabled != 0) {
             int scaled = FloatToInt(IntToFloat(*values) * g_arc_fade_scale[0]);
 
-            gfx_l00_draw_ribbon_with_halo(record, scaled, scaled, 5, g_ribbon_width_param_a, g_ribbon_width_param_b, 0.2f);
+            gfx_draw_ribbon_with_halo_l00(record, scaled, scaled, 5, g_ribbon_width_param_a, g_ribbon_width_param_b, 0.2f);
         }
         record += 0x50;
         values++;
         enabled++;
     } while (--remaining >= 0);
-    gfx_l00_draw_billboard_flare(savedObject);
+    gfx_draw_billboard_flare_l00(savedObject);
 }

@@ -6,6 +6,7 @@
 #include "game/audio.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
+#include "game/vehicles.h"
 
 /* Field accesses at byte offsets, written as members of an unnamed struct. */
 #define S32_AT(p,o) (((struct { char pad[o]; int v; } *)(p))->v)
@@ -22,7 +23,6 @@ extern Moby *g_moby_pool_start_l04, *g_race_bike_child_moby __attribute__((sda))
    entries are members of one object, so the row address adds base first. */
 typedef struct { int head; int flags; char rest[56]; } SelectEntry;
 extern struct { SelectEntry entry[5]; } g_race_challenge_table NOT_SDA;
-extern void racer_release_link_state(char *,char *);
 /* Five-entry selection: pad bits 0x8000/0x2000 move g_selected_race_index with wraparound;
    0x840 takes the entry if its flag is set or race_get_course_win_count of the previous entry
    is positive (sound 4, else 5), and 0x10 ends through racer_release_link_state. loop.c
@@ -43,7 +43,7 @@ void UpdateRaceSelectionMenu(Moby *controller, HoverbikeRacerVars *vars)
         g_selected_race_index = g_current_race_index;
         g_race_select_initialized = 1;
     }
-    if (S32_AT((char *)&g_hero,0x2294) != 0x31) hero_l04_set_move_state(HERO_STATE_RIDE,1);
+    if (S32_AT((char *)&g_hero,0x2294) != 0x31) hero_set_move_state_l04(HERO_STATE_RIDE,1);
     controller->flags |= 0x41;
     if (vars->linked_moby != -1) {
         obj = &g_moby_pool_start_l04[vars->linked_moby];

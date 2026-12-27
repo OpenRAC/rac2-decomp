@@ -1,12 +1,12 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "structs/disc_table.h"
+#include "game/render.h"
 
 extern DiscTable g_disc_table;
 extern char g_moby_animation_state_pool[];
 extern int g_pif_vram_address __attribute__((sda));
 extern unsigned long long g_disc_table_pif_word __attribute__((sda));
-extern void LoadPifAsPSMT8H(char *, unsigned long long *, int, int);
 
 void tex_load_pif_from_disc_table_pal(void)
 {

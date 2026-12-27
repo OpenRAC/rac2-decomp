@@ -25,9 +25,9 @@ extern CameraSystem g_camera_l16 __attribute__((nosda));
 s32 snivelak_boss_update_pal(Moby *moby)
 {
     SnivelakAimingAndDebrisVars *vars;
-    Impact *effect_slot;
+    Impact *hit;
     float speed_rate_a;
-    float speed_rate_b;
+    float speedB;
     float damage;
 
     vars = moby->pvars;
@@ -47,9 +47,9 @@ s32 snivelak_boss_update_pal(Moby *moby)
             vars->info.max_health = 5;
             vars->info.health = 5.0f;
         }
-        speed_rate_b = vars->speed_b;
-        speed_rate_a = (speed_rate_b + speed_rate_b) * PAL_ACCEL(PER_SEC_SQ(1));
-        speed_rate_b = speed_rate_b * PAL_SPEED(PER_SEC(1));
+        speedB = vars->speed_b;
+        speed_rate_a = (speedB + speedB) * PAL_ACCEL(PER_SEC_SQ(1));
+        speedB = speedB * PAL_SPEED(PER_SEC(1));
         vars->move.radius = 0;
         vars->move.flags = vars->move.flags | 0x17;
         vars->info.morph = 1;
@@ -59,7 +59,7 @@ s32 snivelak_boss_update_pal(Moby *moby)
         vars->move.max_step_down = 0.4f;
         vars->move.max_slope = DEG(90);
         vars->move.walk_angle = DEG(89);
-        moby_set_controller_speed_limits(moby, speed_rate_a, speed_rate_b, PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(720))));
+        moby_set_controller_speed_limits(moby, speed_rate_a, speedB, PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(720))));
         moby_set_state(moby, 1, 0);
         if (moby->next_seq != 0)
             anim_start_blended_pal(moby, 0, 0, 0);
@@ -75,19 +75,19 @@ s32 snivelak_boss_update_pal(Moby *moby)
     moby_bob(moby, &vars->bob_phase, &vars->bob_offset, g_snivelak_angle_limit,
                   g_snivelak_angle_rate * PAL_SPEED(DEG_PER_SEC(1)), -1.0f);
     gfx_update_color_fade_pal(moby, &vars->reaction.fade.timer);
-    effect_slot = moby_get_hit(moby, 0x10000, 0);
+    hit = moby_get_hit(moby, 0x10000, 0);
     if (FastDecTimer(&vars->info.hit_timer) == 0)
-        effect_slot = 0;
-    if (effect_slot != 0) {
-        float effect_strength = effect_slot->damage;
+        hit = 0;
+    if (hit != 0) {
+        float v = hit->damage;
 
         if (vars->reaction.own_class_damage != 0.0f
-            && effect_slot->source != 0
-            && moby->oclass == *(s16 *)(*(u8 **)(&effect_slot->source) + 0xAA))
-            effect_slot->damage = effect_strength * vars->reaction.own_class_damage;
+            && hit->source != 0
+            && moby->oclass == *(s16 *)(*(u8 **)(&hit->source) + 0xAA))
+            hit->damage = v * vars->reaction.own_class_damage;
         moby->hit_slot = MOBY_NO_HIT;
     }
-    damage = moby_update_aim_target_strength_pal(moby, effect_slot);
+    damage = moby_update_aim_target_strength_pal(moby, hit);
     moby->hit_slot = MOBY_NO_HIT;
     vars->info.health = vars->info.health - damage;
     if ((float)vars->info.max_health * 0.33f <= damage || vars->info.health <= 0.0f) {

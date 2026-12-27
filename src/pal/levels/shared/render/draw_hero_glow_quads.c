@@ -22,7 +22,7 @@ void DrawHeroGlowQuads_pal(void)
 
     if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE || g_current_game_mode_l00 == GAME_MODE_SPACE) {
         for (index = 0; index < g_hero.draw_queue_count; index++)
-            gfx_l00_draw_billboard_quad(g_hero.draw_queue_vec[index], ((unsigned int *)g_hero.draw_queue_color)[index],
+            gfx_draw_billboard_quad_l00(g_hero.draw_queue_vec[index], ((unsigned int *)g_hero.draw_queue_color)[index],
                               g_hero.draw_queue_size[index], g_hero.draw_queue_fade[index]);
         return;
     }
@@ -40,7 +40,7 @@ void DrawHeroGlowQuads_pal(void)
         float (*glow)[4] = g_hero.glow_pos;
         int remaining = 2;
         while (remaining >= 0) {
-            gfx_l00_draw_billboard_quad(*glow, tint, 0.2f, 0.08f);
+            gfx_draw_billboard_quad_l00(*glow, tint, 0.2f, 0.08f);
             glow++;
             remaining--;
         }
@@ -53,13 +53,13 @@ void DrawHeroGlowQuads_pal(void)
                 if (peak < g_hero.body_scale[2]) peak = g_hero.body_scale[2];
                 FastTweenColor(0xC0000028, 0x28, peak);
             }
-            gfx_l00_draw_billboard_quad(g_hero.glow_pos[3], 0xC0000028, 0.057f, 0.08f);
+            gfx_draw_billboard_quad_l00(g_hero.glow_pos[3], 0xC0000028, 0.057f, 0.08f);
         }
         for (index = 0; index < g_hero.draw_queue_count; index++)
-            gfx_l00_draw_billboard_quad(g_hero.draw_queue_vec[index], ((unsigned int *)g_hero.draw_queue_color)[index],
+            gfx_draw_billboard_quad_l00(g_hero.draw_queue_vec[index], ((unsigned int *)g_hero.draw_queue_color)[index],
                               g_hero.draw_queue_size[index], g_hero.draw_queue_fade[index]);
     } else if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
-        gfx_l00_draw_billboard_quad(g_hero.glow_pos[3], 0x300000C0, 0.25f, 0.08f);
+        gfx_draw_billboard_quad_l00(g_hero.glow_pos[3], 0x300000C0, 0.25f, 0.08f);
     } else if (g_hero.vehicle_mode == HERO_AS_CLANK) {
         size = g_hero.antenna_flash_timer ? 0.101500005f : 0.07f;
         if (g_cheats[CHEAT_BIG_HEAD_CLANK]) {
@@ -69,6 +69,6 @@ void DrawHeroGlowQuads_pal(void)
             g_hero.glow_pos[3][2] -= 0.02f;
         }
         ApproachValue(&g_hero.antenna_glow_size, size, PAL_SPEED(0.003f));
-        gfx_l00_draw_billboard_quad(g_hero.glow_pos[3], g_hero.antenna_glow_color, g_hero.antenna_glow_size, 0.08f);
+        gfx_draw_billboard_quad_l00(g_hero.glow_pos[3], g_hero.antenna_glow_color, g_hero.antenna_glow_size, 0.08f);
     }
 }

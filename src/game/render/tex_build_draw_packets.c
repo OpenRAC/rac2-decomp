@@ -4,12 +4,12 @@ typedef struct {
     u64 data;
     u64 tag1;
     u64 tag2;
-} Packet;
+} TexPacketsPacket;
 
 extern int g_render_group_count MACRO_ADDR;
 extern void *g_render_group_ptr MACRO_ADDR;
 extern u64 g_tex_fill_table[] MACRO_ADDR;
-extern Packet g_tex_draw_packets[];
+extern TexPacketsPacket g_tex_draw_packets[];
 extern u64 g_gs_register_packet_data __attribute__((sda));
 extern char *g_moby_classes[];
 extern void tex_relocate_render_groups(void *, int, void *);

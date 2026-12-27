@@ -10,6 +10,7 @@
 #include "structs/camera.h"
 
 typedef union { int quad __attribute__((mode(TI))); struct { float x, y, z, w; } f; } HopVector;
+
 #define HOP_PLAYER (*(Hero *)g_hero_l03)
 typedef struct {
     unsigned char pad_0[0x158];
@@ -41,7 +42,7 @@ void cam_update_hero_targets_pal(void) {
         break;
     }
     {
-        Hero *hero = (unsigned char *)&g_hero;
+        Hero *hero = &g_hero;
         if (hero->state.control_mode == HERO_MODE_JUMP) {
             if (hero->takeoff_frame < hero->state_timer && !hero->past_jump_apex)
                 hero->capsule_bottom_target = hero->jump_capsule_bottom;
@@ -57,12 +58,12 @@ void cam_update_hero_targets_pal(void) {
         g_hero.state.prev2_control_mode == 0x12 ||
         (!g_hero.vehicle_mode && g_hero.capsule_bottom < 0.53f) ||
         g_hero.state.control_mode == 0x11 || g_hero.in_water ||
-        vec_distance_xy((unsigned char *)g_hero.wall_contact_point, g_hero.motion.pos) > g_hero.capsule_radius * 0.5f) {
-        float *settings = &g_hero.capsule_top;
+        vec_distance_xy(g_hero.wall_contact_point, g_hero.motion.pos) > g_hero.capsule_radius * 0.5f) {
+        float *values = &g_hero.capsule_top;
         Hero *hero = (unsigned char *)&g_hero;
-        ApproachValue(settings, hero->capsule_top_target, 0.024f);
-        ApproachValue(settings + 1, hero->capsule_bottom_target, 0.024f);
-        math_spring_float_to_goal(settings + 5, settings + 6, hero->capsule_radius_target, PAL_ACCEL(0.02f), PAL_ACCEL(0.3f), PAL_SPEED(PER_SEC(4)));
+        ApproachValue(values, hero->capsule_top_target, 0.024f);
+        ApproachValue(values + 1, hero->capsule_bottom_target, 0.024f);
+        math_spring_float_to_goal(values + 5, values + 6, hero->capsule_radius_target, PAL_ACCEL(0.02f), PAL_ACCEL(0.3f), PAL_SPEED(PER_SEC(4)));
     }
 }
 

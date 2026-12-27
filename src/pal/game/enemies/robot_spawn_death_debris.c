@@ -12,18 +12,18 @@ extern s32 g_spherical_world;
 
 /* Throws out eight pieces of debris in random directions when the robot enemy is destroyed. */
 void robot_spawn_death_debris_pal(Moby *moby) {
-    Vec4f back_dir;
+    Vec4f direction;
     Vec3f velocity;
-    HoveringRobotVars *data;
+    HoveringRobotVars *vars;
     Moby *piece;
     f32 angle;
     f32 speed;
     f32 value;
-    f32 spin;
+    f32 spin_time;
     s32 i;
 
-    data = moby->pvars;
-    vec_scale_to_length(&back_dir, data->reaction.velocity, 0.060000002f);
+    vars = moby->pvars;
+    vec_scale_to_length(&direction, vars->reaction.velocity, 0.060000002f);
     for (i = 0; i < 0xF; i++) {
         if (!(((0x7F8 >> i) ^ 1) & 1)) {
             angle = math_random_angle();
@@ -36,11 +36,11 @@ void robot_spawn_death_debris_pal(Moby *moby) {
             if (g_spherical_world != 0) {
                 matrix_mul_vec3(&velocity, &velocity, moby->rot_rows);
             }
-            FastVecAdd(&velocity, &velocity, &back_dir);
-            spin = math_random_float_range(90.0f, 270.0f);
+            FastVecAdd(&velocity, &velocity, &direction);
+            spin_time = math_random_float_range(90.0f, 270.0f);
             value = math_random_float_range(10.0f, 20.0f);
-            piece = cam_moby_create_pal(moby, 2, moby->oclass, i, moby->position, moby->rot, &velocity, 0xFF, spin, value);
-            if ((*(s32 *)((s8 *)data + 0x2B4)) != 0 && piece != 0) {
+            piece = cam_moby_create_pal(moby, 2, moby->oclass, i, moby->position, moby->rot, &velocity, 0xFF, spin_time, value);
+            if ((vars->debris_fades) != 0 && piece != 0) {
                 ((s32)piece->update) = part_update_fading_debris_pal;
             }
         }

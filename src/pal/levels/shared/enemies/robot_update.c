@@ -16,7 +16,7 @@ extern void euler_rotation_basis(void *, void *);
 extern int fast_dec_word_timer(void *);
 extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
     float maximum);
-/* robot_l02_update_pal, the PAL copy of robot_update: the same C at 50 Hz, where frame counts become
+/* robot_update_l02_pal, the PAL copy of robot_update: the same C at 50 Hz, where frame counts become
  * (x * 5 + 2) / 6 (math_random_int_range results at run time, literals such as animation blends in place), per-frame
  * rates become x * 6 / 5 (and x * 36 / 25 for accelerations), and PAL's own callees take their names.
  */
@@ -24,6 +24,7 @@ extern float math_step_value_toward_target(void *value, void *velocity, float ta
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/enemies.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RobotL02UpdateVars {
@@ -78,7 +79,6 @@ typedef struct RobotL02UpdateVars {
     /* 0x300 */ f32 unk_300[4];
 } RobotL02UpdateVars;
 
-
 extern int g_current_game_mode MACRO_ADDR;
 extern LevelPath *g_paths[];
 extern char g_str_robot_debug[];
@@ -100,13 +100,11 @@ extern int path_follow_nodes_pal(char *, u32);
 extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int moby_step_controller_pal(char *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
-extern void enemy_record_position_trail(char *);
-extern void robot_draw_trails(char *);
 extern void group_enemy_update_turn_joints_pal(char *);
 
 /* Updates a robot enemy: picks its behaviour state, walks and attacks, and explodes when destroyed
    (PAL: 50 Hz timings). */
-void robot_l02_update_pal(Moby *self)
+void robot_update_l02_pal(Moby *self)
 {
     float v[4] __attribute__((aligned(16)));
     float w[4] __attribute__((aligned(16)));
@@ -268,7 +266,6 @@ void robot_l02_update_pal(Moby *self)
             matrix_mul_vec3(v, v, self->rot_rows);
             FastVecAdd(v, v, self->position);
             SpawnExplosion_pal(v, 0, 5, 5, 5, 0, 0, 0, 0.5f, 20.0f, 1, 0, 0, 0);
-
 
             vec_scale_to_length(w, vars->unk_E0, 0.060000002f);
             part_spawn_masked_debris_pal(self, 0x3F8, w, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);

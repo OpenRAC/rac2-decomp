@@ -1,6 +1,6 @@
 #include "common.h"
+#include "game/gameplay.h"
 
-extern void hud_reset_elements(void);
 extern int g_weapon_menu_entry __attribute__((sda));
 extern int g_weapon_menu_prev_slot;
 extern int g_weapon_menu_state_word;

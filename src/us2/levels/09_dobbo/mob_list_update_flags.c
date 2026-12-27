@@ -7,26 +7,23 @@
 #include "game/math.h"
 #include "game/render.h"
 
-
-extern MobList ref_L09_002F8FD8_00;
+extern MobList g_scene_playback_state;
 
 extern int g_current_map_index __attribute__((sda));
 
-
 extern void UpdateEquipmentPieces_us2(void *);
-
 
 extern void gfx_draw_state_nine_pulsing_quad(void *);
 
 /* mob_list_update_flags_us2, the USA v2.00 copy of mob_list_update_flags: the same C, where the 0xFA0 mobs' call
    is skipped in game state 0x33, UpdateEquipmentPieces becomes UpdateEquipmentPieces_us2, and the mob pointer is read as
-   base + i * 4 + 0x18C rather than ref_L09_002F8FD8_00.mobs[i], as in level_process_mob_list_us2. */
+   base + i * 4 + 0x18C rather than g_scene_playback_state.mobs[i], as in level_process_mob_list_us2. */
 void mob_list_update_flags_us2(void) {
     int i;
 
     anim_start_startup_animations();
-    for (i = 0; i < ref_L09_002F8FD8_00.count; i++) {
-        Moby *mob = ((MobList *)((u8 *)&ref_L09_002F8FD8_00 + i * 4))->mobs[0];
+    for (i = 0; i < g_scene_playback_state.count; i++) {
+        Moby *mob = ((MobList *)((u8 *)&g_scene_playback_state + i * 4))->mobs[0];
 
         if (mob != 0 && mob->oclass == 0xE29)
             mob->flags |= 0x800;
@@ -35,6 +32,6 @@ void mob_list_update_flags_us2(void) {
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33 && (u32)mob->pvars != 0)
             math_store_angle_update_result(mob, (u8 *)(u32)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
-    if (g_current_map_index == LEVEL_DOBBO && ref_L09_002F8FD8_00.mode == 1)
-        gfx_add_draw_callback_first(gfx_draw_state_nine_pulsing_quad, *(void **)((char *)&ref_L09_002F8FD8_00 + 0x194));
+    if (g_current_map_index == LEVEL_DOBBO && g_scene_playback_state.mode == 1)
+        gfx_add_draw_callback_first(gfx_draw_state_nine_pulsing_quad, *(void **)((char *)&g_scene_playback_state + 0x194));
 }

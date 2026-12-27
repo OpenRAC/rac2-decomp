@@ -4,21 +4,13 @@
 #include "game/save.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MiniNuke2Vars {
     /* 0x00 */ u8 pad_00[0x28];
     /* 0x28 */ s32 unk_28;
 } MiniNuke2Vars;
-
-
-extern void blast_clear_state(void);
-extern void blast_draw_ring_mesh_large(char *object);
-extern void blast_draw_ring_mesh_small(char *object);
-extern void blast_draw_screen_flash(char *object);
-extern void blast_draw_shell_mesh(char *object);
-extern void blast_draw_ripple_mesh(char *object);
-extern void blast_draw_records(char *object);
 
 /* Draws the Mini-Nuke blast when it is close to the camera, or removes it if its data is gone. */
 void mini_nuke_blast_draw(Moby *object)

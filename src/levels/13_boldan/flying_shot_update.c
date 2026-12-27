@@ -28,14 +28,14 @@ typedef struct FlyingShotVars {
 } FlyingShotVars;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern int g_shot_l13_model_id __attribute__((sda));
+extern int g_shot_model_id_l13 __attribute__((sda));
 extern int g_ripple_surfaces_l13 __attribute__((sda)), g_ripple_surface_count_l13 __attribute__((sda));
 extern CollisionHit g_collision_hit_l13;
 extern WeaponRow g_weapon_table_l13[];
 
 
 /* Moves a flying shot, checks what it hits, and on impact bounces it or bursts it into sparks. */
-void flying_l13_shot_update(Moby *obj) {
+void flying_shot_update_l13(Moby *obj) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -108,7 +108,7 @@ void flying_l13_shot_update(Moby *obj) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
                     model = g_collision_hit_l13.moby;
-                    if (((int)model->update) != g_shot_l13_model_id || model->oclass == 0x336) {
+                    if (((int)model->update) != g_shot_model_id_l13 || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_hit_l13.point);
                         reflect_vector(&frame.velocity, ctx, &g_collision_hit_l13.normal);

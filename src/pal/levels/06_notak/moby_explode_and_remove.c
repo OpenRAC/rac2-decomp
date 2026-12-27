@@ -13,7 +13,7 @@ extern void part_spawn_masked_debris_pal(char *, int, float *, unsigned char, fl
 /* The dobbo_destroy_with_debris burst with a particle spray (SpawnExplosion_pal) in place of the
    area hit, offset 1.0 up. SpawnExplosion_pal returns a pointer; a void prototype puts the
    stack constant 1 ahead of the 20.0f. */
-void moby_l06_explode_and_remove_pal(Moby *object)
+void moby_explode_and_remove_l06_pal(Moby *object)
 {
     Vec4 position, offset, impulse;
     char *origin = object->position;

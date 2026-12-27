@@ -23,7 +23,6 @@ extern VendorState g_vendor_menu_state;
 extern float g_pal_aspect_scale[] MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR, g_screen_height MACRO_ADDR;
-extern unsigned int ui_get_item_color(int);
 /* Converts a layout y coordinate to screen pixels: scales by the aspect factor, rounds, and adds
    4 on PAL. */
 static __inline__ int screen_y(int y) { int result = (int)((float)y * g_pal_aspect_scale[0] + 0.5f); if (g_is_pal_video) result += 4; return result; }

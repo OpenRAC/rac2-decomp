@@ -15,7 +15,6 @@ extern int g_snd_dma_busy __attribute__((sda));
 extern int *g_snd_command_buffers[2] __attribute__((sda));
 extern int sif_rpc_is_handle_valid(void *);
 extern void printf(char *, ...);
-extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, int, int);
 extern int snd_GotReturns(void);
 extern void snd_SendCurrentBatch(void);
 /* Sends one command by itself and waits for its answer, which it returns. A batch

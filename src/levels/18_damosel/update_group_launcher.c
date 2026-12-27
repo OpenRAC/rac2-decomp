@@ -10,7 +10,6 @@
 #include "game/audio.h"
 
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
-extern int projectile_compute_flight_time(float, float, float, float);
 extern float g_leader_vertical_speed_max __attribute__((sda));
 extern float g_debris_angle_x_max_deg __attribute__((sda));
 extern float g_debris_angle_y_max_deg __attribute__((sda));
@@ -22,7 +21,7 @@ extern int g_debris_angle_random_limit __attribute__((sda));
 extern float g_debris_wave_scale __attribute__((sda));
 extern int g_debris_wave_period __attribute__((sda));
 extern float g_debris_wave_amplitude __attribute__((sda));
-extern float g_debris_l18_gravity __attribute__((sda));
+extern float g_debris_gravity_l18 __attribute__((sda));
 extern u8 g_debris_spawn_offset[16] __attribute__((sda));
 
 typedef struct {
@@ -31,7 +30,6 @@ typedef struct {
     float restHeight,  verticalSpeed,  period,  amplitude;
     int spawnCount;
 } LauncherState;
-
 
 /* Updates the launcher: it bounces up and down, throws out pieces on a trigger, and
    finally wobbles until it settles. */
@@ -69,7 +67,7 @@ void UpdateGroupLauncher(Moby *moby)
         }
         if (moby->position[2] >= vars->restHeight) {
             moby->position[2] += vars->verticalSpeed;
-            vars->verticalSpeed -= g_debris_l18_gravity * PER_SEC_SQ(1);
+            vars->verticalSpeed -= g_debris_gravity_l18 * PER_SEC_SQ(1);
             if (vars->verticalSpeed > 0) {
                 moby->rot[0] = FastAddRotations(vars->angles[0], moby->rot[0]);
                 moby->rot[1] = FastAddRotations(vars->angles[1], moby->rot[1]);
@@ -108,7 +106,7 @@ void UpdateGroupLauncher(Moby *moby)
                 PlayMobySound(0, 0, moby);
                 vars->verticalSpeed += math_random_float_range(g_debris_vertical_speed_min, g_debris_vertical_speed_max) * PER_SEC(1);
                 duration = (float)projectile_compute_flight_time(moby->position[2], vars->restHeight,
-                                                   vars->verticalSpeed, g_debris_l18_gravity * PER_SEC_SQ(1));
+                                                   vars->verticalSpeed, g_debris_gravity_l18 * PER_SEC_SQ(1));
                 vars->angles[0] = (float)math_random_int_below(g_debris_angle_random_limit) * (2 * PI) / duration;
                 vars->angles[1] = (float)math_random_int_below(g_debris_angle_random_limit) * (2 * PI) / duration;
                 vars->angles[2] = (float)math_random_int_below(g_debris_angle_random_limit) * (2 * PI) / duration;
@@ -116,7 +114,7 @@ void UpdateGroupLauncher(Moby *moby)
         }
         if (moby->position[2] >= vars->restHeight) {
             moby->position[2] += vars->verticalSpeed;
-            vars->verticalSpeed -= g_debris_l18_gravity * PER_SEC_SQ(1);
+            vars->verticalSpeed -= g_debris_gravity_l18 * PER_SEC_SQ(1);
             moby->rot[0] = FastAddRotations(vars->angles[0], moby->rot[0]);
             moby->rot[1] = FastAddRotations(vars->angles[1], moby->rot[1]);
             moby->rot[2] = FastAddRotations(vars->angles[2], moby->rot[2]);

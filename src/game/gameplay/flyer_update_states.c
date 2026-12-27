@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/orbit_spark.h"
 #include "structs/path.h"
 #include "structs/collision.h"
 #include "units.h"
@@ -61,45 +62,36 @@ typedef struct {
     int time;               /* 0x94: timer, also counts the approach */
     int duration;           /* 0x98 */
     int hit;                /* 0x9C */
-} Slot;
+} SparkTargetedSlot;
 
 extern void make_hit_descriptor(void *packet, char *owner, int flags, void *direction, float amount);
 extern void QueueMobyImpact(char *target, void *packet);
 
-extern char F669d6320_D_001BAFC0[];
+extern char g_coll_hit_normal[];
 
-extern void F669d6320_FUN_00282F20(void *out, void *in, float scale);
 
-extern void F669d6320_FUN_00282CC0(void *out, void *in1, void *in2);
 
-extern int F669d6320_FUN_002761F8(void *a, void *b, int mode, void *self, int flag);
 
-extern void F669d6320_FUN_00282D30(void *out, void *in, float scale);
 
-extern void F5a19df7a_FUN_002FC560(unsigned int a, unsigned long b);
 
-extern void F5a19df7a_FUN_0031E2A0(char *p);
 
-extern void F5a19df7a_FUN_0031E560(char *p);
 
-extern s32 F5a19df7a_FUN_002A7820(int a, int b);
 
-extern float F5a19df7a_FUN_002A7940(void);
 
 extern void F5a19df7a_FUN_0031EB00(char *a, int b, float e, char *c, float f, int d, int g);
 
 /* The four 16-byte blocks the record carries and scales. */
 typedef struct {
     float q[4];
-} Block;
+} FlyerStatesBlock;
 
 /* The 240-byte record gfx_draw_facing_glow_quad builds: a scaled matrix, a colour, the
    looked-up handle, the fixed fields and the two computed vectors. */
 typedef struct {
-    Block b0;
-    Block b1;
-    Block b2;
-    Block b3;
+    FlyerStatesBlock b0;
+    FlyerStatesBlock b1;
+    FlyerStatesBlock b2;
+    FlyerStatesBlock b3;
     int k0;
     int k1;
     int k2;
@@ -333,7 +325,7 @@ extern void moby_wobble(char *, char *, char *, float, float, float);
 void flyer_tick_timers(Moby *object)
 {
     PathWalkerVars *data = object->pvars;
-    gfx_update_color_fade(object, (char *)data + 0x50);
+    gfx_update_color_fade(object, &data->fade);
     FastDecTimer(&data->call_delay);
     if (FastDecTimer(&data->idle_frames)) {
         moby_bob(object, &data->bob_phase, &data->bob_offset, 0.1f, DEG(5), -1.0f);
@@ -427,9 +419,6 @@ void hover_enemy_tick_timers(Moby *object)
         object->state_time++;
     joint_turn_set_cheat_scale(object, data->unk_380, 5, 1, 2.0f);
 }
-
-extern void gfx_draw_beam_between_points(char *);
-extern void gfx_draw_facing_glow_quad(char *, char *, float, int, int, int);
 
 /* Draws the glow effects of the hovering enemy. */
 void hover_enemy_draw_effects(Moby *object)
@@ -528,21 +517,19 @@ void moby_compute_push_direction(char *self, char *out_dir, int flip)
     float a[4];
     float b[4];
 
-    F669d6320_FUN_00282F20(a, self + 224, 0.1f);
-    F669d6320_FUN_00282F20(b, self + 224, -3.0f);
-    F669d6320_FUN_00282CC0(a, a, self + 16);
-    F669d6320_FUN_00282CC0(b, b, self + 16);
+    vec_scale_to_length(a, self + 224, 0.1f);
+    vec_scale_to_length(b, self + 224, -3.0f);
+    FastVecAdd(a, a, self + 16);
+    FastVecAdd(b, b, self + 16);
 
-    if (F669d6320_FUN_002761F8(a, b, 2, self, 0))
-        F669d6320_FUN_00282F20(out_dir, F669d6320_D_001BAFC0, 1.0f);
+    if (CollLine(a, b, 2, self, 0))
+        vec_scale_to_length(out_dir, g_coll_hit_normal, 1.0f);
     else
-        F669d6320_FUN_00282F20(out_dir, self + 224, -1.0f);
+        vec_scale_to_length(out_dir, self + 224, -1.0f);
 
     if (flip == 0)
-        F669d6320_FUN_00282D30(out_dir, out_dir, -1.0f);
+        FastVecScale(out_dir, out_dir, -1.0f);
 }
-
-extern unsigned int moby_get_motion_params(unsigned int);
 
 /* Gets the movement settings the object keeps in its private data. */
 unsigned int moby_get_motion_params(unsigned int moby)
@@ -554,10 +541,6 @@ unsigned int moby_get_motion_params(unsigned int moby)
     result = (unsigned int)vars->blocks.move;
     return result;
 }
-
-extern void gfx_draw_beam_quad_between_points(char *);
-extern void gfx_draw_facing_glow_flare(char *, char *, int, int, int, float);
-extern void gfx_draw_facing_glow_two_textures(char *, char *, float, int, int);
 
 /* Refresh the auxiliary state for modes 4, 5, 10 or flag 2, then issue
    three calls with the embedded vectors and three with the referenced vectors. */
@@ -574,9 +557,9 @@ void three_part_turret_draw_effects(Moby *self)
     gfx_draw_facing_glow_flare(self, (char *)data + 0x380, 0x00800000, 0x10000000, 0x30000000, 0.125f);
     gfx_draw_facing_glow_flare(self, (char *)data + 0x390, 0x00800000, 0x10000000, 0x30000000, 0.125f);
 
-    gfx_draw_facing_glow_two_textures(self, ((char *)data->target_270) + 0x10, 0.075f, 0x204080, 0x204080);
-    gfx_draw_facing_glow_two_textures(self, ((char *)data->target_274) + 0x10, 0.075f, 0x204080, 0x204080);
-    gfx_draw_facing_glow_two_textures(self, ((char *)data->target_278) + 0x10, 0.075f, 0x204080, 0x204080);
+    gfx_draw_facing_glow_two_textures(self, data->target_270->position, 0.075f, 0x204080, 0x204080);
+    gfx_draw_facing_glow_two_textures(self, data->target_274->position, 0.075f, 0x204080, 0x204080);
+    gfx_draw_facing_glow_two_textures(self, data->target_278->position, 0.075f, 0x204080, 0x204080);
 }
 
 /* Resets a draw packet to a large square (size 2) with white colour. */
@@ -620,7 +603,7 @@ void gfx_record_trail_point(Moby *moby) {
         state->trail_count++;
     mat_build_rotation_from_angles((char *)state + (state->trail_index * 16 + 0x4A0), moby->rot);
     qcopy((char *)state + state->trail_index * 16 + 0x3A0,
-          (char *)((s32)state->target_278 + 0x10));
+          (char *)(state->target_278->position));
 }
 
 /* Starts a new spark on a free slot, flying toward the target with random spin and speed. */
@@ -630,48 +613,48 @@ void spark_spawn_targeted(Moby *self, char *target, int count)
     char *position = self->position;
     char *target_position = target + 0x10;
     ThrownShotVars *data = self->pvars;
-    char *p;
+    OrbitSpark *p;
     TargetInfo *info;
     float v[4];
     int i;
     for (i = 0; i < 12; i++) {
-        p = (char *)(pool + i * 0xA0);
-        if (*(int *)(p + 0x8C) == 0) {
-            *(char **)(p + 0x8C) = self;
+        p = (OrbitSpark *)(pool + i * 0xA0);
+        if (p->owner == 0) {
+            p->owner = self;
             data->frames++;
-            qcopy(p + 0x20, position);
-            *(float *)(p + 0x40) = math_random_float_range(-3.1415927f, 3.1415927f);
-            *(float *)(p + 0x44) = math_random_float_range(-3.1415927f, 3.1415927f);
-            *(float *)(p + 0x48) = math_random_float_range(-3.1415927f, 3.1415927f);
-            *(float *)(p + 0x64) = math_random_float_range(-3.1415927f, 3.1415927f);
-            *(float *)(p + 0x68) = math_random_float_range(-3.1415927f, 3.1415927f);
-            *(float *)(p + 0x6C) = math_random_float_range(-3.1415927f, 3.1415927f);
-            *(float *)(p + 0x4C) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(p + 0x50) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(p + 0x54) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(p + 0x70) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(p + 0x74) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(p + 0x78) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(p + 0x58) = math_random_float_range(3.25f, 6.75f);
-            *(float *)(p + 0x5C) = math_random_float_range(3.25f, 6.75f);
-            *(float *)(p + 0x60) = math_random_float_range(3.25f, 6.75f);
-            *(float *)(p + 0x7C) = math_random_float_range(1.25f, 4.75f);
-            *(float *)(p + 0x80) = math_random_float_range(1.25f, 4.75f);
-            *(float *)(p + 0x84) = math_random_float_range(1.25f, 4.75f);
+            qcopy(p->start, position);
+            p->angle_a[0] = math_random_float_range(-3.1415927f, 3.1415927f);
+            p->angle_a[1] = math_random_float_range(-3.1415927f, 3.1415927f);
+            p->angle_a[2] = math_random_float_range(-3.1415927f, 3.1415927f);
+            p->angle_b[0] = math_random_float_range(-3.1415927f, 3.1415927f);
+            p->angle_b[1] = math_random_float_range(-3.1415927f, 3.1415927f);
+            p->angle_b[2] = math_random_float_range(-3.1415927f, 3.1415927f);
+            p->turn_a[0] = math_random_signed_float_range(0.001f, 0.05f);
+            p->turn_a[1] = math_random_signed_float_range(0.001f, 0.05f);
+            p->turn_a[2] = math_random_signed_float_range(0.001f, 0.05f);
+            p->turn_b[0] = math_random_signed_float_range(0.001f, 0.05f);
+            p->turn_b[1] = math_random_signed_float_range(0.001f, 0.05f);
+            p->turn_b[2] = math_random_signed_float_range(0.001f, 0.05f);
+            p->radius_a[0] = math_random_float_range(3.25f, 6.75f);
+            p->radius_a[1] = math_random_float_range(3.25f, 6.75f);
+            p->radius_a[2] = math_random_float_range(3.25f, 6.75f);
+            p->radius_b[0] = math_random_float_range(1.25f, 4.75f);
+            p->radius_b[1] = math_random_float_range(1.25f, 4.75f);
+            p->radius_b[2] = math_random_float_range(1.25f, 4.75f);
             vec_clear_128(p);
-            vec_clear_128(p + 0x10);
-            *(int *)(p + 0x94) = count;
-            *(int *)(p + 0x98) = count;
-            *(char **)(p + 0x90) = target;
-            *(int *)(p + 0x9C) = 0;
-            *(int *)(p + 0x88) = 20;
+            vec_clear_128(p->start_wobble);
+            p->time_left = count;
+            p->flight_time = count;
+            p->target = target;
+            p->has_arrived = 0;
+            p->linger = 20;
             info = moby_get_target_info(target);
             if (info) {
                 gravity_get_dir_at_object(target, v, 1);
                 FastVecScale(v, v, info->aim_height);
-                FastVecAdd(p + 0x30, v, target + 0x10);
+                FastVecAdd(p->end, v, target + 0x10);
             } else {
-                qcopy(p + 0x30, target_position);
+                qcopy(p->end, target_position);
             }
             break;
         }
@@ -700,7 +683,7 @@ void spark_update_targeted(Moby *owner)
         char pad_1c[0x14];
     } packet;
     ThrownShotVars *ctx = owner->pvars;
-    Slot *slot;
+    SparkTargetedSlot *slot;
     TargetInfo *other;
     float ratio;
     float damage;
@@ -708,9 +691,9 @@ void spark_update_targeted(Moby *owner)
     int i;
 
     for (i = 0; i < 12; i++) {
-        if (((Slot *)g_spark_slot_pool)[i].owner != owner)
+        if (((SparkTargetedSlot *)g_spark_slot_pool)[i].owner != owner)
             continue;
-        slot = &((Slot *)g_spark_slot_pool)[i];
+        slot = &((SparkTargetedSlot *)g_spark_slot_pool)[i];
         qcopy(slot->start, owner->position);
         if (slot->time) {
             slot->ang0[0] = FastAddRotations(slot->ang0[0], slot->rate0[0] * boost);
@@ -819,10 +802,10 @@ void math_interpolate_cubic_curve(float *out, float *start, float *end, float *b
 /* Scales all four corners of a draw packet. */
 void gfx_scale_quad_corners(char *packet, float scale)
 {
-    F2c74c194_FUN_00282D30(packet, packet, scale);
-    F2c74c194_FUN_00282D30(packet + 16, packet + 16, scale);
-    F2c74c194_FUN_00282D30(packet + 32, packet + 32, scale);
-    F2c74c194_FUN_00282D30(packet + 48, packet + 48, scale);
+    FastVecScale(packet, packet, scale);
+    FastVecScale(packet + 16, packet + 16, scale);
+    FastVecScale(packet + 32, packet + 32, scale);
+    FastVecScale(packet + 48, packet + 48, scale);
 }
 
 /* Draws the glow of a flying shot: four sprites of different colors and sizes at the moby's
@@ -837,35 +820,35 @@ void part_spawn_spark_burst(Moby *moby)
 
     position = moby->position;
     pvars = moby->pvars;
-    F5a19df7a_FUN_002FC560(0x47, 0x53001UL);
-    F5a19df7a_FUN_0031E2A0(moby);
-    F5a19df7a_FUN_0031E560(moby);
+    VU1_addGSregister(0x47, 0x53001UL);
+    spark_update_owned_slots(moby);
+    glow_ring_emit_beams(moby);
 
     size = pvars->size;
     size = size * 0.5f;
-    alpha = F5a19df7a_FUN_002A7820(80, 96);
-    roll = F5a19df7a_FUN_002A7940();
+    alpha = math_random_int_range(80, 96);
+    roll = math_random_angle();
     F5a19df7a_FUN_0031EB00(position, 0x103080, size, alpha, roll, 49, 2);
 
     size = pvars->size;
     size = size * 0.3f;
-    alpha = F5a19df7a_FUN_002A7820(80, 96);
-    roll = F5a19df7a_FUN_002A7940();
+    alpha = math_random_int_range(80, 96);
+    roll = math_random_angle();
     F5a19df7a_FUN_0031EB00(position, 0xFFFFFF, size, alpha, roll, 49, 2);
 
     size = pvars->size;
     size = size * 0.7f;
-    alpha = F5a19df7a_FUN_002A7820(8, 22);
-    roll = F5a19df7a_FUN_002A7940();
+    alpha = math_random_int_range(8, 22);
+    roll = math_random_angle();
     F5a19df7a_FUN_0031EB00(position, 0x803010, size, alpha, roll, 11, 2);
 
     size = pvars->size;
     size = size * 0.45f;
-    alpha = F5a19df7a_FUN_002A7820(32, 64);
-    roll = F5a19df7a_FUN_002A7940();
+    alpha = math_random_int_range(32, 64);
+    roll = math_random_angle();
     F5a19df7a_FUN_0031EB00(position, 0x803010, size, alpha, roll, 11, 2);
 
-    F5a19df7a_FUN_002FC560(0x47, 0x5360bUL);
+    VU1_addGSregister(0x47, 0x5360bUL);
 }
 
 extern float D_FLT_001B5200[];
@@ -873,44 +856,46 @@ extern float D_FLT_001B5200[];
 /* Draws one glowing sprite at a position, turned to face the hero. */
 void gfx_draw_glow_sprite(float *position, int color, float scale, char *opacity, float roll, int texture_id, int flag)
 {
-    unsigned char work[0xE0];
+    WorldQuad quad;
+    float matrix[4][4];
+    float angles[4];
     unsigned int rgba;
     unsigned long long mode_bits;
     float first_angle;
     float second_angle;
     float distance;
 
-    gfx_init_small_quad_packet(work);
-    *(long long *)(work + 0x78) = GetEffectTextureDescriptor(texture_id);
+    gfx_init_small_quad_packet(&quad);
+    quad.tex0 = GetEffectTextureDescriptor(texture_id);
 
     mode_bits = ((unsigned long long)flag << 2) | 0x0000008000000040ULL;
-    *(long long *)(work + 0x88) = mode_bits;
-    *(long long *)(work + 0x80) = GS_TEX1_SMOOTH;
+    quad.alpha = mode_bits;
+    quad.tex1 = GS_TEX1_SMOOTH;
 
     rgba = (unsigned int)color + ((unsigned int)opacity << 24);
-    *(int *)(work + 0x4C) = rgba;
-    *(int *)(work + 0x48) = rgba;
-    *(int *)(work + 0x44) = rgba;
-    *(int *)(work + 0x40) = rgba;
-    *(long long *)(work + 0x70) = 0;
+    quad.colors[3] = rgba;
+    quad.colors[2] = rgba;
+    quad.colors[1] = rgba;
+    quad.colors[0] = rgba;
+    quad.clamp = 0;
 
-    *(int *)(work + 0xDC) = 0;
+    angles[3] = 0.0f;
     first_angle = fast_arc_tan(D_FLT_001B5200[0x140 / 4] - position[0],
                                 D_FLT_001B5200[0x144 / 4] - position[1]);
-    *(float *)(work + 0xD8) = first_angle;
+    angles[2] = first_angle;
 
     distance = vec_distance_xy(position, &D_FLT_001B5200[0x140 / 4]);
     second_angle = fast_arc_tan(distance, D_FLT_001B5200[0x148 / 4] - position[2]);
-    *(float *)(work + 0xD0) = roll;
-    *(float *)(work + 0xD4) = -second_angle;
+    angles[0] = roll;
+    angles[1] = -second_angle;
 
-    euler_to_matrix(work + 0x90, work + 0xD0);
-    *(float *)(work + 0xC0) = position[0];
-    *(float *)(work + 0xC4) = position[1];
-    *(float *)(work + 0xC8) = position[2];
-    *(float *)(work + 0xCC) = 1.0f;
-    gfx_scale_quad_corners(work, scale);
-    draw_world_quad(work, work + 0x90, 0);
+    euler_to_matrix(matrix, angles);
+    matrix[3][0] = position[0];
+    matrix[3][1] = position[1];
+    matrix[3][2] = position[2];
+    matrix[3][3] = 1.0f;
+    gfx_scale_quad_corners(&quad, scale);
+    draw_world_quad(&quad, matrix, 0);
 }
 
 /* Adds the next ribbon point by continuing the line of the last two points. */
@@ -918,6 +903,6 @@ void gfx_extrapolate_ribbon_point(Vec4f *object, int index)
 {
     char local[16];
 
-    Fc936841d_FUN_00282CF0(local, (char *)&object[index - 2], (char *)&object[index - 3]);
-    Fc936841d_FUN_00282CC0((char *)&object[index - 1], (char *)&object[index - 2], local);
+    FastVecSub(local, (char *)&object[index - 2], (char *)&object[index - 3]);
+    FastVecAdd((char *)&object[index - 1], (char *)&object[index - 2], local);
 }

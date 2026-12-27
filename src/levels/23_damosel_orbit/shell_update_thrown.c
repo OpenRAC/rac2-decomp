@@ -48,7 +48,7 @@ extern int g_shell_model_pointer __attribute__((sda));
 
 extern CollisionHit g_last_ray_hit;
 
-extern WeaponRow g_weapon_l23_table[];
+extern WeaponRow g_weapon_table_l23[];
 
 
 /* Moves a thrown shell one step, checks what it hits, and on impact makes it bounce or burst. */
@@ -77,7 +77,7 @@ void shell_update_thrown(Moby *shell) {
     if (pvars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_weapon_l23_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_table_l23[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, pvars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -122,7 +122,7 @@ void shell_update_thrown(Moby *shell) {
         if (pvars->unk_14 < 20)
             part_spawn_big_explosion(shell, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(shell, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(shell, &frame.velocity, &frame.normal);
     }
 }
 

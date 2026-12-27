@@ -3,7 +3,7 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* part_l00_spawn_spark_burst_2_pal, the PAL copy of part_l00_spawn_spark_burst_2: the same C, where the lifetime 60
+/* part_spawn_spark_burst_2_l00_pal, the PAL copy of part_spawn_spark_burst_2_l00: the same C, where the lifetime 60
    becomes 50, the rise 0.05 becomes 0.06 and the drag 0.002 becomes 0.00288. The alpha word sits
    in a local set before saved: loop.c then hoists it in pass 1, ahead of saved, which is the order
    of the two in PAL's preheader. */
@@ -13,7 +13,7 @@ extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, i
 /* Emits count pairs of sparks at position, moving along direction turned by a random rotation;
    position is jittered a little before each pair. Both arms of the random-bit test are the same
    code: retail keeps the test, so it stays. */
-void part_l00_spawn_spark_burst_2_pal(float *position, float *direction, int count, int color)
+void part_spawn_spark_burst_2_l00_pal(float *position, float *direction, int count, int color)
 {
     float velocity[4];
     float previous[4];

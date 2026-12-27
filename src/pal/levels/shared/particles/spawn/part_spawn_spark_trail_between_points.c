@@ -28,33 +28,33 @@ static inline void pickSegmentAlpha(int *alpha)
 /* Spawns particles at steps of a tenth of a unit along the segment from a to b,
    each with a random size, drift, life and one of two alphas; one time in four
    it also spawns a slow puff at the object. */
-void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from_point, Vec4 *to_point)
+void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from, Vec4 *to)
 {
-    Vec4 start, end, vel, point, step, extra;
-    Vec4 *from = &start, *to = &end;
-    char *vars = moby->pvars;
+    Vec4 start, end, velocity, point, step, extra;
+    Vec4 *start_pointer = &start, *end_pointer = &end;
+    f32 *moby_velocity = moby->pvars;
     Particle *particle;
     char *effect_defs;
-    float length, scale, speed, drift;
-    int count, alpha, life, n;
+    float length, count_float, size_step, down_speed;
+    int count, alpha, life, spin_speed;
 
-    from->q = (VecQuad)from_point->q;
-    to->q = (VecQuad)to_point->q;
-    length = FastVecLength(vars);
+    start_pointer->q = (VecQuad)from->q;
+    end_pointer->q = (VecQuad)to->q;
+    length = FastVecLength(moby_velocity);
     count = FloatToInt(length * 10.0f);
-    qcopy(&point, to);
-    FastVecSub(&step, from, to);
-    scale = IntToFloat(count);
-    vec_scale_to_length(&step, &step, length / scale);
+    qcopy(&point, end_pointer);
+    FastVecSub(&step, start_pointer, end_pointer);
+    count_float = IntToFloat(count);
+    vec_scale_to_length(&step, &step, length / count_float);
     effect_defs = g_particle_texture_table_l00;
     if (count > 0) do {
-        n = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
-        drift = -(math_random_float_range(0.1f, 0.2f) * PAL_SPEED(PER_SEC(1)));
-        FastVecScale(&vel, g_hero.gravity_dir, drift);
+        spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
+        down_speed = -(math_random_float_range(0.1f, 0.2f) * PAL_SPEED(PER_SEC(1)));
+        FastVecScale(&velocity, g_hero.gravity_dir, down_speed);
         life = math_random_int_range(30, 45);
-        speed = -math_random_float_range(500.0f, 1000.0f);
+        size_step = -math_random_float_range(500.0f, 1000.0f);
         pickSegmentAlpha(&alpha);
-        particle = part_spawn_cloud_pal(&point, &vel, PAL_FRAMES(life), alpha, 0x407fff, n, 42000.0f, speed, 1.0f, 0.0f, 0.0f);
+        particle = part_spawn_cloud_pal(&point, &velocity, PAL_FRAMES(life), alpha, 0x407fff, spin_speed, 42000.0f, size_step, 1.0f, 0.0f, 0.0f);
         FastVecAdd(&point, &point, &step);
         if (particle) {
             particle->texture = **(unsigned char **)(effect_defs + 0x5C);
@@ -65,16 +65,16 @@ void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from_point, Vec
         }
     } while (--count);
     if (math_random_int_below(4) == 0) {
-        Particle *puff;
+        Particle *spark;
 
-        FastVecScale(&extra, vars, -PAL_SPEED(PER_SEC(2)));
+        FastVecScale(&extra, moby_velocity, -PAL_SPEED(PER_SEC(2)));
         vec_add_random_offset(&extra, PAL_SPEED(PER_SEC(1)));
         extra.f[2] += 0.030000001f;
         life = math_random_int_range(25, 37);
-        puff = part_spawn_spark_pal(moby->position, &extra, 0x7f407fff, 255, life, 0, -1, -1, 0, 31500.002f);
-        if (puff) {
-            *(float *)&puff->data[12] = 0.0024f;
-            puff->texture = **(unsigned char **)(g_particle_texture_table_l00 + 0xD4);
+        spark = part_spawn_spark_pal(moby->position, &extra, 0x7f407fff, 255, life, 0, -1, -1, 0, 31500.002f);
+        if (spark) {
+            *(float *)&spark->data[12] = 0.0024f;
+            spark->texture = **(unsigned char **)(g_particle_texture_table_l00 + 0xD4);
         }
     }
 }

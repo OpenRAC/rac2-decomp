@@ -24,10 +24,10 @@
  * SOFTWARE.
  */
 #include "structs/ui.h"
-
 extern void quick_select_screen_add_item(void *o, void *p, s32 n);
-extern s16 g_menu_item_table_first[][5];
+#include "game/ui.h"
 
+extern s16 g_menu_item_table_first[][5];
 
 /* Moves the selection around the four-column item grid and remembers the selected value. */
 void quick_select_screen_move_weapon(UiQuickSelectScreen *o, s32 flags) {

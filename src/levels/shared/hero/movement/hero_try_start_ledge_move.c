@@ -21,7 +21,7 @@ int hero_try_start_ledge_move(void)
     if (g_hero.state.control_mode == HERO_MODE_SWIM) {
         if (g_hero.water_surface_z + 0.4f < g_hero.motion.pos[2]) {
             g_camera_l00.in_water = 0;
-            hero_l00_set_move_state(HERO_STATE_FALL, 1);
+            hero_set_move_state_l00(HERO_STATE_FALL, 1);
             return 1;
         }
     } else if (g_hero.state.current != HERO_STATE_DROWN && g_hero.state.current != HERO_STATE_SWIM_HURT) {
@@ -40,9 +40,9 @@ int hero_try_start_ledge_move(void)
     end.f[2] += 0.3f;
     if (CollLine(&start, &end, 2, object, 0) != 0) {
         if (g_hero.pack_disabled == 0 && (g_pad_state.held & (PAD_R2 | PAD_R1)) != 0)
-            hero_l00_set_move_state(HERO_STATE_HYDRO_PACK_DASH, 1);
+            hero_set_move_state_l00(HERO_STATE_HYDRO_PACK_DASH, 1);
         else
-            hero_l00_set_move_state(HERO_STATE_SWIM, 1);
+            hero_set_move_state_l00(HERO_STATE_SWIM, 1);
         return 1;
     }
     return 0;

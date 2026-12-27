@@ -14,6 +14,7 @@
 #include "game/particles.h"
 #include "structs/camera.h"
 #include "structs/throw_target.h"
+#include "game/weapons.h"
 
 typedef struct {
     char pad_00[0x60];
@@ -25,7 +26,6 @@ typedef struct {
     char pad_78[0x14];
 } L00PickupState;
 
-extern int weapon_add_ammo(int, int);
 extern int g_item_ammo_counts[];
 extern void part_reset_effects(int, int, int);
 extern int g_level_frame_count_l00[] __attribute__((sda));
@@ -43,7 +43,7 @@ extern CameraSystem g_camera_l00;
 
 extern ClearedRecord g_spark_record_table[];
 
-extern void ref_L00_003CC030_00(char *);
+extern void gfx_init_small_quad_packet(char *);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #endif
@@ -98,7 +98,7 @@ void gfx_reset_render_state(WorldQuad *record)
 }
 
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
-void vec_l00_scale_four(char *vectors, float scale)
+void vec_scale_four_l00(char *vectors, float scale)
 {
     FastVecScale(vectors, vectors, scale);
     FastVecScale(vectors + 16, vectors + 16, scale);
@@ -110,46 +110,48 @@ void vec_l00_scale_four(char *vectors, float scale)
    level's float table, copies the position and the scale into the record and hands it to the
    level's draw helper. The first call goes to a neighbour that has two identical copies in
    some levels, so its target is a per-level name. */
-void gfx_l00_draw_billboard_sprite(float *position, int color, float scale, char *resource, float alpha, int mode, int flag)
+void gfx_draw_billboard_sprite_l00(float *position, int color, float scale, char *resource, float alpha, int mode, int flag)
 {
-    unsigned char work[0xE0];
+    WorldQuad quad;
+    float matrix[4][4];
+    float angles[4];
     unsigned int rgba;
     unsigned long long mode_bits;
     float first_angle;
     float second_angle;
     float distance;
 
-    ref_L00_003CC030_00(work);
-    *(long long *)(work + 0x78) = GetEffectTextureDescriptor(mode);
+    gfx_init_small_quad_packet(&quad);
+    quad.tex0 = GetEffectTextureDescriptor(mode);
 
     mode_bits = ((unsigned long long)flag << 2) | 0x0000008000000040ULL;
-    *(long long *)(work + 0x88) = mode_bits;
-    *(long long *)(work + 0x80) = GS_TEX1_SMOOTH;
+    quad.alpha = mode_bits;
+    quad.tex1 = GS_TEX1_SMOOTH;
 
     rgba = (unsigned int)color + ((unsigned int)resource << 24);
-    *(int *)(work + 0x4C) = rgba;
-    *(int *)(work + 0x48) = rgba;
-    *(int *)(work + 0x44) = rgba;
-    *(int *)(work + 0x40) = rgba;
-    *(long long *)(work + 0x70) = 0;
+    quad.colors[3] = rgba;
+    quad.colors[2] = rgba;
+    quad.colors[1] = rgba;
+    quad.colors[0] = rgba;
+    quad.clamp = 0;
 
-    *(int *)(work + 0xDC) = 0;
+    angles[3] = 0.0f;
     first_angle = fast_arc_tan(g_camera_l00.pos[0] - position[0],
                                 g_camera_l00.pos[1] - position[1]);
-    *(float *)(work + 0xD8) = first_angle;
+    angles[2] = first_angle;
 
     distance = vec_distance_xy(position, g_camera_l00.pos);
     second_angle = fast_arc_tan(distance, g_camera_l00.pos[2] - position[2]);
-    *(float *)(work + 0xD0) = alpha;
-    *(float *)(work + 0xD4) = -second_angle;
+    angles[0] = alpha;
+    angles[1] = -second_angle;
 
-    euler_to_matrix(work + 0x90, work + 0xD0);
-    *(float *)(work + 0xC0) = position[0];
-    *(float *)(work + 0xC4) = position[1];
-    *(float *)(work + 0xC8) = position[2];
-    *(float *)(work + 0xCC) = 1.0f;
-    vec_l00_scale_four(work, scale);
-    draw_world_quad(work, work + 0x90, 0);
+    euler_to_matrix(matrix, angles);
+    matrix[3][0] = position[0];
+    matrix[3][1] = position[1];
+    matrix[3][2] = position[2];
+    matrix[3][3] = 1.0f;
+    vec_scale_four_l00(&quad, scale);
+    draw_world_quad(&quad, matrix, 0);
 }
 
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
@@ -162,7 +164,7 @@ void vec_compute_from_neighbours(Vec4f *object, int index)
 }
 
 /* Does nothing. */
-void moby_l00_update_empty_3(void)
+void moby_update_empty_3_l00(void)
 {
 }
 
@@ -209,14 +211,14 @@ int pickup_check_stock_increase(Moby *object)
     if (object->state == 2)
         return 0;
 
-    old_count = g_item_ammo_counts[math_l00_return_argument_2(state->item)];
+    old_count = g_item_ammo_counts[math_return_argument_2_l00(state->item)];
     overflow = weapon_add_ammo(state->item, state->limit);
-    if (old_count < g_item_ammo_counts[math_l00_return_argument_2(state->item)]) {
-        delta = g_item_ammo_counts[math_l00_return_argument_2(state->item)] - old_count;
+    if (old_count < g_item_ammo_counts[math_return_argument_2_l00(state->item)]) {
+        delta = g_item_ammo_counts[math_return_argument_2_l00(state->item)] - old_count;
         if (delta == 1) {
-            sound = (short)(&g_weapon_table_l00[g_item_slot_to_record[math_l00_return_argument_2(state->item)]])->ammo_text_one;
+            sound = (short)(&g_weapon_table_l00[g_item_slot_to_record[math_return_argument_2_l00(state->item)]])->ammo_text_one;
         } else {
-            sound = (short)(&g_weapon_table_l00[g_item_slot_to_record[math_l00_return_argument_2(state->item)]])->ammo_text_many;
+            sound = (short)(&g_weapon_table_l00[g_item_slot_to_record[math_return_argument_2_l00(state->item)]])->ammo_text_many;
         }
         part_reset_effects(sound, delta, -1);
         if (overflow < state->limit) {

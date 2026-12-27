@@ -12,7 +12,7 @@
 extern void *state_get_stored_pointer_value(char *object);
 extern void level_append_object(char *object, int a1, int a2, int a3);
 extern void anim_start_blended_pal(char *object, int a1, int a2, int a3);
-extern void follower_l05_update_pal(char *object);
+extern void follower_update_l05_pal(char *object);
 extern void follower_start_wander_pal(char *object);
 extern void blast_call_helper_no_args(void);
 extern char g_beam_owned_records[];
@@ -27,7 +27,7 @@ extern void feltzin_enemy_init_position_fast_pal(char *obj);
 void feltzin_enemy_c_update_pal(Moby *object)
 {
     FeltzinEnemyCVars *state = object->pvars;
-    FlightMotion *motion;
+    FlightMotion *r;
     Vec4 buf;
 
     if (object->state == 0) {
@@ -40,36 +40,36 @@ void feltzin_enemy_c_update_pal(Moby *object)
         object->anim_speed = math_random_float_range(0.9f, 1.1f);
         if (state->is_leaving != 0) {
             char *base;
-            int *rec_owner;
+            int *p;
             int i;
 
             level_append_object(object, 0, 0, 0);
             base = g_beam_owned_records;
-            rec_owner = (int *)(base + 0x27F0);
+            p = (int *)(base + 0x27F0);
             i = 0x7F;
             do {
-                *rec_owner = 0;
-                rec_owner -= 0x14;
+                *p = 0;
+                p -= 0x14;
                 i--;
             } while (i >= 0);
         }
         return;
     }
-    motion = moby_get_motion_data(object);
-    if (motion->is_active == 0)
+    r = moby_get_motion_data(object);
+    if (r->is_active == 0)
         return;
     {
         int one = 1;
 
-        follower_l05_update_pal(object);
+        follower_update_l05_pal(object);
         moby_process_collision_hit(object, 0, 0, 0);
         moby_check_player_in_view_and_range(object, one, 64.0f);
-        if (motion->is_active == one) {
+        if (r->is_active == one) {
             if (state->target != -1) {
-                motion->wants_side_offset = 1;
-                motion->target = &g_moby_pool_start_l05[state->target];
+                r->wants_side_offset = 1;
+                r->target = &g_moby_pool_start_l05[state->target];
             }
-            if (motion->is_on_screen != 0 && motion->sees_target != 0)
+            if (r->is_on_screen != 0 && r->sees_target != 0)
                 beam_fire_burst_pal(object);
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);

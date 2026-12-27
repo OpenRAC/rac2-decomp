@@ -11,12 +11,12 @@ void menu_draw_hud_subsystems_pal(void) {
         hud_update_subsystems(&g_ui->hud);
 }
 
-extern void hud_item_bolt_draw(void *);
+extern void hud_draw(void *);
 
 /* Draws the hud bolt menu panel, if the menu system exists. */
 void menu_draw_hud_bolt_pal(void) {
     if (g_ui != 0)
-        hud_item_bolt_draw(&g_ui->hud);
+        hud_draw(&g_ui->hud);
 }
 
 extern void choice_list_draw(void *);

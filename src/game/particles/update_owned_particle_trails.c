@@ -10,8 +10,8 @@
 #include "game/collision.h"
 #include "game/hero.h"
 #include "game/math.h"
-
-extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+#include "game/moby.h"
+#include "game/particles.h"
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 
@@ -31,11 +31,9 @@ typedef struct {
 
 #define WEAPON_ID 0x29 /* the weapon of these shots; its name is not known */
 
-extern CollisionHit ref_003054E8_00; /* linker name of g_collision_hit (assumed) */
-extern WeaponRow ref_003054E8_02[]; /* linker name of g_weapon_table (assumed) */
+extern CollisionHit g_collision_hit; /* linker name of g_collision_hit (assumed) */
+extern WeaponRow g_weapon_table[]; /* linker name of g_weapon_table (assumed) */
 extern u8 g_item_slot_to_record[];
-extern void make_hit_descriptor(char *hit, int source, int flags, Quad16 *push, float damage);
-extern void part_spawn_impact_burst(void *position, int count);
 
 /* Moves the shots of an owner. One that hits a creature or a target hurts it; every hit makes a burst of sparks and ends
    the shot, and so do its timer and the edge of the world, without sparks. */
@@ -73,7 +71,7 @@ void UpdateOwnedParticleTrails(Moby *owner)
         if (!CollLine(&previous, &trail->position, 0, owner, 0)) {
             continue;
         }
-        collision = &ref_003054E8_00;
+        collision = &g_collision_hit;
         hit = collision->moby;
         if (hit) {
             if (((hit->flags & MOBY_IS_TARGET) || (hit->pclass->type == MOBY_TYPE_CREATURE))
@@ -81,7 +79,7 @@ void UpdateOwnedParticleTrails(Moby *owner)
                 WeaponRow *weapon;
 
                 vec_scale_to_length(&push, &trail->velocity, 1.0f);
-                weapon = &ref_003054E8_02[g_item_slot_to_record[WEAPON_ID]];
+                weapon = &g_weapon_table[g_item_slot_to_record[WEAPON_ID]];
                 make_hit_descriptor((char *)&hit_info, (int)owner, 0x210000, (Quad16 *)&push, weapon->damage);
                 hit_info.source_class = owner->oclass;
                 hit_info.strength = 3;
@@ -91,10 +89,10 @@ void UpdateOwnedParticleTrails(Moby *owner)
                 weapon_start_health_drain(hit, WEAPON_ID, (int)owner->parent);
                 trail->owner = 0;
                 --vars->shots;
-                part_spawn_impact_burst(&ref_003054E8_00.point, 6);
+                part_spawn_impact_burst(&g_collision_hit.point, 6);
             } else {
                 /* KEPT: set before the shot is freed, for retail's order. */
-                void *position = &ref_003054E8_00.point;
+                void *position = &g_collision_hit.point;
 
                 trail->owner = 0;
                 --vars->shots;
@@ -103,7 +101,7 @@ void UpdateOwnedParticleTrails(Moby *owner)
         } else {
             trail->owner = 0;
             --vars->shots;
-            part_spawn_impact_burst(&ref_003054E8_00.point, 3);
+            part_spawn_impact_burst(&g_collision_hit.point, 3);
         }
     }
 }

@@ -6,6 +6,11 @@
 #include "game/camera.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "game/system.h"
+#include "game/movie.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/particles.h"
 extern int g_current_game_mode;
 extern int g_previous_game_mode;
 extern int g_requested_game_mode;
@@ -18,27 +23,6 @@ extern float g_black_fade;
 extern int g_mode_change_flag;
 extern float g_fov_tangent __attribute__((nosda));
 extern int g_scene_switch_moby;
-extern void RestoreMenuDisplayState(void);
-extern void menu_end(void);
-extern void mpeg_resume_after_movie(void);
-extern void cutscene_end(void);
-extern void scene_end_playback(void);
-extern void shop_reset_menu_camera(void);
-extern void moby_show_all(void);
-extern void game_noop(void);
-extern void credits_end(void);
-extern void request_set_setting_a(int);
-extern void menu_init_pause_state(int);
-extern void menu_set_mode(int, int);
-extern void mpeg_start_movie_from_toc(int);
-extern void cutscene_start(int);
-extern void scene_init_playback_state(void);
-extern void scene_init_list(int);
-extern void scene_reset_state_on_start(void);
-extern void OpenVendorMenu(int);
-extern void moby_hide_all(int, int);
-extern void BeginPreviewTransition(void);
-extern void credits_begin(void);
 
 /* Applies a requested change of mode: g_requested_game_mode holds the requested mode (-2 when none) and
    g_current_game_mode the current one. The first switch runs the handler of the mode being left and the
@@ -46,10 +30,10 @@ extern void credits_begin(void);
    request becomes the current mode and is cleared. */
 void game_mode_apply_request_us2(void)
 {
-    int mode = g_current_game_mode;
-    int sel;
+    int oldMode = g_current_game_mode;
+    int newMode;
     int hold;
-    g_previous_game_mode = mode;
+    g_previous_game_mode = oldMode;
     if (g_requested_game_mode == GAME_MODE_NONE)
         return;
     if (g_requested_setting_b > 0) {
@@ -58,7 +42,7 @@ void game_mode_apply_request_us2(void)
     }
     if (g_hero.health.hp == 0)
         return;
-    switch (mode) {
+    switch (oldMode) {
     case 3:
             if (g_requested_game_mode != GAME_MODE_MESSAGE || g_requested_mode_arg_a == 8)
                 RestoreMenuDisplayState();
@@ -98,8 +82,8 @@ void game_mode_apply_request_us2(void)
         E1:
             request_set_setting_a(10);
             hold = 0;
-            sel = g_requested_game_mode;
-            switch (sel) {
+            newMode = g_requested_game_mode;
+            switch (newMode) {
             case 3:
                     if (g_previous_game_mode != GAME_MODE_MESSAGE || menu_get_mode() == 8)
                         menu_init_pause_state(g_requested_mode_arg_a);

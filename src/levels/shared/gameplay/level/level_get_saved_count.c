@@ -9,6 +9,7 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/render.h"
 #include "globals/lock_on_targets.h"
 #include "globals/lock_on_marker.h"
 
@@ -18,8 +19,6 @@
    emit the bare symbol operand and the `.extern` the assembler needs. */
 
 extern s32 g_saved_entity_count __attribute__((sda));
-
-extern s32 moby_count_of_class(s32);
 
 /* Counts the mobys of three classes in the level (two are desert enemies), saves the total and
    returns it. */

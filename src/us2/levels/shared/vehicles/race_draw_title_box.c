@@ -12,7 +12,6 @@ extern float g_hud_scale_l04 MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR;
 extern int g_box_margin SDATA(D_001B0ACC);
 extern void hud_draw_box_frame_us2(int alpha, int color, float top, float bottom, float left, float right);
-extern int text_measure_width_second_set(char *, int);
 
 typedef struct {
     u8 pad[0xC];

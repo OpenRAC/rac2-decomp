@@ -59,7 +59,7 @@ void counter_clear_group(void)
 }
 
 extern char *g_dma_packet_cursor __attribute__((sda));
-extern char *g_clear_color_packet_cursor;
+extern union PacketCursor g_clear_color_packet_cursor;
 extern char g_gfx_clear_color_packet[];
 extern char g_gs_draw_env_regs[];
 extern ViewParams g_view_params;
@@ -69,18 +69,18 @@ extern ViewParams g_view_params;
 void ResetGsRegisters(void)
 {
     unsigned long fog_color;
-    *(int *)g_clear_color_packet_cursor = DMA_REF(19);
-    *(char **)(g_clear_color_packet_cursor + 4) = g_gfx_clear_color_packet;
-    *(int *)(g_clear_color_packet_cursor + 8) = 0;
-    *(int *)(g_clear_color_packet_cursor + 0xC) = VIF_DIRECT(19);
+    g_clear_color_packet_cursor.tag->tag = DMA_REF(19);
+    *(char **)(g_clear_color_packet_cursor.bytes + 4) = g_gfx_clear_color_packet;
+    g_clear_color_packet_cursor.tag->vif0 = 0;
+    g_clear_color_packet_cursor.tag->vif1 = VIF_DIRECT(19);
     {
-        char *cursor = g_clear_color_packet_cursor;
-        g_clear_color_packet_cursor = cursor + 16;
+        char *cursor = g_clear_color_packet_cursor.bytes;
+        g_clear_color_packet_cursor.bytes = cursor + 16;
         *(int *)(cursor + 0x10) = DMA_REF(11);
     }
-    *(char **)(g_clear_color_packet_cursor + 4) = g_gs_draw_env_regs;
-    *(int *)(g_clear_color_packet_cursor + 8) = 0;
-    *(int *)(g_clear_color_packet_cursor + 0xC) = VIF_DIRECT(11);
+    *(char **)(g_clear_color_packet_cursor.bytes + 4) = g_gs_draw_env_regs;
+    g_clear_color_packet_cursor.tag->vif0 = 0;
+    g_clear_color_packet_cursor.tag->vif1 = VIF_DIRECT(11);
     {
         ViewParams *view = &g_view_params;
         int red = view->fog_r;
@@ -88,6 +88,6 @@ void ResetGsRegisters(void)
         int blue = view->fog_b;
         fog_color = (unsigned long)red | ((unsigned long)green << 8) | ((unsigned long)blue << 16);
     }
-    g_dma_packet_cursor = g_clear_color_packet_cursor + 16;
+    g_dma_packet_cursor = g_clear_color_packet_cursor.bytes + 16;
     VU1_addGSregister(GS_REG_FOGCOL, fog_color);
 }

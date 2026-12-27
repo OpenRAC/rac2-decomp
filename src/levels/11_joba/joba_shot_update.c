@@ -19,13 +19,12 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "structs/particle.h"
 
-extern float vec_distance_squared_xy(void *,void *);
 extern intCollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),flag_set_first_pending(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
 extern void reflect_vector(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),part_init_effect_record(void *,void *,int,float);
 extern int coll_process_hit(void *, float, int, void *, void *);
 typedef struct { int unused; int mode; short unused8; u8 alpha, duration; } ParticleAttributes;
-typedef struct { char unused[10]; s16 lifetime; char unused12[20]; ParticleAttributes attributes; } Particle;
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned, int);
 extern char *arena_get_center_point(void *);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
@@ -90,7 +89,7 @@ void joba_shot_update(Moby *moby) {
     float scale=45000;
     Particle *particle=SpawnSpinningSparkParticle(scratch.v.b, 0.025f, 1, 1, n, axis, ({float lifetime=(float)pvars->lifetime/f;
         lifetime*scale+5000;}), 0x80808080, 0);
-    if(particle) {ParticleAttributes *attributes;particle->lifetime=life;attributes=&particle->attributes;attributes->mode=mode;attributes->alpha=alpha;attributes->duration=(u8)particle->lifetime;}
+    if(particle) {ParticleAttributes *attributes;particle->timer=life;attributes=(ParticleAttributes *)particle->data;attributes->mode=mode;attributes->alpha=alpha;attributes->duration=(u8)particle->timer;}
     }
    }
   }

@@ -15,6 +15,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "structs/camera.h"
+#include "game/particles.h"
+#include "game/moby.h"
 #include "globals/tabora_effect_entry.h"
 
 typedef struct TaboraParticleData {
@@ -35,13 +37,10 @@ extern int g_level_frame_count_l08 MACRO_ADDR;
 extern float g_tabora_rotation_angles[4] MACRO_ADDR;
 extern float g_cutscene_rotation_speed_x __attribute__((sda));
 extern float g_cutscene_rotation_speed_y, g_cutscene_rotation_speed_z, g_cutscene_rotation_speed_w;
-extern void moby_copy_group_word_to_members(void);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 extern void SpawnTintedEffects(int, void *, float, int, int, void *, float, float, int, float, int);
-extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
 extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
-extern unsigned char *part_spawn_fading(void *, int, int, int, int, int, int, float);
 
 /* Runs the scripted effects of the Tabora cutscene: sparks, screen shake, and glowing rings that change with each phase of the scene. */
 void tabora_cutscene_update_effects(void) {

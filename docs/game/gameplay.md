@@ -47,7 +47,7 @@ Nobody writes the mode. The code asks for one, and the loop changes it at the en
    not work in the first eight frames of a mode, on a ride, while the Visibomb flies, or while the hero must stand still.
 2. A waiting flight to another planet (`g_pickup_request_pending`) starts.
 3. The mobys (`moby_update_visible_objects`), and the sounds that belong to places.
-4. The hero (`hero_l00_update_frame_2`, then [`level_update_frame`](../../src/levels/shared/gameplay/level/level_update_frame.c)).
+4. The hero (`hero_update_frame_2_l00`, then [`level_update_frame`](../../src/levels/shared/gameplay/level/level_update_frame.c)).
 5. Particles, the camera, sounds, lights, shadows, the timers of the HUD, the helper functions of the level, subtitles.
 
 `draw_play_frame` then draws it, see [render.md](render.md).
@@ -76,7 +76,7 @@ A moby that is gone is also counted in `g_moby_nibble_table`, four bits for each
 A weapon does not take health by itself. It fills in a hit and queues it for a moby (`QueueMobyImpact`): the
 [`Impact`](../../include/structs/impact.h) goes in one of 64 places of `g_impact_queue` and the number of the place in
 `Moby.hit_slot`. The moby reads it in its own update (`moby_get_hit`), knows then who sent it, from where and how strong
-it was, and decides itself. The hero does the same: `hero_l03_apply_contact_push` and its copies in the levels look at
+it was, and decides itself. The hero does the same: `hero_apply_contact_push_l03` and its copies in the levels look at
 `g_impact_queue_lNN[hero->hit_slot]`, take the health and choose the hurt animation.
 
 ## Parts of a level

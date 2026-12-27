@@ -6,7 +6,7 @@
 extern void muckdweller_mark_nearby_objects(u8 *, void *, void *);
 extern void muckdweller_clear_marked_objects(void *, void *);
 
-/* Runs the shared move step (moby_l01_turn_toward_target) with the object's position saved before
+/* Runs the shared move step (moby_turn_toward_target_l01) with the object's position saved before
    it; when the state's flag at +0x3E4 is set, the transform is saved before and restored
    after. */
 s32 moby_move_keeping_transform(Moby *object, void *arg)
@@ -20,7 +20,7 @@ s32 moby_move_keeping_transform(Moby *object, void *arg)
     if (state->unk_3E4)
         muckdweller_mark_nearby_objects(object, matrix, extra);
     qcopy(position, object->position);
-    r = moby_l01_turn_toward_target(object, arg);
+    r = moby_turn_toward_target_l01(object, arg);
     moby_follow_attached(object, position);
     if (state->unk_3E4)
         muckdweller_clear_marked_objects(matrix, extra);

@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Classes 2168, 2221, 2264.
  * Its update: UpdatePathHazard.
@@ -15,7 +17,7 @@ typedef struct PathHazardVars {
     /* 0x10 */ f32 phase_speed;
     /* 0x14 */ f32 pitch_velocity;
     /* 0x18 */ f32 yaw_velocity;
-    /* 0x1C */ void *link;
+    /* 0x1C */ struct Moby *link;
     /* 0x20 */ f32 radius;
     /* 0x24 */ f32 shorten;
     /* 0x28 */ f32 phase_offset;

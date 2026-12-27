@@ -16,13 +16,8 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/render.h"
-#include "structs/level_floors.h"
-
-extern int fast_bsphere_check(void *, float);
-extern void lerp_vector(void *, void *, void *, float);
-extern float math_wrap_angle_to_pi(float);
-extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
-    int has_trail, float size);
+#include "game/math.h"
+#include "game/particles.h"
 
 extern LevelChunks g_level_chunks_l09;
 extern Vec4 g_zero_vector_l09 __attribute__((sda));
@@ -42,12 +37,9 @@ extern void dobbo_fire_shots_at_hero(char *);
 extern void part_spawn_joint_sparkles(char *);
 extern int aim_update_at_target(char *, int);
 extern void sub_object_ramp_channels(char *);
-extern void path_move_moby_smooth(char *);
 extern void sub_object_update_turn_ramps(char *);
 extern void moby_rebuild_frame_if_visible(char *);
 extern int coll_process_hit(void *, float, int, int, int);
-extern float math_spring_float_to_goal(void *, void *, float, float, float, float);
-extern int find_nearest_path_point(void *, void *, void *, void *, void *, int, float, float, float);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 

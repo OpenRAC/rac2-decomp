@@ -9,7 +9,7 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/gameplay.h"
-/* homing_l00_shot_update (retail begins at 0x003ABEC8 in level 00; the catalogue keeps the old name).
+/* homing_shot_update_l00 (retail begins at 0x003ABEC8 in level 00; the catalogue keeps the old name).
    Own unit, `-O2 -G0 -ffunction-sections -g`: -g gives the nop pair before each div.s, and
    g_homing_moby_index_list uses the `.sdata` macro form so its `la` stays out of the bounds checks' slots.
    The out-of-arena test carries its own copy of the explosion code; jump2's cross-jumping
@@ -25,6 +25,7 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 #include "structs/moby_blocks.h"
+#include "game/weapons.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 /* What the shot hands the collision test and its target: direction, owner and damage. */
@@ -45,16 +46,12 @@ extern Vector g_projectile_offset_points[][4];
 extern unsigned short g_homing_moby_index_list[] MACRO_ADDR;
 extern CameraSystem g_camera_l00;
 /* gfx_add_draw_callback_third in most levels; the callee differs in levels 08, 09, 19 and 30. */
-extern void ref_L00_003ABEC0_00(void *, void *);
-extern void homing_shot_spawn_explosion(char *, void *, char *);
-extern void part_emit_shot_trail(char *, void *);
-extern void moby_transform_offset_to_world(char *, void *);
 extern void shot_save_trail_transform(void);
 
 /* A homing shot: follows its target (turning at most as far as its speed allows), records
    its path, tests the step for a hit and explodes on contact, out of the arena or too far
    from the hero. */
-void homing_l00_shot_update(Moby *object)
+void homing_shot_update_l00(Moby *object)
 {
     Vector start;
     Vector forward;
@@ -86,7 +83,7 @@ void homing_l00_shot_update(Moby *object)
     if (target != 0) {
         info = moby_get_target_info(target);
         kind = target->state;
-        if (kind == MOBY_FREE || (kind == MOBY_DELETED || (info != 0 && *(float *)info <= 0.0f))) {
+        if (kind == MOBY_FREE || (kind == MOBY_DELETED || (info != 0 && info->health <= 0.0f))) {
             state->target = 0;
             target = 0;
         } else {
@@ -192,7 +189,7 @@ void homing_l00_shot_update(Moby *object)
         qcopy(trail[0], delta);
     }
     if (++state->bounces >= 4) {
-        ref_L00_003ABEC0_00(shot_save_trail_transform, object);
+        gfx_register_overlay_draw_callback(shot_save_trail_transform, object);
     }
     part_emit_shot_trail(object, start);
     qcopy(lead, object->position);

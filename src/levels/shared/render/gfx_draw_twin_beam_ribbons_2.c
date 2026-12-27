@@ -11,10 +11,9 @@
    follows retail; the record is a struct view. */
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void part_l00_draw_camera_facing_flash_2(void *,Vec4 *);
 extern Vec4 g_camera_eye_alt;
 /* Draws two glowing beam ribbons from the object out to a random point in front of it. */
-void gfx_l00_draw_twin_beam_ribbons_2(Moby *object)
+void gfx_draw_twin_beam_ribbons_2_l00(Moby *object)
 {
     WorldQuad first,second;
     Vec4 basis[4],start,end,origin,nearSize,farSize;
@@ -25,7 +24,7 @@ void gfx_l00_draw_twin_beam_ribbons_2(Moby *object)
     vec_scale_to_length(&end,work+0x30,math_random_float_range(2,4));
     matrix_mul_vec3(&end,&end,object->rot_rows);
     FastVecAdd(&end,&end,&origin);
-    part_l00_draw_camera_facing_flash_2(object,&start);
+    part_draw_camera_facing_flash_2_l00(object,&start);
     first.tex0=GetEffectTextureDescriptor(23);
     first.clamp=0;
     first.tex1=GS_TEX1_SMOOTH;
@@ -43,7 +42,7 @@ void gfx_l00_draw_twin_beam_ribbons_2(Moby *object)
     farSize.f[3]=1;
     second.tex1=GS_TEX1_SMOOTH;
     width=math_random_float_range(0.1f,0.3f);nearSize.f[2]=width;farSize.f[2]=width+width;
-    gfx_l00_init_default_block_2((char *)&first);gfx_l00_init_default_block_2((char *)&second);
+    gfx_init_default_block_2_l00((char *)&first);gfx_init_default_block_2_l00((char *)&second);
     if(!(rand()&1)) {
         first.uv[0][0]=0;first.uv[0][1]=0;first.uv[1][0]=0;first.uv[1][1]=1;
         first.uv[2][0]=1;first.uv[2][1]=0;first.uv[3][0]=1;first.uv[3][1]=1;

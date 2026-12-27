@@ -13,82 +13,84 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "structs/moby_blocks.h"
+#include "structs/orbit_spark.h"
+
+typedef struct {
+    float out0[4];          /* 0x00: ang0 through the two angle helpers, times amp0 */
+    float out1[4];          /* 0x10: the same for ang1 */
+    float start[4];         /* 0x20: copied from the owner's position each frame */
+    float pos[4];           /* 0x30: follows the target */
+    float ang0[3];          /* 0x40 */
+    float rate0[3];         /* 0x4C */
+    float amp0[3];          /* 0x58 */
+    float ang1[3];          /* 0x64 */
+    float rate1[3];         /* 0x70 */
+    float amp1[3];          /* 0x7C */
+    int life;               /* 0x88: timer, frees the record when it expires */
+    char *owner;            /* 0x8C */
+    char *target;           /* 0x90 */
+    int time;               /* 0x94: timer, also counts the approach */
+    int duration;           /* 0x98 */
+    int hit;                /* 0x9C */
+} SparkTargetedSlot;
 
 extern int g_spark_slot_pool MACRO_ADDR;
 
 /* Starts a new spark on a free slot, flying toward the target with random spin and speed. */
-void spark_spawn_targeted_pal(Moby *self, Moby *target, int count)
+void spark_spawn_targeted_pal(Moby *self, char *target, int count)
 {
     int pool = g_spark_slot_pool;
     char *position = self->position;
-    char *target_position = target->position;
+    char *target_position = target + 0x10;
     ThrownShotVars *data = self->pvars;
-    char *slot;
+    OrbitSpark *p;
     TargetInfo *info;
-    float offset[4];
+    float v[4];
     int i;
     for (i = 0; i < 12; i++) {
-        slot = (char *)(pool + i * 0xA0);
-        if (*(int *)(slot + 0x8C) == 0) {
-            *(char **)(slot + 0x8C) = self;
+        p = (OrbitSpark *)(pool + i * 0xA0);
+        if (p->owner == 0) {
+            p->owner = self;
             data->frames++;
-            qcopy(slot + 0x20, position);
-            *(float *)(slot + 0x40) = math_random_float_range(-3.1415927f, 3.1415927f);
-            *(float *)(slot + 0x44) = math_random_float_range(-3.1415927f, 3.1415927f);
-            *(float *)(slot + 0x48) = math_random_float_range(-3.1415927f, 3.1415927f);
-            *(float *)(slot + 0x64) = math_random_float_range(-3.1415927f, 3.1415927f);
-            *(float *)(slot + 0x68) = math_random_float_range(-3.1415927f, 3.1415927f);
-            *(float *)(slot + 0x6C) = math_random_float_range(-3.1415927f, 3.1415927f);
-            *(float *)(slot + 0x4C) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(slot + 0x50) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(slot + 0x54) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(slot + 0x70) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(slot + 0x74) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(slot + 0x78) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(slot + 0x58) = math_random_float_range(3.25f, 6.75f);
-            *(float *)(slot + 0x5C) = math_random_float_range(3.25f, 6.75f);
-            *(float *)(slot + 0x60) = math_random_float_range(3.25f, 6.75f);
-            *(float *)(slot + 0x7C) = math_random_float_range(1.25f, 4.75f);
-            *(float *)(slot + 0x80) = math_random_float_range(1.25f, 4.75f);
-            *(float *)(slot + 0x84) = math_random_float_range(1.25f, 4.75f);
-            vec_clear_128(slot);
-            vec_clear_128(slot + 0x10);
-            *(int *)(slot + 0x94) = count;
-            *(int *)(slot + 0x98) = count;
-            *(char **)(slot + 0x90) = target;
-            *(int *)(slot + 0x9C) = 0;
-            *(int *)(slot + 0x88) = 17;
+            qcopy(p->start, position);
+            p->angle_a[0] = math_random_float_range(-3.1415927f, 3.1415927f);
+            p->angle_a[1] = math_random_float_range(-3.1415927f, 3.1415927f);
+            p->angle_a[2] = math_random_float_range(-3.1415927f, 3.1415927f);
+            p->angle_b[0] = math_random_float_range(-3.1415927f, 3.1415927f);
+            p->angle_b[1] = math_random_float_range(-3.1415927f, 3.1415927f);
+            p->angle_b[2] = math_random_float_range(-3.1415927f, 3.1415927f);
+            p->turn_a[0] = math_random_signed_float_range(0.001f, 0.05f);
+            p->turn_a[1] = math_random_signed_float_range(0.001f, 0.05f);
+            p->turn_a[2] = math_random_signed_float_range(0.001f, 0.05f);
+            p->turn_b[0] = math_random_signed_float_range(0.001f, 0.05f);
+            p->turn_b[1] = math_random_signed_float_range(0.001f, 0.05f);
+            p->turn_b[2] = math_random_signed_float_range(0.001f, 0.05f);
+            p->radius_a[0] = math_random_float_range(3.25f, 6.75f);
+            p->radius_a[1] = math_random_float_range(3.25f, 6.75f);
+            p->radius_a[2] = math_random_float_range(3.25f, 6.75f);
+            p->radius_b[0] = math_random_float_range(1.25f, 4.75f);
+            p->radius_b[1] = math_random_float_range(1.25f, 4.75f);
+            p->radius_b[2] = math_random_float_range(1.25f, 4.75f);
+            vec_clear_128(p);
+            vec_clear_128(p->start_wobble);
+            p->time_left = count;
+            p->flight_time = count;
+            p->target = target;
+            p->has_arrived = 0;
+            p->linger = 17;
             info = moby_get_target_info(target);
             if (info) {
-                gravity_get_dir_at_object(target, offset, 1);
-                FastVecScale(offset, offset, info->aim_height);
-                FastVecAdd(slot + 0x30, offset, target->position);
+                gravity_get_dir_at_object(target, v, 1);
+                FastVecScale(v, v, info->aim_height);
+                FastVecAdd(p->end, v, target + 0x10);
             } else {
-                qcopy(slot + 0x30, target_position);
+                qcopy(p->end, target_position);
             }
             break;
         }
     }
 }
 
-typedef struct {
-    float out0[4];           
-    float out1[4];           
-    float start[4];          
-    float pos[4];            
-    float ang0[3];           
-    float rate0[3];          
-    float amp0[3];           
-    float ang1[3];           
-    float rate1[3];          
-    float amp1[3];           
-    int life;                
-    char *owner;             
-    char *target;            
-    int time;                
-    int duration;            
-    int hit;                 
-} Slot;
 extern void part_spawn_hit_sparks_pal(void *pos, int count, int mode);
 extern int StartAttachedEffect_pal(char *target, int kind, int value);
 static inline WeaponRow *Class31DEE8At(int index)
@@ -103,7 +105,7 @@ static inline WeaponRow *Class31DEE8At(int index)
    timer expires the record is released and the owner's count drops. */
 void spark_update_targeted_pal(Moby *owner)
 {
-    float offset[4];
+    float v[4];
     struct {
         char pad_00[0x18];
         unsigned char kind;
@@ -111,8 +113,8 @@ void spark_update_targeted_pal(Moby *owner)
         short id;
         char pad_1c[0x14];
     } packet;
-    ThrownShotVars *data = owner->pvars;
-    Slot *slot;
+    ThrownShotVars *ctx = owner->pvars;
+    SparkTargetedSlot *slot;
     TargetInfo *other;
     float ratio;
     float damage;
@@ -120,9 +122,9 @@ void spark_update_targeted_pal(Moby *owner)
     int i;
 
     for (i = 0; i < 12; i++) {
-        if (((Slot *)g_spark_slot_pool)[i].owner != owner)
+        if (((SparkTargetedSlot *)g_spark_slot_pool)[i].owner != owner)
             continue;
-        slot = &((Slot *)g_spark_slot_pool)[i];
+        slot = &((SparkTargetedSlot *)g_spark_slot_pool)[i];
         qcopy(slot->start, owner->position);
         if (slot->time) {
             slot->ang0[0] = FastAddRotations(slot->ang0[0], slot->rate0[0] * boost);
@@ -148,9 +150,9 @@ void spark_update_targeted_pal(Moby *owner)
         if (slot->target) {
             other = moby_get_target_info(slot->target);
             if (other) {
-                gravity_get_dir_at_object(slot->target, offset, 1);
-                FastVecScale(offset, offset, other->aim_height);
-                FastVecAdd(slot->pos, offset, slot->target + 0x10);
+                gravity_get_dir_at_object(slot->target, v, 1);
+                FastVecScale(v, v, other->aim_height);
+                FastVecAdd(slot->pos, v, slot->target + 0x10);
             } else {
                 qcopy(slot->pos, slot->target + 0x10);
             }
@@ -161,10 +163,10 @@ void spark_update_targeted_pal(Moby *owner)
         if (!fast_dec_word_timer(&slot->time))
             continue;
         if (*(int *)(slot->target + 0x98) && !slot->hit) {
-            FastVecSub(offset, slot->pos, slot->start);
-            vec_scale_to_length(offset, offset, PAL_SPEED(PER_SEC(2)));
+            FastVecSub(v, slot->pos, slot->start);
+            vec_scale_to_length(v, v, PAL_SPEED(PER_SEC(2)));
             damage = Class31DEE8At(g_item_slot_to_record[ITEM_PLASMA_COIL])->damage_more[0];
-            make_hit_descriptor(&packet, owner, 0x210000, offset, damage);
+            make_hit_descriptor(&packet, owner, 0x210000, v, damage);
             packet.kind = 1;
             packet.mode = 3;
             packet.id = owner->oclass;
@@ -175,7 +177,7 @@ void spark_update_targeted_pal(Moby *owner)
         }
         if (fast_dec_word_timer(&slot->life)) {
             slot->owner = 0;
-            --data->frames;
+            --ctx->frames;
         }
     }
 }

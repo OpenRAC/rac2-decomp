@@ -28,7 +28,7 @@ void hit_trigger_update_pal(Moby *moby) {
     case 2:
         part_explode_object_into_pieces_pal(moby, &g_fade_in_param_a, &g_fade_in_param_b, &g_fade_in_param_c, 0xFFFF, 0, g_level_effect_param, 0,
                     0xFFFF, 0xFF, 0);
-        moby_l00_spawn_child(moby, 0x1308, 0);
+        moby_spawn_child_l00(moby, 0x1308, 0);
         DeleteMoby(moby);
         break;
     }

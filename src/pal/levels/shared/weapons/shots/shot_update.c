@@ -7,6 +7,7 @@
 #include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/moby.h"
+#include "game/vehicles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShotUpdateVars {
@@ -17,14 +18,12 @@ typedef struct ShotUpdateVars {
     /* 0x10 */ f32 unk_10[4];
 } ShotUpdateVars;
 
-extern void moby_randomize_reach_and_angles(char *);
 extern float g_burst_velocity_scale __attribute__((sda));
 extern float g_shot_reach_table[1] __attribute__((sda));
 extern void cam_shake_if_object_near_pal(char *);
 extern int shot_spawn_impact_bursts_pal(char *);
 extern int g_current_map_index;
 extern unsigned char g_map_event_flag_c[1] NOT_SDA;
-extern void space_drop_random_reward(char *, int, int);
 void shot_update_pal(Moby *obj)
 {
     ShotUpdateVars *vars = obj->pvars;

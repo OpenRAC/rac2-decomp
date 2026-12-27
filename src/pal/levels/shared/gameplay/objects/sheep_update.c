@@ -35,7 +35,7 @@ void sheep_update_pal(Moby *object)
     float temp[4] __attribute__((aligned(16)));
     union { float matrix[16]; struct { float vector[4]; float far[4]; float near[4]; } v; } work __attribute__((aligned(16)));
     SheepVars *state = object->pvars;
-    float roll;
+    float r;
     float angle;
     char *position;
     float *saved;
@@ -57,10 +57,10 @@ void sheep_update_pal(Moby *object)
         break;
     case 1:
         if (object->anim_flags&2) {
-            roll=math_random_float_range(0,100);
-            if (roll>=0 && roll<20) anim_start_blended_pal(object,0,0,8);
-            if (roll>=20 && roll<50) anim_start_blended_pal(object,4,0,8);
-            if (roll>=50 && roll<100) anim_start_blended_pal(object,1,0,8);
+            r=math_random_float_range(0,100);
+            if (r>=0 && r<20) anim_start_blended_pal(object,0,0,8);
+            if (r>=20 && r<50) anim_start_blended_pal(object,4,0,8);
+            if (r>=50 && r<100) anim_start_blended_pal(object,1,0,8);
         }
         if (vec_distance_xy(object->position,g_hero.motion.pos)<2 && !g_hollow_world_l00 && !g_spherical_world_l00) {
             moby_set_state(object,2,-1);

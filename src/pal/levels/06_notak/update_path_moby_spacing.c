@@ -5,20 +5,20 @@
 #include "pvars/group_switch.h"
 #include "structs/moby.h"
 
-extern float g_bob_l06_amplitude __attribute__((sda));
+extern float g_bob_amplitude_l06 __attribute__((sda));
 
 /* Advance a moving object's path and keep its spacing from the next object. */
 void update_path_moby_spacing_pal(Moby *moby)
 {
     GroupSwitchVars *state = moby->pvars;
-    char *next;
+    Moby *next;
     float phase, path_position;
     int length;
     path_sample_position(state->path, state->loop,
                  moby->position, moby->rot, 0, state->path_position);
     phase = FastAddRotations(state->phase, state->phase_speed);
     state->phase = phase;
-    moby->position[2] += g_bob_l06_amplitude * FastSin(phase);
+    moby->position[2] += g_bob_amplitude_l06 * FastSin(phase);
     length = *((int *)state->path);
     path_position = state->path_position + state->speed;
     state->path_position = path_position;
@@ -30,7 +30,7 @@ void update_path_moby_spacing_pal(Moby *moby)
         state->speed += state->deceleration;
     next = state->neighbour;
     if (next && next != moby) {
-        char *other = *(char **)(next + 0x68);
+        char *other = next->pvars;
         float next_speed;
         float gap = *(float *)(other + 0x10) - state->path_position;
         float own_speed;
@@ -50,12 +50,12 @@ void update_path_moby_spacing_pal(Moby *moby)
                 state->next_speed = next_speed;
             }
         }
-        if (*(unsigned char *)((state->neighbour) + 0x20) == 2 &&
+        if (state->neighbour->state == 2 &&
             gap < state->margin * 3.0f) {
             state->start_speed = state->next_speed;
             state->next_speed = 0;
         }
-        if (*(unsigned char *)((state->neighbour) + 0x20) == 3) {
+        if (state->neighbour->state == 3) {
             state->next_speed = state->start_speed;
             state->neighbour = *(char **)(other + 0x34);
         }

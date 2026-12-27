@@ -12,7 +12,6 @@ extern unsigned int g_previous_pad_pressed __attribute__((sda));
 extern int g_shop_saved_bolts_level_l00 __attribute__((sda));
 extern int g_shop_bolts_level_override_l00 __attribute__((sda));
 extern int g_shop_bolts_level_alt_l00 __attribute__((sda));
-extern void shop_close_sub_menu(void);
 
 /* Asks the player to confirm buying the selected item, then takes the bolts and gives the item. */
 void UpdateSelectedItemPurchaseDialog(int *answer, int *unused) {

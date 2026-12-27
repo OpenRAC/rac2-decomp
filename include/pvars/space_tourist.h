@@ -5,7 +5,7 @@
 
 /*
  * Class 3000 (MOBY_CLASS_SPACE_TOURIST).
- * Its update: space_l12_tourist_update.
+ * Its update: space_tourist_update_l12.
  */
 typedef struct SpaceTouristVars {
     /* 0x000 */ MobyBlocks blocks;

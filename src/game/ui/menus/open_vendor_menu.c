@@ -18,6 +18,9 @@
 #include "structs/level_memory.h"
 #include "globals/player_bolts.h"
 #include "structs/vendor.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/weapons.h"
 
 /* Opens the vendor menu (RAC1 open_vendor_menu). It calls the boot-only
    func_002F9778, so it has a unit of its own and the call stays extern. */
@@ -42,13 +45,6 @@ extern int g_shop_color_r, g_shop_color_g, g_shop_color_b, g_shop_alt_color_r, g
 extern int g_current_game_mode;
 extern struct { int w, h; } g_screen_width;
 extern char g_load_entry_index[], g_preview_camera_matrix[];
-extern void shop_run_menu_input(void);
-extern void shop_build_vendor_weapon_list(int);
-extern void shop_rebuild_unlocked_slot_list(void);
-extern void BuildShopChannelList(void);
-extern void shop_build_vendor_list_by_flags(void);
-extern void weapon_menu_reset(void);
-extern void level_forward_pair(int, int);
 
 /* Opens the vendor screen: clears its state, picks the menu type from the vendor or how it was called, builds the item list, and moves the camera to the vendor. */
 void OpenVendorMenu(Moby *moby)
@@ -174,9 +170,9 @@ void OpenVendorMenu(Moby *moby)
     g_hero.hide_hero = 1;
     stub_empty_3();
     if (!g_vendor_menu_state.is_portable) {
-        if (g_display_mode_flag) matrix_mul_vec3(g_vendor_menu_state.camera_pos, g_shop_moby_offset_b, g_vendor_menu_state.moby + 0xC0);
-        else matrix_mul_vec3(g_vendor_menu_state.camera_pos, g_shop_moby_offset_a, g_vendor_menu_state.moby + 0xC0);
-        FastVecAdd(g_vendor_menu_state.camera_pos, g_vendor_menu_state.camera_pos, g_vendor_menu_state.moby + 0x10);
+        if (g_display_mode_flag) matrix_mul_vec3(g_vendor_menu_state.camera_pos, g_shop_moby_offset_b, g_vendor_menu_state.moby->rot_rows[0]);
+        else matrix_mul_vec3(g_vendor_menu_state.camera_pos, g_shop_moby_offset_a, g_vendor_menu_state.moby->rot_rows[0]);
+        FastVecAdd(g_vendor_menu_state.camera_pos, g_vendor_menu_state.camera_pos, g_vendor_menu_state.moby->position);
         g_vendor_menu_state.camera_rot.f[2] = FastAddRotations(((Moby *)g_vendor_menu_state.moby)->rot[2], PI);
         SetCamera5Pose(g_vendor_menu_state.camera_pos, g_vendor_menu_state.camera_rot.f, 1, 0, 0);
         qcopy(temp_vec, g_vendor_menu_state.camera_pos);
@@ -185,7 +181,7 @@ void OpenVendorMenu(Moby *moby)
         cam_set_state_rotation(g_vendor_menu_state.camera_rot.f);
         cam_update_state();
     }
-    matrix_mul_vec3(g_preview_camera_matrix + 0x10, g_shop_moby_offset_c, g_vendor_menu_state.moby + 0xC0);
+    matrix_mul_vec3(g_preview_camera_matrix + 0x10, g_shop_moby_offset_c, g_vendor_menu_state.moby->rot_rows[0]);
     qcopy(g_preview_camera_matrix, g_shop_camera_matrix_vec);
     qzero_nc(g_preview_camera_matrix + 0x30);
     qzero_nc(g_preview_camera_matrix + 0x20);

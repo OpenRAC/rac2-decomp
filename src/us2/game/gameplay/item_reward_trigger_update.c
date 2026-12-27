@@ -69,16 +69,16 @@ void item_reward_trigger_update_us2(Moby *moby)
         missing = 1;
         if (g_item_reward_tables[g_current_map_index] != 0 && g_item_reward_tables[g_current_map_index][vars->request_list] != 0) {
             for (i = 0; g_item_reward_tables[g_current_map_index][vars->request_list][i] != -1; i++) {
-                int reward_item = g_item_reward_tables[g_current_map_index][vars->request_list][i];
+                int request_id = g_item_reward_tables[g_current_map_index][vars->request_list][i];
 
                 missing = 0;
                 if (vars->tail.b.repeats == 0) {
-                    int bit = 1 << (reward_item & 0x1F);
-                    if (g_scene_played_bits[(unsigned int)reward_item >> 2] & bit)
+                    int bit = 1 << (request_id & 0x1F);
+                    if (g_scene_played_bits[(unsigned int)request_id >> 2] & bit)
                         continue;
                 }
-                if (req_push_queue(&g_request_queue, reward_item) == 0 && i == 0) {
-                    STUB_printf(g_str_reward_trigger_debug, moby->oclass, moby->uid, g_current_map_index, vars->request_list, reward_item);
+                if (req_push_queue(&g_request_queue, request_id) == 0 && i == 0) {
+                    STUB_printf(g_str_reward_trigger_debug, moby->oclass, moby->uid, g_current_map_index, vars->request_list, request_id);
                     return;
                 }
                 fail = 0;

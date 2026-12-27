@@ -8,64 +8,64 @@
 
 extern int moby_step_at_own_position_factor_pal(void *, float);
 extern char *part_spawn_spinning_spark_pal(void *, int, float, float, void *, float, int, int, float);
-extern int moby_l01_turn_toward_target_pal(void *, void *);
+extern int moby_turn_toward_target_l01_pal(void *, void *);
 extern float g_object_anim_sparks_table[];
 
 /* Moves the object along its animation-driven speed curve toward dest, and throws sparks at two points of the animation (PAL). */
-void object_move_along_anim_sparks_pal(Moby *moby, float *dest)
+void object_move_along_anim_sparks_pal(Moby *moby, float *targetPos)
 {
-    float step_vec[4], spark_pos[4], offset_vel[4], random_dir[4], spawn_pos[4];
-    float frame, frame_floor, particle_life;
-    int index, i, particle_kind;
+    float step[4], pos[4], vel[4], random_dir[4], spawn[4];
+    float frame, frameStart, brightness;
+    int frameIndex, i, sparkKind;
     unsigned short lifetime;
-    char *particle_data;
+    char *particleData;
     Particle *particle;
 
     if ((unsigned char)(s8)moby->seq != (unsigned char)(s8)moby->next_seq) {
-        moby_l01_turn_toward_target_pal(moby, dest);
+        moby_turn_toward_target_l01_pal(moby, targetPos);
         return;
     }
     frame = moby_get_anim_value(moby);
-    index = FloatToInt(frame);
+    frameIndex = FloatToInt(frame);
     {
-        int next_index = index + 1;
-        frame_floor = IntToFloat(index);
-        frame -= frame_floor;
-        FastVecScale(step_vec, moby->rot_rows,
-                      g_object_anim_sparks_table[index] + (g_object_anim_sparks_table[next_index] - g_object_anim_sparks_table[index]) * frame);
+        int nextIndex = frameIndex + 1;
+        frameStart = IntToFloat(frameIndex);
+        frame -= frameStart;
+        FastVecScale(step, moby->rot_rows,
+                      g_object_anim_sparks_table[frameIndex] + (g_object_anim_sparks_table[nextIndex] - g_object_anim_sparks_table[frameIndex]) * frame);
     }
-    FastVecAdd(moby->position, step_vec, moby->position);
-    moby_step_at_own_position_factor_pal(moby, fast_arc_tan(dest[0] - moby->position[0], dest[1] - moby->position[1]));
+    FastVecAdd(moby->position, step, moby->position);
+    moby_step_at_own_position_factor_pal(moby, fast_arc_tan(targetPos[0] - moby->position[0], targetPos[1] - moby->position[1]));
     moby->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
-    if (index != 5 && index != 15) {
+    if (frameIndex != 5 && frameIndex != 15) {
         return;
     }
-    if (index == 5) {
-        moby_transform_joint_to_world(moby, 3, spark_pos);
+    if (frameIndex == 5) {
+        moby_transform_joint_to_world(moby, 3, pos);
     } else {
-        moby_transform_joint_to_world(moby, 2, spark_pos);
+        moby_transform_joint_to_world(moby, 2, pos);
     }
-    FastVecScale(offset_vel, moby->rot_rows, 0.5f);
-    FastVecAdd(spark_pos, spark_pos, offset_vel);
-    spark_pos[2] -= 0.2f;
+    FastVecScale(vel, moby->rot_rows, 0.5f);
+    FastVecAdd(pos, pos, vel);
+    pos[2] -= 0.2f;
     lifetime = 50;
     for (i = 9; i >= 0; i--) {
         vec_random_direction(random_dir, PAL_SPEED(PER_SEC(0.3f)), 0.060000002f);
-        particle_kind = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
-        particle_life = math_random_float_range(0.3f, 1.0f) * 210000.0f;
-        spawn_pos[0] = spark_pos[0] + math_random_signed_float_range(0.0f, 0.3f);
-        spawn_pos[1] = spark_pos[1] + math_random_signed_float_range(0.0f, 0.3f);
-        spawn_pos[2] = spark_pos[2] + math_random_signed_float_range(0.0f, 0.3f);
-        particle = part_spawn_spinning_spark_pal(spawn_pos, particle_kind, 0.0f, 1.0f, random_dir, 1.01f, 0x406080, 0, particle_life);
+        sparkKind = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
+        brightness = math_random_float_range(0.3f, 1.0f) * 210000.0f;
+        spawn[0] = pos[0] + math_random_signed_float_range(0.0f, 0.3f);
+        spawn[1] = pos[1] + math_random_signed_float_range(0.0f, 0.3f);
+        spawn[2] = pos[2] + math_random_signed_float_range(0.0f, 0.3f);
+        particle = part_spawn_spinning_spark_pal(spawn, sparkKind, 0.0f, 1.0f, random_dir, 1.01f, 0x406080, 0, brightness);
         if (particle) {
             particle->timer = lifetime;
-            particle_data = particle->data;
+            particleData = particle->data;
             particle->blend = 0x44;
             particle->draw_range = FloatToInt(4.0f) + 0x40;
-            *(float *)(particle_data + 0x1c) = IntToFloat(4);
-            *(int *)(particle_data + 4) = 3;
-            particle_data[0xa] = 0x20;
-            particle_data[0xb] = (*(char *)((char *)particle + 0xa));
+            *(float *)(particleData + 0x1c) = IntToFloat(4);
+            *(int *)(particleData + 4) = 3;
+            particleData[0xa] = 0x20;
+            particleData[0xb] = (*(char *)((char *)particle + 0xa));
         }
     }
 }

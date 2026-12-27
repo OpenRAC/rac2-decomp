@@ -7,6 +7,8 @@
 #include "game/math.h"
 #include "globals/upload_slots.h"
 #include "structs/disc_table.h"
+#include "game/system.h"
+#include "game/ui.h"
 
 extern int g_menu_panel_active[] __attribute__((sda));
 extern int g_menu_panel_flag[] __attribute__((sda));
@@ -14,7 +16,6 @@ extern int g_menu_panel_flag[] __attribute__((sda));
 extern int *g_map_id_list __attribute__((section(".sdata")));
 extern int *g_map_select_list_entries __attribute__((sda));
 extern unsigned char g_map_overlay_flag __attribute__((section(".sdata")));
-extern int map_is_entry_available(int);
 
 extern DiscTable g_disc_table_bytes;
 
@@ -53,7 +54,6 @@ extern int g_current_map_index_small __attribute__((sda));
 
 extern int g_map_overlay_state[];
 
-extern void F6df9730c_FUN_00282B50(char *dst, int *src, int count);
 
 /* Substitute the first percent selector in a record's localized text. */
 typedef struct {
@@ -374,15 +374,12 @@ void compose_bitmap_from_mask(unsigned char *dst, unsigned char *a, unsigned cha
 }
 
 extern int g_selected_map_index;
-extern int map_refresh_ready_flag(void);
 
 /* Stores the current map number and refreshes the map-ready flag. */
 void map_set_current_and_refresh(int mapId) {
     g_selected_map_index = mapId;
     map_refresh_ready_flag();
 }
-
-extern int map_is_entry_available(int);
 
 /* Picks the next free slot of the resident table and reports whether that
    slot is in use.  The resident flag at D_001A79F0_3 vetoes the slot while
@@ -512,8 +509,6 @@ extern int g_map_fill_max_counts[];
 
 extern int compress_map_coverage(void *, int, int, int);
 
-extern void map_build_occlusion_from_image(void *);
-
 /* Passes the 0x800-byte buffer to FastMemSet when the table's field at +0x28 is
    clear or its field at +0x238 is negative.  Otherwise goes through compress_map_coverage
    and keeps the largest count per flag value.  The flag has no size here, so it is
@@ -563,13 +558,13 @@ void map_expand_mask_to_pixels(char *dst, unsigned char *src)
         for (k = 15; k >= 0; k--) {
             *chunkPtr++ = nibbleTable[*src++];
         }
-        F6df9730c_FUN_00282B50(dst, chunk, 64);
+        FastMemCopy(dst, chunk, 64);
         dst = next;
-        F6df9730c_FUN_00282B50(dst, chunk, 64);
+        FastMemCopy(dst, chunk, 64);
         dst += 64;
-        F6df9730c_FUN_00282B50(dst, chunk, 64);
+        FastMemCopy(dst, chunk, 64);
         dst += 64;
-        F6df9730c_FUN_00282B50(dst, chunk, 64);
+        FastMemCopy(dst, chunk, 64);
         dst += 64;
     }
 }

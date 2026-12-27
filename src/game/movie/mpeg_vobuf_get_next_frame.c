@@ -13,4 +13,4 @@ char *mpeg_vobuf_get_next_frame(VoBuf *buf) {
 }
 
 /* Returns true when no video output frame is filled. */
-s32 mpeg_vobuf_is_empty(u8 *pool) { return *(u32 *)(pool + 0xc) < 1; }
+s32 mpeg_vobuf_is_empty(VoBuf *pool) { return (u32)pool->count < 1; }

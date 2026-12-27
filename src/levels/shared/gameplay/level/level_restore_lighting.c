@@ -12,7 +12,7 @@ typedef struct {
     unsigned char b40;
     unsigned char b41;
     unsigned char b42;
-} State;
+} LevelRestoreLightingState;
 
 extern int g_underwater_l00 __attribute__((section(".sdata")));
 extern float g_fog_near_l00 __attribute__((section(".sdata")));
@@ -32,7 +32,7 @@ extern HudFloatParams g_view_params_l00;
 /* Restores the lighting and fog settings saved by visibomb_start_view; when full is set it also resets the view range. */
 void level_restore_lighting(Moby *object, int full)
 {
-    State *st = object->pvars;
+    LevelRestoreLightingState *st = object->pvars;
 
     g_underwater_l00 = 0;
     g_fog_near_l00 = st->f30;

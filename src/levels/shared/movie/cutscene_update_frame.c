@@ -24,17 +24,11 @@ extern RequestQueue g_request_queue_l00;
 extern float g_black_fade_l00 __attribute__((sda));
 extern PlayerStats g_player_stats __attribute__((sda));
 extern int g_loader_state_word __attribute__((sda)), g_current_map_index __attribute__((sda)), g_is_pal_video __attribute__((sda));
-extern void req_flush_queue(void *);
 extern void tutorial_probe_points_update(void);
 
-extern int cutscene_apply_camera_key(void);
-extern void level_setup_glow_effects(void *, int);
-extern void update_moby_pulsing_glow_effects(void *);
 extern void tutorial_scene_objects_update(void);
 
 extern ScenePlaybackState g_scene_playback_state_l00;
-extern int load_queue_level_data_chunk(int);
-
 
 /* Plays one frame of a cutscene: moves the actors along their paths, fades in, and ends it on time or when the player skips. */
 void cutscene_update_frame(void) {
@@ -59,7 +53,7 @@ void cutscene_update_frame(void) {
     tutorial_probe_points_update();
     moby_update_visible_objects();
     snd_run_callbacks();
-    hero_l00_update_frame_2();
+    hero_update_frame_2_l00();
     part_update_all();
     { int t; ++g_scene_playback_state_l00.tick; t = ++g_scene_playback_state_l00.frame; if (t < 18) {
         ApproachValue(&g_black_fade_l00, 0.0f, PER_SEC(10));

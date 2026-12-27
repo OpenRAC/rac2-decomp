@@ -7,7 +7,7 @@
 #include "game/render.h"
 #include "game/collision.h"
 #include "game/camera.h"
-/* hero_l00_update_frame_2_us2, the USA v2.00 copy of hero_l00_update_frame_2: the same update, with the pad's
+/* hero_update_frame_2_l00_us2, the USA v2.00 copy of hero_update_frame_2_l00: the same update, with the pad's
    held and pressed words masked while the player's 0x1E0 timer runs and restored on every exit. */
 
 #include "structs/hero.h"
@@ -15,18 +15,14 @@
 
 extern int g_current_game_mode_l00 MACRO_ADDR;
 
-extern void hero_l00_update_frame(void);
-extern void FindGrindRail(void);
-extern void hero_find_ledge_candidate(void);
-extern void hero_l00_update_move_decider_us2(void);
+extern void hero_update_move_decider_l00_us2(void);
 extern void hero_update_zapper_us2(void);
 extern void hero_play_collection_voice_line_us2(void);
 extern void hero_update_stat_trackers_us2(void);
 extern void hero_update_collection_progress_us2(void);
-extern void UpdateHeroBlinkAndItemTint(void);
 
 /* Per-frame hero update: advances the animation and input, runs the hero logic and every hero helper in order, and restores the pad state afterwards. */
-void hero_l00_update_frame_2_us2(void) {
+void hero_update_frame_2_l00_us2(void) {
     PadState *pad;
     int held;
     int pressed;
@@ -52,7 +48,7 @@ void hero_l00_update_frame_2_us2(void) {
     g_hero.glow_draw_queued = 0;
     g_hero.draw_queue_count = 0;
     if (g_hero.vehicle_mode != HERO_AS_RATCHET) {
-        hero_l00_update_frame();
+        hero_update_frame_l00();
         pad->held = held;
         pad->pressed = pressed;
         return;
@@ -63,7 +59,7 @@ void hero_l00_update_frame_2_us2(void) {
     hero_find_ledge_grab(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
     FindGrindRail();
     hero_find_ledge_candidate();
-    hero_l00_update_move_decider_us2();
+    hero_update_move_decider_l00_us2();
     if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE || g_current_game_mode_l00 == GAME_MODE_SPACE) {
         if (g_hero.hide_hero != 0)
             hero_set_objects_flag_bit();

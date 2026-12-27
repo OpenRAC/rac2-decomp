@@ -8,7 +8,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 /* UpdateThreeChildRiseController_pal, the PAL copy of UpdateThreeChildRiseController: the same C, where rename SpawnExplosion becomes SpawnExplosion_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename linked_moby_trigger_burst becomes linked_moby_trigger_burst_pal; scale g_break_child_duration / 2; wrap g_break_child_duration PAL_FRAMES({e}). */
 #include "pvars/three_child_rise.h"
 
@@ -32,20 +32,20 @@ void UpdateThreeChildRiseController_pal(Moby *self)
 {
     ThreeChildRiseVars *vars = self->pvars;
     s32 ready;
-    f32 push_vec[4] __attribute__((aligned(16)));
+    f32 temp[4] __attribute__((aligned(16)));
 
     switch (self->state) {
     case 0: {
-        u16 object_id;
+        u16 id;
         s32 packed;
 
         self->state = 1;
         vars->start_z = self->position[2];
-        object_id = (u16)self->uid;
-        if (g_level_l12_checkpoint.mobys.gone[(s16)object_id])
+        id = (u16)self->uid;
+        if (g_level_checkpoint_l12.mobys.gone[(s16)id])
             goto Destroy0;
-        packed = g_moby_nibble_table[((s16)object_id >> 1) + (g_current_map_index << 10)];
-        if (object_id & 1) {
+        packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
+        if (id & 1) {
             if ((packed >> 4) & 7)
                 goto Destroy0;
             return;
@@ -58,14 +58,14 @@ Destroy0:
         break;
     }
     case 1: {
-        s32 *links;
+        s32 *child_ids;
         s32 i;
 
         ready = 1;
-        links = (s32 *)vars;
+        child_ids = (s32 *)vars;
         for (i = 0; i < 3; i++) {
-            if (links[i] != -1) {
-                if (!linked_moby_is_finished(&g_moby_list_start_gp[links[i]]))
+            if (child_ids[i] != -1) {
+                if (!linked_moby_is_finished(&g_moby_list_start_gp[child_ids[i]]))
                     ready = 0;
             }
         }
@@ -74,16 +74,16 @@ Destroy0:
         break;
     }
     case 4: {
-        u8 *list_base = g_moby_pool_start_l12;
-        s32 *links;
+        u8 *base = g_moby_pool_start_l12;
+        s32 *child_ids;
         s32 i;
 
         vars->unk_0C += PAL_ACCEL(PER_SEC_SQ(5));
         self->position[2] += vars->unk_0C;
-        links = (s32 *)vars;
+        child_ids = (s32 *)vars;
         for (i = 0; i < 3; i++) {
-            if (links[i] != -1)
-                *(f32 *)((links[i] << 8) + (u32)list_base + 0x18) += vars->unk_0C;
+            if (child_ids[i] != -1)
+                *(f32 *)((child_ids[i] << 8) + (u32)base + 0x18) += vars->unk_0C;
         }
         if (vars->start_z + 8.0f < self->position[2])
             self->state = 5;
@@ -95,9 +95,9 @@ Destroy0:
         break;
 
     case 3: {
-        s32 *links;
+        s32 *child_ids;
         s32 i;
-        s32 *links2;
+        s32 *child_ids2;
         s32 j;
 
         if (fast_dec_word_timer(&vars->timer)) {
@@ -105,52 +105,52 @@ Destroy0:
                           1, 1, 0, 0, 2.0f, 20.0f);
             self->collision = 0;
             self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
-            FastVecSub(push_vec, self->position, g_hero.motion.pos);
-            vec_transform_and_set_height(self, push_vec, push_vec, 0, 0.0f);
-            vec_scale_to_length(push_vec, push_vec, 0.120000005f);
-            part_spawn_masked_debris_pal(self, 0xFFF, push_vec, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+            FastVecSub(temp, self->position, g_hero.motion.pos);
+            vec_transform_and_set_height(self, temp, temp, 0, 0.0f);
+            vec_scale_to_length(temp, temp, 0.120000005f);
+            part_spawn_masked_debris_pal(self, 0xFFF, temp, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
             moby_set_state(self, 5, -1);
-            links = (s32 *)vars;
+            child_ids = (s32 *)vars;
             for (i = 0; i < 3; i++) {
-                if (links[i] != -1) {
-                    g_moby_list_start_gp[links[i]].state = 4;
-                    linked_moby_trigger_burst_pal(&g_moby_pool_start_l12[links[i]]);
+                if (child_ids[i] != -1) {
+                    g_moby_list_start_gp[child_ids[i]].state = 4;
+                    linked_moby_trigger_burst_pal(&g_moby_pool_start_l12[child_ids[i]]);
                 }
             }
         }
         if (vars->timer == PAL_FRAMES(g_break_child_duration / 2)) {
-            links2 = (s32 *)vars;
+            child_ids2 = (s32 *)vars;
             for (j = 0; j < 3; j++) {
-                if (links2[j] != -1)
-                    g_moby_list_start_gp[links2[j]].state = 4;
+                if (child_ids2[j] != -1)
+                    g_moby_list_start_gp[child_ids2[j]].state = 4;
             }
         }
         break;
     }
     case 5: {
-        u8 *list_base;
+        u8 *base;
         Moby *child;
         u8 *counter;
-        u16 object_id;
-        s32 *links;
+        u16 id;
+        s32 *child_ids;
         s32 i;
 
-        links = (s32 *)vars;
+        child_ids = (s32 *)vars;
         for (i = 0; i < 3; i++) {
-            if (links[i] != -1) {
-                list_base = g_moby_list_start_gp;
-                child = (u8 *)((links[i] << 8) + (u32)list_base);
+            if (child_ids[i] != -1) {
+                base = g_moby_list_start_gp;
+                child = (u8 *)((child_ids[i] << 8) + (u32)base);
                 child->flags &= ~MOBY_IS_TARGET;
-                DeleteMoby(list_base + (links[i] << 8));
+                DeleteMoby(base + (child_ids[i] << 8));
             }
         }
-        object_id = (u16)self->uid;
-        if (object_id & 1) {
-            counter = &g_moby_nibble_table[((s16)object_id >> 1) + (g_current_map_index << 10)];
+        id = (u16)self->uid;
+        if (id & 1) {
+            counter = &g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
             if (((*counter >> 4) & 7) != 7)
                 *counter += 16;
         } else {
-            counter = &g_moby_nibble_table[((s16)object_id >> 1) + (g_current_map_index << 10)];
+            counter = &g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
             if ((*counter & 7) != 7)
                 *counter += 1;
         }

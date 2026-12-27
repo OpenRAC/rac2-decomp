@@ -22,7 +22,7 @@ extern s32 g_target_lock_disabled_l18 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 extern float fade_reduce_value_pal(float);
-extern s32 hero_l18_set_move_state_pal(s32, s32);
+extern s32 hero_set_move_state_l18_pal(s32, s32);
 extern void AdjustPlayerHealth_pal(s32);
 
 /* Handles the hero touching a hit object: checks if the touch counts, then pushes the hero and picks the reaction animation (PAL: other timings). */
@@ -74,15 +74,15 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
     }
     g_hero.damage_source_moby = entry->source;
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-        g_hero.hurt_moby = entry;
+        g_hero.last_impact = entry;
         g_hero.grind_hit = 1;
         return 0;
     }
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_target_lock_disabled_l18 == 0 && g_hero.state.current != HERO_STATE_STAND_STILL) {
-        HeroTimerVars *moby_vars = g_hero.moby->pvars;
-        moby_vars->time_left -= 0x96;
-        if (moby_vars->time_left < 0) {
-            moby_vars->time_left = 0;
+        HeroTimerVars *touched_vars = g_hero.moby->pvars;
+        touched_vars->time_left -= 0x96;
+        if (touched_vars->time_left < 0) {
+            touched_vars->time_left = 0;
         }
     }
     if (apply_push == 0) {
@@ -96,7 +96,7 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
             is_special = 1;
         }
     } else if (entry->source != 0) {
-        FastVecSub(&push_vec, (VecQuad *)g_hero.motion.pos, entry->source->position);
+        FastVecSub(&push_vec, g_hero.motion.pos, entry->source->position);
     } else {
         hero_build_relative_point(&push_vec, 0, -1.0f, 0.0f, 0.0f);
     }
@@ -104,18 +104,18 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
     case HERO_AS_RATCHET:
         hit_moby = g_hero.damage_source_moby;
         if (hit_moby != 0 && (hit_moby->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || hit_moby->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
-            hero_l18_set_move_state_pal(HERO_STATE_ELECTRIC_DEATH, 1);
+            hero_set_move_state_l18_pal(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
             && !(entry->flags & 8)) {
-            Impact *effect_slot = moby_get_hit(g_hero.moby, 1, 0);
+            Impact *hit_info = moby_get_hit(g_hero.moby, 1, 0);
 
-            if (effect_slot != 0) {
-                AdjustPlayerHealth_pal(FloatToInt(effect_slot->damage));
+            if (hit_info != 0) {
+                AdjustPlayerHealth_pal(FloatToInt(hit_info->damage));
             }
             if (g_hero.health.hp == 0) {
-                hero_l18_set_move_state_pal(HERO_STATE_HURT, 1);
+                hero_set_move_state_l18_pal(HERO_STATE_HURT, 1);
             }
             g_hero.invulnerable_frames = 0x40;
             if (g_hero.glow_quads_timer == 0) {
@@ -125,13 +125,13 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
             return 0;
         }
         if (g_hero.state.control_mode == HERO_MODE_WATER_SURFACE) {
-            hero_l18_set_move_state_pal(HERO_STATE_WATER_SURFACE_HURT, 1);
+            hero_set_move_state_l18_pal(HERO_STATE_WATER_SURFACE_HURT, 1);
         } else if (g_hero.state.control_mode == HERO_MODE_SWIM) {
-            hero_l18_set_move_state_pal(HERO_STATE_SWIM_HURT, 1);
+            hero_set_move_state_l18_pal(HERO_STATE_SWIM_HURT, 1);
         } else if (entry->flags & 8) {
-            hero_l18_set_move_state_pal(HERO_STATE_SURFACE_HURT, 1);
+            hero_set_move_state_l18_pal(HERO_STATE_SURFACE_HURT, 1);
         } else {
-            hero_l18_set_move_state_pal(HERO_STATE_HURT, 1);
+            hero_set_move_state_l18_pal(HERO_STATE_HURT, 1);
         }
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&push_vec);
@@ -143,19 +143,19 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
         }
         break;
     case HERO_AS_RECEIVER_BOT:
-        hero_l18_set_move_state_pal(HERO_STATE_RECEIVER_BOT_HURT, 1);
+        hero_set_move_state_l18_pal(HERO_STATE_RECEIVER_BOT_HURT, 1);
         hero_flatten_push_vector(&push_vec, is_special, PAL_SPEED(PER_SEC(5)), 0.060000002f);
         break;
     }
-    FastVecAdd((VecQuad *)g_hero.motion.velocity, (VecQuad *)g_hero.motion.velocity, &push_vec);
-    FastVecAdd((VecQuad *)g_hero.motion.displacement, (VecQuad *)g_hero.motion.displacement, &push_vec);
+    FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, &push_vec);
+    FastVecAdd(g_hero.motion.displacement, g_hero.motion.displacement, &push_vec);
     return 1;
 }
 
-/* hero_l18_update_speed_targets_pal, the PAL copy of hero_l18_update_speed_targets: the same C, where the step 0.02f becomes
+/* hero_update_speed_targets_l18_pal, the PAL copy of hero_update_speed_targets_l18: the same C, where the step 0.02f becomes
    0.024f and the last call takes 0.0288f, 0.432f and 0.08f. */
 /* Sets the hero's movement speed targets for the current state and eases the current speeds toward them (PAL: 50 Hz step). */
-void hero_l18_update_speed_targets_pal(void) {
+void hero_update_speed_targets_l18_pal(void) {
     int mode;
     int anim_state;
     float dist;
@@ -210,7 +210,7 @@ slow:
            is taken first and the runtime block is reached back from it. */
         u8 *channels = &g_hero.capsule_top;
         float step = PAL_SPEED(0.02f);
-        ApproachValue((float *)channels, g_hero.capsule_top_target, step);
+        ApproachValue(channels, g_hero.capsule_top_target, step);
         ApproachValue((float *)(channels + 4), g_hero.capsule_bottom_target, step);
         math_spring_float_to_goal(
             (float *)(channels + 0x14),

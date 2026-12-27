@@ -5,7 +5,7 @@
 extern void vec_lerp_exact(void *, void *, void *, float);
 extern void beam_draw_ribbon(void *, int, void *, int);
 
-extern void ref_L00_003A2258_00(void *, void *, void *, void *, void *, float);
+extern void vec_interpolate_cubic_any(void *, void *, void *, void *, void *, float);
 /* Draws a wavy beam between two points by building a jittery curve and drawing it as a ribbon. */
 void beam_draw_jittered_curve(char *object, char *pointA, char *pointB, char *curveData) {
     Vec4 points[11];
@@ -21,7 +21,7 @@ void beam_draw_jittered_curve(char *object, char *pointA, char *pointB, char *cu
         end.q = *endTangent;
         FastVecAdd(&start, &start, pointA);
         FastVecAdd(&end, &end, pointB);
-        ref_L00_003A2258_00(&points[i], pointA, pointB, &start, &end, t);
+        vec_interpolate_cubic_any(&points[i], pointA, pointB, &start, &end, t);
         jitter.f[3] = 0;
         jitter.f[0] = math_random_float_range(-1.0f, 1.0f);
         jitter.f[1] = math_random_float_range(-1.0f, 1.0f);

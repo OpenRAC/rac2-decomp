@@ -23,8 +23,8 @@ extern char g_water_vu_program[];
 extern unsigned short g_water_vu_data_size NOT_SDA;
 extern int g_debug_position_overlay_enabled NOT_SDA;
 extern unsigned long g_debug_overlay_pad_buttons NOT_SDA;
-extern float ref_0027BD70_03[];
-extern char g_debug_hero_position_format[], ref_0027BD70_05[];
+extern float g_camera[];
+extern char g_debug_hero_position_format[], g_debug_position_text_format[];
 extern int g_screen_height[] MACRO_ADDR;
 extern int g_underwater_tint_enabled NOT_SDA;
 extern unsigned char g_clear_color_r[] MACRO_ADDR, g_clear_color_g[] MACRO_ADDR;
@@ -36,38 +36,14 @@ extern float g_draw_frame_time_ratio[] MACRO_ADDR;
 extern char g_tfrag_patch_input[], g_shrub_render_data[];
 extern int g_occl_fallback_mode[] MACRO_ADDR;
 extern void SetupGifPaging(int);
-extern void append_dma_tag(int);
-extern void gfx_draw_screen_tint_step(void *);
 extern double __extendsfdf2(float);
 extern int sprintf(char *, char *, ...);
 extern void LightShrubs(void *);
-extern void UpdateOcclusion(void);
-extern void draw_sky(void);
-extern void DrawTfrag(void);
-extern void DrawTies(void);
-extern void gfx_run_early_draw_callbacks(void);
-extern void VU1_gsRegsNormal(void);
-extern void DrawShrubs(void);
-extern void gfx_run_late_draw_callbacks(void);
-extern void gfx_render_object_preview_to_texture(void);
-extern void gfx_run_world_draw_callbacks(void);
-extern void DrawLensFlare(void);
-extern void DrawLightQuads(void);
 extern void PartProc(void);
-extern void gfx_run_overlay_draw_callbacks(void);
-extern void DrawGlowSprites(void);
-extern void gfx_run_final_draw_callbacks(void);
 extern void hud_draw_reticle_and_markers_pal(void);
-extern void gfx_queue_first_strip_packet(void);
-extern void DrawLetterboxBars(void);
 extern void hud_update_record_handlers_pal(void);
 extern void DrawSubtitleBox_pal(void);
-extern void DrawSubtitles(void);
-extern void gfx_draw_screen_stripe_effect(void);
-extern void PatchTfragGifs(void);
 extern void LightTies(void);
-extern void PatchTieGifs(void);
-extern void patch_shrub_gifs(void);
 
 void RenderFrame_pal(void)
 {
@@ -165,10 +141,10 @@ void RenderFrame_pal(void)
             __extendsfdf2(g_hero.motion.pos[1]),
             __extendsfdf2(g_hero.motion.pos[2]));
         text_draw_medium(24, g_screen_height[0] - 54, 0x80F0F0F0L, text, -1);
-        sprintf(text, ref_0027BD70_05,
-            __extendsfdf2(ref_0027BD70_03[80]),
-            __extendsfdf2(ref_0027BD70_03[81]),
-            __extendsfdf2(ref_0027BD70_03[82]));
+        sprintf(text, g_debug_position_text_format,
+            __extendsfdf2(g_camera[80]),
+            __extendsfdf2(g_camera[81]),
+            __extendsfdf2(g_camera[82]));
         text_draw_medium(24, g_screen_height[0] - 40, 0x80F0F0F0L, text, -1);
     }
     DoGifPaging();

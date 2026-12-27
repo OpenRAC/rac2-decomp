@@ -37,8 +37,6 @@ extern int g_save_slot_cursor;
 extern char g_page_save_at_end[];
 extern char g_page_title_save[];
 extern char g_page_save[];
-extern void level_restart_keep_progress(int);
-extern void save_clear_slot_and_start(int, int);
 
 /* Handles the slot menu with a cancel button and confirmation screens: moves the cursor, starts a save into the chosen slot, and finishes or reports the result. */
 int save_slot_menu_update_with_confirm(SaveMenu *menu)

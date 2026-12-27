@@ -60,11 +60,11 @@ void moby_build_effect_packet(Moby *moby)
         qcopy(&pq[i], &sourceq[i]);
     }
 
-    *(u64 *)(packet + 0x78) = GetEffectTextureDescriptor(g_effect_packet_texture_id);
+    GS_VALUE(packet, 15) = GetEffectTextureDescriptor(g_effect_packet_texture_id);
     mode_bits = ((u64)g_effect_packet_mode_a << 2) | ((u64)g_effect_packet_mode_b << 6)
                | ((u64)0x8000 << 24);
-    *(u64 *)(packet + 0x88) = mode_bits;
-    *(u64 *)(packet + 0x80) = GS_TEX1_SMOOTH;
-    *(u64 *)(packet + 0x70) = 0;
+    GS_VALUE(packet, 17) = mode_bits;
+    GS_VALUE(packet, 16) = GS_TEX1_SMOOTH;
+    GS_VALUE(packet, 14) = 0;
     draw_world_quad(packet, packet + 0x90, 1);
 }

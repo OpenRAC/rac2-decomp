@@ -30,7 +30,7 @@ void group_entity_base_update_pal(Moby *moby)
 {
     SiberiusGroupEntityVars *vars = moby->pvars;
     VoicePoolRow *slot;
-    float accel, speed_limit;
+    float accel_step, speed_limit;
 
     if (moby->state == 0) {
         vars->info.look_range = FloatToInt(15.0f);
@@ -38,9 +38,9 @@ void group_entity_base_update_pal(Moby *moby)
         vars->reaction.state = 7;
         vars->info.morph = 1;
         vars->reaction.ignores_small = 1;
-        accel = g_group_entity_accel_step;
+        accel_step = g_group_entity_accel_step;
         speed_limit = g_group_entity_speed_limit;
-        accel *= PAL_ACCEL(PER_SEC_SQ(1));
+        accel_step *= PAL_ACCEL(PER_SEC_SQ(1));
         speed_limit *= PAL_SPEED(PER_SEC(1));
         vars->reaction.behavior = 3;
         vars->reaction.radius = 0.5f;
@@ -50,8 +50,8 @@ void group_entity_base_update_pal(Moby *moby)
         vars->reaction.big_hit = 1.0f;
         vars->move.radius = 0.45f;
         vars->move.clearance = 0;
-        vars->move.accel = accel;
-        vars->move.braking = accel;
+        vars->move.accel = accel_step;
+        vars->move.braking = accel_step;
         vars->move.max_speed = speed_limit;
         vars->move.flags |= 0x15;
         vars->info.aim_height = 0;
@@ -90,34 +90,34 @@ typedef struct {
     f32 home[4];
     u8 pad230[0x260 - 0x230];
     u8 *target;
-} Vars;
+} EntityMoveTrackedVars;
 extern f32 g_group_entity_accel_step __attribute__((sda));
 extern f32 g_group_entity_speed_limit __attribute__((sda));
 extern f32 g_tracked_height_offset __attribute__((sda));
 extern int moby_turn_toward_target_and_step_pal(void *, float *, float);
 
 /* Follow the camera height between the moby's home and the hero, never under the floor. */
-float entity_move_to_tracked_height_pal(Moby *moby, float *target_pos, float turn_rate)
+float entity_move_to_tracked_height_pal(Moby *moby, float *goal_pos, float turn_rate)
 {
-    f32 pos[4] __attribute__((aligned(16)));
-    Vars *vars = moby->pvars;
-    f32 lo, hi, height, ground_height;
+    f32 home_pos[4] __attribute__((aligned(16)));
+    EntityMoveTrackedVars *vars = moby->pvars;
+    f32 lo, hi, h, floor;
 
     if (vars->target != 0) {
-        matrix_mul_vec3(pos, vars->home, moby->rot_rows[0]);
-        FastVecAdd(pos, pos, vars->target + 0x10);
+        matrix_mul_vec3(home_pos, vars->home, moby->rot_rows[0]);
+        FastVecAdd(home_pos, home_pos, vars->target + 0x10);
     } else {
-        qcopy(pos, vars->home);
+        qcopy(home_pos, vars->home);
     }
-    lo = pos[2] - 2.0f;
+    lo = home_pos[2] - 2.0f;
     hi = lo + 5.0f;
-    height = g_hero.ground_point[2] + g_tracked_height_offset;
-    if (hi < height) height = hi;
-    else if (height < lo) height = lo;
-    ground_height = coll_probe_ground_height_below(moby->position, 0, 0.5f) + g_tracked_height_offset;
-    if (height < ground_height) height = ground_height;
-    math_approach_target_with_braking(vars->cam, height - moby->position[2], g_group_entity_accel_step * PAL_ACCEL(PER_SEC_SQ(1)), g_group_entity_accel_step * PAL_ACCEL(PER_SEC_SQ(1)),
+    h = g_hero.ground_point[2] + g_tracked_height_offset;
+    if (hi < h) h = hi;
+    else if (h < lo) h = lo;
+    floor = coll_probe_ground_height_below(moby->position, 0, 0.5f) + g_tracked_height_offset;
+    if (h < floor) h = floor;
+    math_approach_target_with_braking(vars->cam, h - moby->position[2], g_group_entity_accel_step * PAL_ACCEL(PER_SEC_SQ(1)), g_group_entity_accel_step * PAL_ACCEL(PER_SEC_SQ(1)),
                   g_group_entity_speed_limit * PAL_SPEED(PER_SEC(1)));
-    moby_turn_toward_target_and_step_pal(moby, target_pos, turn_rate);
+    moby_turn_toward_target_and_step_pal(moby, goal_pos, turn_rate);
     return vars->f1EC;
 }

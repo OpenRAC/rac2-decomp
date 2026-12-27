@@ -3,7 +3,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
-/* rising_l20_platform_update: mode 0 records the start position, mode 1 waits for a trigger,
+/* rising_platform_update_l20: mode 0 records the start position, mode 1 waits for a trigger,
  * mode 2 moves z up by state[0x80] over state[0x84] updates, then mode 3.  An object
  * already triggered in mode 0 goes straight to the end position.  The trigger is flag
  * 0x80 of the object's entry (byte 0xB0) in the current level's row of g_moby_group_flags, or
@@ -21,7 +21,7 @@ extern u8 g_moby_group_flags[][16] __attribute__((nosda));
 
 
 /* Update handler for moby class 4739: lifts the object upward when it is triggered, then holds it at the top. */
-void rising_l20_platform_update(Moby *moby) {
+void rising_platform_update_l20(Moby *moby) {
     YeedilRisingPlatformVars *state = moby->pvars;
     VecQuad old_pos, old_rot, move_delta;
 

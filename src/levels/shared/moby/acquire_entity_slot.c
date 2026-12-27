@@ -3,19 +3,19 @@
 
 /* The two slots the level's resident records live in, and the counter that
    says which of them is the current one. */
-typedef struct Slot {
-    void (*callback)(struct Slot *);
+typedef struct AcquireEntitySlotSlot2 {
+    void (*callback)(struct AcquireEntitySlotSlot2 *);
     int id;
     char pad[0xA430 - 8];
-} Slot;
+} AcquireEntitySlotSlot2;
 
-extern Slot g_effect_record_table_2_l00[];
+extern AcquireEntitySlotSlot2 g_effect_record_table_2_l00[];
 extern int g_double_buffer_index[] __attribute__((sda));
 
 /* Finds or frees one of the two slots for this entity and returns its number; tells the caller if the slot was already its own. */
-int AcquireEntitySlot(Moby *entity, void (*callback)(Slot *), int *out) {
+int AcquireEntitySlot(Moby *entity, void (*callback)(AcquireEntitySlotSlot2 *), int *out) {
     int tries, g, id, last;
-    Slot *rec;
+    AcquireEntitySlotSlot2 *rec;
 
     for (tries = 0; tries < 2; tries++) {
         g = g_double_buffer_index[0];

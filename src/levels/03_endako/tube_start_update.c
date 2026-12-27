@@ -79,7 +79,7 @@ void tube_start_update(Moby *actor)
         g_hero.item_select_blocked=1;
         if (hero_get_target_state_kind()==2) {
             moby_set_state(actor,3,-1);
-            hero_l03_set_move_state(HERO_STATE_STAND_STILL,1);
+            hero_set_move_state_l03(HERO_STATE_STAND_STILL,1);
         } else {
             timer = actor->state_time;
             oldTimer = timer++;

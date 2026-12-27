@@ -22,12 +22,12 @@ along a curve and gets ready; then it is back in state 1.
 | Class | Update | What it is | Placed |
 |---|---|---|---|
 | 3262 | [`hrugis_beam_update`](../../../src/levels/10_hrugis_cloud/hrugis_beam_update.c) | Update of the beam moby. It starts up, then each frame it follows a joint of its target moby, slowly turns around its own axis and draws the beam. | 16 |
-| 3950 | [`trigger_l10_zone_update`](../../../src/levels/10_hrugis_cloud/trigger_zone_update.c) | Update of a trigger moby that waits for the player to step into it. It then checks the conditions, plays the short sequence and gives the player the item, then removes itself. | 2 |
+| 3950 | [`trigger_zone_update_l10`](../../../src/levels/10_hrugis_cloud/trigger_zone_update.c) | Update of a trigger moby that waits for the player to step into it. It then checks the conditions, plays the short sequence and gives the player the item, then removes itself. | 2 |
 | 3973 | [`hrugis_boss_update`](../../../src/levels/10_hrugis_cloud/hrugis_boss_update.c) | Update of the Hrugis boss moby. It floats and bobs, carries two objects and throws out smoke. When it is hit it drops them and sends a child flying along a curve at the player, then waits for it to land. | 6 |
 | 3974 | [`hanging_object_update`](../../../src/levels/10_hrugis_cloud/hrugis_get_boss_difficulty.c) | Update of a hanging object carried by the boss. It copies the position of its parent and aims its joints at the target when the boss is active. | made by code |
 | 3981 | [`cloud_puff_update`](../../../src/levels/10_hrugis_cloud/hrugis_get_boss_difficulty.c) | Update step of the cloud object: the state byte at +0x20 picks the step (0 re-arms the object and queues its effect, 1 spawns it), and the object's own record in the shared table g_sound_state is then looked up before its effect of kind 0xF8D is created. | 8 |
 | 3982 | [`mission_target_ship_update`](../../../src/levels/10_hrugis_cloud/mission_target_ship_update.c) | Per-frame update of the class 3982 ship: on the first frame it starts up, afterwards it plays its hit reaction, keeps its sound effect alive and leaves trail marks. | 30 |
-| 4362 | [`pulsing_l10_light_update`](../../../src/levels/10_hrugis_cloud/hrugis_get_boss_difficulty.c) | Update of the pulsing light: sets it up once loading is ready, then pulses its color between dim grey and white. Probably hidden on level 10 while level_get_pending_value returns 2. | 32 |
+| 4362 | [`pulsing_light_update_l10`](../../../src/levels/10_hrugis_cloud/hrugis_get_boss_difficulty.c) | Update of the pulsing light: sets it up once loading is ready, then pulses its color between dim grey and white. Probably hidden on level 10 while level_get_pending_value returns 2. | 32 |
 | 4437 | [`UpdateHrugisController`](../../../src/levels/10_hrugis_cloud/update_hrugis_controller.c) | Update of the Hrugis mission controller. State 0 sets up the mission state, its callbacks and the controller's timers, finds the first record of g_ship_items_l10 with both fields set and loads the saved completion counts. | 1 |
 | 4537 | [`cloud_sparkle_field_update`](../../../src/levels/10_hrugis_cloud/cloud_sparkle_field_update.c) | Two-state update. | 1 |
 | 4552 | [`cloud_body_update`](../../../src/levels/10_hrugis_cloud/cloud_check_object_blocked.c) | Two-state update of a cloud body with a kind-0x11CD partner. | 2 |
@@ -39,7 +39,7 @@ along a curve and gets ready; then it is back in state 1.
 | Class | Update | What it is | Placed |
 |---|---|---|---|
 | 3970 | [`moby_follow_point_route`](../../../src/levels/shared/moby/moby_follow_point_route.c) | Moves the object along a route of points each frame and restarts it from the route start when it is new. | 1 |
-| 3987 | [`flying_l10_enemy_update`](../../../src/levels/shared/enemies/flying_enemy_update_2.c) | Update for moby class 3987, a flying enemy. It attacks, picks a live target and keeps its sound going. | 20 |
+| 3987 | [`flying_enemy_update_l10`](../../../src/levels/shared/enemies/flying_enemy_update_2.c) | Update for moby class 3987, a flying enemy. It attacks, picks a live target and keeps its sound going. | 20 |
 | 4031 | [`equipment_holder_update`](../../../src/levels/shared/gameplay/objects/equipment_holder_update.c) | Updates the equipment holder object (moby class 4031). | 1 |
 
 ## Other files

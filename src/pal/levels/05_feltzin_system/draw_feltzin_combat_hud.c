@@ -24,7 +24,7 @@
    case 1's identical second-draw tails reach jump2 with equal RTL and are cross-jumped into one;
    retail keeps them apart. */
 
-typedef struct { u8 bytes[16]; } Block;
+typedef struct { u8 bytes[16]; } FeltzinCombatHudBlock;
 
 typedef struct {
     u8 pad00[0x34];
@@ -58,7 +58,7 @@ extern s32 g_feltzin_timer MACRO_ADDR;
 extern FeltzinChallengeState g_level_challenge_state_l05;
 extern f32 g_hud_marker_x, g_hud_marker_y;
 extern char g_str_feltzin_label_count[], g_str_feltzin_label_time[], g_str_feltzin_slot_value[];
-extern Block g_feltzin_color_block_a, g_feltzin_color_block_b, g_feltzin_color_block_c;
+extern FeltzinCombatHudBlock g_feltzin_color_block_a, g_feltzin_color_block_b, g_feltzin_color_block_c;
 extern ShipItem g_ship_items_l05[];
 
 extern void hud_draw_feltzin_mission_sprites(s32, s32, s32, s32);
@@ -97,7 +97,7 @@ s32 draw_feltzin_combat_hud_pal(void) {
     char text[128];
     char *label;
     u32 colors[2], colors2[2];
-    Block block_a, block_b, block_c;
+    FeltzinCombatHudBlock block_a, block_b, block_c;
     s32 minutes, seconds, hundredths, slot_index, new_index, color, text_x;
     HudBlinkVars *data = *(HudBlinkVars **)(g_feltzin_controller_moby + 0x68);
     f32 x, y, ratio, bar_end, base, end, fill, tween_color;

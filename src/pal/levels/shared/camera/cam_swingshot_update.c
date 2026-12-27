@@ -28,18 +28,18 @@ void cam_swingshot_update_pal(char *moby)
  char *cfg=&vars->distance;
  TargetCameraFollow *part=&vars->follow;
  char *angle=&vars->yaw;
- Moby *swing_moby;
- Moby *best;
- Moby *candidate;
+ Moby *swing;
+ Moby *best_node;
+ Moby *node;
  char *turn;
- float height,dist,v,score,closest;
+ float height,dist,aim_dot,score,closest;
  short *list;
  if(g_hero.swing_target_moby && g_hero.state.current==HERO_STATE_GRAPPLE_SWING) {
-  float v=g_hero.swing_target_moby->position[2]-g_hero.motion.pos[2];
-  if(v>g_hero.swing_rest_length) v=g_hero.swing_rest_length;
-  else if(v<0.0f) v=0.0f;
-  v/=g_hero.swing_rest_length;
-  height=v+3.65f; dist=v+v;
+  float aim_dot=g_hero.swing_target_moby->position[2]-g_hero.motion.pos[2];
+  if(aim_dot>g_hero.swing_rest_length) aim_dot=g_hero.swing_rest_length;
+  else if(aim_dot<0.0f) aim_dot=0.0f;
+  aim_dot/=g_hero.swing_rest_length;
+  height=aim_dot+3.65f; dist=aim_dot+aim_dot;
  } else {height=4.64f;dist=2.0f;}
  ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0xA0,height,PAL_SPEED(PER_SEC(8)));
  ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0xB0,dist,PAL_SPEED(PER_SEC(4)));
@@ -48,22 +48,22 @@ void cam_swingshot_update_pal(char *moby)
   if((g_current_map_index!=LEVEL_ARANOS_PRISON && g_current_map_index!=LEVEL_SIBERIUS && g_current_map_index!=LEVEL_DOBBO) || (g_hero.swing_target_moby && g_hero.swing_target_moby->group==255)) {
    *(float *)angle=math_step_spring_damper_stored(*(float *)angle,g_hero.motion.rot[2],angle+4,0.00125f,0.175f,0.0f);
   } else {
-   turn=angle+4; best=0; closest=1000.0f;
-   swing_moby=g_hero.swing_target_moby;
-   list=g_moby_group_lists_l00[swing_moby->group];
+   turn=angle+4; best_node=0; closest=1000.0f;
+   swing=g_hero.swing_target_moby;
+   list=g_moby_group_lists_l00[swing->group];
    if(list) do {
-    candidate=&g_moby_pool_start_l00[*list&0x7FFF];
-    if(candidate!=swing_moby && (candidate->oclass==MOBY_CLASS_SWINGSHOT_NODE_2 || candidate->oclass==MOBY_CLASS_SWINGSHOT_NODE)) {
-     FastVecSub(diff,candidate->position,swing_moby->position);
+    node=&g_moby_pool_start_l00[*list&0x7FFF];
+    if(node!=swing && (node->oclass==MOBY_CLASS_SWINGSHOT_NODE_2 || node->oclass==MOBY_CLASS_SWINGSHOT_NODE)) {
+     FastVecSub(diff,node->position,swing->position);
      vec_scale_to_length(unit,diff,1.0f);
      axis[0]=FastCos(g_hero.motion.rot[2]);
      axis[1]=FastSin(g_hero.motion.rot[2]);axis[2]=0.0f;
-     v=FastVecDot(unit,axis);
-     if(v>0.0f) {score=FastVecLength(diff)-v*10.0f;if(score<closest){best=candidate;closest=score;}}
+     aim_dot=FastVecDot(unit,axis);
+     if(aim_dot>0.0f) {score=FastVecLength(diff)-aim_dot*10.0f;if(score<closest){best_node=node;closest=score;}}
     }
    } while(*list++>=0);
-   if(best) {
-    FastVecSub(diff,best->position,swing_moby->position);
+   if(best_node) {
+    FastVecSub(diff,best_node->position,swing->position);
     *(float *)angle=math_step_spring_damper_stored(*(float *)angle,fast_arc_tan(*(float *)diff,*(float *)(diff+4)),turn,0.00125f,0.175f,0.0f);
    } else if(part->use_hero_moby_yaw==1)
     *(float *)angle=math_step_spring_damper_stored(*(float *)angle,part->hero_moby->rot[2],turn,0.00125f,0.175f,0.0f);

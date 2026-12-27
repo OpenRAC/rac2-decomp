@@ -1,5 +1,5 @@
 /*
- * target_l02_follower_update_pal, the PAL copy of target_l00_follower_update: the same C at 50 Hz (rates scaled by 6/5), with a
+ * target_follower_update_l02_pal, the PAL copy of target_follower_update_l00: the same C at 50 Hz (rates scaled by 6/5), with a
  * saved Z at 0x1FB4 passed to moby_bob where USA v1.01 passes -1.0f, and 7 for 8 in BuildObjectAttachmentTransforms's call.
  */
 #include "common.h"
@@ -11,9 +11,10 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
 #include "globals/follower_color_vec.h"
 
-typedef struct State {
+typedef struct TargetFollowerState {
     f32 home[4];        /* 0x00 */
     s32 group;          /* 0x10 */
     s32 group_b;        /* 0x14 */
@@ -37,7 +38,7 @@ typedef struct State {
     u8 track[0x1FB0 - 0x70];    /* 0x70 */
     u8 *target;         /* 0x1FB0 */
     f32 base_z;         /* 0x1FB4 */
-} State;
+} TargetFollowerState;
 
 extern LevelChunks g_level_chunks_l00 __attribute__((nosda));
 extern s32 g_current_map_index[] __attribute__((sda));
@@ -55,13 +56,12 @@ extern s32 g_follower_scatter_params_b[2] __attribute__((sda));
 extern void level_set_record_payload_by_key(void *, int, int, void *);
 extern void ScatterObjectPieces_pal(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
 extern void part_spawn_bolt_pickups_pal(void *, s32, s32, s32, s32, s32, float);
-extern void part_spawn_random_spark_rays(char *, char *, float, float);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
 /* A target follower that waits for its tutorial point, then bursts into pieces, bolts and sparks and removes its group of tie objects; before that it spins and follows its parent (PAL: 50 Hz rates). */
-void target_l02_follower_update_pal(Moby *self)
+void target_follower_update_l02_pal(Moby *self)
 {
-    State *vars = self->pvars;
+    TargetFollowerState *vars = self->pvars;
     FollowerColorVec cols[2];
     FollowerColorVec here;
     u16 *turn_ref;

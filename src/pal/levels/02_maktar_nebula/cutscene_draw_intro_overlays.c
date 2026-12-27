@@ -28,8 +28,8 @@ extern char g_intro_overlay_quad[8] __attribute__((sda));
    div.s, which has no label in front of it, stays unpadded. */
 void cutscene_draw_intro_overlays_pal(void *unused) {
     IntroFrameTable frame_table;
-    int entry, fade_frames, alpha, overlay_id, old_overlay_id, extra;
-    float frac;
+    int table_index, fade_frame, alpha, overlay_id, fade_out_id, extra;
+    float fade_fraction;
 
     if (g_current_map_index == LEVEL_MAKTAR_NEBULA) {
         int first_end = 0x102, second_end = 0x13D, third_end = 0x14D;
@@ -37,24 +37,24 @@ void cutscene_draw_intro_overlays_pal(void *unused) {
         frame_table = g_intro_frame_table;
         if (g_scene_playback_state_l02.frame >= 0xDE) {
             if (g_scene_playback_state_l02.frame < 0xE8) {
-                entry = g_scene_playback_state_l02.frame - 0xDE;
-                if (entry < 10)
-                    g_white_fade_l02 = frame_table.values[entry];
+                table_index = g_scene_playback_state_l02.frame - 0xDE;
+                if (table_index < 10)
+                    g_white_fade_l02 = frame_table.values[table_index];
             }
         }
         overlay_id = -1;
-        old_overlay_id = -1;
+        fade_out_id = -1;
         alpha = 0x80;
         extra = 0;
         if (g_scene_playback_state_l02.frame > 0 && g_scene_playback_state_l02.frame <= first_end) {
-            fade_frames = g_scene_playback_state_l02.frame - 0xE1;
+            fade_frame = g_scene_playback_state_l02.frame - 0xE1;
             overlay_id = 0x46;
-            if (fade_frames > 0) {
+            if (fade_frame > 0) {
                 overlay_id = 0x47;
-                frac = IntToFloat(fade_frames);
-                frac = frac / IntToFloat(0x21);
-                old_overlay_id = 0x46;
-                alpha = FloatToInt(frac * 127.0f);
+                fade_fraction = IntToFloat(fade_frame);
+                fade_fraction = fade_fraction / IntToFloat(0x21);
+                fade_out_id = 0x46;
+                alpha = FloatToInt(fade_fraction * 127.0f);
             }
         } else if (g_scene_playback_state_l02.frame > first_end && g_scene_playback_state_l02.frame <= second_end) {
             overlay_id = 0x47;
@@ -62,22 +62,22 @@ void cutscene_draw_intro_overlays_pal(void *unused) {
             extra = math_random_int_range(0, 3);
             overlay_id = 0x49;
         } else if (g_scene_playback_state_l02.frame > third_end && g_scene_playback_state_l02.frame < 0x16C) {
-            fade_frames = g_scene_playback_state_l02.frame - 0x15C;
+            fade_frame = g_scene_playback_state_l02.frame - 0x15C;
             overlay_id = 0x48;
-            if (fade_frames > 0) {
-                frac = IntToFloat(fade_frames);
-                frac = frac / IntToFloat(0xC);
-                alpha = 0x7F - FloatToInt(frac * 127.0f);
+            if (fade_frame > 0) {
+                fade_fraction = IntToFloat(fade_frame);
+                fade_fraction = fade_fraction / IntToFloat(0xC);
+                alpha = 0x7F - FloatToInt(fade_fraction * 127.0f);
             }
             if (alpha < 0)
                 alpha = 0;
         }
         if (overlay_id != -1) {
-            if (old_overlay_id == -1 || overlay_id == old_overlay_id) {
+            if (fade_out_id == -1 || overlay_id == fade_out_id) {
                 DrawQuadWithRotatedUVs(g_intro_overlay_quad, overlay_id, 0, (alpha << 24) | 0x808080, extra);
             } else {
                 DrawQuadWithRotatedUVs(g_intro_overlay_quad, overlay_id, 0, (alpha << 24) | 0x808080, extra);
-                DrawQuadWithRotatedUVs(g_intro_overlay_quad, old_overlay_id, 0, ((0x7F - alpha) << 24) | 0x808080, extra);
+                DrawQuadWithRotatedUVs(g_intro_overlay_quad, fade_out_id, 0, ((0x7F - alpha) << 24) | 0x808080, extra);
             }
         }
     }

@@ -16,24 +16,24 @@ typedef struct {
     f32 f_c;
     VecQuad v10;
 } ObjectView;
-extern int *g_part_tex_glow_effect_table;
+extern u8 *g_part_tex_glow_effect_table;
 
 /* Allocates the 0x46 record, copies the caller's sixteen-byte block into it and
    fills its flag bytes, its tag word and its two level-derived fields. */
-ObjectView *part_spawn_glow_effect_pal(char *src1, int index, f32 value)
+ObjectView *part_spawn_glow_effect_pal(char *src1, int index, f32 angle)
 {
-    Particle *o = part_alloc(0x46);
+    Particle *particle = part_alloc(PARTICLE_STEP_FADE_TIMER);
 
-    if (o != 0) {
-        *(VecQuad *)o->position = *(VecQuad *)src1;
-        o->color = 0x5A404040;
-        o->draw_range = FloatToInt(1.0f) + 0x20;
-        o->blend = 0x44;
-        o->shape = 1;
-        o->texture = *((unsigned char *)g_part_tex_glow_effect_table + index);
-        o->spin = FloatToInt(value * 40.743664f) - 0x20;
-        o->size = 105000.0f;
-        o->timer = 0x64;
+    if (particle != 0) {
+        *(VecQuad *)particle->position = *(VecQuad *)src1;
+        particle->color = 0x5A404040;
+        particle->draw_range = FloatToInt(1.0f) + 0x20;
+        particle->blend = 0x44;
+        particle->shape = 1;
+        particle->texture = *((unsigned char *)g_part_tex_glow_effect_table + index);
+        particle->spin = FloatToInt(angle * 40.743664f) - 0x20;
+        particle->size = 105000.0f;
+        particle->timer = 0x64;
     }
-    return (ObjectView *)o;
+    return particle;
 }

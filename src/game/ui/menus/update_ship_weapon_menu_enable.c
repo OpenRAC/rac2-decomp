@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "game/render.h"
+#include "game/ui.h"
 
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_ship_weapon_menu_enabled __attribute__((sda));
@@ -8,9 +9,6 @@ extern char g_ship_weapon_menu_list __attribute__((sda));
 extern char g_ship_weapon_menu_circle __attribute__((sda));
 extern char g_ship_weapon_menu_items[];
 extern void menu_clear_level_choice(void), refresh_ship_weapon_menu_items(void);
-extern void menu_set_field_144(void *, int);
-extern void circle_menu_init_entries(void *,void *,void *);
-extern void circle_menu_set_radius(void *,float);
 extern void circle_menu_set_selection(void *,int);
 /* Switches the ship's weapon wheel on or off when the setting changes, and builds its list when it turns on. */
 void update_ship_weapon_menu_enable(void) {

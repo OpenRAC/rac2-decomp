@@ -10,20 +10,20 @@
 
 
 /* Scatters sparks at random points inside the given shapes (PAL: 50 Hz timings). */
-void part_spawn_sparks_around_moby_pal(void *owner, char *offset, void *filter)
+void part_spawn_sparks_around_moby_pal(void *moby, char *offset, void *shape_mask)
 {
     float vectors[20][4];
     float position[4];
     int i;
-    int result;
+    int point_count;
     int first;
-    float angle;
-    result = coll_scatter_points_in_shapes(owner, 20, vectors, filter, 14.0f);
-    if (result == 0)
+    float yaw;
+    point_count = coll_scatter_points_in_shapes(moby, 20, vectors, shape_mask, 14.0f);
+    if (point_count == 0)
         return;
-    for (i = 0; i < result; i++) {
-        angle = math_random_angle();
-        vec_build_spherical_offset(position, PAL_SPEED(PER_SEC(1.8f)), angle, math_random_angle());
+    for (i = 0; i < point_count; i++) {
+        yaw = math_random_angle();
+        vec_build_spherical_offset(position, PAL_SPEED(PER_SEC(1.8f)), yaw, math_random_angle());
         FastVecAdd(position, position, offset);
         position[2] += PAL_SPEED(PER_SEC(0.9f));
         first = PAL_FRAMES(math_random_int_range(20, 35));

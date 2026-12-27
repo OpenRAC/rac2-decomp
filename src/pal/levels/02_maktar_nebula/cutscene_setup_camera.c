@@ -8,7 +8,7 @@
 
 
 extern char g_cutscene_camera_position[8] __attribute__((sda));
-extern char g_cutscene_l02_camera_rotation[8] __attribute__((sda));
+extern char g_cutscene_camera_rotation_l02[8] __attribute__((sda));
 extern char g_cutscene_camera_pose_start[8] __attribute__((sda));
 extern char g_cutscene_camera_pose_end[8] __attribute__((sda));
 extern int g_cutscene_camera_mode_arg __attribute__((sda));
@@ -22,5 +22,5 @@ void cutscene_setup_camera_pal(char *moby) {
     SetCamera5Pose(g_cutscene_camera_pose_start, g_cutscene_camera_pose_end, 1, 0, 0);
     SetCamera5Mode(2, PAL_FRAMES(g_cutscene_camera_mode_arg));
     object_copy_vector_to_selected(g_cutscene_camera_position);
-    cam_set_state_rotation(g_cutscene_l02_camera_rotation);
+    cam_set_state_rotation(g_cutscene_camera_rotation_l02);
 }

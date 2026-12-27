@@ -27,7 +27,7 @@
 
 extern s32 g_screen_offset_x;
 extern s32 g_screen_offset_y;
-extern s32 g_hud_sprite_color_word;
+extern s32 g_hud_z;
 extern s8 *volatile g_dma_packet_cursor;
 
 /* Draws a picture on the screen, turned by an angle around its centre. */
@@ -76,23 +76,23 @@ void DrawRotatedSprite(s32 tex_width, s32 tex_height, s64 texture_word, f32 cent
     old_cursor = g_dma_packet_cursor;
     packet = old_cursor + 0x10;
     g_dma_packet_cursor = packet;
-    (*(s64 *)((s8 *)old_cursor + 0x10)) = giftag;
-    (*(s64 *)((s8 *)packet + 0x10)) = texture_word;
-    (*(s64 *)((s8 *)packet + 0x28)) = u_max;
-    (*(s64 *)((s8 *)packet + 8)) = register_list;
-    (*(s64 *)((s8 *)packet + 0x18)) = prim;
-    (*(s64 *)((s8 *)packet + 0x20)) = rgba;
-    corner1_xyz = ((s64)((s32)*(f32 *)(points + 0x30) + g_screen_offset_x - 8)) | ((s64)((s32)*(f32 *)(points + 0x34) + g_screen_offset_y - 8) << 16) | ((s64)g_hud_sprite_color_word << 32);
-    (*(s64 *)((s8 *)packet + 0x38)) = uv_far;
-    (*(s64 *)((s8 *)packet + 0x30)) = corner1_xyz;
-    corner2_xyz = ((s64)((s32)*(f32 *)(points + 0x40) + g_screen_offset_x - 8)) | ((s64)((s32)*(f32 *)(points + 0x44) + g_screen_offset_y - 8) << 16) | ((s64)g_hud_sprite_color_word << 32);
-    (*(s64 *)((s8 *)packet + 0x48)) = 0;
-    (*(s64 *)((s8 *)packet + 0x40)) = corner2_xyz;
-    corner3_xyz = ((s64)((s32)*(f32 *)(points + 0x50) + g_screen_offset_x - 8)) | ((s64)((s32)*(f32 *)(points + 0x54) + g_screen_offset_y - 8) << 16) | ((s64)g_hud_sprite_color_word << 32);
-    (*(s64 *)((s8 *)packet + 0x50)) = corner3_xyz;
-    (*(s64 *)((s8 *)packet + 0x58)) = v_max;
-    corner4_xyz = ((s64)((s32)*(f32 *)(points + 0x60) + g_screen_offset_x - 8)) | ((s64)((s32)*(f32 *)(points + 0x64) + g_screen_offset_y - 8) << 16) | ((s64)g_hud_sprite_color_word << 32);
-    (*(s64 *)((s8 *)packet + 0x68)) = 0;
-    (*(s64 *)((s8 *)packet + 0x60)) = corner4_xyz;
+    GS_VALUE(old_cursor, 2) = giftag;
+    GS_VALUE(packet, 2) = texture_word;
+    GS_VALUE(packet, 5) = u_max;
+    GS_VALUE(packet, 1) = register_list;
+    GS_VALUE(packet, 3) = prim;
+    GS_VALUE(packet, 4) = rgba;
+    corner1_xyz = ((s64)((s32)*(f32 *)(points + 0x30) + g_screen_offset_x - 8)) | ((s64)((s32)*(f32 *)(points + 0x34) + g_screen_offset_y - 8) << 16) | ((s64)g_hud_z << 32);
+    GS_VALUE(packet, 7) = uv_far;
+    GS_VALUE(packet, 6) = corner1_xyz;
+    corner2_xyz = ((s64)((s32)*(f32 *)(points + 0x40) + g_screen_offset_x - 8)) | ((s64)((s32)*(f32 *)(points + 0x44) + g_screen_offset_y - 8) << 16) | ((s64)g_hud_z << 32);
+    GS_VALUE(packet, 9) = 0;
+    GS_VALUE(packet, 8) = corner2_xyz;
+    corner3_xyz = ((s64)((s32)*(f32 *)(points + 0x50) + g_screen_offset_x - 8)) | ((s64)((s32)*(f32 *)(points + 0x54) + g_screen_offset_y - 8) << 16) | ((s64)g_hud_z << 32);
+    GS_VALUE(packet, 10) = corner3_xyz;
+    GS_VALUE(packet, 11) = v_max;
+    corner4_xyz = ((s64)((s32)*(f32 *)(points + 0x60) + g_screen_offset_x - 8)) | ((s64)((s32)*(f32 *)(points + 0x64) + g_screen_offset_y - 8) << 16) | ((s64)g_hud_z << 32);
+    GS_VALUE(packet, 13) = 0;
+    GS_VALUE(packet, 12) = corner4_xyz;
     g_dma_packet_cursor = (s8 *)g_dma_packet_cursor + 0x70;
 }

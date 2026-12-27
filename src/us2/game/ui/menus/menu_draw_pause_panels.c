@@ -20,6 +20,7 @@
  */
 #include "structs/menu.h"
 #include "structs/pad.h"
+#include "game/text.h"
 
 typedef struct PanelCBC58 PanelCBC58;
 struct PanelCBC58 {
@@ -44,14 +45,11 @@ extern char g_page_level_select[], g_page_empty[], g_page_map_missions[], g_page
 extern PanelCBC58 g_pause_panel;
 extern char g_str_pause_debug_a[], g_str_pause_debug_b[];
 extern void (*g_pause_panels_draw_hook)(void) __attribute__((nosda));
-extern void gfx_upload_image_to_gs_packets(void *, int, int);
 extern void SetupGifPaging(int);
 extern void resident_menus_draw_us2(void), mission_screen_draw_parts_call_us2(void), list_screen_draw_call_us2(void);
 extern void STUB_printf(void *);
 extern int menu_set_clip_rect(PanelCBC58 *), menu_faded_picture_draw(PanelCBC58 *);
 extern int menu_list_draw_us2(PanelCBC58 *), menu_picture_draw_us2(PanelCBC58 *);
-extern void gfx_setup_screen_copy_draw_state(int,int,int,float);
-extern void gfx_draw_screen_rect_with_depth(int,int,int,int,long,int,int);
 extern void gfx_refresh_engine_and_view_us2(void);
 
 /* Draws all the panels of the pause menu and fades the screen. */
@@ -97,9 +95,9 @@ void menu_draw_pause_panels_us2(int mode)
     for (j=0;j<14;j++) {
         MenuSystem *st = &g_menu_system;
         if (g_pause_panel_enabled_flags[j]) {
-            PauseMenuPage *pg = (PauseMenuPage *)st->current;
+            MenuPage *pg = st->current;
             if (panels && panels[j]) {
-                panels[j]->x = pg->bounds[j].x - pg->bounds[j].width/2;
+                panels[j]->x = pg->places[j].x - pg->places[j].width/2;
                 panels[j]->y = ((PauseMenuPage *)st->current)->bounds[j].y - ((PauseMenuPage *)st->current)->bounds[j].height/2;
                 panels[j]->width = ((PauseMenuPage *)st->current)->bounds[j].width;
                 panels[j]->height = ((PauseMenuPage *)st->current)->bounds[j].height;

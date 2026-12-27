@@ -8,7 +8,7 @@
 #include "pvars/leader.h"
 #include "structs/moby.h"
 extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
-extern void part_l18_spawn_exhaust_pal(void *, void *);
+extern void part_spawn_exhaust_l18_pal(void *, void *);
 extern void gfx_draw_beams_both_tables(void *);
 extern Moby *g_moby_pool_start_l18;
 extern float g_leader_yaw_blend __attribute__((sda));
@@ -32,53 +32,53 @@ extern u8 g_leader_steer_offsets[];
 /* Turns and tilts the leader toward its target spot, moves it there, places its attached pieces, and sprays exhaust particles. (PAL: 50 Hz timings) */
 void leader_steer_pal(Moby *moby, int turn, int tilt)
 {
-    LeaderVars *state = moby->pvars;
+    LeaderVars *vars = moby->pvars;
     int i;
 
     if (turn) {
         if (moby->state == 2)
-            moby_bob(moby, &state->bob_phase, &state->bob_offset, g_leader_roll_blend,
+            moby_bob(moby, &vars->bob_phase, &vars->bob_offset, g_leader_roll_blend,
                           g_leader_yaw_limit * PAL_SPEED(DEG_PER_SEC(1)), -1.0f);
         else
-            moby_bob(moby, &state->bob_phase, &state->bob_offset, g_leader_yaw_blend,
+            moby_bob(moby, &vars->bob_phase, &vars->bob_offset, g_leader_yaw_blend,
                           g_leader_yaw_limit * PAL_SPEED(DEG_PER_SEC(1)), -1.0f);
     }
     if (tilt) {
         if (moby->state == 2)
-            moby_wobble(moby, &state->wobble_phase, &state->wobble_turn, g_leader_roll_scale,
+            moby_wobble(moby, &vars->wobble_phase, &vars->wobble_turn, g_leader_roll_scale,
                           g_leader_pitch_limit * PAL_SPEED(DEG_PER_SEC(1)),
                           g_leader_pitch_rate * PAL_SPEED(DEG_PER_SEC(1)));
         else
-            moby_wobble(moby, &state->wobble_phase, &state->wobble_turn, g_leader_pitch_blend,
+            moby_wobble(moby, &vars->wobble_phase, &vars->wobble_turn, g_leader_pitch_blend,
                           g_leader_pitch_limit * PAL_SPEED(DEG_PER_SEC(1)),
                           g_leader_pitch_rate * PAL_SPEED(DEG_PER_SEC(1)));
     } else {
         ApproachValue(moby->rot, 0.0f, PAL_SPEED(PER_SEC(DEG(180))));
         ApproachValue(&moby->rot[1], 0.0f, PAL_SPEED(PER_SEC(DEG(180))));
     }
-    math_step_value_toward_target(moby->position, state->velocity, state->target[0],
+    math_step_value_toward_target(moby->position, vars->velocity, vars->target[0],
                   g_leader_spin_rate_x * PAL_ACCEL(PER_SEC_SQ(1)),
                   g_leader_spin_rate_y * PAL_ACCEL(PER_SEC_SQ(1)),
                   g_leader_exhaust_speed * PAL_SPEED(PER_SEC(1)));
-    math_step_value_toward_target(&moby->position[1], &state->velocity[1], state->target[1],
+    math_step_value_toward_target(&moby->position[1], &vars->velocity[1], vars->target[1],
                   g_leader_spin_rate_x * PAL_ACCEL(PER_SEC_SQ(1)),
                   g_leader_spin_rate_y * PAL_ACCEL(PER_SEC_SQ(1)),
                   g_leader_exhaust_speed * PAL_SPEED(PER_SEC(1)));
-    math_step_value_toward_target(&moby->position[2], &state->velocity[2], state->target[2],
+    math_step_value_toward_target(&moby->position[2], &vars->velocity[2], vars->target[2],
                   g_leader_spin_rate_x * PAL_ACCEL(PER_SEC_SQ(1)),
                   g_leader_spin_rate_y * PAL_ACCEL(PER_SEC_SQ(1)),
                   g_leader_exhaust_speed * PAL_SPEED(PER_SEC(1)));
-    if (vec_distance_xy(moby->position, state->target) > 1.0f) {
+    if (vec_distance_xy(moby->position, vars->target) > 1.0f) {
         u8 *heading = (u8 *)&moby->rot[2];
-        float angle = fast_arc_tan(state->target[0] - moby->position[0],
-                                    state->target[1] - moby->position[1]);
-        math_approach_target_with_direction_mode(heading, &state->turn_velocity, angle,
+        float angle = fast_arc_tan(vars->target[0] - moby->position[0],
+                                    vars->target[1] - moby->position[1]);
+        math_approach_target_with_direction_mode(heading, &vars->turn_velocity, angle,
                       g_leader_roll_limit * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
                       g_leader_roll_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
                       g_leader_sway_limit * PAL_SPEED(DEG_PER_SEC(1)), 0);
     }
     {
-        int *ids = (int *)state->ids;
+        int *ids = (int *)vars->ids;
         u8 *offset = g_leader_steer_offsets;
 
         for (i = 0; i < 6; i++, offset += 16, ids++) {
@@ -98,7 +98,7 @@ void leader_steer_pal(Moby *moby, int turn, int tilt)
             }
         }
     }
-    part_l18_spawn_exhaust_pal(moby, g_leader_exhaust_offset_left);
-    part_l18_spawn_exhaust_pal(moby, g_leader_exhaust_offset_right);
+    part_spawn_exhaust_l18_pal(moby, g_leader_exhaust_offset_left);
+    part_spawn_exhaust_l18_pal(moby, g_leader_exhaust_offset_right);
     gfx_add_draw_callback_third(gfx_draw_beams_both_tables, moby);
 }

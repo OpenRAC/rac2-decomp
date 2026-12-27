@@ -7,11 +7,11 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/text.h"
+#include "game/particles.h"
 
 extern Moby *g_glow_effect_target_moby __attribute__((sda));
 extern int g_current_map_index;
-extern void slot_add_value_clamped(int, int);
-extern void glow_ring_draw_sprites(char *);
 
 /* Flies the pickup toward the player; on arrival adds 10 to value slot 2 and plays a sound. */
 void glow_pickup_collect_slot2_us2(Moby *object)

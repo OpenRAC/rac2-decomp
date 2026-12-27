@@ -10,6 +10,8 @@
 #include "game/moby.h"
 #include "game/save.h"
 #include "game/render.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 /* Measured camera prefix: its position precedes the three-row basis. */
 typedef struct {
@@ -26,11 +28,8 @@ extern float g_black_fade_l00;
 extern CameraBasisPrefix g_camera_eye_l00;
 extern float g_pair_game_update_pull __attribute__((sda));
 extern int g_pair_game_timer_limit __attribute__((sda));
-extern int InitializePairedObjects(void *);
 extern void UpdatePairedObjects(void *),moby_update_same_class(void *),part_spawn_camera_sparkles(void *),pair_game_spawn_background_particles(void *);
 extern void pair_game_draw_scores(void *),pair_game_destroy_objects(NODE *);
-extern void pair_game_wrap_coordinates(float *,float *),pair_game_apply_centre_pull(float,float,float,float *,float *);
-extern void part_spawn_two_colored_sparkles(unsigned char *,void *);
 extern int coll_sweep_from_object(void *,float *,float,int,float,float,int,int,int);
 /* Runs the two-ship minigame object and its shots. It starts the game, updates the scene, and moves each shot until it hits the middle or times out. */
 void pair_game_update(Moby *object)

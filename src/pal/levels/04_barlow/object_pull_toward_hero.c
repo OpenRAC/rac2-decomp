@@ -18,23 +18,23 @@ extern f32 g_pull_min_value __attribute__((sda));
 extern void anim_start_blended_pal(void *, int, int, int);
 
 /* Pulls the moby toward the hero while it shrinks. Returns 1 when the hero is gone or can no longer be followed (PAL: 50 Hz timings). */
-int object_pull_toward_hero_pal(Moby *moby) {
+int object_pull_toward_hero_pal(Moby *object) {
     float delta[4];
-    GadgetronHoundVars *vars = moby->pvars;
+    GadgetronHoundVars *data = object->pvars;
     float heading, length, step, ratio, angle, minimum, scale, decay;
     u8 *target;
     int result;
-    if (moby->next_seq != g_pull_anim_index)
-        anim_start_blended_pal(moby, g_pull_anim_index, 0, 8);
+    if (object->next_seq != g_pull_anim_index)
+        anim_start_blended_pal(object, g_pull_anim_index, 0, 8);
     if (g_active_orb_l04) {
-        heading = fast_arc_tan(moby->position[0] - *(float *)(g_active_orb_l04 + 0x10),
-                               moby->position[1] - *(float *)(g_active_orb_l04 + 0x14));
-        angle = FastAddRotations(moby->rot[2],
-            fast_subtract_rotations(heading, moby->rot[2]) * 0.1f);
+        heading = fast_arc_tan(object->position[0] - ((Moby *)g_active_orb_l04)->position[0],
+                               object->position[1] - ((Moby *)g_active_orb_l04)->position[1]);
+        angle = FastAddRotations(object->rot[2],
+            fast_subtract_rotations(heading, object->rot[2]) * 0.1f);
         target = g_active_orb_l04 + 0x10;
-        moby->rot[2] = angle;
-        FastVecSub(delta, target, moby->position);
-        delta[2] -= vars->fall_speed;
+        object->rot[2] = angle;
+        FastVecSub(delta, target, object->position);
+        delta[2] -= data->fall_speed;
         length = FastVecLength(delta);
         if (length != 0.0f) {
             float fraction;
@@ -43,24 +43,24 @@ int object_pull_toward_hero_pal(Moby *moby) {
                 step = length;
             fraction = step / length;
             FastVecScale(delta, delta, fraction);
-            FastVecAdd(moby->position, moby->position, delta);
+            FastVecAdd(object->position, object->position, delta);
             delta[0] = FastCos(FastAddRotations(heading, DEG(90))) * PAL_SPEED(PER_SEC(1)) * g_pull_side_speed;
             delta[1] = FastSin(FastAddRotations(heading, DEG(90))) * PAL_SPEED(PER_SEC(1)) * g_pull_side_speed;
             delta[2] = 0.0f;
-            FastVecAdd(moby->position, moby->position, delta);
+            FastVecAdd(object->position, object->position, delta);
         }
         decay = IntToFloat(PAL_FRAMES(g_pull_decay_value));
         minimum = g_pull_min_value;
-        moby->scale -= vars->full_scale / decay;
-        if (moby->scale < minimum)
-            moby->scale = minimum;
-        ratio = moby->scale / vars->full_scale;
+        object->scale -= data->full_scale / decay;
+        if (object->scale < minimum)
+            object->scale = minimum;
+        ratio = object->scale / data->full_scale;
         if (ratio > 1.0f)
             ratio = 1.0f;
-        scale = g_pull_base_scale + (vars->info.aim_height - g_pull_base_scale) * ratio;
+        scale = g_pull_base_scale + (data->info.aim_height - g_pull_base_scale) * ratio;
         {
             u8 *hero = g_active_orb_l04;
-            vars->fall_speed = scale;
+            data->fall_speed = scale;
             if (!hero || hero[0x20] == 0x5A || (s8)hero[0x20] < 0)
                 result = 1;
             else

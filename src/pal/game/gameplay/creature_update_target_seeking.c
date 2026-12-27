@@ -14,6 +14,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "pvars/target_seeking_creature.h"
+#include "pal_frames.h"
+
 extern Moby *g_turret_target_moby;
 extern int g_spherical_world, g_hollow_world;
 extern CollisionHit g_collision_hit;
@@ -28,7 +30,7 @@ void creature_update_target_seeking_pal(Moby *object)
 {
     float end[4], offset[4], scratch[4], front[4], back[4], matrix[4];
     TargetSeekingCreatureVars *state = object->pvars;
-    char *target;
+    Moby *target;
     char *position;
     float angle, choice;
     int hit;
@@ -50,9 +52,9 @@ void creature_update_target_seeking_pal(Moby *object)
     case 1:
         if (object->anim_flags&2) {
             choice=math_random_float_range(0.0f,100.0f);
-            if (choice>=0.0f && choice<25.0f) anim_start_blended_pal(object,0,0,8);
-            if (choice>=25.0f && choice<50.0f) anim_start_blended_pal(object,4,0,8);
-            if (choice>=50.0f && choice<75.0f) anim_start_blended_pal(object,1,0,8);
+            if (choice>=0.0f && choice<25.0f) anim_start_blended_pal(object,0,0,PAL_FRAMES(10));
+            if (choice>=25.0f && choice<50.0f) anim_start_blended_pal(object,4,0,PAL_FRAMES(10));
+            if (choice>=50.0f && choice<75.0f) anim_start_blended_pal(object,1,0,PAL_FRAMES(10));
             if (choice>=75.0f && choice<100.0f && !g_hollow_world && !g_spherical_world) {
                 vec_copy(scratch, object->position);
                 *(char **)((u8 *)&state->target)=FindBestTargetByReach(scratch,1.5707965f,999.0f,-1.0f,-1.0f);
@@ -92,7 +94,7 @@ void creature_update_target_seeking_pal(Moby *object)
         if (!moby_move_over_ground(object,object->position,end,0.5f,0.6f,0.25f,DEG(30),0)) moby_explode_and_hurt_nearby_pal(object);
         break;
     case 6:
-        if (object->anim_flags&2) anim_start_blended_pal(object,3,0,8);
+        if (object->anim_flags&2) anim_start_blended_pal(object,3,0,PAL_FRAMES(10));
         if (fast_dec_word_timer(&state->pick_timer)) {
             moby_set_state(object,1,-1);
             state->pick_timer=((s32)(math_random_int_range(120,600)) * 5 + 2) / 6;
@@ -140,7 +142,7 @@ void creature_update_target_seeking_pal(Moby *object)
         vec_scale_to_length(scratch,scratch,-1.0f);
         FastVecAdd(back,object->position,scratch);
         if (CollLine(back,front,0,object,0)) {
-            if (g_collision_hit.moby!=g_hero.moby) qcopy(object->position,g_collision_hit.point.f);
+            if (g_collision_hit.moby!=(int)g_hero.moby) qcopy(object->position,g_collision_hit.point.f);
         }
         hit=GetCollHitMaterial();
         if (hit>0 && hit!=10 && !g_hollow_world) {moby_explode_and_hurt_nearby_pal(object);return;}

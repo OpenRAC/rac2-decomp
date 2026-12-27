@@ -3,6 +3,7 @@
 #include "game/audio.h"
 
 #include "structs/moby.h"
+
 extern s32 g_trigger_event_list_head __attribute__((sda));
 extern u8 g_trigger_event_flags __attribute__((nosda));
 extern s32 g_trigger_event_flag __attribute__((sda));
@@ -17,17 +18,17 @@ void moby_wait_no_active_trigger_event_pal(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1: {
-        s32 found = 0;
-        s32 node = g_trigger_event_list_head;
+        s32 active_found = 0;
+        s32 other = g_trigger_event_list_head;
 
-        while (node != 0) {
-            if (*(s16 *)(node + 0xAA) == 0xD3D) {
-                if (*(u8 *)(node + 0x20) != 3)
-                    found = 1;
+        while (other != 0) {
+            if (((Moby *)other)->oclass == MOBY_CLASS_BARRIER_PIECES) {
+                if (((Moby *)other)->state != 3)
+                    active_found = 1;
             }
-            node = *(s32 *)(node + 0x28);
+            other = (s32)((Moby *)other)->next;
         }
-        if (found != 0)
+        if (active_found != 0)
             break;
         if (g_trigger_event_flags == 0) {
             g_trigger_event_flags = 1;

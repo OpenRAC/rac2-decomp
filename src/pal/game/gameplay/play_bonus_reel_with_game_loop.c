@@ -31,7 +31,7 @@ int PlayBonusReelWithGameLoop_pal(int unused)
     MobyPoolStart *previous_entry;
     MobyPoolStart *entry;
     int i;
-    int skipped;
+    int update_result;
 
     cutscene_start_scripted_pal();
     previous_entry = g_moby_pool_start;
@@ -61,7 +61,7 @@ int PlayBonusReelWithGameLoop_pal(int unused)
         ResetGsRegisters();
         g_loaded_vu1_program = VU_PROGRAM_NONE;
         pad_poll_ports_pal();
-        skipped = cutscene_update_scripted_actors_pal();
+        update_result = cutscene_update_scripted_actors_pal();
         clear_large_picture(0);
         g_draw_enable_mask = DRAW_SKY | DRAW_MOBYS | DRAW_EFFECTS | DRAW_LETTERBOX;
         RenderFrame_pal();
@@ -75,5 +75,5 @@ int PlayBonusReelWithGameLoop_pal(int unused)
     } while (g_current_game_mode == GAME_MODE_CUTSCENE);
     g_current_game_mode_gp = GAME_MODE_PLAY;
     cutscene_end_scripted_pal();
-    return skipped;
+    return update_result;
 }

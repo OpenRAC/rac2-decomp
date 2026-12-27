@@ -19,7 +19,6 @@ extern float g_beam_damping_factor_l00 NOT_SDA;
 extern int g_seeker_gun_fire_held;
 extern unsigned char g_seeker_weapon_index[];
 extern void hud_add_moby_marker(void *, float, unsigned int, int, int, float, int, float, int);
-extern char *hero_fire_effect_from_facing(void *, void *);
 
 /* Update the firing effect and its input-controlled cooldown. */
 /* Per-frame update for the Seeker Gun moby: plays the firing effect and sets the cooldown from the fire button. */
@@ -37,7 +36,7 @@ void seeker_gun_update(Moby *moby)
     moby->scale = moby->pclass->scale * g_seeker_gun_speed_scale;
     g_beam_damping_factor_l00 = 0.1f;
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         unsigned int color;
         if (cooldown->charge > 0.0f && get_ammo(-1))

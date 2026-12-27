@@ -23,7 +23,7 @@
  * SOFTWARE.
  */
 
-extern s32 ref_L00_003D5320_00[];
+extern s32 g_effect_four_word_table_end[];
 
 /* Sets a small table of four words back to zero. */
 void effect_clear_four_word_table(void) {
@@ -31,7 +31,7 @@ void effect_clear_four_word_table(void) {
     s32 remaining;
 
     remaining = 3;
-    cursor = (s32 *)ref_L00_003D5320_00;
+    cursor = (s32 *)g_effect_four_word_table_end;
     do {
         *cursor = 0;
         remaining -= 1;

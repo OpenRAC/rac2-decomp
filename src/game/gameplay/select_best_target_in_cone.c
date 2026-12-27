@@ -10,8 +10,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "structs/collision.h"
-
-extern int game_is_id_in_list(int);
+#include "game/render.h"
 
 extern int g_spherical_world __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));

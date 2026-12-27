@@ -5,8 +5,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern CheckpointState g_level_l03_checkpoint;
-extern CheckpointState g_level_l03_state;
+extern CheckpointState g_level_checkpoint_l03;
+extern CheckpointState g_level_state_l03;
 
 extern Moby *g_moby_pool_start_l03[] __attribute__((sda));
 
@@ -30,7 +30,7 @@ void trigger_phase_update_pal(Moby *obj)
     case 0: {
         u16 id = (u16)obj->uid;
         int bits;
-        if (g_level_l03_checkpoint.mobys.gone[(s16)id] != 0) goto enabled;
+        if (g_level_checkpoint_l03.mobys.gone[(s16)id] != 0) goto enabled;
         bits = g_moby_nibble_table[((s16)id>>1)+(g_current_map_index[0]<<10)];
         if ((id&1) ? ((bits>>4)&7) : (bits&7)) {
         enabled:
@@ -41,11 +41,11 @@ void trigger_phase_update_pal(Moby *obj)
         break;
     }
     case 1: {
-        int yes = 0;
-        if (state->source != -1 && actor_is_in_states_two_to_four(&g_moby_pool_start_l03[0][state->source])) yes = 1;
-        else if (state->handle != -1 && IsPointInCuboid(g_hero.motion.pos, state->handle)) yes = 1;
-        else if (state->active != -1) yes = moby_count_group_not_in_state(state->active, -1) == 0;
-        if (yes) moby_set_state(obj, 2, -1);
+        int triggered = 0;
+        if (state->source != -1 && actor_is_in_states_two_to_four(&g_moby_pool_start_l03[0][state->source])) triggered = 1;
+        else if (state->handle != -1 && IsPointInCuboid(g_hero.motion.pos, state->handle)) triggered = 1;
+        else if (state->active != -1) triggered = moby_count_group_not_in_state(state->active, -1) == 0;
+        if (triggered) moby_set_state(obj, 2, -1);
         break;
     }
     case 2:
@@ -56,22 +56,22 @@ void trigger_phase_update_pal(Moby *obj)
         }
         break;
     case 3: {
-        int *p, *q; int i;
+        int *handle_ptr, *action_ptr; int i;
         if (obj->state_time >= 26) {
             if (state->phase) {
                 int invalid = -1;
-                q = state->actions; p = state->handles;
+                action_ptr = state->actions; handle_ptr = state->handles;
                 i = 3;
                 do {
-                    if (*p != invalid) moby_set_group_enabled(*q, 1);
-                    q++;
+                    if (*handle_ptr != invalid) moby_set_group_enabled(*action_ptr, 1);
+                    action_ptr++;
                     i--;
-                    p++;
+                    handle_ptr++;
                 } while (i >= 0);
-                g_level_l03_state.mobys.gone[obj->uid] = obj->mission + 2;
+                g_level_state_l03.mobys.gone[obj->uid] = obj->mission + 2;
                 { u32 idx = obj->mission;
                 if (idx == 255 || (!(g_mission_flags_l03[(u8)idx]&0x80) && (g_moby_group_flags[(u8)idx+(g_current_map_index[0]<<4)]&0x80)))
-                    g_level_l03_checkpoint.mobys.gone[obj->uid] = idx + 2; }
+                    g_level_checkpoint_l03.mobys.gone[obj->uid] = idx + 2; }
                 moby_set_state(obj, 5, -1);
             } else {
                 int *handles = state->handles;
@@ -83,9 +83,9 @@ void trigger_phase_update_pal(Moby *obj)
         break;
     }
     case 4: {
-        int yes = 1, i; int invalid = -1; int *p = state->handles;
-        for (i = 3;i >= 0;i--, p++) if (*p != invalid && moby_count_group_not_in_state(*p, -1)) yes = 0;
-        if (yes) { state->phase++; moby_set_state(obj, 2, -1); }
+        int triggered = 1, i; int invalid = -1; int *handle_ptr = state->handles;
+        for (i = 3;i >= 0;i--, handle_ptr++) if (*handle_ptr != invalid && moby_count_group_not_in_state(*handle_ptr, -1)) triggered = 0;
+        if (triggered) { state->phase++; moby_set_state(obj, 2, -1); }
         break;
     }
     }

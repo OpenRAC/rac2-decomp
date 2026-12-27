@@ -21,50 +21,50 @@ extern float g_camera_yaw_l03 NOT_SDA, g_coll_ground_height_l03 NOT_SDA;
 /* Moves the held platform from the stick input, with braking, and keeps its sound and ground check up to date. (PAL: 50 Hz timings) */
 void held_platform_move_by_input_pal(Moby *moby)
 {
-    float a[4],b[4],c[4];
+    float target_velocity[4],b[4],c[4];
     union { float m[12]; struct { float pad[4], d[4]; } v; } scratch;
     SpringHolderVars *vars=moby->pvars;
-    char *held;
+    Moby *held_moby;
     int id;
     if(moby->state==2) {
         *(VecQuad *)c=0;
         c[2]=FastAddRotations(g_camera_yaw_l03,g_held_platform_turn_degrees*DEG(1));
         vec_copy((b), (c));
         euler_rotation_basis(scratch.m,b);
-        qcopy(a,(&g_hero.stick_x));
-        if(FastVecLength(a)>0.0f && g_hero.state.current==HERO_STATE_RIDE) {
-            VoicePoolRow *entry = VOICE_ROW(vars->slot);
-            if((char *)entry->voice.moby!=moby || !entry->voice.state)
+        qcopy(target_velocity,(&g_hero.stick_x));
+        if(FastVecLength(target_velocity)>0.0f && g_hero.state.current==HERO_STATE_RIDE) {
+            VoicePoolRow *control_entry = VOICE_ROW(vars->slot);
+            if((char *)control_entry->voice.moby!=moby || !control_entry->voice.state)
                 vars->slot=PlayMobySound(0,4,moby);
         } else {
             id=vars->slot;
             if(id!=-1) {
-                VoicePoolRow *entry = VOICE_ROW(id);
-                if((char *)entry->voice.moby==moby && entry->voice.state) snd_stop_voice(id);
+                VoicePoolRow *control_entry = VOICE_ROW(id);
+                if((char *)control_entry->voice.moby==moby && control_entry->voice.state) snd_stop_voice(id);
             }
             vars->slot=-1;
         }
-        a[0]=-a[0];
-        matrix_mul_vec3(a,a,scratch.m);
-        held=vars->contact;
-        if(held) {
-            if(*(short *)(held+0xaa)==0xb85) FastVecScale(a,a,g_held_platform_special_move_scale*(0.020000001f));
-            else FastVecScale(a,a,g_held_platform_other_move_scale*(0.020000001f));
-        } else FastVecScale(a,a,g_held_platform_move_scale*(0.020000001f));
+        target_velocity[0]=-target_velocity[0];
+        matrix_mul_vec3(target_velocity,target_velocity,scratch.m);
+        held_moby=vars->contact;
+        if(held_moby) {
+            if(held_moby->oclass==0xb85) FastVecScale(target_velocity,target_velocity,g_held_platform_special_move_scale*(0.020000001f));
+            else FastVecScale(target_velocity,target_velocity,g_held_platform_other_move_scale*(0.020000001f));
+        } else FastVecScale(target_velocity,target_velocity,g_held_platform_move_scale*(0.020000001f));
     } else {
         id=vars->slot;
         if(id!=-1) {
-            VoicePoolRow *entry = VOICE_ROW(id);
-            if((char *)entry->voice.moby==moby && entry->voice.state) snd_stop_voice(id);
+            VoicePoolRow *control_entry = VOICE_ROW(id);
+            if((char *)control_entry->voice.moby==moby && control_entry->voice.state) snd_stop_voice(id);
         }
         vars->slot=-1;
-        vec_clear_128(a);
+        vec_clear_128(target_velocity);
     }
-    FastVecSub(b,a,((u8 *)vars + 0xE0));
+    FastVecSub(b,target_velocity,((u8 *)vars + 0xE0));
     b[2]=0;
-    held=vars->contact;
-    if(held) {
-        if(*(short *)(held+0xaa)==0xb85) vec_clamp_length(b,g_held_platform_special_clamp_scale*PAL_ACCEL(0.00027777778f));
+    held_moby=vars->contact;
+    if(held_moby) {
+        if(held_moby->oclass==0xb85) vec_clamp_length(b,g_held_platform_special_clamp_scale*PAL_ACCEL(0.00027777778f));
         else vec_clamp_length(b,g_held_platform_other_clamp_scale*PAL_ACCEL(PER_SEC_SQ(1)));
     } else {
         vec_clamp_length(b,g_held_platform_clamp_scale*PAL_ACCEL(PER_SEC_SQ(1)));

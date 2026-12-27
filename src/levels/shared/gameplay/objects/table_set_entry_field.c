@@ -12,6 +12,8 @@
 #include "game/math.h"
 #include "structs/world_quad.h"
 #include "structs/map.h"
+#include "structs/path.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw5Vars {
@@ -20,8 +22,6 @@ typedef struct GfxDraw5Vars {
     /* 0x54 */ f32 unk_54;
     /* 0x58 */ u32 unk_58;
 } GfxDraw5Vars;
-
-
 
 extern s32 level_find_key_in_pair_table();
 
@@ -42,17 +42,6 @@ void table_set_entry_field(int moby, int state) {
 }
 
 /* A path of the level: points joined by straight pieces. */
-typedef struct LevelPath {
-    s32 count;
-    s32 pad04[3];
-    /* 0x10 count of them. w is the length of the piece that starts here; until the camera starts it can be a field of
-       view in degrees (0 for none). In a path that is a wall it is not 0 where the wall stands: a floor button sets it
-       to 0 (FloorButtonVars.wall_mark). On Rilgar also: how far a scenery ship leans at the point, -1 in the first one
-       until that is worked out; on the way round of the hoverboard race the number of the branch that starts there, 0
-       for none; and on such a branch 1 where the jump starts and 2 where it lands. Some mobys of Hoven, Gaspar and
-       Pokitaru read other marks from it. */
-    Vec4A points[1];
-} LevelPath;
 
 /* Finds the point in a list whose distance from a given point is closest to a wanted distance. Returns its index. */
 /* rac1-decomp src/overlays/shared/particle_spawns_and_path_splines.c: select_point_index_by_distance() */
@@ -69,8 +58,6 @@ int vec_find_point_nearest_wanted_distance(void *pos, LevelPath *path, float tar
     }
     return best;
 }
-
-extern void ref_L06_0039A2F0_00(void *, s32, s32);
 
 /* Looks for a matching record in a small list and updates it, or adds a new record at the end of the list. */
 void save_moby_bytes(s32 valueA, s32 valueB, Moby *owner, s32 mode, s32 *list)
@@ -96,7 +83,7 @@ void save_moby_bytes(s32 valueA, s32 valueB, Moby *owner, s32 mode, s32 *list)
         if (classId != *(s16 *)(entry + 0xE)) continue;
         tag = *(s16 *)(entry + 0xA);
         if (tag != 0) {
-            ref_L06_0039A2F0_00(entry + 4, valueA, valueB);
+            mem_copy_aligned(entry + 4, valueA, valueB);
             return;
         }
     }
@@ -104,7 +91,7 @@ void save_moby_bytes(s32 valueA, s32 valueB, Moby *owner, s32 mode, s32 *list)
     newEntry = (char *)list + 4 + count * 16;
     list[0] = count + 1;
     *(s32 *)newEntry = key;
-    ref_L06_0039A2F0_00(newEntry + 4, valueA, valueB);
+    mem_copy_aligned(newEntry + 4, valueA, valueB);
     *(u16 *)(newEntry + 8) = valueB;
     *(s16 *)(newEntry + 0xA) = tag;
     *(s16 *)(newEntry + 0xC) = subtype;
@@ -152,7 +139,7 @@ void collectable_pickup_update(Moby *moby)
         }
         gfx_add_draw_callback_first(hud_show_pickup_notice, moby);
         if ((g_level_frame_count_l06 ^ 1) & 1) vars->frames++;
-        if (fast_dec_word_timer((int *)&vars->timer)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             ApproachValue(&vars->alpha, 0, PER_SEC(3));
             if (vars->alpha <= 0) DeleteMoby(moby);
         } else {

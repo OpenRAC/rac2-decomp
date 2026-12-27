@@ -65,7 +65,7 @@ void enemy_face_hero_sway(Moby *object)
             moby_transform_joint_to_world(object, 2, frame.point);
             moby_transform_joint_point(object, 2, frame.joint);
             vec_scale_to_length(frame.direction, frame.joint, g_enemy_sway_speed * PER_SEC(1));
-            projectile_l09_spawn(frame.point, object, frame.direction, 1, 1,
+            projectile_spawn_l09(frame.point, object, frame.direction, 1, 1,
                               (float)state->info.damage, distance, 1.0f, 1.0f);
             state->alert_level++;
             state->timer_368 = g_enemy_sway_byte;

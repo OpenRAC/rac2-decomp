@@ -13,28 +13,28 @@ typedef struct {
 } SDataCallDispatchContext;
 
 
-extern int ref_L00_00327858_02;
+extern int g_spherical_world;
 
-extern void ref_L00_00327858_03(void *owner, void *payload, int count);
+extern void part_spawn_sparks_around_moby(void *owner, void *payload, int count);
 
-extern u64 ref_L00_00327858_01(void *owner, SDataCallDispatchContext *context);
+extern int moby_update_ground_motion(void *owner, SDataCallDispatchContext *context);
 
-extern u64 ref_L00_00327858_00(void *owner, SDataCallDispatchContext *context);
+extern int moby_update_positional_gravity_motion(void *owner, SDataCallDispatchContext *context);
 
 /* Runs the stored action for an object depending on its kind, and switches the action off when it reports it is done. */
 u64 moby_dispatch_action_by_kind(void *owner, SDataCallDispatchContext *context)
 {
     u64 result = 0;
     if (context->enabled == 1 && context->count != 0)
-        ref_L00_00327858_03(owner, context->payload, context->count);
+        part_spawn_sparks_around_moby(owner, context->payload, context->count);
     switch (context->kind) {
     case 0:
     case 1:
     case 2:
-        if (ref_L00_00327858_02 == 0)
-            result = ref_L00_00327858_01(owner, context);
+        if (g_spherical_world == 0)
+            result = moby_update_ground_motion(owner, context);
         else
-            result = ref_L00_00327858_00(owner, context);
+            result = moby_update_positional_gravity_motion(owner, context);
         break;
     default:
         break;

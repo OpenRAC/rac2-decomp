@@ -6,7 +6,7 @@
 /* Level counterpart of ActuatorCalcPower. Scratch-array layout and pointer updates
  * follow RAC1 actuator_CalcPower, src/game/actuator.c
  * (OpenRAC/Lombyte, GPL-3.0). */
-extern WaveChannels g_wave_l00_channels[8];
+extern WaveChannels g_wave_channels_l00[8];
 
 /* Mixes the eight active wave channels into two output values, one per output. Returns how many channels are in use. */
 int LevelActuatorCalcPower(int *out)
@@ -28,19 +28,19 @@ int LevelActuatorCalcPower(int *out)
         WaveChannels *channel;
         int phase, value;
 
-        if (!g_wave_l00_channels[i].kind)
+        if (!g_wave_channels_l00[i].kind)
             continue;
         active++;
-        if (!g_wave_l00_channels[i].permanent) {
-            if (g_wave_l00_channels[i].duration-- <= 0)
-                g_wave_l00_channels[i].kind = 0;
+        if (!g_wave_channels_l00[i].permanent) {
+            if (g_wave_channels_l00[i].duration-- <= 0)
+                g_wave_channels_l00[i].kind = 0;
         }
-        if (g_wave_l00_channels[i].delay) {
-            g_wave_l00_channels[i].delay--;
+        if (g_wave_channels_l00[i].delay) {
+            g_wave_channels_l00[i].delay--;
             continue;
         }
-        channel = &g_wave_l00_channels[i];
-        g_wave_l00_channels[i].frame++;
+        channel = &g_wave_channels_l00[i];
+        g_wave_channels_l00[i].frame++;
         value = 0;
         phase = channel->frame % (channel->rise + channel->fall);
         switch (channel->kind) {

@@ -15,6 +15,10 @@
 #include "globals/loader_archives.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
+#include "game/ui.h"
+#include "game/hero.h"
+#include "game/particles.h"
+#include "game/moby.h"
 #include "globals/scene_trigger.h"
 
 typedef union { unsigned char b[0x400]; short h[0x200]; unsigned short uh[0x200]; int i[0x100];
@@ -75,7 +79,7 @@ extern int g_iop_block_table;
 extern int g_current_weapon_channel;
 extern int g_gfx_hero_slot;
 extern int g_tie_class_table[];
-extern int g_shrub_l00_class_table[];
+extern int g_shrub_class_table_l00[];
 extern int g_effect_texture_data_l00;
 extern VecQuad g_heightmap_origin_l00 MACRO_ADDR, g_level_quad_second MACRO_ADDR, g_level_quad_third MACRO_ADDR, g_heightmap_cell_width_l00 MACRO_ADDR;
 extern int g_heightmap_data_l00;
@@ -92,29 +96,20 @@ extern int g_moby_pool_end_l00[] MACRO_ADDR;
 extern int g_level_frame_count_l00;
 
 extern void hud_load_banks_us2(void);
-extern void table_reset_entries(void);
 extern void UploadTextureImages(void *, int, int, void *);
 extern int fast_decompress_us2(void *, char *);
 extern void initialize_tfrag_render_data(char *, void *);
 extern void RelocateSkyDefinition(char *);
 extern void level_relocate_header_blocks(char *);
-extern void PrintMobyClassSizes(void *, int, void *);
 extern void gfx_send_gs_register_packet(int);
-extern void relocate_asset_entry_pointers(MobyClass *, int);
 extern void RegisterObjectRenderClass(char *, void *, void *, int);
-extern void ref_L00_00303990_00();
+extern void level_do_nothing_stub_c_any();
 extern void RegisterShrubRenderClass(char *, void *, void *, void *, int);
 extern void gfx_load_texture_upload_params_us2(void *, int);
 extern void level_load_quadword_block(char *);
-extern void tex_rebase_pack_fill_ranges(void *, char *, void *, int);
 extern void STUB_printf(const char *, ...);
 extern char *load_level_data_us2(int);
-extern void level_reset_tfrag_occlusion(void);
 extern void level_update_object_visibility(int);
-extern void RestoreSavedHeroState(void);
-extern void mem_clear_work_areas(void);
-extern void moby_scale_by_difficulty(int);
-extern void moby_update_live_mobys(void);
 
 /* Loads the level archive, uploads its textures, sets up the render tables and then runs the gameplay loader. */
 int LoadLevelArchiveResources_us2(int load, int resume)
@@ -278,11 +273,11 @@ int LoadLevelArchiveResources_us2(int load, int resume)
             RegisterObjectRenderClass(base + CLASS(class_row)->data, LIST(tie_textures), CLASS(class_row)->textures, CLASS(class_row)->class_id);
         if (g_tie_class_table[0] != 0)
             g_level_memory_l00.tie_classes = g_tie_class_table[0];
-        ref_L00_00303990_00(LIST(tie_classes), index->tie_class_count);
+        level_do_nothing_stub_c_any(LIST(tie_classes), index->tie_class_count);
         for (i = 0, class_row = LIST(shrub_classes); i < index->shrub_class_count; i++, class_row += sizeof(LevelShrubClassRow))
             RegisterShrubRenderClass(base + CLASS(class_row)->data, LIST(shrub_textures), SHRUB_CLASS(class_row)->textures, SHRUB_CLASS(class_row)->flat_picture, CLASS(class_row)->class_id);
-        if (g_shrub_l00_class_table[0] != 0)
-            g_level_memory_l00.shrub_classes = g_shrub_l00_class_table[0];
+        if (g_shrub_class_table_l00[0] != 0)
+            g_level_memory_l00.shrub_classes = g_shrub_class_table_l00[0];
         {
             char *p = base + index->effect_texture_data;
             g_level_memory_l00.effect_textures = (s32)p;

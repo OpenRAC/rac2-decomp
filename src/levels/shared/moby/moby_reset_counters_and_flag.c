@@ -22,11 +22,9 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/ui.h"
-
-extern int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0_c, float red, float green,
-    float blue);
-extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
-    int has_trail, float size);
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/weapons.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyResetVars {
@@ -35,14 +33,14 @@ typedef struct MobyResetVars {
     /* 0x1BC */ s32 unk_1BC;
 } MobyResetVars;
 
-extern int g_route_l05_flag __attribute__((sda));
+extern int g_route_flag_l05 __attribute__((sda));
 
 /* Resets the object's counters and a global flag to zero. */
 void moby_reset_counters_and_flag(Moby *moby)
 {
     MobyResetVars *pvars = moby->pvars;
 
-    g_route_l05_flag = 0;
+    g_route_flag_l05 = 0;
     pvars->unk_1BC = 0;
     pvars->unk_1B8 = 0;
 }
@@ -59,7 +57,7 @@ void moby_start_forward_light(Moby *moby)
     position[2] = 1.0f;
     matrix_mul_vec3(position, position, moby->rot_rows);
     FastVecAdd(position, position, moby->position);
-    g_wobbling_light_slot = part_l00_alloc_effect_slot_2(position, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+    g_wobbling_light_slot = part_alloc_effect_slot_2_l00(position, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
 }
 
 extern Moby *g_glow_effect_target_moby __attribute__((sda));
@@ -67,10 +65,6 @@ extern Moby *g_glow_effect_target_moby __attribute__((sda));
 extern Moby *g_glow_ring_draw_target_moby __attribute__((sda));
 
 extern int g_current_map_index;
-
-extern void slot_add_value_clamped(int, int);
-
-extern void glow_ring_draw_sprites(char *);
 
 /* Flies the pickup toward the player and gives a reward when it arrives. */
 void space_pickup_home_and_reward_a(Moby *moby)
@@ -112,11 +106,7 @@ void space_pickup_home_and_reward_a(Moby *moby)
 
 extern int g_glow_ring_follow_moby __attribute__((sda));
 
-extern void glow_l05_ring_draw(char *);
-
 extern Moby *g_glow_ring_target_moby __attribute__((sda));
-
-extern void glow_l05_ring_draw_3(char *);
 
 /* Flies the pickup toward the player and gives a reward when it arrives. */
 void space_pickup_home_and_reward_b(Moby *moby)
@@ -153,7 +143,7 @@ void space_pickup_home_and_reward_b(Moby *moby)
         }
     }
     moby->rot[2] = FastAddRotations(moby->rot[2], 0.04f);
-    glow_l05_ring_draw_3(moby);
+    glow_ring_draw_3_l05(moby);
 }
 
 /* Same shape as space_pickup_home_and_reward_a, on its own data slot and with its own tail. */
@@ -192,10 +182,8 @@ void space_pickup_home_and_reward_c(Moby *moby)
         }
     }
     moby->rot[2] = FastAddRotations(moby->rot[2], 0.04f);
-    glow_l05_ring_draw(moby);
+    glow_ring_draw_l05(moby);
 }
-
-extern void glow_l05_ring_draw_4(void *);
 
 /* Turns the object towards the global target and clamps its aim cone; a target within
    half a unit takes the fast path, the rest the slow one (an angle step and an update). */
@@ -236,14 +224,11 @@ void space_pickup_home_and_reward_d(Moby *moby)
         }
     }
     moby->rot[2] = FastAddRotations(moby->rot[2], 0.04f);
-    glow_l05_ring_draw_4(moby);
+    glow_ring_draw_4_l05(moby);
 }
 
-extern void stub_l05_empty(void *);
-extern void part_spawn_sprite_pair_burst(void *, int, u32, void *);
+extern void stub_empty_l05(void *);
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern void light_spot_add_nearby_object(void *);
-extern void gfx_draw_energy_blast(void *);
 extern char g_coll_hit_position_l05[];
 extern CameraSystem g_camera_l05;
 extern u8 *g_nearby_mobys_l05[];
@@ -262,7 +247,7 @@ void UpdateFeltzinProjectile(Moby *moby)
     int hit_count, i;
 
     qcopy(&previous_position, moby->position);
-    stub_l05_empty(moby);
+    stub_empty_l05(moby);
     FastVecAdd(moby->position, moby->position, pvars->velocity);
     if (fast_dec_word_timer(pvars) != 0) {
         DeleteMoby(moby);
@@ -345,8 +330,6 @@ finish:
     gfx_add_draw_callback_third(gfx_draw_energy_blast, moby);
 }
 
-extern void projectile_apply_impact_sparks(void *, void *, void *);
-extern void *part_spawn_shockwave_burst(void *, int, int, int, int, int, int, int, int, int, int, float);
 extern float g_projectile_hit_radius_alt __attribute__((sda));
 extern float g_projectile_hit_radius_normal __attribute__((sda));
 extern char g_coll_hit_point_l05[];

@@ -181,7 +181,7 @@ void console_remote_view_cleanup(char *moby)
 {
     Moby *self = moby;
     ClankSceneVars *vars = self->pvars;
-    void *linked;
+    Moby *linked;
 
     hero_reset_carried_objects(0);
     g_hero.pack_disabled = 0;
@@ -200,7 +200,7 @@ void console_remote_view_cleanup(char *moby)
     if (linked != 0) {
         DeleteMoby(linked);
     }
-    DeleteMoby(g_moby_pool_start_l03[0] + (*(s32 *)vars << 8));
+    DeleteMoby(g_moby_pool_start_l03[0] + (vars->linked_moby << 8));
     self->glow_color = 0x80468CDC;
     script_queue_keyed_request(vars->request_key_24, -1);
     level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);

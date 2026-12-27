@@ -22,6 +22,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/vehicles.h"
 
 extern HudStateData g_level_challenge_state_l25;
 extern UsageStat g_subtitle_history[];
@@ -39,7 +40,6 @@ extern unsigned char g_mission_active_flag MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern int moby_tick_death_timer(char *,int);
 extern int DrawWupashCombatHud(void);
-extern void ship_point_camera_at_target(void *,void *);
 
 extern void level_offer_entries_ptr(u8 *);
 extern void level_offer_entries_float(u8 *, f32);

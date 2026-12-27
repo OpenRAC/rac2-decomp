@@ -3,6 +3,7 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/moby.h"
 
 extern int g_vram_cursor __attribute__((sda));
 extern int g_vram_frame_base;
@@ -10,7 +11,6 @@ extern unsigned char *g_dma_packet_cursor __attribute__((nosda));
 extern char g_level_render_pass_packet[];
 
 extern void TieProc(void);
-extern void gfx_run_level_render_step(void);
 extern void allocate_tie_texture_vram(void);
 extern void emit_tie_draw_packets(void);
 extern void emit_tie_lod_morph_packets(void);

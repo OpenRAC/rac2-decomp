@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/falling_chunk.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/particles/slowing_fade_2.h"
@@ -11,7 +12,7 @@ extern float g_drift_gravity_min __attribute__((sda));
 
 /* Spawns a grey particle with a random size, weight and spin that slows down. It fades out in the second half of its
    life. */
-Particle *part_spawn_drifting_2(void *position, void *velocity, int life)
+Particle *part_spawn_drifting_2(void *position, FallingChunkVars *velocity, int life)
 {
     SlowingFade *fade;
     Particle *particle = part_alloc(PARTICLE_SLOWING_FADE_2);

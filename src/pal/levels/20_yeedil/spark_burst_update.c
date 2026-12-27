@@ -12,7 +12,7 @@ extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
 
 /* Updates a spark-spraying effect (moby class 3882) during a Yeedil scene. At a set moment it fires a burst, then it keeps shooting sparks from a scene object while the scene runs. (PAL version) */
-void spark_l20_burst_update_pal(unsigned char *object)
+void spark_burst_update_l20_pal(unsigned char *object)
 {
     float position[4], velocity[4];
     float speed, heading, tilt;

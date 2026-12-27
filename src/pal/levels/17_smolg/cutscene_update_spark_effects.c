@@ -82,11 +82,11 @@ void cutscene_update_spark_effects_pal(Moby *self) {
         if (g_current_game_mode_l17 != 2)
             break;
         if (g_scene_playback_state_l17.selected == 6) {
-            Moby *m;
-            for (m = g_moby_list_head_l17; m; m = m->next) {
-                if (m->oclass == MOBY_CLASS_GRULCH || m->oclass == MOBY_CLASS_PROXIMITY_PICKUP) {
-                    m->collision = 0;
-                    m->flags = (m->flags | 0x43) & 0xEFFF;
+            Moby *effect_moby;
+            for (effect_moby = g_moby_list_head_l17; effect_moby; effect_moby = effect_moby->next) {
+                if (effect_moby->oclass == MOBY_CLASS_GRULCH || effect_moby->oclass == MOBY_CLASS_PROXIMITY_PICKUP) {
+                    effect_moby->collision = 0;
+                    effect_moby->flags = (effect_moby->flags | 0x43) & 0xEFFF;
                 }
             }
         }
@@ -167,7 +167,7 @@ void splash_projectile_update_pal(Moby *obj) {
         HitInfo packet;
         Vec4 position, spread;
     } frame;
-    SplashProjectileVars *ctx = obj->pvars;
+    SplashProjectileVars *vars = obj->pvars;
     char *position = obj->position;
     int i, lifetime;
     float angle, speed;
@@ -177,20 +177,20 @@ void splash_projectile_update_pal(Moby *obj) {
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
-    FastVecAdd(position, ctx, position);
-    part_steer_effect_direction(ctx->unk_1C, ctx, 0);
+    FastVecAdd(position, vars, position);
+    part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
-    shop_trigger_current_state_effect(ctx, ctx);
-    vec_add_object_direction_scaled(position, ctx, 0.0044f);
+    shop_trigger_current_state_effect(vars, vars);
+    vec_add_object_direction_scaled(position, vars, 0.0044f);
     part_emit_sparkle_pal(obj);
     frame.packet.source = obj;
     frame.packet.flags = 0x830000;
-    if (ctx->timer < 0xF2)
+    if (vars->timer < 0xF2)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
         (&g_weapon_table_l00[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
-    qcopy(&frame.packet.push, ctx);
+    qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
     frame.packet.push.f[3] = HIT_PUSH_MARK;
@@ -198,14 +198,14 @@ void splash_projectile_update_pal(Moby *obj) {
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.strength = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        if (!GetCollHitMaterial() && ctx->unk_08 < 0.0f) {
+        if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec4 *spread;
             RippleDisturb(g_ripple_surfaces_l00, g_ripple_surface_count_l00, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
-            ctx->unk_14 = 1;
-            vec_clear_128(ctx);
-            ctx->unk_08 = -0.030000001f;
+            vars->unk_14 = 1;
+            vec_clear_128(vars);
+            vars->unk_08 = -0.030000001f;
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_hit_l00.point.f[2];
@@ -232,12 +232,12 @@ void splash_projectile_update_pal(Moby *obj) {
             Moby *hit;
             hit = g_collision_hit_l00.moby;
             if (hit) {
-                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0xF1) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0xF1) {
                     model = g_collision_hit_l00.moby;
                     if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_hit_l00.point);
-                        reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
+                        reflect_vector(&frame.velocity, vars, &g_collision_hit_l00.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, PAL_SPEED(PER_SEC(2)));
                         vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
                     }
@@ -246,24 +246,24 @@ void splash_projectile_update_pal(Moby *obj) {
                 if (g_collision_hit_l00.surface >= 1) {
                     obj->command = 1;
                     qcopy(obj->position, &g_collision_hit_l00.point);
-                    reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
+                    reflect_vector(&frame.velocity, vars, &g_collision_hit_l00.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PAL_SPEED(PER_SEC(2)));
                     vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
                 }
             }
         }
-    } else if (fast_dec_word_timer(&ctx->timer)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         obj->command = 1;
-        FastVecAdd((char *)&frame.velocity, &frame.velocity, ctx);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, vars);
     }
     if (obj->command) {
-        effect_slot_free(ctx->unk_1C);
+        effect_slot_free(vars->unk_1C);
         part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
     }
 }
 
 extern unsigned char g_bouncing_weapon_index;
-extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
+extern void part_spawn_impact_burst_l00_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
 
 /* Moves a projectile one step and counts its age. When it hits something it sets off a small
@@ -273,7 +273,7 @@ void aging_projectile_update_pal(Moby *obj) {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
     } frame;
-    AgingProjectileVars *ctx = obj->pvars;
+    AgingProjectileVars *vars = obj->pvars;
     char *position = obj->position;
     Moby *hit;
 
@@ -282,29 +282,29 @@ void aging_projectile_update_pal(Moby *obj) {
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
-    FastVecAdd(position, position, ctx);
+    FastVecAdd(position, position, vars);
     gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.00044f);
     part_spawn_random_bubble_pal(obj);
     frame.packet.source = obj;
     frame.packet.flags = 0x830000;
-    if (ctx->timer < 0xF2)
+    if (vars->timer < 0xF2)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage = (&g_weapon_table_l00[g_bouncing_weapon_index])->damage;
-    qcopy(&frame.packet.push, ctx);
+    qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
     frame.packet.push.f[3] = HIT_PUSH_MARK;
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    ctx->unk_14++;
+    vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         hit = g_collision_hit_l00.moby;
         if (hit) {
             Moby *model;
-            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0xF2) {
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0xF2) {
                 model = g_collision_hit_l00.moby;
                 if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                     obj->command = 1;
@@ -313,7 +313,7 @@ void aging_projectile_update_pal(Moby *obj) {
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
+                    reflect_vector(&frame.velocity, vars, &g_collision_hit_l00.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PAL_SPEED(PER_SEC(2)));
                     vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
                 }
@@ -322,21 +322,21 @@ void aging_projectile_update_pal(Moby *obj) {
             if (g_collision_hit_l00.surface > 0) {
                 obj->command = 1;
                 qcopy(position, &g_collision_hit_l00.point);
-                reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
+                reflect_vector(&frame.velocity, vars, &g_collision_hit_l00.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PAL_SPEED(PER_SEC(2)));
                 vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(&ctx->timer)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         obj->command = 1;
-        FastVecAdd((char *)&frame.velocity, &frame.velocity, ctx);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, vars);
     }
     if (obj->command) {
-        effect_slot_free(ctx->unk_1C);
-        if (ctx->unk_14 < 17)
+        effect_slot_free(vars->unk_1C);
+        if (vars->unk_14 < 17)
             part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst_pal(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00_pal(obj, &frame.velocity, &frame.normal);
     }
 }
 
@@ -348,34 +348,34 @@ extern int g_tile_grid_scroll[];
 
 /* Draws a grid of small square tiles over the whole screen. Each tile fades according to the
    object's timer and shows a random part of the texture (PAL: 75-tick fade). */
-void gfx_draw_fading_tile_grid_pal(Moby *self) {
-    SmolgGfxDrawVars *data = self->pvars;
+void gfx_draw_fading_tile_grid_pal(Moby *moby) {
+    SmolgGfxDrawVars *vars = moby->pvars;
     float screen_size[2];
     unsigned long packet;
-    int cols, rows, i, j;
-    float tile_pos[2];
-    float scroll, fade, fade_max;
+    int columns, rows, i, j;
+    float cell_pos[2];
+    float scroll, alpha_num, alpha_den;
     int color;
     int tex_u, tex_v;
 
     screen_size[0] = IntToFloat(g_screen_width.half_width);
     screen_size[1] = IntToFloat(g_screen_width.half_height);
     packet = GetEffectTextureDescriptor(0x1E);
-    cols = g_screen_width.width / 32 + 1;
+    columns = g_screen_width.width / 32 + 1;
     rows = g_screen_width.height / 32 + 1;
 
-    for (i = 0; i < cols; i++) {
+    for (i = 0; i < columns; i++) {
         int *scroll_ptr = g_tile_grid_scroll;
         for (j = 0; j < rows; j++) {
-            tile_pos[0] = (float)(i * 32);
-            tile_pos[1] = (float)(j * 32);
+            cell_pos[0] = (float)(i * 32);
+            cell_pos[1] = (float)(j * 32);
             scroll = (float)*scroll_ptr;
-            fade = IntToFloat(data->unk_140);
-            fade_max = IntToFloat(0x4B);
-            color = (FloatToInt(fade * 127.5f / fade_max) << 24) + 0xFF7F7F;
+            alpha_num = IntToFloat(vars->unk_140);
+            alpha_den = IntToFloat(0x4B);
+            color = (FloatToInt(alpha_num * 127.5f / alpha_den) << 24) + 0xFF7F7F;
             tex_u = math_random_int_below(0x20);
             tex_v = math_random_int_below(0x20);
-            DrawTexturedQuad(FloatToInt(tile_pos[0] - scroll), FloatToInt(tile_pos[1] - scroll), 0x20, 0x20, tex_u, tex_v, 0x20, 0x20, color, packet);
+            DrawTexturedQuad(FloatToInt(cell_pos[0] - scroll), FloatToInt(cell_pos[1] - scroll), 0x20, 0x20, tex_u, tex_v, 0x20, 0x20, color, packet);
         }
     }
 }

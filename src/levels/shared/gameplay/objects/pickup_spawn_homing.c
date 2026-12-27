@@ -4,6 +4,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
 /* The parts of a moby this unit touches. */
 
@@ -11,8 +12,6 @@
 extern Moby *g_homing_pickup_target __attribute__((sda));
 /* The head of the moby list. */
 extern Moby *g_moby_list_head_l05;
-
-extern void glow_l05_ring_init_state(Moby *);
 
 /* Spawns a moby of class 0x10CF at the caller's position with a random turn, remembers the
    last moby of class 0xFBF in the list the first time, and sets up the new moby's state. */
@@ -35,7 +34,7 @@ Moby *pickup_spawn_homing(Moby *caller)
                     g_homing_pickup_target = other;
             }
         }
-        glow_l05_ring_init_state(moby);
+        glow_ring_init_state_l05(moby);
         moby->scale = moby->pclass->scale;
         return moby;
     }

@@ -14,6 +14,7 @@
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
+#include "game/hero.h"
 
 typedef struct {
     Vec4 velocity;
@@ -40,7 +41,6 @@ extern MotionPath *g_cuboids_l01[] __attribute__((sda));
 extern CollisionHit g_collision_hit_l01;
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern int coll_capsule(void *, float, float, int, void *);
-extern int moby_push_out_of_wall(void *, void *, void *, void *);
 
 static inline void MotionLandingSpeed(float *speed, float rising, float falling)
 {

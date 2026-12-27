@@ -18,16 +18,16 @@ typedef struct GfxDraw8Vars {
 
 /* The init call goes to a different copy of the same body per level
  * (02: gfx_init_large_sprite_packet_b at 0x422690, 11: sprite_reset_large_record at 0x4336F0),
- * hence ref_L02_00422720_3. */
-extern unsigned int g_beam_strips_l02_middle_color __attribute__((sda));
-extern unsigned int g_beam_strips_l02_outer_color __attribute__((sda));
-extern unsigned int g_beam_strips_l02_core_color __attribute__((sda));
+ * hence gfx_init_large_sprite_packet_b_any. */
+extern unsigned int g_beam_strips_middle_color_l02 __attribute__((sda));
+extern unsigned int g_beam_strips_outer_color_l02 __attribute__((sda));
+extern unsigned int g_beam_strips_core_color_l02 __attribute__((sda));
 extern CameraSystem g_camera_l02;
 /* The packet initialiser: a different copy of the same body in each level. */
-extern void ref_L02_00422720_3(void *);
+extern void gfx_init_large_sprite_packet_b_any(void *);
 
 /* Build the three textured strips around the effect's two endpoints. */
-void gfx_l02_draw_beam_strips(Moby *moby)
+void gfx_draw_beam_strips_l02(Moby *moby)
 {
     WorldQuad middle_strip,outer_strip,core_strip;
     u64 texture;
@@ -40,13 +40,13 @@ void gfx_l02_draw_beam_strips(Moby *moby)
     middle_strip.tex1=setup;
     middle_strip.clamp=0;
     middle_strip.alpha=0x8000000040ULL | ((u64)(rand()%2+1)<<2);
-    middle_strip.colors[1]=g_beam_strips_l02_middle_color; middle_strip.colors[0]=g_beam_strips_l02_middle_color; middle_strip.colors[3]=g_beam_strips_l02_middle_color; middle_strip.colors[2]=g_beam_strips_l02_middle_color;
+    middle_strip.colors[1]=g_beam_strips_middle_color_l02; middle_strip.colors[0]=g_beam_strips_middle_color_l02; middle_strip.colors[3]=g_beam_strips_middle_color_l02; middle_strip.colors[2]=g_beam_strips_middle_color_l02;
     outer_strip.tex0=GetEffectTextureDescriptor(16);
     outer_strip.tex1=setup; outer_strip.alpha=state; outer_strip.clamp=0;
-    outer_strip.colors[1]=g_beam_strips_l02_outer_color; outer_strip.colors[0]=g_beam_strips_l02_outer_color; outer_strip.colors[3]=g_beam_strips_l02_outer_color; outer_strip.colors[2]=g_beam_strips_l02_outer_color;
+    outer_strip.colors[1]=g_beam_strips_outer_color_l02; outer_strip.colors[0]=g_beam_strips_outer_color_l02; outer_strip.colors[3]=g_beam_strips_outer_color_l02; outer_strip.colors[2]=g_beam_strips_outer_color_l02;
     texture=GetEffectTextureDescriptor(16);
     core_strip.tex0=texture; core_strip.tex1=setup; core_strip.alpha=state;
-    core_strip.clamp=0; core_strip.colors[1]=g_beam_strips_l02_core_color; core_strip.colors[0]=g_beam_strips_l02_core_color; core_strip.colors[3]=g_beam_strips_l02_core_color; core_strip.colors[2]=g_beam_strips_l02_core_color;
+    core_strip.clamp=0; core_strip.colors[1]=g_beam_strips_core_color_l02; core_strip.colors[0]=g_beam_strips_core_color_l02; core_strip.colors[3]=g_beam_strips_core_color_l02; core_strip.colors[2]=g_beam_strips_core_color_l02;
     middle_edge.q=0; outer_edge.q=0; core_edge.q=0;
     middle_edge.f[3]=1.0f; outer_edge.f[3]=1.0f; core_edge.f[3]=1.0f;
     core_edge.f[2]=math_random_float_range(0.2f,0.25f);
@@ -55,7 +55,7 @@ void gfx_l02_draw_beam_strips(Moby *moby)
     core_edge.f[2]*=vars->unk_60;
     outer_edge.f[2]*=vars->unk_60;
     middle_edge.f[2]*=vars->unk_60;
-    ref_L02_00422720_3(&middle_strip); ref_L02_00422720_3(&outer_strip); ref_L02_00422720_3(&core_strip);
+    gfx_init_large_sprite_packet_b_any(&middle_strip); gfx_init_large_sprite_packet_b_any(&outer_strip); gfx_init_large_sprite_packet_b_any(&core_strip);
     middle_strip.uv[0][0]=0; middle_strip.uv[0][1]=0; middle_strip.uv[1][0]=0; middle_strip.uv[1][1]=1; middle_strip.uv[2][0]=1; middle_strip.uv[2][1]=0; middle_strip.uv[3][0]=1; middle_strip.uv[3][1]=1;
     outer_strip.uv[0][0]=0; outer_strip.uv[0][1]=0; outer_strip.uv[1][0]=0; outer_strip.uv[1][1]=1; outer_strip.uv[2][0]=1; outer_strip.uv[2][1]=0; outer_strip.uv[3][0]=1; outer_strip.uv[3][1]=1;
     core_strip.uv[0][0]=0; core_strip.uv[0][1]=0; core_strip.uv[1][0]=0; core_strip.uv[1][1]=1; core_strip.uv[2][0]=1; core_strip.uv[2][1]=0; core_strip.uv[3][0]=1; core_strip.uv[3][1]=1;

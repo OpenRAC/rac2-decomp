@@ -5,7 +5,7 @@
 
 /*
  * Class 4372.
- * Its update: hit_l12_burst_update.
+ * Its update: hit_burst_update_l12.
  */
 typedef struct Burst4372Vars {
     /* 0x00 */ s32 unbreakable;

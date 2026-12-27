@@ -9,7 +9,7 @@
 #include "game/render.h"
 #include "game/collision.h"
 #include "game/math.h"
-
+#include "game/enemies.h"
 
 /* The hero state block, and the second block the frame counter lives in. Both are
    resident (below 0x1A7C80), so every level sees them at the same address. */
@@ -29,11 +29,8 @@ extern int D_L18_001AFBB0_sda __attribute__((sda));
 /* The resident counter, likewise read absolutely once and through $gp once. */
 extern int D_001A7390_sda __attribute__((sda));
 
-extern void hero_update_frame_input(void);
-extern void ref_L18_002C41F0_00(void);
-extern void ref_L18_002C41F0_01(int a0, int a1);
-extern void ref_L18_002C41F0_02(void);
-extern int receiver_bot_start_sequence(void *a0);
+extern void hero_reset_mode_flags_any(void);
+extern void hero_update_state_decider_any(void);
 
 /* One frame of level 18's hero update. Three openers run, then the hero block
    gates a block of work: the state byte has to be 4, the level's own counter has
@@ -44,7 +41,7 @@ extern int receiver_bot_start_sequence(void *a0);
    sub-updates are gated twice more by the state byte, and the last of them hands
    the hero's record to a helper. */
 /* Runs one frame of the player update for this level. */
-void hero_l18_update_frame(void)
+void hero_update_frame_l18(void)
 {
     char *blk;
     unsigned int now;
@@ -52,7 +49,7 @@ void hero_l18_update_frame(void)
 
     AdvanceHeroAnimation();
     hero_update_frame_input();
-    ref_L18_002C41F0_00();
+    hero_reset_mode_flags_any();
 
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
         if (g_target_lock_disabled_l18 == 0) {
@@ -60,7 +57,7 @@ void hero_l18_update_frame(void)
                 if (g_hero.state.current != HERO_STATE_STAND_STILL) {
                     if (FastDecTimer(((int)g_hero.moby->pvars) + 0x3BC) != 0) {
                         g_hero.health.hp = 0;
-                        ref_L18_002C41F0_01(0x91, 1);
+                        SetHeroMoveState(0x91, 1);
                     }
                     if (g_current_map_index == LEVEL_YEEDIL) {
                         if (g_hero_frame_flag == 0) {
@@ -81,7 +78,7 @@ void hero_l18_update_frame(void)
         }
     }
 
-    ref_L18_002C41F0_02();
+    hero_update_state_decider_any();
 
     RebuildRegionObjectMembership();
     if (g_hero.vehicle_mode == HERO_AS_RATCHET)
@@ -107,7 +104,6 @@ void hero_l18_update_frame(void)
 extern unsigned int g_moby_group_lists_l18[];
 extern Moby *g_moby_pool_start_l18;
 extern int g_moby_group_count_l18 __attribute__((sda));
-extern void protopet_choose_anim_if_active(unsigned char *a0);
 
 /* Walks the id list of the object's group and hands every entity it names to
    protopet_choose_anim_if_active. Retail's loop is not rotated (the test sits below the body); the second

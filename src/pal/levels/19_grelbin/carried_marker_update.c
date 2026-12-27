@@ -27,22 +27,22 @@ extern CameraSystem g_camera_l19;
 extern char *cam_alloc_override_slot_pal(int);
 
 /* Per-frame update of the carried-object marker: arms it, tracks a linked flag, and while the hero is in state 0x31 places and sizes the marker from the grabbed object's bounds. */
-void carried_marker_update_pal(Moby *moby) {
-    float offset[4];
-    float target_position[4];
-    Moby *hero_ptr;
+void carried_marker_update_pal(Moby *obj) {
+    float marker_offset[4];
+    float marker_pos[4];
+    Moby *held_object;
 
-    CarriedMarkerVars *link = moby->pvars;
+    CarriedMarkerVars *vars = obj->pvars;
 
-    switch (moby->state) {
+    switch (obj->state) {
     case 0:
         g_carried_marker_cam_slot = 0;
-        moby->state = 1;
-        moby->update_dist = 0xFF;
+        obj->state = 1;
+        obj->update_dist = 0xFF;
         return;
     case 1:
-        if (link->cuboid_index != -1) {
-            if (IsPointInCuboid((char *)g_camera_l19.pos, link->cuboid_index) != 0) {
+        if (vars->cuboid_index != -1) {
+            if (IsPointInCuboid((char *)g_camera_l19.pos, vars->cuboid_index) != 0) {
                 g_occl_fallback_mode_l19 = 2;
             } else if (g_occl_fallback_mode_l19 == 2) {
                 g_occl_fallback_mode_l19 = 0;
@@ -52,9 +52,9 @@ void carried_marker_update_pal(Moby *moby) {
     default:
         return;
     }
-    if (g_hero.state.current == HERO_STATE_RIDE && (hero_ptr = g_hero.ship_moby) != 0) {
-        vec_build_spherical_offset(offset, g_carried_marker_radius, hero_ptr->rot[2], -hero_ptr->rot[1] * 0.5f);
-        FastVecAdd(target_position, offset, g_hero.ship_moby->position);
+    if (g_hero.state.current == HERO_STATE_RIDE && (held_object = g_hero.ship_moby) != 0) {
+        vec_build_spherical_offset(marker_offset, g_carried_marker_radius, held_object->rot[2], -held_object->rot[1] * 0.5f);
+        FastVecAdd(marker_pos, marker_offset, g_hero.ship_moby->position);
         if (g_carried_marker_cam_slot == 0) {
             g_carried_marker_cam_slot = cam_alloc_override_slot_pal(5);
             if (g_carried_marker_cam_slot == 0) {
@@ -71,7 +71,7 @@ void carried_marker_update_pal(Moby *moby) {
             FLD(g_carried_marker_cam_slot, float, 8) = g_carried_marker_override_z;
         }
         FLD(g_carried_marker_cam_slot, u8, 0x1F) = 1;
-        FastVecSub(g_carried_marker_cam_slot + 0x20, target_position, g_camera_l19.pos);
+        FastVecSub(g_carried_marker_cam_slot + 0x20, marker_pos, g_camera_l19.pos);
         return;
     }
     if (g_carried_marker_cam_slot != 0) {

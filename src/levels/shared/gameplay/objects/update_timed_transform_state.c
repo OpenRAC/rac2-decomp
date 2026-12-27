@@ -8,6 +8,11 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/moby.h"
+#include "game/system.h"
+#include "game/text.h"
+#include "game/vehicles.h"
 
 extern HeroMobyDefault g_hero_moby_default NOT_SDA;
 extern int g_occl_fallback_mode_l05;
@@ -35,24 +40,14 @@ extern char g_ship_saved_position[] __attribute__((sda));
 extern char g_ship_saved_matrix_row0[] __attribute__((sda));
 extern char g_ship_saved_matrix_row1[] __attribute__((sda));
 extern char g_ship_saved_matrix_row2[] __attribute__((sda));
-extern char g_ship_l05_rumble_waves[];
-
-extern void UpdateSteeringInput(void *, void *, void *);
-extern void ship_apply_steering_rotation(void *, void *, void *);
-extern void cam_update_chase_position(void *);
-extern void UpdateDrivenMobyTransform(void *);
-extern void ship_update_record_transform(void *, float);
-extern void ship_respawn_at_best_saved_slot(void *);
-extern float hero_get_clamped_stat(void);
-extern int hero_get_state_value_c(void);
-
+extern char g_ship_rumble_waves_l05[];
 
 /* Dispatches the flight controller and its timed transform transitions. */
 /* Runs the player's ship each frame. It steers normally and handles the screen fades and resets between ship states. */
 void UpdateTimedTransformState(Camera *obj)
 {
     int yaw_rate, pitch_rate;
-    char *input = *(char **)((u8 *)obj + 0x70) + 0x50;
+    char *input = obj->state_buf + 0x50;
     float yaw_param0 = g_cam_yaw_param_first, yaw_param1 = g_cam_yaw_param_second, yaw_param2 = g_cam_yaw_param_third;
     float pitch_param0 = g_cam_pitch_param_first, pitch_param1 = g_cam_pitch_param_second, pitch_param2 = g_cam_pitch_param_third;
 
@@ -69,9 +64,9 @@ void UpdateTimedTransformState(Camera *obj)
         g_hero.hide_hero = 1;
     }
     if (!g_ship_enable_flag) {
-        *(unsigned short *)((u8 *)(char *)g_hero_moby_default.object + 0x34) |= 0x41;
-        *(unsigned short *)((u8 *)(char *)g_hero_moby_default.object + 0x34) &= 0xEFFF;
-        *(int *)((u8 *)(char *)g_hero_moby_default.object + 0x98) = 0;
+        g_hero_moby_default.object->flags |= 0x41;
+        g_hero_moby_default.object->flags &= 0xEFFF;
+        g_hero_moby_default.object->collision = 0;
     }
     g_cam_chase_goal_rate = hero_get_clamped_stat();
     if (hero_get_state_value_c()) return;
@@ -138,7 +133,7 @@ void UpdateTimedTransformState(Camera *obj)
             if (g_current_map_index == LEVEL_YEEDIL) reset_speed = PER_SEC(16);
             ship_update_record_transform(obj, reset_speed);
             if (g_ship_crash_recovery_time - 20 < g_ship_transition_timer) {
-                actuator_play_waves(g_ship_l05_rumble_waves);
+                actuator_play_waves(g_ship_rumble_waves_l05);
             }
         }
         break;

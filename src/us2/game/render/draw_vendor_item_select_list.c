@@ -13,7 +13,6 @@ extern VendorState g_vendor_menu_state;
 extern float g_pal_aspect_scale[] MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR, g_screen_height MACRO_ADDR;
-extern unsigned int ui_get_item_color(int);
 extern int text_measure_width_first_font(char *,int,float);
 extern void draw_large_text_edge_faded_us2(float,float,unsigned long,float,char *,int);
 
@@ -63,12 +62,12 @@ void DrawVendorItemSelectList_us2(void)
             hud_draw_sprite_gradient(icon,y+4,screen_y(329),40,(int)(g_pal_aspect_scale[0]*40.0f+0.5f),colors);
             if (g_vendor_menu_state.rows.items[index].is_upgrade) {
                 char *text = GetLocalizedString(0x30f5);
-                int text_x = (text_measure_width_first_font(text,-1,0.75f) >> 1) - 25;
-                draw_large_text_edge_faded_us2((float)(y - text_x - 1),(float)screen_y(366),0x80f0f0f0UL,0.75f,text,-1);
+                int tx = (text_measure_width_first_font(text,-1,0.75f) >> 1) - 25;
+                draw_large_text_edge_faded_us2((float)(y - tx - 1),(float)screen_y(366),0x80f0f0f0UL,0.75f,text,-1);
             } else if (g_vendor_menu_state.rows.items[index].is_ammo == 1) {
                 char *text = GetLocalizedString(0x2c5f);
-                int text_x = (text_measure_width_first_font(text,-1,0.75f) >> 1) - 25;
-                draw_large_text_edge_faded_us2((float)(y - text_x - 1),(float)screen_y(366),0x80f0f0f0UL,0.75f,text,-1);
+                int tx = (text_measure_width_first_font(text,-1,0.75f) >> 1) - 25;
+                draw_large_text_edge_faded_us2((float)(y - tx - 1),(float)screen_y(366),0x80f0f0f0UL,0.75f,text,-1);
             }
         }
         i++;

@@ -10,32 +10,32 @@ extern float g_water_timer_fade_in_scale SDATA(ref_L04_003C6FE8_01);
 extern float g_water_texture_scroll SDATA(ref_L04_003C6FE8_02);
 
 /* Runs the water timer: on the first call it sets up the particle timing values (PAL: 50 Hz), then it scrolls a texture offset every frame. */
-void water_timer_update_pal(u8 *moby_data)
+void water_timer_update_pal(u8 *moby)
 {
-    int v;
+    int frames;
 
-    switch (moby_data[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        v = 0x32;
+        frames = 0x32;
         D_L04_001B2E84_1 = 0;
-        moby_data[0x20] = 1;
-        moby_data[0x30] = 0xFF;
-        g_particle_life_step = v;
-        g_water_timer_fade_in_frames = v;
+        moby[0x20] = 1;
+        moby[0x30] = 0xFF;
+        g_particle_life_step = frames;
+        g_water_timer_fade_in_frames = frames;
         {
-            float duration = IntToFloat(v);
+            float duration = IntToFloat(frames);
             g_water_timer_fade_in_scale = 1.0f / duration;
         }
-        g_particle_delay_reload = v;
+        g_particle_delay_reload = frames;
         g_particle_fade_scale = 0.02f;
         break;
     case 1:
         {
-            float t = g_water_texture_scroll - 0.003f;
+            float scroll = g_water_texture_scroll - 0.003f;
 
-            g_water_texture_scroll = t;
-            if (t <= -8.0f)
-                g_water_texture_scroll = t + 8.0f;
+            g_water_texture_scroll = scroll;
+            if (scroll <= -8.0f)
+                g_water_texture_scroll = scroll + 8.0f;
         }
         break;
     }

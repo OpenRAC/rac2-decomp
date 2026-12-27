@@ -11,14 +11,14 @@
 
 extern float g_pair_game_centre_pull __attribute__((sda));
 
-typedef struct OBJ2 {
+typedef struct HelperActiveFlagObject {
     char pad0[0x28];
     int f28;
     char pad1[0x68 - 0x2C];
-    struct OBJ2 *f68;
-} OBJ2;
+    struct HelperActiveFlagObject *f68;
+} HelperActiveFlagObject;
 
-extern OBJ2 *g_active_pickup_object __attribute__((sda));
+extern HelperActiveFlagObject *g_active_pickup_object __attribute__((sda));
 
 extern int g_special_moby_count __attribute__((sda));
 
@@ -38,7 +38,7 @@ void pair_game_apply_centre_pull(float x, float y, float unused_step, float *vel
 /* Sets a flag on the current active helper object, if there is one. */
 void helper_set_active_flag(void)
 {
-    OBJ2 *p = g_active_pickup_object;
+    HelperActiveFlagObject *p = g_active_pickup_object;
     if (p != 0)
         p->f68->f28 = 1;
 }
@@ -93,14 +93,14 @@ void pair_game_draw_scores(Moby *object)
 
 extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
 extern int g_explosion_particle_count __attribute__((sda));
-extern float g_explosion_l00_speed_min __attribute__((sda));
-extern float g_explosion_l00_speed_max;
+extern float g_explosion_speed_min_l00 __attribute__((sda));
+extern float g_explosion_speed_max_l00;
 extern int g_sparkle_kind_ranges[] __attribute__((sda));
 extern float g_sparkle_size_b;
 extern int g_explosion_particle_colors[2] __attribute__((sda));
 
 /* Throws out a burst of small coloured particles from a position, like an explosion. */
-void part_l00_spawn_explosion_particles(char *object, float *position)
+void part_spawn_explosion_particles_l00(char *object, float *position)
 {
     float point[4], velocity[4];
     int i;
@@ -109,7 +109,7 @@ void part_l00_spawn_explosion_particles(char *object, float *position)
         int *color;
         vec_random_direction(point, 0.0f, 0.333f);
         FastVecAdd(point, point, position);
-        vec_random_direction(velocity, g_explosion_l00_speed_min * (1.0f / 60.0f), g_explosion_l00_speed_max * (1.0f / 60.0f));
+        vec_random_direction(velocity, g_explosion_speed_min_l00 * (1.0f / 60.0f), g_explosion_speed_max_l00 * (1.0f / 60.0f));
         kind = math_random_int_range(g_sparkle_kind_ranges[1], g_sparkle_kind_ranges[2]);
         color = &g_explosion_particle_colors[(unsigned char)object[0xbc]];
         random = math_random_int_below(255);

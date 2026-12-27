@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/memcard.h"
-
+#include "game/save.h"
 
 /* Start a memory-card save. Adapted from RAC1 memcard_Save (GPL-3.0),
  * using RAC2's slot layout and the observed byte-sized entry field. */
@@ -17,7 +17,6 @@ extern int sceCdReadClock(void *);
 extern void clock_to_local_time(void *);
 extern void map_copy_band_colours(void), map_fill_buffer(void *);
 extern void *memcpy(void *, const void *, unsigned int);
-extern int save_pack_records(void *, int, int *);
 /* Prepares a memory card save: stamps the clock, packs the save records into the two buffers and
    starts the write countdown (15) for the active card. `request` is OR-ed into the word at
    +0x17C, and nothing is packed while that word stays 0. A non-negative `level` is saved as the

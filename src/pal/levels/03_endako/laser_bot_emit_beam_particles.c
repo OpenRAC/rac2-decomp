@@ -5,15 +5,12 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
-    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
-extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 /* laser_bot_emit_beam_particles_pal, the PAL copy of laser_bot_emit_beam_particles: the same C, where 0.016666668f becomes
  * 0.020000001f and the first random value is scaled to 50 Hz. The scale's extra insns keep loop.c from
  * hoisting 210000.0f on its own, so the loop's constants are locals, in retail's preheader order. */
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 extern int g_laser_beam_particle_loops __attribute__((sda));
 extern int g_laser_beam_particle_count __attribute__((sda));
 extern int g_laser_beam_particle_color __attribute__((sda));
@@ -30,7 +27,7 @@ extern int D_L03_001B1C60_1[] MACRO_ADDR;
 extern int g_laser_beam_type_range __attribute__((sda));
 extern float D_L03_001B1C70_1[] MACRO_ADDR;
 /* Emits two particle families along the visible segment between from and to. */
-void laser_bot_emit_beam_particles_pal(Moby *moby, Vec4 *from, Vec4 *to, int enabled) {
+void laser_bot_emit_beam_particles_pal(Moby *entity, Vec4 *from, Vec4 *to, int enabled) {
     Vec4 test, velocity, point, aux;
     int i, count, color, rotation;
     float life, step;
@@ -52,7 +49,7 @@ void laser_bot_emit_beam_particles_pal(Moby *moby, Vec4 *from, Vec4 *to, int ena
     if (enabled) {
         int j;
         count = g_laser_beam_particle_count;
-        if (moby->state == 5) count = math_random_int_below(2);
+        if (entity->state == 5) count = math_random_int_below(2);
         step = 1.0f / (float)g_laser_beam_particle_count;
         for (j=0; j<count; j++) {
             point.q = 0;
@@ -65,9 +62,9 @@ void laser_bot_emit_beam_particles_pal(Moby *moby, Vec4 *from, Vec4 *to, int ena
             lerp_vector(&aux, from, to, life + (float)j * step);
             aux.f[2] += 0.02f;
             {
-                Particle *particle = part_spawn_trail(&aux, &velocity, &point, 0x40000000, 0x10000000, 5,
+                Particle *p = part_spawn_trail(&aux, &velocity, &point, 0x40000000, 0x10000000, 5,
                                     g_laser_beam_type_range, D_L03_001B1C60_1[1], -1);
-                if (particle) particle->shape = 1;
+                if (p) p->shape = 1;
             }
         }
     }

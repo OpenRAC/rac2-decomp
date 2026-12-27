@@ -8,14 +8,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "structs/camera.h"
-
-extern struct Particle *part_spawn_fading_drift(void *position, void *velocity, int life, int color, int spin_speed,
-    int start_alpha, int end_alpha, float start_size, float end_size, float gravity, int picture);
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-extern void part_spawn_random_direction_effect(void *, float, float);
-extern struct Moby *part_spawn_shockwave_ring(void *parent, void *position, void *unk_vector, int duration, int red,
-    int green, int blue, int alpha, float scale);
-extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
+#include "game/particles.h"
 
 /* KEPT: some prototypes have their floats after the integers and some between them; the order decides which argument is
    worked out first. */

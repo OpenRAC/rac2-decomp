@@ -10,17 +10,17 @@ extern void *part_spawn_ground_effect(void *, u32, u32, u32, s32, s32, s32, f32,
 s32 route_check_object_points(u8 *, u8 *, u8 *);
 
 /* Spawns two puffs of particles with random size and speed, used by the particle emitter. */
-void part_spawn_emitter_pair_pal(u8 *moby, s32 position, s32 velocity) {
-    f32 spawn_pos[3];
+void part_spawn_emitter_pair_pal(u8 *moby, s32 matrix, s32 color) {
+    f32 velocity[3];
     f32 size, life;
     s32 spin, vel;
 
-    vel = velocity;
+    vel = color;
     size = math_random_float_range(0.25f, 1.0f);
     spin = math_random_int_below(2);
     life = math_random_float_range(3.0f, 7.0f) * (0.00040000002f);
-    vec_random_direction(spawn_pos, 0.0f, 0.1f);
-    FastVecAdd(spawn_pos, spawn_pos, position);
-    part_spawn_ground_effect(spawn_pos, 0x21, 0x7F800000, 0, spin, vel, 0, size * 0.2f, size, life);
-    part_spawn_ground_effect(spawn_pos, 0x32, 0x7F7F7F7F, 1, -spin, vel, 0, size * 0.14f, size * 0.7f, life);
+    vec_random_direction(velocity, 0.0f, 0.1f);
+    FastVecAdd(velocity, velocity, matrix);
+    part_spawn_ground_effect(velocity, 0x21, 0x7F800000, 0, spin, vel, 0, size * 0.2f, size, life);
+    part_spawn_ground_effect(velocity, 0x32, 0x7F7F7F7F, 1, -spin, vel, 0, size * 0.14f, size * 0.7f, life);
 }

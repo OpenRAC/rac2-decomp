@@ -8,9 +8,9 @@
 #include "game/hero.h"
 #include "game/math.h"
 
-extern int hero_l13_set_move_state(int,int);
+extern int hero_set_move_state_l13(int,int);
 /* Gate that swings open when the player triggers it, stays open while the player is near, and closes again when the player leaves. */
-void gate_l13_update(Moby *moby) {
+void gate_update_l13(Moby *moby) {
     GateVars *vars=moby->pvars;
     if (!vars) { DeleteMoby(moby); return; }
     switch (moby->state) {
@@ -25,7 +25,7 @@ void gate_l13_update(Moby *moby) {
         if (hero_is_current_selected_id(moby)) {
             if (g_hero.magnet_mode==1 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
                 moby->state_time=0;
-                hero_l13_set_move_state(HERO_STATE_STAND_STILL,1);
+                hero_set_move_state_l13(HERO_STATE_STAND_STILL,1);
                 moby->state=2;
             }
             if (vars->cuboid_index!=-1 || !vars->watched_moby) break;
@@ -44,7 +44,7 @@ void gate_l13_update(Moby *moby) {
             math_apply_axis_rotation_to_quat(moby->rot_rows[2],moby->rot_rows[2],moby->rot_rows[1],DEG(1));
             moby->state_time++;
         } else {
-            hero_l13_set_move_state(HERO_STATE_IDLE,1);
+            hero_set_move_state_l13(HERO_STATE_IDLE,1);
             moby->state=7;
         }
         break;

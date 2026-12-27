@@ -22,7 +22,7 @@ extern void level_update_glow_objects_pal(char *);
    level_update_glow_objects_pal. */
 void level_setup_glow_effects_pal(Moby *object, int spawn)
 {
-    GlowEntry *record;
+    GlowEntry *glow_record;
     int i;
 
     if (g_cheats[CHEAT_BIG_HEAD_RATCHET])
@@ -52,13 +52,13 @@ void level_setup_glow_effects_pal(Moby *object, int spawn)
         return;
     }
     if ((int)g_hero.items[1].moby) {
-        record = g_glow_records_l00;
-        for (i = 0; i < 2; i++, record++) {
-            if (record->initialized == 0) {
-                AttachManipulator(object, i + 22, record);
-                record->scale[0] = 0.01f;
-                record->scale[1] = 0.01f;
-                record->scale[2] = 0.01f;
+        glow_record = g_glow_records_l00;
+        for (i = 0; i < 2; i++, glow_record++) {
+            if (glow_record->initialized == 0) {
+                AttachManipulator(object, i + 22, glow_record);
+                glow_record->scale[0] = 0.01f;
+                glow_record->scale[1] = 0.01f;
+                glow_record->scale[2] = 0.01f;
             }
         }
     }

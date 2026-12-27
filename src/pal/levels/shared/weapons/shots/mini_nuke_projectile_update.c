@@ -14,6 +14,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/moby_blocks.h"
+
 typedef struct {
     Vec4 previous, position, velocity;
     unsigned char *hit;
@@ -23,17 +24,19 @@ typedef struct {
     int flags0, flags1, enabled, surface, active;
     float tolerance;
 } BounceQuery;
-extern char *ref_L00_003E7270_00(VecQuad *, VecQuad *);
-extern float g_nuke_move_speed;
-extern float g_mini_nuke_collision_response __attribute__((sda));
-extern float g_mini_nuke_collision_friction __attribute__((sda));
-extern CollisionHit g_collision_hit_l00 __attribute__((nosda));
+
 typedef struct {
     Vec4 previous;
     int excluded[2];
     BounceQuery query;
     Vec4 point, normal, offset;
 } BounceWorkspace;
+
+extern char *mini_nuke_blast_create(VecQuad *, VecQuad *);
+extern float g_nuke_move_speed;
+extern float g_mini_nuke_collision_response __attribute__((sda));
+extern float g_mini_nuke_collision_friction __attribute__((sda));
+extern CollisionHit g_collision_hit_l00 __attribute__((nosda));
 
 /* Updates the Mini Nuke projectile: it flies and bounces, then explodes and removes itself when it lands or leaves the map (PAL: 50 Hz timings). */
 void mini_nuke_projectile_update_pal(Moby *object) {
@@ -54,7 +57,7 @@ void mini_nuke_projectile_update_pal(Moby *object) {
         part_steer_effect_direction(state->effect_slot, state, 0);
         vec_add_object_direction_scaled(object->position, (float *)state, g_nuke_move_speed * PAL_ACCEL(PER_SEC_SQ(1)));
         work.excluded[0] = 0;
-        work.excluded[1] = 0xA5A;
+        work.excluded[1] = MOBY_CLASS_MINI_NUKE;
         qcopy(&work.query.previous, &work.previous);
         qcopy(&work.query.position, object->position);
         qcopy(&work.query.velocity, state);
@@ -74,7 +77,7 @@ void mini_nuke_projectile_update_pal(Moby *object) {
         if (collision == 2)
             object->state = 2;
         if (work.query.hit) {
-            category = *(short *)(*(char **)(work.query.hit + 0x24) + 0x46);
+            category = ((Moby *)work.query.hit)->pclass->type;
             if (category == 5 || category == 9 || (*(unsigned short *)(work.query.hit + 0x34) & 0x4000)) {
                 info = moby_get_target_info(work.query.hit);
                 moby_get_facing_direction(work.query.hit + 0x10, work.normal.f);
@@ -99,7 +102,7 @@ void mini_nuke_projectile_update_pal(Moby *object) {
         break;
     case 2:
         PlayMobySound(0, 0, object);
-        spawn = ref_L00_003E7270_00((VecQuad *)object->position, (VecQuad *)state->timer);
+        spawn = mini_nuke_blast_create((VecQuad *)object->position, (VecQuad *)state->timer);
         *(int *)(spawn + 0xB8) = state->shooter;
         effect_slot_free(state->effect_slot);
         DeleteMoby(object);

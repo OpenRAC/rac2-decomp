@@ -34,7 +34,6 @@ void subtitles_screen_init(UiToggleScreen *object, UiPool *argument)
     object->selected = 0;
     subtitles_screen_update(object, 0);
 }
-extern int controls_screen_update(void *, int);
 extern int g_controls_screen_prompt_ids[2] __attribute__((sda));
 /* Sets up a menu page with two on/off options. */
 void controls_screen_init(UiToggleScreen *object, UiPool *argument)
@@ -63,7 +62,6 @@ void controls_screen_init(UiToggleScreen *object, UiPool *argument)
     object->selected = 0;
     controls_screen_update(object, 0);
 }
-extern int vibration_screen_update(void *, int);
 extern int g_vibration_screen_prompt_ids[2] __attribute__((sda));
 /* Sets up another menu page with a single on/off option. */
 void vibration_screen_init(UiToggleScreen *object, UiPool *argument)
@@ -93,7 +91,6 @@ void vibration_screen_init(UiToggleScreen *object, UiPool *argument)
     vibration_screen_update(object, 0);
 }
 
-extern int single_toggle_d_update(void *, int);
 extern int g_single_toggle_d_prompt_ids[2] __attribute__((sda));
 /* Sets up another menu page with a single on/off option. */
 void single_toggle_d_init(UiToggleScreen *object, UiPool *argument)
@@ -123,7 +120,6 @@ void single_toggle_d_init(UiToggleScreen *object, UiPool *argument)
     single_toggle_d_update(object, 0);
 }
 
-extern int single_toggle_e_update(void *, int);
 extern int g_single_toggle_e_prompt_ids[2] __attribute__((sda));
 /* Sets up another menu page with a single on/off option. */
 void single_toggle_e_init(UiToggleScreen *object, UiPool *argument)
@@ -154,7 +150,6 @@ void single_toggle_e_init(UiToggleScreen *object, UiPool *argument)
 }
 
 extern int g_list_page_prompt_ids[2] __attribute__((sda));
-extern void option_list_set_marks_selected(void *, int);
 /* Sets up a menu page that shows a scrolling list. */
 void list_page_init(UiListPage *object, UiPool *argument)
 {

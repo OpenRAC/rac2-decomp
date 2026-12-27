@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 /* EE integer and floating-point argument banks retain their measured order. */
 extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, float, unsigned int, float, int);
 /* Throws a number of debris pieces outward in a ring around the object. */
-void debris_spawn_ring(unsigned char *moby, int count, float low, float high, float radius, float speed)
+void debris_spawn_ring(Moby *moby, int count, float low, float high, float radius, float speed)
 {
     Vec4 position;
     Vec4 velocity;
@@ -21,7 +22,7 @@ void debris_spawn_ring(unsigned char *moby, int count, float low, float high, fl
             position.f[2] = math_random_float_range(0.0f, 1.0f);
             vec_scale_to_length(&velocity, &position, math_random_float_range(speed * 0.75f, speed * 1.25f));
             position.f[2] = math_random_float_range(low, high);
-            FastVecAdd(&position, moby + 0x10, &position);
+            FastVecAdd(&position, moby->position, &position);
             SpawnTintedEffects(moby, &position, 0.0f, 1, 1, &velocity, 0.0f, 1.0f, 0x80402000, 3.5f, 0);
         } while (--remaining);
     }

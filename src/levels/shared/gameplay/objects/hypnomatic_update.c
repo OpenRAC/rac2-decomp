@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/orbit_spark.h"
 #include "structs/collision.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -35,10 +36,10 @@ typedef struct SparkDrawVars {
 extern CollisionHit g_collision_hit_l00;
 typedef struct { float x, y, z; int unused; float position[4]; } EffectLightRecord;
 extern PointLight g_point_lights_l00[];
-extern void part_l00_spawn_spark_burst_2(float *, float *, int, int);
+extern void part_spawn_spark_burst_2_l00(float *, float *, int, int);
 extern void spark_spawn_orbit(Moby *, char *);
 
-extern void ref_L00_003C1FC8_00(char *p);
+extern void sprite_reset_large_record_any_2(char *p);
 
 extern CameraSystem g_camera_l00;
 
@@ -113,8 +114,8 @@ char *spark_move_projectile(Moby *moby)
         FastVecScale(ctx, projection, 0.85f);
         FastVecAdd(ctx, remainder, ctx);
         FastVecScale(ctx->velocity, ctx->velocity, 0.95f);
-        part_l00_spawn_spark_burst_2((char *)g_collision_hit_l00.point.i, normal, 6, 0x72FF);
-        part_l00_spawn_spark_burst_2((char *)g_collision_hit_l00.point.i, normal, 6, 0xFF0000);
+        part_spawn_spark_burst_2_l00(g_collision_hit_l00.point.i, normal, 6, 0x72FF);
+        part_spawn_spark_burst_2_l00(g_collision_hit_l00.point.i, normal, 6, 0xFF0000);
         PlayMobySound(1, 0, moby);
     }
     light_index = ctx->light_index;
@@ -190,57 +191,57 @@ void spark_spawn_orbiting_record(Moby *self, Moby *target, int count)
     char *position = self->position;
     char *target_position = target->position;
     MovingEffectVars *data = self->pvars;
-    char *p;
+    OrbitSpark *p;
     TargetInfo *info;
     float v[4];
     int i;
     for (i = 0; i < 30; i++) {
-        p = pool + i * 0xA0;
-        if (*(int *)(p + 0x8C) == 0) {
+        p = (OrbitSpark *)(pool + i * 0xA0);
+        if (p->owner == 0) {
             float max_angle, min_angle;
             float max_scale, min_scale;
             float max_dist, min_dist;
-            *(char **)(p + 0x8C) = self;
+            p->owner = self;
             data->delay++;
-            qcopy(p + 0x20, position);
+            qcopy(p->start, position);
             min_angle = -PI;
             max_angle = PI;
             min_scale = 0.001f;
             max_scale = 0.005f;
             min_dist = 3.25f;
             max_dist = 4.75f;
-            *(float *)(p + 0x40) = math_random_float_range(min_angle, max_angle);
-            *(float *)(p + 0x44) = math_random_float_range(min_angle, max_angle);
-            *(float *)(p + 0x48) = math_random_float_range(min_angle, max_angle);
-            *(float *)(p + 0x64) = math_random_float_range(min_angle, max_angle);
-            *(float *)(p + 0x68) = math_random_float_range(min_angle, max_angle);
-            *(float *)(p + 0x6C) = math_random_float_range(min_angle, max_angle);
-            *(float *)(p + 0x4C) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(p + 0x50) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(p + 0x54) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(p + 0x70) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(p + 0x74) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(p + 0x78) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(p + 0x58) = math_random_float_range(min_dist, max_dist);
-            *(float *)(p + 0x5C) = math_random_float_range(min_dist, max_dist);
-            *(float *)(p + 0x60) = math_random_float_range(min_dist, max_dist);
-            *(float *)(p + 0x7C) = math_random_float_range(min_dist, max_dist);
-            *(float *)(p + 0x80) = math_random_float_range(min_dist, max_dist);
-            *(float *)(p + 0x84) = math_random_float_range(min_dist, max_dist);
+            p->angle_a[0] = math_random_float_range(min_angle, max_angle);
+            p->angle_a[1] = math_random_float_range(min_angle, max_angle);
+            p->angle_a[2] = math_random_float_range(min_angle, max_angle);
+            p->angle_b[0] = math_random_float_range(min_angle, max_angle);
+            p->angle_b[1] = math_random_float_range(min_angle, max_angle);
+            p->angle_b[2] = math_random_float_range(min_angle, max_angle);
+            p->turn_a[0] = math_random_signed_float_range(min_scale, max_scale);
+            p->turn_a[1] = math_random_signed_float_range(min_scale, max_scale);
+            p->turn_a[2] = math_random_signed_float_range(min_scale, max_scale);
+            p->turn_b[0] = math_random_signed_float_range(min_scale, max_scale);
+            p->turn_b[1] = math_random_signed_float_range(min_scale, max_scale);
+            p->turn_b[2] = math_random_signed_float_range(min_scale, max_scale);
+            p->radius_a[0] = math_random_float_range(min_dist, max_dist);
+            p->radius_a[1] = math_random_float_range(min_dist, max_dist);
+            p->radius_a[2] = math_random_float_range(min_dist, max_dist);
+            p->radius_b[0] = math_random_float_range(min_dist, max_dist);
+            p->radius_b[1] = math_random_float_range(min_dist, max_dist);
+            p->radius_b[2] = math_random_float_range(min_dist, max_dist);
             vec_clear_128(p);
-            vec_clear_128(p + 0x10);
-            *(int *)(p + 0x94) = count;
-            *(int *)(p + 0x98) = count;
-            *(char **)(p + 0x90) = target;
-            *(int *)(p + 0x9C) = 0;
-            *(int *)(p + 0x88) = 20;
+            vec_clear_128(p->start_wobble);
+            p->time_left = count;
+            p->flight_time = count;
+            p->target = target;
+            p->has_arrived = 0;
+            p->linger = 20;
             info = moby_get_target_info(target);
             if (info) {
                 moby_forward_position_call(target, v, 1);
                 FastVecScale(v, v, info->aim_height);
-                FastVecAdd(p + 0x30, v, target->position);
+                FastVecAdd(p->end, v, target->position);
             } else {
-                qcopy(p + 0x30, target_position);
+                qcopy(p->end, target_position);
             }
             break;
         }
@@ -280,7 +281,7 @@ void sprite_reset_record(WorldQuad *record)
 }
 
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
-void vec_l00_derive_element_from_neighbours_2(Vec4f *object, int index)
+void vec_derive_element_from_neighbours_2_l00(Vec4f *object, int index)
 {
     char local[16];
 
@@ -291,7 +292,7 @@ void vec_l00_derive_element_from_neighbours_2(Vec4f *object, int index)
 /* Implemented in gfx_draw_two_color_ribbon.c. */
 
 /* Measured partial layout of one 0xB0-byte record of the table at g_orbit_spark_records. */
-typedef struct Slot {
+typedef struct SparkOrbitSlot {
     unsigned char prefix_00[0x50];
     float f_50;
     float f_54;
@@ -315,9 +316,9 @@ typedef struct Slot {
     void *w_9C;
     void *owner_A0;
     unsigned char tail_A4[0xC];
-} Slot;
+} SparkOrbitSlot;
 
-extern Slot g_orbit_spark_records[];
+extern SparkOrbitSlot g_orbit_spark_records[];
 
 /* Claims the first free record of the sixteen 0xB0-byte records at g_orbit_spark_records, keeps the
    owner's pointer in it and fills the drawn values. The base and the output pointer are kept
@@ -326,8 +327,8 @@ extern Slot g_orbit_spark_records[];
    way retail does. */
 void spark_spawn_orbit(Moby *moby, char *linked_value)
 {
-    Slot *base = g_orbit_spark_records;
-    Slot *slot;
+    SparkOrbitSlot *base = g_orbit_spark_records;
+    SparkOrbitSlot *slot;
     float *out;
     MovingEffectVars *ctx;
     int i;
@@ -380,7 +381,7 @@ extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, i
 /* Emits count pairs of sparks at position, moving along direction turned by a random rotation;
    position is jittered a little before each pair. Both arms of the random-bit test are the same
    code: retail keeps the test, so it stays. */
-void part_l00_spawn_spark_burst_2(float *position, float *direction, int count, int color)
+void part_spawn_spark_burst_2_l00(float *position, float *direction, int count, int color)
 {
     float velocity[4];
     float previous[4];
@@ -471,7 +472,7 @@ extern float math_approach_target_with_direction_mode(void *out, float f12, char
    `char scratch[0x50]` gives retail's frame. The 16-byte clear is retail's `sq $zero,0($sp)`:
    with the scheduling barrier of zero_ti_store_barrier.py it takes retail's place, and so does
    the prologue's save order. */
-float moby_aim_at_target(Moby *moby, char *state, char *start_block, char *extra)
+float moby_aim_at_target(Moby *moby, MoveController *state, char *start_block, char *extra)
 {
     char scratch[0x50];
     float angle;
@@ -479,12 +480,12 @@ float moby_aim_at_target(Moby *moby, char *state, char *start_block, char *extra
     vec_copy(scratch, start_block);
     angle = vec_get_heading_angle(moby, scratch, extra);
     *(int *)(scratch + 0x40) = 0;
-    math_approach_target_with_direction_mode(scratch + 0x40, angle, state + 0xB4, *(float *)(state + 0x14), *(float *)(state + 0x18), PI, 0);
+    math_approach_target_with_direction_mode(scratch + 0x40, angle, (char *)&state->turn_velocity, state->turn_accel, state->turn_braking, PI, 0);
     *(VecQuad *)scratch = 0;
-    *(float *)(scratch + 8) = *(float *)(state + 0xB4);
+    *(float *)(scratch + 8) = state->turn_velocity;
     euler_rotation_basis(scratch + 0x10, scratch);
     multiply_matrix3x3(moby->rot_rows, moby->rot_rows, scratch + 0x10);
-    return math_fabs(angle) - math_fabs(*(float *)(state + 0xB4));
+    return math_fabs(angle) - math_fabs(state->turn_velocity);
 }
 
 /* shared native body of family a04928c6 */
@@ -520,7 +521,7 @@ void sprite_reset_large_record(WorldQuad *record)
 }
 
 /* Draws two glowing flat sprites between a point and the camera, one big and one half as big. */
-void gfx_l00_draw_facing_glow_sprite(int unused, float *pos, int color, int first, int second, float scale)
+void gfx_draw_facing_glow_sprite_l00(int unused, float *pos, int color, int first, int second, float scale)
 {
     WorldQuad packet;
     float matrix[16];
@@ -529,7 +530,7 @@ void gfx_l00_draw_facing_glow_sprite(int unused, float *pos, int color, int firs
     long long texture;
     float dx, dy;
 
-    ref_L00_003C1FC8_00(&packet);
+    sprite_reset_large_record_any_2(&packet);
     packet.uv[0][0] = 0;
     packet.uv[1][1] = 1.0f;
     packet.uv[2][0] = 1.0f;
@@ -660,7 +661,7 @@ void moby_init_vars_once(Moby *moby)
 
 /* Runs 20 local iterations; the first two calls each pass integer 2 to the same bound target; on each non-null final result, stores a short at +10, an int at +36, and bytes at +42 and +43. */
 /* Spawns twenty small sparks at a position, each with a random speed and grey shade. */
-void part_l00_spawn_spark_shower(char *unused, char *position)
+void part_spawn_spark_shower_l00(char *unused, char *position)
 {
     char local[16];
     float speed;

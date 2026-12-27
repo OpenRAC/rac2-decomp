@@ -18,7 +18,6 @@
 #define FIELD(type, p, off) (*(type *)((char *)(p) + (off)))
 
 extern void func_PAL_002A0F68(char *);
-extern void *sheep_board_create_child(void *, void *, void *, unsigned int);
 
 extern char g_camera_eye_l00[];
 extern float g_shot_scale_table[2] __attribute__((sda));

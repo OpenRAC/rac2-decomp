@@ -11,10 +11,7 @@
 #include "game/math.h"
 #include "game/text.h"
 #include "game/ui.h"
-
-extern void gfx_run_screen_update_steps(int);
-extern Vec4 g_zero_vector_l14 __attribute__((sda));
-extern char *g_moby_pool_start_l14 __attribute__((sda));
+#include "game/render.h"
 
 typedef struct {
     int zone[4];
@@ -26,6 +23,10 @@ typedef struct {
     char *moby;
     int active;
 } PrisonHelpState;
+
+extern Vec4 g_zero_vector_l14 __attribute__((sda));
+extern char *g_moby_pool_start_l14 __attribute__((sda));
+
 extern UsageStat g_subtitle_history[];
 extern unsigned char g_help_prompt_flags;
 extern u8 g_moby_group_flags[];
@@ -66,73 +67,73 @@ static inline void prisonHelp(int msg, int idx)
 
 /* help_prompt_update_pal, the PAL copy of help_prompt_update: the same C, where the help timers
    run on the 50 Hz scale and the gadget level comes from flag_is_byte_set. */
-void help_prompt_update_pal(Moby *moby)
+void help_prompt_update_pal(Moby *obj)
 {
-    PrisonHelpState *vars = moby->pvars;
+    PrisonHelpState *st = obj->pvars;
     float vel[4] __attribute__((aligned(16)));
     int max_level = flag_is_byte_set() ? 5 : 2;
 
-    switch (moby->state) {
+    switch (obj->state) {
     case 0:
-        moby->state_time = 0;
-        moby->update_dist = 0xFF;
-        if (vars->target >= 0)
-            vars->moby = g_moby_pool_start_l14 + (vars->target << 8);
+        obj->state_time = 0;
+        obj->update_dist = 0xFF;
+        if (st->target >= 0)
+            st->moby = g_moby_pool_start_l14 + (st->target << 8);
         else
-            vars->moby = 0;
+            st->moby = 0;
         if (!prisonGadgetUpgraded(max_level)) {
-            if (vars->moby)
-                vars->active = 1;
+            if (st->moby)
+                st->active = 1;
             else
-                vars->active = 0;
+                st->active = 0;
         } else {
-            if (vars->moby) {
-                *(unsigned short *)(vars->moby + 0x34) |= 1;
-                vars->moby[0x31] = 0;
+            if (st->moby) {
+                ((Moby *)st->moby)->flags |= 1;
+                st->moby[0x31] = 0;
             }
-            vars->active = 0;
+            st->active = 0;
         }
-        moby_set_state(moby, 1, -1);
+        moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (flag_set_first_pending(moby))
-            vars->count = 0;
-        if (IsPointInCuboid(g_hero.motion.pos, vars->zone[0])) {
+        if (flag_set_first_pending(obj))
+            st->count = 0;
+        if (IsPointInCuboid(g_hero.motion.pos, st->zone[0])) {
             if (!prisonGadgetUpgraded(max_level))
-                moby_set_state(moby, 2, -1);
+                moby_set_state(obj, 2, -1);
         }
-        if (vars->active) {
+        if (st->active) {
             qcopy(vel, &g_zero_vector_l14);
             vel[1] -= 0.1f;
-            moby_rotate_about_point(vars->moby, vel, 0.05f, 0.0f, 0.0f);
+            moby_rotate_about_point(st->moby, vel, 0.05f, 0.0f, 0.0f);
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby))
-            vars->count = 0;
-        if (g_current_game_mode_l14 != 2 && vars->count >= 6) {
+        if (flag_set_first_pending(obj))
+            st->count = 0;
+        if (g_current_game_mode_l14 != 2 && st->count >= 6) {
             menu_seek_chain_entry(10, max_level);
             gfx_run_screen_update_steps(2);
-            if (vars->moby) {
-                *(unsigned short *)(vars->moby + 0x34) |= 1;
-                vars->moby[0x31] = 0;
+            if (st->moby) {
+                ((Moby *)st->moby)->flags |= 1;
+                st->moby[0x31] = 0;
             }
-            vars->active = 0;
-            moby_set_state(moby, 1, -1);
+            st->active = 0;
+            moby_set_state(obj, 1, -1);
         }
         break;
     }
 
-    if (IsPointInCuboid(g_hero.motion.pos, vars->zone[1]) && !(g_help_prompt_flags & 2))
+    if (IsPointInCuboid(g_hero.motion.pos, st->zone[1]) && !(g_help_prompt_flags & 2))
         prisonHelpTimed(0xA2C, 131);
-    if (IsPointInCuboid(g_hero.motion.pos, vars->zone[2])) {
+    if (IsPointInCuboid(g_hero.motion.pos, st->zone[2])) {
         prisonHelp(0xA09, 96);
         g_subtitle_history[97].count = 0xFFFF;
     }
-    if (IsPointInCuboid(g_hero.motion.pos, vars->zone[3]) && g_weapon_wheel_slot_six_l14[2])
+    if (IsPointInCuboid(g_hero.motion.pos, st->zone[3]) && g_weapon_wheel_slot_six_l14[2])
         prisonHelp(0xA0A, 97);
-    if (IsPointInCuboid(g_hero.motion.pos, vars->hintZone) && !(g_moby_group_flags[vars->row + g_current_map_index * 16] & 0x80) &&
+    if (IsPointInCuboid(g_hero.motion.pos, st->hintZone) && !(g_moby_group_flags[st->row + g_current_map_index * 16] & 0x80) &&
         g_subtitle_history[94].count < 2)
         prisonHelp(0xA07, 94);
-    vars->count++;
+    st->count++;
 }

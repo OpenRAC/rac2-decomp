@@ -8,7 +8,7 @@
 #include "vector_math.h"
 #include "structs/usage_stat.h"
 
-extern CheckpointState g_level_l06_checkpoint;
+extern CheckpointState g_level_checkpoint_l06;
 extern char g_subtitle_state_l06[], g_progress_statistics[];
 extern unsigned char g_moby_nibble_table[][0x400];
 typedef struct { char pad[0x70]; unsigned int timestamp; } L06Session;
@@ -49,7 +49,7 @@ void skill_point_zone_update(Moby *obj)
         }
         if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_00)) {
             slot_index=(unsigned short)obj->uid;
-            if (!g_level_l06_checkpoint.mobys.gone[(short)slot_index]) {
+            if (!g_level_checkpoint_l06.mobys.gone[(short)slot_index]) {
                 slot_bits=g_moby_nibble_table[g_current_map_index][(short)slot_index>>1];
                 if (!((slot_index&1) ? (slot_bits>>4)&7 : slot_bits&7)) {
                     if(g_hero.item_anim_item_id==0x27) {

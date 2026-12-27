@@ -16,15 +16,15 @@ typedef struct ShipHeroSelectVars {
     /* 0x10 */ void *unk_10;
 } ShipHeroSelectVars;
 
-extern int g_tether_l24_disabled_flag;
-extern int g_aim_l24_target_lock_flag __attribute__((sda));
-extern float g_aim_angle_limit_degrees __attribute__((sda)),g_aim_l24_max_distance __attribute__((sda));
-extern Moby *g_target_l24_list[];
+extern int g_tether_disabled_flag_l24;
+extern int g_aim_target_lock_flag_l24 __attribute__((sda));
+extern float g_aim_angle_limit_degrees __attribute__((sda)),g_aim_max_distance_l24 __attribute__((sda));
+extern Moby *g_target_list_l24[];
 extern Vec4 g_aim_start_vec;
 extern CollisionHit g_bounce_collision;
 
 /* Target selection: the nearest visible candidate in front of the player within the aim cone. */
-char *hero_l24_select_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *pitch) {
+char *hero_select_aim_target_l24(Moby *moby,Vec4 *origin,float *yaw,float *pitch) {
     struct { Vec4 origin,offset,player; char *disabled[128]; Vec4 target,aim,ray,axis; } frame;
     Vec4 *start=&frame.origin;
     ShipHeroSelectVars *ctx=moby->pvars;
@@ -33,7 +33,7 @@ char *hero_l24_select_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *pitch
     TargetInfo *definition;
     Moby *hit;
     Vec4 *pos; int n,index,accepted,visible,tries,i;
-    float best=g_aim_l24_max_distance,heading,elevation,delta,distance,dot,length,angle,radius;
+    float best=g_aim_max_distance_l24,heading,elevation,delta,distance,dot,length,angle,radius;
     start->q=origin->q;
     FastVecScale(&frame.offset,g_hero.moby->rot_rows[2],0.5f);
     selected=0;
@@ -43,7 +43,7 @@ char *hero_l24_select_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *pitch
         return 0;
     }
     n=0; index=0;
-    for (; (candidate=g_target_l24_list[index])!=0; ++index) {
+    for (; (candidate=g_target_list_l24[index])!=0; ++index) {
         if(candidate->state==MOBY_FREE) continue;
         if (candidate->state==MOBY_DELETED || candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) continue;
         { Vec4 *t=&frame.target; qcopy(t,candidate->position); }
@@ -57,7 +57,7 @@ char *hero_l24_select_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *pitch
         elevation=fast_arc_tan(vec_distance_xy(start,&frame.target),frame.target.f[2]-start->f[2]);
         delta=FastDiffRots(*yaw,heading);
         distance=fast_vec_dist(start,&frame.target);
-        if(g_tether_l24_disabled_flag || g_hero.magnet_mode || g_aim_l24_target_lock_flag) {
+        if(g_tether_disabled_flag_l24 || g_hero.magnet_mode || g_aim_target_lock_flag_l24) {
             if(distance<2.5f) {
             FastVecSub(&frame.ray,candidate->position,g_hero.moby->position);
             dot=FastVecDot(&frame.ray,g_hero.moby->rot_rows[2]);
@@ -77,7 +77,7 @@ char *hero_l24_select_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *pitch
             }
         }
         if(accepted && !CollLine(start,&frame.target,6,g_hero.moby,0)) { selected=candidate; *pitch=-elevation; *yaw=heading; break; }
-        if((distance>best && candidate!=ctx->unk_10) || distance>g_aim_l24_max_distance) continue;
+        if((distance>best && candidate!=ctx->unk_10) || distance>g_aim_max_distance_l24) continue;
         vec_build_spherical_offset(&frame.aim,distance,*yaw,*pitch+g_hero.ground_pitch*0.5f);
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);

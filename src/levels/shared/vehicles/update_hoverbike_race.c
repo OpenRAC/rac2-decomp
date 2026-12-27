@@ -25,6 +25,8 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "structs/pad.h"
+#include "game/particles.h"
+#include "game/vehicles.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
@@ -59,10 +61,10 @@ extern int g_race_progress_counter __attribute__((sda));
 extern int g_race_banner_timer __attribute__((sda));
 extern int g_race_voice_pending __attribute__((sda));
 extern int g_race_mode_active_flag __attribute__((sda));
-extern int g_race_l04_state_flag_c_2 __attribute__((sda));
+extern int g_race_state_flag_c_2_l04 __attribute__((sda));
 extern int g_race_state_flag_d __attribute__((sda));
 extern int g_race_trick_state __attribute__((sda));
-extern int g_level_l04_event_flag __attribute__((sda));
+extern int g_level_event_flag_l04 __attribute__((sda));
 extern int g_race_mode_started_flag __attribute__((sda));
 extern float g_black_fade_l04 __attribute__((sda));
 extern int g_level_frame_count_l04 __attribute__((sda));
@@ -77,27 +79,12 @@ extern float g_fov_tangent_l04 NOT_SDA;
 extern int level_release_matching_resource(int);
 extern void part_refresh_active_records(void *);
 extern void racer_activate_linked(void *);
-extern void race_reset_controller(void *, int);
-extern void racer_release_link_state(void *, void *);
-extern void UpdateRaceSelectionMenu(void *, void *);
-extern void race_recompute_branch_route_links(void *);
 extern void FindNearestRoutePoint(void *, void *, void *, void *, void *, int);
-extern int racer_is_in_jump_window(int, int, float);
 extern int race_update_player_progress(void *, void *);
-extern void math_step_angle_offset(void *, void *, float, float);
-extern void trail_clear_by_owner(void *);
-extern s32 hud_draw_race_ruler(void);
-extern void hoverbike_update_rider_entry_state(void *, void *);
-extern void hoverbike_update_rail_grind_trick(void *, void *);
-extern void hoverbike_init_race_course(void *);
 extern void barlow_init_animation_paths(void);
-extern void race_set_state_flags_a(void);
 /* race_set_state_flag_b in Barlow; Joba places its copy elsewhere. */
-extern void ref_L04_00419918_00(void);
-extern void race_set_state_flags_c(void);
-extern int race_draw_results_panel(void);
+extern void race_set_state_flag_b_any(void);
 extern void racer_draw_glow_effects(void);
-extern s32 DrawRaceStandingsHud(void);
 
 #define M_(p, t, o) (((struct { u8 pad[o]; t v; } *)(p))->v)
 #define I(p, o) M_(p, int, o)
@@ -150,9 +137,9 @@ void UpdateHoverbikeRace(Moby *self)
         pvars->sound = -1;
         pvars->unk_334 = -1;
         g_race_callback_a = race_set_state_flags_a;
-        g_race_callback_b = ref_L04_00419918_00;
+        g_race_callback_b = race_set_state_flag_b_any;
         g_race_callback_c = race_set_state_flags_c;
-        g_race_callback_d = ref_L04_00419918_00;
+        g_race_callback_d = race_set_state_flag_b_any;
         set_identity_rotation_rows(g_route_frame_delta);
         g_race_controller = self;
         barlow_init_animation_paths();
@@ -275,7 +262,7 @@ void UpdateHoverbikeRace(Moby *self)
             pvars->sound = -1;
         }
         if (g_current_map_index == 0xCE) {
-            hero_l04_set_move_state(HERO_STATE_BIKE_RACE, 1);
+            hero_set_move_state_l04(HERO_STATE_BIKE_RACE, 1);
         } else {
             if (pvars->start_moby != -1) {
                 if (pvars->second_moby != -1) {
@@ -288,7 +275,7 @@ void UpdateHoverbikeRace(Moby *self)
                 Q(self, 0x10) = Q(NODE(I(pvars, 0x198)), 0x30);
                 Q(self, 0xF0) = Q(NODE(I(pvars, 0x198)), 0x70);
             }
-            hero_l04_set_move_state(HERO_STATE_RIDE, 1);
+            hero_set_move_state_l04(HERO_STATE_RIDE, 1);
             load_scene_chunk(1, pvars->request_key);
             pvars->move.flags |= 1;
             pvars->finish_count = 0;
@@ -368,7 +355,7 @@ void UpdateHoverbikeRace(Moby *self)
         }
         switch (self->command) {
         case 0:
-            g_level_l04_event_flag = 0;
+            g_level_event_flag_l04 = 0;
             UpdateRaceSelectionMenu(self, pvars);
             level_store_value_pair(0, race_draw_results_panel);
             return;
@@ -401,7 +388,7 @@ void UpdateHoverbikeRace(Moby *self)
             g_race_banner_timer = 0;
             g_race_warning_stage = 0;
             level_store_value_pair(0, hud_draw_race_ruler);
-            g_race_l04_state_flag_c_2 = 0;
+            g_race_state_flag_c_2_l04 = 0;
             g_race_trick_state = 0;
             trail_clear_by_owner(0);
             g_race_bike_mode = 0;
@@ -442,9 +429,9 @@ void UpdateHoverbikeRace(Moby *self)
             PlayMobySound(0xE, 0, self);
             self->command = 5;
             if (g_pad_state.held & PAD_CROSS) {
-                g_race_l04_state_flag_c_2 = 0;
+                g_race_state_flag_c_2_l04 = 0;
             } else {
-                g_race_l04_state_flag_c_2 = 1;
+                g_race_state_flag_c_2_l04 = 1;
             }
             return;
         case 5:
@@ -624,7 +611,7 @@ void UpdateHoverbikeRace(Moby *self)
                     scene_chunk = pvars->scene_chunk_484;
                 }
                 Q(temp_position, 0) = Q(NODE(I(pvars, 0x19C)), 0x70);
-                if (g_level_l04_event_flag != 0) {
+                if (g_level_event_flag_l04 != 0) {
                     temp_position[2] = 0.92f;
                 }
                 if (I(pvars, 0x320) == 1 && g_current_race_index == 0) {

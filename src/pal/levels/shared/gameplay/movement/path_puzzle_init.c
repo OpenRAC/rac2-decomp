@@ -5,12 +5,12 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
 
 /* path_puzzle_init_pal, the PAL copy of InitializePathPuzzle: the same C, where the starting timer
    is a word scaled to 50 Hz and set last, with the length cleared first. The function reads the
    starting timer through $gp, and its float tests branch to the label on the mtc1 hazard nop:
    a -G8 unit of its own with -frac2-hazard-labels. */
-
 
 /* The path record at +0x68 of the puzzle object (the fields UpdateTimedPathPuzzle and
    UpdateChoicePath use from +0x50 on). */
@@ -38,8 +38,6 @@ extern Vec4f g_puzzle_node_directions[14];
 extern int g_path_puzzle_adjacency[14][6];
 extern int g_path_puzzle_duration __attribute__((sda));
 extern f32 g_puzzle_rotation_quat[4] __attribute__((sda));
-extern void path_puzzle_generate_route(u8 *);
-extern void SelectPathStepNodes(u8 *);
 extern void choice_list_build(u8 *);
 
 /* Sets the fourteen node vectors to unit length and lists in each node's row of the shared

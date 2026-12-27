@@ -10,6 +10,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "structs/camera.h"
+#include "game/particles.h"
 
 #define PER_FRAME PER_SEC(1) /* 1/60: from a speed in a second to one in a frame */
 #define PER_FRAME_TWICE PER_SEC_SQ(1) /* 1/3600: the same for a gravity */
@@ -20,9 +21,7 @@
 extern CameraSystem g_camera;
 extern char g_particle_texture_table_l00[];
 extern Vec4 g_zero_vector __attribute__((sda));
-extern void cam_set_zoom_effect(float distance);
 extern Particle *SpawnSpinningSparkParticle(void *position, float unk_a, float unk_b, float size_factor, int spin_speed, void *velocity, float size, int color, int unk_c);
-extern Particle *part_spawn_gravity_fade(void *position, void *velocity, int life, int color, int spin_speed, int start_alpha, int end_alpha, float start_size, float end_size, float gravity, int position_w);
 /* KEPT: the two spawners again, by other names and with their arguments in another order: retail sets up the float and
    the integer arguments in turns. The first is part_spawn_gravity_fade, the second SpawnSpinningSparkParticle. */
 extern Particle *func_002BDCE8_smoke(void *, float, float, float, int, float,

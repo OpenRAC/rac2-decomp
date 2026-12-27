@@ -41,35 +41,35 @@ void racer_draw_trail_pal(Moby *obj)
     Vec4 normal;
     Vec4 tangent;
     Vec4 d;
-    RacerDraw2Vars *st = obj->pvars;
+    RacerDraw2Vars *vars = obj->pvars;
     int n;
     int i;
     int j;
     int k;
     float t;
-    u32 c;
+    u32 line_color;
 
-    if (st->point_count < 3)
+    if (vars->point_count < 3)
         return;
     set_identity_matrix(cam);
     head.q = g_zero_vector_alt.q;
-    n = st->point_count;
+    n = vars->point_count;
     if (n > 25)
         n = 25;
     pts[0].q = *(VecQuad *)obj->position;
-    off.q = *(VecQuad *)st;
+    off.q = *(VecQuad *)vars;
     for (j = 1; j < n; j++) {
         (pts + j)->q = (VecQuad)pts[j - 1].q;
-        off.f[2] += st->unk_38;
+        off.f[2] += vars->unk_38;
         part_compute_ribbon_point_offset(&eye, &pts[j], &off);
     }
     for (i = 0; i < n - 1; i++) {
-        Vec4 *l = &side[i];
+        Vec4 *left_point = &side[i];
 
         t = IntToFloat(n - i) / IntToFloat(n);
         if (t > 1.0f)
             t = 1.0f;
-        t *= st->unk_3C;
+        t *= vars->unk_3C;
         if (i == 0)
             t = 0.0f;
         FastVecSub(&d, &pts[i + 1], &pts[i]);
@@ -77,10 +77,10 @@ void racer_draw_trail_pal(Moby *obj)
         FastVecSub(&d, g_camera_l04.pos, &pts[i]);
         eye.q = (VecQuad)d.q;
         FastVecCross(&normal, &eye, &tangent);
-        vec_scale_to_length(l, &normal, t);
-        FastVecSub(&d, &pts[i], l);
+        vec_scale_to_length(left_point, &normal, t);
+        FastVecSub(&d, &pts[i], left_point);
         side[i + 30].q = (VecQuad)d.q;
-        add_vectors(&d, l, &pts[i]);
+        add_vectors(&d, left_point, &pts[i]);
     }
     pkt.tex0 = GetEffectTextureDescriptor(0x16);
     pkt.tex1 = GS_TEX1_SMOOTH;
@@ -95,11 +95,11 @@ void racer_draw_trail_pal(Moby *obj)
         pkt.uv[1][1] = IntToFloat(k) / IntToFloat(n);
         pkt.uv[2][1] = IntToFloat(k + 1) / IntToFloat(n);
         pkt.uv[3][1] = IntToFloat(k + 1) / IntToFloat(n);
-        c = ((n - k) * 0x60 / n) << 24 | 0x30FF;
+        line_color = ((n - k) * 0x60 / n) << 24 | 0x30FF;
         pkt.colors[3] = 0x8080;
         pkt.colors[1] = 0x8080;
-        pkt.colors[2] = c;
-        pkt.colors[0] = c;
+        pkt.colors[2] = line_color;
+        pkt.colors[0] = line_color;
         *(VecQuad *)pkt.corners[0] = (VecQuad)(pts + k)->q;
         *(VecQuad *)pkt.corners[1] = (VecQuad)(side + k)->q;
         *(VecQuad *)pkt.corners[2] = (VecQuad)(&pts[k + 1])->q;

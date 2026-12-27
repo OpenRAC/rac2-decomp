@@ -15,19 +15,19 @@ extern CollisionHit g_collision_hit_l00;
 /* Fires a shot from the origin toward the target and, if it hits something, damages it. Damage drops with distance. */
 int weapon_fire_damage_ray_pal(char *source, char *origin, char *target, HitInfo *result)
 {
-    char direction[16];
+    char offset[16];
     float distance;
     float saved;
-    int hit_object;
+    int hitObject;
 
     FastVecSub(result, target, origin);
     vec_scale_to_length(result, result, 1.5f);
-    *(float *)((char *)result + 0xC) = 5627.925f;
+    result->push.f[3] = 5627.925f;
     if (CollLine(origin, target, 0x10, (int)g_hero.moby, 0) != 0) {
-        FastVecSub(direction, target, origin);
-        vec_scale_to_length(direction, direction, 1.0f);
-        FastVecSub(direction, g_collision_hit_l00.point.f, origin);
-        large_spark_trail_create_pal(origin, direction, (char *)g_collision_hit_l00.point.f, 1);
+        FastVecSub(offset, target, origin);
+        vec_scale_to_length(offset, offset, 1.0f);
+        FastVecSub(offset, g_collision_hit_l00.point.f, origin);
+        large_spark_trail_create_pal(origin, offset, (char *)g_collision_hit_l00.point.f, 1);
         if (g_collision_hit_l00.moby != 0) {
             saved = (&g_weapon_table_l00[g_ray_weapon_index])->damage;
             distance = fast_vec_dist(g_collision_hit_l00.point.f, origin);
@@ -43,11 +43,11 @@ int weapon_fire_damage_ray_pal(char *source, char *origin, char *target, HitInfo
             QueueMobyImpact(g_collision_hit_l00.moby, result);
             StartAttachedEffect_pal(g_collision_hit_l00.moby, 0x44, source);
         }
-        hit_object = g_collision_hit_l00.moby;
+        hitObject = g_collision_hit_l00.moby;
     } else {
-    FastVecSub(direction, target, origin);
-    large_spark_trail_create_pal(origin, direction, target, 0);
-    hit_object = 0;
+    FastVecSub(offset, target, origin);
+    large_spark_trail_create_pal(origin, offset, target, 0);
+    hitObject = 0;
     }
-    return hit_object;
+    return hitObject;
 }

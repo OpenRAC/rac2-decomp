@@ -9,9 +9,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
-
-extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
-    int has_trail, float size);
+#include "game/particles.h"
 
 extern CollisionHit g_collision_hit_l05;
 /* Retail holds this table base and reads its texture pointer at+0x184. */
@@ -20,7 +18,6 @@ extern unsigned char g_particle_texture_table_l05[];
  * Original C parameter order is unknown; a0/a1/a2/f12 inputs are unchanged. */
 extern int coll_test_point(char *, int, float, char *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void moby_explode_damage_nearby(char *);
 
 /* Move a directed effect, resolve contact and leave paired trail particles. */
 void trailing_projectile_update(Moby *object) {

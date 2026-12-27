@@ -14,8 +14,9 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "structs/cuboid.h"
+#include "game/moby.h"
 
-extern CheckpointState g_level_l19_checkpoint;
+extern CheckpointState g_level_checkpoint_l19;
 
 /* A rotation component written through its int/float union: such a store may alias any later load. */
 typedef union { int i; float f; } Word;
@@ -24,13 +25,7 @@ extern u8 g_moby_group_flags[];
 extern Cuboid *g_cuboids_l19 MACRO_ADDR;
 extern Moby *g_moby_pool_start_l19;
 extern CameraSystem g_camera_l19 NOT_SDA;
-extern void moby_set_state(void *,int,int);
-extern void DeleteMoby(void *);
-extern void moby_mark_table_entry_flagged(int);
-extern Impact *moby_get_hit(void *,int,int);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
-extern void moby_ride_from_poses(void *,void *,void *,void *);
 /* Waits for a trigger or a hit, then smoothly moves and turns the object to a target spot, and removes it or leaves it there. */
 void triggered_move_to_target_update(Moby *moby)
 {
@@ -53,7 +48,7 @@ void triggered_move_to_target_update(Moby *moby)
         vars->ride.flags|=1;
         vec_copy(vars->start_position, moby->position);
         vec_copy(vars->start_rotation, moby->rot);
-        if (g_level_l19_checkpoint.mobys.gone[vars->linked_moby] ||
+        if (g_level_checkpoint_l19.mobys.gone[vars->linked_moby] ||
             ((*((u8 *)(moby)+0xB0))!=255 && (*((u8 *)(vars)+0x92)) && (g_moby_group_flags[(*((u8 *)(moby)+0xB0))+g_current_map_index*16]&128)) ||
             (vars->cuboid!=-1 && coll_point_inside_region(g_hero.motion.pos,vars->cuboid))) {
             qcopy_nc(moby->position,g_cuboids_l19[vars->target_index].position);

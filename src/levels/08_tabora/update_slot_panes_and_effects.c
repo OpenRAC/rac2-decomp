@@ -10,11 +10,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "structs/collision.h"
+#include "game/particles.h"
 
-extern int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0_c, float red, float green,
-    float blue);
-extern void part_spawn_random_direction_effect(void *, float, float);
-extern struct Particle *part_spawn_short_lived(void *position, void *velocity, int max_alpha, struct Moby *owner);
 extern f32 g_slot_pane_matrices[3][4][4],g_slot_pane_points[6][20][4];
 extern f32 g_beam_targets[3][4] MACRO_ADDR;
 extern s32 g_beam_slot_state[3] MACRO_ADDR,g_beam_slot_key[3] MACRO_ADDR,g_beam_modes[3] MACRO_ADDR,g_beam_light_masks[3] MACRO_ADDR;
@@ -159,7 +156,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
         if(g_beam_light_masks[index]&1){
             vec_copy((temp), g_slot_pane_matrices[index][3]);
             temp[2]-=0.25f;
-            if(g_beam_start_light_ids[index]==-1) g_beam_start_light_ids[index]=part_l00_alloc_effect_slot_2(temp,g_beam_light_radius,0,2,1,2);
+            if(g_beam_start_light_ids[index]==-1) g_beam_start_light_ids[index]=part_alloc_effect_slot_2_l00(temp,g_beam_light_radius,0,2,1,2);
             light=g_beam_start_light_ids[index];
             if(light>=0){
                 light_data=(char *)&g_point_lights_l08[light];
@@ -169,7 +166,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
         }
         if(g_beam_light_masks[index]&2){
             end[2]+=0.5f;
-            if(g_beam_end_light_ids[index]==-1) g_beam_end_light_ids[index]=part_l00_alloc_effect_slot_2(end,g_beam_light_radius,0,2,1,2);
+            if(g_beam_end_light_ids[index]==-1) g_beam_end_light_ids[index]=part_alloc_effect_slot_2_l00(end,g_beam_light_radius,0,2,1,2);
             light=g_beam_end_light_ids[index];
             if(light>=0){
                 light_data2=(char *)&g_point_lights_l08[light];

@@ -47,7 +47,7 @@ void RebuildExpiredChannelCurves(Moby *moby)
             for (i = 0; i < 10; i++) {
                 float t = i * 0.1f;
                 if (i == 9) t = 1.0f;
-                math_l00_interpolate_cubic_vector(&point, vars, &origin, &tangent, &tangent, t);
+                math_interpolate_cubic_vector_l00(&point, vars, &origin, &tangent, &tangent, t);
                 qcopy(&g_part_channel_points[channel][i], &point);
             }
         }
@@ -79,7 +79,7 @@ void RebuildExpiredChannelCurves(Moby *moby)
             for (i = 3; i < 10; i++) {
                 float t = i * 0.1f;
                 if (i == 9) t = 1.0f;
-                math_l00_interpolate_cubic_vector(&point, vars, vars->control_1, &tangent, &tangent, t);
+                math_interpolate_cubic_vector_l00(&point, vars, vars->control_1, &tangent, &tangent, t);
                 qcopy(&g_part_channel_points[channel][i], &point);
             }
         }
@@ -100,7 +100,7 @@ void RebuildExpiredChannelCurves(Moby *moby)
             for (i = 6; i < 10; i++) {
                 float t = i * 0.1f;
                 if (i == 9) t = 1.0f;
-                math_l00_interpolate_cubic_vector(&point, vars, vars->control_2, &tangent, &tangent, t);
+                math_interpolate_cubic_vector_l00(&point, vars, vars->control_2, &tangent, &tangent, t);
                 qcopy(&g_part_channel_points[channel][i], &point);
             }
         }
@@ -121,7 +121,7 @@ void RebuildExpiredChannelCurves(Moby *moby)
             for (i = 8; i < 10; i++) {
                 float t = i * 0.1f;
                 if (i == 9) t = 1.0f;
-                math_l00_interpolate_cubic_vector(&point, vars, vars->control_3, &tangent, &tangent, t);
+                math_interpolate_cubic_vector_l00(&point, vars, vars->control_3, &tangent, &tangent, t);
                 qcopy(&g_part_channel_points[channel][i], &point);
             }
         }

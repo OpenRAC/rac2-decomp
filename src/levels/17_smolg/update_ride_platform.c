@@ -12,7 +12,7 @@
 #include "game/moby.h"
 #include "structs/moby.h"
 
-extern CheckpointState g_level_l17_checkpoint;
+extern CheckpointState g_level_checkpoint_l17;
 
 typedef struct { int paths[5]; } PlatformPathRow;
 typedef struct {
@@ -36,15 +36,14 @@ typedef struct {
     float startHeight;
 } PlatformVars;
 extern LevelPath *g_paths_l17[];
-extern int g_platform_l17_sound_flag __attribute__((sda));
+extern int g_platform_sound_flag_l17 __attribute__((sda));
 extern float g_platform_stop_angle_rate __attribute__((sda));
 extern float g_platform_turn_rate __attribute__((sda));
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[], g_moby_group_flags[];
 
-extern u8 g_platform_l17_sound_flag_2[];
+extern u8 g_platform_sound_flag_2_l17[];
 extern int ride_platform_is_carrying(void *);
-extern void table_set_entry_field(void *, int);
 extern void ride_platform_select_entry(void *);
 extern int ride_platform_move_along_path(void *, int, void *);
 extern int platform_move_along_path_with_sound(void *, int, void *);
@@ -81,7 +80,7 @@ void UpdateRidePlatform(u8 *object)
     pvars->flags3E |= 8;
     /* Probably a debug view: draws a marker on every point of the entry, middle and exit paths,
        one color each. */
-    if (g_platform_l17_sound_flag) {
+    if (g_platform_sound_flag_l17) {
         int i;
         for (i = 0; i < g_paths_l17[pvars->entryPaths[0]]->count; i++)
             effect_create_timed(&g_paths_l17[pvars->entryPaths[0]]->points[i].x,
@@ -116,7 +115,7 @@ void UpdateRidePlatform(u8 *object)
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby->collision = 0;
         id = moby->uid;
-        if (g_level_l17_checkpoint.mobys.gone[(s16)id]) goto destroy;
+        if (g_level_checkpoint_l17.mobys.gone[(s16)id]) goto destroy;
         {
             int packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
             if ((id & 1) ? ((packed >> 4) & 7) : (packed & 7)) {
@@ -204,7 +203,7 @@ void UpdateRidePlatform(u8 *object)
             }
         }
 updateSound:
-        if (!snd_is_voice_playing_for_owner(object, pvars->sound) && g_platform_l17_sound_flag_2[0] != 0xFF)
+        if (!snd_is_voice_playing_for_owner(object, pvars->sound) && g_platform_sound_flag_2_l17[0] != 0xFF)
             pvars->sound = snd_play_from_class_bank(1, 4, object, 0x922);
         break;
     case 9:

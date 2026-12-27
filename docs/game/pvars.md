@@ -16,7 +16,7 @@ can be trusted. What a moby is: [mobys.md](mobys.md).
 The update function of a class takes its pvars in the first lines:
 
 ```c
-void lava_l00_gun_update(Moby *moby) {
+void lava_gun_update_l00(Moby *moby) {
     LavaGunVars *vars = moby->pvars;
 ```
 

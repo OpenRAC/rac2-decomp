@@ -14,15 +14,11 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/moby.h"
-
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+#include "game/particles.h"
+#include "game/render.h"
 
 /* Homing shot. The short-lived t and the int reused for the trail delta are what keep retail's copies past cprop: it is reassigned in the loop. */
-extern int weapon_can_target_object(char *);
-extern void moby_pulse_axis_scale(char *);
-extern void part_l00_spawn_impact_spark_burst(void *, int, int);
-extern void part_spawn_small_spark_burst(void *);
-extern void ref_L00_003ED198_00(void *, void *);
+extern void part_spawn_impact_spark_burst_l00(void *, int, int);
 extern CollisionHit g_collision_hit_l00;
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
 extern unsigned char *g_part_tex_ground_effect_l00;
@@ -31,10 +27,10 @@ extern int g_level_frame_count_l00 __attribute__((sda));
 extern char homing_shot_draw_trail[];
 
 /* Updates the homing shot: it steers toward its target, hits things, leaves a trail and explodes. */
-void homing_l00_shot_update_2(Moby *obj)
+void homing_shot_update_2_l00(Moby *obj)
 {
     float old[4], scratch[4], previous[4], delta[4], temp[4];
-    unsigned char hit[48];
+    HitInfo hit;
     float particle[4];
     HomingShotVars *state = obj->pvars;
     Moby *target;
@@ -81,20 +77,20 @@ target_done:
         obj->rot[1] = FastAddRotations(obj->rot[1], state->pitch_speed);
         obj->rot[2] = FastAddRotations(obj->rot[2], state->yaw_speed);
         moby_pulse_axis_scale(obj);
-        *(char **)(hit + 0x10) = obj;
-        *(int *)(hit + 0x14) = 0x10000;
-        *(float *)(hit + 0x1C) = (&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_SYNTHENOID]])->damage;
-        *(int *)(hit + 0x20) = 1;
-        qcopy(hit, state->velocity);
-        vec_scale_to_length(hit, hit, 1.0f);
-        *(float *)(hit + 0xC) = HIT_PUSH_MARK;
-        *(short *)(hit + 0x1A) = (u16)obj->oclass;
-        hit[0x18] = 1;
-        hit[0x19] = 1;
-        if (CollLine(previous, obj->position, 0, g_hero.moby, hit)) {
-            if (!g_collision_hit_l00.moby) part_l00_spawn_impact_spark_burst(g_collision_hit_l00.point.f, 15, 0);
-            else if (*(int *)((char *)g_collision_hit_l00.moby + 0x98)) {
-                part_l00_spawn_impact_spark_burst(g_collision_hit_l00.point.f, 10, 1);
+        hit.source = obj;
+        hit.flags = 0x10000;
+        hit.damage = (&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_SYNTHENOID]])->damage;
+        hit.has_push = 1;
+        qcopy(&hit, state->velocity);
+        vec_scale_to_length(&hit, &hit, 1.0f);
+        hit.push.f[3] = HIT_PUSH_MARK;
+        hit.source_class = (u16)obj->oclass;
+        hit.kind = 1;
+        hit.strength = 1;
+        if (CollLine(previous, obj->position, 0, g_hero.moby, &hit)) {
+            if (!g_collision_hit_l00.moby) part_spawn_impact_spark_burst_l00(g_collision_hit_l00.point.f, 15, 0);
+            else if (g_collision_hit_l00.moby->collision) {
+                part_spawn_impact_spark_burst_l00(g_collision_hit_l00.point.f, 10, 1);
                 if ((&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_SYNTHENOID]])->level)
                     weapon_start_health_drain(g_collision_hit_l00.moby, 0x3D, (int)obj->parent);
                 else
@@ -134,14 +130,14 @@ target_done:
             spark = part_spawn_gravity_fade(obj->position, &g_zero_vector_l00, 30, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
             if (spark) spark->texture = *g_part_tex_drifting_l00;
         }
-        ref_L00_003ED198_00(homing_shot_draw_trail, obj);
+        gfx_register_overlay_draw_callback(homing_shot_draw_trail, obj);
         break;
     case 1:
         if (fast_dec_word_timer(&state->timer)) {
             DeleteMoby(obj);
             return;
         }
-        ref_L00_003ED198_00(homing_shot_draw_trail, obj);
+        gfx_register_overlay_draw_callback(homing_shot_draw_trail, obj);
         break;
     }
     if (obj->position[0] < 2.0f || obj->position[0] > 1021.0f ||

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/gameplay.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -23,7 +24,6 @@
  * SOFTWARE.
  */
 
-extern s32 help_is_id_in_mapping_table(s32 a0);
 extern s8 g_vendor_item_list[];
 extern s8 g_item_list_end[];
 

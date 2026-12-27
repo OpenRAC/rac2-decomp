@@ -7,12 +7,11 @@
 
 #include "pvars/color.h"
 #include "structs/moby.h"
+#include "game/render.h"
 
 extern CameraSystem g_camera_l00;
 extern CameraSystem g_camera_l00;
 extern void set_shrub_color(char *, int, int, int);
-extern void ref_L00_003F3160_00(void *, void *);
-extern void gfx_draw_lit_group_points(char *);
 extern int g_tie_group_count __attribute__((sda));
 extern unsigned short **g_instance_groups __attribute__((sda));
 extern unsigned char *g_tie_table_l00 __attribute__((sda));
@@ -27,24 +26,24 @@ extern unsigned char *g_tie_table_l00 __attribute__((sda));
    colours; when it changed, its three bytes go to every entity of the group's id list. State 2
    re-binds the handler. The two stores of the byte at +0x30 sit in the arms of the select: the
    record's word at +0x68 either supplies its low byte or the object gets 0xFF. */
-void color_l00_fade_update_pal(Moby *obj)
+void color_fade_update_l00_pal(Moby *moby)
 {
-    ColorVars *vars = obj->pvars;
+    ColorVars *vars = moby->pvars;
     int group;
-    int prev_color;
+    int prev;
     int stamp;
     int word_a, word_b;
     int target;
     float angle;
-    unsigned short *group_list;
-    unsigned char *tie;
-    int r, g, b;
+    unsigned short *id_list;
+    unsigned char *entity;
+    int r, green, blue;
 
-    switch (obj->state) {
+    switch (moby->state) {
     case 0:
         group = vars->group;
         if (group >= g_tie_group_count || g_instance_groups[group] == 0 || group == -1) {
-            DeleteMoby(obj);
+            DeleteMoby(moby);
             return;
         }
         vars->angle_limit = vars->angle_limit * DEG(1);
@@ -53,13 +52,13 @@ void color_l00_fade_update_pal(Moby *obj)
         vars->target_18 = vars->blue_b << 16 | vars->green_b << 8 | vars->red_b;
         if (vars->stamp != 0) {
             stamp = *(unsigned char *)&vars->stamp;
-            obj->update_dist = stamp;
+            moby->update_dist = stamp;
         } else {
             stamp = 0xFF;
-            obj->update_dist = stamp;
+            moby->update_dist = stamp;
         }
         if (vars->is_active != 0) {
-            obj->state = 1;
+            moby->state = 1;
             return;
         }
         word_a = vars->glow_alpha_a << 24 | vars->glow_blue_a << 16;
@@ -73,8 +72,8 @@ void color_l00_fade_update_pal(Moby *obj)
         if (vars->unk_40 == 0.0f && vars->unk_44 == 0.0f &&
             vars->unk_48 == 0.0f)
             vars->is_started = 1;
-        ref_L00_003F3160_00(gfx_draw_lit_group_points, obj);
-        obj->state = 2;
+        gfx_register_overlay_draw_callback(gfx_draw_lit_group_points, moby);
+        moby->state = 2;
         return;
     case 1:
         if (vars->cuboid_index != -1) {
@@ -82,32 +81,32 @@ void color_l00_fade_update_pal(Moby *obj)
                 return;
         }
         angle = FastAddRotations(vars->angle, vars->angle_speed);
-        prev_color = vars->red;
+        prev = vars->red;
         vars->angle = angle;
         if (vars->angle_limit != 0.0f) {
             target = vars->target_14;
             if (angle > vars->angle_limit)
                 target = vars->target_18;
-            vars->red = FastTweenColor(prev_color, target, PAL_SPEED(0.1f));
+            vars->red = FastTweenColor(prev, target, PAL_SPEED(0.1f));
         } else {
             vars->red = FastTweenColor(vars->target_14, vars->target_18,
                                                 FastSin(angle) * 0.5f + 0.5f);
         }
-        if (vars->red == prev_color)
+        if (vars->red == prev)
             return;
-        group_list = g_instance_groups[vars->group];
+        id_list = g_instance_groups[vars->group];
         r = vars->red & 0xFF;
-        g = (vars->red >> 8) & 0xFF;
-        b = (vars->red >> 16) & 0xFF;
-        for (; group_list != 0 && ((short)group_list[-1] >= 0 || group_list == g_instance_groups[vars->group]) &&
-               (tie = g_tie_table_l00 + ((*group_list & 0x7FFF) << 5)) != 0;
-             group_list++)
-            set_shrub_color(tie, r, g, b);
+        green = (vars->red >> 8) & 0xFF;
+        blue = (vars->red >> 16) & 0xFF;
+        for (; id_list != 0 && ((short)id_list[-1] >= 0 || id_list == g_instance_groups[vars->group]) &&
+               (entity = g_tie_table_l00 + ((*id_list & 0x7FFF) << 5)) != 0;
+             id_list++)
+            set_shrub_color(entity, r, green, blue);
         return;
     case 2:
         if (vars->cuboid_index == -1 ||
             IsPointInCuboid(g_camera_l00.pos, vars->cuboid_index) != 0)
-            ref_L00_003F3160_00(gfx_draw_lit_group_points, obj);
+            gfx_register_overlay_draw_callback(gfx_draw_lit_group_points, moby);
         return;
     }
 }

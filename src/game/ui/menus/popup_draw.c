@@ -18,15 +18,10 @@ extern char *func_L00_0042BAD0_1(char *object);
 
 extern char *func_L00_0042C290_1(char *object);
 
-extern void F8ad956d6_FUN_00336320(char *target);
 
-extern void F8ad956d6_FUN_002FC560(int marker, int code);
 
-extern void F8ad956d6_FUN_00295F60(int first, int second);
 
-extern int F8ad956d6_FUN_002DAF68(char *target);
 
-extern void F8ad956d6_FUN_00336A78(char *target);
 
 extern char *func_L00_0042BAD0_5(void *);
 
@@ -36,9 +31,7 @@ extern char *func_L00_0042C290_5(void *);
 
 extern int prompt_bar_construct(int);
 
-extern void *F7d9c8805_FUN_003361A8(int);
 
-extern char *F7d9c8805_FUN_00336968(int);
 
 extern void prompt_bar_set_texts_enabled(unsigned char *owner, int value);
 
@@ -152,23 +145,23 @@ void list_screen_draw(UiListScreen *object)
 
     if (screen->enabled == 0)
         return;
-    F8ad956d6_FUN_00336320(screen->sprites);
-    F8ad956d6_FUN_00336320(&screen->sprites[1]);
-    F8ad956d6_FUN_002FC560(66, 68);
-    F8ad956d6_FUN_002FC560(71, 11);
-    F8ad956d6_FUN_00295F60(0, 1);
-    F8ad956d6_FUN_002DAF68(0);
-    F8ad956d6_FUN_00336320(&screen->sprites[2]);
-    F8ad956d6_FUN_00336320(&screen->sprites[3]);
-    F8ad956d6_FUN_00336A78(screen->labels);
-    F8ad956d6_FUN_00336A78(&screen->labels[1]);
-    F8ad956d6_FUN_00336A78(&screen->labels[2]);
-    F8ad956d6_FUN_00336A78(&screen->labels[3]);
-    F8ad956d6_FUN_00336A78(&screen->labels[4]);
-    F8ad956d6_FUN_00336A78(&screen->labels[5]);
-    F8ad956d6_FUN_00336A78(&screen->labels[6]);
-    F8ad956d6_FUN_00336A78(&screen->labels[7]);
-    F8ad956d6_FUN_00336A78(&screen->labels[8]);
+    sprite_draw(screen->sprites);
+    sprite_draw(&screen->sprites[1]);
+    VU1_addGSregister(66, 68);
+    VU1_addGSregister(71, 11);
+    DrawMapOverlay(0, 1);
+    map_page_frame_draw(0);
+    sprite_draw(&screen->sprites[2]);
+    sprite_draw(&screen->sprites[3]);
+    label_draw(screen->labels);
+    label_draw(&screen->labels[1]);
+    label_draw(&screen->labels[2]);
+    label_draw(&screen->labels[3]);
+    label_draw(&screen->labels[4]);
+    label_draw(&screen->labels[5]);
+    label_draw(&screen->labels[6]);
+    label_draw(&screen->labels[7]);
+    label_draw(&screen->labels[8]);
 }
 
 /* walks four 76-byte records calling one function on each, then calls two more functions on later fields and returns its argument */
@@ -254,12 +247,12 @@ int prompt_bar_construct(int bar)
 	int i;
 
 	for (i = 4; i != -1; i--) {
-		F7d9c8805_FUN_003361A8(piece);
+		sprite_construct(piece);
 		piece += 76;
 	}
-	F7d9c8805_FUN_00336968(&((UiPromptBar *)bar)->first_text);
-	F7d9c8805_FUN_00336968(&((UiPromptBar *)bar)->second_text);
-	F7d9c8805_FUN_00336968(&((UiPromptBar *)bar)->third_text);
+	label_construct(&((UiPromptBar *)bar)->first_text);
+	label_construct(&((UiPromptBar *)bar)->second_text);
+	label_construct(&((UiPromptBar *)bar)->third_text);
 	return bar;
 }
 

@@ -5,7 +5,7 @@
 
 /*
  * Class 4484.
- * Its update: breakable_l18_object_update.
+ * Its update: breakable_object_update_l18.
  */
 typedef struct BreakableObject4484Vars {
     /* 0x00 */ s32 unk_00;

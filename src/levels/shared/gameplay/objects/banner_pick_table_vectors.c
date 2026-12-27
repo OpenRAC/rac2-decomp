@@ -3,16 +3,13 @@
 #include "pvars/banner.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/enemies.h"
 
 /* Every 60th frame draws two new table indices into the state; then combines each table vector with the object matrix and stores the two results in the state. */
-
 
 extern s32 g_level_frame_count_l18;
 
 extern u8 g_emitter_offset_vectors[];
-
-
-extern void spinning_part_update_angles(u8 *);
 
 /* Every 60th frame picks two new random entries (0 to 5) of the offset table. Every frame it
    transforms both offsets by the moby's matrix, adds the moby's position, stores the points at

@@ -17,21 +17,14 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/save.h"
+#include "game/particles.h"
 
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-extern void part_steer_effect_direction(int, void *, int);
-
-/* Homing missile, the sibling of homing_l00_shot_update_2 (homing_shot_update_2.c). The lead correction
+/* Homing missile, the sibling of homing_shot_update_2_l00 (homing_shot_update_2.c). The lead correction
  * and the length call share a tail that jump2 cross-jumps, so FastVecAdd is not the last call
  * of its block, which is what lets a1 be set before a0 for FastVecScale. The store to t on the
  * other arm is dead: it stops gcse propagating t over tracking_delta past the join, which would
  * keep t alive in a saved register. */
-extern int moby_is_health_empty(char *);
-extern void moby_update_pulsating_scale(char *);
-extern void part_l00_spawn_spark_burst_3(void *, int, int);
-extern void part_spawn_small_spark_spray(void *);
 /* gfx_add_draw_callback_third in 23 programs, its twin in levels 08, 09, 19 and 30. */
-extern void ref_L00_003E2510_00(void *, void *);
 extern CollisionHit g_collision_hit_l00;
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
 extern unsigned char *g_part_tex_ground_effect_l00;
@@ -43,7 +36,7 @@ extern char glowing_trail_update[];
 void UpdateHomingMissile(Moby *missile)
 {
     float scratch[4], previous[4], delta[4], temp[4];
-    unsigned char damage_info[48];
+    HitInfo damage_info;
     float particle[4];
     HomingMissileVars *vars = missile->pvars;
     Moby *target;
@@ -98,20 +91,20 @@ target_done:
         missile->rot[1] = FastAddRotations(missile->rot[1], vars->pitch_speed);
         missile->rot[2] = FastAddRotations(missile->rot[2], vars->yaw_speed);
         moby_update_pulsating_scale(missile);
-        *(char **)(damage_info + 0x10) = missile;
-        *(int *)(damage_info + 0x14) = 0x10000;
-        *(float *)(damage_info + 0x1C) = (&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_LANCER]])->damage;
-        *(int *)(damage_info + 0x20) = 1;
-        qcopy(damage_info, vars->velocity);
-        vec_scale_to_length(damage_info, damage_info, 1.0f);
-        *(float *)(damage_info + 0xC) = HIT_PUSH_MARK;
-        *(short *)(damage_info + 0x1A) = (u16)missile->oclass;
-        damage_info[0x18] = 1;
-        damage_info[0x19] = 1;
-        if (CollLine(previous, missile->position, 0, g_hero.moby, damage_info)) {
-            if (!g_collision_hit_l00.moby) part_l00_spawn_spark_burst_3(g_collision_hit_l00.point.f, 15, 0);
-            else if (*(int *)((char *)g_collision_hit_l00.moby + 0x98)) {
-                part_l00_spawn_spark_burst_3(g_collision_hit_l00.point.f, 10, 1);
+        damage_info.source = missile;
+        damage_info.flags = 0x10000;
+        damage_info.damage = (&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_LANCER]])->damage;
+        damage_info.has_push = 1;
+        qcopy(&damage_info, vars->velocity);
+        vec_scale_to_length(&damage_info, &damage_info, 1.0f);
+        damage_info.push.f[3] = HIT_PUSH_MARK;
+        damage_info.source_class = (u16)missile->oclass;
+        damage_info.kind = 1;
+        damage_info.strength = 1;
+        if (CollLine(previous, missile->position, 0, g_hero.moby, &damage_info)) {
+            if (!g_collision_hit_l00.moby) part_spawn_spark_burst_3_l00(g_collision_hit_l00.point.f, 15, 0);
+            else if (g_collision_hit_l00.moby->collision) {
+                part_spawn_spark_burst_3_l00(g_collision_hit_l00.point.f, 10, 1);
                 weapon_start_health_drain(g_collision_hit_l00.moby, 0x1E, (int)missile->parent);
             }
             PlayMobySound(0, 0, missile);
@@ -149,7 +142,7 @@ target_done:
             effect = part_spawn_gravity_fade(missile->position, &g_zero_vector_l00, 30, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
             if (effect) effect->texture = *g_part_tex_drifting_l00;
         }
-        ref_L00_003E2510_00(glowing_trail_update, missile);
+        gfx_register_overlay_draw_callback(glowing_trail_update, missile);
         break;
     case 1:
         if (fast_dec_word_timer(&vars->timer)) {
@@ -157,7 +150,7 @@ target_done:
             DeleteMoby(missile);
             return;
         }
-        ref_L00_003E2510_00(glowing_trail_update, missile);
+        gfx_register_overlay_draw_callback(glowing_trail_update, missile);
         break;
     }
     if (missile->position[0] < 2.0f || missile->position[0] > 1021.0f ||

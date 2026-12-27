@@ -10,23 +10,15 @@
 #include "enums/item_id.h"
 #include "vector_math.h"
 #include "structs/camera.h"
-extern f32 ApproachValue(void *value, float target, float step);
-extern float FastDiffRots(float, float);
-extern int fast_dec_word_timer(void *);
-extern float fast_subtract_rotations(float, float);
-extern void vec_add_object_direction_scaled(void *object, void *destination, float scale);
-extern void vec_set_length_xy(void *, void *, float);
-extern void vec_transform_or_copy(void *dest, void *source);
 #include "game/particles.h"
 #include "game/hero.h"
-extern int GetCollHitMaterial(void);
-extern void reflect_vector(void *, void *, void *);
-extern float cam_get_view_space_vector_length(void *vec);
-extern void cam_set_view_space_height(void *dst, void *src, float k);
 #include "game/collision.h"
 #include "game/ui.h"
 extern void *moby_spawn_scaled_effect(void *data, float scale);
 #include "game/render.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BouncingProjectileVars {
@@ -43,8 +35,6 @@ extern unsigned char g_bouncing_weapon_index;
 extern int g_projectile_model_ref __attribute__((sda));
 extern int g_ripple_surfaces_l00 __attribute__((sda)), g_ripple_surface_count_l00 __attribute__((sda));
 extern CollisionHit g_collision_hit_l00;
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 
 extern char g_paths_l07[];
 extern void path_sample_position();
@@ -52,9 +42,6 @@ extern void path_sample_position();
 extern int g_spherical_world_l07 MACRO_ADDR;
 extern float g_hero_speed_scale MACRO_ADDR;
 extern CameraSystem g_camera_l07;
-extern void cam_offset_point_by_side_direction(VecQuad *, VecQuad *, float);
-extern void cam_set_view_space_vector_length(void *, const void *, float);
-extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
 
 /* Update directional movement, including the state-44 yaw spring.
  * Shares the resident views and locomotion arms with UpdateHeroVelocityForState. */
@@ -213,7 +200,7 @@ int table_run_entry_by_index(int index)
 }
 
 /* Moves a bouncing projectile one step. On a hit it splashes or bounces, and when it ends it sets off its explosion. */
-void bouncing_l07_projectile_update(Moby *obj) {
+void bouncing_projectile_update_l07(Moby *obj) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -383,7 +370,7 @@ void bouncing_projectile_update_counted(Moby *obj) {
         if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(obj, &frame.velocity, &frame.normal);
     }
 }
 

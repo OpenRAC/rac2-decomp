@@ -10,6 +10,7 @@
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/render.h"
+#include "game/particles.h"
 
 /* spark_lane_update_pal, the PAL copy of spark_lane_update: the same C, where the rate
  * becomes 1/50, the phase step 0.0003490659f, the 1080 window 900, and every read of the
@@ -27,12 +28,11 @@ extern int g_current_map_index[] __attribute__((sda));
 extern UsageStat g_subtitle_history[];
 
 extern void spark_emit_random_pal(char *);
-extern void spark_lane_draw(u8 *);
 
 /* Per-frame update for moby class 2489: sets up four flickering lanes, reacts to the player being near, throws sparks and pulses its colour. (PAL: 50 Hz timings) */
 void spark_lane_update_pal(Moby *obj)
 {
-    SparkLaneVars *vars = obj->pvars;
+    SparkLaneVars *ctl = obj->pvars;
     int state = obj->state;
     int i;
 
@@ -43,9 +43,9 @@ void spark_lane_update_pal(Moby *obj)
         {
             float *offset, *rate, *radius;
             i = 0;
-            radius = (float *)vars->radii;
-            rate = (float *)vars->rates;
-            offset = (float *)vars->offsets;
+            radius = ctl->radii;
+            rate = ctl->rates;
+            offset = ctl->offsets;
             for (; i < 4; i++) {
                 *offset++ = (float)i * 0.25f;
                 *rate++ = math_random_float_range(g_spark_rate_min[0], g_spark_rate_min[1]) * 0.020000001f;
@@ -54,11 +54,13 @@ void spark_lane_update_pal(Moby *obj)
         }
         break;
     case 1: {
+        Hero *player;
         UsageStat *history;
 
         if (fast_vec_dist(g_hero.motion.pos, obj->position) < 3.0f)
-            g_hero_action_float_param[0] = vars->lane_speed;
-        if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP && g_hero.state_timer == state)
+            g_hero_action_float_param[0] = ctl->lane_speed;
+        player = &g_hero;
+        if (player->state.current == 0x81 && player->state_timer == state)
             PlayMobySound(0, 0, obj);
         history = g_subtitle_history;
         {
@@ -66,6 +68,7 @@ void spark_lane_update_pal(Moby *obj)
              * increments the unmasked value */
             unsigned int count = history[31].count;
             if ((unsigned short)count <= 65534) {
+                Hero *player2 = &g_hero;
                 if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP)
                     history[31].count = 65535;
                 else if (g_hero.ground_moby == obj) {
@@ -94,12 +97,12 @@ void spark_lane_update_pal(Moby *obj)
     }
     }
     if (obj->in_view) {
-        float pulse;
-        vars->phase = FastAddRotations(vars->phase,
+        float f;
+        ctl->phase = FastAddRotations(ctl->phase,
                                             g_spark_angle_scale[0] * PAL_SPEED(DEG_PER_SEC(1)));
-        pulse = FastSin(vars->phase);
-        pulse = pulse * pulse;
-        pulse = pulse * pulse;
-        obj->glow_color = FastTweenColor(D_L22_001AFF18_gp[0], g_spark_color_pair[1], pulse * pulse);
+        f = FastSin(ctl->phase);
+        f = f * f;
+        f = f * f;
+        obj->glow_color = FastTweenColor(D_L22_001AFF18_gp[0], g_spark_color_pair[1], f * f);
     }
 }

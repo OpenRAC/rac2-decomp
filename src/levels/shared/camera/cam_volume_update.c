@@ -1,23 +1,22 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "enums/level.h"
 #include "structs/hero.h"
+#include "game/audio.h"
 
-extern s32 *ref_L06_0047AC68_00[] __attribute__((sda));
-
-extern void ref_L06_0047AC68_01(s32);
-
+extern s32 *g_camera_defs[] __attribute__((sda));
 
 extern int g_current_map_index;
 
 /* Checks whether a camera volume moby may trigger, from its type and the game state, then runs the shared handler. */
-s32 cam_volume_update(s32 moby)
+s32 cam_volume_update(Camera *moby)
 {
     s32 *row;
     s32 *entry;
     char *state;
     u16 tag;
 
-    row = (s32 *)((*(s16 *)(moby + 0x84) << 5) + (s32)ref_L06_0047AC68_00[0]);
+    row = (s32 *)((moby->def_index << 5) + (s32)g_camera_defs[0]);
     entry = row + 7;
     state = (char *)*entry;
 
@@ -43,6 +42,6 @@ s32 cam_volume_update(s32 moby)
         *(u16 *)(state + 0x2E) = 0;
         return 0;
     }
-    ref_L06_0047AC68_01(moby);
+    volume_camera_swing((s32)moby);
     return 0;
 }

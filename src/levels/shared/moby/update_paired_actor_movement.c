@@ -6,6 +6,9 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 /* A quadword vector: .q moves or clears all four floats at once. */
 
@@ -42,10 +45,6 @@ extern float g_pair_game_shot_speed __attribute__((sda));   /* shot speed, per s
 extern Vec4 g_pair_game_muzzle_offset __attribute__((sda));  /* muzzle offset in the actor's frame */
 extern float g_pair_game_centre_pull __attribute__((sda));   /* central pull, per second^2 */
 extern int g_pair_game_shot_interval __attribute__((sda));     /* frames between shots */
-
-extern void part_spawn_two_colored_sparkles(Moby *actor, void *position);
-extern void *pair_game_spawn_shot(Moby *owner, void *position, void *velocity, void *player);
-extern void pair_game_apply_centre_pull(float y, float z, float strength, float *vy, float *vz);
 
 /* Steers both actors from their controllers, applies thrust and firing, and moves them. */
 void UpdatePairedActorMovement(Moby *object)

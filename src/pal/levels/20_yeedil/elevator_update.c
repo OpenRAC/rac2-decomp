@@ -14,10 +14,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern int moby_is_hit_by_player_or_aim(char *);
-
 /* Updates an elevator that slides between two heights with a sound, and carries anything standing on it (PAL: 50 Hz speed). */
-void elevator_l20_update_pal(Moby *moby) {
+void elevator_update_l20_pal(Moby *moby) {
     Vec4 pos, rot, delta;
     ElevatorVars *state = moby->pvars;
     qcopy(&pos, moby->position);

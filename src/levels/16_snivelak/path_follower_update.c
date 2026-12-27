@@ -13,12 +13,12 @@ extern LevelPath *g_paths_l16[];
 extern char g_str_path_missing_warning[];
 extern void STUB_printf(const char *,...);
 /* Moves an object along a path of points, waits, then walks back along the path in reverse. */
-void path_l16_follower_update(Moby *object)
+void path_follower_update_l16(Moby *object)
 {
     MovingPathWorkspace local;
     SnivelakPathFollowerVars *state=object->pvars;
     LevelPath *path;
-    char *point;
+    Vec4A *point;
     int index;
     qcopy(&local.position,object->position);
     qcopy(&local.angles,object->rot);

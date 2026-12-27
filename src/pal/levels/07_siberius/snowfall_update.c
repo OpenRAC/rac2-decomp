@@ -29,74 +29,72 @@ extern Vec4f g_particle_spin_vector_l07 MACRO_ADDR;
 extern void part_scatter_around_camera_pal(void *);
 extern char *part_spawn_snow_pal(void *, void *, int, int);
 
-
-
 /* Makes snow fall around the hero, with a stronger burst when the hero moves fast or is in a snow zone (PAL: 50 Hz timings). */
-void snowfall_update_pal(Moby *moby) {
-    Vec4f pos, vel, tmp_vec, point;
-    SnowfallVars *data = moby->pvars;
-    int j, i, k;
-    float lo, hi;
+void snowfall_update_pal(Moby *obj) {
+    Vec4f pos, vel, tmp, point;
+    SnowfallVars *data = obj->pvars;
+    int last_index, i, burst_index;
+    float side_min, side_max;
     Vec4f *hero_pos;
 
-    switch (moby->state) {
+    switch (obj->state) {
     case 0:
-        moby->update_dist = 255;
-        moby->flags |= 0x100;
+        obj->update_dist = 255;
+        obj->flags |= 0x100;
         if (g_current_map_index == LEVEL_SIBERIUS && g_level_frame_count_l07) {
-            part_scatter_around_camera_pal(moby);
-            moby_set_state(moby, 1, -1);
+            part_scatter_around_camera_pal(obj);
+            moby_set_state(obj, 1, -1);
         }
         data->drift_speed = 1.5f;
         data->fall_speed = 2.5f;
         data->enabled = 1;
-        g_snowfall_moby = (char *)moby;
+        g_snowfall_moby = (char *)obj;
         break;
     case 1:
         if (g_current_map_index == LEVEL_SIBERIUS && g_level_chunks_l07.current == 1) {
-            moby_set_state(moby, 2, -1);
+            moby_set_state(obj, 2, -1);
             break;
         }
         for (i = 0; i < math_random_int_below(2); i++) {
             math_random_planar_offset(&pos, 15.0f);
             pos.z += 7.0f;
             FastVecAdd(&pos, &pos, (Vec4f (*)[])g_camera_l07.pos);
-            FastVecScale(&tmp_vec, g_camera_l07.matrix[0], 4.0f);
-            FastVecAdd(&pos, &tmp_vec, &pos);
+            FastVecScale(&tmp, g_camera_l07.matrix[0], 4.0f);
+            FastVecAdd(&pos, &tmp, &pos);
             math_random_planar_offset(&vel, data->drift_speed * (0.020000001f));
             vel.z = -(data->fall_speed * (0.020000001f)) * math_random_float_range(0.8f, 1.2f);
             if (!coll_point_inside_region(&pos, data->group))
                 part_spawn_snow_pal(&pos, &vel, 0, 0);
         }
         FastVecScale(&point, g_camera_l07.matrix[0], 4.0f);
-        FastVecAdd(&tmp_vec, &point, (Vec4f (*)[])g_camera_l07.pos);
-        FastVecSub(&g_particle_spin_vector_l07, &tmp_vec, &data->center);
+        FastVecAdd(&tmp, &point, (Vec4f (*)[])g_camera_l07.pos);
+        FastVecSub(&g_particle_spin_vector_l07, &tmp, &data->center);
         data->scale = FastVecLength(&g_particle_spin_vector_l07) * PAL_TO_USA_SPEED(4.0f);
         if (data->scale > 1.0f)
             data->scale = 1.0f;
         else if (data->scale < 0.0f)
             data->scale = 0.0f;
         FastVecScale(&g_particle_spin_vector_l07, &g_particle_spin_vector_l07, data->scale);
-        qcopy_nc(&data->center, &tmp_vec);
+        qcopy_nc(&data->center, &tmp);
         break;
     case 2:
-        if (flag_set_first_pending(moby))
+        if (flag_set_first_pending(obj))
             g_particle_spin_vector_l07.z -= 60.0f;
         if (g_current_map_index == LEVEL_SIBERIUS && g_level_chunks_l07.current != 1) {
-            moby_set_state(moby, 1, -1);
+            moby_set_state(obj, 1, -1);
             break;
         }
         if (!g_turret_target_moby_l07)
             break;
         hero_pos = (Vec4f *)g_camera_l07.pos;
-        j = *(short *)(g_turret_target_moby_l07 + 0xAA) - 0x11D9;
-        lo = g_snowfall_side_min_table[j * 2];
-        hi = g_snowfall_side_max_table[j * 2];
-        for (k = 0; k < 6; k++) {
-            FastVecScale(&tmp_vec, &data->axis_a, math_random_float_range(-25.0f, 25.0f));
-            FastVecAdd(&pos, &tmp_vec, &data->origin);
-            FastVecScale(&tmp_vec, &data->axis_b, math_random_float_range(lo, hi));
-            FastVecAdd(&pos, &tmp_vec, &pos);
+        last_index = ((Moby *)g_turret_target_moby_l07)->oclass - 0x11D9;
+        side_min = g_snowfall_side_min_table[last_index * 2];
+        side_max = g_snowfall_side_max_table[last_index * 2];
+        for (burst_index = 0; burst_index < 6; burst_index++) {
+            FastVecScale(&tmp, &data->axis_a, math_random_float_range(-25.0f, 25.0f));
+            FastVecAdd(&pos, &tmp, &data->origin);
+            FastVecScale(&tmp, &data->axis_b, math_random_float_range(side_min, side_max));
+            FastVecAdd(&pos, &tmp, &pos);
             FastVecAdd(&pos, &pos, hero_pos);
             FastVecSub(&pos, &pos, g_turret_target_moby_l07 + 0x10);
             pos.z -= g_camera_l07.pos[2] - *(float *)(g_turret_target_moby_l07 + 0x18);
@@ -105,8 +103,8 @@ void snowfall_update_pal(Moby *moby) {
             part_spawn_snow_pal(&pos, &vel, 1, 0);
         }
         FastVecSub(&g_particle_spin_vector_l07, hero_pos, &data->center);
-        FastVecScale(&tmp_vec, g_turret_target_moby_l07 + 0xC0, 1.2f);
-        FastVecAdd(&g_particle_spin_vector_l07, &tmp_vec, &g_particle_spin_vector_l07);
+        FastVecScale(&tmp, g_turret_target_moby_l07 + 0xC0, 1.2f);
+        FastVecAdd(&g_particle_spin_vector_l07, &tmp, &g_particle_spin_vector_l07);
         qcopy_nc(&data->center, hero_pos);
         break;
     }

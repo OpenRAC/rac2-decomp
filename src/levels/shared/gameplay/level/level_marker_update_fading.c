@@ -10,8 +10,8 @@
 #include "game/audio.h"
 #include "game/render.h"
 
-extern CheckpointState g_level_l19_state;
-extern CheckpointState g_level_l19_checkpoint;
+extern CheckpointState g_level_state_l19;
+extern CheckpointState g_level_checkpoint_l19;
 
 /* Fading level marker: spawn, link/visibility check, fade out, and slot
  * bookkeeping on removal. -O2 -G0 -g (levels 19 and 20). */
@@ -95,10 +95,10 @@ void level_marker_update_fading(Moby *actor)
             gfx_free_point_light(state->light);
             state->light = -1;
         }
-        g_level_l19_state.mobys.gone[actor->uid] = actor->mission + 2;
+        g_level_state_l19.mobys.gone[actor->uid] = actor->mission + 2;
         if (actor->mission == MISSION_NONE || (!(*(g_mission_flags_l19 + actor->mission) & 0x80) &&
                 (g_moby_group_flags[actor->mission + g_current_map_index * 16] & 0x80)))
-            g_level_l19_checkpoint.mobys.gone[actor->uid] = actor->mission + 2;
+            g_level_checkpoint_l19.mobys.gone[actor->uid] = actor->mission + 2;
         DeleteMoby(actor);
         return;
     }

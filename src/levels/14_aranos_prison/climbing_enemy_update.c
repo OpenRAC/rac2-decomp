@@ -9,12 +9,12 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "game/animation.h"
+#include "game/particles.h"
 
 extern int enemy_update_common(void *);
 /* Integer and FP arguments retain their respective EE register-bank order. */
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
-extern void moby_explode_into_parts(void *);
-extern void moby_l14_set_state_value(void *, int);
+extern void moby_set_state_value_l14(void *, int);
 extern void actor_update_walk_motion(void *);
 
 extern float g_climbing_enemy_rate_a __attribute__((sda));
@@ -120,10 +120,10 @@ void climbing_enemy_update(Moby *self)
         if (flag_set_first_pending(self)) {
             if (self->next_seq != 8)
                 anim_start_blended(self, 8, 0, 20);
-            moby_l14_set_state_value(&g_moby_pool_start_l14[vars->linked_moby], 0);
+            moby_set_state_value_l14(&g_moby_pool_start_l14[vars->linked_moby], 0);
         }
-        if (moby_l01_turn_toward_target(self, g_moby_pool_start_l14[vars->linked_moby].position) & 128) {
-            moby_l14_set_state_value(&g_moby_pool_start_l14[vars->linked_moby], 1);
+        if (moby_turn_toward_target_l01(self, g_moby_pool_start_l14[vars->linked_moby].position) & 128) {
+            moby_set_state_value_l14(&g_moby_pool_start_l14[vars->linked_moby], 1);
             vars->is_at_top = 0;
             moby_set_state(self, 1, -1);
         }
@@ -132,9 +132,9 @@ void climbing_enemy_update(Moby *self)
         if (flag_set_first_pending(self)) {
             if (self->next_seq != 8)
                 anim_start_blended(self, 8, 0, 20);
-            moby_l14_set_state_value(&g_moby_pool_start_l14[vars->linked_moby], 0);
+            moby_set_state_value_l14(&g_moby_pool_start_l14[vars->linked_moby], 0);
         }
-        if (moby_l01_turn_toward_target(self, vars->goal) & 128) {
+        if (moby_turn_toward_target_l01(self, vars->goal) & 128) {
             vars->is_at_top = 1;
             moby_set_state(self, 1, -1);
         }

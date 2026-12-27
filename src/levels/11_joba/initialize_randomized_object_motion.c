@@ -8,10 +8,10 @@
 
 /* Measured object flags are a 16-bit field at +0x34. */
 typedef struct InitObjectFlags { char pad[0x34]; unsigned short flags; } InitObjectFlags;
-extern float g_l11_limit_min __attribute__((sda));
-extern float g_l11_limit_max __attribute__((sda));
-extern float g_l11_duration_min __attribute__((sda));
-extern float g_l11_duration_max __attribute__((sda));
+extern float g_limit_min_l11 __attribute__((sda));
+extern float g_limit_max_l11 __attribute__((sda));
+extern float g_duration_min_l11 __attribute__((sda));
+extern float g_duration_max_l11 __attribute__((sda));
 
 
 /* Starts a falling, tumbling drone: gives it a random spin, a launch velocity and gravity, and picks its timing from a blend value. */
@@ -48,8 +48,8 @@ void InitializeRandomizedObjectMotion(void *obj, void *velocity, float gravity, 
     pvars->spin_rate = spin_rate;
     moby->hit_slot = MOBY_NO_HIT;
     ((InitObjectFlags *)moby)->flags &= 0xFEFF;
-    limit = g_l11_limit_min + (g_l11_limit_max - g_l11_limit_min) * blend;
-    duration = g_l11_duration_min + (g_l11_duration_max - g_l11_duration_min) * blend;
+    limit = g_limit_min_l11 + (g_limit_max_l11 - g_limit_min_l11) * blend;
+    duration = g_duration_min_l11 + (g_duration_max_l11 - g_duration_min_l11) * blend;
     pvars->limit = limit;
     pvars->frames = FloatToInt(duration);
 }

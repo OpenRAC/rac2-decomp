@@ -32,34 +32,33 @@ extern char g_clank_scene_spawn_position[] SDATA(D_L03_001B0650);
 extern float g_clank_scene_spawn_value_x, g_clank_scene_spawn_value_y;
 extern void part_start_record_effect_by_index_pal();
 extern void hero_reset_position_and_direction_pal();
-extern void game_set_stored_value_pair(), game_set_slowdown_factor_pal();
 extern void clank_scene_finish_pal(), console_remote_view_cleanup_pal(), object_restore_linked_after_scene_pal();
 
 /* Clank scene switch (PAL): first runs the Clank cutscene when the hero reaches the area, then the
    remote view console; also pulses the console glow colour. */
-void clank_scene_switch_update_pal(Moby *obj)
+void clank_scene_switch_update_pal(Moby *moby)
 {
-    ClankSceneVars *vars = obj->pvars;
-    int state = obj->state;
+    ClankSceneVars *vars = moby->pvars;
+    int state = moby->state;
 
     switch (state) {
     case 0: {
         Moby *clank;
 
-        obj->update_dist = 255;
-        if (!(*(unsigned char *)(g_moby_group_flags + (obj->mission + (g_current_map_index << 4))) & 128)) {
+        moby->update_dist = 255;
+        if (!(*(unsigned char *)(g_moby_group_flags + (moby->mission + (g_current_map_index << 4))) & 128)) {
             if (g_hero.vehicle_mode == HERO_AS_CLANK) {
-                moby_set_state(obj, 2, -1);
+                moby_set_state(moby, 2, -1);
                 script_queue_keyed_request(vars->request_key_20, -1);
             } else {
-                moby_set_state(obj, 1, -1);
+                moby_set_state(moby, 1, -1);
                 {
                     Moby *existing = &g_moby_pool_start_l03[vars->linked_moby];
                     existing->collision = 0;
                     existing->flags = (existing->flags | 0x41) & ~0x1000;
                 }
                 clank = CreateMoby(MOBY_CLASS_CLANK);
-                moby_init_child_from_parent(clank, obj);
+                moby_init_child_from_parent(clank, moby);
                 qcopy_nc(clank->position, g_cuboids_l03[vars->cuboid_index].position);
                 qcopy_nc(clank->rot, g_cuboids_l03[vars->cuboid_index].rotation);
                 clank->draw_dist = 0x30;
@@ -81,14 +80,14 @@ void clank_scene_switch_update_pal(Moby *obj)
         } else {
             if (!g_game_flag_table.seen) {
                 state_set_flag_one();
-                hero_reset_position_and_direction_pal(obj->position, obj->rot, 0, 1);
+                hero_reset_position_and_direction_pal(moby->position, moby->rot, 0, 1);
             }
             if (g_hero.vehicle_mode == HERO_AS_CLANK) {
                 script_queue_keyed_request(vars->request_key_24, -1);
                 hero_reset_carried_objects(0);
                 DeleteMoby(&g_moby_pool_start_l03[vars->linked_moby]);
-                moby_mark_table_entry_flagged(obj->mission);
-                hero_reset_position_and_direction_pal(obj->position, obj->rot, 0, 1);
+                moby_mark_table_entry_flagged(moby->mission);
+                hero_reset_position_and_direction_pal(moby->position, moby->rot, 0, 1);
             }
             /* Resident flag bytes, 8 bytes further on in USA v2.00. A symbol-plus-offset
                .sdata address is neither split nor a one-insn operand, so each store stays
@@ -102,7 +101,7 @@ void clank_scene_switch_update_pal(Moby *obj)
             g_hero.pack_disabled = 0;
             moby_set_group_enabled(vars->group_id_08, 1);
             moby_set_group_enabled(vars->group_id_0C, 0);
-            DeleteMoby(obj);
+            DeleteMoby(moby);
         }
         return;
     }
@@ -111,37 +110,37 @@ void clank_scene_switch_update_pal(Moby *obj)
             && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)
             && req_push_queue(&g_request_queue_l03, 0x31)) {
             req_launch_queued(&g_request_queue_l03);
-            game_set_stored_value_pair(object_restore_linked_after_scene_pal, obj);
+            game_set_stored_value_pair(object_restore_linked_after_scene_pal, moby);
             g_game_flag_table.first = state;
         }
         if (g_current_game_mode_l03 != GAME_MODE_CUTSCENE) {
             {
-                u32 timer = *(unsigned short *)(vars->spawned + 0x96);
+                u32 timer = vars->spawned->state_time;
                 u32 old = timer++;
-                *(unsigned short *)(vars->spawned + 0x96) = timer;
+                vars->spawned->state_time = timer;
                 if (old >= 4) {
-                    *(unsigned short *)(vars->spawned + 0x34) &= ~0x41;
-                    *(unsigned short *)(vars->spawned + 0x34) |= 0x1000;
-                    *(int *)(vars->spawned + 0x98) = *(int *)(*(char **)(vars->spawned + 0x24) + 0x10);
+                    vars->spawned->flags &= ~0x41;
+                    vars->spawned->flags |= 0x1000;
+                    vars->spawned->collision = *(int *)(*(char **)((void *)vars->spawned + 0x24) + 0x10);
                 }
             }
         } else {
-            *(unsigned short *)(vars->spawned + 0x34) |= 0x41;
-            *(unsigned short *)(vars->spawned + 0x34) &= ~0x1000;
-            *(int *)(vars->spawned + 0x98) = 0;
+            vars->spawned->flags |= 0x41;
+            vars->spawned->flags &= ~0x1000;
+            vars->spawned->collision = 0;
         }
-        if (flag_is_third_pending_set(obj)) {
-            *(unsigned short *)(vars->spawned + 0x34) |= 0x41;
-            *(unsigned short *)(vars->spawned + 0x34) &= ~0x1000;
-            *(int *)(vars->spawned + 0x98) = 0;
+        if (flag_is_third_pending_set(moby)) {
+            vars->spawned->flags |= 0x41;
+            vars->spawned->flags &= ~0x1000;
+            vars->spawned->collision = 0;
             if (g_game_flag_table.second)
-                clank_scene_finish_pal(obj);
+                clank_scene_finish_pal(moby);
             else if (req_push_queue(&g_request_queue_l03, 0x32)) {
                 req_launch_queued(&g_request_queue_l03);
-                game_set_stored_value_pair(clank_scene_finish_pal, obj);
+                game_set_stored_value_pair(clank_scene_finish_pal, moby);
             }
             game_set_slowdown_factor_pal();
-            moby_set_state(obj, 2, -1);
+            moby_set_state(moby, 2, -1);
             return;
         } else if (g_hero.vehicle_mode == HERO_AS_CLANK) {
             Moby *linked;
@@ -150,21 +149,21 @@ void clank_scene_switch_update_pal(Moby *obj)
             linked = &g_moby_pool_start_l03[vars->linked_moby];
             linked->flags = (linked->flags & ~0x41) | 0x1000;
             linked->collision = linked->pclass->collision;
-            *(unsigned short *)(vars->spawned + 0x34) |= 0x41;
-            *(unsigned short *)(vars->spawned + 0x34) &= ~0x1000;
-            *(int *)(vars->spawned + 0x98) = 0;
-            moby_set_state(obj, 2, -1);
+            vars->spawned->flags |= 0x41;
+            vars->spawned->flags &= ~0x1000;
+            vars->spawned->collision = 0;
+            moby_set_state(moby, 2, -1);
             return;
         }
         return;
     case 2:
-        if (g_hero.ground_moby == obj && g_hero.grounded_frames) {
+        if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
             moby_set_group_enabled(vars->group_id_08, 1);
             moby_set_group_enabled(vars->group_id_0C, 0);
             if (req_push_queue(&g_request_queue_l03, 0x33)) {
                 req_launch_queued(&g_request_queue_l03);
-                game_set_stored_value_pair(console_remote_view_cleanup_pal, obj);
-                moby_set_state(obj, 3, -1);
+                game_set_stored_value_pair(console_remote_view_cleanup_pal, moby);
+                moby_set_state(moby, 3, -1);
             }
             return;
         }
@@ -176,6 +175,6 @@ void clank_scene_switch_update_pal(Moby *obj)
         vars->phase = FastAddRotations(vars->phase, PAL_SPEED(DEG_PER_SEC(370)));
         state = FastTweenColor(0x808C8C8C, 0x80282828,
             FastSin(vars->phase) * 0.5f + 0.5f);
-        obj->glow_color = FastTweenColor(obj->glow_color, state, 0.18f);
+        moby->glow_color = FastTweenColor(moby->glow_color, state, 0.18f);
     }
 }

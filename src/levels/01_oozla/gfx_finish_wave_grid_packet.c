@@ -44,12 +44,12 @@ void gfx_finish_wave_grid_packet(void)
         g_dma_packet_cursor_l01[0] = gif_packet + 16;
         {
             u8 *gif_data = gif_packet + 16;
-            *(u64 *)(gif_packet + 0x10) = 0x1000000000008001ULL;
-            *(u64 *)(gif_data + 8) = 14;
-            *(u64 *)(gif_data + 0x10) = (u64)render_settings->fog_r |
+            GS_VALUE(gif_packet, 2) = 0x1000000000008001ULL;
+            GS_VALUE(gif_data, 1) = 14;
+            GS_VALUE(gif_data, 2) = (u64)render_settings->fog_r |
                 ((u64)render_settings->fog_g << 8) |
                 ((u64)render_settings->fog_b << 16);
-            *(u64 *)(gif_data + 0x18) = 0x3D;
+            GS_VALUE(gif_data, 3) = 0x3D;
             g_water_packet_headers_gp = gif_packet + 48;
         }
     }

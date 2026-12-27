@@ -5,9 +5,9 @@
    helper, and now and then fires a second helper on it. */
 #include "pvars/damosel_lava_gun.h"
 #include "structs/moby.h"
+#include "game/weapons.h"
 
 extern char *g_lava_gun_ring_entries __attribute__((sda));
-extern void lava_gun_spawn_entry_effect(char *object, void *entry);
 
 /* Each frame, about one time in seven starts a small effect at one live entry of the Lava Gun's
    35-entry ring, and about one time in 22 spawns a white flash there. The entry is picked from

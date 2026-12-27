@@ -29,15 +29,15 @@ extern s32 g_pulsing_platform_trigger_counter __attribute__((sda));
    its own state to 4.
    The two sound lookups are separate values, and the early exits return without stepping the
    shared counter, as retail does. */
-void pulsing_platform_trigger_update_pal(u8 *moby) {
+void pulsing_platform_trigger_update_pal(u8 *moby_arg) {
     f32 offset[4];
-    Moby *base = g_moby_pool_start_l11;
-    Moby *self = moby;
+    Moby *moby_table = g_moby_pool_start_l11;
+    Moby *self = moby_arg;
     PulsingPlatformTriggerVars *vars = self->pvars;
-    Moby *target = (unsigned char *)&base->bsphere[vars->target_index * 64];
-    s16 *member_id;
+    Moby *target = (unsigned char *)&moby_table->bsphere[vars->target_index * 64];
+    s16 *victims;
     s16 *group_list;
-    Moby *member;
+    Moby *victim;
     switch (self->state) {
     case 0:
         self->state = 1;
@@ -89,30 +89,30 @@ void pulsing_platform_trigger_update_pal(u8 *moby) {
                     self->state = 4;
                     return;
                 }
-                member_id = group_list;
+                victims = group_list;
                 do {
-                    member = &g_moby_pool_start_l11[*member_id & 0x7FFF];
-                    if ((s8)member->state >= 0) {
-                        s32 member_class = member->oclass;
-                        if (member_class == MOBY_CLASS_JOBA_TRIBESMAN) member->behavior = 1;
-                        else if (member_class == MOBY_CLASS_TRIBE_FIGHTER) member->behavior = 1;
-                        else if (member_class == MOBY_CLASS_JOBIAN_SAUR_BEAST) member->behavior = 1;
+                    victim = &g_moby_pool_start_l11[*victims & 0x7FFF];
+                    if ((s8)victim->state >= 0) {
+                        s32 kind = victim->oclass;
+                        if (kind == MOBY_CLASS_JOBA_TRIBESMAN) victim->behavior = 1;
+                        else if (kind == MOBY_CLASS_TRIBE_FIGHTER) victim->behavior = 1;
+                        else if (kind == MOBY_CLASS_JOBIAN_SAUR_BEAST) victim->behavior = 1;
                     }
-                } while (*member_id++ >= 0);
+                } while (*victims++ >= 0);
                 if (vars->second_group == 255 || (group_list = g_moby_group_lists_l11[vars->second_group]) == 0) {
                     self->state = 4;
                     return;
                 }
-                member_id = group_list;
+                victims = group_list;
                 do {
-                    member = &g_moby_pool_start_l11[*member_id & 0x7FFF];
-                    if ((s8)member->state >= 0) {
-                        s32 member_class = member->oclass;
-                        if (member_class == MOBY_CLASS_JOBIAN_SAUR_BEAST) member->behavior = 1;
-                        else if (member_class == MOBY_CLASS_TRIBE_FIGHTER) member->behavior = 1;
-                        else if (member_class == MOBY_CLASS_JOBA_TRIBESMAN) member->behavior = 1;
+                    victim = &g_moby_pool_start_l11[*victims & 0x7FFF];
+                    if ((s8)victim->state >= 0) {
+                        s32 kind = victim->oclass;
+                        if (kind == MOBY_CLASS_JOBIAN_SAUR_BEAST) victim->behavior = 1;
+                        else if (kind == MOBY_CLASS_TRIBE_FIGHTER) victim->behavior = 1;
+                        else if (kind == MOBY_CLASS_JOBA_TRIBESMAN) victim->behavior = 1;
                     }
-                } while (*member_id++ >= 0);
+                } while (*victims++ >= 0);
                 self->state = 4;
             }
             if (++g_pulsing_platform_trigger_counter > 104) g_pulsing_platform_trigger_counter = 0;

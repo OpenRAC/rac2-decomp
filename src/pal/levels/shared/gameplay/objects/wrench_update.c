@@ -19,58 +19,54 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 #include "structs/moby_blocks.h"
+#include "game/render.h"
+#include "game/particles.h"
+#include "pal_frames.h"
 
 extern HeroAttack g_hero_state_params[];
 extern CollisionHit g_collision_hit_l00 __attribute__((aligned(16)));
 extern Moby *g_nearby_mobys_l00 __attribute__((nosda));
 extern int g_current_weapon_channel;
 extern void hud_add_moby_marker(void *, int, int, int, int, int, float, float, float);
-extern void ref_L00_0038BF18_00(void *, void *);
-extern void UpdateTrailStrips(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void weapon_sync_anim_to_hero_pal(char *);
-extern void vec_scale_by_angle_limit(char *);
-extern int moby_is_missing_or_class_502(char *);
 extern void part_spawn_weapon_impact_sparks_pal(char *);
-extern int coll_sweep_segment_for_hit(char *, char *, char *, char *, void *, void *, int);
-extern int record_is_current_flag_set(void);
-extern int record_is_current_byte_one(void);
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void moby_trigger_nearby_response_pal(char *);
 extern void hero_set_anim_mode_pal(int);
-extern void part_l00_spawn_spark_pairs_pal(void *, int);
+extern void part_spawn_spark_pairs_l00_pal(void *, int);
 
 void wrench_update_pal(Moby *m)
 {
-    f32 vec[8][4] __attribute__((aligned(16)));
-    WrenchVars *pv;
-    float ang;
-    Moby *t;
-    Moby *t2;
+    f32 vectors[8][4] __attribute__((aligned(16)));
+    WrenchVars *vars;
+    float angle;
+    Moby *hero_moby;
+    Moby *hero_moby_check;
     char *t3;
     char *mode;
     char *pos;
-    VoicePoolRow *snd;
-    TargetInfo *r;
+    VoicePoolRow *sound;
+    TargetInfo *link;
     float yaw;
-    float diff;
+    float yaw_diff;
     float lim;
     float range;
-    float k;
-    float sc;
-    float d;
-    float zf;
-    float g;
-    float top;
-    WeaponRow *cls;
-    HeroAttack *cm;
-    int ok;
-    int found;
-    int hit;
-    int done;
-    int far;
+    float pull;
+    float reach_scale;
+    float distance_to_hero;
+    float moby_z;
+    float check_radius;
+    float ground_z;
+    WeaponRow *level_class;
+    HeroAttack *cam_mode;
+    int can_hit;
+    int swing_allowed;
+    int did_hit;
+    int arrived;
+    int too_far;
 
-    pv = m->pvars;
+    vars = m->pvars;
     g_hero.items[0].switch_lock = 0;
     if (g_hero.items[0].state == HERO_ITEM_RELEASED) {
         return;
@@ -82,8 +78,8 @@ void wrench_update_pal(Moby *m)
             && (g_hero.moby->flags & 1)) {
             hud_add_moby_marker(m, 0xFF917267, 0, 0x25, -1, 4, 1.0f, 0.0f, 90.0f);
         }
-        if (pv != 0 && pv->glow != 0.0f) {
-            ref_L00_0038BF18_00(UpdateTrailStrips, m);
+        if (vars != 0 && vars->glow != 0.0f) {
+            gfx_register_overlay_draw_callback(UpdateTrailStrips, m);
         }
         if (g_current_weapon_channel == 0) {
             m->flags &= ~MOBY_GLOWS;
@@ -121,51 +117,51 @@ void wrench_update_pal(Moby *m)
             && m->next_seq >= 3 && m->next_seq < 6) {
             anim_start_blended_pal(m, 1, 0, 3);
         }
-        t = g_hero.moby;
-        if (t->next_seq != t->seq || t->next_frame - t->frame >= 3) {
-            pv->combo_index += 1;
+        hero_moby = g_hero.moby;
+        if (hero_moby->next_seq != hero_moby->seq || hero_moby->next_frame - hero_moby->frame >= 3) {
+            vars->combo_index += 1;
         }
         m->anim_speed = g_hero.anim_speed;
-        cm = &g_hero_state_params[g_hero.attack_record];
+        cam_mode = &g_hero_state_params[g_hero.attack_record];
         if (g_hero.state.control_mode != HERO_MODE_ATTACK && g_hero.state.current != HERO_STATE_GRIND_ATTACK) {
             return;
         }
-        ok = 1;
-        if (g_hero.anim_changing != 0 || g_hero.anim_frame < (f32)cm->hit_start_frame || (f32)cm->hit_end_frame < g_hero.anim_frame) {
-            ok = 0;
+        can_hit = 1;
+        if (g_hero.anim_changing != 0 || g_hero.anim_frame < (f32)cam_mode->hit_start_frame || (f32)cam_mode->hit_end_frame < g_hero.anim_frame) {
+            can_hit = 0;
         }
-        found = 0;
-        if (pv->last_combo_index != pv->combo_index) {
-            t2 = g_hero.moby;
-            if (t2->seq == t2->next_seq) {
-                if (t2->seq == 0x17) {
-                    found = 1;
+        swing_allowed = 0;
+        if (vars->last_combo_index != vars->combo_index) {
+            hero_moby_check = g_hero.moby;
+            if (hero_moby_check->seq == hero_moby_check->next_seq) {
+                if (hero_moby_check->seq == 0x17) {
+                    swing_allowed = 1;
                     if (!(0.0f <= g_hero.anim_frame)) {
-                        found = 0;
+                        swing_allowed = 0;
                     }
-                } else if (t2->seq == 0x18) {
-                    found = 1;
+                } else if (hero_moby_check->seq == 0x18) {
+                    swing_allowed = 1;
                     if (!(0.0f <= g_hero.anim_frame)) {
-                        found = 0;
+                        swing_allowed = 0;
                     }
-                } else if (t2->seq == 0x19) {
-                    found = 1;
+                } else if (hero_moby_check->seq == 0x19) {
+                    swing_allowed = 1;
                     if (!(12.0f <= g_hero.anim_frame)) {
-                        found = 0;
+                        swing_allowed = 0;
                     }
-                } else if (t2->seq == 0x2B) {
-                    found = 1;
+                } else if (hero_moby_check->seq == 0x2B) {
+                    swing_allowed = 1;
                     if (!(23.0f <= g_hero.anim_frame)) {
-                        found = 0;
+                        swing_allowed = 0;
                     }
                 }
             }
         }
-        if (found != 0) {
-            pv->glow = 1.0f;
-            pv->last_combo_index = pv->combo_index;
+        if (swing_allowed != 0) {
+            vars->glow = 1.0f;
+            vars->last_combo_index = vars->combo_index;
         }
-        diff = 0.0f;
+        yaw_diff = 0.0f;
         yaw = g_hero.motion.rot[2];
         qcopy(g_hero.last_wrench_tip, g_hero.wrench_tip);
         qcopy(g_hero.last_wrench_handle, g_hero.wrench_handle);
@@ -180,104 +176,104 @@ void wrench_update_pal(Moby *m)
             }
         }
         {
-            FastVecSub(vec[0], g_hero.wrench_tip, g_hero.wrench_handle);
-            vec_scale_to_length(vec[0], vec[0], FastVecLength(vec[0]) + 0.17f);
+            FastVecSub(vectors[0], g_hero.wrench_tip, g_hero.wrench_handle);
+            vec_scale_to_length(vectors[0], vectors[0], FastVecLength(vectors[0]) + 0.17f);
             if (g_hero.state.control_mode != HERO_MODE_GRIND && g_hero.state.current != HERO_STATE_MAGNET_ATTACK && g_hero.state.current != HERO_STATE_WRENCH_SLAM) {
-                diff = FastDiffRots(g_hero.motion.rot[2],
+                yaw_diff = FastDiffRots(g_hero.motion.rot[2],
                                      fast_arc_tan(g_hero.wrench_tip[0] - g_hero.motion.pos[0],
                                                    g_hero.wrench_tip[1] - g_hero.motion.pos[1]));
-                if (diff > DEG(90)) {
-                    ok = 0;
+                if (yaw_diff > DEG(90)) {
+                    can_hit = 0;
                 }
-                vec_scale_by_angle_limit((char *)vec[0]);
+                vec_scale_by_angle_limit((char *)vectors[0]);
             }
-            FastVecAdd(g_hero.wrench_tip, g_hero.wrench_handle, vec[0]);
-            if (g_hero.state.current != HERO_STATE_GRIND_ATTACK && g_hero.state.current != HERO_STATE_MAGNET_ATTACK && diff < DEG(70)
-                && g_hero.state_timer >= 9) {
-                qcopy(vec[0], g_hero.motion.pos);
-                vec[0][2] = vec[0][2] + 0.5f;
-                ang = fast_arc_tan(g_hero.wrench_tip[0] - g_hero.motion.pos[0], g_hero.wrench_tip[1] - g_hero.motion.pos[1]);
-                qcopy(vec[1], g_hero.motion.pos);
-                vec[1][2] = vec[1][2] + 0.5f;
-                vec[2][0] = FastCos(ang) * 1.4f;
-                vec[2][1] = FastSin(ang) * 1.4f;
-                vec[2][2] = 0.0f;
-                vec_scale_by_angle_limit((char *)vec[2]);
-                FastVecAdd(vec[1], vec[1], vec[2]);
-                if (g_hero.wrench_hit_latch == 0 && CollLine(vec[0], vec[1], 2, 0, 0) != 0 && GetCollHitMaterial() != 0
+            FastVecAdd(g_hero.wrench_tip, g_hero.wrench_handle, vectors[0]);
+            if (g_hero.state.current != HERO_STATE_GRIND_ATTACK && g_hero.state.current != HERO_STATE_MAGNET_ATTACK && yaw_diff < DEG(70)
+                && g_hero.state_timer >= PAL_FRAMES(11)) {
+                qcopy(vectors[0], g_hero.motion.pos);
+                vectors[0][2] = vectors[0][2] + 0.5f;
+                angle = fast_arc_tan(g_hero.wrench_tip[0] - g_hero.motion.pos[0], g_hero.wrench_tip[1] - g_hero.motion.pos[1]);
+                qcopy(vectors[1], g_hero.motion.pos);
+                vectors[1][2] = vectors[1][2] + 0.5f;
+                vectors[2][0] = FastCos(angle) * 1.4f;
+                vectors[2][1] = FastSin(angle) * 1.4f;
+                vectors[2][2] = 0.0f;
+                vec_scale_by_angle_limit((char *)vectors[2]);
+                FastVecAdd(vectors[1], vectors[1], vectors[2]);
+                if (g_hero.wrench_hit_latch == 0 && CollLine(vectors[0], vectors[1], 2, 0, 0) != 0 && GetCollHitMaterial() != 0
                     && ((char *)g_collision_hit_l00.moby == 0 || moby_is_missing_or_class_502((char *)g_collision_hit_l00.moby) != 0)) {
                     g_hero.wrench_hit_latch = 1;
                     PlayMobySound(2, 0, m);
                     part_spawn_weapon_impact_sparks_pal(m);
                     if ((char *)g_collision_hit_l00.moby != 0) {
                         if (g_hero.gravity_mode == HERO_GRAVITY_WORLD_DOWN) {
-                            vec[3][0] = FastCos(yaw);
-                            vec[3][1] = FastSin(yaw);
-                            vec[3][2] = 0.0f;
+                            vectors[3][0] = FastCos(yaw);
+                            vectors[3][1] = FastSin(yaw);
+                            vectors[3][2] = 0.0f;
                         } else {
-                            qcopy(vec[3], g_hero.rot_matrix);
+                            qcopy(vectors[3], g_hero.rot_matrix);
                         }
-                        moby_queue_hit(g_collision_hit_l00.moby, m, 0x10000, g_collision_hit_l00.point.f, vec[3], 1.0f);
+                        moby_queue_hit(g_collision_hit_l00.moby, m, 0x10000, g_collision_hit_l00.point.f, vectors[3], 1.0f);
                     }
                 }
             }
             if (g_hero.state.current == HERO_STATE_WRENCH_SLAM && math_is_below_plane_within_depth(27.0f) != 0) {
                 PlayMobySound(2, 0, m);
-                qcopy(vec[0], g_hero.wrench_tip);
-                qcopy(vec[1], vec[0]);
-                hero_apply_mode_transform_reversed(vec[0], vec[0], 0.7f);
-                hero_apply_mode_transform_reversed(vec[1], vec[1], -0.9f);
-                if (CollLine(vec[0], vec[1], 2, 0, 0) != 0) {
+                qcopy(vectors[0], g_hero.wrench_tip);
+                qcopy(vectors[1], vectors[0]);
+                hero_apply_mode_transform_reversed(vectors[0], vectors[0], 0.7f);
+                hero_apply_mode_transform_reversed(vectors[1], vectors[1], -0.9f);
+                if (CollLine(vectors[0], vectors[1], 2, 0, 0) != 0) {
                     part_spawn_weapon_impact_sparks_pal(m);
                 }
             }
         }
-        if (ok != 0) {
-            cls = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]];
-            sc = 1.0f;
-            range = cls->damage;
+        if (can_hit != 0) {
+            level_class = &g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]];
+            reach_scale = 1.0f;
+            range = level_class->damage;
             if (g_hero.state.current == HERO_STATE_WRENCH_SLAM) {
-                range = cls->damage_more[0];
-                sc = 1.55f;
+                range = level_class->damage_more[0];
+                reach_scale = 1.55f;
             }
-            vec[3][0] = FastCos(yaw);
-            vec[3][1] = FastSin(yaw);
-            vec[3][2] = 0.0f;
-            make_hit_descriptor(vec[0], m, 0x10000, vec[3], range);
-            vec_set_length_xy(vec[0], vec[0], sc);
-            vec[0][2] = 1.0f;
-            vec[0][3] = HIT_PUSH_MARK;
-            ((HitInfo *)vec[0])->strength = 1;
-            ((HitInfo *)vec[0])->source_class = (u16)m->oclass;
-            ((HitInfo *)vec[0])->kind = 0;
+            vectors[3][0] = FastCos(yaw);
+            vectors[3][1] = FastSin(yaw);
+            vectors[3][2] = 0.0f;
+            make_hit_descriptor(vectors[0], m, 0x10000, vectors[3], range);
+            vec_set_length_xy(vectors[0], vectors[0], reach_scale);
+            vectors[0][2] = 1.0f;
+            vectors[0][3] = HIT_PUSH_MARK;
+            ((HitInfo *)vectors[0])->strength = 1;
+            ((HitInfo *)vectors[0])->source_class = (u16)m->oclass;
+            ((HitInfo *)vectors[0])->kind = 0;
             if (g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
-                qzero_nc(vec[3]);
-                vec_add_transformed_point(g_hero.moby, vec[3], 1.0f, 0.0f, 1.0f);
+                qzero_nc(vectors[3]);
+                vec_add_transformed_point(g_hero.moby, vectors[3], 1.0f, 0.0f, 1.0f);
             }
             if (coll_sweep_segment_for_hit(g_hero.wrench_handle, g_hero.wrench_tip, g_hero.last_wrench_handle, g_hero.last_wrench_tip,
-                                  g_hero.moby, (HitInfo *)vec[0], 5) != 0
+                                  g_hero.moby, vectors[0], 5) != 0
                 && (char *)g_collision_hit_l00.moby != 0 && record_is_current_flag_set() == 0 && g_hero.wrench_hit_latch == 0
-                && ((char *)g_collision_hit_l00.moby == 0 || *(char **)((char *)g_collision_hit_l00.moby + 0x24) == 0
-                    || *(s16 *)(*(char **)((char *)g_collision_hit_l00.moby + 0x24) + 0x46) != 0x14)) {
+                && ((char *)g_collision_hit_l00.moby == 0 || ((Moby *)g_collision_hit_l00.moby)->pclass == 0
+                    || ((Moby *)g_collision_hit_l00.moby)->pclass->type != 0x14)) {
                 g_hero.wrench_hit_latch = 1;
                 PlayMobySound(record_is_current_byte_one(), 0, m);
                 part_spawn_weapon_impact_sparks_pal(m);
             }
-            FastVecSub(vec[5], g_hero.wrench_tip, g_hero.wrench_handle);
-            vec_scale_to_length(vec[5], vec[5], FastVecLength(vec[5]) - 0.085f);
-            FastVecAdd(vec[4], vec[5], g_hero.wrench_handle);
-            g = 0.35f;
+            FastVecSub(vectors[5], g_hero.wrench_tip, g_hero.wrench_handle);
+            vec_scale_to_length(vectors[5], vectors[5], FastVecLength(vectors[5]) - 0.085f);
+            FastVecAdd(vectors[4], vectors[5], g_hero.wrench_handle);
+            check_radius = 0.35f;
             if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-                g = 0.7f;
+                check_radius = 0.7f;
             }
             if (g_hero.state.current == HERO_STATE_WRENCH_SLAM) {
-                g = 0.47f;
+                check_radius = 0.47f;
             }
-            if (coll_process_hit(g, vec[4], 0, g_hero.moby, (HitInfo *)vec[0]) == 0) {
+            if (coll_process_hit(check_radius, vectors[4], 0, g_hero.moby, vectors[0]) == 0) {
                 return;
             }
             if (g_nearby_mobys_l00 != 0 && g_nearby_mobys_l00->pclass != 0
-                && *(s16 *)(*(char **)((u8 *)g_nearby_mobys_l00 + 0x24) + 0x46) == 0x12) {
+                && ((Moby *)(u8 *)g_nearby_mobys_l00)->pclass->type == 0x12) {
                 return;
             }
             if (record_is_current_flag_set() != 0) {
@@ -297,81 +293,81 @@ void wrench_update_pal(Moby *m)
         m->parent = g_hero.moby;
         g_hero.items[0].switch_lock = 2;
         if (m->state == 10) {
-            snd = VOICE_ROW(g_hero.sound_slots[1]);
-            if (snd->voice.moby != g_hero.moby || snd->voice.state == VOICE_FREE) {
+            sound = VOICE_ROW(g_hero.sound_slots[1]);
+            if (sound->voice.moby != g_hero.moby || sound->voice.state == VOICE_FREE) {
                 g_hero.sound_slots[1] = PlayMobySound(0xB, 4, g_hero.moby);
             }
         }
         mat_apply_offset_to_object(m, 0.0f, 0.0f, PAL_SPEED(DEG_PER_SEC(1400)));
-        if (g_hero.wrench_hit_latch != 0 && fast_dec_word_timer(&pv->timer) != 0) {
+        if (g_hero.wrench_hit_latch != 0 && fast_dec_word_timer(&vars->timer) != 0) {
             g_hero.wrench_hit_latch = 0;
         }
         pos = m->position;
         if (g_hero.gravity_mode == HERO_GRAVITY_WORLD_DOWN) {
-            top = coll_probe_ground_height_below(pos, 0, 0.5f);
-            zf = m->position[2];
-            if (zf - top < 0.8f) {
-                top = top + 0.55f;
-                if (zf < top) {
-                    ApproachValue(&m->position[2], top, PAL_SPEED(PER_SEC(4)));
+            ground_z = coll_probe_ground_height_below(pos, 0, 0.5f);
+            moby_z = m->position[2];
+            if (moby_z - ground_z < 0.8f) {
+                ground_z = ground_z + 0.55f;
+                if (moby_z < ground_z) {
+                    ApproachValue(&m->position[2], ground_z, PAL_SPEED(PER_SEC(4)));
                 } else {
-                    ApproachValue(&m->position[2], top, PAL_SPEED(PER_SEC(1)));
+                    ApproachValue(&m->position[2], ground_z, PAL_SPEED(PER_SEC(1)));
                 }
             }
         }
-        qcopy(vec[0], pos);
+        qcopy(vectors[0], pos);
         if (m->state == 10) {
-            qcopy(vec[1], g_hero.motion.platform_carry);
-            FastVecScale(vec[1], vec[1], 0.98f);
-            FastVecAdd(pos, pos, vec[1]);
-            vec_scale_to_length(vec[1], pv->push_direction, pv->push_speed);
-            FastVecAdd(pos, pos, vec[1]);
-            pv->push_braking = pv->push_braking + 0.00136f;
-            ApproachValue(&pv->push_speed, 0.0f, pv->push_braking);
-            if (pv->push_speed == 0.0f) {
+            qcopy(vectors[1], g_hero.motion.platform_carry);
+            FastVecScale(vectors[1], vectors[1], 0.98f);
+            FastVecAdd(pos, pos, vectors[1]);
+            vec_scale_to_length(vectors[1], vars->push_direction, vars->push_speed);
+            FastVecAdd(pos, pos, vectors[1]);
+            vars->push_braking = vars->push_braking + 0.00136f;
+            ApproachValue(&vars->push_speed, 0.0f, vars->push_braking);
+            if (vars->push_speed == 0.0f) {
                 m->state = 11;
             }
         } else {
-            qcopy(vec[1], g_hero.motion.platform_carry);
-            FastVecScale(vec[1], vec[1], 0.98f);
-            done = 0;
-            FastVecAdd(pos, pos, vec[1]);
+            qcopy(vectors[1], g_hero.motion.platform_carry);
+            FastVecScale(vectors[1], vectors[1], 0.98f);
+            arrived = 0;
+            FastVecAdd(pos, pos, vectors[1]);
             moby_trigger_nearby_response_pal(m);
-            FastVecSub(vec[1], g_hero.items, pos);
-            pv->push_braking = pv->push_braking + 0.00036f;
-            pv->push_speed = pv->push_speed + pv->push_braking;
-            d = FastVecLength(vec[1]);
-            if (d / pv->push_speed < 4.0f && m->next_seq != 1) {
+            FastVecSub(vectors[1], g_hero.items, pos);
+            vars->push_braking = vars->push_braking + 0.00036f;
+            vars->push_speed = vars->push_speed + vars->push_braking;
+            distance_to_hero = FastVecLength(vectors[1]);
+            if (distance_to_hero / vars->push_speed < 4.0f && m->next_seq != 1) {
                 anim_start_blended_pal(m, 1, 0, 4);
             }
-            if (d <= pv->push_speed) {
-                pv->push_speed = d;
-                done = 1;
+            if (distance_to_hero <= vars->push_speed) {
+                vars->push_speed = distance_to_hero;
+                arrived = 1;
             }
-            vec_scale_to_length(vec[1], vec[1], pv->push_speed);
-            FastVecAdd(pos, pos, vec[1]);
-            if (d / pv->push_speed < 3.0f && g_hero.anim_loop_frame != -1) {
+            vec_scale_to_length(vectors[1], vectors[1], vars->push_speed);
+            FastVecAdd(pos, pos, vectors[1]);
+            if (distance_to_hero / vars->push_speed < 3.0f && g_hero.anim_loop_frame != -1) {
                 hero_set_anim_mode_pal(2);
                 g_hero.queued_anim_frame = 0x1A;
                 if (g_hero.sound_slots[1] != -1) {
-                    snd = VOICE_ROW(g_hero.sound_slots[1]);
-                    if (snd->voice.moby == g_hero.moby && snd->voice.state != VOICE_FREE) {
+                    sound = VOICE_ROW(g_hero.sound_slots[1]);
+                    if (sound->voice.moby == g_hero.moby && sound->voice.state != VOICE_FREE) {
                         snd_stop_voice(g_hero.sound_slots[1]);
                     }
                 }
                 g_hero.sound_slots[1] = -1;
             }
-            far = 0;
-            if (g_hero.state.current == HERO_STATE_RIDE || g_hero.state.current == HERO_STATE_CUTSCENE || d > 32.0f) {
-                far = 1;
+            too_far = 0;
+            if (g_hero.state.current == HERO_STATE_RIDE || g_hero.state.current == HERO_STATE_CUTSCENE || distance_to_hero > 32.0f) {
+                too_far = 1;
             }
-            if (done != 0 || far != 0) {
-                if (far == 0) {
+            if (arrived != 0 || too_far != 0) {
+                if (too_far == 0) {
                     hero_play_sound(5, 0);
                 }
                 if (g_hero.sound_slots[1] != -1) {
-                    snd = VOICE_ROW(g_hero.sound_slots[1]);
-                    if (snd->voice.moby == g_hero.moby && snd->voice.state != VOICE_FREE) {
+                    sound = VOICE_ROW(g_hero.sound_slots[1]);
+                    if (sound->voice.moby == g_hero.moby && sound->voice.state != VOICE_FREE) {
                         snd_stop_voice(g_hero.sound_slots[1]);
                     }
                 }
@@ -381,51 +377,51 @@ void wrench_update_pal(Moby *m)
                 m->state = 0;
             }
         }
-        hit = 0;
-        if (CollLine(vec[0], pos, 2, 0, 0) != 0 && GetCollHitMaterial() != 0
+        did_hit = 0;
+        if (CollLine(vectors[0], pos, 2, 0, 0) != 0 && GetCollHitMaterial() != 0
             && ((char *)g_collision_hit_l00.moby == 0 || moby_is_in_special_class_range(g_collision_hit_l00.moby) == 0)) {
-            hit = g_collision_hit_l00.surface != 0;
+            did_hit = g_collision_hit_l00.surface != 0;
         }
-        if (hit != 0 || pv->was_hit != 0) {
-            pv->was_hit = 0;
+        if (did_hit != 0 || vars->was_hit != 0) {
+            vars->was_hit = 0;
             if (g_hero.wrench_hit_latch == 0) {
-                pv->timer = 0x19;
+                vars->timer = 0x19;
                 g_hero.wrench_hit_latch = 1;
                 PlayMobySound(2, 0, m);
             }
             if (m->state == 10) {
                 part_spawn_weapon_impact_sparks_pal(m);
-                pv->push_speed = pv->push_speed * 0.5f;
+                vars->push_speed = vars->push_speed * 0.5f;
                 m->state = 11;
             }
         }
-        k = 1.2f;
+        pull = 1.2f;
         if (m->state == 11) {
-            k = -0.37f;
+            pull = -0.37f;
         }
-        vec_scale_to_length(vec[4], pv->push_direction, k);
-        make_hit_descriptor(vec[1], m, 0x10000, vec[4], (&g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]])->damage);
-        vec[1][2] = 1.0f;
+        vec_scale_to_length(vectors[4], vars->push_direction, pull);
+        make_hit_descriptor(vectors[1], m, 0x10000, vectors[4], (&g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]])->damage);
+        vectors[1][2] = 1.0f;
         if (g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
-            qzero_nc(vec[1]);
-            vec_add_transformed_point(g_hero.moby, vec[1], k, 0.0f, 1.0f);
+            qzero_nc(vectors[1]);
+            vec_add_transformed_point(g_hero.moby, vectors[1], pull, 0.0f, 1.0f);
         }
-        vec[1][3] = HIT_PUSH_MARK;
-        ((HitInfo *)vec[1])->strength = 1;
-        ((HitInfo *)vec[1])->source_class = g_hero.wrench_throw_flip + 1;
-        ((HitInfo *)vec[1])->kind = 0;
-        moby_transform_joint_to_world(m, 1, vec[5]);
-        if ((coll_process_hit(0.4f, vec[5], 0, g_hero.moby, (HitInfo *)vec[1]) != 0
-             || (moby_transform_joint_to_world(m, 0, vec[5]), coll_process_hit(0.4f, vec[5], 0, g_hero.moby, (HitInfo *)vec[1]) != 0))
+        vectors[1][3] = HIT_PUSH_MARK;
+        ((HitInfo *)vectors[1])->strength = 1;
+        ((HitInfo *)vectors[1])->source_class = g_hero.wrench_throw_flip + 1;
+        ((HitInfo *)vectors[1])->kind = 0;
+        moby_transform_joint_to_world(m, 1, vectors[5]);
+        if ((coll_process_hit(0.4f, vectors[5], 0, g_hero.moby, vectors[1]) != 0
+             || (moby_transform_joint_to_world(m, 0, vectors[5]), coll_process_hit(0.4f, vectors[5], 0, g_hero.moby, vectors[1]) != 0))
             && g_hero.wrench_hit_latch == 0 && (char *)g_collision_hit_l00.moby != 0) {
-            t3 = *(char **)((char *)g_collision_hit_l00.moby + 0x24);
+            t3 = g_collision_hit_l00.moby->pclass;
             if (t3 == 0 || *(s16 *)(t3 + 0x46) != 0x14) {
-                r = moby_get_target_info(g_collision_hit_l00.moby);
-                if (r == 0 || r->attack_time == 0 || *(char **)(&r->attacker) != m) {
-                    vec_copy(vec[7], (char *)g_collision_hit_l00.moby + 0x10);
-                    LerpVector4(vec[6], vec[5], vec[7], 0.5f);
-                    part_l00_spawn_spark_pairs_pal(vec[6], 5);
-                    pv->timer = 0x19;
+                link = moby_get_target_info(g_collision_hit_l00.moby);
+                if (link == 0 || link->attack_time == 0 || *(char **)(&link->attacker) != m) {
+                    vec_copy(vectors[7], g_collision_hit_l00.moby->position);
+                    LerpVector4(vectors[6], vectors[5], vectors[7], 0.5f);
+                    part_spawn_spark_pairs_l00_pal(vectors[6], 5);
+                    vars->timer = 0x19;
                     g_hero.wrench_hit_latch = 1;
                     PlayMobySound(record_is_current_byte_one(), 0, m);
                 }

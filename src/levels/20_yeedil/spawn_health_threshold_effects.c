@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/moby.h"
-
+#include "game/gameplay.h"
 
 /* SpawnHealthThresholdEffects sheds damage effects as health falls below each threshold (compare
    part_spawn_damage_debris). Its unit is built with -g: retail has the two nops -g leaves before the
@@ -14,7 +14,6 @@
 
 extern Moby *cam_moby_create(void *, int, int, int, void *, void *, void *, float, float, int);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
-extern void moby_fade_out_update(unsigned char *);
 extern CameraSystem g_camera_l20;
 
 /* Drops pieces off the trooper as its health falls, and removes its parts when it is out of health. */

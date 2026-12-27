@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern int ref_L00_002FBF60_00;
+extern int g_letterbox_grow_flag;
 
 extern int g_triangle_double_press_flag;
 
@@ -13,7 +13,7 @@ extern int g_triangle_hold_state_clear;
 /* Turns a flag on. */
 void level_set_flag_c_true(void)
 {
-    ref_L00_002FBF60_00 = 1;
+    g_letterbox_grow_flag = 1;
 }
 
 /* Turns a flag on. */

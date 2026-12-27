@@ -30,7 +30,7 @@ extern int g_level_frame_count_l04 MACRO_ADDR;
 /* Draws the first water surface: a ring of ripple vertices that wave up and down, with scrolling textures, coloured from the object (PAL: 50 Hz timing). */
 void water_draw_ripple_surface_pal(Moby *moby)
 {
-    float *ripple_state = moby->pvars;
+    float *ripple = moby->pvars;
     float time;
     int red, green, blue;
     int colour;
@@ -43,8 +43,8 @@ void water_draw_ripple_surface_pal(Moby *moby)
     VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
     {
         float delta = 360.0f / ((g_water_ripple_segment_count * 5.0f + 2.0f) * 0.16666667f);
-        ripple_state[0] = ripple_state[1];
-        ripple_state[1] = FastAddRotations(ripple_state[1], delta * PAL_SPEED(DEG_PER_SEC(1)));
+        ripple[0] = ripple[1];
+        ripple[1] = FastAddRotations(ripple[1], delta * PAL_SPEED(DEG_PER_SEC(1)));
     }
     get_moby_color(moby, &red, &green, &blue);
     {
@@ -59,7 +59,7 @@ void water_draw_ripple_surface_pal(Moby *moby)
                 FastNormalizeAngle((fast_fmod(
                     square_root(v[0] * v[0] + v[1] * v[1]),
                     g_water_wave_segment_count) * DEG(360)) / g_water_wave_segment_count),
-                ripple_state[1]));
+                ripple[1]));
             float height = g_water_wave_height * wave;
             g_water_ripple_positions[group][i * 3] = v[0] + moby->position[0];
             g_water_ripple_positions[group][i * 3 + 1] = v[1] + moby->position[1];

@@ -158,7 +158,7 @@ void thrown_object_update(Moby *object)
         moby_move_with_friction(object);
         moby_notify_nearby_of_kind(object);
         snd_play_on_threshold_cross();
-        if (fast_dec_word_timer((char *)&g_hud_timer_a)) {
+        if (fast_dec_word_timer(&g_hud_timer_a)) {
             object->state = 9;
             data->timer = 10;
         }
@@ -199,7 +199,7 @@ void thrown_object_update(Moby *object)
         collision.field48 = 0;
         collision.field4c = 0;
         collision.field58 = 0;
-        result = CollideSweptSphere((char *)&collision);
+        result = CollideSweptSphere(&collision);
         qcopy(object->position, collision.end);
         qcopy(data, collision.velocity);
         if (result == 2) {
@@ -249,7 +249,7 @@ void thrown_object_update(Moby *object)
     }
     case 8: {
         if (g_hero.state.current == HERO_STATE_VISIBOMB) stub_empty_8(0, 1);
-        if (*(short *)((char *)g_camera.current + 0x86) == 27) cam_clear_moby_in_view();
+        if (g_camera.current->id == 27) cam_clear_moby_in_view();
         g_hud_timer_a_state = 0;
         level_store_value_pair(0, 0);
         effect_slot_free((int)g_effect_direction_ptrs_gp);

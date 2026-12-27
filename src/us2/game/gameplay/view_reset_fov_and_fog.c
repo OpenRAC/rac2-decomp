@@ -1,11 +1,11 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/camera.h"
 #include "globals/view_params.h"
 
 /* view_reset_fov_and_fog, v2.00's own: resets the view's field of view and fog, updates the
    view context, then resets the active camera. */
-extern void cam_reset_active_position(void);
 
 extern ViewParams g_view_params;
 

@@ -32,7 +32,7 @@ extern int g_blast_ripple_base_color __attribute__((sda));
 extern float g_blast_ripple_scale __attribute__((sda));
 extern float g_blast_uv_scroll_v __attribute__((sda));
 extern char *g_blast_effect_records __attribute__((sda));
-extern int *g_blast_l00_ripple_particles MACRO_ADDR;
+extern int *g_blast_ripple_particles_l00 MACRO_ADDR;
 extern short g_blast_ripple_quad_indices[][4][2];
 extern RippleVector g_blast_ripple_vertices[];
 extern float g_blast_ripple_uvs[][2];
@@ -137,17 +137,17 @@ void blast_draw_ripple_mesh(Moby *object)
         vec_scale_to_length(center, center, 1.0f);
         facing = FastVecDot(normal, center);
         if (facing > 0.0f) {
-            if (g_blast_l00_ripple_particles[index] == 0) {
+            if (g_blast_ripple_particles_l00[index] == 0) {
                 if (moby->state != 6)
-                    g_blast_l00_ripple_particles[index] = AllocateOwnedEffectParticle(g_blast_effect_records, 1, 0.0f, 0.0f, saved_center);
-            } else if (*(int *)(g_blast_l00_ripple_particles[index] + 124) == 0) {
+                    g_blast_ripple_particles_l00[index] = AllocateOwnedEffectParticle(g_blast_effect_records, 1, 0.0f, 0.0f, saved_center);
+            } else if (*(int *)(g_blast_ripple_particles_l00[index] + 124) == 0) {
                 if (moby->state != 6)
-                    g_blast_l00_ripple_particles[index] = AllocateOwnedEffectParticle(g_blast_effect_records, 1, 0.0f, 0.0f, saved_center);
+                    g_blast_ripple_particles_l00[index] = AllocateOwnedEffectParticle(g_blast_effect_records, 1, 0.0f, 0.0f, saved_center);
                 else
-                    g_blast_l00_ripple_particles[index] = 0;
+                    g_blast_ripple_particles_l00[index] = 0;
             }
-            if (g_blast_l00_ripple_particles[index])
-                qcopy((void *)g_blast_l00_ripple_particles[index], saved_center);
+            if (g_blast_ripple_particles_l00[index])
+                qcopy((void *)g_blast_ripple_particles_l00[index], saved_center);
             draw_world_quad(&quad, 0, 0);
         }
     } while (++index < 143);

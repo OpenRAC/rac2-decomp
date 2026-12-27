@@ -1,36 +1,32 @@
 #include "common.h"
+#include "structs/hud.h"
 #include "enums/game_mode.h"
 
-typedef struct Task {
-    u8 pad00[0x18];
-    void (*update)(struct Task *);
-    u8 pad1C[0x90 - 0x1C];
-} Task;
 extern s32 g_weapon_wheel_slot_seven[] __attribute__((sda));
 extern s32 g_cutscene_active_flag[] __attribute__((sda));
-extern s32 g_hud_sprite_color_word[] __attribute__((sda));
+extern s32 g_hud_z[] __attribute__((sda));
 extern s32 g_hud_record_active_a[] __attribute__((sda));
 extern s32 g_hud_record_fade[] __attribute__((sda));
 extern s32 g_hud_record_timer[] __attribute__((sda));
 extern s32 g_current_game_mode[] __attribute__((sda));
-extern Task g_hud_elements[];
+extern HudElement g_hud_elements[];
 
-/* Runs the update handler of every HUD record and fades the record display in and out. */
+/* Runs the draw function of every HUD record and fades the record display in and out. */
 void hud_update_record_handlers_pal(void) {
-    Task *task;
+    HudElement *record;
     s32 i;
 
     if (g_weapon_wheel_slot_seven[1] != 0 || g_cutscene_active_flag[0] != 0) {
         g_weapon_wheel_slot_seven[1] = 0;
         return;
     }
-    task = g_hud_elements;
-    g_hud_sprite_color_word[0] = 0xFFFFF0;
-    for (i = 12; i >= 0; i--) {
-        if (task->update != 0) {
-            task->update(task);
+    record = g_hud_elements;
+    g_hud_z[0] = 0xFFFFF0;
+    for (i = HUD_ELEMENT_COUNT - 1; i >= 0; i--) {
+        if (record->draw != 0) {
+            record->draw(record);
         }
-        task++;
+        record++;
     }
     if ((g_hud_record_active_a[0] != 0 || g_hud_record_fade[0] != 0) && g_current_game_mode[0] == GAME_MODE_PLAY) {
         if (g_hud_record_active_a[0] != 0) {

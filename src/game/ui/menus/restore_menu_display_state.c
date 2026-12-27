@@ -13,8 +13,6 @@ extern MenuSystem g_menu_system;
 extern CameraSystem g_camera;
 extern float g_fov_tangent[];
 
-extern int flag_is_word_set(void);
-
 /* Leaves the pause screen: restores the saved camera and display values and lets the game run normally again. */
 void RestoreMenuDisplayState(void)
 {

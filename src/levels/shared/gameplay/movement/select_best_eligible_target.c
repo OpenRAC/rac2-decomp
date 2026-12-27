@@ -7,12 +7,12 @@
 #include "game/moby.h"
 #include "structs/moby_blocks.h"
 #include "game/collision.h"
+#include "game/hero.h"
 
 extern Moby *g_target_list_l00[];
 extern CameraSystem g_camera_l00;
 
 extern float hero_score_target_by_heading(char *, float, float, float, float, int *);
-extern float hero_score_target_by_aim_axis(char *, void *, float, float, float, int *, void *);
 
 /* Select the best eligible hero target, optionally testing line of sight. */
 char *SelectBestEligibleTarget(void *axis, int type, int occlusion, float range,

@@ -9,9 +9,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/animation.h"
 #include "globals/endako_state.h"
-
-extern void joint_turn_update(void *, void *, int, float, float);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoEntityPrepareVars {
@@ -42,7 +41,6 @@ extern u32 g_endako_boss_initial_timer __attribute__((sda));
 /* The engine's particle and light helpers, called with the level's own copies. */
 extern Particle *SpawnSpinningSparkParticle(void *p, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
-extern void joint_turn_set_cheat_scale(void *entity, float *target, int a, int b, float f);
 
 /* The level's own float, reached through $gp. */
 extern float g_particle_fire_blend_scale __attribute__((sda));

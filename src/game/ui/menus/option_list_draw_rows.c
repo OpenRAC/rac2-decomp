@@ -4,7 +4,6 @@
 #include "game/text.h"
 #include "game/render.h"
 
-extern int label_get_width(void *);
 typedef struct {unsigned int first,second;} MenuColors;
 /* Draws the rows of an option list and marks the highlighted row with boxes behind its text. */
 void option_list_draw_rows(UiOptionList *menu)
@@ -21,8 +20,8 @@ void option_list_draw_rows(UiOptionList *menu)
         if(*(int *)(offset+(unsigned int)menu->rows+4)==0x31e4) pos[1]+=3.0f;
         if(menu->text_is_pointer) label_set_text(&menu->label,*(int *)(offset+(unsigned int)menu->rows+4));
         else label_set_text(&menu->label,GetLocalizedString(*(int *)(offset+(unsigned int)menu->rows+4)));
-        { char *entry=(char *)menu+i*4;
-            if(*(int *)(entry+0x5c)) {
+        { UiOptionList *entry=(char *)menu+i*4;
+            if(entry->enabled[0]) {
                 if(menu->marked_row==i) {
                     int x,y;
                     first.second=first.first=((unsigned int)menu->selected_color&0xffffff)|0x20000000;

@@ -6,6 +6,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/animation.h"
 
 extern void extermibot_beam_update(void *);
 extern void DrawPairedBranchingRibbonEffects(void *);
@@ -13,7 +14,6 @@ extern void extermibot_update_linked_parts(void *);
 extern void part_spawn_glow_flash(void *);
 extern void part_spawn_small_spark_smoke(void *,int);
 extern CameraSystem g_camera_l18;
-extern void joint_turn_set_cheat_scale(void *, float *, int, int, float);
 
 /* Updates the Extermibot every frame: counts time, keeps the torso and beam parts attached to the body, draws its electric beam, and puffs smoke when the torso is gone. */
 void extermibot_update_parts(Moby *object)

@@ -22,14 +22,14 @@ typedef struct {
     s32 f70;
     s32 f74;
     s32 f78;
-} Vars;
+} DarkSheepObjectVars;
 
 typedef struct {
     u8 pad00[0xE];
     u8 mode;
     u8 pad0F[0x17 - 0xF];
     u8 f17;
-} Link;
+} DarkSheepObjectLink;
 
 extern s32 g_hollow_world_l00[] __attribute__((sda));
 extern s32 g_spherical_world_l00[] __attribute__((sda));
@@ -45,39 +45,39 @@ extern short g_dark_sheep_moby_index_list_l00[] __attribute__((sda));
    transfer the source link state, and add it to the short-index list. */
 Moby *dark_sheep_spawn_from_object_pal(Moby *self) {
     f32 mtx[16] __attribute__((aligned(16)));
-    Moby *new_moby;
-    Vars *vars;
+    Moby *m;
+    DarkSheepObjectVars *vars;
     TargetInfo *link;
-    WeaponRow *weapon;
+    WeaponRow *w;
     f32 rate;
 
-    new_moby = CreateMoby(MOBY_CLASS_DARK_SHEEP);
-    if (new_moby != 0) {
-        new_moby->update_dist = 0x7F;
-        new_moby->draw_dist = 0x7F;
-        new_moby->in_view = 1;
-        vars = new_moby->pvars;
-        new_moby->anim_speed = math_random_float_range(0.85f, 1.15f);
-        qcopy(new_moby->position, self->position);
+    m = CreateMoby(MOBY_CLASS_DARK_SHEEP);
+    if (m != 0) {
+        m->update_dist = 0x7F;
+        m->draw_dist = 0x7F;
+        m->in_view = 1;
+        vars = m->pvars;
+        m->anim_speed = math_random_float_range(0.85f, 1.15f);
+        qcopy(m->position, self->position);
         if (g_hollow_world_l00[0] != 0 || g_spherical_world_l00[0] != 0) {
             copy_matrix_rotation(mtx, ((float *)self->rot_rows[0]));
-            mat_get_euler_angles(mtx, new_moby->rot);
+            mat_get_euler_angles(mtx, m->rot);
         } else {
-            vec_clear_128(new_moby->rot);
-            new_moby->rot[2] = fast_arc_tan(new_moby->position[0] - g_hero.motion.pos[0], new_moby->position[1] - g_hero.motion.pos[1]);
+            vec_clear_128(m->rot);
+            m->rot[2] = fast_arc_tan(m->position[0] - g_hero.motion.pos[0], m->position[1] - g_hero.motion.pos[1]);
         }
-        new_moby->state = 1;
+        m->state = 1;
         vars->f56 = 0;
         vars->delay = math_random_int_range(0x64, 0xfa);
         vars->f70 = 500;
         vars->f74 = 12;
         vars->f5C = 0;
         vars->f78 = 0;
-        new_moby->state = 4;
-        new_moby->collision = ((MobyClass *)new_moby->pclass)->collision;
-        weapon = (WeaponRow *)&g_weapon_table_l00[g_sheepinator_weapon_index[0]].is_weapon;
+        m->state = 4;
+        m->collision = ((MobyClass *)m->pclass)->collision;
+        w = (WeaponRow *)&g_weapon_table_l00[g_sheepinator_weapon_index[0]].is_weapon;
         rate = 1.0f;
-        if (weapon->level != 0) {
+        if (w->level != 0) {
             rate = 4.0f;
         }
         vars->rate = rate;
@@ -86,13 +86,13 @@ Moby *dark_sheep_spawn_from_object_pal(Moby *self) {
             SetDeathBits_pal(self, 0, 3);
         }
         link = moby_get_target_info(self);
-        if (((Link *)link != 0 && link->morph == 1) || link->morph == 2) {
+        if (((DarkSheepObjectLink *)link != 0 && link->morph == 1) || link->morph == 2) {
             link->morph = 2;
         } else {
             DeleteMoby(self);
         }
-        AddMobyToIndexList(new_moby, g_dark_sheep_moby_index_list_l00, 31);
-        refresh_moby_spatial_bounds(new_moby);
+        AddMobyToIndexList(m, g_dark_sheep_moby_index_list_l00, 31);
+        refresh_moby_spatial_bounds(m);
     }
-    return new_moby;
+    return m;
 }

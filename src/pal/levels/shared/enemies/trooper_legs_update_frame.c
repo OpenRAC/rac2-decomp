@@ -8,6 +8,7 @@
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "game/enemies.h"
 #include "globals/target_slot_entry.h"
 
 typedef struct __attribute__((packed)) { u64 fields[6]; } AnimationParameters;
@@ -19,7 +20,6 @@ extern int g_release_busy_flag __attribute__((sda));
 extern int math_random_int_below(int),weapon_select_aim_target(void *,int,void *,int,float,float);
 extern void trooper_legs_init(void *),enemy_apply_stored_values_helper(void *);
 extern void TransferStateToNearestEligibleObject(void *),part_spawn_small_burst(void *,float);
-extern void trooper_compute_aim_target(void *);
 extern void FastVecScale(void *,void *,float);
 
 /* Mirrors the parent's measured 48-byte animation parameter block into its child,

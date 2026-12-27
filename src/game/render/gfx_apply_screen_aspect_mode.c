@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/draw.h"
 #include "game/render.h"
+#include "game/text.h"
 
 /* A -G8 unit (the profile from the file's name): a plain extern of at most eight bytes is then
    one assembler operand, and with its .extern only at the end of the file the assembler
@@ -8,7 +9,6 @@
    splits the address into a high-part register of its own. */
 
 extern s32 g_widescreen_flag;
-extern void gfx_update_display_mode_from_screen_type(void);
 
 /* Calls one callee with 1 and a second with no argument, then tests an absolute global word: when it is set it calls a callee with (512, 416, 640, 448, 0, 0), otherwise (512, 416, 512, 448, 0, 0). */
 void gfx_apply_screen_aspect_mode(void)

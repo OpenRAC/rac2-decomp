@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/music.h"
+#include "game/gameplay.h"
 
-extern void snd_run_setup_sequence(void);
-extern void load_register_disc_read_callback(void);
 extern void STUB_printf(void *);
 extern char g_str_sound_message[];
 

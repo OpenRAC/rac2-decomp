@@ -9,7 +9,7 @@
 
 extern Moby *g_moby_pool_start_l01 MACRO_ADDR;
 extern LevelPath *g_paths_l01[];
-extern f32 g_l01_moby_scale_factor __attribute__((sda));
+extern f32 g_moby_scale_factor_l01 __attribute__((sda));
 
 extern s32 AdvancePointAlongPolyline(u8 *object, u8 *entry, void *out, s32 current, s32 direction, f32 step);
 
@@ -22,7 +22,7 @@ void launched_projectile_update(Moby *moby)
     VoicePoolRow *sound_handle;
     f32 move_delta[4];
 
-    moby->scale = moby->pclass->scale * g_l01_moby_scale_factor;
+    moby->scale = moby->pclass->scale * g_moby_scale_factor_l01;
     qcopy(vars->last_position, moby->position);
     path_table = g_paths_l01[vars->path];
     vars->segment =

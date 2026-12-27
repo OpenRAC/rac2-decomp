@@ -32,7 +32,7 @@ extern CollisionHit g_collision_hit_l12 NOT_SDA;
 void robot_guard_init_update_state_pal(Moby *obj) {
     RobotGuardVars *vars = obj->pvars;
     unsigned char old_state, old_anim;
-    int result;
+    int hit_result;
     float angle;
     float pos[4];
     if (!obj->state) {
@@ -92,9 +92,9 @@ void robot_guard_init_update_state_pal(Moby *obj) {
         moby_set_state(obj, ROBOT_GUARD_SWITCHES_OFF, ROBOT_GUARD_REMOVES_ITSELF);
     old_state = obj->state;
     old_anim = obj->behavior;
-    result = moby_apply_damage_to_object_pal(obj, &vars->reaction, 0);
-    if (result) {
-        if (result == 4) {
+    hit_result = moby_apply_damage_to_object_pal(obj, &vars->reaction, 0);
+    if (hit_result) {
+        if (hit_result == 4) {
             STUB_printf(g_str_debug_robot_guard_init);
             vars->hit_kind = ROBOT_GUARD_HIT_DEAD;
         } else

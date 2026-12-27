@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/gameplay.h"
 
 /* The two per-path sizes are an array member: indexing it adds the index to the base
    (base first), as retail does. */
@@ -10,7 +11,6 @@ typedef struct {
     f32 unk260[2];
 } L11ArcData;
 
-extern void curve_build_jittered_points_alt(void *, s32, void *, f32);
 extern void DrawDualQuadStrip(void *, s32, s32, s32, s32, f32, f32);
 /* Integer and FP arguments interleaved in the ABI's per-bank order (a0-a3/t0, f12/f13):
    retail sets the size before the life count. */

@@ -15,12 +15,8 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "structs/moby.h"
-
-extern void DeleteMoby(void *object);
-extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
-extern void moby_forward_position_call(struct Moby *object, void *output, int mode);
-extern TargetInfo *moby_get_target_info(struct Moby *moby);
-
+#include "game/moby.h"
+#include "game/particles.h"
 
 typedef union Quad {
     VecQuad q;
@@ -43,7 +39,7 @@ typedef struct MobyView {
         } h;
     } flags;                        /* 0x30 */
     u8 pad38[0x30];
-    struct Vars *vars;     /* 0x68 */
+    struct TargetSeekingProjectileVars2 *vars;     /* 0x68 */
     u8 pad6C[0x2C];
     s32 alive;                      /* 0x98 */
     u8 pad9C[0xE];
@@ -54,7 +50,7 @@ typedef struct MobyView {
     Vec4A m[3];             /* 0xC0 */
 } MobyView;
 
-typedef struct Vars {
+typedef struct TargetSeekingProjectileVars2 {
     Vec4A vel;              /* 0x00 */
     Vec4A trail[4];         /* 0x10 */
     MobyView *target;          /* 0x50 */
@@ -75,7 +71,7 @@ typedef struct Vars {
     u8 locked;                      /* 0x7C */
     u8 trail_timer;                 /* 0x7D */
     u16 life;                       /* 0x7E */
-} Vars;
+} TargetSeekingProjectileVars2;
 
 typedef union Info {
     struct {
@@ -116,11 +112,6 @@ extern CollisionHit g_collision_hit_l00;
 extern struct Pair g_seeker_info_pair;
 
 extern int coll_process_hit(void *, float, int, void *, int);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern void part_steer_effect_direction(int, void *, int);
-extern void ref_L00_003C9978_00(void (*)(MobyView *), void *);
-extern void effect_update_in_state_one(MobyView *);
 extern void moby_call_handler_on_inner_data(void *, void *);
 extern void * part_spawn_owner_forward(void *, void *, void *, int, int, float);
 
@@ -136,7 +127,7 @@ void UpdateTargetSeekingProjectile(MobyView *self)
     int spark;
     int trail_timer;
     int fast_trail;
-    Vars *vars;
+    TargetSeekingProjectileVars2 *vars;
     int i;
 
     off.q = 0;
@@ -351,5 +342,5 @@ void UpdateTargetSeekingProjectile(MobyView *self)
             }
         }
     }
-    ref_L00_003C9978_00(effect_update_in_state_one, self);
+    gfx_register_overlay_draw_callback(effect_update_in_state_one, self);
 }

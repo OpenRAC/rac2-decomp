@@ -7,7 +7,7 @@
 
 
 /* Shoots a shower of small yellow sparks out of a point, moving along with the given speed. */
-void part_l08_spawn_spark_shower(Moby *moby, char *baseVelocity) {
+void part_spawn_spark_shower_l08(Moby *moby, char *baseVelocity) {
     float position[4];
     float velocity[4];
     float accel[4];

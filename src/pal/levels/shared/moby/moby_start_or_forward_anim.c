@@ -17,13 +17,13 @@ extern void anim_start_blended_pal(BatchA_A18_u8 *a0, BatchA_A18_s32 a1, BatchA_
 extern void set_hero_animation_pal(BatchA_A18_u8 *a0, BatchA_A18_s32 a1);
 
 /* Starts an animation on the object, or passes the request on when it is in another mode (PAL). */
-void moby_start_or_forward_anim_pal(Moby *moby, BatchA_A18_s32 anim_or_arg, BatchA_A18_s32 arg2, float speed) {
+void moby_start_or_forward_anim_pal(Moby *moby, BatchA_A18_s32 anim_id, BatchA_A18_s32 start_frame, float blend_frames) {
     if (moby->command == 0) {
-        if (moby->next_seq != anim_or_arg) {
-            anim_start_blended_pal(moby, anim_or_arg, arg2, (BatchA_A18_s32)speed);
+        if (moby->next_seq != anim_id) {
+            anim_start_blended_pal(moby, anim_id, start_frame, (BatchA_A18_s32)blend_frames);
         }
     } else {
-        set_hero_animation_pal((BatchA_A18_u8 *)anim_or_arg, arg2);
+        set_hero_animation_pal((BatchA_A18_u8 *)anim_id, start_frame);
     }
 }
 

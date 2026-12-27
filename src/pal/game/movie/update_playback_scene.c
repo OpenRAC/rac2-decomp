@@ -25,6 +25,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/ui.h"
+#include "game/movie.h"
 #include "globals/scene_playback_state.h"
 #include "globals/view_params.h"
 
@@ -69,15 +70,11 @@ extern int g_current_game_mode __attribute__((sda));
 extern unsigned int g_equipment_bits[] __attribute__((sda));
 extern float g_hero_attach_offset[] SDATA(D_001AC1B0);
 extern float g_companion_attach_offset[] SDATA(D_001AC1C0);
-extern void stub_empty_2(void);
-extern void moby_run_ground_check(void *);
 extern void stub_empty_17(void *);
 extern void gfx_register_world_draw_callback(void *,void *);
 extern void gfx_draw_ground_shadow(void), part_draw_glow_quads(void);
 extern int sceGsSyncV(int);
 extern void part_spawn_object_sparks(void *,float), ship_spawn_exhaust_puffs(void *);
-extern void ship_draw_engine_flames(void *);
-extern int transition_update_scene(void);
 
 /* Updates the playback scene (the intro flight and the cutscenes that follow) by one frame: moves the objects and camera, handles skipping and fades, and starts the closing transition when it is over (PAL: 50 Hz frame counts). */
 int update_playback_scene_pal(void)
@@ -414,7 +411,7 @@ int update_playback_scene_pal(void)
         }
         if ((&g_hero_moby_default)->curve_index>=0) {
             MobyClass *p;
-            PlaybackBones *bones;
+            AnimSeq *bones;
             int *table;
             if ((&g_hero_moby_default)->frame<100) {
                 float angle, factor, blend;
@@ -468,8 +465,8 @@ int update_playback_scene_pal(void)
             refresh_moby_spatial_bounds((&g_hero_moby_default)->hero);
             p=(&g_hero_moby_default)->hero->pclass;
             bones=(PlaybackBones *)(char *)p->seqs[0];
-            table=&bones->a1C[bones->n10];
-            evaluate_moby_anim_pose(table+bones->n13,bones->a1C[0],g_hero_current_anim_buffer_alt,p->joint_count);
+            table=(int *)&bones->frames[bones->nframes];
+            evaluate_moby_anim_pose(table+bones->unk_13,(int)bones->frames[0],g_hero_current_anim_buffer_alt,p->joint_count);
             (&g_hero_moby_default)->hero->cur_frame_data=g_hero_current_anim_buffer_alt;
             (&g_hero_moby_default)->hero->next_frame_data=g_hero_current_anim_buffer_alt;
             if((&g_hero_moby_default)->companion) {

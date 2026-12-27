@@ -16,7 +16,7 @@ extern PlayerDamageScale g_player_damage_scale;
 /* Disassembly: jr ra; move v0,a0 (MIPS delay slot) */
 /* Compiled with: -O2 -G0 -ffunction-sections */
 
-unsigned long math_l00_return_argument(unsigned long value)
+unsigned long math_return_argument_l00(unsigned long value)
 {
   return value;
 }
@@ -44,7 +44,7 @@ void AdjustPlayerHealth(int amount)
     g_hero.health.hp -= damage;
     if (g_hero.health.hp < 0)
         g_hero.health.hp = 0;
-    module_l00_call_handler_with_arg_4(360);
+    ui_show_meter_l00(360);
 }
 
 /* select primary pointer forkind0/2/3/4/5, secondary for1,tertiary for6; otherwiseNULL */

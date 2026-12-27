@@ -37,28 +37,28 @@ extern long long tex_get_effect_descriptor_us2(int);
 void hud_draw_fade_bar_us2(Moby *moby) {
     JobaHudDrawUs2Vars *state = moby->pvars;
     s32 color;
-    float ratio;
-    float height;
+    float fadeAmount;
+    float screenHeight;
     long long id;
     s32 i;
-    s32 h;
-    s32 n;
-    s32 m;
+    s32 barY;
+    s32 barHeight;
+    s32 margin;
     ScreenAdjustOffsets *screen;
 
     state->unk_1F4 -= g_screen_wipe_height_step;
     if (state->unk_1F4 < 0)
         state->unk_1F4 = 0;
     color = g_screen_wipe_band_color_start;
-    ratio = IntToFloat((u16)state->unk_1F4);
-    height = (float)g_screen_adjust_offsets.height;
-    ratio = ratio / height;
-    ratio = ratio * ratio;
+    fadeAmount = IntToFloat((u16)state->unk_1F4);
+    screenHeight = (float)g_screen_adjust_offsets.height;
+    fadeAmount = fadeAmount / screenHeight;
+    fadeAmount = fadeAmount * fadeAmount;
     {
         float scale = (float)(s32)((u32)color >> 24);
 
         color &= 0xFFFFFF;
-        color |= (s32)(ratio * scale) << 24;
+        color |= (s32)(fadeAmount * scale) << 24;
     }
     VU1_addGSregister(GS_REG_ALPHA, 0x8000000049LL);
     for (i = 0; i < g_screen_wipe_band_count; i++)
@@ -72,13 +72,13 @@ void hud_draw_fade_bar_us2(Moby *moby) {
         float scale = (float)(s32)((u32)color >> 24);
 
         color &= 0xFFFFFF;
-        color |= (s32)(ratio * scale) << 24;
+        color |= (s32)(fadeAmount * scale) << 24;
     }
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
-    h = state->unk_1F4;
-    n = screen->height - h;
-    if (g_screen_wipe_max_band_height < n)
-        n = g_screen_wipe_max_band_height;
-    m = g_screen_wipe_margin;
-    DrawTexturedQuad(-m, h - (n >> 1), screen->width + m * 2, n, 0, 0, 0x20, 0x20, color, id);
+    barY = state->unk_1F4;
+    barHeight = screen->height - barY;
+    if (g_screen_wipe_max_band_height < barHeight)
+        barHeight = g_screen_wipe_max_band_height;
+    margin = g_screen_wipe_margin;
+    DrawTexturedQuad(-margin, barY - (barHeight >> 1), screen->width + margin * 2, barHeight, 0, 0, 0x20, 0x20, color, id);
 }

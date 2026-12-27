@@ -21,7 +21,7 @@ extern void hero_build_relative_offset(float *, float, float, float, int);
 
 
 /* Checks the ground under the hero each frame: finds the floor height and slope, and works out how his feet should tilt. */
-void hero_l07_update_ground_contact(void)
+void hero_update_ground_contact_l07(void)
 {
     float end[4];
     float start[4];

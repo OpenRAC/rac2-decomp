@@ -5,7 +5,7 @@
 
 /*
  * Class 2724.
- * Its update: effect_l02_spawner_update.
+ * Its update: effect_spawner_update_l02.
  */
 typedef struct EffectSpawner2724Vars {
     /* 0x00 */ s32 unbreakable;

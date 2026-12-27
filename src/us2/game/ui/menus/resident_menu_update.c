@@ -22,18 +22,18 @@ int resident_menu_update_2_us2(int value) {
     return 0;
 }
 
-extern RefL000030cfe001 ref_L00_0030CFE0_01;
-extern void hud_update_subobject_alt_us2(void *);
+extern RefL000030cfe001 g_view_params;
+extern void hud_draw_help_box_us2(void *);
 
 void hud_draw_scaled_us2(void)
 {
     if (g_ui != 0) {
-        float saved = ref_L00_0030CFE0_01.scale;
+        float saved = g_view_params.scale;
 
-        ref_L00_0030CFE0_01.scale = 0.62f;
+        g_view_params.scale = 0.62f;
         UpdateViewContext();
-        hud_update_subobject_alt_us2(&g_ui->hud);
-        ref_L00_0030CFE0_01.scale = saved;
+        hud_draw_help_box_us2(&g_ui->hud);
+        g_view_params.scale = saved;
         UpdateViewContext();
     }
 }

@@ -5,7 +5,7 @@
 
 /*
  * Classes 4526, 4527, 4531, 4532.
- * Its update: sliding_l18_door_update.
+ * Its update: sliding_door_update_l18.
  */
 typedef struct SlidingDoor4526Vars {
     /* 0x00 */ s32 unk_00[4];

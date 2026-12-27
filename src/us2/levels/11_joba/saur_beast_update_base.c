@@ -48,7 +48,7 @@ void saur_beast_update_base_us2(Moby *obj) {
   obj->anim_speed=math_random_float_range(0.5f,1.25f);
   if (d->linked_moby!=-1) moby_set_state(obj,2,-1);
  }
- if(obj->in_view && fast_vec_dist(obj->position,(char *)g_camera_l11.pos)<24.0f) {moby_update_ground_check(obj);obj->shadow_range=22;}
+ if(obj->in_view && fast_vec_dist(obj->position,g_camera_l11.pos)<24.0f) {moby_update_ground_check(obj);obj->shadow_range=22;}
  if(obj->behavior!=3) {
   float height=coll_probe_ground_height_below(obj->position,0,0.5f);
   obj->position[2]-=1.1466668f;
@@ -65,7 +65,7 @@ void saur_beast_update_base_us2(Moby *obj) {
    switch(state) {
    case 1: break;
    case 2: case 3: anim_start_blended(d->target,8,0,3);break;
-   case 4: case 5: anim_start_blended(d->target,9,0,3); *(int *)(*(u8 **)((d->target)+0x68)+0x26c)=0;break;
+   case 4: case 5: anim_start_blended(d->target,9,0,3); *(int *)(d->target->pvars+0x26c)=0;break;
    }
   }
   saur_beast_flag_id_list(obj);

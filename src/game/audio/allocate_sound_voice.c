@@ -2,9 +2,8 @@
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 /* Adapted from RAC1 sound.c's func_0022EB08 (GPL-3.0). */
-extern int snd_find_free_voice(int);
-extern int snd_compute_voice_volume_from_distance(char *, char *);
 /* Takes a free sound voice and sets it up to play the given sound, returning its number or -1. */
 int AllocateSoundVoice(VoiceDefinition *definition, int flags, Moby *moby, int position, int volume)
 {

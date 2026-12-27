@@ -12,7 +12,7 @@ extern s32 g_gorn_exhaust_particle_c __attribute__((sda));
 
 
 /* Spawns three jittered particles at each of four transformed exhaust points. */
-void part_l15_spawn_exhaust(Moby *obj)
+void part_spawn_exhaust_l15(Moby *obj)
 {
     Vec4 dir, drift, tail, mark1, mark2, mark3, dir2, dir3, dir4;
     float k;

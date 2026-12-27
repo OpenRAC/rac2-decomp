@@ -13,6 +13,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/vehicles.h"
 
 /* Bodies whose retail bytes reach their globals through $gp: this file is built -G8.
    Measured here: cc1 emits `sw $r,SYM` as a macro and GAS expands it. Outside a delay
@@ -49,12 +50,12 @@ void race_set_state_flag_b(void)
    first and then the source order, which is the order retail has. */
 extern unsigned int D_L04_001A8ED0_1 __attribute__((sda));
 
-extern unsigned int g_race_l04_state_flag_c;
+extern unsigned int g_race_state_flag_c_l04;
 
 /* Sets three level-04 race state flags. */
 void race_set_state_flags_c(void)
 {
-    g_race_l04_state_flag_c = 1;
+    g_race_state_flag_c_l04 = 1;
     D_L04_001A8ED0_1 = 2;
     g_race_state_request = 2;
 }
@@ -77,7 +78,7 @@ typedef struct {
     int f1b8;
     unsigned char pad4[0x2D0 - 0x1BC];
     float f2d0;
-} Record;
+} RacerCheckpointProgressRecord;
 
 /* 0x001A7B90 is the boot's resident data, reached off $gp in the delay slot. */
 extern int g_is_pal_video __attribute__((sda));
@@ -86,9 +87,9 @@ extern int g_race_time_ticks;
 
 /* Updates the record's flag from the two point tests, prints the message when the
    record has one and its counter runs, then advances the counter and the value. */
-void racer_update_checkpoint_progress(void *racer, Record *record)
+void racer_update_checkpoint_progress(Moby *racer, RacerCheckpointProgressRecord *record)
 {
-    char *racerPos = (char *)racer + 0x10;
+    char *racerPos = (char *)racer->position;
     int counter;
 
     if (IsPointInCuboid(racerPos, record->f88)) {
@@ -149,10 +150,7 @@ extern RaceChallengeEntry g_race_challenge_table[];
 extern unsigned char *g_nearby_mobys_l04[];
 extern int g_current_race_index __attribute__((sda));
 extern int coll_process_hit(void *,float,int,void *,int);
-extern void racer_update_boost(void *);
-extern unsigned char *SpawnHomingShot(void *,void *,void *,int);
 extern unsigned char *bike_find_aim_target(void *,void *,void *,void *,void *,void *,float,float);
-extern void * homing_rocket_spawn(void *,void *,void *,float,float,float,float,float);
 extern void * shield_dome_spawn(void *,void *);
 /* Lets the racer pick up item boxes and fire its chosen weapon: shots, homing rockets or a dome blast. */
 void racer_update_item_use(Moby *racer)
@@ -181,7 +179,7 @@ void racer_update_item_use(Moby *racer)
      if(choice==4) {racerState->alternate=1;racerState->alternateTimer=choices.durations[4];}
      else {int duration; racerState->state=choice;duration=choices.durations[choice];racerState->timer=0;racerState->duration=duration;}
      if(racer->state!=3)snd_play_from_class_bank(0,0,racer,MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX);
-     part_l04_spawn_burst(target->position,racerState->offset,8,0);*(int *)boxVars=300;
+     part_spawn_burst_l04(target->position,racerState->offset,8,0);*(int *)boxVars=300;
     }
    }
    GetNextMobyInGroup(&target,target,0,0);

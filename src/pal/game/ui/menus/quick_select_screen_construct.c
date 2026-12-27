@@ -3,7 +3,7 @@
 #include "structs/weapon_row.h"
 #include "game/particles.h"
 #include "game/ui.h"
-#include "globals/radial_menu_pages.h"
+#include "structs/hud.h"
 #include "globals/d001fce0.h"
 
 /* quick_select_screen_construct_pal, the PAL copy of quick_select_screen_construct: the same C, where swap locals *a *f. */
@@ -19,7 +19,7 @@ char *quick_select_screen_construct_pal(UiQuickSelectScreen *object)
     UiLabel *text_c;
     UiLabel *text_d;
     UiLabel *text_f;
-    UiIcon *icon;
+    UiIcon *widget7D0;
     sprite_construct(&object->back);
     sprite_construct(&object->inner);
     sprite_construct(&object->backdrop);
@@ -37,14 +37,14 @@ char *quick_select_screen_construct_pal(UiQuickSelectScreen *object)
     cursor = object->ring_icons;
     i = 7;
     text_e = &object->first_arrow;
-    icon = &object->icon;
+    widget7D0 = &object->icon;
     text_a = &object->title;
     text_f = &object->second_arrow;
     text_b = &object->name_label;
     text_c = &object->left_hint;
     text_d = &object->right_hint;
     for (; i != -1; i--, cursor += 0x3C) icon_construct(cursor);
-    icon_construct(icon);
+    icon_construct(widget7D0);
     label_construct(text_a);
     label_construct(text_b);
     label_construct(text_c);

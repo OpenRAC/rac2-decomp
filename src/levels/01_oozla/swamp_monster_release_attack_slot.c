@@ -22,6 +22,7 @@
 #include "game/camera.h"
 #include "game/text.h"
 #include "game/audio.h"
+#include "game/particles.h"
 
 /* Quadword copies and clears, the spelling that reaches lq/sq. */
 
@@ -46,7 +47,6 @@ extern int g_current_game_mode_l01 __attribute__((sda));
 extern int g_cutscene_flag __attribute__((sda));
 extern float g_black_fade_l01 __attribute__((sda));
 extern u32 g_frame_counter __attribute__((sda));
-extern void part_spawn_sparkles_and_glow_rings(void *);
 
 /* Frees the object at 0xD8 of the object at 0x68 and clears its 0xDC flag. */
 /* Gives back the shared attack slot this monster was holding, if any. */
@@ -168,7 +168,7 @@ void swamp_monster_init_linked_body_part(Moby *moby)
         }
     }
     if (vars->area_path != -1)
-        path_l01_compute_segment_lengths(g_paths_l01[vars->area_path]);
+        path_compute_segment_lengths_l01(g_paths_l01[vars->area_path]);
     if (vars->glow_effect != 0) {
         moby->flags &= 0xEFFF;
         anim_start_immediate(moby, 0, 0);
@@ -215,7 +215,7 @@ void swamp_monster_apply_damage(Moby *moby)
 {
     SwampMonsterEyeVars *state = moby->pvars;
     Impact *attacker;
-    u8 *hit_source;
+    Impact *hit_source;
     Moby *group_member;
     TargetInfo *hit_record;
     u16 *member_list;
@@ -226,13 +226,13 @@ void swamp_monster_apply_damage(Moby *moby)
 
     if (moby->behavior >= 5 && moby->behavior <= 6 && 0.0f < state->info.health) {
         attacker = moby_get_hit(moby, 0x10000, 0);
-        hit_source = (unsigned char *)attacker;
+        hit_source = attacker;
         if (state->info.hit_timer >= 1)
             hit_source = 0;
         damage = moby_update_aim_target_strength(moby, hit_source);
         if (hit_source != 0 && 0.0f < damage) {
             if (moby->group != 0xFF && state->first_arm != -1) {
-                class_id = *(u16 *)(*(u8 **)(hit_source + 0x20) + 0xAA);
+                class_id = hit_source->source->oclass;
                 hit_duration = (class_id == 0xCE4 /* moby class 3300 */ || class_id == 0xCE5 /* moby class 3301 */) ? 60 : 0;
                 for (member_list = g_moby_group_lists_l01[moby->group];
                      moby->group != 0xFF && moby->group <= g_moby_group_count_l01[0] && member_list != 0 &&
@@ -317,7 +317,7 @@ void cutscene_trigger_update(Moby *moby)
     case 1:
         moby->rot[2] = FastAddRotations(moby->rot[2], DEG_PER_SEC(270));
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 4))) {
-            vars = (unsigned char *)&g_request_queue_l01;
+            vars = &g_request_queue_l01;
             if (req_push_queue(vars, 0x26)) {
                 req_launch_queued(vars);
                 moby_set_state(moby, 2, -1);

@@ -6,9 +6,9 @@
 
 /* Family 8c659bbcffcd2ad3 -- 324 bytes, 27 level placements. */
 
-typedef struct { char pad[48]; } Block48;
+typedef struct { char pad[48]; } CamFollowRotationBlock2;
 
-typedef struct { char pad[16]; } Block16;
+typedef struct { char pad[16]; } CamFollowRotationBlock;
 
 extern char g_spherical_world_center_l00[] __attribute__((sda));
 
@@ -19,11 +19,11 @@ extern char g_camera_euler_angles __attribute__((sda));
 /* Turns the camera to follow the player: builds a rotation from the current view and eases it, then folds it into the camera matrix. */
 void cam_update_follow_rotation(char *easeState, int useFixedAngle)
 {
-    Block48 finalRotation;
-    Block48 combined;
-    Block48 lookMatrix;
-    Block16 axis;
-    Block16 direction;
+    CamFollowRotationBlock2 finalRotation;
+    CamFollowRotationBlock2 combined;
+    CamFollowRotationBlock2 lookMatrix;
+    CamFollowRotationBlock axis;
+    CamFollowRotationBlock direction;
     float halfAngle;
 
     FastVecSub((char *)&direction, g_camera_l00.pos, g_spherical_world_center_l00);

@@ -7,10 +7,15 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/hero.h"
+#include "game/audio.h"
 
 /* kilonoid_fire_shot has a unit of its own: -g keeps retail's padding before its final div.s
  * (config/cflags.txt). */
-extern int ref_L00_003D40D8_00(float *);
 extern int g_level_frame_count_l00 __attribute__((sda));
 extern float g_kilonoid_shot_float_param __attribute__((sda));
 extern float g_kilonoid_aim_yaw_degrees __attribute__((sda));
@@ -26,21 +31,10 @@ extern Vec4 g_zero_vector_l00 __attribute__((sda));
 extern int g_current_game_mode_l00 MACRO_ADDR;
 extern unsigned char g_kilonoid_weapon_index __attribute__((nosda)); /* weapon index of slot 0x1F */
 extern unsigned char *g_part_tex_ground_effect_l00 __attribute__((nosda));
-extern void ref_L00_003D40D8_01(char *,int,float *);
-extern char *ref_L00_003D40D8_02(float *,char *,int,float,float,float,float,float);
-extern void ref_L00_003D40D8_03(char *,int,int,int);
-extern void ref_L00_003D40D8_04(float *,void *,void *);
-extern float ref_L00_003D40D8_05(float *,void *);
-extern char *ref_L00_003D40D8_06(char *);
-extern int ref_L00_003D40D8_07(int);
-extern char *ref_L00_003D40D8_08(float *,char *,int,int,int,int,int,float,float,float,int);
-extern void ref_L00_003D40D8_09(float *,float *,float);
-extern void ref_L00_003D40D8_10(float *,float *,float *);
-extern float ref_L00_003D40D8_11(float *,float *,int,float,float);
-extern char *ref_L00_003D40D8_12(char *,float *,float *,int,float);
-extern int ref_L00_003D40D8_13(int,int,char *);
-extern void ref_L00_003D40D8_14(float *,char *,char *);
-extern float ref_L00_003D40D8_15(float,float);
+extern char *moby_get_or_find_target(float *,char *,int,float,float,float,float,float);
+extern char *moby_get_target_info(char *);
+extern char *bouncing_explosive_spawn(char *,float *,float *,int,float);
+extern void *homing_shot_spawn_l00(float *,char *,char *);
 /* The state record of the moby kilonoid_spawn spawns (its slot is at 0x38). */
 typedef struct {
     char reserved[0x24];
@@ -63,13 +57,13 @@ void kilonoid_fire_shot(Moby *moby, EffectLauncherState *state)
     int hue;
     float angle;
 
-    if (!ref_L00_003D40D8_00(&state->cooldown))
+    if (!fast_dec_float_timer(&state->cooldown))
         return;
     if (g_level_frame_count_l00 % 4 != state->frame)
         return;
-    ref_L00_003D40D8_01(moby, 1, pos);
+    moby_transform_joint_to_world(moby, 1, pos);
     state->alternate ^= 1;
-    obj = ref_L00_003D40D8_02(pos, (char *)g_camera_l00.matrix[0], 0,
+    obj = moby_get_or_find_target(pos, (char *)g_camera_l00.matrix[0], 0,
                               g_kilonoid_aim_yaw_degrees * DEG(1), g_kilonoid_aim_pitch_degrees * DEG(1),
                               g_kilonoid_shot_float_param,
                               g_kilonoid_aim_yaw_degrees * DEG(1), g_kilonoid_aim_pitch_degrees * DEG(1));
@@ -86,61 +80,61 @@ void kilonoid_fire_shot(Moby *moby, EffectLauncherState *state)
         }
         state->target = obj;
         if ((unsigned char)moby->next_seq != 2)
-            ref_L00_003D40D8_03(moby, 2, 0, 5);
-        ref_L00_003D40D8_04(delta, moby->position, g_hero.motion.pos);
-        angle = ref_L00_003D40D8_05(delta, moby->rot_rows[2]);
+            anim_start_blended(moby, 2, 0, 5);
+        FastVecSub(delta, moby->position, g_hero.motion.pos);
+        angle = FastVecDot(delta, moby->rot_rows[2]);
         if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE || moby->seq != moby->next_seq || (unsigned char)moby->seq != 2
             || !(angle > 1.1f))
             return;
         qcopy(target, obj->position);
         {
-            char *v = ref_L00_003D40D8_06(obj);
+            char *v = moby_get_target_info(obj);
 
             if (v)
                 target[2] += *(float *)(v + 0x10);
             else
                 target[2] += g_kilonoid_target_height_offset;
         }
-        hue = ref_L00_003D40D8_07(255);
+        hue = math_random_int_below(255);
         {
-            char *result = ref_L00_003D40D8_08(pos, &g_zero_vector_l00, 3, 0x202080, hue, 127, 16,
+            char *result = part_spawn_gravity_fade(pos, &g_zero_vector_l00, 3, 0x202080, hue, 127, 16,
                                                420000.0f, 420000.0f, 0.0f, 0);
 
             if (result)
                 result[2] = *g_part_tex_ground_effect_l00;
         }
         {
-            char *result = ref_L00_003D40D8_08(pos, &g_zero_vector_l00, 3, 0x601080, (hue + 128) % 255,
+            char *result = part_spawn_gravity_fade(pos, &g_zero_vector_l00, 3, 0x601080, (hue + 128) % 255,
                                                127, 16, 420000.0f, 420000.0f, 0.0f, 0);
 
             if (result)
                 result[2] = *g_part_tex_ground_effect_l00;
         }
-        ref_L00_003D40D8_04(step, target, pos);
-        ref_L00_003D40D8_09(step, step, g_kilonoid_shot_velocity_scale);
-        ref_L00_003D40D8_10(pos, pos, step);
-        if (state->charges && !ref_L00_003D40D8_07(g_kilonoid_shot_sound_id)) {
+        FastVecSub(step, target, pos);
+        vec_scale_to_length(step, step, g_kilonoid_shot_velocity_scale);
+        FastVecAdd(pos, pos, step);
+        if (state->charges && !math_random_int_below(g_kilonoid_shot_sound_id)) {
             float f;
             char *result;
 
             if (--state->charges < 0)
                 state->charges = 0;
-            f = ref_L00_003D40D8_11(pos, target, 0, g_kilonoid_shot_speed * PER_SEC(1),
+            f = weapon_compute_shot_launch_speed(pos, target, 0, g_kilonoid_shot_speed * PER_SEC(1),
                                     -(g_kilonoid_projectile_speed * PER_SEC_SQ(1)));
-            ref_L00_003D40D8_04(velocity, target, pos);
+            FastVecSub(velocity, target, pos);
             velocity[2] = 0;
-            ref_L00_003D40D8_09(velocity, velocity, g_kilonoid_shot_speed * PER_SEC(1));
+            vec_scale_to_length(velocity, velocity, g_kilonoid_shot_speed * PER_SEC(1));
             velocity[2] = f;
-            result = ref_L00_003D40D8_12(moby, pos, velocity, 180, g_kilonoid_projectile_speed * PER_SEC_SQ(1));
-            ref_L00_003D40D8_13(3, 0, moby);
+            result = bouncing_explosive_spawn(moby, pos, velocity, 180, g_kilonoid_projectile_speed * PER_SEC_SQ(1));
+            PlayMobySound(3, 0, moby);
             *(float *)(result + 0x2c) = g_kilonoid_projectile_param;
         } else {
-            ref_L00_003D40D8_14(pos, moby, obj);
-            ref_L00_003D40D8_13(0, 0, moby);
+            homing_shot_spawn_l00(pos, moby, obj);
+            PlayMobySound(0, 0, moby);
         }
         {
             char *v = (char *)&g_weapon_table_l00[g_kilonoid_weapon_index].is_weapon;
-            float f = ref_L00_003D40D8_15(0.0f, 0.17f);
+            float f = math_random_float_range(0.0f, 0.17f);
             float delay = 1.0f / *(float *)(v + 0x54);
 
             ++state->shots;

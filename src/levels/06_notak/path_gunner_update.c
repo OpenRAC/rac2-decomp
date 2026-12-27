@@ -16,6 +16,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
+#include "game/render.h"
 
 extern void STUB_printf(char *);
 
@@ -25,18 +26,14 @@ extern int actor_move_toward_goal(char *, float, float, float, float, int);
 extern char g_str_path_gunner_debug[];
 extern LevelPath *g_paths_l06[];
 
-extern void DrawPath(void *, int, unsigned int, int, int, float);
-extern int vec_find_point_nearest_wanted_distance(void *, void *, float);
 extern int actor_move_local_axes(char *, int, void *, void *, float, float, float, float,
                             float, float, float, float, float, float);
-extern void moby_fade_out_update(void);
 extern void actor_tick_timers_spawn_dust(void *);
 extern char g_up_vector[] MACRO_ADDR;
 extern CameraSystem g_camera_l06;
 extern Vec4 g_zero_vector_l06 MACRO_ADDR;
 extern Cuboid *g_cuboids_l06 MACRO_ADDR;
 extern int g_level_frame_count_l06 MACRO_ADDR;
-
 
 /* A path or object basis: three axes and the inverse computed from them. */
 typedef struct {

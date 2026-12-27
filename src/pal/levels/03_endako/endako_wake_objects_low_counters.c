@@ -30,8 +30,8 @@ void endako_wake_objects_low_counters_pal(Moby *self)
     if ((g_level_frame_count_l03 & 0x3F) == 0) {
         for (i = 0; i < 0x38; i++) {
             if (g_item_owned_flags[i] != 0) {
-                WeaponRow *record = &g_weapon_table_l03[g_item_slot_to_record[i]];
-                s16 limit = *(s16 *)((u8 *)record + 0x40);
+                WeaponRow *e = &g_weapon_table_l03[g_item_slot_to_record[i]];
+                s16 limit = *(s16 *)((u8 *)e + 0x40);
                 if (limit != 0 && (f32)g_item_ammo_counts[i] < (f32)limit * 0.1f) {
                     low = 1;
                 }

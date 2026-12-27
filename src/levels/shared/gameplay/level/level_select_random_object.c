@@ -2,13 +2,13 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/text.h"
+#include "game/vehicles.h"
 extern int g_level_frame_count_l05[] __attribute__((sda));
 extern int g_level_challenge_state_l05[];
 extern void *g_level_object_list[];
 extern int g_level_object_count __attribute__((sda));
 extern int g_level_random_object_index_l05 __attribute__((sda));
-extern void InitSlotFlagsFromEquipment(void);
-extern void UpdateSpaceProjectilePool(void *);
 /* Picks a random live object that can be chosen and sets up its follow-up update. */
 void level_select_random_object(void)
 {

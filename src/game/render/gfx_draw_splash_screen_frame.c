@@ -55,29 +55,20 @@ extern float fast_subtract_rotations(float, float);
 
 extern CameraSystem g_camera_l24;
 
-extern void Fdb046c5d_FUN_002742E8(void *);
 
-extern void Fdb046c5d_FUN_00274128(void *);
 
-extern int Fdb046c5d_FUN_00274500(void *);
 
 extern void Fdb046c5d_FUN_00282F20(float, void *, void *);
 
-extern void Fdb046c5d_FUN_00282DD8(void *, void *, void *);
 
-extern void Fdb046c5d_FUN_00274A88(void *, void *, void *);
 
-extern void Fdb046c5d_FUN_002AFFD8(void *, void *, int);
 
-extern int Fdb046c5d_FUN_00274BA8(void *, void *, void *, float, float);
+extern int vec_shorten_by_dot(void *, void *, void *, float, float);
 
-extern int Fdb046c5d_FUN_002E5CF8(int, int, void *);
 
-extern unsigned int Fdb046c5d_FUN_00274768(void *, int, void *);
 
-extern int Fdb046c5d_FUN_002E5F00(int, void *);
 
-extern char Fdb046c5d_D_001BAFC0[];
+extern char g_coll_hit_normal[];
 
 extern LevelMemory g_level_memory;
 extern int g_vram_display_address[] __attribute__((sda));
@@ -629,7 +620,7 @@ float math_step_spring_damper_stored(char *velocity, float current, float target
 /* sets the referenced object halfword at 0x7e and clears its byte at 0x7d */
 /* Marks the current object as hidden by setting one flag and clearing another. */
 void moby_clear_visible_flags(void) {
- *(u16 *)((u8 *)g_camera_l24.current+0x7e)=1;
+ g_camera_l24.current->transition_state=1;
  ((u8 *)g_camera_l24.current)[0x7d]=0;
 }
 
@@ -637,10 +628,10 @@ extern void *moby_place_fixed_id_object(void *);
 extern void DeleteMoby(void *);
 
 /* Starts or stops an effect on an object depending on whether a value in the object is zero. */
-void moby_toggle_effect(char *p)
+void cam_update_hero_blocker(Camera *camera)
 {
-    CameraFollow *base = (char *)g_camera.follow.pos;
-    if (*(short *)(p + 0x86) == 0) {
+    CameraFollow *base = &g_camera.follow;
+    if (camera->id == 0) {
         if (base->hero_coll_moby == 0)
             base->hero_coll_moby = moby_place_fixed_id_object((char *)base - 0x60);
     } else {
@@ -651,22 +642,20 @@ void moby_toggle_effect(char *p)
     }
 }
 
-typedef void (*ObjectDispatch)(void *);
-typedef struct { ObjectDispatch entries[5]; } ObjectDispatchRecord;
-extern ObjectDispatchRecord g_object_dispatch_table[];
+extern CameraType g_camera_types[];
 
-/* Calls the second handler for an object, based on its type. */
-void moby_call_handler_second(char *object) {
-    ObjectDispatch callback = g_object_dispatch_table[*(short *)(object + 0x8C)].entries[2];
-    if (callback != 0)
-        callback(object);
+/* Tells the type of the camera that the camera is the current one now. */
+void cam_call_type_activate(Camera *camera) {
+    void (*activate)(Camera *) = g_camera_types[camera->type].activate;
+    if (activate != 0)
+        activate(camera);
 }
 
-/* Calls the fourth handler for an object, based on its type. */
-void moby_call_handler_fourth(char *object) {
-    ObjectDispatch callback = g_object_dispatch_table[*(short *)(object + 0x8C)].entries[4];
-    if (callback != 0)
-        callback(object);
+/* Lets the type of the camera clean up. The camera update calls it first in each frame. */
+void cam_call_type_exit(Camera *camera) {
+    void (*exit)(Camera *) = g_camera_types[camera->type].exit;
+    if (exit != 0)
+        exit(camera);
 }
 
 extern float FastArcSin(float x);
@@ -808,7 +797,7 @@ void DrawLensFlare(void)
         return;
     }
     if (g_lens_flare_state.timer <= 0.0f) return;
-    distance = fast_vec_dist((Vec4f *)g_camera.pos, (Vec4f *)(g_lens_flare_state.target + 0x10));
+    distance = fast_vec_dist(g_camera.pos, (Vec4f *)(g_lens_flare_state.target + 0x10));
     centre[0] = IntToFloat(g_reticle_screen_params[0]);
     centre[1] = IntToFloat(g_reticle_screen_params[1]);
     gfx_project_world_point_to_screen(&projected, (Vec4f *)(g_lens_flare_state.target + 0x10));
@@ -931,30 +920,30 @@ int target_seeker_update(Moby *obj)
     if (mode >= 3)
         return 1;
     if (mode != 0)
-        Fdb046c5d_FUN_002742E8(obj);
+        moby_slide_along_hit_points(obj);
     else
-        Fdb046c5d_FUN_00274128(obj);
+        path_apply_move_step(obj);
 
-    hitResult = Fdb046c5d_FUN_00274500(obj);
+    hitResult = moby_push_out_of_hit_point(obj);
     if (hitResult == -1)
         return 0;
 
-    scratch = Fdb046c5d_D_001BAFC0;
+    scratch = g_coll_hit_normal;
     effectHandle = -1;
     Fdb046c5d_FUN_00282F20(1.0f, scratch, scratch);
-    Fdb046c5d_FUN_00282DD8(buf, scratch, vars);
-    Fdb046c5d_FUN_00274A88(obj, (char *)vars + 0x10, buf);
-    Fdb046c5d_FUN_002AFFD8(obj->position, out, 1);
-    result = Fdb046c5d_FUN_00274BA8(vars, scratch, out, vars->unk_38, vars->unk_3C);
+    FastVecCross(buf, scratch, vars);
+    coll_clamp_movement_vector(obj, (char *)vars + 0x10, buf);
+    gravity_get_up_direction(obj->position, out, 1);
+    result = vec_shorten_by_dot(vars, scratch, out, vars->unk_38, vars->unk_3C);
     if (result == 0) {
         if (vars->unk_5E != 255 && vars->mode == 0)
-            effectHandle = Fdb046c5d_FUN_002E5CF8(vars->unk_5E, 0, obj);
-        Fdb046c5d_FUN_00274768(obj, hitResult, out);
+            effectHandle = PlayMobySound(vars->unk_5E, 0, obj);
+        coll_append_hit_point_index(obj, hitResult, out);
     } else {
         if (vars->unk_5E != 255)
-            effectHandle = Fdb046c5d_FUN_002E5CF8(vars->unk_5E, 0, obj);
+            effectHandle = PlayMobySound(vars->unk_5E, 0, obj);
     }
     if (effectHandle != -1)
-        Fdb046c5d_FUN_002E5F00(effectHandle, (char *)vars + 0x20);
+        snd_set_voice_offset(effectHandle, (char *)vars + 0x20);
     return 0;
 }

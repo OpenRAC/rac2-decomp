@@ -12,19 +12,16 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
-
-extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
-    int has_trail, float size);
+#include "game/particles.h"
+#include "game/vehicles.h"
 
 extern float g_turn_rate __attribute__((sda));
-extern float g_turn_l05_limit __attribute__((sda));
+extern float g_turn_limit_l05 __attribute__((sda));
 extern float g_collision_radius_normal __attribute__((sda));
 extern float g_collision_radius_alt __attribute__((sda));
 extern CollisionHit g_collision_hit_l05;
 /* Trail particles use byte 7 of texture record 97. */
 extern u8 *g_particle_texture_table_l05[] NOT_SDA;
-extern void moby_build_timer_vectors_from_matrix(void *,void *,void *,void *,float,float,float);
-extern void space_shot_apply_hit(void *,void *,void *);
 /* Steers the projectile, tests its lifetime and collisions, and emits its trail. */
 /* Steers the shot toward its target, checks hits and lifetime, and leaves a glowing trail. */
 void space_shot_home_and_trail(Moby *obj)
@@ -47,7 +44,7 @@ void space_shot_home_and_trail(Moby *obj)
                 vec_scale_to_length(data, &temp, length);
             } else {
                 moby_build_timer_vectors_from_matrix(obj->position, data, data->target,
-                                   &data->turn_velocity, turn, g_turn_l05_limit, 0.0f);
+                                   &data->turn_velocity, turn, g_turn_limit_l05, 0.0f);
             }
         }
         temp.q = 0;

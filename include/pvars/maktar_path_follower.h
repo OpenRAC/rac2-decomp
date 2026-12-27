@@ -5,7 +5,7 @@
 
 /*
  * Class 2803.
- * Its update: path_l02_follower_update.
+ * Its update: path_follower_update_l02.
  */
 typedef struct MaktarPathFollowerVars {
     /* 0x000 */ s32 path;

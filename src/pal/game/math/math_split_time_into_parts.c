@@ -11,27 +11,27 @@ extern FlightMotion *moby_get_motion_data(unsigned char *owner);
 
 /* scene_get_state_word: owner ABI/declaration review retained. */
 /* Decomposes a float returned by a bound producer into hours, minutes and hundredths written through three pointer arguments, rounding each step with a bound helper and clamping the last field at 99. */
-int math_split_time_into_parts_pal(int value, int *out_hours, int *out_minutes, int *out_hundredths)
+int math_split_time_into_parts_pal(int value, int *outHours, int *outMinutes, int *outHundredths)
 {
     float remaining;
     int hours;
-    int hour_seconds;
+    int hourSeconds;
     int minutes;
-    int minute_seconds;
+    int minuteSeconds;
     int hundredths;
 
     remaining = IntToFloat(value);
     hours = FloatToInt(remaining * (0.00033333333f));
-    *out_hours = hours;
-    hour_seconds = FloatToInt((float)hours * 3000.0f);
-    remaining = remaining - (float)hour_seconds;
+    *outHours = hours;
+    hourSeconds = FloatToInt((float)hours * 3000.0f);
+    remaining = remaining - (float)hourSeconds;
     minutes = FloatToInt(remaining * 0.02f);
-    *out_minutes = minutes;
-    minute_seconds = FloatToInt((float)minutes * 50.0f);
-    remaining = remaining - (float)minute_seconds;
+    *outMinutes = minutes;
+    minuteSeconds = FloatToInt((float)minutes * 50.0f);
+    remaining = remaining - (float)minuteSeconds;
     hundredths = FloatToInt(remaining * (PAL_SPEED(5.0f) / 3.0f));
     hundredths = hundredths > 99 ? 0 : hundredths;
-    *out_hundredths = hundredths;
+    *outHundredths = hundredths;
     return hundredths;
 }
 

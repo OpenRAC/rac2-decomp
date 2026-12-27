@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/water_pool.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -24,36 +25,36 @@
  */
 
 extern s32 ref_L04_003A0008_literal_0;
-extern void ref_L04_003A0008_00(void *patches, void *count, void *arg2, f32 arg3);
-extern void ref_L04_003A0008_01(void);
+extern void water_update_ripple_patches_2(void *patches, void *count, void *arg2, f32 arg3);
+extern void water_update_active_patches(void);
 extern s32 g_water_ripple_blend_current_row;
 extern s32 g_water_ripple_blend_previous_row;
 extern s32 g_water_ripple_display_row;
 extern f32 g_water_ripple_blend_phase __attribute__((sda));
 
 /* Advances the water ripple animation by one step and blends the patches. */
-void water_advance_ripple_step(void *patches, s32 count) {
+void water_advance_ripple_step(PoolTile *tiles, s32 count) {
     f32 step = *(f32*)(&ref_L04_003A0008_literal_0);
 
     if ((1.0f - step) <= g_water_ripple_blend_phase) {
         g_water_ripple_blend_phase = step;
-        ref_L04_003A0008_01();
+        water_update_active_patches();
         g_water_ripple_display_row = g_water_ripple_blend_previous_row;
     } else {
         g_water_ripple_display_row = 2;
         if (count > 0) {
-            u8 *patch = (u8 *)patches;
+            PoolTile *tile = tiles;
             s32 remaining = count;
             do {
-                if (*(u16 *)(patch + 0x1E) != 0) {
-                    ref_L04_003A0008_00(
-                        patch + (g_water_ripple_display_row * 0x5C0 + 0x50),
-                        patch + (g_water_ripple_blend_previous_row * 0x5C0 + 0x50),
-                        patch + (g_water_ripple_blend_current_row * 0x5C0 + 0x50),
+                if (tile->blocks != 0) {
+                    water_update_ripple_patches_2(
+                        tile->height[g_water_ripple_display_row],
+                        tile->height[g_water_ripple_blend_previous_row],
+                        tile->height[g_water_ripple_blend_current_row],
                         g_water_ripple_blend_phase);
                 }
                 remaining -= 1;
-                patch += 0x1190;
+                tile++;
             } while (remaining != 0);
         }
     }

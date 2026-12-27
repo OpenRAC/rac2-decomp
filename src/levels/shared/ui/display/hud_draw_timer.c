@@ -7,7 +7,7 @@ extern int g_hud_timer_a_state_l00 __attribute__((sda));
 extern UiState *g_ui_alt[] __attribute__((sda));
 extern float g_hud_scale_l00[] __attribute__((sda));
 extern int g_spider_bot_timer[] __attribute__((sda));
-extern char g_str_l00_timer_format[];
+extern char g_str_timer_format_l00[];
 extern int math_split_time_into_parts(int, int *, int *, int *);
 extern int sprintf(char *, char *, ...);
 
@@ -52,7 +52,7 @@ int hud_draw_timer(void)
     y = hud_coord(w, g_hud_scale_l00[0], half, one);
     gfx_draw_scaled_object_two_axes(id, 0x55F0C070, 454.0f, (float)y, ox, sc, z);
     math_split_time_into_parts(g_spider_bot_timer[0], &minutes, &seconds, &hundredths);
-    sprintf(text, g_str_l00_timer_format, minutes, seconds, hundredths);
+    sprintf(text, g_str_timer_format_l00, minutes, seconds, hundredths);
     text_draw_medium(FloatToInt(405.0f), hud_coord(372.0f, g_hud_scale_l00[0], half, one),
                   0x80808080UL, text, 128);
     return 1;

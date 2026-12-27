@@ -15,6 +15,13 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/hero.h"
+#include "game/enemies.h"
+
+typedef struct {
+    u8 reserved00[0x18]; u8 enabled, count, kind; u8 reserved1B[0x65]; u8 payload[1];
+} DispatchContext;
+
 extern u16 g_bot_voice_played_first[], g_bot_voice_played_second[], g_bot_voice_played_third[];
 extern u16 g_bot_flag_reset_first[], g_bot_state_id[], g_timed_effect_id[];
 extern int g_bot_voice_counter[];
@@ -28,26 +35,9 @@ extern float g_bot_speed_limit_a __attribute__((sda));
 extern float g_bot_turn_limit_a __attribute__((sda));
 extern float g_bot_speed_limit_b __attribute__((sda));
 extern float g_bot_turn_limit_b __attribute__((sda));
-extern void UpdateCommandedMoby(u8 *);
 extern int subtitle_request_voice_line_us2(int, int);
-extern void moby_push_toward_target(u8 *, void *);
-extern void moby_turn_toward_move_direction(u8 *);
-extern void bot_update_head_tilt(u8 *);
-extern void moby_aim_body_toward_point(u8 *, void *);
-extern int bot_move_toward_waypoint(u8 *, int, int);
-extern int moby_count_teammates_by_side(u8 *, float *);
-extern int group_is_nearest_to_target(u8 *, u8 *);
-extern void moby_decrement_count_and_finish(u8 *, u32);
-extern u8 *moby_find_nearest_tilt_target(u8 *);
-extern void entity_stun_in_front(u8 *, float);
 extern int math_is_value_within_step_us2(char *, float);
 extern int coll_test_hit_at_bone(float, float, float, void *, int, int, int, int, int);
-extern int group_is_state_word_matching(u8 *);
-extern u32 moby_check_against_stored_value(u8 *, u8 *);
-extern void moby_place_held_object(void *);
-extern void moby_set_height_offset(u8 *, float);
-extern int route_check_object_points(void *, void *, void *);
-extern void bot_update_timers_and_path(u8 *);
 #define ANIM_FRAMES(off) (*(u8 *)(*(u8 **)(((u8 *)object->pclass) + (off)) + 0x10))
 
 /* Per-frame update for the robot enemies: sets speeds by kind, then runs its state machine (walk, turn, hunt, jump, fall). */
@@ -103,7 +93,7 @@ void bot_update_us2(Moby *object)
         state->move.braking = 0.005f; state->move.arrive_distance = 0.05f;
         break;
     case 8:
-        dispatch = moby_dispatch_action_by_kind(object, &state->reaction);
+        dispatch = moby_dispatch_action_by_kind(object, (DispatchContext *)&state->reaction);
         if (dispatch & 1) { DeleteMoby(object); return; }
         if (dispatch & 2) moby_set_state(object, 2, 0);
         break;
@@ -334,7 +324,7 @@ void bot_update_us2(Moby *object)
             moby_start_effect_from_entry((int)object, fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]));
             if (object->seq == object->next_seq) {
                 if (moby_get_anim_value(object) >= 10.0f) {
-                    moby_transform_joint_to_world(object, 3, &point);
+                    moby_transform_joint_to_world(object, 3, (char *)&point);
                     moby_set_height_offset(state->work_place, point.f[2] - object->position[2]);
                 }
                 if (object->anim_flags & MOBY_ANIM_ENDED) {
@@ -386,7 +376,7 @@ void bot_update_us2(Moby *object)
                     if (object->position[2] <= floor) {
                         object->position[2] = floor; moby_set_state(object, 4, 1);
                         for (member = g_moby_pool_start_l03; member <= g_moby_pool_end_l03; member += 256) {
-                            if (*(s16 *)(member + 0xAA) == 0xF2D /* moby class 3885 */ && route_check_object_points(member, object->position, object->position)) {
+                            if (((Moby *)member)->oclass == MOBY_CLASS_ROUTE_INIT_POOL_RECORD && route_check_object_points(member, object->position, object->position)) {
                                 state->route = ((int)member - (int)g_moby_pool_start_l03) >> 8;
                                 state->route_start = -1; state->route_end = -1;
                             }

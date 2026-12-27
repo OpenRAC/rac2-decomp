@@ -48,7 +48,7 @@ void chain_creature_update_damage(Moby *obj)
                 damage=moby_update_aim_target_strength(obj,hit);
                 if (damage!=0.0f) {
                     g_enemy_damage_accum[vars->info.hit_kind]+=(int)(damage*32.0f);
-                    gfx_start_color_fade(&g_moby_pool_start_l11[((ChildSlots *)obj->pvars)->children[i]],(char *)vars+0x70);
+                    gfx_start_color_fade(&g_moby_pool_start_l11[((ChildSlots *)obj->pvars)->children[i]],&vars->fade);
                     if (hit->damage>3.0f) {
                         scale=damage*0.125f;
                         if (scale>1.0f) scale=1.0f;
@@ -77,7 +77,7 @@ void chain_creature_update_damage(Moby *obj)
         hit=moby_get_hit(obj,0x10000,0);
         damage=moby_update_aim_target_strength(obj,hit);
         if (damage!=0.0f) {
-            gfx_start_color_fade(obj,(char *)vars+0x70);
+            gfx_start_color_fade(obj,&vars->fade);
             g_enemy_damage_accum[vars->info.hit_kind]+=(int)(damage*32.0f);
             if (hit->damage>3.0f) {
                 scale=damage*0.125f;

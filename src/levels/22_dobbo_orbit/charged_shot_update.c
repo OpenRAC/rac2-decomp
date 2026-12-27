@@ -11,13 +11,10 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/particles.h"
+#include "game/math.h"
 #include "globals/charged_shot_screen_effect.h"
 
-extern void part_spawn_random_direction_effect(void *, float, float);
-extern struct Particle *part_spawn_short_lived(void *position, void *velocity, int max_alpha, struct Moby *owner);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void vec_negate_and_forward(void *, void *, int);
 /* Retail state update, reconstructed from USA v1.01 level 22. */
 extern char *g_player_slot_flag_hero __attribute__((sda)), *g_player_slot_flag_other __attribute__((sda));
 extern int g_charge_voice_player __attribute__((sda)), g_charge_voice_other __attribute__((sda));
@@ -26,15 +23,13 @@ extern float g_charged_shot_vec_scale __attribute__((sda)), g_charged_shot_turn_
 extern float g_charged_shot_turn_limit __attribute__((sda)), g_charged_shot_speed __attribute__((sda)), g_charged_shot_hero_range __attribute__((sda));
 extern int g_hero_flag_a MACRO_ADDR, g_charged_shot_active MACRO_ADDR;
 extern ChargedShotScreenEffect g_charged_shot_screen_effect MACRO_ADDR;
-extern int g_frame_l22_counter MACRO_ADDR;
-extern PointLight g_effect_l22_light_table[];
-extern char g_hit_l22_moby_list[], g_effect_position_params[] MACRO_ADDR;
+extern int g_frame_counter_l22 MACRO_ADDR;
+extern PointLight g_effect_light_table_l22[];
+extern char g_hit_moby_list_l22[], g_effect_position_params[] MACRO_ADDR;
 extern float g_planet_radius MACRO_ADDR, g_space_ship_param_z MACRO_ADDR;
 extern unsigned char *g_spark_texture __attribute__((nosda));
-extern void part_spawn_homing_trail(int,void *,void *), part_spawn_glow_record(void *,int,int,int,int,float,float);
 extern int gfx_add_point_light(void *,float,float,int);
 extern void DeleteMoby(char *);
-extern void vec_turn_toward_target(void *, void *, void *, void *, void *, void *, float, float, float, float);
 extern int coll_process_hit(void *, float, int, void *, int);
 extern void moby_queue_knockback_for_nodes(void *,void *,void *,int,int,int,int,int,float,float,float);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
@@ -87,7 +82,7 @@ void charged_shot_update(Moby *moby) {
                 g_charged_shot_screen_effect.color=(g_charged_shot_screen_effect.color&0xFFFF00)|(alpha<<24);
             } else g_charged_shot_screen_effect.color |= 0xFF000000;
             if(pvars->light!=-1) {
-                PointLight *effects=g_effect_l22_light_table; char *lights,*light;
+                PointLight *effects=g_effect_light_table_l22; char *lights,*light;
                 effects[pvars->light].position[0]=moby->position[0];
                 effects[pvars->light].position[1]=moby->position[1];
                 effects[pvars->light].position[2]=moby->position[2];
@@ -103,7 +98,7 @@ void charged_shot_update(Moby *moby) {
                     float secondary=effects[pvars->light].green*0.8f;
                     effects[pvars->light].green=math_random_float_range(secondary>light_size?light_size:secondary,light_size);
                 }
-            } else if(!(g_frame_l22_counter&3)) pvars->light=gfx_add_point_light(moby->position,0.0f,0.0f,0);
+            } else if(!(g_frame_counter_l22&3)) pvars->light=gfx_add_point_light(moby->position,0.0f,0.0f,0);
         } else {
             g_charged_shot_active=0; g_charged_shot_screen_effect.enabled=0;pvars->is_other_slot=0;
             snd_start_in_slot(22,0,0);
@@ -144,7 +139,7 @@ void charged_shot_update(Moby *moby) {
         }
         *(VecQuad *)pvars->velocity=frame.motion.q;
         if(pvars->light!=-1) {
-            PointLight *effects=g_effect_l22_light_table;
+            PointLight *effects=g_effect_light_table_l22;
             effects[pvars->light].radius*=0.39999998f;
             if(effects[pvars->light].radius<0.0001f) {gfx_free_point_light(pvars->light);pvars->light=-1;}
         }
@@ -164,7 +159,7 @@ void charged_shot_update(Moby *moby) {
             int count,i; float particle_size; Particle *particle;
             hit=coll_process_hit(moby->position, hit_radius, 16, moby, 0);
             frame.ground.q=*(VecQuad *)moby->position;
-            moby_queue_knockback_for_nodes(moby,&frame.ground,g_hit_l22_moby_list,hit,0,0x8B0000,2,1,g_space_ship_param_z,1.0f,1.0f);
+            moby_queue_knockback_for_nodes(moby,&frame.ground,g_hit_moby_list_l22,hit,0,0x8B0000,2,1,g_space_ship_param_z,1.0f,1.0f);
             if(hit)SpawnExplosion(moby->position, 1.0f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, 0, 20.0f);
             count=50-pvars->frames;if(count>5)count=5;
             particle_size=effect_scale*105000.0f;
@@ -194,7 +189,7 @@ void charged_shot_update(Moby *moby) {
             int count; float particle_size;
             hit=coll_process_hit(moby->position, hit_radius, 16, moby->parent, 0);
             frame.ground.q=*(VecQuad *)moby->position;
-            moby_queue_knockback_for_nodes(moby,&frame.ground,g_hit_l22_moby_list,hit,0,0x8B0007,2,1,g_space_ship_param_z,1.0f,1.0f);
+            moby_queue_knockback_for_nodes(moby,&frame.ground,g_hit_moby_list_l22,hit,0,0x8B0007,2,1,g_space_ship_param_z,1.0f,1.0f);
             if(hit)SpawnExplosion(moby->position, 1.0f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, 0, 20.0f);
             count=50-pvars->frames;if(count>5)count=5;
             particle_size=effect_scale*105000.0f;

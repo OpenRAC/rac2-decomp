@@ -5,10 +5,11 @@
 #include "globals/map_coefficient_table2.h"
 #include "globals/map_endpoint_entry.h"
 #include "structs/disc_table.h"
+#include "game/moby.h"
+#include "game/system.h"
 /* Map screen setup: UI map coefficients, then load and unpack the level map.
  * Own unit for -G64 small data and the SN la-addend assembler option. */
 #include "enums/item_id.h"
-extern unsigned int save_test_flag_bit(int);
 extern int g_map_overlay_state[];
 extern int g_current_map_index_small[] __attribute__((sda));
 extern char g_disc_table_bytes[];
@@ -21,7 +22,6 @@ extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern char *g_map_scratch_buffer __attribute__((nosda));
 extern char g_str_map_gfx_alloc_name[], g_str_map_hud_alloc_name[];
 extern unsigned char g_map_occlusion_data[];
-extern int gfx_alloc_buffer_slot(void *, int, int, char *);
 extern void map_decode_occlusion(char *, unsigned char *, int);
 extern void map_build_mask_bitmap(u8 *, u8 *, short *);
 

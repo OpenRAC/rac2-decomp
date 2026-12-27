@@ -24,7 +24,7 @@ extern Vector g_lightning_strand_points[][10];
 /* Updates four jagged lightning strands: when a strand timer ends it makes a new curve, otherwise it jitters the points a little. (PAL: 50 Hz timings) */
 void lightning_strands_update_pal(Moby *object)
 {
-    Vector point, delta, out, diffs[10];
+    Vector point, delta, out, segments[10];
     char *state = object->pvars;
     int strand, i, j, k, l, n;
 
@@ -43,19 +43,19 @@ void lightning_strands_update_pal(Moby *object)
                 float t = i * 0.1f;
                 if (i == 9)
                     t = 1.0f;
-                math_l00_interpolate_cubic_vector(out, g_hero.glow_pos[3], point, state + 0x40, delta, t);
+                math_interpolate_cubic_vector_l00(out, g_hero.glow_pos[3], point, state + 0x40, delta, t);
                 qcopy(g_lightning_strand_points[strand][i], out);
             }
         } else {
             for (j = 1; j < 10; j++) {
-                FastVecSub(diffs[j], g_lightning_strand_points[strand][j], (&((Vector *)g_lightning_strand_points)[strand * 10 + j])[-1]);
-                diffs[j][0] += math_random_signed_float_range(0.0f, 0.05f);
-                diffs[j][1] += math_random_signed_float_range(0.0f, 0.05f);
-                diffs[j][2] += math_random_signed_float_range(0.0f, 0.05f);
+                FastVecSub(segments[j], g_lightning_strand_points[strand][j], (&((Vector *)g_lightning_strand_points)[strand * 10 + j])[-1]);
+                segments[j][0] += math_random_signed_float_range(0.0f, 0.05f);
+                segments[j][1] += math_random_signed_float_range(0.0f, 0.05f);
+                segments[j][2] += math_random_signed_float_range(0.0f, 0.05f);
             }
             qcopy(g_lightning_strand_points[strand][0], g_hero.glow_pos[3]);
             for (k = 1; k < 10; k++)
-                FastVecAdd(g_lightning_strand_points[strand][k], (&((Vector *)g_lightning_strand_points)[strand * 10 + k])[-1], diffs[k]);
+                FastVecAdd(g_lightning_strand_points[strand][k], (&((Vector *)g_lightning_strand_points)[strand * 10 + k])[-1], segments[k]);
         }
         for (l = 2; l < 9; l++) {
             qcopy(point, g_lightning_strand_points[0][l]);

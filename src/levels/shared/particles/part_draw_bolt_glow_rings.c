@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-
+#include "game/particles.h"
 
 /* The parts of the bolt's own data that this file reads. */
 typedef struct {
@@ -17,8 +17,6 @@ typedef struct {
 #define BOLT_STATE_1 1 /* in this state the middle of its bounding sphere is used, not a joint */
 
 /* KEPT: the float last: retail sets up the arguments in that order. */
-extern Particle *part_spawn_fading(void *position, int color, u8 spin, int texture_type, int blends, int life,
-                                   int follows_hero, float size);
 extern CameraSystem g_camera_l01;
 extern int g_bolt_glow_ring_color_a __attribute__((sda));
 extern int g_bolt_glow_ring_color_b __attribute__((sda));

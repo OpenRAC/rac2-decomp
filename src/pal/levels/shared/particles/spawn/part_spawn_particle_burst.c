@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/particles.h"
 
@@ -15,7 +16,7 @@ extern void vec_clear_128(void *);
 extern void FastVecAdd(void *, void *, void *);
 
 /* Spawns a burst of count sparks with random positions and velocities around the object, colored by style (PAL: 50 Hz motion and lifetimes). */
-void part_spawn_particle_burst_l03_pal(unsigned char *object, float *min_position, float *max_position,
+void part_spawn_particle_burst_l03_pal(Moby *object, float *min_position, float *max_position,
                       float *min_velocity, float *max_velocity, int count, unsigned char style) {
     Vec4f velocity, acceleration, position;
     int flags = 0x1003C;
@@ -31,7 +32,7 @@ void part_spawn_particle_burst_l03_pal(unsigned char *object, float *min_positio
         position.x = math_random_float_range(min_position[0], max_position[0]);
         position.y = math_random_float_range(min_position[1], max_position[1]);
         position.z = math_random_float_range(min_position[2], max_position[2]);
-        matrix_mul_vec3(&velocity, &velocity, object + 0xC0);
+        matrix_mul_vec3(&velocity, &velocity, object->rot_rows[0]);
         vec_local_offset_to_world(position.x, position.y, position.z, object, &position);
         scale = math_random_float_range(0.5f, 1.5f);
         life1 = FloatToInt((scale * 50.0f + 2.0f) * 0.16666667f);

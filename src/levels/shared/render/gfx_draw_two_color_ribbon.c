@@ -8,8 +8,8 @@
 
 extern CameraSystem g_camera_l00;
 
-extern void ref_L00_003BC468_00(void *, int);
-extern void ref_L00_003BC468_01(char *);
+extern void vec_derive_element_from_neighbours_2_any(void *, int);
+extern void sprite_reset_record_any(char *);
 /* Draws two colored, scrolling ribbons along the supplied polyline. */
 void gfx_draw_two_color_ribbon(int unused, int intensity, Vec4f *points, int count)
 {
@@ -37,9 +37,9 @@ void gfx_draw_two_color_ribbon(int unused, int intensity, Vec4f *points, int cou
     halo_edge[3] = 1.0f;
     core_edge[2] = math_random_float_range(0.005f, 0.085f) * 2.0f;
     halo_edge[2] = math_random_float_range(0.1f, 0.25f) * 2.0f;
-    ref_L00_003BC468_00(points, count);
-    ref_L00_003BC468_01((char *)&core_quad);
-    ref_L00_003BC468_01((char *)&halo_quad);
+    vec_derive_element_from_neighbours_2_any(points, count);
+    sprite_reset_record_any((char *)&core_quad);
+    sprite_reset_record_any((char *)&halo_quad);
     core_quad.uv[0][0] = 0; core_quad.uv[0][1] = 0; core_quad.uv[1][0] = 0; core_quad.uv[1][1] = 1;
     core_quad.uv[2][0] = 1; core_quad.uv[2][1] = 0; core_quad.uv[3][0] = 1; core_quad.uv[3][1] = 1;
     halo_quad.uv[0][0] = 0; halo_quad.uv[0][1] = 0; halo_quad.uv[1][0] = 0; halo_quad.uv[1][1] = 1;
@@ -97,8 +97,8 @@ void gfx_draw_two_color_ribbon(int unused, int intensity, Vec4f *points, int cou
     }
 }
 
-extern void ref_L00_003BCF88_00(Vec4f *, int);
-extern void ref_L00_003BCF88_01(char *);
+extern void vec_derive_element_from_neighbours_2_any_2(Vec4f *, int);
+extern void sprite_reset_record_any_2(char *);
 /* The same two ribbons as gfx_draw_two_color_ribbon, an eighth as wide, with the
    last segment's edges drawn together at their midpoint. */
 /* Draws a thinner copy of the two-color ribbon, with the far end pinched to a point. */
@@ -128,9 +128,9 @@ void DrawTaperedTwoLayerRibbon(int unused, int intensity, Vec4f *points, int cou
     halo_edge[3] = 1.0f;
     core_edge[2] = math_random_float_range(0.005f, 0.085f) * 0.25f;
     halo_edge[2] = math_random_float_range(0.1f, 0.25f) * 0.25f;
-    ref_L00_003BCF88_00(points, count);
-    ref_L00_003BCF88_01((char *)&core_quad);
-    ref_L00_003BCF88_01((char *)&halo_quad);
+    vec_derive_element_from_neighbours_2_any_2(points, count);
+    sprite_reset_record_any_2((char *)&core_quad);
+    sprite_reset_record_any_2((char *)&halo_quad);
     core_quad.uv[0][0] = 0; core_quad.uv[0][1] = 0; core_quad.uv[1][0] = 0; core_quad.uv[1][1] = 1;
     core_quad.uv[2][0] = 1; core_quad.uv[2][1] = 0; core_quad.uv[3][0] = 1; core_quad.uv[3][1] = 1;
     halo_quad.uv[0][0] = 0; halo_quad.uv[0][1] = 0; halo_quad.uv[1][0] = 0; halo_quad.uv[1][1] = 1;

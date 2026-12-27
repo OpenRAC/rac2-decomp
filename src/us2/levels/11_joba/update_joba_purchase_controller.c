@@ -18,6 +18,7 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+
 typedef struct BarlowUtilityQueueView BarlowUtilityQueueView;
 extern u8 g_inventory_have_flags, g_cheats;
 extern u32 g_object_state_flags_d NOT_SDA;
@@ -27,7 +28,6 @@ extern ArenaCameraEntry *g_cuboids_l11[] MACRO_ADDR;
 extern WeaponRow g_weapon_table_l11[];
 extern volatile int g_cinematic_phase_flag_l11[] MACRO_ADDR;
 extern int g_current_game_mode_l11[] MACRO_ADDR;
-extern void moby_reset_matching_effects_alt(u8 *);
 extern void value_set_entry_by_index_us2(int, int);
 
 /* Updates the Shady Salesman (moby class 3733): he waits for the hero, offers an item for bolts, takes payment, and turns his head to watch the hero. (USA v2.00) */
@@ -38,7 +38,7 @@ void UpdateJobaPurchaseController_us2(Moby *object) {
     JobaPurchaseVars *vars = object->pvars;
     int index, tracking;
     float rate;
-    float yaw, pitch, distance, a, b, heading;
+    float yaw, pitch, distance, yaw_offset, pitch_offset, heading;
     moby_reset_matching_effects_alt(object);
     switch (object->state) {
     case 0:
@@ -58,7 +58,7 @@ void UpdateJobaPurchaseController_us2(Moby *object) {
         g_cinematic_phase_flag_l11[0] = 1;
         if (g_current_game_mode_l11[0] == 2) {
             object->in_view = 0;
-            object->flags |= 1;
+            object->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             ArenaCameraEntry *record;
@@ -66,7 +66,7 @@ void UpdateJobaPurchaseController_us2(Moby *object) {
             record = (ArenaCameraEntry *)((u32)g_cuboids_l11[0] + vars->cuboid_index * sizeof(ArenaCameraEntry));
             hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             object->in_view = 1;
-            *(u16 *)((char *)object + 0x34) &= 0xFFFE;
+            *(u16 *)((u8 *)object + 0x34) &= 0xFFFE;
             if (g_player_bolts < (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price) moby_set_state(object, 3, -1);
             else moby_set_state(object, 4, -1);
         }
@@ -98,13 +98,13 @@ void UpdateJobaPurchaseController_us2(Moby *object) {
         g_cinematic_phase_flag_l11[0] = 1;
         if (g_current_game_mode_l11[0] == 2) {
             object->in_view = 0;
-            object->flags |= 1;
+            object->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             g_cinematic_phase_flag_l11[0] = 0;
             object->in_view = 1;
-            object->flags &= 0xFFFE;
-            if (object->group != 0xFF) moby_set_byte_on_group(object->group, 1);
+            object->flags &= ~MOBY_HIDDEN;
+            if (object->group != MOBY_NO_GROUP) moby_set_byte_on_group(object->group, 1);
             if (!g_inventory_have_flags) {
                 g_player_bolts = g_player_bolts - (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
                 module_call_table_handler(180);
@@ -126,7 +126,7 @@ void UpdateJobaPurchaseController_us2(Moby *object) {
         if (object->next_seq == 0 && FastDecTimer(&vars->timer_11E)) {
             vars->timer_11E = FloatToInt(math_random_float_range(1200.0f, 2400.0f));
             if (object->next_seq != 1) anim_start_blended(object, 1, 0, 10);
-        } else if ((object->anim_flags & 2) && object->next_seq != 0) {
+        } else if ((object->anim_flags & MOBY_ANIM_ENDED) && object->next_seq != 0) {
             anim_start_blended(object, 0, 0, 10);
         }
     }
@@ -144,11 +144,11 @@ void UpdateJobaPurchaseController_us2(Moby *object) {
         }
         if (fast_dec_word_timer(&vars->timer_118)) {
             vars->timer_118 = FloatToInt(math_random_float_range(180.0f, 300.0f));
-            a = math_random_float_range(-90.0f, 90.0f);
-            heading = FastAddRotations(object->rot[2], a * DEG(1));
-            b = math_random_float_range(0, 30.0f);
-            vec_build_spherical_offset((float *)vars->look_target, 6.0f, heading, b * DEG(1));
-            FastVecAdd((float *)vars->look_target, (float *)vars->look_target, (float *)object->position);
+            yaw_offset = math_random_float_range(-90.0f, 90.0f);
+            heading = FastAddRotations(object->rot[2], yaw_offset * DEG(1));
+            pitch_offset = math_random_float_range(0, 30.0f);
+            vec_build_spherical_offset(vars->look_target, 6.0f, heading, pitch_offset * DEG(1));
+            FastVecAdd(vars->look_target, vars->look_target, object->position);
         }
         if (vars->timer_114) {
             qcopy(destination, g_hero.motion.body_center);

@@ -4,6 +4,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "structs/disc_table.h"
+#include "game/save.h"
 #include "globals/hero_moby_default.h"
 
 extern DiscTable g_disc_table;
@@ -13,8 +14,6 @@ extern int g_iop_block_table __attribute__((sda));
 extern int g_current_weapon_channel __attribute__((sda));
 extern int g_save_menu_flags __attribute__((sda));
 extern HeroMobyDefault g_hero_moby_default;
-extern int mem_compute_sized_offset(int, void *);
-extern void save_load_packet(char *);
 
 /* Loads the saved game data into memory, restores it, and then resets the save menu state back to its starting values. */
 void save_load_game_data_reset_menu_pal(void)

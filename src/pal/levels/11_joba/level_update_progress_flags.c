@@ -15,17 +15,17 @@ extern u8 g_level_progress_flag_b NOT_SDA;
 /* Controller that watches the arena and the creature bursts. When the arena reaches level 6 with
    no riders left, and again after 12 bursts, it plays a sound and sets the level progress flag
    once each. */
-void level_update_progress_flags_pal(u8 *object) {
-    Moby *moby = object;
-    int state = moby->state;
+void level_update_progress_flags_pal(u8 *moby) {
+    Moby *self = moby;
+    int state = self->state;
     int enabled;
 
     if (state != 1) {
         if (state < 2) {
             if (state == 0) {
-                moby->update_dist = 0xFF;
+                self->update_dist = 0xFF;
                 g_creature_burst_count = 0;
-                moby_set_state(moby, 1, -1);
+                moby_set_state(self, 1, -1);
             }
         }
         return;

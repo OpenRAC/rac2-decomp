@@ -16,21 +16,21 @@ extern f32 math_approach_target_with_direction_mode(void *, f32, f32, f32, f32, 
 /* Walks the object toward a target point while turning to face it. Returns 1 once it has
    arrived or has been stuck too long (PAL: 50 Hz rates). */
 int tribesman_turn_toward_point_pal(Moby *object, void *target, f32 desired_heading, f32 speed, f32 stop_distance, f32 margin) {
-    f32 delta[4], displacement[4], destination[4];
-    f32 angle, frame_speed = 0.0f;
+    f32 toTarget[4], scaled[4], destination[4];
+    f32 targetAngle, frame_speed = 0.0f;
     JobaTribesmanVars *vars = object->pvars;
-    int done = 0;
+    int result = 0;
     f32 distance, acceleration;
-    FastVecSub(delta, target, object->position);
-    delta[2] = 0.0f;
-    distance = FastVecLength(delta);
+    FastVecSub(toTarget, target, object->position);
+    toTarget[2] = 0.0f;
+    distance = FastVecLength(toTarget);
     acceleration = speed * 0.0012f;
     if (stop_distance < distance) {
         int collision = vars->node_index;
-        angle = 0.0f;
-        ComputeRegionRouteHeading(object->position, target, &angle, vars->route_nodes, collision, &vars->route_node, &vars->route_next, margin, 0.4f);
-        math_approach_target_with_direction_mode(&object->rot[2], angle, PAL_ACCEL(DEG(0.4f)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))), &vars->brake, 0);
-        if (FastDiffRots(object->rot[2], angle) < DEG(30)) {
+        targetAngle = 0.0f;
+        ComputeRegionRouteHeading(object->position, target, &targetAngle, vars->route_nodes, collision, &vars->route_node, &vars->route_next, margin, 0.4f);
+        math_approach_target_with_direction_mode(&object->rot[2], targetAngle, PAL_ACCEL(DEG(0.4f)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))), &vars->brake, 0);
+        if (FastDiffRots(object->rot[2], targetAngle) < DEG(30)) {
             math_step_value_toward_target(&frame_speed, &vars->walk_speed, distance, acceleration, acceleration, speed * PAL_SPEED(PER_SEC(1)));
         } else {
             vars->walk_speed = 0.0f;
@@ -40,18 +40,18 @@ int tribesman_turn_toward_point_pal(Moby *object, void *target, f32 desired_head
         ApproachValue(&vars->walk_speed, 0.0f, acceleration);
         if (vars->walk_speed == 0.0f && FastDiffRots(object->rot[2], desired_heading) < DEG(5)) {
             vars->brake = 0.0f;
-            done = 1;
+            result = 1;
         }
     }
-    vec_scale_to_length(displacement, object->rot_rows, vars->walk_speed);
-    FastVecAdd(destination, displacement, object->position);
+    vec_scale_to_length(scaled, object->rot_rows, vars->walk_speed);
+    FastVecAdd(destination, scaled, object->position);
     if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, DEG(30), 0))
         vars->stuck_frames += 1;
     if (vars->stuck_frames >= 30) {
         vars->stuck_frames = 0;
-        done = 1;
+        result = 1;
     }
-    return done;
+    return result;
 }
 
 extern void gfx_update_color_fade_pal(char *object, char *p);
@@ -62,7 +62,7 @@ void tribesman_rearm_guard_nodes_pal(Moby *object)
 {
     JobaTribesmanVars *vars = object->pvars;
 
-    gfx_update_color_fade_pal(object, (char *)vars + 0x50);
+    gfx_update_color_fade_pal(object, &vars->fade);
     FastDecTimer(&vars->attack_delay);
     FastDecTimer(&vars->info.hit_timer);
     if (object->state_time <= 0xFFFE)

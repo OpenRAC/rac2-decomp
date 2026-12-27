@@ -25,9 +25,9 @@ extern f32 math_approach_target_with_direction_mode(char *a0, f32 *a1, f32 a3, f
 void camera_trigger_area_update_pal(Moby *moby)
 {
     CameraTriggerAreaVars *vars = moby->pvars;
-    f32 aim_pos[4] __attribute__((aligned(16)));
-    f32 aim_angles[4] __attribute__((aligned(16)));
-    f32 delta[4] __attribute__((aligned(16)));
+    f32 target_pos[4] __attribute__((aligned(16)));
+    f32 target_angles[4] __attribute__((aligned(16)));
+    f32 offset[4] __attribute__((aligned(16)));
     f32 speed;
     f32 distance;
     f32 blend;
@@ -51,17 +51,17 @@ void camera_trigger_area_update_pal(Moby *moby)
         break;
     case 2:
         speed = 0.004f;
-        cam_compute_aim_and_angles(moby, aim_pos, aim_angles);
+        cam_compute_aim_and_angles(moby, target_pos, target_angles);
         blend = 1.0f;
-        FastVecSub(delta, aim_pos, g_camera_l03.pos);
+        FastVecSub(offset, target_pos, g_camera_l03.pos);
         angle_speed = PAL_ACCEL(DEG_PER_SEC(3));
-        distance = FastVecLength(delta);
+        distance = FastVecLength(offset);
         math_approach_target_with_braking(&vars->unk_18, distance, speed, speed, blend);
-        vec_scale_to_length(delta, delta, vars->unk_18);
-        FastVecAdd((char *)g_camera_l03.pos, delta, g_camera_l03.pos);
+        vec_scale_to_length(offset, offset, vars->unk_18);
+        FastVecAdd((char *)g_camera_l03.pos, offset, g_camera_l03.pos);
         object_copy_vector_to_selected((char *)g_camera_l03.pos);
-        math_approach_target_with_direction_mode((char *)&g_camera_l03.rot[1], &vars->unk_1C, aim_angles[1], angle_speed, angle_speed, blend, 0);
-        math_approach_target_with_direction_mode((char *)&g_camera_l03.rot[2], &vars->unk_20, aim_angles[2], angle_speed, angle_speed, blend, 0);
+        math_approach_target_with_direction_mode((char *)&g_camera_l03.rot[1], &vars->unk_1C, target_angles[1], angle_speed, angle_speed, blend, 0);
+        math_approach_target_with_direction_mode((char *)&g_camera_l03.rot[2], &vars->unk_20, target_angles[2], angle_speed, angle_speed, blend, 0);
         cam_set_state_rotation((char *)g_camera_l03.rot);
         if (point_in_path_xy(g_hero.motion.pos, ((unsigned char *)g_paths_l03[vars->index]->points), (u32)g_paths_l03[vars->index]->count) == 0) {
             cam_set_mode_state(1);

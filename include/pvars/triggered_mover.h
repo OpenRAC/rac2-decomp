@@ -5,7 +5,7 @@
 
 /*
  * Class 2539.
- * Its update: triggered_l04_mover_update.
+ * Its update: triggered_mover_update_l04.
  */
 typedef struct TriggeredMoverVars {
     /* 0x00 */ s32 first_target;

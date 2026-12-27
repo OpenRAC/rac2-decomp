@@ -8,7 +8,7 @@ extern CameraSystem g_camera_l02;
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
 /* Emits paired particles with opposite spin and randomized velocities. */
-void part_l02_spawn_spinning_pairs_pal(float *pos, int count) {
+void part_spawn_spinning_pairs_l02_pal(float *pos, int count) {
     float velocity[4], origin[4], direction[4], axis[4], offset[4];
     float size, angle;
     int i;

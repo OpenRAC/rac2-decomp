@@ -27,11 +27,11 @@ extern void follow_camera_start_slide(void);
    counter the aim is scaled by. */
 void cam_update_aim_values_pal(s32 *counter, Moby *moby) {
     VehicleHandleVars *owner;
-    f32 blend, speed_a, speed_b, turn_speed;
+    f32 fade, scale_a, scale_b, scale_c;
 
     owner = moby->pvars;
-    if (*(s16 *)((u8 *)(u8 *)g_camera_l08.current + 0x86) == 0) {
-        *(s32 *)((u8 *)*(u8 **)((u8 *)(u8 *)g_camera_l08.current + 0x70) + 0x250) = 2;
+    if (g_camera_l08.current->id == 0) {
+        *(s32 *)((u8 *)g_camera_l08.current->state_buf + 0x250) = 2;
     }
 
     follow_camera_set_look_height(g_aim_camera_offset_x, g_aim_camera_offset_y, g_aim_camera_offset_z);
@@ -45,16 +45,16 @@ void cam_update_aim_values_pal(s32 *counter, Moby *moby) {
     follow_camera_set_height(g_aim_camera_height, 0.003f);
     follow_camera_start_slide();
 
-    blend = IntToFloat(*counter) / IntToFloat(0x4B);
-    if (blend > 1.0f)
-        blend = 1.0f;
+    fade = IntToFloat(*counter) / IntToFloat(0x4B);
+    if (fade > 1.0f)
+        fade = 1.0f;
 
-    speed_a = blend * 0.985f + 0.015f;
-    speed_b = blend * 0.8f + 0.2f;
-    turn_speed = blend * 0.044999998f + 0.015f;
+    scale_a = fade * 0.985f + 0.015f;
+    scale_b = fade * 0.8f + 0.2f;
+    scale_c = fade * 0.044999998f + 0.015f;
 
-    follow_camera_set_lateral_spring(speed_a, speed_b);
-    follow_camera_set_up_spring(turn_speed, 0.2f);
+    follow_camera_set_lateral_spring(scale_a, scale_b);
+    follow_camera_set_up_spring(scale_c, 0.2f);
     follow_camera_no_pull_back();
 
     if (*counter < 0x4B)

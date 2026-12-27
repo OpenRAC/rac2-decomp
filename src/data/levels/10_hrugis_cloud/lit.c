@@ -9,15 +9,15 @@ u8 g_scene_marker_data[64] DATA_SECTION(D_L10_001A93E0) = {
 
 s32 g_lightning_strip_counter DATA_SECTION(D_L10_001AEEC0) = 0;
 
-f32 g_tether_l10_score_limit DATA_SECTION(D_L10_001AF128) = {
+f32 g_tether_score_limit_l10 DATA_SECTION(D_L10_001AF128) = {
 #include "data_inc/D_L10_001AF128.inc"
 };
 
-f32 g_tether_l10_angle_limit DATA_SECTION(D_L10_001AF12C) = {
+f32 g_tether_angle_limit_l10 DATA_SECTION(D_L10_001AF12C) = {
 #include "data_inc/D_L10_001AF12C.inc"
 };
 
-f32 g_tether_l10_wave_phase_step DATA_SECTION(D_L10_001AF130) = {
+f32 g_tether_wave_phase_step_l10 DATA_SECTION(D_L10_001AF130) = {
 #include "data_inc/D_L10_001AF130.inc"
 };
 
@@ -29,27 +29,27 @@ f32 g_tether_wave_amp_max DATA_SECTION(D_L10_001AF138) = {
 #include "data_inc/D_L10_001AF138.inc"
 };
 
-f32 g_tether_l10_wave_speed DATA_SECTION(D_L10_001AF140) = {
+f32 g_tether_wave_speed_l10 DATA_SECTION(D_L10_001AF140) = {
 #include "data_inc/D_L10_001AF140.inc"
 };
 
-f32 g_tether_l10_spiral_speed DATA_SECTION(D_L10_001AF148) = {
+f32 g_tether_spiral_speed_l10 DATA_SECTION(D_L10_001AF148) = {
 #include "data_inc/D_L10_001AF148.inc"
 };
 
-f32 g_tether_l10_spiral_phase_step DATA_SECTION(D_L10_001AF14C) = {
+f32 g_tether_spiral_phase_step_l10 DATA_SECTION(D_L10_001AF14C) = {
 #include "data_inc/D_L10_001AF14C.inc"
 };
 
-f32 g_tether_l10_ripple_amp DATA_SECTION(D_L10_001AF150) = {
+f32 g_tether_ripple_amp_l10 DATA_SECTION(D_L10_001AF150) = {
 #include "data_inc/D_L10_001AF150.inc"
 };
 
-f32 g_tether_l10_radial_scale DATA_SECTION(D_L10_001AF154) = {
+f32 g_tether_radial_scale_l10 DATA_SECTION(D_L10_001AF154) = {
 #include "data_inc/D_L10_001AF154.inc"
 };
 
-f32 g_tether_l10_ripple_speed DATA_SECTION(D_L10_001AF15C) = {
+f32 g_tether_ripple_speed_l10 DATA_SECTION(D_L10_001AF15C) = {
 #include "data_inc/D_L10_001AF15C.inc"
 };
 
@@ -57,17 +57,17 @@ f32 g_tether_ripple_phase_step DATA_SECTION(D_L10_001AF160) = {
 #include "data_inc/D_L10_001AF160.inc"
 };
 
-f32 g_tether_l10_noise_min DATA_SECTION(D_L10_001AF174) = 0;
+f32 g_tether_noise_min_l10 DATA_SECTION(D_L10_001AF174) = 0;
 
-f32 g_tether_l10_noise_max DATA_SECTION(D_L10_001AF178) = {
+f32 g_tether_noise_max_l10 DATA_SECTION(D_L10_001AF178) = {
 #include "data_inc/D_L10_001AF178.inc"
 };
 
-f32 g_tether_l10_aim_scale DATA_SECTION(D_L10_001AF1B8) = {
+f32 g_tether_aim_scale_l10 DATA_SECTION(D_L10_001AF1B8) = {
 #include "data_inc/D_L10_001AF1B8.inc"
 };
 
-f32 g_tether_l10_score_weight DATA_SECTION(D_L10_001AF1BC) = {
+f32 g_tether_score_weight_l10 DATA_SECTION(D_L10_001AF1BC) = {
 #include "data_inc/D_L10_001AF1BC.inc"
 };
 
@@ -171,7 +171,7 @@ f32 g_gate_best_view_dot DATA_SECTION(D_L10_001B1410) = {
 
 s32 g_gate_scan_start_index DATA_SECTION(D_L10_001B1414) = 0;
 
-s32 g_gate_l10_path_index DATA_SECTION(D_L10_001B1418) = 0;
+s32 g_gate_path_index_l10 DATA_SECTION(D_L10_001B1418) = 0;
 
 s32 g_gate_frame_counter DATA_SECTION(D_L10_001B141C) = 0;
 

@@ -5,18 +5,16 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-
-extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+#include "game/particles.h"
 
 #define HALF_TURN PI
 #define PER_FRAME PER_SEC(1) /* 1 / 60: the speeds are in units a second */
 #define COLL_WATER 0 /* (rac1-decomp's meaning, assumed) */
 
-extern int g_ring_l08_color_start SDATA(D_L08_001B1ADC);
-extern int g_ring_l08_color_end SDATA(D_L08_001B1AE0);
-extern int g_ring_l08_color_start_2 SDATA(D_L08_001B1B74);
-extern int g_ring_l08_color_end_2 SDATA(D_L08_001B1B78);
+extern int g_ring_color_start_l08 SDATA(D_L08_001B1ADC);
+extern int g_ring_color_end_l08 SDATA(D_L08_001B1AE0);
+extern int g_ring_color_start_2_l08 SDATA(D_L08_001B1B74);
+extern int g_ring_color_end_2_l08 SDATA(D_L08_001B1B78);
 extern float g_ring_speed_min_divisor SDATA(D_L08_001B1B14);
 extern float g_ring_rise_min_divisor SDATA(D_L08_001B1B18);
 extern float g_ring_boost_scale SDATA(D_L08_001B1B68);
@@ -36,12 +34,12 @@ void part_spawn_ring(Moby *moby, void *position, int count, float speed, float r
 {
     float place[4], start_velocity[4], end_velocity[4], moby_velocity[4]; /* w of the first two velocities: the size */
     f32 *vars = moby->pvars; /* starts with its velocity */
-    int start_color = g_ring_l08_color_start;
-    int end_color = g_ring_l08_color_end;
+    int start_color = g_ring_color_start_l08;
+    int end_color = g_ring_color_end_l08;
 
     if (GetCollHitMaterial() == COLL_WATER) {
-        start_color = g_ring_l08_color_start_2;
-        end_color = g_ring_l08_color_end_2;
+        start_color = g_ring_color_start_2_l08;
+        end_color = g_ring_color_end_2_l08;
     }
     {
         int i;

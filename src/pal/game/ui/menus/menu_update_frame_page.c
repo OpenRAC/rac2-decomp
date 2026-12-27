@@ -2,6 +2,7 @@
 #include "structs/ui_pal.h"
 #include "game/audio.h"
 #include "game/ui.h"
+#include "game/render.h"
 
 extern UiState *g_ui;
 
@@ -20,8 +21,6 @@ void menu_draw_controls_screen_pal(void) {
         controls_screen_draw(&g_ui->controls_screen);
 }
 
-extern int controls_screen_update(void *, int);
-
 /* Updates the two toggle b menu panel and returns its answer; returns 0 if the menu system does not exist. (PAL address) */
 int menu_update_controls_screen_pal(int value) {
     if (g_ui != 0)
@@ -29,11 +28,10 @@ int menu_update_controls_screen_pal(int value) {
     return 0;
 }
 
-
 /* Updates the four option menu panel and returns its answer; returns 0 if the menu system does not exist. (PAL address) */
 int menu_update_camera_screen_pal(int value) {
     if (g_ui != 0)
-        return UpdateFourOptionMenuInput(&g_ui->camera_screen, value);
+        return camera_screen_update(&g_ui->camera_screen, value);
     return 0;
 }
 
@@ -44,8 +42,6 @@ void menu_draw_camera_screen_pal(void) {
     if (g_ui != 0)
         camera_screen_draw(&g_ui->camera_screen);
 }
-
-extern int helpdesk_screen_update(void *, int);
 
 /* Updates the two toggle a menu panel and returns its answer; returns 0 if the menu system does not exist. (PAL address) */
 int menu_update_helpdesk_screen_pal(int value) {
@@ -79,7 +75,6 @@ void menu_draw_subtitles_screen_pal(void) {
         subtitles_screen_draw(&g_ui->subtitles_screen);
 }
 
-
 /* Updates the screen adjust menu panel and returns its answer; returns 0 if the menu system does not exist. (PAL address) */
 int menu_update_progressive_scan_screen_pal(int value) {
     if (g_ui != 0)
@@ -94,7 +89,6 @@ void menu_draw_progressive_scan_screen_pal(void) {
     if (g_ui != 0)
         progressive_scan_screen_draw(&g_ui->progressive_scan_screen);
 }
-
 
 /* Updates the onoff menu panel and returns its answer; returns 0 if the menu system does not exist. (PAL address) */
 int menu_update_widescreen_screen_pal(int value) {
@@ -111,7 +105,6 @@ void menu_draw_widescreen_screen_pal(void) {
         widescreen_screen_draw(&g_ui->widescreen_screen);
 }
 
-
 /* Updates the list page menu panel and returns its answer; returns 0 if the menu system does not exist. (PAL address) */
 int menu_update_list_page_pal(int value) {
     if (g_ui != 0)
@@ -119,14 +112,11 @@ int menu_update_list_page_pal(int value) {
     return 0;
 }
 
-extern void list_page_draw(void *);
-
 /* Draws the list page menu panel, if the menu system exists. (PAL address) */
 void menu_draw_list_page_pal(void) {
     if (g_ui != 0)
         list_page_draw(&g_ui->list_page);
 }
-
 
 /* Updates the audio menu panel and returns its answer; returns 0 if the menu system does not exist. (PAL address) */
 int menu_update_audio_pal(int value) {
@@ -135,15 +125,11 @@ int menu_update_audio_pal(int value) {
     return 0;
 }
 
-extern void sound_screen_draw(void *);
-
 /* Draws the audio menu panel, if the menu system exists. (PAL address) */
 void menu_draw_audio_pal(void) {
     if (g_ui != 0)
         sound_screen_draw(&g_ui->sound_screen);
 }
-
-extern int vibration_screen_update(void *, int);
 
 /* Updates the single toggle c menu panel and returns its answer; returns 0 if the menu system does not exist. (PAL address) */
 int menu_update_vibration_screen_pal(int value) {
@@ -151,8 +137,6 @@ int menu_update_vibration_screen_pal(int value) {
         return vibration_screen_update(&g_ui->vibration_screen, value);
     return 0;
 }
-
-extern void vibration_screen_draw(void *);
 
 /* Draws the single toggle c menu panel, if the menu system exists. (PAL address) */
 void menu_draw_vibration_screen_pal(void) {

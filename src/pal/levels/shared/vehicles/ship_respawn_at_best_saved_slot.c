@@ -1,21 +1,22 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/cuboid.h"
 #include "vector_math.h"
 
 #include "structs/moby.h"
-extern Moby *g_camera_defs_l05 MACRO_ADDR;
+#include "game/vehicles.h"
+extern CameraDef *g_camera_defs_l05 MACRO_ADDR;
 extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 extern Cuboid *g_cuboids_l05 MACRO_ADDR;
 extern char g_ship_saved_position[] MACRO_ADDR;
 extern void UpdateDrivenMobyTransform_pal(char *);
-extern void ship_restore_settings(void);
 
 /* Picks the best-scoring of the entity's nine slots (or the runner-up on a random draw), copies
    its transform to the object and to the entity, and resets the object. */
-void ship_respawn_at_best_saved_slot_pal(char *obj)
+void ship_respawn_at_best_saved_slot_pal(Camera *obj)
 {
-    char *entry = *(char **)((u8 *)g_camera_defs_l05 + *(short *)(obj + 0x84) * 32 + 0x1C);
-    Moby *self = &g_moby_pool_start_l05[*(s32 *)(entry + 0x20)];
+    ShipCameraInfo *entry = g_camera_defs_l05[obj->def_index].info;
+    Moby *self = &g_moby_pool_start_l05[entry->ship_moby];
     char *state = self->pvars;
     s32 best = -1;
     s32 second = -1;
@@ -44,13 +45,13 @@ void ship_respawn_at_best_saved_slot_pal(char *obj)
     if (math_random_int_below(2) != 0)
         pick = second >= 0 ? second : pick;
     rec = &g_cuboids_l05[pick];
-    qcopy(obj + 0x30, rec->position);
-    qcopy(g_ship_saved_position, obj + 0x30);
-    qcopy(self->position, obj + 0x30);
+    qcopy(obj->pos, rec->position);
+    qcopy(g_ship_saved_position, obj->pos);
+    qcopy(self->position, obj->pos);
     vec_scale_to_length(obj, rec, 1.0f);
-    vec_scale_to_length(obj + 0x10, &rec->axes[1][0], 1.0f);
-    vec_scale_to_length(obj + 0x20, &rec->axes[2][0], 1.0f);
-    qzero(*(char **)(obj + 0x70) + 0xB0);
+    vec_scale_to_length(obj->basis[1], rec->axes[1], 1.0f);
+    vec_scale_to_length(obj->basis[2], rec->axes[2], 1.0f);
+    qzero((char *)obj->state_buf + 0xB0);
     UpdateDrivenMobyTransform_pal(obj);
     ship_restore_settings();
 }

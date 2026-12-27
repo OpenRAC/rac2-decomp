@@ -16,7 +16,7 @@ extern void blade_ball_wake(char *, int);
 void chainblade_release_held_actors_pal(Moby *self) {
     float anchor[4];
     SlidingPlatformVars *state = self->pvars;
-    char *held;
+    char *actor;
     int i;
     int count;
 
@@ -44,37 +44,37 @@ void chainblade_release_held_actors_pal(Moby *self) {
         *(float *)((state->actor_18) + 0x18) = anchor[2];
         *(float *)((state->actor_18) + 0x1C) = anchor[3];
     }
-    held = state->actor_10;
+    actor = state->actor_10;
     for (count = 0, i = 0; i < 3; i++) {
 
         if (i == 1) {
-            held = state->actor_14;
+            actor = state->actor_14;
         }
         if (i == 2) {
-            held = state->actor_18;
+            actor = state->actor_18;
         }
-        if (held == 0) {
+        if (actor == 0) {
             continue;
         }
-        *(int *)(held + 0xF0) = 0;
-        *(int *)(held + 0xF4) = 0;
-        *(float *)(held + 0xF8) =
-            fast_arc_tan(g_hero.motion.pos[0] - *(float *)(held + 0x10),
-                          g_hero.motion.pos[1] - *(float *)(held + 0x14));
-        *(int *)(held + 0xFC) = 0;
-        switch (*(short *)(held + 0xAA)) {
+        *(int *)(actor + 0xF0) = 0;
+        *(int *)(actor + 0xF4) = 0;
+        *(float *)(actor + 0xF8) =
+            fast_arc_tan(g_hero.motion.pos[0] - *(float *)(actor + 0x10),
+                          g_hero.motion.pos[1] - *(float *)(actor + 0x14));
+        *(int *)(actor + 0xFC) = 0;
+        switch (*(short *)(actor + 0xAA)) {
         case 0x9CA:
-            armed_enemy_setup(held, 0);
+            armed_enemy_setup(actor, 0);
             break;
         case 0xB22:
-            actor_revive(held, 0);
+            actor_revive(actor, 0);
             break;
         case 0xC3B:
-            flamethrower_robot_wake(held, 0);
+            flamethrower_robot_wake(actor, 0);
             break;
         case 0xC3E:
-            *(float *)(held + 0x18) = *(float *)(held + 0x18) + 0.5f;
-            blade_ball_wake(held, FloatToInt((float)count * PER_SEC(10)));
+            *(float *)(actor + 0x18) = *(float *)(actor + 0x18) + 0.5f;
+            blade_ball_wake(actor, FloatToInt((float)count * PER_SEC(10)));
             break;
         }
     }

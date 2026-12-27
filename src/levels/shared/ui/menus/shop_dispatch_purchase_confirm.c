@@ -3,6 +3,8 @@
 #include "globals/menu_reset_state.h"
 #include "globals/menu_reset_blocks.h"
 #include "structs/vendor.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 /* -G8 unit: the two registry words this body passes by address are small data (the retail reaches
  * them with `addiu $a0,$gp,0x35A0`), so the function lives here; see config/cflags.txt. */
@@ -13,13 +15,7 @@ extern int g_purchase_dialog_selection __attribute__((sda));
 
 extern int g_purchase_dialog_result __attribute__((sda));
 
-extern void VendorPurchaseDialogUpdate(int *a, int *b);
-
 extern void UpdateItemPurchaseConfirmation(int *a, int *b);
-
-extern void UpdatePurchaseConfirmationDialog(int *a, int *b);
-
-extern void UpdateSelectedItemPurchaseDialog(int *a, int *b);
 
 /* Dispatch on a mode word held in the level's own data, once the module's registry word is set. */
 /* Runs the purchase confirmation step that matches the current menu mode. */
@@ -41,13 +37,12 @@ void shop_dispatch_purchase_confirm(void)
 }
 
 extern int g_table_entries_base __attribute__((sda));
-extern void ref_L00_0036ADB0_00(void *, float);
 /* Resets all 64 entries of a table to the same starting value. */
 void table_reset_entries(void)
 {
     int i = 0;
     do {
-        ref_L00_0036ADB0_00((void *)(g_table_entries_base + i * 64), 1.0f);
+        set_scale_matrix((void *)(g_table_entries_base + i * 64), 1.0f);
         i++;
     } while (i < 64);
 }

@@ -25,10 +25,6 @@ extern int cd_scmd_sema;
 
 extern void cd_create_semaphores(void);
 
-extern int PollSema(int);
-
-extern void printf_to_deci2_console();
-
 extern int cd_debug;
 
 extern int D_00136398;
@@ -38,10 +34,6 @@ extern int cd_thread_id;
 extern char cd_thread_status[];
 
 extern int sceCdSync(int);
-
-extern int SignalSema(int);
-
-extern void sceSifInitRpc(int);
 
 extern int D_001363C8;
 
@@ -98,8 +90,6 @@ int cd_ncmd_check_ready(int cmd_id) {
 }
 
 extern int GetThreadId(void);
-
-extern void sif_process_cmd_queue_b(void *, int);
 
 extern void cd_shutdown(void);
 
@@ -254,13 +244,11 @@ extern struct sceSifClientData cd_disk_ready_rpc_client;
 
 extern s32 cd_disk_ready_send_buffer[];
 
-
 extern u8 cd_disk_ready_entry_message[];
 
 extern u8 cd_disk_ready_bind_error_message[];
 
 extern u8 cd_disk_ready_completion_message[];
-
 
 extern s32 sceCdSync();
 

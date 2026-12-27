@@ -36,7 +36,6 @@ extern float g_black_fade;
 extern int g_white_fade __attribute__((sda));
 extern Moby *g_moby_pool_end;
 
-extern void load_parts_set_from_disc(int, int);
 /* The callee ignores a0; retain the caller's explicit zero argument. */
 extern int sceGsSyncV(int);
 

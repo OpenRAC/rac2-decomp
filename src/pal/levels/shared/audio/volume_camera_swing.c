@@ -10,6 +10,7 @@
 #include "game/math.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
+#include "game/gameplay.h"
 typedef struct {
     f32 swing; u8 pad04[4]; s32 volume_25faf0; s32 clip_volume; s32 volume_25fa38; s32 path; u8 pad18[8];
     f32 pitch; f32 distance; f32 height; s16 type; s16 timer; f32 offset_scale; s16 keep_unk10; s16 check_yaw;
@@ -36,14 +37,12 @@ typedef struct { float position[4]; u8 pad10[0x10]; FollowCamReset reset; u8 pad
 extern char *g_swing_camera_def_table MACRO_ADDR;
 extern char *g_swing_follow_camera_ptr;
 extern char g_swing_camera_state_block[];
-extern float g_swing_camera_yaw, ref_L06_0047A408_04;
+extern float g_swing_camera_yaw, g_swing_camera_speed;
 extern char g_hero_state_block[];
-extern void cam_set_follow_distance(f32);
 
-extern int cam_is_hero_in_volume(void *);
 /* Swings the follow camera while the hero is inside a camera volume, easing its distance, height and sideways settings. */
-void volume_camera_swing_pal(char *volume) {
-    Camera *cam = (Camera *)volume;
+void volume_camera_swing_pal(char *arg) {
+    Camera *cam = (Camera *)arg;
     CameraVec dir;
     SwingCameraParams *params;
     Camera *rec;
@@ -93,9 +92,9 @@ stop:
         return;
     }
     if (params->timer == 0) {
-        u8 *cam_base = (u8 *)&g_swing_camera_state_block;
-        params->start_lateral_stiffness = FOLLOW_CAM_STATE(*(Camera **)(cam_base + 0x190))->follow.lateral_stiffness;
-        params->start_lateral_damping = FOLLOW_CAM_STATE(*(Camera **)(cam_base + 0x190))->follow.lateral_damping;
+        u8 *g = (u8 *)&g_swing_camera_state_block;
+        params->start_lateral_stiffness = FOLLOW_CAM_STATE(*(Camera **)(g + 0x190))->follow.lateral_stiffness;
+        params->start_lateral_damping = FOLLOW_CAM_STATE(*(Camera **)(g + 0x190))->follow.lateral_damping;
     }
     if (*(s32 *)&params->type == 5) {
         *(s32 *)&params->swing = 0;
@@ -156,7 +155,7 @@ stop:
         }
         if (params->timer >= 167) {
             at_end = 1;
-            if (ref_L06_0047A408_04 > 0.0f) {
+            if (g_swing_camera_speed > 0.0f) {
                 params->timer = 167;
             }
         }

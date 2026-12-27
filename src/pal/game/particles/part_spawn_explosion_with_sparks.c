@@ -12,36 +12,36 @@ extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int
 extern char *part_spawn_shockwave_ring_pal(void *, void *, void *, int, int, int, int, int, float);
 
 /* Creates an explosion at a position with sparks, flashes, a sound and an optional shockwave (PAL). */
-void part_spawn_explosion_with_sparks_pal(Moby *object, void *position, int sound, float scale, float radius)
+void part_spawn_explosion_with_sparks_pal(Moby *moby, void *position, int sound, float scale, float effect_size)
 {
-    float zero[3];
-    ExplosionSparkColors first, second;
-    float speed, energy;
-    int i, life;
-    int *color_a, *color_b;
-    vec_clear_128(zero);
+    float zero_velocity[3];
+    ExplosionSparkColors color_choices, end_color_choices;
+    float burst_speed, spark_size;
+    int i, spark_life;
+    int *color, *end_color;
+    vec_clear_128(zero_velocity);
     for (i=2;i>=0;i--) {
-        speed = math_random_float_range(8.0f,10.0f) * PAL_SPEED(PER_SEC(1));
-        energy = scale * 400000.0f;
-        first = g_explosion_spark_colors;
-        second = g_explosion_spark_end_colors;
-        color_a = &first.colors[math_random_int_below(6)];
-        color_b = &second.colors[math_random_int_below(6)];
-        life = math_random_int_range(12,17);
-        part_spawn_firework_spark(position,zero,*color_a,*color_b,energy,life,math_random_int_range(21,25),speed*scale,0,0);
+        burst_speed = math_random_float_range(8.0f,10.0f) * PAL_SPEED(PER_SEC(1));
+        spark_size = scale * 400000.0f;
+        color_choices = g_explosion_spark_colors;
+        end_color_choices = g_explosion_spark_end_colors;
+        color = &color_choices.colors[math_random_int_below(6)];
+        end_color = &end_color_choices.colors[math_random_int_below(6)];
+        spark_life = math_random_int_range(12,17);
+        part_spawn_firework_spark(position,zero_velocity,*color,*end_color,spark_size,spark_life,math_random_int_range(21,25),burst_speed*scale,0,0);
     }
-    if (object) {
-        part_spawn_shockwave_ring_pal(object,position,zero,17,127,64,0,48,scale*4.0f);
-        part_spawn_shockwave_ring_pal(object,position,zero,24,96,32,0,32,scale*3.0f);
-        if (object->state != 0xfe)
-            if (object->state != 0xfd)
-                if (sound != -1) PlayMobySound(sound,0,object);
+    if (moby) {
+        part_spawn_shockwave_ring_pal(moby,position,zero_velocity,17,127,64,0,48,scale*4.0f);
+        part_spawn_shockwave_ring_pal(moby,position,zero_velocity,24,96,32,0,32,scale*3.0f);
+        if (moby->state != 0xfe)
+            if (moby->state != 0xfd)
+                if (sound != -1) PlayMobySound(sound,0,moby);
     }
-    if (radius != 0.0f) {
-        if (radius > 0.0f) {
-            g_explosion_flash_template[9]=radius;
-            g_explosion_flash_template[10]=radius;
-            g_explosion_flash_template[8]=radius;
+    if (effect_size != 0.0f) {
+        if (effect_size > 0.0f) {
+            g_explosion_flash_template[9]=effect_size;
+            g_explosion_flash_template[10]=effect_size;
+            g_explosion_flash_template[8]=effect_size;
         } else {
             g_explosion_flash_template[9]=13.0f;
             g_explosion_flash_template[10]=13.0f;

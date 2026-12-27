@@ -17,13 +17,14 @@
 #include "game/animation.h"
 #include "game/hero.h"
 #include "structs/camera.h"
+#include "game/particles.h"
 
 /* mining_vehicle_update_us2, the USA v2.00 copy of mining_vehicle_update: the same C, where the item id
    0x2798 becomes 0x12EA and both thrust scales take math_fabs(acceleration). Built with the
    template's flags: -G8 for its $gp scalars, -ffast-math for retail's float folding, -g for the
    line notes that place retail's padding nops, and -frac2-keep-block-order for the case-0 switch.
    ref _00 is the action callback (L08 0x41EDD0), ref _01 the player's change-action function
-   (L08 hero_l08_set_move_state_us2, L19 hero_l19_set_move_state_us2), as in vehicle_end_ride_us2. */
+   (L08 hero_set_move_state_l08_us2, L19 hero_set_move_state_l19_us2), as in vehicle_end_ride_us2. */
 
 typedef struct VehicleVars VehicleVars;
 
@@ -174,18 +175,14 @@ typedef struct {
 } EffectSlot;
 extern CollisionHit g_collision_hit_l08;
 extern CameraSystem g_camera_l08;
-extern float g_hud_l08_bar_threshold[] __attribute__((sda));
+extern float g_hud_bar_threshold_l08[] __attribute__((sda));
 extern void ref_US2_L08_004201E0_00(void);
-extern s32 level_set_game_state_pair_us2(s32, void *, s32);
+extern s32 ui_set_hook_us2(s32, void *, s32);
 extern s32 ref_US2_L08_004201E0_01(s32, s32);
 extern void moby_mark_in_range(void *);
-extern void vehicle_read_controls(float *, float *, float *, float *, float *);
-extern void part_spawn_ring(void *, void *, s32, float, float, float, float, float, float);
 extern int coll_process_hit(void *, s32, void *, void *, float);
 extern void vehicle_end_ride_us2(void *);
 extern void *part_spawn_attached_effect(void *, void *);
-extern s32 part_fill_effect_record(void *, s32, s32, void *, float, float);
-extern int snd_fade_looping_by_distance(void *, void *, s32, s32, float);
 /* An effect record (0x70 bytes) still owned by this moby and active. */
 #define EFFECT(i) ((EffectSlot *)(g_sound_state + (i) * 0x70))
 #define EFFECT_LIVE(i) (EFFECT(i)->owner == moby && EFFECT(i)->active)
@@ -194,12 +191,12 @@ extern int snd_fade_looping_by_distance(void *, void *, s32, s32, float);
 /* Updates the mining vehicle: handles hits, steering, thrust, rotors, sounds and the health bar (v2.00 copy of mining_vehicle_update). */
 void mining_vehicle_update_us2(Moby *moby)
 {
-    VehicleVars *vars = moby->pvars;
+    VehicleVars *p = moby->pvars;
     s32 fresh;
-    float input_turn, input_throttle, input_pitch, input_brake, input_strafe;
+    float inputTurn, inputThrottle, inputPitch, inputBrake, inputStrafe;
     /* basis: the ground-aligned matrix (rows x, y, normal, zero translation); its rows
      * are reused below as the probe point, its offset and the contact normal. */
-    float forward[4], thrust[4], next_pos[4], basis[4][4], angles[4], scratch[16];
+    float forward[4], thrust[4], nextPos[4], basis[4][4], angles[4], scratch[16];
 
     if (g_current_game_mode_l08 == 2 || g_hero.state.current == HERO_STATE_CUTSCENE) {
         moby->in_view = 0;
@@ -208,55 +205,55 @@ void mining_vehicle_update_us2(Moby *moby)
     }
     moby->in_view = 1;
     moby->flags &= 0xfffe;
-    if (fast_dec_byte_timer(&vars->hit_cooldown))
-        vars->last_hit = 0;
+    if (fast_dec_byte_timer(&p->hit_cooldown))
+        p->last_hit = 0;
     if (moby->state) {
         Impact *hit;
         Moby *target;
-        moby->position[2] = vars->last_z;
+        moby->position[2] = p->last_z;
         hit = moby_get_hit(moby, 1, 0);
         if (hit && (target = hit->source)) {
             s32 kind = target->oclass;
             if (kind != MOBY_CLASS_MINING_VEHICLE && kind != 0x942 && kind != MOBY_CLASS_MUTANT_SANDFLY &&
-                (target != vars->last_hit || !vars->hit_cooldown)) {
-                vars->flash_rgb[0] = 0xd2;
-                vars->flash_rgb[1] = 0xd2;
-                vars->flash_rgb[2] = 0xd2;
-                gfx_start_color_fade(moby, vars->flash);
-                vars->health -= hit->damage;
-                g_hero.ship_hp = vars->health;
-                if (vars->health <= 0.0f)
+                (target != p->last_hit || !p->hit_cooldown)) {
+                p->flash_rgb[0] = 0xd2;
+                p->flash_rgb[1] = 0xd2;
+                p->flash_rgb[2] = 0xd2;
+                gfx_start_color_fade(moby, p->flash);
+                p->health -= hit->damage;
+                g_hero.ship_hp = p->health;
+                if (p->health <= 0.0f)
                     moby->state = 5;
-                vars->last_hit = hit->source;
-                vars->hit_cooldown = g_mining_hit_cooldown;
+                p->last_hit = hit->source;
+                p->hit_cooldown = g_mining_hit_cooldown;
             }
         }
         moby->hit_slot = 0xff;
     } else {
-        vars->last_z = moby->position[2];
+        p->last_z = moby->position[2];
     }
-    gfx_update_color_fade(moby, vars->flash);
+    gfx_update_color_fade(moby, p->flash);
     moby->scale = moby->pclass->scale * g_mining_vehicle_class_scale;
     if (g_hero.ship_moby == moby && moby->state)
         g_hero.ship_hp_percent = (s32)(g_hero.ship_hp / g_hero.ship_hp_max * 200.0f);
     else
         g_hero.ship_hp_percent = 200;
     fresh = 0;
-    if (vars->sound != -1)
-        moby_set_group_flags(vars->sound, -1, -1, 1);
+    if (p->sound != -1)
+        moby_set_group_flags(p->sound, -1, -1, 1);
     switch (moby->state) {
     case 0:
         if (moby->next_seq)
             anim_start_blended(moby, 0, 0, 10);
-        if (!vars->rotor[0].hdr[1]) {
+        if (!p->rotor[0].hdr[1]) {
             s32 j;
             for (j = 0; j < 3; j++)
-                AttachManipulator(moby, j + 2, &vars->rotor[j]);
+                AttachManipulator(moby, j + 2, &p->rotor[j]);
         }
-        vars->fa4 = 0;
-        vars->fa8 = 255;
-        qcopy(vars->home, moby->position);
-        qzero(vars->vel);
+        p->fa4 = 0;
+        p->fa8 = 255;
+        qcopy(p->home, moby->position);
+        qzero(p->vel);
         switch (g_current_map_index) {
         case LEVEL_TABORA:
             g_hero.ship_hp_max = g_mining_vehicle_max_health_b;
@@ -268,14 +265,14 @@ void mining_vehicle_update_us2(Moby *moby)
             g_hero.ship_hp_max = g_mining_vehicle_max_health_a;
             break;
         }
-        vars->health = g_hero.ship_hp_max;
-        g_hero.ship_hp = vars->health;
-        vars->f74 = 0;
+        p->health = g_hero.ship_hp_max;
+        g_hero.ship_hp = p->health;
+        p->f74 = 0;
         moby->state = 1;
-        vars->fx1a4 = -1;
-        vars->power = 0.0f;
-        vars->fx1ac = 0;
-        vars->fx1b0 = 0;
+        p->fx1a4 = -1;
+        p->power = 0.0f;
+        p->fx1ac = 0;
+        p->fx1b0 = 0;
         break;
     case 1:
         if (g_hero.state.current != HERO_STATE_VISIBOMB && g_hero.state.current != HERO_STATE_HURT &&
@@ -292,30 +289,30 @@ void mining_vehicle_update_us2(Moby *moby)
             g_hero.state.current != HERO_STATE_RIDE) {
             s32 ready = TryClaimNotice(7, 0x12ea, 1) != 0;
             if ((g_pad_state.pressed & PAD_TRIANGLE) && ready) {
-                vars->f190 = 0;
+                p->f190 = 0;
                 fresh = 1;
-                level_set_game_state_pair_us2(0, ref_US2_L08_004201E0_00, 1);
-                script_queue_keyed_request(vars->f194, vars->f19c);
+                ui_set_hook_us2(0, ref_US2_L08_004201E0_00, 1);
+                script_queue_keyed_request(p->f194, p->f19c);
                 ref_US2_L08_004201E0_01(49, 0);
                 set_hero_animation(g_mining_vehicle_hero_animation, 0, 15.0f);
                 qcopy(g_hero.motion.rot, moby->rot);
                 qcopy(g_hero.motion.pos, moby->position);
                 g_hero.ship_moby = moby;
                 moby->state = 3;
-                if (vars->fx1b4 != -1 && EFFECT_LIVE(vars->fx1b4))
-                    snd_stop_voice(vars->fx1b4);
-                vars->fx1b4 = -1;
+                if (p->fx1b4 != -1 && EFFECT_LIVE(p->fx1b4))
+                    snd_stop_voice(p->fx1b4);
+                p->fx1b4 = -1;
                 (((Moby *)g_hero.moby))->ray_collision = -1;
                 g_hero.hide_hero = 1;
             }
         }
-        if (!EFFECT_LIVE(vars->fx1b4))
-            vars->fx1b4 = snd_play_from_class_bank(9, 4, moby, 0x85c);
+        if (!EFFECT_LIVE(p->fx1b4))
+            p->fx1b4 = snd_play_from_class_bank(9, 4, moby, 0x85c);
         /* Activation continues through the control/movement path this frame. */
     case 3:
         moby->collision = 0;
-        FastDecTimer(&vars->timer7c);
-        input_strafe = input_brake = input_pitch = input_throttle = input_turn = 0.0f;
+        FastDecTimer(&p->timer7c);
+        inputStrafe = inputBrake = inputPitch = inputThrottle = inputTurn = 0.0f;
         if (moby->state == 3) {
             g_hero.hide_hero = 1;
             if (g_pad_state.held & PAD_SQUARE) {
@@ -332,7 +329,7 @@ void mining_vehicle_update_us2(Moby *moby)
                             anim_start_blended(moby, 1, 0, 10);
                     }
                 }
-                vars->power -= g_mining_vehicle_power_decrease;
+                p->power -= g_mining_vehicle_power_decrease;
                 if (!math_random_int_below(9) || (g_pad_state.pressed & PAD_SQUARE))
                     moby_mark_in_range(moby);
             } else {
@@ -345,14 +342,14 @@ void mining_vehicle_update_us2(Moby *moby)
                         anim_start_blended(moby, 0, 0, 10);
                     }
                 }
-                vars->power += g_mining_vehicle_power_increase;
+                p->power += g_mining_vehicle_power_increase;
             }
             if (g_mining_vehicle_current_animation != g_mining_vehicle_hero_animation && g_mining_vehicle_hero_animation != -1)
                 set_hero_animation(g_mining_vehicle_hero_animation, 0, 15.0f);
-            vehicle_read_controls(&input_turn, &input_throttle, &input_pitch, &input_brake, &input_strafe);
-            input_turn *= vars->power;
+            vehicle_read_controls(&inputTurn, &inputThrottle, &inputPitch, &inputBrake, &inputStrafe);
+            inputTurn *= p->power;
         } else {
-            vars->power -= g_mining_vehicle_power_decrease;
+            p->power -= g_mining_vehicle_power_decrease;
             if (moby->anim_flags & 2) {
                 if ((moby->seq >= 1 && moby->seq <= 2) ||
                     moby->next_seq == 1 || moby->next_seq == 2) {
@@ -363,10 +360,10 @@ void mining_vehicle_update_us2(Moby *moby)
                 }
             }
         }
-        if (vars->power > 1.0f)
-            vars->power = 1.0f;
-        else if (vars->power < 0.0f)
-            vars->power = 0.0f;
+        if (p->power > 1.0f)
+            p->power = 1.0f;
+        else if (p->power < 0.0f)
+            p->power = 0.0f;
         {
             float sign = 1.0f;
             float hoverHeight, rate, speed, speedMax, steer, turn, turnRad, bank;
@@ -374,77 +371,77 @@ void mining_vehicle_update_us2(Moby *moby)
             float *angle, *rates;
             s32 special, grounded, collision;
 
-            input_throttle *= vars->power;
-            input_brake += 1.0f - vars->power;
-            input_strafe *= vars->power;
-            hoverHeight = g_mining_vehicle_hover_height_high * vars->power + g_mining_vehicle_hover_height_low * (1.0f - vars->power);
+            inputThrottle *= p->power;
+            inputBrake += 1.0f - p->power;
+            inputStrafe *= p->power;
+            hoverHeight = g_mining_vehicle_hover_height_high * p->power + g_mining_vehicle_hover_height_low * (1.0f - p->power);
             if (moby->state == 3)
-                hoverHeight = g_mining_vehicle_hover_height_high * vars->power + g_mining_vehicle_hover_height_mid * (1.0f - vars->power);
-            vars->throttle = input_throttle;
-            input_pitch *= DEG(1);
-            input_pitch *= g_mining_vehicle_input_pitch_scale;
-            speed = FastVecLength(vars) * vars->power;
+                hoverHeight = g_mining_vehicle_hover_height_high * p->power + g_mining_vehicle_hover_height_mid * (1.0f - p->power);
+            p->throttle = inputThrottle;
+            inputPitch *= DEG(1);
+            inputPitch *= g_mining_vehicle_input_pitch_scale;
+            speed = FastVecLength(p) * p->power;
             speedMax = g_mining_vehicle_max_speed * PER_SEC(1);
             rate = g_mining_vehicle_accel_rate * PER_SEC(1);
             steer = (speed < rate ? speed : rate) / rate * g_mining_vehicle_steer_blend + (1.0f - g_mining_vehicle_steer_blend) +
-                    g_mining_vehicle_hover_extra * (1.0f - vars->power);
-            turn = input_turn * steer * DEG_PER_SEC(1);
-            vars->yaw = FastAddRotations(vars->yaw, g_mining_vehicle_turn_rate * turn);
-            turnRad = input_turn * DEG(1);
+                    g_mining_vehicle_hover_extra * (1.0f - p->power);
+            turn = inputTurn * steer * DEG_PER_SEC(1);
+            p->yaw = FastAddRotations(p->yaw, g_mining_vehicle_turn_rate * turn);
+            turnRad = inputTurn * DEG(1);
             bank = g_mining_vehicle_bank_scale * turnRad;
-            bank *= vars->power;
-            bank *= g_mining_vehicle_bank_throttle_mix * input_throttle + (1.0f - g_mining_vehicle_bank_throttle_mix);
+            bank *= p->power;
+            bank *= g_mining_vehicle_bank_throttle_mix * inputThrottle + (1.0f - g_mining_vehicle_bank_throttle_mix);
             bank -= moby->rot[0];
             bank *= g_mining_vehicle_bank_damping;
-            vars->roll += bank;
-            forward[0] = FastCos(vars->yaw);
-            forward[1] = FastSin(vars->yaw);
+            p->roll += bank;
+            forward[0] = FastCos(p->yaw);
+            forward[1] = FastSin(p->yaw);
             forward[2] = 0.0f;
-            if (input_throttle < 0.0f)
-                input_throttle *= g_mining_vehicle_throttle_scale;
-            if (input_throttle < 0.0f)
+            if (inputThrottle < 0.0f)
+                inputThrottle *= g_mining_vehicle_throttle_scale;
+            if (inputThrottle < 0.0f)
                 sign = -1.0f;
-            turnFactor = math_fabs(input_turn), damping = IntegerPower(2, (speedMax - speed) / speedMax);
-            push = input_throttle + g_mining_vehicle_turn_push * turnFactor * sign;
+            turnFactor = math_fabs(inputTurn), damping = IntegerPower(2, (speedMax - speed) / speedMax);
+            push = inputThrottle + g_mining_vehicle_turn_push * turnFactor * sign;
             push *= PER_SEC_SQ(1);
             push *= g_mining_vehicle_push_scale;
             acceleration = push * damping;
-            spin = vars->power * DEG_PER_SEC(1);
-            vars->rate[0] = spin * g_mining_vehicle_spin_rate;
+            spin = p->power * DEG_PER_SEC(1);
+            p->rate[0] = spin * g_mining_vehicle_spin_rate;
             strength = g_mining_vehicle_sway_strength * DEG_PER_SEC(1);
-            rates = vars->rate;
-            angle = vars->angle;
+            rates = p->rate;
+            angle = p->angle;
             {
                 s32 k;
                 for (k = 1; k < 3; k++) {
-                    float t = speed / speedMax + input_throttle;
+                    float t = speed / speedMax + inputThrottle;
                     float x;
                     if (!(k & 1))
-                        x = t - input_turn;
+                        x = t - inputTurn;
                     else
-                        x = t + input_turn;
+                        x = t + inputTurn;
                     x = x * strength * 0.5f;
                     if (k & 1)
                         x = -x;
-                    vars->rate[k] = x;
+                    p->rate[k] = x;
                 }
             }
             {
                 s32 k;
                 for (k = 0; k < 3; k++) {
                     angle[k] = FastAddRotations(angle[k], rates[k]);
-                    build_axis_rotation_quaternion(vars->rotor[k].mtx, k == 0 ? 2 : 0, angle[k]);
+                    build_axis_rotation_quaternion(p->rotor[k].mtx, k == 0 ? 2 : 0, angle[k]);
                 }
             }
-            FastVecAdd(next_pos, moby->position, vars->vel);
-            height = coll_probe_ground_height_below(next_pos, 0, 0.5f);
+            FastVecAdd(nextPos, moby->position, p->vel);
+            height = coll_probe_ground_height_below(nextPos, 0, 0.5f);
             special = 0;
             if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 11)
                 special = 1;
             if (moby->position[2] < height + hoverHeight + 0.3f && special)
                 moby->state = 5;
             grounded = 1;
-            vars->vel[2] -= g_mining_vehicle_gravity * PER_SEC_SQ(1);
+            p->vel[2] -= g_mining_vehicle_gravity * PER_SEC_SQ(1);
             if (height != 0.0f) {
                 vec_scale_to_length(basis[2], g_collision_hit_l08.normal.f, 1.0f);
                 FastVecCross(basis[1], moby->rot_rows, basis[2]);
@@ -452,32 +449,32 @@ void mining_vehicle_update_us2(Moby *moby)
                 qzero_nc(basis[3]);
                 mat_get_euler_angles(basis, angles);
                 {
-                    float tilt = input_pitch * 0.5f;
-                    vars->pitch = FastAddRotations(vars->pitch,
-                        fast_subtract_rotations(FastAddRotations(-angles[1], tilt * (g_mining_vehicle_tilt_scale * (vars->power + 1.0f))),
-                                      vars->pitch) * g_mining_vehicle_pitch_scale);
+                    float tilt = inputPitch * 0.5f;
+                    p->pitch = FastAddRotations(p->pitch,
+                        fast_subtract_rotations(FastAddRotations(-angles[1], tilt * (g_mining_vehicle_tilt_scale * (p->power + 1.0f))),
+                                      p->pitch) * g_mining_vehicle_pitch_scale);
                 }
-                if (next_pos[2] < height + hoverHeight + 0.2f) {
+                if (nextPos[2] < height + hoverHeight + 0.2f) {
                     grounded = 0;
-                    if (next_pos[2] + 0.1f < height || special) {
-                        next_pos[2] = height;
-                        FastVecScale(vars, vars, g_mining_vehicle_drag_c);
+                    if (nextPos[2] + 0.1f < height || special) {
+                        nextPos[2] = height;
+                        FastVecScale(p, p, g_mining_vehicle_drag_c);
                     }
-                    vars->vel[2] += ((height + hoverHeight - next_pos[2]) * g_mining_vehicle_hover_spring - vars->vel[2]) *
+                    p->vel[2] += ((height + hoverHeight - nextPos[2]) * g_mining_vehicle_hover_spring - p->vel[2]) *
                                  g_mining_vehicle_hover_spring;
-                    if (input_brake > 0.0f) {
-                        float brake = 1.0f - g_mining_vehicle_brake_strength * input_brake;
-                        vars->vel[0] *= brake;
-                        vars->vel[1] *= brake;
+                    if (inputBrake > 0.0f) {
+                        float brake = 1.0f - g_mining_vehicle_brake_strength * inputBrake;
+                        p->vel[0] *= brake;
+                        p->vel[1] *= brake;
                     }
-                    FastVecScale(vars, vars, g_mining_vehicle_drag_a);
+                    FastVecScale(p, p, g_mining_vehicle_drag_a);
                     matrix_from_basis_rows(scratch, moby->rot_rows);
-                    transform_vector(vars, vars, scratch);
-                    vars->vel[1] *= g_mining_vehicle_vertical_damping;
-                    matrix_mul_vec3(vars, vars, moby->rot_rows);
+                    transform_vector(p, p, scratch);
+                    p->vel[1] *= g_mining_vehicle_vertical_damping;
+                    matrix_mul_vec3(p, p, moby->rot_rows);
                 }
                 vec_scale_to_length(thrust, moby->rot_rows, acceleration);
-                if (vars->pitch < -DEG(45)) {
+                if (p->pitch < -DEG(45)) {
                     if (thrust[2] > 0.0f)
                         thrust[2] = 0.0f;
                     vec_scale_to_length(thrust, thrust, math_fabs(acceleration));
@@ -488,13 +485,13 @@ void mining_vehicle_update_us2(Moby *moby)
                     vec_scale_to_length(thrust, thrust, math_fabs(acceleration));
                 }
                 {
-                    float side = input_strafe * PER_SEC_SQ(1);
-                    vec_scale_to_length(scratch, moby->rot_rows[1], g_mining_vehicle_side_scale * side * vars->power);
+                    float side = inputStrafe * PER_SEC_SQ(1);
+                    vec_scale_to_length(scratch, moby->rot_rows[1], g_mining_vehicle_side_scale * side * p->power);
                 }
                 FastVecAdd(thrust, thrust, scratch);
-                FastVecAdd(vars, vars, thrust);
+                FastVecAdd(p, p, thrust);
             }
-            qcopy(moby->position, next_pos);
+            qcopy(moby->position, nextPos);
             moby_transform_joint_to_world(moby, 0, basis[0]);
             basis[0][2] += g_mining_vehicle_collision_radius - g_mining_vehicle_hover_height_low;
             FastVecSub(basis[1], moby->position, basis[0]);
@@ -520,21 +517,21 @@ void mining_vehicle_update_us2(Moby *moby)
                         g_collision_hit_l08.pushed.f[0] -= basis[0][0];
                         g_collision_hit_l08.pushed.f[1] -= basis[0][1];
                         if (g_collision_hit_l08.pushed.f[0] < PER_SEC(3))
-                            g_collision_hit_l08.pushed.f[0] *= vars->power;
+                            g_collision_hit_l08.pushed.f[0] *= p->power;
                         if (g_collision_hit_l08.pushed.f[1] < PER_SEC(3))
-                            g_collision_hit_l08.pushed.f[1] *= vars->power;
+                            g_collision_hit_l08.pushed.f[1] *= p->power;
                         g_collision_hit_l08.pushed.f[0] += basis[0][0];
                         g_collision_hit_l08.pushed.f[1] += basis[0][1];
                     } else {
-                        give = vars->power;
+                        give = p->power;
                     }
                     FastVecAdd(moby->position, g_collision_hit_l08.pushed.f, basis[1]);
-                    FastVecCross(basis[3], g_collision_hit_l08.normal.f, vars);
+                    FastVecCross(basis[3], g_collision_hit_l08.normal.f, p);
                     FastVecCross(basis[2], basis[3], g_collision_hit_l08.normal.f);
                     vec_scale_to_length(basis[2], basis[2], 1.0f);
-                    vec_scale_to_length(vars, basis[2], FastVecDot(vars, basis[2]) * give);
-                    FastVecScale(vars, vars, g_mining_vehicle_drag_b);
-                    if (moby->position[2] < vars->f17c)
+                    vec_scale_to_length(p, basis[2], FastVecDot(p, basis[2]) * give);
+                    FastVecScale(p, p, g_mining_vehicle_drag_b);
+                    if (moby->position[2] < p->f17c)
                         moby->state = 5;
                 }
             }
@@ -542,26 +539,26 @@ void mining_vehicle_update_us2(Moby *moby)
         if (moby->state == 3) {
             if (moby->position[2] < g_collision_hit_l08.point.f[2])
                 g_collision_hit_l08.point.f[2] = moby->position[2];
-            if (vars->power < 0.98f && (g_pad_state.held & PAD_SQUARE)) {
-                if (vars->fx1a8 == 0) {
-                    if (!vars->fx1ac)
+            if (p->power < 0.98f && (g_pad_state.held & PAD_SQUARE)) {
+                if (p->fx1a8 == 0) {
+                    if (!p->fx1ac)
                         snd_play_from_class_bank(1, 0, moby, 0x85c);
-                    vars->fx1a8 = 2;
-                    vars->fx1ac = 15;
-                } else if (vars->fx1a8 == 2) {
-                    if (!EFFECT_LIVE(vars->fx1a4)) {
-                        vars->fx1a4 = snd_play_from_class_bank(2, 4, moby, 0x85c);
-                        if (vars->fx1b4 != -1 && EFFECT_LIVE(vars->fx1b4))
-                            snd_stop_voice(vars->fx1b4);
-                        vars->fx1b4 = -1;
+                    p->fx1a8 = 2;
+                    p->fx1ac = 15;
+                } else if (p->fx1a8 == 2) {
+                    if (!EFFECT_LIVE(p->fx1a4)) {
+                        p->fx1a4 = snd_play_from_class_bank(2, 4, moby, 0x85c);
+                        if (p->fx1b4 != -1 && EFFECT_LIVE(p->fx1b4))
+                            snd_stop_voice(p->fx1b4);
+                        p->fx1b4 = -1;
                     }
                 }
-                if (vars->f68 < g_hud_l08_bar_threshold[0]) {
+                if (p->f68 < g_hud_bar_threshold_l08[0]) {
                     part_spawn_ring(moby, g_collision_hit_l08.point.f, g_mining_hit_ring_param_a,
                         g_mining_vehicle_dust_param_a, g_mining_vehicle_dust_param_b, g_mining_vehicle_dust_param_c,
                         g_mining_vehicle_dust_param_c, g_mining_hit_vec_y, g_mining_hit_vec_z);
                     if (!math_random_int_below(11)) {
-                        g_camera_l08.shake[0].amplitude = (1.0f - vars->power) * 0.05f;
+                        g_camera_l08.shake[0].amplitude = (1.0f - p->power) * 0.05f;
                         g_camera_l08.shake[0].frames = 15;
                         g_camera_l08.shake[0].frames_max = 0;
                     }
@@ -570,19 +567,19 @@ void mining_vehicle_update_us2(Moby *moby)
                         g_mining_hit_float_d, g_mining_hit_float_e, g_mining_hit_float_c,
                         g_mining_hit_float_c, g_mining_hit_float_f, g_mining_hit_float_g);
                 }
-                if (vars->fx1b4 != -1 && EFFECT_LIVE(vars->fx1b4))
-                    snd_stop_voice(vars->fx1b4);
-                vars->fx1b4 = -1;
-            } else if (vars->fx1a8 == 2) {
-                if (vars->fx1a4 != -1 && EFFECT_LIVE(vars->fx1a4))
-                    snd_stop_voice(vars->fx1a4);
-                vars->fx1a4 = -1;
-                if (vars->fx1ac == 0)
+                if (p->fx1b4 != -1 && EFFECT_LIVE(p->fx1b4))
+                    snd_stop_voice(p->fx1b4);
+                p->fx1b4 = -1;
+            } else if (p->fx1a8 == 2) {
+                if (p->fx1a4 != -1 && EFFECT_LIVE(p->fx1a4))
+                    snd_stop_voice(p->fx1a4);
+                p->fx1a4 = -1;
+                if (p->fx1ac == 0)
                     snd_play_from_class_bank(4, 0, moby, 0x85c);
-                vars->fx1a8 = 0;
-                vars->fx1ac = 15;
-            } else if (!EFFECT_LIVE(vars->fx1b4)) {
-                vars->fx1b4 = snd_play_from_class_bank(9, 4, moby, 0x85c);
+                p->fx1a8 = 0;
+                p->fx1ac = 15;
+            } else if (!EFFECT_LIVE(p->fx1b4)) {
+                p->fx1b4 = snd_play_from_class_bank(9, 4, moby, 0x85c);
             }
             part_spawn_ring(moby, g_collision_hit_l08.point.f, g_mining_vehicle_ring_color,
                 g_mining_vehicle_ring_param_a, g_mining_vehicle_ring_param_b, g_mining_vehicle_ring_param_c,
@@ -600,18 +597,18 @@ void mining_vehicle_update_us2(Moby *moby)
                 reach = g_mining_vehicle_reach_c;
                 break;
             }
-            make_hit_descriptor(basis[2], moby, 0x10000, vars, reach);
+            make_hit_descriptor(basis[2], moby, 0x10000, p, reach);
         }
         coll_process_hit(basis[0], 0, moby, basis[2], g_mining_vehicle_hit_radius_a);
-        if (FastVecLength(vars) > g_mining_vehicle_speed_limit * PER_SEC(1)) {
+        if (FastVecLength(p) > g_mining_vehicle_speed_limit * PER_SEC(1)) {
             moby_transform_joint_to_world(moby, 1, scratch);
             coll_process_hit(scratch, 0, moby, basis[2], g_mining_vehicle_hit_radius_b);
         }
         if (!fresh && g_hero.ship_moby == moby && (g_pad_state.pressed & PAD_TRIANGLE)) {
             vehicle_end_ride_us2(moby);
             moby->state = 1;
-            if (!EFFECT_LIVE(vars->fx1b4))
-                vars->fx1b4 = snd_play_from_class_bank(9, 4, moby, 0x85c);
+            if (!EFFECT_LIVE(p->fx1b4))
+                p->fx1b4 = snd_play_from_class_bank(9, 4, moby, 0x85c);
         }
         break;
     case 2:
@@ -621,73 +618,73 @@ void mining_vehicle_update_us2(Moby *moby)
     case 5:
         vehicle_end_ride_us2(moby);
         moby_transform_joint_to_world(moby, 0, forward);
-        SpawnExplosionEffects(moby, vars, forward, 0.0f, 0.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f,
+        SpawnExplosionEffects(moby, p, forward, 0.0f, 0.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f,
                       1, 1, -1, 0, 0x810001);
-        qcopy(moby->position, vars->home);
+        qcopy(moby->position, p->home);
         moby->state = 0;
         break;
     }
-    vars->last_z = moby->position[2];
+    p->last_z = moby->position[2];
     {
-        float step = vars->power * DEG_PER_SEC(1);
-        vars->bob_phase = FastAddRotations(vars->bob_phase, g_mining_vehicle_bob_speed * step);
+        float step = p->power * DEG_PER_SEC(1);
+        p->bob_phase = FastAddRotations(p->bob_phase, g_mining_vehicle_bob_speed * step);
     }
-    vars->bob_offset = FastSin(vars->bob_phase) * g_mining_vehicle_bob_amplitude * vars->power;
-    moby->position[2] += vars->bob_offset * vars->power;
+    p->bob_offset = FastSin(p->bob_phase) * g_mining_vehicle_bob_amplitude * p->power;
+    moby->position[2] += p->bob_offset * p->power;
     {
-        float k = vars->power * DEG_PER_SEC(1);
-        moby_wobble(moby, vars->sway, &vars->sway[1], g_mining_vehicle_sway_angle * DEG(1),
+        float k = p->power * DEG_PER_SEC(1);
+        moby_wobble(moby, p->sway, &p->sway[1], g_mining_vehicle_sway_angle * DEG(1),
                       g_mining_vehicle_sway_scale_x * k, g_mining_vehicle_sway_scale_y * k);
     }
-    moby->rot[2] = vars->yaw;
-    moby->rot[0] = FastAddRotations(moby->rot[0], vars->roll);
-    moby->rot[1] = FastAddRotations(moby->rot[1], vars->pitch);
+    moby->rot[2] = p->yaw;
+    moby->rot[0] = FastAddRotations(moby->rot[0], p->roll);
+    moby->rot[1] = FastAddRotations(moby->rot[1], p->pitch);
     if (moby->state == 3) {
         if (g_current_map_index == LEVEL_TABORA || g_current_map_index == LEVEL_GRELBIN) {
-            switch (vars->mode8a) {
+            switch (p->mode8a) {
             case 0:
-                if (vars->f68 < g_hud_l08_bar_threshold[0]) {
-                    vars->mode8a = 1;
-                    vars->timer88 = 0;
+                if (p->f68 < g_hud_bar_threshold_l08[0]) {
+                    p->mode8a = 1;
+                    p->timer88 = 0;
                 }
                 break;
             case 1:
-                vars->timer88++;
-                if (vars->timer88 > g_mining_vehicle_timer_max)
-                    vars->timer88 = g_mining_vehicle_timer_max;
-                if (vars->f68 > g_hud_l08_bar_threshold[0])
-                    vars->mode8a = 3;
-                else if (vars->timer88 >= g_mining_vehicle_timer_max)
-                    vars->mode8a = 2;
+                p->timer88++;
+                if (p->timer88 > g_mining_vehicle_timer_max)
+                    p->timer88 = g_mining_vehicle_timer_max;
+                if (p->f68 > g_hud_bar_threshold_l08[0])
+                    p->mode8a = 3;
+                else if (p->timer88 >= g_mining_vehicle_timer_max)
+                    p->mode8a = 2;
                 break;
             case 2:
-                if (vars->f68 > g_hud_l08_bar_threshold[0])
-                    vars->mode8a = 3;
+                if (p->f68 > g_hud_bar_threshold_l08[0])
+                    p->mode8a = 3;
                 break;
             case 3:
-                FastDecTimer(&vars->timer88);
-                if (vars->f68 < g_hud_l08_bar_threshold[0])
-                    vars->mode8a = 1;
-                else if (vars->timer88 == 0)
-                    vars->mode8a = 0;
+                FastDecTimer(&p->timer88);
+                if (p->f68 < g_hud_bar_threshold_l08[0])
+                    p->mode8a = 1;
+                else if (p->timer88 == 0)
+                    p->mode8a = 0;
                 break;
             }
-            if (vars->mode8a && vars->f6c) {
-                u8 *other = ((u8 **)vars->f6c->pvars);
+            if (p->mode8a && p->f6c) {
+                u8 *other = ((u8 **)p->f6c->pvars);
                 float num = IntToFloat(*(s32 *)(other + 4));
-                vars->f8c =
+                p->f8c =
                     FloatToInt(g_mining_vehicle_time_scale * num / (IntToFloat(*(s32 *)other) * 60.0f));
             } else {
-                vars->f8c = 0x200;
+                p->f8c = 0x200;
             }
-            if (vars->f6c) {
-                if (!vars->f74)
-                    vars->f74 = part_spawn_attached_effect(moby, vars->f6c->position);
+            if (p->f6c) {
+                if (!p->f74)
+                    p->f74 = part_spawn_attached_effect(moby, p->f6c->position);
                 else
-                    moby_store_position_in_pvars(vars->f74, vars->f6c->position);
-            } else if (vars->f74) {
-                DeleteMoby(vars->f74);
-                vars->f74 = 0;
+                    moby_store_position_in_pvars(p->f74, p->f6c->position);
+            } else if (p->f74) {
+                DeleteMoby(p->f74);
+                p->f74 = 0;
             }
         }
         vec_scale_to_length(forward, moby->rot_rows, -0.5f);
@@ -704,24 +701,24 @@ void mining_vehicle_update_us2(Moby *moby)
         moby_update_ground_check(moby);
         moby->shadow_range = 60;
     }
-    if (vars->sound != -1)
-        moby_set_group_flags(vars->sound, -1, 0, 0);
-    if (vars->throttle != 0.0f) {
-        if (!EFFECT_LIVE(vars->fx1a4)) {
-            vars->fx1a4 = snd_play_from_class_bank(0, 4, moby, 0x85c);
-            part_fill_effect_record(moby, vars->fx1a4, 0, vars->trail, g_mining_trail_param_a, g_mining_trail_param_b);
+    if (p->sound != -1)
+        moby_set_group_flags(p->sound, -1, 0, 0);
+    if (p->throttle != 0.0f) {
+        if (!EFFECT_LIVE(p->fx1a4)) {
+            p->fx1a4 = snd_play_from_class_bank(0, 4, moby, 0x85c);
+            part_fill_effect_record(moby, p->fx1a4, 0, p->trail, g_mining_trail_param_a, g_mining_trail_param_b);
         } else {
-            FastVecSub(forward, moby->position, vars->trail);
+            FastVecSub(forward, moby->position, p->trail);
             forward[2] = 0.0f;
-            snd_fade_looping_by_distance(moby, vars->trail, g_mining_vehicle_trail_fade_near, g_mining_vehicle_trail_fade_far, FastVecLength(forward));
-            if (vars->fx1b4 != -1 && EFFECT_LIVE(vars->fx1b4))
-                snd_stop_voice(vars->fx1b4);
-            vars->fx1b4 = -1;
+            snd_fade_looping_by_distance(moby, p->trail, g_mining_vehicle_trail_fade_near, g_mining_vehicle_trail_fade_far, FastVecLength(forward));
+            if (p->fx1b4 != -1 && EFFECT_LIVE(p->fx1b4))
+                snd_stop_voice(p->fx1b4);
+            p->fx1b4 = -1;
         }
-    } else if (vars->fx1a8 != 2) {
-        if (vars->fx1a4 != -1 && EFFECT_LIVE(vars->fx1a4))
-            snd_stop_voice(vars->fx1a4);
-        vars->fx1a4 = -1;
+    } else if (p->fx1a8 != 2) {
+        if (p->fx1a4 != -1 && EFFECT_LIVE(p->fx1a4))
+            snd_stop_voice(p->fx1a4);
+        p->fx1a4 = -1;
     }
-    fast_dec_word_timer(&vars->fx1ac);
+    fast_dec_word_timer(&p->fx1ac);
 }

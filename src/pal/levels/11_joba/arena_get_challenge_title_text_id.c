@@ -76,9 +76,9 @@ extern Moby *g_moby_pool_start_l11;
 
 /* maps the class index to its measured identifier */
 /* Maps a challenge index (0 to 12) to the text id of its title (PAL copy of arena_get_challenge_title_text_id). */
-s32 arena_get_challenge_title_text_id_pal(s32 class_index) {
+s32 arena_get_challenge_title_text_id_pal(s32 index) {
 
-    switch (class_index) {
+    switch (index) {
     case 0:
         return 0xe8b;
     case 1:

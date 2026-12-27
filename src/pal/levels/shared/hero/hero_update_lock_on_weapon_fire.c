@@ -11,10 +11,8 @@
 #include "game/moby.h"
 #include "game/hero.h"
 #include "game/math.h"
+#include "game/particles.h"
 #include "globals/part_tex_by_type.h"
-
-extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
-    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 
 typedef struct {
     char pad0[0x46];
@@ -32,42 +30,41 @@ typedef struct {
     int colour;
     char pad4[0xc0 - 0x7c];
     float mat[16];
-} Obj2318;
+} HeroLockOnObject;
 
 extern unsigned char g_inventory_have_flags[] __attribute__((sda));
-extern Obj2318 *g_target_list_l00[];
-extern void *clank_zapper_spawn(void *, int, void *, int);
+extern HeroLockOnObject *g_target_list_l00[];
 extern PartTexByType g_particle_texture_table_l00;
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 
 /* Lets the hero lock onto a close enemy and fire the current weapon at it, with a burst of sparks. Counts down the weapon ammo and reloads when empty. */
 void hero_update_lock_on_weapon_fire_pal(void) {
-    float v[4] __attribute__((aligned(16)));
-    float a[4] __attribute__((aligned(16)));
-    float b[4] __attribute__((aligned(16)));
-    float c[4] __attribute__((aligned(16)));
-    float d[4] __attribute__((aligned(16)));
+    float scratch_vec[4] __attribute__((aligned(16)));
+    float spark_a[4] __attribute__((aligned(16)));
+    float spark_b[4] __attribute__((aligned(16)));
+    float offset_a[4] __attribute__((aligned(16)));
+    float offset_b[4] __attribute__((aligned(16)));
     float angle;
     int i;
     int j;
-    int k;
+    int object_index;
     Particle *effect;
     WeaponRow *record;
 
     if (g_hero.beam_hit && !g_hero.vehicle_mode && (g_inventory_have_flags[1] || g_inventory_have_flags[0x41])) {
         if ((hero_slot_item_id(3) == ITEM_THRUSTER_PACK || hero_slot_item_id(3) == ITEM_HELI_PACK) && !g_hero.pack_disabled) {
             if (fast_dec_word_timer(&g_hero.beam_timer)) {
-                Obj2318 *object;
-                for (k = 0; (object = g_target_list_l00[k]) != 0; k++) {
+                HeroLockOnObject *object;
+                for (object_index = 0; (object = g_target_list_l00[object_index]) != 0; object_index++) {
                     if (object->type && object->type->kind == 5 && object && object->state != MOBY_FREE && object->state != MOBY_DELETED && moby_get_target_info(object)) {
-                        FastVecSub(v, object->pos, g_hero.motion.pos);
-                        if (!(16.0f < vec_length_xy(v))) g_hero.beam_target = object;
+                        FastVecSub(scratch_vec, object->pos, g_hero.motion.pos);
+                        if (!(16.0f < vec_length_xy(scratch_vec))) g_hero.beam_target = object;
                     }
                 }
-                if (g_hero.beam_target && (((Obj2318 *)g_hero.beam_target))->type->kind == 5 && (((Obj2318 *)g_hero.beam_target))->state != MOBY_FREE && (((Obj2318 *)g_hero.beam_target))->state != MOBY_DELETED
-                    && CollLine(g_hero.glow_pos[3], (((Obj2318 *)g_hero.beam_target))->pos, 0, (int)g_hero.moby, 0)) {
-                    FastVecSub(v, (((Obj2318 *)g_hero.beam_target))->pos, g_hero.motion.pos);
-                    if (vec_length_xy(v) < 16.0f) {
+                if (g_hero.beam_target && (((HeroLockOnObject *)g_hero.beam_target))->type->kind == 5 && (((HeroLockOnObject *)g_hero.beam_target))->state != MOBY_FREE && (((HeroLockOnObject *)g_hero.beam_target))->state != MOBY_DELETED
+                    && CollLine(g_hero.glow_pos[3], (((HeroLockOnObject *)g_hero.beam_target))->pos, 0, (int)g_hero.moby, 0)) {
+                    FastVecSub(scratch_vec, (((HeroLockOnObject *)g_hero.beam_target))->pos, g_hero.motion.pos);
+                    if (vec_length_xy(scratch_vec) < 16.0f) {
                         record = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
                         if (record->unk_58 > 0) {
                             if (record->level) clank_zapper_spawn(g_hero.glow_pos[3], (int)g_hero.moby, g_hero.beam_target, 1);
@@ -82,49 +79,49 @@ void hero_update_lock_on_weapon_fire_pal(void) {
                     }
                 }
             } else {
-                angle = FastDiffRots(fast_arc_tan((((Obj2318 *)g_hero.beam_target))->pos[0] - g_hero.motion.pos[0], (((Obj2318 *)g_hero.beam_target))->pos[1] - g_hero.motion.pos[1]), g_hero.motion.rot[2]);
+                angle = FastDiffRots(fast_arc_tan((((HeroLockOnObject *)g_hero.beam_target))->pos[0] - g_hero.motion.pos[0], (((HeroLockOnObject *)g_hero.beam_target))->pos[1] - g_hero.motion.pos[1]), g_hero.motion.rot[2]);
                 if (angle > DEG(80) && g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].level) {
                     Moby *weapon = g_hero.items[3].moby2;
                     weapon->glow_color = 0x800000ff;
                     weapon->flags |= 0x10;
-                    qcopy(v, g_hero.glow_pos[3]);
-                    moby_transform_joint_to_world(weapon, 6, a);
-                    moby_transform_joint_to_world(weapon, 7, b);
-                    *(VecQuad *)c = 0;
-                    *(VecQuad *)d = 0;
-                    c[0] = -0.025f; c[1] = 0.01f; c[2] = 0.04f;
-                    d[0] = -0.025f; d[1] = -0.01f; d[2] = 0.04f;
-                    matrix_mul_vec3(c, c, weapon->rot_rows[0]);
-                    FastVecAdd(a, a, c);
-                    matrix_mul_vec3(d, d, weapon->rot_rows[0]);
-                    FastVecAdd(b, b, d);
+                    qcopy(scratch_vec, g_hero.glow_pos[3]);
+                    moby_transform_joint_to_world(weapon, 6, spark_a);
+                    moby_transform_joint_to_world(weapon, 7, spark_b);
+                    *(VecQuad *)offset_a = 0;
+                    *(VecQuad *)offset_b = 0;
+                    offset_a[0] = -0.025f; offset_a[1] = 0.01f; offset_a[2] = 0.04f;
+                    offset_b[0] = -0.025f; offset_b[1] = -0.01f; offset_b[2] = 0.04f;
+                    matrix_mul_vec3(offset_a, offset_a, weapon->rot_rows[0]);
+                    FastVecAdd(spark_a, spark_a, offset_a);
+                    matrix_mul_vec3(offset_b, offset_b, weapon->rot_rows[0]);
+                    FastVecAdd(spark_b, spark_b, offset_b);
                     for (i = 0; i < 30; i++) {
-                        a[0] += math_random_signed_float_range(0.0f, 0.004f);
-                        a[1] += math_random_signed_float_range(0.0f, 0.004f);
-                        a[2] += math_random_signed_float_range(0.0f, 0.004f);
-                        b[0] += math_random_signed_float_range(0.0f, 0.004f);
-                        b[1] += math_random_signed_float_range(0.0f, 0.004f);
-                        b[2] += math_random_signed_float_range(0.0f, 0.004f);
-                        effect = part_spawn_cloud(a, &g_zero_vector_l00, 2, 127, 0x2020ff, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 25200.0f, 500.0f, 1.0f, 0.0f, 0.0f);
+                        spark_a[0] += math_random_signed_float_range(0.0f, 0.004f);
+                        spark_a[1] += math_random_signed_float_range(0.0f, 0.004f);
+                        spark_a[2] += math_random_signed_float_range(0.0f, 0.004f);
+                        spark_b[0] += math_random_signed_float_range(0.0f, 0.004f);
+                        spark_b[1] += math_random_signed_float_range(0.0f, 0.004f);
+                        spark_b[2] += math_random_signed_float_range(0.0f, 0.004f);
+                        effect = part_spawn_cloud(spark_a, &g_zero_vector_l00, 2, 127, 0x2020ff, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 25200.0f, 500.0f, 1.0f, 0.0f, 0.0f);
                         if (effect) effect->texture = *g_particle_texture_table_l00.owner;
-                        effect = part_spawn_cloud(b, &g_zero_vector_l00, 2, 127, 0x2020ff, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 25200.0f, 500.0f, 1.0f, 0.0f, 0.0f);
+                        effect = part_spawn_cloud(spark_b, &g_zero_vector_l00, 2, 127, 0x2020ff, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 25200.0f, 500.0f, 1.0f, 0.0f, 0.0f);
                         if (effect) effect->texture = *g_particle_texture_table_l00.owner;
                     }
                 }
-                qcopy(v, g_hero.glow_pos[3]);
+                qcopy(scratch_vec, g_hero.glow_pos[3]);
                 if (angle < DEG(80)) {
                     for (j = 0; j < 20; j++) {
-                        a[0] = v[0] + math_random_signed_float_range(0.0f, 0.04f);
-                        a[1] = v[1] + math_random_signed_float_range(0.0f, 0.04f);
-                        a[2] = v[2] + math_random_signed_float_range(0.0f, 0.04f);
+                        spark_a[0] = scratch_vec[0] + math_random_signed_float_range(0.0f, 0.04f);
+                        spark_a[1] = scratch_vec[1] + math_random_signed_float_range(0.0f, 0.04f);
+                        spark_a[2] = scratch_vec[2] + math_random_signed_float_range(0.0f, 0.04f);
                         record = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
                         /* Identical arms: retail still reads this flag into $v0 and the next call clobbers it, the
                            dead load jump2's cross-jump leaves. One arm is 36 bytes short of retail. */
                         if (record->level) {
-                            effect = part_spawn_cloud(a, &g_zero_vector_l00, 2, 127, 0x20ff20, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 31500.002f, 500.0f, 1.0f, 0.0f, 0.0f);
+                            effect = part_spawn_cloud(spark_a, &g_zero_vector_l00, 2, 127, 0x20ff20, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 31500.002f, 500.0f, 1.0f, 0.0f, 0.0f);
                             if (effect) effect->texture = *g_particle_texture_table_l00.owner;
                         } else {
-                            effect = part_spawn_cloud(a, &g_zero_vector_l00, 2, 127, 0x20ff20, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 31500.002f, 500.0f, 1.0f, 0.0f, 0.0f);
+                            effect = part_spawn_cloud(spark_a, &g_zero_vector_l00, 2, 127, 0x20ff20, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 31500.002f, 500.0f, 1.0f, 0.0f, 0.0f);
                             if (effect) effect->texture = *g_particle_texture_table_l00.owner;
                         }
                     }

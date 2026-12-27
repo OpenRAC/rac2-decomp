@@ -12,8 +12,6 @@
    where the 0xFA0 update's float goes from 0.061086535f to 0.07330384f (x 6/5) and the
    mode 7 timer test from 0x424 to 0x373 (x 5/6). */
 
-
-
 extern ScenePlaybackState g_scene_playback_state_l03;
 extern s32 g_current_map_index __attribute__((sda));
 extern f32 g_object_scale SDATA(D_L03_001A9420);
@@ -28,7 +26,7 @@ void level_update_objects_pal(void)
 {
     Moby *object;
     s32 i;
-    VecQuad copy_a, copy_b;
+    VecQuad a, b;
 
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l03.count; i++) {
@@ -47,8 +45,8 @@ void level_update_objects_pal(void)
     if (g_current_map_index != LEVEL_ENDAKO)
         return;
     if ((u32)g_scene_playback_state_l03.selected < 3) {
-        u8 *object2 = (u8 *)g_scene_playback_state_l03.objects[1];
-        *(f32 *)(object2 + 0x2C) = *(f32 *)(*(u8 **)(object2 + 0x24) + 0x24) * g_object_scale;
+        Moby *main_object = g_scene_playback_state_l03.objects[1];
+        main_object->scale = main_object->pclass->scale * g_object_scale;
     }
     if ((u32)g_scene_playback_state_l03.selected == 6)
         emit_scaled_object_particles_pal((u8 *)g_scene_playback_state_l03.objects[1]);
@@ -56,19 +54,19 @@ void level_update_objects_pal(void)
         emit_scaled_object_particles_pal((u8 *)g_scene_playback_state_l03.objects[3]);
     if ((u32)g_scene_playback_state_l03.selected == 7 && g_scene_playback_state_l03.frame == 0x373) {
         u8 *target;
-        s32 row, col, k_row;
+        s32 row, col, k;
 
         g_object_timer = g_scene_playback_state_l03.frame;
-        target = (u8 *)g_scene_playback_state_l03.objects[2];
+        target = g_scene_playback_state_l03.objects[2];
         for (row = 0; row < 4; row++)
             for (col = 0; col < 3; col++)
                 moby_transform_joint_to_world(target, row * 3 + col, &g_joint_world_matrices[row][col]);
-        for (k_row = 0; k_row < 4; k_row++) {
+        for (k = 0; k < 4; k++) {
             VecQuad (*rows)[3] = g_joint_world_matrices;
-            qcopy(&copy_a, rows[k_row]);
-            qcopy(&copy_b, &rows[k_row][1]);
-            qcopy(&copy_a, rows[k_row]);
-            qcopy(&copy_b, &rows[k_row][2]);
+            qcopy(&a, rows[k]);
+            qcopy(&b, &rows[k][1]);
+            qcopy(&a, rows[k]);
+            qcopy(&b, &rows[k][2]);
         }
     }
 }

@@ -43,8 +43,8 @@ void mutant_firefly_init(Moby *moby)
         radius_value = record->radius;
     }
     if (radius_value > 0.0f) vars->update_distance = FloatToInt(radius_value + 2.0f);
-    if (vars->shape_index != -1) path_l01_compute_segment_lengths(g_paths_l01[vars->shape_index]);
-    if (vars->chase_path != -1) path_l01_compute_segment_lengths(g_paths_l01[vars->chase_path]);
+    if (vars->shape_index != -1) path_compute_segment_lengths_l01(g_paths_l01[vars->shape_index]);
+    if (vars->chase_path != -1) path_compute_segment_lengths_l01(g_paths_l01[vars->chase_path]);
     vars->blocks.reaction = ((char *)&vars->reaction.fade.timer);
     vars->reaction.state = 9;
     vars->reaction.radius = 0.3f;

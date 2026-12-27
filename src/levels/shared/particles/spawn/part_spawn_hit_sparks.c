@@ -15,18 +15,18 @@
 
 extern CameraSystem g_camera_l00;
 extern int g_spherical_world_l00 MACRO_ADDR; /* set on a round world (assumed) */
-extern float g_hit_l00_sparks_size_min __attribute__((sda));
-extern float g_hit_l00_sparks_size_max __attribute__((sda));
-extern float g_hit_l00_sparks_speed_min __attribute__((sda)); /* speeds are in units a second */
-extern float g_hit_l00_sparks_speed_max __attribute__((sda));
-extern float g_hit_l00_sparks_velocity_z_min __attribute__((sda));
-extern float g_hit_l00_sparks_velocity_z_max __attribute__((sda));
-extern float g_hit_l00_sparks_gravity __attribute__((sda));
+extern float g_hit_sparks_size_min_l00 __attribute__((sda));
+extern float g_hit_sparks_size_max_l00 __attribute__((sda));
+extern float g_hit_sparks_speed_min_l00 __attribute__((sda)); /* speeds are in units a second */
+extern float g_hit_sparks_speed_max_l00 __attribute__((sda));
+extern float g_hit_sparks_velocity_z_min_l00 __attribute__((sda));
+extern float g_hit_sparks_velocity_z_max_l00 __attribute__((sda));
+extern float g_hit_sparks_gravity_l00 __attribute__((sda));
 extern Particle *part_spawn_ground_effect(void *position, int life, float end_size, float start_size, unsigned int color, int turn, int spin_speed, void *velocity, float gravity, int carry);
 
 /* Throws count pairs of sparks up and towards the camera, a coloured one and a smaller white one that spins the other
    way. The colour depends on the weapon and the mode. The caller's position moves a little with each pair. */
-void part_l00_spawn_hit_sparks(float *position, int count, int mode)
+void part_spawn_hit_sparks_l00(float *position, int count, int mode)
 {
     float velocity[4] __attribute__((aligned(16)));
     float unused_copy[4] __attribute__((aligned(16)));
@@ -56,7 +56,7 @@ void part_l00_spawn_hit_sparks(float *position, int count, int mode)
         return;
     }
     do {
-        size = math_random_float_range(g_hit_l00_sparks_size_min, g_hit_l00_sparks_size_max);
+        size = math_random_float_range(g_hit_sparks_size_min_l00, g_hit_sparks_size_max_l00);
         side = math_random_int_below(2);
         if (side == 0) {
             side--;
@@ -64,9 +64,9 @@ void part_l00_spawn_hit_sparks(float *position, int count, int mode)
         angle = math_random_float_range(-ANGLE_60, ANGLE_60);
         math_apply_axis_rotation_to_quat(velocity, to_camera, axis, angle);
         vec_scale_to_length(velocity, velocity,
-                            math_random_float_range(g_hit_l00_sparks_speed_min, g_hit_l00_sparks_speed_max)
+                            math_random_float_range(g_hit_sparks_speed_min_l00, g_hit_sparks_speed_max_l00)
                                 * 0.016666668f /* 1 / 60 */);
-        velocity[2] = math_random_float_range(g_hit_l00_sparks_velocity_z_min, g_hit_l00_sparks_velocity_z_max)
+        velocity[2] = math_random_float_range(g_hit_sparks_velocity_z_min_l00, g_hit_sparks_velocity_z_max_l00)
                       * 0.016666668f;
         /* BUG: the position is saved, but the sparks and the next pair use the moved one. */
         qcopy(unused_copy, position);
@@ -79,11 +79,11 @@ void part_l00_spawn_hit_sparks(float *position, int count, int mode)
         } else {
             color = 0x202080;
         }
-        particle = part_spawn_ground_effect(position, SPARK_LIFE, size * 0.1f, size, color | SPARK_ALPHA, 0, side, velocity, g_hit_l00_sparks_gravity, 1);
+        particle = part_spawn_ground_effect(position, SPARK_LIFE, size * 0.1f, size, color | SPARK_ALPHA, 0, side, velocity, g_hit_sparks_gravity_l00, 1);
         if (particle) {
             particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }
-        particle = part_spawn_ground_effect(position, SPARK_LIFE, size * 0.07f, size * 0.7f, WHITE, 1, -side, velocity, g_hit_l00_sparks_gravity, 1);
+        particle = part_spawn_ground_effect(position, SPARK_LIFE, size * 0.07f, size * 0.7f, WHITE, 1, -side, velocity, g_hit_sparks_gravity_l00, 1);
         if (particle) {
             particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }

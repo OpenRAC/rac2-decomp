@@ -6,7 +6,10 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/moby.h"
-
+#include "game/particles.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/vehicles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartDrawVars {
@@ -25,18 +28,17 @@ typedef struct PartDrawVars {
 
 extern int g_meter_vtable_a __attribute__((sda));
 extern int g_meter_vtable_b __attribute__((sda));
-extern void F7242f0a4_FUN_00335AE0(void *);
 
 /* Sets up an object with the first shared table of actions. */
 void object_init_action_table_a(void *object) {
     *(void **)object = &g_meter_vtable_a;
-    F7242f0a4_FUN_00335AE0(object);
+    object_destroy_with_type(object);
 }
 
 /* Sets up an object with the second shared table of actions. */
 void object_init_action_table_b(void *object) {
     *(void **)object = &g_meter_vtable_b;
-    F7242f0a4_FUN_00335AE0(object);
+    object_destroy_with_type(object);
 }
 
 extern float g_menu_alpha_scale_l00 __attribute__((sda));
@@ -56,8 +58,6 @@ void sprite_draw(UiSprite *object)
                  second[0], second[1] * g_menu_alpha_scale_l00, *object->frame);
 }
 
-extern void gfx_draw_shockwave_ring(void *);
-extern void part_draw_spinning_billboard_pair(float, void *, void *, int);
 extern float g_ring_effect_draw_limit __attribute__((sda));
 /* Draws the ring effect while it is small and draws its trail while it is active. */
 void part_draw_ring_effect_and_trail(Moby *owner)
@@ -74,7 +74,6 @@ void part_draw_ring_effect_and_trail(Moby *owner)
 extern int g_level_frame_count;
 extern Moby *g_moby_list_head;
 extern float g_pickup_attract_radius __attribute__((sda));
-extern int pickup_start_fly_if_idle(void *, void *);
 
 /* Pushes nearby objects of one kind away from this object while the effect is on. */
 void moby_push_nearby_away(Moby *object)
@@ -98,14 +97,11 @@ void moby_push_nearby_away(Moby *object)
 
 extern float g_stick_length;
 /* The retail reaches 0x1B284C twice: through lui/lwc1 (g_stick_length) and through
-   $gp+0x385C (ref_L00_0032FEA8_00).  The compiler picks one form per symbol. */
+   $gp+0x385C (g_stick_length_sda).  The compiler picks one form per symbol. */
 extern float g_stick_length_sda __attribute__((sda));
 extern int g_vehicle_steer_active_flag;
 extern float g_vehicle_steer_damping;
 extern float g_vehicle_max_speed __attribute__((sda));
-extern void BuildObjectBasisVectors(void *);
-extern void SweepMobyArcProbe(void *);
-extern void vehicle_settle_on_ground(void *);
 
 /* Speeds up or slows down the vehicle and moves it forward by that speed. It then updates its corners, ground probes and ground contact. */
 void vehicle_update_speed_and_move(Moby *object)
@@ -147,7 +143,7 @@ extern float g_screen_element_scale_y_sda __attribute__((sda));
 
 /* snd_play_on_threshold_crossing reaches four of its globals through $gp, so it belongs in this unit.
    The float at the same address is reached twice under two names: once through $gp
-   (ref_L00_00331718_03) and once through lui/lwc1 (ref_L00_00331718_04).
+   (g_threshold_sound_previous_value_sda) and once through lui/lwc1 (g_threshold_sound_previous_value).
 
    It needs the unit ASSEMBLED with -Wa,-G32: the retail reaches the base of its two
    32-byte tables through $gp (addiu $a0,$gp,0x1940), and the assembler's relaxation of
@@ -163,7 +159,6 @@ extern int g_threshold_sound_ids[8] __attribute__((sda));
 extern float g_threshold_sound_levels[8] __attribute__((sda));
 extern float g_threshold_sound_previous_value_sda __attribute__((sda));
 extern float g_threshold_sound_previous_value;
-
 
 /* Plays a sound whenever a tracked value crosses one of eight set levels. */
 void snd_play_on_threshold_crossing(void)

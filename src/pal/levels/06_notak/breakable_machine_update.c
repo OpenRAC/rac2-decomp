@@ -32,15 +32,15 @@ extern CameraSystem g_camera_l06 __attribute__((nosda));
    loads in place, and reorg skips the second ground load on the first test's failure edge. */
 /* Updates a Notak breakable machine: it takes damage until its health runs out, tips over with smoke and sparks, then falls and crashes (PAL: 50 Hz timings). */
 void breakable_machine_update_pal(Moby *moby) {
- float pos[4],vec[4];
+ float pos[4],vel[4];
  BreakableMachineVars *vars=moby->pvars;
  float damage,step;
  int i;
  switch(moby->state) {
  case 0:
  vars->info.max_health=6; vars->info.health=6; vars->is_broken=0;
- *(VecQuad *)vec=0; vec[0]=0.080000006f; vec[2]=math_random_float_range(6,9)*0.020000001f;
- vec_copy(pos, vec);
+ *(VecQuad *)vel=0; vel[0]=0.080000006f; vel[2]=math_random_float_range(6,9)*0.020000001f;
+ vec_copy(pos, vel);
  refresh_moby_spatial_bounds(moby);
  matrix_mul_vec3(vars->velocity,pos,moby->rot_rows);
  moby_set_state(moby,1,-1); break;
@@ -48,17 +48,17 @@ void breakable_machine_update_pal(Moby *moby) {
  damage=moby_update_aim_target_strength_pal(moby,moby_get_hit(moby,0x230000,0));
  if(damage>0) {
  vars->fade.color[0]=255; vars->fade.color[1]=128; vars->fade.color[2]=128;
- gfx_start_color_fade_pal(moby,(char *)vars+0x50);
+ gfx_start_color_fade_pal(moby,&vars->fade);
  vars->info.health-=damage;
  }
  if(vars->info.health<0) moby_set_state(moby,2,-1);
- gfx_update_color_fade_pal(moby,(char *)vars+0x50); ((unsigned char *)moby)[0xA8]=255; break;
+ gfx_update_color_fade_pal(moby,&vars->fade); ((unsigned char *)moby)[0xA8]=255; break;
  case 2:
  if(flag_set_first_pending(moby)) {
  SpawnExplosion_pal(moby->position,1,25,20,20,20,45,1,1,20,1,1,0,0);
  PlayMobySound(1,0,moby);
  }
- gfx_update_color_fade_pal(moby,(char *)vars+0x50);
+ gfx_update_color_fade_pal(moby,&vars->fade);
  vars->roll_speed+=PAL_ACCEL(DEG_PER_SEC(1));
  moby->rot[1]=FastAddRotations(moby->rot[1],vars->roll_speed);
  if(moby->rot[1]>0.62831855f && g_hero.state.current!=HERO_STATE_SURFACE_HURT) {
@@ -85,8 +85,8 @@ void breakable_machine_update_pal(Moby *moby) {
  g_camera_l06.shake[0].frames=50;
  g_camera_l06.shake[0].frames_max=0;
  moby->parts_left=0x8100;
- matrix_mul_vec3(vec,&g_breakable_local_point,moby->rot_rows);
- FastVecAdd(moby->position,moby->position,vec);
+ matrix_mul_vec3(vel,&g_breakable_local_point,moby->rot_rows);
+ FastVecAdd(moby->position,moby->position,vel);
  }
  coll_sweep_from_object(moby,moby->position,2.5f,4,1,0x4030000,0,1,0);
  FastVecAdd(moby->position,moby->position,vars->velocity);

@@ -5,8 +5,13 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "globals/burst_palette_a.h"
+#include "structs/moby.h"
 
-typedef struct { float f[4]; } BurstVector __attribute__((aligned(16)));
+#define PALETTE_COUNT 6
+typedef struct {
+    float f[4];
+} BurstVector __attribute__((aligned(16)));
+
 typedef struct {
     float offset[4];
     unsigned char colors[16];
@@ -23,46 +28,49 @@ extern char *part_spawn_shockwave_ring_pal(char *, char *, char *, float, int,
                           unsigned char, unsigned char, unsigned char, unsigned char);
 
 /* Spawns a burst of firework sparks and, when there is a parent, two glows, then an optional flash (PAL). */
-void part_l00_spawn_explosion_burst_pal(char *parent, char *position, float scale, float flash)
+void part_spawn_explosion_burst_l00_pal(Moby *parent, void *position, float scale, float flash_radius)
 {
     BurstVector zero;
-    BurstPaletteA first, second;
+    BurstPaletteA start_palette, end_palette;
     int rgb[3];
     int i;
-    float speed, size, glow;
+    float speed, size, ring_scale;
+
     vec_clear_128(&zero);
     for (i = 2; i >= 0; i--) {
         int firstColor, secondColor, life, fadeLife;
         speed = math_random_float_range(8.0f, 10.0f) * PAL_SPEED(PER_SEC(1));
         size = scale * 500000.0f;
-        first = g_burst_colors_a_l00[0];
-        second = g_burst_colors_b_l00[0];
-        firstColor = gfx_swap_packed_color_channels(first.colors[math_random_int_below(6)], 1);
-        secondColor = gfx_swap_packed_color_channels(second.colors[math_random_int_below(6)], 1);
+        start_palette = g_burst_colors_a_l00[0];
+        end_palette = g_burst_colors_b_l00[0];
+        firstColor = gfx_swap_packed_color_channels(start_palette.colors[math_random_int_below(6)], 1);
+        secondColor = gfx_swap_packed_color_channels(end_palette.colors[math_random_int_below(6)], 1);
         life = math_random_int_range(12, 17);
         fadeLife = math_random_int_range(21, 25);
         part_spawn_firework_spark(position, &zero, firstColor, secondColor,
                       size, life, fadeLife, 0, 0, speed * scale);
     }
     if (parent) {
-        rgb[0] = 127; rgb[1] = 64; rgb[2] = 0;
+        rgb[0] = 127;
+        rgb[1] = 64;
+        rgb[2] = 0;
         swap_color_channel_words(rgb, rgb + 1, rgb + 2, 1);
-        glow = scale * 4.0f;
-        part_spawn_shockwave_ring_pal(parent, position, (char *)&zero, glow, 17,
+        ring_scale = scale * 4.0f;
+        part_spawn_shockwave_ring_pal(parent, position, (char *)&zero, ring_scale, 17,
                       rgb[0], rgb[1],
                       rgb[2], 48);
         rgb[0] = 96; rgb[1] = 32; rgb[2] = 0;
         swap_color_channel_words(rgb, rgb + 1, rgb + 2, 1);
-        glow = scale * 3.0f;
-        part_spawn_shockwave_ring_pal(parent, position, (char *)&zero, glow, 24,
+        ring_scale = scale * 3.0f;
+        part_spawn_shockwave_ring_pal(parent, position, (char *)&zero, ring_scale, 24,
                       rgb[0], rgb[1],
                       rgb[2], 32);
     }
-    if (flash != 0.0f) {
-        if (flash > 0.0f) {
-            g_burst_flash_template[0].radius[1] = flash;
-            g_burst_flash_template[0].radius[2] = flash;
-            g_burst_flash_template[0].radius[0] = flash;
+    if (flash_radius != 0.0f) {
+        if (flash_radius > 0.0f) {
+            g_burst_flash_template[0].radius[1] = flash_radius;
+            g_burst_flash_template[0].radius[2] = flash_radius;
+            g_burst_flash_template[0].radius[0] = flash_radius;
         } else {
             g_burst_flash_template[0].radius[1] = 13.0f;
             g_burst_flash_template[0].radius[2] = 13.0f;

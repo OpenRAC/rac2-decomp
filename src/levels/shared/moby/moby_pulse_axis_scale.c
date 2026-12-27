@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/blast_effect.h"
 #include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/gs_packet.h"
@@ -18,22 +19,17 @@
 #include "structs/camera.h"
 #include "structs/world_quad.h"
 #include "structs/throw_target.h"
+#include "game/weapons.h"
 
 /* gfx_draw_flash_quad: a 16-byte vector with a quadword view, the 4-row basis the vertex
    transform reads (three axes and a position) and the 144-byte packet with a quad's vertices,
    colours and UVs. */
-typedef struct { Vec4 row[3]; Vec4 position; } Frame;
+typedef struct { Vec4 row[3]; Vec4 position; } ShapeFiftyQuadsFrame;
 extern Vec4 g_billboard_corners_l00[4];
 
 /* The 0x50-stride record table both walkers below scan; the retail reaches it through $gp in
    ordinary flow, which the assembler only selects from a bare symbol operand. */
-extern char *D_L00_001B2BB4_1 __attribute__((sda));
-
-extern void RenderTwoLayerEffectStrip(char *);
-
-extern void vaporizer_bolt_draw_beam_rings(char *);
-
-extern void vaporizer_bolt_draw_sparks(char *);
+extern BlastRecord *D_L00_001B2BB4_1 __attribute__((sda));
 
 typedef struct Node16 Node16;
 
@@ -197,12 +193,10 @@ void part_spawn_trail_record(Moby *owner, int value, char *direction, char *posi
     }
 }
 
-extern void blast_update_pool_records(char *rec);
-
 /* Updates every effect record that belongs to the given object and frees those whose timer has run out. */
-void effect_update_owner_records(char *owner_moby)
+void effect_update_owner_records(Moby *owner_moby)
 {
-    char *rec;
+    BlastRecord *rec;
     int i;
     int offset;
 
@@ -210,22 +204,20 @@ void effect_update_owner_records(char *owner_moby)
     i = 0;
     do {
         i--;
-        rec = (char *)(offset + (int)D_L00_001B2BB4_1);
-        if (*(int *)(rec + 0x30) == (int)owner_moby) {
-            if (fast_dec_word_timer(rec + 0x34) != 0 && *(int *)(rec + 0x38) == 0)
-                *(int *)(rec + 0x30) = 0;
+        rec = (BlastRecord *)(offset + (int)D_L00_001B2BB4_1);
+        if (rec->owner == owner_moby) {
+            if (fast_dec_word_timer(&rec->timer) != 0 && rec->piece_count == 0)
+                rec->owner = 0;
             blast_update_pool_records(rec);
         }
-        offset += 0x50;
+        offset += sizeof(BlastRecord);
     } while (i >= 0);
 }
 
-extern void part_respawn_owner_particles(char *rec);
-
 /* Goes through the effect records of the given object and draws each one. */
-void effect_draw_owner_records(char *owner_moby)
+void effect_draw_owner_records(Moby *owner_moby)
 {
-    char *rec;
+    BlastRecord *rec;
     int i;
     int offset;
 
@@ -233,63 +225,63 @@ void effect_draw_owner_records(char *owner_moby)
     i = 0;
     do {
         i--;
-        rec = (char *)(offset + (int)D_L00_001B2BB4_1);
-        if (*(int *)(rec + 0x30) == (int)owner_moby)
+        rec = (BlastRecord *)(offset + (int)D_L00_001B2BB4_1);
+        if (rec->owner == owner_moby)
             part_respawn_owner_particles(rec);
-        offset += 0x50;
+        offset += sizeof(BlastRecord);
     } while (i >= 0);
 }
 
-extern char *g_blast_l00_pool_2 __attribute__((sda));
+extern BlastPiece *g_blast_pool_2_l00 __attribute__((sda));
 
-extern void ref_L00_003F09A0_00(char *rec, float f1, int a1, int a2, int a3,
+extern void gfx_draw_aimed_sprite_any(float *rec, float f1, int a1, int a2, int a3,
                                 float f2, int a4, float f3);
 
 /* Finds all particles that belong to the given object and respawns them. */
-void part_respawn_owner_particles(char *owner_moby)
+void part_respawn_owner_particles(BlastRecord *owner)
 {
-    char *rec;
+    BlastPiece *rec;
     int i;
 
-    for (i = 0; i < 320; i++) {
-        rec = (char *)(i * 128 + (int)g_blast_l00_pool_2);
-        if (*(int *)(rec + 0x7C) == (int)owner_moby)
-            ref_L00_003F09A0_00(rec, *(float *)(rec + 0x48), *(int *)(rec + 0x68),
-                                *(int *)(rec + 0x60), 46, *(float *)(rec + 0x34),
-                                *(int *)(rec + 0x70), 0.25f);
+    for (i = 0; i < BLAST_PIECE_COUNT; i++) {
+        rec = (BlastPiece *)(i * sizeof(BlastPiece) + (int)g_blast_pool_2_l00);
+        if (rec->owner == owner)
+            gfx_draw_aimed_sprite_any(rec->position, rec->size, rec->color,
+                                rec->alpha, 46, rec->angle,
+                                rec->unk_70, 0.25f);
     }
 }
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 /* Sets a block of four quad corner vectors and packet fields to their starting values. */
-void gfx_init_quad_packet_block(char *entry)
+void gfx_init_quad_packet_block(WorldQuad *entry)
 {
-    *(long long *)(entry + 112) = 0LL;
-    *(int *)(entry + 0x50) = 0;
-    *(int *)(entry + 0x54) = 0;
-    *(float *)(entry + 0x58) = 1.0f;
-    *(int *)(entry + 0x5C) = 0;
-    *(int *)(entry + 0x60) = 0;
-    *(float *)(entry + 0x64) = 1.0f;
-    *(float *)(entry + 0x68) = 1.0f;
-    *(float *)(entry + 0x6C) = 1.0f;
-    *(float *)(entry + 8) = -1.0f;
-    *(float *)(entry + 0x18) = 1.0f;
-    *(float *)(entry + 0x28) = -1.0f;
-    *(float *)(entry + 0x38) = 1.0f;
-    *(float *)(entry + 4) = -1.0f;
-    *(float *)(entry + 0x24) = 1.0f;
-    *(float *)(entry + 0x34) = 1.0f;
-    *(int *)entry = 0;
-    *(int *)(entry + 0x10) = 0;
-    *(int *)(entry + 0x20) = 0;
-    *(int *)(entry + 0x30) = 0;
-    *(float *)(entry + 0xC) = 1.0f;
-    *(float *)(entry + 0x1C) = 1.0f;
-    *(float *)(entry + 0x2C) = 1.0f;
-    *(long long *)(entry + 128) = GS_TEX1_SMOOTH;
-    *(float *)(entry + 0x14) = -1.0f;
-    *(float *)(entry + 0x3C) = 1.0f;
+    entry->clamp = 0LL;
+    entry->uv[0][0] = 0.0f;
+    entry->uv[0][1] = 0.0f;
+    entry->uv[1][0] = 1.0f;
+    entry->uv[1][1] = 0.0f;
+    entry->uv[2][0] = 0.0f;
+    entry->uv[2][1] = 1.0f;
+    entry->uv[3][0] = 1.0f;
+    entry->uv[3][1] = 1.0f;
+    entry->corners[0][2] = -1.0f;
+    entry->corners[1][2] = 1.0f;
+    entry->corners[2][2] = -1.0f;
+    entry->corners[3][2] = 1.0f;
+    entry->corners[0][1] = -1.0f;
+    entry->corners[2][1] = 1.0f;
+    entry->corners[3][1] = 1.0f;
+    entry->corners[0][0] = 0.0f;
+    entry->corners[1][0] = 0.0f;
+    entry->corners[2][0] = 0.0f;
+    entry->corners[3][0] = 0.0f;
+    entry->corners[0][3] = 1.0f;
+    entry->corners[1][3] = 1.0f;
+    entry->corners[2][3] = 1.0f;
+    entry->tex1 = GS_TEX1_SMOOTH;
+    entry->corners[1][1] = -1.0f;
+    entry->corners[3][3] = 1.0f;
 }
 
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
@@ -302,9 +294,9 @@ void vec_scale_four_c(char *vectors, float scale)
     FastVecScale(vectors + 48, vectors + 48, scale);
 }
 
-extern void ref_L00_003F0B10_00(char *pkt);
+extern void gfx_reset_draw_packet_copy_any(char *pkt);
 
-extern void ref_L00_003F0B10_01(char *, float);
+extern void vec_scale_four_c_any(char *, float);
 
 /* The vector the aim helpers read, at 0x001B8C80; per level at its own copy. */
 
@@ -321,7 +313,7 @@ void gfx_draw_camera_facing_sprite_d(float *pos, int color_base, int alpha, char
     float offset[4];
     long long texture_key;
 
-    ref_L00_003F0B10_00(&packet);
+    gfx_reset_draw_packet_copy_any(&packet);
     texture_key = GetEffectTextureDescriptor(texture);
 
     packet.alpha = ((long long)flag_bits << 2) | 0x8000000040LL;
@@ -349,7 +341,7 @@ void gfx_draw_camera_facing_sprite_d(float *pos, int color_base, int alpha, char
     matrix[14] = pos[2] + offset[2];
     matrix[15] = 1.0f;
 
-    ref_L00_003F0B10_01(&packet, size);
+    vec_scale_four_c_any(&packet, size);
     draw_world_quad(&packet, matrix, 0);
 }
 
@@ -363,34 +355,34 @@ void lightning_burst_clear_active_flag(void)
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 /* Sets a block of four quad corner vectors and packet fields to their starting values. */
-void gfx_init_quad_packet_block_copy(char *entry)
+void gfx_init_quad_packet_block_copy(WorldQuad *entry)
 {
-    *(long long *)(entry + 112) = 0LL;
-    *(int *)(entry + 0x50) = 0;
-    *(int *)(entry + 0x54) = 0;
-    *(float *)(entry + 0x58) = 1.0f;
-    *(int *)(entry + 0x5C) = 0;
-    *(int *)(entry + 0x60) = 0;
-    *(float *)(entry + 0x64) = 1.0f;
-    *(float *)(entry + 0x68) = 1.0f;
-    *(float *)(entry + 0x6C) = 1.0f;
-    *(float *)(entry + 8) = -1.0f;
-    *(float *)(entry + 0x18) = 1.0f;
-    *(float *)(entry + 0x28) = -1.0f;
-    *(float *)(entry + 0x38) = 1.0f;
-    *(float *)(entry + 4) = -1.0f;
-    *(float *)(entry + 0x24) = 1.0f;
-    *(float *)(entry + 0x34) = 1.0f;
-    *(int *)entry = 0;
-    *(int *)(entry + 0x10) = 0;
-    *(int *)(entry + 0x20) = 0;
-    *(int *)(entry + 0x30) = 0;
-    *(float *)(entry + 0xC) = 1.0f;
-    *(float *)(entry + 0x1C) = 1.0f;
-    *(float *)(entry + 0x2C) = 1.0f;
-    *(long long *)(entry + 128) = GS_TEX1_SMOOTH;
-    *(float *)(entry + 0x14) = -1.0f;
-    *(float *)(entry + 0x3C) = 1.0f;
+    entry->clamp = 0LL;
+    entry->uv[0][0] = 0.0f;
+    entry->uv[0][1] = 0.0f;
+    entry->uv[1][0] = 1.0f;
+    entry->uv[1][1] = 0.0f;
+    entry->uv[2][0] = 0.0f;
+    entry->uv[2][1] = 1.0f;
+    entry->uv[3][0] = 1.0f;
+    entry->uv[3][1] = 1.0f;
+    entry->corners[0][2] = -1.0f;
+    entry->corners[1][2] = 1.0f;
+    entry->corners[2][2] = -1.0f;
+    entry->corners[3][2] = 1.0f;
+    entry->corners[0][1] = -1.0f;
+    entry->corners[2][1] = 1.0f;
+    entry->corners[3][1] = 1.0f;
+    entry->corners[0][0] = 0.0f;
+    entry->corners[1][0] = 0.0f;
+    entry->corners[2][0] = 0.0f;
+    entry->corners[3][0] = 0.0f;
+    entry->corners[0][3] = 1.0f;
+    entry->corners[1][3] = 1.0f;
+    entry->corners[2][3] = 1.0f;
+    entry->tex1 = GS_TEX1_SMOOTH;
+    entry->corners[1][1] = -1.0f;
+    entry->corners[3][3] = 1.0f;
 }
 
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
@@ -405,9 +397,9 @@ void vec_scale_four_copy(char *vectors, float scale)
 
 extern CameraSystem g_camera_l00;
 
-extern void ref_L00_003F1EB8_00(char *pkt);
+extern void gfx_reset_draw_packet_copy_any_2(char *pkt);
 
-extern void ref_L00_003F1EB8_01(char *, float);
+extern void vec_scale_four_copy_any(char *, float);
 
 /* Builds a 144-byte packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
 /* Draws a flat sprite at a position that turns to face the camera. */
@@ -420,7 +412,7 @@ void gfx_draw_camera_facing_sprite_copy(float *pos, int color_base, int alpha, c
     float offset[4];
     long long texture_key;
 
-    ref_L00_003F1EB8_00(&packet);
+    gfx_reset_draw_packet_copy_any_2(&packet);
     texture_key = GetEffectTextureDescriptor(texture);
 
     packet.alpha = ((long long)flag_bits << 2) | 0x8000000040LL;
@@ -448,7 +440,7 @@ void gfx_draw_camera_facing_sprite_copy(float *pos, int color_base, int alpha, c
     matrix[14] = pos[2] + offset[2];
     matrix[15] = 1.0f;
 
-    ref_L00_003F1EB8_01(&packet, size);
+    vec_scale_four_copy_any(&packet, size);
     draw_world_quad(&packet, matrix, 0);
 }
 
@@ -467,9 +459,6 @@ extern void set_shrub_color(char *, int, int, int);
 /* The binder both state paths hand the handler to: gfx_add_draw_callback_third in eleven of the twelve
    programs, but level 09 calls its sibling variant (gfx_queue_draw_callback, another task array), so
    the call carries a name without an address. */
-extern void ref_L00_003F3160_00(void *, void *);
-
-extern void gfx_draw_lit_group_points(char *);
 
 extern int g_tie_group_count __attribute__((sda));
 
@@ -488,7 +477,7 @@ extern unsigned char *g_tie_table_l00 __attribute__((sda));
    re-binds the handler. The two stores of the byte at +0x30 sit in the arms of the select: the
    record's word at +0x68 either supplies its low byte or the object gets 0xFF. */
 /* Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. */
-void color_l00_fade_update(Moby *moby)
+void color_fade_update_l00(Moby *moby)
 {
     ColorVars *vars = moby->pvars;
     int group;
@@ -534,7 +523,7 @@ void color_l00_fade_update(Moby *moby)
         if (vars->unk_40 == 0.0f && vars->unk_44 == 0.0f &&
             vars->unk_48 == 0.0f)
             vars->is_started = 1;
-        ref_L00_003F3160_00(gfx_draw_lit_group_points, moby);
+        gfx_register_overlay_draw_callback(gfx_draw_lit_group_points, moby);
         moby->state = 2;
         return;
     case 1:
@@ -568,14 +557,10 @@ void color_l00_fade_update(Moby *moby)
     case 2:
         if (vars->cuboid_index == -1 ||
             IsPointInCuboid(g_camera_l00.pos, vars->cuboid_index) != 0)
-            ref_L00_003F3160_00(gfx_draw_lit_group_points, moby);
+            gfx_register_overlay_draw_callback(gfx_draw_lit_group_points, moby);
         return;
     }
 }
-
-extern void ref_L00_003F37A0_00(void *p, char *obj);
-
-extern void shape_a_draw_fifty_quads(Moby *object);
 
 /* Starts a drawn shape object, setting its scale to one, and keeps its draw function running. */
 void shape_a_update(Moby *moby)
@@ -586,7 +571,7 @@ void shape_a_update(Moby *moby)
         moby->rot_rows[1][1] = 1.0f;
         moby->rot_rows[2][2] = 1.0f;
     }
-    ref_L00_003F37A0_00(shape_a_draw_fifty_quads, (char *)moby);
+    gfx_register_overlay_draw_callback(shape_a_draw_fifty_quads, (char *)moby);
 }
 
 extern Vec4 g_shape_a_face_vectors[];
@@ -605,7 +590,7 @@ void shape_a_draw_fifty_quads(Moby *object)
 {
     WorldQuad packet;
     struct {
-        Frame frame;
+        ShapeFiftyQuadsFrame frame;
         Vec4 facing, transformed;
     } scratch;
     int *state = object->pvars;
@@ -652,8 +637,6 @@ void shape_a_draw_fifty_quads(Moby *object)
     }
 }
 
-extern void shape_b_draw_fifty_quads(Moby *);
-
 /* Starts a second drawn shape object, setting its scale to one, and keeps its draw function running. */
 void shape_b_update(Moby *moby)
 {
@@ -663,7 +646,7 @@ void shape_b_update(Moby *moby)
         moby->rot_rows[1][1] = 1.0f;
         moby->rot_rows[2][2] = 1.0f;
     }
-    ref_L00_003F3A88_00(shape_b_draw_fifty_quads, moby);
+    gfx_register_overlay_draw_callback(shape_b_draw_fifty_quads, moby);
 }
 
 extern Vec4 g_shape_b_face_vectors[];
@@ -677,7 +660,7 @@ void shape_b_draw_fifty_quads(Moby *object)
 {
     WorldQuad packet;
     struct {
-        Frame frame;
+        ShapeFiftyQuadsFrame frame;
         Vec4 facing, transformed;
     } scratch;
     int *state = object->pvars;
@@ -746,12 +729,6 @@ void moby_handler_empty(void)
 {
 }
 
-extern int vaporizer_update_joint_chain(char *);
-extern int vaporizer_bolt_update_trail_sample(char *);
-extern int vaporizer_update_timed_records(int *);
-extern void vaporizer_draw_effects(Moby *);
-extern void ref_L00_003F5660_00(void (*handler)(char *), char *object);
-
 /* Runs the three per-frame passes; when any of them reports work the record is handed to the
    binder with the shared follow-up pass as its handler, otherwise a record in state 2 is
    advanced by the shared state call. */
@@ -767,7 +744,7 @@ void vaporizer_update_passes(Moby *moby)
             DeleteMoby(moby);
         }
     } else {
-        ref_L00_003F5660_00(vaporizer_draw_effects, moby);
+        gfx_register_overlay_draw_callback(vaporizer_draw_effects, moby);
     }
 }
 
@@ -815,9 +792,7 @@ int vaporizer_update_timed_records(int *moby)
     return count;
 }
 
-extern void ref_L00_003F71E8_01(void *p, char *obj);
-
-extern void ref_L00_003F71E8_00(void);
+extern void flash_draw_and_sprite_any(void);
 
 /* Moves an object along with its target and removes it when its timer has run out. */
 void follow_target_update(Moby *moby)
@@ -829,7 +804,7 @@ void follow_target_update(Moby *moby)
     }
     if (FastDecTimer(vars) == 0) {
         FastDecTimer(&vars->timer);
-        ref_L00_003F71E8_01(ref_L00_003F71E8_00, moby);
+        gfx_register_overlay_draw_callback(flash_draw_and_sprite_any, moby);
     } else {
         DeleteMoby(moby);
     }
@@ -843,7 +818,7 @@ void gfx_draw_flash_quad(Vec4 *position, float size, float offset, float roll,
                        float unused, float jitter, int texture, int mode)
 {
     WorldQuad packet;
-    Frame frame;
+    ShapeFiftyQuadsFrame frame;
     /* One 64-byte scratch area: the roll angles (later the offset), then the roll rotation,
        whose first two rows are reused for the projection's centre and point. */
     struct {

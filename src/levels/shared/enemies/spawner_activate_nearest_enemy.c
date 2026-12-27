@@ -20,7 +20,6 @@ extern char *g_paths_alt3[];
 
 extern void STUB_printf(char *fmt, int a1, int a2);
 extern float path_find_best_point_by_id(void *a0, void *a1, void *a2, int a3, float f12);
-extern void moby_wake_linked_enemy(u8 *a0);
 
 /* Picks the closest idle enemy to this spawner's target point and wakes it up with the spawner's settings. */
 void spawner_activate_nearest_enemy(Moby *obj)
@@ -81,7 +80,7 @@ void spawner_activate_nearest_enemy(Moby *obj)
         bestState->state_timer = vars->notice_delay;
         if (foundPoint) {
             moby_set_state(bestObject, 0, 4);
-        } else if ((*(u8 *)((char *)bestState + 0x3EA)) != 0 && bestState->carrier_slot != -1 &&
+        } else if ((bestState->unk_3EA[0]) != 0 && bestState->carrier_slot != -1 &&
                    ((u8 *)((bestState->carrier_slot << 8) + (int)D_L18_001B281C_sda))[0x20] != 0xFE &&
                    ((u8 *)((bestState->carrier_slot << 8) + (int)D_L18_001B281C_sda))[0x20] != 0xFD) {
             moby_wake_linked_enemy(bestObject);

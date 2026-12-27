@@ -63,10 +63,6 @@ extern int g_vif1_dma_handler_id_l03 __attribute__((sda));
 
 extern int g_dma_error_handler_id_l03 __attribute__((sda));
 
-extern void RemoveDmacHandler(int, int);
-
-extern void kernel_process_queue_entry_c(int);
-
 /* Measured partial layouts; original type and game roles are unknown. */
 
 typedef struct {
@@ -747,10 +743,10 @@ typedef struct {
     int padding;
     float value;
     int reserved[2];
-} Record;
+} GfxCopyImageRecord;
 
 typedef struct {
-    Record records[64];
+    GfxCopyImageRecord records[64];
     int enabled;
     int index;
 } OverrideValueTable;

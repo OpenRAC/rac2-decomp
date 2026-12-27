@@ -13,6 +13,7 @@
 #include "pvars/linked_groups_toggle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "globals/lens_flare.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -40,20 +41,16 @@ extern int g_current_map_index __attribute__((sda));
 extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 extern RequestQueue g_request_queue_l04;
 
-typedef struct {
-    Moby *moby; s32 state; f32 intensity; s32 pad_c;
-    s16 alpha[16]; s16 tex[16]; s32 color[16]; f32 dist[16]; f32 scale[16];
-} LensFlare;
 extern LensFlare g_lens_flare_state_l04;
 extern CameraSystem g_camera_l04;
-extern int g_lens_l04_flare_base_size;
+extern int g_lens_flare_base_size_l04;
 extern ScreenWidth g_screen_width __attribute__((sda));
 
 /* Projects the flare object to the screen and draws its 14 sprites along the line
    through the screen centre, faded by distance and by how far off-centre it is
    (RAC1 draw_lens_flare). The base size is read through a pointer: retail
    rematerializes its address inside the loop. */
-void gfx_l04_draw_lens_flare(Moby *object) {
+void gfx_draw_lens_flare_l04(Moby *object) {
     u8 *vars = object->pvars;
     f32 scr[4], ctr[4], d[4], off[4], at[4];
     f32 dist, fade, fx, fy, half;
@@ -61,7 +58,7 @@ void gfx_l04_draw_lens_flare(Moby *object) {
     long long tex;
     int *baseSize;
 
-    if (g_lens_flare_state_l04.state != 1 || (g_lens_flare_state_l04.moby->state & 0x80)) {
+    if (g_lens_flare_state_l04.state != 1 || (((Moby *)g_lens_flare_state_l04.object)->state & 0x80)) {
         g_lens_flare_state_l04.state = 0;
         return;
     }
@@ -70,7 +67,7 @@ void gfx_l04_draw_lens_flare(Moby *object) {
     dist = fast_vec_dist(g_camera_l04.pos, vars + 0x30);
     ctr[0] = IntToFloat(g_screen_width.half_width);
     ctr[1] = IntToFloat(g_screen_width.half_height);
-    baseSize = &g_lens_l04_flare_base_size;
+    baseSize = &g_lens_flare_base_size_l04;
     gfx_project_world_point_to_screen(scr, vars + 0x30);
     scr[0] = (scr[0] - IntToFloat(g_screen_width.left)) * 0.0625f;
     scr[1] = (scr[1] - IntToFloat(g_screen_width.top)) * 0.0625f;
@@ -133,7 +130,6 @@ void barlow_lift_update(Moby *object) {
         }
     }
 }
-typedef struct BarlowEntry { u8 bytes[256]; } BarlowEntry;
 extern u16 *g_moby_group_lists_l04[];
 extern u8 g_str_linked_groups_debug_a[];
 extern u8 g_str_linked_groups_debug_b[];
@@ -192,13 +188,13 @@ void linked_groups_toggle(Moby *object) {
 
 extern void func_40A090(int a0, u8 *a1, u8 *a2, u8 *a3, u8 *a4, u8 *a5);
 
-extern u8 g_barlow_l04_path_points_a[] __attribute__((sda));
-extern u8 g_barlow_l04_path_points_b[] __attribute__((sda));
+extern u8 g_barlow_path_points_a_l04[] __attribute__((sda));
+extern u8 g_barlow_path_points_b_l04[] __attribute__((sda));
 extern u8 g_barlow_path_points_c[] __attribute__((sda));
 extern u8 g_barlow_path_points_d[] __attribute__((sda));
 extern u8 g_barlow_path_points_e[] __attribute__((sda));
-extern u8 g_barlow_l04_path_vectors_b[] __attribute__((sda));
-extern u8 g_barlow_l04_path_vectors_d[] __attribute__((sda));
+extern u8 g_barlow_path_vectors_b_l04[] __attribute__((sda));
+extern u8 g_barlow_path_vectors_d_l04[] __attribute__((sda));
 extern u8 g_barlow_path_vectors_e[] __attribute__((sda));
 extern u8 g_barlow_path_lengths_a[] __attribute__((sda));
 extern u8 g_barlow_path_lengths_b[] __attribute__((sda));
@@ -222,25 +218,23 @@ extern u8 g_barlow_path_total_e[] __attribute__((sda));
 extern u8 g_barlow_path_total_f[] __attribute__((sda));
 extern u8 g_barlow_path_total_g[] __attribute__((sda));
 extern u8 g_barlow_path_vectors_a[];
-extern u8 g_barlow_l04_path_vectors_b_2[];
+extern u8 g_barlow_path_vectors_b_2_l04[];
 extern u8 g_barlow_path_vectors_c[];
-extern u8 g_barlow_l04_path_vectors_d_2[];
-extern u8 g_barlow_l04_path_points_a_2[];
-extern u8 g_barlow_l04_path_points_b_2[];
-
-extern void path_measure_segments(int, void *, void *, void *, void *, void *);
+extern u8 g_barlow_path_vectors_d_2_l04[];
+extern u8 g_barlow_path_points_a_2_l04[];
+extern u8 g_barlow_path_points_b_2_l04[];
 
 /* Sets up the seven animation walk paths used by the Barlow cutscene. */
 void barlow_init_animation_paths(void) {
-    path_measure_segments(7, g_barlow_l04_path_points_a, g_barlow_path_vectors_a, g_barlow_path_lengths_a, g_barlow_path_starts_a, g_barlow_path_total_a);
-    path_measure_segments(3, g_barlow_l04_path_points_b, g_barlow_l04_path_vectors_b, g_barlow_path_lengths_b, g_barlow_path_starts_b, g_barlow_path_total_b);
+    path_measure_segments(7, g_barlow_path_points_a_l04, g_barlow_path_vectors_a, g_barlow_path_lengths_a, g_barlow_path_starts_a, g_barlow_path_total_a);
+    path_measure_segments(3, g_barlow_path_points_b_l04, g_barlow_path_vectors_b_l04, g_barlow_path_lengths_b, g_barlow_path_starts_b, g_barlow_path_total_b);
     {
-        u8 *data = g_barlow_l04_path_points_a_2;
-        path_measure_segments(11, data, g_barlow_l04_path_vectors_b_2, g_barlow_path_lengths_c, g_barlow_path_starts_c, g_barlow_path_total_c);
+        u8 *data = g_barlow_path_points_a_2_l04;
+        path_measure_segments(11, data, g_barlow_path_vectors_b_2_l04, g_barlow_path_lengths_c, g_barlow_path_starts_c, g_barlow_path_total_c);
     }
     path_measure_segments(6, g_barlow_path_points_c, g_barlow_path_vectors_c, g_barlow_path_lengths_d, g_barlow_path_starts_d, g_barlow_path_total_d);
-    path_measure_segments(9, g_barlow_l04_path_points_b_2, g_barlow_l04_path_vectors_d_2, g_barlow_path_lengths_e, g_barlow_path_starts_e, g_barlow_path_total_e);
-    path_measure_segments(3, g_barlow_path_points_d, g_barlow_l04_path_vectors_d, g_barlow_path_lengths_f, g_barlow_path_starts_f, g_barlow_path_total_f);
+    path_measure_segments(9, g_barlow_path_points_b_2_l04, g_barlow_path_vectors_d_2_l04, g_barlow_path_lengths_e, g_barlow_path_starts_e, g_barlow_path_total_e);
+    path_measure_segments(3, g_barlow_path_points_d, g_barlow_path_vectors_d_l04, g_barlow_path_lengths_f, g_barlow_path_starts_f, g_barlow_path_total_f);
     path_measure_segments(2, g_barlow_path_points_e, g_barlow_path_vectors_e, g_barlow_path_lengths_g, g_barlow_path_starts_g, g_barlow_path_total_g);
 }
 
@@ -261,7 +255,7 @@ void enemy_turn_toward_hero(Moby *object) {
     Moby *target;
     f32 angle, negLimit, deltaX, deltaY, limit;
 
-    gfx_update_color_fade(object, (u8 *)vars + 0x50);
+    gfx_update_color_fade(object, &vars->fade);
     fast_dec_word_timer(&vars->bark_delay);
     FastDecTimer(&vars->timer_302);
     if (object->state_time <= 0xFFFE)

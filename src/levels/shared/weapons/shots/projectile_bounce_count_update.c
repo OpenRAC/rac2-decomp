@@ -34,7 +34,7 @@ void projectile_bounce_count_update(Moby *object)
     float normal[4] __attribute__((aligned(16)));
     char previous[16] __attribute__((aligned(16)));
     char temporary[16] __attribute__((aligned(16)));
-    char collision[48] __attribute__((aligned(16)));
+    HitInfo collision __attribute__((aligned(16)));
     char *position = object->position;
     ProjectileBounceVars *state;
 
@@ -48,21 +48,21 @@ void projectile_bounce_count_update(Moby *object)
     gravity_get_up_direction(position, temporary, 0);
     FastVecScale(temporary, temporary, 0.0003055556f);
     part_spawn_random_bubble(object);
-    *(void **)(collision + 0x10) = object;
-    *(int *)(collision + 0x14) = 0x830000;
+    collision.source = object;
+    collision.flags = 0x830000;
     if (state->timer < 0x122)
-        *(int *)(collision + 0x14) = 0x830001;
-    *(float *)(collision + 0x1c) = (&g_weapon_table_l15[g_bouncing_weapon_index])->damage;
-    *(int *)(collision + 0x20) = 1;
-    qcopy(collision, state);
-    vec_set_length_xy(collision, collision, 1.0f);
-    collision[0x18] = 2;
-    *(float *)(collision + 0xc) = HIT_PUSH_MARK;
-    *(short *)(collision + 0x1a) = (u16)object->oclass;
-    *(float *)(collision + 8) = 1.0f;
-    collision[0x19] = 1;
+        collision.flags = 0x830001;
+    collision.damage = (&g_weapon_table_l15[g_bouncing_weapon_index])->damage;
+    collision.has_push = 1;
+    qcopy(&collision, state);
+    vec_set_length_xy(&collision, &collision, 1.0f);
+    collision.kind = 2;
+    collision.push.f[3] = HIT_PUSH_MARK;
+    collision.source_class = (u16)object->oclass;
+    collision.push.f[2] = 1.0f;
+    collision.strength = 1;
     ++state->unk_14;
-    if (CollLine(previous, position, 0x10, object, collision)) {
+    if (CollLine(previous, position, 0x10, object, &collision)) {
         if (g_collision_hit_l15.moby) {
             if (((char *)g_collision_hit_l15.moby != g_hero.moby && ((Moby *)g_collision_hit_l15.moby)->oclass != MOBY_CLASS_BOMB_GLOVE) || state->timer < 0x122) {
                 if (((Moby *)g_collision_hit_l15.moby)->update != g_bounce_model_ptr || ((Moby *)g_collision_hit_l15.moby)->oclass == 0x336) {
@@ -89,6 +89,6 @@ void projectile_bounce_count_update(Moby *object)
         if (state->unk_14 < 20)
             part_spawn_big_explosion(object, delta, normal);
         else
-            part_l00_spawn_impact_burst(object, delta, normal);
+            part_spawn_impact_burst_l00(object, delta, normal);
     }
 }

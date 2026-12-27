@@ -6,10 +6,9 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "game/gameplay.h"
+#include "game/hero.h"
 /* Blinks the hero tint, then updates an active equipped-item effect. */
 
-
-extern void hero_copy_color_to_slot_objects(void);
 extern void hero_empty_hook(int first, void *second);
 
 /* Flashes the hero a dark and light blue tint for the first half second of certain states. Then, if an item is equipped and ready, updates its effect. */

@@ -9,7 +9,7 @@
 #include "game/hero.h"
 #include "game/render.h"
 #include "structs/camera.h"
-/* moby_state_update_pal, the PAL copy of moby_state_update: the same C, where rename part_spawn_spark_side becomes part_spawn_spark_side_pal; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal; rename part_spawn_blast_effect_moby becomes part_spawn_blast_effect_moby_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_pal. */
+/* moby_state_update_pal, the PAL copy of moby_state_update: the same C, where rename part_spawn_spark_side becomes part_spawn_spark_side_pal; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal; rename part_spawn_blast_effect_moby becomes part_spawn_blast_effect_moby_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename ui_show_help_short_l00 becomes ui_show_help_short_l00_pal. */
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "globals/camera_position_data.h"
@@ -24,7 +24,7 @@ extern int g_current_map_index MACRO_ADDR;
 extern u16 g_state_update_id NOT_SDA;
 extern int g_spherical_world_l16 MACRO_ADDR;
 extern Moby *g_moby_pool_start_l16 __attribute__((sda));
-extern float g_moby_l16_push_scale __attribute__((sda));
+extern float g_moby_push_scale_l16 __attribute__((sda));
 extern float g_moby_pulse_speed_a __attribute__((sda));
 extern u32 g_moby_pulse_colors[] MACRO_ADDR;
 extern u32 colorFirst[] SDATA(D_L16_001B02C0);
@@ -35,15 +35,13 @@ extern int g_level_frame_count_l16 MACRO_ADDR;
 extern int g_last_frame_counter MACRO_ADDR;
 extern CameraSystem g_camera_l16;
 extern Vec4 g_zero_vector_l16 MACRO_ADDR;
-extern float moby_get_linked_float(const u8 *);
 extern void part_spawn_spark_side_pal(void *);
 extern int coll_sweep_from_object(u8 *,void *,int,int,int,int,float,float,float);
 extern int subtitle_request_voice_line_pal(int,int);
-extern void DrawRotatingGroupInstances(void *);
 extern char *part_spawn_blast_effect_moby_pal(void *,void *,void *,float);
 extern void part_spawn_masked_debris_pal(char *,int,float *,u8,float,float,float,float);
 extern int sprintf(char *,char *,...);
-extern int level_l00_call_module_handler_with_arg_9_pal(char *,int);
+extern int ui_show_help_short_l00_pal(char *,int);
 
 /* Object state machine: it moves along its direction as the level value from
  * moby_get_linked_float rises, bursts once that value reaches 1 (effects, shake, a
@@ -57,7 +55,7 @@ void moby_state_update_pal(Moby *object)
     float amount,rate;
     char *string;
     int count,i;
-    u32 timer,old_timer;
+    u32 timer,oldTimer;
     switch (object->state) {
     case 0: {
         float speed;
@@ -78,18 +76,18 @@ void moby_state_update_pal(Moby *object)
         amount=moby_get_linked_float(&g_moby_pool_start_l16[state->table_index]);
         if (amount!=0.0f || state->amount!=0.0f) {
             part_spawn_spark_side_pal(object);
-            vec_scale_to_length(point,object->rot_rows[2],g_moby_l16_push_scale*amount*(object->scale/ object->pclass->scale));
+            vec_scale_to_length(point,object->rot_rows[2],g_moby_push_scale_l16*amount*(object->scale/ object->pclass->scale));
             FastVecAdd(object->position,state->origin,point);
             if (amount<state->amount) coll_sweep_from_object(object,object->position,0x10000,0,1,0,2.1f,3.0f,1.0f);
         }
         if (amount!=state->amount && amount!=1.0f && amount!=0.0f) {
-            VoicePoolRow *playing_sound = VOICE_ROW(state->sound);
-            if ((u8 *)playing_sound->voice.moby!=object || !playing_sound->voice.state) state->sound=PlayMobySound(2,4,object);
+            VoicePoolRow *playingSound = VOICE_ROW(state->sound);
+            if ((u8 *)playingSound->voice.moby!=object || !playingSound->voice.state) state->sound=PlayMobySound(2,4,object);
         } else {
             int sound=state->sound;
             if (sound!=-1) {
-                VoicePoolRow *stopping_sound = VOICE_ROW(sound);
-                if ((u8 *)stopping_sound->voice.moby==object && stopping_sound->voice.state) snd_stop_voice(sound);
+                VoicePoolRow *stoppingSound = VOICE_ROW(sound);
+                if ((u8 *)stoppingSound->voice.moby==object && stoppingSound->voice.state) snd_stop_voice(sound);
             }
             state->sound=-1;
         }
@@ -110,9 +108,9 @@ void moby_state_update_pal(Moby *object)
         break;
     case 2:
         timer=object->state_time;
-        old_timer=timer++;
+        oldTimer=timer++;
         object->state_time=timer;
-        if (old_timer>=50) {
+        if (oldTimer>=50) {
             vec_scale_to_length(point,object->rot_rows[2],-2.0f);
             vec_scale_to_length(step,object->rot_rows[2],5.0f);
             FastVecAdd(point,point,object->position);
@@ -144,10 +142,10 @@ void moby_state_update_pal(Moby *object)
                 sprintf(text,format,string,count);
                 string=text;
                 moby_set_state(object,4,-1);
-                level_l00_call_module_handler_with_arg_9_pal(string,150);
+                ui_show_help_short_l00_pal(string,150);
             } else {
                 string=GetLocalizedString(0xe60);
-                level_l00_call_module_handler_with_arg_9_pal(string,150);
+                ui_show_help_short_l00_pal(string,150);
                 moby_set_state(object,5,-1);
             }
         } else {

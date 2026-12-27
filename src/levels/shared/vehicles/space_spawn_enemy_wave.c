@@ -2,14 +2,13 @@
 #include "structs/cuboid.h"
 #include "pvars/space.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/vehicles.h"
 
 /* The -G8 sibling of moby_start_movement_state.c: with -G8 the level globals are re-materialised at each use, as in retail. */
 
 extern Moby *g_moby_list_head_l05;
 extern Cuboid *g_cuboids_l05;
-extern int ref_L05_003D0728_00(void *dst, void *src);
-extern int ref_L05_003D0728_01(void *obj, void *src, int id);
-extern void ref_L05_003D0728_02(void *obj);
 
 /* On its first frame, spawns a wave of small enemies of three kinds around the spawner. */
 void space_spawn_enemy_wave(Moby *obj)
@@ -35,8 +34,8 @@ void space_spawn_enemy_wave(Moby *obj)
     entry = &g_cuboids_l05[info->start_point];
     entry->position[3] = 1.0f;
     for (i = 0; i < info->third_count; i++) {
-        ref_L05_003D0728_00(buf, entry);
-        ref_L05_003D0728_01(obj, buf, 0x956);
+        math_random_point_in_box_transformed(buf, entry);
+        space_debris_spawn_piece(obj, buf, 0x956);
     }
     list = g_moby_list_head_l05;
     while (list != 0) {
@@ -47,12 +46,12 @@ void space_spawn_enemy_wave(Moby *obj)
         list = *(unsigned char **)(list + 0x28);
     }
     for (i = 0; i < info->second_count; i++) {
-        ref_L05_003D0728_00(buf, entry);
-        ref_L05_003D0728_01(obj, buf, 0x953);
+        math_random_point_in_box_transformed(buf, entry);
+        space_debris_spawn_piece(obj, buf, 0x953);
     }
     for (i = 0; i < info->first_count; i++) {
-        ref_L05_003D0728_00(buf, entry);
-        ref_L05_003D0728_01(obj, buf, 0x954);
+        math_random_point_in_box_transformed(buf, entry);
+        space_debris_spawn_piece(obj, buf, 0x954);
     }
-    ref_L05_003D0728_02(obj);
+    DeleteMoby(obj);
 }

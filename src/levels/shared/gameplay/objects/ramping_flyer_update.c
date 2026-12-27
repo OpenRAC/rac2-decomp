@@ -13,7 +13,7 @@ extern f32 g_flyer_ramp_start __attribute__((sda));
 
 extern f32 g_flyer_ramp_end __attribute__((sda));
 
-extern f32 g_flyer_l22_speed __attribute__((sda));
+extern f32 g_flyer_speed_l22 __attribute__((sda));
 
 extern f32 g_flyer_offset_x __attribute__((sda));
 
@@ -23,7 +23,7 @@ extern f32 g_flyer_offset_z __attribute__((sda));
 
 extern f32 g_flyer_scale __attribute__((sda));
 
-extern u8 g_camera_l22_position[];
+extern u8 g_camera_position_l22[];
 
 
 /* Runs the object's speed ramp, then either tears it down (no controller slot, or a
@@ -48,7 +48,7 @@ void ramping_flyer_update(u8 *moby) {
         return;
     }
     dst = obj->position;
-    speed = g_flyer_l22_speed;
+    speed = g_flyer_speed_l22;
     x = g_flyer_offset_x;
     y = g_flyer_offset_y;
     z = g_flyer_offset_z;
@@ -56,9 +56,9 @@ void ramping_flyer_update(u8 *moby) {
     v[0] = x;
     v[1] = y;
     v[2] = z;
-    matrix_mul_vec3(v, v, g_camera_l22_position + 0x230);
+    matrix_mul_vec3(v, v, g_camera_position_l22 + 0x230);
     buf = (u8 *)(v + 4);
-    FastVecAdd(buf, v, g_camera_l22_position);
+    FastVecAdd(buf, v, g_camera_position_l22);
     qcopy(dst, buf);
     obj->rot[2] = fast_arc_tan(ctl->goal_x - obj->position[0],
                                          ctl->goal_y - obj->position[1]);

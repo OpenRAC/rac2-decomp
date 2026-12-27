@@ -10,7 +10,7 @@ extern Vec4 g_facing_sprite_corners[4] __attribute__((sda));
 extern CameraSystem g_camera_l30;
 
 /* Draws a flat four-corner sprite that faces the camera, with a given size and sideways offset. */
-void gfx_l30_draw_facing_sprite(Vec4 *position, DrawPacket *source, float scale, float offset) {
+void gfx_draw_facing_sprite_l30(Vec4 *position, DrawPacket *source, float scale, float offset) {
     struct { DrawPacket packet; Vec4 up, side, forward, normal, point, temp; } f;
     int i;
     f.packet = *source;

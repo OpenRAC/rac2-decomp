@@ -10,7 +10,7 @@
 extern Moby *g_moby_pool_start_l17;
 
 /* Steers toward the linked object and maintains its movement sound. */
-void follower_l17_update(Moby *obj)
+void follower_update_l17(Moby *obj)
 {
     float velocity[4] __attribute__((aligned(16)));
     float target[4] __attribute__((aligned(16)));

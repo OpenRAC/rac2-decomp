@@ -11,34 +11,34 @@ extern void *part_spawn_cloud_pal(float *, float *, int, int, unsigned int, int,
    build a direction from a random step and a random magnitude, jitter the point by a random
    small amount on each axis and hand the result to the spawn helper with 210000.0f, 500.0f,
    1.0f, 0.0f and 0.0f; the original game role is unknown. */
-void part_l00_spawn_spark_spray_2_pal(float *pos)
+void part_spawn_spark_spray_2_l00_pal(float *pos)
 {
-    float to_camera[4];
+    float v[4];
     float dir[4];
-    float spawn_pos[4];
-    float base_angle;
+    float out[4];
+    float ang;
     float angle;
     float scale;
-    float elevation;
+    float mag;
     float speed;
     int id;
     int i;
 
-    FastVecSub(to_camera, g_camera_l00.pos, pos);
-    base_angle = fast_arc_tan(to_camera[0], to_camera[1]);
+    FastVecSub(v, g_camera_l00.pos, pos);
+    ang = fast_arc_tan(v[0], v[1]);
 
     for (i = 14; i >= 0; i--) {
         scale = math_random_float_range(0.5f, 1.0f);
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         math_random_float_range(0.05f, 0.2f);
         speed = 210000.0f;
-        elevation = math_random_float_range(0.0f, DEG(80));
-        angle = FastAddRotations(base_angle, math_random_signed_float_range(0.0f, DEG(80)));
-        vec_build_spherical_offset(dir, scale * PAL_SPEED(PER_SEC(1)), angle, elevation);
-        spawn_pos[0] = pos[0] + math_random_signed_float_range(0.0f, 0.1f);
-        spawn_pos[1] = pos[1] + math_random_signed_float_range(0.0f, 0.1f);
-        spawn_pos[2] = pos[2] + math_random_signed_float_range(0.0f, 0.1f);
-        part_spawn_cloud_pal(spawn_pos, dir, 25, 127, 0x007F7F7F, id,
+        mag = math_random_float_range(0.0f, DEG(80));
+        angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(dir, scale * PAL_SPEED(PER_SEC(1)), angle, mag);
+        out[0] = pos[0] + math_random_signed_float_range(0.0f, 0.1f);
+        out[1] = pos[1] + math_random_signed_float_range(0.0f, 0.1f);
+        out[2] = pos[2] + math_random_signed_float_range(0.0f, 0.1f);
+        part_spawn_cloud_pal(out, dir, 25, 127, 0x007F7F7F, id,
                       math_random_float_range(0.05f, 0.2f) * speed, 500.0f, 1.0f, 0.0f, 0.0f);
     }
 }

@@ -4,20 +4,11 @@
 #include "game/save.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 
 /* blast_run_effect_frame is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which gives retail's grouped
    `lq`/`sq` with register addresses for the 16-byte block copied out of the object. */
-
-
-extern void effect_clear_records_and_flag(void);
-
-
-extern void gfx_draw_quad_sphere_large(char *);
-
-extern void gfx_draw_quad_sphere_small(char *);
-
-extern void effect_draw_owner_records(char *);
 
 /* Queries the object; on a null answer it resets it and returns, otherwise it works on a
    local copy of its 16-byte block and runs the three update steps. */

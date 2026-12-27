@@ -20,7 +20,7 @@ void object_move_along_anim_sparks(Moby *moby, float *targetPos)
     Particle *particle;
 
     if ((unsigned char)(s8)moby->seq != (unsigned char)(s8)moby->next_seq) {
-        moby_l01_turn_toward_target(moby, targetPos);
+        moby_turn_toward_target_l01(moby, targetPos);
         return;
     }
     frame = moby_get_anim_value(moby);

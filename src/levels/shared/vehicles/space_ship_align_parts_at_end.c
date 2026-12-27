@@ -24,16 +24,13 @@
  */
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 #ifndef NULL
 #define NULL 0
 #endif
 
-extern s32 ref_L22_003A4490_00(void *, void *, void *);
-extern s32 ref_L22_003A4490_01(void *, s32 *, void *);
-extern s32 ref_L22_003A4490_02(void *, s32, void *);
-extern s32 ref_L22_003A4490_03(void *, void *, s32, s32);
 extern s32 g_space_ship_third_part_local_offset __attribute__((sda));
-
 
 /* Keeps the three parts attached to the ship lined up with it while it is being shown at the end. */
 void space_ship_align_parts_at_end(Moby *obj) {
@@ -53,11 +50,11 @@ void space_ship_align_parts_at_end(Moby *obj) {
             if (state1 != MOBY_DELETED) {
                 if (((u32)((part->next_seq) - 1) < 3) ||
                     (vars->space_ship_tilt != 0)) {
-                    ref_L22_003A4490_02(obj, 1, part->position);
+                    moby_transform_joint_to_world(obj, 1, part->position);
                 } else {
-                    ref_L22_003A4490_03(obj, part, 1, 0);
+                    moby_copy_joint_transform_to_object(obj, part, 1, 0);
                 }
-                (*(f32 *)((s8 *)((vars->child)) + 0x48)) =
+                (vars->child->anim_speed) =
                     (f32)obj->anim_speed;
             }
         }
@@ -68,7 +65,7 @@ void space_ship_align_parts_at_end(Moby *obj) {
         state2 = part->state;
         if (state2 != MOBY_FREE) {
             if (state2 != MOBY_DELETED) {
-                ref_L22_003A4490_03(((void *)vars->child), part, 5, 0);
+                moby_copy_joint_transform_to_object(((void *)vars->child), part, 5, 0);
             }
         }
     }
@@ -79,11 +76,11 @@ void space_ship_align_parts_at_end(Moby *obj) {
         if (state3 != MOBY_FREE) {
             if (state3 != MOBY_DELETED) {
                 if ((obj->flags ^ 1) & 1) {
-                    ref_L22_003A4490_03(((void *)vars->child), part, 5, 0);
-                    ref_L22_003A4490_01(stack_buffer, &g_space_ship_third_part_local_offset,
-                                  vars->wreck_part + 0xC0);
-                    rotated = vars->wreck_part + 0x10;
-                    ref_L22_003A4490_00(rotated, rotated, stack_buffer);
+                    moby_copy_joint_transform_to_object(((void *)vars->child), part, 5, 0);
+                    matrix_mul_vec3(stack_buffer, &g_space_ship_third_part_local_offset,
+                                  vars->wreck_part->rot_rows[0]);
+                    rotated = vars->wreck_part->position;
+                    FastVecAdd(rotated, rotated, stack_buffer);
                 }
             }
         }

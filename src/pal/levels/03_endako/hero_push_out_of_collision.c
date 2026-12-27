@@ -16,12 +16,12 @@ extern int coll_capsule(float, void *, int, void *, float);
 extern int coll_process_triangles(void *, float);
 
 /* Moves the hero out of any wall or moby it overlaps, returning -1 if the push was too big. (PAL) */
-int hero_l03_push_out_of_collision_pal(int mode)
+int hero_push_out_of_collision_l03_pal(int mode)
 {
     Vec4A previous;
     Vec4A offset, displacement;
     float extent;
-    int facing_up, i, hit;
+    int facingUp, iteration, hit;
 
     if (g_hero.collision_off_frames) return 1;
     qcopy(&previous, g_hero.motion.pos);
@@ -30,8 +30,8 @@ int hero_l03_push_out_of_collision_pal(int mode)
         hero_check_timed_condition();
         g_hero.path_constrain_pending = 0;
     }
-    facing_up = 0;
-    if (FastVecDot((Vec4A *)&g_hero.rot_matrix[8], g_hero.gravity_dir) > -0.92f) facing_up = 1;
+    facingUp = 0;
+    if (FastVecDot((Vec4A *)&g_hero.rot_matrix[8], g_hero.gravity_dir) > -0.92f) facingUp = 1;
     switch (g_hero.state.control_mode) {
     case HERO_MODE_SWIM:
         break;
@@ -41,7 +41,7 @@ int hero_l03_push_out_of_collision_pal(int mode)
         matrix_mul_vec3(&offset, &offset, g_hero.moby->rot_rows);
         break;
     default:
-        if (g_hero.gravity_mode || g_hero.ground_tilt_timer || facing_up) {
+        if (g_hero.gravity_mode || g_hero.ground_tilt_timer || facingUp) {
             if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
                 cam_offset_point_in_view_space((VecQuad *)&offset, (VecQuad *)&offset, 5.0f);
             } else if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL || g_hero.ground_tilt_timer) {
@@ -57,12 +57,12 @@ int hero_l03_push_out_of_collision_pal(int mode)
         break;
     }
     FastVecAdd((VecQuad *)g_hero.motion.pos, g_hero.motion.pos, &offset);
-    for (i = 0; i < 8; ++i) {
+    for (iteration = 0; iteration < 8; ++iteration) {
         if (g_hero.state.control_mode == HERO_MODE_GRIND) {
             if (!coll_test_point(PAL_SPEED(0.45f), g_hero.motion.pos, 0xd24, g_hero.moby)) break;
         } else {
             Hero *player = (((Hero *)&g_hero));
-            if (player->gravity_mode || facing_up) {
+            if (player->gravity_mode || facingUp) {
                 hit = coll_test_point(player->capsule_radius, player->motion.pos, 0xd24, player->moby);
                 if (!player->triangles_off_timer)
                     hit |= coll_process_triangles(player->motion.pos, player->capsule_radius);

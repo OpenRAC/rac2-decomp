@@ -40,12 +40,12 @@ extern unsigned char g_hud_gauge_test_flag4 __attribute__((sda));
 extern unsigned char g_hud_gauge_test_flag5 __attribute__((sda));
 extern unsigned char g_hud_gauge_test_flag6 __attribute__((sda));
 extern unsigned char g_hud_gauge_test_high __attribute__((sda));
-extern int g_hud_l19_bar_y_offset __attribute__((sda));
+extern int g_hud_bar_y_offset_l19 __attribute__((sda));
 extern int g_mining_vehicle_timer_max_l19 __attribute__((sda));
 extern float g_hud_bar_slide_dx __attribute__((sda));
 extern float g_hud_bar_slide_dy __attribute__((sda));
 extern float g_hud_bar_top_base __attribute__((sda));
-extern float g_hud_l19_bar_right_margin __attribute__((sda));
+extern float g_hud_bar_right_margin_l19 __attribute__((sda));
 extern int g_hud_text_x_inset __attribute__((sda));
 extern int g_hud_label_x_inset __attribute__((sda));
 extern int g_hud_label_y_inset __attribute__((sda));
@@ -62,9 +62,7 @@ extern float g_hud_size_value __attribute__((sda));
 extern unsigned int g_hud_color_start __attribute__((sda));
 extern unsigned int g_hud_color_end __attribute__((sda));
 extern float g_hud_label_y_base __attribute__((sda));
-extern float g_hud_l19_bar_threshold __attribute__((sda));
-extern void thread_call_var_args_worker(void *,void *,int);
-extern void radar_draw(void *);
+extern float g_hud_bar_threshold_l19 __attribute__((sda));
 typedef struct { unsigned char pad[0xA4]; float level; } HudState;
 /* Returns flags with value ORed in at the given bit position, used to build the two register
    words sent before the status bar is drawn. */
@@ -246,7 +244,7 @@ int DrawGrelbinStatusHud(void)
             DrawCenteredScaledText(g_screen_width-g_hud_label_x_inset,g_screen_height-hud_coord(g_hud_mode_l19, (float)g_hud_label_y_inset, 0.5f, 1, -6.0f),
                 (color|0x808080)&color_mask,str,0x11,scale);
         } else if (*(int *)(vars + 0x6C)) {
-            if (*(float *)(vars + 0x68) > g_hud_l19_bar_threshold) {
+            if (*(float *)(vars + 0x68) > g_hud_bar_threshold_l19) {
                 int x, y;
                 char *line;
                 str = GetLocalizedString(0x31E0);
@@ -288,12 +286,12 @@ int DrawGrelbinStatusHud(void)
                 str = (unsigned char *)image_table_find(g_ui_l19->images,0xAA);
                 gfx_draw_scaled_object_two_axes(str,
                     (alpha|0x442D00)&color_mask,
-                    (float)(g_screen_width/2+32)-dx,(float)(g_screen_height/2+g_hud_l19_bar_y_offset),1.0f,1.0f,0.0f);
+                    (float)(g_screen_width/2+32)-dx,(float)(g_screen_height/2+g_hud_bar_y_offset_l19),1.0f,1.0f,0.0f);
                 alpha = FloatToInt(IntToFloat(85)*ratio)<<24;
                 str = (unsigned char *)image_table_find(g_ui_l19->images,0xAB);
                 gfx_draw_scaled_object_two_axes(str,
                     (alpha|0xF0C070)&color_mask,
-                    (float)(g_screen_width/2+32)-dx,(float)(g_screen_height/2+g_hud_l19_bar_y_offset),1.0f,1.0f,0.0f);
+                    (float)(g_screen_width/2+32)-dx,(float)(g_screen_height/2+g_hud_bar_y_offset_l19),1.0f,1.0f,0.0f);
                 hero_end_saved_float_hold();
             }
             if (vars[0x8A] < 3) {
@@ -303,8 +301,8 @@ int DrawGrelbinStatusHud(void)
                 colors[2]=icon_color;
                 colors[3]=icon_color;
                 icon_frame=GetIconFrame(0xEAA2,3);
-                x=FloatToInt((float)g_screen_width-g_hud_l19_bar_right_margin-dy);
-                y=FloatToInt(g_hud_bar_top_base+(float)g_hud_l19_bar_y_offset+(float)*(short *)(vars + 0x8C)+top);
+                x=FloatToInt((float)g_screen_width-g_hud_bar_right_margin_l19-dy);
+                y=FloatToInt(g_hud_bar_top_base+(float)g_hud_bar_y_offset_l19+(float)*(short *)(vars + 0x8C)+top);
                 y=scaled_coord(y,g_hud_scale_l19,0.5f,1);
                 icon_width=FloatToInt(height);
                 icon_height=FloatToInt(height);

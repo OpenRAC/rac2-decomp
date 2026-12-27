@@ -9,7 +9,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
-
+#include "game/particles.h"
 
 extern Moby *g_moby_pool_start_l16;
 
@@ -18,7 +18,6 @@ extern int g_beam_done_flag __attribute__((sda));
 extern int g_streak_fade_end_l16 __attribute__((sda));
 extern int g_beam_blocked_flag __attribute__((sda));
 extern void start_vendor_beam_pulse_pal(void *);
-extern void streak_effect_update(void *);
 extern void gfx_draw_electric_beam(void *);
 
 static __inline__ void clear_link(SnivelakLightningBeamVars *state)
@@ -37,14 +36,14 @@ static __inline__ void clear_link(SnivelakLightningBeamVars *state)
     }
 }
 
-/* lightning_l16_beam_update_pal, the PAL copy of lightning_l16_beam_update: the same C, with the 50 Hz scale on the two timers. */
+/* lightning_beam_update_l16_pal, the PAL copy of lightning_beam_update_l16: the same C, with the 50 Hz scale on the two timers. */
 /* Advances the object's timed activation states and maintains its linked effect. */
-void lightning_l16_beam_update_pal(Moby *object)
+void lightning_beam_update_l16_pal(Moby *object)
 {
     SnivelakLightningBeamVars *state = object->pvars;
     Moby *target;
     int index;
-    VoicePoolRow *record;
+    VoicePoolRow *voice_record;
     if (object->state != 0) {
         if (object->state == 1) {
             target = &g_moby_pool_start_l16[state->linked_moby];
@@ -84,9 +83,9 @@ active:
         break;
     case 3:
         if (*(int *)state->voice_owner == 0 ||
-            (index = *(int *)state->sound, record = VOICE_ROW(index),
-             (int)record->voice.moby != *(int *)state->voice_owner) ||
-            record->voice.state == VOICE_FREE) {
+            (index = *(int *)state->sound, voice_record = VOICE_ROW(index),
+             (int)voice_record->voice.moby != *(int *)state->voice_owner) ||
+            voice_record->voice.state == VOICE_FREE) {
             *(int *)state->sound = snd_play_from_class_bank(0, 4, object, 4347);
             *(char **)state->voice_owner = object;
         }

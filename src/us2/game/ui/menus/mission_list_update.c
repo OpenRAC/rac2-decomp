@@ -11,6 +11,12 @@
 #include "structs/pad.h"
 
 typedef struct {
+    u8 pad[0x30];
+    int selection[28];      /* 0x30: selected row per page */
+    int count;              /* 0xA0: rows on the current page */
+} PageMenu;
+
+typedef struct {
     u8 pad0[8];
     int field8;             /* 0x08 */
     u8 padC[8];
@@ -36,12 +42,6 @@ typedef struct {
     int page;               /* 0x230: current page, 0..27 */
 } PageMap;
 
-typedef struct {
-    u8 pad[0x30];
-    int selection[28];      /* 0x30: selected row per page */
-    int count;              /* 0xA0: rows on the current page */
-} PageMenu;
-
 extern MapOverlayState g_map_overlay_state;
 
 extern PagePreview g_page_preview;
@@ -60,10 +60,10 @@ extern int menu_list_active_entries_us2(int *, int *, int *, int);
 /* Handles buttons on the page list: moves between pages and rows, goes back, or opens the page's own screen. */
 int mission_list_update_us2(PageMenu *menu)
 {
-    int previous_page, row_count, old_selection, next_page, mapped;
+    int previous, row_count, old, next, mapped;
     MapOverlayState *map;
 
-    previous_page = g_map_overlay_state.level;
+    previous = g_map_overlay_state.level;
     if (g_menu_system.current->focus != menu) {
         if (g_map_overlay_state.level < 28)
             menu->selection[g_map_overlay_state.level] = -1;
@@ -72,28 +72,28 @@ int mission_list_update_us2(PageMenu *menu)
     if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_R3 | PAD_START)) && !g_menu_system.close_locked && (s32)g_menu_system.current != g_page_planet_missions)
         return 1;
 
-    /* Next and previous_page available page. */
+    /* Next and previous available page. */
     if (g_pad_state.pressed_unmasked & PAD_R1) {
-        for (next_page = g_map_overlay_state.level + 1; next_page < 28; next_page++) {
-            if (g_map_visited_flags[next_page] || g_current_map_index == next_page) {
-                if (map_find_table_index(next_page) < 0)
+        for (next = g_map_overlay_state.level + 1; next < 28; next++) {
+            if (g_map_visited_flags[next] || g_current_map_index == next) {
+                if (map_find_table_index(next) < 0)
                     return 0;
-                map_set_current_and_refresh(next_page);
+                map_set_current_and_refresh(next);
                 break;
             }
         }
     }
     if (g_pad_state.pressed_unmasked & PAD_L1) {
-        for (next_page = g_map_overlay_state.level - 1; next_page >= 0; next_page--) {
-            if (g_map_visited_flags[next_page] || g_current_map_index == next_page) {
-                if (map_find_table_index(next_page) < 0)
+        for (next = g_map_overlay_state.level - 1; next >= 0; next--) {
+            if (g_map_visited_flags[next] || g_current_map_index == next) {
+                if (map_find_table_index(next) < 0)
                     return 0;
-                map_set_current_and_refresh(next_page);
+                map_set_current_and_refresh(next);
                 break;
             }
         }
     }
-    if (g_map_overlay_state.level != previous_page) {
+    if (g_map_overlay_state.level != previous) {
         snd_play_from_global_bank(3, 0, 0);
         menu_update_entry_states();
     }
@@ -106,9 +106,9 @@ int mission_list_update_us2(PageMenu *menu)
         int *selections = menu->selection;
         {
             int *entry = &selections[g_map_overlay_state.level];
-            old_selection = *entry;
+            old = *entry;
             if (buttons & 0x1000)
-                *entry = (old_selection + row_count - 1) % row_count;
+                *entry = (old + row_count - 1) % row_count;
         }
         if (buttons & 0x4000) {
             int *entry = &selections[g_map_overlay_state.level];
@@ -116,10 +116,10 @@ int mission_list_update_us2(PageMenu *menu)
         }
         {
             int *entry = &selections[g_map_overlay_state.level];
-            if (*entry != old_selection)
+            if (*entry != old)
                 snd_play_from_global_bank(3, 0, 0);
         }
-        if ((buttons & 0x5000) || g_map_overlay_state.level != previous_page) {
+        if ((buttons & 0x5000) || g_map_overlay_state.level != previous) {
             int *entry;
             g_page_preview.timer = -576;
             entry = &selections[g_map_overlay_state.level];

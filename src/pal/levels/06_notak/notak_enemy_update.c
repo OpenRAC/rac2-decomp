@@ -3,10 +3,11 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-/* notak_enemy_update_pal, the PAL copy of notak_enemy_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename moby_l06_explode_and_remove becomes moby_l06_explode_and_remove_pal; rename SetDeathBits becomes SetDeathBits_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal. */
+/* notak_enemy_update_pal, the PAL copy of notak_enemy_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename moby_explode_and_remove_l06 becomes moby_explode_and_remove_l06_pal; rename SetDeathBits becomes SetDeathBits_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal. */
 #include "pvars/notak_wandering_creature.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
 
 extern void anim_start_blended_pal(char *, int, int, int);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
@@ -21,7 +22,7 @@ extern char g_str_notak_debug_a[];
 extern char g_str_notak_debug_b[];
 extern void STUB_printf(const char *, ...);
 extern void actor_alert_group_and_markers(u8 *);
-extern void moby_l06_explode_and_remove_pal(char *);
+extern void moby_explode_and_remove_l06_pal(char *);
 extern void SetDeathBits_pal(void *, int, int);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
@@ -38,10 +39,10 @@ extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 void notak_enemy_update_pal(Moby *moby)
 {
     u8 *v = moby->pvars;
-    int hit;
+    int hit_result;
 
     if (moby->state == 0) {
-        char *rec;
+        char *path_record;
 
         if (g_moby_group_count_l06 < moby->group) {
             STUB_printf(g_str_notak_debug_a);
@@ -49,7 +50,7 @@ void notak_enemy_update_pal(Moby *moby)
             raise_kernel_trap();
         }
         moby->update_dist = 0x40;
-        qcopy(((NotakWanderingCreatureVars *)v)->velocity_step, moby->position);
+        qcopy(v + 0x2E0, moby->position);
         F(0x324) = 1.0f;
         B(0x48) = FloatToInt(15.0f);
         B(0x4A) = FloatToInt(4.8f);
@@ -76,9 +77,9 @@ void notak_enemy_update_pal(Moby *moby)
         H(0x1E4) = 150;
         F(0x1D4) = 3.0f;
         F(0x1D0) = g_creature_wander_time_a * PAL_SPEED(PER_SEC(1));
-        rec = g_areas_l06 + I(0x210) * 0x30;
-        if (*(short *)(rec + 0x30) != 0)
-            I(0x13C) = **(int **)(rec + 0x3C);
+        path_record = g_areas_l06 + I(0x210) * 0x30;
+        if (*(short *)(path_record + 0x30) != 0)
+            I(0x13C) = **(int **)(path_record + 0x3C);
         F(0x328) = math_random_angle();
         if (I(0x214) != 0) {
             moby->collision = 0;
@@ -96,11 +97,11 @@ void notak_enemy_update_pal(Moby *moby)
         moby_update_ground_check(moby);
         moby->shadow_range = 0x16;
     }
-    hit = moby_apply_damage_to_object_pal((char *)moby, (char *)&((NotakWanderingCreatureVars *)v)->reaction.fade.timer, 0);
-    if (hit != 0) {
+    hit_result = moby_apply_damage_to_object_pal((char *)moby, (char *)&((NotakWanderingCreatureVars *)v)->reaction.fade.timer, 0);
+    if (hit_result != 0) {
         actor_alert_group_and_markers(moby);
-        if (hit >= 4)
-            moby_l06_explode_and_remove_pal((char *)moby);
+        if (hit_result >= 4)
+            moby_explode_and_remove_l06_pal((char *)moby);
     }
     if (moby->position[2] < 48.0f) {
         SetDeathBits_pal(moby, 0, 3);
@@ -133,7 +134,7 @@ extern void marker_draw_group(Moby *);
    object: its first word is loaded in a branch delay slot (so on $gp), its second as a bare
    symbol, which is how retail loads the two colours. */
 /* For every live class-0xDB0 entity in the owner's group, builds the marker's vector from the
-   entity's size and stored position and hands it to gfx_l00_draw_billboard_quad with the colour pair
+   entity's size and stored position and hands it to gfx_draw_billboard_quad_l00 with the colour pair
    blended by the entity's pulse. */
 void marker_draw_group(Moby *self);
 

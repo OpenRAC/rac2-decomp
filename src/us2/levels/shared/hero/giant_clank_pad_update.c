@@ -45,26 +45,26 @@ extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, 
    18 and moves on when bit 0x10 of g_pad_state.pressed is set and g_notice_owner_l00 is 4; 2 waits for
    req_push_queue on g_request_queue_l09; 3 and 4 finish it. The frame counter at +0x96 saturates.
    The vector clear is qzero_nc: retail clears through a register address. */
-void giant_clank_pad_update_us2(Moby *moby)
+void giant_clank_pad_update_us2(Moby *obj)
 {
     float pos[4];
     float vel[4];
-    float world_pos[4];
-    GiantClankPadVars *vars = moby->pvars;
-    float radius;
+    float tmp[4];
+    GiantClankPadVars *vars = obj->pvars;
+    float r;
     float spin;
     float size;
     int life;
     int tex;
-    int count;
+    int n;
     int dir;
     VoicePoolRow *sound_slot;
 
-    radius = math_random_float_range(g_dust_radius_min, g_dust_radius_max);
-    pos[0] = FastCos(math_random_angle()) * radius;
-    pos[1] = FastSin(math_random_angle()) * radius;
+    r = math_random_float_range(g_dust_radius_min, g_dust_radius_max);
+    pos[0] = FastCos(math_random_angle()) * r;
+    pos[1] = FastSin(math_random_angle()) * r;
     pos[2] = 0.0f;
-    add_vectors(world_pos, pos, moby->position);
+    add_vectors(tmp, pos, obj->position);
     pos[2] -= g_dust_height_offset;
     qzero_nc(vel);
     vel[2] = math_random_float_range(g_dust_rise_speed_min, g_dust_rise_speed_max) * (1.0f / 60.0f);
@@ -72,21 +72,21 @@ void giant_clank_pad_update_us2(Moby *moby)
     spin = math_random_float_range(g_dust_spin_min, g_dust_spin_max);
     size = math_random_float_range(g_dust_size_min, g_dust_size_max);
     tex = FastTweenColor(g_dust_color_start, g_dust_color_end, math_random_float_range(0.0f, 1.0f));
-    count = math_random_int_range(g_dust_count_min, g_dust_count_max);
-    dir = (rand() & 1) ? -count : count;
+    n = math_random_int_range(g_dust_count_min, g_dust_count_max);
+    dir = (rand() & 1) ? -n : n;
     part_spawn_ground_effect(pos, life, spin, size, tex, 2, dir, vel, 0,
                   -(math_random_float_range(g_dust_drag_min, g_dust_drag_max) * (1.0f / 3600.0f)));
 
-    switch (moby->state) {
+    switch (obj->state) {
     case 0:
-        moby_set_state(moby, 1, -1);
+        moby_set_state(obj, 1, -1);
         vars->sound = -1;
         break;
     case 1:
         sound_slot = VOICE_ROW(vars->sound);
-        if ((u8 *)sound_slot->voice.moby != moby || sound_slot->voice.state == VOICE_FREE)
-            vars->sound = PlayMobySound(0, 4, moby);
-        if (g_hero.ground_moby != moby || g_hero.air_frames != 0)
+        if ((u8 *)sound_slot->voice.moby != obj || sound_slot->voice.state == VOICE_FREE)
+            vars->sound = PlayMobySound(0, 4, obj);
+        if (g_hero.ground_moby != obj || g_hero.air_frames != 0)
             break;
         if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
             if (g_current_map_index == LEVEL_DOBBO)
@@ -99,20 +99,20 @@ void giant_clank_pad_update_us2(Moby *moby)
         if (!(g_pad_state.pressed & PAD_TRIANGLE) || g_notice_owner_l00 != 4)
             break;
         if (g_current_map_index == LEVEL_DOBBO || g_current_map_index == LEVEL_DAMOSEL)
-            moby_set_state(moby, 2, -1);
+            moby_set_state(obj, 2, -1);
         else
-            moby_set_state(moby, 4, -1);
+            moby_set_state(obj, 4, -1);
         break;
     case 2:
         if (g_current_map_index == LEVEL_DOBBO) {
             if (req_push_queue(&g_request_queue_l09, 100)) {
                 req_launch_queued(&g_request_queue_l09);
-                moby_set_state(moby, 3, -1);
+                moby_set_state(obj, 3, -1);
             }
         } else if (g_current_map_index == LEVEL_DAMOSEL) {
             if (req_push_queue(&g_request_queue_l09, 0x92)) {
                 req_launch_queued(&g_request_queue_l09);
-                moby_set_state(moby, 3, -1);
+                moby_set_state(obj, 3, -1);
             }
         }
         break;
@@ -122,16 +122,16 @@ void giant_clank_pad_update_us2(Moby *moby)
             break;
         }
     case 4: {
-        int map_index;
+        int lvl;
 
         g_weapon_wheel_slot_six_l09[2] = 0;
-        moby->in_view = 1;
-        map_index = g_current_map_index;
-        moby->flags &= ~MOBY_HIDDEN;
-        if (map_index == LEVEL_DOBBO) {
+        obj->in_view = 1;
+        lvl = g_current_map_index;
+        obj->flags &= ~MOBY_HIDDEN;
+        if (lvl == LEVEL_DOBBO) {
             g_game_flag_table[0x1D] = 1;
             g_game_flag_table[0x2D] = 1;
-        } else if (map_index == LEVEL_DAMOSEL) {
+        } else if (lvl == LEVEL_DAMOSEL) {
             g_game_flag_table[0x87] = 1;
             g_game_flag_table[0x9F] = 1;
         }
@@ -142,6 +142,6 @@ void giant_clank_pad_update_us2(Moby *moby)
     case 6:
         break;
     }
-    if (moby->state_time < 0xFFFF)
-        moby->state_time += 1;
+    if (obj->state_time < 0xFFFF)
+        obj->state_time += 1;
 }

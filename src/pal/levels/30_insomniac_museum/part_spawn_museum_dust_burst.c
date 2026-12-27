@@ -6,9 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-
-extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+#include "game/particles.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern int g_museum_dust_start_a[] SDATA(D_L30_001B1820);
@@ -42,21 +40,21 @@ void part_spawn_museum_dust_burst_pal(Moby *moby, void *position, int count,
                       float size, float end_size)
 {
     float offset[4], velocity[4], accel[4], motion[4];
-    int start, end;
-    int life_a, life_b, life_c;
+    int start_color, end_color;
+    int a, b, c;
     Particle *particle;
-    char *vars = moby->pvars;
+    char *moby_velocity = moby->pvars;
 
     if (g_current_map_index == 21 || g_current_map_index == LEVEL_INSOMNIAC_MUSEUM) {
-        start = 0x30301010;
-        end = g_museum_dust_end_a[0];
+        start_color = 0x30301010;
+        end_color = g_museum_dust_end_a[0];
     } else {
-        start = g_museum_dust_start_a[0];
-        end = g_museum_dust_end_a[0];
+        start_color = g_museum_dust_start_a[0];
+        end_color = g_museum_dust_end_a[0];
     }
     if (!GetCollHitMaterial()) {
-        start = g_museum_dust_start_b[0];
-        end = g_museum_dust_end_b[0];
+        start_color = g_museum_dust_start_b[0];
+        end_color = g_museum_dust_end_b[0];
     }
     {
         int i;
@@ -73,7 +71,7 @@ void part_spawn_museum_dust_burst_pal(Moby *moby, void *position, int count,
                 float range = speed * ((max_radius - FastVecLength(offset)) * PAL_SPEED(PER_SEC(1))) / max_radius;
                 vec_scale_to_length(velocity, offset, math_random_float_range(range / g_museum_dust_range_divisor[0], range));
             }
-            qcopy(motion, vars);
+            qcopy(motion, moby_velocity);
             motion[2] *= g_museum_dust_motion_z_scale[0];
             FastVecAdd(velocity, velocity, motion);
             velocity[2] += math_random_float_range(rise / g_museum_dust_rise_divisor[0], rise) * PAL_SPEED(PER_SEC(1));
@@ -82,10 +80,10 @@ void part_spawn_museum_dust_burst_pal(Moby *moby, void *position, int count,
             offset[2] += g_museum_dust_offset_z[0];
             velocity[3] = size;
             accel[3] = end_size;
-            life_a = FloatToInt((math_random_float_range(g_museum_dust_range_a_min[0], g_museum_dust_range_a_max[0]) * 5.0f + 2.0f) * 0.16666667f);
-            life_b = FloatToInt((math_random_float_range(g_museum_dust_range_b_min[0], g_museum_dust_range_b_max[0]) * 5.0f + 2.0f) * 0.16666667f);
-            life_c = FloatToInt((math_random_float_range(g_museum_dust_range_c_min[0], g_museum_dust_range_c_max[0]) * 5.0f + 2.0f) * 0.16666667f);
-            particle = part_spawn_trail(offset, velocity, accel, start, end, life_a, life_b, life_c, -1);
+            a = FloatToInt((math_random_float_range(g_museum_dust_range_a_min[0], g_museum_dust_range_a_max[0]) * 5.0f + 2.0f) * 0.16666667f);
+            b = FloatToInt((math_random_float_range(g_museum_dust_range_b_min[0], g_museum_dust_range_b_max[0]) * 5.0f + 2.0f) * 0.16666667f);
+            c = FloatToInt((math_random_float_range(g_museum_dust_range_c_min[0], g_museum_dust_range_c_max[0]) * 5.0f + 2.0f) * 0.16666667f);
+            particle = part_spawn_trail(offset, velocity, accel, start_color, end_color, a, b, c, -1);
             if (particle && (rand() & 1))
                 particle->blend = 0x48;
         }

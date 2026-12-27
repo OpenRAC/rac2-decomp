@@ -100,16 +100,16 @@ void launcher_sequence_update_pal(char *moby_arg)
                 moby_set_state(moby, 3, -1);
             break;
     case 3: {
-            float dist;
+            float distance;
             unsigned short *id_ptr;
             Moby *member;
-            char buf[16];
+            char launch_pos[16];
 
-            dist = SteerTowardTarget_pal(moby);
-            if (dist < 3.0f) {
+            distance = SteerTowardTarget_pal(moby);
+            if (distance < 3.0f) {
                 if (state->ids[state->idx] != -1) {
-                    matrix_mul_vec3(buf, &g_launcher_launch_offset, moby->rot_rows);
-                    FastVecAdd(buf, buf, moby->position);
+                    matrix_mul_vec3(launch_pos, &g_launcher_launch_offset, moby->rot_rows);
+                    FastVecAdd(launch_pos, launch_pos, moby->position);
                     for (id_ptr = g_moby_group_lists_l07[state->ids[state->idx]];
                          (state->ids[state->idx] & 0xFF) != 0xFF &&
                          state->ids[state->idx] <= g_moby_group_count_l07[0] && id_ptr != 0 &&
@@ -123,11 +123,11 @@ void launcher_sequence_update_pal(char *moby_arg)
                                 switch (member->oclass) {
                                 case MOBY_CLASS_SIBERIUS_ENTITY_ACTIONS:
                                     PlayMobySound(0, 0, moby);
-                                    entity_launch_member_a_pal(member, buf, member->position, moby, state->f110);
+                                    entity_launch_member_a_pal(member, launch_pos, member->position, moby, state->f110);
                                     break;
                                 case MOBY_CLASS_SHOOTER_ENTITY:
                                     PlayMobySound(0, 0, moby);
-                                    entity_launch_member_b_pal(member, buf, member->position, moby, state->f110);
+                                    entity_launch_member_b_pal(member, launch_pos, member->position, moby, state->f110);
                                     break;
                                 }
                             }
@@ -155,19 +155,19 @@ void launcher_sequence_update_pal(char *moby_arg)
     if (state->f110 != 0)
         return;
     {
-        char buf2[16];
+        char blast_dir[16];
         Impact *slot_id;
-        float strength;
+        float damage;
 
         slot_id = moby_get_hit(moby, 0x10000, 0);
-        strength = moby_update_aim_target_strength_pal(moby, (int)slot_id);
-        ApproachValue(&state->f20, 0.0f, strength);
+        damage = moby_update_aim_target_strength_pal(moby, (int)slot_id);
+        ApproachValue(&state->f20, 0.0f, damage);
         moby->hit_slot = 0xFF;
         if (state->f20 == 0.0f) {
             part_spawn_masked_debris_pal(moby, 0x7F7, state->b60, 0xFF, 5.0f, 10.0f, 5.0f, 10.0f);
-            FastVecSub(buf2, g_camera_l07.pos, moby->position);
-            vec_scale_to_length(buf2, buf2, 1.0f);
-            part_spawn_blast_effect_moby_pal(moby, moby->position, buf2, 0.0f);
+            FastVecSub(blast_dir, g_camera_l07.pos, moby->position);
+            vec_scale_to_length(blast_dir, blast_dir, 1.0f);
+            part_spawn_blast_effect_moby_pal(moby, moby->position, blast_dir, 0.0f);
             PlayMobySound(2, 0, moby);
             DeleteMoby((int)moby);
         }

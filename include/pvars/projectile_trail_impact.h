@@ -4,6 +4,8 @@
 #include "common.h"
 #include "structs/moby.h"
 
+struct Particle;
+
 struct Moby;
 
 /*
@@ -17,7 +19,7 @@ typedef struct ProjectileTrailImpactVars {
     /* 0x3C */ Moby *owner;
     /* 0x40 */ f32 speed;
     /* 0x44 */ u8 pad_44[0x4];
-    /* 0x48 */ struct Moby *child;
+    /* 0x48 */ struct Particle *child;
 } ProjectileTrailImpactVars;
 
 #endif /* PVARS_PROJECTILE_TRAIL_IMPACT_H */

@@ -5,9 +5,9 @@
 #include "vector_math.h"
 #include "pvars/hoverbike_racer.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 #include "globals/route_path_entry.h"
 #include "globals/is_pal_video.h"
-
 
 typedef struct {
     char pad0[0x54];
@@ -40,7 +40,6 @@ extern L04RaceDelay g_race_start_delays[];
 extern int g_current_race_index __attribute__((sda));
 extern float g_race_checkpoint_duration __attribute__((sda));
 extern IsPalVideo g_is_pal_video __attribute__((sda));
-extern void racer_reset_for_race(Moby *);
 
 /* Sets up a race controller's participants: counts the 21 member slots, copies the route links of
    the first racer into the controller, gives each racer a random group (at most four per group),

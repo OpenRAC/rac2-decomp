@@ -24,7 +24,7 @@ extern CollisionHit g_collision_hit_l01;
 
 /* Target selection: the nearest visible candidate in front of the player within the aim cone. */
 /* Picks the target the player is aiming at: the closest visible object in front of him inside the aiming cone. Returns the target and updates the aim angles. */
-char *hero_l01_find_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *pitch) {
+char *hero_find_aim_target_l01(Moby *moby,Vec4 *origin,float *yaw,float *pitch) {
     struct { Vec4 origin,offset,player; char *disabled[128]; Vec4 target,aim,ray,axis; } frame;
     Vec4 *start=&frame.origin;
     OozlaHeroFindVars *vars=moby->pvars;

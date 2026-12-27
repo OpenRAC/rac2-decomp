@@ -7,10 +7,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 #include "globals/part_tex_by_type.h"
 
-extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
-    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 extern PartTexByType g_particle_texture_table_l00;
 
 /* Lays a line of grey particles from ORIGIN towards the object's position (+0x10), about

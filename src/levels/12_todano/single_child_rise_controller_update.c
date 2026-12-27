@@ -6,7 +6,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 
 extern s32 linked_moby_is_finished(u8 *);
 extern void linked_moby_trigger_burst(u8 *);
@@ -22,17 +22,17 @@ extern int g_rise_controller_duration __attribute__((sda));
 /* level 12 data reached absolutely: out of the $gp window */
 extern u8 g_moby_nibble_table[];
 
-typedef struct Node {
+typedef struct SingleChildRiseNode {
     s32 f0;               /* 0x00 */
     f32 f4;               /* 0x04 */
     f32 f8;               /* 0x08 */
     s32 fC;               /* 0x0C */
-} Node;
+} SingleChildRiseNode;
 
 /* Waits for its linked moby to finish, rises with it, then blows both up and counts the break as saved progress. */
 void single_child_rise_controller_update(Moby *self)
 {
-    Node *vars = self->pvars;
+    SingleChildRiseNode *vars = self->pvars;
 
     switch (self->state) {
 
@@ -42,7 +42,7 @@ void single_child_rise_controller_update(Moby *self)
         self->state = 1;
         vars->f8 = self->position[2];
         raw_id = (u16)self->uid;
-        if (g_level_l12_checkpoint.mobys.gone[(s16)raw_id] != 0)
+        if (g_level_checkpoint_l12.mobys.gone[(s16)raw_id] != 0)
             goto Destroy;
         {
             s32 saved_bits = g_moby_nibble_table[((s16)raw_id >> 1) + (g_current_map_index << 10)];

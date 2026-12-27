@@ -1,27 +1,27 @@
 /* Level 09: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-u8 g_hero_l09_particle_params_a[16] DATA_SECTION(D_L09_001A7CA0) = {
+u8 g_hero_particle_params_a_l09[16] DATA_SECTION(D_L09_001A7CA0) = {
 #include "data_inc/D_L09_001A7CA0.inc"
 };
 
-u8 g_hero_l09_particle_params_b[16] DATA_SECTION(D_L09_001A7CB0) = {
+u8 g_hero_particle_params_b_l09[16] DATA_SECTION(D_L09_001A7CB0) = {
 #include "data_inc/D_L09_001A7CB0.inc"
 };
 
-f32 g_hero_l09_state_float_param_a DATA_SECTION(D_L09_001A7CD8) = {
+f32 g_hero_state_float_param_a_l09 DATA_SECTION(D_L09_001A7CD8) = {
 #include "data_inc/D_L09_001A7CD8.inc"
 };
 
-f32 g_hero_l09_state_float_param_b DATA_SECTION(D_L09_001A7CDC) = {
+f32 g_hero_state_float_param_b_l09 DATA_SECTION(D_L09_001A7CDC) = {
 #include "data_inc/D_L09_001A7CDC.inc"
 };
 
-u8 g_hero_l09_animation_remap[8] DATA_SECTION(D_L09_001A7DE0) = {
+u8 g_hero_animation_remap_l09[8] DATA_SECTION(D_L09_001A7DE0) = {
 #include "data_inc/D_L09_001A7DE0.inc"
 };
 
-u8 g_hero_l09_state_data[8] DATA_SECTION(D_L09_001A7E00) = {
+u8 g_hero_state_data_l09[8] DATA_SECTION(D_L09_001A7E00) = {
 #include "data_inc/D_L09_001A7E00.inc"
 };
 
@@ -37,11 +37,11 @@ f32 g_glow_quad_matrix[4][4] DATA_SECTION(D_L09_001A9420) = {
 #include "data_inc/D_L09_001A9420.inc"
 };
 
-s32 g_debris_l09_model_ptr DATA_SECTION(D_L09_001AC810) = {
+s32 g_debris_model_ptr_l09 DATA_SECTION(D_L09_001AC810) = {
 #include "data_inc/D_L09_001AC810.inc"
 };
 
-u8 g_hero_l09_state_machine_table[1096] DATA_SECTION(D_L09_001ACEE8) = {
+u8 g_hero_state_machine_table_l09[1096] DATA_SECTION(D_L09_001ACEE8) = {
 #include "data_inc/D_L09_001ACEE8.inc"
 };
 
@@ -57,27 +57,27 @@ f32 g_tether_min_score DATA_SECTION(D_L09_001AF0C8) = {
 #include "data_inc/D_L09_001AF0C8.inc"
 };
 
-f32 g_tether_l09_max_angle DATA_SECTION(D_L09_001AF0CC) = {
+f32 g_tether_max_angle_l09 DATA_SECTION(D_L09_001AF0CC) = {
 #include "data_inc/D_L09_001AF0CC.inc"
 };
 
-f32 g_tether_l09_height_phase_step DATA_SECTION(D_L09_001AF0D0) = {
+f32 g_tether_height_phase_step_l09 DATA_SECTION(D_L09_001AF0D0) = {
 #include "data_inc/D_L09_001AF0D0.inc"
 };
 
-f32 g_tether_l09_amp_start DATA_SECTION(D_L09_001AF0D4) = {
+f32 g_tether_amp_start_l09 DATA_SECTION(D_L09_001AF0D4) = {
 #include "data_inc/D_L09_001AF0D4.inc"
 };
 
-f32 g_tether_l09_amp_end DATA_SECTION(D_L09_001AF0D8) = {
+f32 g_tether_amp_end_l09 DATA_SECTION(D_L09_001AF0D8) = {
 #include "data_inc/D_L09_001AF0D8.inc"
 };
 
-f32 g_tether_l09_height_phase_speed DATA_SECTION(D_L09_001AF0E0) = {
+f32 g_tether_height_phase_speed_l09 DATA_SECTION(D_L09_001AF0E0) = {
 #include "data_inc/D_L09_001AF0E0.inc"
 };
 
-f32 g_tether_l09_angle_phase_speed DATA_SECTION(D_L09_001AF0E8) = {
+f32 g_tether_angle_phase_speed_l09 DATA_SECTION(D_L09_001AF0E8) = {
 #include "data_inc/D_L09_001AF0E8.inc"
 };
 
@@ -85,33 +85,33 @@ f32 g_tether_angle_phase_step DATA_SECTION(D_L09_001AF0EC) = {
 #include "data_inc/D_L09_001AF0EC.inc"
 };
 
-f32 g_tether_l09_wave_amp DATA_SECTION(D_L09_001AF0F0) = {
+f32 g_tether_wave_amp_l09 DATA_SECTION(D_L09_001AF0F0) = {
 #include "data_inc/D_L09_001AF0F0.inc"
 };
 
-f32 g_tether_l09_radial_scale DATA_SECTION(D_L09_001AF0F4) = {
+f32 g_tether_radial_scale_l09 DATA_SECTION(D_L09_001AF0F4) = {
 #include "data_inc/D_L09_001AF0F4.inc"
 };
 
-f32 g_tether_l09_wave_phase_speed DATA_SECTION(D_L09_001AF0FC) = {
+f32 g_tether_wave_phase_speed_l09 DATA_SECTION(D_L09_001AF0FC) = {
 #include "data_inc/D_L09_001AF0FC.inc"
 };
 
-f32 g_tether_l09_wave_phase_step DATA_SECTION(D_L09_001AF100) = {
+f32 g_tether_wave_phase_step_l09 DATA_SECTION(D_L09_001AF100) = {
 #include "data_inc/D_L09_001AF100.inc"
 };
 
-f32 g_tether_l09_jitter_min DATA_SECTION(D_L09_001AF114) = 0;
+f32 g_tether_jitter_min_l09 DATA_SECTION(D_L09_001AF114) = 0;
 
-f32 g_tether_l09_jitter_max DATA_SECTION(D_L09_001AF118) = {
+f32 g_tether_jitter_max_l09 DATA_SECTION(D_L09_001AF118) = {
 #include "data_inc/D_L09_001AF118.inc"
 };
 
-f32 g_tether_l09_vec_scale DATA_SECTION(D_L09_001AF158) = {
+f32 g_tether_vec_scale_l09 DATA_SECTION(D_L09_001AF158) = {
 #include "data_inc/D_L09_001AF158.inc"
 };
 
-f32 g_tether_l09_angle_score_weight DATA_SECTION(D_L09_001AF15C) = {
+f32 g_tether_angle_score_weight_l09 DATA_SECTION(D_L09_001AF15C) = {
 #include "data_inc/D_L09_001AF15C.inc"
 };
 
@@ -131,7 +131,7 @@ f32 g_death_piece_params_a[8] DATA_SECTION(D_L09_001AF9E0) = {
 #include "data_inc/D_L09_001AF9E0.inc"
 };
 
-f32 g_aim_l09_target_max_angle DATA_SECTION(D_L09_001B0460) = {
+f32 g_aim_target_max_angle_l09 DATA_SECTION(D_L09_001B0460) = {
 #include "data_inc/D_L09_001B0460.inc"
 };
 
@@ -217,7 +217,7 @@ f32 g_falling_part_hero_range DATA_SECTION(D_L09_001B0C40) = {
 #include "data_inc/D_L09_001B0C40.inc"
 };
 
-f32 g_falling_l09_part_drop DATA_SECTION(D_L09_001B0C44) = {
+f32 g_falling_part_drop_l09 DATA_SECTION(D_L09_001B0C44) = {
 #include "data_inc/D_L09_001B0C44.inc"
 };
 
@@ -235,7 +235,7 @@ f32 g_beam_blend_rate DATA_SECTION(D_L09_001B0EE0) = {
 #include "data_inc/D_L09_001B0EE0.inc"
 };
 
-f32 g_beam_l09_scale_factor DATA_SECTION(D_L09_001B0EE4) = {
+f32 g_beam_scale_factor_l09 DATA_SECTION(D_L09_001B0EE4) = {
 #include "data_inc/D_L09_001B0EE4.inc"
 };
 
@@ -431,7 +431,7 @@ s32 g_light_ring_point_count DATA_SECTION(D_L09_001B11D8) = {
 #include "data_inc/D_L09_001B11D8.inc"
 };
 
-f32 g_quad_l09_corner_table[4][4] DATA_SECTION(D_L09_001B1200) = {
+f32 g_quad_corner_table_l09[4][4] DATA_SECTION(D_L09_001B1200) = {
 #include "data_inc/D_L09_001B1200.inc"
 };
 

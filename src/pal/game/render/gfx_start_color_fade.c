@@ -10,13 +10,13 @@
 
 
 /* Starts a color fade on a moby: sets the timer from the fade length, keeping the progress of a fade already running (PAL: 50 Hz frame counts). */
-void gfx_start_color_fade_pal(int first, char *object)
+void gfx_start_color_fade_pal(int owner, char *fade)
 {
-    char *state = object;
+    char *state = fade;
     short old_timer = *(short *)state;
     int total;
     float limit;
-    int result;
+    int new_timer;
 
     if (old_timer != 0 && *(short *)(state + 2) == 0)
         return;
@@ -25,13 +25,13 @@ void gfx_start_color_fade_pal(int first, char *object)
     *(short *)state = total;
     if (old_timer != 0) {
         limit = IntToFloat(PAL_FRAMES(*(short *)(state + 0xE)));
-        result = FloatToInt((float)(PAL_FRAMES(*(short *)(state + 0xC))) * ((float)old_timer / limit));
-        *(short *)state = (short)result;
-        if ((short)result <= 0)
+        new_timer = FloatToInt((float)(PAL_FRAMES(*(short *)(state + 0xC))) * ((float)old_timer / limit));
+        *(short *)state = (short)new_timer;
+        if ((short)new_timer <= 0)
             *(short *)state = 1;
     } else {
         int red, green, blue;
-        get_moby_color(first, (char *)&red, (char *)&green, (char *)&blue);
+        get_moby_color(owner, (char *)&red, (char *)&green, (char *)&blue);
         *(char *)(state + 4) = (unsigned char)red;
         *(char *)(state + 5) = (unsigned char)green;
         *(char *)(state + 6) = (unsigned char)blue;
@@ -39,36 +39,36 @@ void gfx_start_color_fade_pal(int first, char *object)
 }
 
 /* Updates a color fade on a moby each frame and sets its color; the fade goes there and back (PAL: 50 Hz frame counts). */
-void gfx_update_color_fade_pal(void *owner, DecoyVars *obj)
+void gfx_update_color_fade_pal(void *owner, DecoyVars *fade)
 {
-    int r, g, green;
-    float limit, f;
+    int red, green, blue;
+    float duration, blend;
 
-    if (obj->unk_00 == 0)
+    if (fade->unk_00 == 0)
         return;
 
-    if (FastDecTimer(obj) != 0) {
-        if (obj->unk_02 != 0) {
-            set_moby_color(owner, obj->unk_04, obj->unk_05, obj->unk_06);
+    if (FastDecTimer(fade) != 0) {
+        if (fade->unk_02 != 0) {
+            set_moby_color(owner, fade->unk_04, fade->unk_05, fade->unk_06);
             return;
         }
-        obj->unk_02 = 1;
-        obj->unk_00 = PAL_FRAMES(obj->unk_0E);
+        fade->unk_02 = 1;
+        fade->unk_00 = PAL_FRAMES(fade->unk_0E);
     }
 
-    if (obj->unk_02 == 0) {
-        limit = IntToFloat(PAL_FRAMES(obj->unk_0C));
-        f = (limit - (float)obj->unk_00) / limit;
-        r = obj->unk_07 ? FloatToInt((float)obj->unk_04 + (float)(obj->unk_07 - obj->unk_04) * f) : obj->unk_04;
-        g = obj->unk_08 ? FloatToInt((float)obj->unk_05 + (float)(obj->unk_08 - obj->unk_05) * f) : obj->unk_05;
-        green = obj->unk_09 ? FloatToInt((float)obj->unk_06 + (float)(obj->unk_09 - obj->unk_06) * f) : obj->unk_06;
+    if (fade->unk_02 == 0) {
+        duration = IntToFloat(PAL_FRAMES(fade->unk_0C));
+        blend = (duration - (float)fade->unk_00) / duration;
+        red = fade->unk_07 ? FloatToInt((float)fade->unk_04 + (float)(fade->unk_07 - fade->unk_04) * blend) : fade->unk_04;
+        green = fade->unk_08 ? FloatToInt((float)fade->unk_05 + (float)(fade->unk_08 - fade->unk_05) * blend) : fade->unk_05;
+        blue = fade->unk_09 ? FloatToInt((float)fade->unk_06 + (float)(fade->unk_09 - fade->unk_06) * blend) : fade->unk_06;
     } else {
-        limit = IntToFloat(PAL_FRAMES(obj->unk_0E));
-        f = (limit - (float)obj->unk_00) / limit;
-        r = obj->unk_07 ? FloatToInt((float)obj->unk_07 + (float)(obj->unk_04 - obj->unk_07) * f) : obj->unk_04;
-        g = obj->unk_08 ? FloatToInt((float)obj->unk_08 + (float)(obj->unk_05 - obj->unk_08) * f) : obj->unk_05;
-        green = obj->unk_09 ? FloatToInt((float)obj->unk_09 + (float)(obj->unk_06 - obj->unk_09) * f) : obj->unk_06;
+        duration = IntToFloat(PAL_FRAMES(fade->unk_0E));
+        blend = (duration - (float)fade->unk_00) / duration;
+        red = fade->unk_07 ? FloatToInt((float)fade->unk_07 + (float)(fade->unk_04 - fade->unk_07) * blend) : fade->unk_04;
+        green = fade->unk_08 ? FloatToInt((float)fade->unk_08 + (float)(fade->unk_05 - fade->unk_08) * blend) : fade->unk_05;
+        blue = fade->unk_09 ? FloatToInt((float)fade->unk_09 + (float)(fade->unk_06 - fade->unk_09) * blend) : fade->unk_06;
     }
 
-    set_moby_color(owner, r, g, green);
+    set_moby_color(owner, red, green, blue);
 }

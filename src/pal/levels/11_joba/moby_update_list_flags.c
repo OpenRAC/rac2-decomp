@@ -7,7 +7,7 @@
 #include "game/render.h"
 
 
-extern MobList ref_L11_0030F060_00;
+extern MobList g_scene_playback_state;
 extern int g_current_map_index __attribute__((sda));
 extern void update_equipment_pieces_pal(void *);
 extern void level_start_progress_cue(void *);
@@ -20,8 +20,8 @@ void moby_update_list_flags_pal(void) {
     int i;
 
     anim_start_startup_animations();
-    for (i = 0; i < ref_L11_0030F060_00.count; i++) {
-        Moby *mob = ref_L11_0030F060_00.mobs[i];
+    for (i = 0; i < g_scene_playback_state.count; i++) {
+        Moby *mob = g_scene_playback_state.mobs[i];
 
         if (mob != 0 && mob->oclass == 0xE29)
             mob->flags |= 0x800;
@@ -34,6 +34,6 @@ void moby_update_list_flags_pal(void) {
                 math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
         }
     }
-    if (g_current_map_index == LEVEL_JOBA && ref_L11_0030F060_00.mode == 2)
+    if (g_current_map_index == LEVEL_JOBA && g_scene_playback_state.mode == 2)
         gfx_add_draw_callback_first(level_start_progress_cue, 0);
 }

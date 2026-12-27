@@ -81,11 +81,8 @@ extern float g_cam_follow_height_target __attribute__((sda)), g_cam_follow_rate_
 extern float g_cam_follow_timer_threshold __attribute__((sda)), g_cam_follow_speed_max __attribute__((sda));
 extern int g_cam_follow_mode_flag __attribute__((sda));
 extern float g_follow_cam_lerp_factor_l00;
-extern int cam_update_overrides(void);
 extern int coll_process_hit(void *, float, int, int, int);
-extern void cam_follow_update_orientation(int);
 /* follow_camera_set_up_spring in every level; levels 16, 22, 23 and 26 also have the q+0x20 setter moby_push_axis_to_linked_node. */
-extern void ref_L00_004224D0_00(float,float);
 
 /* Updates the follow camera each frame: sets its distance, height and speed to suit what the hero is doing, eases toward a locked-on target, and tracks whether something is blocking the view. */
 void cam_follow_update(CameraMoby *camera_moby)
@@ -107,7 +104,7 @@ void cam_follow_update(CameraMoby *camera_moby)
     }
     if (g_hero.state.control_mode==HERO_MODE_LEVITATOR) {
         camera_moby->vars->offsets.distance=0.75f;
-        ref_L00_004224D0_00(0.04f,0.2f);
+        follow_camera_set_up_spring(0.04f,0.2f);
     }
     if (g_current_map_index==LEVEL_OOZLA && g_hero.state.current==HERO_STATE_SLIDE && g_hero.motion.pos[2]>75.0f && g_hero.motion.pos[2]<105.0f) {
         follow_camera_set_auto_pitch(DEG(50));
@@ -212,7 +209,7 @@ void cam_follow_update(CameraMoby *camera_moby)
                 g_camera_l00.follow.look_frames++;
                 if (g_camera_l00.follow.look_frames>400) g_camera_l00.follow.look_frames=400;
                 a=IntToFloat(g_camera_l00.follow.look_frames);a/=IntToFloat(400);
-                follow_camera_turn_to_point_at((char *)g_camera_l00.follow.look_moby+0x10,a*DEG(90),0.0f);
+                follow_camera_turn_to_point_at(g_camera_l00.follow.look_moby->position,a*DEG(90),0.0f);
                 follow_camera_start_slide();follow_camera_set_lateral_spring(0.03f,0.2f);
             }
         }
@@ -228,7 +225,7 @@ void cam_follow_update(CameraMoby *camera_moby)
     if (!g_camera_l00.follow.look_moby && !g_hero.lock_target) g_camera_l00.follow.look_frames=0;
     if (g_hero.state.current==HERO_STATE_BOUNCE_JUMP) {
         follow_camera_start_slide();follow_camera_set_lateral_spring(1,1);
-        ref_L00_004224D0_00(0.06f,0.2f);follow_camera_no_pull_back();
+        follow_camera_set_up_spring(0.06f,0.2f);follow_camera_no_pull_back();
     }
     if (g_hero.state.current==HERO_STATE_CHARGE_BOOTS) {
         follow_camera_set_lateral_spring(0.04f,0.2f);

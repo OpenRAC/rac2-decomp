@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -18,7 +19,7 @@ typedef struct {
     u8 at010[0x10];
     u8 at020[0x28];
     f32 gravity;
-} Sub;
+} MobyGravitySpinPart;
 
 /* clear five object fields; independently qualified in this overlay */
 /* Sets five whole-number fields of an object to zero. */
@@ -35,44 +36,30 @@ void vec_copy5_blend_first(f32 *dst, f32 *src, f32 angle) {
  dst[4]=src[4];
 }
 
-typedef void (*L00_Dispatch)(void *);
+extern CameraType g_camera_types_l00[];
 
-typedef struct {
-    L00_Dispatch entries[5];
-} L00_DispatchRecord;
-
-/* The shared class table: a 0x14-byte record per type index, its entries at +0x8. */
-extern L00_DispatchRecord g_object_dispatch_table_alt[];
-
-/* Calls the object's class entry 2 for the type index in its +0x8C halfword. */
-/* Runs the object's type-specific update step, if its type has one. */
-void moby_call_class_update(char *object) {
-    L00_Dispatch callback = g_object_dispatch_table_alt[*(short *)(object + 0x8C)].entries[2];
-    if (callback != 0)
-        callback(object);
+/* Tells the type of the camera that the camera is the current one now. */
+void cam_call_type_activate_l00(Camera *camera) {
+    void (*activate)(Camera *) = g_camera_types_l00[camera->type].activate;
+    if (activate != 0)
+        activate(camera);
 }
 
-/* Calls the object's class entry 4 for the type index in its +0x8C halfword. */
-/* Runs the object's type-specific cleanup step, if its type has one. */
-void moby_call_class_cleanup(char *object) {
-    L00_Dispatch callback = g_object_dispatch_table_alt[*(short *)(object + 0x8C)].entries[4];
-    if (callback != 0)
-        callback(object);
+/* Lets the type of the camera clean up. The camera update calls it first in each frame. */
+void cam_call_type_exit_l00(Camera *camera) {
+    void (*exit)(Camera *) = g_camera_types_l00[camera->type].exit;
+    if (exit != 0)
+        exit(camera);
 }
 
-typedef struct {
-    int key;
-    int pad[4];
-} CameraTypeRecord;
-
-extern CameraTypeRecord level_camera_types[];
+extern CameraType level_camera_types[];
 
 /* rac1-decomp src/overlays/shared/camera_001EB508.c: func_L00_001ED5B0 */
 /* Returns the index of the entry with the given key, or of the -1 terminator. */
 /* Looks up a camera entry by its id number and returns its position in the list. */
 int cam_find_entry_index(int key) {
     int i = 0;
-    while (level_camera_types[i].key != -1 && level_camera_types[i].key != key) {
+    while (level_camera_types[i].id != -1 && level_camera_types[i].id != key) {
         i++;
     }
     return i;
@@ -113,7 +100,7 @@ int math_return_one_alt(void) {
 void moby_apply_gravity_spin(Moby *moby)
 {
     Vec4f scratch[6];
-    Sub *pvars = moby->pvars;
+    MobyGravitySpinPart *pvars = moby->pvars;
 
     gravity_offset_position(moby->position, pvars, pvars, pvars->gravity);
     FastVecAdd(moby->position, moby->position, pvars);
@@ -131,7 +118,7 @@ void moby_apply_gravity_spin(Moby *moby)
 void moby_apply_gravity_spin_alt(Moby *moby)
 {
     Vec4f scratch[6];
-    Sub *pvars = moby->pvars;
+    MobyGravitySpinPart *pvars = moby->pvars;
 
     gravity_offset_position(moby->position, pvars, pvars, pvars->gravity);
     FastVecAdd(moby->position, moby->position, pvars);

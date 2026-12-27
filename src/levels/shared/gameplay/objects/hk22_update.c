@@ -15,12 +15,12 @@
 #include "game/camera.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "game/particles.h"
 #define PAD ((PadState *)g_pad_state)
 
 extern float g_hk22_speed_scale __attribute__((sda));
 extern float g_beam_damping_factor_l00[];
 extern void hud_add_moby_marker(void *, float, unsigned int, int, int, float, int, float, int);
-extern Moby *effect_spawn_owned_moby(void *, void *, void *, void *);
 
 /* Updates the HK-22 moby (class 3310). When the fire button is pressed and the weapon is
    ready, it fires three shots in a small spread, aimed at the locked-on target if there is
@@ -42,7 +42,7 @@ void hk22_update(Moby *object) {
     object->scale = object->pclass->scale * g_hk22_speed_scale;
     g_beam_damping_factor_l00[0] = 0.1f;
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         if (state->cooldown_left > 0.0f && get_ammo(-1))
             color = 0x600000FF;

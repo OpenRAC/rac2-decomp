@@ -32,7 +32,6 @@ extern char g_str_snd_queue_overflow[];
 
 extern void snd_PrepareReturnBuffer(void *, int);
 extern int sif_rpc_is_handle_valid(void *);
-extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, int);
 extern void printf(char *, ...);
 extern void snd_PostMessage(void);
 

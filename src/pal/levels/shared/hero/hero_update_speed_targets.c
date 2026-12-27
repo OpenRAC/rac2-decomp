@@ -5,7 +5,7 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "vector_math.h"
-/* hero_l22_update_speed_targets_pal, the PAL copy of hero_l22_update_speed_targets: the same C, where lit 0.024f becomes 0.0288f. */
+/* hero_update_speed_targets_l22_pal, the PAL copy of hero_update_speed_targets_l22: the same C, where lit 0.024f becomes 0.0288f. */
 
 
 /* Loads the level's tuning constants and starts the two subsystems. */
@@ -21,7 +21,7 @@
 
 
 /* Sets the hero's speed targets for its current mode and state, then eases the current speeds toward them (PAL: 50 Hz rates). */
-extern void hero_l22_update_speed_targets_pal(void);
+extern void hero_update_speed_targets_l22_pal(void);
 
 /* the three routines the tuning table points at; their places differ per level */
 
@@ -33,60 +33,60 @@ extern void hero_l22_update_speed_targets_pal(void);
    live across the calls; the three table entries are the routines the tuning
    table points at, whose places differ from level to level. */
 
-void hero_l22_update_speed_targets_pal(void) {
-    Hero *hero = &g_hero;
-    switch (hero->vehicle_mode) {
+void hero_update_speed_targets_l22_pal(void) {
+    Hero *g = &g_hero;
+    switch (g->vehicle_mode) {
     case HERO_AS_RATCHET:
-        hero->capsule_top_target = 0.8f;
-        hero->capsule_bottom_target = 0.7f;
-        hero->capsule_radius_target = 0.45f;
+        g->capsule_top_target = 0.8f;
+        g->capsule_bottom_target = 0.7f;
+        g->capsule_radius_target = 0.45f;
         break;
     case HERO_AS_CLANK:
-        hero->capsule_top_target = 0.59999996f;
-        hero->capsule_bottom_target = 0.45000002f;
-        hero->capsule_radius_target = 0.3f;
+        g->capsule_top_target = 0.59999996f;
+        g->capsule_bottom_target = 0.45000002f;
+        g->capsule_radius_target = 0.3f;
         break;
     case HERO_AS_GIANT_CLANK:
-        hero->capsule_top_target = 5.25f;
-        hero->capsule_bottom_target = 4.45f;
-        hero->capsule_radius_target = 3.75f;
+        g->capsule_top_target = 5.25f;
+        g->capsule_bottom_target = 4.45f;
+        g->capsule_radius_target = 3.75f;
         break;
     }
     {
-        Hero *hero = &g_hero;
-        if (hero->state.control_mode == HERO_MODE_JUMP) {
-            if (hero->takeoff_frame < hero->state_timer && !hero->past_jump_apex)
-                hero->capsule_bottom_target = hero->jump_capsule_bottom;
-        } else if (hero->state.current == HERO_STATE_FALL) {
-            hero->capsule_bottom_target = 0.5f;
-        } else if (hero->state.current == HERO_STATE_CROUCH) {
-            hero->capsule_top_target = 0.35000002f;
-        } else if ((unsigned)(hero->state.control_mode - 17) < 2) {
-            hero->capsule_top_target = 0;
-            hero->capsule_bottom_target = 0;
-        } else if (hero->on_ice_ground && hero->grounded_frames) {
-            hero->capsule_top_target = 0.8f;
-            hero->capsule_bottom_target = 0.9f;
+        Hero *g = &g_hero;
+        if (g->state.control_mode == HERO_MODE_JUMP) {
+            if (g->takeoff_frame < g->state_timer && !g->past_jump_apex)
+                g->capsule_bottom_target = g->jump_capsule_bottom;
+        } else if (g->state.current == HERO_STATE_FALL) {
+            g->capsule_bottom_target = 0.5f;
+        } else if (g->state.current == HERO_STATE_CROUCH) {
+            g->capsule_top_target = 0.35000002f;
+        } else if ((unsigned)(g->state.control_mode - 17) < 2) {
+            g->capsule_top_target = 0;
+            g->capsule_bottom_target = 0;
+        } else if (g->on_ice_ground && g->grounded_frames) {
+            g->capsule_top_target = 0.8f;
+            g->capsule_bottom_target = 0.9f;
         } else {
-            Hero *hero = &g_hero;
-            if (hero->state.current == HERO_STATE_FREEZE_IN_WATER)
-                hero->capsule_radius_target = 0.8f;
+            Hero *g = &g_hero;
+            if (g->state.current == HERO_STATE_FREEZE_IN_WATER)
+                g->capsule_radius_target = 0.8f;
         }
     }
     {
-        Hero *hero = &g_hero;
-        if (hero->wall_hit && hero->state.prev_control_mode != HERO_MODE_WATER_SURFACE && hero->state.prev2_control_mode != 18 &&
-            (hero->vehicle_mode != HERO_AS_RATCHET || !(hero->capsule_bottom < 0.53f)) &&
-            hero->state.control_mode != HERO_MODE_SWIM && !hero->in_water &&
-            !(vec_distance_xy(hero->wall_contact_point, hero->motion.pos) > hero->capsule_radius * 0.5f))
+        Hero *g = &g_hero;
+        if (g->wall_hit && g->state.prev_control_mode != HERO_MODE_WATER_SURFACE && g->state.prev2_control_mode != 18 &&
+            (g->vehicle_mode != HERO_AS_RATCHET || !(g->capsule_bottom < 0.53f)) &&
+            g->state.control_mode != HERO_MODE_SWIM && !g->in_water &&
+            !(vec_distance_xy(g->wall_contact_point, g->motion.pos) > g->capsule_radius * 0.5f))
             return;
     }
     {
         float *speed_targets = &g_hero.capsule_top;
-        Hero *hero = (char *)speed_targets - 0x250;
-        ApproachValue(speed_targets, hero->capsule_top_target, 0.024f);
-        ApproachValue(speed_targets + 1, hero->capsule_bottom_target, 0.024f);
-        math_spring_float_to_goal(speed_targets + 5, speed_targets + 6, hero->capsule_radius_target, PAL_ACCEL(0.02f), PAL_ACCEL(0.3f), PAL_SPEED(PER_SEC(4)));
+        Hero *g = (char *)speed_targets - 0x250;
+        ApproachValue(speed_targets, g->capsule_top_target, 0.024f);
+        ApproachValue(speed_targets + 1, g->capsule_bottom_target, 0.024f);
+        math_spring_float_to_goal(speed_targets + 5, speed_targets + 6, g->capsule_radius_target, PAL_ACCEL(0.02f), PAL_ACCEL(0.3f), PAL_SPEED(PER_SEC(4)));
     }
 }
 

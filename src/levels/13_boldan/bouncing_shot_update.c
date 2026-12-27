@@ -24,12 +24,12 @@ typedef struct BouncingShotVars {
 
 extern unsigned char g_bouncing_weapon_index;
 /* Keep the model load as one macro instruction, as in retail. */
-extern int g_shot_l13_model_id __attribute__((sda));
+extern int g_shot_model_id_l13 __attribute__((sda));
 extern CollisionHit g_collision_hit_l13;
 extern WeaponRow g_weapon_table_l13[];
 
 /* Moves a bouncing shot, checks what it hits, and on impact starts a bounce or a bigger burst after enough hits. */
-void bouncing_l13_shot_update(Moby *obj) {
+void bouncing_shot_update_l13(Moby *obj) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
@@ -67,7 +67,7 @@ void bouncing_l13_shot_update(Moby *obj) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
                 model = g_collision_hit_l13.moby;
-                if (((int)model->update) != g_shot_l13_model_id || model->oclass == 0x336) {
+                if (((int)model->update) != g_shot_model_id_l13 || model->oclass == 0x336) {
                     obj->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l13.point;
@@ -97,6 +97,6 @@ void bouncing_l13_shot_update(Moby *obj) {
         if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(obj, &frame.velocity, &frame.normal);
     }
 }

@@ -9,13 +9,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 extern int g_current_map_index;
 extern int g_lightning_point_count __attribute__((sda));
 extern LevelPath *g_paths_l11[];
 extern char g_ribbon_row_table[];
-extern void ResetBoltPointsToLine(void *);
-extern void lightning_rebuild_bolt_points(char *);
 extern void draw_object_ribbon_pair_pal(char *);
 extern int gfx_add_point_light(void *, int, float, float);
 

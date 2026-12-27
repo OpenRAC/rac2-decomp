@@ -1,6 +1,6 @@
 #include "names.h"
 #include "structs/cuboid.h"
-/* trigger_l00_zone_update_l05_pal, the PAL copy of trigger_l00_zone_update: the same C, where game_set_slowdown_factor
+/* trigger_l00_zone_update_l05_pal, the PAL copy of trigger_zone_update_l00: the same C, where game_set_slowdown_factor
    becomes game_set_slowdown_factor_pal; hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; snd_play_indexed
    becomes snd_play_indexed_pal. */
 #include "common.h"
@@ -25,12 +25,12 @@ extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern int g_current_game_mode_l06;
-extern char g_str_l06_item_trigger_debug[];
+extern char g_str_item_trigger_debug_l06[];
 extern int g_level_frame_count_l06;
 extern Cuboid *g_cuboids_l06;
 extern RequestQueue g_request_queue_l06;
 extern short **g_item_trigger_entry_lists[];
-extern char g_str_l06_item_trigger_debug_2[];
+extern char g_str_item_trigger_debug_2_l06[];
 
 
 /* Trigger zone: waits until the player (or a switch) sets it off, then checks the needed items, runs the request, repositions the player, marks flags and saves (PAL). */
@@ -79,7 +79,7 @@ void trigger_l00_zone_update_l05_pal(Moby *moby)
                         continue;
                 }
                 if (req_push_queue(&g_request_queue_l06, e) == 0 && i == 0) {
-                    STUB_printf(g_str_l06_item_trigger_debug_2, moby->oclass, moby->uid, g_current_map_index, vars->request_list, e);
+                    STUB_printf(g_str_item_trigger_debug_2_l06, moby->oclass, moby->uid, g_current_map_index, vars->request_list, e);
                     return;
                 }
                 fail = 0;
@@ -91,7 +91,7 @@ void trigger_l00_zone_update_l05_pal(Moby *moby)
            on an 8-byte boundary. */
         do {
             if (missing != 0)
-                STUB_printf(g_str_l06_item_trigger_debug, g_current_map_index, vars->request_list);
+                STUB_printf(g_str_item_trigger_debug_l06, g_current_map_index, vars->request_list);
         } while (0);
         if (fail != 0) {
             vars->tail.b.has_request = 0;

@@ -75,7 +75,7 @@ void UpdateLaunchVolume(Moby *self) {
             fall_height = (top_height - projected[2]) * 2.0f; duration += square_root(fall_height / PER_SEC_SQ(20));
             FastVecSub(launch_velocity, projected, g_hero.motion.pos); FastVecScale(launch_velocity, launch_velocity, 1.0f / duration);
             launch_velocity[2] = square_root(rise_height * PER_SEC_SQ(20));
-            hero_l00_set_move_state(0x44, 1);
+            hero_set_move_state_l00(0x44, 1);
             qcopy(g_hero.motion.velocity, launch_velocity);
         }
     }

@@ -42,7 +42,7 @@ extern float g_laser_base_length_a __attribute__((sda));
 extern float g_laser_base_length_b __attribute__((sda));
 extern CameraSystem g_camera_l12;
 extern float g_laser_base_length_c[];
-extern void ref_L12_00429ED8_00(void *);
+extern void effect_init_transform_record(void *);
 
 
 typedef struct {
@@ -65,7 +65,7 @@ void gfx_draw_laser_beam(int unused0, int unused1, int unused2, int unused3,
     float *tex_v;
     float angle, cosine, sine, inner_size;
     int i, j;
-    ref_L12_00429ED8_00(&quad);
+    effect_init_transform_record(&quad);
     gfx_init_quad_packet_state(&quad, g_laser_quad_state_a, 1, 0x80);
     second_vertex = quad.corners[1];
     tex_u = quad.uv[0];

@@ -6,12 +6,12 @@
    splits the address into a high-part register of its own. */
 
 extern u8 g_language;
-extern char Fd8e166aa_D_001B7F80[];
+extern char g_fading_text_style[];
 
 /* Turns the offsets in a loaded data table into real addresses so the entries can be used directly. */
 void load_relocate_data_table_offsets(void)
 {
-    char *data = Fd8e166aa_D_001B7F80;
+    char *data = g_fading_text_style;
     int i = 0;
     int *table = *(int **)(data + 8);
     char *language_table = (char *)table + table[g_language];

@@ -4,12 +4,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-
-extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+#include "game/particles.h"
 
 /* KEPT: built with -frac2-sticky-volatile-refs; see docs/build/compiler-notes.md. */
-
 
 /* Not a colour: the frames that a trail takes to fade in, stays and takes to fade out, when the caller gives none. */
 extern int g_spark_rgb __attribute__((sda));

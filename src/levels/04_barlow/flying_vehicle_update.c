@@ -74,7 +74,7 @@ void flying_vehicle_update(Moby *moby)
   qcopy(temp, entry->position);
   if (vec_distance_xy(entry->position, g_hero.motion.pos) < 2.0f && g_hero.ground_moby != moby) break;
   qcopy(moby->position, vars->start_position);
-  moby_l01_turn_toward_target(moby, &g_paths_l04[vars->path]->points[1].x);
+  moby_turn_toward_target_l01(moby, &g_paths_l04[vars->path]->points[1].x);
   qcopy(vars->start_position, moby->position);
   if (vec_distance_xy(moby->position, &g_paths_l04[vars->path]->points[1].x) <= 0.5f) {
    moby_set_state(moby, 4, -1);
@@ -85,7 +85,7 @@ void flying_vehicle_update(Moby *moby)
   qcopy(temp, entry->position);
   if (vec_distance_xy(entry->position, g_hero.motion.pos) < 2.0f && g_hero.ground_moby != moby) break;
   qcopy(moby->position, vars->start_position);
-  moby_l01_turn_toward_target(moby, g_paths_l04[vars->path]->points);
+  moby_turn_toward_target_l01(moby, g_paths_l04[vars->path]->points);
   qcopy(vars->start_position, moby->position);
   if (vec_distance_xy(moby->position, g_paths_l04[vars->path]->points) <= 0.5f) {
    moby_set_state(moby, 3, -1);

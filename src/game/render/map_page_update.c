@@ -8,6 +8,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "structs/disc_table.h"
+#include "game/system.h"
 
 typedef struct {
     char reserved[0xE0];
@@ -45,13 +46,9 @@ extern int *g_map_id_list __attribute__((sda));
 extern int g_current_map_index;
 extern unsigned char g_map_overlay_flag, g_map_unlocked_flags[];
 extern char g_map_occlusion_data[];
-extern int map_update_overlay_pan_zoom(void);
 extern int map_find_cache_slot_by_id(int), map_choose_slot_to_reuse(void);
-extern void map_move_cache_slot(int, int);
 extern int release_menu_stream_buffer(int);
-extern void compose_bitmap_from_mask(void *, void *, void *, void *);
 extern void map_decode_occlusion(int, void *, void *), map_build_mask_bitmap(int, void *, void *);
-extern long register_8bit_texture(int, int, void *, void *, int, int);
 extern void flush_pending_texture_uploads(void), map_layout_markers(int, int);
 extern int map_select_first_usable_slot(void), PickNextMap(void);
 

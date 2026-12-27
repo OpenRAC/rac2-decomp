@@ -5,6 +5,7 @@
 #include "game/audio.h"
 #include "game/animation.h"
 #include "game/math.h"
+#include "game/render.h"
 
 typedef struct {
     u8 pad0[0x34];
@@ -16,7 +17,6 @@ typedef struct {
 extern u8 g_streamed_anim_slot;
 extern MobyClass *g_moby_classes[];
 extern u8 g_extras_unlocked_flag[] __attribute__((sda));
-extern void relocate_asset_entry_pointers(MobyClass *, int);
 
 /* Corresponds to RAC1 update_streamed_moby_animation. */
 /* Updates the streamed animation of a talking character: waits for the animation data to load, then plays idle and talking animations in turn. */

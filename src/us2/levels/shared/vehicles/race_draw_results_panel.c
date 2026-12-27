@@ -24,6 +24,7 @@ extern void VU1_addGSregister(u32 final_word, u64 value);
    text_draw_centered_small at center + 46). */
 #include "structs/moby.h"
 #include "globals/water_camera.h"
+
 extern int g_screen_width, g_is_pal_video;
 extern int g_current_map_index;
 extern int g_current_map_index_word __attribute__((sda));
@@ -112,7 +113,7 @@ int race_draw_results_panel_us2(void)
     float angle = 0.56217057f, tangent;
     unsigned int tint;
     PadState *input;
-    int count, shift, reward, x;
+    int count, shift, reward, time, minutes, x, row;
     void *icon;
     float scale, centerf, py;
     int one;
@@ -140,11 +141,11 @@ int race_draw_results_panel_us2(void)
     one = 1;
     input = &g_pad_state;
     tint = 0x80f0f0f0;
-    if (!(input->held & 0x2000)) tint = count;
+    if (!(input->held & PAD_RIGHT)) tint = count;
     icon = image_table_find(g_ui_l04->images,0x4a);
     gfx_draw_scaled_object_two_axes(icon,259.0f,tint,(float)label_y(icon, 283.0f, g_hud_scale_l04, 0.5f, one),1.0f,1.0f,0.0f);
     tint = 0x80f0f0f0;
-    if (!(input->held & 0x8000)) tint = count;
+    if (!(input->held & PAD_LEFT)) tint = count;
     icon = image_table_find(g_ui_l04->images,0x4b);
     gfx_draw_scaled_object_two_axes(icon,251.0f,tint,(float)label_y(icon, 283.0f, g_hud_scale_l04, 0.5f, one),1.0f,1.0f,0.0f);
     if (controller->state != 3) {
@@ -199,7 +200,7 @@ int race_draw_results_panel_us2(void)
             TEXT(col,shift+230,buffer); }
     } else {
             char *fmt;
-            label = GetLocalizedString(0x2e09); CENTER(150,label);
+            CENTER(150,GetLocalizedString(0x2e09));
             fmt = g_str_race_time_format_a;
             { char *str = GetLocalizedString(0x2e13);
             reward = g_race_challenge_table[g_selected_race_index].rewards[count];

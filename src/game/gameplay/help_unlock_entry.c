@@ -32,7 +32,6 @@
  * whose prologue has the same hoist.
  */
 
-
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 
 extern unsigned char g_help_unlocked_flags[] __attribute__((sda));
@@ -40,9 +39,6 @@ extern unsigned char g_help_unlocked_flags[] __attribute__((sda));
 extern int g_item_ammo_counts[];
 
 extern int g_help_unlock_word;
-
-
-extern void help_queue_pending_id(int);
 
 /* Marks a help id as unlocked and makes its record ready to be shown. */
 void help_unlock_entry(int helpId)

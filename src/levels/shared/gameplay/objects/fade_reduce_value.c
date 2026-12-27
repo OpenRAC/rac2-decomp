@@ -23,8 +23,8 @@
  * SOFTWARE.
  */
 
-extern s32 ref_L00_0037E5F0_literal_0;
-extern s32 ref_L00_0037E5F0_00;
+extern s32 g_fade_level;
+extern s32 g_fade_timer;
 extern s32 g_001B26B4 __attribute__((sda));
 extern f32 g_001B26B0 __attribute__((sda));
 
@@ -33,14 +33,14 @@ f32 fade_reduce_value(f32 amount) {
     f32 remaining;
     f32 overshoot = 0.0f;
 
-    if (ref_L00_0037E5F0_00 != 0) {
+    if (g_fade_timer != 0) {
         return 0.0f;
     }
     remaining = g_001B26B0 - amount;
     g_001B26B0 = remaining;
     if (remaining < 0.0f) {
         overshoot = -remaining;
-        *(s32*)(&ref_L00_0037E5F0_literal_0) = 0;
+        *(s32*)(&g_fade_level) = 0;
     }
     g_001B26B4 = 0xF;
     return overshoot;

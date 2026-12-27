@@ -4,6 +4,8 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
+#include "pal_frames.h"
+
 extern f32 g_driver_spark_offset_b[4] __attribute__((sda));
 extern f32 g_driver_spark_offset_a[4] __attribute__((sda));
 extern u8 *part_spawn_spinning_spark_pal(void *, f32, f32, f32, f32, s32, void *, u32, s32);
@@ -28,12 +30,12 @@ void part_spawn_driver_spark_bursts_pal(Moby *self)
         velocity[2]=PAL_SPEED(PER_SEC(2));
         particle=part_spawn_spinning_spark_pal(pos,0.1f,1.0f,0.9f,210000.0f,math_random_int_below(16),velocity,0xDF202020,0);
         if(particle) {
-            u8 *data=particle->data;
-            particle->timer=8;
+            u8 *particle_data=particle->data;
+            particle->timer=PAL_FRAMES(10);
             particle->draw_range=FloatToInt(4.0f)+0x70;
-            *(s32 *)(data+4)=2;
-            data[10]=0xDF;
-            data[11]=(*(u8 *)((char *)particle + 10));
+            *(s32 *)(particle_data+4)=2;
+            particle_data[10]=0xDF;
+            particle_data[11]=(*(u8 *)(&particle->timer));
             particle->blend=0x44;
         }
         velocity[0]=FastCos(FastAddRotations(self->rot[2],DEG(180)))*0.060000002f;
@@ -41,12 +43,12 @@ void part_spawn_driver_spark_bursts_pal(Moby *self)
         velocity[2]=PAL_SPEED(PER_SEC(2));
         particle=part_spawn_spinning_spark_pal(pos,0.1f,1.0f,0.9f,210000.0f,math_random_int_below(16),velocity,0xDF208080,0);
         if(particle) {
-            u8 *data=particle->data;
-            particle->timer=8;
+            u8 *particle_data=particle->data;
+            particle->timer=PAL_FRAMES(10);
             particle->draw_range=FloatToInt(4.0f)+0x70;
-            *(s32 *)(data+4)=2;
-            data[10]=0xDF;
-            data[11]=(*(u8 *)((char *)particle + 10));
+            *(s32 *)(particle_data+4)=2;
+            particle_data[10]=0xDF;
+            particle_data[11]=(*(u8 *)(&particle->timer));
             particle->blend=0x48;
         }
         velocity[0]=FastCos(FastAddRotations(self->rot[2],DEG(180)))*PAL_SPEED(PER_SEC(1));
@@ -54,12 +56,12 @@ void part_spawn_driver_spark_bursts_pal(Moby *self)
         velocity[2]=PAL_SPEED(PER_SEC(2));
         particle=part_spawn_spinning_spark_pal(pos,0.1f,1.0f,0.9f,210000.0f,math_random_int_below(16),velocity,0xDF808080,0);
         if(particle) {
-            u8 *data=particle->data;
-            particle->timer=8;
+            u8 *particle_data=particle->data;
+            particle->timer=PAL_FRAMES(10);
             particle->draw_range=FloatToInt(4.0f)+0x70;
-            *(s32 *)(data+4)=2;
-            data[10]=0xDF;
-            data[11]=(*(u8 *)((char *)particle + 10));
+            *(s32 *)(particle_data+4)=2;
+            particle_data[10]=0xDF;
+            particle_data[11]=(*(u8 *)(&particle->timer));
             particle->blend=0x44;
         }
     }

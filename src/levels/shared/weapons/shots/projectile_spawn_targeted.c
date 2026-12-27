@@ -26,9 +26,6 @@ typedef struct {
     int sound;
 } SpawnData;
 
-
-extern void moby_transform_offset_to_world(void *, void *);
-
 extern int g_projectile_slot_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index NOT_SDA;
 extern int g_spherical_world_l00[] __attribute__((sda));

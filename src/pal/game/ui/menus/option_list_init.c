@@ -6,24 +6,24 @@
 extern char g_list_menu_attach_widget_defaults[];
 
 /* Resets a list menu: clears the selection and count, stores the pool, allocates its position and sets default colors. (PAL) */
-void option_list_init_pal(UiOptionList *object, UiPool *data)
+void option_list_init_pal(UiOptionList *menu, UiPool *items)
 {
-    int *position;
-    object->selected = 0;
-    object->count = 0;
-    object->pool = data;
-    if (data) {
-        position = ui_use_cell(16, pool_alloc_cell(data));
-        object->position = position;
-        position[1] = 0; position[2] = 0; position[3] = 0; position[0] = 0;
+    int *cursorPos;
+    menu->selected = 0;
+    menu->count = 0;
+    menu->pool = items;
+    if (items) {
+        cursorPos = ui_use_cell(16, pool_alloc_cell(items));
+        menu->position = cursorPos;
+        cursorPos[1] = 0; cursorPos[2] = 0; cursorPos[3] = 0; cursorPos[0] = 0;
     }
-    label_init(&object->label, g_list_menu_attach_widget_defaults, data);
-    object->selected_color = 0x70FFFEED;
-    object->normal_color = 0x80F0F0F0;
-    object->disabled_color = 0x80808080;
-    object->row_height = 32;
-    object->first_y = 0;
-    object->text_is_pointer = 0;
-    object->marks_selected = 0;
-    object->marked_row = -1;
+    label_init(&menu->label, g_list_menu_attach_widget_defaults, items);
+    menu->selected_color = 0x70FFFEED;
+    menu->normal_color = 0x80F0F0F0;
+    menu->disabled_color = 0x80808080;
+    menu->row_height = 32;
+    menu->first_y = 0;
+    menu->text_is_pointer = 0;
+    menu->marks_selected = 0;
+    menu->marked_row = -1;
 }

@@ -4,15 +4,11 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 
-extern void Fe524d931_FUN_0033AE28(char *p);
 
-extern void Fe524d931_FUN_0033B018(char *p, float x, float y);
 
-extern int Fe524d931_FUN_002E5E58(int a, int b, int c);
 
-extern void Fe524d931_FUN_00284E40(void);
 
-extern short Fe524d931_D_001A6480[];
+extern short g_screen_adjust_offsets[];
 
 
 /* Updates the screen-adjust menu: moves the screen offset with the d-pad (within limits) and plays a sound when it changes. */
@@ -23,13 +19,13 @@ int progressive_scan_screen_update(UiToggleScreen *object, int mask)
     short oldY;
     int *anchor;
 
-    Fe524d931_FUN_0033AE28(prompt);
+    prompt_bar_update(prompt);
     anchor = (int *)object->position;
-    Fe524d931_FUN_0033B018(prompt, *(float *)anchor, *(float *)(anchor + 1));
+    prompt_bar_set_position(prompt, *(float *)anchor, *(float *)(anchor + 1));
     if ((mask & 0x40) != 0 && object->selected == 0)
-        Fe524d931_FUN_002E5E58(4, 0, 0);
+        snd_play_from_global_bank(4, 0, 0);
     if ((mask & 0xf000) != 0) {
-        short *offsets = Fe524d931_D_001A6480;
+        short *offsets = g_screen_adjust_offsets;
         oldX = offsets[180];
         oldY = offsets[181];
         if ((mask & 0x1000) != 0) {
@@ -38,29 +34,29 @@ int progressive_scan_screen_update(UiToggleScreen *object, int mask)
                 offsets[181] = -32;
         }
         if ((mask & 0x4000) != 0) {
-            unsigned short *offsets = (unsigned short *)Fe524d931_D_001A6480;
+            unsigned short *offsets = (unsigned short *)g_screen_adjust_offsets;
             offsets[181] = offsets[181] + 1;
             if ((short)offsets[181] > 32)
                 ((short *)offsets)[181] = 32;
         }
         if ((mask & 0x8000) != 0) {
-            unsigned short *offsets = (unsigned short *)Fe524d931_D_001A6480;
+            unsigned short *offsets = (unsigned short *)g_screen_adjust_offsets;
             offsets[180] = offsets[180] - 1;
             if ((short)offsets[180] < -40)
                 ((short *)offsets)[180] = -40;
         }
         if ((mask & 0x2000) != 0) {
-            unsigned short *offsets = (unsigned short *)Fe524d931_D_001A6480;
+            unsigned short *offsets = (unsigned short *)g_screen_adjust_offsets;
             offsets[180] = offsets[180] + 1;
             if ((short)offsets[180] > 40)
                 ((short *)offsets)[180] = 40;
         }
         {
-            short *offsets = Fe524d931_D_001A6480;
+            short *offsets = g_screen_adjust_offsets;
             if (oldX != offsets[180] || oldY != offsets[181])
-                Fe524d931_FUN_002E5E58(4, 0, 0);
+                snd_play_from_global_bank(4, 0, 0);
         }
-        Fe524d931_FUN_00284E40();
+        gfx_reapply_display_layout();
     }
     return (mask >> 6) & 1;
 }
@@ -68,7 +64,7 @@ int progressive_scan_screen_update(UiToggleScreen *object, int mask)
 /* Cleans up the button prompt bar inside the screen-adjust menu and gives the menu back. */
 char *widescreen_screen_construct(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
 
@@ -99,6 +95,6 @@ void widescreen_screen_draw(UiToggleScreen *object)
 /* Cleans up the button prompt bar inside the on/off option menu and gives the menu back. */
 char *camera_screen_construct(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }

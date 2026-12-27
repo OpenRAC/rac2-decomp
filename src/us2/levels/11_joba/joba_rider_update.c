@@ -14,6 +14,7 @@
 #include "game/animation.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "game/hero.h"
 
 extern int g_active_rider_count;
 extern int g_level_event_state;
@@ -25,9 +26,7 @@ extern unsigned short *g_moby_group_lists_l11[];
 extern CameraSystem g_camera_l11;
 extern char g_str_rider_debug_index[], g_str_debug_rider[];
 extern void STUB_printf(const char *, ...);
-extern void part_l04_spawn_spinning_pairs(void *, int);
 extern void tribesman_alert_group(void *);
-extern int hero_check_distance_zones(void *, int *, int, int, void *, float, float);
 
 /* A group's ID list entry names an object; bit 15 only marks the list's last entry. */
 static inline int group_entry_id(unsigned short *entry)
@@ -61,28 +60,28 @@ static inline int rider_kind(char *moby)
 }
 
 /* Initializes the rider, maintains its linked objects and handles damage/removal. */
-int joba_rider_update_us2(Moby *object)
+int joba_rider_update_us2(Moby *moby)
 {
     Vec4 hit_position;
-    JobaTribesmanVars *state = object->pvars;
-    JobaTribesmanVars *other_state;
-    int index, kind, result;
-    float angle, altitude;
+    JobaTribesmanVars *state = moby->pvars;
+    JobaTribesmanVars *other_pvars;
+    int route_node_count, kind, hit_result;
+    float angle, ground_height;
 
-    if (object->state == 0) {
-        object->update_dist = 0x80;
+    if (moby->state == 0) {
+        moby->update_dist = 0x80;
         if (g_level_event_state == 0) ++g_active_rider_count;
         state->blocks.move = &state->move.radius;
-        object->position[2] = coll_probe_ground_height_below(object->position, 0, 0.5f);
+        moby->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         state->ride_height = 0;
         state->start_path_count = 0;
         state->route_point = 0;
         state->info.look_range = FloatToInt(20.0f);
         state->info.look_height = FloatToInt(14.0f);
         if (state->has_route != 0) {
-            index = path_build_route_nodes(object, state->route, state->route_nodes, 16);
-            state->node_index = index;
-            STUB_printf(g_str_rider_debug_index, index);
+            route_node_count = path_build_route_nodes(moby, state->route, state->route_nodes, 16);
+            state->node_index = route_node_count;
+            STUB_printf(g_str_rider_debug_index, route_node_count);
         }
         angle = state->angle_298;
         if (angle == 0.0f) {
@@ -91,8 +90,8 @@ int joba_rider_update_us2(Moby *object)
             state->angle_298 = angle * DEG(1);
         }
         if (math_random_int_below(2) == 1) {
-            object->flags |= 0x8000;
-            moby_set_flag_bit(object, 1);
+            moby->flags |= 0x8000;
+            moby_set_flag_bit(moby, 1);
         }
         state->reaction.state = 0x24;
         state->reaction.behavior = 4;
@@ -126,7 +125,7 @@ int joba_rider_update_us2(Moby *object)
         state->move.max_slope = DEG(89);
         state->move.walk_angle = DEG(85);
         state->move.gravity = PER_SEC_SQ(5);
-        moby_set_controller_speed_limits(object, PER_SEC_SQ(5.5f), PER_SEC(2.75f),
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(5.5f), PER_SEC(2.75f),
                      DEG_PER_SEC(4), PER_SEC(DEG(360)));
         state->touch_damage = (float)state->info.damage;
         state->info.weight = 3;
@@ -135,57 +134,57 @@ int joba_rider_update_us2(Moby *object)
         state->info.morph = 1;
         if (state->can_attack != 0) {
             Moby *mount;
-            moby_set_state(object, 1, 5);
+            moby_set_state(moby, 1, 5);
             if (state->linked_moby != -1) {
                 mount = &g_moby_pool_start_l11[state->linked_moby];
                 state->mount = mount;
-                qcopy(object->position, mount->position);
-                qcopy(object->rot, mount->rot);
-                object->collision = 0;
-                object->flags &= 0xafff;
-                *(char **)((u8 *)*(char **)((u8 *)(state->mount) + 0x68) + 0x27c) = (char *)object;
+                qcopy(moby->position, mount->position);
+                qcopy(moby->rot, mount->rot);
+                moby->collision = 0;
+                moby->flags &= 0xafff;
+                *(char **)((u8 *)state->mount->pvars + 0x27c) = (char *)moby;
                 state->child_280 = CreateMoby(0x911);
                 if ((void *)state->child_280 == 0) return 1;
-                state->child_280->update_dist = object->update_dist;
+                state->child_280->update_dist = moby->update_dist;
                 state->child_280->in_view = 0;
                 refresh_moby_spatial_bounds(state->child_280);
                 {
-                    Moby *child = (void *)state->child_280;
-                    qcopy(child->position, object->position);
+                    Moby *child = state->child_280;
+                    qcopy(child->position, moby->position);
                     child->position[2] += 0.75f;
                 }
                 state->child_278 = CreateMoby(0xff9);
                 if ((void *)state->child_278 == 0) return 1;
-                state->child_278->update_dist = object->update_dist;
-                state->child_278->draw_dist = (unsigned short)object->draw_dist;
+                state->child_278->update_dist = moby->update_dist;
+                state->child_278->draw_dist = (unsigned short)moby->draw_dist;
                 state->child_278->in_view = 1;
-                *(long *)(((char *)state->child_278) + 0x38) = object->light;
+                *(long *)(((char *)state->child_278) + 0x38) = moby->light;
                 refresh_moby_spatial_bounds(state->child_278);
-                moby_copy_joint_transform_to_object(object, state->child_278, 1, 0);
+                moby_copy_joint_transform_to_object(moby, state->child_278, 1, 0);
                 state->damage_taken = 0;
             } else {
                 STUB_printf(g_str_debug_rider);
                 --g_active_rider_count;
                 state->can_attack = 0;
-                moby_set_state(object, 4, 0);
+                moby_set_state(moby, 4, 0);
                 return 1;
             }
         } else {
-            moby_set_state(object, 4, 0);
-            if (object->next_seq != 0x24) anim_start_blended(object, 0x24, 0, 0);
+            moby_set_state(moby, 4, 0);
+            if (moby->next_seq != 0x24) anim_start_blended(moby, 0x24, 0, 0);
             kind = state->seat;
             if (kind == 1) {
                 state->target = &g_moby_pool_start_l11[state->linked_moby_2];
-                moby_set_state(object, 5, 0);
-                if (object->next_seq != 0x1c) anim_start_blended(object, 0x1c, 0, 0);
+                moby_set_state(moby, 5, 0);
+                if (moby->next_seq != 0x1c) anim_start_blended(moby, 0x1c, 0, 0);
             } else if (kind == 2) {
                 state->target = &g_moby_pool_start_l11[state->linked_moby_2];
-                moby_set_state(object, 5, 0);
-                if (object->next_seq != 0x1e) anim_start_blended(object, 0x1e, 5, 0);
+                moby_set_state(moby, 5, 0);
+                if (moby->next_seq != 0x1e) anim_start_blended(moby, 0x1e, 5, 0);
             } else if (kind == 3) {
                 unsigned short *ids;
                 Moby *candidate;
-                ids = g_moby_group_lists_l11[object->group];
+                ids = g_moby_group_lists_l11[moby->group];
                 for (;;) {
                     candidate = moby_at(group_entry_id(ids));
                     if (moby_state(candidate) >= 0 && moby_class(candidate) == MOBY_CLASS_JOBA_TRIBESMAN &&
@@ -196,42 +195,42 @@ int joba_rider_update_us2(Moby *object)
                     if (*(short *)ids < 0) break;
                     ++ids;
                 }
-                moby_set_state(object, 5, 0);
-                if (object->next_seq != 0x1e) anim_start_blended(object, 0x1e, 0, 0);
+                moby_set_state(moby, 5, 0);
+                if (moby->next_seq != 0x1e) anim_start_blended(moby, 0x1e, 0, 0);
             } else if (state->enter_path != -1) {
-                moby_set_state(object, 0xe, 0);
-                if (object->next_seq != 0x10) anim_start_blended(object, 0x10, 0, 0);
-                if (state->is_jumping != 0) moby_set_state(object, 0xf, 0);
+                moby_set_state(moby, 0xe, 0);
+                if (moby->next_seq != 0x10) anim_start_blended(moby, 0x10, 0, 0);
+                if (state->is_jumping != 0) moby_set_state(moby, 0xf, 0);
             }
             state->child_29C = CreateMoby(0x9ac);
             if ((void *)state->child_29C == 0) return 1;
-            state->child_29C->update_dist = object->update_dist;
-            state->child_29C->draw_dist = (unsigned short)object->draw_dist;
+            state->child_29C->update_dist = moby->update_dist;
+            state->child_29C->draw_dist = (unsigned short)moby->draw_dist;
             state->child_29C->in_view = 1;
-            *(long *)(((char *)state->child_29C) + 0x38) = object->light;
+            *(long *)(((char *)state->child_29C) + 0x38) = moby->light;
             refresh_moby_spatial_bounds(state->child_29C);
             state->child_29C->collision = 0;
-            moby_copy_joint_transform_to_object(object, state->child_29C, 3, 0);
+            moby_copy_joint_transform_to_object(moby, state->child_29C, 3, 0);
         }
         if (state->linked_moby != -1 && (void *)state->child_278 == 0) {
             state->child_278 = CreateMoby(0xff9);
             if ((void *)state->child_278 == 0) return 1;
-            state->child_278->update_dist = object->update_dist;
-            state->child_278->draw_dist = (unsigned short)object->draw_dist;
+            state->child_278->update_dist = moby->update_dist;
+            state->child_278->draw_dist = (unsigned short)moby->draw_dist;
             state->child_278->in_view = 1;
-            *(long *)(((char *)state->child_278) + 0x38) = object->light;
+            *(long *)(((char *)state->child_278) + 0x38) = moby->light;
             refresh_moby_spatial_bounds(state->child_278);
-            moby_copy_joint_transform_to_object(object, state->child_278, 1, 0);
+            moby_copy_joint_transform_to_object(moby, state->child_278, 1, 0);
             state->damage_taken = 0;
         }
-        qcopy(state->goal, object->position);
+        qcopy(state->goal, moby->position);
         state->unk_120 = 1.0f;
         state->effect_size = 8.0f;
         state->unk_130 = 10.0f;
     }
-    if (object->in_view != 0 && fast_vec_dist(object->position, g_camera_l11.pos) < 24.0f) {
-        moby_update_ground_check(object);
-        object->shadow_range = 0x16;
+    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_camera_l11.pos) < 24.0f) {
+        moby_update_ground_check(moby);
+        moby->shadow_range = 0x16;
     }
     if (state->info.morph == 2) {
         if ((void *)state->child_29C != 0) {
@@ -246,68 +245,68 @@ int joba_rider_update_us2(Moby *object)
             DeleteMoby(state->child_280);
             state->child_280 = 0;
         }
-        if (object->command == 1) {
+        if (moby->command == 1) {
             Moby *damaged = &g_moby_pool_start_l11[state->linked_moby_3];
             if (damaged->state != 5) {
                 damaged->state = 4;
                 anim_start_blended(damaged, 0, 0, 5);
                 damaged->anim_speed = 1.0f;
-                object->anim_speed = 1.0f;
-                object->command = 0;
+                moby->anim_speed = 1.0f;
+                moby->command = 0;
             }
         }
         return 1;
     }
-    if ((void *)state->child_29C != 0) moby_copy_joint_transform_to_object(object, state->child_29C, 3, 0);
+    if ((void *)state->child_29C != 0) moby_copy_joint_transform_to_object(moby, state->child_29C, 3, 0);
     if (state->info.health <= 1.0f) {
         if ((void *)state->child_29C != 0) {
-            part_spawn_explosion_with_sparks(object, state->child_29C->position, -1, 0.5f, 3.0f);
+            part_spawn_explosion_with_sparks(moby, state->child_29C->position, -1, 0.5f, 3.0f);
             DeleteMoby(state->child_29C);
             state->child_29C = 0;
         }
         state->damage_taken = 0;
     }
-    result = moby_apply_damage_to_object(object, &state->reaction.fade.timer, state->damage_taken);
-    if (result != 0) {
-        Moby *attacker = (void *)state->info.attacker;
+    hit_result = moby_apply_damage_to_object(moby, &state->reaction.fade.timer, state->damage_taken);
+    if (hit_result != 0) {
+        Moby *attacker = state->info.attacker;
         if (attacker != 0) {
             kind = attacker->oclass;
             if (kind != MOBY_CLASS_CLANK_ZAPPER && kind != 0x47 && kind != 0xdd9 && kind != 0xd1b && kind != 0xce7 && kind != MOBY_CLASS_JOBIAN_SAUR_BEAST && kind != 0)
                 g_enemy_spawn_enabled = 0;
         }
-        if (object->command == 1 && result != 1) {
+        if (moby->command == 1 && hit_result != 1) {
             Moby *damaged = &g_moby_pool_start_l11[state->linked_moby_3];
             if (damaged->state != 5) {
                 damaged->state = 4;
                 anim_start_blended(damaged, 0, 0, 5);
                 damaged->anim_speed = 1.0f;
-                object->anim_speed = 1.0f;
-                object->command = 0;
+                moby->anim_speed = 1.0f;
+                moby->command = 0;
             }
         }
-        if (object->anim_speed != 1.0f) object->anim_speed = 1.0f;
+        if (moby->anim_speed != 1.0f) moby->anim_speed = 1.0f;
         if (state->damage_taken != 0) {
-            moby_transform_joint_to_world(object, 3, (char *)&hit_position);
-            part_l04_spawn_spinning_pairs(&hit_position, 8);
+            moby_transform_joint_to_world(moby, 3, &hit_position);
+            part_spawn_spinning_pairs_l04(&hit_position, 8);
         }
-        if (result == 5) {
+        if (hit_result == 5) {
             state->reaction.spin[1] = PER_SEC(DEG(2880));
             state->reaction.spin[0] = 0.0f;
             if ((void *)state->child_29C != 0) {
-                part_spawn_explosion_with_sparks(object, state->child_29C->position, -1, 0.5f, 3.0f);
+                part_spawn_explosion_with_sparks(moby, state->child_29C->position, -1, 0.5f, 3.0f);
                 DeleteMoby(state->child_29C);
                 state->child_29C = 0;
             }
         }
         state->damage_taken = 0;
         state->fade.color[0] = 0xd2;
-        gfx_start_color_fade((int)object, (char *)state + 0x50);
-        if (object->behavior != 2) tribesman_alert_group(object);
-        if ((unsigned int)(result - 4) < 2 && g_moby_group_count_l11 >= object->group &&
-            moby_count_group_not_in_state(object->group, -1) >= 2) {
+        gfx_start_color_fade((int)moby, &state->fade);
+        if (moby->behavior != 2) tribesman_alert_group(moby);
+        if ((unsigned int)(hit_result - 4) < 2 && g_moby_group_count_l11 >= moby->group &&
+            moby_count_group_not_in_state(moby->group, -1) >= 2) {
             unsigned short *ids;
             unsigned short id;
-            ids = g_moby_group_lists_l11[object->group];
+            ids = g_moby_group_lists_l11[moby->group];
             do {
                 Moby *candidate;
                 id = *ids;
@@ -321,41 +320,41 @@ int joba_rider_update_us2(Moby *object)
         }
     }
     if ((void *)state->child_278 != 0 && state->linked_moby != -1)
-        moby_copy_joint_transform_to_object(object, state->child_278, 1, 0);
-    state->zone = hero_check_distance_zones(object, (int *)(&state->zone_target), state->zone_distance,
+        moby_copy_joint_transform_to_object(moby, state->child_278, 1, 0);
+    state->zone = hero_check_distance_zones(moby, (int *)(&state->zone_target), state->zone_distance,
                                     state->zone_distance_2, 0, state->near_distance, state->far_distance);
-    if (object->behavior != 4 && object->state != 0x25) {
-        float ground = coll_probe_ground_height_below(object->position, 0, 0.5f);
+    if (moby->behavior != 4 && moby->state != 0x25) {
+        float ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         float drop = 0.31333333f;
-        float height = object->position[2] - drop;
-        object->position[2] = height;
-        if (height < ground) object->position[2] = ground;
+        float height = moby->position[2] - drop;
+        moby->position[2] = height;
+        if (height < ground) moby->position[2] = ground;
     }
-    altitude = coll_probe_ground_height_below(object->position, 0, 0.5f);
-    if (object->position[2] - altitude > 20.0f && altitude < object->position[2] && object->behavior != 5) {
-        moby_set_state(object, 0x25, 9);
-        if (object->next_seq != 0x23) anim_start_blended(object, 0x23, 0, 10);
+    ground_height = coll_probe_ground_height_below(moby->position, 0, 0.5f);
+    if (moby->position[2] - ground_height > 20.0f && ground_height < moby->position[2] && moby->behavior != 5) {
+        moby_set_state(moby, 0x25, 9);
+        if (moby->next_seq != 0x23) anim_start_blended(moby, 0x23, 0, 10);
     }
-    if (object->position[2] < 75.0f && g_level_frame_count_l11 >= 6) {
-        SetDeathBits(object, 0, 3);
-        if (g_moby_group_count_l11 >= object->group && moby_count_group_not_in_state(object->group, -1) >= 2) {
+    if (moby->position[2] < 75.0f && g_level_frame_count_l11 >= 6) {
+        SetDeathBits(moby, 0, 3);
+        if (g_moby_group_count_l11 >= moby->group && moby_count_group_not_in_state(moby->group, -1) >= 2) {
             unsigned short *ids;
             unsigned short id;
-            ids = g_moby_group_lists_l11[object->group];
+            ids = g_moby_group_lists_l11[moby->group];
             do {
                 Moby *member;
                 id = *ids;
                 member = &g_moby_pool_start_l11[id & 0x7fff];
-                other_state = member->pvars;
-                if (other_state->mood == 0) {
-                    other_state->mood = 1;
+                other_pvars = member->pvars;
+                if (other_pvars->mood == 0) {
+                    other_pvars->mood = 1;
                     break;
                 }
                 ++ids;
             } while ((short)id >= 0);
         }
         if ((void *)state->child_29C != 0) {
-            part_spawn_explosion_with_sparks(object, state->child_29C->position, -1, 0.5f, 3.0f);
+            part_spawn_explosion_with_sparks(moby, state->child_29C->position, -1, 0.5f, 3.0f);
             DeleteMoby(state->child_29C);
             state->child_29C = 0;
         }

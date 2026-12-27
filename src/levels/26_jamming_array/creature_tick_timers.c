@@ -25,12 +25,12 @@
  */
 #include "pvars/flying_creature.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
-extern s8 ref_L26_003DC048_00[];
-extern void ref_L26_003DC048_01(s8 *);
-extern void ref_L26_003DC048_02(s8 *, s8 *);
-extern f32 ref_L26_003DC048_03(f32, f32);
-extern void ref_L26_003DC048_04(s8 *, s8 *, s32, s8 *, f32);
+extern s8 g_zero_vector[];
+extern void enemy_attach_turn_child_parts(s8 *, s8 *, s32, s8 *, f32);
 
 /* Counts down two timers, eases a turning angle towards its goal and keeps the age counter going up. */
 void creature_tick_timers(Moby *moby) {
@@ -39,17 +39,17 @@ void creature_tick_timers(Moby *moby) {
     u16 age;
 
     vars = moby->pvars;
-    ref_L26_003DC048_01(&vars->idle_delay);
-    ref_L26_003DC048_01(&vars->timer_222);
-    ref_L26_003DC048_02(moby, &vars->timer_278);
+    FastDecTimer(&vars->idle_delay);
+    FastDecTimer(&vars->timer_222);
+    group_sync_counter(moby, &vars->timer_278);
     if (moby->behavior == 2) {
-        angle = ref_L26_003DC048_03(vars->angle, PER_SEC(DEG(720)));
+        angle = FastAddRotations(vars->angle, PER_SEC(DEG(720)));
         vars->angle = angle;
-        ref_L26_003DC048_04(moby, vars->wobble_270, 1, ref_L26_003DC048_00, angle);
+        enemy_attach_turn_child_parts(moby, vars->wobble_270, 1, g_zero_vector, angle);
     } else {
-        angle = ref_L26_003DC048_03(vars->angle, PER_SEC(DEG(40)));
+        angle = FastAddRotations(vars->angle, PER_SEC(DEG(40)));
         vars->angle = angle;
-        ref_L26_003DC048_04(moby, vars->wobble_270, 0, ref_L26_003DC048_00, angle);
+        enemy_attach_turn_child_parts(moby, vars->wobble_270, 0, g_zero_vector, angle);
     }
     age = moby->state_time;
     if (age <= 0xFFFE) {

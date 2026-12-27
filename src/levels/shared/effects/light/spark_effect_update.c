@@ -7,18 +7,15 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 extern char g_spark_l00_records[];
 extern CollisionHit g_collision_hit_l00;
-extern void part_emit_spark_burst_at_moby(char *);
-extern void spark_record_claim(char *, void *, int);
-extern void spark_records_update(char *);
-extern void part_spawn_drifting_particles(char *);
-extern void beam_glow_sprites_update_owned(char *);
-extern void ref_L00_004170A8_00(void (*)(char *), char *);
 
 /* Updates the spark effect object (moby class 5022). Each frame it picks a random spot nearby for a new spark, and when its time is up it frees all the sparks and removes itself. */
-void spark_l00_effect_update(Moby *object)
+void spark_effect_update_l00(Moby *object)
 {
     SparkRecordsVars *state = object->pvars;
     VecQuad target;
@@ -42,7 +39,7 @@ void spark_l00_effect_update(Moby *object)
             target = *(VecQuad *)((u8 *)&g_collision_hit_l00 + 0x20);
         spark_record_claim(object, &target, 20);
         spark_records_update(object);
-        ref_L00_004170A8_00(beam_glow_sprites_update_owned, object);
+        gfx_register_overlay_draw_callback(beam_glow_sprites_update_owned, object);
     } else {
         record = g_spark_l00_records;
         record += 0x106C;

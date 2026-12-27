@@ -45,7 +45,7 @@ extern RequestQueue g_request_queue_l19;
 void UpdateTwoItemTraderNpc_pal(Moby *moby)
 {
     TwoItemTraderNpcVars *vars = moby->pvars;
-    u8 *linked_moby;
+    u8 *companion;
     int remaining;
 
     moby_glow_all_same_class(moby);
@@ -110,9 +110,9 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
             moby->flags |= 1;
         }
         if (vars->linked_moby != -1 && g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
-            linked_moby = g_moby_pool_start_l19;
-            *(u16 *)((u8 *)(linked_moby + vars->linked_moby * 0x100) + 0x34) |= 1;
-            (linked_moby + vars->linked_moby * 0x100)[0x31] = 0;
+            companion = g_moby_pool_start_l19;
+            *(u16 *)((u8 *)(companion + vars->linked_moby * 0x100) + 0x34) |= 1;
+            (companion + vars->linked_moby * 0x100)[0x31] = 0;
         }
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l19[1] = 0;

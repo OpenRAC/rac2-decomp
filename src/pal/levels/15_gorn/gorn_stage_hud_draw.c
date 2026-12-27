@@ -1,5 +1,5 @@
 #include "names.h"
-/* gorn_stage_hud_draw_pal, the PAL copy of DrawGornStageHud: the same C, where rename gorn_hud_draw_sprites becomes gorn_hud_draw_sprites_pal; rename math_split_time_into_parts becomes math_split_time_into_parts_pal; rename level_set_counter_plus_one becomes level_set_counter_plus_one_pal; rename module_l00_call_handler_2 becomes menu_draw_top_panel_pal. */
+/* gorn_stage_hud_draw_pal, the PAL copy of DrawGornStageHud: the same C, where rename gorn_hud_draw_sprites becomes gorn_hud_draw_sprites_pal; rename math_split_time_into_parts becomes math_split_time_into_parts_pal; rename level_set_counter_plus_one becomes level_set_counter_plus_one_pal; rename ui_draw_help_box_l00 becomes menu_draw_top_panel_pal. */
 #include "common.h"
 #include "structs/ui_pal.h"
 #include "moby_classes.h"
@@ -22,7 +22,7 @@
    conversion retail ends a block (the x and y conversions are made before it, the remaining draw
    arguments after it), and the display-mode compare holds the 1 that is set up at entry. */
 
-typedef struct { u8 bytes[16]; } Block;
+typedef struct { u8 bytes[16]; } GornStageHudBlock;
 
 /* The HUD object's variables: the health bar blinks while health is low. */
 typedef struct {
@@ -53,7 +53,7 @@ extern s32 g_gorn_course_timer MACRO_ADDR;
 extern GornChallengeVars g_level_challenge_state_l15;
 extern f32 g_hud_marker_x_l15, g_hud_marker_y_l15;
 extern char g_str_gorn_label_count[], g_str_gorn_label_time[], g_str_gorn_label_value[];
-extern Block g_gorn_hud_color_a, g_gorn_hud_color_b, g_gorn_hud_color_c;
+extern GornStageHudBlock g_gorn_hud_color_a, g_gorn_hud_color_b, g_gorn_hud_color_c;
 extern ShipItem g_ship_items_l15[];
 
 extern void gorn_hud_draw_sprites_pal(s32, s32, s32, s32);
@@ -100,7 +100,7 @@ s32 gorn_stage_hud_draw_pal(void) {
     char text[128];
     char *label;
     u32 colors[2], colors2[2];
-    Block color_a, color_b, color_c;
+    GornStageHudBlock color_a, color_b, color_c;
     s32 minutes, seconds, hundredths, weapon_index, new_slot, color, text_x;
     HudBlinkVars *data = *(HudBlinkVars **)(g_hud_blink_moby_l15 + 0x68);
     f32 x, y, ratio, bar_end, bar_start, bar_length, fill, bar_color;

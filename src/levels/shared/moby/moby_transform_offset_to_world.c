@@ -14,6 +14,10 @@
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/system.h"
 
 /* Small-data sibling of spawn_projectile.c: the body below reaches the level's
    globals through $gp (the file gets -G8 by its name, see config/cflags.txt). */
@@ -73,7 +77,6 @@ extern float g_trail_u_scroll_step __attribute__((sda));
 extern float g_trail_rotation_rate __attribute__((sda));
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
-extern int ref_L00_003A9000_00(void *);
 
 /* Moves one trail slot along with its owner and keeps its two spin timers wrapping. */
 int trail_update_slot(Moby *self)
@@ -86,7 +89,7 @@ int trail_update_slot(Moby *self)
 
     if (slots[source->index].flag == 0)
         return 0;
-    if (ref_L00_003A9000_00(&slots[source->index].count)) {
+    if (FastDecTimer(&slots[source->index].count)) {
         slots[source->index].flag = 0;
         return 0;
     }
@@ -110,15 +113,12 @@ extern int g_level_frame_count_l00 MACRO_ADDR;
 typedef struct { unsigned char pad0[0xC]; int used; unsigned char pad10[4]; unsigned char id[8]; } SlotEntry1270;
 extern float g_fireboot_trail_params_a[4];
 extern float g_fireboot_trail_params_b[4];
-extern void node_free_slot(int);
-extern char *RecordHeroTrailNode(void *);
 extern void *part_spawn_debris_two_mode(void *,int,int,int,int,int,void *,float,float);
-extern void ref_L00_003B1270_0(int,int,int,void *,int);
 
 /* Releases slot-table entries taken 480 or more frames ago, steps the moby's state 0, 1, 2, and in
    state 2 spawns a particle at the hero when the hero's button word has a bit of g_pad_state.held set
    (recording it in a new slot when RecordHeroTrailNode gives one); then hands both slot cursors to
-   ref_L00_003B1270_0. */
+   stub_empty_variadic. */
 /* Per-frame update for the Fireboot Weapon moby: spawns trail particles at the hero while the button is held. */
 void fireboot_weapon_update(Moby *moby)
 {
@@ -157,10 +157,10 @@ void fireboot_weapon_update(Moby *moby)
         }
         break;
     }
-    ref_L00_003B1270_0(0x41, 0x41, 0x80000000, g_fireboot_trail_params_a, g_trail_slot_head);
-    ref_L00_003B1270_0(0x40, 0x40, 0x80F0F0F0, g_fireboot_trail_params_a, g_trail_slot_head);
-    ref_L00_003B1270_0(0x41, 0x51, 0x80000000, g_fireboot_trail_params_b, g_trail_slot_tail);
-    ref_L00_003B1270_0(0x40, 0x50, 0x80F0F0F0, g_fireboot_trail_params_b, g_trail_slot_tail);
+    stub_empty_variadic(0x41, 0x41, 0x80000000, g_fireboot_trail_params_a, g_trail_slot_head);
+    stub_empty_variadic(0x40, 0x40, 0x80F0F0F0, g_fireboot_trail_params_a, g_trail_slot_head);
+    stub_empty_variadic(0x41, 0x51, 0x80000000, g_fireboot_trail_params_b, g_trail_slot_tail);
+    stub_empty_variadic(0x40, 0x50, 0x80F0F0F0, g_fireboot_trail_params_b, g_trail_slot_tail);
 }
 
 /* Moby index list: entry 0 is the count, entries 1..count index the 256-byte moby array. */
@@ -173,11 +173,9 @@ extern int g_moby_link_frame MACRO_ADDR;
 extern char *g_moby_link_table[10][9];
 extern CollisionHit g_moby_link_line_hit;
 extern void raise_kernel_trap(void);
-extern void part_spawn_sparks_between_mobys(void *, void *);
-extern void DrawMobyLinkQuads(char *);
 
 /* Once per frame, links each listed active moby to every other active moby of class 0x81F within
-   12 units and in line of sight (up to eight, in the moby's row of ref_L00_003ADEA0_3), registers
+   12 units and in line of sight (up to eight, in the moby's row of g_moby_link_table), registers
    DrawMobyLinkQuads to draw the links, and when a flagged moby of another class (not the hero's)
    blocks a link, marks whichever end of it is nearer to that moby and records the blocker. */
 void UpdateMobyLinks(void)

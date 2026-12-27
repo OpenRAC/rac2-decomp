@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hud.h"
 #include "structs/vector.h"
 #include "structs/ui_us2.h"
 #include "structs/weapon_row.h"
@@ -12,15 +13,11 @@
 
 typedef struct { int value; } MenuColor;
 extern Vec2f g_radial_menu_pos_first[], g_radial_menu_pos_second[], g_radial_menu_pos_third[], g_radial_menu_pos_fourth[], g_radial_menu_pos_fifth[], g_radial_menu_cursor_pos[];
-typedef struct { int value; char pad[20]; int id; } Item;
-typedef struct { Item *items; } Items;
-extern Items *g_radial_menu_pages;
+extern HudRingSlot **g_radial_menu_pages;
 extern UiState *g_ui;
 extern int g_help_entry_state[];
 extern PadState g_pad_state;
 extern void menu_set_word_40_us2(void *, int);
-extern void quick_select_screen_move_weapon(void *, int);
-extern void quick_select_screen_move_gadget(void *, int);
 
 /* Updates the eight item rows, their colors and the current menu selection. */
 int radial_menu_update_us2(UiQuickSelectScreen *self, int buttons)
@@ -57,17 +54,17 @@ int radial_menu_update_us2(UiQuickSelectScreen *self, int buttons)
         resource_offset = 0x36F28;
         for (child = self->ring_icons; i < 8; child += 0x3C, i++) {
             char *bar, *row;
-            if (!g_radial_menu_pages->items[i].value) widget_set_visible(child,0);
+            if (!(*g_radial_menu_pages)[i].icon) widget_set_visible(child,0);
             else {
                 widget_set_visible(child,1);
-                icon_set(child,g_radial_menu_pages->items[i].value,0);
+                icon_set(child,(*g_radial_menu_pages)[i].icon,0);
             }
             bar=menu_return_object_unchanged((char *)g_ui+resource_offset)+i*0x48;
             widget_set_visible(bar,0);
             first_color.value = 0;
             second_color.value = 0;
             text_color.value = 0;
-            shop_choose_item_colors(g_radial_menu_pages->items[i].id,&first_color.value,&second_color.value,&text_color.value);
+            shop_choose_item_colors((*g_radial_menu_pages)[i].choice,&first_color.value,&second_color.value,&text_color.value);
             {
                 int *primary = widget_get_colors(child);
                 *primary = (*primary & 0xFF000000) | (text_color.value & 0xFFFFFF);
@@ -77,7 +74,7 @@ int radial_menu_update_us2(UiQuickSelectScreen *self, int buttons)
             bar_set_fill_colors(bar,first_color.value,second_color.value);
             menu_set_word_40_us2(bar,100);
             bar_set_value(bar,100);
-            row=(char *)&g_weapon_table[g_item_slot_to_record[g_radial_menu_pages->items[i].id]].is_weapon;
+            row=(char *)&g_weapon_table[g_item_slot_to_record[(*g_radial_menu_pages)[i].choice]].is_weapon;
             if (*(int *)row) {
                 int active = (unsigned char)row[4] != 0;
                 if (*(int *)(row+0x6C) || active) {
@@ -86,8 +83,8 @@ int radial_menu_update_us2(UiQuickSelectScreen *self, int buttons)
                         int *secondary = widget_get_colors(child);
                         *secondary = (*secondary & 0xFF000000) | (text_color.value & 0xFFFFFF);
                     }
-                    if (g_weapon_table[g_item_slot_to_record[g_radial_menu_pages->items[i].id]].xp_next>0)
-                        bar_set_value(bar,g_help_entry_state[g_radial_menu_pages->items[i].id]>>5);
+                    if (g_weapon_table[g_item_slot_to_record[(*g_radial_menu_pages)[i].choice]].xp_next>0)
+                        bar_set_value(bar,g_help_entry_state[(*g_radial_menu_pages)[i].choice]>>5);
                 }
             }
         }

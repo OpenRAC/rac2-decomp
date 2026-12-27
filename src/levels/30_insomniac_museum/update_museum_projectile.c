@@ -8,16 +8,13 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/render.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
-extern void DeleteMoby(void *object);
-extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
-
-extern float g_beam_l30_spin_degrees __attribute__((sda));
+extern float g_beam_spin_degrees_l30 __attribute__((sda));
 extern CollisionHit g_collision_hit_l30 NOT_SDA;
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern char *part_create_flash(float, void *, int, int, int, int, int, int, int, int, int);
 extern void part_draw_sign_band_sparkles(void);
 /* Moves the museum projectile each frame, explodes it on a hit or after 4 seconds, and spins its model. */
 void UpdateMuseumProjectile(Moby *moby) {
@@ -79,7 +76,7 @@ move:
             return;
         }
     }
-    math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_beam_l30_spin_degrees * DEG(1));
-    math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_beam_l30_spin_degrees * DEG(1));
+    math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_beam_spin_degrees_l30 * DEG(1));
+    math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_beam_spin_degrees_l30 * DEG(1));
     gfx_queue_draw_callback(part_draw_sign_band_sparkles, moby);
 }

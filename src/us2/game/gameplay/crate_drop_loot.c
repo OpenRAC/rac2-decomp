@@ -3,21 +3,21 @@
 
 #include "pvars/crate_drop_loot.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern int g_nanotech_cooldown __attribute__((sda));
 extern void SetDeathBits_us2(void *, int, int);
-extern int PickAmmoDropItem(void *, int *);
 extern char *SpawnWeaponAmmoPickup_us2(void *, int, int, int);
 
 /* Selects the object's drop kind, emits the requested count, and resets its
  * halfword at +0xB4 before handing it to the state helper. */
-void crate_drop_loot_us2(Moby *moby)
+void crate_drop_loot_us2(Moby *self)
 {
-    CrateDropLootVars *vars = moby->pvars;
-    int item = vars->unk_0C6 == 0;
-    int count, i;
+    CrateDropLootVars *data = self->pvars;
+    int item = data->unk_0C6 == 0;
+    int n, i;
 
-    if (moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE)
+    if (self->oclass == MOBY_CLASS_NANOTECH_CRATE || self->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE)
         item = 0;
     if (item) {
         if (g_nanotech_cooldown >= 21)
@@ -26,11 +26,11 @@ void crate_drop_loot_us2(Moby *moby)
             i = 1;
         else
             i = 2;
-        SetDeathBits_us2(moby, 256, math_random_int_below(2) + i);
+        SetDeathBits_us2(self, 256, math_random_int_below(2) + i);
     } else {
-        if (moby->oclass != MOBY_CLASS_NANOTECH_CRATE && moby->oclass != MOBY_CLASS_PURPLE_NANOTECH_CRATE) {
+        if (self->oclass != MOBY_CLASS_NANOTECH_CRATE && self->oclass != MOBY_CLASS_PURPLE_NANOTECH_CRATE) {
             {
-                int kind = vars->unk_0CB;
+                int kind = data->unk_0CB;
                 if (kind != 4) {
                     if (kind < 5)
                         goto none;
@@ -52,17 +52,17 @@ void crate_drop_loot_us2(Moby *moby)
             selected:
                 ;
             }
-            count = PickAmmoDropItem(moby, &item);
-            if (count > 0) {
-                i = count;
+            n = PickAmmoDropItem(self, &item);
+            if (n > 0) {
+                i = n;
                 do {
-                    SpawnWeaponAmmoPickup_us2(moby->position, item, -1, 0);
+                    SpawnWeaponAmmoPickup_us2(self->position, item, -1, 0);
                     --i;
                 } while (i);
             }
         }
-        if (moby->bolts)
-            moby->bolts = 0;
-        SetDeathBits_us2(moby, 256, 0);
+        if (self->bolts)
+            self->bolts = 0;
+        SetDeathBits_us2(self, 256, 0);
     }
 }

@@ -103,7 +103,7 @@ extern int g_boss_fight_timer;
 extern int g_mothership_blast_reset_flag __attribute__((sda));
 extern int g_charged_blast_fired_flag __attribute__((sda));
 extern int g_charged_blast_armed_flag __attribute__((sda));
-extern int g_charged_l23_blast_timer __attribute__((sda));
+extern int g_charged_blast_timer_l23 __attribute__((sda));
 extern int g_boss_player_seen_flag;
 extern int g_boss_damage_phase_started __attribute__((sda));
 extern int g_enemy_effect_param;
@@ -176,7 +176,7 @@ void mothership_update(Moby *moby) {
         g_mothership_blast_reset_flag = 0;
         g_charged_blast_fired_flag = 0;
         g_charged_blast_armed_flag = 0;
-        g_charged_l23_blast_timer = 0;
+        g_charged_blast_timer_l23 = 0;
         g_boss_player_seen_flag = 0;
         g_boss_damage_phase_started = 0;
         state->m620 = 0;
@@ -366,13 +366,13 @@ void mothership_update(Moby *moby) {
             g_hero.move_lock_timer = 20;
             pad->pressed = 0;
             g_boss_hud_timer = g_mothership_init_value_a;
-            level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x3157), -1);
+            ui_show_help_short_l00(GetLocalizedString(0x3157), -1);
         } else if (g_boss_part_age_counter < 30) {
             g_hero.state.current = HERO_STATE_IDLE;
             cancel_hero_item_animation();
             release_moby_animation_slot(g_hero.moby, (&g_hero.vehicle_hp));
             g_hero.giant_clank_high_jump = 0;
-            hero_l22_set_move_state(HERO_STATE_IDLE, 1);
+            hero_set_move_state_l22(HERO_STATE_IDLE, 1);
         }
     }
     gravity_get_up_direction(moby->position, state->m410, 0);

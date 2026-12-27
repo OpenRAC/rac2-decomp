@@ -5,12 +5,10 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 
-extern struct Particle *part_spawn_object_relative_particle(struct Moby *owner, void *position, void *velocity,
-    void *def, int adds);
-
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "game/particles.h"
 extern float g_hit_damage_b __attribute__((sda));
 extern float g_hit_damage_a __attribute__((sda));
 extern CollisionHit g_collision_hit_l05;
@@ -38,10 +36,10 @@ void feltzin_shot_hit_pal(Moby *obj, char *input, float *output)
     hit.kind = 3;
     hit.strength = 2;
     hit.source_class = (u16)obj->oclass;
-    if ((char *)table->moby)
-        QueueMobyImpact((char *)table->moby, &hit);
+    if (table->moby)
+        QueueMobyImpact(table->moby, &hit);
     space_explosion_allocate_slot(obj->position, 0, 0);
-    if ((char *)table->moby && *(short *)((char *)table->moby + 0xAA) == 0x956) {
+    if ((char *)table->moby && table->moby->oclass == 0x956) {
         float count = 20.0f, scale = 3.0f, spread = 2.0f;
         qcopy(pos, obj->position);
         for (i = 0; (float)i < count; i++) {

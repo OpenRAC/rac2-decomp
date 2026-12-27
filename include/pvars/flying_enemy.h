@@ -5,7 +5,7 @@
 
 /*
  * Class 3805.
- * Its update: flying_l22_enemy_update.
+ * Its update: flying_enemy_update_l22.
  */
 typedef struct FlyingEnemyVars {
     /* 0x000 */ MobyBlocks blocks;

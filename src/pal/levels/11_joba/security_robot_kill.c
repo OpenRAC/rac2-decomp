@@ -20,12 +20,12 @@ void security_robot_deactivate(char *a0);
    0.02 and 0.06 and the object's flag bit 0x1000 (halfword +0x34) is also cleared.
    The moby's death path: clears the spawn flags, hands the last position to the scene
    manager, resets the 0x2B0 rig and leaves the object in its dead state. */
-void security_robot_kill_pal(Moby *object, int skip_anim, int deactivate_now)
+void security_robot_kill_pal(Moby *object, int skip_fade, int reset_now)
 {
     SecurityRobotVars *state = object->pvars;
     Manipulator *rig;
-    VecQuad vector;
-    float rig_scale;
+    VecQuad burst_dir;
+    float tiny;
 
     state->info.health = 0;
     if (state->alert_kind == 1)
@@ -33,26 +33,26 @@ void security_robot_kill_pal(Moby *object, int skip_anim, int deactivate_now)
     state->alert_kind = 0;
     state->partner = 0;
     if (state->child != 0) {
-        vector = *(VecQuad *)((char *)(long)state->child + 0x10);
-        security_robot_destroy_held_item_pal(object, &vector);
+        burst_dir = *(VecQuad *)((char *)(long)state->child + 0x10);
+        security_robot_destroy_held_item_pal(object, &burst_dir);
     }
     if (state->part_2B0.attached == 0) {
         rig = &state->part_2B0;
         FastMemSet(rig, 0, 0x40);
         AttachManipulator(object, 3, rig);
-        rig_scale = 1.0e-4f;
+        tiny = 1.0e-4f;
         state->part_2B0.scale_on = 1;
-        state->part_2B0.scale.f[2] = rig_scale;
-        state->part_2B0.scale.f[1] = rig_scale;
-        state->part_2B0.scale.f[0] = rig_scale;
-        vec_random_direction((char *)&vector, 0.020000001f, 0.060000002f);
-        part_spawn_masked_debris_pal(object, 0x20, &vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
+        state->part_2B0.scale.f[2] = tiny;
+        state->part_2B0.scale.f[1] = tiny;
+        state->part_2B0.scale.f[0] = tiny;
+        vec_random_direction((char *)&burst_dir, 0.020000001f, 0.060000002f);
+        part_spawn_masked_debris_pal(object, 0x20, &burst_dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     object->flags &= ~MOBY_IS_TARGET;
     object->collision = 0;
-    if (skip_anim == 0)
+    if (skip_fade == 0)
         moby_set_anim_type_three_pal(object, 0, -1);
-    if (deactivate_now == 0)
+    if (reset_now == 0)
         part_queue_moby_for_glow(object, 0, security_robot_deactivate);
     else
         security_robot_deactivate(object);

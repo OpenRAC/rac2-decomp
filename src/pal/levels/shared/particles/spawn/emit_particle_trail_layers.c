@@ -5,10 +5,9 @@
 #include "vector_math.h"
 #include "globals/part_tex_by_type.h"
 
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-
 #include "pvars/lancer.h"
 #include "structs/moby.h"
+#include "game/particles.h"
 extern PartTexByType g_particle_texture_table_l00;
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
 

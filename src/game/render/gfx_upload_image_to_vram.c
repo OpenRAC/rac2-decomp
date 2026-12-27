@@ -20,7 +20,7 @@
    `move` to keep the incoming `$a1` alive across that register - 344
    bytes against the 368 of the reference. */
 
-extern int *g_dma_packet_cursor_l03 __attribute__((sda));
+extern union PacketCursor g_dma_packet_cursor_l03 __attribute__((sda));
 
 extern void g_gfx_gs_image_packet_build(void *, short, short, int, int, int, short, short);
 
@@ -58,7 +58,7 @@ extern int g_screen_offset_y __attribute__((sda));
    The four header words are written through the global expression, so each one
    carries its own reload of g_dma_packet_cursor_l02 before its store. */
 
-extern int *g_dma_packet_cursor_l02 __attribute__((sda));
+extern union PacketCursor g_dma_packet_cursor_l02 __attribute__((sda));
 
 /* shared native body of family 435a49e62f53b8db (default profile) */
 /* Copies an image into video memory, either straight into the draw list or through a temporary buffer. */
@@ -75,12 +75,12 @@ void gfx_upload_image_to_vram(int source, int vramBase, int format, int widthLog
         bufferWidth = 1;
 
     if (immediate == 0) {
-        *(int *)g_dma_packet_cursor_l03 = DMA_CNT(6);
-        *(int *)((char *)g_dma_packet_cursor_l03 + 4) = 0;
-        *(int *)((char *)g_dma_packet_cursor_l03 + 8) = 0;
-        *(int *)((char *)g_dma_packet_cursor_l03 + 0xC) = VIF_DIRECT(6);
-        work = (char *)g_dma_packet_cursor_l03 + 0x10;
-        g_dma_packet_cursor_l03 = (int *)((char *)g_dma_packet_cursor_l03 + 0x70);
+        g_dma_packet_cursor_l03.tag->tag = DMA_CNT(6);
+        g_dma_packet_cursor_l03.tag->addr = 0;
+        g_dma_packet_cursor_l03.tag->vif0 = 0;
+        g_dma_packet_cursor_l03.tag->vif1 = VIF_DIRECT(6);
+        work = (char *)g_dma_packet_cursor_l03.words + 0x10;
+        g_dma_packet_cursor_l03.addr += 0x70;
     } else {
         work = buf;
     }
@@ -89,11 +89,11 @@ void gfx_upload_image_to_vram(int source, int vramBase, int format, int widthLog
             (short)(1 << widthLog2), (short)(1 << heightLog2));
 
     if (immediate == 0) {
-        *(int *)g_dma_packet_cursor_l03 = 0x30000000 | quadCount;
-        *(int *)((char *)g_dma_packet_cursor_l03 + 4) = source;
-        *(int *)((char *)g_dma_packet_cursor_l03 + 8) = 0;
-        *(int *)((char *)g_dma_packet_cursor_l03 + 0xC) = 0x50000000 | quadCount;
-        g_dma_packet_cursor_l03 = (int *)((char *)g_dma_packet_cursor_l03 + 0x10);
+        g_dma_packet_cursor_l03.tag->tag = 0x30000000 | quadCount;
+        g_dma_packet_cursor_l03.tag->addr = source;
+        g_dma_packet_cursor_l03.tag->vif0 = 0;
+        g_dma_packet_cursor_l03.tag->vif1 = 0x50000000 | quadCount;
+        g_dma_packet_cursor_l03.addr += 0x10;
     } else {
         FlushCache(0);
         sceGsExecLoadImage(work, source);
@@ -112,7 +112,7 @@ void gfx_draw_screen_line(int x0, int y0, int x1, int y1, int color, int is_subp
     *(int *)((char *)D_L05_001B2C88_5 + 0xC) = VIF_DIRECT(3);
     packet = (long long *)D_L05_001B2C88_5;
     D_L05_001B2C88_5 = (int *)((char *)packet + 0x10);
-    packet[2] = 0x4400000000008001LL;
+    packet[2] = GIF_REGLIST_END(4);
     packet[3] = 17424;
     packet[4] = 65;
     packet[5] = color;
@@ -149,7 +149,7 @@ void AppendScreenRectPacket(int x0, int y0, int x1, int y1, unsigned long color,
     *(int *)((char *)D_L03_001B3188_1 + 0xC) = VIF_DIRECT(3);
     packet = (long long *)D_L03_001B3188_1;
     D_L03_001B3188_1 = (int *)((char *)packet + 0x10);
-    packet[2] = 0x4400000000008001LL;
+    packet[2] = GIF_REGLIST_END(4);
     packet[3] = 17424;
     packet[4] = 70;
     packet[5] = color;
@@ -180,13 +180,13 @@ void gfx_draw_screen_rect_with_depth(int x0, int y0, int x1, int y1, long long c
 {
     int *packet;
 
-    *(int *)g_dma_packet_cursor_l02 = DMA_CNT(3);
-    *(int *)((char *)g_dma_packet_cursor_l02 + 4) = 0;
-    *(int *)((char *)g_dma_packet_cursor_l02 + 8) = 0;
-    *(int *)((char *)g_dma_packet_cursor_l02 + 0xC) = VIF_DIRECT(3);
-    packet = g_dma_packet_cursor_l02;
-    g_dma_packet_cursor_l02 = packet + 4;
-    *(long long *)(packet + 4) = 0x4400000000008001LL;
+    g_dma_packet_cursor_l02.tag->tag = DMA_CNT(3);
+    g_dma_packet_cursor_l02.tag->addr = 0;
+    g_dma_packet_cursor_l02.tag->vif0 = 0;
+    g_dma_packet_cursor_l02.tag->vif1 = VIF_DIRECT(3);
+    packet = g_dma_packet_cursor_l02.words;
+    g_dma_packet_cursor_l02.words = packet + 4;
+    *(long long *)(packet + 4) = GIF_REGLIST_END(4);
     *(long long *)(packet + 6) = 17424;
     *(long long *)(packet + 8) = 70;
     *(long long *)(packet + 10) = color;
@@ -205,5 +205,5 @@ void gfx_draw_screen_rect_with_depth(int x0, int y0, int x1, int y1, long long c
                                | ((long long)((y1 << 4) + g_screen_offset_y - 16) << 16)
                                | ((long long)depth << 32);
     }
-    g_dma_packet_cursor_l02 = (int *)((char *)g_dma_packet_cursor_l02 + 0x30);
+    g_dma_packet_cursor_l02.addr += 0x30;
 }

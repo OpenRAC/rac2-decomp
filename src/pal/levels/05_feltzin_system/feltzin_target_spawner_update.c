@@ -22,7 +22,7 @@ void feltzin_target_spawner_update_pal(Moby *moby)
     FeltzinTargetSpawnerVars *vars = moby->pvars;
     Moby *target;
     s32 i;
-    s32 list_count;
+    s32 n;
 
     if (moby->state == 0) {
         moby->update_dist = 0xFF;
@@ -41,24 +41,24 @@ void feltzin_target_spawner_update_pal(Moby *moby)
     if (fast_dec_word_timer(&vars->delay) == 0)
         return;
     target = 0;
-    list_count = list_count_ready_objects(moby);
+    n = list_count_ready_objects(moby);
 
-    if (list_count >= 2) {
-        s32 count = math_random_int_range(0, list_count - 1);
-        u16 *entry_ptr = (u16 *)g_moby_group_lists_l05[moby->group];
-        u16 entry;
+    if (n >= 2) {
+        s32 count = math_random_int_range(0, n - 1);
+        u16 *idPtr = (u16 *)g_moby_group_lists_l05[moby->group];
+        u16 idWord;
         i = 0;
         do {
-            entry = *entry_ptr;
-            list_count = entry & 0x7FFF;
+            idWord = *idPtr;
+            n = idWord & 0x7FFF;
             if (i == count)
                 goto found;
             i++;
-            entry_ptr++;
-        } while ((s16)entry >= 0);
+            idPtr++;
+        } while ((s16)idWord >= 0);
         goto done;
 found:
-        target = &g_moby_pool_start_l05[0][list_count];
+        target = &g_moby_pool_start_l05[0][n];
     } else {
         target = moby;
     }

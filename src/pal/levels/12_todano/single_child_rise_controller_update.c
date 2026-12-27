@@ -7,7 +7,7 @@
 #include "vector_math.h"
 #include "structs/moby.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 /* single_child_rise_controller_update_pal, the PAL copy of single_child_rise_controller_update: the same C, where rename SpawnExplosion becomes SpawnExplosion_pal; rename linked_moby_trigger_burst becomes linked_moby_trigger_burst_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; scale g_rise_controller_duration; scale g_rise_controller_duration / 2. */
 
 extern s32 linked_moby_is_finished(u8 *);
@@ -25,36 +25,36 @@ extern int g_rise_controller_duration __attribute__((sda));
 /* level 12 data reached absolutely: out of the $gp window */
 extern u8 g_moby_nibble_table[];
 
-typedef struct Node {
+typedef struct SingleChildRiseNode {
     s32 f0;               /* 0x00 */
     f32 f4;               /* 0x04 */
     f32 f8;               /* 0x08 */
     s32 fC;               /* 0x0C */
-} Node;
+} SingleChildRiseNode;
 
 /* Waits for its linked moby to finish, rises with it, then blows both up and counts the break as saved progress (PAL: 50 Hz timings). */
 void single_child_rise_controller_update_pal(Moby *self)
 {
-    Node *vars = self->pvars;
+    SingleChildRiseNode *vars = self->pvars;
 
     switch (self->state) {
 
     case 0: {
-        u16 object_id;
+        u16 raw_id;
 
         self->state = 1;
         vars->f8 = self->position[2];
-        object_id = (u16)self->uid;
-        if (g_level_l12_checkpoint.mobys.gone[(s16)object_id] != 0)
+        raw_id = (u16)self->uid;
+        if (g_level_checkpoint_l12.mobys.gone[(s16)raw_id] != 0)
             goto Destroy;
         {
-            s32 bits = g_moby_nibble_table[((s16)object_id >> 1) + (g_current_map_index << 10)];
-            if (object_id & 1) {
-                if (((bits >> 4) & 7) != 0)
+            s32 saved_bits = g_moby_nibble_table[((s16)raw_id >> 1) + (g_current_map_index << 10)];
+            if (raw_id & 1) {
+                if (((saved_bits >> 4) & 7) != 0)
                     goto Destroy;
                 return;
             } else {
-                if ((bits & 7) == 0)
+                if ((saved_bits & 7) == 0)
                     return;
                 goto Destroy;
             }
@@ -92,7 +92,7 @@ void single_child_rise_controller_update_pal(Moby *self)
         return;
 
     case 3: {
-        u16 object_id;
+        u16 raw_id;
 
         if (fast_dec_word_timer(&vars->fC) != 0) {
             Moby *child = &g_moby_pool_start_l12[vars->f0];
@@ -109,13 +109,13 @@ void single_child_rise_controller_update_pal(Moby *self)
                 ((Moby *)(u8 *)g_moby_pool_start_l12)[vars->f0].flags &= 0xEFFF;
                 DeleteMoby(&g_moby_pool_start_l12[vars->f0]);
             }
-        object_id = (u16)self->uid;
-        if (object_id & 1) {
-            u8 *cell = g_moby_nibble_table + (((s16)object_id >> 1) + (g_current_map_index << 10));
+        raw_id = (u16)self->uid;
+        if (raw_id & 1) {
+            u8 *cell = g_moby_nibble_table + (((s16)raw_id >> 1) + (g_current_map_index << 10));
             if (((*cell >> 4) & 7) != 7)
                 *cell += 0x10;
         } else {
-            u8 *cell = g_moby_nibble_table + (((s16)object_id >> 1) + (g_current_map_index << 10));
+            u8 *cell = g_moby_nibble_table + (((s16)raw_id >> 1) + (g_current_map_index << 10));
             if ((*cell & 7) != 7)
                 *cell += 1;
         }
@@ -129,15 +129,15 @@ Destroy:
 
     }
     case 5: {
-        u16 object_id;
+        u16 raw_id;
 
-        object_id = (u16)self->uid;
-        if (object_id & 1) {
-            u8 *cell = g_moby_nibble_table + (((s16)object_id >> 1) + (g_current_map_index << 10));
+        raw_id = (u16)self->uid;
+        if (raw_id & 1) {
+            u8 *cell = g_moby_nibble_table + (((s16)raw_id >> 1) + (g_current_map_index << 10));
             if (((*cell >> 4) & 7) != 7)
                 *cell += 0x10;
         } else {
-            u8 *cell = g_moby_nibble_table + (((s16)object_id >> 1) + (g_current_map_index << 10));
+            u8 *cell = g_moby_nibble_table + (((s16)raw_id >> 1) + (g_current_map_index << 10));
             if ((*cell & 7) != 7)
                 *cell += 1;
         }

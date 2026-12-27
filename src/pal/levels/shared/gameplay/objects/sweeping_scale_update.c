@@ -10,12 +10,12 @@ extern int g_current_game_mode_l00 __attribute__((sda));
 /* Slides an object back and forth along one axis and shrinks it near both ends (PAL: 50 Hz speed). */
 void sweeping_scale_update_pal(Moby *moby)
 {
-    float pos;
-    float distance;
-    float near_dist;
-    float fade_in;
-    float scale;
-    MobyClass *model;
+    float posY;
+    float absPosY;
+    float distFromEnd;
+    float nearEnd;
+    float sizeFactor;
+    MobyClass *modelInfo;
 
     if (moby->state == 0) {
         moby->draw_dist = 0xAF0;
@@ -28,21 +28,21 @@ void sweeping_scale_update_pal(Moby *moby)
     if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE)
         return;
 
-    pos = moby->position[1];
-    pos = pos - PAL_SPEED(PER_SEC(100));
-    moby->position[1] = pos;
-    distance = math_fabs(pos);
+    posY = moby->position[1];
+    posY = posY - PAL_SPEED(PER_SEC(100));
+    moby->position[1] = posY;
+    absPosY = math_fabs(posY);
 
-    near_dist = 3000.0f - distance;
-    fade_in = 750.0f - near_dist;
-    scale = 1.0f - fade_in * (1.0f / 750.0f);
-    if (scale > 3.0f)
-        scale = 3.0f;
-    if (scale < 0.0f)
-        scale = 0.0f;
+    distFromEnd = 3000.0f - absPosY;
+    nearEnd = 750.0f - distFromEnd;
+    sizeFactor = 1.0f - nearEnd * (1.0f / 750.0f);
+    if (sizeFactor > 3.0f)
+        sizeFactor = 3.0f;
+    if (sizeFactor < 0.0f)
+        sizeFactor = 0.0f;
 
-    model = moby->pclass;
-    moby->scale = model->scale * scale;
+    modelInfo = moby->pclass;
+    moby->scale = modelInfo->scale * sizeFactor;
     if (moby->position[1] <= -3000.0f)
         moby->position[1] = 3000.0f;
 }

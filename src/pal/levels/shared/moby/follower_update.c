@@ -8,19 +8,18 @@
 
 #include "structs/vector.h"
 #include "structs/flight_motion.h"
+#include "game/gameplay.h"
 extern CameraSystem g_camera;
 extern void follower_clamp_range_spawn_sparks_pal(unsigned char *);
 extern void follower_check_hazard_contact_pal(unsigned char *);
 extern void follower_move_toward_target(unsigned char *);
-extern void follower_limit_speed(unsigned char *);
-extern void UpdateBankedOrientation(unsigned char *);
 extern s64 follower_try_place_at_saved_spot(unsigned char *);
 extern void follower_start_random_push_pal(unsigned char *);
 extern void follower_start_push_from_target_pal(unsigned char *);
 
 /* Per-frame follower movement: applies velocity, clamps, then steers toward its target by state
    (PAL: 50 Hz timings). */
-void follower_l05_update_pal(Moby *owner)
+void follower_update_l05_pal(Moby *owner)
 {
     Vec4 v, extra, frame[3], zero, up, basis[3], test, rotated;
     FlightMotion *vars = moby_get_motion_data(owner);

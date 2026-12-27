@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Class 3032.
  * Its update: falling_chunk_update.
@@ -20,7 +22,7 @@ typedef struct FallingChunkVars {
     /* 0x3C */ u8 pad_3C[0x4];
     /* 0x40 */ s32 age;
     /* 0x44 */ s32 has_burst;
-    /* 0x48 */ void *player;
+    /* 0x48 */ struct Moby *player;
 } FallingChunkVars;
 
 #endif /* PVARS_FALLING_CHUNK_H */

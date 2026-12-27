@@ -22,7 +22,7 @@ void firefly_update_collision_and_light_pal(Moby *moby)
     PointLight *entry;
     float sphere[4] __attribute__((aligned(16)));
     float effect_position[4] __attribute__((aligned(16)));
-    float *moby_position;
+    float *object_position;
     int contact, active;
     weapon_select_aim_target(moby, ((MutantFireflyVars *)state)->aim_target, 0, 0, ((MutantFireflyVars *)state)->range, 0.0f);
     moby_update_floor_and_ceiling_heights(moby);
@@ -38,17 +38,17 @@ void firefly_update_collision_and_light_pal(Moby *moby)
             ((MutantFireflyVars *)state)->spark_effect = 0;
         }
     }
-    moby_position = moby->position;
-    qcopy(sphere, moby_position);
+    object_position = moby->position;
+    qcopy(sphere, object_position);
     active = moby->in_view;
     sphere[3] = 4.0f;
     if ((active || fast_bsphere_check(sphere, (float)moby->draw_dist) != -1)
         && (unsigned int)(moby->state - 2) < 7) {
         if (((MutantFireflyVars *)state)->glow_slot == -1) {
-            qcopy(effect_position, moby_position);
+            qcopy(effect_position, object_position);
             effect_position[2] += 1.0f;
             ((MutantFireflyVars *)state)->glow_level = 0.012f;
-            ((MutantFireflyVars *)state)->glow_slot = part_l00_alloc_effect_slot_2(effect_position, 4.0f, 0.0f, 0.012f, 0.010799999f, PAL_SPEED(0.003f));
+            ((MutantFireflyVars *)state)->glow_slot = part_alloc_effect_slot_2_l00(effect_position, 4.0f, 0.0f, 0.012f, 0.010799999f, PAL_SPEED(0.003f));
         } else {
             ((MutantFireflyVars *)state)->glow_level += 0.012f;
             if (((MutantFireflyVars *)state)->glow_level > 1.0f) ((MutantFireflyVars *)state)->glow_level = 1.0f;

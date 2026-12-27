@@ -12,8 +12,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
-extern struct Particle *part_spawn_velocity_particle(void *position, void *velocity, int color, int life, float size);
 extern CollisionHit g_collision_hit_l04;
 extern void moby_destroy_effects_with_burst(void *, int);
 extern char g_homing_turn_record[];
@@ -21,7 +21,7 @@ extern CameraSystem g_camera_l04;
 typedef struct __attribute__((packed, aligned(4))) { long a; int b; } TurnRecord;
 
 /* Moves a homing shot with its trail of followers; breaks up on contact, on timeout or out of bounds. */
-void homing_l04_shot_update(Moby *moby)
+void homing_shot_update_l04(Moby *moby)
 {
     float prev_pos[4];
     TurnRecord turn = *(TurnRecord *)g_homing_turn_record;

@@ -4,7 +4,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "game/render.h"
 
 /* The resident word the hero's key is read from; an array so the load keeps the
  * two-instruction `lui`/`lw` form instead of reusing the destination as the base. */
@@ -32,9 +32,7 @@ extern s32 g_charged_shot_screen_effect;
 
 /* a plain small extern: $gp in the delay slot reorg copies it into, absolute where it stays */
 extern s32 g_hero_flag_a;
-
 extern s16 gfx_add_point_light(VecQuad *, float, float, s32);
-
 
 /* Allocates the object, records it in the word its key selects and fills its fields and the
  * level block; the caller's record is copied in when the level word is set. */

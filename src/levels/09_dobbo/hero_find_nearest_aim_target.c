@@ -19,7 +19,7 @@ typedef struct DobboHeroFindVars {
 
 extern int g_spherical_world_l09;
 extern int g_hollow_world_l09 __attribute__((sda));
-extern float g_aim_l09_target_max_angle __attribute__((sda)),g_aim_target_max_distance_l09 __attribute__((sda));
+extern float g_aim_target_max_angle_l09 __attribute__((sda)),g_aim_target_max_distance_l09 __attribute__((sda));
 extern Moby *g_target_list_l09[];
 extern CollisionHit g_collision_hit_l09;
 
@@ -82,12 +82,12 @@ char *hero_find_nearest_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *pitc
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);
         angle=FastArcSin(angle/(distance+distance)); angle+=angle;
-        if(g_aim_l09_target_max_angle*DEG(1)<angle && (definition=moby_get_target_info(candidate))!=0) {
+        if(g_aim_target_max_angle_l09*DEG(1)<angle && (definition=moby_get_target_info(candidate))!=0) {
             radius=IntToFloat((unsigned char)definition->radius)*0.125f;
             length=FastArcSin(radius/distance);
             if(radius<distance) { angle-=length; if(angle<0.0f) angle=0.0f; }
         }
-        if(angle<g_aim_l09_target_max_angle*DEG(1)) {
+        if(angle<g_aim_target_max_angle_l09*DEG(1)) {
             visible=1;
             qcopy(&frame.ray,start); tries=0;
             while(CollLine(&frame.ray,&frame.target,6,obj,0)) {

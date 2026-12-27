@@ -26,34 +26,34 @@ extern void EmitGrelbinGlowSprites_pal(void *);
 extern void value_set_entry_by_index_pal(int, int);
 
 /* A pickup that floats until the hero is close, then flies to the hero, shrinks, and adds a bolt when it arrives. (PAL version) */
-void UpdateHomingCollectible_pal(Moby *moby)
+void UpdateHomingCollectible_pal(Moby *object)
 {
     float direction[4] __attribute__((aligned(16)));
-    HomingCollectibleVars *vars = moby->pvars;
+    HomingCollectibleVars *vars = object->pvars;
     float distance, movement, threshold;
-    switch (moby->state) {
+    switch (object->state) {
     case 0:
-        moby->alpha = 0x80;
-        moby->glow_color = 0xFFAAAAAA;
-        moby->flags |= 0x800;
-        moby->state = 1;
-        if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 0);
+        object->alpha = 0x80;
+        object->glow_color = 0xFFAAAAAA;
+        object->flags |= 0x800;
+        object->state = 1;
+        if (object->next_seq) anim_start_blended_pal(object, 0, 0, 0);
         break;
     case 1:
-        if (vec_distance_xy(moby->position, g_hero.motion.pos) < g_warp_trigger_radius &&
-            math_fabs(moby->position[2] - g_hero.motion.pos[2]) < g_warp_trigger_height_range) {
+        if (vec_distance_xy(object->position, g_hero.motion.pos) < g_warp_trigger_radius &&
+            math_fabs(object->position[2] - g_hero.motion.pos[2]) < g_warp_trigger_height_range) {
             vars->anim_speed = g_warp_trigger_reset_value;
-            if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 20);
-            moby->anim_speed = vars->anim_speed + vars->anim_speed;
-            moby->state = 2;
+            if (object->next_seq != 1) anim_start_blended_pal(object, 1, 0, 20);
+            object->anim_speed = vars->anim_speed + vars->anim_speed;
+            object->state = 2;
         }
-        if (moby->in_view) EmitGrelbinGlowSprites_pal(moby);
+        if (object->in_view) EmitGrelbinGlowSprites_pal(object);
         break;
     case 2:
-        if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 20);
+        if (object->next_seq != 1) anim_start_blended_pal(object, 1, 0, 20);
         vars->anim_speed += (1.0f - vars->anim_speed) * g_warp_trigger_blend_rate;
-        moby->anim_speed = vars->anim_speed + vars->anim_speed;
-        FastVecSub(direction, g_hero.motion.pos, moby->position);
+        object->anim_speed = vars->anim_speed + vars->anim_speed;
+        FastVecSub(direction, g_hero.motion.pos, object->position);
         direction[2] += 0.6f;
         distance = vec_length_xy(direction);
         threshold = 0.12f;
@@ -64,40 +64,40 @@ void UpdateHomingCollectible_pal(Moby *moby)
             threshold = 0.8f;
         }
         clamp_vector_length(direction, direction, movement);
-        FastVecAdd(moby->position, moby->position, direction);
-        if (moby->scale > 0.1f || distance < threshold || distance < movement)
-            moby->scale -= g_warp_trigger_lift_rate * (moby->pclass->scale * 1.2f);
+        FastVecAdd(object->position, object->position, direction);
+        if (object->scale > 0.1f || distance < threshold || distance < movement)
+            object->scale -= g_warp_trigger_lift_rate * (object->pclass->scale * 1.2f);
         if ((distance < movement &&
-             moby->scale < moby->pclass->scale * 0.01f) ||
+             object->scale < object->pclass->scale * 0.01f) ||
             g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_QUICKSAND ||
             g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
             if (vars->linked) {
-                u8 *linked = vars->linked;
-                int uid = *(unsigned short *)(linked + 0xB2);
-                if (uid & 1) {
-                    unsigned char *nibble_ptr = &g_moby_nibble_table[((short)uid >> 1) + (g_current_map_index[0] << 10)];
-                    if (((*nibble_ptr >> 4) & 7) != 7) {
-                        *nibble_ptr += 0x10;
+                Moby *linked = vars->linked;
+                int flag_index = (unsigned short)linked->uid;
+                if (flag_index & 1) {
+                    unsigned char *flag_byte = &g_moby_nibble_table[((short)flag_index >> 1) + (g_current_map_index[0] << 10)];
+                    if (((*flag_byte >> 4) & 7) != 7) {
+                        *flag_byte += 0x10;
                     }
                 } else {
-                    unsigned char *nibble_ptr = &g_moby_nibble_table[((short)uid >> 1) + (g_current_map_index[0] << 10)];
-                    if ((*nibble_ptr & 7) != 7) {
-                        *nibble_ptr += 1;
+                    unsigned char *flag_byte = &g_moby_nibble_table[((short)flag_index >> 1) + (g_current_map_index[0] << 10)];
+                    if ((*flag_byte & 7) != 7) {
+                        *flag_byte += 1;
                     }
                 }
                 DeleteMoby(vars->linked);
             }
             g_player_stats.pending_bolts++;
-            snd_play_from_class_bank(3, 0, moby, 0x11C7);
-            DeleteMoby(moby);
+            snd_play_from_class_bank(3, 0, object, 0x11C7);
+            DeleteMoby(object);
             if (!text_sum_subtitle_lengths() && !g_item_enabled_flags[ITEM_COMMANDO_SUIT]) {
                 g_item_enabled_flags[ITEM_COMMANDO_SUIT] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_pal(0x1233, -1);
                 g_scene_trigger_flag_l19[0] = 1;
             }
-            DeleteMoby(moby);
-        } else EmitGrelbinGlowSprites_pal(moby);
+            DeleteMoby(object);
+        } else EmitGrelbinGlowSprites_pal(object);
         break;
     }
 }

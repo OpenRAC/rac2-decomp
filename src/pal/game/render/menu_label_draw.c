@@ -39,14 +39,12 @@ extern int g_label_centered_flag __attribute__((sda));
 extern int g_label_origin_y __attribute__((sda));
 extern int g_label_outline_flag __attribute__((sda));
 extern char g_page_map_missions[];
-extern int text_find_pair_in_table(short, int, unsigned short *);
 extern int sprintf(char *, const char *, ...);
 extern void SetupGifPaging(int);
 extern void text_window_print_unit_scale(void *, long, char *, long, long, unsigned char *);
 extern void FontPrintWindow_pal(void *, long, char *, long, long, unsigned char *, float);
 extern char g_hud_screen_data[];
 extern char g_hud_screen_default[];
-extern void gfx_draw_box_outline(int, int, int, int, int);
 #define TEXT(id) GetLocalizedString(id)
 #define DRAW(c,t) text_window_print_unit_scale(&win,c,t,-1,tex,glyphs)
 #define SCREEN (((Screen *)g_hud_screen_data)->screen)
@@ -71,16 +69,16 @@ int menu_label_draw_pal(LabelSO *text_label) {
     int helpResult;
     int originY, originX;
     Win win;
-    Win base_win;
+    Win tmp;
     char *text = g_str_label_text_a;
     unsigned char *glyphs = g_font_glyphs_small;
     int font;
-    int font_flags, flags, text_flags, draw_flags, content, variant = 0, center_y, center_x, colour, t, wflags;
+    int font_flags, content_flags, g, draw_flags, content, variant = 0, center_y, center_x, colour, limit, wflags;
     /* GetEffectTextureDescriptor's TEX0 is 64 bits, and FontPrintWindow reads all of them: on the console the
        register keeps them whatever the C says, on a PC an int keeps only the low half. */
     long tex;
-    int y, x, m; /* FAKEMATCH: y/x/m only serve the scroll block */
-    int k;       /* FAKEMATCH: shift stand-in, then the 0x20000 mask */
+    int y, x, m; /* FAKEMATCH: y/x/m only serve the second scroll block below */
+    int k;       /* FAKEMATCH: shift stand-in, then the 0x20000 mask (s0) */
 
     font = 1;
     font_flags = *(int *)((u8 *)text_label + 0x30);
@@ -88,34 +86,34 @@ int menu_label_draw_pal(LabelSO *text_label) {
         font = 3;
         glyphs = g_font_glyphs_large;
     }
-    if (font_flags & 0x10) {
+    if (font_flags & LABEL_SMALL_FONT) {
         font = 2;
         glyphs = g_font_glyphs_medium;
     }
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX);
     ((void (*)(int, long))VU1_addGSregister)(0x47, 0x2004B);
 
-    flags = *(int *)((u8 *)text_label + 0x30);
-    if (flags & 0x20) {
+    content_flags = *(int *)((u8 *)text_label + 0x30);
+    if (content_flags & 0x20) {
         content = g_current_map_index - 1;
         if ((unsigned int)content >= 0x12) {
             content = -1;
         }
-    } else if (flags & 0x40) {
+    } else if (content_flags & LABEL_OF_SELECTED_LEVEL) {
         content = g_selected_map_index - 1;
-    } else if (flags & 4) {
+    } else if (content_flags & 4) {
         if (*(int *)((u8 *)text_label + 0x44) < pal_frames(g_label_default_color, 6)) {
             *(int *)((u8 *)text_label + 0x44) = pal_frames(g_label_default_color, 6);
         }
         content = 0;
         *(int *)((u8 *)text_label + 0x48) = 0;
         *(int *)((u8 *)text_label + 0x4C) = 0;
-    } else if (flags & 0x80) {
+    } else if (content_flags & 0x80) {
         content = *(int *)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x40);
-        if (flags & 0x8000) {
+        if (content_flags & 0x8000) {
             variant = g_is_pal_video[0] != 0;
         }
-    } else if (flags & 0x100) {
+    } else if (content_flags & 0x100) {
         char *cell;
         content = *(int *)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x3C);
         cell = *(char **)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x48) + content * 10;
@@ -126,10 +124,10 @@ int menu_label_draw_pal(LabelSO *text_label) {
         }
         if (id == 0) {
             content = -1;
-            t = 0;
+            limit = 0;
         }
-    } else if (flags & 0x1000) {
-        char *st = (*(char **)((char *)g_menu_system.current + 0xE8));
+    } else if (content_flags & 0x1000) {
+        char *st = (g_menu_system.current->focus);
         content = *(int *)(st + 0x40);
         id = *(short *)(*(char **)(st + 0x34) + content * 12);
         *(int *)((u8 *)text_label + 0x34) = 0xFFFF;
@@ -152,8 +150,8 @@ int menu_label_draw_pal(LabelSO *text_label) {
     }
     if (content != *(int *)((u8 *)text_label + 0x48)) {
         int fade;
-        t = pal_frames(g_label_default_color, 6);
-        if (t < *(int *)((u8 *)text_label + 0x44)) {
+        limit = pal_frames(g_label_default_color, 6);
+        if (limit < *(int *)((u8 *)text_label + 0x44)) {
             *(int *)((u8 *)text_label + 0x44) = pal_frames(g_label_default_color, 6);
         }
         fade = *(int *)((u8 *)text_label + 0x44);
@@ -174,19 +172,19 @@ int menu_label_draw_pal(LabelSO *text_label) {
         *(int *)((u8 *)text_label + 0x44) += 3;
     }
 
-    text_flags = *(int *)((u8 *)text_label + 0x30);
-    if (text_flags & 4) {
+    g = *(int *)((u8 *)text_label + 0x30);
+    if (g & 4) {
         if (*(int *)((u8 *)text_label + 0x34) == 0) {
             return 1;
         }
         text = TEXT(*(int *)((u8 *)text_label + 0x34));
-    } else if (text_flags & 0x1000) {
+    } else if (g & 0x1000) {
         if (*(int *)((u8 *)text_label + 0x34) == 0xFFFF) {
             return 1;
         }
         if (*(int *)((u8 *)text_label + 0x34) == 0) return 1;
         text = TEXT(*(int *)((u8 *)text_label + 0x34));
-    } else if ((text_flags & 0x100) && content == -1) {
+    } else if ((g & 0x100) && content == -1) {
         text = g_str_label_text_b;
     } else if (*(int *)((u8 *)text_label + 0x34) != 0) {
         unsigned int at = (unsigned int)(content * *(int *)((u8 *)text_label + 0x38)) >> 2 << 2;
@@ -211,7 +209,7 @@ int menu_label_draw_pal(LabelSO *text_label) {
     center_x = *(int *)((u8 *)text_label + 0x18) + *(int *)((u8 *)text_label + 0x20) / 2;
     center_y = *(int *)((u8 *)text_label + 0x1C) + *(int *)((u8 *)text_label + 0x24) / 2;
     if ((draw_flags & 0x4004) == 0x4004 && *(int *)((u8 *)text_label + 0x34) == 0x112D) {
-        menu_list_active_entries((int *)0x70000000, (unsigned int *)&helpResult, 0, 0);
+        menu_list_active_entries((int *)0x70000000, &helpResult, 0, 0);
         if (helpResult < 0) text = TEXT(0x112C);
         center_y += 8;
     }
@@ -239,17 +237,17 @@ int menu_label_draw_pal(LabelSO *text_label) {
     SetupGifPaging(0);
     tex = GetEffectTextureDescriptor(font);
     if (SCREEN == g_page_map_missions || g_label_centered_flag != 0) { do { originY = center_y; do originX = center_x + 1; while (0); } while (0); /* FAKEMATCH: loop groups weight center_y/center_x */ } else { originX = 1; originY = g_label_origin_y; }
-    memset(&base_win, 0, 0x18);
-    base_win.s[0] = originY;
-    base_win.s[1] = *(unsigned short *)((u8 *)text_label + 0x24) + originY;
-    base_win.s[2] = originX;
-    base_win.s[3] = translated_edge(*(unsigned short *)((u8 *)text_label + 0x20), originX - 4);
-    base_win.s[4] = center_x;
-    base_win.s[5] = center_y - (*(int *)((u8 *)text_label + 0x3C) >> 4);
-    base_win.s[8] = g_label_line_height;
-    base_win.s[9] = wflags;
-    base_win.s[11] = -(*(unsigned short *)((u8 *)text_label + 0x3C) & 0xF);
-    win = base_win;
+    memset(&tmp, 0, 0x18);
+    tmp.s[0] = originY;
+    tmp.s[1] = *(unsigned short *)((u8 *)text_label + 0x24) + originY;
+    tmp.s[2] = originX;
+    tmp.s[3] = translated_edge(*(unsigned short *)((u8 *)text_label + 0x20), originX - 4);
+    tmp.s[4] = center_x;
+    tmp.s[5] = center_y - (*(int *)((u8 *)text_label + 0x3C) >> 4);
+    tmp.s[8] = g_label_line_height;
+    tmp.s[9] = wflags;
+    tmp.s[11] = -(*(unsigned short *)((u8 *)text_label + 0x3C) & 0xF);
+    win = tmp;
     if (g_label_outline_flag) gfx_draw_box_outline(win.s[0], win.s[1], win.s[2], win.s[3], 0x40303030);
     if (*(int *)((u8 *)text_label + 0x30) & 0x10000) {
         win.s[1] = *(unsigned short *)((u8 *)text_label + 0x24) - 1;

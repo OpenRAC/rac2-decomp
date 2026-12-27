@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3210.
  * Its update: endako_boss_update.
@@ -38,7 +40,7 @@ typedef struct EndakoBossVars {
     /* 0x2B8 */ f32 fall_start_z;
     /* 0x2BC */ u8 pad_2BC[0x4];
     /* 0x2C0 */ f32 bob_phase;
-    /* 0x2C4 */ void *eased_child;
+    /* 0x2C4 */ struct Moby *eased_child;
     /* 0x2C8 */ void *camera_override;
     /* 0x2CC */ void *path;
     /* 0x2D0 */ f32 blend;

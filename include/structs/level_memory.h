@@ -2,6 +2,10 @@
 #define STRUCTS_LEVEL_MEMORY_H
 #include "common.h"
 
+struct AnimSeq;
+
+struct MobyClass;
+
 /*
  * Where everything is in the memory (g_level_memory). InitMemSlots sets the first seven and those from `end` on; the
  * loader of a level sets the rest, in the order in which it fills the memory.
@@ -20,10 +24,10 @@ typedef struct LevelMemory {
     /* 0x2C */ s32 textures;
     /* 0x30 */ s32 particle_textures;
     /* 0x34 */ s32 effect_textures;
-    /* 0x38 */ s32 moby_classes;
+    /* 0x38 */ struct MobyClass *moby_classes;
     /* 0x3C */ s32 tie_classes;
     /* 0x40 */ s32 shrub_classes;
-    /* 0x44 */ s32 hero_sequences;
+    /* 0x44 */ struct AnimSeq *hero_sequences;
     /* 0x48 */ s32 assets_end;         /* what LoadLevelData makes from the level file starts here */
     /* 0x4C */ s32 help_texts;
     /* 0x50 */ s32 ties;
@@ -34,7 +38,7 @@ typedef struct LevelMemory {
     /* 0x64 */ s32 particles;
     /* 0x68 */ s32 end;                /* of everything that the level uses */
     /* 0x6C */ s32 classes;            /* from here to the top: classes that are not in the core file */
-    /* 0x70 */ s32 ship_class;
+    /* 0x70 */ struct MobyClass *ship_class;
     /* 0x74 */ s32 wrench_class;
     /* 0x78 */ s32 armor_class;        /* the class of the hero */
     /* 0x7C */ s32 unk_7C;             /* 400 KB */

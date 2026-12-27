@@ -17,19 +17,16 @@
 #include "game/render.h"
 #include "game/save.h"
 #include "game/ui.h"
-#include "structs/level_floors.h"
 #include "globals/screen_width.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
-
+#include "game/particles.h"
 
 /* the 16-byte block at Ent+0x10 the driver works on */
-
 
 /* the entry's sound handle and both of the moby's own handles are released */
 /* the countdown runs while the entry is flagged, then the timer field saturates */
 /* EE ABI interleaving of (f32 *, f32 *, s32, f32, f32, f32, f32): each bank keeps its order. */
-
 
 /* 128-bit copies reach lq/sq only through TImode. */
 
@@ -38,7 +35,6 @@ extern RequestQueue g_request_queue_l08;
 extern s32 g_current_game_mode_l08[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
 extern Cuboid *g_cuboids_l08[] __attribute__((sda));
-extern void part_spawn_sparkles_and_glow_rings(u8 *);
 
 /* Updates the Glider moby (class 3675): it rises into place, turns slowly, and when the hero is near it plays a sound and removes itself. */
 void glider_update_us2(Moby *self) {

@@ -15,11 +15,11 @@
 #include "game/text.h"
 #include "game/save.h"
 #include "game/collision.h"
+#include "game/particles.h"
 #include "globals/scene_played_bits.h"
-#include "structs/level_floors.h"
 
-extern CheckpointState g_level_l08_state;
-extern CheckpointState g_level_l08_checkpoint;
+extern CheckpointState g_level_state_l08;
+extern CheckpointState g_level_checkpoint_l08;
 
 extern Moby *g_moby_pool_start_l08;
 extern u8 g_game_flag_table[], g_item_slot_to_record[];
@@ -36,13 +36,10 @@ extern float g_tabora_ground_height NOT_SDA;
 extern RequestQueue g_request_queue_l08;
 extern char g_str_tabora_debug[], g_str_tabora_progress_first[], g_str_tabora_progress_second[], g_str_tabora_progress_third[], g_str_tabora_progress_fourth[], g_str_tabora_progress_fifth[], g_str_tabora_progress_sixth[], g_str_tabora_progress_seventh[], g_str_tabora_progress_mode[], g_str_tabora_progress_eighth[], g_str_tabora_progress_ninth[], g_str_tabora_progress_tenth[], g_str_tabora_progress_eleventh[], g_str_tabora_progress_twelfth[];
 extern void STUB_printf(char *, ...);
-extern void gfx_run_screen_update_steps(int);
-extern void moby_disable_object_list_flags(void);
 extern void moby_replace_tracked(void *);
 extern float level_get_height_map_ground(void *);
-extern void lens_flare_init(void *);
 extern void moby_set_far_target_point(void *);
-extern void gfx_l08_draw_lens_flare(void *);
+extern void gfx_draw_lens_flare_l08(void *);
 
 /* Returns 1 when the count in the stage record of item slot 10 has reached its target (4 if
    flag_is_byte_set() is true, otherwise 1), and 0 when it has not. */
@@ -71,7 +68,7 @@ void tabora_progress_update(Moby *moby)
         if (vars->second_index!=-1 && g_hero.motion.pos[2] < g_level_chunks_l08.plane_points[0][2]) {
             other=(g_moby_pool_start_l08+vars->second_index);
             if (other->state || (g_moby_group_flags[other->mission+(g_current_map_index<<4)]&128) ||
-                g_level_l08_checkpoint.mobys.gone[other->uid])
+                g_level_checkpoint_l08.mobys.gone[other->uid])
                 goto relocate_child;
             bits = g_moby_nibble_table[(other->uid>>1)+(g_current_map_index<<10)];
             if (((u16)other->uid & 1) ? ((bits >> 4) & 7) : (bits & 7)) {
@@ -198,12 +195,12 @@ relocate_child:
             if (vars->first_index!=-1) {
                 other=g_moby_pool_start_l08 + vars->first_index;
                 STUB_printf(g_str_tabora_progress_eleventh);
-                g_level_l08_state.mobys.gone[other->uid]=other->mission+2;
+                g_level_state_l08.mobys.gone[other->uid]=other->mission+2;
                 {
                     int id = other->mission;
                     if (id == 255 || (!(g_mission_flags_l08[(u8)id] & 128) &&
                         (g_moby_group_flags[(u8)id + (g_current_map_index << 4)] & 128)))
-                        g_level_l08_checkpoint.mobys.gone[other->uid]=id+2;
+                        g_level_checkpoint_l08.mobys.gone[other->uid]=id+2;
                 }
             }
             STUB_printf(g_str_tabora_progress_twelfth);
@@ -220,6 +217,6 @@ relocate_child:
     TriggerSubtitleInCuboid(0xA3A,0x91,0,vars->area,-1);
     if (g_level_chunks_l08.current==1) {
         g_tabora_ground_height=level_get_height_map_ground(moby);
-        gfx_add_draw_callback_first(gfx_l08_draw_lens_flare,moby);
+        gfx_add_draw_callback_first(gfx_draw_lens_flare_l08,moby);
     }
 }

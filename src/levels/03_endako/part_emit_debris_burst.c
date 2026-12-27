@@ -5,10 +5,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/camera.h"
-
-extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
-    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
-
+#include "game/particles.h"
 
 extern float g_debris_burst_back_speed __attribute__((sda)), g_debris_burst_radius_max __attribute__((sda)), g_debris_burst_vertical_speed_range __attribute__((sda)), g_debris_burst_param_a_range __attribute__((sda)), g_debris_burst_param_b_range __attribute__((sda));
 extern float g_debris_burst_state_value __attribute__((sda)), g_debris_burst_life __attribute__((sda));

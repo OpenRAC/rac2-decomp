@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Class 2198.
  * Its update: challenge_controller_update.
@@ -13,7 +15,7 @@ typedef struct ChallengeControllerVars {
     /* 0x008 */ s32 turn_speed;
     /* 0x00C */ s32 unk_00C;
     /* 0x010 */ s32 linked[2];
-    /* 0x018 */ s32 start_value;
+    /* 0x018 */ struct Moby *start_value;
     /* 0x01C */ s32 restore_mode;
     /* 0x020 */ void *gates[20];
     /* 0x070 */ void *platforms[20];

@@ -5,7 +5,7 @@
 
 /*
  * Class 4433.
- * Its update: sliding_l18_platform_update.
+ * Its update: sliding_platform_update_l18.
  */
 typedef struct DamoselSlidingPlatformVars {
     /* 0x00 */ u8 pad_00[0x10];

@@ -5,7 +5,7 @@
 
 /*
  * Class 3734.
- * Its update: wandering_l02_creature_update.
+ * Its update: wandering_creature_update_l02.
  */
 typedef struct WanderingCreatureVars {
     /* 0x00 */ s32 linked_moby;

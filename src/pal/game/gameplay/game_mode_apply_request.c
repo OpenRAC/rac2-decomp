@@ -8,6 +8,9 @@
 #include "game/gameplay.h"
 #include "game/camera.h"
 #include "game/ui.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/movie.h"
 
 extern int g_current_game_mode;
 extern int g_previous_game_mode;
@@ -22,24 +25,15 @@ extern int g_mode_change_flag;
 extern float g_fov_tangent __attribute__((nosda));
 extern int g_scene_switch_moby;
 extern void restore_menu_display_state_pal(void);
-extern void menu_end(void);
-extern void mpeg_resume_after_movie(void);
 extern void cutscene_end_pal(void);
 extern void scene_end_playback_pal(void);
 extern void shop_reset_menu_camera_pal(void);
-extern void moby_show_all(void);
-extern void game_noop(void);
 extern void credits_end_pal(void);
 extern void request_set_setting_a_pal(int);
 extern void menu_init_pause_state_pal(int);
-extern void menu_set_mode(int, int);
-extern void mpeg_start_movie_from_toc(int);
 extern void cutscene_start_pal(int);
-extern void scene_init_playback_state(void);
-extern void scene_init_list(int);
 extern void scene_reset_state_on_start_pal(void);
 extern void OpenVendorMenu_pal(int);
-extern void moby_hide_all(int, int);
 extern void BeginPreviewTransition_pal(void);
 extern void credits_begin_pal(void);
 
@@ -49,10 +43,10 @@ extern void credits_begin_pal(void);
    request becomes the current mode and is cleared. */
 void game_mode_apply_request_pal(void)
 {
-    int mode = g_current_game_mode;
-    int sel;
+    int oldMode = g_current_game_mode;
+    int newMode;
     int hold;
-    g_previous_game_mode = mode;
+    g_previous_game_mode = oldMode;
     if (g_requested_game_mode == GAME_MODE_NONE)
         return;
     if (g_requested_setting_b > 0) {
@@ -61,7 +55,7 @@ void game_mode_apply_request_pal(void)
     }
     if (g_hero.health.hp == 0)
         return;
-    switch (mode) {
+    switch (oldMode) {
     case 3:
             if (g_requested_game_mode != GAME_MODE_MESSAGE || g_requested_mode_arg_a == 8)
                 restore_menu_display_state_pal();
@@ -101,8 +95,8 @@ void game_mode_apply_request_pal(void)
         E1:
             request_set_setting_a_pal(10);
             hold = 0;
-            sel = g_requested_game_mode;
-            switch (sel) {
+            newMode = g_requested_game_mode;
+            switch (newMode) {
             case 3:
                     if (g_previous_game_mode != GAME_MODE_MESSAGE || menu_get_mode() == 8)
                         menu_init_pause_state_pal(g_requested_mode_arg_a);
@@ -200,23 +194,23 @@ typedef struct {
     short hC0, hC2;                      
     char pad8[0xCC - 0xC4];
     float fCC;                           
-} Ctl;
+} MobyControllerVelocityControl;
 extern float g_controller_velocity_limit __attribute__((sda));
 extern float math_approach_target_with_direction_mode(void *, float, void *, int, float, float, float);
 
 /* Turns the moby toward a heading, accelerates its velocity toward the target and applies gravity or ground clamping (PAL). */
-void moby_update_controller_velocity_pal(Moby *self, Ctl *ctl, void *target, float target_heading)
+void moby_update_controller_velocity_pal(Moby *self, MobyControllerVelocityControl *ctl, void *target, float x)
 {
     float local[4] __attribute__((aligned(16)));
     float local2[4] __attribute__((aligned(16)));
-    float angle_diff, scale, dist, dot, len, len2, diff, ground_z;
+    float h, scale, dist, dot, len, len2, diff, g90;
 
     if (!(ctl->flags38 & 0x10))
-        math_approach_target_with_direction_mode(&self->rot[2], target_heading, &ctl->fB4, 0, ctl->f14, ctl->f18, ctl->f1C);
-    angle_diff = FastDiffRots(self->rot[2], target_heading);
-    if (!(ctl->flags38 & 0x10) && ctl->f30 < angle_diff) {
+        math_approach_target_with_direction_mode(&self->rot[2], x, &ctl->fB4, 0, ctl->f14, ctl->f18, ctl->f1C);
+    h = FastDiffRots(self->rot[2], x);
+    if (!(ctl->flags38 & 0x10) && ctl->f30 < h) {
         vec_clear_128(local);
-        if (angle_diff - ctl->f30 > ctl->fB4 * 25.0f)
+        if (h - ctl->f30 > ctl->fB4 * 25.0f)
             ctl->flags9C |= 2;
     } else {
         ctl->flags9C &= ~2;
@@ -228,18 +222,18 @@ void moby_update_controller_velocity_pal(Moby *self, Ctl *ctl, void *target, flo
             scale = square_root(2.0f * (dist - ctl->f34) * ctl->f24);
             if (ctl->f28 < scale)
                 scale = ctl->f28;
-            angle_diff = target_heading;
+            h = x;
             if (ctl->w80 != 0) {
-                target_heading = FastAddRotations(fast_arc_tan(ctl->f60 - self->position[0], ctl->f64 - self->position[1]), 3.14159f);
-                angle_diff = fast_subtract_rotations(angle_diff, target_heading);
-                if (g_controller_velocity_limit < angle_diff)
-                    angle_diff = g_controller_velocity_limit;
-                else if (angle_diff < -g_controller_velocity_limit)
-                    angle_diff = -g_controller_velocity_limit;
-                angle_diff = FastAddRotations(angle_diff, target_heading);
+                x = FastAddRotations(fast_arc_tan(ctl->f60 - self->position[0], ctl->f64 - self->position[1]), 3.14159f);
+                h = fast_subtract_rotations(h, x);
+                if (g_controller_velocity_limit < h)
+                    h = g_controller_velocity_limit;
+                else if (h < -g_controller_velocity_limit)
+                    h = -g_controller_velocity_limit;
+                h = FastAddRotations(h, x);
             }
-            local[0] = FastCos(angle_diff) * scale;
-            local[1] = FastSin(angle_diff) * scale;
+            local[0] = FastCos(h) * scale;
+            local[1] = FastSin(h) * scale;
             local[2] = 0;
         }
     }
@@ -255,10 +249,10 @@ void moby_update_controller_velocity_pal(Moby *self, Ctl *ctl, void *target, flo
     ctl->speed = len;
     if (ctl->flags38 & 4)
         return;
-    ground_z = ctl->f90;
-    if (ground_z < self->position[2]) {
+    g90 = ctl->f90;
+    if (g90 < self->position[2]) {
         if (ctl->hC2 < 2) {
-            if (self->position[2] - ground_z < 0.15f) {
+            if (self->position[2] - g90 < 0.15f) {
                 len2 = vec_length_xy(ctl->v50);
                 if (DEG(5) < fast_arc_tan(ctl->v50[2], len2)) {
                     if (-FastVecDot(ctl->vel, ctl->v50) < ctl->vel[2])
@@ -270,7 +264,7 @@ void moby_update_controller_velocity_pal(Moby *self, Ctl *ctl, void *target, flo
         if (ctl->hC0 == 0)
             ctl->flags94 |= 0x20;
     } else {
-        diff = ground_z - self->position[2];
+        diff = g90 - self->position[2];
         if (diff < ctl->vel[2])
             ctl->vel[2] = diff;
         else if (ctl->vel[2] < 0.0f)

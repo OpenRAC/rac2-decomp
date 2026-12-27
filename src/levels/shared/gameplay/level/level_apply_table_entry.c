@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/gameplay.h"
 #include "enums/level.h"
 
 /* SPDX-License-Identifier: MIT
@@ -31,7 +32,6 @@ extern s32 g_teleporter_notice_ids_map9 __attribute__((sda));
 extern s32 g_teleporter_notice_ids_map12 __attribute__((sda));
 extern s32 g_teleporter_notice_ids_map17 __attribute__((sda));
 extern s32 g_teleporter_notice_ids_map20 __attribute__((sda));
-extern void ref_L08_00398A90_06(s32, s32, s32);
 
 extern s32 g_current_map_index;
 /* Picks a per-level table from the level number and uses the moby's setting to choose the entry to apply. */
@@ -46,22 +46,22 @@ void level_apply_table_entry(s8 *moby) {
     idx -= 1;
     switch (idx) {
     case LEVEL_ARANOS_TUTORIAL:
-        ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map1)[*(s32 *)(vars + 0x10)], 1);
+        TryClaimNotice(4, (&g_teleporter_notice_ids_map1)[*(s32 *)(vars + 0x10)], 1);
         return;
     case LEVEL_SIBERIUS:
-        ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map8)[*(s32 *)(vars + 0x10)], 1);
+        TryClaimNotice(4, (&g_teleporter_notice_ids_map8)[*(s32 *)(vars + 0x10)], 1);
         return;
     case LEVEL_TABORA:
-        ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map9)[*(s32 *)(vars + 0x10)], 1);
+        TryClaimNotice(4, (&g_teleporter_notice_ids_map9)[*(s32 *)(vars + 0x10)], 1);
         return;
     case LEVEL_JOBA:
-        ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map12)[*(s32 *)(vars + 0x10)], 1);
+        TryClaimNotice(4, (&g_teleporter_notice_ids_map12)[*(s32 *)(vars + 0x10)], 1);
         return;
     case LEVEL_SNIVELAK:
-        ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map17)[*(s32 *)(vars + 0x10)], 1);
+        TryClaimNotice(4, (&g_teleporter_notice_ids_map17)[*(s32 *)(vars + 0x10)], 1);
         return;
     case LEVEL_GRELBIN:
-        ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map20)[*(s32 *)(vars + 0x10)], 1);
+        TryClaimNotice(4, (&g_teleporter_notice_ids_map20)[*(s32 *)(vars + 0x10)], 1);
         return;
     default:
         return;

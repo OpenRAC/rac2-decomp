@@ -1,27 +1,27 @@
 /* Level 20: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-u8 g_hero_l20_particle_params_a[16] DATA_SECTION(D_L20_001A7CA0) = {
+u8 g_hero_particle_params_a_l20[16] DATA_SECTION(D_L20_001A7CA0) = {
 #include "data_inc/D_L20_001A7CA0.inc"
 };
 
-u8 g_hero_l20_particle_params_b[16] DATA_SECTION(D_L20_001A7CB0) = {
+u8 g_hero_particle_params_b_l20[16] DATA_SECTION(D_L20_001A7CB0) = {
 #include "data_inc/D_L20_001A7CB0.inc"
 };
 
-f32 g_hero_l20_state_float_a DATA_SECTION(D_L20_001A7CD8) = {
+f32 g_hero_state_float_a_l20 DATA_SECTION(D_L20_001A7CD8) = {
 #include "data_inc/D_L20_001A7CD8.inc"
 };
 
-f32 g_hero_l20_state_float_b DATA_SECTION(D_L20_001A7CDC) = {
+f32 g_hero_state_float_b_l20 DATA_SECTION(D_L20_001A7CDC) = {
 #include "data_inc/D_L20_001A7CDC.inc"
 };
 
-u8 g_hero_l20_animation_remap[8] DATA_SECTION(D_L20_001A7DE0) = {
+u8 g_hero_animation_remap_l20[8] DATA_SECTION(D_L20_001A7DE0) = {
 #include "data_inc/D_L20_001A7DE0.inc"
 };
 
-u8 g_hero_l20_state_data_bytes[8] DATA_SECTION(D_L20_001A7E00) = {
+u8 g_hero_state_data_bytes_l20[8] DATA_SECTION(D_L20_001A7E00) = {
 #include "data_inc/D_L20_001A7E00.inc"
 };
 
@@ -221,35 +221,35 @@ s32 g_electric_orb_spin_rate DATA_SECTION(D_L20_001AEDA8) = {
 #include "data_inc/D_L20_001AEDA8.inc"
 };
 
-f32 g_tether_l20_side_limit DATA_SECTION(D_L20_001AF208) = {
+f32 g_tether_side_limit_l20 DATA_SECTION(D_L20_001AF208) = {
 #include "data_inc/D_L20_001AF208.inc"
 };
 
-f32 g_tether_l20_angle_limit DATA_SECTION(D_L20_001AF20C) = {
+f32 g_tether_angle_limit_l20 DATA_SECTION(D_L20_001AF20C) = {
 #include "data_inc/D_L20_001AF20C.inc"
 };
 
-f32 g_tether_l20_wave_spacing_a DATA_SECTION(D_L20_001AF210) = {
+f32 g_tether_wave_spacing_a_l20 DATA_SECTION(D_L20_001AF210) = {
 #include "data_inc/D_L20_001AF210.inc"
 };
 
-f32 g_tether_l20_amp_start DATA_SECTION(D_L20_001AF214) = {
+f32 g_tether_amp_start_l20 DATA_SECTION(D_L20_001AF214) = {
 #include "data_inc/D_L20_001AF214.inc"
 };
 
-f32 g_tether_l20_amp_end DATA_SECTION(D_L20_001AF218) = {
+f32 g_tether_amp_end_l20 DATA_SECTION(D_L20_001AF218) = {
 #include "data_inc/D_L20_001AF218.inc"
 };
 
-f32 g_tether_l20_wave_speed_a DATA_SECTION(D_L20_001AF220) = {
+f32 g_tether_wave_speed_a_l20 DATA_SECTION(D_L20_001AF220) = {
 #include "data_inc/D_L20_001AF220.inc"
 };
 
-f32 g_tether_l20_wave_speed_b DATA_SECTION(D_L20_001AF228) = {
+f32 g_tether_wave_speed_b_l20 DATA_SECTION(D_L20_001AF228) = {
 #include "data_inc/D_L20_001AF228.inc"
 };
 
-f32 g_tether_l20_wave_spacing_b DATA_SECTION(D_L20_001AF22C) = {
+f32 g_tether_wave_spacing_b_l20 DATA_SECTION(D_L20_001AF22C) = {
 #include "data_inc/D_L20_001AF22C.inc"
 };
 
@@ -257,37 +257,37 @@ f32 g_tether_wave_amp_c DATA_SECTION(D_L20_001AF230) = {
 #include "data_inc/D_L20_001AF230.inc"
 };
 
-f32 g_tether_l20_radial_scale DATA_SECTION(D_L20_001AF234) = {
+f32 g_tether_radial_scale_l20 DATA_SECTION(D_L20_001AF234) = {
 #include "data_inc/D_L20_001AF234.inc"
 };
 
-f32 g_tether_l20_wave_speed_c DATA_SECTION(D_L20_001AF23C) = {
+f32 g_tether_wave_speed_c_l20 DATA_SECTION(D_L20_001AF23C) = {
 #include "data_inc/D_L20_001AF23C.inc"
 };
 
-f32 g_tether_l20_wave_spacing_c DATA_SECTION(D_L20_001AF240) = {
+f32 g_tether_wave_spacing_c_l20 DATA_SECTION(D_L20_001AF240) = {
 #include "data_inc/D_L20_001AF240.inc"
 };
 
-f32 g_tether_l20_jitter_min DATA_SECTION(D_L20_001AF254) = 0;
+f32 g_tether_jitter_min_l20 DATA_SECTION(D_L20_001AF254) = 0;
 
-f32 g_tether_l20_jitter_max DATA_SECTION(D_L20_001AF258) = {
+f32 g_tether_jitter_max_l20 DATA_SECTION(D_L20_001AF258) = {
 #include "data_inc/D_L20_001AF258.inc"
 };
 
-f32 g_tether_l20_vec_scale DATA_SECTION(D_L20_001AF298) = {
+f32 g_tether_vec_scale_l20 DATA_SECTION(D_L20_001AF298) = {
 #include "data_inc/D_L20_001AF298.inc"
 };
 
-f32 g_tether_l20_score_weight DATA_SECTION(D_L20_001AF29C) = {
+f32 g_tether_score_weight_l20 DATA_SECTION(D_L20_001AF29C) = {
 #include "data_inc/D_L20_001AF29C.inc"
 };
 
-f32 g_aim_l20_angle_limit DATA_SECTION(D_L20_001B0310) = {
+f32 g_aim_angle_limit_l20 DATA_SECTION(D_L20_001B0310) = {
 #include "data_inc/D_L20_001B0310.inc"
 };
 
-char g_str_l20_message_trigger_debug[56] DATA_SECTION(D_L20_001B1DD0) = {
+char g_str_message_trigger_debug_l20[56] DATA_SECTION(D_L20_001B1DD0) = {
 #include "data_inc/D_L20_001B1DD0.inc"
 };
 
@@ -663,27 +663,27 @@ f32 g_debris_speed_max DATA_SECTION(D_L20_001B237C) = {
 #include "data_inc/D_L20_001B237C.inc"
 };
 
-f32 g_debris_l20_angle_min DATA_SECTION(D_L20_001B2380) = {
+f32 g_debris_angle_min_l20 DATA_SECTION(D_L20_001B2380) = {
 #include "data_inc/D_L20_001B2380.inc"
 };
 
-f32 g_debris_l20_angle_max DATA_SECTION(D_L20_001B2384) = {
+f32 g_debris_angle_max_l20 DATA_SECTION(D_L20_001B2384) = {
 #include "data_inc/D_L20_001B2384.inc"
 };
 
-s32 g_debris_l20_life_min DATA_SECTION(D_L20_001B2388) = {
+s32 g_debris_life_min_l20 DATA_SECTION(D_L20_001B2388) = {
 #include "data_inc/D_L20_001B2388.inc"
 };
 
-s32 g_debris_l20_life_max DATA_SECTION(D_L20_001B238C) = {
+s32 g_debris_life_max_l20 DATA_SECTION(D_L20_001B238C) = {
 #include "data_inc/D_L20_001B238C.inc"
 };
 
-f32 g_debris_l20_scale_min DATA_SECTION(D_L20_001B2390) = {
+f32 g_debris_scale_min_l20 DATA_SECTION(D_L20_001B2390) = {
 #include "data_inc/D_L20_001B2390.inc"
 };
 
-f32 g_debris_l20_scale_max DATA_SECTION(D_L20_001B2394) = {
+f32 g_debris_scale_max_l20 DATA_SECTION(D_L20_001B2394) = {
 #include "data_inc/D_L20_001B2394.inc"
 };
 
@@ -751,11 +751,11 @@ f32 g_turret_bob_amount DATA_SECTION(D_L20_001B241C) = {
 #include "data_inc/D_L20_001B241C.inc"
 };
 
-f32 g_turret_l20_shot_speed DATA_SECTION(D_L20_001B2420) = {
+f32 g_turret_shot_speed_l20 DATA_SECTION(D_L20_001B2420) = {
 #include "data_inc/D_L20_001B2420.inc"
 };
 
-f32 g_turret_l20_muzzle_offset[4] DATA_SECTION(D_L20_001B2430) = {
+f32 g_turret_muzzle_offset_l20[4] DATA_SECTION(D_L20_001B2430) = {
 #include "data_inc/D_L20_001B2430.inc"
 };
 

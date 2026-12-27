@@ -24,15 +24,14 @@
  */
 #include "pvars/arachnoid.h"
 #include "structs/moby.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 
-extern void ref_L11_003F2C28_00(void *, void *);
-extern void ref_L11_003F2C28_01(void *, s32, s32, s32);
-extern void ref_L11_003F2C28_02(void *, void *);
-extern void ref_L11_003F2C28_03(void *, void *, s32, s32, f32);
-extern void ref_L11_003F2C28_04(void);
-extern f32 ref_L11_003F2C28_05 __attribute__((sda));
-extern u8 ref_L11_003F2C28_06[];
-extern u8 ref_L11_003F2C28_07[];
+extern void joba_beams_update(void);
+extern f32 g_joba_enemy_cheat_head_scale __attribute__((sda));
+extern u8 joba_beams_draw[];
+extern u8 UpdateJobaFourFramePoses[];
 
 /* Runs the enemy's effect and sound helpers each frame, sets them up once, and counts up
    its small frame counters. */
@@ -44,17 +43,17 @@ void joba_enemy_update_effects(Moby *moby) {
     s32 countdown;
     u16 frame_count;
 
-    ref_L11_003F2C28_04();
-    ref_L11_003F2C28_00(ref_L11_003F2C28_06, moby);
-    ref_L11_003F2C28_00(ref_L11_003F2C28_07, moby);
-    ref_L11_003F2C28_02(moby, &vars->hit_info);
+    joba_beams_update();
+    gfx_add_draw_callback_third(joba_beams_draw, moby);
+    gfx_add_draw_callback_third(UpdateJobaFourFramePoses, moby);
+    gfx_update_color_fade(moby, &vars->hit_info);
 
     if (vars->hit_info == 0) {
         if (*state != 0) {
             counter = (u8 *)vars + 0x274;
             goto loop_setup;
         }
-        ref_L11_003F2C28_01(moby,
+        set_moby_color(moby,
                       vars->unk_280,
                       vars->unk_284,
                       vars->unk_288);
@@ -78,5 +77,5 @@ loop_setup:
     if (frame_count <= 0xFFFE) {
         moby->state_time = frame_count + 1;
     }
-    ref_L11_003F2C28_03(moby, call_buffer, 0xC, 1, ref_L11_003F2C28_05);
+    joint_turn_set_cheat_scale(moby, call_buffer, 0xC, 1, g_joba_enemy_cheat_head_scale);
 }

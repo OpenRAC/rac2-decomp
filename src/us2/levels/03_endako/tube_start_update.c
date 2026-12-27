@@ -15,8 +15,9 @@
 #include "pvars/tube.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-extern s32 hero_l03_set_move_state_us2(int, int);
+extern s32 hero_set_move_state_l03_us2(int, int);
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 extern void tube_start_draw_effect(void *);
 extern unsigned char g_tube_start_flags[];
@@ -32,152 +33,152 @@ extern float g_tube_start_step __attribute__((sda));
 extern float g_tube_start_scale_threshold __attribute__((sda));
 
 /* Per-frame update of moby class 2437 (Tube Start): lets the player step in, shoots them along the tube and lights up its glow while it is active. */
-void tube_start_update_us2(Moby *moby)
+void tube_start_update_us2(Moby *actor)
 {
     float pos[4], rot[4];
     int red,green,blue;
-    TubeVars *vars = moby->pvars;
-    int i, countdown, color, life, random, tint, tint_b, tint_g;
+    TubeVars *state = actor->pvars;
+    int i, countdown, color, life, random, tint, tintB, tintG;
     float one;
-    int packed_green, packed_blue;
-    unsigned int timer, old_timer;
-    unsigned char life_byte;
+    int packedGreen, packedBlue;
+    unsigned int timer, oldTimer;
+    unsigned char lifeByte;
     float angle, scale, alpha, speed, step, rate;
-    char *basis_row, *scale_cursor, *scale_ptr, *velocity_ptr;
-    switch (moby->state) {
+    char *basis_row, *scale_factor, *scalePtr, *velocityPtr;
+    switch (actor->state) {
     case 0:
-        get_moby_color(moby,&red,&green,&blue);
-        packed_green = (green << 8) | 0x80000000;
-        packed_blue = (blue << 16) | packed_green;
-        vars->glow_color = packed_blue | red;
-        if (vars->needs_group_flag && !g_tube_start_flags[0]) {
-            moby->collision=0;
-            moby->flags=(moby->flags|0x41)&0xEFFF;
-            moby_set_state(moby,5,-1);
-            moby->update_dist=255;
-        } else moby_set_state(moby,1,-1);
+        get_moby_color(actor,&red,&green,&blue);
+        packedGreen = (green << 8) | 0x80000000;
+        packedBlue = (blue << 16) | packedGreen;
+        state->glow_color = packedBlue | red;
+        if (state->needs_group_flag && !g_tube_start_flags[0]) {
+            actor->collision=0;
+            actor->flags=(actor->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
+            moby_set_state(actor,5,-1);
+            actor->update_dist=255;
+        } else moby_set_state(actor,1,-1);
         break;
     case 1:
-        if (g_hero.ground_moby==moby && g_hero.grounded_frames
-            && vec_distance_xy(moby->position,g_hero.motion.pos)<2.0f) {
+        if (g_hero.ground_moby==actor && g_hero.grounded_frames
+            && vec_distance_xy(actor->position,g_hero.motion.pos)<2.0f) {
             TryClaimNotice(8,0x12FB,1);
             if (hero_is_allowed_for_mode(8) && (g_pad_state.pressed&PAD_TRIANGLE)) {
-                PlayMobySound(0,0,moby);
-                angle=FastAddRotations(moby->rot[2],(PI / 2));
-                hero_start_target_state(moby->position,0,angle);
-                coll_sweep_from_object(moby,moby->position,0x10000,0,1,0,2.5f,100.0f,1.0f);
-                moby_set_state(moby,2,-1);
+                PlayMobySound(0,0,actor);
+                angle=FastAddRotations(actor->rot[2],(PI / 2));
+                hero_start_target_state(actor->position,0,angle);
+                coll_sweep_from_object(actor, actor->position, 0x10000, 0, 1, 0, 2.5f, 100.0f, 1.0f);
+                moby_set_state(actor,2,-1);
             }
-        } else if (flag_is_third_pending_set(moby)) {
-            moby_set_state(moby,5,-1);
-            moby->collision=0;
-            moby->flags=(moby->flags|0x41)&0xEFFF;
+        } else if (flag_is_third_pending_set(actor)) {
+            moby_set_state(actor,5,-1);
+            actor->collision=0;
+            actor->flags=(actor->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
         }
         break;
     case 2:
         g_hero.item_select_blocked=1;
         if (hero_get_target_state_kind()==2) {
-            moby_set_state(moby,3,-1);
-            hero_l03_set_move_state_us2(HERO_STATE_STAND_STILL,1);
+            moby_set_state(actor,3,-1);
+            hero_set_move_state_l03_us2(HERO_STATE_STAND_STILL,1);
         } else {
-            timer = moby->state_time;
-            old_timer = timer++;
-            moby->state_time = timer;
-            if (old_timer < 0xB5) break;
-            FastVecSub(pos,g_hero.motion.pos,moby->position);
+            timer = actor->state_time;
+            oldTimer = timer++;
+            actor->state_time = timer;
+            if (oldTimer < 0xB5) break;
+            FastVecSub(pos,g_hero.motion.pos,actor->position);
             if (FastVecDot(pos,g_hero.motion.velocity)<0.0f) qzero(g_hero.motion.velocity);
-            if (moby->state_time>=0x169) {
-                moby_set_state(moby,1,-1);
+            if (actor->state_time>=0x169) {
+                moby_set_state(actor,1,-1);
                 hero_start_loader_state(0);
             }
         }
         break;
     case 3:
-        if (flag_set_first_pending(moby)) { vars->hero_blend=0; moby->update_dist=255; }
-        moby->state_time++;
+        if (flag_set_first_pending(actor)) { state->hero_blend=0; actor->update_dist=255; }
+        actor->state_time++;
         g_hero.item_select_blocked=1;
-        ApproachValue(&vars->hero_blend,DEG(90),PER_SEC(DEG(360)));
+        ApproachValue(&state->hero_blend,DEG(90),PER_SEC(DEG(360)));
         g_hero.scale_sequence_step=1;
-        g_hero.body_scale[0]=g_hero.body_scale[1]=1.0f-FastSin(vars->hero_blend);
-        g_hero.body_scale[2]=2.0f-FastCos(vars->hero_blend);
-        if (moby->state_time==0x30) {
-            qcopy(pos,g_cuboids_l03[vars->exit_index].position);
+        g_hero.body_scale[0]=g_hero.body_scale[1]=1.0f-FastSin(state->hero_blend);
+        g_hero.body_scale[2]=2.0f-FastCos(state->hero_blend);
+        if (actor->state_time==0x30) {
+            qcopy(pos,g_cuboids_l03[state->exit_index].position);
             pos[2]=coll_probe_ground_height_below(pos,0,0.5f);
-            qcopy(rot,g_cuboids_l03[vars->exit_index].rotation);
+            qcopy(rot,g_cuboids_l03[state->exit_index].rotation);
             hero_reset_position_and_direction(pos,rot,0,1);
-            if (vars->camera!=-1) cam_reset_entry(vars->camera);
-            moby_set_state(moby,4,-1);
+            if (state->camera!=-1) cam_reset_entry(state->camera);
+            moby_set_state(actor,4,-1);
         }
         break;
     case 4:
-        if (flag_set_first_pending(moby) && vars->sets_group_flag) g_tube_start_flags[0]=1;
-        ApproachValue(&vars->hero_blend,0.0f,PER_SEC(DEG(360)));
+        if (flag_set_first_pending(actor) && state->sets_group_flag) g_tube_start_flags[0]=1;
+        ApproachValue(&state->hero_blend,0.0f,PER_SEC(DEG(360)));
         g_hero.scale_sequence_step=1;
-        g_hero.body_scale[0]=g_hero.body_scale[1]=1.0f-FastSin(vars->hero_blend);
-        g_hero.body_scale[2]=2.0f-FastCos(vars->hero_blend);
+        g_hero.body_scale[0]=g_hero.body_scale[1]=1.0f-FastSin(state->hero_blend);
+        g_hero.body_scale[2]=2.0f-FastCos(state->hero_blend);
         g_hero.item_select_blocked=1;
-        if (vars->hero_blend<=0.0f) {
-            moby->update_dist=moby->draw_dist;
+        if (state->hero_blend<=0.0f) {
+            actor->update_dist=actor->draw_dist;
             g_hero.item_select_blocked=0;
-            moby_set_state(moby,1,-1);
+            moby_set_state(actor,1,-1);
         }
         break;
     case 5:
-        if ((!vars->needs_group_flag && !flag_is_third_pending_set(moby)) || (vars->needs_group_flag && g_tube_start_flags[0])) {
-            moby_set_state(moby,6,-1);
-            moby->flags|=0x100;
-            basis_row=((char *)moby->rot_rows); scale_cursor=((char *)&vars->first_amount);
+        if ((!state->needs_group_flag && !flag_is_third_pending_set(actor)) || (state->needs_group_flag && g_tube_start_flags[0])) {
+            moby_set_state(actor,6,-1);
+            actor->flags|=MOBY_OWN_MATRIX;
+            basis_row=actor->rot_rows; scale_factor=&state->first_amount;
             for (countdown=2;countdown>=0;countdown--) {
-                *(float *)scale_cursor=0.02f;
-                vars->blend=0;
-                vec_scale_to_length(basis_row,basis_row,*(float *)scale_cursor); basis_row+=0x10; scale_cursor+=4;
+                *(float *)scale_factor=0.02f;
+                state->blend=0;
+                vec_scale_to_length(basis_row,basis_row,*(float *)scale_factor); basis_row+=0x10; scale_factor+=4;
             }
-            moby->flags=(moby->flags&0xFFBE)|0x1000;
-            moby->collision=moby->pclass->collision;
+            actor->flags=(actor->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
+            actor->collision=actor->pclass->collision;
         }
         break;
     case 6:
         step=g_tube_start_step*PER_SEC_SQ(1);
         rate=g_tube_start_rate*PER_SEC(1);
-        if (flag_set_first_pending(moby)) PlayMobySound(1,0,moby);
-        scale_cursor=((char *)&vars->first_amount);
+        if (flag_set_first_pending(actor)) PlayMobySound(1,0,actor);
+        scale_factor=&state->first_amount;
         one=1.0f;
-        i=0; basis_row=((char *)moby->rot_rows); velocity_ptr=vars->velocity; scale_ptr=scale_cursor;
-        for (;i<3;i++,basis_row+=16,velocity_ptr+=4,scale_ptr+=4,scale_cursor+=4) {
-            if (*(float *)scale_cursor<one && (!i || *(float *)(scale_cursor + (-4))>g_tube_start_scale_threshold)) {
-                math_step_value_toward_target(scale_ptr,velocity_ptr,1.0f,step,step,rate);
-                if (*(float *)scale_cursor>one) *(float *)scale_cursor=one;
-                vec_scale_to_length(basis_row,basis_row,*(float *)scale_cursor);
+        i=0; basis_row=actor->rot_rows; velocityPtr=state->velocity; scalePtr=scale_factor;
+        for (;i<3;i++,basis_row+=16,velocityPtr+=4,scalePtr+=4,scale_factor+=4) {
+            if (*(float *)scale_factor<one && (!i || *(float *)(scale_factor + (-4))>g_tube_start_scale_threshold)) {
+                math_step_value_toward_target(scalePtr,velocityPtr,1.0f,step,step,rate);
+                if (*(float *)scale_factor>one) *(float *)scale_factor=one;
+                vec_scale_to_length(basis_row,basis_row,*(float *)scale_factor);
             }
         }
-        if (vars->first_amount>=1.0f && vars->second_amount>=1.0f && vars->third_amount>=1.0f) moby_set_state(moby,1,-1);
-        tint=FastTweenColor(g_tube_start_tint_color,vars->glow_color,vars->third_amount);
-        tint_b=(tint>>16)&255;
-        tint_g=(tint>>8)&255;
-        set_moby_color(moby,tint&255,tint_g,tint_b);
+        if (state->first_amount>=1.0f && state->second_amount>=1.0f && state->third_amount>=1.0f) moby_set_state(actor,1,-1);
+        tint=FastTweenColor(g_tube_start_tint_color,state->glow_color,state->third_amount);
+        tintB=(tint>>16)&255;
+        tintG=(tint>>8)&255;
+        set_moby_color(actor,tint&255,tintG,tintB);
         break;
     }
-    if (moby->state<5) {
-        vars->spin=FastAddRotations(vars->spin,g_tube_start_spin_rate*DEG_PER_SEC(1));
-        if (*(float *)&vars->blend<1.0f) ApproachValue(&vars->blend,1.0f,PER_SEC(2));
+    if (actor->state<5) {
+        state->spin=FastAddRotations(state->spin,g_tube_start_spin_rate*DEG_PER_SEC(1));
+        if (*(float *)&state->blend<1.0f) ApproachValue(&state->blend,1.0f,PER_SEC(2));
         if (math_random_int_below(2)) {
             angle=math_random_angle();
             pos[0]=FastCos(angle)*0.85f;
             pos[1]=FastSin(angle)*0.85f;
             pos[2]=0;
-            FastVecAdd(pos,pos,moby->position);
+            FastVecAdd(pos,pos,actor->position);
             pos[2]+=0.1f;
             alpha=math_random_float_range(g_tube_start_alpha_min,g_tube_start_alpha_max);
             scale=math_random_float_range(0,1);
             color=FastTweenColor(D_L03_001B03F0_0,g_tube_start_color_pair[1],scale);
             speed=math_random_float_range(2,3);
             life=math_random_int_range(60,180);
-            life_byte = life;
+            lifeByte = life;
             vec_clear_128(rot);
             rot[2]=speed/IntToFloat(life);
             random=math_random_int_below(255);
-            part_spawn_hero_relative(pos,rot,color,alpha,life_byte,random&255,0);
+            part_spawn_hero_relative(pos,rot,color,alpha,lifeByte,random&255,0);
         }
-        gfx_add_draw_callback_first(tube_start_draw_effect,moby);
+        gfx_add_draw_callback_first(tube_start_draw_effect,actor);
     }
 }

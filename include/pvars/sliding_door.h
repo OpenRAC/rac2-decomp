@@ -5,7 +5,7 @@
 
 /*
  * Class 3680.
- * Its update: sliding_l09_door_update.
+ * Its update: sliding_door_update_l09.
  */
 typedef struct SlidingDoorVars {
     /* 0x00 */ f32 unk_00;

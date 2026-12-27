@@ -7,7 +7,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
-
+#include "game/particles.h"
 
 /* -G8 unit: the moby table's base is read through $gp in the first two group walks. */
 typedef struct JobaGroupMoby {
@@ -41,7 +41,6 @@ extern unsigned char g_moby_group_flags[];
 extern float *moby_get_target_info(void *moby);
 extern char *moby_get_hit(void *moby, int mask, int arg);
 extern void part_spawn_masked_debris(void *moby, int a1, void *vec, float f12, float f13, float f14, float f15, int a3);
-extern void part_spawn_explosion_with_sparks(void *moby, void *position, int a2, float f12, float f13);
 extern void DeleteMoby(void *moby);
 
 #define GROUP_MEMBER(entry) ((JobaGroupMoby *)&D_L11_001B359C[(entry) & 0x7FFF])

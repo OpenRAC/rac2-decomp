@@ -22,7 +22,7 @@ extern Vec4 g_zero_vector_l14 MACRO_ADDR;
 
 /* Spinning glow piece: waits for the hero, then turns half a revolution while its colour fades, and pulses its glow all the time. */
 void swinging_glow_update_pal(Moby *self) {
-    float v[4] __attribute__((aligned(16)));
+    float link_pos[4] __attribute__((aligned(16)));
     SwingingGlowVars *vars = self->pvars;
     int glow, fade;
 
@@ -73,10 +73,10 @@ void swinging_glow_update_pal(Moby *self) {
             self->rot[2] += vars->unk_04;
         }
         if (vars->pivot_moby) {
-            qcopy(v, &g_zero_vector_l14);
-            v[2] -= 0.5f;
-            moby_rotate_about_point(vars->pivot_moby, v, vars->unk_04, 0.0f, 0.0f);
-            euler_rotation_basis((vars->pivot_moby) + 0xC0, (vars->pivot_moby) + 0xF0);
+            qcopy(link_pos, &g_zero_vector_l14);
+            link_pos[2] -= 0.5f;
+            moby_rotate_about_point(vars->pivot_moby, link_pos, vars->unk_04, 0.0f, 0.0f);
+            euler_rotation_basis(((void *)vars->pivot_moby) + 0xC0, ((void *)vars->pivot_moby) + 0xF0);
         }
         break;
     case 3:

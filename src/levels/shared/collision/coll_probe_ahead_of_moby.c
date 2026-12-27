@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-extern int moby_move_toward_target(char *,char *,float *,float *,float);
+#include "game/hero.h"
 /* Looks at a point 100 units in front of an object and passes it on. */
 void coll_probe_ahead_of_moby(Moby *src_moby, char *other_moby)
 {

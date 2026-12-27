@@ -7,10 +7,10 @@ typedef struct Key {
     float value[4];
 } Key;
 typedef struct { char pad[12]; Key *first; unsigned int count; int mode; } Track;
-typedef struct { char pad[8]; Track *track; } Owner;
+typedef struct { char pad[8]; Track *track; } InterpolateTrackVectorOwner;
 
 /* Reads a value from a list of timed keys. It blends between the two keys around the given time. */
-void InterpolateTrackVector(Owner *owner, float *out, float time) {
+void InterpolateTrackVector(InterpolateTrackVectorOwner *owner, float *out, float time) {
     Key *key, *previous;
     unsigned int i;
     float t;

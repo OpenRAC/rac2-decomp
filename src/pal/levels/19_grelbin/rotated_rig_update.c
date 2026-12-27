@@ -42,7 +42,7 @@ void rotated_rig_update_pal(Moby *moby)
     case 0:
         if (*(long *)rig != -1) {
             { u8 opacity = 0xFF; moby->update_dist = opacity; }
-            BuildObjectAttachmentTransforms(moby, (char *)rig + 0x30, 0x32, rig->moby_group, *(s32 *)rig, rig->shrub_group, 7, 0);
+            BuildObjectAttachmentTransforms(moby, (char *)rig + 0x30, 0x32, rig->moby_group, rig->tie_group, rig->shrub_group, 7, 0);
             if (rig->unk_07A == 0) {
                 DeleteMoby(moby);
             } else {

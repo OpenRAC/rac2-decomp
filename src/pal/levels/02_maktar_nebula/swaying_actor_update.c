@@ -64,60 +64,60 @@ typedef struct {
    the player is within 24 units, turns the angle by the rate at +0x4CC, updates the effect,
    and for a visible actor of state 3 or more looks for the object of class 0xA03 / 0xB89 that
    it is attached to and releases it. */
-void swaying_actor_update_pal(Moby *moby) {
-    St *state = moby->pvars;
+void swaying_actor_update_pal(Moby *actor) {
+    St *vars = actor->pvars;
     float sway_angle;
 
-    if (moby->state == 0) {
-        state->p18 = (char *)&state->f110;
+    if (actor->state == 0) {
+        vars->p18 = (char *)&vars->f110;
         sway_angle = math_random_float_range(15.0f, 40.0f) * DEG(1);
-        state->f4B4 = (math_random_int_below(2) != 0) ? -sway_angle : sway_angle;
-        state->b48 = FloatToInt(15.0f);
-        state->b4A = FloatToInt(12.0f);
+        vars->f4B4 = (math_random_int_below(2) != 0) ? -sway_angle : sway_angle;
+        vars->b48 = FloatToInt(15.0f);
+        vars->b4A = FloatToInt(12.0f);
         if (math_random_int_below(2) == 1)
-            moby->flags |= MOBY_MIRRORED;
-        state->f4CC = 8.0f;
-        state->f90 = 0.8f;
-        state->b70 = 10;
-        state->fA8 = 5;
-        state->f94 = 0.8f;
-        state->f9C = 0.4f;
-        state->f118 = 0.4f;
-        state->f110 = 0.6f;
-        state->f114 = 0.2f;
-        state->f11C = 0.4f;
-        state->f4BC = 0.0f;
-        state->f120 = DEG(90);
-        state->f140 = DEG(30);
-        state->f13C = 0.008f;
-        state->b28 = 3;
-        state->b2E = 1;
-        enemy_spawn_child_parts(moby, state->x4C0, 0, 1);
-        state->s4EA = 0;
-        actor_tear_down_pal(moby);
+            actor->flags |= MOBY_MIRRORED;
+        vars->f4CC = 8.0f;
+        vars->f90 = 0.8f;
+        vars->b70 = 10;
+        vars->fA8 = 5;
+        vars->f94 = 0.8f;
+        vars->f9C = 0.4f;
+        vars->f118 = 0.4f;
+        vars->f110 = 0.6f;
+        vars->f114 = 0.2f;
+        vars->f11C = 0.4f;
+        vars->f4BC = 0.0f;
+        vars->f120 = DEG(90);
+        vars->f140 = DEG(30);
+        vars->f13C = 0.008f;
+        vars->b28 = 3;
+        vars->b2E = 1;
+        enemy_spawn_child_parts(actor, vars->x4C0, 0, 1);
+        vars->s4EA = 0;
+        actor_tear_down_pal(actor);
     }
-    if (moby->in_view != 0) {
-        if (fast_vec_dist(moby->position, g_camera_l02.pos) < 24.0f) {
-            moby_update_ground_check(moby);
-            moby->shadow_range = 0x16;
+    if (actor->in_view != 0) {
+        if (fast_vec_dist(actor->position, g_camera_l02.pos) < 24.0f) {
+            moby_update_ground_check(actor);
+            actor->shadow_range = 0x16;
         }
     }
-    state->f4BC = FastAddRotations(state->f4BC, state->f4CC * DEG(1));
-    enemy_attach_turn_child_parts_pal(state->f4BC, moby, state->x4C0, 1, &g_zero_vector_l02);
-    group_sync_counter(moby, state->x4DC);
-    if (moby->in_view != 0 && moby->state >= 3) {
-        Impact *hit_slot = moby_get_hit(moby, 0x10000, 1);
+    vars->f4BC = FastAddRotations(vars->f4BC, vars->f4CC * DEG(1));
+    enemy_attach_turn_child_parts_pal(vars->f4BC, actor, vars->x4C0, 1, &g_zero_vector_l02);
+    group_sync_counter(actor, vars->x4DC);
+    if (actor->in_view != 0 && actor->state >= 3) {
+        Impact *contact = moby_get_hit(actor, 0x10000, 1);
 
-        if (hit_slot != 0 && *(char **)(&hit_slot->source) != 0 && moby->in_view == 0 &&
-            (*(short *)(*(char **)(&hit_slot->source) + 0xAA) == 0xA03 ||
-             *(short *)(*(char **)(&hit_slot->source) + 0xAA) == 0xB89))
-            *(int *)(&hit_slot->damage) = 0;
-        if (moby_apply_damage_to_object_pal(moby, state->x60, 0) == 5) {
-            state->fF0 = 0;
-            state->fF4 = PAL_SPEED(PER_SEC(DEG(2880)));
+        if (contact != 0 && *(char **)(&contact->source) != 0 && actor->in_view == 0 &&
+            (*(short *)(*(char **)(&contact->source) + 0xAA) == 0xA03 ||
+             *(short *)(*(char **)(&contact->source) + 0xAA) == 0xB89))
+            *(int *)(&contact->damage) = 0;
+        if (moby_apply_damage_to_object_pal(actor, vars->x60, 0) == 5) {
+            vars->fF0 = 0;
+            vars->fF4 = PAL_SPEED(PER_SEC(DEG(2880)));
         }
-        if (moby->state >= 2 && state->b2E == 2)
-            actor_tear_down_pal(moby);
-        actor_update_loop_effect(moby);
+        if (actor->state >= 2 && vars->b2E == 2)
+            actor_tear_down_pal(actor);
+        actor_update_loop_effect(actor);
     }
 }

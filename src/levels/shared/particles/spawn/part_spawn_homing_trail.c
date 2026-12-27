@@ -5,6 +5,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/audio.h"
 #include "globals/homing_fallback_target.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
@@ -75,19 +79,7 @@ struct ProjectileData {
 #define BLUE_COLOR 0x890000
 
 /* KEPT: the linker names of retail for these helpers. What each one is comes from its use here (assumed). */
-extern HomingFallbackTarget *ref_L22_0039CDC0_0(s32 oclass); /* CreateMoby */
-extern void ref_L22_0039CDC0_1(void *moby, void *owner); /* takes something over from the owner */
-extern void ref_L22_0039CDC0_2(void *out, void *vector, f32 scale); /* FastVecScale */
-extern void ref_L22_0039CDC0_3(void *out, void *a, void *b); /* FastVecAdd */
-extern void ref_L22_0039CDC0_4(void *out, void *a, void *b); /* FastVecSub */
-extern void ref_L22_0039CDC0_5(void *vector, f32 height); /* moves a position to a height above the ground */
-extern void ref_L22_0039CDC0_6(void *out, void *vector, f32 length); /* vec_scale_to_length */
-extern f32 ref_L22_0039CDC0_7(void *position); /* the height of a position */
-extern f32 ref_L22_0039CDC0_8(void *a, void *b); /* the distance between two positions */
-extern f32 ref_L22_0039CDC0_9(f32 value); /* math_fabs */
-extern f32 ref_L22_0039CDC0_10(void *a, void *b); /* FastVecDot */
 /* PlayMobySound. KEPT: it returns an int, which keeps the last change of the flags out of $v0. */
-extern s32 ref_L22_0039CDC0_11(s32 sound, s32 flags, void *moby);
 
 extern f32 g_homing_projectile_scale __attribute__((sda));
 extern f32 g_homing_dot_threshold __attribute__((sda));
@@ -107,10 +99,10 @@ HomingFallbackTarget *homing_projectile_spawn(HomingFallbackTarget *owner, VecQu
     ProjectileData *data;
     f32 owner_height, target_height, distance, dot;
 
-    shot = ref_L22_0039CDC0_0(0x100 /* moby class 256 */);
+    shot = CreateMoby(0x100 /* moby class 256 */);
     if (shot) {
         data = shot->unk_068;
-        ref_L22_0039CDC0_1(shot, owner);
+        moby_init_child_from_parent(shot, owner);
         shot->scale *= g_homing_projectile_scale;
         shot->flags |= 0x100;
         data->turn = 1.0f / 3.0f;
@@ -144,25 +136,25 @@ HomingFallbackTarget *homing_projectile_spawn(HomingFallbackTarget *owner, VecQu
         }
         if (!data->mode && data->target) {
             /* It flies to a point 5 above the target. */
-            ref_L22_0039CDC0_2(&offset, &data->target->rot_rows[2], 5.0f);
-            ref_L22_0039CDC0_3(&offset, &data->target->position, &offset);
+            FastVecScale(&offset, &data->target->rot_rows[2], 5.0f);
+            FastVecAdd(&offset, &data->target->position, &offset);
             qcopy(&target_ground, &data->target->position);
-            ref_L22_0039CDC0_5(&target_ground, 0.0f);
-            ref_L22_0039CDC0_4(&data->direction, &offset, &shot->position);
+            arena_push_point_out(&target_ground, 0.0f);
+            FastVecSub(&data->direction, &offset, &shot->position);
             qcopy(&start, &shot->position);
-            ref_L22_0039CDC0_5(&start, 0.0f);
+            arena_push_point_out(&start, 0.0f);
             is_too_steep = 0;
-            ref_L22_0039CDC0_4(&direction, &target_ground, &start);
-            ref_L22_0039CDC0_6(&direction, &direction, 1.0f);
-            ref_L22_0039CDC0_6(&data->direction, &data->direction, 1.0f);
-            owner_height = ref_L22_0039CDC0_7(&owner->position);
-            target_height = ref_L22_0039CDC0_7(&data->target->position);
-            distance = ref_L22_0039CDC0_8(&target_ground, &start);
-            if ((distance < 5.0f) && (ref_L22_0039CDC0_9(owner_height - target_height) > 10.0f)) {
+            FastVecSub(&direction, &target_ground, &start);
+            vec_scale_to_length(&direction, &direction, 1.0f);
+            vec_scale_to_length(&data->direction, &data->direction, 1.0f);
+            owner_height = gravity_get_center_distance(&owner->position);
+            target_height = gravity_get_center_distance(&data->target->position);
+            distance = fast_vec_dist(&target_ground, &start);
+            if ((distance < 5.0f) && (math_fabs(owner_height - target_height) > 10.0f)) {
                 is_too_steep = 1;
             }
             qcopy(&facing, shot->rot_rows);
-            dot = ref_L22_0039CDC0_10(&direction, &facing);
+            dot = FastVecDot(&direction, &facing);
             if (((owner == g_hero.moby) && !data->target->in_view) || (dot < g_homing_dot_threshold)
                 || (distance > 50.0f) || is_too_steep) {
                 data->target = 0;
@@ -173,7 +165,7 @@ HomingFallbackTarget *homing_projectile_spawn(HomingFallbackTarget *owner, VecQu
                 } else if (g_hero.state.current == NO_TARGET_AIM_STATE) {
                     /* Straight down, seen from the owner. */
                     qcopy(&g_homing_projectile_aim, &owner->rot_rows[2]);
-                    ref_L22_0039CDC0_2(&g_homing_projectile_aim, &g_homing_projectile_aim, -1.0f);
+                    FastVecScale(&g_homing_projectile_aim, &g_homing_projectile_aim, -1.0f);
                     g_hero.giant_clank_aim = &g_homing_projectile_aim;
                     qcopy(&data->direction, &g_homing_projectile_aim);
                     data->mode = 0;
@@ -183,7 +175,7 @@ HomingFallbackTarget *homing_projectile_spawn(HomingFallbackTarget *owner, VecQu
             }
         }
         data->age = 0;
-        ref_L22_0039CDC0_11(1, 0, shot);
+        PlayMobySound(1, 0, shot);
         shot->unk_BC = 0;
         shot->flags |= 0x41;
     }

@@ -18,9 +18,9 @@ extern void hero_build_relative_point(float *, float, float, int, float);
 /* Checks for a wall in front of the hero and slides the hero along it instead of into it. (PAL version) */
 void hero_slide_along_wall_pal(int force)
 {
-    Vec4f offset, start, lower_offset, lower_start;
+    Vec4f offset, start, lowerOffset, lowerStart;
     float height, radius, angle;
-    float lower_height;
+    float lowerHeight;
     int kind;
     if (cam_get_view_space_vector_length(g_hero.motion.velocity) < 0.002f) return;
     height = 0.37f;
@@ -33,20 +33,20 @@ void hero_slide_along_wall_pal(int force)
         radius = 0.27f;
     } else if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) height = 0.35f;
     hero_build_relative_point(&offset.x, 0.0f, 0.0f, 1, height);
-    lower_height = height * 0.3f;
-    hero_build_relative_point(&lower_offset.x, 0.0f, 0.0f, 1, lower_height);
+    lowerHeight = height * 0.3f;
+    hero_build_relative_point(&lowerOffset.x, 0.0f, 0.0f, 1, lowerHeight);
     if (force || vec_length_xy(g_hero.motion.velocity) < 0.01f) {
         vec_scale_to_length(&start, &g_hero, radius);
-        vec_scale_to_length(&lower_start, &g_hero, radius * 1.4f);
+        vec_scale_to_length(&lowerStart, &g_hero, radius * 1.4f);
     } else {
         cam_set_view_space_height((VecQuad *)&start, g_hero.motion.velocity, 0.0f);
         vec_scale_to_length(&start, &start, radius);
-        FastVecScale(&lower_start, &start, 1.4f);
+        FastVecScale(&lowerStart, &start, 1.4f);
     }
     kind = -1;
     FastVecAdd(&start, &start, &offset);
-    FastVecAdd(&lower_start, &lower_start, &lower_offset);
-    if (CollLine(&lower_offset, &lower_start, 2, g_hero.moby, 0) && CONTACT->count > 0)
+    FastVecAdd(&lowerStart, &lowerStart, &lowerOffset);
+    if (CollLine(&lowerOffset, &lowerStart, 2, g_hero.moby, 0) && CONTACT->count > 0)
         kind = GetCollHitMaterial();
     angle = 0.0f;
     if (CollLine(&offset, &start, 2, g_hero.moby, 0) && CONTACT->count > 0)

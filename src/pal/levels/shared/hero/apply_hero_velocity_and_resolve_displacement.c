@@ -106,12 +106,12 @@ void ApplyHeroVelocityAndResolveDisplacement_pal(void) {
     /* the part of the move caused by the surface the hero stands on */
     qcopy(horizontal, g_hero.motion.pos);
     if (FastVecLength(g_hero.motion.platform_delta) > 0.0001f) {
-        float surface_w;
+        float w;
 
         FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, g_hero.motion.platform_delta);
-        surface_w = g_hero.motion.platform_delta[3];
+        w = g_hero.motion.platform_delta[3];
         vec_clear_128(g_hero.motion.platform_delta);
-        g_hero.motion.platform_delta[3] = surface_w;
+        g_hero.motion.platform_delta[3] = w;
         hero_resolve_collision_with_rewind();
         Hero_ProbeGround();
         FastVecSub(g_hero.motion.displacement, g_hero.motion.pos, old);

@@ -10,10 +10,10 @@
 #include "game/particles.h"
 typedef struct {
     char pad0[0x30]; int state, timer; char pad38[12]; short count; char pad46[10]; char *out; char pad54[0x138]; struct StateObject { char pad[0x95]; unsigned char alpha; } *objects[1];
-} Context;
+} TutorialSceneObjectsContext;
 extern int g_current_map_index[] __attribute__((sda));
 extern float g_engine_flame_velocity_l00[4] __attribute__((sda));
-extern Context g_scene_playback_state_l00;
+extern TutorialSceneObjectsContext g_scene_playback_state_l00;
 extern void gfx_draw_object_multi_pass(void *);
 
 /* Sets up the scene objects each frame and draws the highlighted screen object for the current step. */

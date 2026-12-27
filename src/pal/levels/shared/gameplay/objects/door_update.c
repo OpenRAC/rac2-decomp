@@ -17,7 +17,7 @@ extern u8 *g_moby_pointer_table[];
 extern int g_level_frame_count_l08 MACRO_ADDR;
 extern int g_flare_last_frame __attribute__((sda));
 extern int g_flare_quad_count __attribute__((sda));
-extern int g_flare_l08_texture_id __attribute__((sda));
+extern int g_flare_texture_id_l08 __attribute__((sda));
 extern int g_flare_tex_bits_a __attribute__((sda));
 extern int g_flare_tex_bits_b __attribute__((sda));
 extern int g_flare_tex_bits_c __attribute__((sda));
@@ -43,7 +43,6 @@ extern float g_flare_z_offset __attribute__((sda));
 extern u8 *g_flare_last_moby __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index;
-extern void DrawLayeredDoorQuads(void *object);
 
 /* Updates a door: sets up the drawing data at the start, opens it when triggered, moves it up and down, and registers it for drawing (PAL: 50 Hz timings). */
 void door_update_pal(Moby *object)
@@ -69,7 +68,7 @@ void door_update_pal(Moby *object)
         }
         data->w *= 0.0003490659f;
         data->z = 0;
-        texture = GetEffectTextureDescriptor(g_flare_l08_texture_id);
+        texture = GetEffectTextureDescriptor(g_flare_texture_id_l08);
         alpha = (unsigned long)((long)((unsigned long)(
                     (long)((unsigned long)g_flare_tex_bits_a |
                            ((unsigned long)g_flare_tex_bits_b << 2)) |

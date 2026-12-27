@@ -10,7 +10,7 @@
 #include "moby_classes.h"
 #include "structs/pad.h"
 #include "globals/collision_box_entry.h"
-/* glider_flight_update_us2, the USA v2.00 copy of glider_flight_update: the same C, where rename hero_l08_set_move_state becomes hero_l08_set_move_state_us2. */
+/* glider_flight_update_us2, the USA v2.00 copy of glider_flight_update: the same C, where rename hero_set_move_state_l08 becomes hero_set_move_state_l08_us2. */
 /* glider_flight_update_us2: the hero-NPC state machine shared by Tabora, Dobbo and Grelbin
  * (levels 08, 09, 19), dispatched on moby byte 0x20 over the NPC block at moby+0x68.
  * Own unit: -G8 for the $gp tuning constants, -g for the nop pairs before div.s,
@@ -25,6 +25,7 @@
 #include "structs/vector.h"
 #include "structs/particle.h"
 #include "structs/camera.h"
+#include "game/vehicles.h"
 
 /* $gp-relative tuning constants (retail reads them as one-instruction gp loads). */
 extern float g_vehicle_df8_step __attribute__((sda));
@@ -34,9 +35,9 @@ extern s32 g_vehicle_timer_start __attribute__((sda));
 extern s32 g_vehicle_timer_length __attribute__((sda));
 extern s32 g_vehicle_timer_margin __attribute__((sda));
 extern float g_vehicle_target_angle_degrees __attribute__((sda));
-extern float g_vehicle_l08_max_speed __attribute__((sda));
+extern float g_vehicle_max_speed_l08 __attribute__((sda));
 extern float g_vehicle_speed_accel __attribute__((sda));
-extern float g_vehicle_l08_turn_rate __attribute__((sda));
+extern float g_vehicle_turn_rate_l08 __attribute__((sda));
 extern float g_vehicle_slope_threshold __attribute__((sda));
 extern float g_vehicle_slow_speed __attribute__((sda));
 extern float g_vehicle_slope_limit __attribute__((sda));
@@ -58,7 +59,7 @@ extern float g_vehicle_max_reverse_speed __attribute__((sda));
 extern float g_vehicle_reverse_limit __attribute__((sda));
 extern s32 g_vehicle_df50_alt_frames __attribute__((sda));
 extern float g_vehicle_decel_c __attribute__((sda));
-extern float g_vehicle_l08_velocity_damping __attribute__((sda));
+extern float g_vehicle_velocity_damping_l08 __attribute__((sda));
 extern float g_vehicle_velocity_length_scale __attribute__((sda));
 extern s32 g_vehicle_threshold_frames __attribute__((sda));
 extern float g_vehicle_target_angle_step __attribute__((sda));
@@ -82,13 +83,10 @@ extern CollisionBoxEntry *g_cuboids_l08;
 extern void STUB_printf(void *, ...);
 /* Interleaved: each register bank keeps the order of the definition in spawn_spinning_spark_particle.c. */
 extern Particle *SpawnSpinningSparkParticle(void *, int, void *, float, float, int, int, float, float);
-extern int hero_l08_set_move_state_us2(int, int);
-extern void cam_update_aim_values(void *, void *);
+extern int hero_set_move_state_l08_us2(int, int);
 extern void hero_move_with_mount_to_transform(void *, void *);
 extern void hero_save_transform_snap_object(void *, void *);
-extern void vehicle_update_steering(void *, void *, float);
 extern void moby_place_at_stored_transform(void *);
-extern int vehicle_handle_collision(void *, void *);
 
 #define DI(o) (((s32 *)d)[(o) / 4])
 #define DF(o) (((float *)d)[(o) / 4])
@@ -97,27 +95,27 @@ extern int vehicle_handle_collision(void *, void *);
 /* State machine of the hero NPCs (Tabora, Dobbo, Grelbin): walks, flies and talks, dispatched on the moby state (v2.00 copy). */
 void glider_flight_update_us2(Moby *obj)
 {
-    Vec4 saved;
+    Vec4 previous_position;
     union {
         Vec4 inverse[4];
         struct { Vec4 velocity, point, joint; } v;
     } scratch;
     VehicleHandleVars *d;
     Particle *particle;
-    int i, joint_index, id;
-    float t;
+    int i, joint_index, checkpoint_index;
+    float amount;
 
     d = obj->pvars;
-    qcopy(&saved, d);
+    qcopy(&previous_position, d);
     if (OH(0x96) < 0x7FFD)
         OH(0x96) = OH(0x96) + 1;
     switch (obj->state) {
     case 0:
-        id = DI(0x6C);
-        if (id > 0) {
+        checkpoint_index = DI(0x6C);
+        if (checkpoint_index > 0) {
             HeroCDF98 *table = g_moby_pool_start_l08;
-            qcopy(d, table[id].bytes + 0x10);
-            qcopy(d->turn_speed, table[id].bytes + 0xF0);
+            qcopy(d, table[checkpoint_index].bytes + 0x10);
+            qcopy(d->turn_speed, table[checkpoint_index].bytes + 0xF0);
             moby_place_at_stored_transform(obj);
         } else {
             STUB_printf(g_str_vehicle_debug_printf, obj->uid);
@@ -149,8 +147,8 @@ void glider_flight_update_us2(Moby *obj)
                     moby_set_state(obj, 2, -1);
                 }
             } else {
-                Moby *q = g_hero.ground_moby;
-                if (q != 0 && q->oclass == MOBY_CLASS_GLIDER_PAD && q == g_moby_pool_start_l08[DI(0x6C)].bytes) {
+                Moby *pad = g_hero.ground_moby;
+                if (pad != 0 && pad->oclass == MOBY_CLASS_GLIDER_PAD && pad == g_moby_pool_start_l08[DI(0x6C)].bytes) {
                     if (obj->next_seq != 0)
                         anim_start_blended(obj, 0, 0, 0xA);
                     moby_set_state(obj, 2, -1);
@@ -159,7 +157,7 @@ void glider_flight_update_us2(Moby *obj)
         }
         break;
     case 2: {
-        int ok;
+        int can_grab;
         hero_save_transform_snap_object(obj, d);
         if (g_hero.ground_moby == 0 || g_hero.ground_moby->oclass != MOBY_CLASS_GLIDER_PAD) {
             if (obj->next_seq != 0)
@@ -168,19 +166,19 @@ void glider_flight_update_us2(Moby *obj)
             DF(8) = DF(8) + g_vehicle_df8_step;
             moby_set_state(obj, 1, -1);
         }
-        ok = TryClaimNotice(7, 0x12f0, 1) != 0;
+        can_grab = TryClaimNotice(7, 0x12f0, 1) != 0;
         if (obj->state == 2 && (g_pad_state.pressed & PAD_CROSS)) {
-            if (ok && g_hero.ground_moby == g_moby_pool_start_l08[DI(0x6C)].bytes && g_hero.grounded_frames != 0
+            if (can_grab && g_hero.ground_moby == g_moby_pool_start_l08[DI(0x6C)].bytes && g_hero.grounded_frames != 0
                 && g_hero.air_frames == 0) {
-                Moby *q;
-                hero_l08_set_move_state_us2(HERO_STATE_RIDE, 0);
+                Moby *pad;
+                hero_set_move_state_l08_us2(HERO_STATE_RIDE, 0);
                 set_hero_animation(HERO_ANIM_GLIDER_GET_ON, 0, 3.0f);
                 ((s32 *)g_hero.moby)[0x9C / 4] = -1;
-                q = g_moby_pool_start_l08[DI(0x6C)].bytes;
-                vec_scale_to_length(d->bounce_velocity, q->rot_rows, g_vehicle_push_speed * PER_SEC(1));
+                pad = g_moby_pool_start_l08[DI(0x6C)].bytes;
+                vec_scale_to_length(d->bounce_velocity, pad->rot_rows, g_vehicle_push_speed * PER_SEC(1));
                 DI(0x50) = g_vehicle_df50_alt_frames;
                 DF(0x28) = g_vehicle_max_reverse_speed * PER_SEC(1);
-                DF(0x18) = q->rot[2];
+                DF(0x18) = pad->rot[2];
                 g_hero.ship_moby = obj;
                 DI(0x9C) = 0;
                 moby_set_state(obj, 3, -1);
@@ -221,7 +219,7 @@ void glider_flight_update_us2(Moby *obj)
                         snd_play_from_class_bank(0, 0, obj, 0x988);
                     }
                     DI(0x50) = g_vehicle_timer_start;
-                    hero_l08_set_move_state_us2(HERO_STATE_RIDE, 0);
+                    hero_set_move_state_l08_us2(HERO_STATE_RIDE, 0);
                     set_hero_animation(HERO_ANIM_GLIDER_FLY, 0, 15.0f);
                     ((s32 *)g_hero.moby)[0x9C / 4] = -1;
                     if (g_vehicle_active_flag != 0)
@@ -275,11 +273,11 @@ void glider_flight_update_us2(Moby *obj)
                     anim_start_blended(obj, 1, 0, 0xA);
             }
             {
-                float r = IntToFloat(g_vehicle_timer_length - DI(0x50)) / IntToFloat(g_vehicle_timer_length);
-                DF(0x64) = r;
-                if (r > 1.0f)
+                float ratio = IntToFloat(g_vehicle_timer_length - DI(0x50)) / IntToFloat(g_vehicle_timer_length);
+                DF(0x64) = ratio;
+                if (ratio > 1.0f)
                     DF(0x64) = 1.0f;
-                else if (r < 0.0f)
+                else if (ratio < 0.0f)
                     DF(0x64) = 0.0f;
             }
             vehicle_update_steering(obj, d, DF(0x64));
@@ -290,16 +288,16 @@ void glider_flight_update_us2(Moby *obj)
         }
         if (g_vehicle_active_flag != 0)
             FastVecAdd(d, d, d->bounce_velocity);
-        if (vehicle_handle_collision(obj, &saved) == 0) {
-            float sp = DF(0x54) + g_vehicle_speed_accel * PER_SEC_SQ(1);
-            float top = g_vehicle_l08_max_speed * PER_SEC(1);
-            float rate;
-            DF(0x54) = sp;
-            if (top < sp)
-                DF(0x54) = top;
-            rate = g_vehicle_l08_turn_rate * DEG_PER_SEC(1);
+        if (vehicle_handle_collision(obj, &previous_position) == 0) {
+            float new_speed = DF(0x54) + g_vehicle_speed_accel * PER_SEC_SQ(1);
+            float max_speed = g_vehicle_max_speed_l08 * PER_SEC(1);
+            float turn_rate;
+            DF(0x54) = new_speed;
+            if (max_speed < new_speed)
+                DF(0x54) = max_speed;
+            turn_rate = g_vehicle_turn_rate_l08 * DEG_PER_SEC(1);
             if (DI(0x50) < g_vehicle_timer_start - g_vehicle_timer_margin && g_vehicle_active_flag != 0)
-                DF(0x14) = fast_subtract_rotations(DF(0x14), rate);
+                DF(0x14) = fast_subtract_rotations(DF(0x14), turn_rate);
             if (DF(0x14) < 0.0f)
                 DF(0x14) = 0.0f;
             if (fast_dec_word_timer(&d->boost_frames) != 0) {
@@ -308,7 +306,7 @@ void glider_flight_update_us2(Moby *obj)
                 set_hero_animation(HERO_ANIM_GLIDER_BOOST, 0, 15.0f);
                 DF(0x40) = 0.0f;
                 DF(0x48) = 0.0f;
-                DF(0x44) = -(g_vehicle_l08_turn_rate * DEG_PER_SEC(1));
+                DF(0x44) = -(g_vehicle_turn_rate_l08 * DEG_PER_SEC(1));
                 moby_set_state(obj, 6, -1);
             }
         }
@@ -318,7 +316,7 @@ void glider_flight_update_us2(Moby *obj)
         break;
     }
     case 6: {
-        float t;
+        float amount;
         cam_update_aim_values(d->aim_values, obj);
         {
             VoicePoolRow *slot = VOICE_ROW(DI(0xAC));
@@ -326,13 +324,13 @@ void glider_flight_update_us2(Moby *obj)
                 DI(0xAC) = snd_play_from_class_bank(1, 4, obj, 0x988);
         }
         vehicle_update_steering(obj, d, 1.0f);
-        t = DF(0x5C);
-        if (t < -0.4f) {
+        amount = DF(0x5C);
+        if (amount < -0.4f) {
             if (g_hero.moby->seq != 0x85 && g_hero.moby->next_seq != 0x85) {
                 set_hero_animation(0x85, 0, 15.0f);
                 snd_play_from_class_bank(2, 0, obj, 0x988);
             }
-        } else if (t > 0.4f) {
+        } else if (amount > 0.4f) {
             if (g_hero.moby->seq != 0x86 && g_hero.moby->next_seq != 0x86) {
                 set_hero_animation(0x86, 0, 15.0f);
                 snd_play_from_class_bank(2, 0, obj, 0x988);
@@ -354,30 +352,30 @@ void glider_flight_update_us2(Moby *obj)
             }
         }
         {
-            float a = DF(8), b = DF(0x58), c = g_vehicle_slope_limit;
-            if (a - b <= c) {
+            float height = DF(8), launch_height = DF(0x58), c = g_vehicle_slope_limit;
+            if (height - launch_height <= c) {
                 if (DI(0x98) == 0) {
-                    float s = DF(0x54);
-                    DF(0x54) = s + (((g_vehicle_cruise_speed * PER_SEC(1)) - s) * 0.1f);
+                    float speed = DF(0x54);
+                    DF(0x54) = speed + (((g_vehicle_cruise_speed * PER_SEC(1)) - speed) * 0.1f);
                 }
             } else {
-                float e = g_vehicle_slope_threshold;
-                float k = b - a;
-                float lo, sp, top;
-                k += e;
-                k /= e - c;
-                if (k > 1.0f)
-                    k = 1.0f;
-                else if (k < 0.0f)
-                    k = 0.0f;
+                float dive_threshold = g_vehicle_slope_threshold;
+                float dive_fraction = launch_height - height;
+                float lo, new_speed, max_speed;
+                dive_fraction += dive_threshold;
+                dive_fraction /= dive_threshold - c;
+                if (dive_fraction > 1.0f)
+                    dive_fraction = 1.0f;
+                else if (dive_fraction < 0.0f)
+                    dive_fraction = 0.0f;
                 lo = g_vehicle_cruise_speed * PER_SEC(1);
-                k = 1.0f - k;
-                sp = lo + (k * ((g_vehicle_slow_speed * PER_SEC(1)) - lo));
-                if (DI(0x98) == 0 || sp < DF(0x54))
-                    DF(0x54) = DF(0x54) + ((sp - DF(0x54)) * 0.1f);
-                top = g_vehicle_cruise_speed * PER_SEC(1);
-                if (top < DF(0x54))
-                    DF(0x54) = top;
+                dive_fraction = 1.0f - dive_fraction;
+                new_speed = lo + (dive_fraction * ((g_vehicle_slow_speed * PER_SEC(1)) - lo));
+                if (DI(0x98) == 0 || new_speed < DF(0x54))
+                    DF(0x54) = DF(0x54) + ((new_speed - DF(0x54)) * 0.1f);
+                max_speed = g_vehicle_cruise_speed * PER_SEC(1);
+                if (max_speed < DF(0x54))
+                    DF(0x54) = max_speed;
             }
         }
         if (DF(0x64) < 1.0f) {
@@ -397,22 +395,22 @@ void glider_flight_update_us2(Moby *obj)
         g_camera_l08.water_offset = g_camera_l08.water_offset
             + (((DF(0x28) * g_vehicle_df28_blend_scale) - g_camera_l08.water_offset) * 0.5f);
         if (g_vehicle_slope_threshold < DF(8) - DF(0x58)) {
-            float ang, lim;
+            float pitch_angle, lim;
             if (obj->next_seq != 2)
                 anim_start_blended(obj, 2, 0, 3);
             set_hero_animation(0x84, 0, 15.0f);
-            ang = DF(0x14);
+            pitch_angle = DF(0x14);
             lim = g_vehicle_angle_limit_degrees * DEG(1);
             DI(0x60) = 0;
             DI(0x50) = g_vehicle_df50_frames;
-            if (lim < ang)
-                DF(0x68) = fast_subtract_rotations(lim, ang) / IntToFloat(g_vehicle_df50_frames);
+            if (lim < pitch_angle)
+                DF(0x68) = fast_subtract_rotations(lim, pitch_angle) / IntToFloat(g_vehicle_df50_frames);
             else
                 DF(0x68) = 0.0f;
             moby_set_state(obj, 7, -1);
         }
         hero_move_with_mount_to_transform(obj, d);
-        vehicle_handle_collision(obj, &saved);
+        vehicle_handle_collision(obj, &previous_position);
         if (g_hero.state.current != HERO_STATE_RIDE)
             moby_set_state(obj, 1, -1);
         break;
@@ -426,15 +424,15 @@ void glider_flight_update_us2(Moby *obj)
         DF(0x28) = DF(0x28) + (-g_vehicle_decel_a * PER_SEC_SQ(1));
         FastVecAdd(d, d, d->bounce_velocity);
         DF(0x54) = FastVecLength(d->bounce_velocity);
-        t = IntToFloat(DI(0x50)) / IntToFloat(g_vehicle_df50_frames);
-        if (t > 1.0f)
-            t = 1.0f;
-        else if (t < 0.0f)
-            t = 0.0f;
+        amount = IntToFloat(DI(0x50)) / IntToFloat(g_vehicle_df50_frames);
+        if (amount > 1.0f)
+            amount = 1.0f;
+        else if (amount < 0.0f)
+            amount = 0.0f;
         if (g_vehicle_active_flag != 0)
             DF(0x14) = FastAddRotations(DF(0x14), DF(0x68));
         vehicle_update_steering(obj, d, 1.0f);
-        vehicle_handle_collision(obj, &saved);
+        vehicle_handle_collision(obj, &previous_position);
         hero_move_with_mount_to_transform(obj, d);
         break;
     }
@@ -455,7 +453,7 @@ void glider_flight_update_us2(Moby *obj)
         DF(0x54) = FastVecLength(d->bounce_velocity);
         vehicle_update_steering(obj, d, 1.0f);
         hero_move_with_mount_to_transform(obj, d);
-        vehicle_handle_collision(obj, &saved);
+        vehicle_handle_collision(obj, &previous_position);
         break;
     }
     case 9: {
@@ -476,7 +474,7 @@ void glider_flight_update_us2(Moby *obj)
         if (g_vehicle_active_flag != 0)
             FastVecAdd(d, d, d->bounce_velocity);
         hero_move_with_mount_to_transform(obj, d);
-        vehicle_handle_collision(obj, &saved);
+        vehicle_handle_collision(obj, &previous_position);
         if (DF(0x28) > 0.0f || DF(8) < 12.0f || FastVecLength(d->bounce_velocity) < PER_SEC(1)
             || g_vehicle_threshold_frames < (s32)OH(0x96)) {
             SpawnExplosionEffects(obj, &g_zero_vector_l08, 0, 0.0f, 0.0f, 0xA, 3, 0x10, 4.0f, 2.0f, 9.0f, 1.0f,
@@ -487,15 +485,15 @@ void glider_flight_update_us2(Moby *obj)
         break;
     }
     case 10: {
-        float dist, lim;
+        float dist_to_target, lim;
         if (DI(0xAC) != -1) {
             if ((void *)g_sound_state.voices[DI(0xAC)].moby == obj
                     && g_sound_state.voices[DI(0xAC)].state != VOICE_FREE)
                 snd_stop_voice(DI(0xAC));
         }
         DI(0xAC) = -1;
-        dist = fast_vec_dist(d, d->goal);
-        lim = DF(0x94) < dist ? DF(0x94) : dist;
+        dist_to_target = fast_vec_dist(d, d->goal);
+        lim = DF(0x94) < dist_to_target ? DF(0x94) : dist_to_target;
         if (g_vehicle_active_flag != 0) {
             StepAngleTowardTarget(&d->turn_speed[1], 0, 0.0f, g_vehicle_angle_step_zero * DEG_PER_SEC(1));
             StepAngleTowardTarget(d->turn_speed, 0, 0.0f, g_vehicle_angle_step_zero * DEG_PER_SEC(1));
@@ -506,10 +504,10 @@ void glider_flight_update_us2(Moby *obj)
             obj->in_view = 0;
             OH(0x34) = OH(0x34) | 1;
         }
-        if (lim < dist) {
+        if (lim < dist_to_target) {
             FastVecSub(&scratch.v.velocity, d->goal, d);
             vec_scale_to_length(&scratch.v.velocity, &scratch.v.velocity, lim * g_vehicle_velocity_length_scale);
-            FastVecScale(d->bounce_velocity, d->bounce_velocity, g_vehicle_l08_velocity_damping);
+            FastVecScale(d->bounce_velocity, d->bounce_velocity, g_vehicle_velocity_damping_l08);
             FastVecAdd(d->bounce_velocity, d->bounce_velocity, &scratch.v.velocity);
             if (g_vehicle_active_flag != 0)
                 FastVecAdd(d, d, d->bounce_velocity);
@@ -523,7 +521,7 @@ void glider_flight_update_us2(Moby *obj)
             g_weapon_anim_blend_a_end_l08 = g_vehicle_saved_x;
             g_weapon_anim_blend_b_end_l08 = g_vehicle_saved_y;
             DI(0x50) = 0;
-            hero_l08_set_move_state_us2(HERO_STATE_IDLE, 1);
+            hero_set_move_state_l08_us2(HERO_STATE_IDLE, 1);
             hero_reset_speeds_and_vectors();
             if (obj->next_seq != 0)
                 anim_start_blended(obj, 0, 0, 0xA);
@@ -541,7 +539,7 @@ void glider_flight_update_us2(Moby *obj)
     }
     }
     {
-        float f;
+        float trail_t;
         s32 *slot;
         if (DF(0) < 10.0f) DF(0) = 10.0f;
         if (DF(0) > 1013.0f) DF(0) = 1013.0f;
@@ -559,13 +557,13 @@ void glider_flight_update_us2(Moby *obj)
             FastVecScale(&scratch.v.velocity, d->bounce_velocity, 0.25f);
             for (joint_index = 0; joint_index < 7; joint_index++) {
                 moby_transform_joint_to_world(obj, joint_index, &scratch.v.joint);
-                for (f = 0.0f; f < 1.0f; f += 0.2f) {
-                    FastVecScale(&scratch.v.point, d->bounce_velocity, -f);
+                for (trail_t = 0.0f; trail_t < 1.0f; trail_t += 0.2f) {
+                    FastVecScale(&scratch.v.point, d->bounce_velocity, -trail_t);
                     FastVecAdd(&scratch.v.point, &scratch.v.point, &scratch.v.joint);
-                    t = 0.0f;
+                    amount = 0.0f;
                     if (obj->state >= 7)
-                        t = 0.07f;
-                    particle = SpawnSpinningSparkParticle(&scratch.v.point, 2, &scratch.v.velocity, t, 0.5f, 0x0E7F7F7F, 0, 1.01f,
+                        amount = 0.07f;
+                    particle = SpawnSpinningSparkParticle(&scratch.v.point, 2, &scratch.v.velocity, amount, 0.5f, 0x0E7F7F7F, 0, 1.01f,
                                       math_random_float_range(24000.0f, 35000.0f));
                     if (particle != 0)
                         particle->spin = rand();
@@ -581,8 +579,8 @@ void glider_flight_update_us2(Moby *obj)
                     qcopy(d->goal, g_cuboids_l08[slot[i]].bytes + 0x30);
                     DF(0x90) = fast_vec_dist(g_hero.motion.pos, d->goal);
                     {
-                        float m = FastVecLength(d->bounce_velocity) > PER_SEC(4) ? FastVecLength(d->bounce_velocity) : PER_SEC(4);
-                        DF(0x94) = m;
+                        float approach_speed = FastVecLength(d->bounce_velocity) > PER_SEC(4) ? FastVecLength(d->bounce_velocity) : PER_SEC(4);
+                        DF(0x94) = approach_speed;
                     }
                     g_hero.anim_speed = g_vehicle_unk_ratio_scale / (DF(0x90) / DF(0x94));
                     moby_set_state(obj, 0xA, -1);

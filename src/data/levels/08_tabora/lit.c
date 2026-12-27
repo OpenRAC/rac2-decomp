@@ -1,19 +1,19 @@
 /* Level 08: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-u8 g_hero_l08_particle_params_a[16] DATA_SECTION(D_L08_001A7CA0) = {
+u8 g_hero_particle_params_a_l08[16] DATA_SECTION(D_L08_001A7CA0) = {
 #include "data_inc/D_L08_001A7CA0.inc"
 };
 
-u8 g_hero_l08_particle_params_b[16] DATA_SECTION(D_L08_001A7CB0) = {
+u8 g_hero_particle_params_b_l08[16] DATA_SECTION(D_L08_001A7CB0) = {
 #include "data_inc/D_L08_001A7CB0.inc"
 };
 
-f32 g_hero_l08_state_param_a DATA_SECTION(D_L08_001A7CD8) = {
+f32 g_hero_state_param_a_l08 DATA_SECTION(D_L08_001A7CD8) = {
 #include "data_inc/D_L08_001A7CD8.inc"
 };
 
-f32 g_hero_l08_state_param_b DATA_SECTION(D_L08_001A7CDC) = {
+f32 g_hero_state_param_b_l08 DATA_SECTION(D_L08_001A7CDC) = {
 #include "data_inc/D_L08_001A7CDC.inc"
 };
 
@@ -325,7 +325,7 @@ f32 g_gauge_angle_base_deg DATA_SECTION(D_L08_001AFA64) = {
 #include "data_inc/D_L08_001AFA64.inc"
 };
 
-f32 g_gauge_l08_screen_x DATA_SECTION(D_L08_001AFA68) = {
+f32 g_gauge_screen_x_l08 DATA_SECTION(D_L08_001AFA68) = {
 #include "data_inc/D_L08_001AFA68.inc"
 };
 
@@ -889,7 +889,7 @@ f32 g_vehicle_bounce_scale_b DATA_SECTION(D_L08_001AFFF4) = {
 #include "data_inc/D_L08_001AFFF4.inc"
 };
 
-f32 g_vehicle_l08_max_speed DATA_SECTION(D_L08_001AFFF8) = {
+f32 g_vehicle_max_speed_l08 DATA_SECTION(D_L08_001AFFF8) = {
 #include "data_inc/D_L08_001AFFF8.inc"
 };
 
@@ -897,7 +897,7 @@ f32 g_vehicle_speed_accel DATA_SECTION(D_L08_001AFFFC) = {
 #include "data_inc/D_L08_001AFFFC.inc"
 };
 
-f32 g_vehicle_l08_turn_rate DATA_SECTION(D_L08_001B0000) = {
+f32 g_vehicle_turn_rate_l08 DATA_SECTION(D_L08_001B0000) = {
 #include "data_inc/D_L08_001B0000.inc"
 };
 
@@ -1115,7 +1115,7 @@ f32 g_vehicle_fall_speed DATA_SECTION(D_L08_001B0120) = {
 #include "data_inc/D_L08_001B0120.inc"
 };
 
-f32 g_vehicle_l08_velocity_damping DATA_SECTION(D_L08_001B0124) = {
+f32 g_vehicle_velocity_damping_l08 DATA_SECTION(D_L08_001B0124) = {
 #include "data_inc/D_L08_001B0124.inc"
 };
 
@@ -1227,7 +1227,7 @@ f32 g_lock_on_marker_x8 DATA_SECTION(D_L08_001B0314) = 0;
 
 void *g_lock_on_marker DATA_SECTION(D_L08_001B0318) = 0;
 
-f32 g_hud_l08_bar_threshold DATA_SECTION(D_L08_001B031C) = {
+f32 g_hud_bar_threshold_l08 DATA_SECTION(D_L08_001B031C) = {
 #include "data_inc/D_L08_001B031C.inc"
 };
 
@@ -1399,7 +1399,7 @@ char g_str_tabora_progress_twelfth[24] DATA_SECTION(D_L08_001B0DA8) = {
 #include "data_inc/D_L08_001B0DA8.inc"
 };
 
-s32 g_lens_l08_flare_base_size DATA_SECTION(D_L08_001B0DC0) = {
+s32 g_lens_flare_base_size_l08 DATA_SECTION(D_L08_001B0DC0) = {
 #include "data_inc/D_L08_001B0DC0.inc"
 };
 
@@ -1657,7 +1657,7 @@ s32 g_mining_vehicle_trail_fade_far DATA_SECTION(D_L08_001B1A48) = {
 #include "data_inc/D_L08_001B1A48.inc"
 };
 
-s32 g_hud_l08_bar_y_offset DATA_SECTION(D_L08_001B1A74) = {
+s32 g_hud_bar_y_offset_l08 DATA_SECTION(D_L08_001B1A74) = {
 #include "data_inc/D_L08_001B1A74.inc"
 };
 
@@ -1677,7 +1677,7 @@ f32 g_hud_bar_top_offset DATA_SECTION(D_L08_001B1A88) = {
 #include "data_inc/D_L08_001B1A88.inc"
 };
 
-f32 g_hud_l08_bar_right_margin DATA_SECTION(D_L08_001B1A8C) = {
+f32 g_hud_bar_right_margin_l08 DATA_SECTION(D_L08_001B1A8C) = {
 #include "data_inc/D_L08_001B1A8C.inc"
 };
 
@@ -1739,11 +1739,11 @@ u32 g_hud_bar_color_b DATA_SECTION(D_L08_001B1AD8) = {
 #include "data_inc/D_L08_001B1AD8.inc"
 };
 
-s32 g_ring_l08_color_start DATA_SECTION(D_L08_001B1ADC) = {
+s32 g_ring_color_start_l08 DATA_SECTION(D_L08_001B1ADC) = {
 #include "data_inc/D_L08_001B1ADC.inc"
 };
 
-s32 g_ring_l08_color_end DATA_SECTION(D_L08_001B1AE0) = {
+s32 g_ring_color_end_l08 DATA_SECTION(D_L08_001B1AE0) = {
 #include "data_inc/D_L08_001B1AE0.inc"
 };
 
@@ -1863,11 +1863,11 @@ f32 g_ring_height_offset DATA_SECTION(D_L08_001B1B6C) = {
 #include "data_inc/D_L08_001B1B6C.inc"
 };
 
-s32 g_ring_l08_color_start_2 DATA_SECTION(D_L08_001B1B74) = {
+s32 g_ring_color_start_2_l08 DATA_SECTION(D_L08_001B1B74) = {
 #include "data_inc/D_L08_001B1B74.inc"
 };
 
-s32 g_ring_l08_color_end_2 DATA_SECTION(D_L08_001B1B78) = {
+s32 g_ring_color_end_2_l08 DATA_SECTION(D_L08_001B1B78) = {
 #include "data_inc/D_L08_001B1B78.inc"
 };
 
@@ -1921,7 +1921,7 @@ char g_str_hover_init_debug[64] DATA_SECTION(D_L08_001B1BD0) = {
 #include "data_inc/D_L08_001B1BD0.inc"
 };
 
-f32 g_beam_l08_corner_table[4][4] DATA_SECTION(D_L08_001B1CE0) = {
+f32 g_beam_corner_table_l08[4][4] DATA_SECTION(D_L08_001B1CE0) = {
 #include "data_inc/D_L08_001B1CE0.inc"
 };
 
@@ -2025,7 +2025,7 @@ f32 g_flare_quad_size DATA_SECTION(D_L08_001B1EB8) = {
 #include "data_inc/D_L08_001B1EB8.inc"
 };
 
-s32 g_flare_l08_texture_id DATA_SECTION(D_L08_001B1EBC) = {
+s32 g_flare_texture_id_l08 DATA_SECTION(D_L08_001B1EBC) = {
 #include "data_inc/D_L08_001B1EBC.inc"
 };
 

@@ -26,7 +26,7 @@ void ship_part_pickup_update_pal(Moby *obj) {
     float velocity[4] __attribute__((aligned(16)));
     float point[4] __attribute__((aligned(16)));
     ShipPartPickupVars *state = obj->pvars;
-    int i, sign, parts_left;
+    int i, sign, n;
     float size, angle, pitch;
     if (obj->state == 0) {
         if (g_game_flag_table.second_086 || g_item_owned_flags[ITEM_HYPNOMATIC]) {
@@ -66,9 +66,9 @@ void ship_part_pickup_update_pal(Moby *obj) {
         obj->state_time = timer;
         if (old > 33) {
             value_set_entry_by_index_pal(0x1293, 100);
-            parts_left = g_game_flag_table.second_086 ? 1 : 2;
-            if (g_game_flag_table.third) parts_left--;
-            if (parts_left > 0) subtitle_request_voice_line_pal(0xa0f, 0x66);
+            n = g_game_flag_table.second_086 ? 1 : 2;
+            if (g_game_flag_table.third) n--;
+            if (n > 0) subtitle_request_voice_line_pal(0xa0f, 0x66);
             else subtitle_request_voice_line_pal(0xa10, 0x67);
             DeleteMoby(obj);
         }

@@ -16,19 +16,19 @@ char *part_spawn_timed_effect_between_points_pal(char *from_pos, char *to_pos) {
     int i;
 
     if (moby != 0) {
-        GornArmedEnemyVars *vars = moby->pvars;
-        int lifetime;
+        GornArmedEnemyVars *effect = moby->pvars;
+        int frames;
 
         moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;
         moby->in_view = 1;
         moby->state = 1;
-        vec_copy(vars->end, to_pos);
-        vec_copy(vars->start, from_pos);
+        vec_copy(effect->end, to_pos);
+        vec_copy(effect->start, from_pos);
         vec_copy(moby->position, from_pos);
-        lifetime = PAL_FRAMES(FloatToInt(math_random_float_range(6.0f, 10.0f)));
-        vars->lifetime = lifetime;
-        vars->fire_delay = lifetime * 2;
+        frames = PAL_FRAMES(FloatToInt(math_random_float_range(6.0f, 10.0f)));
+        effect->lifetime = frames;
+        effect->fire_delay = frames * 2;
         for (i = 0; i < 3; i++) {
             g_part_channel_timers[i] = -1;
             g_part_channel_reload_values[i] = 10;

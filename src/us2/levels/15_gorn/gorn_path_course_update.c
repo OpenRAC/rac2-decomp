@@ -39,7 +39,7 @@ extern int g_current_map_index;
 extern unsigned char g_level_progress_flags[];
 extern void gorn_finish_challenge_stage_us2(void *, int), ResetGornStageCounters(void *);
 extern void pad_set_raw_input_value(unsigned int);
-extern int level_l00_call_module_handler_with_arg_9_us2(void *, int);
+extern int ui_show_help_short_l00_us2(void *, int);
 extern int g_mission_initialized_l15 __attribute__((sda));
 extern char * g_gate_first_l15 __attribute__((sda));
 extern char * g_gate_second_l15 __attribute__((sda));
@@ -114,10 +114,10 @@ void gorn_path_course_update_us2(Moby *moby)
     if (level_get_saved_value_b(level_find_object_by_class_id(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         g_gorn_path_waiting_flag = 1;
         if (fast_dec_word_timer(&vars->timer)) { g_gorn_path_waiting_flag = 0; vars->timer = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
-        else { pad_set_raw_input_value(10); level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3074), -1); }
+        else { pad_set_raw_input_value(10); ui_show_help_short_l00_us2(GetLocalizedString(0x3074), -1); }
     } else if (g_gorn_course_miss_count >= 12) {
         g_gorn_path_waiting_flag = 1;
-        if (!fast_dec_word_timer(&vars->timer)) { pad_set_raw_input_value(10); level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3074), -1); }
+        if (!fast_dec_word_timer(&vars->timer)) { pad_set_raw_input_value(10); ui_show_help_short_l00_us2(GetLocalizedString(0x3074), -1); }
         else { g_gorn_path_waiting_flag = 0; vars->timer = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
     }
     if (g_gorn_path_waiting_flag) return;

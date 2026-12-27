@@ -25,13 +25,13 @@
  */
 #include "pvars/destructible_machine.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 extern f32 g_radial_emitter_angles __attribute__((sda));
-extern s32 ref_L06_004576C8_01;
-extern s32 ref_L06_004576C8_02;
-extern f32 ref_L06_004576C8_03(f32);
-extern void ref_L06_004576C8_04(void *, f32, f32, f32);
-extern s32 ref_L06_004576C8_05(void *, void *, s32, void *, s32, s32);
+extern s32 g_zero_vector;
+extern s32 g_radial_emitter_config;
+extern void *moby_create_configured(void *, void *, s32, void *, s32, s32);
 
 /* Sets up eight effect emitters around the object, each aimed in its own direction. */
 void part_spawn_radial_emitters(Moby *moby) {
@@ -50,12 +50,12 @@ void part_spawn_radial_emitters(Moby *moby) {
     dirs = vars->directions;
     do {
         remaining -= 1;
-        yaw = ref_L06_004576C8_03(angles[0] * DEG(1));
+        yaw = FastNormalizeAngle(angles[0] * DEG(1));
         pitch_deg = angles[1];
         angles += 2;
-        ref_L06_004576C8_04(dirs, 1.0f, yaw, ref_L06_004576C8_03(pitch_deg * DEG(1)));
+        vec_build_spherical_offset(dirs, 1.0f, yaw, FastNormalizeAngle(pitch_deg * DEG(1)));
         dirs += 0x10;
-        *handles = ref_L06_004576C8_05(&ref_L06_004576C8_01, &ref_L06_004576C8_02, 0x3C3C3C78, moby, 0x19, 0);
+        *handles = moby_create_configured(&g_zero_vector, &g_radial_emitter_config, 0x3C3C3C78, moby, 0x19, 0);
         handles += 1;
     } while (remaining >= 0);
 }

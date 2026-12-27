@@ -9,54 +9,54 @@
 extern void anim_start_blended_pal(char *, int, int, int);
 
 /* The object runs through five states. */
-void five_state_mechanism_update_pal(char *obj)
+void five_state_mechanism_update_pal(char *moby)
 {
-    Moby *moby = obj;
-    FiveMechanismVars *state;
-    unsigned int state_index;
+    Moby *obj = moby;
+    FiveMechanismVars *vars;
+    unsigned int step;
 
-    state_index = moby->state;
-    state = moby->pvars;
-    switch (state_index) {
+    step = obj->state;
+    vars = obj->pvars;
+    switch (step) {
     case 0:
-            moby->state = 1;
-            state->unk_00 = 0x4E2;
+            obj->state = 1;
+            vars->unk_00 = 0x4E2;
             return;
     case 1:
-            if (moby->command == 0)
+            if (obj->command == 0)
                 return;
-            moby->state = 2;
-            if (moby->next_seq != 1)
-                anim_start_blended_pal(moby, 1, 0, 0);
-            moby->collision = 0;
+            obj->state = 2;
+            if (obj->next_seq != 1)
+                anim_start_blended_pal(obj, 1, 0, 0);
+            obj->collision = 0;
             return;
     case 2:
-            if ((moby->anim_flags & MOBY_ANIM_ENDED) == 0)
+            if ((obj->anim_flags & MOBY_ANIM_ENDED) == 0)
                 return;
-            moby->state = 3;
-            if (moby->next_seq == 2)
+            obj->state = 3;
+            if (obj->next_seq == 2)
                 return;
-            anim_start_blended_pal(moby, 2, 0, 0);
+            anim_start_blended_pal(obj, 2, 0, 0);
             return;
     case 3:
-            if (fast_dec_word_timer(state) == 0)
+            if (fast_dec_word_timer(vars) == 0)
                 return;
-            moby->state = 4;
-            if (moby->next_seq == 3)
+            obj->state = 4;
+            if (obj->next_seq == 3)
                 return;
-            anim_start_blended_pal(moby, 3, 0, 0);
+            anim_start_blended_pal(obj, 3, 0, 0);
             return;
     case 4:
-            if ((moby->anim_flags & MOBY_ANIM_ENDED) == 0)
+            if ((obj->anim_flags & MOBY_ANIM_ENDED) == 0)
                 return;
-            moby->state = 1;
-            if (moby->next_seq == 0)
+            obj->state = 1;
+            if (obj->next_seq == 0)
                 goto tail;
-            anim_start_blended_pal(moby, 0, 0, 0);
+            anim_start_blended_pal(obj, 0, 0, 0);
         tail:
-            moby->collision = moby->pclass->collision;
-            state->unk_00 = 0x4E2;
-            moby_set_byte_on_group(moby->group, 0);
+            obj->collision = obj->pclass->collision;
+            vars->unk_00 = 0x4E2;
+            moby_set_byte_on_group(obj->group, 0);
             return;
             return;
     default:
@@ -64,19 +64,19 @@ void five_state_mechanism_update_pal(char *obj)
     }
 }
 
-extern int moby_l01_turn_toward_target_pal();
+extern int moby_turn_toward_target_l01_pal();
 extern int moby_turn_toward_target_and_step_pal(float);
 
 /* Starts or stops the actor's glow effect. */
-int actor_set_glow_effect_pal(Moby *obj, int unused, int glow_mode)
+int actor_set_glow_effect_pal(Moby *moby, int unused, int mode)
 {
-    NotakWanderingCreatureVars *state = obj->pvars;
+    NotakWanderingCreatureVars *vars = moby->pvars;
     int result;
 
-    if (glow_mode == 0) {
-        result = moby_l01_turn_toward_target_pal();
+    if (mode == 0) {
+        result = moby_turn_toward_target_l01_pal();
     } else {
-        result = moby_turn_toward_target_and_step_pal(state->group_side);
+        result = moby_turn_toward_target_and_step_pal(vars->group_side);
     }
     return result;
 }

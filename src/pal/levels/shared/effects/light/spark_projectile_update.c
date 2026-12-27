@@ -67,7 +67,8 @@ void spark_projectile_update_pal(Moby *object)
             Impact impact;
         } payload;
     } scratch;
-    u8 *state = object->pvars, *hit;
+    u8 *state = object->pvars;
+    Moby *hit;
     float length;
     int collision;
     int busy;
@@ -113,13 +114,13 @@ void spark_projectile_update_pal(Moby *object)
     collision = CollLine(object->position, scratch.predicted, 0, object, &scratch.payload.impact);
     if (collision || coll_test_point(object->position, 1, object, 0.3f)
         || fast_dec_word_timer(state + 0x38)) {
-        hit = (Moby *)g_collision_hit_l09.moby;
+        hit = g_collision_hit_l09.moby;
         if (hit) {
-            if (hit == *(u8 **)(state + 0x3C)) {
+            if ((unsigned char *)hit == *(u8 **)(state + 0x3C)) {
                 qcopy(object->position, scratch.predicted);
                 return;
             }
-            if (*(short *)(hit + 0xAA) != 0x4E)
+            if (hit->oclass != 0x4E)
                 coll_process_hit(object->position, 0, *(u8 **)(state + 0x3C), &scratch.payload.impact, 0.5f);
             /* The calls are written out per arm: a call ending a block that falls into a label
                gets a (use 0) from flow, which stops jump2 from cross-jumping the tails. */

@@ -31,7 +31,7 @@ extern Particle *part_spawn_spark(void *position, void *velocity, int color, int
 
 /* Ends a shot with a big impact: debris, bubbles, a splash, a sound, a flash of light and a camera shake that is
    stronger nearby. It also makes the caller's velocity twice as long for an upgraded weapon. */
-void part_l00_spawn_impact_burst(Moby *moby, Vec4 *velocity, Vec4 *normal)
+void part_spawn_impact_burst_l00(Moby *moby, Vec4 *velocity, Vec4 *normal)
 {
     int *moby_vars = moby->pvars;
     LightTemplate flash;

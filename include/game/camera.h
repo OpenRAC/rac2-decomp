@@ -7,6 +7,10 @@
 
 struct Camera;
 struct Moby;
+struct CamBlendOrbit;
+struct UiIcon;
+struct UiLabel;
+struct UiSprite;
 
 extern void UpdateHeroAttachment(int, void *, void *);
 extern void *cam_alloc_override_slot(int kind);
@@ -64,5 +68,64 @@ extern void follow_camera_turn_to_point_at(void *target, float strength, float t
 extern int get_ammo(int slot_index);
 extern void *pickup_spawn_if_not_taken(void *position, u32 kind, int, int);
 extern void set_follow_camera_orbit_clamp_mode(int value);
+extern void BlendCameraPose(struct Moby *object);
+extern int Camera_ActivationCheckPriority(struct Camera *camera, struct Camera *active_camera);
+extern int cam_advance_blend(char *target, char *blend);
+extern int cam_advance_orbit_transition(struct Camera *goal, struct CamBlendOrbit *orbit);
+extern void cam_aim_at_hero(struct Camera *camera);
+extern void cam_apply_roll(float *roll);
+extern void cam_begin_mode_change(char *from);
+extern void cam_build_view_transforms(void);
+extern void cam_clamp_segment_by_collision(struct Camera *camera, char *out, char *start, char *end);
+extern void cam_compute_push_out(struct Camera *camera, void *result, void *point, void *direction, void *original,
+    float push_amount, float blend);
+extern float cam_compute_signed_angle_to_point(struct Camera *moby, float distance);
+extern void cam_follow_compute_position(struct Camera *camera, void *height_part);
+extern int cam_follow_constrain_distance(char *object, void *input, int constrained, int preserve);
+extern void *cam_follow_create(u8 *target);
+extern void cam_follow_get_ease_speeds(char *obj, float *out1, float *out2);
+extern void *cam_follow_probe_collision(char *object);
+extern void cam_follow_run_frame(int object);
+extern void cam_follow_update_collision(struct Camera *camera);
+extern void cam_follow_update_orientation(int reposition);
+extern int cam_follow_update_target(struct Camera *self, struct Moby *target);
+extern void cam_init_blend_values_l00(void);
+extern char *cam_init_object_table_a(struct UiSprite *object);
+extern char *cam_init_object_table_c(struct UiIcon *object);
+extern char *cam_init_object_table_d(struct UiLabel *object);
+extern void cam_init_state_vectors(struct Camera *self);
+extern int cam_is_hero_in_volume(struct Camera *moby);
+extern void cam_load_parameter_set(struct Camera *object);
+extern void cam_look_at_player(struct Camera *obj);
+extern int cam_moby_update_colliding(struct Moby *object);
+extern void cam_offset_direction(char *offset);
+extern int cam_offset_point_by_vector(struct Camera *self, void *src, void *dst, int mode);
+extern void cam_orbit_init(struct Camera *camera);
+extern void cam_path_init(struct Camera *camera);
+extern int cam_push_point_out_of_walls(char *obj, void *point, int index, float blend, float radius);
+extern void cam_rebuild_look_at_from_hero(void);
+extern void cam_reset_active_position(void);
+extern void cam_select_coll_masks(void);
+extern int cam_set_from_selected_record(void);
+extern void cam_set_override_extra(float value);
+extern void cam_start_blend_to_target(struct Moby *object);
+extern void cam_swingshot_init(struct Camera *object);
+extern int cam_update_active(void);
+extern void cam_update_aim_target_candidate(struct Moby *moby);
+extern void cam_update_angles_to_target(struct Camera *camera);
+extern void cam_update_chase_position(struct Camera *camera);
+extern void cam_update_follow_hero(void);
+extern void cam_update_follow_placement(struct Camera *camera);
+extern void cam_update_follow_rotation(char *easeState, int useFixedAngle);
+extern void cam_update_grounded(void);
+extern int cam_update_overrides(void);
+extern void cam_update_screen_fade(void);
+extern void follow_camera_set_view_offset(float distance, float yaw, float pitch);
+extern float follow_camera_turn_to_direction(struct Camera *object, char *vector, float threshold);
+extern void follow_camera_turn_to_point(struct Camera *camera, char *target, float threshold);
+extern void gfx_draw_scrolling_stream_layers(struct Moby *actor);
+extern void level_fade_glow_colors(void);
+extern void level_spawn_glow_object(char *object);
+extern int math_sum_table_entries_under_limit(int *last_sum_out, int *total_out, int *bonus_out);
 
 #endif /* GAME_CAMERA_H */

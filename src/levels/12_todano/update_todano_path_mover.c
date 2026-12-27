@@ -11,7 +11,7 @@
 #include "game/moby.h"
 #include "structs/cuboid.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 
 extern u8 g_moby_nibble_table[];
 extern s32 g_current_map_index;
@@ -33,7 +33,7 @@ void UpdateTodanoPathMover(Moby *self) {
     TodanoPathMoverVars *st = self->pvars;
     u16 flag = (u16)self->uid;
     s32 saved_bits;
-    if (g_level_l12_checkpoint.mobys.gone[(s16)flag] ||
+    if (g_level_checkpoint_l12.mobys.gone[(s16)flag] ||
         ((saved_bits = g_moby_nibble_table[((s16)flag >> 1) + (g_current_map_index << 10)]),
          (flag & 1) ? ((saved_bits >> 4) & 7) : (saved_bits & 7))) {
         DeleteMoby(self);

@@ -14,13 +14,14 @@
 #include "structs/moby.h"
 #include "pvars/damosel_group_trigger.h"
 #include "structs/hero.h"
+#include "game/particles.h"
 extern u16 *g_moby_group_lists_l18[];
 extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
 extern s32 g_moby_group_count_l18[] __attribute__((sda));
 extern s32 g_state_random_range __attribute__((sda));
 extern s32 g_reset_sequence_stage __attribute__((sda));
-extern u8 g_hero_l18_reset_position[] SDATA(D_L18_001B0500);
-extern u8 g_hero_l18_reset_direction[] SDATA(D_L18_001B0510);
+extern u8 g_hero_reset_position_l18[] SDATA(D_L18_001B0500);
+extern u8 g_hero_reset_direction_l18[] SDATA(D_L18_001B0510);
 extern s32 g_level_frame_count_l18[] __attribute__((sda));
 extern s32 g_weapon_wheel_slot_seven_l18[] __attribute__((sda));
 extern s32 g_current_game_mode_l18[] __attribute__((sda));
@@ -31,18 +32,7 @@ extern u8 g_game_flag_table[];
 extern RequestQueue g_request_queue_l18;
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_trigger_event_flags[] __attribute__((sda));
-extern void owner_set_word(void *, void *);
-extern void protopet_reset_group_members(void *);
 extern void value_set_entry_by_index_us2(int, int);
-extern int SelectGroupMembersAndTarget(void *, int);
-extern void protopet_wake_group_members(void *);
-extern void L18_DisableModeGroups(void *, int);
-extern void moby_set_color_effect(void *, int);
-extern void part_update_timed_sequence(void *);
-extern void part_start_timed_sequence(void *);
-extern void DrawSegmentedBeams(void *);
-extern void protopet_clear_link_minus_one(void *);
-extern void protopet_clear_link_zero(void *);
 extern void hero_detach_from_object_us2(int);
 static __inline__ s16 *StreamFlag(DamoselGroupTriggerVars *state, int i)
 {
@@ -90,7 +80,7 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
                  entry++) {
                 entity = &g_moby_pool_start_l18[0][*entry & 0x7FFF];
                 if (!entity) break;
-                owner_set_word(entity, object);
+                option_list_set_marks_selected_l00(entity, object);
             }
         }
         state->is_started = 1;
@@ -118,7 +108,7 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
         }
         if (g_game_flag_table[0x9F]) {
             state_set_flag_one();
-            hero_reset_position_and_direction(g_hero_l18_reset_position, g_hero_l18_reset_direction, 0, 1);
+            hero_reset_position_and_direction(g_hero_reset_position_l18, g_hero_reset_direction_l18, 0, 1);
             g_game_flag_table[0x9F] = 0;
             g_reset_sequence_stage = 1;
         }
@@ -215,9 +205,9 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
                 (*(s32 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)((state->second_actor << 8) + (s32)base)) + 0x24)) + 0x10));
                 if (state->third_actor != -1) (*(u16 *)((((u8 *)((state->third_actor << 8) + (s32)base))) + 0x34)) |= 2;
                 {
-                    Moby *next_base = g_moby_pool_start_l18[0];
-                    (*(u16 *)((u8 *)next_base + 0x34 + (state->third_actor) * 256)) |= 1;
-                    (*(s32 *)((u8 *)next_base + 0x98 + (state->third_actor) * 256)) = 0;
+                    Moby *nextBase = g_moby_pool_start_l18[0];
+                    (*(u16 *)((u8 *)nextBase + 0x34 + (state->third_actor) * 256)) |= 1;
+                    (*(s32 *)((u8 *)nextBase + 0x98 + (state->third_actor) * 256)) = 0;
                 }
             }
         }
@@ -288,10 +278,10 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
                 break;
             }
             if (ready) {
-                int all_ready = 1;
+                int allReady = 1;
                 u16 *entry;
                 Moby *entity;
-                for (i = 0; i < 4 && all_ready; i++) {
+                for (i = 0; i < 4 && allReady; i++) {
                     for (entry = g_moby_group_lists_l18[StreamGroup(state, i, 0xF0)];
                     (StreamGroup(state, i, 0xF0) & 255) != 255 &&
                     StreamGroup(state, i, 0xF0) <= g_moby_group_count_l18[0] && entry &&
@@ -302,14 +292,14 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
                         if (entity->state != MOBY_FREE) {
                             if (entity->state != MOBY_DELETED) {
                                 if ((entity->flags ^ 1) & 1) {
-                                    all_ready = 0;
+                                    allReady = 0;
                                     break;
                                 }
                             }
                         }
                     }
                 }
-                if (all_ready) {
+                if (allReady) {
                     if (!g_trigger_event_flags[3]) {
                         g_trigger_event_flags[3] = 1;
                         snd_play_from_global_bank(1, 0, 0);

@@ -5,6 +5,8 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/enemies.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShooterVars {
@@ -25,8 +27,6 @@ extern u16 g_shooter_cooldown __attribute__((sda));
 extern u8 g_shooter_burst_count __attribute__((sda));
 extern int g_shooter_burst_delay_min __attribute__((sda)), g_shooter_burst_delay_max __attribute__((sda));
 extern char g_str_debug_stub[];
-extern int enemy_aim_at_target(void *);
-extern u8 *shooter_fire_shot(void *, int);
 extern void STUB_printf(const char *, ...);
 
 /* Advance the shared enemy's ranged attack and its two muzzle timers. */
@@ -39,7 +39,7 @@ int shooter_update_ranged_attack(Moby *object)
         if (object->command != 1) {
             if (vec_distance_xy(object->position, state->target) < g_shooter_attack_distance)
                 moby_step_at_own_position(object);
-            else moby_l01_turn_toward_target(object, state->target);
+            else moby_turn_toward_target_l01(object, state->target);
         } else {
             if (g_pad_state.pressed & PAD_SQUARE) state->cooldown = g_enemy_timer_reset_value;
             FastDecTimer((short *)&state->cooldown);

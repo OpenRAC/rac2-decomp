@@ -9,7 +9,8 @@
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/moby.h"
-
+#include "game/render.h"
+#include "game/particles.h"
 
 typedef struct {
     float v[4];
@@ -17,8 +18,6 @@ typedef struct {
 
 extern void CalculateAimedLaunchVelocity(void *, void *, int, float, float, float, float, int);
 extern char *megaturret_spawn_shot(void *, void *, void *);
-extern void ref_L00_003C8828_00(void (*)(void *), void *);
-extern void owner_effect_draw_active(void *);
 
 /* Per-frame update of the Megaturret Glove weapon (moby class 2661). It aims, waits for the fire button, then after a short delay launches the turret and cools down. */
 void megaturret_glove_update(Moby *owner)
@@ -74,5 +73,5 @@ void megaturret_glove_update(Moby *owner)
             owner->state = 1;
         break;
     }
-    ref_L00_003C8828_00(owner_effect_draw_active, owner);
+    gfx_register_overlay_draw_callback(owner_effect_draw_active, owner);
 }

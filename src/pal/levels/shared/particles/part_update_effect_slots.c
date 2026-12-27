@@ -1,29 +1,28 @@
 #include "common.h"
+#include "game/math.h"
 #include "pal_units.h"
 #include "globals/particle_effect_slots_data.h"
 
 extern ParticleEffectSlotsData g_glow_table_l00[];
-extern float ref_L00_002ED808_00(float, float);
-extern void ref_L00_002ED808_01(void *, int, int);
 
 /* Steps the sixteen slots: eases the angle down by five degrees a tick and drops a slot
    when its countdown reaches zero. 0.087266475f is 0x3DB2B8C4 as retail materialises it. */
-void part_l00_update_effect_slots_pal(void) {
-    ParticleEffectSlotsData *e = g_glow_table_l00;
+void part_update_effect_slots_l00_pal(void) {
+    ParticleEffectSlotsData *entry = g_glow_table_l00;
     int i = 15;
 
     do {
-        if ((short)e->frames > 0) {
-            e->angle = ref_L00_002ED808_00(e->angle, PAL_SPEED(DEG(5)));
-            if ((short)e->frames >= 13)
-                e->alpha += 5;
+        if ((short)entry->frames > 0) {
+            entry->angle = fast_subtract_rotations(entry->angle, PAL_SPEED(DEG(5)));
+            if ((short)entry->frames >= 13)
+                entry->alpha += 5;
             else
-                e->alpha -= 5;
-            e->frames--;
-            if ((short)e->frames <= 0)
-                ref_L00_002ED808_01(e, 0, 0x20);
+                entry->alpha -= 5;
+            entry->frames--;
+            if ((short)entry->frames <= 0)
+                FastMemSet(entry, 0, 0x20);
         }
         i--;
-        e++;
+        entry++;
     } while (i >= 0);
 }

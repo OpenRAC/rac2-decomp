@@ -4,12 +4,11 @@
 #include "structs/ui.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "game/system.h"
 
 /* Runs the input handler for the object's mode, then sets the positions of its child elements. */
 extern void gadget_screen_move_grid(char *, int);
-extern void gadget_screen_move_pair(char *, int);
-extern void gadget_screen_move_column(char *, int);
-extern int ref_L00_00345F70_00 __attribute__((sda));
+extern int g_selected_item_material __attribute__((sda));
 
 extern Vec2f g_selection_menu_title_offset __attribute__((section(".data")));
 extern float g_selection_menu_first_widget_x __attribute__((sda));
@@ -41,7 +40,7 @@ int gadget_screen_update(UiGadgetScreen *menu,int buttons,int *outMode)
  *outMode=menu->group;
  menu->selected=0;
  mode=menu->group;
- ref_L00_00345F70_00=-1;
+ g_selected_item_material=-1;
  offset=g_selection_menu_title_offset;
  switch(mode) {
  case 0:*outMode=0;gadget_screen_move_grid(menu,buttons);break;

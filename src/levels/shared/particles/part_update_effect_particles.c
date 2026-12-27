@@ -4,8 +4,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
-
-extern struct Particle *part_spawn_bluish_fade(void *position, int life, int mode, int transforms);
+#include "game/particles.h"
+#include "game/hero.h"
 
 extern float g_anchor_particle_phase_steps[ANCHOR_COUNT] __attribute__((sda));
 extern float g_anchor_particle_radius_amplitude __attribute__((sda));
@@ -14,12 +14,10 @@ extern float g_anchor_ring_center_up_offset __attribute__((sda));
 extern float g_anchor_trail_particle_size __attribute__((sda));
 extern float g_anchor_held_particle_size __attribute__((sda));
 extern int g_anchor_particle_colour __attribute__((sda));
-extern u8 ref_L22_003FC048_08 __attribute__((sda)); /* linker name; the spin speed of a light */
+extern u8 g_light_spin_speed __attribute__((sda)); /* linker name; the spin speed of a light */
 extern Moby *g_effect_owner_moby;
-extern f32 g_camera_l22_position[];
-extern void part_rotate_anchor_table(void);
+extern f32 g_camera_position_l22[];
 extern void part_get_anchor_position(Moby *moby, void *out_position, int index);
-extern void gfx_draw_pulsing_ring(void *moby);
 
 /* The modes of part_spawn_bluish_fade. */
 #define LIGHT_STAYS 1
@@ -65,7 +63,7 @@ void part_update_effect_particles(Moby *moby)
     if (moby->state) {
         return;
     }
-    distance = vec_distance_xy(moby->position, g_camera_l22_position);
+    distance = vec_distance_xy(moby->position, g_camera_position_l22);
     if (distance > 30.0f) {
         trail_life = 2;
     } else if (distance > 10.0f) {
@@ -109,7 +107,7 @@ void part_update_effect_particles(Moby *moby)
             }
         } else {
             qcopy(held->position, anchor);
-            held->spin += ref_L22_003FC048_08;
+            held->spin += g_light_spin_speed;
         }
     }
 }

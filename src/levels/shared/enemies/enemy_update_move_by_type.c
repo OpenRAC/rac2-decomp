@@ -63,7 +63,7 @@ void enemy_update_move_by_type(Moby *object)
             state->move.blocked_frames == 0 && state->move.air_frames == 0) {
             FastVecScale(local, object->rot_rows, 10.0f);
             FastVecAdd(local, object->position, local);
-            moby_l01_turn_toward_target(object, local);
+            moby_turn_toward_target_l01(object, local);
             if (!(state->move.ground_height <= object->position[2])) return;
             if (state->move.velocity[2] > 0.0033333336f) state->move.velocity[2] = 0.0033333336f;
             return;

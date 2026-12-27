@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -8,7 +9,8 @@
 
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern MobyDefinitionEntry *g_camera_defs_l04;
+#include "game/camera.h"
+extern CameraDef *g_camera_defs_l04;
 extern Moby *g_moby_pool_start_l04;
 extern int g_cam_follow_index __attribute__((sda));
 extern int g_cam_prev_follow_index __attribute__((sda));
@@ -17,19 +19,18 @@ extern int g_cam_side_flip __attribute__((sda));
 extern int g_cam_transition_flag __attribute__((sda));
 extern int g_current_map_index;
 extern CameraPresetsA g_camera_presets_a[], g_camera_presets_b[];
-extern char ref_L04_0046CFB8_00[];
+extern char g_linked_level_number_e[];
 extern float g_fov_tangent_l04[];
 extern void cam_init_follow_offset(void *, int);
-extern void cam_look_at_player(void *);
 extern void UpdatePlayerRelativeCameraPosition_pal(void *);
 
 /* Pick the camera for the region the target moby stands in: entering one of
  * the definition's sixteen cuboids either switches to that region's fixed
  * preset or flips the follow side; outside every region the follow camera runs. */
-void UpdateRegionCamera_pal(char *obj)
+void UpdateRegionCamera_pal(Camera *obj)
 {
-    char *definition = g_camera_defs_l04[*(short *)(obj + 0x84)].definition;
-    Moby *moby = &g_moby_pool_start_l04[*(int *)(definition + 0x60)];
+    RegionCameraInfo *definition = g_camera_defs_l04[obj->def_index].info;
+    Moby *moby = &g_moby_pool_start_l04[definition->moby];
     int follow = 0;
     int i;
     float sine;
@@ -37,8 +38,8 @@ void UpdateRegionCamera_pal(char *obj)
     if (moby->state == 3) {
         g_cam_follow_index = -1;
         for (i = 0; i < 16; i++) {
-            if (*(int *)(definition + 0x20 + i * 4) != -1
-                && IsPointInCuboid(moby->position, *(int *)(definition + 0x20 + i * 4)))
+            if (definition->cuboids[(i)] != -1
+                && IsPointInCuboid(moby->position, definition->cuboids[(i)]))
                 g_cam_follow_index = i;
         }
         if (g_cam_follow_index == -1) {
@@ -57,13 +58,13 @@ void UpdateRegionCamera_pal(char *obj)
             if (g_cam_follow_index != g_cam_prev_follow_index) {
                 if (math_random_float_range(0, 1) < .65f) {
                     g_cam_transition_flag = 1;
-                    if (g_current_map_index == LEVEL_BARLOW || (int)ref_L04_0046CFB8_00 == 40) {
+                    if (g_current_map_index == LEVEL_BARLOW || (int)g_linked_level_number_e == 40) {
                         CameraPresetsA *preset = &g_camera_presets_a[g_cam_follow_index];
-                        qcopy(obj + 0x30, preset);
+                        qcopy(obj->pos, preset);
                         g_cam_fov = preset->fov;
                     } else {
                         CameraPresetsA *preset = &g_camera_presets_b[g_cam_follow_index];
-                        qcopy(obj + 0x30, preset);
+                        qcopy(obj->pos, preset);
                         g_cam_fov = preset->fov;
                     }
                 } else {

@@ -4,70 +4,55 @@
  * ping-pong reflection and the re-arm time keep their sums in separate statements, so
  * fold does not reassociate them: retail adds the 2 and the 10 first. */
 #include "common.h"
+#include "structs/hud.h"
 #include "vector_math.h"
 
-typedef struct HudElementEntry {
-    u16 f0;
-    u16 frame_count;
-    u16 first_frame;
-    u8 pad6;
-    u8 frame_duration;
-} HudElementEntry;
-
-typedef struct HudElementAnim {
-    short element_index;
-    u8 mode;
-    s32 current_frame;
-    char pad8[4];
-    s32 start_time;
-} HudElementAnim;
-
-extern HudElementEntry *g_hud_element_table __attribute__((sda));
+extern HudIcon *g_hud_icons __attribute__((sda));
 extern s32 g_level_frame_count __attribute__((sda));
 
 /* Picks the frame of an animation record: clamp, loop, ping-pong or one-shot. */
-s32 hud_pick_anim_frame(HudElementAnim *anim) {
+s32 hud_pick_anim_frame(HudIconAnim *anim) {
     s32 frame = 0;
-    HudElementEntry *element = g_hud_element_table + anim->element_index;
+    HudIcon *icon = &g_hud_icons[anim->icon];
 
-    if (element->f0 != 0xFFFF) {
+    if (icon->id != HUD_NO_ICON) {
         switch (anim->mode) {
         case 0:
-            frame = element->first_frame;
+            frame = icon->first_frame;
             break;
         case 1:
-            frame = element->first_frame + (g_level_frame_count - anim->start_time) / element->frame_duration % element->frame_count;
+            frame = icon->first_frame + (g_level_frame_count - anim->start) / icon->frame_ticks % icon->count;
             break;
         case 2:
-            frame = (g_level_frame_count - anim->start_time) / element->frame_duration % (element->frame_count * 2 - 2);
-            if (frame >= element->frame_count) {
+            frame = (g_level_frame_count - anim->start) / icon->frame_ticks % (icon->count * 2 - 2);
+            if (frame >= icon->count) {
                 s32 sum = frame + 2;
-                frame = element->frame_count * 2 - sum;
+                frame = icon->count * 2 - sum;
             }
-            frame += element->first_frame;
+            frame += icon->first_frame;
             break;
         case 3:
-            if (anim->start_time < g_level_frame_count) {
-                frame = (g_level_frame_count - anim->start_time) / element->frame_duration;
-                if (frame < element->frame_count * 2 - 2) {
-                    if (frame >= element->frame_count) {
+            if (anim->start < g_level_frame_count) {
+                frame = (g_level_frame_count - anim->start) / icon->frame_ticks;
+                if (frame < icon->count * 2 - 2) {
+                    if (frame >= icon->count) {
                         s32 sum = frame + 2;
-                        frame = element->frame_count * 2 - sum;
+                        frame = icon->count * 2 - sum;
                     }
-                    frame += element->first_frame;
+                    frame += icon->first_frame;
                 } else {
-                    frame = element->first_frame;
+                    frame = icon->first_frame;
                     {
                         s32 sum = math_random_int_below(30) + 10;
-                        anim->start_time = element->frame_count * 2 + sum;
+                        anim->start = icon->count * 2 + sum;
                     }
                 }
             } else {
-                frame = anim->current_frame;
+                frame = anim->frame;
             }
             break;
         }
     }
-    anim->current_frame = frame;
+    anim->frame = frame;
     return frame;
 }

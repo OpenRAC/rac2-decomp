@@ -7,8 +7,8 @@
 #include "pvars/moving_beam.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 
-extern void beam_l00_effect_update(char *);
 extern void beam_spawn_particle_pal(void *, int);
 extern int beam_test_segment_hit_pal(char *, void *);
 
@@ -24,7 +24,7 @@ void moving_beam_update_pal(Moby *moby)
     }
     if (moby->state == 2) {
         vec_transform_or_copy(moby->position, moby->position);
-        beam_l00_effect_update(moby);
+        beam_effect_update_l00(moby);
         return;
     }
     if (state->owner_is_hero == 1) {
@@ -49,5 +49,5 @@ void moving_beam_update_pal(Moby *moby)
         beam_test_segment_hit_pal(moby, previous) || FastDecTimer(&state->timer))
         moby->state = 2;
     else
-        beam_l00_effect_update(moby);
+        beam_effect_update_l00(moby);
 }

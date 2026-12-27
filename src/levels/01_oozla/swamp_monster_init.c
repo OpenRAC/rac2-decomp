@@ -75,7 +75,7 @@ typedef struct {
     char pad2e3[5];
     float f2e8;
     float f2ec;
-} State;
+} SwampMonsterState;
 
 extern void *hit_relay_create(void *, void *, int, float, float);
 extern LevelPath *g_paths_l01[];
@@ -89,7 +89,7 @@ extern float g_swamp_monster_limit_step_a __attribute__((sda));
 /* Sets up a Swamp Monster II when it first appears: its speeds, health and sizes, and its starting animation. */
 void swamp_monster_init(Moby *moby)
 {
-    State *vars = moby->pvars;
+    SwampMonsterState *vars = moby->pvars;
 
     vars->fd7 = 1;
     vars->f70 = 255;
@@ -138,13 +138,13 @@ void swamp_monster_init(Moby *moby)
     vars->f28 = 3;
     moby->command = 0;
     if (vars->f2c8 != -1) {
-        path_l01_compute_segment_lengths(g_paths_l01[vars->f2c8]);
+        path_compute_segment_lengths_l01(g_paths_l01[vars->f2c8]);
     }
     if (vars->f2c4 != -1) {
-        path_l01_compute_segment_lengths(g_paths_l01[vars->f2c4]);
+        path_compute_segment_lengths_l01(g_paths_l01[vars->f2c4]);
     }
     if (vars->f2c0 != -1) {
-        path_l01_compute_segment_lengths(g_paths_l01[vars->f2c0]);
+        path_compute_segment_lengths_l01(g_paths_l01[vars->f2c0]);
     }
     hit_relay_create(moby, moby->position, 11, 1.2f, 2.0f);
     vars->f2e1 = 1;

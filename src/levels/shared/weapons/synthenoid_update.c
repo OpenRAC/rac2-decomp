@@ -11,14 +11,15 @@
 #include "game/animation.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "game/weapons.h"
 
 /* Partial layouts measured from the fields accessed by this update. */
 typedef struct Object Object;
 typedef struct State State;
-typedef struct Anim {
+typedef struct SynthenoidAnim {
     char pad_0[36];
     float scale;
-} Anim;
+} SynthenoidAnim;
 struct State {
     Vec4 vector0;
     Vec4 velocity;
@@ -49,7 +50,7 @@ struct Object {
     u8 mode;
     char pad_21[2];
     u8 alpha;
-    Anim *animation;
+    SynthenoidAnim *animation;
     char pad_28[4];
     float scale;
     u8 color;
@@ -74,7 +75,7 @@ struct Object {
     float angle_y;
     float angle_z;
 };
-typedef struct { char pad[0x74]; u8 active; char gap[0x13]; Object *owner; } Slot;
+typedef struct { char pad[0x74]; u8 active; char gap[0x13]; Object *owner; } SynthenoidSlot;
 
 extern int g_current_game_mode_l00 __attribute__((sda));
 extern int g_synthenoid_fade_frames __attribute__((sda));
@@ -90,8 +91,6 @@ extern float g_synthenoid_random_offset __attribute__((sda)), g_synthenoid_scale
 extern float g_synthenoid_scale_max __attribute__((sda)), g_synthenoid_effect_size __attribute__((sda));
 extern int g_synthenoid_color_alpha __attribute__((sda));
 extern char *kilonoid_spawn(void *, void *);
-extern void synthenoid_compute_orbit_point(void *, void *);
-extern void synthenoid_update_movement(void *, void *);
 extern void UpdateAutoTargetFire(void *, void *);
 extern void synthenoid_emit_exhaust(void *, void *);
 extern void math_blend_vector_sine_ease(void *, void *,void *, float);
@@ -105,7 +104,7 @@ void synthenoid_update(Object *object)
 {
     Vec4 vector, matrix;
     State *state;
-    Slot *entry;
+    SynthenoidSlot *entry;
     Moby *camera;
     float angle;
 
@@ -126,7 +125,7 @@ void synthenoid_update(Object *object)
         qzero(&state->velocity);
         state->timer = g_synthenoid_fade_frames;
         if (state->slot != -1) {
-            entry = (Slot *)(g_sound_state + state->slot * 112);
+            entry = (SynthenoidSlot *)(g_sound_state + state->slot * 112);
             if (entry->owner == object && entry->active)
                 snd_stop_voice(state->slot);
         }
@@ -138,7 +137,7 @@ void synthenoid_update(Object *object)
     object->scale += (object->animation->scale - object->scale) * 0.1f;
     switch (object->mode) {
     case 0: {
-        Slot *entry;
+        SynthenoidSlot *entry;
 
         qzero(&state->vector0);
         /* Velocity is disjoint from the scalar state fields written next. */
@@ -153,11 +152,11 @@ void synthenoid_update(Object *object)
         state->value30 = 0;
         state->value2c = g_synthenoid_state_value;
         qcopy(&state->last_position, g_hero.motion.pos);
-        entry = (Slot *)(g_sound_state + state->slot * 112);
+        entry = (SynthenoidSlot *)(g_sound_state + state->slot * 112);
         if (entry->owner != object || !entry->active) {
             state->slot = -1;
-            if (((Slot *)(g_sound_state - 0x70))->owner != object ||
-                !((Slot *)(g_sound_state - 0x70))->active)
+            if (((SynthenoidSlot *)(g_sound_state - 0x70))->owner != object ||
+                !((SynthenoidSlot *)(g_sound_state - 0x70))->active)
                 state->slot = PlayMobySound(1, 4, object);
         }
         qzero(&state->velocity);
@@ -169,15 +168,15 @@ void synthenoid_update(Object *object)
         break;
     }
     case 1: {
-        Slot *entry;
+        SynthenoidSlot *entry;
 
         if ((object->status & 2) && object->anim_id != 1)
             anim_start_blended(object, 1, 0, 10);
-        entry = (Slot *)(g_sound_state + state->slot * 112);
+        entry = (SynthenoidSlot *)(g_sound_state + state->slot * 112);
         if (entry->owner != object || !entry->active) {
             state->slot = -1;
-            if (((Slot *)(g_sound_state - 0x70))->owner != object ||
-                !((Slot *)(g_sound_state - 0x70))->active)
+            if (((SynthenoidSlot *)(g_sound_state - 0x70))->owner != object ||
+                !((SynthenoidSlot *)(g_sound_state - 0x70))->active)
                 state->slot = PlayMobySound(1, 4, object);
         }
         if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP &&
@@ -188,7 +187,7 @@ void synthenoid_update(Object *object)
                 FastVecAdd(&object->position, &object->position, &vector);
             } else {
                 if (state->slot != -1) {
-                    Slot *entry = (Slot *)(g_sound_state + state->slot * 112);
+                    SynthenoidSlot *entry = (SynthenoidSlot *)(g_sound_state + state->slot * 112);
                     if (entry->owner == object && entry->active)
                         snd_stop_voice(state->slot);
                 }
@@ -217,7 +216,7 @@ void synthenoid_update(Object *object)
             qzero(&state->velocity);
             state->timer = g_synthenoid_fade_frames;
             if (state->slot != -1) {
-                Slot *entry = (Slot *)(g_sound_state + state->slot * 112);
+                SynthenoidSlot *entry = (SynthenoidSlot *)(g_sound_state + state->slot * 112);
                 if (entry->owner == object && entry->active)
                     snd_stop_voice(state->slot);
             }
@@ -230,14 +229,14 @@ void synthenoid_update(Object *object)
     }
     case 2:
         if (state->slot != -1) {
-            Slot *entry = (Slot *)(g_sound_state + state->slot * 112);
+            SynthenoidSlot *entry = (SynthenoidSlot *)(g_sound_state + state->slot * 112);
             if (entry->owner == object && entry->active)
                 snd_stop_voice(state->slot);
         }
         state->slot = -1;
         if (fast_dec_word_timer(&state->timer)) {
             if (state->slot != -1) {
-                Slot *entry = (Slot *)(g_sound_state + state->slot * 112);
+                SynthenoidSlot *entry = (SynthenoidSlot *)(g_sound_state + state->slot * 112);
                 if (entry->owner == object && entry->active)
                     snd_stop_voice(state->slot);
             }

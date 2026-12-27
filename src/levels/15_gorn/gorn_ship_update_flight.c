@@ -30,7 +30,7 @@ extern int g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
 extern char *part_spawn_shockwave_burst(void *, int, int, float, int, int, int, int, int, int, int, int);
 extern void gorn_ship_aim_parts(char *);
 extern void gorn_path_mover_fire_shots(char *);
-extern void part_l15_spawn_exhaust(void *);
+extern void part_spawn_exhaust_l15(void *);
 extern void SpawnLinkedPart(void *, int);
 extern void gorn_ship_spawn_damage_effects(void *);
 
@@ -92,11 +92,11 @@ void gorn_ship_update_flight(Moby *object, int flag) {
     qcopy_nc(point, object->position);
     point[3] = object->bsphere[3] * 0.00097656f;
     if (fast_bsphere_check(point, 100.0f) != -1 &&
-        CollLine(object->position, (char *)owner->target + 0x10, 0, object, 0) &&
-        (char *)g_collision_hit_l15.moby && *(short *)((char *)g_collision_hit_l15.moby + 0xAA) == ((Moby *)(char *)owner->target)->oclass)
+        CollLine(object->position, owner->target->position, 0, object, 0) &&
+        (char *)g_collision_hit_l15.moby && g_collision_hit_l15.moby->oclass == ((Moby *)(char *)owner->target)->oclass)
         gorn_path_mover_fire_shots(object);
     if (fast_bsphere_check(point, 192.0f) != -1 && (unsigned char)(s8)object->state != 2)
-        part_l15_spawn_exhaust(object);
+        part_spawn_exhaust_l15(object);
     if (!flag && moby_process_collision_hit(object, 1, 1, 1)) {
         object->state = 6;
         PlayMobySound(1, 0, object);

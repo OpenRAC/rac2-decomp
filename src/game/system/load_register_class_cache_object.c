@@ -13,7 +13,6 @@ extern unsigned char g_moby_class_slots[];
 extern short g_moby_class_ids[];
 extern char *g_moby_classes[];
 extern int g_class_cache_sizes[];
-extern void moby_queue_class_update(int, int);
 extern void tex_relocate_block(char *, int, int, int);
 
 /* Registers a loaded object in the class cache tables, or only reserves a slot when no object is given. */

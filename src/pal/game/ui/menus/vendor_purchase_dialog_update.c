@@ -9,6 +9,7 @@
 
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
+#include "game/save.h"
 extern VendorState g_vendor_menu_state;
 extern int g_item_ammo_counts[];
 extern int g_player_bolts __attribute__((sda));
@@ -17,10 +18,7 @@ extern int g_shop_left_hold_timer __attribute__((sda));
 extern int g_shop_right_hold_timer __attribute__((sda));
 extern int g_shop_prev_buttons __attribute__((sda));
 extern volatile PadState g_pad_state;
-extern void shop_build_vendor_weapon_list(int);
-extern int help_start_entry(int);
 extern void script_queue_hint_for_event(int);
-extern void level_forward_pair(int, int);
 extern void PrepareVendorSelectionPreview_pal(void);
 #define ROW (g_vendor_menu_state.rows.items[g_vendor_menu_state.selected])
 #define BUTTONS (g_pad_state.buttons)
@@ -29,8 +27,8 @@ extern int ref_PAL_002F9898_00(int, int);
 /* Runs the buy dialog in the vendor screen: works out how many the player can afford, reads the buttons, and completes or cancels the purchase. */
 void VendorPurchaseDialogUpdate_pal(int *cancel, int *confirm)
 {
-    WeaponRow help_record;
-    int item, special, used;
+    WeaponRow upgrade_info;
+    int item, special, bought_count;
     if (g_vendor_menu_state.buy_step == 1) {
         {
             WeaponRow *record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].item]];
@@ -103,11 +101,11 @@ void VendorPurchaseDialogUpdate_pal(int *cancel, int *confirm)
                     total = record->round_price * g_shop_max_purchase_count;
                     if (g_player_bolts >= total) {
                         if (*ammo > record->max_ammo) *ammo = record->max_ammo;
-                        used = g_shop_max_purchase_count;
-                        used -= ref_PAL_002F9898_00(ROW.item, used);
+                        bought_count = g_shop_max_purchase_count;
+                        bought_count -= ref_PAL_002F9898_00(ROW.item, bought_count);
                         {
                             WeaponRow *record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].item]];
-                            total = record->round_price * used;
+                            total = record->round_price * bought_count;
                             g_player_bolts -= total;
                         }
                         shop_build_vendor_weapon_list(0);
@@ -131,13 +129,13 @@ void VendorPurchaseDialogUpdate_pal(int *cancel, int *confirm)
                         if (special) {
                             VendorState *shop = &g_vendor_menu_state;
                             VendorItemRow *rows = shop->rows.items;
-                            if (help_copy_record_at_depth(&help_record, rows[shop->selected].item, 1) && help_record.round_price)
-                                g_item_ammo_counts[rows[shop->selected].item] = help_record.max_ammo;
+                            if (help_copy_record_at_depth(&upgrade_info, rows[shop->selected].item, 1) && upgrade_info.round_price)
+                                g_item_ammo_counts[rows[shop->selected].item] = upgrade_info.max_ammo;
                         } else {
                             VendorState *shop = &g_vendor_menu_state;
                             VendorItemRow *rows = shop->rows.items;
-                            if (help_copy_record_at_depth(&help_record, rows[shop->selected].item, 2) && help_record.round_price)
-                                g_item_ammo_counts[rows[shop->selected].item] = help_record.max_ammo;
+                            if (help_copy_record_at_depth(&upgrade_info, rows[shop->selected].item, 2) && upgrade_info.round_price)
+                                g_item_ammo_counts[rows[shop->selected].item] = upgrade_info.max_ammo;
                         }
                     }
                     if (item != 31 && item != 61) moby_handle_request_slot_state(item);
@@ -146,7 +144,7 @@ void VendorPurchaseDialogUpdate_pal(int *cancel, int *confirm)
                     script_queue_hint_for_event(g_vendor_menu_state.bought_item);
                     g_player_bolts -= price;
                     shop_build_vendor_weapon_list(0);
-                    if (g_vendor_menu_state.ammo_hud != -1) set_animation_parameter(g_vendor_menu_state.ammo_hud, 0);
+                    if (g_vendor_menu_state.ammo_hud != -1) hud_set_element_flags(g_vendor_menu_state.ammo_hud, 0);
                     g_vendor_menu_state.ammo_hud = -1;
                     if (ROW.is_ammo == 1) level_forward_pair(ROW.item, 0xE4E1C0);
                     else if (g_vendor_menu_state.selected > g_vendor_menu_state.row_count - 1) g_vendor_menu_state.selected = g_vendor_menu_state.row_count - 1;

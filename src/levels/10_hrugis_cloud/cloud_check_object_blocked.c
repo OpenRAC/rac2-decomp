@@ -54,9 +54,9 @@ void cloud_body_update(Moby *object)
         object->position[3] = 0;
         object->scale = object->pclass->scale * 4.0f;
         state->shadow = CreateMoby(0x11CD /* moby class 4557 */);
-        state->shadow[0x30] = 0xFF;
-        *(u16 *)((state->shadow) + 0x32) = 0x1FF;
-        *(f32 *)((state->shadow) + 0x2C) =
+        ((u8 *)state->shadow)[0x30] = 0xFF;
+        state->shadow->draw_dist = 0x1FF;
+        state->shadow->scale =
             ((Moby *)state->shadow)->pclass->scale * 4.0f;
         if (state->unk_00 != 0) {
             object->position[2] += 6.0f;
@@ -69,9 +69,9 @@ void cloud_body_update(Moby *object)
             object->rot[2] = FastAddRotations(object->rot[2], 0.004908739f);
         else
             object->rot[2] = fast_subtract_rotations(object->rot[2], 0.004908739f);
-        *(f32 *)((state->shadow) + 0xF0) = object->rot[0];
-        *(f32 *)((state->shadow) + 0xF8) = object->rot[2];
-        qcopy(state->shadow + 0x10, object->position);
+        state->shadow->rot[0] = object->rot[0];
+        state->shadow->rot[2] = object->rot[2];
+        qcopy(state->shadow->position, object->position);
         break;
     }
 }

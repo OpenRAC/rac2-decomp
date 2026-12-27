@@ -8,6 +8,7 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "game/camera.h"
 
 /* cam_play_effect_on_target is defined in its dedicated source unit. */
 
@@ -40,7 +41,6 @@ char *directed_shot_create(char *pos, char *dir, float *damage) {
     return obj;
 }
 
-
 extern float g_camera_eye_l23[];
 
 /* builds two vectors from the sources, rotates one by the measured angle and writes the result */
@@ -72,7 +72,6 @@ void math_compute_curve_control_point(Moby *obj, float *dst, VecQuad *src1, VecQ
     FastVecScale((float *)&loc[5], (float *)&loc[4], offset);
     FastVecAdd(dst, (float *)loc, (float *)&loc[5]);
 }
-
 
 /* Per-frame update of the boss part object: runs its main update, then counts a frame. */
 /* rac1-decomp src/core/kernel/exit.c: Exit() */
@@ -117,8 +116,6 @@ void counter_effect_count_frame(u8 *moby) {
 }
 
 extern void cam_swingshot_update(void);
-
-extern void cam_aim_at_hero(s32);
 
 /* prepares the shared object then hands it to the shared starter */
 /* Prepares the shared object and then starts it with the given value. */

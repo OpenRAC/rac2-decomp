@@ -29,7 +29,6 @@ extern void moby_update_ground_check(struct Moby *moby);
 
 /* The actor object: position, stage and flags at fixed offsets, its state block behind `state`. */
 
-
 /* State block of the main actor (offsets as the retail code reads them). */
 typedef struct {
     u8 pad00[0x28];
@@ -90,8 +89,8 @@ extern void moby_queue_hit(void *, void *, int, float, float *, float *);
 extern Moby *g_nearby_mobys_l11[];
 
 extern int coll_sweep_from_object(void *a0, void *a1, float f12, int a2, float f13, float f14, int a3, int t0, int t1);
-extern void gfx_l11_draw_beam_strips();
-extern void gfx_l11_draw_billboard_flare();
+extern void gfx_draw_beam_strips_l11();
+extern void gfx_draw_billboard_flare_l11();
 extern void joba_effect_spawn_quad();
 
 extern void MobyAnimAdvance(void *a0);
@@ -472,7 +471,6 @@ void joba_ring_effect_update(Moby *obj)
     }
 }
 
-extern void path_measure_segments(int, void *, void *, void *, void *, void *);
 extern char g_effect_path_origins_a[] __attribute__((sda));
 extern char g_effect_path_origins_b[] __attribute__((sda));
 extern char g_effect_path_origins_c[] __attribute__((sda));
@@ -521,8 +519,8 @@ extern char g_effect_path_total_g[] __attribute__((sda));
 extern char g_effect_path_total_h[] __attribute__((sda));
 extern char g_effect_path_total_i[] __attribute__((sda));
 extern char g_effect_path_total_j[] __attribute__((sda));
-extern char g_path_l11_segment_velocities[];
-extern char g_path_l11_segment_velocities_2[];
+extern char g_path_segment_velocities_l11[];
+extern char g_path_segment_velocities_2_l11[];
 
 /* Registers the ten groups of effect tables for this level with one shared helper. */
 void joba_register_effect_tables(void) {
@@ -533,8 +531,8 @@ void joba_register_effect_tables(void) {
         char *data = g_effect_path_velocities_d;
         path_measure_segments(2, g_effect_path_origins_d, data, g_effect_path_durations_d, g_effect_path_starts_d, g_effect_path_total_d);
     }
-    path_measure_segments(6, g_effect_path_origins_e, g_path_l11_segment_velocities, g_effect_path_durations_e, g_effect_path_starts_e, g_effect_path_total_e);
-    path_measure_segments(8, g_effect_path_origins_f, g_path_l11_segment_velocities_2, g_effect_path_durations_f, g_effect_path_starts_f, g_effect_path_total_f);
+    path_measure_segments(6, g_effect_path_origins_e, g_path_segment_velocities_l11, g_effect_path_durations_e, g_effect_path_starts_e, g_effect_path_total_e);
+    path_measure_segments(8, g_effect_path_origins_f, g_path_segment_velocities_2_l11, g_effect_path_durations_f, g_effect_path_starts_f, g_effect_path_total_f);
     path_measure_segments(2, g_effect_path_origins_g, g_effect_path_velocities_e, g_effect_path_durations_g, g_effect_path_starts_g, g_effect_path_total_g);
     path_measure_segments(4, g_effect_path_origins_h, g_effect_path_velocities_f, g_effect_path_durations_h, g_effect_path_starts_h, g_effect_path_total_h);
     path_measure_segments(4, g_effect_path_origins_i, g_effect_path_velocities_g, g_effect_path_durations_i, g_effect_path_starts_i, g_effect_path_total_i);
@@ -542,7 +540,7 @@ void joba_register_effect_tables(void) {
 }
 
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
-void vec_l11_scale_four_2(char *vectors, float scale)
+void vec_scale_four_2_l11(char *vectors, float scale)
 {
     FastVecScale(vectors, vectors, scale);
     FastVecScale(vectors + 16, vectors + 16, scale);
@@ -563,8 +561,8 @@ void joba_effect_update_particles(char *moby)
 {
     int i;
 
-    gfx_l11_draw_beam_strips(moby);
-    gfx_l11_draw_billboard_flare(moby);
+    gfx_draw_beam_strips_l11(moby);
+    gfx_draw_billboard_flare_l11(moby);
     for (i = 4; i >= 0; i--)
         joba_effect_spawn_quad(moby);
 }

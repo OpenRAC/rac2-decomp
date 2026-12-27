@@ -50,7 +50,7 @@ void FireAlternatingMuzzleShot(Moby *self) {
     FastVecAdd(far, far, g_camera_l16.pos);
     self->collision = 0;
     if (coll_process_hit(aim, g_turret_aim_params[3], 0, g_hero.moby, 0) && (char *)g_collision_hit_l16.moby)
-        FastVecSub(velocity, (char *)g_collision_hit_l16.moby + 0x10, muzzle);
+        FastVecSub(velocity, g_collision_hit_l16.moby->position, muzzle);
     else if (CollLine(near, far, 0, g_hero.moby, 0))
         FastVecSub(velocity, g_collision_hit_l16.point.i, muzzle);
     else

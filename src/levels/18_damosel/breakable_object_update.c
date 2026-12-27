@@ -8,19 +8,17 @@
 #include "game/particles.h"
 #include "structs/impact.h"
 
-
 extern float g_breakable_corner_table[16] __attribute__((sda));
 extern int g_breakable_piece_lifetime __attribute__((sda));
 extern float g_breakable_piece_spread_range[2] __attribute__((sda));
 extern float g_breakable_piece_speed_range[2] __attribute__((sda));
 extern float g_breakable_piece_offset[4] __attribute__((sda));
 
-extern void vec_local_to_world(void *, void *, float, float, float);
 extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Updates a breakable object (moby class 4484): it sets up its glow, waits to be hit, then releases a burst and an explosion and disappears. */
-void breakable_l18_object_update(Moby *obj) {
+void breakable_object_update_l18(Moby *obj) {
     float offset[4] __attribute__((aligned(16)));
     float pos_a[4] __attribute__((aligned(16)));
     float pos_b[4] __attribute__((aligned(16)));

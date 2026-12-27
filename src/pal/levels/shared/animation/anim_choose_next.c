@@ -13,27 +13,27 @@
 
 extern MusicStreamStateData g_music_stream_state;
 extern int g_anim_choose_next_disabled __attribute__((sda));
-extern int g_frame_l22_counter;
+extern int g_frame_counter_l22;
 extern void anim_start_free_slot_in_range_pal(void *,int,int), anim_start_slot_pal(void *,int);
 
 /* Chooses which animation the object should play next, based on its health, the player's state and a few level flags. (PAL: 50 Hz timings) */
 void anim_choose_next_pal(Moby *obj) {
-    SpaceShipVars *vars = obj->pvars;
-    float ratio = vars->info.health / vars->info.max_health;
-    float time = g_hero.vehicle_hud_time * PER_SEC_SQ(3);
+    SpaceShipVars *ctl = obj->pvars;
+    float health_ratio = ctl->info.health / ctl->info.max_health;
+    float seconds = g_hero.vehicle_hud_time * PER_SEC_SQ(3);
     if (g_anim_choose_next_disabled) return;
-    if (g_frame_l22_counter && !(vars->unk_4E0 & 0x1000000)) {
-        vars->unk_4E0 |= 0x1000000;
+    if (g_frame_counter_l22 && !(ctl->unk_4E0 & 0x1000000)) {
+        ctl->unk_4E0 |= 0x1000000;
         anim_start_free_slot_in_range_pal(obj,0,2);
     }
-    if (vars->has_new_goal && !(vars->unk_4E0 & 0x800000))
+    if (ctl->has_new_goal && !(ctl->unk_4E0 & 0x800000))
         anim_start_slot_pal(obj,23);
     if (g_hero.vehicle_hud_time == 0)
         anim_start_free_slot_in_range_pal(obj,20,22);
-    if (ratio < 0.25f && !(vars->unk_4E0 & 0x80))
+    if (health_ratio < 0.25f && !(ctl->unk_4E0 & 0x80))
         anim_start_slot_pal(obj,7);
-    if (ratio > 0.02f && time > 0.04f) {
-        if (fast_dec_word_timer(&vars->unk_4E4) && obj->in_view &&
+    if (health_ratio > 0.02f && seconds > 0.04f) {
+        if (fast_dec_word_timer(&ctl->unk_4E4) && obj->in_view &&
             vec_dist_squared(obj->position, g_hero.motion.pos) < 1600.0f)
             anim_start_free_slot_in_range_pal(obj,3,6);
         if (g_hero.state.control_mode == HERO_MODE_HURT &&

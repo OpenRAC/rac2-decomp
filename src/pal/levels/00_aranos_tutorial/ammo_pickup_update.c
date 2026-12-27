@@ -14,6 +14,7 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/weapons.h"
 typedef float VecE[4] __attribute__((aligned(16)));
 extern CollisionHit g_collision_hit;
 typedef struct {
@@ -24,37 +25,36 @@ extern s32 g_item_ammo_counts[];
 extern s32 g_level_frame_count[] __attribute__((sda));
 extern s32 g_ammo_pickup_time[] __attribute__((sda));
 extern s32 g_ammo_pickup_time_gp SDATA(D_001B24A8);
-extern u32 weapon_add_ammo(s32, s32);
 extern void value_forward_three_args_pal(s32, s32, s32);
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo (PAL). */
-void ammo_pickup_update_pal(Moby *moby)
+void ammo_pickup_update_pal(Moby *object)
 {
     VecE start, next;
     f32 alpha;
-    AmmoPickupVars *vars = moby->pvars;
+    AmmoPickupVars *vars = object->pvars;
     fast_dec_word_timer(&vars->timer);
-    if (moby->state == 1 || moby->state == 4 || moby->state == 3) {
+    if (object->state == 1 || object->state == 4 || object->state == 3) {
         if (FastVecLength(vars->velocity) != 0.0f) {
-            qcopy(start, moby->position);
+            qcopy(start, object->position);
             start[2] += 0.5f;
             if (coll_test_point(start,2,0,0.4f)) {
-                qcopy(moby->position,g_collision_hit.pushed.f);
-                moby->position[2] -= 0.5f;
+                qcopy(object->position,g_collision_hit.pushed.f);
+                object->position[2] -= 0.5f;
             }
         }
         vars->velocity[2] -= 0.00196f;
-        FastVecAdd(next,moby->position,vars->velocity);
+        FastVecAdd(next,object->position,vars->velocity);
         vars->velocity[2] -= 0.00196f;
-        qcopy(start,moby->position);
+        qcopy(start,object->position);
         start[2] += 0.1f;
         if (CollLine(start,next,2,0,0)) {
             vec_clear_128(vars->velocity);
-            qcopy(moby->position,g_collision_hit.point.f);
-        } else qcopy(moby->position,next);
+            qcopy(object->position,g_collision_hit.point.f);
+        } else qcopy(object->position,next);
     }
-    switch (moby->state) {
+    switch (object->state) {
     case 0:
-        moby->state=1;
+        object->state=1;
         break;
     case 1: {
         AmmoDef *entry, *defs;
@@ -62,14 +62,14 @@ void ammo_pickup_update_pal(Moby *moby)
         s32 *counts;
         s32 eligible, old, current, difference, item, sound_item, sound;
         s32 elapsed;
-        alpha = (f32)moby->alpha;
+        alpha = (f32)object->alpha;
         ApproachValue(&alpha,128.0f,5.0f);
-        moby->alpha = FloatToInt(alpha);
+        object->alpha = FloatToInt(alpha);
         if (vars->timer>0) break;
         if (FastVecLength(vars->velocity) != 0.0f) break;
         eligible=1;
-        if (math_fabs(moby->position[2]-g_hero.motion.pos[2]) > g_hero.reach_height) eligible=0;
-        else if (vec_distance_xy(moby->position,g_hero.motion.pos)>g_hero.reach_distance) eligible=0;
+        if (math_fabs(object->position[2]-g_hero.motion.pos[2]) > g_hero.reach_height) eligible=0;
+        else if (vec_distance_xy(object->position,g_hero.motion.pos)>g_hero.reach_distance) eligible=0;
         item=vars->sound_item;
         mapping=g_item_slot_to_record;
         counts=g_item_ammo_counts;
@@ -77,7 +77,7 @@ void ammo_pickup_update_pal(Moby *moby)
         entry=&defs[mapping[item]];
         old=counts[item];
         if (old >= entry->max_ammo) eligible=0;
-        if (moby->position[2]<vars->ground_z-2.0f) eligible=1;
+        if (object->position[2]<vars->ground_z-2.0f) eligible=1;
         if (!g_hero.health.hp) eligible=0;
         if (eligible) {
             weapon_add_ammo(item,vars->unk_00);
@@ -89,54 +89,54 @@ void ammo_pickup_update_pal(Moby *moby)
                 else sound=defs[mapping[sound_item]].sound_multiple;
                 value_forward_three_args_pal(sound,difference,-1);
             }
-            moby->state=2;
-            moby->scale*=1.24f;
+            object->state=2;
+            object->scale*=1.24f;
             vec_clear_128(vars->velocity);
             elapsed=g_level_frame_count[0]-g_ammo_pickup_time[0];
             vars->fall_speed=PAL_SPEED(PER_SEC(8));
             if (subtract_integer_with_clamp(elapsed)>=9) {
-                snd_play_from_class_bank(0,0,moby,0xD5);
+                snd_play_from_class_bank(0,0,object,0xD5);
                 /* Last pickup-sound frame. */
                 g_ammo_pickup_time_gp=g_level_frame_count[0];
             }
         } else {
-            if (moby->alpha<255) moby->alpha++;
-            if (moby_bounds_distance(moby,g_hero.moby)<=-0.2f) {
-                moby->state=3;
+            if (object->alpha<255) object->alpha++;
+            if (moby_bounds_distance(object,g_hero.moby)<=-0.2f) {
+                object->state=3;
                 vars->delay=50;
             }
         }
         break;
     }
     case 2: {
-        f32 speed, ease;
+        f32 speed, factor;
         ApproachValue(&vars->fall_speed,0.0f,0.0096f);
-        moby->position[2]+=vars->fall_speed;
+        object->position[2]+=vars->fall_speed;
         speed=FastVecLength(vars->velocity);
         ApproachValue(&speed,PAL_SPEED(PER_SEC(64)),PAL_ACCEL(0.006666667f));
-        FastVecSub(vars->velocity,g_hero.motion.body_center,moby->position);
-        if (moby->scale==0.0f || FastVecLength(vars->velocity)<speed) { DeleteMoby(moby); break; }
+        FastVecSub(vars->velocity,g_hero.motion.body_center,object->position);
+        if (object->scale==0.0f || FastVecLength(vars->velocity)<speed) { DeleteMoby(object); break; }
         vec_scale_to_length(vars->velocity,vars->velocity,speed);
-        FastVecAdd(moby->position,moby->position,vars->velocity);
-        ease=fast_vec_dist(moby->position,g_hero.motion.body_center)/(speed*25.0f+0.01f);
-        if (ease>1.0f) ease=1.0f;
-        else if (ease<0.3f) ease=0.3f;
-        ApproachValue(&moby->scale,moby->pclass->scale*ease,moby->pclass->scale*0.1f);
+        FastVecAdd(object->position,object->position,vars->velocity);
+        factor=fast_vec_dist(object->position,g_hero.motion.body_center)/(speed*25.0f+0.01f);
+        if (factor>1.0f) factor=1.0f;
+        else if (factor<0.3f) factor=0.3f;
+        ApproachValue(&object->scale,object->pclass->scale*factor,object->pclass->scale*0.1f);
         break;
     }
     case 3: {
-        f32 ease;
+        f32 factor;
         s32 item, phase, pulse;
         AmmoDef *entry, *defs;
         u8 *mapping;
         s32 *counts;
         phase = g_level_frame_count[0]%60;
-        alpha=(f32)moby->alpha;
-        ease=FastCos((f32)phase*0.104719676f-3.14159f);
-        pulse=FloatToInt(ease*5.0f+5.0f)+10;
+        alpha=(f32)object->alpha;
+        factor=FastCos((f32)phase*0.104719676f-3.14159f);
+        pulse=FloatToInt(factor*5.0f+5.0f)+10;
         ApproachValue(&alpha,(f32)pulse,5.0f);
-        moby->alpha=FloatToInt(alpha);
-        if (!(moby_bounds_distance(moby,g_hero.moby)>=0.0f)) {
+        object->alpha=FloatToInt(alpha);
+        if (!(moby_bounds_distance(object,g_hero.moby)>=0.0f)) {
             item=vars->sound_item;
             mapping=g_item_slot_to_record;
             counts=g_item_ammo_counts;
@@ -144,17 +144,17 @@ void ammo_pickup_update_pal(Moby *moby)
             entry=&defs[mapping[item]];
             if (counts[item]>=entry->max_ammo) break;
         }
-        moby->state=1;
+        object->state=1;
         break;
     }
     case 4: {
         MobyClass *entry;
-        entry=moby->pclass;
-        moby->scale+=(entry->scale-moby->scale)*PAL_SPEED(0.03f);
-        if ((entry->scale-moby->scale)/ entry->scale<0.01f) {
-            moby->scale=entry->scale;
-            moby->state=1;
-            moby->collision=(s32)entry->collision;
+        entry=object->pclass;
+        object->scale+=(entry->scale-object->scale)*PAL_SPEED(0.03f);
+        if ((entry->scale-object->scale)/ entry->scale<0.01f) {
+            object->scale=entry->scale;
+            object->state=1;
+            object->collision=(s32)entry->collision;
         }
         break;
     }

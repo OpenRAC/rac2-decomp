@@ -20,74 +20,73 @@ typedef struct {
     s32 f70;
     s32 f74;
     s32 f78;
-} Vars;
+} SheepObjectVars;
 
 typedef struct {
     u8 pad00[0xE];
     u8 mode;
     u8 pad0F[0x17 - 0xF];
     u8 f17;
-} Link;
+} SheepObjectLink;
 
 extern s32 g_hollow_world_alt[] __attribute__((sda));
 extern s32 g_spherical_world_alt[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
 
-extern void sheep_add_to_active_list(void *);
 
 /* sheep_spawn_from_object_us2, the USA v2.00 copy of sheep_spawn_from_object: the same C, where the flags test reads source and a link already in mode 2 also takes the mode-2 arm. */
 /* Spawns moby 0xE7D at source's position: random scale, orientation copied from source's matrix or randomised, then starts it in state 4. */
-Moby *sheep_spawn_from_object_us2(Moby *source) {
+Moby *sheep_spawn_from_object_us2(Moby *self) {
     f32 mtx[16] __attribute__((aligned(16)));
-    Moby *sheep;
-    Vars *vars;
+    Moby *m;
+    SheepObjectVars *vars;
     TargetInfo *link;
-    WeaponRow *weapon;
+    WeaponRow *w;
     f32 rate;
 
-    sheep = CreateMoby(MOBY_CLASS_SHEEP);
-    if (sheep != 0) {
-        sheep->update_dist = 0x7F;
-        sheep->draw_dist = 0x7F;
-        sheep->in_view = 1;
-        vars = sheep->pvars;
-        sheep->anim_speed = math_random_float_range(0.85f, 1.15f);
-        qcopy(sheep->position, source->position);
+    m = CreateMoby(MOBY_CLASS_SHEEP);
+    if (m != 0) {
+        m->update_dist = 0x7F;
+        m->draw_dist = 0x7F;
+        m->in_view = 1;
+        vars = m->pvars;
+        m->anim_speed = math_random_float_range(0.85f, 1.15f);
+        qcopy(m->position, self->position);
         if (g_hollow_world_alt[0] != 0 || g_spherical_world_alt[0] != 0) {
-            copy_matrix_rotation(mtx, ((float *)source->rot_rows[0]));
-            mat_get_euler_angles(mtx, sheep->rot);
+            copy_matrix_rotation(mtx, ((float *)self->rot_rows[0]));
+            mat_get_euler_angles(mtx, m->rot);
         } else {
-            vec_clear_128(sheep->rot);
-            sheep->rot[2] = math_random_angle();
+            vec_clear_128(m->rot);
+            m->rot[2] = math_random_angle();
         }
-        sheep->state = 0;
+        m->state = 0;
         vars->f56 = 0;
         vars->delay = math_random_int_range(0x78, 0x12C);
         vars->f70 = 600;
         vars->f74 = 30;
         vars->f5C = 0;
         vars->f78 = 0;
-        sheep->state = 4;
-        sheep_add_to_active_list(sheep);
-        sheep->collision = ((MobyClass *)sheep->pclass)->collision;
-        weapon = (WeaponRow *)&g_weapon_table_l00[g_sheepinator_weapon_index[0]].is_weapon;
+        m->state = 4;
+        sheep_add_to_active_list(m);
+        m->collision = ((MobyClass *)m->pclass)->collision;
+        w = (WeaponRow *)&g_weapon_table_l00[g_sheepinator_weapon_index[0]].is_weapon;
         rate = 1.0f;
-        if (weapon->level != 0) {
+        if (w->level != 0) {
             rate = 4.0f;
         }
         vars->rate = rate;
         vars->f60 = -1;
-        link = moby_get_target_info(source);
+        link = moby_get_target_info(self);
         link->hit_kind = 0x10;
-        if (source->flags & 0x1000) {
-            SetDeathBits(source, 0, 3);
+        if (self->flags & 0x1000) {
+            SetDeathBits(self, 0, 3);
         }
-        if (((Link *)link != 0 && link->morph == 1) || link->morph == 2) {
+        if (((SheepObjectLink *)link != 0 && link->morph == 1) || link->morph == 2) {
             link->morph = 2;
         } else {
-            DeleteMoby(source);
+            DeleteMoby(self);
         }
-        refresh_moby_spatial_bounds(sheep);
+        refresh_moby_spatial_bounds(m);
     }
-    return sheep;
+    return m;
 }

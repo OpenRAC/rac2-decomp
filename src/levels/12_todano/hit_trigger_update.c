@@ -28,7 +28,7 @@ void hit_trigger_update(Moby *moby) {
     case 2:
         part_explode_object_into_pieces(moby, &g_hit_trigger_param_c, &g_hit_trigger_param_b, &g_hit_trigger_param_a, 0xFFFF, 0, g_hit_trigger_value, 0,
                     0xFFFF, 0xFF, 0);
-        moby_l00_spawn_child(moby, 0x1308, 0);
+        moby_spawn_child_l00(moby, 0x1308, 0);
         DeleteMoby(moby);
         break;
     }

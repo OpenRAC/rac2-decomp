@@ -18,7 +18,7 @@ int menu_plain_list_draw(MenuList *object)
     short *row;
     int height, texture = 1, lineHeight, spacing, top;
     int count, index, selected, enabled, text;
-    int active = *(char **)((char *)g_menu_system.current + 0xE8) == object;
+    int active = g_menu_system.current->focus == object;
     char *font = g_font_glyphs_small;
     unsigned long textureWord;
     int colour;

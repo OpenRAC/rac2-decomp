@@ -28,12 +28,12 @@ extern int g_level_frame_count_l10;
 extern Cuboid *g_cuboids_l10;
 extern RequestQueue g_request_queue_l10;
 extern short **g_zone_trigger_lists[];
-extern char g_str_l10_zone_trigger_debug[];
+extern char g_str_zone_trigger_debug_l10[];
 
 
 /* Update of a trigger moby that waits for the player to step into it. It then checks the
    conditions, plays the short sequence and gives the player the item, then removes itself. */
-void trigger_l10_zone_update(Moby *moby)
+void trigger_zone_update_l10(Moby *moby)
 {
     ItemTriggerVars *vars = moby->pvars;
     int notify, i, missing, fail;
@@ -78,7 +78,7 @@ void trigger_l10_zone_update(Moby *moby)
                         continue;
                 }
                 if (req_push_queue(&g_request_queue_l10, e) == 0 && i == 0) {
-                    STUB_printf(g_str_l10_zone_trigger_debug, moby->oclass, moby->uid, g_current_map_index, vars->request_list, e);
+                    STUB_printf(g_str_zone_trigger_debug_l10, moby->oclass, moby->uid, g_current_map_index, vars->request_list, e);
                     return;
                 }
                 fail = 0;

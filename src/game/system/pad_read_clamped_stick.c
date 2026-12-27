@@ -37,8 +37,8 @@ void pad_read_clamped_stick(Moby *moby) {
 
     vars = moby->pvars;
     hero_data = &g_hero;
-    vars->stick_x = -(*(f32 *)((char *)hero_data + 0x1FB0));
-    vars->stick_y = -(*(f32 *)((char *)hero_data + 0x1FB4));
+    vars->stick_x = -(hero_data->stick_x);
+    vars->stick_y = -(hero_data->stick_y);
     if (vars->stick_x > 1.0f) {
         vars->stick_x = 1.0f;
     } else if (vars->stick_x < -1.0f) {

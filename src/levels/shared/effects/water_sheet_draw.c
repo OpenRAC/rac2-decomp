@@ -33,7 +33,7 @@ typedef struct {
     float far_distance;
     float f2C;
     int pad30, pad34, f38;
-} Data;
+} WaterSheetData;
 
 extern int g_current_map_index MACRO_ADDR;
 extern ViewParams g_view_params_l09;
@@ -59,7 +59,7 @@ void water_sheet_draw(Moby *moby) {
     Vec4f left_edge;
     Vec4f right_edge;
     WorldQuad quad;
-    Data *vars = (Data *)moby->pvars;
+    WaterSheetData *vars = (WaterSheetData *)moby->pvars;
     float saved_fog_228 = g_view_params_l09.fog_near_value;
     float saved_fog_22c = g_view_params_l09.fog_far_value;
     int i;

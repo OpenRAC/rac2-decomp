@@ -1,7 +1,8 @@
 #include "common.h"
+#include "game/gameplay.h"
 #include "globals/cam_override_slots.h"
 
-/* The first pad's state (ref_L00_002D6FD8_03 is g_pad_state in every program) as far as the
+/* The first pad's state (g_actuator_pad_motors is g_pad_state in every program) as far as the
  * vibration goes: the two motor bytes the pad's actuator command is built from. */
 typedef struct {
     unsigned char prefix[0x188];
@@ -18,7 +19,6 @@ extern int g_actuator_small_motor_sum;
 extern PadMotors g_actuator_pad_motors;
 
 /* LevelActuatorCalcPower. */
-extern int ref_L00_002D6FD8_02(int words[2]);
 
 /* Mixes the vibration's wave channels (LevelActuatorCalcPower) and, with vibration on, sets the
  * pad's motors: the large one to its mixed value, the small one (only on or off) on each time its
@@ -26,7 +26,7 @@ extern int ref_L00_002D6FD8_02(int words[2]);
 void actuator_update(void)
 {
     int words[4];
-    ref_L00_002D6FD8_02(words);
+    LevelActuatorCalcPower(words);
     if (g_actuator_vibration_options[2] != 0) {
         g_actuator_small_motor_sum += words[0];
         if (g_actuator_small_motor_sum >= 256) {
@@ -44,13 +44,13 @@ void actuator_update(void)
 
 /* Clears one byte of each of the 32 64-byte records that end at the level pool root plus
    0x7DD, walking down one record at a time; the stored -1 is the function's return value. */
-extern unsigned char g_cam_l00_override_slots[];
+extern unsigned char g_cam_override_slots_l00[];
 extern int g_cam_override_selected_slot;
 
 /* Switches off all 32 camera override slots and marks that none is selected. */
 int cam_clear_override_slots(void)
 {
-    unsigned char *slot = g_cam_l00_override_slots;
+    unsigned char *slot = g_cam_override_slots_l00;
     int i;
     int no_selection = -1;
 
@@ -63,12 +63,12 @@ int cam_clear_override_slots(void)
     return no_selection;
 }
 
-extern CamOverrideSlots g_cam_l16_override_slots[];
+extern CamOverrideSlots g_cam_override_slots_l16[];
 
 /* Finds a free camera override slot, fills it with starting values and returns it, or returns 0 if all are used. */
 CamOverrideSlots *cam_alloc_override_slot(int kind)
 {
-    CamOverrideSlots *slot = g_cam_l16_override_slots;
+    CamOverrideSlots *slot = g_cam_override_slots_l16;
     int i;
 
     for (i = 0; i < 32; i++) {

@@ -4,6 +4,13 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "structs/particle.h"
+
+typedef struct {
+    f32 velocity[4];
+    s32 alpha; /* fades in up to this; counts down while it fades out */
+    s32 has_timer; /* 0: it sways, and Particle.timer is the period, a power of 2 */
+} FadingSpin;
 
 extern CameraSystem g_camera;
 extern int g_particle_spin_counter[] __attribute__((sda));
@@ -13,40 +20,45 @@ extern char g_particle_spin_vector[] __attribute__((sda));
 
 /* Spinning particle that fades out below the water level and otherwise fades in, then drifts
    and sways. */
-void part_update_fading_spin_pal(char *obj)
+void part_update_fading_spin_pal(Particle *particle)
 {
-    float v[4];
-    char *p = obj + 0x20;
-    char *q;
-    int n;
-    int top;
+    float sway_step[4];
+    FadingSpin *data = (FadingSpin *)particle->data;
+    float *position;
+    int alpha;
+    int color;
 
-    if (*(float *)(obj + 0x18) - g_camera.pos[2] < -7.0f ||
-        (*(int *)(p + 0x14) != 0 && FastDecTimer(obj + 0xA) != 0)) {
-        n = *(int *)(p + 0x10) - 1;
-        *(int *)(p + 0x10) = n;
-        if (n <= 0) {
-            part_kill(obj);
+    if ((particle->position[2] - g_camera.pos[2] < -7.0f)
+        || ((data->has_timer != 0) && FastDecTimer(&particle->timer))) {
+        alpha = data->alpha - 1;
+        data->alpha = alpha;
+        if (alpha <= 0) {
+            part_kill(particle);
             D_001B1DD4_sda = g_particle_spin_counter[0] - 1;
             return;
         }
-        *(int *)(obj + 4) = (*(int *)(obj + 4) & 0xFFFFFF) + (n << 24);
+        particle->color = (particle->color & PARTICLE_RGB) + (alpha << 24);
     } else {
-        top = *(int *)(obj + 4);
-        if ((top >> 24) < *(int *)(p + 0x10))
-            *(int *)(obj + 4) = top + 0x1000000;
+        color = particle->color;
+        if ((color >> 24) < data->alpha) {
+            particle->color = color + (1 << 24);
+        }
     }
-    if (((int)obj & 0x80) == 0)
-        *(unsigned char *)(obj + 8) += 2;
-    else
-        *(unsigned char *)(obj + 8) -= 2;
-    q = obj + 0x10;
-    FastVecAdd(q, q, p);
-    FastVecAdd(q, q, g_particle_spin_vector);
-    if (*(int *)(p + 0x14) == 0) {
-        short h = *(short *)(obj + 0xA);
-        float f = FastSin((float)(g_level_frame_count[0] & (h - 1)) / (float)h * 6.2831855f);
-        FastVecScale(v, g_camera.matrix[1], f * PAL_SPEED(PER_SEC(1)));
-        FastVecAdd(q, v, q);
+    /* Every other pair of particles in memory turns the other way. */
+    if (((int)particle & 0x80) == 0) {
+        particle->spin += 2;
+    } else {
+        particle->spin -= 2;
+    }
+    position = particle->position;
+    FastVecAdd(position, position, data->velocity);
+    FastVecAdd(position, position, g_particle_spin_vector);
+    if (data->has_timer == 0) {
+        s16 period = particle->timer;
+        float sway = FastSin((float)(g_level_frame_count[0] & (period - 1)) / (float)period
+                                            * 6.2831855f /* 360 degrees */);
+
+        FastVecScale(sway_step, g_camera.matrix[1], sway * PAL_SPEED(PER_SEC(1)));
+        FastVecAdd(position, sway_step, position);
     }
 }

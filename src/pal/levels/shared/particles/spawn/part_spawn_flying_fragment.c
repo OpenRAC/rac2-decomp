@@ -12,52 +12,52 @@
 char *part_spawn_flying_fragment_pal(Moby *source, int kind, VecQuad *position, void *rotation,
                       int lifetime, int flags, VecQuad *velocity, VecQuad *spin,
                       VecQuad *bounds, float speed) {
-    Vec4 temporary;
-    Moby *object = (unsigned char *)CreateMoby(kind);
-    char *state;
+    Vec4 value;
+    Moby *moby = (unsigned char *)CreateMoby(kind);
+    char *vars;
     float scale, angle, radial;
-    if (object) {
+    if (moby) {
     scale = source->scale / source->pclass->scale;
-    object->scale = object->pclass->scale * scale;
-    object->in_view = 1;
-    object->flags |= 0x100;
-    state = object->pvars;
-    object->light = (long long)source->light;
-    object->state = 1;
-    qcopy(object->position, position);
-    euler_rotation_basis(object->rot_rows, rotation);
-    object->update_dist = 0xFF;
-    object->draw_dist = 0x80;
-    object->collision = 0;
-    if (!lifetime) *(int *)(state + 0x30) = FloatToInt(((math_random_float_range(60.0f, 120.0f)) * 5.0f + 2.0f) * 0.16666667f);
-    else *(int *)(state + 0x30) = lifetime;
-    *(int *)(state + 0x34) = flags;
-    if (*(float *)(state + 0x38) == 0.0f)
-        *(float *)(state + 0x38) = math_random_float_range(10.0f, 15.0f) * 0.00040000002f;
-    else *(float *)(state + 0x38) = speed;
+    moby->scale = moby->pclass->scale * scale;
+    moby->in_view = 1;
+    moby->flags |= 0x100;
+    vars = moby->pvars;
+    moby->light = (long long)source->light;
+    moby->state = 1;
+    qcopy(moby->position, position);
+    euler_rotation_basis(moby->rot_rows, rotation);
+    moby->update_dist = 0xFF;
+    moby->draw_dist = 0x80;
+    moby->collision = 0;
+    if (!lifetime) *(int *)(vars + 0x30) = FloatToInt(((math_random_float_range(60.0f, 120.0f)) * 5.0f + 2.0f) * 0.16666667f);
+    else *(int *)(vars + 0x30) = lifetime;
+    *(int *)(vars + 0x34) = flags;
+    if (*(float *)(vars + 0x38) == 0.0f)
+        *(float *)(vars + 0x38) = math_random_float_range(10.0f, 15.0f) * 0.00040000002f;
+    else *(float *)(vars + 0x38) = speed;
     if (FastVecLength(velocity) == 0.0f) {
         angle = math_random_angle();
         radial = math_random_float_range(2.0f, 4.0f) * (0.020000001f);
-        temporary.f[0] = FastCos(angle) * radial;
-        temporary.f[1] = FastSin(angle) * radial;
-        temporary.f[2] = 0.0f;
-        temporary.f[2] = math_random_float_range(5.0f, 8.0f) * (0.020000001f);
-        qcopy(state, &temporary);
-    } else qcopy(state, velocity);
+        value.f[0] = FastCos(angle) * radial;
+        value.f[1] = FastSin(angle) * radial;
+        value.f[2] = 0.0f;
+        value.f[2] = math_random_float_range(5.0f, 8.0f) * (0.020000001f);
+        qcopy(vars, &value);
+    } else qcopy(vars, velocity);
     if (FastVecLength(spin) == 0.0f) {
-        vec_random_direction(&temporary, PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(0.10471977f));
-        qcopy(state + 0x10, &temporary);
-    } else qcopy(state + 0x10, spin);
+        vec_random_direction(&value, PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(0.10471977f));
+        qcopy(vars + 0x10, &value);
+    } else qcopy(vars + 0x10, spin);
     if (FastVecLength(bounds) == 0.0f && ((float *)bounds)[3] == 0.0f) {
-        qcopy(&temporary, object->pclass->bsphere);
+        qcopy(&value, moby->pclass->bsphere);
         {
-            float boundsScale = object->scale * 0.0009765625f;
-            FastVecScale(&temporary, &temporary, boundsScale);
-            temporary.f[3] *= boundsScale;
+            float bsphere_scale = moby->scale * 0.0009765625f;
+            FastVecScale(&value, &value, bsphere_scale);
+            value.f[3] *= bsphere_scale;
         }
-        qcopy(state + 0x20, &temporary);
-    } else qcopy(state + 0x20, bounds);
-    refresh_moby_spatial_bounds(object);
+        qcopy(vars + 0x20, &value);
+    } else qcopy(vars + 0x20, bounds);
+    refresh_moby_spatial_bounds(moby);
     }
-    return object;
+    return moby;
 }

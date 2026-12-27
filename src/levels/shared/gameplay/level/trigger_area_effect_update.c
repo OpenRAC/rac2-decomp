@@ -10,6 +10,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/animation.h"
+#include "game/vehicles.h"
 #include "globals/ref_l01003d427000.h"
 
 /* Own unit: retail's PRE leaves the `!active && d->state` arm's load in place,
@@ -36,11 +37,10 @@ typedef struct TriggerData {
 
 extern char g_hero_position[];
 extern RefL01003d427000 *g_cuboids_l01[] __attribute__((sda));
-extern RefL01003d427000 *ref_L01_003D4270_00 __attribute__((sda));
+extern RefL01003d427000 *g_cuboids __attribute__((sda));
 extern LevelPath *g_paths_l01[];
 extern CameraSystem g_camera_l01;
 
-extern int ship_get_docking_state(void);
 extern void SetCamera5Mode(int, int);
 
 /* Watches a trigger area: while the player is inside and its conditions hold, it creates an effect and can take over the camera. */
@@ -93,7 +93,7 @@ void trigger_area_effect_update(Moby *moby)
                 created->unk_034 = trigger->f40;
             if (trigger->anchor != -1) {
                 if (trigger->b49)
-                    *(VecQuad *)((u8 *)created + 0x20) = ref_L01_003D4270_00[trigger->anchor].pos;
+                    *(VecQuad *)((u8 *)created + 0x20) = g_cuboids[trigger->anchor].pos;
                 else {
                     FastVecSub(pos, &g_cuboids_l01[0][trigger->anchor].centre, g_hero_position);
                     *(VecQuad *)((u8 *)created + 0x20) = *(VecQuad *)pos;
@@ -132,7 +132,7 @@ void trigger_area_effect_update(Moby *moby)
         } else if (trigger->pool && trigger->anchor != -1) {
             pool = trigger->pool;
             if (trigger->b49)
-                pool->pos = ref_L01_003D4270_00[trigger->anchor].pos;
+                pool->pos = g_cuboids[trigger->anchor].pos;
             else {
                 FastVecSub(pos, &g_cuboids_l01[0][trigger->anchor].centre, g_hero_position);
                 pool->pos = *(VecQuad *)pos;
@@ -142,7 +142,7 @@ void trigger_area_effect_update(Moby *moby)
         if (trigger->pool) {
             pool = trigger->pool;
             if (!trigger->b47 && trigger->anchor != -1) {
-                qcopy(pos, &ref_L01_003D4270_00[trigger->anchor].centre);
+                qcopy(pos, &g_cuboids[trigger->anchor].centre);
                 pos[3] = 1;
                 if (fast_bsphere_check(pos, 255.0f) != -1) {
                     trigger->b47 = 1;

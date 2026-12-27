@@ -17,28 +17,24 @@ extern TargetInfo *moby_get_target_info(struct Moby *moby);
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "game/particles.h"
+#include "game/render.h"
 #include "enums/item_id.h"
 typedef float Vec4BF0[4] __attribute__((aligned(16)));
 extern WeaponRow g_weapon_table_l00[] __attribute__((nosda));
 extern CameraSystem g_camera_l00;
 extern char *g_blast_effect_records __attribute__((sda));
-extern char *g_blast_l00_pool;
-extern int *g_blast_l00_ripple_particles[] MACRO_ADDR;
+extern char *g_blast_pool_l00;
+extern int *g_blast_ripple_particles_l00[] MACRO_ADDR;
 extern float g_blast_uv_scroll_u __attribute__((sda));
 extern float g_blast_uv_scroll_v __attribute__((sda));
 extern char *D_L00_001B2B50_1 MACRO_ADDR;
 extern char *g_nearby_mobys_l00[];
-extern int mem_align_size_16(int);
 extern void part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
-extern void blast_init_effect_record(void *,int,void *,void *,float);
 extern void part_spawn_blast_sparks_pal(void *,void *);
 extern int coll_process_hit(void *,int,void *,int,float);
 extern void make_hit_descriptor(float,void *,void *,int,void *);
 extern int StartAttachedEffect_pal(void *,int,int);
-extern void blast_clear_state(void);
-extern void blast_update_effect_records(void *);
-extern void ref_L00_003E4BF0_00(void (*)(void *),void *);
-extern void mini_nuke_blast_draw(void *);
 typedef struct { char pad[0x10]; float phase; int timer; float rate; int alpha, unused, count, handle; } State4BF0;
 
 /* Updates the Mini-Nuke blast: it grows, hurts everything inside its radius, shakes the camera, then fades out and removes itself (PAL: 50 Hz timings). */
@@ -65,11 +61,11 @@ void mini_nuke_blast_update_pal(Moby *object)
         data->handle=AcquireEntitySlot(object,0,&allocation);
         mem=level_get_slot_body(object->oclass,data->handle);
         g_blast_effect_records=mem;
-        g_blast_l00_pool=(char *)mem_align_size_16((int)(mem+0x50));
-        g_blast_l00_ripple_particles[0]=(int *)mem_align_size_16((int)(g_blast_l00_pool+0xA000));
+        g_blast_pool_l00=(char *)mem_align_size_16((int)(mem+0x50));
+        g_blast_ripple_particles_l00[0]=(int *)mem_align_size_16((int)(g_blast_pool_l00+0xA000));
         i=0;
-        do { g_blast_l00_ripple_particles[0][i]=0; i++; } while(i<144);
-        { char *p = g_blast_l00_pool+319*128+124;
+        do { g_blast_ripple_particles_l00[0][i]=0; i++; } while(i<144);
+        { char *p = g_blast_pool_l00+319*128+124;
         for(i=319;i>=0;i--,p-=128) *(int *)p=0; }
         *(int *)(D_L00_001B2B50_1+0x30)=0;
         qcopy(center,object->position);
@@ -140,5 +136,5 @@ destroy:
     if(g_blast_uv_scroll_u < -8.0f) g_blast_uv_scroll_u+=8.0f;
     if(g_blast_uv_scroll_v < -8.0f) g_blast_uv_scroll_v+=8.0f;
     blast_update_effect_records(object);
-    ref_L00_003E4BF0_00(mini_nuke_blast_draw,object);
+    gfx_register_overlay_draw_callback(mini_nuke_blast_draw,object);
 }

@@ -5,7 +5,7 @@
 
 /*
  * Class 4486.
- * Its update: breakable_l18_debris_update.
+ * Its update: breakable_debris_update_l18.
  */
 typedef struct BreakableDebris4486Vars {
     /* 0x00 */ s32 unk_00;

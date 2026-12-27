@@ -11,13 +11,12 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "game/math.h"
 
-extern float vec_get_horizontal_offset_length(void *object, void *vector, void *matrix);
 extern char *g_moby_pool_start;
 typedef struct { int frame; } DamageClock;
 extern DamageClock g_level_frame_count;
 extern int D_001B1688_1;
-extern void vec_transform_and_scale(void *, void *, void *, float, int);
 
 /* Applies a hit to an object: takes health, decides how strong the reaction is, and starts it. */
 int moby_apply_damage_to_object(Moby *object,HitReaction *state,int special)

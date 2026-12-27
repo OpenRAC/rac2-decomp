@@ -4,7 +4,7 @@
 #include "game/render.h"
 #include "vector_math.h"
 #include "structs/world_quad.h"
-/* gfx_l04_draw_billboard_sprite (740 bytes, 6 places): builds a textured quad packet (corner vertices,
+/* gfx_draw_billboard_sprite_l04 (740 bytes, 6 places): builds a textured quad packet (corner vertices,
  * UVs and colours). Own unit: -O2 -G0 -ffunction-sections -frac2-sched-clear-holds-store
  * (config/cflags.txt). The corners are stored in plain order, c0.y..c3.w. In retail the
  * quadword clear issued in a sched1 cycle takes that cycle's store slot, so the h stores reach
@@ -16,7 +16,7 @@
 
 extern CameraSystem g_camera_l04;
 /* Draws a flat glowing sprite that faces the camera at a position. It can be turned by an angle and squashed. */
-void gfx_l04_draw_billboard_sprite(VecQuad *position, int texture, int color, int flags, float scale, float size, float angle, float skew)
+void gfx_draw_billboard_sprite_l04(VecQuad *position, int texture, int color, int flags, float scale, float size, float angle, float skew)
 {
     WorldQuad packet;
     float tmp[2];
@@ -26,7 +26,7 @@ void gfx_l04_draw_billboard_sprite(VecQuad *position, int texture, int color, in
     Vec4 corners[4];
     float cos_angle, sin_angle;
     float *out;
-    u8 *u_ptr;
+    float *u_ptr;
     int i;
     gfx_init_quad_packet_state(&packet, texture, flags, 128);
     packet.clamp = GS_CLAMP_EDGE;
@@ -37,14 +37,14 @@ void gfx_l04_draw_billboard_sprite(VecQuad *position, int texture, int color, in
     sin_angle = FastSin(angle);
     {
         int k;
-        u8 *v_ptr = &packet.uv[0][1];
-        for (u_ptr = packet.uv, k = 3; k >= 0; k--, u_ptr += 8, v_ptr += 8) {
-            tmp[0] = *(float *)u_ptr - 0.5f;
-            tmp[1] = *(float *)v_ptr - 0.5f;
-            *(float *)u_ptr = tmp[0] * cos_angle - tmp[1] * sin_angle;
-            *(float *)v_ptr = tmp[0] * sin_angle + tmp[1] * cos_angle;
-            *(float *)u_ptr += 0.5f;
-            *(float *)v_ptr += 0.5f;
+        float *v_ptr = &packet.uv[0][1];
+        for (u_ptr = packet.uv, k = 3; k >= 0; k--, u_ptr += 2, v_ptr += 2) {
+            tmp[0] = u_ptr[0] - 0.5f;
+            tmp[1] = v_ptr[0] - 0.5f;
+            u_ptr[0] = tmp[0] * cos_angle - tmp[1] * sin_angle;
+            v_ptr[0] = tmp[0] * sin_angle + tmp[1] * cos_angle;
+            u_ptr[0] += 0.5f;
+            v_ptr[0] += 0.5f;
         }
     }
     qcopy(transform[3], position);

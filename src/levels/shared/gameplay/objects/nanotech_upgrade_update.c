@@ -9,6 +9,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/ui.h"
+#include "game/render.h"
 
 /* The current level: read through $gp only from a branch delay slot, absolute elsewhere. */
 extern s32 g_current_map_index __attribute__((section(".sdata")));
@@ -39,9 +40,6 @@ extern f32 g_nanotech_spin_rate __attribute__((sda));
 extern f32 g_nanotech_spin_rates[3] __attribute__((sda));
 
 extern f32 g_nanotech_bob_scale __attribute__((sda));
-
-extern void moby_init_random_colors(u8 *);
-extern void gfx_draw_glow_ring_sprites(u8 *);
 
 /* A three-state object: state 0 arms it (and on level 5 finds the entity of class 0xFBF),
    state 1 spins its four angles and throws four particles each frame until the player (or that

@@ -1,5 +1,5 @@
 #include "names.h"
-/* hero_handle_contact_reaction_pal, the PAL copy of hero_handle_contact_reaction: the same C, where rename fade_reduce_value becomes fade_reduce_value_pal; rename hero_l16_set_move_state becomes hero_l16_set_move_state_pal; rename AdjustPlayerHealth becomes AdjustPlayerHealth_pal. */
+/* hero_handle_contact_reaction_pal, the PAL copy of hero_handle_contact_reaction: the same C, where rename fade_reduce_value becomes fade_reduce_value_pal; rename hero_set_move_state_l16 becomes hero_set_move_state_l16_pal; rename AdjustPlayerHealth becomes AdjustPlayerHealth_pal. */
 /* Apply a validated contact impulse to the player. */
 #include "common.h"
 #include "pal_units.h"
@@ -21,16 +21,16 @@ extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
 extern float fade_reduce_value_pal(float);
-extern s32 hero_l16_set_move_state_pal(unsigned long, unsigned long);
+extern s32 hero_set_move_state_l16_pal(unsigned long, unsigned long);
 extern void AdjustPlayerHealth_pal(s32);
 
 /* Applies the hit reaction (damage, sound, push) when the hero touches a contact object (PAL). Returns 1 when the contact counts. */
 s32 hero_handle_contact_reaction_pal(s32 apply_reaction) {
-    VecQuad push;
+    VecQuad impulse;
     Impact *entry;
     Moby *moby;
-    Moby *hit_moby;
-    s32 launch_flag;
+    Moby *contact_moby;
+    s32 fixed_direction;
 
     if (g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_HURT) {
         return 0;
@@ -68,41 +68,41 @@ s32 hero_handle_contact_reaction_pal(s32 apply_reaction) {
     }
     g_hero.damage_source_moby = entry->source;
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-        g_hero.hurt_moby = entry;
+        g_hero.last_impact = entry;
         g_hero.grind_hit = 1;
         return 0;
     }
     if (apply_reaction == 0) {
         return 1;
     }
-    launch_flag = 0;
+    fixed_direction = 0;
     hero_clear_tracked_slots();
     if (entry->has_push & 1) {
-        qcopy(&push, entry->push);
+        qcopy(&impulse, entry->push);
         if (entry->push[3] == HIT_PUSH_MARK) {
-            launch_flag = 1;
+            fixed_direction = 1;
         }
     } else if (entry->source != 0) {
-        FastVecSub(&push, (VecQuad *)g_hero.motion.pos, entry->source->position);
+        FastVecSub(&impulse, g_hero.motion.pos, entry->source->position);
     } else {
-        hero_build_relative_point(&push, 0, -1.0f, 0.0f, 0.0f);
+        hero_build_relative_point(&impulse, 0, -1.0f, 0.0f, 0.0f);
     }
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
-        hit_moby = g_hero.damage_source_moby;
-        if (hit_moby != 0 && (hit_moby->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || hit_moby->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
-            hero_l16_set_move_state_pal(HERO_STATE_ELECTRIC_DEATH, 1);
+        contact_moby = g_hero.damage_source_moby;
+        if (contact_moby != 0 && (contact_moby->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || contact_moby->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
+            hero_set_move_state_l16_pal(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
             && !(entry->flags & 8)) {
-            Impact *effect_slot = moby_get_hit(g_hero.moby, 1, 0);
+            Impact *hit_info = moby_get_hit(g_hero.moby, 1, 0);
 
-            if (effect_slot != 0) {
-                AdjustPlayerHealth_pal(FloatToInt(effect_slot->damage));
+            if (hit_info != 0) {
+                AdjustPlayerHealth_pal(FloatToInt(hit_info->damage));
             }
             if (g_hero.health.hp == 0) {
-                hero_l16_set_move_state_pal(HERO_STATE_HURT, 1);
+                hero_set_move_state_l16_pal(HERO_STATE_HURT, 1);
             }
             g_hero.invulnerable_frames = 0x40;
             if (g_hero.glow_quads_timer == 0) {
@@ -112,21 +112,21 @@ s32 hero_handle_contact_reaction_pal(s32 apply_reaction) {
             return 0;
         }
         if (entry->flags & 8) {
-            hero_l16_set_move_state_pal(HERO_STATE_SURFACE_HURT, 1);
+            hero_set_move_state_l16_pal(HERO_STATE_SURFACE_HURT, 1);
         } else {
-            hero_l16_set_move_state_pal(HERO_STATE_HURT, 1);
+            hero_set_move_state_l16_pal(HERO_STATE_HURT, 1);
         }
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
-            qzero(&push);
+            qzero(&impulse);
         } else {
-            hero_flatten_push_vector(&push, launch_flag, g_hero.on_magnet_ground ? 0.0f : PAL_SPEED(PER_SEC(3.3f)), 0.034f);
-            if (launch_flag != 0 && entry->kind == 4) {
-                cam_scale_view_space_height(&push, &push, 2.0f);
+            hero_flatten_push_vector(&impulse, fixed_direction, g_hero.on_magnet_ground ? 0.0f : PAL_SPEED(PER_SEC(3.3f)), 0.034f);
+            if (fixed_direction != 0 && entry->kind == 4) {
+                cam_scale_view_space_height(&impulse, &impulse, 2.0f);
             }
         }
         break;
     }
-    FastVecAdd((VecQuad *)g_hero.motion.velocity, (VecQuad *)g_hero.motion.velocity, &push);
-    FastVecAdd((VecQuad *)g_hero.motion.displacement, (VecQuad *)g_hero.motion.displacement, &push);
+    FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, &impulse);
+    FastVecAdd(g_hero.motion.displacement, g_hero.motion.displacement, &impulse);
     return 1;
 }

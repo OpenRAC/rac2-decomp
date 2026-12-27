@@ -24,15 +24,15 @@
  */
 #include "pvars/hrugis_cloud_boss.h"
 #include "structs/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
 
 #ifndef NULL
 #define NULL 0
 #endif
 
-extern void *ref_L10_004176C0_00();
-extern void ref_L10_004176C0_01(s32, s32, s8 *, s32);
-extern void ref_L10_004176C0_02(s8 *, s32, s32, f32, s32, f32, f32, f32, s32, s32, s32);
-extern s32 ref_L10_004176C0_03(s32, s32);
+extern void *moby_get_motion_data();
+extern void SpawnSpaceProjectile(s8 *, s32, s32, f32, s32, f32, f32, f32, s32, s32, s32);
 
 /* When the target is close enough, plays a sound and a green flash on both carried
    objects, then waits a random time before it can happen again. */
@@ -41,11 +41,11 @@ void hrugis_play_carried_flash(Moby *moby) {
     s8 *target;
 
     vars = moby->pvars;
-    target = (s8 *)ref_L10_004176C0_00();
+    target = (s8 *)moby_get_motion_data();
     if (target != NULL && *(s32 *)(target + 0x120) != 0 && vars->fire_delay == 0) {
-        ref_L10_004176C0_01(0, 0, moby, 0xF86 /* moby class 3974 */);
-        ref_L10_004176C0_02(moby, 0x6000FF00, 1, 0.5f, 0, 2.0f, 0.9f, 1.3f, 0x1E, 2, (s32)vars->list_2C0);
-        ref_L10_004176C0_02(moby, 0x6000FF00, 1, 0.5f, 0, 2.0f, 0.9f, 1.3f, 0x1E, 2, (s32)vars->list_2C4);
-        vars->fire_delay = ref_L10_004176C0_03(0x32, 0x78);
+        snd_play_from_class_bank(0, 0, moby, 0xF86 /* moby class 3974 */);
+        SpawnSpaceProjectile(moby, 0x6000FF00, 1, 0.5f, 0, 2.0f, 0.9f, 1.3f, 0x1E, 2, (s32)vars->list_2C0);
+        SpawnSpaceProjectile(moby, 0x6000FF00, 1, 0.5f, 0, 2.0f, 0.9f, 1.3f, 0x1E, 2, (s32)vars->list_2C4);
+        vars->fire_delay = math_random_int_range(0x32, 0x78);
     }
 }

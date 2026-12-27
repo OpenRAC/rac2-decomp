@@ -48,7 +48,7 @@ void debris_update_falling_piece(u8 *moby_arg) {
 extern void curve_build_jittered_points(void *points, s32 count, void *control, f32 noise);
 extern void ribbon_draw_two_layer(void *points, s32 count, s32 flags, u32 color0, u32 color1,
                               f32 width, f32 scale);
-extern s32 g_ribbon_l11_point_count __attribute__((sda));
+extern s32 g_ribbon_point_count_l11 __attribute__((sda));
 extern f32 g_ribbon_jitter __attribute__((sda));
 extern f32 g_ribbon_direction_min __attribute__((sda));
 extern f32 g_ribbon_direction_max __attribute__((sda));
@@ -57,15 +57,15 @@ extern f32 g_ribbon_width_max __attribute__((sda));
 extern f32 g_ribbon_height_min __attribute__((sda));
 extern f32 g_ribbon_height_max __attribute__((sda));
 extern f32 g_ribbon_offset_scale __attribute__((sda));
-extern u32 g_ribbon_l11_inner_color __attribute__((sda));
-extern u32 g_ribbon_l11_outer_color __attribute__((sda));
+extern u32 g_ribbon_inner_color_l11 __attribute__((sda));
+extern u32 g_ribbon_outer_color_l11 __attribute__((sda));
 
 /* Builds a randomized strip from the object's position, as gfx_draw_random_glow_strip does from
    its state's point: two control points, two random tangents, then the ribbon. */
 /* Draws a jagged, lightning-like ribbon starting at the object's position. */
 void gfx_draw_random_ribbon(Moby *self) {
     f32 control[10][4];
-    s32 count = g_ribbon_l11_point_count;
+    s32 count = g_ribbon_point_count_l11;
     VecQuad points[count];
     DebrisFallingPieceVars *vars = self->pvars;
     s32 texture;
@@ -79,12 +79,12 @@ void gfx_draw_random_ribbon(Moby *self) {
     texture = math_random_int_range(16, 64);
     width = math_random_float_range(g_ribbon_width_min, g_ribbon_width_max);
     height = math_random_float_range(g_ribbon_height_min, g_ribbon_height_max);
-    curve_build_jittered_points(points, g_ribbon_l11_point_count, control, g_ribbon_jitter);
-    ribbon_draw_two_layer(points, g_ribbon_l11_point_count, texture, g_ribbon_l11_inner_color, g_ribbon_l11_outer_color, width, height);
+    curve_build_jittered_points(points, g_ribbon_point_count_l11, control, g_ribbon_jitter);
+    ribbon_draw_two_layer(points, g_ribbon_point_count_l11, texture, g_ribbon_inner_color_l11, g_ribbon_outer_color_l11, width, height);
 }
 
 extern s32 g_debris_lifetime_base __attribute__((sda));
-extern f32 g_debris_l11_scale_factor __attribute__((sda));
+extern f32 g_debris_scale_factor_l11 __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
 extern WeaponRow g_weapon_table_l11[];
 
@@ -106,7 +106,7 @@ typedef struct {
    when the current selection record is enabled). */
 /* Creates one flying piece of debris at a position and gives it a random spin and
    lifetime. */
-Moby *debris_l11_spawn_piece(void *unused, f32 *position, f32 *motion) {
+Moby *debris_spawn_piece_l11(void *unused, f32 *position, f32 *motion) {
     Moby *piece = CreateMoby(MOBY_CLASS_FEATHER);
 
     if (piece != 0) {
@@ -139,7 +139,7 @@ Moby *debris_l11_spawn_piece(void *unused, f32 *position, f32 *motion) {
         vars->random14 = math_random_angle();
         low = FloatToInt((f32)g_debris_lifetime_base * 0.7f);
         vars->lifetime = math_random_int_range(low, FloatToInt((f32)g_debris_lifetime_base * 1.2f));
-        piece->scale *= g_debris_l11_scale_factor;
+        piece->scale *= g_debris_scale_factor_l11;
         if (g_weapon_table_l11[g_sheepinator_weapon_index[0]].level)
             piece->scale += piece->scale;
         vars->minFall = math_random_float_range(-1.2f, -0.4f) * PER_SEC(1);

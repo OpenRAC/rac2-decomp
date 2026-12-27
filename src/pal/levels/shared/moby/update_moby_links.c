@@ -10,6 +10,7 @@
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "structs/pad.h"
+#include "game/moby.h"
 #include "pvars/linked_moby.h"
 
 /* Small-data sibling of spawn_projectile.c: the body below reaches the level's
@@ -21,7 +22,7 @@
 /* Releases slot-table entries taken 480 or more frames ago, steps the moby's state 0, 1, 2, and in
    state 2 spawns a particle at the hero when the hero's button word has a bit of g_pad_state.held set
    (recording it in a new slot when RecordHeroTrailNode gives one); then hands both slot cursors to
-   ref_L00_003B1270_0. */
+   stub_empty_variadic. */
 /* Moby index list: entry 0 is the count, entries 1..count index the 256-byte moby array. */
 extern short g_moby_link_index_list[];
 /* Base of the moby array. */
@@ -33,10 +34,9 @@ extern char *g_moby_link_table[10][9];
 extern CollisionHit g_moby_link_line_hit;
 extern void part_spawn_sparks_between_mobys_pal(void *, void *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void DrawMobyLinkQuads(char *);
 
 /* Once per frame, links each listed active moby to every other active moby of class 0x81F within
-   12 units and in line of sight (up to eight, in the moby's row of ref_L00_003ADEA0_3), registers
+   12 units and in line of sight (up to eight, in the moby's row of g_moby_link_table), registers
    DrawMobyLinkQuads to draw the links, and when a flagged moby of another class (not the hero's)
    blocks a link, marks whichever end of it is nearer to that moby and records the blocker. */
 void UpdateMobyLinks_pal(void)

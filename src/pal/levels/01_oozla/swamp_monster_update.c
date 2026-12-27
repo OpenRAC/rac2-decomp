@@ -673,7 +673,7 @@ block_149:
                 qcopy(g_hero.motion.rot, (u8 *)row_pointer + 0x70);
             }
         }
-        if ((u8) *(u8 *)((vars->grab_camera) + 0x20) < 2) {
+        if ((u8) vars->grab_camera->state < 2) {
             held_link_id2 = vars->held_link_id;
             if (held_link_id2 != -1) {
                 linked_moby = (u8 *)((held_link_id2 << 8) + (s32)D_L01_001B255C_sda);
@@ -683,13 +683,13 @@ block_149:
                 }
             }
             throw_velocity_ptr = (vars->target);
-            held_position = (vars->grab_camera) + 0x10;
+            held_position = vars->grab_camera->position;
             vec_scale_to_length(held_position, throw_velocity_ptr, pull_progress * FastVecLength(throw_velocity_ptr));
 
-            *(f32 *)(((vars->grab_camera)) + 0x18) = (f32) (*(f32 *)(((vars->grab_camera)) + 0x18) + (FastSin(pull_progress * 3.1415927f) * 4.0f));
-            effect_position = (vars->grab_camera) + 0x10;
+            vars->grab_camera->position[2] = (f32) (vars->grab_camera->position[2] + (FastSin(pull_progress * 3.1415927f) * 4.0f));
+            effect_position = vars->grab_camera->position;
             FastVecAdd(effect_position, effect_position, g_hero.motion.pos);
-            held_vars = *(u8 **)((vars->grab_camera) + 0x68);
+            held_vars = vars->grab_camera->pvars;
             held_velocity = held_vars + 0x10;
             FastVecSub(held_velocity, moby->position, g_hero.motion.pos);
             vec_scale_to_length(held_velocity, held_velocity, 2.5f);

@@ -13,10 +13,10 @@
 #include "structs/moby.h"
 
 #include "structs/hero.h"
+#include "game/vehicles.h"
 
 extern void value_set_and_smooth_pal(Moby *, void *, s32, s32, f32);
 extern s32 moby_apply_damage_to_object_pal(Moby *, void *, s32);
-extern void vehicle_compute_height_limits(Moby *);
 extern void sandfly_release_sounds(Moby *);
 
 /* the driver is primed, the entry follows its mount and then its own update runs */

@@ -6,29 +6,29 @@
 extern int g_widescreen_screen_prompt_ids[2] __attribute__((sda));
 
 /* Sets up the on/off option menu: prompt bar, texts and first update. */
-void widescreen_screen_init_us2(UiToggleScreen *object, UiPool *argument)
+void widescreen_screen_init_us2(UiToggleScreen *menu, UiPool *owner)
 {
     int *allocation;
-    UiPromptBar *child;
-    int text, second;
-    object->pool = argument;
-    if (argument) {
-        allocation = ui_use_cell(16, pool_alloc_cell(argument));
-        object->position = allocation;
+    UiPromptBar *prompt;
+    int textA, textB;
+    menu->pool = owner;
+    if (owner) {
+        allocation = ui_use_cell(16, pool_alloc_cell(owner));
+        menu->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
         allocation[3] = 0;
         allocation[0] = 0;
     }
-    *object->position = 255.0f;
-    object->position[1] = 195.0f;
-    child = &object->prompts;
-    prompt_bar_init(child, argument, g_widescreen_screen_prompt_ids);
-    text = GetLocalizedString(0x307A);
-    second = GetLocalizedString(0x2BE4);
-    prompt_bar_set_texts(child, text, second, GetLocalizedString(0x2BE5));
-    prompt_bar_set_text_offsets(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
-    prompt_bar_set_spacing(child, 0.65f);
-    object->selected = 0;
-    widescreen_screen_update(object, 0);
+    *menu->position = 255.0f;
+    menu->position[1] = 195.0f;
+    prompt = &menu->prompts;
+    prompt_bar_init(prompt, owner, g_widescreen_screen_prompt_ids);
+    textA = GetLocalizedString(0x307A);
+    textB = GetLocalizedString(0x2BE4);
+    prompt_bar_set_texts(prompt, textA, textB, GetLocalizedString(0x2BE5));
+    prompt_bar_set_text_offsets(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
+    prompt_bar_set_spacing(prompt, 0.65f);
+    menu->selected = 0;
+    widescreen_screen_update(menu, 0);
 }

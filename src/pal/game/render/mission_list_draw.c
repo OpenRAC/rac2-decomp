@@ -21,19 +21,19 @@ extern void SetupGifPaging(int);
 /* Draws a checklist menu: a title, then one row of text per active entry with a check box, scrolling to keep the selected row in view. */
 int mission_list_draw_pal(Menu *menu)
 {
-    TextBox draw, initial;
-    int mask;
-    int x, y, count, i, selected, color, rows, icon_y;
-    int icon_x, icon_top, limit;
-    int *list;
-    int *base;
+    TextBox text_box, initial_box;
+    int checked_mask;
+    int x, y, count, i, selected, color, rows, iconY;
+    int iconX, iconTop, limit;
+    int *text_ids;
+    int *map_state;
 
-    mask = 0;
+    checked_mask = 0;
     y = 4;
     x = 4;
     SetupGifPaging(0);
-    list = (int *)0x70000000;
-    count = menu_list_active_entries(list, &mask, 0, 0);
+    text_ids = (int *)0x70000000;
+    count = menu_list_active_entries(text_ids, &checked_mask, 0, 0);
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX);
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(16));
     if (!g_pause_menu_busy_flag) {
@@ -42,40 +42,40 @@ int mission_list_draw_pal(Menu *menu)
     }
     text_draw_small(x, y, 0x80FFA888, (signed char *)GetLocalizedString(0xBD6), -1);
     y += 20;
-    memset(&initial, 0, 24);
-    initial.bottom = menu->height;
-    initial.right = menu->width;
-    initial.line = 16;
-    initial.top = y;
-    initial.left = x;
-    draw = initial;
+    memset(&initial_box, 0, 24);
+    initial_box.bottom = menu->height;
+    initial_box.right = menu->width;
+    initial_box.line = 16;
+    initial_box.top = y;
+    initial_box.left = x;
+    text_box = initial_box;
     if (g_menu_flag_b)
         gfx_draw_rounded_box(y, menu->height, x, menu->width, 64, 0x202020);
     for (i = 0; i < count; i++) {
-        icon_x = x + 4;
-        icon_y = y + 10;
-        base = g_map_overlay_state;
-        selected = menu->selected[base[0x230 / 4]] == i;
+        iconX = x + 4;
+        iconY = y + 10;
+        map_state = g_map_overlay_state;
+        selected = menu->selected[map_state[0x230 / 4]] == i;
         color = selected ? 0x8020FFFF : 0x80FFA888;
         if (selected)
             gfx_disable_screen_flag();
         limit = x + 16;
-        draw.x = limit;
-        draw.y = y - menu->scroll;
-        text_draw_window_medium(&draw, color, (signed char *)GetLocalizedString(list[i]), -1);
+        text_box.x = limit;
+        text_box.y = y - menu->scroll;
+        text_draw_window_medium(&text_box, color, (signed char *)GetLocalizedString(text_ids[i]), -1);
         if (selected) {
-            if ((s16)draw.y < (limit = (s16)draw.top + 4))
+            if ((s16)text_box.y < (limit = (s16)text_box.top + 4))
                 menu->scroll -= 4;
-            if ((s16)draw.bottom - (s16)draw.height - 4 < (s16)draw.y)
+            if ((s16)text_box.bottom - (s16)text_box.height - 4 < (s16)text_box.y)
                 menu->scroll += 4;
             gfx_enable_screen_flag();
         }
-        rows = (s16)draw.height / (s16)draw.line;
+        rows = (s16)text_box.height / (s16)text_box.line;
         if (rows == 2)
-            icon_y += 6;
-        icon_top = icon_y - menu->scroll;
-        if ((s16)draw.top + 4 <= icon_top && icon_top <= (s16)draw.bottom - 4)
-            DrawMenuCheckBox(icon_x + 5, icon_top, (mask >> i) & 1);
+            iconY += 6;
+        iconTop = iconY - menu->scroll;
+        if ((s16)text_box.top + 4 <= iconTop && iconTop <= (s16)text_box.bottom - 4)
+            DrawMenuCheckBox(iconX + 5, iconTop, (checked_mask >> i) & 1);
         y += rows * 16;
     }
     DoGifPaging();

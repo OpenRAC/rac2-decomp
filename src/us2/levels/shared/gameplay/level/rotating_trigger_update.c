@@ -10,7 +10,7 @@
 #include "game/moby.h"
 #include "game/hero.h"
 
-extern CheckpointState g_level_l18_checkpoint;
+extern CheckpointState g_level_checkpoint_l18;
 
 typedef struct { float v[4]; } TriggerPoint __attribute__((aligned(16)));
 typedef u8 TriggerActor[0x100];
@@ -55,7 +55,7 @@ void rotating_trigger_update_us2(Moby *object)
         }
         if (object->mission != MISSION_NONE && !state->ignores_mission) {
             id = (u16)object->uid;
-            if (g_level_l18_checkpoint.mobys.gone[(short)id]) goto activate;
+            if (g_level_checkpoint_l18.mobys.gone[(short)id]) goto activate;
             { int n = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
             if (id & 1) { if ((n >> 4) & 7) goto activate; }
             else if (n & 7) goto activate; }

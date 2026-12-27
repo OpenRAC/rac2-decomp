@@ -44,7 +44,7 @@ void UpdateSlotMachine_us2(Moby *actor) {
     SlotVars *state = actor->pvars;
     float point[4];
     HitInfo hit;
-    float prize_point[4];
+    float prizePoint[4];
     Impact *contact;
     Moby *other;
     int i, index;
@@ -135,8 +135,8 @@ void UpdateSlotMachine_us2(Moby *actor) {
             for (i = 0; i < 2; i++) {
                 Moby *prize = moby_find_group_in_state_13(state->group);
                 if (prize) {
-                    moby_compute_local_point(actor, prize_point, 0.5f, (float)i * 0.9f - 0.45f, 0.0f);
-                    moby_teleport_to_new_pose(prize, prize_point, &g_zero_vector_l02);
+                    moby_compute_local_point(actor, prizePoint, 0.5f, (float)i * 0.9f - 0.45f, 0.0f);
+                    moby_teleport_to_new_pose(prize, prizePoint, &g_zero_vector_l02);
                     prize->rot[2] = fast_arc_tan(g_hero.motion.pos[0] - prize->position[0], g_hero.motion.pos[1] - prize->position[1]);
                 }
             }

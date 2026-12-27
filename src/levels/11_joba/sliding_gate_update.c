@@ -8,15 +8,15 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 
-extern float g_l11_gate_local_offset[4] __attribute__((sda));
+extern float g_gate_local_offset_l11[4] __attribute__((sda));
 extern void joba_place_child_mobys(char *);
 
-extern int g_l11_gate_open_timer_init __attribute__((sda));
-extern float g_l11_gate_slide_distance __attribute__((sda));
-extern int g_l11_gate_slide_frame_count __attribute__((sda));
+extern int g_gate_open_timer_init_l11 __attribute__((sda));
+extern float g_gate_slide_distance_l11 __attribute__((sda));
+extern int g_gate_slide_frame_count_l11 __attribute__((sda));
 
 /* Runs a sliding gate with a child part attached to it: it plays open and close animations, moves a little, and keeps the child part in place on it. */
-void sliding_l11_gate_update(Moby *self) {
+void sliding_gate_update_l11(Moby *self) {
     float offset[4] __attribute__((aligned(16)));
     /* Separate initial and final query events use four measured local vectors. */
     float updated[4] __attribute__((aligned(16)));
@@ -35,7 +35,7 @@ void sliding_l11_gate_update(Moby *self) {
         moby_set_state(self, 2, -1);
         if (self->next_seq != 0) anim_start_blended(self, 0, 0, 0);
         ((Moby *)self)->anim_speed = 0.0f;
-        vec_scale_to_length(updated, self->rot_rows[1], g_l11_gate_slide_distance);
+        vec_scale_to_length(updated, self->rot_rows[1], g_gate_slide_distance_l11);
         FastVecAdd(self->position, self->position, updated);
         qcopy(state, self->position);
         state->child_1C = CreateMoby(0x1172 /* moby class 4466 */);
@@ -44,7 +44,7 @@ void sliding_l11_gate_update(Moby *self) {
         state->child_1C->update_dist = self->update_dist;
         state->child_1C->draw_dist = 0;
         moby_transform_joint_to_world(self, 0, position);
-        matrix_mul_vec3(transformed, g_l11_gate_local_offset, self->rot_rows);
+        matrix_mul_vec3(transformed, g_gate_local_offset_l11, self->rot_rows);
         FastVecAdd(position, transformed, position);
         {
             Moby *child = state->child_1C;
@@ -67,9 +67,9 @@ void sliding_l11_gate_update(Moby *self) {
         state->child_1C->flags |= 6;
         break;
     case 1:
-        if (flag_set_first_pending(self)) state->timer_22 = g_l11_gate_slide_frame_count;
+        if (flag_set_first_pending(self)) state->timer_22 = g_gate_slide_frame_count_l11;
         if (!FastDecTimer(&state->timer_22)) {
-            vec_scale_to_length(updated, self->rot_rows[1], g_l11_gate_slide_distance / (float)g_l11_gate_slide_frame_count);
+            vec_scale_to_length(updated, self->rot_rows[1], g_gate_slide_distance_l11 / (float)g_gate_slide_frame_count_l11);
             FastVecAdd(self->position, self->position, updated);
         }
         if (self->anim_flags & MOBY_ANIM_ENDED) {
@@ -79,9 +79,9 @@ void sliding_l11_gate_update(Moby *self) {
         }
         break;
     case 3:
-        if (flag_set_first_pending(self)) state->timer_22 = g_l11_gate_slide_frame_count;
+        if (flag_set_first_pending(self)) state->timer_22 = g_gate_slide_frame_count_l11;
         if (!FastDecTimer(&state->timer_22)) {
-            vec_scale_to_length(updated, self->rot_rows[1], -g_l11_gate_slide_distance / (float)g_l11_gate_slide_frame_count);
+            vec_scale_to_length(updated, self->rot_rows[1], -g_gate_slide_distance_l11 / (float)g_gate_slide_frame_count_l11);
             FastVecAdd(self->position, self->position, updated);
         }
         if (self->anim_flags & MOBY_ANIM_ENDED) {
@@ -97,7 +97,7 @@ void sliding_l11_gate_update(Moby *self) {
         break;
     case 5:
         if (self->anim_flags & MOBY_ANIM_ENDED) {
-            state->timer_20 = g_l11_gate_open_timer_init;
+            state->timer_20 = g_gate_open_timer_init_l11;
             ((Moby *)self)->anim_speed = 0.0f;
             moby_set_state(self, 6, -1);
         }
@@ -120,7 +120,7 @@ void sliding_l11_gate_update(Moby *self) {
     }
     if ((void *)state->child_1C && ((Moby *)self)->anim_speed != 0.0f) {
         moby_transform_joint_to_world(self, 0, updated);
-        matrix_mul_vec3(position, g_l11_gate_local_offset, self->rot_rows);
+        matrix_mul_vec3(position, g_gate_local_offset_l11, self->rot_rows);
         FastVecAdd(updated, position, updated);
         {
             Moby *child = state->child_1C;

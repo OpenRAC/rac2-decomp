@@ -22,7 +22,7 @@
 #include "game/moby.h"
 #include "game/save.h"
 
-extern CheckpointState g_level_l03_checkpoint;
+extern CheckpointState g_level_checkpoint_l03;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_focus_lock_flag;
@@ -37,8 +37,6 @@ extern int g_current_game_mode_l03;
 extern int g_path_puzzle_step_count MACRO_ADDR, g_path_puzzle_timer_max MACRO_ADDR, g_path_puzzle_duration MACRO_ADDR, g_path_puzzle_limit MACRO_ADDR;
 extern int g_path_entries[][4];
 extern void infiltrator_ball_spawn_for_moby(char *),moby_update_attached_child(char *),gadget_reset_state(char *);
-extern void object_copy_vector_to_selected(void *);
-extern void euler_rotation_basis(void *,void *);
 /* Adds one to the moby's halfword timer at +0x96 and returns the value it had before. */
 static __inline__ unsigned int AdvanceMuseumTimer(Moby *moby) {
     unsigned int ticks = moby->state_time;
@@ -75,7 +73,7 @@ void infiltrator_lock_update(Moby *obj) {
         int j, state;
         unsigned short id = (unsigned short)obj->uid;
         Moby *display_moby;
-        if (g_level_l03_checkpoint.mobys.gone[(short)id]
+        if (g_level_checkpoint_l03.mobys.gone[(short)id]
             || (state = g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id & 1) ? (state>>4)&7 : state&7)) {
             moby_set_state(obj,8,-1);
             moby_set_flag_bit(obj,1);
@@ -120,7 +118,7 @@ void infiltrator_lock_update(Moby *obj) {
     case 3:
         if (flag_set_first_pending(obj)) {
             PlayMobySound(0,0,obj);
-            hero_l03_set_move_state(HERO_STATE_STAND_STILL,0);set_hero_animation(HERO_ANIM_INFILTRATOR_START,0,20.0f);
+            hero_set_move_state_l03(HERO_STATE_STAND_STILL,0);set_hero_animation(HERO_ANIM_INFILTRATOR_START,0,20.0f);
             FastVecSub(vec,(char *)g_camera_l03.pos,g_hero.motion.pos);
             matrix_mul_vec3(vec,vec,g_hero.inv_rot_matrix);
             SetCamera5Pose((char *)g_camera_l03.pos,(char *)g_camera_l03.pos,3,120,0);

@@ -23,7 +23,7 @@ extern int g_hollow_world_alt;
 extern void hero_build_relative_offset(void *, float, float, float, int);
 
 /* Finds the ground under the hero, and records its slope, height and what it is made of. It also checks the ground at the sides. */
-void hero_l00_update_ground_contact(void) {
+void hero_update_ground_contact_l00(void) {
     Vec4 ray_end, ray_start, scratch_vec, side_start, side_end, side_slope, side_normal;
     s32 surface_type;
     s32 i;

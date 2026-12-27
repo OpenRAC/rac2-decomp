@@ -10,6 +10,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "game/gameplay.h"
 
 /* lightning_arc_spawn reads its spawn counters through $gp, and part_emit_spark_burst_at_moby its
  * spawn configurations, hence -G8. */
@@ -19,7 +20,6 @@ extern int g_lightning_arc_value __attribute__((sda));
 extern unsigned short g_lightning_arc_flags __attribute__((sda));
 extern char g_lightning_arc_point_buffers[];
 extern char g_lightning_arc_state_buffers[];
-extern void wave_line_reset_effect(char *object);
 
 extern void *part_spawn_spinning_particle(float, void *, void *, int, int, int, int, float, int, int, int);
 extern char g_spark_burst_particle_def_c __attribute__((sda));

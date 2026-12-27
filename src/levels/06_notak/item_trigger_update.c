@@ -23,16 +23,16 @@ extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern int g_current_game_mode_l06;
-extern char g_str_l06_item_trigger_debug[];
+extern char g_str_item_trigger_debug_l06[];
 extern int g_level_frame_count_l06;
 extern Cuboid *g_cuboids_l06;
 extern RequestQueue g_request_queue_l06;
 extern short **g_item_trigger_entry_lists[];
-extern char g_str_l06_item_trigger_debug_2[];
+extern char g_str_item_trigger_debug_2_l06[];
 
 
 /* Updates a trigger object (moby class 3950) that waits for the player, checks the needed items, then plays its message or gives its reward and goes away. */
-void item_l06_trigger_update(Moby *moby)
+void item_trigger_update_l06(Moby *moby)
 {
     ItemTriggerVars *vars = moby->pvars;
     int notify, i, missing, fail;
@@ -77,7 +77,7 @@ void item_l06_trigger_update(Moby *moby)
                         continue;
                 }
                 if (req_push_queue(&g_request_queue_l06, entry_id) == 0 && i == 0) {
-                    STUB_printf(g_str_l06_item_trigger_debug_2, moby->oclass, moby->uid, g_current_map_index, vars->request_list, entry_id);
+                    STUB_printf(g_str_item_trigger_debug_2_l06, moby->oclass, moby->uid, g_current_map_index, vars->request_list, entry_id);
                     return;
                 }
                 fail = 0;
@@ -89,7 +89,7 @@ void item_l06_trigger_update(Moby *moby)
            on an 8-byte boundary. */
         do {
             if (missing != 0)
-                STUB_printf(g_str_l06_item_trigger_debug, g_current_map_index, vars->request_list);
+                STUB_printf(g_str_item_trigger_debug_l06, g_current_map_index, vars->request_list);
         } while (0);
         if (fail != 0) {
             vars->tail.b.has_request = 0;

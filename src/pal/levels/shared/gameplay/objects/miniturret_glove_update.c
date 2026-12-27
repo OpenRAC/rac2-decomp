@@ -8,28 +8,28 @@
 #include "game/hero.h"
 #include "structs/throw_target.h"
 
-/* miniturret_l00_glove_update_pal, the PAL copy of miniturret_l00_glove_update: the same C, where 0.25f becomes 0.3f,
+/* miniturret_glove_update_l00_pal, the PAL copy of miniturret_glove_update_l00: the same C, where 0.25f becomes 0.3f,
    0.00305556f becomes 0.0044f, and the 50 Hz counts 40, 20 and 10 become 33, 17 and 8. */
 extern void miniturret_glove_draw_pal();
 
 extern void CalculateAimedLaunchVelocity(void *, void *, float, float, float, float, int, int);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, char *, int, int, float);
-extern void start_equipped_item_animation_pal(void), cancel_hero_item_animation_pal(void), ref_L00_003EAA58_00(void *, char *);
+extern void start_equipped_item_animation_pal(void), cancel_hero_item_animation_pal(void), gfx_register_overlay_draw_callback(void *, char *);
 extern char *miniturret_spawn_shot_pal(void *, void *);
 /* Updates the Miniturret Glove: it aims, then shoots a miniturret after a short wind-up (PAL: 50 Hz counts). */
-void miniturret_l00_glove_update_pal(Moby *self)
+void miniturret_glove_update_l00_pal(Moby *self)
 {
-    char muzzle[16], aim_buf[16];
-    char *aim;
+    char muzzlePos[16], aimPos[16];
+    char *aimPosPtr;
     MiniturretGloveVars *vars = self->pvars;
     int ready;
-    float scale;
+    float reach;
     Moby *shot;
-    moby_transform_joint_to_world(self, 0, muzzle);
-    aim = aim_buf;
-    scale = g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f;
-    CalculateAimedLaunchVelocity(aim, muzzle, 1.5f, scale, 0.3f, 0.0044f, 0, 0);
-    vars->has_hit = coll_trace_projectile_to_impact_pal(muzzle, aim, vars, vars->normal, self, 0, 0, 0.0044f);
+    moby_transform_joint_to_world(self, 0, muzzlePos);
+    aimPosPtr = aimPos;
+    reach = g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f;
+    CalculateAimedLaunchVelocity(aimPosPtr, muzzlePos, 1.5f, reach, 0.3f, 0.0044f, 0, 0);
+    vars->has_hit = coll_trace_projectile_to_impact_pal(muzzlePos, aimPosPtr, vars, vars->normal, self, 0, 0, 0.0044f);
     ready = 1;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) ready = 0;
@@ -52,7 +52,7 @@ void miniturret_l00_glove_update_pal(Moby *self)
     case 2:
         if (fast_dec_word_timer(&vars->timer)) {
             PlayMobySound(0, 0, self);
-            shot = miniturret_spawn_shot_pal(muzzle, aim);
+            shot = miniturret_spawn_shot_pal(muzzlePos, aimPosPtr);
             shot->parent = self;
             cancel_hero_item_animation_pal();
             self->state = 3;
@@ -63,7 +63,7 @@ void miniturret_l00_glove_update_pal(Moby *self)
         if (fast_dec_word_timer(&vars->timer)) self->state = 1;
         break;
     }
-    ref_L00_003EAA58_00(miniturret_glove_draw_pal, self);
+    gfx_register_overlay_draw_callback(miniturret_glove_draw_pal, self);
 }
 
 extern void part_draw_spinning_billboard_pair_pal(float scale, ThrowTarget *target,

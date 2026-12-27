@@ -112,10 +112,10 @@ void gorn_path_marker_course_update(Moby *moby)
     if (level_get_saved_value_b(level_find_object_by_class_id(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         waiting = 1;
         if (fast_dec_word_timer((int *)&vars->timer_64)) { waiting = 0; vars->timer_64 = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
-        else level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x31DE), -1);
+        else ui_show_help_short_l00(GetLocalizedString(0x31DE), -1);
     } else if (misses >= 12) {
         waiting = 1;
-        if (!fast_dec_word_timer((int *)&vars->timer_64)) level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x31DE), -1);
+        if (!fast_dec_word_timer((int *)&vars->timer_64)) ui_show_help_short_l00(GetLocalizedString(0x31DE), -1);
         else { waiting = 0; vars->timer_64 = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
     }
     if (waiting) return;

@@ -1,13 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/particles.h"
 
-extern void water_clear_ripple_grids(u8 *base, s32 count);
-extern void water_normalize_table(f32 factor);
-extern void level_setup_lighting(u8 *a0, u32 a1, u32 a2);
-extern void water_process_patches(u8 *a0, u32 a1, u32 a2);
-extern void water_link_neighbor_patches(u8 *a0, u32 a1);
-extern void water_copy_halfword_to_patches(u8 *dst, u16 *src, s32 count);
 extern int water_register_model_header(u32 a0, u32 a1, u32 a2, u32 a3, s32 t0);
 extern void water_start_ripple_patch(u32 a0, u32 a1, f32 f12, f32 f13, f32 f14,
                               f32 f15);
@@ -15,8 +11,8 @@ extern void water_start_ripple_patch(u32 a0, u32 a1, f32 f12, f32 f13, f32 f14,
 /* Sets up the water object, builds its ripple patches and drops a few random ripples (PAL). */
 void water_init_object_pal(u8 *setup) {
     u8 *vars = *(u8 **)(*(u32 *)(setup + 0x28) + 0x68);
-    f32 x;
-    f32 y;
+    f32 rippleX;
+    f32 rippleY;
     s32 i;
     s32 j;
 
@@ -45,12 +41,12 @@ void water_init_object_pal(u8 *setup) {
         if (*(u8 *)(vars + 0x14) == 0) {
             for (i = 0; i < *(s32 *)(setup + 0x0); i++) {
                 for (j = 0; j < 2; j++) {
-                    x = *(f32 *)(i * 0x1190 + *(s32 *)(setup + 0x8)) +
+                    rippleX = *(f32 *)(i * 0x1190 + *(s32 *)(setup + 0x8)) +
                         math_random_float_range(-6.0f, 6.0f);
-                    y = *(f32 *)(i * 0x1190 + *(s32 *)(setup + 0x8) + 0x4) +
+                    rippleY = *(f32 *)(i * 0x1190 + *(s32 *)(setup + 0x8) + 0x4) +
                         math_random_float_range(-6.0f, 6.0f);
                     water_start_ripple_patch(*(u32 *)(setup + 0x8), *(u32 *)(setup + 0x0),
-                                      x, y, 2.0f, 0.2f);
+                                      rippleX, rippleY, 2.0f, 0.2f);
                 }
             }
         }

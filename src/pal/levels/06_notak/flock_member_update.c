@@ -11,12 +11,15 @@
 
 #include "structs/moby.h"
 #include "structs/vector.h"
+
 typedef union { VecQuad whole; float f[4] __attribute__((aligned(16))); } Vector;
+
+typedef struct { Vector velocity; char *owner; char *successor; short timeout; unsigned char handoff, cooldown; } FlockStatePrefix;
+
 extern CollisionHit g_collision_hit_l06;
 #define COLLISION (*(CollisionHit *)&D_L06_001BFC80)
 extern char *SpawnSpawnerChild(char *, Vector *);
 extern void flock_release_member(char *, char *);
-typedef struct { Vector velocity; char *owner; char *successor; short timeout; unsigned char handoff, cooldown; } FlockStatePrefix;
 
 /* Move a small flock member, separating it from walls and its live siblings. */
 void flock_member_update_pal(Moby *object)
@@ -36,7 +39,7 @@ void flock_member_update_pal(Moby *object)
         vec_scale_to_length(&work.probe, state, 0.2f);
         FastVecAdd(&work.probe, &work.probe, object->position);
         object->collision = 0;
-        *(int *)(state->owner + 0x98) = 0;
+        ((Moby *)state->owner)->collision = 0;
         if (CollLine(&work.old_position, &work.probe, 4, object, 0)) {
             FastVecSub(&work.probe, &COLLISION.point, &work.probe);
             vec_scale_to_length(&work.probe, &work.probe, 0.215f);
@@ -49,7 +52,7 @@ void flock_member_update_pal(Moby *object)
                         object->state = 1;
                 }
             } else {
-                if (*(short *)(COLLISION.moby + 0xaa) != 0x75e) {
+                if (((Moby *)COLLISION.moby)->oclass != MOBY_CLASS_FLOCK_MEMBER) {
                     reflect_vector(state, state, &COLLISION.normal);
                     if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < DEG(40) && GetCollHitMaterial() == -1)
                         FastVecScale(state, state, 1.2f);
@@ -62,10 +65,10 @@ void flock_member_update_pal(Moby *object)
                 state->cooldown = 12;
             }
         }
-        if (coll_test_point(((object->position)), 4, object, 0.2f)) {
+        if (coll_test_point(object->position, 4, object, 0.2f)) {
             FastVecSub(&work.probe, &COLLISION.point, &COLLISION.pushed);
             vec_scale_to_length(&work.probe, &work.probe, 0.015f);
-            FastVecAdd(((object->position)), &COLLISION.pushed, &work.probe);
+            FastVecAdd(object->position, &COLLISION.pushed, &work.probe);
             if (COLLISION.moby == 0) {
                 reflect_vector(state, state, &COLLISION.normal);
                 if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < DEG(40) && GetCollHitMaterial() == -1) {
@@ -73,7 +76,7 @@ void flock_member_update_pal(Moby *object)
                     if (FastVecLength(state) < 0.025f)
                         object->state = 1;
                 }
-            } else if (*(short *)(COLLISION.moby + 0xaa) != 0x75e) {
+            } else if (((Moby *)COLLISION.moby)->oclass != MOBY_CLASS_FLOCK_MEMBER) {
                 reflect_vector(state, state, &COLLISION.normal);
                 if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < DEG(40) && GetCollHitMaterial() == -1)
                     FastVecScale(state, state, 1.2f);
@@ -85,16 +88,16 @@ void flock_member_update_pal(Moby *object)
                 state->cooldown = 12;
             }
         }
-        siblings = (char **)(*(char **)(state->owner + 0x68) + 0xa0);
+        siblings = (char **)(((Moby *)state->owner)->pvars + 0xa0);
         for (i = 0; i < 20; i++, siblings++) {
             other = *siblings;
             if (other != object && other != 0 && other->oclass == MOBY_CLASS_FLOCK_MEMBER && other->state != 0xfe && other->state != 0xfd) {
-                FastVecSub(&work.separation, ((object->position)), other->position);
+                FastVecSub(&work.separation, object->position, other->position);
                 work.separation.f[2] = 0;
                 distance = FastVecLength(&work.separation);
                 if (distance < 1.8f) {
                     FastVecScale(&work.separation, &work.separation, (1.8f - distance) * 0.39999998f);
-                    FastVecAdd(((object->position)), ((object->position)), &work.separation);
+                    FastVecAdd(object->position, object->position, &work.separation);
                 }
             }
         }
@@ -111,7 +114,7 @@ void flock_member_update_pal(Moby *object)
     case 1:
         object->position[2] = coll_probe_ground_height_below(object->position, 0, 0.5f) + 0.2f;
         object->position[3] = 0;
-        work.probe.whole = *(VecQuad *)object->position;
+        work.probe.whole = ((Vector *)object->position)->whole;
         state->successor = SpawnSpawnerChild(state->owner, &work.probe);
         object->state = 2;
         break;

@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "game/camera.h"
 #include "globals/hero_state_block_data.h"
 
 /* swingshot_node_update (716 bytes, 12 places). The turn call uses math_approach_target_with_direction_mode's real prototype,
@@ -25,7 +26,6 @@ extern float g_swingshot_offset_scale __attribute__((sda));
 extern void global_record_reset(void *);
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
-extern void cam_update_aim_target_candidate(void *);
 
 /* Updates a Swingshot node moby: sets it up, aims it at the hero, shoots sparks, and re-arms it when its trigger turns on. */
 void swingshot_node_update(Moby *object) {

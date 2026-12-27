@@ -24,14 +24,14 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
 {
     Moby *moby;
     SpinningCollectibleVars *vars;
-    Moby *p;
+    Moby *listed;
     u8 *collected = g_level_progress_flags;
 
     if (kind >= 4 || collected[kind + (g_current_map_index_word << 2)] != 0)
         return 0;
     moby = CreateMoby(MOBY_CLASS_SPINNING_COLLECTIBLE);
     if (moby != 0) {
-        float x, y, z, r;
+        float x, y, z, random_angle;
 
         vars = moby->pvars;
         moby->light = g_hero.moby->light;
@@ -45,11 +45,11 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
         moby->rot[0] = math_random_angle();
         moby->rot[1] = math_random_angle();
         moby->rot[2] = math_random_angle();
-        r = math_random_angle();
+        random_angle = math_random_angle();
         x = g_collectible_spin_x;
         y = g_collectible_spin_y;
         z = g_collectible_spin_z;
-        moby->rot[3] = r;
+        moby->rot[3] = random_angle;
         vars->unk_08 = a3;
         vars->unk_04 = a2;
         x *= PAL_SPEED(DEG_PER_SEC(1));
@@ -62,9 +62,9 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
         moby_init_randomized_vars_pal(moby);
         set_moby_color(moby, 0x82, 0x82, 0x82);
         if (g_pickup_first_moby == 0) {
-            for (p = g_moby_list_head_l05; p != 0; p = p->next) {
-                if (p->oclass == MOBY_CLASS_EQUIPMENT_HOLDER)
-                    g_pickup_first_moby = p;
+            for (listed = g_moby_list_head_l05; listed != 0; listed = listed->next) {
+                if (listed->oclass == MOBY_CLASS_EQUIPMENT_HOLDER)
+                    g_pickup_first_moby = listed;
             }
         }
     }

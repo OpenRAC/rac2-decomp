@@ -19,17 +19,17 @@ extern f32 g_gun_aim_pitch_scale __attribute__((sda));
 /* Updates a Siberius gun enemy: turns its body and head joints to face the player within limits (PAL). */
 void siberius_gun_update_aim_pal(Moby *moby)
 {
-    f32 delta[4], position[4];
+    f32 delta[4], pos[4];
     SiberiusBossVars *vars = moby->pvars;
     f32 angle, pitch, limit;
     if (moby->behavior != 2) ship_attach_parts(moby);
-    gfx_update_color_fade_pal(moby, (u8 *)vars + 0x160);
+    gfx_update_color_fade_pal(moby, &vars->fade);
     if (moby->behavior < 2) hud_start_overlay(6, 0, vars->info.health / IntToFloat(vars->info.max_health));
     moby->state_time++;
     fast_dec_word_timer(&vars->hit_delay);
-    matrix_mul_vec3(position, g_gun_muzzle_offset, moby->rot_rows);
-    FastVecAdd(position, position, moby->position);
-    FastVecSub(delta, vars->aim.position, position);
+    matrix_mul_vec3(pos, g_gun_muzzle_offset, moby->rot_rows);
+    FastVecAdd(pos, pos, moby->position);
+    FastVecSub(delta, vars->aim.position, pos);
     vec_transform_by_object_or_given(moby, delta, delta, 0);
     angle = fast_arc_tan(delta[0], delta[1]);
     switch (moby->next_seq) { case 2: case 3: angle = fast_subtract_rotations(angle, PI); break; }

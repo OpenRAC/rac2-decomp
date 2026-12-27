@@ -6,21 +6,21 @@
 /* Frees the particle record when it is finished, otherwise moves it and fades it (PAL: fade over 5 frames). */
 void part_update_fade_record_pal(u8 *object)
 {
-    u8 *rec = object;
-    u8 *extra = object + 0x20;
+    u8 *record = object;
+    u8 *fade = object + 0x20;
 
-    if (fast_dec_word_timer(extra) != 0) {
-        part_kill(rec);
+    if (fast_dec_word_timer(fade) != 0) {
+        part_kill(record);
         return;
     }
     {
-        u8 *vec_ptr = rec + 0x10;
+        u8 *position = record + 0x10;
 
-        vec_transform_or_copy(vec_ptr, vec_ptr);
+        vec_transform_or_copy(position, position);
     }
-    *(f32 *)(rec + 0xC) = *(f32 *)(rec + 0xC) + *(f32 *)(extra + 4);
-    if (*(s32 *)extra < 5) {
-        *(unsigned int *)(rec + 4) = (*(unsigned int *)(rec + 4) & 0xFFFFFF)
-            | ((unsigned int)(*(s32 *)extra * 127 / 5) << 24);
+    *(f32 *)(record + 0xC) = *(f32 *)(record + 0xC) + *(f32 *)(fade + 4);
+    if (*(s32 *)fade < 5) {
+        *(unsigned int *)(record + 4) = (*(unsigned int *)(record + 4) & 0xFFFFFF)
+            | ((unsigned int)(*(s32 *)fade * 127 / 5) << 24);
     }
 }

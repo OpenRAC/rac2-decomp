@@ -74,6 +74,6 @@ void dobbo_draw_pulsing_glows(u8 *moby);
 /* Callback of dobbo_update_pulsing_tint for every class-0xD90 entity of the object's group that is not
    hidden (byte 0x31) or in state 0xFE or 0xFD: scales the sub-object's vector by its float at
    +0x344, transforms it by the matrix at +0x240, blends the colour pair by the float at +0x34C
-   and hands the result to gfx_l00_draw_billboard_quad with the +0x344 float scaled by 0.2. */
+   and hands the result to gfx_draw_billboard_quad_l00 with the +0x344 float scaled by 0.2. */
 void dobbo_draw_pulsing_glows(u8 *moby);
 

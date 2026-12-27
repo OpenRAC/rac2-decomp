@@ -12,6 +12,8 @@ extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 extern void moby_get_facing_direction(void *object, void *destination);
 
 #include "structs/weapon_row.h"
+#include "game/system.h"
+#include "game/particles.h"
 #include "enums/item_id.h"
 typedef struct {
     char pad00[0x34];
@@ -30,19 +32,15 @@ extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern int StartAttachedEffect_pal(void *, int, int);
 extern Moby *SelectBestTargetInCone(void *, float, void *, float, float, float, void *,
                           void *, int, int, float, int, void *);
-extern int pair_is_owner_key_free(void *, void *);
 extern void spark_spawn_orbiting_record_pal(void *, void *, int);
 extern void *part_spawn_ground_effect(void *, float, float, int, unsigned int, int, int,
                           void *, float, int);
-extern void part_l00_spawn_spark_burst_2_pal(void *, void *, int, int);
-extern void pair_clear_owner_key_entries(void *);
+extern void part_spawn_spark_burst_2_l00_pal(void *, void *, int, int);
 extern void effect_update_spark_slots_pal(void *);
-extern void spark_update_orbit(void *);
-extern void ref_L00_003BAC30_00(void *, Moby *);
 extern void spark_draw_projectile_pal(void *);
 
 /* Updates motion and hits, then shrinks, emits particles and releases resources. */
-void update_l01_moving_effect_state_pal(Moby *self)
+void update_moving_effect_state_l01_pal(Moby *self)
 {
     EffectAngles angles;
     char *hits[16];
@@ -107,8 +105,8 @@ void update_l01_moving_effect_state_pal(Moby *self)
     case 3:
         if (state->f54 == 0 && state->f58 == 0) {
             moby_get_facing_direction(self->position, &packet);
-            part_l00_spawn_spark_burst_2_pal(self->position, &packet, 6, 0x72FF);
-            part_l00_spawn_spark_burst_2_pal(self->position, &packet, 6, 0xFF0000);
+            part_spawn_spark_burst_2_l00_pal(self->position, &packet, 6, 0x72FF);
+            part_spawn_spark_burst_2_l00_pal(self->position, &packet, 6, 0xFF0000);
             effect_slot_free(state->f50);
             pair_clear_owner_key_entries(self);
             light_handle = state->light_index;
@@ -122,5 +120,5 @@ void update_l01_moving_effect_state_pal(Moby *self)
     }
     effect_update_spark_slots_pal(self);
     spark_update_orbit(self);
-    ref_L00_003BAC30_00(spark_draw_projectile_pal, self);
+    gfx_register_overlay_draw_callback(spark_draw_projectile_pal, self);
 }

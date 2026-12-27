@@ -8,6 +8,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/vehicles.h"
 extern float g_shot_reach_table[] SDATA(D_L05_001AFB68);
 extern int g_burst_kind_table[] SDATA(D_L05_001AFB80);
 extern int g_burst_inner_count_table[] SDATA(D_L05_001AFB98);
@@ -18,7 +19,6 @@ extern float g_burst_offset_length __attribute__((sda));
 extern float g_burst_angle_rate __attribute__((sda));
 extern float g_burst_spread_scale __attribute__((sda));
 extern CameraSystem g_camera_l05;
-extern char *space_debris_spawn_piece(char *, void *, int);
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 /* Spawns three particle bursts at obj when moby_get_hit returns a record, unless the record is
    type 1 and obj is class 0x956. Returns 1 if it spawned them. */

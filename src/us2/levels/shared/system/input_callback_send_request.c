@@ -6,11 +6,9 @@
 
 extern int D_L00_001A904C_3 __attribute__((sda));
 extern MenuSystem g_menu_system_l00;
-extern int level_l00_call_module_handler_with_arg_2(int);
-extern int list_page_get_selected_record(int);
 
 /* The same guarded callback update with its own setup call and pending-request reader. */
-int input_l00_callback_send_request_us2(void)
+int input_callback_send_request_l00_us2(void)
 {
     int result = 0;
     PadState *state = &g_pad_state;
@@ -32,7 +30,7 @@ return_value:
     if (flags & 0x900)
         result = 1;
     else {
-        level_l00_call_module_handler_with_arg_2(flags);
+        ui_update_list_page_l00(flags);
         if (((int)state->pressed_unmasked & 0x40) && D_L00_001A904C_3) {
             char *entry = (char *)list_page_get_selected_record(D_L00_001A904C_3 + 0x3F3F0);
             struct { short unused; unsigned short id; int value; } request;
@@ -45,30 +43,26 @@ return_value:
     return result;
 }
 
-extern void level_l00_call_module_handler_3(void);
-
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
 /* Candidate function: FUN_002d3390 */
-unsigned long long setup_l00_run_three_return_zero_2_us2(void)
+unsigned long long setup_run_three_return_zero_2_l00_us2(void)
 {
     SetupGifPaging(0);
-    level_l00_call_module_handler_3();
+    ui_draw_list_page_l00();
     DoGifPaging();
     return 0;
 }
 
 extern void SetupGifPaging(int a);
-extern void module_l00_call_handler_14(void);
 
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-int setup_l00_run_three_return_zero_3_us2(void)
+int setup_run_three_return_zero_3_l00_us2(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_14();
+    ui_draw_item_list_screen_l00();
     DoGifPaging();
     return 0;
 }
-
 
 /* When a global flag is set, derives a pointer from that global plus a fixed offset, runs it through one callee and stores the callee result into a field of the argument. */
 int table_store_entry_in_object_us2(int *obj)

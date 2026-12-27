@@ -11,8 +11,6 @@
 
 extern Moby *g_moby_pool_start_l02;
 extern int g_level_frame_count_l02;
-extern int moby_is_state_at_least_2(u8 *);
-extern void moby_start_idle_anim_variant(u8 *);
 
 /* Hand-adapted from arena_crowd_update. */
 extern float g_wandering_creature_state_2_score __attribute__((sda));
@@ -24,7 +22,7 @@ extern float g_wandering_creature_wave_angle_window __attribute__((sda));
    its pvars name, probably how excited a spectator is. In state 3 it plays animation 4 while its
    direction from the point (500, 600) lines up with an angle that turns with the frame counter,
    probably a crowd wave. */
-void wandering_l02_creature_update(Moby *moby) {
+void wandering_creature_update_l02(Moby *moby) {
     float sphere[4];
     float point[4];
     WanderingCreatureVars *state = moby->pvars;

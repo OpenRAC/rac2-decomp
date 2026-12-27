@@ -13,65 +13,65 @@ s32 g_prompt_angle_b DATA_SECTION(D_L24_001AEBBC) = {
 #include "data_inc/D_L24_001AEBBC.inc"
 };
 
-f32 g_tether_l24_camera_angle_limit DATA_SECTION(D_L24_001AEFC8) = {
+f32 g_tether_camera_angle_limit_l24 DATA_SECTION(D_L24_001AEFC8) = {
 #include "data_inc/D_L24_001AEFC8.inc"
 };
 
-f32 g_tether_l24_angle_limit DATA_SECTION(D_L24_001AEFCC) = {
+f32 g_tether_angle_limit_l24 DATA_SECTION(D_L24_001AEFCC) = {
 #include "data_inc/D_L24_001AEFCC.inc"
 };
 
-f32 g_tether_l24_wave_height_spacing DATA_SECTION(D_L24_001AEFD0) = {
+f32 g_tether_wave_height_spacing_l24 DATA_SECTION(D_L24_001AEFD0) = {
 #include "data_inc/D_L24_001AEFD0.inc"
 };
 
-f32 g_tether_l24_wave_amp_start DATA_SECTION(D_L24_001AEFD4) = {
+f32 g_tether_wave_amp_start_l24 DATA_SECTION(D_L24_001AEFD4) = {
 #include "data_inc/D_L24_001AEFD4.inc"
 };
 
-f32 g_tether_l24_wave_amp_end DATA_SECTION(D_L24_001AEFD8) = {
+f32 g_tether_wave_amp_end_l24 DATA_SECTION(D_L24_001AEFD8) = {
 #include "data_inc/D_L24_001AEFD8.inc"
 };
 
-f32 g_tether_l24_wave_height_speed DATA_SECTION(D_L24_001AEFE0) = {
+f32 g_tether_wave_height_speed_l24 DATA_SECTION(D_L24_001AEFE0) = {
 #include "data_inc/D_L24_001AEFE0.inc"
 };
 
-f32 g_tether_l24_wave_side_speed DATA_SECTION(D_L24_001AEFE8) = {
+f32 g_tether_wave_side_speed_l24 DATA_SECTION(D_L24_001AEFE8) = {
 #include "data_inc/D_L24_001AEFE8.inc"
 };
 
-f32 g_tether_l24_wave_side_spacing DATA_SECTION(D_L24_001AEFEC) = {
+f32 g_tether_wave_side_spacing_l24 DATA_SECTION(D_L24_001AEFEC) = {
 #include "data_inc/D_L24_001AEFEC.inc"
 };
 
-f32 g_tether_l24_wave_amp_scale DATA_SECTION(D_L24_001AEFF0) = {
+f32 g_tether_wave_amp_scale_l24 DATA_SECTION(D_L24_001AEFF0) = {
 #include "data_inc/D_L24_001AEFF0.inc"
 };
 
-f32 g_tether_l24_radial_scale DATA_SECTION(D_L24_001AEFF4) = {
+f32 g_tether_radial_scale_l24 DATA_SECTION(D_L24_001AEFF4) = {
 #include "data_inc/D_L24_001AEFF4.inc"
 };
 
-f32 g_tether_l24_wave_amp_speed DATA_SECTION(D_L24_001AEFFC) = {
+f32 g_tether_wave_amp_speed_l24 DATA_SECTION(D_L24_001AEFFC) = {
 #include "data_inc/D_L24_001AEFFC.inc"
 };
 
-f32 g_tether_l24_wave_amp_spacing DATA_SECTION(D_L24_001AF000) = {
+f32 g_tether_wave_amp_spacing_l24 DATA_SECTION(D_L24_001AF000) = {
 #include "data_inc/D_L24_001AF000.inc"
 };
 
-f32 g_tether_l24_height_jitter_min DATA_SECTION(D_L24_001AF014) = 0;
+f32 g_tether_height_jitter_min_l24 DATA_SECTION(D_L24_001AF014) = 0;
 
-f32 g_tether_l24_height_jitter_max DATA_SECTION(D_L24_001AF018) = {
+f32 g_tether_height_jitter_max_l24 DATA_SECTION(D_L24_001AF018) = {
 #include "data_inc/D_L24_001AF018.inc"
 };
 
-f32 g_tether_l24_dir_scale DATA_SECTION(D_L24_001AF058) = {
+f32 g_tether_dir_scale_l24 DATA_SECTION(D_L24_001AF058) = {
 #include "data_inc/D_L24_001AF058.inc"
 };
 
-f32 g_tether_l24_score_scale DATA_SECTION(D_L24_001AF05C) = {
+f32 g_tether_score_scale_l24 DATA_SECTION(D_L24_001AF05C) = {
 #include "data_inc/D_L24_001AF05C.inc"
 };
 

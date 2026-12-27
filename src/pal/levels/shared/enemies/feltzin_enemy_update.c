@@ -5,20 +5,19 @@
 #include "game/audio.h"
 #include "game/math.h"
 
-
 #include "pvars/space_enemy.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "game/particles.h"
 
 extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 extern void *state_get_stored_pointer_value(char *);
 extern void moby_init_state_and_position_pal(char *);
 extern void level_append_object(char *, void *, int, int);
-extern void moby_l00_update_empty_3(void);
-extern void follower_l05_update_pal(char *);
+extern void follower_update_l05_pal(char *);
 extern void moby_spawn_effect_after_guards_pal(Moby *);
 extern int list_count_objects_matching_value(char *, int);
-extern void moby_l05_set_state_value(char *, int);
+extern void moby_set_state_value_l05(char *, int);
 extern void follower_start_wander_pal(char *);
 extern void feltzin_enemy_spawn_exhaust_pal(char *);
 
@@ -39,7 +38,7 @@ void feltzin_enemy_update_pal(Moby *obj)
         moby_init_state_and_position_pal(obj);
         vec_clear_128(scratch_vec);
         if (state->can_fire)
-            level_append_object(obj, moby_l00_update_empty_3, 0, 0);
+            level_append_object(obj, moby_update_empty_3_l00, 0, 0);
         AttachManipulator(obj, 2, &state->joint2_part);
         AttachManipulator(obj, 3, &state->joint3_part);
         return;
@@ -48,7 +47,7 @@ void feltzin_enemy_update_pal(Moby *obj)
     if (!sub->is_active)
         return;
     one = 1;
-    follower_l05_update_pal(obj);
+    follower_update_l05_pal(obj);
     moby_process_collision_hit(obj, 0, 0, 0);
     moby_check_player_in_view_and_range(obj, 1, 32.0f);
     mode = sub->is_active;
@@ -56,7 +55,7 @@ void feltzin_enemy_update_pal(Moby *obj)
         if (state->target_index != -1) {
             sub->wants_side_offset = mode;
             sub->target = &g_moby_pool_start_l05[state->target_index];
-            if (fast_vec_dist((char *)sub->target + 0x10, obj->position) < 10.0f) {
+            if (fast_vec_dist(sub->target->position, obj->position) < 10.0f) {
                 VoicePoolRow *sound1 = VOICE_ROW(state->sound_2F4);
 
                 if (((char *)sound1->voice.moby != obj || !sound1->voice.state)
@@ -80,9 +79,9 @@ void feltzin_enemy_update_pal(Moby *obj)
         }
         if (moby_can_take_next_step(obj)) {
             if (list_count_objects_matching_value(obj, 5) <= 0)
-                moby_l05_set_state_value(obj, 5);
+                moby_set_state_value_l05(obj, 5);
             else
-                moby_l05_set_state_value(obj, 1);
+                moby_set_state_value_l05(obj, 1);
             follower_start_wander_pal(obj);
         }
         fast_dec_word_timer(&state->timer);
@@ -99,20 +98,20 @@ void feltzin_enemy_update_pal(Moby *obj)
 extern void SpawnSpaceProjectile(char *, int, int, int, float, float, float, float, int, int, int);
 
 /* Spawns the object's effect after three guards, then runs the timer. */
-void moby_spawn_effect_after_guards_pal(Moby *object)
+void moby_spawn_effect_after_guards_pal(Moby *moby)
 {
-    SpaceEnemyVars *s1 = object->pvars;
-    FlightMotion *r;
+    SpaceEnemyVars *s1 = moby->pvars;
+    FlightMotion *motion;
 
-    r = moby_get_motion_data(object);
-    if ((char *)r == 0)
+    motion = moby_get_motion_data(moby);
+    if (motion == 0)
         return;
-    if ((int)r->target == 0)
+    if (motion->target == 0)
         return;
     if (s1->timer != 0)
         return;
-    SpawnSpaceProjectile(object, 0x60000090, 1, 0, 0.6f, 2.0f, 1.0f, 1.3f, 0, -1, 0);
+    SpawnSpaceProjectile(moby, 0x60000090, 1, 0, 0.6f, 2.0f, 1.0f, 1.3f, 0, -1, 0);
     if (math_random_int_below(3) == 0)
-        snd_play_from_class_bank(0, 0, object, 0x97C);
+        snd_play_from_class_bank(0, 0, moby, 0x97C);
     s1->timer = 0x32;
 }

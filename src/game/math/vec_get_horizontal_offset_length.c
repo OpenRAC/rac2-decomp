@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 
 
 /* Qwen draft (branch qwen/autonomy, 9650d156), checked by tools/check.py */
@@ -34,10 +35,10 @@ extern char g_origin_vector[] __attribute__((sda));
 
 /* Writes the level unit vector between a point and the position in g_origin_vector. It points
    from the point toward that position when toward is nonzero, and the other way when it is 0. */
-void vec_compute_flat_direction_from_point(char *point, char *direction, int toward)
+void vec_compute_flat_direction_from_point(char *point, Vec4 *direction, int toward)
 {
     FastVecSub(direction, g_origin_vector, point);
-    *(int *)(direction + 8) = 0;
+    direction->i[2] = 0;
     vec_scale_to_length(direction, direction, 1.0f);
     if (toward == 0)
         FastVecScale(direction, direction, -1.0f);

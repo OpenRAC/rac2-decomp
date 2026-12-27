@@ -7,18 +7,20 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
+#include "structs/particle.h"
 
-extern Moby *g_moby_pool_start_l03 __attribute__((sda));
-extern u8 *part_spawn_spinning_spark_pal(void *p, float f0, float f1, float f2, int z, void *local,
-                         float f3, int v, int t);
-extern void value_set_and_smooth_pal(void *entity, float *target, float f, int a, int b);
-extern float g_particle_fire_blend_scale __attribute__((sda));
 typedef struct {
     s32 a;
     s32 b;
     f32 c;
     f32 d;
 } ParticleSetup;
+
+extern Moby *g_moby_pool_start_l03 __attribute__((sda));
+extern u8 *part_spawn_spinning_spark_pal(void *p, float f0, float f1, float f2, int z, void *local,
+                         float f3, int v, int t);
+extern void value_set_and_smooth_pal(void *entity, float *target, float f, int a, int b);
+extern float g_particle_fire_blend_scale __attribute__((sda));
 extern u8 *g_moby_group_lists_l03[];
 
 /* Sets the entity's two blend channels up, then fires two particles: the engine builds
@@ -27,91 +29,91 @@ extern u8 *g_moby_group_lists_l03[];
  * the second one keeps its own pointer to the sub-record: both are the original's own
  * wording, and the compiler's schedule depends on it. */
 void part_fire_blend_particles_pal(Moby *moby) {
-    EndakoPathActorVars *state = moby->pvars;
-    float local_point[4];
+    EndakoPathActorVars *vars = moby->pvars;
+    float buf[4];
     ParticleSetup setup;
-    float joint_pos[4];
+    float spawn_pos[4];
     u16 timer;
-    s32 count;
-    f32 blend_y;
-    u8 *particle_a;
-    u8 *particle_b;
-    u8 *spark_data;
-    u8 *spark_data2;
+    s32 spin;
+    f32 f;
+    Particle *particle;
+    Particle *particle2;
+    u8 *particle_data;
+    u8 *particle2_data;
 
-    fast_dec_word_timer(&state->attack_delay);
-    FastDecTimer(&state->look_delay);
-    FastDecTimer(&state->timer);
-    joint_turn_update(moby, &state->joint0_turn, 0, 0.0432f, PAL_ACCEL(0.3f));
-    joint_turn_update(moby, &state->joint1_turn, 1, 0.0432f, PAL_ACCEL(0.3f));
+    fast_dec_word_timer(&vars->attack_delay);
+    FastDecTimer(&vars->look_delay);
+    FastDecTimer(&vars->timer);
+    joint_turn_update(moby, &vars->joint0_turn, 0, PAL_ACCEL(0.03f), PAL_ACCEL(0.3f));
+    joint_turn_update(moby, &vars->joint1_turn, 1, PAL_ACCEL(0.03f), PAL_ACCEL(0.3f));
     timer = moby->state_time;
     if (timer <= 0xFFFE)
         moby->state_time = timer + 1;
-    vec_transform_by_object_or_given(moby, local_point, state->move.velocity, 0);
-    blend_y = local_point[1] * g_particle_fire_blend_scale;
-    moby->rot[0] = blend_y;
-    /* The four words the engine reads the particle_a's setup from, in the order the
+    vec_transform_by_object_or_given(moby, buf, vars->move.velocity, 0);
+    f = buf[1] * g_particle_fire_blend_scale;
+    moby->rot[0] = f;
+    /* The four words the engine reads the particle's setup from, in the order the
      * original stores them. */
     setup.a = 0;
     setup.c = -0.02f;
     setup.d = 1.0f;
     setup.b = 0;
-    count = math_random_int_below(16);
+    spin = math_random_int_below(16);
     if (math_random_int_below(2))
-        count = -count;
-    moby_transform_joint_to_world(moby, 4, joint_pos);
-    joint_pos[2] += 0.1f;
-    particle_a = part_spawn_spinning_spark_pal(joint_pos, 0.1f, 1.0f, 0.9f, count, &setup,
+        spin = -spin;
+    moby_transform_joint_to_world(moby, 4, spawn_pos);
+    spawn_pos[2] += 0.1f;
+    particle = part_spawn_spinning_spark_pal(spawn_pos, 0.1f, 1.0f, 0.9f, spin, &setup,
                              105000.0f, 0xDF204080, 0);
-    if (particle_a != 0) {
-        spark_data = particle_a + 0x20;
-        *(u16 *)(particle_a + 0xA) = 4;
-        particle_a[9] = FloatToInt(4.0f) + 0x70;
-        *(u32 *)(spark_data + 4) = 2;
-        spark_data[0xA] = 0xDF;
-        spark_data[0xB] = particle_a[0xA];
+    if (particle != 0) {
+        particle_data = particle->data;
+        particle->timer = 4;
+        particle->draw_range = FloatToInt(4.0f) + 0x70;
+        *(u32 *)(particle_data + 4) = 2;
+        particle_data[0xA] = 0xDF;
+        particle_data[0xB] = *(u8 *)&particle->timer;
     }
-    particle_b = part_spawn_spinning_spark_pal(joint_pos, 0.1f, 1.0f, 0.9f, count, &setup,
+    particle2 = part_spawn_spinning_spark_pal(spawn_pos, 0.1f, 1.0f, 0.9f, spin, &setup,
                               105000.0f, 0xDF204080, 0);
-    spark_data2 = particle_b;
-    if (spark_data2 != 0) {
-        *(u16 *)(particle_a + 0xA) = 4;
-        spark_data2 += 0x20;
-        particle_a[9] = FloatToInt(4.0f) + 0x70;
-        *(u32 *)(spark_data2 + 4) = 2;
-        spark_data2[0xA] = 0xDF;
-        spark_data2[0xB] = particle_a[0xA];
+    particle2_data = (unsigned char *)particle2;
+    if (particle2_data != 0) {
+        particle->timer = 4;
+        particle2_data += 0x20;
+        particle->draw_range = FloatToInt(4.0f) + 0x70;
+        *(u32 *)(particle2_data + 4) = 2;
+        particle2_data[0xA] = 0xDF;
+        particle2_data[0xB] = *(u8 *)&particle->timer;
     }
     if (moby->in_view != 0)
-        value_set_and_smooth_pal(moby, (float *)(&state->joint5_turn), 2.5f, 5, 1);
+        value_set_and_smooth_pal(moby, (float *)(&vars->joint5_turn), 2.5f, 5, 1);
 }
 
 /* Same walk as sweeper_bot_mark_stream after seeding two state halfwords. */
 void rivet_bot_mark_stream_pal(Moby *moby) {
-    EndakoPathActorVars *state = moby->pvars;
+    EndakoPathActorVars *vars = moby->pvars;
     u8 *id_list;
-    u8 *cursor;
-    Moby *record_base;
+    u8 *id_cursor;
+    Moby *moby_table;
 
-    state->was_hit = 1;
-    state->look_delay = 0xC8;
+    vars->was_hit = 1;
+    vars->look_delay = 0xC8;
     if (moby->group == MOBY_NO_GROUP)
         return;
     id_list = g_moby_group_lists_l03[moby->group];
     if (id_list == 0)
         return;
-    cursor = id_list;
-    record_base = g_moby_pool_start_l03;
+    id_cursor = id_list;
+    moby_table = g_moby_pool_start_l03;
     for (;;) {
-        Moby *record = (unsigned char *)&record_base->bsphere[((*(unsigned short *)cursor & 0x7FFF)) * 64];
+        Moby *record = (unsigned char *)&moby_table->bsphere[((*(unsigned short *)id_cursor & 0x7FFF)) * 64];
 
         if ((signed char)record->state >= 0) {
             if (record->oclass == MOBY_CLASS_MEGACORP_RIVET_BOT) {
                 *(short *)(record->pvars + 0x336) = 1;
             }
         }
-        if (*(short *)cursor < 0)
+        if (*(short *)id_cursor < 0)
             break;
-        cursor += 2;
+        id_cursor += 2;
     }
 }

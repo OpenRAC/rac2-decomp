@@ -8,12 +8,12 @@
 #include "game/hero.h"
 #include "globals/linked_moby_entry.h"
 
-extern CheckpointState g_level_l20_checkpoint;
+extern CheckpointState g_level_checkpoint_l20;
 /* eased_platform_update (UpdateMoby_4687): a platform that eases from its start
  * position to path point state[0x80] of g_cuboids_l20.  Mode 0 records the start
  * (or, when already triggered, jumps straight to the end and retires the moby),
  * mode 1 waits for a trigger, mode 2 eases along a half cosine, mode 3 waits for the
- * linked moby state[0x94] to release it.  Same family as rising_l20_platform_update.
+ * linked moby state[0x94] to release it.  Same family as rising_platform_update_l20.
  * Built -G8 (g_current_map_index and g_moby_pool_start_l20 through $gp).
  * The end-of-path copies use qcopy_nc: the only accesses around them read the path
  * table pointer and state[0x80], never the moby's position/rotation being written,
@@ -47,7 +47,7 @@ void eased_platform_update(Moby *moby) {
         qcopy(state->start_position, moby->position);
         qcopy(state->start_rotation, moby->rot);
         moby->flags |= MOBY_OWN_MATRIX;
-        if (g_level_l20_checkpoint.mobys.gone[state->needed_flag] != 0
+        if (g_level_checkpoint_l20.mobys.gone[state->needed_flag] != 0
             || (moby->mission != MISSION_NONE && state->uses_mission != 0
                 && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
             || (state->region != -1

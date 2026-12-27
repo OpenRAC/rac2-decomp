@@ -17,6 +17,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/particles.h"
 
 extern int flag_is_third_pending_set(struct Moby *moby);
 extern int flag_set_first_pending(struct Moby *moby);
@@ -109,8 +110,7 @@ extern float g_searchlight_level_offset SDATA(D_L14_001B17C8);
 extern float g_searchlight_approach_rate SDATA(D_L14_001B17D0);
 extern float g_searchlight_decay_rate MACRO_ADDR;
 
-extern void level_l00_call_module_handler_with_arg_9(int, int);
-extern void part_spawn_spark_side(void *);
+extern void ui_show_help_short_l00(int, int);
 
 /* A prison searchlight: waits for the alarm, sweeps while it lasts, then fades out. */
 /* Updates the prison searchlight: waits for the alarm, sweeps its beam, then fades out. */
@@ -133,7 +133,7 @@ void searchlight_update(PrisonLight *object)
         if (object->update)
             part_spawn_spark_side(object);
         if (moby_get_hit(object, 0x10000, 0) || flag_is_third_pending_set(object)) {
-            level_l00_call_module_handler_with_arg_9((int)g_searchlight_handler_data_a, 240);
+            ui_show_help_short_l00((int)g_searchlight_handler_data_a, 240);
             moby_set_state(object, 2, -1);
         }
         if ((void *)g_sound_state.voices[state->sound].moby != object || !g_sound_state.voices[state->sound].state)
@@ -158,7 +158,7 @@ void searchlight_update(PrisonLight *object)
             snd_stop_voice(state->sound);
         state->sound = -1;
         if (!g_hero.vehicle_mode) {
-            level_l00_call_module_handler_with_arg_9((int)g_searchlight_handler_data_b, 240);
+            ui_show_help_short_l00((int)g_searchlight_handler_data_b, 240);
             flags = object->flags;
             object->pending = 0;
             flags |= 0x41;
@@ -177,7 +177,6 @@ void searchlight_update(PrisonLight *object)
 }
 
 extern float g_protopet_distance_threshold __attribute__((sda));
-extern void part_spawn_explosion_with_sparks(char *a0, char *a1, int a2, float f12, float f13);
 
 /* Resets the moby's scale when its model says so, then lets it fall or die. */
 /* Updates a falling object that dies when it runs out of health or drops too low, and fixes the size of its Protopet child. */
@@ -210,10 +209,10 @@ void protopet_holder_update(char *moby)
     }
 }
 
-extern float g_ribbon_l14_uv_scroll __attribute__((sda));
+extern float g_ribbon_uv_scroll_l14 __attribute__((sda));
 extern float g_ribbon_scroll_speed __attribute__((sda));
-extern int g_ribbon_l14_draw_param_a __attribute__((sda));
-extern int g_ribbon_l14_draw_param_b __attribute__((sda));
+extern int g_ribbon_draw_param_a_l14 __attribute__((sda));
+extern int g_ribbon_draw_param_b_l14 __attribute__((sda));
 extern int g_ribbon_pair_color_a __attribute__((sda));
 extern int g_ribbon_pair_color_b __attribute__((sda));
 extern float g_ribbon_fade_start __attribute__((sda));
@@ -227,11 +226,11 @@ extern void DrawPrisonScrollingRibbonWithHalo(char *, char *, int, int, int, flo
 void gfx_draw_ribbon_pair(Moby *object) {
     AranosGfxDraw2Vars *state = object->pvars;
 
-    g_ribbon_l14_uv_scroll -= g_ribbon_scroll_speed;
-    if (g_ribbon_l14_uv_scroll <= -8.0f)
-        g_ribbon_l14_uv_scroll += 8.0f;
+    g_ribbon_uv_scroll_l14 -= g_ribbon_scroll_speed;
+    if (g_ribbon_uv_scroll_l14 <= -8.0f)
+        g_ribbon_uv_scroll_l14 += 8.0f;
     DrawPrisonScrollingRibbonWithHalo(object, g_ribbon_row_table_l14[state->unk_38],
-        g_ribbon_l14_draw_param_a, g_ribbon_l14_draw_param_b, state->unk_2C - 2,
+        g_ribbon_draw_param_a_l14, g_ribbon_draw_param_b_l14, state->unk_2C - 2,
         state->core_width, state->halo_width, g_ribbon_end_scale);
     DrawPrisonScrollingRibbonWithHalo(object, g_ribbon_row_table_l14[state->unk_38] + 0x140,
         g_ribbon_pair_color_a, g_ribbon_pair_color_b, state->unk_2C,
@@ -380,7 +379,7 @@ extern int g_group_marker_scale_vec __attribute__((sda));
 extern int g_group_marker_tween_colors[2];
 
 /* For every live class-0x112B entity in the owner's group, builds the marker's vector from the
-   entity's size and stored position and hands it to gfx_l00_draw_billboard_quad with the second colour
+   entity's size and stored position and hands it to gfx_draw_billboard_quad_l00 with the second colour
    pair blended by the entity's pulse. */
 void group_marker_draw(Moby *self)
 {
@@ -408,7 +407,7 @@ void group_marker_draw(Moby *self)
                         member_vars = member->pvars;
                         FastVecScale(position, &g_group_marker_scale_vec, member_vars->scale);
                         transform_vector(position, position, &member_vars->joint_position);
-                        gfx_l00_draw_billboard_quad(position,
+                        gfx_draw_billboard_quad_l00(position,
                                           FastTweenColor(g_group_marker_tween_colors[0], g_group_marker_tween_colors[1],
                                                         member_vars->blend),
                                           member_vars->scale * 0.2f, 0.08f);

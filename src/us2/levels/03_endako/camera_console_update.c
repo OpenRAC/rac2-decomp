@@ -1,5 +1,5 @@
 #include "names.h"
-/* camera_console_update_us2, the USA v2.00 copy of camera_console_update: the same C, where rename level_clear_table_entry becomes level_clear_table_entry_us2; rename level_set_table_entry becomes level_set_table_entry_us2. */
+/* camera_console_update_us2, the USA v2.00 copy of camera_console_update: the same C, where rename ui_clear_late_hook becomes ui_clear_late_hook_us2; rename ui_set_late_hook becomes ui_set_late_hook_us2. */
 #include "common.h"
 #include "structs/pad.h"
 #include "pvars/endako_camera_console.h"
@@ -17,9 +17,9 @@
 extern void camera_select_remote_view(char *, void *, void *);
 extern void console_start_remote_view(char *);
 extern void console_end_remote_view(char *);
-extern void level_clear_table_entry_us2(int);
+extern void ui_clear_late_hook_us2(int);
 extern int entity_prepare_shot(void *);
-extern int level_set_table_entry_us2(void *, void *, int);
+extern int ui_set_late_hook_us2(void *, void *, int);
 extern int menu_draw_two_line_panel(void);
 /* Entity pool base (256-byte entries): absolute and $gp-relative views. */
 extern Moby *g_moby_pool_start_l03 MACRO_ADDR;
@@ -27,53 +27,53 @@ extern Moby *g_moby_record_base_gp SDATA(D_L03_001B2A1C);
 extern CameraSystem g_camera_l03;
 extern char g_str_camera_console_entry[];
 /* Updates a camera console. When the player stands in front of it and presses the button, the view switches to a remote camera, and it switches back on the next press. */
-void camera_console_update_us2(Moby *moby)
+void camera_console_update_us2(Moby *obj)
 {
     char mat[0x40] __attribute__((aligned(16)));
-    float local[4] __attribute__((aligned(16)));
-    float rot[4] __attribute__((aligned(16)));
+    float local_pos[4] __attribute__((aligned(16)));
+    float rotation[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
-    float cam1[4] __attribute__((aligned(16)));
-    float cam2[4] __attribute__((aligned(16)));
-    EndakoCameraConsoleVars *vars = moby->pvars;
-    switch (moby->state) {
+    float camera_pos[4] __attribute__((aligned(16)));
+    float camera_rot[4] __attribute__((aligned(16)));
+    EndakoCameraConsoleVars *vars = obj->pvars;
+    switch (obj->state) {
     case 0:
         if (vars->linked_moby == -1) {
-            DeleteMoby(moby);
+            DeleteMoby(obj);
             break;
         }
         vars->current = -1;
-        moby->collision = 0;
-        moby->flags |= MOBY_HIDDEN;
-        moby->in_view = 0;
-        moby_set_state(moby, 1, -1);
+        obj->collision = 0;
+        obj->flags |= MOBY_HIDDEN;
+        obj->in_view = 0;
+        moby_set_state(obj, 1, -1);
         break;
     case 1:
     case 2:
-        if (vec_distance_xy(moby->position, g_hero.motion.pos) < 6.0f && g_hero.grounded_frames) {
-            matrix_from_basis_rows(mat, moby->rot_rows);
-            FastVecSub(local, g_hero.motion.pos, moby->position);
-            matrix_mul_vec3(local, local, mat);
-            if (moby->state == 1 && flag_is_third_pending_set(moby))
-                moby_set_state(moby, 2, -1);
-            if (local[0] < 4.0f && local[0] > 0.0f && local[1] < 2.5f && local[1] > -2.5f) {
-                if (moby->state == 1) {
+        if (vec_distance_xy(obj->position, g_hero.motion.pos) < 6.0f && g_hero.grounded_frames) {
+            matrix_from_basis_rows(mat, obj->rot_rows);
+            FastVecSub(local_pos, g_hero.motion.pos, obj->position);
+            matrix_mul_vec3(local_pos, local_pos, mat);
+            if (obj->state == 1 && flag_is_third_pending_set(obj))
+                moby_set_state(obj, 2, -1);
+            if (local_pos[0] < 4.0f && local_pos[0] > 0.0f && local_pos[1] < 2.5f && local_pos[1] > -2.5f) {
+                if (obj->state == 1) {
                     TryClaimNotice(8, 0x1310, 1);
                     break;
                 }
                 TryClaimNotice(8, 0x12fa, 1);
                 if (hero_is_allowed_for_mode(8) && (g_pad_state.pressed & PAD_TRIANGLE)) {
-                    moby_set_state(moby, 3, -1);
+                    moby_set_state(obj, 3, -1);
                     *(VecQuad *)pos = 0;
                     pos[0] = 2.0f;
-                    matrix_mul_vec3(pos, pos, moby->rot_rows);
-                    FastVecAdd(pos, pos, moby->position);
-                    vec_clear_128(rot);
-                    rot[2] = FastAddRotations(moby->rot[2], 3.14159f);
-                    hero_reset_position_and_direction(pos, rot, 0x31, 1);
+                    matrix_mul_vec3(pos, pos, obj->rot_rows);
+                    FastVecAdd(pos, pos, obj->position);
+                    vec_clear_128(rotation);
+                    rotation[2] = FastAddRotations(obj->rot[2], 3.14159f);
+                    hero_reset_position_and_direction(pos, rotation, 0x31, 1);
                     g_hero.ship_moby = &g_moby_pool_start_l03[vars->linked_moby];
-                    camera_select_remote_view(moby, cam1, cam2);
-                    SetCamera5Pose(cam1, cam2, 1, 0, 0);
+                    camera_select_remote_view(obj, camera_pos, camera_rot);
+                    SetCamera5Pose(camera_pos, camera_rot, 1, 0, 0);
                     console_start_remote_view(&g_moby_pool_start_l03[vars->linked_moby]);
                 }
             }
@@ -89,10 +89,10 @@ void camera_console_update_us2(Moby *moby)
             g_camera_l03.unk_3D4 = 64.42f;
             g_camera_l03.active = 1;
             g_camera_l03.mode = 0;
-            moby_set_state(moby, 2, -1);
-            level_clear_table_entry_us2(0);
+            moby_set_state(obj, 2, -1);
+            ui_clear_late_hook_us2(0);
         } else {
-            camera_select_remote_view(moby, mat, mat + 0x10);
+            camera_select_remote_view(obj, mat, mat + 0x10);
             object_copy_vector_to_selected(mat);
             cam_set_state_rotation(mat + 0x10);
             if (vars->shot_moby != -1
@@ -100,7 +100,7 @@ void camera_console_update_us2(Moby *moby)
                 if (vars->moby_to_flag != -1)
                     moby_set_flag_bit(&g_moby_record_base_gp[vars->moby_to_flag], 1);
             }
-            level_set_table_entry_us2(g_str_camera_console_entry, menu_draw_two_line_panel, 0);
+            ui_set_late_hook_us2(g_str_camera_console_entry, menu_draw_two_line_panel, 0);
         }
         break;
     }

@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Particle;
+
 /*
  * Class 2859 (MOBY_CLASS_MUTANT_MUCKDWELLER).
  * Its update: muckdweller_update.
@@ -52,7 +54,7 @@ typedef struct MuckdwellerVars {
     /* 0x3E5 */ u8 pad_3E5[0x3];
     /* 0x3E8 */ f32 yaw_velocity;
     /* 0x3EC */ f32 pitch_velocity;
-    /* 0x3F0 */ void *particle;
+    /* 0x3F0 */ struct Particle *particle;
     /* 0x3F4 */ f32 distance;
     /* 0x3F8 */ s32 aim_target;
     /* 0x3FC */ void *group_stage;

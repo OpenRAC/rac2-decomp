@@ -15,6 +15,8 @@
 #include "game/collision.h"
 #include "game/audio.h"
 #include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShieldDomeVars {
@@ -25,11 +27,6 @@ typedef struct ShieldDomeVars {
 } ShieldDomeVars;
 
 extern unsigned int g_moby_pool_start_l04;
-
-
-extern void glow_ring_init_variant(unsigned char *a0);
-
-extern void glow_ring_update_variant(unsigned char *a0);
 
 /* Update for the hoverbike race item box: waits for its owner slot to be active, then shows or hides itself. */
 void hoverbike_race_item_box_update(Moby *moby) {
@@ -58,7 +55,6 @@ void hoverbike_race_item_box_update(Moby *moby) {
     }
 }
 
-
 /* The spawned object's state: a jitter table, a scale and a link back to the entity. */
 typedef struct {
     float jitter[28];
@@ -68,10 +64,6 @@ typedef struct {
     float age;
 } L04_FBD80Vars;
 
-extern unsigned char *ref_L04_003FBD80_00(int kind);
-extern int ref_L04_003FBD80_01(int a0, int a1, void *owner);
-extern float ref_L04_003FBD80_02(float low, float high);
-extern void moby_damage_in_firing_cone(unsigned char *object, L04_FBD80Vars *vars);
 extern int g_shield_dome_sound_handle __attribute__((sda));
 
 /* Spawns a kind-0xABE object for an entity of kind 0xBBC: it takes the entity's 8-byte
@@ -93,14 +85,14 @@ unsigned char *shield_dome_spawn(Moby *owner, VecQuad *pos_in)
     *(VecQuad *)spawn_pos = *pos_in;
     if (owner == 0 || owner->oclass != MOBY_CLASS_HOVERBIKE_RACE)
         return 0;
-    dome = ref_L04_003FBD80_00(0xABE /* moby class 2750 */);
+    dome = CreateMoby(0xABE /* moby class 2750 */);
     if (dome != 0) {
         owner_vars = owner->pvars;
         dome->update_dist = 0x7F;
         dome->draw_dist = 0x7F;
         dome->in_view = 1;
         dome_vars = dome->pvars;
-        handle = ref_L04_003FBD80_01(9, 0, owner);
+        handle = PlayMobySound(9, 0, owner);
         owner_word = owner->light;
         g_shield_dome_sound_handle = handle;
         dome->light = owner_word;
@@ -114,7 +106,7 @@ unsigned char *shield_dome_spawn(Moby *owner, VecQuad *pos_in)
         dome_vars->timer = 0;
         dome_vars->age = 0;
         for (i = 0; i < 28; i++) {
-            dome_vars->jitter[i] = ref_L04_003FBD80_02(-10.0f, 10.0f) * 0.013333335f;
+            dome_vars->jitter[i] = math_random_float_range(-10.0f, 10.0f) * 0.013333335f;
             if (i == 0 || i == 27)
                 dome_vars->jitter[i] = 0;
         }
@@ -133,7 +125,6 @@ extern LevelPath *g_paths_l04[];
 extern void moby_start_timed_effect(unsigned char *, unsigned char *);
 extern int moby_count_slot_objects_find_free(unsigned char *, unsigned char *);
 extern unsigned char *SpawnChildMoby(void *, void *);
-extern void *level_build_spawn_record(void *, void *, void *, void *, void *, void *, int, int, int);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 typedef struct {

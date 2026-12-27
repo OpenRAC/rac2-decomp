@@ -11,7 +11,7 @@
 #include "structs/camera.h"
 #include "globals/linked_effect_entry.h"
 
-extern CheckpointState g_level_l03_checkpoint;
+extern CheckpointState g_level_checkpoint_l03;
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -37,12 +37,12 @@ typedef struct {
    &p->displacement and &p->velocity are written out each time: gcse keeps the first computation
    in a saved register. */
 /* Updates an explosive crate: rests, falls when it loses its ground, flashes, blows up and respawns later. (PAL: 50 Hz timings) */
-void explosive_crate_update_pal(Moby *object)
+void explosive_crate_update_pal(Moby *moby)
 {
-    char buf[0x10] __attribute__((aligned(16)));
+    char temp_pos[0x10] __attribute__((aligned(16)));
     char direction[0x10] __attribute__((aligned(16)));
     char hit[0x10] __attribute__((aligned(16)));
-    Moby *actor=(Moby *)object;
+    Moby *actor=(Moby *)moby;
     Private7E20 *vars = actor->pvars;
     switch (actor->state) {
     case 0: {
@@ -53,61 +53,61 @@ void explosive_crate_update_pal(Moby *object)
         vars->flags|=1;
         if (actor->oclass==MOBY_CLASS_EXPLOSIVE_CRATE_3) {
             id=(u16)actor->uid;
-            if (g_level_l03_checkpoint.mobys.gone[(s16)id] ||
+            if (g_level_checkpoint_l03.mobys.gone[(s16)id] ||
                 ((g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)] >> ((id&1)?4:0))&7)) {
                 qcopy(actor->position,g_cuboids_l03[vars->index].position);
             }
         }
-        moby_set_state(object,1,-1);
+        moby_set_state(moby,1,-1);
         break;
     }
     case 1: {
         u16 id;
         if (!(g_level_frame_count_l03&7)) {
             if (coll_probe_ground_height_below(actor->position,0,0.5f)+0.05f<=actor->position[2])
-                moby_set_state(object,3,-1);
+                moby_set_state(moby,3,-1);
         }
         if (actor->oclass==MOBY_CLASS_EXPLOSIVE_CRATE_4) {
-            Impact *effect=moby_get_hit(object,0x10001,0);
-            if (effect) {
-                moby_set_state(object,4,-1);
-                if (*(char **)(&effect->source) && *(s16 *)(*(char **)(&effect->source)+0xAA)==0xB85)
+            Impact *hit_moby=moby_get_hit(moby,0x10001,0);
+            if (hit_moby) {
+                moby_set_state(moby,4,-1);
+                if (*(char **)(&hit_moby->source) && *(s16 *)(*(char **)(&hit_moby->source)+0xAA)==0xB85)
                     vars->delay=1;
                 else vars->delay=8;
             }
-            if (g_hero.coll_hit_moby==object || g_hero.ground_moby==object ||
-                g_hero.moby_ahead==object || g_hero.ledge_moby==object)
-                moby_set_state(object,4,-1);
+            if (g_hero.coll_hit_moby==moby || g_hero.ground_moby==moby ||
+                g_hero.moby_ahead==moby || g_hero.ledge_moby==moby)
+                moby_set_state(moby,4,-1);
         } else if (vars->pending && g_hero.state.current!=HERO_STATE_RIDE) {
             vars->pending=0;
             if (IsPointInCuboid(actor->position,vars->index)) {
                 qcopy(actor->position,g_cuboids_l03[vars->index].position);
                 id=(u16)actor->uid;
                 if (id&1) {
-                    u8 *nibble=&g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
-                    if (((*nibble>>4)&7)!=7) *nibble+=16;
+                    u8 *packed_byte=&g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
+                    if (((*packed_byte>>4)&7)!=7) *packed_byte+=16;
                 } else {
-                    u8 *nibble=&g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
-                    if ((*nibble&7)!=7) *nibble+=1;
+                    u8 *packed_byte=&g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
+                    if ((*packed_byte&7)!=7) *packed_byte+=1;
                 }
             } else path_push_point_away(vars->effect,actor->position,actor->position,2.5f);
         }
         break;
     }
     case 2: {
-        f32 length;
+        f32 pull_length;
         f32 offset=2.3f;
         vars->displacement[2]+=offset;
-        length=FastVecLength((char *)&vars->displacement);
-        if (length!=0.0f) {
-            math_approach_target_with_braking(&vars->damping,length,PAL_ACCEL(PER_SEC_SQ(1)),PAL_ACCEL(PER_SEC_SQ(1)),PAL_SPEED(PER_SEC(1)));
-            length-=vars->damping;
-            if (length<0.0f) length=0.0f;
-            vec_scale_to_length((char *)&vars->displacement,(char *)&vars->displacement,length);
+        pull_length=FastVecLength((char *)&vars->displacement);
+        if (pull_length!=0.0f) {
+            math_approach_target_with_braking(&vars->damping,pull_length,PAL_ACCEL(PER_SEC_SQ(1)),PAL_ACCEL(PER_SEC_SQ(1)),PAL_SPEED(PER_SEC(1)));
+            pull_length-=vars->damping;
+            if (pull_length<0.0f) pull_length=0.0f;
+            vec_scale_to_length((char *)&vars->displacement,(char *)&vars->displacement,pull_length);
         }
         vars->displacement[2]-=offset;
-        moby_transform_joint_to_world(vars->node,2,buf);
-        FastVecAdd(actor->position,buf,(char *)&vars->displacement);
+        moby_transform_joint_to_world(vars->node,2,temp_pos);
+        FastVecAdd(actor->position,temp_pos,(char *)&vars->displacement);
         break;
     }
     case 3: {
@@ -117,56 +117,56 @@ void explosive_crate_update_pal(Moby *object)
         vars->ground=coll_probe_ground_height_below(actor->position,0,0.5f);
         if (actor->position[2]<=vars->ground) {
             if (actor->oclass==MOBY_CLASS_EXPLOSIVE_CRATE_4) {
-                if (GetCollHitMaterial()==1) moby_set_state(object,5,-1);
-                else moby_set_state(object,4,-1);
-            } else moby_set_state(object,1,-1);
-            snd_play_from_class_bank(3,0,object,0x94A);
+                if (GetCollHitMaterial()==1) moby_set_state(moby,5,-1);
+                else moby_set_state(moby,4,-1);
+            } else moby_set_state(moby,1,-1);
+            snd_play_from_class_bank(3,0,moby,0x94A);
             vars->effectTimer=2;
             vec_clear_128((char *)&vars->velocity);
             actor->position[2]=vars->ground;
             vars->pending=1;
         }
-        moby_init_effect_track(object);
+        moby_init_effect_track(moby);
         break;
     }
     case 4:
-        if (flag_set_first_pending(object) && !vars->delay) vars->delay=108;
-        if (FastDecTimer((char *)&vars->delay)) moby_set_state(object,5,-1);
+        if (flag_set_first_pending(moby) && !vars->delay) vars->delay=108;
+        if (FastDecTimer((char *)&vars->delay)) moby_set_state(moby,5,-1);
         if (vars->delay%50<8) {
-            snd_play_from_class_bank(0,0,object,0xCFC);
+            snd_play_from_class_bank(0,0,moby,0xCFC);
             actor->glow_color=0x800000C0;
         } else actor->glow_color=vars->drawFlags;
         break;
     case 5: {
         char *position=(char *)actor->position;
-        qcopy(buf,position);
-        *(f32 *)(buf+8)+=1.0f;
-        snd_play_from_class_bank(1,0,object,0xCFC);
-        FastVecSub(direction,(char *)g_camera_l03.pos,buf);
+        qcopy(temp_pos,position);
+        *(f32 *)(temp_pos+8)+=1.0f;
+        snd_play_from_class_bank(1,0,moby,0xCFC);
+        FastVecSub(direction,(char *)g_camera_l03.pos,temp_pos);
         vec_scale_to_length(direction,direction,1.0f);
         *(VecQuad *)(hit)=0;
         *(f32 *)(hit+8)=1.0f;
         FastVecAdd(hit,hit,position);
-        coll_sweep_from_object(object,hit,0x10001,0,1,0,4.0f,4.0f,1.0f);
-        part_spawn_blast_effect_moby_pal(object,buf,direction,0.0f);
+        coll_sweep_from_object(moby,hit,0x10001,0,1,0,4.0f,4.0f,1.0f);
+        part_spawn_blast_effect_moby_pal(moby,temp_pos,direction,0.0f);
         actor->collision=0;
         actor->flags=(actor->flags|0x41)&~0x1000;
-        moby_set_state(object,6,-1);
+        moby_set_state(moby,6,-1);
         break;
     }
     case 6:
-        if (flag_set_first_pending(object)) vars->respawnDelay=50;
+        if (flag_set_first_pending(moby)) vars->respawnDelay=50;
         if (FastDecTimer((char *)&vars->respawnDelay)) {
             qcopy(actor->position,(char *)&vars->home);
-            qcopy(buf,actor->position);
-            *(f32 *)(buf+8)+=1.3f;
-            if (!coll_test_point(buf,0,object,1.2f) &&
-                (*(f32 *)(buf+8)+=1.0f,!coll_test_point(buf,0,object,1.2f))) {
-                moby_set_state(object,1,-1);
+            qcopy(temp_pos,actor->position);
+            *(f32 *)(temp_pos+8)+=1.3f;
+            if (!coll_test_point(temp_pos,0,moby,1.2f) &&
+                (*(f32 *)(temp_pos+8)+=1.0f,!coll_test_point(temp_pos,0,moby,1.2f))) {
+                moby_set_state(moby,1,-1);
                 actor->glow_color=vars->drawFlags;
                 actor->flags=(actor->flags&~0x41)|0x1000;
-                actor->collision=object->pclass->collision;
-                moby_fuse_linked_objects(object,(char *)&vars->home,actor->rot,0,0);
+                actor->collision=moby->pclass->collision;
+                moby_fuse_linked_objects(moby,(char *)&vars->home,actor->rot,0,0);
                 actor->hit_slot=255;
             } else vars->respawnDelay=25;
         }

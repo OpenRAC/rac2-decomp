@@ -18,10 +18,10 @@ extern void part_spawn_debris_burst(void *);
 extern f32 level_get_water_height(void);
 /* EE argument banks retain three integer arguments and one float argument. */
 extern s32 coll_test_point(void *, s32, f32, s32);
-extern void part_l01_spawn_explosion_particles(void *, void *);
+extern void part_spawn_explosion_particles_l01(void *, void *);
 extern int coll_cast_object_line(s32, void *, void *, s32, f32, f32, s32, s32, s32);
 /* Moves a falling object each frame and removes it when it lands or leaves the level. */
-void falling_l01_object_update(Moby *obj) {
+void falling_object_update_l01(Moby *obj) {
     f32 pos[4] __attribute__((aligned(16)));
     f32 bottom[4] __attribute__((aligned(16)));
     FallingObject2852Vars *state = obj->pvars;
@@ -33,8 +33,8 @@ void falling_l01_object_update(Moby *obj) {
     if ((obj->anim_flags & MOBY_ANIM_ENDED) && obj->next_seq != 1) anim_start_blended(obj, 1, 0, 10);
     height = level_get_water_height();
     if ((coll_test_point(obj->position, 0, g_falling_object_collision_radius, state->owner) &&
-          (!(u8 *)g_collision_hit_l01.moby || *(s16 *)((u8 *)g_collision_hit_l01.moby + 0xAA) != 0x660)) || obj->position[2] < height) {
-        part_l01_spawn_explosion_particles(obj, state);
+          (!(u8 *)g_collision_hit_l01.moby || g_collision_hit_l01.moby->oclass != 0x660)) || obj->position[2] < height) {
+        part_spawn_explosion_particles_l01(obj, state);
         qcopy(bottom, obj->position);
         bottom[2] -= 6.0f;
         coll_cast_object_line((s32)g_hero.moby, obj->position, bottom, 1, 0.0001f, 1.0f, 0, 1, 0);

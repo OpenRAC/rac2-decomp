@@ -24,12 +24,12 @@ extern int sprintf(char *, char *, ...);
 int monsterpedia_page_draw_us2(void)
 {
     char text[64];
-    int inactive, color, width, center, count;
-    char *format, *count_format;
+    int dim_color, button_color, bar_width, center_x, count;
+    char *line_format, *count_format;
     int active = 1;
     float alpha, zero = 0.0f;
 
-    inactive = math_ping_pong_blend_values(0x60442D00, 0x80FFDE8D, 25, 0, 0);
+    dim_color = math_ping_pong_blend_values(0x60442D00, 0x80FFDE8D, 25, 0, 0);
     SetupGifPaging(0);
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xAE), 0x60442D00, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xAF), 0x60241700, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
@@ -40,35 +40,35 @@ int monsterpedia_page_draw_us2(void)
     text_draw_medium(31, 122, 0x80F0F0F0ULL, GetLocalizedString(0x3088), -1);
     text_draw_medium(31, 152, 0x80F0F0F0ULL, GetLocalizedString(0x308B), -1);
 
-    format = g_str_menu_line_fmt;
-    sprintf(text, format, GetLocalizedString(0x308C));
+    line_format = g_str_menu_line_fmt;
+    sprintf(text, line_format, GetLocalizedString(0x308C));
     count = strlen(text);
     text_draw_medium(31, 184, 0x80F0F0F0ULL, text, count);
-    sprintf(text, format, GetLocalizedString(0x308D));
+    sprintf(text, line_format, GetLocalizedString(0x308D));
     count = strlen(text);
     text_draw_medium(31, 201, 0x80F0F0F0ULL, text, count);
     text_draw_right_aligned_medium(475, 373, 0x80F0F0F0ULL, GetLocalizedString(0x2DD8), -1);
     text_draw_centered_small(154, 26, 0x80F0F0F0ULL, GetLocalizedString(0x305C), -1);
 
     if (g_kill_event_counts[g_monsterpedia_cursor][0] != 0 || g_kill_event_counts[g_monsterpedia_cursor][1] != 0) {
-        width = (int)((float)g_monsterpedia_entries[g_monsterpedia_cursor].stats[0] * 2.44f);
-        if (width > 244)
-            width = 244;
-        AppendScreenRectPacket(31, 78, width + 31, 88, 0x55F0C070ULL, 0);
-        width = (int)((float)g_monsterpedia_entries[g_monsterpedia_cursor].stats[1] * 2.44f);
-        if (width > 244)
-            width = 244;
-        AppendScreenRectPacket(31, 108, width + 31, 118, 0x55F0C070ULL, 0);
-        width = (int)((float)g_monsterpedia_entries[g_monsterpedia_cursor].stats[2] * 2.44f);
-        if (width > 244)
-            width = 244;
-        AppendScreenRectPacket(31, 139, width + 31, 150, 0x55F0C070ULL, 0);
-        width = (int)((float)g_monsterpedia_entries[g_monsterpedia_cursor].stats[3] * 2.44f);
-        if (width > 244)
-            width = 244;
-        AppendScreenRectPacket(31, 169, width + 31, 180, 0x55F0C070ULL, 0);
+        bar_width = (int)((float)g_monsterpedia_entries[g_monsterpedia_cursor].stats[0] * 2.44f);
+        if (bar_width > 244)
+            bar_width = 244;
+        AppendScreenRectPacket(31, 78, bar_width + 31, 88, 0x55F0C070ULL, 0);
+        bar_width = (int)((float)g_monsterpedia_entries[g_monsterpedia_cursor].stats[1] * 2.44f);
+        if (bar_width > 244)
+            bar_width = 244;
+        AppendScreenRectPacket(31, 108, bar_width + 31, 118, 0x55F0C070ULL, 0);
+        bar_width = (int)((float)g_monsterpedia_entries[g_monsterpedia_cursor].stats[2] * 2.44f);
+        if (bar_width > 244)
+            bar_width = 244;
+        AppendScreenRectPacket(31, 139, bar_width + 31, 150, 0x55F0C070ULL, 0);
+        bar_width = (int)((float)g_monsterpedia_entries[g_monsterpedia_cursor].stats[3] * 2.44f);
+        if (bar_width > 244)
+            bar_width = 244;
+        AppendScreenRectPacket(31, 169, bar_width + 31, 180, 0x55F0C070ULL, 0);
         if (g_monsterpedia_cursor < g_item_list_next_row) {
-            color = (g_pad_state.held_unmasked & PAD_RIGHT) ? 0x80F0F0F0 : inactive;
+            button_color = (g_pad_state.held_unmasked & PAD_RIGHT) ? 0x80F0F0F0 : dim_color;
             {
                 char *sprite = image_table_find(g_ui->images, 0x4A);
                 {
@@ -77,12 +77,12 @@ int monsterpedia_page_draw_us2(void)
                 }
                 if (g_hud_mode == active)
                     alpha += -0.05f;
-                gfx_draw_scaled_object_two_axes(sprite, color, 316.0f, 278.0f, 1.0f, alpha, zero);
+                gfx_draw_scaled_object_two_axes(sprite, button_color, 316.0f, 278.0f, 1.0f, alpha, zero);
             }
             text_draw_right_aligned_medium(470, 276, 0x80F0F0F0ULL, GetLocalizedString(0x2DD7), -1);
         }
         if (g_monsterpedia_cursor >= 2) {
-            color = (g_pad_state.held_unmasked & PAD_LEFT) ? 0x80F0F0F0 : inactive;
+            button_color = (g_pad_state.held_unmasked & PAD_LEFT) ? 0x80F0F0F0 : dim_color;
             {
                 char *sprite = image_table_find(g_ui->images, 0x4B);
                 {
@@ -91,13 +91,13 @@ int monsterpedia_page_draw_us2(void)
                 }
                 if (g_hud_mode == 1)
                     alpha += -0.05f;
-                gfx_draw_scaled_object_two_axes(sprite, color, 207.0f, 278.0f, 1.0f, alpha, zero);
+                gfx_draw_scaled_object_two_axes(sprite, button_color, 207.0f, 278.0f, 1.0f, alpha, zero);
             }
             text_draw_medium(55, 276, 0x80F0F0F0ULL, GetLocalizedString(0x2DD6), -1);
         }
         gfx_disable_screen_flag();
-        center = g_screen_width / 2;
-        text_draw_centered_medium(center, 276, 0x80F0F0F0ULL, GetLocalizedString(g_monsterpedia_entries[g_monsterpedia_cursor].name), -1);
+        center_x = g_screen_width / 2;
+        text_draw_centered_medium(center_x, 276, 0x80F0F0F0ULL, GetLocalizedString(g_monsterpedia_entries[g_monsterpedia_cursor].name), -1);
         gfx_enable_screen_flag();
         text_draw_medium(156, 185, 0x80F0F0F0ULL, GetLocalizedString(g_monsterpedia_entries[g_monsterpedia_cursor].description), -1);
         if (g_monsterpedia_entries[g_monsterpedia_cursor].detail == -1) {

@@ -14,6 +14,9 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/audio.h"
+#include "game/render.h"
+#include "game/particles.h"
+#include "game/weapons.h"
 #include "globals/charged_beam_state.h"
 #include "globals/beam_oscillator_entry.h"
 extern u8 g_charged_beam_weapon_index[];
@@ -29,12 +32,8 @@ extern char *g_charged_beam_effect_moby __attribute__((sda));
 extern int g_charged_beam_timer __attribute__((sda));
 extern BeamOscillatorEntry g_beam_oscillator_table[4];
 extern void hud_add_moby_marker(void *, float, unsigned int, int, int, float, int, float, int);
-extern int effect_is_count_two(void);
-extern void *effect_spawn_moby(char *, char *, char *, char *);
-extern void weapon_draw_beam_network(void *);
 /* The binder: gfx_add_draw_callback_third in 23 programs, its twin gfx_queue_draw_callback in levels 08, 09,
    19 and 30, so the call carries a name without an address. */
-extern void ref_L00_003A0F30_00(void (*)(void *), void *);
 
 /* Initialize the beam oscillators and update the weapon's charge cycle. */
 void charged_beam_weapon_update(Moby *moby)
@@ -94,7 +93,7 @@ void charged_beam_weapon_update(Moby *moby)
         g_charged_beam_init_flag = 1;
     }
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         unsigned int color;
         if (state->cooldown != 0.0f && get_ammo(-1))
@@ -185,7 +184,7 @@ updateCharge:
     }
     }
     if (moby->in_view)
-        ref_L00_003A0F30_00(weapon_draw_beam_network, moby);
+        gfx_register_overlay_draw_callback(weapon_draw_beam_network, moby);
     state->glow_phase = FastAddRotations(state->glow_phase, state->charge * DEG(18));
     state->glow_sin = FastSin(state->glow_phase * 0.5f);
     state->glow_cos = FastCos(state->glow_phase * 0.5f);

@@ -66,8 +66,8 @@ void cam_update_aim_values(s32 *counter, Moby *moby) {
     f32 fade, scale_a, scale_b, scale_c;
 
     owner = moby->pvars;
-    if (*(s16 *)((u8 *)(u8 *)g_camera_l08.current + 0x86) == 0) {
-        *(s32 *)((u8 *)*(u8 **)((u8 *)(u8 *)g_camera_l08.current + 0x70) + 0x250) = 2;
+    if (g_camera_l08.current->id == 0) {
+        *(s32 *)((u8 *)g_camera_l08.current->state_buf + 0x250) = 2;
     }
 
     follow_camera_set_look_height(g_aim_camera_offset_x, g_aim_camera_offset_y, g_aim_camera_offset_z);

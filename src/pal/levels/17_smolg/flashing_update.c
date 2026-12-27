@@ -17,28 +17,28 @@ extern s32 g_level_frame_count_alt3;
    with 0x80404040 otherwise; then it sets the sub-object's two flag words. */
 void flashing_update_pal(Moby *moby)
 {
-    s32 counter = g_level_frame_count_alt3;
+    s32 frame = g_level_frame_count_alt3;
     s32 period = 50;
     s32 value = moby->uid;
-    s32 dark_color = 0x80404040;
+    s32 dim_color = 0x80404040;
     s32 bright_color = 0x80FFFFFF;
     s32 color;
-    FlashingVars *sub_object;
+    FlashingVars *vars;
 
-    counter = counter + value;
-    value = counter % period;
+    frame = frame + value;
+    value = frame % period;
     if (value >= 12)
-        color = dark_color;
+        color = dim_color;
     else
         color = bright_color;
     moby->glow_color = color;
-    sub_object = (s32)moby->pvars;
-    sub_object->unk_8C |= 1;
-    sub_object->info.unk_1E |= 8;
+    vars = (s32)moby->pvars;
+    vars->unk_8C |= 1;
+    vars->info.unk_1E |= 8;
     moby->update_dist = 0;
 }
 
-extern float g_burst_l17_speed_scale __attribute__((sda)), g_burst_jitter_scale __attribute__((sda));
+extern float g_burst_speed_scale_l17 __attribute__((sda)), g_burst_jitter_scale __attribute__((sda));
 extern void *part_spawn_scaled_smoke_pal(void *, void *, int, void *, int, int);
 
 /* Updates the moby that sprays a burst of randomly scattered smoke puffs: it waits, sprays for a
@@ -71,7 +71,7 @@ void part_burst_update_pal(Moby *obj)
         qcopy(&position, obj->position);
         euler_to_matrix(matrix, obj->rot);
         vec_clear_128(&velocity);
-        velocity.f[0] = state->speed * (g_burst_l17_speed_scale * 3.0f) * PAL_SPEED(PER_SEC(1));
+        velocity.f[0] = state->speed * (g_burst_speed_scale_l17 * 3.0f) * PAL_SPEED(PER_SEC(1));
         FastVecScale(&jitter, &jitter, velocity.f[0] * g_burst_jitter_scale);
         transform_vector(&velocity, &velocity, matrix);
         add_vectors(&random, &velocity, &jitter);

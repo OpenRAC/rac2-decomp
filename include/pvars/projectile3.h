@@ -5,7 +5,7 @@
 
 /*
  * Classes 2843, 2906.
- * Its update: projectile_l02_update.
+ * Its update: projectile_update_l02.
  */
 typedef struct Projectile3Vars {
     /* 0x00 */ f32 velocity_x;

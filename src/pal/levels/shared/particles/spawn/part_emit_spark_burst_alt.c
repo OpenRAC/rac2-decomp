@@ -20,25 +20,25 @@ void part_emit_spark_burst_alt_pal(float *position, float *direction, int count)
     float velocity[4] __attribute__((aligned(16)));
     float point[4] __attribute__((aligned(16)));
     float scaled[4] __attribute__((aligned(16)));
-    float difference[4] __attribute__((aligned(16)));
-    float life, yaw, tilt, speed;
-    int sign, remaining;
-    for (remaining = 0; remaining < count; remaining++) {
-        life = math_random_float_range(g_spark_burst_alt_life_min, g_spark_burst_alt_life_max);
-        sign = math_random_int_below(2);
-        if (sign == 0) sign--;
+    float total[4] __attribute__((aligned(16)));
+    float size, yaw, pitch, speed;
+    int spin_side, i;
+    for (i = 0; i < count; i++) {
+        size = math_random_float_range(g_spark_burst_alt_life_min, g_spark_burst_alt_life_max);
+        spin_side = math_random_int_below(2);
+        if (spin_side == 0) spin_side--;
         yaw = math_random_angle();
-        tilt = math_random_float_range(DEG(40), DEG(88));
+        pitch = math_random_float_range(DEG(40), DEG(88));
         speed = math_random_float_range(g_spark_burst_alt_speed_min * PAL_SPEED(PER_SEC(1)), g_spark_burst_alt_speed_max * PAL_SPEED(PER_SEC(1)));
-        vec_build_spherical_offset(velocity, speed, yaw, tilt);
+        vec_build_spherical_offset(velocity, speed, yaw, pitch);
         vec_copy(scaled, direction);
         FastVecScale(scaled, direction, math_random_float_range(0.75f, 0.95f));
-        add_vectors(difference, velocity, scaled);
+        add_vectors(total, velocity, scaled);
         qcopy(point, position);
         point[0] += math_random_signed_float_range(0.0f, 0.0375f);
         point[1] += math_random_signed_float_range(0.0f, 0.0375f);
         point[2] += math_random_signed_float_range(0.0f, 0.0375f);
-        part_spawn_ground_effect(point, PAL_FRAMES(g_spark_burst_alt_life), g_spark_burst_alt_long_color, 0, sign, velocity, 0, life * 0.1f, life, g_spark_burst_alt_gravity);
-        part_spawn_ground_effect(point, PAL_FRAMES(g_spark_burst_alt_life), g_spark_burst_alt_short_color, 1, -sign, velocity, 0, life * 0.05f, life * 0.5f, g_spark_burst_alt_gravity);
+        part_spawn_ground_effect(point, PAL_FRAMES(g_spark_burst_alt_life), g_spark_burst_alt_long_color, 0, spin_side, velocity, 0, size * 0.1f, size, g_spark_burst_alt_gravity);
+        part_spawn_ground_effect(point, PAL_FRAMES(g_spark_burst_alt_life), g_spark_burst_alt_short_color, 1, -spin_side, velocity, 0, size * 0.05f, size * 0.5f, g_spark_burst_alt_gravity);
     }
 }

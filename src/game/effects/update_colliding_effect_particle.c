@@ -5,7 +5,6 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/collision.h"
-extern float Fe617c30b_FUN_00283CE0(int);
 typedef struct ParticleConfig_BB100 {
     float force[4];
     float minimum[4];
@@ -32,7 +31,6 @@ typedef struct Particle_BB100 {
     float position[4];
     ParticleMotion_BB100 motion;
 } Particle_BB100;
-extern void vec_add_along_axis(void *, void *, void *, float);
 extern CollisionHit g_collision_hit;
 /* Returns value * scale converted to an integer. */
 static __inline__ int frac_byte(float value, float scale)
@@ -70,7 +68,7 @@ void UpdateCollidingEffectParticle(Particle_BB100 *particle)
         FastVecAdd(particle->position,(char *)g_collision_hit.point.i,offset);
     } else vec_copy(particle->position, next);
     if (config->flags&2) {
-        r=Fe617c30b_FUN_00283CE0((*(u8 *)((u8 *)particle + 4)<<8)|motion->fractional[0])* (1.0f/65535.0f);
+        r=IntToFloat((*(u8 *)((u8 *)particle + 4)<<8)|motion->fractional[0])* (1.0f/65535.0f);
         g=FloatToInt((float)((particle->color&0xff00)|motion->fractional[1]))*(1.0f/65535.0f);
         b=FloatToInt((float)(int)(((u32)particle->color>>8 &0xff00)|motion->fractional[2]))*(1.0f/65535.0f);
         if(motion->direction&16) r-=config->colorStep[0]; else r+=config->colorStep[0];

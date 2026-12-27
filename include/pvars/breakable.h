@@ -5,7 +5,7 @@
 
 /*
  * Class 4816.
- * Its update: breakable_l08_update.
+ * Its update: breakable_update_l08.
  */
 typedef struct BreakableVars {
     /* 0x00 */ MobyBlocks blocks;

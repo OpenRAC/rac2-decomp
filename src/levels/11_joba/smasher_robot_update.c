@@ -50,7 +50,7 @@ void smasher_robot_update(Moby *object)
             } else if (object->next_seq != 3) anim_start_blended(object, 3, 0, 10);
         }
     }
-    if (state->target_moby) vec_copy(target, (char *)state->target_moby + 0x10);
+    if (state->target_moby) vec_copy(target, state->target_moby->position);
     else vec_copy(target, &g_hero.motion);
     if (state->can_turn) {
         FastVecSub(direction, target, object->position);
@@ -91,7 +91,7 @@ void smasher_robot_update(Moby *object)
         waypoint = state->goal;
         if (object->command == 0 && vec_distance_xy(position, waypoint) < 0.5f) object->command = 1;
         else if (state->can_turn) moby_aim_at_target_offset(object,waypoint);
-        else moby_l01_turn_toward_target(object,waypoint);
+        else moby_turn_toward_target_l01(object,waypoint);
     }
     switch (object->state) {
     case 3:
@@ -105,7 +105,7 @@ void smasher_robot_update(Moby *object)
             object->command = 1;
         } else if (object->command == 1) {
             if (arena_is_point_in_polygon((int)object->parent,position)) moby_set_state(object,4,2);
-            moby_l01_turn_toward_target(object,arena_get_center_point((int)object->parent));
+            moby_turn_toward_target_l01(object,arena_get_center_point((int)object->parent));
         }
         break;
     case 5:

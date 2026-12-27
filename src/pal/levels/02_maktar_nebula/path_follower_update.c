@@ -16,39 +16,39 @@ extern int g_level_frame_count_l02 __attribute__((sda));
 
 /* The actor's state machine (byte at +0x20): 0 prepares it, 1 waits for the target to come within
    range on its own frame of eight, 2 follows the pad until the state asks to restart. */
-void path_l02_follower_update_pal(Moby *moby) {
-    MaktarPathFollowerVars *state = moby->pvars;
-    int alpha;
+void path_follower_update_l02_pal(Moby *actor) {
+    MaktarPathFollowerVars *state = actor->pvars;
+    int value;
 
-    switch (moby->state) {
+    switch (actor->state) {
     case 0:
         if (state->path == -1) {
-            DeleteMoby(moby);
+            DeleteMoby(actor);
             return;
         }
-        path_init_bounds(moby);
-        vec_copy(moby->position, state->unk_020);
-        alpha = FloatToInt(state->unk_020[3] * 1.5f);
-        if (alpha >= 256)
-            alpha = 255;
-        moby->update_dist = alpha;
-        moby_set_state(moby, 1, -1);
+        path_init_bounds(actor);
+        vec_copy(actor->position, state->unk_020);
+        value = FloatToInt(state->unk_020[3] * 1.5f);
+        if (value >= 256)
+            value = 255;
+        actor->update_dist = value;
+        moby_set_state(actor, 1, -1);
         return;
     case 1:
-        if ((g_level_frame_count_l02 & 7) == (((int)moby >> 8) & 7)) {
-            if (path_is_hero_near_point(moby)) {
-                moby_set_state(moby, 2, -1);
+        if ((g_level_frame_count_l02 & 7) == (((int)actor >> 8) & 7)) {
+            if (path_is_hero_near_point(actor)) {
+                moby_set_state(actor, 2, -1);
                 state->unk_034 = 0;
             }
         }
         return;
     case 2:
-        state->unk_044 = path_update_progress(moby);
-        path_update_hero_heading_pal(moby);
+        state->unk_044 = path_update_progress(actor);
+        path_update_hero_heading_pal(actor);
         if (0.2f < g_pad_state.analog[0] + g_pad_state.analog[1])
             ApproachValue(&state->unk_034, 0.0f, PAL_SPEED(PER_SEC(20)));
         if (state->unk_004 + 1.0f < state->unk_044)
-            moby_set_state(moby, 1, -1);
+            moby_set_state(actor, 1, -1);
         return;
     }
 }

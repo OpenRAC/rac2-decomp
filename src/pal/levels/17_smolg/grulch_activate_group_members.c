@@ -13,9 +13,9 @@ extern s32 g_moby_group_count_l17[] __attribute__((sda));
 
 /* Walks the id list of the state's group and sets the state's mode word to 0x57 for every id
    that has an entity, stopping at the first that has none. */
-void grulch_activate_group_members_pal(Moby *obj)
+void grulch_activate_group_members_pal(Moby *moby)
 {
-    GrulchVars *state = obj->pvars;
+    GrulchVars *state = moby->pvars;
     u16 *group_ids;
     u8 *entity;
 

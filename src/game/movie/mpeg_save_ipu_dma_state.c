@@ -2,11 +2,7 @@
 #include "game/gameplay.h"
 #include "structs/movie.h"
 #include "structs/dma_regs.h"
-
-extern void mpeg_start_dma4(int value);
-
-extern void mpeg_start_dma3(int value);
-
+#include "game/movie.h"
 
 /* snapshots five hardware registers into a structure, spins while one register's nibble stays set, snapshots five more and returns 1 */
 /* Saves the video decoder and DMA channel registers into the buffer, waiting for the decoder to finish first. */
@@ -35,8 +31,6 @@ int mpeg_save_ipu_dma_state(ViBuf *buf) {
     SignalSema(buf->sema);
     return 1;
 }
-
-extern int mpeg_vibuf_addr_to_slot(void *, int);
 
 struct ipu_fifo {
     unsigned base;
@@ -149,7 +143,6 @@ int mpeg_restore_ipu_dma_state(ViBuf *buf) {
     return 1;
 }
 
-extern void DeleteSema(int value);
 /* Stops DMA channel 4, clears its addresses and releases the buffer's semaphore. */
 int mpeg_vibuf_stop_dma(int *vibuf)
 {

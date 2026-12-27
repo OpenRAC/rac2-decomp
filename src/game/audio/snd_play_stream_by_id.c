@@ -3,6 +3,7 @@
 #include "structs/music.h"
 #include "vector_math.h"
 #include "structs/disc_table.h"
+#include "game/gameplay.h"
 
 typedef struct { u8 pad[0x1a]; unsigned short flags; u8 rest[4]; } StreamSoundDef;
 
@@ -10,8 +11,6 @@ extern DiscTable g_disc_table;
 extern u8 g_stream_sound_table[];
 extern u8 g_language[] __attribute__((sda));
 extern u8 g_stream_sound_def[32] __attribute__((sda));
-extern int snd_find_free_voice(void *);
-extern void request_store_result_and_advance(int, long);
 extern void snd_PlayVAGStreamByLocEx_CB(int, int, int, int, int, int, int, int, int, int,
                          void (*)(int, long), unsigned long);
 

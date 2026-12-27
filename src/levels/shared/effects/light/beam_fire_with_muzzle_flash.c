@@ -11,6 +11,8 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/render.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
@@ -18,7 +20,6 @@ extern int g_turret_target_moby_l00;
 
 extern CollisionHit g_collision_hit_l00;
 extern int gfx_add_point_light(void *, float, float, unsigned int);
-extern char *beam_spawn_moving(void *, void *, int, int);
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
@@ -47,7 +48,7 @@ void beam_fire_with_muzzle_flash(Moby *moby)
         vec_compute_object_to_target(g_hero.aim_target, origin, velocity, speed);
     }
     if (g_turret_target_moby_l00) {
-        Moby *target = (void *)state->target;
+        Moby *target = state->target;
         if ((target && g_hero.item_mode) || (g_hero.aim_target && !g_hero.item_mode)) {
             if (target)
                 qcopy(targetPosition, target->position);
@@ -64,9 +65,9 @@ void beam_fire_with_muzzle_flash(Moby *moby)
     if (beam)
         beam->parent = moby;
     if (coll_process_hit(origin, 1.0f, 1, g_hero.moby, 0) && (char *)g_collision_hit_l00.moby) {
-        char *model = *(char **)((char *)g_collision_hit_l00.moby + 0x24);
-        if ((model && *(short *)(model + 0x46) == 5) || moby_is_in_special_class_range((char *)g_collision_hit_l00.moby))
-            beam_test_segment_hit(beam, (char *)g_collision_hit_l00.moby + 0x10);
+        char *model = g_collision_hit_l00.moby->pclass;
+        if ((model && *(short *)(model + 0x46) == 5) || moby_is_in_special_class_range(g_collision_hit_l00.moby))
+            beam_test_segment_hit(beam, g_collision_hit_l00.moby->position);
     }
     *(VecQuad *)targetPosition = 0;
     part_spawn_ground_effect(origin, 8, 7.0f, 0.1f, 0x4010FF10, 2, 1, targetPosition, 0.0f, 1);

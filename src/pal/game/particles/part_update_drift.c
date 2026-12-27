@@ -26,51 +26,51 @@ struct DriftParticle {
  * the adjacent packed color word is not misrepresented as a velocity w. */
 void part_update_drift_pal(struct DriftParticle *particle)
 {
-    float velocity[4], change[4];
-    struct DriftParameters *parameters = &particle->parameters;
-    float speed, end_speed, distance_limit, distance, life, progress;
-    velocity[0] = parameters->velocity[0];
-    velocity[1] = parameters->velocity[1];
-    velocity[2] = parameters->velocity[2];
-    velocity[3] = 0.0f;
-    speed = IntToFloat(parameters->speed_start) * 0.0078125f;
-    end_speed = IntToFloat(parameters->speed_end) * 0.0078125f;
-    distance_limit = IntToFloat(parameters->distance_limit) * 0.0078125f;
-    distance = IntToFloat(parameters->distance) * 0.0078125f;
+    float direction[4], step[4];
+    struct DriftParameters *motion = &particle->parameters;
+    float speed, end_speed, max_distance, distance, time_left, progress;
+    direction[0] = motion->velocity[0];
+    direction[1] = motion->velocity[1];
+    direction[2] = motion->velocity[2];
+    direction[3] = 0.0f;
+    speed = IntToFloat(motion->speed_start) * 0.0078125f;
+    end_speed = IntToFloat(motion->speed_end) * 0.0078125f;
+    max_distance = IntToFloat(motion->distance_limit) * 0.0078125f;
+    distance = IntToFloat(motion->distance) * 0.0078125f;
     vec_transform_or_copy(particle->position, particle->position);
-    life = IntToFloat(particle->remaining);
-    life /= IntToFloat(parameters->lifetime);
-    progress = 1.0f - life;
-    if (!(parameters->flags & 1)) {
-        particle->color = FastTweenColor(0x103080, (int)parameters->color, progress) | ((u32)parameters->alpha << 24);
+    time_left = IntToFloat(particle->remaining);
+    time_left /= IntToFloat(motion->lifetime);
+    progress = 1.0f - time_left;
+    if (!(motion->flags & 1)) {
+        particle->color = FastTweenColor(0x103080, (int)motion->color, progress) | ((u32)motion->alpha << 24);
         speed += (end_speed - speed) * progress;
-        particle->size = parameters->size_start + (parameters->size_end - parameters->size_start) * progress;
+        particle->size = motion->size_start + (motion->size_end - motion->size_start) * progress;
     } else {
-        float initial_alpha, fade;
+        float initial_alpha, alpha_lost;
         int alpha;
         speed = end_speed;
-        initial_alpha = IntToFloat(parameters->alpha);
-        fade = IntToFloat(parameters->alpha);
-        fade *= math_square(progress);
-        alpha = FloatToInt(initial_alpha - fade);
-        particle->color = parameters->color | ((unsigned int)alpha << 24);
+        initial_alpha = IntToFloat(motion->alpha);
+        alpha_lost = IntToFloat(motion->alpha);
+        alpha_lost *= math_square(progress);
+        alpha = FloatToInt(initial_alpha - alpha_lost);
+        particle->color = motion->color | ((unsigned int)alpha << 24);
     }
-    if (!(parameters->flags & 2)) {
-        FastVecScale(change, velocity, speed);
+    if (!(motion->flags & 2)) {
+        FastVecScale(step, direction, speed);
         distance += speed;
-        FastVecAdd(particle->position, particle->position, change);
-        if (distance <= distance_limit) parameters->distance = FloatToInt(distance * 128.0f);
+        FastVecAdd(particle->position, particle->position, step);
+        if (distance <= max_distance) motion->distance = FloatToInt(distance * 128.0f);
         else {
-            parameters->flags |= 2;
-            FastVecScale(change, velocity, distance_limit - distance);
-            FastVecAdd(particle->position, change, particle->position);
+            motion->flags |= 2;
+            FastVecScale(step, direction, max_distance - distance);
+            FastVecAdd(particle->position, step, particle->position);
         }
     }
-    particle->frame += parameters->frame_step;
+    particle->frame += motion->frame_step;
     if (FastDecTimer((char *)&particle->remaining)) {
-        if (!(parameters->flags & 1)) {
-            parameters->flags |= 1;
-            parameters->lifetime = 17;
+        if (!(motion->flags & 1)) {
+            motion->flags |= 1;
+            motion->lifetime = 17;
             particle->remaining = 17;
         } else part_kill(particle);
     }

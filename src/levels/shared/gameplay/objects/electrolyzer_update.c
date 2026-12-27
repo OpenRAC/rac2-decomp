@@ -35,7 +35,7 @@ void electrolyzer_update(Moby *object)
     case 1:
         break;
     case 2:
-        if((unsigned int)g_pad_state.pressed&PAD_L3) {cam_set_mode_state(0);hero_l00_set_move_state(HERO_STATE_IDLE,1);moby_set_state(object,1,-1);}
+        if((unsigned int)g_pad_state.pressed&PAD_L3) {cam_set_mode_state(0);hero_set_move_state_l00(HERO_STATE_IDLE,1);moby_set_state(object,1,-1);}
         level_start_timed_object_once();
         object->in_view=0;object->flags|=MOBY_HIDDEN;
         g_weapon_wheel_slot_six_l00.active=1;

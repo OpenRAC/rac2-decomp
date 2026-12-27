@@ -25,13 +25,13 @@
  */
 #include "pvars/hud_display.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern double __extendsfdf2(float value);
 extern double math_sqrt_with_errno(double value);
 extern double __muldf3(double a, double b);
 extern double __divdf3(double a, double b);
 extern float __truncdfsf2(double value);
-extern void ref_L19_0041C3D8_00(void *, s32, s32);
 
 /* On its first frame, works out a value from the object's turn and stores it in the object's data, then moves to state 1. */
 void moby_init_from_rotation(Moby *moby) {
@@ -42,6 +42,6 @@ void moby_init_from_rotation(Moby *moby) {
     if (moby->state == 0) {
         size = __extendsfdf2(moby->bsphere[3]);
         vars->width = __truncdfsf2(__divdf3(size, __muldf3(math_sqrt_with_errno(2.0), 1024.0)));
-        ref_L19_0041C3D8_00(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
     }
 }

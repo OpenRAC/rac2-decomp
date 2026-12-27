@@ -22,7 +22,7 @@
 #include "structs/camera.h"
 
 extern int sprintf(char *, const char *, ...);
-extern int level_l00_call_module_handler_with_arg_9_us2(char *, int);
+extern int ui_show_help_short_l00_us2(char *, int);
 extern void chainblade_reset_to_idle(char *);
 extern void chainblade_set_helper(char *, char *);
 extern void chainblade_advance_health_phase(char *);
@@ -46,7 +46,7 @@ extern void arena_match_active_count_a(char *, int);
 extern void arena_match_active_count_b(char *, int);
 extern void arena_update_group_enemies(char *);
 extern void actor_update_camera_override(char *);
-extern int arena_l02_is_wave_complete(char *);
+extern int arena_is_wave_complete_l02(char *);
 extern void scene_start_count_views_us2(char *, int);
 extern void arena_run_scenery_setup(char *);
 extern void arena_command_group_attacks(char *);
@@ -54,7 +54,6 @@ extern void cutscene_setup_camera(char *);
 extern void arena_check_hero_at_console(char *);
 extern void arena_update_challenge_menu(char *);
 extern void DrawMaktarChallengeHud(char *);
-extern void moby_try_alloc_enter_state2(char *);
 extern void menu_select_next_usable(char *);
 extern void DrawRadialQuadEffect(char *);
 extern void gfx_draw_screen_wipe_us2(char *);
@@ -128,10 +127,10 @@ extern WeaponRow g_weapon_table_l02[] __attribute__((section(".data")));
 
 /* Per-frame update of the Maktar arena controller (moby class 2905). It runs the challenge menu, starts each wave of enemies, and ends the challenge. */
 void UpdateArenaController_us2(char *actor) {
-    MaktarState *st = OBJ->pvars;
-    float f;
-    float pos[4];
-    char text[112];
+    MaktarState *arena = OBJ->pvars;
+    float fadeLevel;
+    float camera_pos[4];
+    char message[112];
     blast_call_helper_no_args(actor);
     g_arena_active_l02 = 1;
     g_game_flag_table[2] = g_game_flag_table[arena_get_challenge_save_index(0)] != 0;
@@ -143,17 +142,17 @@ void UpdateArenaController_us2(char *actor) {
             g_arena_state_flag[0] = 0;
             moby_set_state(actor,2,-1);
             state_set_flag_one();
-            st->fade = g_arena_fade_value;
+            arena->fade = g_arena_fade_value;
             gfx_add_draw_callback_first(gfx_draw_screen_wipe_us2,actor);
             OBJ->state_time = 31;
         }
         break;
     case 1:
-        if (coll_point_inside_record_volume(g_hero.motion.pos,st->zone)) moby_set_state(actor,4,-1);
-        else if (IsPointInCuboid(g_hero.motion.pos,st->trigger1)) {
+        if (coll_point_inside_record_volume(g_hero.motion.pos,arena->zone)) moby_set_state(actor,4,-1);
+        else if (IsPointInCuboid(g_hero.motion.pos,arena->trigger1)) {
             TryClaimNotice(4,0x2DD2,1);
             moby_try_alloc_enter_state2(actor);
-        } else if (g_game_flag_table[arena_get_challenge_save_index(0)] && coll_point_inside_record_volume(g_hero.motion.pos,st->trigger2)) {
+        } else if (g_game_flag_table[arena_get_challenge_save_index(0)] && coll_point_inside_record_volume(g_hero.motion.pos,arena->trigger2)) {
             TryClaimNotice(4,0x2DD2,1);
             moby_try_alloc_enter_state2(actor);
         }
@@ -161,7 +160,7 @@ void UpdateArenaController_us2(char *actor) {
             g_arena_state_flag[0] = 0;
             moby_set_state(actor,2,-1);
             state_set_flag_one();
-            st->fade = g_arena_fade_value;
+            arena->fade = g_arena_fade_value;
             gfx_add_draw_callback_first(gfx_draw_screen_wipe_us2,actor);
             OBJ->state_time = 31;
         }
@@ -175,30 +174,30 @@ void UpdateArenaController_us2(char *actor) {
         }
         if (OBJ->command==0) {
             if (OBJ->state_time<31) {
-                f=IntToFloat(OBJ->state_time)*0.05f;
-                if (f<1.0f) f=IntToFloat(OBJ->state_time)*0.05f;
-                else f=1.0f;
-                g_black_fade_l02=f;
+                fadeLevel=IntToFloat(OBJ->state_time)*0.05f;
+                if (fadeLevel<1.0f) fadeLevel=IntToFloat(OBJ->state_time)*0.05f;
+                else fadeLevel=1.0f;
+                g_black_fade_l02=fadeLevel;
                 break;
             }
-            st->fade=g_arena_fade_value;
+            arena->fade=g_arena_fade_value;
             gfx_add_draw_callback_first(gfx_draw_screen_wipe_us2,actor);
-            if (g_level_chunks_l02.current!=1) load_scene_chunk(1,st->music);
-            a=&g_cuboids_l02[0][st->camera];
+            if (g_level_chunks_l02.current!=1) load_scene_chunk(1,arena->music);
+            a=&g_cuboids_l02[0][arena->camera];
             hero_reset_position_and_direction(a->position,a->rotation,0x6f,1);
             level_capture_checkpoint_state(g_hero.motion.pos,g_hero.motion.rot);
-            script_queue_keyed_request(st->music,st->volume);
-            vec_copy(pos, g_cuboids_l02[0][st->camera].position);
-            pos[2]+=2.0f;
-            SetCamera5Pose(pos,g_cuboids_l02[0][st->camera].rotation,1,0,0);
+            script_queue_keyed_request(arena->music,arena->volume);
+            vec_copy(camera_pos, g_cuboids_l02[0][arena->camera].position);
+            camera_pos[2]+=2.0f;
+            SetCamera5Pose(camera_pos,g_cuboids_l02[0][arena->camera].rotation,1,0,0);
             OBJ->command=2;
         } else if (OBJ->command==2) {
             gfx_add_draw_callback_first(gfx_draw_screen_wipe_us2,actor);
             g_black_fade_l02=0;
-            if (st->fade>0) break;
+            if (arena->fade>0) break;
             if (!g_game_flag_table[5]) {
                 g_game_flag_table[5]=1; OBJ->command=1;
-                moby_set_flag_bit(&g_moby_pool_start_l02[0][st->gate1],1);
+                moby_set_flag_bit(&g_moby_pool_start_l02[0][arena->gate1],1);
                 OBJ->state_time=0;
                 break;
             }
@@ -213,8 +212,8 @@ void UpdateArenaController_us2(char *actor) {
                 if (vec_distance_xy(g_hero.motion.pos,arena_get_camera_point(actor))<10.0f) moby_set_state(actor,4,-1);
                 else if (OBJ->state_time>=61) cam_set_mode_state(2);
             } else {
-                st->cls=0; st->wave=0;
-                g_game_flag_table[0x3c]=st->result;
+                arena->cls=0; arena->wave=0;
+                g_game_flag_table[0x3c]=arena->result;
                 moby_set_state(actor,8,-1);
                 cam_set_mode_state(2); hero_start_loader_state(0);
             }
@@ -230,7 +229,7 @@ void UpdateArenaController_us2(char *actor) {
         }
     case 4:
         if (flag_set_first_pending(actor)) {
-            if (OBJ->state==5) scene_start_count_views_us2(actor,st->cls);
+            if (OBJ->state==5) scene_start_count_views_us2(actor,arena->cls);
             arena_run_scenery_setup(actor); arena_reset_group_enemies(actor);
             arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0);
             hero_reset_position_and_direction(arena_get_camera_point(actor),&g_zero_vector_l02,0x6f,1);
@@ -254,14 +253,14 @@ void UpdateArenaController_us2(char *actor) {
             if (OBJ->state_time<180) {
                 g_hero.reach_distance=200.0f;
                 arena_update_group_enemies(actor); gfx_add_draw_callback_first(DrawRadialQuadEffect,actor);
-            } else { moby_set_flag_bit(&g_moby_pool_start_l02[0][st->gate2],1); OBJ->command=1; }
+            } else { moby_set_flag_bit(&g_moby_pool_start_l02[0][arena->gate2],1); OBJ->command=1; }
         } else if (g_hero.health.hp>0 && g_current_game_mode_l02[0]!=2 && OBJ->state_time>=241) {
             OBJ->state=5; OBJ->pending_flags&=0xfe;
         }
         break;
     case 6:
-        if (flag_set_first_pending(actor) && !g_game_flag_table[arena_get_challenge_save_index(st->cls)]) {
-            switch(st->cls) {
+        if (flag_set_first_pending(actor) && !g_game_flag_table[arena_get_challenge_save_index(arena->cls)]) {
+            switch(arena->cls) {
             case 0: arena_start_announcer_message(actor,10); break;
             case 3: arena_start_announcer_message(actor,13); break;
             case 1: case 2: case 4: case 5: case 6: case 10: arena_start_announcer_message(actor,math_random_int_below(2)+11); break;
@@ -277,163 +276,163 @@ void UpdateArenaController_us2(char *actor) {
                            (choice>=12 && !flag_is_byte_set()) ||
                            (choice==7 && !g_arena_choice_enabled[(WeaponRow *)&g_weapon_table_l02[0].is_weapon].level) ||
                            (choice==8 && !g_gravity_bomb_weapon_index[(WeaponRow *)&g_weapon_table_l02[0].is_weapon].level))) choice=0;
-            st->result=choice;
+            arena->result=choice;
             arena_start_announcer_message(actor,math_random_int_below(2));
         }
         arena_update_challenge_menu(actor);
         break;
     }
     case 8: {
-        char *row;
-        Moby *e;
-        int n, spawned, allowed;
+        char *wave_row;
+        Moby *entity;
+        int elapsed_frames, spawned, out_of_ammo;
         arena_get_challenge_save_index(0);
         if (flag_set_first_pending(actor)) {
             int i, k;
-            char *row;
-            st->wave=0;
-            for(k=0;k<6;k++) st->counts[k]=0;
-            st->frames=0; st->lost=0;
+            char *wave_row;
+            arena->wave=0;
+            for(k=0;k<6;k++) arena->counts[k]=0;
+            arena->frames=0; arena->lost=0;
             arena_run_scenery_setup(actor); arena_start_enemy_tally(actor); arena_command_group_attacks(actor);
-            row=*(char **)((g_arena_challenge_table_2[st->cls]) + 4);
-            row+=st->wave*20;
-            arena_match_active_count_a(actor,*(short *)(row + 0xA)); arena_match_active_count_b(actor,*(short *)(row + 8));
-            for(i=39;i>=0;i--) st->marks[i]=0;
-            for(i=0;i<4;i++) st->loadout[i]=g_arena_default_loadout[i];
-            if (st->cls==7) { Hero *g=&g_hero; g_arena_timer_a=300; g_saved_hero_flag=g->beam_hit; g->beam_hit=0; }
-            else if(st->cls==8) { Hero *g=&g_hero; g_arena_timer_b=8; g_saved_hero_flag=g->beam_hit; g->beam_hit=0; }
-            if(st->cls==13) { Hero *g=&g_hero; g_saved_hero_flag=g->beam_hit; g->beam_hit=0; }
+            wave_row=*(char **)((g_arena_challenge_table_2[arena->cls]) + 4);
+            wave_row+=arena->wave*20;
+            arena_match_active_count_a(actor,*(short *)(wave_row + 0xA)); arena_match_active_count_b(actor,*(short *)(wave_row + 8));
+            for(i=39;i>=0;i--) arena->marks[i]=0;
+            for(i=0;i<4;i++) arena->loadout[i]=g_arena_default_loadout[i];
+            if (arena->cls==7) { Hero *g=&g_hero; g_arena_timer_a=300; g_saved_hero_flag=g->beam_hit; g->beam_hit=0; }
+            else if(arena->cls==8) { Hero *g=&g_hero; g_arena_timer_b=8; g_saved_hero_flag=g->beam_hit; g->beam_hit=0; }
+            if(arena->cls==13) { Hero *g=&g_hero; g_saved_hero_flag=g->beam_hit; g->beam_hit=0; }
             { Hero *g=&g_hero; g->health.hp=g_current_map_index[4]; }
             arena_notify_mobys_challenge_start();
         }
         arena_update_enemy_tally(actor);
-        if (arena_l02_is_wave_complete(actor)) {
-            int i, cls1;
-            unsigned int cls3;
-            char *row;
-            st->wave++;
-            for(i=5;i>=0;i--) st->counts[i]=0;
-            st->lost=0;
-            { CameraSystem *g=&g_camera_l02; if((char *)g->follow.look_moby==st->owner) g->follow.look_moby=0; }
-            cls1=st->cls;
-            cls3=(u16)st->cls;
-            st->owner=0;
-            if(st->wave>=*(short *)((g_arena_challenge_table_2[cls1]))) {
-                if(cls3-7<2 || cls1==13) g_hero.beam_hit=g_saved_hero_flag;
+        if (arena_is_wave_complete_l02(actor)) {
+            int i, challenge;
+            unsigned int challenge_u16;
+            char *wave_row;
+            arena->wave++;
+            for(i=5;i>=0;i--) arena->counts[i]=0;
+            arena->lost=0;
+            { CameraSystem *g=&g_camera_l02; if((char *)g->follow.look_moby==arena->owner) g->follow.look_moby=0; }
+            challenge=arena->cls;
+            challenge_u16=(u16)arena->cls;
+            arena->owner=0;
+            if(arena->wave>=*(short *)((g_arena_challenge_table_2[challenge]))) {
+                if(challenge_u16-7<2 || challenge==13) g_hero.beam_hit=g_saved_hero_flag;
                 tracked_moby_set_state(1,-1); global_object_start(1,-1);
-                if(!st->cls && !g_game_flag_table[arena_get_challenge_save_index(0)]) moby_set_state(actor,11,-1);
+                if(!arena->cls && !g_game_flag_table[arena_get_challenge_save_index(0)]) moby_set_state(actor,11,-1);
                 else moby_set_state(actor,5,-1);
-                st->result=st->cls;
+                arena->result=arena->cls;
                 return;
             }
-            if(cls1>=14) st->cls=13;
+            if(challenge>=14) arena->cls=13;
             arena_command_group_attacks(actor);
-            row=*(char **)((g_arena_challenge_table_2[st->cls]) + 4);
-            row+=st->wave*20;
-            arena_match_active_count_a(actor,*(short *)(row + 0xA)); arena_match_active_count_b(actor,*(short *)(row + 8));
+            wave_row=*(char **)((g_arena_challenge_table_2[arena->cls]) + 4);
+            wave_row+=arena->wave*20;
+            arena_match_active_count_a(actor,*(short *)(wave_row + 0xA)); arena_match_active_count_b(actor,*(short *)(wave_row + 8));
         }
-        n=++st->frames;
-        if((st->cls==3 && n>=1801) || (st->cls==5 && n>=3601)) {
+        elapsed_frames=++arena->frames;
+        if((arena->cls==3 && elapsed_frames>=1801) || (arena->cls==5 && elapsed_frames>=3601)) {
             char *format, *buffer, *a, *b;
             int sum=0, j, count;
-            buffer=text;
-            for(j=0;j<6;j++) sum+=st->counts[j];
+            buffer=message;
+            for(j=0;j<6;j++) sum+=arena->counts[j];
             format=g_str_arena_panel_format;
             a=GetLocalizedString(0x30FF);
-            count=st->wave*15+sum-st->lost;
+            count=arena->wave*15+sum-arena->lost;
             b=GetLocalizedString(0x2DF7);
             sprintf(buffer,format,a,count,b);
-            level_l00_call_module_handler_with_arg_9_us2(buffer,-1);
+            ui_show_help_short_l00_us2(buffer,-1);
             moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
             return;
         }
-        if(st->cls==7 && g_hero.items[0].item_id==ITEM_LANCER && g_arena_timer_a<=0) {
-            allowed=1;
-            for(e=g_moby_list_head_l02[0];e;e=e->next) {
-                if(e->state==0xfe) continue;
-                if(e->state==0xfd) continue;
-                if(e->oclass==MOBY_CLASS_HOMING_SHOT_2 || e->oclass==MOBY_CLASS_HOMING_MISSILE) allowed=0;
+        if(arena->cls==7 && g_hero.items[0].item_id==ITEM_LANCER && g_arena_timer_a<=0) {
+            out_of_ammo=1;
+            for(entity=g_moby_list_head_l02[0];entity;entity=entity->next) {
+                if(entity->state==0xfe) continue;
+                if(entity->state==0xfd) continue;
+                if(entity->oclass==MOBY_CLASS_HOMING_SHOT_2 || entity->oclass==MOBY_CLASS_HOMING_MISSILE) out_of_ammo=0;
             }
-            if(allowed) {
-                level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3101),-1);
+            if(out_of_ammo) {
+                ui_show_help_short_l00_us2(GetLocalizedString(0x3101),-1);
                 moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 return;
             }
-        } else if(st->cls==8 && g_hero.items[0].item_id==ITEM_GRAVITY_BOMB && g_arena_timer_b<=0) {
-            allowed=1;
-            for(e=g_moby_list_head_l02[0];e;e=e->next) {
-                if(e->state==0xfe) continue;
-                if(e->state==0xfd) continue;
-                if((unsigned short)(e->oclass-0xc06)<=1) allowed=0;
+        } else if(arena->cls==8 && g_hero.items[0].item_id==ITEM_GRAVITY_BOMB && g_arena_timer_b<=0) {
+            out_of_ammo=1;
+            for(entity=g_moby_list_head_l02[0];entity;entity=entity->next) {
+                if(entity->state==0xfe) continue;
+                if(entity->state==0xfd) continue;
+                if((unsigned short)((unsigned short)entity->oclass-0xc06)<=1) out_of_ammo=0;
             }
-            if(allowed) {
-                level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3102),-1);
+            if(out_of_ammo) {
+                ui_show_help_short_l00_us2(GetLocalizedString(0x3102),-1);
                 moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 return;
             }
-        } else if(st->cls==12) {
+        } else if(arena->cls==12) {
             if(g_hero.health.hp<g_current_map_index[4]) {
-                { CameraSystem *g=&g_camera_l02; if((char *)g->follow.look_moby==st->owner) g->follow.look_moby=0; }
-                st->owner=0;
-                level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3100),-1);
+                { CameraSystem *g=&g_camera_l02; if((char *)g->follow.look_moby==arena->owner) g->follow.look_moby=0; }
+                arena->owner=0;
+                ui_show_help_short_l00_us2(GetLocalizedString(0x3100),-1);
                 moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 return;
             }
-            if(st->frames>=7201) {
-                part_queue_moby_for_glow(st->owner,0,chainblade_reset_to_idle);
-                { CameraSystem *g=&g_camera_l02; if((char *)g->follow.look_moby==st->owner) g->follow.look_moby=0; }
-                st->owner=0;
+            if(arena->frames>=7201) {
+                part_queue_moby_for_glow(arena->owner,0,chainblade_reset_to_idle);
+                { CameraSystem *g=&g_camera_l02; if((char *)g->follow.look_moby==arena->owner) g->follow.look_moby=0; }
+                arena->owner=0;
                 moby_set_state(actor,5,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 return;
             }
-        } else if(st->cls==13 && g_hero.health.hp<g_current_map_index[4]) {
-            level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3100),-1);
+        } else if(arena->cls==13 && g_hero.health.hp<g_current_map_index[4]) {
+            ui_show_help_short_l00_us2(GetLocalizedString(0x3100),-1);
             moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
             return;
         }
         gfx_add_draw_callback_first(DrawMaktarChallengeHud,actor);
-        row=*(char **)((g_arena_challenge_table_2[st->cls]) + 4)+st->wave*20;
-        if (OBJ->state_time >= 61 || *(unsigned short *)(row + 0x10)) {
+        wave_row=*(char **)((g_arena_challenge_table_2[arena->cls]) + 4)+arena->wave*20;
+        if (OBJ->state_time >= 61 || *(unsigned short *)(wave_row + 0x10)) {
             arena_clear_spawn_slots(actor); spawned=0; actor_pick_watched_entity(actor);
-            if(st->slots[st->slot] && moby_has_free_child_slot_state2(st->slots[st->slot])) {
+            if(arena->slots[arena->slot] && moby_has_free_child_slot_state2(arena->slots[arena->slot])) {
                 int i;
-                for(i=st->counts[3];i<*(short *)(row + 6);i++) spawned|=arena_claim_enemy(actor,0xc3e);
-                for(i=st->counts[1];i<*(short *)(row + 2);i++) spawned|=arena_claim_enemy(actor,0xb22);
-                for(i=st->counts[2];i<*(short *)(row + 4);i++) spawned|=arena_claim_enemy(actor,0xc3b);
-                for(i=st->counts[0];i<*(short *)row;i++) spawned|=arena_claim_enemy(actor,0x9ca);
+                for(i=arena->counts[3];i<*(short *)(wave_row + 6);i++) spawned|=arena_claim_enemy(actor,0xc3e);
+                for(i=arena->counts[1];i<*(short *)(wave_row + 2);i++) spawned|=arena_claim_enemy(actor,0xb22);
+                for(i=arena->counts[2];i<*(short *)(wave_row + 4);i++) spawned|=arena_claim_enemy(actor,0xc3b);
+                for(i=arena->counts[0];i<*(short *)wave_row;i++) spawned|=arena_claim_enemy(actor,0x9ca);
             }
-            if(!st->counts[4] && *(unsigned char *)(row + 0x10) && !st->counts[5] && *(unsigned char *)(row + 0x11)) {
+            if(!arena->counts[4] && *(unsigned char *)(wave_row + 0x10) && !arena->counts[5] && *(unsigned char *)(wave_row + 0x11)) {
                 char *a, *b;
                 a=arena_claim_boss(actor,0x9f8,0); b=arena_claim_boss(actor,0xa44,1);
-                chainblade_set_helper(a,b); brawler_set_watched_entity(b,a); chainblade_advance_health_phase(a); st->owner=a;
+                chainblade_set_helper(a,b); brawler_set_watched_entity(b,a); chainblade_advance_health_phase(a); arena->owner=a;
                 { CameraSystem *g=&g_camera_l02; if(!(char *)g->follow.look_moby) { g->follow.look_moby=a; g->follow.look_frames=0; } }
                 if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=a; FastMemSet(g_boss_damage_totals,0,224); }
                 if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=b; FastMemSet(buf+224,0,224); }
-                arena_start_announcer_message(actor,15); script_queue_keyed_request(st->track,st->track_volume);
-            } else if(!st->counts[4] && *(unsigned char *)(row + 0x10)) {
+                arena_start_announcer_message(actor,15); script_queue_keyed_request(arena->track,arena->track_volume);
+            } else if(!arena->counts[4] && *(unsigned char *)(wave_row + 0x10)) {
                 char *a;
-                a=arena_claim_boss(actor,0x9f8,0); st->owner=a;
+                a=arena_claim_boss(actor,0x9f8,0); arena->owner=a;
                 { CameraSystem *g=&g_camera_l02; if(!(char *)g->follow.look_moby) { g->follow.look_moby=a; g->follow.look_frames=0; } }
-                { char *snd=st->owner; if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=snd; FastMemSet(g_boss_damage_totals,0,224); } }
-                arena_start_announcer_message(actor,14); script_queue_keyed_request(st->track,st->track_volume);
-            } else if(!st->counts[5] && *(unsigned char *)(row + 0x11)) {
+                { char *snd=arena->owner; if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=snd; FastMemSet(g_boss_damage_totals,0,224); } }
+                arena_start_announcer_message(actor,14); script_queue_keyed_request(arena->track,arena->track_volume);
+            } else if(!arena->counts[5] && *(unsigned char *)(wave_row + 0x11)) {
                 char *a;
-                a=arena_claim_boss(actor,0xa44,0); st->owner=a;
+                a=arena_claim_boss(actor,0xa44,0); arena->owner=a;
                 { CameraSystem *g=&g_camera_l02; if(!(char *)g->follow.look_moby) { g->follow.look_moby=a; g->follow.look_frames=0; } }
-                { char *snd=st->owner; if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=snd; FastMemSet(buf+224,0,224); } }
-                arena_start_announcer_message(actor,20); script_queue_keyed_request(st->track,st->track_volume);
+                { char *snd=arena->owner; if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=snd; FastMemSet(buf+224,0,224); } }
+                arena_start_announcer_message(actor,20); script_queue_keyed_request(arena->track,arena->track_volume);
             }
-            if(!*(unsigned short *)(row + 0x10)) { MusicStreamState *g = &g_music_state; if(*(unsigned char *)&g->primary.track!=st->music && *(unsigned char *)&g->requested_track!=st->music) script_queue_keyed_request(st->music,st->volume); }
+            if(!*(unsigned short *)(wave_row + 0x10)) { MusicStreamState *g = &g_music_state; if(*(unsigned char *)&g->primary.track!=arena->music && *(unsigned char *)&g->requested_track!=arena->music) script_queue_keyed_request(arena->music,arena->volume); }
             if(spawned) arena_activate_spawn_slots(actor);
         }
-        if(st->cls==7) moby_handle_request_slot_state(30);
-        else if(st->cls==8) moby_handle_request_slot_state(42);
-        else if(st->cls==13) { moby_handle_request_slot_state(10); g_hero.item_select_blocked=1; }
+        if(arena->cls==7) moby_handle_request_slot_state(30);
+        else if(arena->cls==8) moby_handle_request_slot_state(42);
+        else if(arena->cls==13) { moby_handle_request_slot_state(10); g_hero.item_select_blocked=1; }
         actor_update_camera_override(actor); actor_pick_watched_message(actor);
         if(!(g_frame_counter_2[0]&3)) arena_pick_nearest_attackers(actor);
         arena_update_group_enemies(actor); gfx_add_draw_callback_first(DrawRadialQuadEffect,actor);
-        if(arena_get_challenge_progress_index(st->cls)!=-1) {
-            g_arena_challenge_index_l02[0]=arena_get_challenge_progress_index(st->cls); g_arena_result_frame[0]=g_frame_counter[0];
+        if(arena_get_challenge_progress_index(arena->cls)!=-1) {
+            g_arena_challenge_index_l02[0]=arena_get_challenge_progress_index(arena->cls); g_arena_result_frame[0]=g_frame_counter[0];
         }
         break;
     }

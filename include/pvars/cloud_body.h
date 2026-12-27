@@ -3,13 +3,15 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Class 4552.
  * Its update: cloud_body_update.
  */
 typedef struct CloudBodyVars {
     /* 0x00 */ s32 unk_00;
-    /* 0x04 */ u8 *shadow;
+    /* 0x04 */ struct Moby *shadow;
     /* 0x08 */ u8 pad_08[0x8];
 } CloudBodyVars;
 

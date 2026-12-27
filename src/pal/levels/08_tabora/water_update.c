@@ -41,45 +41,45 @@ extern void water_update_controller_pal(L08SpawnBlock *);
    0 sets the object up first and then shares state 1's step, state 2 has its own. */
 void water_update_pal(Moby *object)
 {
-    L08SpawnBlock block;
-    Moby *player = g_hero.ship_moby;
-    WaterVars *state;
-    int count;
+    L08SpawnBlock spawn_block;
+    Moby *hero = g_hero.ship_moby;
+    WaterVars *vars;
+    int spawn_count;
 
-    if (player != 0 && player->oclass == MOBY_CLASS_FIGHTER_JET &&
-        player->state != MOBY_FREE && player->state != MOBY_DELETED &&
+    if (hero != 0 && hero->oclass == MOBY_CLASS_FIGHTER_JET &&
+        hero->state != MOBY_FREE && hero->state != MOBY_DELETED &&
         g_hero.state.current == HERO_STATE_RIDE)
         return;
-    state = object->pvars;
-    if (state == 0)
+    vars = object->pvars;
+    if (vars == 0)
         return;
-    count = 1;
-    if (state->slot_index != -1)
-        count = g_water_spawn_counts[state->slot_index];
-    count += state->extra_splashes;
-    block.kind = 7;
-    block.count = count;
-    block.small1 = &g_water_small_spawn_value_a;
-    block.small2 = &g_water_small_spawn_value_b;
-    block.table0 = g_water_spawn_table_zero;
-    block.table1 = g_water_spawn_table_one;
-    block.small0 = g_water_small_spawn_table;
-    block.counts = g_water_spawn_counts;
-    block.table2 = g_water_spawn_table_two;
-    block.table3 = g_water_spawn_table_three;
-    block.owner = object;
-    block.callback = water_start_effect;
-    block.callback2 = gfx_add_draw_callback_first;
+    spawn_count = 1;
+    if (vars->tile_group != -1)
+        spawn_count = g_water_spawn_counts[vars->tile_group];
+    spawn_count += vars->first_tile;
+    spawn_block.kind = 7;
+    spawn_block.count = spawn_count;
+    spawn_block.small1 = &g_water_small_spawn_value_a;
+    spawn_block.small2 = &g_water_small_spawn_value_b;
+    spawn_block.table0 = g_water_spawn_table_zero;
+    spawn_block.table1 = g_water_spawn_table_one;
+    spawn_block.small0 = g_water_small_spawn_table;
+    spawn_block.counts = g_water_spawn_counts;
+    spawn_block.table2 = g_water_spawn_table_two;
+    spawn_block.table3 = g_water_spawn_table_three;
+    spawn_block.owner = object;
+    spawn_block.callback = water_start_effect;
+    spawn_block.callback2 = gfx_add_draw_callback_first;
     switch (object->state) {
     case 0:
-        water_init_object_pal(&block);
-        water_add_splash_entry(object, state->depth);
+        water_init_object_pal(&spawn_block);
+        water_add_splash_entry(object, vars->splash_height);
     case 1:
-        water_update_controller_pal(&block);
+        water_update_controller_pal(&spawn_block);
         break;
     case 2:
-        water_advance_controller_state(&block);
+        water_advance_controller_state(&spawn_block);
         break;
     }
-    water_update_ripple_patches(&block);
+    water_update_ripple_patches(&spawn_block);
 }

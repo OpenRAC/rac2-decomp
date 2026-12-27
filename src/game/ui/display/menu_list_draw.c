@@ -22,7 +22,7 @@ int menu_list_draw(MenuList *menu)
     short *row;
     int height = 12, texture = 1, lineHeight, spacing, top;
     int count, index, selected, enabled, text;
-    int active = *(char **)((char *)g_menu_system.current + 0xE8) == menu;
+    int active = g_menu_system.current->focus == menu;
     char *font = g_font_glyphs_small;
     unsigned long textureWord;
     int colour;

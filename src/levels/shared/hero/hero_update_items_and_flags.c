@@ -1,10 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "game/hero.h"
-
-extern void SpawnHeroItemMobies(void);
-extern void level_fade_glow_colors(void);
-extern void hero_update_item_glow(void);
+#include "game/camera.h"
 
 /* Sets the hero lock flags for the current state, then updates the hero item slots and related effects. */
 void hero_update_items_and_flags(void)

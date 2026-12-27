@@ -16,6 +16,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/particles.h"
 #include "globals/effect_path_node_entry.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -59,9 +60,8 @@ typedef struct {
 } ProjectileCollision;
 
 extern void projectile_damage_nearby_on_hit(void *, void *, void *, int);
-extern int part_alloc_effect_slot(void *, void *, float, float, float);
-extern ProjectileCollision ref_L00_003A98E8_0;
-extern int ref_L00_003A98E8_1 MACRO_ADDR;
+extern ProjectileCollision g_collision_hit;
+extern int g_spherical_world MACRO_ADDR;
 
 /* Spawns a projectile moby at `position' and fills in its variables, then tests the first frame
  * of its flight. A hit on anything but moby classes 0xC87 and 0xECC finishes the projectile on the
@@ -116,11 +116,11 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
         vec_copy(near, g_hero.moby->position);
         near[2] = *(float *)((char *)position + 8);
         if (CollLine(near, position, 0, g_hero.moby, 0)) {
-            hit = ref_L00_003A98E8_0.moby;
+            hit = g_collision_hit.moby;
             if (hit == 0
                 || (hit->oclass != MOBY_CLASS_DECAYING_ENEMY && hit->oclass != 0xECC)) {
-                qcopy(moby->position, &ref_L00_003A98E8_0.point);
-                reflect_vector(step, from, &ref_L00_003A98E8_0.normal);
+                qcopy(moby->position, &g_collision_hit.point);
+                reflect_vector(step, from, &g_collision_hit.normal);
                 vec_scale_to_length(step, step, PER_SEC(2));
                 SpawnExplosionEffects(moby, step, 0, 0, 0, 10, 3, 9, 6, 3, 9, 0, -1, 15, 1, 1, -1, 0,
                               0x810001);
@@ -131,7 +131,7 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
         }
 
         vars->effect = part_alloc_effect_slot(moby, 0, 1, 1, 1);
-        if (ref_L00_003A98E8_1) {
+        if (g_spherical_world) {
             gravity_get_up_direction(moby->position, forward, 1);
             along = FastVecDot(forward, vars);
             FastVecScale(projected, forward, along);
@@ -210,7 +210,7 @@ typedef float LinkQuadVector[4] __attribute__((aligned(16)));
 /* The quad record handed to func_00280B90, as in RAC1 sentrybot.tex1 draw_spiderbot_effect_quad. */
 /* Per-row lists of linked mobys (eight entries and a null terminator), filled by UpdateMobyLinks. */
 extern char *g_moby_link_lists[10][9];
-extern float ref_L00_003ADA30_1[];
+extern float g_camera_eye[];
 /* The quad's four (u, v) pairs. With sda cc1 costs each address as one instruction, so the u and v
    streams keep separate bases (the assembler still expands each to lui/addiu at -G0). */
 extern float g_moby_link_quad_uvs[][2] __attribute__((sda));
@@ -230,8 +230,8 @@ void DrawMobyLinkQuads(Moby *moby)
             && other->oclass == moby->oclass) {
             vec_copy(pos, moby->position);
             FastVecSub(diff, pos, other->position);
-            FastVecSub(left, pos, ref_L00_003ADA30_1);
-            FastVecSub(right, other->position, ref_L00_003ADA30_1);
+            FastVecSub(left, pos, g_camera_eye);
+            FastVecSub(right, other->position, g_camera_eye);
             FastVecCross(left, left, diff);
             vec_scale_to_length(left, left, 0.1f);
             FastVecCross(right, right, diff);
@@ -265,7 +265,6 @@ typedef float ArcVector[4] __attribute__((aligned(16)));
 extern int g_current_game_mode_l00 MACRO_ADDR;
 extern CollisionHit g_collision_hit_l00;
 extern CameraSystem g_camera_l00;
-extern void gfx_draw_spinning_quad_pair(void *);
 
 /* Steps a thrown object's arc until it lands and records the impact point;
    RAC1's predict_mine_impact (overlays/shared/bolts_and_wrench.tex1) is the same routine. */
@@ -458,7 +457,7 @@ void transform_reset_record(WorldQuad *p)
 }
 
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
-void vec_l00_derive_element_from_neighbours(Vec4f *object, int index)
+void vec_derive_element_from_neighbours_l00(Vec4f *object, int index)
 {
     char local[16];
 

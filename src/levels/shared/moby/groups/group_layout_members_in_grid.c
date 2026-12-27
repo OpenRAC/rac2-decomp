@@ -4,7 +4,6 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
-extern int moby_get_link_value(char *);
 extern unsigned short *g_moby_group_lists_l05[];
 extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 extern signed char g_group_grid_layout[];

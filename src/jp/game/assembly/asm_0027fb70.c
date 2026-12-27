@@ -1,18 +1,18 @@
 #include "common.h"
 #include "structs/draw.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 INCLUDE_ASM("asm/jp/game", func_JP_0027FB70);
 
 void func_JP_00280280(void) {
-    extern void clear_large_picture(int);
-    extern void func_JP_0027FB70(void);
+        extern void func_JP_0027FB70(void);
     extern int g_draw_enable_mask __attribute__((sda));
     clear_large_picture(0);
     g_draw_enable_mask = DRAW_GAME_SCENE;
     func_JP_0027FB70();
 }
 
-extern unsigned int menu_get_second_value(void);
 extern void clear_large_picture(int);
 extern int g_draw_enable_mask __attribute__((sda));
 extern void func_JP_0027FB70(void);

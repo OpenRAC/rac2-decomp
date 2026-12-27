@@ -17,7 +17,6 @@ extern short *g_moby_group_lists[];
 extern Moby *g_moby_pool_start MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
-extern void flyer_alert_group_on_death(void *);
 
 /* Sets up the enemy on its first frame, then checks its health each frame. Returns 1 when it has died. */
 int flyer_init_check_death(Moby *self)

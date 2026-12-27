@@ -9,44 +9,44 @@ extern HelpMessageIdTables g_help_message_id_tables;
 extern unsigned short g_help_message_flag;
 
 /* Pick the action of the mapped class of PARAM, then hand it to the game. */
-void help_show_message_for_id_us2(int param)
+void help_show_message_for_id_us2(int helpId)
 {
     HelpMessageIdTables table;
-    int code;
+    int messageId;
     int i;
 
-    if (param == 10) {
+    if (helpId == 10) {
         subtitle_request_voice_line(0x9F8, 0x4F);
-    } else if (param == 27) {
+    } else if (helpId == 27) {
         subtitle_request_voice_line(0x9F7, 0x4E);
     } else if (g_help_message_flag == 0) {
         subtitle_request_voice_line(0x9AA, 1);
     }
 
-    code = -1;
+    messageId = -1;
     table = g_help_message_id_tables;
     {
-        WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[param]].is_weapon;
-        int *p = 0;
+        WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[helpId]].is_weapon;
+        int *actionList = 0;
         if (entry->level < 6) {
-            p = (int *)table.lists[((u8 *)entry)[4]];
+            actionList = (int *)table.lists[((u8 *)entry)[4]];
         }
-        if (p) {
-            for (i = 0; p[i] != -1; i += 2) {
-                if (p[i] == param) { code = p[i + 1]; break; }
+        if (actionList) {
+            for (i = 0; actionList[i] != -1; i += 2) {
+                if (actionList[i] == helpId) { messageId = actionList[i + 1]; break; }
             }
         }
     }
-    if (param == 10) {
-        u8 *entry2 = (unsigned char *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
-        int kind2 = entry2[4];
-        if (kind2 >= 2) code = 0x1296;
-        if (kind2 >= 3) code = 0x1297;
-        if (kind2 >= 4) code = 0x1296;
-        if (kind2 >= 5) code = 0x1297;
+    if (helpId == 10) {
+        u8 *levelEntry = (unsigned char *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
+        int kind2 = levelEntry[4];
+        if (kind2 >= 2) messageId = 0x1296;
+        if (kind2 >= 3) messageId = 0x1297;
+        if (kind2 >= 4) messageId = 0x1296;
+        if (kind2 >= 5) messageId = 0x1297;
     }
-    if (code >= 0)
-        msg_box_show_short_text_id(code, -1);
+    if (messageId >= 0)
+        msg_box_show_short_text_id(messageId, -1);
     else
         msg_box_show_short_text_id(0, -1);
 }

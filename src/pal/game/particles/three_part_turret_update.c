@@ -16,12 +16,17 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/particles.h"
+#include "structs/three_part_turret.h"
+
+#define KEEP_BEHAVIOR -1 /* for moby_set_state */
+#define WALK_SPEEDS PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360))
+#define RUN_SPEEDS PER_SEC_SQ(16), PER_SEC(8), DEG_PER_SEC(4), PER_SEC(DEG(360))
 
 extern float FastDiffRots(float, float);
 extern void euler_rotation_basis(void *, void *);
 extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
     float maximum);
-
 
 typedef struct {
     u8 pad000[0x60];
@@ -50,8 +55,7 @@ typedef struct {
     float fade;         /* 0x29C */
     u8 pad2A0[0xB0];
     Vec4 home;        /* 0x350 */
-} Vars;
-
+} ThreePartTurretVars2;
 
 extern char g_str_turret_ticks_debug[];
 
@@ -66,17 +70,14 @@ extern int moby_turn_toward_target_and_step_pal(Moby *, float *, float);
 extern int moby_step_controller_pal(Moby *, void *, float);
 extern void three_part_turret_init_update_pal(Moby *);
 extern void three_part_turret_update_parts_pal(Moby *);
-extern void three_part_turret_draw_effects(Moby *);
-extern void gfx_record_trail_point(Moby *);
-extern void gfx_draw_trail_ribbon(Moby *);
 
 /* Updates the three-part turret each frame: its moods, rises, path following and attacks (PAL: 50 Hz timings). */
 void three_part_turret_update_pal(Moby *self)
 {
-    Vars *vars = self->pvars;
+    ThreePartTurretVars2 *vars = self->pvars;
     Vec4 target, delta;
-    float ground, frame, drop;
-    int result;
+    float ground, frame, goal; /* goal: a height below the ground, so that it does not slow down */
+    int result; /* 1: it is dead, 2: the reaction to the hit is over (assumed) */
 
     three_part_turret_init_update_pal(self);
     switch (self->behavior) {
@@ -161,7 +162,7 @@ void three_part_turret_update_pal(Moby *self)
     case 3:
         moby_wobble(self, vars->sway, vars->tilt, DEG(4), PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(PER_SEC(DEG(45))));
         break;
-    case 5:
+    case TURRET_DROPS:
         vars->ticks++;
         moby_turn_toward_position(self, g_hero.moby, vars->turn, 0.001f, 0.01f, 0.1f);
         math_spring_float_to_goal((s32)&self->rot[1], 0.0f, (s32)vars->pitch, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
@@ -180,15 +181,15 @@ void three_part_turret_update_pal(Moby *self)
             if (self->next_seq != 26) anim_start_blended_pal(self, 26, 0, 12);
         }
         break;
-    case 4:
+    case TURRET_FALLS:
         vars->ticks++;
         moby_turn_toward_position(self, g_hero.moby, vars->turn, 0.001f, 0.01f, 0.1f);
         math_spring_float_to_goal((s32)&self->rot[1], 0.0f, (s32)vars->pitch, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
         math_spring_float_to_goal((s32)&self->rot[0], 0.0f, (s32)vars->pitch, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
         ground = coll_probe_ground_height_below(self->position, 0, 0.5f);
-        drop = ground - 3.0f;
+        goal = ground - 3.0f;
         if (self->position[2] - ground > 0.05f) {
-            math_step_value_toward_target(&self->position[2], vars->height, drop, PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(9.8f)), PAL_SPEED(PER_SEC(10)));
+            math_step_value_toward_target(&self->position[2], vars->height, goal, PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(9.8f)), PAL_SPEED(PER_SEC(10)));
         } else {
             STUB_printf(g_str_turret_ticks_debug, vars->ticks);
             moby_set_state(self, 8, -1);
@@ -206,9 +207,9 @@ void three_part_turret_update_pal(Moby *self)
         euler_rotation_basis(((unsigned char *)self->rot_rows[0]), ((float *)self->rot));
         moby_turn_toward_position(self, g_hero.moby, vars->turn, 0.001f, 0.01f, 0.1f);
         ground = coll_probe_ground_height_below(self->position, 0, 0.5f);
-        drop = ground - 3.0f;
+        goal = ground - 3.0f;
         if (self->position[2] - ground > 0.05f) {
-            math_step_value_toward_target(&self->position[2], vars->height, drop, 0.030000001f, PAL_SPEED(PER_SEC(9.8f)), 0.3f);
+            math_step_value_toward_target(&self->position[2], vars->height, goal, 0.030000001f, PAL_SPEED(PER_SEC(9.8f)), 0.3f);
         } else {
             moby_set_state(self, 8, -1);
             if (self->next_seq != 15) anim_start_blended_pal(self, 15, 0, 2);

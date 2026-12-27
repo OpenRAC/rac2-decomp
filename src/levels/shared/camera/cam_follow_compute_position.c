@@ -30,9 +30,8 @@ typedef struct {
     char padDA[0x12];
     s16 hEC;
     s16 hEE;
-} Ctl;
+} CamFollowComputeControl;
 extern void hero_copy_vector_to_out(void *, void *);
-extern float cam_compute_signed_angle_to_point(void *, float);
 extern int g_spherical_world_l00 MACRO_ADDR;
 extern float g_cam_follow_distance_max __attribute__((sda));
 extern float g_cam_follow_distance_min __attribute__((sda));
@@ -50,8 +49,8 @@ extern CameraSystem g_camera_l00;
 void cam_follow_compute_position(Camera *camera, void *height_part)
 {
     float hero_position[4], scratch[4];
-    Ctl *follow = (Ctl *)((camera->state_buf) + 0x60);
-    CameraFollow *view = (char *)g_camera_l00.follow.pos;
+    CamFollowComputeControl *follow = (CamFollowComputeControl *)((camera->state_buf) + 0x60);
+    CameraFollow *view = g_camera_l00.follow.pos;
     char *up_axis;
     char *work;
     int keep_height;
@@ -104,7 +103,7 @@ void cam_follow_compute_position(Camera *camera, void *height_part)
                 frames = g_camera_default_frame_count;
                 o = camera->state_buf;
                 { FollowCameraView *m = &o->view;
-                *(s16 *)m = frames;
+                m->blend_frames = frames;
                 m->blend_rate = 1.0f / IntToFloat((s16)frames); }
             }
         }

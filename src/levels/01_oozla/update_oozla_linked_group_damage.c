@@ -18,7 +18,7 @@ extern s32 g_moby_group_count_l01[] __attribute__((sda));
 extern u8 *D_L01_001B255C_base[] __asm__("D_L01_001B255C") __attribute__((sda));
 extern u16 *g_moby_group_lists_l01[];
 extern CameraSystem g_camera_l01;
-extern u8 g_water_l01_height[] __attribute__((sda));
+extern u8 g_water_height_l01[] __attribute__((sda));
 extern f32 g_lancer_vertical_arc_l01;
 extern f32 level_get_water_height(void);
 extern int weapon_select_aim_target(void *, s32, f32, f32, s32, s32);
@@ -62,9 +62,9 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
                         hit_record = moby_get_target_info(group_member);
                         if (hit_record) {
                             hit_record->hit_timer = hit_duration;
-                            *(f32 *)hit_record -= damage;
+                            hit_record->health -= damage;
                             hit_record->hit_kind = state->info.hit_kind;
-                            hit_record->attacker = (s32)state->info.attacker;
+                            hit_record->attacker = state->info.attacker;
                             hit_record->attack_time = state->info.attack_time;
                         }
                         group_member->hit_slot = 0xFF;
@@ -78,7 +78,7 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
 
         if (0.0f < damage) {
             state->fade.color[0] = FloatToInt(damage * 20.0f) + 100;
-            gfx_start_color_fade(moby, (u8 *)state + 0x50);
+            gfx_start_color_fade(moby, &state->fade);
         }
         if (moby->behavior == 1 && attacker) {
             state->attack_delay = 0;
@@ -126,14 +126,14 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
     } else {
         moby->hit_slot = MOBY_NO_HIT;
     }
-    gfx_update_color_fade(moby, (u8 *)state + 0x50);
+    gfx_update_color_fade(moby, &state->fade);
     if (0.0f < moby->anim_speed && moby->behavior != 2 && moby->in_view && math_random_int_below(9) == 0) {
         qcopy(pos, moby->position);
         vec_add_random_offset(&pos, 0.15f);
         ((f32 *)pos)[2] = level_get_water_height();
         damage = math_random_float_range(0.5f, 3.0f);
         particle_color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-        part_spawn_ripple(&pos, g_water_l01_height, particle_color, damage, 12000.0f);
+        part_spawn_ripple(&pos, g_water_height_l01, particle_color, damage, 12000.0f);
     }
     weapon_select_aim_target(moby, state->aim_target, 0.0f, 0.0f, 0, moby->behavior < 5);
     other_state = moby->in_view;

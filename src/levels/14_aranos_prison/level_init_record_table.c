@@ -11,13 +11,13 @@
  * saved register. */
 #include "structs/vector.h"
 
-typedef struct { int x, y; float z; } Record;
-extern Record *g_sky_shell_heights_l14 __attribute__((sda));
+typedef struct { int x, y; float z; } LevelRecordTableRecord;
+extern LevelRecordTableRecord *g_sky_shell_heights_l14 __attribute__((sda));
 extern char *g_sky_data_l14 __attribute__((sda));
 extern char g_view_matrix_l14[] __attribute__((sda));
 extern CameraSystem g_camera_l14;
-extern Record g_level_record_source[];
-extern Record g_level_record_dest[];
+extern LevelRecordTableRecord g_level_record_source[];
+extern LevelRecordTableRecord g_level_record_dest[];
 
 /* The rotation rows are a 64-byte .lit table, read-only data. */
 typedef struct { VecQuad row[4]; } Matrix64 __attribute__((aligned(16)));
@@ -26,7 +26,7 @@ extern const Matrix64 g_base_transform_matrix;
 /* Sets up the level's table of ten records from a template and refreshes each active entry. */
 void level_init_record_table(void) {
     Vec4 axis;
-    Record *dst = g_level_record_dest;
+    LevelRecordTableRecord *dst = g_level_record_dest;
     float scale;
     int i;
     axis.q = 0;
@@ -34,7 +34,7 @@ void level_init_record_table(void) {
     g_sky_shell_heights_l14 = dst;
     scale = FastVecDot(g_camera_l14.matrix[0], &axis);
     {
-        Record *src = g_level_record_source;
+        LevelRecordTableRecord *src = g_level_record_source;
         int copyIndex;
         for (copyIndex = 0; copyIndex < 10; copyIndex++)
             dst[copyIndex].z = src[copyIndex].z * -scale;

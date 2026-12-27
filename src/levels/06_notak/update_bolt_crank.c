@@ -20,8 +20,8 @@
 #include "game/moby.h"
 #include "globals/hero_position.h"
 
-extern CheckpointState g_level_l06_checkpoint;
-extern MobyStates g_level_l06_state_mobys;
+extern CheckpointState g_level_checkpoint_l06;
+extern MobyStates g_level_state_mobys_l06;
 
 extern int PadPressedWithin(u32 mask, int, void *out);
 extern void divide_vector_xyz(void *, void *, float);
@@ -62,7 +62,7 @@ void UpdateBoltCrank(Moby *obj)
         ctx->start_z=obj->position[2]; obj->state=1; break;
     case 1:
         id=(u16)obj->uid;
-        if (g_level_l06_checkpoint.mobys.gone[(short)id]) goto used;
+        if (g_level_checkpoint_l06.mobys.gone[(short)id]) goto used;
         packed=*(unsigned char *)((u8 *)g_moby_nibble_table + (((short)id>>1)+(g_current_map_index<<10)));
         if ((id&1) ? ((packed>>4)&7) : (packed&7)) {
 used:
@@ -78,7 +78,7 @@ used:
                 if(fast_vec_dist(obj->position,nearby->axes[1])<3.25f) {clear=0;break;}
             }
             if(clear) {
-                hero_l00_set_move_state(HERO_STATE_CRANK,1);
+                hero_set_move_state_l00(HERO_STATE_CRANK,1);
                 SetCamera5Pose(g_camera_l06.pos,g_camera_l06.rot,3,0xB4,0);
                 cam_set_state_rotation(g_cuboids_l06[ctx->cuboid].rotation);
                 object_copy_vector_to_selected(g_cuboids_l06[ctx->cuboid].position);
@@ -95,7 +95,7 @@ used:
             if(obj->position[2]>=ctx->start_z) obj->position[2]=ctx->start_z;
         } else if(ctx->is_done) {
             if(ctx->checkpoint_cuboid!=-1 && !(*(unsigned char *)((u8 *)g_moby_group_flags + (obj->mission+(g_current_map_index_gp<<4)))&0x80)) {
-                save_moby_bytes(ctx,4,obj,2,&g_level_l06_state_mobys); moby_mark_table_entry_flagged(obj->mission);
+                save_moby_bytes(ctx,4,obj,2,&g_level_state_mobys_l06); moby_mark_table_entry_flagged(obj->mission);
                 if(ctx->checkpoint_cuboid!=-1) level_capture_checkpoint_state(g_cuboids_l06[ctx->checkpoint_cuboid].position,g_cuboids_l06[ctx->checkpoint_cuboid].rotation);
             }
             obj->position[2]-=PER_SEC_SQ(30);
@@ -106,11 +106,11 @@ used:
         temp.q=0; temp.f[2]=g_camera_l06.rot[2]; axis.q=temp.q;
         angle=fast_arc_tan(g_hero.motion.pos[0]-obj->position[0],g_hero.motion.pos[1]-obj->position[1]);
         if((PadPressedWithin(PAD_SQUARE,7,0) && g_hero.state_timer>=61) || ctx->progress==1.0f) {
-            hero_l00_set_move_state(HERO_STATE_IDLE,1);
+            hero_set_move_state_l00(HERO_STATE_IDLE,1);
             if(ctx->is_done) {obj->state=1;}
             else
             if(ctx->progress==1.0f) {
-                save_moby_bytes(ctx,4,obj,2,&g_level_l06_state_mobys); obj->state=4;
+                save_moby_bytes(ctx,4,obj,2,&g_level_state_mobys_l06); obj->state=4;
                 id=(u16)obj->uid;
                 if(id&1) {
                     save=(unsigned char *)g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));
@@ -121,7 +121,7 @@ used:
                 }
                 PlayMobySound(0,0,obj);
                 if(ctx->checkpoint_cuboid!=-1 && !(*(unsigned char *)((u8 *)g_moby_group_flags + (obj->mission+(g_current_map_index_gp<<4)))&0x80)) {
-                    save_moby_bytes(ctx,4,obj,2,&g_level_l06_state_mobys); moby_mark_table_entry_flagged(obj->mission);
+                    save_moby_bytes(ctx,4,obj,2,&g_level_state_mobys_l06); moby_mark_table_entry_flagged(obj->mission);
                     if(ctx->checkpoint_cuboid!=-1) level_capture_checkpoint_state(g_region_table_sda+(ctx->checkpoint_cuboid<<7)+0x30,g_region_table_sda+(ctx->checkpoint_cuboid<<7)+0x70);
                 }
             }
@@ -132,7 +132,7 @@ used:
         if(inputLength>1.0f) divide_vector_xyz(&input,&input,inputLength);
         euler_to_matrix(matrix,&axis); transform_vector(&input,&input,matrix);
         facing.f[0]=FastCos(g_hero.moby->rot[2]);
-        facing.f[1]=FastSin(g_hero.moby->rot[2]); *(int *)((u8 *)(&facing) + 8)=0;
+        facing.f[1]=FastSin(g_hero.moby->rot[2]); (&facing)->i[2]=0;
         difference=FastVecDot(&facing,&input)-ctx->push;
         if(difference>PER_SEC_SQ(5.5f)) difference=PER_SEC_SQ(5.5f);
         if(difference< -PER_SEC_SQ(5.5f)) difference= -PER_SEC_SQ(5.5f);
@@ -150,9 +150,9 @@ used:
         }
         heroZ=g_hero.motion.pos[2]; FastVecAdd(g_hero.motion.pos,g_hero.motion.pos,&motion);
         turn=fast_arc_tan(g_hero.motion.pos[0]-obj->position[0],g_hero.motion.pos[1]-obj->position[1]);
-        motion.f[0]=FastCos(turn)*1.05f; motion.f[1]=FastSin(turn)*1.05f; *(int *)((u8 *)(&motion) + 8)=0;
+        motion.f[0]=FastCos(turn)*1.05f; motion.f[1]=FastSin(turn)*1.05f; (&motion)->i[2]=0;
         FastVecAdd(&temp,obj->position,&motion); FastVecSub(&delta,&temp,g_hero.motion.pos);
-        *(int *)((u8 *)(&delta) + 8)=0; distance=-vec_length_xy(&delta);
+        (&delta)->i[2]=0; distance=-vec_length_xy(&delta);
         math_spring_float_to_goal(&distance,&g_hero_spring_distance,0.0f,0.015f,0.3f,PER_SEC(7));
         vec_scale_to_length(&delta,&delta,g_hero_spring_distance); FastVecAdd(g_hero.motion.pos,g_hero.motion.pos,&delta);
         g_hero.motion.pos[2]=heroZ;

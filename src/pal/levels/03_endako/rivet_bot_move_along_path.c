@@ -10,13 +10,13 @@
 #include "game/gameplay.h"
 #include "globals/path_entry_entry.h"
 
-extern int moby_l01_turn_toward_target_pal(void *, void *);
+extern int moby_turn_toward_target_l01_pal(void *, void *);
 extern LevelPath *g_paths_l03[];
 
 /* Projects the state position onto its path, clamps lateral displacement,
  * advances the path blend nearby, and maintains its movement sound. */
-void rivet_bot_move_along_path_pal(Moby *moby) {
-    EndakoPathActorVars *state = moby->pvars;
+void rivet_bot_move_along_path_pal(Moby *entity) {
+    EndakoPathActorVars *state = entity->pvars;
     LevelPath *entry = g_paths_l03[state->path];
     float delta[4], along[4], across[4], axis[4], point[4], scaled[4];
     float distance;
@@ -42,16 +42,16 @@ void rivet_bot_move_along_path_pal(Moby *moby) {
         float target = (side < 0.0f);
         ApproachValue(&state->path_distance, target, PAL_SPEED(PER_SEC(1)));
     }
-    if (fast_vec_dist(moby->position, point) >= 0.5f) {
-        if (g_sound_state.voices[state->slot].moby != moby || !g_sound_state.voices[state->slot].state)
-            state->slot = PlayMobySound(0, 4, moby);
+    if (fast_vec_dist(entity->position, point) >= 0.5f) {
+        if (g_sound_state.voices[state->slot].moby != entity || !g_sound_state.voices[state->slot].state)
+            state->slot = PlayMobySound(0, 4, entity);
     } else {
         int slot = state->slot;
         if (slot != -1) {
-            if (g_sound_state.voices[slot].moby == moby && g_sound_state.voices[slot].state) snd_stop_voice(slot);
+            if (g_sound_state.voices[slot].moby == entity && g_sound_state.voices[slot].state) snd_stop_voice(slot);
         }
         state->slot = -1;
     }
-    moby_l01_turn_toward_target_pal(moby, point);
+    moby_turn_toward_target_l01_pal(entity, point);
     state->move.velocity[2] = 0;
 }

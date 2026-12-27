@@ -45,7 +45,7 @@ extern int sceGsSyncV(int);
 /* Sets up the scene for a screen transition: clears work areas, hides some objects, chooses the music and starting state, then waits until the scene is ready (PAL). */
 void level_transition_scene_start_pal(int mode)
 {
-    Moby *pool_moby;
+    Moby *p;
     Moby *object;
     int offset;
     int state;
@@ -74,11 +74,11 @@ void level_transition_scene_start_pal(int mode)
     stub_empty_3();
 
     object = g_hero_moby_default.object;
-    pool_moby = g_moby_pool_end;
+    p = g_moby_pool_end;
     object->flags |= 1;
-    for (; pool_moby->state != 255; pool_moby++) {
-        if (!(pool_moby->state & 0x80) && (pool_moby->oclass == MOBY_CLASS_MINE || pool_moby->oclass == MOBY_CLASS_DECOY))
-            pool_moby->flags |= 0x80;
+    for (; p->state != 255; p++) {
+        if (!(p->state & 0x80) && (p->oclass == MOBY_CLASS_MINE || p->oclass == MOBY_CLASS_DECOY))
+            p->flags |= 0x80;
     }
 
     if (mode == 0) {

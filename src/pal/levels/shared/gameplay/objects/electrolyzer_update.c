@@ -19,10 +19,8 @@ extern PartialCameraLock g_weapon_wheel_slot_six_l00 __attribute__((sda));
 extern int g_spherical_world_l00;
 extern Vec4 g_spherical_world_center_l00 MACRO_ADDR;
 extern float g_electrolyzer_turn_step __attribute__((sda));
-extern void cam_set_mode_state(int);
 extern void level_start_timed_object_once_pal(void);
-extern s32 hero_l00_set_move_state_pal(int,int);
-extern void cam_set_state_rotation(void *);
+extern s32 hero_set_move_state_l00_pal(int,int);
 
 /* Lets the player fly the camera freely with the controller (Electrolyzer). It moves forward and
  * back and turns the view smoothly. (PAL) */
@@ -41,7 +39,7 @@ void electrolyzer_update_pal(Moby *object)
     case 1:
         break;
     case 2:
-        if((unsigned int)g_pad_state.pressed&PAD_L3) {cam_set_mode_state(0);hero_l00_set_move_state_pal(HERO_STATE_IDLE,1);moby_set_state(object,1,-1);}
+        if((unsigned int)g_pad_state.pressed&PAD_L3) {cam_set_mode_state(0);hero_set_move_state_l00_pal(HERO_STATE_IDLE,1);moby_set_state(object,1,-1);}
         level_start_timed_object_once_pal();
         object->in_view=0;object->flags|=MOBY_HIDDEN;
         g_weapon_wheel_slot_six_l00.active=1;

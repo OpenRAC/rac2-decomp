@@ -35,28 +35,28 @@ extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
 
 /* Spawns a streak particle (record kind 0x5F) that trails back from a position along a direction (PAL). */
-void *part_spawn_streak_pal(void *position, void *direction, u32 duration, f32 width) {
-    Particle *particle = (u32)part_alloc(0x5F);
-    L04Vector *streak;
-    f32 trail[4];
+void *part_spawn_streak_pal(void *position, void *spawn_vel, u32 life_time, f32 effect_size) {
+    Particle *new_effect = (u32)part_alloc(0x5F);
+    L04Vector *vel_block;
+    f32 half_velocity[4];
 
-    if ((u32)particle != 0) {
-        particle->color = 0x7F003CFF;
-        *(u32 *)&particle->size = 0x7F003CFF;
-        particle->draw_range = (u8)(FloatToInt(2.0f) + 0x20);
-        particle->blend = 0x48;
-        particle->shape = 3;
-        streak = (L04Vector *)&particle->data[16];
-        particle->texture = *(u8 *)g_part_tex_streak;
-        streak->v = *(VecQuad *)direction;
-        *(f32 *)((u8 *)streak + 0xC) = width;
-        vec_copy(particle->position, position);
-        vec_scale_to_length(trail, streak, 0.5f);
-        FastVecSub((float *)particle->data, position, trail);
-        particle->timer = (u16)duration;
-        particle->position[3] = 0.005f;
-        particle->spin = (u8)((u16)particle->timer - 4);
-        *(f32 *)&particle->data[12] = 1.0f;
+    if ((u32)new_effect != 0) {
+        new_effect->color = 0x7F003CFF;
+        *(u32 *)&new_effect->size = 0x7F003CFF;
+        new_effect->draw_range = (u8)(FloatToInt(2.0f) + 0x20);
+        new_effect->blend = 0x48;
+        new_effect->shape = 3;
+        vel_block = (L04Vector *)&new_effect->data[16];
+        new_effect->texture = *(u8 *)g_part_tex_streak;
+        vel_block->v = *(VecQuad *)spawn_vel;
+        *(f32 *)((u8 *)vel_block + 0xC) = effect_size;
+        vec_copy(new_effect->position, position);
+        vec_scale_to_length(half_velocity, vel_block, 0.5f);
+        FastVecSub((float *)new_effect->data, position, half_velocity);
+        new_effect->timer = (u16)life_time;
+        new_effect->position[3] = 0.005f;
+        new_effect->spin = (u8)((u16)new_effect->timer - 4);
+        *(f32 *)&new_effect->data[12] = 1.0f;
     }
-    return (u32)particle;
+    return (u32)new_effect;
 }

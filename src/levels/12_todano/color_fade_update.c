@@ -10,7 +10,7 @@ extern s32 g_fade_color_a __attribute__((sda)), g_fade_color_b __attribute__((sd
 extern s32 g_current_map_index MACRO_ADDR;
 extern void moby_sync_level_setting(void *);
 /* Moby class 1060 update. Fades the moby's color back and forth between two colors. */
-void color_l12_fade_update(Moby *moby)
+void color_fade_update_l12(Moby *moby)
 {
     ColorFadeSyncVars *pvars = moby->pvars;
     switch (moby->state) {

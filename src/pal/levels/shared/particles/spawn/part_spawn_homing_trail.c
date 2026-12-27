@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -11,28 +12,28 @@ extern s32 g_homing_trail_value __attribute__((sda));
 
 /* part_spawn_homing_trail_pal, the PAL copy of part_spawn_homing_trail: the same C, where the halfword read
    becomes a word read scaled to 50 Hz. */
-void part_spawn_homing_trail_pal(u32 colour, Vector point, u8 *handle)
+void part_spawn_homing_trail_pal(u32 color, Vector point, Moby *moby)
 {
     Vector target;
     Vector step;
     Vector offset;
-    u8 *record;
+    u8 *particle;
 
     vec_copy(target, point);
-    record = part_alloc(0x1F);
-    if (record == 0)
+    particle = part_alloc(0x1F);
+    if (particle == 0)
         return;
-    FastVecSub(offset, target, handle + 0x10);
+    FastVecSub(offset, target, moby->position);
     vec_copy(step, offset);
     FastVecScale(step, step, 0.25f);
-    FastVecAdd(offset, handle + 0x10, step);
-    vec_copy(record + 0x10, offset);
-    vec_copy(record + 0x20, target);
-    *(u32 *)(record + 0x4) = colour;
-    *(u32 *)(record + 0xC) = colour & 0xFFFFFF;
-    record[0x9] = FloatToInt(4.0f) + 0x70;
-    record[0x3] = 0x44;
-    record[0x1] = 2;
-    *(u16 *)(record + 0xA) = (g_homing_trail_value * 5 + 2) / 6;
-    *(u8 **)(record + 0x30) = handle;
+    FastVecAdd(offset, moby->position, step);
+    vec_copy(particle + 0x10, offset);
+    vec_copy(particle + 0x20, target);
+    *(u32 *)(particle + 0x4) = color;
+    *(u32 *)(particle + 0xC) = color & 0xFFFFFF;
+    particle[0x9] = FloatToInt(4.0f) + 0x70;
+    particle[0x3] = 0x44;
+    particle[0x1] = 2;
+    *(u16 *)(particle + 0xA) = (g_homing_trail_value * 5 + 2) / 6;
+    *(u8 **)(particle + 0x30) = (unsigned char *)moby;
 }

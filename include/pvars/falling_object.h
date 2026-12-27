@@ -5,7 +5,7 @@
 
 /*
  * Class 2345.
- * Its update: falling_l17_object_update.
+ * Its update: falling_object_update_l17.
  */
 typedef struct FallingObjectVars {
     /* 0x00 */ MobyBlocks blocks;

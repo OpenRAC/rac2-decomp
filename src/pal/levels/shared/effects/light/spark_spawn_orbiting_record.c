@@ -11,8 +11,10 @@
 #include "pvars/moving_effect.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
+#include "structs/orbit_spark.h"
+#include "structs/particle.h"
 
-extern void part_l00_spawn_spark_burst_2(float *, float *, int, int);
+extern void part_spawn_spark_burst_2_l00(float *, float *, int, int);
 extern void spark_spawn_orbit(char *, char *);
 
 /* The 128-bit unit four of these bodies copy whole. */
@@ -38,57 +40,57 @@ void spark_spawn_orbiting_record_pal(Moby *self, Moby *target, int count)
     char *position = self->position;
     char *target_position = target->position;
     MovingEffectVars *data = self->pvars;
-    char *record;
+    OrbitSpark *p;
     TargetInfo *info;
     float v[4];
     int i;
     for (i = 0; i < 30; i++) {
-        record = pool + i * 0xA0;
-        if (*(int *)(record + 0x8C) == 0) {
+        p = (OrbitSpark *)(pool + i * 0xA0);
+        if (p->owner == 0) {
             float max_angle, min_angle;
             float max_scale, min_scale;
             float max_dist, min_dist;
-            *(char **)(record + 0x8C) = self;
+            p->owner = self;
             data->delay++;
-            qcopy(record + 0x20, position);
+            qcopy(p->start, position);
             min_angle = -PI;
             max_angle = PI;
             min_scale = 0.001f;
             max_scale = 0.005f;
             min_dist = 3.25f;
             max_dist = 4.75f;
-            *(float *)(record + 0x40) = math_random_float_range(min_angle, max_angle);
-            *(float *)(record + 0x44) = math_random_float_range(min_angle, max_angle);
-            *(float *)(record + 0x48) = math_random_float_range(min_angle, max_angle);
-            *(float *)(record + 0x64) = math_random_float_range(min_angle, max_angle);
-            *(float *)(record + 0x68) = math_random_float_range(min_angle, max_angle);
-            *(float *)(record + 0x6C) = math_random_float_range(min_angle, max_angle);
-            *(float *)(record + 0x4C) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(record + 0x50) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(record + 0x54) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(record + 0x70) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(record + 0x74) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(record + 0x78) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(record + 0x58) = math_random_float_range(min_dist, max_dist);
-            *(float *)(record + 0x5C) = math_random_float_range(min_dist, max_dist);
-            *(float *)(record + 0x60) = math_random_float_range(min_dist, max_dist);
-            *(float *)(record + 0x7C) = math_random_float_range(min_dist, max_dist);
-            *(float *)(record + 0x80) = math_random_float_range(min_dist, max_dist);
-            *(float *)(record + 0x84) = math_random_float_range(min_dist, max_dist);
-            vec_clear_128(record);
-            vec_clear_128(record + 0x10);
-            *(int *)(record + 0x94) = count;
-            *(int *)(record + 0x98) = count;
-            *(char **)(record + 0x90) = target;
-            *(int *)(record + 0x9C) = 0;
-            *(int *)(record + 0x88) = 17;
+            p->angle_a[0] = math_random_float_range(min_angle, max_angle);
+            p->angle_a[1] = math_random_float_range(min_angle, max_angle);
+            p->angle_a[2] = math_random_float_range(min_angle, max_angle);
+            p->angle_b[0] = math_random_float_range(min_angle, max_angle);
+            p->angle_b[1] = math_random_float_range(min_angle, max_angle);
+            p->angle_b[2] = math_random_float_range(min_angle, max_angle);
+            p->turn_a[0] = math_random_signed_float_range(min_scale, max_scale);
+            p->turn_a[1] = math_random_signed_float_range(min_scale, max_scale);
+            p->turn_a[2] = math_random_signed_float_range(min_scale, max_scale);
+            p->turn_b[0] = math_random_signed_float_range(min_scale, max_scale);
+            p->turn_b[1] = math_random_signed_float_range(min_scale, max_scale);
+            p->turn_b[2] = math_random_signed_float_range(min_scale, max_scale);
+            p->radius_a[0] = math_random_float_range(min_dist, max_dist);
+            p->radius_a[1] = math_random_float_range(min_dist, max_dist);
+            p->radius_a[2] = math_random_float_range(min_dist, max_dist);
+            p->radius_b[0] = math_random_float_range(min_dist, max_dist);
+            p->radius_b[1] = math_random_float_range(min_dist, max_dist);
+            p->radius_b[2] = math_random_float_range(min_dist, max_dist);
+            vec_clear_128(p);
+            vec_clear_128(p->start_wobble);
+            p->time_left = count;
+            p->flight_time = count;
+            p->target = target;
+            p->has_arrived = 0;
+            p->linger = 17;
             info = moby_get_target_info(target);
             if (info) {
                 moby_forward_position_call(target, v, 1);
                 FastVecScale(v, v, info->aim_height);
-                FastVecAdd(record + 0x30, v, target->position);
+                FastVecAdd(p->end, v, target->position);
             } else {
-                qcopy(record + 0x30, target_position);
+                qcopy(p->end, target_position);
             }
             break;
         }
@@ -113,7 +115,7 @@ void spark_spawn_orbit(char *owner, char *arg1);
 /* Emits count pairs of sparks at position, moving along direction turned by a random rotation;
    position is jittered a little before each pair. Both arms of the random-bit test are the same
    code: retail keeps the test, so it stays. */
-void part_l00_spawn_spark_burst_2(float *position, float *direction, int count, int color);
+void part_spawn_spark_burst_2_l00(float *position, float *direction, int count, int color);
 
 /* Normalises and combines two temporary vectors from a state block, dispatches on the combined result and conditionally scales the output vector. */
 /* Read the word at offset 0x 18 through the pointer stored at owner offset 0x 68. */

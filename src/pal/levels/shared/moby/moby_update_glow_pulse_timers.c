@@ -31,7 +31,7 @@ void moby_update_glow_pulse_timers_pal(Moby *object)
         object->glow_color = FastTweenColor(g_glow_tween_colors[0], g_glow_tween_colors[1], phase);
         if (state->attached_moby) {
             state->phase = FastAddRotations(state->phase, g_glow_pulse_rate_a * PAL_SPEED(DEG_PER_SEC(1)));
-            *(int *)((state->attached_moby) + 0x78) = PulseColor(g_glow_pulse_colors[0], g_glow_pulse_colors[1], state->phase);
+            state->attached_moby->glow_color = PulseColor(g_glow_pulse_colors[0], g_glow_pulse_colors[1], state->phase);
         }
     }
     FastDecTimer(&state->timer_386);

@@ -5,7 +5,7 @@
 
 /*
  * Class 3504.
- * Its update: wandering_l06_creature_update.
+ * Its update: wandering_creature_update_l06.
  */
 typedef struct NotakWanderingCreatureVars {
     /* 0x000 */ MobyBlocks blocks;

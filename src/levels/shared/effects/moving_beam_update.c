@@ -7,8 +7,8 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 
-extern void beam_l00_effect_update(char *);
 extern void beam_spawn_particle(void *, int);
 
 /* Advance a moving effect, clip its path and schedule its next update. */
@@ -24,7 +24,7 @@ void moving_beam_update(Moby *moby)
     }
     if (moby->state == 2) {
         vec_transform_or_copy(moby->position, moby->position);
-        beam_l00_effect_update(moby);
+        beam_effect_update_l00(moby);
         return;
     }
     if (state->owner_is_hero == 1) {
@@ -49,5 +49,5 @@ void moving_beam_update(Moby *moby)
         beam_test_segment_hit(moby, previous) || FastDecTimer(&state->timer))
         moby->state = 2;
     else
-        beam_l00_effect_update(moby);
+        beam_effect_update_l00(moby);
 }

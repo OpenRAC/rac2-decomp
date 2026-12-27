@@ -48,7 +48,7 @@ extern GateObject *g_gate_first __attribute__((sda));
 extern GateObject *g_gate_second __attribute__((sda));
 extern char *g_gate_pending_moby __attribute__((sda));
 extern float g_gate_best_player_dot __attribute__((sda)), g_gate_best_view_dot __attribute__((sda));
-extern int g_gate_scan_start_index __attribute__((sda)), g_gate_l10_path_index __attribute__((sda));
+extern int g_gate_scan_start_index __attribute__((sda)), g_gate_path_index_l10 __attribute__((sda));
 extern int g_gate_frame_counter __attribute__((sda));
 extern int g_gate_search_flag __attribute__((sda));
 extern int g_mission_time_value MACRO_ADDR;
@@ -85,7 +85,7 @@ void UpdateGateCourse(GateObject *controller)
         g_gate_first = 0;
         g_gate_second = 0;
         g_gate_scan_start_index = 0;
-        g_gate_l10_path_index = 0;
+        g_gate_path_index_l10 = 0;
         g_gate_frame_counter = 0;
         g_mission_time_value = 0;
         g_level_challenge_state_l10.waiting = 0;
@@ -105,8 +105,8 @@ void UpdateGateCourse(GateObject *controller)
                 entry_spawn_list_objects_with_flag(moby_list[i], 1);
         }
         path = (GatePath *)g_paths_l10[*(int *)(vars + 0x20)];
-        while ((!g_gate_first || !g_gate_second) && g_gate_l10_path_index != path->count) {
-            if (path->points[g_gate_l10_path_index].v.w != -1) {
+        while ((!g_gate_first || !g_gate_second) && g_gate_path_index_l10 != path->count) {
+            if (path->points[g_gate_path_index_l10].v.w != -1) {
                 gate = CreateMoby(0x114a /* moby class 4426 */);
                 gate->opacity = 255;
                 gate->drawFlags = 0x1ff;
@@ -115,24 +115,24 @@ void UpdateGateCourse(GateObject *controller)
                     g_gate_first = gate;
                 else
                     g_gate_second = gate;
-                if (g_gate_l10_path_index == path->count - 1) {
-                    FastVecSub(&gate->forward, (char *)path + g_gate_l10_path_index * 16,
-                                  (char *)path + (g_gate_l10_path_index * 16 + 0x10));
+                if (g_gate_path_index_l10 == path->count - 1) {
+                    FastVecSub(&gate->forward, (char *)path + g_gate_path_index_l10 * 16,
+                                  (char *)path + (g_gate_path_index_l10 * 16 + 0x10));
                     gate->forward.v.w = 0;
                     vec_scale_to_length(&gate->forward, &gate->forward, -1);
                 } else {
-                    FastVecSub(&gate->forward, (char *)path + (g_gate_l10_path_index * 16 + 0x20),
-                                  (char *)path + (g_gate_l10_path_index * 16 + 0x10));
+                    FastVecSub(&gate->forward, (char *)path + (g_gate_path_index_l10 * 16 + 0x20),
+                                  (char *)path + (g_gate_path_index_l10 * 16 + 0x10));
                     gate->forward.v.w = 0;
                     vec_scale_to_length(&gate->forward, &gate->forward, 1);
                 }
                 FastVecCross(&gate->right, &gate->forward, &up);
                 vec_scale_to_length(&gate->right, &gate->right, 1);
                 FastVecCross(&gate->up, &gate->right, &gate->forward);
-                qcopy(&gate->position, (char *)path + (g_gate_l10_path_index * 16 + 0x10));
+                qcopy(&gate->position, (char *)path + (g_gate_path_index_l10 * 16 + 0x10));
                 gate->position.v.w = 0;
             }
-            g_gate_l10_path_index++;
+            g_gate_path_index_l10++;
         }
     }
 
@@ -154,7 +154,7 @@ void UpdateGateCourse(GateObject *controller)
         g_gate_search_flag = 1;
         if (!fast_dec_word_timer((int *)(vars + 0x50))) {
         warning:
-            level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x31de), -1);
+            ui_show_help_short_l00(GetLocalizedString(0x31de), -1);
         } else {
             g_gate_search_flag = 0;
             hrugis_reset_mission_state(controller);
@@ -191,31 +191,31 @@ void UpdateGateCourse(GateObject *controller)
         DeleteMoby(g_gate_first);
         g_gate_first = g_gate_second;
         g_gate_second = 0;
-        while (!g_gate_second && g_gate_l10_path_index != path->count) {
-            if (path->points[g_gate_l10_path_index].v.w != -1) {
+        while (!g_gate_second && g_gate_path_index_l10 != path->count) {
+            if (path->points[g_gate_path_index_l10].v.w != -1) {
                 gate = CreateMoby(0x114a /* moby class 4426 */);
                 gate->opacity = 255;
                 gate->drawFlags = 0x1ff;
                 gate->flags |= 0x100;
                 g_gate_second = gate;
-                if (g_gate_l10_path_index == path->count - 1) {
-                    FastVecSub(&gate->forward, (char *)path + g_gate_l10_path_index * 16,
-                                  (char *)path + (g_gate_l10_path_index * 16 + 0x10));
+                if (g_gate_path_index_l10 == path->count - 1) {
+                    FastVecSub(&gate->forward, (char *)path + g_gate_path_index_l10 * 16,
+                                  (char *)path + (g_gate_path_index_l10 * 16 + 0x10));
                     gate->forward.v.w = 0;
                     vec_scale_to_length(&gate->forward, &gate->forward, -1);
                 } else {
-                    FastVecSub(&gate->forward, (char *)path + (g_gate_l10_path_index * 16 + 0x20),
-                                  (char *)path + (g_gate_l10_path_index * 16 + 0x10));
+                    FastVecSub(&gate->forward, (char *)path + (g_gate_path_index_l10 * 16 + 0x20),
+                                  (char *)path + (g_gate_path_index_l10 * 16 + 0x10));
                     gate->forward.v.w = 0;
                     vec_scale_to_length(&gate->forward, &gate->forward, 1);
                 }
                 FastVecCross(&gate->right, &gate->forward, &up);
                 vec_scale_to_length(&gate->right, &gate->right, 1);
                 FastVecCross(&gate->up, &gate->right, &gate->forward);
-                qcopy(&gate->position, (char *)path + (g_gate_l10_path_index * 16 + 0x10));
+                qcopy(&gate->position, (char *)path + (g_gate_path_index_l10 * 16 + 0x10));
                 gate->position.v.w = 0;
             }
-            g_gate_l10_path_index++;
+            g_gate_path_index_l10++;
         }
     }
 

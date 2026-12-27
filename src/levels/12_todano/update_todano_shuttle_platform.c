@@ -72,7 +72,7 @@ void UpdateTodanoShuttlePlatform(Moby *self)
         temp.f[0]=vars->direction;
         motion.q=temp.q;
         matrix_mul_vec3(&motion, &motion, &g_cuboids_l12[vars->cuboid_index]);
-        FastVecAdd(&motion, &motion,(u8 *)&g_cuboids_l12[vars->cuboid_index]+0x30);
+        FastVecAdd(&motion, &motion,(&g_cuboids_l12[vars->cuboid_index])->position);
         speed=vec_distance_xy(self->position, &motion);
         if (g_hero.ground_moby!=self && g_level_frame_count_l12%30==0) {
             FastVecSub(&temp, self->position, &motion);

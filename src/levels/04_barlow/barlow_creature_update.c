@@ -17,7 +17,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/render.h"
-
+#include "game/moby.h"
 
 /* barlow_creature_update: the level's state-machine update (switch on 0x95), twin of saur_beast_update.
    Its own -G8 unit with -frac2-hazard-labels (retail keeps the branch label on the mtc1 hazard
@@ -47,24 +47,10 @@ extern void barlow_creature_tick_timers(u8 *);
 extern void object_draw_linked_beam(u8 *);
 extern void object_move_along_anim_sparks(u8 *, void *);
 extern void SelectRandomOtherLiveSlot(u8 *);
-extern void moby_set_controller_speed_limits(u8 *, f32, f32, f32, f32);
-extern void moby_set_state(u8 *, s32, s32);
-extern s32 moby_dispatch_action_by_kind(u8 *, void *);
-extern void SetDeathBits(u8 *, s32, s32);
-extern void DeleteMoby(void *);
-extern void moby_wander_around_home_point(u8 *, void *, f32, f32);
-extern f32 moby_turn_toward_position(u8 *, void *, void *, f32, f32, f32);
-extern s32 moby_l01_turn_toward_target(u8 *, void *);
-extern void make_hit_descriptor(void *, void *, s32, void *, f32);
 extern int coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 coll_process_hit(void *, f32, s32, void *, void *);
-extern s32 moby_move_to_target_temp_limits(u8 *, void *, s32, f32, f32, f32);
-extern f32 moby_get_anim_value(u8 *);
 extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, void *, f32, s32);
 extern s32 coll_test_hit_at_bone(void *, s32, f32, f32, s32, f32, s32, s32, s32);
-extern void moby_set_flag_bit(u8 *, s32);
-extern void part_l04_spawn_paired_sparks(void *, s32);
-extern s32 moby_step_controller(u8 *, void *, f32);
 extern void barlow_creature_start_paired_anims(u8 *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 
 /* Updates the main creature on this level. It picks its next action (idle, walk, chase, attack) based on the player and plays the matching animations and sounds. */
@@ -126,7 +112,7 @@ void barlow_creature_update(Moby *moby) {
                 barlow_creature_start_paired_anims(moby, 4, 3, 0, 0xC);
             }
         } else if (pvars->attack_area != -1 &&
-                   point_in_path_xy(pvars->aim.position, (unsigned char *)g_paths_l04[pvars->attack_area]->points,
+                   point_in_path_xy(pvars->aim.position, g_paths_l04[pvars->attack_area]->points,
                                  g_paths_l04[pvars->attack_area]->count) != 0) {
             barlow_creature_start_paired_anims(moby, 6, 5, 0, 0xA);
             moby_set_controller_speed_limits(moby, PER_SEC(1), 0.5f, DEG_PER_SEC(4), PER_SEC(DEG(360)));
@@ -154,7 +140,7 @@ void barlow_creature_update(Moby *moby) {
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if ((pvars->attack_area == -1 ||
-             point_in_path_xy(pvars->aim.position, (unsigned char *)g_paths_l04[pvars->attack_area]->points,
+             point_in_path_xy(pvars->aim.position, g_paths_l04[pvars->attack_area]->points,
                            g_paths_l04[pvars->attack_area]->count) == 0) &&
             pvars->sees_near != 1 && pvars->sees_far != 1) {
             if (moby->state == 0xD || moby->state == 0x10 || moby->state == 0xC) {
@@ -235,18 +221,18 @@ void barlow_creature_update(Moby *moby) {
         }
         break;
     case 2:
-        if (path_follow_nodes(moby, (int *)g_paths_l04[pvars->previous_path]) != 0) {
+        if (path_follow_nodes(moby, g_paths_l04[pvars->previous_path]) != 0) {
             moby_set_state(moby, 4, -1);
             barlow_creature_start_paired_anims(moby, 4, 3, 0, 0xA);
-            path_set_follower_nodes(moby, (int *)g_paths_l04[pvars->previous_path], 0, 1);
+            path_set_follower_nodes(moby, g_paths_l04[pvars->previous_path], 0, 1);
             pvars->is_beam_on = 1;
         }
         break;
     case 3:
-        if (path_follow_nodes(moby, (int *)g_paths_l04[pvars->previous_path]) != 0) {
+        if (path_follow_nodes(moby, g_paths_l04[pvars->previous_path]) != 0) {
             moby_set_state(moby, 4, -1);
             barlow_creature_start_paired_anims(moby, 4, 3, 0, 0xA);
-            path_set_follower_nodes(moby, (int *)g_paths_l04[pvars->previous_path], 1, 0);
+            path_set_follower_nodes(moby, g_paths_l04[pvars->previous_path], 1, 0);
             pvars->is_beam_on = 0;
         }
         break;
@@ -269,7 +255,7 @@ void barlow_creature_update(Moby *moby) {
 
         vec_copy(home_point, pvars->aim_direction);
         moby_set_controller_speed_limits(moby, PER_SEC_SQ(1.6f), 0.02666667f, DEG_PER_SEC(4), PER_SEC(DEG(360)));
-        moby_l01_turn_toward_target(moby, home_point);
+        moby_turn_toward_target_l01(moby, home_point);
         if (vec_distance_xy(moby->position, home_point) < 1.0f) {
             barlow_creature_start_paired_anims(moby, 1, 1, 0, 0xA);
             pvars->timer_300 = math_random_int_range(0x4B0, 0xBB8);
@@ -360,7 +346,7 @@ void barlow_creature_update(Moby *moby) {
     case 15: {
         pvars->move.braking = PER_SEC_SQ(25);
         moby_set_controller_speed_limits(moby, 0.006666667f, PER_SEC(12), DEG_PER_SEC(4), PER_SEC(DEG(360)));
-        moby_l01_turn_toward_target(moby, pvars->aim.position);
+        moby_turn_toward_target_l01(moby, pvars->aim.position);
         moby_turn_toward_position(moby, pvars->aim.moby, &pvars->turn_velocity, 0.001f, 0.01f, 0.1f);
         pvars->idle_count = pvars->idle_count + 1;
         if (vec_distance_xy(moby->position, pvars->aim.moby->position) < 3.5f) {
@@ -372,7 +358,7 @@ void barlow_creature_update(Moby *moby) {
         f32 pos[4] __attribute__((aligned(16)));
         f32 scaled[4] __attribute__((aligned(16)));
         f32 dir[4] __attribute__((aligned(16)));
-        u8 hit[0x30] __attribute__((aligned(16)));
+        HitInfo hit __attribute__((aligned(16)));
         f32 z;
 
         moby_transform_joint_to_world((u32)moby, 1, pos);
@@ -384,11 +370,11 @@ void barlow_creature_update(Moby *moby) {
         qcopy(scaled, dir);
         FastVecScale(scaled, scaled, 2.5f);
         scaled[3] = HIT_PUSH_MARK;
-        make_hit_descriptor(hit, moby, 1, scaled, pvars->beam_damage);
-        hit[0x19] = 1;
-        *(u16 *)(hit + 0x1A) = (u16)moby->oclass;
-        hit[0x18] = 0;
-        coll_process_hit(pos, 1.1f, 0, moby, hit);
+        make_hit_descriptor(&hit, moby, 1, scaled, pvars->beam_damage);
+        hit.strength = 1;
+        hit.source_class = (u16)moby->oclass;
+        hit.kind = 0;
+        coll_process_hit(pos, 1.1f, 0, moby, &hit);
         coll_sweep_from_object(moby, pos, 1.1f, 0x10000, pvars->beam_damage * 4.0f, z, 0, 1, 0);
         }
         break;
@@ -404,7 +390,7 @@ void barlow_creature_update(Moby *moby) {
         off[1] = FastSin(moby->rot[2]) * 4.0f;
         off[2] = 0.0f;
         FastVecAdd(off, position, off);
-        moby_l01_turn_toward_target(moby, pvars->aim.position);
+        moby_turn_toward_target_l01(moby, pvars->aim.position);
         pvars->idle_count = pvars->idle_count + 1;
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             barlow_creature_start_paired_anims(moby, 2, 2, 0, 0xA);
@@ -421,7 +407,7 @@ void barlow_creature_update(Moby *moby) {
         f32 pos[4] __attribute__((aligned(16)));
         f32 scaled[4] __attribute__((aligned(16)));
         f32 dir[4] __attribute__((aligned(16)));
-        u8 hit[0x30] __attribute__((aligned(16)));
+        HitInfo hit __attribute__((aligned(16)));
 
         moby_transform_joint_to_world((u32)moby, 1, pos);
         dir[0] = FastCos(moby->rot[2]);
@@ -430,11 +416,11 @@ void barlow_creature_update(Moby *moby) {
         qcopy(scaled, dir);
         FastVecScale(scaled, scaled, 2.5f);
         scaled[3] = HIT_PUSH_MARK;
-        make_hit_descriptor(hit, moby, 0x04000001, scaled, pvars->beam_damage);
-        hit[0x19] = 1;
-        *(u16 *)(hit + 0x1A) = (u16)moby->oclass;
-        hit[0x18] = 0;
-        coll_process_hit(pos, 1.3f, 0, moby, hit);
+        make_hit_descriptor(&hit, moby, 0x04000001, scaled, pvars->beam_damage);
+        hit.strength = 1;
+        hit.source_class = (u16)moby->oclass;
+        hit.kind = 0;
+        coll_process_hit(pos, 1.3f, 0, moby, &hit);
         }
         break;
     }
@@ -477,7 +463,7 @@ void barlow_creature_update(Moby *moby) {
         break;
     case 13:
         moby_set_controller_speed_limits(moby, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
-        if (path_follow_nodes(moby, (int *)g_paths_l04[pvars->path]) != 0) {
+        if (path_follow_nodes(moby, g_paths_l04[pvars->path]) != 0) {
             moby_set_state(moby, 0x14, -1);
             barlow_creature_start_paired_anims(moby, 0x10, 4, 0, 0xA);
             moby_set_controller_speed_limits(moby, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
@@ -493,7 +479,7 @@ void barlow_creature_update(Moby *moby) {
         s32 spin;
 
         if (pvars->target_moby != 0 && moby->seq == 9) {
-            moby_transform_joint_to_world(*(u32 *)(*(u8 **)((pvars->target_moby) + 0x68) + 0x288), 0, muzzle_pos);
+            moby_transform_joint_to_world(*(u32 *)(pvars->target_moby->pvars + 0x288), 0, muzzle_pos);
             offset[0] = FastCos(moby->rot[2]) * 0.1f;
             offset[1] = FastSin(moby->rot[2]) * 0.1f;
             offset[2] = 0.0f;
@@ -576,7 +562,7 @@ void barlow_creature_update(Moby *moby) {
                 s32 light_slot;
                 PointLight *light;
 
-                moby_transform_joint_to_world(*(u32 *)(*(u8 **)((pvars->target_moby) + 0x68) + 0x288), 0, muzzle_pos);
+                moby_transform_joint_to_world(*(u32 *)(pvars->target_moby->pvars + 0x288), 0, muzzle_pos);
                 offset[0] = FastCos(moby->rot[2]) * 0.1f;
                 offset[1] = FastSin(moby->rot[2]) * 0.1f;
                 offset[2] = 0.0f;
@@ -586,10 +572,10 @@ void barlow_creature_update(Moby *moby) {
                 FastVecSub(pvars->aim_direction, pvars->aim.position, muzzle_pos);
                 pvars->beam_length = 0.0f;
                 moby_set_flag_bit(moby, 0);
-                light_slot = part_l00_alloc_effect_slot_2(moby->position, 5.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+                light_slot = part_alloc_effect_slot_2_l00(moby->position, 5.0f, 0.0f, 1.0f, 0.0f, 0.0f);
                 pvars->light_slot = light_slot;
                 if (light_slot >= 0) {
-                    light = (unsigned char *)&g_point_lights_l04[light_slot];
+                    light = &g_point_lights_l04[light_slot];
                     qcopy(light->position, pvars->end_size);
                     light->radius = 5.0f;
                     light->red = 1.0f;
@@ -602,7 +588,7 @@ void barlow_creature_update(Moby *moby) {
                 s32 light_slot;
                 PointLight *light;
 
-                moby_transform_joint_to_world(*(u32 *)(*(u8 **)((pvars->target_moby) + 0x68) + 0x288), 0, muzzle_pos);
+                moby_transform_joint_to_world(*(u32 *)(pvars->target_moby->pvars + 0x288), 0, muzzle_pos);
                 offset[0] = FastCos(moby->rot[2]) * 0.1f;
                 offset[1] = FastSin(moby->rot[2]) * 0.1f;
                 offset[2] = 0.0f;
@@ -616,10 +602,10 @@ void barlow_creature_update(Moby *moby) {
                 FastVecSub(pvars->aim_direction, offset, muzzle_pos);
                 pvars->beam_length = 0.0f;
                 moby_set_flag_bit(moby, 0);
-                light_slot = part_l00_alloc_effect_slot_2(moby->position, 5.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+                light_slot = part_alloc_effect_slot_2_l00(moby->position, 5.0f, 0.0f, 1.0f, 0.0f, 0.0f);
                 pvars->light_slot = light_slot;
                 if (light_slot >= 0) {
-                    light = (unsigned char *)&g_point_lights_l04[light_slot];
+                    light = &g_point_lights_l04[light_slot];
                     qcopy(light->position, pvars->end_size);
                     light->radius = 5.0f;
                     light->red = 1.0f;
@@ -638,7 +624,7 @@ void barlow_creature_update(Moby *moby) {
                 f32 f;
                 s32 spin;
 
-                moby_transform_joint_to_world(*(u32 *)(*(u8 **)((pvars->target_moby) + 0x68) + 0x288), 0, muzzle_pos);
+                moby_transform_joint_to_world(*(u32 *)(pvars->target_moby->pvars + 0x288), 0, muzzle_pos);
                 offset[0] = FastCos(moby->rot[2]) * 0.1f;
                 offset[1] = FastSin(moby->rot[2]) * 0.1f;
                 offset[2] = 0.0f;
@@ -657,7 +643,7 @@ void barlow_creature_update(Moby *moby) {
         if (anim_frame >= 3.0f) {
             if (anim_frame < 9.0f) {
                 if (moby->seq == 0xA) {
-            u8 hit[0x30] __attribute__((aligned(16)));
+            HitInfo hit __attribute__((aligned(16)));
             f32 temp_vec[4] __attribute__((aligned(16)));
                                     PointLight *light;
             f32 f, size_30pct, size_4pct, size_40pct;
@@ -665,13 +651,13 @@ void barlow_creature_update(Moby *moby) {
 
             pvars->beam_length = pvars->beam_length + 1.0f;
             vec_scale_to_length(pvars->beam_end, pvars->aim_direction, pvars->beam_length);
-            make_hit_descriptor(hit, moby, 0x04000001, pvars->beam_end, damage);
-            *(u16 *)(hit + 0x1A) = (u16)moby->oclass;
+            make_hit_descriptor(&hit, moby, 0x04000001, pvars->beam_end, damage);
+            hit.source_class = (u16)moby->oclass;
             FastVecAdd(pvars->beam_end, pvars->end_size, pvars->beam_end);
-            if (CollLine(pvars->end_size, pvars->beam_end, 0, moby, hit) != 0) {
+            if (CollLine(pvars->end_size, pvars->beam_end, 0, moby, &hit) != 0) {
                 vec_copy(pvars->beam_end, ((u8 *)&g_collision_hit_l04 + 0x20));
                 if (flag_is_third_pending_set(moby) == 0) {
-                    part_l04_spawn_paired_sparks(&g_collision_hit_l04.point.q, 0x1E);
+                    part_spawn_paired_sparks_l04(&g_collision_hit_l04.point.q, 0x1E);
                     moby_set_flag_bit(moby, 1);
                 }
             }
@@ -692,7 +678,7 @@ void barlow_creature_update(Moby *moby) {
             part_spawn_ground_effect(pvars->end_size, 0xA, size_4pct, size_40pct, 0x7F6F6FFF, 1, -spin, &g_zero_vector_l04, 0.0f, 0);
             gfx_add_draw_callback_third(object_draw_linked_beam, moby);
             if (pvars->light_slot >= 0) {
-                light = (unsigned char *)&g_point_lights_l04[pvars->light_slot];
+                light = &g_point_lights_l04[pvars->light_slot];
                 qcopy(light->position, pvars->beam_end);
                 light->radius = 5.0f;
                 light->red = 1.0f;
@@ -707,7 +693,7 @@ void barlow_creature_update(Moby *moby) {
         if (anim_frame >= 9.0f && anim_frame < 15.0f && moby->seq == 0xA) {
                         
             if (vec_distance_xy(pvars->end_size, pvars->beam_end) > 0.5f) {
-                u8 hit[0x30] __attribute__((aligned(16)));
+                HitInfo hit __attribute__((aligned(16)));
                 f32 temp_vec[4] __attribute__((aligned(16)));
                 f32 spark_pos[4] __attribute__((aligned(16)));
                 PointLight *light;
@@ -716,13 +702,13 @@ void barlow_creature_update(Moby *moby) {
 
                 pvars->beam_length = pvars->beam_length + 1.0f;
                 vec_scale_to_length(pvars->beam_end, pvars->aim_direction, pvars->beam_length);
-                make_hit_descriptor(hit, moby, 0x04000001, pvars->beam_end, damage);
-                *(u16 *)(hit + 0x1A) = (u16)moby->oclass;
+                make_hit_descriptor(&hit, moby, 0x04000001, pvars->beam_end, damage);
+                hit.source_class = (u16)moby->oclass;
                 FastVecAdd(pvars->beam_end, pvars->end_size, pvars->beam_end);
-                if (CollLine(pvars->end_size, pvars->beam_end, 0, moby, hit) != 0) {
+                if (CollLine(pvars->end_size, pvars->beam_end, 0, moby, &hit) != 0) {
                     vec_copy(pvars->beam_end, ((u8 *)&g_collision_hit_l04 + 0x20));
                     if (flag_is_third_pending_set(moby) == 0) {
-                        part_l04_spawn_paired_sparks(&g_collision_hit_l04.point.q, 0x1E);
+                        part_spawn_paired_sparks_l04(&g_collision_hit_l04.point.q, 0x1E);
                         moby_set_flag_bit(moby, 1);
                     }
                 }
@@ -741,7 +727,7 @@ void barlow_creature_update(Moby *moby) {
                 part_spawn_ground_effect(spark_pos, 0x14, size_40pct, f * 0.2f, 0xFF4080FF, 1, spin, &g_zero_vector_l04, 0.0f, 0);
                 gfx_add_draw_callback_third(object_draw_linked_beam, moby);
                 if (pvars->light_slot >= 0) {
-                    light = (unsigned char *)&g_point_lights_l04[pvars->light_slot];
+                    light = &g_point_lights_l04[pvars->light_slot];
                     qcopy(light->position, pvars->beam_end);
                     light->radius = 5.0f;
                     light->red = 1.0f;
@@ -800,7 +786,7 @@ void barlow_creature_update(Moby *moby) {
             }
         } else if (moby->next_seq == 0xF) {
             moby_set_controller_speed_limits(moby, PER_SEC(8), PER_SEC(4), DEG_PER_SEC_SQ(2000), DEG(40));
-            path_follow_nodes(moby, (int *)g_paths_l04[pvars->previous_path]);
+            path_follow_nodes(moby, g_paths_l04[pvars->previous_path]);
         }
         break;
     }

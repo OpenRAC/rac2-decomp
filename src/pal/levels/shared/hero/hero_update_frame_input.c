@@ -11,6 +11,7 @@ extern void hero_reset_speeds_and_vectors(void);
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "structs/pad.h"
+
 extern s32 g_target_lock_disabled_l18 MACRO_ADDR;
 typedef struct {
     u8 reserved000[0x80];
@@ -23,8 +24,8 @@ typedef struct {
 } HeroHistory;
 extern s32 hero_get_movement_mode_pal(void);
 extern float hero_get_stick_magnitude(void);
-extern void hero_l18_update_state_machine_pal(void);
-extern void hero_l18_update_speed_targets_pal(void);
+extern void hero_update_state_machine_l18_pal(void);
+extern void hero_update_speed_targets_l18_pal(void);
 extern void hero_probe_ground_and_ledge_pal(void);
 extern void hero_update_timers_reach_pal(void);
 
@@ -65,8 +66,8 @@ void hero_update_frame_input_pal(void)
         base->stick_y = (float)vertical;
     }
     base->stick_magnitude = hero_get_stick_magnitude();
-    hero_l18_update_state_machine_pal();
-    ((HeroHistory *)base)->heading_history[((HeroHistory *)base)->heading_index] = base->motion.rot[2];
+    hero_update_state_machine_l18_pal();
+    base->yaw_history[base->yaw_history_index] = base->motion.rot[2];
     base->yaw_history_index = (base->yaw_history_index + 1) % 32;
     if (++base->yaw_history_count > 32) base->yaw_history_count = 32;
     index = base->pos_history_index;
@@ -77,7 +78,7 @@ void hero_update_frame_input_pal(void)
     euler_to_matrix(base, base->motion.rot);
     set_identity_matrix(base->inv_rot_matrix);
     matrix_from_basis_rows(base->inv_rot_matrix, base);
-    hero_l18_update_speed_targets_pal();
+    hero_update_speed_targets_l18_pal();
     hero_probe_ground_and_ledge_pal();
     hero_update_timers_reach_pal();
 }
@@ -86,10 +87,10 @@ extern CollisionHit g_collision_hit_l18;
 extern void hero_build_relative_point(float *, float, float, float, s32);
 
 /* Stops the hero's velocity from pushing into a wall in front of it. */
-void ClipHeroVelocityAtWall_pal(s32 force)
+void ClipHeroVelocityAtWall_pal(s32 probe_facing)
 {
-    float start[4], end[4], lower_start[4], lower_end[4];
-    float height, reach, angle, dot;
+    float start[4], end[4], lowerStart[4], lowerEnd[4];
+    float height, reach, steepness, dot;
     s32 material;
     if (cam_get_view_space_vector_length(g_hero.motion.velocity) < 0.002f) return;
     /* Each block forms its own hero pointer; retail keeps only the %hi part across calls. */
@@ -103,28 +104,28 @@ void ClipHeroVelocityAtWall_pal(s32 force)
         } else if (hero->vehicle_mode == HERO_AS_RECEIVER_BOT) height = 0.35f;
     }
     hero_build_relative_point(start, 0.0f, 0.0f, height, 1);
-    hero_build_relative_point(lower_start, 0.0f, 0.0f, height * 0.3f, 1);
-    if (force || vec_length_xy(g_hero.motion.velocity) < 0.01f) {
+    hero_build_relative_point(lowerStart, 0.0f, 0.0f, height * 0.3f, 1);
+    if (probe_facing || vec_length_xy(g_hero.motion.velocity) < 0.01f) {
         vec_scale_to_length(end, &g_hero, reach);
-        vec_scale_to_length(lower_end, &g_hero, reach * 1.4f);
+        vec_scale_to_length(lowerEnd, &g_hero, reach * 1.4f);
     } else {
         cam_set_view_space_height(end, g_hero.motion.velocity, 0.0f);
         vec_scale_to_length(end, end, reach);
-        FastVecScale(lower_end, end, 1.4f);
+        FastVecScale(lowerEnd, end, 1.4f);
     }
     FastVecAdd(end, end, start);
     material = -1;
-    FastVecAdd(lower_end, lower_end, lower_start);
+    FastVecAdd(lowerEnd, lowerEnd, lowerStart);
     {
         Hero *hero = &g_hero;
-        if (CollLine(lower_start, lower_end, 2, hero->moby, 0) && g_collision_hit_l18.surface > 0) material = GetCollHitMaterial();
+        if (CollLine(lowerStart, lowerEnd, 2, hero->moby, 0) && g_collision_hit_l18.surface > 0) material = GetCollHitMaterial();
     }
-    angle = 0.0f;
+    steepness = 0.0f;
     {
         Hero *hero = &g_hero;
-        if (CollLine(start, end, 2, hero->moby, 0) && g_collision_hit_l18.surface > 0) angle = cam_get_view_space_angle(g_collision_hit_l18.normal.f);
+        if (CollLine(start, end, 2, hero->moby, 0) && g_collision_hit_l18.surface > 0) steepness = cam_get_view_space_angle(g_collision_hit_l18.normal.f);
     }
-    if (angle >= DEG(50) || material == 8 || material == 12) {
+    if (steepness >= DEG(50) || material == 8 || material == 12) {
         Hero *hero = &g_hero;
         *(s32 *)&hero->moby_ahead = g_collision_hit_l18.moby;
         cam_set_view_space_height(g_collision_hit_l18.normal.f, g_collision_hit_l18.normal.f, 0.0f);

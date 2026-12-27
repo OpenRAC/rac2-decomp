@@ -49,21 +49,13 @@ int menu_process_request(short param_1, int param_2, int *param_3);
 /* map_page_frame_enter: owner ABI/declaration review retained. */
 extern int g_menu_choice;
 
-extern void F70997ba9_FUN_002FC560(int a, int b);
 
-extern void F70997ba9_FUN_0027C540(int a);
 
-extern char *F70997ba9_FUN_00288FB8(int id);
 
-extern int F70997ba9_FUN_0027F198(void *p, int i);
 
-extern void F70997ba9_FUN_0027F120(void);
 
-extern void F70997ba9_FUN_0027F5B8(int a, int b, long c, void *d, int e);
 
-extern void F70997ba9_FUN_0027F110(void);
 
-extern void F70997ba9_FUN_0027C660(void);
 
 extern char *menu_stream_chunk_claim_free (s32);
 
@@ -74,7 +66,7 @@ typedef unsigned int undefined4;
 
 extern undefined4 release_menu_stream_buffer(undefined4);
 
-typedef struct { signed char a, b; } TWO;
+typedef struct { signed char a, b; } MenuSideArrowPair;
 
 extern int  GetIconFrame(int, int);
 
@@ -96,7 +88,7 @@ void menu_start_action(int args)
   return;
 }
 
-typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } State;
+typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } MapPageLeaveState;
 extern MapOverlayState g_map_overlay_state;
 
 /* Cancels a pending map choice by flipping its flag back and clearing the selection. */
@@ -111,7 +103,7 @@ int map_page_leave(void)
         }
     }
     if (g_music_state.read_state != CD_READ_IDLE) {
-        State *state = (MenuSystem *)&g_menu_system;
+        MapPageLeaveState *state = (MenuSystem *)&g_menu_system;
         if (state->active != 0) {
             load_request_disc_read_break();
             state->active = 0;
@@ -246,9 +238,19 @@ extern DiscTable g_disc_table;
 #define MACRO_ADDR __attribute__((section(".sdata")))
 extern MenuChunkEntry g_menu_chunk_table[] MACRO_ADDR;
 
+/* The loader object of help_log_text_enter: its flags, the entry table it replaced and its state. */
+typedef struct {
+    MenuScreen screen;
+    u8 pad_30[8];
+    s32 saved_count; /* 0x38 */
+    u8 pad_3C[0x14];
+    s32 state; /* 0x50: 0 = wait for the disc, 1 = reading, 3 = no read */
+    s32 saved_base; /* 0x54: 0 = nothing was replaced */
+} HelpLogText;
+
 /* Halves the stream length while it marks the slots whose key is older than the clock and
    (outside the mode) asks for the next block; the result picks state 1 or 3. */
-int help_log_text_enter(char *object)
+int help_log_text_enter(HelpLogText *object)
 {
     int length;
     int i;
@@ -256,8 +258,8 @@ int help_log_text_enter(char *object)
     unsigned int *flags;
 
     menu_stream_chunk_table_init(1);
-    *(int *)(object + 0x54) = 0;
-    *(int *)(object + 0x38) = 0;
+    object->saved_base = 0;
+    object->saved_count = 0;
     length = g_disc_table.help_log_pictures.size;
     g_disc_table.help_log_pictures.size = length / 2;
     flags = &g_menu_chunk_table[0].flags;
@@ -268,14 +270,14 @@ int help_log_text_enter(char *object)
         flags += 2;
         key += 2;
     }
-    *(int *)(object + 0x50) = 0;
+    object->state = 0;
     if (g_music_state.read_state == CD_READ_IDLE) {
         if (load_start_disc_read(g_menu_system.help_text_buffer, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base, g_disc_table.help_log_pictures.size) != 0)
-            *(int *)(object + 0x50) = 1;
+            object->state = 1;
         else
-            *(int *)(object + 0x50) = 3;
+            object->state = 3;
     }
-    *(int *)(object + 0x10) |= 4;
+    object->screen.flags |= 4;
     g_disc_table.help_log_pictures.size = length;
     return 0;
 }
@@ -284,15 +286,15 @@ extern int g_subtitle_entries __attribute__((sda));
 extern int g_block_load_object_word;
 
 /* Finishes the loader: stops a running read, then stores the loaded block values. */
-int help_log_text_leave(char *object)
+int help_log_text_leave(HelpLogText *object)
 {
-    if (g_music_state.read_state != 0 && *(int *)(object + 0x50) == 1)
+    if (g_music_state.read_state != 0 && object->state == 1)
         load_request_disc_read_break();
     menu_stream_chunk_table_init(1);
     {
-        int value = *(int *)(object + 0x54);
+        int value = object->saved_base;
         if (value != 0) {
-            g_block_load_object_word = *(int *)(object + 0x38);
+            g_block_load_object_word = object->saved_count;
             g_subtitle_entries = value;
         }
     }
@@ -302,22 +304,9 @@ int help_log_text_leave(char *object)
 extern unsigned char g_language __attribute__((sda));
 extern SubtitleState g_subtitle_state;
 
-/* The loader object of help_log_text_enter: its flags, the entry table it replaced and its state. */
-typedef struct {
-    char pad00[0x10];
-    int flags;
-    char pad14[0x38 - 0x14];
-    int saved_count;
-    char pad3C[0x50 - 0x3C];
-    int state;
-    int saved_base;
-} Loader;
-
 /* Advances the loader: starts the read, then unpacks the loaded block and relocates its entries. */
-int help_log_text_update(char *object)
+int help_log_text_update(HelpLogText *loader)
 {
-    Loader *loader = (Loader *)object;
-
     switch (loader->state) {
     case 2:
         break;
@@ -351,7 +340,7 @@ int help_log_text_update(char *object)
                 ((int *)base)[i * 4] += reloc;
             }
             loader->state = 2;
-            loader->flags &= ~4;
+            loader->screen.flags &= ~4;
         }
         break;
     }
@@ -471,44 +460,44 @@ int map_page_buttons_draw(int *object)
     int rowStep;
     int yPos;
 
-    F70997ba9_FUN_002FC560(66, 68);
-    F70997ba9_FUN_002FC560(71, 11);
-    F70997ba9_FUN_0027C540(0);
-    maxWidth = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(11613), -1);
-    width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(11625), -1);
+    VU1_addGSregister(66, 68);
+    VU1_addGSregister(71, 11);
+    SetupGifPaging(0);
+    maxWidth = text_measure_width_medium(GetLocalizedString(11613), -1);
+    width = text_measure_width_medium(GetLocalizedString(11625), -1);
     if (width >= maxWidth)
         maxWidth = width;
     if (*(int *)0x1A79F0 != 0) {
-        width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(11614), -1);
+        width = text_measure_width_medium(GetLocalizedString(11614), -1);
         if (width >= maxWidth)
             maxWidth = width;
     }
-    width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(11626), -1);
+    width = text_measure_width_medium(GetLocalizedString(11626), -1);
     if (width >= maxWidth)
         maxWidth = width;
-    width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(11627), -1);
+    width = text_measure_width_medium(GetLocalizedString(11627), -1);
     if (width >= maxWidth)
         maxWidth = width;
-    width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(11599), -1);
+    width = text_measure_width_medium(GetLocalizedString(11599), -1);
     if (width >= maxWidth)
         maxWidth = width;
     xPos = (object[8] - maxWidth) >> 1;
     if (xPos <= 1)
         xPos = 2;
     rowStep = object[9] / (*(int *)0x1A79F0 != 0 ? 7 : 6);
-    F70997ba9_FUN_0027F120();
+    gfx_disable_screen_flag();
     yPos = rowStep - 6;
-    F70997ba9_FUN_0027F5B8(xPos, yPos, 0x80FFA888L, F70997ba9_FUN_00288FB8(11613), -1);
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11613), -1);
     yPos += rowStep;
-    F70997ba9_FUN_0027F5B8(xPos, yPos, 0x80FFA888L, F70997ba9_FUN_00288FB8(11625), -1);
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11625), -1);
     yPos += rowStep;
-    F70997ba9_FUN_0027F5B8(xPos, yPos, 0x80FFA888L, F70997ba9_FUN_00288FB8(11626), -1);
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11626), -1);
     yPos += rowStep;
-    F70997ba9_FUN_0027F5B8(xPos, yPos, 0x80FFA888L, F70997ba9_FUN_00288FB8(11627), -1);
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11627), -1);
     yPos += rowStep;
-    F70997ba9_FUN_0027F5B8(xPos, yPos, 0x80FFA888L, F70997ba9_FUN_00288FB8(11599), -1);
-    F70997ba9_FUN_0027F110();
-    F70997ba9_FUN_0027C660();
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11599), -1);
+    gfx_enable_screen_flag();
+    DoGifPaging();
     return 2;
 }
 
@@ -532,13 +521,13 @@ typedef struct {
     char pad3[0x10];
     int count;
     int value;
-} Object;
+} MenuFadedPictureObject;
 
 /* Draws the object at the screen position in g_screen_adjust_offsets, sized by the object's own width
    and height. The draw's colour is a grey 0x808080 whose top byte comes from the object's
    counter: with the 0x40000 flag set it is the counter itself, scaled and clamped, and
    without it the colour is plain 0x80808080. Returns 0 when the object draws nothing. */
-int menu_faded_picture_draw(Object *object)
+int menu_faded_picture_draw(MenuFadedPictureObject *object)
 {
     int state = object->state;
     int shade;
@@ -572,37 +561,30 @@ int menu_faded_picture_draw(Object *object)
 }
 
 /* Re-initialises a state block: clears field 68, builds two sub-records from the flag word at field 52 masked with 0x200, substitutes a default record for any that came back zero, then clears field 92, sets fields 84 and 80 to -1 and returns 0. */
-s32 menu_picture_enter (s32 self)
+s32 menu_picture_enter (MenuPicture *self)
 {
-  *(s32 *) (self + 0x44) = 0;
-  *(s32 *) (self + 0x48) = menu_stream_chunk_claim_free (*(s32 *) (self + 0x34) & 0x200);
-  *(s32 *) (self + 0x4C) = menu_stream_chunk_claim_free (*(s32 *) (self + 0x34) & 0x200);
-  if ((*(s32 *) (self + 0x34) & 0x200) == 0)
+  self->state = 0;
+  self->buffer[0] = menu_stream_chunk_claim_free (self->flags & 0x200);
+  self->buffer[1] = menu_stream_chunk_claim_free (self->flags & 0x200);
+  if ((self->flags & 0x200) == 0)
     {
-      if (*(s32 *) (self + 0x48) == 0)
-        *(s32 *) (self + 0x48) = menu_stream_chunk_claim_free (1);
-      if (*(s32 *) (self + 0x4C) == 0)
-        *(s32 *) (self + 0x4C) = menu_stream_chunk_claim_free (1);
+      if (self->buffer[0] == 0)
+        self->buffer[0] = menu_stream_chunk_claim_free (1);
+      if (self->buffer[1] == 0)
+        self->buffer[1] = menu_stream_chunk_claim_free (1);
     }
-  *(s32 *) (self + 0x5C) = 0;
-  *(s32 *) (self + 0x50) = -1;
-  *(s32 *) (self + 0x54) = -1;
+  self->elapsed_frames = 0;
+  self->loaded_entry[0] = -1;
+  self->loaded_entry[1] = -1;
   return 0;
 }
 
-typedef struct {
-    char reserved[0x44];
-    int state;
-    unsigned int first, second;
-    int index, pending;
-} MenuStreamHandles;
-
 /* Resets the object stream handles and selection to -1 and starts a stream step. */
-int menu_picture_leave(MenuStreamHandles *object) {
-    object->first = release_menu_stream_buffer(object->first);
-    object->second = release_menu_stream_buffer(object->second);
-    object->index = -1;
-    object->pending = -1;
+int menu_picture_leave(MenuPicture *object) {
+    object->buffer[0] = release_menu_stream_buffer(object->buffer[0]);
+    object->buffer[1] = release_menu_stream_buffer(object->buffer[1]);
+    object->loaded_entry[0] = -1;
+    object->loaded_entry[1] = -1;
     object->state = -1;
     snd_pump_music_and_disc_read(1);
     return 0;
@@ -716,18 +698,18 @@ typedef struct {
 
 /* Starts the read of the object's first, then its second stream once g_sequence_active_flag is clear:
    states 0 to 4, or -1 when a read is refused. */
-int controls_help_pictures_update(MenuStreamHandles *object)
+int controls_help_pictures_update(MenuPicture *object)
 {
     switch (object->state) {
     case 0:
-        if (object->first != 0) {
+        if (object->buffer[0] != 0) {
             if (g_music_state.read_state != 0)
                 break;
             {
                 StreamReads *reads = (StreamReads *)&g_disc_table;
                 int offset = reads->offset;
 
-                if (load_start_disc_read(object->first,
+                if (load_start_disc_read(object->buffer[0],
                                   reads->first[g_language % 5].sector + offset,
                                   reads->first[g_language % 5].size) != 0)
                     object->state++;
@@ -742,14 +724,14 @@ int controls_help_pictures_update(MenuStreamHandles *object)
         object->state = 2;
         break;
     case 2:
-        if (object->second != 0) {
+        if (object->buffer[1] != 0) {
             if (g_music_state.read_state != 0)
                 break;
             {
                 StreamReads *reads = (StreamReads *)&g_disc_table;
                 int offset = reads->offset;
 
-                if (load_start_disc_read(object->second,
+                if (load_start_disc_read(object->buffer[1],
                                   reads->second[g_language % 5].sector + offset,
                                   reads->second[g_language % 5].size) != 0)
                     object->state++;
@@ -903,11 +885,20 @@ int menu_select_draw_hook(void)
 extern void subtitle_empty_a(int, int, int, int);
 
 /* Sets the screen clip box to the rectangle stored in the object. */
-int menu_set_clip_rect(char *p) { int x = *(int *)(p + 0x18); int y = *(int *)(p + 0x1C); int w = *(int *)(p + 0x20); int h = *(int *)(p + 0x24); subtitle_empty_a(x, x + w, y, y + h); return 2; }
+int menu_set_clip_rect(MenuScreen *screen)
+{
+    int x = screen->x;
+    int y = screen->y;
+    int width = screen->width;
+    int height = screen->height;
+
+    subtitle_empty_a(x, x + width, y, y + height);
+    return 2;
+}
 
 /* Clears the menu lock flag and creates a new handle for the object. */
 int save_question_enter(char *object) {
-    *(int *)((char *)g_menu_system.current + 0x12C) = 0;
+    g_menu_system.current->confirmed = 0;
     *(int *)(object + 0x54) = menu_stream_chunk_claim_free(0);
     return 0;
 }
@@ -956,8 +947,8 @@ extern int in_level_movie_lists[];
 /* `in_level_movie_lists[(unsigned)g_current_map_index % 19]`; the older near-miss
    predated MACRO_ADDR. */
 /* Picks an entry from a table of 19 and stores it in the object. */
-int in_level_movies_list_enter(char *object) {
-    *(int *)(object + 0x34) = in_level_movie_lists[(unsigned int)g_current_map_index % 19];
+int in_level_movies_list_enter(MenuList *list) {
+    list->items = (MenuTextItem *)in_level_movie_lists[(unsigned int)g_current_map_index % 19];
     return 0;
 }
 
@@ -1019,23 +1010,30 @@ int epilogue_list_update(char *object)
     return 0;
 }
 
+/* The small arrows beside a list. */
+typedef struct {
+    MenuScreen screen;
+    u8 pad_30[8];
+    s32 points_right; /* 0x38 */
+} MenuArrow;
+
 /* Two-branch draw set-up: copies a 2-byte record from one of two tables into a 16-byte local, then issues a draw call with five float arguments (scale, per-instance angle, two constants, colour value) plus a 64-bit attribute word, a geometry handle, a fifth integer argument -1 and a local buffer. */
 /* Draws a small arrow with a label on one side of the menu, depending on a flag in the object. */
-int menu_side_arrow_draw(char *object)
+int menu_side_arrow_draw(MenuArrow *object)
 {
     signed char local[16];
     float y;
 
     SetupGifPaging(0);
-    if (*(int *)(object + 0x38) != 0) {
-        *(TWO *)local = *(TWO *)g_menu_arrow_offset_a;
-        text_draw_small(4, *(int *)(object + 0x24) / 2 - 8, 0x80FFA888, local, -1);
-        y = (float)(*(int *)(object + 0x24) * 8);
+    if (object->points_right != 0) {
+        *(MenuSideArrowPair *)local = *(MenuSideArrowPair *)g_menu_arrow_offset_a;
+        text_draw_small(4, object->screen.height / 2 - 8, 0x80FFA888, local, -1);
+        y = (float)(object->screen.height * 8);
         DrawRotatedSprite(640.0f, y, 128.0f, 256.0f, 0.0f, 32, 16, GetFrameTexture(GetIconFrame(0xE99D, 6)));
     } else {
-        *(TWO *)local = *(TWO *)g_menu_arrow_offset_b;
-        text_draw_small(*(int *)(object + 0x20) - 24, *(int *)(object + 0x24) / 2 - 8, 0x80FFA888, local, -1);
-        y = (float)(*(int *)(object + 0x24) * 8);
+        *(MenuSideArrowPair *)local = *(MenuSideArrowPair *)g_menu_arrow_offset_b;
+        text_draw_small(object->screen.width - 24, object->screen.height / 2 - 8, 0x80FFA888, local, -1);
+        y = (float)(object->screen.height * 8);
         DrawRotatedSprite(192.0f, y, 128.0f, 256.0f, PI, 32, 16, GetFrameTexture(GetIconFrame(0xE99D, 6)));
     }
     DoGifPaging();
@@ -1043,7 +1041,7 @@ int menu_side_arrow_draw(char *object)
 }
 
 /* Passes the first handle of the object through a conversion step. */
-int save_slot_list_leave(MenuStreamHandles *object) {
-    object->first = release_menu_stream_buffer(object->first);
+int save_slot_list_leave(MenuPicture *object) {
+    object->buffer[0] = release_menu_stream_buffer(object->buffer[0]);
     return 0;
 }

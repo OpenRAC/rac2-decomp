@@ -1,65 +1,65 @@
 /* Level 25: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-f32 g_tether_l25_camera_angle_limit DATA_SECTION(D_L25_001AEFF8) = {
+f32 g_tether_camera_angle_limit_l25 DATA_SECTION(D_L25_001AEFF8) = {
 #include "data_inc/D_L25_001AEFF8.inc"
 };
 
-f32 g_tether_l25_angle_limit DATA_SECTION(D_L25_001AEFFC) = {
+f32 g_tether_angle_limit_l25 DATA_SECTION(D_L25_001AEFFC) = {
 #include "data_inc/D_L25_001AEFFC.inc"
 };
 
-f32 g_tether_l25_wave_height_spacing DATA_SECTION(D_L25_001AF000) = {
+f32 g_tether_wave_height_spacing_l25 DATA_SECTION(D_L25_001AF000) = {
 #include "data_inc/D_L25_001AF000.inc"
 };
 
-f32 g_tether_l25_wave_amp_start DATA_SECTION(D_L25_001AF004) = {
+f32 g_tether_wave_amp_start_l25 DATA_SECTION(D_L25_001AF004) = {
 #include "data_inc/D_L25_001AF004.inc"
 };
 
-f32 g_tether_l25_wave_amp_end DATA_SECTION(D_L25_001AF008) = {
+f32 g_tether_wave_amp_end_l25 DATA_SECTION(D_L25_001AF008) = {
 #include "data_inc/D_L25_001AF008.inc"
 };
 
-f32 g_tether_l25_wave_height_speed DATA_SECTION(D_L25_001AF010) = {
+f32 g_tether_wave_height_speed_l25 DATA_SECTION(D_L25_001AF010) = {
 #include "data_inc/D_L25_001AF010.inc"
 };
 
-f32 g_tether_l25_wave_side_speed DATA_SECTION(D_L25_001AF018) = {
+f32 g_tether_wave_side_speed_l25 DATA_SECTION(D_L25_001AF018) = {
 #include "data_inc/D_L25_001AF018.inc"
 };
 
-f32 g_tether_l25_wave_side_spacing DATA_SECTION(D_L25_001AF01C) = {
+f32 g_tether_wave_side_spacing_l25 DATA_SECTION(D_L25_001AF01C) = {
 #include "data_inc/D_L25_001AF01C.inc"
 };
 
-f32 g_tether_l25_wave_amp_scale DATA_SECTION(D_L25_001AF020) = {
+f32 g_tether_wave_amp_scale_l25 DATA_SECTION(D_L25_001AF020) = {
 #include "data_inc/D_L25_001AF020.inc"
 };
 
-f32 g_tether_l25_radial_scale DATA_SECTION(D_L25_001AF024) = {
+f32 g_tether_radial_scale_l25 DATA_SECTION(D_L25_001AF024) = {
 #include "data_inc/D_L25_001AF024.inc"
 };
 
-f32 g_tether_l25_wave_amp_speed DATA_SECTION(D_L25_001AF02C) = {
+f32 g_tether_wave_amp_speed_l25 DATA_SECTION(D_L25_001AF02C) = {
 #include "data_inc/D_L25_001AF02C.inc"
 };
 
-f32 g_tether_l25_wave_amp_spacing DATA_SECTION(D_L25_001AF030) = {
+f32 g_tether_wave_amp_spacing_l25 DATA_SECTION(D_L25_001AF030) = {
 #include "data_inc/D_L25_001AF030.inc"
 };
 
-f32 g_tether_l25_height_jitter_min DATA_SECTION(D_L25_001AF044) = 0;
+f32 g_tether_height_jitter_min_l25 DATA_SECTION(D_L25_001AF044) = 0;
 
-f32 g_tether_l25_height_jitter_max DATA_SECTION(D_L25_001AF048) = {
+f32 g_tether_height_jitter_max_l25 DATA_SECTION(D_L25_001AF048) = {
 #include "data_inc/D_L25_001AF048.inc"
 };
 
-f32 g_tether_l25_dir_scale DATA_SECTION(D_L25_001AF088) = {
+f32 g_tether_dir_scale_l25 DATA_SECTION(D_L25_001AF088) = {
 #include "data_inc/D_L25_001AF088.inc"
 };
 
-f32 g_tether_l25_angle_score_weight DATA_SECTION(D_L25_001AF08C) = {
+f32 g_tether_angle_score_weight_l25 DATA_SECTION(D_L25_001AF08C) = {
 #include "data_inc/D_L25_001AF08C.inc"
 };
 
@@ -127,7 +127,7 @@ char g_str_hud_message_format[8] DATA_SECTION(D_L25_001B0D20) = {
 #include "data_inc/D_L25_001B0D20.inc"
 };
 
-char g_str_l25_hud_ammo_format[8] DATA_SECTION(D_L25_001B0D58) = {
+char g_str_hud_ammo_format_l25[8] DATA_SECTION(D_L25_001B0D58) = {
 #include "data_inc/D_L25_001B0D58.inc"
 };
 

@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/moby.h"
 #include "globals/camera_position_data.h"
 
 extern unsigned int g_effect_texture_a __attribute__((sda));
@@ -30,7 +31,6 @@ extern float g_billboard_side_length_a __attribute__((sda));
 extern float g_billboard_side_length_b __attribute__((sda));
 extern float g_billboard_size __attribute__((sda));
 extern CameraSystem g_camera_l16;
-extern void gfx_init_quad_packet_block_copy(void *);
 
 /* Draws layered beam quads with scrolling texture coordinates and an end glow. */
 /* Draws a glowing beam with scrolling layers towards the camera. */

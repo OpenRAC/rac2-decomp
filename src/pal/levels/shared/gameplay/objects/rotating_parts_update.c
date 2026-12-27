@@ -44,75 +44,75 @@ typedef struct {
     unsigned char update;
     char pad_8E[0x18F0 - 0x8E];
     float height;
-} State;
+} RotatingPartsState;
 
 /* Updates an object made of several parts that spin, and keeps its parts turning (PAL: 50 Hz rates). */
 void rotating_parts_update_pal(Moby *self)
 {
     float angles[4];
-    char mat[48];
-    State *vars = self->pvars;
+    char rotation[48];
+    RotatingPartsState *st = self->pvars;
     int i;
-    int last;
+    int isLast;
 
     switch (self->state) {
     case 0:
-        if (vars->id == -1)
+        if (st->id == -1)
             break;
         {
             /* An int, not a byte constant: reload would otherwise reuse the -1 still in $v0. */
             int alpha = 255;
             self->update_dist = alpha;
         }
-        BuildObjectAttachmentTransforms(self, vars->entries, 79, *((int *)&vars->id + 1), vars->id, vars->flags, 7, 0);
-        if (!vars->present) {
+        BuildObjectAttachmentTransforms(self, st->entries, 79, *((int *)&st->id + 1), st->id, st->flags, 7, 0);
+        if (!st->present) {
             DeleteMoby(self);
             break;
         }
-        if (!vars->mode) {
-            vars->update = 1;
+        if (!st->mode) {
+            st->update = 1;
             self->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
             euler_rotation_basis(self->rot_rows, self->rot);
         }
-        vars->height = self->position[2];
-        if (vars->firstAngle != 0.0f)
-            vars->firstAngle *= DEG(1);
-        vars->firstVelocity = FastSin(vars->firstAngle) * vars->firstSpeed;
+        st->height = self->position[2];
+        if (st->firstAngle != 0.0f)
+            st->firstAngle *= DEG(1);
+        st->firstVelocity = FastSin(st->firstAngle) * st->firstSpeed;
         self->state = 1;
         break;
     case 1:
-        if (g_level_chunks_l00.current != vars->level)
+        if (g_level_chunks_l00.current != st->level)
             break;
-        if (vars->firstStep > 0.0f)
-            moby_bob(self, &vars->firstAngle, &vars->firstVelocity, vars->firstSpeed,
-                          vars->firstStep * PAL_SPEED(DEG_PER_SEC(1)), vars->height);
-        if (vars->secondStep > 0.0f) {
-            moby_wobble(self, vars->secondSpeed * DEG(1), &vars->secondAngle,
-                          vars->secondStep * PAL_SPEED(DEG_PER_SEC(1)), &vars->secondVelocity, 0.0069813184f);
-            if (vars->update)
+        if (st->firstStep > 0.0f)
+            moby_bob(self, &st->firstAngle, &st->firstVelocity, st->firstSpeed,
+                          st->firstStep * PAL_SPEED(DEG_PER_SEC(1)), st->height);
+        if (st->secondStep > 0.0f) {
+            moby_wobble(self, st->secondSpeed * DEG(1), &st->secondAngle,
+                          st->secondStep * PAL_SPEED(DEG_PER_SEC(1)), &st->secondVelocity, 0.0069813184f);
+            if (st->update)
                 euler_rotation_basis(self->rot_rows, self->rot);
         }
-        if (!vars->mode) {
-            angles[0] = vars->angles[0] * PAL_SPEED(DEG_PER_SEC(1));
-            angles[1] = vars->angles[1] * PAL_SPEED(DEG_PER_SEC(1));
-            angles[2] = vars->angles[2] * PAL_SPEED(DEG_PER_SEC(1));
-            euler_rotation_basis(mat, angles);
-            multiply_matrix3x3(self->rot_rows, self->rot_rows, mat);
-            if (vars->secondStep > 0.0f)
+        if (!st->mode) {
+            angles[0] = st->angles[0] * PAL_SPEED(DEG_PER_SEC(1));
+            angles[1] = st->angles[1] * PAL_SPEED(DEG_PER_SEC(1));
+            angles[2] = st->angles[2] * PAL_SPEED(DEG_PER_SEC(1));
+            euler_rotation_basis(rotation, angles);
+            multiply_matrix3x3(self->rot_rows, self->rot_rows, rotation);
+            if (st->secondStep > 0.0f)
                 mat_get_euler_angles(self->rot_rows, self->rot);
         } else {
             i = 0;
             do {
-                angles[0] = vars->angles[0] * PAL_SPEED(DEG_PER_SEC(1));
-                angles[1] = vars->angles[1] * PAL_SPEED(DEG_PER_SEC(1));
-                angles[2] = vars->angles[2] * PAL_SPEED(DEG_PER_SEC(1));
-                euler_rotation_basis(mat, angles);
-                multiply_matrix3x3(vars->entries + i * 0x50, vars->entries + i * 0x50, mat);
-                last = *(unsigned char *)(vars->entries + i * 0x50 + 0x4A);
+                angles[0] = st->angles[0] * PAL_SPEED(DEG_PER_SEC(1));
+                angles[1] = st->angles[1] * PAL_SPEED(DEG_PER_SEC(1));
+                angles[2] = st->angles[2] * PAL_SPEED(DEG_PER_SEC(1));
+                euler_rotation_basis(rotation, angles);
+                multiply_matrix3x3(st->entries + i * 0x50, st->entries + i * 0x50, rotation);
+                isLast = *(unsigned char *)(st->entries + i * 0x50 + 0x4A);
                 i++;
-            } while (last != 1);
+            } while (isLast != 1);
         }
-        moby_update_attached_transforms(self, vars->entries);
+        moby_update_attached_transforms(self, st->entries);
         break;
     }
 }

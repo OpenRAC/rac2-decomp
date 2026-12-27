@@ -26,14 +26,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/moby_blocks.h"
+#include "game/render.h"
 
-extern void moby_init_first_frame(char *);
-extern void ref_L00_00408E58_00(int, int);
 extern char *spark_effect_spawn(void *, int, char *);
 extern void func_002E6EF8(void (*)(char *), char *);
-extern void gfx_draw_screen_flash_fade(char *);
 extern Moby *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, int, float, float, float, int, int);
-
 
 extern int g_current_game_mode_l00;
 extern int g_charging_weapon_initial_value __attribute__((sda));
@@ -58,7 +55,7 @@ void charging_weapon_update(Moby *object)
 
     moby_init_first_frame(object);
     if (g_hero.state.current == HERO_STATE_LOOK) {
-        ref_L00_00408E58_00(29, 1);
+        stub_empty_8(29, 1);
     }
     if (object->in_view) {
         g_beam_damping_factor_l00 = 0.1f;

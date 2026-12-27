@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 #include "pvars/barrier_pieces.h"
 
 typedef union {
@@ -10,18 +11,17 @@ typedef union {
 
 /* The parts of the moby's own data that this file reads. */
 
-extern f32 g_camera_l22_position[];
+extern f32 g_camera_position_l22[];
 extern s32 g_spray_max_count_base;
 extern f32 g_spray_count_scale __attribute__((sda));
 extern f32 g_spray_max_count_scale __attribute__((sda));
-extern Moby *bouncing_debris_create(Moby *moby, void *position, void *rotation);
 
 /* Throws pieces of debris from random places along a moby's height. There are more of them, and further apart, when the
    hero is near. */
 void part_spray_height(Moby *moby)
 {
     BarrierPiecesVars *vars = moby->pvars;
-    f32 nearness = 60.0f / fast_vec_dist(g_camera_l22_position, moby->position);
+    f32 nearness = 60.0f / fast_vec_dist(g_camera_position_l22, moby->position);
     f32 count;
     f32 step_size;
     f32 max_count;

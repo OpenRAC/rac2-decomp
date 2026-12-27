@@ -32,7 +32,6 @@ extern int g_current_level_set __attribute__((sda));
 extern int g_level_toggle_flag __attribute__((sda));
 extern void warp_ring_show_message_pal(ObjectTableBase *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-extern void DrawMobyRadiusRing(void *);
 
 /* Updates a warp ring: while the hero stands on it and presses the button, takes the hero
  * to the linked ring (PAL: 50 Hz rates). */

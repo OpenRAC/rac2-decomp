@@ -9,6 +9,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+
 extern char g_brawler_target_position[] SDATA(D_L02_001B03F0);
 extern char *g_moby_pool_start_l02;
 extern void func_PAL_002A0F68(void *);
@@ -18,9 +19,9 @@ extern void func_PAL_002A0F68(void *);
 typedef struct { char pad[0x34]; unsigned short flags; char pad36[0xC2]; float heading; } ActorFlags;
 
 /* Reinitializes an actor and its child, attaching the three active effect slots. */
-void ReinitializeActorAndChild_pal(char *actor, int alternate) {
+void ReinitializeActorAndChild_pal(char *actor, int use_alt_state) {
     BrawlerLegsVars *state = PRIVATE;
-    VecQuad transform[4];
+    VecQuad joint_matrix[4];
     int health;
     state->info.health = (float)state->info.max_health;
     ((Moby *)actor)->in_view = 1;
@@ -40,20 +41,20 @@ void ReinitializeActorAndChild_pal(char *actor, int alternate) {
         *(long long *)(ATTACHMENT + 0x38) = (long long)((Moby *)actor)->light;
         refresh_moby_spatial_bounds(ATTACHMENT);
         *(int *)(ATTACHMENT + 0x98) = 0;
-        ((ActorFlags *)ATTACHMENT)->flags |= 2;
-        ((ActorFlags *)ATTACHMENT)->flags &= 0xFFFE;
+        ((Moby *)ATTACHMENT)->flags |= 2;
+        ((Moby *)ATTACHMENT)->flags &= 0xFFFE;
         *(unsigned char *)(ATTACHMENT + 0x31) = 1;
     }
-    moby_transform_joint_point(actor, 0, transform);
-    qcopy(CHILD + 0x10, &transform[3]);
+    moby_transform_joint_point(actor, 0, joint_matrix);
+    qcopy(CHILD + 0x10, &joint_matrix[3]);
     ((Moby *)actor)->rot[2] = fast_arc_tan(g_hero.motion.pos[0] - ((Moby *)actor)->position[0], g_hero.motion.pos[1] - ((Moby *)actor)->position[1]);
     ((ActorFlags *)CHILD)->heading = fast_arc_tan(g_hero.motion.pos[0] - ((Moby *)actor)->position[0], g_hero.motion.pos[1] - ((Moby *)actor)->position[1]);
     func_PAL_002A0F68(CHILD);
     refresh_moby_spatial_bounds(CHILD);
     refresh_moby_spatial_bounds_from_basis(CHILD);
-    ((ActorFlags *)CHILD)->flags &= 0xFFFE;
+    ((Moby *)CHILD)->flags &= 0xFFFE;
     *(unsigned char *)(CHILD + 0x31) = 1;
-    *(int *)(CHILD + 0x98) = *(int *)(*(char **)(CHILD + 0x24) + 0x10);
+    *(int *)(CHILD + 0x98) = ((Moby *)CHILD)->pclass->collision;
     if (state->part_170.attached == 0) {
         FastMemSet(&state->part_170, 0, 0x40);
         AttachManipulator(CHILD, 2, &state->part_170);
@@ -66,11 +67,11 @@ void ReinitializeActorAndChild_pal(char *actor, int alternate) {
         FastMemSet(&state->part_1F0, 0, 0x40);
         AttachManipulator(CHILD, 4, &state->part_1F0);
     }
-    if (alternate == 0) {
+    if (use_alt_state == 0) {
         moby_set_state(actor, 2, 0);
         state->hit_source = 0;
     } else moby_set_state(actor, 4, 0);
-    *(short *)((char *)state + 0x288) = ((s32)(FloatToInt(math_random_float_range(600.0f, 1200.0f))) * 5 + 2) / 6;
+    state->unk_288 = ((s32)(FloatToInt(math_random_float_range(600.0f, 1200.0f))) * 5 + 2) / 6;
     state->is_hurt = 0;
     state->phase = 0;
     if (state->flash != 0) {

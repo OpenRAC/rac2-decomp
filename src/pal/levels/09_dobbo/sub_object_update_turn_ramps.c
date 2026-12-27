@@ -20,11 +20,11 @@ void sub_object_update_turn_ramps_pal(unsigned char *moby) {
     if (self->state != 1)
         return;
     if (FastDecTimer((unsigned short *)&vars->turn_delay) != 0) {
-        float turn = DEG(120);
+        float t = DEG(120);
         vars->turn_delay = 0xD9;
         if (math_random_int_below(2) != 0)
-            turn = -turn;
-        vars->yaw_goal = FastAddRotations(self->rot[2], turn);
+            t = -t;
+        vars->yaw_goal = FastAddRotations(self->rot[2], t);
     }
     math_spring_float_to_goal(&self->rot[2], &vars->yaw_speed, vars->yaw_goal, 0.003f, 0.2f,
                   0.02f);

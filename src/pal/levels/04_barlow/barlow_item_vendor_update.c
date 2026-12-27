@@ -18,8 +18,8 @@
 #include "enums/item_id.h"
 #include "structs/pad.h"
 
-extern CheckpointState g_level_l04_state;
-extern CheckpointState g_level_l04_checkpoint;
+extern CheckpointState g_level_state_l04;
+extern CheckpointState g_level_checkpoint_l04;
 /* barlow_item_vendor_update_pal, the PAL copy of UpdateBarlowItemVendor: the same C, where 180 becomes 150,
    120 becomes 100, the two text ids change, the idle timer gets the 50 Hz scale, and the blend
    and smoothing rates are multiplied by 1.44 (1.2 squared) at the end. */
@@ -57,7 +57,6 @@ extern int g_weapon_wheel_slot_seven_l04[] __attribute__((sda));
 extern RequestQueue g_request_queue_l04;
 
 typedef struct { u8 pad[0x9c]; int x9c; } OtherVars;
-extern void moby_reset_matching_effects_alt(char *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void hero_reset_position_and_direction_pal(void *,void *,int,int);
 extern int subtitle_request_voice_line_pal(int,int);
@@ -87,8 +86,8 @@ void barlow_item_vendor_update_pal(Moby *moby)
             other->state = 2;
             (((OtherVars *)other->pvars))->x9c = 0;
             save = g_current_map_index<<10;
-            g_level_l04_state.mobys.gone[other->uid] = 0;
-            g_level_l04_checkpoint.mobys.gone[other->uid] = 0;
+            g_level_state_l04.mobys.gone[other->uid] = 0;
+            g_level_checkpoint_l04.mobys.gone[other->uid] = 0;
             index = (u16)other->uid;
             {
                 u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];
@@ -213,8 +212,8 @@ void barlow_item_vendor_update_pal(Moby *moby)
             other->state = 2;
             (((OtherVars *)other->pvars))->x9c = 0;
             save = g_current_map_index<<10;
-            g_level_l04_state.mobys.gone[other->uid] = 0;
-            g_level_l04_checkpoint.mobys.gone[other->uid] = 0;
+            g_level_state_l04.mobys.gone[other->uid] = 0;
+            g_level_checkpoint_l04.mobys.gone[other->uid] = 0;
             index = (u16)other->uid;
             {
                 u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];

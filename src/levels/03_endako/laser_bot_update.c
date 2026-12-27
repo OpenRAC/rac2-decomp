@@ -104,7 +104,7 @@ void laser_bot_update(Moby *entity) {
         ApproachValue(&state->speed,6.0f,PER_SEC(3));
         laser_bot_trace_beam(entity);
         entity->rot[2]=FastAddRotations(entity->rot[2],g_laser_bot_turn_rate*DEG_PER_SEC(1));
-        if (moby_l01_turn_toward_target(entity,&path->points[state->path_point])&0x80)
+        if (moby_turn_toward_target_l01(entity,&path->points[state->path_point])&0x80)
             state->path_point=(state->path_point+1)%path->count;
         if (entity->state_time>=6) gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,entity);
         break;
@@ -115,7 +115,7 @@ void laser_bot_update(Moby *entity) {
         }
         point.q=0; point.v.x=6.0f; point.v.w=1.0f;
         transform_vector(&point,&point,&g_cuboids_l03[state->home_cuboid]);
-        if (moby_l01_turn_toward_target(entity,&point)&0x80) moby_set_state(entity,3,-1);
+        if (moby_turn_toward_target_l01(entity,&point)&0x80) moby_set_state(entity,3,-1);
         break;
     case 6:
         point.q=0;point.v.z=0.5f;

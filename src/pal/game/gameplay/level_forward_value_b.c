@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
 
 extern UiState *g_ui[] __attribute__((sda));
-extern void meter_show(void *, int);
 
 /* Passes a value on to another part of the level object, if one is loaded. */
 void level_forward_value_b_pal(int value) {

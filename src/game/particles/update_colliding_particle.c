@@ -65,7 +65,7 @@ void UpdateCollidingParticle(CollidingParticle *particle)
             vec_clear_128(&data->velocity);
             particle->size += particle->size;
         } else {
-            particle->position = *(VecQuad *)&next_position;
+            particle->position = (&next_position)->q;
             /* In this mode down is not along z but depends on the place. */
             if (g_spherical_world) {
                 float gravity;

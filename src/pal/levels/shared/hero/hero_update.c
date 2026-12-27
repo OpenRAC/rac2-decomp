@@ -12,7 +12,8 @@
 
 #include "structs/voice.h"
 #include "structs/hero.h"
-extern void companion_update_carry_anim(void);
+#include "game/animation.h"
+
 extern void hero_update_effect_slot_pal(void);
 extern void AdvanceHeroAnimation_pal(void);
 extern void UpdateHeroInputAndHistory_pal(void);
@@ -31,12 +32,12 @@ extern float g_hero_update_rate __attribute__((sda));
 
 /* Runs the hero's per-frame update for the current vehicle or mode, calling the movement, camera and effect updates in order (PAL). */
 void hero_update_pal(void) {
-    float joint_pos[4] __attribute__((aligned(16)));
+    float vec[4] __attribute__((aligned(16)));
     AdvanceHeroAnimation_pal();
     UpdateHeroInputAndHistory_pal();
     hero_process_action_command();
     {
-        Hero *hero = &g_hero;
+        Hero *hero = (Hero *)(&g_hero);
         if (hero->vehicle_mode == HERO_AS_CLANK) {
             hero_find_ledge_grab_pal(hero->motion.pos, hero->motion.rot, hero->ledge_pull_pos);
             UpdateHeroMotionResponseParameters_pal();
@@ -45,23 +46,23 @@ void hero_update_pal(void) {
             if (hero->state.current == HERO_STATE_GIANT_CLANK_JUMP) {
                 snd_update_slot_object(8, hero->moby, 10);
             } else {
-                int voice_index = hero->sound_slots[0];
-                if (voice_index != -1) {
-                    VoicePoolRow *voice = VOICE_ROW(voice_index);
-                    if (voice->voice.moby == (void *)hero->moby && voice->voice.state)
-                        snd_stop_voice(voice_index);
+                int effect_slot = hero->sound_slots[0];
+                if (effect_slot != -1) {
+                    VoicePoolRow *entry = VOICE_ROW(effect_slot);
+                    if (entry->voice.moby == (void *)hero->moby && entry->voice.state)
+                        snd_stop_voice(effect_slot);
                 }
                 {
-                    Hero *hero = &g_hero;
+                    Hero *hero = (Hero *)(&g_hero);
                     hero->sound_slots[0] = -1;
                 }
             }
             {
-                Hero *hero = &g_hero;
+                Hero *hero = (Hero *)(&g_hero);
                 if ((int)hero->ground_moby) {
-                    vec_add_transformed_point(hero->moby, joint_pos, 0, 0, 2.5f);
-                    FastVecAdd(joint_pos, joint_pos, hero->motion.pos);
-                    coll_sweep_from_object(hero->moby, joint_pos, 4, 100, 0x80000, 0, 1, 1, 0);
+                    vec_add_transformed_point(hero->moby, vec, 0, 0, 2.5f);
+                    FastVecAdd(vec, vec, hero->motion.pos);
+                    coll_sweep_from_object(hero->moby, vec, 4, 100, 0x80000, 0, 1, 1, 0);
                 }
                 if (hero->locked_on && hero->stick_magnitude > 0.15f && !hero->lock_no_strafe) {
                     float angle;
@@ -80,7 +81,7 @@ void hero_update_pal(void) {
     hero_update_actions_pal();
     RebuildRegionObjectMembership();
     {
-        Hero *hero = &g_hero;
+        Hero *hero = (Hero *)(&g_hero);
         if (!hero->vehicle_mode) return;
         UpdateDelayedSounds_pal();
         attachment_update_all();
@@ -103,17 +104,17 @@ void hero_update_pal(void) {
     }
     {
         char *pos = &g_hero.motion;
-        char *hero = pos - 0x80;
+        Hero *hero = (Hero *)(pos - 0x80);
         coll_clear_map_bits_around_pos(pos);
-        if (*(u8 *)(hero + 0x22B4) == 2) {
+        if (hero->vehicle_mode == 2) {
             if (*g_cheat_big_head_clank) g_hero_joint_eases_l22.unk_13EC = g_hero_update_rate * 1.4f;
-            if (*(short *)(hero + 0x1E2) < 10000) ++*(u16 *)(hero + 0x1E2);
+            if (hero->attack_record_frames < 10000) ++hero->attack_record_frames;
             UpdateHeroGlowAndExtraManipulators_pal();
             companion_update_carry_anim();
             hero_update_effect_slot_pal();
-            if ((*(u16 *)(*(char **)(hero + 0x2290) + 0x34) ^ 1) & 1) {
-                moby_transform_joint_to_world(*(void **)(hero + 0x2290), 6, joint_pos);
-                qcopy(pos + 0x1F90, joint_pos);
+            if ((*(u16 *)(*(char * *)&hero->moby + 0x34) ^ 1) & 1) {
+                moby_transform_joint_to_world(hero->moby, 6, vec);
+                qcopy(pos + 0x1F90, vec);
                 hero_queue_glow_draw_routine();
             }
         }

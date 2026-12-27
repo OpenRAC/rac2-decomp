@@ -9,7 +9,6 @@
 extern int g_level_frame_count;
 extern Moby *g_moby_list_head;
 extern float g_pickup_notify_radius __attribute__((sda));
-extern int pickup_start_fly_if_idle(void *, void *);
 
 
 /* Looks through the live objects and reacts to each one of a certain kind that is close to this object. */

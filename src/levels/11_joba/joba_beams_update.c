@@ -106,17 +106,17 @@ void joba_beams_update(Moby *object) {
                 query.flags=3;
                 query.id=(u16)object->oclass;
                 if (CollLine(path,path+0x10,0,object,&query)) {
-                    u8 *hit=g_collision_hit_l11.moby;
-                    if (hit && *(s16 *)((u8 *)hit + 0xAA)!=0xC7D /* moby class 3197 */) {
-                        u8 *snapshot;
+                    Moby *hit=g_collision_hit_l11.moby;
+                    if (hit && hit->oclass!=0xC7D /* moby class 3197 */) {
+                        Moby *snapshot;
                         part_spawn_beam_hit_sparks(path+0x10,15);
                         qcopy((u8 *)data+0x1F0+i*16,(u8 *)data+i*0xA0+0xB0);
                         ((PathState *)data)->timer[i]=0;
                         ((PathState *)data)->state[i]=4;
                         snapshot=g_collision_hit_l11.moby;
-                        ((PathState *)data)->hit[i]=snapshot;
+                        ((PathState *)data)->hit[i]=(unsigned char *)snapshot;
                         qcopy((u8 *)data+i*0xA0+0xB0,g_collision_hit_l11.point.f);
-                        qcopy((u8 *)data+0x230+i*16,snapshot+0x10);
+                        qcopy((u8 *)data+0x230+i*16,snapshot->position);
                         if (g_hero.damage_source_moby==object) data->unk_296=1;
                     }
                 }

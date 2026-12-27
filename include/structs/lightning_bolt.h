@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /* One lightning bolt: a curve from start to tip. */
 typedef struct {
     /* 0x00 */ f32 start_bend[4]; /* the curve's control point, from start */
@@ -17,7 +19,7 @@ typedef struct {
     /* 0x80 */ f32 tip_turns[3];
     /* 0x8C */ f32 tip_radii[3];
     /* 0x98 */ s32 hold_timer; /* frames left once the tip is at the target */
-    /* 0x9C */ char *owner; /* 0: the slot is free */
+    /* 0x9C */ struct Moby *owner; /* 0: the slot is free */
     /* 0xA0 */ s32 travel_timer; /* frames until the tip is at the target */
     /* 0xA4 */ s32 travel_time; /* what travel_timer started with */
     /* 0xA8 */ s32 has_arrived;

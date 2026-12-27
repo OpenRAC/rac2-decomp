@@ -13,7 +13,7 @@ typedef struct DrawObjectRibbonPair2Vars {
 
 /* Level 11's own data: the addresses are the ones in level 11, and every other
  * level that holds this function reads its own copy of them. */
-extern float g_trail_l11_uv_scroll __attribute__((sda));
+extern float g_trail_uv_scroll_l11 __attribute__((sda));
 extern float g_trail_scroll_step __attribute__((sda));
 extern int g_trail_int_param_a __attribute__((sda));
 extern int g_trail_int_param_b __attribute__((sda));
@@ -38,10 +38,10 @@ void draw_object_ribbon_pair_pal(Moby *moby)
     DrawObjectRibbonPair2Vars *vars = moby->pvars;
     float scroll;
 
-    scroll = g_trail_l11_uv_scroll - ((g_trail_scroll_step) * 1.2f);
-    g_trail_l11_uv_scroll = scroll;
+    scroll = g_trail_uv_scroll_l11 - ((g_trail_scroll_step) * 1.2f);
+    g_trail_uv_scroll_l11 = scroll;
     if (scroll <= -8.0f) {
-        g_trail_l11_uv_scroll = scroll + 8.0f;
+        g_trail_uv_scroll_l11 = scroll + 8.0f;
     }
     DrawScrollingRibbonWithHaloAlpha(vars->unk_38 * 640 + (int)g_ribbon_row_table,
                       g_trail_int_param_a, g_trail_int_param_b, vars->unk_2C - 2,

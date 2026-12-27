@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3850 (MOBY_CLASS_EXTERMIBOT_LEGS).
  * Its update: extermibot_update_subsystems.
@@ -40,7 +42,7 @@ typedef struct ExtermibotVars {
     /* 0x7AC */ s32 timer_7AC;
     /* 0x7B0 */ u8 pad_7B0[0x4];
     /* 0x7B4 */ s32 condition_list;
-    /* 0x7B8 */ void *nearest;
+    /* 0x7B8 */ struct Moby *nearest;
     /* 0x7BC */ Moby *target_7BC;
     /* 0x7C0 */ Moby *target_7C0;
     /* 0x7C4 */ Moby *child_7C4;

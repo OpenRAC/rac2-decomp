@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -7,7 +8,7 @@ typedef float Row[4];
 extern int g_transform_history_filter_target __attribute__((sda));
 extern float mat_measure_difference(Row *, Row *);
 /* Saves the latest object transform in a history and, when asked, averages the recent ones (leaving out odd ones) to give a smooth result. */
-void FilterTransformHistory(char *object, void *matrix, int smooth)
+void FilterTransformHistory(Moby *object, void *matrix, int smooth)
 {
     Row sum[4];
     /* Retail accumulates into this scratch array without clearing it. */
@@ -83,5 +84,5 @@ void FilterTransformHistory(char *object, void *matrix, int smooth)
     }
     for (cursor = sum, j = 2; j >= 0; j--, cursor++)
         FastVecScale(cursor, cursor, 1.0f / (float)accepted);
-    mat_get_euler_angles(sum, object + 0xf0);
+    mat_get_euler_angles(sum, object->rot);
 }

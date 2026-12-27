@@ -16,20 +16,20 @@ extern float g_goal_hit_float_b;
 extern unsigned int g_goal_hit_particle_table[4] SDATA(D_L00_001AEE28);
 
 /* Spawns the particles for a goal hit: one burst at the position and one flying out in a random direction (PAL: 50 Hz timings). */
-void part_spawn_goal_hit_pal(Moby *object, void *position)
+void part_spawn_goal_hit_pal(Moby *moby, void *position)
 {
-    char buffer[16];
-    unsigned int *table = g_goal_hit_particle_table;
-    void *data = object->pvars;
+    char velocity[16];
+    unsigned int *colors = g_goal_hit_particle_table;
+    void *data = moby->pvars;
     int state = (unsigned char)(PAL_FRAMES(math_random_int_range(g_goal_hit_state_min, g_goal_hit_state_max)));
-    unsigned int *entry = table + object->command * 2;
+    unsigned int *entry = colors + moby->command * 2;
     int random = (unsigned char)math_random_int_below(255);
     PAL_FRAMES(part_spawn_hero_relative(position, data, entry[0], state, random, 0, g_goal_hit_float_a));
-    vec_random_direction(buffer, g_goal_hit_speed_min * 0.020000001f, g_goal_hit_speed_max * 0.020000001f);
+    vec_random_direction(velocity, g_goal_hit_speed_min * 0.020000001f, g_goal_hit_speed_max * 0.020000001f);
     {
         int state2 = (unsigned char)(PAL_FRAMES(math_random_int_range(g_goal_hit_state_alt_min, g_goal_hit_state_alt_max)));
-        unsigned int *entry2 = (unsigned int *)((char *)table + ((object->command << 3) | 4));
+        unsigned int *second_color = (unsigned int *)((char *)colors + ((moby->command << 3) | 4));
         int random2 = (unsigned char)math_random_int_below(255);
-        part_spawn_hero_relative(position, buffer, entry2[0], state2, random2, 0, g_goal_hit_float_b);
+        part_spawn_hero_relative(position, velocity, second_color[0], state2, random2, 0, g_goal_hit_float_b);
     }
 }

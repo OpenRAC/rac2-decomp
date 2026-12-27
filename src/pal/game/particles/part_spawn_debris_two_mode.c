@@ -40,7 +40,7 @@ Particle *part_spawn_debris_two_mode_pal(VecQuad *position, unsigned char arg1, 
     Particle *p = part_alloc(0x51);
     typeof(p->motion) *m;
     float v;
-    float a;
+    float yaw;
 
     if (p != 0) {
         p->position = *position;
@@ -66,8 +66,8 @@ Particle *part_spawn_debris_two_mode_pal(VecQuad *position, unsigned char arg1, 
             break;
         case 1:
             v = math_random_float_range(3.0f, 9.0f) * speed * PAL_SPEED(PER_SEC(1));
-            a = math_random_angle();
-            vec_build_spherical_offset(m, v, a, math_random_float_range(DEG(77), 1.7976893f));
+            yaw = math_random_angle();
+            vec_build_spherical_offset(m, v, yaw, math_random_float_range(DEG(77), 1.7976893f));
             p->size = 42000.0f;
             m->alpha = (rand() & 0x1F) + 0x10;
             p->colour = (m->alpha << 24) | 0x808080;

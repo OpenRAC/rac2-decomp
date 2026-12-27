@@ -13,6 +13,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BouncerL06UpdateVars {
@@ -27,7 +28,7 @@ typedef struct BouncerL06UpdateVars {
 extern u8 g_bouncer_weapon_index[];
 extern int g_current_game_mode_l00;
 extern int g_bouncer_timer;
-extern s32 hero_l00_set_move_state_pal(int a0, int a1);
+extern s32 hero_set_move_state_l00_pal(int a0, int a1);
 extern void cancel_hero_item_animation_pal(void);
 extern void start_equipped_item_animation_pal(void);
 extern void CalculateAimedLaunchVelocity(float, float, float, float, void *, void *, void *, void *);
@@ -35,13 +36,12 @@ extern int coll_trace_projectile_to_impact_pal(float, void *, void *, void *, vo
 extern void part_spawn_muzzle_spark_burst_pal(void *, void *, void *);
 struct RumbleWave;
 extern struct RumbleWave g_bouncer_rumble_waves;
-extern void ref_L00_003FDE48_00(void *, void *);
 extern void moby_draw_attached_effect_pal(void *);
 
 /* Coordinate the multi-object interaction and its repeat/cooldown timers. */
 
 /* Updates the bouncer weapon: it aims at the locked target, plays its sounds, and fires, spending ammo, while the button is held, with a repeat delay. */
-void bouncer_l06_update_pal(Moby *object) {
+void bouncer_update_l06_pal(Moby *object) {
     float origin[4];
     float aim[4];
     WeaponRow *entry;
@@ -59,7 +59,7 @@ void bouncer_l06_update_pal(Moby *object) {
         vars->timer = 0;
         g_bouncer_timer = 17;
     }
-    if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK) hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED)) anim_start_blended_with_flags(object, 1, 0, 2, 0);
     moby_compute_offset_point(object, origin);
     target = 0;
@@ -104,5 +104,5 @@ void bouncer_l06_update_pal(Moby *object) {
         entry = (WeaponRow *)&g_weapon_table_l00[g_bouncer_weapon_index[0]].is_weapon;
         vars->was_running = 1.0f / entry->shots_per_second;
     }
-    ref_L00_003FDE48_00(moby_draw_attached_effect_pal, object);
+    gfx_register_overlay_draw_callback(moby_draw_attached_effect_pal, object);
 }

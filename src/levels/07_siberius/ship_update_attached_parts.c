@@ -13,7 +13,7 @@
 typedef struct { f32 v[4]; } Vec;
 extern Vec g_ship_attach_offsets_left[2] __attribute__((sda));
 extern Vec g_ship_attach_offsets_right[2] __attribute__((sda));
-typedef struct {u8 pad[0x108];u8 *children[2];f32 angles[2];} State;
+typedef struct {u8 pad[0x108];u8 *children[2];f32 angles[2];} ShipAttachedPartsState;
 /* Creates the two side parts and the top attachment of a Siberius ship and keeps them attached to its body every frame. */
 void ship_update_attached_parts(Moby *moby)
 {
@@ -25,7 +25,7 @@ void ship_update_attached_parts(Moby *moby)
  s32 i,sound_id,side;
  Moby *attachment;
  SiberiusShipVars *new_part_vars;
- State *parts=(State *)vars;
+ ShipAttachedPartsState *parts=(ShipAttachedPartsState *)vars;
  copy_matrix_rotation(mat,moby->rot_rows);
  qcopy(mat+12,moby->position);
  mat[15]=1.0f;

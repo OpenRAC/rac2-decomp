@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /* A small sprite of the shared effect table: it drifts, spins and fades. */
 typedef struct {
     /* 0x00 */ f32 position[4];
@@ -17,7 +19,7 @@ typedef struct {
     /* 0x3C */ s32 flags; /* not 0: it grows; the bits from 1 up choose how it blends (assumed) */
     /* 0x40 */ s32 timer; /* frames left */
     /* 0x44 */ s32 life; /* what timer started with */
-    /* 0x48 */ void *owner; /* 0: the record is free */
+    /* 0x48 */ struct Moby *owner; /* 0: the record is free */
     /* 0x4C */ s32 texture;
 } EffectRecord;
 

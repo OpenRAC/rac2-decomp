@@ -42,7 +42,6 @@ extern int g_current_map_index;
 extern int g_level_frame_count_l03 __attribute__((nosda));
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern u8 g_help_voice_suppress_flags[] __attribute__((sda));
-extern void game_set_stored_value_pair(void *,void *);
 extern void endako_boss_start_area_objects(void *);
 extern void subtitle_begin_close(void);
 extern int level_count_active_entries(void);

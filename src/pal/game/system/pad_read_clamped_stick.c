@@ -14,7 +14,7 @@ extern float g_stick_length MACRO_ADDR;
 /* Reads the pad stick, negates and clamps it to the unit range and stores its length (v2.00 copy). */
 void pad_read_clamped_stick_pal(Moby *moby)
 {
-    float stick[2];
+    float stick_vec[2];
     TimedGroundActorVars *vars = moby->pvars;
     float stick_x, stick_y, clamped_y;
 
@@ -39,8 +39,8 @@ void pad_read_clamped_stick_pal(Moby *moby)
     } else if (clamped_y < -1.0f) {
         vars->stick_y = -1.0f;
     }
-    vec_clear_128(stick);
-    stick[0] = vars->stick_y;
-    stick[1] = vars->stick_x;
-    g_stick_length = FastVecLength(stick);
+    vec_clear_128(stick_vec);
+    stick_vec[0] = vars->stick_y;
+    stick_vec[1] = vars->stick_x;
+    g_stick_length = FastVecLength(stick_vec);
 }

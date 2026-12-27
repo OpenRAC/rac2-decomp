@@ -16,7 +16,7 @@
 #include "game/particles.h"
 #include "game/collision.h"
 #include "structs/collision.h"
-
+#include "game/enemies.h"
 
 /* A 0x80-byte record of the level table at g_cuboids_l13; its point is at +0x30. */
 typedef struct { u8 pad0[0x30]; VecQuad v; u8 pad40[0x40]; } L13Cam;
@@ -32,14 +32,9 @@ extern char g_str_guard_alt_msg_d[];
 extern s32 g_current_map_index[] __attribute__((section(".sdata")));
 
 extern void STUB_printf(void *);
-extern int rps_judge_round(void *);
-extern int guard_alt_init_check(void *);
-extern void guard_alt_update_hit_timer(void *);
 extern u8 *blast_projectile_spawn(void *, void *, void *, int, float);
-extern int AdvancePathWaypoint(void *, void *);
-extern void moby_turn_toward_hero(void *);
 
-/* The per-frame update of the second level-13 guard kind, built like guard_l13_update:
+/* The per-frame update of the second level-13 guard kind, built like guard_update_l13:
    the action states (+0x95), the animation states (+0x20), then the shared timer update. */
 /* Updates the guard moby of class 3748 (see the comment above). */
 void guard_alt_update(Moby *guard)
@@ -559,7 +554,7 @@ void guard_alt_update(Moby *guard)
         if (pvars->on_curved_ground != 0) {
             creature_move_along_ground(guard, scratch_mtx);
         } else {
-            moby_l01_turn_toward_target(guard, scratch_mtx);
+            moby_turn_toward_target_l01(guard, scratch_mtx);
         }
         if (vec_distance_xy(guard->position, scratch_mtx) < 0.5f) {
             moby_set_state(guard, 0x15, -1);
@@ -585,7 +580,7 @@ void guard_alt_update(Moby *guard)
         if (pvars->on_curved_ground != 0) {
             creature_move_along_ground(guard, scratch_mtx);
         } else {
-            moby_l01_turn_toward_target(guard, scratch_mtx);
+            moby_turn_toward_target_l01(guard, scratch_mtx);
         }
         if (vec_distance_xy(guard->position, scratch_mtx) < 0.5f) {
             moby_set_state(guard, 0x15, -1);

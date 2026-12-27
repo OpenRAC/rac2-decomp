@@ -11,6 +11,7 @@
 #include "game/animation.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "game/hero.h"
 
 extern int g_active_rider_count;
 extern int g_enemy_spawn_enabled __attribute__((sda));
@@ -21,9 +22,7 @@ extern unsigned short *g_moby_group_lists_l11[];
 extern CameraSystem g_camera_l11;
 extern char g_str_rider_debug_index[], g_str_debug_rider[];
 extern void STUB_printf(const char *, ...);
-extern void part_l04_spawn_spinning_pairs(void *, int);
 extern void tribesman_alert_group(void *);
-extern int hero_check_distance_zones(void *, int *, int, int, void *, float, float);
 
 /* A group's ID list entry names an object; bit 15 only marks the list's last entry. */
 static inline int group_entry_id(unsigned short *entry)
@@ -147,14 +146,14 @@ int joba_rider_update(Moby *moby)
                 qcopy(moby->rot, mount->rot);
                 moby->collision = 0;
                 moby->flags &= 0xafff;
-                *(char **)((u8 *)*(char **)((u8 *)(pvars->mount) + 0x68) + 0x27c) = (char *)moby;
+                *(char **)((u8 *)pvars->mount->pvars + 0x27c) = (char *)moby;
                 pvars->child_280 = CreateMoby(0x911 /* moby class 2321 */);
                 if ((void *)pvars->child_280 == 0) return 1;
                 pvars->child_280->update_dist = moby->update_dist;
                 pvars->child_280->in_view = 0;
                 refresh_moby_spatial_bounds(pvars->child_280);
                 {
-                    Moby *child = (void *)pvars->child_280;
+                    Moby *child = pvars->child_280;
                     qcopy(child->position, moby->position);
                     child->position[2] += 0.75f;
                 }
@@ -273,7 +272,7 @@ int joba_rider_update(Moby *moby)
     }
     hit_result = moby_apply_damage_to_object(moby, &pvars->reaction.fade.timer, pvars->damage_taken);
     if (hit_result != 0) {
-        Moby *attacker = (void *)pvars->info.attacker;
+        Moby *attacker = pvars->info.attacker;
         if (attacker != 0) {
             kind = attacker->oclass;
             if (kind != 0x47 /* moby class 71 */ && kind != 0xdd9 /* moby class 3545 */ && kind != 0xd1b /* moby class 3355 */ && kind != 0xce7 /* moby class 3303 */ && kind != MOBY_CLASS_JOBIAN_SAUR_BEAST && kind != 0)
@@ -291,8 +290,8 @@ int joba_rider_update(Moby *moby)
         }
         if (moby->anim_speed != 1.0f) moby->anim_speed = 1.0f;
         if (pvars->damage_taken != 0) {
-            moby_transform_joint_to_world(moby, 3, (char *)&hit_position);
-            part_l04_spawn_spinning_pairs(&hit_position, 8);
+            moby_transform_joint_to_world(moby, 3, &hit_position);
+            part_spawn_spinning_pairs_l04(&hit_position, 8);
         }
         if (hit_result == 5) {
             pvars->reaction.spin[1] = PER_SEC(DEG(2880));
@@ -305,7 +304,7 @@ int joba_rider_update(Moby *moby)
         }
         pvars->damage_taken = 0;
         pvars->fade.color[0] = 0xd2;
-        gfx_start_color_fade((int)moby, (char *)pvars + 0x50);
+        gfx_start_color_fade((int)moby, &pvars->fade);
         if (moby->behavior != 2) tribesman_alert_group(moby);
         if ((unsigned int)(hit_result - 4) < 2 && g_moby_group_count_l11 >= moby->group &&
             moby_count_group_not_in_state(moby->group, -1) >= 2) {

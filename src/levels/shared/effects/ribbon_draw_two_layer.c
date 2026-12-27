@@ -7,7 +7,7 @@
 
 extern CameraSystem g_camera_l11;
 extern float g_ribbon_u_step __attribute__((sda));
-extern void ref_L11_00397E68_00(char *);
+extern void gfx_init_small_sprite_packet_b_any_2(char *);
 
 /* Draws a fixed-UV ribbon and a scaled scrolling layer along a point chain. */
 void ribbon_draw_two_layer(Vec4 *points, int count, int flags, u32 color0, u32 color1, float width, float scale) {
@@ -21,7 +21,7 @@ void ribbon_draw_two_layer(Vec4 *points, int count, int flags, u32 color0, u32 c
     mainQuad.tex1 = GS_TEX1_SMOOTH;
     mainQuad.clamp = GS_CLAMP_REPEAT;
     mainQuad.colors[0] = mainQuad.colors[1] = mainQuad.colors[2] = mainQuad.colors[3] = color0;
-    ref_L11_00397E68_00((char *)&mainQuad);
+    gfx_init_small_sprite_packet_b_any_2((char *)&mainQuad);
     mainQuad.uv[0][0] = 0.0f; mainQuad.uv[0][1] = 0.0f;
     mainQuad.uv[1][0] = 0.0f; mainQuad.uv[1][1] = 1.0f;
     mainQuad.uv[2][0] = 1.0f; mainQuad.uv[2][1] = 0.0f;
@@ -31,7 +31,7 @@ void ribbon_draw_two_layer(Vec4 *points, int count, int flags, u32 color0, u32 c
     innerQuad.clamp = GS_CLAMP_REPEAT;
     innerQuad.alpha = ((u64)(long)(flags / 3) << 32) | 0x68;
     innerQuad.colors[0] = innerQuad.colors[1] = innerQuad.colors[2] = innerQuad.colors[3] = color1;
-    ref_L11_00397E68_00((char *)&innerQuad);
+    gfx_init_small_sprite_packet_b_any_2((char *)&innerQuad);
     innerQuad.uv[0][0] = 0.0f; innerQuad.uv[0][1] = 0.0f;
     innerQuad.uv[1][0] = 0.0f; innerQuad.uv[1][1] = 1.0f;
     innerQuad.uv[2][0] = g_ribbon_u_step; innerQuad.uv[2][1] = 0.0f;

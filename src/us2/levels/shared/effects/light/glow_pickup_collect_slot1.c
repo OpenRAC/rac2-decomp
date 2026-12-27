@@ -7,11 +7,11 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/text.h"
+#include "game/particles.h"
 
 extern int g_current_map_index;
-extern void slot_add_value_clamped(int, int);
 extern Moby *g_glow_ring_target_moby __attribute__((sda));
-extern void glow_l05_ring_draw_3(char *);
 
 /* Flies the pickup toward the player; on arrival adds 10 to value slot 1 and plays a sound. */
 void glow_pickup_collect_slot1_us2(Moby *object)
@@ -48,5 +48,5 @@ void glow_pickup_collect_slot1_us2(Moby *object)
         }
     }
     object->rot[2] = FastAddRotations(object->rot[2], 0.04f);
-    glow_l05_ring_draw_3(object);
+    glow_ring_draw_3_l05(object);
 }

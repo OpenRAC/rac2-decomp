@@ -57,7 +57,7 @@ void hovering_object_update_motion(Moby *moby)
     math_step_value_toward_target(&vars->height, &vars->height_speed, desired[2], rate[2], base[2], 0.1f);
     moby->rot[0] = vars->roll;
     moby->rot[1] = vars->pitch;
-    *(float *)((u8 *)moby + 0x18) += vars->height;
+    *(float *)&moby->position[2] += vars->height;
     angle = FastAddRotations(vars->angle_1A8, g_hover_phase_rate_a * DEG_PER_SEC(1));
     vars->angle_1A8 = angle;
     moby->rot[0] += g_hover_sway_amp_x * (FastSin(angle) * DEG(1));

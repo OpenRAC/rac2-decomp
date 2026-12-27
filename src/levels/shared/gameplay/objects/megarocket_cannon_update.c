@@ -22,7 +22,8 @@
 #include "game/particles.h"
 #include "game/text.h"
 #include "structs/moby_blocks.h"
-
+#include "game/render.h"
+#include "game/weapons.h"
 
 typedef struct {
     Moby *target;
@@ -43,7 +44,6 @@ typedef struct {
     int unknown34;
 } BlasterVars;
 
-
 extern int g_item_ammo_counts[];
 extern u16 g_subtitle_history[];
 extern int g_current_game_mode_l00 MACRO_ADDR;
@@ -55,15 +55,8 @@ extern WeaponRow g_weapon_table_alt[];
 extern u8 g_megarocket_rumble_waves[];
 
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
-extern void ref_L00_0040F6A0_00(void (*)(Moby *), Moby *);
-extern void charge_draw_glow_sprites(Moby *);
-extern int weapon_get_charge_grade(Moby *);
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern void SpawnOrientedParticleBursts(Moby *, int);
-extern void charge_shot_start_effect(Moby *, Vec4 *, int);
 extern void sequenced_child_spawn(Moby *, Vec4 *);
-extern void light_flash_update(Moby *, Vec4 *);
-
 
 /* Charges and fires the blaster: target acquisition, charge sparks and release. */
 /* Per-frame update for the Megarocket Cannon (moby class 4100, Megarocket Cannon). It picks a target, builds up charge while the button is held, and fires when it is let go. */
@@ -91,7 +84,7 @@ void megarocket_cannon_update(Moby *moby)
         vars->chargeSound = -1;
     }
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON, 1);
     matrix_mul_vec3(&nozzle, &g_megarocket_nozzle_offset, moby->rot_rows);
     FastVecAdd(&nozzle, &nozzle, moby->position);
     if (g_hero.lock_target != 0)
@@ -182,7 +175,7 @@ void megarocket_cannon_update(Moby *moby)
         vars->charge++;
         if (slot->voice.moby != moby || !slot->voice.state)
             vars->chargeSound = PlayMobySound(6, 4, moby);
-        ref_L00_0040F6A0_00(charge_draw_glow_sprites, moby);
+        gfx_register_overlay_draw_callback(charge_draw_glow_sprites, moby);
         level = g_item_ammo_counts[g_hero.items[0].item_id];
         if (level >= 5)
             level = 4;

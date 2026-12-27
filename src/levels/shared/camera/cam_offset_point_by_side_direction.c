@@ -13,6 +13,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
 
 extern f32 ApproachValue(void *value, float target, float step);
 extern void euler_to_matrix(void *, void *);
@@ -42,7 +43,7 @@ extern char g_hero_state_sideways_scale_view[];
 typedef struct {
     unsigned char pad[120];
     int field120;
-} Node;
+} CamOffsetPointNode;
 
 extern Hero g_hero_state_record;
 
@@ -295,7 +296,7 @@ int weapon_spend_ammo(int slot_index, int cost)
 /* Compiled with: -O2 -G0 -ffunction-sections */
 
 /* Returns its argument unchanged. */
-unsigned long math_l00_return_argument_2(unsigned long param_1)
+unsigned long math_return_argument_2_l00(unsigned long param_1)
 {
   return param_1;
 }
@@ -330,12 +331,12 @@ int get_ammo(int slot_index)
     return g_weapon_ammo_counts[slot];
 }
 
-extern s32 hero_l00_set_move_state(int, int);
+extern s32 hero_set_move_state_l00(int, int);
 
 /* Stores a target, a mode and a time on the hero, and starts hero state 98 unless the hero is already in states 98 to 100. */
 void hero_start_target_state(VecQuad *vec, int mode, float time)
 {
-    char *hero_base = (char *)&g_hero_state_record + 0x18A0;
+    char *hero_base = (&g_hero_state_record)->target_pose;
     int hero_state;
 
     *(VecQuad *)hero_base = *vec;
@@ -345,7 +346,7 @@ void hero_start_target_state(VecQuad *vec, int mode, float time)
     *(int *)(hero_base + 0x18B0) = mode;
     *(float *)(hero_base + 0x18AC) = time;
     if ((unsigned)(hero_state - 98) >= 3)
-        hero_l00_set_move_state(HERO_STATE_APPROACH_TARGET_POSE, 2);
+        hero_set_move_state_l00(HERO_STATE_APPROACH_TARGET_POSE, 2);
 }
 
 /* Returns 1 or 2 depending on which of hero states 98 to 100 is running, otherwise 0. */
@@ -548,8 +549,6 @@ void UpdateHeroAttachment(void)
     g_hero_state_platform_view.motion.platform_delta[3] = fast_subtract_rotations(g_hero_state_platform_view.motion.rot[2], old_yaw);
 }
 
-extern int path_push_point_out_of_edges(int, float, char *, char *);
-
 /* Runs a check on the hero and, if it succeeds, sets a hero field to 4. */
 void hero_check_timed_condition(void)
 {
@@ -676,7 +675,7 @@ int hero_is_action_allowed(void)
     value = g_current_game_mode_l00;
     if (value == 2 || value == 6)
         return 0;
-    if ((char *)g_camera_l00.current != 0 && *(short *)((char *)g_camera_l00.current + 0x86) == 5)
+    if ((char *)g_camera_l00.current != 0 && g_camera_l00.current->id == 5)
         return 0;
     if (g_hero.vehicle_mode != HERO_AS_RATCHET || g_hero.state.control_mode == HERO_MODE_DYING ||
         g_hero.health.hp == 0)

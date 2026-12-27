@@ -22,7 +22,7 @@ extern CameraSystem g_camera_l02;
 extern float g_spark_quad_uv_v_table[];
 extern float g_spark_alpha_max[];
 extern int g_spark_base_color __attribute__((sda));
-extern int g_spark_l02_quad_color __attribute__((sda));
+extern int g_spark_quad_color_l02 __attribute__((sda));
 extern int g_spark_inner_effect_param __attribute__((sda));
 extern int g_spark_outer_effect_param __attribute__((sda));
 extern int g_spark_segment_count __attribute__((sda));
@@ -34,23 +34,23 @@ extern float g_spark_outer_radius __attribute__((sda));
 extern float g_spark_inner_normal_length __attribute__((sda));
 extern float g_spark_outer_normal_length __attribute__((sda));
 extern float g_spark_center_drop __attribute__((sda));
-extern float g_spark_l02_size_min __attribute__((sda));
-extern float g_spark_l02_size_max __attribute__((sda));
+extern float g_spark_size_min_l02 __attribute__((sda));
+extern float g_spark_size_max_l02 __attribute__((sda));
 extern float g_spark_quad_uv_table[] SDATA(D_L02_001B1488);
 
 /* Draws two passes of each radial strip and two facing quads at its inner end.
    UVs scroll over time while the complete set rotates. */
-void DrawRadialQuadEffect_pal(Moby *moby) {
+void DrawRadialQuadEffect_pal(Moby *actor) {
     float center[4], inner[4], outer[4], axis[4], ni[4], no[4];
     struct { float v[4][4]; unsigned color[4]; float uv[4][2]; char rest[32]; } quad;
     float temp[4];
-    DrawRadialQuadEffectVars *state=moby->pvars;
+    DrawRadialQuadEffectVars *state=actor->pvars;
     float angle=state->angle;
     float step=(2 * PI) / IntToFloat(g_spark_segment_count);
-    float alpha, size, half_size;
+    float alpha, size, halfSize;
     unsigned color;
     int i, j, kind;
-    qcopy(center, arena_get_camera_point(moby));
+    qcopy(center, arena_get_camera_point(actor));
     center[2]-=g_spark_center_drop;
     for (i = 0; i < g_spark_segment_count; i++) {
         qcopy(inner, center);
@@ -94,13 +94,13 @@ void DrawRadialQuadEffect_pal(Moby *moby) {
         FastVecAdd(temp, outer, no);
         vec_copy(quad.v[3], (temp));
         gfx_init_quad_packet_state(&quad, 0x2B, 1, 0x80);
-        quad.color[0]=quad.color[1]=quad.color[2]=quad.color[3]=g_spark_l02_quad_color;
+        quad.color[0]=quad.color[1]=quad.color[2]=quad.color[3]=g_spark_quad_color_l02;
         draw_world_quad(&quad, 0, 0);
-        size=math_random_float_range(g_spark_l02_size_min, g_spark_l02_size_max);
-        half_size=size*0.5f;
+        size=math_random_float_range(g_spark_size_min_l02, g_spark_size_max_l02);
+        halfSize=size*0.5f;
         kind=math_random_int_range(0x50, 0x60);
         alpha=math_random_angle();
-        gfx_draw_aimed_effect_packet(inner, g_spark_inner_effect_param, half_size, alpha, kind, 0x31, 2);
+        gfx_draw_aimed_effect_packet(inner, g_spark_inner_effect_param, halfSize, alpha, kind, 0x31, 2);
         size*=0.7f;
         kind=math_random_int_range(8, 0x16);
         alpha=math_random_angle();

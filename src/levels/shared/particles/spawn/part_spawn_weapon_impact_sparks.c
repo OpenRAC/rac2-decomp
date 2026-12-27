@@ -7,17 +7,12 @@
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
-extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
-    int has_trail, float size);
-
+#include "game/particles.h"
 
 extern CollisionHit g_collision_hit_l00;
 extern CameraSystem g_camera_l00;
 
 /* The angle of a direction. */
-extern Particle *part_spawn_streak_effect(void *position, void *velocity);
-extern void part_l00_spawn_spark_pairs(Vec4 *position, int count);
 
 /* Throws 20 streaks and 10 sparks in random directions from where a shot hit, and 10 pairs of sparks more for weapon
    43. */
@@ -50,6 +45,6 @@ void part_spawn_weapon_impact_sparks(Moby *owner)
                                   20000.0f);
     }
     if (((WrenchVars *)owner->pvars)->last_sequence == 43) {
-        part_l00_spawn_spark_pairs(&g_collision_hit_l00.point, 10);
+        part_spawn_spark_pairs_l00(&g_collision_hit_l00.point, 10);
     }
 }

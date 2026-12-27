@@ -17,8 +17,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern CheckpointState g_level_l04_state;
-extern CheckpointState g_level_l04_checkpoint;
+extern CheckpointState g_level_state_l04;
+extern CheckpointState g_level_checkpoint_l04;
 
 #include "pvars/barlow_item_vendor.h"
 #include "structs/pad.h"
@@ -35,23 +35,22 @@ extern int g_weapon_wheel_slot_seven_l04[] __attribute__((sda));
 extern RequestQueue g_request_queue_l04;
 
 typedef struct { u8 pad[0x9c]; int x9c; } OtherVars;
-extern void moby_reset_matching_effects_alt(char *);
 extern int subtitle_request_voice_line_us2(int,int);
 extern void value_set_entry_by_index_us2(int,int);
 
 /* Offers the item in slot 0x27 of g_item_slot_to_record for sale: compares the currency with
    its cost, and on purchase plays a cutscene, charges the cost and clears the
    linked object's flags. g_weapon_wheel_slot_seven_l04[1] is set while the cutscene runs. */
-void UpdateBarlowItemVendor_us2(Moby *moby)
+void UpdateBarlowItemVendor_us2(Moby *object)
 {
-    BarlowItemVendorVars *vars = moby->pvars;
+    BarlowItemVendorVars *vars = object->pvars;
     union { VecQuad q; float f[4]; } target, rotation, difference;
     float smoothing;
     float blend = 0.3f;
     int facing;
-    moby_reset_matching_effects_alt(moby);
+    moby_reset_matching_effects_alt(object);
 
-    switch ((u8)(s8)moby->state) {
+    switch ((u8)(s8)object->state) {
     case 0: {
         Moby *child;
         if (g_level_frame_count_l04 < 2) return;
@@ -63,8 +62,8 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
             other->state = 2;
             ((OtherVars *)other->pvars)->x9c = 0;
             save = g_current_map_index<<10;
-            g_level_l04_state.mobys.gone[other->uid] = 0;
-            g_level_l04_checkpoint.mobys.gone[other->uid] = 0;
+            g_level_state_l04.mobys.gone[other->uid] = 0;
+            g_level_checkpoint_l04.mobys.gone[other->uid] = 0;
             index = (u16)other->uid;
             {
                 u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];
@@ -74,27 +73,27 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
                 *entry = value;
             }
             if (vars->moby_to_delete != -1) DeleteMoby(&g_moby_pool_start_l04[0][vars->moby_to_delete]);
-            DeleteMoby(moby);
+            DeleteMoby(object);
             return;
         }
         if (g_scene_played_bits[0x38 / sizeof(u32)] & 0x8000000) {
-            if (((u8 *)moby)[0x43] != 1) anim_start_blended(moby,1,0,10);
-            moby_set_state(moby,2,-1);
+            if (((u8 *)object)[0x43] != 1) anim_start_blended(object,1,0,10);
+            moby_set_state(object,2,-1);
         }
-        moby_reset_vars_defaults(moby);
+        moby_reset_vars_defaults(object);
         vars->child = CreateMoby(0xd99);
         child = vars->child;
         if (child) {
-            (((char *)vars->child))[0x30] = (s8)moby->update_dist;
-            vars->child->draw_dist = moby->draw_dist;
+            (((char *)vars->child))[0x30] = (s8)object->update_dist;
+            vars->child->draw_dist = object->draw_dist;
             (((char *)vars->child))[0x31] = 1;
             refresh_moby_spatial_bounds(vars->child);
             moby_copy_hero_light(vars->child);
         }
-        moby_set_state(moby,1,-1);
+        moby_set_state(object,1,-1);
         if (g_scene_played_bits[0x38 / sizeof(u32)] & 0x8000000) {
-            if (((u8 *)moby)[0x43] != 1) anim_start_blended(moby,1,0,10);
-            moby_set_state(moby,4,-1);
+            if (((u8 *)object)[0x43] != 1) anim_start_blended(object,1,0,10);
+            moby_set_state(object,4,-1);
             if (vars->moby_to_delete != -1)
                 DeleteMoby(&g_moby_pool_start_l04[0][vars->moby_to_delete]);
         }
@@ -102,58 +101,58 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
     }
     case 1: {
         Moby *other = &g_moby_pool_start_l04[0][vars->moby_to_delete];
-        if (hero_is_reachable_for_count(moby,10,4.0f) &&
+        if (hero_is_reachable_for_count(object,10,4.0f) &&
             (!other || (u8)(char)other->state == 254 || (u8)(char)other->state == 253)) {
             g_level_event_flag = 1;
-            moby->anim_speed = 1.0f;
-            level_apply_index_for_key((int)moby);
+            object->anim_speed = 1.0f;
+            level_apply_index_for_key((int)object);
             req_push_queue(&g_request_queue_l04,59);
             req_launch_queued(&g_request_queue_l04);
-            moby_set_state(moby,2,-1);
+            moby_set_state(object,2,-1);
         }
         break;
     }
     case 2:
         g_weapon_wheel_slot_seven_l04[1] = 1;
         if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
-            moby->in_view = 0;
-            moby->flags |= 1;
+            object->in_view = 0;
+            object->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
             target.f[0] = 338.0f;
             target.f[1] = 366.81f;
             target.f[2] = 63.0f;
-            qcopy(&rotation, moby->rot);
+            qcopy(&rotation, object->rot);
             rotation.f[2] = FastAddRotations(rotation.f[2],DEG(180));
             hero_reset_position_and_direction(&target,&rotation,0,1);
             g_weapon_wheel_slot_seven_l04[1] = 0;
-            moby->in_view = 1;
-            moby->flags &= 0xfffe;
-            if (((u8 *)moby)[0x43] != 1) anim_start_blended(moby,1,0,10);
-            if (g_player_bolts[0] < (&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price) moby_set_state(moby,3,-1);
-            else moby_set_state(moby,4,-1);
+            object->in_view = 1;
+            object->flags &= 0xfffe;
+            if (((u8 *)object)[0x43] != 1) anim_start_blended(object,1,0,10);
+            if (g_player_bolts[0] < (&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price) moby_set_state(object,3,-1);
+            else moby_set_state(object,4,-1);
         }
         break;
     case 3:
-        if ((&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price < g_player_bolts[0]) moby_set_state(moby,4,-1);
-        else if (hero_is_reachable_for_count(moby,10,2.5f)) {
+        if ((&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price < g_player_bolts[0]) moby_set_state(object,4,-1);
+        else if (hero_is_reachable_for_count(object,10,2.5f)) {
             module_call_table_handler(180);
             text_print_localized_formatted(0x12F2,(&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price,-1);
-            level_apply_index_for_key((int)moby);
+            level_apply_index_for_key((int)object);
         }
         break;
     case 4:
         if (g_player_bolts[0] < (&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price) {
             module_call_table_handler(180);
-            moby_set_state(moby,3,-1);
-        } else if (hero_is_reachable_for_count(moby,10,2.5f) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
+            moby_set_state(object,3,-1);
+        } else if (hero_is_reachable_for_count(object,10,2.5f) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
             module_call_table_handler(180);
             text_print_localized_formatted(0x12F1,(&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price,-1);
-            level_apply_index_for_key((int)moby);
+            level_apply_index_for_key((int)object);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(&g_request_queue_l04,60);
                 req_launch_queued(&g_request_queue_l04);
-                moby_set_state(moby,5,-1);
+                moby_set_state(object,5,-1);
             }
         }
         break;
@@ -163,20 +162,20 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
         int save;
         g_weapon_wheel_slot_seven_l04[1] = 1;
         if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
-            moby->in_view = 0;
-            moby->flags |= 1;
+            object->in_view = 0;
+            object->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
             target.f[0] = 338.0f;
             target.f[1] = 366.81f;
             target.f[2] = 63.0f;
-            qcopy(&rotation, moby->rot);
+            qcopy(&rotation, object->rot);
             rotation.f[2] = FastAddRotations(rotation.f[2],-DEG(90));
             hero_reset_position_and_direction(&target,&rotation,0,1);
             g_weapon_wheel_slot_seven_l04[1] = 0;
-            moby->in_view = 1;
-            moby->flags &= 0xfffe;
-            if (((u8 *)moby)[0x21] != 255) moby_set_byte_on_group(((u8 *)moby)[0x21],1);
+            object->in_view = 1;
+            object->flags &= 0xfffe;
+            if (((u8 *)object)[0x21] != 255) moby_set_byte_on_group(((u8 *)object)[0x21],1);
             if (!g_skill_point_zone_flag) {
                 g_player_bolts[0] = g_player_bolts[0] - (&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price;
                 module_call_table_handler(180);
@@ -189,8 +188,8 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
             other->state = 2;
             ((OtherVars *)other->pvars)->x9c = 0;
             save = g_current_map_index<<10;
-            g_level_l04_state.mobys.gone[other->uid] = 0;
-            g_level_l04_checkpoint.mobys.gone[other->uid] = 0;
+            g_level_state_l04.mobys.gone[other->uid] = 0;
+            g_level_checkpoint_l04.mobys.gone[other->uid] = 0;
             index = (u16)other->uid;
             {
                 u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];
@@ -201,7 +200,7 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
             }
             subtitle_request_voice_line_us2(0x9dc,0x33);
             MemcardSave(0,-1);
-            DeleteMoby(moby);
+            DeleteMoby(object);
             return;
         }
         break;
@@ -209,15 +208,15 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
     }
     smoothing = 0.02f;
     facing = 0;
-    if ((u8)(s8)moby->state >= 2) {
-        moby->rot[0] = 0.0f;
-        if (((u8 *)moby)[0x43] == 1) {
+    if ((u8)(s8)object->state >= 2) {
+        object->rot[0] = 0.0f;
+        if (((u8 *)object)[0x43] == 1) {
             float distance, angle;
             facing = 1;
-            distance = vec_distance_xy(moby->position,g_hero.motion.pos);
+            distance = vec_distance_xy(object->position,g_hero.motion.pos);
             if (distance < 8.0f) {
-                angle = fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1]);
-                if (FastDiffRots(moby->rot[2],angle) < DEG(90)) {
+                angle = fast_arc_tan(g_hero.motion.body_center[0]-object->position[0],g_hero.motion.body_center[1]-object->position[1]);
+                if (FastDiffRots(object->rot[2],angle) < DEG(90)) {
                     if (FastVecLength(g_hero.motion.displacement) > 0.01f) vars->timer_114 = 120;
                     else fast_dec_word_timer(&vars->timer_114);
                 } else goto stopTracking;
@@ -231,9 +230,9 @@ stopTracking:
             if (fast_dec_word_timer(&vars->timer_118)) {
                 float turn = DEG(1);
                 vars->timer_118 = FloatToInt(math_random_float_range(180.0f,300.0f));
-                angle = FastAddRotations(moby->rot[2],math_random_float_range(-90.0f,90.0f)*turn);
+                angle = FastAddRotations(object->rot[2],math_random_float_range(-90.0f,90.0f)*turn);
                 vec_build_spherical_offset(vars->look_target,6.0f,angle,math_random_float_range(0.0f,30.0f)*turn);
-                FastVecAdd(vars->look_target,vars->look_target,moby->position);
+                FastVecAdd(vars->look_target,vars->look_target,object->position);
             }
             if (vars->timer_114 != 0) {
                 qcopy(&target, g_hero.motion.body_center);
@@ -241,15 +240,15 @@ stopTracking:
             } else qcopy(&target, vars->look_target);
         }
     } else {
-        moby->anim_speed = 0.0f;
-        moby->rot[0] = -DEG(5);
+        object->anim_speed = 0.0f;
+        object->rot[0] = -DEG(5);
     }
     if (facing) {
         float yaw, pitch;
-        qcopy(&rotation, moby->position);
+        qcopy(&rotation, object->position);
         rotation.f[2] += 2.0f;
         FastVecSub(&difference,&target,&rotation);
-        yaw = fast_subtract_rotations(fast_arc_tan(difference.f[0],difference.f[1]),moby->rot[2]);
+        yaw = fast_subtract_rotations(fast_arc_tan(difference.f[0],difference.f[1]),object->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(&difference),difference.f[2]);
         if (yaw > DEG(90)) yaw = DEG(90);
         else if (yaw < -DEG(90)) yaw = -DEG(90);
@@ -260,7 +259,7 @@ stopTracking:
         vars->head_turn.goal[2] = yaw*0.4f;
     }
     if (g_cheats) vars->talk_distance = 2.75f;
-    joint_turn_update(moby,vars,0,smoothing,blend);
-    joint_turn_update(moby,&vars->head_turn,1,smoothing,blend);
-    if ((int)vars->child) moby_copy_joint_transform_to_object(moby,vars->child,2,0);
+    joint_turn_update(object,vars,0,smoothing,blend);
+    joint_turn_update(object,&vars->head_turn,1,smoothing,blend);
+    if ((int)vars->child) moby_copy_joint_transform_to_object(object,vars->child,2,0);
 }

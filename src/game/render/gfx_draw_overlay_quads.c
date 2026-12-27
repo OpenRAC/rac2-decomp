@@ -6,6 +6,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/movie.h"
 #include "globals/scene_played_bits.h"
 #include "globals/scene_playback_state.h"
 
@@ -66,8 +67,6 @@ extern int g_scene_sequence_end_state;
 
 extern ScenePlayedBits g_scene_played_bits;
 extern char g_scene_music_state[];
-extern int PlayBonusReelWithGameLoop(int);
-extern int mpeg_play_movie_by_id(int);
 
 /* Acts on the state the program names: raises the flag bits that belong to
    that state in the resident state block, then has the two state machines

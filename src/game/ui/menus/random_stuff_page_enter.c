@@ -8,7 +8,6 @@
 #include "game/gameplay.h"
 #include "globals/eight_entry_flag_targets.h"
 
-
 extern UiState *g_ui;
 
 extern volatile unsigned char g_extras_unlocked_flag;
@@ -32,10 +31,6 @@ extern int g_extras_entry0_enabled __attribute__((sda));
 extern int g_scroll_list_repeat_timer __attribute__((sda));
 
 extern int g_scroll_list_index_copy[];
-
-extern int resident_tab_screen_update_alt(int);
-
-extern int resident_tab_screen_update(int);
 
 /* Turns on a few menu setting flags when the panel exists and the matching options are set. */
 int random_stuff_page_enter(void)
@@ -99,7 +94,7 @@ int help_page_update(void)
     if (flags & 0x900) {
         result = 1;
     } else {
-        resident_tab_screen_update(flags);
+        ui_update_tab_screen(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui != 0) {
             char *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
             message.key = *(unsigned short *)(data + 8);
@@ -123,7 +118,7 @@ int special_page_update(void)
     if (flags & 0x900)
         result = 1;
     else {
-        resident_tab_screen_update_alt(flags);
+        ui_update_tab_screen_2(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui != 0) {
             char *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
             message.key = *(unsigned short *)(data + 8);

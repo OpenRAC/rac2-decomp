@@ -12,13 +12,14 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "game/animation.h"
 
-extern int ref_L00_002A3B80_00;
+extern int g_slow_frame_state;
 
 /* Returns a stored level setting value. */
 int level_get_setting_value(void)
 {
-    return ref_L00_002A3B80_00;
+    return g_slow_frame_state;
 }
 
 typedef union {
@@ -42,8 +43,6 @@ extern CollisionHit g_collision_hit_l00;
 extern VecQuad g_spherical_world_center_l00[] __attribute__((sda));
 extern char g_hero_placement[];
 extern HeroEase g_hero_joint_eases[];
-
-extern void anim_start_object_at_frame(int, int);
 
 /* Sets up the hero at level start: clears its state, finds the hero object and resets its aim, health and timers. */
 void InitializeHero(void)
@@ -74,7 +73,7 @@ void InitializeHero(void)
             g_hero.own_moby = ((Moby *)g_hero.moby);
             g_hero.motion.rot[2] = ((Moby *)g_hero.moby)->rot[2];
             qcopy(g_hero.motion.pos, &((Moby *)g_hero.moby)->position);
-            hero_l00_update_ground_contact();
+            hero_update_ground_contact_l00();
             update_hero_moby();
             anim_start_object_at_frame(0, 0);
             qcopy(&((Placement *)g_hero_placement)->pos, g_hero.motion.pos);
@@ -83,7 +82,7 @@ void InitializeHero(void)
         }
     }
     if (g_current_map_index_word[0] == LEVEL_OOZLA || g_current_map_index_word[0] == LEVEL_TABORA)
-        (*(unsigned char *)((char *)((Moby *)g_hero.moby) + 0x7E)) |= 1;
+        (((Moby *)g_hero.moby)->unk_7E) |= 1;
     ((Moby *)g_hero.moby)->lod_dist = 0xFF;
     if (g_menu_choice_table[0] == 0)
         g_menu_choice_table[0] = 30;
@@ -135,7 +134,7 @@ void hero_reset_to_idle(void)
     g_hero.state.current = HERO_STATE_IDLE;
     g_hero.anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
-    hero_l00_set_move_state(HERO_STATE_IDLE, 1);
+    hero_set_move_state_l00(HERO_STATE_IDLE, 1);
     trail_reset_slots();
 }
 

@@ -23,19 +23,19 @@ extern void SweepAndDrawRibbonRing(char *);
 /* Moves a fragment until impact and runs its fading shock-wave effect. */
 void fragment_shockwave_update_pal(Moby *self) {
     VecQuad previous;
-    FragmentShockwaveVars *vars = self->pvars;
+    FragmentShockwaveVars *st = self->pvars;
 
     switch (self->state) {
     case 0: {
         char *old = (char *)&previous;
         char *position = self->position;
         qcopy(old,position);
-        FastVecAdd(position, position, vars);
-        vars->velocity[2] -= vars->speed;
+        FastVecAdd(position, position, st);
+        st->velocity[2] -= st->speed;
         part_spawn_spinning_fragment_pal(self);
         if (CollLine(old, position, 0, (s32)self->parent, 0)) {
             qcopy(position ,(char *)g_collision_hit_l16.point.i);
-            if (vars->kind) moby_set_state(self, 2, -1);
+            if (st->kind) moby_set_state(self, 2, -1);
             else moby_set_state(self, 1, -1);
         }
         break;
@@ -53,18 +53,18 @@ void fragment_shockwave_update_pal(Moby *self) {
             self->collision = 0;
             self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             self->position[2] += 0.5f;
-            vars->alpha = 1.0f;
+            st->alpha = 1.0f;
         }
-        vars->scroll += PAL_SPEED(PER_SEC(4));
-        if (vars->scroll > 1.0f) vars->scroll -= 1.0f;
-        { f32 radius = vars->radius;
+        st->scroll += PAL_SPEED(PER_SEC(4));
+        if (st->scroll > 1.0f) st->scroll -= 1.0f;
+        { f32 radius = st->radius;
           f32 growth = g_shockwave_growth_rate * PAL_SPEED(PER_SEC(1));
           f32 limit = g_shockwave_radius_limit;
           radius += growth;
-          vars->radius = radius;
-        if (radius >= limit) ApproachValue(&vars->alpha, 0.0f, PAL_SPEED(PER_SEC(4)));
+          st->radius = radius;
+        if (radius >= limit) ApproachValue(&st->alpha, 0.0f, PAL_SPEED(PER_SEC(4)));
         }
-        if (vars->alpha <= 0.0f) DeleteMoby(self);
+        if (st->alpha <= 0.0f) DeleteMoby(self);
         else gfx_add_draw_callback_first(SweepAndDrawRibbonRing, self);
         break;
     }

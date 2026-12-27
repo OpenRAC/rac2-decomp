@@ -8,7 +8,7 @@
 #include "vector_math.h"
 #include "game/ui.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 
 extern void gfx_draw_sparkle_trail_to_hero(void *);
 extern float g_collectible_angle_offset __attribute__((sda));
@@ -52,7 +52,7 @@ void collectible_update_todano(Moby *object) {
     ((TodanoRotation *)object)->rz = g_todano_spin_degrees * DEG(1);
     moby_bob(object, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * DEG_PER_SEC(1), 0.0f);
     flag_index = (u16)object->uid;
-    if (g_level_l12_checkpoint.mobys.gone[(s16)flag_index]) goto kill;
+    if (g_level_checkpoint_l12.mobys.gone[(s16)flag_index]) goto kill;
     counter_bits = (u8)g_moby_nibble_table[((s16)flag_index >> 1) + (g_current_map_index << 10)];
     if (flag_index & 1) {
         if ((counter_bits >> 4) & 7) goto kill;

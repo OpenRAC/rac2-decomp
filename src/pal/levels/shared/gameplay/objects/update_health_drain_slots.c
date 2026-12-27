@@ -13,10 +13,10 @@ extern TargetInfo *moby_get_target_info(struct Moby *moby);
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "game/render.h"
 extern HealthDrainSlots g_health_l00_drain_slots[30];
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern void part_copy_color_to_linked_record(void *);
-extern void ref_L00_003F87B0_00(void (*)(char *), char *);
 extern void SpawnHealthDrainSparks_pal(char *);
 
 /* Per frame, for each occupied slot: advances the pulse phase, drains the attached moby's health
@@ -39,15 +39,15 @@ void UpdateHealthDrainSlots_pal(Moby *object)
 
             record->phase = FastAddRotations(record->phase, PAL_SPEED(PER_SEC(DEG(720))));
             remove = 0;
-            if (*(signed char *)(record->object + 0x20) < 0)
+            if (*(signed char *)((char *)record->object + 0x20) < 0)
                 remove = 1;
-            if (*(int *)(record->object + 0x98) == 0)
+            if (record->object->collision == 0)
                 remove = 1;
             health = moby_get_target_info(record->object);
-            if ((float *)health != 0) {
+            if (health != 0) {
                 health->health -= record->damage;
                 if (health->health <= 0.0f) {
-                    FastVecScale(&direction, record->object + 0xC0, -1.0f);
+                    FastVecScale(&direction, record->object->rot_rows[0], -1.0f);
                     vec_scale_to_length(&impact, &impact, 0.002f);
                     *(int *)&object->parent = record->owner;
                     make_hit_descriptor(&impact, object, 0x810000, 0.001f, &direction);
@@ -56,7 +56,7 @@ void UpdateHealthDrainSlots_pal(Moby *object)
                     impact.has_push = 1;
                     impact.kind = 5;
                     impact.strength = 1;
-                    impact.source_class = *(unsigned short *)(record->object + 0xAA);
+                    impact.source_class = record->object->oclass;
                     QueueMobyImpact(record->object, &impact);
                     remove = 1;
                 }
@@ -78,5 +78,5 @@ void UpdateHealthDrainSlots_pal(Moby *object)
             }
         }
     }
-    ref_L00_003F87B0_00(SpawnHealthDrainSparks_pal, object);
+    gfx_register_overlay_draw_callback(SpawnHealthDrainSparks_pal, object);
 }

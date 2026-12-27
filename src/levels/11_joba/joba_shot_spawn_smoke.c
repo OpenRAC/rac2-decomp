@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 extern float g_shot_smoke_size SDATA(D_L11_001B1FC8);
 extern float g_shot_smoke_random_scale SDATA(D_L11_001B1FCC);
 extern int g_shot_smoke_sprite_a SDATA(D_L11_001B1FBC);
 extern int g_shot_smoke_sprite_b SDATA(D_L11_001B1FC0);
-extern void part_draw_billboard_sprite(void *, int, float, int, float, int, int);
 
 /* Draws two puffs of smoke at the object, a bigger one and a smaller one with random sizes. */
 void joba_shot_spawn_smoke(Moby *object)

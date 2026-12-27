@@ -28,8 +28,8 @@
 #include "structs/menu.h"
 #include "globals/view_params.h"
 #include "structs/collision.h"
+#include "game/camera.h"
 #include "globals/screen_width.h"
-
 
 typedef struct {
     int a;
@@ -63,22 +63,14 @@ extern u8 g_pause_camera_copy_vec[16] __attribute__((sda));
 extern u8 g_pause_camera_state[];
 extern CameraSystem g_camera;
 
-extern void menu_draw_level_select_list(void);
-extern int RebuildLevelSelectAvailability(int);
 extern void menu_ring_list_step_forward(void *);
-extern void cam_reset_active_position(void);
 extern int sceGsSyncV(int);
-extern void map_reset_cache_and_reload(void);
-extern void hud_unlink_bank_group(int);
-extern void LoadStashedHudBanks(int);
-extern void gfx_copy_image_to_gs_blocks(int, int, int);
-extern void menu_upload_pause_background_to_gs(void);
 
 void menu_enter_pause_state_pal(void)
 {
     int queued = 0;
-    int s, j, k, n, vram_base, vram_next;
-    int *buf_ptr;
+    int s, j, k, n, gs_base, gs_after_background;
+    int *buffer_ptr;
     void (*upd)(void);
 
     (s32)g_collision_hit.flags |= 0x80000000;
@@ -155,11 +147,11 @@ void menu_enter_pause_state_pal(void)
     }
 
     {
-        u8 *cam_ptr = g_pause_camera_state;
-        FastVecScale(cam_ptr, g_pause_camera_scale_vec, 1.0f);
-        qcopy(cam_ptr - 0x10, g_pause_camera_copy_vec);
-        cam_ptr += 0x20;
-        qzero_nc(cam_ptr);
+        u8 *camera = g_pause_camera_state;
+        FastVecScale(camera, g_pause_camera_scale_vec, 1.0f);
+        qcopy(camera - 0x10, g_pause_camera_copy_vec);
+        camera += 0x20;
+        qzero_nc(camera);
     }
     qzero_nc(g_pause_camera_state + 0x10);
     qcopy((unsigned char *)g_menu_system.saved_camera_pos.i, g_camera.pos);
@@ -184,36 +176,36 @@ void menu_enter_pause_state_pal(void)
     D_001B1598_sda = g_play_frame_count[0] + 1;
 
     if (queued) {
-        int buf_a, buf_b, buf_c, buf_d;
-        buf_a = g_level_memory.draw_lists[0] + 0x30000;
-        buf_b = g_level_memory.draw_lists[1] + 0x30000;
-        buf_c = buf_a + 0x3C000;
-        buf_d = buf_b + 0xE0000;
-        g_menu_system.free_memory = buf_c + 0x11800;
+        int area_a, area_b, area_c, area_d;
+        area_a = g_level_memory.draw_lists[0] + 0x30000;
+        area_b = g_level_memory.draw_lists[1] + 0x30000;
+        area_c = area_a + 0x3C000;
+        area_d = area_b + 0xE0000;
+        g_menu_system.free_memory = area_c + 0x11800;
         g_packet_buffer_size[0] = 0x30000;
-        g_menu_system.memory = buf_a;
-        g_menu_system.background = buf_b;
-        g_menu_system.help_text_buffer = buf_c;
-        g_menu_system.picture_buffer = buf_d;
-        g_menu_system.free_memory_2 = buf_d;
+        g_menu_system.memory = area_a;
+        g_menu_system.background = area_b;
+        g_menu_system.help_text_buffer = area_c;
+        g_menu_system.picture_buffer = area_d;
+        g_menu_system.free_memory_2 = area_d;
         menu_stream_chunk_table_init(0);
     } else {
-        int buf_a, buf_b, buf_c, buf_d, buf_e, buf_f;
-        buf_a = g_level_memory.draw_lists[0] + 0x60000;
-        buf_b = g_level_memory.draw_lists[1] + 0x60000;
-        buf_b = buf_b + 0xC000;
-        buf_a = buf_a + 0xC000;
-        buf_c = buf_a + 0x30000;
-        buf_d = buf_b + 0xE0000;
-        buf_e = buf_c + 0xC1000;
-        buf_f = buf_d + 0x60800;
-        g_menu_system.free_memory = buf_e;
+        int area_a, area_b, area_c, area_d, area_e, area_f;
+        area_a = g_level_memory.draw_lists[0] + 0x60000;
+        area_b = g_level_memory.draw_lists[1] + 0x60000;
+        area_b = area_b + 0xC000;
+        area_a = area_a + 0xC000;
+        area_c = area_a + 0x30000;
+        area_d = area_b + 0xE0000;
+        area_e = area_c + 0xC1000;
+        area_f = area_d + 0x60800;
+        g_menu_system.free_memory = area_e;
         g_packet_buffer_size[0] = 0x60000;
-        g_menu_system.memory = buf_a;
-        g_menu_system.background = buf_b;
-        g_menu_system.help_text_buffer = buf_c;
-        g_menu_system.picture_buffer = buf_d;
-        g_menu_system.free_memory_2 = buf_f;
+        g_menu_system.memory = area_a;
+        g_menu_system.background = area_b;
+        g_menu_system.help_text_buffer = area_c;
+        g_menu_system.picture_buffer = area_d;
+        g_menu_system.free_memory_2 = area_f;
         menu_stream_chunk_table_init(1);
     }
     g_packet_buffer_offset = 0x2000;
@@ -232,26 +224,26 @@ void menu_enter_pause_state_pal(void)
     } else {
         menu_upload_pause_background_to_gs();
     }
-    vram_base = g_vram_frame_base[0];
-    g_menu_system.saved_texture_start = vram_base;
+    gs_base = g_vram_frame_base[0];
+    g_menu_system.saved_texture_start = gs_base;
     if (queued) {
-        g_map_overlay_state.image_vram = vram_base;
-        vram_next = vram_base + 0x40000;
-        g_map_overlay_state.clut_vram = vram_next;
-        g_vram_frame_base[0] = vram_next + 0x400;
+        g_map_overlay_state.image_vram = gs_base;
+        gs_after_background = gs_base + 0x40000;
+        g_map_overlay_state.clut_vram = gs_after_background;
+        g_vram_frame_base[0] = gs_after_background + 0x400;
         for (j = 0; j < 4; j++) {
-            int buf_addr = g_vram_frame_base[0];
-            g_map_overlay_state.bufs[j] = buf_addr;
-            g_vram_frame_base[0] = buf_addr + 0x4000;
+            int buffer_addr = g_vram_frame_base[0];
+            g_map_overlay_state.bufs[j] = buffer_addr;
+            g_vram_frame_base[0] = buffer_addr + 0x4000;
         }
     } else {
-        int z;
+        int buffer_index;
         g_map_overlay_state.image_vram = 0;
         g_map_overlay_state.clut_vram = 0;
-        buf_ptr = &g_map_overlay_state.bufs[3];
-        for (z = 0; z < 4; z++) {
-            *buf_ptr = 0;
-            buf_ptr--;
+        buffer_ptr = &g_map_overlay_state.bufs[3];
+        for (buffer_index = 0; buffer_index < 4; buffer_index++) {
+            *buffer_ptr = 0;
+            buffer_ptr--;
         }
     }
     select_moby_context(1);

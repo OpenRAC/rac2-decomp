@@ -12,7 +12,7 @@ extern s32 g_current_map_index MACRO_ADDR;
 extern void moby_sync_level_setting(void *);
 
 /* Fades the colour of a decorative object back and forth between two colours with a sine wave, and sets its light level. */
-void color_l12_fade_update_pal(Moby *moby)
+void color_fade_update_l12_pal(Moby *moby)
 {
     ColorFadeSyncVars *vars = moby->pvars;
     switch (moby->state) {

@@ -17,6 +17,8 @@
 #include "game/audio.h"
 #include "game/animation.h"
 #include "structs/camera.h"
+#include "game/particles.h"
+#include "game/vehicles.h"
 
 /* The hover-vehicle update of update_nearest_target.c, alone in a unit for its profile
    (config/cflags.txt): -G8 for its $gp scalars, -ffast-math for retail's float folding,
@@ -173,16 +175,11 @@ typedef struct {
 } EffectSlot;
 extern CollisionHit g_collision_hit_l08;
 extern CameraSystem g_camera_l08;
-extern float g_hud_l08_bar_threshold[] __attribute__((sda));
-extern void ref_L08_0041EBF8_00(void);
+extern float g_hud_bar_threshold_l08[] __attribute__((sda));
+extern void DrawLevelStatusHud_any(void);
 extern void moby_mark_in_range(void *);
-extern void vehicle_read_controls(float *, float *, float *, float *, float *);
-extern void part_spawn_ring(void *, void *, s32, float, float, float, float, float, float);
 extern int coll_process_hit(void *, float, s32, void *, void *);
-extern void vehicle_end_ride(void *);
 extern void *part_spawn_attached_effect(void *, void *);
-extern s32 part_fill_effect_record(void *, s32, s32, void *, float, float);
-extern int snd_fade_looping_by_distance(void *, void *, s32, s32, float);
 #define HIT D_L08_001BFF40
 /* An effect record (0x70 bytes) still owned by this moby and active. */
 #define EFFECT(i) ((EffectSlot *)(g_sound_state + (i) * 0x70))
@@ -293,9 +290,9 @@ void mining_vehicle_update(Moby *moby)
             if ((g_pad_state.pressed & PAD_TRIANGLE) && ready) {
                 p->f190 = 0;
                 fresh = 1;
-                level_set_game_state_pair(0, ref_L08_0041EBF8_00, 1);
+                ui_set_hook(0, DrawLevelStatusHud_any, 1);
                 script_queue_keyed_request(p->f194, p->f19c);
-                hero_l08_set_move_state(HERO_STATE_RIDE, 0);
+                hero_set_move_state_l08(HERO_STATE_RIDE, 0);
                 set_hero_animation(g_mining_vehicle_hero_animation, 0, 15.0f);
                 qcopy(g_hero.motion.rot, moby->rot);
                 qcopy(g_hero.motion.pos, moby->position);
@@ -555,7 +552,7 @@ void mining_vehicle_update(Moby *moby)
                         p->fx1b4 = -1;
                     }
                 }
-                if (p->f68 < g_hud_l08_bar_threshold[0]) {
+                if (p->f68 < g_hud_bar_threshold_l08[0]) {
                     part_spawn_ring(moby, HIT.point.f, g_mining_hit_ring_param_a,
                         g_mining_vehicle_dust_param_a, g_mining_vehicle_dust_param_b, g_mining_vehicle_dust_param_c,
                         g_mining_vehicle_dust_param_c, g_mining_hit_vec_y, g_mining_hit_vec_z);
@@ -645,7 +642,7 @@ void mining_vehicle_update(Moby *moby)
         if (g_current_map_index == LEVEL_TABORA || g_current_map_index == LEVEL_GRELBIN) {
             switch (p->mode8a) {
             case 0:
-                if (p->f68 < g_hud_l08_bar_threshold[0]) {
+                if (p->f68 < g_hud_bar_threshold_l08[0]) {
                     p->mode8a = 1;
                     p->timer88 = 0;
                 }
@@ -654,18 +651,18 @@ void mining_vehicle_update(Moby *moby)
                 p->timer88++;
                 if (p->timer88 > g_mining_vehicle_timer_max)
                     p->timer88 = g_mining_vehicle_timer_max;
-                if (p->f68 > g_hud_l08_bar_threshold[0])
+                if (p->f68 > g_hud_bar_threshold_l08[0])
                     p->mode8a = 3;
                 else if (p->timer88 >= g_mining_vehicle_timer_max)
                     p->mode8a = 2;
                 break;
             case 2:
-                if (p->f68 > g_hud_l08_bar_threshold[0])
+                if (p->f68 > g_hud_bar_threshold_l08[0])
                     p->mode8a = 3;
                 break;
             case 3:
                 FastDecTimer(&p->timer88);
-                if (p->f68 < g_hud_l08_bar_threshold[0])
+                if (p->f68 < g_hud_bar_threshold_l08[0])
                     p->mode8a = 1;
                 else if (p->timer88 == 0)
                     p->mode8a = 0;

@@ -50,8 +50,8 @@ typedef struct {
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float,
                           float, int, float, int, int, int, int, int);
 extern void projectile_damage_nearby_on_hit_pal(void *, void *, void *, int);
-extern ProjectileCollision ref_L00_003A98E8_0;
-extern int ref_L00_003A98E8_1 MACRO_ADDR;
+extern ProjectileCollision g_collision_hit;
+extern int g_spherical_world MACRO_ADDR;
 
 /* Spawns a projectile moby at `position' and fills in its variables, then tests the first frame
  * of its flight. A hit on anything but moby classes 0xC87 and 0xECC finishes the projectile on the
@@ -106,11 +106,11 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
         vec_copy(near, g_hero.moby->position);
         near[2] = *(float *)((char *)position + 8);
         if (CollLine(near, position, 0, g_hero.moby, 0)) {
-            hit = ref_L00_003A98E8_0.moby;
+            hit = g_collision_hit.moby;
             if (hit == 0
                 || (hit->oclass != MOBY_CLASS_DECAYING_ENEMY && hit->oclass != 0xECC)) {
-                qcopy(moby->position, &ref_L00_003A98E8_0.point);
-                reflect_vector(step, from, &ref_L00_003A98E8_0.normal);
+                qcopy(moby->position, &g_collision_hit.point);
+                reflect_vector(step, from, &g_collision_hit.normal);
                 vec_scale_to_length(step, step, PAL_SPEED(PER_SEC(2)));
                 SpawnExplosionEffects_pal(moby, step, 0, 0, 0, 10, 3, 9, 6, 3, 9, 0, -1, 15, 1, 1, -1, 0,
                               0x810001);
@@ -121,7 +121,7 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
         }
 
         vars->effect = part_alloc_effect_slot(moby, 0, 1, 1, 1);
-        if (ref_L00_003A98E8_1) {
+        if (g_spherical_world) {
             gravity_get_up_direction(moby->position, forward, 1);
             along = FastVecDot(forward, vars);
             FastVecScale(projected, forward, along);

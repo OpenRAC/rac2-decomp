@@ -19,7 +19,7 @@ typedef struct {
     u32 color[4];      /* 0x40 */
     f32 uv[4][2];      /* 0x50 */
     u64 reg[4];        /* 0x70 */
-} Packet;
+} GfxBarrierFieldPacket;
 
 typedef struct {
     s32 transform;     /* 0x00: index into g_cuboids_l12[0] */
@@ -30,11 +30,11 @@ typedef struct {
     s32 hit;           /* 0x4C */
     u8 pad50[0x54 - 0x50];
     s32 target;        /* 0x54 */
-} Vars;
+} GfxBarrierFieldVars;
 
 extern Transform *g_cuboids_l12[] __attribute__((sda));
 extern u32 g_barrier_quad_color __attribute__((sda));
-extern f32 g_barrier_l12_uv_table[4][2] MACRO_ADDR;
+extern f32 g_barrier_uv_table_l12[4][2] MACRO_ADDR;
 extern f32 g_barrier_l12_uv_table_gp[4][2] SDATA(D_L12_001B1B30) __attribute__((sda));
 extern s32 g_barrier_texture_id __attribute__((sda));
 extern s32 g_barrier_gs_state_a __attribute__((sda));
@@ -57,11 +57,11 @@ static __inline__ void CopyVector(V *dst, V *src)
 /* Draws the barrier field as a row of glowing strips. Strips near the hero are cut short or skipped. */
 void gfx_draw_barrier_field_strips(Moby *self)
 {
-    Packet quad;
+    GfxBarrierFieldPacket quad;
     V offset_matrix[4], zero_angles, low, high, length_axis;
     V left_near, left_far, right_near, right_far, full_right_near, side, to_hero, across, span;
-    Packet glow_quad;
-    Vars *pvars = self->pvars;
+    GfxBarrierFieldPacket glow_quad;
+    GfxBarrierFieldVars *pvars = self->pvars;
     s32 i, j, clipped;
     f32 phase, phase_step, strip_pos, axis_length, next_phase, gap_behind, gap_ahead, clipped_length;
 
@@ -72,7 +72,7 @@ void gfx_draw_barrier_field_strips(Moby *self)
     for (i = 0; i < 4; i++) {
         quad.color[i] = g_barrier_quad_color;
         quad.uv[i][0] = g_barrier_l12_uv_table_gp[i][0];
-        quad.uv[i][1] = g_barrier_l12_uv_table[i][1];
+        quad.uv[i][1] = g_barrier_uv_table_l12[i][1];
         if (i < 2)
             quad.v[i].f.y = -quad.v[i].f.y;
         if (i & 1)

@@ -26,7 +26,6 @@
  */
 
 extern s8 g_pool_effect_slots[];
-extern void gfx_draw_lightning_bolt(s32 a, s32 b);
 
 /* Draws the lightning curve for each effect slot owned by this object, plus three glowing sprites while the slot is still running. */
 void gfx_draw_owner_effect_slots(s32 owner) {

@@ -21,7 +21,7 @@ extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern int g_help_entry_state[],g_item_ammo_counts[];
 extern WeaponRow g_item_grid_weapon_records[];
 extern int stub_empty_19(void *);
-extern void *ref_003478F0_05[];
+extern void *g_equipped_weapon_ids[];
 extern void weapon_screen_update_marks(void *),weapon_screen_update_detail(void *);
 extern int g_item_grid_cell_x,g_item_grid_cell_y,g_item_grid_icon_x,g_item_grid_icon_y;
 extern float g_item_grid_cell_column_spacing,g_item_grid_cell_row_spacing;
@@ -79,7 +79,7 @@ void weapon_screen_draw(UiWeaponScreen *menu)
       if(currentWeapons[currentSlots[*idPtr]].round_price!=0) *((int *)widget_get_colors(menu->extra_sprites))=0x60202080;
      }
      widget_set_visible(&menu->icon,1);
-     if(stub_empty_19(ref_003478F0_05[0])==*idPtr) *((int *)widget_get_colors(&menu->frame))=0x80ffde8d;
+     if(stub_empty_19(g_equipped_weapon_ids[0])==*idPtr) *((int *)widget_get_colors(&menu->frame))=0x80ffde8d;
     }
     {
      Vec2f stride=g_item_grid_frame_spacing[0],base=g_item_grid_frame_origin[0];

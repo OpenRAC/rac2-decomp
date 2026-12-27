@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/world_quad.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -29,7 +30,7 @@ extern int g_beam_level_limit __attribute__((sda));
 extern float g_beam_level_limit_alt __attribute__((sda));
 extern float g_beam_level_noise_min __attribute__((sda));
 extern float g_beam_level_noise_max __attribute__((sda));
-extern int g_beam_l23_color __attribute__((sda));
+extern int g_beam_color_l23 __attribute__((sda));
 
 extern char g_camera_eye_l23[];
 
@@ -42,7 +43,7 @@ void gfx_draw_pulsing_beam(Moby *moby) {
     VecQuad forward;
     VecQuad end_point;
     VecQuad start_point;
-    char packet[0x90] __attribute__((aligned(16)));
+    WorldQuad packet __attribute__((aligned(16)));
     DamoselGfxDrawVars *vars = moby->pvars;
     VecQuad *start_ptr;
     VecQuad *forward_ptr;
@@ -89,35 +90,35 @@ void gfx_draw_pulsing_beam(Moby *moby) {
     vec_scale_to_length(&pull_back, &to_camera, -g_beam_pull_back);
     FastVecAdd(start_ptr, start_ptr, &pull_back);
     FastVecAdd(&end_point, &end_point, &pull_back);
-    FastVecAdd(packet + 0x00, start_ptr, &sideways);
-    FastVecSub(packet + 0x10, start_ptr, &sideways);
-    FastVecAdd(packet + 0x20, &end_point, &sideways);
-    FastVecSub(packet + 0x30, &end_point, &sideways);
+    FastVecAdd(packet.corners[0], start_ptr, &sideways);
+    FastVecSub(packet.corners[1], start_ptr, &sideways);
+    FastVecAdd(packet.corners[2], &end_point, &sideways);
+    FastVecSub(packet.corners[3], &end_point, &sideways);
     tex_bits = GetEffectTextureDescriptor(g_beam_texture_id);
-    color = g_beam_l23_color;
-    *(int *)(packet + 0x4C) = color;
-    *(u64 *)(packet + 0x78) = tex_bits;
-    *(unsigned long long *)(packet + 0x80) = GS_TEX1_SMOOTH;
-    *(u64 *)(packet + 0x70) = 0;
-    *(int *)(packet + 0x48) = color;
-    *(int *)(packet + 0x44) = color;
-    *(int *)(packet + 0x40) = color;
+    color = g_beam_color_l23;
+    packet.colors[3] = color;
+    packet.tex0 = tex_bits;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.clamp = 0;
+    packet.colors[2] = color;
+    packet.colors[1] = color;
+    packet.colors[0] = color;
     VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     gif_bits = g_beam_gif_bits_base;
     gif_bits |= (long long)g_beam_gif_bits_a << 2;
     gif_bits |= (long long)g_beam_gif_bits_b << 4;
     gif_bits |= (long long)g_beam_gif_bits_c << 6;
     gif_bits |= (long long)(int)vars->level << 32;
-    *(int *)(packet + 0x54) = 0;
-    *(float *)(packet + 0x5C) = 1.0f;
-    *(int *)(packet + 0x50) = 0;
-    *(long long *)(packet + 0x88) = gif_bits;
-    *(int *)(packet + 0x64) = 0;
-    zero = *(float *)(packet + 0x50);
-    *(float *)(packet + 0x68) = zero;
-    *(float *)(packet + 0x6C) = 1.0f;
-    *(float *)(packet + 0x60) = zero;
-    *(float *)(packet + 0x58) = 0.99f;
-    *(float *)(packet + 0x50) = 0.99f;
-    draw_world_quad(packet, 0, 0);
+    packet.uv[0][1] = 0.0f;
+    packet.uv[1][1] = 1.0f;
+    *(int *)&packet.uv[0][0] = 0;
+    packet.alpha = gif_bits;
+    packet.uv[2][1] = 0.0f;
+    zero = packet.uv[0][0];
+    packet.uv[3][0] = zero;
+    packet.uv[3][1] = 1.0f;
+    packet.uv[2][0] = zero;
+    packet.uv[1][0] = 0.99f;
+    packet.uv[0][0] = 0.99f;
+    draw_world_quad(&packet, 0, 0);
 }

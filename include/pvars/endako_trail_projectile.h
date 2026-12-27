@@ -5,7 +5,7 @@
 
 /*
  * Class 2562.
- * Its update: trail_l03_projectile_update.
+ * Its update: trail_projectile_update_l03.
  */
 typedef struct EndakoTrailProjectileVars {
     /* 0x00 */ u8 pad_00[0x10];

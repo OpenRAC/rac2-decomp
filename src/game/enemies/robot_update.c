@@ -26,24 +26,21 @@ extern float math_step_value_toward_target(void *value, void *velocity, float ta
 #include "pvars/robot.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/particles.h"
+#include "game/enemies.h"
 
 extern int g_current_game_mode MACRO_ADDR;
 extern LevelPath *g_paths[];
 extern char g_str_robot_debug[];
 
-extern int group_enemy_init_update(char *);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
 extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
-extern void part_spawn_explosion_with_sparks(char *, char *, int, float, float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern void STUB_printf(const char *, ...);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void gfx_register_world_draw_callback(void (*)(char *), char *);
-extern void enemy_record_position_trail(char *);
-extern void robot_draw_trails(char *);
-extern void group_enemy_update_turn_joints(char *);
 
 /* Updates a robot enemy of moby class 2827: chooses what it does from its state, chases and attacks the player, and blows up when destroyed. */
 void robot_update(Moby *self)
@@ -208,7 +205,6 @@ void robot_update(Moby *self)
             matrix_mul_vec3(v, v, self->rot_rows);
             FastVecAdd(v, v, self->position);
             SpawnExplosion(v, 0.5f, 0, 5, 5, 5, 0, 0, 0, 1, 0, 0, 0, 20.0f);
-
 
             vec_scale_to_length(w, vars->reaction.velocity, PER_SEC(3));
             part_spawn_masked_debris(self, 0x3F8, w, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);

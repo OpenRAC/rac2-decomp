@@ -45,7 +45,7 @@ typedef struct MobyView {
         } h;
     } flags;                        /* 0x30 */
     u8 pad38[0x30];
-    struct Vars *vars;     /* 0x68 */
+    struct TargetSeekingProjectileVars2 *vars;     /* 0x68 */
     u8 pad6C[0x2C];
     s32 alive;                      /* 0x98 */
     u8 pad9C[0xE];
@@ -56,7 +56,7 @@ typedef struct MobyView {
     Vec4A m[3];             /* 0xC0 */
 } MobyView;
 
-typedef struct Vars {
+typedef struct TargetSeekingProjectileVars2 {
     Vec4A vel;              /* 0x00 */
     Vec4A trail[4];         /* 0x10 */
     MobyView *target;          /* 0x50 */
@@ -77,7 +77,7 @@ typedef struct Vars {
     u8 locked;                      /* 0x7C */
     u8 trail_timer;                 /* 0x7D */
     u16 life;                       /* 0x7E */
-} Vars;
+} TargetSeekingProjectileVars2;
 
 typedef union Info {
     struct {
@@ -121,8 +121,6 @@ extern int coll_process_hit(float, void *, int, void *, int);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, float, float, int);
 extern int weapon_start_health_drain_pal(void *, int, int);
-extern void ref_L00_003C9978_00(void (*)(MobyView *), void *);
-extern void effect_update_in_state_one(MobyView *);
 extern void moby_call_handler_on_inner_data(void *, void *);
 extern void * part_spawn_owner_forward_pal(void *, void *, void *, int, int, float);
 
@@ -137,7 +135,7 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
     int spark;
     int trail_timer;
     int fast_trail;
-    Vars *vars;
+    TargetSeekingProjectileVars2 *vars;
     int i;
 
     off.q = 0;
@@ -352,5 +350,5 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
             }
         }
     }
-    ref_L00_003C9978_00(effect_update_in_state_one, self);
+    gfx_register_overlay_draw_callback(effect_update_in_state_one, self);
 }

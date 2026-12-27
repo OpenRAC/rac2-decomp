@@ -4,63 +4,55 @@
 #include "vector_math.h"
 
 #include "structs/hero.h"
+#include "game/render.h"
+#include "game/camera.h"
 extern CameraSystem g_camera;
 extern unsigned char g_cheat_mirrored_levels[] __attribute__((sda));
-extern void cam_update_black_fade(void);
-extern void cam_update_white_fade(void);
-extern void cam_select_coll_masks(void);
-extern void cam_update_follow_hero(void);
-extern int cam_update_active(void);
-extern void cam_begin_mode_change(void *);
-extern int stub_empty_21(void);
 extern void cam_update_shake(void *, int);
-extern void cam_update_grounded(void);
-extern void gfx_blend_fog_from_cam_region(void *);
-extern void cam_update_fov_transition(void);
 
 /* Updates the camera state each frame: copies the target object's vectors into it and rebuilds its derived vectors. */
 void cam_update_state_us2(void) {
-    CameraSystem *cam = &g_camera;
+    CameraSystem *camera = &g_camera;
     Camera *target;
-    char *p;
-    char *q;
+    char *vectors;
+    char *tail;
     char *r;
 
-    cam->water_frames = cam->water_frames + 1;
+    camera->water_frames = camera->water_frames + 1;
     cam_update_black_fade();
     cam_update_white_fade();
     cam_select_coll_masks();
     cam_update_follow_hero();
     cam_update_active();
-    target = cam->current;
-    if ((unsigned)((unsigned short)cam->blend.phase - 1) < 2)
-        cam_begin_mode_change((void *)cam->previous);
-    if (cam->blend.phase == 3) {
+    target = camera->current;
+    if ((unsigned)((unsigned short)camera->blend.phase - 1) < 2)
+        cam_begin_mode_change((void *)camera->previous);
+    if (camera->blend.phase == 3) {
         moby_test_and_snapshot(target);
     } else {
-        qcopy((char *)cam->pos, target->pos);
-        qcopy((char *)cam->matrix[0], target);
-        qcopy((char *)cam->matrix[1], target->basis[1]);
-        qcopy((char *)cam->matrix[2], target->basis[2]);
+        qcopy((char *)camera->pos, target->pos);
+        qcopy((char *)camera->matrix[0], target);
+        qcopy((char *)camera->matrix[1], target->basis[1]);
+        qcopy((char *)camera->matrix[2], target->basis[2]);
     }
     if (stub_empty_21()) {
-        p = g_camera.pos;
-        qcopy(p, g_hero.view_pos);
-        qcopy(p + 0x230, g_hero.view_dir);
-        FastVecCross(p + 0x240, p + 0x230, ((char *)&g_hero + 0x14D0) - 0x14B0);
-        vec_scale_to_length(p + 0x240, p + 0x240, 1.0f);
-        FastVecCross(p + 0x250, p + 0x240, p + 0x230);
-        vec_scale_to_length(p + 0x250, p + 0x250, 1.0f);
+        vectors = g_camera.pos;
+        qcopy(vectors, g_hero.view_pos);
+        qcopy(vectors + 0x230, g_hero.view_dir);
+        FastVecCross(vectors + 0x240, vectors + 0x230, ((char *)&g_hero + 0x14D0) - 0x14B0);
+        vec_scale_to_length(vectors + 0x240, vectors + 0x240, 1.0f);
+        FastVecCross(vectors + 0x250, vectors + 0x240, vectors + 0x230);
+        vec_scale_to_length(vectors + 0x250, vectors + 0x250, 1.0f);
     }
-    q = (char *)g_camera.matrix[0];
-    mat_get_euler_angles(q, q - 0x220);
-    cam_update_shake(q - 0x210, 0);
-    cam_update_shake(q - 0x200, 1);
-    cam_update_shake(q - 0x1F0, 2);
+    tail = (char *)g_camera.matrix[0];
+    mat_get_euler_angles(tail, tail - 0x220);
+    cam_update_shake(tail - 0x210, 0);
+    cam_update_shake(tail - 0x200, 1);
+    cam_update_shake(tail - 0x1F0, 2);
     cam_update_grounded();
-    gfx_blend_fog_from_cam_region(q - 0x230);
+    gfx_blend_fog_from_cam_region(tail - 0x230);
     if (g_cheat_mirrored_levels[0])
-        FastVecCross(q + 0x10, q + 0x20, q);
+        FastVecCross(tail + 0x10, tail + 0x20, tail);
     cam_update_fov_transition();
-    qzero(q + 0x50);
+    qzero(tail + 0x50);
 }

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/draw.h"
 #include "game/render.h"
+#include "game/ui.h"
 
 extern int g_draw_enable_mask __attribute__((sda));
 
@@ -13,9 +14,6 @@ void gfx_render_frame_all_layers_us2(void) {
 }
 
 void menu_draw_pause_panels(int);
-extern unsigned int menu_get_second_value(void);
-extern void menu_draw_pause_panels(int);
-extern void menu_draw_message_panel(void);
 
 /* Renders the extra-layer frame when the menu value is 1, or draws the pause panels when it is 0, then draws the message panel. */
 void gfx_render_frame_extra_layers_us2(void)

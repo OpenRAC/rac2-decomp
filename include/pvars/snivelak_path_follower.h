@@ -5,7 +5,7 @@
 
 /*
  * Class 4356.
- * Its update: path_l16_follower_update.
+ * Its update: path_follower_update_l16.
  */
 typedef struct SnivelakPathFollowerVars {
     /* 0x00 */ MobyBlocks blocks;

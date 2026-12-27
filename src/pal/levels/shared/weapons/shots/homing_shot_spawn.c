@@ -18,15 +18,14 @@
 extern CameraSystem g_camera_l00;
 extern unsigned char g_kilonoid_weapon_index;
 extern CollisionHit g_collision_hit_l00;
-extern void moby_pulse_axis_scale(void *);
 
 /* Allocate a projectile and initialize its position, velocity and random phases. */
-char *homing_l00_shot_spawn_pal(char *position, char *source, Moby *target)
+char *homing_shot_spawn_l00_pal(char *position, char *source, Moby *target)
 {
-    Vec4 vec_a,vec_b,vec_c,vec_d;
+    Vec4 scratch_a,scratch_b,scratch_c,scratch_d;
     Moby *object = CreateMoby(MOBY_CLASS_HOMING_SHOT_3);
     HomingShotVars *state;
-    TargetInfo *private_data;
+    TargetInfo *info;
     float speed;
     if (object) {
         object->update_dist = 255;
@@ -39,16 +38,16 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, Moby *target)
         speed = (&g_weapon_table_l00[g_kilonoid_weapon_index])->shot_speed * PAL_SPEED(PER_SEC(1));
         if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
             qcopy(object->position,(char *)g_camera_l00.pos);
-            FastVecScale((char *)&vec_a,(char *)g_camera_l00.matrix[2],-0.5f);
-            FastVecAdd(object->position,object->position,&vec_a);
-            FastVecScale((char *)&vec_b,(char *)g_camera_l00.matrix[1],-0.25f);
-            FastVecAdd(object->position,object->position,&vec_b);
-            FastVecScale((char *)&vec_c,(char *)g_camera_l00.matrix[0],0.1f);
-            FastVecAdd(object->position,object->position,&vec_c);
-            FastVecScale((char *)&vec_d,(char *)g_camera_l00.matrix[0],20.0f);
-            FastVecAdd(&vec_d,(char *)g_camera_l00.pos,&vec_d);
-            if(CollLine((char *)g_camera_l00.pos,&vec_d,0,g_hero.moby,0)) qcopy(&vec_d,(char *)g_collision_hit_l00.point.i);
-            FastVecSub(state->velocity,&vec_d,object->position);
+            FastVecScale((char *)&scratch_a,(char *)g_camera_l00.matrix[2],-0.5f);
+            FastVecAdd(object->position,object->position,&scratch_a);
+            FastVecScale((char *)&scratch_b,(char *)g_camera_l00.matrix[1],-0.25f);
+            FastVecAdd(object->position,object->position,&scratch_b);
+            FastVecScale((char *)&scratch_c,(char *)g_camera_l00.matrix[0],0.1f);
+            FastVecAdd(object->position,object->position,&scratch_c);
+            FastVecScale((char *)&scratch_d,(char *)g_camera_l00.matrix[0],20.0f);
+            FastVecAdd(&scratch_d,(char *)g_camera_l00.pos,&scratch_d);
+            if(CollLine((char *)g_camera_l00.pos,&scratch_d,0,g_hero.moby,0)) qcopy(&scratch_d,(char *)g_collision_hit_l00.point.i);
+            FastVecSub(state->velocity,&scratch_d,object->position);
             vec_scale_to_length(state->velocity,state->velocity,speed);
         } else {
             if (g_hero.item_near_wall==1) {
@@ -56,14 +55,14 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, Moby *target)
                 qcopy(object->position,position);
             } else {
                 if(target) {
-                    qcopy(&vec_a,target->position);
-                    private_data=moby_get_target_info(target);
-                    if(private_data) {
-                        gravity_get_up_direction(target->position,&vec_b,1);
-                        FastVecScale((char *)&vec_b,(char *)&vec_b,private_data->aim_height);
-                        FastVecAdd(&vec_a,&vec_a,&vec_b);
+                    qcopy(&scratch_a,target->position);
+                    info=moby_get_target_info(target);
+                    if(info) {
+                        gravity_get_up_direction(target->position,&scratch_b,1);
+                        FastVecScale((char *)&scratch_b,(char *)&scratch_b,info->aim_height);
+                        FastVecAdd(&scratch_a,&scratch_a,&scratch_b);
                     }
-                    FastVecSub(state->velocity,&vec_a,position);
+                    FastVecSub(state->velocity,&scratch_a,position);
                     vec_scale_to_length(state->velocity,state->velocity,speed);
                 } else vec_scale_to_length(state->velocity,source+0xC0,speed);
                 qcopy(object->position,position);
@@ -79,8 +78,8 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, Moby *target)
         object->state=0;
         state->target=target;
         if(target) {
-            private_data=moby_get_target_info(target);
-            if(private_data) private_data->unk_1E|=0x80;
+            info=moby_get_target_info(target);
+            if(info) info->unk_1E|=0x80;
         }
         state->speed=0.0f;
         state->alpha=1.0f;

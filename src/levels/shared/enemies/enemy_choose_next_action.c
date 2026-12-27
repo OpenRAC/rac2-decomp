@@ -6,11 +6,9 @@
 #include "game/math.h"
 /* Selects the object action from its command, trigger readiness and linked parent state. */
 #include "structs/moby.h"
+#include "game/enemies.h"
 #include "pvars/trooper.h"
 extern int g_trooper_anim_period __attribute__((sda));
-extern void trooper_fire_arm_shot(char *);
-extern int path_is_entry_reachable(void *, int);
-extern int path_toggle_handle_cache(char *);
 /* Picks the enemy's next action from its current command and whether its trigger is ready. */
 void enemy_choose_next_action(Moby *obj)
 {

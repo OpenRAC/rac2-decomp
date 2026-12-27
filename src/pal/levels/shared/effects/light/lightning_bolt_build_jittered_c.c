@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
-extern void ref_L05_00430318_00(void *, void *, void *, void *, void *, float);
-extern void ref_L05_00430318_01(void *, int, void *, int);
+extern void gfx_draw_trail_ribbon_l00(void *, int, void *, int);
 
 /* Builds a jagged lightning bolt of 25 points between two ends, with small random wobble, and draws it (PAL). */
 void lightning_bolt_build_jittered_c_pal(char *object, char *state) {
@@ -17,7 +17,7 @@ void lightning_bolt_build_jittered_c_pal(char *object, char *state) {
         end.q = *(VecQuad *)(state + 0x10);
         FastVecAdd(&start, &start, state + 0x20);
         FastVecAdd(&end, &end, state + 0x30);
-        ref_L05_00430318_00(&points[i], state + 0x20, state + 0x30, &start, &end, t);
+        vec_catmull_rom(&points[i], state + 0x20, state + 0x30, &start, &end, t);
         jitter.f[3] = 0;
         jitter.f[0] = math_random_float_range(-1.0f, 1.0f);
         jitter.f[1] = math_random_float_range(-1.0f, 1.0f);
@@ -26,7 +26,7 @@ void lightning_bolt_build_jittered_c_pal(char *object, char *state) {
         FastVecAdd(&points[i], &points[i], &jitter);
     }
     if (*(int *)(state + 0x98) >= 8)
-        ref_L05_00430318_01(object, math_random_int_range(0x40, 0x80), points, 25);
+        gfx_draw_trail_ribbon_l00(object, math_random_int_range(0x40, 0x80), points, 25);
     else
-        ref_L05_00430318_01(object, math_random_int_range(0, 0x40), points, 25);
+        gfx_draw_trail_ribbon_l00(object, math_random_int_range(0, 0x40), points, 25);
 }

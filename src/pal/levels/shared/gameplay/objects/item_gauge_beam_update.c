@@ -10,17 +10,15 @@
 #include "structs/hero.h"
 
 #include "structs/moby.h"
+#include "game/particles.h"
 extern int g_thermanator_game_time[] __attribute__((sda));
 extern int g_thermanator_level_beam_colors[] __attribute__((sda));
-extern float game_get_override_value(float);
 extern void CalculateAimedLaunchVelocity(void *, void *, char *, float, float, float, float, char *);
 extern int coll_trace_projectile_to_impact_pal(float *, float *, float *, float *, void *, void *, int *, float);
-extern void moby_set_entry_list_flag_byte(int, int);
 extern void start_equipped_item_animation_pal(void);
 extern void cancel_hero_item_animation_pal(void);
 extern char *part_spawn_flying_chunk_b_pal(int, void *, void *);
 extern char *part_spawn_flying_chunk_a_pal(int, void *, void *);
-extern int gfx_blend_colors_by_cycle(int, int, int, int);
 extern void moby_update_attached_effect_by_state_pal(char *);
 typedef struct TargetVars {
     char pad0[0x14];
@@ -43,7 +41,6 @@ typedef struct BeamVars {
     int reverse;
     int disabled;
 } BeamVars;
-extern void ref_PAL_L00_00413EA4_00(void *, void *);
 
 /* Per-frame update of a hero beam item: it traces to a target, shows a progress gauge, and spawns flying chunks while the button is held. (PAL: 50 Hz timings) */
 void item_gauge_beam_update_pal(Moby *moby)
@@ -174,5 +171,5 @@ void item_gauge_beam_update_pal(Moby *moby)
     if (vars->smoothed >= 0.0f && vars->smoothed <= 1.0f) {
         gauge_popup_show(0, color_a, color_b, vars->smoothed);
     }
-    ref_PAL_L00_00413EA4_00(moby_update_attached_effect_by_state_pal, moby);
+    gfx_register_overlay_draw_callback(moby_update_attached_effect_by_state_pal, moby);
 }

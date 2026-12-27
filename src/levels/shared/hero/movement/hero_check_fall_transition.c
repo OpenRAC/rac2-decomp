@@ -62,9 +62,9 @@ int hero_check_fall_transition(void)
                     start[2] = g_collision_hit_l00.point.f[2] - 0.01f;
                     if (!CollLine(start, end, 2, g_hero.moby, 0)) {
                         if (g_hero.state.control_mode == HERO_MODE_DYING || g_hero.health.hp == 0)
-                            hero_l00_set_move_state(HERO_STATE_DROWN, 1);
+                            hero_set_move_state_l00(HERO_STATE_DROWN, 1);
                         else
-                            hero_l00_set_move_state(HERO_STATE_SWIM_IDLE, 1);
+                            hero_set_move_state_l00(HERO_STATE_SWIM_IDLE, 1);
                         return 1;
                     }
                 }
@@ -73,9 +73,9 @@ int hero_check_fall_transition(void)
     }
     if (falling) {
         if (g_hero.state.control_mode == HERO_MODE_DYING || g_hero.health.hp == 0)
-            hero_l00_set_move_state(HERO_STATE_DROWN, 1);
+            hero_set_move_state_l00(HERO_STATE_DROWN, 1);
         else
-            hero_l00_set_move_state(HERO_STATE_WATER_SURFACE_ENTRY, 1);
+            hero_set_move_state_l00(HERO_STATE_WATER_SURFACE_ENTRY, 1);
         hero_play_sound(3, 0);
     }
     return falling;

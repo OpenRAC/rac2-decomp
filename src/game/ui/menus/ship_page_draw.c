@@ -26,7 +26,6 @@ typedef struct { unsigned char bytes[16]; } MenuCorners;
 extern MenuCorners g_options_menu_corners;
 extern char g_str_two_string_fmt[];
 extern int sprintf(char *, char *, ...);
-extern void DrawPreviewChoiceIcon(int, int);
 extern void SetupGifPaging(int);
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_hud_mode;

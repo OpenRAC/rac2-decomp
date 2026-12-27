@@ -6,36 +6,35 @@
 
 extern int g_tab_screen_tab_values __attribute__((sda));
 extern char g_tab_screen_records[];
-extern void option_list_set_selected(void *, int);
 
 /* Switches a tab menu to the given tab: loads its records, title and look. */
-void tab_screen_switch_tab_us2(UiTabScreen *self, int tab_index)
+void tab_screen_switch_tab_us2(UiTabScreen *self, int idx)
 {
     float *records;
-    float tab_value;
+    float scale;
     UiOptionList *child;
-    if ((unsigned int)tab_index > 2) return;
-    self->tab_icon = ((int *)&g_tab_screen_tab_values)[tab_index];
-    *(int *)&self->tab_icons = (int)(g_tab_screen_records + tab_index * 0x20);
-    self->icon_count = (tab_index == 0) ? 7 : ((tab_index == 1) ? 8 : 6);
-    if (tab_index != 0) {
-        if (tab_index == 2) tab_value = 2.0f;
-        else tab_value = 1.0f;
+    if ((unsigned int)idx > 2) return;
+    self->tab_icon = ((int *)&g_tab_screen_tab_values)[idx];
+    *(int *)&self->tab_icons = (int)(g_tab_screen_records + idx * 0x20);
+    self->icon_count = (idx == 0) ? 7 : ((idx == 1) ? 8 : 6);
+    if (idx != 0) {
+        if (idx == 2) scale = 2.0f;
+        else scale = 1.0f;
     } else {
-        tab_value = 0.0f;
+        scale = 0.0f;
     }
     child = &self->list;
     {
-        int *tab_slots = (int *)((char *)self + tab_index * 4);
-        option_list_set_selected(child, tab_slots[0x6E]);
+        int *p = (int *)((char *)self + idx * 4);
+        option_list_set_selected(child, p[0x6E]);
     }
-    records = (tab_index == 0) ? (float *)self->tab_rows[0] : ((tab_index == 1) ? (float *)self->tab_rows[1] : (float *)self->tab_rows[2]);
+    records = (idx == 0) ? (float *)self->tab_rows[0] : ((idx == 1) ? (float *)self->tab_rows[1] : (float *)self->tab_rows[2]);
     option_list_set_rows(child, records);
-    label_set_text(&self->title, GetLocalizedString((tab_index == 0) ? 0x2BEB : ((tab_index == 1) ? 0x2BEC : 0x3094)));
-    sprite_set_frame(&self->back, tab_value);
-    sprite_set_frame(&self->frame, tab_value);
-    sprite_set_frame(&self->border, tab_value);
-    self->tab = tab_index;
+    label_set_text(&self->title, GetLocalizedString((idx == 0) ? 0x2BEB : ((idx == 1) ? 0x2BEC : 0x3094)));
+    sprite_set_frame(&self->back, scale);
+    sprite_set_frame(&self->frame, scale);
+    sprite_set_frame(&self->border, scale);
+    self->tab = idx;
 }
 
 extern float g_tab_screen_cursor_step_y __attribute__((sda));

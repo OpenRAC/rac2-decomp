@@ -5,7 +5,7 @@
 
 /*
  * Class 3890.
- * Its update: breakable_l01_debris_update_2.
+ * Its update: breakable_debris_update_2_l01.
  */
 typedef struct BreakableDebris3890Vars {
     /* 0x00 */ s32 unbreakable;

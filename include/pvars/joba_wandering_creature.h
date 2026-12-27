@@ -5,7 +5,7 @@
 
 /*
  * Class 4357 (MOBY_CLASS_JOBA_BIRD).
- * Its update: wandering_l11_creature_update.
+ * Its update: wandering_creature_update_l11.
  */
 typedef struct JobaWanderingCreatureVars {
     /* 0x000 */ MobyBlocks blocks;

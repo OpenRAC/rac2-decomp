@@ -9,7 +9,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/particles.h"
-
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TargetVars {
@@ -28,7 +28,6 @@ int level_is_resident_flag_clear(void) {
     return g_current_game_mode_l02 == 0;
 }
 
-
 extern unsigned int g_moby_group_lists_l02[];
 extern Moby *g_moby_pool_start_l02;
 extern int g_moby_group_count_l02 __attribute__((sda));
@@ -38,12 +37,6 @@ extern float g_explode_piece_params_a[2] __attribute__((sda));
 extern float g_explode_piece_params_b[2] __attribute__((sda));
 extern float g_explode_piece_params_c[2] __attribute__((sda));
 extern int g_explode_color __attribute__((sda));
-extern Impact *moby_get_hit(void *e, int a1, int a2);
-extern void moby_compute_local_point(char *a0, float *a1, float f12, float f13, float f14);
-extern void SpawnExplosionEffects(void *a0, void *a1, void *a2, float f12, float f13, int a3, int t0, int t1, float f14, float f15, float f16, float f17, int t2, float f18, int t3, int s0, int s1, int s2, int s3);
-extern void UpdateLampGlowEffects(void *e);
-extern void blinking_lamp_update(void *e);
-extern void refresh_moby_spatial_bounds(void *e);
 
 /* Walks the group's entity list: each one moves along the path object (path_sample_position), turns its
    angle and advances its phase; a hit by the player while it is active switches it off and spawns

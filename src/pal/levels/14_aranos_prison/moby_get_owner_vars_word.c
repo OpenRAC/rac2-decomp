@@ -62,7 +62,7 @@ void snd_queue_level_jingle(char *a0);
    $gp-relative, that one absolute. */
 /* Walks the 0x7FFF-masked id list at table[index] and flags class 0x112B entries. */
 /* Fills the owner's screen slot with the width the display state reports. */
-/* Per-object state of the sliding gate (sliding_l14_gate_update). */
+/* Per-object state of the sliding gate (sliding_gate_update_l14). */
 /* A 0x100-byte entity record. */
 /* Gate logic: opens when the player nears, is hit open by linked objects, and
    hands off to the next object when it slides clear. */

@@ -8,7 +8,6 @@
    per-bank 16-byte points with its own scroll scalar, a 0.025 step and a blue edge. */
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void DrawFadingTwoPassRibbon(VecQuad *,int,int,int,unsigned int,unsigned int,float,float,float);
 extern float g_glowing_trail_scroll __attribute__((sda));
 /* Updates a glowing trail behind a moving object. It remembers recent positions, draws them fading out and removes the trail when its data is gone. */
 void glowing_trail_update(void *self)

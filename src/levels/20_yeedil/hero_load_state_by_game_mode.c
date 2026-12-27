@@ -18,13 +18,13 @@ void hero_load_state_by_game_mode(int flag)
 
     switch (g_hero.vehicle_mode) {
     case 0:
-        hero_l20_set_move_state(HERO_STATE_IDLE, a1);
+        hero_set_move_state_l20(HERO_STATE_IDLE, a1);
         break;
     case 1:
-        hero_l20_set_move_state(HERO_STATE_CLANK_IDLE, a1);
+        hero_set_move_state_l20(HERO_STATE_CLANK_IDLE, a1);
         break;
     case 4:
-        hero_l20_set_move_state(HERO_STATE_RECEIVER_BOT_IDLE, a1);
+        hero_set_move_state_l20(HERO_STATE_RECEIVER_BOT_IDLE, a1);
         break;
     }
 }

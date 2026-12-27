@@ -5,9 +5,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-
-extern struct Particle *part_spawn_short_lived(void *position, void *velocity, int max_alpha, struct Moby *owner);
-
+#include "game/particles.h"
 
 extern int g_beam_slot_state_2[16] MACRO_ADDR;
 extern float g_beam_slot_angle_x[16] MACRO_ADDR;

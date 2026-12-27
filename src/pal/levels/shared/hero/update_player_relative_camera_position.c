@@ -17,7 +17,7 @@ typedef struct {
     int count;
     Vec4 point, position;
 } CameraCollision;
-extern MobyDefinitionEntry *g_camera_defs_l04;
+extern CameraDef *g_camera_defs_l04;
 extern Moby *g_moby_pool_start_l04;
 extern float g_cam_offset_x __attribute__((sda));
 extern float g_cam_offset_y __attribute__((sda));
@@ -39,7 +39,7 @@ void UpdatePlayerRelativeCameraPosition_pal(Camera *obj) {
     float scale;
     float smoothing;
     old.q = (VecQuad)*(VecQuad *)obj->pos;
-    entry = (char *)&g_moby_pool_start_l04[*(int *)(g_camera_defs_l04[obj->def_index].definition + 0x60)];
+    entry = (char *)&g_moby_pool_start_l04[((RegionCameraInfo *)g_camera_defs_l04[obj->def_index].info)->moby];
     state = entry->pvars;
     smoothing = g_cam_smoothing;
     motion = (Vec4 *)(obj->state_buf + 0x70);
@@ -84,7 +84,7 @@ void UpdatePlayerRelativeCameraPosition_pal(Camera *obj) {
     if (CollLine(&old, obj->pos, 4, 0, 0)) {
         hit = g_collision_hit_l04.moby;
         if (!hit || (hit->oclass != MOBY_CLASS_ENEMY_HOVERBIKE && hit->oclass != MOBY_CLASS_HOVERBIKE_RACE && hit->oclass != MOBY_CLASS_PATH_FOLLOWER)) {
-            FastVecSub(&rotated, (CameraCollision *)&g_collision_hit_l04.point, &old);
+            FastVecSub(&rotated, &g_collision_hit_l04.point, &old);
             FastVecScale(&velocity, &rotated, 0.95f);
             FastVecAdd(obj->pos, &old, &velocity);
         }
@@ -92,7 +92,7 @@ void UpdatePlayerRelativeCameraPosition_pal(Camera *obj) {
     if (CollLine(g_hero.motion.pos, obj->pos, 2, 0, 0)) {
         hit = g_collision_hit_l04.moby;
         if (!hit || (hit->oclass != MOBY_CLASS_ENEMY_HOVERBIKE && hit->oclass != MOBY_CLASS_HOVERBIKE_RACE && hit->oclass != MOBY_CLASS_PATH_FOLLOWER)) {
-            FastVecSub(&rotated, (CameraCollision *)&g_collision_hit_l04.point, g_hero.motion.pos);
+            FastVecSub(&rotated, &g_collision_hit_l04.point, g_hero.motion.pos);
             FastVecScale(&velocity, &rotated, 0.95f);
             FastVecAdd(obj->pos, g_hero.motion.pos, &velocity);
         }

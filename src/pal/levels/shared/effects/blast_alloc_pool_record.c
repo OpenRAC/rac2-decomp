@@ -12,6 +12,7 @@
 #include "pal_units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "structs/blast_effect.h"
 
 /* blast_alloc_pool_record_pal: the 320-record pool of 128-byte records, owned through their last word. */
 typedef struct {
@@ -22,25 +23,25 @@ typedef struct {
     int mode, reserved, kind;
     char *owner;
 } PoolRecord;
-extern PoolRecord *g_blast_l00_pool_2 __attribute__((sda));
+extern PoolRecord *g_blast_pool_2_l00 __attribute__((sda));
 
 PoolRecord *blast_alloc_pool_record_pal(char *owner, int kind, Vec4 *position, float angle) {
     Vec4 direction, offset;
     PoolRecord *slot;
     char *slotOwner;
-    PoolRecord *pool = g_blast_l00_pool_2;
+    PoolRecord *pool = g_blast_pool_2_l00;
     int displacement;
     int i, oldCount, random;
     float scale;
     float zero = 0.0f;
     i = 0;
-    for (; i < 320; i++) {
+    for (; i < BLAST_PIECE_COUNT; i++) {
         /* Set before any test of the iteration, so loop.c hoists it ahead of 90, the
            direction address and 2; the 150 of the rollback tests then goes last. */
         int secondKind = 1;
 
         slotOwner = pool[i].owner;
-        displacement = i * 128;
+        displacement = i * sizeof(BlastPiece);
         if (slotOwner)
             continue;
         switch (kind) {
@@ -61,7 +62,7 @@ PoolRecord *blast_alloc_pool_record_pal(char *owner, int kind, Vec4 *position, f
             }
             break;
         }
-        slot = (PoolRecord *)((char *)g_blast_l00_pool_2 + displacement);
+        slot = (BlastPiece *)((char *)g_blast_pool_2_l00 + displacement);
         slot->owner = owner;
         (*(int *)(owner + 0x38))++;
         slot->lifetime = slot->maximumLife = math_random_int_range(95, 127);

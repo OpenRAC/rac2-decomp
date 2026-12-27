@@ -9,12 +9,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern s32 g_moby_group_count_l09;
-extern u8 *D_L09_001B285C_1;
-extern u16 *g_moby_group_lists_l09[];
 typedef struct {
     s32 a, b;
 } ColorPair;
+
+extern s32 g_moby_group_count_l09;
+extern u8 *D_L09_001B285C_1;
+extern u16 *g_moby_group_lists_l09[];
 extern ColorPair g_dobbo_tint_colors[2];
 extern s32 g_level_frame_count_l09;
 void dobbo_draw_pulsing_glows(u8 *moby);
@@ -28,9 +29,9 @@ void dobbo_draw_pulsing_glows(u8 *moby);
 void dobbo_update_pulsing_tint_pal(Moby *moby) {
     WanderingVars *state = moby->pvars;
     ColorPair color = g_dobbo_tint_colors[0];
-    u16 *track_ids;
-    Moby *other;
-    u8 *sub;
+    u16 *id_ptr;
+    Moby *entity;
+    WanderingVars *entity_vars;
     f32 angle;
     f32 wave;
 
@@ -38,21 +39,21 @@ void dobbo_update_pulsing_tint_pal(Moby *moby) {
     state->angle = angle;
     wave = FastSin(angle) * 0.5f + 0.5f;
     state->wave = wave;
-    ((Moby *)moby)->glow_color = FastTweenColor(color.a, color.b, wave);
+    moby->glow_color = FastTweenColor(color.a, color.b, wave);
     if (state->last_frame != g_level_frame_count_l09) {
-        for (track_ids = g_moby_group_lists_l09[moby->group];
-             moby->group != 0xFF && moby->group <= g_moby_group_count_l09 && track_ids != 0 &&
-             ((track_ids != 0 && (s16)track_ids[-1] >= 0) || track_ids == g_moby_group_lists_l09[moby->group]);
-             track_ids++) {
-            other = D_L09_001B285C_1 + ((*track_ids & 0x7FFF) << 8);
-            if (other == 0)
+        for (id_ptr = g_moby_group_lists_l09[moby->group];
+             moby->group != 0xFF && moby->group <= g_moby_group_count_l09 && id_ptr != 0 &&
+             ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_moby_group_lists_l09[moby->group]);
+             id_ptr++) {
+            entity = D_L09_001B285C_1 + ((*id_ptr & 0x7FFF) << 8);
+            if (entity == 0)
                 break;
-            if (other->in_view != 0 && other->oclass == MOBY_CLASS_DOBBO_WANDERING) {
-                if (other->state != MOBY_FREE) {
-                    if (other->state != MOBY_DELETED) {
-                        sub = other->pvars;
-                        moby_transform_joint_point(other, 0, sub + 0x240);
-                        *(s32 *)(sub + 0x350) = g_level_frame_count_l09;
+            if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_DOBBO_WANDERING) {
+                if (entity->state != MOBY_FREE) {
+                    if (entity->state != MOBY_DELETED) {
+                        entity_vars = (WanderingVars *)entity->pvars;
+                        moby_transform_joint_point(entity, 0, &entity_vars->pad_23C[4]);
+                        entity_vars->last_frame = g_level_frame_count_l09;
                     }
                 }
             }

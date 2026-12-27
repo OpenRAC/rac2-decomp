@@ -4,11 +4,8 @@
 #include "game/math.h"
 #include "game/render.h"
 
-extern void SpawnEffectParticleRing(char *);
-extern void moby_position_effect_children(char *);
 extern float g_glow_effect_params __attribute__((sda));
 extern float g_glow_approach_rate[] __attribute__((sda));
-extern void DrawEffectQuad(char *);
 
 /* Advance the two timers, initialize the effect once, and release four children. */
 void UpdateTimedChildEffects(Moby *obj)

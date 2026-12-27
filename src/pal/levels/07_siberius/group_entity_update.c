@@ -26,8 +26,8 @@ extern float g_group_entity_turn_range[] __attribute__((sda));
 /* Advance the entity state machine, movement and recovery scaling. */
 void group_entity_update_pal(Moby *moby)
 {
-    float vec[4] __attribute__((aligned(16)));
-    float len[2];
+    float goal_pos[4] __attribute__((aligned(16)));
+    float lengths[2];
     SiberiusGroupEntityVars *vars=moby->pvars;
     int i;
     group_entity_base_update_pal(moby);
@@ -43,10 +43,10 @@ void group_entity_update_pal(Moby *moby)
     case 1:
         if (flag_set_first_pending(moby) && moby->next_seq) anim_start_blended_pal(moby,0,0,17);
         if (vars->platform) {
-            matrix_mul_vec3(vec,vars->goal_offset,(vars->platform)+0xC0);
-            FastVecAdd(vec,vec,(vars->platform)+0x10);
-        } else qcopy(vec,vars->goal_offset);
-        entity_move_to_tracked_height_pal(moby,vec,0,1);
+            matrix_mul_vec3(goal_pos,vars->goal_offset,(vars->platform)+0xC0);
+            FastVecAdd(goal_pos,goal_pos,(vars->platform)+0x10);
+        } else qcopy(goal_pos,vars->goal_offset);
+        entity_move_to_tracked_height_pal(moby,goal_pos,0,1);
         break;
     case 3:
         if(flag_set_first_pending(moby)) vars->height_offset=math_random_signed_float_range(g_group_entity_turn_range[0],g_group_entity_turn_range[1])*DEG(1);
@@ -72,26 +72,26 @@ void group_entity_update_pal(Moby *moby)
         break;
     case 9: {
         float tolerance=PAL_SPEED(PER_SEC(5));
-        FastVecSub(vec,vars->platform_rotation,moby->position);
-        if(FastVecLength(vec)>tolerance) vec_clamp_length(vec,tolerance);
+        FastVecSub(goal_pos,vars->platform_rotation,moby->position);
+        if(FastVecLength(goal_pos)>tolerance) vec_clamp_length(goal_pos,tolerance);
         else moby_set_state(moby,10,-1);
-        FastVecAdd(moby->position,moby->position,vec);
+        FastVecAdd(moby->position,moby->position,goal_pos);
         entity_spawn_particle_pair_pal(moby);
         break;
     }
     case 10:
         if(flag_set_first_pending(moby)) moby->collision=moby->pclass->collision;
-        len[1]=FastVecLength(moby->rot_rows);
-        len[0]=FastVecLength(moby->rot_rows[2]);
+        lengths[1]=FastVecLength(moby->rot_rows);
+        lengths[0]=FastVecLength(moby->rot_rows[2]);
         {
-            float accel=g_group_entity_accel_param*PAL_ACCEL(PER_SEC_SQ(1));
-            float speed_limit=g_group_entity_speed_param*PAL_SPEED(PER_SEC(1));
-            math_step_value_toward_target(len,1,vars->pad_254,accel,accel,speed_limit);
-            if(len[0]>g_group_entity_length_threshold) math_step_value_toward_target(&len[1],1,&vars->pad_254[4],accel,accel,speed_limit);
+            float a=g_group_entity_accel_param*PAL_ACCEL(PER_SEC_SQ(1));
+            float b=g_group_entity_speed_param*PAL_SPEED(PER_SEC(1));
+            math_step_value_toward_target(lengths,1,vars->pad_254,a,a,b);
+            if(lengths[0]>g_group_entity_length_threshold) math_step_value_toward_target(&lengths[1],1,&vars->pad_254[4],a,a,b);
         }
-        for(i=0;i<2;i++) vec_scale_to_length((unsigned char *)moby+0xC0+i*16,(unsigned char *)moby+0xC0+i*16,len[1]);
-        vec_scale_to_length(moby->rot_rows[2],moby->rot_rows[2],len[0]);
-        if(len[1]>=1) {
+        for(i=0;i<2;i++) vec_scale_to_length((unsigned char *)moby+0xC0+i*16,(unsigned char *)moby+0xC0+i*16,lengths[1]);
+        vec_scale_to_length(moby->rot_rows[2],moby->rot_rows[2],lengths[0]);
+        if(lengths[1]>=1) {
             for(i=0;i<3;i++) vec_scale_to_length((unsigned char *)moby+0xC0+i*16,(unsigned char *)moby+0xC0+i*16,1);
             moby_set_state(moby,3,2);
         }

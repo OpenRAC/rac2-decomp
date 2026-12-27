@@ -5,7 +5,7 @@ f32 g_sway_direction_vec[4] DATA_SECTION(D_L06_001A8F50) = {
 #include "data_inc/D_L06_001A8F50.inc"
 };
 
-char g_str_l06_debug_message[] DATA_SECTION(D_L06_001AA660) = {
+char g_str_debug_message_l06[] DATA_SECTION(D_L06_001AA660) = {
 #include "data_inc/D_L06_001AA660.inc"
 };
 
@@ -19,31 +19,31 @@ s32 g_model_compare_value DATA_SECTION(D_L06_001AC790) = {
 
 s32 g_idle_frame_counter DATA_SECTION(D_L06_001AD3A0) = {0};
 
-f32 g_tether_l06_side_limit DATA_SECTION(D_L06_001AF018) = {
+f32 g_tether_side_limit_l06 DATA_SECTION(D_L06_001AF018) = {
 #include "data_inc/D_L06_001AF018.inc"
 };
 
-f32 g_tether_l06_angle_limit DATA_SECTION(D_L06_001AF01C) = {
+f32 g_tether_angle_limit_l06 DATA_SECTION(D_L06_001AF01C) = {
 #include "data_inc/D_L06_001AF01C.inc"
 };
 
-f32 g_tether_l06_wave_phase_step DATA_SECTION(D_L06_001AF020) = {
+f32 g_tether_wave_phase_step_l06 DATA_SECTION(D_L06_001AF020) = {
 #include "data_inc/D_L06_001AF020.inc"
 };
 
-f32 g_tether_l06_amp_start DATA_SECTION(D_L06_001AF024) = {
+f32 g_tether_amp_start_l06 DATA_SECTION(D_L06_001AF024) = {
 #include "data_inc/D_L06_001AF024.inc"
 };
 
-f32 g_tether_l06_amp_end DATA_SECTION(D_L06_001AF028) = {
+f32 g_tether_amp_end_l06 DATA_SECTION(D_L06_001AF028) = {
 #include "data_inc/D_L06_001AF028.inc"
 };
 
-f32 g_tether_l06_wave_speed DATA_SECTION(D_L06_001AF030) = {
+f32 g_tether_wave_speed_l06 DATA_SECTION(D_L06_001AF030) = {
 #include "data_inc/D_L06_001AF030.inc"
 };
 
-f32 g_tether_l06_twist_speed DATA_SECTION(D_L06_001AF038) = {
+f32 g_tether_twist_speed_l06 DATA_SECTION(D_L06_001AF038) = {
 #include "data_inc/D_L06_001AF038.inc"
 };
 
@@ -51,15 +51,15 @@ f32 g_tether_twist_step DATA_SECTION(D_L06_001AF03C) = {
 #include "data_inc/D_L06_001AF03C.inc"
 };
 
-f32 g_tether_l06_ripple_amp DATA_SECTION(D_L06_001AF040) = {
+f32 g_tether_ripple_amp_l06 DATA_SECTION(D_L06_001AF040) = {
 #include "data_inc/D_L06_001AF040.inc"
 };
 
-f32 g_tether_l06_radial_scale DATA_SECTION(D_L06_001AF044) = {
+f32 g_tether_radial_scale_l06 DATA_SECTION(D_L06_001AF044) = {
 #include "data_inc/D_L06_001AF044.inc"
 };
 
-f32 g_tether_l06_ripple_speed DATA_SECTION(D_L06_001AF04C) = {
+f32 g_tether_ripple_speed_l06 DATA_SECTION(D_L06_001AF04C) = {
 #include "data_inc/D_L06_001AF04C.inc"
 };
 
@@ -67,33 +67,33 @@ f32 g_tether_ripple_step DATA_SECTION(D_L06_001AF050) = {
 #include "data_inc/D_L06_001AF050.inc"
 };
 
-f32 g_tether_l06_jitter_min DATA_SECTION(D_L06_001AF064) = 0;
+f32 g_tether_jitter_min_l06 DATA_SECTION(D_L06_001AF064) = 0;
 
-f32 g_tether_l06_jitter_max DATA_SECTION(D_L06_001AF068) = {
+f32 g_tether_jitter_max_l06 DATA_SECTION(D_L06_001AF068) = {
 #include "data_inc/D_L06_001AF068.inc"
 };
 
-f32 g_tether_l06_aim_scale DATA_SECTION(D_L06_001AF0A8) = {
+f32 g_tether_aim_scale_l06 DATA_SECTION(D_L06_001AF0A8) = {
 #include "data_inc/D_L06_001AF0A8.inc"
 };
 
-f32 g_tether_l06_angle_weight DATA_SECTION(D_L06_001AF0AC) = {
+f32 g_tether_angle_weight_l06 DATA_SECTION(D_L06_001AF0AC) = {
 #include "data_inc/D_L06_001AF0AC.inc"
 };
 
-char g_str_l06_link_debug_a[48] DATA_SECTION(D_L06_001AF320) = {
+char g_str_link_debug_a_l06[48] DATA_SECTION(D_L06_001AF320) = {
 #include "data_inc/D_L06_001AF320.inc"
 };
 
-char g_str_l06_link_debug_b[48] DATA_SECTION(D_L06_001AF350) = {
+char g_str_link_debug_b_l06[48] DATA_SECTION(D_L06_001AF350) = {
 #include "data_inc/D_L06_001AF350.inc"
 };
 
-char g_str_l06_link_debug_c[40] DATA_SECTION(D_L06_001AF380) = {
+char g_str_link_debug_c_l06[40] DATA_SECTION(D_L06_001AF380) = {
 #include "data_inc/D_L06_001AF380.inc"
 };
 
-s32 g_route_l06_flag DATA_SECTION(D_L06_001AF524) = 0;
+s32 g_route_flag_l06 DATA_SECTION(D_L06_001AF524) = 0;
 
 f32 g_path_wait_seconds DATA_SECTION(D_L06_001AF528) = {
 #include "data_inc/D_L06_001AF528.inc"
@@ -123,15 +123,15 @@ f32 g_path_speed_factor DATA_SECTION(D_L06_001AF540) = {
 #include "data_inc/D_L06_001AF540.inc"
 };
 
-s32 g_ribbon_l06_blend_a DATA_SECTION(D_L06_001AF550) = 0;
+s32 g_ribbon_blend_a_l06 DATA_SECTION(D_L06_001AF550) = 0;
 
-s32 g_ribbon_l06_blend_b DATA_SECTION(D_L06_001AF554) = {
+s32 g_ribbon_blend_b_l06 DATA_SECTION(D_L06_001AF554) = {
 #include "data_inc/D_L06_001AF554.inc"
 };
 
-s32 g_ribbon_l06_blend_c DATA_SECTION(D_L06_001AF558) = 0;
+s32 g_ribbon_blend_c_l06 DATA_SECTION(D_L06_001AF558) = 0;
 
-s32 g_ribbon_l06_blend_d DATA_SECTION(D_L06_001AF55C) = {
+s32 g_ribbon_blend_d_l06 DATA_SECTION(D_L06_001AF55C) = {
 #include "data_inc/D_L06_001AF55C.inc"
 };
 
@@ -213,7 +213,7 @@ s32 g_switch_explode_param_a DATA_SECTION(D_L06_001AFC80) = {
 #include "data_inc/D_L06_001AFC80.inc"
 };
 
-f32 g_bob_l06_amplitude DATA_SECTION(D_L06_001AFCA0) = {
+f32 g_bob_amplitude_l06 DATA_SECTION(D_L06_001AFCA0) = {
 #include "data_inc/D_L06_001AFCA0.inc"
 };
 
@@ -289,7 +289,7 @@ f32 g_lift_path_offset DATA_SECTION(D_L06_001B0090) = {
 #include "data_inc/D_L06_001B0090.inc"
 };
 
-f32 g_aim_l06_cone_degrees DATA_SECTION(D_L06_001B0360) = {
+f32 g_aim_cone_degrees_l06 DATA_SECTION(D_L06_001B0360) = {
 #include "data_inc/D_L06_001B0360.inc"
 };
 
@@ -345,7 +345,7 @@ char g_str_gate_message_d[56] DATA_SECTION(D_L06_001B13F0) = {
 #include "data_inc/D_L06_001B13F0.inc"
 };
 
-char g_str_l06_item_trigger_debug[] DATA_SECTION(D_L06_001B1810) = {
+char g_str_item_trigger_debug_l06[] DATA_SECTION(D_L06_001B1810) = {
 #include "data_inc/D_L06_001B1810.inc"
 };
 
@@ -373,11 +373,11 @@ char g_str_spark_burst_debug[68] DATA_SECTION(D_L06_001B18E0) = {
 #include "data_inc/D_L06_001B18E0.inc"
 };
 
-s32 g_ribbon_l06_core_texture DATA_SECTION(D_L06_001B1924) = {
+s32 g_ribbon_core_texture_l06 DATA_SECTION(D_L06_001B1924) = {
 #include "data_inc/D_L06_001B1924.inc"
 };
 
-s32 g_ribbon_l06_halo_texture DATA_SECTION(D_L06_001B1928) = {
+s32 g_ribbon_halo_texture_l06 DATA_SECTION(D_L06_001B1928) = {
 #include "data_inc/D_L06_001B1928.inc"
 };
 

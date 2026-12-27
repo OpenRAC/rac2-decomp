@@ -10,7 +10,7 @@
  * multiplied by 6/5. The flash group reads the object's position into a local before the forward-vector
  * call: the longer life lets the loop pass hoist it past the larger PAL loop, which gives it its own slot.
  *
- * SpawnBurstEffects: offset explosion burst (family F6, see part_l16_spawn_explosion_burst). One flash group half
+ * SpawnBurstEffects: offset explosion burst (family F6, see part_spawn_explosion_burst_l16). One flash group half
  * a forward vector ahead of the object, then the configured particle groups. The two fire loops count
  * up in the source: the loop pass reverses them after hoisting the colour table address, which is what
  * orders the first loop's preheader. The emitters take their float parameters interleaved with the ints.
@@ -18,8 +18,8 @@
 #include "structs/vector.h"
 #include "structs/moby.h"
 
-extern float g_explosion_l00_inner_scale __attribute__((sda)), g_explosion_l00_outer_scale __attribute__((sda));
-extern int g_explosion_l00_particle_kind __attribute__((sda));
+extern float g_explosion_inner_scale_l00 __attribute__((sda)), g_explosion_outer_scale_l00 __attribute__((sda));
+extern int g_explosion_particle_kind_l00 __attribute__((sda));
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 extern CameraSystem g_camera_l00;
 extern PartTexByType g_particle_texture_table_l00;
@@ -31,13 +31,6 @@ typedef struct BurstPayload {
     u8 pad0C[0x10];
     float size;
 } BurstPayload;
-typedef struct BurstParticle {
-    u8 pad00[9];
-    u8 rate;
-    u16 lifetime;
-    u8 pad0C[0x14];
-    BurstPayload payload;
-} BurstParticle;
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, int, float, float);
 typedef struct BurstSettings {
     u8 pad00[0x14];
@@ -61,21 +54,21 @@ void burst_effects_spawn_pal(Moby *object, void *up)
             FastVecScale(position, object->rot_rows[0], 0.5f);
             qcopy(velocity, origin);
             FastVecAdd(velocity, velocity, position);
-            inner = g_explosion_l00_inner_scale * state->scale * 210000.0f;
-            outer = g_explosion_l00_outer_scale * state->scale * 210000.0f;
-            effect = part_spawn_gravity_fade(velocity, &g_zero_vector_l00, PAL_FRAMES(g_explosion_l00_particle_kind), 0x388EF7, 0, 100, 0,
+            inner = g_explosion_inner_scale_l00 * state->scale * 210000.0f;
+            outer = g_explosion_outer_scale_l00 * state->scale * 210000.0f;
+            effect = part_spawn_gravity_fade(velocity, &g_zero_vector_l00, PAL_FRAMES(g_explosion_particle_kind_l00), 0x388EF7, 0, 100, 0,
                 inner, outer, 0.0f, 0);
             if (effect) effect->texture = g_particle_texture_table_l00.fire_colors[0];
-            effect = part_spawn_gravity_fade(velocity, &g_zero_vector_l00, PAL_FRAMES(g_explosion_l00_particle_kind), 0xF7, 0, 100, 0,
+            effect = part_spawn_gravity_fade(velocity, &g_zero_vector_l00, PAL_FRAMES(g_explosion_particle_kind_l00), 0xF7, 0, 100, 0,
                 inner, outer, 0.0f, 0);
             if (effect) effect->texture = g_particle_texture_table_l00.fire_colors[0];
             for (i = 0; i < 2; i++) {
-                effect = part_spawn_gravity_fade(velocity, &g_zero_vector_l00, PAL_FRAMES(g_explosion_l00_particle_kind), 0x388EF7, 0,
+                effect = part_spawn_gravity_fade(velocity, &g_zero_vector_l00, PAL_FRAMES(g_explosion_particle_kind_l00), 0x388EF7, 0,
                     127, 0, inner, outer, 0.0f, 0);
                 if (effect) effect->texture = g_particle_texture_table_l00.fire_colors[5];
             }
             for (i = 0; i < 2; i++) {
-                effect = part_spawn_gravity_fade(velocity, &g_zero_vector_l00, PAL_FRAMES(g_explosion_l00_particle_kind), 0x388EF7, 0,
+                effect = part_spawn_gravity_fade(velocity, &g_zero_vector_l00, PAL_FRAMES(g_explosion_particle_kind_l00), 0x388EF7, 0,
                     127, 0, inner, outer, 0.0f, 0);
                 if (effect) effect->texture = g_particle_texture_table_l00.fire_colors[6];
             }
@@ -184,15 +177,15 @@ void burst_effects_spawn_pal(Moby *object, void *up)
             effect = SpawnSpinningSparkParticle(position, 0.0f, 1.0f, sign, velocity, 0x323232, 0, 1.01f,
                 state->scale * 315000.0f);
             if (effect) {
-                BurstParticle *particle = (BurstParticle *)effect;
-                BurstPayload *payload = &particle->payload;
+                Particle *particle = effect;
+                BurstPayload *payload = (BurstPayload *)particle->data;
                 effect->blend = 0x44;
-                particle->lifetime = PAL_FRAMES(math_random_int_range(40, 70));
-                particle->rate = FloatToInt(4.0f) + 64;
+                particle->timer = PAL_FRAMES(math_random_int_range(40, 70));
+                particle->draw_range = FloatToInt(4.0f) + 64;
                 payload->size = IntToFloat(PAL_FRAMES(math_random_int_range(1, 10)));
                 payload->kind = 3;
                 payload->alpha = 127;
-                payload->fade = particle->lifetime;
+                payload->fade = (u16)particle->timer;
             }
         }
     }

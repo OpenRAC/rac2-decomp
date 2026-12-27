@@ -13,15 +13,15 @@ extern u8 g_music_stream_state[];
 /* shared native body of family cbc1388ebe801e68 */
 /* Starts the animation in the given slot on an object, unless another one is already running, and sets its timer. (PAL: 50 Hz timings) */
 void anim_start_slot_pal(Moby *moby, int slot) {
-    Moby *state = g_music_stream_state;
+    Moby *animState = g_music_stream_state;
     SpaceShipVars *vars = moby->pvars;
     int bit;
-    if ((int)state->pvars != 0) return;
-    if ((int)state->pclass != -1) return;
+    if ((int)animState->pvars != 0) return;
+    if ((int)animState->pclass != -1) return;
     if (slot == vars->unk_4E8) return;
     bit = 1 << slot;
-    { u8 *entry = (u8 *)vars + slot * 4; *(int *)&state->pclass = (*(int *)(entry + 0x480) & 0x3fff) + 2000; }
-    state->next = 0;
+    { u8 *entry = (u8 *)vars + slot * 4; *(int *)&animState->pclass = (*(int *)(entry + 0x480) & 0x3fff) + 2000; }
+    animState->next = 0;
     vars->unk_4E8 = slot;
     vars->unk_4E4 = 1500;
     vars->unk_4E0 |= bit;
@@ -35,7 +35,7 @@ void anim_start_slot_pal(Moby *moby, int slot) {
  * The mask lives in the controller at +0x4E0 of the object at +0x68.
  */
 void anim_start_free_slot_in_range_pal(Moby *moby, int first, int last) {
-    SpaceShipVars *vars = moby->pvars;
+    SpaceShipVars *ctl = moby->pvars;
     int count;
     int offset;
     int i;
@@ -46,7 +46,7 @@ void anim_start_free_slot_in_range_pal(Moby *moby, int first, int last) {
     offset = math_random_int_below(count);
     for (i = 0; i < count; i++) {
         int slot = first + offset;
-        if (((vars->unk_4E0 >> slot) ^ 1) & 1) {
+        if (((ctl->unk_4E0 >> slot) ^ 1) & 1) {
             anim_start_slot(moby, slot);
             return;
         }
@@ -54,11 +54,11 @@ void anim_start_free_slot_in_range_pal(Moby *moby, int first, int last) {
     }
     i = 0;
     if (count > 0) {
-        int mask = vars->unk_4E0;
+        int mask = ctl->unk_4E0;
         for (; i < count; i++) {
             mask &= ~(1 << (first + i));
         }
-        vars->unk_4E0 = mask;
+        ctl->unk_4E0 = mask;
     }
     anim_start_slot(moby, first + offset);
 }

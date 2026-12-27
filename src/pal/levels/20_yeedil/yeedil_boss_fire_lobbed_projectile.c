@@ -7,10 +7,10 @@
    frames become 150 and 500. -O2 -G0 -ffunction-sections -frac2-hazard-labels, as v1.01's. */
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/particles.h"
 #include "pvars/yeedil_boss.h"
 
 extern void yeedil_boss_compute_shot_launch_pal(char *, char *, char *, float *);
-extern char *part_create_interpolated_emitter(int, int, void *, void *, void *, int, int, int);
 
 /* Clamps the aim angle's magnitude into [pi/6, pi/4], keeping its sign, then
    launches a projectile along the rotated, flattened offset.  Retail's
@@ -19,15 +19,15 @@ extern char *part_create_interpolated_emitter(int, int, void *, void *, void *, 
 char *yeedil_boss_fire_lobbed_projectile_pal(Moby *moby)
 {
     YeedilBossVars *state = moby->pvars;
-    float pos[4];
-    float vel[4];
-    float target_dir[4];
+    float launch_pos[4];
+    float launch_velocity[4];
+    float spread[4];
     float aim_angle;
-    float angle;
+    float heading;
 
     aim_angle = DEG(45);
-    yeedil_boss_compute_shot_launch_pal(moby, (char *)pos, (char *)vel, &aim_angle);
-    pos[2] = pos[2] + 1.0f;
+    yeedil_boss_compute_shot_launch_pal(moby, (char *)launch_pos, (char *)launch_velocity, &aim_angle);
+    launch_pos[2] = launch_pos[2] + 1.0f;
     if (aim_angle < 0.0f) {
         if (aim_angle > -DEG(30))
             aim_angle = -DEG(30);
@@ -39,18 +39,18 @@ char *yeedil_boss_fire_lobbed_projectile_pal(Moby *moby)
         else if (aim_angle < DEG(30))
             aim_angle = DEG(30);
     }
-    angle = FastAddRotations(aim_angle, moby->rot[2]);
-    vel[0] = FastCos(angle) * PAL_SPEED(PER_SEC(10));
-    vel[1] = FastSin(angle) * PAL_SPEED(PER_SEC(10));
-    vel[2] = -0.04f;
+    heading = FastAddRotations(aim_angle, moby->rot[2]);
+    launch_velocity[0] = FastCos(heading) * PAL_SPEED(PER_SEC(10));
+    launch_velocity[1] = FastSin(heading) * PAL_SPEED(PER_SEC(10));
+    launch_velocity[2] = -0.04f;
     if (math_random_int_below(2) != 0) {
-        FastVecScale(target_dir, vel, 75.0f);
+        FastVecScale(spread, launch_velocity, 75.0f);
     } else {
-        FastVecScale(target_dir, vel, math_random_float_range(0.4f, 0.6f) * 150.0f);
+        FastVecScale(spread, launch_velocity, math_random_float_range(0.4f, 0.6f) * 150.0f);
     }
-    FastVecAdd(target_dir, target_dir, pos);
-    FastVecSub(target_dir, g_hero.motion.pos, target_dir);
-    target_dir[2] = 0.0f;
-    vec_scale_to_length(target_dir, target_dir, PAL_SPEED(PER_SEC(10)));
-    return part_create_interpolated_emitter((int)moby, 0, pos, vel, target_dir, 0x96, 0x1F4, state->info.attack_damage[1]);
+    FastVecAdd(spread, spread, launch_pos);
+    FastVecSub(spread, g_hero.motion.pos, spread);
+    spread[2] = 0.0f;
+    vec_scale_to_length(spread, spread, PAL_SPEED(PER_SEC(10)));
+    return part_create_interpolated_emitter((int)moby, 0, launch_pos, launch_velocity, spread, 0x96, 0x1F4, state->info.attack_damage[1]);
 }

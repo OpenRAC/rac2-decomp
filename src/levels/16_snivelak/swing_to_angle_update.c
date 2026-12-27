@@ -24,11 +24,11 @@
  * SOFTWARE.
  */
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
-extern s32 ref_L16_0041EBE8_00(s8 *);
-extern void ref_L16_0041EBE8_01(s8 *, s32, s32);
-extern f32 ref_L16_0041EBE8_02(f32);
-extern void ref_L16_0041EBE8_03(s8 *, f32);
+extern void moby_spin_group_entities(s8 *, f32);
 extern f32 g_snivelak_swing_angle __attribute__((sda));
 extern f32 g_snivelak_swing_target_degrees __attribute__((sda));
 extern f32 g_snivelak_swing_accel_arcsec __attribute__((sda));
@@ -47,10 +47,10 @@ void swing_to_angle_update(Moby *moby) {
     state = moby->state;
     switch (state) {
     case 0:
-        if (ref_L16_0041EBE8_00(moby) != 0) {
+        if (flag_is_third_pending_set(moby) != 0) {
             g_snivelak_swing_angle = 0.0f;
             g_snivelak_swing_speed = 0.0f;
-            ref_L16_0041EBE8_01(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     case 1:
@@ -63,11 +63,11 @@ void swing_to_angle_update(Moby *moby) {
             g_snivelak_swing_angle = target_angle;
             final_speed = new_speed * g_snivelak_swing_bounce_factor;
             g_001B3AAC = final_speed;
-            if (ref_L16_0041EBE8_02(final_speed) < DEG_PER_SEC(1)) {
-                ref_L16_0041EBE8_01(moby, 2, -1);
+            if (math_fabs(final_speed) < DEG_PER_SEC(1)) {
+                moby_set_state(moby, 2, -1);
             }
         }
-        ref_L16_0041EBE8_03(moby, g_snivelak_swing_angle);
+        moby_spin_group_entities(moby, g_snivelak_swing_angle);
         break;
     }
 }

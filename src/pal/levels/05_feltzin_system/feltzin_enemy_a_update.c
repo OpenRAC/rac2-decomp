@@ -15,7 +15,7 @@
 
 extern void *state_get_stored_pointer_value(char *object);
 extern void level_append_object(char *object, int a1, int a2, int a3);
-extern void follower_l05_update_pal(char *object);
+extern void follower_update_l05_pal(char *object);
 extern void follower_start_wander_pal(char *object);
 extern Moby *g_moby_pool_start_l05 __attribute__((sda));
 typedef struct {
@@ -23,7 +23,7 @@ typedef struct {
     int x104, x108, pad10C, mode, pad114, pad118;
     int has_target;
     char *target;
-} Target05;
+} FeltzinEnemyTarget;
 extern void feltzin_enemy_init_position_pal(char *obj);
 extern void feltzin_enemy_fire_burst_shot_pal(char *object);
 extern void tail_trail_spawn_marks_a_pal(char *obj);
@@ -34,9 +34,9 @@ extern void tail_trail_spawn_marks_a_pal(char *obj);
 void feltzin_enemy_a_update_pal(Moby *object)
 {
     FeltzinEnemyAVars *state = object->pvars;
-    FlightMotion *motion;
-    VoicePoolRow *sound_rec;
-    VoicePoolRow *near_sound_rec;
+    FlightMotion *info;
+    VoicePoolRow *rec;
+    VoicePoolRow *rec2;
     char buf[0x10];
 
     if (object->state == 0) {
@@ -49,30 +49,30 @@ void feltzin_enemy_a_update_pal(Moby *object)
             level_append_object(object, 0, 0, 0);
         return;
     }
-    motion = (Target05 *)moby_get_motion_data(object);
-    if (motion->is_active == 0)
+    info = (FeltzinEnemyTarget *)moby_get_motion_data(object);
+    if (info->is_active == 0)
         return;
     {
         int one = 1;
 
-        follower_l05_update_pal(object);
+        follower_update_l05_pal(object);
         moby_process_collision_hit(object, 0, 0, 0);
         moby_check_player_in_view_and_range(object, one, 32.0f);
-        if (motion->is_active == one) {
+        if (info->is_active == one) {
             if (state->target != -1) {
-                motion->wants_side_offset = 1;
-                motion->target = &g_moby_pool_start_l05[state->target];
-                if (fast_vec_dist((char *)motion->target + 0x10, object->position) < 10.0f) {
-                    near_sound_rec = VOICE_ROW(state->sound_270);
-                    if ((char *)near_sound_rec->voice.moby != object ||
-                        near_sound_rec->voice.state == VOICE_FREE) {
+                info->wants_side_offset = 1;
+                info->target = &g_moby_pool_start_l05[state->target];
+                if (fast_vec_dist(info->target->position, object->position) < 10.0f) {
+                    rec2 = VOICE_ROW(state->sound_270);
+                    if ((char *)rec2->voice.moby != object ||
+                        rec2->voice.state == VOICE_FREE) {
                         if (math_random_int_below(0x190) == 0)
                             state->sound_270 =
                                 snd_play_from_class_bank(0xE, 0, object, 0xFBF);
                     }
                 }
             }
-            if (motion->sees_target != 0)
+            if (info->sees_target != 0)
                 feltzin_enemy_fire_burst_shot_pal(object);
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);
@@ -80,8 +80,8 @@ void feltzin_enemy_a_update_pal(Moby *object)
             tail_trail_spawn_marks_a_pal(object);
         }
     }
-    sound_rec = VOICE_ROW(state->sound_26C);
-    if ((char *)sound_rec->voice.moby != object || sound_rec->voice.state == VOICE_FREE)
+    rec = VOICE_ROW(state->sound_26C);
+    if ((char *)rec->voice.moby != object || rec->voice.state == VOICE_FREE)
         state->sound_26C = snd_play_from_class_bank(0, 6, object, 0xF73);
 }
 
@@ -121,12 +121,12 @@ extern void SpawnSpaceProjectile(char *object, int a1, int a2, int a3, float f0,
 void feltzin_enemy_fire_burst_shot_pal(char *object)
 {
     FeltzinEnemyAVars *state = ((Moby *)object)->pvars;
-    FlightMotion *effect_rec;
+    FlightMotion *info;
 
-    effect_rec = moby_get_motion_data(object);
-    if (effect_rec == 0)
+    info = moby_get_motion_data(object);
+    if (info == 0)
         return;
-    if (effect_rec->target == 0)
+    if (info->target == 0)
         return;
     if (state->delay != 0)
         return;
@@ -151,8 +151,8 @@ extern char g_beam_records[];
 void feltzin_enemy_b_update_pal(Moby *object)
 {
     FeltzinEnemyBVars *state = object->pvars;
-    FlightMotion *motion;
-    VoicePoolRow *sound_rec;
+    FlightMotion *r;
+    VoicePoolRow *rec;
     char buf[0x10];
 
     if (object->state == 0) {
@@ -178,8 +178,8 @@ void feltzin_enemy_b_update_pal(Moby *object)
         }
         return;
     }
-    motion = moby_get_motion_data(object);
-    if (motion->is_active == 0)
+    r = moby_get_motion_data(object);
+    if (r->is_active == 0)
         return;
     if (state->left_engine == 0 && state->right_engine == 0) {
         state->left_engine = (int)feltzin_helper_create(object, 0);
@@ -190,15 +190,15 @@ void feltzin_enemy_b_update_pal(Moby *object)
     {
         int one = 1;
 
-        follower_l05_update_pal(object);
+        follower_update_l05_pal(object);
         moby_process_collision_hit(object, 0, 0, 0);
         moby_check_player_in_view_and_range(object, one, 32.0f);
-        if (motion->is_active == one) {
+        if (r->is_active == one) {
             if (state->target != -1) {
-                motion->wants_side_offset = 1;
-                motion->target = &g_moby_pool_start_l05[state->target];
+                r->wants_side_offset = 1;
+                r->target = &g_moby_pool_start_l05[state->target];
             }
-            if (motion->is_on_screen != 0 && motion->sees_target != 0)
+            if (r->is_on_screen != 0 && r->sees_target != 0)
                 feltzin_enemy_fire_shot_pal(object);
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);
@@ -206,8 +206,8 @@ void feltzin_enemy_b_update_pal(Moby *object)
             tail_trail_spawn_marks_b_pal(object);
         }
     }
-    sound_rec = VOICE_ROW(state->sound);
-    if ((char *)sound_rec->voice.moby != object || sound_rec->voice.state == VOICE_FREE)
+    rec = VOICE_ROW(state->sound);
+    if ((char *)rec->voice.moby != object || rec->voice.state == VOICE_FREE)
         state->sound = snd_play_from_class_bank(1, 6, object, 0xF76);
     beam_update_records_pal(object);
     gfx_add_draw_callback_third(heavy_lancer_update, object);

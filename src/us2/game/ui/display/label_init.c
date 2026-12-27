@@ -7,17 +7,17 @@ extern void widget_init(void *);
 extern unsigned char g_font_glyphs_small[];
 
 /* Sets a text widget's fields to their defaults (v2.00 copy, with the extra fields 0x48-0x54). */
-void label_init_us2(UiLabel *widget)
+void label_init_us2(UiLabel *obj)
 {
-    widget_init(widget);
-    widget->font = (char *)g_font_glyphs_small;
-    widget->style = 1;
-    widget->text = 0;
-    *widget->base.scale = 1.0f;
-    widget->base.scale[1] = 1.0f;
-    widget->alignment = 1;
-    widget->fits = 0;
-    widget->max_width = 0x200;
-    widget->full_scale = 0.7f;
-    *(int *)((char *)widget + 0x54) = 1;
+    widget_init(&obj->base);
+    obj->font = (char *)g_font_glyphs_small;
+    obj->style = 1;
+    obj->text = 0;
+    *obj->base.scale = 1.0f;
+    obj->base.scale[1] = 1.0f;
+    obj->alignment = 1;
+    obj->fits = 0;
+    obj->max_width = 0x200;
+    obj->full_scale = 0.7f;
+    *(int *)((char *)obj + 0x54) = 1;
 }

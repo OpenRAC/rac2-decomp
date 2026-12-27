@@ -12,7 +12,7 @@ typedef struct {
     /* 0xC0 */ f32 timer;
 } TimerBurstVars;
 
-extern f32 g_train_l18_value_mid[] __attribute__((sda)); /* how long the timer runs */
+extern f32 g_train_value_mid_l18[] __attribute__((sda)); /* how long the timer runs */
 extern f32 g_burst_size_start __attribute__((sda)); /* the size at the start */
 extern f32 g_burst_size_end[] NOT_SDA; /* the size at the end */
 extern s32 g_burst_max_alpha __attribute__((sda)); /* the highest alpha */
@@ -29,7 +29,7 @@ void part_emit_timer_burst(Moby *moby)
 
     gfx_set_gs_register_constant();
     vars = moby->pvars;
-    fraction = vars->timer / g_train_l18_value_mid[0];
+    fraction = vars->timer / g_train_value_mid_l18[0];
     if (fraction > 1.0f) {
         fraction = 1.0f;
     } else if (fraction < 0.0f) {

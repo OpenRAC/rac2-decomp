@@ -14,33 +14,33 @@
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32, s32);
 
-void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
+void muckdweller_fire_spit_shot_pal(Moby *obj, s32 skip) {
     f32 pos[4] __attribute__((aligned(16)));
     f32 end[4] __attribute__((aligned(16)));
-    f32 offset[4] __attribute__((aligned(16)));
+    f32 tmp[4] __attribute__((aligned(16)));
     f32 velocity[4] __attribute__((aligned(16)));
     f32 acceleration[4] __attribute__((aligned(16)));
-    f32 particle_pos[4] __attribute__((aligned(16)));
-    MuckdwellerVars *state = moby->pvars;
+    f32 particlePos[4] __attribute__((aligned(16)));
+    MuckdwellerVars *state = obj->pvars;
     f32 angle, yaw, distance, height;
     u8 *particle;
 
-    distance = vec_distance_xy(moby->position, state->aim.moby->position);
-    height = state->aim.moby->position[2] - moby->position[2];
-    angle = fast_subtract_rotations(fast_arc_tan(distance, height), moby->rot[1]);
+    distance = vec_distance_xy(obj->position, state->aim.moby->position);
+    height = state->aim.moby->position[2] - obj->position[2];
+    angle = fast_subtract_rotations(fast_arc_tan(distance, height), obj->rot[1]);
     if (angle > DEG(20)) angle = DEG(20);
     else if (angle < -DEG(20)) angle = -DEG(20);
-    angle = FastAddRotations(angle, moby->rot[1]);
-    yaw = moby->rot[2];
+    angle = FastAddRotations(angle, obj->rot[1]);
+    yaw = obj->rot[2];
 
-    moby_transform_joint_to_world(moby, 0, pos);
-    vec_scale_to_length(offset, moby->rot_rows, -0.4f);
-    FastVecAdd(pos, pos, offset);
-    vec_scale_to_length(offset, moby->rot_rows[2], 0.3f);
-    FastVecAdd(pos, pos, offset);
+    moby_transform_joint_to_world(obj, 0, pos);
+    vec_scale_to_length(tmp, obj->rot_rows, -0.4f);
+    FastVecAdd(pos, pos, tmp);
+    vec_scale_to_length(tmp, obj->rot_rows[2], 0.3f);
+    FastVecAdd(pos, pos, tmp);
 
     if (state->aim.moby->oclass == MOBY_CLASS_BURSTING_POD) {
-        coll_sweep_from_object(moby, pos, 1.0f, 0x4000001, (f32)state->info.damage, 1.0f, 0, 1, 0);
+        coll_sweep_from_object(obj, pos, 1.0f, 0x4000001, (f32)state->info.damage, 1.0f, 0, 1, 0);
         return;
     }
 
@@ -55,8 +55,8 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
         }
         vec_build_spherical_offset(end, state->distance, yaw, angle);
         FastVecAdd(end, end, pos);
-        coll_cast_object_line(moby, pos, end, (f32)state->info.damage, 0x4000001, 1.0f, 0, 1, 0);
-        coll_sweep_from_object(moby, end, 0.3f, 0x4000001, (f32)state->info.damage, 1.0f, 0, 1, 0);
+        coll_cast_object_line(obj, pos, end, (f32)state->info.damage, 0x4000001, 1.0f, 0, 1, 0);
+        coll_sweep_from_object(obj, end, 0.3f, 0x4000001, (f32)state->info.damage, 1.0f, 0, 1, 0);
     }
     if (skip) return;
 
@@ -75,10 +75,10 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
                 color1 = 0x30304020;
                 color2 = 0x30304020;
             }
-            qcopy(particle_pos, pos);
-            particle_pos[0] += math_random_float_range(-0.18f, 0.18f);
-            particle_pos[1] += math_random_float_range(-0.18f, 0.18f);
-            particle_pos[2] += math_random_float_range(-0.18f, 0.18f);
+            qcopy(particlePos, pos);
+            particlePos[0] += math_random_float_range(-0.18f, 0.18f);
+            particlePos[1] += math_random_float_range(-0.18f, 0.18f);
+            particlePos[2] += math_random_float_range(-0.18f, 0.18f);
             vec_build_spherical_offset(velocity, PAL_SPEED(0.15f), yaw, angle);
             velocity[2] += math_random_float_range(PAL_SPEED(PER_SEC_SQ(27)), PAL_SPEED(PER_SEC_SQ(33)));
             vec_build_spherical_offset(acceleration, PAL_SPEED(PER_SEC_SQ(30)),
@@ -87,7 +87,7 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
             life = FloatToInt((math_random_float_range(2.0f, 4.0f) * 5.0f + 2.0f) * PER_SEC(10));
             size = FloatToInt((math_random_float_range(20.0f, 24.0f) * 5.0f + 2.0f) * PER_SEC(10));
             duration = FloatToInt((math_random_float_range(30.0f, 36.0f) * 5.0f + 2.0f) * PER_SEC(10));
-            spawned = part_spawn_trail(particle_pos, velocity, acceleration, color1, color2,
+            spawned = part_spawn_trail(particlePos, velocity, acceleration, color1, color2,
                                     life, size, duration, -1);
             if (spawned) {
                 if (!state->particle) state->particle = spawned;
@@ -110,10 +110,10 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
                 color1 = 0x80306000;
                 color2 = 0x30304000;
             }
-            qcopy(particle_pos, pos);
-            particle_pos[0] += math_random_float_range(-0.24f, 0.24f);
-            particle_pos[1] += math_random_float_range(-0.24f, 0.24f);
-            particle_pos[2] += math_random_float_range(-0.24f, 0.24f);
+            qcopy(particlePos, pos);
+            particlePos[0] += math_random_float_range(-0.24f, 0.24f);
+            particlePos[1] += math_random_float_range(-0.24f, 0.24f);
+            particlePos[2] += math_random_float_range(-0.24f, 0.24f);
             vec_build_spherical_offset(velocity, PAL_SPEED(PER_SEC(10)),
                           FastAddRotations(yaw, math_random_float_range(-18.0f, 18.0f) * DEG(1)), angle);
             velocity[2] += math_random_float_range(PAL_SPEED(PER_SEC_SQ(21)), 0.015000001f);
@@ -123,7 +123,7 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
             life = FloatToInt((math_random_float_range(2.0f, 4.0f) * 5.0f + 2.0f) * PER_SEC(10));
             size = FloatToInt((math_random_float_range(20.0f, 24.0f) * 5.0f + 2.0f) * PER_SEC(10));
             duration = FloatToInt((math_random_float_range(100.0f, PAL_SPEED(100.0f)) * 5.0f + 2.0f) * PER_SEC(10));
-            spawned = part_spawn_trail(particle_pos, velocity, acceleration, color1, color2,
+            spawned = part_spawn_trail(particlePos, velocity, acceleration, color1, color2,
                                     life, size, duration, -1);
             if (spawned && variant) spawned->blend = 0x48;
         }

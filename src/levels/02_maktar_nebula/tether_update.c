@@ -47,7 +47,7 @@ void tether_update(Moby *actor) {
                 state->effect_moby = effect;
                 if (effect) {
                     moby_init_child_from_parent(effect, actor);
-                    *(unsigned short *)((state->effect_moby) + 0x34) |= 2;
+                    state->effect_moby->flags |= 2;
                 }
             }
         } else {
@@ -133,9 +133,9 @@ void tether_update(Moby *actor) {
     }
     if (state->effect_moby) {
         matrix_mul_vec3(effect_point, effectOffset003E87D8, actor->rot_rows);
-        FastVecAdd((state->effect_moby) + 0x10, effect_point, actor->position);
-        *(float *)((state->effect_moby) + 0xF8) = actor->rot[2];
-        *(float *)((state->effect_moby) + 0x2C) = *(float *)(*(char **)((state->effect_moby) + 0x24) + 0x24) * g_tether_strand_params[3];
+        FastVecAdd(state->effect_moby->position, effect_point, actor->position);
+        state->effect_moby->rot[2] = actor->rot[2];
+        state->effect_moby->scale = *(float *)(*(char **)(((void *)state->effect_moby) + 0x24) + 0x24) * g_tether_strand_params[3];
     }
     if (flag_is_third_pending_set(target))
         gfx_add_draw_callback_first(DrawMirroredRibbons, actor);

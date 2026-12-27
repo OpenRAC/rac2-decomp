@@ -22,52 +22,52 @@ extern void SpawnExplosionEffects_pal(void *o, void *a, void *b, f32 f0, f32 f1,
 /* State 0 arms the object and moves it to vars 1; vars 1 moves to vars 2 once moby_get_hit
    finds a match while the vars word is clear; vars 2 makes the three SpawnExplosionEffects_pal calls,
    sets bit 2 of byte +0x1E of every entity of the group at +4 and calls DeleteMoby. */
-void barlow_effect_burst_update_pal(Moby *moby)
+void barlow_effect_burst_update_pal(Moby *object)
 {
-    BarlowEffectBurstVars *vars = moby->pvars;
-    f32 origin[4] __attribute__((aligned(16)));
-    f32 offset[4] __attribute__((aligned(16)));
-    u16 *light_ids;
-    u8 *light;
+    BarlowEffectBurstVars *vars = object->pvars;
+    f32 A[4] __attribute__((aligned(16)));
+    f32 B[4] __attribute__((aligned(16)));
+    u16 *idPtr;
+    u8 *entity;
 
-    switch (moby->state) {
+    switch (object->state) {
     case 0:
-        moby->in_view = 0;
-        moby->flags |= MOBY_HIDDEN;
-        moby_set_state(moby, 1, -1);
+        object->in_view = 0;
+        object->flags |= MOBY_HIDDEN;
+        moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) != 0) {
+        if (moby_get_hit(object, 0x4010000, 0) != 0) {
             if (vars->unk_00 == 0)
-                moby_set_state(moby, 2, -1);
+                moby_set_state(object, 2, -1);
         }
-        moby->hit_slot = MOBY_NO_HIT;
+        object->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        ScatterObjectPieces_pal(moby, g_barlow_burst_scatter_a, g_barlow_burst_scatter_b, g_barlow_burst_scatter_c, 0x7F, 0,
+        ScatterObjectPieces_pal(object, g_barlow_burst_scatter_a, g_barlow_burst_scatter_b, g_barlow_burst_scatter_c, 0x7F, 0,
                           g_barlow_burst_scatter_param, 1, 0xFFFF, 0xFF, 0);
-        part_spawn_scaled_bolts_pal(moby, 5, 0.0f);
-        *(VecQuad *)origin = 0;
-        origin[2] = PAL_SPEED(PER_SEC(10));
-        vec_local_offset_to_world(moby, offset, 0.0f, 0.0f, 4.0f);
-        SpawnExplosionEffects_pal(moby, origin, offset, 0.0f, 0.0f, 50, 10, 10, 3.0f, 1.0f, 9.0f, 2.25f, -1, 15.0f, 1, 7,
+        part_spawn_scaled_bolts_pal(object, 5, 0.0f);
+        *(VecQuad *)A = 0;
+        A[2] = PAL_SPEED(PER_SEC(10));
+        vec_local_offset_to_world(object, B, 0.0f, 0.0f, 4.0f);
+        SpawnExplosionEffects_pal(object, A, B, 0.0f, 0.0f, 50, 10, 10, 3.0f, 1.0f, 9.0f, 2.25f, -1, 15.0f, 1, 7,
                       -1, 0, 0x810001);
-        SpawnExplosionEffects_pal(moby, origin, offset, 0.0f, 0.0f, 5, 1, 1, 0.0f, 0.0f, 9.0f, 2.25f, -1, 0.0f, 0, 0, -1,
+        SpawnExplosionEffects_pal(object, A, B, 0.0f, 0.0f, 5, 1, 1, 0.0f, 0.0f, 9.0f, 2.25f, -1, 0.0f, 0, 0, -1,
                       1, 0x810001);
-        SpawnExplosionEffects_pal(moby, origin, offset, 0.0f, 0.0f, 5, 1, 1, 0.0f, 0.0f, 9.0f, 2.25f, -1, 0.0f, 0, 0, -1,
+        SpawnExplosionEffects_pal(object, A, B, 0.0f, 0.0f, 5, 1, 1, 0.0f, 0.0f, 9.0f, 2.25f, -1, 0.0f, 0, 0, -1,
                       2, 0x810001);
         if (vars->light_list != 0) {
-            for (light_ids = g_instance_groups_l04[vars->light_list];
-                 light_ids != 0 &&
-                 ((light_ids != 0 && (s16)light_ids[-1] >= 0) || light_ids == g_instance_groups_l04[vars->light_list]);
-                 light_ids++) {
-                light = g_tie_table_l04 + ((*light_ids & 0x7FFF) << 5);
-                if (light == 0)
+            for (idPtr = g_instance_groups_l04[vars->light_list];
+                 idPtr != 0 &&
+                 ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == g_instance_groups_l04[vars->light_list]);
+                 idPtr++) {
+                entity = g_tie_table_l04 + ((*idPtr & 0x7FFF) << 5);
+                if (entity == 0)
                     break;
-                light[0x1E] |= 4;
+                entity[0x1E] |= 4;
             }
         }
-        DeleteMoby(moby);
+        DeleteMoby(object);
         break;
     }
 }

@@ -8,14 +8,13 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/collision.h"
-
-extern void miniturret_glove_draw(char *);
+#include "game/render.h"
+#include "game/moby.h"
 
 extern void CalculateAimedLaunchVelocity(void *, void *, int, float, float, float, float, int);
-extern void ref_L00_003EAA58_00(void *, char *);
 extern char *miniturret_spawn_shot(void *, void *);
 /* Updates the Miniturret Glove: it aims, then shoots a miniturret after a short wind-up. */
-void miniturret_l00_glove_update(Moby *self)
+void miniturret_glove_update_l00(Moby *self)
 {
     char muzzlePos[16], aimPos[16];
     char *aimPosPtr;
@@ -61,5 +60,5 @@ void miniturret_l00_glove_update(Moby *self)
         if (fast_dec_word_timer(&vars->timer)) self->state = 1;
         break;
     }
-    ref_L00_003EAA58_00(miniturret_glove_draw, self);
+    gfx_register_overlay_draw_callback(miniturret_glove_draw, self);
 }

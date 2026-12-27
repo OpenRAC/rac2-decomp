@@ -50,7 +50,7 @@ void CollectBolts(Moby *obj) {
         break;
     }
     g_player_bolts = g_player_bolts + score;
-    if (*(u8 *)(*(u8 **)((u8 *)obj + 0x68) + 0x40) != 0 || (g_bolt_pickup_enabled != 0 && (u32)obj < g_moby_pool_end))
+    if (*(u8 *)(*(u8 * *)&obj->pvars + 0x40) != 0 || (g_bolt_pickup_enabled != 0 && (u32)obj < g_moby_pool_end))
         g_level_bolt_scores[g_current_map_index] += score;
     level_forward_value(0xB4);
     vec_random_direction(sparkDir, PER_SEC_SQ(42), PER_SEC(1));

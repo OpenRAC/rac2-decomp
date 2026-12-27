@@ -10,6 +10,7 @@
 #include "game/render.h"
 #include "globals/ring_entry.h"
 #include "structs/world_quad.h"
+#include "game/particles.h"
 
 /* A quadword vector: .q moves all four floats at once. */
 
@@ -39,7 +40,6 @@ extern void FastVecScale(void *out, float scale, void *in);
 extern void FastVecCross(void *out, void *a, void *b);
 extern void transform_vector(void *out, void *point, void *matrix);
 extern void mesh_draw_four_signs_pal(Moby *moby, float fade);
-extern void jitter_trail_draw(void);
 
 /* Draws the active rings, growing and fading with age, and a flickering core quad, all
    facing g_camera_eye_l00; the effect fades out over the last 30 frames of its life. */

@@ -20,7 +20,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
-
+#include "game/moby.h"
 
 typedef struct { float r, g, b; } Color;
 /* The hit pointer is outside the GP-relative displacement range. */
@@ -36,11 +36,8 @@ extern float g_bouncing_explosive_min_time __attribute__((sda));
 extern float g_bouncing_explosive_slowdown __attribute__((sda));
 extern float g_bouncing_explosive_bounce_damping __attribute__((sda));
 extern float g_bouncing_explosive_friction __attribute__((sda));
-extern void moby_forward_position_call(void *, void *, int);
 extern Particle *SpawnSpinningSparkParticle(Vec4 *, float, float, float, int, const Vec4 *, float, int, int);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern int coll_process_hit(Vec4 *, float, int, char *, HitInfo *);
-extern void DeleteMoby(void *);
 
 /* Per-frame update of a bouncing explosive. The status byte at +0x20 selects the phase: 0 and 1
    in flight (1 becomes 0 once it starts to fall), 2 sliding along the ground and changing color,

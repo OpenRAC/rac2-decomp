@@ -5,7 +5,7 @@
 
 /*
  * Classes 2877, 2878, 2879, 2880.
- * Its update: debris_l04_piece_update.
+ * Its update: debris_piece_update_l04.
  */
 typedef struct DebrisPiece2Vars {
     /* 0x00 */ u8 pad_00[0x8];

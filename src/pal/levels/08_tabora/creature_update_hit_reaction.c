@@ -12,22 +12,22 @@ extern int moby_apply_damage_to_object_pal(char *, char *, int);
    sub-object, the shared sprite pass, then the dispatch the shared tag call returns. */
 void creature_update_hit_reaction_pal(Moby *moby) {
     DesertDuneMonsterVars *vars = moby->pvars;
-    int result;
+    int hitResult;
 
     moby_update_ground_probe(moby);
     moby->scale = moby->pclass->scale;
     moby_halve_linked_scale(moby);
-    result = moby_apply_damage_to_object_pal(moby, &vars->reaction.fade.timer, 0);
-    if (result == 0) {
+    hitResult = moby_apply_damage_to_object_pal(moby, &vars->reaction.fade.timer, 0);
+    if (hitResult == 0) {
         return;
     }
-    if (result == 1) {
+    if (hitResult == 1) {
         float vec[4];
 
         FastVecSub(vec, moby->position, g_hero.motion.pos);
         vec_scale_to_length(vars->push, vec, PAL_SPEED(PER_SEC(10)));
     } else {
-        if (result == 4) {
+        if (hitResult == 4) {
             vars->reaction.no_motion = 0;
             vars->reaction.area_path = -1;
         }

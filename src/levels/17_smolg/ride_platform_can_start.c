@@ -32,7 +32,7 @@
 #endif
 
 extern struct Gl { s32 w0; s32 w1; s32 w2; } g_controller_active;
-extern s32 ref_L17_003C5B68_00 __attribute__((sda));
+extern s32 g_moby_pool_start __attribute__((sda));
 
 /* Tells whether a ride platform can start moving now. Returns 1 for a class 0x920 platform, or
    for a class 0x929 platform that is empty, stopped and whose trigger is finished. Returns 0
@@ -68,7 +68,7 @@ success:
         if (trigger_index == -1) {
             return 1;
         }
-        trigger = (void *) (ref_L17_003C5B68_00 + (trigger_index << 8));
+        trigger = (void *) (g_moby_pool_start + (trigger_index << 8));
         if (trigger == NULL) {
             return 1;
         }

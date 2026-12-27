@@ -23,24 +23,24 @@ typedef struct {
 /* Draws the radial menu with its eight item slots and eight icons, when the menu is open (USA v2.00 layout). */
 void quick_select_screen_draw_us2(UiQuickSelectScreen *self)
 {
-    UiSprite *highlight;
-    UiSprite *arrow_left;
-    UiSprite *arrow_right;
-    char *entry, *icon;
-    UiSprite *cursor;
-    char *slot, *icon_slot;
+    UiSprite *widget214;
+    UiSprite *widget2A8;
+    UiSprite *widget2F4;
+    char *recordCursor, *iconCursor;
+    UiSprite *cursorWidget;
+    char *recordMethodSlot, *iconMethodSlot;
     int i, j;
-    float *scale;
+    float *pos;
     int *color;
     if (self->enabled) {
         if (g_pad_state.pressed_unmasked&PAD_DIRECTIONS) math_ping_pong_blend_values(0,0,1,1,1);
-        highlight=&self->cursor; arrow_left=&self->ring_back; arrow_right=&self->ring_frame;
-        color=widget_get_colors(highlight);
-        cursor=&self->ring_cursor;
+        widget214=&self->cursor; widget2A8=&self->ring_back; widget2F4=&self->ring_frame;
+        color=widget_get_colors(widget214);
+        cursorWidget=&self->ring_cursor;
         *color=math_ping_pong_blend_values(0x60442D00,0x70FFFEED,20,1,0);
-        entry=self->ring_slots;
+        recordCursor=self->ring_slots;
         sprite_draw(&self->back);
-        slot=&self->ring_slots[0].base.vtable;
+        recordMethodSlot=&self->ring_slots[0].base.vtable;
         sprite_draw(&self->inner);
         sprite_draw(&self->frame);
         sprite_draw(&self->border);
@@ -52,23 +52,23 @@ void quick_select_screen_draw_us2(UiQuickSelectScreen *self)
         widget_set_visible(&self->name_label,0);
         quick_select_screen_draw_gadget_grid(self);
         quick_select_screen_draw_weapon_grid_us2(self);
-        sprite_draw(highlight);sprite_draw(arrow_left);sprite_draw(arrow_right);
-        scale=widget_get_scale(arrow_left); *scale=-*scale;
-        scale=widget_get_scale(arrow_right); *scale=-*scale;
-        sprite_draw(arrow_left);sprite_draw(arrow_right);
-        scale=widget_get_scale(arrow_left); *scale=-*scale;
-        scale=widget_get_scale(arrow_right); *scale=-*scale;
-        for(i=7;i>=0;i--,entry+=0x4C,slot+=0x4C) {
-            DrawMethod *m=*(DrawMethod **)slot;
-            m->draw(entry+m->adjustment);
+        sprite_draw(widget214);sprite_draw(widget2A8);sprite_draw(widget2F4);
+        pos=widget_get_scale(widget2A8); *pos=-*pos;
+        pos=widget_get_scale(widget2F4); *pos=-*pos;
+        sprite_draw(widget2A8);sprite_draw(widget2F4);
+        pos=widget_get_scale(widget2A8); *pos=-*pos;
+        pos=widget_get_scale(widget2F4); *pos=-*pos;
+        for(i=7;i>=0;i--,recordCursor+=0x4C,recordMethodSlot+=0x4C) {
+            DrawMethod *method=*(DrawMethod **)recordMethodSlot;
+            method->draw(recordCursor+method->adjustment);
         }
-        icon=self->ring_icons;icon_slot=&self->ring_icons[0].base.vtable;
-        for(j=7;j>=0;j--,icon+=0x3C,icon_slot+=0x3C) {
-            DrawMethod *m=*(DrawMethod **)icon_slot;
-            m->draw(icon+m->adjustment);
+        iconCursor=self->ring_icons;iconMethodSlot=&self->ring_icons[0].base.vtable;
+        for(j=7;j>=0;j--,iconCursor+=0x3C,iconMethodSlot+=0x3C) {
+            DrawMethod *method=*(DrawMethod **)iconMethodSlot;
+            method->draw(iconCursor+method->adjustment);
         }
-        sprite_draw(cursor);
-        *widget_get_colors(cursor)=0x80FFDE8D;
+        sprite_draw(cursorWidget);
+        *widget_get_colors(cursorWidget)=0x80FFDE8D;
         radial_menu_layout_items(&g_ui[0]->hud,0xF3,0x2B,0x70);
     }
 }

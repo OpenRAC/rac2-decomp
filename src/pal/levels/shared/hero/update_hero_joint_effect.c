@@ -11,6 +11,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+
 extern unsigned char g_cheats[] __attribute__((sda));
 
 /* Create and pose the hero effect object, then advance and blend its colors. */
@@ -24,15 +25,15 @@ void UpdateHeroJointEffect_pal(void)
     unsigned int color;
     if (g_hero.antenna_moby == 0) {
         Moby *created;
-        created = CreateMoby(0x4B4);
+        created = CreateMoby(0x4B4 /* moby class 1204 */);
         g_hero.antenna_moby = created;
         if (created) {
             created->glow_color = 0x801432D7;
             g_hero.antenna_glow_color = 0x301432D7;
             {
                 Moby *placed = g_hero.antenna_moby;
-                qcopy_nc(placed->position, (VecQuad *)g_hero.motion.pos);
-                qcopy_nc(placed->rot, (VecQuad *)g_hero.motion.rot);
+                qcopy_nc(placed->position, g_hero.motion.pos);
+                qcopy_nc(placed->rot, g_hero.motion.rot);
                 placed->draw_dist = 0x40;
                 g_hero.antenna_moby->in_view = 1;
                 g_hero.antenna_moby->update_dist = 0;
@@ -45,7 +46,7 @@ void UpdateHeroJointEffect_pal(void)
     }
     if ((g_hero.moby->flags ^ 1) & 1) {
         moby_transform_joint_to_world(g_hero.moby, 7, joint);
-        qcopy((VecQuad *)g_hero.glow_pos[3], joint);
+        qcopy(g_hero.glow_pos[3], joint);
         hero_queue_glow_draw_routine();
         if (g_hero.antenna_moby) {
             moby_transform_joint_point(g_hero.moby, 7, matrix);
@@ -63,7 +64,7 @@ void UpdateHeroJointEffect_pal(void)
     g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, PAL_SPEED(PER_SEC(DEG(170))));
     first = 0x281414C8;
     second = 0x1E00004B;
-    if (!FastDecTimer((short *)&g_hero.antenna_flash_timer)) {
+    if (!FastDecTimer(&g_hero.antenna_flash_timer)) {
         g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, PAL_SPEED(DEG_PER_SEC(700)));
         switch (g_hero.antenna_flash_kind) {
         case 1: first = 0x2814C814; second = 0x1E004B00; break;

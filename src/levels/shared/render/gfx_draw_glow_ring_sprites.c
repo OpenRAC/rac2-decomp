@@ -8,7 +8,7 @@
 #include "game/particles.h"
 
 /* Glow ring: four pulsing sprites along the actor's facing, each faded in. */
-extern unsigned char ref_L03_00425108_00[];
+extern unsigned char g_camera_eye[];
 
 
 /* Draws four pulsing glow sprites in a row in front of the object. */
@@ -21,7 +21,7 @@ void gfx_draw_glow_ring_sprites(Moby *moby)
     int i;
 
     vec_copy(src, moby->position);
-    FastVecSub(glowPos, ref_L03_00425108_00, src);
+    FastVecSub(glowPos, g_camera_eye, src);
     vec_scale_to_length(glowPos, glowPos, -0.3f);
     vec_scale_to_length(stepVec, glowPos, 0.1f);
     FastVecAdd(glowPos, glowPos, src);

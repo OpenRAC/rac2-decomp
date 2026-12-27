@@ -8,13 +8,13 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/animation.h"
+#include "game/hero.h"
 
 extern int g_active_rider_count;
 extern int g_enemy_spawn_enabled;
 extern CameraSystem g_camera_l11;
 extern void anim_play_on_self_and_owner(void *, int, int, int, int);
 extern void saur_beast_flag_id_list(void *);
-extern int hero_check_distance_zones(void *, void *, int, int, int, float, float);
 /* Runs the Saur-Beast's basic setup and per-frame checks: sets its stats on the first frame, keeps it on the ground, and reacts when it is hit. */
 void saur_beast_update_base(Moby *obj) {
  SaurBeastVars *d=obj->pvars; int hit_result; Moby *attacker;
@@ -44,7 +44,7 @@ void saur_beast_update_base(Moby *obj) {
   obj->anim_speed=math_random_float_range(0.5f,1.25f);
   if (d->linked_moby!=-1) moby_set_state(obj,2,-1);
  }
- if(obj->in_view && fast_vec_dist(obj->position,(char *)g_camera_l11.pos)<24.0f) {moby_update_ground_check(obj);obj->shadow_range=22;}
+ if(obj->in_view && fast_vec_dist(obj->position,g_camera_l11.pos)<24.0f) {moby_update_ground_check(obj);obj->shadow_range=22;}
  if(obj->behavior!=3) {
   float height=coll_probe_ground_height_below(obj->position,0,0.5f);
   obj->position[2]-=1.1466668f;
@@ -61,7 +61,7 @@ void saur_beast_update_base(Moby *obj) {
    switch(hit_result) {
    case 1: break;
    case 2: case 3: anim_start_blended(d->target,8,0,3);break;
-   case 4: case 5: anim_start_blended(d->target,9,0,3); *(int *)(*(u8 **)((d->target)+0x68)+0x26c)=0;break;
+   case 4: case 5: anim_start_blended(d->target,9,0,3); *(int *)(d->target->pvars+0x26c)=0;break;
    }
   }
   saur_beast_flag_id_list(obj);

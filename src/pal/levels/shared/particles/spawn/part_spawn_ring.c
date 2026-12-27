@@ -6,9 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-
-extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+#include "game/particles.h"
 
 /* part_spawn_ring_pal, the PAL copy of part_spawn_ring, written as part_emit_disk_particles_pal: 1/60 becomes 1/50, the
  * three FloatToInt arguments take the 50 Hz scale, and the acceleration address sits in a local set
@@ -18,8 +16,8 @@ extern struct Particle *part_spawn_trail(void *position, void *start_velocity, v
  * nops before the div.s pairs. The acceleration clear is qzero_nc: cse forgets the frame
  * addresses there, so the constructor call builds them again, as retail does. */
 
-extern int g_ring_l08_color_start __attribute__((sda)), g_ring_l08_color_end __attribute__((sda));
-extern int g_ring_l08_color_start_2 __attribute__((sda)), g_ring_l08_color_end_2 __attribute__((sda));
+extern int g_ring_color_start_l08 __attribute__((sda)), g_ring_color_end_l08 __attribute__((sda));
+extern int g_ring_color_start_2_l08 __attribute__((sda)), g_ring_color_end_2_l08 __attribute__((sda));
 extern float g_ring_red_min __attribute__((sda)), g_ring_red_max __attribute__((sda));
 extern float g_ring_green_min __attribute__((sda)), g_ring_green_max __attribute__((sda));
 extern float g_ring_blue_min __attribute__((sda)), g_ring_blue_max __attribute__((sda));
@@ -34,17 +32,17 @@ void part_spawn_ring_pal(Moby *object, void *position, int count,
 {
     struct { Vec4 offset, velocity, acceleration, inherited; } frame;
     MiningVehicleVars *state = object->pvars;
-    int start_color = g_ring_l08_color_start;
-    int end_color = g_ring_l08_color_end;
+    int start_color = g_ring_color_start_l08;
+    int end_color = g_ring_color_end_l08;
     int n;
-    float component, length, magnitude;
+    float component, length, max_speed;
     int kind, duration, size;
     Particle *particle;
     Vec4 *acceleration;
 
     if (!GetCollHitMaterial()) {
-        start_color = g_ring_l08_color_start_2;
-        end_color = g_ring_l08_color_end_2;
+        start_color = g_ring_color_start_2_l08;
+        end_color = g_ring_color_end_2_l08;
     }
     if (count > 0) {
         n = count;
@@ -57,9 +55,9 @@ void part_spawn_ring_pal(Moby *object, void *position, int count,
         frame.offset.f[2] = 0.0f;
         matrix_mul_vec3(&frame.offset, &frame.offset, object->rot_rows);
         length = FastVecLength(&frame.offset);
-        magnitude = speed * ((outer_radius - length) * 0.020000001f) / outer_radius;
+        max_speed = speed * ((outer_radius - length) * 0.020000001f) / outer_radius;
         vec_scale_to_length(&frame.velocity, &frame.offset,
-                     math_random_float_range(magnitude / g_ring_speed_min_divisor, magnitude));
+                     math_random_float_range(max_speed / g_ring_speed_min_divisor, max_speed));
         frame.inherited.q = *(VecQuad *)state->vel;
         frame.inherited.f[2] *= g_ring_boost_scale;
         FastVecAdd(&frame.velocity, &frame.velocity, &frame.inherited);

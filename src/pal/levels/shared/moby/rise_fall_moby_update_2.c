@@ -6,19 +6,17 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "globals/rise_fall_sparks.h"
-/* rise_l02_fall_moby_update_pal, the PAL copy of rise_fall_moby_update: the same C, where the timers in fields
+/* rise_fall_moby_update_l02_pal, the PAL copy of rise_fall_moby_update: the same C, where the timers in fields
    0x1C, 0x84, 0xC and 0x10 take the 50 Hz scale. */
 #include "structs/moby.h"
-extern void surface_grid_build_control(void *);
+#include "game/ui.h"
 extern void surface_grid_update_wave_tables_pal(void *);
-extern void surface_grid_update_heights(void *);
 extern void surface_grid_update_pal(void *);
 extern void surface_grid_spawn_effect_pal(void *);
-extern void surface_grid_draw(void *);
 extern RiseFallSparks g_surface_grid_noise_table_l00[];
 /* Runs the rise-and-fall surface: ramps its height up, holds, ramps down and holds again, then
    rebuilds and draws the surface grid. */
-void rise_l02_fall_moby_update_pal(Moby *object)
+void rise_fall_moby_update_l02_pal(Moby *object)
 {
     char *work=object->pvars;
     int i,ticks;

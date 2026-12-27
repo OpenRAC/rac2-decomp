@@ -18,11 +18,11 @@ extern void part_spawn_masked_debris_pal(char *, int, void *, float, float, floa
 extern void part_spawn_scaled_bolts_pal(char *, float, int);
 
 /* Breakable object that bursts into debris and one bolt when hit, then hides and deletes itself after a short count (PAL copy). */
-void breakable_object_update_burst_pal(Moby *arg)
+void breakable_object_update_burst_pal(Moby *moby_arg)
 {
-    Moby *moby = arg;
-    BreakableObjectBurstVars *vars = arg->pvars;
-    float velocity[4];
+    Moby *moby = moby_arg;
+    BreakableObjectBurstVars *vars = moby_arg->pvars;
+    float offset[4];
     int active_count;
 
     switch (moby->state) {
@@ -38,12 +38,12 @@ void breakable_object_update_burst_pal(Moby *arg)
         moby->hit_slot = MOBY_NO_HIT;
         return;
     case 2:
-        FastVecScale(velocity, moby->rot_rows[1], -PAL_SPEED(PER_SEC(4)));
+        FastVecScale(offset, moby->rot_rows[1], -PAL_SPEED(PER_SEC(4)));
         if (moby->in_view != 0 && g_draw_frame_time_ratio_l01 < 0.9f &&
             g_frame_time_scale_l01 < 0.9f && (active_count = g_breakable_count, active_count < g_breakable_active_limit)) {
-            part_spawn_masked_debris_pal(moby, 0x1F, velocity, 1.0f, 3.0f, 2.0f, 5.0f, 0xFF);
+            part_spawn_masked_debris_pal(moby, 0x1F, offset, 1.0f, 3.0f, 2.0f, 5.0f, 0xFF);
         } else {
-            part_spawn_masked_debris_pal(moby, 0x5, velocity, 1.0f, 3.0f, 2.0f, 5.0f, 0xFF);
+            part_spawn_masked_debris_pal(moby, 0x5, offset, 1.0f, 3.0f, 2.0f, 5.0f, 0xFF);
         }
         part_spawn_scaled_bolts_pal(moby, 0.0f, 1);
         PlayMobySound(0, 0, moby);

@@ -5,7 +5,7 @@
 
 /*
  * Class 2789.
- * Its update: lift_l14_update.
+ * Its update: lift_update_l14.
  */
 typedef struct AranosPrisonLiftVars {
     /* 0x00 */ MobyBlocks blocks;

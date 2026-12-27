@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_ship_weapon_menu_enabled __attribute__((sda));
 extern char g_ship_weapon_menu_list __attribute__((sda));
 extern char g_ship_weapon_menu_circle __attribute__((sda));
 extern char g_ship_weapon_menu_items[];
-extern int level_is_mode_in_set(void), level_run_mode_update_zero(void);
 extern void menu_clear_level_choice(void), refresh_ship_weapon_menu_items_pal(void);
-extern void menu_set_field_144(void *, int);
 extern void circle_menu_init_entries_pal(void *,void *,void *);
 extern void circle_menu_set_radius_pal(void *,float);
 extern void circle_menu_set_selection_pal(void *,int);

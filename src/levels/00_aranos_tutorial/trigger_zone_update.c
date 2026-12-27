@@ -24,16 +24,16 @@ extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern int g_current_game_mode_l00;
-extern char g_str_l00_zone_trigger_debug[];
+extern char g_str_zone_trigger_debug_l00[];
 extern int g_level_frame_count_l00;
 extern Cuboid *g_cuboids_l00;
 extern RequestQueue g_request_queue_l00;
 extern short **g_zone_trigger_lists_by_map[];
-extern char g_str_l00_trigger_zone_debug[];
+extern char g_str_trigger_zone_debug_l00[];
 
 
 /* Waits for the player to enter the trigger zone, checks the required items, and fires the linked actions. */
-void trigger_l00_zone_update(Moby *moby)
+void trigger_zone_update_l00(Moby *moby)
 {
     ItemTriggerVars *vars = moby->pvars;
     int changed, i, missing, fail;
@@ -82,7 +82,7 @@ void trigger_l00_zone_update(Moby *moby)
                         continue;
                 }
                 if (req_push_queue(&g_request_queue_l00, request) == 0 && i == 0) {
-                    STUB_printf(g_str_l00_trigger_zone_debug, moby->oclass, moby->uid, g_current_map_index, vars->request_list, request);
+                    STUB_printf(g_str_trigger_zone_debug_l00, moby->oclass, moby->uid, g_current_map_index, vars->request_list, request);
                     return;
                 }
                 fail = 0;
@@ -94,7 +94,7 @@ void trigger_l00_zone_update(Moby *moby)
            on an 8-byte boundary. */
         do {
             if (missing != 0)
-                STUB_printf(g_str_l00_zone_trigger_debug, g_current_map_index, vars->request_list);
+                STUB_printf(g_str_zone_trigger_debug_l00, g_current_map_index, vars->request_list);
         } while (0);
         if (fail != 0) {
             vars->tail.b.has_request = 0;

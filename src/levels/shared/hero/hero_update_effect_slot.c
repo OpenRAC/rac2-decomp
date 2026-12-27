@@ -16,10 +16,9 @@ extern Hero g_hero;
 
 /* Loads the level's tuning constants and starts the two subsystems. */
 
-extern int player_slot_has_object(void *);
 /* the two calls whose targets differ between levels 22 and 23 */
-extern void ref_L22_002AA678_00(void *, void *, int);
-extern void ref_L22_002AA678_01(void *, void *, int, int, int);
+extern void keyed_object_place_any(void *, void *, int);
+extern void homing_projectile_spawn_any(void *, void *, int, int, int);
 
 typedef struct {
     int unk0;
@@ -72,7 +71,7 @@ void hero_update_effect_slot(void) {
     if (HERO->unk2294 == 1 && PadPressedWithin(PAD_TRIANGLE, 7, 0) && !player_slot_has_object(HERO->unk2290) &&
         HERO->counts->unkC) {
         hero_build_relative_point(v, 1, 2.0f, -2.1f, 8.7f);
-        ref_L22_002AA678_00(HERO->unk2290, v, 1);
+        keyed_object_place_any(HERO->unk2290, v, 1);
         HERO->counts->unkC--;
     }
     available = 1;
@@ -136,7 +135,7 @@ void hero_update_effect_slot(void) {
             moby_transform_joint_to_world(HERO->unk2290, i + 3, v);
             vec_add_transformed_point(HERO->unk2290, v, 1.4f, 0, 0);
             if (HERO->counts->unk8) {
-                ref_L22_002AA678_01(HERO->unk2290, v, 0, 0, HERO->counts->unk0 != 0);
+                homing_projectile_spawn_any(HERO->unk2290, v, 0, 0, HERO->counts->unk0 != 0);
                 HERO->counts->unk8--;
             }
         }
@@ -145,14 +144,12 @@ void hero_update_effect_slot(void) {
 
 #undef HERO
 
-extern void hero_l22_update_speed_targets(void);
-
 /* the three routines the tuning table points at; their places differ per level */
-extern void ref_L22_002B70F8_00(void);
+extern void weapon_wheel_init(void);
 
-extern void ref_L22_002B70F8_01(void);
+extern void UpdateRadialMenuSelection(void);
 
-extern void ref_L22_002B70F8_02(void);
+extern int DrawRadialSelectorPanel(void);
 
 /* Restarts the run: resets the racer's state block, plays the two subsystem
    start-ups, then arms the racer for the mode the caller asked for.
@@ -169,7 +166,7 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
     *(int *)&hero->moby = (int)hero->own_moby;
     moby_trail_end(hero->trail.pos[0]);
     moby_trail_end(hero->wrench_trail.pos[0]);
-    *(int *)((int)hero->moby + 0x9C) = -1;
+    hero->moby->ray_collision = -1;
     if (mode != 4 || hero->vehicle_mode != mode)
         hero_set_objects_flag_bit();
     hero_clear_tracked_slots();
@@ -183,18 +180,18 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
     }
     if ((mode & 0xFF) == 1) {
         if (g_pad_state.held & PAD_TRIANGLE) {
-            hud_set_slot_contents(0x23, 0, &ref_L22_002B70F8_00, &ref_L22_002B70F8_01,
-                          &ref_L22_002B70F8_02, 0, 0);
-            level_run_slot_callback(3);
+            hud_set_slot_contents(0x23, 0, &weapon_wheel_init, &UpdateRadialMenuSelection,
+                          &DrawRadialSelectorPanel, 0, 0);
+            hud_init_element(3);
         }
     }
-    hero_l22_update_speed_targets();
+    hero_update_speed_targets_l22();
     {
         Hero *heroInit = &g_hero;
 
         heroInit->capsule_top = heroInit->capsule_top_target;
         heroInit->capsule_bottom = heroInit->capsule_bottom_target;
-        *(u16 *)((int)heroInit->moby + 0x34) |= 6;
+        heroInit->moby->flags |= 6;
         heroInit->anim_speed = 1.0f;
         heroInit->anim_frame_rate = 1.0f;
         hero_clear_queued_anim();
@@ -212,11 +209,11 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
             break;
         }
     }
-    hero_l22_set_move_state(entryId, 2);
+    hero_set_move_state_l22(entryId, 2);
 }
 
 /* Sets the hero's movement speed targets for the current mode and eases the current speeds toward them. */
-void hero_l22_update_speed_targets(void) {
+void hero_update_speed_targets_l22(void) {
     Hero *g = &g_hero;
     switch (g->vehicle_mode) {
     case 0:
@@ -285,13 +282,13 @@ void text_play_mode_message(int slow) {
         mode = 2;
     switch (type) {
     case 0:
-        hero_l22_set_move_state(HERO_STATE_IDLE, mode);
+        hero_set_move_state_l22(HERO_STATE_IDLE, mode);
         break;
     case 1:
-        hero_l22_set_move_state(HERO_STATE_CLANK_IDLE, mode);
+        hero_set_move_state_l22(HERO_STATE_CLANK_IDLE, mode);
         break;
     case 2:
-        hero_l22_set_move_state(HERO_STATE_GIANT_CLANK_IDLE, mode);
+        hero_set_move_state_l22(HERO_STATE_GIANT_CLANK_IDLE, mode);
         break;
     }
 }

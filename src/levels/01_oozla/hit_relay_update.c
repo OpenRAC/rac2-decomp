@@ -168,7 +168,7 @@ void part_spawn_surface_particles(Moby *object, int count, float height)
         position[2] = 0.0f;
         FastVecAdd(position, position, object->position);
         position[2] = height;
-        part_l01_spawn_glow(position, 0x38002028, 0x2020, first, second, life);
+        part_spawn_glow_l01(position, 0x38002028, 0x2020, first, second, life);
     }
 }
 

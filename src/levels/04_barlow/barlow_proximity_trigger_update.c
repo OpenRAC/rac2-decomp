@@ -24,12 +24,12 @@
  */
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "game/moby.h"
 
-extern s8 ref_L04_00441100_00[];
+extern s8 g_proximity_trigger_debug_text[];
 extern s8 g_barlow_trigger_flag;
-extern s32 ref_L04_00441100_01(s8 *, s32);
-extern void ref_L04_00441100_02(s8 *);
-extern void ref_L04_00441100_03(s8 *, s32, s32);
+extern void STUB_printf(s8 *);
 
 /* On its first update waits until the hero is at the linked spot, then sets a level flag and moves to the next state. */
 void barlow_proximity_trigger_update(Moby *object) {
@@ -39,10 +39,10 @@ void barlow_proximity_trigger_update(Moby *object) {
     if (object->state == 0) {
         links = object->pvars;
         linked_id = *links;
-        if (linked_id != -1 && ref_L04_00441100_01(g_hero.motion.pos, linked_id) != 0) {
-            ref_L04_00441100_02(ref_L04_00441100_00);
+        if (linked_id != -1 && IsPointInCuboid(g_hero.motion.pos, linked_id) != 0) {
+            STUB_printf(g_proximity_trigger_debug_text);
             g_barlow_trigger_flag = 1;
-            ref_L04_00441100_03(object, 1, -1);
+            moby_set_state(object, 1, -1);
         }
     }
 }

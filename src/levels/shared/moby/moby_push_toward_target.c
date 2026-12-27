@@ -7,7 +7,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-extern float g_moby_l03_push_scale __attribute__((sda));
+extern float g_moby_push_scale_l03 __attribute__((sda));
 extern float g_moby_push_clamp __attribute__((sda));
 
 /* Pushes the object toward a target point by adding a scaled offset to its drift velocity. */
@@ -26,7 +26,7 @@ void moby_push_toward_target(Moby *object, void *target)
     }
     FastVecSub(delta, object->position, target);
     delta[2] = 0.0f;
-    vec_scale_to_length(delta, delta, (g_moby_l03_push_scale + g_moby_l03_push_scale) * PER_SEC_SQ(1));
+    vec_scale_to_length(delta, delta, (g_moby_push_scale_l03 + g_moby_push_scale_l03) * PER_SEC_SQ(1));
     FastVecAdd(state->move.velocity, state->move.velocity, delta);
     vec_clamp_length(state->move.velocity, g_moby_push_clamp * PER_SEC(1));
 }

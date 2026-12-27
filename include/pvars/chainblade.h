@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 2552 (MOBY_CLASS_CHAINBLADE).
  * Its update: chainblade_update.
@@ -29,7 +31,7 @@ typedef struct ChainbladeVars {
     /* 0x300 */ Moby *child;
     /* 0x304 */ f32 orbit_speed;
     /* 0x308 */ f32 orbit_angle;
-    /* 0x30C */ void *target;
+    /* 0x30C */ struct Moby *target;
     /* 0x310 */ Moby *boss;
     /* 0x314 */ s32 aim_target;
     /* 0x318 */ s16 was_hit;

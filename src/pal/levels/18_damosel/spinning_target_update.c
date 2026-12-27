@@ -20,7 +20,7 @@ extern void gfx_update_color_fade_pal(void *, void *);
 void spinning_target_update_pal(Moby *obj) {
     SpinningTargetVars *state;
     u8 *hit_flash;
-    float damage;
+    float hit_damage;
 
     if (g_level_chunks_l18.current != 0) return;
     state = obj->pvars;
@@ -34,16 +34,16 @@ void spinning_target_update_pal(Moby *obj) {
         if (snd_is_voice_playing_for_owner(obj, state->sound) == 0) {
             state->sound = PlayMobySound(0, 4, obj);
         }
-        hit_flash = (u8 *)state + 0x50;
+        hit_flash = &state->fade;
         obj->rot[2] = FastAddRotations(obj->rot[2],
                                                state->spin_speed * PAL_SPEED(DEG_PER_SEC(1)));
-        damage = moby_update_aim_target_strength_pal(obj, moby_get_hit(obj, 0x230000, 0));
-        if (damage > 0.0f) {
+        hit_damage = moby_update_aim_target_strength_pal(obj, moby_get_hit(obj, 0x230000, 0));
+        if (hit_damage > 0.0f) {
             state->fade.color[0] = 0xFF;
             state->fade.color[1] = 0x40;
             state->fade.color[2] = 0;
             gfx_start_color_fade_pal(obj, hit_flash);
-            state->info.health = state->info.health - damage;
+            state->info.health = state->info.health - hit_damage;
         }
         gfx_update_color_fade_pal(obj, hit_flash);
         obj->hit_slot = MOBY_NO_HIT;

@@ -5,10 +5,9 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "game/particles.h"
-
+#include "game/render.h"
 
 extern void *part_spawn_object_following_effect(float *, u8 *, int, float, int, int, float, int, int, int);
-extern void part_l00_spawn_spark_burst(u8 *, float *, float, float *, float, int, int, float, float, float);
 extern float g_effect_explode_params_c __attribute__((sda));
 extern float g_effect_explode_params_b __attribute__((sda));
 extern float g_effect_explode_params_a __attribute__((sda));
@@ -39,10 +38,10 @@ void three_state_effect_update(Moby *moby)
         b.q = 0;
         b.f[1] = -PER_SEC(3);
         b.f[2] = PER_SEC(1);
-        part_l00_spawn_spark_burst(moby, a.f, 0.2f, b.f, PER_SEC(5), 25, 2, 1.5f, 6.0f, 0.8f);
+        part_spawn_spark_burst_l00(moby, a.f, 0.2f, b.f, PER_SEC(5), 25, 2, 1.5f, 6.0f, 0.8f);
         part_explode_object_into_pieces(moby, &g_effect_explode_params_a, &g_effect_explode_params_b, &g_effect_explode_params_c,
                           0xFFFF, 0, -1, 0, 0xFFFF, 0xFF, 0);
-        moby_l00_spawn_child(moby, 0x1299, 0);
+        moby_spawn_child_l00(moby, 0x1299, 0);
         DeleteMoby(moby);
         break;
     }

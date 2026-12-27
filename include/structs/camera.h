@@ -79,13 +79,31 @@ typedef struct Camera {
     /* 0x90 */ u8 pad_90[0x10];
 } Camera;
 
+/* What CameraType.check answers: whether the camera takes over from the current one. */
+enum CameraCheck {
+    CAMERA_CHECK_NEVER = -1,
+    CAMERA_CHECK_RULE_DECIDES = 0, /* Camera.activation; any other number is the same */
+    CAMERA_CHECK_ALWAYS = 1
+};
+
+/* What a type of camera does (g_camera_types; id -1 ends it). A hook of 0 is skipped. */
+typedef struct CameraType {
+    /* 0x00 */ s32 id; /* the Camera.id of this type */
+    /* 0x04 */ s32 (*check)(Camera *camera, Camera *current); /* enum CameraCheck */
+    /* 0x08 */ void (*activate)(Camera *camera); /* when it becomes current */
+    /* 0x0C */ void (*update)(Camera *camera); /* each frame while it is current */
+    /* 0x10 */ void (*exit)(Camera *camera);
+} CameraType;
+
 /* The level's parameters for one camera, pointed at by CameraDef.info. */
 typedef struct CameraInfo {
     /* 0x00 */ u8 pad_00[0x4];
     /* 0x04 */ Camera *slot; /* its slot */
-    /* 0x08 */ u8 pad_08[0x4];
-    /* 0x0C */ s32 clip_volume; /* rule 4: it can only take over while the hero is inside this cuboid */
-    /* 0x10 */ u8 pad_10[0xC];
+    /* 0x08 */ s32 sphere; /* the volumes where the hero must be, < 0 for none (cam_test_trigger_volumes) */
+    /* 0x0C */ s32 clip_volume; /* a cuboid; rule 4: the camera can only take over while the hero is inside it */
+    /* 0x10 */ s32 cylinder;
+    /* 0x14 */ s32 area_path; /* a path used as the outline of an area */
+    /* 0x18 */ u8 pad_18[0x4];
     /* 0x1C */ u8 priority; /* copied to Camera.priority */
     /* 0x1D */ u8 blend_kind; /* enum CameraSwitchKind */
     /* 0x1E */ u8 pad_1E[0x1];
@@ -94,13 +112,96 @@ typedef struct CameraInfo {
     /* 0x24 */ s32 rule7_index; /* rule 7; < 0 none */
 } CameraInfo;
 
-/* One row of the level's camera table (g_camera_defs_l00). */
+/* CameraInfo of a place where the follow camera gets other values (update_volume_aim_camera). */
+typedef struct VolumeCameraInfo {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 sphere; /* the first part is the one of CameraInfo */
+    /* 0x0C */ s32 clip_volume;
+    /* 0x10 */ s32 cylinder;
+    /* 0x14 */ s32 area_path;
+    /* 0x18 */ u8 pad_18[0x8];
+    /* 0x20 */ s32 ticks; /* how long the hero is in the volume, up to 200 */
+    /* 0x24 */ s16 orbit_clamp; /* 0: turns the clamp of the orbit off */
+    /* 0x26 */ s16 left; /* the hero left the volume */
+    /* 0x28 */ f32 auto_pitch; /* degrees; 0 in this and the next values: the follow camera keeps its own */
+    /* 0x2C */ f32 pitch; /* how the camera looks; both 0: taken from CameraDef.rot */
+    /* 0x30 */ f32 yaw;
+    /* 0x34 */ s32 needs_still_camera; /* only while the player does not turn the camera */
+    /* 0x38 */ f32 distance; /* these four are worked out when the hero comes in */
+    /* 0x3C */ f32 height;
+    /* 0x40 */ f32 look_height;
+    /* 0x44 */ f32 view_offset;
+    /* 0x48 */ s16 not_in_vehicle;
+    /* 0x4A */ s16 only_in_vehicle;
+} VolumeCameraInfo;
+
+/* CameraInfo of the camera of a zone (cam_is_hero_in_volume). */
+typedef struct ZoneCameraInfo {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 sphere; /* the first part is the one of CameraInfo */
+    /* 0x0C */ s32 clip_volume;
+    /* 0x10 */ s32 cylinder;
+    /* 0x14 */ s32 area_path;
+    /* 0x18 */ u8 pad_18[0x8];
+    /* 0x20 */ u8 pad_20[0xC];
+    /* 0x2C */ s16 kind; /* 2: also for a hero on a zipline, 4: also for a hero on a rail */
+    /* 0x2E */ s16 anywhere; /* > 0: such a hero does not have to be in a volume */
+    /* 0x30 */ u8 pad_30[0x1C];
+    /* 0x4C */ s32 second_cuboid;
+} ZoneCameraInfo;
+
+/* CameraInfo of the camera that goes along with the hero between two paths (cam_path_start, cam_path_init). */
+typedef struct RailCameraInfo {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 sphere; /* the first part is the one of CameraInfo */
+    /* 0x0C */ s32 clip_volume;
+    /* 0x10 */ s32 cylinder;
+    /* 0x14 */ s32 area_path;
+    /* 0x18 */ u8 pad_18[0x8];
+    /* 0x20 */ s32 path; /* < 0 for none */
+    /* 0x24 */ s32 rail;
+    /* 0x28 */ s32 first_edge; /* paths */
+    /* 0x2C */ s32 second_edge;
+    /* 0x30 */ s32 kind; /* 2: the edges are measured along the path; 3: a closer camera */
+    /* 0x34 */ s16 edges_ready;
+    /* 0x36 */ s16 ahead; /* kind 3: it starts in front of the hero */
+} RailCameraInfo;
+
+/* CameraInfo of the camera of a small round planet (cam_update_hero_zone). */
+typedef struct PlanetCameraInfo {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 started;
+    /* 0x24 */ f32 start_distance; /* of the camera from the middle of the planet */
+    /* 0x28 */ s32 cuboids[6]; /* the near values count in them; < 0 ends the list */
+    /* 0x40 */ f32 near_distance;
+    /* 0x44 */ f32 near_height;
+    /* 0x48 */ f32 far_distance;
+    /* 0x4C */ f32 far_height;
+    /* 0x50 */ s32 steer_delay; /* frames after the player turned the camera */
+} PlanetCameraInfo;
+
+/* CameraInfo of the cameras of the ship. */
+typedef struct ShipCameraInfo {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 ship_moby; /* index of the moby */
+    /* 0x24 */ u8 pad_24[0x34];
+    /* 0x58 */ s32 hit_timer; /* frames until a new hit counts */
+    /* 0x5C */ s32 fight_group; /* the group of mobys of the fight; it does not start again when the group is done */
+} ShipCameraInfo;
+
+/* CameraInfo of the camera of update_region_camera. */
+typedef struct RegionCameraInfo {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 cuboids[16]; /* a fixed view in each, -1 for none */
+    /* 0x60 */ s32 moby; /* the moby it follows */
+} RegionCameraInfo;
+
+/* One row of the level's camera table (g_camera_defs). */
 typedef struct CameraDef {
-    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x00 */ f32 position[3];
     /* 0x0C */ u16 id; /* copied to Camera.id */
     /* 0x0E */ u8 pad_0E[0x2];
-    /* 0x10 */ s32 unk_10; /* from the level data, nothing reads it */
-    /* 0x14 */ u8 pad_14[0x8];
+    /* 0x10 */ f32 rot[3];
     /* 0x1C */ CameraInfo *info;
 } CameraDef;
 
@@ -211,9 +312,10 @@ typedef struct CameraSystem {
     /* 0x290 */ CamBlend blend;
     /* 0x370 */ f32 matrix[3][4]; /* rows of the view's rotation; the first is where it looks */
     /* 0x3A0 */ TargetLook target_look;
-    /* 0x3B4 */ u8 pad_3B4[0x14];
+    /* 0x3B4 */ u8 pad_3B4[0xC];
+    /* 0x3C0 */ f32 unk_3C0[2]; /* only cleared, together with the next two */
     /* 0x3C8 */ f32 water_offset; /* height of the eye above the water surface (assumed) */
-    /* 0x3CC */ u8 pad_3CC[0x4];
+    /* 0x3CC */ f32 unk_3CC;
     /* 0x3D0 */ s32 unk_3D0;
     /* 0x3D4 */ f32 unk_3D4;
     /* 0x3D8 */ f32 unk_3D8;
@@ -509,7 +611,7 @@ enum FollowCameraControlMode {
 };
 
 typedef struct FollowCameraControl {
-    /* 0x00 */ s32 volume; /* the volume camera (Camera *) that steers it now, or 0 */
+    /* 0x00 */ struct Camera *volume; /* the volume camera (Camera *) that steers it now, or 0 */
     /* 0x04 */ s16 pull_back_frames; /* nonzero while it is pulled back because the hero runs toward it */
     /* 0x06 */ s16 no_pull_back; /* set each frame */
     /* 0x08 */ f32 pull_back; /* the distance then */
@@ -557,6 +659,7 @@ typedef struct PathCameraInfo {
     /* 0x4C */ s32 keep_hero_state; /* id 19, 0: the hero waits during the flight and is idle after it */
     /* 0x50 */ s32 racer_moby; /* id 20: the moby whose group goes to the hero's rail at the end */
     /* 0x54 */ s32 hero_cuboid; /* id 20: where the hero is put */
+    /* 0x58 */ s32 is_cutscene; /* the spline path camera: the flight counts as a cutscene */
 } PathCameraInfo;
 
 /* A spring the path cameras set up. Nothing seen here reads it. */

@@ -6,13 +6,9 @@
 
 /* level_run_callbacks_and_draw_pal, the PAL copy of level_run_callbacks_and_draw: the same C, where the callback tables move
    up by 0x738 and the camera scale moves. */
-extern int ref_L00_0030CFE0_00[] __attribute__((sda));
+extern int g_cinematic_phase_flag_any[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern char *g_ui[] __attribute__((sda));
-extern unsigned int menu_get_saved_state(void);
-extern void hud_update_letterbox_bars(void);
-extern void resident_circle_menu_draw(void);
-extern void resident_hud_update_subobject_alt(void);
 
 typedef unsigned int (*Cb)(void);
 
@@ -31,7 +27,7 @@ typedef struct {
 typedef struct { int pad; void *fn; } FnBf;
 
 /* The camera object: its projection scale is at +0xB0. */
-extern RefL000030cfe001 ref_L00_0030CFE0_01;
+extern RefL000030cfe001 g_view_params;
 
 void level_run_callbacks_and_draw_pal(void)
 {
@@ -42,7 +38,7 @@ void level_run_callbacks_and_draw_pal(void)
     char *g;
     float saved;
 
-    if (ref_L00_0030CFE0_00[0] != 0)
+    if (g_cinematic_phase_flag_any[0] != 0)
         return;
 
     if (g_ui[0] != 0) {
@@ -53,7 +49,7 @@ void level_run_callbacks_and_draw_pal(void)
 
         hud_update_letterbox_bars();
         result = 0;
-        resident_circle_menu_draw();
+        ui_draw_circle_menu();
 
         fn = (Cb)((SubBf *)(g_ui[0] + 0x38000))->update_hook;
         if (fn != 0)
@@ -86,11 +82,11 @@ void level_run_callbacks_and_draw_pal(void)
         SubBf *b = g + 0x38000;
         g = (char *)b->update;
         ((Cb)g)();
-        saved = ref_L00_0030CFE0_01.scale;
-        ref_L00_0030CFE0_01.scale = 0.62f;
+        saved = g_view_params.scale;
+        g_view_params.scale = 0.62f;
         UpdateViewContext();
-        resident_hud_update_subobject_alt();
-        ref_L00_0030CFE0_01.scale = saved;
+        ui_draw_help_box();
+        g_view_params.scale = saved;
         UpdateViewContext();
     }
 }

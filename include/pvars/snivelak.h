@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3961.
  * Its update: snivelak_update.
@@ -30,7 +32,7 @@ typedef struct SnivelakVars {
     /* 0x1B8 */ s32 slot;
     /* 0x1BC */ s32 was_hit;
     /* 0x1C0 */ u8 reserved1c0[48];
-    /* 0x1F0 */ void *body;
+    /* 0x1F0 */ struct Moby *body;
     /* 0x1F4 */ s32 next_target;
     /* 0x1F8 */ s32 neighbor_1F8;
     /* 0x1FC */ f32 along;

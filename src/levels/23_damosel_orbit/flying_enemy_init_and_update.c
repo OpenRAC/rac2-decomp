@@ -16,7 +16,7 @@
    varying address, and with pointer casts instead the global loads stay behind the stores. */
 
 
-typedef struct State {
+typedef struct FlyingEnemyState {
     u8 pad000[0x20];
     f32 f20; /* 0x020 */
     s16 f24; /* 0x024 */
@@ -95,23 +95,23 @@ typedef struct State {
     s32 f3B4; /* 0x3B4 */
     u8 pad3B8[0x6];
     s16 f3BE; /* 0x3BE */
-} State;
+} FlyingEnemyState;
 
 typedef struct {
     u8 pad000[0xAA];
     s16 fAA; /* 0x0AA */
-} Info;
+} FlyingEnemyInfo;
 
 typedef struct {
     u8 pad000[0x20];
-    Info *info; /* 0x020 */
+    FlyingEnemyInfo *info; /* 0x020 */
 } Found;
 
 extern f32 g_enemy_timer_float_base __attribute__((sda));
 
 extern s32 g_boss_part_age_counter __attribute__((sda));
 
-extern s32 ref_L23_003BF9B0_00;
+extern s32 g_flying_enemy_active_flag_any;
 
 extern s32 g_flying_enemy_active_flag __attribute__((sda));
 
@@ -131,7 +131,7 @@ extern void enemy_relocate_near_hero(Moby *);
 /* Sets up this flying enemy on its first frame (stats, speeds, a helper object), then each frame scales it, keeps its helper object in step and checks if it should die near the boss spot. */
 void flying_enemy_init_and_update(Moby *moby)
 {
-    State *vars = moby->pvars;
+    FlyingEnemyState *vars = moby->pvars;
     f32 size_factor;
 
     if (moby->state == 0) {
@@ -195,7 +195,7 @@ void flying_enemy_init_and_update(Moby *moby)
         moby_reset_idle_clear_links(moby);
         vars->f48 = FloatToInt(12.0f);
         vars->f4A = FloatToInt(14.4f);
-    } else if (ref_L23_003BF9B0_00 != 0 && g_boss_part_age_counter == 0) {
+    } else if (g_flying_enemy_active_flag_any != 0 && g_boss_part_age_counter == 0) {
         if (g_enemy_relocate_count < 10)
             enemy_relocate_near_hero(moby);
         else
@@ -227,7 +227,7 @@ void flying_enemy_init_and_update(Moby *moby)
     {
         Impact *found = moby_get_hit(moby, 0x30000, 1);
 
-        if (found != 0 && (Info *)found->source != 0 && ((Info *)found->source)->fAA == 0x1190 /* moby class 4496 */)
+        if (found != 0 && (FlyingEnemyInfo *)found->source != 0 && ((FlyingEnemyInfo *)found->source)->fAA == 0x1190 /* moby class 4496 */)
             vars->f20 = 0;
     }
     if (moby->state == 2)

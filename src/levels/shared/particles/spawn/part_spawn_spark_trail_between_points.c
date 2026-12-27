@@ -7,16 +7,13 @@
 #include "structs/particles/spark.h"
 #include "vector_math.h"
 #include "game/math.h"
-
-extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
-    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
-
+#include "game/particles.h"
 
 #define ORANGE 0x407FFF
 #define FAINT 64
 #define BRIGHT 96
-
 extern Particle *part_spawn_spark(void *position, void *velocity, unsigned int color, int end_color, float size, int life, int has_trail, int texture, int blend, int position_w);
+
 extern u8 *g_particle_texture_table_l00[]; /* the pictures of each particle type */
 
 /* KEPT: through a pointer: only then does retail's conditional move come out, with 64 loaded inside the loop. */

@@ -4,60 +4,49 @@
 #include "game/text.h"
 
 
-extern void F6402b823_FUN_00336320(char *a);
-extern void F6402b823_FUN_00336A78(char *a);
-extern void F6402b823_FUN_00335E68(char *a, int b);
-extern void F6402b823_FUN_00345268(char *a);
-extern void F6402b823_FUN_00345088(char *a);
-extern void F6402b823_FUN_00344F98(char *a);
-extern void F6402b823_FUN_00345178(char *a);
-extern void F6402b823_FUN_00344938(char *a);
 
 /* Draws the menu screen's parts when it is shown. */
 void item_screen_draw_pal(UiItemScreen *menu)
 {
     if (menu->enabled != 0) {
-        UiLabel *label = &menu->title;
+        UiLabel *titleLabel = &menu->title;
 
-        F6402b823_FUN_00336320(&menu->back);
-        F6402b823_FUN_00336320(&menu->inner);
-        F6402b823_FUN_00336320(&menu->frame);
-        F6402b823_FUN_00336320(&menu->border);
-        F6402b823_FUN_00336A78(label);
-        F6402b823_FUN_00336A78(&menu->hint);
-        F6402b823_FUN_00336A78(label);
-        F6402b823_FUN_00335E68(&menu->name_label, 0);
-        F6402b823_FUN_00345268(menu);
-        F6402b823_FUN_00345088(menu);
-        F6402b823_FUN_00344F98(menu);
-        F6402b823_FUN_00345178(menu);
-        F6402b823_FUN_00344938(menu);
-        F6402b823_FUN_00336320(&menu->cursor_frame);
+        sprite_draw(&menu->back);
+        sprite_draw(&menu->inner);
+        sprite_draw(&menu->frame);
+        sprite_draw(&menu->border);
+        label_draw(titleLabel);
+        label_draw(&menu->hint);
+        label_draw(titleLabel);
+        widget_set_visible(&menu->name_label, 0);
+        item_grid_draw_first_mode(menu);
+        item_grid_draw_second_mode(menu);
+        item_grid_draw_third_mode(menu);
+        item_grid_draw_fourth_mode(menu);
+        item_screen_update_labels(menu);
+        sprite_draw(&menu->cursor_frame);
     }
 }
 
 
-extern void *F449e2f67_FUN_003361A8(char *p);
-extern char *F449e2f67_FUN_00336968(char *p);
-extern void *F449e2f67_FUN_003366D0(char *p);
 
 /* Constructs the fourteen in-place sub-records of the menu screen and returns the menu. */
 char *gadget_screen_construct_pal(UiGadgetScreen *menu)
 {
-    F449e2f67_FUN_003361A8(&menu->back);
-    F449e2f67_FUN_003361A8(&menu->inner);
-    F449e2f67_FUN_003361A8(&menu->frame);
-    F449e2f67_FUN_003361A8(&menu->border);
-    F449e2f67_FUN_003361A8(&menu->panel);
-    F449e2f67_FUN_003361A8(&menu->cursor);
-    F449e2f67_FUN_00336968(&menu->title);
-    F449e2f67_FUN_00336968(&menu->name_label);
-    F449e2f67_FUN_003366D0(&menu->icon);
-    F449e2f67_FUN_00336968(&menu->hint);
-    F449e2f67_FUN_00336968(menu->group_titles);
-    F449e2f67_FUN_00336968(&menu->group_titles[1]);
-    F449e2f67_FUN_00336968(&menu->group_titles[2]);
-    F449e2f67_FUN_00336968(&menu->group_titles[3]);
+    sprite_construct(&menu->back);
+    sprite_construct(&menu->inner);
+    sprite_construct(&menu->frame);
+    sprite_construct(&menu->border);
+    sprite_construct(&menu->panel);
+    sprite_construct(&menu->cursor);
+    label_construct(&menu->title);
+    label_construct(&menu->name_label);
+    icon_construct(&menu->icon);
+    label_construct(&menu->hint);
+    label_construct(menu->group_titles);
+    label_construct(&menu->group_titles[1]);
+    label_construct(&menu->group_titles[2]);
+    label_construct(&menu->group_titles[3]);
     return menu;
 }
 
@@ -94,9 +83,9 @@ void gadget_screen_init_pal(UiGadgetScreen *self, UiPool *owner)
     int scratch;
     self->pool = owner;
     if (owner) {
-        int *position = ui_use_cell(16, pool_alloc_cell(owner));
-        self->position = position;
-        position[1] = 0; position[2] = 0; position[3] = 0; position[0] = 0;
+        int *block = ui_use_cell(16, pool_alloc_cell(owner));
+        self->position = block;
+        block[1] = 0; block[2] = 0; block[3] = 0; block[0] = 0;
     }
     self->enabled = 1;
     self->position[0] = 250.0f;

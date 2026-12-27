@@ -5,11 +5,11 @@
 extern int coll_update_controller_pal(char *, char *, void *);
 
 /* Checks the move of the moby to a point (PAL). */
-int coll_check_move_to_point_pal(Moby *object, void *point)
+int coll_check_move_to_point_pal(Moby *moby, void *destination)
 {
-    char *target = object->position;
-    float diff[4];
+    char *target = moby->position;
+    float offset[4];
 
-    FastVecSub(diff, point, target);
-    return coll_update_controller_pal(object, target, diff);
+    FastVecSub(offset, destination, target);
+    return coll_update_controller_pal(moby, target, offset);
 }

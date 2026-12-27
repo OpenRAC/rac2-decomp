@@ -11,7 +11,7 @@
 #include "game/audio.h"
 
 
-extern float g_shot_l23_speed_scale __attribute__((sda));
+extern float g_shot_speed_scale_l23 __attribute__((sda));
 
 extern float g_shot_min_aim_dot __attribute__((sda));
 
@@ -53,7 +53,7 @@ u8 *SpawnTrackingEffect(Moby *src, VecQuad *pos, u8 *target, s32 track_moby, s32
     if (obj != 0) {
         vars = obj->pvars;
         moby_init_child_from_parent(obj, src);
-        obj->scale = obj->scale * g_shot_l23_speed_scale;
+        obj->scale = obj->scale * g_shot_speed_scale_l23;
         obj->flags = obj->flags | MOBY_OWN_MATRIX;
         vars->speed = PER_SEC(20);
         row0 = *(VecQuad *)src->rot_rows;

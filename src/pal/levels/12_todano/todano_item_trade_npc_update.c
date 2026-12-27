@@ -33,7 +33,7 @@ extern int g_partner_mode_words[] __attribute__((sda));
 extern int g_weapon_wheel_slot_seven_l12[] __attribute__((sda));
 extern RequestQueue g_request_queue_l12;
 extern char *GetLocalizedString(int);
-extern int level_l00_call_module_handler_with_arg_9_pal(void *,int);
+extern int ui_show_help_short_l00_pal(void *,int);
 extern void text_print_localized_formatted(int,int);
 extern void value_set_entry_by_index_pal(int,int);
 static __inline__ void TurnJoint(void *self, void *joint, int index, float rate, float damping) {
@@ -108,7 +108,7 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
     case 3:
         if (g_item_owned_flags[ITEM_QWARK_STATUETTE]) moby_set_state(moby,4,-1);
         else if (hero_is_reachable_for_count(moby,10,2.5f)) {
-            level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x1325),2);
+            ui_show_help_short_l00_pal(GetLocalizedString(0x1325),2);
             level_apply_index_for_key(moby);
         }
         break;

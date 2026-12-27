@@ -6,7 +6,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-
+#include "game/particles.h"
 
 extern int g_oozla_intro_timer SDATA(D_L01_001AEC38);
 extern int counter_abs __asm__("D_L01_001AEC38");
@@ -16,7 +16,6 @@ extern float g_draw_frame_time_ratio_l01 __attribute__((sda));
 extern int g_breakable_active_limit __attribute__((nosda));
 extern int g_breakable_count SDATA(D_L01_001B3468);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, int);
-extern void part_spawn_scaled_bolts(char *, int, float);
 
 /* Update for a breakable object: counts itself, waits to be hit, bursts with a sound and retires after a timer. */
 void breakable_object_update_timed(Moby *moby_arg)

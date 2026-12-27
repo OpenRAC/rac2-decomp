@@ -4,7 +4,7 @@
 
 /* Aliases that are part of the object. */
 /* This level's part_draw_glow_sprite_flares. */
-extern void ref_L13_0040DE50_00(void *position, int color, float size, int alpha, float roll, float offset, int texture,
+extern void gfx_draw_scrolling_beam_any(void *position, int color, float size, int alpha, float roll, float offset, int texture,
                                 int flags, void *owner);
 
 extern float g_sign_sparkle_scale __attribute__((sda));
@@ -27,13 +27,13 @@ void part_draw_sign_band_sparkles(Moby *moby)
     size *= moby->scale;
     alpha = math_random_int_range(95, 111);
     roll = math_random_angle();
-    ref_L13_0040DE50_00(moby->position, g_sign_sparkle_color_a, size, alpha, roll, 1.0f, g_sign_sparkle_flags_a, 2,
+    gfx_draw_scrolling_beam_any(moby->position, g_sign_sparkle_color_a, size, alpha, roll, 1.0f, g_sign_sparkle_flags_a, 2,
                         moby);
     second_size = g_sign_sparkle_scale;
     second_size *= moby->scale;
     second_size *= g_sign_sparkle_scale_factor;
     second_alpha = math_random_int_range(111, 127);
     roll = math_random_angle();
-    ref_L13_0040DE50_00(moby->position, g_sign_sparkle_color_b, second_size, second_alpha, roll, 1.0f,
+    gfx_draw_scrolling_beam_any(moby->position, g_sign_sparkle_color_b, second_size, second_alpha, roll, 1.0f,
                         g_sign_sparkle_flags_b, 2, moby);
 }

@@ -76,19 +76,19 @@ void cam_update_chase_position_pal(Camera *camera)
         char *input = (camera->state_buf) + 0x50;
         float t = -*(float *)(input + 0x64) / (*(float *)(input + 0x74) * DEG_TO_RAD);
         float rise = (g_cam_rise_rate_start + (g_cam_rise_rate_end - g_cam_rise_rate_start) * t) * FRAME_TIME;
-        float side_low = g_cam_side_low, side_high = g_cam_side_high;
+        float sideLow = g_cam_side_low, sideHigh = g_cam_side_high;
         float side;
         camera->pos[2] += rise;
         *(float *)(record + 0x38) = rise;
         t = *(float *)(input + 0x68) / (*(float *)(input + 0x78) * DEG_TO_RAD);
-        side = (side_low + (side_high - side_low) * t) * FRAME_TIME;
+        side = (sideLow + (sideHigh - sideLow) * t) * FRAME_TIME;
         FastVecScale(&delta, camera->basis[1], side);
         FastVecAdd(camera->pos, camera->pos, &delta);
         FastVecAdd(record + 0x30, record + 0x30, &delta);
     }
 
     if (g_current_map_index == LEVEL_GORN) {
-        float old_height = camera->pos[2];
+        float oldHeight = camera->pos[2];
         float t = *(float *)(record + 0x40);
         float climb;
         if (hero_get_state_value_b())
@@ -100,7 +100,7 @@ void cam_update_chase_position_pal(Camera *camera)
             camera->pos[2] = 400.0f;
         else if (camera->pos[2] > 650.0f)
             camera->pos[2] = 650.0f;
-        *(float *)(record + 0x38) = camera->pos[2] - old_height;
+        *(float *)(record + 0x38) = camera->pos[2] - oldHeight;
     }
 
     {

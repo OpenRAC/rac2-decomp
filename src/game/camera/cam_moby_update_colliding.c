@@ -6,7 +6,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CamMoby2Vars {
@@ -16,16 +16,7 @@ typedef struct CamMoby2Vars {
     /* 0x5E */ u8 unk_5E;
 } CamMoby2Vars;
 
-extern void path_apply_move_step_copy(void *);
-extern int moby_push_away_from_hit(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
 extern void coll_clamp_movement_vector(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float math_fabs(float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern int snd_set_voice_offset(int, char *);
 extern CollisionHit g_collision_hit;
 
 /* Moves a physical camera object that bumps into walls, slows down and plays a bump sound. */

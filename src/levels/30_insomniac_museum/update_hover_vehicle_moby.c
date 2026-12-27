@@ -22,26 +22,26 @@
 extern float g_vehicle_lean_rate __attribute__((sda));
 extern float g_vehicle_drag_coeff __attribute__((sda));
 extern float g_vehicle_ground_friction __attribute__((sda));
-extern float g_vehicle_l30_speed_limit __attribute__((sda));
+extern float g_vehicle_speed_limit_l30 __attribute__((sda));
 extern float g_vehicle_lean_scale __attribute__((sda));
-extern float g_vehicle_l30_turn_rate __attribute__((sda));
+extern float g_vehicle_turn_rate_l30 __attribute__((sda));
 extern float g_vehicle_tilt_y_rate __attribute__((sda));
-extern float g_vehicle_l30_hover_spring __attribute__((sda));
-extern float g_vehicle_l30_bob_amplitude __attribute__((sda));
+extern float g_vehicle_hover_spring_l30 __attribute__((sda));
+extern float g_vehicle_bob_amplitude_l30 __attribute__((sda));
 extern float g_vehicle_pitch_rate_idle __attribute__((sda));
 extern float g_vehicle_air_friction __attribute__((sda));
 extern float g_vehicle_steer_scale __attribute__((sda));
-extern float g_vehicle_l30_max_speed __attribute__((sda));
-extern float g_vehicle_l30_min_speed __attribute__((sda));
+extern float g_vehicle_max_speed_l30 __attribute__((sda));
+extern float g_vehicle_min_speed_l30 __attribute__((sda));
 extern float g_vehicle_amount_scale __attribute__((sda));
 extern float g_vehicle_pitch_rate_moving __attribute__((sda));
 extern float g_vehicle_speed_blend __attribute__((sda));
-extern float g_vehicle_l30_vertical_damping __attribute__((sda));
+extern float g_vehicle_vertical_damping_l30 __attribute__((sda));
 extern float g_vehicle_bob_speed __attribute__((sda));
-extern float g_vehicle_l30_probe_radius __attribute__((sda));
-extern float g_vehicle_l30_ground_offset __attribute__((sda));
+extern float g_vehicle_probe_radius_l30 __attribute__((sda));
+extern float g_vehicle_ground_offset_l30 __attribute__((sda));
 extern float g_vehicle_input_z_scale __attribute__((sda));
-extern float g_vehicle_l30_gravity __attribute__((sda));
+extern float g_vehicle_gravity_l30 __attribute__((sda));
 extern float g_vehicle_hover_height __attribute__((sda));
 extern float g_vehicle_contact_damage __attribute__((sda));
 extern float g_vehicle_tilt_x_degrees __attribute__((sda));
@@ -49,7 +49,7 @@ extern float g_vehicle_hit_damage __attribute__((sda));
 extern float g_vehicle_radius_scale __attribute__((sda));
 extern float g_vehicle_lean_blend __attribute__((sda));
 extern float g_vehicle_start_health __attribute__((sda));
-extern float g_vehicle_l30_velocity_damping __attribute__((sda));
+extern float g_vehicle_velocity_damping_l30 __attribute__((sda));
 extern float g_vehicle_tilt_z_rate __attribute__((sda));
 extern float g_vehicle_pickup_distance __attribute__((sda));
 extern float g_vehicle_reverse_scale __attribute__((sda));
@@ -120,7 +120,7 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
             if(g_pad_state.pressed&PAD_TRIANGLE) input.active=claimed;
         }
         if(input.active) {
-            hero_l00_set_move_state(HERO_STATE_RIDE,0);
+            hero_set_move_state_l00(HERO_STATE_RIDE,0);
             set_hero_animation(g_vehicle_idle_anim,0,15.0f);
             qcopy_nc(g_hero.motion.rot,&moby->rotation);
             qcopy_nc(g_hero.motion.pos,&moby->position);
@@ -140,12 +140,12 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
         input.z*=DEG(1);
         input.z*=g_vehicle_input_z_scale;
         speed=FastVecLength(hover);
-        max_speed=g_vehicle_l30_max_speed*(1.0f/60.0f);
-        turn_speed_cap=g_vehicle_l30_speed_limit*(1.0f/60.0f);
+        max_speed=g_vehicle_max_speed_l30*(1.0f/60.0f);
+        turn_speed_cap=g_vehicle_speed_limit_l30*(1.0f/60.0f);
         {
             float amount=input.x*((speed<turn_speed_cap?speed:turn_speed_cap)/turn_speed_cap*g_vehicle_speed_blend+(1-g_vehicle_speed_blend));
             amount*=DEG_PER_SEC(1);
-            hover->heading=FastAddRotations(hover->heading,g_vehicle_l30_turn_rate*amount);
+            hover->heading=FastAddRotations(hover->heading,g_vehicle_turn_rate_l30*amount);
         }
         {
             float steer_radians=input.x*DEG(1);
@@ -168,7 +168,7 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
         }
         FastVecAdd(&frame.old,&moby->position,hover);
         ground_height=coll_probe_ground_height_below(&frame.old,0,0.5f);
-        hover->velocity.f[2]-=g_vehicle_l30_gravity*PER_SEC_SQ(1);
+        hover->velocity.f[2]-=g_vehicle_gravity_l30*PER_SEC_SQ(1);
         if(ground_height!=0) {
             hover_z=ground_height+g_vehicle_hover_height;
             if(hover_z<frame.old.f[2]) {
@@ -178,7 +178,7 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
                 frame.old.f[2]=ground_height;
                 FastVecScale(hover,hover,g_vehicle_air_friction);
             } else {
-                hover->velocity.f[2]+=((hover_z-frame.old.f[2])*g_vehicle_l30_hover_spring-hover->velocity.f[2])*g_vehicle_l30_hover_spring;
+                hover->velocity.f[2]+=((hover_z-frame.old.f[2])*g_vehicle_hover_spring_l30-hover->velocity.f[2])*g_vehicle_hover_spring_l30;
             }
             part_spawn_spark_effect(&g_collision_hit_l30.point,moby->basis,speed*0.9f);
             if(input.w>0) {
@@ -196,10 +196,10 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
             qzero_nc(&frame.matrix[3]);
             mat_get_euler_angles(frame.matrix,&frame.pos);
             hover->pitch=FastAddRotations(hover->pitch,fast_subtract_rotations(FastAddRotations(-frame.pos.f[1],input.z),hover->pitch)*g_vehicle_pitch_rate_moving);
-            FastVecScale(hover,hover,g_vehicle_l30_velocity_damping);
+            FastVecScale(hover,hover,g_vehicle_velocity_damping_l30);
             matrix_from_basis_rows(frame.scratch.inverse,moby->basis);
             transform_vector(hover,hover,frame.scratch.inverse);
-            hover->velocity.f[1]*=g_vehicle_l30_vertical_damping;
+            hover->velocity.f[1]*=g_vehicle_vertical_damping_l30;
             matrix_mul_vec3(hover,hover,moby->basis);
             vec_scale_to_length(&frame.accel,moby->basis,thrust);
             FastVecAdd(hover,hover,&frame.accel);
@@ -208,9 +208,9 @@ physics:
         make_hit_descriptor(frame.matrix,moby,0x10000,hover,g_vehicle_hit_damage);
         qcopy_nc(&moby->position,&frame.old);
         moby_transform_joint_to_world(moby,0,&frame.matrix[3]);
-        frame.matrix[3].f[2]+=g_vehicle_l30_probe_radius;
+        frame.matrix[3].f[2]+=g_vehicle_probe_radius_l30;
         FastVecSub(&frame.pos,&moby->position,&frame.matrix[3]);
-        if(coll_test_point(&frame.matrix[3],0,moby,g_vehicle_l30_probe_radius) && g_collision_hit_l30.moby!=g_hero.moby) {
+        if(coll_test_point(&frame.matrix[3],0,moby,g_vehicle_probe_radius_l30) && g_collision_hit_l30.moby!=g_hero.moby) {
             FastVecAdd(&moby->position,&g_collision_hit_l30.pushed,&frame.pos);
             FastVecCross(&frame.scratch.contact.normal,&g_collision_hit_l30.normal,hover);
             FastVecCross(&frame.scratch.contact.delta,&frame.scratch.contact.normal,&g_collision_hit_l30.normal);
@@ -220,9 +220,9 @@ physics:
             part_spawn_spark_effect(&g_collision_hit_l30.point,moby->basis,0.0f);
         }
         speed = FastVecLength(hover);
-        if(g_vehicle_l30_min_speed*(1.0f/60.0f)<speed) {
-            frame.matrix[3].f[2]+=g_vehicle_l30_ground_offset;
-            coll_process_hit(&frame.matrix[3], g_vehicle_l30_probe_radius, 0, moby, frame.matrix);
+        if(g_vehicle_min_speed_l30*(1.0f/60.0f)<speed) {
+            frame.matrix[3].f[2]+=g_vehicle_ground_offset_l30;
+            coll_process_hit(&frame.matrix[3], g_vehicle_probe_radius_l30, 0, moby, frame.matrix);
             moby_transform_joint_to_world(moby,3,&frame.scratch.contact.delta);
             coll_process_hit(&frame.scratch.contact.delta, g_vehicle_contact_damage, 0, moby, frame.matrix);
         }
@@ -231,14 +231,14 @@ physics:
     case 4:
         moby->flags=(int)moby->mclass->collision;
         g_hero.moby->ray_collision=0;
-        hero_l00_set_move_state(HERO_STATE_IDLE,1);
+        hero_set_move_state_l00(HERO_STATE_IDLE,1);
         g_hero.ship_moby=0;
         moby->state=1;
         break;
     case 5:
         moby->flags=(int)moby->mclass->collision;
         g_hero.moby->ray_collision=0;
-        hero_l00_set_move_state(HERO_STATE_IDLE,1);
+        hero_set_move_state_l00(HERO_STATE_IDLE,1);
         moby_transform_joint_to_world(moby,0,&frame.dir);
         SpawnExplosionEffects(moby,hover,&frame.dir,0.0f,0.0f,10,3,16,4.0f,2.0f,9.0f,1.0f,-1,15.0f,1,1,-1,0,0x810001);
         DeleteMoby(moby);
@@ -249,7 +249,7 @@ physics:
     }
     hover->baseHeight=moby->position.f[2];
     hover->phase=FastAddRotations(hover->phase,g_vehicle_bob_speed*DEG_PER_SEC(1));
-    hover->bob=FastSin(hover->phase)*g_vehicle_l30_bob_amplitude;
+    hover->bob=FastSin(hover->phase)*g_vehicle_bob_amplitude_l30;
     moby->position.f[2]+=hover->bob;
     moby_wobble(moby,&hover->tiltX,&hover->tiltY,g_vehicle_tilt_x_degrees*DEG(1),g_vehicle_tilt_y_rate*DEG_PER_SEC(1),g_vehicle_tilt_z_rate*DEG_PER_SEC(1));
     moby->rotation.f[2]=hover->heading;

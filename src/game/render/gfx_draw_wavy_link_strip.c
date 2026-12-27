@@ -14,7 +14,7 @@
 extern char g_wavy_link_strip_view_position[];
 
 /* Draws a wavy textured strip from the moby at data + 0x14 to this one, a quad per 0.2 units,
-   with its width perpendicular to the view from ref_0030F408_00. */
+   with its width perpendicular to the view from g_wavy_link_strip_view_position. */
 void gfx_draw_wavy_link_strip(Moby *m)
 {
     WorldQuad strip;

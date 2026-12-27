@@ -38,7 +38,7 @@ extern void brawler_advance_damage_stage(char *);
 extern void arena_set_current_boss(char *, char *);
 extern int moby_step_at_own_position_pal(char *);
 extern void chainblade_pick_idle_anim_pal(char *, int);
-extern int moby_l01_turn_toward_target_pal(char *, char *);
+extern int moby_turn_toward_target_l01_pal(char *, char *);
 extern void chainblade_reset_trail(char *);
 extern void chainblade_start_swing_hit(char *, int);
 extern void chainblade_record_trail_sample_pal(char *, int);
@@ -64,12 +64,12 @@ void chainblade_update_pal(Moby *self)
     float position[4] __attribute__((aligned(16)));
     float distance, yaw, frame, value, scale;
     int result;
-    DispatchFlags events, anim_flags;
+    DispatchFlags events, animFlags;
     unsigned char flags;
 
     g_chainblade_angle_step=(PI / 4);
     chainblade_handle_hits_pal(self);
-    qcopy(target, (((ChainbladeVars *)state)->target)+0x10);
+    qcopy(target, ((ChainbladeVars *)state)->target->position);
     distance=vec_distance_xy(self->position,target);
     yaw=fast_arc_tan(target[0]-self->position[0],target[1]-self->position[1]);
     frame=moby_get_anim_value(self);
@@ -140,7 +140,7 @@ void chainblade_update_pal(Moby *self)
         if (flag_set_first_pending(self) && self->next_seq!=1) anim_start_blended_pal(self,1,0,8);
         if (!math_random_int_below(400)) chainblade_pick_idle_anim_pal(self,-1);
         if (vec_distance_squared_xy(target,arenaPosition)<529.0f)
-            moby_l01_turn_toward_target_pal(self,target);
+            moby_turn_toward_target_l01_pal(self,target);
         else chainblade_pick_idle_anim_pal(self,1);
         if ((self->seq==1 && frame>1.0f && frame<3.0f) || (frame>16.0f && frame<18.0f)) {
             EFFECT->shake[0].amplitude=0.05f; EFFECT->shake[0].frames=21; EFFECT->shake[0].frames_max=0;
@@ -314,16 +314,16 @@ void chainblade_update_pal(Moby *self)
         chainblade_steer_toward_pal(self,(VecQuad *)position,self->rot[2],0.0f);
         events=moby_dispatch_action_by_kind(self,(void *)&((ChainbladeVars *)state)->reaction.fade.timer);
         if ((events&1)==1) { SET_MODE(20,2); (((ChainbladeVars *)state)->is_blocked)=1; break; }
-        anim_flags=events&2;
+        animFlags=events&2;
         goto modeEleven;
     case 19:
         if (flag_set_first_pending(self) && self->next_seq!=17) anim_start_blended_pal(self,17,0,8);
         { float animationFrame=moby_get_anim_value(self);
         if (self->seq==17 && animationFrame>9.0f) { self->behavior=2; self->pending_flags&=~2; }
-        anim_flags=self->anim_flags&2;
+        animFlags=self->anim_flags&2;
         }
     modeEleven:
-        if (anim_flags) SET_MODE(11,2);
+        if (animFlags) SET_MODE(11,2);
         break;
     case 20:
         if (flag_set_first_pending(self)) {

@@ -7,10 +7,10 @@
    without the flag. */
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/particles.h"
 #include "pvars/yeedil_boss.h"
 
 extern void yeedil_boss_compute_shot_launch(char *, char *, char *, float *);
-extern char *part_create_interpolated_emitter(int, int, void *, void *, void *, int, int, int);
 
 /* Clamps the aim angle's magnitude into [pi/6, pi/4], keeping its sign, then
    launches a projectile along the rotated, flattened offset.  Retail's

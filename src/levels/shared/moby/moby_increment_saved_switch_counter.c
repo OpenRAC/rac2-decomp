@@ -15,12 +15,10 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/save.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/render.h"
 #include "globals/particle_effect_slots.h"
-
-extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
-
-extern int rand(void);
 
 extern int g_current_map_index __attribute__((sda));
 
@@ -112,7 +110,7 @@ void part_spawn_radial_dust_puffs(Moby *moby, void *position, int count,
 extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, float, unsigned int, float, void *);
 
 /* Spawns a ring of sparks around a moby that fly outward. */
-void part_l01_spawn_ring_of_sparks(Moby *object, int count, float low, float high, float radius, float speed)
+void part_spawn_ring_of_sparks_l01(Moby *object, int count, float low, float high, float radius, float speed)
 {
     Vec4 position, velocity;
     float angle;
@@ -157,7 +155,7 @@ extern unsigned char g_moby_group_flags[];
    read at an offset from its owner: retail never moves it into a delay slot. */
 extern int g_activation_trigger_scene_flags[] __attribute__((sda));
 extern char g_str_activation_trigger_no_region[];
-extern char ref_L01_003FFFE8_02[];
+extern char g_switch_debug_format[];
 extern char g_str_activation_trigger_no_scene_chunk[];
 extern char g_str_activation_trigger_no_group[];
 extern char *g_activation_trigger_cuboid_table __attribute__((sda));
@@ -175,7 +173,7 @@ void activation_trigger_update(Moby *moby)
         if (vars->cuboid == -1)
             STUB_printf(g_str_activation_trigger_no_region, moby->uid);
         if (vars->unk_04 == -1)
-            STUB_printf(ref_L01_003FFFE8_02, moby->uid);
+            STUB_printf(g_switch_debug_format, moby->uid);
         if (vars->scene == -1)
             STUB_printf(g_str_activation_trigger_no_scene_chunk, moby->uid);
         if (moby->mission != 255) {
@@ -249,12 +247,10 @@ void activation_trigger_update(Moby *moby)
     }
 }
 
-extern void math_store_angle_update_result(char *, char *, int, int, float);
-
 extern int g_current_game_mode_l01 __attribute__((sda));
 
 /* Updates a TV Screens moby: starts it, then keeps its screen effect running. */
-void tv_l01_screens_update(Moby *moby)
+void tv_screens_update_l01(Moby *moby)
 {
     unsigned char state = moby->state;
     char *vars = moby->pvars;
@@ -274,15 +270,8 @@ void tv_l01_screens_update(Moby *moby)
     }
 }
 
-extern void tracked_target_offsets_update(void *);
-extern void ref_L01_004132D8_00(void (*)(void *), void *);
-extern void tumbling_pieces_update(void *);
 extern void target_apply_slot_color(void *);
-extern void tumbling_piece_spawn(void *, void *, void *, void *, void *, int, int, int, void *, float);
-extern int rand(void);
 extern int coll_process_hit(void *, float, int, void *, int);
-extern int fast_dec_float_timer(void *);
-extern int fast_dec_word_timer(void *);
 extern ParticleEffectSlots g_health_drain_slots_l01[];
 extern char *g_nearby_mobys_l01[];
 
@@ -367,13 +356,13 @@ void part_update_attached_glow_effects(Moby *moby) {
             --*(int *)&slot->end[8];
     }
     tumbling_pieces_update(moby);
-    ref_L01_004132D8_00(tracked_target_offsets_update, moby);
+    gfx_register_overlay_draw_callback(tracked_target_offsets_update, moby);
 }
 
-extern int ref_L01_004480C8_00;
+extern int g_switch_object_debug_format;
 
 /* Passes the object to the shared resident handler. */
 void load_run_resident_handler(void *object)
 {
-    STUB_printf(&ref_L01_004480C8_00, object);
+    STUB_printf(&g_switch_object_debug_format, object);
 }

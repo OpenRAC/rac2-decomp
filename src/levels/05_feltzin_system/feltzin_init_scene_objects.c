@@ -84,7 +84,7 @@ typedef struct {
     int x104, x108, pad10C, mode, pad114, pad118;
     int has_target;
     char *target;
-} Target05;
+} FeltzinEnemyTarget;
 
 extern void tail_trail_spawn_burst(char *object);
 extern void feltzin_enemy_init_position(Moby *obj);
@@ -155,7 +155,7 @@ void feltzin_init_scene_objects(void)
 }
 
 /* Moves a bouncing shot, checks what it hits, and either pops with a spray of bits or bounces off the surface. */
-void bouncing_l05_shot_update(Moby *obj) {
+void bouncing_shot_update_l05(Moby *obj) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -333,7 +333,7 @@ void bouncing_shot_update_with_limit(Moby *obj) {
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(obj, &frame.velocity, &frame.normal);
     }
 }
 
@@ -358,7 +358,7 @@ void feltzin_enemy_a_update(Moby *object)
             level_append_object(object, 0, 0, 0);
         return;
     }
-    info = (Target05 *)moby_get_motion_data(object);
+    info = (FeltzinEnemyTarget *)moby_get_motion_data(object);
     if (info->is_active == 0)
         return;
     {
@@ -371,7 +371,7 @@ void feltzin_enemy_a_update(Moby *object)
             if (state->target != -1) {
                 info->wants_side_offset = 1;
                 info->target = &g_moby_pool_start_l05[state->target];
-                if (fast_vec_dist((char *)info->target + 0x10, object->position) < 10.0f) {
+                if (fast_vec_dist(info->target->position, object->position) < 10.0f) {
                     rec2 = VOICE_ROW(state->sound_270);
                     if ((char *)rec2->voice.moby != object ||
                         rec2->voice.state == VOICE_FREE) {
@@ -470,7 +470,7 @@ void feltzin_enemy_b_update(Moby *object)
         }
         return;
     }
-    r = (Target05 *)moby_get_motion_data(object);
+    r = (FeltzinEnemyTarget *)moby_get_motion_data(object);
     if (r->is_active == 0)
         return;
     if (state->left_engine == 0 && state->right_engine == 0) {
@@ -619,7 +619,7 @@ void feltzin_helper_check_hit_attach(Moby *object, char *arg1)
     char buf2[16];
     FlightMotion *r;
     CollisionHit *base;
-    int value;
+    Moby *value;
 
     r = moby_get_motion_data(sub->target_slot);
     moby_transform_joint_to_world(object, 0, buf);
@@ -630,7 +630,7 @@ void feltzin_helper_check_hit_attach(Moby *object, char *arg1)
     value = base->moby;
     if (value == 0)
         return;
-    if (value != (int)r->target)
+    if ((int)value != (int)r->target)
         return;
     FastVecAdd(object->position, buf2, base->point.i);
     hero_apply_damage(2.0f);
@@ -688,7 +688,7 @@ void feltzin_enemy_c_update(Moby *object)
         }
         return;
     }
-    r = (Target05 *)moby_get_motion_data(object);
+    r = (FeltzinEnemyTarget *)moby_get_motion_data(object);
     if (r->is_active == 0)
         return;
     {

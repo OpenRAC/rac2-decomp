@@ -5,12 +5,12 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-extern struct Particle *part_spawn_bluish_fade(void *position, int life, int mode, int transforms);
 /* electric_orb_update_trails_pal, the PAL copy of electric_orb_update_trails: the same C. */
 /* electric_orb_update_trails_pal is a unit of its own: the history-copy loop needs -frac2-mult-add-no-flatten
    (docs/build/compiler-notes.md) so its source cursor keeps retail's i*400 + (D - 16) grouping. */
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ElectricOrbUpdateTrailsVars {
@@ -49,12 +49,12 @@ void electric_orb_update_trails_pal(Moby *object) {
     for (; i < 8; ++i) {
         if (level_is_resident_flag_clear()) {
             Vec4 *head;
-            int history_index;
+            int historyIndex;
             ++counts[i];
             if (counts[i] > 24) counts[i] = 25;
             last = counts[i] - 1;
-            for (history_index = last; history_index > 0; --history_index)
-                qcopy_nc(&g_orb_arm_vectors[i][history_index], &g_orb_arm_vectors[i][history_index - 1]);
+            for (historyIndex = last; historyIndex > 0; --historyIndex)
+                qcopy_nc(&g_orb_arm_vectors[i][historyIndex], &g_orb_arm_vectors[i][historyIndex - 1]);
             head = g_orb_arm_vectors[i];
             math_build_axis_angle_quat(&rotation, (int)&g_electric_orb_basis_vectors[i], g_electric_trail_angle * DEG(1));
             vec_rotate_by_quaternion(head, head, &rotation);

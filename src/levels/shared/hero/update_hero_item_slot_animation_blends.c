@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/hero.h"
 #include "globals/item_large_anim_buffers.h"
 #include "globals/item_small_anim_buffers.h"
 typedef struct ItemAnimSlot {
@@ -43,8 +44,6 @@ extern unsigned char g_moby_class_slots_l00[];
 extern int g_moby_classes_l00[];
 extern ItemLargeAnimBuffers g_item_large_anim_buffers[];
 extern ItemSmallAnimBuffers g_item_small_anim_buffers[];
-extern int hero_get_item_aim_adjustment(int,float *);
-extern int hero_get_value_or_default(void *,int);
 /* Maintains the two extra animation slots the hero layers on for held items: each fades in or
    out, follows or cross-blends the hero's current animations, and plays a one-off aim adjustment
    for the animations that need one. */
@@ -88,7 +87,7 @@ void update_hero_item_slot_animation_blends(void)
   else if(!slot->destroy) ApproachValue(&slot->opacity,1.0f,0.25f);
   transition.v=0;
   if(moby_blending && g_hero.anim_changing &&
-     math_l00_return_argument(slot->modes[1])!=math_l00_return_argument((((PlayerAED68 *)g_hero.moby))->modes[1]))
+     math_return_argument_l00(slot->modes[1])!=math_return_argument_l00((((PlayerAED68 *)g_hero.moby))->modes[1]))
    transition.v=slot->modes[0]!=slot->modes[1];
   slot->transition=transition.v;
   needs_aim_adjustment=hero_get_item_aim_adjustment(((PlayerAED68 *)state->moby)->modes[1],&aim_adjustment);

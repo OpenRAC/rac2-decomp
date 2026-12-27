@@ -11,12 +11,11 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/particles.h"
 
-extern struct Particle *part_spawn_velocity_particle(void *position, void *velocity, int color, int life, float size);
 extern CollisionHit g_collision_hit_l04;
 extern Vec4 g_zero_vector_l04 __attribute__((sda));
 extern void *SpawnJointFollowParticle(void *, unsigned int, int, int, float);
-extern unsigned char *part_spawn_random_effect_record(void *, void *, int, float);
 extern void moby_destroy_effects_with_burst(void *, int);
 extern void DeleteMoby(void *);
 extern float cubic_hermite_scalar(float, float, float, float, float);

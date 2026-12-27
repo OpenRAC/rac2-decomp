@@ -48,30 +48,30 @@ extern void value_set_entry_by_index_pal(s32 moby, s32 a1);
 extern int subtitle_request_voice_line_pal(s32 moby, s32 a1);
 
 /* trigger_hint_update_pal, the PAL copy of trigger_hint_update: the same C, where the frame counter is scaled to 50 Hz and 0x69780 becomes 0x57E40. */
-void trigger_hint_update_pal(Moby *self)
+void trigger_hint_update_pal(Moby *moby)
 {
-    TriggerHintVars *state = self->pvars;
+    TriggerHintVars *vars = moby->pvars;
     s16 h;
     u8 *timers;
     u8 *counters;
 
-    if (self->state == 0) {
-        self->update_dist = 0xFF;
-        state->delay = 0;
-        self->state = 1;
+    if (moby->state == 0) {
+        moby->update_dist = 0xFF;
+        vars->delay = 0;
+        moby->state = 1;
     }
-    if (self->state != 1)
+    if (moby->state != 1)
         return;
-    h = state->phase;
+    h = vars->phase;
     switch (h) {
     case 0:
-        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_04) != 0 && g_hero.state.control_mode == HERO_MODE_GRIND)
-            state->phase = 1;
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_04) != 0 && g_hero.state.control_mode == HERO_MODE_GRIND)
+            vars->phase = 1;
         break;
     case 1:
         if (g_hero.state.current == HERO_STATE_GRIND_HURT) {
-            state->phase = 0;
-        } else if (IsPointInCuboid(&g_hero.motion, state->cuboid_index_08) != 0 && g_item_enabled_flags[ITEM_HYDRO_PACK] == 0) {
+            vars->phase = 0;
+        } else if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index_08) != 0 && g_item_enabled_flags[ITEM_HYDRO_PACK] == 0) {
             g_item_enabled_flags[ITEM_HYDRO_PACK] = 1;
             snd_play_from_global_bank(1, 0, 0);
             value_set_entry_by_index_pal(0x1233, -1);
@@ -79,16 +79,16 @@ void trigger_hint_update_pal(Moby *self)
         }
         break;
     }
-    if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_00) == 0)
+    if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_00) == 0)
         return;
     timers = g_progress_statistics;
     if (*(u16 *)(timers + 0x1BC) != 0 && !(PAL_FRAMES(g_frame_counter[0]) - *(u32 *)(timers + 0x1C0) > 0x57E40))
         return;
     counters = g_game_flag_table;
-    if (counters[0x7E] < 2 && state->delay == 0) {
+    if (counters[0x7E] < 2 && vars->delay == 0) {
         if (g_hint_index >= 0)
             subtitle_request_voice_line_pal(0x9E3, 0x3A);
         counters[0x7E] = counters[0x7E] + 1;
-        state->delay = 1;
+        vars->delay = 1;
     }
 }

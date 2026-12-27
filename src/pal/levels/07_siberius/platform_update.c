@@ -20,11 +20,11 @@ extern void lift_keep_height_pal(u8 *);
 /* Updates the moving platform: starts it up, moves it along its path and makes it pulse in colour (PAL: 50 Hz timings). */
 void platform_update_pal(Moby *moby)
 {
-    float old_position[4], old_rotation[4], delta[4];
+    float pos[4], old[4], delta[4];
     SimplePlatformVars *vars = moby->pvars;
     float phase;
-    qcopy(old_position, moby->position);
-    qcopy(old_rotation, moby->rot);
+    qcopy(pos, moby->position);
+    qcopy(old, moby->rot);
     moby->scale = moby->pclass->scale * g_platform_scale_factor;
     switch (moby->state) {
     case 0:
@@ -45,6 +45,6 @@ void platform_update_pal(Moby *moby)
         phase /= period; }
         moby->glow_color = PulseColor(g_platform_wave_param_a, g_platform_wave_param_b, phase - PI);
     }
-    FastVecSub(delta, moby->position, old_position);
-    moby_ride_from_poses(&vars->ride, delta, old_rotation, moby->rot);
+    FastVecSub(delta, moby->position, pos);
+    moby_ride_from_poses(&vars->ride, delta, old, moby->rot);
 }

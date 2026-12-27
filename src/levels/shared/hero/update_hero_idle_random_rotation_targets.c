@@ -17,7 +17,7 @@ void UpdateHeroIdleRandomRotationTargets(void) {
     char *jointTable;
 
     if (base->state.current != HERO_STATE_IDLE) return;
-    if (*(unsigned char *)(((int)base->moby) + 0x43) != 0) return;
+    if (base->moby->next_seq != 0) return;
     timers = (int *)base->idle_joint_timers;
     heroBase = base;
     jointTable = g_hero_joint_eases;

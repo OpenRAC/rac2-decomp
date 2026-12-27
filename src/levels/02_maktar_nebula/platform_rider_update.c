@@ -25,10 +25,10 @@ typedef struct {
     float ly;
     float lz;
     int slot;
-} State;
+} PlatformRiderState;
 
 
-extern void elevator_l02_update();
+extern void elevator_update_l02();
 
 
 extern Cuboid *g_cuboids_l02;
@@ -40,7 +40,7 @@ extern float g_platform_rider_angle_speed __attribute__((sda));
 /* Attaches the actor to a moving surface, then makes it bob up and down on it
    and passes its movement on. */
 void platform_rider_update(Moby *actor) {
-    State *state = actor->pvars;
+    PlatformRiderState *state = actor->pvars;
     float prevPos[4];
     float prevVel[4];
     float offset[4];
@@ -57,7 +57,7 @@ void platform_rider_update(Moby *actor) {
             return;
         }
         if (math_fabs(g_cuboids_l02[state->index].axes[2][2] - 2.0f) < 0.01f) {
-            actor->update = elevator_l02_update;
+            actor->update = elevator_update_l02;
             return;
         }
         state->flags |= 0x10;

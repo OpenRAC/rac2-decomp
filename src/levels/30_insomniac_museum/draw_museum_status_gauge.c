@@ -30,7 +30,7 @@ extern float g_gauge_angle_scale __attribute__((sda));
 extern float g_gauge_angle_rate __attribute__((sda));
 extern float g_gauge_delta_scale __attribute__((sda));
 extern float g_gauge_angle_offset_scale __attribute__((sda));
-extern float g_gauge_l30_screen_x __attribute__((sda));
+extern float g_gauge_screen_x_l30 __attribute__((sda));
 extern float g_vehicle_turn_speed __attribute__((sda));
 /* Palette pointer storage, accessed through its word-pointer view as in RAC1 HUDs. */
 extern unsigned char g_gauge_palette_ptr[4] __attribute__((sda));
@@ -73,20 +73,20 @@ void DrawMuseumStatusGauge(Moby *vehicle) {
     gfx_append_vectors_to_packet(2, 0x47, test_reg | ((unsigned long)g_gauge_flags_high_bits << 17),
             0x42, alpha_reg | ((unsigned long)g_gauge_mode_high_byte << 32));
     tex = GetEffectTextureDescriptor(g_effect_texture_base_a + vars->frame);
-    DrawTexturedQuad(FloatToInt(g_gauge_l30_screen_x), g_screen_height - 80,
+    DrawTexturedQuad(FloatToInt(g_gauge_screen_x_l30), g_screen_height - 80,
            64, 64, 0, 0, 64, 64, g_effect_texture_size_arg, tex);
     tex = GetEffectTextureDescriptor(g_effect_texture_base_b + vars->frame);
-    DrawTexturedQuad(FloatToInt(g_gauge_l30_screen_x) + 64, g_screen_height - 80,
+    DrawTexturedQuad(FloatToInt(g_gauge_screen_x_l30) + 64, g_screen_height - 80,
            64, 64, 0, 0, 64, 64, g_effect_texture_size_arg, tex);
     tex = GetEffectTextureDescriptor(g_effect_texture_base_c + vars->frame);
     angle = g_gauge_angle_scale * (FastVecLength(vars) * deg_to_rad);
     angle /= g_vehicle_turn_speed * PER_SEC(1);
     angle = FastAddRotations(angle, g_gauge_angle_rate * deg_to_rad);
-    AppendRotatedSpriteQuad(g_gauge_l30_screen_x + 32.0f, (float)(g_screen_height - 48),
+    AppendRotatedSpriteQuad(g_gauge_screen_x_l30 + 32.0f, (float)(g_screen_height - 48),
            32.0f, 32.0f, angle, 32, 32, tex, 0xFFFFF3, 0x60808080, 0, 0, 0.5f, 0.35f);
     magnitude = g_gauge_delta_scale * (math_fabs(vars->turn) * deg_to_rad);
     angle = FastAddRotations(g_gauge_angle_offset_scale * deg_to_rad, magnitude);
-    AppendRotatedSpriteQuad(g_gauge_l30_screen_x + 64.0f + 32.0f, (float)(g_screen_height - 48),
+    AppendRotatedSpriteQuad(g_gauge_screen_x_l30 + 64.0f + 32.0f, (float)(g_screen_height - 48),
            32.0f, 32.0f, angle, 32, 32, tex, 0xFFFFF3, 0x60808080, 0, 0, 0.5f, 0.35f);
     health_step = g_hero.ship_hp - vars->last_hp;
     health_step *= 0.2f;

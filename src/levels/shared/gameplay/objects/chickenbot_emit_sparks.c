@@ -58,7 +58,7 @@ void chickenbot_emit_sparks(Moby *owner)
             FastVecScale(spark_position, &offset, bot_vars->f324);
             transform_vector(spark_position, spark_position, bot_vars->m);
             color = FastTweenColor(spark_colors.a, spark_colors.b, bot_vars->f32C);
-            gfx_l00_draw_billboard_quad(spark_position, color, bot_vars->f324 * 0.2f, 0.08f);
+            gfx_draw_billboard_quad_l00(spark_position, color, bot_vars->f324 * 0.2f, 0.08f);
         }
         entry++;
     }

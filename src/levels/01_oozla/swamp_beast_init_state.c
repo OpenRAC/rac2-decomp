@@ -73,12 +73,12 @@ void swamp_beast_init_state(Moby *object)
     state->move.walk_angle = DEG(30);
     state->move.gravity = 0.005f;
     moby_set_controller_speed_limits(object,acceleration,velocity,angularAcceleration,angularVelocity);
-    if (state->chase_path != -1) path_l01_compute_segment_lengths(g_paths_l01[state->chase_path]);
-    if (state->jump_path != -1) path_l01_compute_segment_lengths(g_paths_l01[state->jump_path]);
+    if (state->chase_path != -1) path_compute_segment_lengths_l01(g_paths_l01[state->chase_path]);
+    if (state->jump_path != -1) path_compute_segment_lengths_l01(g_paths_l01[state->jump_path]);
     if (state->start_path == -1) {
         if (state->is_airborne == 0) goto grounded;
     } else {
-        path_l01_compute_segment_lengths(g_paths_l01[state->start_path]);
+        path_compute_segment_lengths_l01(g_paths_l01[state->start_path]);
         state->move.area_path = state->start_path;
         moby_set_state(object,1,1);
         object->position[2] = state->height;

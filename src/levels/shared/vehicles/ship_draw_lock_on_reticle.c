@@ -3,6 +3,8 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/audio.h"
+#include "game/system.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShipDrawVars {
@@ -17,10 +19,7 @@ typedef struct ShipDrawVars {
     /* 0x27C */ f32 unk_27C;
 } ShipDrawVars;
 
-extern void gfx_convert_float_pair_bias_coords(void *,int *,int *,int);
 extern void DrawSpriteRing(u8,u8,float,float,float,float,u8,u8);
-extern int ref_L05_00444B20_00(int,int,void *,int);
-extern void ref_L05_00444B20_01(int);
 extern int g_lock_on_reticle_enabled[];
 extern int g_ship_lock_threshold_alt __attribute__((sda)), g_ship_lock_duration_alt __attribute__((sda));
 extern int g_ship_lock_threshold_normal __attribute__((sda)), g_ship_lock_duration_normal __attribute__((sda));
@@ -49,10 +48,10 @@ void ship_draw_lock_on_reticle(Moby *object)
  state->unk_18=state->unk_14;
  effect=VOICE_ROW(state->unk_270);
  if ((char *)effect->voice.moby!=object || !effect->voice.state)
- state->unk_270=ref_L05_00444B20_00(9,4,object,0xfbf);
+ state->unk_270=snd_play_from_class_bank(9,4,object,0xfbf);
  } else {
  float x,y;
- if(!state->unk_26C) {ref_L05_00444B20_00(8,0,object,0xfbf);state->unk_26C=1;}
+ if(!state->unk_26C) {snd_play_from_class_bank(8,0,object,0xfbf);state->unk_26C=1;}
  x=IntToFloat(point[0]);y=IntToFloat(point[1]);
  DrawSpriteRing(0,255,x,y,1.0f,0.0f,0,96);
  }
@@ -60,7 +59,7 @@ void ship_draw_lock_on_reticle(Moby *object)
  int id=state->unk_270;
  if(id!=-1) {
  VoicePoolRow *effect = VOICE_ROW(id);
- if((char *)effect->voice.moby==object && effect->voice.state)ref_L05_00444B20_01(id);
+ if((char *)effect->voice.moby==object && effect->voice.state)snd_stop_voice(id);
  }
  state->unk_26C=0;
  state->unk_270=-1;

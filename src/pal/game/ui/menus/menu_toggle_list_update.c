@@ -17,13 +17,13 @@ extern unsigned char g_render_flag_byte;
 int menu_toggle_list_update_pal(ListMenu *object)
 {
     MenuSystem *root = &g_menu_system;
-    int active = *(ListMenu **)((char *)root->current + 0xE8) == object;
+    int active = root->current->focus == object;
     int flags;
     int old;
 
     if (object->timer != 0) {
-        int timer_left = --object->timer;
-        g_black_fade = (float)(timer_left < 5 ? timer_left : 4) * 0.25f;
+        int t = --object->timer;
+        g_black_fade = (float)(t < 5 ? t : 4) * 0.25f;
         return 0;
     }
     if (!active)
@@ -48,9 +48,9 @@ int menu_toggle_list_update_pal(ListMenu *object)
             object->cursor = old - 1;
     }
     if (g_pad_state.pressed_unmasked & PAD_DOWN) {
-        int cursor_now = object->cursor;
-        if (object->list[cursor_now + 1].f0 != 0)
-            object->cursor = cursor_now + 1;
+        int cur = object->cursor;
+        if (object->list[cur + 1].f0 != 0)
+            object->cursor = cur + 1;
     }
     if (g_pad_state.pressed_unmasked & PAD_CROSS) {
         snd_play_menu_sound_if_enabled(0, 0x11);

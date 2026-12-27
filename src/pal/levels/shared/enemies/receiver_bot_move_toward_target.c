@@ -9,13 +9,13 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 extern Moby *g_moby_pool_start_l18 MACRO_ADDR;
-extern int g_moby_l18_table_base __attribute__((sda));
+extern int g_moby_table_base_l18 __attribute__((sda));
 extern int g_enemy_timer_reset_value __attribute__((sda));
 extern int g_receiver_wander_timer __attribute__((sda));
-extern int moby_l01_turn_toward_target_pal(void *, void *);
+extern int moby_turn_toward_target_l01_pal(void *, void *);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern void enemy_update_wander_heading_pal(void *, void *, void *);
-extern int ref_L18_00428AE8_01(void *, int);
+extern int path_is_entry_reachable_any(void *, int);
 extern int moby_toggle_anim_helper(void *);
 extern void moby_start_or_forward_anim_pal(void *, int, int, float);
 extern int enemy_try_notice_player_pal(void *);
@@ -24,35 +24,35 @@ extern void SetDeathBits_pal(void *, int, int);
    scaled to 50 Hz. */
 /* Moves the receiver bot toward its target or wanders: turns, steps, switches between idle and shooting states, and updates its linked object (PAL: 50 Hz timers). */
 void receiver_bot_move_toward_target_pal(Moby *moby) {
-    float dir[4] __attribute__((aligned(16)));
-    float point[4] __attribute__((aligned(16)));
+    float scaled_vec[4] __attribute__((aligned(16)));
+    float aim_vec[4] __attribute__((aligned(16)));
     ReceiverBotVars *vars = moby->pvars;
-    float saved_turn_limit, saved_speed_scale;
-    int link_index = vars->carrier_slot;
-    if (link_index != -1) {
-        Moby *link_moby = ((link_index << 8) + g_moby_l18_table_base);
-        if (link_moby->oclass == MOBY_CLASS_GRELBIN_LIFT && link_moby->state != MOBY_FREE && link_moby->state != MOBY_DELETED)
-            link_moby->collision = 0;
+    float saved_limit, saved_rate;
+    int helper_index = vars->carrier_slot;
+    if (helper_index != -1) {
+        Moby *helper = ((helper_index << 8) + g_moby_table_base_l18);
+        if (helper->oclass == MOBY_CLASS_GRELBIN_LIFT && helper->state != MOBY_FREE && helper->state != MOBY_DELETED)
+            helper->collision = 0;
     }
     if (moby->behavior == RECEIVER_BOT_STEPS_OUT) {
-        vec_scale_to_length(dir, g_moby_pool_start_l18[vars->carrier_slot].rot_rows[0], 5.0f);
-        add_vectors(point, dir, g_moby_pool_start_l18[vars->carrier_slot].position);
-        dir[2] = moby->position[2];
+        vec_scale_to_length(scaled_vec, g_moby_pool_start_l18[vars->carrier_slot].rot_rows[0], 5.0f);
+        add_vectors(aim_vec, scaled_vec, g_moby_pool_start_l18[vars->carrier_slot].position);
+        scaled_vec[2] = moby->position[2];
         vars->move.max_speed *= 10.0f;
         vars->move.accel *= 10.0f;
-        saved_turn_limit = vars->move.max_slope;
-        saved_speed_scale = vars->move.max_step_down;
+        saved_limit = vars->move.max_slope;
+        saved_rate = vars->move.max_step_down;
         vars->move.max_slope = PI;
         vars->move.max_step_down = 0.5f;
-        moby_l01_turn_toward_target_pal(moby,dir);
+        moby_turn_toward_target_l01_pal(moby,scaled_vec);
         vars->move.max_speed *= 0.1f;
         vars->move.accel *= 0.1f;
-        vars->move.max_slope = saved_turn_limit;
-        vars->move.max_step_down = saved_speed_scale;
+        vars->move.max_slope = saved_limit;
+        vars->move.max_step_down = saved_rate;
         goto restore;
     } else {
         if (vars->path != -1) {
-            if (ref_L18_00428AE8_01(moby, vars->path)) {
+            if (path_is_entry_reachable_any(moby, vars->path)) {
                 switch (moby->behavior) {
                 case RECEIVER_BOT_COMES:
                     if (vars->wake_flags & 2) vars->wake_flags = 0;
@@ -87,7 +87,7 @@ void receiver_bot_move_toward_target_pal(Moby *moby) {
                 goto restore;
 
         } else if (moby->behavior == RECEIVER_BOT_FIGHTS) {
-            if (moby->state == moby->behavior) moby_l01_turn_toward_target_pal(moby,&vars->aim);
+            if (moby->state == moby->behavior) moby_turn_toward_target_l01_pal(moby,&vars->aim);
             else {
                 moby_turn_toward_target_and_step_pal(moby,vars->aim.position,0.0f);
                 enemy_try_notice_player_pal(moby);
@@ -108,9 +108,9 @@ wander:
 restore:
         { int link_index2 = vars->carrier_slot;
         if (link_index2 != -1) {
-            Moby *link_moby = ((link_index2 << 8) + g_moby_l18_table_base);
-            if (link_moby->oclass == MOBY_CLASS_GRELBIN_LIFT && link_moby->state != MOBY_FREE && link_moby->state != MOBY_DELETED)
-                link_moby->collision = link_moby->pclass->collision;
+            Moby *helper = ((link_index2 << 8) + g_moby_table_base_l18);
+            if (helper->oclass == MOBY_CLASS_GRELBIN_LIFT && helper->state != MOBY_FREE && helper->state != MOBY_DELETED)
+                helper->collision = helper->pclass->collision;
         } }
     }
 }

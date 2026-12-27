@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/collision.h"
 #include "units.h"
 #include "pvars/falling_object.h"
@@ -19,9 +20,9 @@ extern char g_zero_vector_l17[] __attribute__((sda));
 extern int platform_is_player_inside_footprint(void *);
 /* Updates the falling object: it drops to the ground, hurts the player if it lands on
    them, and wakes up when the player stays close for a while. */
-void falling_l17_object_update(Moby *self) {
+void falling_object_update_l17(Moby *self) {
     Vec4 oldpos, delta;
-    char collision[0x30];
+    HitInfo collision;
     char *position;
     FallingObjectVars *data = self->pvars;
     float ground;
@@ -41,8 +42,8 @@ void falling_l17_object_update(Moby *self) {
             }
             if (platform_is_player_inside_footprint(self)) {
                 matrix_mul_vec3(&delta, &g_falling_object_vec, self->rot_rows);
-                make_hit_descriptor(collision, self, 0x10001, &delta, 2.0f);
-                QueueMobyImpact(g_hero.moby, collision);
+                make_hit_descriptor(&collision, self, 0x10001, &delta, 2.0f);
+                QueueMobyImpact(g_hero.moby, &collision);
             }
         }
     }

@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/ui.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 
 #include "pvars/collectible_todano.h"
 #include "structs/moby.h"
@@ -38,20 +38,20 @@ extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
    it plays its sound, bumps the counter and is removed. */
 void collectible_update_todano_us2(Moby *object) {
     CollectibleTodanoVars *state = object->pvars;
-    u16 index;
-    s32 bits;
+    u16 flag_index;
+    s32 counter_bits;
 
     if (object->state) return;
     object->rot[0] = g_collectible_tilt_x * DEG(1);
     object->rot[1] = g_collectible_tilt_y * DEG(1);
     object->rot[2] = g_todano_spin_degrees * DEG(1);
     moby_bob(object, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * DEG_PER_SEC(1), 0.0f);
-    index = (u16)object->uid;
-    if (g_level_l12_checkpoint.mobys.gone[(s16)index]) goto kill;
-    bits = (u8)g_moby_nibble_table[((s16)index >> 1) + (g_current_map_index << 10)];
-    if (index & 1) {
-        if ((bits >> 4) & 7) goto kill;
-    } else if (bits & 7) {
+    flag_index = (u16)object->uid;
+    if (g_level_checkpoint_l12.mobys.gone[(s16)flag_index]) goto kill;
+    counter_bits = (u8)g_moby_nibble_table[((s16)flag_index >> 1) + (g_current_map_index << 10)];
+    if (flag_index & 1) {
+        if ((counter_bits >> 4) & 7) goto kill;
+    } else if (counter_bits & 7) {
         DeleteMoby(object);
         return;
     }

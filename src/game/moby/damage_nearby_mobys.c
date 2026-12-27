@@ -12,8 +12,8 @@
 
 /* The thresholds live in small data, so this unit is built with -G8 (and -ffast-math for the
    min.s); they differ from program to program, so they carry no level. */
-extern int ref_L00_00327B40_00 __attribute__((sda));
-extern float ref_L00_00327B40_01 __attribute__((sda));
+extern int g_damage_nearby_frame __attribute__((sda));
+extern float g_damage_nearby_max_radius __attribute__((sda));
 extern int g_nearby_mobys[];
 extern int coll_process_hit(void *, float, int, void *, int);
 
@@ -39,9 +39,9 @@ void DamageNearbyMobys(Moby *self)
     Moby *obj;
     float radius;
 
-    if (state->spider_bot_state < ref_L00_00327B40_00 - 20)
+    if (state->spider_bot_state < g_damage_nearby_frame - 20)
         return;
-    radius = state->body_radius < ref_L00_00327B40_01 ? state->body_radius : ref_L00_00327B40_01;
+    radius = state->body_radius < g_damage_nearby_max_radius ? state->body_radius : g_damage_nearby_max_radius;
     count = coll_process_hit(self->position, radius, 0, self, 0);
     if (count > 0) {
         list = g_nearby_mobys;

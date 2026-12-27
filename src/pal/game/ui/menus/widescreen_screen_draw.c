@@ -79,11 +79,11 @@ extern void prompt_bar_set_position(char *p, float x, float y);
 /* Updates the page's prompt bar at the stored anchor and returns whether the flags have bit 6 set. */
 int help_log_screen_update_pal(UiHelpLogScreen *object, int flags)
 {
-    UiPromptBar *prompt_bar = &object->prompts;
-    float *anchor;
-    prompt_bar_update_pal(prompt_bar);
-    anchor = object->position;
-    prompt_bar_set_position(prompt_bar, anchor[0], anchor[1]);
+    UiPromptBar *p = &object->prompts;
+    float *v;
+    prompt_bar_update_pal(p);
+    v = object->position;
+    prompt_bar_set_position(p, v[0], v[1]);
     return (flags >> 6) & 1;
 }
 
@@ -135,15 +135,15 @@ void map_screen_draw_pal(UiMapScreen *screen)
         UiSprite *first = screen->marks;
         UiSprite *mid = &screen->marks[1];
         UiSprite *bar = &screen->marks[2];
-        char *vtables = (char *)&screen->marks[0].base.vtable;
-        char *sprite = first;
-        int k;
+        char *vtable_field = (char *)&screen->marks[0].base.vtable;
+        char *widget = first;
+        int widgets_left;
 
-        for (k = 2; k >= 0; k--) {
-            ENTRY *vtable = *(ENTRY **)vtables;
-            vtable->fn(sprite + vtable->n);
-            sprite += 76;
-            vtables += 76;
+        for (widgets_left = 2; widgets_left >= 0; widgets_left--) {
+            ENTRY *vtable = *(ENTRY **)vtable_field;
+            vtable->fn(widget + vtable->n);
+            widget += 76;
+            vtable_field += 76;
         }
         gfx_draw_screen_line((int)(widget_get_position(first)[0] + 1.0f),
                       (int)(widget_get_position(mid)[1] + 6.0f),

@@ -11,7 +11,7 @@ void object_release_linked_pal(Moby *moby)
 
     if (state->target_moby != 0) {
         anim_start_blended(state->target_moby, 9, 0, 2);
-        *(int *)(*(char **)((state->target_moby) + 0x68) + 0x27C) = 0;
+        *(int *)(state->target_moby->pvars + 0x27C) = 0;
         state->target_moby = 0;
     }
 }

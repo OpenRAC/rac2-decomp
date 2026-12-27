@@ -20,7 +20,7 @@ extern s32 g_moby_group_count_l11 __attribute__((sda));
 
 /* Range, cone angle and turn angle (degrees) of this variant. */
 extern float g_enemy_aim_max_distance __attribute__((sda));
-extern float g_enemy_l11_aim_cone_degrees __attribute__((sda));
+extern float g_enemy_aim_cone_degrees_l11 __attribute__((sda));
 extern float g_enemy_aim_turn_degrees __attribute__((sda));
 
 /* Looks for an entity of the object's group that is in range and inside its view cone, and if
@@ -61,7 +61,7 @@ s32 enemy_aim_at_group_entity_in_cone_short(Moby *obj)
 
         angle = fast_arc_tan(entity->position[0] - obj->position[0],
                               entity->position[1] - obj->position[1]);
-        if (!(FastDiffRots(obj->rot[2], angle) < g_enemy_l11_aim_cone_degrees * DEG(1)))
+        if (!(FastDiffRots(obj->rot[2], angle) < g_enemy_aim_cone_degrees_l11 * DEG(1)))
             continue;
         if (ids == 0)
             return 0;
@@ -76,7 +76,7 @@ s32 enemy_aim_at_group_entity_in_cone_short(Moby *obj)
 
         savedTurnRate = state->move.arrive_distance;
         state->move.arrive_distance = 0.0001f;
-        moby_l01_turn_toward_target(obj, vec);
+        moby_turn_toward_target_l01(obj, vec);
         state->move.arrive_distance = savedTurnRate;
         return 1;
     }

@@ -7,6 +7,7 @@
 
 #include "pvars/extermibot.h"
 #include "structs/moby.h"
+
 extern ExtermibotPartInitValues g_extermibot_part_init_values;
 
 /* Sets up an Extermibot when it is created: it fills in the robot's health and speeds, then spawns its torso and arm parts and attaches them. If a part cannot be created, the robot is removed. (PAL: 50 Hz timings) */
@@ -40,8 +41,8 @@ void extermibot_init_parts_pal(Moby *moby) {
     if (s->area != -1) s->move.area_path = s->area;
 
     s->target_7C0 = CreateMoby(MOBY_CLASS_EXTERMIBOT_TORSO);
-    if ((u8 *)s->target_7C0 != 0) {
-        ((u8 *)s->target_7C0)[0x30] = moby->update_dist;
+    if ((void *)s->target_7C0 != 0) {
+        (((u8 *)s->target_7C0))[0x30] = moby->update_dist;
         s->target_7C0->draw_dist = (unsigned short)moby->draw_dist;
         s->target_7C0->light = moby->light;
         refresh_moby_spatial_bounds(s->target_7C0);
@@ -51,43 +52,44 @@ void extermibot_init_parts_pal(Moby *moby) {
         qcopy_nc(s->target_7C0->rot, moby->rot);
         values = g_extermibot_part_init_values;
         {
-            float *v;
+            float *next_value;
             i = 0;
-            v = values.values;
+            next_value = values.values;
             for (; i < 15; i++) {
-                float divisor = IntToFloat(s->info.max_health);
-                float n = *v++;
-                float ratio = n / divisor;
+                float max_health = IntToFloat(s->info.max_health);
+                float value = *next_value++;
+                float ratio = value / max_health;
                 *((u8 *)((int)s->target_7C0->pvars) + i + 0x20) = FloatToInt(ratio * 255.0f);
             }
         }
 
-        if (s->cable_state) s->child_7C8 = CreateMoby(0xF0D);
-        else s->child_7C8 = CreateMoby(0xF0E);
-        if ((u8 *)s->child_7C8 != 0) {
-            ((u8 *)s->child_7C8)[0x30] = moby->update_dist;
+        if (s->cable_state) s->child_7C8 = CreateMoby(0xF0D /* moby class 3853 */);
+        else s->child_7C8 = CreateMoby(0xF0E /* moby class 3854 */);
+        if ((void *)s->child_7C8 != 0) {
+            (((u8 *)s->child_7C8))[0x30] = moby->update_dist;
             s->child_7C8->draw_dist = (unsigned short)moby->draw_dist;
             s->child_7C8->light = moby->light;
             refresh_moby_spatial_bounds(s->child_7C8);
             s->child_7C8->collision = 0;
 
+            /* Random starting angles, turn rates and sizes for the two lightning arcs of the beam. */
             if (!s->cable_state) {
                 int j;
-                u8 *p6, *p5, *p4, *p3, *p2, *p1;
+                u8 *amplitudes_b, *amplitudes_a, *angle_speeds_b, *angle_speeds_a, *angles_b, *angles_a;
 
-                p6 = s->swing_sizes_b;
-                p5 = s->swing_sizes_a;
-                p4 = s->swing_speeds_b;
-                p3 = s->swing_speeds_a;
-                p2 = (u8 *)s + 0x660;
-                p1 = (u8 *)s + 0x650;
+                amplitudes_b = s->swing_sizes_b;
+                amplitudes_a = s->swing_sizes_a;
+                angle_speeds_b = s->swing_speeds_b;
+                angle_speeds_a = s->swing_speeds_a;
+                angles_b = (u8 *)s + 0x660;
+                angles_a = (u8 *)s + 0x650;
                 for (j = 1; j >= 0; j--) {
-                    vec_random_direction(p1, -PI, PI); p1 += 0xA0;
-                    vec_random_direction(p2, -PI, PI); p2 += 0xA0;
-                    vec_random_direction(p3, 0.2792527f, 0.34906593f); p3 += 0xA0;
-                    vec_random_direction(p4, 0.2792527f, 0.34906593f); p4 += 0xA0;
-                    vec_random_direction(p5, 1, 1.7f); p5 += 0xA0;
-                    vec_random_direction(p6, 1, 1.7f); p6 += 0xA0;
+                    vec_random_direction(angles_a, -PI, PI); angles_a += 0xA0;
+                    vec_random_direction(angles_b, -PI, PI); angles_b += 0xA0;
+                    vec_random_direction(angle_speeds_a, 0.2792527f, 0.34906593f); angle_speeds_a += 0xA0;
+                    vec_random_direction(angle_speeds_b, 0.2792527f, 0.34906593f); angle_speeds_b += 0xA0;
+                    vec_random_direction(amplitudes_a, 1, 1.7f); amplitudes_a += 0xA0;
+                    vec_random_direction(amplitudes_b, 1, 1.7f); amplitudes_b += 0xA0;
                 }
             }
             goto spawned;
@@ -99,7 +101,7 @@ void extermibot_init_parts_pal(Moby *moby) {
 
 spawned:
     if (!math_random_int_below(2)) {
-        moby->flags |= 0x8000;
+        moby->flags |= MOBY_MIRRORED;
         s->target_7C0->flags |= 0x8000;
     }
     if (s->route != -1)
@@ -109,7 +111,7 @@ spawned:
     if (s->was_hit) {
         moby_set_state(moby, 1, 0);
         moby->collision = 0;
-        moby->flags = (moby->flags & 0xEFFF) | 0x43;
+        moby->flags = (moby->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM;
         if (s->target_7C0) {
             s->target_7C0->flags |= 0x41;
             s->target_7C0->flags &= 0xEFFF;
@@ -135,9 +137,9 @@ spawned:
     }
     moby->scale = moby->pclass->scale * s->barrel_scale;
     if (s->target_7C0)
-        s->target_7C0->scale = *(float *)(*(u8 **)((u8 *)s->target_7C0 + 0x24) + 0x24) * s->barrel_scale;
+        s->target_7C0->scale = *(float *)(*(u8 **)(((u8 *)s->target_7C0) + 0x24) + 0x24) * s->barrel_scale;
     if (s->child_7C8)
-        s->child_7C8->scale = *(float *)(*(u8 **)((u8 *)s->child_7C8 + 0x24) + 0x24) * s->barrel_scale;
+        s->child_7C8->scale = *(float *)(*(u8 **)(((u8 *)s->child_7C8) + 0x24) + 0x24) * s->barrel_scale;
     if (s->child_7C4)
-        s->child_7C4->scale = *(float *)(*(u8 **)((u8 *)s->child_7C4 + 0x24) + 0x24) * s->barrel_scale;
+        s->child_7C4->scale = *(float *)(*(u8 **)(((u8 *)s->child_7C4) + 0x24) + 0x24) * s->barrel_scale;
 }

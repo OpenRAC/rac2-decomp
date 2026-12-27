@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "game/math.h"
+#include "game/gameplay.h"
+#include "game/system.h"
 
 extern int D_L05_00231E40_1[][4];
 
@@ -11,12 +13,6 @@ typedef struct {
 } OrbitalPairTableView16;
 
 extern u8 g_owner_key_table[];
-
-extern void moby_find_nearest_pool_entry(void);
-
-extern void state_l00_apply_shared_reset_words(void);
-
-extern void state_l00_apply_shared_reset_words_2(void);
 
 /* shared native body of family 954231c412 */
 /* Returns 1 when no slot in the key table already holds this key and owner pair, otherwise 0. */
@@ -44,9 +40,6 @@ s32 pair_find_owner_key_value(u32 key,u32 owner) {
     } while(checked<32);
     return -1;
 }
-
-extern int pair_is_owner_key_free(int a0, int a1);
-extern char *pair_pick_owner_lowest_score(char *a0, char **a1, int a2, int a3);
 
 /* Picks an owner from the list that is not yet paired with the key, or falls back to the one with the best score. */
 char *pair_choose_owner_for_key(char *key, char **candidates, int count, int *outFreePick, int kind)
@@ -88,7 +81,7 @@ void pair_clear_owner_key_entries(int key)
 /* runs the three per-frame passes in the order the level expects */
 void level_run_per_frame_passes(void)
 {
-    state_l00_apply_shared_reset_words();
-    state_l00_apply_shared_reset_words_2();
+    state_apply_shared_reset_words_l00();
+    state_apply_shared_reset_words_2_l00();
     moby_find_nearest_pool_entry();
 }

@@ -9,7 +9,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-
+#include "game/render.h"
+#include "game/hero.h"
 
 /* A box of the level: its three sides, its middle, and more that is not read here. 128 bytes. */
 typedef struct {
@@ -17,7 +18,6 @@ typedef struct {
     f32 position[4];
     u8 unk_40[0x40];
 } LevelBox;
-
 
 enum EmitterState { EMITTER_STARTS = 0, EMITTER_RUNS = 1 };
 
@@ -35,15 +35,10 @@ extern float g_spark_particle_param_b __attribute__((sda));
 extern CameraSystem g_camera_l04;
 /* KEPT: the floats stand between the others, which sets up the arguments in retail's order. */
 extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float min_growth, float max_growth, int spin_speed, void *velocity, float size, int color, int position_w);
-extern void ref_L04_003C3BA0_00(void *draw, Moby *moby); /* linker name; a gfx_add_draw_callback function */
-extern void DrawEmitterParticles(void *moby);
-extern void part_init_from_ranges(Moby *moby, int index);
-extern void part_init_simple(Moby *moby, int index);
-extern u32 math_add_to_running_total(u32 count);
 
 /* Updates an emitter (moby class 760) that fills a box of the level: first it sets up its particles, then it draws them
    and throws up sparks while it is in view. */
-void particle_l04_emitter_update(Moby *moby)
+void particle_emitter_update_l04(Moby *moby)
 {
     Vec4 bound, velocity, position;
     ParticleEmitterVars *emitter = moby->pvars;
@@ -129,7 +124,7 @@ void particle_l04_emitter_update(Moby *moby)
                 }
             }
         }
-        ref_L04_003C3BA0_00(DrawEmitterParticles, moby);
+        gfx_register_overlay_draw_callback(DrawEmitterParticles, moby);
         break;
     }
     }

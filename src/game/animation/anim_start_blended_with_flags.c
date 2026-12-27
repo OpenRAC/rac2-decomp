@@ -7,11 +7,11 @@
 typedef struct {
     u8 pad00[0x11];
     u8 f11;
-} Anim;
+} AnimBlendedFlagsAnim;
 
 typedef struct {
     u8 pad00[0x48];
-    Anim *anims[1];
+    AnimBlendedFlagsAnim *anims[1];
 } Class;
 
 typedef struct {

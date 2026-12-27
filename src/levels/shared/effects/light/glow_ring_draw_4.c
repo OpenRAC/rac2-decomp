@@ -13,7 +13,7 @@ extern unsigned char g_glow_ring_camera_eye_position[];
 
 
 /* Draws a glow ring of four pulsing sprites above the object. */
-void glow_l05_ring_draw_4(Moby *object)
+void glow_ring_draw_4_l05(Moby *object)
 {
     SpacePickupDVars *glow = object->pvars;
     float center[4];

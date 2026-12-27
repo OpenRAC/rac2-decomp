@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Class 2568.
  * Its update: clank_scene_switch_update.
@@ -18,7 +20,7 @@ typedef struct ClankSceneVars {
     /* 0x20 */ s32 request_key_20;
     /* 0x24 */ s32 request_key_24;
     /* 0x28 */ s32 camera;
-    /* 0x2C */ void *spawned;
+    /* 0x2C */ struct Moby *spawned;
     /* 0x30 */ f32 phase;
     /* 0x34 */ u8 pad_34[0xC];
 } ClankSceneVars;

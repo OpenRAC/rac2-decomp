@@ -8,7 +8,6 @@
 typedef struct Table2 { char pad[52]; int slots[4]; } Table2;
 extern DiscTable g_disc_table;
 extern Table2 g_load_slots;
-extern void load_class_into_cache_slot(int, int);
 
 extern int g_menu_choice_table __attribute__((sda));
 extern int g_current_item_slot __attribute__((sda));

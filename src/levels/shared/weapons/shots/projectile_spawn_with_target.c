@@ -5,11 +5,11 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 
-extern float g_projectile_l05_frame_time_normal __attribute__((sda));
-extern float g_projectile_l05_frame_time_alt __attribute__((sda));
-extern int g_projectile_l05_spawn_var __attribute__((sda));
-extern float g_projectile_l05_travel_time_normal __attribute__((sda));
-extern float g_projectile_l05_travel_time_alt __attribute__((sda));
+extern float g_projectile_frame_time_normal_l05 __attribute__((sda));
+extern float g_projectile_frame_time_alt_l05 __attribute__((sda));
+extern int g_projectile_spawn_var_l05 __attribute__((sda));
+extern float g_projectile_travel_time_normal_l05 __attribute__((sda));
+extern float g_projectile_travel_time_alt_l05 __attribute__((sda));
 extern float g_projectile_frame_time_normal __attribute__((sda));
 extern float g_projectile_frame_time_alt __attribute__((sda));
 extern int g_projectile_spawn_var __attribute__((sda));
@@ -54,7 +54,7 @@ char *projectile_spawn_with_target(char *pos, char *vec, int a2, Moby *target, i
 }
 
 /* Creates a second kind of moving projectile object, like the one above but without the extra value. */
-char *projectile_l05_spawn(char *pos, char *vec, int a2, Moby *target, int flag)
+char *projectile_spawn_l05(char *pos, char *vec, int a2, Moby *target, int flag)
 {
     Moby *projectile = CreateMoby(MOBY_CLASS_TRAILING_PROJECTILE);
 
@@ -70,11 +70,11 @@ char *projectile_l05_spawn(char *pos, char *vec, int a2, Moby *target, int flag)
         projectile->in_view = 1;
         projectile->state = 1;
         vars->unk_24 = flag;
-        frame_time = (flag ? g_projectile_l05_frame_time_alt : g_projectile_l05_frame_time_normal) * (1.0f / 60.0f);
-        travel_frames = (flag ? g_projectile_l05_travel_time_alt : g_projectile_l05_travel_time_normal) / frame_time;
+        frame_time = (flag ? g_projectile_frame_time_alt_l05 : g_projectile_frame_time_normal_l05) * (1.0f / 60.0f);
+        travel_frames = (flag ? g_projectile_travel_time_alt_l05 : g_projectile_travel_time_normal_l05) / frame_time;
         one = 1.0f;
         count = FloatToInt(travel_frames);
-        vars->spawn_delay = g_projectile_l05_spawn_var;
+        vars->spawn_delay = g_projectile_spawn_var_l05;
         vars->frames_left = count;
         vars->unk_10 = a2;
         vars->target = target;

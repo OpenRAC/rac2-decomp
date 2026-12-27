@@ -25,7 +25,7 @@ void object_swing_along_arc_pal(Moby *obj) {
     float turn;
     float spin;
     float target;
-    float angle_diff;
+    float r;
 
     entry = (char *)((state->home_cuboid << 7) + (unsigned int)(u8 *)g_cuboids_l20);
     turn = g_swing_turn_speed * PAL_ACCEL(PER_SEC_SQ(1));
@@ -34,22 +34,22 @@ void object_swing_along_arc_pal(Moby *obj) {
     if (state->turn_side < 0) {
         target = FastAddRotations(target, PI);
     }
-    angle_diff = FastDiffRots(obj->rot[2], target);
-    if (angle_diff > DEG(1)) {
+    r = FastDiffRots(obj->rot[2], target);
+    if (r > DEG(1)) {
         math_approach_target_with_direction_mode((u8 *)obj + 0xF8, target, PAL_ACCEL(DEG_PER_SEC(3)), PAL_ACCEL(DEG_PER_SEC(3)), PAL_SPEED(PER_SEC(DEG(180))),
                       &state->turn_velocity, 0);
     } else {
         math_step_value_toward_target(&state->turn_speed, &state->turn_speed_velocity, (float)state->turn_side, turn,
                       turn, spin);
-        angle_diff = state->turn_speed * (float)state->turn_side;
-        if (angle_diff > 0.0f) {
+        r = state->turn_speed * (float)state->turn_side;
+        if (r > 0.0f) {
             target = math_fabs(state->turn_speed);
             if ((float)subtract_integer_with_clamp(state->turn_side) <= target) {
                 state->turn_side = -state->turn_side;
             }
         }
     }
-    vec_store_helper((u8 *)obj + 0x10);
+    vec_store_helper(obj->position);
     obj->position[0] = state->turn_speed;
-    transform_vector((u8 *)obj + 0x10, (u8 *)obj + 0x10, &g_cuboids_l20[state->home_cuboid]);
+    transform_vector(obj->position, obj->position, &g_cuboids_l20[state->home_cuboid]);
 }

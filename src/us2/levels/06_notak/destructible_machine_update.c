@@ -24,7 +24,7 @@ extern CameraSystem g_camera_l06;
 /* Runs a destructible machine: it waits until hit, then charges up and blows apart with a big effect (USA v2.00). */
 void destructible_machine_update_us2(Moby *obj)
 {
-    DestructibleMachineVars *d = obj->pvars;
+    DestructibleMachineVars *vars = obj->pvars;
     switch (obj->state) {
     case 0:
         part_spawn_radial_emitters(obj);
@@ -34,10 +34,10 @@ void destructible_machine_update_us2(Moby *obj)
         break;
     case 1:
         if (moby_get_hit(obj, 0x4010000, 0) &&
-            !moby_count_group_not_in_state(d->second_group, -1) &&
-            !moby_count_group_not_in_state(d->third_group, -1) &&
-            !moby_count_group_not_in_state(d->fourth_group, -1) &&
-            !moby_count_group_not_in_state(d->first_group, -1))
+            !moby_count_group_not_in_state(vars->second_group, -1) &&
+            !moby_count_group_not_in_state(vars->third_group, -1) &&
+            !moby_count_group_not_in_state(vars->fourth_group, -1) &&
+            !moby_count_group_not_in_state(vars->first_group, -1))
             moby_set_state(obj, 3, -1);
         obj->hit_slot = MOBY_NO_HIT;
         break;
@@ -47,7 +47,7 @@ void destructible_machine_update_us2(Moby *obj)
             obj->scale *= .9f;
             set_moby_color(obj, 255, 127, 127);
             obj->flags |= 0x200;
-            d->timer = 180;
+            vars->timer = 180;
             g_camera_l06.shake[2].amplitude = .02f;
             g_camera_l06.shake[2].frames = 180;
             g_camera_l06.shake[0].amplitude = .4f;
@@ -57,7 +57,7 @@ void destructible_machine_update_us2(Moby *obj)
         }
         object_ring_spin_update(obj);
         if (g_machine_hit_counter < 127) ++g_machine_hit_counter;
-        if (fast_dec_word_timer(&d->timer)) moby_set_state(obj, 4, -1);
+        if (fast_dec_word_timer(&vars->timer)) moby_set_state(obj, 4, -1);
         break;
     case 4:
         if (flag_set_first_pending(obj)) {

@@ -28,7 +28,7 @@ extern char g_burst_piece_params_d[];
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Waits until the hero hits it, then shows a flash, a burst of sparks and a sound before removing itself. */
-void hit_l12_burst_update(Moby *self)
+void hit_burst_update_l12(Moby *self)
 {
     Burst4372Vars *vars = self->pvars;
     f32 pos[4];

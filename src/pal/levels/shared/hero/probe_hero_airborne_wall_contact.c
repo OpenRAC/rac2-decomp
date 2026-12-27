@@ -22,7 +22,6 @@ typedef struct {
 } WallContactHit;
 extern CollisionHit g_collision_hit_l00;
 extern int hero_find_ledge_grab_pal(void *, void *, void *);
-extern int hero_test_reach_blend(float *, float, float);
 extern void hero_build_relative_offset(float *output, float scale, float angle, float height, int flag);
 
 /* Predict the next ledge contact, then validate the two obstruction probes. */

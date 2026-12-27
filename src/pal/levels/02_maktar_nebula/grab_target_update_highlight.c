@@ -16,14 +16,14 @@ extern float g_black_fade_l02 __attribute__((sda));
 /* Flags the actor's target when its record is on screen, and refreshes it afterwards. */
 void grab_target_update_highlight_pal(Moby *self) {
     CountdownExplosiveVars *state = self->pvars;
-    float v[4];
+    float offset[4];
 
     if (state->is_lit == 0) {
         if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0) {
-            FastVecSub(v, g_camera_l02.pos,
+            FastVecSub(offset, g_camera_l02.pos,
                           (float *)g_cuboids_l02[state->cuboid_index].position);
-            matrix_mul_vec3(v, v, (float *)g_cuboids_l02[state->cuboid_index].inverse[0]);
-            if (v[0] > 0.0f) {
+            matrix_mul_vec3(offset, offset, (float *)g_cuboids_l02[state->cuboid_index].inverse[0]);
+            if (offset[0] > 0.0f) {
                 state->is_lit = 1;
                 timer_start_countdown(1, 10.0f);
             }

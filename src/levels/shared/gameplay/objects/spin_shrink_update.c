@@ -19,7 +19,7 @@ extern u8 * g_spin_shrink_target_moby __attribute__((sda));
 extern f32 g_spin_shrink_side_offset_positive __attribute__((sda));
 extern f32 g_spin_shrink_side_offset_negative;
 extern const f32 g_spin_shrink_far_distance;
-extern u8 ref_L22_003FC870_08[];
+extern u8 g_coll_hit_position[];
 extern void part_emit_spray_burst(void *, void *, int, int);
 
 /* Updates moby class 3643 each frame. It spins and shrinks over about 45 frames following the player or a target, then removes itself. */
@@ -129,7 +129,7 @@ void spin_shrink_update(Moby *obj) {
             FastVecScale(scratch.collision.end, ctl->direction, -3.0f);
             FastVecAdd(scratch.collision.start, scratch.collision.start, obj->position);
             FastVecAdd(scratch.collision.end, scratch.collision.end, obj->position);
-            if (CollLine(scratch.collision.end, scratch.collision.start, 0x12, 0, 0)) qcopy(obj->position, ref_L22_003FC870_08);
+            if (CollLine(scratch.collision.end, scratch.collision.start, 0x12, 0, 0)) qcopy(obj->position, g_coll_hit_position);
             ctl->staggered = 0;
         }
     }

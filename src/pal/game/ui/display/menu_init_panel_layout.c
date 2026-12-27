@@ -1,12 +1,16 @@
 #include "common.h"
-
-extern void weapon_menu_init_slots(void);
+#include "structs/hud.h"
+#include "game/weapons.h"
 
 /* Sets up a pop-up menu panel with its size and starting values (PAL: slide-in value 25). */
 /* authored C for independently verified level-native body */
-void menu_init_panel_layout_pal(u8 *panel) {
+void menu_init_panel_layout_pal(HudElement *panel) {
  weapon_menu_init_slots();
- *(s32 *)(panel+0x58)=210;*(s32 *)(panel+0x5c)=200;
- *(s32 *)(panel+0x74)=-2;*(s32 *)(panel+0x78)=25;
- *(u16 *)(panel+0x48)=0;*(u16 *)(panel+0x4a)=0;*(s32 *)(panel+0x70)=0;
+ panel->w=210;
+ panel->h=200;
+ panel->shown=-2;
+ panel->target=25;
+ panel->anim.x_offset=0;
+ panel->anim.y_offset=0;
+ *(s32 *)panel->fade=0;
 }

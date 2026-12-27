@@ -239,7 +239,7 @@ extern unsigned char g_barlow_hint_inside_flag;
 extern void hero_trigger_spawn_effect(void);
 
 /* Per-frame update for moby class 2647. It sets itself up once, then keeps checking the hero for a special trigger. */
-void trigger_l02_update(Moby *moby) {
+void trigger_update_l02(Moby *moby) {
     Trigger2647Vars *vars = moby->pvars;
 
     switch (moby->state) {
@@ -288,7 +288,7 @@ extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, in
    g_level_frame_count_l02 and, when moby_get_hit finds something and the private word is clear, lowers
    the counter and moves to state 2; it always ends by setting the byte at +0xA8. State 2 starts
    the effects and moves to state 3, which sets the half-word at +0x7C. */
-void effect_l02_spawner_update(Moby *moby) {
+void effect_spawner_update_l02(Moby *moby) {
     int stateByte = moby->state;
     EffectSpawner2724Vars *vars = moby->pvars;
 

@@ -56,7 +56,7 @@ void UpdateWeaponAmmoPickup_pal(Moby *object)
     float before[4], after[4], offset[4], pivot[4], rotation[12];
     float speed, time, target;
     PickupData *data = object->pvars;
-    char *hero_pos;
+    char *heroPos;
     int i, changed, allow, item, previous, count;
 
     switch (object->state) {
@@ -130,19 +130,19 @@ void UpdateWeaponAmmoPickup_pal(Moby *object)
         break;
     case 2:
         /* The hero's basis vectors lie at fixed offsets around its position. */
-        hero_pos = &g_hero.motion;
-        FastVecSub(old, object->position, hero_pos);
-        matrix_mul_vec3(old, old, hero_pos - 0x40);
+        heroPos = &g_hero.motion;
+        FastVecSub(old, object->position, heroPos);
+        matrix_mul_vec3(old, old, heroPos - 0x40);
         target = 8.0f;
         if (old[2] > 0.0f)
             target = 0.0f;
         ApproachValue(&data->pull, target, PAL_ACCEL(0.006666667f));
-        vec_scale_to_length(move, hero_pos - 0x60, data->pull);
+        vec_scale_to_length(move, heroPos - 0x60, data->pull);
         FastVecAdd(object->position, object->position, move);
-        FastVecAdd(object->position, object->position, hero_pos + 0xD0);
+        FastVecAdd(object->position, object->position, heroPos + 0xD0);
         speed = FastVecLength(data);
         ApproachValue(&speed, PAL_SPEED(PER_SEC(64)), PAL_ACCEL(0.006666667f));
-        FastVecSub(delta, hero_pos + 0x60, object->position);
+        FastVecSub(delta, heroPos + 0x60, object->position);
         time = FastVecLength(delta) / speed;
         if (time < 25.0f)
             ApproachValue(&object->scale, 0.0f, ((PickupDef *)object->pclass)->fade_rate * (0.04f));
@@ -152,7 +152,7 @@ void UpdateWeaponAmmoPickup_pal(Moby *object)
         }
         vec_scale_to_length(data, delta, speed);
         FastVecAdd(object->position, object->position, data);
-        FastVecCross(angle, hero_pos - 0x60, data);
+        FastVecCross(angle, heroPos - 0x60, data);
         vec_set_direction_with_complement(angle, angle, PAL_SPEED(DEG(5)));
         *(VecQuad *)pivot = 0;
         pivot[2] = 0.3f;

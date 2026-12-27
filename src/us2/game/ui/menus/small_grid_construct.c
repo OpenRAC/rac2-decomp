@@ -67,16 +67,16 @@ extern char *func_L00_0042C290_6(u8 *);
 extern unsigned long long option_list_construct(u8 *);
 
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
-u8 *tab_screen_construct_us2(UiTabScreen *menu) {
-    func_L00_0042BAD0_6(menu);
-    func_L00_0042BAD0_6(&menu->frame);
-    func_L00_0042BAD0_6(&menu->inner);
-    func_L00_0042BAD0_6(&menu->border);
-    func_L00_0042BAD0_6(&menu->cursor);
-    func_L00_0042BFF8_5(&menu->icon);
-    func_L00_0042C290_6(&menu->title);
-    option_list_construct(&menu->list);
-    return menu;
+u8 *tab_screen_construct_us2(UiTabScreen *self) {
+    func_L00_0042BAD0_6(self);
+    func_L00_0042BAD0_6(&self->frame);
+    func_L00_0042BAD0_6(&self->inner);
+    func_L00_0042BAD0_6(&self->border);
+    func_L00_0042BAD0_6(&self->cursor);
+    func_L00_0042BFF8_5(&self->icon);
+    func_L00_0042C290_6(&self->title);
+    option_list_construct(&self->list);
+    return self;
 }
 
 /* stores three consecutive words; byte-identical across all 27 levels. */

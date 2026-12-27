@@ -16,7 +16,7 @@
    conversions are made before it, the remaining draw arguments after it), the display-mode compare
    holds a 1 in a saved register, and its last use leaves the unused saved $s2. */
 
-typedef struct { u8 bytes[16]; } Block;
+typedef struct { u8 bytes[16]; } FadingHudIconBlock;
 
 extern Moby *g_hud_blink_moby __attribute__((sda));
 extern int g_hud_first_draw_done __attribute__((sda));
@@ -30,7 +30,7 @@ extern int g_hud_panel_second_x __attribute__((sda)), g_hud_panel_third_x __attr
 extern int g_hud_panel_first_y, g_hud_icon_y, g_hud_panel_second_y, g_hud_panel_third_y;
 extern float g_hud_scale_l10;
 extern int g_hud_mode_l10;
-extern Block g_hud_color_block_active;
+extern FadingHudIconBlock g_hud_color_block_active;
 extern char g_str_hud_map_format[] MACRO_ADDR;
 /* (sprite, color, x, y, scale, alpha, angle) */
 extern s32 sprintf(char *, const char *, ...);
@@ -81,7 +81,7 @@ void DrawFadingHudIconPairs(s32 first, s32 second, s32 third, s32 fourth)
     f32 fade;
     void *sprite;
     char text[128];
-    Block color;
+    FadingHudIconBlock color;
 
     if (g_hud_first_draw_done == 0) {
         g_hud_last_map_value = g_current_map_index[3];

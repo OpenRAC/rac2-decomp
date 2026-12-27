@@ -15,7 +15,6 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct { int idx; char pad4[14]; short s12; char pad14[4]; unsigned char cnt[8]; Vec4 pts[32],off[32],a[4][4],b[4][4]; int r620; char pad624[0x650-0x624]; float rotation[3]; } D_02C80;
-extern void euler_to_matrix(void *,void *);
 extern int g_lightning_beam_low_value __attribute__((sda)),g_lightning_beam_high_value __attribute__((sda));
 extern float g_lightning_beam_radius __attribute__((sda)),g_lightning_beam_jitter_speed __attribute__((sda)),g_lightning_beam_delta_w __attribute__((sda));
 extern int g_lightning_beam_head_color __attribute__((sda)),g_lightning_beam_tip_color __attribute__((sda)),g_lightning_beam_start_index __attribute__((sda)),g_lightning_beam_end_index __attribute__((sda));

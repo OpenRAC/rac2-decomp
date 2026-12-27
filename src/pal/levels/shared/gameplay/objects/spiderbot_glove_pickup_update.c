@@ -14,13 +14,13 @@
 #include "pvars/spiderbot_glove.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/render.h"
 
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, void *, char **, int *, float);
 extern void start_equipped_item_animation_pal(void);
 extern void cancel_hero_item_animation_pal(void);
 extern char *spider_bot_spawn(void *, void *);
-extern void ref_L00_003B7D48_00(void (*)(void *), void *);
 extern void helper_update_hit_test_pal(void *);
 extern ActivePickupObject *g_active_pickup_object __attribute__((sda));
 extern int g_current_game_mode_l00 MACRO_ADDR;
@@ -30,29 +30,28 @@ extern int g_hollow_world_l00 MACRO_ADDR;
 /* Updates the Spiderbot Glove pickup. When the player presses the button near it and nothing blocks
  * the way, the glove is picked up and the player's pickup action starts. (PAL) */
 void spiderbot_glove_pickup_update_pal(Moby *moby) {
-    float pos[4], sweep_storage[4], normal[4];
-    float *sweep;
+    float pos[4], velocity_storage[4], normal[4];
+    float *launch_velocity;
     Moby *hit;
     int aux;
     SpiderbotGloveVars *vars = moby->pvars;
-    int weapon_group, state, ready;
+    int result, state, ready;
     float height;
-
 
     if (g_hero.items[0].state == HERO_ITEM_RELEASED)
         g_active_pickup_object = 0;
     moby_transform_joint_to_world(moby, 0, pos);
     vars->is_shown = 0;
-    sweep = sweep_storage;
+    launch_velocity = velocity_storage;
     height = (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) ? 11.0f : 4.5f;
-    CalculateAimedLaunchVelocity(sweep, pos, 0, 0, 1.6f, height, PAL_SPEED(PER_SEC(8)), 0.0044f);
-    vars->has_hit = coll_trace_projectile_to_impact_pal(pos, sweep, vars, vars->normal, moby, &hit, &aux, 0.0044f);
-    weapon_group = weapon_get_group(aux);
+    CalculateAimedLaunchVelocity(launch_velocity, pos, 0, 0, 1.6f, height, PAL_SPEED(PER_SEC(8)), 0.0044f);
+    vars->has_hit = coll_trace_projectile_to_impact_pal(pos, launch_velocity, vars, vars->normal, moby, &hit, &aux, 0.0044f);
+    result = weapon_get_group(aux);
     if (g_current_game_mode_l00 || g_requested_game_mode_l00 != -2)
         vars->is_shown = 1;
     if (g_hollow_world_l00 && vars->hero_distance < 462.43f)
         vars->is_shown = 1;
-    if (weapon_group || !vars->has_hit || !vars->is_valid)
+    if (result || !vars->has_hit || !vars->is_valid)
         goto blocked;
 
     state = g_hero.state.current;
@@ -62,7 +61,7 @@ void spiderbot_glove_pickup_update_pal(Moby *moby) {
     if (g_hero.ground_moby && (g_hero.ground_moby->oclass == MOBY_CLASS_TAXI ||
                                   g_hero.ground_moby->oclass == MOBY_CLASS_FLOATING_PLATFORM))
         goto blocked;
-    if (hit && (hit->oclass == MOBY_CLASS_FLOATING_PLATFORM || hit->oclass == 0xB5B))
+    if (hit && (hit->oclass == MOBY_CLASS_FLOATING_PLATFORM || hit->oclass == 0xB5B /* moby class 2907 */))
         goto blocked;
     moby_get_facing_direction(vars, normal);
     if (!(FastVecDot(vars->normal, normal) < 0.75f))
@@ -103,10 +102,10 @@ timer:
     }
     case 2:
         if (fast_dec_word_timer(&vars->timer)) {
-            char *spider_bot = spider_bot_spawn(pos, sweep);
+            Moby *bot = (Moby *)spider_bot_spawn(pos, launch_velocity);
 
-            if (spider_bot)
-                *(char **)(spider_bot + 0xB8) = moby;
+            if (bot)
+                bot->parent = moby;
             PlayMobySound(1, 0, moby);
             cancel_hero_item_animation_pal();
             moby->state = 3;
@@ -118,5 +117,5 @@ timer:
             moby->state = 1;
         break;
     }
-    ref_L00_003B7D48_00(helper_update_hit_test_pal, moby);
+    gfx_register_overlay_draw_callback(helper_update_hit_test_pal, moby);
 }

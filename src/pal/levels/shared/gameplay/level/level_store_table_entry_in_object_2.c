@@ -4,7 +4,7 @@
 extern int D_L00_001A904C_3 __attribute__((sda));
 
 /* When a global flag is set, derives a pointer from that global plus a fixed offset, runs it through one callee and stores the callee result into a field of the argument. */
-int level_l00_store_table_entry_in_object_2_pal(int *obj)
+int level_store_table_entry_in_object_2_l00_pal(int *obj)
 {
     if (D_L00_001A904C_3 != 0)
         obj[13] = tab_screen_get_selected_value(D_L00_001A904C_3 + 0x3C210);

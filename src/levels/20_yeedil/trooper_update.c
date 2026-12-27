@@ -23,7 +23,7 @@ extern void trooper_choose_stand_point(void *);
 extern unsigned char *moby_spawn_aimed_effect(void *, void *, float, void *);
 extern void trooper_update_body(char *);
 extern int g_current_game_mode_l20[] __attribute__((sda));
-extern int g_level_l20_progress_stage;
+extern int g_level_progress_stage_l20;
 
 /* Per-frame update of the Megacorp trooper: it picks a target, walks, turns and shoots, and breaks apart when it is hit. */
 void trooper_update(Moby *object) {
@@ -41,7 +41,7 @@ void trooper_update(Moby *object) {
     }
     trooper_setup_stats_target(object);
     if (g_current_game_mode_l20[0] == 2) {
-        if (g_level_l20_progress_stage < 5) return;
+        if (g_level_progress_stage_l20 < 5) return;
         child = (void *)state->child_258;
         if (child) DeleteMoby(child);
         child = (void *)state->child_25C;
@@ -86,7 +86,7 @@ void trooper_update(Moby *object) {
             if (FastDiffRots(object->rot[2], angle) < DEG(3))
                 moby_set_state(object, 4, -1);
         } else {
-            moby_l01_turn_toward_target(object, &state->side_x);
+            moby_turn_toward_target_l01(object, &state->side_x);
         }
         break;
     case 4:

@@ -4,11 +4,13 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/vehicles.h"
+#include "game/particles.h"
 #include "globals/feltzin_challenge_state.h"
 
 extern char *g_camera_defs_l05, *g_moby_pool_start_l05;
 extern FeltzinChallengeState g_level_challenge_state_l05;
-extern char g_ship_l05_rumble_waves[];
+extern char g_ship_rumble_waves_l05[];
 extern float g_ship_moby_scale_factor __attribute__((sda));
 extern float g_ship_forward_offset __attribute__((sda));
 extern float g_ship_lift_offset_scale __attribute__((sda));
@@ -22,8 +24,6 @@ extern float math_wrap_angle_to_pi(float);
 extern void math_build_axis_angle_quat(void *, void *, float);
 extern int fast_dec_word_timer(void *);
 extern void ResolveLinkedMobyMovementCollisions_pal(void *, void *);
-extern void ship_update_aim_point(void *, void *);
-extern void moby_sync_equipment_parts(void *);
 extern void UpdateShipWeapons_pal(void *, void *);
 extern void ship_update_target_lock_pal(void *);
 extern void ship_draw_lock_on_reticle_pal(void);
@@ -37,45 +37,45 @@ extern void ship_draw_aim_crosshair(void);
 void UpdateDrivenMobyTransform_pal(char *obj)
 {
     char old_pos[16] __attribute__((aligned(16)));
-    char fwd_offset[16] __attribute__((aligned(16)));
-    char up_offset[16] __attribute__((aligned(16)));
+    char forward_offset[16] __attribute__((aligned(16)));
+    char lift_offset[16] __attribute__((aligned(16)));
     char side_offset[16] __attribute__((aligned(16)));
-    char look_dir[16] __attribute__((aligned(16)));
-    char look_point[16] __attribute__((aligned(16)));
+    char spring_offset[16] __attribute__((aligned(16)));
+    char smoothed_pos[16] __attribute__((aligned(16)));
     char rotation[16] __attribute__((aligned(16)));
     char *input = P(obj, 0x70) + 0x50;
     Moby *moby = g_moby_pool_start_l05 +
         (I(P(g_camera_defs_l05 + H(obj, 0x84) * 32, 0x1C), 0x20) << 8);
     char *state = moby->pvars;
-    float t, angle;
+    float lean_fraction, angle;
     float forward;
 
     qcopy(old_pos, moby->position);
     forward = g_ship_forward_offset;
     moby->scale = F(moby->pclass, 0x24) * g_ship_moby_scale_factor;
-    FastVecScale(fwd_offset, obj, forward);
-    FastVecAdd(moby->position, obj + 0x30, fwd_offset);
-    FastVecScale(up_offset, obj + 0x20, g_ship_lift_offset_scale);
-    FastVecAdd(moby->position, moby->position, up_offset);
-    t = -F(input, 0x68) / (F(input, 0x78) * DEG(1));
-    if (t > 1.0f) t = 1.0f;
-    else if (t < -1.0f) t = -1.0f;
-    FastVecScale(side_offset, obj + 0x10, F(state, 0x250) * t);
+    FastVecScale(forward_offset, obj, forward);
+    FastVecAdd(moby->position, obj + 0x30, forward_offset);
+    FastVecScale(lift_offset, obj + 0x20, g_ship_lift_offset_scale);
+    FastVecAdd(moby->position, moby->position, lift_offset);
+    lean_fraction = -F(input, 0x68) / (F(input, 0x78) * DEG(1));
+    if (lean_fraction > 1.0f) lean_fraction = 1.0f;
+    else if (lean_fraction < -1.0f) lean_fraction = -1.0f;
+    FastVecScale(side_offset, obj + 0x10, F(state, 0x250) * lean_fraction);
     FastVecAdd(moby->position, moby->position, side_offset);
-    t = F(input, 0x64) / (F(input, 0x74) * DEG(1));
-    if (t < 0.0f) {
-        t *= F(state, 0x24C);
-        if (t < -1.0f) t = -1.0f;
-    } else if (t > 1.0f) {
-        t = 1.0f;
+    lean_fraction = F(input, 0x64) / (F(input, 0x74) * DEG(1));
+    if (lean_fraction < 0.0f) {
+        lean_fraction *= F(state, 0x24C);
+        if (lean_fraction < -1.0f) lean_fraction = -1.0f;
+    } else if (lean_fraction > 1.0f) {
+        lean_fraction = 1.0f;
     }
-    F(state, 0xC) = math_step_spring_damper_clamped(F(state, 0xC), t, g_ship_lean_spring_stiffness,
+    F(state, 0xC) = math_step_spring_damper_clamped(F(state, 0xC), lean_fraction, g_ship_lean_spring_stiffness,
                                   g_ship_lean_spring_damping, 0.0f, state + 0x10);
-    FastVecScale(up_offset, obj + 0x20, F(state, 0x254) * F(state, 0xC));
-    FastVecAdd(moby->position, moby->position, up_offset);
+    FastVecScale(lift_offset, obj + 0x20, F(state, 0x254) * F(state, 0xC));
+    FastVecAdd(moby->position, moby->position, lift_offset);
     if (g_level_challenge_state_l05.flag) {
         if (!fast_dec_word_timer(&g_level_challenge_state_l05.timer)) {
-            actuator_play_waves(g_ship_l05_rumble_waves);
+            actuator_play_waves(g_ship_rumble_waves_l05);
         } else {
             g_level_challenge_state_l05.flag = 0;
             g_level_challenge_state_l05.timer = 6;
@@ -83,10 +83,10 @@ void UpdateDrivenMobyTransform_pal(char *obj)
     }
     ResolveLinkedMobyMovementCollisions_pal(obj, old_pos);
     ship_update_aim_point(obj, moby);
-    FastVecSub(look_dir, state + 0x20, obj + 0x30);
-    vec_scale_to_length(look_dir, look_dir, g_cam_look_d_spring_length);
-    FastVecAdd(look_point, obj + 0x30, look_dir);
-    FastVecSub(moby->rot_rows, look_point, moby->position);
+    FastVecSub(spring_offset, state + 0x20, obj + 0x30);
+    vec_scale_to_length(spring_offset, spring_offset, g_cam_look_d_spring_length);
+    FastVecAdd(smoothed_pos, obj + 0x30, spring_offset);
+    FastVecSub(moby->rot_rows, smoothed_pos, moby->position);
     vec_scale_to_length(moby->rot_rows, moby->rot_rows, 1.0f);
     FastVecCross(moby->rot_rows[1], moby->rot_rows, obj + 0x20);
     vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);

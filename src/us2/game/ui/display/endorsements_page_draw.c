@@ -19,29 +19,29 @@ void text_draw_small(s32, s32, u64, s32, s32);
 
 /* Draws the paged screen with up and down arrows shown when there are more pages in that direction. */
 s32 endorsements_page_draw_us2(void) {
-    s32 color;
-    s32 pulse_color;
+    s32 arrow_color;
+    s32 highlight_color;
     f32 depth;
 
     SetupGifPaging(0);
     depth = 0.0f;
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xE5), 0x60442D00, (f32) (g_screen_width / 2), (f32) g_paged_screen_title_y, 1.0f, g_menu_alpha_scale, depth);
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xE4), 0x55F0C070, (f32) (g_screen_width / 2), (f32) g_paged_screen_title_y, 1.0f, g_menu_alpha_scale, depth);
-    pulse_color = math_ping_pong_blend_values(0x60241700, 0x55F0C070, 0x19, 0, 0);
+    highlight_color = math_ping_pong_blend_values(0x60241700, 0x55F0C070, 0x19, 0, 0);
     if (g_scroll_list_repeat_timer > 0) {
-        color = 0x80F0F0F0;
+        arrow_color = 0x80F0F0F0;
         if (!(g_pad_state.held_unmasked & PAD_LEFT)) {
-            color = pulse_color;
+            arrow_color = highlight_color;
         }
-        gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x4B), color, 216.0f, 373.0f, 1.0f, g_menu_alpha_scale * 0.8f, depth);
+        gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x4B), arrow_color, 216.0f, 373.0f, 1.0f, g_menu_alpha_scale * 0.8f, depth);
         text_draw_small(0x40, 0x171, 0x80F0F0F0, GetLocalizedString(0x2DD6), -1);
     }
     if (g_scroll_list_repeat_timer < 6) {
-        color = 0x80F0F0F0;
+        arrow_color = 0x80F0F0F0;
         if (!(g_pad_state.held_unmasked & PAD_RIGHT)) {
-            color = pulse_color;
+            arrow_color = highlight_color;
         }
-        gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x4A), color, 295.0f, 373.0f, 1.0f, g_menu_alpha_scale * 0.8f, depth);
+        gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x4A), arrow_color, 295.0f, 373.0f, 1.0f, g_menu_alpha_scale * 0.8f, depth);
         text_draw_right_aligned_small(0x1C1, 0x171, 0x80F0F0F0, GetLocalizedString(0x2DD7), -1);
     }
     text_draw_centered_small(g_screen_width / 2, 0x1D, 0x80F0F0F0, GetLocalizedString(0x312A), -1);

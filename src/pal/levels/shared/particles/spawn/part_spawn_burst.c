@@ -8,7 +8,7 @@ extern void *part_spawn_ground_effect(void *, int, unsigned int, int, int, void 
 
 /* Spawns count dust particles at position, flying along direction with some random spread; mode
    makes them bigger and faster (PAL). */
-void part_l04_spawn_burst_pal(VecQuad *position, VecQuad *direction, int count, int mode)
+void part_spawn_burst_l04_pal(VecQuad *position, VecQuad *direction, int count, int mode)
 {
     float velocity[4], point[4], scaled[4], result[4];
     float size, angle, pitch;

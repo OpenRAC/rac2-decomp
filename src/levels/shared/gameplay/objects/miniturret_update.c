@@ -11,6 +11,10 @@
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/hero.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/weapons.h"
 #include "globals/miniturret_projectile_pool.h"
 #include "globals/hero_state_block_data.h"
 
@@ -31,35 +35,9 @@ extern void *g_ripple_surfaces_l03 __attribute__((sda));
 extern int g_ripple_surface_count_l03[] __attribute__((sda));
 extern unsigned char *g_turret_target_moby_l03[] __attribute__((sda));
 extern MiniturretProjectilePool g_miniturret_projectile_pool __attribute__((nosda));
-extern unsigned char *g_miniturret_l03_owner_table_2[] __attribute__((nosda));
+extern unsigned char *g_miniturret_owner_table_2_l03[] __attribute__((nosda));
 extern Vec3f g_miniturret_projectile_offsets[] __attribute__((nosda));
-extern void moby_get_facing_direction(void *, void *);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_add_object_direction_scaled(void *, void *, float);
-extern void vec_transform_or_copy(void *, void *);
-extern unsigned char *moby_spawn_scaled_effect(void *, float);
-extern void state_l00_apply_shared_reset_words(void);
-extern void matrix_from_basis_rows(void *, void *);
-extern float moby_get_anim_value(void *);
-extern void projectile_launch_at_target(void *);
-extern void miniturret_aim_at_target(void *);
-extern void miniturret_fire_shot(void *);
-extern signed char part_alloc_effect_slot(void *, int, float, float, float);
-extern void projectile_l00_move_check_hit(void *);
-extern void part_l00_spawn_object_effect_burst(void *);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern void manipulator_free(int);
-extern void DeleteMoby(void *);
-extern void moby_l00_advance_child_blend(void *);
-extern int fast_dec_float_timer(void *);
-extern int fast_dec_word_timer(void *);
-extern void UpdateOwnedParticleTrails(void *);
-extern void projectile_check_hit_break(void *);
-extern void moby_l00_follow_source_position(void *);
 typedef void (*ProjectileDrawCallback)(void *);
-extern void projectile_draw_effects(void *);
 
 /* Updates the Miniturret moby (class 4966): moves it, bounces it off what it hits, sticks it to surfaces and blows it up. */
 void miniturret_update(Moby *object) {
@@ -139,7 +117,7 @@ void miniturret_update(Moby *object) {
                     object->state = 8;
                 } else {
                     state->list_slot = slot_list_add(&g_miniturret_projectile_pool, object);
-                    state_l00_apply_shared_reset_words();
+                    state_apply_shared_reset_words_l00();
                     if (g_miniturret_projectile_pool.row1[(signed char)state->list_slot]) {
                         object->state = 2;
                         PlayMobySound(1, 0, object);
@@ -150,10 +128,10 @@ void miniturret_update(Moby *object) {
                 }
                 effect_slot_free((signed char)state->effect_slot);
                 { unsigned char *owner = g_turret_target_moby_l03[0];
-                g_miniturret_l03_owner_table_2[state->counter] = owner;
+                g_miniturret_owner_table_2_l03[state->counter] = owner;
                 if (owner) {
                     FastVecSub(&relative, object->position, owner + 0x10);
-                    matrix_from_basis_rows(inverse, g_miniturret_l03_owner_table_2[state->counter] + 0xC0);
+                    matrix_from_basis_rows(inverse, g_miniturret_owner_table_2_l03[state->counter] + 0xC0);
                     transform_vector(&relative, &relative, inverse);
                     { int entry = state->counter * 12;
                     entry += (int)g_miniturret_projectile_offsets;
@@ -208,8 +186,8 @@ checkAttached:
         }
         break;
     case 7:
-        projectile_l00_move_check_hit(object);
-        part_l00_spawn_object_effect_burst(object);
+        projectile_move_check_hit_l00(object);
+        part_spawn_object_effect_burst_l00(object);
         break;
     case 8:
         PlayMobySound(3, 0, object);
@@ -228,7 +206,7 @@ checkAttached:
         }
         break;
     }
-    if (object->state >= 2 && g_miniturret_l03_owner_table_2[state->counter]) {
+    if (object->state >= 2 && g_miniturret_owner_table_2_l03[state->counter]) {
         index = state->counter;
         { int entry = index * 12;
         entry += (int)g_miniturret_projectile_offsets;
@@ -236,11 +214,11 @@ checkAttached:
         normal.v.y = ((Vec3f *)entry)->y;
         normal.v.z = ((Vec3f *)entry)->z; }
         normal.v.w = 0;
-        matrix_mul_vec3(&normal, &normal, g_miniturret_l03_owner_table_2[state->counter] + 0xC0);
-        FastVecAdd(object->position, g_miniturret_l03_owner_table_2[state->counter] + 0x10, &normal);
+        matrix_mul_vec3(&normal, &normal, g_miniturret_owner_table_2_l03[state->counter] + 0xC0);
+        FastVecAdd(object->position, g_miniturret_owner_table_2_l03[state->counter] + 0x10, &normal);
     }
     if ((unsigned int)(object->state - 3) < 2)
-        moby_l00_advance_child_blend(object);
+        moby_advance_child_blend_l00(object);
     fast_dec_float_timer(&state->timer_5C);
     if ((fast_dec_word_timer(&state->timer_40) || g_hero.state.current == 0x6F) && object->state != 9)
         object->state = 8;
@@ -262,6 +240,6 @@ checkAttached:
         }
     }
     if (object->state < 8 && state->attached)
-        moby_l00_follow_source_position(object);
+        moby_follow_source_position_l00(object);
     gfx_add_draw_callback_third(projectile_draw_effects, object);
 }

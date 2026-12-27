@@ -7,11 +7,11 @@
 #include "structs/world_quad.h"
 extern CameraSystem g_camera_l00;
 extern int g_ribbon_core_texture_id __attribute__((sda)), g_ribbon_halo_texture_id __attribute__((sda));
-extern u32 g_ribbon_l00_core_color __attribute__((sda)), g_ribbon_l00_halo_color __attribute__((sda));
+extern u32 g_ribbon_core_color_l00 __attribute__((sda)), g_ribbon_l00_halo_color __attribute__((sda));
 /* Draws the narrow ribbon and its camera-facing halo along the point chain.
  * The EE ABI orders the integer and FP banks independently: count is a3,
  * and coreWidth, width and extend are f12, f13 and f14. */
-void gfx_l00_draw_ribbon_with_halo(Vec4 *points, u32 alpha, u32 outerAlpha, float coreWidth, float width, float extend, int count) {
+void gfx_draw_ribbon_with_halo_l00(Vec4 *points, u32 alpha, u32 outerAlpha, float coreWidth, float width, float extend, int count) {
     WorldQuad core, halo;
     Vec4 normal, widthVector, eye, tangent, first, last, firstRay, lastRay, toEye, extension;
     float length, initialLength, haloLength, firstLength, lastLength;
@@ -20,7 +20,7 @@ void gfx_l00_draw_ribbon_with_halo(Vec4 *points, u32 alpha, u32 outerAlpha, floa
     /* Initialization and the two loops have separate zero-value lifetimes. */
     const float zero = 0.0f;
     core.tex0 = GetEffectTextureDescriptor(g_ribbon_core_texture_id);
-    coreColor = g_ribbon_l00_core_color | (alpha << 24);
+    coreColor = g_ribbon_core_color_l00 | (alpha << 24);
     core.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     core.tex1 = GS_TEX1_SMOOTH;
     core.clamp = GS_CLAMP_REPEAT;
@@ -53,8 +53,8 @@ void gfx_l00_draw_ribbon_with_halo(Vec4 *points, u32 alpha, u32 outerAlpha, floa
         FastVecScale(&normal, &normal, coreWidth * length);
         FastVecAdd(core.corners[2], points + i, &normal);
         FastVecSub(core.corners[3], points + i, &normal);
-        if (i == 1) { core.colors[1] = g_ribbon_l00_core_color; core.colors[0] = g_ribbon_l00_core_color; }
-        else if (i == count - 2) { core.colors[3] = g_ribbon_l00_core_color; core.colors[2] = g_ribbon_l00_core_color; }
+        if (i == 1) { core.colors[1] = g_ribbon_core_color_l00; core.colors[0] = g_ribbon_core_color_l00; }
+        else if (i == count - 2) { core.colors[3] = g_ribbon_core_color_l00; core.colors[2] = g_ribbon_core_color_l00; }
         else if (i == 2) { core.colors[1] = coreColor; core.colors[0] = coreColor; }
         draw_world_quad(&core, 0, 0);
         qcopy(core.corners, core.corners[2]); qcopy(core.corners[1], core.corners[3]);

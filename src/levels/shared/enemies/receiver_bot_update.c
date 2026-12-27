@@ -17,8 +17,8 @@
 #include "game/hero.h"
 #include "game/save.h"
 
-extern CheckpointState g_level_l18_state;
-extern CheckpointState g_level_l18_checkpoint;
+extern CheckpointState g_level_state_l18;
+extern CheckpointState g_level_checkpoint_l18;
 /* EE argument banks are independent; the interleaved call declaration agrees
  * with the matched motion callers and preserves each bank's argument order. */
 #include "structs/voice.h"
@@ -26,6 +26,8 @@ extern CheckpointState g_level_l18_checkpoint;
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
 #include "structs/usage_stat.h"
+#include "game/enemies.h"
+#include "game/ui.h"
 
 typedef struct { int q __attribute__((mode(TI))); } QuadBlock;
 
@@ -56,19 +58,7 @@ extern CameraSystem g_camera_l18;
 extern u8 g_receiver_flag_buffer[];
 
 extern float math_approach_target_with_direction_mode(void *out, float, void *in, float, float, float, s32);
-extern void hero_attach_to_object(s32, s32, void *);
 extern float path_find_best_point_by_id(void *, void *, void *, s32, float);
-extern s32 hud_draw_timer_bar(void);
-extern void moby_reset_color_grey(void *);
-extern s32 shooter_is_enemy_alive(void *);
-extern s32 moby_is_target_in_sight(void *, void *);
-extern void moby_release_shared_resource(void *);
-extern void moby_acquire_shared_resource(void *);
-extern void moby_wake_linked_enemy(void *);
-extern void shooter_flag_group(void *, s32);
-extern void receiver_bot_update_targeting(void *);
-extern void enemy_tick_timers(void *);
-extern void receiver_bot_move_toward_target(void *);
 
 /* Runs every frame for the Receiver Bot style enemy. It watches the player, picks its next move, handles being grabbed and carried, and finally hands over to the shared per-frame tick. */
 void receiver_bot_update(Moby *moby) {
@@ -416,9 +406,9 @@ void receiver_bot_update(Moby *moby) {
             if ((*slot_flags & 7) != 7)
                 *slot_flags += 1;
         }
-        g_level_l18_state.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
+        g_level_state_l18.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
         if (((View *)moby)->b[0xB0] == 0xFF || (!(g_mission_flags_l18[((View *)moby)->b[0xB0]] & 0x80) && (g_moby_group_flags[((View *)moby)->b[0xB0] + (g_current_map_index << 4)] & 0x80)))
-            g_level_l18_checkpoint.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
+            g_level_checkpoint_l18.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
         state_flags = vars->spawn_kind;
         if (state_flags != 0 && state_flags != 0xFE
             && (((View *)moby)->b[0xB0] == 0xFF || !(g_moby_group_flags[((View *)moby)->b[0xB0] + (g_current_map_index << 4)] & 0x80))) {

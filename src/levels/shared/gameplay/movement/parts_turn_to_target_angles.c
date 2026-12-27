@@ -8,7 +8,7 @@
 #include "game/audio.h"
 #include "game/moby.h"
 
-extern CheckpointState g_level_l09_checkpoint;
+extern CheckpointState g_level_checkpoint_l09;
 
 /* Dobbo data reached through $gp in ordinary flow: this unit is assembled with -G8. */
 extern f32 g_part_pitch_speed __attribute__((sda));
@@ -34,12 +34,12 @@ extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 g_moby_nibble_table[];
 extern char *g_hud_timer_a_state_l09;
-extern char *g_floor_l09_switch_player_2;
+extern char *g_floor_switch_player_2_l09;
 
 typedef struct TriggerState { float angle; int enabled; } TriggerState;
 
 /* Update for moby class 3836, a glowing floor switch. It pulses in colour and turns off once the hero steps on it. */
-void floor_l09_switch_update(Moby *obj)
+void floor_switch_update_l09(Moby *obj)
 {
     TriggerState *s = obj->pvars;
     int shade, level;
@@ -69,7 +69,7 @@ void floor_l09_switch_update(Moby *obj)
                 int id;
                 if (!s->enabled) return;
                 id = (u16)obj->uid;
-                if (!g_level_l09_checkpoint.mobys.gone[(short)id]) {
+                if (!g_level_checkpoint_l09.mobys.gone[(short)id]) {
                     int count = g_moby_nibble_table[((short)id >> 1) + (level << 10)];
                     if (id & 1) {
                         if (((count >> 4) & 7) != 0) goto activate;
@@ -98,7 +98,7 @@ proximity:
         if (s->enabled) {
             player = g_hud_timer_a_state_l09;
             if (!player) {
-                player = g_floor_l09_switch_player_2;
+                player = g_floor_switch_player_2_l09;
                 if (!player) return;
             }
             /* Retail fills this raised copy but measures from the position itself. */

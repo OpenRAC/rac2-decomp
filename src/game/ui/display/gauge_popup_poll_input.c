@@ -10,6 +10,6 @@ extern int g_gauge_popup_result __attribute__((sda));
 int gauge_popup_poll_input(void)
 {
     if (g_current_game_mode_l00 == GAME_MODE_PLAY && fast_dec_word_timer(&g_gauge_popup_timer) != 0)
-        level_clear_table_entry(1);
+        ui_clear_late_hook(1);
     return g_gauge_popup_result;
 }

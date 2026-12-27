@@ -25,8 +25,8 @@ extern void flyer_alert_group_on_death_pal(void *);
 int flyer_init_check_death_pal(Moby *self)
 {
     PathWalkerVars *data = self->pvars;
-    int result, is_dead;
-    short *list;
+    int result, dead;
+    short *p;
     Moby *other;
     if (self->state == 0) {
         (s8)self->unk_7E |= 1;
@@ -80,27 +80,27 @@ int flyer_init_check_death_pal(Moby *self)
     if (self->in_view && fast_vec_dist(self->position, g_camera.pos) < 48.0f) {
         moby_update_ground_check(self); self->shadow_range = 45;
     }
-    is_dead = (unsigned char)data->info.morph == 2;
+    dead = (unsigned char)data->info.morph == 2;
     result = moby_apply_damage_to_object_pal(self, &data->reaction.fade.timer, 0);
-    if (result || is_dead) {
+    if (result || dead) {
         flyer_alert_group(self);
-        if (result == 4 || result == 5 || is_dead) {
+        if (result == 4 || result == 5 || dead) {
             if ((unsigned char)(s8)self->group <= g_moby_group_count && moby_count_group_not_in_state((unsigned char)(s8)self->group, -1) >= 2) {
-                list = g_moby_group_lists[(unsigned char)(s8)self->group];
+                p = g_moby_group_lists[(unsigned char)(s8)self->group];
                 do {
-                    other = &g_moby_pool_start[*list & 0x7FFF];
+                    other = &g_moby_pool_start[*p & 0x7FFF];
                     if (other->oclass == MOBY_CLASS_PATH_WALKER) {
-                        PathWalkerVars *other_data = other->pvars;
-                        if (!other_data->can_attack) {
-                            other_data->can_attack = 1;
+                        PathWalkerVars *otherData = other->pvars;
+                        if (!otherData->can_attack) {
+                            otherData->can_attack = 1;
                             break;
                         }
                     }
-                } while (*list++ >= 0);
+                } while (*p++ >= 0);
             }
         }
     }
-    if (is_dead) { flyer_alert_group_on_death_pal(self); return 1; }
+    if (dead) { flyer_alert_group_on_death_pal(self); return 1; }
     data->sees_target = weapon_select_aim_target(self, data->aim_target, 0, data->force_268, 10.0f, 0);
     data->sees_target_2 = weapon_select_aim_target(self, data->aim_target_2, 0, data->force_26C, 10.0f, 0);
     return 0;

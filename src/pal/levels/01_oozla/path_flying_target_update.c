@@ -29,39 +29,39 @@ extern void part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
 extern void OozlaSpawnSplashParticles_pal(void *);
 extern void part_spawn_scaled_bolts_pal(void *,int,float);
 /* Flies a target along its path. When it is shot it falls into the water, makes a splash and disappears (PAL version). */
-void path_flying_target_update_pal(Moby *moby)
+void path_flying_target_update_pal(Moby *object)
 {
-    OozlaPathFlyingVars *state = moby->pvars;
+    OozlaPathFlyingVars *state = object->pvars;
     LevelPath *path = g_paths_l01[state->path];
-    float first, last, old_height;
+    float first, last, oldHeight;
     int mode, count;
-    switch (moby->state) {
+    switch (object->state) {
     case 0:
-        if (state->path == -1) { DeleteMoby(moby); return; }
+        if (state->path == -1) { DeleteMoby(object); return; }
         g_flying_target_tick_count = 0;
         first = fast_vec_dist((unsigned char *)path->points,&path->points[1]);
         last = fast_vec_dist((unsigned char *)path->points,(unsigned char *)((u8 *)path + (path->count) * 16));
         state->speed = (g_flying_target_speed_scale * PAL_SPEED(PER_SEC(1))) / first;
         state->is_loop = math_fabs(first-last) < 0.1f;
         state->path_distance = state->start_amount * path->count;
-        moby->state = 1;
-        moby->scale *= g_flying_target_damping;
-        moby->update_dist = 255;
+        object->state = 1;
+        object->scale *= g_flying_target_damping;
+        object->update_dist = 255;
     case 1:
-        old_height = moby->position[2];
-        path_sample_position(state->path_distance,path,state->is_loop,moby->position,moby->rot,0);
-        moby->rot[1] *= 0.5f;
-        moby->position[2] += state->bob;
+        oldHeight = object->position[2];
+        path_sample_position(state->path_distance,path,state->is_loop,object->position,object->rot,0);
+        object->rot[1] *= 0.5f;
+        object->position[2] += state->bob;
         state->path_distance += state->speed;
         if (state->path_distance > path->count) state->path_distance -= path->count;
-        if (moby->anim_flags & MOBY_ANIM_ENDED) {
-            if (old_height < moby->position[2]) {
-                if (moby->next_seq != 0) anim_start_blended_pal(moby,0,0,10);
-            } else if (moby->next_seq != 1) anim_start_blended_pal(moby,1,0,10);
+        if (object->anim_flags & MOBY_ANIM_ENDED) {
+            if (oldHeight < object->position[2]) {
+                if (object->next_seq != 0) anim_start_blended_pal(object,0,0,10);
+            } else if (object->next_seq != 1) anim_start_blended_pal(object,1,0,10);
         }
-        if (!moby_get_hit(moby,0x10000,0)) return;
+        if (!moby_get_hit(object,0x10000,0)) return;
         state->up[0] = g_flying_target_speed_scale * PAL_SPEED(PER_SEC_SQ(30));
-        matrix_mul_vec3(state->up,state->up,moby->rot_rows);
+        matrix_mul_vec3(state->up,state->up,object->rot_rows);
         count = g_flying_target_tick_count + 1;
         state->up[2] = -0.060000002f;
         if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == LEVEL_OOZLA && !g_item_enabled_flags[ITEM_SWINGSHOT]) {
@@ -70,32 +70,32 @@ void path_flying_target_update_pal(Moby *moby)
             value_set_entry_by_index_pal(0x1233,-1);
             g_scene_trigger_flag_l01 = mode;
         }
-        moby_set_state(moby,2,-1);
+        moby_set_state(object,2,-1);
         break;
     case 2:
-        if (flag_set_first_pending(moby)) {
-            part_spawn_explosion_with_sparks_pal(moby,moby->position,-1,0.5f,13.0f);
-            PlayMobySound(0,0,moby);
+        if (flag_set_first_pending(object)) {
+            part_spawn_explosion_with_sparks_pal(object,object->position,-1,0.5f,13.0f);
+            PlayMobySound(0,0,object);
         }
-        moby->anim_speed = 0.5f;
-        FastVecAdd(moby->position,moby->position,state->up);
+        object->anim_speed = 0.5f;
+        FastVecAdd(object->position,object->position,state->up);
         state->up[2] -= PAL_ACCEL(0.003f);
         state->up[0] *= 0.976f;
         state->up[1] *= 0.976f;
-        moby->rot[0] = FastAddRotations(-PI,(moby->rot[0]+PI)*0.94f);
-        if (math_fabs(coll_probe_ground_height_below(moby->position,0,0.5f)-moby->position[2]) < 0.5f) {
+        object->rot[0] = FastAddRotations(-PI,(object->rot[0]+PI)*0.94f);
+        if (math_fabs(coll_probe_ground_height_below(object->position,0,0.5f)-object->position[2]) < 0.5f) {
             state->timer = 25;
-            moby_set_state(moby,3,-1);
+            moby_set_state(object,3,-1);
         }
         break;
     case 3:
-        if (flag_set_first_pending(moby)) {
-            OozlaSpawnSplashParticles_pal(moby);
-            PlayMobySound(1,0,moby);
-            part_spawn_scaled_bolts_pal(moby,1,0.0f);
+        if (flag_set_first_pending(object)) {
+            OozlaSpawnSplashParticles_pal(object);
+            PlayMobySound(1,0,object);
+            part_spawn_scaled_bolts_pal(object,1,0.0f);
         }
-        moby->position[2] += state->up[2];
-        if (fast_dec_word_timer(&state->timer)) DeleteMoby(moby);
+        object->position[2] += state->up[2];
+        if (fast_dec_word_timer(&state->timer)) DeleteMoby(object);
         return;
     default:
         return;

@@ -11,12 +11,12 @@ void hud_update_subsystems_resident_us2(void) {
 }
 
 
-extern void hud_item_bolt_draw_us2(void *);
+extern void hud_draw_us2(void *);
 
 /* Draws the bolt HUD item of the resident data, if loaded. */
 void hud_item_bolt_draw_resident_us2(void) {
     if (g_ui[0] != 0)
-        hud_item_bolt_draw_us2(&g_ui[0]->hud);
+        hud_draw_us2(&g_ui[0]->hud);
 }
 
 

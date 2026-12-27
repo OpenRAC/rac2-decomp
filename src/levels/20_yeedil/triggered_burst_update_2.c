@@ -15,7 +15,7 @@ extern char *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s3
 
 /* Three-state effect object: arms its emitter, waits for the trigger, then plays the burst and retires. */
 /* Update handler for moby class 4713: it arms itself, waits for a trigger, then plays a burst effect and removes itself. */
-void triggered_l20_burst_update_2(Moby *moby)
+void triggered_burst_update_2_l20(Moby *moby)
 {
     Vec4 burst_pos;
     TriggeredBurst4713Vars *vars = moby->pvars;
@@ -36,7 +36,7 @@ void triggered_l20_burst_update_2(Moby *moby)
         part_explode_object_into_pieces(moby, &g_burst_explode_param_a, &g_burst_explode_param_b, &g_burst_explode_param_c, 0xFFFF, 0, -1, 0, 0xFFFF, 0xFF, 0);
         moby_compute_local_point(moby, &burst_pos, 0.0f, 0.0f, 2.0f);
         SpawnExplosion(&burst_pos, 0.5f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
-        moby_l00_spawn_child(moby, 0x126A, 0);
+        moby_spawn_child_l00(moby, 0x126A, 0);
         DeleteMoby(moby);
         return;
     }

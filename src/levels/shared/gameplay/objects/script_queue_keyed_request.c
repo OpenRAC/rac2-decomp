@@ -9,22 +9,22 @@
 /* Queues a request key and value in a small table, unless the same key is already set and nothing is waiting. */
 void script_queue_keyed_request(int request_key, int request_value)
 {
-    u8 *request_table = (unsigned char *)&g_music_state;
+    MusicStreamState *request_table = &g_music_state;
 
-    if (*(short *)(request_table + 0x48) == request_key && *(short *)(request_table + 0x3C) == -1)
+    if (request_table->primary.track == request_key && request_table->requested_track == -1)
         return;
     if (request_key != -1)
         request_key &= 0xFF;
     if (request_value != -1)
         request_key &= 0xFF;
-    if (*(short *)(request_table + 0x4E) == 0 && *(short *)(request_table + 0x96) == 0) {
-        *(short *)(request_table + 0x48) = request_key;
+    if (request_table->primary.state == 0 && request_table->transition.state == 0) {
+        request_table->primary.track = request_key;
         return;
     }
     {
-        u8 *table_again = (unsigned char *)&g_music_state;
+        MusicStreamState *table_again = &g_music_state;
 
-        *(short *)(table_again + 0x3C) = request_key;
-        *(short *)(table_again + 0x3E) = request_value;
+        table_again->requested_track = request_key;
+        table_again->requested_transition_track = request_value;
     }
 }

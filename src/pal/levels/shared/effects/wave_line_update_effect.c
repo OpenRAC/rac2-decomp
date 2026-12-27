@@ -7,10 +7,10 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 /* wave_line_update_effect_pal and wave_line_draw_ribbon read their tuning values through $gp, hence -G8; they
  * are built with -g like the original, whose line notes give the two nops before a division. */
-
 
 /* A textured quad as draw_world_quad draws it. */
 
@@ -36,7 +36,7 @@ typedef struct {
 
 extern unsigned char g_wave_line_weapon_index[];
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
-extern char ref_L00_00413358_00[];
+extern char wave_line_draw_effect_pal[];
 extern float g_wave_ribbon_noise_min __attribute__((sda));
 extern float g_wave_ribbon_noise_max __attribute__((sda));
 extern float g_wave_ribbon_base_amplitude __attribute__((sda));
@@ -48,7 +48,6 @@ extern float g_wave_ribbon_phase3_spread __attribute__((sda));
 extern float g_wave_ribbon_wave_amplitude __attribute__((sda));
 extern float g_wave_ribbon_wave_gain __attribute__((sda));
 
-extern void ref_L00_00413358_01(void *callback, void *object);
 /* The float arguments sit among the others so that the bank order stays that of the callee. */
 extern char *part_spawn_ground_effect(void *position, int size, int color, int mode, float life, float secondLife,
                            int flag, void *vector, float third, int counter);
@@ -121,7 +120,7 @@ void wave_line_update_effect_pal(Moby *object)
         state->wave[i19].f[3] = 1;
     }
 
-    ref_L00_00413358_01(ref_L00_00413358_00, object);
+    gfx_register_overlay_draw_callback(wave_line_draw_effect_pal, object);
 
     if (state->timer <= 0) {
         for (i = 0; i < 5; i++) {

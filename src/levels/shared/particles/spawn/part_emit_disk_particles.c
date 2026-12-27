@@ -2,8 +2,6 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 
-extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 /* KEPT: built with -g, for the nops that its line labels put before the divides, and -fno-gcse, which keeps the
    address of the matrix in the loop (config/cflags.txt). */
 #include "common.h"
@@ -12,7 +10,7 @@ extern struct Particle *part_spawn_trail(void *position, void *start_velocity, v
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
+#include "game/particles.h"
 
 extern int g_disk_particle_start_color __attribute__((sda)), g_disk_particle_end_color __attribute__((sda));
 extern int g_disk_particle_alt_start_color __attribute__((sda)), g_disk_particle_alt_end_color __attribute__((sda));

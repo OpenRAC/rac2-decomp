@@ -31,7 +31,7 @@ void effect_controller_spawn(void) {
         g_debris_pieces_l00[i].active = 0;
     for (i = 127; i >= 0; i--)
         g_trail_nodes_l00[i].active = 0;
-    state->light = part_l00_alloc_effect_slot_2(g_hero.moby->position, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    state->light = part_alloc_effect_slot_2_l00(g_hero.moby->position, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     state->child_08 = CreateMoby(MOBY_CLASS_SHAPE_A);
     state->child_0C = CreateMoby(MOBY_CLASS_SHAPE_B);
     if ((unsigned char *)state->child_08) {

@@ -17,6 +17,7 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "structs/vector.h"
+#include "game/system.h"
 #include "globals/part_tex_by_type.h"
 #include "globals/help_entry_state.h"
 
@@ -58,10 +59,7 @@ extern float g_tesla_effect_size __attribute__((sda));
 extern int g_tesla_effect_color __attribute__((sda));
 /* Ribbon spread: g_ribbon_spread in most levels, 0x001AFF80 in 00_aranos_tutorial. */
 extern float g_tesla_ribbon_spread __attribute__((sda));
-extern void fade_tick_timer(void);
 extern unsigned char *CreateTrailOwnerMoby_pal(int);
-extern int weapon_can_use_held(float);
-extern void fade_reset_level(void);
 extern float math_fabs(float);
 extern int FloatToInt(float);
 extern float IntToFloat(int);
@@ -74,11 +72,10 @@ extern void vec_build_spherical_offset(void *,float,float,float);
 extern int coll_process_hit(void *,int,void *,int,float);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecSub(void *,void *,void *);
-extern void part_l00_spawn_spark_pairs_2_pal(void *,int);
+extern void part_spawn_spark_pairs_2_l00_pal(void *,int);
 extern char *lightning_arc_spawn_pal(void *,int);
 extern float math_random_float_range(float,float);
 extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
-extern void trail_effect_update_draw(void *);
 typedef struct { char pad0[0x46]; short category; } MobyInfo;
 typedef struct EffectContext EffectContext;
 typedef struct { char pad0[4]; Moby *moby; char pad8[8]; float dx,dy,dz; } ParticleOwner;
@@ -97,10 +94,10 @@ static __inline__ void clearSound(Moby *self,EffectContext *ctx)
 }
 void tesla_barrier_update_pal(Moby *self)
 {
-    float offset[4],origin[4],position[4];
+    float offset[4],joint_pos[4],point[4];
     EffectContext *ctx=self->pvars;
-    float value,ratio,sign;
-    int i,j,k,slot;
+    float value,ratio,bend_sign;
+    int i,j,k,free_timer;
     if(g_current_game_mode_l00) return;
     qcopy(self->position,g_hero.motion.pos);
     fade_tick_timer();
@@ -141,16 +138,16 @@ void tesla_barrier_update_pal(Moby *self)
     FastDecTimer(&ctx->timer);
     FastVecScale(offset,g_hero.moby->rot_rows[2],0.75f);
     FastVecAdd(self->position,g_hero.motion.pos,offset);
-    moby_transform_joint_to_world(g_hero.moby,10,origin);
+    moby_transform_joint_to_world(g_hero.moby,10,joint_pos);
     for(i=0;i<8;i++) {
         if(!g_tesla_barrier_effects[i]) {
             Particle *effect;
             int id=PAL_FRAMES(math_random_int_range(g_tesla_sound_id_min,g_tesla_sound_id_max));
             value=math_random_angle();
             ratio=math_random_angle();
-            vec_build_spherical_offset(position,g_trail_effect_length,value,ratio);
-            FastVecAdd(position,position,origin);
-            effect=(Particle *)(g_tesla_barrier_effects[i]=(int)part_spawn_bluish_fade(position,id,2,1));
+            vec_build_spherical_offset(point,g_trail_effect_length,value,ratio);
+            FastVecAdd(point,point,joint_pos);
+            effect=(Particle *)(g_tesla_barrier_effects[i]=(int)part_spawn_bluish_fade(point,id,2,1));
             if(effect) {
                 ParticleOwner *sub=&effect->owner;
                 sub->dx=effect->x-self->position[0];
@@ -162,7 +159,7 @@ void tesla_barrier_update_pal(Moby *self)
                 effect->sprite=g_particle_texture_table_l00.unk_0F8[1];
                 g_tesla_barrier_timers[i]=id;
             }
-            effect=(Particle *)part_spawn_bluish_fade(position,id,2,1);
+            effect=(Particle *)part_spawn_bluish_fade(point,id,2,1);
             if(effect) {
                 ParticleOwner *sub=&effect->owner;
                 sub->dx=effect->x-self->position[0];
@@ -175,13 +172,13 @@ void tesla_barrier_update_pal(Moby *self)
             }
         } else if(fast_dec_word_timer(g_tesla_barrier_timers+i)) g_tesla_barrier_effects[i]=0;
     }
-    slot=0;
+    free_timer=0;
     fast_dec_word_timer(&ctx->lock);
     {
     int t;
     for(t=0;t<4;t++) if(FastDecTimer(&ctx->timers[t])) {
         ctx->targets[t]=0;
-        slot=t;
+        free_timer=t;
     }
     }
     if(fast_dec_float_timer(&ctx->cooldown)) {
@@ -207,19 +204,19 @@ void tesla_barrier_update_pal(Moby *self)
                 if(health) {
                     if(health->health<=0) continue;
                     FastVecScale(scaled,self->rot_rows[2],health->aim_height);
-                    FastVecAdd(position,object->position,scaled);
-                } else qcopy(position,object->position);
-                FastVecSub(&packet,position,self->position);
+                    FastVecAdd(point,object->position,scaled);
+                } else qcopy(point,object->position);
+                FastVecSub(&packet,point,self->position);
                 vec_scale_to_length(&packet,&packet,1.0f);
                 QueueMobyImpact(object,&packet);
                 FastVecScale(scaled,&packet,g_glow_sphere_scale*0.3f);
                 FastVecAdd(output,self->position,scaled);
-                part_l00_spawn_spark_pairs_2_pal(output,ctx->colour);
+                part_spawn_spark_pairs_2_l00_pal(output,ctx->colour);
                 ctx->cooldown=0.5f;
             }
         }
     }
-    if(!g_current_game_mode_l00 && slot && self->oclass==MOBY_CLASS_TESLA_BARRIER && !ctx->lock && !g_hero.item_use_locked && g_hero.items[0].ready_frames>=19) {
+    if(!g_current_game_mode_l00 && free_timer && self->oclass==MOBY_CLASS_TESLA_BARRIER && !ctx->lock && !g_hero.item_use_locked && g_hero.items[0].ready_frames>=19) {
         int hits=coll_process_hit(self->position,1,g_hero.moby,0,g_tesla_hit_damage);
         if(hits) for(j=0;j<hits;j++) {
             TargetInfo *health=0;
@@ -243,13 +240,13 @@ void tesla_barrier_update_pal(Moby *self)
                     effect->source=self;
                     g_tesla_hit_counter++;
                     PlayMobySound(5,0,self);
-                    ctx->timers[slot]=PAL_FRAMES(math_random_int_range(20,60));
+                    ctx->timers[free_timer]=PAL_FRAMES(math_random_int_range(20,60));
                 }
                 break;
             }
         }
     }
-    qcopy(position,origin);
+    qcopy(point,joint_pos);
     {
     int r;
     for(r=0;r<5;r++) {
@@ -261,16 +258,16 @@ void tesla_barrier_update_pal(Moby *self)
             g_electric_ribbon_lengths[r]=id;
             g_electric_ribbon_alphas[r]=64;
             part_spawn_random_direction_effect(velocity,g_tesla_ribbon_spread,g_tesla_ribbon_spread);
-            qcopy(g_tesla_barrier_points[r],position);
+            qcopy(g_tesla_barrier_points[r],point);
             g_tesla_barrier_points[r]->f[3]=0.04f;
-            sign=1.0f;
+            bend_sign=1.0f;
             {
             int n;
             for(n=1;n<10;n++) {
                 float width=0.04f;
                 FastVecSub(scaled,D_L00_00240080_1[r][n-1].f,(char *)g_camera_l00.pos);
-                math_apply_axis_rotation_to_quat(velocity,velocity,scaled,math_random_float_range(DEG(5),DEG(75))*sign);
-                sign=-sign;
+                math_apply_axis_rotation_to_quat(velocity,velocity,scaled,math_random_float_range(DEG(5),DEG(75))*bend_sign);
+                bend_sign=-bend_sign;
                 FastVecAdd(g_tesla_barrier_points[r][n].f,D_L00_00240080_1[r][n-1].f,velocity);
                 g_tesla_barrier_points[r][n].f[3]=width;
             }

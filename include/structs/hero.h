@@ -8,6 +8,8 @@
 #include "enums/ground_type.h"
 #include "enums/hero_state.h"
 
+struct Impact;
+
 /*
  * The hero: g_hero, about 0x2540 bytes. Most names are rac1-decomp's (include/structs/hero.h, GPL-3.0), given where
  * the code of both games does the same with the field. RAC2 keeps RAC1's order but puts new fields in between, so
@@ -400,7 +402,7 @@ typedef struct Hero {
     /* 0x06BC */ s16 grind_rolls; /* the hero turns to grind_roll (assumed) */
     /* 0x06BE */ s16 unk_6BE;
     /* 0x06C0 */ u8 pad_06C0[0x4];
-    /* 0x06C4 */ struct Moby *hurt_moby; /* what hurt the hero last; its scale is the damage on a rail (assumed) */
+    /* 0x06C4 */ struct Impact *last_impact; /* what hurt the hero last; its damage counts when he is on a rail */
     /* 0x06C8 */ s32 rail_drop_frames; /* frames too high above a rail */
     /* 0x06CC */ u8 pad_06CC[0x4];
     /* 0x06D0 */ f32 grab_rail_point[4]; /* the nearest rail to hang from */
@@ -690,7 +692,7 @@ typedef struct Hero {
     /* 0x2162 */ s16 glow_draw_queued;
     /* 0x2164 */ u8 pad_2164[0x9C];
     /* 0x2200 */ f32 visibomb_fins[2][16]; /* the manipulators that turn the fins of the missile */
-    /* 0x2280 */ void *visibomb_missile;
+    /* 0x2280 */ struct Moby *visibomb_missile;
     /* 0x2284 */ u8 pad_2284[0xC];
     /* 0x2290 */ struct Moby *moby; /* the hero's own moby */
     /* 0x2294 */ HeroState state;

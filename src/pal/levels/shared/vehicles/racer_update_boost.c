@@ -11,7 +11,7 @@ extern int GetNextMobyInGroup(void *out_moby, struct Moby *moby, int include_ina
 extern void moby_trail_end(void *owner);
 extern void moby_trail_start(void *target, struct MobyTrail *object);
 extern void moby_trail_update(int, int);
-/* racer_update_boost_pal, the PAL copy of racer_update_boost: the same C, where rename part_l04_spawn_burst becomes part_l04_spawn_burst_pal. */
+/* racer_update_boost_pal, the PAL copy of racer_update_boost: the same C, where rename part_spawn_burst_l04 becomes part_spawn_burst_l04_pal. */
 #include "structs/pad.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -84,7 +84,7 @@ extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 
 /* The EE assigns the point, parameter and mode to a0-a2, and the two
  * float arguments to f12-f13, independently of their C interleaving. */
-void part_l04_spawn_burst_pal(VecQuad *position, VecQuad *direction, int count, int mode);
+void part_spawn_burst_l04_pal(VecQuad *position, VecQuad *direction, int count, int mode);
 
 extern void racer_emit_exhaust_particles();
 
@@ -114,8 +114,8 @@ static inline void CallL00_00322AC0(void *state, float rate, int level, int slot
 void racer_update_boost_pal(Moby *moby)
 {
     float delta[4], rotation[16];
-    Moby *item;
-    Moby *other;
+    Moby *pickup_moby;
+    Moby *boost_moby;
     int red, green, blue;
     int period = 42;
     int alpha = 128;
@@ -154,8 +154,8 @@ void racer_update_boost_pal(Moby *moby)
             }
             if (vars->unk_4C4) {
                 Moby *child = vars->unk_4C4;
-                unsigned char *child_state = child->pvars;
-                if (vars->unk_27C <= PAL_SPEED(PER_SEC(1))) *(int *)(child_state + 0x1c0) = 0;
+                unsigned char *childState = child->pvars;
+                if (vars->unk_27C <= PAL_SPEED(PER_SEC(1))) *(int *)(childState + 0x1c0) = 0;
             }
             if (!vars->unk_640) {
                 moby_trail_start(moby, (unsigned char *)vars + 0x4e0);
@@ -181,50 +181,50 @@ void racer_update_boost_pal(Moby *moby)
         else ApproachValue(&vars->view_angle, 80.0f, 0.2439867f);
     }
     if (moby->state != 3) {
-        float view_angle = vars->view_angle;
-        view_angle *= DEG_PER_SEC(30);
-        sine = FastSin(view_angle);
-        sine /= FastCos(view_angle);
+        float viewAngle = vars->view_angle;
+        viewAngle *= DEG_PER_SEC(30);
+        sine = FastSin(viewAngle);
+        sine /= FastCos(viewAngle);
         g_fov_tangent_l04 = sine;
         UpdateViewContext();
     }
     if (vars->group_25C != -1) {
-        GetFirstMobyInGroup(&item, vars->group_25C, 0, 0);
-        if (item) do {
-            if (item->oclass == MOBY_CLASS_ROTATING_EFFECT) {
-                data = item->pvars;
-                FastVecSub(delta, item->position, moby->position);
+        GetFirstMobyInGroup(&pickup_moby, vars->group_25C, 0, 0);
+        if (pickup_moby) do {
+            if (pickup_moby->oclass == MOBY_CLASS_ROTATING_EFFECT) {
+                data = pickup_moby->pvars;
+                FastVecSub(delta, pickup_moby->position, moby->position);
                 if (*data == 0 && vars->unk_33C < 3 && vector_length_sq(delta) < 1.0f) {
                     ++vars->unk_33C;
                     if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0xa99);
-                    part_l04_spawn_burst_pal((VecQuad *)item->position, (VecQuad *)vars->unk_290, 8, 0);
+                    part_spawn_burst_l04_pal((VecQuad *)pickup_moby->position, (VecQuad *)vars->unk_290, 8, 0);
                     *data = 250;
                 }
             }
-            GetNextMobyInGroup(&item, item, 0, 0);
-        } while (item);
+            GetNextMobyInGroup(&pickup_moby, pickup_moby, 0, 0);
+        } while (pickup_moby);
     }
     if (vars->group_254 != -1) {
-        GetFirstMobyInGroup(&other, vars->group_254, 0, 0);
-        if (other) {
+        GetFirstMobyInGroup(&boost_moby, vars->group_254, 0, 0);
+        if (boost_moby) {
             /* One four-term OR would be rebalanced by fold, so the terms join in steps. */
             unsigned int high = (alpha << 24) | (blue << 16);
             high |= green << 8;
             color = high | red;
             do {
-                if (other->oclass == MOBY_CLASS_HOVERBOARD_BOOST_PAD) radius = 1.25f;
-                else if (other->oclass == MOBY_CLASS_CHILD_MOBY_STREAM) radius = 3.75f;
+                if (boost_moby->oclass == MOBY_CLASS_HOVERBOARD_BOOST_PAD) radius = 1.25f;
+                else if (boost_moby->oclass == MOBY_CLASS_CHILD_MOBY_STREAM) radius = 3.75f;
                 else goto next;
-                other->flags |= MOBY_GLOWS;
-                other->glow_color = color;
-                if (!fast_dec_byte_timer(&other->command)) goto next;
-                FastVecSub(delta, other->position, g_hero.motion.pos);
+                boost_moby->flags |= MOBY_GLOWS;
+                boost_moby->glow_color = color;
+                if (!fast_dec_byte_timer(&boost_moby->command)) goto next;
+                FastVecSub(delta, boost_moby->position, g_hero.motion.pos);
                 if (FastVecDot(delta, delta) > 20.0f) goto next;
                 set_identity_matrix(rotation);
-                matrix_from_basis_rows(rotation, other->rot_rows);
+                matrix_from_basis_rows(rotation, boost_moby->rot_rows);
                 transform_vector(delta, delta, rotation);
                 if (!(math_fabs(delta[0]) < 2.8f) || !(math_fabs(delta[1]) < radius) || !(math_fabs(delta[2]) < 1.5f)) goto next;
-                data = other->pvars;
+                data = boost_moby->pvars;
                 vars->timer_278 += *data;
                 if (!snd_is_voice_playing_for_owner(moby, vars->sound)) {
                     if (moby->state != 3) vars->sound = PlayMobySound(15, 4, moby);
@@ -235,11 +235,11 @@ void racer_update_boost_pal(Moby *moby)
                 }
                 if (moby->state != 3) PlayMobySound(12, 0, moby);
                 vars->unk_650 = *data;
-                other->command = 50;
+                boost_moby->command = 50;
                 if (vars->unk_4C4) {
                     Moby *child = vars->unk_4C4;
-                    unsigned char *child_state = child->pvars;
-                    if (vars->unk_27C <= PAL_SPEED(PER_SEC(1))) *(int *)(child_state + 0x1c0) = 0;
+                    unsigned char *childState = child->pvars;
+                    if (vars->unk_27C <= PAL_SPEED(PER_SEC(1))) *(int *)(childState + 0x1c0) = 0;
                 }
                 if (!vars->unk_640) {
                     moby_trail_start(moby, (unsigned char *)vars + 0x4e0);
@@ -250,8 +250,8 @@ void racer_update_boost_pal(Moby *moby)
                     vars->unk_640 = 1;
                 }
 next:
-                GetNextMobyInGroup(&other, other, 0, 0);
-            } while (other);
+                GetNextMobyInGroup(&boost_moby, boost_moby, 0, 0);
+            } while (boost_moby);
         }
     }
 }

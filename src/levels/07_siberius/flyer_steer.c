@@ -12,7 +12,7 @@ extern f32 g_flyer_velocity_max;
 extern f32 g_boss_move_tier_table __attribute__((sda));
 extern f32 g_flyer_min_distance __attribute__((sda));
 extern f32 g_flyer_max_distance __attribute__((sda));
-extern f32 g_flyer_l07_speed __attribute__((sda));
+extern f32 g_flyer_speed_l07 __attribute__((sda));
 extern f32 g_flyer_height_offset __attribute__((sda));
 extern f32 g_flyer_height_angle_scale __attribute__((sda));
 extern f32 g_flyer_turn_rate __attribute__((sda));
@@ -54,8 +54,8 @@ void flyer_steer(Moby *moby)
     angle=fast_arc_tan(moby->position[0]-g_camera_l07.pos[0],moby->position[1]-g_camera_l07.pos[1]);
     if(fast_subtract_rotations(angle,g_camera_l07.rot[2])*turn_step>0.0f) turn_step=-turn_step;
     angle=FastAddRotations(g_camera_l07.rot[2],turn_step);
-    vars->move_goal[0]=FastCos(angle)*g_flyer_l07_speed;
-    vars->move_goal[1]=FastSin(angle)*g_flyer_l07_speed;
+    vars->move_goal[0]=FastCos(angle)*g_flyer_speed_l07;
+    vars->move_goal[1]=FastSin(angle)*g_flyer_speed_l07;
     vars->move_goal[2]=0.0f;
     FastVecAdd(vars->move_goal,vars->move_goal,vars->aim.position);
    }

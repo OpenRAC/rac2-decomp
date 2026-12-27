@@ -48,7 +48,7 @@ void cutscene_trigger_update_pal(Moby *moby)
     case 1:
         moby->rot[2] = FastAddRotations(moby->rot[2], PAL_SPEED(DEG_PER_SEC(270)));
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 4))) {
-            vars = (unsigned char *)&g_request_queue_l01;
+            vars = &g_request_queue_l01;
             if (req_push_queue(vars, 0x26)) {
                 req_launch_queued(vars);
                 moby_set_state(moby, 2, -1);
@@ -62,14 +62,14 @@ void cutscene_trigger_update_pal(Moby *moby)
         moby->state_time++;
         if (screen_mode == 2) {
             moby->in_view = 0;
-            moby->flags |= MOBY_HIDDEN;
+            moby->flags |= 1;
         }
         if (game_is_either_mode_two())
             break;
         anchor = &g_cuboids_l01[*(int *)(vars + 8)];
         g_cutscene_flag = 0;
         g_black_fade_l01 = 0;
-        hero_reset_position_and_direction((unsigned char *)anchor->position, anchor->rotation, 0x6F, 1);
+        hero_reset_position_and_direction(anchor->position, anchor->rotation, 0x6F, 1);
         help_unlock_entry(0x24);
         moby_handle_request_slot_state(0x24);
         msg_box_show_short_text_id(0x1225, -1);

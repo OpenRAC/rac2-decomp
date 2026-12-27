@@ -24,7 +24,6 @@ extern float g_weapon_anim_blend_a_end_l08 MACRO_ADDR, g_weapon_anim_blend_b_end
 extern int g_current_map_index;
 extern int coll_test_point(void *,int,float,void *);
 extern int CollLine(void *,void *,int,void *,void *);
-extern void reflect_vector(void *,void *,void *);
 extern void moby_place_at_stored_transform(void *);
 
 /* Checks whether the object has hit a wall or floor this frame. On a hit it bounces the object,
@@ -74,7 +73,7 @@ int vehicle_handle_collision(Moby *object, void *prev_pos)
             g_weapon_anim_blend_a_end_l08=g_vehicle_saved_x;
             g_weapon_anim_blend_b_end_l08=g_vehicle_saved_y;
             vars->boost_frames=0;
-            hero_l08_set_move_state(HERO_STATE_IDLE,1);
+            hero_set_move_state_l08(HERO_STATE_IDLE,1);
             if (object->next_seq) anim_start_blended(object,0,0,10);
             checkpoint_index=vars->checkpoint_index;
             if (checkpoint_index>0) {

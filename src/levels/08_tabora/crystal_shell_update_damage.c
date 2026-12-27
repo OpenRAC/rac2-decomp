@@ -16,16 +16,13 @@
 #include "game/collision.h"
 #include "game/particles.h"
 
-extern CheckpointState g_level_l08_checkpoint;
+extern CheckpointState g_level_checkpoint_l08;
 extern CameraSystem g_camera_l08;
 extern char g_moby_nibble_table[];
 extern Vec4 g_zero_vector_l08 __attribute__((sda));
 extern int g_current_map_index;
 extern int g_current_game_mode_l08 __attribute__((sda));
 extern float g_crystal_shell_speed __attribute__((sda)), g_crystal_shell_random_low __attribute__((sda)), g_crystal_shell_random_high __attribute__((sda));
-extern int game_is_either_mode_two(void);
-extern void gfx_draw_glowing_spark_rings(void *);
-extern s32 moby_spawn_spinning_object(void *,void *,void *,float,float);
 /* Applies damage, updates hit effects, and spawns debris when health reaches zero. */
 void crystal_shell_update_damage(Moby *moby) {
     CrystalShellVars *pvars=moby->pvars;
@@ -43,7 +40,7 @@ void crystal_shell_update_damage(Moby *moby) {
     }
     if(moby->mission!=255) {
         unsigned short index=((u16)moby->uid);
-        if(g_level_l08_checkpoint.mobys.gone[(short)index]) {DeleteMoby(moby);return;}
+        if(g_level_checkpoint_l08.mobys.gone[(short)index]) {DeleteMoby(moby);return;}
         save_bits=(*(u8 *)((char *)g_moby_nibble_table+(((short)index>>1)+(g_current_map_index<<10))));
         if((index&1) ? ((save_bits>>4)&7) : (save_bits&7)) {DeleteMoby(moby);return;}
     }

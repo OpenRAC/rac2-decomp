@@ -13,25 +13,25 @@ extern void *cam_alloc_override_slot_pal(int size);
 /* Scans the four slot words at state+0x20; at the first one that is set and passes IsPointInCuboid,
    makes sure the pool record at state+0x14 exists and writes g_searchlight_effect_x/BC into its first two
    floats. If none passes, frees the record. */
-void part_update_slot_triggered_record_pal(Moby *moby)
+void part_update_slot_triggered_record_pal(Moby *self)
 {
-    LiftSceneVars *state = moby->pvars;
-    int *slot = (int *)state->cuboids;
+    LiftSceneVars *vars = self->pvars;
+    int *cuboid_id = (int *)vars->cuboids;
     int i;
 
-    for (i = 0; i < 4; i++, slot++) {
-        if (*slot != -1 && IsPointInCuboid(g_hero.motion.pos, *slot) != 0) {
-            if (state->searchlight == 0) {
-                state->searchlight = cam_alloc_override_slot_pal(5);
+    for (i = 0; i < 4; i++, cuboid_id++) {
+        if (*cuboid_id != -1 && IsPointInCuboid(g_hero.motion.pos, *cuboid_id) != 0) {
+            if (vars->searchlight == 0) {
+                vars->searchlight = cam_alloc_override_slot_pal(5);
             }
-            (((Vec2f *)state->searchlight))->x = g_searchlight_effect_x;
-            (((Vec2f *)state->searchlight))->y = g_searchlight_effect_y;
+            (((Vec2f *)vars->searchlight))->x = g_searchlight_effect_x;
+            (((Vec2f *)vars->searchlight))->y = g_searchlight_effect_y;
             return;
         }
     }
 
-    if (state->searchlight != 0) {
-        cam_end_override(state->searchlight);
-        state->searchlight = 0;
+    if (vars->searchlight != 0) {
+        cam_end_override(vars->searchlight);
+        vars->searchlight = 0;
     }
 }

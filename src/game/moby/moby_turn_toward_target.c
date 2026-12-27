@@ -2,9 +2,8 @@
 #include "pvars/hover_enemy.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-
-extern unsigned int moby_get_motion_params(unsigned int);
-extern float moby_turn_toward_direction(void *, unsigned int, void *, int);
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 /* Turns the object to face its target object. */
 void moby_turn_toward_target(Moby *object)

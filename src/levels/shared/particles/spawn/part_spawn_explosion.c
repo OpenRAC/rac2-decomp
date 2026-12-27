@@ -8,13 +8,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "structs/camera.h"
-
-extern struct Particle *part_spawn_fading_drift(void *position, void *velocity, int life, int color, int spin_speed,
-    int start_alpha, int end_alpha, float start_size, float end_size, float gravity, int picture);
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-extern struct Moby *part_spawn_shockwave_ring(void *parent, void *position, void *unk_vector, int duration, int red,
-    int green, int blue, int alpha, float scale);
-extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
+#include "game/particles.h"
 
 /* KEPT: some prototypes have their floats after the integers and some between them; the order decides which argument is
    worked out first. */
@@ -23,7 +17,7 @@ extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float 
 
 extern float g_explosion_inner_radius_scale __attribute__((sda));
 extern float g_explosion_outer_radius_scale __attribute__((sda));
-extern int g_explosion_l13_flash_life __attribute__((sda)); /* in frames */
+extern int g_explosion_flash_life_l13 __attribute__((sda)); /* in frames */
 /* KEPT: with its whole size: sda makes the compiler use the symbol, and the assembler keeps a 16-byte object out of
    small data. */
 extern Vec4 g_zero_vector_l13 __attribute__((sda)); /* 0, 0, 0 (assumed) */
@@ -47,25 +41,25 @@ void part_spawn_explosion(Moby *moby)
 
         start_size = g_explosion_inner_radius_scale * vars->scale * PARTICLE_SIZE_ONE;
         end_size = g_explosion_outer_radius_scale * vars->scale * PARTICLE_SIZE_ONE;
-        effect = part_spawn_gravity_fade(moby->position, &g_zero_vector_l13, g_explosion_l13_flash_life,
+        effect = part_spawn_gravity_fade(moby->position, &g_zero_vector_l13, g_explosion_flash_life_l13,
                                          0x388EF7, 0, 100, 0, start_size, end_size, 0.0f, 0);
         if (effect) {
             effect->texture = g_particle_texture_table_l13[PARTICLE_DELAYED_SIZE_ALPHA][0];
         }
-        effect = part_spawn_gravity_fade(moby->position, &g_zero_vector_l13, g_explosion_l13_flash_life,
+        effect = part_spawn_gravity_fade(moby->position, &g_zero_vector_l13, g_explosion_flash_life_l13,
                                          0xF76300, 0, 100, 0, start_size, end_size, 0.0f, 0);
         if (effect) {
             effect->texture = g_particle_texture_table_l13[PARTICLE_DELAYED_SIZE_ALPHA][0];
         }
         for (i = 1; i >= 0; i--) {
-            effect = part_spawn_gravity_fade(moby->position, &g_zero_vector_l13, g_explosion_l13_flash_life,
+            effect = part_spawn_gravity_fade(moby->position, &g_zero_vector_l13, g_explosion_flash_life_l13,
                                              0xF78E38, 0, 127, 0, start_size, end_size, 0.0f, 0);
             if (effect) {
                 effect->texture = g_particle_texture_table_l13[PARTICLE_DELAYED_SIZE_ALPHA][5];
             }
         }
         for (i = 1; i >= 0; i--) {
-            effect = part_spawn_gravity_fade(moby->position, &g_zero_vector_l13, g_explosion_l13_flash_life,
+            effect = part_spawn_gravity_fade(moby->position, &g_zero_vector_l13, g_explosion_flash_life_l13,
                                              0xF78E38, 0, 127, 0, start_size, end_size, 0.0f, 0);
             if (effect) {
                 effect->texture = g_particle_texture_table_l13[PARTICLE_DELAYED_SIZE_ALPHA][6];

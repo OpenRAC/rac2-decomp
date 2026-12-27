@@ -5,18 +5,17 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 
-extern void menu_clear_block_fields(void);
-extern void popup_set_flag_on(void *);
 extern volatile int g_menu_panel_active;
 extern UiState *g_ui __attribute__((sda));
 
 /* Prepares a menu page when it opens and clears its two image slots. */
-int save_slot_list_enter_us2(char *menu)
+int save_slot_list_enter_us2(char *object)
 {
     menu_stream_chunk_table_init(1);
-    *(int *)(menu + 0x48) = menu_stream_chunk_claim_free(0);
-    *(int *)(menu + 0x4C) = 0;
+    *(int *)(object + 0x48) = menu_stream_chunk_claim_free(0);
+    *(int *)(object + 0x4C) = 0;
     menu_clear_block_fields();
     menu_clear_counter();
     if (g_menu_panel_active != 0 && g_ui != 0)
@@ -33,24 +32,23 @@ extern void SetupGifPaging(long);
    while the menu is in its listing state. */
 int save_slot_location_text_draw_us2(int *box)
 {
-    char name_buffer[64];
-    MenuSystem *menu_state = &g_menu_system;
-    int location_index;
-    int second_line_id;
-    int y_offset;
+    char buf[64];
+    int locationIndex;
+    int extraText;
+    int lineOffset;
 
-    location_index = g_memcard_state.card[0].slots[*(int *)(*(char **)((char *)menu_state->current + 0xE8) + 0x40)].level % 0x1C;
+    locationIndex = g_memcard_state.card[0].slots[((MenuList *)g_menu_system.current->focus)->selected].level % 0x1C;
     SetupGifPaging(0);
-    if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && menu_state->card_idle_frames >= 11 && g_memcard_state.card[0].type == CARD_TYPE_PS2) {
-        if (location_index == -1) {
+    if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && g_menu_system.card_idle_frames >= 11 && g_memcard_state.card[0].type == CARD_TYPE_PS2) {
+        if (locationIndex == -1) {
             text_draw_centered_small(box[6], box[7] + g_save_location_line_height / 2, 0x80F0F0F0, GetLocalizedString(0x2DAA), -1);
         } else {
-            second_line_id = g_menu_text_id_table[location_index * 2 + 1];
-            y_offset = 0;
-            if (second_line_id < 0) y_offset = g_save_location_line_height >> 1;
-            text_draw_centered_small(box[6], box[7] + y_offset, 0x80F0F0F0, text_format_location_name(name_buffer, location_index), -1);
-            if (second_line_id >= 0) {
-                text_draw_centered_small(box[6], box[7] + g_save_location_line_height, 0x80F0F0F0, GetLocalizedString(g_menu_text_id_table[location_index * 2 + 1]), -1);
+            extraText = g_menu_text_id_table[locationIndex * 2 + 1];
+            lineOffset = 0;
+            if (extraText < 0) lineOffset = g_save_location_line_height >> 1;
+            text_draw_centered_small(box[6], box[7] + lineOffset, 0x80F0F0F0, text_format_location_name(buf, locationIndex), -1);
+            if (extraText >= 0) {
+                text_draw_centered_small(box[6], box[7] + g_save_location_line_height, 0x80F0F0F0, GetLocalizedString(g_menu_text_id_table[locationIndex * 2 + 1]), -1);
             }
         }
     }

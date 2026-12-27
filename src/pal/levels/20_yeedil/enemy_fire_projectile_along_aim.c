@@ -39,17 +39,17 @@ extern char *yeedil_projectile_spawn_pal(char *, char *, char *, float, int, flo
 /* Fires a new projectile along the enemy aim with a random lifetime. (PAL: 50 Hz timings) */
 char *enemy_fire_projectile_along_aim_pal(Moby *moby) {
     YeedilBossVars *state = moby->pvars;
-    VecQuad position;
-    VecQuad velocity;
-    float aim_angle;
+    VecQuad origin;
+    VecQuad direction;
     float spread;
-    int frames;
+    float spread_copy;
+    int lifetime;
 
-    aim_angle = DEG(60);
-    yeedil_boss_compute_shot_launch_pal(moby, (char *)&position, (char *)&velocity, &aim_angle);
-    spread = aim_angle;
-    frames = PAL_FRAMES(math_random_int_range(0x12C, 0x258));
-    return yeedil_projectile_spawn_pal(moby, (char *)&position, (char *)&velocity, spread, frames, (float)state->info.attack_damage[1]);
+    spread = DEG(60);
+    yeedil_boss_compute_shot_launch_pal(moby, (char *)&origin, (char *)&direction, &spread);
+    spread_copy = spread;
+    lifetime = PAL_FRAMES(math_random_int_range(0x12C, 0x258));
+    return yeedil_projectile_spawn_pal(moby, (char *)&origin, (char *)&direction, spread_copy, lifetime, (float)state->info.attack_damage[1]);
 }
 
 /* The level's own jump table (the label of the data blob at 0x002B5960). */
@@ -65,5 +65,5 @@ extern unsigned char g_moby_group_flags[];
 
 /* The five behaviours the object's state byte selects; the table in the level's data
    holds the address of each. */
-/* debris_l20_spawn_piece reaches four globals through $gp: its near miss is in
+/* debris_spawn_piece_l20 reaches four globals through $gp: its near miss is in
    nonmatching/levels/func_L20_00448A18.c and belongs in the -G8 sibling. */

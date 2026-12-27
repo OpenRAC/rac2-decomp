@@ -26,7 +26,6 @@ extern unsigned char g_extras_unlocked_flag;
 /* Absolute suffix view shared with snd_clamp_copy_volumes. */
 extern int D_L15_001B1520_4[] MACRO_ADDR;
 extern s32 gorn_reward_panel_draw(void);
-extern void snd_clamp_copy_volumes(void);
 extern void ResetGornStageCounters(void *);
 /* Ends a Gorn challenge stage: stops its sound, pays the reward, shows the reward panel and then picks the next menu entry. */
 void gorn_finish_challenge_stage(Moby *moby, int stage_num)

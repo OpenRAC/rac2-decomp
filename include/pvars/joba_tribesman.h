@@ -3,9 +3,11 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3317 (MOBY_CLASS_JOBA_TRIBESMAN).
- * Its update: tribesman_l11_update.
+ * Its update: tribesman_update_l11.
  */
 typedef struct JobaTribesmanVars {
     /* 0x000 */ MobyBlocks blocks;
@@ -32,7 +34,7 @@ typedef struct JobaTribesmanVars {
     /* 0x268 */ struct Moby *zone_target;
     /* 0x26C */ s32 can_attack;
     /* 0x270 */ s32 linked_moby;
-    /* 0x274 */ void *mount;
+    /* 0x274 */ struct Moby *mount;
     /* 0x278 */ Moby *child_278;
     /* 0x27C */ f32 brake;
     /* 0x280 */ Moby *child_280;

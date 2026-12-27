@@ -34,11 +34,10 @@ typedef struct JammingProjectileVars {
 extern unsigned char g_bouncing_weapon_index;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern int g_thrown_l26_model_id __attribute__((sda));
+extern int g_thrown_model_id_l26 __attribute__((sda));
 extern int g_ripple_surfaces_l26 __attribute__((sda)), g_ripple_surface_count_l26 __attribute__((sda));
 extern CollisionHit g_collision_hit_l26;
 extern WeaponRow g_weapon_table_l26[];
-extern int CollLine(void *, void *, int, void *, void *);
 
 extern ScenePlaybackState g_scene_playback_state_l26;
 extern int g_current_map_index[] __attribute__((sda));
@@ -209,7 +208,7 @@ void projectile_update_thrown(Moby *moby) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     model = g_collision_hit_l26.moby;
-                    if (((int)model->update) != g_thrown_l26_model_id || model->oclass == 0x336) {
+                    if (((int)model->update) != g_thrown_model_id_l26 || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &g_collision_hit_l26.point);
                         reflect_vector(&frame.velocity, vars, &g_collision_hit_l26.normal);
@@ -277,7 +276,7 @@ void projectile_update_bouncing_aged(Moby *moby) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 model = g_collision_hit_l26.moby;
-                if (((int)model->update) != g_thrown_l26_model_id || model->oclass == 0x336) {
+                if (((int)model->update) != g_thrown_model_id_l26 || model->oclass == 0x336) {
                     moby->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l26.point;
@@ -307,7 +306,7 @@ void projectile_update_bouncing_aged(Moby *moby) {
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(moby, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(moby, &frame.velocity, &frame.normal);
     }
 }
 

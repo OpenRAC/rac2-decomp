@@ -5,11 +5,11 @@
 #include "structs/vector.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 #include "globals/tether_impact_palette_a.h"
 extern TetherImpactPaletteA g_tether_impact_palette_a, g_tether_impact_palette_b;
 extern CameraSystem g_camera_l00;
 extern float g_frame_time_scale_l00 MACRO_ADDR;
-extern void *part_spawn_flash(void *, int, int, float, float, float, float, float);
 extern void *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
 /* Emits the tether's impact smoke, distance-weighted sparks and colored fragments. */
 void visibomb_spawn_explosion(Moby *actor, int fragments) {

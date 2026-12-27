@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -15,13 +16,13 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "structs/impact.h"
+#include "structs/path.h"
 #include "game/collision.h"
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/camera.h"
-
-extern void part_spawn_scaled_bolts(struct Moby *moby, int multiplier, float height);
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct NotakProjectileDrawVars {
@@ -34,7 +35,7 @@ extern short g_trail_active_timers[] __attribute__((sda));
 extern short g_trail_alpha_timers[] __attribute__((sda));
 extern char g_trail_vertex_buffer[];
 extern void DrawNotakRibbonWithHalo(char *, int, int, float, float, float, int);
-extern void gfx_l06_draw_facing_glow_sprite(char *);
+extern void gfx_draw_facing_glow_sprite_l06(char *);
 
 extern void refresh_moby_spatial_bounds(char *);
 
@@ -51,13 +52,11 @@ extern CameraSystem g_camera_l06;
 
 extern char *cam_find_record(int);
 
-
 extern void moby_set_state(char *, int, int);
 
 extern void DeleteMoby(char *);
 
 extern void SpawnExplosionEffects(void *, void *, int, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-
 
 extern void flying_fragment_update(Moby *);
 
@@ -65,26 +64,22 @@ extern int GetFirstMobyInGroup(char **, int, int, int);
 
 extern int GetNextMobyInGroup(char **, char *, int, int);
 
-
 extern Impact *moby_get_hit(char *, int, int);
 
 extern void part_spawn_debris_mask(char *, int, void *, int, float, float, float, float);
-
 
 extern float g_frame_time_scale_l06 __attribute__((sda));
 
 extern float g_draw_frame_time_ratio_alt __attribute__((sda));
 
-
-extern void part_l01_spawn_ring_of_sparks(char *, int, float, float, float, float);
-
+extern void part_spawn_ring_of_sparks_l01(char *, int, float, float, float, float);
 
 extern double __extendsfdf2(float);
 extern void STUB_printf(char *, ...);
 extern char g_str_spark_burst_debug[];
 extern void SpawnTintedEffects(char *, void *, float, int, int, void *, float, float, unsigned int, float, int);
 /* Throws a burst of sparks out from the object, then removes it. */
-void part_emit_spark_burst_remove(char *moby) {
+void part_emit_spark_burst_remove(Moby *moby) {
     float pos[4], vel[4];
     int count = 13, i;
     if (g_frame_time_scale_l06 < 0.9f && g_draw_frame_time_ratio_alt < 0.9f) count = 40;
@@ -95,9 +90,9 @@ void part_emit_spark_burst_remove(char *moby) {
         vel[0] = pos[0] * 0.0041433605f;
         vel[1] = -PER_SEC(8);
         vel[2] = math_random_float_range(3.0f, 7.0f) * PER_SEC(1);
-        matrix_mul_vec3(pos, pos, moby + 0xC0);
-        FastVecAdd(pos, pos, moby + 0x10);
-        matrix_mul_vec3(vel, vel, moby + 0xC0);
+        matrix_mul_vec3(pos, pos, moby->rot_rows[0]);
+        FastVecAdd(pos, pos, moby->position);
+        matrix_mul_vec3(vel, vel, moby->rot_rows[0]);
         STUB_printf(g_str_spark_burst_debug, __extendsfdf2(pos[0]), __extendsfdf2(pos[1]), __extendsfdf2(pos[2]), __extendsfdf2(vel[0]), __extendsfdf2(vel[1]), __extendsfdf2(vel[2]));
         SpawnTintedEffects(moby, pos, 0.0f, 1, 1, vel, 3.0f, 1.0f, 0x50808040, 5.5f, 0);
         PlayMobySound(0, 0, moby);
@@ -174,7 +169,7 @@ void projectile_draw_trails(Moby *moby)
         alpha_timers++;
         active_timers++;
     }
-    gfx_l06_draw_facing_glow_sprite(moby);
+    gfx_draw_facing_glow_sprite_l06(moby);
 }
 
 /* Emits paired particles with opposite spin and randomized velocities. */
@@ -210,23 +205,11 @@ void part_emit_paired_spin(float *pos, int count) {
     }
 }
 
-
 /* A path of the level: points joined by straight pieces. */
-typedef struct LevelPath {
-    s32 count;
-    s32 pad04[3];
-    /* 0x10 count of them. w is the length of the piece that starts here; until the camera starts it can be a field of
-       view in degrees (0 for none). In a path that is a wall it is not 0 where the wall stands: a floor button sets it
-       to 0 (FloorButtonVars.wall_mark). On Rilgar also: how far a scenery ship leans at the point, -1 in the first one
-       until that is worked out; on the way round of the hoverboard race the number of the branch that starts there, 0
-       for none; and on such a branch 1 where the jump starts and 2 where it lands. Some mobys of Hoven, Gaspar and
-       Pokitaru read other marks from it. */
-    Vec4A points[1];
-} LevelPath;
 
 /* Fills in the length of each segment of a closed path of points. */
 /* rac1-decomp src/overlays/l07_umbris/taxi_platform.c: cache_path_segment_lengths() */
-void path_l06_compute_segment_lengths(LevelPath *path) {
+void path_compute_segment_lengths_l06(LevelPath *path) {
     int i;
     if (path != 0) {
         for (i = 0; i < path->count; i++) {
@@ -277,7 +260,6 @@ void actor_start_size_anim(Moby *moby)
         break;
     }
 }
-
 
 /* Sweeps for a free heading when a sweep is pending, else (or when none is free) faces the
    target. The found block before the sweep is what puts the flag test's fallback on its own
@@ -382,24 +364,24 @@ extern CollisionHit g_collision_hit_l06;
    bounds, tests a hit ahead of it. When the hit is the expected target, reverses the stored
    velocity, gives it a small downward speed, starts the follow-up animation and enters the next
    state. */
-void actor_try_pickup_transition(Moby *moby, float anim_min, char *vars, float anim_max, int state, int anim_id, float hit_speed, float hit_power, float hit_radius,
+void actor_try_pickup_transition(Moby *moby, float anim_min, Moby4070Vars *vars, float anim_max, int state, int anim_id, float hit_speed, float hit_power, float hit_radius,
                        int next_anim, int anim_arg, int next_state, void *target)
 {
     float impulse[4] __attribute__((aligned(16)));
-    char hit_desc[0x30] __attribute__((aligned(16)));
+    HitInfo hit_desc __attribute__((aligned(16)));
     float hit_point[4] __attribute__((aligned(16)));
     float anim_value = moby_get_anim_value(moby);
     char *velocity;
 
     if (moby->state == state && moby->seq == anim_id && anim_min < anim_value && anim_value < anim_max) {
-        velocity = vars + 0xC0;
+        velocity = (char *)vars->drift;
         vec_scale_to_length(impulse, velocity, hit_speed);
         impulse[2] = 1.0f;
-        make_hit_descriptor(hit_desc, moby, 1, impulse, hit_power);
+        make_hit_descriptor(&hit_desc, moby, 1, impulse, hit_power);
         moby_transform_joint_to_world(moby, 0, hit_point);
-        if (coll_process_hit(hit_point, hit_radius, 0x21, moby, hit_desc) != 0 && (void *)g_collision_hit_l06.moby == target) {
+        if (coll_process_hit(hit_point, hit_radius, 0x21, moby, &hit_desc) != 0 && (void *)g_collision_hit_l06.moby == target) {
             FastVecScale(velocity, velocity, -1.0f);
-            *(float *)(vars + 0xC8) = -0.05f;
+            vars->drift[2] = -0.05f;
             if (moby->next_seq != next_anim)
                 anim_start_blended(moby, next_anim, anim_arg, 5);
             moby->state = next_state;
@@ -407,9 +389,7 @@ void actor_try_pickup_transition(Moby *moby, float anim_min, char *vars, float a
     }
 }
 
-
 extern int func_0031EBF8(f32, void *, int, void *);
-
 
 /* Checks whether a short probe from the object hits the given thing; returns 1 if it does. */
 int actor_probe_hits_target(void *moby, void *expected, f32 reach) {
@@ -468,7 +448,7 @@ void burst_on_hit_update(Moby *moby)
         if (g_frame_time_scale_l06 < 0.9f && g_draw_frame_time_ratio_alt < 0.9f)
             count = 0xE;
 
-        part_l01_spawn_ring_of_sparks(moby, count, 0.0f, 3.263f, 1.974f,
+        part_spawn_ring_of_sparks_l01(moby, count, 0.0f, 3.263f, 1.974f,
                           PER_SEC(7));
         PlayMobySound(0, 0, moby);
         DeleteMoby(moby);
@@ -565,7 +545,7 @@ void flying_fragment_update(Moby *moby)
 }
 
 /* Updates an emitter that rests, then spits particles while the hero is near, and bursts when hit. */
-void particle_l06_emitter_update(Moby *moby)
+void particle_emitter_update_l06(Moby *moby)
 {
     ParticleEmitter4075Vars *vars = moby->pvars;
     Impact *hit;
@@ -575,7 +555,7 @@ void particle_l06_emitter_update(Moby *moby)
         return;
     }
     hit = (char *)moby_get_hit(moby, 0x4010000, 0);
-    if (hit && *(short *)((char *)hit->source + 0xAA) != 0xFE5 /* moby class 4069 */) {
+    if (hit && hit->source->oclass != 0xFE5 /* moby class 4069 */) {
         if (moby->state == 1) {
             moby_set_byte_on_group(moby->group, 0);
         }

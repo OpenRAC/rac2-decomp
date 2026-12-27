@@ -12,7 +12,7 @@
 #include "game/hero.h"
 #include "vector_math.h"
 
-extern CheckpointState g_level_l11_checkpoint;
+extern CheckpointState g_level_checkpoint_l11;
 
 /* collectible_spot_update: per-frame update of a Joba moby tied to a save-data nibble.
    On its first frame it may call hero_reset_position_and_direction with a fixed position; within 32 units
@@ -40,7 +40,7 @@ void collectible_spot_update(Moby *moby) {
         if (g_focus_lock_flag) {
             u16 id = (u16)moby->uid;
             int bits;
-            if (g_level_l11_checkpoint.mobys.gone[(short)id] == 0) {
+            if (g_level_checkpoint_l11.mobys.gone[(short)id] == 0) {
                 bits = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400];
                 if ((u16)moby->uid & 1) bits = (bits >> 4) & 7;
                 else bits &= 7;
@@ -75,7 +75,7 @@ void collectible_spot_update(Moby *moby) {
     if (!flag_is_third_pending_set(moby)) {
         u16 id = (u16)moby->uid;
         int bits;
-        if (!g_level_l11_checkpoint.mobys.gone[(short)id]) {
+        if (!g_level_checkpoint_l11.mobys.gone[(short)id]) {
             bits = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400];
             if (!(((u16)moby->uid & 1)
                 ? ((bits >> 4) & 7) != 0

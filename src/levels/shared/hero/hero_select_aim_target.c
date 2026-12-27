@@ -13,7 +13,7 @@ extern char *SelectBestEligibleTarget(float, float, float, float, float *, int, 
  * clearing the target and marking it active), then aims: the angle and offset to the chosen target, else the
  * saved yaw and vector. Finally passes the aim vector to a helper. */
 /* Picks the best thing in front of the hero to aim at and turns the aim toward it. */
-void hero_l00_select_aim_target(float range, float cone_angle, float pitch_limit)
+void hero_select_aim_target_l00(float range, float cone_angle, float pitch_limit)
 {
     char *best_target;
     float yaw;

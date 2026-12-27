@@ -10,10 +10,9 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/moby.h"
-#include "structs/level_floors.h"
 
 extern float g_beam_angle_min __attribute__((sda)), g_beam_angle_max __attribute__((sda));
-extern float g_beam_blend_rate __attribute__((sda)), g_beam_l09_scale_factor __attribute__((sda));
+extern float g_beam_blend_rate __attribute__((sda)), g_beam_scale_factor_l09 __attribute__((sda));
 extern float g_beam_scale_multiplier __attribute__((sda));
 extern int g_beam_alpha_min __attribute__((sda)), g_beam_alpha_max __attribute__((sda));
 extern unsigned char g_beam_alpha_step __attribute__((sda));
@@ -86,7 +85,7 @@ void UpdateBeamLink(Moby *moby)
             moby->anim_speed = 2;
         }
         moby_blend_pos_toward_target((unsigned char *)moby,
-            g_beam_l09_scale_factor * math_square(1.0f - IntToFloat(state->timer) / state->duration_f));
+            g_beam_scale_factor_l09 * math_square(1.0f - IntToFloat(state->timer) / state->duration_f));
         if (fast_dec_word_timer((char *)&state->timer))
             moby_set_state((unsigned char *)moby, 2, -1);
         if (!state->owner || state->owner->state == MOBY_FREE || state->owner->state == MOBY_DELETED)

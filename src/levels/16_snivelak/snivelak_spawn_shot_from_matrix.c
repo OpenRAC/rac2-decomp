@@ -6,11 +6,9 @@
 #include "structs/vector.h"
 #include "game/animation.h"
 #include "game/moby.h"
+#include "game/math.h"
 
 typedef struct { VecQuad row[4]; } SnivelakMatrix;
-extern float math_interpolate_between_limits(s32, s32, float, float);
-extern void vec_store_transformed_entry(void *, s32, void *, float, float);
-extern void math_approach_target_with_braking(void *, float, float, float, float);
 extern u8 *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, float);
 extern Vec4 g_zero_vector_l16 __attribute__((sda));
 extern float g_snivelak_shot_angles __attribute__((sda));

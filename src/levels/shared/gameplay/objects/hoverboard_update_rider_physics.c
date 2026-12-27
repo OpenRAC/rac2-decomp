@@ -35,6 +35,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/vehicles.h"
 #include "pvars/hoverbike_racer.h"
 
 extern CameraSystem g_camera_alt3;
@@ -47,11 +48,7 @@ extern Vec4 g_coll_hit_normal_alt;
 extern Vec4 g_zero_vector_l04 MACRO_ADDR;
 extern void hoverbike_update_route_steering(u8 *, u8 *);
 extern void part_spawn_impact_smoke_and_sparks(Vec4 *, int, int, float, float);
-extern void *part_spawn_sparkle(void *, void *, u32, float);
-extern void bike_compute_target_height(u8 *, u8 *, float, float, float, float, float);
 extern void part_spawn_spark_and_smoke_burst(Vec4 *, Vec4 *, int, u8 *, float);
-extern void mat_aim_with_spring(void *, void *, void *, void *, float, float, float);
-extern void math_step_angle_offset(void *, void *, float, float);
 extern int ResolveVehicleMovementCollisions(u8 *, u8 *, u8 *, u8 *, Vec4 *, Vec4 *, u8 *, int *, int, int *,
                              float, float, float, float, float);
 extern void * SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
@@ -231,7 +228,7 @@ void hoverboard_update_rider_physics(Moby *object, HoverbikeRacerVars *st)
                 burst_velocity.f[2] = PER_SEC(1);
                 FastVecScale(&burst_velocity, &burst_velocity, 0.85f);
                 part_spawn_spark_and_smoke_burst(&hit_point, &burst_velocity, 0, object, st->speed);
-                part_l04_spawn_burst(&hit_point, &burst_velocity, 8, 1);
+                part_spawn_burst_l04(&hit_point, &burst_velocity, 8, 1);
                 if (object->state != 3) {
                     { int h = st->scrape_voice; if (h != -1) { VoicePoolRow *e = VOICE_ROW(h); if ((u8 *)e->voice.moby == object && e->voice.state != VOICE_FREE) snd_stop_voice(h); } st->scrape_voice = -1; }
                     st->scrape_voice = PlayMobySound(4, 4, object);

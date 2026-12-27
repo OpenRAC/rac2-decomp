@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
 
 extern UiState *g_ui[] __attribute__((sda));
-extern void list_menu_set_enabled(char *, int);
-extern void list_menu_set_record_table(char *, char *);
 extern char g_title_options_rows[];
 
 /* Sets up the text of another menu page when the menu data is loaded. */

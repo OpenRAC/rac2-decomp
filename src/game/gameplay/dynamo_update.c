@@ -11,12 +11,14 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 #include "globals/pool_effect_slots.h"
 
 /* The launch record QueueMobyImpact takes. */
 
 /* The launcher's state. */
-typedef struct { char pad0[0x18]; char *target; } State;
+typedef struct { char pad0[0x18]; char *target; } DynamoState;
 
 extern PoolEffectSlots g_pool_effect_slots[3];
 extern UsageStat g_statistics_table[];
@@ -28,11 +30,7 @@ extern u32 g_frame_counter;
 extern u32 g_current_map_index;
 extern u8 g_dynamo_weapon_index __attribute__((nosda));
 
-extern char *FindNearestEligibleTarget(void *);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
-extern void AllocEffectSlot(void *, char *, int);
-extern void UpdateEffectSlots(void *);
-extern void lock_on_draw_sprites(void *);
 
 /* Update of the lock-on launcher: 0 clears the effect slots, 1 aims at the nearest target and
    waits for the fire button, 2 launches at it and starts three effects, 3 and 4 time the
@@ -43,7 +41,7 @@ void dynamo_update(Moby *moby)
     float muzzle_position[4];
     float marker_position[4];
     HitInfo hit;
-    State *state = moby->pvars;
+    DynamoState *state = moby->pvars;
     float distance;
     int i;
 

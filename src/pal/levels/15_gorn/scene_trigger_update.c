@@ -25,8 +25,8 @@ extern void gorn_path_mover_wait_init_pal(void *);
 /* Gorn scene trigger: sets the stage up once, spawns its objects, and finishes the stage when none are left. */
 void scene_trigger_update_pal(void *self) {
     Moby **list;
-    void *spawned;
-    s32 object_count;
+    void *obj;
+    s32 n;
     s32 i;
 
     if (g_mission_initialized_l15 == 0) {
@@ -36,18 +36,18 @@ void scene_trigger_update_pal(void *self) {
         entry_init_all_registered();
         hero_set_state_value_a(0);
         list = level_get_object_list();
-        object_count = level_get_saved_value();
-        for (i = 0; i < object_count; i++) {
+        n = level_get_saved_value();
+        for (i = 0; i < n; i++) {
             if (list[i]->oclass == 0x957) {
                 entry_spawn_list_objects_with_flag_pal(list[i], 1);
                 moby_scatter_group_on_radius(list[i], g_spheres_l15[0][g_level_challenge_state_l15[0]].position, 64.0f);
                 moby_set_group_random_push(list[i], g_spheres_l15[0][g_level_challenge_state_l15[0]].position, 64.0f);
             }
         }
-        spawned = SpawnFreeLevelObjectById_pal(0x1211, 1);
-        if (spawned != 0) {
-            gorn_ships_reset_pal(spawned);
-            gorn_path_mover_wait_init_pal(spawned);
+        obj = SpawnFreeLevelObjectById_pal(0x1211, 1);
+        if (obj != 0) {
+            gorn_ships_reset_pal(obj);
+            gorn_path_mover_wait_init_pal(obj);
         }
         if (g_gate_first_l15 != 0) {
             DeleteMoby(g_gate_first_l15);

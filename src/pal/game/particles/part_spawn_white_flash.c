@@ -24,35 +24,35 @@ extern unsigned char *g_part_tex_white_flash;
 
 /* Spawns a white flash particle at position moving with velocity; growing, or
    shrinking when flag is set; a negative size picks a random one. */
-void part_spawn_white_flash_pal(VecQuad *position, VecQuad *velocity, int flag, float size)
+void part_spawn_white_flash_pal(VecQuad *position, VecQuad *velocity, int red_first, float size)
 {
-    Particle *p = part_alloc(0x19);
-    typeof(p->motion) *m = &p->motion;
+    Particle *particle = part_alloc(0x19);
+    typeof(particle->motion) *m = &particle->motion;
 
-    if (p != 0) {
-        p->position = *position;
-        if (flag == 0) {
-            p->colour = gfx_pack_color_floats(1.0f, 1.0f, 1.0f, 0.6f);
+    if (particle != 0) {
+        particle->position = *position;
+        if (red_first == 0) {
+            particle->colour = gfx_pack_color_floats(1.0f, 1.0f, 1.0f, 0.6f);
             m->scale[0] = 1.0f;
             m->scale[1] = 1.0f;
             m->scale[2] = 1.0f;
         } else {
-            p->colour = gfx_pack_color_floats(1.0f, 1.0f, 1.0f, 0.6f);
+            particle->colour = gfx_pack_color_floats(1.0f, 1.0f, 1.0f, 0.6f);
             m->scale[0] = -1.0f;
             m->scale[1] = -1.0f;
             m->scale[2] = -1.0f;
         }
-        p->unk09 = FloatToInt(4.0f) + 0x40;
-        p->unk03 = 0x48;
-        p->unk01 = 0;
+        particle->unk09 = FloatToInt(4.0f) + 0x40;
+        particle->unk03 = 0x48;
+        particle->unk01 = 0;
         if (size < 0.0f)
-            p->size = math_random_float_range(5000.0f, 30000.0f);
+            particle->size = math_random_float_range(5000.0f, 30000.0f);
         else
-            p->size = size;
-        p->unk08 = 0;
-        p->unk02 = *g_part_tex_white_flash;
+            particle->size = size;
+        particle->unk08 = 0;
+        particle->unk02 = *g_part_tex_white_flash;
         m->alpha = 0.6f;
-        p->life = 0x43;
+        particle->life = 0x43;
         m->velocity = *velocity;
     }
 }

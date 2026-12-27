@@ -23,11 +23,11 @@ int coll_resolve_wall_floor(Moby *moby, MoveController *controller)
     char *dst;
 
     offset.q = zero;
-    offset.f[2] = controller->clearance + *(float *)controller;
+    offset.f[2] = controller->clearance + controller->radius;
     center_offset.q = (VecQuad)offset.q;
     FastVecAdd(&center, moby->position, &center_offset);
     coll_flags = (controller->flags & 2) ? 6 : 4;
-    hit = coll_test_point(&center, coll_flags, moby, *(float *)controller);
+    hit = coll_test_point(&center, coll_flags, moby, controller->radius);
     if (hit != 0) {
         CollisionHit *result = &g_collision_hit;
 

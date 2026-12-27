@@ -22,7 +22,7 @@ void held_platform_move_by_input(Moby *moby)
     float target_velocity[4],b[4],c[4];
     union { float m[12]; struct { float pad[4], d[4]; } v; } scratch;
     SpringHolderVars *vars=moby->pvars;
-    char *held_moby;
+    Moby *held_moby;
     int slot;
     if(moby->state==2) {
         /* b and c first hold the angles for the rotation basis; b is later the velocity change
@@ -48,7 +48,7 @@ void held_platform_move_by_input(Moby *moby)
         matrix_mul_vec3(target_velocity,target_velocity,scratch.m);
         held_moby=vars->contact;
         if(held_moby) {
-            if(*(short *)(held_moby+0xaa)==0xb85 /* moby class 2949 */) FastVecScale(target_velocity,target_velocity,g_held_platform_special_move_scale*(1.0f/60.0f));
+            if(held_moby->oclass==0xb85 /* moby class 2949 */) FastVecScale(target_velocity,target_velocity,g_held_platform_special_move_scale*(1.0f/60.0f));
             else FastVecScale(target_velocity,target_velocity,g_held_platform_other_move_scale*(1.0f/60.0f));
         } else FastVecScale(target_velocity,target_velocity,g_held_platform_move_scale*(1.0f/60.0f));
     } else {
@@ -64,7 +64,7 @@ void held_platform_move_by_input(Moby *moby)
     b[2]=0;
     held_moby=vars->contact;
     if(held_moby) {
-        if(*(short *)(held_moby+0xaa)==0xb85 /* moby class 2949 */) vec_clamp_length(b,g_held_platform_special_clamp_scale*0.00027777778f);
+        if(held_moby->oclass==0xb85 /* moby class 2949 */) vec_clamp_length(b,g_held_platform_special_clamp_scale*0.00027777778f);
         else vec_clamp_length(b,g_held_platform_other_clamp_scale*PER_SEC_SQ(1));
     } else {
         vec_clamp_length(b,g_held_platform_clamp_scale*PER_SEC_SQ(1));

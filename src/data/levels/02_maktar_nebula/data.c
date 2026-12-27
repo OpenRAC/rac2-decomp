@@ -9,15 +9,15 @@ s16 **g_zone_trigger_event_lists[26] DATA_SECTION(D_L02_002A2200) = {
 #include "data_inc/D_L02_002A2200.inc"
 };
 
-char g_str_l02_challenge_debug_a_2[80] DATA_SECTION(D_L02_002A4ED0) = {
+char g_str_challenge_debug_a_2_l02[80] DATA_SECTION(D_L02_002A4ED0) = {
 #include "data_inc/D_L02_002A4ED0.inc"
 };
 
-char g_str_l02_challenge_debug_b_2[80] DATA_SECTION(D_L02_002A4F20) = {
+char g_str_challenge_debug_b_2_l02[80] DATA_SECTION(D_L02_002A4F20) = {
 #include "data_inc/D_L02_002A4F20.inc"
 };
 
-char g_str_l02_challenge_debug_c_2[80] DATA_SECTION(D_L02_002A4F70) = {
+char g_str_challenge_debug_c_2_l02[80] DATA_SECTION(D_L02_002A4F70) = {
 #include "data_inc/D_L02_002A4F70.inc"
 };
 

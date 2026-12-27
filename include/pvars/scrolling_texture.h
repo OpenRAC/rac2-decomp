@@ -5,7 +5,7 @@
 
 /*
  * Class 3071.
- * Its update: scrolling_l14_texture_update.
+ * Its update: scrolling_texture_update_l14.
  */
 typedef struct ScrollingTextureVars {
     /* 0x00 */ f32 offset_u;

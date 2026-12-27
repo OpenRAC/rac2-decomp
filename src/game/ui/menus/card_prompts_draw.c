@@ -14,7 +14,7 @@
  * Behavior:
  *   - Saves RA on stack
  *   - Calls SetupGifPaging(0)
- *   - Calls resident_choice_list_draw()
+ *   - Calls ui_draw_choice_list()
  *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
@@ -31,7 +31,7 @@ void DoGifPaging(void);
  * Disassembly summary:
  * - Saves return address on stack
  * - Calls SetupGifPaging(0) (with zero argument)
- * - Calls resident_helpdesk_screen_draw()
+ * - Calls ui_draw_helpdesk_screen()
  * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
@@ -48,13 +48,13 @@ extern void SetupGifPaging(long arg0);
 /* External functions declared with exact aliases from task.externals */
 extern void SetupGifPaging(long param_1);
 
-extern void resident_popup_draw_alt(void);
+extern void ui_draw_popup(void);
 
 /* Draws a menu page between the start and end of screen drawing. */
 long long card_prompts_draw(void)
 {
     SetupGifPaging(0);
-    resident_popup_draw_alt();
+    ui_draw_popup();
     DoGifPaging();
     return 0;
 }
@@ -64,12 +64,12 @@ int card_prompts_leave(void) {
     return 0;
 }
 
-extern void resident_small_list_menu_draw_rows_alt(void);
+extern void ui_draw_small_list_menu(void);
 
 /* Draws a second kind of menu page between the start and end of screen drawing. */
 int title_page_draw(void) {
     SetupGifPaging(0);
-    resident_small_list_menu_draw_rows_alt();
+    ui_draw_small_list_menu();
     DoGifPaging();
     return 0;
 }
@@ -90,7 +90,7 @@ int title_page_enter(void)
 }
 
 extern MenuSystem g_menu_system;
-extern int resident_list_menu_update_alt(int);
+extern int ui_update_list_menu(int);
 extern int list_menu_get_selected_record(unsigned char *);
 extern void menu_start_action(int);
 
@@ -106,7 +106,7 @@ int title_options_page_update(void)
     if (flags & 0x900)
         result = 1;
     else {
-        resident_list_menu_update_alt(flags);
+        ui_update_list_menu(flags);
         if ((state[0x1C4 / 4] & 0x40) && g_ui[0]) {
             char *entry = (char *)list_menu_get_selected_record(&g_ui[0]->list_menu);
             struct { short unused; unsigned short id; int value; } request;
@@ -118,12 +118,12 @@ int title_options_page_update(void)
     return result;
 }
 
-extern void resident_menu_draw_if_active_alt(void);
+extern void ui_draw_list_menu(void);
 
 /* Draws a third kind of menu page between the start and end of screen drawing. */
 int title_options_page_draw(void) {
     SetupGifPaging(0);
-    resident_menu_draw_if_active_alt();
+    ui_draw_list_menu();
     DoGifPaging();
     return 0;
 }
@@ -142,20 +142,20 @@ int title_options_page_enter(void)
     return 0;
 }
 
-extern int resident_map_screen_update_layout(int);
+extern int ui_update_map_screen(int);
 
 /* Draws a menu page using the current button state. */
 int planets_map_update(void) {
-    resident_map_screen_update_layout(g_pad_state.pressed_unmasked);
+    ui_update_map_screen(g_pad_state.pressed_unmasked);
     return 0;
 }
 
-extern void resident_map_screen_draw(void);
+extern void ui_draw_map_screen(void);
 
 /* Draws a fourth kind of menu page between the start and end of screen drawing. */
 int planets_map_draw(void) {
     SetupGifPaging(0);
-    resident_map_screen_draw();
+    ui_draw_map_screen();
     DoGifPaging();
     return 0;
 }
@@ -178,7 +178,7 @@ extern volatile unsigned char g_mission_active_flag __attribute__((sda));
 extern int g_selected_map_index;
 extern int g_map_overlay_state[];
 extern void menu_set_pause_scale_inverse(float);
-extern int resident_planet_screen_update(int);
+extern int ui_update_planet_screen(int);
 
 /* Reads the buttons on the page-select menu: cancel closes, confirm picks the highlighted page and plays a sound or starts the change. */
 int planet_info_update(void)
@@ -210,18 +210,18 @@ int planet_info_update(void)
             FadeToBlack(4);
         }
     } else {
-        resident_planet_screen_update(flags);
+        ui_update_planet_screen(flags);
     }
 finish:
     return result;
 }
 
-extern void resident_planet_screen_draw(void);
+extern void ui_draw_planet_screen(void);
 
 /* Draws a fifth kind of menu page between the start and end of screen drawing. */
 int planet_info_draw(void) {
     SetupGifPaging(0);
-    resident_planet_screen_draw();
+    ui_draw_planet_screen();
     DoGifPaging();
     return 0;
 }

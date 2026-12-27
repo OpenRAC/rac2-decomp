@@ -26,7 +26,7 @@ void racer_spawn_exhaust_effects_pal(unsigned char *self)
     float velocity[4];
     float point[4], first[4], second[4], third[4];
     HoverbikeRacerVars *vars;
-    unsigned char *parameters;
+    unsigned char *effect_params;
     float strength, scale, fade, spread;
     int i, handle;
 
@@ -46,13 +46,13 @@ void racer_spawn_exhaust_effects_pal(unsigned char *self)
         if (scale > 1.0f) scale = 1.0f;
         else if (scale < 0.5f) scale = 0.5f;
         {
-            Moby *moby = object;
+            Moby *m = object;
 
             for (i = 0; i < 3; i++) {
-                if (i == 1) parameters = g_exhaust_effect_params_b;
-                else parameters = g_exhaust_effect_params_a;
-                matrix_mul_vec3(point, &offsets[i], moby->rot_rows);
-                FastVecAdd(point, point, moby->position);
+                if (i == 1) effect_params = g_exhaust_effect_params_b;
+                else effect_params = g_exhaust_effect_params_a;
+                matrix_mul_vec3(point, &offsets[i], m->rot_rows);
+                FastVecAdd(point, point, m->position);
                 point[3] = 0.0f;
                 qcopy(first, point);
                 qcopy(second, point);
@@ -78,32 +78,32 @@ void racer_spawn_exhaust_effects_pal(unsigned char *self)
                     velocity[0] = -velocity[0];
                     velocity[0] *= scale;
                     velocity[0] *= fade;
-                    part_spawn_object_relative_particle(moby, first, velocity, parameters + 0x30, 1);
+                    part_spawn_object_relative_particle(m, first, velocity, effect_params + 0x30, 1);
                     velocity[0] = (math_random_float_range(1.0f, 2.25f) + strength * 3.0f) * PAL_SPEED(PER_SEC(1));
                     velocity[0] = -velocity[0];
                     velocity[0] *= scale;
                     velocity[0] *= fade;
-                    part_spawn_object_relative_particle(moby, second, velocity, parameters + 0x40, 1);
-                    part_spawn_object_relative_particle(moby, point, velocity, parameters + 0x50, 1);
+                    part_spawn_object_relative_particle(m, second, velocity, effect_params + 0x40, 1);
+                    part_spawn_object_relative_particle(m, point, velocity, effect_params + 0x50, 1);
                 } else {
                     handle = vars->crash_effect;
                     if (handle != -1) {
                         VoicePoolRow *record = VOICE_ROW(handle);
-                        if ((unsigned char *)record->voice.moby == moby && record->voice.state) snd_stop_voice(handle);
+                        if ((unsigned char *)record->voice.moby == m && record->voice.state) snd_stop_voice(handle);
                     }
                     vars->crash_effect = -1;
                     velocity[0] = (math_random_float_range(1.5f, 2.5f) + strength * 1.5f) * PAL_SPEED(PER_SEC(1));
                     velocity[0] = -velocity[0];
                     velocity[0] *= scale;
-                    part_spawn_object_relative_particle(moby, first, velocity, parameters, 1);
+                    part_spawn_object_relative_particle(m, first, velocity, effect_params, 1);
                     velocity[0] = (math_random_float_range(1.5f, 2.5f) + strength * 2.45f) * PAL_SPEED(PER_SEC(1));
                     velocity[0] = -velocity[0];
                     velocity[0] *= scale;
-                    part_spawn_object_relative_particle(moby, second, velocity, parameters + 0x10, 1);
+                    part_spawn_object_relative_particle(m, second, velocity, effect_params + 0x10, 1);
                     velocity[0] = (math_random_float_range(1.5f, 2.5f) + strength * 3.25f) * PAL_SPEED(PER_SEC(1));
                     velocity[0] = -velocity[0];
                     velocity[0] *= scale;
-                    part_spawn_object_relative_particle(moby, third, velocity, parameters + 0x20, 1);
+                    part_spawn_object_relative_particle(m, third, velocity, effect_params + 0x20, 1);
                 }
             }
         }

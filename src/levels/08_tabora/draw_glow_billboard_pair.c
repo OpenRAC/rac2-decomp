@@ -11,7 +11,7 @@ extern f32 g_slot_positions[][16];
 extern CameraSystem g_camera_l08;
 /* sda on the incomplete array keeps its address one unsplit `la` (lui+addiu at the use). */
 extern f32 g_beam_end_positions[][4] __attribute__((sda));
-extern f32 g_beam_l08_corner_table[4][4] __attribute__((sda));
+extern f32 g_beam_corner_table_l08[4][4] __attribute__((sda));
 
 
 /* Draws a glowing sparkle at each end of a beam slot. */
@@ -61,7 +61,7 @@ void DrawGlowBillboardPair(s32 unused, s32 index)
         f32 (*out)[4];
         for (corner = 0; corner < 4; corner++) {
             out = &packet.vertices[corner];
-            p = &g_beam_l08_corner_table[corner];
+            p = &g_beam_corner_table_l08[corner];
             FastVecScale(out, p, size);
             transform_vector(out, out, basis[0]);
             FastVecAdd(out, out, jitter);
@@ -77,7 +77,7 @@ void DrawGlowBillboardPair(s32 unused, s32 index)
         f32 (*out)[4];
         for (corner = 0; corner < 4; corner++) {
             out = &packet.vertices[corner];
-            p = &g_beam_l08_corner_table[corner];
+            p = &g_beam_corner_table_l08[corner];
             FastVecScale(out, p, size * 3.0f);
             transform_vector(out, out, basis[0]);
         }
@@ -101,7 +101,7 @@ void DrawGlowBillboardPair(s32 unused, s32 index)
         f32 (*out)[4];
         for (corner = 0; corner < 4; corner++) {
             out = &packet.vertices[corner];
-            p = &g_beam_l08_corner_table[corner];
+            p = &g_beam_corner_table_l08[corner];
             FastVecScale(out, p, size);
             transform_vector(out, out, basis[0]);
             FastVecAdd(out, out, jitter);
@@ -117,7 +117,7 @@ void DrawGlowBillboardPair(s32 unused, s32 index)
         f32 (*out)[4];
         for (corner = 0; corner < 4; corner++) {
             out = &packet.vertices[corner];
-            p = &g_beam_l08_corner_table[corner];
+            p = &g_beam_corner_table_l08[corner];
             FastVecScale(out, p, size * 3.0f);
             transform_vector(out, out, basis[0]);
         }

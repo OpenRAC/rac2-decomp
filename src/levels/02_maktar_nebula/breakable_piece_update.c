@@ -7,12 +7,11 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/particles.h"
-
+#include "game/camera.h"
 
 /* breakable_piece_update is a unit of its own: retail clears its vector as plain C, with the zero
    materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps
    (config/cflags.txt). */
-
 
 extern int g_hovering_object_count __attribute__((sda));
 extern float g_breakable_piece_speed_min __attribute__((sda));
@@ -20,7 +19,6 @@ extern float D_L02_001B2020_1[8] __attribute__((sda));
 extern float g_breakable_piece_size_min __attribute__((sda));
 extern float D_L02_001B2040_1[4] __attribute__((sda));
 
-extern Moby *cam_moby_create(char *, int, int, int, char *, char *, float *, int, float, float);
 extern void SpawnTintedEffects(char *, char *, float, int, int, char *, float, float, int, float, int);
 extern void part_throw_spark_burst(u8 *, float, float);
 

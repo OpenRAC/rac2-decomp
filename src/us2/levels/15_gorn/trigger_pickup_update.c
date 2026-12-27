@@ -70,16 +70,16 @@ void trigger_pickup_update_us2(Moby *moby)
         missing = 1;
         if (g_trigger_pickup_table[g_current_map_index] != 0 && g_trigger_pickup_table[g_current_map_index][vars->request_list] != 0) {
             for (i = 0; g_trigger_pickup_table[g_current_map_index][vars->request_list][i] != -1; i++) {
-                int e = g_trigger_pickup_table[g_current_map_index][vars->request_list][i];
+                int entry_id = g_trigger_pickup_table[g_current_map_index][vars->request_list][i];
 
                 missing = 0;
                 if (vars->tail.b.repeats == 0) {
-                    int bit = 1 << (e & 0x1F);
-                    if (g_scene_played_bits[(unsigned int)e >> 2] & bit)
+                    int bit = 1 << (entry_id & 0x1F);
+                    if (g_scene_played_bits[(unsigned int)entry_id >> 2] & bit)
                         continue;
                 }
-                if (req_push_queue(&g_request_queue_l15, e) == 0 && i == 0) {
-                    STUB_printf(g_str_pickup_debug, moby->oclass, moby->uid, g_current_map_index, vars->request_list, e);
+                if (req_push_queue(&g_request_queue_l15, entry_id) == 0 && i == 0) {
+                    STUB_printf(g_str_pickup_debug, moby->oclass, moby->uid, g_current_map_index, vars->request_list, entry_id);
                     return;
                 }
                 fail = 0;
@@ -107,8 +107,8 @@ void trigger_pickup_update_us2(Moby *moby)
     case 3:
         if (game_is_either_mode_two() == 0) {
             if (vars->link != -1) {
-                Cuboid *o = &g_cuboids_l15[vars->link];
-                hero_reset_position_and_direction(o->position, o->rotation, 0, 1);
+                Cuboid *link_obj = &g_cuboids_l15[vars->link];
+                hero_reset_position_and_direction(link_obj->position, link_obj->rotation, 0, 1);
             }
             moby_set_state(moby, 4, -1);
         }
@@ -131,8 +131,8 @@ void trigger_pickup_update_us2(Moby *moby)
         }
         if (vars->count != 0 && (vars->tail.word & 0xFFFF0000)) {
             if (vars->link != -1) {
-                Cuboid *o = &g_cuboids_l15[vars->link];
-                level_capture_checkpoint_state(o->position, o->rotation);
+                Cuboid *link_obj = &g_cuboids_l15[vars->link];
+                level_capture_checkpoint_state(link_obj->position, link_obj->rotation);
             } else
                 level_capture_checkpoint_state((moby->position), (moby->rot));
         }
@@ -155,8 +155,8 @@ void trigger_pickup_update_us2(Moby *moby)
         }
         if (vars->count > 0 && (vars->tail.word & 0xFFFF0000)) {
             if (vars->link != -1) {
-                Cuboid *o = &g_cuboids_l15[vars->link];
-                level_capture_checkpoint_state(o->position, o->rotation);
+                Cuboid *link_obj = &g_cuboids_l15[vars->link];
+                level_capture_checkpoint_state(link_obj->position, link_obj->rotation);
             } else
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         }

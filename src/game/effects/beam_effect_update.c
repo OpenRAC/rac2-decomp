@@ -20,14 +20,14 @@ typedef struct {
     f32 f34;
     f32 f38;
     f32 f3C;
-} V_4198;
+} BeamEffectVec;
 extern s32 stub_empty_29(s32);
 extern void draw_joint_aligned_beam_effect(void), beam_spawn_trail_particles(void *);
 /* Adapted from RAC1 update_beam_effect_lifecycle (OpenRAC, GPL-3.0). */
 /* Switches the beam effect on and off depending on what the player is doing. It grows and shrinks while it is on. */
 void beam_effect_update(void *p) {
     Moby *beam_obj = (Moby *)p;
-    V_4198 *v = beam_obj->pvars;
+    BeamEffectVec *v = beam_obj->pvars;
     s32 want_active = 0;
     s32 hero_mode;
 

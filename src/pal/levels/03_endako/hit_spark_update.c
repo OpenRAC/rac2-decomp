@@ -20,7 +20,7 @@ void hit_spark_update_pal(Moby *moby)
 {
     float pos[4], vel[4];
     int i;
-    Moby *flash;
+    Moby *spawned;
     switch (moby->state) {
     case 0:
         moby->flags |= MOBY_IS_TARGET;
@@ -65,19 +65,19 @@ void hit_spark_update_pal(Moby *moby)
     case 3:
         if (flag_set_first_pending(moby)) timer_start_countdown(1, 15);
         if (g_black_fade_l03 >= 1) {
-            flash = CreateMoby(MOBY_CLASS_GOAL_CONTROLLER);
-            if (flash) {
-                qcopy(flash->position, g_camera_l03.pos);
-                flash->update_dist = 255;
+            spawned = CreateMoby(MOBY_CLASS_GOAL_CONTROLLER);
+            if (spawned) {
+                qcopy(spawned->position, g_camera_l03.pos);
+                spawned->update_dist = 255;
             }
             g_notice_owner_l03 = 2;
             g_notice_style_l03 = 12;
             moby_set_state(moby, 1, -1);
         } else {
             unsigned int count = moby->state_time;
-            unsigned int old = count++;
+            unsigned int old_count = count++;
             moby->state_time = count;
-            if (old >= 51) moby_set_state(moby, 1, -1);
+            if (old_count >= 51) moby_set_state(moby, 1, -1);
         }
         break;
     }

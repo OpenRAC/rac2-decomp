@@ -23,6 +23,8 @@
  * SOFTWARE.
  */
 #include "structs/moby.h"
+#include "game/particles.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShotSaveVars {
@@ -30,11 +32,9 @@ typedef struct ShotSaveVars {
     /* 0x2C */ s32 unk_2C;
 } ShotSaveVars;
 
-extern void ref_L00_003ACCF8_00(void *, void *);
-extern void ref_L00_003ACCF8_01(void *, s32);
-extern void ref_L00_003ACCF8_02(void *, s32, f32, s32, s32, f32);
-extern s32 ref_L00_003ACCF8_03 __attribute__((sda));
-extern s8 ref_L00_003ACCF8_04[];
+extern void DrawTaperedBeam(void *, s32, f32, s32, s32, f32);
+extern s32 g_shot_trail_color __attribute__((sda));
+extern s8 g_projectile_offset_points[];
 
 /* Saves the shot's current position and direction into its slot of the trail table. */
 void shot_save_trail_transform(Moby *moby) {
@@ -42,7 +42,7 @@ void shot_save_trail_transform(Moby *moby) {
     ShotSaveVars *vars;
 
     vars = moby->pvars;
-    ref_L00_003ACCF8_00(moby, transform);
-    ref_L00_003ACCF8_01(transform, ref_L00_003ACCF8_03);
-    ref_L00_003ACCF8_02(transform, (vars->unk_2C << 6) + (s32)ref_L00_003ACCF8_04, 0.0f, ref_L00_003ACCF8_03, 4, 0.25f);
+    moby_transform_offset_to_world(moby, transform);
+    part_draw_glow_quad(transform, g_shot_trail_color);
+    DrawTaperedBeam(transform, (vars->unk_2C << 6) + (s32)g_projectile_offset_points, 0.0f, g_shot_trail_color, 4, 0.25f);
 }

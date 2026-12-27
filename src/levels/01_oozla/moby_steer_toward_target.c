@@ -10,7 +10,6 @@
 
 struct family_27f9_object;
 extern float MobySpringTurn(struct family_27f9_object *,float,float *,float,float,float);
-extern float coll_get_ground_height_with_limit(void *,float,float,float,float);
 /* Scalar view of g_hero.motion.pos[2] (its z): retail addresses it on its own. */
 static __inline__ float ScaleAcceleration(float acceleration, float distance)
 {
@@ -21,7 +20,7 @@ static __inline__ float ScaleAcceleration(float acceleration, float distance)
    distance, turning with a damped spring and following the ground height. Speed, acceleration
    and turn values are given per second (turn values in degrees). Returns the collision flags,
    with 8 added inside the deadzone; bits 0-2 mean something was hit. */
-int moby_l01_steer_toward_target(Moby *moby,float turn_acceleration,float turn_damping,float turn_max_speed,float acceleration,float brake,float maxspeed,float altitude,float deadzone)
+int moby_steer_toward_target_l01(Moby *moby,float turn_acceleration,float turn_damping,float turn_max_speed,float acceleration,float brake,float maxspeed,float altitude,float deadzone)
 {
     MutantFireflyVars *pvars=moby->pvars;
     float to_target[4] __attribute__((aligned(16)));

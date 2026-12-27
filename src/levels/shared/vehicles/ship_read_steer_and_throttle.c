@@ -20,8 +20,8 @@ extern unsigned int g_frame_counter MACRO_ADDR;
 extern UsageStat g_progress_statistics[];
 extern s32 g_ship_steer_hold_frames __attribute__((sda));
 extern s32 g_ship_steer_hold_counted __attribute__((sda));
-extern float ref_L00_00424F98_02 __attribute__((sda));
-extern float g_ship_throttle_divisor SDATA(ref_L00_00424F98_03);
+extern float g_cam_rotation_param __attribute__((sda));
+extern float g_ship_throttle_divisor SDATA(D_L00_001B14C4);
 
 /* The vehicle's steering and throttle inputs, with the stunt counter: holding the
    stick centred for a second counts one run and records the best time. */
@@ -44,7 +44,7 @@ void ship_read_steer_and_throttle(char *vehicle, float *steerOut, float *throttl
         if (input->steer != 0.0f)
             *steerOut = input->steer;
     } else {
-        input->steer_out = ref_L00_00424F98_02;
+        input->steer_out = g_cam_rotation_param;
         run_count = g_progress_statistics[8].count;
         if ((unsigned short)run_count < 3) {
             g_ship_steer_hold_frames++;

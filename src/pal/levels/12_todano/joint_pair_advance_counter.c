@@ -13,14 +13,14 @@
 extern void gfx_update_color_fade_pal(void *arg0, void *arg1);
 
 /* Re-arms the measured two-slot primitive after the counter step. */
-void joint_pair_advance_counter_pal(Moby *moby) {
-    SpaceTouristVars *vars = moby->pvars;
+void joint_pair_advance_counter_pal(Moby *object) {
+    SpaceTouristVars *state = object->pvars;
     u16 counter;
 
-    gfx_update_color_fade_pal(moby, (u8 *)vars + 0x50);
-    joint_turn_update(moby, &vars->joint1_turn, 1, 0.0432f, PAL_ACCEL(0.3f));
-    joint_turn_update(moby, &vars->joint0_turn, 0, 0.0432f, PAL_ACCEL(0.3f));
-    counter = moby->state_time;
+    gfx_update_color_fade_pal(object, &state->fade);
+    joint_turn_update(object, &state->joint1_turn, 1, 0.0432f, PAL_ACCEL(0.3f));
+    joint_turn_update(object, &state->joint0_turn, 0, 0.0432f, PAL_ACCEL(0.3f));
+    counter = object->state_time;
     if (counter <= 0xFFFE)
-        moby->state_time = counter + 1;
+        object->state_time = counter + 1;
 }

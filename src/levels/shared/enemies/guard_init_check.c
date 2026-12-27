@@ -33,7 +33,7 @@ typedef struct {
 } Walk;
 
 /* The state getter has identical copies whose placement differs between levels. */
-extern Walk *ref_L13_00409840_00(char *);
+extern Walk *moby_get_vars_state_word_any_2(char *);
 
 extern int weapon_select_aim_target(char *,int,float,float,int,int);
 extern void guard_alt_alert_nearby(u8 *);
@@ -52,7 +52,7 @@ typedef struct SpawnState {
 
 extern void moby_rotate_toward_dir(char *a0, char *a1, char *a2);
 
-extern int ref_L13_0040A480_00(void *);
+extern int moby_get_vars_state_word_any_3(void *);
 
 extern CollisionHit g_collision_hit_l13;
 
@@ -140,7 +140,7 @@ extern int g_current_map_index __attribute__((section(".sdata")));
 /* Walks an object along a path toward its goal point and says when it has arrived. */
 int AdvancePathWaypoint(Moby *obj, char *path)
 {
-    Walk *w = ref_L13_00409840_00(obj);
+    Walk *w = moby_get_vars_state_word_any_2(obj);
 
     if (w == 0)
         return 0;
@@ -311,7 +311,7 @@ void moby_turn_toward_hero(Moby *object)
 {
     char tmp[16];
     FastVecSub(tmp, g_hero.motion.pos, object->position);
-    creature_turn_toward_target(object, (void *)ref_L13_0040A480_00(object), tmp, 0);
+    creature_turn_toward_target(object, (void *)moby_get_vars_state_word_any_3(object), tmp, 0);
 }
 
 /* Counts frames and updates the hit reaction of a guard. */
@@ -543,7 +543,7 @@ void guard_alt_alert_nearby(u8 *object)
 }
 
 /* Creates a flash effect at a position, sized and coloured by the arguments, and shakes the camera if it is close. */
-char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
+char *part_spawn_flash_l13(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
     VecQuad direction[1], up[1], sphere[1], difference[1];
     Moby *object = CreateMoby(MOBY_CLASS_EXPLOSION);

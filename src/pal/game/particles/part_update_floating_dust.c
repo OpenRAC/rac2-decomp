@@ -6,50 +6,72 @@
 #include "game/particles.h"
 
 #include "structs/hero.h"
+#include "structs/particles/floating_dust.h"
+
 extern int g_level_frame_count __attribute__((sda));
 extern CameraSystem g_camera;
 
 /* Floating dust: slows, sways with the camera, is pushed away from the hero when close, and
    fades in and out by its remaining life. */
-void part_update_floating_dust_pal(char *p)
+void part_update_floating_dust_pal(Particle *particle)
 {
-    char *d, *position = p + 16, *hero, *base;
-    float v[4], origin[4];
-    float a, b;
-    d = p + 32;
+    FloatingDust *dust;
+    float *position = particle->position;
+    char *hero_position;
+    Hero *hero;
+    float push[4];
+    float push_origin[4];
+    float amount;
+    float fade_time;
+
+    dust = (FloatingDust *)particle->data;
     vec_transform_or_copy(position, position);
-    FastVecScale(d, d, 0.9f);
-    *(float *)(d + 8) -= *(float *)(d + 0xC);
-    FastVecAdd(position, position, d);
-    hero = &g_hero.motion;
-    if (fast_vec_dist(position, hero) < 1.05f) {
-      base = hero - 128;
-      if (*(float *)(base + 0x170) != 0) {
-        qcopy(origin, hero);
-        FastVecSub(v, position, origin);
-        a = math_random_float_range(0.1f, 2.0f);
-        vec_scale_to_length(v, v, *(float *)(base + 0x170) * 0.2f + a * PAL_SPEED(PER_SEC(1)) * 0.15f);
-        *(unsigned char *)(p + 8) += (int)(*(short *)(d + 0x16) * *(float *)(base + 0x170) * 0.5f);
-        FastVecAdd(position, position, v);
+    FastVecScale(dust->velocity, dust->velocity, 0.9f);
+    dust->velocity[2] -= dust->gravity;
+    FastVecAdd(position, position, dust->velocity);
+
+    hero_position = &g_hero.motion;
+    if (fast_vec_dist(position, hero_position) < 1.05f) {
+        hero = (Hero *)(hero_position - 0x80);
+        if (hero->motion.full_speed != 0) {
+            qcopy(push_origin, hero_position);
+            FastVecSub(push, position, push_origin);
+            amount = math_random_float_range(0.1f, 2.0f);
+            vec_scale_to_length(push, push, hero->motion.full_speed * 0.2f + amount * PAL_SPEED(PER_SEC(1)) * 0.15f);
+            particle->spin += (int)(dust->spin_speed * hero->motion.full_speed * 0.5f);
+            FastVecAdd(position, position, push);
+        }
     }
-    }
+
     if (g_level_frame_count % 10 == 0) {
-        *(float *)(d + 0x1C) = FastAddRotations(*(float *)(d + 0x1C), 1.0f);
-        a = FastSin(*(float *)(d + 0x1C));
-        vec_scale_to_length(v, &g_camera, a * 0.0075f);
-        FastVecAdd(d, d, v);
+        dust->sway_angle = FastAddRotations(dust->sway_angle, 1.0f);
+        amount = FastSin(dust->sway_angle);
+        vec_scale_to_length(push, &g_camera, amount * 0.0075f);
+        FastVecAdd(dust->velocity, dust->velocity, push);
     }
-    if (*(short *)(d + 0x14) >= 160) {
-        if (*(short *)(p + 0xA) < *(short *)(d + 0x14)) {
-            a = IntToFloat(*(short *)(p + 0xA)); b = IntToFloat(*(short *)(d + 0x14));
-            *(int *)(p + 4) = (FloatToInt((a /= b) * 128.0f) << 24) | 0x353535;
-        } else *(int *)(p + 4) = 0x9F353535;
+
+    /* Dust with a long fade is darker and more solid. */
+    if (dust->fade_time >= 160) {
+        if (particle->timer < dust->fade_time) {
+            amount = IntToFloat(particle->timer);
+            fade_time = IntToFloat(dust->fade_time);
+            amount /= fade_time;
+            particle->color = (FloatToInt(amount * 128.0f) << 24) | 0x353535;
+        } else {
+            particle->color = 0x9F353535;
+        }
     } else {
-        if (*(short *)(p + 0xA) < *(short *)(d + 0x14)) {
-            a = IntToFloat(*(short *)(p + 0xA)); b = IntToFloat(*(short *)(d + 0x14));
-            *(int *)(p + 4) = (FloatToInt((a /= b) * 64.0f) << 24) | 0x909090;
-        } else *(int *)(p + 4) = 0x40909090;
+        if (particle->timer < dust->fade_time) {
+            amount = IntToFloat(particle->timer);
+            fade_time = IntToFloat(dust->fade_time);
+            amount /= fade_time;
+            particle->color = (FloatToInt(amount * 64.0f) << 24) | 0x909090;
+        } else {
+            particle->color = 0x40909090;
+        }
     }
-    *(unsigned char *)(p + 8) += *(unsigned char *)(d + 0x16);
-    if (FastDecTimer(p + 10)) part_kill(p);
+    particle->spin += dust->spin_speed;
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
+    }
 }

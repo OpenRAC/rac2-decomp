@@ -1,24 +1,25 @@
 #include "common.h"
+#include "structs/ui_pal.h"
 
-extern int D_L00_001A904C_2 __attribute__((sda));
+extern UiState *D_L00_001A904C_2 __attribute__((sda));
 
 /* Draws the bound module's menu with button prompts (PAL). */
-void level_l00_menu_draw_with_prompts_pal(void)
+void level_menu_draw_with_prompts_l00_pal(void)
 {
-    int value = D_L00_001A904C_2;
+    UiState *ui = D_L00_001A904C_2;
 
-    if (value != 0)
-        popup_draw(value + 0x3CF50);
+    if (ui != 0)
+        popup_draw(&ui->popup);
 }
 
 extern int popup_update_position(int, int);
 
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
-int level_l00_call_module_handler_with_arg_11_pal(int argument)
+int ui_update_popup_l00_pal(int argument)
 {
-    int value = D_L00_001A904C_2;
+    UiState *ui = D_L00_001A904C_2;
 
-    if (value != 0)
-        return popup_update_position(value + 0x3CF50, argument);
+    if (ui != 0)
+        return popup_update_position(&ui->popup, argument);
     return 0;
 }

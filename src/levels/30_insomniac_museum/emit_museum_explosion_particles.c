@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
 typedef struct {
     short life, initialLife, duration, pad;
@@ -13,16 +14,12 @@ typedef struct {
     int sound, flash, count0, count1, count2, count3, count4, count5, color;
 } ExplosionState;
 extern float g_burst_size_scale __attribute__((sda));
-extern float g_burst_l30_speed_scale __attribute__((sda));
+extern float g_burst_speed_scale_l30 __attribute__((sda));
 extern int g_burst_particle_texture __attribute__((sda));
 extern Vec4 g_zero_vector_l30 __attribute__((sda)) NOT_SDA;
 extern unsigned char *g_particle_texture_table_l30[];
 extern unsigned char *g_part_tex_flash_puffs_table_l30[];
 extern struct { char pad[0x140]; float position[4]; } g_camera_l30;
-extern char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
-extern char *part_spawn_trail_2(void *, void *, int, float);
-extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, int, int, float);
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
 /* Spawns all the particles of a museum explosion: flash, sparks, smoke, debris and a shock ring. */
@@ -38,7 +35,7 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         int i;
         Particle *particle;
         burstSize = g_burst_size_scale * state->scale * 210000.0f;
-        burstSpeed = g_burst_l30_speed_scale * state->scale * 210000.0f;
+        burstSpeed = g_burst_speed_scale_l30 * state->scale * 210000.0f;
         particle = part_spawn_gravity_fade(moby->position, &g_zero_vector_l30, g_burst_particle_texture, state->color | 0x7F000000, 0, 100, 0, burstSize, burstSpeed, 0.0f, 0);
         if (particle) particle->texture = g_part_tex_flash_puffs_table_l30[0][0];
         particle = part_spawn_gravity_fade(moby->position, &g_zero_vector_l30, g_burst_particle_texture, state->color, 0, 100, 0, burstSize, burstSpeed, 0.0f, 0);

@@ -17,14 +17,14 @@ void text_show_message_with_sound_pal(s32 moby_addr, s32 unused1, s32 unused2)
 {
     Moby *moby = moby_addr;
     Impact *target = moby_get_hit(moby, -1, 0);
-    char buf[0x10];
+    char offset[0x10];
 
     if (target == 0)
         return;
     snd_play_from_class_bank(math_random_int_below(3) + 0xC, 0, moby, 0xE0B);
     part_spawn_explosion_with_sparks_pal((u8 *)moby, moby->position, -1, 2.0f, 13.0f);
     PlayMobySound(0, 0, moby);
-    vec_scale_to_length(buf, target->push, 0.3f);
-    part_spawn_masked_debris_pal(moby, 3, (f32 *)buf, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+    vec_scale_to_length(offset, target->push, 0.3f);
+    part_spawn_masked_debris_pal(moby, 3, (f32 *)offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
     DeleteMoby(moby);
 }

@@ -7,6 +7,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/particles.h"
 #include "globals/object_table_base.h"
 
 typedef struct { float acceleration, deceleration, speed; } MotionSettings_L13;
@@ -24,9 +25,7 @@ extern unsigned char g_moby_group_flags[];
 extern int g_notice_owner_l13;
 extern ObjectTableBase *g_moby_pool_start_l13;
 extern MotionSettings_L13 g_warp_ring_motion_settings __attribute__((sda));
-extern void warp_ring_show_help(ObjectTableBase *);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
-extern void DrawMobyRadiusRing(void *);
 
 /* Updates the warp ring moby of class 3921: waits for the player to use it, plays the warp effect, then sends the player to the linked ring. */
 void warp_ring_update(ObjectTableBase *object)

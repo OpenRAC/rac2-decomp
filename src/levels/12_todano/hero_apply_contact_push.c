@@ -18,10 +18,10 @@ extern s32 g_current_game_mode_l12 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
-extern s32 hero_l12_set_move_state(s32, s32);
+extern s32 hero_set_move_state_l12(s32, s32);
 
 /* Checks whether the hero is touching something that pushes back and, if asked, shoves the hero away from it. */
-s32 hero_l12_apply_contact_push(s32 apply_response) {
+s32 hero_apply_contact_push_l12(s32 apply_response) {
     VecQuad vec;
     Impact *e;
     Moby *moby;
@@ -83,7 +83,7 @@ s32 hero_l12_apply_contact_push(s32 apply_response) {
     case HERO_AS_RATCHET:
         other = g_hero.damage_source_moby;
         if (other != 0 && (other->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT /* moby class */ || other->oclass == MOBY_CLASS_FLEET_TURRET_SHOT /* moby class */)) {
-            hero_l12_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
+            hero_set_move_state_l12(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
@@ -94,7 +94,7 @@ s32 hero_l12_apply_contact_push(s32 apply_response) {
                 AdjustPlayerHealth(FloatToInt(r->damage));
             }
             if (g_hero.health.hp == 0) {
-                hero_l12_set_move_state(HERO_STATE_HURT, 1);
+                hero_set_move_state_l12(HERO_STATE_HURT, 1);
             }
             g_hero.invulnerable_frames = 0x4D;
             if (g_hero.glow_quads_timer == 0) {
@@ -104,13 +104,13 @@ s32 hero_l12_apply_contact_push(s32 apply_response) {
             return 0;
         }
         if (g_hero.state.control_mode == HERO_MODE_WATER_SURFACE) {
-            hero_l12_set_move_state(HERO_STATE_WATER_SURFACE_HURT, 1);
+            hero_set_move_state_l12(HERO_STATE_WATER_SURFACE_HURT, 1);
         } else if (g_hero.state.control_mode == HERO_MODE_SWIM) {
-            hero_l12_set_move_state(HERO_STATE_SWIM_HURT, 1);
+            hero_set_move_state_l12(HERO_STATE_SWIM_HURT, 1);
         } else if (e->flags & 8) {
-            hero_l12_set_move_state(HERO_STATE_SURFACE_HURT, 1);
+            hero_set_move_state_l12(HERO_STATE_SURFACE_HURT, 1);
         } else {
-            hero_l12_set_move_state(HERO_STATE_HURT, 1);
+            hero_set_move_state_l12(HERO_STATE_HURT, 1);
         }
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&vec);
@@ -122,7 +122,7 @@ s32 hero_l12_apply_contact_push(s32 apply_response) {
         }
         break;
     case HERO_AS_CLANK:
-        hero_l12_set_move_state(HERO_STATE_CLANK_HURT, 1);
+        hero_set_move_state_l12(HERO_STATE_CLANK_HURT, 1);
         hero_flatten_push_vector(&vec, flag, PER_SEC(5), PER_SEC(3));
         break;
     }

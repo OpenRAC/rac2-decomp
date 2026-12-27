@@ -14,7 +14,7 @@ extern int g_level_frame_count_l01 __attribute__((sda));
 extern char g_str_swamp_splash[];
 extern void STUB_printf(char *, int, int);
 extern float level_get_water_height(void);
-extern float g_water_l01_height[] __attribute__((sda));
+extern float g_water_height_l01[] __attribute__((sda));
 
 
 /* Makes a water splash with bubbles and drops where the swamp monster hits the water. It will not repeat for a few frames. */
@@ -54,7 +54,7 @@ void swamp_monster_spawn_splash(Moby *object, int bubbles, int drops, int splash
         velocity[2] = height;
         size = math_random_float_range(0.5f, 0.9f);
         type = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-        part_spawn_ripple(velocity, g_water_l01_height, type, size, 5250.0f);
+        part_spawn_ripple(velocity, g_water_height_l01, type, size, 5250.0f);
       } while (i != 0);
     }
     if (dropCount > 0) {

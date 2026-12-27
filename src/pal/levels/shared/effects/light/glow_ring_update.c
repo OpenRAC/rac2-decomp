@@ -5,17 +5,17 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/text.h"
 
-/* glow_l05_ring_update_pal, the PAL copy of space_pickup_home_and_reward_c: the same C, where template sibling homing_pickup_slot2_update_pal; rename-macro resident_msg_box_init_localized becomes resident_msg_box_init_localized_pal; rename-macro glow_l05_ring_draw becomes glow_l05_ring_draw_pal; rename glow_l05_ring_draw_3_pal becomes glow_l05_ring_draw_pal; rename g_glow_ring_follow_moby becomes D_PAL_001B1510. */
+/* glow_ring_update_l05_pal, the PAL copy of space_pickup_home_and_reward_c: the same C, where template sibling homing_pickup_slot2_update_pal; rename-macro resident_msg_box_init_localized becomes resident_msg_box_init_localized_pal; rename-macro glow_ring_draw_l05 becomes glow_ring_draw_l05_pal; rename glow_ring_draw_3_l05_pal becomes glow_ring_draw_l05_pal; rename g_glow_ring_follow_moby becomes D_PAL_001B1510. */
 extern int g_current_map_index;
-extern void slot_add_value_clamped(int, int);
 extern void resident_msg_box_init_localized_pal(int, int, int);
 extern int g_target_object __attribute__((sda));
-extern void glow_l05_ring_draw_pal(char *);
+extern void glow_ring_draw_l05_pal(char *);
 
 /* Same shape as space_pickup_home_and_reward_a, on its own data slot and with its own tail. */
 /* Pulls an L05 ring towards the target, collects it when it gets within half a unit, and otherwise spins it and draws the glow. */
-void glow_l05_ring_update_pal(Moby *object)
+void glow_ring_update_l05_pal(Moby *object)
 {
     char *state = object->pvars;
     float scale;
@@ -49,5 +49,5 @@ void glow_l05_ring_update_pal(Moby *object)
         }
     }
     object->rot[2] = FastAddRotations(object->rot[2], 0.04f);
-    glow_l05_ring_draw_pal(object);
+    glow_ring_draw_l05_pal(object);
 }

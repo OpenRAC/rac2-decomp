@@ -23,7 +23,7 @@ extern float g_hovering_object_sway_radius __attribute__((sda));
 extern Vec4 g_zero_vector_l02 MACRO_ADDR;
 extern void anim_start_blended_pal(void *,int,int,int);
 extern float clamp_float(float,float,float);
-extern void part_l01_spawn_spark_burst_pal(void *,void *,int,int,int,float,float,float);
+extern void part_spawn_spark_burst_l01_pal(void *,void *,int,int,int,float,float,float);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void part_spawn_masked_debris_pal(char *,int,float *,u8,float,float,float,float);
 extern void part_spawn_scaled_bolts_pal(void *,int,float);
@@ -105,7 +105,7 @@ void hovering_object_update_pal(Moby *object)
         delta.f[2]=PAL_SPEED(PER_SEC(4));
         workspace.tilt.angles.f[2]=-0.5f;
         FastVecAdd(&workspace.tilt.angles,&workspace.tilt.angles,object->position);
-        if(!math_random_int_below(2)) part_l01_spawn_spark_burst_pal(&workspace.tilt.angles,&delta,1,0x40F0F0F0,1,0.008f,0.9f,1.04f);
+        if(!math_random_int_below(2)) part_spawn_spark_burst_l01_pal(&workspace.tilt.angles,&delta,1,0x40F0F0F0,1,0.008f,0.9f,1.04f);
         object->rot[1]=FastAddRotations(object->rot[1],effect->tilt_speed_x);
         object->rot[2]=FastAddRotations(object->rot[2],effect->tilt_speed_y);
         FastVecAdd(object->position,object->position,effect->origin);

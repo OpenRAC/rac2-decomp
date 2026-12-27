@@ -48,16 +48,16 @@ void EmitGrelbinGlowSprites_pal(Moby *moby)
     if (!math_random_int_below(4)) {
         vec_random_direction(velocity, g_group_release_speed_min_a[0] * PAL_SPEED(PER_SEC(1)), g_group_release_speed_max_a[0] * PAL_SPEED(PER_SEC(1)));
         {
-            int glow_alpha = g_group_release_glow_alpha[0];
-            part_spawn_hero_relative(origin, velocity, g_group_release_particle_type_a[0], glow_alpha, math_random_int_below(255), 0,
+            int glowAlpha = g_group_release_glow_alpha[0];
+            part_spawn_hero_relative(origin, velocity, g_group_release_particle_type_a[0], glowAlpha, math_random_int_below(255), 0,
                           g_group_release_particle_scale_a[0]);
         }
         for (i = 2; i >= 0; i--) {
             vec_random_direction(jitter, g_group_release_speed_min_b[0] * PAL_SPEED(PER_SEC(1)), g_group_release_speed_max_b[0] * PAL_SPEED(PER_SEC(1)));
             FastVecAdd(velocity, velocity, jitter);
             {
-                int glow_alpha = g_group_release_glow_alpha[0];
-                part_spawn_hero_relative(origin, velocity, g_group_release_particle_type_b[0], glow_alpha, math_random_int_below(255), 0,
+                int glowAlpha = g_group_release_glow_alpha[0];
+                part_spawn_hero_relative(origin, velocity, g_group_release_particle_type_b[0], glowAlpha, math_random_int_below(255), 0,
                               g_group_release_particle_scale_b[0]);
             }
         }

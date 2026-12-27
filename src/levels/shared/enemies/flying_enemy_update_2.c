@@ -8,21 +8,19 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "structs/flight_motion.h"
+#include "game/particles.h"
 
 /* Level 10 handler: two attack modes, live-target choice and the sound handle.
    Sound entries are 0x70 apart from g_sound_state; the motion block is a struct view. */
 
 extern Moby *g_moby_pool_start_l10 __attribute__((sda));
 extern u8 *g_nearby_mobys_l10[];
-extern char ref_L10_00418D88_00[];
-extern void flying_object_restore_state(u8 *);
-extern void lightning_object_update_state(void *);
-extern void part_l10_spawn_tail_trail_marks(u8 *);
+extern char hrugis_empty_func_any[];
 extern int coll_process_hit(void *, float, int, void *, int);
 
 /* Updates the two attack modes, chooses a live target and maintains its sound. */
 /* Update for moby class 3987, a flying enemy. It attacks, picks a live target and keeps its sound going. */
-void flying_l10_enemy_update(Moby *self) {
+void flying_enemy_update_l10(Moby *self) {
     FlyingEnemy3987Vars *state = self->pvars;
     FlightMotion *motion = moby_get_motion_data(self);
     FlightMotion *otherMotion;
@@ -35,7 +33,7 @@ void flying_l10_enemy_update(Moby *self) {
         if (!state_get_stored_pointer_value()) return;
         flying_object_restore_state(self);
         if (state->is_leaving)
-            level_append_object((int)self, (int)ref_L10_00418D88_00, 0, 0);
+            level_append_object((int)self, (int)hrugis_empty_func_any, 0, 0);
         break;
     case 1:
         self->scale = 0.02f;
@@ -58,7 +56,7 @@ void flying_l10_enemy_update(Moby *self) {
             if (motion->is_on_screen && motion->sees_target) lightning_object_update_state(self);
             if (moby_can_take_next_step(self)) moby_start_movement_state(self);
             fast_dec_word_timer(&state->delay);
-            part_l10_spawn_tail_trail_marks(self);
+            part_spawn_tail_trail_marks_l10(self);
         }
         break;
     case 2:
@@ -89,7 +87,7 @@ void flying_l10_enemy_update(Moby *self) {
         if (motion->sees_target) lightning_object_update_state(self);
         if (moby_can_take_next_step(self)) moby_start_movement_state(self);
         fast_dec_word_timer(&state->delay);
-        part_l10_spawn_tail_trail_marks(self);
+        part_spawn_tail_trail_marks_l10(self);
         break;
     }
     {

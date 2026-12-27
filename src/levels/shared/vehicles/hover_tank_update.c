@@ -5,20 +5,13 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/enemies.h"
+#include "game/particles.h"
 extern int g_hover_tank_disabled __attribute__((sda));
 extern float g_hover_tank_limit_turn_a __attribute__((sda)), g_hover_tank_limit_turn_b __attribute__((sda)), g_hover_tank_limit_turn_c __attribute__((sda)), g_hover_tank_limit_turn_d __attribute__((sda));
 extern float g_hover_tank_limit_move_a __attribute__((sda)), g_hover_tank_limit_move_b __attribute__((sda)), g_hover_tank_limit_move_c __attribute__((sda)), g_hover_tank_limit_move_d __attribute__((sda));
 extern char g_str_hover_tank_debug[];
-extern void enemy_step_animation(void *);
 extern void STUB_printf(void *,int,int);
-extern int path_advance_index_and_move(void *,int);
-extern int path_start_moby_on_entry(void *,int,int);
-extern int path_steer_moby_to_nearest(void *,int);
-extern void moby_destroy_with_explosion(void *);
-extern void moby_ease_turn_angles(void *);
-extern void enemy_face_hero_sway(void *);
-extern void part_spawn_falling(void *);
-extern void enemy_bump_frame_counter(void *);
 /* Per-frame update of this enemy: handles its state changes, starts its animations and keeps its position in sync. */
 void hover_tank_update(Moby *moby)
 {

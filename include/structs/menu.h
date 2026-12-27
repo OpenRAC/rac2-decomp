@@ -226,8 +226,8 @@ typedef struct MenuGrid {
     s32 rows; /* 0x40 */
     s32 cols; /* 0x44 */
     struct MenuGridCell *cells; /* 0x48: rows * cols */
-    MenuScreen *up; /* 0x4C */
-    MenuScreen *down; /* 0x50 */
+    struct MenuGrid *up; /* 0x4C */
+    struct MenuGrid *down; /* 0x50 */
     MenuScreen *left; /* 0x54 */
     MenuScreen *right; /* 0x58 */
 } MenuGrid;
@@ -278,7 +278,7 @@ typedef struct MenuSystem {
     s32 close_request; /* 0x01C: enum MenuClose */
     s32 background; /* 0x020: copy of the screen, drawn behind the menu */
     s32 timer; /* 0x024: counts down while the menu closes */
-    s32 saved_texture_start; /* 0x028: put back on close */
+    struct Moby *saved_texture_start; /* 0x028: put back on close */
     s32 unk_02C;
     s32 equipped_before[4]; /* 0x030: equipped, when the menu opened */
     s32 equipped[4]; /* 0x040: the item in the hand, and on the feet, the head and the back */
@@ -325,7 +325,7 @@ typedef struct MenuSystem {
     f32 fade; /* 0x1C0: how black the screen is, 0 to 1 */
     f32 fade_step; /* 0x1C4 */
     f32 fade_target; /* 0x1C8 */
-    char *preview_parts; /* 0x1CC: the ship on its page: mobys of 0x100 bytes */
+    struct Moby *preview_parts; /* 0x1CC: the ship on its page: mobys of 0x100 bytes */
     s32 preview_part_count; /* 0x1D0 */
     s32 preview_timer; /* 0x1D4 */
     s32 unk_1D8[2];

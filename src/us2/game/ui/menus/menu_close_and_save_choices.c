@@ -11,19 +11,17 @@
 #include "game/save.h"
 #include "structs/pad.h"
 #include "structs/collision.h"
-#include "globals/hud_group_size_entry.h"
+#include "structs/hud.h"
+#include "game/gameplay.h"
 
 /* ---- Particles ---- */
-
 
 #define EQUIP_NOTHING 0x77
 
 extern CollisionHit g_collision_hit;
 extern int g_menu_choice_table[] __attribute__((sda)); /* what the hero had before the menu */
-extern HudGroupSizeEntry *g_hud_group_size_table;
+extern HudFileHeader *g_hud_group_size_table;
 extern Moby *g_vram_frame_base __attribute__((sda));
-extern void Hud_SendResidentBank(int bank, int base, int immediate);
-extern void hud_unlink_bank_group(int bank);
 
 /* Closes the menu after a short wait and saves any changed choices. */
 void menu_close_and_save_choices_us2(void)
@@ -55,12 +53,12 @@ void menu_close_and_save_choices_us2(void)
     }
     g_vram_frame_base = g_menu_system.saved_texture_start;
     /* The menu had used the memory of the HUD's pictures (assumed). */
-    Hud_SendResidentBank(0, g_hud_group_size_table->bank_bases[0], 0);
+    Hud_SendResidentBank(0, g_hud_group_size_table->bank_address[0], 0);
     hud_unlink_bank_group(2);
-    if (g_hud_group_size_table->bank_bases[3]) {
+    if (g_hud_group_size_table->bank_address[3]) {
         hud_unlink_bank_group(3);
     }
-    if (g_hud_group_size_table->bank_bases[4]) {
+    if (g_hud_group_size_table->bank_address[4]) {
         hud_unlink_bank_group(4);
     }
     level_forward_value_b_us2(360);

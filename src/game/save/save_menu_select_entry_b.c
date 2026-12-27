@@ -23,13 +23,13 @@ extern int g_save_menu_flags_word[] __attribute__((sda));
 void save_menu_choose_screen_on_pending_error(void)
 {
     if (g_memcard_state_entry_select.state == 2 && g_memcard_state_entry_select.job < 0) {
-        if (*(int *)((char *)&g_memcard_state_entry_select + 0x16C) != 0) {
+        if ((&g_memcard_state_entry_select)->error != 0) {
             g_save_menu_screen_entry_select = 18;
             g_save_menu_flags = g_save_menu_flags_word[0] | 0x40;
         } else {
             g_memcard_state_entry_select.job = 7;
-            *(int *)((char *)&g_memcard_state_entry_select + 0x148) = 0;
-            *(short *)((char *)&g_memcard_state_entry_select + 0x18) = 0;
+            (&g_memcard_state_entry_select)->chosen_card = 0;
+            (&g_memcard_state_entry_select)->card[0].save_index = 0;
             g_memcard_state_entry_select.job_card = 0;
             g_save_menu_screen_entry_select = 22;
         }

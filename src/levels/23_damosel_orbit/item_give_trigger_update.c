@@ -21,16 +21,16 @@ extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern int g_hero_contact_push_flag;
-extern char g_str_l23_item_give_trigger_debug[];
-extern int g_frame_l23_counter;
-extern char *g_trigger_l23_link_table;
+extern char g_str_item_give_trigger_debug_l23[];
+extern int g_frame_counter_l23;
+extern char *g_trigger_link_table_l23;
 extern char g_give_trigger_request_queue[];
 extern short **g_give_trigger_item_lists[];
 extern char g_str_give_trigger_debug[];
 
 
 /* Updates a trigger that waits for the hero, checks its requirements, then gives out its item, message or event and removes itself. */
-void item_l23_give_trigger_update(Moby *moby)
+void item_give_trigger_update_l23(Moby *moby)
 {
     ItemTriggerVars *vars = moby->pvars;
     int notify, i, missing, fail;
@@ -87,7 +87,7 @@ void item_l23_give_trigger_update(Moby *moby)
            on an 8-byte boundary. */
         do {
             if (missing != 0)
-                STUB_printf(g_str_l23_item_give_trigger_debug, g_current_map_index, vars->request_list);
+                STUB_printf(g_str_item_give_trigger_debug_l23, g_current_map_index, vars->request_list);
         } while (0);
         if (fail != 0) {
             vars->tail.b.has_request = 0;
@@ -96,14 +96,14 @@ void item_l23_give_trigger_update(Moby *moby)
         }
         vars->tail.b.has_request = 1;
         req_launch_queued(g_give_trigger_request_queue);
-        if (g_frame_l23_counter < 5 || (g_current_map_index == LEVEL_NOTAK && vars->request_list == 0))
+        if (g_frame_counter_l23 < 5 || (g_current_map_index == LEVEL_NOTAK && vars->request_list == 0))
             game_set_slowdown_factor();
         moby_set_state(moby, 3, -1);
         break;
     case 3:
         if (game_is_either_mode_two() == 0) {
             if (vars->link != -1) {
-                char *link_record = g_trigger_l23_link_table + (vars->link << 7);
+                char *link_record = g_trigger_link_table_l23 + (vars->link << 7);
                 hero_reset_position_and_direction(link_record + 0x30, link_record + 0x70, 0, 1);
             }
             moby_set_state(moby, 4, -1);
@@ -127,7 +127,7 @@ void item_l23_give_trigger_update(Moby *moby)
         }
         if (vars->count != 0 && (vars->tail.word & 0xFFFF0000)) {
             if (vars->link != -1) {
-                char *link_record = g_trigger_l23_link_table + (vars->link << 7);
+                char *link_record = g_trigger_link_table_l23 + (vars->link << 7);
                 level_capture_checkpoint_state(link_record + 0x30, link_record + 0x70);
             } else
                 level_capture_checkpoint_state((moby->position), (moby->rot));
@@ -151,7 +151,7 @@ void item_l23_give_trigger_update(Moby *moby)
         }
         if (vars->count > 0 && (vars->tail.word & 0xFFFF0000)) {
             if (vars->link != -1) {
-                char *link_record = g_trigger_l23_link_table + (vars->link << 7);
+                char *link_record = g_trigger_link_table_l23 + (vars->link << 7);
                 level_capture_checkpoint_state(link_record + 0x30, link_record + 0x70);
             } else
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);

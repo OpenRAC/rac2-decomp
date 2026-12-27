@@ -12,7 +12,6 @@ typedef struct { Vec4 rotation, position, alternate_rotation, alternate_position
 extern VendorState g_vendor_menu_state_l00;
 extern PreviewPose g_preview_pose_table[];
 extern unsigned char g_language_settings[] __attribute__((sda));
-extern int menu_try_start_toc_entry(int, int);
 
 /* Once the selected preview resource is loaded: binds it to the preview object and sets its pose. */
 void BindVendorPreviewModel(void) {

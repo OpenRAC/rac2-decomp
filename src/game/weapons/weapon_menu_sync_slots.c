@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hud.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -24,7 +25,7 @@
  */
 
 extern s32 g_weapon_menu_slots[];
-extern s32 *g_radial_menu_pages;
+extern HudRingSlot **g_radial_menu_pages;
 
 /* Copies the eight weapon slot ids from the menu entries back into the weapon list. */
 void weapon_menu_sync_slots(void) {
@@ -37,12 +38,12 @@ void weapon_menu_sync_slots(void) {
     offset = 0;
     slot = g_weapon_menu_slots;
     for (i = 0; i < 8; i++) {
-        new_value = *(s32 *)((s8 *)(offset + *g_radial_menu_pages) + 0x18);
+        new_value = ((HudRingSlot *)(offset + (s32)*g_radial_menu_pages))->choice;
         old_value = *slot;
         if (old_value != new_value) {
             *slot = new_value;
         }
-        offset += 0x1C;
+        offset += sizeof(HudRingSlot);
         slot += 1;
     }
 }

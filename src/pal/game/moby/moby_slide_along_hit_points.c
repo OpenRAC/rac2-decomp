@@ -4,45 +4,45 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
-extern void vec_scale_by_direction(Moby *, float *, const float *);
+#include "game/gameplay.h"
 extern void coll_clamp_movement_vector_pal(char *o, float *p, float *v);
 
 void moby_slide_along_hit_points_pal(Moby *o)
 {
-    float a[4] __attribute__((aligned(16)));
-    float c[4] __attribute__((aligned(16)));
-    float h[4] __attribute__((aligned(16)));
-    float i[4] __attribute__((aligned(16)));
+    float contact_local[4] __attribute__((aligned(16)));
+    float contact_before[4] __attribute__((aligned(16)));
+    float contact_after[4] __attribute__((aligned(16)));
+    float drift[4] __attribute__((aligned(16)));
     float b[4] __attribute__((aligned(16)));
-    float d[4] __attribute__((aligned(16)));
-    float e[4] __attribute__((aligned(16)));
-    float f[4] __attribute__((aligned(16)));
-    float g[3][4] __attribute__((aligned(16)));
+    float down_dir[4] __attribute__((aligned(16)));
+    float lever[4] __attribute__((aligned(16)));
+    float torque[4] __attribute__((aligned(16)));
+    float spin_matrix[3][4] __attribute__((aligned(16)));
     unsigned char *m = o->pvars;
-    float *w;
+    float *rotation;
 
     if (m[0x5C] >= 2) {
-        lerp_vector(a, (float *)(*(char **)(m + 0x30) + m[0x59] * 16), (float *)(*(char **)(m + 0x30) + m[0x5A] * 16), 0.5f);
+        lerp_vector(contact_local, (float *)(*(char **)(m + 0x30) + m[0x59] * 16), (float *)(*(char **)(m + 0x30) + m[0x5A] * 16), 0.5f);
         FastVecSub(b, (float *)(*(char **)(m + 0x30) + m[0x59] * 16), (float *)(*(char **)(m + 0x30) + m[0x5A] * 16));
         matrix_mul_vec3(b, b, (float *)o->rot_rows);
-        w = (float *)o->rot_rows;
+        rotation = (float *)o->rot_rows;
     } else {
-        qcopy(a, *(char **)(m + 0x30) + m[0x59] * 16);
-        w = (float *)o->rot_rows;
+        qcopy(contact_local, *(char **)(m + 0x30) + m[0x59] * 16);
+        rotation = (float *)o->rot_rows;
     }
-    matrix_mul_vec3(c, a, w);
-    gravity_get_up_direction((float *)o->position, d, 1);
-    FastVecSub(e, a, (float *)(m + 0x20));
-    matrix_mul_vec3(e, e, w);
-    vec_scale_to_length(e, e, 1.0f);
-    FastVecCross(f, e, d);
-    vec_scale_to_length(f, f, *(float *)(m + 0x4C));
-    coll_clamp_movement_vector_pal(o, (float *)(m + 0x10), f);
+    matrix_mul_vec3(contact_before, contact_local, rotation);
+    gravity_get_up_direction((float *)o->position, down_dir, 1);
+    FastVecSub(lever, contact_local, (float *)(m + 0x20));
+    matrix_mul_vec3(lever, lever, rotation);
+    vec_scale_to_length(lever, lever, 1.0f);
+    FastVecCross(torque, lever, down_dir);
+    vec_scale_to_length(torque, torque, *(float *)(m + 0x4C));
+    coll_clamp_movement_vector_pal(o, (float *)(m + 0x10), torque);
     if (m[0x5C] >= 2)
         vec_scale_by_direction(o, (float *)(m + 0x10), b);
-    quaternion_to_rotation_basis((float *)(m + 0x10), g[0]);
-    multiply_matrix3x3(w, g[0], w);
-    matrix_mul_vec3(h, a, w);
-    FastVecSub(i, h, c);
-    FastVecSub((float *)o->position, (float *)o->position, i);
+    quaternion_to_rotation_basis((float *)(m + 0x10), spin_matrix[0]);
+    multiply_matrix3x3(rotation, spin_matrix[0], rotation);
+    matrix_mul_vec3(contact_after, contact_local, rotation);
+    FastVecSub(drift, contact_after, contact_before);
+    FastVecSub((float *)o->position, (float *)o->position, drift);
 }

@@ -10,13 +10,13 @@ void weapon_sync_anim_to_hero_pal(Moby *target)
 {
     int state;
     Moby *source;
-    int old_state;
+    int oldState;
     if (g_hero.state.current == HERO_STATE_CRANK) {
         source = (unsigned char *)g_hero.moby;
-        old_state = source->next_seq;
+        oldState = source->next_seq;
         state = 0xB;
-        if (old_state == 0x40) state = 0x13;
-        if (old_state == 0x41) state = 0x12;
+        if (oldState == 0x40) state = 0x13;
+        if (oldState == 0x41) state = 0x12;
         if ((unsigned int)(state - 0x12) < 2) {
             unsigned char flag;
             target->seq = state;

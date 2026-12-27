@@ -16,32 +16,32 @@ typedef struct {
     void * particles[8];
 } Controller;
 
-extern int ref_L22_003FBBF0_00 __attribute__((sda));
+extern int g_effect_slot_start_value __attribute__((sda));
 extern float g_effect_anchor_init_length __attribute__((sda));
 extern Moby *g_effect_owner_moby;
 extern u8 g_effect_anchor_table[], g_effect_anchor_axes[];
 
 /* Initialize the particle slots and their direction tables. */
-void part_init_effect_slots_pal(Moby *obj) {
-    Controller * vars = obj->pvars;
+void part_init_effect_slots_pal(Moby *moby) {
+    Controller * vars = moby->pvars;
     int i;
     float angle, pitch;
 
     for (i = 0; i < 4; i++) vars->randomValues[i] = (float)math_random_int_below(255);
     for (i = 0; i < 4; i++)
-        vars->initialValues[i] = PAL_FRAMES(ref_L22_003FBBF0_00);
+        vars->initialValues[i] = PAL_FRAMES(g_effect_slot_start_value);
     for (i = 7; i >= 0; i--) vars->particles[i] = 0;
     if (g_effect_owner_moby == 0) {
-        u8 * axis_x = obj->rot_rows, *axis_y, *axis_z = obj->rot_rows[2];
+        u8 * axis_x = moby->rot_rows, *axis_y, *axis_z = moby->rot_rows[2];
         u8 * anchors, *anchor_axes;
-        euler_rotation_basis(axis_x, obj->rot);
-        g_effect_owner_moby = obj;
-        obj->update_dist = 255;
+        euler_rotation_basis(axis_x, moby->rot);
+        g_effect_owner_moby = moby;
+        moby->update_dist = 255;
         anchors = g_effect_anchor_table;
         vec_scale_to_length(anchors, axis_x, g_effect_anchor_init_length);
         anchor_axes = g_effect_anchor_axes;
         vec_copy(anchor_axes, axis_z);
-        axis_y = obj->rot_rows[1];
+        axis_y = moby->rot_rows[1];
         vec_scale_to_length(anchors + 0x10, axis_y, g_effect_anchor_init_length);
         vec_copy(anchor_axes + 0x10, axis_x);
         vec_scale_to_length(anchors + 0x20, axis_z, g_effect_anchor_init_length);

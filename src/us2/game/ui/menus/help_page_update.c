@@ -5,7 +5,6 @@
 #include "game/ui.h"
 
 extern UiState *g_ui;
-extern int resident_tab_screen_update(int);
 
 /* Menu input handler: on confirm, sends the selected tab entry as a menu action message. */
 int help_page_update_us2(void)
@@ -20,7 +19,7 @@ int help_page_update_us2(void)
     if (flags & 0x900) {
         result = 1;
     } else {
-        resident_tab_screen_update(flags);
+        ui_update_tab_screen(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui != 0) {
             char *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
             message.key = *(unsigned short *)(data + 8);

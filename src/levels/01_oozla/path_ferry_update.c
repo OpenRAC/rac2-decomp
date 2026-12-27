@@ -13,9 +13,8 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "game/animation.h"
 
-extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
-extern void joint_turn_update(void *, void *, int, float, float);
 extern void path_sample_position(void *path, int loop, void *out, void *angles, int flags, float t);
 
 struct RumbleWave;
@@ -44,14 +43,13 @@ extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern LevelPath *g_paths_l01[];
 extern Moby *g_moby_pool_start_l01 __attribute__((sda));
-extern float g_water_l01_height[] __attribute__((sda));
+extern float g_water_height_l01[] __attribute__((sda));
 extern float g_ferry_height_offsets_alt[], g_ferry_height_offsets[];
 extern struct RumbleWave g_ferry_rumble_waves_a;
 extern struct RumbleWave g_ferry_rumble_waves_b;
 extern struct RumbleWave g_ferry_rumble_waves_c;
 extern float level_get_water_height(void);
 extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, int);
-extern void joint_turn_set_cheat_scale(void *, float *, int, int, float);
 extern char *part_spawn_ripple(void *, float, float, void *, int);
 
 /* Real field accesses: the stores to these two fields must not order against the
@@ -213,7 +211,7 @@ void path_ferry_update(Moby *object)
             velocity.f[2] = surface;
             rate = math_random_float_range(2.0f, 3.0f);
             i = math_random_int_below(6);
-            child = part_spawn_ripple(&velocity, rate, 13000.0f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060);
+            child = part_spawn_ripple(&velocity, rate, 13000.0f, g_water_height_l01, ((u32)(i+20)<<24)|0x5060);
             if (child) child[9] = FloatToInt(16.0f)+32;
         }
         if ((float)(outbound->count-1) <= context->lookahead) {
@@ -278,7 +276,7 @@ void path_ferry_update(Moby *object)
                 vec_add_random_offset(target.f, 0.01f);
                 target.f[2] = surface;
                 rate = math_random_float_range(0.02f, 0.1f); i = math_random_int_below(6);
-                part_spawn_ripple(&target, rate, 8000.0f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060);
+                part_spawn_ripple(&target, rate, 8000.0f, g_water_height_l01, ((u32)(i+20)<<24)|0x5060);
             }
         } else {
             if (object->next_seq) anim_start_blended(object, 0, 0, 10);
@@ -292,7 +290,7 @@ void path_ferry_update(Moby *object)
             qcopy(&target, object->position);
             vec_add_random_offset(target.f, 0.5f); target.f[2] = surface;
             rate = math_random_float_range(2.0f, 3.0f); i = math_random_int_below(6);
-            child = part_spawn_ripple(&target, rate, 13000.0f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060);
+            child = part_spawn_ripple(&target, rate, 13000.0f, g_water_height_l01, ((u32)(i+20)<<24)|0x5060);
             if (child) child[9] = FloatToInt(16.0f)+32;
         }
         if (context->child) { cam_end_override(context->child); context->child = 0; }
@@ -320,7 +318,7 @@ void path_ferry_update(Moby *object)
         for (i = 0; i < 3; ++i) joint_turn_update(object, (char *)context+0x90+i*0x80, i, 0.02f, 0.3f);
         if (object->state != 6 && object->state != 0 && !math_random_int_below(49)) {
             rate = math_random_float_range(3.0f, 5.0f); i = math_random_int_below(6);
-            child = part_spawn_ripple(object->position, rate, 13000.0f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060);
+            child = part_spawn_ripple(object->position, rate, 13000.0f, g_water_height_l01, ((u32)(i+20)<<24)|0x5060);
             if (child) child[9] = FloatToInt(16.0f)+32;
         }
         FastVecSub(&direction, object->position, &old_position);

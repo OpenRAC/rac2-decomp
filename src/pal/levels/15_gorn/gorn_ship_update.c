@@ -17,93 +17,93 @@ extern s32 g_gorn_ship_damage_joints[] SDATA(g_gorn_ship_damage_joints);
 extern s32 g_gorn_ship_part_joints[] SDATA(g_gorn_ship_part_joints);
 
 /* Per-frame update of the Gorn enemy ship moby (class 4625): arms it, runs its route, fades it in and out, and drops it when it falls out of the level. (PAL: 50 Hz timings) */
-void gorn_ship_update_pal(Moby *object) {
+void gorn_ship_update_pal(Moby *moby) {
     float point[4] __attribute__((aligned(16)));
-    GornShipVars *state = object->pvars;
+    GornShipVars *vars = moby->pvars;
     float ratio;
-    switch (object->state) {
+    switch (moby->state) {
     case 0:
-        object->update_dist = 0xFF;
+        moby->update_dist = 0xFF;
         if (!state_get_stored_pointer_value()) return;
-        gorn_ship_init_pal((char *)object);
-        if (state->is_leaving)
-            level_append_object(object, gorn_ships_reset_pal, 0, 0);
-        qcopy(state->last_position, object->position);
+        gorn_ship_init_pal((char *)moby);
+        if (vars->is_leaving)
+            level_append_object(moby, gorn_ships_reset_pal, 0, 0);
+        qcopy(vars->last_position, moby->position);
         break;
     case 1:
-        gorn_ship_update_flight_pal(object, 0);
+        gorn_ship_update_flight_pal(moby, 0);
         break;
     case 2:
-        gorn_ship_update_flight_pal(object, 1);
-        if (fast_dec_word_timer(&state->timer_274)) {
-            object->state = 3;
-            state->timer_274 = 150;
+        gorn_ship_update_flight_pal(moby, 1);
+        if (fast_dec_word_timer(&vars->timer_274)) {
+            moby->state = 3;
+            vars->timer_274 = 150;
         }
         break;
     case 3:
-        gorn_ship_update_flight_pal(object, 1);
-        ratio = IntToFloat(state->timer_274) / IntToFloat(150);
-        object->alpha = FloatToInt((1.0f - ratio) * 95.0f) + 32;
-        if (fast_dec_word_timer(&state->timer_274)) {
-            object->collision = object->pclass->collision;
-            object->state = 4;
-            state->timer_274 = 500;
-            object->alpha = 128;
-            object->flags &= 0xFFF7;
+        gorn_ship_update_flight_pal(moby, 1);
+        ratio = IntToFloat(vars->timer_274) / IntToFloat(150);
+        moby->alpha = FloatToInt((1.0f - ratio) * 95.0f) + 32;
+        if (fast_dec_word_timer(&vars->timer_274)) {
+            moby->collision = moby->pclass->collision;
+            moby->state = 4;
+            vars->timer_274 = 500;
+            moby->alpha = 128;
+            moby->flags &= 0xFFF7;
         }
         break;
     case 4:
-        gorn_ship_update_flight_pal(object, 0);
-        if (fast_dec_word_timer(&state->timer_274)) {
-            object->collision = 0;
-            object->state = 5;
-            state->timer_274 = 150;
-            object->flags |= 8;
+        gorn_ship_update_flight_pal(moby, 0);
+        if (fast_dec_word_timer(&vars->timer_274)) {
+            moby->collision = 0;
+            moby->state = 5;
+            vars->timer_274 = 150;
+            moby->flags |= 8;
         }
         break;
     case 5:
-        gorn_ship_update_flight_pal(object, 1);
-        ratio = IntToFloat(state->timer_274) / IntToFloat(150);
-        object->alpha = FloatToInt(ratio * 95.0f) + 32;
-        if (fast_dec_word_timer(&state->timer_274)) {
-            object->collision = object->pclass->collision;
-            object->state = 2;
-            state->timer_274 = 400;
-            object->alpha = 32;
+        gorn_ship_update_flight_pal(moby, 1);
+        ratio = IntToFloat(vars->timer_274) / IntToFloat(150);
+        moby->alpha = FloatToInt(ratio * 95.0f) + 32;
+        if (fast_dec_word_timer(&vars->timer_274)) {
+            moby->collision = moby->pclass->collision;
+            moby->state = 2;
+            vars->timer_274 = 400;
+            moby->alpha = 32;
         }
         break;
     case 6:
-        point[0] = object->position[0] + math_random_float_range(-3.0f, 3.0f);
-        point[1] = object->position[1] + math_random_float_range(-3.0f, 3.0f);
-        point[2] = object->position[2] + math_random_float_range(-3.0f, 3.0f);
-        if (state->has_crashed == 0) {
+        point[0] = moby->position[0] + math_random_float_range(-3.0f, 3.0f);
+        point[1] = moby->position[1] + math_random_float_range(-3.0f, 3.0f);
+        point[2] = moby->position[2] + math_random_float_range(-3.0f, 3.0f);
+        if (vars->has_crashed == 0) {
             moby_spawn_large_explosion_pal(point, 1, 24, 24, 24, 24, 24, 0, 3.0f, 1, 1, 1);
-            state->has_crashed = 1;
+            vars->has_crashed = 1;
         }
-        if (math_random_int_below(12) == 0 && object->position[2] > 350.0f)
+        if (math_random_int_below(12) == 0 && moby->position[2] > 350.0f)
             moby_spawn_large_explosion_pal(point, 0, 4, 4, 4, 4, 4, 0, 1.5f, 0, 0, 0);
-        object->position[2] -= state->fall_speed;
-        state->fall_speed += PAL_ACCEL(PER_SEC_SQ(2));
-        state->angles[1] = FastAddRotations(state->angles[1], 0.0017453296f);
-        euler_rotation_basis(object->rot_rows, state->angles);
-        gorn_ship_spawn_damage_effects(object);
-        if (object->position[0] < 2.0f || object->position[0] > 1021.0f ||
-            object->position[1] < 2.0f || object->position[1] > 1021.0f ||
-            object->position[2] < 2.0f || object->position[2] > 1021.0f)
-            moby_reset_action_state(object);
+        moby->position[2] -= vars->fall_speed;
+        vars->fall_speed += PAL_ACCEL(PER_SEC_SQ(2));
+        vars->angles[1] = FastAddRotations(vars->angles[1], 0.0017453296f);
+        euler_rotation_basis(moby->rot_rows, vars->angles);
+        gorn_ship_spawn_damage_effects(moby);
+        if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
+            moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
+            moby->position[2] < 2.0f || moby->position[2] > 1021.0f)
+            moby_reset_action_state(moby);
         break;
     case 7:
-        FastVecAdd(object->position, state->velocity, object->position);
-        state->velocity[2] -= 0.0044f;
-        state->angles[1] = FastAddRotations(state->angles[1], PAL_SPEED(PER_SEC(DEG(90))));
-        euler_rotation_basis(object->rot_rows, state->angles);
-        if (object->position[0] < 2.0f || object->position[0] > 1021.0f ||
-            object->position[1] < 2.0f || object->position[1] > 1021.0f ||
-            object->position[2] < 2.0f || object->position[2] > 1021.0f) {
-            DeleteMoby(object);
+        FastVecAdd(moby->position, vars->velocity, moby->position);
+        vars->velocity[2] -= 0.0044f;
+        vars->angles[1] = FastAddRotations(vars->angles[1], PAL_SPEED(PER_SEC(DEG(90))));
+        euler_rotation_basis(moby->rot_rows, vars->angles);
+        if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
+            moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
+            moby->position[2] < 2.0f || moby->position[2] > 1021.0f) {
+            DeleteMoby(moby);
             return;
         }
         break;
     }
-    fast_dec_word_timer(&state->fire_delay);
+    fast_dec_word_timer(&vars->fire_delay);
 }

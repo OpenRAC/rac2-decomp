@@ -99,7 +99,7 @@ def main():
         if new in occupied or symbol in by_symbol:
             raise ValueError(f"{symbol}: existing name or collision with {new}")
         current.append(dict(symbol=symbol, name=new, tier="descriptive",
-                            source="config/layout_names.tsv", evidence=evidence, alts=""))
+                            source="config/layout_names.tsv", evidence="", alts=""))
     edits = {}
     paths = dict(units.pairs("file_names.tsv"))
     for path in (names.ROOT / "src/data").rglob("*"):

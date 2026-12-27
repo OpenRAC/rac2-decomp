@@ -21,35 +21,35 @@ typedef struct {
 } EffectState;
 
 /* Spawns an explosion object (CreateMoby) and starts its effect (EmitExplosionParticles). */
-char *SpawnExplosion_pal(Vec4A *position, int flash, int n0, int n1,
-                  int n2, int n3, int n4, int orient, float size, float distance,
+char *SpawnExplosion_pal(Vec4A *position, int shake_camera, int puff_count, int puff_count_2,
+                  int puff_count_3, int spark_count, int trail_count, int orient, float size, float distance,
                   int mode, int extra, int flags, char *owner)
 {
     Vec4A delta, radial, attachment, sphere, direction;
-    Moby *object;
+    Moby *moby;
     EffectState *state;
     float angle;
-    object=CreateMoby(MOBY_CLASS_FOLLOW_TARGET);
-    if (object) {
-        object->update_dist=255;
-        object->state=0;
-        object->draw_dist=255;
-        state=object->pvars;
-        qcopy(object->position,position);
-        object->position[3]=1.0f;
-        FastVecSub(&delta,(Vec4A *)g_camera.pos,object->position);
+    moby=CreateMoby(MOBY_CLASS_FOLLOW_TARGET);
+    if (moby) {
+        moby->update_dist=255;
+        moby->state=0;
+        moby->draw_dist=255;
+        state=moby->pvars;
+        qcopy(moby->position,position);
+        moby->position[3]=1.0f;
+        FastVecSub(&delta,(Vec4A *)g_camera.pos,moby->position);
         vec_scale_to_length(&delta,&delta,1.0f);
-        gravity_get_up_direction(object->position,(char *)&radial,1);
-        qcopy(object->rot_rows,&delta);
-        FastVecCross(object->rot_rows[1],object->rot_rows,&radial);
-        vec_scale_to_length(object->rot_rows[1],object->rot_rows[1],1.0f);
-        FastVecCross(object->rot_rows[2],object->rot_rows[1],object->rot_rows);
-        object->rot_rows[0][3]=object->rot_rows[1][3]=object->rot_rows[2][3]=0.0f;
-        state->values[0]=n0;
-        state->values[1]=n1;
-        state->values[2]=n2;
-        state->values[3]=n3;
-        state->values[4]=n4;
+        gravity_get_up_direction(moby->position,(char *)&radial,1);
+        qcopy(moby->rot_rows,&delta);
+        FastVecCross(moby->rot_rows[1],moby->rot_rows,&radial);
+        vec_scale_to_length(moby->rot_rows[1],moby->rot_rows[1],1.0f);
+        FastVecCross(moby->rot_rows[2],moby->rot_rows[1],moby->rot_rows);
+        moby->rot_rows[0][3]=moby->rot_rows[1][3]=moby->rot_rows[2][3]=0.0f;
+        state->values[0]=puff_count;
+        state->values[1]=puff_count_2;
+        state->values[2]=puff_count_3;
+        state->values[3]=spark_count;
+        state->values[4]=trail_count;
         state->mode=mode;
         state->size=size;
         state->duration=state->time=50;
@@ -60,19 +60,19 @@ char *SpawnExplosion_pal(Vec4A *position, int flash, int n0, int n1,
         state->orient=orient;
         state->owner=owner;
         qzero_nc(&attachment);
-        if (owner) moby_transform_point_by_attachment(object,owner,object->position,(char *)&attachment);
-        qcopy(&sphere,object->position);
+        if (owner) moby_transform_point_by_attachment(moby,owner,moby->position,(char *)&attachment);
+        qcopy(&sphere,moby->position);
         sphere.w=size*3.0f;
         if (fast_bsphere_check(&sphere,128.0f)==1) {
             state->visible=8;
             state->fade=0.125f;
-            if (fast_vec_dist(position,(Vec4A *)g_camera.pos)<48.0f && flash) {
+            if (fast_vec_dist(position,(Vec4A *)g_camera.pos)<48.0f && shake_camera) {
                 g_camera.shake[0].frames_max=0;
                 g_camera.shake[0].frames=33;
                 g_camera.shake[0].amplitude=0.075f;
             }
             if (state->orient) {
-                FastVecSub(&direction,object->position,(Vec4A *)g_camera.pos);
+                FastVecSub(&direction,moby->position,(Vec4A *)g_camera.pos);
                 vec_scale_to_length(&direction,&direction,1.0f);
                 angle=(PI / 2)-FastArcSin(FastVecDot(&direction,(Vec4A *)g_camera.matrix[0]));
                 if (angle<DEG(26)) state->orient=1;
@@ -82,7 +82,7 @@ char *SpawnExplosion_pal(Vec4A *position, int flash, int n0, int n1,
             state->visible=0;
             state->orient=0;
         }
-        EmitExplosionParticles_pal(object,&radial,&attachment,distance);
+        EmitExplosionParticles_pal(moby,&radial,&attachment,distance);
     }
-    return object;
+    return moby;
 }

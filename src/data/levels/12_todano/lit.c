@@ -9,11 +9,11 @@ u8 g_hero_particle_offset_b[16] DATA_SECTION(D_L12_001A7CB0) = {
 #include "data_inc/D_L12_001A7CB0.inc"
 };
 
-f32 g_hero_l12_action_float_a DATA_SECTION(D_L12_001A7CD8) = {
+f32 g_hero_action_float_a_l12 DATA_SECTION(D_L12_001A7CD8) = {
 #include "data_inc/D_L12_001A7CD8.inc"
 };
 
-f32 g_hero_l12_action_float_b DATA_SECTION(D_L12_001A7CDC) = {
+f32 g_hero_action_float_b_l12 DATA_SECTION(D_L12_001A7CDC) = {
 #include "data_inc/D_L12_001A7CDC.inc"
 };
 
@@ -57,7 +57,7 @@ s32 g_shard_model_id DATA_SECTION(D_L12_001AC810) = {
 #include "data_inc/D_L12_001AC810.inc"
 };
 
-u8 g_hero_l12_state_data_bytes[840] DATA_SECTION(D_L12_001ACEE8) = {
+u8 g_hero_state_data_bytes_l12[840] DATA_SECTION(D_L12_001ACEE8) = {
 #include "data_inc/D_L12_001ACEE8.inc"
 };
 
@@ -97,61 +97,61 @@ f32 g_tether_max_side_angle DATA_SECTION(D_L12_001AF218) = {
 #include "data_inc/D_L12_001AF218.inc"
 };
 
-f32 g_tether_l12_max_angle DATA_SECTION(D_L12_001AF21C) = {
+f32 g_tether_max_angle_l12 DATA_SECTION(D_L12_001AF21C) = {
 #include "data_inc/D_L12_001AF21C.inc"
 };
 
-f32 g_tether_l12_wave_spacing DATA_SECTION(D_L12_001AF220) = {
+f32 g_tether_wave_spacing_l12 DATA_SECTION(D_L12_001AF220) = {
 #include "data_inc/D_L12_001AF220.inc"
 };
 
-f32 g_tether_l12_amp_start DATA_SECTION(D_L12_001AF224) = {
+f32 g_tether_amp_start_l12 DATA_SECTION(D_L12_001AF224) = {
 #include "data_inc/D_L12_001AF224.inc"
 };
 
-f32 g_tether_l12_amp_end DATA_SECTION(D_L12_001AF228) = {
+f32 g_tether_amp_end_l12 DATA_SECTION(D_L12_001AF228) = {
 #include "data_inc/D_L12_001AF228.inc"
 };
 
-f32 g_tether_l12_wave_speed DATA_SECTION(D_L12_001AF230) = {
+f32 g_tether_wave_speed_l12 DATA_SECTION(D_L12_001AF230) = {
 #include "data_inc/D_L12_001AF230.inc"
 };
 
-f32 g_tether_l12_swirl_speed DATA_SECTION(D_L12_001AF238) = {
+f32 g_tether_swirl_speed_l12 DATA_SECTION(D_L12_001AF238) = {
 #include "data_inc/D_L12_001AF238.inc"
 };
 
-f32 g_tether_l12_swirl_spacing DATA_SECTION(D_L12_001AF23C) = {
+f32 g_tether_swirl_spacing_l12 DATA_SECTION(D_L12_001AF23C) = {
 #include "data_inc/D_L12_001AF23C.inc"
 };
 
-f32 g_tether_l12_amp_scale DATA_SECTION(D_L12_001AF240) = {
+f32 g_tether_amp_scale_l12 DATA_SECTION(D_L12_001AF240) = {
 #include "data_inc/D_L12_001AF240.inc"
 };
 
-f32 g_tether_l12_radial_scale DATA_SECTION(D_L12_001AF244) = {
+f32 g_tether_radial_scale_l12 DATA_SECTION(D_L12_001AF244) = {
 #include "data_inc/D_L12_001AF244.inc"
 };
 
-f32 g_tether_l12_amp_phase_speed DATA_SECTION(D_L12_001AF24C) = {
+f32 g_tether_amp_phase_speed_l12 DATA_SECTION(D_L12_001AF24C) = {
 #include "data_inc/D_L12_001AF24C.inc"
 };
 
-f32 g_tether_l12_amp_phase_spacing DATA_SECTION(D_L12_001AF250) = {
+f32 g_tether_amp_phase_spacing_l12 DATA_SECTION(D_L12_001AF250) = {
 #include "data_inc/D_L12_001AF250.inc"
 };
 
-f32 g_tether_l12_jitter_min DATA_SECTION(D_L12_001AF264) = 0;
+f32 g_tether_jitter_min_l12 DATA_SECTION(D_L12_001AF264) = 0;
 
-f32 g_tether_l12_jitter_max DATA_SECTION(D_L12_001AF268) = {
+f32 g_tether_jitter_max_l12 DATA_SECTION(D_L12_001AF268) = {
 #include "data_inc/D_L12_001AF268.inc"
 };
 
-f32 g_tether_l12_vec_scale DATA_SECTION(D_L12_001AF2A8) = {
+f32 g_tether_vec_scale_l12 DATA_SECTION(D_L12_001AF2A8) = {
 #include "data_inc/D_L12_001AF2A8.inc"
 };
 
-f32 g_tether_l12_score_weight DATA_SECTION(D_L12_001AF2AC) = {
+f32 g_tether_score_weight_l12 DATA_SECTION(D_L12_001AF2AC) = {
 #include "data_inc/D_L12_001AF2AC.inc"
 };
 
@@ -563,7 +563,7 @@ s32 g_barrier_gs_state_b DATA_SECTION(D_L12_001B1B28) = {
 #include "data_inc/D_L12_001B1B28.inc"
 };
 
-f32 g_barrier_l12_uv_table[4][2] DATA_SECTION(D_L12_001B1B30) = {
+f32 g_barrier_uv_table_l12[4][2] DATA_SECTION(D_L12_001B1B30) = {
 #include "data_inc/D_L12_001B1B30.inc"
 };
 
@@ -721,7 +721,7 @@ s32 g_ring_blast_spark_count DATA_SECTION(D_L12_001B1CA8) = {
 
 s32 g_ring_blast_spark_enabled DATA_SECTION(D_L12_001B1CAC) = 0;
 
-s32 g_ring_l12_texture_id DATA_SECTION(D_L12_001B1CB8) = {
+s32 g_ring_texture_id_l12 DATA_SECTION(D_L12_001B1CB8) = {
 #include "data_inc/D_L12_001B1CB8.inc"
 };
 
@@ -851,7 +851,7 @@ s32 g_quad_packet_value_b DATA_SECTION(D_L12_001B1F38) = {
 #include "data_inc/D_L12_001B1F38.inc"
 };
 
-s32 g_quad_l12_packet_texture_id DATA_SECTION(D_L12_001B1F40) = {
+s32 g_quad_packet_texture_id_l12 DATA_SECTION(D_L12_001B1F40) = {
 #include "data_inc/D_L12_001B1F40.inc"
 };
 

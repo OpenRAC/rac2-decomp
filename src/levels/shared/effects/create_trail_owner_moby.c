@@ -22,7 +22,6 @@ extern VecQuad g_trail_up_vectors MACRO_ADDR, g_trail_forward_vectors MACRO_ADDR
 extern float g_trail_effect_length __attribute__((sda));
 extern float g_electric_ribbon_alpha_scale __attribute__((sda));
 extern char g_effect_trail_histories[];
-extern void fade_set_level(int);
 
 /* State block of the created object; only the fields used here. */
 typedef struct {

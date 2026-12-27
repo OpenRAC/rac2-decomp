@@ -19,7 +19,7 @@ void path_reset_follower_to_point(Moby *moby)
     MobyClass *definition;
     unsigned short flags;
     int path_index;
-    char *path_point;
+    MobyClass *path_point;
     float pos_y, pos_x;
 
     vars = moby->pvars;
@@ -40,10 +40,10 @@ void path_reset_follower_to_point(Moby *moby)
     }
 
     path_index = vars->path_index;
-    path_point = (char *)(path_index * 128 + (int)g_cuboids_l07);
+    path_point = (MobyClass *)(path_index * 128 + (int)g_cuboids_l07);
     pos_x = moby->position[0];
     pos_y = moby->position[1];
-    vars->rotation[2] = fast_arc_tan(*(float *)(path_point + 0x30) - pos_x, *(float *)(path_point + 0x34) - pos_y);
+    vars->rotation[2] = fast_arc_tan(path_point->bsphere[0] - pos_x, path_point->bsphere[1] - pos_y);
     qcopy(vars->offset, moby->position);
     qcopy(vars->anchor, &g_cuboids_l07[vars->path_index].pad_000[0x30]);
 }

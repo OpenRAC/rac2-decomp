@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-extern void part_l18_spawn_random_burst(void *);
+#include "game/particles.h"
 extern float g_fade_angle_start __attribute__((sda)), g_fade_angle_end __attribute__((sda)), g_fade_saved_scale __attribute__((sda));
 extern int g_fade_duration_frames __attribute__((sda));
 extern int g_fade_color_start[] __attribute__((sda)), g_fade_color_end[] __attribute__((sda));
@@ -60,7 +60,7 @@ void two_child_fade_update(DamoselObject *moby) {
             if(ACTIVE(0)) CHILD(0)->command=25;
             s->color[0]=g_fade_color_start_gp; s->color[1]=g_fade_color_start[1];
         } else if(ACTIVE(0)||ACTIVE(4)) moby_set_state(moby,2,-1);
-        part_l18_spawn_random_burst(moby);
+        part_spawn_random_burst_l18(moby);
         break;
     case 2:
         if(flag_set_first_pending(moby)) {
@@ -74,7 +74,7 @@ void two_child_fade_update(DamoselObject *moby) {
         moby->alpha=math_lerp_int_fraction(g_fade_alpha_start,g_fade_alpha_end,progress);
         s->color[0]=math_lerp_int_fraction(g_fade_color_start_gp,g_fade_color_end_gp,progress);
         s->color[1]=math_lerp_int_fraction(g_fade_color_start[1],g_fade_color_end[1],progress);
-        part_l18_spawn_random_burst(moby);
+        part_spawn_random_burst_l18(moby);
         if(moby->timer>g_fade_duration_frames) moby_set_state(moby,3,-1);
         break;
     case 3:
@@ -106,7 +106,7 @@ void two_child_fade_update(DamoselObject *moby) {
         moby->alpha=math_lerp_int_fraction(g_fade_alpha_end,g_fade_alpha_start,progress);
         s->color[0]=math_lerp_int_fraction(g_fade_color_end_gp,g_fade_color_start_gp,progress);
         s->color[1]=math_lerp_int_fraction(g_fade_color_end[1],g_fade_color_start[1],progress);
-        part_l18_spawn_random_burst(moby);
+        part_spawn_random_burst_l18(moby);
         if(moby->timer>g_fade_duration_frames) moby_set_state(moby,1,-1);
         break;
     }

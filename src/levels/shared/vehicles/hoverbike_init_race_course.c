@@ -6,6 +6,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/system.h"
 
 typedef struct {
     int v[9];
@@ -21,7 +22,6 @@ extern char g_race_course_records[];
 extern int g_race_ruler_scroll_offset;
 extern int g_current_race_index __attribute__((sda));
 extern Moby *g_moby_pool_start_l04[] __attribute__((sda));
-extern void InitRaceParticipants(void *);
 
 /* Reset the controller state, snapshot the object's position and matrix,
  * seed the nine-entry value table, then enable or disable the mobys of two

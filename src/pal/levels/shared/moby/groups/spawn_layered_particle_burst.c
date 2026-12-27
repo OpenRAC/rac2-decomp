@@ -75,22 +75,22 @@ void SpawnLayeredParticleBurst_pal(void *owner, void *position)
         }
     }
     {
-        int streak_count;
+        int streakCount;
         float speed = math_random_float_range(8.0f, 12.0f);
         float scale = 0.5f;
         FastVecScale(base, *(Vector *)g_hero.basis, speed * (0.020000001f));
-        for (streak_count = 1; streak_count >= 0; streak_count--) {
+        for (streakCount = 1; streakCount >= 0; streakCount--) {
             float cone = math_random_float_range(DEG_PER_SEC(900), DEG(80));
             float heading = math_random_angle();
             float length = math_random_float_range(7.0f, 10.5f);
-            int first_color, second_color, life;
+            int firstColor, secondColor, life;
             vec_build_spherical_offset(scatter, scale * (0.020000001f) * length, heading, cone);
             FastVecAdd(scatter, scatter, base);
             scatter[2] += 0.060000002f;
-            first_color = gfx_swap_packed_color_channels(0x4F007FFF, 0);
-            second_color = gfx_swap_packed_color_channels(0x1F00007F, 0);
+            firstColor = gfx_swap_packed_color_channels(0x4F007FFF, 0);
+            secondColor = gfx_swap_packed_color_channels(0x1F00007F, 0);
             life = math_random_int_range(50, 100);
-            part_spawn_spark_pal(position, scatter, first_color, second_color, life, 1, -1, -1, 0, scale * 40000.0f);
+            part_spawn_spark_pal(position, scatter, firstColor, secondColor, life, 1, -1, -1, 0, scale * 40000.0f);
         }
     }
 }

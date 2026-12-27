@@ -5,6 +5,7 @@
 #include "structs/ui.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
+#include "game/weapons.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -12,7 +13,7 @@
  * Behavior:
  *   - Saves RA on stack
  *   - Calls SetupGifPaging(0)
- *   - Calls resident_choice_list_draw()
+ *   - Calls ui_draw_choice_list()
  *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
@@ -20,8 +21,6 @@
 extern void SetupGifPaging(long);
 
 unsigned long long gadgets_page_draw(void);
-
-extern void resident_gadget_screen_draw(void);
 
 void SetupGifPaging(long);
 
@@ -33,7 +32,7 @@ void DoGifPaging(void);
  * Disassembly summary:
  * - Saves return address on stack
  * - Calls SetupGifPaging(0) (with zero argument)
- * - Calls resident_helpdesk_screen_draw()
+ * - Calls ui_draw_helpdesk_screen()
  * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
@@ -54,7 +53,7 @@ extern void SetupGifPaging(long param_1);
 unsigned long long gadgets_page_draw(void)
 {
   SetupGifPaging(0);
-  resident_gadget_screen_draw();
+  ui_draw_gadget_screen();
   DoGifPaging();
   return 0;
 }
@@ -69,9 +68,6 @@ int gadgets_page_leave(void) {
     return 0;
 }
 
-extern void weapon_menu_sync_slots(void);
-extern int resident_quick_select_screen_update(int);
-
 /* Handles button input for a menu page: confirm picks the item (or fails if nothing is chosen), back closes the page. */
 int quick_select_page_update(void) {
     int result = 0;
@@ -83,17 +79,15 @@ int quick_select_page_update(void) {
         weapon_menu_sync_slots();
         result = 1;
     } else {
-        resident_quick_select_screen_update(flags);
+        ui_update_quick_select_screen(flags);
     }
     return result;
 }
 
-extern void resident_quick_select_screen_draw_alt(void);
-
 /* Draws one menu page in a second style: sets up the draw state, draws the page contents, and finishes. */
 int quick_select_page_draw(void) {
     SetupGifPaging(0);
-    resident_quick_select_screen_draw_alt();
+    ui_draw_quick_select_screen();
     DoGifPaging();
     return 0;
 }
@@ -102,7 +96,6 @@ extern MenuGrid g_menu_highlight_state;
 extern char *g_menu_highlight_base;
 extern int g_menu_highlight_timer;
 extern UiState *g_ui[] __attribute__((sda));
-extern int resident_item_screen_update(int);
 
 /* The same flag dispatch as quick_select_page_update between two reads of menu_get_setting_value, then, when
    g_ui[0] is set, clears bit 2 of the word at g_menu_highlight_base + 0x10 if the two reads agree,
@@ -124,7 +117,7 @@ int items_page_update(void) {
     } else if (flags & 0x900) {
         result = 1;
     } else {
-        resident_item_screen_update(flags);
+        ui_update_item_screen(flags);
     }
 after_first:
     if (g_ui[0] == 0)
@@ -143,7 +136,6 @@ after_first:
 }
 
 extern UiState *g_ui[] __attribute__((sda));
-extern int item_screen_get_selected_text(void *);
 
 /* Points the object at the menu panel data, if a panel exists. */
 int items_page_text_update(char *object) {

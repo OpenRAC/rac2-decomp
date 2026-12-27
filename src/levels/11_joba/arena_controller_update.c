@@ -13,9 +13,9 @@
  * - The sound-slot blocks read st->sound before the slot test and pass the second slot's
  *   buffer as a pointer plus 0xE0; index-first sums where retail adds the index first.
  * - Case 8's wave end reads the class as (u16) into cls3 right after cls1.
- * - level_l00_call_module_handler_with_arg_9 is called for its effect only and declared void here: its ignored
+ * - ui_show_help_short_l00 is called for its effect only and declared void here: its ignored
  *   $v0 result otherwise takes v0 from the case-9 light/lamp chain in local-alloc.
- *   (Its definition in src/levels/shared/gameplay/level/level_do_nothing_stub.c returns its argument or the
+ *   (Its definition in src/levels/shared/gameplay/level/level_tables_and_ui_calls.c returns its argument or the
  *   helper's value.)
  * - Case 9's start flags are set g_hollow_world_l11 first, then g_spherical_world_l11.
  */
@@ -146,7 +146,7 @@ extern f32 g_arena_hero_reset_direction[4] __attribute__((sda));
 extern f32 g_arena_hero_height_max __attribute__((sda));
 extern f32 g_arena_hero_height_min __attribute__((sda));
 extern s32 g_arena_saved_hero_word __attribute__((sda));
-extern f32 g_l11_laser_speed_range[2];
+extern f32 g_laser_speed_range_l11[2];
 extern f32 g_arena_spawn_delay_range[2];
 extern char g_str_count_line_format[];
 extern f32 g_black_fade_l11;
@@ -165,9 +165,8 @@ extern WeaponRow g_weapon_table_l11[];
 extern int sprintf(char *, const char *, ...);
 /* Defined returning int (level_do_nothing_stub.c), but retail compiled this caller as a void call, as
    the registers after the call show: the original header evidently declared it void. */
-extern void level_l00_call_module_handler_with_arg_9(int, int);
+extern void ui_show_help_short_l00(int, int);
 extern void blast_call_helper_no_args(void);
-extern void moby_try_alloc_enter_state2(void *);
 extern int arena_get_challenge_display_id(unsigned int);
 extern int arena_get_challenge_flag_index(unsigned int);
 extern void arena_end_frame(u8 *);
@@ -186,7 +185,7 @@ extern void arena_set_group_a_active_count(u8 *, s32);
 extern void arena_set_group_b_active_count(u8 *, s32);
 extern void arena_update_fighters_inside(u8 *);
 extern void arena_update_camera_guide(u8 *);
-extern s32 arena_l11_is_wave_complete(u8 *);
+extern s32 arena_is_wave_complete_l11(u8 *);
 extern void arena_start_challenge_result_scene(char *, int);
 extern void arena_release_spawn_groups(u8 *);
 extern void arena_assign_fighters_to_spawns(u8 *);
@@ -518,7 +517,7 @@ void arena_controller_update(u8 *obj) {
             return;
         }
         arena_update_loss_history(obj);
-        if (arena_l11_is_wave_complete(obj) != 0) {
+        if (arena_is_wave_complete_l11(obj) != 0) {
             st->wave++;
             for (reset_idx = 0; reset_idx < 7; reset_idx++) {
                 st->counts[reset_idx] = 0;
@@ -564,7 +563,7 @@ void arena_controller_update(u8 *obj) {
                 }
                 sprintf(message, g_str_count_line_format, GetLocalizedString(0x3269), g_arena_wave_kill_targets_a[st->wave] + kill_sum5 - st->lost,
                               GetLocalizedString(0x2F61));
-                level_l00_call_module_handler_with_arg_9((int)message, -1);
+                ui_show_help_short_l00((int)message, -1);
                 moby_set_state(obj, 11, -1);
                 tracked_moby_set_state(1, -1);
                 global_object_start((char *)1, -1);
@@ -572,7 +571,7 @@ void arena_controller_update(u8 *obj) {
             }
         }
         if (st->cls == 9 && st->frames >= 0x2A31) {
-            level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x3269), -1);
+            ui_show_help_short_l00(GetLocalizedString(0x3269), -1);
             moby_set_state(obj, 11, -1);
             tracked_moby_set_state(1, -1);
             global_object_start((char *)1, -1);
@@ -588,7 +587,7 @@ void arena_controller_update(u8 *obj) {
                 }
                 sprintf(message, g_str_count_line_format, GetLocalizedString(0x3269), g_arena_wave_kill_targets_b[st->wave] + kill_sum8 - st->lost,
                               GetLocalizedString(0x2F61));
-                level_l00_call_module_handler_with_arg_9((int)message, -1);
+                ui_show_help_short_l00((int)message, -1);
                 moby_set_state(obj, 11, -1);
                 tracked_moby_set_state(1, -1);
                 global_object_start((char *)1, -1);
@@ -596,7 +595,7 @@ void arena_controller_update(u8 *obj) {
             }
         }
         if ((st->cls == 3 || st->cls == 11) && g_hero.health.hp < g_player_stats) {
-            level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x326A), -1);
+            ui_show_help_short_l00(GetLocalizedString(0x326A), -1);
             moby_set_state(obj, 11, -1);
             tracked_moby_set_state(1, -1);
             global_object_start((char *)1, -1);
@@ -699,7 +698,7 @@ void arena_controller_update(u8 *obj) {
             arena_queue_voice_line(obj, math_random_int_below(2) + 0x1B);
             for (orb_idx = 0; orb_idx < 4; orb_idx++) {
                 st->phase[orb_idx] = (f32)orb_idx * 0.25f;
-                st->speed[orb_idx] = math_random_float_range(g_l11_laser_speed_range[0], g_l11_laser_speed_range[1]) * PER_SEC(1);
+                st->speed[orb_idx] = math_random_float_range(g_laser_speed_range_l11[0], g_laser_speed_range_l11[1]) * PER_SEC(1);
                 st->delay[orb_idx] = math_random_float_range(g_arena_spawn_delay_range[0], g_arena_spawn_delay_range[1]);
             }
         } else if (OBJ->command == 0) {
@@ -719,10 +718,10 @@ void arena_controller_update(u8 *obj) {
                 g_hero.motion.velocity[1] = 0;
                 if (g_hero.state.current != HERO_STATE_JUMP) {
                     if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP) {
-                        hero_l11_set_move_state(HERO_STATE_JUMP, 1);
+                        hero_set_move_state_l11(HERO_STATE_JUMP, 1);
                     }
                 } else {
-                    hero_l11_set_move_state(HERO_STATE_BOUNCE_JUMP, 1);
+                    hero_set_move_state_l11(HERO_STATE_BOUNCE_JUMP, 1);
                 }
                 if (vec_distance_xy(g_hero.motion.pos, light_rise->pos) < 0.01f) {
                     g_hero.motion.pos[1] += 0.01f;
@@ -798,7 +797,7 @@ void arena_controller_update(u8 *obj) {
                 part_spawn_timed_effect_near_anchor(obj, &TABLE[st->cls]->records[st->wave]);
             }
             part_emit_object_sparks(obj, 0);
-            if (arena_l11_is_wave_complete(obj) != 0) {
+            if (arena_is_wave_complete_l11(obj) != 0) {
                 for (clear_idx2 = 0; clear_idx2 < 8; clear_idx2++) {
                     st->counts[clear_idx2] = 0;
                 }
@@ -844,7 +843,7 @@ void arena_controller_update(u8 *obj) {
                         arena_queue_voice_line(obj, 4);
                     }
                 } else {
-                    hero_l11_set_move_state(HERO_STATE_STAND_STILL, 1);
+                    hero_set_move_state_l11(HERO_STATE_STAND_STILL, 1);
                     OBJ->command = 2;
                     st->mode = 4;
                     OBJ->state_time = 0;
@@ -863,7 +862,7 @@ void arena_controller_update(u8 *obj) {
                     }
                     sprintf(message, g_str_count_line_format, GetLocalizedString(0x3269), g_arena_wave_kill_targets_c[st->wave] + kill_sum12 - st->lost,
                                   GetLocalizedString(0x2F61));
-                    level_l00_call_module_handler_with_arg_9((int)message, -1);
+                    ui_show_help_short_l00((int)message, -1);
                     light_end = &g_tie_matrix_table_l11[*g_instance_groups_l11[st->light] & 0x7FFF];
                     lamp_end = &g_moby_pool_start_l11[st->lamp];
                     light_end->height = 419.766f;
@@ -879,7 +878,7 @@ void arena_controller_update(u8 *obj) {
             if (OBJ->state_time >= 0xB5) {
                 g_hero.magnet_mode = 0;
                 g_hero_speed_param = 5.0f;
-                hero_l11_set_move_state(HERO_STATE_BOUNCE_JUMP, 1);
+                hero_set_move_state_l11(HERO_STATE_BOUNCE_JUMP, 1);
                 OBJ->command = 3;
             }
         } else if (OBJ->command == 3) {

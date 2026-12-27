@@ -7,6 +7,7 @@
 #include "pvars/snd_emitter.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+
 extern int g_snd_emitter_cooldown __attribute__((sda));
 extern void platform_init(void *);
 extern void part_spawn_puff_at_moby(void *);
@@ -16,61 +17,61 @@ extern void moby_push_nearby_sideways(void *);
    work, the shared emitter table at g_sound_state holds the listeners. */
 void snd_emitter_update_pal(char *moby)
 {
-    Moby *moby_ref = moby;
+    Moby *self = moby;
     SndEmitterVars *vars;
-    unsigned char matrix_buf[0x40];
+    unsigned char buf[0x40];
 
-    vars = moby_ref->pvars;
+    vars = self->pvars;
     platform_init(moby);
 
-    switch (moby_ref->state) {
+    switch (self->state) {
     case 2:
         if (vars->is_silent == 0)
             return;
-        moby_set_state(moby_ref, 3, -1);
+        moby_set_state(self, 3, -1);
         vars->cooldown = g_snd_emitter_cooldown;
         break;
     case 1:
-        moby_push_nearby_sideways(moby_ref);
-        if (moby_ref->in_view != 0)
-            part_spawn_puff_at_moby(moby_ref);
+        moby_push_nearby_sideways(self);
+        if (self->in_view != 0)
+            part_spawn_puff_at_moby(self);
         if (vars->is_silent != 0)
             return;
-        moby_set_state(moby_ref, 4, -1);
+        moby_set_state(self, 4, -1);
         vars->cooldown = g_snd_emitter_cooldown;
         break;
     case 3:
-        multiply_matrix3x3(moby_ref->rot_rows, vars->local_rotation, moby_ref->rot_rows);
+        multiply_matrix3x3(self->rot_rows, vars->local_rotation, self->rot_rows);
         if (vars->cooldown == g_snd_emitter_cooldown)
-            PlayMobySound(1, 0, moby_ref);
-        copy_matrix_rotation(matrix_buf, moby_ref->rot_rows);
-        mat_get_euler_angles((float *)matrix_buf, moby_ref->rot);
-        moby_update_attached_transforms(moby_ref, (char *)vars + 0x30);
-        moby_push_nearby_sideways(moby_ref);
+            PlayMobySound(1, 0, self);
+        copy_matrix_rotation(buf, self->rot_rows);
+        mat_get_euler_angles(buf, self->rot);
+        moby_update_attached_transforms(self, (char *)vars + 0x30);
+        moby_push_nearby_sideways(self);
         fast_dec_word_timer(&vars->cooldown);
         if (vars->cooldown == 0)
-            moby_set_state(moby_ref, 1, -1);
-        if (snd_is_voice_playing_for_owner((int)moby_ref, vars->voice_index) != 0)
+            moby_set_state(self, 1, -1);
+        if (snd_is_voice_playing_for_owner((int)self, vars->voice_index) != 0)
             return;
-        vars->voice_index = PlayMobySound(0, 4, moby_ref);
+        vars->voice_index = PlayMobySound(0, 4, self);
         break;
     case 4:
-        multiply_matrix3x3(moby_ref->rot_rows, vars->local_rotation, moby_ref->rot_rows);
-        copy_matrix_rotation(matrix_buf, moby_ref->rot_rows);
-        mat_get_euler_angles((float *)matrix_buf, moby_ref->rot);
-        moby_update_attached_transforms(moby_ref, (char *)vars + 0x30);
-        moby_push_nearby_sideways(moby_ref);
+        multiply_matrix3x3(self->rot_rows, vars->local_rotation, self->rot_rows);
+        copy_matrix_rotation(buf, self->rot_rows);
+        mat_get_euler_angles(buf, self->rot);
+        moby_update_attached_transforms(self, (char *)vars + 0x30);
+        moby_push_nearby_sideways(self);
         fast_dec_word_timer(&vars->cooldown);
         if (vars->cooldown != 0)
             return;
         if (vars->voice_index != -1) {
-            VoicePoolRow *voice = VOICE_ROW(vars->voice_index);
+            VoicePoolRow *emitter = VOICE_ROW(vars->voice_index);
 
-            if ((int)voice->voice.moby == (int)moby_ref && voice->voice.state != VOICE_FREE)
+            if ((int)emitter->voice.moby == (int)self && emitter->voice.state != VOICE_FREE)
                 snd_stop_voice(vars->voice_index);
         }
         vars->voice_index = -1;
-        moby_set_state(moby_ref, 2, -1);
+        moby_set_state(self, 2, -1);
         break;
     }
 }

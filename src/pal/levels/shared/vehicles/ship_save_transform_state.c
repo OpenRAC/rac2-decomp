@@ -5,7 +5,7 @@
 
 #include "structs/vector.h"
 extern CameraSystem g_camera_l05;
-extern PathEntryEntryData *g_camera_defs_l05 MACRO_ADDR;
+extern CameraDef *g_camera_defs_l05 MACRO_ADDR;
 extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 extern VecQuad g_ship_saved_position MACRO_ADDR;
 extern VecQuad g_ship_saved_matrix_row0 MACRO_ADDR;
@@ -26,8 +26,8 @@ void ship_save_transform_state_pal(void)
     g_ship_saved_matrix_row1 = *(VecQuad *)(state + 0x10);
     g_ship_saved_matrix_row2 = *(VecQuad *)(state + 0x20);
     {
-        char *sub = g_camera_defs_l05[*(short *)(state + 0x84)].entry;
-        char *dst = g_moby_pool_start_l05[*(int *)(sub + 0x20)].position;
+        ShipCameraInfo *sub = g_camera_defs_l05[*(short *)(state + 0x84)].info;
+        char *dst = g_moby_pool_start_l05[sub->ship_moby].position;
 
         vec_copy(dst, state + 0x30);
     }

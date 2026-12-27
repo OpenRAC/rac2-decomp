@@ -24,10 +24,7 @@ extern int g_current_map_index[] MACRO_ADDR;
 extern int g_current_game_mode_l03[] MACRO_ADDR;
 extern RequestQueue g_request_queue_l03;
 extern CameraSystem g_camera_l03;
-extern void level_set_bit_in_flag_table(int,int);
 extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, int);
-extern void moby_start_drop(u8 *,int);
-extern int moby_is_at_stored_height(u8 *);
 /* Runs the Slim Cognito button that opens a door: it watches the player, plays the camera when pressed, and opens the linked door. */
 void slim_cognito_button_update(Moby *moby) {
  float vec[4], angle, delta, interpolated[4];

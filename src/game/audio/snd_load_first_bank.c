@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/disc_table.h"
+#include "game/gameplay.h"
 
 extern DiscTable g_disc_table;
-extern void load_store_callback_result(int, long);
 extern void snd_BankLoadByLoc_CB(void *, int, void (*)(int, long), unsigned long);
 
 /* Starts loading the first sound bank and stores the result in its status slot when done. */

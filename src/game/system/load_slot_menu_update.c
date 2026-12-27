@@ -8,6 +8,7 @@
 #include "game/gameplay.h"
 #include "game/save.h"
 #include "structs/pad.h"
+#include "game/particles.h"
 
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; } SaveMenu;
 
@@ -27,7 +28,6 @@ extern int g_load_slot_menu_state[];
 extern char g_save_packet_scratch[];
 extern char g_page_title_load[];
 extern char g_page_load[];
-extern void menu_init_block_fields(void);
 
 /* Handles the load-game slot menu: moves the cursor over the four slots and starts loading the chosen one. */
 int load_slot_menu_update(SaveMenu *menu)

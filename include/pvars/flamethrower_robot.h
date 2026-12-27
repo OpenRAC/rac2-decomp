@@ -3,9 +3,11 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3131 (MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER).
- * Its update: flamethrower_l02_robot_update.
+ * Its update: flamethrower_robot_update_l02.
  */
 typedef struct FlamethrowerRobotVars {
     /* 0x000 */ MobyBlocks blocks;
@@ -22,7 +24,7 @@ typedef struct FlamethrowerRobotVars {
     /* 0x2BC */ u8 pad_2BC[0x4];
     /* 0x2C0 */ f32 flame_goal[4];
     /* 0x2D0 */ s32 group;
-    /* 0x2D4 */ void *target;
+    /* 0x2D4 */ struct Moby *target;
     /* 0x2D8 */ f32 turn_direction;
     /* 0x2DC */ u32 aim_target;
     /* 0x2E0 */ s16 sees_target;

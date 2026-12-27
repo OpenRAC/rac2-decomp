@@ -37,7 +37,6 @@ extern void path_puzzle_init_pal(void *);
 extern void UpdateChoicePath(void *);
 extern void path_puzzle_animate_turn_pal(void *);
 extern void path_puzzle_update_glow_color_pal(void *);
-extern int path_puzzle_select_node_from_stick(void *);
 extern int subtitle_request_voice_line_pal(int, int);
 
 typedef struct {
@@ -53,10 +52,10 @@ typedef struct {
 
 void infiltrator_ball_update_pal(Moby *moby)
 {
-    GrelbinState *puzzle;
+    GrelbinState *vars;
     int i, sound, kind;
 
-    puzzle = moby->pvars;
+    vars = moby->pvars;
     if (g_current_game_mode_l19[0] != GAME_MODE_PUZZLE) {
         if (moby->state)
             moby_set_state(moby, 0, -1);
@@ -81,12 +80,12 @@ void infiltrator_ball_update_pal(Moby *moby)
         moby_set_state(moby, 3, -1);
         break;
     case 2:
-        if (!puzzle->field68) {
+        if (!vars->field68) {
             moby_set_state(moby, 4, -1);
             break;
         }
         if (path_puzzle_select_node_from_stick(moby)) {
-            puzzle->field6a = 1;
+            vars->field6a = 1;
             UpdateChoicePath(moby);
             PlayMobySound(4, 0, moby);
             moby_set_state(moby, 3, -1);
@@ -94,14 +93,14 @@ void infiltrator_ball_update_pal(Moby *moby)
         break;
     case 3:
         path_puzzle_animate_turn_pal(moby);
-        if (puzzle->field56) {
-            if (puzzle->field66 != -1) {
-                puzzle->field52 = (unsigned short)puzzle->field66;
-                puzzle->field66 = -1;
+        if (vars->field56) {
+            if (vars->field66 != -1) {
+                vars->field52 = (unsigned short)vars->field66;
+                vars->field66 = -1;
             } else {
                 path_puzzle_choose_next_node(moby);
             }
-            kind = puzzle->kind;
+            kind = vars->kind;
             kind ^= 255;
             if (kind == 0) {
                 PlayMobySound(0, 0, moby);
@@ -109,16 +108,16 @@ void infiltrator_ball_update_pal(Moby *moby)
                 sound = PlayMobySound(1, 0, moby);
                 if (sound != -1)
                     snd_set_voice_pitch_bend(sound, FloatToInt(
-                        IntToFloat(puzzle->field5e) / IntToFloat(g_path_puzzle_step_count_l19)
+                        IntToFloat(vars->field5e) / IntToFloat(g_path_puzzle_step_count_l19)
                         * 1024.0f) + 1024);
             }
-            if (puzzle->field5e > puzzle->field60) {
-                puzzle->field60 = (unsigned short)puzzle->field5e;
-                puzzle->field68 = (unsigned short)puzzle->field68 + PAL_FRAMES(g_path_puzzle_limit_l19);
-                if (puzzle->field68 > PAL_FRAMES(g_path_puzzle_timer_max_l19))
-                    puzzle->field68 = PAL_FRAMES(g_path_puzzle_timer_max_l19);
+            if (vars->field5e > vars->field60) {
+                vars->field60 = (unsigned short)vars->field5e;
+                vars->field68 = (unsigned short)vars->field68 + PAL_FRAMES(g_path_puzzle_limit_l19);
+                if (vars->field68 > PAL_FRAMES(g_path_puzzle_timer_max_l19))
+                    vars->field68 = PAL_FRAMES(g_path_puzzle_timer_max_l19);
             }
-            if (puzzle->field5e == g_path_puzzle_step_count_l19) {
+            if (vars->field5e == g_path_puzzle_step_count_l19) {
                 PlayMobySound(5, 0, moby);
                 moby_set_state(moby, 5, -1);
             } else {
@@ -127,15 +126,15 @@ void infiltrator_ball_update_pal(Moby *moby)
         }
         break;
     case 4:
-        if (puzzle->field56) {
-            if (puzzle->field5c != puzzle->field50) {
-                puzzle->field52 = (unsigned short)puzzle->field5c;
+        if (vars->field56) {
+            if (vars->field5c != vars->field50) {
+                vars->field52 = (unsigned short)vars->field5c;
                 UpdateChoicePath(moby);
                 PlayMobySound(2, 0, moby);
             } else {
-                puzzle->field68 = PAL_FRAMES(g_path_puzzle_duration_l19);
-                puzzle->field6a = 0;
-                puzzle->field60 = 0;
+                vars->field68 = PAL_FRAMES(g_path_puzzle_duration_l19);
+                vars->field6a = 0;
+                vars->field60 = 0;
                 moby_set_state(moby, 2, -1);
             }
         } else {
@@ -161,23 +160,23 @@ void infiltrator_ball_update_pal(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    if (moby->state != 5 && puzzle->field6a)
-        FastDecTimer(&puzzle->field68);
-    if (puzzle->field6a && puzzle->field68) {
-        VoicePoolRow *s = VOICE_ROW(puzzle->sound);
-        if ((char *)s->voice.moby != moby || !s->voice.state)
-            puzzle->sound = PlayMobySound(3, 4, moby);
+    if (moby->state != 5 && vars->field6a)
+        FastDecTimer(&vars->field68);
+    if (vars->field6a && vars->field68) {
+        VoicePoolRow *sound_slot = VOICE_ROW(vars->sound);
+        if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state)
+            vars->sound = PlayMobySound(3, 4, moby);
     } else {
-        if (puzzle->sound != -1) {
-            VoicePoolRow *s = VOICE_ROW(puzzle->sound);
-            if ((char *)s->voice.moby == moby && s->voice.state)
-                snd_stop_voice(puzzle->sound);
+        if (vars->sound != -1) {
+            VoicePoolRow *sound_slot = VOICE_ROW(vars->sound);
+            if ((char *)sound_slot->voice.moby == moby && sound_slot->voice.state)
+                snd_stop_voice(vars->sound);
         }
-        puzzle->sound = -1;
+        vars->sound = -1;
     }
     path_puzzle_update_glow_color_pal(moby);
-    puzzle->field58 -= g_ball_decay_rate * 0.020000001f;
-    if (puzzle->field58 < -1.0f)
-        puzzle->field58 += 1.0f;
+    vars->field58 -= g_ball_decay_rate * 0.020000001f;
+    if (vars->field58 < -1.0f)
+        vars->field58 += 1.0f;
     gfx_add_draw_callback_first(DrawPathPuzzleHud_pal, moby);
 }

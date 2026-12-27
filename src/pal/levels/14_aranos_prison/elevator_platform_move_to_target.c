@@ -15,30 +15,30 @@ extern Cuboid *g_cuboids_l14 __attribute__((sda));
 /* Slides a platform toward its target height, moves whatever rides on it and keeps its motion sound playing. (PAL) */
 void elevator_platform_move_to_target_pal(Moby *self) {
     struct { Vec4 argument, rotation; } work;
-    ElevatorPlatformVars *state = self->pvars;
+    ElevatorPlatformVars *vars = self->pvars;
     float target;
-    int index;
-    if (state->goes_up)
-        target = *(float *)(((char (*)[0x80])g_cuboids_l14)[state->cuboid_index] + 0x38);
+    int sound_slot;
+    if (vars->goes_up)
+        target = *(float *)(((char (*)[0x80])g_cuboids_l14)[vars->cuboid_index] + 0x38);
     else
-        target = state->original_height;
-    math_step_value_toward_target(&self->position[2], &state->speed, target,
+        target = vars->original_height;
+    math_step_value_toward_target(&self->position[2], &vars->speed, target,
                  PAL_ACCEL(PER_SEC_SQ(4)), PAL_ACCEL(PER_SEC_SQ(8)), 1.0f);
     work.rotation.q = 0;
-    work.rotation.f[2] = state->speed;
+    work.rotation.f[2] = vars->speed;
     work.argument.q = (VecQuad)work.rotation.q;
-    moby_ride_from_poses(&state->ride, &work.argument, self->rot, self->rot);
-    if (0.01f < math_fabs(state->speed)) {
-        VoicePoolRow *entry = VOICE_ROW(state->sound);
-        if ((char *)entry->voice.moby != self || entry->voice.state == VOICE_FREE)
-            state->sound = PlayMobySound(0, 4, self);
+    moby_ride_from_poses(&vars->ride, &work.argument, self->rot, self->rot);
+    if (0.01f < math_fabs(vars->speed)) {
+        VoicePoolRow *sound_entry = VOICE_ROW(vars->sound);
+        if ((char *)sound_entry->voice.moby != self || sound_entry->voice.state == VOICE_FREE)
+            vars->sound = PlayMobySound(0, 4, self);
     } else {
-        index = state->sound;
-        if (index != -1) {
-            VoicePoolRow *entry = VOICE_ROW(index);
-            if ((char *)entry->voice.moby == self && entry->voice.state != VOICE_FREE)
-                snd_stop_voice(index);
+        sound_slot = vars->sound;
+        if (sound_slot != -1) {
+            VoicePoolRow *sound_entry = VOICE_ROW(sound_slot);
+            if ((char *)sound_entry->voice.moby == self && sound_entry->voice.state != VOICE_FREE)
+                snd_stop_voice(sound_slot);
         }
-        state->sound = -1;
+        vars->sound = -1;
     }
 }

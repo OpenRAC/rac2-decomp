@@ -3,8 +3,6 @@
 #include "structs.h"
 #include "game/gameplay.h"
 
-extern void mpeg_report_error(void *, void *);
-
 extern void mpeg_print_error(void *);
 
 extern void mpeg_restore_counter(void *);
@@ -45,11 +43,9 @@ int mpeg_set_picture_size(void *ref_image, int frame_width, int frame_height) {
     return 1;
 }
 
-
 extern void mpeg_load_default_quant_matrix();
 
 extern char vertical_size_limit_error_message[];
-
 
 extern void mpeg_load_default_quant_matrix(void *, int, int);
 
@@ -57,9 +53,7 @@ extern int mpeg_read_bits(void *, int);
 
 extern void mpeg_read_extension_data(void *);
 
-
 extern char default_intra_quantiser_matrix[];
-
 
 extern void mpeg_wait_ipu_idle(void *);
 
@@ -204,7 +198,6 @@ void mpeg_init_seq(sceMpeg *mpeg) {
     mpeg_set_picture_size(desc8, width_pixels, height_pixels >> 1);
     }
 }
-
 
 /* rac1-decomp src/core/0012AC80.c: func_001306D0 */
 void mpeg_fill_buffer_addresses(unsigned int *frame0, unsigned int *frame1, unsigned int *frame2, unsigned int *top0,

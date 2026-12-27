@@ -3,8 +3,11 @@
 
 #include "common.h"
 
+struct Moby;
+
 /* From rac1-decomp (include/structs/water_pool.h, GPL-3.0): only what the code here uses. */
 
+#define POOL_NO_NEIGHBOR 255 /* in PoolTile.neighbor */
 #define POOL_TILE_POINTS 16 /* points along each side of a tile */
 
 /* PoolTile.height: behind its own 16 rows a tile keeps copies of the points of its neighbours that touch it. */
@@ -35,9 +38,49 @@ typedef struct PoolTile {
     f32 wobble_speed[2]; /* 0x38 */
     f32 wobble; /* 0x40 how far it moves the textures */
     u32 flat_edges; /* 0x44 POOL_FLAT_* */
-    u8 pad48[8];
+    u32 is_frozen; /* 0x48 */
+    f32 change_part; /* 0x4C 0 to 1 while it freezes or thaws */
     f32 height[3][POOL_ROWS][POOL_TILE_POINTS]; /* 0x50 how high the water stands: in this step, in the last one, and
                                                     between the two for the picture */
 } PoolTile;
+
+/* A model of a water class. It has two copies in WaterBody.model_words. */
+typedef struct WaterModel {
+    s32 oclass;
+    s32 offsets[2]; /* 0 the water, 1 the ice */
+    s32 size; /* words of one copy */
+} WaterModel;
+
+/* All the water of a level, as its update function gives it to the shared water code (water_init_object). */
+typedef struct WaterBody {
+    /* 0x00 */ s32 tile_total; /* tiles of the level */
+    /* 0x04 */ s32 tile_end; /* the tiles of this object go from WaterControl.first_tile to here */
+    /* 0x08 */ PoolTile *tiles;
+    /* 0x0C */ s32 (*tile_places)[4]; /* where each tile is */
+    /* 0x10 */ u16 *tile_blocks; /* PoolTile.blocks of each tile */
+    /* 0x14 */ s32 *tile_counts; /* tiles of each group (WaterControl.tile_group) */
+    /* 0x18 */ s32 *model_words;
+    /* 0x1C */ WaterModel *models;
+    /* 0x20 */ s32 *model_count;
+    /* 0x24 */ s32 *model_words_used;
+    /* 0x28 */ struct Moby *moby;
+    /* 0x2C */ void *draw;
+    /* 0x30 */ void *add_draw_callback;
+} WaterBody;
+
+/* The first part of the private data (Moby.pvars) of all water objects. The Thermanator freezes them. */
+typedef struct WaterControl {
+    /* 0x00 */ f32 high_z; /* the water goes up and down between the two */
+    /* 0x04 */ f32 low_z;
+    /* 0x08 */ f32 wave_angle;
+    /* 0x0C */ f32 wave_speed;
+    /* 0x10 */ s32 first_tile; /* -1: it has no tiles */
+    /* 0x14 */ u8 is_frozen;
+    /* 0x15 */ u8 shots_to_freeze;
+    /* 0x16 */ s16 freeze_timer;
+    /* 0x18 */ s32 tile_group;
+    /* 0x1C */ s32 model;
+    /* 0x20 */ s32 path; /* over this area it is the water of the hero, -1: none */
+} WaterControl;
 
 #endif /* STRUCTS_WATER_POOL_H */

@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 /* Adapted from RAC1's render_data_processor_linked_effect in
    src/overlays/l10_orxon/platforms_doors_and_bombthrower.c (GPL-3.0). */
-/* gfx_l06_draw_ribbon_effect_pal, the PAL copy of gfx_l06_draw_ribbon_effect: the same C, where the
+/* gfx_draw_ribbon_effect_l06_pal, the PAL copy of gfx_draw_ribbon_effect_l06: the same C, where the
    fade duration D * 60 is scaled to 50 Hz as (D * 300 + 2) / 6, and D is read from PAL's own copy
    of the value, not the one ribbon_effect_update_variant_pal reads, so it has a name of its own. */
 #include "structs/moby.h"
@@ -25,17 +25,17 @@ typedef struct GfxL06DrawRibbonEffectVars {
 
 extern Moby *g_moby_pool_start_l06;
 extern CameraSystem g_camera_l06;
-extern int g_ribbon_l06_blend_a __attribute__((sda)),g_ribbon_l06_blend_b __attribute__((sda)),g_ribbon_l06_blend_c __attribute__((sda)),g_ribbon_l06_blend_d __attribute__((sda));
+extern int g_ribbon_blend_a_l06 __attribute__((sda)),g_ribbon_blend_b_l06 __attribute__((sda)),g_ribbon_blend_c_l06 __attribute__((sda)),g_ribbon_blend_d_l06 __attribute__((sda));
 extern int g_ribbon_color_start __attribute__((sda)),g_ribbon_color_end __attribute__((sda));
 extern float g_ribbon_uv_table[] SDATA(D_L06_001AF578);
 extern float g_ribbon_vertex_offsets[] SDATA(D_L06_001AF5A0);
-extern float ref_PAL_L06_003E8E68_00 __attribute__((sda));
+extern float g_ripple_fade_duration __attribute__((sda));
 extern float g_ribbon_uv_init_table[7] __attribute__((sda));
 extern float g_texture_scroll_step;
 extern int g_ripple_grid_duration,g_ripple_grid_fade_start;
 
 /* Draws the flowing ribbon of glowing strips for a ribbon moby. It fades the ribbon out when the player is far away (PAL). */
-void gfx_l06_draw_ribbon_effect_pal(Moby *moby) {
+void gfx_draw_ribbon_effect_l06_pal(Moby *moby) {
     GfxL06DrawRibbonEffectVars *data = moby->pvars;
     char *base = g_moby_pool_start_l06[data->unk_0C].pvars;
     char scratch[(unsigned int)data->unk_04 * 0x40];
@@ -80,9 +80,9 @@ void gfx_l06_draw_ribbon_effect_pal(Moby *moby) {
     }
     {
         u64 texture = GetEffectTextureDescriptor(14);
-        u64 packet_flags = (u64)g_ribbon_l06_blend_a | ((u64)g_ribbon_l06_blend_b << 2);
-        packet_flags |= (u64)g_ribbon_l06_blend_c << 4;
-        packet_flags |= (u64)g_ribbon_l06_blend_d << 6;
+        u64 packet_flags = (u64)g_ribbon_blend_a_l06 | ((u64)g_ribbon_blend_b_l06 << 2);
+        packet_flags |= (u64)g_ribbon_blend_c_l06 << 4;
+        packet_flags |= (u64)g_ribbon_blend_d_l06 << 6;
         packet_flags |= 0x8000000000ULL;
         ((u64 *)buffers.back.uv)[5] = texture;
         ((u64 *)buffers.front.uv)[5] = texture;
@@ -139,7 +139,7 @@ void gfx_l06_draw_ribbon_effect_pal(Moby *moby) {
                     float alpha = IntToFloat(data->unk_34);
                     float duration;
                     alpha *= 255.0f;
-                    duration = (ref_PAL_L06_003E8E68_00 * 300.0f + 2.0f) * 0.16666667f;
+                    duration = (g_ripple_fade_duration * 300.0f + 2.0f) * 0.16666667f;
                     color = (FloatToInt(alpha / duration) << 24) | 0xffffff;
                 }
                 vertex = 0;

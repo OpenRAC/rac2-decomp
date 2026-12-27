@@ -8,11 +8,11 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "game/moby.h"
 /* tumbling_debris_create_pal, the PAL copy of tumbling_debris_create: the same C, with the spin range
    scaled by 6/5, the random delay and the duration scaled by 5/6 at 50 Hz, and the duration
    read as a word. Creates object 3790 with copied position/velocity and randomized rotation. */
 
-extern void refresh_moby_spatial_bounds(void *);
 extern int g_tumbling_debris_spin_min __attribute__((sda)),g_tumbling_debris_spin_max __attribute__((sda));
 extern int g_tumbling_debris_duration __attribute__((sda));
 extern float g_tumbling_debris_scale_default __attribute__((sda)),g_tumbling_debris_scale_alt __attribute__((sda));
@@ -21,7 +21,7 @@ char *tumbling_debris_create_pal(VecQuad *position,VecQuad *velocity,int lifetim
 {
     Moby *object;
     BouncingBlastProjectileVars *state;
-    float rotation;
+    float spin_angle;
     int duration;
     object=CreateMoby(MOBY_CLASS_BOUNCING_BLAST_PROJECTILE);
     if(object) {
@@ -34,8 +34,8 @@ char *tumbling_debris_create_pal(VecQuad *position,VecQuad *velocity,int lifetim
         object->rot[1]=math_random_angle();
         object->rot[2]=math_random_angle();
         euler_rotation_basis(object->rot_rows,object->rot);
-        rotation=math_random_float_range(PAL_SPEED(PER_SEC(DEG(180))),PAL_SPEED(PER_SEC(DEG(360))));
-        math_build_axis_angle_quat(state->quaternion,object->rot_rows[1],rotation);
+        spin_angle=math_random_float_range(PAL_SPEED(PER_SEC(DEG(180))),PAL_SPEED(PER_SEC(DEG(360))));
+        math_build_axis_angle_quat(state->quaternion,object->rot_rows[1],spin_angle);
         duration=PAL_FRAMES(g_tumbling_debris_duration);
         state->range=mode;
         state->life=lifetime+duration;

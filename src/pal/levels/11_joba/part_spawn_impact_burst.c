@@ -9,7 +9,7 @@ extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, i
 
 /* Spawns count ground-effect particles (a coloured spark and a grey puff each) that fly away from
    the hero, scattered around pos (PAL: 50 Hz timings). */
-void part_l11_spawn_impact_burst_pal(float *pos, int count) {
+void part_spawn_impact_burst_l11_pal(float *pos, int count) {
     float velocity[4], origin[4], direction[4], axis[4], offset[4];
     float size, angle;
     int i;

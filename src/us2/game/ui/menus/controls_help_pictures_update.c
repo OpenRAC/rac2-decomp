@@ -16,50 +16,50 @@ extern int g_menu_selection_input_state;
 extern DiscTable g_disc_table;
 
 /* Starts the read of the first, then the second stream once the loader is idle: states 0 to 4, or -1 when a read is refused. */
-int controls_help_pictures_update_us2(Handles *handles)
+int controls_help_pictures_update_us2(Handles *object)
 {
-    switch (handles->state) {
+    switch (object->state) {
     case 0:
-        if (handles->first != 0) {
+        if (object->first != 0) {
             if (g_music_state.read_state != 0)
                 break;
             {
                 int offset = g_disc_table.menu_base;
 
-                if (load_start_disc_read(handles->first,
+                if (load_start_disc_read(object->first,
                                   g_disc_table.menu_pictures_1[g_menu_selection_input_state].sector + offset,
                                   g_disc_table.menu_pictures_1[g_menu_selection_input_state].size) != 0)
-                    handles->state++;
+                    object->state++;
                 else
-                    handles->state = -1;
+                    object->state = -1;
             }
         }
         break;
     case 1:
         if (g_music_state.read_state != 0)
             break;
-        handles->state = 2;
+        object->state = 2;
         break;
     case 2:
-        if (handles->second != 0) {
+        if (object->second != 0) {
             if (g_music_state.read_state != 0)
                 break;
             {
                 int offset = g_disc_table.menu_base;
 
-                if (load_start_disc_read(handles->second,
+                if (load_start_disc_read(object->second,
                                   g_disc_table.menu_pictures_2[g_menu_selection_input_state].sector + offset,
                                   g_disc_table.menu_pictures_2[g_menu_selection_input_state].size) != 0)
-                    handles->state++;
+                    object->state++;
                 else
-                    handles->state = -1;
+                    object->state = -1;
             }
         }
         break;
     case 3:
         if (g_music_state.read_state != 0)
             break;
-        handles->state = 4;
+        object->state = 4;
         break;
     }
     return 0;

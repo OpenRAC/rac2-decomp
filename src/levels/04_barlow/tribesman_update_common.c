@@ -21,7 +21,7 @@ extern void moby_set_state(void *,int,int);
 extern void refresh_moby_spatial_bounds(void *), moby_copy_joint_transform_to_object(void *,void *,int,int),DeleteMoby(void *);
 extern void moby_update_ground_check(void *),linked_children_free(void *);
 extern int moby_apply_damage_to_object(void *,void *,int);
-extern void part_l04_spawn_spinning_pairs(void *,int);
+extern void part_spawn_spinning_pairs_l04(void *,int);
 extern void gfx_start_color_fade(void *,void *),tribesman_flag_group(void *),SetDeathBits(void *,int,int);
 extern int moby_count_group_not_in_state(int,int),hero_check_distance_zones(void *,void *,int,int,int,float,float);
 extern int weapon_select_aim_target(void *,void *,float,float,int,int);
@@ -67,7 +67,7 @@ int tribesman_update_common(Moby *object) {
                 data->linked=(unsigned char *)other;
                 qcopy(object->position,other->position); qcopy(object->rot,other->rot);
                 object->collision=0; object->flags&=0xAFFF;
-                *(u8 **)(*(u8 **)(data->linked + 0x68) + 0x2AC)=object;
+                *(u8 **)(data->linked->pvars + 0x2AC)=object;
                 data->child_290=CreateMoby(0x911 /* moby class 2321 */);
                 if (!data->child_290) return 1;
                 ((u8 *)data->child_290)[0x30]=object->update_dist; ((u8 *)data->child_290)[0x31]=0;
@@ -125,9 +125,9 @@ int tribesman_update_common(Moby *object) {
     if (result) {
 
         if (object->anim_speed!=1.0f) object->anim_speed=1.0f;
-        if (data->damage_taken) { moby_transform_joint_to_world(object,3,position); part_l04_spawn_spinning_pairs(position,8); }
+        if (data->damage_taken) { moby_transform_joint_to_world(object,3,position); part_spawn_spinning_pairs_l04(position,8); }
         if (result==4) PlayMobySound(24,0,object);
-        data->damage_taken=0; data->fade.color[0]=210; gfx_start_color_fade(object,(u8 *)data+0x50); tribesman_flag_group(object);
+        data->damage_taken=0; data->fade.color[0]=210; gfx_start_color_fade(object,&data->fade); tribesman_flag_group(object);
         if ((unsigned)(result-4)<2 && g_moby_group_count_l04>=object->group && moby_count_group_not_in_state(object->group,-1)>=2) {
             u16 *ids=g_moby_group_lists_l04[object->group];
             do {

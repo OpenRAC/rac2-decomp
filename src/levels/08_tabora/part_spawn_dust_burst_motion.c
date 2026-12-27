@@ -5,9 +5,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
-
-extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+#include "game/particles.h"
 
 /* Clears all four floats of a vector with one quadword store. */
 static __inline__ void vzero(float *vector) {

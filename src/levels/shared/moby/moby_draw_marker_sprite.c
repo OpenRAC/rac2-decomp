@@ -1,15 +1,13 @@
 #include "common.h"
 #include "pvars/linked_door.h"
 #include "structs/moby.h"
-
+#include "game/gameplay.h"
 
 typedef struct { f32 v[4]; } Vec4 __attribute__((aligned(16)));
 
 extern f32 g_marker_sprite_height_offset __attribute__((sda));
 extern s32 g_marker_sprite_texture __attribute__((sda));
 extern f32 g_marker_sprite_size __attribute__((sda));
-
-extern unsigned char *effect_create_timed(Vec4 *, u8 *, s32, s32, s32, s32, s32, f32);
 
 /* Draws a small marker sprite just above the object. */
 void moby_draw_marker_sprite(Moby *object)

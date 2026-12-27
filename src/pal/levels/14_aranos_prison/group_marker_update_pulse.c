@@ -31,11 +31,11 @@ extern int g_level_frame_count_l14;
    first colour pair and, when its stamp is not the current one, refreshes every live class-0x112B
    entity of its group (joint 0 position into +0x220, then the stamp) and queues
    group_marker_draw for the owner. */
-void group_marker_update_pulse_pal(Moby *moby)
+void group_marker_update_pulse_pal(Moby *self)
 {
-    AranosPrisonGuardVars *vars = moby->pvars;
+    AranosPrisonGuardVars *vars = self->pvars;
     L14ColorPair colors = g_group_marker_colors[0];
-    unsigned short *list;
+    unsigned short *id_entry;
     Moby *member;
     L14Cfg *member_vars;
     float angle;
@@ -45,13 +45,13 @@ void group_marker_update_pulse_pal(Moby *moby)
     vars->angle = angle;
     blend = FastSin(angle) * 0.5f + 0.5f;
     vars->blend = blend;
-    moby->glow_color = FastTweenColor(colors.a, colors.b, blend);
+    self->glow_color = FastTweenColor(colors.a, colors.b, blend);
     if (vars->stamp != g_level_frame_count_l14) {
-        for (list = g_moby_group_lists_l14[moby->group];
-             moby->group != 0xFF && moby->group <= g_moby_group_count_l14 && list != 0 &&
-             ((list != 0 && (short)list[-1] >= 0) || list == g_moby_group_lists_l14[moby->group]);
-             list++) {
-            member = (Moby *)(g_moby_pool_start_l14[0] + ((*list & 0x7FFF) << 8));
+        for (id_entry = g_moby_group_lists_l14[self->group];
+             self->group != 0xFF && self->group <= g_moby_group_count_l14 && id_entry != 0 &&
+             ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_moby_group_lists_l14[self->group]);
+             id_entry++) {
+            member = (Moby *)(g_moby_pool_start_l14[0] + ((*id_entry & 0x7FFF) << 8));
             if (member == 0)
                 break;
             if (member->in_view != 0) {
@@ -67,6 +67,6 @@ void group_marker_update_pulse_pal(Moby *moby)
                 }
             }
         }
-        gfx_add_draw_callback_first(group_marker_draw, moby);
+        gfx_add_draw_callback_first(group_marker_draw, self);
     }
 }

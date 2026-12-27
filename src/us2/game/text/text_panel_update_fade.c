@@ -24,7 +24,7 @@ void text_panel_update_fade_us2(UiTextBox *object)
     u32 *bracket_color;
     u32 *top_color;
     u32 fade;
-    int fade_frames = panel->timer;
+    int show_timer = panel->timer;
     int alpha = *(u8 *)((u8 *)(u32 *)panel->box_color + 3);
     int half_height;
     int half_width;
@@ -32,11 +32,11 @@ void text_panel_update_fade_us2(UiTextBox *object)
     float height_f;
     float height_scale;
 
-    if (fade_frames > 0) {
+    if (show_timer > 0) {
         alpha += 8;
-        fade_frames--;
+        show_timer--;
         alpha = (alpha < 0x61) ? alpha : 0x60;
-        panel->timer = fade_frames;
+        panel->timer = show_timer;
     } else {
         alpha = (alpha - 8 >= 0) ? alpha - 8 : 0;
     }

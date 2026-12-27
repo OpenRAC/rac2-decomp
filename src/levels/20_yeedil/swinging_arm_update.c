@@ -12,11 +12,10 @@
 extern Moby *g_moby_pool_start_l20 __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
-extern void moby_destroy_with_explosion(char *);
 extern void yeedil_wake_group_troopers(char *);
 
 /* Runs the swinging arm (moby class 4584). It goes through its raise, drop and settle steps and keeps its linked object attached to it. */
-void swinging_l20_arm_update(Moby *moby) {
+void swinging_arm_update_l20(Moby *moby) {
     Vec4 up_offset, side_offset;
     unsigned int arm_state;
     SwingingArmVars *state = moby->pvars;

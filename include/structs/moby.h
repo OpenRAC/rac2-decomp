@@ -3,6 +3,10 @@
 
 #include "common.h"
 
+struct VoiceDefinition;
+
+struct Manipulator;
+
 /*
  * The moby, the game's object record: 0x100 bytes. Names are rac1-decomp's (include/structs/moby.h,
  * GPL-3.0). The offsets are RAC2's own, from moby_init_instance, update_moby_animation_state and
@@ -49,7 +53,7 @@ typedef struct MobyClass {
     /* 0x1C */ void *retarget_table;
     /* 0x20 */ void *gifs;
     /* 0x24 */ f32 scale; /* goes to Moby.scale */
-    /* 0x28 */ void *sounds;
+    /* 0x28 */ struct VoiceDefinition *sounds;
     /* 0x2C */ void **callbacks;
     /* 0x30 */ f32 bsphere[4]; /* in 1/1024 units (assumed) */
     /* 0x40 */ s32 glow_color;
@@ -59,6 +63,7 @@ typedef struct MobyClass {
 } MobyClass;
 
 #define MOBY_TYPE_CREATURE 5 /* MobyClass.type of what lives and fights */
+#define MOBY_TYPE_WATER 18 /* the Thermanator can freeze it (WaterControl) */
 
 typedef struct Moby {
     /* 0x00 */ f32 bsphere[4];
@@ -84,7 +89,7 @@ typedef struct Moby {
     /* 0x48 */ f32 anim_speed;
     /* 0x4C */ f32 blend_rate;
     /* 0x50 */ void *anim_slots; /* animations of some joints over its own (rac1-decomp's meaning, assumed) */
-    /* 0x54 */ void *manips; /* joints that its code turns (rac1-decomp's meaning, assumed) */
+    /* 0x54 */ struct Manipulator *manips; /* joints that its code turns (rac1-decomp's meaning, assumed) */
     /* 0x58 */ void *cur_frame_data;
     /* 0x5C */ void *next_frame_data;
     /* 0x60 */ u8 anim_flags; /* MOBY_ANIM_ENDED */

@@ -71,10 +71,9 @@ extern s32 g_level_frame_count_l10 __attribute__((sda));
 extern UiState *g_ui_l10 MACRO_ADDR;
 extern s32 g_reward_active_flag __attribute__((sda));
 
-extern s32 hero_l00_set_move_state_us2(s32 action, s32 animate);
+extern s32 hero_set_move_state_l00_us2(s32 action, s32 animate);
 extern s32 LockedEntryMenuInput_us2(void);
 extern s32 subtitle_request_voice_line_us2(s32 key, s32 selection);
-extern s32 status_any_record_nonzero(void);
 extern void mission_first_update_us2(Moby *moby);
 extern void mission_second_update_us2(Moby *moby);
 extern void mission_third_update_us2(Moby *moby);
@@ -173,7 +172,7 @@ void hrugis_controller_update_us2(Moby *moby)
         if (g_state_frame_count++ < 5 || g_current_game_mode_l10 == 2)
             break;
 
-        hero_l00_set_move_state_us2(HERO_STATE_RIDE, 0);
+        hero_set_move_state_l00_us2(HERO_STATE_RIDE, 0);
         if (g_feltzin_needs_reset_l10) {
             hero_set_state_value_c(on);
             g_selected_mission_kind = LockedEntryMenuInput_us2();

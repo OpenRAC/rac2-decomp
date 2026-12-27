@@ -42,17 +42,17 @@ void part_pick_random_wind_and_count_pal(int weather_type)
         max_count = g_wind_max_count;
 
     {
-        float step = wind_speed * 0.020000001f;
-        float v[4];
+        float max_speed = wind_speed * 0.020000001f;
+        float strongest_wind[4];
 
-        g_wind_x = math_random_float_range(-step, step);
-        g_wind_y[0] = math_random_float_range(-step, step);
+        g_wind_x = math_random_float_range(-max_speed, max_speed);
+        g_wind_y[0] = math_random_float_range(-max_speed, max_speed);
         g_wind_change_delay = math_random_float_range((change_delay_min * 5.0f + 2.0f) * 0.16666667f,
                                        (change_delay_max * 5.0f + 2.0f) * 0.16666667f);
-        v[0] = step;
-        v[1] = step;
+        strongest_wind[0] = max_speed;
+        strongest_wind[1] = max_speed;
         g_wind_particle_count = (int)((vec_length_xy((char *)&swing_vector) /
-                            FastVecLength(v)) *
+                            FastVecLength(strongest_wind)) *
                                (max_count - min_count) +
                            min_count);
     }

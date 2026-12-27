@@ -7,12 +7,11 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/particles.h"
+#include "game/render.h"
 
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-extern void ref_L00_003FC228_00(void (*)(void *), void *);
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 extern unsigned char *g_part_tex_ground_effect_l00;
-extern void spark_trail_draw_ribbon(char *);
 
 /* Advance the emitter, spawn its paired particles, and discard out-of-bounds owners. */
 
@@ -44,7 +43,7 @@ void spark_trail_update(Moby *object) {
         particle = part_spawn_gravity_fade(position, &g_zero_vector_l00, 2, 0x00202080,
                                (phase + 128) % 255, 64, 16, 420000.0f, 420000.0f, 0.0f, 0);
         if (particle != 0) particle->texture = *g_part_tex_ground_effect_l00;
-        ref_L00_003FC228_00((void (*)(void *))spark_trail_draw_ribbon, object);
+        gfx_register_overlay_draw_callback((void (*)(void *))spark_trail_draw_ribbon, object);
     }
     if (object->position[0] < 2.0f || object->position[0] > 1021.0f ||
         object->position[1] < 2.0f || object->position[1] > 1021.0f ||

@@ -4,15 +4,12 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/collision.h"
 
 /* Resolve up to eight movement/collision steps, preserving the input position.
  * Shared quadword helpers express the real position snapshot and controller clear;
  * the four-float views include the complete sixteen-byte vector writes.
  */
-
-
-extern int coll_resolve_wall_floor(void *, void *);
-extern int coll_resolve_object(void *, void *);
 
 /* Retail callers also pass a fourth scratch pointer. This body does not read it;
  * keep the slot explicit so its C interface agrees with those callers.

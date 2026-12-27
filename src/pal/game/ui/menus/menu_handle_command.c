@@ -38,11 +38,11 @@ extern s32 g_pal_flag_words[];
 extern void request_set_setting_b_pal(s32);
 extern s32 menu_send_request_pal(s32, s8 *);
 
-s32 menu_handle_command_pal(s32 action) {
+s32 menu_handle_command_pal(s32 command) {
     s32 result;
 
     result = 0;
-    switch (action) {
+    switch (command) {
     case 0:
         g_hero.move_lock_timer = 8;
         result = 1;

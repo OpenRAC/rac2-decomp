@@ -5,7 +5,7 @@
 
 /*
  * Classes 4467, 4824.
- * Its update: homing_l05_projectile_update.
+ * Its update: homing_projectile_update_l05.
  */
 typedef struct HomingProjectile4467Vars {
     /* 0x00 */ u8 pad_00[0x18];

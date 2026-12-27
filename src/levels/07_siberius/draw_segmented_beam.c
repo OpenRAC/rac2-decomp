@@ -22,8 +22,8 @@ typedef struct DrawSegmentedBeamVars {
 extern void beam_get_end_points(void *a, void *start, void *end);
 extern CameraSystem g_camera_l07 NOT_SDA;
 extern s32 g_beam_texture_param __attribute__((sda));
-extern s32 g_beam_l07_core_color __attribute__((sda));
-extern s32 g_beam_l07_glow_color __attribute__((sda));
+extern s32 g_beam_core_color_l07 __attribute__((sda));
+extern s32 g_beam_glow_color_l07 __attribute__((sda));
 extern s32 g_beam_color_pair[] __attribute__((sda));
 extern s32 g_beam_edge_color_pair[] __attribute__((sda));
 extern f32 g_beam_vertex_depth __attribute__((sda));
@@ -32,8 +32,8 @@ extern f32 g_beam_rotation_offset __attribute__((sda));
 extern f32 g_beam_rotation_rate __attribute__((sda));
 extern f32 g_beam_depth_pair[] __attribute__((sda));
 extern f32 g_beam_width_pair[] __attribute__((sda));
-extern f32 g_beam_l07_uv_u_table[] SDATA(D_L07_001B0EE0);
-extern f32 g_beam_l07_uv_v_table[] __attribute__((sda));
+extern f32 g_beam_uv_u_table_l07[] SDATA(D_L07_001B0EE0);
+extern f32 g_beam_uv_v_table_l07[] __attribute__((sda));
 
 
 /* Draws the glowing beam between its two end points: a flat strip along it plus a string of sprites that spin and fade with the beam's strength. */
@@ -63,15 +63,15 @@ void DrawSegmentedBeam(Moby *moby)
     base[3] = 1;
     gfx_init_quad_packet_state(&draw, g_beam_texture_param, 1, 128);
     uvOffset = 0.0f;
-    color = FastTweenColor(g_beam_l07_core_color & 0xffffff, g_beam_l07_core_color, vars->alpha);
+    color = FastTweenColor(g_beam_core_color_l07 & 0xffffff, g_beam_core_color_l07, vars->alpha);
     {
         s32 i;
 
         for (i = 0; i < 4; i++) {
             struct Vec4 *v;
 
-            draw.uv[i][0] = g_beam_l07_uv_u_table[i * 2] + uvOffset;
-            draw.uv[i][1] = g_beam_l07_uv_v_table[i * 2];
+            draw.uv[i][0] = g_beam_uv_u_table_l07[i * 2] + uvOffset;
+            draw.uv[i][1] = g_beam_uv_v_table_l07[i * 2];
             qzero_nc(&draw.vertices[i]);
             v = &draw.vertices[i];
             if (i < 2)
@@ -123,7 +123,7 @@ void DrawSegmentedBeam(Moby *moby)
             width = g_beam_width_pair[0];
         else
             width = g_beam_width_pair[1];
-        color = FastTweenColor(g_beam_l07_glow_color & 0xffffff, g_beam_l07_glow_color, alpha);
+        color = FastTweenColor(g_beam_glow_color_l07 & 0xffffff, g_beam_glow_color_l07, alpha);
         pos = current;
         gfx_draw_billboard_quad(pos, 49, color, 1, width, 0, rotation);
         color = FastTweenColor(g_beam_edge_color_pair[0] & 0xffffff, g_beam_edge_color_pair[0], alpha);

@@ -7,7 +7,7 @@
 #define HERO(o, t) (*(t *)&hero->b[(o)])
 
 /* the ledge probe, a different routine in level 11 */
-extern s32 ref_L00_002ADD30_00(void *, void *, void *, void *, void *, void *, void *, s32, s32);
+extern s32 nearest_rail_point_any(void *, void *, void *, void *, void *, void *, void *, s32, s32);
 
 /* Looks for a ledge in front of the hero while he jumps, climbs or swings; one within the
    reach band (lower with the pad's bit 7) is latched with its position and the probe's
@@ -34,7 +34,7 @@ void hero_find_ledge_candidate(void)
     state = HERO(0x229C, s32);
     if ((state == 4 && HERO(0x49E, u8) == 0) || state == 2 || state == 0xF) {
         ledge = ledge_position;
-        if (ref_L00_002ADD30_00(probe_origin, &a, ledge, &b, &c, &d, 0, 0, 0) != 0) {
+        if (nearest_rail_point_any(probe_origin, &a, ledge, &b, &c, &d, 0, 0, 0) != 0) {
             height_above_ledge = probe_origin[2] - ledge_position[2];
             lowest_allowed = -0.7f;
             if (g_pad_state.pressed & PAD_SQUARE)

@@ -24,18 +24,18 @@ extern void make_hit_descriptor(float, HitInfo *, u8 *, s32, L23Vec *);
 extern void part_start_random_scale_effect(void *, s32, s32);
 
 /* the object's first record is set up against the table entry, then its marker byte is set */
-void shot_update_hit_check_pal(Moby *shot, void *ray_start) {
+void shot_update_hit_check_pal(Moby *shot, void *origin) {
     ShotUpdateHitCheckVars *payload = shot->pvars;
     L23Vec dir;
     HitInfo hit;
-    Moby *hit_moby;
+    Moby *hitMoby;
 
-    if (CollLine(ray_start, shot->position, 0, shot, 0) == 0) {
+    if (CollLine(origin, shot->position, 0, shot, 0) == 0) {
         return;
     }
-    hit_moby = g_last_ray_hit.moby;
-    if (hit_moby != 0) {
-        if (hit_moby->oclass == 0x7E5) {
+    hitMoby = g_last_ray_hit.moby;
+    if (hitMoby != 0) {
+        if (hitMoby->oclass == 0x7E5) {
             return;
         }
         vec_scale_to_length(dir.v, (float *)payload, 1.0f);

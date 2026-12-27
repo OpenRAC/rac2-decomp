@@ -11,9 +11,9 @@ extern void value_set_entry_by_index_pal(int, int);
 /* Once the level's mode word reaches 6 and the timer at g_oozla_intro_timer has run out, raises the
    one-shot flag and starts the sequence (mode 2 first rearms the timer to 0x42). A fresh
    object (state 0) clears its byte at +0x30. */
-void oozla_intro_sequence_trigger_pal(Moby *moby) {
-    if (moby->state == 0)
-        moby->update_dist = 0xFF;
+void oozla_intro_sequence_trigger_pal(Moby *effect_object) {
+    if (effect_object->state == 0)
+        effect_object->update_dist = 0xFF;
     if (g_level_frame_count_l01 == 2)
         g_oozla_intro_timer = 0x42;
     if (g_level_frame_count_l01 < 6)

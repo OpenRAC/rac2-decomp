@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "units.h"
@@ -13,6 +14,7 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
 
 extern int g_hud_timer_a_state_l00 __attribute__((sda));
 
@@ -36,13 +38,11 @@ int tracked_moby_get_flag(void)
     return g_tracked_moby_flag;
 }
 
-extern void helper_set_active_flag(void);
-
 /* Writes the object's state byte (7 when arg0 is zero, 5 otherwise), lets the shared
  * updater run, then writes the caller's value in the object's slot - 10 when it is -1. */
 void tracked_moby_set_state(int use_first_state, int slot_value)
 {
-    Moby *tracked = (char *)g_hud_timer_a_state_l00;
+    Moby *tracked = g_hud_timer_a_state_l00;
     int value = slot_value;
     char *vars;
 
@@ -66,12 +66,10 @@ extern char *g_moby_list_head_l00[] __attribute__((sda));
 
 extern float g_same_kind_min_distance __attribute__((sda));
 
-extern int pickup_start_fly_if_idle(char *a, char *b);
-
 /* walks the object list once the shared flag is set, stopping at either tracked state and
    otherwise acting on the entries whose handle reports type 0x13 */
 /* Looks for other objects of the same kind that are close to the target and passes them to a helper. */
-void moby_find_nearby_same_kind(char *target)
+void moby_find_nearby_same_kind(Moby *target)
 {
     char *entry;
 
@@ -87,52 +85,44 @@ void moby_find_nearby_same_kind(char *target)
             return;
         if (entry == 0 || *(int *)(entry + 0x24) == 0 || *(short *)(*(int *)(entry + 0x24) + 70) != 0x13)
             continue;
-        if (fast_vec_dist(entry + 16, target + 16) < g_same_kind_min_distance)
+        if (fast_vec_dist(entry + 16, target->position) < g_same_kind_min_distance)
             pickup_start_fly_if_idle(entry, target);
     }
 }
 
 /* A moby's update distance (0x30) and draw distance (0x32), as in RAC1's moby layout. */
 
-extern char *ref_L00_003DBF50_00(int);
-extern float ref_L00_003DBF50_01(void);
-extern float ref_L00_003DBF50_02(float, float);
 extern int g_projectile_buffers_ready SDATA(ref_L00_003DBF50_03);
 extern char *g_projectile_effect_buffer_a;
 extern char *g_projectile_effect_buffer_b;
 extern char *g_projectile_effect_buffer_c;
-extern char *ref_L00_003DBF50_07(char *);
-extern void ref_L00_003DBF50_08(void);
-extern float ref_L00_003DBF50_10(char *);
-extern void ref_L00_003DBF50_11(char *, char *, char *, float);
-extern void ref_L00_003DBF50_12(char *, char *);
+extern int weapon_throw_along_camera_arc(char *, char *);
 extern float g_projectile_speed_min SDATA(ref_L00_003DBF50_13);
 extern float g_projectile_speed_max SDATA(ref_L00_003DBF50_14);
-extern void ref_L00_003DBF50_15(void *, void *, float);
-extern int ref_L00_003DBF50_16(char *, float, float, float, int);
+extern int part_alloc_effect_slot_any(char *, float, float, float, int);
 
 /* Spawns moby class 0xB2E at pos for parent and sets its state up (the three shared buffers
  * on first use), hands dir to the target record at g_hero + 0xBF8 when there is one,
- * and passes dir with a random spread and a random speed through ref_L00_003DBF50_15. */
+ * and passes dir with a random spread and a random speed through vec_scale_to_length. */
 /* Creates a small projectile for the parent, aimed with a little random spread. */
 char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
 {
     float velocity[4];
-    Moby *object = ref_L00_003DBF50_00(0xb2e /* moby class 2862 */);
+    Moby *object = CreateMoby(0xb2e /* moby class 2862 */);
     CollidingTrailProjectileVars *state;
     float length;
 
     if (object) {
         object->state = 0;
         state = object->pvars;
-        ((Moby *)object)->update_dist = 255;
-        ((Moby *)object)->draw_dist = 255;
-        state->spin = ref_L00_003DBF50_01();
-        state->spin_speed = ref_L00_003DBF50_02(PER_SEC(DEG(1280)), DEG(36));
+        object->update_dist = 255;
+        object->draw_dist = 255;
+        state->spin = math_random_angle();
+        state->spin_speed = math_random_float_range(PER_SEC(DEG(1280)), DEG(36));
         state->save_record = parent->oclass;
         state->has_hit = 0;
         qcopy(object->position, pos);
-        object->scale = ref_L00_003DBF50_02(0.01f, 0.0125f);
+        object->scale = math_random_float_range(0.01f, 0.0125f);
         object->flags |= MOBY_OWN_MATRIX;
         object->glow_color = 0x7f4080ff;
         state->save_index = arg;
@@ -143,40 +133,38 @@ char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
                 char *buffer = parentState->buffer;
 
                 g_projectile_effect_buffer_a = buffer;
-                buffer = ref_L00_003DBF50_07(buffer + 0x100);
+                buffer = mem_round_up_16(buffer + 0x100);
                 g_projectile_effect_buffer_b = buffer;
-                buffer = ref_L00_003DBF50_07(buffer + 0x4b00);
+                buffer = mem_round_up_16(buffer + 0x4b00);
                 g_projectile_effect_buffer_c = buffer;
-                ref_L00_003DBF50_07(buffer + 0xa0);
-                ref_L00_003DBF50_08();
+                mem_round_up_16(buffer + 0xa0);
+                part_clear_effect_buffers();
                 g_projectile_buffers_ready = 1;
             }
         }
         if (g_hero.aim_target) {
-            length = ref_L00_003DBF50_10(dir);
+            length = FastVecLength(dir);
             if (length == 0.0f)
                 length = 1.0f;
-            ref_L00_003DBF50_11(g_hero.aim_target, pos, dir, length);
+            vec_compute_object_to_target(g_hero.aim_target, pos, dir, length);
             qcopy(state, dir);
         } else {
-            ref_L00_003DBF50_12(object, state);
+            weapon_throw_along_camera_arc(object, state);
         }
         qcopy(velocity, dir);
-        velocity[0] += ref_L00_003DBF50_02(-0.15f, 0.15f);
-        velocity[1] += ref_L00_003DBF50_02(-0.15f, 0.15f);
-        length = ref_L00_003DBF50_02(g_projectile_speed_min * (1.0f / 60.0f),
+        velocity[0] += math_random_float_range(-0.15f, 0.15f);
+        velocity[1] += math_random_float_range(-0.15f, 0.15f);
+        length = math_random_float_range(g_projectile_speed_min * (1.0f / 60.0f),
                                      g_projectile_speed_max * (1.0f / 60.0f));
-        ref_L00_003DBF50_15(velocity, velocity, length * 0.5f);
+        vec_scale_to_length(velocity, velocity, length * 0.5f);
         *(int *)((char *)state + 0x6c) = 96;
         state->timer = 680;
-        state->effect_slot = ref_L00_003DBF50_16(object, 1.0f, 1.0f, 1.0f, 0);
+        state->effect_slot = part_alloc_effect_slot_any(object, 1.0f, 1.0f, 1.0f, 0);
     }
     return object;
 }
 
 extern int coll_sweep_from_object(int, void *, float, int, float, float, int, int, int);
-extern int moby_get_parent_transformed_point(void *, int, void *, void *);
-extern void part_spawn_bursts_at_moby(void *);
 extern CollisionHit g_collision_hit_l00 NOT_SDA;
 extern int g_small_projectile_particle_color __attribute__((sda));
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
@@ -189,7 +177,7 @@ void small_projectile_update(Moby *object)
 {
     float scale[4];
     float next[4];
-    char query[48];
+    HitInfo query;
     float velocity[4];
     float zero[4];
     float pos[4];
@@ -205,9 +193,9 @@ void small_projectile_update(Moby *object)
         scale[2] = vars->spin;
         euler_rotation_basis(object->rot_rows, scale);
         FastVecAdd(next, object->position, vars);
-        make_hit_descriptor(query, vars->owner, 1, vars, vars->damage);
-        *(unsigned short *)(query + 0x1a) = (u16)object->oclass;
-        if (CollLine(object->position, next, 0, object, query) || coll_test_point(object->position, 0, object, 0.3f)) {
+        make_hit_descriptor(&query, vars->owner, 1, vars, vars->damage);
+        query.source_class = (u16)object->oclass;
+        if (CollLine(object->position, next, 0, object, &query) || coll_test_point(object->position, 0, object, 0.3f)) {
             if (g_collision_hit_l00.moby) {
                 if (g_collision_hit_l00.moby != vars->owner) {
                     coll_sweep_from_object(vars->owner, object->position, 0.3f, 0x10001, vars->damage, 0, 0, 1, 0);

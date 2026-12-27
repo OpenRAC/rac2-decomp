@@ -19,8 +19,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/weapons.h"
 #include "globals/mission_state.h"
-
 
 /* The instance data of the moby that carries the class 0xF86 mobies. */
 typedef struct {
@@ -43,9 +43,8 @@ extern void UpdateAttachedObjectTransform(u8 *arg0);
 extern void hanging_object_aim_joints(u8 *arg0);
 extern void cloud_puff_init(u8 *arg0);
 extern void part_spawn_large_tail_trail(u8 *arg0);
-extern void hrugis_init_flying_piece(u8 *arg0);
+extern void hrugis_init_flying_piece(Moby *arg0);
 extern void hrugis_start_timed_effect(u8 *arg0);
-extern void moby_l00_update_empty_4(void);
 
 extern MissionState g_level_challenge_state_l10;
 
@@ -81,7 +80,7 @@ void hrugis_beam_init(Moby *moby) {
 void hrugis_boss_init(Moby *moby) {
     HrugisCloudBossVars *vars = moby->pvars;
 
-    *(s32 *)((u8 *)moby_get_motion_data(moby) + 0x148) = 0x1E;
+    moby_get_motion_data(moby)->max_health = 0x1E;
     moby_init_spawned_sub_object(moby, 1);
     vars->info.health = 30.0f;
     moby->state = 1;
@@ -240,8 +239,8 @@ void UpdateAttachedObjectTransform(u8 *moby)
         FastVecScale(axis, parent->rot_rows[0], FastSin(PI / 2));
         axis[3] = FastCos(PI / 2);
         quaternion_to_rotation_basis(axis, matrix);
-        multiply_matrix3x3(moby + 0xC0, matrix, (u8 *)vars->parent + 0xC0);
-        qcopy(moby + 0x10, (u8 *)vars->parent + 0x10);
+        multiply_matrix3x3(moby + 0xC0, matrix, vars->parent->rot_rows[0]);
+        qcopy(moby + 0x10, vars->parent->position);
     }
     follower = vars->follower;
     if (follower != 0) {
@@ -284,7 +283,7 @@ void hanging_object_aim_joints(u8 *moby) {
     matrix_mul_vec3(z_axis,z_axis,moby+0xC0);
     moby_transform_joint_point(moby,0,matrix_a);
     moby_transform_joint_point(moby,1,matrix_b);
-    if (fast_vec_dist(matrix_a+12, (u8 *)hero_info->target+0x10) <= 24.0f)
+    if (fast_vec_dist(matrix_a+12, hero_info->target->position) <= 24.0f)
         qcopy(aim_dir, state);
     else {
         FastVecSub(aim_dir,g_camera_l10.pos,(u8 *)(matrix_a+12));
@@ -329,7 +328,7 @@ void cloud_puff_update(u8 *moby) {
             return;
         cloud_puff_init(self);
         if (vars->is_active != 0)
-            level_append_object(self, (s32)moby_l00_update_empty_4, 0, 0);
+            level_append_object(self, (s32)moby_update_empty_4_l00, 0, 0);
         break;
     case 1:
         moby_process_collision_hit(self, 0, 1, 1);
@@ -376,25 +375,25 @@ void snd_stop_moby_effect(Moby *moby) {
 extern Cuboid *g_spheres_alt __attribute__((sda));
 
 /* Sets up a small flying piece: puts it at a random spot around the chosen marker. */
-void hrugis_init_flying_piece(u8 *moby) {
-    MissionTargetVars *vars = ((Moby *)moby)->pvars;
+void hrugis_init_flying_piece(Moby *moby) {
+    MissionTargetVars *vars = moby->pvars;
     Cuboid *spot;
     f32 distance, angle_a, angle_b;
 
-    moby[0x20] = 1;
-    ((Moby *)moby)->flags |= 0x100;
-    *(s32 *)((u8 *)moby_get_motion_data(moby) + 0x148) = 10;
+    moby->state = 1;
+    moby->flags |= 0x100;
+    moby_get_motion_data(moby)->max_health = 10;
     moby_init_spawned_sub_object(moby, 1);
     spot = &g_spheres_alt[g_level_challenge_state_l10.idx];
     vars->effect_id = -1;
     vars->info.health = 10.0f;
     vars->sound = 0;
-    ((Moby *)moby)->scale = 0.04f;
+    moby->scale = 0.04f;
     distance = math_random_float_range(0.0f, spot->axes[0][0]);
     angle_a = math_random_angle();
     angle_b = math_random_angle();
-    vec_build_spherical_offset(moby + 0x10, distance, angle_a, angle_b);
-    FastVecAdd(moby + 0x10, spot->position, moby + 0x10);
+    vec_build_spherical_offset(moby->position, distance, angle_a, angle_b);
+    FastVecAdd(moby->position, spot->position, moby->position);
 }
 
 /* arms one timed effect slot and records it in the state word, skipping out while the
@@ -439,21 +438,18 @@ void hrugis_empty_func(void)
 
 extern void pulsing_light_init(u8 *arg0);
 extern void pulsing_light_draw_group_glows(u8 *arg0);
-extern void moby_noop_callback(void);
-extern s32 level_get_pending_value(void);
 
 /* State 0 waits for state_get_stored_pointer_value, then sets the object up (with an optional
    callback pair); state 1 sets flag 0x1000 only in level 10 while
    level_get_pending_value is 2, advances the phase at +0x268 by pi/30 and pulses the
    colour at +0x78 with it.  g_current_map_index is the current level number. */
 extern void pulsing_light_init(u8 *arg0);
-extern void moby_noop_callback(void);
 extern void pulsing_light_draw_group_glows(u8 *arg0);
 extern s32 g_current_map_index[] __attribute__((sda));
 
 /* Update of the pulsing light: sets it up once loading is ready, then pulses its color between
    dim grey and white. Probably hidden on level 10 while level_get_pending_value returns 2. */
-void pulsing_l10_light_update(Moby *moby) {
+void pulsing_light_update_l10(Moby *moby) {
     u8 *pvars = moby->pvars;
     f32 phase;
     FlightMotion *moby_data;

@@ -1,10 +1,8 @@
 #include "common.h"
+#include "game/gameplay.h"
 #include "globals/buffer_slot_queue.h"
 
-extern void sceSifInitRpc(int);
-extern int sceSifBindRpc(void *, int, int);
 extern int sif_rpc_is_handle_valid(void *);
-extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
 extern BufferSlotQueue g_buffer_slot_queue __attribute__((sda));
 extern int g_gfx_buffer_slot_table[][4];
 

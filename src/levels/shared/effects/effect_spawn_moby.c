@@ -47,7 +47,7 @@ void *effect_spawn_moby(Moby *owner, char *param, char *position, char *vector)
         vars->trail_count = 0;
         newMoby->state = 0;
         g_effect_moby_count = g_effect_moby_count + 1;
-        vars->light_index = part_l00_alloc_effect_slot_2(posPtr, 0.0f, 0.0f, 0.25f, 0.14f, 1.0f);
+        vars->light_index = part_alloc_effect_slot_2_l00(posPtr, 0.0f, 0.0f, 0.25f, 0.14f, 1.0f);
         newMoby->rot[0] = math_random_angle();
         newMoby->rot[1] = math_random_angle();
         newMoby->rot[2] = math_random_angle();

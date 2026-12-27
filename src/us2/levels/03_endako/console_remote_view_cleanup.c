@@ -16,15 +16,15 @@ extern u8   g_remote_view_done_flag;
 extern u8 *g_moby_pool_start_l03[] __attribute__((sda));
 
 /* Ends the console remote view: restores the hero and camera state, sets the resident flags and releases the view. */
-void console_remote_view_cleanup_us2(char *arg_moby)
+void console_remote_view_cleanup_us2(char *moby)
 {
-    Moby *moby = arg_moby;
-    char *vars = moby->pvars;
-    void *view_data;
+    Moby *self = moby;
+    char *vars = self->pvars;
+    void *linked;
 
     func_2B8510(0);
     g_hero.pack_disabled = 0;
-    func_313378(moby->mission);
+    func_313378(self->mission);
     g_remote_view_done_flag = 1;
     *(u8 *)0x001A7B3A = 1;
     *(u8 *)0x001A7B03 = 1;
@@ -32,13 +32,13 @@ void console_remote_view_cleanup_us2(char *arg_moby)
     *(u8 *)0x001A7B04 = 1;
     *(u8 *)0x001A7B3C = 1;
     *(u8 *)0x001A7B02 = 1;
-    func_2BEE78(moby->position, moby->rot, 0, 1);
-    view_data = *(void **)(vars + 0x2C);
-    if (view_data != 0) {
-        func_311758(view_data);
+    func_2BEE78(self->position, self->rot, 0, 1);
+    linked = *(void **)(vars + 0x2C);
+    if (linked != 0) {
+        func_311758(linked);
     }
     func_311758(g_moby_pool_start_l03[0] + (*(s32 *)vars << 8));
-    moby->glow_color = 0x80468CDC;
+    self->glow_color = 0x80468CDC;
     func_32F140(*(s32 *)(vars + 0x24), -1);
     func_359FD0(&g_hero.motion, g_hero.motion.rot);
     func_30D710(0, -1);

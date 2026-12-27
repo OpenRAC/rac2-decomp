@@ -17,8 +17,7 @@ extern void gfx_append_draw_list_packet_c(void);
  * constant locals and gfx_draw_scaled_object_two_axes's bank-preserving argument order are allowed by owner rulings
  * (2026-11-08/09). */
 #include "structs/moby.h"
-
-
+#include "game/ui.h"
 
 extern s32 g_ui_l11[] __attribute__((sda));
 extern f32 g_hud_scale_l11;
@@ -86,7 +85,6 @@ extern s32 g_challenge_label_color_a __attribute__((sda));
 extern s32 g_challenge_label_color_b __attribute__((sda));
 
 extern void gfx_draw_scaled_object_two_axes(char *, f32, s32, f32, f32, f32, f32);
-extern void hud_draw_boss_health_bar(f32);
 extern s32 sprintf(char *, char *, ...);
 
 extern s32 g_hud_coord_mode;

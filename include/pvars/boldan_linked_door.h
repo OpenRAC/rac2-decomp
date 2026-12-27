@@ -5,7 +5,7 @@
 
 /*
  * Class 4432.
- * Its update: linked_l13_door_update.
+ * Its update: linked_door_update_l13.
  */
 typedef struct BoldanLinkedDoorVars {
     /* 0x00 */ s32 door_list;

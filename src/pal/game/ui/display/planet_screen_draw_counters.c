@@ -3,7 +3,6 @@
 #include "game/render.h"
 #include "game/text.h"
 
-
 struct pos {
     float x;
     float y;
@@ -27,6 +26,7 @@ extern void widget_set_position(char *, float, float, float, float);
    is scheduled differently from retail */
 void planet_screen_draw_counters_pal(char *self)
 {
+    float zero = 0.0f;
 
     sprintf(self + 0x6C0, g_str_string_format, GetLocalizedString(0xBCC));
     label_set_alignment(self + 0x470, 0);

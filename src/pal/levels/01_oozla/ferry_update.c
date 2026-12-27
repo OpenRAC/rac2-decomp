@@ -76,7 +76,7 @@ extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern LevelPath *g_paths_l01[];
 extern Moby *g_moby_pool_start_l01 __attribute__((sda));
-extern float g_water_l01_height[] __attribute__((sda));
+extern float g_water_height_l01[] __attribute__((sda));
 extern float g_ferry_height_offsets_alt[], g_ferry_height_offsets[];
 extern struct RumbleWave g_ferry_rumble_waves_a;
 extern struct RumbleWave g_ferry_rumble_waves_b;
@@ -243,7 +243,7 @@ void ferry_update_pal(Moby *moby)
             velocity.f[2] = surface;
             rate = math_random_float_range(2.0f, 3.0f);
             i = math_random_int_below(6);
-            child = part_spawn_ripple(&velocity, rate, 15600.001f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060);
+            child = part_spawn_ripple(&velocity, rate, 15600.001f, g_water_height_l01, ((u32)(i+20)<<24)|0x5060);
             if (child) child[9] = FloatToInt(16.0f)+32;
         }
         if ((float)(outbound->count-1) <= context->lookahead) {
@@ -308,7 +308,7 @@ void ferry_update_pal(Moby *moby)
                 vec_add_random_offset(target.f, 0.01f);
                 target.f[2] = surface;
                 rate = math_random_float_range(0.02f, 0.1f); i = math_random_int_below(6);
-                part_spawn_ripple(&target, rate, 9600.0f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060);
+                part_spawn_ripple(&target, rate, 9600.0f, g_water_height_l01, ((u32)(i+20)<<24)|0x5060);
             }
         } else {
             if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 10);
@@ -322,7 +322,7 @@ void ferry_update_pal(Moby *moby)
             qcopy(&target, moby->position);
             vec_add_random_offset(target.f, 0.5f); target.f[2] = surface;
             rate = math_random_float_range(2.0f, 3.0f); i = math_random_int_below(6);
-            child = part_spawn_ripple(&target, rate, 15600.001f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060);
+            child = part_spawn_ripple(&target, rate, 15600.001f, g_water_height_l01, ((u32)(i+20)<<24)|0x5060);
             if (child) child[9] = FloatToInt(16.0f)+32;
         }
         if (context->child) { cam_end_override(context->child); context->child = 0; }
@@ -350,7 +350,7 @@ void ferry_update_pal(Moby *moby)
         for (i = 0; i < 3; ++i) joint_turn_update(moby, (char *)context+0x90+i*0x80, i, 0.028800001f, 0.43200004f);
         if (moby->state != 6 && moby->state != 0 && !math_random_int_below(49)) {
             rate = math_random_float_range(3.0f, 5.0f); i = math_random_int_below(6);
-            child = part_spawn_ripple(moby->position, rate, 15600.001f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060);
+            child = part_spawn_ripple(moby->position, rate, 15600.001f, g_water_height_l01, ((u32)(i+20)<<24)|0x5060);
             if (child) child[9] = FloatToInt(16.0f)+32;
         }
         FastVecSub(&direction, moby->position, &old_position);

@@ -9,9 +9,9 @@
 
 extern CameraSystem g_camera_l00;
 extern int g_trail_ribbon_shade;
-extern void ref_L00_00418230_00(void *,int), ref_L00_00418230_01(void *);
+extern void curve_compute_next_neighbour_point_any(void *,int), effect_init_transform_record_any(void *);
 /* Draws a glowing trail as two ribbons through a list of points. The second one is wider and fainter. */
-void gfx_l00_draw_trail_ribbon(Moby *object,int alpha,Vec4 *points,int count)
+void gfx_draw_trail_ribbon_l00(Moby *object,int alpha,Vec4 *points,int count)
 {
     /* As in the resident trail renderer, retail never initializes wide.color[1].
        The assembly consumer transfers that packet word unchanged. The caller
@@ -38,9 +38,9 @@ void gfx_l00_draw_trail_ribbon(Moby *object,int alpha,Vec4 *points,int count)
     inner.f[2]=.04f; outer.f[2]=.16f;
     narrow.colors[1]=color; wide.colors[0]=color;
     inner.f[3]=1; outer.f[3]=1;
-    ref_L00_00418230_00(points,count);
-    ref_L00_00418230_01(&narrow);
-    ref_L00_00418230_01(&wide);
+    curve_compute_next_neighbour_point_any(points,count);
+    effect_init_transform_record_any(&narrow);
+    effect_init_transform_record_any(&wide);
     narrow.uv[0][0]=0; narrow.uv[0][1]=0; narrow.uv[1][0]=0;
     narrow.uv[1][1]=1; narrow.uv[2][0]=1; narrow.uv[2][1]=0;
     narrow.uv[3][0]=1; narrow.uv[3][1]=1;

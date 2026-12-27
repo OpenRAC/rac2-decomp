@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/vector.h"
@@ -20,7 +21,7 @@ extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float)
 
 /* Spawns two smoke puffs at the object: one at its position and one at a random point near it
    (PAL: 50 Hz timings). */
-void part_spawn_two_puffs_pal(u8 *self)
+void part_spawn_two_puffs_pal(Moby *self)
 {
     Vec2f speed = g_puff_speed_pair;
     Vec2f size = g_puff_size_pair;
@@ -31,11 +32,11 @@ void part_spawn_two_puffs_pal(u8 *self)
     s32 i;
 
     vec_clear_128(vel);
-    part_spawn_hero_relative(self + 0x10, vel, kind.a, PAL_FRAMES(math_random_int_range(count.r[0].a, count.r[0].b)) & 0xFF,
+    part_spawn_hero_relative(self->position, vel, kind.a, PAL_FRAMES(math_random_int_range(count.r[0].a, count.r[0].b)) & 0xFF,
                   math_random_int_below(0xFF) & 0xFF, 0, size.x);
     for (i = 0; i < 1; i++) {
         vec_random_direction(pos, 0.0f, 0.5f);
-        FastVecAdd(pos, pos, self + 0x10);
+        FastVecAdd(pos, pos, self->position);
         vel[2] = -(math_random_float_range(speed.x, speed.y) * PAL_SPEED(PER_SEC(1)));
         part_spawn_hero_relative(pos, vel, kind.b, PAL_FRAMES(math_random_int_range(count.r[1].a, count.r[1].b)) & 0xFF,
                       math_random_int_below(0xFF) & 0xFF, 0, size.y);

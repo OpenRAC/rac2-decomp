@@ -1,54 +1,55 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "vector_math.h"
 
 extern u8 *part_spawn_spinning_spark_pal(void *, f32, f32, f32, s32, void *, f32, u32, s32);
 
 /* Spawn two colored particles and one white particle below the object. */
-void part_spawn_below_object_pal(u8 *moby)
+void part_spawn_below_object_pal(Moby *moby)
 {
-    f32 vel[4] __attribute__((aligned(16)));
+    f32 velocity[4] __attribute__((aligned(16)));
     f32 pos[4] __attribute__((aligned(16)));
-    s32 count;
+    s32 spin_speed;
     u8 *first;
-    vel[0] = 0.0f;
-    vel[2] = -0.5f;
-    vel[3] = 1.0f;
-    vel[1] = 0.0f;
-    count = math_random_int_below(16);
-    if (math_random_int_below(2)) count = -count;
-    qcopy(pos, moby + 0x10);
+    velocity[0] = 0.0f;
+    velocity[2] = -0.5f;
+    velocity[3] = 1.0f;
+    velocity[1] = 0.0f;
+    spin_speed = math_random_int_below(16);
+    if (math_random_int_below(2)) spin_speed = -spin_speed;
+    qcopy(pos, moby->position);
     pos[2] -= 0.25f;
-    first = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, count, vel, 420000.0f, 0xdf204080, 0);
+    first = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, spin_speed, velocity, 420000.0f, 0xdf204080, 0);
     if (first) {
-        u8 *data = first + 0x20;
+        u8 *puff = first + 0x20;
         *(s16 *)(first + 0xa) = 8;
         first[9] = FloatToInt(4.0f) + 112;
-        *(s32 *)(data + 4) = 2;
-        data[0xa] = 0xdf;
-        data[0xb] = first[0xa];
+        *(s32 *)(puff + 4) = 2;
+        puff[0xa] = 0xdf;
+        puff[0xb] = first[0xa];
     }
     {
-        u8 *particle = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, count, vel, 420000.0f, 0xdf204080, 0);
+        u8 *particle = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, spin_speed, velocity, 420000.0f, 0xdf204080, 0);
         if (particle) {
-            u8 *data = particle + 0x20;
+            u8 *puff = particle + 0x20;
             /* Retail updates the first particle here as well. */
             *(s16 *)(first + 0xa) = 8;
             first[9] = FloatToInt(4.0f) + 112;
-            *(s32 *)(data + 4) = 2;
-            data[0xa] = 0xdf;
-            data[0xb] = first[0xa];
+            *(s32 *)(puff + 4) = 2;
+            puff[0xa] = 0xdf;
+            puff[0xb] = first[0xa];
         }
     }
     {
-        u8 *particle = part_spawn_spinning_spark_pal(pos, 0.05f, 1.0f, 0.97f, 16, vel, 210000.0f, 0xdfffffff, 0);
+        u8 *particle = part_spawn_spinning_spark_pal(pos, 0.05f, 1.0f, 0.97f, 16, velocity, 210000.0f, 0xdfffffff, 0);
         if (particle) {
-            u8 *data = particle + 0x20;
+            u8 *puff = particle + 0x20;
             particle[9] = FloatToInt(4.0f) + 112;
             *(s16 *)(particle + 0xa) = 4;
             particle[8] = math_random_int_below(255);
-            *(s32 *)(data + 4) = 2;
-            data[0xa] = 0xdf;
-            data[0xb] = first[0xa];
+            *(s32 *)(puff + 4) = 2;
+            puff[0xa] = 0xdf;
+            puff[0xb] = first[0xa];
         }
     }
 }

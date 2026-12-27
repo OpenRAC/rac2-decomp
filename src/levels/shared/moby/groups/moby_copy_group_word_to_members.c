@@ -1,9 +1,8 @@
 #include "common.h"
+#include "game/gameplay.h"
 #include "globals/scene_playback_state.h"
 
-
 extern ScenePlaybackState g_scene_playback_state_l08;
-extern void level_apply_nearest_env_preset(s32);
 
 /* hands the group's first member on, then copies its 8-byte word at +0x38 to every other member */
 void moby_copy_group_word_to_members(void)

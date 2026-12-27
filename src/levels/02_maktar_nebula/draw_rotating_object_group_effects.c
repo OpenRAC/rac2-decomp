@@ -18,7 +18,7 @@ extern float g_quad_packet_uv_pairs[][2] SDATA(D_L02_001B0A78);
 extern float g_quad_packet_extents[][4] MACRO_ADDR;
 extern float g_quad_packet_extents_gp[][4] SDATA(D_L02_001B0AB0);
 extern float g_quad_packet_extents_alt_gp[][4] SDATA(D_L02_001B0AF0);
-extern int g_quad_l02_packet_texture_id __attribute__((sda));
+extern int g_quad_packet_texture_id_l02 __attribute__((sda));
 extern unsigned int g_quad_packet_color_pair[] SDATA(D_L02_001B0B38);
 extern float g_quad_packet_extent_step __attribute__((sda));
 extern float g_quad_packet_uv_table[][2] MACRO_ADDR;
@@ -94,7 +94,7 @@ void DrawRotatingObjectGroupEffects(Moby *actor) {
             }
         }
     }
-    packet[0].tex0 = GetEffectTextureDescriptor(g_quad_l02_packet_texture_id);
+    packet[0].tex0 = GetEffectTextureDescriptor(g_quad_packet_texture_id_l02);
     for (uvIndex = 0; uvIndex < 4; uvIndex++) {
         packet[0].uv[uvIndex][0] = g_quad_packet_uv_table_gp[uvIndex][0];
         packet[0].uv[uvIndex][1] = g_quad_packet_uv_table[uvIndex][1];

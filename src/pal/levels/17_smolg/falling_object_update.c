@@ -21,15 +21,15 @@ extern int platform_is_player_inside_footprint(void *);
 
 /* Falling object (PAL): drops to the ground while the player is under it and hurts the player if
    it lands on them, then breaks apart with a burst of effects and a sound. */
-void falling_l17_object_update_pal(Moby *self) {
-    Vec4 old_position, delta;
+void falling_object_update_l17_pal(Moby *self) {
+    Vec4 oldpos, delta;
     char collision[0x30];
     char *position;
     FallingObjectVars *data = self->pvars;
     float ground;
     if (data->unk_AC == 1) return;
     position = self->position;
-    old_position.q = *(VecQuad *)self->position;
+    oldpos.q = *(VecQuad *)self->position;
     if (self->state == 0) {
         if (data->respawn_group != -1) {
             ground = coll_probe_ground_height_below(position, 0, 0.5f);
@@ -64,6 +64,6 @@ void falling_l17_object_update_pal(Moby *self) {
             data->shake_frames += 1;
         }
     }
-    FastVecSub(&delta, position, &old_position);
+    FastVecSub(&delta, position, &oldpos);
     moby_ride_from_poses(&data->ride, &delta, self->rot, self->rot);
 }

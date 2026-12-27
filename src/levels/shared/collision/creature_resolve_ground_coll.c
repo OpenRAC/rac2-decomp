@@ -2,11 +2,9 @@
 #include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/enemies.h"
 
-extern void moby_probe_ground(char *, char *);
-extern float math_facing_angle_from_vector(char *, float *, const void *);
-extern float vec_get_vertical_offset(char *, char *, char *);
-extern void vec_add_transformed_point(char *, char *, float, float, float);
 extern char g_spherical_world_center_l13[] MACRO_ADDR;
 
 /* Probes the ground under a creature and updates its grounded and airborne frame counters. Sets

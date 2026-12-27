@@ -15,11 +15,11 @@ extern float g_spinning_spark_min_speed __attribute__((sda));
 extern float g_spinning_spark_max_speed __attribute__((sda));
 extern int g_spinning_spark_primary_color __attribute__((sda));
 extern int g_spinning_spark_secondary_color __attribute__((sda));
-extern float ref_L22_003FB9B8_06 __attribute__((sda)); /* the gravity */
+extern float g_spark_burst_gravity __attribute__((sda)); /* the gravity */
 
 /* Throws up count pairs of sparks, 40 to 88 degrees steep: a glow and a smaller one inside it that turns the other
    way. */
-void part_l22_emit_spark_burst(float *position, float *direction, int count)
+void part_emit_spark_burst_l22(float *position, float *direction, int count)
 {
     float velocity[4] __attribute__((aligned(16)));
     float point[4] __attribute__((aligned(16)));
@@ -47,7 +47,7 @@ void part_l22_emit_spark_burst(float *position, float *direction, int count)
         point[0] += math_random_signed_float_range(0.0f, 0.0375f);
         point[1] += math_random_signed_float_range(0.0f, 0.0375f);
         point[2] += math_random_signed_float_range(0.0f, 0.0375f);
-        part_spawn_ground_effect(point, 30, size * 0.1f, size, g_spinning_spark_primary_color, 0, spin_side, velocity, ref_L22_003FB9B8_06, 0);
-        part_spawn_ground_effect(point, 30, size * 0.07f, size * 0.7f, g_spinning_spark_secondary_color, 1, -spin_side, velocity, ref_L22_003FB9B8_06, 0);
+        part_spawn_ground_effect(point, 30, size * 0.1f, size, g_spinning_spark_primary_color, 0, spin_side, velocity, g_spark_burst_gravity, 0);
+        part_spawn_ground_effect(point, 30, size * 0.07f, size * 0.7f, g_spinning_spark_secondary_color, 1, -spin_side, velocity, g_spark_burst_gravity, 0);
     }
 }

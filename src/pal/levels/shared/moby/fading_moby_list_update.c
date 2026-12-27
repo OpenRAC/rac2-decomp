@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
 #include "globals/fading_moby_entry.h"
 
 extern FadingMobyEntry g_fading_moby_list[];
@@ -10,9 +12,7 @@ extern int g_fading_moby_count[] __attribute__((sda));
 extern float g_fade_duration_scale __attribute__((sda));
 extern int g_model_trail_params[3] __attribute__((sda));
 extern char *g_fade_color_table[] __attribute__((sda));
-extern void ref_L00_003E7C88_00(float *, float, float);
 extern void part_spawn_model_trails_pal(char *, void *, float);
-extern void moby_set_fading_alpha_color(int, char *);
 
 /* Fades out each moby in the fading list and removes it from the list when the fade ends (PAL: 50 Hz fade rate). */
 void fading_moby_list_update_pal(void) {
@@ -27,7 +27,7 @@ void fading_moby_list_update_pal(void) {
             FadingMobyEntry *entry = &g_fading_moby_list[i];
             Moby *moby = entry->object;
             if (*fade != zero) {
-                ref_L00_003E7C88_00(fade, 0.0f, g_fade_duration_scale * 0.020000001f);
+                ApproachValue(fade, 0.0f, g_fade_duration_scale * 0.020000001f);
                 part_spawn_model_trails_pal(moby, g_model_trail_params, *fade);
                 moby_set_fading_alpha_color(i, g_fade_color_table[0]);
             } else {

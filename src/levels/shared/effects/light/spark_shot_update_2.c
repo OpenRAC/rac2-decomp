@@ -23,7 +23,7 @@ extern int coll_test_point(float,void *,int,int);
 extern int coll_process_hit(void *, float, int, int, void *);
 /* Per-frame update for moby class 4707 (a spark shot). */
 /* Drifts a spark shot, spawns its effects, and explodes it on contact or timeout unless the hit is its owner. */
-void spark_l18_shot_update(Moby *moby) {
+void spark_shot_update_l18(Moby *moby) {
     float next_pos[4] __attribute__((aligned(16)));
     State *pvars = moby->pvars;
     int throttle_effects;

@@ -56,10 +56,7 @@ extern u8 g_cutscene_scratch_d_l08[] __attribute__((sda));
 extern f32 g_effect_match_values_l08[] __attribute__((sda));
 
 /* For UpdateItemTraderNpc. */
-extern s32 level_get_saved_count(void);
-extern void moby_disable_object_list_flags(void);
 extern void text_print_localized_formatted(int, ...);
-extern void moby_restore_object_list_flags(void);
 extern void STUB_printf(const char *, ...);
 
 /* One 0x100-byte entity of the table at g_moby_pool_start_l08. */

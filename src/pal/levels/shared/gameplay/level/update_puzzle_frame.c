@@ -11,7 +11,7 @@ extern unsigned int g_save_menu_flags __attribute__((sda));
 extern int g_level_game_mode __attribute__((sda));
 extern Moby *g_level_update_object __attribute__((sda));
 extern void level_count_active_records(void);
-extern unsigned int ref_L00_0036FA68_00(void);
+extern unsigned int stub_return_zero_4_any_3(void);
 extern void subtitle_update_state_machine(void);
 
 /* Runs the level's tick chain once: the three-argument engine reset, a gate on the resident
@@ -25,7 +25,7 @@ void update_puzzle_frame_pal(void)
         if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0) == 0)
             return;
     }
-    if (ref_L00_0036FA68_00() != 0)
+    if (stub_return_zero_4_any_3() != 0)
         return;
     game_reset_frame_counters();
     UpdateSoundVoices();

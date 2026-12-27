@@ -16,12 +16,13 @@
 #include "game/camera.h"
 #include "globals/nuke_aim_query_config.h"
 #include "structs/rumble.h"
+#include "game/render.h"
 
 #define PAD ((PadState *)g_pad_state)
-extern NukeAimQueryConfig g_nuke_l00_aim_query_config;
+extern NukeAimQueryConfig g_nuke_aim_query_config_l00;
 extern RumbleWave g_mini_nuke_rumble_waves[];
 extern unsigned char g_gravity_bomb_weapon_index[];
-extern float g_nuke_l00_launch_speed __attribute__((sda));
+extern float g_nuke_launch_speed_l00 __attribute__((sda));
 extern float g_nuke_launch_angle __attribute__((sda));
 extern float g_nuke_move_speed __attribute__((sda));
 extern float g_nuke_fall_speed __attribute__((sda));
@@ -33,10 +34,9 @@ extern void cancel_hero_item_animation_pal(void);
 extern void start_equipped_item_animation_pal(void);
 extern char *mini_nuke_projectile_spawn_pal(int, char *, char *);
 extern void moby_apply_active_effect_pal(void *);
-extern void ref_L00_003C2FC8_00(void (*)(void *), void *);
 
 /* Updates the Mini-Nuke moby: picks an aim target and fires when the player presses the button (PAL). */
-void mini_l00_nuke_update_pal(Moby *object) {
+void mini_nuke_update_l00_pal(Moby *object) {
     MiniNukeVars *state = object->pvars;
     Moby *target;
     TargetInfo *info;
@@ -60,12 +60,12 @@ void mini_l00_nuke_update_pal(Moby *object) {
     } else {
         g_hero.weapon_cooldown = 0x21;
         if (!target) {
-            config = g_nuke_l00_aim_query_config;
+            config = g_nuke_aim_query_config_l00;
             target = SelectBestTargetInCone(&position, g_hero.facing, &scratch, 0.3926991f, (PI / 4),
                                   0, 0, 0, 11.1f, 0.0f, 0.0f, 0, &config);
         }
     }
-    CalculateAimedLaunchVelocity(&config, &position, target, 0, g_nuke_launch_angle, g_nuke_l00_launch_speed,
+    CalculateAimedLaunchVelocity(&config, &position, target, 0, g_nuke_launch_angle, g_nuke_launch_speed_l00,
                    g_nuke_fall_speed * PAL_SPEED(PER_SEC(1)), g_nuke_move_speed * PAL_ACCEL(PER_SEC_SQ(1)));
     state->has_hit = coll_trace_projectile_to_impact_pal(&position, &config, state, state->normal, object, 0, 0,
                                           g_nuke_move_speed * PAL_ACCEL(PER_SEC_SQ(1)));
@@ -103,5 +103,5 @@ void mini_l00_nuke_update_pal(Moby *object) {
         }
     }
     fast_dec_float_timer(&state->timer);
-    ref_L00_003C2FC8_00(moby_apply_active_effect_pal, object);
+    gfx_register_overlay_draw_callback(moby_apply_active_effect_pal, object);
 }

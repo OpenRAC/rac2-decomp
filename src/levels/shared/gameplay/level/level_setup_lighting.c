@@ -30,11 +30,11 @@ typedef struct {
 
 extern L04Table g_water_light_heading_source;
 extern L04Lighting g_water_lighting_values MACRO_ADDR;
-extern f32 ref_L04_003A1868_02 __attribute__((sda));
-extern f32 ref_L04_003A1868_03 __attribute__((sda));
-extern f32 ref_L04_003A1868_04 __attribute__((sda));
-extern f32 ref_L04_003A1868_05 __attribute__((sda));
-extern u32 ref_L04_003A1868_06 __attribute__((sda));
+extern f32 g_water_ripple_offset_x __attribute__((sda));
+extern f32 g_fog_far_distance __attribute__((sda));
+extern f32 g_fog_near_value __attribute__((sda));
+extern f32 g_fog_far_value __attribute__((sda));
+extern u32 g_fog_color __attribute__((sda));
 extern void *g_water_lighting_setup_args[3] MACRO_ADDR;
 
 /* Sets the level's lighting values: the light direction comes from the angle
@@ -45,7 +45,7 @@ void level_setup_lighting(void *first, void *second, void *third) {
     f32 angle;
     f32 scale;
 
-    ref_L04_003A1868_02 = 16.0f;
+    g_water_ripple_offset_x = 16.0f;
     g_water_lighting_values.f00 = 16.0f;
     g_water_lighting_values.f04 = -8.0f;
     g_water_lighting_values.f08 = -8.0f;
@@ -62,10 +62,10 @@ void level_setup_lighting(void *first, void *second, void *third) {
     g_water_lighting_values.f28 = 64;
     g_water_lighting_values.f38 = 127;
     g_water_lighting_values.f39 = 127;
-    ref_L04_003A1868_03 = 32768.0f;
-    ref_L04_003A1868_04 = 255.0f;
-    ref_L04_003A1868_05 = 48.0f;
-    ref_L04_003A1868_06 = 0;
+    g_fog_far_distance = 32768.0f;
+    g_fog_near_value = 255.0f;
+    g_fog_far_value = 48.0f;
+    g_fog_color = 0;
     g_water_lighting_setup_args[0] = first;
     g_water_lighting_setup_args[1] = second;
     g_water_lighting_setup_args[2] = third;

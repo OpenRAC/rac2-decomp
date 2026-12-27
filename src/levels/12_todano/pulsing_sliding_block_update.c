@@ -15,13 +15,13 @@ extern float g_block_max_position __attribute__((sda));
 extern float g_block_pull_strength __attribute__((sda));
 extern float g_block_spring_strength __attribute__((sda));
 extern float g_block_damping __attribute__((sda));
-typedef struct { float origin[4]; float position, velocity, angle; } State;
+typedef struct { float origin[4]; float position, velocity, angle; } PulsingSlidingBlockState;
 
 /* Todano's copy of tether_anchor_update: the same pulsing actor and spring-driven slide. */
 /* Moby class 2731 and 2732 update: a glowing block that pulses, then slides out on a spring
    once the hero hits it. */
 void pulsing_sliding_block_update(Moby *actor) {
-    State *vars = actor->pvars;
+    PulsingSlidingBlockState *vars = actor->pvars;
     VecQuad offset_vec;
     int brightness;
     float slide_dir;

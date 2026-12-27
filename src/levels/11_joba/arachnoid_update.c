@@ -75,7 +75,7 @@ void joba_enemy_init(u8 *moby_arg) {
     get_moby_color(moby, &vars->child_280, &vars->escape_path, &vars->area);
     vars->info.weight = 3;
     vars->info.aim_height = 1.5f;
-    *(u8 *)((char *)vars + 0x29) = 1;
+    vars->info.unk_09 = 1;
     moby->flags |= 0x100;
     joba_enemy_reset(moby);
     vars->damage_taken = -1;
@@ -258,7 +258,7 @@ void swinging_linked_moby_update(u8 *moby_arg) {
 s32 joba_enemy_apply_source_damage(Moby *moby_arg) {
     JobaTribesmanVars *vars = moby_arg->pvars;
     Impact *source = moby_get_hit((s32)vars->child_280, 0x10000, 0);
-    if ((Moby *)source != 0) {
+    if (source != 0) {
         vars->info.health = vars->info.health - source->damage;
         return 1;
     }

@@ -14,47 +14,31 @@ extern char g_str_sound_screen_format[];
 extern char g_str_menu_option_format_l00[];
 extern int sprintf(char *, const char *, ...);
 
-extern void Fc558ca70_FUN_0033AE28(char *p);
-
-extern void Fc558ca70_FUN_0033B018(char *p, float a, float b);
-
-extern int Fc558ca70_FUN_002E5E58(int a, int b, int c);
-
-extern volatile unsigned char Fc558ca70_D_001A7B95 __attribute__((sda));
-
-extern volatile unsigned char Fc558ca70_D_001A7B94 __attribute__((sda));
 
 
-extern void F5979c03f_FUN_0033AE28 (char *object);
 
-extern void F5979c03f_FUN_0033B018 (char *object, float x, float y);
+extern volatile unsigned char g_toggle_option_a __attribute__((sda));
 
-extern int F5979c03f_FUN_002E5E58 (int a, int b, int c);
+extern volatile unsigned char g_subtitles_option __attribute__((sda));
 
-extern void Fb7feb893_FUN_0033AE28(char *p);
 
-extern void Fb7feb893_FUN_0033B018(char *p, float a, float b);
 
-extern int Fb7feb893_FUN_002E5E58(int a, int b, int c);
 
-extern volatile unsigned char Fb7feb893_D_001A7BB2 __attribute__((sda));
 
-extern volatile unsigned char Fb7feb893_D_001A7BB3 __attribute__((sda));
 
-extern void Fb1bbe20c_FUN_0033AE28(char *p);
 
-extern void Fb1bbe20c_FUN_0033B018(char *p, float x, float y);
+extern volatile unsigned char g_option_toggle_b __attribute__((sda));
 
-extern int Fb1bbe20c_FUN_002E5E58(int a, int b, int c);
+extern volatile unsigned char g_weapon_wheel_enabled __attribute__((sda));
 
-extern volatile unsigned char Fb1bbe20c_D_001A7BB2 __attribute__((sda));
+
+
+
+extern volatile unsigned char g_option_toggle_b __attribute__((sda));
 
 void* list_page_construct(void* param_1);
 
-
 extern unsigned long long option_list_construct(unsigned long long);
-
-extern int list_menu_get_selected_index(int);
 
 /* Handles input for the two-switch option menu: up/down moves the cursor and the confirm button flips the chosen switch. */
 int helpdesk_screen_update(UiToggleScreen *object, int flags)
@@ -63,25 +47,25 @@ int helpdesk_screen_update(UiToggleScreen *object, int flags)
     float *position;
     int selected;
 
-    Fc558ca70_FUN_0033AE28(child);
+    prompt_bar_update(child);
     position = object->position;
-    Fc558ca70_FUN_0033B018(child, position[0], position[1]);
+    prompt_bar_set_position(child, position[0], position[1]);
     if (flags & 0x1000) {
-        Fc558ca70_FUN_002E5E58(3, 0, 0);
+        snd_play_from_global_bank(3, 0, 0);
         selected = object->selected;
         object->selected = (selected + 1) % 2;
     } else if (flags & 0x4000) {
-        Fc558ca70_FUN_002E5E58(3, 0, 0);
+        snd_play_from_global_bank(3, 0, 0);
         selected = object->selected;
         object->selected = (selected + 1) % 2;
     } else if (flags & 0x40) {
-        Fc558ca70_FUN_002E5E58(4, 0, 0);
+        snd_play_from_global_bank(4, 0, 0);
         switch (object->selected) {
         case 0:
-            Fc558ca70_D_001A7B95 = Fc558ca70_D_001A7B95 == 0;
+            g_toggle_option_a = g_toggle_option_a == 0;
             break;
         case 1:
-            Fc558ca70_D_001A7B94 = Fc558ca70_D_001A7B94 == 0;
+            g_subtitles_option = g_subtitles_option == 0;
             break;
         }
     }
@@ -96,7 +80,6 @@ char *sound_screen_construct(UiSoundScreen *object)
     bar_construct(&object->second_bar);
     return object;
 }
-
 
 /* Draws the audio options menu: the two volume sliders and the sound mode line. */
 void sound_screen_draw(UiSoundScreen *object)
@@ -130,10 +113,9 @@ void sound_screen_draw(UiSoundScreen *object)
 /* Cleans up the one-switch option menu. */
 char *subtitles_screen_construct(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
-
 
 /* Handles input for a one-switch option menu: the confirm button flips the switch. */
 int subtitles_screen_update (UiToggleScreen *object, int flags)
@@ -142,20 +124,19 @@ int subtitles_screen_update (UiToggleScreen *object, int flags)
   float *position;
   int discarded;
 
-  F5979c03f_FUN_0033AE28 (&object->prompts);
+  prompt_bar_update (&object->prompts);
   position = object->position;
-  F5979c03f_FUN_0033B018 (&object->prompts, position[0], position[1]);
+  prompt_bar_set_position (&object->prompts, position[0], position[1]);
 
   if ((flags & 0x40) && object->selected == 0)
     {
-      discarded = F5979c03f_FUN_002E5E58 (4, 0, 0);
+      discarded = snd_play_from_global_bank (4, 0, 0);
       (void) discarded;
       *setting = (*setting < 1);
     }
 
   return (flags >> 6) & 1;
 }
-
 
 extern SolTextPair g_on_off_text_ids_l00;
 extern char g_str_menu_option_format_l00[];
@@ -181,14 +162,12 @@ void subtitles_screen_draw(UiToggleScreen *object)
     text_draw_centered_small(0x100, 0xAA, color, buffer, -1);
 }
 
-
 /* Cleans up a one-switch option menu. */
 char *controls_screen_construct(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
-
 
 /* Handles input for the second two-switch option menu: up/down moves the cursor and confirm flips a switch. */
 int controls_screen_update(UiToggleScreen *object, int flags)
@@ -197,58 +176,55 @@ int controls_screen_update(UiToggleScreen *object, int flags)
     float *position;
     int selected;
 
-    Fb7feb893_FUN_0033AE28(child);
+    prompt_bar_update(child);
     position = object->position;
-    Fb7feb893_FUN_0033B018(child, position[0], position[1]);
+    prompt_bar_set_position(child, position[0], position[1]);
     if (flags & 0x1000) {
-        Fb7feb893_FUN_002E5E58(3, 0, 0);
+        snd_play_from_global_bank(3, 0, 0);
         selected = object->selected;
         object->selected = (selected + 1) % 2;
     } else if (flags & 0x4000) {
-        Fb7feb893_FUN_002E5E58(3, 0, 0);
+        snd_play_from_global_bank(3, 0, 0);
         selected = object->selected;
         object->selected = (selected + 1) % 2;
     } else if (flags & 0x40) {
-        Fb7feb893_FUN_002E5E58(4, 0, 0);
+        snd_play_from_global_bank(4, 0, 0);
         switch (object->selected) {
         case 0:
-            Fb7feb893_D_001A7BB2 = Fb7feb893_D_001A7BB2 == 0;
+            g_option_toggle_b = g_option_toggle_b == 0;
             break;
         case 1:
-            Fb7feb893_D_001A7BB3 = Fb7feb893_D_001A7BB3 == 0;
+            g_weapon_wheel_enabled = g_weapon_wheel_enabled == 0;
             break;
         }
     }
     return (flags >> 6) & 1;
 }
 
-
 /* Cleans up the two-switch option menu. */
 char *vibration_screen_construct(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
-
 
 /* Handles input for a one-switch option menu: the confirm button flips the switch. */
 int vibration_screen_update(UiToggleScreen *object, int flags)
 {
     float *vec;
 
-    Fb1bbe20c_FUN_0033AE28(&object->prompts);
+    prompt_bar_update(&object->prompts);
     vec = object->position;
-    Fb1bbe20c_FUN_0033B018(&object->prompts, vec[0], vec[1]);
+    prompt_bar_set_position(&object->prompts, vec[0], vec[1]);
 
     if ((flags & 0x40) && object->selected == 0) {
-        int discarded = Fb1bbe20c_FUN_002E5E58(4, 0, 0);
+        int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        Fb1bbe20c_D_001A7BB2 = (Fb1bbe20c_D_001A7BB2 < 1);
+        g_option_toggle_b = (g_option_toggle_b < 1);
     }
 
     return (flags >> 6) & 1;
 }
-
 
 /* Draws the one-switch option line with its current on/off text. */
 void vibration_screen_draw(UiToggleScreen *object)
@@ -267,28 +243,26 @@ void vibration_screen_draw(UiToggleScreen *object)
     text_draw_centered_small(0x100, 0xAA, 0x80F0F0F0UL, buffer, -1);
 }
 
-
 /* Cleans up a one-switch option menu. */
 char *single_toggle_d_construct(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
-
 
 /* Handles input for a one-switch option menu: the confirm button flips the switch. */
 int single_toggle_d_update(UiToggleScreen *object, int flags)
 {
     float *vec;
 
-    Fb1bbe20c_FUN_0033AE28(&object->prompts);
+    prompt_bar_update(&object->prompts);
     vec = object->position;
-    Fb1bbe20c_FUN_0033B018(&object->prompts, vec[0], vec[1]);
+    prompt_bar_set_position(&object->prompts, vec[0], vec[1]);
 
     if ((flags & 0x40) && object->selected == 0) {
-        int discarded = Fb1bbe20c_FUN_002E5E58(4, 0, 0);
+        int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        Fb1bbe20c_D_001A7BB2 = (Fb1bbe20c_D_001A7BB2 < 1);
+        g_option_toggle_b = (g_option_toggle_b < 1);
     }
 
     return (flags >> 6) & 1;
@@ -297,24 +271,23 @@ int single_toggle_d_update(UiToggleScreen *object, int flags)
 /* Cleans up a one-switch option menu. */
 char *single_toggle_e_construct(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
-
 
 /* Handles input for a one-switch option menu: the confirm button flips the switch. */
 int single_toggle_e_update(UiToggleScreen *object, int flags)
 {
     float *vec;
 
-    Fb1bbe20c_FUN_0033AE28(&object->prompts);
+    prompt_bar_update(&object->prompts);
     vec = object->position;
-    Fb1bbe20c_FUN_0033B018(&object->prompts, vec[0], vec[1]);
+    prompt_bar_set_position(&object->prompts, vec[0], vec[1]);
 
     if ((flags & 0x40) && object->selected == 0) {
-        int discarded = Fb1bbe20c_FUN_002E5E58(4, 0, 0);
+        int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        Fb1bbe20c_D_001A7BB2 = (Fb1bbe20c_D_001A7BB2 < 1);
+        g_option_toggle_b = (g_option_toggle_b < 1);
     }
 
     return (flags >> 6) & 1;
@@ -327,7 +300,6 @@ void* list_page_construct(void* object)
   option_list_construct(&((UiListPage *)object)->list);
   return object;
 }
-
 
 /* Returns the list entry that is currently selected. */
 int list_page_get_selected_record(UiListPage *owner)

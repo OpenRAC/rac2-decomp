@@ -25,9 +25,8 @@ extern int g_hoverbomb_fire_held;
 extern float g_hoverbomb_gun_offset[4] __attribute__((sda));
 extern int g_hoverbomb_fire_delay __attribute__((sda));
 extern int g_hoverbomb_fire_repeat __attribute__((sda));
-extern void moby_init_vars_once(char *);
 extern void moby_fire_shot_pal(char *, void *);
-extern s32 hero_l00_set_move_state_pal(int, int);
+extern s32 hero_set_move_state_l00_pal(int, int);
 extern void cancel_hero_item_animation_pal(void);
 extern void start_equipped_item_animation_pal(void);
 /* The caller deliberately supplies a sixth GPR word (4) in the call slot;
@@ -36,13 +35,13 @@ extern void start_equipped_item_animation_pal(void);
 extern void hud_add_moby_marker(float, float, float, void *, u32, void *, int, int, int);
 struct RumbleWave;
 
-/* hoverbomb_l00_gun_update_pal, the PAL copy of hoverbomb_gun_update: the same C, where 10, 40 and 23 frames
+/* hoverbomb_gun_update_l00_pal, the PAL copy of hoverbomb_gun_update: the same C, where 10, 40 and 23 frames
  * become 8, 33 and 19, and the two int timers are scaled to 50 Hz as they are stored.
  * Coordinate the multi-object interaction and its repeat/cooldown timers. */
 
 typedef struct { char *target; int pad04; float timer; s16 delay; s16 repeat; } BeamState;
 
-void hoverbomb_l00_gun_update_pal(Moby *object) {
+void hoverbomb_gun_update_l00_pal(Moby *object) {
     float origin[4];
     WeaponRow *entry;
     BeamState *state = object->pvars;
@@ -52,7 +51,7 @@ void hoverbomb_l00_gun_update_pal(Moby *object) {
     int phase;
 
     moby_init_vars_once(object);
-    if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK) hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.lock_target != 0) g_hero.aim_target = g_hero.lock_target;
     if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(object, 1, 0, 8, 0);

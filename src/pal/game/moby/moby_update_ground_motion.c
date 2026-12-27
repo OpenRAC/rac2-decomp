@@ -27,9 +27,9 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
         struct { float normal[4], work[4], ray_start[4]; } collision;
         float rotation[12];
     } scratch;
-    float ray_end[4], impact[4];
+    float rayEnd[4], impact[4];
     float speed, root1, root2, length;
-    float t, ground, accel, response, distance;
+    float fall_time, ground_height, anim_speed_target, bounce_scale, distance;
     int flags=0;
     int fallback;
     TargetInfo *record;
@@ -48,10 +48,10 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
     offset[2]=state->height;
     matrix_mul_vec3(offset,offset,object->rot_rows);
     FastVecAdd(original,offset,object->position);
-    ground=coll_probe_ground_height_below(original,0.5f,0);
+    ground_height=coll_probe_ground_height_below(original,0.5f,0);
     if (!GetCollHitMaterial()) {
-        if (!state->water_frames && ground<=original[2] && original[2]+state->velocity[2]<ground) state->water_frames=1;
-        ground=coll_get_ground_height_under_object(object->position);
+        if (!state->water_frames && ground_height<=original[2] && original[2]+state->velocity[2]<ground_height) state->water_frames=1;
+        ground_height=coll_get_ground_height_under_object(object->position);
     }
     if (state->water_frames) {
         if (state->water_frames<4) FastVecScale(state->velocity,state->velocity,0.7f);
@@ -62,37 +62,37 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
     else if (object->next_seq!=state->air_anim && state->land_anim_time!=-1.0f && state->top_anim_time!=-1.0f) {
         switch (state->phase) {
         case 0: {
-            float flight_time, numerator;
-            flight_time=math_fabs(state->velocity[2]/ state->gravity_now);
-            if (2.0f<flight_time) {
+            float flightTime, numerator;
+            flightTime=math_fabs(state->velocity[2]/ state->gravity_now);
+            if (2.0f<flightTime) {
                 distance=moby_get_anim_value(object);
                 numerator=state->top_anim_time-distance;
                 numerator=numerator+numerator;
-                accel=numerator/flight_time;
-                if (0.0f<accel) ApproachValue(&object->anim_speed,accel,PAL_SPEED(0.2f));
+                anim_speed_target=numerator/flightTime;
+                if (0.0f<anim_speed_target) ApproachValue(&object->anim_speed,anim_speed_target,PAL_SPEED(0.2f));
             }
             break;
         }
         case 1:
             if (state->land_anim_time<=moby_get_anim_value(object)) { object->anim_speed=0; break; }
-            else if (state->air_anim!=255 && (ground==0.0f || ground<state->min_height || 10.0f<object->position[2]-ground)) {
+            else if (state->air_anim!=255 && (ground_height==0.0f || ground_height<state->min_height || 10.0f<object->position[2]-ground_height)) {
                 if (object->next_seq!=state->air_anim) anim_start_blended_pal(object,state->air_anim,0,4);
                 if (0.006f<state->fall_gravity_now) state->fall_gravity_now=0.006f;
                 break;
             }
             {
                 float numerator;
-                float half_gravity=state->fall_gravity_now*-0.5f;
-                t=60.0f;
-                if (math_solve_quadratic(&root1,&root2,half_gravity,state->velocity[2]-half_gravity,object->position[2]-ground)>0 && 0.0f<root1 && root1<t) t=root1;
-                if (t<0.0001f) t=0.0001f;
+                float halfGravity=state->fall_gravity_now*-0.5f;
+                fall_time=60.0f;
+                if (math_solve_quadratic(&root1,&root2,halfGravity,state->velocity[2]-halfGravity,object->position[2]-ground_height)>0 && 0.0f<root1 && root1<fall_time) fall_time=root1;
+                if (fall_time<0.0001f) fall_time=0.0001f;
                 distance=moby_get_anim_value(object);
                 numerator=state->land_anim_time-distance;
                 numerator=numerator+numerator;
-                accel=numerator/t;
-                if (2.0f<accel) accel=2.0f;
-                else if (accel<0.0f) accel=0.0f;
-                ApproachValue(&object->anim_speed,accel,PAL_SPEED(0.2f));
+                anim_speed_target=numerator/fall_time;
+                if (2.0f<anim_speed_target) anim_speed_target=2.0f;
+                else if (anim_speed_target<0.0f) anim_speed_target=0.0f;
+                ApproachValue(&object->anim_speed,anim_speed_target,PAL_SPEED(0.2f));
             }
             break;
         case 2:
@@ -121,15 +121,15 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
     flags|=4;
     if (fallback) qcopy(object->position,&g_collision_hit.point.q);
     else FastVecSub(object->position,&g_collision_hit.pushed.q,offset);
-    response=1.0f;
-    vec_scale_to_length(scratch.collision.normal,&g_collision_hit.normal.q,response);
+    bounce_scale=1.0f;
+    vec_scale_to_length(scratch.collision.normal,&g_collision_hit.normal.q,bounce_scale);
     if (0.707f<=scratch.collision.normal[2]) {
         float projection=FastVecDot(state->velocity,scratch.collision.normal);
         if (projection<0.0f) {
             if (!g_collision_hit.moby || g_collision_hit.surface>0) {
                 qcopy(scratch.collision.ray_start,object->position); scratch.collision.ray_start[2]+=0.2f;
-                qcopy(ray_end,object->position); ray_end[2]-=2.0f;
-                if (CollLine(scratch.collision.ray_start,ray_end,2,object,0)) {
+                qcopy(rayEnd,object->position); rayEnd[2]-=2.0f;
+                if (CollLine(scratch.collision.ray_start,rayEnd,2,object,0)) {
                     state->phase=2;
                     if (GetCollHitMaterial()==1) {
                         record=moby_get_target_info(object);
@@ -152,7 +152,7 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
     } else {
         float dot=FastVecDot(state->velocity,scratch.collision.normal);
         if (dot<0.0f) {
-            dot=dot*-(state->bounce+response);
+            dot=dot*-(state->bounce+bounce_scale);
             vec_scale_to_length(scratch.collision.work,scratch.collision.normal,dot);
             FastVecAdd(state->velocity,state->velocity,scratch.collision.work);
         }

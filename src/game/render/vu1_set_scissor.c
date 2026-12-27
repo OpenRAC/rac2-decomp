@@ -3,7 +3,7 @@
 
 /* A -G0 unit of its own, as gfx_append_vif_unpack_data.c: retail reads g_dma_packet_cursor, g_screen_width and g_screen_height
    absolutely (lui/lw) and only the last store, in the return's delay slot, through $gp. */
-extern unsigned char *g_dma_packet_cursor __attribute__((sda));
+extern union PacketCursor g_dma_packet_cursor __attribute__((sda));
 extern int g_screen_width __attribute__((sda));
 extern int g_screen_height __attribute__((sda));
 
@@ -27,16 +27,16 @@ void VU1_setScissor(int x0, int x1, int y0, int y1)
     scissor |= (unsigned long)y0 << 32;
     scissor |= (unsigned long)y1 << 48;
 
-    *(unsigned int *)g_dma_packet_cursor = DMA_CNT(2);
-    *(unsigned int *)(g_dma_packet_cursor + 4) = 0;
-    *(unsigned int *)(g_dma_packet_cursor + 8) = 0;
-    *(unsigned int *)(g_dma_packet_cursor + 0xC) = VIF_DIRECT(2);
-    *(unsigned int *)(g_dma_packet_cursor + 0x10) = 0x8001;
-    *(unsigned int *)(g_dma_packet_cursor + 0x14) = DMA_CNT(0);
-    *(unsigned int *)(g_dma_packet_cursor + 0x18) = 0xE;
-    *(unsigned int *)(g_dma_packet_cursor + 0x1C) = 0;
-    *(unsigned long *)(g_dma_packet_cursor + 0x20) = scissor;
-    *(unsigned int *)(g_dma_packet_cursor + 0x28) = 0x40;
-    *(unsigned int *)(g_dma_packet_cursor + 0x2C) = 0;
-    g_dma_packet_cursor += 0x30;
+    g_dma_packet_cursor.tag->tag = DMA_CNT(2);
+    g_dma_packet_cursor.tag->addr = 0;
+    g_dma_packet_cursor.tag->vif0 = 0;
+    g_dma_packet_cursor.tag->vif1 = VIF_DIRECT(2);
+    g_dma_packet_cursor.tag[1].tag = 0x8001;
+    g_dma_packet_cursor.tag[1].addr = DMA_CNT(0);
+    g_dma_packet_cursor.tag[1].vif0 = 0xE;
+    g_dma_packet_cursor.tag[1].vif1 = 0;
+    *(unsigned long *)(g_dma_packet_cursor.bytes + 0x20) = scissor;
+    g_dma_packet_cursor.tag[2].vif0 = 0x40;
+    g_dma_packet_cursor.tag[2].vif1 = 0;
+    g_dma_packet_cursor.addr += 0x30;
 }

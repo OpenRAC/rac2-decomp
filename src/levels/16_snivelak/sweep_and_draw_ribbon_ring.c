@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -19,10 +20,10 @@ typedef struct SweepAndDrawRibbonRingVars {
 
 typedef union { VecQuad q; struct { f32 x, y, z, w; } v; } RingPoint;
 extern f32 g_ribbon_inner_uv_start __attribute__((sda));
-extern u32 g_ribbon_l16_inner_color __attribute__((sda));
-extern s32 g_ribbon_l16_param_a __attribute__((sda));
-extern u32 g_ribbon_l16_outer_color[] MACRO_ADDR;
-extern s32 g_ribbon_l16_param_b[] MACRO_ADDR;
+extern u32 g_ribbon_inner_color_l16 __attribute__((sda));
+extern s32 g_ribbon_param_a_l16 __attribute__((sda));
+extern u32 g_ribbon_outer_color_l16[] MACRO_ADDR;
+extern s32 g_ribbon_param_b_l16[] MACRO_ADDR;
 extern f32 g_ribbon_inner_uv_end[] MACRO_ADDR;
 extern f32 g_ribbon_outer_uv_start[] MACRO_ADDR;
 extern f32 g_ribbon_outer_uv_end[] MACRO_ADDR;
@@ -35,7 +36,7 @@ void SweepAndDrawRibbonRing(Moby *self) {
     RingPoint *point;
     /* The query copies 40 bytes. Retail initializes through +0x23 here;
      * +0x24..+0x27 is transported opaquely to the queue, not assumed padding. */
-    char collision[48];
+    HitInfo collision;
     SweepAndDrawRibbonRingVars *st = self->pvars;
     f32 angle;
     u32 inner, outer;
@@ -50,17 +51,17 @@ void SweepAndDrawRibbonRing(Moby *self) {
     }
     qcopy(&points[32], points);
     for (j = 0; j < 32; j++) {
-        make_hit_descriptor(collision, self, 1, &g_zero_vector_l16, st->unk_28);
-        collision[24] = 0;
-        collision[25] = 1;
-        *(u16 *)(collision + 0x1A) = (u16)self->oclass;
-        CollLine((char *)&points[j], (char *)&points[j + 1], 9, self, collision);
+        make_hit_descriptor(&collision, self, 1, &g_zero_vector_l16, st->unk_28);
+        collision.kind = 0;
+        collision.strength = 1;
+        collision.source_class = (u16)self->oclass;
+        CollLine((char *)&points[j], (char *)&points[j + 1], 9, self, &collision);
     }
-    inner = FastTweenColor(g_ribbon_l16_inner_color & 0xFFFFFF, g_ribbon_l16_inner_color, st->unk_30);
-    outer = FastTweenColor(g_ribbon_l16_outer_color[0] & 0xFFFFFF, g_ribbon_l16_outer_color[0], st->unk_30);
-    DrawTwoLayerPolylineRibbon(points, g_ribbon_l16_param_a, g_ribbon_l16_param_b[0], 33, inner, outer,
+    inner = FastTweenColor(g_ribbon_inner_color_l16 & 0xFFFFFF, g_ribbon_inner_color_l16, st->unk_30);
+    outer = FastTweenColor(g_ribbon_outer_color_l16[0] & 0xFFFFFF, g_ribbon_outer_color_l16[0], st->unk_30);
+    DrawTwoLayerPolylineRibbon(points, g_ribbon_param_a_l16, g_ribbon_param_b_l16[0], 33, inner, outer,
                       g_ribbon_inner_uv_start, g_ribbon_inner_uv_end[0], st->unk_34);
     for (k = 31; k >= 0; k--) points[k].v.w = g_ribbon_outer_uv_start[0];
-    DrawTwoLayerPolylineRibbon(points, g_ribbon_l16_param_a, g_ribbon_l16_param_b[0], 33, inner, outer,
+    DrawTwoLayerPolylineRibbon(points, g_ribbon_param_a_l16, g_ribbon_param_b_l16[0], 33, inner, outer,
                       g_ribbon_outer_uv_start[0], g_ribbon_outer_uv_end[0], -st->unk_34);
 }

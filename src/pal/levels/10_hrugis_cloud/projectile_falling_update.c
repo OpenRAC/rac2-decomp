@@ -43,7 +43,7 @@ extern void *part_spawn_water_drop_pal(void *, void *, int, int);
 extern void part_spawn_big_explosion_pal(void *, void *, void *);
 
 /* Falling projectile: moves it each frame, splashes into water or bounces off what it hits, and hands it to the impact code (PAL copy of projectile_falling_update). */
-void projectile_l10_falling_update_pal(Moby *obj) {
+void projectile_falling_update_l10_pal(Moby *obj) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -145,11 +145,11 @@ void projectile_l10_falling_update_pal(Moby *obj) {
 }
 
 extern unsigned char g_bouncing_weapon_index;
-extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
+extern void part_spawn_impact_burst_l00_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
 
 /* Bouncing projectile: moves it each frame, bounces it off what it hits and hands it to the impact code, with a limit on bounces (PAL copy of projectile_bouncing_update). */
-void projectile_l10_bouncing_update_pal(Moby *obj) {
+void projectile_bouncing_update_l10_pal(Moby *obj) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
@@ -217,6 +217,6 @@ void projectile_l10_bouncing_update_pal(Moby *obj) {
         if (ctx->unk_14 < 17)
             part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst_pal(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00_pal(obj, &frame.velocity, &frame.normal);
     }
 }

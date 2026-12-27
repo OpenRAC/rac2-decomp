@@ -15,8 +15,6 @@ extern Moby *g_active_effect_moby __attribute__((sda));
 /* The head of the moby list. */
 extern Moby *g_moby_list_head_l05;
 
-extern void space_pickup_init_glow(Moby *);
-
 /* Spawns a moby of class 0x946 at the caller's position with a random turn, remembers the
    last moby of class 0xFBF in the list the first time, and sets up the new moby's state. */
 /* Spawns a pickup object at the caller's position with a random turn, ready to fly toward the

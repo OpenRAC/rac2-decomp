@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "structs/camera.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw13Vars {
@@ -30,7 +31,6 @@ typedef struct GfxDraw13Vars {
 
 extern CameraSystem g_camera_l00;
 
-extern void gfx_append_point_and_color(char *, int *, char *, int *, int *);
 extern void DrawOffsetBillboardBatch(int, void *, void *, float, float);
 
 extern unsigned short **g_instance_groups __attribute__((sda));

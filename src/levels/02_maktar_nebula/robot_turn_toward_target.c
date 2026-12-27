@@ -53,7 +53,7 @@ int robot_turn_toward_target(Moby *self) {
         FastVecAdd(aim_point, aim_point, target->position);
         saved_value = state->move.arrive_distance;
         state->move.arrive_distance = 0.0001f;
-        moby_l01_turn_toward_target(self, aim_point);
+        moby_turn_toward_target_l01(self, aim_point);
         state->move.arrive_distance = saved_value;
         return 1;
     }

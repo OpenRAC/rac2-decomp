@@ -33,7 +33,6 @@ extern char g_str_snd_iop_load_busy[];
 
 extern void printf(const void *, ...);
 extern int sif_rpc_is_handle_valid(const void *);
-extern int sceSifCallRpc(const void *, int, int, int *, int, unsigned int *, int, int, int);
 
 /* Loads the sound bank at SECTOR and OFFSET of the disc and waits for it. Returns the bank, or 0
    with a message when a load or a disc read is running or the call fails; only a failed call sets error 0x106. */

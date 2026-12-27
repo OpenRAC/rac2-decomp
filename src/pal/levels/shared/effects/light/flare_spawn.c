@@ -24,12 +24,12 @@ char *flare_spawn_pal(float size, char *position, int trigger, int kind, int red
     VecQuad direction[1], up[1], sphere[1], difference[1];
     Moby *object = CreateMoby(0xf6d);
     SpawnState *state;
-    Moby *m;
+    Moby *moby_view;
     char *camera;
     float angle;
     if (object != 0) {
-        m = (Moby *)object;
-        state = m->pvars;
+        moby_view = (Moby *)object;
+        state = moby_view->pvars;
         object->update_dist = 0xff;
         object->draw_dist = 0xff;
         object->state = 0;
@@ -43,7 +43,7 @@ char *flare_spawn_pal(float size, char *position, int trigger, int kind, int red
         FastVecCross(object->rot_rows[1], object->rot_rows, up);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
         FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
-        m->rot_rows[0][3] = m->rot_rows[1][3] = m->rot_rows[2][3] = 0.0f;
+        moby_view->rot_rows[0][3] = moby_view->rot_rows[1][3] = moby_view->rot_rows[2][3] = 0.0f;
         /* Both countdowns start together. */
         state->timer = state->life = 50;
         state->outer = size + size;

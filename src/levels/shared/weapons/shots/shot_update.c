@@ -7,9 +7,7 @@
 #include "game/collision.h"
 #include "game/particles.h"
 #include "game/render.h"
-
-extern void DeleteMoby(void *object);
-extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
+#include "game/moby.h"
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 typedef struct CollisionFilter { Quad16 direction; int owner, mode; u16 unknown18, objectType; float radius; int active; } CollisionFilter;
@@ -17,13 +15,11 @@ extern CollisionHit g_collision_hit_l11 NOT_SDA;
 extern int g_glow_flare_disabled __attribute__((sda));
 extern u32 g_shot_light_sprite __attribute__((sda));
 extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
-extern void make_hit_descriptor(char *, int, int, Quad16 *, float);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
-extern void part_draw_shot_glow_sprites(u8 *);
 
 /* Per-frame update of a moving shot (moby class 3545): flies it forward, explodes it on a hit or after
    240 frames, adds glow effects, and draws it. */
-void shot_l11_update(Moby *object) {
+void shot_update_l11(Moby *object) {
     Vec4 destination;
     CollisionFilter filter;
     Vec4 backward, light;

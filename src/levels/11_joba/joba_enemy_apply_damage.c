@@ -107,8 +107,6 @@ extern void flamethrower_robot_init(u8 *a0, s32 a1, s32 a2);
 
 extern void drone_init_state(u8 *a0, s32 a1, s32 a2);
 
-extern void path_mover_reset(u8 *a0, s32 a1);
-
 extern u32 g_joba_child_offset_step __attribute__((sda));
 
 /* Places the measured point on the state's three vertices, then walks them: each one gets

@@ -40,7 +40,7 @@ extern unsigned char g_level_progress_flags[];
 extern void cloud_destroy_leftover_objects(void);
 extern void hrugis_finish_mission_reward_us2(void *, int), hrugis_reset_mission_state(void *);
 extern void pad_set_raw_input_value(unsigned int);
-extern int level_l00_call_module_handler_with_arg_9_us2(void *, int);
+extern int ui_show_help_short_l00_us2(void *, int);
 extern int g_mission_initialized __attribute__((sda));
 extern char * g_gate_first __attribute__((sda));
 extern char * g_gate_second __attribute__((sda));
@@ -48,7 +48,7 @@ extern char * g_gate_pending_moby __attribute__((sda));
 extern float g_gate_best_player_dot __attribute__((sda));
 extern float g_gate_best_view_dot __attribute__((sda));
 extern int g_gate_scan_start_index __attribute__((sda));
-extern int g_gate_l10_path_index __attribute__((sda));
+extern int g_gate_path_index_l10 __attribute__((sda));
 extern int g_gate_frame_counter __attribute__((sda));
 extern int g_gate_search_flag __attribute__((sda));
 /* Retail reads this counter absolutely and writes the same address via $gp: g_mission_time_value through a second small-data declaration. */
@@ -71,7 +71,7 @@ void gate_course_update_us2(Moby *self)
         g_gate_best_view_dot = g_gate_best_player_dot = -1;
         g_mission_initialized = 1;
         g_gate_first = 0; g_gate_second = 0;
-        g_gate_scan_start_index = 0; g_gate_l10_path_index = 0; g_gate_frame_counter = 0;
+        g_gate_scan_start_index = 0; g_gate_path_index_l10 = 0; g_gate_frame_counter = 0;
         g_mission_time_value = 0; g_level_challenge_state_l10.waiting = 0;
         music_Unpause();
         cloud_destroy_leftover_objects();
@@ -83,8 +83,8 @@ void gate_course_update_us2(Moby *self)
         list = level_get_object_list(); n = level_get_saved_value();
         for (i = 0; i < n; i++) if (*(short *)(list[i] + 0xAA) == 0xF82) entry_spawn_list_objects_with_flag(list[i], 1);
         path = g_paths_l10[state->unk_20];
-        while ((!g_gate_first || !g_gate_second) && g_gate_l10_path_index != path->count) {
-            if (path->points[g_gate_l10_path_index].w != -1) {
+        while ((!g_gate_first || !g_gate_second) && g_gate_path_index_l10 != path->count) {
+            if (path->points[g_gate_path_index_l10].w != -1) {
             object = CreateMoby(0x114A);
             object->update_dist = 0xFF;
             object_flags = object->flags;
@@ -92,32 +92,32 @@ void gate_course_update_us2(Moby *self)
             object->draw_dist = 0x1FF;
             object->flags = object_flags | 0x100;
             if (!old_first) g_gate_first = object; else g_gate_second = object;
-            if (g_gate_l10_path_index == path->count - 1) {
-                FastVecSub(object->rot_rows, (Vec4 *)&path->points[g_gate_l10_path_index - 1], &path->points[g_gate_l10_path_index]);
+            if (g_gate_path_index_l10 == path->count - 1) {
+                FastVecSub(object->rot_rows, (Vec4 *)&path->points[g_gate_path_index_l10 - 1], &path->points[g_gate_path_index_l10]);
                 object->rot_rows[0][3] = 0;
                 vec_scale_to_length(object->rot_rows, object->rot_rows, -1);
             } else {
-                FastVecSub(object->rot_rows, (Vec4 *)&path->points[g_gate_l10_path_index + 1], &path->points[g_gate_l10_path_index]);
+                FastVecSub(object->rot_rows, (Vec4 *)&path->points[g_gate_path_index_l10 + 1], &path->points[g_gate_path_index_l10]);
                 object->rot_rows[0][3] = 0;
                 vec_scale_to_length(object->rot_rows, object->rot_rows, 1);
             }
             FastVecCross(object->rot_rows[1], object->rot_rows, &up);
             vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1);
             FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
-            qcopy(object->position, &path->points[g_gate_l10_path_index]);
+            qcopy(object->position, &path->points[g_gate_path_index_l10]);
             object->position[3] = 0;
             }
-            g_gate_l10_path_index++;
+            g_gate_path_index_l10++;
         }
     }
     if (!g_gate_first && !g_gate_second && !g_gate_search_flag) { hrugis_finish_mission_reward_us2(self, 3); return; }
     if (level_get_saved_value_b(level_find_object_by_class_id(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         g_gate_search_flag = 1;
         if (fast_dec_word_timer(&state->timer)) { g_gate_search_flag = 0; state->timer = 240; hrugis_reset_mission_state(self); entry_init_all_registered(); }
-        else { pad_set_raw_input_value(10); level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3074), -1); }
+        else { pad_set_raw_input_value(10); ui_show_help_short_l00_us2(GetLocalizedString(0x3074), -1); }
     } else if (g_gate_frame_counter >= 12) {
         g_gate_search_flag = 1;
-        if (!fast_dec_word_timer(&state->timer)) { pad_set_raw_input_value(10); level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3074), -1); }
+        if (!fast_dec_word_timer(&state->timer)) { pad_set_raw_input_value(10); ui_show_help_short_l00_us2(GetLocalizedString(0x3074), -1); }
         else { g_gate_search_flag = 0; hrugis_reset_mission_state(self); entry_init_all_registered(); state->timer = 240; }
     }
     if (g_gate_search_flag) return;
@@ -137,27 +137,27 @@ void gate_course_update_us2(Moby *self)
             snd_play_from_class_bank(15, 0, self, 0xFBF); hero_add_clamped_stat(0.5f);
         } else { hero_add_clamped_stat(-0.75f); g_gate_frame_counter++; }
         DeleteMoby(g_gate_first); g_gate_first = g_gate_second; g_gate_second = 0;
-        while (!g_gate_second && g_gate_l10_path_index != path->count) {
-            if (path->points[g_gate_l10_path_index].w != -1) {
+        while (!g_gate_second && g_gate_path_index_l10 != path->count) {
+            if (path->points[g_gate_path_index_l10].w != -1) {
             object = CreateMoby(0x114A);
             object->update_dist = 0xFF; object->draw_dist = 0x1FF; object->flags |= 0x100;
             g_gate_second = object;
-            if (g_gate_l10_path_index == path->count - 1) {
-                FastVecSub(object->rot_rows, (Vec4 *)&path->points[g_gate_l10_path_index - 1], &path->points[g_gate_l10_path_index]);
+            if (g_gate_path_index_l10 == path->count - 1) {
+                FastVecSub(object->rot_rows, (Vec4 *)&path->points[g_gate_path_index_l10 - 1], &path->points[g_gate_path_index_l10]);
                 object->rot_rows[0][3] = 0;
                 vec_scale_to_length(object->rot_rows, object->rot_rows, -1);
             } else {
-                FastVecSub(object->rot_rows, (Vec4 *)&path->points[g_gate_l10_path_index + 1], &path->points[g_gate_l10_path_index]);
+                FastVecSub(object->rot_rows, (Vec4 *)&path->points[g_gate_path_index_l10 + 1], &path->points[g_gate_path_index_l10]);
                 object->rot_rows[0][3] = 0;
                 vec_scale_to_length(object->rot_rows, object->rot_rows, 1);
             }
             FastVecCross(object->rot_rows[1], object->rot_rows, &up);
             vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1);
             FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
-            qcopy(object->position, &path->points[g_gate_l10_path_index]);
+            qcopy(object->position, &path->points[g_gate_path_index_l10]);
             object->position[3] = 0;
             }
-            g_gate_l10_path_index++;
+            g_gate_path_index_l10++;
         }
     }
     g_gate_best_player_dot = hero_dot; g_gate_best_view_dot = camera_dot;

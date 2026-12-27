@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 typedef struct __attribute__((packed, aligned(4))) { u64 a; u32 b; } SpawnParams;
 extern float g_projectile_target_range __attribute__((sda));
 extern SpawnParams g_projectile_spawn_params;

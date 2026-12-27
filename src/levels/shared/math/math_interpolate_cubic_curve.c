@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Component-wise cubic interpolation, with exact endpoint vector copies. */
-void math_l00_interpolate_cubic_curve(float *out, float *start, float *end, float *start_tangent, float *end_tangent, float amount)
+void math_interpolate_cubic_curve_l00(float *out, float *start, float *end, float *start_tangent, float *end_tangent, float amount)
 {
     float t_squared, t_cubed, cubic_term, square_term, linear_term;
 

@@ -1,55 +1,19 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/camera.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/camera.h"
+#include "game/moby.h"
+#include "game/system.h"
 
-typedef struct {
-    char pad00[0x20];
-    Vec4f up, target, previous, velocity, hero;
-    char pad70[0xac-0x70];
-    float yaw0, yaw1, yaw2, yaw3, yaw4;
-    int c0, c4, c8, cc;
-    char padd0[0xe4-0xd0];
-    int e4, e8, ec;
-} CameraFollow9E;
-typedef struct {
-    short phase; char pad002[0x110-2]; int unknown[5];
-} CameraBlend9E;
-typedef struct {
-    char pad000[0x194];
-    int previous;
-    char pad198[8];
-    CameraFollow9E follow;
-    CameraBlend9E blend;
-    char pad3b4[12];
-    Vec4f clear;
-    char pad3d0[0x30];
-    int frames, underwater;
-} CameraState9E;
-typedef struct {
-    char pad00[0x74]; int activation; float blend_time;
-    u8 priority, handoff; short transition, field80, field82, index, id;
-    char field88; u8 hit; short snap, type, hard_cut;
-    char pad90[16];
-} CameraSlot9E;
-typedef struct {
-    int field0; CameraSlot9E *slot;
-    char pad08[0x1c-8]; u8 priority, field1d, field1e, activation;
-} CameraInfo9E;
-typedef struct {
-    char pad00[12]; unsigned short id; char pad0e[14]; CameraInfo9E *info;
-} CameraDef;
-extern CameraState9E g_camera_l00;
-extern CameraSlot9E g_camera_records_l00[];
+extern CameraSystem g_camera_l00;
+extern Camera g_camera_records_l00[];
 extern int g_camera_active_flags_l00[];
 extern float g_follow_cam_lerp_factor __attribute__((sda));
 extern int g_camera_def_cursor MACRO_ADDR, g_camera_def_count MACRO_ADDR;
 extern CameraDef *g_camera_defs_l00 MACRO_ADDR;
-extern void cam_l00_init_blend_values(void);
-extern int cam_clear_override_slots(void);
-extern int cam_find_entry_index(int);
 
 /* SetupLevelCameras: the layout and initialization sequence correspond to RAC1's
    setup_level_cameras (rac1-decomp src/overlays/shared/level_camera_setup.c, GPL-3.0),
@@ -58,75 +22,81 @@ extern int cam_find_entry_index(int);
    first, which is the operand order retail's addu has without RAC1's -fno-force-mem. */
 /* Resets all level cameras when a level starts. */
 void SetupLevelCameras(void) {
-    CameraFollow9E *follow;
-    Vec4f *up;
-    int i,slot_index;
-    g_camera_l00.frames=0;
-    g_camera_l00.underwater=0;
-    g_follow_cam_lerp_factor=0.85f;
-    g_camera_def_cursor=0;
-    for(slot_index=0;slot_index<48;slot_index++) {
-        g_camera_records_l00[slot_index].hard_cut=0;
-        g_camera_active_flags_l00[slot_index]=0;
+    CameraFollow *follow;
+    f32 *up;
+    int i, slot_index;
+
+    g_camera_l00.in_water = 0;
+    g_camera_l00.water_frames = 0;
+    g_follow_cam_lerp_factor = 0.85f;
+    g_camera_def_cursor = 0;
+    for (slot_index = 0; slot_index < 48; slot_index++) {
+        g_camera_records_l00[slot_index].hard_cut = 0;
+        g_camera_active_flags_l00[slot_index] = 0;
     }
     cam_clear_override_slots();
-    cam_l00_init_blend_values();
-    g_camera_l00.previous=0;
-    g_camera_l00.blend.phase=0;
-    qzero_nc(&g_camera_l00.clear);
-    follow=&g_camera_l00.follow;
-    up=&follow->up;
-    vec_scale_to_length(up,g_hero.moby->rot_rows[2],1.0f);
-    qcopy(&follow->target,up);
-    qcopy(&follow->previous,up);
-    vec_clear_128(&follow->velocity);
-    qcopy(&follow->hero,(Vec4f *)g_hero.motion.pos);
+    cam_init_blend_values_l00();
+    g_camera_l00.previous = 0;
+    g_camera_l00.blend.phase = CAM_BLEND_NONE;
+    qzero_nc(g_camera_l00.unk_3C0);
+    follow = &g_camera_l00.follow;
+    up = follow->up;
+    vec_scale_to_length(up, g_hero.moby->rot_rows[2], 1.0f);
+    qcopy(follow->up_target, up);
+    qcopy(follow->up_target_prev, up);
+    vec_clear_128(follow->up_vel);
+    qcopy(follow->hero_prev, g_hero.motion.pos);
     {
-        float yaw=g_hero.motion.rot[2];
-        follow->c4=0;
-        follow->e4=0;
-        follow->c0=0;
-        follow->cc=0;
-        follow->e8=0;
-        follow->yaw4=yaw;
-        follow->yaw3=yaw;
-        follow->yaw2=yaw;
-        follow->yaw1=yaw;
-        follow->yaw0=yaw;
+        float yaw = g_hero.motion.rot[2];
+
+        follow->hero_coll_moby = 0;
+        follow->look_moby = 0;
+        follow->coll_bits = 0;
+        *(s32 *)&follow->black_fade_goal = 0;
+        follow->look_frames = 0;
+        follow->yaw_hist[4] = yaw;
+        follow->yaw_hist[3] = yaw;
+        follow->yaw_hist[2] = yaw;
+        follow->yaw_hist[1] = yaw;
+        follow->yaw_hist[0] = yaw;
     }
-    i=0;
-    if(g_camera_def_count>0) do {
-        int off=i*32;
-        CameraDef *source=(CameraDef *)(off+(int)g_camera_defs_l00);
-        CameraInfo9E *object=source->info;
-        CameraSlot9E *entry=&g_camera_records_l00[i];
-        int id;
-        entry->index=i;
-        object->slot=entry;
-        entry->hard_cut=0;
-        entry->hit=0;
-        entry->snap=0;
-        entry->field82=-1;
-        entry->field80=-1;
-        entry->handoff=0;
-        entry->transition=0;
-        entry->blend_time=-1.0f;
-        entry->priority=object->priority;
-        entry->activation=object->activation;
-        id=source->id;
-        g_camera_active_flags_l00[i]=1;
-        entry->id=id;
-        entry->type=cam_find_entry_index((short)id);
-        i++;
-    } while(i<g_camera_def_count);
+    i = 0;
+    if (g_camera_def_count > 0) {
+        do {
+            int offset = i * 32; /* sizeof(CameraDef) */
+            CameraDef *def = (CameraDef *)(offset + (int)g_camera_defs_l00);
+            CameraInfo *info = def->info;
+            Camera *slot = &g_camera_records_l00[i];
+            int id;
+
+            slot->def_index = i;
+            info->slot = slot;
+            slot->hard_cut = 0;
+            slot->hit_wall = 0;
+            slot->snap = 0;
+            slot->unk_82 = -1;
+            slot->unk_80 = -1;
+            slot->handoff_state = CAMERA_NOT_HANDED_OFF;
+            slot->transition_state = 0;
+            slot->blend_time = -1.0f; /* the switch uses its default */
+            slot->priority = info->priority;
+            slot->activation = info->activation;
+            id = def->id;
+            g_camera_active_flags_l00[i] = 1;
+            slot->id = id;
+            slot->type = cam_find_entry_index((short)id);
+            i++;
+        } while (i < g_camera_def_count);
+    }
     cam_reset_default();
     {
-        CameraBlend9E *b=&g_camera_l00.blend;
-        int *u=b->unknown;
-        b->phase=0;
-        u[0]=0;
-        u[3]=0;
-        u[1]=0;
-        u[4]=0;
+        CamBlend *blend = &g_camera_l00.blend;
+        TargetLook *look = &g_camera_l00.target_look;
+
+        blend->phase = CAM_BLEND_NONE;
+        look->camera = 0;
+        *(s32 *)&look->strength = 0;
+        look->target = 0;
+        look->apply = 0;
     }
 }

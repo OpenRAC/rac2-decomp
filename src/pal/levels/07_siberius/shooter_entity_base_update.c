@@ -31,7 +31,7 @@ int shooter_entity_base_update_pal(Moby *moby)
     float from[4] __attribute__((aligned(16)));
     float to[4] __attribute__((aligned(16)));
     SiberiusEntityActionsVars *vars=moby->pvars;
-    Impact *effect_slot;
+    Impact *hit_record;
     float turn;
     if (!moby->state) {
         vars->info.look_range=FloatToInt(15.0f);
@@ -80,13 +80,13 @@ int shooter_entity_base_update_pal(Moby *moby)
             if (moby->next_seq) anim_start_blended_pal(moby,0,0,0);
         }
     }
-    if (moby->in_view && fast_vec_dist(moby->position,(char *)g_camera_l07.pos)<24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position,g_camera_l07.pos)<24.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range=22;
     }
-    effect_slot=moby_get_hit(moby,0x10000,0);
-    if (effect_slot && *(char **)(&effect_slot->source) && fast_vec_dist(*(char **)(&effect_slot->source)+0x10,moby->position)<32.0f) {
-        qcopy(from,*(char **)(&effect_slot->source)+0x10);
+    hit_record=moby_get_hit(moby,0x10000,0);
+    if (hit_record && *(char **)(&hit_record->source) && fast_vec_dist(*(char **)(&hit_record->source)+0x10,moby->position)<32.0f) {
+        qcopy(from,*(char **)(&hit_record->source)+0x10);
         from[2]+=0.5f;
         qcopy(to,moby->position);
         to[2]+=0.5f;
@@ -101,11 +101,11 @@ int shooter_entity_base_update_pal(Moby *moby)
         if (g_level_chunks_l07.current) vars->reaction.min_height=0;
     }
     if (vars->info.morph==2) {
-        if ((unsigned char *)&vars->first_blade)
+        if (&vars->first_blade)
             group_destroy_attached_parts(moby,&vars->first_blade);
         return 1;
     }
-    *(int *)((unsigned char *)vars + 0x2D4)=weapon_select_aim_target(moby,vars->unk_2B0,vars->unk_2B4,0,0,0);
+    vars->is_leader=weapon_select_aim_target(moby,vars->unk_2B0,vars->unk_2B4,0,0,0);
     if (g_level_chunks_l07.current) FastVecAdd(vars->aim.position,vars->aim.position,g_hero.motion.platform_carry);
     return 0;
 }

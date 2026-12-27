@@ -7,9 +7,9 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "game/moby.h"
 /* Creates object 3790 with copied position/velocity and randomized rotation. */
 
-extern void refresh_moby_spatial_bounds(void *);
 extern int g_tumbling_debris_spin_min __attribute__((sda)),g_tumbling_debris_spin_max __attribute__((sda));
 extern unsigned short g_tumbling_debris_duration __attribute__((sda));
 extern float g_tumbling_debris_scale_default __attribute__((sda)),g_tumbling_debris_scale_alt __attribute__((sda));

@@ -18,69 +18,69 @@ extern void gfx_draw_scrolling_rings(void *);
 extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
 
 /* Moves a ring of light along its heading and resets it after a while, and sprays sparks when the player is close (PAL). */
-void ring_of_light_update_pal(Moby *moby) {
+void ring_of_light_update_pal(Moby *obj) {
     struct {
         Vec4 offset, direction, rotated, position;
     } frame;
-    RingOfVars *vars = moby->pvars;
-    char *ring_point;
+    RingOfVars *ctx = obj->pvars;
+    char *p;
     int i, handle, sign;
     int particle_count;
     char *camera;
     VoicePoolRow *sound;
     float angle, step, size, yaw, pitch, speed;
 
-    if ((unsigned char)moby->state == 0) {
-        moby->position[2] += 1.5f;
-        vars->unk_200 = 0;
-        qcopy(vars->home, moby->position);
-        vars->frames = 0;
+    if ((unsigned char)obj->state == 0) {
+        obj->position[2] += 1.5f;
+        ctx->unk_200 = 0;
+        qcopy(ctx->home, obj->position);
+        ctx->frames = 0;
         frame.offset.q = 0;
         frame.offset.f[3] = 1.0f;
         frame.offset.f[2] = 3.0f;
-        frame.direction.f[0] = FastCos(moby->rot[2]);
-        frame.direction.f[1] = FastSin(moby->rot[2]);
+        frame.direction.f[0] = FastCos(obj->rot[2]);
+        frame.direction.f[1] = FastSin(obj->rot[2]);
         angle = 0.0f;
         frame.direction.f[3] = 1.0f;
         frame.direction.f[2] = angle;
         step = DEG(360) / (IntToFloat(9) - 1.0f);
-        ring_point = vars;
+        p = ctx;
         i = 8;
         do {
             math_build_axis_angle_quat(&frame.rotated, &frame.direction, angle);
             angle += step;
             --i;
-            vec_rotate_by_quaternion(ring_point, &frame.offset, &frame.rotated);
-            FastVecAdd(ring_point, ring_point, moby->position);
-            *(float *)(ring_point + 0xC) = 0.6f;
-            ring_point += 0x10;
+            vec_rotate_by_quaternion(p, &frame.offset, &frame.rotated);
+            FastVecAdd(p, p, obj->position);
+            *(float *)(p + 0xC) = 0.6f;
+            p += 0x10;
         } while (i >= 0);
-        moby->state = 1;
+        obj->state = 1;
     }
-    if ((unsigned char)moby->state == 1 && fast_dec_word_timer((int *)(&vars->timer_208))) {
-        moby->state = 2;
+    if ((unsigned char)obj->state == 1 && fast_dec_word_timer((int *)(&ctx->timer_208))) {
+        obj->state = 2;
     }
-    if ((unsigned char)moby->state == 2) {
-        frame.offset.f[0] = FastCos(moby->rot[2]) * PAL_SPEED(PER_SEC(5));
-        frame.offset.f[1] = FastSin(moby->rot[2]) * PAL_SPEED(PER_SEC(5));
+    if ((unsigned char)obj->state == 2) {
+        frame.offset.f[0] = FastCos(obj->rot[2]) * PAL_SPEED(PER_SEC(5));
+        frame.offset.f[1] = FastSin(obj->rot[2]) * PAL_SPEED(PER_SEC(5));
         frame.offset.f[2] = 0.0f;
-        FastVecAdd(moby->position, &frame.offset, moby->position);
-        if (++vars->frames > 0x1B0) {
-            vars->frames = 0;
-            qcopy(moby->position, vars->home);
+        FastVecAdd(obj->position, &frame.offset, obj->position);
+        if (++ctx->frames > 0x1B0) {
+            ctx->frames = 0;
+            qcopy(obj->position, ctx->home);
         }
-        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_220)) {
-            gfx_add_draw_callback_first(gfx_draw_scrolling_rings, moby);
+        if (IsPointInCuboid(g_hero.motion.pos, ctx->cuboid_index_220)) {
+            gfx_add_draw_callback_first(gfx_draw_scrolling_rings, obj);
         }
     }
     camera = (char *)(Vec4 *)&g_hero.motion;
-    if (IsPointInCuboid(camera, vars->cuboid_index_20C)) {
+    if (IsPointInCuboid(camera, ctx->cuboid_index_20C)) {
         qcopy(&frame.offset, g_hero.motion.pos);
         frame.offset.f[2] += 0.75f;
         camera -= 0x80;
         if (coll_test_point(&frame.offset, 2, *(char **)(camera + 0x2290), 0.5f)) {
-            if (!snd_is_voice_playing_for_owner(g_hero.moby, vars->handle)) {
-                vars->handle = snd_start_in_slot(0x18, 4, g_hero.moby);
+            if (!snd_is_voice_playing_for_owner(g_hero.moby, ctx->handle)) {
+                ctx->handle = snd_start_in_slot(0x18, 4, g_hero.moby);
             }
             qcopy(&frame.position, g_collision_hit_l00.point.i);
             particle_count = 0;
@@ -105,22 +105,22 @@ void ring_of_light_update_pal(Moby *moby) {
             return;
         }
         /* Stop the sound if it is still the player's. Written out on each path: jump2 merges their tails. */
-        handle = vars->handle;
+        handle = ctx->handle;
         if (handle != -1) {
             sound = VOICE_ROW(handle);
             if (sound->voice.moby == *(char **)(camera + 0x2290) && sound->voice.state) {
                 snd_stop_voice(handle);
             }
         }
-        vars->handle = -1;
+        ctx->handle = -1;
     } else {
-        handle = vars->handle;
+        handle = ctx->handle;
         if (handle != -1) {
             sound = VOICE_ROW(handle);
             if (sound->voice.moby == *(char **)(camera + 0x2210) && sound->voice.state) {
                 snd_stop_voice(handle);
             }
         }
-        vars->handle = -1;
+        ctx->handle = -1;
     }
 }

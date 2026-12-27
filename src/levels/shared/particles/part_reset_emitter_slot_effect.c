@@ -16,15 +16,16 @@
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "pvars/part_l16_spawn_explosion_burst.h"
+#include "pvars/part_spawn_explosion_burst_l16.h"
 #include "pvars/space_pickup_c.h"
 #include "pvars/space_pickup_home_and_reward_a.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/render.h"
+#include "game/particles.h"
+#include "game/system.h"
 #include "globals/feltzin_challenge_state.h"
-
 
 /* ---- Burst of points ---- */
 
@@ -159,9 +160,6 @@ void moby_init_effect_from_table(Moby *moby)
     moby->scale = 0.02f;
 }
 
-extern void equipment_copy_owner_transform(void *owner, void *part);
-extern void moby_copy_transform(void *owner, void *part);
-
 /* Moves the fifteen parts of a moby along with it, those that are there. */
 void moby_sync_equipment_parts(Moby *moby)
 {
@@ -231,7 +229,7 @@ void moby_sync_equipment_parts(Moby *moby)
 }
 
 /* Does nothing. */
-void stub_l05_empty(void)
+void stub_empty_l05(void)
 {
     char unused[0x20]; /* KEPT: it takes room on the stack */
 }
@@ -239,7 +237,7 @@ void stub_l05_empty(void)
 /* ---- Glow rings and ring of sparkles ---- */
 
 /* Sets up the four glows of a moby at random angles; the two in the middle are bigger. */
-void glow_l05_ring_init_state(Moby *moby)
+void glow_ring_init_state_l05(Moby *moby)
 {
     GlowRings *rings = moby->pvars;
     f32 *spin = (f32 *)rings;
@@ -270,7 +268,7 @@ void glow_l05_ring_init_state(Moby *moby)
 }
 
 /* Sets up the four glows of a moby at random angles; the two in the middle are bigger. */
-void glow_l05_ring_init_state_2(Moby *moby)
+void glow_ring_init_state_2_l05(Moby *moby)
 {
     GlowRings *rings = moby->pvars;
     f32 *spin = (f32 *)rings;
@@ -310,7 +308,7 @@ typedef struct {
 
 #define SPARKLE_TEXTURE 19
 
-extern int ref_L05_00424780_00; /* linker name; the function that draws the ring (assumed) */
+extern int part_spawn_ring_sparkles_any; /* linker name; the function that draws the ring (assumed) */
 
 /* Registers the ring for drawing when it is on, and hides the moby's own model. */
 void part_register_draw_if_enabled(Moby *moby)
@@ -318,24 +316,14 @@ void part_register_draw_if_enabled(Moby *moby)
     SparkleRing *ring = moby->pvars;
 
     if (ring->enabled != 0) {
-        gfx_add_draw_callback_third(&ref_L05_00424780_00, moby);
+        gfx_add_draw_callback_third(&part_spawn_ring_sparkles_any, moby);
     }
     moby->flags |= (MOBY_HIDDEN | MOBY_NO_ANIM);
 }
 
 /* Aliases that are part of the object; which helpers they are is assumed. */
-extern void ref_L05_004247C8_00(void *a, void *b); /* fast_vec_dist or alike: its result is not used */
-extern char ref_L05_004247C8_01[]; /* the position of the camera */
-extern float ref_L05_004247C8_02(void); /* math_random_angle */
-extern float ref_L05_004247C8_03(float angle); /* FastCos */
-extern float ref_L05_004247C8_04(float angle); /* FastSin */
-extern void ref_L05_004247C8_05(void *out, void *vector, void *matrix); /* matrix_mul_vec3 */
-extern void ref_L05_004247C8_06(void *out, void *a, void *b); /* FastVecAdd */
-extern int ref_L05_004247C8_07(float value); /* FloatToInt */
+extern char g_camera_eye_alt[]; /* the position of the camera */
 /* gfx_draw_billboard_quad */
-extern void ref_L05_004247C8_08(void *position, int texture, int color, int, float size, float to_camera, float roll);
-extern float ref_L05_004247C8_09(float a, float b); /* FastAddRotations */
-extern float ref_L05_004247C8_10(float angle); /* a sine or cosine: its result is not used */
 
 /* Draws 30 sparkles at random places on a circle of radius 1 around a moby: each a small white one with a larger and
    fainter one in the ring's colour. */
@@ -351,29 +339,29 @@ void part_spawn_ring_sparkles(Moby *moby)
     full_alpha = 128.0f;
     white = 0x808080;
     ring = moby->pvars;
-    ref_L05_004247C8_00(moby->position, ref_L05_004247C8_01);
+    fast_vec_dist(moby->position, g_camera_eye_alt);
     for (i = 29; i >= 0; i--) {
-        float angle = ref_L05_004247C8_02();
+        float angle = math_random_angle();
 
         point[0] = 0.0f;
-        point[1] = ref_L05_004247C8_03(angle);
-        point[2] = -ref_L05_004247C8_04(angle);
-        ref_L05_004247C8_05(point, point, moby->rot_rows);
-        ref_L05_004247C8_06(point, point, moby->position);
-        ref_L05_004247C8_08(point, SPARKLE_TEXTURE, (ref_L05_004247C8_07(full_alpha) << 24) | white, 1, 0.25f, 0.1f,
-                            ref_L05_004247C8_02());
+        point[1] = FastSin(angle);
+        point[2] = -FastCos(angle);
+        matrix_mul_vec3(point, point, moby->rot_rows);
+        FastVecAdd(point, point, moby->position);
+        gfx_draw_billboard_quad(point, SPARKLE_TEXTURE, (FloatToInt(full_alpha) << 24) | white, 1, 0.25f, 0.1f,
+                            math_random_angle());
         {
-            int alpha = ref_L05_004247C8_07(full_alpha * 0.5f);
+            int alpha = FloatToInt(full_alpha * 0.5f);
 
             color = ring->color;
             color &= PARTICLE_RGB;
             color |= alpha << 24;
-            ref_L05_004247C8_08(point, SPARKLE_TEXTURE, color, 1, 0.5f, 0.1f, ref_L05_004247C8_02());
+            gfx_draw_billboard_quad(point, SPARKLE_TEXTURE, color, 1, 0.5f, 0.1f, math_random_angle());
         }
     }
     ring->turn_speed = DEG_PER_SEC(460);
-    ring->angle = ref_L05_004247C8_09(ring->angle, DEG_PER_SEC(460));
-    ref_L05_004247C8_10(ring->angle);
+    ring->angle = FastAddRotations(ring->angle, DEG_PER_SEC(460));
+    FastCos(ring->angle);
 }
 
 /* Sets the colour of the ring. */
@@ -399,7 +387,6 @@ void effect_set_enabled(Moby *moby, int enabled)
 extern CameraSystem g_camera_l05;
 /* KEPT: called with two arguments; the function itself takes only the moby. */
 extern void part_spawn_large_explosion(void *moby, void *up);
-
 
 /* Makes an explosion that faces the camera, with a flash when it is in view within 128 units. With shake the camera
    shakes within 48 units. Returns the moby, or 0 when there is none left. */
@@ -472,9 +459,7 @@ Moby *part_spawn_shockwave_burst(void *position, int shake, int puff_count, int 
     return moby;
 }
 
-
-extern int ref_L05_00424C88_00; /* linker name; the function that draws the effect (assumed) */
-extern void ref_L05_00424C88_01(void *draw, void *moby); /* linker name; a gfx_add_draw_callback function */
+extern int screen_flash_and_glow_draw_any_2; /* linker name; the function that draws the effect (assumed) */
 
 /* Counts two timers down and draws the effect. When the first one has run out the moby is deleted. */
 void timed_effect_update(Moby *moby)
@@ -483,7 +468,7 @@ void timed_effect_update(Moby *moby)
 
     if (FastDecTimer(&effect->unk_00) == 0) {
         FastDecTimer(&effect->delay);
-        ref_L05_00424C88_01(&ref_L05_00424C88_00, moby);
+        gfx_register_overlay_draw_callback(&screen_flash_and_glow_draw_any_2, moby);
     } else {
         DeleteMoby(moby);
     }
@@ -492,14 +477,11 @@ void timed_effect_update(Moby *moby)
 /* ---- More glow rings ---- */
 
 /* Linker names; the position of the camera (assumed). */
-extern f32 ref_L05_00426348_00[];
-extern f32 ref_L05_004268E8_00[];
+extern f32 g_camera_eye[];
 /* KEPT: the float last: retail sets up the arguments in that order. */
-extern Particle *part_spawn_fading(void *position, u32 color, int spin, int texture_type, int blends, int life,
-                                   int follows_hero, float size);
 
 /* Sets up the four glows of a moby at random angles; the two in the middle are bigger. */
-void glow_l05_ring_init_state_3(Moby *moby)
+void glow_ring_init_state_3_l05(Moby *moby)
 {
     GlowRings *rings = moby->pvars;
     f32 *spin = (f32 *)rings;
@@ -540,7 +522,7 @@ void glow_ring_draw_sprites(Moby *moby)
 
     vec_copy(start, moby->position);
     start[2] += 0.25f;
-    FastVecSub(position, ref_L05_00426348_00, start);
+    FastVecSub(position, g_camera_eye, start);
     vec_scale_to_length(position, position, -0.3f);
     vec_scale_to_length(step, position, 0.1f);
     FastVecAdd(position, position, start);
@@ -572,7 +554,7 @@ void glow_ring_draw_sprites(Moby *moby)
 }
 
 /* Sets up the four glows of a moby at random angles; the two in the middle are bigger. */
-void glow_l05_ring_init(Moby *moby)
+void glow_ring_init_l05(Moby *moby)
 {
     GlowRings *rings = moby->pvars;
     f32 *spin = (f32 *)rings;
@@ -603,7 +585,7 @@ void glow_l05_ring_init(Moby *moby)
 }
 
 /* Draws the four orange glows of a moby, in a short line that starts just above it and goes away from the camera. */
-void glow_l05_ring_draw(Moby *moby)
+void glow_ring_draw_l05(Moby *moby)
 {
     SpacePickupCVars *rings = moby->pvars;
     float position[4];
@@ -613,7 +595,7 @@ void glow_l05_ring_draw(Moby *moby)
 
     vec_copy(start, moby->position);
     start[2] += 0.25f;
-    FastVecSub(position, ref_L05_004268E8_00, start);
+    FastVecSub(position, g_camera_eye, start);
     vec_scale_to_length(position, position, -0.3f);
     vec_scale_to_length(step, position, 0.1f);
     FastVecAdd(position, position, start);
@@ -645,7 +627,7 @@ void glow_l05_ring_draw(Moby *moby)
 }
 
 /* Sets up the four glows of a moby at random angles; the two in the middle are bigger. */
-void glow_l05_ring_init_2(Moby *moby)
+void glow_ring_init_2_l05(Moby *moby)
 {
     GlowRings *rings = moby->pvars;
     f32 *spin = (f32 *)rings;

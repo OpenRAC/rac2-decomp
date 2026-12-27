@@ -5,9 +5,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
-
-extern void part_l00_spawn_spark_spray_2(void *);
+#include "game/weapons.h"
 
 /* Creates a short-lived trail object and sprays sparks at its position. */
 void *spark_trail_create(char *origin, char *direction, VecQuad *position, char *owner)
@@ -30,7 +28,7 @@ void *spark_trail_create(char *origin, char *direction, VecQuad *position, char 
         vars->life = 0x14;
         vars->life_step = 1.0f / IntToFloat(0x14);
         vars->owner = owner;
-        part_l00_spawn_spark_spray_2(object->position);
+        part_spawn_spark_spray_2_l00(object->position);
     }
     return object;
 }

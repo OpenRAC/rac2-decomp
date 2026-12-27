@@ -13,83 +13,6 @@
 #include "structs/moby.h"
 #include "pvars/joba_drone.h"
 
-/* Aims the object's stage, re-arms its effect and stores the new heading. */
-void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
-{
-    JobaDroneVars *vars = moby->pvars;
-    MobyClass *definition;
-    unsigned short flags;
-    int anim_flags;
-    float value;
-
-    value = (float)vars->info.max_health;
-    vars->mode = is_arena_mode;
-    vars->unk_1EC = 0;
-    vars->info.morph = 1;
-    vars->info.health = value;
-    if (moby->next_seq != 0)
-        anim_start_blended(moby, 0, 0, 8);
-    flags = moby->flags;
-    moby->unk_7F = 0;
-    moby->flags = (flags | 0x1000) & 0xFFB9;
-    definition = moby->pclass;
-    anim_flags = definition->collision;
-    moby->collision = anim_flags;
-    if (vars->mode != 0) {
-        moby_set_state(moby, 7, 3);
-        moby->flags |= MOBY_OWN_MATRIX;
-        moby_spawn_linked(moby, 0, 2.0f, 2.0f);
-    } else {
-        moby_set_state(moby, 3, 1);
-        moby->in_view = 1;
-        moby->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
-    }
-    vec_clear_128(vars->spin);
-    value = math_random_float_range(20.0f, 30.0f) * DEG(1);
-    vars->delay = delay;
-    vars->rise_goal = value;
-    if (vars->flash != 0) {
-        vars->flash = 0;
-        set_moby_color(moby, vars->color, vars->color_2, vars->color_3);
-        *(s16 *)((u8 *)vars + 0x52) = 1;
-    }
-}
-
-extern void arena_add_waiting_fighter(char *p, int id);
-extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int,
-                         int, int, int);
-
-/* Releases the object's slot in the shared table and drops it to the idle flag block. */
-void drone_reset_to_idle_pal(Moby *moby)
-{
-    JobaDroneVars *vars = moby->pvars;
-    int voice_index = vars->slot;
-    VoicePoolRow *voice;
-
-    if (voice_index != -1) {
-        voice = VOICE_ROW(voice_index);
-        if ((char *)voice->voice.moby == moby && voice->voice.state != VOICE_FREE)
-            snd_stop_voice(voice_index);
-    }
-    vars->slot = -1;
-    if (vars->unk_1EC == 1) {
-        vars->unk_1EC = 0;
-        arena_add_waiting_fighter(moby->parent, moby->oclass);
-    }
-    if (moby->in_view != 0) {
-        SpawnExplosion(moby->position, 0, 10, 30, 0, 10, 45, 1, 0.3f, 0.0f, 0, 0, 0, 0);
-        snd_play_from_class_bank(0, 0, moby, 0xDF7);
-    }
-    anim_start_blended(moby, 0, 0, 3);
-    MobyAnimAdvance(moby);
-    moby_set_state(moby, 1, 0);
-    moby->flags = (moby->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
-    moby->collision = 0;
-    moby->in_view = 0;
-    vars->unk_1EC = 0;
-    vars->target = 0;
-}
-
 typedef struct {
     u8 pad00[0x28];
     u8 f28;
@@ -128,6 +51,84 @@ typedef struct {
     u8 pad138[0x256 - 0x138];
     s16 f256;
 } JobaActorState;
+
+/* Aims the object's stage, re-arms its effect and stores the new heading. */
+void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
+{
+    JobaDroneVars *vars = moby->pvars;
+    MobyClass *definition;
+    unsigned short flags;
+    int cache;
+    float value;
+
+    value = (float)vars->info.max_health;
+    vars->mode = is_arena_mode;
+    vars->unk_1EC = 0;
+    vars->info.morph = 1;
+    vars->info.health = value;
+    if (moby->next_seq != 0)
+        anim_start_blended(moby, 0, 0, 8);
+    flags = moby->flags;
+    moby->unk_7F = 0;
+    moby->flags = (flags | 0x1000) & 0xFFB9;
+    definition = moby->pclass;
+    cache = definition->collision;
+    moby->collision = cache;
+    if (vars->mode != 0) {
+        moby_set_state(moby, 7, 3);
+        moby->flags |= MOBY_OWN_MATRIX;
+        moby_spawn_linked(moby, 0, 2.0f, 2.0f);
+    } else {
+        moby_set_state(moby, 3, 1);
+        moby->in_view = 1;
+        moby->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
+    }
+    vec_clear_128(vars->spin);
+    value = math_random_float_range(20.0f, 30.0f) * DEG(1);
+    vars->delay = delay;
+    vars->rise_goal = value;
+    if (vars->flash != 0) {
+        vars->flash = 0;
+        set_moby_color(moby, vars->color, vars->color_2, vars->color_3);
+        *(s16 *)((u8 *)vars + 0x52) = 1;
+    }
+}
+
+extern void arena_add_waiting_fighter(char *p, int id);
+extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int,
+                         int, int, int);
+
+/* Releases the object's slot in the shared table and drops it to the idle flag block. */
+void drone_reset_to_idle_pal(Moby *moby)
+{
+    JobaDroneVars *vars = moby->pvars;
+    int voice_index = vars->slot;
+    VoicePoolRow *entry;
+
+    if (voice_index != -1) {
+        entry = VOICE_ROW(voice_index);
+        if ((char *)entry->voice.moby == moby && entry->voice.state != VOICE_FREE)
+            snd_stop_voice(voice_index);
+    }
+    vars->slot = -1;
+    if (vars->unk_1EC == 1) {
+        vars->unk_1EC = 0;
+        arena_add_waiting_fighter(moby->parent, moby->oclass);
+    }
+    if (moby->in_view != 0) {
+        SpawnExplosion(moby->position, 0, 10, 30, 0, 10, 45, 1, 0.3f, 0.0f, 0, 0, 0, 0);
+        snd_play_from_class_bank(0, 0, moby, 0xDF7);
+    }
+    anim_start_blended(moby, 0, 0, 3);
+    MobyAnimAdvance(moby);
+    moby_set_state(moby, 1, 0);
+    moby->flags = (moby->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
+    moby->collision = 0;
+    moby->in_view = 0;
+    vars->unk_1EC = 0;
+    vars->target = 0;
+}
+
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern CameraSystem g_camera_l11;
 extern void fighter_reset_to_idle(char *);
@@ -161,7 +162,7 @@ void fighter_update_contacts_pal(Moby *obj)
         state->f28 = 3;
         state->f30 = 0.75f;
         state->f29 = 1;
-        fighter_reset_to_idle((char *)obj);
+        fighter_reset_to_idle(obj);
     }
 
     if (obj->in_view) {
@@ -183,6 +184,6 @@ void fighter_update_contacts_pal(Moby *obj)
     }
 
     if (obj->state >= 2 && state->f2E == 2)
-        fighter_reset_to_idle((char *)obj);
-    fighter_update_lock_on((char *)obj);
+        fighter_reset_to_idle(obj);
+    fighter_update_lock_on(obj);
 }

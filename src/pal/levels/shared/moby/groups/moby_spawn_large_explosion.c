@@ -5,7 +5,7 @@
 #include "vector_math.h"
 
 #include "moby_classes.h"
-#include "pvars/part_l16_spawn_explosion_burst.h"
+#include "pvars/part_spawn_explosion_burst_l16.h"
 #include "structs/moby.h"
 extern CameraSystem g_camera_l05;
 extern void part_spawn_large_explosion_pal(void *, void *);

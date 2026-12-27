@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 2921 (MOBY_CLASS_PROTOPET).
  * Its update: protopet_update.
@@ -22,7 +24,7 @@ typedef struct ProtopetVars {
     /* 0x24C */ f32 turn_speed;
     /* 0x250 */ s32 call_delay;
     /* 0x254 */ u8 pad_254[0x4];
-    /* 0x258 */ void *linked_pet;
+    /* 0x258 */ struct Moby *linked_pet;
     /* 0x25C */ void *group;
     /* 0x260 */ s32 configuration;
     /* 0x264 */ f32 step_speed;

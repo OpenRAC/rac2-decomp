@@ -12,6 +12,7 @@
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "game/camera.h"
 typedef struct {
     char *owner;
     float speed;
@@ -30,9 +31,6 @@ extern int g_cinematic_phase_flag[] __attribute__((sda)), g_occl_fallback_mode_l
 extern int g_spherical_world_l00;
 extern float g_visibomb_min_speed __attribute__((sda));
 extern CollisionHit g_collision_hit_l00;
-extern void visibomb_start_view(void *);
-extern char *cam_follow_create(void *);
-extern char *tether_create_fin_piece(char *);
 /* Creates the active tether actor and its attachments, inheriting the hero's support frame. */
 char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitch) {
     Moby *actor = CreateMoby(MOBY_CLASS_VISIBOMB_MISSILE);
@@ -75,7 +73,7 @@ char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitc
         {
             char *attachment = cam_follow_create(actor);
             state->attachment = attachment;
-            hero_l00_set_move_state(HERO_STATE_VISIBOMB, 1);
+            hero_set_move_state_l00(HERO_STATE_VISIBOMB, 1);
         }
         FastMemSet(state->matrix24, 0, 64);
         FastMemSet(state->matrix28, 0, 64);

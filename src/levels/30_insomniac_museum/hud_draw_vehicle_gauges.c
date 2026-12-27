@@ -19,7 +19,7 @@ extern float g_vehicle_gauge_angle_offset __attribute__((sda));
 extern float g_vehicle_gauge_needle_scale __attribute__((sda));
 extern float g_vehicle_gauge_needle_offset __attribute__((sda));
 extern float g_vehicle_gauge_x __attribute__((sda));
-extern float g_vehicle_l30_max_speed __attribute__((sda));
+extern float g_vehicle_max_speed_l30 __attribute__((sda));
 extern int g_screen_height;
 /* Draws the vehicle gauges at the bottom of the screen: two flat panels and two turning dials. */
 void hud_draw_vehicle_gauges(Moby *obj) {
@@ -33,7 +33,7 @@ void hud_draw_vehicle_gauges(Moby *obj) {
         float angle;
         angle=FastVecLength(st)*DEG(1);
         { float numerator=g_vehicle_gauge_angle_scale*angle;
-        angle=numerator/(g_vehicle_l30_max_speed*PER_SEC(1)); }
+        angle=numerator/(g_vehicle_max_speed_l30*PER_SEC(1)); }
         angle=FastAddRotations(angle,g_vehicle_gauge_angle_offset*DEG(1));
         AppendRotatedSpriteQuad(g_vehicle_gauge_x+64,(float)(g_screen_height-64),64,64,angle,64,64,texture,0x00FFFFF3,0x60808080,0,0,0.5f,0.35f);
     }

@@ -9,10 +9,10 @@
 #include "game/gameplay.h"
 
 extern f32 g_spin_x_rate __attribute__((sda)), g_spin_y_rate __attribute__((sda));
-extern f32 g_bob_l07_amplitude __attribute__((sda)), g_rotation_base_step __attribute__((sda));
+extern f32 g_bob_amplitude_l07 __attribute__((sda)), g_rotation_base_step __attribute__((sda));
 extern f32 g_rotation_step_a __attribute__((sda)), g_rotation_step_b __attribute__((sda));
 extern f32 g_motion_rate __attribute__((sda)), g_motion_maximum __attribute__((sda));
-extern f32 g_motion_scale __attribute__((sda)), g_turn_l07_limit __attribute__((sda));
+extern f32 g_motion_scale __attribute__((sda)), g_turn_limit_l07 __attribute__((sda));
 extern f32 g_turn_accel_limit __attribute__((sda));
 
 /* Moves the object smoothly toward its target point (relative to the platform it rides, if any) and eases its turning angles. Returns the distance left to the target. */
@@ -26,7 +26,7 @@ f32 SteerTowardTarget(Moby *object)
     qcopy(&oldRotation, object->rot);
     support = state->support;
     if (support) {
-        FastVecAdd(state->offset, state->offset, (u8 *)moby_get_ride(support) + 0x10);
+        FastVecAdd(state->offset, state->offset, moby_get_ride(support)->step);
         matrix_mul_vec3(&target, state->anchor, (state->support) + 0xC0);
         FastVecAdd(&target, &target, (state->support) + 0x10);
         state->rotation[2] = *(f32 *)((u8 *)(state->support) + 0xF8);
@@ -46,7 +46,7 @@ f32 SteerTowardTarget(Moby *object)
     FastVecAdd(state->offset, state->offset, state->push);
     value = FastVecDot(object->rot_rows[1], state->push);
     math_step_value_toward_target(state->rotation, (f32 *)(&state->pitch_velocity), value * g_motion_scale,
-                 g_turn_l07_limit * DEG_PER_SEC_SQ(1), g_turn_l07_limit * DEG_PER_SEC_SQ(1),
+                 g_turn_limit_l07 * DEG_PER_SEC_SQ(1), g_turn_limit_l07 * DEG_PER_SEC_SQ(1),
                  g_turn_accel_limit * DEG_PER_SEC(1));
     qcopy(object->position, state->offset);
     qcopy(object->rot, state->rotation);
@@ -63,7 +63,7 @@ f32 SteerTowardTarget(Moby *object)
     object->rot[0] = FastAddRotations(object->rot[0], g_spin_x_rate * value);
     value = FastSin(state->angle_104) * DEG(1);
     object->rot[1] = FastAddRotations(object->rot[1], g_spin_y_rate * value);
-    object->position[2] += g_bob_l07_amplitude * FastSin(state->angle_108) + state->base_z;
+    object->position[2] += g_bob_amplitude_l07 * FastSin(state->angle_108) + state->base_z;
     FastVecSub(&delta, object->position, &oldPosition);
     moby_ride_from_poses(&state->ride, &delta, &oldRotation, object->rot);
     return vec_distance_xy(state->offset, &target);

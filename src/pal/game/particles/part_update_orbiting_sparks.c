@@ -5,6 +5,8 @@
 
 #include "pvars/thrown_burst.h"
 #include "structs/moby.h"
+#include "game/render.h"
+#include "game/hero.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawObjectSpriteEffectsVars {
@@ -19,47 +21,42 @@ extern char g_spark_records[];
 /* Moves the owner's spark records around it and frees each one after it has turned a full circle. */
 void part_update_orbiting_sparks_pal(Moby *owner)
 {
-    int address = (int)g_spark_records;
-    char *position = (char *)(address + 0x10);
-    char *other = (char *)(address + 0x20);
-    int remaining = 99;
-    char *base = (char *)address;
-    ThrownBurstVars *data = owner->pvars;
+    int table_addr = (int)g_spark_records;
+    char *spark_pos = (char *)(table_addr + 0x10);
+    char *spark_aux = (char *)(table_addr + 0x20);
+    int left = 99;
+    char *spark_base = (char *)table_addr;
+    ThrownBurstVars *vars = owner->pvars;
     do {
-        if (*(char **)(position + 0x24) == owner) {
-            matrix_mul_vec3(position, base, owner->rot_rows);
-            vec_scale_to_length((float *)other, (float *)position, 1.0f);
-            FastVecAdd(position, position, owner->position);
-            *(float *)(position + 0x20) += 0.75398237f;
-            if (*(float *)(position + 0x20) >= (2 * PI)) {
-                *(int *)(position + 0x24) = 0;
-                --data->player;
+        if (*(char **)(spark_pos + 0x24) == owner) {
+            matrix_mul_vec3(spark_pos, spark_base, owner->rot_rows);
+            vec_scale_to_length((float *)spark_aux, (float *)spark_pos, 1.0f);
+            FastVecAdd(spark_pos, spark_pos, owner->position);
+            *(float *)(spark_pos + 0x20) += 0.75398237f;
+            if (*(float *)(spark_pos + 0x20) >= (2 * PI)) {
+                *(int *)(spark_pos + 0x24) = 0;
+                --vars->player;
             }
         }
-        base += 0x40;
-        other += 0x40;
-        position += 0x40;
-    } while (--remaining >= 0);
+        spark_base += 0x40;
+        spark_aux += 0x40;
+        spark_pos += 0x40;
+    } while (--left >= 0);
 }
-
-extern void DrawParticleGlows(char *);
-extern void gfx_draw_facing_sprite(char *, int, int, float, char *, int, char *, float);
-extern void gfx_draw_facing_sprite_near_cam(char *, int, int, float, float, int, int, float);
-extern void DrawAndReleaseObjectParticles(char *);
 
 /* Draws the glow, sparkle and particle effects of the object. */
 void DrawObjectSpriteEffects_pal(Moby *obj)
 {
     DrawObjectSpriteEffectsVars *data;
-    float fraction;
-    char *position;
+    float fadeRatio;
+    char *pos;
 
     data = obj->pvars;
     if ((unsigned char)(obj->state - 2) < 2) {
-        position = (char *)data + 0x30;
-        fraction = IntToFloat(data->unk_44) / IntToFloat(0x11);
-        gfx_draw_facing_sprite(position, 0x204080, data->alpha,
-                       math_ease_out_quad(1.0f - fraction) * 0.75f, (char *)0x2E, 1,
+        pos = (char *)data + 0x30;
+        fadeRatio = IntToFloat(data->unk_44) / IntToFloat(0x11);
+        gfx_draw_facing_sprite(pos, 0x204080, data->alpha,
+                       math_ease_out_quad(1.0f - fadeRatio) * 0.75f, (char *)0x2E, 1,
                        (char *)data + 0x20, 0.0f);
     }
     DrawParticleGlows(obj);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/space_ship_ammo.h"
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
 #include "enums/hero_anim.h"
@@ -9,17 +10,15 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "game/vehicles.h"
 
 extern char *g_pickup_slot_table[3][60] __attribute__((section(".data")));
 extern int g_pickup_counts[] MACRO_ADDR;
 extern int g_pickup_spawn_budget[] MACRO_ADDR;
-extern char *g_space_ship_pickup_slots[] MACRO_ADDR;
+extern SpaceShipAmmo *g_space_ship_ammo[] MACRO_ADDR;
 extern float g_pickup_pull_distance __attribute__((sda));
 extern float g_enemy_random_scale __attribute__((sda));
 extern VecQuad g_spawn_point __attribute__((section(".data")));
-extern float moby_get_class_setting_value(void *);
-extern int pickup_apply_to_ship(void *, void *, int, int);
-extern int lane_pick_random_point_away_from_ship(void *, int, float);
 
 /* Every frame, checks the spawned pickups: collects the ones the ship reaches, fades the ones near it, and now and then spawns a new one. */
 void pickup_update_spawned(Moby *obj) {
@@ -70,8 +69,8 @@ void pickup_update_spawned(Moby *obj) {
         i++;
     } while (i < 3);
     for (i = 1; i >= 0; i--) {
-        fast_dec_word_timer(g_space_ship_pickup_slots[0] + 4);
-        fast_dec_word_timer(g_space_ship_pickup_slots[0]);
+        fast_dec_word_timer(&g_space_ship_ammo[0]->second_boost_frames);
+        fast_dec_word_timer(&g_space_ship_ammo[0]->boost_frames);
     }
     if (math_random_int_below(30) == 0 && g_pickup_spawn_budget[0] < 12) {
         int group;

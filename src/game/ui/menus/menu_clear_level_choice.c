@@ -4,6 +4,9 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/ui.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/text.h"
 #include "globals/map_marker_entry.h"
 
 extern int g_menu_level_choice;
@@ -15,21 +18,19 @@ void menu_clear_level_choice(void)
 }
 
 extern UiState *g_ui;
-extern void hud_update_subobject_alt(void *);
 
 /* Draws the first on-screen menu panel, if the menu system exists. */
-void resident_hud_update_subobject_alt(void) {
+void ui_draw_help_box(void) {
     if (g_ui != 0)
-        hud_update_subobject_alt(&g_ui->hud);
+        hud_draw_help_box(&g_ui->hud);
 }
 
 extern int g_ship_weapon_menu_depth __attribute__((sda));
 extern int g_ship_weapon_menu_enabled __attribute__((sda));
 extern int g_notice_owner;
-extern void circle_menu_draw(void *);
 
 /* Draws a menu panel, but only when the menu system exists and the game is in the right state. */
-void resident_circle_menu_draw(void) {
+void ui_draw_circle_menu(void) {
     if (g_ship_weapon_menu_depth != 0 && g_notice_owner == 0 && g_ship_weapon_menu_enabled != 0 && g_ui != 0)
         circle_menu_draw(&g_ui->circle_menu);
 }
@@ -41,29 +42,29 @@ void menu_no_op_a(void) {
 extern void hud_update_subsystems(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_hud_update_subsystems(void) {
+void ui_update_hud(void) {
     if (g_ui != 0)
         hud_update_subsystems(&g_ui->hud);
 }
 
-extern void hud_item_bolt_draw(void *);
+extern void hud_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_hud_item_bolt_draw(void) {
+void ui_draw_hud(void) {
     if (g_ui != 0)
-        hud_item_bolt_draw(&g_ui->hud);
+        hud_draw(&g_ui->hud);
 }
 
 extern void choice_list_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_choice_list_draw(void) {
+void ui_draw_choice_list(void) {
     if (g_ui != 0)
         choice_list_draw(&g_ui->choice_list);
 }
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_choice_list_update(int value) {
+int ui_update_choice_list(int value) {
     if (g_ui != 0)
         return choice_list_update(&g_ui->choice_list, value);
     return 0;
@@ -72,7 +73,7 @@ int resident_choice_list_update(int value) {
 extern void weapon_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_weapon_screen_draw(void) {
+void ui_draw_weapon_screen(void) {
     if (g_ui != 0)
         weapon_screen_draw(&g_ui->weapon_screen);
 }
@@ -80,24 +81,20 @@ void resident_weapon_screen_draw(void) {
 extern void gadget_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_gadget_screen_draw(void) {
+void ui_draw_gadget_screen(void) {
     if (g_ui != 0)
         gadget_screen_draw(&g_ui->gadget_screen);
 }
 
-extern int weapon_screen_update(void *, int);
-
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_weapon_screen_update(int value) {
+int ui_update_weapon_screen(int value) {
     if (g_ui != 0)
         return weapon_screen_update(&g_ui->weapon_screen, value);
     return 0;
 }
 
-extern int gadget_screen_update(void *, int, int);
-
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_gadget_screen_update(int first, int second)
+int ui_update_gadget_screen(int first, int second)
 {
     if (g_ui != 0)
         return gadget_screen_update(&g_ui->gadget_screen, first, second);
@@ -107,7 +104,7 @@ int resident_gadget_screen_update(int first, int second)
 extern int mission_screen_place_parts(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_mission_screen_place_parts(int value) {
+int ui_update_mission_screen(int value) {
     if (g_ui != 0)
         return mission_screen_place_parts(&g_ui->mission_screen, value);
     return 0;
@@ -116,13 +113,13 @@ int resident_mission_screen_place_parts(int value) {
 extern void mission_screen_draw_parts(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_mission_screen_draw_parts(void) {
+void ui_draw_mission_screen(void) {
     if (g_ui != 0)
         mission_screen_draw_parts(&g_ui->mission_screen);
 }
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_list_screen_layout(int value) {
+int ui_update_list_screen(int value) {
     if (g_ui != 0)
         return list_screen_layout(&g_ui->list_screen, value);
     return 0;
@@ -131,7 +128,7 @@ int resident_list_screen_layout(int value) {
 extern void list_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_list_screen_draw(void) {
+void ui_draw_list_screen(void) {
     if (g_ui != 0)
         list_screen_draw(&g_ui->list_screen);
 }
@@ -139,13 +136,13 @@ void resident_list_screen_draw(void) {
 extern void map_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_map_screen_draw(void) {
+void ui_draw_map_screen(void) {
     if (g_ui != 0)
         map_screen_draw(&g_ui->map_screen);
 }
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_map_screen_update_layout(int value) {
+int ui_update_map_screen(int value) {
     if (g_ui != 0)
         return map_screen_update_layout(&g_ui->map_screen, value);
     return 0;
@@ -154,13 +151,13 @@ int resident_map_screen_update_layout(int value) {
 extern void planet_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_planet_screen_draw(void) {
+void ui_draw_planet_screen(void) {
     if (g_ui != 0)
         planet_screen_draw(&g_ui->planet_screen);
 }
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_planet_screen_update(int value) {
+int ui_update_planet_screen(int value) {
     if (g_ui != 0)
         return planet_screen_update(&g_ui->planet_screen, value);
     return 0;
@@ -169,13 +166,13 @@ int resident_planet_screen_update(int value) {
 extern void item_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_item_screen_draw(void) {
+void ui_draw_item_screen(void) {
     if (g_ui != 0)
         item_screen_draw(&g_ui->item_screen);
 }
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_item_screen_update(int value) {
+int ui_update_item_screen(int value) {
     if (g_ui != 0)
         return item_screen_update(&g_ui->item_screen, value);
     return 0;
@@ -184,7 +181,7 @@ int resident_item_screen_update(int value) {
 extern void tab_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_tab_screen_draw(void) {
+void ui_draw_tab_screen(void) {
     if (g_ui != 0)
         tab_screen_draw(&g_ui->tab_screen);
 }
@@ -192,20 +189,20 @@ void resident_tab_screen_draw(void) {
 extern int tab_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_tab_screen_update(int value) {
+int ui_update_tab_screen(int value) {
     if (g_ui != 0)
         return tab_screen_update(&g_ui->tab_screen, value);
     return 0;
 }
 
 /* Same as the other 3BE08 panel draw: draws the menu panel if the menu system exists. */
-void resident_tab_screen_draw_alt(void) {
+void ui_draw_tab_screen_2(void) {
     if (g_ui != 0)
         tab_screen_draw(&g_ui->tab_screen);
 }
 
 /* Same as the other 3BE08 panel update: updates the menu panel and returns its answer. */
-int resident_tab_screen_update_alt(int value) {
+int ui_update_tab_screen_2(int value) {
     if (g_ui != 0)
         return tab_screen_update(&g_ui->tab_screen, value);
     return 0;
@@ -214,28 +211,26 @@ int resident_tab_screen_update_alt(int value) {
 extern void item_list_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_item_list_screen_draw(void) {
+void ui_draw_item_list_screen(void) {
     if (g_ui != 0)
         item_list_screen_draw(&g_ui->item_list_screen);
 }
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_item_list_screen_update(int value) {
+int ui_update_item_list_screen(int value) {
     if (g_ui != 0)
         return item_list_screen_update(&g_ui->item_list_screen, value);
     return 0;
 }
 
-extern void help_log_screen_draw(void *);
-
 /* Draws a menu panel, if the menu system exists. */
-void resident_help_log_screen_draw(void) {
+void ui_draw_help_log_screen(void) {
     if (g_ui != 0)
         help_log_screen_draw(&g_ui->help_log_screen);
 }
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_help_log_screen_update(int value) {
+int ui_update_help_log_screen(int value) {
     if (g_ui != 0)
         return help_log_screen_update(&g_ui->help_log_screen, value);
     return 0;
@@ -244,39 +239,35 @@ int resident_help_log_screen_update(int value) {
 extern void controls_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_controls_screen_draw(void) {
+void ui_draw_controls_screen(void) {
     if (g_ui != 0)
         controls_screen_draw(&g_ui->controls_screen);
 }
 
-extern int controls_screen_update(void *, int);
-
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_controls_screen_update(int value) {
+int ui_update_controls_screen(int value) {
     if (g_ui != 0)
         return controls_screen_update(&g_ui->controls_screen, value);
     return 0;
 }
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_update_camera_screen_input(int value) {
+int ui_update_camera_screen(int value) {
     if (g_ui != 0)
-        return UpdateFourOptionMenuInput(&g_ui->camera_screen, value);
+        return camera_screen_update(&g_ui->camera_screen, value);
     return 0;
 }
 
 extern void camera_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_camera_screen_draw(void) {
+void ui_draw_camera_screen(void) {
     if (g_ui != 0)
         camera_screen_draw(&g_ui->camera_screen);
 }
 
-extern int helpdesk_screen_update(void *, int);
-
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_helpdesk_screen_update(int value) {
+int ui_update_helpdesk_screen(int value) {
     if (g_ui != 0)
         return helpdesk_screen_update(&g_ui->helpdesk_screen, value);
     return 0;
@@ -285,7 +276,7 @@ int resident_helpdesk_screen_update(int value) {
 extern void helpdesk_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_helpdesk_screen_draw(void) {
+void ui_draw_helpdesk_screen(void) {
     if (g_ui != 0)
         helpdesk_screen_draw(&g_ui->helpdesk_screen);
 }
@@ -293,7 +284,7 @@ void resident_helpdesk_screen_draw(void) {
 extern int subtitles_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_subtitles_screen_update(int value) {
+int ui_update_subtitles_screen(int value) {
     if (g_ui != 0)
         return subtitles_screen_update(&g_ui->subtitles_screen, value);
     return 0;
@@ -302,13 +293,13 @@ int resident_subtitles_screen_update(int value) {
 extern void subtitles_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_subtitles_screen_draw(void) {
+void ui_draw_subtitles_screen(void) {
     if (g_ui != 0)
         subtitles_screen_draw(&g_ui->subtitles_screen);
 }
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_progressive_scan_screen_update(int value) {
+int ui_update_progressive_scan_screen(int value) {
     if (g_ui != 0)
         return progressive_scan_screen_update(&g_ui->progressive_scan_screen, value);
     return 0;
@@ -317,13 +308,13 @@ int resident_progressive_scan_screen_update(int value) {
 extern void progressive_scan_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_progressive_scan_screen_draw(void) {
+void ui_draw_progressive_scan_screen(void) {
     if (g_ui != 0)
         progressive_scan_screen_draw(&g_ui->progressive_scan_screen);
 }
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_widescreen_screen_update(int value) {
+int ui_update_widescreen_screen(int value) {
     if (g_ui != 0)
         return widescreen_screen_update(&g_ui->widescreen_screen, value);
     return 0;
@@ -332,54 +323,46 @@ int resident_widescreen_screen_update(int value) {
 extern void widescreen_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_widescreen_screen_draw(void) {
+void ui_draw_widescreen_screen(void) {
     if (g_ui != 0)
         widescreen_screen_draw(&g_ui->widescreen_screen);
 }
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_list_page_update(int value) {
+int ui_update_list_page(int value) {
     if (g_ui != 0)
         return list_page_update(&g_ui->list_page, value);
     return 0;
 }
 
-extern void list_page_draw(void *);
-
 /* Draws a menu panel, if the menu system exists. */
-void resident_list_page_draw(void) {
+void ui_draw_list_page(void) {
     if (g_ui != 0)
         list_page_draw(&g_ui->list_page);
 }
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_sound_screen_update(int value) {
+int ui_update_sound_screen(int value) {
     if (g_ui != 0)
         return sound_screen_update(&g_ui->sound_screen, value);
     return 0;
 }
 
-extern void sound_screen_draw(void *);
-
 /* Draws a menu panel, if the menu system exists. */
-void resident_sound_screen_draw(void) {
+void ui_draw_sound_screen(void) {
     if (g_ui != 0)
         sound_screen_draw(&g_ui->sound_screen);
 }
 
-extern int vibration_screen_update(void *, int);
-
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_vibration_screen_update(int value) {
+int ui_update_vibration_screen(int value) {
     if (g_ui != 0)
         return vibration_screen_update(&g_ui->vibration_screen, value);
     return 0;
 }
 
-extern void vibration_screen_draw(void *);
-
 /* Draws a menu panel, if the menu system exists. */
-void resident_vibration_screen_draw(void) {
+void ui_draw_vibration_screen(void) {
     if (g_ui != 0)
         vibration_screen_draw(&g_ui->vibration_screen);
 }
@@ -387,31 +370,27 @@ void resident_vibration_screen_draw(void) {
 extern int list_menu_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_list_menu_update_alt(int value) {
+int ui_update_list_menu(int value) {
     if (g_ui != 0)
         return list_menu_update(&g_ui->list_menu, value);
     return 0;
 }
 
-extern void menu_draw_if_active(void *);
-
 /* Draws a menu panel, if the menu system exists. */
-void resident_menu_draw_if_active_alt(void) {
+void ui_draw_list_menu(void) {
     if (g_ui != 0)
-        menu_draw_if_active(&g_ui->list_menu);
+        list_menu_draw(&g_ui->list_menu);
 }
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_list_menu_set_selection_alt(int value) {
+int ui_update_small_list_menu(int value) {
     if (g_ui != 0)
         return small_list_menu_set_selected(&g_ui->small_list_menu, value);
     return 0;
 }
 
-extern void small_list_menu_draw_rows(void *);
-
 /* Draws a menu panel, if the menu system exists. */
-void resident_small_list_menu_draw_rows_alt(void) {
+void ui_draw_small_list_menu(void) {
     if (g_ui != 0)
         small_list_menu_draw_rows(&g_ui->small_list_menu);
 }
@@ -435,27 +414,24 @@ void resident_draw_bolt_counter_deltas(void) {
 extern void hud_set_bolt_counter(void *, int);
 
 /* Gives a value to a menu panel, if the menu system exists. */
-void resident_hud_set_bolt_counter(int value) {
+void ui_set_bolt_counter(int value) {
     if (g_ui != 0)
         hud_set_bolt_counter(&g_ui->hud.hud, value);
 }
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_quick_select_screen_update(int value) {
+int ui_update_quick_select_screen(int value) {
     if (g_ui != 0)
         return quick_select_screen_update(&g_ui->quick_select_screen, value);
     return 0;
 }
 
-extern void quick_select_screen_draw(void *);
-
 /* Draws a menu panel, if the menu system exists. */
-void resident_quick_select_screen_draw_alt(void) {
+void ui_draw_quick_select_screen(void) {
     if (g_ui != 0)
         quick_select_screen_draw(&g_ui->quick_select_screen);
 }
 
-extern void msg_box_init_localized(void *, int, int, int);
 /* Passes three values to the first menu panel, if the menu system exists. */
 void resident_msg_box_init_localized(int first, int second, int third) { if (g_ui != 0) msg_box_init_localized(&g_ui->hud, first, second, third); }
 
@@ -470,7 +446,7 @@ void resident_msg_box_init_short_alt(int first, int second) {
 extern void msg_box_init_long(void *, int, int);
 
 /* Passes two other values to the first menu panel, if the menu system exists. */
-void resident_msg_box_init_long(int first, int second) {
+void ui_show_help_long(int first, int second) {
     if (g_ui != 0)
         msg_box_init_long(&g_ui->hud, first, second);
 }
@@ -480,7 +456,6 @@ void menu_no_op_b(void) {
 }
 
 extern int g_is_pal_video[] __attribute__((sda));
-extern void gfx_set_scale_mode_values(int);
 
 /* Tells the menu code whether a stored game flag is set. */
 void menu_apply_pal_scale_mode(void) {
@@ -499,10 +474,8 @@ void menu_start_notice_if_unpaused(void)
     }
 }
 
-extern void popup_draw(void *);
-
 /* Draws a menu panel, if the menu system exists. */
-void resident_popup_draw_alt(void) {
+void ui_draw_popup(void) {
     if (g_ui != 0)
         popup_draw(&g_ui->popup);
 }
@@ -510,7 +483,7 @@ void resident_popup_draw_alt(void) {
 extern int popup_update_position(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_popup_update_position_alt(int value) {
+int ui_update_popup(int value) {
     if (g_ui != 0)
         return popup_update_position(&g_ui->popup, value);
     return 0;
@@ -550,7 +523,6 @@ extern unsigned char g_game_flag_table[];
 extern unsigned int g_scene_played_bits[];
 extern unsigned char g_level_progress_flags[];
 extern int g_selected_map_index[];
-extern int save_test_flag_bit_2(int, int);
 
 extern MapMarkerEntry g_map_marker_table[];
 

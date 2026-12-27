@@ -9,7 +9,6 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/animation.h"
-#include "structs/level_floors.h"
 /* crawler_update_hits_aim_pal, the PAL copy of crawler_update_hits_aim: the same C, where 240 becomes 200;
    0.0017453295f becomes 0.0025132746f; 0.10471977f becomes 0.12566373f; 0.02f
    becomes 0.028800001f; 0.4f becomes 0.57600003f. */
@@ -34,8 +33,8 @@ void crawler_update_hits_aim_pal(Moby *object)
     float point[4], angles[4], matrix[16], inverse[16], other[16];
     CrawlerVars *state = object->pvars;
     float yaw, pitch, target;
-    float point_x, point_y;
-    float *pitch_angle, *roll_angle;
+    float pointX, pointY;
+    float *pitch_angle, *rollAngle;
     int hit;
 
     if (g_level_chunks_l08.count) {
@@ -68,7 +67,7 @@ void crawler_update_hits_aim_pal(Moby *object)
     }
     if (object->state < 9 && object->state != 4) {
         pitch_angle = &object->rot[1];
-        roll_angle = object->rot;
+        rollAngle = object->rot;
         *(VecQuad *)angles = 0;
         angles[2] = object->rot[2];
         vec_copy(point, angles);
@@ -82,7 +81,7 @@ void crawler_update_hits_aim_pal(Moby *object)
         math_approach_target_with_direction_mode(pitch_angle, (char *)state + 0x460, target, PAL_ACCEL(DEG_PER_SEC(6)),
                       PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(360))), 0);
         target = -fast_arc_tan(angles[2], angles[1]);
-        math_approach_target_with_direction_mode(roll_angle, (char *)state + 0x464, target, PAL_ACCEL(DEG_PER_SEC(6)),
+        math_approach_target_with_direction_mode(rollAngle, (char *)state + 0x464, target, PAL_ACCEL(DEG_PER_SEC(6)),
                       PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(360))), 0);
     }
     if (object->state == 8 && !object->behavior) {
@@ -91,9 +90,9 @@ void crawler_update_hits_aim_pal(Moby *object)
             qcopy(state->search_center, g_hero.motion.pos);
             qcopy(state->goal, g_hero.motion.near_ground_point);
         }
-        point_y = point[1];
-        point_x = point[0];
-        yaw = fast_arc_tan(state->goal[0] - point_x, state->goal[1] - point_y);
+        pointY = point[1];
+        pointX = point[0];
+        yaw = fast_arc_tan(state->goal[0] - pointX, state->goal[1] - pointY);
         pitch = fast_arc_tan(vec_distance_xy(point, state->goal), state->goal[2] - point[2]);
         yaw = fast_subtract_rotations(yaw, object->rot[2]) * 0.5f;
         pitch = fast_subtract_rotations(-pitch, object->rot[1]) * PER_SEC(20);

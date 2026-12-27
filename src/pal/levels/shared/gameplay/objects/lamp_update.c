@@ -9,7 +9,7 @@
 #include "structs/vector.h"
 extern char *part_spawn_object_following_effect(void *,void *,unsigned int,int,int,int,int,int,float,float);
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,int,int,int,int,unsigned char,int);
-extern void part_l00_spawn_spark_burst_pal(void *,void *,void *,int,int,float,float,float,float,float);
+extern void part_spawn_spark_burst_l00_pal(void *,void *,void *,int,int,float,float,float,float,float);
 extern Vec4 g_lamp_piece_vectors[2] __attribute__((sda));
 extern float g_lamp_piece_params_b[2] __attribute__((sda));
 extern float g_lamp_piece_params_c[2] __attribute__((sda));
@@ -33,7 +33,7 @@ void lamp_update_pal(Moby *object)
         part_explode_object_into_pieces_pal(object,g_lamp_piece_vectors,g_lamp_piece_params_b,g_lamp_piece_params_c,65535,0,g_lamp_piece_color,0,65535,255,0);
         zero.q=0; vec_local_offset_to_world(object,(char *)&zero,velocity.f[0],velocity.f[1],velocity.f[2]);
         acceleration.q=0; acceleration.f[2]=-PAL_SPEED(PER_SEC(5));
-        part_l00_spawn_spark_burst_pal(object,&velocity,&acceleration,40,0,object->scale+object->scale,0.24000001f,1,5,1);
+        part_spawn_spark_burst_l00_pal(object,&velocity,&acceleration,40,0,object->scale+object->scale,0.24000001f,1,5,1);
         DeleteMoby(object); break;
     }
 }

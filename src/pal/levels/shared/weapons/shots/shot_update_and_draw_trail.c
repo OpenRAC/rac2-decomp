@@ -16,7 +16,7 @@ void shot_update_and_draw_trail_pal(void *self)
     Moby *object=self;
     char *state=object->pvars;
     VecQuad **table,*history;
-    int bank=*(int *)state,index,count,n,first_count,alpha,glow;
+    int bank=*(int *)state,index,count,n,firstCount,alpha,glow;
     unsigned int color,edge;
     float fraction;
     table=(VecQuad **)level_get_slot_body(*(int *)(state+0x18),*(int *)(state+0x14));
@@ -32,7 +32,7 @@ void shot_update_and_draw_trail_pal(void *self)
     g_shot_trail_scroll_offset-=0.1f;
     if(g_shot_trail_scroll_offset<=-7.0f) g_shot_trail_scroll_offset+=7.0f;
     count=*(int *)(state+0x10); if(count<2) return;
-    first_count=20; if(count<=19) first_count=count;
+    firstCount=20; if(count<=19) firstCount=count;
     alpha=255; glow=64;
     if(object->state==1) {
         fraction=IntToFloat(*(int *)(state+0x38)); fraction/=IntToFloat(5);
@@ -40,6 +40,6 @@ void shot_update_and_draw_trail_pal(void *self)
         glow=FloatToInt(IntToFloat(64)*fraction);
     }
     color=((unsigned int)alpha<<24)|0xffffff; edge=((unsigned int)glow<<24)|0x2020ff;
-    DrawFadingDualRibbon(table[bank],23,14,first_count,color,edge,0.0f,4.0f,g_shot_trail_scroll_offset);
+    DrawFadingDualRibbon(table[bank],23,14,firstCount,color,edge,0.0f,4.0f,g_shot_trail_scroll_offset);
     if(*(int *)(state+0x10)>20) DrawFadingDualRibbon(table[bank],23,14,*(int *)(state+0x10),color,edge,0.0f,4.0f,g_shot_trail_scroll_offset);
 }

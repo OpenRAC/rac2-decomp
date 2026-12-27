@@ -1,31 +1,33 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
+#include "structs/particles/spinning_fall.h"
 
-extern unsigned char *g_part_tex_falling_drift_table_l04;
+extern u8 *g_part_tex_falling_drift_table_l04;
 
 /* Spawns a spinning particle (record kind 0x32) with a random start angle and a random sideways drift (PAL). */
-char *part_l04_spawn_spinning_pal(void *position, void *velocity, int word, int color,
-                           int index, float lifetime, float scale, float size)
+Particle *part_spawn_spinning_l04_pal(void *position, void *velocity, int unk_1C, int color, int picture, float size,
+                                  float floor_z, float gravity)
 {
-    Particle *particle = part_alloc(0x32);
-    char *data;
+    Particle *particle = part_alloc(PARTICLE_SPINNING_FALL);
+    SpinningFall *fall;
+
     if (particle) {
-        data = particle->data;
+        fall = (SpinningFall *)particle->data;
         qcopy(particle->position, position);
-        particle->draw_range = FloatToInt(1.0f) + 0x40;
-        particle->blend = 0x44;
+        particle->draw_range = PARTICLE_DRAW_RANGE(0.25f, 4);
+        particle->blend = PARTICLE_BLENDS;
         particle->shape = 0;
-        particle->texture = g_part_tex_falling_drift_table_l04[index];
+        particle->texture = g_part_tex_falling_drift_table_l04[picture];
         particle->color = color;
-        particle->size = lifetime * 210000.0f;
+        particle->size = size * PARTICLE_SIZE_ONE;
         particle->spin = (int)math_random_float_range(0.0f, 255.0f);
         particle->timer = 12;
-        qcopy(data, velocity);
-        *(int *)(data + 0x1C) = word;
-        *(float *)(data + 0x10) = scale;
-        *(int *)(data + 0x14) = FloatToInt(math_random_float_range(-3.0f, 3.0f));
-        *(float *)(data + 0x18) = size;
+        qcopy(fall->velocity, velocity);
+        fall->unk_1C = unk_1C;
+        fall->floor_z = floor_z;
+        fall->spin_speed = FloatToInt(math_random_float_range(-3.0f, 3.0f));
+        fall->gravity = gravity;
     }
     return particle;
 }

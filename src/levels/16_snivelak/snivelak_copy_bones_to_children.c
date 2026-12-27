@@ -16,7 +16,7 @@ void snivelak_copy_bones_to_children(Moby *moby)
     int i;
     moby_transform_joint_to_world(moby, 2, body->position);
     body->rot[2] = moby->rot[2];
-    *(float *)((state->body) + 0x48) = moby->anim_speed;
+    state->body->anim_speed = moby->anim_speed;
     refresh_moby_spatial_bounds(state->body);
     for (i = 0; i < 2; i++, arms++) {
         u8 *arm;

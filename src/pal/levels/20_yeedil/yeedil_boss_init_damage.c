@@ -15,7 +15,6 @@ extern void yeedil_boss_disable_hazards(char *,int);
 extern void anim_start_blended_pal(char *,int,int,int);
 extern float moby_update_aim_target_strength_pal(char *,char *);
 extern void SetDeathBits_pal(char *,int,int);
-extern void game_set_stored_value_pair(void (*)(int),char *);
 extern void moby_start_screen_effect_state(int);
 extern void group_activate_waiting_members(int,float);
 /* EE keeps integer and floating arguments in independent register banks. */

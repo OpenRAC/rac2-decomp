@@ -29,29 +29,29 @@ void feltzin_init_scene_objects_us2(void)
         struct { float dest[4], delta[4]; } vectors;
     } scratch __attribute__((aligned(16)));
     int i;
-    Moby *target;
+    Moby *obj;
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l05.count; i++) {
-        Moby *moby = g_scene_playback_state_l05.objects[i];
-        if (moby && moby->oclass == 0xE29)
-            moby->flags |= 0x800;
-        if (moby->oclass == 0xD54) UpdateEquipmentPieces_us2(moby);
-        if (moby) {
+        Moby *current = g_scene_playback_state_l05.objects[i];
+        if (current && current->oclass == 0xE29)
+            current->flags |= 0x800;
+        if (current->oclass == 0xD54) UpdateEquipmentPieces_us2(current);
+        if (current) {
             int class_id = 0xFA0;
-            if (moby->oclass == class_id && g_current_map_index != 0x33) {
-                char *vars = moby->pvars;
-                if (vars) math_store_angle_update_result(moby, vars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
+            if (current->oclass == class_id && g_current_map_index != 0x33) {
+                char *state = current->pvars;
+                if (state) math_store_angle_update_result(current, state + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
             }
         }
     }
     if (g_current_map_index != LEVEL_FELTZIN_SYSTEM || g_scene_playback_state_l05.selected) return;
-    target = g_scene_playback_state_l05.objects[2];
+    obj = g_scene_playback_state_l05.objects[2];
     if (g_scene_playback_state_l05.frame == 0x62) {
-        vec_fast_to_int_helper(target->cur_frame_data + 0x10, scratch.matrix);
-        quaternion_to_rotation_basis(scratch.matrix, target->rot_rows);
-        moby_compute_local_point(target, pos, 4.0f, 3.0f, 5.0f);
+        vec_fast_to_int_helper(obj->cur_frame_data + 0x10, scratch.matrix);
+        quaternion_to_rotation_basis(scratch.matrix, obj->rot_rows);
+        moby_compute_local_point(obj, pos, 4.0f, 3.0f, 5.0f);
         part_spawn_shockwave_burst(pos, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 1.5f);
-        moby_compute_local_point(target, pos, 9.0f, 4.0f, 4.0f);
+        moby_compute_local_point(obj, pos, 9.0f, 4.0f, 4.0f);
         part_spawn_shockwave_burst(pos, 35, 50, 30, 30, 30, 50, 1, 1, 1, 1, 1.0f);
     }
     if ((unsigned int)(g_scene_playback_state_l05.frame - 0x29) < 0x72 && !math_random_int_below(4)) {
@@ -59,13 +59,13 @@ void feltzin_init_scene_objects_us2(void)
         float *entry;
         if (math_random_int_below(2)) sign = -1.0f;
         entry = (float *)(g_scene_spawn_entries + math_random_int_below(3) * 32);
-        moby_compute_local_point(target, pos, entry[0], entry[1], entry[2]);
-        moby_compute_local_point(target, scratch.vectors.dest, entry[4], entry[5], entry[6]);
+        moby_compute_local_point(obj, pos, entry[0], entry[1], entry[2]);
+        moby_compute_local_point(obj, scratch.vectors.dest, entry[4], entry[5], entry[6]);
         scratch.vectors.dest[0] += math_random_signed_float_range(0.5f, 1.5f);
         scratch.vectors.dest[1] += math_random_signed_float_range(0.5f, 1.5f);
         scratch.vectors.dest[2] += math_random_signed_float_range(0.5f, 1.5f);
         FastVecSub(scratch.vectors.delta, scratch.vectors.dest, pos);
         vec_scale_to_length(scratch.vectors.delta, scratch.vectors.delta, PER_SEC(70));
-        moby_spawn_shot_effect(target, pos, scratch.vectors.delta, 0x46BE20, 0x327814, 1, 0, 1, sign);
+        moby_spawn_shot_effect(obj, pos, scratch.vectors.delta, 0x46BE20, 0x327814, 1, 0, 1, sign);
     }
 }

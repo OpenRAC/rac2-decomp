@@ -144,11 +144,11 @@ void trigger_apply_settings_to_object(int index, L12Settings *settings, int enab
         else if (settings->x < 0)
             obj->flags |= MOBY_NO_UPDATE;
         if (settings->y > 0 && (!obj || !obj->pclass ||
-            obj->pclass->type != 18)) {
+            obj->pclass->type != MOBY_TYPE_WATER)) {
             obj->in_view = 1;
             obj->flags &= ~MOBY_HIDDEN;
         } else if (settings->y < 0 && (!obj || !obj->pclass ||
-                   obj->pclass->type != 18)) {
+                   obj->pclass->type != MOBY_TYPE_WATER)) {
             obj->in_view = 0;
             obj->flags |= MOBY_HIDDEN;
         }
@@ -158,17 +158,17 @@ void trigger_apply_settings_to_object(int index, L12Settings *settings, int enab
             obj->collision = 0;
     } else {
         if (settings->x > 0 && (!obj->pclass ||
-            obj->pclass->type != 18))
+            obj->pclass->type != MOBY_TYPE_WATER))
             obj->flags |= MOBY_NO_UPDATE;
         else if (settings->x < 0 && (!obj || !obj->pclass ||
-                 obj->pclass->type != 18))
+                 obj->pclass->type != MOBY_TYPE_WATER))
             obj->flags &= ~MOBY_NO_UPDATE;
         if (settings->y > 0 && (!obj || !obj->pclass ||
-            obj->pclass->type != 18)) {
+            obj->pclass->type != MOBY_TYPE_WATER)) {
             obj->in_view = 0;
             obj->flags |= MOBY_HIDDEN;
         } else if (settings->y < 0 && (!obj || !obj->pclass ||
-                   obj->pclass->type != 18)) {
+                   obj->pclass->type != MOBY_TYPE_WATER)) {
             obj->in_view = 1;
             obj->flags &= ~MOBY_HIDDEN;
         }
@@ -197,7 +197,7 @@ void trigger_apply_settings_to_group(Moby *trigger_moby, SpatialTriggerVars *tri
 
 /* Updates the enemy's timers and counts up its age, stopping at the maximum. */
 void enemy_tick_timers_age(Moby *moby) {
-    gfx_update_color_fade(moby, ((u8 *)((PathEnemyVars *)moby->pvars) + 0x50));
+    gfx_update_color_fade(moby, (&((PathEnemyVars *)moby->pvars)->fade));
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
 }

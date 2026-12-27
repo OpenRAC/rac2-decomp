@@ -18,65 +18,68 @@ extern int g_blast_moby_first_id_b __attribute__((sda)), g_blast_moby_first_id_c
 extern int g_blast_moby_state_short_a __attribute__((sda)), g_blast_moby_state_short_b __attribute__((sda));
 extern int g_blast_moby_state_word __attribute__((sda)), g_blast_moby_extra_word __attribute__((sda));
 /* Creates the blast effect moby at position facing direction and sets its timers (PAL: 50 Hz timers). */
-char *part_spawn_blast_effect_moby_pal(int unused, float *position, float *direction, float height)
+Moby *part_spawn_blast_effect_moby_pal(int unused, float *position, float *direction, float ground_height)
 {
-    float basis[4], offset[4], sphere[4];
-    Moby *self = CreateMoby(MOBY_CLASS_TIMED_PARTICLE_EMITTER);
-    TimedParticleEmitterVars *state;
-    int extra;
-    if (self) {
-        self->update_dist = 255;
-        self->draw_dist = 255;
-        state = self->pvars;
-        self->state = 0;
-        qcopy(self->position, position);
-        self->position[3] = 1.0f;
-        gravity_get_up_direction(self->position, basis, 1);
-        qcopy(self->rot_rows, direction);
-        FastVecCross(self->rot_rows[1], self->rot_rows, basis);
-        vec_scale_to_length(self->rot_rows[1], self->rot_rows[1], 1.0f);
-        FastVecCross(self->rot_rows[2], self->rot_rows[1], self->rot_rows);
-        self->rot_rows[0][3] = self->rot_rows[1][3] = self->rot_rows[2][3] = 0.0f;
-        FastVecScale(offset, self->rot_rows, 0.5f);
-        FastVecAdd(self->position, self->position, offset);
-        if (height != 0.0f) {
-            if (g_blast_moby_height_limit * 1.5f <= self->position[2] - height) height = 0.0f;
-        }
-        state->height = height;
-        state->angles = math_random_angle();
-        state->unk_04 = math_random_angle();
-        state->unk_08 = math_random_angle();
-        state->unk_0C = math_random_angle();
-        state->unk_10 = math_random_angle();
-        state->unk_14 = math_random_angle();
-        state->first_time = PAL_FRAMES(g_blast_moby_first_id_a);
-        state->second_time = PAL_FRAMES(g_blast_moby_second_id);
-        state->first_rate = 1.0f / IntToFloat(state->first_time);
-        state->second_rate = 1.0f / IntToFloat(state->second_time);
-        state->first_rest = state->first_time - PAL_FRAMES(g_blast_moby_first_id_b);
-        state->first_rest_rate = 1.0f / IntToFloat(state->first_rest);
-        state->second_rest = state->second_time - PAL_FRAMES(g_blast_moby_first_id_c);
-        state->second_rest_rate = 1.0f / IntToFloat(state->second_rest);
-        if (CollLine(self->position, g_camera.pos, 18, 0, 0)) {
-            state->seen_time = 0;
-        } else {
-            state->seen_time = PAL_FRAMES(g_blast_moby_state_short_a);
-            state->seen_rate = 1.0f / IntToFloat(state->seen_time);
-            qcopy(sphere, self->position);
-            sphere[3] = 1.0f;
-            if (fast_bsphere_check(sphere, 128.0f) == 1) {
-                state->near_time = PAL_FRAMES(g_blast_moby_state_short_b);
-                state->near_rate = 1.0f / IntToFloat(state->near_time);
-                state->shake_time = PAL_FRAMES(g_blast_moby_state_word);
-                state->shake_rate = 1.0f / IntToFloat(state->shake_time);
-                extra = PAL_FRAMES(g_blast_moby_extra_word);
-                state->shake_time += extra;
-            } else {
-                state->near_time = 0;
-                state->shake_time = 0;
+    float up[4], offset[4], sphere[4];
+    Moby *moby = CreateMoby(MOBY_CLASS_TIMED_PARTICLE_EMITTER);
+    TimedParticleEmitterVars *blast;
+    int extra_time;
+
+    if (moby) {
+        moby->update_dist = 255;
+        moby->draw_dist = 255;
+        blast = moby->pvars;
+        moby->state = 0;
+        qcopy(moby->position, position);
+        moby->position[3] = 1.0f;
+        gravity_get_up_direction(moby->position, up, 1);
+        qcopy(moby->rot_rows[0], direction);
+        FastVecCross(moby->rot_rows[1], moby->rot_rows[0], up);
+        vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
+        FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows[0]);
+        moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
+        FastVecScale(offset, moby->rot_rows[0], 0.5f);
+        FastVecAdd(moby->position, moby->position, offset);
+        if (ground_height != 0.0f) {
+            if (g_blast_moby_height_limit * 1.5f <= moby->position[2] - ground_height) {
+                ground_height = 0.0f;
             }
         }
-        part_emit_blast_and_shake_pal(self, basis);
+        blast->height = ground_height;
+        blast->angles = math_random_angle();
+        blast->unk_04 = math_random_angle();
+        blast->unk_08 = math_random_angle();
+        blast->unk_0C = math_random_angle();
+        blast->unk_10 = math_random_angle();
+        blast->unk_14 = math_random_angle();
+        blast->first_time = PAL_FRAMES(g_blast_moby_first_id_a);
+        blast->second_time = PAL_FRAMES(g_blast_moby_second_id);
+        blast->first_rate = 1.0f / IntToFloat(blast->first_time);
+        blast->second_rate = 1.0f / IntToFloat(blast->second_time);
+        blast->first_rest = blast->first_time - PAL_FRAMES(g_blast_moby_first_id_b);
+        blast->first_rest_rate = 1.0f / IntToFloat(blast->first_rest);
+        blast->second_rest = blast->second_time - PAL_FRAMES(g_blast_moby_first_id_c);
+        blast->second_rest_rate = 1.0f / IntToFloat(blast->second_rest);
+        if (CollLine(moby->position, g_camera.pos, 18, 0, 0)) {
+            blast->seen_time = 0;
+        } else {
+            blast->seen_time = PAL_FRAMES(g_blast_moby_state_short_a);
+            blast->seen_rate = 1.0f / IntToFloat(blast->seen_time);
+            qcopy(sphere, moby->position);
+            sphere[3] = 1.0f;
+            if (fast_bsphere_check(sphere, 128.0f) == 1) {
+                blast->near_time = PAL_FRAMES(g_blast_moby_state_short_b);
+                blast->near_rate = 1.0f / IntToFloat(blast->near_time);
+                blast->shake_time = PAL_FRAMES(g_blast_moby_state_word);
+                blast->shake_rate = 1.0f / IntToFloat(blast->shake_time);
+                extra_time = PAL_FRAMES(g_blast_moby_extra_word);
+                blast->shake_time += extra_time;
+            } else {
+                blast->near_time = 0;
+                blast->shake_time = 0;
+            }
+        }
+        part_emit_blast_and_shake_pal(moby, up);
     }
-    return self;
+    return moby;
 }

@@ -5,7 +5,7 @@
 #include "game/particles.h"
 extern u8 *g_particle_color_table;
 /* Creates a small glowing particle on an object that fades out over its lifetime. */
-u8 *part_l17_spawn_fading(u8 *object,int color,int lifetime,float size)
+u8 *part_spawn_fading_l17(u8 *object,int color,int lifetime,float size)
 {
     u8 *particle=part_alloc(0x54);
     u8 *state;

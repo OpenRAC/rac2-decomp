@@ -28,9 +28,6 @@
 #define NULL 0
 #endif
 
-extern s32 PollSema(s32 h);
-extern s32 sceSifCallRpc(void *a, s32 b, s32 c, void *d, s32 e, void *f, s32 g, s32 h, s32 i);
-
 extern s32 g_mc_sema;
 extern s32 g_mc_result_code;
 extern s8 g_mc_rpc_client[];

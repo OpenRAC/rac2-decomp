@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "game/camera.h"
 #include "globals/hero_state_block_data.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -16,7 +17,7 @@ typedef struct SwingshotL03NodeUpdateVars {
     /* 0x3C */ s32 unk_3C;
 } SwingshotL03NodeUpdateVars;
 
-/* swingshot_l03_node_update_pal, the PAL copy of swingshot_node_update: the same C, where the turn rates
+/* swingshot_node_update_l03_pal, the PAL copy of swingshot_node_update: the same C, where the turn rates
  * 0.0017453294f and 0.20943955f become 0.0025132746f and 0.25132746f, and the particle time
  * g_swingshot_particle_scale is read through the 50 Hz scale (x * 5 + 2) / 6 at both of its uses. */
 extern Moby *g_moby_pool_start_l03 __attribute__((sda));
@@ -30,10 +31,9 @@ extern float g_swingshot_offset_scale __attribute__((sda));
 extern void global_record_reset(void *);
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
-extern void cam_update_aim_target_candidate(void *);
 
 /* Updates a Swingshot node moby: sets it up, aims it at the hero, shoots sparks, and re-arms it when its trigger turns on. (PAL: 50 Hz turn rates and spark times) */
-void swingshot_l03_node_update_pal(Moby *object) {
+void swingshot_node_update_l03_pal(Moby *object) {
     SwingshotL03NodeUpdateVars *state = object->pvars;
     Moby *related;
     Vec4f position;

@@ -643,7 +643,7 @@ src/levels/02_maktar_nebula/chainblade_record_trail_sample.c	-O2 -G8 -ffunction-
 src/levels/16_snivelak/snivelak_move_along_path.c	-O2 -G8 -ffunction-sections
 
 src/core/sif/iop_remote_cmd_bind_server.c	sdk -O2 -fno-schedule-insns -G0 -ffunction-sections -fno-builtin
-src/core/startup/shutdown_run_callbacks.c	sdk -O2 -ffunction-sections -fno-builtin
+src/core/startup/global_constructors.c	sdk -O2 -ffunction-sections -fno-builtin
 src/core/cdvd/cd_call_saved_callback.c	-O2 -G0 -ffunction-sections -fno-builtin
 src/core/mc/sce_mc_get_dir.c	sdk -O2 -G0 -ffunction-sections -fno-builtin
 src/core/mc/sce_mc_format.c	sdk -O2 -G0 -ffunction-sections -fno-builtin
@@ -3307,7 +3307,7 @@ src/pal/levels/08_tabora/hero_update_state_transitions.c	-O2 -G16 -Wa,-G16 -ffun
 src/pal/levels/20_yeedil/hero_decide_state_transition.c	-O2 -G16 -Wa,-G16 -ffunction-sections -g -frac2-zero-ti-por -frac2-qcopy -frac2-qcopy-barrier -frac2-hazard-labels
 src/pal/levels/shared/hero/movement/hero_decide_state.c	-O2 -G16 -Wa,-G16 -ffunction-sections -g -frac2-zero-ti-por -frac2-qcopy -frac2-qcopy-barrier -frac2-hazard-labels
 src/pal/levels/shared/hero/movement/hero_decide_state_2.c	-O2 -G16 -Wa,-G16 -ffunction-sections -g -frac2-zero-ti-por -frac2-qcopy -frac2-qcopy-barrier -frac2-hazard-labels
-src/pal/levels/shared/ui/menus/menu_handle_page_input_c.c	-O2 -G0 -ffunction-sections
+src/pal/levels/shared/ui/menus/controls_screen_update.c	-O2 -G0 -ffunction-sections
 src/pal/levels/shared/gameplay/movement/walk_path_update.c	-O2 -G0 -ffunction-sections
 src/pal/game/system/vblank_handler.c	-O2 -G0 -ffunction-sections
 src/pal/game/ui/menus/menu_set_word_40.c	-O2 -G0 -ffunction-sections
@@ -3357,7 +3357,7 @@ src/pal/levels/11_joba/joba_menu_draw_header_count_box.c	-O2 -G32 -Wa,-G32 -ffun
 src/pal/levels/shared/moby/groups/spawn_particle_pool_moby.c	-O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier
 src/pal/levels/01_oozla/level_get_water_height.c	-O2 -G8 -ffunction-sections
 src/pal/game/gameplay/request_set_setting_b.c	-O2 -G0 -ffunction-sections
-src/pal/levels/shared/gameplay/objects/owner_set_word.c	-O2 -G0 -ffunction-sections
+src/pal/levels/shared/ui/menus/option_list_set_marks_selected.c	-O2 -G0 -ffunction-sections
 src/pal/levels/14_aranos_prison/moby_get_owner_vars_word.c	-O2 -G0 -ffunction-sections
 src/pal/levels/shared/moby/moby_set_field_40_b.c	-O2 -G0 -ffunction-sections
 src/pal/game/movie/mpeg_dec_run_loop.c	-O2 -G0 -ffunction-sections
@@ -3370,18 +3370,18 @@ src/pal/game/text/text_draw_framed_box.c	-O2 -G0 -ffunction-sections
 src/pal/game/movie/read_mpeg.c	-O2 -G0 -ffunction-sections
 src/pal/game/ui/menus/menu_set_word_360.c	-O2 -G0 -ffunction-sections
 src/pal/game/ui/menus/menu_get_word_360.c	-O2 -G0 -ffunction-sections
-src/pal/levels/shared/moby/object_set_field_first.c	-O2 -G0 -ffunction-sections
+src/pal/levels/shared/ui/menus/hud_set_has_fixed_weapon.c	-O2 -G0 -ffunction-sections
 src/pal/levels/shared/weapons/lava_gun_update_blobs.c	-O2 -G8 -ffunction-sections
 src/pal/game/gameplay/mode_is_two.c	-O2 -G0 -ffunction-sections
 src/pal/game/ui/menus/list_menu_get_selected_index.c	-O2 -G0 -ffunction-sections
 src/pal/game/ui/menus/item_list_screen_get_selected.c	-O2 -G0 -ffunction-sections
-src/pal/levels/shared/moby/object_set_field_next.c	-O2 -G0 -ffunction-sections
-src/pal/levels/shared/gameplay/level/level_clear_pending_pointer.c	-O2 -G8 -ffunction-sections
+src/pal/levels/shared/ui/menus/hud_set_fixed_weapon.c	-O2 -G0 -ffunction-sections
+src/pal/levels/shared/ui/menus/hud_clear_message_box.c	-O2 -G8 -ffunction-sections
 src/pal/game/ui/menus/menu_set_word_2dc.c	-O2 -G0 -ffunction-sections
-src/pal/levels/shared/moby/sub_object_get_signed_word.c	-O2 -G0 -ffunction-sections
-src/pal/levels/shared/moby/sub_object_cleanup.c	-O2 -G0 -ffunction-sections
+src/pal/levels/shared/ui/menus/item_list_screen_get_selected.c	-O2 -G0 -ffunction-sections
+src/pal/levels/shared/ui/menus/item_list_screen_reset.c	-O2 -G0 -ffunction-sections
 src/pal/game/ui/menus/item_list_screen_reset.c	-O2 -G0 -ffunction-sections
-src/pal/levels/shared/moby/sub_object_get_value_far.c	-O2 -G0 -ffunction-sections
+src/pal/levels/shared/ui/menus/item_list_screen_fill.c	-O2 -G0 -ffunction-sections
 src/pal/game/ui/menus/item_list_screen_fill.c	-O2 -G0 -ffunction-sections
 src/pal/levels/shared/gameplay/objects/sway_start.c	-O2 -G8 -ffunction-sections -frac2-qcopy
 src/pal/levels/shared/moby/moby_fire_shot.c	-O2 -G8 -ffunction-sections
@@ -3693,7 +3693,7 @@ src/us2/game/ui/menus/direction_list_construct.c	-O2 -G0 -ffunction-sections
 src/us2/levels/shared/text/text_measure_font_texture.c	-O2 -G0 -ffunction-sections
 src/us2/levels/16_snivelak/hero_handle_contact_reaction.c	-O2 -G0 -ffunction-sections
 src/us2/levels/shared/moby/moby_set_field_40_b.c	-O2 -G0 -ffunction-sections
-src/us2/levels/shared/gameplay/objects/stub_return_arg_2.c	-O2 -G0 -ffunction-sections
+src/us2/levels/shared/ui/menus/direction_list_construct.c	-O2 -G0 -ffunction-sections
 src/us2/game/render/tex_load_level_pack.c	-O2 -G0 -ffunction-sections
 src/us2/levels/shared/weapons/shots/one_shot_trigger_update.c	-O2 -G0 -ffunction-sections -mno-split-addresses
 src/us2/game/movie/mpeg_dec_run_loop.c	-O2 -G0 -ffunction-sections
@@ -3723,24 +3723,24 @@ src/us2/levels/shared/vehicles/space_ship_init_and_update.c	-O2 -G8 -ffunction-s
 src/us2/game/ui/menus/menu_set_word_360.c	-O2 -G0 -ffunction-sections
 src/us2/game/ui/menus/menu_get_word_360.c	-O2 -G0 -ffunction-sections
 src/us2/game/ui/menus/option_list_set_highlight.c	-O2 -G0 -ffunction-sections
-src/us2/levels/shared/gameplay/level/level_clear_pending_pointer.c	-O2 -G8 -ffunction-sections
+src/us2/levels/shared/ui/menus/hud_clear_message_box.c	-O2 -G8 -ffunction-sections
 src/us2/game/ui/menus/menu_get_word_c0.c	-O2 -G0 -ffunction-sections
 src/us2/game/ui/menus/menu_set_word_60.c	-O2 -G0 -ffunction-sections
 src/us2/game/ui/menus/menu_set_word_cc.c	-O2 -G0 -ffunction-sections
 src/us2/game/ui/menus/menu_set_word_4b8.c	-O2 -G0 -ffunction-sections
 src/us2/game/ui/menus/menu_set_word_4bc.c	-O2 -G0 -ffunction-sections
 src/us2/game/ui/menus/menu_set_word_2dc.c	-O2 -G0 -ffunction-sections
-src/us2/levels/shared/moby/sub_object_get_signed_word.c	-O2 -G0 -ffunction-sections
+src/us2/levels/shared/ui/menus/item_list_screen_get_selected.c	-O2 -G0 -ffunction-sections
 src/us2/game/gameplay/mode_is_two.c	-O2 -G0 -ffunction-sections
-src/us2/levels/shared/moby/object_set_field_first.c	-O2 -G0 -ffunction-sections
-src/us2/levels/shared/moby/object_set_field_next.c	-O2 -G0 -ffunction-sections
+src/us2/levels/shared/ui/menus/hud_set_has_fixed_weapon.c	-O2 -G0 -ffunction-sections
+src/us2/levels/shared/ui/menus/hud_set_fixed_weapon.c	-O2 -G0 -ffunction-sections
 src/us2/game/ui/menus/list_menu_get_selected_index.c	-O2 -G0 -ffunction-sections
 src/us2/game/ui/menus/item_list_screen_fill.c	-O2 -G0 -ffunction-sections
 src/us2/game/ui/menus/item_list_screen_get_selected.c	-O2 -G0 -ffunction-sections
 src/us2/levels/06_notak/item_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
-src/us2/levels/shared/moby/sub_object_cleanup.c	-O2 -G0 -ffunction-sections
+src/us2/levels/shared/ui/menus/item_list_screen_reset.c	-O2 -G0 -ffunction-sections
 src/us2/game/ui/menus/item_list_screen_reset.c	-O2 -G0 -ffunction-sections
-src/us2/levels/shared/moby/sub_object_get_value_far.c	-O2 -G0 -ffunction-sections
+src/us2/levels/shared/ui/menus/item_list_screen_fill.c	-O2 -G0 -ffunction-sections
 src/us2/levels/17_smolg/target_pad_update.c	-O2 -G8 -ffunction-sections
 src/us2/game/ui/display/menu_picture_draw.c	-O2 -G0 -ffunction-sections
 src/us2/levels/shared/gameplay/objects/pickup_update_interactive.c	-O2 -G0 -ffunction-sections
@@ -4511,7 +4511,7 @@ src/game/ui/display/gauge_popup_poll_input.c	-O2 -G8 -ffunction-sections
 src/game/ui/display/gauge_popup_show.c	-O2 -G8 -ffunction-sections
 src/game/ui/display/hud_add_moby_marker.c	-O2 -G8 -ffunction-sections
 src/game/ui/display/hud_draw_sprite_gradient.c	-O2 -G8 -ffunction-sections
-src/game/ui/display/hud_item_bolt_draw.c	-O2 -G8 -ffunction-sections
+src/game/ui/display/hud_draw.c	-O2 -G8 -ffunction-sections
 src/game/ui/display/hud_load_banks.c	-O2 -G8 -ffunction-sections
 src/game/ui/display/initialize_hud_slots_and_buffers.c	-O2 -G8 -ffunction-sections
 src/game/ui/display/item_list_screen_update_empty_label.c	-O2 -G8 -ffunction-sections
@@ -5228,8 +5228,8 @@ src/levels/shared/ui/menus/menu_build_entry_list.c	-O2 -G8 -ffunction-sections
 src/levels/shared/ui/menus/menu_build_entry_list_2.c	-O2 -G8 -ffunction-sections
 src/levels/shared/ui/menus/menu_build_item_list.c	-O2 -G8 -ffunction-sections
 src/levels/shared/ui/menus/menu_build_level_list.c	-O2 -G8 -ffunction-sections
-src/levels/shared/ui/menus/menu_build_page_a.c	-O2 -G8 -ffunction-sections
-src/levels/shared/ui/menus/menu_build_page_b.c	-O2 -G8 -ffunction-sections
+src/levels/shared/ui/menus/controls_screen_init.c	-O2 -G8 -ffunction-sections
+src/levels/shared/ui/menus/single_toggle_d_init.c	-O2 -G8 -ffunction-sections
 src/levels/shared/ui/menus/menu_build_rows.c	-O2 -G8 -ffunction-sections
 src/levels/shared/ui/menus/menu_fill_choice_table.c	-O2 -G8 -ffunction-sections
 src/levels/shared/ui/menus/menu_init_entry_table.c	-O2 -G8 -ffunction-sections
@@ -5300,7 +5300,7 @@ src/pal/game/gameplay/item_grid_draw_third_mode.c	-O2 -G8 -ffunction-sections
 src/pal/game/gameplay/item_reward_trigger_update.c	-O2 -G8 -ffunction-sections
 src/pal/game/gameplay/level_run_callbacks_and_draw.c	-O2 -G8 -ffunction-sections
 src/pal/game/gameplay/miniturret_glove_update.c	-O2 -G8 -ffunction-sections
-src/pal/game/gameplay/module_call_handler_2.c	-O2 -G8 -ffunction-sections
+src/pal/game/ui/menus/ui_draw_help_box.c	-O2 -G8 -ffunction-sections
 src/pal/game/gameplay/resident_notice_timers_update.c	-O2 -G8 -ffunction-sections
 src/pal/game/moby/group_enemy_update_turn_joints.c	-O2 -G8 -ffunction-sections
 src/pal/game/moby/moby_count_kill_or_event.c	-O2 -G8 -ffunction-sections
@@ -5339,7 +5339,7 @@ src/pal/game/text/text_panel_update_fade.c	-O2 -G8 -ffunction-sections
 src/pal/game/text/update_timed_text_pages.c	-O2 -G8 -ffunction-sections
 src/pal/game/ui/display/circle_menu_position_label.c	-O2 -G8 -ffunction-sections
 src/pal/game/ui/display/gauge_popup_poll_input.c	-O2 -G8 -ffunction-sections
-src/pal/game/ui/display/hud_item_bolt_draw.c	-O2 -G8 -ffunction-sections
+src/pal/game/ui/display/hud_draw.c	-O2 -G8 -ffunction-sections
 src/pal/game/ui/display/hud_update_record_handlers.c	-O2 -G8 -ffunction-sections
 src/pal/game/ui/display/item_list_screen_update_empty_label.c	-O2 -G8 -ffunction-sections
 src/pal/game/ui/display/map_screen_init.c	-O2 -G8 -ffunction-sections
@@ -5364,7 +5364,7 @@ src/pal/game/ui/menus/menu_blend_highlight_color.c	-O2 -G8 -ffunction-sections
 src/pal/game/ui/menus/menu_callbacks_run.c	-O2 -G8 -ffunction-sections
 src/pal/game/ui/menus/menu_close_and_save_choices.c	-O2 -G8 -ffunction-sections
 src/pal/game/ui/menus/menu_draw_frame_page.c	-O2 -G8 -ffunction-sections
-src/pal/game/ui/menus/menu_draw_if_active.c	-O2 -G8 -ffunction-sections
+src/pal/game/ui/menus/list_menu_draw.c	-O2 -G8 -ffunction-sections
 src/pal/game/ui/menus/menu_draw_item_grid.c	-O2 -G8 -ffunction-sections
 src/pal/game/ui/menus/menu_draw_pause_panels.c	-O2 -G8 -ffunction-sections
 src/pal/game/ui/menus/menu_draw_tab_screen.c	-O2 -G8 -ffunction-sections
@@ -5833,7 +5833,7 @@ src/pal/levels/shared/ui/display/hud_draw_timer_bar.c	-O2 -G8 -ffunction-section
 src/pal/levels/shared/ui/display/hud_show_event_notice.c	-O2 -G8 -ffunction-sections
 src/pal/levels/shared/ui/display/hud_update_bolt_counter_if_enabled.c	-O2 -G8 -ffunction-sections
 src/pal/levels/shared/ui/menus/list_menu_selection_callback.c	-O2 -G8 -ffunction-sections
-src/pal/levels/shared/ui/menus/menu_build_page_a.c	-O2 -G8 -ffunction-sections
+src/pal/levels/shared/ui/menus/controls_screen_init.c	-O2 -G8 -ffunction-sections
 src/pal/levels/shared/ui/menus/menu_reset_state.c	-O2 -G8 -ffunction-sections
 src/pal/levels/shared/ui/menus/shop_dispatch_purchase_confirm.c	-O2 -G8 -ffunction-sections
 src/pal/levels/shared/ui/menus/shop_draw_purchase_menu_scene.c	-O2 -G8 -ffunction-sections
@@ -5896,7 +5896,7 @@ src/us2/game/ui/display/camera_screen_panel_update.c	-O2 -G8 -ffunction-sections
 src/us2/game/ui/display/circle_menu_position_label.c	-O2 -G8 -ffunction-sections
 src/us2/game/ui/display/gauge_popup_poll_input.c	-O2 -G8 -ffunction-sections
 src/us2/game/ui/display/hud_bolt_counter_panel_draw.c	-O2 -G8 -ffunction-sections
-src/us2/game/ui/display/hud_item_bolt_draw.c	-O2 -G8 -ffunction-sections
+src/us2/game/ui/display/hud_draw.c	-O2 -G8 -ffunction-sections
 src/us2/game/ui/display/hud_load_banks.c	-O2 -G8 -ffunction-sections
 src/us2/game/ui/display/info_panel_update_call.c	-O2 -G8 -ffunction-sections
 src/us2/game/ui/display/item_list_screen_update_empty_label.c	-O2 -G8 -ffunction-sections
@@ -6055,7 +6055,7 @@ src/us2/levels/shared/ui/display/hud_show_event_notice.c	-O2 -G8 -ffunction-sect
 src/us2/levels/shared/ui/display/hud_update_bolt_counter_if_enabled.c	-O2 -G8 -ffunction-sections
 src/us2/levels/shared/ui/menus/menu_draw_centered_prompt.c	-O2 -G8 -ffunction-sections
 src/us2/levels/shared/ui/menus/menu_draw_centered_prompt_low.c	-O2 -G8 -ffunction-sections
-src/us2/levels/shared/ui/menus/menu_init_page_record_g.c	-O2 -G8 -ffunction-sections
+src/us2/levels/shared/ui/menus/vibration_screen_construct.c	-O2 -G8 -ffunction-sections
 src/us2/levels/shared/ui/menus/shop_dispatch_purchase_confirm.c	-O2 -G8 -ffunction-sections
 src/us2/levels/shared/ui/menus/shop_draw_purchase_action_prompts.c	-O2 -G8 -ffunction-sections
 src/us2/levels/shared/ui/menus/shop_draw_purchase_menu_scene.c	-O2 -G8 -ffunction-sections

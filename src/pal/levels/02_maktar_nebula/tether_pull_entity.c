@@ -21,38 +21,38 @@ extern float g_tether_pull_damping __attribute__((sda));
 
 
 /* Pulls the tethered entity toward the actor with a spring and damping (PAL timings). */
-void tether_pull_entity_pal(Moby *moby) {
-    TetherVars *state = moby->pvars;
+void tether_pull_entity_pal(Moby *actor) {
+    TetherVars *state = actor->pvars;
     Moby *target = g_moby_pool_start_l02[0] + (state->linked_moby << 8);
-    float point[4];
-    float hero_dir[4];
+    float pos[4];
+    float vec[4];
     float diff[4];
     float spring[4];
     float damp[4];
     float step;
-    float *aim_point;
-    float spring_len;
-    float damp_len;
+    float *goal;
+    float distance;
+    float speed;
 
-    vec_copy(point, moby->position);
-    point[2] += g_tether_pull_height;
+    vec_copy(pos, actor->position);
+    pos[2] += g_tether_pull_height;
     if (g_hero.lock_moby == target) {
-        FastVecSub(hero_dir, g_hero.motion.body_center, point);
-        step = FastVecLength(hero_dir);
+        FastVecSub(vec, g_hero.motion.body_center, pos);
+        step = FastVecLength(vec);
         ApproachValue(&step, 0.1f, g_tether_pull_step_limit);
-        vec_scale_to_length(hero_dir, hero_dir, step);
-        FastVecAdd(hero_dir, hero_dir, point);
+        vec_scale_to_length(vec, vec, step);
+        FastVecAdd(vec, vec, pos);
     } else {
-        vec_copy(hero_dir, point);
+        vec_copy(vec, pos);
     }
-    aim_point = hero_dir;
-    FastVecSub(diff, target->position, aim_point);
-    spring_len = FastVecLength(diff);
-    damp_len = FastVecLength(state->velocity);
-    spring_len = spring_len * PAL_ACCEL(PER_SEC_SQ(1));
-    damp_len = damp_len / ((g_tether_pull_damping * 5.0f + 2.0f) * 0.16666667f);
-    vec_scale_to_length(spring, diff, -(g_tether_spring_stiffness * spring_len));
-    vec_scale_to_length(damp, state->velocity, -damp_len);
+    goal = vec;
+    FastVecSub(diff, target->position, goal);
+    distance = FastVecLength(diff);
+    speed = FastVecLength(state->velocity);
+    distance = distance * PAL_ACCEL(PER_SEC_SQ(1));
+    speed = speed / ((g_tether_pull_damping * 5.0f + 2.0f) * 0.16666667f);
+    vec_scale_to_length(spring, diff, -(g_tether_spring_stiffness * distance));
+    vec_scale_to_length(damp, state->velocity, -speed);
     FastVecAdd(state->velocity, state->velocity, spring);
     FastVecAdd(state->velocity, state->velocity, damp);
     FastVecAdd(target->position, target->position, state->velocity);

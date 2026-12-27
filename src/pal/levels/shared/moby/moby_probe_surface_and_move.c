@@ -3,7 +3,7 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/math.h"
-/* moby_l00_probe_surface_and_move_pal, the PAL copy of moby_probe_surface_and_move: the same C. */
+/* moby_probe_surface_and_move_l00_pal, the PAL copy of moby_probe_surface_and_move: the same C. */
 #include "structs/moby.h"
 #include "structs/collision.h"
 
@@ -32,7 +32,7 @@ extern float g_coll_hit_position[12], g_coll_hit_point[4];
    5 changes both states. Keep the pointer locals, in this order: spilled, they
    take the stack slots after count, and only the position's address is left
    to gcse. */
-void moby_l00_probe_surface_and_move_pal(Moby *self)
+void moby_probe_surface_and_move_l00_pal(Moby *self)
 {
     float origin[4], total[4], offset[4], rotated[4], quat[4], temp[4];
     float inverse[4], end[4], opposite[4], normal[4], hit[4];

@@ -34,7 +34,7 @@ s32 skill_point_level_draw(s8 *menu) {
     s8 *screen;
     s32 entry_index;
 
-    screen = (*(s8 **)((s8 *)(s8 *)g_menu_system.current + 0xE8));
+    screen = (g_menu_system.current->focus);
     entry_index = (*(s32 *)((s8 *)((*(s8 **)((s8 *)screen + 0x34)) + (*(s32 *)((s8 *)screen + 0x40)) * 12) + 4));
     SetupGifPaging(0);
     if (entry_index == -1) {

@@ -46,7 +46,7 @@ extern void *part_spawn_water_drop_pal(void *, void *, int, int);
 extern void part_spawn_big_explosion_pal(void *, void *, void *);
 
 /* Updates a flying object that can splash: moves it, makes a ripple and splash drops on water, and reacts to hits. (PAL) */
-void flying_l03_object_update_splash_pal(Moby *moby) {
+void flying_object_update_splash_l03_pal(Moby *moby) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -149,17 +149,17 @@ void flying_l03_object_update_splash_pal(Moby *moby) {
 
 
 extern unsigned char g_bouncing_weapon_index;
-extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
+extern void part_spawn_impact_burst_l00_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
 
 /* Updates a flying object that bounces: moves it, tests its path for a hit and bounces or ends. (PAL) */
-void flying_object_update_bounce_pal(Moby *moby) {
+void flying_object_update_bounce_pal(Moby *obj) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
     } frame;
-    FlyingObjectVars *vars = moby->pvars;
-    char *position = moby->position;
+    FlyingObjectVars *ctx = obj->pvars;
+    char *position = obj->position;
     Moby *hit;
 
     frame.velocity.q = 0;
@@ -167,60 +167,60 @@ void flying_object_update_bounce_pal(Moby *moby) {
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
-    FastVecAdd(position, position, vars);
+    FastVecAdd(position, position, ctx);
     gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.00044f);
-    part_spawn_random_bubble_pal(moby);
-    frame.packet.source = moby;
+    part_spawn_random_bubble_pal(obj);
+    frame.packet.source = obj;
     frame.packet.flags = 0x830000;
-    if (vars->timer < 0xF2)
+    if (ctx->timer < 0xF2)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage = (&g_weapon_table_l00[g_bouncing_weapon_index])->damage;
-    qcopy(&frame.packet.push, vars);
+    qcopy(&frame.packet.push, ctx);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
     frame.packet.push.f[3] = HIT_PUSH_MARK;
-    frame.packet.source_class = (u16)moby->oclass;
+    frame.packet.source_class = (u16)obj->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    vars->unk_14++;
-    if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
+    ctx->unk_14++;
+    if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         hit = g_collision_hit_l00.moby;
         if (hit) {
             Moby *model;
-            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0xF2) {
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0xF2) {
                 model = g_collision_hit_l00.moby;
                 if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
-                    moby->command = 1;
+                    obj->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l00.point;
-                        void *dest = moby->position;
+                        void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, vars, &g_collision_hit_l00.normal);
+                    reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PAL_SPEED(PER_SEC(2)));
                     vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
                 }
             }
         } else {
             if (g_collision_hit_l00.surface > 0) {
-                moby->command = 1;
+                obj->command = 1;
                 qcopy(position, &g_collision_hit_l00.point);
-                reflect_vector(&frame.velocity, vars, &g_collision_hit_l00.normal);
+                reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PAL_SPEED(PER_SEC(2)));
                 vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(&vars->timer)) {
-        moby->command = 1;
-        FastVecAdd((char *)&frame.velocity, &frame.velocity, vars);
+    } else if (fast_dec_word_timer(&ctx->timer)) {
+        obj->command = 1;
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, ctx);
     }
-    if (moby->command) {
-        effect_slot_free(vars->unk_1C);
-        if (vars->unk_14 < 17)
-            part_spawn_big_explosion_pal(moby, &frame.velocity, &frame.normal);
+    if (obj->command) {
+        effect_slot_free(ctx->unk_1C);
+        if (ctx->unk_14 < 17)
+            part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst_pal(moby, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00_pal(obj, &frame.velocity, &frame.normal);
     }
 }

@@ -36,7 +36,7 @@ extern int mpeg_read_mb_address_increment(void *);
 /* Reads the header of a slice (a row of macroblocks) and works out the first macroblock to decode. Returns 0 on success, nonzero on a stream error. */
 int mpeg_read_slice_header(void *decoder_ptr, int mb_count, int *start_mb_addr, int *mb_inc_out, void *block_info) {
     MpegDecoder *dec = decoder_ptr;
-    char *block_info_bytes = (char *)block_info;
+    int *block_info_bytes = (int *)block_info;
     unsigned int code;
     int sliceB_result;
     int mbInc;
@@ -65,13 +65,13 @@ int mpeg_read_slice_header(void *decoder_ptr, int mb_count, int *start_mb_addr, 
     *start_mb_addr = row * (dec->mb_width) + mbInc - 1;
     *mb_inc_out = 1;
     dec->dc_reset = 1;
-    *(int *)(block_info_bytes + 0x14) = 0;
-    *(int *)(block_info_bytes + 0x10) = 0;
-    *(int *)(block_info_bytes + 0x4) = 0;
-    *(int *)(block_info_bytes + 0x0) = 0;
-    *(int *)(block_info_bytes + 0x1C) = 0;
-    *(int *)(block_info_bytes + 0x18) = 0;
-    *(int *)(block_info_bytes + 0xC) = 0;
-    *(int *)(block_info_bytes + 0x8) = 0;
+    block_info_bytes[5] = 0;
+    block_info_bytes[4] = 0;
+    block_info_bytes[1] = 0;
+    block_info_bytes[0] = 0;
+    block_info_bytes[7] = 0;
+    block_info_bytes[6] = 0;
+    block_info_bytes[3] = 0;
+    block_info_bytes[2] = 0;
     return 0;
 }

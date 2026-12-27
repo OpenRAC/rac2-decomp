@@ -42,9 +42,9 @@ void sliding_part_update_pal(Moby *moby)
         moby->flags |= 0x800;
     case 1:
         if (parent->state == 2) {
-            VoicePoolRow *entry = VOICE_ROW(state->sound);
+            VoicePoolRow *e = VOICE_ROW(state->sound);
 
-            if ((char *)entry->voice.moby != moby || !entry->voice.state)
+            if ((char *)e->voice.moby != moby || !e->voice.state)
                 state->sound = PlayMobySound(0, 4, moby);
             moby->state = 2;
             state->wave_phase = PI;
@@ -66,9 +66,9 @@ void sliding_part_update_pal(Moby *moby)
         break;
     case 3:
         if (parent->state != 2) {
-            VoicePoolRow *entry = VOICE_ROW(state->sound);
+            VoicePoolRow *e = VOICE_ROW(state->sound);
 
-            if ((char *)entry->voice.moby != moby || !entry->voice.state)
+            if ((char *)e->voice.moby != moby || !e->voice.state)
                 state->sound = PlayMobySound(0, 4, moby);
             moby->state = 4;
         } else {

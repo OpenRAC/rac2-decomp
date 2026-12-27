@@ -38,18 +38,18 @@ extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern void refresh_moby_spatial_bounds();
 
 /* Spawns a bolt effect moby at a position flying in a direction for a number of frames, with two glowing particles following it. */
-MobyView *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int life)
+MobyView *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int lifetime)
 {
-    float p[4] __attribute__((aligned(16)));
-    float d[4] __attribute__((aligned(16)));
+    float pos_copy[4] __attribute__((aligned(16)));
+    float dir_copy[4] __attribute__((aligned(16)));
     Moby *moby;
     Bolt *state;
-    int n;
-    float *pp = p;
-    float *dd = d;
+    int trail_lifetime;
+    float *pos_ptr = pos_copy;
+    float *dir_ptr = dir_copy;
 
-    vec_copy(p, pos);
-    vec_copy(d, dir);
+    vec_copy(pos_copy, pos);
+    vec_copy(dir_copy, dir);
     moby = CreateMoby(MOBY_CLASS_TURRET_SHOT);
     if (moby) {
         state = moby->pvars;
@@ -59,22 +59,22 @@ MobyView *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int l
         moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;
         moby->in_view = 1;
-        moby->rot[1] = -fast_arc_tan(vec_length_xy(dd), dd[2]);
-        moby->rot[2] = fast_arc_tan(d[0], dd[1]);
-        qcopy(moby->position, pp);
-        qcopy(state->dir, dd);
+        moby->rot[1] = -fast_arc_tan(vec_length_xy(dir_ptr), dir_ptr[2]);
+        moby->rot[2] = fast_arc_tan(dir_copy[0], dir_ptr[1]);
+        qcopy(moby->position, pos_ptr);
+        qcopy(state->dir, dir_ptr);
         state->f10 = math_random_float_range(-PAL_SPEED(PER_SEC(DEG(90))), PAL_SPEED(PER_SEC(DEG(90))));
         state->f14 = 0;
-        state->h1C = life;
-        state->h1E = life;
+        state->h1C = lifetime;
+        state->h1E = lifetime;
         state->f20 = fast_vec_dist(moby->position, g_hero.motion.pos);
         state->f24 = 0;
         state->f28 = 0;
-        n = life * 5 / 4;
+        trail_lifetime = lifetime * 5 / 4;
         moby->flags |= 0x200;
         moby->alpha = 0x40;
-        SpawnJointFollowParticle(moby, 400000.0f, 0x2F7F4F4F, n, -1);
-        SpawnJointFollowParticle(moby, 160000.0f, 0x4F7F7F7F, n, -1);
+        SpawnJointFollowParticle(moby, 400000.0f, 0x2F7F4F4F, trail_lifetime, -1);
+        SpawnJointFollowParticle(moby, 160000.0f, 0x4F7F7F7F, trail_lifetime, -1);
         refresh_moby_spatial_bounds(moby);
     }
     return (MobyView *)moby;

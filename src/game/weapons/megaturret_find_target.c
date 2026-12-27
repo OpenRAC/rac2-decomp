@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 #include "pvars/megaturret.h"
 typedef struct __attribute__((packed, aligned(4))) { u64 a; u32 b; } SpawnParams;
 extern float g_megaturret_target_range __attribute__((sda));

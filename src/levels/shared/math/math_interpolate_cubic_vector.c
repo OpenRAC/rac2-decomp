@@ -3,7 +3,7 @@
 
 /* Cubic interpolation of x, y and z from start (ratio 0) to end (ratio 1), shaped by the points
    before and after them; w is set to 0. At exactly 0 or 1 the endpoint is copied whole. */
-void math_l00_interpolate_cubic_vector(float *out, GornArmedEnemyVars *start, float *end, float *previous, float *next, float ratio)
+void math_interpolate_cubic_vector_l00(float *out, GornArmedEnemyVars *start, float *end, float *previous, float *next, float ratio)
 {
     float ratio_squared, ratio_cubed, cubic_coef, quad_coef, linear_coef;
 

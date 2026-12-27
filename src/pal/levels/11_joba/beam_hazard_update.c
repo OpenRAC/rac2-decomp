@@ -6,7 +6,7 @@
 #include "game/render.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* beam_l11_hazard_update_pal, the PAL copy of beam_hazard_update: the same C, with its timers scaled to 50 Hz
+/* beam_hazard_update_l11_pal, the PAL copy of beam_hazard_update: the same C, with its timers scaled to 50 Hz
    (the initial timer read as an int) and part_spawn_twin_puffs becoming part_spawn_twin_puffs_pal. */
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -28,7 +28,7 @@ extern int g_beam_hazard_initial_timer __attribute__((sda)), g_beam_hazard_timer
 extern float g_beam_hazard_height_offset __attribute__((sda)), g_beam_hazard_sweep_radius_start __attribute__((sda)), g_beam_hazard_sweep_radius_end __attribute__((sda));
 extern void moby_place_by_state(void *), part_spawn_twin_puffs_pal(void *);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
-void beam_l11_hazard_update_pal(Moby *moby) {
+void beam_hazard_update_l11_pal(Moby *moby) {
     BeamL11HazardUpdateVars *vars; Vec4 point,seg_start,seg_end,closest,to_closest,to_end; float fraction; int initialTimer;
     euler_rotation_basis(moby->rot_rows,moby->rot);
     vars=moby->pvars;

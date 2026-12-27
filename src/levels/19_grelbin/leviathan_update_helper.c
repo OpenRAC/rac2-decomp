@@ -12,7 +12,7 @@
 #include "game/animation.h"
 #include "game/collision.h"
 
-extern CheckpointState g_level_l19_checkpoint;
+extern CheckpointState g_level_checkpoint_l19;
 extern int g_current_map_index __attribute__((sda));
 extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern CollisionHit g_collision_hit_l19;
@@ -130,7 +130,7 @@ int leviathan_update_helper(Moby *moby)
     {
         u16 id=moby->uid;
         int value;
-        if (g_level_l19_checkpoint.mobys.gone[(s16)id]) goto replace;
+        if (g_level_checkpoint_l19.mobys.gone[(s16)id]) goto replace;
         value=g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
         if ((id&1) ? ((value>>4)&7) : (value&7)) {
         replace:

@@ -1,5 +1,5 @@
 #include "names.h"
-/* hero_l00_update_timers_pal, the PAL copy of hero_l00_update_timers: the same C, where hero_ease_lean_to_upright
+/* hero_update_timers_l00_pal, the PAL copy of hero_update_timers_l00: the same C, where hero_ease_lean_to_upright
    becomes hero_ease_lean_to_upright_pal; 0.0016666668f becomes 0.002f; 120 becomes 100; 0.016666668f
    becomes 0.020000001f; hero_update_landing_slide becomes hero_update_landing_slide_pal; hero_record_play_counters becomes
    hero_record_play_counters_pal. */
@@ -17,9 +17,8 @@
 
 extern int g_level_frame_count_l00;
 
-
 extern Moby *g_target_list_l00[];
-extern unsigned char g_hero_l00_timer_records[];
+extern unsigned char g_hero_timer_records_l00[];
 extern int g_current_game_mode_l00;
 extern float g_black_fade_l00, g_white_fade_l00;
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
@@ -27,8 +26,8 @@ extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(v
 
 /* Corresponds to RAC1 update_hero_timers_and_reach_state in
  * src/overlays/shared/hero_vehicle_and_collision.c. */
-void hero_l00_update_timers_pal(void) {
-    Moby *m;
+void hero_update_timers_l00_pal(void) {
+    Moby *moby;
     unsigned char *pos;
     HeroMotion *hero;
     float sum[4], delta[4];
@@ -109,21 +108,21 @@ void hero_l00_update_timers_pal(void) {
         }
     }
     if (g_hero.charge_hit_timer) {
-        for (i = 0;(m = g_target_list_l00[i]) != 0;i++) {
-            if (moby_is_in_special_class_range(m) || (m && (unsigned char *)m->pclass && *(short *)((unsigned char *)m->pclass + 0x46) == 22)) {
-                if ((g_level_frame_count_l00&7) == (((int)m>>8)&7) || !math_random_int_below(4)) {
+        for (i = 0;(moby = g_target_list_l00[i]) != 0;i++) {
+            if (moby_is_in_special_class_range(moby) || (moby && moby->pclass && moby->pclass->type == 22)) {
+                if ((g_level_frame_count_l00&7) == (((int)moby>>8)&7) || !math_random_int_below(4)) {
                     hero = &g_hero.motion;
-                    pos = (unsigned char *)m->position;
+                    pos = moby->position;
                     if (fast_vec_dist(hero, pos)<15.37f) {
                         FastVecSub(sum, pos, hero);
                         vec_scale_to_length(sum, sum, 1.7f);
-                        moby_queue_hit(m, (int)g_hero.moby, 0x4000000, hero, sum, 1.0f);
+                        moby_queue_hit(moby, (int)g_hero.moby, 0x4000000, hero, sum, 1.0f);
                     }
                 }
             }
         }
     }
-    for (i = 0;i<4;i++) fast_dec_word_timer(g_hero_l00_timer_records+i*0x70);
+    for (i = 0;i<4;i++) fast_dec_word_timer(g_hero_timer_records_l00+i*0x70);
     g_hero.current_path_dist = 9999.0f;
     if (g_hero.air_frames && cam_get_view_space_height(g_hero.motion.velocity)<0) {
         if (g_hero.pos_history_count != 32) goto history_done;

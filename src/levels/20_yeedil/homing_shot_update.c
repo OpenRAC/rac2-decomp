@@ -7,9 +7,9 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/particles.h"
 
-
-/* homing_l20_shot_update: mode 0 steers the velocity (0xF0..0xF8), moves by an interpolated
+/* homing_shot_update_l20: mode 0 steers the velocity (0xF0..0xF8), moves by an interpolated
  * step with a contact test and emits particles; mode 1 calls coll_sweep_from_object and
  * SpawnExplosion at the position and removes the object (DeleteMoby).  Every other
  * mode, mode 0 included, ends with the common callback.
@@ -28,18 +28,14 @@ extern float g_homing_shot_radius __attribute__((sda));
 
 extern int g_spark_puff_color_l20 __attribute__((sda));
 
-
-extern void *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-
 extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
 
 extern char *SpawnExplosion(void *a0, float f12, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int s1, int s2, int s3, int s4, float f13);
 
-
 extern void part_spawn_two_glow_effects(void *);
 
 /* Update handler for moby class 4855, a homing shot: it steers and moves each frame, leaves a particle trail, and explodes when it hits something. */
-void homing_l20_shot_update(Moby *moby) {
+void homing_shot_update_l20(Moby *moby) {
     YeedilHomingShotVars *state = moby->pvars;
     float new_pos[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
 #include "enums/level.h"
 #include "globals/game_flag_table.h"
 
@@ -14,7 +15,6 @@ extern int g_grid_clear_rect_max_x[] __attribute__((section(".sdata")));
 extern int g_grid_clear_rect_max_y[] __attribute__((section(".sdata")));
 typedef struct { int x[4]; } IndexMap;
 extern IndexMap g_index_map;
-extern void level_clear_grid_bits_in_rect(int, int, int, int);
 
 /* Dispatch a level-specific event once for its corresponding state bit. */
 int level_dispatch_event_once(void)

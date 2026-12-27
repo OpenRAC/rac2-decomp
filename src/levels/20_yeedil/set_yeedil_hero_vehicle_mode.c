@@ -34,7 +34,7 @@ extern void UpdateHeroSlotCallbacks(void);
 extern void hero_set_objects_flag_bit(void);
 extern void hero_clear_tracked_slots(void);
 extern void hero_clear_queued_anim(void);
-extern s32 hero_l20_set_move_state(s32, s32);
+extern s32 hero_set_move_state_l20(s32, s32);
 extern void set_hero_animation(s32, s32, f32);
 extern void UpdateYeedilHeroCollisionCapsule(void);
 
@@ -63,7 +63,7 @@ void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
         if (g_pad_state.held & PAD_TRIANGLE) {
             hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection,
                           DrawRadialSelectorPanel, 0, 0);
-            level_run_slot_callback(3);
+            hud_init_element(3);
         }
     }
     UpdateYeedilHeroCollisionCapsule();
@@ -88,7 +88,7 @@ void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
         g_hero.health.saved_hp = g_hero.health.hp;
         g_hero.health.hp = 3;
     }
-    hero_l20_set_move_state(state_id, 2);
+    hero_set_move_state_l20(state_id, 2);
     if (mode == 4)
         set_hero_animation(0xF, 0, 5.0f);
 }

@@ -7,6 +7,8 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/animation.h"
+#include "game/hero.h"
+#include "game/particles.h"
 
 #define ROTOR_CLASS 0xAA2 /* moby class 2722 */
 #define OTHER_CLASS 0x9B4 /* moby class 2484, an enemy of the same group */
@@ -18,14 +20,12 @@ typedef struct {
     /* 0x2A4 */ s32 may_attack;
 } OtherVars;
 
-extern void three_part_turret_alert_group(Moby *moby);
 extern u16 *g_moby_group_lists[]; /* each entry: the number of a moby, the last one with the top bit set */
 extern Moby *g_moby_pool_start;
 extern CollisionHit g_collision_hit;
 extern char *g_cuboids; /* records of 0x80 bytes with a position at 0x30 */
 extern float g_turret_part_scale __attribute__((sda));
 extern int g_moby_group_count __attribute__((sda));
-extern int hero_check_distance_zones(void *moby, Moby **out_hero, int near_area, int far_area, void *position, float near_distance, float far_distance);
 
 /* Sets the enemy up in its first frame, with its three rotors. In every frame it keeps the rotors in place, takes the
    hits, and lets one more moby of its group attack when it is hurt or high above the ground. */

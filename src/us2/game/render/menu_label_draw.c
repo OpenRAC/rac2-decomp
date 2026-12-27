@@ -32,10 +32,8 @@ extern int g_label_origin_y __attribute__((sda));
 extern int g_label_outline_flag __attribute__((sda));
 extern int g_last_window_value __attribute__((sda));
 extern char g_page_map_missions[];
-extern int text_find_pair_in_table(short, int, unsigned short *);
 extern int sprintf(char *, const char *, ...);
 extern void SetupGifPaging(int);
-extern void gfx_draw_box_outline(int, int, int, int, int);
 #define TEXT(id) GetLocalizedString(id)
 #define DRAW(c,t) FontPrintWindow(&win,c,t,-1,tex,glyphs)
 static inline int translated_edge(int extent, int origin) { return extent + origin; }
@@ -54,14 +52,14 @@ static inline void set_window_vertical(Win *p, unsigned short top, unsigned shor
 int menu_label_draw_us2(LabelSO *label) {
     char buf[0x40];
     int id;
-    int help_result;
+    int helpResult;
     int origin_y, origin_x;
     Win win;
     Win tmp;
     char *text = g_str_label_text_a;
     unsigned char *glyphs = g_font_glyphs_small;
     int font;
-    int font_flags, content_flags, text_flags, layout_flags, content, variant = 0, center_y, center_x, colour, scratch, draw_flags;
+    int font_flags, content_flags, text_flags, layout_flags, content, variant = 0, center_y, center_x, colour, limit, wflags;
     /* GetEffectTextureDescriptor's TEX0 is 64 bits, and FontPrintWindow reads all of them: on the console the
        register keeps them whatever the C says, on a PC an int keeps only the low half. */
     long tex;
@@ -74,7 +72,7 @@ int menu_label_draw_us2(LabelSO *label) {
         font = 3;
         glyphs = g_font_glyphs_large;
     }
-    if (font_flags & 0x10) {
+    if (font_flags & LABEL_SMALL_FONT) {
         font = 2;
         glyphs = g_font_glyphs_medium;
     }
@@ -87,11 +85,11 @@ int menu_label_draw_us2(LabelSO *label) {
         if ((unsigned int)content >= 0x12) {
             content = -1;
         }
-    } else if (content_flags & 0x40) {
+    } else if (content_flags & LABEL_OF_SELECTED_LEVEL) {
         content = g_selected_map_index - 1;
-    } else if (content_flags & 4) {
-        scratch = g_label_default_color;
-        if (*(int *)((u8 *)label + 0x44) < scratch) {
+    } else if (content_flags & LABEL_TEXT) {
+        limit = g_label_default_color;
+        if (*(int *)((u8 *)label + 0x44) < limit) {
             *(int *)((u8 *)label + 0x44) = g_label_default_color;
         }
         content = 0;
@@ -113,10 +111,10 @@ int menu_label_draw_us2(LabelSO *label) {
         }
         if (id == 0) {
             content = -1;
-            scratch = 0;
+            limit = 0;
         }
     } else if (content_flags & 0x1000) {
-        char *st = (*(char **)((char *)g_menu_system.current + 0xE8));
+        char *st = (g_menu_system.current->focus);
         content = *(int *)(st + 0x40);
         id = *(short *)(*(char **)(st + 0x34) + content * 12);
         *(int *)((u8 *)label + 0x34) = 0xFFFF;
@@ -139,8 +137,8 @@ int menu_label_draw_us2(LabelSO *label) {
     }
     if (content != *(int *)((u8 *)label + 0x48)) {
         int fade;
-        scratch = g_label_default_color;
-        if (scratch < *(int *)((u8 *)label + 0x44)) {
+        limit = g_label_default_color;
+        if (limit < *(int *)((u8 *)label + 0x44)) {
             *(int *)((u8 *)label + 0x44) = g_label_default_color;
         }
         fade = *(int *)((u8 *)label + 0x44);
@@ -196,8 +194,8 @@ int menu_label_draw_us2(LabelSO *label) {
     center_x = *(int *)((u8 *)label + 0x18) + *(int *)((u8 *)label + 0x20) / 2;
     center_y = *(int *)((u8 *)label + 0x1C) + *(int *)((u8 *)label + 0x24) / 2;
     if ((layout_flags & 0x4004) == 0x4004 && *(int *)((u8 *)label + 0x34) == 0x31B9) {
-        menu_list_active_entries((int *)0x70000000, (unsigned int *)&help_result, 0, 0);
-        if (help_result < 0) text = TEXT(0x31B8);
+        menu_list_active_entries((int *)0x70000000, &helpResult, 0, 0);
+        if (helpResult < 0) text = TEXT(0x31B8);
         center_y += 8;
     }
     if (*(int *)((u8 *)label + 0x30) & 0x800) if (g_item_enabled_flags[content] == 0) {
@@ -207,13 +205,13 @@ int menu_label_draw_us2(LabelSO *label) {
     if (text == 0) {
         text = g_str_label_text_c;
     }
-    draw_flags = 8;
-    if (layout_flags & 1) {
-        draw_flags = 9;
+    wflags = 8;
+    if (layout_flags & LABEL_CENTER_X) {
+        wflags = 9;
         center_x = *(int *)((u8 *)label + 0x20) / 2;
     }
-    if (layout_flags & 2) {
-        draw_flags |= 2;
+    if (layout_flags & LABEL_CENTER_Y) {
+        wflags |= 2;
         center_y = *(int *)((u8 *)label + 0x24) / 2;
     }
 
@@ -228,7 +226,7 @@ int menu_label_draw_us2(LabelSO *label) {
     tmp.s[4] = center_x;
     tmp.s[5] = center_y - (*(int *)((u8 *)label + 0x3C) >> 4);
     tmp.s[8] = 16;
-    tmp.s[9] = draw_flags;
+    tmp.s[9] = wflags;
     tmp.s[11] = -(*(unsigned short *)((u8 *)label + 0x3C) & 0xF);
     win = tmp;
     if (g_label_outline_flag) gfx_draw_box_outline(win.s[0], win.s[1], win.s[2], win.s[3], 0x40303030);

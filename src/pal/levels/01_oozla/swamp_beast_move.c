@@ -12,31 +12,31 @@ extern void enemy_update_wander_heading_pal(void *, void *, void *);
    and clamps the 0x1B8 rate to an eighth; the speeds are put back afterwards.
    The clamp needs -ffast-math (the retail's min.s): it is in a file of its own
    because the flag changes the other bodies of a shared unit. */
-void swamp_beast_move_pal(Moby *moby, void *input) {
-    OozlaSwampBeastVars *state = moby->pvars;
+void swamp_beast_move_pal(Moby *object, void *input) {
+    OozlaSwampBeastVars *vars = object->pvars;
     void *list[16];
     int count = 0;
     f32 saved_speed_a, saved_speed_b;
 
-    if (state->touched_hero != 0) {
-        swamp_beast_collect_nearby(moby, list, &count);
+    if (vars->touched_hero != 0) {
+        swamp_beast_collect_nearby(object, list, &count);
     }
-    saved_speed_a = state->move.accel;
-    saved_speed_b = state->move.max_speed;
+    saved_speed_a = vars->move.accel;
+    saved_speed_b = vars->move.max_speed;
     if (count > 0) {
-        state->move.max_speed = saved_speed_b + saved_speed_b;
-        state->move.accel = saved_speed_a + saved_speed_a;
+        vars->move.max_speed = saved_speed_b + saved_speed_b;
+        vars->move.accel = saved_speed_a + saved_speed_a;
     }
-    enemy_update_wander_heading_pal(moby, input, &state->move.radius);
-    moby_follow_attached_target_pal(moby);
-    if (state->move.velocity[2] > PAL_SPEED(PER_SEC(5))) {
-        f32 new_rate = state->move.velocity[2] * 0.9f;
+    enemy_update_wander_heading_pal(object, input, &vars->move.radius);
+    moby_follow_attached_target_pal(object);
+    if (vars->move.velocity[2] > PAL_SPEED(PER_SEC(5))) {
+        f32 new_rate = vars->move.velocity[2] * 0.9f;
 
-        state->move.velocity[2] = (new_rate < PAL_SPEED(PER_SEC(5))) ? new_rate : PAL_SPEED(PER_SEC(5));
+        vars->move.velocity[2] = (new_rate < PAL_SPEED(PER_SEC(5))) ? new_rate : PAL_SPEED(PER_SEC(5));
     }
-    state->move.accel = saved_speed_a;
-    state->move.max_speed = saved_speed_b;
-    if (state->touched_hero != 0) {
+    vars->move.accel = saved_speed_a;
+    vars->move.max_speed = saved_speed_b;
+    if (vars->touched_hero != 0) {
         swamp_beast_clear_collected_marks(list, &count);
     }
 }
@@ -44,32 +44,32 @@ void swamp_beast_move_pal(Moby *moby, void *input) {
 extern int moby_turn_toward_target_and_step_pal(void *, void *, f32);
 
 /* The same as swamp_beast_move, with the extra helper call the object asks for. */
-int swamp_beast_move_with_speed_pal(Moby *moby, void *input, f32 *speed) {
-    OozlaSwampBeastVars *state = moby->pvars;
+int swamp_beast_move_with_speed_pal(Moby *object, void *input, f32 *speed) {
+    OozlaSwampBeastVars *vars = object->pvars;
     void *list[16];
     int count = 0;
     f32 saved_speed_a, saved_speed_b;
     int result;
 
-    if (state->touched_hero != 0) {
-        swamp_beast_collect_nearby(moby, list, &count);
+    if (vars->touched_hero != 0) {
+        swamp_beast_collect_nearby(object, list, &count);
     }
-    saved_speed_a = state->move.accel;
-    saved_speed_b = state->move.max_speed;
+    saved_speed_a = vars->move.accel;
+    saved_speed_b = vars->move.max_speed;
     if (count > 0) {
-        state->move.max_speed = saved_speed_b + saved_speed_b;
-        state->move.accel = saved_speed_a + saved_speed_a;
+        vars->move.max_speed = saved_speed_b + saved_speed_b;
+        vars->move.accel = saved_speed_a + saved_speed_a;
     }
-    result = moby_turn_toward_target_and_step_pal(moby, input, *speed);
-    moby_follow_attached_target_pal(moby);
-    if (state->move.velocity[2] > PAL_SPEED(PER_SEC(5))) {
-        f32 new_rate = state->move.velocity[2] * 0.9f;
+    result = moby_turn_toward_target_and_step_pal(object, input, *speed);
+    moby_follow_attached_target_pal(object);
+    if (vars->move.velocity[2] > PAL_SPEED(PER_SEC(5))) {
+        f32 new_rate = vars->move.velocity[2] * 0.9f;
 
-        state->move.velocity[2] = (new_rate < PAL_SPEED(PER_SEC(5))) ? new_rate : PAL_SPEED(PER_SEC(5));
+        vars->move.velocity[2] = (new_rate < PAL_SPEED(PER_SEC(5))) ? new_rate : PAL_SPEED(PER_SEC(5));
     }
-    state->move.accel = saved_speed_a;
-    state->move.max_speed = saved_speed_b;
-    if (state->touched_hero != 0) {
+    vars->move.accel = saved_speed_a;
+    vars->move.max_speed = saved_speed_b;
+    if (vars->touched_hero != 0) {
         swamp_beast_clear_collected_marks(list, &count);
     }
     return result;

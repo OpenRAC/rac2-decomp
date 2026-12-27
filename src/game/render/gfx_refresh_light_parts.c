@@ -88,7 +88,6 @@ extern void STUB_printf(const char *, ...);
 
 extern int F46b43b72_FUN_002B7B18(int value, char *target);
 
-extern short F46b43b72_FUN_002B7CE0(int value);
 
 extern int F46b43b72_D_001B8840[];
 
@@ -125,9 +124,9 @@ typedef struct {
 
 extern BatchA_A02_Part g_light_part_slots[];
 
-extern int ref_L00_002FD338_01(short *, short *, int);
-extern int ref_L00_002FD338_02(short *, short *, int);
-extern int ref_L00_002FD338_03(short *, short *, int);
+extern int light_part_release_first(short *, short *, int);
+extern int light_part_release_second(short *, short *, int);
+extern int remove_light_from_tfrags_any(short *, short *, int);
 
 /* Hands the three index pairs of one part-table entry to the routines that
    consume them and clears the indices. The index is a 32-bit one: the table
@@ -138,13 +137,13 @@ void gfx_flush_light_part_indices(int index)
     BatchA_A02_Part *part = g_light_part_slots + index;
 
     if (part->index) {
-        ref_L00_002FD338_01(part->index + part->idx0, part->index + part->idx0 + part->idx1, index);
+        light_part_release_first(part->index + part->idx0, part->index + part->idx0 + part->idx1, index);
         part->idx0 = 0;
         part->idx1 = 0;
-        ref_L00_002FD338_02(part->index + part->idx2, part->index + part->idx2 + part->idx3, index);
+        light_part_release_second(part->index + part->idx2, part->index + part->idx2 + part->idx3, index);
         part->idx2 = 0;
         part->idx3 = 0;
-        ref_L00_002FD338_03(part->index + part->idx4, part->index + part->idx4 + part->idx5, index);
+        remove_light_from_tfrags_any(part->index + part->idx4, part->index + part->idx4 + part->idx5, index);
         part->idx4 = 0;
         part->idx5 = 0;
     }
@@ -598,7 +597,7 @@ int load_chunk_part_from_disc(int index)
     size = endOffset - startOffset;
     if (size > 0) {
         F46b43b72_FUN_002B7B18(buffer, (char *)(startOffset + toc[6341]));
-        F46b43b72_FUN_002B7CE0(0);
+        snd_pump_music_and_disc_read(0);
     }
     return 1;
 }
@@ -650,8 +649,8 @@ typedef struct SegTable {
 } SegTable;
 
 extern SegTable g_scene_playback_part_table;
-extern int ref_00294070_01;
-extern int ref_00294070_02 __attribute__((sda));
+extern int g_map_scratch_buffer;
+extern int g_packet_buffer_size __attribute__((sda));
 
 /* Copy one entry of the segment table into its current slot, let the world
    update run, then store the sum of the two counters there. */
@@ -660,7 +659,7 @@ void load_select_segment_update_world(int index)
 
     g_scene_playback_part_table.cur = g_scene_playback_part_table.entry[index];
     load_relocate_world_object_parts();
-    g_scene_playback_part_table.cur = ref_00294070_01 + ref_00294070_02;
+    g_scene_playback_part_table.cur = g_map_scratch_buffer + g_packet_buffer_size;
 }
 
 /* Clears the class cache table and marks all its slots as empty. */
@@ -695,9 +694,9 @@ extern void load_class_into_cache_slot(int a0, int a1);
 /* Loads a class into a cache slot, waiting for pending disc reads before and after. */
 void load_class_into_cache_slot_synced(void *id, void *slotIndex)
 {
-    F46b43b72_FUN_002B7CE0(1);
+    snd_pump_music_and_disc_read(1);
     load_class_into_cache_slot(id, slotIndex);
-    F46b43b72_FUN_002B7CE0(1);
+    snd_pump_music_and_disc_read(1);
 }
 
 /* Checks whether the class with this id is already in one of the three cache slots. Returns 1 if it is unknown or loaded. */

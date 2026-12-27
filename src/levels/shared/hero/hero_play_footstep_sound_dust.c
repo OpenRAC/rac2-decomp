@@ -5,11 +5,11 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 extern int g_current_map_index MACRO_ADDR;
-extern int snd_start_from_weights(int, int, int, int, int, int);
 typedef struct ObjectView ObjectView;
-extern ObjectView *part_spawn_glow_effect(char *, int, float);
 
 /* Plays a footstep sound for one foot and, on some ground, spawns a dust puff at that foot. */
 void hero_play_footstep_sound_dust(int kind, int side, int play_sound, int duration) {

@@ -17,6 +17,7 @@
 #include "game/audio.h"
 #include "game/particles.h"
 #include "structs/moby.h"
+#include "game/camera.h"
 typedef struct TetherState TetherState;
 struct TetherState {
     int unknown00;
@@ -50,10 +51,7 @@ extern CollisionHit g_collision_hit_l00;
 extern CameraSystem g_camera_l00;
 extern int g_nearby_mobys_l00[];
 extern void tether_release(Moby *, TetherState *), level_restore_lighting(Moby *, int), visibomb_place_flame(Moby *, TetherState *);
-extern int cam_follow_update_target(Moby *, Moby *);
-extern int moby_find_accepting_table_object(Vec4 *);
 extern int coll_process_hit(void *, float, int, Moby *, int);
-extern void visibomb_spawn_explosion(Moby *, int);
 /* Updates the flying tether's steering, sweep collision, impact burst and attached pieces. */
 /* Per-frame update of the Visibomb Missile moby. */
 void visibomb_missile_update(Moby *actor) {
@@ -128,7 +126,7 @@ void visibomb_missile_update(Moby *actor) {
     if (state->timer >= 0xB7D) {
         height = coll_probe_ground_height_below(actor->position, 0, 0.5f) + state->hover;
         if (actor->position[2] < height && (!(Moby *)g_collision_hit_l00.moby ||
-            (((Moby *)g_collision_hit_l00.moby)->pclass && *(s16 *)((char *)((Moby *)g_collision_hit_l00.moby)->pclass + 0x46) == 5))) {
+            (((Moby *)g_collision_hit_l00.moby)->pclass && ((Moby *)g_collision_hit_l00.moby)->pclass->type == 5))) {
             turn = fast_arc_tan(state->speed, ApproachValue(&actor->position[2], height, PER_SEC(6)));
             if (turn > PER_SEC(DEG(90))) turn = PER_SEC(DEG(90));
             actor->rot[1] -= turn;
@@ -150,7 +148,7 @@ void visibomb_missile_update(Moby *actor) {
     damage.kind = 3; damage.direction.f[3] = 5627.925f;
     damage.objectClass = actor->oclass; damage.direction.f[2] = 1; damage.response = 2;
     ignore = actor;
-    if (state->timer > 0xB90) ignore = (void *)g_hero.moby;
+    if (state->timer > 0xB90) ignore = g_hero.moby;
     if (moby_find_accepting_table_object(actor->position)) {
         actor->command = 2;
         qcopy(&contactEdge, g_camera_l00.matrix[0]);
@@ -163,7 +161,7 @@ void visibomb_missile_update(Moby *actor) {
         }
         state->sound = -1;
     } else if (CollLine(&previous, actor->position, 0, ignore, &damage)) {
-        Moby *hit = (Moby *)g_collision_hit_l00.moby;
+        Moby *hit = g_collision_hit_l00.moby;
         if (hit) {
             if (hit == g_hero.moby) playerHit = 1;
             actor->command = 2;

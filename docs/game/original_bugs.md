@@ -15,9 +15,9 @@ tried in a running game. (rac1) means that Ratchet & Clank 1 has the same mistak
 
 | What happens | Where |
 |---|---|
-| Pairs of sparks: the position is saved, but the sparks and the next pair use the moved one, so they wander off | `part_spawn_spark_pairs`, `part_l00_spawn_hit_sparks`, `part_l00_spawn_spark_pairs` |
-| The direction that the caller gives has no effect | `part_l22_emit_spark_burst`, `part_emit_spark_burst_alt`, `part_emit_spray_burst` |
-| The speed of the blue lights is cleared after it was worked out, so they only fall (assumed) | `part_spawn_sparks`, `part_l00_spawn_spark_spray` |
+| Pairs of sparks: the position is saved, but the sparks and the next pair use the moved one, so they wander off | `part_spawn_spark_pairs`, `part_spawn_hit_sparks_l00`, `part_spawn_spark_pairs_l00` |
+| The direction that the caller gives has no effect | `part_emit_spark_burst_l22`, `part_emit_spark_burst_alt`, `part_emit_spray_burst` |
+| The speed of the blue lights is cleared after it was worked out, so they only fall (assumed) | `part_spawn_sparks`, `part_spawn_spark_spray_l00` |
 | Every spark between two mobys starts at the moby, not on the line (assumed) | `part_spawn_sparks_between_mobys` |
 | Drops of a splash start on a diagonal line: x is used where y should be (rac1) | `part_emit_hero_splash` |
 | A puff of smoke should change its colour with its age, but it does so by a thousandth of one unit (rac1) | `part_update_smoke` |

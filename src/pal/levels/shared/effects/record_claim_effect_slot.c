@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "vector_math.h"
 
 #include "structs/vector.h"
@@ -6,10 +7,10 @@ extern char g_effect_records[];
 
 /* Claims the first free record of the twenty-four 0xB0-byte records at g_effect_records for the
    owner, starts it at the owner and fills it with eighteen drawn values. */
-void record_claim_effect_slot_pal(char *owner, char *vel, int life)
+void record_claim_effect_slot_pal(Moby *owner, char *vel, int life)
 {
     char *base = g_effect_records;
-    char *origin = owner + 0x10;
+    char *origin = (char *)owner->position;
     char *slot;
     int i;
 
@@ -17,7 +18,7 @@ void record_claim_effect_slot_pal(char *owner, char *vel, int life)
         slot = base + i * 0xB0;
         if (*(int *)(slot + 0x9C) != 0)
             continue;
-        *(char **)(slot + 0x9C) = owner;
+        *(char **)(slot + 0x9C) = (char *)owner;
         vec_copy(slot + 0x20, origin);
         vec_copy(slot + 0x40, vel);
         *(float *)(slot + 0x20) += math_random_float_range(-0.1f, 0.1f);

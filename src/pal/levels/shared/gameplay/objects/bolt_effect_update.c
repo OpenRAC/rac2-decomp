@@ -14,17 +14,17 @@
 #include "game/particles.h"
 #include "game/collision.h"
 
-/* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-
 typedef struct {
-    float dir[4];                 /* 0x00 */
-    float f10;                    /* 0x10 */
-    int f14;                      /* 0x14 */
-    int owner;                    /* 0x18 */
-    short h1C, h1E;               /* 0x1C */
-    float f20;                    /* 0x20 */
-    int f24, f28;                 /* 0x24 */
+    float velocity[4];                       /* 0x00 */
+    float f10;                               /* 0x10 */
+    int f14;                                 /* 0x14 */
+    int owner;                               /* 0x18 */
+    short frames_left, lifetime_frames;      /* 0x1C */
+    float hero_distance;                     /* 0x20 */
+    int was_approaching, flyby_sound_played; /* 0x24 */
 } Bolt;
+
+/* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 
  /* GetEffectTex(int, int) */
 
@@ -64,53 +64,54 @@ Moby *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int life);
 extern Vec4 g_bolt_effect_bounds_center, g_bolt_effect_hit_point, g_bolt_effect_hit_normal;
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern int coll_process_hit(void *, float, int, void *, void *);
+
 /* Updates a flying bolt effect moby: moves it, plays a near-miss sound, and bursts into sparks when it hits something. */
-void bolt_effect_update_pal(Moby *obj) {
+void bolt_effect_update_pal(Moby *moby) {
     struct { Vec4 old; HitInfo collision; Vec4 velocity, random; } frame;
     HitInfo *input;
-    Bolt *state = obj->pvars;
-    float distance = fast_vec_dist(obj->position, g_hero.motion.pos);
-    qcopy(&frame.old, obj->position);
-    FastVecAdd(obj->position, obj->position, state);
-    if (!state->f28 && state->f24 && state->f20 < distance && distance < 3.0f) {
-        PlayMobySound(0, 0, obj);
-        state->f28 = 1;
+    Bolt *state = moby->pvars;
+    float distance = fast_vec_dist(moby->position, g_hero.motion.pos);
+    qcopy(&frame.old, moby->position);
+    FastVecAdd(moby->position, moby->position, state);
+    if (!state->flyby_sound_played && state->was_approaching && state->hero_distance < distance && distance < 3.0f) {
+        PlayMobySound(0, 0, moby);
+        state->flyby_sound_played = 1;
     }
-    if (distance < state->f20) state->f24 = 1;
-    state->f20 = distance;
-    if (obj->position[0] < 2.0f || obj->position[0] > 1021.0f ||
-        obj->position[1] < 2.0f || obj->position[1] > 1021.0f ||
-        obj->position[2] < 2.0f || obj->position[2] > 1021.0f ||
-        vec_distance_xy(obj->position, &g_bolt_effect_bounds_center) > 255.0f) goto destroy;
+    if (distance < state->hero_distance) state->was_approaching = 1;
+    state->hero_distance = distance;
+    if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
+        moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
+        moby->position[2] < 2.0f || moby->position[2] > 1021.0f ||
+        vec_distance_xy(moby->position, &g_bolt_effect_bounds_center) > 255.0f) goto destroy;
     input = 0;
-    if (!obj->command) {
+    if (!moby->command) {
         frame.collision.flags = 0x70001;
         frame.collision.damage = 3.0f;
-        frame.collision.source = obj;
+        frame.collision.source = moby;
         frame.collision.has_push = 1;
         qcopy(&frame.collision.push, state);
-        FastVecSub(&frame.collision.push, obj->position, g_hero.motion.pos);
+        FastVecSub(&frame.collision.push, moby->position, g_hero.motion.pos);
         vec_set_length_xy(&frame.collision.push, &frame.collision.push, 1.0f);
         input = &frame.collision;
         frame.collision.push.f[2] = 1.0f;
         frame.collision.push.f[3] = HIT_PUSH_MARK;
         frame.collision.kind = 1;
         frame.collision.strength = 3;
-        frame.collision.source_class = (u16)obj->oclass;
+        frame.collision.source_class = (u16)moby->oclass;
     }
-    if (FastDecTimer(&state->h1C) && !obj->command) {
-        obj->command = 1;
-        state->h1C = state->h1E / 4;
-    } else if (state->h1C <= 0 && obj->command) {
+    if (FastDecTimer(&state->frames_left) && !moby->command) {
+        moby->command = 1;
+        state->frames_left = state->lifetime_frames / 4;
+    } else if (state->frames_left <= 0 && moby->command) {
 destroy:
-        DeleteMoby(obj);
+        DeleteMoby(moby);
         return;
     }
-    if (!CollLine(&frame.old, obj->position, 0, (void *)state->owner, input)) return;
-    qcopy(obj->position, &g_bolt_effect_hit_point);
-    if (!obj->command) {
-        int n;
-        for (n = 0; n < 5; n++) {
+    if (!CollLine(&frame.old, moby->position, 0, (void *)state->owner, input)) return;
+    qcopy(moby->position, &g_bolt_effect_hit_point);
+    if (!moby->command) {
+        int spark_index;
+        for (spark_index = 0; spark_index < 5; spark_index++) {
             frame.random.q = 0;
             frame.random.f[0] = math_random_float_range(-1.0f, 1.0f);
             frame.random.f[1] = math_random_float_range(-1.0f, 1.0f);
@@ -120,13 +121,13 @@ destroy:
             vec_scale_to_length(&frame.velocity, &frame.velocity, FastVecLength(&frame.random) * 0.5f);
             FastVecAdd((char *)&frame.velocity, (char *)&frame.random, (char *)&frame.velocity);
             vec_scale_to_length(&frame.velocity, &frame.velocity, math_random_float_range(0.060000002f, 0.120000005f));
-            part_spawn_velocity_particle(obj->position, &frame.velocity, 0x7F2F4F6F, math_random_int_range(8, 12), 60000.0f);
+            part_spawn_velocity_particle(moby->position, &frame.velocity, 0x7F2F4F6F, math_random_int_range(8, 12), 60000.0f);
         }
     }
-    SpawnExplosionEffects_pal(obj, state, 0, 0.0f, 0.0f, 4, 3, 6, 1.1f, 0.6f, 1.0f, 0.9f, -1, 0.0f,
+    SpawnExplosionEffects_pal(moby, state, 0, 0.0f, 0.0f, 4, 3, 6, 1.1f, 0.6f, 1.0f, 0.9f, -1, 0.0f,
         0, 1, -1, 0, 0x810001);
-    coll_process_hit(obj->position, 1.1f, 16, obj, input);
-    DeleteMoby(obj);
+    coll_process_hit(moby->position, 1.1f, 16, moby, input);
+    DeleteMoby(moby);
 }
 
 /* Keeps a child object at points 7 and 8 of obj: spawns a missing one,

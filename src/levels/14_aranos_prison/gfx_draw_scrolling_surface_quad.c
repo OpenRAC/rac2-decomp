@@ -5,12 +5,12 @@
 #include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/hero.h"
 
 extern void mat_build_basis_from_vecs(void *,void *,void *);
 /* Retail translates the matrix along its first axis by the incoming f12 value. */
 extern void moby_add_scaled_vec_to_offset(char *,float);
 extern void gfx_build_transformed_rows(void *,void *,float,float,float);
-extern void part_l03_init_effect_record(unsigned char *,int,int,int);
 /* Draws a small textured quad at the object, picking a random texture scroll each frame. */
 void gfx_draw_scrolling_surface_quad(void *argument)
 {
@@ -32,7 +32,7 @@ void gfx_draw_scrolling_surface_quad(void *argument)
     case 1:
     case 2:
         texture=math_random_int_range(0,1);
-        part_l03_init_effect_record((unsigned char *)&packet,*(int *)((u8 *)state + (0x28+texture*4)),2,(int)0x80808080);
+        part_init_effect_record_l03((unsigned char *)&packet,*(int *)((u8 *)state + (0x28+texture*4)),2,(int)0x80808080);
         packet.uv[0][0]=math_random_float_range(0.0f,1.0f-*(float *)((u8 *)state + 8));
         packet.uv[0][1]=math_random_float_range(0.0f,1.0f-*(float *)((u8 *)state + 8));
         packet.uv[1][0]=packet.uv[0][0];
@@ -44,7 +44,7 @@ void gfx_draw_scrolling_surface_quad(void *argument)
         break;
     case 3:
         texture=(*(int *)((u8 *)state + 0x0C)/ *(int *)((u8 *)state + 0x3C))%3;
-        part_l03_init_effect_record((unsigned char *)&packet,*(int *)((u8 *)state + (0x30+texture*4)),2,(int)0x80808080);
+        part_init_effect_record_l03((unsigned char *)&packet,*(int *)((u8 *)state + (0x30+texture*4)),2,(int)0x80808080);
         break;
     }
     VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);

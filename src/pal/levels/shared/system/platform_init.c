@@ -7,7 +7,6 @@
 #include "game/math.h"
 
 
-extern void moby_find_nearby_record(char *);
 
 
 /* The level's own rate, read $gp-relative. */
@@ -18,28 +17,28 @@ extern int g_snd_emitter_cooldown __attribute__((sda));
 
 /* platform_init_pal, the PAL copy of platform_init: the same C, where the rate constant becomes
    0.0003490659f and the duration gets the 50 Hz scale. */
-void platform_init_pal(char *moby) {
-    Moby *moby_ref = moby;
-    SndEmitterVars *vars = moby_ref->pvars;
-    VecQuad euler_vec[2];
-    float spin_time;
+void platform_init_pal(char *moby_arg) {
+    Moby *moby = moby_arg;
+    SndEmitterVars *vars = moby->pvars;
+    VecQuad rotation[2];
+    float seconds;
 
-    if (moby_ref->state != 0)
+    if (moby->state != 0)
         return;
     vars->unk_09 = 0;
     vars->unk_08 = 3;
     vars->unk_10 = 0;
-    moby_ref->flags &= ~MOBY_IS_TARGET;
-    moby_set_state(moby_ref, 2, -1);
-    euler_vec[1] = 0;
-    *(float *)&euler_vec[1] = g_platform_rotation_speed_degrees * 0.0003490659f;
-    euler_vec[0] = euler_vec[1];
-    euler_rotation_basis(vars->local_rotation, euler_vec);
-    spin_time = 180.0f / g_platform_rotation_speed_degrees;
-    moby_ref->flags |= MOBY_OWN_MATRIX;
-    g_snd_emitter_cooldown = PAL_FRAMES(spin_time * 60.0f);
-    moby_find_nearby_record(moby_ref);
-    moby_update_attached_transforms(moby_ref, (char *)vars + 0x30);
+    moby->flags &= ~MOBY_IS_TARGET;
+    moby_set_state(moby, 2, -1);
+    rotation[1] = 0;
+    *(float *)&rotation[1] = g_platform_rotation_speed_degrees * 0.0003490659f;
+    rotation[0] = rotation[1];
+    euler_rotation_basis(vars->local_rotation, rotation);
+    seconds = 180.0f / g_platform_rotation_speed_degrees;
+    moby->flags |= MOBY_OWN_MATRIX;
+    g_snd_emitter_cooldown = PAL_FRAMES(seconds * 60.0f);
+    moby_find_nearby_record(moby);
+    moby_update_attached_transforms(moby, (char *)vars + 0x30);
     vars->is_silent = 0;
     vars->voice_index = -1;
 }

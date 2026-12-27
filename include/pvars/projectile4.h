@@ -5,7 +5,7 @@
 
 /*
  * Class 1502.
- * Its update: projectile_l09_update, shot_l16_update.
+ * Its update: projectile_update_l09, shot_update_l16.
  */
 typedef struct Projectile4Vars {
     /* 0x00 */ u8 pad_00[0x10];

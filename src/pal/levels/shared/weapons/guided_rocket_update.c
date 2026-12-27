@@ -19,39 +19,39 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "structs/hit_info.h"
+#include "game/weapons.h"
 #include "enums/item_id.h"
+#include "pal_frames.h"
 
 extern CollisionHit g_collision_hit_l00 __attribute__((aligned(16)));
 extern CameraSystem g_camera_l00;
 extern f32 g_guided_rocket_turn_rate __attribute__((sda));
 extern Moby *SelectBestTargetInCone(void *, void *, int *, float, float, int, int, int,
                            float, float, float, int, int);
-extern void part_l00_spawn_hit_sparks_pal(void *, int, int);
+extern void part_spawn_hit_sparks_l00_pal(void *, int, int);
 extern int StartAttachedEffect_pal(char *, int, int);
 extern char *guided_rocket_create_pal(int, void *, int, int, int, int);
-extern float missile_steer_toward_target(char *, void *, void *);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
-extern void ref_L00_0041CB80_00(void *, void *);
 extern void rocket_draw_trail_pal(void *);
 
 /* Flies the guided rocket (class 2170) each frame: steers toward its target, bounces off or explodes on hits, updates its trail, and removes it when it ends (PAL: 50 Hz speeds). */
 void guided_rocket_update_pal(Moby *rocket)
 {
-    f32 old[4] __attribute__((aligned(16)));
-    f32 fwd[4] __attribute__((aligned(16)));
-    f32 rel[4] __attribute__((aligned(16)));
-    f32 npos[4] __attribute__((aligned(16)));
+    f32 old_position[4] __attribute__((aligned(16)));
+    f32 view_dir[4] __attribute__((aligned(16)));
+    f32 aim_offset[4] __attribute__((aligned(16)));
+    f32 previous_position[4] __attribute__((aligned(16)));
     f32 vec_a[4] __attribute__((aligned(16)));
     f32 vec_b[4] __attribute__((aligned(16)));
-    HitInfo q __attribute__((aligned(16)));
-    f32 c90[4] __attribute__((aligned(16)));
-    f32 cA0[4] __attribute__((aligned(16)));
+    HitInfo hit_query __attribute__((aligned(16)));
+    f32 jitter_offset[4] __attribute__((aligned(16)));
+    f32 side_offset[4] __attribute__((aligned(16)));
     f32 mat[16] __attribute__((aligned(16)));
     int found;
     GuidedRocketVars *vars;
     char *base;
-    int *offs;
-    char *segs;
+    int *slot_offsets;
+    char *ribbons;
     char *slots;
     char *flags;
     Moby *target;
@@ -61,28 +61,28 @@ void guided_rocket_update_pal(Moby *rocket)
     TargetInfo *target_health;
     TargetInfo *target_info;
     float range;
-    WeaponRow *cls;
-    int lim;
+    WeaponRow *weapon;
+    int max_bounces;
     u64 state_bits;
     u64 state_bits2;
-    float dist;
-    float ang;
+    float turn;
+    float split_angle;
     float roll;
-    float spd;
-    float sc;
+    float speed;
+    float ribbon_width;
     float glow;
-    float rnd;
-    int ok;
-    int bad;
+    float jitter;
+    int hit_moby;
+    int target_lost;
     Moby *b8;
     int j1, j2, j3, j5, j6, n;
     VoicePoolRow *se1;
-    VoicePoolRow *se2;
-    char *e1, *e2, *p1, *p2, *hp;
-    int c0;
-    int c1;
-    int fl;
-    HitInfo *cq;
+    VoicePoolRow *ended_voice;
+    char *trail_record, *split_trail_record, *follower, *split_follower, *history_point;
+    int glow_color_a;
+    int glow_color_b;
+    int coll_flags;
+    HitInfo *query_out;
 
     vars = rocket->pvars;
     base = (char *)level_get_slot_body(vars->key, vars->slot_handle);
@@ -91,18 +91,18 @@ void guided_rocket_update_pal(Moby *rocket)
         DeleteMoby(rocket);
         return;
     }
-    offs = level_get_slot_header(vars->key, vars->slot_handle);
-    slots = base + offs[0];
-    flags = base + offs[1];
-    segs = base + offs[2];
-    qcopy(old, rocket->position);
-    gravity_get_up_direction(rocket->position, fwd, 1);
+    slot_offsets = level_get_slot_header(vars->key, vars->slot_handle);
+    slots = base + slot_offsets[0];
+    flags = base + slot_offsets[1];
+    ribbons = base + slot_offsets[2];
+    qcopy(old_position, rocket->position);
+    gravity_get_up_direction(rocket->position, view_dir, 1);
     vec_transform_or_copy(rocket->position, rocket->position);
     vec_transform_or_copy(vars->target, vars->target);
-    FastVecSub(rel, vars->target, g_hero.motion.pos);
-    math_apply_axis_rotation_to_quat(rel, rel, g_hero.gravity_dir, -g_hero.motion.platform_carry[3]);
-    FastVecAdd(vars->target, rel, g_hero.motion.pos);
-    qcopy(npos, rocket->position);
+    FastVecSub(aim_offset, vars->target, g_hero.motion.pos);
+    math_apply_axis_rotation_to_quat(aim_offset, aim_offset, g_hero.gravity_dir, -g_hero.motion.platform_carry[3]);
+    FastVecAdd(vars->target, aim_offset, g_hero.motion.pos);
+    qcopy(previous_position, rocket->position);
     switch (rocket->state) {
     case 0:
         if (FastDecTimer(&vars->timer) != 0) {
@@ -124,29 +124,29 @@ void guided_rocket_update_pal(Moby *rocket)
                 vars->timer_18 = 0;
             }
         }
-        dist = 0.0f;
-        bad = 0;
+        turn = 0.0f;
+        target_lost = 0;
         target = vars->info;
         if (target == 0 || target->state == MOBY_FREE || target->state == MOBY_DELETED
             || target->draw_dist == 0 || !(target->flags & MOBY_IS_TARGET)
-            || ((target_health = moby_get_target_info(target)) != 0 && target_health->health <= dist)) {
-            bad = 1;
+            || ((target_health = moby_get_target_info(target)) != 0 && target_health->health <= turn)) {
+            target_lost = 1;
         }
-        if (vars->info != 0 && bad == 0) {
+        if (vars->info != 0 && target_lost == 0) {
             if (vars->timer_18 == 0) {
                 target_info = moby_get_target_info(vars->info);
-                if ((float *)target_info != 0) {
-                    FastVecScale(vec_b, fwd, target_info->aim_height);
-                    FastVecAdd(vec_a, (vars->info) + 0x10, vec_b);
+                if (target_info != 0) {
+                    FastVecScale(vec_b, view_dir, target_info->aim_height);
+                    FastVecAdd(vec_a, vars->info->position, vec_b);
                 } else {
-                    qcopy(vec_a, (vars->info) + 0x10);
+                    qcopy(vec_a, vars->info->position);
                 }
-                dist = missile_steer_toward_target(rocket, vec_a, fwd);
+                turn = missile_steer_toward_target(rocket, vec_a, view_dir);
             }
         } else {
             vars->info = 0;
             if (vars->wants_smoke != 0) {
-                dist = missile_steer_toward_target(rocket, vars->target, fwd);
+                turn = missile_steer_toward_target(rocket, vars->target, view_dir);
                 FastVecAdd(vec_a, rocket->position, vars);
                 FastVecSub(vec_b, vars->target, vec_a);
                 if (FastVecDot(vec_b, vars) < 0.0f) {
@@ -155,16 +155,16 @@ void guided_rocket_update_pal(Moby *rocket)
             }
         }
         part_steer_effect_direction(vars->effect_slot, vars, 0);
-        q.flags = 0x10000;
-        q.source = rocket;
-        q.has_push = 1;
-        q.damage = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->damage;
-        qcopy(q.push.f, vars);
-        vec_scale_to_length(q.push.f, q.push.f, 1.0f);
-        q.kind = 1;
-        q.push.f[3] = HIT_PUSH_MARK;
-        q.strength = 1;
-        q.source_class = (u16)rocket->oclass;
+        hit_query.flags = 0x10000;
+        hit_query.source = rocket;
+        hit_query.has_push = 1;
+        hit_query.damage = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->damage;
+        qcopy(hit_query.push.f, vars);
+        vec_scale_to_length(hit_query.push.f, hit_query.push.f, 1.0f);
+        hit_query.kind = 1;
+        hit_query.push.f[3] = HIT_PUSH_MARK;
+        hit_query.strength = 1;
+        hit_query.source_class = (u16)rocket->oclass;
         FastVecAdd(rocket->position, rocket->position, vars);
         if (rocket->position[0] < 2.0f || rocket->position[0] > 1021.0f
             || rocket->position[1] < 2.0f || rocket->position[1] > 1021.0f
@@ -186,22 +186,22 @@ void guided_rocket_update_pal(Moby *rocket)
             return;
         }
         if (vars->timer_18 != 0) {
-            fl = 2;
-            cq = 0;
+            coll_flags = 2;
+            query_out = 0;
         } else {
-            cq = &q;
-            fl = 0;
+            query_out = &hit_query;
+            coll_flags = 0;
         }
-        if (CollLine(npos, rocket->position, fl | 0x10, g_hero.moby, cq) != 0) {
+        if (CollLine(previous_position, rocket->position, coll_flags | 0x10, g_hero.moby, query_out) != 0) {
             qcopy(rocket->position, g_collision_hit_l00.point.f);
-            part_l00_spawn_hit_sparks_pal(g_collision_hit_l00.point.f, 10, vars->bounces_left == 0);
+            part_spawn_hit_sparks_l00_pal(g_collision_hit_l00.point.f, 10, vars->bounces_left == 0);
             vars->wants_smoke = 0;
-            ok = 0;
+            hit_moby = 0;
             if ((char *)g_collision_hit_l00.moby != 0) {
-                ok = g_collision_hit_l00.surface < 1;
+                hit_moby = g_collision_hit_l00.surface < 1;
             }
-            if (ok != 0) {
-                info = moby_get_target_info(g_collision_hit_l00.moby);
+            if (hit_moby != 0) {
+                info = (TargetInfo *)moby_get_target_info(g_collision_hit_l00.moby);
                 if (info != 0) {
                     if (*(u8 *)((char *)info + 9) == 1) {
                         PlayMobySound(3, 0, rocket);
@@ -212,16 +212,16 @@ void guided_rocket_update_pal(Moby *rocket)
                     PlayMobySound(2, 0, rocket);
                 }
                 if ((char *)g_collision_hit_l00.moby == vars->info) {
-                    cls = &g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]];
-                    range = cls->damage;
+                    weapon = &g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]];
+                    range = weapon->damage;
                     if (info != 0 && info[0] <= range) {
                         vars->info = 0;
                         vars->wants_sparks = 1;
                     }
                 }
                 vars->bounces += 1;
-                lim = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level ? 2 : 3;
-                if (vars->bounces >= lim) {
+                max_bounces = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level ? 2 : 3;
+                if (vars->bounces >= max_bounces) {
                     rocket->state = 1;
                 }
                 if ((&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0) {
@@ -232,12 +232,12 @@ void guided_rocket_update_pal(Moby *rocket)
             } else {
                 PlayMobySound(2, 0, rocket);
             }
-            if (vars->boost == 1.0f && ok != 0) {
+            if (vars->boost == 1.0f && hit_moby != 0) {
                 FastVecCross(vec_a, vars, rocket->rot_rows[2]);
                 math_apply_axis_rotation_to_quat(vars, vars, vec_a, -math_random_float_range(DEG(10), DEG(35)));
                 vars->boost = 2.0f;
             } else {
-                if (ok != 0) {
+                if (hit_moby != 0) {
                     qcopy(vec_a, (char *)g_collision_hit_l00.moby + 0xE0);
                 } else {
                     FastVecScale(vec_a, g_collision_hit_l00.normal.f, 0.0009765625f);
@@ -251,15 +251,15 @@ void guided_rocket_update_pal(Moby *rocket)
                 }
                 vars->boost = 2.0f;
             }
-            if (ok != 0) {
-                vars->timer_18 = 8;
+            if (hit_moby != 0) {
+                vars->timer_18 = PAL_FRAMES(10);
                 vars->is_controlled = 1;
                 vars->frames = 0;
                 if ((&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0 && vars->bounces_left != 0) {
                     vars->bounces_left = 0;
                     gravity_get_up_direction(rocket->position, vec_a, 1);
-                    ang = math_random_signed_float_range(DEG(45), DEG(80));
-                    math_build_axis_angle_quat(vec_b, vec_a, ang);
+                    split_angle = math_random_signed_float_range(DEG(45), DEG(80));
+                    math_build_axis_angle_quat(vec_b, vec_a, split_angle);
                     vec_rotate_by_quaternion(vars, vars, vec_b);
                     split_rocket = guided_rocket_create_pal((int)rocket->parent, rocket->position, 0, vars->slot_handle, 0, 0);
                     if (split_rocket != 0) {
@@ -267,20 +267,20 @@ void guided_rocket_update_pal(Moby *rocket)
                         rocket->scale = rocket->scale * 0.5f;
                         split_rocket->scale = split_rocket->scale * 0.5f;
                         if (vars->trail_index >= 0) {
-                            e1 = slots + vars->trail_index * 0x150;
-                            for (j1 = 0; j1 < *(int *)(e1 + 0x148); j1++) {
-                                p1 = ((char **)(e1 + 0x120))[j1];
-                                if (p1 != 0) {
-                                    *(f32 *)(p1 + 0x2C) = *(f32 *)(p1 + 0x2C) * 0.5f;
+                            trail_record = slots + vars->trail_index * 0x150;
+                            for (j1 = 0; j1 < *(int *)(trail_record + 0x148); j1++) {
+                                follower = ((char **)(trail_record + 0x120))[j1];
+                                if (follower != 0) {
+                                    *(f32 *)(follower + 0x2C) = *(f32 *)(follower + 0x2C) * 0.5f;
                                 }
                             }
                         }
                         if (split_vars->trail_index >= 0) {
-                            e2 = slots + split_vars->trail_index * 0x150;
-                            for (j2 = 0; j2 < *(int *)(e2 + 0x148); j2++) {
-                                p2 = ((char **)(e2 + 0x120))[j2];
-                                if (p2 != 0) {
-                                    *(f32 *)(p2 + 0x2C) = *(f32 *)(p2 + 0x2C) * 0.5f;
+                            split_trail_record = slots + split_vars->trail_index * 0x150;
+                            for (j2 = 0; j2 < *(int *)(split_trail_record + 0x148); j2++) {
+                                split_follower = ((char **)(split_trail_record + 0x120))[j2];
+                                if (split_follower != 0) {
+                                    *(f32 *)(split_follower + 0x2C) = *(f32 *)(split_follower + 0x2C) * 0.5f;
                                 }
                             }
                         }
@@ -292,35 +292,36 @@ void guided_rocket_update_pal(Moby *rocket)
                         qcopy(split_rocket->rot, rocket->rot);
                         qcopy(split_vars, vars);
                         *(int *)&split_rocket->parent = b8;
-                        math_build_axis_angle_quat(vec_b, vec_a, -ang);
+                        math_build_axis_angle_quat(vec_b, vec_a, -split_angle);
                         vec_rotate_by_quaternion(split_vars, split_vars, vec_b);
                     }
                 }
             }
         }
+        /* One word read covers the homing delay at +0x18 and the flag at +0x1A. */
         state_bits = *(u32 *)&vars->timer_18;
         if (state_bits == 0x10000) {
             if (vars->info == 0) {
                 vars->is_controlled = 0;
             } else {
-                FastVecSub(vec_a, (vars->info) + 0x10, rocket->position);
+                FastVecSub(vec_a, vars->info->position, rocket->position);
                 if (FastVecDot(vars, vec_a) >= 0.0f) {
                     vars->is_controlled = 0;
                 }
             }
         }
         if (vars->info != 0 && (state_bits2 = *(u32 *)&vars->timer_18) == 0) {
-            FastVecSub(vec_a, (vars->info) + 0x10, rocket->position);
+            FastVecSub(vec_a, vars->info->position, rocket->position);
             if (FastVecDot(vars, vec_a) < 0.0f) {
                 vars->is_controlled = 1;
-                vars->timer_18 = 8;
+                vars->timer_18 = PAL_FRAMES(10);
             }
         }
         vec_scale_to_length(rocket->rot_rows, vars, 1.0f);
-        FastVecCross(rocket->rot_rows[1], rocket->rot_rows, fwd);
+        FastVecCross(rocket->rot_rows[1], rocket->rot_rows, view_dir);
         vec_scale_to_length(rocket->rot_rows[1], rocket->rot_rows[1], 1.0f);
         FastVecCross(rocket->rot_rows[2], rocket->rot_rows[1], rocket->rot_rows);
-        roll = -dist * DEG(60);
+        roll = -turn * DEG(60);
         if (roll == 0.0f) {
             roll = -DEG(4);
             if (vars->angle_58 > 0.0f) {
@@ -340,82 +341,82 @@ void guided_rocket_update_pal(Moby *rocket)
             vec_rotate_by_quaternion(rocket->rot_rows[1], rocket->rot_rows[1], vec_a);
         }
         rocket->rot_rows[0][3] = rocket->rot_rows[1][3] = rocket->rot_rows[2][3] = 0.0f;
-        spd = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->shot_speed * PAL_SPEED(PER_SEC(1));
-        vec_scale_to_length(vars, vars, spd + (0.3f - spd) * dist);
+        speed = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->shot_speed * PAL_SPEED(PER_SEC(1));
+        vec_scale_to_length(vars, vars, speed + (PAL_SPEED(0.25f) - speed) * turn);
         if (vars->trail_index >= 0) {
             for (n = vars->trail_length - 1; n > 0; n--) {
-                hp = (char *)(n * 16 + ((int *)base)[vars->trail_index]);
-                qcopy(hp, hp - 16);
-                vec_transform_or_copy(hp, hp);
+                history_point = (char *)(n * 16 + ((int *)base)[vars->trail_index]);
+                qcopy(history_point, history_point - 16);
+                vec_transform_or_copy(history_point, history_point);
             }
-            qcopy(((char **)base)[vars->trail_index], npos);
+            qcopy(((char **)base)[vars->trail_index], previous_position);
             if (vars->trail_length < 40) {
                 vars->trail_length += 1;
             }
             if (fast_dec_word_timer(&vars->timer_60) != 0) {
-                sc = 0.5f;
+                ribbon_width = 0.5f;
                 if (vars->bounces_left == 0) {
-                    sc = 0.25f;
+                    ribbon_width = 0.25f;
                 }
                 FastVecSub(vec_a, rocket->position, g_camera_l00.pos);
                 FastVecCross(vec_b, vec_a, rocket->rot_rows[2]);
-                vec_scale_to_length(vec_b, vec_b, sc);
-                FastVecSub(((char **)segs)[vars->trail_index], rocket->position, vec_b);
-                rnd = math_random_signed_float_range(0.0f, 0.1f);
-                FastVecScale(c90, rocket->rot_rows[2], rnd);
-                FastVecAdd(((char **)segs)[vars->trail_index], ((char **)segs)[vars->trail_index], c90);
-                FastVecAdd(((char **)segs)[vars->trail_index] + 0x60, rocket->position, vec_b);
-                FastVecScale(c90, rocket->rot_rows[2], rnd);
-                FastVecAdd(((char **)segs)[vars->trail_index] + 0x60, ((char **)segs)[vars->trail_index] + 0x60, c90);
-                FastVecScale(cA0, vec_b, 0.666f);
-                FastVecSub(((char **)segs)[vars->trail_index] + 0x10, rocket->position, cA0);
-                rnd = rnd + math_random_signed_float_range(0.0f, 0.1f);
-                FastVecScale(c90, rocket->rot_rows[2], rnd);
-                FastVecAdd(((char **)segs)[vars->trail_index] + 0x10, ((char **)segs)[vars->trail_index] + 0x10, c90);
-                FastVecScale(cA0, vec_b, 0.666f);
-                FastVecAdd(((char **)segs)[vars->trail_index] + 0x50, rocket->position, cA0);
-                FastVecScale(c90, rocket->rot_rows[2], rnd);
-                FastVecAdd(((char **)segs)[vars->trail_index] + 0x50, ((char **)segs)[vars->trail_index] + 0x50, c90);
-                FastVecScale(cA0, vec_b, 0.333f);
-                FastVecSub(((char **)segs)[vars->trail_index] + 0x20, rocket->position, cA0);
-                rnd = rnd + math_random_signed_float_range(0.0f, 0.1f);
-                FastVecScale(c90, rocket->rot_rows[2], rnd);
-                FastVecAdd(((char **)segs)[vars->trail_index] + 0x20, ((char **)segs)[vars->trail_index] + 0x20, c90);
-                FastVecScale(cA0, vec_b, 0.333f);
-                FastVecAdd(((char **)segs)[vars->trail_index] + 0x40, rocket->position, cA0);
-                FastVecScale(c90, rocket->rot_rows[2], rnd);
-                FastVecAdd(((char **)segs)[vars->trail_index] + 0x40, ((char **)segs)[vars->trail_index] + 0x40, c90);
-                qcopy(((char **)segs)[vars->trail_index] + 0x30, rocket->position);
-                FastVecScale(c90, rocket->rot_rows[2], rnd + math_random_signed_float_range(0.0f, 0.1f));
-                FastVecAdd(((char **)segs)[vars->trail_index] + 0x30, ((char **)segs)[vars->trail_index] + 0x30, c90);
+                vec_scale_to_length(vec_b, vec_b, ribbon_width);
+                FastVecSub(((char **)ribbons)[vars->trail_index], rocket->position, vec_b);
+                jitter = math_random_signed_float_range(0.0f, 0.1f);
+                FastVecScale(jitter_offset, rocket->rot_rows[2], jitter);
+                FastVecAdd(((char **)ribbons)[vars->trail_index], ((char **)ribbons)[vars->trail_index], jitter_offset);
+                FastVecAdd(((char **)ribbons)[vars->trail_index] + 0x60, rocket->position, vec_b);
+                FastVecScale(jitter_offset, rocket->rot_rows[2], jitter);
+                FastVecAdd(((char **)ribbons)[vars->trail_index] + 0x60, ((char **)ribbons)[vars->trail_index] + 0x60, jitter_offset);
+                FastVecScale(side_offset, vec_b, 0.666f);
+                FastVecSub(((char **)ribbons)[vars->trail_index] + 0x10, rocket->position, side_offset);
+                jitter = jitter + math_random_signed_float_range(0.0f, 0.1f);
+                FastVecScale(jitter_offset, rocket->rot_rows[2], jitter);
+                FastVecAdd(((char **)ribbons)[vars->trail_index] + 0x10, ((char **)ribbons)[vars->trail_index] + 0x10, jitter_offset);
+                FastVecScale(side_offset, vec_b, 0.666f);
+                FastVecAdd(((char **)ribbons)[vars->trail_index] + 0x50, rocket->position, side_offset);
+                FastVecScale(jitter_offset, rocket->rot_rows[2], jitter);
+                FastVecAdd(((char **)ribbons)[vars->trail_index] + 0x50, ((char **)ribbons)[vars->trail_index] + 0x50, jitter_offset);
+                FastVecScale(side_offset, vec_b, 0.333f);
+                FastVecSub(((char **)ribbons)[vars->trail_index] + 0x20, rocket->position, side_offset);
+                jitter = jitter + math_random_signed_float_range(0.0f, 0.1f);
+                FastVecScale(jitter_offset, rocket->rot_rows[2], jitter);
+                FastVecAdd(((char **)ribbons)[vars->trail_index] + 0x20, ((char **)ribbons)[vars->trail_index] + 0x20, jitter_offset);
+                FastVecScale(side_offset, vec_b, 0.333f);
+                FastVecAdd(((char **)ribbons)[vars->trail_index] + 0x40, rocket->position, side_offset);
+                FastVecScale(jitter_offset, rocket->rot_rows[2], jitter);
+                FastVecAdd(((char **)ribbons)[vars->trail_index] + 0x40, ((char **)ribbons)[vars->trail_index] + 0x40, jitter_offset);
+                qcopy(((char **)ribbons)[vars->trail_index] + 0x30, rocket->position);
+                FastVecScale(jitter_offset, rocket->rot_rows[2], jitter + math_random_signed_float_range(0.0f, 0.1f));
+                FastVecAdd(((char **)ribbons)[vars->trail_index] + 0x30, ((char **)ribbons)[vars->trail_index] + 0x30, jitter_offset);
                 for (j5 = 0; j5 < 7; j5++) {
-                    *(f32 *)(((char **)segs)[vars->trail_index] + j5 * 16 + 0xC) = 0.15f;
+                    *(f32 *)(((char **)ribbons)[vars->trail_index] + j5 * 16 + 0xC) = 0.15f;
                 }
                 vars->timer_60 = 3;
             } else {
                 for (j6 = 0; j6 < 7; j6++) {
-                    FastVecSub(c90, old, ((char **)segs)[vars->trail_index] + j6 * 16);
-                    FastVecAdd(((char **)segs)[vars->trail_index] + j6 * 16, c90, rocket->position);
-                    *(f32 *)(((char **)segs)[vars->trail_index] + j6 * 16 + 0xC) = 0.15f;
+                    FastVecSub(jitter_offset, old_position, ((char **)ribbons)[vars->trail_index] + j6 * 16);
+                    FastVecAdd(((char **)ribbons)[vars->trail_index] + j6 * 16, jitter_offset, rocket->position);
+                    *(f32 *)(((char **)ribbons)[vars->trail_index] + j6 * 16 + 0xC) = 0.15f;
                 }
             }
-            ref_L00_0041CB80_00(rocket_draw_trail_pal, rocket);
+            gfx_register_overlay_draw_callback(rocket_draw_trail_pal, rocket);
         }
         vars->spin = FastAddRotations(vars->spin, g_guided_rocket_turn_rate * PAL_SPEED(DEG_PER_SEC(1)));
         glow = FastSin(vars->spin) * 0.5f + 0.5f;
         if ((&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0) {
             if (vars->bounces_left != 0) {
-                c0 = 0xFF0A0A;
-                c1 = 0xFF7F7F;
+                glow_color_a = 0xFF0A0A;
+                glow_color_b = 0xFF7F7F;
             } else {
-                c0 = 0xFF7FFF;
-                c1 = 0xFF7FFF;
+                glow_color_a = 0xFF7FFF;
+                glow_color_b = 0xFF7FFF;
             }
         } else {
-            c0 = 0x0A0AFF;
-            c1 = 0x7F7FFF;
+            glow_color_a = 0x0A0AFF;
+            glow_color_b = 0x7F7FFF;
         }
-        rocket->glow_color = FastTweenColor(c0, c1, glow) | 0xFF000000;
+        rocket->glow_color = FastTweenColor(glow_color_a, glow_color_b, glow) | 0xFF000000;
         if (vars->trail_index >= 0) {
             copy_matrix_rotation(mat, rocket->rot_rows);
             mat_get_euler_angles(mat, rocket->rot);
@@ -432,8 +433,8 @@ void guided_rocket_update_pal(Moby *rocket)
             vars->trail_index = -1;
         }
         if (vars->sound != -1) {
-            se2 = VOICE_ROW(vars->sound);
-            if ((char *)se2->voice.moby == rocket && se2->voice.state != VOICE_FREE) {
+            ended_voice = VOICE_ROW(vars->sound);
+            if ((char *)ended_voice->voice.moby == rocket && ended_voice->voice.state != VOICE_FREE) {
                 snd_stop_voice(vars->sound);
             }
         }

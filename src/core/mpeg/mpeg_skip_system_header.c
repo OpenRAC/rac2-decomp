@@ -3,11 +3,9 @@
 #include "structs.h"
 #include "game/gameplay.h"
 
-
 extern int mpeg_get_bits_from_stream(void *arg0, int arg1);
 
 extern int mpeg_skip_system_header();
-
 
 extern void mpeg_get_bit_from_stream(void *arg0);
 
@@ -37,11 +35,7 @@ struct PES_TBL {
     unsigned char v[16];
 } __attribute__((packed));
 
-extern void mpeg_report_error(void *, void *);
-
-
 extern void sceIpuInit(void);
-
 
 /* memset returns its pointer: the unused return moves the first temporary
    after the call from $v0 to $v1. */

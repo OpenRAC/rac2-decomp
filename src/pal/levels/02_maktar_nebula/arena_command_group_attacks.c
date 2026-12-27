@@ -27,8 +27,6 @@ extern s32 g_moby_group_count_l02[] __attribute__((sda));
 extern u32 g_moby_group_lists_l02[];
 extern f32 g_cutscene_camera_time __attribute__((sda));
 extern f32 g_cutscene_camera_angle __attribute__((sda));
-extern s32 moby_is_state_one_cleared_vars(char *);
-extern void teleporter_bind_captured_object(char *, char *, f32, f32);
 
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
@@ -117,7 +115,7 @@ extern int arena_start_announcer_message(char *, int);
 
 /* With a1 == 0 and no count yet for arena_get_challenge_save_index(0), plays the hero's scene 7 with its
    word at +0x22C8 kept; otherwise picks the scene from a1 (6, 0xB or a random one), adds the
-   two scores and starts module_l00_call_handler_with_arg_4(0x168). Then counts the entry. The unit is built with
+   two scores and starts ui_show_meter_l00(0x168). Then counts the entry. The unit is built with
    -frac2-gcse-unsplit-edges and -frac2-keep-block-order (config/cflags.txt): the high half of
    g_game_flag_table is computed in the entry block, and the switch keeps its `b default` with the
    default body last, as in retail. `+= 1` keeps the counter's address out of the call. */
@@ -139,7 +137,7 @@ extern u8 g_game_flag_table[];
 extern WeaponRow g_weapon_table_l02[];
 
 extern s32 arena_get_challenge_save_index(s32);
-/* Calls hero_l00_set_move_state(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
+/* Calls hero_set_move_state_l00(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
    PadPressedWithin(PAD_CROSS, 0x3C, 0) holds, the object changes state to 7 and its selection (state
    half-word 0x118) moves to the next entry of the table at g_arena_challenge_table_2 that is usable: the flag
    of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from

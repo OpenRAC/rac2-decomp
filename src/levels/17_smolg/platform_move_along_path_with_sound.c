@@ -16,7 +16,7 @@ extern float g_platform_yaw_rate __attribute__((sda));
 extern float g_platform_turn_rate __attribute__((sda));
 extern float g_platform_turn_scale __attribute__((sda));
 /* Incomplete view, reading only the measured sound-bank byte at [0]. */
-extern unsigned char g_platform_l17_sound_flag_2[];
+extern unsigned char g_platform_sound_flag_2_l17[];
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 /* Same target: p,q,mode in the integer bank; four floats in the FP bank. */
 
@@ -49,7 +49,7 @@ int platform_move_along_path_with_sound(Moby *object,int pathIndex,int *sound)
     math_approach_target_with_direction_mode(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->yaw_speed,g_platform_yaw_rate*DEG_PER_SEC_SQ(1),g_platform_yaw_rate*DEG_PER_SEC_SQ(1),PER_SEC(DEG(720)),0);
     math_approach_target_with_direction_mode(object->rot, state->yaw_speed* state->speed_squared*g_platform_turn_scale, &state->roll_velocity, g_platform_turn_rate*DEG_PER_SEC_SQ(1), g_platform_turn_rate*DEG_PER_SEC_SQ(1), PER_SEC(DEG(720)), 0);
     if(!complete) {
-        if(!snd_is_voice_playing_for_owner(object,*sound) && g_platform_l17_sound_flag_2[0]!=255)
+        if(!snd_is_voice_playing_for_owner(object,*sound) && g_platform_sound_flag_2_l17[0]!=255)
             *sound=snd_play_from_class_bank(0,4,object,0x922);
     } else {
         if(*sound!=-1) {

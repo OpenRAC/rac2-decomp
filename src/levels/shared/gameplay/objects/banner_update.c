@@ -9,7 +9,7 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/render.h"
-
+#include "game/gameplay.h"
 
 extern s32 g_level_frame_count_l18 __attribute__((sda));
 extern s32 g_banner_x __attribute__((sda));
@@ -19,12 +19,6 @@ extern s32 g_banner_pulse_color_b __attribute__((sda));
 extern f32 g_banner_angle_offset_base __attribute__((sda));
 extern f32 g_banner_angle_speed_deg __attribute__((sda));
 extern CameraSystem g_camera_l18;
-
-extern void ribbon_init_emitters(u8 *);
-extern void banner_pick_table_vectors(u8 *);
-extern void ribbon_draw_with_bursts(u8 *);
-extern void probe_place_at_height(u8 *);
-extern void part_emit_fade_burst(u8 *);
 
 /* Starts the banner object: on its first frame seeds the phase and copies its position, then
    every frame while it is live turns the frame counter into a phase over 60 frames, eases the

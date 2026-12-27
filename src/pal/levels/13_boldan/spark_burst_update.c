@@ -15,7 +15,7 @@ extern char *SpawnExplosion_pal(void *, s32, s32, s32, s32, s32, s32, s32, s32, 
                         float, float);
 
 /* Waits for a trigger, then plays a burst of sparks and removes itself (PAL: 50 Hz timings). */
-void spark_l13_burst_update_pal(Moby *moby) {
+void spark_burst_update_l13_pal(Moby *moby) {
     SparkBurst4874Vars *vars = moby->pvars;
 
     switch (moby->state) {
@@ -29,16 +29,16 @@ void spark_l13_burst_update_pal(Moby *moby) {
         moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2: {
-        f32 blast_pos[4];
+        f32 burst_pos[4];
         part_explode_object_into_pieces_pal(moby, &g_spark_burst_piece_param_c, &g_spark_burst_piece_param_b, &g_spark_burst_piece_param_a,
                     0xFFFF, 0, -1, 0, 0xFFFF, 0xFF, 0);
         {
             f32 first = g_spark_burst_first_value;
             f32 x = g_spark_burst_follow_pos;
             f32 second = g_spark_burst_second_value;
-            moby_compute_local_point(moby, blast_pos, x, second, first);
+            moby_compute_local_point(moby, burst_pos, x, second, first);
         }
-        SpawnExplosion_pal(blast_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 0.3f, 20.0f);
+        SpawnExplosion_pal(burst_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 0.3f, 20.0f);
         DeleteMoby(moby);
         break;
     }

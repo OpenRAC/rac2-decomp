@@ -9,7 +9,7 @@ extern int g_hud_overlay_result_code __attribute__((sda));
 int level_tick_timer_get_value_us2(void) {
     if (g_current_game_mode_l01 == 0) {
         if (fast_dec_word_timer(&g_hud_overlay_timer))
-            level_clear_table_entry(0);
+            ui_clear_late_hook(0);
     }
     return g_hud_overlay_result_code;
 }

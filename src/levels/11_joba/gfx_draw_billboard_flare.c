@@ -12,14 +12,14 @@ typedef struct JobaGfxDraw3Vars {
     /* 0x60 */ f32 unk_60;
 } JobaGfxDraw3Vars;
 
-extern void ref_L11_0045A3C8_00(char *);
+extern void gfx_init_square_packet(char *);
 extern CameraSystem g_camera_l11 __attribute__((nosda));
 extern u32 g_effect_quad_color __attribute__((sda));
 
 /* Submit one billboarding flare at the object's current endpoint. */
 /* Same body as gfx_draw_beam_end_flare, with this function's own callees. */
 /* Draws a bright flare that always faces the camera. */
-void gfx_l11_draw_billboard_flare(Moby *object)
+void gfx_draw_billboard_flare_l11(Moby *object)
 {
     WorldQuad packet;
     float transform[16];
@@ -27,7 +27,7 @@ void gfx_l11_draw_billboard_flare(Moby *object)
     JobaGfxDraw3Vars *state=object->pvars;
     float size;
     u32 color;
-    ref_L11_0045A3C8_00((char *)&packet);
+    gfx_init_square_packet((char *)&packet);
     packet.tex0=GetEffectTextureDescriptor(11);
     packet.tex1=GS_TEX1_SMOOTH;
     packet.alpha=GS_BLEND_ADD | GS_BLEND_FIXED(128);

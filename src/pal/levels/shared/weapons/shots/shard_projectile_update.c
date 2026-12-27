@@ -11,6 +11,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/weapons.h"
 typedef struct {
     char pad00[0x14];
     float life;
@@ -22,7 +23,6 @@ typedef struct {
 } Shard;
 extern CollisionHit g_collision_hit_l00;
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void shot_damage_around(void *, void *, void *);
 
 /* Moves a shard projectile; it explodes on hitting something, leaving the arena or when its timer runs out. */
 void shard_projectile_update_pal(Moby *obj)

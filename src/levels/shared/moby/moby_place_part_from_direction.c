@@ -7,10 +7,11 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/moby.h"
-
+#include "game/particles.h"
+#include "game/system.h"
 
 /* Builds a rotation from the input direction and places the owner's part with it, then fixes up its position. */
-void moby_l00_place_part_from_direction(Moby *owner, char *input)
+void moby_place_part_from_direction_l00(Moby *owner, char *input)
 {
     Vec4 local[7];
     Manipulator *transform = manipulator_get(*(int *)(owner->pvars + 0x48));
@@ -28,7 +29,7 @@ void moby_l00_place_part_from_direction(Moby *owner, char *input)
 }
 
 /* Builds a rotation from the input direction and places the owner's part with it, then fixes up its position. */
-void moby_l00_place_part_from_direction_2(Moby *owner, char *input)
+void moby_place_part_from_direction_2_l00(Moby *owner, char *input)
 {
     Vec4 local[7];
     Manipulator *transform = manipulator_get(*(int *)(owner->pvars + 0x48));
@@ -73,9 +74,6 @@ extern int g_lens_flare_active[];
 extern float g_lens_flare_visibility[];
 extern int g_lens_flare_textures[] __attribute__((sda));
 extern VecQuad g_lens_flare_quads[4] SDATA(D_L00_001AECC0);
-extern float lens_flare_get_visibility(void *);
-extern void sparkle_init_table(void *);
-extern void DrawLevelLensFlare(void *);
 /* Updates the lens flare object. At first it picks which sun to show for the current level; after that it measures how visible the sun is and draws the flare. */
 void lens_flare_update(Moby *object)
 {

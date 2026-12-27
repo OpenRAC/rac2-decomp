@@ -6,9 +6,9 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/collision.h"
 
 extern void moby_transform_joint_point(void *, int, void *);
-extern int coll_find_closest_joint_record(void *, void *, int, void *, void *, void *, void *);
 extern int g_moby_group_count_l00;
 extern short *g_moby_group_lists_l00[];
 extern Moby *g_moby_pool_start_l00;

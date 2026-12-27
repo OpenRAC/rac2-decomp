@@ -40,7 +40,6 @@ extern int g_path_puzzle_duration __attribute__((sda));
 extern int g_path_puzzle_limit __attribute__((sda));
 extern float g_path_puzzle_drain_rate __attribute__((sda));
 extern void path_puzzle_init_pal(u8 *),UpdateChoicePath(u8 *),path_puzzle_animate_turn_pal(u8 *),path_puzzle_update_glow_color_pal(u8 *),moby_set_flag_on(u8 *);
-extern int path_puzzle_select_node_from_stick(u8 *);
 extern int subtitle_request_voice_line_pal(int,int);
 extern intFastDecTimer(short *);
 extern void DrawPathPuzzleHud(u8 *);

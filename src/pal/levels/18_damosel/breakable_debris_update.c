@@ -14,11 +14,11 @@ extern int g_debris_piece_offset __attribute__((sda));
 extern void *part_spawn_spark_moby_pal(void *,void *,void *,int,float,float);
 
 /* Breakable debris: when its effect slot is hit, breaks into pieces and shoots out lower few sparks (PAL: 50 Hz speeds). */
-void breakable_l18_debris_update_pal(Moby *moby) {
+void breakable_debris_update_l18_pal(Moby *moby) {
     u8 *vars=moby->pvars;
     Impact *hit;
-    int spark_count, i;
-    float lower[4] __attribute__((aligned(16))), upper[4] __attribute__((aligned(16)));
+    int n, i;
+    float point_a[4] __attribute__((aligned(16))), point_b[4] __attribute__((aligned(16)));
     float spread[4] __attribute__((aligned(16)));
     switch(moby->state) {
     case 0: moby_set_state(moby,1,-1); break;
@@ -29,28 +29,28 @@ void breakable_l18_debris_update_pal(Moby *moby) {
             spread[0]=3.0f;
             spread[1]=3.0f;
             hit->push[2]=0.75f;
-            FastVecScale(lower,hit->push,math_random_float_range(6.0f,8.0f));
-            qcopy(upper,lower);
-            FastVecSub(lower,lower,spread);
-            FastVecAdd(upper,upper,spread);
-            part_explode_object_into_pieces_pal(moby,lower,&g_debris_piece_spread_range,&g_debris_piece_speed_range,65535,-1,g_debris_piece_lifetime,9,2,255,0);
+            FastVecScale(point_a,hit->push,math_random_float_range(6.0f,8.0f));
+            qcopy(point_b,point_a);
+            FastVecSub(point_a,point_a,spread);
+            FastVecAdd(point_b,point_b,spread);
+            part_explode_object_into_pieces_pal(moby,point_a,&g_debris_piece_spread_range,&g_debris_piece_speed_range,65535,-1,g_debris_piece_lifetime,9,2,255,0);
             moby_set_state(moby,2,-1);
         }
         moby->hit_slot=MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby,&g_debris_piece_offset,&g_debris_piece_spread_range,&g_debris_piece_speed_range,65535,0,g_debris_piece_lifetime,6,61,255,0);
-        spark_count=math_random_int_below(5);
-        moby_compute_local_point(moby,lower,0.35f,0.0f,1.8f);
-        for(i=0;i<spark_count;i++) {
+        n=math_random_int_below(5);
+        moby_compute_local_point(moby,point_a,0.35f,0.0f,1.8f);
+        for(i=0;i<n;i++) {
             float x,y;
-            upper[0]=math_random_float_range(8.0f,12.0f)*(0.020000001f);
-            upper[1]=(2*i-spark_count+1)*(0.080000006f);
-            upper[2]=math_random_float_range(0.0f,2.0f)*(0.020000001f);
-            matrix_mul_vec3(upper,upper,moby->rot_rows);
+            point_b[0]=math_random_float_range(8.0f,12.0f)*(0.020000001f);
+            point_b[1]=(2*i-n+1)*(0.080000006f);
+            point_b[2]=math_random_float_range(0.0f,2.0f)*(0.020000001f);
+            matrix_mul_vec3(point_b,point_b,moby->rot_rows);
             x=math_random_float_range(0.75f,1.25f);
             y=math_random_float_range(0.75f,1.25f);
-            part_spawn_spark_moby_pal(moby,lower,upper,1,x,y);
+            part_spawn_spark_moby_pal(moby,point_a,point_b,1,x,y);
         }
         DeleteMoby(moby);
         break;

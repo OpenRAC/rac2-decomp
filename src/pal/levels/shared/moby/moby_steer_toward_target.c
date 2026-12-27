@@ -20,7 +20,7 @@ extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
 /* Steers the moby toward the target: aims it, works out the wanted speed from the distance and
    limits, eases the current velocity toward it and keeps the moby near the ground (PAL: 50 Hz
    timings). */
-void moby_l02_steer_toward_target_pal(Moby *object, MoveController *data, void *target, VecQuad *input, void *unused0, void *unused1, char *transform) {
+void moby_steer_toward_target_l02_pal(Moby *object, MoveController *data, void *target, VecQuad *input, void *unused0, void *unused1, char *transform) {
     Vec4 desired, change;
     float vertical;
     float heading, distance, speed, height, drop;
@@ -46,8 +46,8 @@ void moby_l02_steer_toward_target_pal(Moby *object, MoveController *data, void *
             moby_build_forward_vector(object, desired.f, speed);
         }
     }
-    FastVecSub(change.f, desired.f, (float *)data->velocity);
-    vec_transform_and_set_height(object, (char *)&change, (char *)&change, 0.0f, transform);
+    FastVecSub(change.f, desired.f, data->velocity);
+    vec_transform_and_set_height(object, &change, (char *)&change, 0.0f, transform);
     if (FastVecDot(&desired, data->velocity) > 0.0f)
         vec_clamp_length(change.f, data->accel);
     else
@@ -57,7 +57,7 @@ void moby_l02_steer_toward_target_pal(Moby *object, MoveController *data, void *
     if (!(data->flags & 4)) {
         height = gravity_get_center_distance(object->position);
         if (data->ground_height < height) {
-            moby_mix_on_inner_data(object, (float *)data->velocity, (float *)data->velocity, data->gravity);
+            moby_mix_on_inner_data((u8 *)object, data->velocity, data->velocity, data->gravity);
             if (data->ground_frames == 0)
                 data->result |= 0x20;
         } else {

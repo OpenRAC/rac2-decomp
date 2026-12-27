@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Class 2170.
  * Its update: guided_rocket_update.
@@ -11,7 +13,7 @@ typedef struct GuidedRocketVars {
     /* 0x00 */ f32 direction[4];
     /* 0x10 */ s16 timer;
     /* 0x12 */ s16 frames;
-    /* 0x14 */ void *info;
+    /* 0x14 */ struct Moby *info;
     /* 0x18 */ s16 timer_18;
     /* 0x1A */ s16 is_controlled;
     /* 0x1C */ f32 boost;

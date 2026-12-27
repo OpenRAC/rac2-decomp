@@ -15,13 +15,14 @@
 #include "structs/camera.h"
 #include "structs/moby_motion.h"
 #include "structs/water_pool.h"
-extern float fade_get_value(void);
-extern f32 fade_reduce_value(float amount);
 #include "game/render.h"
-extern void cam_scale_view_space_height(void *dst, void *src, float k);
 #include "game/particles.h"
 #include "game/animation.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 
@@ -29,13 +30,8 @@ extern int g_current_game_mode_alt[] __attribute__((sda));
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
 extern char g_impact_queue_l04[];
-extern void hero_clear_tracked_slots(void);
-extern void hero_build_relative_point(void *,int,float,float,float);
-extern s32 hero_l04_set_move_state_us2(int,int);
-extern Impact *moby_get_hit(void *,int,int);
+extern s32 hero_set_move_state_l04_us2(int,int);
 extern void AdjustPlayerHealth_us2(int);
-extern int hero_play_sound(int,int);
-extern void hero_flatten_push_vector(void *,int,float,float);
 typedef union {
     unsigned char b[0x2500];
     short h[0x1280];
@@ -52,26 +48,26 @@ int hero_check_surface_contact_us2(int update) {
     int is_special;
     float impulse_amount;
 
-    if ((*(GroundHero *)((Hero *)&g_hero)).i[0x229C / 4] == 20) return 0;
-    if ((*(GroundHero *)((Hero *)&g_hero)).i[0x229C / 4] == 7) return 0;
-    if ((*(GroundHero *)((Hero *)&g_hero)).i[0x2294 / 4] == 0x31) return 0;
-    if ((*(GroundHero *)((Hero *)&g_hero)).h[0x1DC / 2]) return 0;
+    if (g_hero.state.control_mode == 20) return 0;
+    if (g_hero.state.control_mode == 7) return 0;
+    if (g_hero.state.current == 0x31) return 0;
+    if (g_hero.invulnerable_frames) return 0;
     if (g_current_game_mode_alt[0]) return 0;
-    (*(GroundHero *)((Hero *)&g_hero)).i[0x249C / 4] = 0;
-    surface_moby = (*(GroundHero *)((Hero *)&g_hero)).p[0x2290 / 4];
+    g_hero.damage_source_moby = 0;
+    surface_moby = g_hero.moby;
     if (surface_moby->hit_slot == 255) return 0;
-    surface_entry = g_impact_queue_l04 + surface_moby->hit_slot * 64;
+    surface_entry = (Impact *)(g_impact_queue_l04 + surface_moby->hit_slot * 64);
     if (surface_entry->target != surface_moby) return 0;
     if (!(surface_entry->flags & 9)) return 0;
     if (surface_entry->damage != 0.0f) {
         g_contact_hit_flag = 0;
         g_bolt_multiplier = 1;
     }
-    if (fade_get_value() != 0.0f && !(*(GroundHero *)((Hero *)&g_hero)).b[0x22B4]) {
+    if (fade_get_value() != 0.0f && !g_hero.vehicle_mode) {
         surface_entry->damage = fade_reduce_value(surface_entry->damage);
         if (surface_entry->damage == 0.0f) return 0;
     }
-    (*(GroundHero *)((Hero *)&g_hero)).p[0x249C / 4] = surface_entry->source;
+    g_hero.damage_source_moby = surface_entry->source;
     if (!update) return 1;
     hero_clear_tracked_slots();
     is_special = 0;
@@ -79,43 +75,43 @@ int hero_check_surface_contact_us2(int update) {
         qcopy(&delta, surface_entry->push);
         if (surface_entry->push[3] == HIT_PUSH_MARK) is_special = 1;
     } else if (surface_entry->source) {
-        FastVecSub(delta.f, (float *)((*(GroundHero *)((Hero *)&g_hero)).b + 0x80),
-                     (float *)(*(char **)((u8 *)surface_entry + 0x20) + 0x10));
+        FastVecSub(delta.f, (float *)(((unsigned char *)g_hero.rot_matrix) + 0x80),
+                     (float *)(*(char * *)&surface_entry->source + 0x10));
     } else {
         hero_build_relative_point(&delta, 0, -1.0f, 0.0f, 0.0f);
     }
-    if (!(*(GroundHero *)((Hero *)&g_hero)).b[0x22B4]) {
-        Moby *surface_moby = (*(GroundHero *)((Hero *)&g_hero)).p[0x249C / 4];
+    if (!g_hero.vehicle_mode) {
+        Moby *surface_moby = g_hero.damage_source_moby;
         if (surface_moby && (surface_moby->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || surface_moby->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
-            hero_l04_set_move_state_us2(HERO_STATE_ELECTRIC_DEATH, 1);
+            hero_set_move_state_l04_us2(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
-        if (((*(GroundHero *)((Hero *)&g_hero)).i[0x2294 / 4] == 1 ||
-             (*(GroundHero *)((Hero *)&g_hero)).i[0x2294 / 4] == 0x1D || (*(GroundHero *)((Hero *)&g_hero)).i[0x1500 / 4]) &&
+        if ((g_hero.state.current == 1 ||
+             g_hero.state.current == 0x1D || g_hero.item_mode) &&
             !(surface_entry->flags & 8)) {
-            Impact *surface_moby = moby_get_hit((*(GroundHero *)((Hero *)&g_hero)).p[0x2290 / 4], 1, 0);
+            Impact *surface_moby = moby_get_hit(g_hero.moby, 1, 0);
             if (surface_moby) AdjustPlayerHealth_us2(FloatToInt(surface_moby->damage));
-            if (!(*(GroundHero *)((Hero *)&g_hero)).i[0x24CC / 4]) hero_l04_set_move_state_us2(HERO_STATE_HURT, 1);
-            (*(GroundHero *)((Hero *)&g_hero)).h[0x1DC / 2] = 0x4D;
-            if (!(*(GroundHero *)((Hero *)&g_hero)).h[0x21C / 2]) (*(GroundHero *)((Hero *)&g_hero)).h[0x21C / 2] = 0x12;
+            if (!g_hero.health.hp) hero_set_move_state_l04_us2(HERO_STATE_HURT, 1);
+            g_hero.invulnerable_frames = 0x4D;
+            if (!g_hero.glow_quads_timer) g_hero.glow_quads_timer = 0x12;
             hero_play_sound(20, 0);
             return 0;
         }
-        if ((*(GroundHero *)((Hero *)&g_hero)).i[0x229C / 4] == 0x12) hero_l04_set_move_state_us2(HERO_STATE_WATER_SURFACE_HURT, 1);
-        else if ((*(GroundHero *)((Hero *)&g_hero)).i[0x229C / 4] == 0x11) hero_l04_set_move_state_us2(HERO_STATE_SWIM_HURT, 1);
-        else if (surface_entry->flags & 8) hero_l04_set_move_state_us2(HERO_STATE_SURFACE_HURT, 1);
-        else hero_l04_set_move_state_us2(HERO_STATE_HURT, 1);
-        if ((*(GroundHero *)((Hero *)&g_hero)).i[0x2294 / 4] == 0x8C) {
+        if (g_hero.state.control_mode == 0x12) hero_set_move_state_l04_us2(HERO_STATE_WATER_SURFACE_HURT, 1);
+        else if (g_hero.state.control_mode == 0x11) hero_set_move_state_l04_us2(HERO_STATE_SWIM_HURT, 1);
+        else if (surface_entry->flags & 8) hero_set_move_state_l04_us2(HERO_STATE_SURFACE_HURT, 1);
+        else hero_set_move_state_l04_us2(HERO_STATE_HURT, 1);
+        if (g_hero.state.current == 0x8C) {
             qzero(&delta);
         } else {
             impulse_amount = PER_SEC(3.3f);
-            if ((*(GroundHero *)((Hero *)&g_hero)).b[0x1497]) impulse_amount = 0.0f;
+            if (g_hero.on_magnet_ground) impulse_amount = 0.0f;
             hero_flatten_push_vector(&delta, is_special, impulse_amount, 0.028333336f);
             if (is_special && surface_entry->kind == 4)
                 cam_scale_view_space_height(&delta, &delta, 2.0f);
         }
     }
-    FastVecAdd((*(GroundHero *)((Hero *)&g_hero)).b + 0xF0, (*(GroundHero *)((Hero *)&g_hero)).b + 0xF0, &delta);
-    FastVecAdd((*(GroundHero *)((Hero *)&g_hero)).b + 0x110, (*(GroundHero *)((Hero *)&g_hero)).b + 0x110, &delta);
+    FastVecAdd(((unsigned char *)g_hero.rot_matrix) + 0xF0, ((unsigned char *)g_hero.rot_matrix) + 0xF0, &delta);
+    FastVecAdd(((unsigned char *)g_hero.rot_matrix) + 0x110, ((unsigned char *)g_hero.rot_matrix) + 0x110, &delta);
     return 1;
 }

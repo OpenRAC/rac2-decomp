@@ -49,12 +49,12 @@ The rock comes from the left and the right side; each side can be used once (`le
 | Class | Update | What it is | Placed |
 |---|---|---|---|
 | 2024 | [`moby_restart_anim_when_ready`](../../../src/levels/16_snivelak/moby_restart_anim_when_ready.c) | Restarts the object's animation once it is in state 1 and its ready flag is set. | made by code |
-| 2043 | [`lightning_l16_beam_update`](../../../src/levels/16_snivelak/lightning_beam_update.c) | Runs the timed states of the lightning beam object and keeps its sound effect linked. | 48 |
+| 2043 | [`lightning_beam_update_l16`](../../../src/levels/16_snivelak/lightning_beam_update.c) | Runs the timed states of the lightning beam object and keeps its sound effect linked. | 48 |
 | 3122 | [`hero_pull_and_hurt_on_contact`](../../../src/levels/16_snivelak/hero_pull_and_hurt_on_contact.c) | Pulls the hero to this object and hurts him when he is in range. | 1 |
 | 3322 | [`UpdateImpactProjectile`](../../../src/levels/16_snivelak/update_impact_projectile.c) | Moves a flying shot and removes it with a burst when it hits something or times out. | made by code |
-| 3699 | [`sinking_l16_platform_update`](../../../src/levels/16_snivelak/sinking_platform_update.c) | After being triggered, slowly sinks the object for a short time and then stops. | 13 |
-| 3711 | [`swinging_l16_arm_update`](../../../src/levels/16_snivelak/swinging_arm_update.c) | Swings a lever-like part up and down in steps and keeps its child object attached. | 1 |
-| 3717 | [`spawner_l16_update`](../../../src/levels/16_snivelak/moby_restart_anim_when_ready.c) | Shuts the object down in state 0, or fires off its effects once it is ready in state 1. | 6 |
+| 3699 | [`sinking_platform_update_l16`](../../../src/levels/16_snivelak/sinking_platform_update.c) | After being triggered, slowly sinks the object for a short time and then stops. | 13 |
+| 3711 | [`swinging_arm_update_l16`](../../../src/levels/16_snivelak/swinging_arm_update.c) | Swings a lever-like part up and down in steps and keeps its child object attached. | 1 |
+| 3717 | [`spawner_update_l16`](../../../src/levels/16_snivelak/moby_restart_anim_when_ready.c) | Shuts the object down in state 0, or fires off its effects once it is ready in state 1. | 6 |
 | 3771 | [`UpdateSnivelakAimingAndDebris`](../../../src/levels/16_snivelak/update_snivelak_aiming_and_debris.c) | **Attack-Copter**. Both destruction exits are written out. Sched2 still sees DeleteMoby in the debris block, and its extra dependence decides that block's order; jump2 then merges the exits, so the early-out branches into the debris tail. | 7 |
 | 3893 | [`UpdateSnivelakActivationAndDebris`](../../../src/levels/16_snivelak/update_snivelak_activation_and_debris.c) | **Megacorp Hover Tank v2.0**. Updates the object's activation states, death debris and timed aiming sequence. | 4 |
 | 3918 | [`snivelak_missile_update`](../../../src/levels/16_snivelak/snivelak_missile_update.c) | Updates the boss's homing missile: it flies along a curved path, then explodes when it hits something or is shot. | made by code |
@@ -64,7 +64,7 @@ The rock comes from the left and the right side; each side can be used once (`le
 | 4337 | [`destructible_smoke_burst_update`](../../../src/levels/16_snivelak/destructible_smoke_burst_update.c) | Runs a destructible object: it smokes, then bursts into sparks and fire when destroyed, then keeps puffing for a while. | 64 |
 | 4347 | [`UpdateSnivelakContactSparks`](../../../src/levels/16_snivelak/update_snivelak_contact_sparks.c) | Animate the emitter and spawn three sparks at the qualifying collision point. | 3 |
 | 4348, 4349, 4350 | [`rotating_platform_update`](../../../src/levels/16_snivelak/rotating_platform_update.c) | Moves and turns a platform when its switch is on, and carries a linked object along with it. | 13 |
-| 4356 | [`path_l16_follower_update`](../../../src/levels/16_snivelak/path_follower_update.c) | Moves an object along a path of points, waits, then walks back along the path in reverse. | 2 |
+| 4356 | [`path_follower_update_l16`](../../../src/levels/16_snivelak/path_follower_update.c) | Moves an object along a path of points, waits, then walks back along the path in reverse. | 2 |
 | 4359 | [`moby_activate_linked`](../../../src/levels/16_snivelak/moby_activate_linked.c) | runs the object's start-up state once and marks the four sub-objects it carries as alive | 1 |
 | 4379 | [`snivelak_curved_projectile_update`](../../../src/levels/16_snivelak/snivelak_curved_projectile_update.c) | Blends three motion segments and finishes with the object's destruction effect. | made by code |
 | 4398 | [`spinning_marker_update`](../../../src/levels/16_snivelak/spinning_marker_update.c) | Runs a glowing marker that spins and pulses, and reports when the player or a shot touches it. | 5 |
@@ -72,7 +72,7 @@ The rock comes from the left and the right side; each side can be used once (`le
 | 4428 | [`rotation_cycle_update`](../../../src/levels/16_snivelak/turret_explode_into_debris.c) | Controls the timed rotation cycle and restores the original settings. | 4 |
 | 4436 | [`UpdateCuboidTrigger`](../../../src/levels/16_snivelak/update_cuboid_trigger.c) | Waits for its linked object or trigger, then wakes the eight targets it lists. | 3 |
 | 4450 | [`sweeping_laser_update`](../../../src/levels/16_snivelak/sweeping_laser_update.c) | Swings a laser beam between two points, plays its sound, and hurts whatever the beam touches. | 5 |
-| 4533 | [`triggered_l16_burst_update`](../../../src/levels/16_snivelak/triggered_burst_update.c) | Waits for activation, emits a burst and removes the spent object. | 23 |
+| 4533 | [`triggered_burst_update_l16`](../../../src/levels/16_snivelak/triggered_burst_update.c) | Waits for activation, emits a burst and removes the spent object. | 23 |
 | 4701 | [`swing_to_angle_update`](../../../src/levels/16_snivelak/swing_to_angle_update.c) | Swings an object to a set angle with a bounce, then stops once it has settled. | 4 |
 | 4798 | [`fragment_shockwave_update`](../../../src/levels/16_snivelak/fragment_shockwave_update.c) | Moves a fragment until impact and runs its fading shock-wave effect. | made by code |
 
@@ -89,18 +89,18 @@ The rock comes from the left and the right side; each side can be used once (`le
 | 2329 | [`field_override_update`](../../../src/levels/shared/gameplay/objects/field_override_update.c) | Starts the settings override when the player gets close and its condition is met, and undoes it again when the condition stops being true. | 3 |
 | 2366 | [`UpdateOceanWaterSheet`](../../../src/levels/shared/effects/update_ocean_water_sheet.c) | Per-frame update of a water sheet moby: sets up its layer offsets on the first call, tells the hero state whether the sheet's water applies to him, scrolls the two texture layers with camera motion and time, bobs the surface on a 360-frame sine and registers the draw callback. | 1 |
 | 2480, 4747, 4928 | [`lamp_controller_update`](../../../src/levels/shared/math/math_random_curved_scale.c) | State machine of the controller object that owns a group id list. | 16 |
-| 3168 | [`teleporter_l02_update`](../../../src/levels/shared/gameplay/objects/teleporter_update_2.c) | **Teleporter** \*. Run the control's activation, orbit and captured-object transition states. | 2 |
+| 3168 | [`teleporter_update_l02`](../../../src/levels/shared/gameplay/objects/teleporter_update_2.c) | **Teleporter** \*. Run the control's activation, orbit and captured-object transition states. | 2 |
 | 3171 | [`collectible_pickup_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Updates a collectible pickup: when the player touches it, it is marked as collected and the counters go up. | 3 |
 | 3206 | [`enemy_update_explode`](../../../src/levels/shared/gameplay/level/level_list_add_key.c) | Keeps an enemy object alive, and when its health runs out makes a small explosion and removes it. | 5 |
 | 3207 | [`decaying_enemy_update`](../../../src/levels/shared/enemies/decaying_enemy_update.c) | Updates an enemy that loses health over time, and makes a small explosion and removes it when its health runs out. | 4 |
 | 3253 | [`flashing_ring_update`](../../../src/levels/shared/gameplay/objects/megacorp_vendor_logo_update.c) | Updates a ring moby: it lifts out of the ground, flashes between two colors while active, then resets. | 9 |
-| 3305 | [`color_l00_fade_update`](../../../src/levels/shared/moby/moby_pulse_axis_scale.c) | Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. | 5 |
-| 3334 | [`scrolling_l09_texture_update`](../../../src/levels/shared/render/scrolling_texture_update.c) | Update for moby class 3334. Slowly scrolls the texture offsets of its table entry so the surface appears to move. | 1 |
-| 3546 | [`switch_l06_update`](../../../src/levels/shared/gameplay/objects/switch_update.c) | Updates a switch moby (class 3546): works out if it is on, and when that changes it tells the linked objects. | 2 |
-| 3747 | [`guard_l13_update`](../../../src/levels/shared/enemies/guard_update.c) | **Thugs-4-Less Elite Henchman**. The per-frame update of the level-13 guard: the action states (+0x95) first, then the animation states (+0x20), then the shared timer update. | 34 |
+| 3305 | [`color_fade_update_l00`](../../../src/levels/shared/moby/moby_pulse_axis_scale.c) | Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. | 5 |
+| 3334 | [`scrolling_texture_update_l09`](../../../src/levels/shared/render/scrolling_texture_update.c) | Update for moby class 3334. Slowly scrolls the texture offsets of its table entry so the surface appears to move. | 1 |
+| 3546 | [`switch_update_l06`](../../../src/levels/shared/gameplay/objects/switch_update.c) | Updates a switch moby (class 3546): works out if it is on, and when that changes it tells the linked objects. | 2 |
+| 3747 | [`guard_update_l13`](../../../src/levels/shared/enemies/guard_update.c) | **Thugs-4-Less Elite Henchman**. The per-frame update of the level-13 guard: the action states (+0x95) first, then the animation states (+0x20), then the shared timer update. | 34 |
 | 3748 | [`guard_alt_update`](../../../src/levels/shared/enemies/guard_alt_update.c) | **Thugs-4-Less Brute, Class II**. Updates the guard moby of class 3748 (see the comment above). | 13 |
 | 3845 | [`UpdateTargetedHeroLauncher`](../../../src/levels/shared/hero/update_targeted_hero_launcher.c) | Updates a launch pad (moby class 3845): it picks up the player, flings them toward a target, fades, and plays its looping sound. | 23 |
-| 3960 | [`moby_l03_noop`](../../../src/levels/shared/moby/moby_place_held_object.c) | Does nothing. | 1 |
+| 3960 | [`moby_noop_l03`](../../../src/levels/shared/moby/moby_place_held_object.c) | Does nothing. | 1 |
 | 4407 | [`light_controller_update`](../../../src/levels/shared/effects/light/light_controller_update.c) | A light controller. | 5 |
 | 4548 | [`nanotech_upgrade_update`](../../../src/levels/shared/gameplay/objects/nanotech_upgrade_update.c) | **Nanotech Upgrade** \*. Updates the Nanotech Upgrade pickup (moby class 4548). | 1 |
 | 4810 | [`one_shot_trigger_update`](../../../src/levels/shared/weapons/shots/one_shot_trigger_update.c) | Update for the moby class 4810 trigger. Once the level counter is high enough in the right level, it sets a story flag and plays the one-time event. | 1 |

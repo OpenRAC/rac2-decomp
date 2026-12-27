@@ -22,6 +22,7 @@
  */
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/weapons.h"
 
 typedef struct {
     char pad00[0x24];
@@ -57,21 +58,20 @@ extern Impact *moby_get_hit(void *, s32, s32);
 extern void part_spawn_goal_score_pal(void *, void *);
 extern void func_PAL_002A0F68(void *);
 extern void refresh_moby_spatial_bounds(char *);
-extern char *hoverbomb_create_projectile(char *, void *, void *);
 
 /* Updates the sheep board: moves the grid of tiles, respawns it when all are cleared, and lets a random live tile launch a hoverbomb (PAL: 50 Hz timings). */
-void sheep_board_update_pal(Moby *obj)
+void sheep_board_update_pal(Moby *owner)
 {
     Board *board;
     float base[4] __attribute__((aligned(16)));
     union { VecQuad q; float f[4]; } vec_a;
-    float vec_b[4] __attribute__((aligned(16)));
-    float vec_c[4] __attribute__((aligned(16)));
-    int all, i, hit, pick;
+    float vb[4] __attribute__((aligned(16)));
+    float vc[4] __attribute__((aligned(16)));
+    int all, i, hit, chosen;
     int scan = 0, remaining = 0, count;
-    float blend;
+    float lift_rate;
 
-    board = obj->pvars;
+    board = owner->pvars;
     if (0.0f < board->drop)
         ApproachValue(&board->drop, 0.0f, PAL_SPEED(PER_SEC_SQ(15)));
     else
@@ -110,8 +110,8 @@ void sheep_board_update_pal(Moby *obj)
     hit = 0;
     for (i = 0; i < 24; i++) {
         FastVecScale(vec_a.f, g_sheep_board_row_step, (float)(i / 8));
-        FastVecScale(vec_b, g_sheep_board_column_step, (float)(i % 8));
-        FastVecAdd(vec_a.f, vec_a.f, vec_b);
+        FastVecScale(vb, g_sheep_board_column_step, (float)(i % 8));
+        FastVecAdd(vec_a.f, vec_a.f, vb);
         FastVecAdd(vec_a.f, vec_a.f, base);
         matrix_mul_vec3(g_sheep_board_tiles[i] + 0x10, vec_a.f, g_camera_l00.matrix[0]);
         FastVecAdd(g_sheep_board_tiles[i] + 0x10, g_sheep_board_tiles[i] + 0x10, g_camera_l00.pos);
@@ -125,33 +125,33 @@ void sheep_board_update_pal(Moby *obj)
                 ((Tile *)g_sheep_board_tiles[i])->flags &= 0xEFFF;
                 *(s32 *)(g_sheep_board_tiles[i] + 0x98) = 0;
                 *(u8 *)(g_sheep_board_tiles[i] + 0xA8) = 0xFF;
-                vec_scale_to_length(vec_c, g_sheep_board_tiles[i] + 0xE0, 0.05f);
-                FastVecAdd(vec_c, vec_c, g_sheep_board_tiles[i] + 0x10);
-                part_spawn_goal_score_pal(g_sheep_board_tiles[i], vec_c);
+                vec_scale_to_length(vc, g_sheep_board_tiles[i] + 0xE0, 0.05f);
+                FastVecAdd(vc, vc, g_sheep_board_tiles[i] + 0x10);
+                part_spawn_goal_score_pal(g_sheep_board_tiles[i], vc);
             }
             func_PAL_002A0F68(g_sheep_board_tiles[i]);
             refresh_moby_spatial_bounds(g_sheep_board_tiles[i]);
         }
     }
-    pick = math_random_int_below(hit);
+    chosen = math_random_int_below(hit);
     if (hit != 0 && fast_dec_word_timer(&board->liftTimer)) {
         for (count = 0; count < 24; count++) {
             if (!((((Tile *)g_sheep_board_tiles[count])->flags ^ 1) & 1))
                 continue;
-            if (--pick != 0)
+            if (--chosen != 0)
                 continue;
-            blend = 1.0f / ((float)(board->rounds + 1) * 0.5f);
-            if (1.0f < blend)
-                blend = 1.0f;
-            else if (blend < 0.0f)
-                blend = 0.0f;
-            board->liftTimer = PAL_FRAMES(math_lerp_int(1, 0xF0, blend));
+            lift_rate = 1.0f / ((float)(board->rounds + 1) * 0.5f);
+            if (1.0f < lift_rate)
+                lift_rate = 1.0f;
+            else if (lift_rate < 0.0f)
+                lift_rate = 0.0f;
+            board->liftTimer = PAL_FRAMES(math_lerp_int(1, 0xF0, lift_rate));
             vec_a.q = 0;
             vec_a.f[2] = 0.05f;
             matrix_mul_vec3(vec_a.f, vec_a.f, g_sheep_board_tiles[count] + 0xC0);
             FastVecAdd(vec_a.f, vec_a.f, g_sheep_board_tiles[count] + 0x10);
-            vec_scale_to_length(vec_b, g_sheep_board_tiles[count] + 0xC0, g_sheep_board_velocity_length * PAL_SPEED(PER_SEC(1)));
-            hoverbomb_create_projectile(g_sheep_board_tiles[count], vec_a.f, vec_b);
+            vec_scale_to_length(vb, g_sheep_board_tiles[count] + 0xC0, g_sheep_board_velocity_length * PAL_SPEED(PER_SEC(1)));
+            hoverbomb_create_projectile(g_sheep_board_tiles[count], vec_a.f, vb);
         }
     }
 }

@@ -3,7 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-extern int g_sheepinator_l00_beam_reset_2[] MACRO_ADDR;
+extern int g_sheepinator_beam_reset_2_l00[] MACRO_ADDR;
 extern float g_sheepinator_beam_range __attribute__((sda));
 extern float g_sheepinator_segment_length __attribute__((sda));
 extern float g_sheepinator_beam_scroll_x __attribute__((sda));
@@ -26,9 +26,9 @@ void sheepinator_reset_beam(Moby *owner)
     int j;
 
     inner = owner->pvars;
-    if (g_sheepinator_l00_beam_reset_2[0] == 0)
+    if (g_sheepinator_beam_reset_2_l00[0] == 0)
         return;
-    g_sheepinator_l00_beam_reset_2[0] = 0;
+    g_sheepinator_beam_reset_2_l00[0] = 0;
     rate = g_sheepinator_beam_range / IntToFloat(12);
     g_sheepinator_segment_length = rate;
     FastVecScale(&local, owner->rot_rows, -rate);

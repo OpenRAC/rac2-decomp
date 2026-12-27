@@ -5,8 +5,8 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
 
-extern void *level_build_spawn_record(void *, void *, void *, void *, void *, void *, int, int, int);
 extern void turret_start_swinging(char *);
 extern char *group_pick_random_active_entity(int);
 
@@ -14,20 +14,20 @@ extern char *group_pick_random_active_entity(int);
 void group_launch_members_pal(Moby *moby)
 {
     SiberiusBossVars *vars = moby->pvars;
-    float origin[4];
+    float start[4];
     float velocity[4];
-    float extra[4];
+    float offset[4];
     Moby *member;
 
-    moby_transform_joint_to_world(moby, 0, origin);
-    *(VecQuad *)extra = 0;
-    extra[2] = 5.0f;
+    moby_transform_joint_to_world(moby, 0, start);
+    *(VecQuad *)offset = 0;
+    offset[2] = 5.0f;
     vec_scale_to_length(velocity, moby->rot_rows, 2.0f);
     for (;;) {
         member = group_pick_random_active_entity(vars->group_180);
         if (member == 0) break;
         turret_start_swinging(member);
-        level_build_spawn_record(member, origin, velocity, member->position, extra, member->rot, 0x4B, 0, 0);
+        level_build_spawn_record(member, start, velocity, member->position, offset, member->rot, 0x4B, 0, 0);
     }
 }
 

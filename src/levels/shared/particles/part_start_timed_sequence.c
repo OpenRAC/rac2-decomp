@@ -1,4 +1,5 @@
 #include "structs/timed_sequence.h"
+#include "names.h"
 #include "game/animation.h"
 #include "game/moby.h"
 #include "game/camera.h"
@@ -28,6 +29,6 @@ void part_start_timed_sequence(Moby *moby)
     SetCamera5Mode(2, g_camera_mode_table[sequence->chosen]);
     object_copy_vector_to_selected(((Vec4 *)g_selected_object_vec_table)[sequence->chosen]);
     cam_set_state_rotation(((Vec4 *)g_camera_rotation_table)[sequence->chosen]);
-    hero_l18_set_move_state(HERO_STATE_WATCHES, 1);
+    hero_set_move_state_l18(HERO_STATE_WATCHES, 1);
     sequence->is_active = 1;
 }

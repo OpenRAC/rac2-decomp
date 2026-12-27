@@ -8,18 +8,7 @@
 
 extern void SetupGifPaging(int);
 extern float g_hud_scale[] __attribute__((sda));
-extern void resident_weapon_screen_draw(void);
 extern UiState *g_ui[] __attribute__((sda));
-
-
-extern void hud_init_lighting_colors(void *);
-
-extern void hud_reset_render_state(void *);
-
-extern void menu_attach_slot_packets(char *);
-
-extern void gfx_draw_shadowed_sprite(void *, char *);
-
 
 /* Draws a line of menu text near the bottom of the screen, then updates and draws the menu's attached panel if there is one. */
 int weapons_page_draw(void)
@@ -28,7 +17,7 @@ int weapons_page_draw(void)
     float position;
 
     SetupGifPaging(0);
-    resident_weapon_screen_draw();
+    ui_draw_weapon_screen();
     position = 367.0f;
     y = (int)(g_hud_scale[0] * position + 0.5f);
     do {

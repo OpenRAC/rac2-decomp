@@ -7,15 +7,12 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/vehicles.h"
 
-extern void moby_randomize_reach_and_angles(char *);
 extern float g_burst_velocity_scale __attribute__((sda));
 extern float g_shot_reach_table[1] __attribute__((sda));
-extern void cam_shake_if_object_near(char *);
-extern int space_debris_emit_on_hit(char *);
 extern int g_current_map_index;
 extern unsigned char g_map_event_flag_c[1] NOT_SDA;
-extern void space_drop_random_reward(char *, int, int);
 /* Moves a flying debris piece, slows it down, and removes it when it hits something or leaves
    the world. */
 void space_debris_update_piece(Moby *obj)

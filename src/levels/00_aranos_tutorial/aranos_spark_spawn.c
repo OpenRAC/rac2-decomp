@@ -12,6 +12,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "structs/particle_data.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -24,6 +25,7 @@
 #include "game/ui.h"
 #include "game/render.h"
 #include "game/animation.h"
+#include "game/vehicles.h"
 
 typedef struct {
     char pad00[0x24];
@@ -64,8 +66,6 @@ typedef struct AranosMoby {
 
 extern float g_frame_time_scale_l00 __attribute__((sda));
 extern float g_draw_frame_time_ratio_l00 __attribute__((sda));
-extern void glow_fade_update(void *);
-
 
 extern unsigned char g_bouncing_weapon_index;
 
@@ -126,7 +126,6 @@ void *aranos_spark_spawn(VecQuad *position, VecQuad *velocity, int frames, int s
     return obj;
 }
 
-
 /* A particle (create_part returns one, KillPart frees it): 64 bytes. The second half is the type's own data; each type
    reads it through its own view. docs/game/effects.md. */
 struct PartBase {
@@ -146,13 +145,6 @@ struct PartBase {
 };
 typedef struct PartBase Particle;
 /* PART_TYPE_TUMBLING */
-typedef struct TumblingData {
-    Vec4f vel; /* 0x00 */
-    f32 inv_half_life; /* 0x10: 2 / its life */
-    s32 color_start; /* 0x14: also at the end: without alpha */
-    s32 color_middle; /* 0x18 */
-    s8 spin_speed; /* 0x1C */
-} TumblingData;
 
 /* Moves a spark, fades it out over time and removes it when its life runs out. */
 /* rac1-decomp src/overlays/shared/alpha_fade_particle_updates.c: update_tumbling_particle() */
@@ -168,8 +160,6 @@ void aranos_spark_update(Particle *part) {
 }
 
 extern unsigned int g_equipment_bits __attribute__((sda));
-extern void ship_spawn_engine_flame(void *, int, int);
-extern void part_draw_effect_records(void);
 
 /* Draws the object once, or three times when a special display mode is on. */
 void gfx_draw_object_multi_pass(void *obj) {
@@ -409,7 +399,7 @@ void projectile_bouncing_update(Moby *obj) {
         if (ctx->fade_frames < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(obj, &frame.velocity, &frame.normal);
     }
 }
 
@@ -621,7 +611,6 @@ void aranos_drift_update(AranosMoby *obj) {
     DeleteMoby(obj);
 }
 
-
 /* Slowly turns the object to random angles and pauses between turns. */
 void random_turner_update(Moby *obj) {
     RandomTurnerVars *ctx;
@@ -724,16 +713,16 @@ void aranos_spark_burst_update(AranosMoby *obj) {
         snd_play_from_class_bank(math_random_int_range(0, 1), 0, obj, 0xC0A);
         switch (obj->classId) {
         case 0xC0A:
-            moby_l00_spawn_child(obj, 0xC10, 0);
+            moby_spawn_child_l00(obj, 0xC10, 0);
             break;
         case 0xC0B:
-            moby_l00_spawn_child(obj, 0xC11, 0);
+            moby_spawn_child_l00(obj, 0xC11, 0);
             break;
         case 0xC0C:
-            moby_l00_spawn_child(obj, 0xC12, 0);
+            moby_spawn_child_l00(obj, 0xC12, 0);
             break;
         case 0xC0D:
-            moby_l00_spawn_child(obj, 0xC13, 0);
+            moby_spawn_child_l00(obj, 0xC13, 0);
             break;
         case 0xE01:
             obj->f7C = 0x8001;

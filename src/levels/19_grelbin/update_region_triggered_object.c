@@ -5,7 +5,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-extern CheckpointState g_level_l19_checkpoint;
+extern CheckpointState g_level_checkpoint_l19;
 
 extern int g_current_map_index[] MACRO_ADDR;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
@@ -58,7 +58,7 @@ void UpdateRegionTriggeredObject(Moby *moby)
         {
             int uid = (u16)moby->uid;
 
-            if (g_level_l19_checkpoint.mobys.gone[(short)uid] == 0) {
+            if (g_level_checkpoint_l19.mobys.gone[(short)uid] == 0) {
                 int saved_count = g_moby_nibble_table[((short)uid >> 1) + (g_current_map_index[0] << 10)];
 
                 if (!((uid & 1) ? ((saved_count >> 4) & 7) : (saved_count & 7)))

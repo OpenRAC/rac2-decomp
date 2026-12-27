@@ -10,6 +10,7 @@
    0.040000003f; part_emit_spark_particle_pairs becomes part_emit_spark_particle_pairs_pal. */
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/hit_info.h"
 
 #ifndef RAC2_T_NODE16_F23626AD8
 typedef struct Node16 Node16;
@@ -46,14 +47,13 @@ struct Node24 {
 #ifndef RAC2_T_OBJ_F23626AD8
 #endif
 
-
 extern char g_tumbling_piece_records[];
 extern void part_emit_spark_particle_pairs_pal(void *, int, int);
 /* Moves each of this object's 48 flying pieces toward its target. When a piece arrives it hits the target with damage and sparks, and the piece is freed (PAL: 50 Hz hit speed). */
 void tumbling_pieces_update_pal(Moby *moby)
 {
     VecQuad offset_vec[1];
-    char hit_event[48];
+    HitInfo hit_event;
     TargetInfo *link_data;
     char *current_pos, *start_pos;
     TumblingPiece *active_record;
@@ -117,11 +117,11 @@ void tumbling_pieces_update_pal(Moby *moby)
             vec_scale_to_length(offset_vec, offset_vec, PAL_SPEED(PER_SEC(2)));
             amount = active_record->damage;
             *(int *)&moby->parent = *(int *)(*(char **)((char *)active_record + 0xcc) + 0x20);
-            make_hit_descriptor(hit_event, moby, 0x210000, offset_vec, amount);
-            hit_event[0x18] = 5;
-            hit_event[0x19] = 3;
-            *(short *)(hit_event + 0x1a) = moby->oclass;
-            QueueMobyImpact(active_record->target, hit_event);
+            make_hit_descriptor(&hit_event, moby, 0x210000, offset_vec, amount);
+            hit_event.kind = 5;
+            hit_event.strength = 3;
+            hit_event.source_class = moby->oclass;
+            QueueMobyImpact(active_record->target, &hit_event);
             active_record->has_hit = 1;
             part_emit_spark_particle_pairs_pal(current_pos, 10, 1);
         }

@@ -3,7 +3,7 @@
 
 extern UiState *g_ui[] __attribute__((sda));
 extern float g_resident_list_page_records[];
-extern void ref_L00_002D33C0_01(unsigned char *, float *);
+extern void list_page_set_records_any(unsigned char *, float *);
 extern UiState *g_ui[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
 
@@ -11,6 +11,6 @@ extern UiState *g_ui[] __attribute__((sda));
 int old_options_page_enter_us2(void)
 {
     if (g_ui[0] != 0)
-        ref_L00_002D33C0_01(&g_ui[0]->list_page, g_resident_list_page_records);
+        list_page_set_records_any(&g_ui[0]->list_page, g_resident_list_page_records);
     return 0;
 }

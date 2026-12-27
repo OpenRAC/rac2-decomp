@@ -73,17 +73,17 @@ extern Vec4 g_zero_vector_l06 MACRO_ADDR;
 extern int g_debris_piece_color __attribute__((sda));
 
 /* Updates a breakable object: once hit it throws out debris and sparks, then removes itself. */
-void breakable_l06_debris_update_pal(Moby *obj)
+void breakable_debris_update_l06_pal(Moby *obj)
 {
-    float pos[4], a[4], b[4], c[4];
+    float pos[4], vec_a[4], vec_b[4], vec_c[4];
     BreakableDebris4483Vars *vars = obj->pvars;
     Impact *hit;
     int state = obj->state;
     int i;
 
-    *(VecQuad *)a = 0;
-    a[2] = obj->scale * 21.5f;
-    vec_copy(pos, a);
+    *(VecQuad *)vec_a = 0;
+    vec_a[2] = obj->scale * 21.5f;
+    vec_copy(pos, vec_a);
     switch (state) {
     case 0:
         part_spawn_object_following_effect(pos, obj, 0x50801420, -1, 0, -1, 0, 96, 430500.0f, 0.0f);
@@ -93,14 +93,14 @@ void breakable_l06_debris_update_pal(Moby *obj)
     case 1:
         hit = moby_get_hit(obj, 0x4010000, 0);
         if (hit && !vars->unbreakable) {
-            *(VecQuad *)a = 0;
-            a[1] = a[0] = 3.0f;
+            *(VecQuad *)vec_a = 0;
+            vec_a[1] = vec_a[0] = 3.0f;
             hit->push[2] = 0.75f;
-            FastVecScale(b, hit->push, math_random_float_range(6.0f, 8.0f));
-            qcopy(c, b);
-            FastVecSub(b, b, a);
-            FastVecAdd(c, c, a);
-            part_explode_object_into_pieces_pal(obj, b, g_debris_param_b, g_debris_param_c,
+            FastVecScale(vec_b, hit->push, math_random_float_range(6.0f, 8.0f));
+            qcopy(vec_c, vec_b);
+            FastVecSub(vec_b, vec_b, vec_a);
+            FastVecAdd(vec_c, vec_c, vec_a);
+            part_explode_object_into_pieces_pal(obj, vec_b, g_debris_param_b, g_debris_param_c,
                              65535, -1, g_debris_piece_color, 9, state, 255, 0);
             moby_set_state(obj, 2, -1);
         }
@@ -110,15 +110,15 @@ void breakable_l06_debris_update_pal(Moby *obj)
         part_explode_object_into_pieces_pal(obj, g_debris_param_a, g_debris_param_b, g_debris_param_c,
                          65535, 0, g_debris_piece_color, 7, 62, 255, 0);
         part_spawn_scaled_bolts_pal(obj, 1, pos[2] * PER_SEC(20));
-        moby_compute_local_point(obj, a, pos[0], pos[1], pos[2]);
-        SpawnExplosionEffects_pal(obj, &g_zero_vector_l06, a, 0, 0, 8, 3, 3, 0, 0, 9, 0.35f,
+        moby_compute_local_point(obj, vec_a, pos[0], pos[1], pos[2]);
+        SpawnExplosionEffects_pal(obj, &g_zero_vector_l06, vec_a, 0, 0, 8, 3, 3, 0, 0, 9, 0.35f,
                       -1, 0, 0, 0, -1, 0, 0x810001);
         for (i = 0; i < 4; i++) {
-            b[0] = (i / 2 * 2 - 1) * PAL_SPEED(PER_SEC(1));
-            b[1] = (i % 2 * 2 - 1) * PAL_SPEED(PER_SEC(1));
-            b[2] = PAL_SPEED(PER_SEC(7));
-            matrix_mul_vec3(b, b, obj->rot_rows);
-            part_spawn_glow_fade_effects_pal(obj, a, 3, 0, 1, b, 5, 0x7FFF8080, 0.45f, 0.6f, 0);
+            vec_b[0] = (i / 2 * 2 - 1) * PAL_SPEED(PER_SEC(1));
+            vec_b[1] = (i % 2 * 2 - 1) * PAL_SPEED(PER_SEC(1));
+            vec_b[2] = PAL_SPEED(PER_SEC(7));
+            matrix_mul_vec3(vec_b, vec_b, obj->rot_rows);
+            part_spawn_glow_fade_effects_pal(obj, vec_a, 3, 0, 1, vec_b, 5, 0x7FFF8080, 0.45f, 0.6f, 0);
         }
         DeleteMoby(obj);
         break;

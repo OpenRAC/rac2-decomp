@@ -44,51 +44,51 @@ extern void tether_draw_ribbon(float, void *, float, int, float, int, int);
    f12-f14). Each pass tests its count before computing the next side: combine folds the known
    i = 0 into that test, which leaves i without a constant note, so global allocation sees its
    real live length and gives it $s1 ahead of the hoisted actor + 0x10. */
-void DrawMirroredRibbons_pal(Moby *moby) {
-    DrawMirroredRibbonsVars *state = moby->pvars;
-    Moby *target = &g_moby_pool_start_l02[*(int *)state];
+void DrawMirroredRibbons_pal(Moby *actor) {
+    DrawMirroredRibbonsVars *state = actor->pvars;
+    Moby *record = &g_moby_pool_start_l02[*(int *)state];
     float inverse[16];
     int color0, color1;
     int side, next_side, last_side;
-    state->unk_4C = target;
-    matrix_mul_vec3(state->unk_20, &g_tether_local_offset, moby->rot_rows);
-    FastVecAdd(state->unk_20, state->unk_20, moby->position);
-    qcopy(state->unk_30, target->position);
+    state->unk_4C = record;
+    matrix_mul_vec3(state->unk_20, &g_tether_local_offset, actor->rot_rows);
+    FastVecAdd(state->unk_20, state->unk_20, actor->position);
+    qcopy(state->unk_30, record->position);
     g_tether_ribbon_uv_scroll -= g_tether_ribbon_scroll_speed * 1.2f;
     if (g_tether_ribbon_uv_scroll <= -8.0f) g_tether_ribbon_uv_scroll += 8.0f;
     color0 = (g_tether_ribbon_alpha_core << 24) | g_tether_ribbon_halo_color;
     color1 = (g_tether_ribbon_alpha_halo << 24) | g_tether_ribbon_color_rgb;
-    tether_reset_strands_pal(moby);
-    tether_animate_strands_pal(moby);
+    tether_reset_strands_pal(actor);
+    tether_animate_strands_pal(actor);
     tether_draw_ribbon(g_tether_ribbon_width_scale, g_tether_strand_points, g_tether_ribbon_param_a, color0, g_tether_ribbon_end_param_a, color1, state->unk_50);
     tether_draw_ribbon(g_tether_ribbon_width_scale_b, g_tether_strand_points + 0x140, g_tether_ribbon_param_b, color0, g_tether_ribbon_end_param_b, color1, state->unk_50);
-    matrix_from_basis_rows(inverse, moby->rot_rows);
+    matrix_from_basis_rows(inverse, actor->rot_rows);
     for (side = 0; side < 2; side = next_side) {
         int i = 0;
-        int has_points = i < state->unk_50;
+        int more = i < state->unk_50;
         next_side = side + 1;
-        if (has_points) do {
+        if (more) do {
             char *point = g_tether_strand_points + side * 0x140 + i*16;
-            FastVecSub(point, point, moby->position);
+            FastVecSub(point, point, actor->position);
             matrix_mul_vec3(point, point, inverse);
             *(float *)(point + 4) = -*(float *)(point + 4);
-            matrix_mul_vec3(point, point, moby->rot_rows);
-            FastVecAdd(point, point, moby->position);
+            matrix_mul_vec3(point, point, actor->rot_rows);
+            FastVecAdd(point, point, actor->position);
         } while (++i < state->unk_50);
     }
     tether_draw_ribbon(g_tether_ribbon_width_scale, g_tether_strand_points, g_tether_ribbon_param_a, color0, g_tether_ribbon_end_param_a, color1, state->unk_50);
     tether_draw_ribbon(g_tether_ribbon_width_scale_b, g_tether_strand_points + 0x140, g_tether_ribbon_param_b, color0, g_tether_ribbon_end_param_b, color1, state->unk_50);
     for (side = 0; side < 2; side = last_side) {
         int i = 0;
-        int has_points = i < state->unk_50;
+        int more = i < state->unk_50;
         last_side = side + 1;
-        if (has_points) do {
+        if (more) do {
             char *point = g_tether_strand_points + side * 0x140 + i*16;
-            FastVecSub(point, point, moby->position);
+            FastVecSub(point, point, actor->position);
             matrix_mul_vec3(point, point, inverse);
             *(float *)(point + 4) = -*(float *)(point + 4);
-            matrix_mul_vec3(point, point, moby->rot_rows);
-            FastVecAdd(point, point, moby->position);
+            matrix_mul_vec3(point, point, actor->rot_rows);
+            FastVecAdd(point, point, actor->position);
         } while (++i < state->unk_50);
     }
 }

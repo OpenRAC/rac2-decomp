@@ -41,6 +41,7 @@ extern void moby_wobble(struct Moby *moby_words, void *tilt_phase, struct Moby *
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/hero.h"
 
 /* The initializer writes through +0x20; consumers also transport +0x24.
  * Its unknown final word remains opaque, with no invented initialization. */
@@ -53,7 +54,7 @@ typedef struct {
     s32 enabled;
     f32 opaque;
 } RideQuery;
-typedef struct { u8 b[0x400]; } Block400;
+typedef struct { u8 b[0x400]; } RideableMobyBlock;
 typedef struct { u8 pad[0xA]; u16 index; u8 tail[4]; } Row16;
 
 typedef struct {
@@ -123,16 +124,14 @@ typedef struct {
 extern void gfx_start_color_fade_pal(void *, void *);
 extern void gfx_update_color_fade_pal(void *, void *);
 extern f32 moby_bounds_distance(void *, void *);
-extern s32 hero_l08_set_move_state_pal(s32, s32);
+extern s32 hero_set_move_state_l08_pal(s32, s32);
 extern void set_hero_animation_pal(int, int, f32);
 extern void moby_mark_nearby_creatures_active(char *);
-extern void hero_read_aim_input_values(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *);
 extern void make_hit_descriptor(f32, void *, void *, s32, void *);
 extern void part_emit_disk_particles_pal(void *, void *, s32, f32, f32, f32, f32, f32, f32);
 extern s32 coll_process_hit(f32, void *, s32, void *, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void *part_spawn_attached_effect(void *, void *);
-extern void UpdateAttachedChildObjects(void *);
 
 extern s32 g_current_map_index MACRO_ADDR;
 extern s32 g_current_game_mode_l08 __attribute__((sda));
@@ -210,12 +209,12 @@ extern s32 g_hover_emit_c_count __attribute__((sda));
 extern f32 g_hover_emit_c_color_b __attribute__((sda));
 extern f32 g_hover_emit_c_color_a __attribute__((sda));
 extern s32 g_hover_byte_param __attribute__((sda));
-extern f32 g_hud_l08_bar_threshold MACRO_ADDR;
+extern f32 g_hud_bar_threshold_l08 MACRO_ADDR;
 extern u8 *g_effect_texture_data_l08 MACRO_ADDR;
 extern CameraSystem g_camera_l08;
 extern u8 g_row_index_table[];
 extern CollisionHit g_collision_hit_l08;
-extern Block400 g_hud_gauge_values;
+extern RideableMobyBlock g_hud_gauge_values;
 extern void hud_draw_health_gauge(void);
 
 /* Updates the rideable hover vehicle: lets the hero board it, steers and moves it while ridden, handles hits and explosions (PAL: 50 Hz timings). */
@@ -283,7 +282,7 @@ void rideable_moby_update_pal(RideMoby *moby)
         vars->xA8 = 0xFF;
         vars->xA4 = 0;
         if (done == 0) {
-            g_hud_gauge_values = *(Block400 *)src;
+            g_hud_gauge_values = *(RideableMobyBlock *)src;
         }
         g_hover_init_done = 1;
         vars->x30 = moby->pos.q;
@@ -339,7 +338,7 @@ void rideable_moby_update_pal(RideMoby *moby)
             }
         }
         if (fire != 0) {
-            hero_l08_set_move_state_pal(HERO_STATE_RIDE, 0);
+            hero_set_move_state_l08_pal(HERO_STATE_RIDE, 0);
             set_hero_animation_pal(g_hover_anim_next, 0, 15.0f);
             *(VecQuad *)g_hero.motion.rot = moby->rot.q;
             *(VecQuad *)&g_hero.motion = moby->pos.q;
@@ -559,7 +558,7 @@ void rideable_moby_update_pal(RideMoby *moby)
         }
         if (moby->x20 == 3) {
             if (vars->x78 < 0.98f && (g_pad_state.held & PAD_L1)) {
-                if (vars->x68 < g_hud_l08_bar_threshold) {
+                if (vars->x68 < g_hud_bar_threshold_l08) {
                     part_emit_disk_particles_pal(moby, g_collision_hit_l08.point.i, g_hover_emit_b_count, g_hover_emit_b_param_x, g_hover_emit_b_param_y,
                         g_hover_emit_b_color_rg, g_hover_emit_b_color_rg, g_hover_emit_b_color_b, g_hover_emit_b_color_a);
                     if (math_random_int_below(9) == 0) {
@@ -594,7 +593,7 @@ void rideable_moby_update_pal(RideMoby *moby)
     case 4:
         moby->x98 = *(s32 *)(moby->x24 + 0x10);
         g_hero.moby->ray_collision = 0;
-        hero_l08_set_move_state_pal(HERO_STATE_IDLE, 1);
+        hero_set_move_state_l08_pal(HERO_STATE_IDLE, 1);
         g_hero.ship_class = -1;
         g_hero.motion.platform_delta[2] = 0.20000002f;
         g_hero.ship_moby = 0;
@@ -610,7 +609,7 @@ void rideable_moby_update_pal(RideMoby *moby)
     case 5:
         moby->x98 = *(s32 *)(moby->x24 + 0x10);
         g_hero.moby->ray_collision = 0;
-        hero_l08_set_move_state_pal(HERO_STATE_IDLE, 1);
+        hero_set_move_state_l08_pal(HERO_STATE_IDLE, 1);
         moby_transform_joint_to_world(moby, 0, dir);
         SpawnExplosionEffects_pal(moby, vars, dir, 0.0f, 0.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
         moby->pos.q = vars->x30;
@@ -647,7 +646,7 @@ void rideable_moby_update_pal(RideMoby *moby)
         if (g_current_map_index == LEVEL_TABORA) {
             switch (vars->x8A) {
             case 0:
-                if (vars->x68 < g_hud_l08_bar_threshold) {
+                if (vars->x68 < g_hud_bar_threshold_l08) {
                     vars->x8A = 1;
                     vars->x88 = 0;
                 }
@@ -658,7 +657,7 @@ void rideable_moby_update_pal(RideMoby *moby)
                 if (PAL_FRAMES(limit) < vars->x88) {
                     vars->x88 = PAL_FRAMES(g_hover_frame_limit);
                 }
-                if (vars->x68 > g_hud_l08_bar_threshold) {
+                if (vars->x68 > g_hud_bar_threshold_l08) {
                     vars->x8A = 3;
                 } else if (vars->x88 >= PAL_FRAMES(g_hover_frame_limit)) {
                     vars->x8A = 2;
@@ -666,13 +665,13 @@ void rideable_moby_update_pal(RideMoby *moby)
                 break;
             }
             case 2:
-                if (vars->x68 > g_hud_l08_bar_threshold) {
+                if (vars->x68 > g_hud_bar_threshold_l08) {
                     vars->x8A = 3;
                 }
                 break;
             case 3:
                 FastDecTimer(&vars->x88);
-                if (vars->x68 < g_hud_l08_bar_threshold) {
+                if (vars->x68 < g_hud_bar_threshold_l08) {
                     vars->x8A = 1;
                 } else if (vars->x88 == 0) {
                     vars->x8A = 0;

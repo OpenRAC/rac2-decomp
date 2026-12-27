@@ -1,20 +1,19 @@
 #include "common.h"
+#include "structs/space_ship_ammo.h"
 #include "structs/moby.h"
 #include "pvars/space_ship.h"
-
-/* The private data of the object, as far as this file uses it. */
 
 extern s32 g_pickup_spawn_budget __attribute__((sda));
 extern s32 g_pickup_counts[3] __attribute__((sda));
 extern s32 g_pickup_slot_table[3][60];
 extern s32 g_pickup_entry_table[4];
-extern s32 *g_space_ship_pickup_slots __attribute__((sda));
+extern SpaceShipAmmo *g_space_ship_ammo __attribute__((sda));
 
 /* Clears the counts and rows of spawned pickups and sets the starting limits from the ship. */
 void pickup_reset_tables(Moby *moby) {
     SpaceShipVars *pvars = moby->pvars;
     s32 i, j;
-    s32 *ship_entries;
+    SpaceShipAmmo *ship_ammo;
     s32 start_entry_2, start_entry_3;
 
     g_pickup_spawn_budget = 0;
@@ -26,15 +25,15 @@ void pickup_reset_tables(Moby *moby) {
         for (j = 0x31; j >= 0; j--)
             slots[j] = 0;
     }
-    ship_entries = g_space_ship_pickup_slots;
+    ship_ammo = g_space_ship_ammo;
     start_entry_3 = pvars->second_ammo_max;
     g_pickup_entry_table[3] = start_entry_3;
-    ship_entries[3] = start_entry_3;
+    ship_ammo->second_ammo = start_entry_3;
     start_entry_2 = pvars->ammo_max;
     g_pickup_entry_table[2] = start_entry_2;
-    ship_entries[2] = start_entry_2;
+    ship_ammo->ammo = start_entry_2;
     g_pickup_entry_table[0] = 0;
-    ship_entries[0] = 0;
+    ship_ammo->boost_frames = 0;
     g_pickup_entry_table[1] = 0;
-    ship_entries[1] = 0;
+    ship_ammo->second_boost_frames = 0;
 }

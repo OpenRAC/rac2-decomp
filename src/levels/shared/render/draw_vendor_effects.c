@@ -39,7 +39,7 @@ extern int g_quad_vertex_index_b[][4] __attribute__((sda));
 extern int g_quad_vertex_index_c[][4] __attribute__((sda));
 extern int g_quad_vertex_index_d[][4] __attribute__((sda));
 extern float g_beam_corner_vertices[][4];
-extern float g_beam_l01_uv_table[][2];
+extern float g_beam_uv_table_l01[][2];
 extern int g_beam_color_table[];
 
 
@@ -131,14 +131,14 @@ void DrawVendorEffects(Moby *moby)
                 o += 36;
             beam_quad.col[3] = *(int *)((char *)g_beam_color_table + o);
         }
-        beam_quad.uv[0][0] = g_beam_l01_uv_table[vertex0][0];
-        beam_quad.uv[0][1] = g_beam_l01_uv_table[vertex0][1] + scroll;
-        beam_quad.uv[1][0] = g_beam_l01_uv_table[vertex1][0];
-        beam_quad.uv[1][1] = g_beam_l01_uv_table[vertex1][1] + scroll;
-        beam_quad.uv[2][0] = g_beam_l01_uv_table[vertex2][0];
-        beam_quad.uv[2][1] = g_beam_l01_uv_table[vertex2][1] + scroll;
-        beam_quad.uv[3][0] = g_beam_l01_uv_table[vertex3][0];
-        beam_quad.uv[3][1] = g_beam_l01_uv_table[vertex3][1] + scroll;
+        beam_quad.uv[0][0] = g_beam_uv_table_l01[vertex0][0];
+        beam_quad.uv[0][1] = g_beam_uv_table_l01[vertex0][1] + scroll;
+        beam_quad.uv[1][0] = g_beam_uv_table_l01[vertex1][0];
+        beam_quad.uv[1][1] = g_beam_uv_table_l01[vertex1][1] + scroll;
+        beam_quad.uv[2][0] = g_beam_uv_table_l01[vertex2][0];
+        beam_quad.uv[2][1] = g_beam_uv_table_l01[vertex2][1] + scroll;
+        beam_quad.uv[3][0] = g_beam_uv_table_l01[vertex3][0];
+        beam_quad.uv[3][1] = g_beam_uv_table_l01[vertex3][1] + scroll;
         draw_world_quad(&beam_quad, 0, 1);
     }
 

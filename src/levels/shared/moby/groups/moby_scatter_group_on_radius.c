@@ -7,8 +7,8 @@
 extern unsigned short *g_moby_group_lists_l05[];
 extern Moby *g_moby_pool_start_l05;
 extern Cuboid *g_spheres_l05;
-extern char *ref_L05_0037CEE0_0 __attribute__((sda));
-extern char *ref_L05_0037CEE0_1 __attribute__((sda));
+extern char *g_moby_pool_start __attribute__((sda));
+extern char *g_spheres __attribute__((sda));
 struct CountListCE {
     char pad[0x90];
     int count;
@@ -39,7 +39,7 @@ void moby_scatter_group_on_radius(Moby *moby, void *center, float radius)
         for (i = 0; i < g_level_challenge_state_l05.mode; i++) {
             if (coll_is_point_inside_unit_sphere(g_moby_pool_start_l05[member_index].position, g_level_challenge_state_l05.settings[i])) {
                 cuboid = &g_spheres_l05[g_level_challenge_state_l05.settings[i]];
-                FastVecSub(local_offset, ref_L05_0037CEE0_0 + member_index * 256 + 0x10, cuboid->position);
+                FastVecSub(local_offset, g_moby_pool_start + member_index * 256 + 0x10, cuboid->position);
                 local_offset[3] = 0;
                 matrix_mul_vec3(pushed_offset, local_offset, cuboid->inverse);
                 vec_scale_to_length(pushed_offset, pushed_offset, 1.05f);
@@ -47,7 +47,7 @@ void moby_scatter_group_on_radius(Moby *moby, void *center, float radius)
                 FastVecAdd(g_moby_pool_start_l05[member_index].position, pushed_offset, cuboid->position);
                 for (j = 0; j < g_level_challenge_state_l05.mode; j++)
                     if (coll_is_point_inside_unit_sphere(g_moby_pool_start_l05[member_index].position, g_level_challenge_state_l05.settings[j]))
-                        qcopy(moby->position, ref_L05_0037CEE0_1 + g_level_challenge_state_l05.settings[j] * 128 + 0x30);
+                        qcopy(moby->position, g_spheres + g_level_challenge_state_l05.settings[j] * 128 + 0x30);
             }
         }
         entry_value = *(short *)entry;

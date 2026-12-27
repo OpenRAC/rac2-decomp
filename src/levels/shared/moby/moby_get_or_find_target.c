@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
 
 extern Vec3f g_target_point __attribute__((aligned(1)));
 extern TargetInfo *moby_get_target_info(u8 *);

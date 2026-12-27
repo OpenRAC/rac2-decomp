@@ -12,12 +12,11 @@ int resident_list_menu_update(int value) {
     return 0;
 }
 
-extern void menu_draw_if_active(void *);
 
 /* Draws a menu panel, if the menu system exists. */
 void resident_menu_draw_if_active(void) {
     if (g_ui != 0)
-        menu_draw_if_active(&g_ui->list_menu);
+        list_menu_draw(&g_ui->list_menu);
 }
 
 
@@ -28,7 +27,6 @@ int resident_list_menu_set_selection(int value) {
     return 0;
 }
 
-extern void small_list_menu_draw_rows(void *);
 
 /* Draws a menu panel, if the menu system exists. */
 void resident_small_list_menu_draw_rows(void) {

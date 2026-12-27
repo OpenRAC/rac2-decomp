@@ -9,10 +9,16 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "globals/hud_state_data.h"
-/* DrawWupashCombatHud_us2, the USA v2.00 copy of DrawWupashCombatHud: the same C, where rename level_set_counter_plus_one becomes level_store_value_plus_one_us2; rename module_l00_call_handler_2 becomes hud_draw_scaled_us2. */
+#include "structs/moby.h"
+
+typedef struct { u8 r, g, b, a; } Rgba;
+
+typedef struct { char pad[0x10]; int count1, count2; char pad2[0x10]; int health; } HudState;
+
+/* DrawWupashCombatHud_us2, the USA v2.00 copy of DrawWupashCombatHud: the same C, where rename level_set_counter_plus_one becomes level_store_value_plus_one_us2; rename ui_draw_help_box_l00 becomes hud_draw_scaled_us2. */
 
 extern HudStateData g_level_challenge_state_l25 __attribute__((nosda));
-extern char g_str_hud_message_format[] __attribute__((nosda)), g_str_l25_hud_ammo_format[] __attribute__((nosda));
+extern char g_str_hud_message_format[] __attribute__((nosda)), g_str_hud_ammo_format_l25[] __attribute__((nosda));
 extern char *g_mission_moby __attribute__((sda));
 extern char *g_hud_icon_a __attribute__((sda)), *g_hud_icon_b __attribute__((sda));
 extern char *g_hud_icon_c __attribute__((sda));
@@ -28,7 +34,6 @@ extern int g_hud_mode_l25 MACRO_ADDR;
 extern float g_hud_marker_x_l25 MACRO_ADDR, g_hud_marker_y_l25 MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR;
 extern ShipItem g_ship_items_l25[] __attribute__((nosda));
-typedef struct { u8 r, g, b, a; } Rgba;
 extern void hud_draw_fading_icon_pairs(int,int,int,int);
 extern int sprintf(char *,char *,...);
 extern void level_store_value_plus_one_us2(int);
@@ -38,7 +43,6 @@ extern void hud_draw_scaled_us2(void);
    icon panels and the last three sprites. A unit of its own: its .rodata holds the panel colours.
    gfx_draw_scaled_object (src/game/gameplay/data_relocate_header_and_pack_rows.c) is declared object, x, y, colour: each register bank keeps
    the definition's order. */
-typedef struct { char pad[0x10]; int count1, count2; char pad2[0x10]; int health; } HudState;
 
 /* A label's y coordinate (a text line or a sprite) scaled for the display and rounded to a whole
    pixel. Its display-mode and handle tests do not change the result: flow deletes them after
@@ -74,25 +78,25 @@ static __inline__ int hud_coord(int mode, float value, float half, float offset,
 int DrawWupashCombatHud_us2(void)
 {
     char text[128];
-    int colors[2], colors2[2];
-    char *state=*(char **)(g_mission_moby+0x68);
+    int health_colors[2], ammo_colors[2];
+    char *state=((Moby *)g_mission_moby)->pvars;
     ShipItem *row;
-    float x,y,a,fill;
+    float icon_x,icon_y,fill_ratio,fill;
     int selection=1, color, result;
     char *message;
-    float edge, ammo_count, ammo_start, ammo_width;
+    float edge, ammoCount, ammoStart, ammoWidth;
     HudStateData *hud=&g_level_challenge_state_l25;
     char *fmt;
-    int text_x_left, text_x_right;
+    int textX, textX2;
     hud_draw_fading_icon_pairs(0,selection,selection,selection);
     message=GetLocalizedString(0x3067);
     sprintf(text,fmt=g_str_hud_message_format,message,hud->paused);
-    text_x_left=g_hud_text_x_left-60;
-    text_draw_medium(text_x_left,label_y((void *)text_x_left,g_hud_text_y_left-8,g_hud_scale_l25,0.5f,1),0x80808080,text,128);
+    textX=g_hud_text_x_left-60;
+    text_draw_medium(textX,label_y((void *)textX,g_hud_text_y_left-8,g_hud_scale_l25,0.5f,1),0x80808080,text,128);
     message=GetLocalizedString(0x3068);
     sprintf(text,fmt,message,hud->completed+1);
-    text_x_right=g_hud_text_x_right-60;
-    text_draw_medium(text_x_right,label_y((void *)text_x_right,g_hud_text_y_right-8,g_hud_scale_l25,0.5f,1),0x80808080,text,128);
+    textX2=g_hud_text_x_right-60;
+    text_draw_medium(textX2,label_y((void *)textX2,g_hud_text_y_right-8,g_hud_scale_l25,0.5f,1),0x80808080,text,128);
     if (g_ui_l25) {
         g_hud_icon_a=image_table_find((char *)g_ui_l25->images,128);
         g_hud_icon_b=image_table_find((char *)g_ui_l25->images,129);
@@ -100,38 +104,38 @@ int DrawWupashCombatHud_us2(void)
         g_hud_fill_icon_a=image_table_find((char *)g_ui_l25->images,131);
         g_hud_fill_icon_b=image_table_find((char *)g_ui_l25->images,132);
         g_hud_fill_icon_c=image_table_find((char *)g_ui_l25->images,133);
-        x=IntToFloat(g_screen_width)*0.5f;
-        y=(float)hud_coord(g_hud_mode_l25,200.0f,0.5f,4.0f,selection);
-        gfx_draw_scaled_object(g_hud_icon_a,x,y,0x60442d00,1.0f,0.0f);
-        gfx_draw_scaled_object(g_hud_icon_b,x,y,0x55f0c070,1.0f,0.0f);
+        icon_x=IntToFloat(g_screen_width)*0.5f;
+        icon_y=(float)hud_coord(g_hud_mode_l25,200.0f,0.5f,4.0f,selection);
+        gfx_draw_scaled_object(g_hud_icon_a,icon_x,icon_y,0x60442d00,1.0f,0.0f);
+        gfx_draw_scaled_object(g_hud_icon_b,icon_x,icon_y,0x55f0c070,1.0f,0.0f);
         selection=ship_item_get_owned_level(SHIP_ITEM_SHIELD);
-        a=IntToFloat(g_ship_items_l25[selection].ammo);
-        a/=IntToFloat(g_ship_items_l25[selection].start_ammo);
+        fill_ratio=IntToFloat(g_ship_items_l25[selection].ammo);
+        fill_ratio/=IntToFloat(g_ship_items_l25[selection].start_ammo);
         switch(selection) {
         case 6:
-            if(a>0.0f) gfx_draw_scaled_object(g_hud_fill_icon_a,x,y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,a),1.0f,0.0f);
+            if(fill_ratio>0.0f) gfx_draw_scaled_object(g_hud_fill_icon_a,icon_x,icon_y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,fill_ratio),1.0f,0.0f);
             break;
         case 12:
-            if(a>0.5f) {
-                a-=0.5f;
-                gfx_draw_scaled_object(g_hud_fill_icon_b,x,y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,a+a),1.0f,0.0f);
-                gfx_draw_scaled_object(g_hud_fill_icon_a,x,y,0x8000ff00,1.0f,0.0f);
-            } else if(a>0.0f) {
-                gfx_draw_scaled_object(g_hud_fill_icon_a,x,y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,a+a),1.0f,0.0f);
+            if(fill_ratio>0.5f) {
+                fill_ratio-=0.5f;
+                gfx_draw_scaled_object(g_hud_fill_icon_b,icon_x,icon_y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,fill_ratio+fill_ratio),1.0f,0.0f);
+                gfx_draw_scaled_object(g_hud_fill_icon_a,icon_x,icon_y,0x8000ff00,1.0f,0.0f);
+            } else if(fill_ratio>0.0f) {
+                gfx_draw_scaled_object(g_hud_fill_icon_a,icon_x,icon_y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,fill_ratio+fill_ratio),1.0f,0.0f);
             }
             break;
         case 14:
-            if(a>PER_SEC(40)) {
-                a-=PER_SEC(40);
-                gfx_draw_scaled_object(g_hud_fill_icon_c,x,y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,a*3.0f),1.0f,0.0f);
-                gfx_draw_scaled_object(g_hud_fill_icon_b,x,y,0x8000ff00,1.0f,0.0f);
-                gfx_draw_scaled_object(g_hud_fill_icon_a,x,y,0x8000ff00,1.0f,0.0f);
-            } else if(a>PER_SEC(20)) {
-                a-=PER_SEC(20);
-                gfx_draw_scaled_object(g_hud_fill_icon_b,x,y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,a*3.0f),1.0f,0.0f);
-                gfx_draw_scaled_object(g_hud_fill_icon_a,x,y,0x8000ff00,1.0f,0.0f);
-            } else if(a>0.0f) {
-                gfx_draw_scaled_object(g_hud_fill_icon_a,x,y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,a*3.0f),1.0f,0.0f);
+            if(fill_ratio>PER_SEC(40)) {
+                fill_ratio-=PER_SEC(40);
+                gfx_draw_scaled_object(g_hud_fill_icon_c,icon_x,icon_y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,fill_ratio*3.0f),1.0f,0.0f);
+                gfx_draw_scaled_object(g_hud_fill_icon_b,icon_x,icon_y,0x8000ff00,1.0f,0.0f);
+                gfx_draw_scaled_object(g_hud_fill_icon_a,icon_x,icon_y,0x8000ff00,1.0f,0.0f);
+            } else if(fill_ratio>PER_SEC(20)) {
+                fill_ratio-=PER_SEC(20);
+                gfx_draw_scaled_object(g_hud_fill_icon_b,icon_x,icon_y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,fill_ratio*3.0f),1.0f,0.0f);
+                gfx_draw_scaled_object(g_hud_fill_icon_a,icon_x,icon_y,0x8000ff00,1.0f,0.0f);
+            } else if(fill_ratio>0.0f) {
+                gfx_draw_scaled_object(g_hud_fill_icon_a,icon_x,icon_y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,fill_ratio*3.0f),1.0f,0.0f);
             }
             break;
         }
@@ -141,21 +145,21 @@ int DrawWupashCombatHud_us2(void)
         } else if(fast_dec_word_timer(state+0x24)) {
             *(int *)((u8 *)state + 0x24)=5; *(int *)((u8 *)state + 0x28)^=1;
         }
-        colors[1]=FastTweenColor(0x800000ff,0x8000ff00,fill);
-        colors[0]=0x800000ff;
+        health_colors[1]=FastTweenColor(0x800000ff,0x8000ff00,fill);
+        health_colors[0]=0x800000ff;
         edge=fill*200.0f+156.0f;
-        if(*(int *)((u8 *)state + 0x28)) gfx_draw_screen_rectangle(156,14,(int)edge,27,1,colors);
+        if(*(int *)((u8 *)state + 0x28)) gfx_draw_screen_rectangle(156,14,(int)edge,27,1,health_colors);
         selection=ship_item_get_owned_level(SHIP_ITEM_BOOST);
-        ammo_count=IntToFloat(g_ship_items_l25[selection].ammo);
-        fill=ammo_count/IntToFloat(g_ship_items_l25[selection].max_ammo);
+        ammoCount=IntToFloat(g_ship_items_l25[selection].ammo);
+        fill=ammoCount/IntToFloat(g_ship_items_l25[selection].max_ammo);
         color=FastTweenColor(0x800000ff,0x8000ff00,fill);
-        ammo_start=IntToFloat(450);
-        ammo_width=IntToFloat(386);
-        ammo_width-=IntToFloat(450);
-        colors2[0]=0x800000ff; colors2[1]=color;
-        ammo_width*=fill;
-        edge=ammo_start+ammo_width;
-        if(fill>0.0f) gfx_draw_screen_rectangle(450,8,(int)edge,19,1,colors2);
+        ammoStart=IntToFloat(450);
+        ammoWidth=IntToFloat(386);
+        ammoWidth-=IntToFloat(450);
+        ammo_colors[0]=0x800000ff; ammo_colors[1]=color;
+        ammoWidth*=fill;
+        edge=ammoStart+ammoWidth;
+        if(fill>0.0f) gfx_draw_screen_rectangle(450,8,(int)edge,19,1,ammo_colors);
         {
         Rgba rect[4]={{0x70,0xc0,0xf0,0x55},{0x70,0xc0,0xf0,0x55},{0x70,0xc0,0xf0,0x55},{0x70,0xc0,0xf0,0x55}};
         Rgba rect1[4]={{0x00,0x2d,0x44,0x60},{0x00,0x2d,0x44,0x60},{0x00,0x2d,0x44,0x60},{0x00,0x2d,0x44,0x60}};
@@ -168,7 +172,7 @@ int DrawWupashCombatHud_us2(void)
         row=&g_ship_items_l25[ship_item_get_owned_level(SHIP_ITEM_BOOST)];
         hud_draw_sprite_gradient(GetIconFrame(0xea97,row->icon),462,9,30,30,rect2);
         }
-        sprintf(text,g_str_l25_hud_ammo_format,g_ship_items_l25[ship_item_get_owned_level(g_hud_selected_weapon)].ammo,g_ship_items_l25[ship_item_get_owned_level(g_hud_selected_weapon)].max_ammo);
+        sprintf(text,g_str_hud_ammo_format_l25,g_ship_items_l25[ship_item_get_owned_level(g_hud_selected_weapon)].ammo,g_ship_items_l25[ship_item_get_owned_level(g_hud_selected_weapon)].max_ammo);
         text_draw_small(67,5,0x80808080,text,128);
         level_store_value_plus_one_us2(2);
         result=level_lookup_step_table();
@@ -177,25 +181,25 @@ int DrawWupashCombatHud_us2(void)
             g_hud_selected_weapon=result;
             g_ship_items_l25[ship_item_get_owned_level(result)].is_active=1;
         }
-        gfx_draw_scaled_object(g_hud_icon_c,x,y,0x80f0f0f0,1.0f,0.0f);
+        gfx_draw_scaled_object(g_hud_icon_c,icon_x,icon_y,0x80f0f0f0,1.0f,0.0f);
     }
     hud_draw_scaled_us2();
     {
-    char *tex0, *tex2;
-    int iy;
-    float px;
-    tex0=image_table_find((char *)g_ui_l25->images,186);
+    char *dark_sprite, *light_sprite;
+    int sprite_y;
+    float sprite_x;
+    dark_sprite=image_table_find((char *)g_ui_l25->images,186);
     state=image_table_find((char *)g_ui_l25->images,187);   /* the second texture reuses state */
-    tex2=image_table_find((char *)g_ui_l25->images,188);
-    px=g_hud_marker_x_l25+4.0f;
-    iy=label_y(tex0,g_hud_marker_y_l25+4.0f,g_hud_scale_l25,0.5f,1);
-    gfx_draw_scaled_object(tex0,px,(float)iy,0x60442d00,0.8f,0.0f);
-    px=g_hud_marker_x_l25+4.0f;
-    iy=label_y(state,g_hud_marker_y_l25+4.0f,g_hud_scale_l25,0.5f,1);
-    gfx_draw_scaled_object(state,px,(float)iy,0x60241700,0.8f,0.0f);
-    px=g_hud_marker_x_l25+4.0f;
-    iy=label_y(tex2,g_hud_marker_y_l25+4.0f,g_hud_scale_l25,0.5f,1);
-    gfx_draw_scaled_object(tex2,px,(float)iy,0x55f0c070,0.8f,0.0f);
+    light_sprite=image_table_find((char *)g_ui_l25->images,188);
+    sprite_x=g_hud_marker_x_l25+4.0f;
+    sprite_y=label_y(dark_sprite,g_hud_marker_y_l25+4.0f,g_hud_scale_l25,0.5f,1);
+    gfx_draw_scaled_object(dark_sprite,sprite_x,(float)sprite_y,0x60442d00,0.8f,0.0f);
+    sprite_x=g_hud_marker_x_l25+4.0f;
+    sprite_y=label_y(state,g_hud_marker_y_l25+4.0f,g_hud_scale_l25,0.5f,1);
+    gfx_draw_scaled_object(state,sprite_x,(float)sprite_y,0x60241700,0.8f,0.0f);
+    sprite_x=g_hud_marker_x_l25+4.0f;
+    sprite_y=label_y(light_sprite,g_hud_marker_y_l25+4.0f,g_hud_scale_l25,0.5f,1);
+    gfx_draw_scaled_object(light_sprite,sprite_x,(float)sprite_y,0x55f0c070,0.8f,0.0f);
     }
     hud_draw_object_markers();
     return 1;

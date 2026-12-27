@@ -6,16 +6,16 @@
 #include "enums/hero_state.h"
 #include "structs/moby.h"
 #include "enums/hero_anim.h"
-/* hero_l01_update_state_transitions (Oozla): the hero's state-transition decider, a 141-way switch on the state at
+/* hero_update_state_transitions_l01 (Oozla): the hero's state-transition decider, a 141-way switch on the state at
    0x2294 (jump table 0x002A2260; 15068 bytes, level 1 only).  One function: one prologue
    (frame 0xA0), one return.
 
-   Ported from Dobbo's hero_l09_decide_state_transition (symbols renamed by aligning the retail listings);
-   states 0x30 and 0x6D from the hero_l00_decide_state draft; no 0x23-0x25, 0x2B, 0x32-0x36, 0x72, 0x73, 0x79, 0x8A, 0x8B.  The same older head, case 0x2 and 0x16 as Siberius.
+   Ported from Dobbo's hero_decide_state_transition_l09 (symbols renamed by aligning the retail listings);
+   states 0x30 and 0x6D from the hero_decide_state_l00 draft; no 0x23-0x25, 0x2B, 0x32-0x36, 0x72, 0x73, 0x79, 0x8A, 0x8B.  The same older head, case 0x2 and 0x16 as Siberius.
    Case 0x6D adds the row offset as `rec -= -off` after `rec = table`: cse treats a pointer
    known to hold a constant address as the second operand of a PLUS and would swap it, while
    the MINUS keeps retail's `addu v0, table, offset` order.  Idioms behind the other spots:
-   hero_l19_decide_state_transition's and hero_l04_decide_state_transition's headers.
+   hero_decide_state_transition_l19's and hero_decide_state_transition_l04's headers.
 
    The unit's flags (config/cflags.txt): -G16 -Wa,-G16 for the 16-byte sda records,
    -frac2-zero-ti-por, -frac2-qcopy -frac2-qcopy-barrier for the 128-bit copies,
@@ -38,16 +38,16 @@ extern u8 g_option_toggle_b[] MACRO_ADDR;
 extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern s32 g_current_map_index;
 extern f32 g_hero_walk_speed_ranges_l01[][4] MACRO_ADDR;
-extern s32 g_hero_l01_animation_id;
+extern s32 g_hero_animation_id_l01;
 extern s32 g_hollow_world_l01;
 extern f32 g_death_height_l01;
 extern s32 g_notice_owner_l01;
 extern s32 g_level_loop_count_l01;
 extern s32 g_underwater_tint_default_l01;
-extern u8 g_hero_l01_particle_params_a[16] __attribute__((sda));
-extern u8 g_hero_l01_particle_params_b[16] __attribute__((sda));
-extern s32 g_hero_l01_animation_table[2] __attribute__((sda));
-extern HeroIdleFidget g_sound_l01_record_table[];
+extern u8 g_hero_particle_params_a_l01[16] __attribute__((sda));
+extern u8 g_hero_particle_params_b_l01[16] __attribute__((sda));
+extern s32 g_hero_animation_table_l01[2] __attribute__((sda));
+extern HeroIdleFidget g_sound_record_table_l01[];
 extern HeroEase g_hero_joint_eases_l01[];
 extern HeroAttack g_hero_state_params_l01[];
 extern WeaponRow g_weapon_table_l01[];
@@ -83,7 +83,7 @@ f32 ApproachValue(f32 *value, f32 target, f32 step);
 void vec_clamp_length(f32 *, f32);
 void snd_stop_voice(s32 a0);
 s32 hero_get_weapon_anim_id(s32 arg);
-u32 math_l00_return_argument(u32 param_1);
+u32 math_return_argument_l00(u32 param_1);
 void hero_play_footstep_effect(void);
 void hero_play_footstep_sound_dust(s32 kind, s32 side, s32 play_sound, s32 duration);
 void hero_clear_tracked_slots(void);
@@ -130,7 +130,7 @@ f32 cam_get_view_space_height(s8 *in);
 void cam_set_view_space_height(void *dst, void *src, f32 k);
 f32 EvaluateQuantizedHeight(f32 *a0, f32 *a1, s32 *out, f32 scale);
 void module_call_table_handler(s32 argument);
-void module_l00_call_handler_with_arg_4(s32 argument);
+void ui_show_meter_l00(s32 argument);
 f32 math_compute_falling_step_offset(f32 *a0, f32 *a1, s32 *a2, f32 factor);
 f32 weapon_compute_shot_launch_speed(f32 *a, f32 *b, f32 *out, f32 d, f32 e);
 void moby_set_flag_bit(u8 *entity, s32 enabled);
@@ -138,13 +138,13 @@ s32 PadPressedWithin(u32 mask, s32 arg1, s32 *out);
 void *part_spawn_object_relative_particle(s8 *object,void *position,f32 *velocity,s32 *config,s32 flag);
 s32 Spline_AdvanceByDistance(void *path, void *out, s32 *index, f32 *offset, s32 wrap, f32 step);
 s32 find_nearest_path_point(void *, void *, void *, s32 *, f32 *, s32, f32, f32, f32);
-void part_l00_spawn_spark_pairs(void *position,s32 count);
+void part_spawn_spark_pairs_l00(void *position,s32 count);
 s32 level_get_saved_value(void);
-s32 hero_l01_apply_hazard_contact(s32);
+s32 hero_apply_hazard_contact_l01(s32);
 s32 nearest_rail_point(s8 *, void **, VecQuad *, void *, void *, s32 *, void *, s32, s32);
 
 /* Decides what the player does next each frame. It looks at the current action and the buttons pressed, and switches to a new action such as jumping, swinging, falling or getting hurt. */
-void hero_l01_update_state_transitions(void) {
+void hero_update_state_transitions_l01(void) {
     f32 point_a[4] __attribute__((aligned(16)));
     f32 point_b[4] __attribute__((aligned(16)));
     f32 velocity[4] __attribute__((aligned(16)));
@@ -173,7 +173,7 @@ void hero_l01_update_state_transitions(void) {
     prev_state_at_start = g_hero.state.control_mode;
     queued_state_at_start = g_hero.state.step;
     anim_at_start = hero_moby->next_seq;
-    if (hero_l01_apply_hazard_contact(1) != 0) {
+    if (hero_apply_hazard_contact_l01(1) != 0) {
         goto end;
     }
     UpdateHeroHeldTarget();
@@ -194,7 +194,7 @@ void hero_l01_update_state_transitions(void) {
                     g_hero.item_selector_timer = 0xF;
                 }
                 hud_set_slot_contents(0x23, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw, 0, 0);
-                module_l00_call_handler_with_arg_4(0x168);
+                ui_show_meter_l00(0x168);
                 module_call_table_handler(0xB4);
             }
         }
@@ -245,13 +245,13 @@ void hero_l01_update_state_transitions(void) {
                 anim_start_blended(held_moby, 1, 0, 0xC);
             }
         }
-        anim = math_l00_return_argument(hero_moby->next_seq);
+        anim = math_return_argument_l00(hero_moby->next_seq);
         if (anim == hero_get_weapon_anim_id(0)) {
             if (hero_choose_idle_anim(&selected_item) != 0) {
                 HeroIdleFidget *idle;
                 g_hero.fidget_cooldown = 0x78;
                 g_hero.fidget_index = selected_item;
-                idle = &g_sound_l01_record_table[selected_item];
+                idle = &g_sound_record_table_l01[selected_item];
                 idle->wait_timer = idle->wait * 60.0f;
                 if (idle->is_state != 0) {
                     SetHeroMoveState(0x3C, 1);
@@ -536,7 +536,7 @@ void hero_l01_update_state_transitions(void) {
         if (g_hero.anim_changing == 0) {
             if ((g_hero.anim_frame > 34.0f) && (g_hero.stick_magnitude > 0.9f)) {
                 SetHeroMoveState(2, 0);
-                set_hero_animation(HERO_ANIM_WALK, g_hero_l01_animation_table[g_hero.state.step], 13.0f);
+                set_hero_animation(HERO_ANIM_WALK, g_hero_animation_table_l01[g_hero.state.step], 13.0f);
                 break;
             }
             if (g_hero.anim_changing == 0) {
@@ -717,10 +717,10 @@ void hero_l01_update_state_transitions(void) {
             velocity[0] = -PER_SEC(5);
             moby_transform_joint_to_world(g_hero.moby, 0x16, (s8 *)point_a);
             moby_transform_joint_to_world(g_hero.moby, 0x17, (s8 *)point_b);
-            part_spawn_object_relative_particle(g_hero.moby, point_a, velocity, (s32 *)g_hero_l01_particle_params_a, 1);
-            part_spawn_object_relative_particle(g_hero.moby, point_a, velocity, (s32 *)g_hero_l01_particle_params_b, 1);
-            part_spawn_object_relative_particle(g_hero.moby, point_b, velocity, (s32 *)g_hero_l01_particle_params_a, 1);
-            part_spawn_object_relative_particle(g_hero.moby, point_b, velocity, (s32 *)g_hero_l01_particle_params_b, 1);
+            part_spawn_object_relative_particle(g_hero.moby, point_a, velocity, (s32 *)g_hero_particle_params_a_l01, 1);
+            part_spawn_object_relative_particle(g_hero.moby, point_a, velocity, (s32 *)g_hero_particle_params_b_l01, 1);
+            part_spawn_object_relative_particle(g_hero.moby, point_b, velocity, (s32 *)g_hero_particle_params_a_l01, 1);
+            part_spawn_object_relative_particle(g_hero.moby, point_b, velocity, (s32 *)g_hero_particle_params_b_l01, 1);
         }
         break;
     }
@@ -1132,7 +1132,7 @@ void hero_l01_update_state_transitions(void) {
             SetHeroMoveState(2, 0);
             if (g_hero.state.current == HERO_STATE_RUN) {
                 g_hero.state.step = 1;
-                set_hero_animation(HERO_ANIM_RUN, g_hero_l01_animation_id, 12.0f);
+                set_hero_animation(HERO_ANIM_RUN, g_hero_animation_id_l01, 12.0f);
             }
             hero_set_level_clock_and_bytes(5, 2, 1, 0, 0.016f, 0.002f);
         } else if (g_hero.air_frames == 0) {
@@ -1271,7 +1271,7 @@ void hero_l01_update_state_transitions(void) {
                 if (near == 0) {
                     s32 start_frame = FloatToInt(g_hero.jump_land_anim_frame) + 2;
                     if (g_hero.anim_frame < g_hero.target_anim_frame - 1.5f) {
-                        set_hero_animation(math_l00_return_argument(hero_moby->next_seq), start_frame, 7.0f);
+                        set_hero_animation(math_return_argument_l00(hero_moby->next_seq), start_frame, 7.0f);
                     }
                 }
             }
@@ -1290,7 +1290,7 @@ void hero_l01_update_state_transitions(void) {
                 if (near == 0) {
                     s32 start_frame = FloatToInt(g_hero.jump_land_anim_frame) + 2;
                     if (g_hero.anim_speed > 1.8f) {
-                        set_hero_animation(math_l00_return_argument(hero_moby->next_seq), start_frame, (f32)(g_hero.past_apex_frames + 3));
+                        set_hero_animation(math_return_argument_l00(hero_moby->next_seq), start_frame, (f32)(g_hero.past_apex_frames + 3));
                     }
                 }
                 if (g_hero.anim_speed < 0.2f) {
@@ -1301,7 +1301,7 @@ void hero_l01_update_state_transitions(void) {
                 }
             }
             current_state = g_hero.state.current;
-            if ((current_state == HERO_STATE_RUN_JUMP) && ((g_hero.target_anim_frame - g_hero.anim_frame) > 6.0f) && ((math_l00_return_argument(hero_moby->seq) == 8) || (math_l00_return_argument(hero_moby->seq) == current_state)) && (hero_moby->seq == hero_moby->next_seq) && (g_hero.target_speed < g_hero_walk_speed_ranges_l01[1][1] * 0.0016666668f) && (g_hero.motion.flat_speed < PER_SEC(2.5f))) {
+            if ((current_state == HERO_STATE_RUN_JUMP) && ((g_hero.target_anim_frame - g_hero.anim_frame) > 6.0f) && ((math_return_argument_l00(hero_moby->seq) == 8) || (math_return_argument_l00(hero_moby->seq) == current_state)) && (hero_moby->seq == hero_moby->next_seq) && (g_hero.target_speed < g_hero_walk_speed_ranges_l01[1][1] * 0.0016666668f) && (g_hero.motion.flat_speed < PER_SEC(2.5f))) {
                 f32 blend_frames = 9.0f / g_hero.anim_speed;
                 s32 resume_frame;
                 if (blend_frames > 10.0f) {

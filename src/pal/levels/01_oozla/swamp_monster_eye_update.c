@@ -22,10 +22,10 @@ extern void SetDeathBits_pal(void *,int,int);
  * Separate unit for the jump table and small-data entity-base access. */
 void swamp_monster_eye_update_pal(Moby *moby)
 {
-    SwampMonsterEyeVars *vars = moby->pvars;
+    SwampMonsterEyeVars *state = moby->pvars;
     float offset[4] __attribute__((aligned(16)));
-    float pull[4] __attribute__((aligned(16)));
-    float angle;
+    float step[4] __attribute__((aligned(16)));
+    float value;
     swamp_monster_apply_damage_pal(moby);
     switch (moby->behavior) {
     case 0:
@@ -37,8 +37,8 @@ void swamp_monster_eye_update_pal(Moby *moby)
                 if (moby->next_seq != 2) anim_start_blended_pal(moby,2,0,10);
             } else if (moby->next_seq != 1) anim_start_blended_pal(moby,1,0,10);
         }
-        if (vars->has_goal) {
-            script_queue_keyed_request(vars->request_key_D0,vars->request_D8);
+        if (state->has_goal) {
+            script_queue_keyed_request(state->request_key_D0,state->request_D8);
             if (moby->next_seq!=1) anim_start_blended_pal(moby,1,0,10);
             moby_set_state(moby,0,5);
         }
@@ -61,7 +61,7 @@ void swamp_monster_eye_update_pal(Moby *moby)
         }
         break;
     case 4:
-        if (vars->has_goal>0) {
+        if (state->has_goal>0) {
             moby->anim_speed=1.0f;
             if (moby->next_seq) anim_start_blended_pal(moby,0,0,10);
             moby_set_state(moby,0,3);
@@ -74,14 +74,14 @@ void swamp_monster_eye_update_pal(Moby *moby)
             } else if (moby->next_seq != 1) anim_start_blended_pal(moby,1,0,10);
         }
         {
-            if (!vars->has_goal) qcopy(vars->goal,vars->start_position);
-            FastVecSub(offset,vars->goal,moby->position);
+            if (!state->has_goal) qcopy(state->goal,state->start_position);
+            FastVecSub(offset,state->goal,moby->position);
             clamp_vector_length(offset,offset,0.060000002f);
             FastVecAdd(moby->position,moby->position,offset);
-            angle=fast_arc_tan(vars->target_position[0]-moby->position[0],vars->target_position[1]-moby->position[1]);
-            MobySpringTurn(moby,&vars->turn_velocity,angle,PAL_ACCEL(DEG_PER_SEC(4)),0.1f,PAL_SPEED(PER_SEC(DEG(360))));
-            if (!vars->has_goal) {
-                script_queue_keyed_request(vars->request_key_D4,vars->request_DC);
+            value=fast_arc_tan(state->target_position[0]-moby->position[0],state->target_position[1]-moby->position[1]);
+            MobySpringTurn(moby,&state->turn_velocity,value,PAL_ACCEL(DEG_PER_SEC(4)),0.1f,PAL_SPEED(PER_SEC(DEG(360))));
+            if (!state->has_goal) {
+                script_queue_keyed_request(state->request_key_D4,state->request_DC);
                 moby->flags &= ~MOBY_IS_TARGET;
                 if (moby->next_seq != 3) anim_start_blended_pal(moby,3,0,20);
                 moby_set_state(moby,0,2);
@@ -89,21 +89,21 @@ void swamp_monster_eye_update_pal(Moby *moby)
         }
         break;
     case 6:
-        FastVecAdd(offset,moby->position,vars->push);
-        if (point_in_path_xy(offset,(unsigned char *)g_paths_l01[vars->area_path]->points,g_paths_l01[vars->area_path]->count))
+        FastVecAdd(offset,moby->position,state->push);
+        if (point_in_path_xy(offset,(unsigned char *)g_paths_l01[state->area_path]->points,g_paths_l01[state->area_path]->count))
             qcopy(moby->position,offset);
         else {
-            math_closest_point_on_polygon_edge(moby->position,offset,(unsigned char *)g_paths_l01[vars->area_path]->points,g_paths_l01[vars->area_path]->count);
-            FastVecSub(pull,vars->start_position,moby->position);
-            vec_scale_to_length(pull,pull,PAL_SPEED(PER_SEC(2)));
-            FastVecAdd(moby->position,moby->position,pull);
+            math_closest_point_on_polygon_edge(moby->position,offset,(unsigned char *)g_paths_l01[state->area_path]->points,g_paths_l01[state->area_path]->count);
+            FastVecSub(step,state->start_position,moby->position);
+            vec_scale_to_length(step,step,PAL_SPEED(PER_SEC(2)));
+            FastVecAdd(moby->position,moby->position,step);
         }
-        angle=FastVecLength(vars->push)-0.0044f;
-        if (angle<0.0f) angle=0.0f;
-        vec_scale_to_length(vars->push,vars->push,angle);
-        if (vars->info.health<=0.0f && !math_random_int_below(4)) swamp_monster_spawn_splash_pal(moby,3,10,1);
+        value=FastVecLength(state->push)-0.0044f;
+        if (value<0.0f) value=0.0f;
+        vec_scale_to_length(state->push,state->push,value);
+        if (state->info.health<=0.0f && !math_random_int_below(4)) swamp_monster_spawn_splash_pal(moby,3,10,1);
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
-            if (vars->info.health<=0.0f) {
+            if (state->info.health<=0.0f) {
                 moby->flags &= ~MOBY_IS_TARGET;
                 moby_set_state(moby,0,7);
             } else {
@@ -114,11 +114,11 @@ void swamp_monster_eye_update_pal(Moby *moby)
         }
         break;
     case 7:
-        script_queue_keyed_request(vars->request_key_D4,vars->request_DC);
-        if (vars->group!=-1) moby_set_byte_on_group(vars->group,1);
+        script_queue_keyed_request(state->request_key_D4,state->request_DC);
+        if (state->group!=-1) moby_set_byte_on_group(state->group,1);
         SetDeathBits_pal(moby,0x200,3);
-        if (vars->linked_index!=-1) DeleteMoby(g_moby_pool_start_l01[0]+(vars->linked_index<<8));
-        vars->linked_index=-1;
+        if (state->linked_index!=-1) DeleteMoby(g_moby_pool_start_l01[0]+(state->linked_index<<8));
+        state->linked_index=-1;
         DeleteMoby(moby);
         return;
     }

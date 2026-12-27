@@ -16,7 +16,7 @@ typedef struct {
     f32 f1C;
     f32 f20;
 } FollowVars;
-extern unsigned int hero_l22_set_move_state_pal(int, int);
+extern unsigned int hero_set_move_state_l22_pal(int, int);
 extern void set_hero_animation_pal(int, int, float);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -25,7 +25,7 @@ extern void DrawWavyLinkStrip(char *);
 
 /* Updates a swingshot target moby: spawns its hook, shows the hero's markers on it and steps its
    state machine as the hero fires, swings and releases the hook. (PAL: 50 Hz timings) */
-void swingshot_l22_node_update_pal(Moby *moby)
+void swingshot_node_update_l22_pal(Moby *moby)
 {
     FollowVars *data;
     u8 *vars;
@@ -34,7 +34,7 @@ void swingshot_l22_node_update_pal(Moby *moby)
     f32 probe_pos[4];
 
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l22_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        hero_set_move_state_l22_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     data = moby->pvars;
     if (data == 0)
         return;
@@ -125,9 +125,9 @@ have:
         probe_pos[2] += 0.5f;
         if (CollLine(probe_pos, g_hero.grapple_target->position, 2, 0, 0) != 0) {
             if (g_hero.ground_distance > 0.5f) {
-                hero_l22_set_move_state_pal(HERO_STATE_FALL, 1);
+                hero_set_move_state_l22_pal(HERO_STATE_FALL, 1);
             } else {
-                hero_l22_set_move_state_pal(HERO_STATE_IDLE, 0);
+                hero_set_move_state_l22_pal(HERO_STATE_IDLE, 0);
                 set_hero_animation_pal(shop_get_entry_for_state(0), 0, 12.0f);
             }
             moby->state = 6;
@@ -151,9 +151,9 @@ have:
         link_vec[2] += 0.5f;
         if (CollLine(link_vec, g_hero.grapple_target->position, 2, 0, 0) != 0) {
             if (g_hero.air_frames != 0) {
-                hero_l22_set_move_state_pal(HERO_STATE_FALL, 1);
+                hero_set_move_state_l22_pal(HERO_STATE_FALL, 1);
             } else {
-                hero_l22_set_move_state_pal(HERO_STATE_IDLE, 1);
+                hero_set_move_state_l22_pal(HERO_STATE_IDLE, 1);
             }
             moby->state = 6;
         } else {
@@ -167,20 +167,20 @@ have:
                 if (data->target != 0 && fast_vec_dist(data->target->position, g_hero.motion.pos) > 3.5f) {
                     if ((g_pad_state.held & g_hero.items[0].button_mask) == 0) {
                         g_hero.swingshot_released = 1;
-                        hero_l22_set_move_state_pal(HERO_STATE_IDLE, 0);
+                        hero_set_move_state_l22_pal(HERO_STATE_IDLE, 0);
                         set_hero_animation_pal(shop_get_entry_for_state(0), 0, 12.0f);
                         moby->state = 6;
                     } else {
                         PlayMobySound(2, 0, moby);
                         if (g_hero.grapple_hangs != 0) {
-                            hero_l22_set_move_state_pal(HERO_STATE_GRAPPLE_HANG, 1);
+                            hero_set_move_state_l22_pal(HERO_STATE_GRAPPLE_HANG, 1);
                         } else {
-                            hero_l22_set_move_state_pal(HERO_STATE_GRAPPLE_PULL, 1);
+                            hero_set_move_state_l22_pal(HERO_STATE_GRAPPLE_PULL, 1);
                         }
                         moby->state = 5;
                     }
                 } else {
-                    hero_l22_set_move_state_pal(HERO_STATE_IDLE, 1);
+                    hero_set_move_state_l22_pal(HERO_STATE_IDLE, 1);
                     moby->state = 6;
                 }
             }
@@ -297,9 +297,9 @@ have:
         link_vec[2] += 0.5f;
         if (CollLine(link_vec, g_hero.pull_target->position, 2, 0, 0) != 0) {
             if (g_hero.ground_distance > 0.5f) {
-                hero_l22_set_move_state_pal(HERO_STATE_FALL, 1);
+                hero_set_move_state_l22_pal(HERO_STATE_FALL, 1);
             } else {
-                hero_l22_set_move_state_pal(HERO_STATE_IDLE, 0);
+                hero_set_move_state_l22_pal(HERO_STATE_IDLE, 0);
                 set_hero_animation_pal(shop_get_entry_for_state(0), 0, 12.0f);
             }
             moby->state = 0x13;

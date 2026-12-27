@@ -42,26 +42,26 @@ typedef struct StateData {
    animation tables the state selects and hands the state to both owners. */
 void guard_switch_animation_pal(Moby *moby, s32 anim_id, s32 anim_flags, s32 blend_frames) {
     StateData *vars = moby->pvars;
-    f32 rate_a, rate_b, rate_c, rate_d;
+    f32 rate0, rate1, rate2, rate3;
     Moby *owner;
 
     if (anim_id == 12) {
-        rate_a = g_guard_anim_rate_a;
-        rate_b = g_guard_anim_rate_b;
-        rate_c = g_guard_anim_rate_c;
-        rate_d = g_guard_anim_rate_d;
-        moby_set_controller_speed_limits(moby, rate_a * PAL_ACCEL(PER_SEC_SQ(1)), rate_b * PAL_SPEED(PER_SEC(1)),
-            rate_c * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
-            rate_d * PAL_SPEED(DEG_PER_SEC(1)));
+        rate0 = g_guard_anim_rate_a;
+        rate1 = g_guard_anim_rate_b;
+        rate2 = g_guard_anim_rate_c;
+        rate3 = g_guard_anim_rate_d;
+        moby_set_controller_speed_limits(moby, rate0 * PAL_ACCEL(PER_SEC_SQ(1)), rate1 * PAL_SPEED(PER_SEC(1)),
+            rate2 * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+            rate3 * PAL_SPEED(DEG_PER_SEC(1)));
         vars->field_118 = vars->field_118 * 2.0f;
     } else {
-        rate_a = g_guard_switch_rate_a;
-        rate_b = g_guard_switch_rate_b;
-        rate_c = g_guard_anim_rate_c;
-        rate_d = g_guard_anim_rate_d;
-        moby_set_controller_speed_limits(moby, rate_a * PAL_ACCEL(PER_SEC_SQ(1)), rate_b * PAL_SPEED(PER_SEC(1)),
-            rate_c * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
-            rate_d * PAL_SPEED(DEG_PER_SEC(1)));
+        rate0 = g_guard_switch_rate_a;
+        rate1 = g_guard_switch_rate_b;
+        rate2 = g_guard_anim_rate_c;
+        rate3 = g_guard_anim_rate_d;
+        moby_set_controller_speed_limits(moby, rate0 * PAL_ACCEL(PER_SEC_SQ(1)), rate1 * PAL_SPEED(PER_SEC(1)),
+            rate2 * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+            rate3 * PAL_SPEED(DEG_PER_SEC(1)));
         vars->field_118 = vars->field_118 * 2.0f;
     }
     if ((u32)(anim_id - 13) < 3) {

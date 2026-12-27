@@ -17,14 +17,14 @@ typedef struct DamoselWeaponFindVars {
 } DamoselWeaponFindVars;
 
 extern int g_hero_special_mode;
-extern int g_aim_l23_block_flag __attribute__((sda));
-extern float g_aim_target_max_angle_degrees __attribute__((sda)),g_aim_l23_target_max_distance __attribute__((sda));
-extern Moby *g_target_l23_list[];
+extern int g_aim_block_flag_l23 __attribute__((sda));
+extern float g_aim_target_max_angle_degrees __attribute__((sda)),g_aim_target_max_distance_l23 __attribute__((sda));
+extern Moby *g_target_list_l23[];
 extern Vec4 g_coll_line_hit_point_2;
 extern CollisionHit g_last_ray_hit;
 
 /* Target selection: the nearest visible candidate in front of the player within the aim cone. */
-char *weapon_l23_find_best_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *pitch) {
+char *weapon_find_best_aim_target_l23(Moby *moby,Vec4 *origin,float *yaw,float *pitch) {
     struct { Vec4 origin,offset,player; char *disabled[128]; Vec4 target,aim,ray,axis; } frame;
     Vec4 *start=&frame.origin;
     DamoselWeaponFindVars *vars=moby->pvars;
@@ -33,7 +33,7 @@ char *weapon_l23_find_best_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *
     TargetInfo *definition;
     Moby *hit;
     Vec4 *pos; int disabled_count,index,accepted,visible,tries,i;
-    float best=g_aim_l23_target_max_distance,heading,elevation,delta,distance,dot,length,angle,radius;
+    float best=g_aim_target_max_distance_l23,heading,elevation,delta,distance,dot,length,angle,radius;
     start->q=origin->q;
     FastVecScale(&frame.offset,g_hero.moby->rot_rows[2],0.5f);
     selected=0;
@@ -43,7 +43,7 @@ char *weapon_l23_find_best_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *
         return 0;
     }
     disabled_count=0; index=0;
-    for (; (candidate=g_target_l23_list[index])!=0; ++index) {
+    for (; (candidate=g_target_list_l23[index])!=0; ++index) {
         if(candidate->state==MOBY_FREE) continue;
         if (candidate->state==MOBY_DELETED || candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) continue;
         { Vec4 *target_ptr=&frame.target; qcopy(target_ptr,candidate->position); }
@@ -57,7 +57,7 @@ char *weapon_l23_find_best_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *
         elevation=fast_arc_tan(vec_distance_xy(start,&frame.target),frame.target.f[2]-start->f[2]);
         delta=FastDiffRots(*yaw,heading);
         distance=fast_vec_dist(start,&frame.target);
-        if(g_hero_special_mode || g_hero.magnet_mode || g_aim_l23_block_flag) {
+        if(g_hero_special_mode || g_hero.magnet_mode || g_aim_block_flag_l23) {
             if(distance<2.5f) {
             FastVecSub(&frame.ray,candidate->position,g_hero.moby->position);
             dot=FastVecDot(&frame.ray,g_hero.moby->rot_rows[2]);
@@ -77,7 +77,7 @@ char *weapon_l23_find_best_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *
             }
         }
         if(accepted && !CollLine(start,&frame.target,6,g_hero.moby,0)) { selected=candidate; *pitch=-elevation; *yaw=heading; break; }
-        if((distance>best && candidate!=vars->unk_10) || distance>g_aim_l23_target_max_distance) continue;
+        if((distance>best && candidate!=vars->unk_10) || distance>g_aim_target_max_distance_l23) continue;
         vec_build_spherical_offset(&frame.aim,distance,*yaw,*pitch+g_hero.ground_pitch*0.5f);
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);

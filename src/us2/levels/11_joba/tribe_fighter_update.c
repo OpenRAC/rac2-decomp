@@ -353,13 +353,13 @@ void tribe_fighter_update_us2(Moby *moby) {
             part_spawn_explosion_with_sparks(moby, vars->child_278->position, 0.5f, 3.0f, -1);
             DeleteMoby(vars->child_278);
             DeleteMoby(vars->child_280);
-            *(s32 *)(*(u8 **)((vars->mount) + 0x68) + 0x27C) = 0;
+            *(s32 *)(vars->mount->pvars + 0x27C) = 0;
             moby_set_state(moby, 2, 6);
         } else if (tribesman_tick_linked_clock(moby) != 0) {
             part_spawn_explosion_with_sparks(moby, vars->child_278->position, 0.5f, 3.0f, -1);
             DeleteMoby(vars->child_278);
             DeleteMoby(vars->child_280);
-            *(s32 *)(*(u8 **)((vars->mount) + 0x68) + 0x27C) = 0;
+            *(s32 *)(vars->mount->pvars + 0x27C) = 0;
             if (moby->next_seq != 0)
                 anim_start_blended(moby, 0, 0, 0);
             moby_set_state(moby, 3, 6);
@@ -540,10 +540,10 @@ void tribe_fighter_update_us2(Moby *moby) {
         }
         break;
     case 10:
-        moby_step_controller(moby, moby->position, fast_arc_tan(*(f32 *)((vars->partner) + 0x10) - moby->position[0],
-                                                       *(f32 *)((vars->partner) + 0x14) - moby->position[1]));
-        if (FastDiffRots(moby->rot[2], fast_arc_tan(*(f32 *)((vars->partner) + 0x10) - moby->position[0],
-                                                              *(f32 *)((vars->partner) + 0x14) - moby->position[1])) < 0.087266475f)
+        moby_step_controller(moby, moby->position, fast_arc_tan(vars->partner->position[0] - moby->position[0],
+                                                       vars->partner->position[1] - moby->position[1]));
+        if (FastDiffRots(moby->rot[2], fast_arc_tan(vars->partner->position[0] - moby->position[0],
+                                                              vars->partner->position[1] - moby->position[1])) < 0.087266475f)
             moby_set_state(moby, 5, -1);
         break;
     case 11:
@@ -577,7 +577,7 @@ void tribe_fighter_update_us2(Moby *moby) {
         }
         break;
     case 15:
-        moby_l01_turn_toward_target(moby, vars->target);
+        moby_turn_toward_target_l01(moby, vars->target);
         if (vec_distance_xy(moby->position, vars->target) < 2.0f) {
             moby_set_state(moby, 0x10, -1);
             if (moby->next_seq != 9)
@@ -649,7 +649,7 @@ void tribe_fighter_update_us2(Moby *moby) {
         vars->has_shot = 0;
         moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC_SQ(700), PER_SEC(DEG(960)));
         vec_copy(work_vec, &((u8 *)g_cuboids_l11[0])[(vars->home_cuboid << 7) + 0x30]);
-        moby_l01_turn_toward_target(moby, work_vec);
+        moby_turn_toward_target_l01(moby, work_vec);
         if (vec_distance_xy(moby->position, work_vec) < 1.5f) {
             if (moby->next_seq != 0x12)
                 anim_start_blended(moby, 0x12, 0, 0x10);
@@ -671,7 +671,7 @@ void tribe_fighter_update_us2(Moby *moby) {
             euler_rotation_basis(linked->rot_rows, linked->rot);
             linked->position[2] = linked->position[2] + ((*(f32 *)(linked_vars + 0x5C) - 1.2f) - linked->position[2]) * 0.11f;
         }
-        moby_l01_turn_toward_target(moby, linked->position);
+        moby_turn_toward_target_l01(moby, linked->position);
         if (vec_distance_xy(moby->position, linked->position) < 1.5f && linked->state != 5) {
             linked->state = 6;
             moby->position[0] = linked->position[0];
@@ -1024,7 +1024,7 @@ void tribe_fighter_update_us2(Moby *moby) {
                 moby_set_state(moby, 0x17, -1);
             }
             vec_copy(work_vec, &((u8 *)g_cuboids_l11[0])[(vars->home_cuboid << 7) + 0x30]);
-            moby_l01_turn_toward_target(moby, work_vec);
+            moby_turn_toward_target_l01(moby, work_vec);
             if (vec_distance_xy(moby->position, work_vec) < 1.5f) {
                 if (vars->is_beam_on != 0) {
                     if (moby->next_seq != 0x12)

@@ -5,7 +5,7 @@
 
 /*
  * Class 2650 (MOBY_CLASS_MINI_NUKE).
- * Its update: mini_l00_nuke_update, mini_l04_nuke_update.
+ * Its update: mini_nuke_update_l00, mini_nuke_update_l04.
  */
 typedef struct MiniNukeVars {
     /* 0x00 */ u8 pad_00[0x10];

@@ -3,16 +3,14 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/math.h"
-
+#include "game/particles.h"
+#include "game/collision.h"
+#include "game/ui.h"
 
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
 
-extern void surface_grid_random_point(void *, void *);
-extern float coll_get_distance_if_in_field(void *, float);
-extern char *part_spawn_size_changing(void *, void *, int, int, int, int, int, float, float, float, int);
-
 /* The address the buffer is copied from; its value differs from program to program. */
-extern char ref_00304128_00[];
+extern char g_zero_vector[];
 
 /* Emit an effect at a sampled surface point while its timer is active. */
 /* Spawns an effect at a random surface point each time the timer runs out. */
@@ -26,7 +24,7 @@ void surface_grid_spawn_effect(Moby *obj)
     if (!(state->surface_flags & 8)) {
         if (fast_dec_word_timer(&state->timer) != 0) {
             surface_grid_random_point(obj, &position);
-            qcopy(&parameters, ref_00304128_00);
+            qcopy(&parameters, g_zero_vector);
             parameters.f[2] = *(f32 *)&state->speed_change;
             distance = coll_get_distance_if_in_field(&position, 4.0f);
             if (1.0f < distance)

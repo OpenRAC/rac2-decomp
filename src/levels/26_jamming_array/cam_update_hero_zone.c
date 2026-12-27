@@ -18,7 +18,6 @@
 /* cam_update_control_zone is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line labels make the assembler pad its two divisions with two nops each, as retail
    has them (the same effect as flying_enemy_init_and_update). Each division stays on a line of its own.
-   The structs are partial layouts measured from this function.
    Measured on this body:
    - the plain (unmarked) externs g_camera_defs_l26, g_spherical_world_l26, g_current_map_index and g_occl_fallback_mode_l26
      come out absolute (`lui`+op) outside delay slots and $gp-relative inside them, as retail;
@@ -31,46 +30,7 @@
    - the block that ends in `return` is written inside the loop: cc1 itself moves it behind
      the last clamp, where retail has it. */
 
-typedef struct Vars {
-    u8 pad00[0x20];
-    s32 initialized;    /* 0x20 */
-    f32 start_distance; /* 0x24 */
-    s32 cuboids[6];     /* 0x28 */
-    f32 near_distance;  /* 0x40 */
-    f32 near_height;    /* 0x44 */
-    f32 far_distance;   /* 0x48 */
-    f32 far_height;     /* 0x4C */
-    s32 steer_delay;    /* 0x50 */
-} Vars;
-
-typedef struct Entry {
-    f32 x; /* 0x00 */
-    f32 y; /* 0x04 */
-    f32 z; /* 0x08 */
-    u8 pad0C[0x10];
-    Vars *vars; /* 0x1C */
-} Entry;
-
-typedef struct MobyView {
-    u8 pad00[0x84];
-    s16 zone_index; /* 0x84 */
-} MobyView;
-
-
-typedef struct CamSub {
-    u8 pad000[0x250];
-    s32 f250; /* 0x250 */
-} CamSub;
-
-typedef struct CameraView {
-    u8 pad00[0x70];
-    CamSub *f70; /* 0x70 */
-    u8 pad74[0x12];
-    s16 f86; /* 0x86 */
-} CameraView;
-
-
-extern Entry *g_camera_defs_l26;
+extern CameraDef *g_camera_defs_l26;
 
 extern s32 g_spherical_world_l26;
 
@@ -113,36 +73,36 @@ extern f32 g_cam_zone_gravity_distance __attribute__((sda));
 /* Same body as cam_update_control_zone, with this function's own callees. */
 /* Controls the camera while the hero is in this area: it eases the camera distance, height and tilt
    depending on how far the hero has moved and on what the hero is doing. */
-void cam_update_hero_zone(MobyView *moby)
+void cam_update_hero_zone(Camera *camera)
 {
-    Entry *entry = (Entry *)(moby->zone_index * 32 + (s32)g_camera_defs_l26);
-    Vars *vars = entry->vars;
+    CameraDef *entry = (CameraDef *)(camera->def_index * 32 + (s32)g_camera_defs_l26);
+    PlanetCameraInfo *vars = (PlanetCameraInfo *)entry->info;
     s32 i;
 
-    if (vars->initialized == 0) {
+    if (vars->started == 0) {
         if (g_spherical_world_l26 != 0 || (g_current_map_index == LEVEL_SNIVELAK && g_hero.state.current == HERO_STATE_BOUNCE_JUMP)) {
             f32 zone_pos[4];
 
-            zone_pos[0] = entry->x;
-            zone_pos[1] = entry->y;
-            zone_pos[2] = entry->z;
+            zone_pos[0] = entry->position[0];
+            zone_pos[1] = entry->position[1];
+            zone_pos[2] = entry->position[2];
             zone_pos[3] = 0.0f;
             vars->start_distance = fast_vec_dist(zone_pos, g_hero.motion.gravity_point);
-            vars->initialized = 1;
+            vars->started = 1;
         }
         return;
     }
-    if (((CameraView *)g_camera_l26.current)->f86 != 0
+    if (g_camera_l26.current->id != 0
         || (g_spherical_world_l26 == 0 && (g_current_map_index != LEVEL_SNIVELAK || g_hero.state.current != HERO_STATE_BOUNCE_JUMP))) {
         if (g_cam_zone_gravity_distance < gravity_get_center_distance(g_camera_l26.pos)) {
             g_occl_fallback_mode_l26 = 3;
         } else {
             g_occl_fallback_mode_l26 = 0;
         }
-        cam_release_request_slot(moby);
+        cam_release_request_slot(camera);
         return;
     }
-    if (cam_claim_request_slot(moby) <= 0) {
+    if (cam_claim_request_slot(camera) <= 0) {
         return;
     }
     i = 0;
@@ -179,7 +139,7 @@ void cam_update_hero_zone(MobyView *moby)
     if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
         s32 frames;
 
-        ((CameraView *)g_camera_l26.current)->f70->f250 = 2;
+        ((FollowCameraState *)g_camera_l26.current->state_buf)->control.mode = 2;
         frames = 0;
         if (g_hero.past_jump_apex != 0) {
             frames = FloatToInt(hero_find_collision_time(90.0f, g_hero.jump_gravity, -1.0f));

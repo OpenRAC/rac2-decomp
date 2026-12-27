@@ -27,7 +27,7 @@ typedef struct TossedDebrisVars {
 } TossedDebrisVars;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern int g_debris_l01_model_id __attribute__((sda));
+extern int g_debris_model_id_l01 __attribute__((sda));
 extern int g_ripple_surfaces_l01 __attribute__((sda)), g_ripple_surface_count_l01 __attribute__((sda));
 extern CollisionHit g_collision_hit_l01;
 extern WeaponRow g_weapon_table_l01[];
@@ -106,7 +106,7 @@ void tossed_debris_update(Moby *object) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     model = g_collision_hit_l01.moby;
-                    if (((int)model->update) != g_debris_l01_model_id || model->oclass == 0x336) {
+                    if (((int)model->update) != g_debris_model_id_l01 || model->oclass == 0x336) {
                         object->command = 1;
                         qcopy(object->position, &g_collision_hit_l01.point);
                         reflect_vector(&frame.velocity, vars, &g_collision_hit_l01.normal);

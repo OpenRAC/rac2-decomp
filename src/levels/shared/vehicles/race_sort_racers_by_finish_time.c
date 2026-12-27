@@ -21,7 +21,7 @@ void race_sort_racers_by_finish_time(Moby *player) {
     u8 *racers[24], **next_racer;
     HoverbikeRacerVars *vars = player->pvars;
     Moby *racer;
-    u8 *racer_vars;
+    HoverbikeRacerVars *racer_vars;
     LevelPath *route;
     int *racer_slot = vars->slots_1E4;
     int i, j, racer_count = 1, finish_a, finish_b, slots_left;
@@ -33,22 +33,22 @@ void race_sort_racers_by_finish_time(Moby *player) {
     for (slots_left = 19; slots_left >= 0; slots_left--, racer_slot++) {
         if (*racer_slot != -1) {
             racer = &g_moby_pool_start_l04[*racer_slot];
-            racer_vars = racer->pvars;
+            racer_vars = (HoverbikeRacerVars *)racer->pvars;
             *next_racer++ = racer;
             racer_count++;
-            if (*(int *)(racer_vars + 0x1A0) == 0) {
+            if (racer_vars->unk_1A0 == 0) {
                 route = g_paths_l04[vars->primary];
                 length = (float)route->count * route->points[0].w;
-                distance = length - *(float *)(racer_vars + 0x11C) +
-                           length * (float)(g_current_lap[0] - *(int *)(racer_vars + 0x160));
+                distance = length - racer_vars->unk_11C +
+                           length * (float)(g_current_lap[0] - racer_vars->unk_160);
                 if (distance <= 0.0f) {
                     distance = math_random_float_range(10.0f, 20.0f);
                 }
-                *(int *)(racer_vars + 0x1A0) = FloatToInt(distance * 3.0f);
-                if (*(int *)(racer_vars + 0x1A0) < 6) {
-                    *(int *)(racer_vars + 0x1A0) = 6;
+                racer_vars->unk_1A0 = FloatToInt(distance * 3.0f);
+                if (racer_vars->unk_1A0 < 6) {
+                    racer_vars->unk_1A0 = 6;
                 }
-                *(int *)(racer_vars + 0x1A0) += g_race_time_ticks[0];
+                racer_vars->unk_1A0 += g_race_time_ticks[0];
             }
         }
     }
@@ -85,7 +85,7 @@ void race_sort_racers_by_finish_time(Moby *player) {
     *(u8 **)(vars->pad_39C) = racers[0];
     for (i = 0; i < racer_count; i++) {
         Moby *racer;
-        u8 *racer_vars;
+        HoverbikeRacerVars *racer_vars;
         racer = racers[i];
         if (racer->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
             vars->unk_320 = i + 1;
@@ -95,12 +95,12 @@ void race_sort_racers_by_finish_time(Moby *player) {
                 *(u8 **)(&vars->pad_39C[4]) = racers[i + 1];
             }
         } else if (racer->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
-            racer_vars = racer->pvars;
-            racer_vars[0xA2] = i + 1;
+            racer_vars = (HoverbikeRacerVars *)racer->pvars;
+            *(u8 *)((char *)racer_vars + 0xA2) = i + 1;
             if (i == racer_count - 1) {
-                *(u8 **)(racer_vars + 0x1A4) = 0;
+                racer_vars->unk_1A4 = 0;
             } else {
-                *(u8 **)(racer_vars + 0x1A4) = racers[i + 1];
+                racer_vars->unk_1A4 = racers[i + 1];
             }
         }
     }
@@ -162,7 +162,7 @@ void racer_update_trails(void)
             if (trail->ages[count - 1] < 3)
                 continue;
             point = trail->points[count];
-            matrix_mul_vec3(offset, trail->origin, trail->owner + 0xc0);
+            matrix_mul_vec3(offset, trail->origin, trail->owner->rot_rows[0]);
             FastVecAdd(point, trail->offset, offset);
             FastVecAdd(point, point, trail->impulse);
             qcopy(trail->velocities[count], offset);

@@ -8,7 +8,7 @@ struct Moby;
 
 /*
  * Class 3704.
- * Its update: thrown_l08_object_update.
+ * Its update: thrown_object_update_l08.
  */
 typedef struct ThrownObjectVars {
     /* 0x00 */ f32 velocity[4];

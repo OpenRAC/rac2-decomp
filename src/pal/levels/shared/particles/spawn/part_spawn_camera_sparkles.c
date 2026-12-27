@@ -8,8 +8,8 @@
    math_random_int_range results are scaled to 50 Hz. The loop's result has a local of its own, so it stays in one block. */
 
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
-extern float g_explosion_l00_speed_min __attribute__((sda));
-extern float g_explosion_l00_speed_max;
+extern float g_explosion_speed_min_l00 __attribute__((sda));
+extern float g_explosion_speed_max_l00;
 extern float g_sparkle_size_a __attribute__((sda));
 extern float g_sparkle_size_b;
 extern int g_sparkle_color_a __attribute__((sda));
@@ -24,21 +24,21 @@ extern Vec4 g_zero_vector_l00;
 /* Spawns a few sparkles near the camera. (PAL: 50 Hz timings) */
 void part_spawn_camera_sparkles_pal(void)
 {
-    float point[4], velocity[4], scatter[4];
+    float center[4], velocity[4], position[4];
     int i = 0;
     unsigned char kind, kind2, random;
-    matrix_mul_vec3(point, g_sparkle_camera_offset, g_camera_l00.matrix[0]);
-    FastVecAdd(point, point, g_camera_l00.pos);
+    matrix_mul_vec3(center, g_sparkle_camera_offset, g_camera_l00.matrix[0]);
+    FastVecAdd(center, center, g_camera_l00.pos);
     kind = PAL_FRAMES(math_random_int_range(g_sparkle_kind_min, g_sparkle_kind_ranges[0]));
     random = math_random_int_below(255);
-    part_spawn_hero_relative(point, &g_zero_vector_l00, g_sparkle_color_a, kind, random, 0, g_sparkle_size_a);
-    vec_random_direction(velocity, g_explosion_l00_speed_min * 0.020000001f, g_explosion_l00_speed_max * 0.020000001f);
+    part_spawn_hero_relative(center, &g_zero_vector_l00, g_sparkle_color_a, kind, random, 0, g_sparkle_size_a);
+    vec_random_direction(velocity, g_explosion_speed_min_l00 * 0.020000001f, g_explosion_speed_max_l00 * 0.020000001f);
     while (i < g_sparkle_count) {
         i++;
-        vec_random_direction(scatter, 0.0f, 0.25f);
-        FastVecAdd(scatter, scatter, point);
+        vec_random_direction(position, 0.0f, 0.25f);
+        FastVecAdd(position, position, center);
         kind2 = PAL_FRAMES(math_random_int_range(g_sparkle_kind_ranges[1], g_sparkle_kind_ranges[2]));
         random = math_random_int_below(255);
-        part_spawn_hero_relative(scatter, velocity, g_sparkle_color_b, kind2, random, 0, g_sparkle_size_b);
+        part_spawn_hero_relative(position, velocity, g_sparkle_color_b, kind2, random, 0, g_sparkle_size_b);
     }
 }

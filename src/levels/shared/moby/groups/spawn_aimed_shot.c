@@ -12,13 +12,11 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "game/save.h"
-
+#include "game/render.h"
+#include "game/weapons.h"
 
 /* The floats are declared between the integer arguments, which keeps a1's late setup. */
 extern int part_alloc_effect_slot(void *, float, float, float, void *);
-extern void ref_L00_0041EB38_00(void (*)(void *), void *);
-extern void shot_update_and_draw_trail(void *);
-
 
 /* The shot's state block (object +0x68). */
 typedef struct {
@@ -38,7 +36,7 @@ typedef struct {
 } ShotState;
 
 extern char g_projectile_weapon_info[];
-extern float g_shot_l00_speed_scale __attribute__((sda));
+extern float g_shot_speed_scale_l00 __attribute__((sda));
 extern float g_shot_trail_scroll_offset __attribute__((sda));
 extern unsigned int g_shot_trail_slot_index __attribute__((sda));
 
@@ -89,7 +87,7 @@ char *SpawnAimedShot(VecQuad *origin, Moby *owner, Moby *target)
         count = FloatToInt(30.0f / speed) + 1;
         state->count = count;
         state->step = 1.0f / IntToFloat(count);
-        object->scale = object->pclass->scale * g_shot_l00_speed_scale;
+        object->scale = object->pclass->scale * g_shot_speed_scale_l00;
         object->state = 0;
         state->target = target;
         if (target) {
@@ -118,7 +116,7 @@ char *SpawnAimedShot(VecQuad *origin, Moby *owner, Moby *target)
         vec_copy(object->position, &g_hero.motion);
         state->handle = part_alloc_effect_slot(object, 1.0f, 1.0f, 1.0f, 0);
         *(VecQuad *)object->position = position;
-        ref_L00_0041EB38_00(shot_update_and_draw_trail, object);
+        gfx_register_overlay_draw_callback(shot_update_and_draw_trail, object);
         refresh_moby_spatial_bounds(object);
     }
     return object;

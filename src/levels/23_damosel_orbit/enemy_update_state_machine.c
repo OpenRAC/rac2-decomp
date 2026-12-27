@@ -60,7 +60,6 @@ extern void enemy_snap_to_ground(char *,int);
 extern void UpdatePathFollowing(u8 *);
 extern int IsPathClear(void *,void *,void *);
 extern void mothership_project_point_onto_surface(char *,float);
-extern void stored_object_forward(int,int);
 extern void hero_launch_hit_effect(char *,float,int,int);
 extern void *ribbon_trail_create(u8 *,u8 *,u8 *,u8,u8,float,float,float,float,short,short,int,int,int,int,int);
 

@@ -6,6 +6,8 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/render.h"
+#include "game/ui.h"
 #include "globals/scene_played_bits.h"
 
 extern void FastMemSet(unsigned int *, unsigned int, int);
@@ -22,19 +24,12 @@ extern ScenePlayedBits g_scene_played_bits;
 
 extern u8 g_moby_animation_state_pool_l03[];
 
-extern void Ff2d8e5ad_FUN_002A3110(unsigned char *a, int b, unsigned char *c);
 
-extern void Ff2d8e5ad_FUN_00283130(unsigned char *a, long long v);
 
-extern void Ff2d8e5ad_FUN_002830C0(unsigned char *a, unsigned char *b, unsigned char *c);
 
-extern void Ff2d8e5ad_FUN_00282D30(unsigned char *a, unsigned char *b, float f);
 
-extern void Ff2d8e5ad_FUN_00283098(unsigned char *a, unsigned char *b, unsigned char *c);
 
-extern void Ff2d8e5ad_FUN_00282CC0(unsigned char *a, unsigned char *b, unsigned char *c);
 
-extern float Ff2d8e5ad_FUN_00282E48(unsigned char *a, unsigned char *b);
 
 extern void *g_moby_blend_slots_l00[16];
 
@@ -161,7 +156,7 @@ void moby_update_sound(Moby *moby)
    instead. */
 float moby_get_anim_value(Moby *moby)
 {
-    char *frame;
+    short *frame;
     char *next_frame;
     float value;
 
@@ -171,13 +166,13 @@ float moby_get_anim_value(Moby *moby)
         frame = moby->next_frame_data;
 
     if (moby->anim_time == 0.0f)
-        return IntToFloat(*(short *)(frame + 4)) * 0.0625f;
+        return IntToFloat(frame[2]) * 0.0625f;
 
     if (moby->seq != moby->next_seq || moby->frame > moby->next_frame)
-        return IntToFloat(*(short *)(frame + 4)) * 0.0625f + moby->anim_time;
+        return IntToFloat(frame[2]) * 0.0625f + moby->anim_time;
 
     next_frame = moby->next_frame_data;
-    value = IntToFloat(*(short *)(frame + 4)) * (1.0f - moby->anim_time);
+    value = IntToFloat(frame[2]) * (1.0f - moby->anim_time);
     value = value + IntToFloat(*(short *)(next_frame + 4)) * moby->anim_time;
     return value * 0.0625f;
 }
@@ -216,26 +211,26 @@ void moby_get_joint_midpoint(
     if (last_joint < *(short *)(joint_pair + 0xE))
         last_joint = *(short *)(joint_pair + 0xE);
     if (last_joint >= 0)
-        Ff2d8e5ad_FUN_002A3110(moby, last_joint + 1, (unsigned char *)0x80000000);
-    Ff2d8e5ad_FUN_00283130(point_a, *(long long *)(joint_pair));
-    Ff2d8e5ad_FUN_00283130(point_b, *(long long *)(joint_pair + 8));
+        compute_moby_joint_matrices(moby, last_joint + 1, (unsigned char *)0x80000000);
+    vec_fast_helper_e(point_a, *(long long *)(joint_pair));
+    vec_fast_helper_e(point_b, *(long long *)(joint_pair + 8));
     *(float *)(point_a + 0xC) = 1.0f;
     *(float *)(point_b + 0xC) = 1.0f;
     if (last_joint >= 0) {
-        Ff2d8e5ad_FUN_002830C0(point_a, point_a, (unsigned char *)
+        transform_vector(point_a, point_a, (unsigned char *)
             (((unsigned int)*(short *)(joint_pair + 6) << 6) + 0x70000000));
-        Ff2d8e5ad_FUN_002830C0(point_b, point_b, (unsigned char *)
+        transform_vector(point_b, point_b, (unsigned char *)
             (((unsigned int)*(short *)(joint_pair + 0xE) << 6) + 0x70000000));
     }
-    Ff2d8e5ad_FUN_00282D30(point_a, point_a, moby->scale * 0.0009765625f);
-    Ff2d8e5ad_FUN_00282D30(point_b, point_b, moby->scale * 0.0009765625f);
-    Ff2d8e5ad_FUN_00283098(point_a, point_a, moby->rot_rows);
-    Ff2d8e5ad_FUN_00283098(point_b, point_b, moby->rot_rows);
-    Ff2d8e5ad_FUN_00282CC0(point_a, point_a, moby->position);
-    Ff2d8e5ad_FUN_00282CC0(point_b, point_b, moby->position);
-    Ff2d8e5ad_FUN_00282CC0(out, point_a, point_b);
-    Ff2d8e5ad_FUN_00282D30(out, out, 0.5f);
-    *(float *)(out + 0xC) = Ff2d8e5ad_FUN_00282E48(out, point_a);
+    FastVecScale(point_a, point_a, moby->scale * 0.0009765625f);
+    FastVecScale(point_b, point_b, moby->scale * 0.0009765625f);
+    matrix_mul_vec3(point_a, point_a, moby->rot_rows);
+    matrix_mul_vec3(point_b, point_b, moby->rot_rows);
+    FastVecAdd(point_a, point_a, moby->position);
+    FastVecAdd(point_b, point_b, moby->position);
+    FastVecAdd(out, point_a, point_b);
+    FastVecScale(out, out, 0.5f);
+    *(float *)(out + 0xC) = fast_vec_dist(out, point_a);
 }
 
 /* Lets PART turn a joint of the moby. */
@@ -444,8 +439,6 @@ void mem_restore_scratch_area(void)
     FastMemCopy((void *)0x70003A00, (void *)((char *)g_moby_classes_l03 - 0x3C0), 0x3C0);
 }
 
-extern void DmaMobyTextures(void);
-extern void tex_upload_scratch_data(void);
 extern int ConfigureGraphicsSetupDmaChain(void);
 extern int g_tex_upload_result;
 

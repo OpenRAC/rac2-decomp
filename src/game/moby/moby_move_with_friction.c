@@ -13,11 +13,12 @@
 #include "game/camera.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/vehicles.h"
+#include "game/weapons.h"
 
 extern float g_move_friction_step __attribute__((sda));
-extern void BuildEightDirectionOffsets(void *);
-extern void moby_probe_surface_and_move(void *);
-extern void vehicle_align_to_ground_surface(void *);
 
 /* Moves the object forward by its speed, slowing it down when it is not driven. Then it rebuilds the object's corner points. */
 void moby_move_with_friction(Moby *object)
@@ -87,7 +88,6 @@ void robot_draw_trails(Moby *object)
 
 extern volatile int g_robot_glow_flash_param_a __attribute__((sda));
 extern volatile int g_robot_glow_flash_param_b __attribute__((sda));
-extern void gfx_draw_beam_quad_between_points_b(char *);
 extern void gfx_draw_camera_facing_flash(char *, char *, float, int, int, int);
 /* Draws three glowing effects on the object. In some states it also draws the beam between its two points. */
 void robot_draw_glow_effects(Moby *object)
@@ -143,7 +143,6 @@ void group_alert_peers_type_b(Moby *self)
     }
 }
 
-
 /* The spawned pickup's data (PickupData in update_weapon_ammo_pickup.c). */
 typedef struct {
     char pad00[0x60];
@@ -159,7 +158,6 @@ typedef struct {
 extern unsigned int stub_empty_19(int);
 extern int g_spherical_world;
 extern unsigned char g_extras_unlocked_flag;
-extern void UpdateWeaponAmmoPickup(void *);
 
 /* Spawns an ammo pickup (class 0xCDB, updated by UpdateWeaponAmmoPickup) for a weapon at a position;
    an amount of -1 takes the weapon's default, doubled while g_extras_unlocked_flag is set. */

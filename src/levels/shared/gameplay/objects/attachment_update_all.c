@@ -9,10 +9,7 @@
 #include "game/animation.h"
 #include "game/hero.h"
 extern u8 g_hero_joint_eases_l24[];
-extern void hero_ease_update(u8 *);
 /* Measured partial layouts; original type and game roles are unknown. */
-
-extern void hero_queue_delayed_event(short, short, short);
 
 /* calls the measured element helper over a 0x1b80-byte array in 0xb0-byte steps */
 void attachment_update_all(void) {

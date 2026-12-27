@@ -30,8 +30,6 @@ extern s8 g_mc_format_request[];
 extern s8 g_mc_rpc_result[];
 extern s32 g_mc_sema;
 extern s32 g_mc_result_code;
-extern s32 PollSema(s32);
-extern s32 sceSifCallRpc(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 /* Sends a memory card command that takes a port and a slot (probably the format command). */
 s32 sceMcFormat(s32 port, s32 slot) {

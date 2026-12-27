@@ -86,7 +86,7 @@ void beam_update(Moby *moby)
 
 extern f32 g_hero_reset_offset_z;
 
-extern u8 g_hero_l07_reset_position __attribute__((sda));
+extern u8 g_hero_reset_position_l07 __attribute__((sda));
 
 extern u16 **g_instance_groups_l07;
 
@@ -110,7 +110,7 @@ void boss_enter_second_phase(Moby *moby)
     offset[2] = g_hero_reset_offset_z;
     vec_copy(offset_copy, offset);
     state = moby->pvars;
-    hero_reset_position_and_direction(&g_hero_l07_reset_position, offset_copy, 0, 1);
+    hero_reset_position_and_direction(&g_hero_reset_position_l07, offset_copy, 0, 1);
     moby->flags |= 2;
     moby->collision = 0;
     for (id_list = g_instance_groups_l07[state->mode];
@@ -187,7 +187,7 @@ void moby_steer_aim_yaw(Moby *moby)
     SiberiusShipVars *vars;
     u8 *record;
     Camera *world_info;
-    u8 *target_obj;
+    Moby *target_obj;
     f32 *dir_xy;
     f32 aim_angle;
     f32 target_yaw;
@@ -200,7 +200,7 @@ void moby_steer_aim_yaw(Moby *moby)
     if (world_info->id != 0) {
         return;
     }
-    target_obj = g_turret_target_moby_l07;
+    target_obj = (Moby *)g_turret_target_moby_l07;
     if (target_obj == 0) {
         return;
     }
@@ -208,7 +208,7 @@ void moby_steer_aim_yaw(Moby *moby)
     owner = world_info->state_buf;
     vars = moby->pvars;
     dir_xy = (f32 *)(owner + 0x160);
-    target_yaw = FastAddRotations(*(f32 *)(target_obj + 0xF8), pi);
+    target_yaw = FastAddRotations(target_obj->rot[2], pi);
     record = owner + 0x1C0;
     dir_angle = fast_arc_tan(dir_xy[0], dir_xy[1]);
     aim_angle = fast_subtract_rotations(target_yaw, dir_angle);
@@ -224,12 +224,12 @@ void moby_steer_aim_yaw(Moby *moby)
 
 extern u32 g_level_frame_count_l07 MACRO_ADDR;
 
-typedef struct { u8 pad[0xA8]; s32 ids[4]; } Rec;
+typedef struct { u8 pad[0xA8]; s32 ids[4]; } SwingshotNodesAttachedRecord;
 
 /* Updates the four attached parts of the object: places each one, and lets the player grab a Swingshot Node part or shows and hides it. */
 void swingshot_nodes_update_attached(Moby *moby)
 {
-    Rec *vars = moby->pvars;
+    SwingshotNodesAttachedRecord *vars = moby->pvars;
     u32 frame_slot = ((s32)moby >> 8) & 7;
     s32 i;
 

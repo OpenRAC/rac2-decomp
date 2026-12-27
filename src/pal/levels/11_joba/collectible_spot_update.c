@@ -11,7 +11,7 @@
 #include "game/audio.h"
 #include "vector_math.h"
 
-extern CheckpointState g_level_l11_checkpoint;
+extern CheckpointState g_level_checkpoint_l11;
 
 /* collectible_spot_update_pal, the PAL copy of collectible_spot_update: the same C, where hero_reset_position_and_direction
    becomes hero_reset_position_and_direction_pal. */
@@ -26,7 +26,7 @@ extern void hero_reset_position_and_direction_pal(float *, float *, int, int);
 void collectible_spot_update_pal(Moby *moby) {
     float position[4];
     float rotation[4];
-    CollectibleSpotVars *vars = moby->pvars;
+    CollectibleSpotVars *childIds = moby->pvars;
     int count, slot;
     VoicePoolRow *record;
     u8 *counter;
@@ -34,7 +34,7 @@ void collectible_spot_update_pal(Moby *moby) {
         if (g_focus_lock_flag) {
             u16 id = (u16)moby->uid;
             int bits;
-            if (g_level_l11_checkpoint.mobys.gone[(short)id] == 0) {
+            if (g_level_checkpoint_l11.mobys.gone[(short)id] == 0) {
                 bits = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400];
                 if ((u16)moby->uid & 1) bits = (bits >> 4) & 7;
                 else bits &= 7;
@@ -54,22 +54,22 @@ void collectible_spot_update_pal(Moby *moby) {
     }
     if (vec_distance_xy(moby->position, g_hero.motion.pos) < 32.0f) {
         if (g_current_map_index == LEVEL_JOBA) {
-            record = VOICE_ROW(vars->slot);
+            record = VOICE_ROW(childIds->slot);
             if ((int)record->voice.moby != (int)g_hero.moby || record->voice.state == VOICE_FREE)
-                vars->slot = snd_start_in_slot(27, 6, (int)g_hero.moby);
+                childIds->slot = snd_start_in_slot(27, 6, (int)g_hero.moby);
         }
     } else {
-        slot = vars->slot;
+        slot = childIds->slot;
         if (slot != -1) {
             record = VOICE_ROW(slot);
             if ((int)record->voice.moby == (int)g_hero.moby && record->voice.state) snd_stop_voice(slot);
         }
-        vars->slot = -1;
+        childIds->slot = -1;
     }
     if (!flag_is_third_pending_set(moby)) {
         u16 id = (u16)moby->uid;
         int bits;
-        if (!g_level_l11_checkpoint.mobys.gone[(short)id]) {
+        if (!g_level_checkpoint_l11.mobys.gone[(short)id]) {
             bits = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400];
             if (!(((u16)moby->uid & 1)
                 ? ((bits >> 4) & 7) != 0
@@ -79,7 +79,7 @@ void collectible_spot_update_pal(Moby *moby) {
         }
     }
     for (count = 0; count < 8; count++) {
-        if (((int *)vars)[count] != -1) DeleteMoby(&g_moby_pool_start_l11[((int *)vars)[count]]);
+        if (((int *)childIds)[count] != -1) DeleteMoby(&g_moby_pool_start_l11[((int *)childIds)[count]]);
     }
     {
         int counter_id = (u16)moby->uid;
@@ -92,12 +92,12 @@ void collectible_spot_update_pal(Moby *moby) {
         }
     }
     {
-        int final_slot = vars->slot;
+        int final_slot = childIds->slot;
         if (final_slot != -1) {
             record = VOICE_ROW(final_slot);
             if ((int)record->voice.moby == (int)g_hero.moby && record->voice.state) snd_stop_voice(final_slot);
         }
-        vars->slot = -1;
+        childIds->slot = -1;
         DeleteMoby(moby);
     }
 }

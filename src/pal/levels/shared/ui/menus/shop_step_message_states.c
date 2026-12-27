@@ -26,18 +26,16 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-/* shop_l00_step_message_states_pal, the PAL copy of shop_step_message_states: the same C, where each string pointer passed to
+/* shop_step_message_states_l00_pal, the PAL copy of shop_step_message_states: the same C, where each string pointer passed to
  * shop_set_message_text becomes a GetLocalizedString(id) lookup (ids 0x1B72, 0x1B70, 0x1B71, 0x1B6F). The level twin
  * of shop_step_message_states_pal in src/pal/game/ui/menus/shop_step_message_states.c. */
 #include "structs/memcard.h"
-
-extern void shop_mark_bought_special_items_owned(void);
 
 extern VendorState g_vendor_menu_state;
 extern s32 g_special_items_bought_flags;
 
 /* Steps the shop message states: shows the memory card result message and moves on. */
-void shop_l00_step_message_states_pal(void) {
+void shop_step_message_states_l00_pal(void) {
     switch (g_vendor_menu_state.special_step) {
     case 0:
     case 2:

@@ -5,10 +5,8 @@
 #include "game/math.h"
 #include "game/camera.h"
 #include "structs/camera.h"
+#include "game/moby.h"
 extern CameraSystem g_camera;
-extern void cam_rebuild_look_at_from_hero(void);
-extern void moby_save_vectors(void);
-extern void moby_restore_vectors(void);
 /* Starts a camera mode change: stores the new camera data, picks the transition setup and resets its timers. */
 void cam_begin_mode_change(char *from)
 {

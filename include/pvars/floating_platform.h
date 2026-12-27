@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 2849.
  * Its update: UpdateFloatingPlatform.
@@ -19,7 +21,7 @@ typedef struct FloatingPlatformVars {
     /* 0xB0 */ f32 start_position[4];
     /* 0xC0 */ s32 linked_moby;
     /* 0xC4 */ s32 sink_delay;
-    /* 0xC8 */ void *attached;
+    /* 0xC8 */ struct Moby *attached;
     /* 0xCC */ u8 pad_CC[0x4];
     /* 0xD0 */ f32 bob_phase;
     /* 0xD4 */ f32 bob_speed;

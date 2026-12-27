@@ -5,6 +5,14 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/moby.h"
+
+typedef struct { u8 bytes[16]; } GornHudSpritesBlock;
+
+typedef struct {
+    u8 pad00[0x60];
+    s32 timer;
+} HudTimerVars;
 
 /* gorn_hud_draw_sprites_pal: draws the Gorn HUD's two sprite pairs, the timed sprite pair (fading in for its
    first frames and out for its last ones, drawn in full with the countdown icon and the frame count
@@ -19,13 +27,7 @@
    The "%d" format string lies in the small-data area and is addressed with one unsplit `la`, which
    is why retail loads the frame count before it. */
 
-typedef struct { u8 bytes[16]; } Block;
-
 /* The HUD object's variables: the timed sprite pair's frame countdown. */
-typedef struct {
-    u8 pad00[0x60];
-    s32 timer;
-} HudTimerVars;
 
 extern u8 *g_hud_blink_moby_l15 __attribute__((sda));
 extern s32 g_gorn_hud_timer_started_flag __attribute__((sda));
@@ -37,7 +39,7 @@ extern s32 g_gorn_hud_bar_x __attribute__((sda)), g_gorn_hud_text_x __attribute_
 extern s32 g_gorn_hud_icon_y, g_gorn_hud_badge_y, g_gorn_hud_bar_y, g_gorn_hud_text_y;
 extern f32 g_hud_scale_l15;
 extern s32 g_hud_mode_l15;
-extern Block g_gorn_hud_color;
+extern GornHudSpritesBlock g_gorn_hud_color;
 extern char g_str_gorn_hud_format[] MACRO_ADDR;
 
 extern s32 sprintf(char *, char *, ...);
@@ -85,11 +87,11 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 
 void gorn_hud_draw_sprites_pal(s32 first, s32 timed, s32 third, s32 fourth)
 {
-    HudTimerVars *vars = *(HudTimerVars **)(g_hud_blink_moby_l15 + 0x68);
+    HudTimerVars *vars = ((Moby *)(u8 *)g_hud_blink_moby_l15)->pvars;
     f32 fade;
     void *sprite;
     char text[128];
-    Block color;
+    GornHudSpritesBlock color;
 
     if (!g_gorn_hud_timer_started_flag) {
         g_gorn_hud_last_time = g_current_map_index[3];
@@ -133,9 +135,9 @@ void gorn_hud_draw_sprites_pal(s32 first, s32 timed, s32 third, s32 fourth)
             }
             sprintf(text, g_str_gorn_hud_format, g_current_map_index[3]);
             {
-                s32 text_x = g_gorn_hud_badge_x + 5;
+                s32 textX = g_gorn_hud_badge_x + 5;
 
-                text_draw_medium(text_x, label_y((void *)text_x, (f32)(g_gorn_hud_badge_y + 2), g_hud_scale_l15, 0.5f, 1),
+                text_draw_medium(textX, label_y((void *)textX, (f32)(g_gorn_hud_badge_y + 2), g_hud_scale_l15, 0.5f, 1),
                               0x80808080, text, 128);
             }
         timed_done:;

@@ -6,11 +6,11 @@
 
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/render.h"
+#include "game/moby.h"
 extern void tracked_target_offsets_update_pal(void *);
-extern void ref_L00_00410D20_00(void (*)(void *), void *);
 extern void tumbling_pieces_update_pal(void *);
 extern void target_apply_slot_color(void *);
-extern void tumbling_piece_spawn(void *, void *, void *, void *, void *, int, int, int, void *, float);
 extern int coll_process_hit(void *, int, void *, int, float);
 extern TargetSparkSlots g_target_spark_slots[];
 extern char *g_target_spark_hit_mobys[];
@@ -96,5 +96,5 @@ void target_spark_effect_update_pal(Moby *moby) {
             --*(int *)&slot->end[8];
     }
     tumbling_pieces_update_pal(moby);
-    ref_L00_00410D20_00(tracked_target_offsets_update_pal, moby);
+    gfx_register_overlay_draw_callback(tracked_target_offsets_update_pal, moby);
 }

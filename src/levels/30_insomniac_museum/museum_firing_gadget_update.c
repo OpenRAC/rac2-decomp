@@ -25,7 +25,6 @@ extern float g_museum_gadget_fx_fade __attribute__((sda));
 extern int g_museum_gadget_fx_count __attribute__((sda));
 extern int g_museum_gadget_fx_life __attribute__((sda));
 extern char g_museum_gadget_muzzle_offset[16] __attribute__((sda)), g_museum_gadget_effect_vec[16] __attribute__((sda));
-extern void euler_rotation_basis(void *,void *);
 extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, float, unsigned, float, int);
 extern void cam_moby_init_tracking(void *,int,int,void *,void *,int,float);
 /* Updates a museum gadget (moby class 3142). When triggered it fires an effect from a fixed spot, waits for it to end, then fades and returns to its home place. */

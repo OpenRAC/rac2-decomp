@@ -7,9 +7,9 @@
 #include "game/math.h"
 #include "structs/camera.h"
 #include "structs/world_quad.h"
+#include "game/gameplay.h"
 
 extern void gfx_init_effect_packet(char *);
-extern void gfx_draw_facing_glow_small(void *, float *);
 #define EFFECT_COPY(destination, source) (*(VecQuad *)(destination) = *(VecQuad *)(source))
 
 extern CameraSystem g_ribbon_beam_camera_view;

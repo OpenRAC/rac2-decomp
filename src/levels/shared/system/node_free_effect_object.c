@@ -5,11 +5,11 @@ typedef struct SUB {
     unsigned char f17;
 } SUB;
 
-typedef struct OBJ {
+typedef struct NodeFreeEffectObject {
     long f0;
     char pad0[0x20 - 8];
     SUB s20;
-} OBJ;
+} NodeFreeEffectObject;
 
 extern char g_effect_path_node_table[];
 
@@ -21,7 +21,7 @@ void node_free_effect_object(int idx)
     char *base = g_effect_path_node_table;
     char *at = base + 0x10;
     char *slot = at + (unsigned char)idx * 0x1C;
-    OBJ *obj = *(OBJ **)slot;
+    NodeFreeEffectObject *obj = *(NodeFreeEffectObject **)slot;
 
     if (obj != 0) {
         SUB *extra = &obj->s20;
@@ -29,7 +29,7 @@ void node_free_effect_object(int idx)
         if ((obj->f0 & 0x80FF) == 0x51)
             if (extra->f17 == index) {
                 part_kill(obj);
-                *(OBJ **)slot = 0;
+                *(NodeFreeEffectObject **)slot = 0;
             }
     }
 }

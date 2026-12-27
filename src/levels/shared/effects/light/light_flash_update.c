@@ -59,7 +59,7 @@ void light_flash_update(Moby *object, void *origin)
         FastVecScale(scale, axis, 1.75f);
         FastVecAdd(position, position, scale);
         if (state->light == -1) {
-            state->light = part_l00_alloc_effect_slot_2(position, 14.0f, 0.0f, red, green, blue);
+            state->light = part_alloc_effect_slot_2_l00(position, 14.0f, 0.0f, red, green, blue);
         } else {
             PointLight *light = &g_point_lights_l00[state->light];
             qcopy(light->position, position);

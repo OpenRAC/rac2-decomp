@@ -87,7 +87,7 @@ cleanup:
             state->target[2] = 0;
             FastVecAdd(state->target, state->target, state->target_offset);
         }
-        result = moby_l01_turn_toward_target(actor, state->target);
+        result = moby_turn_toward_target_l01(actor, state->target);
         if (result == 128 || (state->move.blocked_frames && actor->state_time > 40) || actor->state_time > 180) moby_set_state(actor, 1, -1);
         break;
     }

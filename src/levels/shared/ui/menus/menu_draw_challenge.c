@@ -7,7 +7,7 @@
 
 extern UiState *g_ui_l02;
 extern float g_hud_scale_l02;
-extern int g_hud_l02_mode;
+extern int g_hud_mode_l02;
 
 /* Returns scale * value + half truncated to an integer. The test on the HUD mode does not change
    the result. */
@@ -16,7 +16,7 @@ static __inline__ int menu_coord(float scale, float value, float half, int activ
     float scaled = scale * value + half;
     int result = scaled;
 
-    if (result != 0 && g_hud_l02_mode == active)
+    if (result != 0 && g_hud_mode_l02 == active)
         scaled = 1.0f;
     return result;
 }
@@ -37,7 +37,7 @@ static __inline__ int menu_coord2(float scale, float value, float half)
    tests on the mode and handle do not change the result. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
-    int mode = g_hud_l02_mode;
+    int mode = g_hud_mode_l02;
     float scaled = value * scale + half;
     int result = scaled;
     void *copy;

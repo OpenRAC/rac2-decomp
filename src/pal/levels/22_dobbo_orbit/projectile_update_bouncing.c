@@ -36,7 +36,7 @@ extern void *part_spawn_water_drop_pal(void *, void *, int, int);
 extern void part_spawn_big_explosion_pal(void *, void *, void *);
 
 /* Moves a thrown projectile one step. It bounces off what it hits and sprays sparks when it lands in the water or hits the ground. */
-void projectile_l22_update_bouncing_pal(Moby *moby) {
+void projectile_update_bouncing_l22_pal(Moby *moby) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -44,7 +44,7 @@ void projectile_l22_update_bouncing_pal(Moby *moby) {
     } frame;
     DobboProjectileVars *vars = moby->pvars;
     char *position = moby->position;
-    int i, lifetime;
+    int spark_count, spark_life;
     float angle, speed;
 
     frame.velocity.q = 0;
@@ -74,7 +74,7 @@ void projectile_l22_update_bouncing_pal(Moby *moby) {
     frame.packet.strength = 1;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
-            char *effect;
+            char *splash;
             Vec4 *spread;
             RippleDisturb(g_ripple_surfaces_l00, g_ripple_surface_count_l00, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
@@ -84,21 +84,21 @@ void projectile_l22_update_bouncing_pal(Moby *moby) {
             frame.position.f[0] = moby->position[0];
             frame.position.f[1] = moby->position[1];
             frame.position.f[2] = g_collision_hit_l00.point.f[2];
-            effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
-            if (effect)
-                effect[0x23] = 0x70;
+            splash = moby_spawn_scaled_effect(&frame.position, 2.0f);
+            if (splash)
+                splash[0x23] = 0x70;
             spread = &frame.spread;
-            i = 15;
+            spark_count = 15;
             do {
-                --i;
+                --spark_count;
                 angle = math_random_angle();
                 speed = math_random_float_range(0.0f, 0.060000002f);
                 frame.spread.f[0] = FastCos(angle) * speed;
                 frame.spread.f[1] = FastSin(angle) * speed;
                 frame.spread.f[2] = math_random_float_range(0.060000002f, PAL_SPEED(PER_SEC(6.5f)));
-                lifetime = math_random_int_range(90, 120);
-                part_spawn_water_drop_pal(&frame.position, spread, math_random_int_below(2), lifetime);
-            } while (i >= 0);
+                spark_life = math_random_int_range(90, 120);
+                part_spawn_water_drop_pal(&frame.position, spread, math_random_int_below(2), spark_life);
+            } while (spark_count >= 0);
         } else {
             /* The hit branch re-reads the &g_collision_hit_l00 record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
@@ -139,7 +139,7 @@ void projectile_l22_update_bouncing_pal(Moby *moby) {
 
 
 extern unsigned char g_bouncing_weapon_index;
-extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
+extern void part_spawn_impact_burst_l00_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
 
 /* Moves a projectile one step along its velocity and bounces it off walls and objects it hits. */
@@ -211,6 +211,6 @@ void projectile_update_motion_pal(Moby *moby) {
         if (vars->unk_14 < 17)
             part_spawn_big_explosion_pal(moby, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst_pal(moby, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00_pal(moby, &frame.velocity, &frame.normal);
     }
 }

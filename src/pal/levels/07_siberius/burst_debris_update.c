@@ -20,7 +20,7 @@ extern float g_debris_child_param_range_gp[] SDATA(D_L07_001B0C30);
    lifetime. */
 void burst_debris_update_pal(Moby *moby)
 {
-    float vec[4] __attribute__((aligned(16)));
+    float velocity[4] __attribute__((aligned(16)));
     int i;
     float child_param_a, child_param_b;
     Moby *child;
@@ -31,9 +31,9 @@ void burst_debris_update_pal(Moby *moby)
         break;
     case 1:
         if (flag_is_third_pending_set(moby)) {
-            matrix_mul_vec3(vec, g_debris_velocity_matrix, moby->rot_rows);
-            FastVecAdd(vec, vec, moby->position);
-            part_spawn_blast_effect_moby_pal(moby, vec, moby->rot_rows[1], 0.0f);
+            matrix_mul_vec3(velocity, g_debris_velocity_matrix, moby->rot_rows);
+            FastVecAdd(velocity, velocity, moby->position);
+            part_spawn_blast_effect_moby_pal(moby, velocity, moby->rot_rows[1], 0.0f);
             moby_set_state(moby, 2, -1);
         }
         break;
@@ -41,13 +41,13 @@ void burst_debris_update_pal(Moby *moby)
         if (flag_set_first_pending(moby))
             PlayMobySound(0, 0, moby);
         for (i = 0; i < 9; i++) {
-            vec[0] = math_random_float_range(g_debris_velocity_range[0], g_debris_velocity_range[4]) * PAL_SPEED(PER_SEC(1));
-            vec[1] = math_random_float_range(g_debris_velocity_range[1], g_debris_velocity_range[5]) * PAL_SPEED(PER_SEC(1));
-            vec[2] = math_random_float_range(g_debris_velocity_range[2], g_debris_velocity_range[6]) * PAL_SPEED(PER_SEC(1));
-            matrix_mul_vec3(vec, vec, moby->rot_rows);
+            velocity[0] = math_random_float_range(g_debris_velocity_range[0], g_debris_velocity_range[4]) * PAL_SPEED(PER_SEC(1));
+            velocity[1] = math_random_float_range(g_debris_velocity_range[1], g_debris_velocity_range[5]) * PAL_SPEED(PER_SEC(1));
+            velocity[2] = math_random_float_range(g_debris_velocity_range[2], g_debris_velocity_range[6]) * PAL_SPEED(PER_SEC(1));
+            matrix_mul_vec3(velocity, velocity, moby->rot_rows);
             child_param_a = math_random_signed_float_range(g_debris_child_param_range[0], g_debris_child_param_range[1]);
             child_param_b = math_random_float_range(g_debris_child_param_range_gp[2], g_debris_child_param_range[3]);
-            child = cam_moby_create_pal(moby, 2, moby->oclass, i, moby->position, moby->rot, vec, 255, child_param_a, child_param_b);
+            child = cam_moby_create_pal(moby, 2, moby->oclass, i, moby->position, moby->rot, velocity, 255, child_param_a, child_param_b);
             if (child) {
                 *(void (**)(char *))&child->update = burst_debris_update_pal;
                 child->flags |= 0x2000;

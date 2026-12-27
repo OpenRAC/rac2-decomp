@@ -19,19 +19,12 @@ extern PoolEffectSlots g_pool_effect_slots[3];
 extern char g_emitter_origin[] MACRO_ADDR;
 extern TargetInfo *moby_get_target_info(void *object);
 
-extern char *Ffc961fca_FUN_002AD0B0(char *a1);
 
-extern void Ffc961fca_FUN_00283410(char *dst, char *src);
 
-extern void Ffc961fca_FUN_00282CC0(char *dst, char *src, char *tail);
 
-extern void Ffc961fca_FUN_00282CF0(char *dst, char *src, char *tail);
 
-extern void Ffc961fca_FUN_00283698(char *dst, char *src);
 
-extern void Ffc961fca_FUN_00283098(char *dst, char *src, char *tail);
 
-extern void Ffc961fca_FUN_00283738(char *dst, char *src, char *tail);
 
 extern void DeleteMoby(void *);
 extern void refresh_moby_spatial_bounds_from_basis(void *);
@@ -124,7 +117,6 @@ void swingshot_hook_update(Moby *hook)
 
 extern Moby *g_turret_target_moby __attribute__((sda));
 extern float g_draw_frame_time_ratio[] __attribute__((sda));
-extern void moby_carry_with_surface(Moby *, char *);
 extern void moby_set_state(unsigned char *, unsigned char, int);
 extern void DeleteMoby(void *);
 
@@ -157,23 +149,23 @@ void moby_carry_with_surface(Moby *moby, char *surface_moby)
     char surface_rotation[64];
     char inverse_rotation[64];
     char record_rotation[64];
-    char *surface_record = Ffc961fca_FUN_002AD0B0(surface_moby);
+    char *surface_record = moby_get_ride(surface_moby);
 
     if (surface_record == 0)
         return;
-    Ffc961fca_FUN_00283410(surface_rotation, surface_record);
-    Ffc961fca_FUN_00282CC0(moby->position, moby->position, surface_record + 16);
-    Ffc961fca_FUN_00282CF0(moby->position, moby->position, surface_moby + 16);
+    euler_to_matrix(surface_rotation, surface_record);
+    FastVecAdd(moby->position, moby->position, surface_record + 16);
+    FastVecSub(moby->position, moby->position, surface_moby + 16);
     if ((*(int *)(surface_record + 0x3C) & 2) != 0) {
-        Ffc961fca_FUN_00283410(record_rotation, surface_record + 32);
-        Ffc961fca_FUN_00283698(inverse_rotation, record_rotation);
-        Ffc961fca_FUN_00283098(moby->position, moby->position, inverse_rotation);
-        Ffc961fca_FUN_00283098(moby->position, moby->position, surface_moby + 192);
+        euler_to_matrix(record_rotation, surface_record + 32);
+        matrix_from_basis_rows(inverse_rotation, record_rotation);
+        matrix_mul_vec3(moby->position, moby->position, inverse_rotation);
+        matrix_mul_vec3(moby->position, moby->position, surface_moby + 192);
     } else {
-        Ffc961fca_FUN_00283098(moby->position, moby->position, surface_rotation);
+        matrix_mul_vec3(moby->position, moby->position, surface_rotation);
     }
-    Ffc961fca_FUN_00282CC0(moby->position, moby->position, surface_moby + 16);
-    Ffc961fca_FUN_00283738(moby->rot_rows, surface_rotation, moby->rot_rows);
+    FastVecAdd(moby->position, moby->position, surface_moby + 16);
+    multiply_matrix3x3(moby->rot_rows, surface_rotation, moby->rot_rows);
 }
 
 /* GroundAttachedUpdate: per-frame update of ground-attached crates and their stacks, after RAC1's
@@ -248,7 +240,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
     Vec4A *own_position, *member_position, *stacked_position, *support_probe_position;
     SupportPath *route;
     s32 group, old_flags, i, member_flags;
-    SupportMoby *below;
+    Moby *below;
 
     vars = moby->vars;
     group = moby->group;
@@ -328,8 +320,8 @@ void GroundAttachedUpdate(SupportMoby *moby) {
                         vars->support = g_collision_hit.moby;
                         stacked_position = &moby->position;
                         below = g_collision_hit.moby;
-                        qcopy_nc(stacked_position, &below->position);
-                        FastVecAdd(stacked_position, stacked_position, &below->offset);
+                        qcopy_nc(stacked_position, below->position);
+                        FastVecAdd(stacked_position, stacked_position, below->rot_rows[2]);
                         vars = ((SupportHit *)&g_collision_hit)->moby->vars;
                         if (moby_is_in_special_class_range(moby) != 0) {
                             vars->above = moby;
@@ -548,9 +540,9 @@ void UpdateEffectSlots(void *owner)
             if (pvars) {
                 gravity_get_dir_at_object(effect->object, up_offset, 1);
                 FastVecScale(up_offset, up_offset, pvars->aim_height);
-                FastVecAdd(effect->position, up_offset, effect->object + 16);
+                FastVecAdd(effect->position, up_offset, effect->object->position);
             } else {
-                qcopy(effect->position, effect->object + 16);
+                qcopy(effect->position, effect->object->position);
             }
             time_left_fraction = IntToFloat(effect->timer);
             time_left_fraction /= IntToFloat(effect->duration);
@@ -599,6 +591,6 @@ void gfx_extrapolate_curve_end(Vec4f *points, int count)
 {
     char step[16];
 
-    Fc936841d_FUN_00282CF0(step, (char *)&points[count - 2], (char *)&points[count - 3]);
-    Fc936841d_FUN_00282CC0((char *)&points[count - 1], (char *)&points[count - 2], step);
+    FastVecSub(step, (char *)&points[count - 2], (char *)&points[count - 3]);
+    FastVecAdd((char *)&points[count - 1], (char *)&points[count - 2], step);
 }

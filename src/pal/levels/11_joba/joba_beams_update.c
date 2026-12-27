@@ -47,7 +47,7 @@ void joba_beams_update_pal(Moby *object) {
     struct { u8 pad[0x18]; u8 kind, flags; u16 id; u8 tail[0x14]; } query __attribute__((aligned(16)));
     JobaBeamsUpdateVars *data = object->pvars;
     s32 i;
-    f32 fraction;
+    f32 t;
     moby_transform_joint_to_world(object,1,starts[0]);
     moby_transform_joint_to_world(object,0,starts[1]);
     for (i=0;i<2;i++) {
@@ -76,9 +76,9 @@ void joba_beams_update_pal(Moby *object) {
                 if (joba_beam_pick_target_point(object,(u8 *)data+0x210+i*16,(u8 *)data+0x1F0+i*16))
                     ((PathState *)data)->repeat[i]=g_joba_beam_repeat_count;
             } else {
-                fraction=IntToFloat(((PathState *)data)->timer[i]);
-                fraction/=IntToFloat(g_joba_beam_phase_frames_a);
-                ((PathState *)data)->scale[i]=fraction;
+                t=IntToFloat(((PathState *)data)->timer[i]);
+                t/=IntToFloat(g_joba_beam_phase_frames_a);
+                ((PathState *)data)->scale[i]=t;
             }
             break;
         case 2:
@@ -86,13 +86,13 @@ void joba_beams_update_pal(Moby *object) {
             if (((PathState *)data)->timer[i]<=PAL_FRAMES(g_joba_beam_phase_frames_b)) {
                 u8 *path;
                 s32 off;
-                fraction=IntToFloat(((PathState *)data)->timer[i]);
-                fraction/=IntToFloat(PAL_FRAMES(g_joba_beam_phase_frames_b));
+                t=IntToFloat(((PathState *)data)->timer[i]);
+                t/=IntToFloat(PAL_FRAMES(g_joba_beam_phase_frames_b));
                 off=i*0xA0;
                 path=(u8 *)data+0xA0+off;
-                *(f32 *)((u8 *)((u8 *)data+off) + 0xB0)=((PathState *)data)->origin[i].x+(((PathState *)data)->target[i].x-((PathState *)data)->origin[i].x)*fraction;
-                *(f32 *)((u8 *)((u8 *)data+off) + 0xB4)=((PathState *)data)->origin[i].y+(((PathState *)data)->target[i].y-((PathState *)data)->origin[i].y)*fraction;
-                *(f32 *)((u8 *)((u8 *)data+off) + 0xB8)=((PathState *)data)->origin[i].z+(((PathState *)data)->target[i].z-((PathState *)data)->origin[i].z)*fraction;
+                *(f32 *)((u8 *)((u8 *)data+off) + 0xB0)=((PathState *)data)->origin[i].x+(((PathState *)data)->target[i].x-((PathState *)data)->origin[i].x)*t;
+                *(f32 *)((u8 *)((u8 *)data+off) + 0xB4)=((PathState *)data)->origin[i].y+(((PathState *)data)->target[i].y-((PathState *)data)->origin[i].y)*t;
+                *(f32 *)((u8 *)((u8 *)data+off) + 0xB8)=((PathState *)data)->origin[i].z+(((PathState *)data)->target[i].z-((PathState *)data)->origin[i].z)*t;
                 FastVecSub(delta,path+0x10,path);
                 vec_scale_to_length(delta,delta,PAL_SPEED(PER_SEC(2)));
                 make_hit_descriptor(&query,object,0x210001,delta,((u8 *)data)[0x34]);
@@ -100,17 +100,17 @@ void joba_beams_update_pal(Moby *object) {
                 query.flags=3;
                 query.id=(u16)object->oclass;
                 if (CollLine(path,path+0x10,0,object,&query)) {
-                    u8 *hit=g_collision_hit_l11.moby;
-                    if (hit && *(s16 *)((u8 *)hit + 0xAA)!=0xC7D) {
-                        u8 *snapshot;
+                    Moby *hit=g_collision_hit_l11.moby;
+                    if (hit && hit->oclass!=0xC7D) {
+                        Moby *snapshot;
                         part_spawn_beam_hit_sparks_pal(path+0x10,15);
                         qcopy((u8 *)data+0x1F0+i*16,(u8 *)data+i*0xA0+0xB0);
                         ((PathState *)data)->timer[i]=0;
                         ((PathState *)data)->state[i]=4;
                         snapshot=g_collision_hit_l11.moby;
-                        ((PathState *)data)->hit[i]=snapshot;
+                        ((PathState *)data)->hit[i]=(unsigned char *)snapshot;
                         qcopy((u8 *)data+i*0xA0+0xB0,g_collision_hit_l11.point.f);
-                        qcopy((u8 *)data+0x230+i*16,snapshot+0x10);
+                        qcopy((u8 *)data+0x230+i*16,snapshot->position);
                         if (g_hero.damage_source_moby==object) data->unk_296=1;
                     }
                 }
@@ -140,11 +140,11 @@ void joba_beams_update_pal(Moby *object) {
         }
         case 4:
             if (((PathState *)data)->timer[i]<PAL_FRAMES(g_joba_beam_phase_frames_c)) {
-                fraction=IntToFloat(((PathState *)data)->timer[i]);
-                fraction/=IntToFloat(PAL_FRAMES(g_joba_beam_phase_frames_c));
-                *(f32 *)((u8 *)((u8 *)data+i*0xA0) + 0xA0)=((PathState *)data)->origin[i].x+(((PathState *)data)->target[i].x-((PathState *)data)->origin[i].x)*fraction;
-                *(f32 *)((u8 *)((u8 *)data+i*0xA0) + 0xA4)=((PathState *)data)->origin[i].y+(((PathState *)data)->target[i].y-((PathState *)data)->origin[i].y)*fraction;
-                *(f32 *)((u8 *)((u8 *)data+i*0xA0) + 0xA8)=((PathState *)data)->origin[i].z+(((PathState *)data)->target[i].z-((PathState *)data)->origin[i].z)*fraction;
+                t=IntToFloat(((PathState *)data)->timer[i]);
+                t/=IntToFloat(PAL_FRAMES(g_joba_beam_phase_frames_c));
+                *(f32 *)((u8 *)((u8 *)data+i*0xA0) + 0xA0)=((PathState *)data)->origin[i].x+(((PathState *)data)->target[i].x-((PathState *)data)->origin[i].x)*t;
+                *(f32 *)((u8 *)((u8 *)data+i*0xA0) + 0xA4)=((PathState *)data)->origin[i].y+(((PathState *)data)->target[i].y-((PathState *)data)->origin[i].y)*t;
+                *(f32 *)((u8 *)((u8 *)data+i*0xA0) + 0xA8)=((PathState *)data)->origin[i].z+(((PathState *)data)->target[i].z-((PathState *)data)->origin[i].z)*t;
             } else if (((PathState *)data)->repeat[i]<g_joba_beam_repeat_count) {
                 u8 *path=(u8 *)data+0xA0+i*0xA0;
                 ((PathState *)data)->repeat[i]++;

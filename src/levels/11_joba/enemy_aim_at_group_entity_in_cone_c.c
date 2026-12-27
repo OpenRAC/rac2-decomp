@@ -8,7 +8,7 @@
 #include "pvars/joba_turret_enemy.h"
 
 /* Aims the object at the first entity of its target group that is in range and inside its
- * view cone and hands a turned aim point to moby_l01_turn_toward_target. Returns 1 if one was found.
+ * view cone and hands a turned aim point to moby_turn_toward_target_l01. Returns 1 if one was found.
  *
  * The unit needs -frac2-zero-ti-por (the por/sq clear of the vector at 0($sp)) and
  * -frac2-keep-block-order. The list-pointer guard before the aim code is deleted by the
@@ -77,7 +77,7 @@ s32 enemy_aim_at_group_entity_in_cone_c(Moby *obj)
         FastVecAdd(aim_point, aim_point, entity->position);
         saved_value = state->move.arrive_distance;
         state->move.arrive_distance = 0.0001f;
-        moby_l01_turn_toward_target(obj, aim_point);
+        moby_turn_toward_target_l01(obj, aim_point);
         state->move.arrive_distance = saved_value;
         return 1;
     }

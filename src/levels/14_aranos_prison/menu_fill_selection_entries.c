@@ -7,7 +7,7 @@
 
 extern int g_menu_entry_ids[];
 extern LevelMenuText g_menu_source_entries_l14[];
-extern char g_menu_l14_entry_callback[];
+extern char g_menu_entry_callback_l14[];
 extern MenuPageItem g_menu_selection_entries[];
 /* Reloaded at each search step in retail. */
 extern int * volatile g_map_id_list_l14 __attribute__((sda));
@@ -19,7 +19,7 @@ int menu_fill_selection_entries(char *menu) {
     int *list;
     for (i = 0; i < 28 && g_menu_entry_ids[i]; i++) {
         g_menu_selection_entries[i].action = LIST_OPENS_PAGE;
-        g_menu_selection_entries[i].page = g_menu_l14_entry_callback;
+        g_menu_selection_entries[i].page = g_menu_entry_callback_l14;
         g_menu_selection_entries[i].text = g_menu_source_entries_l14[g_menu_entry_ids[i]].name;
         g_menu_selection_entries[i].subtext = g_menu_source_entries_l14[g_menu_entry_ids[i]].subtext;
     }

@@ -16,7 +16,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/render.h"
-
+#include "game/moby.h"
 
 /* saur_beast_update: the level's state-machine update (switch on 0x95), twin of barlow_creature_update.
    Its own -G8 unit with -frac2-hazard-labels (retail keeps the branch label on the mtc1 hazard
@@ -46,24 +46,12 @@ extern void saur_beast_update_base_us2(u8 *);
 extern void saur_beast_step_timer_clear_flags(u8 *);
 extern void saur_beast_draw_beam(u8 *);
 extern void joba_walk_and_scatter_dust(u8 *, void *);
-extern void moby_set_controller_speed_limits(u8 *, f32, f32, f32, f32);
-extern void moby_set_state(u8 *, s32, s32);
-extern s32 moby_dispatch_action_by_kind(u8 *, void *);
 extern void SetDeathBits_us2(u8 *, s32, s32);
 extern void DeleteMoby(void *);
-extern void moby_wander_around_home_point(u8 *, void *, f32, f32);
-extern f32 moby_turn_toward_position(u8 *, void *, void *, f32, f32, f32);
-extern s32 moby_l01_turn_toward_target(u8 *, void *);
-extern void make_hit_descriptor(void *, void *, s32, f32, void *);
 extern s32 coll_process_hit(void *, f32, s32, void *, void *);
-extern s32 moby_move_to_target_temp_limits(u8 *, void *, f32, s32, f32, f32);
-extern f32 moby_get_anim_value(u8 *);
 extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, void *, f32, s32);
 extern s32 coll_test_hit_at_bone(void *, f32, f32, s32, s32, f32, s32, s32, s32);
 extern s32 math_is_value_within_step_us2(u8 *, f32);
-extern void moby_set_flag_bit(u8 *, s32);
-extern void part_l04_spawn_paired_sparks(void *, s32);
-extern s32 moby_step_controller(u8 *, void *, f32);
 extern void anim_play_on_self_and_owner(u8 *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 
 /* Updates the Jobian Saur-Beast each frame: picks its next action from its current state, walks toward or attacks the player, and puffs smoke and effects. */
@@ -117,7 +105,7 @@ void saur_beast_update_us2(Moby *saur) {
                 anim_play_on_self_and_owner(saur, 4, 3, 0, 0xC);
             }
         } else if (pvars->area_path != -1 &&
-                   point_in_path_xy(g_hero.motion.pos, (unsigned char *)g_paths_l11[pvars->area_path]->points,
+                   point_in_path_xy(g_hero.motion.pos, g_paths_l11[pvars->area_path]->points,
                                  g_paths_l11[pvars->area_path]->count) != 0) {
             anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
             moby_set_controller_speed_limits(saur, PER_SEC(1), 0.5f, DEG_PER_SEC(4), PER_SEC(DEG(360)));
@@ -149,7 +137,7 @@ void saur_beast_update_us2(Moby *saur) {
         if (flag_set_second_pending(saur) != 0)
             moby_set_controller_speed_limits(saur, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (pvars->area_path == -1 ||
-            point_in_path_xy(g_hero.motion.pos, (unsigned char *)g_paths_l11[pvars->area_path]->points,
+            point_in_path_xy(g_hero.motion.pos, g_paths_l11[pvars->area_path]->points,
                           g_paths_l11[pvars->area_path]->count) == 0) {
             if ((u16)(pvars->attack_kind - 1) >= 2) {
                 if (saur->state == 0x11 || saur->state == 0x14 || saur->state == 0x10) {
@@ -254,26 +242,26 @@ void saur_beast_update_us2(Moby *saur) {
         }
         break;
     case 3: {
-        u8 *p;
+        Moby *p;
 
         p = pvars->target;
-        if ((p[0x60] & 2) || p == 0)
+        if ((p->anim_flags & 2) || p == 0)
             moby_set_state(saur, 0xE, 2);
         break;
     }
     case 5:
-        if (pvars->start_path != -1 && path_follow_nodes(saur, (int *)g_paths_l11[pvars->start_path]) != 0) {
+        if (pvars->start_path != -1 && path_follow_nodes(saur, g_paths_l11[pvars->start_path]) != 0) {
             moby_set_state(saur, 7, -1);
             anim_play_on_self_and_owner(saur, 4, 3, 0, 0xA);
-            path_set_follower_nodes(saur, (int *)g_paths_l11[pvars->start_path], 0, 1);
+            path_set_follower_nodes(saur, g_paths_l11[pvars->start_path], 0, 1);
             pvars->is_beam_on = 1;
         }
         break;
     case 6:
-        if (pvars->start_path != -1 && path_follow_nodes(saur, (int *)g_paths_l11[pvars->start_path]) != 0) {
+        if (pvars->start_path != -1 && path_follow_nodes(saur, g_paths_l11[pvars->start_path]) != 0) {
             moby_set_state(saur, 7, -1);
             anim_play_on_self_and_owner(saur, 4, 3, 0, 0xA);
-            path_set_follower_nodes(saur, (int *)g_paths_l11[pvars->start_path], 1, 0);
+            path_set_follower_nodes(saur, g_paths_l11[pvars->start_path], 1, 0);
             pvars->is_beam_on = 0;
         }
         break;
@@ -284,7 +272,7 @@ void saur_beast_update_us2(Moby *saur) {
         }
         break;
     case 13:
-        path_follow_nodes(saur, (int *)g_paths_l11[pvars->ride_path]);
+        path_follow_nodes(saur, g_paths_l11[pvars->ride_path]);
         break;
     case 11:
         fast_dec_word_timer(&pvars->timer);
@@ -349,7 +337,7 @@ void saur_beast_update_us2(Moby *saur) {
     case 19: {
         pvars->move.braking = PER_SEC_SQ(25);
         moby_set_controller_speed_limits(saur, 0.006666667f, PER_SEC(12), DEG_PER_SEC(4), PER_SEC(DEG(360)));
-        moby_l01_turn_toward_target(saur, g_hero.motion.pos);
+        moby_turn_toward_target_l01(saur, g_hero.motion.pos);
         moby_turn_toward_position(saur, g_hero.moby, &pvars->turn_velocity, 0.001f, 0.01f, 0.1f);
         pvars->frames_near = pvars->frames_near + 1;
         if (vec_distance_xy(saur->position, g_hero.motion.pos) < 2.1f) {
@@ -361,7 +349,7 @@ void saur_beast_update_us2(Moby *saur) {
         f32 pos[4] __attribute__((aligned(16)));
         f32 scaled[4] __attribute__((aligned(16)));
         f32 dir[4] __attribute__((aligned(16)));
-        u8 hit_descriptor[0x30] __attribute__((aligned(16)));
+        HitInfo hit_descriptor __attribute__((aligned(16)));
 
         moby_transform_joint_to_world((u32)saur, 1, pos);
         dir[0] = FastCos(saur->rot[2]);
@@ -370,11 +358,11 @@ void saur_beast_update_us2(Moby *saur) {
         qcopy(scaled, dir);
         FastVecScale(scaled, scaled, 2.5f);
         scaled[3] = HIT_PUSH_MARK;
-        make_hit_descriptor(hit_descriptor, saur, 0x10001, pvars->beam_damage, scaled);
-        hit_descriptor[0x19] = 1;
-        *(u16 *)(hit_descriptor + 0x1A) = (u16)saur->oclass;
-        hit_descriptor[0x18] = 0;
-        coll_process_hit(pos, 1.3f, 0, saur, hit_descriptor);
+        make_hit_descriptor(&hit_descriptor, saur, 0x10001, scaled, pvars->beam_damage);
+        hit_descriptor.strength = 1;
+        hit_descriptor.source_class = (u16)saur->oclass;
+        hit_descriptor.kind = 0;
+        coll_process_hit(pos, 1.3f, 0, saur, &hit_descriptor);
         }
         break;
     }
@@ -389,7 +377,7 @@ void saur_beast_update_us2(Moby *saur) {
         ahead_pos[1] = FastSin(saur->rot[2]) * 4.0f;
         ahead_pos[2] = 0.0f;
         FastVecAdd(ahead_pos, p, ahead_pos);
-        moby_l01_turn_toward_target(saur, g_hero.motion.pos);
+        moby_turn_toward_target_l01(saur, g_hero.motion.pos);
         pvars->frames_near = pvars->frames_near + 1;
         if (saur->anim_flags & MOBY_ANIM_ENDED) {
             anim_play_on_self_and_owner(saur, 2, 2, 0, 0xA);
@@ -406,7 +394,7 @@ void saur_beast_update_us2(Moby *saur) {
         f32 pos[4] __attribute__((aligned(16)));
         f32 scaled[4] __attribute__((aligned(16)));
         f32 dir[4] __attribute__((aligned(16)));
-        u8 hit_descriptor[0x30] __attribute__((aligned(16)));
+        HitInfo hit_descriptor __attribute__((aligned(16)));
 
         moby_transform_joint_to_world((u32)saur, 1, pos);
         dir[0] = FastCos(saur->rot[2]);
@@ -415,11 +403,11 @@ void saur_beast_update_us2(Moby *saur) {
         qcopy(scaled, dir);
         FastVecScale(scaled, scaled, 2.5f);
         scaled[3] = HIT_PUSH_MARK;
-        make_hit_descriptor(hit_descriptor, saur, 0x10001, pvars->beam_damage, scaled);
-        hit_descriptor[0x19] = 1;
-        *(u16 *)(hit_descriptor + 0x1A) = (u16)saur->oclass;
-        hit_descriptor[0x18] = 0;
-        coll_process_hit(pos, 1.3f, 0, saur, hit_descriptor);
+        make_hit_descriptor(&hit_descriptor, saur, 0x10001, scaled, pvars->beam_damage);
+        hit_descriptor.strength = 1;
+        hit_descriptor.source_class = (u16)saur->oclass;
+        hit_descriptor.kind = 0;
+        coll_process_hit(pos, 1.3f, 0, saur, &hit_descriptor);
         }
         break;
     }
@@ -430,7 +418,7 @@ void saur_beast_update_us2(Moby *saur) {
 
         vec_scale_to_length(v, saur->rot_rows, -5.5f);
         FastVecAdd(v, v, saur->position);
-        moby_move_to_target_temp_limits(saur, v, fast_arc_tan(v[0] - saur->position[0], v[1] - saur->position[1]), 0x10, -1.0f, -1.0f);
+        moby_move_to_target_temp_limits(saur, v, 0x10, fast_arc_tan(v[0] - saur->position[0], v[1] - saur->position[1]), -1.0f, -1.0f);
         }
         if (saur->state_time >= 0x79) {
             pvars->move.braking = PER_SEC_SQ(3);
@@ -462,7 +450,7 @@ void saur_beast_update_us2(Moby *saur) {
         break;
     case 17:
         moby_set_controller_speed_limits(saur, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
-        if (path_follow_nodes(saur, (int *)g_paths_l11[pvars->enter_path]) != 0) {
+        if (path_follow_nodes(saur, g_paths_l11[pvars->enter_path]) != 0) {
             moby_set_state(saur, 0x18, -1);
             anim_play_on_self_and_owner(saur, 0xF, 4, 0, 0xA);
             moby_set_controller_speed_limits(saur, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
@@ -480,7 +468,7 @@ void saur_beast_update_us2(Moby *saur) {
         s32 n;
 
         if (pvars->target != 0 && saur->seq == 9) {
-            moby_transform_joint_to_world(*(u32 *)(*(u8 **)((pvars->target) + 0x68) + 0x278), 0, spark_pos);
+            moby_transform_joint_to_world(*(u32 *)(pvars->target->pvars + 0x278), 0, spark_pos);
             spark_offset[0] = FastCos(saur->rot[2]) * 0.1f;
             spark_offset[1] = FastSin(saur->rot[2]) * 0.1f;
             spark_offset[2] = 0.0f;
@@ -567,7 +555,7 @@ void saur_beast_update_us2(Moby *saur) {
                 s32 light_slot;
                 PointLight *light_entry;
 
-                moby_transform_joint_to_world(*(u32 *)(*(u8 **)((pvars->target) + 0x68) + 0x278), 0, spark_pos);
+                moby_transform_joint_to_world(*(u32 *)(pvars->target->pvars + 0x278), 0, spark_pos);
                 spark_offset[0] = FastCos(saur->rot[2]) * 0.1f;
                 spark_offset[1] = FastSin(saur->rot[2]) * 0.1f;
                 spark_offset[2] = 0.0f;
@@ -577,10 +565,10 @@ void saur_beast_update_us2(Moby *saur) {
                 FastVecSub(pvars->beam_velocity, g_hero.motion.near_ground_point, spark_pos);
                 pvars->beam_length = 0.0f;
                 moby_set_flag_bit(saur, 0);
-                light_slot = part_l00_alloc_effect_slot_2(saur->position, 5.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+                light_slot = part_alloc_effect_slot_2_l00(saur->position, 5.0f, 0.0f, 1.0f, 0.0f, 0.0f);
                 pvars->light_slot = light_slot;
                 if (light_slot >= 0) {
-                    light_entry = (unsigned char *)&g_point_lights_l11[light_slot];
+                    light_entry = &g_point_lights_l11[light_slot];
                     qcopy(light_entry->position, pvars->end_size);
                     light_entry->radius = 5.0f;
                     light_entry->red = 1.0f;
@@ -593,7 +581,7 @@ void saur_beast_update_us2(Moby *saur) {
                 s32 light_slot;
                 PointLight *light_entry;
 
-                moby_transform_joint_to_world(*(u32 *)(*(u8 **)((pvars->target) + 0x68) + 0x278), 0, spark_pos);
+                moby_transform_joint_to_world(*(u32 *)(pvars->target->pvars + 0x278), 0, spark_pos);
                 spark_offset[0] = FastCos(saur->rot[2]) * 0.1f;
                 spark_offset[1] = FastSin(saur->rot[2]) * 0.1f;
                 spark_offset[2] = 0.0f;
@@ -607,10 +595,10 @@ void saur_beast_update_us2(Moby *saur) {
                 FastVecSub(pvars->beam_velocity, spark_offset, spark_pos);
                 pvars->beam_length = 0.0f;
                 moby_set_flag_bit(saur, 0);
-                light_slot = part_l00_alloc_effect_slot_2(saur->position, 5.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+                light_slot = part_alloc_effect_slot_2_l00(saur->position, 5.0f, 0.0f, 1.0f, 0.0f, 0.0f);
                 pvars->light_slot = light_slot;
                 if (light_slot >= 0) {
-                    light_entry = (unsigned char *)&g_point_lights_l11[light_slot];
+                    light_entry = &g_point_lights_l11[light_slot];
                     qcopy(light_entry->position, pvars->end_size);
                     light_entry->radius = 5.0f;
                     light_entry->red = 1.0f;
@@ -629,7 +617,7 @@ void saur_beast_update_us2(Moby *saur) {
                 f32 f;
                 s32 n;
 
-                moby_transform_joint_to_world(*(u32 *)(*(u8 **)((pvars->target) + 0x68) + 0x278), 0, spark_pos);
+                moby_transform_joint_to_world(*(u32 *)(pvars->target->pvars + 0x278), 0, spark_pos);
                 spark_offset[0] = FastCos(saur->rot[2]) * 0.1f;
                 spark_offset[1] = FastSin(saur->rot[2]) * 0.1f;
                 spark_offset[2] = 0.0f;
@@ -648,7 +636,7 @@ void saur_beast_update_us2(Moby *saur) {
         if (anim_time >= 3.0f) {
             if (anim_time < 9.0f) {
                 if (saur->seq == 0xA) {
-            u8 hit_descriptor[0x30] __attribute__((aligned(16)));
+            HitInfo hit_descriptor __attribute__((aligned(16)));
             f32 beam_end_pos[4] __attribute__((aligned(16)));
                                     PointLight *light_entry;
             f32 f, f3, f04, f4;
@@ -656,13 +644,13 @@ void saur_beast_update_us2(Moby *saur) {
 
             pvars->beam_length = pvars->beam_length + 1.0f;
             vec_scale_to_length(pvars->beam_step, pvars->beam_velocity, pvars->beam_length);
-            make_hit_descriptor(hit_descriptor, saur, 1, beam_damage, pvars->beam_step);
-            *(u16 *)(hit_descriptor + 0x1A) = (u16)saur->oclass;
+            make_hit_descriptor(&hit_descriptor, saur, 1, pvars->beam_step, beam_damage);
+            hit_descriptor.source_class = (u16)saur->oclass;
             FastVecAdd(pvars->beam_step, pvars->end_size, pvars->beam_step);
-            if (CollLine(pvars->end_size, pvars->beam_step, 0, saur, hit_descriptor) != 0) {
+            if (CollLine(pvars->end_size, pvars->beam_step, 0, saur, &hit_descriptor) != 0) {
                 vec_copy(pvars->beam_step, ((u8 *)&g_collision_hit_l11 + 0x20));
                 if (flag_is_third_pending_set(saur) == 0) {
-                    part_l04_spawn_paired_sparks(&g_collision_hit_l11.point.q, 6);
+                    part_spawn_paired_sparks_l04(&g_collision_hit_l11.point.q, 6);
                     moby_set_flag_bit(saur, 1);
                 }
             }
@@ -683,7 +671,7 @@ void saur_beast_update_us2(Moby *saur) {
             part_spawn_ground_effect(pvars->end_size, 0xA, f04, f4, 0x7F6F6FFF, 1, -n, &g_zero_vector_l11, 0.0f, 0);
             gfx_add_draw_callback_first(saur_beast_draw_beam, saur);
             if (pvars->light_slot >= 0) {
-                light_entry = (unsigned char *)&g_point_lights_l11[pvars->light_slot];
+                light_entry = &g_point_lights_l11[pvars->light_slot];
                 qcopy(light_entry->position, pvars->beam_step);
                 light_entry->radius = 5.0f;
                 light_entry->red = 1.0f;
@@ -698,7 +686,7 @@ void saur_beast_update_us2(Moby *saur) {
         if (anim_time >= 9.0f && anim_time < 15.0f && saur->seq == 0xA) {
                         
             if (vec_distance_xy(pvars->end_size, pvars->beam_step) > PER_SEC(100)) {
-                u8 hit_descriptor[0x30] __attribute__((aligned(16)));
+                HitInfo hit_descriptor __attribute__((aligned(16)));
                 f32 beam_end_pos[4] __attribute__((aligned(16)));
                 f32 beam_tip_pos[4] __attribute__((aligned(16)));
                 PointLight *light_entry;
@@ -707,13 +695,13 @@ void saur_beast_update_us2(Moby *saur) {
 
                 pvars->beam_length = pvars->beam_length + 1.0f;
                 vec_scale_to_length(pvars->beam_step, pvars->beam_velocity, pvars->beam_length);
-                make_hit_descriptor(hit_descriptor, saur, 1, beam_damage, pvars->beam_step);
-                *(u16 *)(hit_descriptor + 0x1A) = (u16)saur->oclass;
+                make_hit_descriptor(&hit_descriptor, saur, 1, pvars->beam_step, beam_damage);
+                hit_descriptor.source_class = (u16)saur->oclass;
                 FastVecAdd(pvars->beam_step, pvars->end_size, pvars->beam_step);
-                if (CollLine(pvars->end_size, pvars->beam_step, 0, saur, hit_descriptor) != 0) {
+                if (CollLine(pvars->end_size, pvars->beam_step, 0, saur, &hit_descriptor) != 0) {
                     vec_copy(pvars->beam_step, ((u8 *)&g_collision_hit_l11 + 0x20));
                     if (flag_is_third_pending_set(saur) == 0) {
-                        part_l04_spawn_paired_sparks(&g_collision_hit_l11.point.q, 6);
+                        part_spawn_paired_sparks_l04(&g_collision_hit_l11.point.q, 6);
                         moby_set_flag_bit(saur, 1);
                     }
                 }
@@ -732,7 +720,7 @@ void saur_beast_update_us2(Moby *saur) {
                 part_spawn_ground_effect(beam_tip_pos, 0x14, f4, f * 0.2f, 0xFF4080FF, 1, n, &g_zero_vector_l11, 0.0f, 0);
                 gfx_add_draw_callback_first(saur_beast_draw_beam, saur);
                 if (pvars->light_slot >= 0) {
-                    light_entry = (unsigned char *)&g_point_lights_l11[pvars->light_slot];
+                    light_entry = &g_point_lights_l11[pvars->light_slot];
                     qcopy(light_entry->position, pvars->beam_step);
                     light_entry->radius = 5.0f;
                     light_entry->red = 1.0f;
@@ -791,7 +779,7 @@ void saur_beast_update_us2(Moby *saur) {
             }
         } else if (saur->next_seq == 0xE) {
             moby_set_controller_speed_limits(saur, PER_SEC(8), PER_SEC(4), DEG_PER_SEC_SQ(2000), DEG(40));
-            path_follow_nodes(saur, (int *)g_paths_l11[pvars->start_path]);
+            path_follow_nodes(saur, g_paths_l11[pvars->start_path]);
         }
         break;
     }

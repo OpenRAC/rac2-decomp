@@ -41,39 +41,39 @@ void moby_init_random_colors_pal(Moby *moby)
     vars->size[2] = 2.46f;
 }
 
-extern unsigned char ref_L03_00425108_00[];
+extern unsigned char g_camera_eye[];
 
 /* Spawns four fading glow sprites in a row next to the object, their brightness pulsing (PAL: 50 Hz timings). */
 void gfx_draw_glow_ring_sprites_pal(Moby *moby)
 {
-    NanotechUpgradeVars *glow = moby->pvars;
-    float point[4];
-    float randoms[4];
+    NanotechUpgradeVars *state = moby->pvars;
+    float glowPos[4];
+    float stepVec[4];
     float src[4];
     int i;
 
     vec_copy(src, moby->position);
-    FastVecSub(point, ref_L03_00425108_00, src);
-    vec_scale_to_length(point, point, -0.3f);
-    vec_scale_to_length(randoms, point, 0.1f);
-    FastVecAdd(point, point, src);
+    FastVecSub(glowPos, g_camera_eye, src);
+    vec_scale_to_length(glowPos, glowPos, -0.3f);
+    vec_scale_to_length(stepVec, glowPos, 0.1f);
+    FastVecAdd(glowPos, glowPos, src);
 
     for (i = 0; i < 4; i++) {
-        float value = glow->phase[i] + glow->rate[i];
+        float v = state->phase[i] + state->rate[i];
         void *color;
-        Particle *sprite;
-        glow->phase[i] = value;
-        if (value >= 255.0f)
-            glow->phase[i] = value - 255.0f;
-        else if (value <= 0.0f)
-            glow->phase[i] = value + 255.0f;
-        if (fast_dec_word_timer(&glow->alpha[i]))
-            glow->alpha[i] = 0xD4;
-        value = math_fabs(0.5f - IntToFloat(0xD4 - glow->alpha[i]) * 0.004716981f);
-        color = FastTweenColor(0x50C04020, 0x10804020, value);
-        sprite = part_spawn_fading(point, color, FloatToInt(glow->phase[i]) & 0xFF, 0x35, 1, 2, 0, glow->size[i]);
-        if (sprite)
-            sprite->draw_range = FloatToInt(1.0f) + 0x60;
-        FastVecAdd(point, point, randoms);
+        Particle *s;
+        state->phase[i] = v;
+        if (v >= 255.0f)
+            state->phase[i] = v - 255.0f;
+        else if (v <= 0.0f)
+            state->phase[i] = v + 255.0f;
+        if (fast_dec_word_timer(&state->alpha[i]))
+            state->alpha[i] = 0xD4;
+        v = math_fabs(0.5f - IntToFloat(0xD4 - state->alpha[i]) * 0.004716981f);
+        color = FastTweenColor(0x50C04020, 0x10804020, v);
+        s = part_spawn_fading(glowPos, color, FloatToInt(state->phase[i]) & 0xFF, 0x35, 1, 2, 0, state->size[i]);
+        if (s)
+            s->draw_range = FloatToInt(1.0f) + 0x60;
+        FastVecAdd(glowPos, glowPos, stepVec);
     }
 }

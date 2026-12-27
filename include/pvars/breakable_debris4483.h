@@ -5,7 +5,7 @@
 
 /*
  * Class 4483.
- * Its update: breakable_l06_debris_update.
+ * Its update: breakable_debris_update_l06.
  */
 typedef struct BreakableDebris4483Vars {
     /* 0x00 */ s32 unbreakable;

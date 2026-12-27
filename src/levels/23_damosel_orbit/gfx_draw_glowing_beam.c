@@ -23,15 +23,15 @@ typedef struct {
     float width;
 } L23BeamVars;
 
-extern float g_beam_l23_side_length_a __attribute__((sda));
-extern float g_beam_l23_side_length_b __attribute__((sda));
-extern float g_beam_l23_side_length_c __attribute__((sda));
+extern float g_beam_side_length_a_l23 __attribute__((sda));
+extern float g_beam_side_length_b_l23 __attribute__((sda));
+extern float g_beam_side_length_c_l23 __attribute__((sda));
 extern s32 g_beam_glow_texture __attribute__((sda));
-extern u32 g_beam_l23_glow_color __attribute__((sda));
+extern u32 g_beam_glow_color_l23 __attribute__((sda));
 extern s32 g_beam_rgba_a_alpha __attribute__((sda));
 extern s32 g_beam_rgba_b_alpha __attribute__((sda));
 extern s32 g_beam_rgba_c_alpha __attribute__((sda));
-extern float g_beam_l23_spin_degrees __attribute__((sda));
+extern float g_beam_spin_degrees_l23 __attribute__((sda));
 extern s32 g_blast_glow_param_a_l23 __attribute__((sda));
 extern s32 g_blast_glow_param_b_l23 __attribute__((sda));
 extern s32 g_beam_rgba_d_red __attribute__((sda));
@@ -51,15 +51,15 @@ extern s32 g_beam_rgba_g_blue __attribute__((sda));
 extern s32 g_beam_rgba_h_red __attribute__((sda));
 extern s32 g_beam_rgba_h_green __attribute__((sda));
 extern s32 g_beam_rgba_h_blue __attribute__((sda));
-extern float g_beam_l23_base_length_a __attribute__((sda));
-extern float g_beam_l23_base_length_b __attribute__((sda));
+extern float g_beam_base_length_a_l23 __attribute__((sda));
+extern float g_beam_base_length_b_l23 __attribute__((sda));
 extern float g_beam_base_length_c __attribute__((nosda));
 extern float g_camera_eye_l23[];
 
 extern void effect_reset_record(WorldQuad *);
 
 /* Draws a glowing beam with scrolling texture and a bright spot at its end. */
-void gfx_l23_draw_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unused4, Moby *obj) {
+void gfx_draw_glowing_beam_l23(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unused4, Moby *obj) {
     WorldQuad q;
     float vrel[4] __attribute__((aligned(16)));
     float vaxis[4] __attribute__((aligned(16)));
@@ -158,7 +158,7 @@ void gfx_l23_draw_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unused
         q.uv[j][0] += 0.5f;
         q.uv[j][1] += 0.5f;
     }
-    vars->spin = FastAddRotations(vars->spin, g_beam_l23_spin_degrees * DEG(1));
+    vars->spin = FastAddRotations(vars->spin, g_beam_spin_degrees_l23 * DEG(1));
     gfx_init_quad_packet_state(&q, g_blast_glow_param_b_l23, 1, 0x80);
     q.clamp = GS_CLAMP_EDGE;
 
@@ -171,7 +171,7 @@ void gfx_l23_draw_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unused
     q.colors[3] |= g_beam_rgba_g_red;
     q.colors[0] = q.colors[1];
     q.colors[2] = q.colors[3];
-    vec_scale_to_length(side, side, g_beam_l23_side_length_a);
+    vec_scale_to_length(side, side, g_beam_side_length_a_l23);
     vec_scale_to_length(base, vars->dir, g_beam_base_length_c);
     FastVecAdd(base, obj->position, base);
     FastVecAdd((float *)q.corners, base, side);
@@ -191,8 +191,8 @@ void gfx_l23_draw_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unused
     q.colors[3] |= g_beam_rgba_g_red;
     q.colors[0] = q.colors[1];
     q.colors[2] = q.colors[3];
-    vec_scale_to_length(side, side, g_beam_l23_side_length_b);
-    vec_scale_to_length(base, vars->dir, g_beam_l23_base_length_a);
+    vec_scale_to_length(side, side, g_beam_side_length_b_l23);
+    vec_scale_to_length(base, vars->dir, g_beam_base_length_a_l23);
     FastVecAdd(base, obj->position, base);
     FastVecAdd((float *)q.corners, base, side);
     FastVecSub(q.corners[1], base, side);
@@ -211,8 +211,8 @@ void gfx_l23_draw_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unused
     q.colors[3] |= g_beam_rgba_g_red;
     q.colors[0] = q.colors[1];
     q.colors[2] = q.colors[3];
-    vec_scale_to_length(side, side, g_beam_l23_side_length_c);
-    vec_scale_to_length(base, vars->dir, g_beam_l23_base_length_a);
+    vec_scale_to_length(side, side, g_beam_side_length_c_l23);
+    vec_scale_to_length(base, vars->dir, g_beam_base_length_a_l23);
     FastVecAdd(base, obj->position, base);
     FastVecAdd((float *)q.corners, base, side);
     FastVecSub(q.corners[1], base, side);
@@ -231,8 +231,8 @@ void gfx_l23_draw_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unused
     q.colors[3] |= g_beam_rgba_g_red;
     q.colors[0] = q.colors[1];
     q.colors[2] = q.colors[3];
-    vec_scale_to_length(side, side, g_beam_l23_side_length_a);
-    vec_scale_to_length(base, vars->dir, g_beam_l23_base_length_b);
+    vec_scale_to_length(side, side, g_beam_side_length_a_l23);
+    vec_scale_to_length(base, vars->dir, g_beam_base_length_b_l23);
     FastVecAdd(base, obj->position, base);
     FastVecAdd((float *)q.corners, base, side);
     FastVecSub(q.corners[1], base, side);
@@ -243,6 +243,6 @@ void gfx_l23_draw_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unused
     FastVecSub(q.corners[3], tip, side);
     draw_world_quad(&q, 0, 0);
 
-    gfx_draw_billboard_quad(obj->position, g_beam_glow_texture, g_beam_l23_glow_color, 1, vars->glow, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(obj->position, g_beam_glow_texture, g_beam_glow_color_l23, 1, vars->glow, 0.08f, math_random_angle());
     gfx_draw_billboard_quad(obj->position, g_beam_glow_texture, 0x80808080, 1, vars->glow * 0.4f, 0.08f, math_random_angle());
 }

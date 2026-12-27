@@ -36,8 +36,8 @@ void UpdateHeroAimAndTransitions_pal(void)
     Hero *hero;
     char *aim;
     float direction[4], local[4];
-    float target, probe_rate, probe_limit, rate, limit, yaw, pitch, yaw_scale, pitch_scale, distance;
-    float value, pitch_bound;
+    float target, probeRate, probeLimit, rate, limit, yaw, pitch, yawScale, pitchScale, distance;
+    float value, pitchBound;
     int hit;
     Moby *object;
     if (hero_is_action_allowed()) {
@@ -49,30 +49,30 @@ void UpdateHeroAimAndTransitions_pal(void)
             matrix_mul_vec3(aim, aim, aim - 0x14A0);
         yaw = fast_arc_tan(hero->view_dir[0], hero->view_dir[1]);
         pitch = fast_arc_tan(vec_length_xy(aim), hero->view_dir[2]);
-        if (hero_get_camera_params_pal(&target, &probe_rate, &probe_limit)) {
-            math_approach_target_with_braking(-pitch, (float *)(aim + 0x10), probe_rate, probe_rate, probe_limit);
+        if (hero_get_camera_params_pal(&target, &probeRate, &probeLimit)) {
+            math_approach_target_with_braking(-pitch, (float *)(aim + 0x10), probeRate, probeRate, probeLimit);
             value = fast_subtract_rotations(target, yaw);
-            math_approach_target_with_braking(value, (float *)(aim + 0x14), probe_rate, probe_rate, probe_limit);
+            math_approach_target_with_braking(value, (float *)(aim + 0x14), probeRate, probeRate, probeLimit);
         } else {
             distance = 0.0f;
             vec_scale_to_length(direction, g_camera_l00.matrix[0], 30.0f);
             hit = 0;
             FastVecAdd(direction, direction, g_camera_l00.pos);
-            if (CollLine((char *)g_camera_l00.pos, direction, 1, ((int)hero->moby), 0)) {
-                char *probe_object = g_collision_hit_l00.moby;
-                if (probe_object && *(short *)(*(char **)(probe_object + 0x24) + 0x46) == 5) {
-                    distance = fast_vec_dist((char *)g_camera_l00.pos, g_collision_hit_l00.point.f);
+            if (CollLine(g_camera_l00.pos, direction, 1, ((int)hero->moby), 0)) {
+                Moby *probeObject = g_collision_hit_l00.moby;
+                if (probeObject && probeObject->pclass->type == 5) {
+                    distance = fast_vec_dist(g_camera_l00.pos, g_collision_hit_l00.point.f);
                     hit = 1;
                 }
             }
-            yaw_scale = math_fabs(g_pad_state.analog[1]) < 1.0f ? 0.3f : 1.0f;
-            pitch_scale = math_fabs(g_pad_state.analog[0]) < 1.0f ? 0.3f : 1.0f;
+            yawScale = math_fabs(g_pad_state.analog[1]) < 1.0f ? 0.3f : 1.0f;
+            pitchScale = math_fabs(g_pad_state.analog[0]) < 1.0f ? 0.3f : 1.0f;
             if (hit) {
-                if (yaw_scale > 0.6f) yaw_scale = 0.6f;
-                if (pitch_scale > 0.6f) pitch_scale = 0.6f;
+                if (yawScale > 0.6f) yawScale = 0.6f;
+                if (pitchScale > 0.6f) pitchScale = 0.6f;
             }
-            limit = -g_pad_state.analog[0] * PAL_SPEED(DEG_PER_SEC(1)) * g_look_sensitivity_a * pitch_scale;
-            rate = g_pad_state.analog[1] * PAL_SPEED(DEG_PER_SEC(1)) * g_look_sensitivity_b * yaw_scale;
+            limit = -g_pad_state.analog[0] * PAL_SPEED(DEG_PER_SEC(1)) * g_look_sensitivity_a * pitchScale;
+            rate = g_pad_state.analog[1] * PAL_SPEED(DEG_PER_SEC(1)) * g_look_sensitivity_b * yawScale;
             if (g_invert_aim_option) rate = -rate;
             if (hit) {
                 float cap = g_look_sensitivity_b * PAL_SPEED(DEG_PER_SEC(1));
@@ -98,26 +98,26 @@ void UpdateHeroAimAndTransitions_pal(void)
             if (math_fabs(rate) < value || g_hero.view_pitch_rate * rate < 0.0f)
                 ApproachValue(&g_hero.view_pitch_rate, rate, g_aim_rate_scale_b * PAL_ACCEL(DEG_PER_SEC_SQ(1)));
             else
-                ApproachValue(&g_hero.view_pitch_rate, rate, g_look_rate_scale_b * (yaw_scale * PAL_ACCEL(DEG_PER_SEC_SQ(1))));
+                ApproachValue(&g_hero.view_pitch_rate, rate, g_look_rate_scale_b * (yawScale * PAL_ACCEL(DEG_PER_SEC_SQ(1))));
             value = math_fabs(g_hero.view_yaw_rate);
             if (math_fabs(limit) < value || g_hero.view_yaw_rate * limit < 0.0f)
                 ApproachValue(&g_hero.view_yaw_rate, limit, g_aim_rate_scale_a * PAL_ACCEL(DEG_PER_SEC_SQ(1)));
             else
-                ApproachValue(&g_hero.view_yaw_rate, limit, g_look_rate_scale_a * (pitch_scale * PAL_ACCEL(DEG_PER_SEC_SQ(1))));
+                ApproachValue(&g_hero.view_yaw_rate, limit, g_look_rate_scale_a * (pitchScale * PAL_ACCEL(DEG_PER_SEC_SQ(1))));
         }
         yaw = FastAddRotations(yaw, g_hero.view_yaw_rate);
         pitch = FastAddRotations(pitch, g_hero.view_pitch_rate);
         if (!g_spherical_world_l00) yaw = FastAddRotations(yaw, g_hero.motion.platform_carry[3]);
-        pitch_bound = DEG(85);
-        if (pitch > pitch_bound) { pitch = pitch_bound; g_hero.view_pitch_rate = 0; }
-        else if (pitch < -pitch_bound) { g_hero.view_pitch_rate = 0; pitch = -pitch_bound; }
+        pitchBound = DEG(85);
+        if (pitch > pitchBound) { pitch = pitchBound; g_hero.view_pitch_rate = 0; }
+        else if (pitch < -pitchBound) { g_hero.view_pitch_rate = 0; pitch = -pitchBound; }
         aim = g_hero.view_dir;
         vec_build_spherical_offset(aim, 1.0f, yaw, pitch);
         hero = aim - 0x14E0;
         if (g_hero.gravity_dir[2] > -0.99f) matrix_mul_vec3(aim, aim, hero);
         hero_update_camera_block_pal();
         if (!hero_get_camera_params_pal(0, 0, 0)) {
-            CameraSystem *camera = (CameraSystem *)&g_camera_l00;
+            CameraSystem *camera = &g_camera_l00;
             hero->locked_on = 2;
             hero->motion.move_yaw = camera->rot[2];
             camera = (CameraSystem *)camera->matrix[0];
@@ -140,12 +140,12 @@ void UpdateHeroAimAndTransitions_pal(void)
             g_hero.held_offset_goal = 0;
         }
     } else if (g_hero.state.current != HERO_STATE_LOOK && g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON) {
-        Moby *old_object;
+        Moby *oldObject;
         if (!g_hero.item_mode) return;
         UpdateHeroHeldObject_pal();
-        old_object = g_hero.items[0].moby;
-        if (old_object && old_object->oclass != MOBY_CLASS_WRENCH) {
-            FastVecSub(g_hero.view_offset, old_object->position, g_hero.motion.pos);
+        oldObject = g_hero.items[0].moby;
+        if (oldObject && oldObject->oclass != MOBY_CLASS_WRENCH) {
+            FastVecSub(g_hero.view_offset, oldObject->position, g_hero.motion.pos);
             matrix_mul_vec3(g_hero.view_offset, g_hero.view_offset, g_hero.inv_rot_matrix);
             g_hero.item_mode_blend_vel = 0;
             g_hero.item_mode_blend = 1.0f;

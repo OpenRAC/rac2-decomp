@@ -6,7 +6,7 @@
  * extrapolates its final point. The retail contract requires count >= 3,
  * count aligned 16-byte output vectors and four aligned control vectors. */
 /* The five-pointer/one-FP interpolation leaf differs between programs. */
-extern void ref_L11_003F4198_00(void *, void *, void *, void *, void *, float);
+extern void math_interpolate_cubic_vector_2_any_2(void *, void *, void *, void *, void *, float);
 
 /* Builds a wobbly curve: fills in points along a smooth curve and nudges the middle ones at random. */
 void curve_build_jittered_points_alt(float (*points)[4], int count, float (*control)[4], float displacement)
@@ -22,7 +22,7 @@ void curve_build_jittered_points_alt(float (*points)[4], int count, float (*cont
     FastVecAdd(after, after, control[1]);
     step = 1.0f / IntToFloat(count - 2);
     for (i = 0; i < count - 1; i++) {
-        ref_L11_003F4198_00(points[i], control[0], control[1], before, after, IntToFloat(i) * step);
+        math_interpolate_cubic_vector_2_any_2(points[i], control[0], control[1], before, after, IntToFloat(i) * step);
         if (i > 0 && i < count - 2) {
             offset[3] = 0.0f;
             offset[0] = math_random_float_range(-1.0f, 1.0f);

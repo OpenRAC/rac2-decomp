@@ -10,7 +10,7 @@
 extern LevelPath *g_paths_l00[];
 typedef struct { int paths[20]; float velocity[4]; float speed, radius; int initialized, pad6C, count; } RailState;
 /* Precomputes path segment lengths and steers the hero along the nearest active path. */
-typedef struct { float f[4]; } PV; typedef struct { char h[16]; PV p[1]; } PC;
+typedef struct { float f[4]; } HeroSteerAlongVars; typedef struct { char h[16]; HeroSteerAlongVars p[1]; } PC;
 /* Measures the rail paths once, then pulls the hero along the nearest path while the hero is riding it. */
 void hero_steer_along_rail_paths(Moby *actor) {
     RailState *state = actor->pvars;

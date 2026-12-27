@@ -1,5 +1,7 @@
 #include "common.h"
 #include "game/math.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 /* A unit of its own so that the call to gauge_popup_poll_input goes through its symbol: PAL and USA v2.00 have has
    that function as assembly at an address of its own, and a call within one object can only
@@ -10,16 +12,13 @@ extern int g_gauge_popup_mode __attribute__((sda));
 extern float g_gauge_popup_amount __attribute__((sda));
 extern int g_gauge_popup_color_a __attribute__((sda));
 extern int g_gauge_popup_color_b __attribute__((sda));
-extern int gauge_popup_poll_input(void);
-extern int gauge_popup_draw(void);
-extern int level_set_table_entry(int (*)(void), int (*)(void), int);
 
 /* Shows the gauge pop-up in the given mode with two bar colours and a fill amount. */
 void gauge_popup_show(int mode, int first, int second, float amount)
 {
     if (g_gauge_popup_blend == 0 || (g_gauge_popup_mode != 2 && mode == 2)) {
         g_gauge_popup_mode = mode;
-        level_set_table_entry(gauge_popup_poll_input, gauge_popup_draw, 1);
+        ui_set_late_hook(gauge_popup_poll_input, gauge_popup_draw, 1);
     }
     if (mode == g_gauge_popup_mode) {
         g_gauge_popup_color_a = first;

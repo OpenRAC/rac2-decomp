@@ -14,13 +14,12 @@
 
 extern float g_frame_time_scale_l06 __attribute__((sda));
 extern float g_draw_frame_time_ratio_alt __attribute__((sda));
-extern void part_l01_spawn_ring_of_sparks(char *, int, float, float, float, float);
 
 /* When hit, bursts into a spray of pieces and removes itself. */
 void burst_on_hit_update_pal(Moby *moby)
 {
     Impact *hit;
-    int ring_count;
+    int count;
 
     if (moby->state == 0) {
         moby->state = 1;
@@ -29,11 +28,11 @@ void burst_on_hit_update_pal(Moby *moby)
 
     hit = moby_get_hit(moby, 0x4010000, 0);
     if (hit != 0 && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5) {
-        ring_count = 3;
+        count = 3;
         if (g_frame_time_scale_l06 < 0.9f && g_draw_frame_time_ratio_alt < 0.9f)
-            ring_count = 0xE;
+            count = 0xE;
 
-        part_l01_spawn_ring_of_sparks(moby, ring_count, 0.0f, 3.263f, 1.974f,
+        part_spawn_ring_of_sparks_l01(moby, count, 0.0f, 3.263f, 1.974f,
                           PAL_SPEED(PER_SEC(7)));
         PlayMobySound(0, 0, moby);
         DeleteMoby(moby);
@@ -73,9 +72,9 @@ extern void part_spawn_masked_debris_pal(char *, int, void *, int, float, float,
 extern void part_spawn_scaled_bolts_pal(char *, int, float);
 extern void part_emit_facing_pal(char *);
 
-/* particle_l06_emitter_update_pal, the PAL copy of particle_l06_emitter_update: the same C, where the three
+/* particle_emitter_update_l06_pal, the PAL copy of particle_emitter_update_l06: the same C, where the three
    countdowns written to state take the 50 Hz scale. */
-void particle_l06_emitter_update_pal(Moby *moby)
+void particle_emitter_update_l06_pal(Moby *moby)
 {
     ParticleEmitter4075Vars *vars = moby->pvars;
     Impact *hit;
@@ -85,7 +84,7 @@ void particle_l06_emitter_update_pal(Moby *moby)
         return;
     }
     hit = (char *)moby_get_hit(moby, 0x4010000, 0);
-    if (hit && *(short *)((char *)hit->source + 0xAA) != 0xFE5) {
+    if (hit && hit->source->oclass != 0xFE5) {
         if (moby->state == 1) {
             moby_set_byte_on_group(moby->group, 0);
         }
@@ -112,8 +111,8 @@ void particle_l06_emitter_update_pal(Moby *moby)
         if (fast_dec_word_timer(&vars->spark_delay)) {
             vars->burst_delay = PAL_FRAMES(math_random_int_range(200, 250));
             if (vars->voice_index != -1) {
-                VoicePoolRow *snd = VOICE_ROW(vars->voice_index);
-                if ((char *)snd->voice.moby == moby && snd->voice.state) {
+                VoicePoolRow *sound = VOICE_ROW(vars->voice_index);
+                if ((char *)sound->voice.moby == moby && sound->voice.state) {
                     snd_stop_voice(vars->voice_index);
                 }
             }
@@ -124,10 +123,10 @@ void particle_l06_emitter_update_pal(Moby *moby)
         break;
     case 2:
         if (fast_dec_word_timer(vars) && moby->command == 0) {
-            VoicePoolRow *snd;
+            VoicePoolRow *sound;
             vars->spark_delay = PAL_FRAMES(math_random_int_range(200, 250));
-            snd = VOICE_ROW(vars->voice_index);
-            if ((char *)snd->voice.moby != moby || !snd->voice.state) {
+            sound = VOICE_ROW(vars->voice_index);
+            if ((char *)sound->voice.moby != moby || !sound->voice.state) {
                 vars->voice_index = PlayMobySound(0, 4, moby);
             }
             moby->state = 1;

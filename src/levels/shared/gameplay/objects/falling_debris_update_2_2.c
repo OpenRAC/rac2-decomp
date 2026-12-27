@@ -19,7 +19,7 @@ extern ParticleRecord g_spark_records_l04[100];
 extern char g_coll_hit_position_l04[0x30];
 extern char g_debris_draw_callback_data[];
 /* Updates a falling piece of debris: it falls, bursts into sparks when it hits something, then fades and goes away. */
-void falling_l04_debris_update_2(Moby *self)
+void falling_debris_update_2_l04(Moby *self)
 {
     float previous[4], velocity[4];
     ThrownBurstVars *state = self->pvars;

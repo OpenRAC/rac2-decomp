@@ -11,17 +11,14 @@
 
 #include "pvars/emitter_burst.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern f32 g_frame_time_scale_l08 __attribute__((sda));
 extern s32 g_active_emitter_count __attribute__((sda));
 extern Vec4 g_zero_vector_l08 MACRO_ADDR;
-extern Impact *moby_get_hit(s32 a, s32 b, s32 c);
-extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern void part_spawn_masked_debris(char *a0, s32 a1, char *a2, f32 f12, f32 f13, f32 f14, f32 f15, s32 a3);
-extern void DeleteMoby(char *a0);
 
-extern void SpawnExplosionEffects(char *, char *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out. */
 void emitter_burst_update(Moby *spawner) {

@@ -19,7 +19,7 @@ void rocket_draw_ribbon_strip_pal(void *self,int color,int alpha)
     GuidedRocketVars *state=object->pvars;
     VecQuad **table;
     int index;
-    float fraction,uv_step,width;
+    float fraction,uvStep,width;
     table=(VecQuad **)level_get_slot_body(state->key,state->slot_handle);
     if(!table) { effect_slot_free(state->effect_slot); DeleteMoby(object); return; }
     if(state->trail_length<3) return;
@@ -38,7 +38,7 @@ void rocket_draw_ribbon_strip_pal(void *self,int color,int alpha)
     FastVecSub(&direction,object->position,table[state->trail_index]);
     FastVecCross(&side,&direction,object->rot_rows[2]); vec_scale_to_length(&side,&side,width);
     FastVecAdd(packet.corners,object->position,&side); FastVecSub(packet.corners[1],object->position,&side);
-    uv_step=0.5f/IntToFloat(state->trail_length-2);
+    uvStep=0.5f/IntToFloat(state->trail_length-2);
     for(index=0;index<state->trail_length;index++) {
         if(index>0) FastVecSub(&direction,&table[state->trail_index][index-1],table[state->trail_index]+index);
         FastVecCross(&side,&direction,object->rot_rows[2]); vec_scale_to_length(&side,&side,width);
@@ -47,6 +47,6 @@ void rocket_draw_ribbon_strip_pal(void *self,int color,int alpha)
         draw_world_quad(&packet,0,0);
         vec_copy(packet.corners[0], packet.corners[2]); vec_copy(packet.corners[1], packet.corners[3]);
         packet.uv[0][0]=packet.uv[2][0]; packet.uv[1][0]=packet.uv[3][0];
-        packet.uv[2][0]+=uv_step; packet.uv[3][0]+=uv_step;
+        packet.uv[2][0]+=uvStep; packet.uv[3][0]+=uvStep;
     }
 }

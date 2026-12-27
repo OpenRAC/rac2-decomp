@@ -3,58 +3,59 @@
 #include "game/hero.h"
 
 #include "structs/hero.h"
+#include "game/save.h"
 #include "enums/item_id.h"
-extern int FindSlotTableKey(int, int *);
+
 extern void anim_start_blended_pal(void *, int, int, int);
 
 /* Switches the hero's two linked objects to the animations picked for anim_id, or back to idle
    (sequence 1) when none is picked. */
-void hero_sync_linked_object_anims_pal(int anim_id, int blend_arg, float speed)
+void hero_sync_linked_object_anims_pal(int seq, int frame, float f12)
 {
-    Moby *first_object;
-    Moby *second_object;
-    int first_anim;
-    int second_anim;
-    int allow_idle;
-    int blend_frames;
-    float speed_copy = speed;
+    Moby *upper_obj;
+    Moby *lower_obj;
+    int anim_a;
+    int anim_b;
+    int flag;
+    int rate;
+    float speed = f12;
 
     if (g_hero.items[3].state != HERO_ITEM_READY)
         return;
-    first_object = g_hero.items[3].moby;
-    second_object = g_hero.items[3].moby2;
-    if ((char *)first_object == 0)
+    upper_obj = g_hero.items[3].moby;
+    lower_obj = g_hero.items[3].moby2;
+    if (upper_obj == 0)
         return;
-    if ((char *)second_object == 0)
+    if (lower_obj == 0)
         return;
 
-    if (hero_pick_linked_anim_pair(anim_id, &first_anim, &second_anim) != 0 && anim_id != 0) {
-        if ((unsigned char)(char)first_object->next_seq != first_anim) {
-            blend_frames = speed_copy;
-            anim_start_blended_pal(first_object, first_anim, blend_arg, blend_frames);
-            anim_start_blended_pal(second_object, second_anim, blend_arg, blend_frames);
+    if (hero_pick_linked_anim_pair(seq, &anim_a, &anim_b) != 0 && seq != 0) {
+        if ((unsigned char)upper_obj->next_seq != anim_a) {
+            rate = (int)speed;
+            anim_start_blended_pal(upper_obj, anim_a, frame, rate);
+            anim_start_blended_pal(lower_obj, anim_b, frame, rate);
         }
         return;
     }
 
-    allow_idle = 1;
+    flag = 1;
     {
 
         if (g_hero.state.control_mode == HERO_MODE_IDLE) {
-            if (FindSlotTableKey((unsigned char)(char)first_object->next_seq, &anim_id) != 0 && anim_id == 0)
-                allow_idle = 0;
+            if (FindSlotTableKey((unsigned char)upper_obj->next_seq, &seq) != 0 && seq == 0)
+                flag = 0;
         }
-        if (allow_idle == 0)
+        if (flag == 0)
             return;
 
-        blend_frames = 6;
+        rate = 6;
         if (g_hero.state.prev == HERO_STATE_PACK_GLIDE) {
             if (hero_slot_item_id(3) == ITEM_HELI_PACK)
-                blend_frames = 0x10;
+                rate = 0x10;
         }
     }
-    if ((unsigned char)(char)first_object->next_seq != 1)
-        anim_start_blended_pal(first_object, 1, 0, blend_frames);
-    if ((unsigned char)(char)second_object->next_seq != 1)
-        anim_start_blended_pal(second_object, 1, 0, blend_frames);
+    if ((unsigned char)upper_obj->next_seq != 1)
+        anim_start_blended_pal(upper_obj, 1, 0, rate);
+    if ((unsigned char)lower_obj->next_seq != 1)
+        anim_start_blended_pal(lower_obj, 1, 0, rate);
 }

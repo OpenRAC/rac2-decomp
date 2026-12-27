@@ -84,7 +84,7 @@ void glow_resize_matching_mobys(Moby *object) {
             if (cur->oclass == object->oclass) {
                 f32 ratio = object->scale / object->pclass->scale;
 
-                gfx_l00_draw_billboard_quad(cur->position, cur_vars[1], scale * ratio, 0.5f);
+                gfx_draw_billboard_quad_l00(cur->position, cur_vars[1], scale * ratio, 0.5f);
             }
         }
         GetNextMobyInGroup(&out, (u32)out, 0, 0);
@@ -166,7 +166,7 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
     case 3:
         if (g_item_owned_flags[ITEM_QWARK_STATUETTE]) moby_set_state(self,4,-1);
         else if (hero_is_reachable_for_count(self,10,2.5f)) {
-            level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x27D3),2);
+            ui_show_help_short_l00(GetLocalizedString(0x27D3),2);
             level_apply_index_for_key(self);
         }
         break;
@@ -366,7 +366,7 @@ void guard_handle_hit_handover(Moby *moby) {
                 vars->torso->flags&=0xEFFF;
                 vars->torso->parts_left|=0x300;
                 vars->info.health=0;
-                p=*(u8 **)(((u8 *)vars->torso)+0x68);
+                p=vars->torso->pvars;
                 *(TodanoPartnerBlock *)(p+0x20)=*(TodanoPartnerBlock *)&vars->info.health;
                 part_spawn_damage_debris(vars->torso,p+0x50,p+0x20);
                 path_hand_state_to_nearest(moby);
@@ -391,7 +391,7 @@ void guard_handle_hit_handover(Moby *moby) {
                 }
             } else {
                 u8 *p; Moby *other; int i;
-                p=*(u8 **)(((u8 *)vars->torso)+0x68);
+                p=vars->torso->pvars;
                 *(TodanoPartnerBlock *)(p+0x20)=*(TodanoPartnerBlock *)&vars->info.health;
                 part_spawn_damage_debris(vars->torso,p+0x50,p+0x20);
                 anim_start_blended(vars->torso,moby->next_seq,0,3);
@@ -436,8 +436,8 @@ void guard_aim_partner_hands(Moby *moby) {
         if(vars->aim.found==1 && !vars->is_blind) {
             moby_transform_joint_to_world(vars->torso,4,offset);
             FastVecSub(offset,vars->aim.position,offset);
-            vars->torso_turn.goal[1]=fast_subtract_rotations(-fast_arc_tan(vec_length_xy(offset),offset[2]),*(float *)(((u8 *)vars->torso)+0xF4));
-            vars->torso_turn.goal[2]=fast_subtract_rotations(fast_arc_tan(offset[0],offset[1]),*(float *)(((u8 *)vars->torso)+0xF8));
+            vars->torso_turn.goal[1]=fast_subtract_rotations(-fast_arc_tan(vec_length_xy(offset),offset[2]),vars->torso->rot[1]);
+            vars->torso_turn.goal[2]=fast_subtract_rotations(fast_arc_tan(offset[0],offset[1]),vars->torso->rot[2]);
         }
         joint_turn_update(vars->torso,&vars->torso_turn,3,0.02f,0.3f);
         if(!vars->is_blind && vars->torso->seq>=8 && vars->torso->seq<11) {
@@ -447,7 +447,7 @@ void guard_aim_partner_hands(Moby *moby) {
                         moby_transform_joint_to_world(vars->torso,i,offset);
                         FastVecSub(offset,vars->aim.position,offset);
                         *(float *)(joint_vars+0x384)=-fast_arc_tan(vec_length_xy(offset),offset[2]);
-                        *(float *)(joint_vars+0x388)=fast_subtract_rotations(fast_arc_tan(offset[0],offset[1]),*(float *)(((u8 *)vars->torso)+0xF8));
+                        *(float *)(joint_vars+0x388)=fast_subtract_rotations(fast_arc_tan(offset[0],offset[1]),vars->torso->rot[2]);
                         if(i) { if(*(float *)(joint_vars+0x388)>DEG(5)) *(float *)(joint_vars+0x388)=DEG(5); }
                         else { if(vars->arm_turns[0].goal[2]<-DEG(5)) vars->arm_turns[0].goal[2]=-DEG(5); }
                     }
@@ -529,7 +529,7 @@ void joint_pair_advance_counter(Moby *object) {
     SpaceTouristVars *state = object->pvars;
     u16 counter;
 
-    gfx_update_color_fade(object, (u8 *)state + 0x50);
+    gfx_update_color_fade(object, &state->fade);
     joint_turn_update(object, &state->joint1_turn, 1, 0.03f, 0.3f);
     joint_turn_update(object, &state->joint0_turn, 0, 0.03f, 0.3f);
     counter = object->state_time;
@@ -542,7 +542,7 @@ void joint_slots_reset_advance(Moby *object) {
     MutantSquirrelVars *state = object->pvars;
     u16 counter;
 
-    gfx_update_color_fade(object, (u8 *)state + 0x50);
+    gfx_update_color_fade(object, &state->fade);
     FastDecTimer(&state->call_delay);
     FastDecTimer(&state->idle_frames);
     counter = object->state_time;

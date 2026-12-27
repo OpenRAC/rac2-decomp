@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
 
 extern unsigned char *g_tie_table_l00 __attribute__((sda));
 extern unsigned char *g_tie_table_end __attribute__((sda));
@@ -7,7 +8,6 @@ extern unsigned char *g_shrub_table __attribute__((sda));
 extern unsigned char *g_shrub_table_end __attribute__((sda));
 extern Moby *g_moby_pool_start_l00 __attribute__((sda));
 extern Moby *g_moby_pool_end_l00 __attribute__((sda));
-extern int level_find_first_accepted_entry(void *);
 
 /* Shows or hides each object in three lists depending on whether it matches the selected item. */
 void level_update_object_visibility(int selected)

@@ -16,23 +16,16 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/particles.h"
-
-extern void DeleteMoby(void *object);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float,
-    int, float, int, int, int, int, int);
-extern int moby_apply_damage_to_object(struct Moby *object, struct HitReaction *state, int special);
-extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
-extern void moby_update_ground_check(struct Moby *moby);
-
+#include "game/moby.h"
+#include "game/system.h"
 
 #define PER_FRAME (1.0f / 60.0f) /* the speeds are in units a second */
 
 /* ---- The falling particles ---- */
 
-
 extern int coll_sweep_from_object(void *moby, void *start, f32 radius, int flags, f32 damage, f32 scale, int first, int second, int mode);
 extern float g_falling_part_hero_range __attribute__((sda));
-extern float g_falling_l09_part_drop __attribute__((sda)); /* how far below a joint it looks */
+extern float g_falling_part_drop_l09 __attribute__((sda)); /* how far below a joint it looks */
 extern float g_falling_part_sweep_radius __attribute__((sda));
 /* KEPT: MACRO_ADDR: retail reads these three by their address, and a load in a delay slot through $gp. */
 extern float g_draw_frame_time_ratio_l09 MACRO_ADDR; /* above 0.95 the level draws less (assumed) */
@@ -52,7 +45,7 @@ void part_spawn_falling(Moby *moby)
         if (vec_distance_xy(&position, g_hero.motion.pos) < g_falling_part_hero_range) {
             /* velocity: here the place to look at. */
             qcopy(&velocity, &position);
-            velocity.f[2] -= g_falling_l09_part_drop;
+            velocity.f[2] -= g_falling_part_drop_l09;
             coll_sweep_from_object(moby, &velocity, g_falling_part_sweep_radius, 0x10001, (float)vars->info.attack_damage[0], 2.0f, 0, 1, 0);
         }
         if ((!(g_draw_frame_time_ratio_l09 > 0.95f) && !(g_frame_time_scale_l09 > 0.95f) && moby->in_view)
@@ -103,8 +96,6 @@ extern int g_current_map_index __attribute__((sda));
 extern int g_release_busy_flag __attribute__((sda));
 extern Moby *g_moby_pool_start_l09 __attribute__((sda)); /* the mobys of the level */
 extern CameraSystem g_camera_l09;
-extern void walker_init(Moby *moby);
-extern int moby_is_hero_or_special(Moby *moby);
 extern int weapon_select_aim_target(Moby *moby, int target, f32 a4, f32 a5, int a2, int a3);
 
 /* Updates a walking enemy: sets it up the first time, gives it a shadow near the camera and takes its hits. After a
@@ -239,13 +230,11 @@ void trooper_rearm_spawn_timers(Moby *moby)
 
 /* ---- A projectile ---- */
 
-
 #define ANGLE_6 PER_SEC(DEG(360)) /* 6 degrees */
 #define NO_HIT_CLASS 0x4E /* moby class 78: it takes no hit */
 
 extern CollisionHit g_collision_hit_l09 NOT_SDA;
 extern Vec4 g_zero_vector_l09 MACRO_ADDR;
-extern void make_hit_descriptor(void *hit, Moby *source, int flags, void *push, float damage);
 extern int coll_process_hit(void *position, float radius, int flags, void *ignored, HitInfo *hit);
 
 /* Updates a spinning projectile that flies straight on and leaves smoke and sparks behind; when the level is busy only

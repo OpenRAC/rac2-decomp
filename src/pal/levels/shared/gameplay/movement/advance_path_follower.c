@@ -8,12 +8,12 @@ typedef struct {
     int index;
     float limit;
     char *points;
-} Path;
+} AdvancePathFollowerPath;
 
 /* Moves the object along its path points at a speed that grows over time, or at a fixed speed
    when asked. */
 void advance_path_follower_pal(Moby *object, int use_fixed_speed) {
-    Path *state = object->pvars;
+    AdvancePathFollowerPath *state = object->pvars;
     float delta[4];
 
     if (state->index == *(int *)state->points - 1) {

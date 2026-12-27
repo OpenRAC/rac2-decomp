@@ -18,7 +18,7 @@ extern u8 g_message_sequence_flags[];
 extern RequestQueue g_request_queue_l02;
 
 /* resets the actor's aim: three records and the two shared limits */
-void blade_ball_wake_pal(Moby *moby, int wait_threshold) {
+void blade_ball_wake_pal(Moby *moby, int alertDelay) {
     BladeBallVars *vars = moby->pvars;
 
     vars->was_hit = 0;
@@ -32,7 +32,7 @@ void blade_ball_wake_pal(Moby *moby, int wait_threshold) {
     moby->in_view = 1;
     moby->flags = (moby->flags | MOBY_IS_TARGET) & ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
     vars->phase = math_random_float_range(0.0f, 90.0f) * DEG(1);
-    vars->alert_delay = wait_threshold;
+    vars->alert_delay = alertDelay;
     vars->info.attack_time = 0;
     vars->info.attacker = 0;
     if (vars->flash != 0) {

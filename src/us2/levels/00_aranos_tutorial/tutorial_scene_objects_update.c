@@ -8,13 +8,15 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/particles.h"
-/* tutorial_scene_objects_update_us2, the USA v2.00 copy of tutorial_scene_objects_update: the same C, where the 4000 objects' call also tests g_current_map_index[0] != 0x33. */
+
 typedef struct {
     char pad0[0x30]; int state, timer; char pad38[12]; short count; char pad46[10]; char *out; char pad54[0x138]; struct StateObject { char pad[0x95]; unsigned char alpha; } *objects[1];
-} Context;
+} TutorialSceneObjectsContext;
+
+/* tutorial_scene_objects_update_us2, the USA v2.00 copy of tutorial_scene_objects_update: the same C, where the 4000 objects' call also tests g_current_map_index[0] != 0x33. */
 extern int g_current_map_index[] __attribute__((sda));
 extern float g_engine_flame_velocity_l00[4] __attribute__((sda));
-extern Context g_scene_playback_state_l00;
+extern TutorialSceneObjectsContext g_scene_playback_state_l00;
 extern void UpdateEquipmentPieces_us2(void *);
 extern void gfx_draw_object_multi_pass(void *);
 

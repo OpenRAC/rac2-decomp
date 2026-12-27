@@ -21,8 +21,8 @@ extern CameraSystem g_camera_l09;
 void dobbo_update_release_record_pal(char *moby) {
     Moby *self = moby;
     WanderingVars *vars = self->pvars;
-    s32 damage;
-    s16 idx;
+    s32 hit_level;
+    s16 record_index;
 
     if (self->state == 0) {
         dobbo_wandering_init_vars();
@@ -33,19 +33,19 @@ void dobbo_update_release_record_pal(char *moby) {
             self->shadow_range = 0x16;
         }
     }
-    damage = moby_apply_damage_to_object(self, &vars->reaction.fade.timer, 0);
+    hit_level = moby_apply_damage_to_object(self, &vars->reaction.fade.timer, 0);
     if (g_current_map_index == LEVEL_DOBBO) {
-        idx = vars->reaction.attacker_slot;
-        if (idx != -1) {
-            if (moby_is_hero_or_special(&g_moby_pool_start_l09[idx]) == 0) {
+        record_index = vars->reaction.attacker_slot;
+        if (record_index != -1) {
+            if (moby_is_hero_or_special(&g_moby_pool_start_l09[record_index]) == 0) {
                 g_release_busy_flag = 0;
             }
             vars->reaction.attacker_slot = -1;
         }
     }
-    if (damage != 0) {
+    if (hit_level != 0) {
         dobbo_alert_wandering_group(self);
-        if (damage >= 4) {
+        if (hit_level >= 4) {
             dobbo_destroy_with_debris(self);
         }
     }

@@ -61,7 +61,6 @@ extern void part_update_debris_pieces(int);
 extern void part_update_trail_nodes(s8 *);
 extern void part_update_lightning_bolts(char *);
 /* The binder: gfx_add_draw_callback_third in most programs, a per-level variant in levels 08, 09, 19 and 30. */
-extern void ref_L00_003F0CC8_00(void (*)(void *), void *);
 extern void gfx_update_screen_fade(void *);
 
 /* Updates the hero lightning burst: sparks and rings grow around the hero, then everything nearby takes damage, and the effect fades out (PAL: 50 Hz). */
@@ -190,5 +189,5 @@ void hero_lightning_burst_update_pal(Moby *object)
     part_update_debris_pieces((int)object);
     part_update_trail_nodes((s8 *)object);
     part_update_lightning_bolts(object);
-    ref_L00_003F0CC8_00(gfx_update_screen_fade, object);
+    gfx_register_overlay_draw_callback(gfx_update_screen_fade, object);
 }

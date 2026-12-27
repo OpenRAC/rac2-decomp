@@ -10,7 +10,7 @@ typedef struct {
     s32 a;
     s32 b;
     s32 c;
-} Args;
+} TrooperSpawnedArgs;
 
 extern int trooper_spawn_parts(char *, int);
 extern void trooper_destroy_parts(char *);
@@ -21,8 +21,8 @@ int trooper_init_spawned(Moby *obj, char *pos, char *rot)
     YeedilTrooperVars *vars = obj->pvars;
     u8 *bytes = (u8 *)vars->bytes_270;
     s32 i;
-    Args arg;
-    Args st;
+    TrooperSpawnedArgs arg;
+    TrooperSpawnedArgs st;
     int ret;
 
     obj->flags = (obj->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;

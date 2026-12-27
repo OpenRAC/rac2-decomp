@@ -29,18 +29,18 @@ extern void moby_update_empty_alt(void *);
 void UpdateTodanoShuttlePlatform_pal(Moby *self)
 {
     TodanoShuttlePlatformVars *vars = self->pvars;
-    f32 old_pos[4] __attribute__((aligned(16)));
-    f32 old_rot[4] __attribute__((aligned(16)));
+    f32 oldPos[4] __attribute__((aligned(16)));
+    f32 oldRot[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
     Vec4 motion;
     Vec4 temp;
     f32 work[4] __attribute__((aligned(16)));
-    f32 distance_to_end, old_speed, angle;
+    f32 distance_to_end, oldSpeed, angle;
     s32 *links, i;
 
     vars->push.flags|=2;
-    qcopy(old_pos, self->position);
-    qcopy(old_rot, self->rot);
+    qcopy(oldPos, self->position);
+    qcopy(oldRot, self->rot);
     switch (self->state) {
     case 0:
         self->flags|=MOBY_IS_TARGET;
@@ -73,7 +73,7 @@ void UpdateTodanoShuttlePlatform_pal(Moby *self)
         temp.f[0]=vars->direction;
         motion.q=temp.q;
         matrix_mul_vec3(&motion, &motion, &g_cuboids_l12[vars->cuboid_index]);
-        FastVecAdd(&motion, &motion,(u8 *)&g_cuboids_l12[vars->cuboid_index]+0x30);
+        FastVecAdd(&motion, &motion,(&g_cuboids_l12[vars->cuboid_index])->position);
         distance_to_end=vec_distance_xy(self->position, &motion);
         if (g_hero.ground_moby!=self && g_level_frame_count_l12%25==0) {
             FastVecSub(&temp, self->position, &motion);
@@ -86,7 +86,7 @@ void UpdateTodanoShuttlePlatform_pal(Moby *self)
                 if (vars->braking>3.0f) vars->braking-=0.5f;
             }
         }
-        old_speed=vars->speed;
+        oldSpeed=vars->speed;
         math_approach_target_with_braking(&vars->speed, distance_to_end, vars->acceleration*PAL_ACCEL(PER_SEC_SQ(1)), vars->braking*PAL_ACCEL(PER_SEC_SQ(1)), g_speed_gate_braking*PAL_SPEED(PER_SEC(1)));
         FastVecSub(delta, &motion, self->position);
         delta[2]=0;
@@ -105,7 +105,7 @@ void UpdateTodanoShuttlePlatform_pal(Moby *self)
                     positive = 0;
                 if (positive == g_speed_gate_direction_flag &&
                     fast_vec_dist(&temp, self->position) < g_speed_gate_distance) {
-                    vars->speed = old_speed;
+                    vars->speed = oldSpeed;
                     break;
                 }
             }
@@ -136,6 +136,6 @@ void UpdateTodanoShuttlePlatform_pal(Moby *self)
             }
         }
     }
-    FastVecSub(delta, self->position, old_pos);
-    moby_ride_from_poses(&vars->ride, delta, old_rot, self->rot);
+    FastVecSub(delta, self->position, oldPos);
+    moby_ride_from_poses(&vars->ride, delta, oldRot, self->rot);
 }

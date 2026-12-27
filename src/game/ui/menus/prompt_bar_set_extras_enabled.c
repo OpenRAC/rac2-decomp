@@ -3,15 +3,12 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 
-extern void F624a0727_FUN_00336A78(char *target);
+extern void label_draw(char *target);
 
 typedef struct { char pad[8]; short n; void (*fn)(char *); } ENTRY;
 
-extern void *F8b17817c_FUN_003361A8(char *block);
 
-extern char *F8b17817c_FUN_00336968(char *block);
 
-extern void *F8b17817c_FUN_003366D0(char *block);
 
 /* Measured target: byte-identical across all 27 levels. */
 /* Turns the extra labels of the button prompt bar on or off. */
@@ -58,12 +55,12 @@ void prompt_bar_draw(UiPromptBar *object)
         slotFlag += 2;
     }
     if (object->texts_enabled != 0) {
-        F624a0727_FUN_00336A78(&object->first_text);
+        label_draw(&object->first_text);
         if (object->extras_enabled != 0) {
             if (object->unk_29C != 0)
-                F624a0727_FUN_00336A78(&object->third_text);
+                label_draw(&object->third_text);
             if (object->unk_298 != 0)
-                F624a0727_FUN_00336A78(&object->second_text);
+                label_draw(&object->second_text);
         }
     }
 }
@@ -102,25 +99,25 @@ char *map_screen_construct(UiMapScreen *object)
     int index;
     char *block;
 
-    F8b17817c_FUN_003361A8(&object->back);
-    F8b17817c_FUN_003361A8(&object->inner);
-    F8b17817c_FUN_003361A8(&object->frame);
+    sprite_construct(&object->back);
+    sprite_construct(&object->inner);
+    sprite_construct(&object->frame);
     block = object->marks;
     for (index = 2; index != -1; index--) {
-        F8b17817c_FUN_003361A8(block);
+        sprite_construct(block);
         block += 76;
     }
-    F8b17817c_FUN_00336968(&object->title);
-    F8b17817c_FUN_00336968(&object->left_hint);
-    F8b17817c_FUN_00336968(&object->right_hint);
-    F8b17817c_FUN_003366D0(&object->map);
-    F8b17817c_FUN_003366D0(&object->arrow);
+    label_construct(&object->title);
+    label_construct(&object->left_hint);
+    label_construct(&object->right_hint);
+    icon_construct(&object->map);
+    icon_construct(&object->arrow);
     return object;
 }
 
 /* Cleans up the button prompt bar inside this menu and gives the menu back. */
 char *progressive_scan_screen_construct(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }

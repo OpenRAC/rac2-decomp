@@ -1,19 +1,19 @@
 /* Level 07: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-u8 g_hero_l07_particle_params_a[16] DATA_SECTION(D_L07_001A7CA0) = {
+u8 g_hero_particle_params_a_l07[16] DATA_SECTION(D_L07_001A7CA0) = {
 #include "data_inc/D_L07_001A7CA0.inc"
 };
 
-u8 g_hero_l07_particle_params_b[16] DATA_SECTION(D_L07_001A7CB0) = {
+u8 g_hero_particle_params_b_l07[16] DATA_SECTION(D_L07_001A7CB0) = {
 #include "data_inc/D_L07_001A7CB0.inc"
 };
 
-f32 g_hero_l07_state_float_a DATA_SECTION(D_L07_001A7CD8) = {
+f32 g_hero_state_float_a_l07 DATA_SECTION(D_L07_001A7CD8) = {
 #include "data_inc/D_L07_001A7CD8.inc"
 };
 
-f32 g_hero_l07_state_float_b DATA_SECTION(D_L07_001A7CDC) = {
+f32 g_hero_state_float_b_l07 DATA_SECTION(D_L07_001A7CDC) = {
 #include "data_inc/D_L07_001A7CDC.inc"
 };
 
@@ -47,35 +47,35 @@ f32 g_snowfall_side_min_table[1] DATA_SECTION(D_L07_001AEC10) = {
 #include "data_inc/D_L07_001AEC10.inc"
 };
 
-f32 g_tether_l07_side_angle_limit DATA_SECTION(D_L07_001AF0E8) = {
+f32 g_tether_side_angle_limit_l07 DATA_SECTION(D_L07_001AF0E8) = {
 #include "data_inc/D_L07_001AF0E8.inc"
 };
 
-f32 g_tether_l07_angle_limit DATA_SECTION(D_L07_001AF0EC) = {
+f32 g_tether_angle_limit_l07 DATA_SECTION(D_L07_001AF0EC) = {
 #include "data_inc/D_L07_001AF0EC.inc"
 };
 
-f32 g_tether_l07_wave_spacing DATA_SECTION(D_L07_001AF0F0) = {
+f32 g_tether_wave_spacing_l07 DATA_SECTION(D_L07_001AF0F0) = {
 #include "data_inc/D_L07_001AF0F0.inc"
 };
 
-f32 g_tether_l07_amp_start DATA_SECTION(D_L07_001AF0F4) = {
+f32 g_tether_amp_start_l07 DATA_SECTION(D_L07_001AF0F4) = {
 #include "data_inc/D_L07_001AF0F4.inc"
 };
 
-f32 g_tether_l07_amp_end DATA_SECTION(D_L07_001AF0F8) = {
+f32 g_tether_amp_end_l07 DATA_SECTION(D_L07_001AF0F8) = {
 #include "data_inc/D_L07_001AF0F8.inc"
 };
 
-f32 g_tether_l07_wave_speed DATA_SECTION(D_L07_001AF100) = {
+f32 g_tether_wave_speed_l07 DATA_SECTION(D_L07_001AF100) = {
 #include "data_inc/D_L07_001AF100.inc"
 };
 
-f32 g_tether_l07_twist_speed DATA_SECTION(D_L07_001AF108) = {
+f32 g_tether_twist_speed_l07 DATA_SECTION(D_L07_001AF108) = {
 #include "data_inc/D_L07_001AF108.inc"
 };
 
-f32 g_tether_l07_twist_spacing DATA_SECTION(D_L07_001AF10C) = {
+f32 g_tether_twist_spacing_l07 DATA_SECTION(D_L07_001AF10C) = {
 #include "data_inc/D_L07_001AF10C.inc"
 };
 
@@ -83,7 +83,7 @@ f32 g_tether_radial_amp_scale DATA_SECTION(D_L07_001AF110) = {
 #include "data_inc/D_L07_001AF110.inc"
 };
 
-f32 g_tether_l07_radial_scale DATA_SECTION(D_L07_001AF114) = {
+f32 g_tether_radial_scale_l07 DATA_SECTION(D_L07_001AF114) = {
 #include "data_inc/D_L07_001AF114.inc"
 };
 
@@ -95,17 +95,17 @@ f32 g_tether_radial_spacing DATA_SECTION(D_L07_001AF120) = {
 #include "data_inc/D_L07_001AF120.inc"
 };
 
-f32 g_tether_l07_jitter_min DATA_SECTION(D_L07_001AF134) = 0;
+f32 g_tether_jitter_min_l07 DATA_SECTION(D_L07_001AF134) = 0;
 
-f32 g_tether_l07_jitter_max DATA_SECTION(D_L07_001AF138) = {
+f32 g_tether_jitter_max_l07 DATA_SECTION(D_L07_001AF138) = {
 #include "data_inc/D_L07_001AF138.inc"
 };
 
-f32 g_tether_l07_aim_scale DATA_SECTION(D_L07_001AF178) = {
+f32 g_tether_aim_scale_l07 DATA_SECTION(D_L07_001AF178) = {
 #include "data_inc/D_L07_001AF178.inc"
 };
 
-f32 g_tether_l07_score_weight DATA_SECTION(D_L07_001AF17C) = {
+f32 g_tether_score_weight_l07 DATA_SECTION(D_L07_001AF17C) = {
 #include "data_inc/D_L07_001AF17C.inc"
 };
 
@@ -285,7 +285,7 @@ f32 g_spin_y_rate DATA_SECTION(D_L07_001B0C64) = {
 #include "data_inc/D_L07_001B0C64.inc"
 };
 
-f32 g_bob_l07_amplitude DATA_SECTION(D_L07_001B0C68) = {
+f32 g_bob_amplitude_l07 DATA_SECTION(D_L07_001B0C68) = {
 #include "data_inc/D_L07_001B0C68.inc"
 };
 
@@ -313,7 +313,7 @@ f32 g_motion_scale DATA_SECTION(D_L07_001B0C80) = {
 #include "data_inc/D_L07_001B0C80.inc"
 };
 
-f32 g_turn_l07_limit DATA_SECTION(D_L07_001B0C84) = {
+f32 g_turn_limit_l07 DATA_SECTION(D_L07_001B0C84) = {
 #include "data_inc/D_L07_001B0C84.inc"
 };
 
@@ -321,7 +321,7 @@ f32 g_turn_accel_limit DATA_SECTION(D_L07_001B0C88) = {
 #include "data_inc/D_L07_001B0C88.inc"
 };
 
-f32 g_debris_l07_gravity DATA_SECTION(D_L07_001B0E30) = {
+f32 g_debris_gravity_l07 DATA_SECTION(D_L07_001B0E30) = {
 #include "data_inc/D_L07_001B0E30.inc"
 };
 
@@ -329,7 +329,7 @@ f32 g_debris_speed DATA_SECTION(D_L07_001B0E34) = {
 #include "data_inc/D_L07_001B0E34.inc"
 };
 
-f32 g_debris_l07_scale_factor DATA_SECTION(D_L07_001B0E38) = {
+f32 g_debris_scale_factor_l07 DATA_SECTION(D_L07_001B0E38) = {
 #include "data_inc/D_L07_001B0E38.inc"
 };
 
@@ -409,7 +409,7 @@ f32 g_beam_spin_rate DATA_SECTION(D_L07_001B0EA0) = {
 #include "data_inc/D_L07_001B0EA0.inc"
 };
 
-s32 g_beam_l07_core_color DATA_SECTION(D_L07_001B0EA8) = {
+s32 g_beam_core_color_l07 DATA_SECTION(D_L07_001B0EA8) = {
 #include "data_inc/D_L07_001B0EA8.inc"
 };
 
@@ -429,7 +429,7 @@ f32 g_beam_width_pair[2] DATA_SECTION(D_L07_001B0EC8) = {
 #include "data_inc/D_L07_001B0EC8.inc"
 };
 
-s32 g_beam_l07_glow_color DATA_SECTION(D_L07_001B0ED0) = {
+s32 g_beam_glow_color_l07 DATA_SECTION(D_L07_001B0ED0) = {
 #include "data_inc/D_L07_001B0ED0.inc"
 };
 
@@ -441,7 +441,7 @@ f32 g_beam_rotation_rate DATA_SECTION(D_L07_001B0EDC) = {
 #include "data_inc/D_L07_001B0EDC.inc"
 };
 
-f32 g_beam_l07_uv_u_table[1] DATA_SECTION(D_L07_001B0EE0) = {
+f32 g_beam_uv_u_table_l07[1] DATA_SECTION(D_L07_001B0EE0) = {
 #include "data_inc/D_L07_001B0EE0.inc"
 };
 
@@ -481,11 +481,11 @@ s32 g_turret_period DATA_SECTION(D_L07_001B0FA8) = {
 #include "data_inc/D_L07_001B0FA8.inc"
 };
 
-Vector_4 g_turret_l07_muzzle_offset DATA_SECTION(D_L07_001B0FB0) = {
+Vector_4 g_turret_muzzle_offset_l07 DATA_SECTION(D_L07_001B0FB0) = {
 #include "data_inc/D_L07_001B0FB0.inc"
 };
 
-f32 g_turret_l07_shot_speed DATA_SECTION(D_L07_001B0FC0) = {
+f32 g_turret_shot_speed_l07 DATA_SECTION(D_L07_001B0FC0) = {
 #include "data_inc/D_L07_001B0FC0.inc"
 };
 
@@ -587,7 +587,7 @@ f32 g_boss_angle_scale DATA_SECTION(D_L07_001B1080) = {
 #include "data_inc/D_L07_001B1080.inc"
 };
 
-f32 g_boss_l07_turn_rate DATA_SECTION(D_L07_001B1084) = {
+f32 g_boss_turn_rate_l07 DATA_SECTION(D_L07_001B1084) = {
 #include "data_inc/D_L07_001B1084.inc"
 };
 
@@ -611,7 +611,7 @@ f32 g_flyer_max_distance DATA_SECTION(D_L07_001B1098) = {
 #include "data_inc/D_L07_001B1098.inc"
 };
 
-f32 g_flyer_l07_speed DATA_SECTION(D_L07_001B109C) = {
+f32 g_flyer_speed_l07 DATA_SECTION(D_L07_001B109C) = {
 #include "data_inc/D_L07_001B109C.inc"
 };
 
@@ -699,7 +699,7 @@ Words128 g_ship_sequence_start_rot DATA_SECTION(D_L07_001B1720) = {
 #include "data_inc/D_L07_001B1720.inc"
 };
 
-u8 g_hero_l07_reset_position DATA_SECTION(D_L07_001B1730) = {
+u8 g_hero_reset_position_l07 DATA_SECTION(D_L07_001B1730) = {
 #include "data_inc/D_L07_001B1730.inc"
 };
 

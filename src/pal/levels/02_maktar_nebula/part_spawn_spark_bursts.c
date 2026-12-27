@@ -24,11 +24,11 @@ extern s32 g_level_frame_count_l02;
    and the three picks of math_random_int_range are scaled to 50 Hz. Retail shows no interblock motion in
    this loop: i and p step in its last block, so this unit builds with -fno-sched-interblock and
    p steps at the end of the body. */
-void part_spawn_spark_bursts_pal(char *moby, char *base_velocity) {
+void part_spawn_spark_bursts_pal(char *moby, char *offsetVec) {
     float position[4];
-    float velocity[4];
-    float kick[4];
-    float *velocity_ptr = velocity;
+    float sparkVelocity[4];
+    float tempVec[4];
+    float *velocity_ptr = sparkVelocity;
     char *burst_vec = g_spark_burst_vectors;
     s32 i;
     float speed;
@@ -36,11 +36,11 @@ void part_spawn_spark_bursts_pal(char *moby, char *base_velocity) {
     for (i = 1; i >= 0; i--) {
         matrix_mul_vec3(position, burst_vec, moby + 0xC0);
         FastVecAdd(position, position, moby + 0x10);
-        *(VecQuad *)kick = 0;
+        *(VecQuad *)tempVec = 0;
         speed = math_random_float_range(g_spark_burst_speed_min, g_spark_burst_speed_max);
-        kick[2] = -(speed * PAL_SPEED(PER_SEC(1)));
-        vec_copy(velocity, kick);
-        FastVecAdd(velocity, velocity, base_velocity);
+        tempVec[2] = -(speed * PAL_SPEED(PER_SEC(1)));
+        vec_copy(sparkVelocity, tempVec);
+        FastVecAdd(sparkVelocity, sparkVelocity, offsetVec);
         if (g_level_frame_count_l02 & 1) {
             part_spawn_scaling(position, velocity_ptr, g_spark_burst_a_word0, g_spark_burst_a_word1, PAL_FRAMES(math_random_int_range(0x12, 0x16)), g_spark_burst_a_color, -10, 1);
         } else {

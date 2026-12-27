@@ -10,17 +10,15 @@
 #include "structs/hero.h"
 
 #include "structs/moby.h"
+#include "game/particles.h"
 extern int g_thermanator_game_time[] __attribute__((sda));
 extern int g_thermanator_level_beam_colors[] __attribute__((sda));
-extern float game_get_override_value(float);
 extern void CalculateAimedLaunchVelocity(void *, void *, char *, float, float, float, float, char *);
 extern int coll_trace_projectile_to_impact_pal(float *, float *, float *, float *, void *, void *, int *, float);
-extern void moby_set_entry_list_flag_byte(int, int);
 extern void start_equipped_item_animation_pal(void);
 extern void cancel_hero_item_animation_pal(void);
 extern char *part_spawn_flying_chunk_b_pal(int, void *, void *);
 extern char *part_spawn_flying_chunk_a_pal(int, void *, void *);
-extern int gfx_blend_colors_by_cycle(int, int, int, int);
 extern void moby_update_attached_effect_by_state_pal(char *);
 typedef struct TargetVars {
     char pad0[0x14];

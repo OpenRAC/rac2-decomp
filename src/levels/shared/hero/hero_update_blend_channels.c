@@ -7,7 +7,7 @@
 
 
 /* Sets the target values for the hero's three blend channels from what the hero is doing, then eases the channels toward those targets. */
-void hero_l01_update_blend_channels(void) {
+void hero_update_blend_channels_l01(void) {
     int previous_state;
     int hero_state;
     float dist;
@@ -43,7 +43,7 @@ void hero_l01_update_blend_channels(void) {
     }
     if (g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.in_water != 0) goto slow;
 
-    dist = vec_distance_xy((u8 *)&g_hero + 0x240, (u8 *)&g_hero + 0x80);
+    dist = vec_distance_xy((&g_hero)->wall_contact_point, &(&g_hero)->motion);
     if (dist > g_hero.capsule_radius * 0.5f)
         goto slow;
     return;
@@ -55,7 +55,7 @@ slow:
         u8 *channels = (u8 *)&g_hero + 0x250;
         u8 *hero_base = channels - 0x250;
         float step = 0.02f;
-        ApproachValue((float *)channels, *(float *)(hero_base + 0x258), step);
+        ApproachValue(channels, *(float *)(hero_base + 0x258), step);
         ApproachValue((float *)(channels + 4), *(float *)(hero_base + 0x25C), step);
         math_spring_float_to_goal(
             (float *)(channels + 0x14),

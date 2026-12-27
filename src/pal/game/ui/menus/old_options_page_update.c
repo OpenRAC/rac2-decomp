@@ -5,8 +5,6 @@
 #include "game/ui.h"
 
 extern UiState *g_ui __attribute__((sda));
-extern int resident_list_page_update(int);
-extern int list_page_get_selected_record(int);
 
 /* Handles input for a menu page with a preview: confirms or closes, passes buttons on, and starts the action of the selected record on X (PAL). */
 int old_options_page_update_pal(void)
@@ -20,7 +18,7 @@ int old_options_page_update_pal(void)
     if (flags & 0x900)
         result = 1;
     else {
-        resident_list_page_update(flags);
+        ui_update_list_page(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui) {
             char *entry = (char *)list_page_get_selected_record(&g_ui->list_page);
             struct { short unused; unsigned short id; int value; } request;

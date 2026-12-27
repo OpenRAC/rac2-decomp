@@ -31,7 +31,6 @@ extern struct {
     s16 f0, f2, f4, pad6;
     s32 busy;
 } D_L01_001B22A0 MACRO_ADDR;
-extern void cutscene_scale_joint_of_class(void *, s32, s32, f32);
 extern void value_set_entry_by_index_us2(s32, s32);
 extern int subtitle_request_voice_line_us2(s32, s32);
 #define STATE_CHILD (*(u8 **)(state + 0x128))

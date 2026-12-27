@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/mpeg.h"
 #include "structs.h"
 #include "game/gameplay.h"
@@ -296,7 +297,7 @@ int mpeg_prepare_frame_buffers(MpegDecoder *p, int swap_buffers) {
     *(int *)(record + 0x28) = 0;
     *(long *)(record + 0x18) = p->pts;
     *(int *)(record + 0x2C) = p->picture_coding_type;
-    *(long *)(record + 0x20) = *(long *)((u8 *)p + 0x830);
+    *(long *)(record + 0x20) = GS_VALUE(p, 262);
     *(int *)(record + 0x30) = p->picture_structure;
     *(int *)(record + 0x34) = p->progressive_sequence;
     *(int *)(record + 0x38) = p->progressive_frame;

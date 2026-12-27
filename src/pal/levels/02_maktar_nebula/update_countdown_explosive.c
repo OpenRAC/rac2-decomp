@@ -42,8 +42,8 @@ void UpdateCountdownExplosive_pal(Moby *self) {
         ((u8 *)self)[0x30] = 0xFF; self->flags |= 0x1000;
         state->talk_distance = 2.75f; state->radius = 0.333f;
         state->unk_70 |= 6; ((u8 *)self)[0x20] = 1;
-        *(float *)((char *)self + 0x18) = coll_probe_ground_height_below((self->position), 0, 0.5f) + 0.7f;
-        if ((char *)g_collision_hit_l02.moby) state->fuse_time = 14.5f;
+        self->position[2] = coll_probe_ground_height_below((self->position), 0, 0.5f) + 0.7f;
+        if (g_collision_hit_l02.moby) state->fuse_time = 14.5f;
         else state->fuse_time = 10.0f;
         qcopy(state->target_position,self->position);
         break;
@@ -60,7 +60,7 @@ void UpdateCountdownExplosive_pal(Moby *self) {
         if (state->cuboid_index != -1 && g_hero.lock_moby == self) grab_target_update_highlight_pal(self);
         timer = state->timer;
         if (timer % 50 == 8 || (timer < 100 && timer % 25 == 8)) snd_play_from_class_bank(1, 0, self, 0x1F9);
-        if (fast_dec_word_timer((int *)&state->timer)) { moby_set_state(self, 5, -1); break; }
+        if (fast_dec_word_timer(&state->timer)) { moby_set_state(self, 5, -1); break; }
         if (flag_is_third_pending_set(self)) moby_set_state(self, 3, -1);
         break;
     case 4:
@@ -82,7 +82,7 @@ void UpdateCountdownExplosive_pal(Moby *self) {
             SpawnExplosion_pal(self->position, 1, 25, 20, 20, 20, 45, 0, 1, 1, 0, 0, g_explosion_scale, 20.0f);
             ((u8 *)self)[0x31] = 0; self->flags = (self->flags | 1) & 0xEFFF;
             PlayMobySound(1, 0, self);
-            shake = (24.0f - fast_vec_dist((Vec4 *)g_camera_l02.pos, self->position)) * 0.0062500006f;
+            shake = (24.0f - fast_vec_dist(g_camera_l02.pos, self->position)) * 0.0062500006f;
             if (shake > 0.15f) shake = 0.15f; else if (shake < 0) shake = 0;
             if (shake != 0) {
                 g_camera_l02.shake[2].frames = 75;
@@ -91,7 +91,7 @@ void UpdateCountdownExplosive_pal(Moby *self) {
             }
         }
         coll_sweep_from_object(self, (float)self->state_time * 0.6f, (float *)((self->position)), 0x830000, 5.0f, 1.0f, 0, 1, 0);
-        if ((char *)g_collision_hit_l02.moby && *(short *)((char *)g_collision_hit_l02.moby + 0xAA) == 0xC82) math_step_int_toward_target((int *)&state->frames, 0, 4);
+        if ((char *)g_collision_hit_l02.moby && g_collision_hit_l02.moby->oclass == 0xC82) math_step_int_toward_target(&state->frames, 0, 4);
         if (self->state_time < 9) break;
         old = state->frames; state->frames = old + 1;
         if (old + 1 >= 8) {

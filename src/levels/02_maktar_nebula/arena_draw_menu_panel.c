@@ -43,12 +43,12 @@ extern int g_arena_panel_extra_color __attribute__((sda));
 extern int g_arena_panel_footer_x __attribute__((sda));
 extern int g_arena_panel_footer_y __attribute__((sda));
 extern int g_arena_panel_footer_color __attribute__((sda));
-extern int g_hud_l02_mode;
+extern int g_hud_mode_l02;
 #define SEL (*(short *)(state+0x118))
 /* Dead-test HUD coordinate helper (owner ruling 8 November 2026, as in hud_draw_object_markers.c). */
 static __inline__ int hud_coord(float value, float scale, float half)
 {
-    int mode = g_hud_l02_mode;
+    int mode = g_hud_mode_l02;
     float scaled = value * scale + half;
     int result = (int)scaled;
     int copy;
@@ -67,7 +67,7 @@ static __inline__ int hud_coord(float value, float scale, float half)
    an int. */
 static __inline__ int scaled_coord(int value, float scale, float half, int active)
 {
-    int mode = g_hud_l02_mode;
+    int mode = g_hud_mode_l02;
     float scaled = (float)value * scale + half;
     int result = (int)scaled;
 

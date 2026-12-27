@@ -18,7 +18,7 @@ typedef struct SpaceShotVars {
     /* 0x14 */ f32 turn_velocity;
     /* 0x18 */ s32 timer;
     /* 0x1C */ f32 step;
-    /* 0x20 */ void *owner;
+    /* 0x20 */ struct Moby *owner;
     /* 0x24 */ s32 is_large;
 } SpaceShotVars;
 

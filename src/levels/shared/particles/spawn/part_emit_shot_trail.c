@@ -2,8 +2,6 @@
 #include "game/math.h"
 #include "globals/part_tex_by_type.h"
 
-extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
-    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
 #include "common.h"
 #include "pvars/homing_shot2.h"
@@ -11,6 +9,7 @@ extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, 
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 
 /* KEPT: vector_math.h is not used, as the scale comes first here; it goes to a register of its own. */
 extern void FastVecScale(float scale, void *out, void *vector);

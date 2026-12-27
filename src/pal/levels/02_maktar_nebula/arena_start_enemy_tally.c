@@ -11,9 +11,9 @@ extern u32 g_moby_group_lists_l02[];
 extern int g_arena_tally_reload_time __attribute__((sda));
 
 /* Accumulate the active group entries and reset their current report state. */
-void arena_start_enemy_tally_pal(Moby *moby)
+void arena_start_enemy_tally_pal(Moby *object)
 {
-    MaktarNebulaArenaVars *state = moby->pvars;
+    MaktarNebulaArenaVars *state = object->pvars;
     u32 index = state->crowd_list;
     u32 entry;
     short *cursor;

@@ -8,19 +8,9 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* Partial layouts measured from the descriptor and hero accesses below. */
-typedef struct Row {
-    float position[3];
-    char pad[8];
-    float pitch;
-    float yaw;
-    char *params;
-} Row;
-
-extern char *g_camera_defs_l00 __attribute__((section(".sdata")));
+extern CameraDef *g_camera_defs_l00 __attribute__((section(".sdata")));
 extern CameraSystem g_camera_l00;
 extern int cam_test_trigger_volumes(char *);
-extern void follow_camera_set_view_offset(float, float, float);
 
 /* Initializes and updates the aim - camera volume, including follow - camera offsets. */
 void UpdateVolumeAimCamera(Camera *camera)
@@ -29,7 +19,7 @@ void UpdateVolumeAimCamera(Camera *camera)
     char to_position[16] __attribute__((aligned(16)));
     char gravity_offset[16] __attribute__((aligned(16)));
     char horizontal[16] __attribute__((aligned(16)));
-    char *params = *(char **)(g_camera_defs_l00 + camera->def_index*32 + 0x1C);
+    VolumeCameraInfo *params = g_camera_defs_l00[camera->def_index].info;
     char *camera_position;
     FollowCameraState *state;
     FollowCameraView *reset;
@@ -40,44 +30,44 @@ void UpdateVolumeAimCamera(Camera *camera)
     float yaw, height, tangent, pitch;
     if (cam_test_trigger_volumes(camera)) {
         if (cam_claim_request_slot(camera)<=0) {
-            if (*(int *)(params + 0x20)) *(short *)(params + 0x26) = 1;
-            *(int *)(params + 0x20) = 0;
+            if (params->ticks) params->left = 1;
+            params->ticks = 0;
             return;
         }
         if (!(g_pad_state.held&PAD_L1)) goto run;
     }
-    if (*(int *)(params + 0x20)) *(short *)(params + 0x26) = 1;
-    *(int *)(params + 0x20) = 0;
+    if (params->ticks) params->left = 1;
+    params->ticks = 0;
     cam_release_request_slot(camera);
     return;
 run:
-    if (*(int *)(params + 0x20)<2) {
-        if (*(float *)(params + 0x2C)==0.0f && *(float *)(params + 0x30)==0.0f) {
-            char *table = g_camera_defs_l00;
-            *(float *)(params + 0x2C) = *(float *)(table + camera->def_index*32 + 0x14);
-            *(float *)(params + 0x30) = *(float *)(table + camera->def_index*32 + 0x18);
+    if (params->ticks<2) {
+        if (params->pitch==0.0f && params->yaw==0.0f) {
+            char *table = (char *)g_camera_defs_l00;
+            params->pitch = *(float *)(table + camera->def_index*32 + 0x14);
+            params->yaw = *(float *)(table + camera->def_index*32 + 0x18);
         }
         yaw = fast_arc_tan(
-            g_hero.motion.pos[0] - ((Row *)g_camera_defs_l00)[camera->def_index].position[0],
-            g_hero.motion.pos[1] - ((Row *)g_camera_defs_l00)[camera->def_index].position[1]);
-        if (FastDiffRots(*(float *)(params + 0x30), yaw)>DEG(2))
-            *(float *)(params + 0x44) = fast_subtract_rotations(*(float *)(params + 0x30), yaw);
-        position[0] = ((Row *)g_camera_defs_l00)[camera->def_index].position[0];
-        position[1] = ((Row *)g_camera_defs_l00)[camera->def_index].position[1];
-        position[2] = ((Row *)g_camera_defs_l00)[camera->def_index].position[2];
+            g_hero.motion.pos[0] - g_camera_defs_l00[camera->def_index].position[0],
+            g_hero.motion.pos[1] - g_camera_defs_l00[camera->def_index].position[1]);
+        if (FastDiffRots(params->yaw, yaw)>DEG(2))
+            params->view_offset = fast_subtract_rotations(params->yaw, yaw);
+        position[0] = g_camera_defs_l00[camera->def_index].position[0];
+        position[1] = g_camera_defs_l00[camera->def_index].position[1];
+        position[2] = g_camera_defs_l00[camera->def_index].position[2];
         position[3] = 0.0f;
         FastVecSub(to_position, position, g_hero.motion.pos);
         height = FastVecDot(to_position, g_hero.gravity_dir);
         FastVecScale(gravity_offset, g_hero.gravity_dir, height);
         FastVecSub(horizontal, to_position, gravity_offset);
-        *(float *)(params + 0x38) = FastVecLength(horizontal);
-        *(float *)(params + 0x3C) =  - height;
-        pitch = *(float *)(params + 0x2C);
-        if (math_fabs(pitch)==DEG(90)) *(float *)(params + 0x40) = 0.0f;
+        params->distance = FastVecLength(horizontal);
+        params->height =  - height;
+        pitch = params->pitch;
+        if (math_fabs(pitch)==DEG(90)) params->look_height = 0.0f;
         else {
             tangent = FastSin(pitch);
             tangent/=FastCos(pitch);
-            *(float *)(params + 0x40) = *(float *)(params + 0x3C) - *(float *)(params + 0x38)*tangent;
+            params->look_height = params->height - params->distance*tangent;
         }
         camera_position = (char *)g_camera_l00.current;
         rig = *(char **)(camera_position + 0x70);
@@ -88,10 +78,10 @@ run:
         state = rig;
         reset = &state->view;
         qcopy(camera_position, position);
-        tail->distance = *(float *)(params + 0x38);
-        tail->height = *(float *)(params + 0x3C);
-        reset->yaw_offset = *(float *)(params + 0x44);
-        follow->look_height = *(float *)(params + 0x40);
+        tail->distance = params->distance;
+        tail->height = params->height;
+        reset->yaw_offset = params->view_offset;
+        follow->look_height = params->look_height;
         FastVecScale(gravity_offset, g_hero.gravity_dir,  - tail->height);
         FastVecAdd(state->target.origin, g_hero.motion.pos, gravity_offset);
         FastVecSub(tail, position, state->target.origin);
@@ -116,15 +106,15 @@ run:
             reset->look_height_vel = zero;
         }
     }
-    ++*(int *)(params + 0x20);
-    if (*(int *)(params + 0x20)>200) *(int *)(params + 0x20) = 200;
-    if (*(float *)(params + 0x38)!=0.0f) {
-        follow_camera_set_distance(0, *(float *)(params + 0x38), 0.003f);
+    ++params->ticks;
+    if (params->ticks>200) params->ticks = 200;
+    if (params->distance!=0.0f) {
+        follow_camera_set_distance(0, params->distance, 0.003f);
         follow_camera_no_pull_back();
     }
-    if (*(float *)(params + 0x3C)!=0.0f) follow_camera_set_height(*(float *)(params + 0x3C), 0.003f);
-    if (*(float *)(params + 0x40)!=0.0f) follow_camera_set_look_height(0, *(float *)(params + 0x40), 0.005f);
-    if (*(float *)(params + 0x28)!=0.0f) follow_camera_set_auto_pitch(*(float *)(params + 0x28)*DEG(1));
-    if (*(short *)(params + 0x24)==0) set_follow_camera_orbit_clamp_mode(0);
-    if (*(float *)(params + 0x44)!=0.0f) follow_camera_set_view_offset(*(float *)(params + 0x44), 60.0f, 60.0f);
+    if (params->height!=0.0f) follow_camera_set_height(params->height, 0.003f);
+    if (params->look_height!=0.0f) follow_camera_set_look_height(0, params->look_height, 0.005f);
+    if (params->auto_pitch!=0.0f) follow_camera_set_auto_pitch(params->auto_pitch*DEG(1));
+    if (params->orbit_clamp==0) set_follow_camera_orbit_clamp_mode(0);
+    if (params->view_offset!=0.0f) follow_camera_set_view_offset(params->view_offset, 60.0f, 60.0f);
 }

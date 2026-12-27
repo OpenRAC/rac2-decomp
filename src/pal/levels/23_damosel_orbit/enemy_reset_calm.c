@@ -23,14 +23,14 @@ void enemy_reset_calm_pal(Moby *moby) {
     vars->info.health = (float)vars->info.max_health;
     moby_play_anim_and_link(moby, 1, 0, 0, 3, 1.0f);
     {
-        unsigned short param_int = g_enemy_effect_param;
-        float param_float = (float)g_enemy_effect_param;
+        unsigned short d = g_enemy_effect_param;
+        float f = (float)g_enemy_effect_param;
 
-        vars->info.max_health = param_int;
-        vars->info.health = param_float;
+        vars->info.max_health = d;
+        vars->info.health = f;
         vars->was_hit = 0;
-        vars->reaction.big_hit = 150.0f / param_float;
-        vars->reaction.small_hit = 40.0f / param_float;
+        vars->reaction.big_hit = 150.0f / f;
+        vars->reaction.small_hit = 40.0f / f;
     }
     if (vars->sound != none) {
         snd_stop_voice(vars->sound);

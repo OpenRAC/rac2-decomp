@@ -10,6 +10,7 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "game/moby.h"
+#include "game/movie.h"
 #include "globals/scene_playback_state.h"
 #include "globals/player_stats.h"
 #include "globals/scene_music_state.h"
@@ -25,10 +26,8 @@ extern int g_is_pal_video MACRO_ADDR;
 extern int g_requested_game_mode MACRO_ADDR;
 extern float g_black_fade MACRO_ADDR;
 
-extern void scene_update_backdrop_quads(void);
 extern void moby_spawn_model_parts(void);
 extern int scene_load_chunk_data(int);
-extern int cutscene_apply_camera_key(void);
 
 /* Advances the scripted scene one frame: fades in, lets the player skip once the fade is
    done, pages in the next chunk every 80 or 96 ticks and poses each actor between its two

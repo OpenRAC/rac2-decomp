@@ -22,10 +22,10 @@
 #include "game/render.h"
 #include "pvars/pulse_rifle.h"
 #include "game/collision.h"
+#include "game/particles.h"
 
 typedef union { u8 b[0x200]; s32 i[0x80]; } GameState;
 typedef union { u8 b[0x70]; s32 i[0x1C]; char *p[0x1C]; } SoundSlot;
-
 
 typedef struct { u8 b[0x10]; } TargetRecord;
 
@@ -50,9 +50,6 @@ extern TargetRecord g_scoped_weapon_rumble_waves[];
 
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern int gfx_add_point_light(void *, float, float, u32);
-extern void gfx_update_frame_time_scales(int);
-extern void beam_fire_with_muzzle_flash(void *);
-extern void beam_clear_particle_pool(int);
 
 #define GAME ((GameState *)g_pad_state)
 
@@ -166,7 +163,7 @@ void UpdateScopedWeapon(Moby *moby)
     case 1: {
         float zoom_blend;
         if (g_hero.state.current == HERO_STATE_LOOK)
-            hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+            hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON, 1);
         fire = 1;
         if (g_hero.item_mode != 0) {
             fire = 0;

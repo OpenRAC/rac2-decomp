@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 #include "game/audio.h"
+#include "game/ui.h"
 
 extern UiState *g_ui;
 
@@ -10,8 +11,6 @@ int audio_panel_update_us2(int value) {
         return sound_screen_update(&g_ui->sound_screen, value);
     return 0;
 }
-
-extern void sound_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
 void audio_panel_draw_us2(void) {

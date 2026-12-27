@@ -11,8 +11,8 @@
    callees differ by level (ref_ names). */
 
 
-extern void ref_L00_002A9600_00(void);
-extern void ref_L00_002A9600_01(void);
+extern void hero_set_pair_flag_bit_any(void);
+extern void hero_clear_pair_flag_bit_any(void);
 
 /* Places the hero's moby at the hero and, when it is standing on something,
    updates its two foot contacts. */
@@ -23,9 +23,9 @@ void hero_update_moby_from_hero(void)
     Moby *mobyPtr;
 
     if (g_hero.hide_hero != 0)
-        ref_L00_002A9600_00();
+        hero_set_pair_flag_bit_any();
     else
-        ref_L00_002A9600_01();
+        hero_clear_pair_flag_bit_any();
     if (g_hero.vehicle_mode != HERO_AS_RECEIVER_BOT)
         hero_set_objects_flag_bit();
     g_hero.moby->hit_slot = 0xFF;

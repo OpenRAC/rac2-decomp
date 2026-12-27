@@ -28,12 +28,12 @@ typedef struct DamoselProjectileVars {
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_shell_model_pointer __attribute__((sda));
-extern int g_water_l23_ripple_surface __attribute__((sda)), g_water_ripple_data __attribute__((sda));
+extern int g_water_ripple_surface_l23 __attribute__((sda)), g_water_ripple_data __attribute__((sda));
 extern CollisionHit g_last_ray_hit;
-extern WeaponRow g_weapon_l23_table[];
+extern WeaponRow g_weapon_table_l23[];
 
 /* Moves a flying projectile one step, checks what it hits, and on impact bounces it or bursts it into sparks. Part of the effect debris is thrown out when the shot hits the ground. */
-void projectile_l23_update_bouncing(Moby *obj) {
+void projectile_update_bouncing_l23(Moby *obj) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -61,7 +61,7 @@ void projectile_l23_update_bouncing(Moby *obj) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_weapon_l23_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_table_l23[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, ctx);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -73,7 +73,7 @@ void projectile_l23_update_bouncing(Moby *obj) {
         if (!GetCollHitMaterial() && ctx->unk_08 < 0.0f) {
             char *effect;
             Vec4 *spread;
-            RippleDisturb(g_water_l23_ripple_surface, g_water_ripple_data, 1,
+            RippleDisturb(g_water_ripple_surface_l23, g_water_ripple_data, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             ctx->unk_14 = 1;
             vec_clear_128(ctx);

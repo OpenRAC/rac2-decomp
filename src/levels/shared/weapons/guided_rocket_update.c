@@ -19,21 +19,14 @@
 #include "game/particles.h"
 #include "game/collision.h"
 #include "game/render.h"
-
+#include "game/weapons.h"
 
 /* the collision query's result */
-
 
 extern CollisionHit g_collision_hit_l00 __attribute__((aligned(16)));
 extern CameraSystem g_camera_l00;
 extern f32 g_guided_rocket_turn_rate __attribute__((sda));
-
 extern Moby *SelectBestTargetInCone(void *, void *, float, float, int *, int, int, int, float, float, float, int, int);
-extern void part_l00_spawn_hit_sparks(void *, int, int);
-extern char *guided_rocket_create(int, void *, int, int, int, int);
-extern float missile_steer_toward_target(char *, void *, void *);
-extern void ref_L00_0041CB80_00(void *, void *);
-extern void rocket_draw_trail(void *);
 
 /* Flies the guided rocket (class 2170) each frame: steers toward its target, bounces off or explodes on hits, updates its trail, and removes it when it ends. */
 void guided_rocket_update(Moby *rocket)
@@ -58,7 +51,7 @@ void guided_rocket_update(Moby *rocket)
     Moby *target;
     Moby *split_rocket;
     GuidedRocketVars *split_vars;
-    float *info;
+    TargetInfo *info;
     TargetInfo *target_health;
     TargetInfo *target_info;
     float damage;
@@ -112,8 +105,8 @@ void guided_rocket_update(Moby *rocket)
         FastDecTimer(&vars->timer_18);
         if (vars->wants_sparks != 0) {
             vars->wants_sparks = 0;
-            info = g_hero.lock_target;
-            if (info != 0 && *(u8 *)((char *)info + 0x20) != 0xFE && *(u8 *)((char *)info + 0x20) != 0xFD) {
+            info = (TargetInfo *)(g_hero.lock_target);
+            if (info != 0 && info->unk_20[0] != 0xFE && info->unk_20[0] != 0xFD) {
                 vars->info = info;
             } else {
                 vars->info = SelectBestTargetInCone(rocket->position, vars, DEG(180), DEG(180), &found, 0, 0, 0, 12.0f, DEG(180), DEG(180), 1, 0);
@@ -135,11 +128,11 @@ void guided_rocket_update(Moby *rocket)
         if (vars->info != 0 && target_lost == 0) {
             if (vars->timer_18 == 0) {
                 target_info = moby_get_target_info(vars->info);
-                if ((float *)target_info != 0) {
+                if (target_info != 0) {
                     FastVecScale(vec_b, view_dir, target_info->aim_height);
-                    FastVecAdd(vec_a, (vars->info) + 0x10, vec_b);
+                    FastVecAdd(vec_a, vars->info->position, vec_b);
                 } else {
-                    qcopy(vec_a, (vars->info) + 0x10);
+                    qcopy(vec_a, vars->info->position);
                 }
                 turn = missile_steer_toward_target(rocket, vec_a, view_dir);
             }
@@ -194,16 +187,16 @@ void guided_rocket_update(Moby *rocket)
         }
         if (CollLine(previous_position, rocket->position, coll_flags | 0x10, g_hero.moby, query_out) != 0) {
             qcopy(rocket->position, g_collision_hit_l00.point.f);
-            part_l00_spawn_hit_sparks(g_collision_hit_l00.point.f, 10, vars->bounces_left == 0);
+            part_spawn_hit_sparks_l00(g_collision_hit_l00.point.f, 10, vars->bounces_left == 0);
             vars->wants_smoke = 0;
             hit_moby = 0;
             if ((char *)g_collision_hit_l00.moby != 0) {
                 hit_moby = g_collision_hit_l00.surface < 1;
             }
             if (hit_moby != 0) {
-                info = moby_get_target_info(g_collision_hit_l00.moby);
+                info = (TargetInfo *)moby_get_target_info(g_collision_hit_l00.moby);
                 if (info != 0) {
-                    if (*(u8 *)((char *)info + 9) == 1) {
+                    if (info->unk_09 == 1) {
                         PlayMobySound(3, 0, rocket);
                     } else {
                         PlayMobySound(4, 0, rocket);
@@ -214,7 +207,7 @@ void guided_rocket_update(Moby *rocket)
                 if ((char *)g_collision_hit_l00.moby == vars->info) {
                     weapon = &g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]];
                     damage = weapon->damage;
-                    if (info != 0 && info[0] <= damage) {
+                    if (info != 0 && info->health <= damage) {
                         vars->info = 0;
                         vars->wants_sparks = 1;
                     }
@@ -304,14 +297,14 @@ void guided_rocket_update(Moby *rocket)
             if (vars->info == 0) {
                 vars->is_controlled = 0;
             } else {
-                FastVecSub(vec_a, (vars->info) + 0x10, rocket->position);
+                FastVecSub(vec_a, vars->info->position, rocket->position);
                 if (FastVecDot(vars, vec_a) >= 0.0f) {
                     vars->is_controlled = 0;
                 }
             }
         }
         if (vars->info != 0 && (state_bits2 = *(u32 *)&vars->timer_18) == 0) {
-            FastVecSub(vec_a, (vars->info) + 0x10, rocket->position);
+            FastVecSub(vec_a, vars->info->position, rocket->position);
             if (FastVecDot(vars, vec_a) < 0.0f) {
                 vars->is_controlled = 1;
                 vars->timer_18 = 10;
@@ -400,7 +393,7 @@ void guided_rocket_update(Moby *rocket)
                     *(f32 *)(((char **)ribbons)[vars->trail_index] + j6 * 16 + 0xC) = 0.15f;
                 }
             }
-            ref_L00_0041CB80_00(rocket_draw_trail, rocket);
+            gfx_register_overlay_draw_callback(rocket_draw_trail, rocket);
         }
         vars->spin = FastAddRotations(vars->spin, g_guided_rocket_turn_rate * DEG_PER_SEC(1));
         glow = FastSin(vars->spin) * 0.5f + 0.5f;

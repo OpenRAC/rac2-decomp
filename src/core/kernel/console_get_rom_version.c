@@ -1,8 +1,6 @@
 #include "common.h"
+#include "game/gameplay.h"
 #include "structs.h"
-
-
-extern void printf_to_deci2_console();
 
 /*
  * Fill the 14-byte rom0:ROMVER record at RomNameStateData once (open

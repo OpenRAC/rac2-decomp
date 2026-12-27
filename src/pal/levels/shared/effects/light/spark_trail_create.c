@@ -6,7 +6,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-extern void part_l00_spawn_spark_spray_2_pal(void *);
+extern void part_spawn_spark_spray_2_l00_pal(void *);
 
 /* Creates a short-lived trail object and sprays sparks at its position (PAL: same as v1.01). */
 void *spark_trail_create_pal(char *origin, char *direction, VecQuad *position, char *owner)
@@ -15,7 +15,7 @@ void *spark_trail_create_pal(char *origin, char *direction, VecQuad *position, c
 
     if (object != 0) {
         SparkTrailVars *vars = object->pvars;
-        float offset[4];
+        float tmp[4];
 
         object->update_dist = 0xFF;
         object->draw_dist = 0xFF;
@@ -24,12 +24,12 @@ void *spark_trail_create_pal(char *origin, char *direction, VecQuad *position, c
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         vec_scale_to_length(vars->velocity, direction, PAL_SPEED(PER_SEC(8)));
         *(VecQuad *)object->position = *position;
-        vec_scale_to_length(offset, vars->velocity, -1.5f);
-        FastVecAdd(vars->position, origin, offset);
+        vec_scale_to_length(tmp, vars->velocity, -1.5f);
+        FastVecAdd(vars->position, origin, tmp);
         vars->life = 0x11;
         vars->life_step = 1.0f / IntToFloat(0x11);
         vars->owner = owner;
-        part_l00_spawn_spark_spray_2_pal(object->position);
+        part_spawn_spark_spray_2_l00_pal(object->position);
     }
     return object;
 }

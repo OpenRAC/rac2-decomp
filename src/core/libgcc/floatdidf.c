@@ -7,7 +7,7 @@ extern double __muldf3(double, double);
 extern double __adddf3(double, double);
 
 /* Converts a 64-bit whole number to a double. */
-double func_001213B8(long value) {
+double __floatdidf(long value) {
     double high;
     double low;
     unsigned long lower;

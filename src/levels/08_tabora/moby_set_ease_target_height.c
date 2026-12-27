@@ -36,16 +36,16 @@ void moby_set_ease_target_height(float value, float *object) {
 }
 
 /* Measures how far a point is from one corner of a box and keeps the larger of that and the running minimum. */
-f32 coll_box_corner_max_dist(char *point, char *basis, char *origin, f32 minimum, f32 scaleX, f32 scaleY, f32 scaleZ) {
+f32 coll_box_corner_max_dist(char *point, Cuboid *basis, char *origin, f32 minimum, f32 scaleX, f32 scaleY, f32 scaleZ) {
     f32 corner[4];
     f32 scaled[4];
     f32 distance;
 
     FastVecScale(scaled, basis, scaleX);
     FastVecAdd(corner, origin, scaled);
-    FastVecScale(scaled, basis + 0x10, scaleY);
+    FastVecScale(scaled, basis->axes[1], scaleY);
     FastVecAdd(corner, corner, scaled);
-    FastVecScale(scaled, basis + 0x20, scaleZ);
+    FastVecScale(scaled, basis->axes[2], scaleZ);
     FastVecAdd(corner, corner, scaled);
     distance = vec_distance_xy(point, corner);
     if (minimum < distance) minimum = distance;
@@ -106,7 +106,7 @@ float coll_plane_list_max_depth(VecQuad *object, int index, float minimum) {
     planeList = g_paths_l08[index];
 
     for (i = 0; i < planeList->count; i++) {
-        float planeValue = vec_distance_xy((char *)&planeList->points[i], object);
+        float planeValue = vec_distance_xy(&planeList->points[i], object);
         if (minimum < planeValue) minimum = planeValue;
     }
     return minimum;
@@ -142,7 +142,7 @@ void moby_attach_parts(Moby *object) {
 
 /* five draws of a random point around the object: a random angle and radius,
    the object's own position added, and the height the driver reads as the
-   third component; each point goes to part_l01_spawn_glow */
+   third component; each point goes to part_spawn_glow_l01 */
 /* Throws out several small sparks from random points around the object. */
 void part_spawn_sparks_around(Moby *object) {
     f32 point[4];
@@ -167,6 +167,6 @@ void part_spawn_sparks_around(Moby *object) {
         point[1] = yOffset;
         FastVecAdd(point, point, object->position);
         point[2] = state->ground_z + 0.025f;
-        part_l01_spawn_glow(point, 0x38002028, 0x2020, speedMin, speedMax, lifetime);
+        part_spawn_glow_l01(point, 0x38002028, 0x2020, speedMin, speedMax, lifetime);
     } while (i >= 0);
 }

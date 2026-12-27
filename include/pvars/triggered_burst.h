@@ -5,7 +5,7 @@
 
 /*
  * Class 4890.
- * Its update: triggered_l20_burst_update.
+ * Its update: triggered_burst_update_l20.
  */
 typedef struct TriggeredBurstVars {
     /* 0x00 */ s32 is_loop;

@@ -32,7 +32,7 @@ extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int
 void combat_actor_update(Moby *object) {
     float target[4] __attribute__((aligned(16)));
     CombatActorVars *state;
-    char *target_object;
+    Moby *target_object;
     int flags;
     float heading;
     float distance;
@@ -59,10 +59,10 @@ void combat_actor_update(Moby *object) {
         }
     }
     if (state->aim_moby != 0) {
-        vec_copy(target, ((state->aim_moby) + 0x10));
+        vec_copy(target, (state->aim_moby->position));
         target_object = state->aim_moby;
-        heading = fast_arc_tan(*(float *)(target_object + 0x10) - object->position[0],
-                                *(float *)(target_object + 0x14) - object->position[1]);
+        heading = fast_arc_tan(target_object->position[0] - object->position[0],
+                                target_object->position[1] - object->position[1]);
     } else {
         vec_copy(target, &g_hero.motion);
         heading = fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
@@ -102,7 +102,7 @@ void combat_actor_update(Moby *object) {
         if (object->command == 0 && vec_distance_xy(object->position, state->target) < 0.5f)
             object->command = 1;
         else
-            moby_l01_turn_toward_target(object, state->target);
+            moby_turn_toward_target_l01(object, state->target);
         break;
     case 5:
         flags = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
@@ -129,7 +129,7 @@ void combat_actor_update(Moby *object) {
                 moby_set_state(object, 4, 2);
                 state->move.area_path = cam_hook_return_minus_one(object->parent);
             }
-            moby_l01_turn_toward_target(object, arena_get_camera_point(object->parent));
+            moby_turn_toward_target_l01(object, arena_get_camera_point(object->parent));
         }
         break;
     case 5:

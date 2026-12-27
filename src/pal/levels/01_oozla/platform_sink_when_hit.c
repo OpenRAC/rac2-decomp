@@ -35,21 +35,21 @@ extern s32 g_oozla_platform_sink_duration __attribute__((sda));
 
 /* Sinks the platform when it is hit by an effect from a hit-class object, as long as its attached moby is idle (PAL: 50 Hz timer). */
 void platform_sink_when_hit_pal(Moby *moby) {
-    s16 hit_class;
+    s16 class_id;
     u8 attached_state;
     FloatingPlatformVars *vars;
-    Impact *effect_slot;
-    Moby *hit_moby;
-    void *attached;
+    Impact *hit_source;
+    Moby *hit_class_data;
+    Moby *attached;
 
     vars = moby->pvars;
-    effect_slot = moby_get_hit(moby, 1, 0);
-    if ((effect_slot != NULL) && (hit_moby = effect_slot->source, ((void *)hit_moby != NULL))) {
-        hit_class = (hit_moby->oclass);
-        if ((hit_class == 0xB24) || (hit_class == 0xA54)) {
+    hit_source = moby_get_hit(moby, 1, 0);
+    if ((hit_source != NULL) && (hit_class_data = hit_source->source, ((void *)hit_class_data != NULL))) {
+        class_id = (hit_class_data->oclass);
+        if ((class_id == 0xB24) || (class_id == 0xA54)) {
             attached = vars->attached;
             if (attached != NULL) {
-                attached_state = (*(u8 *)((s8 *)attached + 0x20));
+                attached_state = (attached->state);
                 if ((attached_state != 1) && (attached_state != 4) && (attached_state != 5)) {
                     vars->sink_delay = PAL_FRAMES(g_oozla_platform_sink_duration);
                     moby_set_state(moby, 2, -1);

@@ -29,23 +29,23 @@ f32 g_tether_wave_a_spacing DATA_SECTION(D_L15_001AF090) = {
 #include "data_inc/D_L15_001AF090.inc"
 };
 
-f32 g_tether_l15_wave_amp_start DATA_SECTION(D_L15_001AF094) = {
+f32 g_tether_wave_amp_start_l15 DATA_SECTION(D_L15_001AF094) = {
 #include "data_inc/D_L15_001AF094.inc"
 };
 
-f32 g_tether_l15_wave_amp_end DATA_SECTION(D_L15_001AF098) = {
+f32 g_tether_wave_amp_end_l15 DATA_SECTION(D_L15_001AF098) = {
 #include "data_inc/D_L15_001AF098.inc"
 };
 
-f32 g_tether_l15_wave_a_speed DATA_SECTION(D_L15_001AF0A0) = {
+f32 g_tether_wave_a_speed_l15 DATA_SECTION(D_L15_001AF0A0) = {
 #include "data_inc/D_L15_001AF0A0.inc"
 };
 
-f32 g_tether_l15_spiral_speed DATA_SECTION(D_L15_001AF0A8) = {
+f32 g_tether_spiral_speed_l15 DATA_SECTION(D_L15_001AF0A8) = {
 #include "data_inc/D_L15_001AF0A8.inc"
 };
 
-f32 g_tether_l15_spiral_spacing DATA_SECTION(D_L15_001AF0AC) = {
+f32 g_tether_spiral_spacing_l15 DATA_SECTION(D_L15_001AF0AC) = {
 #include "data_inc/D_L15_001AF0AC.inc"
 };
 
@@ -53,11 +53,11 @@ f32 g_tether_wave_b_amp DATA_SECTION(D_L15_001AF0B0) = {
 #include "data_inc/D_L15_001AF0B0.inc"
 };
 
-f32 g_tether_l15_radial_scale DATA_SECTION(D_L15_001AF0B4) = {
+f32 g_tether_radial_scale_l15 DATA_SECTION(D_L15_001AF0B4) = {
 #include "data_inc/D_L15_001AF0B4.inc"
 };
 
-f32 g_tether_l15_wave_b_speed DATA_SECTION(D_L15_001AF0BC) = {
+f32 g_tether_wave_b_speed_l15 DATA_SECTION(D_L15_001AF0BC) = {
 #include "data_inc/D_L15_001AF0BC.inc"
 };
 
@@ -65,9 +65,9 @@ f32 g_tether_wave_b_spacing DATA_SECTION(D_L15_001AF0C0) = {
 #include "data_inc/D_L15_001AF0C0.inc"
 };
 
-f32 g_tether_l15_jitter_min DATA_SECTION(D_L15_001AF0D4) = 0;
+f32 g_tether_jitter_min_l15 DATA_SECTION(D_L15_001AF0D4) = 0;
 
-f32 g_tether_l15_jitter_max DATA_SECTION(D_L15_001AF0D8) = {
+f32 g_tether_jitter_max_l15 DATA_SECTION(D_L15_001AF0D8) = {
 #include "data_inc/D_L15_001AF0D8.inc"
 };
 
@@ -75,11 +75,11 @@ f32 g_tether_pull_scale DATA_SECTION(D_L15_001AF118) = {
 #include "data_inc/D_L15_001AF118.inc"
 };
 
-f32 g_tether_l15_score_weight DATA_SECTION(D_L15_001AF11C) = {
+f32 g_tether_score_weight_l15 DATA_SECTION(D_L15_001AF11C) = {
 #include "data_inc/D_L15_001AF11C.inc"
 };
 
-f32 g_aim_l15_cone_degrees DATA_SECTION(D_L15_001AFEB0) = {
+f32 g_aim_cone_degrees_l15 DATA_SECTION(D_L15_001AFEB0) = {
 #include "data_inc/D_L15_001AFEB0.inc"
 };
 
@@ -93,7 +93,7 @@ s32 g_challenge_completed_c DATA_SECTION(D_L15_001B1528) = 0;
 
 s32 g_challenge_completed_d DATA_SECTION(D_L15_001B152C) = 0;
 
-f32 g_cutscene_l15_camera_rotation[4] DATA_SECTION(D_L15_001B1540) = {
+f32 g_cutscene_camera_rotation_l15[4] DATA_SECTION(D_L15_001B1540) = {
 #include "data_inc/D_L15_001B1540.inc"
 };
 

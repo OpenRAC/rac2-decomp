@@ -20,6 +20,7 @@
 #include "game/ui.h"
 #include "game/render.h"
 #include "structs/moby_blocks.h"
+#include "game/particles.h"
 #include "pvars/sheepinator.h"
 
 typedef struct { char pad[0x360]; unsigned short kills, pad362; unsigned int best, levels; } Stats;
@@ -29,18 +30,16 @@ extern CameraSystem g_camera_l00;
 extern PointLight g_point_lights_l00[];
 extern int g_frame_counter MACRO_ADDR, g_current_map_index MACRO_ADDR;
 extern unsigned char g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
-extern int g_sheepinator_l00_light_2 MACRO_ADDR;
-extern int g_sheepinator_l00_light_timer_2 MACRO_ADDR;
-extern int g_sheepinator_l00_sound_2 MACRO_ADDR;
+extern int g_sheepinator_light_2_l00 MACRO_ADDR;
+extern int g_sheepinator_light_timer_2_l00 MACRO_ADDR;
+extern int g_sheepinator_sound_2_l00 MACRO_ADDR;
 
 extern int g_sheepinator_shot_counter __attribute__((sda));
-extern float g_sheepinator_l00_drain_rate_2 __attribute__((sda));
+extern float g_sheepinator_drain_rate_2_l00 __attribute__((sda));
 extern float g_sheepinator_gauge_fraction __attribute__((sda));
-extern int g_sheepinator_l00_beam_reset_2 __attribute__((sda));
+extern int g_sheepinator_beam_reset_2_l00 __attribute__((sda));
 extern int g_scene_trigger_flag_l00;
 extern char *sheepinator_find_target(void *,void *,void *,void *);
-extern void *dark_sheep_spawn_from_object(void *);
-extern void sheepinator_update_beam_shape(void *);
 extern int gfx_add_point_light(void *,float,float,unsigned int);
 
 /* Updates the Black Sheepinator (moby class 3757): while the button is held, it fires the beam, locks onto a target and turns it into a sheep when the charge runs out. */
@@ -61,9 +60,9 @@ void MorphorayUpdate(Moby *object)
     if (g_hero.items[0].state==HERO_ITEM_RELEASED) special=1;
     if (!object->state) {
         object->state=1;
-        g_sheepinator_l00_light_2=-1;
-        g_sheepinator_l00_sound_2=-1;
-        g_sheepinator_l00_light_timer_2=0;
+        g_sheepinator_light_2_l00=-1;
+        g_sheepinator_sound_2_l00=-1;
+        g_sheepinator_light_timer_2_l00=0;
     }
     /* RAC1 also gates the beam on near; here nothing reads it, so only the call survives. */
     near=1;
@@ -86,7 +85,7 @@ void MorphorayUpdate(Moby *object)
         offset.x=0.15f; offset.y=-1.0f; offset.z=0.06f; offset.w=1.0f;
         matrix_mul_vec3(&offset,&offset,object->rot_rows);
         FastVecAdd(state,object->position,&offset);
-        if (g_hero.state.current==HERO_STATE_LOOK) hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON,1);
+        if (g_hero.state.current==HERO_STATE_LOOK) hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON,1);
         *(VecQuad *)&direction=0;
         if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
             copy_matrix3x4(matrix,&g_camera_l00);
@@ -129,8 +128,8 @@ clear_target:
             if (upgrades[inventory->equipped].level) rate=1.33f;
             boosted=upgrades[inventory->current].is_weapon!=0 && upgrades[inventory->current].level==3;
             }
-            g_sheepinator_l00_drain_rate_2=boosted?50.0f:12.5f;
-            state->left-=g_sheepinator_l00_drain_rate_2*(rate*PER_SEC(1));
+            g_sheepinator_drain_rate_2_l00=boosted?50.0f:12.5f;
+            state->left-=g_sheepinator_drain_rate_2_l00*(rate*PER_SEC(1));
             if (state->left<0.0f) state->left=0.0f;
             g_sheepinator_gauge_fraction=state->left/state->total;
         } else g_sheepinator_gauge_fraction=1.0f;
@@ -146,35 +145,35 @@ clear_target:
             dark_sheep_spawn_from_object(state->owner); state->owner=0;
         }
         sheepinator_update_beam_shape(object);
-        if (g_sheepinator_l00_light_2==-1) g_sheepinator_l00_light_2=gfx_add_point_light(object->position,7.5f,0.0f,0x207f7f);
-        if (g_sheepinator_l00_light_2>=0) {
-            g_sheepinator_l00_light_timer_2=20;
+        if (g_sheepinator_light_2_l00==-1) g_sheepinator_light_2_l00=gfx_add_point_light(object->position,7.5f,0.0f,0x207f7f);
+        if (g_sheepinator_light_2_l00>=0) {
+            g_sheepinator_light_timer_2_l00=20;
             vec_scale_to_length(matrix,object->rot_rows[1],-0.5f);
             FastVecAdd(&matrix[1],state,matrix);
-            { PointLight *light=&g_point_lights_l00[g_sheepinator_l00_light_2];
+            { PointLight *light=&g_point_lights_l00[g_sheepinator_light_2_l00];
             float x=matrix[1].x, y=matrix[1].y, z=matrix[1].z; light->position[0]=x; light->position[1]=y; light->position[2]=z; light->radius=7.5f; }
         }
-        if (!snd_is_voice_playing_for_owner(object,g_sheepinator_l00_sound_2)) g_sheepinator_l00_sound_2=PlayMobySound(1,4,object);
+        if (!snd_is_voice_playing_for_owner(object,g_sheepinator_sound_2_l00)) g_sheepinator_sound_2_l00=PlayMobySound(1,4,object);
     } else {
-        state->owner=0; state->seen=0; state->delay=0; g_sheepinator_l00_beam_reset_2=1;
-        if (g_sheepinator_l00_light_2>=0) {
+        state->owner=0; state->seen=0; state->delay=0; g_sheepinator_beam_reset_2_l00=1;
+        if (g_sheepinator_light_2_l00>=0) {
             vec_scale_to_length(&offset,object->rot_rows[1],-0.5f);
             FastVecAdd(&direction,state,&offset);
-            entry=&g_point_lights_l00[g_sheepinator_l00_light_2];
+            entry=&g_point_lights_l00[g_sheepinator_light_2_l00];
             { float x=direction.x, y=direction.y, z=direction.z; entry->position[0]=x; entry->position[1]=y; entry->position[2]=z; entry->radius=7.5f; }
-            value=IntToFloat(g_sheepinator_l00_light_timer_2)*0.05f;
-            entry=&g_point_lights_l00[g_sheepinator_l00_light_2];
+            value=IntToFloat(g_sheepinator_light_timer_2_l00)*0.05f;
+            entry=&g_point_lights_l00[g_sheepinator_light_2_l00];
             entry->red=value; entry->green=value; entry->blue=value*0.25f;
-            if (fast_dec_word_timer(&g_sheepinator_l00_light_timer_2)) { gfx_free_point_light(g_sheepinator_l00_light_2); g_sheepinator_l00_light_2=-1; }
+            if (fast_dec_word_timer(&g_sheepinator_light_timer_2_l00)) { gfx_free_point_light(g_sheepinator_light_2_l00); g_sheepinator_light_2_l00=-1; }
         }
-    if (g_sheepinator_l00_light_2>=0 && !g_sheepinator_l00_light_timer_2) { gfx_free_point_light(g_sheepinator_l00_light_2); g_sheepinator_l00_light_2=-1; }
-    index=g_sheepinator_l00_sound_2;
+    if (g_sheepinator_light_2_l00>=0 && !g_sheepinator_light_timer_2_l00) { gfx_free_point_light(g_sheepinator_light_2_l00); g_sheepinator_light_2_l00=-1; }
+    index=g_sheepinator_sound_2_l00;
     if (index>=0) {
         if (index!=-1 && (char *)g_sound_state.voices[index].moby==object && g_sound_state.voices[index].state) snd_stop_voice(index);
-        g_sheepinator_l00_sound_2=-1;
+        g_sheepinator_sound_2_l00=-1;
     }
     if (object->anim_flags&2) anim_start_blended_with_flags(object,1,0,1,0);
     }
     }
-    if (special && g_sheepinator_l00_light_2>=0) { gfx_free_point_light(g_sheepinator_l00_light_2); g_sheepinator_l00_light_2=-1; }
+    if (special && g_sheepinator_light_2_l00>=0) { gfx_free_point_light(g_sheepinator_light_2_l00); g_sheepinator_light_2_l00=-1; }
 }

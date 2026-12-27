@@ -25,7 +25,6 @@ extern char g_str_tweak_flag_label_c[];
 /* Spawns an explosion object at a position, aims it at the player, shakes the screen if close, then starts the particle burst (PAL version). */
 char *museum_explosion_spawn_pal(void *, float, int, int, int, int, int, int, int, int, int, int);
 
-
 /* Updates a museum explosion test spot: with both buttons pressed in its zone it opens a tweak menu, and every 45 frames it spawns an explosion with the tweaked values (PAL version). */
 void museum_explosion_tweak_update_pal(char *obj) {
     char *state = *(char **)(obj + 0x68);
@@ -77,7 +76,6 @@ void museum_explosion_tweak_update_pal(char *obj) {
     *(float *)(obj + 0x1C) += 1.0f;
 }
 
-
 #include "structs/moby.h"
 extern void EmitMuseumExplosionParticles_pal(void *, void *);
 extern struct Player153 {
@@ -95,30 +93,30 @@ typedef struct {
     short pad;
     float inner, outer, strength, scale;
     int sound, flash, a2, a3, a4, a5, a6, a8, color;
-} State153;
+} MuseumExplosionState;
 
 char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int a3, int a4, int a5, int a6, int sound, int a8, int a9, int color) {
     float direction[4] __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
     float sphere[4] __attribute__((aligned(16)));
-    float toward_player[4] __attribute__((aligned(16)));
-    Moby *obj = CreateMoby(0x11E5);
-    State153 *state;
-    if (obj) {
-        state = obj->pvars;
-        obj->update_dist = 255;
-        obj->draw_dist = 255;
-        obj->state = 0;
-        qcopy(obj->position, pos);
-        obj->position[3] = 1.0f;
-        FastVecSub(direction, g_camera_l30.position, obj->position);
+    float towardPlayer[4] __attribute__((aligned(16)));
+    Moby *moby = CreateMoby(0x11E5 /* moby class 4581 */);
+    MuseumExplosionState *state;
+    if (moby) {
+        state = moby->pvars;
+        moby->update_dist = 255;
+        moby->draw_dist = 255;
+        moby->state = 0;
+        qcopy(moby->position, pos);
+        moby->position[3] = 1.0f;
+        FastVecSub(direction, g_camera_l30.position, moby->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(obj->position, normal, 1);
-        qcopy(obj->rot_rows, direction);
-        FastVecCross(obj->rot_rows[1], obj->rot_rows, normal);
-        vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], 1.0f);
-        FastVecCross(obj->rot_rows[2], obj->rot_rows[1], obj->rot_rows);
-        obj->rot_rows[0][3] = obj->rot_rows[1][3] = obj->rot_rows[2][3] = 0.0f;
+        gravity_get_up_direction(moby->position, normal, 1);
+        qcopy(moby->rot_rows, direction);
+        FastVecCross(moby->rot_rows[1], moby->rot_rows, normal);
+        vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
+        FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows);
+        moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
         state->initial_life = state->life = 50;
         state->inner = scale + scale;
         state->outer = scale * 4.0f;
@@ -132,7 +130,7 @@ char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int 
         state->sound = sound;
         state->color = color;
         state->scale = scale;
-        qcopy(sphere, obj->position);
+        qcopy(sphere, moby->position);
         sphere[3] = scale * 3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->duration = 8;
@@ -143,9 +141,9 @@ char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int 
                 g_camera_l30.shake_strength = 0.075f;
             }
             if (state->sound) {
-                FastVecSub(toward_player, obj->position, g_camera_l30.position);
-                vec_scale_to_length(toward_player, toward_player, 1.0f);
-                if ((PI / 2) - FastArcSin(FastVecDot(toward_player, g_camera_l30.forward)) < DEG(26))
+                FastVecSub(towardPlayer, moby->position, g_camera_l30.position);
+                vec_scale_to_length(towardPlayer, towardPlayer, 1.0f);
+                if ((PI / 2) - FastArcSin(FastVecDot(towardPlayer, g_camera_l30.forward)) < DEG(26))
                     state->sound = 1;
                 else
                     state->sound = 0;
@@ -154,7 +152,7 @@ char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int 
             state->duration = 0;
             state->sound = 0;
         }
-        EmitMuseumExplosionParticles_pal(obj, normal);
+        EmitMuseumExplosionParticles_pal(moby, normal);
     }
-    return obj;
+    return moby;
 }

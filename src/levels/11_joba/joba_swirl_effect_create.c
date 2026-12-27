@@ -51,7 +51,7 @@ char *joba_swirl_effect_create(Moby *owner, void *velocity, void *position, floa
         arg = g_swirl_effect_arg;
         obj->scale = g_swirl_effect_scale * scale;
         obj->flags = 0x1008;
-        part_l11_spawn_spark_ring(obj->position, arg);
+        part_spawn_spark_ring_l11(obj->position, arg);
         snd_play_from_class_bank(0, 0, obj, 0xE7B);
     }
     return (char *)obj;

@@ -11,10 +11,10 @@ extern PartTrailEntryEntry g_part_trail_entry_table[];
 void part_add_trail_entry_pal(Moby *obj, void *other)
 {
     MiniturretVars *vars = obj->pvars;
-    VecQuad joint_pos;
+    VecQuad local;
     int i;
 
-    moby_transform_joint_to_world(obj, 1, &joint_pos);
+    moby_transform_joint_to_world(obj, 1, &local);
     for (i = 0; i < 100; i++) {
         if (g_part_trail_entry_table[i].owner == 0) {
             PartTrailEntryEntry *e = &g_part_trail_entry_table[i];
@@ -23,7 +23,7 @@ void part_add_trail_entry_pal(Moby *obj, void *other)
             e->owner = obj;
             e->life = 100.0f;
             qcopy(&e->unk_010, other);
-            qcopy(e, &joint_pos);
+            qcopy(e, &local);
             break;
         }
     }

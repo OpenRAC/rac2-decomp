@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ChargeVars {
@@ -11,7 +12,6 @@ typedef struct ChargeVars {
     /* 0x20 */ f32 unk_20;
 } ChargeVars;
 
-extern int weapon_get_charge_grade(char *);
 extern float g_charge_glow_size_start __attribute__((sda));
 extern float g_charge_glow_size_end __attribute__((sda));
 extern unsigned int g_charge_glow_color __attribute__((sda));

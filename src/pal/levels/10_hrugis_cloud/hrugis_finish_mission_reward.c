@@ -40,14 +40,14 @@ extern void hrugis_reset_mission_state(u8 *);
    test: retail allocates it that way (the test in $v1, the pad word kept in $v0). */
 void hrugis_finish_mission_reward_pal(Moby *obj, s32 kind) {
     HrugisFinishMissionRewardVars *s = obj->pvars;
-    Moby *other = &g_moby_pool_start_l10[s->linked_moby];
-    RewardOwnerState *os = other->pvars;
+    Moby *owner_moby = &g_moby_pool_start_l10[s->linked_moby];
+    RewardOwnerState *os = owner_moby->pvars;
     s32 id = os->effect;
-    s32 n, reward, tmp, capped;
+    s32 completed_count, reward, tmp, capped;
     u8 multiplier;
 
     if (id != -1) {
-        if (g_sound_state.voices[id].moby == other && g_sound_state.voices[id].state)
+        if (g_sound_state.voices[id].moby == owner_moby && g_sound_state.voices[id].state)
             snd_stop_voice(id);
     }
     os->effect = -1;
@@ -59,8 +59,8 @@ void hrugis_finish_mission_reward_pal(Moby *obj, s32 kind) {
     if (g_ui_l10 && !g_reward_active_flag) {
         FadeToBlack(25);
         level_store_value_pair_pal(0, menu_draw_reward_panel_pal);
-        n = g_mission_completion_counts_gp[kind];
-        capped = n < 3 ? n : 2;
+        completed_count = g_mission_completion_counts_gp[kind];
+        capped = completed_count < 3 ? completed_count : 2;
         multiplier = g_extras_unlocked_flag;
         g_reward_active_flag = 1;
         g_reward_kind = kind;
@@ -69,7 +69,7 @@ void hrugis_finish_mission_reward_pal(Moby *obj, s32 kind) {
         reward = g_reward_table_first_gp[kind][capped];
         if (multiplier)
             reward *= 10;
-        g_mission_completion_counts_gp[kind] = n + 1;
+        g_mission_completion_counts_gp[kind] = completed_count + 1;
         g_player_bolts = g_player_bolts + reward;
         mission_store_completion_counts();
         MemcardSave(0, -1);

@@ -3,14 +3,14 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 #include "globals/trail_particle_types.h"
 #include "globals/trail_particle_sizes.h"
 
 extern TrailParticleTypes g_trail_particle_types;
 extern TrailParticleSizes g_trail_particle_sizes;
 extern int g_trail_size_index __attribute__((sda));
-extern char *part_l04_spawn_spinning(void *, void *, void *, int, int, float, float, float);
-extern void racer_start_trail(void *, void *, void *, void *);
 
 /* Spawns a line of trail particles from a position along a direction, with a few special coloured ones. */
 void EmitTrailEffects(Moby *owner, void *pos, void *dir, float length)
@@ -62,7 +62,7 @@ void EmitTrailEffects(Moby *owner, void *pos, void *dir, float length)
         frame.offset[2] -= 0.2f;
         if (i == 1 && type >= 0) {
             FastVecAdd(frame.point, frame.point, dir);
-            part_l04_spawn_spinning(frame.offset, frame.point, dir, frame.types.values[type], type,
+            part_spawn_spinning_l04(frame.offset, frame.point, dir, frame.types.values[type], type,
                 magnitude * 0.01f + 0.05f, frame.offset[2] - 0.25f, PER_SEC_SQ(10));
         } else {
             racer_start_trail(owner, frame.point, dir, owner->position);

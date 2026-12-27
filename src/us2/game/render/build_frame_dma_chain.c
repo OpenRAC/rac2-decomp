@@ -1,13 +1,13 @@
 #include "common.h"
 #include "globals/request_queue.h"
 #include "structs/gs_packet.h"
+#include "game/render.h"
 #include "globals/scene_playback_state.h"
 
 extern unsigned int g_dma_packet_cursor __attribute__((sda));
 extern char *g_fs_aa_buffer_table __attribute__((section(".sdata")));
 extern RequestQueue g_request_queue;
 extern void text_draw_pulsing_us2(void);
-extern void DrawSubtitles(void);
 extern char g_dma_screen_packet[];
 extern ScenePlaybackState g_scene_playback_state;
 extern void iFlushCache(int);

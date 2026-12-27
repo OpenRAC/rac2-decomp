@@ -8,18 +8,15 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/audio.h"
-
-extern void DeleteMoby(void *object);
-extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct { VecQuad next; HitInfo move; VecQuad direction; HitInfo area; } ProjectileWorkspace;
 extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
-extern void make_hit_descriptor(char *, int, int, Quad16 *, float);
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern char *part_create_flash(float,char *,int,int,int,int,int,int,int,int,int);
-extern void ref_L16_004051A8_00(void *);
-extern void ref_L16_004051A8_01(void (*)(void *),void *);
+extern void gfx_draw_two_glow_layers_any(void *);
 extern CollisionHit g_collision_hit_l16 __attribute__((nosda));
 extern float g_projectile_spin_degrees __attribute__((sda));
 /* Projectile update: expires after 240 frames, moves along its velocity and, on a
@@ -28,7 +25,7 @@ extern float g_projectile_spin_degrees __attribute__((sda));
  * Both blast branches are written out in full; the compiler's cross-jumping merges
  * their common tails, as in retail. */
 /* Updates a flying projectile (moby class 3773): it moves, explodes on a hit and disappears after a while. */
-void projectile_l16_update(Moby *object)
+void projectile_update_l16(Moby *object)
 {
     ProjectileWorkspace local;
     Projectile5Vars *state=object->pvars;
@@ -83,5 +80,5 @@ void projectile_l16_update(Moby *object)
     }
     math_apply_axis_rotation_to_quat(object->rot_rows[2],object->rot_rows[2],object->rot_rows[1],g_projectile_spin_degrees*DEG(1));
     math_apply_axis_rotation_to_quat(object->rot_rows,object->rot_rows,object->rot_rows[1],g_projectile_spin_degrees*DEG(1));
-    ref_L16_004051A8_01(ref_L16_004051A8_00,object);
+    gfx_register_overlay_draw_callback(gfx_draw_two_glow_layers_any,object);
 }

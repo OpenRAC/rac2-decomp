@@ -6,13 +6,12 @@
 #include "game/hero.h"
 #include "game/ui.h"
 
-extern void item_list_draw(void *a0);
 
 /* Draws the item menu's parts, list and the name of the selected item when the menu is shown (PAL). */
 void item_list_screen_draw_pal(UiItemListScreen *self)
 {
-    int selected_id;
-    char *rec;
+    int itemId;
+    char *itemRecord;
 
     if (self->enabled != 0) {
         sprite_draw(&self->back);
@@ -20,9 +19,9 @@ void item_list_screen_draw_pal(UiItemListScreen *self)
         sprite_draw(&self->frame);
         label_draw(&self->title_label);
         item_list_draw(&self->list);
-        selected_id = item_list_get_selected(&self->list);
-        rec = (char *)&g_weapon_table[g_item_slot_to_record[selected_id]].is_weapon;
-        label_set_text(&self->text_label, GetLocalizedString(*(int *)(rec + 8)));
+        itemId = item_list_get_selected(&self->list);
+        itemRecord = (char *)&g_weapon_table[g_item_slot_to_record[itemId]].is_weapon;
+        label_set_text(&self->text_label, GetLocalizedString(*(int *)(itemRecord + 8)));
         label_draw(&self->text_label);
         label_draw(&self->hint);
     }

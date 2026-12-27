@@ -15,7 +15,7 @@
  * and they build it a second time for the store, so both spellings are kept here. */
 void hero_update_landing_slide_pal(void)
 {
-    f32 v;
+    f32 overshoot;
     f32 dist, range, ang;
 
     if (g_hero.wall_hit != 0) {
@@ -46,8 +46,8 @@ void hero_update_landing_slide_pal(void)
             ang = fast_arc_tan(dx, dy);
             if (dist < g_hero.capsule_radius * 0.05f)
                 ang = g_hero.motion.rot[2];
-            v = dist - range;
-            math_spring_float_to_goal(&v, (f32 *)(&g_hero.wall_push_speed), 0.0f, 0.0432f, PAL_ACCEL(0.3f), 0.056f);
+            overshoot = dist - range;
+            math_spring_float_to_goal(&overshoot, (f32 *)(&g_hero.wall_push_speed), 0.0f, 0.0432f, PAL_ACCEL(0.3f), 0.056f);
             g_hero.motion.platform_delta[0] = FastCos(ang) * g_hero.wall_push_speed;
             g_hero.motion.platform_delta[1] = FastSin(ang) * g_hero.wall_push_speed;
             g_hero.motion.platform_delta[2] = 0.0f;

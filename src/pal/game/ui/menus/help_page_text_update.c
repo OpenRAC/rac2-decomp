@@ -3,7 +3,6 @@
 #include "game/ui.h"
 
 extern UiState *g_ui[] __attribute__((sda));
-extern void tab_screen_set_enabled(void *, int);
 extern UiState *g_ui[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
 

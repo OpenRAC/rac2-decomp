@@ -9,7 +9,7 @@
 #include "structs/hero.h"
 #include "structs/collision.h"
 extern void hero_build_relative_point(void *, float, float, float, int);
-extern CollisionHit g_collision_l22_result;
+extern CollisionHit g_collision_result_l22;
 
 /* Checks ahead of the hero for walls and slides the hero's speed along them so it does not run into the wall (PAL). */
 void hero_slide_along_walls_pal(int force) {
@@ -49,18 +49,18 @@ void hero_slide_along_walls_pal(int force) {
     FastVecAdd(extended_end, extended_end, extended_start);
     {
         Hero *hero = &g_hero;
-        if (CollLine(extended_start, extended_end, 2, hero->moby, 0) && g_collision_l22_result.surface > 0)
+        if (CollLine(extended_start, extended_end, 2, hero->moby, 0) && g_collision_result_l22.surface > 0)
             hit = GetCollHitMaterial();
     }
     angle = 0;
     {
         Hero *hero = &g_hero;
-        if (CollLine(start, end, 2, hero->moby, 0) && g_collision_l22_result.surface > 0)
-            angle = cam_get_view_space_angle(g_collision_l22_result.normal.f);
+        if (CollLine(start, end, 2, hero->moby, 0) && g_collision_result_l22.surface > 0)
+            angle = cam_get_view_space_angle(g_collision_result_l22.normal.f);
     }
     if (angle >= DEG(50) || hit == 8 || hit == 12) {
         Hero *hero = &g_hero;
-        CollisionHit *contact = &g_collision_l22_result;
+        CollisionHit *contact = &g_collision_result_l22;
         float *normal = contact->normal.f;
         float dot;
         hero->moby_ahead = (void *)contact->moby;

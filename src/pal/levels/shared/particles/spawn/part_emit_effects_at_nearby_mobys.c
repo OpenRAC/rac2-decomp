@@ -7,7 +7,7 @@
 
 
 extern Moby *g_nearby_mobys_l00[];
-extern void part_l00_spawn_spark_pairs_pal(void *position, int count);
+extern void part_spawn_spark_pairs_l00_pal(void *position, int count);
 
 /* Returns the kind of a moby's class, or 0 when it has none. */
 static __inline__ int moby_kind(Moby *moby)
@@ -38,7 +38,7 @@ void part_emit_effects_at_nearby_mobys_pal(void *source, int count)
                 if (kind == 5 || kind == 9) {
                     qcopy(position, (*target)->position);
                     hero_apply_mode_transform_reversed(position, position, 0.5f);
-                    part_l00_spawn_spark_pairs_pal(position, 4);
+                    part_spawn_spark_pairs_l00_pal(position, 4);
                 }
                 targets_left--;
                 target++;

@@ -1,8 +1,6 @@
 #include "common.h"
+#include "game/gameplay.h"
 #include "structs.h"
-
-
-extern s32 SignalSema(int);
 
 extern int sif_rpc_is_handle_valid(void *);
 
@@ -26,28 +24,13 @@ extern int *mc_get_info_format_out;
 
 extern int g_mc_format_request[];
 
-extern int sceSifCallRpc();
-
-extern int PollSema(int);
-
 extern char mc_rpc_end_data[];
 
-extern void sif_process_cmd_queue_b(void *, int);
-
-
 extern char g_mc_get_dir_request[];
-
-extern void *strncpy(void *, const void *, int);
 
 extern char dbc_rpc_client[];
 
 extern int g_vibration_packet;
-
-extern void printf_to_deci2_console();
-
-extern void sceSifInitRpc(int);
-
-extern int sceSifBindRpc(void *, int, int);
 
 extern char g_vibration_rpc_client[];
 
@@ -158,7 +141,6 @@ int sceMcGetInfo(int port, int slot, int *type, int *free, int *format) {
     }
     return rpc_result;
 }
-
 
 /* rac1-decomp src/core/001236F0.c: func_00124410 */
 /* sceMcDelete(port, slot, fname): rejects a null/empty fname (SignalSema,

@@ -83,8 +83,8 @@ void UpdateFloatingPlatform(Moby *moby)
         }
         qcopy(anchor,g_cuboids_l01[*(int *)(otherState+0x2CC)].position);
         anchor[2]=moby->position[2];
-        vec_scale_to_length(target,(vars->attached)+0xC0,5.0f);
-        FastVecAdd(target,target,(vars->attached)+0x10);
+        vec_scale_to_length(target,vars->attached->rot_rows[0],5.0f);
+        FastVecAdd(target,target,vars->attached->position);
         if(g_hero.air_frames==0 && g_hero.ground_moby==moby) {
             float dotX,dotY,y,x,scale;
             FastVecSub(delta,g_hero.motion.pos,moby->position);
@@ -95,11 +95,11 @@ void UpdateFloatingPlatform(Moby *moby)
             x=scale*dotX;
             vec_copy(prevRot, vars->rotation_b);
             vec_copy(prevPos, moby->position);
-            math_approach_with_velocity(vars->rotation_b,y,(float *)vars->tilt_velocity,g_swing_tilt_accel*DEG_PER_SEC_SQ(1),g_swing_tilt_max_speed,g_swing_tilt_damping*DEG_PER_SEC(1),0);
+            math_approach_with_velocity(vars->rotation_b,y,vars->tilt_velocity,g_swing_tilt_accel*DEG_PER_SEC_SQ(1),g_swing_tilt_max_speed,g_swing_tilt_damping*DEG_PER_SEC(1),0);
             math_approach_with_velocity(&vars->rotation_b[1],x,(float *)(&vars->tilt_velocity[1]),g_swing_tilt_accel*DEG_PER_SEC_SQ(1),g_swing_tilt_max_speed,g_swing_tilt_damping*DEG_PER_SEC(1),0);
             mat_transform_offset_two_matrices(g_hero.motion.pos,out,moby->position,prevRot,vars->rotation_b);
         } else {
-            math_approach_with_velocity(vars->rotation_b,0.0f,(float *)vars->tilt_velocity,g_swing_return_accel*DEG_PER_SEC_SQ(1),g_swing_return_max_speed,g_swing_return_damping*DEG_PER_SEC(1),0);
+            math_approach_with_velocity(vars->rotation_b,0.0f,vars->tilt_velocity,g_swing_return_accel*DEG_PER_SEC_SQ(1),g_swing_return_max_speed,g_swing_return_damping*DEG_PER_SEC(1),0);
             math_approach_with_velocity(&vars->rotation_b[1],0.0f,(float *)(&vars->tilt_velocity[1]),g_swing_return_accel*DEG_PER_SEC_SQ(1),g_swing_return_max_speed,g_swing_return_damping*DEG_PER_SEC(1),0);
             other=vars->attached;
             if(other!=0 && other->state!=MOBY_FREE && other->state!=MOBY_DELETED && other->behavior>=2) {
@@ -116,7 +116,7 @@ void UpdateFloatingPlatform(Moby *moby)
                     else if(falloff<0.0f) falloff=0.0f;
                     vec_scale_to_length(delta,delta,dist*falloff);
                     clamp_vector_length(delta,delta,g_swing_pull_time_b*(1.0f/60.0f));
-                    anchorDistance=vec_distance_xy((vars->attached)+0x10,anchor);
+                    anchorDistance=vec_distance_xy(vars->attached->position,anchor);
                     FastVecSub(prevRot,moby->position,anchor);
                     d=FastVecLength(prevRot)-anchorDistance;
                     d=d/math_fabs(d);
@@ -134,7 +134,7 @@ void UpdateFloatingPlatform(Moby *moby)
         clamp_vector_length(delta,delta,g_swing_pull_time_a*(1.0f/60.0f));
         fieldD4=(float *)(&vars->bob_speed);
         FastVecAdd(moby->position,moby->position,delta);
-        limit=vec_distance_xy(moby->position,(vars->attached)+0x10);
+        limit=vec_distance_xy(moby->position,vars->attached->position);
         secondary=vec_distance_xy(moby->position,target);
         limit=limit<secondary?limit:secondary;
         cursor=0;
@@ -144,7 +144,7 @@ void UpdateFloatingPlatform(Moby *moby)
             FastVecSub(delta,moby->position,cursor+0x10);
             dist=FastVecLength(delta);
             if(dist<g_swing_outer_push_radius) {
-                dist2=vec_distance_xy(cursor+0x10,(vars->attached)+0x10);
+                dist2=vec_distance_xy(cursor+0x10,vars->attached->position);
                 secondary=vec_distance_xy(moby->position,target);
                 dist2=dist2<secondary?dist2:secondary;
                 dist=g_swing_outer_push_radius-dist;

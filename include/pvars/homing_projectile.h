@@ -8,7 +8,7 @@ struct Moby;
 
 /*
  * Class 3962.
- * Its update: homing_l16_projectile_update.
+ * Its update: homing_projectile_update_l16.
  */
 typedef struct HomingProjectileVars {
     /* 0x00 */ u8 pad_00[0xC];

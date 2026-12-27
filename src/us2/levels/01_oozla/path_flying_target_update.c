@@ -33,7 +33,7 @@ void path_flying_target_update_us2(Moby *object)
 {
     OozlaPathFlyingVars *state = object->pvars;
     LevelPath *path = g_paths_l01[state->path];
-    float first, last, old_height;
+    float first, last, oldHeight;
     int mode, count;
     switch (object->state) {
     case 0:
@@ -48,14 +48,14 @@ void path_flying_target_update_us2(Moby *object)
         object->scale *= g_flying_target_damping;
         object->update_dist = 255;
     case 1:
-        old_height = object->position[2];
+        oldHeight = object->position[2];
         path_sample_position(state->path_distance,path,state->is_loop,object->position,object->rot,0);
         object->rot[1] *= 0.5f;
         object->position[2] += state->bob;
         state->path_distance += state->speed;
         if (state->path_distance > path->count) state->path_distance -= path->count;
         if (object->anim_flags & MOBY_ANIM_ENDED) {
-            if (old_height < object->position[2]) {
+            if (oldHeight < object->position[2]) {
                 if (object->next_seq != 0) anim_start_blended(object,0,0,10);
             } else if (object->next_seq != 1) anim_start_blended(object,1,0,10);
         }

@@ -12,7 +12,7 @@ typedef struct GfxDraw6Vars {
     /* 0x60 */ f32 unk_60;
 } GfxDraw6Vars;
 
-extern void ref_L02_00422BB8_00(char *);
+extern void gfx_init_large_sprite_packet_b_any_2(char *);
 extern CameraSystem g_camera_l02 __attribute__((nosda));
 extern u32 g_beam_spark_color __attribute__((sda));
 
@@ -25,7 +25,7 @@ void gfx_draw_beam_end_flare(Moby *object)
     GfxDraw6Vars *state=object->pvars;
     float size;
     u32 color;
-    ref_L02_00422BB8_00((char *)&packet);
+    gfx_init_large_sprite_packet_b_any_2((char *)&packet);
     packet.tex0=GetEffectTextureDescriptor(11);
     packet.tex1=GS_TEX1_SMOOTH;
     packet.alpha=GS_BLEND_ADD | GS_BLEND_FIXED(128);

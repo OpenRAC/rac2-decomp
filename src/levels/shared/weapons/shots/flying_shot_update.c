@@ -10,20 +10,17 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "game/weapons.h"
 
-/* flying_l00_shot_update and shot_handle_impact are a unit of their own: both need the opt-in
+/* flying_shot_update_l00 and shot_handle_impact are a unit of their own: both need the opt-in
    quadword-copy profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier,
    config/cflags.txt), which give retail's grouped `lq`/`sq` with register addresses and
    keep the instructions around the copy on their own side of it. */
 
-
 /* The callback dispatcher differs from the catalogue pairing in four levels. */
-extern void ref_L00_00403D58_00(void (*f)(char *), char *arg);
-extern void smoky_spark_effect_update(char *arg);
-extern void sheep_shot_resolve_hit(char *arg, void *p);
 
 /* Per-frame update of a flying shot: it moves along its velocity until a timer ends, then removes itself. */
-void flying_l00_shot_update(Moby *arg)
+void flying_shot_update_l00(Moby *arg)
 {
     SheepShotVars *o = arg->pvars;
     unsigned char state = arg->state;
@@ -50,7 +47,7 @@ void flying_l00_shot_update(Moby *arg)
     default:
         break;
     }
-    ref_L00_00403D58_00(smoky_spark_effect_update, arg);
+    gfx_register_overlay_draw_callback(smoky_spark_effect_update, arg);
 }
 
 extern CollisionHit g_collision_hit_l00;

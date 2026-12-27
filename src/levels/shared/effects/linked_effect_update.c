@@ -4,7 +4,7 @@
 #include "game/math.h"
 
 
-typedef struct Vars {
+typedef struct LinkedEffectVars {
     u8 pad000[0x20];
     f32 f20;
     s16 h24;
@@ -20,13 +20,13 @@ typedef struct Vars {
     f32 home[4];
     u8 pad350[0x370 - 0x350];
     Moby *link;
-} Vars;
+} LinkedEffectVars;
 
 
 /* Keep the linked effect moby alive while the timer runs; delete both when it ends. */
 void linked_effect_update(Moby *m)
 {
-    Vars *v = m->pvars;
+    LinkedEffectVars *v = m->pvars;
 
     if (v->timer == 0) {
         if (v->link != 0 && ((u16)v->link->oclass == 0xA20 /* moby class 2592 */ || (u16)v->link->oclass == 0xA21 /* moby class 2593 */)) DeleteMoby(v->link);

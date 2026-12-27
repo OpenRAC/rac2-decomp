@@ -24,16 +24,16 @@ extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern int g_current_game_mode_l05;
-extern char g_str_l05_item_trigger_debug[];
+extern char g_str_item_trigger_debug_l05[];
 extern int g_level_frame_count_l05;
 extern Cuboid *g_cuboids_l05;
 extern RequestQueue g_request_queue_l05;
 extern short **g_trigger_link_tables[];
-extern char g_str_l05_trigger_debug[];
+extern char g_str_trigger_debug_l05[];
 
 
 /* Trigger zone that waits for the hero to step in, checks the required items, then plays the pickup or unlock sequence and removes itself. */
-void item_l05_trigger_update(Moby *moby)
+void item_trigger_update_l05(Moby *moby)
 {
     ItemTriggerVars *vars = moby->pvars;
     int notify, i, missing, fail;
@@ -78,7 +78,7 @@ void item_l05_trigger_update(Moby *moby)
                         continue;
                 }
                 if (req_push_queue(&g_request_queue_l05, entry) == 0 && i == 0) {
-                    STUB_printf(g_str_l05_trigger_debug, moby->oclass, moby->uid, g_current_map_index, vars->request_list, entry);
+                    STUB_printf(g_str_trigger_debug_l05, moby->oclass, moby->uid, g_current_map_index, vars->request_list, entry);
                     return;
                 }
                 fail = 0;
@@ -90,7 +90,7 @@ void item_l05_trigger_update(Moby *moby)
            on an 8-byte boundary. */
         do {
             if (missing != 0)
-                STUB_printf(g_str_l05_item_trigger_debug, g_current_map_index, vars->request_list);
+                STUB_printf(g_str_item_trigger_debug_l05, g_current_map_index, vars->request_list);
         } while (0);
         if (fail != 0) {
             vars->tail.b.has_request = 0;

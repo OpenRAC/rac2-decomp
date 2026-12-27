@@ -11,7 +11,7 @@
 
 #define QUARTER_TURN (PI / 2)
 
-extern int ref_L00_002FDBD8_00; /* linker name; what it holds is not known */
+extern int g_current_game_mode; /* linker name; what it holds is not known */
 extern int g_billboard_pair_spin_ticks[] __attribute__((sda));
 extern int g_billboard_pair_default_colors[2] __attribute__((sda));
 
@@ -28,7 +28,7 @@ void part_draw_spinning_billboard_pair(float *origin, float *direction, float sc
     int n, i, odd;
 
     if (((unsigned int)(g_hero.state.current - 23) < 2) || (g_hero.state.current == HERO_STATE_LEDGE_JUMP) || (g_hero.state.current == HERO_STATE_LEDGE_SHIMMY_POSITIVE_YAW) || (g_hero.state.current == HERO_STATE_LEDGE_SHIMMY_NEGATIVE_YAW)
-        || (g_hero.state.current == HERO_STATE_STAND_STILL) || (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE) || (ref_L00_002FDBD8_00 == 2)) {
+        || (g_hero.state.current == HERO_STATE_STAND_STILL) || (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE) || (g_current_game_mode == 2)) {
         return;
     }
     n = 0;

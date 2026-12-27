@@ -6,9 +6,6 @@
 #include "game/gameplay.h"
 
 extern float g_pair_game_collision_radius __attribute__((sda));
-extern void reflect_vector(void *,void *,void *);
-extern void pair_game_wrap_coordinates(float *,float *);
-extern void part_l00_spawn_explosion_particles(void *,void *);
 typedef struct {
     unsigned char *actors[2];
     unsigned char reserved08[8];
@@ -45,7 +42,7 @@ void pair_game_resolve_collisions(Moby *object)
             context->actors[i][0x31]=0;
             if(*(unsigned short *)(context->actors[(i+1)&1]+0x34)&1) --context->scores[i];
             else ++context->scores[(i+1)&1];
-            part_l00_spawn_explosion_particles(context->actors[i],context->actors[i]+0x10);
+            part_spawn_explosion_particles_l00(context->actors[i],context->actors[i]+0x10);
         }
     }
 }

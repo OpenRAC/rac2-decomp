@@ -5,9 +5,9 @@
 #include "game/particles.h"
 
 
-/* Family 6eb4f363e5305bed: seed body at part_l00_spawn_object_effect_burst_pal. */
+/* Family 6eb4f363e5305bed: seed body at part_spawn_object_effect_burst_l00_pal. */
 /* Sometimes spawns a bubble effect on the ground under the object. */
-void part_l00_spawn_object_effect_burst_pal(Moby *object)
+void part_spawn_object_effect_burst_l00_pal(Moby *object)
 {
     char local[16];
     float base;

@@ -14,7 +14,7 @@
 
 /* Adapted from public OpenRAC/rac1-decomp hero_collision.c (GPL-3.0),
  * with the measured Going Commando fields and additional gravity probes. */
-typedef struct { u8 pad[24]; int moby, i1C; Vec4 point; u8 pad30[16]; float f40, f44; } Hit;
+typedef struct { u8 pad[24]; int moby, i1C; Vec4 point; u8 pad30[16]; float f40, f44; } HeroProbeGroundHit;
 extern CollisionHit g_collision_hit_l09;
 extern char g_coll_hit_position_l09[];
 extern int g_current_map_index;
@@ -103,9 +103,9 @@ void hero_probe_ground(void) {
         if (moby_data != 0 && (*(int *)(moby_data + 0x3c) & 8)) g_hero.on_no_walk_moby = 1;
     }
     if (g_collision_hit_l09.surface > 0) {
-        qcopy(g_hero.ground_point, (Hit *)&g_collision_hit_l09.point);
+        qcopy(g_hero.ground_point, &g_collision_hit_l09.point);
         g_hero.ground_z = g_collision_hit_l09.point.f[2];
-        if (g_spherical_world_alt) g_hero.ground_z = gravity_get_center_distance((Hit *)&g_collision_hit_l09.point);
+        if (g_spherical_world_alt) g_hero.ground_z = gravity_get_center_distance(&g_collision_hit_l09.point);
         g_hero.ground_distance = fast_vec_dist(g_hero.motion.pos, g_hero.ground_point);
         g_hero.ground_moby = g_collision_hit_l09.moby;
         sceVu0Normalize(g_hero.ground_normal, g_collision_hit_l09.normal.f);
@@ -140,7 +140,7 @@ tail:
         break;
     case 1:
         if (g_hollow_world_alt) vec_compute_flat_direction_from_point((u8 *)normal - 0x240, normal, 0);
-        else if (*(float *)((u8 *)ground + 0x2fc) != 0.0f) {
+        else if (ground->gravity_override[3] != 0.0f) {
             ApproachValue((float *)((u8 *)normal + 0x3c), 0.0f, 1.0f);
             qcopy(normal, (u8 *)normal + 0x30);
         } else {
@@ -150,7 +150,7 @@ tail:
         break;
     case 2:
         side_value = -1.0f;
-        if (*(float *)((u8 *)ground + 0xbc) > 0.0f) side_value = 1.0f;
+        if (ground->motion.gravity_point[3] > 0.0f) side_value = 1.0f;
         FastVecSub(normal, (u8 *)normal - 0x210, (u8 *)normal - 0x240);
         vec_scale_to_length(normal, normal, side_value);
         break;
@@ -186,7 +186,7 @@ tail:
         hero_build_relative_offset(&side_top, 0.2f, side_value, 0.45f, 1);
         hero_build_relative_offset(&side_bottom, 0.2f, side_value, -0.45f, 1);
         if (CollLine(&side_top, &side_bottom, 0x22, (int)g_hero.moby, 0)) {
-            if (g_spherical_world_alt) g_hero.foot_height[i] = gravity_get_center_distance((Hit *)&g_collision_hit_l09.point) - gravity_get_center_distance(g_hero.ground_point);
+            if (g_spherical_world_alt) g_hero.foot_height[i] = gravity_get_center_distance(&g_collision_hit_l09.point) - gravity_get_center_distance(g_hero.ground_point);
             else g_hero.foot_height[i] = g_collision_hit_l09.point.f[2] - g_hero.ground_z;
             if (0.4f < math_fabs(g_hero.foot_height[i])) {
                 g_hero.foot_height[i] = 0.0f;

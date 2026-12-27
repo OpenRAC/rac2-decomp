@@ -55645,7 +55645,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/startup/shutdown_run_callbacks.c",
+    "source_path": "src/core/startup/global_constructors.c",
     "progress_categories": [
      "executable",
      "game"
@@ -89343,7 +89343,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/display/hud_item_bolt_draw.c",
+    "source_path": "src/game/ui/display/hud_draw.c",
     "progress_categories": [
      "executable",
      "game"
@@ -91971,7 +91971,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/pal/game/ui/display/menu_init_small_panel.c",
+    "source_path": "src/pal/game/ui/display/hud_init_counter_32x32.c",
     "progress_categories": [
      "executable",
      "game"
@@ -92839,7 +92839,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/pal/game/gameplay/level_set_table_entry.c",
+    "source_path": "src/pal/game/gameplay/ui_set_late_hook.c",
     "progress_categories": [
      "executable",
      "game"
@@ -92874,7 +92874,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/pal/game/gameplay/level_clear_table_entry.c",
+    "source_path": "src/pal/game/gameplay/ui_clear_late_hook.c",
     "progress_categories": [
      "executable",
      "game"
@@ -93102,7 +93102,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/pal/game/gameplay/module_call_handler_2.c",
+    "source_path": "src/pal/game/ui/menus/ui_draw_help_box.c",
     "progress_categories": [
      "executable",
      "game"
@@ -111169,7 +111169,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/pal/game/ui/menus/menu_draw_if_active.c",
+    "source_path": "src/pal/game/ui/menus/list_menu_draw.c",
     "progress_categories": [
      "executable",
      "game"
@@ -113042,7 +113042,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/pal/game/ui/display/hud_item_bolt_draw.c",
+    "source_path": "src/pal/game/ui/display/hud_draw.c",
     "progress_categories": [
      "executable",
      "game"

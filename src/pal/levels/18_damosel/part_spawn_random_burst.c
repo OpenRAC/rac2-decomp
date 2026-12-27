@@ -15,7 +15,7 @@
 typedef struct {
     u8 pad00[8];
     char *kinds[2];
-} Vars;
+} PartRandomBurstVars;
 extern f32 g_random_burst_pitch_deg __attribute__((sda));
 extern f32 g_random_burst_pitch_spread __attribute__((sda));
 extern f32 g_random_burst_x_base __attribute__((sda));
@@ -33,22 +33,22 @@ extern char g_burst_origin_position[] __attribute__((sda));
 extern char *part_create_orbiting_effect(char *p0, float f0, float f1, float f2, float f3, float f4, s16 p1, char *p2, s32 p3, char *p4);
 
 /* Throws out a random burst of orbiting effects from a fixed spot, each with a random direction, size and lifetime. (PAL version) */
-void part_l18_spawn_random_burst_pal(Moby *self) {
-    Vars *vars = self->pvars;
+void part_spawn_random_burst_l18_pal(Moby *self) {
+    PartRandomBurstVars *vars = self->pvars;
     s32 i;
-    s32 k;
-    f32 x;
-    f32 y;
+    s32 look;
+    f32 radius;
+    f32 angle;
     f32 z;
     f32 w;
 
     for (i = 0; i < g_random_burst_count; i++) {
-        k = math_random_int_below(2);
-        x = g_random_burst_x_base + math_random_float_range(-g_random_burst_x_spread, g_random_burst_x_spread);
-        y = g_random_burst_y_base + math_random_float_range(-g_random_burst_y_spread, g_random_burst_y_spread);
+        look = math_random_int_below(2);
+        radius = g_random_burst_x_base + math_random_float_range(-g_random_burst_x_spread, g_random_burst_x_spread);
+        angle = g_random_burst_y_base + math_random_float_range(-g_random_burst_y_spread, g_random_burst_y_spread);
         z = -((g_random_burst_pitch_deg + math_random_float_range(-g_random_burst_pitch_spread, g_random_burst_pitch_spread)) * PAL_SPEED(0.00029088825f));
-        w = g_random_burst_size_table[k] + math_random_float_range(-g_random_burst_size_spread_table[k], g_random_burst_size_spread_table[k]);
-        part_create_orbiting_effect(g_burst_origin_position, x, y, z, w, g_orbit_effect_radius_table[k], g_orbit_effect_life_min + math_random_int_below(g_orbit_effect_life_max - g_orbit_effect_life_min), vars->kinds[k], k, g_orbit_effect_name_table[k]);
+        w = g_random_burst_size_table[look] + math_random_float_range(-g_random_burst_size_spread_table[look], g_random_burst_size_spread_table[look]);
+        part_create_orbiting_effect(g_burst_origin_position, radius, angle, z, w, g_orbit_effect_radius_table[look], g_orbit_effect_life_min + math_random_int_below(g_orbit_effect_life_max - g_orbit_effect_life_min), vars->kinds[look], look, g_orbit_effect_name_table[look]);
     }
 }
 
@@ -57,7 +57,7 @@ extern int g_ring_effect_count_table __attribute__((sda));
 extern int g_ring_effect_arg_a __attribute__((sda));
 extern int g_ring_effect_arg_b __attribute__((sda));
 extern int g_ring_effect_arg_c __attribute__((sda));
-extern char g_water_l18_grid_data[], g_effect_ring_data_a[], g_effect_ring_data_b[], g_effect_ring_data_c[];
+extern char g_water_grid_data_l18[], g_effect_ring_data_a[], g_effect_ring_data_b[], g_effect_ring_data_c[];
 extern void part_effect_callback(void);
 extern void water_init_object_pal(void *), water_update_controller_pal(void *);
 
@@ -65,31 +65,31 @@ extern void water_init_object_pal(void *), water_update_controller_pal(void *);
 void effect_ring_update_pal(Moby *moby) {
     DamoselEffectRingVars *vars;
     Moby *hero = g_hero.ship_moby;
-    int args[13], count;
+    int effect_args[13], count;
     if (hero && hero->oclass == 0x45 && hero->state != 0xFE && hero->state != 0xFD && g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (!vars) return;
-    if (vars->count && moby->state && vars->region != -1 && !coll_point_inside_region(g_camera_l18.pos, vars->region)) return;
+    if (vars->first_tile && moby->state && vars->region != -1 && !coll_point_inside_region(g_camera_l18.pos, vars->region)) return;
     count = 1;
-    if (vars->count_table_row != -1) count = (&g_ring_effect_count_table)[vars->count_table_row];
-    count += vars->count;
-    args[0]=0x12;
-    args[1]=count;
-    args[8]=(int)&g_ring_effect_arg_b;
-    args[9]=(int)&g_ring_effect_arg_c;
-    args[2]=(int)g_water_l18_grid_data;
-    args[3]=(int)g_effect_ring_data_a;
-    args[4]=(int)&g_ring_effect_arg_a;
-    args[5]=(int)&g_ring_effect_count_table;
-    args[6]=(int)g_effect_ring_data_b;
-    args[7]=(int)g_effect_ring_data_c;
-    args[10]=(int)moby;
-    args[11]=(int)part_effect_callback;
-    args[12]=(int)gfx_add_draw_callback_third;
+    if (vars->tile_group != -1) count = (&g_ring_effect_count_table)[vars->tile_group];
+    count += vars->first_tile;
+    effect_args[0]=0x12;
+    effect_args[1]=count;
+    effect_args[8]=(int)&g_ring_effect_arg_b;
+    effect_args[9]=(int)&g_ring_effect_arg_c;
+    effect_args[2]=(int)g_water_grid_data_l18;
+    effect_args[3]=(int)g_effect_ring_data_a;
+    effect_args[4]=(int)&g_ring_effect_arg_a;
+    effect_args[5]=(int)&g_ring_effect_count_table;
+    effect_args[6]=(int)g_effect_ring_data_b;
+    effect_args[7]=(int)g_effect_ring_data_c;
+    effect_args[10]=(int)moby;
+    effect_args[11]=(int)part_effect_callback;
+    effect_args[12]=(int)gfx_add_draw_callback_third;
     switch(moby->state) {
-    case 0: water_init_object_pal(args); water_add_splash_entry(moby, vars->splash_height);
-    case 1: water_update_controller_pal(args); break;
-    case 2: water_advance_controller_state(args); break;
+    case 0: water_init_object_pal(effect_args); water_add_splash_entry(moby, vars->splash_height);
+    case 1: water_update_controller_pal(effect_args); break;
+    case 2: water_advance_controller_state(effect_args); break;
     }
-    water_update_ripple_patches(args);
+    water_update_ripple_patches(effect_args);
 }

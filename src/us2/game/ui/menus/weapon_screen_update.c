@@ -35,8 +35,8 @@ int weapon_screen_update_us2(UiWeaponScreen *menu, int buttons)
     float pos258[2] __attribute__((aligned(16)));
     float pos2A0[2] __attribute__((aligned(16)));
     int result = -1;
-    int old = menu->column + menu->row * 4;
-    int selection, n;
+    int old_selection = menu->column + menu->row * 4;
+    int selection, next_value;
     int *color;
     int entry, item, ammo, maxAmmo;
     WeaponRow *record, *initialRecord;
@@ -44,20 +44,20 @@ int weapon_screen_update_us2(UiWeaponScreen *menu, int buttons)
 
     if (buttons & 0x1000) {
         snd_play_from_global_bank(3, 0, 0);
-        n = menu->row - 1;
-        menu->row = n < 0 ? 5 : n;
+        next_value = menu->row - 1;
+        menu->row = next_value < 0 ? 5 : next_value;
     } else if (buttons & 0x4000) {
         snd_play_from_global_bank(3, 0, 0);
-        n = menu->row + 1;
-        menu->row = n <= 5 ? n : 0;
+        next_value = menu->row + 1;
+        menu->row = next_value <= 5 ? next_value : 0;
     } else if (buttons & 0x8000) {
         snd_play_from_global_bank(3, 0, 0);
-        n = menu->column - 1;
-        menu->column = n < 0 ? 3 : n;
+        next_value = menu->column - 1;
+        menu->column = next_value < 0 ? 3 : next_value;
     } else if (buttons & 0x2000) {
         snd_play_from_global_bank(3, 0, 0);
-        n = menu->column + 1;
-        menu->column = n <= 3 ? n : 0;
+        next_value = menu->column + 1;
+        menu->column = next_value <= 3 ? next_value : 0;
     }
     selection = menu->column + menu->row * 4;
 
@@ -70,7 +70,7 @@ int weapon_screen_update_us2(UiWeaponScreen *menu, int buttons)
     __builtin_memcpy(pos210, g_shop_item_pos_a, 8);
     __builtin_memcpy(pos258, g_shop_item_pos_b, 8);
     __builtin_memcpy(pos2A0, g_shop_item_pos_c, 8);
-    if (old != selection)
+    if (old_selection != selection)
         math_ping_pong_blend_values(0, 0, 1, 0, 1);
     color = widget_get_colors(&menu->cursor);
     *color = math_ping_pong_blend_values(0x60442D00, 0x70FFFEED, 20, 0, 0);

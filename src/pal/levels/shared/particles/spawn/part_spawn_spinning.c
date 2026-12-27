@@ -4,10 +4,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* part_l00_spawn_spinning_pal, the PAL copy of part_l00_spawn_spinning: the same C, where scale lifetime / 2; wrap particle PAL_FRAMES({e}); rewrap math_random_int_below(255); rewrap lifetime. */
-extern unsigned char *g_spinning_effect_byte;
+/* part_spawn_spinning_l00_pal, the PAL copy of part_spawn_spinning_l00: the same C, where scale lifetime / 2; wrap particle PAL_FRAMES({e}); rewrap math_random_int_below(255); rewrap lifetime. */
+extern u8 *g_spinning_effect_byte; /* the picture */
 
-unsigned char *part_l00_spawn_spinning_pal(VecQuad *position, VecQuad *velocity, int lifetime) {
+unsigned char *part_spawn_spinning_l00_pal(VecQuad *position, VecQuad *velocity, int lifetime) {
     Particle *particle = part_alloc(0x66);
     unsigned char *motion;
     if (particle) {
@@ -16,7 +16,7 @@ unsigned char *part_l00_spawn_spinning_pal(VecQuad *position, VecQuad *velocity,
         particle->blend = 0x44;
         particle->shape = 0;
         particle->texture = *g_spinning_effect_byte;
-        particle->size = math_random_float_range(0.03f, 0.175f) * 210000.0f;
+        particle->size = math_random_float_range(0.03f, 0.175f) * PARTICLE_SIZE_ONE;
         particle->spin = math_random_int_below(255);
         particle->timer = PAL_FRAMES(lifetime);
         *(VecQuad *)particle->position = *position;

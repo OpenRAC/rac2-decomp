@@ -15,6 +15,7 @@
 #include "structs/vendor.h"
 #include "globals/cutscene_scratch_state.h"
 #include "structs/weapon_row.h"
+#include "game/system.h"
 #include "globals/hero_moby_default.h"
 
 typedef struct PreviewMoby PreviewMoby;
@@ -62,8 +63,6 @@ extern unsigned char g_display_mode_flag;
 extern CameraSystem g_camera;
 extern HeroMobyDefault g_hero_moby_default;
 extern u8 g_item_slot_to_record[];
-extern void shop_clear_preview(void);
-extern void load_start_disc_entry_by_id(int, int);
 
 typedef char PreviewMobySize[(sizeof(PreviewMoby) == 0x100) ? 1 : -1];
 typedef char PreviewStateSize[(sizeof(VendorState) == 0x760) ? 1 : -1];

@@ -1,13 +1,12 @@
 #include "common.h"
 #include "game/render.h"
+#include "game/text.h"
 #include "globals/screen_copy_regions.h"
 
 extern ScreenCopyRegions g_screen_copy_regions[];
 extern int g_screen_copy_countdown;
 extern int g_packet_buffer_index;
 extern u8 *g_packet_buffer_table[];
-extern void gfx_capture_screen_rect(int, int, int, int, void *);
-extern void ComputeRegionThresholdRatio(void *, int);
 
 /* Copies the marked screen regions into spare buffers, one at a time, and clears each mark when done. */
 void gfx_process_screen_copy_regions(void) {

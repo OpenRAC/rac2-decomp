@@ -130,7 +130,7 @@ void mutant_squirrel_update(Moby *moby) {
         break;
     case 2: {
         int hit;
-        hit=moby_l01_turn_toward_target(moby,&vars->step_x);
+        hit=moby_turn_toward_target_l01(moby,&vars->step_x);
         if((moby->state_time>=31 && (hit&0x80)) || moby->state_time>=601) {
             moby_set_state(moby,1,-1);
             vars->idle_frames=math_random_int_range(300,500);
@@ -155,7 +155,7 @@ void mutant_squirrel_update(Moby *moby) {
         }
         break; }
     case 6:
-        if(moby_l01_turn_toward_target(moby,vars->target_368->position)&0x80) {
+        if(moby_turn_toward_target_l01(moby,vars->target_368->position)&0x80) {
             moby_set_state(moby,7,-1);
             if(moby->next_seq!=8) anim_start_blended(moby,8,0,20);
         }
@@ -187,7 +187,7 @@ void mutant_squirrel_update(Moby *moby) {
         }
         break; }
     case 11:
-        moby_l01_turn_toward_target(moby,vars->target_374->position);
+        moby_turn_toward_target_l01(moby,vars->target_374->position);
         if(vars->move.target_distance<2.0f) {
             moby_set_state(moby,12,-1);
             if(moby->next_seq!=8) anim_start_blended(moby,8,0,20);
@@ -196,7 +196,7 @@ void mutant_squirrel_update(Moby *moby) {
     case 12: {
         float anim_time;
         if(vars->target_374) {
-            moby_l01_turn_toward_target(moby,vars->target_374->position);
+            moby_turn_toward_target_l01(moby,vars->target_374->position);
             anim_time=moby_get_anim_value(moby);
             if(11.0f<=anim_time) {
                 int release=1;

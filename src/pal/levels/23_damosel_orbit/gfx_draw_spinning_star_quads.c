@@ -89,70 +89,70 @@ extern float g_star_quad_uvs[][2];
    being the object's rotation rows turned about the spin angle */
 void gfx_draw_spinning_star_quads_pal(Moby *moby) {
     L23Spin *vars;
-    WorldQuad pkt;
-    VecQuad matrix[4];
+    WorldQuad quad;
+    VecQuad m[4];
     VecQuad axis[1];
-    VecQuad rot_matrix[3];
-    float wave;
-    float offset_a;
-    float offset_b;
-    float offset_c;
-    float offset_d;
+    VecQuad rot[3];
+    float f;
+    float u_scale;
+    float u_offset;
+    float v_scale;
+    float v_offset;
     s32 i;
     u8 *boss;
     s32 k;
     u32 color;
-    s64 alpha_reg;
+    s64 alpha_blend;
     s64 texture;
-    float *uv_y_start;
-    float *uv_x_start;
+    float *uvy0;
+    float *uvx0;
 
     if (D_L23_001B1484_2 != 0) {
         vars = moby->pvars;
         g_star_quad_scale = g_mothership_scale_factor * 1.1f;
         vars->turn = FastAddRotations(vars->turn, (float)g_spinning_quad_turn_speed * PAL_SPEED(DEG_PER_SEC(1)));
-        wave = FastSin((float)(moby->state_time % g_spinning_quad_period) * (1.0f / (float)g_spinning_quad_period) * PI);
-        vars->alpha = (s32)(wave * g_spinning_quad_alpha_scale);
+        f = FastSin((float)(moby->state_time % g_spinning_quad_period) * (1.0f / (float)g_spinning_quad_period) * PI);
+        vars->alpha = (s32)(f * g_spinning_quad_alpha_scale);
         vars->alpha += g_spinning_quad_alpha_base;
-        alpha_reg = g_alpha_blend_a | ((s64)g_alpha_blend_b << 2);
-        alpha_reg |= (s64)g_alpha_blend_c << 4;
-        alpha_reg |= (s64)g_alpha_blend_d << 6;
-        alpha_reg |= (s64)vars->alpha << 32;
-        pkt.alpha = alpha_reg;
+        alpha_blend = g_alpha_blend_a | ((s64)g_alpha_blend_b << 2);
+        alpha_blend |= (s64)g_alpha_blend_c << 4;
+        alpha_blend |= (s64)g_alpha_blend_d << 6;
+        alpha_blend |= (s64)vars->alpha << 32;
+        quad.alpha = alpha_blend;
         texture = GetEffectTextureDescriptor(g_star_effect_texture);
-        pkt.tex1 = GS_TEX1_SMOOTH;
-        pkt.tex0 = texture;
-        pkt.clamp = GS_CLAMP_REPEAT;
+        quad.tex1 = GS_TEX1_SMOOTH;
+        quad.tex0 = texture;
+        quad.clamp = GS_CLAMP_REPEAT;
         VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
         boss = D_L23_001B1484_2;
-        qcopy_nc(matrix, boss + 0xC0);
-        qcopy_nc(&matrix[1], boss + 0xD0);
-        qcopy_nc(&matrix[2], boss + 0xE0);
-        qcopy(&matrix[3], boss + 0x10);
-        ((float *)&matrix[3])[3] = 1.0f;
+        qcopy_nc(m, boss + 0xC0);
+        qcopy_nc(&m[1], boss + 0xD0);
+        qcopy_nc(&m[2], boss + 0xE0);
+        qcopy(&m[3], boss + 0x10);
+        ((float *)&m[3])[3] = 1.0f;
         qzero_nc(axis);
         ((float *)axis)[2] = vars->turn;
-        euler_rotation_basis(rot_matrix, axis);
-        multiply_matrix3x3(matrix, matrix, rot_matrix);
+        euler_rotation_basis(rot, axis);
+        multiply_matrix3x3(m, m, rot);
         if (g_boss_fight_timer == 0) {
             color = (vars->alpha << 24) + (g_trail_color_start & 0xFFFFFF);
-            pkt.colors[3] = color;
-            pkt.colors[2] = color;
-            pkt.colors[1] = color;
-            pkt.colors[0] = color;
+            quad.colors[3] = color;
+            quad.colors[2] = color;
+            quad.colors[1] = color;
+            quad.colors[0] = color;
         } else {
             color = (vars->alpha << 24) + (g_trail_color_end & 0xFFFFFF);
-            pkt.colors[3] = color;
-            pkt.colors[2] = color;
-            pkt.colors[1] = color;
-            pkt.colors[0] = color;
+            quad.colors[3] = color;
+            quad.colors[2] = color;
+            quad.colors[1] = color;
+            quad.colors[0] = color;
         }
-        for (i = 0, uv_x_start = pkt.uv[0], uv_y_start = &pkt.uv[0][1]; i < 0x48; i++) {
+        for (i = 0, uvx0 = quad.uv[0], uvy0 = &quad.uv[0][1]; i < 0x48; i++) {
             L23Corner (*corner_table)[4] = g_star_quad_corners;
             L23Corner *corner = corner_table[i];
-            float *uv_y = uv_y_start;
-            float *uv_x = uv_x_start;
-            VecQuad *pos = pkt.corners;
+            float *uvy = uvy0;
+            float *uvx = uvx0;
+            VecQuad *pos = quad.corners;
 
             for (k = 3; k >= 0; k--) {
                 s32 uv_index = corner->b;
@@ -161,25 +161,25 @@ void gfx_draw_spinning_star_quads_pal(Moby *moby) {
                 vars->spin = FastAddRotations(vars->spin, g_star_spin_speed * PAL_SPEED(DEG_PER_SEC(1)));
                 FastNormalizeAngle(vars->spin);
                 if (g_boss_fight_timer == 0) {
-                    offset_a = FastCos(vars->spin) * g_star_offset_a;
-                    offset_b = FastSin(vars->spin) * g_star_offset_b;
-                    offset_c = FastCos(vars->spin) * g_star_offset_c;
-                    offset_d = FastSin(vars->spin) * g_star_offset_d;
+                    u_scale = FastCos(vars->spin) * g_star_offset_a;
+                    u_offset = FastSin(vars->spin) * g_star_offset_b;
+                    v_scale = FastCos(vars->spin) * g_star_offset_c;
+                    v_offset = FastSin(vars->spin) * g_star_offset_d;
                 } else {
-                    offset_a = FastCos(vars->spin) * g_star_offset_e;
-                    offset_b = FastSin(vars->spin) * g_star_offset_f;
-                    offset_c = FastCos(vars->spin) * g_star_offset_g;
-                    offset_d = FastSin(vars->spin) * g_star_offset_h;
+                    u_scale = FastCos(vars->spin) * g_star_offset_e;
+                    u_offset = FastSin(vars->spin) * g_star_offset_f;
+                    v_scale = FastCos(vars->spin) * g_star_offset_g;
+                    v_offset = FastSin(vars->spin) * g_star_offset_h;
                 }
-                wave = math_random_float_range(g_star_size_min, g_star_size_max);
-                *uv_x = (g_star_quad_uvs[uv_index][0] * offset_a + offset_b) * wave;
-                *uv_y = g_star_quad_uvs[uv_index][1] * offset_c + offset_d;
+                f = math_random_float_range(g_star_size_min, g_star_size_max);
+                *uvx = (g_star_quad_uvs[uv_index][0] * u_scale + u_offset) * f;
+                *uvy = g_star_quad_uvs[uv_index][1] * v_scale + v_offset;
                 pos++;
                 corner++;
-                uv_x += 2;
-                uv_y += 2;
+                uvx += 2;
+                uvy += 2;
             }
-            draw_world_quad(&pkt, matrix, 0);
+            draw_world_quad(&quad, m, 0);
         }
     }
 }

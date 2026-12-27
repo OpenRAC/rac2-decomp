@@ -53,7 +53,7 @@ parts of the game, always in this order:
 
 1. all mobys: [`moby_update_visible_objects`](../../src/game/system/thread_accumulate_timer_ticks.c). Each class of object
    has its own update function, and it is called here, once for each object;
-2. the hero: `hero_l00_update_frame_2`;
+2. the hero: `hero_update_frame_2_l00`;
 3. the particles, the camera, the sound, the light, the HUD and the subtitles.
 
 The order matters. An enemy sees Ratchet as of the last frame, and the camera sees both where they are now.
@@ -65,8 +65,8 @@ The order matters. An enemy sees Ratchet as of the last frame, and the camera se
 Two of its many calls matter for us, and they come in this order:
 
 - [`UpdateHeroInputAndHistory`](../../src/levels/shared/hero/update_hero_input_and_history.c) reads the stick and calls
-  `hero_l00_update_state_machine`, which **moves** the hero by the state they are in;
-- `hero_l00_decide_state` **chooses** the next state.
+  `hero_update_state_machine_l00`, which **moves** the hero by the state they are in;
+- `hero_decide_state_l00` **chooses** the next state.
 
 So a new state first moves the hero in the next frame. When the hero is Giant Clank, in a ship or on a bike
 (`vehicle_mode`), another function runs instead of all this.
@@ -89,7 +89,7 @@ a little too early, for example just before landing, still counts. With R1 held 
 `HERO_STATE_HIGH_JUMP`. For us it calls:
 
 ```c
-hero_l00_set_move_state(HERO_STATE_JUMP, 1);
+hero_set_move_state_l00(HERO_STATE_JUMP, 1);
 ```
 
 ## Stop 6: the jump begins

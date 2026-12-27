@@ -15,7 +15,7 @@ typedef struct {
 } Model;
 
 extern void func_PAL_002A2E30(void *, int);
-extern VecQuad ref_L00_002A7470_00[];
+extern VecQuad g_blend_matrices[];
 
 /* Starts a blended animation on a moby: picks a free blend slot, saves the current pose into it and fades to the new animation over the given number of frames (PAL). */
 void anim_start_blended_pal(unsigned char *object, int animation, int frame, int rate)
@@ -42,7 +42,7 @@ void anim_start_blended_pal(unsigned char *object, int animation, int frame, int
         slot = moby_alloc_object_slot(object);
         if (slot >= 0) {
             func_PAL_002A2E30(object, slot | 0x300);
-            qcopy(&ref_L00_002A7470_00[slot], object + 0x80);
+            qcopy(&g_blend_matrices[slot], object + 0x80);
             if (object[0x42] != 0xFF)
                 object[0xA9] = object[0x42];
             object[0x42] = 0xFF;

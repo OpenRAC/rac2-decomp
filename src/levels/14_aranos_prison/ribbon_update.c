@@ -6,12 +6,13 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/gameplay.h"
 /* Adapted from RAC1 draw_scrolling_ribbon_colored (OpenRAC, GPL-3.0). */
-extern int g_ribbon_l14_core_texture __attribute__((sda));
-extern int g_ribbon_l14_halo_texture __attribute__((sda));
-extern int g_ribbon_l14_core_color __attribute__((sda));
-extern int g_ribbon_l14_halo_color __attribute__((sda));
-extern float g_ribbon_l14_uv_scroll __attribute__((sda));
+extern int g_ribbon_core_texture_l14 __attribute__((sda));
+extern int g_ribbon_halo_texture_l14 __attribute__((sda));
+extern int g_ribbon_core_color_l14 __attribute__((sda));
+extern int g_ribbon_halo_color_l14 __attribute__((sda));
+extern float g_ribbon_uv_scroll_l14 __attribute__((sda));
 extern CameraSystem g_camera_l14;
 typedef float RibbonVector[4] __attribute__((aligned(16)));
 typedef struct { float v[4]; } RibbonPoint;
@@ -37,14 +38,13 @@ typedef struct {
     long primitive, texture, mode, flags;
 } RibbonMaterial;
 
-extern void ResetBoltPointsToLine(void *self);
 extern void part_rebuild_lightning_bolt(void *self);
 extern void gfx_draw_ribbon_pair(char *object);
 extern int gfx_add_point_light(float *position, float range, float radius, int color);
 
 extern int g_lightning_point_count_l14 __attribute__((sda));
-extern float g_ribbon_l14_core_width __attribute__((sda));
-extern float g_ribbon_l14_halo_width __attribute__((sda));
+extern float g_ribbon_core_width_l14 __attribute__((sda));
+extern float g_ribbon_halo_width_l14 __attribute__((sda));
 
 extern LevelPath *g_paths_l14[];
 extern char g_ribbon_row_table_l14[][0x280];
@@ -87,10 +87,10 @@ void ribbon_update(Moby *self)
         st->handle = gfx_add_point_light((float *)&st->pos, 0.0f, 0.0f, 0);
         self->state = 1;
         st->count = g_lightning_point_count_l14;
-        st->coreColor = g_ribbon_l14_core_color;
-        st->haloColor = g_ribbon_l14_halo_color;
-        st->f40 = g_ribbon_l14_core_width;
-        st->f44 = g_ribbon_l14_halo_width;
+        st->coreColor = g_ribbon_core_color_l14;
+        st->haloColor = g_ribbon_halo_color_l14;
+        st->f40 = g_ribbon_core_width_l14;
+        st->f44 = g_ribbon_halo_width_l14;
         st->mode = -1;
     }
 }
@@ -107,7 +107,7 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
     float length, initialLength, haloLength, firstLength, lastLength;
     /* Each pass declares its own 0.0f constant; one shared constant changes the code. */
     RibbonOwnerState *state = object->pvars;
-    long texture = GetEffectTextureDescriptor(g_ribbon_l14_core_texture);
+    long texture = GetEffectTextureDescriptor(g_ribbon_core_texture_l14);
 
     core.flags = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     core.mode = GS_TEX1_SMOOTH;
@@ -118,7 +118,7 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
     core.color[2] = coreColor;
     core.color[1] = coreColor;
     core.color[0] = coreColor;
-    halo.texture = GetEffectTextureDescriptor(g_ribbon_l14_halo_texture);
+    halo.texture = GetEffectTextureDescriptor(g_ribbon_halo_texture_l14);
     haloColor = state->haloColor | (outerAlpha << 24);
     halo.flags = core.flags;
     halo.mode = core.mode;
@@ -136,13 +136,13 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
     halo.uv[5] = 0.0f;
     halo.uv[6] = 1.0f;
     halo.uv[7] = 1.0f;
-    core.uv[0] = g_ribbon_l14_uv_scroll;
+    core.uv[0] = g_ribbon_uv_scroll_l14;
     core.uv[1] = 0.0f;
-    core.uv[2] = g_ribbon_l14_uv_scroll;
+    core.uv[2] = g_ribbon_uv_scroll_l14;
     core.uv[3] = 1.0f;
-    core.uv[4] = g_ribbon_l14_uv_scroll + 1.0f;
+    core.uv[4] = g_ribbon_uv_scroll_l14 + 1.0f;
     core.uv[5] = 0.0f;
-    core.uv[6] = g_ribbon_l14_uv_scroll + 1.0f;
+    core.uv[6] = g_ribbon_uv_scroll_l14 + 1.0f;
     core.uv[7] = 1.0f;
 
     /* First core segment. */
@@ -168,11 +168,11 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
         FastVecAdd(coreVertices[2], &points[i], normal);
         FastVecSub(coreVertices[3], &points[i], normal);
         if (i == 1) {
-            core.color[1] = g_ribbon_l14_core_color;
-            core.color[0] = g_ribbon_l14_core_color;
+            core.color[1] = g_ribbon_core_color_l14;
+            core.color[0] = g_ribbon_core_color_l14;
         } else if (i == count - 2) {
-            core.color[3] = g_ribbon_l14_core_color;
-            core.color[2] = g_ribbon_l14_core_color;
+            core.color[3] = g_ribbon_core_color_l14;
+            core.color[2] = g_ribbon_core_color_l14;
         } else if (i == 2) {
             core.color[1] = coreColor;
             core.color[0] = coreColor;
@@ -217,11 +217,11 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
         FastVecAdd(haloVertices[2], last, widthVector);
         FastVecSub(haloVertices[3], last, widthVector);
         if (i == 0) {
-            halo.color[1] = g_ribbon_l14_halo_color;
-            halo.color[0] = g_ribbon_l14_halo_color;
+            halo.color[1] = g_ribbon_halo_color_l14;
+            halo.color[0] = g_ribbon_halo_color_l14;
         } else if (i == count - 3) {
-            halo.color[3] = g_ribbon_l14_halo_color;
-            halo.color[2] = g_ribbon_l14_halo_color;
+            halo.color[3] = g_ribbon_halo_color_l14;
+            halo.color[2] = g_ribbon_halo_color_l14;
         } else if (i == 1) {
             halo.color[1] = haloColor;
             halo.color[0] = haloColor;

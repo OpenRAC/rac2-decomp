@@ -33,7 +33,7 @@ extern Vec4 g_zero_vector_l14 __attribute__((sda));
 
 /* Move between the initial height and the projection-table height, updating
  * the collision displacement and keeping the movement sound active. */
-void lift_l14_projection_update_pal(Moby *self) {
+void lift_projection_update_l14_pal(Moby *self) {
     Vec4 delta, velocity;
     LiftL14ProjectionUpdateVars *state = self->pvars;
     float target, speed;

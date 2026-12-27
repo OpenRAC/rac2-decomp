@@ -17,13 +17,13 @@ void mirrored_fragment_update(Moby *object) {
     MirroredFragmentVars *data=object->pvars;Moby *tracked=data->tracked;
     if(tracked && tracked->oclass==MOBY_CLASS_UNMARKED_COUNTED_TARGET && tracked->state!=MOBY_FREE && tracked->state!=MOBY_DELETED) {
         object->flags&=~(MOBY_HIDDEN | MOBY_NO_UPDATE);
-        object->flags|=*(u16 *)((data->tracked)+0x34)&3;
+        object->flags|=data->tracked->flags&3;
         switch(object->state) {
         case 0: object->state=1; qzero_nc(data->velocity);break;
         case 1:
             tracked=data->tracked;
             object->scale=object->pclass->scale*tracked->scale / tracked->pclass->scale;
-            object->light=*(u64 *)((data->tracked)+0x38);break;
+            object->light=data->tracked->light;break;
         case 2: return;
         default: break;
         case 3:

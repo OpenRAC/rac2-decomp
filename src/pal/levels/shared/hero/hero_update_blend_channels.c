@@ -11,12 +11,11 @@
 
 extern void hero_resolve_stick_direction(int mode, float scale);
 
-
-/* Sets and eases the three hero blend channel targets from the hero state; PAL copy of hero_l01_update_blend_channels: the same C with the step and rates at 50 Hz. */
-void hero_l01_update_blend_channels_pal(void) {
-    int mode;
-    int state;
-    float distance;
+/* Sets and eases the three hero blend channel targets from the hero state; PAL copy of hero_update_blend_channels_l01: the same C with the step and rates at 50 Hz. */
+void hero_update_blend_channels_l01_pal(void) {
+    int previous_state;
+    int hero_state;
+    float dist;
 
     if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
         g_hero.capsule_top_target = 0.8f;
@@ -24,20 +23,20 @@ void hero_l01_update_blend_channels_pal(void) {
         g_hero.capsule_radius_target = 0.45f;
     }
 
-    mode = g_hero.state.control_mode;
-    if (mode == HERO_MODE_JUMP) {
+    previous_state = g_hero.state.control_mode;
+    if (previous_state == HERO_MODE_JUMP) {
         if (g_hero.takeoff_frame < g_hero.state_timer) {
             if (g_hero.past_jump_apex == 0) {
                 g_hero.capsule_bottom_target = g_hero.jump_capsule_bottom;
             }
         }
     } else {
-        state = g_hero.state.current;
-        if (state == HERO_STATE_FALL) {
+        hero_state = g_hero.state.current;
+        if (hero_state == HERO_STATE_FALL) {
             g_hero.capsule_bottom_target = 0.5f;
-        } else if (state == HERO_STATE_CROUCH) {
+        } else if (hero_state == HERO_STATE_CROUCH) {
             g_hero.capsule_top_target = PER_SEC(21);
-        } else if (state == HERO_STATE_FREEZE_IN_WATER) {
+        } else if (hero_state == HERO_STATE_FREEZE_IN_WATER) {
             g_hero.capsule_radius_target = 0.8f;
         }
     }
@@ -49,8 +48,8 @@ void hero_l01_update_blend_channels_pal(void) {
     }
     if (g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.in_water != 0) goto slow;
 
-    distance = vec_distance_xy(g_hero.wall_contact_point, g_hero.motion.pos);
-    if (distance > g_hero.capsule_radius * 0.5f)
+    dist = vec_distance_xy(g_hero.wall_contact_point, g_hero.motion.pos);
+    if (dist > g_hero.capsule_radius * 0.5f)
         goto slow;
     return;
 
@@ -59,14 +58,14 @@ slow:
         /* The channel block sits 0x250 into the runtime block; the block pointer
            is taken first and the runtime block is reached back from it. */
         u8 *channels = (unsigned char *)&g_hero.capsule_top;
-        u8 *hero = channels - 0x250;
+        u8 *hero_base = channels - 0x250;
         float step = PAL_SPEED(0.02f);
-        ApproachValue(channels, *(float *)(hero + 0x258), step);
-        ApproachValue((float *)(channels + 4), *(float *)(hero + 0x25C), step);
+        ApproachValue(channels, *(float *)(hero_base + 0x258), step);
+        ApproachValue((float *)(channels + 4), *(float *)(hero_base + 0x25C), step);
         math_spring_float_to_goal(
             (float *)(channels + 0x14),
             (float *)(channels + 0x18),
-            *(float *)(hero + 0x260),
+            *(float *)(hero_base + 0x260),
             PAL_ACCEL(0.02f),
             PAL_ACCEL(0.3f),
             PAL_SPEED(PER_SEC(4)));
@@ -93,8 +92,8 @@ void ClipHeroVelocityAgainstWall_pal(int force)
 {
     float origin[4] __attribute__((aligned(16)));
     float endpoint[4] __attribute__((aligned(16)));
-    float low_origin[4] __attribute__((aligned(16)));
-    float far_endpoint[4] __attribute__((aligned(16)));
+    float lowOrigin[4] __attribute__((aligned(16)));
+    float farEndpoint[4] __attribute__((aligned(16)));
     float height, radius, slope;
     int material;
     char *base;
@@ -105,27 +104,27 @@ void ClipHeroVelocityAgainstWall_pal(int force)
     base = velocity - 0xF0;
     height = 0.37f;
     radius = 0.5f;
-    if ((unsigned)(*(int *)(base + 0x229C) - 17) < 2) {
+    if ((unsigned)(g_hero.state.control_mode - HERO_MODE_SWIM) < 2) {
         height = 0;
         radius = 0.7f;
     }
     hero_build_relative_point(origin, 0, 0, height, 1);
-    hero_build_relative_point(low_origin, 0, 0, height * 0.3f, 1);
+    hero_build_relative_point(lowOrigin, 0, 0, height * 0.3f, 1);
     if (force || vec_length_xy(velocity) < 0.01f) {
-        vec_scale_to_length(endpoint, base, radius);
-        vec_scale_to_length(far_endpoint, base, radius * 1.4f);
+        vec_scale_to_length(endpoint, &g_hero, radius);
+        vec_scale_to_length(farEndpoint, &g_hero, radius * 1.4f);
     } else {
         cam_set_view_space_height(endpoint, velocity, 0);
         vec_scale_to_length(endpoint, endpoint, radius);
-        FastVecScale(far_endpoint, endpoint, 1.4f);
+        FastVecScale(farEndpoint, endpoint, 1.4f);
     }
     FastVecAdd(endpoint, endpoint, origin);
     material = -1;
-    FastVecAdd(far_endpoint, far_endpoint, low_origin);
+    FastVecAdd(farEndpoint, farEndpoint, lowOrigin);
     {
         Hero *hero = &g_hero;
 
-        if (CollLine(low_origin, far_endpoint, 2, hero->moby, 0) && g_collision_hit_l01.surface > 0)
+        if (CollLine(lowOrigin, farEndpoint, 2, hero->moby, 0) && g_collision_hit_l01.surface > 0)
             material = GetCollHitMaterial();
     }
     slope = 0;
@@ -139,7 +138,7 @@ void ClipHeroVelocityAgainstWall_pal(int force)
         float dot;
         Hero *hero = &g_hero;
 
-        hero->moby_ahead = (void *)g_collision_hit_l01.moby;
+        hero->moby_ahead = g_collision_hit_l01.moby;
         cam_set_view_space_height(g_collision_hit_l01.normal.f, g_collision_hit_l01.normal.f, 0);
         vec_scale_to_length(g_collision_hit_l01.normal.f, g_collision_hit_l01.normal.f, 1);
         dot = FastVecDot(g_collision_hit_l01.normal.f, hero->motion.velocity);

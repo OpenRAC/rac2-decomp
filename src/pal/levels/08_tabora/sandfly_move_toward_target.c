@@ -19,7 +19,7 @@ int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, f
     float delta[4], point[4];
     SandflyVars *state = object->pvars;
     float heading, distance, acceleration, speed, limit, height, pitch;
-    float scaled_distance;
+    float scaledDistance;
     int result = 0;
     heading=fast_arc_tan(state->offset_x-object->position[0],
                           state->offset_y-object->position[1]);
@@ -28,9 +28,9 @@ int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, f
     distance -= stop;
     if (distance < 0)
         distance = 0;
-    scaled_distance = distance * PAL_ACCEL(PER_SEC_SQ(1));
+    scaledDistance = distance * PAL_ACCEL(PER_SEC_SQ(1));
     acceleration = accel;
-    acceleration *= scaled_distance;
+    acceleration *= scaledDistance;
     if (acceleration > accel * PAL_ACCEL(PER_SEC_SQ(1)))
         acceleration = accel * PAL_ACCEL(PER_SEC_SQ(1));
     speed = state->speed;

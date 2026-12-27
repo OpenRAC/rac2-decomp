@@ -1,6 +1,6 @@
-/* target_l00_follower_update_pal, the PAL copy of target_l00_follower_update: the same C at 50 Hz (rates scaled by 6/5), with a
+/* target_follower_update_l00_pal, the PAL copy of target_follower_update_l00: the same C at 50 Hz (rates scaled by 6/5), with a
  * saved Z at 0x1FB4 passed to moby_bob where USA v1.01 passes -1.0f, and 7 for 8 in BuildObjectAttachmentTransforms's call.
- * The same C as target_l02_follower_update_pal.
+ * The same C as target_follower_update_l02_pal.
  */
 #include "common.h"
 #include "structs/level_chunks.h"
@@ -12,9 +12,10 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
 #include "globals/follower_color_vec.h"
 
-typedef struct State {
+typedef struct TargetFollowerState {
     f32 home[4];        /* 0x00 */
     s32 group;          /* 0x10 */
     s32 group_b;        /* 0x14 */
@@ -38,7 +39,7 @@ typedef struct State {
     u8 track[0x1FB0 - 0x70];    /* 0x70 */
     u8 *target;         /* 0x1FB0 */
     f32 base_z;         /* 0x1FB4 */
-} State;
+} TargetFollowerState;
 
 extern LevelChunks g_level_chunks_l00 __attribute__((nosda));
 extern s32 g_current_map_index[] __attribute__((sda));
@@ -56,128 +57,127 @@ extern s32 g_follower_scatter_params_b[2] __attribute__((sda));
 extern void level_set_record_payload_by_key(void *, int, int, void *);
 extern void ScatterObjectPieces_pal(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
 extern void part_spawn_bolt_pickups_pal(void *, s32, s32, s32, s32, s32, float);
-extern void part_spawn_random_spark_rays(char *, char *, float, float);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
 /* Per-frame update of the moby class 2503 object: it waits for its group, spawns a helper moby,
    then follows the target and blows up when hit (PAL: 50 Hz rates). */
-void target_l00_follower_update_pal(Moby *self)
+void target_follower_update_l00_pal(Moby *self)
 {
-    State *state = self->pvars;
+    TargetFollowerState *st = self->pvars;
     FollowerColorVec cols[2];
     FollowerColorVec here;
-    u16 *id_ptr;
-    u16 *find_ptr;
-    u16 *clear_ptr;
-    u16 *zero_ptr;
-    u8 *tie_matrix;
-    u8 *zero_matrix;
-    u8 *tie_rec;
-    u8 *spot;
+    u16 *moby_ids;
+    u16 *scan_id;
+    u16 *clear_ids;
+    u16 *zero_ids;
+    u8 *entry;
+    u8 *zero_entry;
+    u8 *marker;
+    u8 *marker_b;
     Moby *moby;
-    s32 id;
+    s32 moby_id;
     s32 i;
 
-    if (state->gate >= 0 && g_level_chunks_l00.current != state->gate)
+    if (st->gate >= 0 && g_level_chunks_l00.current != st->gate)
         return;
     switch (self->state) {
     case 0:
-        if (*(long long *)&state->group == -1)
+        if (*(long long *)&st->group == -1)
             break;
         {
             u8 stamp = 0xFF;
             self->update_dist = stamp;
         }
-        if (state->spawn != 0) {
-            moby = CreateMoby(0xE9B);
-            state->moby = moby;
+        if (st->spawn != 0) {
+            moby = CreateMoby(0xE9B /* moby class 3739 */);
+            st->moby = moby;
             if (moby != 0) {
                 moby_init_child_from_parent(moby, self);
-                *(u16 *)(state->moby + 0x34) |= 0x41;
-                *(u16 *)(state->moby + 0x34) |= 0x5000;
+                ((Moby *)st->moby)->flags |= 0x41;
+                ((Moby *)st->moby)->flags |= 0x5000;
             }
         }
-        BuildObjectAttachmentTransforms(self, state->track, 100, state->group_b, state->group, state->x18, 7, 0);
-        if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && state->group_b != -1) {
-            id_ptr = g_moby_group_lists_l00[state->group_b];
+        BuildObjectAttachmentTransforms(self, st->track, 100, st->group_b, st->group, st->x18, 7, 0);
+        if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && st->group_b != -1) {
+            moby_ids = g_moby_group_lists_l00[st->group_b];
             do {
-                id = *id_ptr & 0x7FFF;
-                level_set_record_payload_by_key(state->track, 0, id, *(u8 **)(g_moby_pool_start_l00 + (id << 8) + 0x68) + 0x50);
-            } while ((s16)*id_ptr++ >= 0);
+                moby_id = *moby_ids & 0x7FFF;
+                level_set_record_payload_by_key(st->track, 0, moby_id, *(u8 **)(g_moby_pool_start_l00 + (moby_id << 8) + 0x68) + 0x50);
+            } while ((s16)*moby_ids++ >= 0);
         }
-        if (state->moby != 0) {
-            vec_clear_128(state->moby + 0xF0);
-            state->target = 0;
-            for (find_ptr = g_instance_groups[state->group];
-                 find_ptr != 0 && ((s16)find_ptr[-1] >= 0 || find_ptr == g_instance_groups[state->group]); find_ptr++) {
-                tie_matrix = g_tie_matrix_table_l00 + ((*find_ptr & 0x7FFF) << 6);
-                if (tie_matrix == 0)
+        if (st->moby != 0) {
+            vec_clear_128(st->moby + 0xF0);
+            st->target = 0;
+            for (scan_id = g_instance_groups[st->group];
+                 scan_id != 0 && ((s16)scan_id[-1] >= 0 || scan_id == g_instance_groups[st->group]); scan_id++) {
+                entry = g_tie_matrix_table_l00 + ((*scan_id & 0x7FFF) << 6);
+                if (entry == 0)
                     break;
-                tie_rec = g_tie_table_l00 + ((*find_ptr & 0x7FFF) << 5);
-                if (g_tie_class_ids[tie_rec[0x1D]] == 0xAB6) {
-                    state->target = tie_matrix;
+                marker = g_tie_table_l00 + ((*scan_id & 0x7FFF) << 5);
+                if (g_tie_class_ids[marker[0x1D]] == 0xAB6 /* moby class 2742 */) {
+                    st->target = entry;
                     break;
                 }
             }
         }
-        qcopy_nc(state->home, self->position);
-        state->home[3] = state->x44;
-        state->base_z = self->position[2];
+        qcopy_nc(st->home, self->position);
+        st->home[3] = st->x44;
+        st->base_z = self->position[2];
         self->state = 1;
         break;
     case 1:
-        if (state->moby != 0 && (tie_matrix = state->target) != 0) {
-            qcopy_nc(state->moby + 0x10, tie_matrix + 0x30);
-            *(f32 *)(state->moby + 0xF8) = fast_arc_tan(*(f32 *)tie_matrix, *(f32 *)(tie_matrix + 4));
-            if (moby_get_hit(state->moby, 0x10000, 0) != 0) {
-                *(f32 *)(state->moby + 0x2C) = *(f32 *)(*(u8 **)(state->moby + 0x24) + 0x24) * 1.35f;
-                euler_rotation_basis(state->moby + 0xC0, state->moby + 0xF0);
-                if (math_fabs(*(f32 *)(state->moby + 0xF8)) > 1.6f) {
+        if (st->moby != 0 && (entry = st->target) != 0) {
+            qcopy_nc(st->moby + 0x10, entry + 0x30);
+            ((Moby *)st->moby)->rot[2] = fast_arc_tan(*(f32 *)entry, *(f32 *)(entry + 4));
+            if (moby_get_hit(st->moby, 0x10000, 0) != 0) {
+                ((Moby *)st->moby)->scale = ((Moby *)st->moby)->pclass->scale * 1.35f;
+                euler_rotation_basis(st->moby + 0xC0, st->moby + 0xF0);
+                if (math_fabs(((Moby *)st->moby)->rot[2]) > 1.6f) {
                     qcopy_nc(cols, g_follower_color_table);
                     qcopy_nc(&cols[1], &g_follower_color_vec);
                 } else {
                     qcopy_nc(cols, &g_follower_color_vec);
                     qcopy_nc(&cols[1], g_follower_color_table);
                 }
-                ScatterObjectPieces_pal(state->moby, cols, g_follower_scatter_params, g_follower_scatter_params_b, 0, 0, -1, 1, 0xFFFE, 0xFF, 0);
-                part_spawn_bolt_pickups_pal(state->moby, 30, 50, 2, -1, math_random_int_range(3, 5), 0.0f);
-                snd_play_from_class_bank(0, 0, state->moby, 0xE9B);
+                ScatterObjectPieces_pal(st->moby, cols, g_follower_scatter_params, g_follower_scatter_params_b, 0, 0, -1, 1, 0xFFFE, 0xFF, 0);
+                part_spawn_bolt_pickups_pal(st->moby, 30, 50, 2, -1, math_random_int_range(3, 5), 0.0f);
+                snd_play_from_class_bank(0, 0, st->moby, 0xE9B /* moby class 3739 */);
                 here = *(FollowerColorVec *)self->position;
-                part_spawn_random_spark_rays(state->moby, (char *)&here, 1.5f, PAL_SPEED(PER_SEC(7)));
-                SpawnExplosion_pal(state->moby + 0x10, 0, 25, 20, 20, 20, 45, 0, 0.85f, 20.0f, 1, 0, 0, 0);
-                for (clear_ptr = g_instance_groups[state->group];
-                     clear_ptr != 0 && ((s16)clear_ptr[-1] >= 0 || clear_ptr == g_instance_groups[state->group]); clear_ptr++) {
-                    spot = g_tie_table_l00 + ((*clear_ptr & 0x7FFF) << 5);
-                    if (spot == 0)
+                part_spawn_random_spark_rays(st->moby, (char *)&here, 1.5f, PAL_SPEED(PER_SEC(7)));
+                SpawnExplosion_pal(st->moby + 0x10, 0, 25, 20, 20, 20, 45, 0, 0.85f, 20.0f, 1, 0, 0, 0);
+                for (clear_ids = g_instance_groups[st->group];
+                     clear_ids != 0 && ((s16)clear_ids[-1] >= 0 || clear_ids == g_instance_groups[st->group]); clear_ids++) {
+                    marker_b = g_tie_table_l00 + ((*clear_ids & 0x7FFF) << 5);
+                    if (marker_b == 0)
                         break;
-                    spot[0x1C] = 0;
+                    marker_b[0x1C] = 0;
                 }
-                for (zero_ptr = g_instance_groups[state->group];
-                     zero_ptr != 0 && ((s16)zero_ptr[-1] >= 0 || zero_ptr == g_instance_groups[state->group]); zero_ptr++) {
-                    zero_matrix = g_tie_matrix_table_l00 + ((*zero_ptr & 0x7FFF) << 6);
-                    if (zero_matrix == 0)
+                for (zero_ids = g_instance_groups[st->group];
+                     zero_ids != 0 && ((s16)zero_ids[-1] >= 0 || zero_ids == g_instance_groups[st->group]); zero_ids++) {
+                    zero_entry = g_tie_matrix_table_l00 + ((*zero_ids & 0x7FFF) << 6);
+                    if (zero_entry == 0)
                         break;
                     for (i = 0; i < 3; i++) {
-                        qzero_nc(zero_matrix);
-                        zero_matrix += 16;
+                        qzero_nc(zero_entry);
+                        zero_entry += 16;
                     }
                 }
-                PlayMobySound(0, 0, state->moby);
-                DeleteMoby(state->moby);
+                PlayMobySound(0, 0, st->moby);
+                DeleteMoby(st->moby);
                 DeleteMoby(self);
                 return;
             }
         }
-        if (fast_bsphere_check(state, 500.0f) == -1)
+        if (fast_bsphere_check(st, 500.0f) == -1)
             return;
-        if (state->x34 > 0.0f)
-            moby_bob(self, &state->x20, &state->x24, state->x30, state->x34 * PAL_SPEED(DEG_PER_SEC(1)), state->base_z);
-        if (state->x3C > 0.0f)
-            moby_wobble(self, &state->x28, &state->x2C, state->x38 * DEG(1), state->x3C * PAL_SPEED(DEG_PER_SEC(1)),
+        if (st->x34 > 0.0f)
+            moby_bob(self, &st->x20, &st->x24, st->x30, st->x34 * PAL_SPEED(DEG_PER_SEC(1)), st->base_z);
+        if (st->x3C > 0.0f)
+            moby_wobble(self, &st->x28, &st->x2C, st->x38 * DEG(1), st->x3C * PAL_SPEED(DEG_PER_SEC(1)),
                           0.0069813184f);
-        self->rot[2] = FastAddRotations(self->rot[2], state->spin * PAL_SPEED(DEG_PER_SEC(1)));
-        state->angle = FastAddRotations(state->angle, state->spin * PAL_SPEED(DEG_PER_SEC(1)));
-        moby_update_attached_transforms(self, state->track);
+        self->rot[2] = FastAddRotations(self->rot[2], st->spin * PAL_SPEED(DEG_PER_SEC(1)));
+        st->angle = FastAddRotations(st->angle, st->spin * PAL_SPEED(DEG_PER_SEC(1)));
+        moby_update_attached_transforms(self, st->track);
         break;
     }
 }

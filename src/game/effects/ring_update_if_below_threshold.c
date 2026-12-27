@@ -8,7 +8,6 @@
 /* The threshold lives in small data, so this file is built with -G8. It differs
    from program to program, so it carries no level. */
 extern float g_distortion_ring_draw_limit __attribute__((sda));
-extern void gfx_draw_distortion_ring(char *);
 
 /* Runs the shared update, then advances the object's sub-record while its
    stored float is still below the small-data threshold. */
@@ -25,9 +24,8 @@ void ring_update_if_below_threshold(Moby *a0)
 extern int g_level_frame_count;
 extern Moby *g_moby_list_head;
 extern float g_pickup_notify_radius __attribute__((sda));
-extern int pickup_start_fly_if_idle(void *, void *);
 
-extern RefL000032e4f000 ref_L00_0032E4F0_00;
+extern RefL000032e4f000 g_view_params;
 extern float g_cam_zoom_scale __attribute__((sda));
 extern int g_cam_zoom_effect_source __attribute__((sda));
 extern int g_cam_zoom_effect_target __attribute__((sda));
@@ -37,7 +35,7 @@ extern float g_cam_zoom_effect_distance;
    camera block and hands the block to the shared update. */
 void cam_set_zoom_effect(float size)
 {
-    RefL000032e4f000 *block = &ref_L00_0032E4F0_00;
+    RefL000032e4f000 *block = &g_view_params;
     float zoom = size * (g_cam_zoom_scale * 1024.0f);
 
     g_cam_zoom_effect_target = g_cam_zoom_effect_source;

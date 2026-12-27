@@ -36,9 +36,9 @@ extern unsigned char g_game_flag_table[0x100];
    state. */
 void moby_place_by_state(Moby *object) {
     if (object->state == 3)
-        gfx_l00_draw_billboard_quad(object->position, g_billboard_quad_texture, g_billboard_quad_size_a, g_billboard_quad_param_c);
+        gfx_draw_billboard_quad_l00(object->position, g_billboard_quad_texture, g_billboard_quad_size_a, g_billboard_quad_param_c);
     else if (object->state == 2)
-        gfx_l00_draw_billboard_quad(object->position, g_billboard_quad_texture, g_billboard_quad_size_b, g_billboard_quad_param_c);
+        gfx_draw_billboard_quad_l00(object->position, g_billboard_quad_texture, g_billboard_quad_size_b, g_billboard_quad_param_c);
 }
 
 extern float g_spark_direction_scale __attribute__((sda));
@@ -78,7 +78,7 @@ void part_spawn_fading_spark(void *owner)
         color_word = g_spark_color_word;
         dot = dot * dot;
         alpha = (int)(dot * (float)(color_word >> 24));
-        gfx_l00_draw_billboard_quad(&spawn_point, (color_word & 0xFFFFFF) | (alpha << 24), g_spark_fade_param_a,
+        gfx_draw_billboard_quad_l00(&spawn_point, (color_word & 0xFFFFFF) | (alpha << 24), g_spark_fade_param_a,
                             g_spark_fade_param_b);
     }
 }
@@ -184,8 +184,6 @@ extern unsigned char g_moby_group_flags[];
 extern unsigned char g_game_flag_table[];
 extern unsigned char g_map_visited_flags[] __attribute__((sda));
 extern RequestQueue g_request_queue_l02;
-extern void moby_call_helper_two_one(void);
-extern void game_set_stored_value_pair(void (*)(void), void *);
 
 /* Update for a portal moby. On the first frame it sets up its look and level link; later it sends the hero to the linked level when they step into it. */
 void portal_update(Moby *obj) {

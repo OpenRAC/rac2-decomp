@@ -25,13 +25,13 @@
  */
 #include "pvars/megarocket_cannon.h"
 #include "structs/moby.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/weapons.h"
 
-extern s32 ref_L00_00410430_00(s32, s32);
-extern s32 ref_L00_00410430_01(s32, s32, void *);
-extern void *ref_L00_00410430_02(void *, s32, s32, void *, f32, f32, f32, f32);
-extern s32 ref_L00_00410430_03(void *, s32);
-extern u8 ref_L00_00410430_04[];
-extern volatile s32 ref_L00_00410430_05;
+extern void sequenced_child_spawn_pal(void *, s32);
+extern u8 g_charge_shot_effect_end[];
+extern volatile s32 g_sequenced_child_flag;
 
 /* Starts an effect on the object. Mode 0 creates a new one; other modes set up counters and start it differently. */
 void charge_shot_start_effect_pal(Moby *moby, s32 param, s32 mode) {
@@ -39,11 +39,11 @@ void charge_shot_start_effect_pal(Moby *moby, s32 param, s32 mode) {
     Moby *spawned;
     s32 index;
     if (mode == 0) {
-        ref_L00_00410430_01(5, 0, moby);
-        spawned = ref_L00_00410430_02(moby, param, state->slot, ref_L00_00410430_04 - 0x70E0, state->turn_rate, 2.0f, 5.0f, 0.6f);
+        PlayMobySound(5, 0, moby);
+        spawned = projectile_spawn_targeted(moby, param, state->slot, g_charge_shot_effect_end - 0x70E0, state->turn_rate, 2.0f, 5.0f, 0.6f);
         if (spawned != 0) {
-            ref_L00_00410430_00(-1, 1);
-            ref_L00_00410430_05 = 1;
+            weapon_spend_ammo(-1, 1);
+            g_sequenced_child_flag = 1;
             spawned->parent = moby;
         }
     } else {
@@ -51,7 +51,7 @@ void charge_shot_start_effect_pal(Moby *moby, s32 param, s32 mode) {
         state->mode = mode;
         state->count_minus_one_28 = index;
         state->count_minus_one_2C = index;
-        ref_L00_00410430_01(5, 0, moby);
-        ref_L00_00410430_03(moby, param);
+        PlayMobySound(5, 0, moby);
+        sequenced_child_spawn_pal(moby, param);
     }
 }

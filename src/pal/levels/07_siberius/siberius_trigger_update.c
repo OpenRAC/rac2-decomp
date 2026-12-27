@@ -10,7 +10,7 @@
 #include "structs/impact.h"
 
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
-extern void part_l07_spawn_spark_burst_pal(void *);
+extern void part_spawn_spark_burst_l07_pal(void *);
 extern void value_set_entry_by_index_pal(s32, s32);
 extern u8 g_trigger_explode_part_bytes_a[16] __attribute__((sda));
 extern u8 g_trigger_explode_part_bytes_b[8] __attribute__((sda));
@@ -25,7 +25,7 @@ extern f32 g_spark_burst_scale __attribute__((sda));
 /* Updates a Siberius trigger object: waits for a touch, plays an effect and sound once, then removes itself after a timer (PAL). */
 void siberius_trigger_update_pal(Moby *moby)
 {
-    f32 moby_pos[4], target_pos[4];
+    f32 my_pos[4], target_pos[4];
     SiberiusTriggerVars *vars = moby->pvars;
     Impact *target;
     s32 blocked;
@@ -37,15 +37,15 @@ void siberius_trigger_update_pal(Moby *moby)
         if (!vars->was_triggered) {
             target = moby_get_hit(moby, 0x4010000, 0);
             if (target) {
-                qcopy(moby_pos, moby->position);
-                moby_pos[2] += 0.5f;
+                qcopy(my_pos, moby->position);
+                my_pos[2] += 0.5f;
                 blocked = 1;
                 if (*(u8 **)(&target->source)) {
                     qcopy(target_pos, *(u8 **)(&target->source) + 0x10);
                     target_pos[2] += 0.5f;
-                    if (fast_vec_dist(target_pos, moby_pos) < 64.0f) {
+                    if (fast_vec_dist(target_pos, my_pos) < 64.0f) {
                         blocked = 0;
-                        if (!CollLine(target_pos, moby_pos, 2, moby, 0)) blocked = 1;
+                        if (!CollLine(target_pos, my_pos, 2, moby, 0)) blocked = 1;
                     }
                 }
                 if (blocked) moby_set_state(moby, 2, -1);
@@ -56,7 +56,7 @@ void siberius_trigger_update_pal(Moby *moby)
     case 2:
         PlayMobySound(0, 0, moby);
         part_explode_object_into_pieces_pal(moby, g_trigger_explode_part_bytes_a, g_trigger_explode_part_bytes_b, g_trigger_explode_part_bytes_c, 0xFFF, -1, g_trigger_explode_sound_slot, 16, 0xFFFF, 0xFF, 0);
-        part_l07_spawn_spark_burst_pal(moby);
+        part_spawn_spark_burst_l07_pal(moby);
         vars->timer = 400;
         if (!D_001A7A70_read[0]) {
             g_hero_event_flags = 1;

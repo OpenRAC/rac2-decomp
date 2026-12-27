@@ -13,7 +13,7 @@
 #include "game/camera.h"
 #include "game/collision.h"
 
-/* flying_l23_shot_update is a unit of its own: it reads $gp data (-G8) and needs the opt-in
+/* flying_shot_update_l23 is a unit of its own: it reads $gp data (-G8) and needs the opt-in
    quadword-copy profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier,
    config/cflags.txt), which give retail's grouped `lq`/`sq` with register addresses and keep
    the instructions around those copies on their own side of them. The copy into vecB goes
@@ -68,7 +68,7 @@ extern void blast_projectile_draw_glow(u8 *);
    registers the next update. */
 /* Per-frame update of a flying shot. It checks what the shot hits, plays hit effects and
    removes it, or moves it on and turns it. */
-void flying_l23_shot_update_pal(Moby *moby) {
+void flying_shot_update_l23_pal(Moby *moby) {
     GlowRings *vars = moby->pvars;
     VecQuad target[1];
     HitInfo rayProbe;

@@ -9,7 +9,7 @@
 #include "structs/impact.h"
 #include "game/collision.h"
 
-extern void part_l07_spawn_spark_burst(void *);
+extern void part_spawn_spark_burst_l07(void *);
 extern u8 g_trigger_explode_part_bytes_a[16] __attribute__((sda));
 extern u8 g_trigger_explode_part_bytes_b[8] __attribute__((sda));
 extern u8 g_trigger_explode_part_bytes_c[8] __attribute__((sda));
@@ -55,7 +55,7 @@ void siberius_trigger_update(Moby *moby)
     case 2:
         PlayMobySound(0, 0, moby);
         part_explode_object_into_pieces(moby, g_trigger_explode_part_bytes_a, g_trigger_explode_part_bytes_b, g_trigger_explode_part_bytes_c, 0xFFF, -1, g_trigger_explode_sound_slot, 16, 0xFFFF, 0xFF, 0);
-        part_l07_spawn_spark_burst(moby);
+        part_spawn_spark_burst_l07(moby);
         vars->timer = 480;
         if (!D_001A7A70_read[0]) {
             g_hero_event_flags = 1;

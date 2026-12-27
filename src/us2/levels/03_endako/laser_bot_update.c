@@ -35,14 +35,14 @@ extern int coll_test_point(void *,float,int,void *);
 extern int coll_sweep_from_object(void *,void *,int,float,float,float,int,int,int);
 
 /* Runs the laser bot: it follows its path, fires a laser beam and blows up when hit. */
-void laser_bot_update_us2(Moby *moby) {
-    LaserBotVars *vars = moby->pvars;
+void laser_bot_update_us2(Moby *entity) {
+    LaserBotVars *vars = entity->pvars;
     int flags;
     LevelPath *path;
     VecE2D8 point, delta;
     float angle;
-    laser_bot_init_check_hit_us2(moby);
-    switch (moby->behavior) {
+    laser_bot_init_check_hit_us2(entity);
+    switch (entity->behavior) {
     case 0:
         if (vars->cuboid_index != -1) {
             if (!IsPointInCuboid((unsigned char *)g_camera_l03.pos,vars->cuboid_index)) {
@@ -50,134 +50,134 @@ void laser_bot_update_us2(Moby *moby) {
                     snd_stop_voice(vars->voice_index);
                     vars->voice_index = -1;
                 }
-                moby->in_view = 0;
-                moby->flags |= 1;
+                entity->in_view = 0;
+                entity->flags |= 1;
                 return;
             }
-            moby->in_view = 1;
-            moby->flags &= 0xFFFE;
+            entity->in_view = 1;
+            entity->flags &= 0xFFFE;
         }
         break;
     case 3:
-        flags = moby_dispatch_action_by_kind(moby,&vars->reaction.fade.timer);
-        if (flag_set_first_pending(moby)) {
+        flags = moby_dispatch_action_by_kind(entity,&vars->reaction.fade.timer);
+        if (flag_set_first_pending(entity)) {
             if (vars->voice_index != -1) {
                 snd_stop_voice(vars->voice_index);
                 vars->voice_index = -1;
             }
         }
-        if ((flags & 1) || math_fabs(moby->rot[1]) > 0.1f) {
-            matrix_mul_vec3(&point,&g_laser_bot_beam_point,moby->rot_rows);
-            FastVecAdd(&point,&point,moby->position);
+        if ((flags & 1) || math_fabs(entity->rot[1]) > 0.1f) {
+            matrix_mul_vec3(&point,&g_laser_bot_beam_point,entity->rot_rows);
+            FastVecAdd(&point,&point,entity->position);
             SpawnExplosion(&point,0,25,20,20,20,45,0,0.5f,20.0f,1,0,0,0);
-            FastVecSub(&delta,moby->position,g_hero.motion.pos);
+            FastVecSub(&delta,entity->position,g_hero.motion.pos);
             delta.v.z = 0;
             vec_scale_to_length(&delta,&delta,PER_SEC(6));
-            part_spawn_masked_debris(moby,3.0f,6.0f,31,&delta,3.0f,6.0f,255);
-            PlayMobySound(3,0,moby);
-            SetDeathBits_us2(moby,0,3);
-            DeleteMoby(moby);
+            part_spawn_masked_debris(entity,3.0f,6.0f,31,&delta,3.0f,6.0f,255);
+            PlayMobySound(3,0,entity);
+            SetDeathBits_us2(entity,0,3);
+            DeleteMoby(entity);
             return;
         }
         if (flags & 2) {
             if (vars->is_awake) {
-                moby_set_state(moby,4,1);
-                if (moby->next_seq) anim_start_blended(moby,0,0,10);
+                moby_set_state(entity,4,1);
+                if (entity->next_seq) anim_start_blended(entity,0,0,10);
             } else {
-                moby_set_state(moby,3,0);
-                if (moby->next_seq) anim_start_blended(moby,0,0,10);
+                moby_set_state(entity,3,0);
+                if (entity->next_seq) anim_start_blended(entity,0,0,10);
             }
         }
         break;
     }
-    switch (moby->state) {
+    switch (entity->state) {
     case 3:
         path = g_paths_l03[vars->path];
-        if (flag_set_first_pending(moby)) {
+        if (flag_set_first_pending(entity)) {
             vars->trail_slot=0;
             vars->shots=0;
-        } else if (flag_is_third_pending_set(moby)) {
-            moby_set_flag_bit(moby,0);
+        } else if (flag_is_third_pending_set(entity)) {
+            moby_set_flag_bit(entity,0);
             vars->move.braking=PER_SEC_SQ(10);
             vars->move.accel=PER_SEC_SQ(10);
             vars->move.max_speed=0;
         }
         ApproachValue(&vars->speed,6.0f,PER_SEC(3));
-        laser_bot_trace_beam(moby);
-        moby->rot[2]=FastAddRotations(moby->rot[2],g_laser_bot_turn_rate*DEG_PER_SEC(1));
-        if (moby_l01_turn_toward_target(moby,&path->points[vars->path_point])&0x80)
+        laser_bot_trace_beam(entity);
+        entity->rot[2]=FastAddRotations(entity->rot[2],g_laser_bot_turn_rate*DEG_PER_SEC(1));
+        if (moby_turn_toward_target_l01(entity,&path->points[vars->path_point])&0x80)
             vars->path_point=(vars->path_point+1)%path->count;
-        if (moby->state_time>=6) gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,moby);
+        if (entity->state_time>=6) gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,entity);
         break;
     case 2:
         if (!vars->has_noticed) {
-            PlayMobySound(4,0,moby);
+            PlayMobySound(4,0,entity);
             vars->has_noticed=1;
         }
         point.q=0; point.v.x=6.0f; point.v.w=1.0f;
         transform_vector(&point,&point,&g_cuboids_l03[vars->home_cuboid]);
-        if (moby_l01_turn_toward_target(moby,&point)&0x80) moby_set_state(moby,3,-1);
+        if (moby_turn_toward_target_l01(entity,&point)&0x80) moby_set_state(entity,3,-1);
         break;
     case 6:
         point.q=0;point.v.z=0.5f;
-        matrix_mul_vec3(&point,&point,moby->rot_rows);
+        matrix_mul_vec3(&point,&point,entity->rot_rows);
         moby_transform_joint_to_world(vars->gun,2,&delta);
-        qcopy(moby->position,&delta);
-        moby->position[2]-=0.75f;
-        FastVecSub(moby->position,moby->position,&point);
-        ApproachValue(&moby->rot[1],(PI / 2),PER_SEC(DEG(360)));
+        qcopy(entity->position,&delta);
+        entity->position[2]-=0.75f;
+        FastVecSub(entity->position,entity->position,&point);
+        ApproachValue(&entity->rot[1],(PI / 2),PER_SEC(DEG(360)));
         ApproachValue(&vars->speed,10.0f,PER_SEC(4));
-        laser_bot_trace_beam(moby);
-        gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,moby);
+        laser_bot_trace_beam(entity);
+        gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,entity);
         break;
     case 7:
         vars->move.velocity[2]-=PER_SEC_SQ(15);
-        FastVecAdd(moby->position,moby->position,vars->move.velocity);
+        FastVecAdd(entity->position,entity->position,vars->move.velocity);
         point.q=0;point.v.z=0.5f;
-        matrix_mul_vec3(&point,&point,moby->rot_rows);
-        FastVecAdd(&point,&point,moby->position);
-        laser_bot_trace_beam(moby);
-        gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,moby);
-        if (coll_test_point(&point,0.5f,0,moby)) {
-            matrix_mul_vec3(&delta,&g_laser_bot_beam_point,moby->rot_rows);
-            FastVecAdd(&delta,&delta,moby->position);
+        matrix_mul_vec3(&point,&point,entity->rot_rows);
+        FastVecAdd(&point,&point,entity->position);
+        laser_bot_trace_beam(entity);
+        gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,entity);
+        if (coll_test_point(&point,0.5f,0,entity)) {
+            matrix_mul_vec3(&delta,&g_laser_bot_beam_point,entity->rot_rows);
+            FastVecAdd(&delta,&delta,entity->position);
             SpawnExplosion(&delta,0,25,20,20,20,45,0,0.5f,20.0f,1,0,0,0);
-            part_spawn_masked_debris(moby,3.0f,6.0f,31,&g_zero_vector_l03,3.0f,6.0f,255);
-            DeleteMoby(moby);
+            part_spawn_masked_debris(entity,3.0f,6.0f,31,&g_zero_vector_l03,3.0f,6.0f,255);
+            DeleteMoby(entity);
             return;
         }
         break;
     case 4:
-        if (g_hero.vehicle_mode == HERO_AS_CLANK) moby_set_state(moby,5,-1);
+        if (g_hero.vehicle_mode == HERO_AS_CLANK) moby_set_state(entity,5,-1);
         break;
     case 5:
         vars->wobble_phase=FastAddRotations(vars->wobble_phase,PER_SEC(DEG(360)));
-        angle=fast_arc_tan(g_hero.motion.pos[0]-moby->position[0],g_hero.motion.pos[1]-moby->position[1]);
-        moby_step_at_own_position_factor(moby,FastAddRotations(angle,FastSin(vars->wobble_phase)*DEG(5)));
-        laser_bot_trace_beam(moby);
-        if (moby->state_time>=6) gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,moby);
-        if (g_hero.vehicle_mode!=HERO_AS_CLANK) moby_set_state(moby,4,-1);
+        angle=fast_arc_tan(g_hero.motion.pos[0]-entity->position[0],g_hero.motion.pos[1]-entity->position[1]);
+        moby_step_at_own_position_factor(entity,FastAddRotations(angle,FastSin(vars->wobble_phase)*DEG(5)));
+        laser_bot_trace_beam(entity);
+        if (entity->state_time>=6) gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,entity);
+        if (g_hero.vehicle_mode!=HERO_AS_CLANK) moby_set_state(entity,4,-1);
         break;
     case 9:
-        if (flag_set_first_pending(moby)) {
+        if (flag_set_first_pending(entity)) {
             if (vars->voice_index!=-1) {
                 snd_stop_voice(vars->voice_index);
                 vars->voice_index=-1;
             }
         }
-        if (flag_is_third_pending_set(moby)) {
-            moby_set_flag_bit(moby,0);
-            moby_set_state(moby,2,0);
-            moby->flags=(moby->flags&0xFFBE)|0x1000;
-            moby->collision=moby->pclass->collision;
-            coll_sweep_from_object(moby,moby->position,0x10001,0.5f,2.0f,1.0f,0,1,0);
+        if (flag_is_third_pending_set(entity)) {
+            moby_set_flag_bit(entity,0);
+            moby_set_state(entity,2,0);
+            entity->flags=(entity->flags&0xFFBE)|0x1000;
+            entity->collision=entity->pclass->collision;
+            coll_sweep_from_object(entity,entity->position,0x10001,0.5f,2.0f,1.0f,0,1,0);
             { Cuboid *transform=&g_cuboids_l03[vars->home_cuboid];
-            moby_fuse_linked_objects(moby,transform->position,transform->rotation,0,0); }
-            moby->unk_7F=0;
+            moby_fuse_linked_objects(entity,transform->position,transform->rotation,0,0); }
+            entity->unk_7F=0;
         }
-        moby->collision=0;
-        moby->flags=(moby->flags|0x41)&0xEFFF;
+        entity->collision=0;
+        entity->flags=(entity->flags|0x41)&0xEFFF;
         break;
     }
-    robot_update_timers(moby);
+    robot_update_timers(entity);
 }

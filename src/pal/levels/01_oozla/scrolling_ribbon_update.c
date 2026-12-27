@@ -95,7 +95,7 @@ void scrolling_ribbon_update_pal(Moby *moby)
     vec[3] = 10.0f;
     if (moby->state >= 2 && (moby->in_view || fast_bsphere_check(vec, 255.0f) != -1)) {
         if (vars->light == -1) {
-            vars->light = part_l00_alloc_effect_slot_2(vars->last_position, 10.0f, 0.0f, blend * 0.8f, blend * 0.9f, blend * 1.1f);
+            vars->light = part_alloc_effect_slot_2_l00(vars->last_position, 10.0f, 0.0f, blend * 0.8f, blend * 0.9f, blend * 1.1f);
         } else {
             PointLight *light = &g_point_lights_l01[vars->light];
             light->red = blend * 0.8f;

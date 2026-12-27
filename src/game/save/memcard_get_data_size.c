@@ -2,14 +2,11 @@
 #include "structs/ui.h"
 #include "structs/memcard.h"
 #include "game/ui.h"
-
+#include "game/text.h"
 
 extern void *memcpy(void *, const void *, unsigned int);
 
 
-extern void F2d5993bb_FUN_00282A60(char *p, int a1, int a2);
-
-extern void F2d5993bb_FUN_00282AB0(char *p, int a1, int a2);
 
 extern int F2d5993bb_FUN_0029AEB0(char *p, int a1);
 
@@ -18,8 +15,6 @@ typedef int BatchA_A08_s32;
 extern UiState *g_ui_l00[] __attribute__((sda));
 
 extern int D_L00_001A904C_6 __attribute__((sda));
-
-extern void text_draw_framed_box(int *p, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10);
 
 /* Works out how many bytes the save data needs by walking a list of records, with each one padded to 4 bytes. */
 /* rac1-decomp src/game/system/memcard.c: memcard_GetDataSize() */
@@ -81,7 +76,7 @@ int save_pack_records(char *saveBuf, int slotIndex, int *records)
     int srcOffset;
     int recSize;
 
-    if (*(int *)records != 0) {
+    if (records[0] != 0) {
         rec = (char *)records;
         do {
             size += 8;
@@ -90,9 +85,9 @@ int save_pack_records(char *saveBuf, int slotIndex, int *records)
             *(int *)(dst + 4) = *(int *)(rec + 4);
             dst += 8;
             if (*(int *)(rec + 8) == 6000)
-                F2d5993bb_FUN_00282A60(dst, 0, *(int *)(rec + 4));
+                FastMemSet(dst, 0, *(int *)(rec + 4));
             else
-                F2d5993bb_FUN_00282AB0(dst, srcOffset, *(int *)(rec + 4));
+                mem_copy_aligned(dst, srcOffset, *(int *)(rec + 4));
             recSize = *(int *)(rec + 4);
             rec += 16;
             dst += recSize;
@@ -125,7 +120,6 @@ void FillSaveSlotInfo(char *src, int slot, int entry)
     memcpy(&g_memcard_state.card[slot].slots[entry].clock.status, src + 0xC, 8);
 }
 
-
 extern UiState *g_ui[] __attribute__((sda));
 extern void hud_show_bolts(void *, int);
 
@@ -142,9 +136,6 @@ void level_forward_pair(int first, int second) {
     if (g_ui[0] != 0)
         hud_show_ammo(&g_ui[0]->hud.hud, first, second);
 }
-
-
-extern void meter_show(void *, int);
 
 /* Passes a value on to another part of the level object, if one is loaded. */
 void hud_meter_show(int value) {
@@ -174,11 +165,10 @@ int level_has_value_pair(void) {
     return 0;
 }
 
-
 /* Runs the level object update routine, if a level object is loaded. */
 void level_run_update(void) {
     if (g_ui[0] != 0)
-        hud_update_subobject_primary(&g_ui[0]->hud);
+        hud_update_help_box(&g_ui[0]->hud);
 }
 
 /* Draws a framed text box with the HUD object of the level data, if level data is loaded. The

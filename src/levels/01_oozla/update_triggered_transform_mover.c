@@ -10,7 +10,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 
-extern CheckpointState g_level_l01_checkpoint;
+extern CheckpointState g_level_checkpoint_l01;
 
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[] NOT_SDA;
@@ -42,7 +42,7 @@ void UpdateTriggeredTransformMover(Moby *moby)
         vars->amount = 0;
         vars->unk_B8 = 0;
         if ((g_moby_group_flags[moby->mission + (level << 4)] & 0x80) ||
-            (uid = (u16)moby->uid, g_level_l01_checkpoint.mobys.gone[(s16)uid]) ||
+            (uid = (u16)moby->uid, g_level_checkpoint_l01.mobys.gone[(s16)uid]) ||
             (entry = g_moby_nibble_table + (((s16)uid >> 1) + (level << 10)),
             (bits = *entry, (uid & 1) ? (bits >> 4) & 7 : bits & 7))) {
             vars->is_done = 1;

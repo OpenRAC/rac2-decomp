@@ -28,15 +28,15 @@ typedef struct {
 extern float D_len __attribute__((sda));
 extern float D_w __attribute__((sda));
 extern float D_glow __attribute__((sda));
-extern float g_beam_l23_side_length_a __attribute__((sda));
-extern float g_beam_l23_side_length_b __attribute__((sda));
-extern float g_beam_l23_side_length_c __attribute__((sda));
+extern float g_beam_side_length_a_l23 __attribute__((sda));
+extern float g_beam_side_length_b_l23 __attribute__((sda));
+extern float g_beam_side_length_c_l23 __attribute__((sda));
 extern s32 g_beam_glow_texture __attribute__((sda));
-extern u32 g_beam_l23_glow_color __attribute__((sda));
+extern u32 g_beam_glow_color_l23 __attribute__((sda));
 extern s32 g_beam_rgba_a_alpha __attribute__((sda));
 extern s32 g_beam_rgba_b_alpha __attribute__((sda));
 extern s32 g_beam_rgba_c_alpha __attribute__((sda));
-extern float g_beam_l23_spin_degrees __attribute__((sda));
+extern float g_beam_spin_degrees_l23 __attribute__((sda));
 extern s32 g_blast_glow_param_a_l23 __attribute__((sda));
 extern s32 g_blast_glow_param_b_l23 __attribute__((sda));
 extern s32 g_beam_rgba_d_red __attribute__((sda));
@@ -53,13 +53,13 @@ extern s32 g_beam_rgba_f_blue __attribute__((sda));
 extern s32 g_beam_rgba_g_red __attribute__((sda));
 extern s32 g_beam_rgba_g_green __attribute__((sda));
 extern s32 g_beam_rgba_g_blue __attribute__((sda));
-extern float g_beam_l23_base_length_a __attribute__((sda));
-extern float g_beam_l23_base_length_b __attribute__((sda));
+extern float g_beam_base_length_a_l23 __attribute__((sda));
+extern float g_beam_base_length_b_l23 __attribute__((sda));
 extern float g_beam_base_length_c __attribute__((nosda));
 extern float g_camera_eye_l23[];
 
-/* Same body as gfx_l23_draw_glowing_beam, with this function's own callees. */
-extern void ref_L12_00408368_00(WorldQuad *);
+/* Same body as gfx_draw_glowing_beam_l23, with this function's own callees. */
+extern void gfx_init_quad_packet_block_copy_any(WorldQuad *);
 /* Draws a glowing laser beam out of several flat strips, with a scrolling texture and a spinning glow at its end. */
 void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unused4, Moby *obj) {
     WorldQuad q;
@@ -82,7 +82,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     int j;
 
     vars = obj->pvars;
-    ref_L12_00408368_00(&q);
+    gfx_init_quad_packet_block_copy_any(&q);
     gfx_init_quad_packet_state(&q, g_blast_glow_param_a_l23, 1, 0x80);
     q.colors[1] = g_beam_rgba_d_alpha << 24;
     q.colors[1] |= g_beam_rgba_d_blue << 16;
@@ -160,7 +160,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
         q.uv[j][0] += 0.5f;
         q.uv[j][1] += 0.5f;
     }
-    vars->spin = FastAddRotations(vars->spin, g_beam_l23_spin_degrees * DEG(1));
+    vars->spin = FastAddRotations(vars->spin, g_beam_spin_degrees_l23 * DEG(1));
     gfx_init_quad_packet_state(&q, g_blast_glow_param_b_l23, 1, 0x80);
     q.clamp = GS_CLAMP_EDGE;
 
@@ -173,7 +173,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     q.colors[3] |= g_beam_rgba_g_red;
     q.colors[0] = q.colors[1];
     q.colors[2] = q.colors[3];
-    vec_scale_to_length(side, side, g_beam_l23_side_length_a);
+    vec_scale_to_length(side, side, g_beam_side_length_a_l23);
     vec_scale_to_length(base, vars->dir, g_beam_base_length_c);
     FastVecAdd(base, obj->position, base);
     FastVecAdd((float *)q.corners, base, side);
@@ -193,8 +193,8 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     q.colors[3] |= g_beam_rgba_g_red;
     q.colors[0] = q.colors[1];
     q.colors[2] = q.colors[3];
-    vec_scale_to_length(side, side, g_beam_l23_side_length_b);
-    vec_scale_to_length(base, vars->dir, g_beam_l23_base_length_a);
+    vec_scale_to_length(side, side, g_beam_side_length_b_l23);
+    vec_scale_to_length(base, vars->dir, g_beam_base_length_a_l23);
     FastVecAdd(base, obj->position, base);
     FastVecAdd((float *)q.corners, base, side);
     FastVecSub(q.corners[1], base, side);
@@ -213,8 +213,8 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     q.colors[3] |= g_beam_rgba_g_red;
     q.colors[0] = q.colors[1];
     q.colors[2] = q.colors[3];
-    vec_scale_to_length(side, side, g_beam_l23_side_length_c);
-    vec_scale_to_length(base, vars->dir, g_beam_l23_base_length_a);
+    vec_scale_to_length(side, side, g_beam_side_length_c_l23);
+    vec_scale_to_length(base, vars->dir, g_beam_base_length_a_l23);
     FastVecAdd(base, obj->position, base);
     FastVecAdd((float *)q.corners, base, side);
     FastVecSub(q.corners[1], base, side);
@@ -231,8 +231,8 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     q.colors[3] |= g_beam_rgba_g_red;
     q.colors[0] = q.colors[1];
     q.colors[2] = q.colors[3];
-    vec_scale_to_length(side, side, g_beam_l23_side_length_a);
-    vec_scale_to_length(base, vars->dir, g_beam_l23_base_length_b);
+    vec_scale_to_length(side, side, g_beam_side_length_a_l23);
+    vec_scale_to_length(base, vars->dir, g_beam_base_length_b_l23);
     FastVecAdd(base, obj->position, base);
     FastVecAdd((float *)q.corners, base, side);
     FastVecSub(q.corners[1], base, side);
@@ -243,6 +243,6 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     FastVecSub(q.corners[3], tip, side);
     draw_world_quad(&q, 0, 0);
 
-    gfx_draw_billboard_quad(obj->position, g_beam_glow_texture, g_beam_l23_glow_color, 1, D_glow, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(obj->position, g_beam_glow_texture, g_beam_glow_color_l23, 1, D_glow, 0.08f, math_random_angle());
     gfx_draw_billboard_quad(obj->position, g_beam_glow_texture, 0x80808080, 1, D_glow * 0.4f, 0.08f, math_random_angle());
 }

@@ -31,12 +31,12 @@ void beam_fire_burst_pal(Moby *object)
     char origin[16] __attribute__((aligned(16)));
     char colors[8];
     FeltzinEnemyCVars *state = object->pvars;
-    FlightMotion *motion = moby_get_motion_data(object);
+    FlightMotion *target_info = moby_get_motion_data(object);
     int i;
     char *position;
-    if (!motion || !*(char **)(&motion->target) || state->delay) return;
+    if (!target_info || !*(char **)(&target_info->target) || state->delay) return;
     position = object->position;
-    FastVecSub(delta, *(char **)(&motion->target) + 0x10, position);
+    FastVecSub(delta, *(char **)(&target_info->target) + 0x10, position);
     {
         float speed = PAL_SPEED(PER_SEC(35));
         qcopy_nc(pos, position);

@@ -28,7 +28,7 @@ extern ContactEntry g_impact_queue_l11[];
 extern int g_current_game_mode_l11 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
-extern int hero_l11_set_move_state_us2(int, int);
+extern int hero_set_move_state_l11_us2(int, int);
 extern void AdjustPlayerHealth_us2(long);
 
 /* Checks whether the hero is being hit or pushed by something. If asked to apply it, it changes the hero state and knocks the hero away. (USA v2.00) */
@@ -70,18 +70,18 @@ int hero_handle_contact_hit_us2(long apply)
     case HERO_AS_RATCHET:
         contact = g_hero.damage_source_moby;
         if (contact && (contact->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || contact->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
-            hero_l11_set_move_state_us2(HERO_STATE_ELECTRIC_DEATH, 1); return 1;
+            hero_set_move_state_l11_us2(HERO_STATE_ELECTRIC_DEATH, 1); return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode) && !(entry->flags & 8)) {
             Impact *hit = moby_get_hit(g_hero.moby, 1, 0);
             if (hit) AdjustPlayerHealth_us2(FloatToInt(hit->damage));
-            if (!g_hero.health.hp) hero_l11_set_move_state_us2(HERO_STATE_HURT, 1);
+            if (!g_hero.health.hp) hero_set_move_state_l11_us2(HERO_STATE_HURT, 1);
             g_hero.invulnerable_frames = 0x4d;
             if (!g_hero.glow_quads_timer) g_hero.glow_quads_timer = 0x12;
             hero_play_sound(0x14, 0); return 0;
         }
-        if (entry->flags & 8) hero_l11_set_move_state_us2(HERO_STATE_SURFACE_HURT, 1);
-        else hero_l11_set_move_state_us2(HERO_STATE_HURT, 1);
+        if (entry->flags & 8) hero_set_move_state_l11_us2(HERO_STATE_SURFACE_HURT, 1);
+        else hero_set_move_state_l11_us2(HERO_STATE_HURT, 1);
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) qzero(&direction);
         else {
             hero_flatten_push_vector((int)&direction, special, g_hero.on_magnet_ground ? 0.0f : PER_SEC(3.3f), 0.028333336f);
@@ -89,7 +89,7 @@ int hero_handle_contact_hit_us2(long apply)
         }
         break;
     case HERO_AS_CLANK:
-        hero_l11_set_move_state_us2(HERO_STATE_CLANK_HURT, 1);
+        hero_set_move_state_l11_us2(HERO_STATE_CLANK_HURT, 1);
         hero_flatten_push_vector((int)&direction, special, PER_SEC(5), PER_SEC(3));
         break;
     }

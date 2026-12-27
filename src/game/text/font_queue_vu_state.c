@@ -13,9 +13,8 @@
 extern int g_loaded_vu1_program;
 extern unsigned short g_font_vu_state_size __attribute__((section(".data")));
 extern char g_font_vu_program[], g_camera_eye[], g_view_params[];
-extern int *g_dma_packet_cursor;
+extern union PacketCursor g_dma_packet_cursor;
 extern float g_font_vu_offset __attribute__((sda));
-extern void gfx_append_fixed_dma_block_tags(void);
 
 /* Builds the setup packet that gets the graphics chip ready to draw text. */
 void font_queue_vu_state(void) {
@@ -33,11 +32,11 @@ void font_queue_vu_state(void) {
         VU1_addDataRef(g_font_vu_program, g_font_vu_state_size);
         g_loaded_vu1_program = VU_PROGRAM_TEXT;
     }
-    *(int *)(g_dma_packet_cursor) = DMA_CNT(0);
-    *(int *)((char *)g_dma_packet_cursor + 4) = 0;
-    *(int *)((char *)g_dma_packet_cursor + 8) = 0x11000000;
-    *(int *)((char *)g_dma_packet_cursor + 0xC) = 0x01000404;
-    packet = (char *)g_dma_packet_cursor;
+    g_dma_packet_cursor.tag->tag = DMA_CNT(0);
+    g_dma_packet_cursor.tag->addr = 0;
+    g_dma_packet_cursor.tag->vif0 = VIF_FLUSH;
+    g_dma_packet_cursor.tag->vif1 = 0x01000404;
+    packet = (char *)g_dma_packet_cursor.words;
     *(int *)(packet + 0x10) = 0;
     *(int *)(packet + 0x14) = 0;
     *(int *)(packet + 0x18) = 0;
@@ -66,7 +65,7 @@ void font_queue_vu_state(void) {
     *(int *)(packet + 0xE8) = 0x15000000;
     *(int *)(packet + 0xEC) = 0;
     write_ptr = (int *)(packet + 0xF0);
-    g_dma_packet_cursor[0] |= ((char *)write_ptr - (char *)g_dma_packet_cursor >> 4) - 1;
-    g_dma_packet_cursor = write_ptr;
+    g_dma_packet_cursor.words[0] |= ((char *)write_ptr - (char *)g_dma_packet_cursor.words >> 4) - 1;
+    g_dma_packet_cursor.words = write_ptr;
     gfx_append_fixed_dma_block_tags();
 }

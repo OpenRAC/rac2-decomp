@@ -16,7 +16,7 @@ extern PointLight g_point_lights_l09[];
 /* Runs a pulsing point light: steps through color and radius keyframes, blending from one to the
    next, and places the light at its saved spot or attached moby plus an optional offset. Removes
    the moby when its lifetime timer runs out. */
-void pulsing_l09_light_update(Moby *moby)
+void pulsing_light_update_l09(Moby *moby)
 {
     PulsingLightVars *pvars;
     unsigned char *keyframe;
@@ -120,7 +120,7 @@ void pulsing_l09_light_update(Moby *moby)
                 qcopy(moby->position, &origin);
             }
             if (pvars->light_slot == -1) {
-                pvars->light_slot = part_l00_alloc_effect_slot_2(moby->position, mixed_radius, IntToFloat(pvars->strength) * 0.01f, mixed_red, mixed_green, mixed_blue);
+                pvars->light_slot = part_alloc_effect_slot_2_l00(moby->position, mixed_radius, IntToFloat(pvars->strength) * 0.01f, mixed_red, mixed_green, mixed_blue);
             } else {
                 light = &g_point_lights_l09[pvars->light_slot];
                 qcopy(light->position, moby->position);

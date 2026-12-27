@@ -14,13 +14,13 @@ typedef struct { u8 *other; float angle, height, time; } LiftState;
    is scaled for 50 Hz. Lowers and rotates the lift, waits for the linked object to leave, then resets it. */
 void grelbin_lift_update_pal(Moby *moby)
 {
-    LiftState *lift = moby->pvars;
+    LiftState *vars = moby->pvars;
     switch (moby->state) {
     case 0: {
         float angle, height;
-        lift->other = 0;
-        lift->angle = moby->rot[2];
-        lift->height = moby->position[2];
+        vars->other = 0;
+        vars->angle = moby->rot[2];
+        vars->height = moby->position[2];
         angle = FastAddRotations(moby->rot[2], PI);
         height = moby->position[2] - g_lift_travel_height;
         moby->rot[2] = angle;
@@ -29,72 +29,72 @@ void grelbin_lift_update_pal(Moby *moby)
         break;
     }
     case 1:
-        if (lift->other && lift->other[0x20] != 0xFE && lift->other[0x20] != 0xFD) {
-            lift->time = 0;
+        if (vars->other && vars->other[0x20] != 0xFE && vars->other[0x20] != 0xFD) {
+            vars->time = 0;
             moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
         if (flag_set_first_pending(moby)) PlayMobySound(0, 0, moby);
-        lift->time += 1.0f / ((g_lift_rise_frames * 5.0f + 2.0f) * 0.16666667f);
-        if (lift->time > 1.0f) {
-            lift->time = 0;
-            moby->position[2] = lift->height;
+        vars->time += 1.0f / ((g_lift_rise_frames * 5.0f + 2.0f) * 0.16666667f);
+        if (vars->time > 1.0f) {
+            vars->time = 0;
+            moby->position[2] = vars->height;
             moby->command = 1;
             moby_set_state(moby, 3, -1);
         } else {
-            float ease = (FastCos(lift->time * PI) + 1.0f) * 0.5f;
+            float ease = (FastCos(vars->time * PI) + 1.0f) * 0.5f;
             if (ease > 1.0f) ease = 1.0f;
             else if (ease < 0.0f) ease = 0.0f;
-            moby->position[2] = lift->height - ease * g_lift_travel_height;
+            moby->position[2] = vars->height - ease * g_lift_travel_height;
         }
         break;
     case 3:
-        lift->time += 1.0f / ((g_lift_lower_frames * 5.0f + 2.0f) * 0.16666667f);
-        if (lift->time > 1.0f) {
-            lift->time = 0;
-            moby->rot[2] = lift->angle;
+        vars->time += 1.0f / ((g_lift_lower_frames * 5.0f + 2.0f) * 0.16666667f);
+        if (vars->time > 1.0f) {
+            vars->time = 0;
+            moby->rot[2] = vars->angle;
             moby->command = 2;
             moby_set_state(moby, 4, -1);
         } else {
-            float ease = (FastCos(lift->time * PI) + 1.0f) * 0.5f;
-            moby->rot[2] = FastAddRotations(lift->angle, ease * PI);
+            float ease = (FastCos(vars->time * PI) + 1.0f) * 0.5f;
+            moby->rot[2] = FastAddRotations(vars->angle, ease * PI);
         }
         break;
     case 4:
-        if (!lift->other || lift->other[0x20] == 0xFE || lift->other[0x20] == 0xFD ||
-            vec_distance_xy(moby->position, lift->other + 0x10) > g_lift_trigger_distance) {
+        if (!vars->other || vars->other[0x20] == 0xFE || vars->other[0x20] == 0xFD ||
+            vec_distance_xy(moby->position, vars->other + 0x10) > g_lift_trigger_distance) {
             moby->command = 3;
-            lift->other = 0;
-            lift->time = 1.0f;
+            vars->other = 0;
+            vars->time = 1.0f;
             moby_set_state(moby, 5, -1);
         }
         break;
     case 5:
         if (flag_set_first_pending(moby)) PlayMobySound(1, 0, moby);
-        lift->time -= 1.0f / ((g_lift_lower_frames * 5.0f + 2.0f) * 0.16666667f);
-        if (lift->time <= 0.0f) {
-            lift->time = 1.0f;
-            moby->rot[2] = FastAddRotations(lift->angle, PI);
+        vars->time -= 1.0f / ((g_lift_lower_frames * 5.0f + 2.0f) * 0.16666667f);
+        if (vars->time <= 0.0f) {
+            vars->time = 1.0f;
+            moby->rot[2] = FastAddRotations(vars->angle, PI);
             moby_set_state(moby, 6, -1);
         } else {
-            float ease = (FastCos(lift->time * PI) + 1.0f) * 0.5f;
-            moby->rot[2] = FastAddRotations(lift->angle, ease * PI);
+            float ease = (FastCos(vars->time * PI) + 1.0f) * 0.5f;
+            moby->rot[2] = FastAddRotations(vars->angle, ease * PI);
         }
         break;
     case 6:
-        lift->time -= 1.0f / ((g_lift_rise_frames * 5.0f + 2.0f) * 0.16666667f);
-        if (lift->time <= 0.0f) {
-            float height = lift->height - g_lift_travel_height;
-            lift->time = 0;
+        vars->time -= 1.0f / ((g_lift_rise_frames * 5.0f + 2.0f) * 0.16666667f);
+        if (vars->time <= 0.0f) {
+            float height = vars->height - g_lift_travel_height;
+            vars->time = 0;
             moby->command = 0;
             moby->position[2] = height;
             moby_set_state(moby, 1, -1);
         } else {
-            float ease = (FastCos(lift->time * PI) + 1.0f) * 0.5f;
+            float ease = (FastCos(vars->time * PI) + 1.0f) * 0.5f;
             if (ease > 1.0f) ease = 1.0f;
             else if (ease < 0.0f) ease = 0.0f;
-            moby->position[2] = lift->height - ease * g_lift_travel_height;
+            moby->position[2] = vars->height - ease * g_lift_travel_height;
         }
         break;
     }

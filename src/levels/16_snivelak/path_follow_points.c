@@ -414,7 +414,7 @@ extern int coll_sweep_from_object(void *, void *, float, s32, float, float, s32,
    90 frames when coll_test_point reports, it runs its impact effects toward g_camera_eye_l16,
    spawns six particles and frees itself. */
 /* Moves a flying debris piece and makes it explode with particles when it hits something. */
-void debris_l16_piece_update(Moby *moby)
+void debris_piece_update_l16(Moby *moby)
 {
     float spin[12];
     float toward[4];

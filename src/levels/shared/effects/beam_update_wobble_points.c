@@ -12,16 +12,14 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/save.h"
+#include "game/particles.h"
+#include "game/weapons.h"
 #include "globals/part_tex_by_type.h"
-
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
 extern PartTexByType g_particle_texture_table_l00;
 
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
-
-extern void *projectile_spawn_targeted(int a, void *b, int c, char *d, float e, float f, float g, float h);
 
 extern int *func_L00_0032A0B8_1();
 
@@ -286,18 +284,12 @@ void beam_clear_particle_pool(char *index)
 /* Runs the two setup helpers on the object. When either reports a failure the dispatch
  * callback beam_effect_draw is registered against it instead; otherwise the object takes
  * the discard path unless its tag byte is 2. */
-extern int beam_update_particles(char *);
-
-extern int trail_update_slot(char *);
-
-extern void beam_effect_draw(char *);
 
 /* Registering the callback targets the level's own variant of the dispatcher: in four programs
  * (08, 09, ...) the call goes to a level-local function beside the shared one. */
-extern void ref_L00_002E6EF8_00(void (*)(char *), char *);
 
 /* Updates the beam effect each frame, and removes it once nothing is left to show. */
-void beam_l00_effect_update(char *moby)
+void beam_effect_update_l00(char *moby)
 {
     Moby *this_moby = moby;
     int first = beam_update_particles(moby);
@@ -307,14 +299,12 @@ void beam_l00_effect_update(char *moby)
         if (this_moby->state == 2)
             DeleteMoby(this_moby);
     } else {
-        ref_L00_002E6EF8_00(beam_effect_draw, this_moby);
+        gfx_register_overlay_draw_callback(beam_effect_draw, this_moby);
     }
 }
 /* Dispatches on a table lookup: the object's +0x68 pointer names a short that is looked up
    with key 0x5CB; on a miss the object takes the discard path, otherwise the two update
    helpers run. */
-extern void DrawEffectRecordQuads(char *);
-extern void beam_draw_rings(char *);
 
 /* Draws the beam effect, or removes it if its particle pool is gone. */
 void beam_effect_draw(char *moby)

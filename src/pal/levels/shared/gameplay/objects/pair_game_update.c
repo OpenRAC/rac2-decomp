@@ -11,6 +11,8 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/save.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 /* pair_game_update_pal: the PAL copy of pair_game_update (src/levels/shared/gameplay/objects/pair_game_update.c),
    with its rates and frame counts for 50 Hz: a 60 Hz count n becomes PAL_FRAMES(n) (the
@@ -21,7 +23,7 @@
    is stored. Retail allocates the counter as if that copy were kept and tied to it: the counter
    takes $v1 ahead of the divisor 6 and the limit. Built with -frac2-keep-user-copies, which keeps
    the copy through cse and combine (tools/compiler/transformers/keep_user_copies.py); the copy
-   then costs no instruction. sliding_l09_door_update_pal has the same counter copy. */
+   then costs no instruction. sliding_door_update_l09_pal has the same counter copy. */
 
 /* Measured camera prefix: its position precedes the three-row basis. */
 typedef struct {
@@ -38,11 +40,8 @@ extern float g_black_fade_l00;
 extern CameraBasisPrefix g_camera_eye_l00;
 extern float g_pair_game_update_pull __attribute__((sda));
 extern int g_pair_game_timer_limit __attribute__((sda));
-extern int InitializePairedObjects(void *);
 extern void UpdatePairedObjects(void *),moby_update_same_class(void *),part_spawn_camera_sparkles(void *),pair_game_spawn_background_particles(void *);
 extern void pair_game_draw_scores(void *),pair_game_destroy_objects(NODE *);
-extern void pair_game_wrap_coordinates(float *,float *),pair_game_apply_centre_pull(float,float,float,float *,float *);
-extern void part_spawn_two_colored_sparkles(unsigned char *,void *);
 extern int coll_sweep_from_object(void *,float *,float,int,float,float,int,int,int);
 /* Runs the two-ship minigame object and its shots. It starts the game, updates the scene, and moves
  * each shot until it hits the middle or times out. (PAL: 50 Hz timings) */

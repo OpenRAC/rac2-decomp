@@ -43,7 +43,7 @@ extern float g_yeedil_death_accel_range_b[] MACRO_ADDR;
 extern float g_death_height_l20 __attribute__((sda));
 
 extern void moby_queue_hit(char *object, int kind, int bits, float strength, void *position, void *vector);
-extern char *debris_l20_spawn_piece(char *, char *, char *, char *);
+extern char *debris_spawn_piece_l20(char *, char *, char *, char *);
 
 /* Runs the big enemy death. It stops its sounds, removes nearby leftovers, damages everything in its two groups and bursts out sparks and debris. */
 void yeedil_boss_explode_death(Moby *self) {
@@ -207,7 +207,7 @@ objectsDone:
             velocity.f[2] = math_random_angle();
             qzero_nc(&accel);
             accel.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[4], g_yeedil_death_accel_range_b[1]) * PER_SEC(1);
-            debris_l20_spawn_piece(self, (char *)&position, (char *)&velocity, (char *)&accel);
+            debris_spawn_piece_l20(self, (char *)&position, (char *)&velocity, (char *)&accel);
         }
     }
 }

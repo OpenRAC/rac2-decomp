@@ -19,7 +19,7 @@
 #include "structs/pad.h"
 #include "enums/item_id.h"
 
-extern CheckpointState g_level_l30_checkpoint;
+extern CheckpointState g_level_checkpoint_l30;
 
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
@@ -52,9 +52,8 @@ extern char g_str_track_id_l[];
 extern char g_str_track_id_m[];
 extern char g_str_track_id_n[];
 extern void museum_effect_object_spawn(char *),museum_effect_holder_update(char *),museum_effect_object_release(char *);
-extern s32 hero_l00_set_move_state_pal(int,int);
+extern s32 hero_set_move_state_l00_pal(int,int);
 extern void set_hero_animation_pal(int,int,float);
-extern void euler_rotation_basis(void *,void *);
 extern char *museum_tweak_menu_spawn(char *);
 extern void MuseumTweakMenuAddItem(char *,void *,void *,int,int,int);
 static __inline__ unsigned int AdvanceMuseumTimer(Moby *obj) {
@@ -91,7 +90,7 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
         int j, state;
         unsigned short id = (unsigned short)obj->uid;
         char *o;
-        if (g_level_l30_checkpoint.mobys.gone[(short)id]
+        if (g_level_checkpoint_l30.mobys.gone[(short)id]
             || (state = g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id & 1) ? (state>>4)&7 : state&7)) {
             moby_set_state(obj,8,-1);
             moby_set_flag_bit(obj,1);
@@ -135,7 +134,7 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
     }
     case 3:
         if (flag_set_first_pending(obj)) {
-            hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL,0);set_hero_animation_pal(HERO_ANIM_INFILTRATOR_START,0,17.0f);
+            hero_set_move_state_l00_pal(HERO_STATE_STAND_STILL,0);set_hero_animation_pal(HERO_ANIM_INFILTRATOR_START,0,17.0f);
             FastVecSub(vec,(char *)g_camera_l30.pos,g_hero.motion.pos);
             matrix_mul_vec3(vec,vec,g_hero.inv_rot_matrix);
             SetCamera5Pose((char *)g_camera_l30.pos,(char *)g_camera_l30.pos,3,100,0);

@@ -23,7 +23,7 @@ extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern int g_current_game_mode_l02;
-extern char g_str_l02_trigger_zone_debug[];
+extern char g_str_trigger_zone_debug_l02[];
 extern int g_level_frame_count_l02;
 extern Cuboid *g_cuboids_l02;
 extern RequestQueue g_request_queue_l02;
@@ -32,7 +32,7 @@ extern char g_str_zone_trigger_event_debug[];
 
 
 /* A trigger zone that fires when the player touches it. It checks the player is ready, shows its message or gives its item once, opens a linked object if it has one, then removes itself. */
-void trigger_l02_zone_update(Moby *moby)
+void trigger_zone_update_l02(Moby *moby)
 {
     ItemTriggerVars *trigger = moby->pvars;
     int notify, i, missing, fail;
@@ -89,7 +89,7 @@ void trigger_l02_zone_update(Moby *moby)
            on an 8-byte boundary. */
         do {
             if (missing != 0)
-                STUB_printf(g_str_l02_trigger_zone_debug, g_current_map_index, trigger->request_list);
+                STUB_printf(g_str_trigger_zone_debug_l02, g_current_map_index, trigger->request_list);
         } while (0);
         if (fail != 0) {
             trigger->tail.b.has_request = 0;

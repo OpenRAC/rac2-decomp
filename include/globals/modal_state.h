@@ -2,6 +2,8 @@
 #define GLOBALS_MODAL_STATE_H
 #include "common.h"
 
+struct MenuPage;
+
 /* The record of g_modal_state: modal dialog state blob. */
 typedef struct ModalState {
     /* 0x000 */ f32 camera_position[4];
@@ -11,7 +13,7 @@ typedef struct ModalState {
     /* 0x040 */ s32 mode;
     /* 0x044 */ s32 countdown;
     /* 0x048 */ u8 pad_048[0xC];
-    /* 0x054 */ s32 selection;
+    /* 0x054 */ struct MenuPage *selection;
     /* 0x058 */ s32 phase;
     /* 0x05C */ s32 elapsed;
     /* 0x060 */ s32 input_delay;

@@ -8,7 +8,7 @@
 
 typedef struct {
     s32 busy;
-} Vars;
+} BreakableDebrisVars2;
 
 
 extern s32 g_debris2_piece_speed_range[2] __attribute__((sda));
@@ -19,11 +19,11 @@ extern s32 g_debris2_piece_lifetime_b __attribute__((sda));
 
 
 /* Waits until it is hit, then bursts into a spray of debris, plays a sound and removes itself. */
-void breakable_l18_debris_update_2(Moby *self) {
+void breakable_debris_update_2_l18(Moby *self) {
     f32 lo[4] __attribute__((aligned(16)));
     f32 hi[4] __attribute__((aligned(16)));
     f32 ext[4] __attribute__((aligned(16)));
-    Vars *vars = self->pvars;
+    BreakableDebrisVars2 *vars = self->pvars;
 
     switch (self->state) {
     case 0:

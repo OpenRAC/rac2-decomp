@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
-
-extern int resident_subtitles_screen_update(int);
+#include "game/ui.h"
 
 /* Handles button input for a menu page: reports cancel or accept, and otherwise passes the buttons to the page handler. (USA v2.00) */
 int subtitles_page_update_us2(void) {
@@ -14,6 +13,6 @@ int subtitles_page_update_us2(void) {
     if (flags & 0x900)
         result = 1;
     else
-        resident_subtitles_screen_update(flags);
+        ui_update_subtitles_screen(flags);
     return result;
 }

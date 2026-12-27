@@ -6,13 +6,12 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "game/ui.h"
 #include "globals/particle_effect_slots_data.h"
 
 extern void text_draw_line(int, int y, u64 color, void *text, int character_limit, u64 texture, void *metrics);
 
 extern void gfx_append_draw_list_header(void);
-
-extern void menu_draw_pause_panels(s64);
 
 /* Calls the engine routine at 0x00284EA8 with no arguments. */
 void gfx_call_engine_routine(void) {
@@ -207,7 +206,7 @@ void gfx_refresh_engine_and_view(void) {
 }
 
 /* Spawns a burst of sparks around an object, with colours picked by the palette number. */
-void part_l00_spawn_spark_burst(Moby *object, void *positionOffset, void *velocityOffset,
+void part_spawn_spark_burst_l00(Moby *object, void *positionOffset, void *velocityOffset,
                      int count, int palette, float positionSpread, float velocitySpread,
                      float width, float gravity, float duration)
 {
@@ -265,26 +264,22 @@ void level_no_op(void)
 
 extern ParticleEffectSlotsData g_glow_table_l00[];
 
-extern float ref_L00_002ED808_00(float, float);
-
-extern void ref_L00_002ED808_01(void *, int, int);
-
 /* Steps the sixteen slots: eases the angle down by five degrees a tick and drops a slot
    when its countdown reaches zero. DEG(5) is 0x3DB2B8C4 as retail materialises it. */
-void part_l00_update_effect_slots(void) {
+void part_update_effect_slots_l00(void) {
     ParticleEffectSlotsData *entry = g_glow_table_l00;
     int i = 15;
 
     do {
         if ((short)entry->frames > 0) {
-            entry->angle = ref_L00_002ED808_00(entry->angle, DEG(5));
+            entry->angle = fast_subtract_rotations(entry->angle, DEG(5));
             if ((short)entry->frames >= 13)
                 entry->alpha += 5;
             else
                 entry->alpha -= 5;
             entry->frames--;
             if ((short)entry->frames <= 0)
-                ref_L00_002ED808_01(entry, 0, 0x20);
+                FastMemSet(entry, 0, 0x20);
         }
         i--;
         entry++;

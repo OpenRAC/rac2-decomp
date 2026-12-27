@@ -11,7 +11,7 @@ extern int g_notice_style MACRO_ADDR;
 extern int g_hero_style_state_gp __attribute__((sda));
 extern int g_notice_text_id MACRO_ADDR;
 extern int g_notice_text_id_store MACRO_ADDR;
-extern void resident_msg_box_init_long(int, int);
+extern void ui_show_help_long(int, int);
 
 /* Tries to take the notice slot for an owner and show a text. */
 int TryClaimNotice(int owner, int text_id, int style)
@@ -20,14 +20,14 @@ int TryClaimNotice(int owner, int text_id, int style)
 
     if (current == owner) {
         if (text_id != 0)
-            resident_msg_box_init_long(GetLocalizedString(text_id), style);
+            ui_show_help_long(GetLocalizedString(text_id), style);
         g_notice_text_id = text_id;
         g_hero_style_state_gp = 2;
         return 2;
     }
     if (current == 0) {
         if (text_id != 0)
-            resident_msg_box_init_long(GetLocalizedString(text_id), style);
+            ui_show_help_long(GetLocalizedString(text_id), style);
         g_notice_owner_store = owner;
         g_notice_style = 2;
         g_notice_text_id_store = text_id;
@@ -43,7 +43,7 @@ int ForceClaimNotice(int owner, int text_id, int style)
 
     if (result == 0) {
         if (text_id != 0) {
-            resident_msg_box_init_long(GetLocalizedString(text_id), style);
+            ui_show_help_long(GetLocalizedString(text_id), style);
             g_notice_style = style;
             result = 3;
         } else {

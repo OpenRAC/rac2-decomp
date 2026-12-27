@@ -6,9 +6,7 @@
 #include "structs/particles/spinning_fall.h"
 #include "structs/particles/spark_emitting.h"
 #include "vector_math.h"
-
-extern struct Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
-
+#include "game/particles.h"
 
 /* FastVecAdd */
 
@@ -123,7 +121,6 @@ void part_update_bouncing_split(Particle *particle)
 
 extern float g_spark_random_range __attribute__((sda));
 extern float g_spark_pull_base __attribute__((sda));
-extern void *part_spawn_ripple(void *position, int surface_z, int color, float size, float size_rate);
 
 /* Updates a falling particle that grows. After a while it gives off sparks now and then, and below its surface it
    leaves rings that drift. */

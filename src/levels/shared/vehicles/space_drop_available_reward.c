@@ -4,7 +4,6 @@
 
 extern ShipItem g_ship_items_l05[];
 extern int g_level_challenge_state_l05[];
-extern char *pickup_spawn_homing_variant(char *);
 
 /* Drops a reward, choosing a different kind if the first kind is already full, and counts it. */
 void space_drop_available_reward(char *object)

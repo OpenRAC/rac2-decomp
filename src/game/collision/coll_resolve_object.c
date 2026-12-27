@@ -23,9 +23,9 @@ int coll_resolve_object(Moby *self, MoveController *ctl)
     if (ctl->inner_flags & 1) return 0;
     position = self->position;
     hitPoint.q = *(VecQuad *)position;
-    if (path_push_point_away(id, &hitPoint, position, *(float *)ctl) != 0) {
+    if (path_push_point_away(id, &hitPoint, position, ctl->radius) != 0) {
         FastVecSub(ctl->wall_point, &hitPoint, position);
-        vec_scale_to_length(ctl->wall_point, ctl->wall_point, *(float *)ctl);
+        vec_scale_to_length(ctl->wall_point, ctl->wall_point, ctl->radius);
         ctl->result |= 0x10;
         return 1;
     }

@@ -31,7 +31,7 @@ extern CameraSystem g_camera_l07;
 extern f32 g_ship_rider_height_step __attribute__((sda));
 extern f32 g_ship_rider_turn_step __attribute__((sda));
 extern f32 g_ship_rider_bend __attribute__((sda));
-typedef struct {u8 pad[0xe0];f32 pathpos[5];u8 *objects[5];u8 pad108[0x1a0-0x108];f32 target;f32 speed;} State;
+typedef struct {u8 pad[0xe0];f32 pathpos[5];u8 *objects[5];u8 pad108[0x1a0-0x108];f32 target;f32 speed;} ShipMoveRidersState;
 /* Moves the five path riders along their path every frame and updates their sounds and effects. Also handles the player standing on one of them. */
 void ship_move_riders_along_path(Moby *moby)
 {
@@ -44,7 +44,7 @@ void ship_move_riders_along_path(Moby *moby)
  VoicePoolRow *sound;
  s32 pathid=vars->pathid;
  LevelPath *path;
- State *path_state=(State *)vars;
+ ShipMoveRidersState *path_state=(ShipMoveRidersState *)vars;
  g_turret_target_moby_l07=0;
  path=(int *)g_paths_l07[pathid];
  target=path_state->target;

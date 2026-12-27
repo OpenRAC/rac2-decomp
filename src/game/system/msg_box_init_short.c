@@ -1,9 +1,7 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "game/gameplay.h"
-
-
-extern void LayoutTextBoxLines(void *, int, int, float, float);
+#include "game/text.h"
 
 /* clamps a caller-supplied terminator value (-1 meaning unset) to 180, then runs two callees on two sub-objects of one handle, the second with a float pair */
 /* Prepares a short (about three seconds) message with its text value and position on screen. */

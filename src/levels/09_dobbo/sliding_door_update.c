@@ -14,7 +14,7 @@ extern float g_door_slide_speed __attribute__((sda));
 extern float g_door_slide_accel __attribute__((sda));
 typedef struct { float value[2]; float rate[2]; } DobboDoorMotion;
 /* Per-frame update of the sliding double door (moby class 3680): it opens, stays open for a while and closes again. */
-void sliding_l09_door_update(Moby *obj) {
+void sliding_door_update_l09(Moby *obj) {
     SlidingDoorVars *data = obj->pvars;
     int next, next4, sound, ticks;
     float speed, accel, speed4, accel4;

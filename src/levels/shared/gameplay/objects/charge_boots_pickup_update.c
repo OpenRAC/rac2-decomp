@@ -10,10 +10,9 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/ui.h"
-
-extern void glow_effect_init_vars(char *arg);
-
-extern void glow_ring_effect_update(char *arg);
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/weapons.h"
 
 extern unsigned char g_action_flag __attribute__((sda));
 
@@ -55,7 +54,6 @@ void charge_boots_pickup_update(Moby *arg)
     }
 }
 
-extern void part_draw_spinning_billboard_pair(float f, void *obj, void *p, void *q);
 typedef struct __attribute__((packed)) { unsigned char b[8]; } Blob8;
 extern Blob8 g_object_effect_blob __attribute__((nosda));
 
@@ -100,7 +98,6 @@ int sheep_is_active_list_full(void)
 
 extern void func_00310440(char *arg);
 
-extern char *blue_explosion_spawn(float scale, void *pos, int a, int b, int c, int d, int e, int f, int g, int h, int k);
 extern void *part_spawn_spinning_particle(float speed, float size, void *pos, void *velocity, unsigned int colour, unsigned int colour2, int life, int a, int b, int c, int d);
 extern CameraSystem g_camera_l00;
 

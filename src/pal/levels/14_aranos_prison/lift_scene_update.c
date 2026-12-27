@@ -32,7 +32,7 @@ typedef struct {
     int target;                 /* 0x98 */
 } PrisonLiftEntity;
 
-extern int g_lift_l14_scene_flag;
+extern int g_lift_scene_flag_l14;
 extern char g_lift_module_handler_arg[];
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
@@ -46,14 +46,13 @@ extern u8 g_lift_scene_flag;
 
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern void moby_activate_group_entities(void *);
-extern int level_l00_call_module_handler_with_arg_10(int, int);
 extern void SetHeroMode_pal(int, int, void *);
 extern void part_update_slot_triggered_record_pal(void *);
 extern int guard_is_defeated(void *);
 extern int lift_is_moving(void *);
 extern void lift_request_start(void *);
 extern void lift_set_moving_state(void *);
-extern s32 hero_l00_set_move_state_pal(int, int);
+extern s32 hero_set_move_state_l00_pal(int, int);
 extern void snd_queue_level_jingle(char *);
 
 /* Runs the prison lift scene (PAL): sets up the checkpoint by progress, moves the hero through the lift, panel and guard stages, then fades the music and plays the end scene. */
@@ -97,7 +96,7 @@ void lift_scene_update_pal(Moby *moby) {
                 moby_set_state(moby, 4, -1);
             } else if (g_moby_group_flags[state->text54 + g_current_map_index * 16] & 0x80) {
                 moby_set_state(moby, 3, -1);
-            } else if (g_lift_l14_scene_flag != 0) {
+            } else if (g_lift_scene_flag_l14 != 0) {
                 moby_set_state(moby, 1, -1);
             } else {
                 moby_set_state(moby, 2, -1);
@@ -106,7 +105,7 @@ void lift_scene_update_pal(Moby *moby) {
         break;
     case 1:
         if (IsPointInCuboid(g_hero.motion.pos, state->enter_trigger)) {
-            level_l00_call_module_handler_with_arg_10((int)g_lift_module_handler_arg, 1);
+            ui_show_help_long_l00((int)g_lift_module_handler_arg, 1);
             g_notice_style_l14 = 2;
             g_notice_owner_l14 = 8;
             if (g_pad_state.pressed & PAD_TRIANGLE)
@@ -174,7 +173,7 @@ void lift_scene_update_pal(Moby *moby) {
             DeleteMoby(lift);
             beam = &g_moby_pool_start_l14[state->beam];
             beam->flags = (beam->flags & ~0x41) | 0x1000;
-            beam->collision = *(int *)((char *)beam->pclass + 0x10);
+            beam->collision = beam->pclass->collision;
             qcopy(&pos, g_cuboids_l14[state->gate_camera].position);
             if (g_hero.vehicle_mode == HERO_AS_CLANK)
                 hero_reset_carried_objects(0);
@@ -200,7 +199,7 @@ void lift_scene_update_pal(Moby *moby) {
         if (flag_set_first_pending(moby)) {
             state->fade_timer = PAL_FRAMES(state->fade_length) * 2;
             state->wait_timer = PAL_FRAMES(state->fade_length);
-            hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
+            hero_set_move_state_l00_pal(HERO_STATE_STAND_STILL, 1);
         }
         if (fast_dec_word_timer(&state->wait_timer))
             moby_set_state(moby, state->next_state, -1);

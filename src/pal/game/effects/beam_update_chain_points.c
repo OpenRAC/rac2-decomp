@@ -12,6 +12,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "structs/moby.h"
+#include "game/particles.h"
 typedef struct {
     Vec4 start, end;
     void *target;
@@ -19,7 +20,7 @@ typedef struct {
     int unknown28, timer, light, fade;
     short segment;
 } BeamState;
-typedef struct { char pad[0x10]; Vec4 pos; } Thing;
+typedef struct { char pad[0x10]; Vec4 pos; } BeamChainPointsObject;
 typedef struct { char pad[0x10]; float height; } ThingInfo;
 
 extern int g_current_map_index;
@@ -37,7 +38,6 @@ extern float g_beam_ribbon_ints_a_l00[], g_beam_ribbon_ints_b_l00[];
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-extern unsigned int beam_get_glow_color(void);
 
 /* Moves the twenty points of the beam chain so they trail from the start toward the locked target. The chain waves about and sheds spark particles (PAL copy). */
 void beam_update_chain_points_pal(Moby *actor)
@@ -46,22 +46,22 @@ void beam_update_chain_points_pal(Moby *actor)
     BeamState *beam = actor->pvars;
     float angle;
     float len;
-    float *p;
-    int off4;
+    float *wave_offset;
+    int byte_offset;
     float dist;
     void *target;
-    float was;
+    float previous_wave;
     int spin;
-    float d1;
+    float step_length;
     float weight;
     float wave;
     int i;
     float sway;
-    Moby *other;
+    Moby *hero_target;
     float zero;
-    Vec4 *to;
+    Vec4 *last_ptr;
     TargetInfo *info;
-    float h;
+    float segments_left;
 
     if (g_current_map_index == LEVEL_OOZLA && g_current_game_mode_l00 == GAME_MODE_CUTSCENE)
         beam = g_beam_level_params_first_l00;
@@ -71,19 +71,19 @@ void beam_update_chain_points_pal(Moby *actor)
     g_beam_state_word_a_l00 = FastAddRotations(g_beam_state_word_a_l00, g_chain_wave_phase_speed);
     g_beam_state_word_b_l00 = fast_subtract_rotations(g_beam_state_word_b_l00, g_chain_swirl_phase_speed);
     g_beam_state_word_c_l00 = FastAddRotations(g_beam_state_word_c_l00, g_chain_wave2_phase_speed);
-    other = 0;
+    hero_target = 0;
     if (beam->target == 0)
-        other = g_hero.lock_moby;
-    if ((void *)other != 0) {
+        hero_target = g_hero.lock_moby;
+    if ((void *)hero_target != 0) {
         if (beam->target == 0)
-            beam->target = other;
+            beam->target = hero_target;
     }
     target = beam->target;
     if (target != 0) {
         info = 0;
         if (g_current_game_mode_l00 != GAME_MODE_CUTSCENE)
             info = moby_get_target_info(target);
-        qcopy(&goal, &((Thing *)beam->target)->pos);
+        qcopy(&goal, &((BeamChainPointsObject *)beam->target)->pos);
         if ((ThingInfo *)info != 0)
             goal.f[2] += info->aim_height;
         else
@@ -103,23 +103,23 @@ void beam_update_chain_points_pal(Moby *actor)
     i = 1;
     do {
         float fi = i;
-        off4 = i * 4;
+        byte_offset = i * 4;
         weight = IntToFloat(i) * 0.05f;
         wave = g_chain_amp_start + (g_chain_amp_end - g_chain_amp_start) * weight;
         wave = wave * FastSin(math_wrap_angle_to_pi(g_beam_state_word_a_l00 + fi * g_chain_wave_phase_step));
         wave = wave + math_random_signed_float_range(g_chain_jitter_min, g_chain_jitter_max);
-        p = (float *)(off4 + (char *)g_beam_ribbon_ints_a_l00);
-        was = *p;
-        *p = wave;
-        g_beam_ribbon_points_l00[0][i].f[2] -= was;
+        wave_offset = (float *)(byte_offset + (char *)g_beam_ribbon_ints_a_l00);
+        previous_wave = *wave_offset;
+        *wave_offset = wave;
+        g_beam_ribbon_points_l00[0][i].f[2] -= previous_wave;
         FastVecSub(&side, &g_beam_ribbon_points_l00[0][i], &g_beam_ribbon_points_l00[0][i - 1]);
         lerp_vector(&step, &side, &last, 0.85f);
         zero = 0.0f;
-        d1 = FastVecLength(&step);
-        if (d1 == zero) {
+        step_length = FastVecLength(&step);
+        if (step_length == zero) {
             qcopy(&g_beam_ribbon_points_l00[0][i], &g_beam_ribbon_points_l00[0][i - 1]);
         } else {
-            FastVecScale(&step, &step, len / d1);
+            FastVecScale(&step, &step, len / step_length);
             FastVecAdd(&g_beam_ribbon_points_l00[0][i], &g_beam_ribbon_points_l00[0][i - 1], &step);
             qcopy(&last, &step);
         }
@@ -134,15 +134,15 @@ void beam_update_chain_points_pal(Moby *actor)
                     len = dist;
                 } else if (i >= 0x10) {
                     sway = 0.5f;
-                    h = IntToFloat(0x13 - i);
-                    len = dist / h;
+                    segments_left = IntToFloat(0x13 - i);
+                    len = dist / segments_left;
                 } else {
                     sway = 0.1f;
                 }
                 /* Live across the next call: loop.c hoists this copy, which retail'beam preheader order shows. */
-                to = &last;
+                last_ptr = &last;
                 FastVecScale(&tip, &tip, len / dist);
-                lerp_vector(to, to, &tip, sway);
+                lerp_vector(last_ptr, last_ptr, &tip, sway);
             }
         }
         angle = math_wrap_angle_to_pi(g_beam_state_word_b_l00 + (float)i * g_chain_swirl_phase_step);

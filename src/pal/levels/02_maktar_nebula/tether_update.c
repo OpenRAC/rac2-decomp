@@ -33,78 +33,78 @@ extern void platform_start_fall(void *, void *);
 extern void DrawMirroredRibbons_pal(char *);
 
 /* Updates a tether actor's capture, release, turning and attached effect. */
-void tether_update_pal(Moby *moby) {
-    TetherVars *state = moby->pvars;
+void tether_update_pal(Moby *actor) {
+    TetherVars *state = actor->pvars;
     Moby *target = &g_moby_pool_start_l02[state->linked_moby];
-    float local[4] __attribute__((aligned(16)));
-    switch (moby->state) {
+    float effect_point[4] __attribute__((aligned(16)));
+    switch (actor->state) {
     case 0:
-        state->yaw_goal = moby->rot[2];
+        state->yaw_goal = actor->rot[2];
         if (state->linked_moby != -1) {
-            moby_set_state(moby, 1, -1);
+            moby_set_state(actor, 1, -1);
             if (g_moby_pool_start_l02[state->linked_moby].oclass == 0x9BC) {
                 Moby *effect = CreateMoby(MOBY_CLASS_PROGRESS_PICKUP);
                 state->effect_moby = effect;
                 if (effect) {
-                    moby_init_child_from_parent(effect, moby);
-                    *(unsigned short *)((state->effect_moby) + 0x34) |= 2;
+                    moby_init_child_from_parent(effect, actor);
+                    state->effect_moby->flags |= 2;
                 }
             }
         } else {
-            moby_set_state(moby, 4, -1);
+            moby_set_state(actor, 4, -1);
         }
         break;
     case 1:
         if ((target->flags & MOBY_IS_TARGET) && g_hero.lock_moby == target &&
-            vec_distance_xy(target->position, moby->position) < g_tether_capture_distance) {
+            vec_distance_xy(target->position, actor->position) < g_tether_capture_distance) {
             moby_set_flag_bit(target, 1);
             vec_clear_128(state->velocity);
-            moby_set_state(moby, 2, -1);
+            moby_set_state(actor, 2, -1);
             break;
         }
         break;
     case 2:
         {
             float separation;
-            float turn_step, turn_limit;
+            float turnStep, turn_limit;
             float angle = FastAddRotations(fast_arc_tan(
-                target->position[0] - moby->position[0],
-                target->position[1] - moby->position[1]), PI);
-            if (FastDiffRots(angle, moby->rot[2]) > (PI / 2))
+                target->position[0] - actor->position[0],
+                target->position[1] - actor->position[1]), PI);
+            if (FastDiffRots(angle, actor->rot[2]) > (PI / 2))
                 angle = FastAddRotations(angle, PI);
-            turn_step = g_tether_turn_step * PAL_ACCEL(DEG_PER_SEC_SQ(1));
+            turnStep = g_tether_turn_step * PAL_ACCEL(DEG_PER_SEC_SQ(1));
             turn_limit = g_tether_turn_limit * PAL_SPEED(DEG_PER_SEC(1));
-            math_approach_target_with_direction_mode(&moby->rot[2], &state->turn_speed, 0, angle, turn_step, turn_step * 3.0f, turn_limit);
-            tether_pull_entity_pal(moby);
-            separation = vec_distance_xy(moby->position, g_hero.motion.pos);
+            math_approach_target_with_direction_mode(&actor->rot[2], &state->turn_speed, 0, angle, turnStep, turnStep * 3.0f, turn_limit);
+            tether_pull_entity_pal(actor);
+            separation = vec_distance_xy(actor->position, g_hero.motion.pos);
             if (g_hero.lock_moby != target || separation > g_tether_break_separation) {
                 float distance, scaled_distance;
                 g_hero.lock_moby = 0;
-                distance = fast_vec_dist(moby->position, g_hero.motion.pos) - g_tether_distance_offset;
+                distance = fast_vec_dist(actor->position, g_hero.motion.pos) - g_tether_distance_offset;
                 if (distance < 0.0f)
                     distance = 0.0f;
                 scaled_distance = distance * PAL_SPEED(PER_SEC(1));
                 ((Moby *)target)->flags &= 0xEFFF;
                 state->radius = g_tether_speed_base * PAL_SPEED(PER_SEC(1)) + g_tether_speed_scale * scaled_distance;
-                PlayMobySound(0, 0, moby);
-                moby_set_state(moby, 3, -1);
+                PlayMobySound(0, 0, actor);
+                moby_set_state(actor, 3, -1);
             } else {
                 g_hero.locked_on = 2;
-                follow_camera_turn_to_point_at(moby->position, DEG(45), 0.0f);
+                follow_camera_turn_to_point_at(actor->position, DEG(45), 0.0f);
                 follow_camera_start_slide();
                 follow_camera_set_lateral_spring(0.03f, 0.2f);
                 if (target->flags & MOBY_IS_TARGET)
                     break;
-                moby_set_state(moby, 1, -1);
+                moby_set_state(actor, 1, -1);
             }
         }
         break;
     case 3:
-        if (flag_set_first_pending(moby)) {
+        if (flag_set_first_pending(actor)) {
             qzero_nc(state->velocity);
-            PlayMobySound(0, 0, moby);
+            PlayMobySound(0, 0, actor);
         }
-        if (tether_swing_entity_pal(moby)) {
+        if (tether_swing_entity_pal(actor)) {
             moby_set_flag_bit(target, 0);
             if (target->oclass == MOBY_CLASS_PATH_FOLLOWER_AI) {
                 path_enemy_start_fall(target, state->velocity);
@@ -112,31 +112,31 @@ void tether_update_pal(Moby *moby) {
             } else {
                 platform_start_fall(target, state->velocity);
             }
-            moby_set_state(moby, 1, -1);
+            moby_set_state(actor, 1, -1);
         }
         break;
     }
     if (math_fabs(state->turn_speed) > 0.0052359886f) {
         VoicePoolRow *slot = VOICE_ROW(state->sound);
-        if ((char *)slot->voice.moby != moby || slot->voice.state == VOICE_FREE)
-            state->sound = PlayMobySound(1, 4, moby);
-        if (moby->state != 2)
+        if ((char *)slot->voice.moby != actor || slot->voice.state == VOICE_FREE)
+            state->sound = PlayMobySound(1, 4, actor);
+        if (actor->state != 2)
             state->turn_speed = 0;
     } else {
-        int voice_index = state->sound;
-        if (voice_index != -1) {
-            VoicePoolRow *slot = VOICE_ROW(voice_index);
-            if ((char *)slot->voice.moby == moby && slot->voice.state)
-                snd_stop_voice(voice_index);
+        int index = state->sound;
+        if (index != -1) {
+            VoicePoolRow *slot = VOICE_ROW(index);
+            if ((char *)slot->voice.moby == actor && slot->voice.state)
+                snd_stop_voice(index);
         }
         state->sound = -1;
     }
     if (state->effect_moby) {
-        matrix_mul_vec3(local, effectOffset003E87D8, moby->rot_rows);
-        FastVecAdd((state->effect_moby) + 0x10, local, moby->position);
-        *(float *)((state->effect_moby) + 0xF8) = moby->rot[2];
-        *(float *)((state->effect_moby) + 0x2C) = *(float *)(*(char **)((state->effect_moby) + 0x24) + 0x24) * g_tether_strand_params[3];
+        matrix_mul_vec3(effect_point, effectOffset003E87D8, actor->rot_rows);
+        FastVecAdd(state->effect_moby->position, effect_point, actor->position);
+        state->effect_moby->rot[2] = actor->rot[2];
+        state->effect_moby->scale = *(float *)(*(char **)(((void *)state->effect_moby) + 0x24) + 0x24) * g_tether_strand_params[3];
     }
     if (flag_is_third_pending_set(target))
-        gfx_add_draw_callback_first(DrawMirroredRibbons_pal, moby);
+        gfx_add_draw_callback_first(DrawMirroredRibbons_pal, actor);
 }

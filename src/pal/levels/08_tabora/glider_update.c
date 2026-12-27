@@ -29,8 +29,8 @@ extern void value_set_entry_by_index_pal(s32, s32);
 
 /* Updates the Glider moby (class 3675): it rises into place, turns slowly, and when the hero is near it plays a sound and removes itself (PAL version). */
 void glider_update_pal(Moby *self) {
-    GliderVars *state = self->pvars;
-    u8 *box_entry;
+    GliderVars *vars = self->pvars;
+    u8 *entry;
 
     switch (self->state) {
     case 0:
@@ -44,7 +44,7 @@ void glider_update_pal(Moby *self) {
         break;
     case 1:
         self->rot[2] = FastAddRotations(self->rot[2], PAL_SPEED(DEG_PER_SEC(270)));
-        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
             if (req_push_queue(&g_request_queue_l08, 0x5B) != 0) {
                 req_launch_queued(&g_request_queue_l08);
                 self->state = 2;
@@ -63,10 +63,10 @@ void glider_update_pal(Moby *self) {
             break;
         g_glider_flag_table[10] = 0;
         self->in_view = 1;
-        box_entry = g_cuboids_l08[0];
+        entry = g_cuboids_l08[0];
         self->flags &= ~MOBY_HIDDEN;
-        box_entry += state->cuboid * 0x80;
-        hero_reset_position_and_direction_pal(box_entry + 0x30, box_entry + 0x70, 0, 1);
+        entry += vars->cuboid * 0x80;
+        hero_reset_position_and_direction_pal(entry + 0x30, entry + 0x70, 0, 1);
         help_unlock_entry(0x15);
         value_set_entry_by_index_pal(0x122B, -1);
         MemcardSave(0, -1);

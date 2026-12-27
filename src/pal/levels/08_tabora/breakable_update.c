@@ -20,11 +20,11 @@ extern int g_breakable_effect_ids[];
 
 /* A breakable object with a few hit points: flashes when hit, and when destroyed it bursts into effects (PAL version). */
 /* A breakable object with a few hit points: flashes when hit, and when destroyed it bursts into effects (PAL version). */
-void breakable_l08_update_pal(Moby *moby) {
+void breakable_update_l08_pal(Moby *moby) {
     BreakableVars *vars=moby->pvars;
     float hit;
     float offset[4] __attribute__((aligned(16)));
-    int id;
+    int effect_id;
     switch(moby->state) {
     case 0:
         vars->info.max_health=5;
@@ -51,8 +51,8 @@ void breakable_l08_update_pal(Moby *moby) {
     case 2:
         set_moby_color(moby,vars->color,vars->color_2,vars->color_3);
         if(moby_count_group_not_in_state(moby->group,-1)==1) {
-            id=*(int *)((g_current_map_index << 2)+(char *)g_breakable_effect_ids)*35-1;
-            part_spawn_bolt_pickups_pal(moby,id,id,3,-1,math_random_int_range(1,3),0.0f);
+            effect_id=*(int *)((g_current_map_index << 2)+(char *)g_breakable_effect_ids)*35-1;
+            part_spawn_bolt_pickups_pal(moby,effect_id,effect_id,3,-1,math_random_int_range(1,3),0.0f);
         }
         *(VecQuad *)offset=0;
         offset[0]=PAL_SPEED(PER_SEC(7)); offset[1]=PAL_SPEED(PER_SEC(4));

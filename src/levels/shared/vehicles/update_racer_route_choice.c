@@ -13,7 +13,7 @@ extern RaceChallengeEntry g_race_challenge_table[];
 extern int g_current_race_index MACRO_ADDR;
 extern u8 *g_moby_pool_start_l04 MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
-extern char ref_L04_00402D90_00[];     /* an absolute symbol: 4 in level 04 */
+extern char g_linked_level_number_d[];     /* an absolute symbol: 4 in level 04 */
 
 #define I(p, o) (*(int *)((p) + (o)))
 #define F(p, o) (*(float *)((p) + (o)))
@@ -110,7 +110,7 @@ void UpdateRacerRouteChoice(u8 *self)
             }
         }
     }
-    if ((int)ref_L04_00402D90_00 == 40 || g_current_map_index == LEVEL_BARLOW) {
+    if ((int)g_linked_level_number_d == 40 || g_current_map_index == LEVEL_BARLOW) {
         if (P(s, 0x110) == g_paths_l04[I(s, 0x54)] && I(s, 0x124) >= 0x1AA && I(s, 0x124) < 0x1B3
             && I(s, 0x1AC) >= 2 && IsPointInCuboid(self + 0x10, I(leader_vars, 0x1A0)) != 0) {
             START_ROUTE(0x7C, 2.0f);

@@ -89,7 +89,7 @@ typedef struct AranosMobyGetVars {
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern unsigned char g_bouncing_weapon_index;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern int g_debris_l14_model_ptr __attribute__((sda));
+extern int g_debris_model_ptr_l14 __attribute__((sda));
 extern int g_ripple_surfaces_l14 __attribute__((sda)), g_ripple_surface_count_l14 __attribute__((sda));
 extern CollisionHit g_collision_hit_l14;
 extern WeaponRow g_weapon_table_l14[];
@@ -102,9 +102,8 @@ extern void gfx_draw_glow_ribbon(char *a0, char *a1, int a2, int a3, int t0, int
 
 extern char g_rope_strand_points_l14[];
 
-extern MobList g_l14_mob_list;
+extern MobList g_mob_list_l14;
 extern int g_current_map_index __attribute__((sda));
-extern void moby_copy_group_word_to_members(void);
 
 /* Walks the level's list of mobs like level_update_moby_list_effects; when the game state is 0xE and the
    list's word at +0x30 is zero it then runs two more calls, the second with the list's word at +0x194. */
@@ -112,8 +111,8 @@ void level_process_mob_list(void) {
     int i;
 
     anim_start_startup_animations();
-    for (i = 0; i < g_l14_mob_list.count; i++) {
-        Moby *mob = g_l14_mob_list.mobs[i];
+    for (i = 0; i < g_mob_list_l14.count; i++) {
+        Moby *mob = g_mob_list_l14.mobs[i];
 
         if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */)
             mob->flags |= 0x800;
@@ -122,9 +121,9 @@ void level_process_mob_list(void) {
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && mob->pvars != 0)
             math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
-    if (g_current_map_index == LEVEL_ARANOS_PRISON && g_l14_mob_list.mode == 0) {
+    if (g_current_map_index == LEVEL_ARANOS_PRISON && g_mob_list_l14.mode == 0) {
         moby_copy_group_word_to_members();
-        EmitScaledObjectParticles(*(int *)((char *)&g_l14_mob_list + 0x194));
+        EmitScaledObjectParticles(*(int *)((char *)&g_mob_list_l14 + 0x194));
     }
 }
 
@@ -169,7 +168,7 @@ void moby_add_scaled_vec_to_offset(char *moby, float scale) {
 }
 
 /* Moves a falling object one step, checks what it hits, and bounces or lands on the hit. On a floor hit it puffs out a burst of small particles. */
-void debris_l14_update(Moby *moby) {
+void debris_update_l14(Moby *moby) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -245,7 +244,7 @@ void debris_l14_update(Moby *moby) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     reread = &g_collision_hit_l14;
                     model = reread->moby;
-                    if (((int)model->update) != g_debris_l14_model_ptr || model->oclass == 0x336) {
+                    if (((int)model->update) != g_debris_model_ptr_l14 || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, reread->point.i);
                         reflect_vector(&frame.velocity, vars, reread->normal.i);
@@ -274,7 +273,7 @@ void debris_l14_update(Moby *moby) {
 }
 
 /* Moves a flying object one step and checks what it hits. After enough steps a hit uses a different response. */
-void projectile_l14_update(Moby *moby) {
+void projectile_update_l14(Moby *moby) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
@@ -316,7 +315,7 @@ void projectile_l14_update(Moby *moby) {
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 reread = &g_collision_hit_l14;
                 model = reread->moby;
-                if (((int)model->update) != g_debris_l14_model_ptr || model->oclass == 0x336) {
+                if (((int)model->update) != g_debris_model_ptr_l14 || model->oclass == 0x336) {
                     moby->command = 1;
                     {
                         Vec4 *source = reread->point.i;
@@ -347,7 +346,7 @@ void projectile_l14_update(Moby *moby) {
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(moby, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(moby, &frame.velocity, &frame.normal);
     }
 }
 
@@ -480,12 +479,10 @@ void moby_wake_children(Moby *moby) {
     }
 }
 
-extern int moby_is_hit_by_player_or_aim(char *);
-
 /* A lift that travels between its start height (0x68) and its target (0x64): state 0 sets it
    up, state 1 waits for the hero (or a trigger) and starts it with its travel sound, states 2
    and 3 ease it up and down and stop the sound on arrival. Riders follow its movement. */
-void lift_l14_update(Moby *moby)
+void lift_update_l14(Moby *moby)
 {
     Vec4 pos, rot, delta;
     AranosPrisonLiftVars *state = moby->pvars;
@@ -662,7 +659,7 @@ void moby_init_with_callback(Moby *moby) {
 }
 
 /* Stores a value into the object state block. */
-void moby_l14_set_state_value(Moby *moby, int value) {
+void moby_set_state_value_l14(Moby *moby, int value) {
     *(int *)((int)moby->pvars + 0x7C) = value;
 }
 
@@ -953,10 +950,8 @@ void moby_set_child_fade_colors(Moby *moby) {
     }
 }
 
-extern void moby_draw_fading_quads(char *);
-
 /* Scrolls two texture offsets that wrap at 8.0, and runs a draw call each frame while the effect is on. */
-void scrolling_l14_texture_update(Moby *moby) {
+void scrolling_texture_update_l14(Moby *moby) {
     Moby *self = moby;
     ScrollingTextureVars *vars = moby->pvars;
 

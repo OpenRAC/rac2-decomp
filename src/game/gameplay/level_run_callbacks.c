@@ -1,35 +1,34 @@
 #include "common.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
+#include "game/save.h"
+#include "game/ui.h"
 #include "globals/map_overlay_state.h"
 #include "globals/ref_l000030cfe001.h"
 extern int g_skip_frame_updates[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern char *g_ui[] __attribute__((sda));
-extern int update_ship_weapon_menu(void);
-extern unsigned int menu_get_saved_state(void);
-extern void level_run_update(void);
 
 typedef int (*Fn)(void);
 
 /* The part of UiState (structs/ui.h) from 0x38000 on: the compiler reaches the hooks from there. */
-typedef struct { void *update; int pad; } Slot;
+typedef struct { void *update; int pad; } LevelCallbacksSlot;
 typedef struct {
     char pad0[0x7350];
     void *update;
     char pad1[0x7368 - 0x7354];
     void *update_hook;
     char pad2[0x7370 - 0x736C];
-    Slot hooks[4];
-    Slot late_hooks[2];
-} Sub;
+    LevelCallbacksSlot hooks[4];
+    LevelCallbacksSlot late_hooks[2];
+} LevelCallbacksPart;
 
 /* Runs the per-frame level callbacks and draws or updates the level, unless a callback asks to stop. */
 void level_run_callbacks(void)
 {
     int i;
     int result;
-    Sub *sub;
+    LevelCallbacksPart *sub;
     Fn fn;
     char *g;
 
@@ -38,21 +37,21 @@ void level_run_callbacks(void)
 
     if (g_ui[0] != 0) {
         update_ship_weapon_menu();
-        fn = (Fn)((Sub *)(g_ui[0] + 0x38000))->update_hook;
+        fn = (Fn)((LevelCallbacksPart *)(g_ui[0] + 0x38000))->update_hook;
         if (fn != 0) {
             if (fn() != 0)
                 return;
         }
         result = 0;
         for (i = 0; i < 4; i++) {
-            sub = (Sub *)(g_ui[0] + 0x38000);
+            sub = (LevelCallbacksPart *)(g_ui[0] + 0x38000);
             if (sub->hooks[i].update != 0)
                 result |= ((Fn *)(g_ui[0] + 0x3F370))[i * 2]();
         }
         if (result != 0)
             return;
         for (i = 0; i < 2; i++) {
-            sub = (Sub *)(g_ui[0] + 0x38000);
+            sub = (LevelCallbacksPart *)(g_ui[0] + 0x38000);
             if (sub->late_hooks[i].update != 0)
                 result |= ((Fn *)(g_ui[0] + 0x3F390))[i * 2]();
         }
@@ -67,7 +66,7 @@ void level_run_callbacks(void)
     }
     g = g_ui[0];
     if (g != 0) {
-        Sub *b = g + 0x38000;
+        LevelCallbacksPart *b = g + 0x38000;
         g = (char *)b->update;
         ((Fn)g)();
         level_run_update();
@@ -76,10 +75,7 @@ void level_run_callbacks(void)
 
 /* level_run_callbacks_and_draw: the same level-object callback tables as level_run_callbacks, but at
    different offsets, plus a camera projection scale written around a call. */
-extern int ref_L00_0030CFE0_00[] __attribute__((sda));
-extern void hud_update_letterbox_bars(void);
-extern void resident_circle_menu_draw(void);
-extern void resident_hud_update_subobject_alt(void);
+extern int g_cinematic_phase_flag_any[] __attribute__((sda));
 
 typedef unsigned int (*Cb)(void);
 
@@ -98,7 +94,7 @@ typedef struct {
 typedef struct { int pad; void *fn; } FnBf;
 
 /* The camera object: its projection scale is at +0xB0. */
-extern RefL000030cfe001 ref_L00_0030CFE0_01;
+extern RefL000030cfe001 g_view_params;
 
 /* Like the previous routine, but also draws the level with a temporary camera scale. */
 void level_run_callbacks_and_draw(void)
@@ -110,13 +106,13 @@ void level_run_callbacks_and_draw(void)
     char *g;
     float saved;
 
-    if (ref_L00_0030CFE0_00[0] != 0)
+    if (g_cinematic_phase_flag_any[0] != 0)
         return;
 
     if (g_ui[0] != 0) {
         hud_update_letterbox_bars();
         result = 0;
-        resident_circle_menu_draw();
+        ui_draw_circle_menu();
 
         fn = (Cb)((SubBf *)(g_ui[0] + 0x38000))->draw_hook;
         if (fn != 0)
@@ -149,16 +145,16 @@ void level_run_callbacks_and_draw(void)
         SubBf *b = g + 0x38000;
         g = (char *)b->draw;
         ((Cb)g)();
-        saved = ref_L00_0030CFE0_01.scale;
-        ref_L00_0030CFE0_01.scale = 0.62f;
+        saved = g_view_params.scale;
+        g_view_params.scale = 0.62f;
         UpdateViewContext();
-        resident_hud_update_subobject_alt();
-        ref_L00_0030CFE0_01.scale = saved;
+        ui_draw_help_box();
+        g_view_params.scale = saved;
         UpdateViewContext();
     }
 }
 
-typedef struct Entry {
+typedef struct MenuEntryStatesEntry {
     short id;
     short a;
     int ka;
@@ -171,18 +167,17 @@ typedef struct Entry {
     int arg;
     short state;
     short result;
-} Entry;
+} MenuEntryStatesEntry;
 extern MapOverlayState g_map_overlay_state;
-extern Entry *g_level_mission_lists[];
-typedef struct { int unused; int count; Entry *list; } State;
-extern State g_menu_entry_list_state[] __attribute__((sda));
+extern MenuEntryStatesEntry *g_level_mission_lists[];
+typedef struct { int unused; int count; MenuEntryStatesEntry *list; } LevelCallbacksState;
+extern LevelCallbacksState g_menu_entry_list_state[] __attribute__((sda));
 extern unsigned char g_map_unlocked_flags[] MACRO_ADDR;
-extern int progress_condition_met(int, int);
 
 /* Updates the state of each entry in the current list, runs their checks, and returns 1 when none are still pending. */
 int menu_update_entry_states(void)
 {
-    Entry *e;
+    MenuEntryStatesEntry *e;
 
     g_menu_entry_list_state[0].list = g_level_mission_lists[g_map_overlay_state.level];
     if (g_menu_entry_list_state[0].list == 0)

@@ -12,6 +12,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/hero.h"
+#include "game/animation.h"
 
 typedef union {
     unsigned char b[0x2540];
@@ -35,7 +36,6 @@ extern VecQuad g_spherical_world_center_l00[] __attribute__((sda));
 extern char g_hero_placement[];
 extern HeroEase g_hero_joint_eases[];
 
-extern void anim_start_object_at_frame(int, int);
 extern void hero_update_collection_progress_pal(void);
 
 void InitializeHero_pal(void)
@@ -66,7 +66,7 @@ void InitializeHero_pal(void)
             g_hero.own_moby = ((Moby *)g_hero.moby);
             g_hero.motion.rot[2] = ((Moby *)g_hero.moby)->rot[2];
             qcopy(g_hero.motion.pos, &((Moby *)g_hero.moby)->position);
-            hero_l00_update_ground_contact();
+            hero_update_ground_contact_l00();
             update_hero_moby();
             anim_start_object_at_frame(0, 0);
             qcopy(&((Placement *)g_hero_placement)->pos, g_hero.motion.pos);
@@ -75,7 +75,7 @@ void InitializeHero_pal(void)
         }
     }
     if (g_current_map_index_word[0] == LEVEL_OOZLA || g_current_map_index_word[0] == LEVEL_TABORA)
-        (*(unsigned char *)((char *)((Moby *)g_hero.moby) + 0x7E)) |= 1;
+        (((Moby *)g_hero.moby)->unk_7E) |= 1;
     ((Moby *)g_hero.moby)->lod_dist = 0xFF;
     if (g_menu_choice_table[0] == 0)
         g_menu_choice_table[0] = 30;

@@ -1,4 +1,4 @@
-/* from src/levels/shared/gameplay/level/level_do_nothing_stub.c: C that compiles but does not link at its places yet */
+/* from src/levels/shared/gameplay/level/level_tables_and_ui_calls.c: C that compiles but does not link at its places yet */
 /* Write state value 3 when bit 0x40 is clear in the absolute flag word; preserve the existing value otherwise. */
 void func_L00_00309B58(void)
 {

@@ -41,17 +41,17 @@ extern CameraSystem g_camera_l00;
    last frame raises the step's height. Then the step's component along the axis at
    g_camera_follow_state_l00 + 0x30 goes to the view's vector at +0x10, and in hero states 11 and 12
    the off-axis part is cancelled again with the vector at +0x80 scaled by +0xA4. */
-void TranslateObjectAndView_pal(MoveObject *object, VecQuad *input)
+void TranslateObjectAndView_pal(MoveObject *camera, VecQuad *movement)
 {
     VecQuad delta, projected, correction, remainder;
     VecQuad *step = &delta;
-    CameraMoveState *cam = (CameraMoveState *)g_camera_l00.follow.pos;
-    MoveState *state = object->state;
-    MoveView *view = &state->view;
+    CameraMoveState *camera_state = (CameraMoveState *)g_camera_l00.follow.pos;
+    MoveState *vars = camera->state;
+    MoveView *view = &vars->view;
     Moby *ground;
     float height, along;
 
-    delta = *input;
+    delta = *movement;
     ground = g_hero.ground_moby;
     if (ground != 0) {
         if (g_spherical_world_l00[0] == 0) {
@@ -72,29 +72,29 @@ void TranslateObjectAndView_pal(MoveObject *object, VecQuad *input)
     } else
         view->ground = 0;
 
-    FastVecAdd(&object->position, step, &object->position);
+    FastVecAdd(&camera->position, step, &camera->position);
     FastVecAdd(&view->v60, step, &view->v60);
     FastVecAdd(&view->v00, step, &view->v00);
     FastVecAdd(&view->v90, step, &view->v90);
     FastVecAdd(&view->v30, step, &view->v30);
-    FastVecAdd(&state->v00, step, &state->v00);
-    along = FastVecDot(step, &cam->axis);
-    FastVecScale(&projected, &cam->axis, along);
+    FastVecAdd(&vars->v00, step, &vars->v00);
+    along = FastVecDot(step, &camera_state->axis);
+    FastVecScale(&projected, &camera_state->axis, along);
     FastVecAdd(&view->v10, &view->v10, &projected);
     if (g_hero.magnet_mode == 0 &&
         !(g_hero.ground_moby != 0 && (((Moby *)g_hero.ground_moby))->oclass == 0x22D &&
           g_camera_l00.water_frames < 26))
-        object->state->f1E0 = ((float *)step)[3];
+        camera->state->f1E0 = ((float *)step)[3];
     if ((unsigned int)(g_hero.state.current - 11) < 2) {
-        MoveState *next = object->state;
+        MoveState *next = camera->state;
 
         next->h10 = 0;
-        FastVecScale(&correction, &cam->unk_080, cam->unk_0A4);
-        along = FastVecDot(&cam->axis, step);
-        FastVecScale(&remainder, &cam->axis, along);
+        FastVecScale(&correction, &camera_state->unk_080, camera_state->unk_0A4);
+        along = FastVecDot(&camera_state->axis, step);
+        FastVecScale(&remainder, &camera_state->axis, along);
         FastVecSub(&remainder, step, &remainder);
         FastVecSub(&correction, &correction, &remainder);
-        FastVecAdd(&object->position, &correction, &object->position);
+        FastVecAdd(&camera->position, &correction, &camera->position);
         FastVecAdd(&view->v60, &correction, &view->v60);
         FastVecAdd(&view->v00, &correction, &view->v00);
         FastVecAdd(&view->v90, &correction, &view->v90);

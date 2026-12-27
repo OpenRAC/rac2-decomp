@@ -8,7 +8,7 @@ struct Moby;
 
 /*
  * Class 1498.
- * Its update: homing_l00_shot_update.
+ * Its update: homing_shot_update_l00.
  */
 typedef struct HomingShot2Vars {
     /* 0x00 */ f32 direction_x;

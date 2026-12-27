@@ -16,6 +16,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "game/weapons.h"
 #include "globals/camera_move_state.h"
 
 extern void func_L00_0041AEF8_1(void *dst);
@@ -61,13 +62,13 @@ extern int g_spherical_world_l00[] __attribute__((sda));
 
 extern CameraSystem g_camera_l00;
 
-typedef struct { int q[4]; } BLOCK;
+typedef struct { int q[4]; } GfxSpritePacketBlock;
 
 typedef struct {
-    BLOCK b0;
-    BLOCK b1;
-    BLOCK b2;
-    BLOCK b3;
+    GfxSpritePacketBlock b0;
+    GfxSpritePacketBlock b1;
+    GfxSpritePacketBlock b2;
+    GfxSpritePacketBlock b3;
     int   k0, k1, k2, k3;
     int   z80, z84, z88;
     float f92, f96;
@@ -82,7 +83,7 @@ typedef struct {
     float m20, m21, m22, m23;
     float v192, v196, v200, v204;
     float v208, f212, f216, v220;
-} LOC;
+} LavaGunGlowLocals;
 
 /* shared native body of family 5a97ab89858c */
 /* Fills a sprite packet with default corner positions, colors and draw settings. */
@@ -139,7 +140,7 @@ void gfx_init_sprite_packet_large(WorldQuad *packet)
    to draw. */
 void lava_gun_draw_glow_sprite(void *unused, float *position, int color, float scale)
 {
-    LOC packet;
+    LavaGunGlowLocals packet;
     float to_camera[3];
     float flat_distance;
 
@@ -183,7 +184,7 @@ void lava_gun_draw_glow_sprite(void *unused, float *position, int color, float s
    the given color and with its corners scaled by `scale`. */
 void gfx_draw_directional_glow_sprite(void *unused, float *position, float *direction, int color, float scale)
 {
-    LOC packet;
+    LavaGunGlowLocals packet;
     float x;
 
     func_L00_0041AEF8_1(&packet);
@@ -223,8 +224,6 @@ void gfx_draw_directional_glow_sprite(void *unused, float *position, float *dire
 extern unsigned char *level_get_slot_body(int id, int index);
 
 extern int *level_get_slot_header(int id, int index);
-
-extern void rocket_draw_ribbon_strip(void *self, int flags, int mode);
 
 /* Draws the guided rocket's trail ribbon in colors that depend on whether the weapon is upgraded
    (probably what the flag at +4 of its record means); when it is, also draws a flickering

@@ -1,30 +1,14 @@
 #include "common.h"
+#include "structs/movie.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
+#include "game/movie.h"
 
 /* mpeg_vibuf_align_pending_bytes : rounds a field to a multiple of 2048 under a semaphore */
 
-
 /* mpeg_vibuf_get_queued_bytes : waits, then combines two fields shifted by 11 */
 
-
-typedef struct ViBuf {
-    int base;               /* 0x0 */
-    unsigned char *tags;    /* 0x4 */
-    int count;              /* 0x8 */
-    int fC;                 /* 0xC */
-    int f10;                /* 0x10 */
-    int f14;                /* 0x14 */
-    int f18;
-    char pad1C[0x24];
-    int sema;               /* 0x40 */
-    int f44;                /* 0x44 */
-} ViBuf;
-
 extern char g_str_mpeg_buf_add_dma[];
-extern void mpeg_start_dma4(unsigned int);
-extern int mpeg_vibuf_addr_to_slot(ViBuf *, unsigned int);
-extern void scTag2(unsigned long *, unsigned long, unsigned long, unsigned long);
 
 /* Adds a number of bytes to the amount of data waiting in the video buffer. */
 void mpeg_vibuf_add_pending_bytes(u8 *buf, s32 byteCount) {
@@ -45,24 +29,24 @@ int viBufAddDMA(ViBuf *vb) {
     int writeSlot;
 
     WaitSema(vb->sema);
-    if (vb->f44 == 0) {
+    if (vb->is_active == 0) {
         mpeg_set_debug_value(g_str_mpeg_buf_add_dma);
         return 0;
     }
     mpeg_start_dma4(5);
     chcr = D4_CHCR;
     readSlot = mpeg_vibuf_addr_to_slot(vb, D4_MADR);
-    usedSlots = (readSlot + vb->count - vb->fC) % vb->count;
-    vb->fC = (vb->fC + usedSlots) % vb->count;
-    vb->f10 -= usedSlots;
-    writeSlot = (vb->fC + vb->f10) % vb->count;
+    usedSlots = (readSlot + vb->slot_count - vb->first_slot) % vb->slot_count;
+    vb->first_slot = (vb->first_slot + usedSlots) % vb->slot_count;
+    vb->used_slots -= usedSlots;
+    writeSlot = (vb->first_slot + vb->used_slots) % vb->slot_count;
 
-    newCount = vb->f14 / 0x800;
-    vb->f14 -= newCount << 11;
+    newCount = vb->new_bytes / 0x800;
+    vb->new_bytes -= newCount << 11;
     if (newCount > 0) {
-        int last = vb->count - 1;
-        int prev = (vb->fC + vb->f10 + last) % vb->count;
-        scTag2((unsigned long *)(vb->tags + prev * 16), vb->base + (prev << 11), 3, 0x80);
+        int last = vb->slot_count - 1;
+        int prev = (vb->first_slot + vb->used_slots + last) % vb->slot_count;
+        scTag2((unsigned long *)(vb->tags + prev * 16), (int)vb->data + (prev << 11), 3, 0x80);
         linkPrev = 1;
     }
     idx = writeSlot;
@@ -71,11 +55,11 @@ int viBufAddDMA(ViBuf *vb) {
         if (i != newCount - 1) {
             tagBits = 3;
         }
-        scTag2((unsigned long *)(vb->tags + idx * 16), vb->base + (idx << 11), tagBits, 0x80);
-        idx = (idx + 1) % vb->count;
+        scTag2((unsigned long *)(vb->tags + idx * 16), (int)vb->data + (idx << 11), tagBits, 0x80);
+        idx = (idx + 1) % vb->slot_count;
     }
-    vb->f10 += newCount;
-    if (vb->f10 != 0) {
+    vb->used_slots += newCount;
+    if (vb->used_slots != 0) {
         if (linkPrev) {
             chcr = (chcr & 0x0FFFFFFF) | 0x30000000;
         }

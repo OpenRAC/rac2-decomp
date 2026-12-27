@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/impact.h"
 #include "units.h"
 #include "structs/vector.h"
@@ -11,10 +12,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/render.h"
-
-extern void global_object_start(void *, int value);
-extern Impact *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
-extern void tracked_moby_set_state(int use_first_state, int slot_value);
+#include "game/moby.h"
 
 typedef struct {
     u8 pad00[0x34];
@@ -26,7 +24,7 @@ typedef struct {
     s32 timer;
     f32 radius;
     f32 age;
-} Vars;
+} ExpandingRingBlastVars;
 
 extern u8 *g_hud_timer_a_state_l12;
 extern u8 *g_second_tracked_object MACRO_ADDR;
@@ -45,7 +43,6 @@ extern s32 g_ring_blast_spark_count __attribute__((sda));
 extern s32 g_ring_blast_spark_enabled __attribute__((sda));
 extern void DrawAnimatedRings(void *);
 extern s32 tracked_object_is_open(void);
-extern void make_hit_descriptor(void *, void *, s32, void *, f32);
 
 extern s32 second_tracked_object_is_open(void);
 /* The EE keeps integer and FP argument banks independent in this interleaving. */
@@ -55,9 +52,9 @@ extern void *part_spawn_hero_relative(void *, void *, s32, f32, u8, u8, s32);
 void expanding_ring_blast_update(Moby *self)
 {
     Vec4A vec;
-    u8 damage[0x30] __attribute__((aligned(16)));
+    HitInfo damage __attribute__((aligned(16)));
     Vec4A next;
-    Vars *vars = self->pvars;
+    ExpandingRingBlastVars *vars = self->pvars;
 
     switch (self->state) {
     case 0:
@@ -153,7 +150,7 @@ void expanding_ring_blast_update(Moby *self)
         step = g_ring_blast_expand_speed * PER_SEC(1);
         vars->radius += step;
         vars->age += step;
-        make_hit_descriptor(damage, self, 0x10001, &g_zero_vector_l12, (f32)vars->damage);
+        make_hit_descriptor(&damage, self, 0x10001, &g_zero_vector_l12, (f32)vars->damage);
         angle = 0;
         vec.x = FastCos(angle) * vars->radius;
         vec.y = FastSin(angle) * vars->radius;
@@ -165,7 +162,7 @@ void expanding_ring_blast_update(Moby *self)
             next.y = FastSin(angle) * vars->radius;
             next.z = 0;
             FastVecAdd(&next, &next, self->position);
-            CollLine(&next, &vec, 9, self, damage);
+            CollLine(&next, &vec, 9, self, &damage);
             angle = FastAddRotations(angle, DEG(30));
             qcopy(&vec, &next);
         }

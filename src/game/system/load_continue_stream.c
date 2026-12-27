@@ -19,8 +19,6 @@ typedef struct {
 extern DiscTable g_disc_table;
 extern u8 *g_sound_bank_buffer MACRO_ADDR;
 
-extern int load_start_disc_read_with_callback(void *, int, int, void (*)(int *, int), StreamLoad *);
-
 /* Continues a streamed disc load. With go set to 0 it marks the load as finished; otherwise it sends the first chunk to the sound processor and starts reading the file. */
 void load_continue_stream(StreamLoad *load, s32 go) {
     SifDma dma;

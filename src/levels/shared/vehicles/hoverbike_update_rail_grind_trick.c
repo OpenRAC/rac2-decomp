@@ -8,6 +8,8 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "structs/pad.h"
+#include "game/hero.h"
+#include "game/particles.h"
 #include "globals/race_challenge_entry.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
@@ -21,8 +23,6 @@ extern void level_clear_leftover_flag(void *);
 /* The EE passes the float arguments in their own registers; listing the 0x22 ahead of the 0.0f
    keeps both banks in order and gives retail's argument setup. */
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
-extern float pad_read_float_history(int);
-extern unsigned char *homing_rocket_spawn(unsigned char *, float *, unsigned char *, float, float, float, float, float);
 
 /* The rail-grind trick on Barlow's hoverbike tracks: arms after a jump onto a rail, reads the
    stick for the trick direction, spins and leans the bike, and draws the trick ring whose
@@ -44,7 +44,7 @@ void hoverbike_update_rail_grind_trick(Moby *self, HoverbikeRacerVars *s)
         limit = 600;
     }
     if (s->is_drifting != 0 && limit < s->drift_frames) {
-        height = s->race_distance - *(float *)(*(u8 **)(s->leader + 0x68) + 0x11C);
+        height = s->race_distance - *(float *)(s->leader->pvars + 0x11C);
         if (1.0f < height && height < 15.0f) {
             if (s->has_crashed == 0 && math_fabs(s->steer) < (PI / 2) && s->is_airborne == 0
                 && s->unk_4D8 == 0) {
@@ -161,9 +161,9 @@ void hoverbike_update_rail_grind_trick(Moby *self, HoverbikeRacerVars *s)
     }
     ApproachValue(s->route_point, 0.0f, PER_SEC_SQ(30));
     if (s->route_point[0] != 0.0f) {
-        ApproachValue((float *)&s->route_point[1], s->route_point[0], PER_SEC_SQ(114));
+        ApproachValue(&s->route_point[1], s->route_point[0], PER_SEC_SQ(114));
     } else {
-        ApproachValue((float *)&s->route_point[1], s->route_point[0], PER_SEC_SQ(30));
+        ApproachValue(&s->route_point[1], s->route_point[0], PER_SEC_SQ(30));
     }
     if (s->combo >= 41) {
         float yaw, pitch;

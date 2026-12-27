@@ -2,6 +2,8 @@
 #define GLOBALS_POOL_EFFECT_SLOTS_H
 #include "common.h"
 
+struct Moby;
+
 /* One entry of g_pool_effect_slots: three effect slots. */
 typedef struct PoolEffectSlots {
     /* 0x000 */ f32 offset[4];
@@ -16,7 +18,7 @@ typedef struct PoolEffectSlots {
     /* 0x07C */ f32 amplitude2[3];
     /* 0x088 */ s32 fade;
     /* 0x08C */ void *owner;
-    /* 0x090 */ char *object;
+    /* 0x090 */ struct Moby *object;
     /* 0x094 */ s32 timer;
     /* 0x098 */ s32 duration;
     /* 0x09C */ s32 expired;

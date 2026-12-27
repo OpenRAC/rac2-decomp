@@ -1,19 +1,19 @@
 /* Level 03: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-u8 g_hero_l03_particle_params_a[16] DATA_SECTION(D_L03_001A7CA0) = {
+u8 g_hero_particle_params_a_l03[16] DATA_SECTION(D_L03_001A7CA0) = {
 #include "data_inc/D_L03_001A7CA0.inc"
 };
 
-u8 g_hero_l03_particle_params_b[16] DATA_SECTION(D_L03_001A7CB0) = {
+u8 g_hero_particle_params_b_l03[16] DATA_SECTION(D_L03_001A7CB0) = {
 #include "data_inc/D_L03_001A7CB0.inc"
 };
 
-f32 g_hero_l03_state_param_a DATA_SECTION(D_L03_001A7CD8) = {
+f32 g_hero_state_param_a_l03 DATA_SECTION(D_L03_001A7CD8) = {
 #include "data_inc/D_L03_001A7CD8.inc"
 };
 
-f32 g_hero_l03_state_param_b DATA_SECTION(D_L03_001A7CDC) = {
+f32 g_hero_state_param_b_l03 DATA_SECTION(D_L03_001A7CDC) = {
 #include "data_inc/D_L03_001A7CDC.inc"
 };
 
@@ -21,11 +21,11 @@ f32 g_hero_camera_speed_params[2] DATA_SECTION(D_L03_001A7DC0) = {
 #include "data_inc/D_L03_001A7DC0.inc"
 };
 
-u8 g_hero_l03_animation_index_table[8] DATA_SECTION(D_L03_001A7DE0) = {
+u8 g_hero_animation_index_table_l03[8] DATA_SECTION(D_L03_001A7DE0) = {
 #include "data_inc/D_L03_001A7DE0.inc"
 };
 
-u8 g_hero_l03_state_data_table[8] DATA_SECTION(D_L03_001A7E00) = {
+u8 g_hero_state_data_table_l03[8] DATA_SECTION(D_L03_001A7E00) = {
 #include "data_inc/D_L03_001A7E00.inc"
 };
 
@@ -131,61 +131,61 @@ f32 g_tether_slack_limit DATA_SECTION(D_L03_001AF208) = {
 #include "data_inc/D_L03_001AF208.inc"
 };
 
-f32 g_tether_l03_angle_limit DATA_SECTION(D_L03_001AF20C) = {
+f32 g_tether_angle_limit_l03 DATA_SECTION(D_L03_001AF20C) = {
 #include "data_inc/D_L03_001AF20C.inc"
 };
 
-f32 g_tether_l03_wave_spacing DATA_SECTION(D_L03_001AF210) = {
+f32 g_tether_wave_spacing_l03 DATA_SECTION(D_L03_001AF210) = {
 #include "data_inc/D_L03_001AF210.inc"
 };
 
-f32 g_tether_l03_wave_amp_start DATA_SECTION(D_L03_001AF214) = {
+f32 g_tether_wave_amp_start_l03 DATA_SECTION(D_L03_001AF214) = {
 #include "data_inc/D_L03_001AF214.inc"
 };
 
-f32 g_tether_l03_wave_amp_end DATA_SECTION(D_L03_001AF218) = {
+f32 g_tether_wave_amp_end_l03 DATA_SECTION(D_L03_001AF218) = {
 #include "data_inc/D_L03_001AF218.inc"
 };
 
-f32 g_tether_l03_wave_speed DATA_SECTION(D_L03_001AF220) = {
+f32 g_tether_wave_speed_l03 DATA_SECTION(D_L03_001AF220) = {
 #include "data_inc/D_L03_001AF220.inc"
 };
 
-f32 g_tether_l03_spiral_speed DATA_SECTION(D_L03_001AF228) = {
+f32 g_tether_spiral_speed_l03 DATA_SECTION(D_L03_001AF228) = {
 #include "data_inc/D_L03_001AF228.inc"
 };
 
-f32 g_tether_l03_spiral_spacing DATA_SECTION(D_L03_001AF22C) = {
+f32 g_tether_spiral_spacing_l03 DATA_SECTION(D_L03_001AF22C) = {
 #include "data_inc/D_L03_001AF22C.inc"
 };
 
-f32 g_tether_l03_ripple_amp DATA_SECTION(D_L03_001AF230) = {
+f32 g_tether_ripple_amp_l03 DATA_SECTION(D_L03_001AF230) = {
 #include "data_inc/D_L03_001AF230.inc"
 };
 
-f32 g_tether_l03_radial_scale DATA_SECTION(D_L03_001AF234) = {
+f32 g_tether_radial_scale_l03 DATA_SECTION(D_L03_001AF234) = {
 #include "data_inc/D_L03_001AF234.inc"
 };
 
-f32 g_tether_l03_ripple_speed DATA_SECTION(D_L03_001AF23C) = {
+f32 g_tether_ripple_speed_l03 DATA_SECTION(D_L03_001AF23C) = {
 #include "data_inc/D_L03_001AF23C.inc"
 };
 
-f32 g_tether_l03_ripple_spacing DATA_SECTION(D_L03_001AF240) = {
+f32 g_tether_ripple_spacing_l03 DATA_SECTION(D_L03_001AF240) = {
 #include "data_inc/D_L03_001AF240.inc"
 };
 
-f32 g_tether_l03_jitter_min DATA_SECTION(D_L03_001AF254) = 0;
+f32 g_tether_jitter_min_l03 DATA_SECTION(D_L03_001AF254) = 0;
 
-f32 g_tether_l03_jitter_max DATA_SECTION(D_L03_001AF258) = {
+f32 g_tether_jitter_max_l03 DATA_SECTION(D_L03_001AF258) = {
 #include "data_inc/D_L03_001AF258.inc"
 };
 
-f32 g_tether_l03_vector_scale DATA_SECTION(D_L03_001AF298) = {
+f32 g_tether_vector_scale_l03 DATA_SECTION(D_L03_001AF298) = {
 #include "data_inc/D_L03_001AF298.inc"
 };
 
-f32 g_tether_l03_score_weight DATA_SECTION(D_L03_001AF29C) = {
+f32 g_tether_score_weight_l03 DATA_SECTION(D_L03_001AF29C) = {
 #include "data_inc/D_L03_001AF29C.inc"
 };
 
@@ -243,7 +243,7 @@ f32 g_moby_push_clamp DATA_SECTION(D_L03_001AFF04) = {
 #include "data_inc/D_L03_001AFF04.inc"
 };
 
-f32 g_moby_l03_push_scale DATA_SECTION(D_L03_001AFF08) = {
+f32 g_moby_push_scale_l03 DATA_SECTION(D_L03_001AFF08) = {
 #include "data_inc/D_L03_001AFF08.inc"
 };
 
@@ -491,7 +491,7 @@ s32 g_effect_mode_field_e DATA_SECTION(D_L03_001B032C) = {
 #include "data_inc/D_L03_001B032C.inc"
 };
 
-s32 g_effect_l03_texture_id DATA_SECTION(D_L03_001B0330) = {
+s32 g_effect_texture_id_l03 DATA_SECTION(D_L03_001B0330) = {
 #include "data_inc/D_L03_001B0330.inc"
 };
 
@@ -589,7 +589,7 @@ f32 g_target_height_speed DATA_SECTION(D_L03_001B0464) = {
 #include "data_inc/D_L03_001B0464.inc"
 };
 
-f32 g_target_l03_angle_degrees DATA_SECTION(D_L03_001B0468) = {
+f32 g_target_angle_degrees_l03 DATA_SECTION(D_L03_001B0468) = {
 #include "data_inc/D_L03_001B0468.inc"
 };
 
@@ -701,7 +701,7 @@ s32 g_camera_trigger_active DATA_SECTION(D_L03_001B0674) = {
 #include "data_inc/D_L03_001B0674.inc"
 };
 
-f32 g_aim_l03_cone_angle DATA_SECTION(D_L03_001B0750) = {
+f32 g_aim_cone_angle_l03 DATA_SECTION(D_L03_001B0750) = {
 #include "data_inc/D_L03_001B0750.inc"
 };
 
@@ -1017,15 +1017,15 @@ s32 g_endako_marker_colors[2] DATA_SECTION(D_L03_001B1100) = {
 #include "data_inc/D_L03_001B1100.inc"
 };
 
-s32 g_beam_l03_quad_texture_a DATA_SECTION(D_L03_001B1108) = {
+s32 g_beam_quad_texture_a_l03 DATA_SECTION(D_L03_001B1108) = {
 #include "data_inc/D_L03_001B1108.inc"
 };
 
-s32 g_beam_l03_quad_texture_b DATA_SECTION(D_L03_001B110C) = {
+s32 g_beam_quad_texture_b_l03 DATA_SECTION(D_L03_001B110C) = {
 #include "data_inc/D_L03_001B110C.inc"
 };
 
-f32 g_beam_l03_quad_uvs[4][2] DATA_SECTION(D_L03_001B1118) = {
+f32 g_beam_quad_uvs_l03[4][2] DATA_SECTION(D_L03_001B1118) = {
 #include "data_inc/D_L03_001B1118.inc"
 };
 

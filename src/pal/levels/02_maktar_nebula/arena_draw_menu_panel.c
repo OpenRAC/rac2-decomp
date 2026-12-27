@@ -50,12 +50,12 @@ extern int g_arena_panel_extra_color __attribute__((sda));
 extern int g_arena_panel_footer_x[] SDATA(D_L02_001B1318);
 extern int g_arena_panel_footer_y __attribute__((sda));
 extern int g_arena_panel_footer_color __attribute__((sda));
-extern int g_hud_l02_mode;
+extern int g_hud_mode_l02;
 #define SEL (*(short *)(state+0x118))
 /* Dead-test HUD coordinate helper (owner ruling 8 November 2026, as in hud_draw_object_markers.c). */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
-    int mode = g_hud_l02_mode;
+    int mode = g_hud_mode_l02;
     float scaled = value * scale + half;
     int result = (int)scaled;
     void *copy;
@@ -71,7 +71,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 }
 static __inline__ int hud_coord(float value, float scale, float half)
 {
-    int mode = g_hud_l02_mode;
+    int mode = g_hud_mode_l02;
     float scaled = value * scale + half;
     int result = (int)scaled;
     int copy;
@@ -88,18 +88,18 @@ static __inline__ int hud_coord(float value, float scale, float half)
 
 /* Draws the challenge menu panel: the challenge name, its bolt reward, how often it was done,
    and the hints for moving to the next or previous entry (PAL text ids and per-language positions). */
-void arena_draw_menu_panel_pal(Moby *object) {
-    unsigned char box[32]; char text_buf[64];
+void arena_draw_menu_panel_pal(Moby *moby) {
+    unsigned char window[32]; char text_buf[64];
     unsigned char *state; char *text,*unit,*line; int *note_x,*footer_x,*extra_x; int i,value,line_y,value_y,hint_y,note_y,label_text_y,footer_y,extra_y,box_x,box_y,box_height; u64 title_color,line_color,value_color,hint_color,note_color,label_color,footer_color,extra_color; float half,h;
-    arena_draw_menu_help_prompts(object,1);
-    state=object->pvars;
+    arena_draw_menu_help_prompts(moby,1);
+    state=moby->pvars;
     text=((char *)GetLocalizedString(arena_get_challenge_name_text(SEL)));
     box_x=hud_coord((float)g_arena_panel_box_x, g_hud_scale_l02, 0.5f);
     box_y=hud_coord((float)g_arena_panel_box_y, g_hud_scale_l02, 0.5f);
     box_height=hud_coord((float)g_arena_panel_box_height, g_hud_scale_l02, 0.5f);
-    FontSetWindow(box,box_x,box_y,g_arena_panel_window_left,g_arena_panel_window_top,g_arena_panel_window_height,box_height,g_arena_panel_window_flags,3);
-    if(pal_language_at_least_two()) { title_color=g_arena_panel_title_color; text_draw_window_small(box,title_color,text,strlen(text)); }
-    else { title_color=g_arena_panel_title_color; text_draw_window_large(box,title_color,text,strlen(text)); }
+    FontSetWindow(window,box_x,box_y,g_arena_panel_window_left,g_arena_panel_window_top,g_arena_panel_window_height,box_height,g_arena_panel_window_flags,3);
+    if(pal_language_at_least_two()) { title_color=g_arena_panel_title_color; text_draw_window_small(window,title_color,text,strlen(text)); }
+    else { title_color=g_arena_panel_title_color; text_draw_window_large(window,title_color,text,strlen(text)); }
     if (SEL != 0 || g_game_flag_table[arena_get_challenge_save_index(0)]) {
         {
             text=((char *)GetLocalizedString(0xE69)); unit=((char *)GetLocalizedString(0xE83)); value=moby_compute_scaled_entry_value(SEL);

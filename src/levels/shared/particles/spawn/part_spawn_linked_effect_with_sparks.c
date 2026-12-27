@@ -1,7 +1,8 @@
 #include "structs/weapon_row.h"
 #include "names.h"
 #include "structs/moby.h"
-
+#include "vector_math.h"
+#include "game/particles.h"
 
 /* Moby.pvars of the owner, as far as it is used here. */
 typedef struct {
@@ -14,11 +15,8 @@ extern WeaponRow g_weapon_table_l00[];
 extern float g_linked_effect_scale __attribute__((sda));
 
 /* The linker's names for four functions that have another address in each level. */
-extern void ref_L00_003FEAC8_00(void *unused, void *position, void *direction); /* part_spawn_sparks_along_segment */
-extern float ref_L00_003FEAC8_01(void *vector); /* FastVecLength (assumed) */
-extern int ref_L00_003FEAC8_02(int min, int max); /* math_random_int_range (assumed) */
 /* Makes the moby (assumed). */
-extern Moby *ref_L00_003FEAC8_03(void *position, void *direction, void *owner, float length, float scale, int count,
+extern Moby *SpawnProjectile(void *position, void *direction, void *owner, float length, float scale, int count,
                                  float param);
 
 /* Throws sparks from a position in a direction, spawns a moby there and stores it in a slot of its owner. */
@@ -34,9 +32,9 @@ void part_spawn_linked_effect_with_sparks(Moby *owner, void *position, void *dir
     qcopy(direction_copy, direction);
     row = g_weapon_table_l00 + g_hoverbomb_weapon_index[0];
     scale = row->damage;
-    ref_L00_003FEAC8_00(owner, position, direction);
-    length = ref_L00_003FEAC8_01(direction_copy);
-    spawned = ref_L00_003FEAC8_03(position, direction_copy, owner, length, scale, ref_L00_003FEAC8_02(1, 30),
+    part_spawn_sparks_along_segment(owner, position, direction);
+    length = FastVecLength(direction_copy);
+    spawned = SpawnProjectile(position, direction_copy, owner, length, scale, math_random_int_range(1, 30),
                                   g_linked_effect_scale);
     vars->spawned[slot] = spawned;
     if (spawned != 0) {

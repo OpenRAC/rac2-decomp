@@ -21,46 +21,46 @@ extern int g_moby_group_count_l14 __attribute__((sda));
    offset is pulled back to -1.5 or -2.5, beyond 0.8 on the second axis to +-0.5, and the entity
    is handed the corrected world position (entity_apply_corrected_pos). */
 void lift_clamp_group_riders_wide_pal(Moby *self) {
-    float mtx[16];
-    float off[4];
-    AranosPrisonSwingVars *state = self->pvars;
-    unsigned short *list;
-    Moby *rider;
+    float inverse_basis[16];
+    float offset[4];
+    AranosPrisonSwingVars *vars = self->pvars;
+    unsigned short *id_entry;
+    Moby *entity;
     int clamped;
 
-    matrix_from_basis_rows(mtx, self->rot_rows);
-    for (list = g_moby_group_lists_l14[state->group_index];
-         (state->group_index & 0xFF) != 0xFF && state->group_index <= g_moby_group_count_l14 &&
-         list != 0 && ((list != 0 && (short)list[-1] >= 0) || list == g_moby_group_lists_l14[state->group_index]);
-         list++) {
-        rider = &g_moby_pool_start_l14[*list & 0x7FFF];
-        if (rider == 0)
+    matrix_from_basis_rows(inverse_basis, self->rot_rows);
+    for (id_entry = g_moby_group_lists_l14[vars->group_index];
+         (vars->group_index & 0xFF) != 0xFF && vars->group_index <= g_moby_group_count_l14 &&
+         id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_moby_group_lists_l14[vars->group_index]);
+         id_entry++) {
+        entity = &g_moby_pool_start_l14[*id_entry & 0x7FFF];
+        if (entity == 0)
             break;
-        if (rider->state != MOBY_FREE) {
-            if (rider->state != MOBY_DELETED) {
-                if (rider->oclass != MOBY_CLASS_BOT_2) {
-                    if (entity_is_flag_set(rider) != 0) {
-                        FastVecSub(off, rider->position, self->position);
+        if (entity->state != MOBY_FREE) {
+            if (entity->state != MOBY_DELETED) {
+                if (entity->oclass != MOBY_CLASS_BOT_2) {
+                    if (entity_is_flag_set(entity) != 0) {
+                        FastVecSub(offset, entity->position, self->position);
                         clamped = 0;
-                        vec_transform_by_object_or_given(self, off, off, mtx);
-                        if (math_fabs(off[0] + 2.0f) > 0.8f) {
+                        vec_transform_by_object_or_given(self, offset, offset, inverse_basis);
+                        if (math_fabs(offset[0] + 2.0f) > 0.8f) {
                             clamped = 1;
-                            if (off[0] > -1.5f)
-                                off[0] = -1.5f;
-                            else if (off[0] < -2.5f)
-                                off[0] = -2.5f;
+                            if (offset[0] > -1.5f)
+                                offset[0] = -1.5f;
+                            else if (offset[0] < -2.5f)
+                                offset[0] = -2.5f;
                         }
-                        if (math_fabs(off[1]) > 0.8f) {
+                        if (math_fabs(offset[1]) > 0.8f) {
                             clamped = 1;
-                            if (off[1] > 0.5f)
-                                off[1] = 0.5f;
-                            else if (off[1] < -0.5f)
-                                off[1] = -0.5f;
+                            if (offset[1] > 0.5f)
+                                offset[1] = 0.5f;
+                            else if (offset[1] < -0.5f)
+                                offset[1] = -0.5f;
                         }
                         if (clamped) {
-                            matrix_mul_vec3(off, off, self->rot_rows);
-                            FastVecAdd(off, off, self->position);
-                            entity_apply_corrected_pos((char *)rider, off);
+                            matrix_mul_vec3(offset, offset, self->rot_rows);
+                            FastVecAdd(offset, offset, self->position);
+                            entity_apply_corrected_pos((char *)entity, offset);
                         }
                     }
                 }

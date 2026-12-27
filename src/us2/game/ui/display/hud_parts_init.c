@@ -22,7 +22,7 @@ extern void text_panel_init_us2(void *, void *);
 
 /* Sets up the records screen: looks up two table entries, initialises the 20 record rows and the ammo/bolt HUD,
    the title label and two text panels. (USA v2.00) */
-void hud_parts_init_us2(UiHudParts *object, UiState *font, UiPool *pool)
+void hud_parts_init_us2(UiHudParts *object, UiState *font_data, UiPool *context)
 {
     UiHudParts *set = object;
     char *record = (char *)0x8710;
@@ -33,7 +33,7 @@ void hud_parts_init_us2(UiHudParts *object, UiState *font, UiPool *pool)
     set->edge_image = image_table_find((int)g_ui + (int)record, 0x58);
     record = (char *)set;
     do {
-        bar_init(record, 0x20, 1, g_records_widget_data_a, pool);
+        bar_init(record, 0x20, 1, g_records_widget_data_a, context);
         bar_set_height(record, 5);
         menu_set_word_40_us2(record, 0x64);
         bar_set_value(record, 0);
@@ -44,15 +44,15 @@ void hud_parts_init_us2(UiHudParts *object, UiState *font, UiPool *pool)
         record += 0x48;
     } while (record < end);
     record = (char *)&set->icon.base.position;
-    hud_init_us2(&set->hud.ammo_panel.base.position, font, pool);
-    icon_init(record, g_records_widget_data_b, pool);
+    hud_init_us2(&set->hud.ammo_panel.base.position, font_data, context);
+    icon_init(record, g_records_widget_data_b, context);
     colour = widget_get_colors(record);
     *(float *)colour = 2155905152.0f;
     colour = icon_get_frame(record);
     *(float *)colour = 60008.0f;
     colour = icon_get_frame(record);
     *(int *)((char *)colour + 4) = 0;
-    set->pool = pool;
-    text_panel_init_us2(&set->help_box.position, pool);
-    text_panel_init_us2(&set->message_box.position, pool);
+    set->pool = context;
+    text_panel_init_us2(&set->help_box.position, context);
+    text_panel_init_us2(&set->message_box.position, context);
 }

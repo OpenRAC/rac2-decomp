@@ -38,7 +38,7 @@ extern int sprintf(char *, const char *, ...);
 extern f32 g_camera_screen_prompt_data[2] __attribute__((sda));
 
 
-extern int UpdateFourOptionMenuInput(u8 *, s32);
+extern int camera_screen_update(u8 *, s32);
 
 /* Sets up the four-option menu: its button prompt bar, labels and position. */
 void camera_screen_init(UiToggleScreen *self, UiPool *arg) {
@@ -65,12 +65,12 @@ void camera_screen_init(UiToggleScreen *self, UiPool *arg) {
     prompt_bar_set_text_offsets(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing(prompt, 0.65f);
     self->selected = 0;
-    UpdateFourOptionMenuInput(self, 0);
+    camera_screen_update(self, 0);
 }
 /* Handles the pad buttons for the four-option menu: up and down move the selection, and cross
    changes the selected option (invert aim, ship steering, control mode or display mode). Returns
    1 if cross is in the pressed buttons. */
-int UpdateFourOptionMenuInput(u8 *menu, int pressed)
+int camera_screen_update(u8 *menu, int pressed)
 {
     UiPromptBar *prompt_bar = (UiPromptBar *)&((UiToggleScreen *)menu)->prompts;
     unsigned int *invert_aim = (unsigned int *)0x1A7BA4;

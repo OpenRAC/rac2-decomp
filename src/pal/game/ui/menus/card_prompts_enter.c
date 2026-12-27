@@ -12,12 +12,12 @@ extern void popup_init_texts_hidden_pal(char *);
 extern void popup_init_texts_shown_pal(char *);
 
 /* Sets up the popup texts as hidden or shown, depending on which page asked (PAL). */
-int card_prompts_enter_pal(char *page)
+int card_prompts_enter_pal(char *key)
 {
     if (g_ui != 0) {
-        if (page == (char *)&g_popup_hidden_menu_key)
+        if (key == (char *)&g_popup_hidden_menu_key)
             popup_init_texts_hidden_pal(&g_ui->popup);
-        else if (page == (char *)&g_popup_shown_menu_key)
+        else if (key == (char *)&g_popup_shown_menu_key)
             popup_init_texts_shown_pal(&g_ui->popup);
     }
     return 0;
@@ -25,7 +25,7 @@ int card_prompts_enter_pal(char *page)
 
 extern int g_save_menu_flags;
 extern int g_save_menu_screen;
-extern char *ref_L00_002D55E0_00 __attribute__((sda));
+extern char *g_ui_l00 __attribute__((sda));
 extern int resident_list_menu_set_selection(int);
 extern int list_menu_selected_row_address_pal(char *);
 extern void menu_start_action_pal(int);
@@ -44,8 +44,8 @@ int title_page_update_pal(void)
     if (flags & 0x900) result = 1;
     else {
         resident_list_menu_set_selection(flags);
-        if (((int)state->pressed_unmasked & 0x40) && ref_L00_002D55E0_00) {
-            char *entry = (char *)list_menu_selected_row_address_pal(ref_L00_002D55E0_00 + 0x3EA78);
+        if (((int)state->pressed_unmasked & 0x40) && g_ui_l00) {
+            char *entry = (char *)list_menu_selected_row_address_pal(g_ui_l00 + 0x3EA78);
             struct { short unused; short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);
             request.value = *(int *)(entry + 0xC);

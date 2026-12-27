@@ -1,9 +1,7 @@
 #include "common.h"
+#include "game/movie.h"
 
 extern char *g_movie_player_state[] __attribute__((sda));
-extern int mpeg_vibuf_reset(void *);
-extern void mpeg_vobuf_reset(u8 *);
-extern int mpeg_dec_run_loop(void *);
 extern char *g_movie_player_state[] __attribute__((sda));
 extern char *g_movie_player_state[] __attribute__((sda));
 extern char *g_movie_player_state[] __attribute__((sda));

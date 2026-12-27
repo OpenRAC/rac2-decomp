@@ -23,7 +23,7 @@ extern void gfx_update_color_fade_pal(char *, char *);
 void flyer_tick_timers_pal(Moby *object)
 {
     PathWalkerVars *data = object->pvars;
-    gfx_update_color_fade_pal(object, (char *)data + 0x50);
+    gfx_update_color_fade_pal(object, &data->fade);
     FastDecTimer(&data->call_delay);
     if (FastDecTimer(&data->idle_frames)) {
         moby_bob(object, 0.1f, PAL_SPEED(DEG(5)), &data->bob_phase, -1.0f, &data->bob_offset);

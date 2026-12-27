@@ -82,85 +82,85 @@ typedef struct {
     int f340;
 } StateEAE0;
 /* Sets up the laser bot on its first frame and handles its death. */
-void laser_bot_init_check_hit_us2(Moby *moby) {
-    StateEAE0 *vars=moby->pvars;
+void laser_bot_init_check_hit_us2(Moby *entity) {
+    StateEAE0 *st=entity->pvars;
     float point[4],velocity[4];
     Impact *hit;
-    int path_index;
-    float move_speed,turn_speed;
-    if(moby->state==0) {
-        if(vars->f340!=-1) {
-            snd_stop_voice(vars->f340);
-            vars->f340=-1;
+    int pathIndex;
+    float a,b;
+    if(entity->state==0) {
+        if(st->f340!=-1) {
+            snd_stop_voice(st->f340);
+            st->f340=-1;
         }
-        moby->pclass->type=5;
-        if(vars->f288) {
-            moby_set_state(moby,4,1);
-            anim_start_immediate(moby,0,0);
-            vars->f20=3;
-            vars->f24=3;
-            vars->f33C=4.5f;
+        entity->pclass->type=5;
+        if(st->f288) {
+            moby_set_state(entity,4,1);
+            anim_start_immediate(entity,0,0);
+            st->f20=3;
+            st->f24=3;
+            st->f33C=4.5f;
         } else {
-            path_index=vars->f280;
-            if(path_index==-1) {
-                if(vars->f340!=-1) {
-                    snd_stop_voice(vars->f340);
-                    vars->f340=-1;
+            pathIndex=st->f280;
+            if(pathIndex==-1) {
+                if(st->f340!=-1) {
+                    snd_stop_voice(st->f340);
+                    st->f340=-1;
                 }
-                DeleteMoby(moby);
+                DeleteMoby(entity);
                 return;
             }
-            qcopy(moby->position,(unsigned char *)g_paths_l03[path_index]->points);
-            vars->f148|=0x210;
-            vars->f32C=1;
-            if(vars->f28C) {
-                moby_set_state(moby,9,4);
-                anim_start_immediate(moby,0,0);
-                vars->f33C=0;
-                moby->collision=0;
-                moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
+            qcopy(entity->position,(unsigned char *)g_paths_l03[pathIndex]->points);
+            st->f148|=0x210;
+            st->f32C=1;
+            if(st->f28C) {
+                moby_set_state(entity,9,4);
+                anim_start_immediate(entity,0,0);
+                st->f33C=0;
+                entity->collision=0;
+                entity->flags=(entity->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
             } else {
-                moby_set_state(moby,3,0);
-                anim_start_immediate(moby,0,0);
-                vars->f33C=6;
+                moby_set_state(entity,3,0);
+                anim_start_immediate(entity,0,0);
+                st->f33C=6;
             }
         }
-        vars->f48=FloatToInt(20);
-        vars->f4A=FloatToInt(17.6f);
-        vars->f70=8;
-        vars->fA8=3;
-        vars->f90=0.5f;
-        vars->f94=0.5f;
-        vars->f9C=0.4f;
-        vars->fA0=moby->position[2]-1;
-        move_speed=g_robot_speed_scale*PER_SEC_SQ(1);
-        turn_speed=g_robot_turn_scale*PER_SEC(1);
-        vars->f30=0.75f;
-        vars->f144=0.05f;
-        vars->f114=0.25f;
-        vars->f118=0.4f;
-        vars->f134=move_speed;
-        vars->f110=0.5f;
-        vars->f11C=0.4f;
-        vars->f120=DEG(45);
-        vars->f140=DEG(30);
-        vars->f330=1;
-        vars->f130=move_speed;
-        vars->f138=turn_speed;
-        moby->scale=moby->pclass->scale*g_laser_bot_damage_scale;
-        vars->f290=0;
+        st->f48=FloatToInt(20);
+        st->f4A=FloatToInt(17.6f);
+        st->f70=8;
+        st->fA8=3;
+        st->f90=0.5f;
+        st->f94=0.5f;
+        st->f9C=0.4f;
+        st->fA0=entity->position[2]-1;
+        a=g_robot_speed_scale*PER_SEC_SQ(1);
+        b=g_robot_turn_scale*PER_SEC(1);
+        st->f30=0.75f;
+        st->f144=0.05f;
+        st->f114=0.25f;
+        st->f118=0.4f;
+        st->f134=a;
+        st->f110=0.5f;
+        st->f11C=0.4f;
+        st->f120=DEG(45);
+        st->f140=DEG(30);
+        st->f330=1;
+        st->f130=a;
+        st->f138=b;
+        entity->scale=entity->pclass->scale*g_laser_bot_damage_scale;
+        st->f290=0;
     }
-    hit=moby_get_hit(moby,0x10000,0);
+    hit=moby_get_hit(entity,0x10000,0);
     if(hit && hit->source) {
         Moby *other=hit->source;
-        if(other->oclass==MOBY_CLASS_MEGACORP_LASER_BOT && other->position[2]<moby->position[2]+2) moby->hit_slot=MOBY_NO_HIT;
+        if(other->oclass==MOBY_CLASS_MEGACORP_LASER_BOT && other->position[2]<entity->position[2]+2) entity->hit_slot=MOBY_NO_HIT;
     }
-    if(moby_apply_damage_to_object(moby,vars->f60,0) && vars->f20<=0) {
-        matrix_mul_vec3(point,g_laser_bot_beam_point,moby->rot_rows);
-        FastVecAdd(point,point,moby->position);
+    if(moby_apply_damage_to_object(entity,st->f60,0) && st->f20<=0) {
+        matrix_mul_vec3(point,g_laser_bot_beam_point,entity->rot_rows);
+        FastVecAdd(point,point,entity->position);
         SpawnExplosion(point,0,25,20,20,20,45,0,0.5f,20.0f,1,0,0,0);
-        vec_scale_to_length(velocity,vars->fE0,PER_SEC(4));
-        part_spawn_masked_debris(moby,31,velocity,3,6,3,6,255);
+        vec_scale_to_length(velocity,st->fE0,PER_SEC(4));
+        part_spawn_masked_debris(entity,31,velocity,3,6,3,6,255);
         if(g_hero.state.current==HERO_STATE_RIDE) {
             g_bot_hit_count_gp=g_bot_hit_count[0]+1;
             if(g_bot_hit_count_gp>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
@@ -170,17 +170,17 @@ void laser_bot_init_check_hit_us2(Moby *moby) {
                 g_scene_trigger_flag_l03[0]=1;
             }
         }
-        PlayMobySound(3,0,moby);
-        SetDeathBits_us2(moby,0,3);
-        if(vars->f340!=-1) {
-            snd_stop_voice(vars->f340);
-            vars->f340=-1;
+        PlayMobySound(3,0,entity);
+        SetDeathBits_us2(entity,0,3);
+        if(st->f340!=-1) {
+            snd_stop_voice(st->f340);
+            st->f340=-1;
         }
-        DeleteMoby(moby);
+        DeleteMoby(entity);
         return;
     }
-    if(moby->in_view && fast_vec_dist(moby->position,g_camera_l03.pos)<24) {
-        moby_update_ground_check(moby);
-        moby->shadow_range=22;
+    if(entity->in_view && fast_vec_dist(entity->position,g_camera_l03.pos)<24) {
+        moby_update_ground_check(entity);
+        entity->shadow_range=22;
     }
 }

@@ -544,7 +544,7 @@ extern Vec4 g_zero_vector_l14 MACRO_ADDR;
 /* Spawns a flash particle: jitters the position at random within the object's scaled radius, blends a
    random opaque colour toward the record's colour (rec+0x84) by the object's fade factor, and spawns it
    with a random life and speed. */
-void part_l14_spawn_flash(Moby *obj)
+void part_spawn_flash_l14(Moby *obj)
 {
     float pos[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));

@@ -10,18 +10,15 @@
 
 #include "pvars/path_enemy.h"
 #include "structs/moby.h"
+#include "game/enemies.h"
 extern int g_robot_kill_counter MACRO_ADDR;
 extern int g_current_game_mode_l12 MACRO_ADDR;
 extern LevelPath *g_paths_l12[];
 extern void path_enemy_init_scale_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern int enemy_claim_attack_turn(void *,int);
 extern int moby_step_at_own_position_factor_pal(void *,float);
-extern void tourist_increment_counters(int);
-extern int path_find_next_stop_point(void *,int);
 extern int AimAtPathCursorAndAdvance_pal(void *);
 extern void spawn_effect_particle_ring_pal(void *);
-extern void enemy_tick_timers_age(void *);
 
 /* Updates a path-walking enemy (moby class 4076): it waits, shoots at the hero in bursts, walks its route and comes back to its start spot. */
 void path_shooter_update_pal(Moby *obj) {

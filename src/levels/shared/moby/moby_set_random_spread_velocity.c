@@ -24,13 +24,8 @@
  */
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-extern f32 ref_L02_003CD1E8_00(f32);
-extern f32 ref_L02_003CD1E8_01(f32);
-extern void ref_L02_003CD1E8_02(void *, void *, void *);
-extern f32 ref_L02_003CD1E8_03(f32, f32);
-extern f32 ref_L02_003CD1E8_04(void);
-extern s32 ref_L02_003CD1E8_05(void *, void *, void *, s32, f32);
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 /* Picks a random sideways direction and speed, then turns it to match the object facing and stores it as a velocity. */
 void moby_set_random_spread_velocity(Moby *moby, void *out_velocity) {
@@ -42,14 +37,14 @@ void moby_set_random_spread_velocity(Moby *moby, void *out_velocity) {
     VecQuad home_raw ;
 
     vars = moby->pvars;
-    speed = ref_L02_003CD1E8_03(2.0f, 5.0f);
-    angle = ref_L02_003CD1E8_04();
-    (*(f32 *)((s8 *)out_velocity + 0)) = ref_L02_003CD1E8_00(angle) * speed;
-    vel_y = ref_L02_003CD1E8_01(angle) * speed;
+    speed = math_random_float_range(2.0f, 5.0f);
+    angle = math_random_angle();
+    (*(f32 *)((s8 *)out_velocity + 0)) = FastCos(angle) * speed;
+    vel_y = FastSin(angle) * speed;
     (*(s32 *)((s8 *)out_velocity + 8)) = 0;
     (*(f32 *)((s8 *)out_velocity + 4)) = vel_y;
-    ref_L02_003CD1E8_02(out_velocity, out_velocity, vars + 0x340);
+    FastVecAdd(out_velocity, out_velocity, vars + 0x340);
     home_raw = *(VecQuad *)((char *)vars + 0x340);
     home_copy = home_raw;
-    ref_L02_003CD1E8_05(&home_copy, out_velocity, out_velocity, (*(s32 *)((s8 *)vars + 0x318)), (*(f32 *)((s8 *)vars + 0x100)));
+    path_clamp_move_to_area(&home_copy, out_velocity, out_velocity, (*(s32 *)((s8 *)vars + 0x318)), (*(f32 *)((s8 *)vars + 0x100)));
 }

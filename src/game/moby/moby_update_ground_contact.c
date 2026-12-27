@@ -11,9 +11,6 @@
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-extern int coll_is_object_well_above_ground(void *, void *);
-
-
 /* Checks the object against the ground after moving: marks falls, climbs and slopes, resets a bad position, and plays or changes animations to match. */
 void moby_update_ground_contact(Moby *self, MoveController *ctl, void *target, void *newpos)
 {

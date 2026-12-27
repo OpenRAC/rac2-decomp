@@ -1,13 +1,13 @@
+#include "names.h"
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy, and -g puts a nop before a divide. */
 #include "common.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "structs/particles/fading_drift_alt.h"
 #include "vector_math.h"
-
+#include "game/particles.h"
 
 extern u8 *g_fading_particle_params; /* the picture */
-extern void part_l00_update_fading_effect_3(Particle *particle);
 
 /* Spawns a particle that flies and falls while its alpha and size go from their start to their end. */
 Particle *part_spawn_fading_particle(float *position, float *velocity, int life, int color, int spin_speed,
@@ -34,7 +34,7 @@ Particle *part_spawn_fading_particle(float *position, float *velocity, int life,
         fall->spin_speed = spin_speed;
         fall->size_rate = (end_size - start_size) / IntToFloat(life);
         fall->alpha_rate = (end_alpha - start_alpha) / life;
-        fall->update = part_l00_update_fading_effect_3;
+        fall->update = part_update_fading_effect_3_l00;
     }
     return particle;
 }

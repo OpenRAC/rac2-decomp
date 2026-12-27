@@ -3,14 +3,16 @@
 
 #include "common.h"
 
+struct Particle;
+
 /*
  * Classes 4330, 4492.
  * Its update: spark_orb_update.
  */
 typedef struct JobaSparkOrbVars {
     /* 0x00 */ s32 unbreakable;
-    /* 0x04 */ s32 child_04;
-    /* 0x08 */ s32 child_08;
+    /* 0x04 */ struct Particle *child_04;
+    /* 0x08 */ struct Particle *child_08;
     /* 0x0C */ s32 timer_0C;
     /* 0x10 */ s32 spark_count;
     /* 0x14 */ s32 timer_14;

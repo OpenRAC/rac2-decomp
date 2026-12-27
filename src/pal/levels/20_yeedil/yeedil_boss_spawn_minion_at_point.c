@@ -26,14 +26,14 @@ char *yeedil_boss_spawn_minion_at_point_pal(Moby *moby) {
     int i,best=-1;
     float angle,limit=PI;
     for(i=0;i<6;i++) {
-        Vec4A *point=&points->points[i];
+        Vec4A *p=&points->points[i];
         if (state->stage==0 && i!=0 && i!=3) continue;
         if (state->stage==1 && (i==0 || i==3)) continue;
-        if (vec_distance_xy(point,g_hero.motion.pos)>3.0f && vec_distance_xy(point,moby->position)>6.0f) {
-            angle=fast_arc_tan(point->x-g_camera_l20.pos[0],point->y-g_camera_l20.pos[1]);
+        if (vec_distance_xy(p,g_hero.motion.pos)>3.0f && vec_distance_xy(p,moby->position)>6.0f) {
+            angle=fast_arc_tan(p->x-g_camera_l20.pos[0],p->y-g_camera_l20.pos[1]);
             angle=FastDiffRots(g_camera_l20.rot[2],angle);
             if (angle<limit) {
-                qcopy(&pos,point);
+                qcopy(&pos,p);
                 pos.f[2]=coll_probe_ground_height_below(&pos,0,0.5f)+0.6f;
                 if (!coll_test_point(&pos,0.5f,0,0)) {limit=angle;best=i;}
             }

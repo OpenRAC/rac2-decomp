@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/water_pool.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -53,22 +54,6 @@ int moby_is_linked_switched_on(int moby_index) {
     return 0;
 }
 
-/* The parameter block of the shared spawn routines (water_init_object and its siblings). */
-typedef struct {
-    int kind;
-    int count;
-    void *table0;
-    void *table1;
-    void *small0;
-    void *counts;
-    void *table2;
-    void *table3;
-    void *small1;
-    void *small2;
-    void *owner;
-    void *callback;
-    void *callback2;
-} L08SpawnBlock;
 
 extern char g_water_spawn_table_zero[];
 extern char g_water_spawn_table_one[];
@@ -88,7 +73,7 @@ extern void water_start_effect(void);
 /* Water object: runs the shared spawn routines that make the water splash and ripple effects. */
 void water_update(Moby *owner)
 {
-    L08SpawnBlock spawn_block;
+    WaterBody water;
     Moby *hero = g_hero.ship_moby;
     WaterVars *vars;
     int spawn_count;
@@ -101,34 +86,34 @@ void water_update(Moby *owner)
     if (vars == 0)
         return;
     spawn_count = 1;
-    if (vars->slot_index != -1)
-        spawn_count = g_water_spawn_counts[vars->slot_index];
-    spawn_count += vars->extra_splashes;
-    spawn_block.kind = 7;
-    spawn_block.count = spawn_count;
-    spawn_block.small1 = &g_water_small_spawn_value_a;
-    spawn_block.small2 = &g_water_small_spawn_value_b;
-    spawn_block.table0 = g_water_spawn_table_zero;
-    spawn_block.table1 = g_water_spawn_table_one;
-    spawn_block.small0 = g_water_small_spawn_table;
-    spawn_block.counts = g_water_spawn_counts;
-    spawn_block.table2 = g_water_spawn_table_two;
-    spawn_block.table3 = g_water_spawn_table_three;
-    spawn_block.owner = owner;
-    spawn_block.callback = water_start_effect;
-    spawn_block.callback2 = gfx_add_draw_callback_first;
+    if (vars->tile_group != -1)
+        spawn_count = g_water_spawn_counts[vars->tile_group];
+    spawn_count += vars->first_tile;
+    water.tile_total = 7;
+    water.tile_end = spawn_count;
+    water.model_count = &g_water_small_spawn_value_a;
+    water.model_words_used = &g_water_small_spawn_value_b;
+    water.tiles = g_water_spawn_table_zero;
+    water.tile_places = g_water_spawn_table_one;
+    water.tile_blocks = g_water_small_spawn_table;
+    water.tile_counts = g_water_spawn_counts;
+    water.model_words = g_water_spawn_table_two;
+    water.models = g_water_spawn_table_three;
+    water.moby = owner;
+    water.draw = water_start_effect;
+    water.add_draw_callback = gfx_add_draw_callback_first;
     switch (owner->state) {
     case 0:
-        water_init_object(&spawn_block);
-        water_add_splash_entry(owner, vars->depth);
+        water_init_object(&water);
+        water_add_splash_entry(owner, vars->splash_height);
     case 1:
-        water_update_controller(&spawn_block);
+        water_update_controller(&water);
         break;
     case 2:
-        water_advance_controller_state(&spawn_block);
+        water_advance_controller_state(&water);
         break;
     }
-    water_update_ripple_patches(&spawn_block);
+    water_update_ripple_patches(&water);
 }
 
 /* Tells whether the linked object is switched on. */

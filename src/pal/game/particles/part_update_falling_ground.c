@@ -9,47 +9,59 @@
 #include "game/particles.h"
 
 #include "structs/vector.h"
+#include "structs/particle.h"
+
+#define FALL_AREA_MAX 512.0f
 typedef struct { unsigned char header[16]; Vec4 position, velocity_floor; } FallingParticle_C4B50;
-extern float g_particle_ground_vector[];
+extern float g_particle_ground_vector[]; /* added to the position each frame */
 extern float g_particle_floor_offset;
 extern float g_particle_min_floor_height;
 
 /* Particle that falls with gravity and is freed when it leaves the map or sinks below the
    ground height. */
-void part_update_falling_ground_pal(FallingParticle_C4B50 *self) {
-    Vec4 motion, sample, sample_again;
-    float *velocity = self->velocity_floor.f;
+void part_update_falling_ground_pal(Particle *particle)
+{
+    Vec4 step, place, place_again;
+    float *velocity = (float *)particle->data; /* velocity[3] is the height of the ground */
     float floor = velocity[3];
     int old_x, old_y;
-    if (self->position.f[0] < 0.0f || self->position.f[1] < 0.0f ||
-        self->position.f[0] > 512.0f || self->position.f[1] > 512.0f || self->position.f[2] < floor)
-        goto expired;
-    motion.q = self->velocity_floor.q;
-    motion.f[3] = 0.0f;
-    old_x = (int)self->position.f[0];
-    old_y = (int)self->position.f[1];
-    FastVecAdd(self->position.f, self->position.f, motion.f);
-    FastVecAdd(self->position.f, self->position.f, g_particle_ground_vector);
-    if (old_x != (int)self->position.f[0] || old_y != (int)self->position.f[1]) {
-        sample.q = self->position.q;
-        if (coll_get_heightmap_height(sample.f) >= g_particle_min_floor_height) {
-            sample_again.q = self->position.q;
-            floor = coll_get_heightmap_height(sample_again.f);
-        } else floor = g_particle_min_floor_height;
-        if (self->position.f[2] < floor) goto expired;
+
+    if ((particle->position[0] < 0.0f) || (particle->position[1] < 0.0f) ||
+        (particle->position[0] > FALL_AREA_MAX) || (particle->position[1] > FALL_AREA_MAX) ||
+        (particle->position[2] < floor)) {
+        part_kill(particle);
+        return;
+    }
+    step.q = *(VecQuad *)velocity;
+    step.f[3] = 0.0f;
+    old_x = (int)particle->position[0];
+    old_y = (int)particle->position[1];
+    FastVecAdd(particle->position, particle->position, step.f);
+    FastVecAdd(particle->position, particle->position, g_particle_ground_vector);
+    /* The height of the ground is looked up again only over another square of the grid. */
+    if ((old_x != (int)particle->position[0]) || (old_y != (int)particle->position[1])) {
+        place.q = *(VecQuad *)particle->position;
+        if (coll_get_heightmap_height(place.f) >= g_particle_min_floor_height) {
+            place_again.q = *(VecQuad *)particle->position;
+            floor = coll_get_heightmap_height(place_again.f);
+        } else {
+            floor = g_particle_min_floor_height;
+        }
+        if (particle->position[2] < floor) {
+            part_kill(particle);
+            return;
+        }
     }
     goto update;
-expired:
-    part_kill(self);
+    part_kill(particle);
     return;
 update:
-    motion.f[0] = 0.0f;
-    motion.f[1] = 0.0f;
-    motion.f[2] = -PAL_ACCEL(PER_SEC_SQ(0.5f));
-    motion.f[3] = 0.0f;
-    FastVecAdd(velocity, motion.f, velocity);
+    step.f[0] = 0.0f;
+    step.f[1] = 0.0f;
+    step.f[2] = -PAL_ACCEL(PER_SEC_SQ(0.5f)); /* gravity */
+    step.f[3] = 0.0f;
+    FastVecAdd(velocity, step.f, velocity);
     velocity[3] = floor + g_particle_floor_offset;
-    return;
 }
 
 extern int g_current_game_mode;

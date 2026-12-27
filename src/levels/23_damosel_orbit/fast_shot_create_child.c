@@ -14,7 +14,7 @@
 extern float g_fast_shot_child_param __attribute__((sda));
 extern s32 g_fast_shot_trail_id __attribute__((sda));
 extern s32 g_fast_shot_spark_effect __attribute__((sda));
-extern u8 g_zero_l23_vec[] MACRO_ADDR;
+extern u8 g_zero_vec_l23[] MACRO_ADDR;
 
 extern void *part_spawn_ground_effect(void *, s32, float, float, s32, s32, s32, void *, float, s32);
 
@@ -54,8 +54,8 @@ u8 *fast_shot_create_child(Moby *parent, VecQuad *direction, VecQuad *position, 
         particleRandom = math_random_float_range(8.0f, 10.0f);
         trail = g_fast_shot_trail_id;
         payload->counter = 0;
-        part_spawn_ground_effect(obj->position, 0xF, particleRandom * 0.3f, particleRandom, trail, 0, 10, g_zero_l23_vec, 0.0f, 0);
-        part_spawn_ground_effect(obj->position, 0xF, particleRandom * 0.04f, particleRandom * 0.4f, g_fast_shot_spark_effect, 1, -10, g_zero_l23_vec, 0.0f, 0);
+        part_spawn_ground_effect(obj->position, 0xF, particleRandom * 0.3f, particleRandom, trail, 0, 10, g_zero_vec_l23, 0.0f, 0);
+        part_spawn_ground_effect(obj->position, 0xF, particleRandom * 0.04f, particleRandom * 0.4f, g_fast_shot_spark_effect, 1, -10, g_zero_vec_l23, 0.0f, 0);
     }
     return obj;
 }

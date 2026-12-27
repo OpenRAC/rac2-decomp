@@ -4,8 +4,8 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 
-
 #include "structs/moby.h"
+#include "game/particles.h"
 #include "pvars/nanotech_ball.h"
 
 /* emit_four_timed_particle_pairs_pal, the PAL copy of EmitFourTimedParticlePairs: the same C, where the frame counts
@@ -22,8 +22,6 @@ typedef struct {
 
 /* The moby fields this unit reads. */
 
-extern unsigned char *part_spawn_fading(float *position, int color, int angle, int, int, int, int,
-                                    float size);
 extern CameraSystem g_camera;
 extern int g_nanotech_duration __attribute__((sda));             /* the pairs' lifetime */
 extern unsigned int g_spark_color_a_from __attribute__((sda));    /* the colour pairs */

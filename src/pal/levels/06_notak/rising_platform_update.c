@@ -8,7 +8,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "vector_math.h"
-/* rising_l06_platform_update_pal, the PAL copy of rising_l06_platform_update: the same C, where expr 0.016666668f becomes 0.02f; scale *(int *)(state + 0x74); scale *(int *)(state + 0x78). */
+/* rising_platform_update_l06_pal, the PAL copy of rising_platform_update_l06: the same C, where expr 0.016666668f becomes 0.02f; scale *(int *)(state + 0x74); scale *(int *)(state + 0x78). */
 #include "pvars/rising_platform.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -20,15 +20,15 @@ extern CollisionHit g_collision_hit_l06;
 extern int g_level_frame_count_l06 MACRO_ADDR;
 
 /* Raise and lower a platform while maintaining its motion sound. */
-void rising_l06_platform_update_pal(Moby *moby)
+void rising_platform_update_l06_pal(Moby *moby)
 {
-    Vector old_position, old_rotation, delta;
+    Vector oldPosition, oldRotation, delta;
     RisingPlatformVars *state = moby->pvars;
     int handle, phase, brightness;
     float time, wave;
     unsigned int selection;
-    qcopy(old_position, moby->position);
-    qcopy(old_rotation, moby->rot);
+    qcopy(oldPosition, moby->position);
+    qcopy(oldRotation, moby->rot);
     selection = moby->state;
     switch (selection) {
     case 0:
@@ -78,7 +78,7 @@ void rising_l06_platform_update_pal(Moby *moby)
     }
     if (coll_test_point(moby->position, 1, moby, 2.1f) &&
         !(moby->position[2] <= ((PlayerPosition *)&g_hero)->position[2]) &&
-        (!(char *)g_collision_hit_l06.moby || *(short *)((char *)g_collision_hit_l06.moby + 0xAA) != 0xEA3))
+        (!(char *)g_collision_hit_l06.moby || g_collision_hit_l06.moby->oclass != 0xEA3))
         goto stop;
     {
         VoicePoolRow *sound = VOICE_ROW(state->handle);
@@ -121,7 +121,7 @@ stop:
     state->handle = -1;
     }
     time = (float)g_level_frame_count_l06 * (0.02f);
-    phase = (int)time;
+    phase = time;
     wave = time - (float)phase;
     if (!(phase & 1))
         wave = 1.0f - wave;
@@ -131,6 +131,6 @@ stop:
         int mid = (brightness << 16) | hi;
         moby->glow_color = mid | brightness;
     }
-    FastVecSub(delta, moby->position, old_position);
-    moby_ride_from_poses(&state->ride, delta, old_rotation, moby->rot);
+    FastVecSub(delta, moby->position, oldPosition);
+    moby_ride_from_poses(&state->ride, delta, oldRotation, moby->rot);
 }

@@ -108,9 +108,9 @@ void bouncing_blast_projectile_update_pal(Moby *object)
                     if (target->in_view == 0 || moby_is_in_special_class_range(target) != 0)
                         continue;
                     description = moby_get_target_info(target);
-                    if (description != 0 && !(*(float *)description <= 0.0f) && target != 0 &&
+                    if (description != 0 && !(description->health <= 0.0f) && target != 0 &&
                         (char *)target->pclass != 0 &&
-                        *(short *)((char *)target->pclass + 0x46) == 5) {
+                        target->pclass->type == 5) {
                         float distance = fast_vec_dist(target->position, object->position);
                         if (distance < closest) {
                             closest = distance;
@@ -181,7 +181,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
                     Moby *target = g_nearby_mobys_l00[i];
                     TargetInfo *description = moby_get_target_info(target);
                     int special = moby_is_in_special_class_range(target);
-                    if (special != 0 || (description != 0 && *(float *)description > 0.0f &&
+                    if (special != 0 || (description != 0 && description->health > 0.0f &&
                                          description->hit_timer == 0)) {
                         QueueMobyImpact(target, &workspace.impact);
                         triggered = 1;

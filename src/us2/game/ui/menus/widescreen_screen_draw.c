@@ -82,44 +82,44 @@ static __inline__ void SetColor_0033B910(UiIcon *w, int c)
 }
 
 /* Draws the map screen: its sprites, the level spots and the cursor lines. */
-void map_screen_draw_us2(UiMapScreen *obj)
+void map_screen_draw_us2(UiMapScreen *screen)
 {
     int i;
-    char *base;
+    char *overlay;
 
-    sprite_draw(&obj->back);
-    sprite_draw(&obj->inner);
-    sprite_draw(&obj->frame);
-    label_draw_us2(&obj->title);
-    label_draw_us2(&obj->left_hint);
-    label_draw_us2(&obj->right_hint);
-    icon_draw(&obj->map);
+    sprite_draw(&screen->back);
+    sprite_draw(&screen->inner);
+    sprite_draw(&screen->frame);
+    label_draw_us2(&screen->title);
+    label_draw_us2(&screen->left_hint);
+    label_draw_us2(&screen->right_hint);
+    icon_draw(&screen->map);
     for (i = 0; i < 21; i++) {
-        widget_set_position(&obj->arrow, (float)g_map_spot_table[i].first + obj->position[0],
-                      (float)g_map_spot_table[i].second + obj->position[1], 0.0f, 0.0f);
-        icon_set(&obj->arrow, 0xE99E, g_map_spot_table[i].text);
-        widget_set_scale(&obj->arrow, g_map_spot_table[i].scale, g_map_spot_table[i].scale, 0.0f, 0.0f);
+        widget_set_position(&screen->arrow, (float)g_map_spot_table[i].first + screen->position[0],
+                      (float)g_map_spot_table[i].second + screen->position[1], 0.0f, 0.0f);
+        icon_set(&screen->arrow, 0xE99E, g_map_spot_table[i].text);
+        widget_set_scale(&screen->arrow, g_map_spot_table[i].scale, g_map_spot_table[i].scale, 0.0f, 0.0f);
         if (g_map_unlocked_flags[i] == 0)
-            SetColor_0033B910(&obj->arrow, 0x70A0C0C0);
+            SetColor_0033B910(&screen->arrow, 0x70A0C0C0);
         else
-            SetColor_0033B910(&obj->arrow, 0x7029A1FF);
+            SetColor_0033B910(&screen->arrow, 0x7029A1FF);
         if (g_map_visited_flags[i] != 0)
-            icon_draw(&obj->arrow);
+            icon_draw(&screen->arrow);
     }
-    base = g_map_overlay_state;
-    if (*(int *)(base + 0x230) < 21) {
-        UiSprite *first = obj->marks;
-        UiSprite *mid = &obj->marks[1];
-        UiSprite *bar = &obj->marks[2];
-        char *q = (char *)&obj->marks[0].base.vtable;
-        char *r = first;
-        int k;
+    overlay = g_map_overlay_state;
+    if (*(int *)(overlay + 0x230) < 21) {
+        UiSprite *first = screen->marks;
+        UiSprite *mid = &screen->marks[1];
+        UiSprite *bar = &screen->marks[2];
+        char *vtable_field = (char *)&screen->marks[0].base.vtable;
+        char *widget = first;
+        int widgets_left;
 
-        for (k = 2; k >= 0; k--) {
-            ENTRY *t = *(ENTRY **)q;
-            t->fn(r + t->n);
-            r += 76;
-            q += 76;
+        for (widgets_left = 2; widgets_left >= 0; widgets_left--) {
+            ENTRY *t = *(ENTRY **)vtable_field;
+            t->fn(widget + t->n);
+            widget += 76;
+            vtable_field += 76;
         }
         gfx_draw_screen_line((int)(widget_get_position(first)[0] + 1.0f),
                       (int)(widget_get_position(mid)[1] + 6.0f),

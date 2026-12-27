@@ -264,7 +264,7 @@ extern MobList g_level_update_mob_list;
 extern WaterSplashTable g_water_splash_table;
 
 extern unsigned char g_bouncing_weapon_index;
-extern int g_debris_l04_model_id __attribute__((sda));
+extern int g_debris_model_id_l04 __attribute__((sda));
 extern CollisionHit g_collision_hit_l04;
 
 /* A sixteen-byte record per spawn slot: three floats the level fills in. */

@@ -10,12 +10,10 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "structs/flight_motion.h"
+#include "game/particles.h"
 
-extern void moby_init_effect_from_table(void *);
-extern void moby_reset_counters_and_flag(void *);
-extern void part_l05_spawn_tail_trail_marks(void *);
-extern int g_route_l05_flag __attribute__((sda));
-extern int g_gate_l05_path_index NOT_SDA;
+extern int g_route_flag_l05 __attribute__((sda));
+extern int g_gate_path_index_l05 NOT_SDA;
 extern LevelPath *g_paths_l05[];
 extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 
@@ -35,13 +33,13 @@ void moby_follow_point_route(Moby *actor)
         moby_init_effect_from_table(actor);
         if (state->is_active != 0)
             level_append_object((int)actor, (int)moby_reset_counters_and_flag, 0, 0);
-        g_route_l05_flag = 0;
+        g_route_flag_l05 = 0;
         return;
     }
     movement = moby_get_motion_data(actor);
     if (movement->is_active == 0)
         return;
-    path = g_paths_l05[g_gate_l05_path_index];
+    path = g_paths_l05[g_gate_path_index_l05];
     one = 1;
     follower_set_state(actor, 11);
     if (state->has_arrived == 0) {
@@ -56,14 +54,14 @@ void moby_follow_point_route(Moby *actor)
     } else if (follower_has_reached_target(actor) != 0) {
         int next = state->route_point;
         if (next >= path->count)
-            g_route_l05_flag = one;
+            g_route_flag_l05 = one;
         else {
             state->route_point = next + 1;
             follower_set_push_vector(actor, &path->points[next]);
             movement->state_timer = 2000000;
         }
     }
-    if (g_route_l05_flag == 0) {
+    if (g_route_flag_l05 == 0) {
         moby_update_movement_state(actor);
         moby_check_player_in_view_and_range(actor, 1, 32.0f);
     }
@@ -91,7 +89,7 @@ void moby_follow_point_route(Moby *actor)
                 }
             }
         }
-        part_l05_spawn_tail_trail_marks(actor);
+        part_spawn_tail_trail_marks_l05(actor);
     }
     {
         VoicePoolRow *sound = VOICE_ROW(state->sound_1C0);

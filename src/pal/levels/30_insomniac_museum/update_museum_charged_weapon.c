@@ -29,12 +29,12 @@ extern int g_charge_weapon_state __attribute__((sda)), g_charge_weapon_initializ
 extern char *g_charge_weapon_moby __attribute__((sda));
 extern float g_charge_rate_up __attribute__((sda)), g_charge_rate_down __attribute__((sda)), g_weapon_charge_hold_level __attribute__((sda)), g_charge_boost_rate __attribute__((sda)), g_charge_max __attribute__((sda));
 extern void anim_start_blended_pal(void *,int,int,int);
-extern s32 hero_l00_set_move_state_pal(int,int);
+extern s32 hero_set_move_state_l00_pal(int,int);
 extern void hud_add_moby_marker(void *,unsigned int,float,void *,float,int,int,float,int);
 extern int sheepinator_is_mode_four(void),weapon_spend_ammo(int,int);
 extern int coll_process_hit(void *,int,void *,int,float);
 extern Moby *SpawnParticlePoolMoby_pal(void *,int,void *,void *);
-extern void ref_L00_003E8180_00(void *,void *),plasma_coil_draw_beams_pal(void);
+extern void gfx_register_overlay_draw_callback(void *,void *),plasma_coil_draw_beams_pal(void);
 typedef struct { float timer; int handle, anim, unknown; float charge, angle; char pad[8]; ChargeWeaponVec origin; float gap, sine, gap2, cosine; } ChargeWeaponVars;
 
 /* Updates the Plasma Coil weapon: it draws the aiming reticle, charges and recovers, and fires a projectile at the target (PAL version). */
@@ -86,7 +86,7 @@ void UpdateMuseumChargedWeapon_pal(Moby *obj) {
         g_charge_weapon_effects.reticle=-1;
         if (g_hero.lock_target) g_hero.aim_target=g_hero.lock_target;
         if (!g_charge_weapon_initialized) g_charge_weapon_initialized=1;
-        if (g_hero.state.current==HERO_STATE_LOOK) hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON,1);
+        if (g_hero.state.current==HERO_STATE_LOOK) hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON,1);
         enabled=1;
         if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) {
             if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) enabled=0;
@@ -183,7 +183,7 @@ void UpdateMuseumChargedWeapon_pal(Moby *obj) {
             if (st->charge<=g_weapon_charge_hold_level) { st->charge=g_weapon_charge_hold_level; g_charge_weapon_state=0; }
             break;
         }
-        if (obj->in_view) ref_L00_003E8180_00(plasma_coil_draw_beams_pal,obj);
+        if (obj->in_view) gfx_register_overlay_draw_callback(plasma_coil_draw_beams_pal,obj);
         st->angle=fast_subtract_rotations(st->angle,st->charge*PAL_SPEED(DEG(18)));
         st->sine=FastSin(st->angle*0.5f);
         st->cosine=FastCos(st->angle*0.5f);

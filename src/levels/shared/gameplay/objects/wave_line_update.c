@@ -4,7 +4,7 @@
 #include "moby_classes.h"
 #include "structs/gs_packet.h"
 #include "pvars/effect_with.h"
-#include "pvars/part_l16_spawn_explosion_burst.h"
+#include "pvars/part_spawn_explosion_burst_l16.h"
 #include "pvars/parented_explosion.h"
 #include "pvars/spark_records.h"
 #include "pvars/wave_line.h"
@@ -21,14 +21,13 @@
 #include "game/collision.h"
 #include "game/audio.h"
 #include "structs/moby_blocks.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
-typedef struct { Vec4 row[3]; Vec4 position; } Frame;
+typedef struct { Vec4 row[3]; Vec4 position; } GfxJitteredBillboardFrame;
 extern Vec4 g_billboard_corners_l00[4];
 
-extern void part_l00_spawn_explosion_burst_2(char *, char *);
-extern void SpawnBurstParticles(char *, char *);
-extern void part_spawn_explosion_burst_with_drift(char *, char *, char *);
-extern char ref_L00_004195C8_00[];
+extern char gfx_draw_fading_stretched_quads[];
 extern CameraSystem g_camera_l00;
 typedef struct SpawnState {
     short life;
@@ -57,11 +56,11 @@ typedef struct AttachedSpawnState {
 
 extern void func_002E6EF8(char *callback, char *object);
 
-extern char ref_L00_00415A38_00[];
+extern char screen_flash_and_glow_draw_any[];
 
-extern char ref_L00_00414350_00[];
+extern char screen_flash_and_glow_update_any[];
 
-extern unsigned char *part_l00_spawn_spinning(void *, void *, int);
+extern unsigned char *part_spawn_spinning_l00(void *, void *, int);
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
 
 /* One of the twenty-four 0xB0-byte records at g_spark_l00_records (claimed by spark_record_claim,
@@ -88,11 +87,8 @@ typedef struct {
 
 extern EffectRecord g_spark_l00_records[24];
 
-extern void UpdateWaveLineEffect(char *);
 /* Preserve the object argument passed to the empty callback in retail. */
 extern void func_L00_00414018_1(char *);
-extern void part_spawn_drifting_particles(char *);
-extern void spark_records_update(Moby *);
 
 /* Updates the wave line effect (moby class 4501). It follows the hero and its target, and lets go of its sound when it stops. */
 void wave_line_update(Moby *object)
@@ -256,18 +252,18 @@ void parented_explosion_update(Moby *object)
 
     if (FastDecTimer(handle) == 0) {
         FastDecTimer(&handle->timer);
-        func_002E6EF8(ref_L00_00414350_00, object);
+        func_002E6EF8(screen_flash_and_glow_update_any, object);
     } else {
         DeleteMoby(object);
     }
 }
 
 /* Draws a flat square sprite that faces the camera, with an optional roll and a random wobble in its texture. */
-void gfx_l00_draw_jittered_billboard_quad(Vec4 *position, float size, float offset, float roll,
+void gfx_draw_jittered_billboard_quad_l00(Vec4 *position, float size, float offset, float roll,
                        float unused, float jitter, int texture, int mode)
 {
     WorldQuad packet;
-    Frame frame;
+    GfxJitteredBillboardFrame frame;
     /* One 64-byte scratch area: the roll angles (later the offset), then the roll rotation,
        whose first two rows are reused for the projection's centre and point. */
     struct {
@@ -439,7 +435,7 @@ char *explosion_spawn(float size, char *position, int trigger, int kind, int red
             state->delay = 0;
             state->flags = 0;
         }
-        part_l00_spawn_explosion_burst_2(object, (char *)up);
+        part_spawn_explosion_burst_2_l00(object, (char *)up);
     }
     return object;
 }
@@ -451,7 +447,7 @@ void explosion_update(Moby *object)
 
     if (FastDecTimer(handle) == 0) {
         FastDecTimer(&handle->delay);
-        func_002E6EF8(ref_L00_00415A38_00, object);
+        func_002E6EF8(screen_flash_and_glow_draw_any, object);
     } else {
         DeleteMoby(object);
     }
@@ -462,7 +458,7 @@ void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float off
                        float unused, float jitter, int texture, int mode)
 {
     WorldQuad packet;
-    Frame frame;
+    GfxJitteredBillboardFrame frame;
     /* One 64-byte scratch area: the roll angles (later the offset), then the roll rotation,
        whose first two rows are reused for the projection's centre and point. */
     struct {
@@ -625,7 +621,7 @@ void part_spawn_drifting_particles(char *object)
         spawn[4] = FastCos(angle) * PER_SEC(1) * speed;
         spawn[5] = FastSin(angle) * PER_SEC(1) * speed;
         spawn[6] = 0.075f;
-        part_l00_spawn_spinning(spawn, &g_zero_vector_l00, 300);
+        part_spawn_spinning_l00(spawn, &g_zero_vector_l00, 300);
     }
 }
 
@@ -829,7 +825,7 @@ void effect_with_child_update(Moby *object)
         DeleteMoby(object);
     } else if (handle->length == 0.0f ||
                fast_bsphere_check((char *)handle + 0x30, (float)object->draw_dist) != 0) {
-        func_002E6EF8(ref_L00_004195C8_00, object);
+        func_002E6EF8(gfx_draw_fading_stretched_quads, object);
     }
 }
 

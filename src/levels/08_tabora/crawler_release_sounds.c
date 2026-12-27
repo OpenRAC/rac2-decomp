@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/sandfly.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
 #include "structs/camera.h"
@@ -21,25 +22,18 @@
 #include "game/render.h"
 #include "game/save.h"
 #include "game/ui.h"
-#include "structs/level_floors.h"
 #include "globals/screen_width.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
-
-extern struct Particle *part_l01_spawn_glow(void *position, int start_color, int end_color, float start_size,
-    float end_size, int life);
-extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+#include "game/particles.h"
+#include "game/vehicles.h"
+#include "globals/lens_flare.h"
 
 extern CollisionHit g_collision_hit_l08;
 
-typedef struct {
-    Moby *moby; s32 state; f32 intensity; s32 pad_c;
-    s16 alpha[16]; s16 tex[16]; s32 color[16]; f32 dist[16]; f32 scale[16];
-} LensFlare;
 extern LensFlare g_lens_flare_state_l08;
 extern CameraSystem g_camera_l08;
-extern int g_lens_l08_flare_base_size;
+extern int g_lens_flare_base_size_l08;
 extern ScreenWidth g_screen_width __attribute__((sda));
 
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
@@ -96,10 +90,8 @@ typedef struct {
 
 /* the 16-byte block at Ent+0x10 the driver works on */
 
-
 extern void sandfly_pick_flight_target(Moby *);
 
-extern void vehicle_compute_height_limits(Moby *);
 extern void sandfly_release_sounds(Moby *);
 
 /* the entry's sound handle and both of the moby's own handles are released */
@@ -141,10 +133,10 @@ int crawler_move_toward_goal(Moby *object, float accel, float unused1, float dam
     }
     if (state->alert_frames != 0 ||
         (object->state == 8 && object->behavior != 0) ||
-        vec_distance_xy(object->position, (u8 *)state + 0x3F0) < 5.0f)
+        vec_distance_xy(object->position, state->point) < 5.0f)
         state->unk_470 = 0;
-    result = moby_turn_toward_target_and_step(object, (u8 *)state + 0x3F0, state->unk_470);
-    amount = FastVecLength((u8 *)state + 0x1C0);
+    result = moby_turn_toward_target_and_step(object, state->point, state->unk_470);
+    amount = FastVecLength(state->move.velocity);
     amount += math_fabs(state->move.turn_velocity);
     if (result & 15) {
         fast_dec_word_timer((u8 *)state + 0x448);
@@ -368,7 +360,7 @@ void crawler_spawn_spit_effect(Moby *object)
    through the screen centre, faded by distance and by how far off-centre it is
    (RAC1 draw_lens_flare). The base size is read through a pointer: retail
    rematerializes its address inside the loop. */
-void gfx_l08_draw_lens_flare(Moby *object) {
+void gfx_draw_lens_flare_l08(Moby *object) {
     u8 *vars = object->pvars;
     f32 screen_position[4], screen_center[4], to_center[4], off[4], at[4];
     f32 dist, fade, fx, fy, half;
@@ -376,7 +368,7 @@ void gfx_l08_draw_lens_flare(Moby *object) {
     long long tex;
     int *base_size;
 
-    if (g_lens_flare_state_l08.state != 1 || (g_lens_flare_state_l08.moby->state & 0x80)) {
+    if (g_lens_flare_state_l08.state != 1 || (((Moby *)g_lens_flare_state_l08.object)->state & 0x80)) {
         g_lens_flare_state_l08.state = 0;
         return;
     }
@@ -385,7 +377,7 @@ void gfx_l08_draw_lens_flare(Moby *object) {
     dist = fast_vec_dist(g_camera_l08.pos, vars + 0x10);
     screen_center[0] = IntToFloat(g_screen_width.half_width);
     screen_center[1] = IntToFloat(g_screen_width.half_height);
-    base_size = &g_lens_l08_flare_base_size;
+    base_size = &g_lens_flare_base_size_l08;
     gfx_project_world_point_to_screen(screen_position, vars + 0x10);
     screen_position[0] = (screen_position[0] - IntToFloat(g_screen_width.left)) * 0.0625f;
     screen_position[1] = (screen_position[1] - IntToFloat(g_screen_width.top)) * 0.0625f;
@@ -429,7 +421,6 @@ extern RequestQueue g_request_queue_l08;
 extern s32 g_current_game_mode_l08[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
 extern Cuboid *g_cuboids_l08[] __attribute__((sda));
-extern void part_spawn_sparkles_and_glow_rings(u8 *);
 
 /* Updates the Glider moby (class 3675): it rises into place, turns slowly, and when the hero is near it plays a sound and removes itself. */
 void glider_update(Moby *self) {
@@ -480,7 +471,7 @@ void glider_update(Moby *self) {
 }
 
 /* Moves a thrown object by its speed, bounces it off walls, carries its mount along, and removes it when it stops or leaves the level. */
-void thrown_l08_object_update(Moby *object)
+void thrown_object_update_l08(Moby *object)
 {
     float position[4];
     ThrownObjectVars *state = object->pvars;
@@ -525,7 +516,7 @@ void thrown_l08_object_update(Moby *object)
 }
 
 /* Sprays a ring of dust puffs around a point, flying outward and upward. */
-void part_spawn_dust_burst(char *moby, void *position, int count,
+void part_spawn_dust_burst(Moby *moby, void *position, int count,
                       float speed, float rise, float maxRadius, float minRadius,
                       float size, float endSize)
 {
@@ -543,7 +534,7 @@ void part_spawn_dust_burst(char *moby, void *position, int count,
             y *= math_random_float_range(minRadius, maxRadius);
             offset[1] = y;
             offset[2] = 0;
-            matrix_mul_vec3(offset, offset, moby + 0xC0);
+            matrix_mul_vec3(offset, offset, moby->rot_rows[0]);
             {
                 float range = speed * ((maxRadius - FastVecLength(offset)) * PER_SEC(1)) / maxRadius;
                 vec_scale_to_length(velocity, offset, math_random_float_range(range * 0.25f, range));
@@ -581,9 +572,9 @@ void part_spawn_ground_sparkles(Moby *moby)
         position[0] = FastCos(angle) * radius;
         position[1] = FastSin(angle) * radius;
         position[2] = 0.0f;
-        FastVecAdd(position, position, (char *)moby + 0x10);
+        FastVecAdd(position, position, moby->position);
         position[2] = vars->f1B0 + 0.025f;
-        part_l01_spawn_glow(position, 0x38002028, 0x2020, first, second, life);
+        part_spawn_glow_l01(position, 0x38002028, 0x2020, first, second, life);
     }
 }
 
@@ -624,51 +615,51 @@ extern Moby *g_moby_pool_start_l08[] __attribute__((sda));
 
 /* Picks the next point the sandfly flies to: near a friend or the hero, or at random, pushed away from walls. */
 void sandfly_pick_flight_target(Moby *object) {
-    char *state = object->pvars;
+    SandflyVars *state = (SandflyVars *)object->pvars;
 
-    if (!coll_test_point_against_shapes(state + 0x160, *(int *)(state + 0x1A8), -1, -1, -1)) {
-        if ((rand() & 1) || *(int *)(state + 0x144) == 2 || *(short *)(state + 0x1BC)) {
-            if (*(int *)(state + 0x184) == -1 || (rand() & 1)) {
-                qcopy(state + 0x160, state + 0x150);
+    if (!coll_test_point_against_shapes(&state->offset_x, state->unk_1A8, -1, -1, -1)) {
+        if ((rand() & 1) || state->attack_kind == 2 || state->attack_delay) {
+            if (state->moby_index_184 == -1 || (rand() & 1)) {
+                qcopy(&state->offset_x, state->goal);
             } else {
-                *(float *)(state + 0x160) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
+                state->offset_x = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
                 {
                     float y = FastSin(math_random_float_range(-PI, PI)) * 3.0f;
-                    int handle = *(int *)(state + 0x184);
+                    int handle = state->moby_index_184;
                     char *entry = g_moby_pool_start_l08[0];
-                    *(float *)(state + 0x168) = 0;
-                    *(float *)(state + 0x164) = y;
-                    FastVecAdd(state + 0x160, state + 0x160, entry + (handle << 8) + 0x10);
+                    state->unk_168 = 0;
+                    state->offset_y = y;
+                    FastVecAdd(&state->offset_x, &state->offset_x, entry + (handle << 8) + 0x10);
                 }
             }
-            *(float *)(state + 0x168) += 1.7f;
+            *(float *)&state->unk_168 += 1.7f;
         } else {
-            *(float *)(state + 0x160) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
+            state->offset_x = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
             {
                 float y = FastSin(math_random_float_range(-PI, PI)) * 1.2f;
-                *(float *)(state + 0x168) = 0;
-                *(float *)(state + 0x164) = y;
-                FastVecAdd(state + 0x160, state + 0x160, g_hero.motion.pos);
+                state->unk_168 = 0;
+                state->offset_y = y;
+                FastVecAdd(&state->offset_x, &state->offset_x, g_hero.motion.pos);
             }
-            *(float *)(state + 0x168) += 1.7f;
+            *(float *)&state->unk_168 += 1.7f;
         }
-        if (*(short *)(state + 0x1BC) && vec_distance_xy(state + 0x160, g_hero.motion.pos) < 3.0f) {
+        if (state->attack_delay && vec_distance_xy(&state->offset_x, g_hero.motion.pos) < 3.0f) {
             float offset = math_random_float_range(3.0f, 5.0f);
-            float value = *(float *)(state + 0x160);
-            *(float *)(state + 0x160) = (rand() & 1) ? value - offset : value + offset;
+            float value = state->offset_x;
+            state->offset_x = (rand() & 1) ? value - offset : value + offset;
             offset = math_random_float_range(3.0f, 5.0f);
-            value = *(float *)(state + 0x164);
-            *(float *)(state + 0x164) = (rand() & 1) ? value - offset : value + offset;
+            value = state->offset_y;
+            state->offset_y = (rand() & 1) ? value - offset : value + offset;
         }
-    } else if (*(int *)(state + 0x1A8) == -1) {
-        math_closest_point_on_polygon_edge(state + 0x160, state + 0x160, g_path_segment_list + 0x10, *(int *)g_path_segment_list);
+    } else if (state->unk_1A8 == -1) {
+        math_closest_point_on_polygon_edge(&state->offset_x, &state->offset_x, g_path_segment_list + 0x10, *(int *)g_path_segment_list);
     }
-    if (CollLine((char *)object + 0x10, state + 0x160, 2, object, 0)) {
-        FastVecSub(state + 0x160, g_collision_hit_l08.point.i, state + 0x160);
-        vec_scale_to_length(state + 0x160, state + 0x160, 2.0f);
-        FastVecAdd(state + 0x160, state + 0x160, g_collision_hit_l08.point.i);
+    if (CollLine(object->position, &state->offset_x, 2, object, 0)) {
+        FastVecSub(&state->offset_x, g_collision_hit_l08.point.i, &state->offset_x);
+        vec_scale_to_length(&state->offset_x, &state->offset_x, 2.0f);
+        FastVecAdd(&state->offset_x, &state->offset_x, g_collision_hit_l08.point.i);
     }
-    *(float *)(state + 0x168) = coll_probe_ground_height_below(state + 0x160, 0, 4.0f) + 1.7f;
+    *(float *)&state->unk_168 = coll_probe_ground_height_below(&state->offset_x, 0, 4.0f) + 1.7f;
 }
 
 /* the swing angle is folded into the moby's frame and the subobject is ticked */

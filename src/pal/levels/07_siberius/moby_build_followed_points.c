@@ -22,49 +22,49 @@ extern int g_followed_point_vec __attribute__((sda));
 
 /* Places four marker points around the level object, scaled and turned to match the object it follows. */
 void moby_build_followed_points_pal(void) {
-    Vec2 rotation[3];
-    Vec2 quat[3];
-    Moby *followed_obj;
-    int slot_index;
+    Vec2 mat[3];
+    Vec2 buf[3];
+    Moby *obj;
+    int idx;
     f32 scale;
-    Vec2 *point;
-    Vec2 *base_point;
+    Vec2 *p;
+    Vec2 *q;
     int i;
 
     if (g_current_map_index != LEVEL_SIBERIUS)
         return;
 
-    followed_obj = 0;
-    slot_index = -1;
+    obj = 0;
+    idx = -1;
     switch (g_scene_playback_state_l07.selected) {
     case 2:
-        followed_obj = (void *)g_scene_playback_state_l07.objects[4];
-        slot_index = 2;
+        obj = (void *)g_scene_playback_state_l07.objects[4];
+        idx = 2;
         break;
     case 3:
-        followed_obj = (void *)g_scene_playback_state_l07.objects[4];
-        slot_index = 2;
+        obj = (void *)g_scene_playback_state_l07.objects[4];
+        idx = 2;
         break;
     }
-    if (slot_index != -1 && followed_obj != 0) {
-        if ((s32)g_scene_playback_state_l07.objects[slot_index] != 0) {
+    if (idx != -1 && obj != 0) {
+        if ((s32)g_scene_playback_state_l07.objects[idx] != 0) {
             g_scene_playback_state_l07.capture = &g_followed_points_matrix;
-            point = g_followed_points_matrix.m;
-            base_point = (Vec2 *)&g_followed_point_vec;
+            p = g_followed_points_matrix.m;
+            q = (Vec2 *)&g_followed_point_vec;
 
-            vec_fast_to_int_helper((u8 *)followed_obj->cur_frame_data + 0x10, quat);
-            quaternion_to_rotation_basis(quat, rotation);
-            scale = followed_obj->scale / followed_obj->pclass->scale;
+            vec_fast_to_int_helper((u8 *)obj->cur_frame_data + 0x10, buf);
+            quaternion_to_rotation_basis(buf, mat);
+            scale = obj->scale / obj->pclass->scale;
 
             for (i = 0; i < 4; i++) {
-                matrix_mul_vec3(point, base_point, rotation);
-                FastVecScale(point, point, scale);
-                FastVecAdd(point, point, (Vec2 *)((u8 *)followed_obj + 0x10));
-                point++;
-                base_point++;
+                matrix_mul_vec3(p, q, mat);
+                FastVecScale(p, p, scale);
+                FastVecAdd(p, p, (Vec2 *)(obj->position));
+                p++;
+                q++;
             }
 
-            ((L07Mat *)(void *)g_scene_playback_state_l07.capture)->f68 = (s32)g_scene_playback_state_l07.objects[slot_index];
+            ((L07Mat *)(void *)g_scene_playback_state_l07.capture)->f68 = (s32)g_scene_playback_state_l07.objects[idx];
         }
     }
     if (g_scene_playback_state_l07.selected == 2) {

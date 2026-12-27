@@ -8,17 +8,17 @@
 #include "vector_math.h"
 #include "pvars/hoverbike_racer.h"
 #include "game/math.h"
+#include "game/animation.h"
 #include "globals/race_challenge_entry.h"
 
 /* This body reads a small-data word through $gp. */
 
 extern s32 g_current_map_index;
 extern s32 g_hoverbike_race_index __attribute__((sda));
-extern char ref_L04_00400D48_00[];
+extern char g_linked_level_number_b[];
 extern LevelPath *g_paths_l04[];
 extern RaceChallengeEntry g_race_challenge_table[];
-extern s32 ref_L04_00400D48_02(u8 *a0, u8 *a1, s32 a2);
-extern void anim_sample_key_track(float, float, u8 *, u8 *, u8 *, u8 *);
+extern s32 FindNearestRoutePointIndex_any(u8 *a0, u8 *a1, s32 a2);
 
 /* Picks a route and the nearest point on it for a racing hoverbike, then points its steering at that spot. */
 void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 snap_to_point)
@@ -30,7 +30,7 @@ void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 sna
     f32 route_length;
     u8 *route;
 
-    if ((s32)ref_L04_00400D48_00 == 0x28 || g_current_map_index == LEVEL_BARLOW) {
+    if ((s32)g_linked_level_number_b == 0x28 || g_current_map_index == LEVEL_BARLOW) {
         if (rider_vars->anim_id == -1) {
             bike->route = g_paths_l04[bike->path];
         } else if (g_race_challenge_table[g_hoverbike_race_index].flags & 4) {
@@ -41,7 +41,7 @@ void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 sna
         }
     }
     if (point_index == -1) {
-        point_index = ref_L04_00400D48_02(racer, bike->route, 1);
+        point_index = FindNearestRoutePointIndex_any(racer, bike->route, 1);
     }
     if (snap_to_point != 0) {
         vec_copy(racer->position, bike->route + point_index * 16 + 0x10);
@@ -84,7 +84,7 @@ typedef struct {
     int routes[10];             /* 0x6E0 */
 } RacerVarsBBC;
 
-extern char ref_L04_00400AB0_00[];     /* an absolute symbol: 4 in level 04 */
+extern char g_linked_level_number_a[];     /* an absolute symbol: 4 in level 04 */
 
 /* Returns the index of the point of path nearest to the moby: a coarse pass over every
    fifth point, then a pass over the ten points around the best one, wrapping at the ends.
@@ -126,7 +126,7 @@ int FindNearestRoutePointIndex(Moby *moby, Route *path, int clamp)
     }
 
     if (clamp) {
-        if ((int)ref_L04_00400AB0_00 == 40 || g_current_map_index == LEVEL_BARLOW) {
+        if ((int)g_linked_level_number_a == 40 || g_current_map_index == LEVEL_BARLOW) {
             LevelPath *route6;
 
             if (moby->oclass == MOBY_CLASS_HOVERBIKE_RACE) {

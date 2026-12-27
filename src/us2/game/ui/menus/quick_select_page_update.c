@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
-
-extern void weapon_menu_sync_slots(void);
-extern int resident_quick_select_screen_update(int);
+#include "game/weapons.h"
+#include "game/ui.h"
 
 /* Menu input handler: confirm keeps the current selection, back or cancel closes the menu, anything else is passed to the menu helper. */
 int quick_select_page_update_us2(void) {
@@ -16,7 +15,7 @@ int quick_select_page_update_us2(void) {
         weapon_menu_sync_slots();
         result = 1;
     } else {
-        resident_quick_select_screen_update(flags);
+        ui_update_quick_select_screen(flags);
     }
     return result;
 }

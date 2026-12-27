@@ -54,7 +54,7 @@ int skill_points_page_draw(void) {
         row_text = GetLocalizedString(g_skill_text_entries[entry_index][0]);
         if (g_item_enabled_flags[entry_index]) color = 0x7029A1FF;
         color &= 0xFFFFFF;
-        if (i == 0 || i == 4) color |= DMA_CNT(0);
+        if (i == 0 || i == 4) color |= 0x10000000;
         else if (i == 1 || i == 3) color |= VIF_DIRECT(0);
         else {
             color |= 0x70000000;

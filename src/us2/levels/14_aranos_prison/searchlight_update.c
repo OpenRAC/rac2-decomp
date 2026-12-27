@@ -9,11 +9,7 @@
 #include "game/math.h"
 #include "game/text.h"
 #include "game/render.h"
-
-/* searchlight_update_us2, the USA v2.00 copy of searchlight_update: the same C, where both messages
- * are looked up by id (GetLocalizedString) and level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_us2. */
-
-extern void searchlight_draw_glow(char *);
+#include "game/particles.h"
 
 typedef struct PrisonLight {
     u8 pad00[0x20];
@@ -29,12 +25,18 @@ typedef struct PrisonLight {
     u32 pending;         /* 0x98 */
 } PrisonLight;
 
-/* Its state block: the beam level, the done flag and the sound slot. */
 typedef struct PrisonLightState {
     float level;         /* 0x0 */
     int done;            /* 0x4 */
     int sound;           /* 0x8 */
 } PrisonLightState;
+
+/* searchlight_update_us2, the USA v2.00 copy of searchlight_update: the same C, where both messages
+ * are looked up by id (GetLocalizedString) and ui_show_help_short_l00 becomes ui_show_help_short_l00_us2. */
+
+extern void searchlight_draw_glow(char *);
+
+/* Its state block: the beam level, the done flag and the sound slot. */
 
 extern int g_level_frame_count_l14;
 extern int g_searchlight_period SDATA(D_L14_001B17C0);
@@ -43,35 +45,34 @@ extern float g_searchlight_level_offset SDATA(D_L14_001B17C8);
 extern float g_searchlight_approach_rate SDATA(D_L14_001B17D0);
 extern float g_searchlight_decay_rate MACRO_ADDR;
 
-extern void level_l00_call_module_handler_with_arg_9_us2(void *, int);
-extern void part_spawn_spark_side(void *);
+extern void ui_show_help_short_l00_us2(void *, int);
 
 /* Searchlight (USA v2.00): once triggered it plays its sound and pulses the beam level, then
    fades out and removes itself. */
-void searchlight_update_us2(PrisonLight *moby)
+void searchlight_update_us2(PrisonLight *object)
 {
-    PrisonLightState *state = moby->vars;
+    PrisonLightState *state = object->vars;
     float angle, denominator;
     int period, ticks;
     unsigned int counter, previous;
     unsigned short flags;
 
-    switch (moby->state) {
+    switch (object->state) {
     case 0:
-        moby_set_state(moby, 1, -1);
+        moby_set_state(object, 1, -1);
         state->sound = -1;
         break;
     case 1:
         if (g_hero.vehicle_mode != HERO_AS_CLANK)
             break;
-        if (moby->update)
-            part_spawn_spark_side(moby);
-        if (moby_get_hit(moby, 0x10000, 0) || flag_is_third_pending_set(moby)) {
-            level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x2F53), 240);
-            moby_set_state(moby, 2, -1);
+        if (object->update)
+            part_spawn_spark_side(object);
+        if (moby_get_hit(object, 0x10000, 0) || flag_is_third_pending_set(object)) {
+            ui_show_help_short_l00_us2(GetLocalizedString(0x2F53), 240);
+            moby_set_state(object, 2, -1);
         }
-        if ((void *)g_sound_state.voices[state->sound].moby != moby || !g_sound_state.voices[state->sound].state)
-            state->sound = PlayMobySound(0, 4, moby);
+        if ((void *)g_sound_state.voices[state->sound].moby != object || !g_sound_state.voices[state->sound].state)
+            state->sound = PlayMobySound(0, 4, object);
         break;
     case 2:
         ticks = g_level_frame_count_l14;
@@ -82,30 +83,30 @@ void searchlight_update_us2(PrisonLight *moby)
         angle /= denominator;
         angle = FastSin(angle - PI);
         ApproachValue(&state->level, g_searchlight_level_scale * angle + g_searchlight_level_offset, g_searchlight_approach_rate * PER_SEC(1));
-        gfx_add_draw_callback_first(searchlight_draw_glow, moby);
-        counter = moby->frames;
+        gfx_add_draw_callback_first(searchlight_draw_glow, object);
+        counter = object->frames;
         previous = counter++;
-        moby->frames = counter;
+        object->frames = counter;
         if (previous >= 181)
             state->done = 1;
-        if (state->sound != -1 && (void *)g_sound_state.voices[state->sound].moby == moby && g_sound_state.voices[state->sound].state)
+        if (state->sound != -1 && (void *)g_sound_state.voices[state->sound].moby == object && g_sound_state.voices[state->sound].state)
             snd_stop_voice(state->sound);
         state->sound = -1;
         if (!g_hero.vehicle_mode) {
-            level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x2F54), 240);
-            flags = moby->flags;
-            moby->pending = 0;
+            ui_show_help_short_l00_us2(GetLocalizedString(0x2F54), 240);
+            flags = object->flags;
+            object->pending = 0;
             flags |= 0x41;
             flags &= 0xefff;
-            moby->flags = flags;
-            moby_set_state(moby, 3, -1);
+            object->flags = flags;
+            moby_set_state(object, 3, -1);
         }
         break;
     case 3:
-        gfx_add_draw_callback_first(searchlight_draw_glow, moby);
+        gfx_add_draw_callback_first(searchlight_draw_glow, object);
         ApproachValue(&state->level, 0.0f, g_searchlight_decay_rate * PER_SEC(1));
         if (state->level == 0.0f)
-            DeleteMoby(moby);
+            DeleteMoby(object);
         break;
     }
 }

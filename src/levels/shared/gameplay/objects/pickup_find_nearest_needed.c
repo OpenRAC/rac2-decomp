@@ -1,25 +1,25 @@
 #include "common.h"
+#include "structs/space_ship_ammo.h"
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
 
-typedef struct Ctl { int f0, f4, f8, fC; } Ctl;
 extern int g_space_ship_max_health[] MACRO_ADDR;
-extern Ctl *g_space_ship_pickup_slots[] MACRO_ADDR;
+extern SpaceShipAmmo *g_space_ship_ammo[] MACRO_ADDR;
 extern char *g_pickup_slot_table[3][60];
 extern float g_planet_radius __attribute__((sda));
 
 /* Looks for the nearest spawned pickup that the ship needs and is close enough. Copies its position to the output and returns 1 if found. */
 int pickup_find_nearest_needed(Moby *obj, VecQuad *out) {
     int count = g_space_ship_max_health[0];
-    Ctl *ctl = g_space_ship_pickup_slots[0];
+    SpaceShipAmmo *ammo = g_space_ship_ammo[0];
     int flags = 0, found = 0, i, bit;
     float best;
     SpaceShipVars *state = obj->pvars;
-    if (ctl->f8 <= 2) flags |= 2;
-    if (ctl->fC <= 0) flags |= 2;
+    if (ammo->ammo <= 2) flags |= 2;
+    if (ammo->second_ammo <= 0) flags |= 2;
     if (state->info.health < (float)(count - count / 6)) flags |= 1;
     best = 30.0f;
     for (bit = 1, i = 0; i < 3; i++, bit <<= 1) {

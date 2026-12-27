@@ -28,7 +28,7 @@ extern int g_level_frame_count_l14;
 extern Cuboid *g_cuboids_l14;
 extern RequestQueue g_request_queue_l14;
 extern short **g_item_trigger_lists[];
-extern char g_str_l14_item_trigger_debug[];
+extern char g_str_item_trigger_debug_l14[];
 
 
 /* Updates a trigger that checks the player has the needed item, then plays the result and removes itself. */
@@ -77,7 +77,7 @@ void item_check_trigger_update(Moby *trigger)
                         continue;
                 }
                 if (req_push_queue(&g_request_queue_l14, item_id) == 0 && index == 0) {
-                    STUB_printf(g_str_l14_item_trigger_debug, trigger->oclass, trigger->uid, g_current_map_index, vars->request_list, item_id);
+                    STUB_printf(g_str_item_trigger_debug_l14, trigger->oclass, trigger->uid, g_current_map_index, vars->request_list, item_id);
                     return;
                 }
                 fail = 0;

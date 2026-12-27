@@ -18,7 +18,7 @@ extern f32 g_boss_speed_normal __attribute__((sda));
 extern f32 g_boss_rate_alt __attribute__((sda));
 extern f32 g_boss_speed_alt __attribute__((sda));
 extern f32 g_boss_angle_scale __attribute__((sda));
-extern f32 g_boss_l07_turn_rate __attribute__((sda));
+extern f32 g_boss_turn_rate_l07 __attribute__((sda));
 extern f32 g_boss_turn_speed __attribute__((sda));
 extern f32 g_boss_bank_scale __attribute__((sda));
 /* Moves the boss toward its target point, either riding its platform or facing the player, with limited speed. It also tilts the boss as it moves. */
@@ -62,7 +62,7 @@ void boss_move_toward_target(Moby *obj,f32 limit)
  angle=FastVecDot(obj->rot_rows[1],vars->up)*g_boss_angle_scale;
  if(angle>DEG(90)) angle=DEG(90);
  else if(angle< -DEG(90)) angle= -DEG(90);
- turnRate=g_boss_l07_turn_rate;
+ turnRate=g_boss_turn_rate_l07;
  turnSpeed=g_boss_turn_speed;
  turnRate*=DEG_PER_SEC_SQ(1);
  turnSpeed*=DEG_PER_SEC(1);

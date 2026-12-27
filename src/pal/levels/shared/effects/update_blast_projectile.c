@@ -8,15 +8,15 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 extern int coll_sweep_from_object(void *, float, void *, int, float, float, int, int, int);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void ref_L12_00407DE8_00(void *, void *);
-extern void blast_projectile_draw_glow(void *);
 extern CollisionHit g_collision_hit_l12;
 
-/* Projectile update (the projectile_l16_update family): expires after 240 frames, moves along its
+/* Projectile update (the projectile_update_l16 family): expires after 240 frames, moves along its
  * velocity and, on a hit, unless the object hit is the one its state records at +0x10, sends a
  * blast request (velocity scaled 1.5, or 3 with no object hit) through coll_process_hit. Both blast
  * branches are written out in full; cross-jumping merges their common tails, as in retail. */
@@ -72,5 +72,5 @@ void UpdateBlastProjectile_pal(Moby *obj) {
         DeleteMoby(obj);
         return;
     }
-    ref_L12_00407DE8_00(blast_projectile_draw_glow,obj);
+    gfx_register_overlay_draw_callback(blast_projectile_draw_glow,obj);
 }

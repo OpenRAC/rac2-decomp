@@ -6,13 +6,10 @@
 #include "structs/hero.h"
 #include "game/particles.h"
 #include "game/hero.h"
+#include "game/camera.h"
 #include "globals/tutorial_probe_context.h"
 
 extern int g_current_game_mode_l00 __attribute__((sda));
-
-extern void SpawnHeroItemMobies(void);
-
-extern void level_fade_glow_colors(void);
 
 extern ScenePlaybackState g_scene_playback_state_l00;
 

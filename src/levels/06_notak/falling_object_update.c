@@ -44,7 +44,7 @@ typedef struct { char prefix[0x80]; Vector position; } PlatformPlayer;
 
 
 /* Updates a falling object: it moves, checks what it touches, and bounces or breaks when it hits something. */
-void falling_l06_object_update(Moby *obj) {
+void falling_object_update_l06(Moby *obj) {
     struct {
         Vec4 velocity, normal, old, surface;
         struct {
@@ -120,7 +120,7 @@ void falling_l06_object_update(Moby *obj) {
         if (*(int *)(ctx + 0x14) < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(obj, &frame.velocity, &frame.normal);
     }
 }
 
@@ -150,7 +150,7 @@ typedef struct {
     int group;
 } SpawnerState;
 
-extern unsigned int return_l00_zero(Moby *);
+extern unsigned int return_zero_l00(Moby *);
 extern void STUB_printf(const char *, ...);
 extern char g_str_falling_object_debug[];
 extern int g_level_frame_count_l06[] __attribute__((sda));
@@ -198,7 +198,7 @@ Moby *SpawnSpawnerChild(Moby *parent, VecQuad *position)
         if (state->small)
             child->scale = child->pclass->scale * 0.1f;
 
-        part = return_l00_zero(child);
+        part = return_zero_l00(child);
         if (part) {
             part->f94 = 0;
             part->f68 = 0;
@@ -240,16 +240,16 @@ void spawner_update_damage_timer(Moby *moby, Spawner1885Vars *vars)
         vars->time_left = time_left;
         if (time_left > 0.0f) {
             vars->fade.color[0] = 0x5A;
-            gfx_start_color_fade(moby, (char *)vars + 0x50);
+            gfx_start_color_fade(moby, &vars->fade);
         } else {
             SetDeathBits(moby, 0, 3);
             moby->state = 2;
             vars->fade.color[0] = 0x78;
-            gfx_start_color_fade(moby, (char *)vars + 0x50);
+            gfx_start_color_fade(moby, &vars->fade);
         }
     }
     moby->hit_slot = 0xFF;
-    gfx_update_color_fade(moby, (char *)vars + 0x50);
+    gfx_update_color_fade(moby, &vars->fade);
 }
 
 

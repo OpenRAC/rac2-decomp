@@ -4,11 +4,11 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
+#include "game/system.h"
+#include "game/vehicles.h"
 extern ShipItem g_ship_items_l05[];
 extern int g_level_challenge_state_l05[];
 extern CameraSystem g_camera_l05;
-extern int hero_is_state_flag_set(void);
-extern void ship_start_crash_recovery(void *);
 /* Applies damage to the hero: first from the shield-like slot, then from health. */
 void hero_apply_damage(float amount)
 {
@@ -36,7 +36,7 @@ void hero_apply_damage(float amount)
         if (state[0x28/4] <= 0) {
             state[0x88/4]++;
             state[0x28/4] = 0;
-            if (*(s16 *)((char *)g_camera_l05.current+0x86) == 25) ship_start_crash_recovery((char *)g_camera_l05.current);
+            if (g_camera_l05.current->id == 25) ship_start_crash_recovery(g_camera_l05.current);
             else hero_record_play_counters();
         }
     }

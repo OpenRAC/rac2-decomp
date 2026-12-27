@@ -9,6 +9,17 @@
 
 #include "structs/hero.h"
 #include "structs/vector.h"
+
+typedef struct {
+    float f00;
+    char pad04[0xC - 0x4];
+    int f0C;
+    int f10;
+    int countdown;
+    short entries[4];
+    int words[4];
+} OwnerState;
+
 extern char *g_trail_owner __attribute__((sda));
 extern unsigned char g_voice_bank_index[];
 extern char *g_moby_classes_l00[];
@@ -20,16 +31,6 @@ extern VecQuad g_trail_up_vectors MACRO_ADDR, g_trail_forward_vectors MACRO_ADDR
 extern float g_trail_effect_length __attribute__((sda));
 extern float g_electric_ribbon_alpha_scale __attribute__((sda));
 extern char g_effect_trail_histories[];
-extern void fade_set_level(int);
-typedef struct {
-    float f00;
-    char pad04[0xC - 0x4];
-    int f0C;
-    int f10;
-    int countdown;
-    short entries[4];
-    int words[4];
-} OwnerState;
 
 /* Creates the single object of this kind (0x1192 when mode is set, 0xA5C otherwise) unless one
    exists or the gate refuses, builds its basis from its angles, stores the scaled basis
@@ -56,7 +57,7 @@ unsigned char *CreateTrailOwnerMoby_pal(int mode)
         return 0;
     }
 
-    owner = (Moby *)CreateMoby(mode ? 0x1192 : 0xA5C);
+    owner = (Moby *)CreateMoby(mode ? MOBY_CLASS_TESLA_BARRIER : MOBY_CLASS_SHIELD_CHARGER);
     if (owner != 0) {
         state = owner->pvars;
         g_trail_owner = (char *)owner;

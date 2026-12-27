@@ -33,17 +33,17 @@ extern s32 g_scene_trigger_flag_l11 MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 
 void level_update_progress_flags_us2(u8 *moby) {
-    Moby *moby_bytes = moby;
-    int state = moby_bytes->state;
-    LevelProgressFlagsVars *vars = moby_bytes->pvars;
+    Moby *self = moby;
+    int state = self->state;
+    LevelProgressFlagsVars *vars = self->pvars;
     int i;
 
     if (state != 1) {
         if (state < 2) {
             if (state == 0) {
-                moby_bytes->update_dist = 0xFF;
+                self->update_dist = 0xFF;
                 g_creature_burst_count = 0;
-                moby_set_state(moby_bytes, 1, -1);
+                moby_set_state(self, 1, -1);
             }
         }
         return;

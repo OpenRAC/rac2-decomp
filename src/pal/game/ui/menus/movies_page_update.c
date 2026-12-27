@@ -33,11 +33,11 @@ extern ExtrasPageFlagTargets *g_extras_page_flag_targets[];
 int movies_page_update_pal(void)
 {
     int sound = -1;
-    int movie_a = -1;
-    int movie_b = -1;
+    int firstId = -1;
+    int secondId = -1;
     int result = 0;
     int flags = g_pad_state.pressed_unmasked;
-    int old_cursor = g_extras_page_cursor;
+    int oldCursor = g_extras_page_cursor;
 
     if (flags & PAD_TRIANGLE) {
         g_extras_page_cursor = 0;
@@ -59,10 +59,10 @@ int movies_page_update_pal(void)
         if (g_pad_state.pressed_unmasked & PAD_CROSS) {
             switch (g_extras_page_cursor) {
             case 2:
-                if (g_extras_page_unlocked[g_extras_page_cursor] != 0) { sound = 4; movie_a = 0xBD; movie_b = 0xBE; } else sound = 5;
+                if (g_extras_page_unlocked[g_extras_page_cursor] != 0) { sound = 4; firstId = 0xBD; secondId = 0xBE; } else sound = 5;
                 break;
             case 3:
-                if (g_extras_page_unlocked[g_extras_page_cursor] != 0) { sound = 4; movie_a = 0xC1; } else sound = 5;
+                if (g_extras_page_unlocked[g_extras_page_cursor] != 0) { sound = 4; firstId = 0xC1; } else sound = 5;
                 break;
             case 1:
                 if (g_extras_page_unlocked[g_extras_page_cursor] != 0) {
@@ -81,7 +81,7 @@ int movies_page_update_pal(void)
             default:
                 break;
             }
-            if (movie_a != -1) {
+            if (firstId != -1) {
                 RequestQueue *obj;
                 menu_restore_saved_screen_image(0);
                 g_menu_system.return_page = g_menu_system.current;
@@ -89,9 +89,9 @@ int movies_page_update_pal(void)
                 g_menu_system.saved_decode_mode = g_loader_state_word;
                 D_001A7478_sda = 2;
                 obj = &g_request_queue;
-                req_push_queue(obj, movie_a);
-                if (movie_b != -1)
-                    req_push_queue(obj, movie_b);
+                req_push_queue(obj, firstId);
+                if (secondId != -1)
+                    req_push_queue(obj, secondId);
                 req_launch_queued(obj);
             }
             if (sound != -1)
@@ -102,12 +102,12 @@ int movies_page_update_pal(void)
         else
             ((MenuGrid *)&g_extras_page_fields)->right = g_extras_page_cursor;
         if (g_extras_page_unlocked_gp[g_extras_page_cursor] != 0) {
-            if (old_cursor == g_extras_page_cursor) {
+            if (oldCursor == g_extras_page_cursor) {
                 if (g_music_state.read_state == 0) {
                     MenuGrid *menu = &g_extras_page_fields;
-                    if (menu->down == old_cursor && menu->cols == 2) {
+                    if (menu->down == oldCursor && menu->cols == 2) {
                         g_extras_page_flag_targets[0]->flags &= -5;
-                    } else if (menu->left == old_cursor && menu->cols == 4) {
+                    } else if (menu->left == oldCursor && menu->cols == 4) {
                         g_extras_page_flag_targets[0]->flags &= -5;
                     }
                 }

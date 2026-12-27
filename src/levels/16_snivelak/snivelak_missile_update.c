@@ -97,8 +97,8 @@ void snivelak_missile_update(Moby *moby)
             if (state->timing.progress[2] >= 1.0f) moby_set_state(moby, 1, -1);
             if (CollLine(oldPosition, moby->position, 0, moby, 0)) {
                 if ((u8 *)g_collision_hit_l16.moby &&
-                    (*(short *)((u8 *)g_collision_hit_l16.moby + 0xaa) == 0xf78 ||
-                     *(short *)((u8 *)g_collision_hit_l16.moby + 0xaa) == 0x7e8)) return;
+                    (g_collision_hit_l16.moby->oclass == 0xf78 ||
+                     g_collision_hit_l16.moby->oclass == 0x7e8)) return;
             } else {
                 if (!(state->timing.progress[1] >= 0.9f)) return;
                 if (!coll_test_point(moby->position, 0, moby, 1.5f)) return;

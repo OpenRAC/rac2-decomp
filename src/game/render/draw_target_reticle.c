@@ -12,7 +12,6 @@
 /* The target reticle needs -g for the nop pair before its div.s, and retail's macro-form
    absolute reads of g_reticle_screen_params beside $gp-relative tunables. */
 
-
 extern CameraSystem g_camera;
 extern int g_reticle_screen_params[] __attribute__((sda));
 extern float g_target_scale_factor SDATA(D_001A85C0);
@@ -32,7 +31,6 @@ extern unsigned int g_target_color_a SDATA(D_001A8620);
 extern unsigned int g_target_color_b SDATA(D_001A8624);
 extern float g_target_bar_scale_a SDATA(D_001A8628);
 extern float g_target_bar_scale_b SDATA(D_001A862C);
-extern void DrawTexturedArc(int, int, int, int, unsigned int *, unsigned int *, int, int, float, float);
 
 /* Fades the reticle in on the requested target and out when the target changes, spins it, then
    draws it at the target's projected position: three layers of four rotated quads, with a
@@ -89,7 +87,7 @@ void DrawTargetReticle(void)
         vec_scale_to_length(position, obj->rot_rows[2], info->aim_height);
         FastVecAdd(position, position, obj->position);
         maxHealth = info->max_health;
-        health = *(float *)info;
+        health = info->health;
         pos = position;
     } else {
         qcopy(position, obj->position);
@@ -102,7 +100,7 @@ void DrawTargetReticle(void)
     if (radius > 2.0f) {
         radius = 2.0f;
     }
-    scale = fast_arc_tan(fast_vec_dist((char *)g_camera.pos, obj->position), radius) * g_target_scale_factor;
+    scale = fast_arc_tan(fast_vec_dist(g_camera.pos, obj->position), radius) * g_target_scale_factor;
     if (scale > g_target_scale_max) {
         scale = g_target_scale_max;
     } else if (scale < g_target_scale_min) {

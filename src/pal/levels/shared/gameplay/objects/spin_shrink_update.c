@@ -9,7 +9,7 @@
 #include "game/particles.h"
 /* spin_shrink_update_pal, the PAL copy of spin_shrink_update: the same C at 50 Hz, where the 45-frame
    spin becomes 37 frames (46 becomes 38, 1/45 becomes 1/37), the rotation rates scale by 6/5 and
-   ref_L22_003FC870_01 by 1.2. */
+   g_spin_shrink_spray_speed by 1.2. */
 #include "pvars/spin_shrink.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -22,13 +22,13 @@ extern u8 * g_spin_shrink_target_moby __attribute__((sda));
 extern f32 g_spin_shrink_side_offset_positive __attribute__((sda));
 extern f32 g_spin_shrink_side_offset_negative;
 extern const f32 g_spin_shrink_far_distance;
-extern u8 ref_L22_003FC870_08[];
+extern u8 g_coll_hit_position[];
 extern void part_emit_spray_burst_pal(void *, void *, int, int);
 
 /* Updates a spinning-and-shrinking effect moby: spins and scales its matrix, sprays sparks, follows the hero or its target, and occasionally nudges itself out of walls (PAL: 50 Hz timings). */
 void spin_shrink_update_pal(Moby *obj) {
     SpinShrinkVars *ctl = obj->pvars;
-    f32 dist;
+    f32 f;
     int i;
     u8 *basis;
     f32 side;
@@ -49,9 +49,9 @@ void spin_shrink_update_pal(Moby *obj) {
     } scratch __attribute__((aligned(16)));
     if (flag_set_first_pending(obj) && obj->state == 0x10) snd_start_in_slot(0x12, 0, 0);
     if (obj->in_view) {
-        dist = fast_vec_dist(g_hero.motion.pos, obj->position);
-        ctl->dist = dist;
-    if (g_spin_shrink_far_distance <= dist) obj->alpha = 127;
+        f = fast_vec_dist(g_hero.motion.pos, obj->position);
+        ctl->dist = f;
+    if (g_spin_shrink_far_distance <= f) obj->alpha = 127;
     } else ctl->dist = 2000.0f;
     if (obj->state == 0) {
         qzero_nc(rot);
@@ -132,7 +132,7 @@ void spin_shrink_update_pal(Moby *obj) {
             FastVecScale(scratch.collision.end, ctl->direction, -3.0f);
             FastVecAdd(scratch.collision.start, scratch.collision.start, obj->position);
             FastVecAdd(scratch.collision.end, scratch.collision.end, obj->position);
-            if (CollLine(scratch.collision.end, scratch.collision.start, 0x12, 0, 0)) qcopy(obj->position, ref_L22_003FC870_08);
+            if (CollLine(scratch.collision.end, scratch.collision.start, 0x12, 0, 0)) qcopy(obj->position, g_coll_hit_position);
             ctl->staggered = 0;
         }
     }

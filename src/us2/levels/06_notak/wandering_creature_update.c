@@ -11,7 +11,6 @@ extern float g_creature_wander_time_a __attribute__((sda));
 extern float g_creature_wander_time_b __attribute__((sda));
 extern int g_level_frame_count_l06;
 extern void notak_enemy_update(char *);
-extern void moby_l06_explode_and_remove(char *);
 extern int actor_set_glow_effect(char *, char *, int);
 extern void actor_aim_head_at_hero(char *);
 extern int math_is_value_within_step_us2(char *, float);
@@ -20,7 +19,7 @@ extern void actor_tick_timers_effects(char *);
 extern void marker_update_pulse(char *);
 
 /* Updates a walking creature: it picks animations, wanders, turns toward its target and switches between its states. */
-void wandering_l06_creature_update_us2(Moby *obj)
+void wandering_creature_update_l06_us2(Moby *obj)
 {
     NotakWanderingCreatureVars *vars = obj->pvars;
     char aim_vec[16];
@@ -72,7 +71,7 @@ void wandering_l06_creature_update_us2(Moby *obj)
         break;
     case 3:
         flags = moby_dispatch_action_by_kind(obj,&vars->reaction.fade.timer);
-        if (flags & 1) moby_l06_explode_and_remove(obj);
+        if (flags & 1) moby_explode_and_remove_l06(obj);
         else if (flags & 2) {
             if (vars->mood == 1) {
                 moby_set_state(obj,6,2);

@@ -7,44 +7,44 @@
 #include "game/math.h"
 #include "game/particles.h"
 
-/* glow_l05_ring_draw_pal, the PAL copy of space_pickup_draw_red_glow: the same C, where 0xFF becomes 0xD4;
+/* glow_ring_draw_l05_pal, the PAL copy of space_pickup_draw_red_glow: the same C, where 0xFF becomes 0xD4;
    0.003921569f becomes 0.004716981f; 0x50FF4040 becomes 0x50207FFF; 0x10FF4040 becomes
    0x10207FFF. */
 extern unsigned char g_pickup_glow_away_point[];
 
 
 /* Advances the four glow sprites of an L05 ring and spawns a fading particle for each, tinted by its alpha (PAL: 50 Hz alpha scale). */
-void glow_l05_ring_draw_pal(Moby *object)
+void glow_ring_draw_l05_pal(Moby *moby)
 {
-    GlowRings *st = object->pvars;
+    GlowRings *rings = moby->pvars;
     float pos[4];
     float step[4];
-    float origin[4];
+    float start[4];
     int i;
 
-    vec_copy(origin, object->position);
-    origin[2] += 0.25f;
-    FastVecSub(pos, g_pickup_glow_away_point, origin);
+    vec_copy(start, moby->position);
+    start[2] += 0.25f;
+    FastVecSub(pos, g_pickup_glow_away_point, start);
     vec_scale_to_length(pos, pos, -0.3f);
     vec_scale_to_length(step, pos, 0.1f);
-    FastVecAdd(pos, pos, origin);
+    FastVecAdd(pos, pos, start);
 
     for (i = 0; i < 4; i++) {
-        float value = st->spin[i] + st->spin_speed[i];
+        float value = rings->spin[i] + rings->spin_speed[i];
         void *color;
-        Particle *sprite;
-        st->spin[i] = value;
+        Particle *glow;
+        rings->spin[i] = value;
         if (value >= 255.0f)
-            st->spin[i] = value - 255.0f;
+            rings->spin[i] = value - 255.0f;
         else if (value <= 0.0f)
-            st->spin[i] = value + 255.0f;
-        if (fast_dec_word_timer(&st->timer[i]))
-            st->timer[i] = 0xD4;
-        value = math_fabs(0.5f - IntToFloat(0xD4 - st->timer[i]) * 0.004716981f);
+            rings->spin[i] = value + 255.0f;
+        if (fast_dec_word_timer(&rings->timer[i]))
+            rings->timer[i] = 0xD4;
+        value = math_fabs(0.5f - IntToFloat(0xD4 - rings->timer[i]) * 0.004716981f);
         color = FastTweenColor(0x50207FFF, 0x10207FFF, value);
-        sprite = part_spawn_fading(pos, color, FloatToInt(st->spin[i]) & 0xFF, 0x35, 1, 2, 0, st->size[i]);
-        if (sprite)
-            sprite->draw_range = FloatToInt(1.0f) + 0x60;
+        glow = part_spawn_fading(pos, color, FloatToInt(rings->spin[i]) & 0xFF, 0x35, 1, 2, 0, rings->size[i]);
+        if (glow)
+            glow->draw_range = FloatToInt(1.0f) + 0x60;
         FastVecAdd(pos, pos, step);
     }
 }

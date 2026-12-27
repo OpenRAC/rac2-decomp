@@ -1,21 +1,16 @@
 #include "common.h"
+#include "structs/hud.h"
 #include "structs/level_memory.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
+#include "game/moby.h"
 
 extern int *g_level_data_ptr MACRO_ADDR;
 extern int g_hud_bank_buffer_size_a[];
-typedef struct {
-    int *header;
-    void *table04, *table08, *table10, *table0C;
-} HudBankArena;
-extern HudBankArena g_hud_group_size_table MACRO_ADDR;
+extern HudFile g_hud_group_size_table MACRO_ADDR;
 extern char g_str_hud_alloc_file[], g_str_hud_bank_a[], g_str_hud_bank_b[], g_str_hud_bank_c[], g_str_hud_bank_d[];
 extern LevelMemory g_level_memory;
-extern void hud_unpack_bank_data(int, void *);
-extern int gfx_alloc_buffer_slot(void *, int, int, char *);
-extern void Hud_SendResidentBank(int, void *, int);
 extern void LinkHudBank(int, void *);
 
 /* RAC1 loaders.c hud_load_banks supplies the arena layout and bank sequence. */
@@ -26,7 +21,7 @@ void hud_load_banks(void)
     int i, bank_size;
     unsigned int bank1_qwords, bank3_qwords, bank4_qwords, bank5_qwords;
     LevelMemory *memory;
-    int *header;
+    HudFileHeader *header;
     char *allocation_file;
     int *bank2_data;
     char *bank1_target;
@@ -39,33 +34,33 @@ void hud_load_banks(void)
     header = hud_alloc_mem(bank_size, 0, allocation_file, 0x2ff);
     FastMemCopy(header, (void *)(root[6] + (int)root), bank_size);
     g_hud_group_size_table.header = header;
-    g_hud_group_size_table.table04 = (int *)((char *)header + header[1]);
+    g_hud_group_size_table.icons = (HudIcon *)((char *)header + header->icons_offset);
     bank1_target = (char *)(memory->draw_lists[1] + 0x60000);
-    g_hud_group_size_table.table08 = (int *)((char *)header + header[2]);
-    g_hud_group_size_table.table0C = (int *)((char *)header + header[3]);
-    g_hud_group_size_table.table10 = (int *)((char *)header + header[4]);
-    if (header[0x15]) {
+    g_hud_group_size_table.frames = (HudFrame *)((char *)header + header->frames_offset);
+    g_hud_group_size_table.palettes = (HudTexture *)((char *)header + header->palettes_offset);
+    g_hud_group_size_table.images = (HudTexture *)((char *)header + header->images_offset);
+    if (header->bank_size[0]) {
         bank1_qwords = ((root[9] + 63) & 0xffffffc0) >> 4;
         hud_unpack_bank_data(0, bank1_target);
-        g_hud_group_size_table.header[0x25] = gfx_alloc_buffer_slot((void *)(root[8] + (int)root), bank1_qwords, bank1_qwords, g_str_hud_bank_a);
+        g_hud_group_size_table.header->bank_packed[0] = gfx_alloc_buffer_slot((void *)(root[8] + (int)root), bank1_qwords, bank1_qwords, g_str_hud_bank_a);
         Hud_SendResidentBank(0, bank1_target, 1);
     }
-    if (g_hud_group_size_table.header[0x16]) {
-        bank2_data = hud_alloc_mem(g_hud_group_size_table.header[0x16], 0, allocation_file, 0x327);
+    if (g_hud_group_size_table.header->bank_size[1]) {
+        bank2_data = hud_alloc_mem(g_hud_group_size_table.header->bank_size[1], 0, allocation_file, 0x327);
         hud_unpack_bank_data(1, bank2_data);
         FlushCache(0);
         LinkHudBank(1, bank2_data);
     }
-    if (g_hud_group_size_table.header[0x17]) {
+    if (g_hud_group_size_table.header->bank_size[2]) {
         bank3_qwords = ((root[13] + 63) & 0xffffffc0) >> 4;
-        g_hud_group_size_table.header[0x27] = gfx_alloc_buffer_slot((void *)(root[12] + (int)root), bank3_qwords, bank3_qwords, g_str_hud_bank_b);
+        g_hud_group_size_table.header->bank_packed[2] = gfx_alloc_buffer_slot((void *)(root[12] + (int)root), bank3_qwords, bank3_qwords, g_str_hud_bank_b);
     }
-    if (g_hud_group_size_table.header[0x18]) {
+    if (g_hud_group_size_table.header->bank_size[3]) {
         bank4_qwords = ((root[15] + 63) & 0xffffffc0) >> 4;
-        g_hud_group_size_table.header[0x28] = gfx_alloc_buffer_slot((void *)(root[14] + (int)root), bank4_qwords, bank4_qwords, g_str_hud_bank_c);
+        g_hud_group_size_table.header->bank_packed[3] = gfx_alloc_buffer_slot((void *)(root[14] + (int)root), bank4_qwords, bank4_qwords, g_str_hud_bank_c);
     }
-    if (g_hud_group_size_table.header[0x19]) {
+    if (g_hud_group_size_table.header->bank_size[4]) {
         bank5_qwords = ((root[17] + 63) & 0xffffffc0) >> 4;
-        g_hud_group_size_table.header[0x29] = gfx_alloc_buffer_slot((void *)(root[16] + (int)root), bank5_qwords, bank5_qwords, g_str_hud_bank_d);
+        g_hud_group_size_table.header->bank_packed[4] = gfx_alloc_buffer_slot((void *)(root[16] + (int)root), bank5_qwords, bank5_qwords, g_str_hud_bank_d);
     }
 }

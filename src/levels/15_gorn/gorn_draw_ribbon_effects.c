@@ -19,13 +19,13 @@
 #include "structs/camera.h"
 #include "structs/lightning_bolt.h"
 #include "structs/voice.h"
+#include "game/particles.h"
+#include "game/text.h"
 #include "globals/screen_adjust_offsets.h"
 
 extern void moby_set_record_callback(int, void *);
 
 /* Measured prefixes with integer/float views of the same game records. */
-
-extern void DrawPath(char *, int, int, int, int, float);
 
 extern LevelPath *g_paths_l15[];
 extern void gorn_path_mover_init(char *);
@@ -33,7 +33,6 @@ extern void path_start_following(void);
 
 /* ---- shared declarations ---- */
 
-extern void level_set_object_state_field(int arg0, int value);
 extern void gfx_draw_scrolling_grid_if_enabled(void);
 extern void backdrop_update_effects(void);
 extern void backdrop_draw_fade_layers(void);
@@ -64,7 +63,6 @@ extern void gorn_ship_init(Moby *);
 extern void gorn_ship_update_flight(void *, int);
 extern void ResetGroupToPathStart(void);
 extern void gorn_ship_spawn_damage_effects(void *);
-extern char *part_spawn_shockwave_burst(void *, int, int, int, int, int, int, int, int, int, int, float);
 /* Per-frame update of the Gorn enemy ship moby (class 4625): arms it, runs its route, fades it in and out, and drops it when it falls out of the level. */
 void gorn_ship_update(Moby *moby) {
     float point[4] __attribute__((aligned(16)));
@@ -163,7 +161,7 @@ extern s32 g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
 extern void *CreateEnergyStrip(void *a, void *b, s32 c, s32 d, s32 i, s32 j, f32 e, s32 k, s32 l, f32 f, f32 g, f32 h);
 extern void gorn_part_spawn_puff(char *object, int a1, int joint, float radius);
 /* The particle helper has a different catalogue body in PAL. */
-extern void ref_L15_00434D28_00(char *object, int joint, int unused, float radius);
+extern void gorn_part_spawn_smoke_any(char *object, int joint, int unused, float radius);
 
 /* Adds damage effects to the Gorn ship: crackling sparks and puffs of smoke that grow as it loses parts. */
 void gorn_ship_spawn_damage_effects(void *object)
@@ -193,7 +191,7 @@ void gorn_ship_spawn_damage_effects(void *object)
             while (1) {
                 if (math_random_int_below(2) != 0) {
                     gorn_part_spawn_puff(obj, *joint_list, 0, math_random_float_range(2.0f, 3.0f));
-                    ref_L15_00434D28_00((char *)obj, *joint_list, 0, math_random_float_range(0.5f, 1.5f));
+                    gorn_part_spawn_smoke_any((char *)obj, *joint_list, 0, math_random_float_range(0.5f, 1.5f));
                 }
                 remaining--;
                 joint_list++;
@@ -203,7 +201,7 @@ void gorn_ship_spawn_damage_effects(void *object)
     }
     if (math_random_int_below(2) != 0 && vars->parts_left < 2) {
         gorn_part_spawn_puff((char *)obj, 0x14, 1, 7.0f);
-        ref_L15_00434D28_00((char *)obj, 0x14, 0, math_random_float_range(3.0f, 4.5f));
+        gorn_part_spawn_smoke_any((char *)obj, 0x14, 0, math_random_float_range(3.0f, 4.5f));
     }
 }
 

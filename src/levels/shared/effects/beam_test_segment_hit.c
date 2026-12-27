@@ -9,11 +9,11 @@
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/collision.h"
+#include "game/moby.h"
 
 extern unsigned char g_beam_weapon_index[];
 /* The collision query writes this prefix and additional vector fields after it. */
 extern CollisionHit g_collision_hit_l00;
-extern void SpawnConfiguredImpactEffects(char *, void *);
 
 /* Checks if the beam hits something on its way, and if so shows the impact and returns 1. */
 int beam_test_segment_hit(Moby *object, void *target)

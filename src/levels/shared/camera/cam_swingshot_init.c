@@ -21,9 +21,9 @@ void cam_swingshot_init(Camera *object)
     unsigned char *translation;
     Camera *matrix;
     part->look_height=1.5f;
-    *(float *)(((char *)part)+0x48)=0.20943953f;
-    *(float *)(((char *)part)+0x58)=0.0017453295f;
-    *(float *)(((char *)part)+0x5C)=-0.0043633236f;
+    part->unk_48=0.20943953f;
+    part->unk_58=0.0017453295f;
+    part->unk_5C=-0.0043633236f;
     part->use_hero_moby_yaw=0;
     part->hero_moby=(void *)g_hero.moby;
     {

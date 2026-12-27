@@ -22,16 +22,16 @@ extern s32 g_moby_group_count_l02[] __attribute__((sda));
    opposite sign. The angle is then the third word of a vector euler_rotation_basis turns into a matrix,
    which multiplies the 64-byte records of g_sway_piece_table that the entries of the list at +0x40 name,
    for each bit set in the mask at +0x84. */
-void sway_update_pieces_pal(Moby *moby) {
-    CameraPointActorVars *state = moby->pvars;
+void sway_update_pieces_pal(Moby *actor) {
+    CameraPointActorVars *state = actor->pvars;
     float matrix[12];
-    float angle_copy[4];
-    float angle_vec[4];
+    float rotation[4];
+    float angles[4];
     s32 i;
-    s16 *piece_index_ptr;
+    s16 *idCursor;
 
     if (g_level_frame_count_l02 & 1)
-        sway_update_piece_mask(moby);
+        sway_update_piece_mask(actor);
     if (fast_dec_word_timer(&state->timer) != 0) {
         ApproachValue(&state->turn, state->turn_limit, PAL_ACCEL(DEG_PER_SEC(3)));
         if ((state->turn >= state->turn_limit && state->turn_limit >= 0.0f) ||
@@ -47,19 +47,19 @@ void sway_update_pieces_pal(Moby *moby) {
     } else {
         ApproachValue(&state->turn, 0.0f, PAL_ACCEL(DEG_PER_SEC(3)));
     }
-    *(VecQuad *)angle_vec = 0;
-    angle_vec[2] = state->turn;
-    vec_copy(angle_copy, angle_vec);
-    euler_rotation_basis(matrix, angle_copy);
+    *(VecQuad *)angles = 0;
+    angles[2] = state->turn;
+    vec_copy(rotation, angles);
+    euler_rotation_basis(matrix, rotation);
     for (i = 0; i < state->frames; i++) {
-        char *piece_record;
-        s32 is_skipped;
+        char *piece;
+        s32 skip;
 
-        piece_index_ptr = (s16 *)((char *)state + 0x40 + i * 2);
-        is_skipped = (((s32)state->skipped_points >> i) & 1) == 0;
-        if (is_skipped)
+        idCursor = (s16 *)((char *)state + 0x40 + i * 2);
+        skip = (((s32)state->skipped_points >> i) & 1) == 0;
+        if (skip)
             continue;
-        piece_record = g_sway_piece_table + *piece_index_ptr * 64;
-        mat_multiply_rotation(piece_record, piece_record, matrix);
+        piece = g_sway_piece_table + *idCursor * 64;
+        mat_multiply_rotation(piece, piece, matrix);
     }
 }

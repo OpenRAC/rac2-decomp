@@ -6,25 +6,25 @@
 extern const Vec3f g_controller_param_vec_a, g_controller_param_vec_b, g_controller_param_vec_c, g_controller_param_vec_d, g_controller_param_vec_e, g_controller_param_vec_f;
 
 /* Fills in a movement controller block, using the given values or built-in defaults for each setting (PAL). */
-void moby_init_controller_params_pal(Moby *moby, char *controller, char *origin, char *rotation, float *setting_4, float *setting_5, float *setting_6, float *setting_7,
-                   float *setting_8, float *setting_9, float *setting_10)
+void moby_init_controller_params_pal(Moby *moby, char *controller, char *local_offset, char *rotation, float *values_9c, float *degrees_per_second, float *values_48, float *values_54,
+                   float *values_6c, float *values_60, float *values_78)
 {
-    Vec3f v0, v1, v2, v3, v4, v5, v6;
-    float *src_a, *src_b, *src_c, *src_d, *src_e, *src_f, *src_g;
-    float *out_0, *out_1, *out_2, *out_3, *out_4, *out_5, *out_6, *out_7;
+    Vec3f default_48, default_54, default_6c, default_78, default_60, default_9c, default_90;
+    float *src_48, *src_54, *src_6c, *src_78, *src_60, *src_9c, *src_90;
+    float *dst_78, *dst_48, *dst_60, *dst_54, *dst_6c, *dst_84, *dst_9c, *dst_90;
     int i;
-    v0 = g_controller_param_vec_a;
-    v1 = g_controller_param_vec_b;
-    v2 = g_controller_param_vec_c;
-    v3 = g_controller_param_vec_d;
-    v4 = g_controller_param_vec_e;
-    v5 = g_controller_param_vec_d;
+    default_48 = g_controller_param_vec_a;
+    default_54 = g_controller_param_vec_b;
+    default_6c = g_controller_param_vec_c;
+    default_78 = g_controller_param_vec_d;
+    default_60 = g_controller_param_vec_e;
+    default_9c = g_controller_param_vec_d;
     moby->flags |= MOBY_OWN_MATRIX;
-    v6 = g_controller_param_vec_f;
-    if (origin != 0) {
-        matrix_mul_vec3(controller, origin, moby->rot_rows);
+    default_90 = g_controller_param_vec_f;
+    if (local_offset != 0) {
+        matrix_mul_vec3(controller, local_offset, moby->rot_rows);
         FastVecAdd(controller, controller, moby->position);
-        vec_copy(controller + 0x10, origin);
+        vec_copy(controller + 0x10, local_offset);
     } else {
         vec_copy(controller, moby->position);
     }
@@ -33,36 +33,36 @@ void moby_init_controller_params_pal(Moby *moby, char *controller, char *origin,
     } else {
         vec_copy(controller + 0x20, moby->rot);
     }
-    src_f = (float *)&v5;
-    src_g = (float *)&v6;
-    src_d = (float *)&v3;
-    src_e = (float *)&v4;
-    src_b = (float *)&v1;
-    src_a = (float *)&v0;
-    src_c = (float *)&v2;
-    if (setting_5) src_g = setting_5;
-    if (setting_4) src_f = setting_4;
-    if (setting_8) src_c = setting_8;
-    if (setting_7) src_b = setting_7;
-    if (setting_9) src_e = setting_9;
-    if (setting_6) src_a = setting_6;
-    if (setting_10) src_d = setting_10;
-    out_7 = (float *)(controller + 0x90);
-    out_6 = (float *)(controller + 0x9C);
-    out_5 = (float *)(controller + 0x84);
-    out_4 = (float *)(controller + 0x6C);
-    out_3 = (float *)(controller + 0x54);
-    out_2 = (float *)(controller + 0x60);
-    out_1 = (float *)(controller + 0x48);
-    out_0 = (float *)(controller + 0x78);
+    src_9c = (float *)&default_9c;
+    src_90 = (float *)&default_90;
+    src_78 = (float *)&default_78;
+    src_60 = (float *)&default_60;
+    src_54 = (float *)&default_54;
+    src_48 = (float *)&default_48;
+    src_6c = (float *)&default_6c;
+    if (degrees_per_second) src_90 = degrees_per_second;
+    if (values_9c) src_9c = values_9c;
+    if (values_6c) src_6c = values_6c;
+    if (values_54) src_54 = values_54;
+    if (values_60) src_60 = values_60;
+    if (values_48) src_48 = values_48;
+    if (values_78) src_78 = values_78;
+    dst_90 = (float *)(controller + 0x90);
+    dst_9c = (float *)(controller + 0x9C);
+    dst_84 = (float *)(controller + 0x84);
+    dst_6c = (float *)(controller + 0x6C);
+    dst_54 = (float *)(controller + 0x54);
+    dst_60 = (float *)(controller + 0x60);
+    dst_48 = (float *)(controller + 0x48);
+    dst_78 = (float *)(controller + 0x78);
     for (i = 0; i < 3; i++) {
-        *out_0++ = *src_d++;
-        *out_1++ = *src_a++;
-        *out_2++ = *src_e++;
-        *out_3++ = *src_b++;
-        *out_4++ = *src_c++;
-        *out_5++ = math_random_angle();
-        *out_6++ = *src_f++;
-        *out_7++ = *src_g++ * 0.0003490659f;
+        *dst_78++ = *src_78++;
+        *dst_48++ = *src_48++;
+        *dst_60++ = *src_60++;
+        *dst_54++ = *src_54++;
+        *dst_6c++ = *src_6c++;
+        *dst_84++ = math_random_angle();
+        *dst_9c++ = *src_9c++;
+        *dst_90++ = *src_90++ * 0.0003490659f;
     }
 }

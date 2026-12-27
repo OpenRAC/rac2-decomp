@@ -22,7 +22,7 @@ typedef struct {
 
 /* Spawns a piece of debris with a velocity, turned at random on all three axes. It returns the moby, or 0 when there
    is no room. */
-Moby *part_l00_spawn_spinning_debris(VecQuad *position, VecQuad *velocity)
+Moby *part_spawn_spinning_debris_l00(VecQuad *position, VecQuad *velocity)
 {
     Moby *moby;
     SpinningDebrisVars *vars;

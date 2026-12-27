@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/path.h"
 #include "units.h"
 #include "structs/vector.h"
@@ -8,6 +9,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "structs/collision.h"
+#include "game/moby.h"
 
 /* One bolt's row of the level's vertex table (640 bytes): the jittered points
  * along the path, then the same points displaced by the wave. */
@@ -31,18 +33,17 @@ extern LevelPath *g_paths_l14[];
 extern BoltBuffer g_ribbon_row_table_l14[];
 extern float g_lightning_bolt_length_l14 __attribute__((sda));
 extern float g_lightning_start_angle_l14 __attribute__((sda));
-extern float g_lightning_l14_horizontal_phase __attribute__((sda));
+extern float g_lightning_horizontal_phase_l14 __attribute__((sda));
 extern float g_lightning_horizontal_spacing __attribute__((sda));
 extern float g_lightning_vertical_amp __attribute__((sda));
 extern float g_lightning_horizontal_amp __attribute__((sda));
 extern float g_lightning_vertical_angle_l14 __attribute__((sda));
 extern float g_lightning_vertical_speed __attribute__((sda));
 extern float g_lightning_vertical_spacing __attribute__((sda));
-extern float g_lightning_l14_noise_min __attribute__((sda));
-extern float g_lightning_l14_noise_max __attribute__((sda));
+extern float g_lightning_noise_min_l14 __attribute__((sda));
+extern float g_lightning_noise_max_l14 __attribute__((sda));
 extern Vec4 g_zero_vector_l14 __attribute__((sda));
 extern CollisionHit g_collision_hit_l14;
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 
 /* Rebuilds a lightning bolt along its path: each point gets a random jitter
  * (core), a copy of it is displaced by a travelling wave (wave), and every
@@ -54,7 +55,7 @@ void part_rebuild_lightning_bolt(Moby *object)
     Vec4A delta;
     Vec4A step;
     Vec4A perpendicular;
-    char effect[48] __attribute__((aligned(16)));
+    HitInfo effect __attribute__((aligned(16)));
     BoltState *state;
     LevelPath *path;
     Vec4A *wave, *prev;
@@ -64,7 +65,7 @@ void part_rebuild_lightning_bolt(Moby *object)
 
     state = object->pvars;
     g_lightning_start_angle_l14 = math_random_angle();
-    g_lightning_l14_horizontal_phase = math_random_angle();
+    g_lightning_horizontal_phase_l14 = math_random_angle();
     g_lightning_vertical_angle_l14 = FastAddRotations(g_lightning_vertical_angle_l14, g_lightning_vertical_speed);
     vec_clear_128(&position);
     state->count = g_lightning_point_count_l14;
@@ -75,9 +76,9 @@ void part_rebuild_lightning_bolt(Moby *object)
     qcopy_nc(g_ribbon_row_table_l14[state->row].core, path->points);
     qcopy_nc(g_ribbon_row_table_l14[state->row].wave, path->points);
     for (i = 1; i < g_lightning_point_count_l14; i++) {
-        nz = math_random_signed_float_range(g_lightning_l14_noise_min, g_lightning_l14_noise_max);
-        nx = math_random_signed_float_range(g_lightning_l14_noise_min, g_lightning_l14_noise_max);
-        ny = math_random_signed_float_range(g_lightning_l14_noise_min, g_lightning_l14_noise_max);
+        nz = math_random_signed_float_range(g_lightning_noise_min_l14, g_lightning_noise_max_l14);
+        nx = math_random_signed_float_range(g_lightning_noise_min_l14, g_lightning_noise_max_l14);
+        ny = math_random_signed_float_range(g_lightning_noise_min_l14, g_lightning_noise_max_l14);
         qcopy_nc(&g_ribbon_row_table_l14[state->row].core[i], &path->points[i]);
         f = (float)i;
         g_ribbon_row_table_l14[state->row].core[i].z += nz;
@@ -86,7 +87,7 @@ void part_rebuild_lightning_bolt(Moby *object)
         /* Previous point: the row's points from index -1. */
         prev = &g_ribbon_row_table_l14[state->row].core[-1];
         FastVecSub(&delta, &g_ribbon_row_table_l14[state->row].core[i], &prev[i]);
-        phase = math_wrap_angle_to_pi(g_lightning_l14_horizontal_phase + f * g_lightning_horizontal_spacing);
+        phase = math_wrap_angle_to_pi(g_lightning_horizontal_phase_l14 + f * g_lightning_horizontal_spacing);
         angle = math_wrap_angle_to_pi(g_lightning_vertical_angle_l14 + f * g_lightning_vertical_spacing);
         amplitude = g_lightning_vertical_amp * FastSin(angle);
         /* Column i of the wave points, then this bolt's row. */
@@ -102,9 +103,9 @@ void part_rebuild_lightning_bolt(Moby *object)
         wave = g_ribbon_row_table_l14[state->row].wave;
         FastVecAdd(&wave[i], &wave[i], &perpendicular);
         if (i > 1 && (i == g_lightning_point_count_l14 - 1 || !(i & 1))) {
-            make_hit_descriptor(effect, object, 1, &g_zero_vector_l14, 0.0f);
-            *(unsigned short *)(effect + 0x1A) = (u16)object->oclass;
-            if (CollLine((Vec4A *)&path->points[i - 2], &path->points[i], 17, object, effect)) {
+            make_hit_descriptor(&effect, object, 1, &g_zero_vector_l14, 0.0f);
+            effect.source_class = (u16)object->oclass;
+            if (CollLine((Vec4A *)&path->points[i - 2], &path->points[i], 17, object, &effect)) {
                 if (g_collision_hit_l14.moby == g_hero.moby) {
                     g_hero.levitator_power = 0.0f;
                     g_hero.levitator_next_power = 0.0f;

@@ -27,7 +27,7 @@ extern float g_beam_ring_u_step __attribute__((sda));
 extern float g_beam_ring_side_length_a __attribute__((sda));
 extern float g_beam_ring_side_length_b __attribute__((sda));
 extern u32 g_beam_ring_color_e __attribute__((sda));
-extern int g_beam_l00_ring_alpha_scale_2 __attribute__((sda));
+extern int g_beam_ring_alpha_scale_2_l00 __attribute__((sda));
 extern int g_beam_ring_alpha_max_a __attribute__((sda));
 extern int g_beam_ring_alpha_max_b __attribute__((sda));
 
@@ -128,7 +128,7 @@ void beam_draw_rings(Moby *object)
             quad.uv[2][0] = quad.uv[3][0] = 3.0f;
         }
         gfx_init_quad_packet_state(&quad, 23, 1, 128);
-        alpha = FloatToInt(fade * (float)g_beam_l00_ring_alpha_scale_2) << 24;
+        alpha = FloatToInt(fade * (float)g_beam_ring_alpha_scale_2_l00) << 24;
         col = g_beam_ring_color_f;
         primary = alpha | col;
         quad.uv[2][0] = 1;

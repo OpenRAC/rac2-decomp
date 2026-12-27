@@ -17,46 +17,46 @@ extern u32 g_scene_trigger_flag_l18[] __attribute__((sda));
 
 /* Watches the hero in two steps, first for one action and then for another, and then triggers an event with a sound. (PAL: 50 Hz timings) */
 void two_step_hero_trigger_update_pal(Moby *moby) {
-    TwoVars *state;
-    u32 substate;
-    u8 mode;
+    TwoVars *vars;
+    u32 step;
+    u8 state_byte;
 
-    state = moby->pvars;
+    vars = moby->pvars;
     if (moby->state == 0) {
         moby->update_dist = 0xFF;
-        state->timer = 0x21;
-        state->unk_0C = 0;
+        vars->timer = 0x21;
+        vars->unk_0C = 0;
         moby->state = 1;
     }
     if (g_two_step_trigger_flag == 0) {
         if (g_map_overlay_flag[0] != 0) {
-            if (FastDecTimer(&state->timer) != 0)
+            if (FastDecTimer(&vars->timer) != 0)
                 subtitle_request_voice_line_pal(0xA27, 0x7E);
         }
     }
-    mode = moby->state;
-    if (mode != 1)
+    state_byte = moby->state;
+    if (state_byte != 1)
         return;
-    substate = state->substate;
-    switch (substate) {
+    step = vars->substate;
+    switch (step) {
     case 0: {
-        HeroMotion *block = &g_hero.motion;
-        if (IsPointInCuboid(block, state->cuboid_index_00) != 0) {
-            if (*(u32 *)((u8 *)block + 0x221C) == 15)
-                state->substate = mode;
+        HeroMotion *hero = &g_hero.motion;
+        if (IsPointInCuboid(hero, vars->cuboid_index_00) != 0) {
+            if (*(u32 *)((u8 *)hero + 0x221C) == 15)
+                vars->substate = state_byte;
         }
         break;
     }
     case 1: {
-        Hero *block = &g_hero;
-        if ((u32)block->state.current == HERO_STATE_GRIND_HURT) {
-            state->substate = 0;
-        } else if (IsPointInCuboid(block->motion.pos, state->cuboid_index_04) != 0) {
+        Hero *hero = &g_hero;
+        if ((u32)hero->state.current == HERO_STATE_GRIND_HURT) {
+            vars->substate = 0;
+        } else if (IsPointInCuboid(hero->motion.pos, vars->cuboid_index_04) != 0) {
             if (g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] == 0) {
-                g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] = substate;
+                g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] = step;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_pal(0x1233, -1);
-                g_scene_trigger_flag_l18[0] = substate;
+                g_scene_trigger_flag_l18[0] = step;
             }
         }
         break;

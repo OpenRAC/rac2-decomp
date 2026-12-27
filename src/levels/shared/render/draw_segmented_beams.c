@@ -16,7 +16,7 @@ typedef struct { VecQuad start,next,ray,firstSide,secondSide,step; WorldQuad pac
 extern VecQuad g_beam_start_points[11],g_beam_end_points[11];
 extern CameraSystem g_camera_l18;
 extern float g_beam_uv_v_coords[] MACRO_ADDR;
-extern float g_beam_l18_uv_table[4][2] __attribute__((sda));
+extern float g_beam_uv_table_l18[4][2] __attribute__((sda));
 extern unsigned int g_beam_source_color __attribute__((sda)),g_beam_end_color __attribute__((sda));
 extern float g_beam_uv_scroll_step __attribute__((sda));
 extern float g_beam_alpha_range[] __attribute__((sda));
@@ -72,7 +72,7 @@ void DrawSegmentedBeams(Moby *object)
             int index=segment;
             BeamFadeEnds(&local.packet,rgb,&segment);
             for(i=0;i<4;i++) {
-                local.packet.uv[i][0]=g_beam_l18_uv_table[i][0]+state->unk_8C;
+                local.packet.uv[i][0]=g_beam_uv_table_l18[i][0]+state->unk_8C;
                 local.packet.uv[i][1]=g_beam_uv_v_coords[i*2];
             }
             FastVecSub(&local.scratch,&local.start,&local.firstSide);

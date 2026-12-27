@@ -112,13 +112,13 @@ extern u8 *g_second_tracked_object __attribute__((sda));
 
 /* Whether the tracked object is in a state that still counts as open. */
 s32 tracked_object_is_open(void) {
-    Moby *object = g_hud_timer_a_state_l12;
+    Moby *object = (Moby *)g_hud_timer_a_state_l12;
     s32 result = 1;
 
     if (object == 0) {
         result = 0;
     } else {
-        if (object->state == 6 || *(s8 *)((char *)object + 0x20) < 0
+        if (object->state == 6 || *(s8 *)&object->state < 0
             || object->state == 8)
             result = 0;
     }
@@ -127,7 +127,7 @@ s32 tracked_object_is_open(void) {
 
 /* The same test, with one more state in the closed set. */
 s32 second_tracked_object_is_open(void) {
-    Moby *object = g_second_tracked_object;
+    Moby *object = (Moby *)g_second_tracked_object;
     s32 result = 1;
 
     if (object == 0) {
@@ -136,7 +136,7 @@ s32 second_tracked_object_is_open(void) {
         if (object->state == 6) {
             result = 0;
         } else if (object->state == 5 || object->state == 8
-                 || *(s8 *)((char *)object + 0x20) < 0) {
+                 || *(s8 *)&object->state < 0) {
             result = 0;
         }
     }

@@ -5,7 +5,7 @@
 
 /*
  * Class 4029.
- * Its update: follower_l17_update.
+ * Its update: follower_update_l17.
  */
 typedef struct SmolgFollowerVars {
     /* 0x00 */ MobyBlocks blocks;

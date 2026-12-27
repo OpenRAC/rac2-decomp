@@ -14,13 +14,13 @@
 /* One record. KEPT: an array, because the compiler writes the size of a plain one into its output. */
 extern CameraSystem g_camera_l00[];
 extern int g_spherical_world_l00; /* set on a round world (assumed) */
-extern float g_spark_l00_speed_min_3 __attribute__((sda));
-extern float g_spark_l00_speed_max_3 __attribute__((sda));
+extern float g_spark_speed_min_3_l00 __attribute__((sda));
+extern float g_spark_speed_max_3_l00 __attribute__((sda));
 extern float g_spark_velocity_z_min __attribute__((sda));
 extern float g_spark_velocity_z_max __attribute__((sda));
-extern float g_spark_l00_size_max_3 __attribute__((sda));
+extern float g_spark_size_max_3_l00 __attribute__((sda));
 extern float g_spark_ground_effect_gravity __attribute__((sda));
-extern float g_spark_l00_size_min_3 __attribute__((sda));
+extern float g_spark_size_min_3_l00 __attribute__((sda));
 extern Particle *part_spawn_ground_effect(void *position, int life, float end_size, float start_size, unsigned int color, int turn, int spin_speed, void *velocity, float gravity, int carry);
 
 /* Throws count pairs of sparks from a position, a blue one and a smaller white one that spins the other way. Half of
@@ -52,14 +52,14 @@ void part_emit_spark_particle_pairs(char *position, int count, int mode)
         FastVecSub(direction, direction, offset);
     }
     for (i = 0; i < count; i++) {
-        size = math_random_float_range(g_spark_l00_size_min_3, g_spark_l00_size_max_3);
+        size = math_random_float_range(g_spark_size_min_3_l00, g_spark_size_max_3_l00);
         side = math_random_int_below(2);
         if (side == 0) {
             side--;
         }
         angle = math_random_float_range(-ANGLE_60, ANGLE_60);
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
-        speed = math_random_float_range(g_spark_l00_speed_min_3, g_spark_l00_speed_max_3) * PER_FRAME;
+        speed = math_random_float_range(g_spark_speed_min_3_l00, g_spark_speed_max_3_l00) * PER_FRAME;
         vec_scale_to_length(velocity, velocity, speed);
         velocity[2] = math_random_float_range(g_spark_velocity_z_min, g_spark_velocity_z_max) * PER_FRAME;
         qcopy(point, position);

@@ -5,7 +5,7 @@
 
 /*
  * Class 4327.
- * Its update: breakable_l09_object_update.
+ * Its update: breakable_object_update_l09.
  */
 typedef struct BreakableObject4327Vars {
     /* 0x00 */ s32 unbreakable;

@@ -34,15 +34,15 @@ void turret_enemy_update_b_pal(Moby *object)
     Impact *hit;
     Moby *source;
     float matrix[16];
-    float turn_rate;
+    float turnRate;
     s16 kind;
 
     if (object->state == 0) {
         state->blocks.move = &state->move.radius;
-        turn_rate = math_random_float_range(15.0f, 40.0f) * DEG(1);
+        turnRate = math_random_float_range(15.0f, 40.0f) * DEG(1);
         if (math_random_int_below(2) != 0)
-            turn_rate = -turn_rate;
-        state->turn_direction = turn_rate;
+            turnRate = -turnRate;
+        state->turn_direction = turnRate;
         if (math_random_int_below(2) == 1)
             object->flags |= MOBY_MIRRORED;
         state->info.look_range = FloatToInt(15.0f);

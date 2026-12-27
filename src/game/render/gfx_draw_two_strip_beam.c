@@ -5,10 +5,10 @@
 #include "game/render.h"
 #include "structs/world_quad.h"
 
-extern void ref_0031EC68_00(void *);
+extern void gfx_init_small_quad_packet(void *);
 extern CameraSystem g_camera;
 
-/* A two-strip beam from start to end (the gfx_l00_draw_twin_beam_ribbons_2 layout): textures 0x2F and
+/* A two-strip beam from start to end (the gfx_draw_twin_beam_ribbons_2_l00 layout): textures 0x2F and
    0x30, the alpha in the top byte of both colours, the strip's u running from u0 to u0+1,
    half width at the far end. */
 void gfx_draw_two_strip_beam(Vec4 *start, Vec4 *end, int unused2, int alpha, int unused4, int mode,
@@ -35,8 +35,8 @@ void gfx_draw_two_strip_beam(Vec4 *start, Vec4 *end, int unused2, int alpha, int
     farSize.f[3] = 1;
     nearSize.f[2] = width;
     farSize.f[2] = width;
-    ref_0031EC68_00(&first);
-    ref_0031EC68_00(&second);
+    gfx_init_small_quad_packet(&first);
+    gfx_init_small_quad_packet(&second);
     first.uv[0][0] = u0; first.uv[0][1] = 0; first.uv[1][0] = u0; first.uv[1][1] = 1;
     first.uv[2][0] = u0 + 1; first.uv[2][1] = 0; first.uv[3][0] = u0 + 1; first.uv[3][1] = 1;
     second.uv[0][0] = u0; second.uv[0][1] = 0; second.uv[1][0] = u0; second.uv[1][1] = 1;

@@ -40,12 +40,10 @@ extern void reflect_vector(void *, void *, void *);
 extern void scale_vector(void *, void *, float);
 extern float square_root(float);
 #include "game/render.h"
-extern float cam_get_view_space_vector_length(void *vec);
-extern void cam_scale_view_space_height(void *dst, void *src, float k);
-extern void cam_set_view_space_height(void *dst, void *src, float k);
 #include "game/particles.h"
 #include "game/animation.h"
 #include "game/collision.h"
+#include "game/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FallingDebris2Vars {
@@ -67,26 +65,22 @@ extern unsigned char g_bolt_multiplier MACRO_ADDR;
 extern char g_impact_queue_l04[];
 extern void hero_clear_tracked_slots(void);
 extern void hero_build_relative_point(void *,int,float,float,float);
-extern s32 hero_l04_set_move_state(int,int);
+extern s32 hero_set_move_state_l04(int,int);
 extern Impact *moby_get_hit(void *,int,int);
 extern void AdjustPlayerHealth(int);
 extern int hero_play_sound(int,int);
 extern void hero_flatten_push_vector(void *,int,float,float);
 
 extern void STUB_printf(void *, int, int, int, int);
-extern void water_select_table_slot(void *, int, int);
-extern void func_002FD1B8_ripple(void *, int, int, float, float, float, float) __asm__("func_002FD1B8");
 extern char g_str_water_controller_fmt[];
+extern void water_select_table_slot(Moby *moby, WaterModel *models, s32 *words);
+extern void RippleDisturb(PoolTile *tiles, s32 count, s32 mode, f32 x, f32 y, f32 radius, f32 strength);
 extern LevelPath *g_paths_l04[];
 
 extern u32 FastDecTimer(u8 *);
-extern void part_kill(void *);
 
-extern int CollLine(void *, void *, int, void *, void *);
-extern void cam_set_view_space_vector_length(void *, void *, float);
 extern void hero_build_move_impulse(float, float);
 extern void hero_approach_speed(float, float);
-extern void cam_offset_point_by_side_direction(void *, void *, float);
 extern void hero_steer_heading(int, float, float, float);
 extern void hero_start_pose_offset(float, float, float);
 extern void hero_resolve_stick_direction(int, float);
@@ -103,7 +97,6 @@ typedef struct {
     s32 length;
     s32 extra;
 } PackedHeaderCountView;
-
 
 extern void moby_bob(u32 a0, void *a1, void *a2, f32 f0, f32 f1, f32 f2);
 extern void moby_wobble(u32 a0, void *a1, void *a2, f32 f0, f32 f1, f32 f2);
@@ -139,7 +132,7 @@ int hero_check_surface_contact(int update) {
     g_hero.damage_source_moby = 0;
     surface_moby = g_hero.moby;
     if (surface_moby->hit_slot == 255) return 0;
-    surface_entry = g_impact_queue_l04 + surface_moby->hit_slot * 64;
+    surface_entry = (Impact *)(g_impact_queue_l04 + surface_moby->hit_slot * 64);
     if (surface_entry->target != surface_moby) return 0;
     if (!(surface_entry->flags & 9)) return 0;
     if (surface_entry->damage != 0.0f) {
@@ -159,14 +152,14 @@ int hero_check_surface_contact(int update) {
         if (surface_entry->push[3] == HIT_PUSH_MARK) is_special = 1;
     } else if (surface_entry->source) {
         FastVecSub(delta.f, (float *)(((unsigned char *)g_hero.rot_matrix) + 0x80),
-                     (float *)(*(char **)((u8 *)surface_entry + 0x20) + 0x10));
+                     (float *)(*(char * *)&surface_entry->source + 0x10));
     } else {
         hero_build_relative_point(&delta, 0, -1.0f, 0.0f, 0.0f);
     }
     if (!g_hero.vehicle_mode) {
         Moby *surface_moby = g_hero.damage_source_moby;
         if (surface_moby && (surface_moby->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || surface_moby->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
-            hero_l04_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
+            hero_set_move_state_l04(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
         if ((g_hero.state.current == 1 ||
@@ -174,16 +167,16 @@ int hero_check_surface_contact(int update) {
             !(surface_entry->flags & 8)) {
             Impact *surface_moby = moby_get_hit(g_hero.moby, 1, 0);
             if (surface_moby) AdjustPlayerHealth(FloatToInt(surface_moby->damage));
-            if (!g_hero.health.hp) hero_l04_set_move_state(HERO_STATE_HURT, 1);
+            if (!g_hero.health.hp) hero_set_move_state_l04(HERO_STATE_HURT, 1);
             g_hero.invulnerable_frames = 0x4D;
             if (!g_hero.glow_quads_timer) g_hero.glow_quads_timer = 0x12;
             hero_play_sound(20, 0);
             return 0;
         }
-        if (g_hero.state.control_mode == 0x12) hero_l04_set_move_state(HERO_STATE_WATER_SURFACE_HURT, 1);
-        else if (g_hero.state.control_mode == 0x11) hero_l04_set_move_state(HERO_STATE_SWIM_HURT, 1);
-        else if (surface_entry->flags & 8) hero_l04_set_move_state(HERO_STATE_SURFACE_HURT, 1);
-        else hero_l04_set_move_state(HERO_STATE_HURT, 1);
+        if (g_hero.state.control_mode == 0x12) hero_set_move_state_l04(HERO_STATE_WATER_SURFACE_HURT, 1);
+        else if (g_hero.state.control_mode == 0x11) hero_set_move_state_l04(HERO_STATE_SWIM_HURT, 1);
+        else if (surface_entry->flags & 8) hero_set_move_state_l04(HERO_STATE_SURFACE_HURT, 1);
+        else hero_set_move_state_l04(HERO_STATE_HURT, 1);
         if (g_hero.state.current == 0x8C) {
             qzero(&delta);
         } else {
@@ -198,7 +191,6 @@ int hero_check_surface_contact(int update) {
     FastVecAdd(((unsigned char *)g_hero.rot_matrix) + 0x110, ((unsigned char *)g_hero.rot_matrix) + 0x110, &delta);
     return 1;
 }
-
 
 /* Per-state airborne steering; shares the hop-velocity state cases with
    rac1-decomp's hero_update_hop_velocity. */
@@ -377,7 +369,6 @@ void level_clear_leftover_flag(void) {
     level_tty_initialized = 0;
 }
 
-
 /* the record the level's spawner builds: flag bytes, a halfword, a float,
    two sixteen-byte blocks and the fields that follow them */
 typedef struct {
@@ -428,7 +419,6 @@ typedef struct {
 typedef struct {
     VecQuad v;
 } L04Vector;
-
 
 /* the level's pointer to the byte the record carries in its second flag byte */
 extern u32 g_part_tex_sparkle;
@@ -496,11 +486,9 @@ void DrawCameraFacingRibbon(RibbonPoint *line, int first_texture, int middle_tex
     }
 }
 
-
 ASM_FUNC("asm/levels", part_compute_ribbon_point_offset);
 
 ASM_FUNC("asm/levels", level_draw_helper);
-
 
 /* the list of mobs: level 04 has it at 0x001BD380, every level at its own address */
 extern MobList g_level_update_mob_list;
@@ -539,7 +527,6 @@ ASM_FUNC("asm/levels", water_submit_patches_range);
 
 ASM_FUNC("asm/levels", ripple_emit_sub_block);
 
-
 /* sched1 hoists the last statement of */
 /* Fills in the default settings of a small movement-control block. */
 /* rac1-decomp src/overlays/shared/move_control_and_clear_path.c: MoveCtl_Init() */
@@ -572,7 +559,6 @@ u8 *moby_find_linked_object(Moby *src_obj) {
     return 0;
 }
 
-
 /* Turns a number into a vector and passes it on with a value. */
 /* rac1-decomp src/overlays/shared/move_control_and_clear_path.c: check_scaled_vector_bsphere() */
 int vec_apply_scaled_value(char *bounds, float distance) {
@@ -580,7 +566,6 @@ int vec_apply_scaled_value(char *bounds, float distance) {
     scale_vector(sphere, bounds, 1.0f / 1024.0f);
     return fast_bsphere_check(sphere, distance);
 }
-
 
 /* Copies the caller's matrix into a local one, takes the two aim angles off
    the target vector, springs one of them, and turns the copy by the three
@@ -640,7 +625,6 @@ void mat_aim_with_spring(void *src_matrix, void *out_angles, void *spring_veloci
     mat_get_euler_angles(mat, out_angles);
     *(f32 *)((u8 *)out_angles + 8) = saved_roll;
 }
-
 
 /* Returns the float steps entries back from the head of a 30-entry history ring (steps capped
    at the ring's count); RAC1's read_pad_float_history. */
@@ -715,7 +699,6 @@ JointFollowParticle *SpawnJointFollowParticle(Moby *target, s32 color, u32 durat
     return p;
 }
 
-
 /* Creates a short-lived sparkle effect at a position with a given size. */
 void *part_spawn_sparkle(void *spawn_pos, void *spawn_vel, u32 life_time, f32 effect_size) {
     L04Record *new_effect = (L04Record *)(u32)part_alloc(0x5E);
@@ -769,14 +752,12 @@ void *part_spawn_streak(void *spawn_pos, void *spawn_vel, u32 life_time, f32 eff
     return (u32)new_effect;
 }
 
-extern void part_kill(void *);
-
 /* Same body as part_update_stretched_streak, with this function's own callees. */
 /* Moves a streak effect along its direction each frame and fades it out. */
-void part_l04_update_streak(char *self) {
+void part_update_streak_l04(char *self) {
     Vec4 buf, offset;
     char *cur_pos;
-    char *vel_block = self + 0x30;
+    float *vel_block = self + 0x30;
     float ratio;
     int color;
 
@@ -787,7 +768,7 @@ void part_l04_update_streak(char *self) {
     cur_pos = self + 0x10;
     buf.q = *(VecQuad *)cur_pos;
     FastVecAdd(cur_pos, cur_pos, vel_block);
-    *(float *)(vel_block + 8) = *(float *)(vel_block + 8) - *(float *)(vel_block + 0xC);
+    vel_block[2] = vel_block[2] - vel_block[3];
     ratio = FastVecLength(vel_block);
     vec_scale_to_length(&offset, vel_block, ratio * 0.4f);
     FastVecSub(self + 0x20, cur_pos, &offset);
@@ -800,24 +781,10 @@ void part_l04_update_streak(char *self) {
     }
 }
 
-
-/* the header of one 0x1190-byte ripple patch */
-typedef struct {
-    u8 pad00[0x20];
-    s32 field20;
-    s32 field24;
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    s32 field44;
-} RipplePatch;
+#define POOL_STEP_BYTES (POOL_ROWS * POOL_TILE_POINTS * 4) /* one of PoolTile.height */
 
 /* clears the three grids of every ripple patch and sets the patch's header fields */
-void water_clear_ripple_grids(u8 *base, s32 count) {
+void water_clear_ripple_grids(PoolTile *tiles, s32 count) {
     s32 i;
     s32 j;
     u8 *main_grid;
@@ -831,50 +798,49 @@ void water_clear_ripple_grids(u8 *base, s32 count) {
     f32 small_value;
 
     for (i = 0; i < count; i++) {
-        small_block = base + (i * 0x1190 + 0x5D0);
-        aux_grid7 = base + (i * 0x1190 + 0x590);
-        aux_grid6 = base + (i * 0x1190 + 0x510);
-        aux_grid5 = base + (i * 0x1190 + 0x550);
-        aux_grid4 = base + (i * 0x1190 + 0x4D0);
-        aux_grid3 = base + (i * 0x1190 + 0x490);
-        aux_grid2 = base + (i * 0x1190 + 0x450);
-        main_grid = base + (i * 0x1190 + 0x50);
+        small_block = (u8 *)tiles + (i * sizeof(PoolTile) + 0x5D0);
+        aux_grid7 = (u8 *)tiles + (i * sizeof(PoolTile) + 0x590);
+        aux_grid6 = (u8 *)tiles + (i * sizeof(PoolTile) + 0x510);
+        aux_grid5 = (u8 *)tiles + (i * sizeof(PoolTile) + 0x550);
+        aux_grid4 = (u8 *)tiles + (i * sizeof(PoolTile) + 0x4D0);
+        aux_grid3 = (u8 *)tiles + (i * sizeof(PoolTile) + 0x490);
+        aux_grid2 = (u8 *)tiles + (i * sizeof(PoolTile) + 0x450);
+        main_grid = (u8 *)tiles + (i * sizeof(PoolTile) + 0x50);
         small_value = -0.0016f;
         for (j = 0; j < 3; j++) {
             memset(main_grid, 0, 0x400);
-            main_grid += 0x5C0;
+            main_grid += POOL_STEP_BYTES;
             memset(aux_grid2, 0, 0x40);
-            aux_grid2 += 0x5C0;
+            aux_grid2 += POOL_STEP_BYTES;
             memset(aux_grid3, 0, 0x40);
-            aux_grid3 += 0x5C0;
+            aux_grid3 += POOL_STEP_BYTES;
             memset(aux_grid4, 0, 0x40);
-            aux_grid4 += 0x5C0;
+            aux_grid4 += POOL_STEP_BYTES;
             memset(aux_grid5, 0, 0x40);
-            aux_grid5 += 0x5C0;
+            aux_grid5 += POOL_STEP_BYTES;
             memset(aux_grid6, 0, 0x40);
-            aux_grid6 += 0x5C0;
+            aux_grid6 += POOL_STEP_BYTES;
             memset(aux_grid7, 0, 0x40);
-            aux_grid7 += 0x5C0;
+            aux_grid7 += POOL_STEP_BYTES;
             memset(small_block, 0, 0x18);
-            small_block += 0x5C0;
+            small_block += POOL_STEP_BYTES;
         }
         {
-            RipplePatch *patch_header = (RipplePatch *)(base + i * 0x1190);
+            PoolTile *tile = &tiles[i];
 
-            patch_header->field30 = PI / 2;
-            patch_header->field34 = -(PI / 2);
-            patch_header->field38 = 0.02f;
-            patch_header->field3C = -0.031f;
-            patch_header->field40 = 0.03f;
-            patch_header->field20 = 0;
-            patch_header->field24 = 0;
-            patch_header->field28 = small_value;
-            patch_header->field2C = small_value;
-            patch_header->field44 = 0;
+            tile->wobble_angle[0] = PI / 2;
+            tile->wobble_angle[1] = -(PI / 2);
+            tile->wobble_speed[0] = 0.02f;
+            tile->wobble_speed[1] = -0.031f;
+            tile->wobble = 0.03f;
+            tile->scroll[0] = 0.0f;
+            tile->scroll[1] = 0.0f;
+            tile->scroll_speed[0] = small_value;
+            tile->scroll_speed[1] = small_value;
+            tile->flat_edges = 0;
         }
     }
 }
-
 
 extern f32 g_water_texture_coords[];
 extern f32 g_water_base_texture_coords[];
@@ -921,12 +887,10 @@ void water_scroll_texture_coords(PoolTile *tile) {
     }
 }
 
-extern void RippleDisturb(u32 a0, u32 a1, void *a2);
-/* Passes a water patch to the ripple function with no position. */
-void water_start_ripple_patch(u32 ripple_patch, u32 param) {
-    RippleDisturb(ripple_patch, param, 0);
+/* Makes a ripple at a place of the water. */
+void water_start_ripple_patch(PoolTile *tiles, s32 count, f32 x, f32 y, f32 radius, f32 strength) {
+    RippleDisturb(tiles, count, 0, x, y, radius, strength);
 }
-
 
 /* Cull a water grid tile against the near and far clip volumes, then submit it.
  * Adapted from RAC1 cull_and_submit_water_grid_tile (GPL-3.0), itself adapted
@@ -1016,42 +980,41 @@ void water_cull_and_submit_tile(f32 *pos, s32 index, s32 mode) {
 /* Build the eight cardinal and diagonal neighbor indices for each water tile. */
 
 /* Record the neighboring cells of the 16-unit grid. */
-void water_link_neighbor_patches(unsigned char *cells, int count)
+void water_link_neighbor_patches(PoolTile *tiles, int count)
 {
     int i, j;
     for (i = 0; i < count; i++) {
-        unsigned char *cell = cells + i * 0x1190;
-        cell[0xC] = 255;
-        cell[0xE] = 255;
-        cell[0xD] = 255;
-        cell[0xF] = 255;
-        cell[0x10] = 255;
-        cell[0x11] = 255;
-        cell[0x12] = 255;
-        cell[0x13] = 255;
+        PoolTile *tile = &tiles[i];
+        tile->neighbor[0] = POOL_NO_NEIGHBOR;
+        tile->neighbor[2] = POOL_NO_NEIGHBOR;
+        tile->neighbor[1] = POOL_NO_NEIGHBOR;
+        tile->neighbor[3] = POOL_NO_NEIGHBOR;
+        tile->neighbor[4] = POOL_NO_NEIGHBOR;
+        tile->neighbor[5] = POOL_NO_NEIGHBOR;
+        tile->neighbor[6] = POOL_NO_NEIGHBOR;
+        tile->neighbor[7] = POOL_NO_NEIGHBOR;
         for (j = 0; j < count; j++) {
             if (i != j) {
-                unsigned char *cell = cells + i * 0x1190;
-                float dx = *(float *)cell - *(float *)(cells + j * 0x1190);
-                float dy = *(float *)(cell + 4) - *(float *)(cells + j * 0x1190 + 4);
+                PoolTile *tile = &tiles[i];
+                float dx = tile->x - tiles[j].x;
+                float dy = tile->y - tiles[j].y;
                 if (math_fabs(dx) < 0.1f) {
-                    if (math_fabs(dy - 16.0f) < 0.1f) cell[0xC] = j;
-                    if (math_fabs(dy + 16.0f) < 0.1f) cell[0xE] = j;
+                    if (math_fabs(dy - 16.0f) < 0.1f) tile->neighbor[0] = j;
+                    if (math_fabs(dy + 16.0f) < 0.1f) tile->neighbor[2] = j;
                 } else if (math_fabs(dy) < 0.1f) {
-                    if (math_fabs(dx - 16.0f) < 0.1f) cell[0xD] = j;
-                    if (math_fabs(dx + 16.0f) < 0.1f) cell[0xF] = j;
+                    if (math_fabs(dx - 16.0f) < 0.1f) tile->neighbor[1] = j;
+                    if (math_fabs(dx + 16.0f) < 0.1f) tile->neighbor[3] = j;
                 } else if (math_fabs(dx + 16.0f) < 0.1f) {
-                    if (math_fabs(dy - 16.0f) < 0.1f) cell[0x11] = j;
-                    if (math_fabs(dy + 16.0f) < 0.1f) cell[0x13] = j;
+                    if (math_fabs(dy - 16.0f) < 0.1f) tile->neighbor[5] = j;
+                    if (math_fabs(dy + 16.0f) < 0.1f) tile->neighbor[7] = j;
                 } else if (math_fabs(dx - 16.0f) < 0.1f) {
-                    if (math_fabs(dy - 16.0f) < 0.1f) cell[0x10] = j;
-                    if (math_fabs(dy + 16.0f) < 0.1f) cell[0x12] = j;
+                    if (math_fabs(dy - 16.0f) < 0.1f) tile->neighbor[4] = j;
+                    if (math_fabs(dy + 16.0f) < 0.1f) tile->neighbor[6] = j;
                 }
             }
         }
     }
 }
-
 
 /* Sets the 6-bit tag (bits 24-29) of every word in the state block's sub-array. */
 void water_set_tag_bits(Moby *object, u32 value) {
@@ -1075,7 +1038,6 @@ void water_set_tag_bits(Moby *object, u32 value) {
     }
 }
 
-
 /* returns the packed header's signed rounded sixteen-byte block count in word units */
 s32 gfx_get_packed_header_block_count(const PackedHeaderCountView *header) {
     s32 fixed = header->extra + 16;
@@ -1084,76 +1046,77 @@ s32 gfx_get_packed_header_block_count(const PackedHeaderCountView *header) {
 }
 
 /* Copies one 16-bit value into each water patch in a list. */
-void water_copy_halfword_to_patches(u8 *dst, u16 *src, s32 count) {
+void water_copy_halfword_to_patches(PoolTile *tiles, u16 *src, s32 count) {
+    u16 *blocks;
+
     if (count <= 0)
         return;
-    dst += 0x1E;
+    blocks = &tiles->blocks;
     do {
-        *(u16 *)dst = *src;
+        *blocks = *src;
         src++;
-        dst += 0x1190;
+        blocks = (u16 *)((u8 *)blocks + sizeof(PoolTile));
         count--;
     } while (count != 0);
 }
 
 /* Toggle the water controller, animate its height, and disturb its ripple tiles. */
-void water_update_controller(char *self) {
-    char *state = *(char **)((u8 *)*(char **)((u8 *)self + 0x28) + 0x68);
+void water_update_controller(WaterBody *water) {
+    WaterControl *control = water->moby->pvars;
     float x, y, half, r;
 
-    if (*(unsigned char *)((u8 *)*(char **)((u8 *)self + 0x28) + 0xBC) >= *(unsigned char *)((u8 *)state + 0x15)) {
-        STUB_printf(g_str_water_controller_fmt, *(short *)((u8 *)*(char **)((u8 *)self + 0x28) + 0xB2),
-                      *(short *)((u8 *)*(char **)((u8 *)self + 0x28) + 0xAA), *(unsigned char *)((u8 *)*(char **)((u8 *)self + 0x28) + 0xBC),
-                      *(unsigned char *)((u8 *)state + 0x15));
-        *(unsigned char *)((u8 *)*(char **)((u8 *)self + 0x28) + 0x20) = 2;
-        *(unsigned char *)((u8 *)*(char **)((u8 *)self + 0x28) + 0xBC) = 0;
-        *(short *)((u8 *)state + 0x16) = 60;
-        *(unsigned char *)((u8 *)state + 0x14) ^= 1;
-        water_select_table_slot(*(char **)((u8 *)self + 0x28), *(int *)((u8 *)self + 0x1C), *(int *)((u8 *)self + 0x18));
-        if (*(int *)((u8 *)state + 0x10) >= 0 && !*(unsigned char *)((u8 *)state + 0x14)) {
+    if (water->moby->command >= control->shots_to_freeze) {
+        STUB_printf(g_str_water_controller_fmt, water->moby->uid,
+                      water->moby->oclass, water->moby->command,
+                      control->shots_to_freeze);
+        water->moby->state = 2;
+        water->moby->command = 0;
+        control->freeze_timer = 60;
+        control->is_frozen ^= 1;
+        water_select_table_slot(water->moby, water->models, water->model_words);
+        if (control->first_tile >= 0 && !control->is_frozen) {
             int i;
-            for (i = *(int *)((u8 *)state + 0x10); i < *(int *)((u8 *)self + 4); i++) {
+            for (i = control->first_tile; i < water->tile_end; i++) {
                 r = math_random_float_range(-4.0f, 4.0f);
-                x = *(float *)((u8 *)*(char **)((u8 *)self + 8) + i * 0x1190);
+                x = water->tiles[i].x;
                 x += r;
-                y = *(float *)((u8 *)*(char **)((u8 *)self + 8) + i * 0x1190 + 4) + math_random_float_range(-4.0f, 4.0f);
-                func_002FD1B8_ripple(*(char **)((u8 *)self + 8) + i * 0x1190, 1, 1,
+                y = water->tiles[i].y + math_random_float_range(-4.0f, 4.0f);
+                RippleDisturb(&water->tiles[i], 1, 1,
                                      x, y, 1.0f, -0.05f);
             }
         }
     }
-    if (*(unsigned char *)((u8 *)state + 0x14)) return;
-    if (*(int *)((u8 *)state + 0x20) != -1) {
-        LevelPath *p = g_paths_l04[*(int *)((u8 *)state + 0x20)];
+    if (control->is_frozen) return;
+    if (control->path != -1) {
+        LevelPath *p = g_paths_l04[control->path];
         if (point_in_path_xy(g_hero.motion.pos, p->points, p->count))
-            g_hero.water_surface_z = *(float *)((u8 *)*(char **)((u8 *)self + 0x28) + 0x18);
+            g_hero.water_surface_z = water->moby->position[2];
     }
-    half = (*(float *)(state) - *(float *)((u8 *)state + 4)) * 0.5f;
-    *(float *)((u8 *)*(char **)((u8 *)self + 0x28) + 0x18) =
-        *(float *)((u8 *)state + 4) + (FastCos(*(float *)((u8 *)state + 8)) * half + half);
+    half = (control->high_z - control->low_z) * 0.5f;
+    water->moby->position[2] =
+        control->low_z + (FastCos(control->wave_angle) * half + half);
     if ((u32)g_hero.state.control_mode != 20 && (u32)g_hero.state.control_mode != 25 &&
         (u32)g_hero.state.current != HERO_STATE_DYING && (u32)g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&
         (u32)g_hero.state.current != HERO_STATE_BURN_DEATH)
-        *(float *)((u8 *)state + 8) = FastAddRotations(*(float *)((u8 *)state + 8), *(float *)((u8 *)state + 0xC));
-    if (*(int *)((u8 *)state + 0x10) >= 0 && !math_random_int_below(200)) {
+        control->wave_angle = FastAddRotations(control->wave_angle, control->wave_speed);
+    if (control->first_tile >= 0 && !math_random_int_below(200)) {
         int i;
-        for (i = *(int *)((u8 *)state + 0x10); i < *(int *)((u8 *)self + 4); i++) {
+        for (i = control->first_tile; i < water->tile_end; i++) {
             r = math_random_float_range(-4.0f, 4.0f);
-            x = *(float *)((u8 *)*(char **)((u8 *)self + 8) + i * 0x1190);
+            x = water->tiles[i].x;
             x += r;
-            y = *(float *)((u8 *)*(char **)((u8 *)self + 8) + i * 0x1190 + 4) + math_random_float_range(-4.0f, 4.0f);
-            func_002FD1B8_ripple(*(char **)((u8 *)self + 8) + i * 0x1190, 1, 1,
+            y = water->tiles[i].y + math_random_float_range(-4.0f, 4.0f);
+            RippleDisturb(&water->tiles[i], 1, 1,
                                  x, y, 1.0f, -0.05f);
         }
     }
 }
 
-
 extern u32 FastDecTimer(u8 *ptr);
 /* Switches the water controller to its next state when its timer runs out. */
-void water_advance_controller_state(Moby *self) {
-    if (FastDecTimer((u8 *)((u32)((Moby *)self->next)->pvars + 0x16)) != 0)
-        ((Moby *)self->next)->state = 1;
+void water_advance_controller_state(WaterBody *water) {
+    if (FastDecTimer(&((WaterControl *)water->moby->pvars)->freeze_timer) != 0)
+        water->moby->state = 1;
 }
 
 typedef struct {
@@ -1164,8 +1127,8 @@ typedef struct {
 typedef struct {
     TblEntry entries[64];
     u32 count;
-} Tbl;
-extern Tbl g_water_splash_table;
+} HeroTurnSwayTable;
+extern HeroTurnSwayTable g_water_splash_table;
 /* Adds one entry to the water splash table. */
 void water_add_splash_entry(u32 value, float factor) {
     g_water_splash_table.entries[g_water_splash_table.count].value = value;
@@ -1174,13 +1137,12 @@ void water_add_splash_entry(u32 value, float factor) {
 }
 
 extern unsigned char g_bouncing_weapon_index;
-extern int g_debris_l04_model_id __attribute__((sda));
+extern int g_debris_model_id_l04 __attribute__((sda));
 extern CollisionHit g_collision_hit_l04;
 extern WeaponRow g_weapon_table_l04[];
-extern int CollLine(void *, void *, int, void *, void *);
 
 /* Moves a falling object, bounces it off what it hits and spawns the hit effect. */
-void falling_l04_debris_update(Moby *obj) {
+void falling_debris_update_l04(Moby *obj) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
@@ -1218,7 +1180,7 @@ void falling_l04_debris_update(Moby *obj) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
                 model = g_collision_hit_l04.moby;
-                if (((int)model->update) != g_debris_l04_model_id || model->oclass == 0x336) {
+                if (((int)model->update) != g_debris_model_id_l04 || model->oclass == 0x336) {
                     obj->command = 1;
                     {
                         void *source = &g_collision_hit_l04.point;
@@ -1248,10 +1210,9 @@ void falling_l04_debris_update(Moby *obj) {
         if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(obj, &frame.velocity, &frame.normal);
     }
 }
-
 
 /* Initialises particle i of this emitter: a random unit-cube direction, a random
    speed, size and lifetime from the emitter's three ranges, a zero age, the current
@@ -1322,7 +1283,6 @@ extern u16 g_particle_delay_timers[];
 extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
 
-
 /* Sets up one particle with a random direction, speed, size and lifetime. */
 void part_init_simple(Moby *particle_emitter, u32 a1) {
     ParticleEmitterVars *params = particle_emitter->pvars;
@@ -1345,7 +1305,6 @@ void part_init_simple(Moby *particle_emitter, u32 a1) {
     g_particle_life_rates[a1] = math_random_float_range(0.003f, 0.005f);
     g_particle_sprite_flags[a1] = 1;
 }
-
 
 extern u32 g_running_total __attribute__((sda));
 

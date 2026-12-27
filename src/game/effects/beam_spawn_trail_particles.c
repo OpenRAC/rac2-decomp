@@ -10,9 +10,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
-
-extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
-    int has_trail, float size);
+#include "game/particles.h"
 
 typedef struct { f32 f[4]; } __attribute__((aligned(16))) V4;
 typedef struct { s32 f00; u8 p04[8]; s32 f0C; V4 v10; } N;

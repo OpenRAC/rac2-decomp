@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/water_pool.h"
 #include "structs/collision.h"
 #include "structs/hero.h"
 #include "units.h"
@@ -17,13 +18,8 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "structs/camera.h"
+#include "vector_math.h"
 #include "globals/health_drain_slots.h"
-
-extern float fast_arc_tan(float x, float y);
-
-extern float vec_distance_xy(char *p, float *v);
-
-extern void FastVecSub(float *off, float *v, char *p);
 
 #define RAC2_T_VEC16_FC936841D
 
@@ -31,29 +27,13 @@ extern CameraSystem g_camera;
 
 extern void F8411efa9_FUN_00328CA8(char *pkt);
 
-extern long long F8411efa9_FUN_0027C878(char *p);
 
-extern float F8411efa9_FUN_00283248(float x, float y);
 
-extern float F8411efa9_FUN_00282E20(char *p);
 
-extern void F8411efa9_FUN_00283410(float *matrix, float *quat);
 
-extern void F8411efa9_FUN_00282F20(float *off, char *src, float scale);
 
 extern void F8411efa9_FUN_00328D30(char *pkt, float angle);
 
-extern void F8411efa9_FUN_00280B90(char *pkt, float *matrix, int mode);
-
-extern float math_random_angle(void);
-
-extern float FastCos(float a);
-
-extern float FastSin(float a);
-
-extern int math_random_int_range(int a, int b);
-
-extern int math_random_int_below(int a);
 
 extern HealthDrainSlots g_health_l00_drain_slots[];
 
@@ -63,26 +43,9 @@ extern char g_str_hero_hit_by_object_debug[];
 
 extern void STUB_printf(const char *, ...);
 
-extern float math_random_float_range(float, float);
-
-extern void vec_scale_to_length(float *, float *, float);
-
 extern char g_spark_records[];
 
-extern void matrix_mul_vec3(void *, void *, void *);
-
 extern char g_trail_sparkle_points_l00[][16];
-
-
-extern float math_random_float_range(float, float);
-
-extern void vec_build_spherical_offset(void *, float, float, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern float fast_arc_tan(float x, float y);
-
-extern float vec_distance_xy(char *p, float *v);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #endif
@@ -92,17 +55,17 @@ extern float vec_distance_xy(char *p, float *v);
 /* Checks the player and records in the owner whether he can be hurt; if he can, raises his hit counter. */
 void hero_check_hit_by_object(Moby *self)
 {
-    Moby *player = (unsigned char *)g_collision_hit.moby;
+    Moby *player = g_collision_hit.moby;
     ThrownBurstVars *vars = self->pvars;
-    unsigned char *player_vars;
+    WaterControl *player_vars;
     if (player == 0)
         return;
-    if (player->pclass->type != 18)
+    if (player->pclass->type != MOBY_TYPE_WATER)
         return;
     player_vars = player->pvars;
     if (player_vars != 0) {
-        if (*(short *)(player_vars + 0x16) == 0) {
-            if (player_vars[0x14] != 0) {
+        if (player_vars->freeze_timer == 0) {
+            if (player_vars->is_frozen != 0) {
                 player->command += 2;
                 if (player->command >= 25) {
                     if (g_music_state.secondary.state == STREAM_READY && g_music_state.secondary.track < 6000)
@@ -203,10 +166,10 @@ void gfx_reset_draw_packet(WorldQuad *packet)
 /* Scales the four corner vectors of a drawing packet. */
 void gfx_scale_draw_packet_corners(char *packet, float scale)
 {
-    F2c74c194_FUN_00282D30(packet, packet, scale);
-    F2c74c194_FUN_00282D30(packet + 16, packet + 16, scale);
-    F2c74c194_FUN_00282D30(packet + 32, packet + 32, scale);
-    F2c74c194_FUN_00282D30(packet + 48, packet + 48, scale);
+    FastVecScale(packet, packet, scale);
+    FastVecScale(packet + 16, packet + 16, scale);
+    FastVecScale(packet + 32, packet + 32, scale);
+    FastVecScale(packet + 48, packet + 48, scale);
 }
 
 /* Draws a sprite at a position, facing the camera, with a given color, brightness, size and tilt. */
@@ -220,7 +183,7 @@ void gfx_draw_facing_sprite(float *pos, int color, int alpha, char *texture_id, 
     long long texture_reg;
 
     F8411efa9_FUN_00328CA8(&packet);
-    texture_reg = F8411efa9_FUN_0027C878(texture_id);
+    texture_reg = GetEffectTextureDescriptor(texture_id);
 
     packet.colors[3] = color + (alpha << 24);
     packet.colors[2] = color + (alpha << 24);
@@ -232,12 +195,12 @@ void gfx_draw_facing_sprite(float *pos, int color, int alpha, char *texture_id, 
     packet.alpha = ((long long)blend_mode << 2) | 0x8000000040LL;
 
     rotation[3] = 0.0f;
-    rotation[2] = F8411efa9_FUN_00283248(*(float *)direction, *(float *)(direction + 4));
-    rotation[1] = -F8411efa9_FUN_00283248(F8411efa9_FUN_00282E20(direction), *(float *)(direction + 8));
+    rotation[2] = fast_arc_tan(*(float *)direction, *(float *)(direction + 4));
+    rotation[1] = -fast_arc_tan(vec_length_xy(direction), *(float *)(direction + 8));
     rotation[0] = roll;
 
-    F8411efa9_FUN_00283410(matrix, rotation);
-    F8411efa9_FUN_00282F20(offset, direction, 0.025f);
+    euler_to_matrix(matrix, rotation);
+    vec_scale_to_length(offset, direction, 0.025f);
 
     matrix[12] = pos[0] + offset[0];
     matrix[13] = pos[1] + offset[1];
@@ -245,20 +208,12 @@ void gfx_draw_facing_sprite(float *pos, int color, int alpha, char *texture_id, 
     matrix[15] = 1.0f;
 
     F8411efa9_FUN_00328D30(&packet, size);
-    F8411efa9_FUN_00280B90(&packet, matrix, 0);
+    draw_world_quad(&packet, matrix, 0);
 }
 
 /* gfx_draw_facing_sprite_near_cam follows gfx_draw_facing_sprite_copy below, after the helpers it declares. */
 
-
 extern EffectRecord g_object_particles[300];
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
-extern float FastAddRotations(float, float);
-extern float math_random_float_range(float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 
 /* Updates the owner's particles: their color fades, they spin and drift, and each is freed when its time is up. */
 void part_update_object_particles(Moby *owner) {
@@ -291,7 +246,7 @@ void part_update_object_particles(Moby *owner) {
 /* Builds a 144-byte &packet, aims a quaternion at the shared 0x001B5200 vector from the
  * object's own position through three float helpers, writes the last matrix row from that
  * position, then dispatches the packet. */
-void part_draw_object_particle(char *self)
+void part_draw_object_particle(EffectRecord *self)
 {
     WorldQuad packet;
     float matrix[16];
@@ -304,8 +259,8 @@ void part_draw_object_particle(char *self)
 
     packet.tex0 = texture_reg;
     packet.tex1 = GS_TEX1_SMOOTH;
-    packet.alpha = ((long long)*(int *)(self + 0x3C) << 2) | 0x8000000040LL;
-    color = *(int *)(self + 0x30) + (*(unsigned char *)(self + 0x38) << 24);
+    packet.alpha = ((long long)self->flags << 2) | 0x8000000040LL;
+    color = self->color + (*(unsigned char *)&self->alpha << 24);
     packet.clamp = 0LL;
     packet.colors[3] = color;
     packet.colors[2] = color;
@@ -313,20 +268,20 @@ void part_draw_object_particle(char *self)
     packet.colors[0] = color;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(g_camera.pos[0] - *(float *)self,
-                            g_camera.pos[1] - *(float *)(self + 4));
+    rotation[2] = fast_arc_tan(g_camera.pos[0] - self->position[0],
+                            g_camera.pos[1] - self->position[1]);
     rotation[1] = -fast_arc_tan(vec_distance_xy(self, g_camera.pos),
-                             g_camera.pos[2] - *(float *)(self + 8));
-    rotation[0] = *(float *)(self + 0x24);
+                             g_camera.pos[2] - self->position[2]);
+    rotation[0] = self->angle;
 
     euler_to_matrix(matrix, rotation);
 
-    matrix[12] = *(float *)self;
-    matrix[13] = *(float *)(self + 4);
-    matrix[14] = *(float *)(self + 8);
+    matrix[12] = self->position[0];
+    matrix[13] = self->position[1];
+    matrix[14] = self->position[2];
     matrix[15] = 1.0f;
 
-    F8411efa9_FUN_00328D30(&packet, *(float *)(self + 0x28));
+    F8411efa9_FUN_00328D30(&packet, self->size);
     draw_world_quad(&packet, matrix, 0);
 }
 
@@ -361,16 +316,14 @@ extern char g_str_hero_under_falling_debug[];
 extern int g_ripple_surfaces[] __attribute__((sda));
 extern int g_ripple_surface_count[] __attribute__((sda));
 
-extern int stub_empty_30(void);
-
 /* Checks whether the player is under the falling object and, if so, hurts him or locks on to him. */
 void hero_check_under_falling_object(Moby *self)
 {
-    unsigned char *hero_slot = (unsigned char *)g_collision_hit.moby;
+    Moby *hero_slot = g_collision_hit.moby;
     FallingChunkVars *vars = self->pvars;
     Moby *player;
-    unsigned char *player_vars;
-    char *player_vars2;
+    WaterControl *player_vars;
+    WaterControl *player_vars2;
     float aux_vec[4];
     float ground_vec[4];
     int lock_mode;
@@ -383,22 +336,22 @@ void hero_check_under_falling_object(Moby *self)
     player = hero_slot;
     if (lock_mode == 2)
         player = vars->player;
-    if (player->pclass->type == 18) {
+    if (player->pclass->type == MOBY_TYPE_WATER) {
         player_vars = player->pvars;
         if (player_vars != 0) {
-            if (*(short *)(player_vars + 0x16) == 0) {
+            if (player_vars->freeze_timer == 0) {
                 *(int *)ground_vec = 0;
                 if (lock_mode != 2)
                     SampleSurfaceHeightMap(ground_vec, aux_vec, self->position[0], self->position[1], self->position[2]);
                 else
                     SampleSurfaceHeightMap(ground_vec, aux_vec, vars->wave_position[0], vars->wave_position[1], vars->wave_position[2]);
                 player_vars2 = player->pvars;
-                if (self->position[2] > ground_vec[0] && *(float *)(player_vars2 + 0xC) == 0.0f) {
+                if (self->position[2] > ground_vec[0] && player_vars2->wave_speed == 0.0f) {
                     vars->player = player;
                     vars->lock_mode = 2;
                     return;
                 }
-                if (player_vars[0x14] == 0) {
+                if (player_vars->is_frozen == 0) {
                     RippleDisturb(g_ripple_surfaces[0], g_ripple_surface_count[0], 1, self->position[0], self->position[1], 0.5f, -0.03f);
                     if (stub_empty_30() == 0) {
                         player->command += 1;
@@ -432,7 +385,7 @@ void moby_do_nothing(void)
 void math_init_random_direction_table(void)
 {
     int i;
-    char *entry = (char *)g_trail_sparkle_points_l00;
+    char *entry = g_trail_sparkle_points_l00;
     for (i = 49; i >= 0; i--) {
         float length = math_random_float_range(0.01f, 7.0f);
         float yaw = math_random_angle();
@@ -479,10 +432,10 @@ void gfx_reset_draw_packet_copy(WorldQuad *packet)
 /* Scales the four corner vectors of a drawing packet. */
 void gfx_scale_draw_packet_corners_copy(char *packet, float scale)
 {
-    F2c74c194_FUN_00282D30(packet, packet, scale);
-    F2c74c194_FUN_00282D30(packet + 16, packet + 16, scale);
-    F2c74c194_FUN_00282D30(packet + 32, packet + 32, scale);
-    F2c74c194_FUN_00282D30(packet + 48, packet + 48, scale);
+    FastVecScale(packet, packet, scale);
+    FastVecScale(packet + 16, packet + 16, scale);
+    FastVecScale(packet + 32, packet + 32, scale);
+    FastVecScale(packet + 48, packet + 48, scale);
 }
 
 /* Builds a 144-byte packet, aims a quaternion at the shared 0x001B5200 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
@@ -574,8 +527,8 @@ void gfx_extend_line_by_one_point(Vec4f *points, int index)
 {
     char step[16];
 
-    Fc936841d_FUN_00282CF0(step, (char *)&points[index - 2], (char *)&points[index - 3]);
-    Fc936841d_FUN_00282CC0((char *)&points[index - 1], (char *)&points[index - 2], step);
+    FastVecSub(step, (char *)&points[index - 2], (char *)&points[index - 3]);
+    FastVecAdd((char *)&points[index - 1], (char *)&points[index - 2], step);
 }
 
 /* finds the first matching object pointer in thirty resident32-byte records or returns-1 */

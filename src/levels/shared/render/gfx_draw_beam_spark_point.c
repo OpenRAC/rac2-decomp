@@ -15,7 +15,7 @@ typedef struct GfxDraw7Vars {
     /* 0x60 */ f32 unk_60;
 } GfxDraw7Vars;
 
-extern void ref_L02_00422D68_00(char *);
+extern void gfx_init_large_sprite_packet_b_any_3(char *);
 extern void gfx_draw_spark_streak(u8 *,void *);
 extern CameraSystem g_camera_l02 __attribute__((nosda));
 extern u32 g_beam_spark_color __attribute__((sda));
@@ -32,7 +32,7 @@ void gfx_draw_beam_spark_point(Moby *object)
     float size;
     int alpha;
     u32 color;
-    ref_L02_00422D68_00((char *)&packet);
+    gfx_init_large_sprite_packet_b_any_3((char *)&packet);
     lerp_vector(position,state->unk_10,state->unk_20,math_random_float_range(0.0f,1.0f));
     position[0]+=math_random_float_range(-0.1f,0.1f)*state->unk_60;
     position[1]+=math_random_float_range(-0.1f,0.1f)*state->unk_60;

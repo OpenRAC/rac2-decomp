@@ -88,7 +88,7 @@ int save_slot_list_draw_us2(char *menu)
             text_draw_medium(g_save_slot_text_x + (long)(g_save_slot_icon_height + 6), y + g_save_slot_text_y_offset, color, text, -1);
 
             if (record->extra) {
-                int icon_right, extra_x;
+                int iconRight, extraX;
 
                 hud_draw_sprite(GetIconFrame(0xE99D, 4), g_save_slot_text_x + g_save_slot_extra_icon_offset, y + g_save_slot_text_y_offset, g_save_slot_icon_width,
                               g_save_slot_icon_height, 128);
@@ -96,9 +96,9 @@ int save_slot_list_draw_us2(char *menu)
                 if (extra > 99)
                     extra = 99;
                 sprintf(text, g_str_save_slot_score_fmt, extra);
-                icon_right = g_save_slot_icon_height + 2;
-                extra_x = g_save_slot_text_x + icon_right;
-                text_draw_medium((long)extra_x + g_save_slot_extra_icon_offset, y + g_save_slot_text_y_offset, color, text, -1);
+                iconRight = g_save_slot_icon_height + 2;
+                extraX = g_save_slot_text_x + iconRight;
+                text_draw_medium((long)extraX + g_save_slot_extra_icon_offset, y + g_save_slot_text_y_offset, color, text, -1);
             }
 
             score = record->score;
@@ -108,10 +108,10 @@ int save_slot_list_draw_us2(char *menu)
             sprintf(text, g_str_save_slot_score_fmt, score);
             hud_draw_sprite(GetIconFrame(0x7567, 0), g_save_slot_text_x + 4, y + g_save_slot_text_y_offset, g_save_slot_icon_width, g_save_slot_icon_height, 128);
             {
-                int icon_right, score_x;
+                int iconRight, score_x;
 
-                icon_right = g_save_slot_icon_height + 6;
-                score_x = g_save_slot_text_x + icon_right;
+                iconRight = g_save_slot_icon_height + 6;
+                score_x = g_save_slot_text_x + iconRight;
                 text_draw_right_aligned_medium((long)score_x + g_score_x_offset_2, y + g_save_slot_text_y_offset, color, text, -1);
             }
             digits = 1;

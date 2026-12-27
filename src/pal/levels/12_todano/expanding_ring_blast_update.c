@@ -25,7 +25,7 @@ typedef struct {
     s32 timer;
     f32 radius;
     f32 age;
-} Vars;
+} ExpandingRingBlastVars;
 extern u8 *g_hud_timer_a_state_l12;
 extern u8 *g_second_tracked_object MACRO_ADDR;
 extern Vec4 g_zero_vector_l12 MACRO_ADDR;
@@ -53,10 +53,10 @@ extern void global_object_start_pal(s32, s32);
 /* Raises the object, emits particles, and expands a damaging ring before reset. */
 void expanding_ring_blast_update_pal(Moby *self)
 {
-    Vec4A spark_dir;
+    Vec4A vec;
     u8 damage[0x30] __attribute__((aligned(16)));
     Vec4A next;
-    Vars *vars = self->pvars;
+    ExpandingRingBlastVars *vars = self->pvars;
 
     switch (self->state) {
     case 0:
@@ -96,15 +96,15 @@ void expanding_ring_blast_update_pal(Moby *self)
         sine = FastSin(angle);
         cosine = FastCos(angle);
         angle = math_random_angle();
-        spark_dir.x = FastCos(angle) * cosine;
-        spark_dir.y = FastSin(angle) * cosine;
-        spark_dir.z = sine;
-        vec_scale_to_length(&spark_dir, &spark_dir, step);
+        vec.x = FastCos(angle) * cosine;
+        vec.y = FastSin(angle) * cosine;
+        vec.z = sine;
+        vec_scale_to_length(&vec, &vec, step);
         color = FastTweenColor(g_ring_blast_spark_color_a, g_ring_blast_spark_color_b, math_random_float_range(0, 1));
         size = math_random_float_range(g_ring_blast_spark_size_min, g_ring_blast_spark_size_max);
         life = FloatToInt(math_random_float_range(1, 1.5f) * 7) & 255;
         alpha = math_random_int_below(255) & 255;
-        part_spawn_hero_relative((Vec4A *)self->position, &spark_dir, color, size, life, alpha, 0);
+        part_spawn_hero_relative((Vec4A *)self->position, &vec, color, size, life, alpha, 0);
         if (fast_dec_word_timer(&vars->timer)) {
             self->state = 3;
             vars->timer = 17;
@@ -116,19 +116,19 @@ void expanding_ring_blast_update_pal(Moby *self)
                 sine = FastSin(angle);
                 cosine = FastCos(angle);
                 angle = math_random_angle();
-                spark_dir.x = FastCos(angle) * cosine;
-                spark_dir.y = FastSin(angle) * cosine;
-                spark_dir.z = sine;
-                vec_scale_to_length(&spark_dir, &spark_dir, step);
+                vec.x = FastCos(angle) * cosine;
+                vec.y = FastSin(angle) * cosine;
+                vec.z = sine;
+                vec_scale_to_length(&vec, &vec, step);
                 color = FastTweenColor(g_ring_blast_spark_color_a, g_ring_blast_spark_color_b, math_random_float_range(0, 1));
                 size = math_random_float_range(g_ring_blast_spark_size_min, g_ring_blast_spark_size_max);
                 life = FloatToInt(ratio * math_random_float_range(1, 1.5f)) & 255;
                 alpha = math_random_int_below(255) & 255;
-                part_spawn_hero_relative((Vec4A *)self->position, &spark_dir, color, size, life, alpha, 0);
+                part_spawn_hero_relative((Vec4A *)self->position, &vec, color, size, life, alpha, 0);
             }
-            vec_random_direction(&spark_dir, PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(2)));
-            spark_dir.z = math_random_float_range(5, 8) * PAL_SPEED(PER_SEC(1));
-            part_spawn_flying_fragment_pal(self, 0xFF6, self->position, self->rot, 0, 0, &spark_dir, &g_zero_vector_l12, &g_zero_vector_l12, 0);
+            vec_random_direction(&vec, PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(2)));
+            vec.z = math_random_float_range(5, 8) * PAL_SPEED(PER_SEC(1));
+            part_spawn_flying_fragment_pal(self, 0xFF6, self->position, self->rot, 0, 0, &vec, &g_zero_vector_l12, &g_zero_vector_l12, 0);
         }
         break;
     }
@@ -154,19 +154,19 @@ void expanding_ring_blast_update_pal(Moby *self)
         vars->age += step;
         make_hit_descriptor(damage, self, 0x10001, (f32)vars->damage, &g_zero_vector_l12);
         angle = 0;
-        spark_dir.x = FastCos(angle) * vars->radius;
-        spark_dir.y = FastSin(angle) * vars->radius;
-        spark_dir.z = 0;
-        FastVecAdd(&spark_dir, &spark_dir, self->position);
+        vec.x = FastCos(angle) * vars->radius;
+        vec.y = FastSin(angle) * vars->radius;
+        vec.z = 0;
+        FastVecAdd(&vec, &vec, self->position);
         angle = DEG(30);
         for (i = 11; i >= 0; i--) {
             next.x = FastCos(angle) * vars->radius;
             next.y = FastSin(angle) * vars->radius;
             next.z = 0;
             FastVecAdd(&next, &next, self->position);
-            CollLine(&next, &spark_dir, 9, self, damage);
+            CollLine(&next, &vec, 9, self, damage);
             angle = FastAddRotations(angle, DEG(30));
-            qcopy(&spark_dir, &next);
+            qcopy(&vec, &next);
         }
         if (tracked_object_is_open() && fast_vec_dist((Vec4A *)self->position, g_hud_timer_a_state_l12 + 0x10) < vars->radius)
             tracked_moby_set_state_pal(1, 0);

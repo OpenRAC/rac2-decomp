@@ -12,12 +12,12 @@
 extern void *part_spawn_hero_relative(void *position, void *velocity, int color, float size, unsigned char life, unsigned char spin, int follows_hero);
 extern CameraSystem g_camera_l01;
 extern int g_level_frame_count_l01; /* a counter: its low byte turns the rings */
-extern int ref_L01_003CEB00_0; /* a counter that makes the colours pulse */
-extern float g_sparkle_l01_speed_min __attribute__((sda));
-extern float g_sparkle_l01_speed_max __attribute__((sda));
+extern int g_level_frame_count; /* a counter that makes the colours pulse */
+extern float g_sparkle_speed_min_l01 __attribute__((sda));
+extern float g_sparkle_speed_max_l01 __attribute__((sda));
 extern float g_glow_ring_jitter_min __attribute__((sda));
 extern float g_sparkle_jitter_speed_max __attribute__((sda));
-extern unsigned char g_sparkle_l01_life __attribute__((sda)); /* in frames */
+extern unsigned char g_sparkle_life_l01 __attribute__((sda)); /* in frames */
 /* These two are the colours of the sparkles. */
 extern int g_sparkle_particle_sprite __attribute__((sda));
 extern int g_sparkle_trail_particle_sprite __attribute__((sda));
@@ -42,8 +42,8 @@ void part_spawn_sparkles_and_glow_rings(Moby *moby)
 
     qcopy(position, moby->position);
     if (math_random_int_below(4) == 0) {
-        vec_random_direction(velocity, g_sparkle_l01_speed_min * PER_FRAME, g_sparkle_l01_speed_max * PER_FRAME);
-        life = g_sparkle_l01_life;
+        vec_random_direction(velocity, g_sparkle_speed_min_l01 * PER_FRAME, g_sparkle_speed_max_l01 * PER_FRAME);
+        life = g_sparkle_life_l01;
         spin = math_random_int_below(255);
         part_spawn_hero_relative(position, velocity, g_sparkle_particle_sprite, g_sparkle_particle_size, life, spin & 255, 0);
         for (i = 2; i >= 0; i--) {
@@ -51,7 +51,7 @@ void part_spawn_sparkles_and_glow_rings(Moby *moby)
 
             vec_random_direction(jitter, g_glow_ring_jitter_min * PER_FRAME, g_sparkle_jitter_speed_max * PER_FRAME);
             FastVecAdd(velocity, velocity, jitter);
-            small_life = g_sparkle_l01_life;
+            small_life = g_sparkle_life_l01;
             spin = math_random_int_below(255);
             part_spawn_hero_relative(position, velocity, g_sparkle_trail_particle_sprite, g_sparkle_trail_particle_size, small_life, spin & 255, 0);
         }
@@ -66,7 +66,7 @@ void part_spawn_sparkles_and_glow_rings(Moby *moby)
         int turn;
         unsigned char ring_spin;
         /* Each ring is 20 frames ahead of the one before. */
-        float value = IntToFloat(255 - ((ref_L01_003CEB00_0 + i * 20) & 255));
+        float value = IntToFloat(255 - ((g_level_frame_count + i * 20) & 255));
 
         ring_color = FastTweenColor(g_sparkle_ring_color_start, g_sparkle_ring_color_end,
                                     math_fabs(half - value * inverse_255));

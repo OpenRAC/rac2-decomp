@@ -5,7 +5,7 @@
 
 /*
  * Class 1060.
- * Its update: color_l12_fade_update.
+ * Its update: color_fade_update_l12.
  */
 typedef struct ColorFadeSyncVars {
     /* 0x00 */ f32 phase;

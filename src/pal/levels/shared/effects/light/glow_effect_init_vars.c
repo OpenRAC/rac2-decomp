@@ -12,15 +12,15 @@
 void glow_effect_init_vars_pal(Moby *self)
 {
     ChargeBootsPickupVars *vars = self->pvars;
-    float *cursor = vars;
+    float *writePtr = vars;
     int *timers;
     int i;
     int j;
 
     for (i = 3; i >= 0; i--)
     {
-        *cursor = (float)math_random_int_below(255);
-        cursor++;
+        *writePtr = (float)math_random_int_below(255);
+        writePtr++;
     }
 
     vars->rate[0] = -1.0f;
@@ -46,36 +46,36 @@ extern void value_set_entry_by_index_pal(int arg, int value);
 extern unsigned char g_action_flag __attribute__((sda));
 
 /* two-state update on a record: state 0 marks a byte with 255 and either runs a shared two-call teardown when a global latch byte is set and a sub-object field is non-zero, or plays a mode/value pair plus a call; state 1 runs a setup call and two float queries against a stored table and, when both are below 2.0, plays three fixed calls and either tears down or writes 120 into a sub-object field */
-void charge_boots_pickup_update_pal(Moby *moby)
+void charge_boots_pickup_update_pal(Moby *arg)
 {
-    ChargeBootsPickupVars *vars = moby->pvars;
-    unsigned char phase = moby->state;
+    ChargeBootsPickupVars *object = arg->pvars;
+    unsigned char phase = arg->state;
 
     switch (phase) {
     case 0:
-        moby->update_dist = 255;
-        if (g_action_flag != 0 && vars->message != 0) {
-            DeleteMoby((char *)vars->message);
-            DeleteMoby(moby);
+        arg->update_dist = 255;
+        if (g_action_flag != 0 && object->message != 0) {
+            DeleteMoby((char *)object->message);
+            DeleteMoby(arg);
             return;
         } else {
-            moby_set_state(moby, 1, -1);
-            glow_effect_init_vars_pal(moby);
+            moby_set_state(arg, 1, -1);
+            glow_effect_init_vars_pal(arg);
         }
         break;
     case 1:
-        glow_ring_effect_update_pal(moby);
-        if (vec_distance_xy(moby->position, g_hero.motion.pos) < 2.0f) {
-            if (math_fabs(moby->position[2] - g_hero.motion.pos[2]) < 2.0f) {
+        glow_ring_effect_update_pal(arg);
+        if (vec_distance_xy(arg->position, g_hero.motion.pos) < 2.0f) {
+            if (math_fabs(arg->position[2] - g_hero.motion.pos[2]) < 2.0f) {
                 value_set_entry_by_index_pal(4658, -1);
                 help_unlock_entry(54);
                 moby_handle_request_slot_state(54);
-                if (vars->message != 0) {
-                    DeleteMoby((char *)vars->message);
-                    DeleteMoby(moby);
+                if (object->message != 0) {
+                    DeleteMoby((char *)object->message);
+                    DeleteMoby(arg);
                     return;
                 }
-                vars->message_frames = 100;
+                object->message_frames = 100;
             }
         }
         break;

@@ -43,21 +43,21 @@ extern void *part_spawn_firework_spark(void *, void *, int, int, int, int, int, 
 extern char *part_spawn_shockwave_ring_pal(void *, void *, void *, int, int, int, int, int, float);
 
 /* Emits the tether's impact smoke, distance-weighted sparks and colored fragments. */
-void tether_spawn_impact_effects_pal(char *actor, int fragments) {
+void tether_spawn_impact_effects_pal(Moby *actor, int fragments) {
     float point[4] __attribute__((aligned(16)));
     float delta[4], velocity[4];
     TetherImpactPaletteA first, second;
     int i, k, count, startLife, endLife;
     int *firstColor, *lastColor;
     float distance, nearPenalty, speed;
-    qcopy(point, actor + 0x10);
+    qcopy(point, actor->position);
     point[2] += 0.3f;
     part_spawn_flash_pal(point, 1, 0x40808080, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f);
     for (k = 0; k < 5; k++)
         part_spawn_flash_pal(point, 1, 0x40808080, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f);
     if (!fragments) return;
-    FastVecSub(delta, g_camera_l00.pos, actor + 0x10);
-    vec_clear_128((Quad *)velocity);
+    FastVecSub(delta, g_camera_l00.pos, actor->position);
+    vec_clear_128(velocity);
     distance = FastVecLength(delta);
     if (distance < 8.0f) count = FloatToInt(distance) + 2;
     else count = 10;
@@ -72,14 +72,14 @@ void tether_spawn_impact_effects_pal(char *actor, int fragments) {
         lastColor = second.color + math_random_int_below(6);
         startLife = math_random_int_range(12, 17);
         endLife = math_random_int_range(21, 25);
-        part_spawn_firework_spark(actor + 0x10, velocity, *firstColor, *lastColor, startLife, endLife, 0, 0,
+        part_spawn_firework_spark(actor->position, velocity, *firstColor, *lastColor, startLife, endLife, 0, 0,
                       400000.0f, speed);
     }
     if (g_frame_time_scale_l00 < 0.95f) {
-        part_spawn_shockwave_ring_pal(actor, actor + 0x10, velocity, 12, 0x7F, 0x7F, 0x7F, 0x20, 3.0f);
-        part_spawn_shockwave_ring_pal(actor, actor + 0x10, velocity, 20, 0x7F, 0x20, 0, 0x20, 2.0f);
+        part_spawn_shockwave_ring_pal(actor, actor->position, velocity, 12, 0x7F, 0x7F, 0x7F, 0x20, 3.0f);
+        part_spawn_shockwave_ring_pal(actor, actor->position, velocity, 20, 0x7F, 0x20, 0, 0x20, 2.0f);
     }
-    part_spawn_shockwave_ring_pal(actor, actor + 0x10, velocity, 17, 0x7F, 0x40, 0, 0x30, 3.0f);
-    part_spawn_shockwave_ring_pal(actor, actor + 0x10, velocity, 22, 0x60, 0x10, 0, 0x40, 2.0f);
-    part_spawn_shockwave_ring_pal(actor, actor + 0x10, velocity, 24, 0x20, 0, 0, 0x20, 1.0f);
+    part_spawn_shockwave_ring_pal(actor, actor->position, velocity, 17, 0x7F, 0x40, 0, 0x30, 3.0f);
+    part_spawn_shockwave_ring_pal(actor, actor->position, velocity, 22, 0x60, 0x10, 0, 0x40, 2.0f);
+    part_spawn_shockwave_ring_pal(actor, actor->position, velocity, 24, 0x20, 0, 0, 0x20, 1.0f);
 }

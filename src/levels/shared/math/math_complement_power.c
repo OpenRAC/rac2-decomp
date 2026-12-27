@@ -35,7 +35,7 @@ typedef struct {
     int pad320;           /* 320 */
     Moby *src;             /* 324 */
     int count;            /* 328 */
-} List;
+} MobyTrailCopyList;
 
 typedef struct SmallSlotReset128Owner {
     unsigned char prefix_00[0x120];
@@ -156,8 +156,8 @@ void math_blend_vec3_sine_ease(float *result, float *from, float *to, float phas
 }
 
 /* True only when the pending object exists and its inner flag is set. */
-s32 level_has_pending_inner_flag(char *object) {
-    if (*(s32 **)(object + 0x98) != 0 && *(s32 *)(*(char **)(object + 0x98) + 8) != 0)
+s32 level_has_pending_inner_flag(Moby *object) {
+    if ((s32 *)object->collision != 0 && *(s32 *)((char *)object->collision + 8) != 0)
         return 1;
     return 0;
 }
@@ -253,7 +253,7 @@ void moby_trail_start(void *target, MobyTrail *object){
 }
 
 /* Appends a record to a fixed four-entry table: aborts when the table is full or an index argument is out of range, copies selected fields from one linked record into a helper-allocated record, then stores the three inputs and that record into four parallel tables and bumps the count. */
-void moby_trail_add_copy(List *list, int color, int slot, float weight)
+void moby_trail_add_copy(MobyTrailCopyList *list, int color, int slot, float weight)
 {
     Moby *newItem;
     short itemKind;

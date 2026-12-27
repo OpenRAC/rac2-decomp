@@ -5,14 +5,14 @@
 
 
 /* Tells if the object has run out of time or steps. */
-int protopet_is_action_finished_pal(Moby *object) {
-    int finished;
-    ProtopetVars *state;
+int protopet_is_action_finished_pal(Moby *moby) {
+    int result;
+    ProtopetVars *vars;
 
-    finished = 0;
-    state = object->pvars;
-    if (((unsigned short) object->state_time >= 0xC9) || (state->bite_count >= state->hops_left)) {
-        finished = 1;
+    result = 0;
+    vars = moby->pvars;
+    if (((unsigned short) moby->state_time >= 0xC9) || (vars->bite_count >= vars->hops_left)) {
+        result = 1;
     }
-    return finished;
+    return result;
 }

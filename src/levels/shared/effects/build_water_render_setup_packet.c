@@ -12,9 +12,8 @@
 
 typedef float Vec4[4];
 extern union PacketCursor g_dma_packet_cursor_l04 MACRO_ADDR;
-extern void gfx_append_fixed_dma_block_tags(void);
 extern CameraSystem g_camera_l04;
-extern int g_level_l04_mode_word MACRO_ADDR;
+extern int g_level_mode_word_l04 MACRO_ADDR;
 extern unsigned short g_font_vu_state_size NOT_SDA;
 extern char g_font_vu_program[];
 extern char g_view_params_l04[];
@@ -22,7 +21,7 @@ extern char g_water_camera_tag_data[];
 extern unsigned g_water_alpha_index __attribute__((sda));
 extern unsigned g_water_texture_id __attribute__((sda));
 extern unsigned g_water_second_texture_id __attribute__((sda));
-extern unsigned g_water_l04_second_alpha __attribute__((sda));
+extern unsigned g_water_second_alpha_l04 __attribute__((sda));
 
 typedef struct WaterCamera {
     u8 pad000[0x190];
@@ -46,9 +45,9 @@ void BuildWaterRenderSetupPacket(void)
     set_scale_matrix(scaled_translation_matrix, 1024.0f);
     FastVecScale(scaled_translation_matrix[3], g_camera_l04.pos, -1024.0f);
     scaled_translation_matrix[3][3] = 1.0f;
-    if (g_level_l04_mode_word != 8) {
+    if (g_level_mode_word_l04 != 8) {
         VU1_addDataRef(g_font_vu_program, g_font_vu_state_size);
-        g_level_l04_mode_word = 8;
+        g_level_mode_word_l04 = 8;
     }
     g_dma_packet_cursor_l04.tag->tag = DMA_CNT(0);
     g_dma_packet_cursor_l04.tag->addr = 0;
@@ -88,7 +87,7 @@ void BuildWaterRenderSetupPacket(void)
     g_dma_packet_cursor_l04.tag->vif1 = VIF_DIRECT(7);
     g_water_texture_id = 0xFFFFFFFF;
     g_water_second_texture_id = 0xFFFFFFFF;
-    g_water_l04_second_alpha = 0xFFFFFFFF;
+    g_water_second_alpha_l04 = 0xFFFFFFFF;
     g_water_alpha_index = 0xFFFFFFFF;
     g_dma_packet_cursor_l04.tag++;
 }

@@ -10,7 +10,7 @@
 
 extern CollisionHit g_collision_hit_l16;
 /* Moves a bouncing object (moby class 2688) by its velocity, bounces it off walls and fades it out when it stops or gets old. */
-void bouncing_l16_debris_update(Moby *object)
+void bouncing_debris_update_l16(Moby *object)
 {
     VecQuad correction[1];
     BouncingDebris2Vars *state=object->pvars;

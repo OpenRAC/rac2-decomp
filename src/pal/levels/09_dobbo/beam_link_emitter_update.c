@@ -5,7 +5,6 @@
 #include "game/audio.h"
 #include "game/animation.h"
 #include "moby_classes.h"
-#include "structs/level_floors.h"
 
 #include "structs/moby.h"
 #include "structs/vector.h"

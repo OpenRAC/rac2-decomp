@@ -23,7 +23,7 @@ extern int g_ring_effect_flag_bits_c __attribute__((sda));
 extern int g_ring_effect_flag_bits_d __attribute__((sda));
 extern int g_ring_effect_flag_bits_e __attribute__((sda));
 extern int g_ring_effect_texture_id __attribute__((sda));
-extern unsigned int g_ring_l00_effect_color __attribute__((sda));
+extern unsigned int g_ring_effect_color_l00 __attribute__((sda));
 extern float g_shockwave_ring_duration_l00 __attribute__((sda));
 /* 48 quads of a flat ring of 98 vertices: per corner a vertex index and an
    index into the angle table, which holds an angle and its step. */
@@ -67,10 +67,10 @@ void gfx_draw_ring_effect(Moby *object)
     matrix[3].f[1] = object->position[1];
     matrix[3].f[2] = object->position[2];
     matrix[3].f[3] = 1.0f;
-    packet.colors[3] = g_ring_l00_effect_color;
-    packet.colors[2] = g_ring_l00_effect_color;
-    packet.colors[1] = g_ring_l00_effect_color;
-    packet.colors[0] = g_ring_l00_effect_color;
+    packet.colors[3] = g_ring_effect_color_l00;
+    packet.colors[2] = g_ring_effect_color_l00;
+    packet.colors[1] = g_ring_effect_color_l00;
+    packet.colors[0] = g_ring_effect_color_l00;
     uv = packet.uv[0];
     for (face = 0; face < 48; face++) {
         v_coord = &packet.uv[0][1];

@@ -21,48 +21,48 @@ typedef struct GfxDraw18Vars {
 } GfxDraw18Vars;
 
 extern short g_thruster_glow_enabled;
-extern void gfx_l04_draw_billboard_sprite(char *, int, int, int, float, float, float, float);
+extern void gfx_draw_billboard_sprite_l04(char *, int, int, int, float, float, float, float);
 
 /* Spins the thruster glow angles and draws three billboard sprites in front of the object, colored by whether the glow is on. */
 void gfx_draw_thruster_glow_pal(Moby *object)
 {
-    GfxDraw18Vars *state = object->pvars;
-    VecQuad v;
-    char *up_axis;
+    GfxDraw18Vars *vars = object->pvars;
+    VecQuad offset;
+    char *source;
     int color_a;
     int color_b;
 
-    state->angle_60 = FastAddRotations(state->angle_60, 0.01f);
-    state->angle_64 = FastAddRotations(state->angle_64, -0.007f);
-    state->angle_68 = FastAddRotations(state->angle_68, 0.007f);
-    state->unk_6C = FastAddRotations(state->unk_6C, state->unk_38 * 0.02f);
-    up_axis = object->rot_rows[2];
-    qcopy(&v, up_axis);
+    vars->angle_60 = FastAddRotations(vars->angle_60, 0.01f);
+    vars->angle_64 = FastAddRotations(vars->angle_64, -0.007f);
+    vars->angle_68 = FastAddRotations(vars->angle_68, 0.007f);
+    vars->unk_6C = FastAddRotations(vars->unk_6C, vars->unk_38 * 0.02f);
+    source = object->rot_rows[2];
+    qcopy(&offset, source);
     color_a = 0;
-    vec_scale_to_length((char *)&v, (char *)&v, 0.05f);
+    vec_scale_to_length((char *)&offset, (char *)&offset, 0.05f);
     color_b = 0;
-    FastVecAdd((char *)&v, object->position, (char *)&v);
+    FastVecAdd((char *)&offset, object->position, (char *)&offset);
     if (g_thruster_glow_enabled != 0) {
-        state->timer = 6;
+        vars->timer = 6;
     } else {
         color_a = 0x0FC85A5A;
         color_b = 0x28FF3232;
     }
-    if (fast_dec_word_timer(&state->timer) == 0) {
-        int k = state->timer * 5;
-        int lo = (0x6E - k) | 0x1E000000;
+    if (fast_dec_word_timer(&vars->timer) == 0) {
+        int step = vars->timer * 5;
+        int low_bits = (0x6E - step) | 0x1E000000;
 
-        color_a = ((k + 0x6E) << 16) | lo;
-        color_b = ((k + 0x96) << 16) | lo;
+        color_a = ((step + 0x6E) << 16) | low_bits;
+        color_b = ((step + 0x96) << 16) | low_bits;
     }
-    gfx_l04_draw_billboard_sprite((char *)&v, state->texture, color_a, 1, 0.27f, 0.35f, state->angle_60, 0.0f);
-    gfx_l04_draw_billboard_sprite((char *)&v, state->texture, color_a, 1, 0.27f, 0.35f, state->angle_64, 0.0f);
-    gfx_l04_draw_billboard_sprite((char *)&v, 0x36, color_b, 1, 0.22f, 0.35f, state->angle_68, 0.0f);
+    gfx_draw_billboard_sprite_l04((char *)&offset, vars->texture, color_a, 1, 0.27f, 0.35f, vars->angle_60, 0.0f);
+    gfx_draw_billboard_sprite_l04((char *)&offset, vars->texture, color_a, 1, 0.27f, 0.35f, vars->angle_64, 0.0f);
+    gfx_draw_billboard_sprite_l04((char *)&offset, 0x36, color_b, 1, 0.22f, 0.35f, vars->angle_68, 0.0f);
 }
 
 
 /* Does nothing. */
-void stub_l05_empty_pal(void)
+void stub_empty_l05_pal(void)
 {
     char buf[0x20];
 }

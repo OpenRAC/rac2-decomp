@@ -2,7 +2,7 @@
 #define GLOBALS_BLAST_ENTRY_H
 #include "common.h"
 
-/* One entry of g_blast_l00_pool: aligned memory. */
+/* One entry of g_blast_pool_l00: aligned memory. */
 typedef struct BlastEntry {
     /* 0x000 */ f32 position[4];
     /* 0x010 */ f32 direction[4];

@@ -1,4 +1,4 @@
-/* gorn_stage_hud_draw_us2, the USA v2.00 copy of DrawGornStageHud: the same C, where rename level_set_counter_plus_one becomes level_store_value_plus_one_us2; rename module_l00_call_handler_2 becomes hud_draw_scaled_us2. */
+/* gorn_stage_hud_draw_us2, the USA v2.00 copy of DrawGornStageHud: the same C, where rename level_set_counter_plus_one becomes level_store_value_plus_one_us2; rename ui_draw_help_box_l00 becomes hud_draw_scaled_us2. */
 #include "common.h"
 #include "structs/ui_us2.h"
 #include "units.h"
@@ -22,7 +22,7 @@
    conversion retail ends a block (the x and y conversions are made before it, the remaining draw
    arguments after it), and the display-mode compare holds the 1 that is set up at entry. */
 
-typedef struct { u8 bytes[16]; } Block;
+typedef struct { u8 bytes[16]; } GornStageHudBlock;
 
 /* The HUD object's variables: the health bar blinks while health is low. */
 typedef struct {
@@ -53,7 +53,7 @@ extern s32 g_gorn_course_timer MACRO_ADDR;
 extern GornChallengeVars g_level_challenge_state_l15;
 extern f32 g_hud_marker_x_l15, g_hud_marker_y_l15;
 extern char g_str_gorn_label_count[], g_str_gorn_label_time[], g_str_gorn_label_value[];
-extern Block g_gorn_hud_color_a, g_gorn_hud_color_b, g_gorn_hud_color_c;
+extern GornStageHudBlock g_gorn_hud_color_a, g_gorn_hud_color_b, g_gorn_hud_color_c;
 extern ShipItem g_ship_items_l15[];
 
 extern void gorn_hud_draw_sprites(s32, s32, s32, s32);
@@ -102,7 +102,7 @@ s32 gorn_stage_hud_draw_us2(void) {
     char text[128];
     char *label;
     u32 colors[2], colors2[2];
-    Block color_a, color_b, color_c;
+    GornStageHudBlock color_a, color_b, color_c;
     s32 minutes, seconds, hundredths, idx, new_index, color, text_x;
     HudBlinkVars *data = *(HudBlinkVars **)(g_hud_blink_moby_l15 + 0x68);
     f32 x, y, ratio, bar_end, base, end, fill, tween_color;

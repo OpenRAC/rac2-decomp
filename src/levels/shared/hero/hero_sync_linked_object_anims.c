@@ -4,10 +4,7 @@
 #include "enums/item_id.h"
 #include "game/hero.h"
 #include "game/animation.h"
-
-
-extern int FindSlotTableKey(int, int *);
-
+#include "game/save.h"
 
 /* Sets the animations of the two linked hero objects to match the hero's new animation. */
 void hero_sync_linked_object_anims(int seq, int frame, float f12)

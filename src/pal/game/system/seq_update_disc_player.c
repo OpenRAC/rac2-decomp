@@ -8,6 +8,16 @@
 #include "structs/pad.h"
 #include "globals/disc_player_seq_state.h"
 #include "structs/disc_table.h"
+#include "game/system.h"
+
+typedef struct {
+    int key, first, last, frame, w4, w5, kind, count, w8, delay;
+} SeqRow;
+
+typedef struct {
+    SeqRow rows[32];
+    int count;
+} SeqTable;
 
 /* seq_update_disc_player_pal, the PAL copy of seq_update_disc_player (src/game/system/seq_update_disc_player.c): the same C, where case 0
    registers its rows with a running slot n, part of them chosen by the language byte, and the
@@ -15,13 +25,6 @@
    the arguments left to right, so the trailing n++ is read after n + 1. */
 
 /* Rows registered by table_set_slot_values_pal, ten words each, and the number in use. */
-typedef struct {
-    int key, first, last, frame, w4, w5, kind, count, w8, delay;
-} SeqRow;
-typedef struct {
-    SeqRow rows[32];
-    int count;
-} SeqTable;
 extern SeqTable g_fading_text_layouts;
 
 extern DiscPlayerSeqState g_fading_text_style;
@@ -34,9 +37,6 @@ extern float g_black_fade __attribute__((sda));
 /* The level's state word, a per-level external (see data_advance_to_next_item_group in path_apply_move_step.c). */
 extern int g_level_sequence_state __attribute__((sda));
 extern void table_set_slot_values_pal(int, int, int, int, int, int, int, int, int, int, unsigned);
-extern void load_relocate_data_table_offsets(void);
-extern int data_advance_to_next_item_group(void);
-extern int data_query_shared_block(void);
 extern s32 UpdateSoundVoices_pal(void);
 
 void seq_update_disc_player_pal(void)
@@ -169,7 +169,7 @@ void seq_update_disc_player_pal(void)
         break;
     }
     case 4: {
-        ApproachValue(&g_black_fade, 0.0f, PAL_SPEED(PER_SEC(4)));
+        ApproachValue(&g_black_fade, PAL_SPEED(0.0f), PAL_SPEED(PER_SEC(4)));
         if (data_query_shared_block()) {
             g_fading_text_style.state = 2;
             g_fading_text_style.frame = g_fading_text_layouts.rows[g_fading_text_style.row].frame;
@@ -189,19 +189,19 @@ typedef struct SlotValueRecord {
 extern SlotValueRecord g_fading_text_layouts_l04[];
 
 /* Store ten integer arguments in the indexed record when the unsigned index is below 32; otherwise leave the table unchanged. */
-void table_set_slot_values_pal(int key, int first, int last, int frame, int w4, int w5,
-                                      int kind, int count, int w8, int delay, unsigned slot)
+void table_set_slot_values_pal(int value0, int value1, int value2, int value3, int value4, int value5,
+                                      int value6, int value7, int value8, int delay, unsigned slot)
 {
     if (slot >= 32)
         return;
-    g_fading_text_layouts_l04[slot].v[0] = key;
-    g_fading_text_layouts_l04[slot].v[1] = first;
-    g_fading_text_layouts_l04[slot].v[2] = last;
-    g_fading_text_layouts_l04[slot].v[3] = frame;
-    g_fading_text_layouts_l04[slot].v[4] = w4;
-    g_fading_text_layouts_l04[slot].v[5] = w5;
-    g_fading_text_layouts_l04[slot].v[6] = kind;
-    g_fading_text_layouts_l04[slot].v[7] = count;
-    g_fading_text_layouts_l04[slot].v[8] = w8;
+    g_fading_text_layouts_l04[slot].v[0] = value0;
+    g_fading_text_layouts_l04[slot].v[1] = value1;
+    g_fading_text_layouts_l04[slot].v[2] = value2;
+    g_fading_text_layouts_l04[slot].v[3] = value3;
+    g_fading_text_layouts_l04[slot].v[4] = value4;
+    g_fading_text_layouts_l04[slot].v[5] = value5;
+    g_fading_text_layouts_l04[slot].v[6] = value6;
+    g_fading_text_layouts_l04[slot].v[7] = value7;
+    g_fading_text_layouts_l04[slot].v[8] = value8;
     g_fading_text_layouts_l04[slot].v[9] = PAL_FRAMES(delay);
 }

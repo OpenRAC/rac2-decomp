@@ -16,6 +16,8 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/enemies.h"
+#include "game/hero.h"
 typedef struct {
     u8 reserved00[0x18]; u8 enabled, count, kind; u8 reserved1B[0x65]; u8 payload[1];
 } DispatchContext;
@@ -32,26 +34,8 @@ extern float g_bot_speed_limit_a __attribute__((sda));
 extern float g_bot_turn_limit_a __attribute__((sda));
 extern float g_bot_speed_limit_b __attribute__((sda));
 extern float g_bot_turn_limit_b __attribute__((sda));
-extern void UpdateCommandedMoby(u8 *);
-extern void moby_push_toward_target(u8 *, void *);
-extern void moby_turn_toward_move_direction(u8 *);
-extern void bot_update_head_tilt(u8 *);
-extern void moby_aim_body_toward_point(u8 *, void *);
-extern int bot_move_toward_waypoint(u8 *, int, int);
-extern int moby_count_teammates_by_side(u8 *, float *);
-extern int group_is_nearest_to_target(u8 *, u8 *);
-extern void moby_decrement_count_and_finish(u8 *, u32);
-extern u8 *moby_find_nearest_tilt_target(u8 *);
-extern void entity_stun_in_front(u8 *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
-extern int group_is_state_word_matching(u8 *);
-extern u32 moby_check_against_stored_value(u8 *, u8 *);
-extern void moby_place_held_object(void *);
-extern void moby_set_height_offset(u8 *, float);
-extern int route_check_object_points(void *, void *, void *);
-extern void bot_update_timers_and_path(u8 *);
 #define ANIM_FRAMES(off) (*(u8 *)(*(u8 **)(((u8 *)object->pclass) + (off)) + 0x10))
-
 
 /* Per-frame update for the robot enemies: sets speeds by kind, then runs its state machine (walk, turn, hunt, jump, fall). */
 void bot_update(Moby *object)

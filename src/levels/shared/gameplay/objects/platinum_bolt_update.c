@@ -13,6 +13,7 @@
 #include "game/camera.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "game/gameplay.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_level_progress_flags[];
@@ -28,8 +29,6 @@ extern int g_sparkle_chance __attribute__((sda));
 extern int g_platinum_bolt_counter __attribute__((sda));
 extern int g_platinum_bolt_timer __attribute__((sda));
 extern int g_cutscene_active_flag_l01 __attribute__((sda));
-extern void part_spawn_sparkle_trail_above_ground(void*),teleporter_start_arrival(void*),cam_blend_moby_update(void*),bobbing_l01_moby_update(void*);
-extern void cam_set_mode_state(int);
 
 /* Updates the Platinum Bolt: it floats and spins, throws off sparkles, and is collected when the hero touches it. */
 void platinum_bolt_update(Moby *moby)
@@ -117,7 +116,7 @@ void platinum_bolt_update(Moby *moby)
             qcopy_nc(moby->rot,player);
         }
         if ((unsigned char)moby->seq==1) {
-            bobbing_l01_moby_update(moby);
+            bobbing_moby_update_l01(moby);
             if (!math_random_int_below(10)) part_spawn_sparkle_trail_above_ground(moby);
             if (moby->anim_flags&MOBY_ANIM_ENDED) {
                 if (moby->next_seq) anim_start_blended(moby,0,0,0);

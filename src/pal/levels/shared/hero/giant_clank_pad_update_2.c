@@ -12,7 +12,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 
-/* giant_l09_clank_pad_update_pal_2, the PAL copy of giant_clank_pad_update: the same C, with the 50 Hz
+/* giant_clank_pad_update_pal_2_l09, the PAL copy of giant_clank_pad_update: the same C, with the 50 Hz
    velocity scales, the scaled puff life and the renumbered messages. */
 
 /* The spawn ranges of the dust puffs, read through $gp. */
@@ -48,7 +48,7 @@ extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, 
    req_push_queue on g_request_queue_l09; 3 and 4 finish it. The frame counter at +0x96 saturates.
    The vector clear is qzero_nc: retail clears through a register address. */
 /* Updates the Giant Clank pad: throws dust puffs around it and runs its states, from waiting for the player to stand on it to starting the level request (PAL: 50 Hz timings). */
-void giant_l09_clank_pad_update_pal_2(Moby *moby)
+void giant_clank_pad_update_pal_2_l09(Moby *moby)
 {
     float pos[4];
     float vel[4];

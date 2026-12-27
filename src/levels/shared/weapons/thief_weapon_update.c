@@ -10,14 +10,10 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "structs/throw_target.h"
+#include "game/particles.h"
 
-extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
-    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 extern void DeleteMoby(void *object);
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
-
-extern void part_draw_spinning_billboard_pair(float scale, ThrowTarget *target,
-                                    float *vector, int mode);
 
 extern void part_emit_colored_burst(void);
 
@@ -36,7 +32,7 @@ void thief_weapon_update(Moby *self)
 }
 
 /* Does nothing (an empty handler). */
-void moby_l00_update_empty_4(void)
+void moby_update_empty_4_l00(void)
 {
 }
 
@@ -47,7 +43,7 @@ extern CameraSystem g_camera_l00;
    small amount on each axis and hand the result to the spawn helper with 210000.0f, 500.0f,
    1.0f, 0.0f and 0.0f; the original game role is unknown. */
 /* Sprays fifteen small sparks outward from a point. */
-void part_l00_spawn_spark_spray_2(float *pos)
+void part_spawn_spark_spray_2_l00(float *pos)
 {
     float v[4];
     float dir[4];

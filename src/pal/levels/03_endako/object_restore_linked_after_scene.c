@@ -20,10 +20,10 @@ void object_restore_linked_after_scene_pal(Moby *moby)
 
     part_start_record_effect_by_index_pal(vars->first_target, vars->second_target);
     MemcardSave(0, -1);
-    *(u16 *)(vars->spawned + 0x34) |= 0x41;
-    *(u16 *)(vars->spawned + 0x34) &= ~0x1000;
-    *(s32 *)(vars->spawned + 0x98) = 0;
-    *(u16 *)(vars->spawned + 0x96) = 0;
+    vars->spawned->flags |= 0x41;
+    vars->spawned->flags &= ~0x1000;
+    vars->spawned->collision = 0;
+    vars->spawned->state_time = 0;
 }
 
 extern Moby *g_moby_pool_start_l03[] __attribute__((sda));
@@ -36,21 +36,21 @@ extern u8   g_clank_scene_done_flag;
 void clank_scene_finish_pal(Moby *moby)
 {
     ClankSceneVars *vars = moby->pvars;
-    Moby *record = &g_moby_pool_start_l03[0][vars->linked_moby];
-    u16 flags = record->flags;
-    char *rotation_ptr = record->rot;
-    MobyClass *info_ptr = record->pclass;
-    VecQuad rotation;
-    f32 *yaw;
+    Moby *entry = &g_moby_pool_start_l03[0][vars->linked_moby];
+    u16 flags = entry->flags;
+    char *record_ptr = entry->rot;
+    MobyClass *class_data = entry->pclass;
+    VecQuad copy;
+    f32 *z_value;
 
     flags = (flags & 0xFFBE) | 0x1000;
-    record->flags = flags;
-    record->collision = info_ptr->collision;
-    qcopy(&rotation, rotation_ptr);
-    yaw = (f32 *)((char *)&rotation + 8);
-    *yaw = FastAddRotations(*yaw, -1.0471977f);
-    hero_reset_position_and_direction_pal(record->position, (char *)&rotation, 0, 1);
-    SetHeroMode_pal(1, 0x3F, record);
+    entry->flags = flags;
+    entry->collision = class_data->collision;
+    qcopy(&copy, record_ptr);
+    z_value = (f32 *)((char *)&copy + 8);
+    *z_value = FastAddRotations(*z_value, -1.0471977f);
+    hero_reset_position_and_direction_pal(entry->position, (char *)&copy, 0, 1);
+    SetHeroMode_pal(1, 0x3F, entry);
     g_hero.motion.rot[2] = FastAddRotations(g_hero.motion.rot[2], DEG(60));
     cam_reset_entry(vars->camera);
     script_queue_keyed_request(vars->request_key_20, -1);

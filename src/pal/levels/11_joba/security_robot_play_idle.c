@@ -32,27 +32,27 @@ extern void anim_start_blended_pal(char *, int, int, int);
 int security_robot_try_start_attack_pal(Moby *object)
 {
     SecurityRobotVars *state = object->pvars;
-    float v[4];
-    float tmp[4];
-    float ang;
-    char *p;
+    float targetPos[4];
+    float offset[4];
+    float angleToTarget;
+    char *targetRecord;
 
     if (joba_group_has_three_live_objects(object) != 0)
         return 0;
-    p = state->partner;
-    if (p != 0)
-        vec_copy(v, p + 0x10);
+    targetRecord = state->partner;
+    if (targetRecord != 0)
+        vec_copy(targetPos, targetRecord + 0x10);
     else
-        vec_copy(v, &g_hero.motion);
+        vec_copy(targetPos, &g_hero.motion);
     if (state->active != 0) {
-        FastVecSub(tmp, v, object->position);
-        ang = vec_get_heading_angle(object, tmp, state->last_target);
+        FastVecSub(offset, targetPos, object->position);
+        angleToTarget = vec_get_heading_angle(object, offset, state->last_target);
     } else {
-        ang = FastDiffRots(fast_arc_tan(v[0] - object->position[0], v[1] - object->position[1]),
+        angleToTarget = FastDiffRots(fast_arc_tan(targetPos[0] - object->position[0], targetPos[1] - object->position[1]),
                             object->rot[2]);
     }
-    if (fast_vec_dist(object->position, v) < 4.0f) {
-        if (ang < DEG_PER_SEC(900)) {
+    if (fast_vec_dist(object->position, targetPos) < 4.0f) {
+        if (angleToTarget < DEG_PER_SEC(900)) {
             if (math_random_int_below(4) == 0) {
                 moby_set_state(object, 0xC, 5);
                 if (object->next_seq != 7)

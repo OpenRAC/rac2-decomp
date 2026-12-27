@@ -3,10 +3,10 @@
 
 #include "pvars/crate_drop_loot.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern int g_nanotech_cooldown __attribute__((sda));
 extern void SetDeathBits_pal(void *, int, int);
-extern int PickAmmoDropItem(void *, int *);
 extern char *SpawnWeaponAmmoPickup_pal(void *, int, int, int);
 
 /* Selects the object's drop kind, emits the requested count, and resets its

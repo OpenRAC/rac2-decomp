@@ -5,7 +5,7 @@
 
 /*
  * Class 4529.
- * Its update: spark_l06_effect_update.
+ * Its update: spark_effect_update_l06.
  */
 typedef struct SparkEffectVars {
     /* 0x00 */ s32 stays_on;

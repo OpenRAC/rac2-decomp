@@ -3,14 +3,14 @@
 typedef struct {
     char pad0[170];
     short kind;
-} OBJ;
+} MobyCurrentVariantObject;
 
-extern OBJ *g_turret_target_moby_l00 __attribute__((sda));
+extern MobyCurrentVariantObject *g_turret_target_moby_l00 __attribute__((sda));
 
 /* Tells which of four related objects is current (0 to 3), or -1 if none. */
 int moby_get_current_variant_index(void)
 {
-    OBJ *p = g_turret_target_moby_l00;
+    MobyCurrentVariantObject *p = g_turret_target_moby_l00;
 
     if (p) {
         switch (p->kind) {

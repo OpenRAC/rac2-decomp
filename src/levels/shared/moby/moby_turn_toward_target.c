@@ -7,10 +7,10 @@
 #include "game/particles.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* moby_l00_turn_toward_target in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections). */
+/* moby_turn_toward_target_l00 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections). */
 
 /* Turns the object toward a target point, easing its angle with the given speed, damping and limit. */
-void moby_l00_turn_toward_target(char *object, void *target, float *velocity, float acceleration, float damping, float limit)
+void moby_turn_toward_target_l00(char *object, void *target, float *velocity, float acceleration, float damping, float limit)
 {
     Vec4 difference, projection;
     float angle, magnitude;

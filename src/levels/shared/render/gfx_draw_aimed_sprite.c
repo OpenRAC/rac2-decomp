@@ -10,9 +10,9 @@ extern CameraSystem g_camera_l00;
 /* The two bodies below have more than one copy in the levels, and which copy this
    program calls changes from one program to the next: the retail's call is read from
    the bytes, so the name carries no address. */
-extern void ref_L00_003E70B8_00(char *p);
+extern void blast_reset_record_any(char *p);
 
-extern void ref_L00_003E70B8_01(char *p, float scale);
+extern void vec_scale_four_b_any(char *p, float scale);
 
 /* Builds a 144-byte packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet.
    Its own unit: the two bodies it calls are C in part_spawn_spark_burst_3.c, and a call inside one
@@ -28,7 +28,7 @@ void gfx_draw_aimed_sprite(float *position, int colorRgb, int alpha, char *textu
     float towardAim[4];
     long long textureReg;
 
-    ref_L00_003E70B8_00(&drawPacket);
+    blast_reset_record_any(&drawPacket);
     textureReg = GetEffectTextureDescriptor(texture);
 
     drawPacket.alpha = ((long long)blendFlags << 2) | 0x8000000040LL;
@@ -56,6 +56,6 @@ void gfx_draw_aimed_sprite(float *position, int colorRgb, int alpha, char *textu
     orientation[14] = position[2] + towardAim[2];
     orientation[15] = 1.0f;
 
-    ref_L00_003E70B8_01(&drawPacket, sizeScale);
+    vec_scale_four_b_any(&drawPacket, sizeScale);
     draw_world_quad(&drawPacket, orientation, 0);
 }

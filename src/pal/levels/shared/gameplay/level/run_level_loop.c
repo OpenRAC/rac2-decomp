@@ -31,11 +31,12 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "structs/checkpoint.h"
+#include "game/particles.h"
 
 extern unsigned char g_level_bss_end_marker[];
 extern const char g_str_debug_message[];
 extern int g_current_game_mode_l00[] __attribute__((sda));
-extern int g_previous_l00_game_mode, g_requested_game_mode_l00;
+extern int g_previous_game_mode_l00, g_requested_game_mode_l00;
 extern int g_level_is_over_l00, g_call_counter;
 extern int g_level_loop_count_l00[] __attribute__((sda));
 extern int g_mode_change_flag_l00[] __attribute__((sda));
@@ -63,17 +64,14 @@ extern struct { char reserved00[0x84]; unsigned short resume; } g_subtitle_histo
 extern int g_save_menu_screen, g_save_menu_flags, g_is_pal_video;
 extern int g_slow_frame_state __attribute__((sda));
 extern int g_slow_frame_count __attribute__((sda));
-extern CheckpointState g_level_l00_checkpoint;
+extern CheckpointState g_level_checkpoint_l00;
 extern unsigned char g_map_occlusion_data[];
 
 /* The callees' prototypes, as their definitions in src/ declare them. */
 extern void STUB_printf(const char *, ...);
-extern void gfx_reset_buffer_slot_table(void), level_init_systems(void);
 extern void tex_load_pack_to_vram_pal(int), LoadPackSingleTexture_pal(int), LoadDiscTableTexture_pal(int), load_disc_table_entry_for_draw_pal(int);
 extern int LoadLevelArchiveResources_pal(int, int);
 extern void map_setup_screen_pal(void), InitializeHudSlotsAndBuffers(void), level_init_callbacks_pal(void);
-extern void menu_reset_slots(void);
-extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
 extern void game_mode_apply_request_pal(void);
 extern short snd_pump_music_and_disc_read_pal(int);
 extern void gfx_process_screen_copy_regions(void), VU1_sendChain(void), VU1_swapChain(void);
@@ -100,8 +98,8 @@ extern void pad_reset_input_state(int), RunLevelTransition_pal(void);
 /* Clears level state, restores its settings and services frames until loading ends. */
 void RunLevelLoop_pal(void)
 {
-    int i, allowed, old_mode, flush, extra, limit, ticks, sound, period;
-    float sprite_size;
+    int i, allowed, oldMode, flush, extra, limit, ticks, sound, period;
+    float spriteSize;
     float elapsed, angle;
     if (!(((unsigned int)g_level_bss_end_marker - (unsigned int)&D_L00_001B1680_1) & 15) && !((unsigned int)&D_L00_001B1680_1 & 15)) {
         FastMemZero16(&D_L00_001B1680_1, (unsigned int)g_level_bss_end_marker - (unsigned int)&D_L00_001B1680_1);
@@ -112,7 +110,7 @@ void RunLevelLoop_pal(void)
     gfx_reset_buffer_slot_table();
     g_current_game_mode_l00[0] = GAME_MODE_PLAY;
     g_requested_game_mode_l00 = -2;
-    g_previous_l00_game_mode = 0;
+    g_previous_game_mode_l00 = 0;
     g_level_loop_count_l00[0] = 0;
     level_init_systems();
     if (g_iop_block_table != g_current_texture_pack) tex_load_pack_to_vram_pal(g_current_texture_pack);
@@ -176,8 +174,8 @@ void RunLevelLoop_pal(void)
         gfx_append_gs_packet_tag_b();
         gfx_append_draw_list_header();
         snd_Pump();
-        old_mode = g_current_game_mode_l00[0];
-        switch (old_mode) {
+        oldMode = g_current_game_mode_l00[0];
+        switch (oldMode) {
         case GAME_MODE_DEBUG_MENU: case GAME_MODE_PLAY:
             pad_poll_ports_pal();
             update_play_frame_pal();
@@ -266,11 +264,11 @@ void RunLevelLoop_pal(void)
                     g_transition_force_flag_l00[0] = g_transition_force_flag_l00[0] - 1;
                 period = 55;
                 SetupGifPaging(0);
-                sprite_size = 272.0f;
+                spriteSize = 272.0f;
                 VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_OFF);
                 hud_draw_sprite(GetIconFrame(0x755d, 0), 425, 250, 64, 64, 128);
                 angle = ((float)(g_play_frame_count_l00[0] % period) * -(2 * PI)) / (float)period;
-                DrawRotatedSprite(64, 64, GetFrameTexture(GetIconFrame(0x755d, 1)), 7312.0f, 4512.0f, sprite_size, sprite_size, angle);
+                DrawRotatedSprite(64, 64, GetFrameTexture(GetIconFrame(0x755d, 1)), 7312.0f, 4512.0f, spriteSize, spriteSize, angle);
                 DoGifPaging();
                 if (g_save_menu_screen == 2) g_transition_force_flag_l00[0] = 0;
             }
@@ -354,7 +352,7 @@ void RunLevelLoop_pal(void)
             snd_clear_all_voices();
             snd_wait_for_music_idle();
             sound = g_music_state.primary.track;
-            if (*(int *)&g_level_l00_checkpoint) sound = g_level_l00_checkpoint.music_track;
+            if ((&g_level_checkpoint_l00)->valid) sound = g_level_checkpoint_l00.music_track;
             subtitle_clear_state();
             LoadLevelArchiveResources_pal(0, extra);
             pad_reset_input_state(0);
@@ -362,7 +360,7 @@ void RunLevelLoop_pal(void)
             InitializeHudSlotsAndBuffers();
         } else {
             game_mode_apply_request_pal();
-            if (g_current_game_mode_l00[0] != old_mode) g_level_loop_count_l00[0] = 0;
+            if (g_current_game_mode_l00[0] != oldMode) g_level_loop_count_l00[0] = 0;
             if (g_mode_change_flag_l00[0]) VU1_initChain();
         }
         if (PAL_FRAMES(g_frame_counter) > g_statistics_table[g_current_map_index].last_time)

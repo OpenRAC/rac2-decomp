@@ -16,16 +16,14 @@
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/animation.h"
+#include "game/moby.h"
+#include "game/particles.h"
 /* items[slot], with the slot added to g_hero first: the retail code has both forms. */
 #define ITEM_OF(slot) (((Hero *)((u8 *)&g_hero + (slot) * sizeof(HeroItemSlot)))->items[0])
 extern int g_menu_choice_table[] __attribute__((sda));
 extern u8 g_weapon_mods_owned[] __attribute__((sda));
 extern PlayerStats g_player_stats __attribute__((sda));
 extern u8 g_status_flag_b[] __attribute__((sda));
-extern void synthenoid_spawn_or_kilonoid(Vec4 *, int);
-extern unsigned char *CreateTrailOwnerMoby(int);
-extern void hero_start_timed_state_for_mode(int);
-
 
 /* Applies the hero's pending item request for equipment slot SLOT. */
 void hero_update_item_slot_us2(int slot) {

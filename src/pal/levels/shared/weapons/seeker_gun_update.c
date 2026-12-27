@@ -16,7 +16,7 @@ extern float g_seeker_gun_speed_scale __attribute__((sda));
 extern float g_beam_damping_factor_l00 NOT_SDA;
 extern int g_seeker_gun_fire_held;
 extern unsigned char g_seeker_weapon_index[];
-extern s32 hero_l00_set_move_state_pal(int, int);
+extern s32 hero_set_move_state_l00_pal(int, int);
 extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float, float, float);
 extern char *hero_fire_effect_from_facing_pal(void *, void *);
 
@@ -35,7 +35,7 @@ void seeker_gun_update_pal(Moby *moby)
     moby->scale = moby->pclass->scale * g_seeker_gun_speed_scale;
     g_beam_damping_factor_l00 = 0.1f;
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         unsigned int color;
         if (cooldown->charge > 0.0f && get_ammo(-1))

@@ -15,7 +15,7 @@ extern CameraPositionData g_camera_eye_l16;
 extern float g_snivelak_rock_spawn_radius __attribute__((sda));
 extern float g_snivelak_rock_spawn_height __attribute__((sda));
 extern float g_snivelak_rock_flight_time __attribute__((sda));
-extern void debris_l16_piece_update(u8 *);
+extern void debris_piece_update_l16(u8 *);
 
 /* Creates an aimed projectile or a random trajectory across the arena. */
 u8 *snivelak_spawn_rock_projectile(Moby *moby, int aimed)
@@ -64,7 +64,7 @@ u8 *snivelak_spawn_rock_projectile(Moby *moby, int aimed)
             *(int *)(motion + 0x30) = 600;
         }
         object->rot[2] = fast_arc_tan(*(float *)motion, *(float *)(motion + 4));
-        *(void (**)(u8 *))&object->update = debris_l16_piece_update;
+        *(void (**)(u8 *))&object->update = debris_piece_update_l16;
         refresh_moby_spatial_bounds(object);
     }
     return object;

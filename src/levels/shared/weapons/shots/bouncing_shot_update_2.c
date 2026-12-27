@@ -33,7 +33,7 @@ extern ProjectileCollision g_bouncing_shot_coll_result;
 extern WeaponRow g_bouncing_shot_weapon_table[];
 
 /* Moves a flying shot each frame, bounces or splashes it on hits, and blows it up when it is done. */
-void bouncing_l04_shot_update(Moby *obj) {
+void bouncing_shot_update_l04(Moby *obj) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;

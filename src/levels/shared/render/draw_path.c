@@ -5,7 +5,7 @@
 
 
 extern void STUB_printf(const char *, ...);
-extern const char g_str_l06_debug_message[];
+extern const char g_str_debug_message_l06[];
 extern LevelPath *g_paths_l06[];
 extern CameraSystem g_camera_l06;
 extern unsigned char *effect_create_timed(void *, void *, int, int, float, unsigned char, short, unsigned char);
@@ -22,7 +22,7 @@ void DrawPath(void *data, int path, int owner, int flags, int stride, float scal
     int one;
 
     if (path == -1) {
-        STUB_printf(g_str_l06_debug_message);
+        STUB_printf(g_str_debug_message_l06);
         return;
     }
     polygon = g_paths_l06[path];

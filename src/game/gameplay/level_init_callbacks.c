@@ -17,10 +17,6 @@ extern UiState *g_ui __attribute__((sda));
 
 extern void menu_apply_pal_scale_mode(int);
 extern char *ui_init(int *, int);
-extern void menu_no_op_a(void);
-extern void resident_hud_item_bolt_draw(void);
-extern void resident_hud_update_subsystems(void);
-extern void menu_no_op_b(void);
 
 /* The level object's callback table: the two slots at +0x734C and +0x7350. */
 typedef struct { char pad[0x734C]; void *cb1; void *cb2; } SubBf;
@@ -51,7 +47,7 @@ void level_init_callbacks(void)
         ((SubBf *)(obj + 0x38000))->cb1 = menu_no_op_a;
         ((SubBf *)(obj + 0x38000))->cb2 = menu_no_op_b;
     } else {
-        ((SubBf *)(obj + 0x38000))->cb1 = resident_hud_item_bolt_draw;
-        ((SubBf *)(obj + 0x38000))->cb2 = resident_hud_update_subsystems;
+        ((SubBf *)(obj + 0x38000))->cb1 = ui_draw_hud;
+        ((SubBf *)(obj + 0x38000))->cb2 = ui_update_hud;
     }
 }

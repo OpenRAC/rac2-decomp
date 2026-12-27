@@ -19,24 +19,24 @@ extern void part_spawn_glow_fade_effects_pal(void *,void *,int,int,float,float,f
 
 /* Wall arc effect: spawns the arcs, waits for the owned effect to finish, then explodes into pieces (PAL). */
 void wall_arc_effect_update_pal(Moby *moby) {
-    WallArcVars *state=moby->pvars;
-    Vec4 p,a,b,c,d,f,g;
+    WallArcVars *vars=moby->pvars;
+    Vec4 p,a,b,burst_offset_min,burst_offset_max,burst_velocity_min,burst_velocity_max;
     switch(moby->state) {
     case 0:
-        if(!state->is_quiet) {
+        if(!vars->is_quiet) {
             vec_local_offset_to_world(moby,&a,12,-10,20);
             vec_local_offset_to_world(moby,&b,12,-25,20);
             a.f[3]=0.5f; b.f[3]=1.5f;
-            moby_create_configured(&a,&b,0x50285050,moby,5,state->has_light!=0);
+            moby_create_configured(&a,&b,0x50285050,moby,5,vars->has_light!=0);
             vec_local_offset_to_world(moby,&a,-12,-10,20);
             vec_local_offset_to_world(moby,&b,-12,-25,20);
-            moby_create_configured(&a,&b,0x50285050,moby,5,state->has_light!=0);
+            moby_create_configured(&a,&b,0x50285050,moby,5,vars->has_light!=0);
         }
-        if(state->unbreakable) g_arc_effect_count--;
+        if(vars->unbreakable) g_arc_effect_count--;
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if(moby_get_hit(moby,0x4010000,0) && !state->unbreakable) {
+        if(moby_get_hit(moby,0x4010000,0) && !vars->unbreakable) {
             g_arc_effect_count--; moby_set_state(moby,2,-1);
         }
         moby->hit_slot=MOBY_NO_HIT;
@@ -52,14 +52,14 @@ void wall_arc_effect_update_pal(Moby *moby) {
         part_spawn_glow_fade_effects_pal(moby,&a,2,1,0.15f,2,0.5f,1,&b,0x50404040,0);
         moby_compute_local_point(moby,&a,moby->scale*-12,moby->scale*-15,moby->scale*20);
         part_spawn_glow_fade_effects_pal(moby,&a,2,1,0.15f,2,0.5f,1,&b,0x50404040,0);
-        c.q=0; d.q=0; f.q=0; g.q=0;
-        c.f[0]=12; c.f[1]=-12; c.f[2]=20;
-        d.f[0]=12; d.f[1]=-12; d.f[2]=20;
-        f.f[0]=-1.5f; f.f[1]=-5; f.f[2]=-1.5f;
-        g.f[0]=1.5f; g.f[1]=-15; g.f[2]=1.5f;
-        part_spawn_particle_burst_l03_pal(moby,&c,&d,&f,&g,15,0); c.f[0]=-12;
-        d.f[0]=-12;
-        part_spawn_particle_burst_l03_pal(moby,&c,&d,&f,&g,15,0);
+        burst_offset_min.q=0; burst_offset_max.q=0; burst_velocity_min.q=0; burst_velocity_max.q=0;
+        burst_offset_min.f[0]=12; burst_offset_min.f[1]=-12; burst_offset_min.f[2]=20;
+        burst_offset_max.f[0]=12; burst_offset_max.f[1]=-12; burst_offset_max.f[2]=20;
+        burst_velocity_min.f[0]=-1.5f; burst_velocity_min.f[1]=-5; burst_velocity_min.f[2]=-1.5f;
+        burst_velocity_max.f[0]=1.5f; burst_velocity_max.f[1]=-15; burst_velocity_max.f[2]=1.5f;
+        part_spawn_particle_burst_l03_pal(moby,&burst_offset_min,&burst_offset_max,&burst_velocity_min,&burst_velocity_max,15,0); burst_offset_min.f[0]=-12;
+        burst_offset_max.f[0]=-12;
+        part_spawn_particle_burst_l03_pal(moby,&burst_offset_min,&burst_offset_max,&burst_velocity_min,&burst_velocity_max,15,0);
         if(g_wall_arc_flag_bit>=0) {
             moby->parts_left=(1<<g_wall_arc_flag_bit)|0x8000;
             moby_set_state(moby,3,-1);

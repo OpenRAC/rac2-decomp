@@ -6,6 +6,7 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SnivelakActivationAndDebrisUpdateVars {
@@ -26,7 +27,7 @@ typedef struct SnivelakActivationAndDebrisUpdateVars {
 /* snivelak_activation_and_debris_update_pal, the PAL copy of UpdateSnivelakActivationAndDebris: the same C, where the frame counts and
    rates take PAL's 50 Hz values and all three timer rolls are scaled by 5/6. */
 /* Preserve the observed integer/FP argument banks and the dispatcher's 64-bit flags. */
-extern void small_enemy_part_update_pal(u8 *), turret_l16_aim_at_hero_pal(u8 *), EmitSnivelakBoneParticles_pal(u8 *);
+extern void small_enemy_part_update_pal(u8 *), turret_aim_at_hero_l16_pal(u8 *), EmitSnivelakBoneParticles_pal(u8 *);
 extern void anim_start_blended_pal(void *, int, int, int);
 typedef struct {
     u8 reserved_00[0x18];
@@ -36,8 +37,7 @@ typedef struct {
 } DispatchContext;
 typedef unsigned long DispatchFlags;
 extern Moby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
-extern void moby_fade_out_update(void *);
-extern char *part_l13_spawn_flash_pal(void *, int, int, int, int, int, int, int, float, int, int);
+extern char *part_spawn_flash_l13_pal(void *, int, int, int, int, int, int, int, float, int, int);
 extern void SetDeathBits_pal(void *, int, int);
 extern int math_is_value_within_step_pal(void *, float);
 extern u8 *snivelak_spawn_spark_projectile_pal(void *, void *, void *, int, float);
@@ -107,7 +107,7 @@ void snivelak_activation_and_debris_update_pal(Moby *moby)
             moby_init_child_from_parent(child, moby);
             child->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
             moby_copy_hero_light(child);
-            part_l13_spawn_flash_pal(moby->position, 0, 45, 40, 40, 40, 45, 1, 1.0f, 1, 1);
+            part_spawn_flash_l13_pal(moby->position, 0, 45, 40, 40, 40, 45, 1, 1.0f, 1, 1);
             g_camera_l16.lifetime = 75;
             g_camera_l16.strength = 0.2f;
             g_camera_l16.duration = 50;
@@ -165,6 +165,6 @@ void snivelak_activation_and_debris_update_pal(Moby *moby)
         }
         break;
     }
-    turret_l16_aim_at_hero_pal(moby);
+    turret_aim_at_hero_l16_pal(moby);
     EmitSnivelakBoneParticles_pal(moby);
 }

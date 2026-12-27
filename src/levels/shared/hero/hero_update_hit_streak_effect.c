@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/ui.h"
+#include "game/gameplay.h"
 
 extern s32 g_notice_owner_l00;
 extern s32 g_pad_press_window;
@@ -11,7 +12,6 @@ extern s32 g_hit_streak_hud_slot __attribute__((sda));
 extern unsigned char g_hit_streak_hud_data_a[];
 extern unsigned char g_hit_streak_hud_data_b[];
 extern unsigned char g_hit_streak_hud_data_c[];
-extern s32 level_raise_record_peak(s32, s32);
 
 /* Counts down the hit streak timers each frame and shows or hides the streak effect while the streak is active. */
 void hero_update_hit_streak_effect(void) {
@@ -36,6 +36,6 @@ void hero_update_hit_streak_effect(void) {
             g_hit_streak_hud_slot = hud_set_slot_contents(12, 0, g_hit_streak_hud_data_a, g_hit_streak_hud_data_b,
                                            g_hit_streak_hud_data_c, 0, 0);
         else
-            level_raise_record_peak(g_hit_streak_hud_slot, 10);
+            hud_extend_element_timer(g_hit_streak_hud_slot, 10);
     }
 }

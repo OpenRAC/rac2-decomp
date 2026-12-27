@@ -8,8 +8,6 @@ extern unsigned char g_extras_unlocked_flag;
 
 extern int g_current_map_index __attribute__((sda));
 
-extern int math_sum_weighted_table_taps(int, int);
-
 /* Works out a level from the current difficulty and the given value, giving 3 when the mode flag is set. */
 int level_get_difficulty_scaled(int amount)
 {
@@ -27,7 +25,6 @@ int level_get_difficulty_scaled(int amount)
 
 extern int g_current_map_index_word;
 extern float g_map_difficulty_scales[][3];
-
 
 /* Scales the health and glow of a spawned object by a per-level factor, except for crates. */
 void moby_scale_by_difficulty(Moby *object)

@@ -17,30 +17,24 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/save.h"
-
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-extern void part_steer_effect_direction(int, void *, int);
+#include "game/particles.h"
+#include "game/weapons.h"
 
 /* Homing shot, the twin of UpdateHomingMissile (update_homing_missile.c), with the same shape: the
  * lead correction and the length call share a tail that jump2 cross-jumps, and the store to t on
  * the other arm stops gcse propagating t over tracking_delta past the join. */
-extern int moby_is_target_dead(char *);
-extern void part_l00_spawn_impact_spark_burst_2(void *, int, int);
-extern void rocket_spawn_smoke_burst(void *);
 /* gfx_add_draw_callback_third in 23 programs, its twin in levels 08, 09, 19 and 30. */
-extern void ref_L00_0041EE58_00(void (*)(void *), void *);
 extern CollisionHit g_collision_hit_l00;
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
 extern unsigned char *g_part_tex_ground_effect_l00;
 extern unsigned char *g_part_tex_drifting_l00;
 extern int g_level_frame_count_l00 MACRO_ADDR;
-extern void shot_update_and_draw_trail(void *);
 
 /* Flies the homing shot (class 3209): steers it toward its target, hits things, spawns sparks and a trail, and removes it when it ends or leaves the map. */
-void homing_l00_shot_update_4(Moby *obj)
+void homing_shot_update_4_l00(Moby *obj)
 {
     float previous[4], scratch[4], delta[4], temp[4];
-    unsigned char hit[48];
+    HitInfo hit;
     float particle[4];
     HomingShot3209Vars *state = obj->pvars;
     Moby *target;
@@ -91,21 +85,21 @@ target_done:
     case 0:
         part_steer_effect_direction(state->effect_slot, state->velocity, 0);
         FastVecAdd(obj->position, obj->position, state->velocity);
-        *(char **)(hit + 0x10) = obj;
-        *(int *)(hit + 0x14) = 0x10000;
-        *(float *)(hit + 0x1C) = (&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_LANCER]])->damage;
-        *(int *)(hit + 0x20) = 1;
-        qcopy(hit, state->velocity);
-        vec_scale_to_length(hit, hit, 1.0f);
-        *(float *)(hit + 0xC) = HIT_PUSH_MARK;
-        *(short *)(hit + 0x1A) = (u16)obj->oclass;
-        hit[0x18] = 1;
-        hit[0x19] = 1;
-        if (CollLine(previous, obj->position, 0, g_hero.moby, hit)) {
+        hit.source = obj;
+        hit.flags = 0x10000;
+        hit.damage = (&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_LANCER]])->damage;
+        hit.has_push = 1;
+        qcopy(&hit, state->velocity);
+        vec_scale_to_length(&hit, &hit, 1.0f);
+        hit.push.f[3] = HIT_PUSH_MARK;
+        hit.source_class = (u16)obj->oclass;
+        hit.kind = 1;
+        hit.strength = 1;
+        if (CollLine(previous, obj->position, 0, g_hero.moby, &hit)) {
             qcopy(obj->position, g_collision_hit_l00.point.f);
-            if (!g_collision_hit_l00.moby) part_l00_spawn_impact_spark_burst_2(g_collision_hit_l00.point.f, 15, 0);
-            else if (*(int *)((char *)g_collision_hit_l00.moby + 0x98)) {
-                part_l00_spawn_impact_spark_burst_2(g_collision_hit_l00.point.f, 10, 1);
+            if (!g_collision_hit_l00.moby) part_spawn_impact_spark_burst_2_l00(g_collision_hit_l00.point.f, 15, 0);
+            else if (g_collision_hit_l00.moby->collision) {
+                part_spawn_impact_spark_burst_2_l00(g_collision_hit_l00.point.f, 10, 1);
                 weapon_start_health_drain(g_collision_hit_l00.moby, 0x3C, (int)obj->parent);
             }
             PlayMobySound(0, 0, obj);
@@ -146,7 +140,7 @@ target_done:
             sprite = part_spawn_gravity_fade(obj->position, &g_zero_vector_l00, 30, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
             if (sprite) sprite->texture = *g_part_tex_drifting_l00;
         }
-        ref_L00_0041EE58_00(shot_update_and_draw_trail, obj);
+        gfx_register_overlay_draw_callback(shot_update_and_draw_trail, obj);
         break;
     case 1:
         if (fast_dec_word_timer(&state->timer)) {
@@ -154,7 +148,7 @@ target_done:
             DeleteMoby(obj);
             return;
         }
-        ref_L00_0041EE58_00(shot_update_and_draw_trail, obj);
+        gfx_register_overlay_draw_callback(shot_update_and_draw_trail, obj);
         break;
     }
     if (obj->position[0] < 2.0f || obj->position[0] > 1021.0f ||

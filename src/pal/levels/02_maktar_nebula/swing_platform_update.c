@@ -28,88 +28,88 @@ extern int group_update_effect_mobys(void *, void *);
 extern void gfx_draw_energy_sheet(char *);
 
 /* Updates the platform's activation, swing, travel and scrolling surface. */
-void swing_platform_update_pal(Moby *moby) {
-    MaktarNebulaSwingPlatformVars *state = moby->pvars;
+void swing_platform_update_pal(Moby *actor) {
+    MaktarNebulaSwingPlatformVars *state = actor->pvars;
     float angles[4], rotation[12], inverse[16], offset[4];
-    float speed, distance, target_speed;
-    switch (moby->state) {
+    float speed, distance, target;
+    switch (actor->state) {
     case 0:
-    swing_platform_init_group(moby);
+    swing_platform_init_group(actor);
     return;
     case 2:
     if (g_swing_platform_initialized == 0) {
         unsigned int timer, next;
-        if (!flag_is_third_pending_set(moby)) return;
-        next = moby->state_time;
+        if (!flag_is_third_pending_set(actor)) return;
+        next = actor->state_time;
         timer = next;
         next++;
-        moby->state_time = next;
+        actor->state_time = next;
         if (timer < 6) return;
     }
     if (state->unk_04) { g_game_flag_table.active = 1; MemcardSave(0, -1); }
-    state->sound = PlayMobySound(0, 4, moby);
-    group_set_moby_states_from_mode(moby);
+    state->sound = PlayMobySound(0, 4, actor);
+    group_set_moby_states_from_mode(actor);
     return;
     case 3:
     if (!(math_fabs((float)g_level_frame_count_l02 - *(float *)state->unk_28) > 8.0f)) return;
-    if (swing_platform_is_leading(moby)) {
+    if (swing_platform_is_leading(actor)) {
         *(float *)state->unk_28 = (float)g_level_frame_count_l02;
-        moby_set_state(moby, 4, -1);
-        moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
-        moby->collision = moby->pclass->collision;
+        moby_set_state(actor, 4, -1);
+        actor->flags = (actor->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
+        actor->collision = actor->pclass->collision;
         state->unk_0C = 0;
     }
     return;
     case 4:
     speed = 0.024f;
-    if (flag_set_first_pending(moby)) speed = 60.0f;
+    if (flag_set_first_pending(actor)) speed = 60.0f;
     qzero(angles);
     angles[2] = state->unk_30[3];
     euler_rotation_basis(rotation, angles);
     matrix_from_basis_rows(inverse, rotation);
-    FastVecSub(offset, moby->position, state->unk_30);
+    FastVecSub(offset, actor->position, state->unk_30);
     matrix_mul_vec3(offset, offset, inverse);
     distance = math_fabs(offset[1]);
     if (distance <= math_fabs(state->unk_0C)) {
         offset[1] = 0;
-        moby_set_state(moby, 5, -1);
+        moby_set_state(actor, 5, -1);
     } else math_step_value_toward_target(offset + 1, &state->unk_0C, 0.0f, speed, speed, PAL_SPEED(1.0f));
     matrix_mul_vec3(offset, offset, rotation);
-    FastVecAdd(moby->position, state->unk_30, offset);
+    FastVecAdd(actor->position, state->unk_30, offset);
     return;
     case 5:
-    if (flag_set_first_pending(moby)) {
-        qcopy(state->unk_40, moby->position);
+    if (flag_set_first_pending(actor)) {
+        qcopy(state->unk_40, actor->position);
         state->unk_10 = 0;
         state->unk_0C = 0;
     }
     distance = math_fabs(state->unk_10 - 1.0f);
     if (distance < math_fabs(state->unk_0C)) {
         state->unk_10 = 1.0f;
-        moby_set_state(moby, 6, -1);
+        moby_set_state(actor, 6, -1);
     } else math_step_value_toward_target(&state->unk_10, &state->unk_0C, 1.0f, PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(10)));
-    lerp_vector(moby->position, state->unk_40, state->unk_30, state->unk_10);
-    moby->rot[2] = FastAddRotations(state->unk_30[3], (1.0f - state->unk_10) * DEG(90));
-    moby->rot[0] = (1.0f - state->unk_10) * PI;
+    lerp_vector(actor->position, state->unk_40, state->unk_30, state->unk_10);
+    actor->rot[2] = FastAddRotations(state->unk_30[3], (1.0f - state->unk_10) * DEG(90));
+    actor->rot[0] = (1.0f - state->unk_10) * PI;
     return;
     case 7:
-    if (group_are_mobys_settled(moby)) {
-        int voice_index = state->sound;
-        if (voice_index != -1) {
-            VoicePoolRow *slot = VOICE_ROW(voice_index);
-            if ((char *)slot->voice.moby == moby && slot->voice.state) snd_stop_voice(voice_index);
+    if (group_are_mobys_settled(actor)) {
+        int index = state->sound;
+        if (index != -1) {
+            VoicePoolRow *slot = VOICE_ROW(index);
+            if ((char *)slot->voice.moby == actor && slot->voice.state) snd_stop_voice(index);
         }
         state->sound = -1;
-        group_reset_moby_hit_points(moby);
-        moby_set_state(moby, 8, -1);
+        group_reset_moby_hit_points(actor);
+        moby_set_state(actor, 8, -1);
     }
     return;
     case 8:
-    target_speed = (float)g_swing_platform_direction * PAL_SPEED(PER_SEC(4));
-    ApproachValue(&g_swing_platform_speed, target_speed, PAL_ACCEL(PER_SEC_SQ(16)));
-    vec_scale_to_length(angles, moby->rot_rows[1], g_swing_platform_speed);
-    if (group_update_effect_mobys(moby, angles)) {
-        if (g_swing_platform_speed == target_speed) {
+    target = (float)g_swing_platform_direction * PAL_SPEED(PER_SEC(4));
+    ApproachValue(&g_swing_platform_speed, target, PAL_ACCEL(PER_SEC_SQ(16)));
+    vec_scale_to_length(angles, actor->rot_rows[1], g_swing_platform_speed);
+    if (group_update_effect_mobys(actor, angles)) {
+        if (g_swing_platform_speed == target) {
             if (FastVecDot(g_hero.motion.velocity, angles) < -0.001f) {
                 if (++state->unk_20 > 25) g_swing_platform_direction = -g_swing_platform_direction;
             } else state->unk_20 = 0;
@@ -120,7 +120,7 @@ void swing_platform_update_pal(Moby *moby) {
     if (state->unk_18 > 1.0f) state->unk_18 -= 1.0f;
     else if (state->unk_18 < -1.0f) state->unk_18 += 1.0f;
     ApproachValue(&state->unk_1C, 1.0f, PAL_SPEED(PER_SEC(1)));
-    gfx_add_draw_callback_first(gfx_draw_energy_sheet, moby);
+    gfx_add_draw_callback_first(gfx_draw_energy_sheet, actor);
     case 1:
     case 6:
         return;

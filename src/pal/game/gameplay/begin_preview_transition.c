@@ -5,6 +5,7 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
+#include "game/particles.h"
 #include "globals/object_preview_state.h"
 
 /* BeginPreviewTransition_pal, the PAL copy of BeginPreviewTransition: the same C, where the
@@ -16,7 +17,6 @@ extern int g_preview_frame_count SDATA(D_001AD7F8);
 extern ObjectPreviewState g_object_preview_state __attribute__((sda));
 extern int g_preview_music_flag SDATA(D_001AD7E4) __attribute__((sda));
 extern int g_preview_timer SDATA(D_001AD7E8) __attribute__((sda));
-extern char *part_init_shared_effect_object(int, int);
 
 /* Fills the transition from the preview vectors, asks the voice player for
    line 1511 (key 2000 + 1511) if it is idle, and picks the item's model. */

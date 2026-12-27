@@ -8,9 +8,9 @@
 #include "structs/vector.h"
 extern void stub_empty_31(int *,int *,int *);
 extern int g_player_stats MACRO_ADDR, g_experience_points MACRO_ADDR;
-extern float ref_L00_0034AA30_00 MACRO_ADDR,ref_L00_0034AA30_02 MACRO_ADDR;
-extern const float ref_L00_0034AA30_01 MACRO_ADDR;
-extern int ref_L00_0034AA30_03 MACRO_ADDR;
+extern float g_experience_bar_x_offset MACRO_ADDR,g_hud_scale MACRO_ADDR;
+extern const float g_experience_bar_y_offset MACRO_ADDR;
+extern int g_hud_mode MACRO_ADDR;
 /* Shows the bar under the meter while the player stat is below 80, filled by the experience
    gained within the current level range, and hides it otherwise. Probably the nanotech
    experience bar. */
@@ -27,10 +27,10 @@ void meter_update_experience(UiMeter *meter)
   if(!range.a)stub_empty_31(&range.a,&range.b,&range.c);
   bar_set_max(&meter->experience,range.b-range.a);
   bar_set_value(&meter->experience,(g_experience_points>>5)-range.a);
-  bar_position->x=ref_L00_0034AA30_00+((Vec4f *)meter->position)->x;
-  scale=ref_L00_0034AA30_02;
-  mode=ref_L00_0034AA30_03;
-  offset_y=ref_L00_0034AA30_01;
+  bar_position->x=g_experience_bar_x_offset+((Vec4f *)meter->position)->x;
+  scale=g_hud_scale;
+  mode=g_hud_mode;
+  offset_y=g_experience_bar_y_offset;
   y=(offset_y+((Vec4f *)meter->position)->y)*scale+0.5f;
   if(mode==1)screen_y=(int)(y+-5.0f);
   else screen_y=(int)y;

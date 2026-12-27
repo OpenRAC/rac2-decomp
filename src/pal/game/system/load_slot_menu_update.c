@@ -8,6 +8,7 @@
 #include "game/gameplay.h"
 #include "game/save.h"
 #include "structs/pad.h"
+#include "game/particles.h"
 
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; } SaveMenu;
 
@@ -29,18 +30,17 @@ extern char g_page_load[];
 extern void popup_set_row_pal(char *, int);
 extern int snd_pump_music_and_disc_read_pal(int);
 extern int menu_send_request_pal(int, char *);
-extern void menu_init_block_fields(void);
 extern int menu_get_pending_value_pal(void);
 extern int menu_take_pending_value_pal(void);
 
 /* Load slot menu input: picks a slot with up and down and starts loading the chosen one. */
 int load_slot_menu_update_pal(SaveMenu *menu)
 {
-    int old = menu->cursor;
+    int oldCursor = menu->cursor;
     int buttons;
 
     if (g_ui != 0)
-        popup_set_row_pal(&g_ui->popup, old);
+        popup_set_row_pal(&g_ui->popup, oldCursor);
     if (g_menu_system.card_op_pending != 0) {
         if (g_memcard_state.state >= CARD_FORMAT)
             return 0;
@@ -78,10 +78,10 @@ int load_slot_menu_update_pal(SaveMenu *menu)
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)g_menu_system.current, 0);
         else {
-            MenuPage *value = g_menu_system.current->back;
+            MenuPage *parentScreen = g_menu_system.current->back;
             int status;
-            if ((int)value != 0)
-                g_menu_system.next = value;
+            if ((int)parentScreen != 0)
+                g_menu_system.next = parentScreen;
             else if (g_menu_system.close_locked == 0) {
                 status = -1;
                 goto done;
@@ -127,7 +127,7 @@ done:
         } else
             snd_play_from_global_bank(5, 0, 0);
     }
-    if (menu->cursor != old)
+    if (menu->cursor != oldCursor)
         snd_play_from_global_bank(3, 0, 0);
     return 0;
 }

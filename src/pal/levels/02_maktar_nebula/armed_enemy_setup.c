@@ -43,9 +43,9 @@ void armed_enemy_setup_pal(Moby *self, int delay) {
         state->reaction.fade.goes_back = 1;
     }
     if ((void *)state->child != 0) {
-        int a, b, c;
+        int red, green, blue;
 
-        get_moby_color(self, &a, &b, &c);
-        set_moby_color(state->child, a, b, c);
+        get_moby_color(self, &red, &green, &blue);
+        set_moby_color(state->child, red, green, blue);
     }
 }

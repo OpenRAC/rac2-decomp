@@ -10,6 +10,7 @@
 #include "game/collision.h"
 #include "globals/weather_camera_step.h"
 #include "structs/camera.h"
+#include "game/particles.h"
 
 /* The own data of the weather moby holds the last position of the camera, at 0x30 bytes. */
 #define LAST_CAMERA_POSITION 12
@@ -43,9 +44,7 @@ extern float g_wind_y[] __attribute__((sda));
 extern float g_frame_time_scale_l01[] __attribute__((sda));
 extern float g_draw_frame_time_ratio_l01[] __attribute__((sda));
 extern char g_camera_eye_l01[];
-extern WeatherCameraStep g_weather_l01_camera_step __attribute__((sda)); /* how the camera moved in this frame */
-extern void part_pick_random_wind_and_count(int weather_type);
-extern void part_spawn_ground_impact_effect(void *position);
+extern WeatherCameraStep g_weather_camera_step_l01 __attribute__((sda)); /* how the camera moved in this frame */
 extern void SpawnSpanParticle(void *position, int kind, float ground, void *velocity);
 extern void part_spawn_weather(void *position, int kind, void *velocity, float ground);
 
@@ -107,7 +106,7 @@ void UpdateWeatherParticles(Moby *moby)
             part_pick_random_wind_and_count(weather_type);
         }
         FastVecSub(delta, g_camera_eye_l01, vars + LAST_CAMERA_POSITION);
-        g_weather_l01_camera_step.vec = *(VecQuad *)delta;
+        g_weather_camera_step_l01.vec = *(VecQuad *)delta;
         cover_a = g_draw_frame_time_ratio_l01[0] - g_weather_fade_start;
         cover_b = g_frame_time_scale_l01[0] - g_weather_blend_start;
         count = g_wind_particle_count;

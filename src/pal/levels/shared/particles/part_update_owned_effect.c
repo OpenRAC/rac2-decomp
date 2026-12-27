@@ -7,88 +7,129 @@
 #include "game/collision.h"
 #include "globals/blast_entry.h"
 
-extern BlastEntry *g_blast_l00_pool MACRO_ADDR;
+#define OWNED_GLOW_COUNT 320
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x30];
+    /* 0x30 */ Moby *moby;
+    /* 0x34 */ u8 unk_34[4];
+    /* 0x38 */ s32 glow_count; /* of all kinds */
+    /* 0x3C */ u8 unk_3C[4];
+    /* 0x40 */ s32 drifting_count;
+    /* 0x44 */ s32 staying_count;
+} GlowOwner;
+
+typedef struct {
+    /* 0x00 */ f32 position[4];
+    /* 0x10 */ f32 direction[4];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 speed;
+    /* 0x28 */ f32 spin_start; /* radians per frame */
+    /* 0x2C */ f32 spin;
+    /* 0x30 */ f32 spin_end;
+    /* 0x34 */ f32 angle;
+    /* 0x38 */ f32 camera_speed_start; /* along the view */
+    /* 0x3C */ f32 camera_speed;
+    /* 0x40 */ f32 camera_speed_end;
+    /* 0x44 */ f32 size_start;
+    /* 0x48 */ f32 size;
+    /* 0x4C */ f32 size_end;
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ s32 timer;
+    /* 0x58 */ s32 duration; /* what the timer started with */
+    /* 0x5C */ s32 alpha_start;
+    /* 0x60 */ s32 alpha;
+    /* 0x64 */ s32 color_start;
+    /* 0x68 */ s32 color;
+    /* 0x6C */ s32 color_end;
+    /* 0x70 */ s32 unk_70;
+    /* 0x74 */ s32 phase; /* enum GlowPhase */
+    /* 0x78 */ s32 kind; /* enum GlowKind */
+    /* 0x7C */ GlowOwner *owner; /* 0: the record is free */
+} OwnedGlow;
+
+extern OwnedGlow *g_blast_pool_l00 MACRO_ADDR;
 
 /* Updates every effect record owned by an object: fades, moves and spins them, then frees them when they are done (PAL: 50 Hz timings). */
 void part_update_owned_effect_pal(char *owner)
 {
     Vec4f displacement, axis, velocity;
-    BlastEntry *record;
-    Moby *object;
+    BlastEntry *glow;
+    Moby *moby;
     char *data;
-    float numerator, denominator, fraction, first, second, curve;
+    float numerator, denominator, progress, first, alpha_drop, curve;
     int i;
 
     i = 0;
     vec_clear_128(&displacement);
     for (; i < 320; i++) {
-        record = (BlastEntry *)(i * sizeof(BlastEntry) + (unsigned int)g_blast_l00_pool);
-        if (record->owner == owner) {
-            numerator = IntToFloat(record->timer);
-            denominator = IntToFloat(record->duration);
-            fraction = 1.0f - numerator / denominator;
-            if (record->phase == 0)
+        glow = (BlastEntry *)(i * sizeof(BlastEntry) + (unsigned int)g_blast_pool_l00);
+        if (glow->owner == owner) {
+            numerator = IntToFloat(glow->timer);
+            denominator = IntToFloat(glow->duration);
+            progress = 1.0f - numerator / denominator;
+            if (glow->phase == 0)
                 goto interpolate;
-            if (record->phase == 1) {
-                first = IntToFloat(record->alpha_start);
-                second = IntToFloat(record->alpha_start);
-                curve = math_square(fraction);
-                record->alpha = FloatToInt(first - second * curve);
-                if (record->kind != 2) {
+            if (glow->phase == 1) {
+                first = IntToFloat(glow->alpha_start);
+                alpha_drop = IntToFloat(glow->alpha_start);
+                curve = math_square(progress);
+                glow->alpha = FloatToInt(first - alpha_drop * curve);
+                if (glow->kind != 2) {
 interpolate:
-                    record->color = FastTweenColor(record->color_start, record->color_end, fraction);
-                    record->spin = record->spin_start + (record->spin_end - record->spin_start) * fraction;
-                    record->camera_speed = record->camera_speed_start + (record->camera_speed_end - record->camera_speed_start) * fraction;
-                    record->size = record->size_start + (record->size_end - record->size_start) * fraction;
-                    vec_scale_to_length(&displacement, record->direction, record->speed * math_ease_out_quad(fraction));
+                    glow->color = FastTweenColor(glow->color_start, glow->color_end, progress);
+                    glow->spin = glow->spin_start + (glow->spin_end - glow->spin_start) * progress;
+                    glow->camera_speed = glow->camera_speed_start
+                                         + (glow->camera_speed_end - glow->camera_speed_start) * progress;
+                    glow->size = glow->size_start + (glow->size_end - glow->size_start) * progress;
+                    vec_scale_to_length(&displacement, glow->direction, glow->speed * math_ease_out_quad(progress));
                 } else {
-                    vec_scale_to_length(&displacement, record->direction, record->speed);
+                    vec_scale_to_length(&displacement, glow->direction, glow->speed);
                 }
             }
             gravity_get_up_direction(*(char **)(owner + 0x30) + 0x10, &axis, 1);
-            vec_scale_to_length(&velocity, &axis, record->camera_speed);
-            FastVecAdd(record, record, &velocity);
-            if (record->kind != 1)
-                FastVecAdd(record, &displacement, record);
-            object = *(char **)(record->owner + 0x30);
-            data = object->pvars;
-            record->angle = FastAddRotations(record->angle, record->spin);
-            if (object->state == 2 && *(int *)(data + 0x14) < 32 && record->kind != 2) {
-                record->phase = 1;
-                record->duration = record->timer = PAL_FRAMES(math_random_int_range(30, 45));
-                record->size_start = record->size;
-                record->color_start = record->color;
-                record->camera_speed_start = record->camera_speed;
-                record->alpha_start = record->alpha;
-                record->spin_start = record->spin;
+            vec_scale_to_length(&velocity, &axis, glow->camera_speed);
+            FastVecAdd(glow, glow, &velocity);
+            if (glow->kind != 1)
+                FastVecAdd(glow, &displacement, glow);
+            moby = *(char **)(glow->owner + 0x30);
+            data = moby->pvars;
+            glow->angle = FastAddRotations(glow->angle, glow->spin);
+            if (moby->state == 2 && *(int *)(data + 0x14) < 32 && glow->kind != 2) {
+                glow->phase = 1;
+                glow->duration = glow->timer = PAL_FRAMES(math_random_int_range(30, 45));
+                glow->size_start = glow->size;
+                glow->color_start = glow->color;
+                glow->camera_speed_start = glow->camera_speed;
+                glow->alpha_start = glow->alpha;
+                glow->spin_start = glow->spin;
             }
-            if (fast_dec_word_timer(&record->timer) != 0) {
-                if (record->phase == 0) {
-                    record->phase = 1;
-                    if (record->kind == 1) {
-                        record->duration = 25;
-                        record->timer = 25;
+
+            if (fast_dec_word_timer(&glow->timer) != 0) {
+                if (glow->phase == 0) {
+                    glow->phase = 1;
+                    if (glow->kind == 1) {
+                        glow->duration = 25;
+                        glow->timer = 25;
                     } else {
-                        record->duration = 46;
-                        record->timer = 46;
+                        glow->duration = PAL_FRAMES(55);
+                        glow->timer = PAL_FRAMES(55);
                     }
-                } else if (record->alpha > 0) {
-                    record->phase = 2;
-                    record->alpha--;
+                } else if (glow->alpha > 0) {
+                    glow->phase = 2;
+                    glow->alpha--;
                 } else {
-                    (*(int *)(record->owner + 0x38))--;
-                    switch (record->kind) {
+                    (*(int *)(glow->owner + 0x38))--;
+                    switch (glow->kind) {
                     case 0:
-                        (*(int *)(record->owner + 0x40))--;
+                        (*(int *)(glow->owner + 0x40))--;
                         break;
                     case 1:
-                        (*(int *)(record->owner + 0x44))--;
+                        (*(int *)(glow->owner + 0x44))--;
                         break;
                     }
-                    record->owner = 0;
+                    glow->owner = 0;
                 }
             }
         }
-next:;
     }
 }

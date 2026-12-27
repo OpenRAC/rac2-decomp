@@ -27,35 +27,35 @@ typedef struct {
 } SmokeParticle;
 
 /* Age a smoke particle: fade its colour towards grey and its alpha in and out. */
-void part_update_smoke_pal(SmokeParticle *p)
+void part_update_smoke_pal(SmokeParticle *particle)
 {
-    SmokeMotion *m = &p->motion;
-    float t;
+    SmokeMotion *m = &particle->motion;
+    float fraction;
     int r, g, b, a;
     u32 color;
-    if (m->life < ++p->age) {
-        part_kill(p);
+    if (m->life < ++particle->age) {
+        part_kill(particle);
         return;
     }
-    t = IntToFloat(p->age) / IntToFloat(m->life);
-    t = 1.0f - t;
-    r = FloatToInt(IntToFloat(m->red) + t * -0.001f) & 0xFF;
-    g = FloatToInt(IntToFloat(m->green) + t * -0.0011f) & 0xFF;
-    b = FloatToInt(IntToFloat(m->blue) + t * -0.00111f) & 0xFF;
-    if (p->age < 25) {
-        t = IntToFloat(p->age) / IntToFloat(25);
-        a = FloatToInt(IntToFloat(m->alpha) * t) & 0xFF;
+    fraction = IntToFloat(particle->age) / IntToFloat(m->life);
+    fraction = 1.0f - fraction;
+    r = FloatToInt(IntToFloat(m->red) + fraction * -0.001f) & 0xFF;
+    g = FloatToInt(IntToFloat(m->green) + fraction * -0.0011f) & 0xFF;
+    b = FloatToInt(IntToFloat(m->blue) + fraction * -0.00111f) & 0xFF;
+    if (particle->age < 25) {
+        fraction = IntToFloat(particle->age) / IntToFloat(25);
+        a = FloatToInt(IntToFloat(m->alpha) * fraction) & 0xFF;
     } else {
-        t = IntToFloat(p->age - 25) / IntToFloat(m->life - 25);
-        t = 1.0f - t;
-        a = FloatToInt(IntToFloat(m->alpha) * t) & 0xFF;
+        fraction = IntToFloat(particle->age - 25) / IntToFloat(m->life - 25);
+        fraction = 1.0f - fraction;
+        a = FloatToInt(IntToFloat(m->alpha) * fraction) & 0xFF;
     }
     color = a << 24;
     color |= b << 16;
     color |= g << 8;
     color |= r;
-    p->color = color;
-    p->frame++;
-    FastVecAdd(p->position, p->position, m);
+    particle->color = color;
+    particle->frame++;
+    FastVecAdd(particle->position, particle->position, m);
     m->velocity[2] += PAL_ACCEL(0.0005f);
 }

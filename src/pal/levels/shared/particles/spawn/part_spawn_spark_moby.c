@@ -5,8 +5,11 @@
 #include "pvars/swaying_effect.h"
 #include "structs/moby.h"
 
+#define SWAYING_CLASS 4535
+#define SWAYING_MODEL 0 /* drawn as a moby, with one of four parts (assumed) */
+
 /* Creates one small flying particle object (moby class 4535) at the given spot, moving in the given direction. */
-char *part_spawn_spark_moby_pal(Moby *moby, void *position, void *velocity, int kind, float size, float life)
+char *part_spawn_spark_moby_pal(Moby *moby, void *position, void *velocity, int kind, float size, float sway_width)
 {
     Moby *obj = CreateMoby(MOBY_CLASS_SWAYING_EFFECT);
     SwayingEffectVars *vars;
@@ -16,7 +19,7 @@ char *part_spawn_spark_moby_pal(Moby *moby, void *position, void *velocity, int 
         vars = obj->pvars;
         obj->draw_dist = (u8)(s8)moby->update_dist;
         obj->state = 0;
-        vars->height = life;
+        vars->height = sway_width;
         vars->sway_speed = size * 0.12483149f;
         vars->fall_speed = math_random_float_range(0.5f, 1.0f) * 0.020000001f;
         vars->mode = kind;
@@ -46,9 +49,9 @@ char *part_spawn_spark_moby_pal(Moby *moby, void *position, void *velocity, int 
                 vars->size = math_random_float_range(0.1f, 0.15f);
                 vars->unk_54 = math_random_float_range(0.2f, 0.3f);
             }
-            red = math_random_int_range(100,127);
-            green = math_random_int_range(100,127);
-            blue = math_random_int_range(100,127);
+            red = math_random_int_range(100, 127);
+            green = math_random_int_range(100, 127);
+            blue = math_random_int_range(100, 127);
             green_alpha = (green << 8) | 0x7F000000;
             vars->color = (red << 16) | green_alpha | blue;
         }

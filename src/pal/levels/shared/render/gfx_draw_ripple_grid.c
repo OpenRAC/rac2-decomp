@@ -37,26 +37,26 @@ extern Vec4A g_ripple_quad_offsets[4] __attribute__((sda));
 extern float g_texture_scroll_step;
 extern s32 g_ripple_grid_fade_start;
 extern s32 g_ripple_grid_duration;
-extern float ref_PAL_L06_004046D8_00 __attribute__((sda));
+extern float g_ribbon_duration __attribute__((sda));
 
 /* Draws the scrolling mesh grid of a ripple-grid ribbon moby as textured quads, fading each column by age (PAL). */
-void gfx_draw_ripple_grid_pal(Moby *obj)
+void gfx_draw_ripple_grid_pal(Moby *moby)
 {
     WorldQuad quad[2];
     Vec4A rotation[4];
-    GfxDraw17Vars *data = obj->pvars;
-    char *mesh = g_moby_pool_start_l06[data->unk_0C].pvars;
-    char *matrices = __builtin_alloca((u32)(data->unk_04<<9)>>3);
+    GfxDraw17Vars *vars = moby->pvars;
+    char *mesh = g_moby_pool_start_l06[vars->unk_0C].pvars;
+    char *matrices = __builtin_alloca((u32)(vars->unk_04<<9)>>3);
     float fade;
     float distance;
-    s32 n,uv_index,i,j,k;
+    s32 copy,corner,i,j,k;
     u8 *order;
-    s32 group_age;
-    char *age_base, *ages;
-    s32 group_vertices;
-    float *uv0;
-    s32 next_group, next_row;
-    float *uv1, *v0, *v1;
+    s32 groupAge;
+    char *ageBase, *ages;
+    s32 groupVertices;
+    float *quad0_u;
+    s32 nextGroup, nextRow;
+    float *quad1_u, *quad0_v, *quad1_v;
     s32 matrix_index;
     u64 blend;
     u64 texture;
@@ -64,20 +64,20 @@ void gfx_draw_ripple_grid_pal(Moby *obj)
     u32 color;
     s32 opacity;
 
-    distance = fast_vec_dist(obj->position,(char *)g_camera_l06.pos);
+    distance = fast_vec_dist(moby->position,(char *)g_camera_l06.pos);
     if (distance>48.0f) fade=(80.0f-distance)*0.03125f;
     else fade=1.0f;
-    set_scale_matrix(rotation,data->unk_00*0.5f);
-    uv0=quad[0].uv[0];
-    uv1=quad[1].uv[0];
-    v0=uv0+1;
-    v1=uv1+1;
-    for (matrix_index=0;matrix_index<data->unk_04;matrix_index++) {
+    set_scale_matrix(rotation,vars->unk_00*0.5f);
+    quad0_u=quad[0].uv[0];
+    quad1_u=quad[1].uv[0];
+    quad0_v=quad0_u+1;
+    quad1_v=quad1_u+1;
+    for (matrix_index=0;matrix_index<vars->unk_04;matrix_index++) {
         char *matrix=matrices+matrix_index*64;
-        euler_to_matrix(matrix,obj->rot);
+        euler_to_matrix(matrix,moby->rot);
         multiply_matrix(matrix,matrix,rotation);
-        vec_copy(matrix+0x30, obj->position);
-        *(float *)((u8 *)matrix + 0x38)+=IntToFloat(matrix_index+1)*data->unk_08;
+        vec_copy(matrix+0x30, moby->position);
+        *(float *)((u8 *)matrix + 0x38)+=IntToFloat(matrix_index+1)*vars->unk_08;
     }
     texture=GetEffectTextureDescriptor(14);
     blend=(u64)g_ripple_blend_a | ((u64)g_ripple_blend_b<<2);
@@ -91,60 +91,60 @@ void gfx_draw_ripple_grid_pal(Moby *obj)
     quad[0].clamp=quad[1].clamp=0;
     quad[0].alpha=quad[1].alpha=blend;
     {
-        s32 initial_uv_index;
-        for(initial_uv_index=0;initial_uv_index<4;initial_uv_index++) {
-            v0[initial_uv_index*2]=v1[initial_uv_index*2]=g_ripple_uv_init_table[initial_uv_index*2];
+        s32 initialUV;
+        for(initialUV=0;initialUV<4;initialUV++) {
+            quad0_v[initialUV*2]=quad1_v[initialUV*2]=g_ripple_uv_init_table[initialUV*2];
         }
     }
     i=0;
     do {
-        next_group=i+1;
+        nextGroup=i+1;
         scroll=0.0f;
         j=0;
         do {
-            s32 next;
+            s32 next_copy;
             scroll+=g_texture_scroll_step;
             if(scroll>1.0f) scroll-=1.0f;
-            next_row=j+1;
-            for(uv_index=0;uv_index<4;uv_index++) {
-                float uv=g_ripple_uv_table[uv_index*2]+scroll+*(float *)((u8 *)mesh + 0x12DE0);
-                uv0[uv_index*2]=uv1[uv_index*2]=uv;
+            nextRow=j+1;
+            for(corner=0;corner<4;corner++) {
+                float uv=g_ripple_uv_table[corner*2]+scroll+*(float *)((u8 *)mesh + 0x12DE0);
+                quad0_u[corner*2]=quad1_u[corner*2]=uv;
             }
-            for(n=0;n<data->unk_04;n=next) {
+            for(copy=0;copy<vars->unk_04;copy=next_copy) {
                 s32 offset;
                 float progress;
                 float alpha;
                 s32 time;
-                order=(char *)data+0x10;
-                group_age=i*120;
-                age_base=mesh+0x10000;
-                ages=age_base+0x2C00;
-                time=*(s32 *)((u8 *)ages + (order[n]*4+group_age));
-                group_vertices=i*0x2580;
+                order=(char *)vars+0x10;
+                groupAge=i*120;
+                ageBase=mesh+0x10000;
+                ages=ageBase+0x2C00;
+                time=*(s32 *)((u8 *)ages + (order[copy]*4+groupAge));
+                groupVertices=i*0x2580;
                 if(time>g_ripple_grid_fade_start) progress=IntToFloat(time-g_ripple_grid_fade_start)/IntToFloat(g_ripple_grid_duration-g_ripple_grid_fade_start);
                 else progress=1.0f-IntToFloat(time)/IntToFloat(g_ripple_grid_fade_start);
                 color=FastTweenColor(g_ripple_color_start,g_ripple_color_end,progress);
                 alpha=IntToFloat((s32)color>>24);
                 opacity=FloatToInt(fade*fade*alpha);
                 color=(color&0xFFFFFF)+(opacity<<24);
-                if((u8)(s8)obj->state==2) {
-                    alpha=IntToFloat(opacity)*IntToFloat(data->unk_34);
-                    color=(color&0xFFFFFF)+(FloatToInt(alpha/((ref_PAL_L06_004046D8_00*300.0f+2.0f)*0.16666667f))<<24);
+                if((u8)(s8)moby->state==2) {
+                    alpha=IntToFloat(opacity)*IntToFloat(vars->unk_34);
+                    color=(color&0xFFFFFF)+(FloatToInt(alpha/((g_ribbon_duration*300.0f+2.0f)*0.16666667f))<<24);
                 }
                 k=0;
-                offset=n*64;
-                next=n+1;
+                offset=copy*64;
+                next_copy=copy+1;
                 quad[1].colors[3]=color;
                 quad[1].colors[2]=color;
                 quad[1].colors[1]=color;
                 quad[1].colors[0]=color;
                 for(;k<4;k++) {
-                    FastVecAdd((Vec4A *)quad[1].corners[k],&g_ripple_quad_offsets[k],&((Vec4A (*)[20])(mesh+group_vertices))[j+(k>>1)][order[n]]);
+                    FastVecAdd((Vec4A *)quad[1].corners[k],&g_ripple_quad_offsets[k],&((Vec4A (*)[20])(mesh+groupVertices))[j+(k>>1)][order[copy]]);
                 }
                 draw_world_quad(&quad[1],matrices+offset,0);
             }
-            j=next_row;
+            j=nextRow;
         } while(j<19);
-        i=next_group;
+        i=nextGroup;
     } while(i<4);
 }

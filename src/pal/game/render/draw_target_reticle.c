@@ -28,7 +28,6 @@ extern unsigned int g_target_color_a SDATA(D_001A8620);
 extern unsigned int g_target_color_b SDATA(D_001A8624);
 extern float g_target_bar_scale_a SDATA(D_001A8628);
 extern float g_target_bar_scale_b SDATA(D_001A862C);
-extern void DrawTexturedArc(int, int, int, int, unsigned int *, unsigned int *, int, int, float, float);
 
 /* Fades the reticle in on the requested target and out when the target changes, spins it, then
    draws it at the target's projected position: three layers of four rotated quads, with a
@@ -44,7 +43,7 @@ void DrawTargetReticle_pal(void)
     TargetInfo *info;
     float *pos;
     float health;
-    float max_health;
+    float maxHealth;
     float radius;
     float scale;
     float angle;
@@ -79,13 +78,13 @@ void DrawTargetReticle_pal(void)
         return;
     }
     health = 0.0f;
-    max_health = health;
+    maxHealth = health;
     info = moby_get_target_info(obj);
     if (info) {
         vec_scale_to_length(position, obj->rot_rows[2], info->aim_height);
         FastVecAdd(position, position, obj->position);
-        max_health = info->max_health;
-        health = *(float *)info;
+        maxHealth = info->max_health;
+        health = info->health;
         pos = position;
     } else {
         qcopy(position, obj->position);
@@ -98,7 +97,7 @@ void DrawTargetReticle_pal(void)
     if (radius > 2.0f) {
         radius = 2.0f;
     }
-    scale = fast_arc_tan(fast_vec_dist((char *)g_camera.pos, obj->position), radius) * g_target_scale_factor;
+    scale = fast_arc_tan(fast_vec_dist(g_camera.pos, obj->position), radius) * g_target_scale_factor;
     if (scale > g_target_scale_max) {
         scale = g_target_scale_max;
     } else if (scale < g_target_scale_min) {
@@ -129,7 +128,7 @@ void DrawTargetReticle_pal(void)
         AppendRotatedSpriteQuad(offset[0], offset[1], size, size, fast_subtract_rotations(angle, (PI / 2)), 64, 64,
                       texture, 0xFFFFF3, color, 0, 0, 0.0f, 0.0f);
     }
-    if (max_health != 0.0f) {
+    if (maxHealth != 0.0f) {
         uv[0] = g_target_uv_table[0];
         uv[1] = g_target_uv_table[1];
         uv[2] = g_target_uv_table[2];
@@ -138,14 +137,14 @@ void DrawTargetReticle_pal(void)
             FastTweenColor(g_target_color_a & 0xFFFFFF, g_target_color_a, g_hero.reticle_fade);
         x = FloatToInt(screen[0]);
         y = FloatToInt(screen[1]);
-        bar = g_target_bar_scale_b * fast_arc_tan(g_target_bar_scale_a, max_health);
+        bar = g_target_bar_scale_b * fast_arc_tan(g_target_bar_scale_a, maxHealth);
         edge = -bar;
         width = FloatToInt(scale * (float)g_target_width);
         height = FloatToInt(scale * (float)g_target_height);
         DrawTexturedArc(x, y, width, height, colors, uv, g_target_arc_param, 16, bar, edge);
         colors[0] = colors[1] = colors[2] = colors[3] =
             FastTweenColor(g_target_color_b & 0xFFFFFF, g_target_color_b, g_hero.reticle_fade);
-        edge = bar - (bar + bar) * (health / max_health);
+        edge = bar - (bar + bar) * (health / maxHealth);
         width2 = FloatToInt(scale * (float)g_target_width);
         height2 = FloatToInt(scale * (float)g_target_height);
         DrawTexturedArc(x, y, width2, height2, colors, uv, g_target_arc_param, 16, bar, edge);

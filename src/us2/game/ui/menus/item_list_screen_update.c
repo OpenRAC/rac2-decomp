@@ -15,7 +15,6 @@ extern f32 g_item_menu_list_offset_y;
 extern void item_list_set_position(void *a0, f32 a1, f32 a2);
 extern void item_list_screen_update_title_us2(void *a0);
 extern void item_list_screen_update_empty_label_us2(void *a0);
-extern int item_list_update(void *a0, int a1);
 
 /* Positions the menu's widgets and list, refreshes the title and empty label, and updates the list selection (USA v2.00 item_list_screen_update). */
 void item_list_screen_update_us2(UiItemListScreen *self, int buttons)

@@ -13,7 +13,7 @@ extern int g_random_effect_chance __attribute__((sda));
 extern void gfx_draw_glow_rings(Moby *);
 
 /* Keeps a moby bobbing up and down and turning toward its target angles while it is in its running state. */
-void bobbing_l01_moby_update_2(Moby *moby)
+void bobbing_moby_update_2_l01(Moby *moby)
 {
     GoldBolt4688Vars *vars = moby->pvars;
     float bob_sine;

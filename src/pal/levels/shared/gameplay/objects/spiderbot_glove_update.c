@@ -14,13 +14,13 @@
 #include "pvars/spiderbot_glove.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/render.h"
 
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, void *, char **, int *, float);
 extern void start_equipped_item_animation_pal(void);
 extern void cancel_hero_item_animation_pal(void);
 extern char *spider_bot_spawn(void *, void *);
-extern void ref_L00_003B7D48_00(void (*)(void *), void *);
 extern void helper_update_hit_test_pal(void *);
 extern ActivePickupObject *g_active_pickup_object __attribute__((sda));
 extern int g_current_game_mode_l00 MACRO_ADDR;
@@ -36,7 +36,6 @@ void spiderbot_glove_update_pal(Moby *moby) {
     SpiderbotGloveVars *moby_vars = moby->pvars;
     int result, state, ready;
     float height;
-
 
     if (g_hero.items[0].state == HERO_ITEM_RELEASED)
         g_active_pickup_object = 0;
@@ -117,5 +116,5 @@ timer:
             moby->state = 1;
         break;
     }
-    ref_L00_003B7D48_00(helper_update_hit_test_pal, moby);
+    gfx_register_overlay_draw_callback(helper_update_hit_test_pal, moby);
 }

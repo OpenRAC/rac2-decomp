@@ -15,7 +15,7 @@ void endako_boss_update_attachment(Moby *entity) {
     Moby *obj = state->eased_child;
 
     if (obj == 0) {
-        char *made = CreateMoby(0xC49 /* moby class 3145 */);
+        Moby *made = CreateMoby(0xC49 /* moby class 3145 */);
         state->eased_child = made;
         if (made != 0) {
             moby_init_child_from_parent(made, 0);
@@ -28,13 +28,13 @@ void endako_boss_update_attachment(Moby *entity) {
         obj->flags |= MOBY_HIDDEN;
         (((char *)state->eased_child))[0x31] = 0;
     } else {
-        char *cur;
+        Moby *cur;
         obj->flags &= ~MOBY_HIDDEN;
         (((char *)state->eased_child))[0x31] = 1;
         cur = state->eased_child;
         state->child_turn.goal[2] = fast_subtract_rotations(
-            fast_arc_tan(g_hero.motion.pos[0] - *(float *)(cur + 0x10),
-                          g_hero.motion.pos[1] - *(float *)(cur + 0x14)),
+            fast_arc_tan(g_hero.motion.pos[0] - cur->position[0],
+                          g_hero.motion.pos[1] - cur->position[1]),
             entity->rot[2]);
         joint_turn_update(state->eased_child, &state->child_turn, 0, 0.03f, 0.3f);
         joint_turn_set_cheat_scale(state->eased_child, &state->child_turn, 0, 1, 2.5f);

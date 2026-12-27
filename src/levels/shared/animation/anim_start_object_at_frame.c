@@ -2,8 +2,8 @@
 #include "structs/hero.h"
 #include "game/ui.h"
 #include "game/animation.h"
-typedef struct { u8 pad[0x10]; u8 count; } Sub;
-typedef struct { u8 pad[0x48]; Sub *items[1]; } Tab;
+typedef struct { u8 pad[0x10]; u8 count; } AnimObjectAtPart;
+typedef struct { u8 pad[0x48]; AnimObjectAtPart *items[1]; } Tab;
 typedef struct {
     u8 pad0[0x24];
     Tab *tab;

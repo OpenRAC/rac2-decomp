@@ -12,16 +12,16 @@ extern Particle *SpawnSpinningSparkParticle(void *,float,float,float,float,int,v
 /* Destroys a shot: kills its trail particles, optionally throws sparks, and puffs out three spinning smoke sparks. */
 void moby_destroy_effects_with_burst_pal(Moby *moby,int sparks) {
     HomingShot2748Vars *vars;
-    unsigned char **slot;
+    unsigned char **effect_slot;
     int i=16, j, color, sign, divisor, base_color;
     union { VecQuad q; float f[4]; } work;
-    Particle *spark;
-    unsigned char *spark_data;
+    Particle *puff;
+    unsigned char *puff_data;
     vars=moby->pvars;
-    slot=(unsigned char **)&vars->target;
-    for(;i>=0;i--,slot++) {
-        if(*slot)part_kill(*slot);
-        *slot=0;
+    effect_slot=(unsigned char **)&vars->target;
+    for(;i>=0;i--,effect_slot++) {
+        if(*effect_slot)part_kill(*effect_slot);
+        *effect_slot=0;
     }
     if(sparks) {
         union { VecQuad q; float f[4]; } spark_vec;
@@ -42,14 +42,14 @@ void moby_destroy_effects_with_burst_pal(Moby *moby,int sparks) {
         sign=math_random_int_below(2)?-1:1;
         work.q=0; work.f[2]=1; work.f[3]=1;
         work.f[2]=math_random_float_range(0.01f,0.025f)*1.2f;
-        spark=SpawnSpinningSparkParticle(moby->position,0.2f,1,1.02f,140000.0f,sign,&work,color,0);
-        if(spark) {
-            spark_data=spark->data;
-            spark->timer=(math_random_int_range(50,80)*5+2)/divisor;
-            *(int *)(spark_data+4)=2;
-            spark_data[0xA]=color>>24;
-            spark_data[0xB]=*(unsigned char *)&spark->timer;
-            if(math_random_int_below(2))spark->blend=0x44;
+        puff=SpawnSpinningSparkParticle(moby->position,0.2f,1,1.02f,140000.0f,sign,&work,color,0);
+        if(puff) {
+            puff_data=puff->data;
+            puff->timer=(math_random_int_range(50,80)*5+2)/divisor;
+            *(int *)(puff_data+4)=2;
+            puff_data[0xA]=color>>24;
+            puff_data[0xB]=*(unsigned char *)&puff->timer;
+            if(math_random_int_below(2))puff->blend=0x44;
         }
     }
 }

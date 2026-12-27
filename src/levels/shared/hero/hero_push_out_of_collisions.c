@@ -41,16 +41,16 @@ int hero_push_out_of_collisions(int mode)
     case 15:
         vec_clear_128(&offset);
         offset.z = 0.8f;
-        matrix_mul_vec3(&offset, &offset, ((char *)g_hero.moby) + 0xc0);
+        matrix_mul_vec3(&offset, &offset, g_hero.moby->rot_rows[0]);
         break;
     default:
         if (g_hero.gravity_mode || g_hero.ground_tilt_timer || facingUp) {
             if (g_hero.vehicle_mode == 2) {
-                cam_offset_point_in_view_space((VecQuad *)&offset, (VecQuad *)&offset, 5.0f);
+                cam_offset_point_in_view_space(&offset, &offset, 5.0f);
             } else if (g_hero.gravity_mode == 1 || g_hero.ground_tilt_timer) {
                 hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, 0.6f);
             } else if (g_spherical_world_l16) {
-                cam_offset_point_in_view_space((VecQuad *)&offset, (VecQuad *)&offset, 0.77f);
+                cam_offset_point_in_view_space(&offset, &offset, 0.77f);
             } else {
                 hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, g_hero.capsule_bottom);
             }
@@ -86,7 +86,7 @@ int hero_push_out_of_collisions(int mode)
         qcopy(&(*(VecQuad *)&g_hero.wall_contact_normal[0]), &g_collision_hit_l00.normal.q);
         qcopy(&(*(VecQuad *)&g_hero.wall_contact_point[0]), &g_collision_hit_l00.point.q);
         g_hero.wall_hit = 1;
-        g_hero.coll_hit_moby = (void *)g_collision_hit_l00.moby;
+        g_hero.coll_hit_moby = g_collision_hit_l00.moby;
     }
     FastVecSub(&(*(VecQuad *)&g_hero.motion.pos[0]), &(*(VecQuad *)&g_hero.motion.pos[0]), &offset);
     FastVecSub(&displacement, &(*(VecQuad *)&g_hero.motion.pos[0]), &previous);

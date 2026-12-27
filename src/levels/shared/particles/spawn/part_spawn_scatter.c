@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "structs/camera.h"
 
-extern CameraSystem g_camera_l22_state;
+extern CameraSystem g_camera_l22;
 /* How long the puff lives, in frames. */
 extern int g_scatter_particle_value_min __attribute__((sda));
 extern int g_scatter_particle_value_max __attribute__((sda));
@@ -32,8 +32,8 @@ void part_spawn_scatter(Moby *moby, int joint, int position, float radius)
             qcopy(center, moby->position);
         }
     }
-    heading = fast_arc_tan(g_camera_l22_state.pos[0] - moby->position[0],
-                                g_camera_l22_state.pos[1] - moby->position[1]);
+    heading = fast_arc_tan(g_camera_l22.pos[0] - moby->position[0],
+                                g_camera_l22.pos[1] - moby->position[1]);
     place[0] = center[0] + math_random_signed_float_range(0, radius);
     place[1] = center[1] + math_random_signed_float_range(0, radius);
     place[2] = center[2] + math_random_signed_float_range(0, radius);

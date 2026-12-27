@@ -9,7 +9,7 @@ typedef union { int *words; char *bytes; int address; } PacketCursor;
 extern int sceGsSyncV(int);
 extern int g_play_frame_count;
 extern int g_frame_counter_3_gp SDATA(D_001B1598);
-extern PacketCursor ref_0027D330_00;
+extern PacketCursor g_dma_packet_cursor;
 extern char g_gfx_clear_packet_b[];
 
 /* Fades the screen to black over the given number of frames. */
@@ -33,11 +33,11 @@ void FadeToBlack(int frames)
             q = (i << 7) / (i + 1);
             i--;
             VU1_addGSregister(GS_REG_RGBAQ, (unsigned long)(128 - q) << 24);
-            ref_0027D330_00.words[0] = DMA_REF(20);
-            ref_0027D330_00.words[1] = (int)g_gfx_clear_packet_b;
-            ref_0027D330_00.words[2] = 0;
-            ref_0027D330_00.words[3] = VIF_DIRECT(20);
-            ref_0027D330_00.words += 4;
+            g_dma_packet_cursor.words[0] = DMA_REF(20);
+            g_dma_packet_cursor.words[1] = (int)g_gfx_clear_packet_b;
+            g_dma_packet_cursor.words[2] = 0;
+            g_dma_packet_cursor.words[3] = VIF_DIRECT(20);
+            g_dma_packet_cursor.words += 4;
             VU1_syncChain(CHAIN_END);
             sceGsSyncV(0);
             g_frame_counter_3_gp = g_play_frame_count + 1;

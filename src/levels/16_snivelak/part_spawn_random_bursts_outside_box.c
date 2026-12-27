@@ -2,9 +2,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
 extern int g_burst_count __attribute__((sda));
-extern char *bouncing_debris_create(void *, void *, void *);
 
 /* Spawns a bounded set of random vectors outside the central rectangle. */
 /* Spawns random bursts around the object, skipping a box in the middle. */

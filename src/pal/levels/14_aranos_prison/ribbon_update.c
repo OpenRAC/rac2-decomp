@@ -6,8 +6,9 @@
 
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern int g_ribbon_l14_core_color __attribute__((sda));
-extern int g_ribbon_l14_halo_color __attribute__((sda));
+#include "game/gameplay.h"
+extern int g_ribbon_core_color_l14 __attribute__((sda));
+extern int g_ribbon_halo_color_l14 __attribute__((sda));
 typedef struct {
     VecQuad pos;           
     VecQuad next;          
@@ -24,58 +25,57 @@ typedef struct {
     int coreColor;       
     int haloColor;       
 } RibbonOwnerState;
-extern void ResetBoltPointsToLine(void *self);
 extern void part_rebuild_lightning_bolt(void *self);
 extern void gfx_draw_ribbon_pair_pal(char *object);
 extern int gfx_add_point_light(float *position, float range, float radius, int color);
 extern int g_lightning_point_count_l14 __attribute__((sda));
-extern float g_ribbon_l14_core_width __attribute__((sda));
-extern float g_ribbon_l14_halo_width __attribute__((sda));
+extern float g_ribbon_core_width_l14 __attribute__((sda));
+extern float g_ribbon_halo_width_l14 __attribute__((sda));
 extern LevelPath *g_paths_l14[];
 extern char g_ribbon_row_table_l14[][0x280];
 
 /* Moves the ribbon's head to the object's position, eases its height and adds it to the
    head; when the state is dirty, refreshes the newest four points of the ribbon's row from
    the shape table and queues the draw callback. On the first update it resets the state. */
-void ribbon_update_pal(Moby *moby)
+void ribbon_update_pal(Moby *self)
 {
-    RibbonOwnerState *ribbon = moby->pvars;
-    float up[4] __attribute__((aligned(16)));
-    LevelPath *path;
+    RibbonOwnerState *st = self->pvars;
+    float v[4] __attribute__((aligned(16)));
+    LevelPath *src;
     int count;
     int i;
 
-    qcopy(&ribbon->pos, moby->position);
-    qcopy(&ribbon->next, &ribbon->pos);
-    ribbon->height += (6.0f - ribbon->height) * PAL_SPEED(0.07f) + 12.0f;
-    up[0] = 0;
-    up[1] = ribbon->height;
-    up[2] = 0;
-    FastVecAdd(&ribbon->next, &ribbon->pos, up);
+    qcopy(&st->pos, self->position);
+    qcopy(&st->next, &st->pos);
+    st->height += (6.0f - st->height) * PAL_SPEED(0.07f) + 12.0f;
+    v[0] = 0;
+    v[1] = st->height;
+    v[2] = 0;
+    FastVecAdd(&st->next, &st->pos, v);
     /* The new head is copied back into up as well; up is not used again. */
-    qcopy(up, &ribbon->next);
+    qcopy(v, &st->next);
     g_lightning_point_count_l14 = 20;
-    ResetBoltPointsToLine(moby);
+    ResetBoltPointsToLine(self);
 
-    if (ribbon->dirty != 0) {
-        part_rebuild_lightning_bolt(moby);
+    if (st->dirty != 0) {
+        part_rebuild_lightning_bolt(self);
         count = g_lightning_point_count_l14;
-        path = g_paths_l14[ribbon->shape];
+        src = g_paths_l14[st->shape];
         for (i = count - 4; i < count; i++) {
-            qcopy_nc(&g_ribbon_row_table_l14[ribbon->row][i * 16], &path->points[i]);
+            qcopy_nc(&g_ribbon_row_table_l14[st->row][i * 16], &src->points[i]);
         }
-        gfx_add_draw_callback_third(gfx_draw_ribbon_pair_pal, moby);
+        gfx_add_draw_callback_third(gfx_draw_ribbon_pair_pal, self);
     }
 
-    if (moby->state == 0) {
-        ribbon->dirty = 0;
-        ribbon->handle = gfx_add_point_light((float *)&ribbon->pos, 0.0f, 0.0f, 0);
-        moby->state = 1;
-        ribbon->count = g_lightning_point_count_l14;
-        ribbon->coreColor = g_ribbon_l14_core_color;
-        ribbon->haloColor = g_ribbon_l14_halo_color;
-        ribbon->f40 = g_ribbon_l14_core_width;
-        ribbon->f44 = g_ribbon_l14_halo_width;
-        ribbon->mode = -1;
+    if (self->state == 0) {
+        st->dirty = 0;
+        st->handle = gfx_add_point_light((float *)&st->pos, 0.0f, 0.0f, 0);
+        self->state = 1;
+        st->count = g_lightning_point_count_l14;
+        st->coreColor = g_ribbon_core_color_l14;
+        st->haloColor = g_ribbon_halo_color_l14;
+        st->f40 = g_ribbon_core_width_l14;
+        st->f44 = g_ribbon_halo_width_l14;
+        st->mode = -1;
     }
 }

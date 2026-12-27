@@ -24,13 +24,13 @@ typedef struct BouncingDebrisVars {
 extern unsigned char g_bouncing_weapon_index;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern int g_debris_l01_model_id __attribute__((sda));
+extern int g_debris_model_id_l01 __attribute__((sda));
 extern CollisionHit g_collision_hit_l01;
 extern WeaponRow g_weapon_table_l01[];
 
 
 /* Moves a bouncing piece of debris through the air. It bounces off surfaces and counts its bounces, then breaks up in a bigger way after 20. */
-void bouncing_l01_debris_update(Moby *object) {
+void bouncing_debris_update_l01(Moby *object) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
@@ -68,7 +68,7 @@ void bouncing_l01_debris_update(Moby *object) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 model = g_collision_hit_l01.moby;
-                if (((int)model->update) != g_debris_l01_model_id || model->oclass == 0x336) {
+                if (((int)model->update) != g_debris_model_id_l01 || model->oclass == 0x336) {
                     object->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l01.point;
@@ -98,6 +98,6 @@ void bouncing_l01_debris_update(Moby *object) {
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(object, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(object, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(object, &frame.velocity, &frame.normal);
     }
 }

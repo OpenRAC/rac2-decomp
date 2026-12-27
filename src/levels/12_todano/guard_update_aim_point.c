@@ -19,7 +19,7 @@ void guard_update_aim_point(Moby *moby) {
         && target->state != MOBY_FREE && target->state != MOBY_DELETED) {
         qcopy(aim_point, moby->position);
         aim_point[2] += math_random_float_range(0.0f, 1.0f);
-        vec_scale_to_length(offset, ((u8 *)vars->torso) + 0xC0, 4.0f);
+        vec_scale_to_length(offset, vars->torso->rot_rows[0], 4.0f);
         FastVecAdd(vars->aim.position, aim_point, offset);
         return;
     }

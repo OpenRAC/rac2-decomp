@@ -9,7 +9,7 @@
 extern u8 *g_puff_effect_byte; /* the picture */
 
 /* Spawns a puff that goes from orange to a dark grey, speeds up and grows. */
-Particle *part_l00_spawn_puff(VecQuad *position, float *direction, int blend, int life, float speed)
+Particle *part_spawn_puff_l00(VecQuad *position, float *direction, int blend, int life, float speed)
 {
     Particle *particle = part_alloc(PARTICLE_FLYING);
     Flying *data;

@@ -22,7 +22,7 @@ extern int g_current_map_index;
 extern float g_ribbon_duration __attribute__((sda));
 extern CameraSystem g_camera_l06;
 extern void STUB_printf(char *, ...);
-extern void gfx_l06_draw_ribbon_effect(void);
+extern void gfx_draw_ribbon_effect_l06(void);
 typedef struct {
     float radius;
     int count;
@@ -31,7 +31,7 @@ typedef struct {
     u8 order[0x20];
     int effect;
     int timer;
-} Data;
+} RibbonEffectData;
 
 
 extern char g_str_ripple_error_a[], g_str_ripple_error_b[];
@@ -41,7 +41,7 @@ extern void gfx_draw_ripple_grid(void);
 
 /* Updates obj class 1067, a flowing ribbon of glowing strips. It picks a random order for the strips, plays a hum, and starts drawing the ribbon when the player is near. */
 void ribbon_effect_update(Moby *obj) {
-    Data *data = obj->pvars;
+    RibbonEffectData *data = obj->pvars;
     /* State 0's shuffle and state 2's sphere share their temporary storage. */
     union {
         Sequence seq;
@@ -90,7 +90,7 @@ void ribbon_effect_update(Moby *obj) {
         sphere[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
         if (fast_vec_dist(obj->position, g_camera_l06.pos) < 80.0f) {
             if ((float)fast_bsphere_check(sphere, 80.0f) >= 0.0f)
-                gfx_add_draw_callback_third(gfx_l06_draw_ribbon_effect, obj);
+                gfx_add_draw_callback_third(gfx_draw_ribbon_effect_l06, obj);
         }
         if (!snd_is_voice_playing_for_owner(obj, data->effect))
             data->effect = PlayMobySound(0, 4, obj);
@@ -114,7 +114,7 @@ void ribbon_effect_update(Moby *obj) {
         buffer.f[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
         if (fast_vec_dist(obj->position, g_camera_l06.pos) < 80.0f &&
             (float)fast_bsphere_check(&buffer, 80.0f) >= 0.0f)
-            gfx_add_draw_callback_third(gfx_l06_draw_ribbon_effect, obj);
+            gfx_add_draw_callback_third(gfx_draw_ribbon_effect_l06, obj);
         break;
     }
     }
@@ -122,7 +122,7 @@ void ribbon_effect_update(Moby *obj) {
 
 /* Updates obj class 2208, another flowing ribbon of glowing strips. It works like the first one but uses its own settings and drawing. */
 void ribbon_effect_update_variant(Moby *obj) {
-    Data *data = obj->pvars;
+    RibbonEffectData *data = obj->pvars;
     /* State 0's shuffle and state 2's sphere share their temporary storage. */
     union {
         Sequence seq;

@@ -9,10 +9,10 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "structs/camera.h"
+#include "game/particles.h"
 
 /* Whether a sphere is in view, not further than a distance. */
 /* An angle from a sine (assumed). */
-extern void part_l16_spawn_explosion_burst(Moby *moby, void *unused);
 
 extern CameraSystem g_camera_l16;
 
@@ -85,7 +85,7 @@ Moby *part_create_flash(float size, void *position, int shake_camera, int puff_c
             vars->flash_frames = 0;
             vars->has_flash = 0;
         }
-        part_l16_spawn_explosion_burst(moby, view);
+        part_spawn_explosion_burst_l16(moby, view);
     }
     return moby;
 }

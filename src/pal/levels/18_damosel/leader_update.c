@@ -19,7 +19,6 @@ extern void extermibot_shrink_piece_and_parts(u8 *, int);
 extern void extermibot_advance_piece_to_state(u8 *);
 extern void leader_start_moving(u8 *);
 extern void leader_steer_pal(u8 *, int, int);
-extern int path_step_along_point(u8 *, void *, int, void *, int, float);
 extern void part_spawn_masked_debris(u8 *, int, void *, int, float, float, float, float);
 extern LevelPath *g_paths_l18[];
 typedef struct {
@@ -56,7 +55,7 @@ extern u8 *g_level_base_pointer;
 /* Updates the leader boss: it takes damage, follows its paths, drops pieces in stages, and explodes when its health runs out. (PAL: 50 Hz timings) */
 void leader_update_pal(Moby *moby) {
     LeaderState *vars = moby->pvars;
-    float hit;
+    float hit_damage;
     float vec[4];
 
     if (moby->state >= 2) {
@@ -65,9 +64,9 @@ void leader_update_pal(Moby *moby) {
     } else if (snd_is_voice_playing_for_owner(moby, vars->voice)) {
         ReleaseVoice(moby, vars);
     }
-    hit = moby_update_aim_target_strength_pal(moby, moby_get_hit(moby, 0x10000, 0));
+    hit_damage = moby_update_aim_target_strength_pal(moby, moby_get_hit(moby, 0x10000, 0));
     if (moby->state >= 2) {
-        vars->health -= hit;
+        vars->health -= hit_damage;
         part_spawn_damage_debris_pal(moby, vars->hit, &vars->health);
         if (vars->health <= 0.0f || vars->state == 2) {
             int i;
@@ -88,8 +87,8 @@ void leader_update_pal(Moby *moby) {
     switch (moby->state) {
     case 0: {
         int i;
-        int all;
-        u8 *base;
+        int all_gone;
+        u8 *mobys;
         anim_start_blended(moby, 1, 0, 0);
         moby->anim_speed = 0;
         moby->collision = 0;
@@ -97,24 +96,24 @@ void leader_update_pal(Moby *moby) {
         moby_set_state(moby, 1, -1);
         vars->state = 1;
         ReleaseVoice(moby, vars);
-        base = g_level_base_pointer;
+        mobys = g_level_base_pointer;
         moby->flags |= 0x1000;
-        all = 1;
+        all_gone = 1;
         for (i = 0; i < 6; i++) {
             u8 *piece;
             if (vars->ids[i] == -1)
                 continue;
-            piece = base + (vars->ids[i] << 8);
+            piece = mobys + (vars->ids[i] << 8);
             if (piece == 0)
                 continue;
             if (piece[0x20] == 0xFE)
                 continue;
             if (piece[0x20] == 0xFD)
                 continue;
-            all = 0;
+            all_gone = 0;
             break;
         }
-        if (all) {
+        if (all_gone) {
             DeleteMoby(moby);
             return;
         }
@@ -125,7 +124,7 @@ void leader_update_pal(Moby *moby) {
             leader_start_moving(moby);
         break;
     case 2: {
-        float damage = moby_get_anim_value(moby);
+        float anim_frame = moby_get_anim_value(moby);
         if (flag_set_first_pending(moby)) {
             int i;
             moby->command = 0;
@@ -136,7 +135,7 @@ void leader_update_pal(Moby *moby) {
             }
         } else if (moby->command == 0) {
             leader_steer_pal(moby, 1, 1);
-            if (damage > 8.0f) {
+            if (anim_frame > 8.0f) {
                 int i;
                 moby->command = 1;
                 for (i = 0; i < 6; i++) {
@@ -156,7 +155,7 @@ void leader_update_pal(Moby *moby) {
             }
         } else if (moby->command == 2) {
             leader_steer_pal(moby, 1, 1);
-            if (damage > 59.0f) {
+            if (anim_frame > 59.0f) {
                 moby->anim_speed = 0;
                 moby_set_state(moby, moby->prev_state, -1);
             }
@@ -168,11 +167,11 @@ void leader_update_pal(Moby *moby) {
             vars->waypoint = path_measure_moby_against_entry(moby->position, vars->paths[vars->group], 0.0f);
             break;
         } else {
-            int id = vars->paths[vars->group];
+            int path_id = vars->paths[vars->group];
             float speed = 5.0f;
-            if (vars->waypoint == g_paths_l18[id]->count - 1)
+            if (vars->waypoint == g_paths_l18[path_id]->count - 1)
                 speed = 0.3f;
-            if (!path_step_along_point(moby, vars->movement, id, &vars->waypoint, 0, speed)) {
+            if (!path_step_along_point(moby, vars->movement, path_id, &vars->waypoint, 0, speed)) {
                 if (vars->group <= 0 && vars->paths[1] != -1)
                     moby_set_state(moby, 3, -1);
                 else

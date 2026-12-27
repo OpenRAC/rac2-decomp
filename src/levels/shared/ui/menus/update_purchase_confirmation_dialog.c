@@ -5,13 +5,13 @@
 #include "globals/player_bolts.h"
 #include "globals/menu_reset_rows.h"
 #include "structs/vendor.h"
+#include "game/ui.h"
 
 extern VendorState g_vendor_menu_state_l00;
 extern MenuResetRows g_ship_items_l00[15];
 
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern int g_previous_pad_pressed __attribute__((sda));
-extern void shop_build_vendor_list_by_flags(void);
 
 /* The purchase confirmation's state machine: warn about the price, wait for a button, then buy. */
 void UpdatePurchaseConfirmationDialog(int *result, int *unused)

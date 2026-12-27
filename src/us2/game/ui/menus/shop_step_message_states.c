@@ -4,12 +4,11 @@
 #include "game/text.h"
 #include "structs/vendor.h"
 
-/* shop_step_message_states_us2, the v2.00 boot copy of shop_step_message_states and the C of shop_l00_step_message_states_us2, where g_special_items_bought_flags
+/* shop_step_message_states_us2, the v2.00 boot copy of shop_step_message_states and the C of shop_step_message_states_l00_us2, where g_special_items_bought_flags
  * is prev_state plain extern read with lui/lw. */
 
 extern VendorState g_vendor_menu_state;
-extern int g_special_items_bought_flags;
-extern void shop_mark_bought_special_items_owned(void);
+extern s32 g_special_items_bought_flags;
 
 /* shop_step_message_states_us2, the v2.00 copy of shop_step_message_states: the same state machine, where the
  * prompts are looked up in the text table. */
@@ -83,9 +82,9 @@ void shop_step_message_states_us2(void) {
     case 6:
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) {
             if (g_memcard_state.card[0].rac1_save == 0) {
-                int prev_state = g_memcard_state.card[0].type;
-                if (prev_state == 2 && g_memcard_state.card[0].format != 0) {
-                    g_vendor_menu_state.special_step = prev_state;
+                s32 mode = g_memcard_state.card[0].type;
+                if (mode == 2 && g_memcard_state.card[0].format != 0) {
+                    g_vendor_menu_state.special_step = mode;
                     return;
                 }
             }

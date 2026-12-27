@@ -13,6 +13,8 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
+#include "game/particles.h"
+#include "game/hero.h"
 
 extern void *g_moby_group_lists_l11[];
 
@@ -27,10 +29,8 @@ extern char g_str_jobian_lieutenant_debug[];
 extern char g_str_debug_lieutenant[];
 extern CameraSystem g_camera_l11;
 extern s32 g_enemy_spawn_enabled, g_moby_group_count_l11, g_level_frame_count_l11;
-extern void part_spawn_explosion_with_sparks(void *, void *, s32, f32, f32);
-extern void part_l11_spawn_paired_sparks(void *, s32);
+extern void part_spawn_paired_sparks_l11(void *, s32);
 extern void MarkGroupClassCF5CF6Members(void *);
-extern s32 hero_check_distance_zones(void *, void *, s32, s32, s32, f32, f32);
 
 /* Initializes linked objects, updates damage, and releases children on removal. */
 s32 jobian_lieutenant_update(Moby *object) {
@@ -106,11 +106,11 @@ s32 jobian_lieutenant_update(Moby *object) {
             moby_set_state(object, 1, 5);
             if (data->linked_moby != -1) {
                 data->mount = &g_moby_pool_start_l11[data->linked_moby];
-                qcopy_nc(object->position, (data->mount) + 0x10);
-                qcopy_nc(object->rot, (data->mount) + 0xF0);
+                qcopy_nc(object->position, data->mount->position);
+                qcopy_nc(object->rot, data->mount->rot);
                 object->collision = 0;
                 object->flags &= ~(MOBY_IS_TARGET | MOBY_TAKES_HITS);
-                *(u8 **)(*(u8 **)((data->mount) + 0x68) + 0x27C) = object;
+                *(u8 **)(data->mount->pvars + 0x27C) = object;
                 data->child_280 = CreateMoby(0x911 /* moby class 2321 */);
                 if (!data->child_280) return 1;
                 (((u8 *)data->child_280))[0x30] = object->update_dist;
@@ -228,7 +228,7 @@ s32 jobian_lieutenant_update(Moby *object) {
         if (object->anim_speed != 1.0f) object->anim_speed = 1.0f;
         if (data->has_shot) {
             moby_transform_joint_to_world(object, 3, vectors);
-            part_l11_spawn_paired_sparks(vectors, 8);
+            part_spawn_paired_sparks_l11(vectors, 8);
         }
         if (damage == 5) {
             data->reaction.spin[1] = PER_SEC(DEG(2880));
@@ -241,7 +241,7 @@ s32 jobian_lieutenant_update(Moby *object) {
         }
         data->has_shot = 0;
         data->fade.color[0] = 0xD2;
-        gfx_start_color_fade(object, (u8 *)data + 0x50);
+        gfx_start_color_fade(object, &data->fade);
         if (object->behavior != 2) MarkGroupClassCF5CF6Members(object);
         if ((u32)(damage - 4) < 2 && g_moby_group_count_l11 >= object->group && moby_count_group_not_in_state(object->group, -1) >= 2) {
             ids = g_moby_group_lists_l11[object->group];

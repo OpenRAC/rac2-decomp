@@ -13,12 +13,12 @@ extern CameraSystem g_camera_l00;
 /* KEPT: MACRO_ADDR and no array size, so that at -G8 the flag is still loaded from its full address. */
 extern int g_spherical_world_l00[] MACRO_ADDR;
 /* Speeds are in units per second, sizes in parts of PARTICLE_SIZE_ONE. */
-extern float g_spark_l00_speed_min __attribute__((sda));
-extern float g_spark_l00_speed_max __attribute__((sda));
-extern float g_spark_l00_up_speed_min __attribute__((sda));
-extern float g_spark_l00_up_speed_max __attribute__((sda));
-extern float g_spark_l00_size_min __attribute__((sda));
-extern float g_spark_l00_size_max __attribute__((sda));
+extern float g_spark_speed_min_l00 __attribute__((sda));
+extern float g_spark_speed_max_l00 __attribute__((sda));
+extern float g_spark_up_speed_min_l00 __attribute__((sda));
+extern float g_spark_up_speed_max_l00 __attribute__((sda));
+extern float g_spark_size_min_l00 __attribute__((sda));
+extern float g_spark_size_max_l00 __attribute__((sda));
 /* out = vector turned around axis. */
 /* KEPT: the floats stand between the others; they go to registers of their own. */
 extern Particle *part_spawn_ground_effect(void *position, int life, float end_size, float start_size,
@@ -27,7 +27,7 @@ extern Particle *part_spawn_ground_effect(void *position, int life, float end_si
 
 /* Spawns count pairs of blue lights at a position, a big one and a smaller one that spins the other way. They are
    meant to fly towards the camera, up to 60 degrees to the side, but do not move. */
-void part_l00_spawn_spark_spray(void *position, int count, float gravity)
+void part_spawn_spark_spray_l00(void *position, int count, float gravity)
 {
     float velocity[4], to_camera[4], axis[4], view[4];
 
@@ -48,7 +48,7 @@ void part_l00_spawn_spark_spray(void *position, int count, float gravity)
         do {
             Particle *particle;
             float angle;
-            float size = math_random_float_range(g_spark_l00_size_min, g_spark_l00_size_max);
+            float size = math_random_float_range(g_spark_size_min_l00, g_spark_size_max_l00);
             int side = math_random_int_below(2);
 
             if (!side) {
@@ -57,8 +57,8 @@ void part_l00_spawn_spark_spray(void *position, int count, float gravity)
             angle = math_random_float_range(-DEG(60), DEG(60)); /* 60 degrees */
             math_apply_axis_rotation_to_quat(velocity, to_camera, axis, angle);
             vec_scale_to_length(velocity, velocity,
-                                math_random_float_range(g_spark_l00_speed_min, g_spark_l00_speed_max) * (1.0f / 60.0f));
-            velocity[2] = math_random_float_range(g_spark_l00_up_speed_min, g_spark_l00_up_speed_max) * (1.0f / 60.0f);
+                                math_random_float_range(g_spark_speed_min_l00, g_spark_speed_max_l00) * (1.0f / 60.0f));
+            velocity[2] = math_random_float_range(g_spark_up_speed_min_l00, g_spark_up_speed_max_l00) * (1.0f / 60.0f);
             /* BUG: this clears the velocity that was just worked out, so the lights only fall (assumed). */
             vec_clear_128((VecQuad *)velocity);
             particle = part_spawn_ground_effect(position, SPARK_LIFE, size * 0.1f, size, 0x7F7F2020, 0, side, velocity,

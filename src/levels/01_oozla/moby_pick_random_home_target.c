@@ -23,11 +23,11 @@ typedef struct OozlaPartSpawn2Vars {
 extern LevelPath *g_paths_l01[];
 extern CollisionHit g_collision_hit_l01;
 
-typedef struct Buffer {
+typedef struct MobyPickRandomBuffer {
     float x;
     float y;
     int z;
-} Buffer;
+} MobyPickRandomBuffer;
 
 typedef struct OwnedData {
     char pad0[0x250];
@@ -56,7 +56,7 @@ void moby_pick_random_home_target(char *moby)
     Moby *moby_ptr = moby;
     MutantFireflyVars *vars = moby_ptr->pvars;
     char *target_pos = vars->goal;
-    Buffer offset;
+    MobyPickRandomBuffer offset;
 
     vars->goal[0] = FastCos(math_random_float_range(-PI, PI)) * (float)vars->full_update_distance;
     vars->goal[1] = FastSin(math_random_float_range(-PI, PI)) * (float)vars->full_update_distance;
@@ -93,7 +93,7 @@ void part_spawn_water_splash_particles(Moby *moby)
         position[2] = 0.0f;
         FastVecAdd(position, position, moby->position);
         position[2] = state->unk_224 + 0.025f;
-        part_l01_spawn_glow(position, 0x38002028, 0x2020, first, second, life);
+        part_spawn_glow_l01(position, 0x38002028, 0x2020, first, second, life);
     }
 }
 

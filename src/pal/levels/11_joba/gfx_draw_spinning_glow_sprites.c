@@ -8,12 +8,13 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/world_quad.h"
+
 extern int g_level_frame_count_l11[] __attribute__((sda));
 extern int g_glow_quad_param_a __attribute__((sda));
 extern int g_glow_quad_param_c __attribute__((sda));
 extern int g_glow_quad_params_b[] __attribute__((sda));
 extern int g_glow_quad_params_d[] __attribute__((sda));
-extern float g_glow_l11_quad_uvs[4][2] __attribute__((sda));
+extern float g_glow_quad_uvs_l11[4][2] __attribute__((sda));
 extern VecQuad g_glow_render_quads_a[4] __attribute__((sda));
 extern VecQuad g_glow_render_quads_b[4] __attribute__((sda));
 
@@ -24,7 +25,7 @@ void gfx_draw_spinning_glow_sprites_pal(Moby *moby)
     float vector[4];
     WorldQuad packets[2];
     float angles[4], temp[4], transform[12];
-    char *vars = moby->pvars;
+    int *vars = moby->pvars;
     int i, j, k, side;
 
     *(VecQuad *)vector = 0;
@@ -43,12 +44,12 @@ void gfx_draw_spinning_glow_sprites_pal(Moby *moby)
     if (fast_bsphere_check(temp, 512.0f) != -1)
         multiply_matrix(matrix, matrix, rotation);
     FillQuadPacket(packets, g_glow_quad_param_a, g_glow_quad_param_c,
-                      g_glow_l11_quad_uvs, g_glow_render_quads_a, 1);
+                      g_glow_quad_uvs_l11, g_glow_render_quads_a, 1);
     FillQuadPacket(&packets[1], g_glow_quad_params_b[0], g_glow_quad_params_d[0],
-                      g_glow_l11_quad_uvs, g_glow_render_quads_b, 1);
+                      g_glow_quad_uvs_l11, g_glow_render_quads_b, 1);
     for (i = 0; i < 4; i++) {
-        packets[0].colors[i] += *(int *)vars;
-        packets[1].colors[i] += *(int *)vars;
+        packets[0].colors[i] += *vars;
+        packets[1].colors[i] += *vars;
     }
     vec_clear_128(angles);
     angles[0] = 0.5235988f;

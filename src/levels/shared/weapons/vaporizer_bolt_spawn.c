@@ -12,9 +12,8 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void moby_build_axes(char *,char *);
-extern void vaporizer_bolt_start_trail_sample(char *);
-extern int vaporizer_bolt_test_hit(char *,char *);
+#include "game/moby.h"
+#include "game/weapons.h"
 extern unsigned char g_beam_weapon_index[];
 extern unsigned short g_vaporizer_bolt_fade_frames __attribute__((sda));
 extern unsigned int g_vaporizer_bolt_slot_counter __attribute__((sda));

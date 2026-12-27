@@ -34,7 +34,6 @@ extern void bar_set_unk_38();
 extern void bar_set_height();
 extern void bar_set_back_color();
 extern void *pool_alloc_cell();
-extern s32 weapon_screen_update();
 extern UiState *g_ui;
 extern s8 g_item_grid_array_init_b[];
 extern s8 g_menu_frame_desc[];

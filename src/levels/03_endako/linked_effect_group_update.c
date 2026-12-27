@@ -23,17 +23,16 @@
  * SOFTWARE.
  */
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
-extern f32 ref_L03_00384340_00(s32);
-extern void ref_L03_00384340_01(void *, s32, s32);
-extern s32 ref_L03_00384340_02(void *, s32);
-extern void ref_L03_00384340_03(void *);
+extern void linked_effect_spawn_particles(void *);
 extern s32 g_linked_effect_frame_counter;
 extern s32 g_001B2548 __attribute__((sda));
 extern s32 g_linked_effect_record_table;
 extern s32 g_001B2B0C __attribute__((sda));
 extern s8 g_linked_effect_camera_position[];
-
 
 /* Updates a group of linked effect objects. At start it fills in each entry from two values, then it switches between two states depending on a timed check. */
 void linked_effect_group_update(Moby *moby) {
@@ -55,8 +54,8 @@ void linked_effect_group_update(Moby *moby) {
         do {
             entry_id = *id_list;
             if (entry_id != none_id) {
-                value_a = ref_L03_00384340_00(g_001B2B0C + (entry_id << 7));
-                value_b = ref_L03_00384340_00(g_linked_effect_record_table + (*id_list << 7) + 0x10);
+                value_a = FastVecLength(g_001B2B0C + (entry_id << 7));
+                value_b = FastVecLength(g_linked_effect_record_table + (*id_list << 7) + 0x10);
                 entry_addr = *id_list;
                 product = value_a * value_b;
                 state_or_base = g_linked_effect_record_table;
@@ -68,7 +67,7 @@ void linked_effect_group_update(Moby *moby) {
                 entry_addr <<= 7;
                 entry_addr += state_or_base;
                 (*(f32 *)((s8 *)entry_addr + 0x3C)) = value_b;
-                ref_L03_00384340_01(moby_copy, 2, -1);
+                moby_set_state(moby_copy, 2, -1);
             }
             remaining -= 1;
             id_list += 1;
@@ -76,17 +75,17 @@ void linked_effect_group_update(Moby *moby) {
         break;
     case 1:
 
-        ref_L03_00384340_03(moby_copy);
+        linked_effect_spawn_particles(moby_copy);
         if ((g_linked_effect_frame_counter & 0xF) == (((s32)moby_copy >> 8) & 0xF)) {
-            if (ref_L03_00384340_02(g_linked_effect_camera_position, (*(s32 *)((s8 *)id_list + 0x44))) == 0) {
-                ref_L03_00384340_01(moby_copy, 2, -1);
+            if (IsPointInCuboid(g_linked_effect_camera_position, (*(s32 *)((s8 *)id_list + 0x44))) == 0) {
+                moby_set_state(moby_copy, 2, -1);
             }
         }
         break;
     case 2:
         if (((g_001B2548 & 0xF) == (((s32)moby_copy >> 8) & 0xF)) &&
-            (ref_L03_00384340_02(g_linked_effect_camera_position, (*(s32 *)((s8 *)id_list + 0x44))) != 0)) {
-            ref_L03_00384340_01(moby_copy, 1, -1);
+            (IsPointInCuboid(g_linked_effect_camera_position, (*(s32 *)((s8 *)id_list + 0x44))) != 0)) {
+            moby_set_state(moby_copy, 1, -1);
         }
         break;
     }

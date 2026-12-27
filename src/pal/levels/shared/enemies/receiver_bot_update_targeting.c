@@ -39,14 +39,13 @@ extern float g_enemy_smooth_time;
 extern int shooter_init_pal(void *);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern void moby_apply_pending_speed_limits_pal(void *);
-extern void shooter_flag_group(void *,int);
 extern void SetDeathBits_pal(void *,int,int);
 extern void spawner_activate_nearest_enemy_pal(void *);
 /* EE argument banks preserve the pointer/index/point/force and range/height
  * orders while this declaration places the range pair before the optional point. */
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 extern void level_store_value_pair_pal(int,int);
-extern s32 hero_l18_set_move_state_pal(int,int);
+extern s32 hero_set_move_state_l18_pal(int,int);
 extern void moby_start_or_forward_anim_pal(void *,int,int,float);
 /* Refreshes targeting and combat reactions, including the player capture transition (PAL: 50 Hz frame counts). */
 void receiver_bot_update_targeting_pal(Moby *moby) {
@@ -95,7 +94,7 @@ void receiver_bot_update_targeting_pal(Moby *moby) {
             object_copy_vector_to_selected((PositionView *)g_camera_l18.pos);
             cam_set_state_rotation((unsigned char *)g_camera_l18.rot);
             if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
-                hero_l18_set_move_state_pal(HERO_STATE_IDLE, 1);
+                hero_set_move_state_l18_pal(HERO_STATE_IDLE, 1);
             g_hero.move_lock_timer = PAL_FRAMES(20);
             vars->camera_speed = (vec_distance_xy(moby->position,(PositionView *)g_camera_l18.pos)-g_receiver_targeting_distance) / PAL_FRAMES(g_receiver_targeting_frames);
             if (g_statistics_table.uh[0x294/2] < 65535)

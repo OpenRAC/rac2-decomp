@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3318.
  * Its update: tribe_fighter_update.
@@ -32,7 +34,7 @@ typedef struct TribeFighterVars {
     /* 0x268 */ struct Moby *zone_target;
     /* 0x26C */ s32 is_startled;
     /* 0x270 */ s32 linked_moby;
-    /* 0x274 */ void *mount;
+    /* 0x274 */ struct Moby *mount;
     /* 0x278 */ Moby *child_278;
     /* 0x27C */ f32 brake;
     /* 0x280 */ Moby *child_280;
@@ -60,7 +62,7 @@ typedef struct TribeFighterVars {
     /* 0x550 */ f32 mount_velocity;
     /* 0x554 */ f32 ride_height;
     /* 0x558 */ s32 ride_path;
-    /* 0x55C */ void *partner;
+    /* 0x55C */ struct Moby *partner;
     /* 0x560 */ s32 bump_count;
     /* 0x564 */ s32 route_path;
     /* 0x568 */ s32 route_point;

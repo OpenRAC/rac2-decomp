@@ -18,6 +18,8 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "structs/camera.h"
+#include "game/particles.h"
+#include "game/enemies.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartVars {
@@ -27,10 +29,7 @@ typedef struct PartVars {
 
 extern CameraSystem g_camera;
 
-extern void group_alert_peers_type_a(char *);
-extern void robot_destroy_child_cleanup(Moby *);
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
-extern void part_spawn_explosion_with_sparks(char *, void *, int, float, float);
 extern CollisionHit g_collision_hit;
 extern char *g_cuboids MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;
@@ -162,8 +161,6 @@ int robot_init_check_health(Moby *object)
     return 0;
 }
 
-extern void group_alert_peers_type_a(char *);
-
 /* Removes the enemy's attached child object, then runs the shared cleanup. */
 void robot_destroy_child_cleanup(Moby *object)
 {
@@ -283,9 +280,6 @@ void gfx_draw_camera_facing_flash(int unused, float *pos, int color, int first, 
 
 /* Integer and FP arguments keep their order in the separate EE banks. */
 extern int coll_sweep_from_object(char *, float *, float, int, float, float, int, int, int);
-extern void *part_spawn_gravity_fade(float *, float *, int, int, int, int, int, float, float, float, int);
-extern unsigned char *part_spawn_cloud(float *, float *, int, int, int, int,
-                                    float, float, float, float, float);
 extern unsigned char *g_particle_texture_table[];
 
 /* Effect at an object's joint: coll_sweep_from_object at the joint and at two points along its axis,
@@ -372,8 +366,6 @@ void part_update_fading_debris(Moby *object)
         break;
     }
 }
-
-extern void group_alert_peers_type_b(char *);
 
 /* Removes the enemy's attached child object, then runs the shared cleanup. */
 void enemy_destroy_child_cleanup_b(Moby *object)
@@ -490,7 +482,7 @@ void enemy_record_position_trail(Moby *object) {
         state->trail_count++;
     mat_build_rotation_from_angles((u8 *)state + (state->trail_last * 16 + 0x420), object->rot);
     qcopy((u8 *)state + state->trail_last * 16 + 0x320,
-          (char *)((int)state->blades[1] + 0x10));
+          (char *)(state->blades[1]->position));
 }
 
 /* Creates the two child parts of the enemy and attaches them to it. */

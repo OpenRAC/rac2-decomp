@@ -33,7 +33,6 @@ typedef struct {
 } Sway;
 
 
-extern void gravity_offset_object_position(char *, void *, void *, float);
 
 /* Sways a moby (such as a camera rig) with springs: pushes it toward a target or the hero, then applies the damped rotation and keeps its anchor point fixed (PAL: kick every 8 frames). */
 void moby_update_sway_pal(Moby *self, Sway *sway, float *target)

@@ -41,98 +41,98 @@ typedef struct {
    sound slot if self does not own one and keeps spawning at the end rate until triggered. */
 void smoke_emitter_update_pal(Moby *self)
 {
-    Emitter *emitter = self->pvars;
+    Emitter *st = self->pvars;
     Vec4 pos;
     Vec4 vel;
-    Vec4 offset;
+    Vec4 tmp;
     float rate;
 
     switch (self->state) {
     case 0:
-        emitter->trigger = 0.0f;
-        emitter->rate_start = 2.0f;
-        emitter->rate_end = 30.0f;
-        emitter->size = 50;
-        emitter->total = 83;
-        emitter->reset = 83;
-        emitter->spread[0] = 0.005f;
-        emitter->spread[1] = 0.01f;
-        emitter->spread[2] = 0.002f;
-        emitter->rotation = 4.0f;
-        emitter->life_min[0] = 105000.0f;
-        emitter->life_min[1] = 210000.0f;
-        emitter->life_max[0] = 210000.0f;
-        emitter->life_max[1] = 420000.0f;
-        emitter->color[0] = 0x30505000;
-        emitter->color[2] = 0x80508000;
-        emitter->color[1] = 0x70700050;
-        emitter->color[3] = 0x80800070;
-        emitter->entry = -1;
+        st->trigger = 0.0f;
+        st->rate_start = 2.0f;
+        st->rate_end = 30.0f;
+        st->size = 50;
+        st->total = 83;
+        st->reset = 83;
+        st->spread[0] = 0.005f;
+        st->spread[1] = 0.01f;
+        st->spread[2] = 0.002f;
+        st->rotation = 4.0f;
+        st->life_min[0] = 105000.0f;
+        st->life_min[1] = 210000.0f;
+        st->life_max[0] = 210000.0f;
+        st->life_max[1] = 420000.0f;
+        st->color[0] = 0x30505000;
+        st->color[2] = 0x80508000;
+        st->color[1] = 0x70700050;
+        st->color[3] = 0x80800070;
+        st->entry = -1;
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        if (emitter->trigger == 1.0f) {
-            emitter->trigger = 0.0f;
+        if (st->trigger == 1.0f) {
+            st->trigger = 0.0f;
             moby_set_state(self, 2, -1);
         }
         break;
     case 2: {
-        int start_color;
+        int a;
         int color;
         int value;
         float life;
         float rotation;
 
-        if (emitter->trigger == 1.0f) {
-            emitter->trigger = 0.0f;
+        if (st->trigger == 1.0f) {
+            st->trigger = 0.0f;
             moby_set_state(self, 2, -1);
         }
         if (flag_set_first_pending(self)) {
-            emitter->accum = 0.0f;
-            emitter->remaining = emitter->total;
+            st->accum = 0.0f;
+            st->remaining = st->total;
         }
-        if (emitter->entry != -1) {
-            VoicePoolRow *sound_entry = VOICE_ROW(emitter->entry);
-            if ((int)sound_entry->voice.moby == (int)self && sound_entry->voice.state != VOICE_FREE) {
-                snd_stop_voice(emitter->entry);
+        if (st->entry != -1) {
+            VoicePoolRow *e = VOICE_ROW(st->entry);
+            if ((int)e->voice.moby == (int)self && e->voice.state != VOICE_FREE) {
+                snd_stop_voice(st->entry);
             }
         }
-        emitter->entry = -1;
-        if (fast_dec_word_timer(&emitter->remaining) == 0) {
-            rate = (emitter->rate_end - emitter->rate_start) / (float)emitter->total;
-            rate = emitter->rate_start + rate * (((float)emitter->total - (float)emitter->remaining) - 0.01f);
+        st->entry = -1;
+        if (fast_dec_word_timer(&st->remaining) == 0) {
+            rate = (st->rate_end - st->rate_start) / (float)st->total;
+            rate = st->rate_start + rate * (((float)st->total - (float)st->remaining) - 0.01f);
             rate *= 0.02f;
-            emitter->accum += rate;
-            while (emitter->accum > 1.0f) {
-                char *moby_pos = self->position;
+            st->accum += rate;
+            while (st->accum > 1.0f) {
+                char *src = self->position;
 
-                qcopy(&pos, moby_pos);
+                qcopy(&pos, src);
                 qcopy(&vel, &g_zero_vector_l14);
-                qcopy(&offset, &g_zero_vector_l14);
-                offset.f[0] += 1.1f;
-                matrix_mul_vec3(&offset, &offset, self->rot_rows);
-                FastVecAdd(&pos, &pos, &offset);
-                start_color = FastTweenColor(emitter->color[0], emitter->color[2], math_random_float_range(0.0f, 1.0f));
-                color = FastTweenColor(FastTweenColor(emitter->color[1], emitter->color[3], math_random_float_range(0.0f, 1.0f)), start_color,
-                                      (float)emitter->remaining / (float)emitter->total);
+                qcopy(&tmp, &g_zero_vector_l14);
+                tmp.f[0] += 1.1f;
+                matrix_mul_vec3(&tmp, &tmp, self->rot_rows);
+                FastVecAdd(&pos, &pos, &tmp);
+                a = FastTweenColor(st->color[0], st->color[2], math_random_float_range(0.0f, 1.0f));
+                color = FastTweenColor(FastTweenColor(st->color[1], st->color[3], math_random_float_range(0.0f, 1.0f)), a,
+                                      (float)st->remaining / (float)st->total);
                 value = color & 0xFFFFFF;
-                life = math_random_float_range(math_lerp_float(emitter->life_max[0], emitter->life_min[0], (float)emitter->remaining / (float)emitter->total),
-                                     math_lerp_float(emitter->life_max[1], emitter->life_min[1], (float)emitter->remaining / (float)emitter->total));
-                if (emitter->remaining < PAL_FRAMES(emitter->total / 3)) {
-                    vel.f[0] += math_random_float_range(0.0f, emitter->spread[0] * 2.0f);
-                    vel.f[1] += math_random_float_range(0.0f, emitter->spread[1] * 2.0f);
-                    vel.f[2] += math_random_float_range(-emitter->spread[2], 0.0f);
+                life = math_random_float_range(math_lerp_float(st->life_max[0], st->life_min[0], (float)st->remaining / (float)st->total),
+                                     math_lerp_float(st->life_max[1], st->life_min[1], (float)st->remaining / (float)st->total));
+                if (st->remaining < PAL_FRAMES(st->total / 3)) {
+                    vel.f[0] += math_random_float_range(0.0f, st->spread[0] * 2.0f);
+                    vel.f[1] += math_random_float_range(0.0f, st->spread[1] * 2.0f);
+                    vel.f[2] += math_random_float_range(-st->spread[2], 0.0f);
                     life *= 1.5f;
                     rotation = 0.0f;
                 } else {
-                    vel.f[0] += math_random_float_range(0.0f, emitter->spread[0]);
-                    vel.f[1] += math_random_float_range(0.0f, emitter->spread[1]);
-                    vel.f[2] += math_random_float_range(-emitter->spread[2], 0.0f);
-                    rotation = emitter->rotation;
+                    vel.f[0] += math_random_float_range(0.0f, st->spread[0]);
+                    vel.f[1] += math_random_float_range(0.0f, st->spread[1]);
+                    vel.f[2] += math_random_float_range(-st->spread[2], 0.0f);
+                    rotation = st->rotation;
                 }
                 matrix_mul_vec3(&vel, &vel, self->rot_rows);
-                part_spawn_spinning_particle(&pos, &vel, color, value, life, emitter->size, 0, rotation, 2, -1, 0);
-                emitter->accum -= 1.0f;
+                part_spawn_spinning_particle(&pos, &vel, color, value, life, st->size, 0, rotation, 2, -1, 0);
+                st->accum -= 1.0f;
             }
         } else {
             moby_set_state(self, 3, -1);
@@ -140,43 +140,43 @@ void smoke_emitter_update_pal(Moby *self)
         break;
     }
     case 3: {
-        VoicePoolRow *sound_entry;
+        VoicePoolRow *e;
 
         flag_set_first_pending(self);
-        sound_entry = VOICE_ROW(emitter->entry);
-        if ((int)sound_entry->voice.moby != (int)self || sound_entry->voice.state == VOICE_FREE) {
-            emitter->entry = PlayMobySound(0, 4, self);
+        e = VOICE_ROW(st->entry);
+        if ((int)e->voice.moby != (int)self || e->voice.state == VOICE_FREE) {
+            st->entry = PlayMobySound(0, 4, self);
         }
-        if (emitter->trigger == 0.0f) {
-            rate = (emitter->rate_end - emitter->rate_start) / (float)emitter->total;
-            rate = emitter->rate_start + rate * ((float)emitter->total - 0.01f);
+        if (st->trigger == 0.0f) {
+            rate = (st->rate_end - st->rate_start) / (float)st->total;
+            rate = st->rate_start + rate * ((float)st->total - 0.01f);
             rate *= 0.02f;
-            emitter->accum += rate;
-            while (emitter->accum > 1.0f) {
+            st->accum += rate;
+            while (st->accum > 1.0f) {
                 int color;
                 int value;
                 float life;
 
                 qcopy(&pos, self->position);
                 qcopy(&vel, &g_zero_vector_l14);
-                qcopy(&offset, &g_zero_vector_l14);
-                offset.f[0] += 1.1f;
-                matrix_mul_vec3(&offset, &offset, self->rot_rows);
-                FastVecAdd(&pos, &pos, &offset);
-                color = FastTweenColor(emitter->color[1], emitter->color[3], math_random_float_range(0.0f, 1.0f));
+                qcopy(&tmp, &g_zero_vector_l14);
+                tmp.f[0] += 1.1f;
+                matrix_mul_vec3(&tmp, &tmp, self->rot_rows);
+                FastVecAdd(&pos, &pos, &tmp);
+                color = FastTweenColor(st->color[1], st->color[3], math_random_float_range(0.0f, 1.0f));
                 value = color & 0xFFFFFF;
-                life = math_random_float_range(math_lerp_float(emitter->life_max[0], emitter->life_min[0], (float)emitter->remaining / (float)emitter->total),
-                                     math_lerp_float(emitter->life_max[1], emitter->life_min[1], (float)emitter->remaining / (float)emitter->total));
-                vel.f[0] += math_random_float_range(0.0f, emitter->spread[0] * 2.0f);
-                vel.f[1] += math_random_float_range(0.0f, emitter->spread[1] * 2.0f);
-                vel.f[2] += math_random_float_range(-emitter->spread[2], 0.0f);
+                life = math_random_float_range(math_lerp_float(st->life_max[0], st->life_min[0], (float)st->remaining / (float)st->total),
+                                     math_lerp_float(st->life_max[1], st->life_min[1], (float)st->remaining / (float)st->total));
+                vel.f[0] += math_random_float_range(0.0f, st->spread[0] * 2.0f);
+                vel.f[1] += math_random_float_range(0.0f, st->spread[1] * 2.0f);
+                vel.f[2] += math_random_float_range(-st->spread[2], 0.0f);
                 life *= 1.5f;
                 matrix_mul_vec3(&vel, &vel, self->rot_rows);
-                part_spawn_spinning_particle(&pos, &vel, color, value, life, emitter->size, 0, 0.0f, 2, -1, 0);
-                emitter->accum -= 1.0f;
+                part_spawn_spinning_particle(&pos, &vel, color, value, life, st->size, 0, 0.0f, 2, -1, 0);
+                st->accum -= 1.0f;
             }
         } else {
-            emitter->trigger = 0.0f;
+            st->trigger = 0.0f;
             moby_set_state(self, 2, -1);
         }
         break;

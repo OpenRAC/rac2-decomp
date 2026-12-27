@@ -1,4 +1,6 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/camera.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -41,13 +43,11 @@ typedef struct {
     Entity * volatile entity;
 } Outer;
 
-extern f32 ref_L04_0046CD68_00(f32 *);
-extern void ref_L04_0046CD68_01(Outer *);
-extern f32 ref_L04_0046CD68_02 __attribute__((sda));
-extern f32 ref_L04_0046CD68_03 __attribute__((sda));
-extern f32 ref_L04_0046CD68_04 __attribute__((sda));
-extern f32 ref_L04_0046CD68_05 __attribute__((sda));
-extern s32 ref_L04_0046CD68_06 __attribute__((sda));
+extern f32 g_cam_offset_x __attribute__((sda));
+extern f32 g_cam_offset_y __attribute__((sda));
+extern f32 g_cam_offset_z __attribute__((sda));
+extern f32 g_follow_camera_distance __attribute__((sda));
+extern s32 g_cam_side_flip __attribute__((sda));
 
 /* Sets up the follow-camera offset in its record, mirrored and slightly higher when asked to. */
 void cam_init_follow_offset(Outer *camera, s32 mirrored) {
@@ -55,25 +55,25 @@ void cam_init_follow_offset(Outer *camera, s32 mirrored) {
     f32 *base = &record->f70;
     Entity *record_again ;
 
-    record->f70 = ref_L04_0046CD68_02;
+    record->f70 = g_cam_offset_x;
     if (mirrored != 0) {
-        if (ref_L04_0046CD68_06 != 0) {
-            record->f70 = -ref_L04_0046CD68_02;
+        if (g_cam_side_flip != 0) {
+            record->f70 = -g_cam_offset_x;
         }
     }
-    base[1] = ref_L04_0046CD68_03;
-    base[2] = ref_L04_0046CD68_04;
+    base[1] = g_cam_offset_y;
+    base[2] = g_cam_offset_z;
     base[3] = 1.0f;
-    base[4] = ref_L04_0046CD68_00(base);
+    base[4] = FastVecLength(base);
 
     record_again = camera->entity;
-    record_again->f90 = ref_L04_0046CD68_05;
+    record_again->f90 = g_follow_camera_distance;
     if (mirrored != 0) {
-        record_again->f90 = ref_L04_0046CD68_05 * 1.1f;
+        record_again->f90 = g_follow_camera_distance * 1.1f;
     }
 
     record_again = camera->entity;
     record_again->f94 = 0;
     record_again->f98 = 0;
-    ref_L04_0046CD68_01(camera);
+    cam_update_follow_placement(camera);
 }

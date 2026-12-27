@@ -26,53 +26,53 @@ extern int coll_process_hit(void *,int,int,float,void *);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 
 /* Drifts a spark shot, spawns its effects, and explodes it on contact or timeout unless the hit is its owner. */
-void spark_l18_shot_update_pal(Moby *moby) {
-    float pos[4] __attribute__((aligned(16)));
+void spark_shot_update_l18_pal(Moby *moby) {
+    float next_pos[4] __attribute__((aligned(16)));
     State *vars = moby->pvars;
-    int hit_flag;
-    FastVecAdd(pos,moby->position,vars);
-    hit_flag = 0;
-    if (g_frame_time_scale_l18 > 0.9f || g_draw_frame_time_ratio_l18 > 0.9f) hit_flag = 1;
-    if (!hit_flag || !(g_level_frame_count_l18 & 1)) {
-        float speed_len = FastVecLength(vars);
+    int throttle_effects;
+    FastVecAdd(next_pos,moby->position,vars);
+    throttle_effects = 0;
+    if (g_frame_time_scale_l18 > 0.9f || g_draw_frame_time_ratio_l18 > 0.9f) throttle_effects = 1;
+    if (!throttle_effects || !(g_level_frame_count_l18 & 1)) {
+        float speed = FastVecLength(vars);
         {
-        float spawn_pos[4], burst_vel[4], random_dir[4], offset[4];
-        *(VecQuad *)random_dir = 0;
-        random_dir[0] = math_random_float_range(-1.0f,1.0f);
-        random_dir[1] = math_random_float_range(-1.0f,1.0f);
-        random_dir[2] = math_random_float_range(-1.0f,1.0f);
-        vec_copy(burst_vel, random_dir);
-        vec_scale_to_length(burst_vel,burst_vel,math_random_float_range(g_spark_params.f[0],g_spark_params.f[1]) * (0.020000001f));
-        FastVecScale(spawn_pos,vars,math_random_float_range(g_spark_params.f[2],g_spark_params.f[3]));
-        FastVecAdd(burst_vel,burst_vel,spawn_pos);
-        vec_scale_to_length(spawn_pos,vars,math_random_float_range(0.0f,1.0f)*speed_len);
-        FastVecAdd(spawn_pos,spawn_pos,moby->position);
-        part_spawn_cloud(moby->position,burst_vel,PAL_FRAMES(g_spark_params.i[4]),g_spark_params.i[5],g_spark_params.i[6],g_spark_params.i[7],g_spark_params.f[8],g_spark_params.f[9],g_spark_params.f[10],g_spark_params.f[11],0.0f);
-        *(VecQuad *)offset = 0;
-        offset[2] = g_spark_params.f[12];
-        vec_copy(random_dir, offset);
-        matrix_mul_vec3(random_dir,random_dir,moby->rot_rows);
-        math_apply_axis_rotation_to_quat(random_dir,random_dir,moby->rot_rows,math_random_angle());
+        float path_point[4], particle_velocity[4], spark_dir[4], local_offset[4];
+        *(VecQuad *)spark_dir = 0;
+        spark_dir[0] = math_random_float_range(-1.0f,1.0f);
+        spark_dir[1] = math_random_float_range(-1.0f,1.0f);
+        spark_dir[2] = math_random_float_range(-1.0f,1.0f);
+        vec_copy(particle_velocity, spark_dir);
+        vec_scale_to_length(particle_velocity,particle_velocity,math_random_float_range(g_spark_params.f[0],g_spark_params.f[1]) * (0.020000001f));
+        FastVecScale(path_point,vars,math_random_float_range(g_spark_params.f[2],g_spark_params.f[3]));
+        FastVecAdd(particle_velocity,particle_velocity,path_point);
+        vec_scale_to_length(path_point,vars,math_random_float_range(0.0f,1.0f)*speed);
+        FastVecAdd(path_point,path_point,moby->position);
+        part_spawn_cloud(moby->position,particle_velocity,PAL_FRAMES(g_spark_params.i[4]),g_spark_params.i[5],g_spark_params.i[6],g_spark_params.i[7],g_spark_params.f[8],g_spark_params.f[9],g_spark_params.f[10],g_spark_params.f[11],0.0f);
+        *(VecQuad *)local_offset = 0;
+        local_offset[2] = g_spark_params.f[12];
+        vec_copy(spark_dir, local_offset);
+        matrix_mul_vec3(spark_dir,spark_dir,moby->rot_rows);
+        math_apply_axis_rotation_to_quat(spark_dir,spark_dir,moby->rot_rows,math_random_angle());
         if (rand() & 1)
-            part_spawn_trailing_spark(spawn_pos,random_dir,g_spark_params.i[13],g_spark_params.i[14],(float)g_spark_params.i[15],PAL_FRAMES(g_spark_params.i[16]),g_spark_params.i[17]);
+            part_spawn_trailing_spark(path_point,spark_dir,g_spark_params.i[13],g_spark_params.i[14],(float)g_spark_params.i[15],PAL_FRAMES(g_spark_params.i[16]),g_spark_params.i[17]);
         }
     }
     {
-    View request __attribute__((aligned(16)));
-    request.p[4] = moby;
-    request.i[5] = 0x10001;
-    request.f[7] = vars->f[8];
-    request.i[8] = 1;
-    qcopy(&request,vars);
-    vec_scale_to_length(&request,&request,vars->f[9]);
-    request.f[3] = HIT_PUSH_MARK;
-    request.b[0x18] = vars->b[0x28];
-    request.b[0x19] = vars->b[0x2C];
-    request.h[0x1A/2] = (u16)moby->oclass;
-    if (CollLine(moby->position,pos,0,vars->i[4],&request) || coll_test_point(0.2f,pos,0,vars->i[4]) || fast_dec_word_timer(vars->b+0x34)) {
+    View hit __attribute__((aligned(16)));
+    hit.p[4] = moby;
+    hit.i[5] = 0x10001;
+    hit.f[7] = vars->f[8];
+    hit.i[8] = 1;
+    qcopy(&hit,vars);
+    vec_scale_to_length(&hit,&hit,vars->f[9]);
+    hit.f[3] = HIT_PUSH_MARK;
+    hit.b[0x18] = vars->b[0x28];
+    hit.b[0x19] = vars->b[0x2C];
+    hit.h[0x1A/2] = (u16)moby->oclass;
+    if (CollLine(moby->position,next_pos,0,vars->i[4],&hit) || coll_test_point(0.2f,next_pos,0,vars->i[4]) || fast_dec_word_timer(vars->b+0x34)) {
         if (g_collision_hit_l18.moby) {
             if (g_collision_hit_l18.moby != vars->i[4]) {
-                coll_process_hit(moby->position,0,vars->i[4],0.5f,&request);
+                coll_process_hit(moby->position,0,vars->i[4],0.5f,&hit);
                 SpawnExplosionEffects_pal(moby,&g_zero_vector_l18,0,0.0f,0.0f,0,2,10,0.0f,0.0f,9.0f,0.666f,0,0.0f,0,1,-1,0,0x810001);
                 DeleteMoby(moby);
                 return;
@@ -84,5 +84,5 @@ void spark_l18_shot_update_pal(Moby *moby) {
         }
     }
     }
-    qcopy(moby->position,pos);
+    qcopy(moby->position,next_pos);
 }

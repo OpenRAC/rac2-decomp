@@ -8,6 +8,10 @@
 #include "game/ui.h"
 #include "structs/disc_table.h"
 #include "structs/level_memory.h"
+#include "game/audio.h"
+#include "game/save.h"
+#include "game/system.h"
+#include "game/text.h"
 #include "globals/hero_moby_default.h"
 
 extern LevelMemory g_level_memory;
@@ -24,8 +28,6 @@ extern unsigned char g_light_part_records[];
 extern unsigned short *list_ties_in_light(unsigned short *, unsigned short *, int, ParserScratch *);
 extern unsigned short *list_shrubs_in_light(unsigned short *, unsigned short *, int, ParserScratch *);
 extern unsigned short *list_tfrags_in_light(unsigned short *, unsigned short *, int, ParserScratch *);
-
-extern int help_is_id_value_in_mapping_range(int a, char *b);
 
 /* Qwen draft (branch qwen/autonomy, d969a356), checked by tools/check.py */
 void cam_init_scene_state(void);
@@ -97,9 +99,7 @@ void InitMemSlots(void)
 }
 
 extern int sceDmaReset(int);
-extern void gfx_update_display_mode_from_screen_type(void);
 extern void init_dma(void);
-extern void SetPalMode(int);
 extern void EnableCache(int);
 extern int sceGsSyncVCallback(int (*)(void));
 extern int timer_update_vsync_counters(void);
@@ -108,26 +108,18 @@ extern int sce_cd_disk_ready(int);
 extern int sceSifRebootIop(char *);
 extern int iop_is_reset_done(void);
 extern void STUB_printf(char *);
-extern void sceSifInitRpc(int);
 extern int iop_remote_cmd_bind_server(void);
 extern int iop_loadfile_reset_state(void);
 extern int sceCdMmode(int);
 extern int iop_file_reset_state(void);
 extern void load_start_request(int, int, void *);
-extern void save_build_file_names(void *);
 /* Takes an address in retail's call, though its body (src/core/libc/mem_copy_bytes_2.c) never reads it. */
 extern void load_disc_table(void *);
 extern int iop_remote_cmd_send3(int, int, int);
 extern int iop_remote_cmd_send1(int);
-extern void iop_init_remote_buffer_server(void);
 extern void pad_init_ports(void);
-extern void mc_show_message_on_problem(void);
-extern void ResetSoundState(void);
-extern void InitFileLoadSystem(void);
-extern void load_clear_class_cache_table(void);
 extern int console_get_region(void);
 extern int sceGsExecLoadImage(void *, void *);
-extern void tex_load_pif_from_disc_table(void);
 
 extern char g_str_iop_reboot_image[];   /* path of the IOP reboot image */
 extern char g_str_rebooted_iop[];   /* "Rebooted IOP" */

@@ -9,6 +9,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
+#include "game/vehicles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShipVars {
@@ -18,7 +19,6 @@ typedef struct ShipVars {
     /* 0x1C */ s32 unk_1C;
 } ShipVars;
 
-extern void *ship_find_lock_target(void *,void *,void *);
 extern ShipItem g_ship_items_l05[];
 extern int g_ship_lock_duration_alt __attribute__((sda)),g_ship_lock_duration_normal __attribute__((sda));
 extern float g_ship_lock_angle_limit __attribute__((sda));

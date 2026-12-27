@@ -60,27 +60,27 @@ int crawler_move_toward_goal_pal(u8 *object, float accel, float unused1, float d
 /* Counts down the crawler's timers and ages it by one frame (PAL: 50 Hz timings). */
 void crawler_tick_timers_pal(Moby *moby)
 {
-    CrawlerVars *state = moby->pvars;
+    CrawlerVars *vars = moby->pvars;
     u16 age;
 
     if (moby->command != 0) {
         moby->command = 0;
-        if (state->chase_frames < 167) {
-            state->chase_frames = PAL_FRAMES(math_random_int_range(300, 360));
-            state->far_range = 12;
+        if (vars->chase_frames < 167) {
+            vars->chase_frames = PAL_FRAMES(math_random_int_range(300, 360));
+            vars->far_range = 12;
         }
     }
     age = moby->state_time;
-    if (state->mood == 2) {
-        if (fast_dec_word_timer(&state->chase_frames)) state->far_range = 3;
+    if (vars->mood == 2) {
+        if (fast_dec_word_timer(&vars->chase_frames)) vars->far_range = 3;
     }
     age = moby->state_time;
     if (age <= 0xFFFD) moby->state_time = age + 1;
     if (moby->state == 8) {
-        if (moby->behavior == 0) fast_dec_word_timer(&state->alert_frames);
+        if (moby->behavior == 0) fast_dec_word_timer(&vars->alert_frames);
     }
-    fast_dec_word_timer(&state->delay);
-    fast_dec_word_timer(&state->wander_frames);
+    fast_dec_word_timer(&vars->delay);
+    fast_dec_word_timer(&vars->wander_frames);
 }
 
 extern int coll_test_hit_at_bone(void *, int, int, int, int, int, float, float, float);
@@ -96,7 +96,7 @@ void crawler_spawn_spit_effect_pal(char *object)
     char *state = *(char **)(object + 0x68);
     Particle *particle;
     float heading, angle;
-    int trail_a, trail_b, trail_c;
+    int fade_in, hold, fade_out;
     coll_test_hit_at_bone(object,1,1,0,1,0,0.5f,(float)*(u8 *)(state+0x34),1.0f);
     copy_matrix_rotation(matrix,object+0xC0);
     moby_transform_joint_to_world(object,1,point);
@@ -139,10 +139,10 @@ void crawler_spawn_spit_effect_pal(char *object)
         accel[1]=FastSin(FastAddRotations(heading,angle))*PAL_SPEED(PER_SEC_SQ(30));
         accel[2]=0;
         accel[2]=math_random_float_range(PAL_SPEED(PER_SEC(0.9f)),PAL_SPEED(PER_SEC_SQ(66)));
-        trail_a=FloatToInt((math_random_float_range(2,4)*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
-        trail_b=FloatToInt((math_random_float_range(12,14.400001f)*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
-        trail_c=FloatToInt((math_random_float_range(200,PER_SEC(14400))*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
-        particle=part_spawn_trail(position,velocity,accel,0x40101080,0x10101080,trail_a,trail_b,trail_c,-1);
+        fade_in=FloatToInt((math_random_float_range(2,4)*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
+        hold=FloatToInt((math_random_float_range(12,14.400001f)*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
+        fade_out=FloatToInt((math_random_float_range(200,PER_SEC(14400))*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
+        particle=part_spawn_trail(position,velocity,accel,0x40101080,0x10101080,fade_in,hold,fade_out,-1);
         if(particle && (rand()&1)) particle->blend=0x48;
     }
     }
@@ -162,10 +162,10 @@ void crawler_spawn_spit_effect_pal(char *object)
         accel[1]=FastSin(FastAddRotations(heading,angle))*PAL_SPEED(PER_SEC_SQ(30));
         accel[2]=0;
         accel[2]=math_random_float_range(PAL_SPEED(PER_SEC_SQ(42)),0.030000001f);
-        trail_a=FloatToInt((math_random_float_range(2,4)*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
-        trail_b=FloatToInt((math_random_float_range(20,24)*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
-        trail_c=FloatToInt((math_random_float_range(200,PER_SEC(14400))*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
-        particle=part_spawn_trail(position,velocity,accel,0x801010FF,0x801010FF,trail_a,trail_b,trail_c,-1);
+        fade_in=FloatToInt((math_random_float_range(2,4)*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
+        hold=FloatToInt((math_random_float_range(20,24)*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
+        fade_out=FloatToInt((math_random_float_range(200,PER_SEC(14400))*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
+        particle=part_spawn_trail(position,velocity,accel,0x801010FF,0x801010FF,fade_in,hold,fade_out,-1);
         if(particle && (rand()&1)) particle->blend=0x48;
     }
     }

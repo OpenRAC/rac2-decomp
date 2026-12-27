@@ -1,13 +1,13 @@
 #include "names.h"
-/* part_l16_spawn_explosion_burst_pal, the PAL copy of part_l16_spawn_explosion_burst: the same C, where the emitter count
- * g_explosion_l16_flash_life and every math_random_int_range lifetime take the 50 Hz scale, the per-frame floats grow
+/* part_spawn_explosion_burst_l16_pal, the PAL copy of part_spawn_explosion_burst_l16: the same C, where the emitter count
+ * g_explosion_flash_life_l16 and every math_random_int_range lifetime take the 50 Hz scale, the per-frame floats grow
  * by 6/5 (0.0040555 by 36/25), 16 becomes 13, and the two fire loops count up.
  */
 #include "common.h"
 #include "structs/particle.h"
 #include "pal_units.h"
 #include "pal_frames.h"
-#include "pvars/part_l16_spawn_explosion_burst.h"
+#include "pvars/part_spawn_explosion_burst_l16.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -18,9 +18,9 @@
 typedef int Quad __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
 
-extern float g_explosion_l16_inner_scale __attribute__((sda));
-extern float g_explosion_l16_outer_scale __attribute__((sda));
-extern int g_explosion_l16_flash_life __attribute__((sda));
+extern float g_explosion_inner_scale_l16 __attribute__((sda));
+extern float g_explosion_outer_scale_l16 __attribute__((sda));
+extern int g_explosion_flash_life_l16 __attribute__((sda));
 extern float g_zero_vector_l16[4] MACRO_ADDR;
 extern CameraSystem g_camera_l16;
 extern PartTexByTypeData g_particle_texture_table_l16;
@@ -31,137 +31,143 @@ extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int,
 extern u8 *part_spawn_spinning_spark_pal(void *, float, float, int, void *, int, int, float, float);
 
 /* Spawns the explosion burst of a Snivelak flash: fire glows, sparks, trails and shockwave rings (PAL: 50 Hz timings). */
-void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
+void part_spawn_explosion_burst_l16_pal(Moby *moby, void *unused)
 {
     Vec4 position;
     Vec4 velocity;
     Vec4 rotation;
-    PartL16SpawnExplosionBurstVars *state = object->pvars;
+    PartL16SpawnExplosionBurstVars *vars = moby->pvars;
     float inner, outer, angle, speed;
     Particle *effect;
-    int na, nb, nc, ne, ng, nh, nk, sign;
+    int na, nb, nc, ne, puff_index_3, trail_index, nk, spin_side;
 
-    inner = g_explosion_l16_inner_scale * state->spread * 210000.0f;
-    outer = g_explosion_l16_outer_scale * state->spread * 210000.0f;
-    effect = part_spawn_gravity_fade(object->position, g_zero_vector_l16, PAL_FRAMES(g_explosion_l16_flash_life), 0x388EF7, 0, 100, 0, inner, outer, 0.0f, 0);
+    inner = g_explosion_inner_scale_l16 * vars->spread * 210000.0f;
+    outer = g_explosion_outer_scale_l16 * vars->spread * 210000.0f;
+    effect = part_spawn_gravity_fade(moby->position, g_zero_vector_l16, PAL_FRAMES(g_explosion_flash_life_l16), 0x388EF7, 0, 100, 0, inner, outer, 0.0f, 0);
     if (effect)
         effect->texture = g_particle_texture_table_l16.fire_colors[0];
-    effect = part_spawn_gravity_fade(object->position, g_zero_vector_l16, PAL_FRAMES(g_explosion_l16_flash_life), 0x14F700, 0, 100, 0, inner, outer, 0.0f, 0);
+    effect = part_spawn_gravity_fade(moby->position, g_zero_vector_l16, PAL_FRAMES(g_explosion_flash_life_l16), 0x14F700, 0, 100, 0, inner, outer, 0.0f, 0);
     if (effect)
         effect->texture = g_particle_texture_table_l16.fire_colors[0];
     for (na = 0; na < 2; na++) {
-        effect = part_spawn_gravity_fade(object->position, g_zero_vector_l16, PAL_FRAMES(g_explosion_l16_flash_life), 0x38F738, 0, 127, 0, inner, outer, 0.0f, 0);
+        effect = part_spawn_gravity_fade(moby->position, g_zero_vector_l16, PAL_FRAMES(g_explosion_flash_life_l16), 0x38F738, 0, 127, 0, inner, outer, 0.0f, 0);
         if (effect)
             effect->texture = g_particle_texture_table_l16.fire_colors[5];
     }
     for (nb = 0; nb < 2; nb++) {
-        effect = part_spawn_gravity_fade(object->position, g_zero_vector_l16, PAL_FRAMES(g_explosion_l16_flash_life), 0x38F738, 0, 127, 0, inner, outer, 0.0f, 0);
+        effect = part_spawn_gravity_fade(moby->position, g_zero_vector_l16, PAL_FRAMES(g_explosion_flash_life_l16), 0x38F738, 0, 127, 0, inner, outer, 0.0f, 0);
         if (effect)
             effect->texture = g_particle_texture_table_l16.fire_colors[6];
     }
-    for (nc = 0; nc < state->ring_count; nc++) {
+    for (nc = 0; nc < vars->ring_count; nc++) {
         float heading, angle, size, speed;
-        int lifetime, phase;
-        heading = fast_arc_tan(g_camera_l16.pos[0] - object->position[0], g_camera_l16.pos[1] - object->position[1]);
-        phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
-        lifetime = math_random_int_range(30, 50);
-        position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
-        position[1] = object->position[1] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
-        position[2] = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
-        size = math_random_float_range(0.6f, 1.0f) * state->spread;
-        speed = math_random_float_range(9.0f, 12.0f) * state->spread;
+        int life, spin_speed;
+
+        heading = fast_arc_tan(g_camera_l16.pos[0] - moby->position[0],
+                                    g_camera_l16.pos[1] - moby->position[1]);
+        spin_speed = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
+        life = math_random_int_range(30, 50);
+        position[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * vars->spread;
+        position[1] = moby->position[1] + math_random_signed_float_range(0.0f, 0.1f) * vars->spread;
+        position[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.1f) * vars->spread;
+        size = math_random_float_range(0.6f, 1.0f) * vars->spread;
+        speed = math_random_float_range(9.0f, 12.0f) * vars->spread;
         angle = FastAddRotations(heading, math_random_signed_float_range(0.0f, 1.3962636f));
         velocity[0] = FastCos(angle) * 0.020000001f * speed;
         velocity[1] = FastSin(angle) * 0.020000001f * speed;
         velocity[2] = 0.0f;
-        speed = math_random_float_range(0.0f, 12.0f) * state->spread;
+        speed = math_random_float_range(0.0f, 12.0f) * vars->spread;
         velocity[2] = speed * 0.020000001f;
-        part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0xFF7F40, phase, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.00584f, 1);
+        part_spawn_fading_drift(position, velocity, PAL_FRAMES(life), 0xFF7F40, spin_speed, 127, 127, size * 210000.0f, vars->spread * 2100.0f, 0.00584f, 1);
         {
-            Particle *effect = part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x20FF00, -(phase * 2), 48, 48, size * 1260000.0f, state->spread * 4200.0f, 0.00584f, 0);
+            Particle *effect = part_spawn_fading_drift(position, velocity, PAL_FRAMES(life), 0x20FF00, -(spin_speed * 2), 48, 48, size * 1260000.0f, vars->spread * 4200.0f, 0.00584f, 0);
             if (effect)
                 effect->texture = g_particle_texture_table_l16.material[0];
         }
     }
-    for (ne = 0; ne < state->ring_size; ne++) {
+    for (ne = 0; ne < vars->ring_size; ne++) {
         float heading, angle, size, speed;
-        int lifetime, phase;
-        heading = fast_arc_tan(g_camera_l16.pos[0] - object->position[0], g_camera_l16.pos[1] - object->position[1]);
-        phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
-        lifetime = math_random_int_range(30, 50);
-        position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
-        position[1] = object->position[1] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
-        position[2] = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
-        size = math_random_float_range(0.75f, 1.5f) * state->spread;
-        speed = math_random_float_range(9.0f, 12.0f) * state->spread;
+        int life, spin_speed;
+
+        heading = fast_arc_tan(g_camera_l16.pos[0] - moby->position[0],
+                                    g_camera_l16.pos[1] - moby->position[1]);
+        spin_speed = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
+        life = math_random_int_range(30, 50);
+        position[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * vars->spread;
+        position[1] = moby->position[1] + math_random_signed_float_range(0.0f, 0.1f) * vars->spread;
+        position[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.1f) * vars->spread;
+        size = math_random_float_range(0.75f, 1.5f) * vars->spread;
+        speed = math_random_float_range(9.0f, 12.0f) * vars->spread;
         angle = FastAddRotations(heading, math_random_signed_float_range(0.0f, 1.3962636f));
         velocity[0] = FastCos(angle) * 0.020000001f * speed;
         velocity[1] = FastSin(angle) * 0.020000001f * speed;
         velocity[2] = 0.0f;
-        speed = math_random_float_range(0.0f, 12.0f) * state->spread;
+        speed = math_random_float_range(0.0f, 12.0f) * vars->spread;
         velocity[2] = speed * 0.020000001f;
-        part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x20FF00, phase, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.00584f, 5);
+        part_spawn_fading_drift(position, velocity, PAL_FRAMES(life), 0x20FF00, spin_speed, 127, 127, size * 210000.0f, vars->spread * 2100.0f, 0.00584f, 5);
     }
-    for (ng = 0; ng < state->unk_28; ng++) {
+    for (puff_index_3 = 0; puff_index_3 < vars->unk_28; puff_index_3++) {
         float heading, angle, size, speed;
-        int lifetime, phase;
-        heading = fast_arc_tan(g_camera_l16.pos[0] - object->position[0], g_camera_l16.pos[1] - object->position[1]);
-        phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
-        lifetime = math_random_int_range(30, 50);
-        position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
-        position[1] = object->position[1] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
-        position[2] = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
-        size = math_random_float_range(0.6f, 1.0f) * state->spread;
-        speed = math_random_float_range(9.0f, 12.0f) * state->spread;
+        int life, spin_speed;
+
+        heading = fast_arc_tan(g_camera_l16.pos[0] - moby->position[0],
+                                    g_camera_l16.pos[1] - moby->position[1]);
+        spin_speed = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
+        life = math_random_int_range(30, 50);
+        position[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * vars->spread;
+        position[1] = moby->position[1] + math_random_signed_float_range(0.0f, 0.1f) * vars->spread;
+        position[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.1f) * vars->spread;
+        size = math_random_float_range(0.6f, 1.0f) * vars->spread;
+        speed = math_random_float_range(9.0f, 12.0f) * vars->spread;
         angle = FastAddRotations(heading, math_random_signed_float_range(0.0f, 1.3962636f));
         velocity[0] = FastCos(angle) * 0.020000001f * speed;
         velocity[1] = FastSin(angle) * 0.020000001f * speed;
         velocity[2] = 0.0f;
-        speed = math_random_float_range(0.0f, 12.0f) * state->spread;
+        speed = math_random_float_range(0.0f, 12.0f) * vars->spread;
         velocity[2] = speed * 0.020000001f;
-        part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x64FF30, phase, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.00584f, 3);
+        part_spawn_fading_drift(position, velocity, PAL_FRAMES(life), 0x64FF30, spin_speed, 127, 127, size * 210000.0f, vars->spread * 2100.0f, 0.00584f, 3);
     }
-    for (nh = 0; nh < state->unk_30; nh++) {
+    for (trail_index = 0; trail_index < vars->unk_30; trail_index++) {
         float roll, turn;
-        speed = math_random_float_range(15.0f, 20.0f) * state->spread * 0.020000001f;
-        FastVecScale(position, object->rot_rows, speed);
+        speed = math_random_float_range(15.0f, 20.0f) * vars->spread * 0.020000001f;
+        FastVecScale(position, moby->rot_rows, speed);
         roll = math_random_signed_float_range(0.26179942f, 1.3962636f);
         turn = math_random_signed_float_range(0.26179942f, 1.3962636f);
-        math_build_axis_angle_quat(rotation, object->rot_rows[1], roll);
+        math_build_axis_angle_quat(rotation, moby->rot_rows[1], roll);
         vec_rotate_by_quaternion(velocity, position, rotation);
-        math_build_axis_angle_quat(rotation, object->rot_rows, turn);
+        math_build_axis_angle_quat(rotation, moby->rot_rows[0], turn);
         vec_rotate_by_quaternion(velocity, velocity, rotation);
-        part_spawn_trail_2_pal(object->position, velocity, PAL_FRAMES(math_random_int_range(20, 35)), 0.00584f);
+        part_spawn_trail_2_pal(moby->position, velocity, PAL_FRAMES(math_random_int_range(20, 35)), 0.00584f);
     }
-    if (state->unk_34) {
+    if (vars->unk_34) {
         *(Quad *)velocity = 0;
-        velocity[2] = state->spread * PAL_SPEED(PER_SEC(8));
+        velocity[2] = vars->spread * PAL_SPEED(PER_SEC(8));
         *(Quad *)position = *(Quad *)velocity;
-        part_spawn_shockwave_ring_pal(object, object->position, position, 13, 0, 0, 255, 40, state->spread * 3.5f);
+        part_spawn_shockwave_ring_pal(moby, moby->position, position, 13, 0, 0, 255, 40, vars->spread * 3.5f);
     }
-    SpawnExplosionEffects_pal(object, g_zero_vector_l16, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, state->spread * 20.0f);
-    sign = 1;
-    angle = fast_arc_tan(g_camera_l16.pos[0] - object->position[0], g_camera_l16.pos[1] - object->position[1]);
-    for (nk = 0; nk < state->c2c; nk++) {
+    SpawnExplosionEffects_pal(moby, g_zero_vector_l16, moby->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, vars->spread * 20.0f);
+    spin_side = 1;
+    angle = fast_arc_tan(g_camera_l16.pos[0] - moby->position[0], g_camera_l16.pos[1] - moby->position[1]);
+    for (nk = 0; nk < vars->c2c; nk++) {
         float radius, roll, turn;
-        position[0] = object->position[0] + math_random_signed_float_range(0.0f, 1.0f) * state->spread;
-        sign = -sign;
-        position[1] = object->position[1] + math_random_signed_float_range(0.0f, 1.0f) * state->spread;
-        position[2] = object->position[2] + math_random_signed_float_range(0.0f, 1.0f) * state->spread;
-        radius = math_random_float_range(0.020000001f, 0.040000003f) * state->spread;
+        position[0] = moby->position[0] + math_random_signed_float_range(0.0f, 1.0f) * vars->spread;
+        spin_side = -spin_side;
+        position[1] = moby->position[1] + math_random_signed_float_range(0.0f, 1.0f) * vars->spread;
+        position[2] = moby->position[2] + math_random_signed_float_range(0.0f, 1.0f) * vars->spread;
+        radius = math_random_float_range(0.020000001f, 0.040000003f) * vars->spread;
         roll = math_random_signed_float_range(0.0f, 1.3962636f);
         turn = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.5707965f));
         vec_build_spherical_offset(velocity, radius, turn, roll);
         {
-            u8 *effect = part_spawn_spinning_spark_pal(position, 0.0f, 1.0f, sign, velocity, 0x7F20FF60, 0, 1.01f, state->spread * 315000.0f);
+            u8 *effect = part_spawn_spinning_spark_pal(position, 0.0f, 1.0f, spin_side, velocity, 0x7F20FF60, 0, 1.01f, vars->spread * 315000.0f);
             if (effect) {
-                u8 *extra = effect + 0x20;
+                u8 *puff = effect + 0x20;
                 *(u16 *)(effect + 0xA) = ((s32)(math_random_int_range(40, 70)) * 5 + 2) / 6;
                 effect[9] = FloatToInt(4.0f) + 64;
-                *(int *)((u8 *)extra + 0x4) = 3;
-                *(float *)((u8 *)extra + 0x1C) = IntToFloat(((s32)(math_random_int_range(1, 10)) * 5 + 2) / 6);
-                extra[0xA] = 64;
-                extra[0xB] = effect[0xA];
+                *(int *)((u8 *)puff + 0x4) = 3;
+                *(float *)((u8 *)puff + 0x1C) = IntToFloat(((s32)(math_random_int_range(1, 10)) * 5 + 2) / 6);
+                puff[0xA] = 64;
+                puff[0xB] = effect[0xA];
             }
         }
     }

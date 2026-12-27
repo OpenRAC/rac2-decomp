@@ -5,45 +5,41 @@
 
 #include "pvars/meteor_gun.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
-extern char *ref_L00_003DBF50_00(int);
-extern float ref_L00_003DBF50_01(void);
-extern float ref_L00_003DBF50_02(float, float);
 extern int g_projectile_buffers_ready SDATA(ref_L00_003DBF50_03);
 extern char *g_projectile_effect_buffer_a;
 extern char *g_projectile_effect_buffer_b;
 extern char *g_projectile_effect_buffer_c;
-extern char *ref_L00_003DBF50_07(char *);
-extern void ref_L00_003DBF50_08(void);
-extern float ref_L00_003DBF50_10(char *);
-extern void ref_L00_003DBF50_11(char *, char *, char *, float);
-extern void ref_L00_003DBF50_12(char *, char *);
+extern void part_clear_effect_buffers(void);
+extern int weapon_throw_along_camera_arc_pal(char *, char *);
 extern float g_projectile_speed_min SDATA(ref_L00_003DBF50_13);
 extern float g_projectile_speed_max SDATA(ref_L00_003DBF50_14);
-extern void ref_L00_003DBF50_15(void *, void *, float);
-extern int ref_L00_003DBF50_16(char *, float, float, float, int);
+extern int part_alloc_effect_slot(char *, float, float, float, int);
 
 /* Spawns moby class 0xB2E at pos for parent and sets its state up (the three shared buffers
  * on first use), hands dir to the target record at g_hero + 0xBF8 when there is one,
- * and passes dir with a random spread and a random speed through ref_L00_003DBF50_15. */
+ * and passes dir with a random spread and a random speed through vec_scale_to_length. */
 char *projectile_spawn_small_pal(Moby *parent, int arg, char *pos, char *dir)
 {
     float velocity[4];
-    Moby *object = ref_L00_003DBF50_00(0xb2e);
+    Moby *object = CreateMoby(0xb2e /* moby class 2862 */);
     CollidingTrailProjectileVars *state;
     float length;
 
     if (object) {
         object->state = 0;
         state = object->pvars;
-        ((Moby *)object)->update_dist = 255;
-        ((Moby *)object)->draw_dist = 255;
-        state->spin = ref_L00_003DBF50_01();
-        state->spin_speed = ref_L00_003DBF50_02(0.44680437f, PAL_SPEED(DEG(36)));
+        object->update_dist = 255;
+        object->draw_dist = 255;
+        state->spin = math_random_angle();
+        state->spin_speed = math_random_float_range(0.44680437f, PAL_SPEED(DEG(36)));
         state->save_record = parent->oclass;
         state->has_hit = 0;
         qcopy(object->position, pos);
-        object->scale = ref_L00_003DBF50_02(0.01f, 0.0125f);
+        object->scale = math_random_float_range(0.01f, 0.0125f);
         object->flags |= MOBY_OWN_MATRIX;
         object->glow_color = 0x7f4080ff;
         state->save_index = arg;
@@ -54,33 +50,33 @@ char *projectile_spawn_small_pal(Moby *parent, int arg, char *pos, char *dir)
                 char *p = parentState->buffer;
 
                 g_projectile_effect_buffer_a = p;
-                p = ref_L00_003DBF50_07(p + 0x100);
+                p = mem_round_up_16(p + 0x100);
                 g_projectile_effect_buffer_b = p;
-                p = ref_L00_003DBF50_07(p + 0x4b00);
+                p = mem_round_up_16(p + 0x4b00);
                 g_projectile_effect_buffer_c = p;
-                ref_L00_003DBF50_07(p + 0xa0);
-                ref_L00_003DBF50_08();
+                mem_round_up_16(p + 0xa0);
+                part_clear_effect_buffers();
                 g_projectile_buffers_ready = 1;
             }
         }
         if (g_hero.aim_target) {
-            length = ref_L00_003DBF50_10(dir);
+            length = FastVecLength(dir);
             if (length == 0.0f)
                 length = 1.0f;
-            ref_L00_003DBF50_11(g_hero.aim_target, pos, dir, length);
+            vec_compute_object_to_target(g_hero.aim_target, pos, dir, length);
             qcopy(state, dir);
         } else {
-            ref_L00_003DBF50_12(object, state);
+            weapon_throw_along_camera_arc_pal(object, state);
         }
         qcopy(velocity, dir);
-        velocity[0] += ref_L00_003DBF50_02(-0.15f, 0.15f);
-        velocity[1] += ref_L00_003DBF50_02(-0.15f, 0.15f);
-        length = ref_L00_003DBF50_02(g_projectile_speed_min * (0.020000001f),
+        velocity[0] += math_random_float_range(-0.15f, 0.15f);
+        velocity[1] += math_random_float_range(-0.15f, 0.15f);
+        length = math_random_float_range(g_projectile_speed_min * (0.020000001f),
                                      g_projectile_speed_max * (0.020000001f));
-        ref_L00_003DBF50_15(velocity, velocity, length * 0.5f);
+        vec_scale_to_length(velocity, velocity, length * 0.5f);
         *(int *)((char *)state + 0x6c) = 96;
         state->timer = 567;
-        state->effect_slot = ref_L00_003DBF50_16(object, 1.0f, 1.0f, 1.0f, 0);
+        state->effect_slot = part_alloc_effect_slot(object, 1.0f, 1.0f, 1.0f, 0);
     }
     return object;
 }

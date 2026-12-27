@@ -23,6 +23,8 @@
  * SOFTWARE.
  */
 #include "structs/moby.h"
+#include "game/particles.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyDrawVars {
@@ -30,9 +32,7 @@ typedef struct MobyDrawVars {
     /* 0x2C */ s32 unk_2C;
 } MobyDrawVars;
 
-extern void ref_L00_0040B330_00(void *, void *);
-extern void ref_L00_0040B330_01(void *, s32);
-extern void ref_L00_0040B330_02(void *, s32, f32, s32, s32, f32);
+extern void DrawTaperedBeam(void *, s32, f32, s32, s32, f32);
 extern s32 g_moby_glow_beam_color __attribute__((sda));
 extern s8 g_moby_glow_beam_paths[];
 
@@ -42,7 +42,7 @@ void moby_draw_glow_beam(Moby *moby) {
     MobyDrawVars *vars;
 
     vars = moby->pvars;
-    ref_L00_0040B330_00(moby, beam_origin);
-    ref_L00_0040B330_01(beam_origin, g_moby_glow_beam_color);
-    ref_L00_0040B330_02(beam_origin, (vars->unk_2C << 6) + (s32)g_moby_glow_beam_paths, 0.0f, g_moby_glow_beam_color, 4, 0.25f);
+    moby_get_offset_point(moby, beam_origin);
+    part_draw_glow_quad(beam_origin, g_moby_glow_beam_color);
+    DrawTaperedBeam(beam_origin, (vars->unk_2C << 6) + (s32)g_moby_glow_beam_paths, 0.0f, g_moby_glow_beam_color, 4, 0.25f);
 }

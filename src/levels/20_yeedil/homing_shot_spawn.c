@@ -16,7 +16,7 @@ extern int g_homing_shot_spark_count __attribute__((sda));
 
 
 /* Creates a homing shot (moby class 4855) at a position, aimed at a target, and returns it. */
-char *homing_l20_shot_spawn(char *template, char *position, char *direction, char *target_pos, int travel_frames,
+char *homing_shot_spawn_l20(char *template, char *position, char *direction, char *target_pos, int travel_frames,
                         float power) {
     Moby *shot;
     YeedilHomingShotVars *state;
@@ -44,7 +44,7 @@ char *homing_l20_shot_spawn(char *template, char *position, char *direction, cha
         FastVecSub(state->direction, target_pos, &predicted);
         value = FastVecLength(state);
         vec_scale_to_length(state->direction, state->direction, value);
-        part_l11_spawn_spark_ring(pos, g_homing_shot_spark_count);
+        part_spawn_spark_ring_l11(pos, g_homing_shot_spark_count);
         snd_play_from_class_bank(0, 0, shot, 0x12F7);
     }
     return shot;

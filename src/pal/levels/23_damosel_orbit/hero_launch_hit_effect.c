@@ -24,7 +24,7 @@ extern unsigned char *fast_shot_create_child_pal(char *, char *, char *, int, fl
    The clear of v.c is retail's `sq $zero,0($reg)`, a scheduling barrier (-frac2-zero-ti-barrier): the 1.0f
    is made before it, as retail does, and the table base is one local, so that the `lw 0x2290` and the
    `addiu 0x80` share its register. */
-void hero_launch_hit_effect_pal(Moby *moby, float radius, int unused1, int side) {
+void hero_launch_hit_effect_pal(Moby *moby, float strength, int unused1, int mirror) {
     DamoselEnemy2Vars *vars = moby->pvars;
     Vecs v;
     float one;
@@ -35,12 +35,12 @@ void hero_launch_hit_effect_pal(Moby *moby, float radius, int unused1, int side)
     v.c = 0;
     ((float *)&v.c)[1] = one;
     ((float *)&v.c)[3] = one;
-    if (side != 0)
+    if (mirror != 0)
         ((float *)&v.c)[1] = -((float *)&v.c)[1];
-    moby_transform_joint_point(vars->target_moby, side, (char *)&v.b);
+    moby_transform_joint_point(vars->target_moby, mirror, (char *)&v.b);
     transform_vector((char *)&v.c, (char *)&v.c, (char *)&v.b);
     FastVecSub((char *)&v.d, (char *)&v.a, (char *)&v.c);
     vec_scale_to_length((char *)&v.d, (char *)&v.d, g_mothership_hit_speed * PAL_SPEED(PER_SEC(1)));
-    fast_shot_create_child_pal(moby, (char *)&v.d, (char *)&v.c, 0, radius);
+    fast_shot_create_child_pal(moby, (char *)&v.d, (char *)&v.c, 0, strength);
     snd_play_from_class_bank(3, 0, moby, 0x7E5);
 }

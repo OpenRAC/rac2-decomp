@@ -21,7 +21,7 @@ extern u8 g_contact_hit_flag __attribute__((sda));
 extern void func_002BEB90(unsigned long, unsigned long);
 
 /* Handles the hero being touched by a hazard. It checks the hero can be hurt and, if asked, pushes the hero away and starts the hurt reaction. Returns 1 when the hit counts. */
-s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
+s32 hero_apply_hazard_contact_l01(s32 apply_impulse) {
     VecQuad push_vec;
     Impact *contact_entry;
     Moby *hero_moby;

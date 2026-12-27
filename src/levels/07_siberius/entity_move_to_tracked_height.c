@@ -16,7 +16,7 @@ typedef struct {
     f32 home[4];
     u8 pad230[0x260 - 0x230];
     u8 *target;
-} Vars;
+} EntityMoveTrackedVars;
 
 
 extern f32 g_group_entity_accel_step __attribute__((sda));
@@ -27,7 +27,7 @@ extern f32 g_tracked_height_offset __attribute__((sda));
 float entity_move_to_tracked_height(Moby *moby, float *goal_pos, float turn_rate)
 {
     f32 home_pos[4] __attribute__((aligned(16)));
-    Vars *vars = moby->pvars;
+    EntityMoveTrackedVars *vars = moby->pvars;
     f32 lo, hi, h, floor;
 
     if (vars->target != 0) {

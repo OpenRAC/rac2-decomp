@@ -25,7 +25,7 @@ extern float g_ripple_random_speed __attribute__((sda));
 void ripple_grid_update_pal(Moby *moby)
 {
     L06Grid *grid = moby->pvars;
-    L06GridVector random_dirs[20][10];
+    L06GridVector temporary[20][10];
 
     switch (moby->state) {
     case 0:
@@ -63,7 +63,7 @@ void ripple_grid_update_pal(Moby *moby)
                         vec_clear_128(&points[row][col]);
                         ((L06GridVector *)((char *)grid + (row * 0x140 + (col * 16 + base))))->f[1] = row * 0.05f * g_ripple_grid_size - g_ripple_grid_size * 0.5f;
                         ((L06GridVector *)((char *)grid + (row * 0x140 + (col * 16 + base))))->f[3] = 1.0f;
-                        vec_random_direction(&random_dirs[row][col], 0.0f, g_ripple_random_speed * (PAL_SPEED(PER_SEC(1))));
+                        vec_random_direction(&temporary[row][col], 0.0f, g_ripple_random_speed * (PAL_SPEED(PER_SEC(1))));
                     }
                     {
                         int k;
@@ -72,9 +72,9 @@ void ripple_grid_update_pal(Moby *moby)
                            offset, and reload_cse joins the two sums with the same operand order. */
                         int mirror = -(col * 16);
                         int offset = col * 16 - 160;
-                        L06GridVector (*column)[10] = (L06GridVector (*)[10])(col * 16 + (int)random_dirs);
-                        int first = (int)random_dirs - mirror;
-                        int before = offset + (int)random_dirs;
+                        L06GridVector (*column)[10] = (L06GridVector (*)[10])(col * 16 + (int)temporary);
+                        int first = (int)temporary - mirror;
+                        int before = offset + (int)temporary;
                         for (k = 1; k < 19; k++) {
                             FastVecAdd(&velocities[k][col], (L06GridVector *)(before + k * 160), (L06GridVector *)(first + k * 160));
                             FastVecAdd(&velocities[k][col], &velocities[k][col], column[k + 1]);

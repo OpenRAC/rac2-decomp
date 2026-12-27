@@ -29,45 +29,45 @@ int moby_move_along_path_pal(Moby *moby, int path, int *sound)
     Vec4 target, delta;
     float height;
     char **route = &g_paths_l06[path];
-    TaxiVars *vars = moby->pvars;
+    TaxiVars *st = moby->pvars;
     int done = 0;
     float limit, angle;
     int handle;
     VoicePoolRow *slot;
     float *yaw;
-    int point = vars->done;
+    int point = st->done;
     char *node = *route;
     height = 0;
     qcopy(&target, node + point * 16 + 0x10);
-    vars->base_z = target.f[2];
-    vars->bob_phase = 0;
-    vars->bob_speed = 0;
+    st->base_z = target.f[2];
+    st->bob_phase = 0;
+    st->bob_speed = 0;
     FastVecSub(&delta, &target, moby->position);
     if (FastVecLength(&delta) < g_path_wait_seconds * (0.020000001f) * 2.0f) {
-        ++vars->done;
-        done = vars->done == *(int *)*route;
+        ++st->done;
+        done = st->done == *(int *)*route;
     }
     limit = fast_vec_dist(moby->position, *route + *(int *)*route * 16);
-    math_step_value_toward_target(&height, &vars->speed, limit,
+    math_step_value_toward_target(&height, &st->speed, limit,
         g_path_speed_scale * PAL_ACCEL(PER_SEC_SQ(1)),
         g_path_speed_scale * PAL_ACCEL(PER_SEC_SQ(1)),
         g_path_wait_seconds * (0.020000001f));
-    vec_scale_to_length(&delta, &delta, vars->speed);
+    vec_scale_to_length(&delta, &delta, st->speed);
     FastVecAdd(moby->position, &delta, moby->position);
     angle = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
     if (angle > DEG_PER_SEC(900)) angle = DEG_PER_SEC(900);
     else if (angle < -DEG_PER_SEC(900)) angle = -DEG_PER_SEC(900);
     yaw = &moby->rot[2];
-    math_approach_target_with_direction_mode(&moby->rot[1], &vars->pitch_velocity, 0, angle,
+    math_approach_target_with_direction_mode(&moby->rot[1], &st->pitch_velocity, 0, angle,
         g_path_turn_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
         g_path_turn_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)), PAL_SPEED(PER_SEC(DEG(720))));
     angle = fast_arc_tan(target.f[0] - moby->position[0], target.f[1] - moby->position[1]);
-    math_approach_target_with_direction_mode(yaw, &vars->turn_speed, 0, angle,
+    math_approach_target_with_direction_mode(yaw, &st->turn_speed, 0, angle,
         g_path_pitch_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
         g_path_pitch_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
         g_path_yaw_rate * PAL_SPEED(DEG_PER_SEC(1)));
-    math_approach_target_with_direction_mode(moby->rot, &vars->roll_velocity, 0,
-        vars->turn_speed * vars->speed * g_path_speed_factor,
+    math_approach_target_with_direction_mode(moby->rot, &st->roll_velocity, 0,
+        st->turn_speed * st->speed * g_path_speed_factor,
         g_path_roll_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
         g_path_roll_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)), PAL_SPEED(PER_SEC(DEG(720))));
     if (!done) {

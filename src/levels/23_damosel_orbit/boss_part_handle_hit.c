@@ -10,7 +10,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "structs/camera.h"
-
+#include "game/gameplay.h"
 
 /* boss_part_handle_hit is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line label in front of the division makes the assembler pad it with retail's two nops
@@ -23,13 +23,11 @@
 
 extern Moby *g_mothership_boss_moby __attribute__((sda));
 
-extern s32 g_charged_l23_blast_timer __attribute__((sda));
-
+extern s32 g_charged_blast_timer_l23 __attribute__((sda));
 
 extern float g_mothership_max_health;
 
-extern CameraSystem g_camera_l23_state;
-
+extern CameraSystem g_camera_l23;
 
 extern s32 mothership_is_attack_state(void);
 
@@ -37,10 +35,7 @@ extern s32 mothership_is_held(void);
 
 extern void boss_start_fight_once(void);
 
-
 extern Moby *cam_moby_create(u8 *, s32, s32, s32, u8 *, u8 *, float *, float, float, s32);
-
-extern void moby_fade_out_update(void);
 
 /* Hit handler of the object: takes the damage of the object that hit it (unless the shield state
    or the hit filter rejects the hit), then spawns one particle per set bit of the mask word, at
@@ -60,7 +55,7 @@ void boss_part_handle_hit(Moby *moby) {
     if (hit != 0) {
         if (mothership_is_attack_state() == 0 || vars->info.hit_timer != 0 ||
             (g_mothership_boss_moby != 0 && mothership_is_held() != 0) ||
-            (((s32)hit->source) == (s32)g_hero.moby && g_charged_l23_blast_timer < 0)) {
+            (((s32)hit->source) == (s32)g_hero.moby && g_charged_blast_timer_l23 < 0)) {
             if (mothership_is_held() != 0)
                 boss_start_fight_once();
             hit = 0;
@@ -71,7 +66,7 @@ void boss_part_handle_hit(Moby *moby) {
         if (vars->info.health > 0.0f) {
             vars->reaction.fade.color[0] = 0xFF;
             gfx_start_color_fade(moby, &vars->reaction.fade.timer);
-            part_l23_spawn_hit_sparks(hit->source);
+            part_spawn_hit_sparks_l23(hit->source);
             if (*(s16 *)(*(u8 **)(&hit->source) + 0xAA) != 0x118F)
                 vars->info.hit_timer = 0x14;
             if (moby->parts_left != 0) {
@@ -85,7 +80,7 @@ void boss_part_handle_hit(Moby *moby) {
                     if ((mask >> i) & 1) {
                         float angle, speed;
                         Moby *piece;
-                        CameraSystem *base = &g_camera_l23_state;
+                        CameraSystem *base = &g_camera_l23;
                         float spread = 90.0f;
                         float per_tick = PER_SEC(1);
                         float to_rad = DEG(1);

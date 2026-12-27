@@ -20,15 +20,15 @@ extern void enemy_update_movement_pal(s32);
 extern void enemy_update_body_parts_pal(s32);
 
 /* Per-frame update of a small flying robot enemy: sets it up on the first frame, then runs its movement, attack and hit checks. (PAL version) */
-void robot_l18_update_pal(Moby *moby)
+void robot_update_l18_pal(Moby *moby)
 {
-    u8 mode = moby->state;
+    u8 state_byte = moby->state;
 
-    if (mode == 0) {
+    if (state_byte == 0) {
         func_3F7CD8(moby);
         return;
     }
-    if (mode == 1)
+    if (state_byte == 1)
         return;
     func_3F7EF8(moby);
     robot_update_behavior_pal(moby);
@@ -38,44 +38,44 @@ void robot_l18_update_pal(Moby *moby)
 
 /* Sets up the robot enemy: its speeds, turning and bounce values, a random spin direction and its starting behaviour. (PAL version) */
 void robot_init_pal(Moby *object) {
-    DamoselRobotVars *state = object->pvars;
-    float rate, spin;
+    DamoselRobotVars *vars = object->pvars;
+    float turn_degrees, spin;
 
-    ((u8 *)state)[0x70] = 9;
-    state->reaction.behavior = 4;
-    state->reaction.radius = 0.8f;
-    state->reaction.height = 0.9f;
-    state->reaction.bounce = 0.4f;
-    if (state->info.max_health == 0) {
-        state->info.max_health = 16;
-        state->info.health = 16;
+    ((u8 *)vars)[0x70] = 9;
+    vars->reaction.behavior = 4;
+    vars->reaction.radius = 0.8f;
+    vars->reaction.height = 0.9f;
+    vars->reaction.bounce = 0.4f;
+    if (vars->info.max_health == 0) {
+        vars->info.max_health = 16;
+        vars->info.health = 16;
     }
-    ((u8 *)state)[0x28] = 3;
-    state->move.arrive_distance = 0.25f;
-    state->move.radius = 0.8f;
-    state->move.gravity = 0.008f;
-    state->move.clearance = 0.5f;
-    state->move.max_step_up = 0.5f;
-    state->move.max_step_down = 2.0f;
-    state->move.max_slope = DEG(90);
+    ((u8 *)vars)[0x28] = 3;
+    vars->move.arrive_distance = 0.25f;
+    vars->move.radius = 0.8f;
+    vars->move.gravity = 0.008f;
+    vars->move.clearance = 0.5f;
+    vars->move.max_step_up = 0.5f;
+    vars->move.max_step_down = 2.0f;
+    vars->move.max_slope = DEG(90);
     moby_set_controller_speed_limits(object, PAL_ACCEL(0.0033333334f), 0.120000005f,
                   PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))));
-    state->move.body_turns[0] = &state->first_turn;
-    state->move.body_turns[1] = &state->second_turn;
-    rate = math_random_float_range(5.0f, 20.0f);
+    vars->move.body_turns[0] = &vars->first_turn;
+    vars->move.body_turns[1] = &vars->second_turn;
+    turn_degrees = math_random_float_range(5.0f, 20.0f);
     if (math_random_int_below(2) != 0)
-        spin = rate * -DEG(1);
+        spin = turn_degrees * -DEG(1);
     else
-        spin = rate * DEG(1);
-    state->turn_speed = spin;
-    state->move.area_path = state->area_path;
-    if (state->route_path != -1)
-        state->route_node_count = path_build_route_nodes(object,
-            state->route_path, state->route_nodes, 0x20);
-    state->patrols_backwards = math_random_int_below(2);
-    state->attack_range = math_random_float_range(5.0f, 7.0f);
+        spin = turn_degrees * DEG(1);
+    vars->turn_speed = spin;
+    vars->move.area_path = vars->area_path;
+    if (vars->route_path != -1)
+        vars->route_node_count = path_build_route_nodes(object,
+            vars->route_path, vars->route_nodes, 0x20);
+    vars->patrols_backwards = math_random_int_below(2);
+    vars->attack_range = math_random_float_range(5.0f, 7.0f);
     object->parts_left |= 1 << math_random_int_below(6);
-    switch (state->start_mode) {
+    switch (vars->start_mode) {
     case 1:
         protopet_reset_to_start_anim(object);
         break;
@@ -94,32 +94,32 @@ extern char g_robot_draw_callback[];
 void robot_handle_hits_pal(Moby *moby)
 {
     DamoselRobotVars *vars = moby->pvars;
-    Impact *hit = moby_get_hit(moby, 0x10000, 1);
-    int old_state;
-    float position[4] __attribute__((aligned(16)));
-    float temp[4] __attribute__((aligned(16)));
-    float zero[4] __attribute__((aligned(16)));
-    if (hit && hit->source) {
-        int class_id = *(short *)(*(char **)(&hit->source) + 0xAA);
-        if (class_id == MOBY_CLASS_PROTOPET) {
-            if (moby->in_view) hit->damage = 4.0f;
-            else hit->damage = 0;
-        } else if (class_id == MOBY_CLASS_EXTERMIBOT_LEGS || class_id == 0xF9E) hit->damage = 0;
+    Impact *hit_info = moby_get_hit(moby, 0x10000, 1);
+    int old_anim;
+    float world_pos[4] __attribute__((aligned(16)));
+    float offset_temp[4] __attribute__((aligned(16)));
+    float offset[4] __attribute__((aligned(16)));
+    if (hit_info && hit_info->source) {
+        int hit_class = *(short *)(*(char **)(&hit_info->source) + 0xAA);
+        if (hit_class == MOBY_CLASS_PROTOPET) {
+            if (moby->in_view) hit_info->damage = 4.0f;
+            else hit_info->damage = 0;
+        } else if (hit_class == MOBY_CLASS_EXTERMIBOT_LEGS || hit_class == 0xF9E) hit_info->damage = 0;
     }
-    old_state = moby->prev_state;
-    moby_apply_damage_to_object_pal(moby, (char *)vars + 0x60, 0);
+    old_anim = moby->prev_state;
+    moby_apply_damage_to_object_pal(moby, &vars->reaction, 0);
     if (moby->state == 9 &&
         (moby->prev_state == 9 || moby->prev_state == 4 || moby->prev_state == 3))
-        moby->prev_state = old_state;
+        moby->prev_state = old_anim;
     if (moby->position[2] < 90.0f) {
         SetDeathBits_pal(moby, 0, 3);
         DeleteMoby(moby);
         return;
     }
-    *(VecQuad *)zero = 0;
-    zero[2] = vars->move.clearance + vars->move.radius;
-    vec_copy(temp, zero);
-    FastVecAdd(position, moby->position, temp);
-    coll_sweep_from_object(moby, position, vars->move.radius + 0.2f, 10.0f, 1.0f, 0x4000000, 0, 1, 0);
+    *(VecQuad *)offset = 0;
+    offset[2] = vars->move.clearance + vars->move.radius;
+    vec_copy(offset_temp, offset);
+    FastVecAdd(world_pos, moby->position, offset_temp);
+    coll_sweep_from_object(moby, world_pos, vars->move.radius + 0.2f, 10.0f, 1.0f, 0x4000000, 0, 1, 0);
     if (moby->state >= 2) gfx_add_draw_callback_third(g_robot_draw_callback, moby);
 }

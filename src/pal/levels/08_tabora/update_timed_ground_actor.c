@@ -49,14 +49,13 @@ extern char *g_turret_target_moby_l00[] MACRO_ADDR;
 extern float g_ring_effect_angles[][2];
 extern void level_store_value_pair_pal(int, void (*)(void *));
 extern int spider_bot_draw_timer(void *);
-extern void ref_L00_003FFBA0_00(void);
+extern void lancer_call_setup_any_2(void);
 extern void linked_object_activate_data(void);
-extern s32 hero_l08_set_move_state_pal(int, int);
+extern s32 hero_set_move_state_l08_pal(int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void pad_read_clamped_stick_pal(void *), moby_steer_heading_to_aim(void *), vehicle_update_speed_and_move_pal(void *);
 extern void nearby_typed_objects_notify_pal(void *), snd_play_on_threshold_crossing(void);
 extern char *part_spawn_blast_effect_moby_pal(void *, void *, void *, float);
-extern void QueueRadialMobyImpacts(void *);
 extern void vehicle_update_gun_aiming_pal(void *);
 extern void gfx_register_final_draw_callback(void (*)(void *), void *);
 extern void part_draw_ring_effect_and_trail_pal(void *);
@@ -122,7 +121,7 @@ void update_timed_ground_actor_l08_pal(Moby *obj)
         action = g_hero.state.current;
         if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode_l00 == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
-            ref_L00_003FFBA0_00();
+            lancer_call_setup_any_2();
             STATE(((char *)obj)) = 7;
             linked_object_activate_data();
             *(int *)((u8 *)vars + 0x60) = 0;
@@ -143,7 +142,7 @@ void update_timed_ground_actor_l08_pal(Moby *obj)
                 break;
             qcopy(((Moby *)obj)->position, g_collision_hit_l00.point.i);
             ForceClaimNotice(6, 0, 1);
-            hero_l08_set_move_state_pal(HERO_STATE_VISIBOMB, 1);
+            hero_set_move_state_l08_pal(HERO_STATE_VISIBOMB, 1);
             cam_switch_to_camera_27(((Moby *)obj)->position, ((Moby *)obj)->rot, obj);
             STATE(((char *)obj)) = 2;
             anim_start_blended_pal(obj, 1, 0, 10);
@@ -154,7 +153,7 @@ void update_timed_ground_actor_l08_pal(Moby *obj)
         STATE(((char *)obj)) = 3;
         PlayMobySound(2, 0, obj);
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
-            ref_L00_003FFBA0_00();
+            lancer_call_setup_any_2();
             STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 0;
         }
@@ -174,7 +173,7 @@ void update_timed_ground_actor_l08_pal(Moby *obj)
             *(int *)((u8 *)vars + 0x60) = 8;
         }
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
-            ref_L00_003FFBA0_00();
+            lancer_call_setup_any_2();
             STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 0;
         }
@@ -226,7 +225,7 @@ void update_timed_ground_actor_l08_pal(Moby *obj)
             STATE(((char *)obj)) = 6;
             obj->flags |= 0x41;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
-                ref_L00_003FFBA0_00();
+                lancer_call_setup_any_2();
                 *(int *)((u8 *)vars + 0x60) = 0;
             } else
                 *(int *)((u8 *)vars + 0x60) = ((s32)g_global_object_initial_state * 5 + 2) / 6;
@@ -245,9 +244,9 @@ void update_timed_ground_actor_l08_pal(Moby *obj)
         break;
     case 8:
         if (g_hero.state.current == HERO_STATE_VISIBOMB)
-            hero_l08_set_move_state_pal(HERO_STATE_IDLE, 1);
-        if (*(short *)((char *)g_camera_l00.current + 0x86) == 27)
-            ref_L00_003FFBA0_00();
+            hero_set_move_state_l08_pal(HERO_STATE_IDLE, 1);
+        if (g_camera_l00.current->id == 27)
+            lancer_call_setup_any_2();
         effect_slot_free(update_handle);
         manipulator_free(*(int *)((u8 *)vars + 0x6C));
         manipulator_free(*(int *)((u8 *)vars + 0x70));

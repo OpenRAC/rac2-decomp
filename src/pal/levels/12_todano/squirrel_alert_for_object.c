@@ -15,9 +15,9 @@ extern LevelPath *g_paths_l12[];
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 
 /* Finds the mutant squirrel in the group whose zone contains the object, wakes it and sends it after the object. Returns the squirrel or 0. */
-u8 *squirrel_alert_for_object_pal(s32 group_id, u8 *moby)
+u8 *squirrel_alert_for_object_pal(s32 index, u8 *obj)
 {
-    u16 *list = g_moby_group_lists_l12[group_id];
+    u16 *list = g_moby_group_lists_l12[index];
     u16 *entry;
     Moby *found = 0;
 
@@ -26,28 +26,28 @@ u8 *squirrel_alert_for_object_pal(s32 group_id, u8 *moby)
     }
     entry = list;
     do {
-        Moby *squirrel = &g_moby_pool_start_l12[*entry & 0x7FFF];
+        Moby *rec = &g_moby_pool_start_l12[*entry & 0x7FFF];
 
-        if (squirrel->oclass == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
-            u8 *vars = squirrel->pvars;
+        if (rec->oclass == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
+            u8 *vars = rec->pvars;
             LevelPath *zone = g_paths_l12[*(s32 *)(vars + 0x138)];
 
-            if (point_in_path_xy(moby + 0x10, zone->points, zone->count) != 0) {
-                if (squirrel->state == 9) {
-                    squirrel->flags = (squirrel->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
-                    squirrel->collision = squirrel->pclass->collision;
-                    if (squirrel->next_seq != 5) {
-                        anim_start_blended_pal(squirrel, 5, 0, 8);
+            if (point_in_path_xy(obj + 0x10, zone->points, zone->count) != 0) {
+                if (rec->state == 9) {
+                    rec->flags = (rec->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
+                    rec->collision = rec->pclass->collision;
+                    if (rec->next_seq != 5) {
+                        anim_start_blended_pal(rec, 5, 0, 8);
                     }
-                    moby_set_state(squirrel, 10, -1);
-                } else if (squirrel != 0 && squirrel->state != MOBY_FREE && squirrel->state != MOBY_DELETED) {
-                    moby_set_state(squirrel, 11, 4);
-                    if (squirrel->next_seq != 7) {
-                        anim_start_blended_pal(squirrel, 7, 0, 0x11);
+                    moby_set_state(rec, 10, -1);
+                } else if (rec != 0 && rec->state != MOBY_FREE && rec->state != MOBY_DELETED) {
+                    moby_set_state(rec, 11, 4);
+                    if (rec->next_seq != 7) {
+                        anim_start_blended_pal(rec, 7, 0, 0x11);
                     }
                 }
-                *(u8 **)(vars + 0x374) = moby;
-                found = squirrel;
+                *(u8 **)(vars + 0x374) = obj;
+                found = rec;
                 break;
             }
         }

@@ -1,17 +1,18 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "vector_math.h"
 /* spawn_effect_burst_pal, the PAL copy of SpawnEffectBurst: the same C, where 15 becomes 12 (the 50 Hz scale of a
  * count), the spread is multiplied by 1.2 (6/5, per-frame speed at 50 Hz), and 0.3f is written in the product. */
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 
 extern float g_beam_particle_speed __attribute__((sda));
 
-extern int beam_get_glow_color(void);
 extern void *part_spawn_ground_effect(void *, float, float, s32, s32, s32, s32, void *, float, s32);
 
 /* Sprays a burst of small coloured spark particles from just in front of the object (PAL copy). */
-void spawn_effect_burst_pal(u8 *obj, int count)
+void spawn_effect_burst_pal(Moby *obj, int count)
 {
     Vec4 origin;
     Vec4 spark_vel;
@@ -19,8 +20,8 @@ void spawn_effect_burst_pal(u8 *obj, int count)
 
     origin.q = 0;
     origin.f[1] = -0.9f;
-    matrix_mul_vec3(&origin, &origin, obj + 0xC0);
-    FastVecAdd(&origin, &origin, obj + 0x10);
+    matrix_mul_vec3(&origin, &origin, obj->rot_rows[0]);
+    FastVecAdd(&origin, &origin, obj->position);
     for (i = 0; i < count; i++) {
         int spin;
         int colour;

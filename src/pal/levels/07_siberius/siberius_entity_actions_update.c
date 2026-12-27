@@ -24,7 +24,7 @@ extern int shooter_entity_base_update_pal(void *);
 extern void entity_spawn_death_effects_pal(void *);
 extern void entity_finish_update_pal(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int moby_l01_turn_toward_target_pal(void *, void *);
+extern int moby_turn_toward_target_l01_pal(void *, void *);
 extern int moby_move_to_target_temp_limits_pal(void *, void *, int, float, float, float);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int coll_sweep_from_object(void *, void *, int, float, float, int, float, int, int);
@@ -91,7 +91,7 @@ cleanup:
             *(float *)(vars + 0x308) = 0;
             FastVecAdd(vars + 0x300, vars + 0x300, vars + 0x2F0);
         }
-        result = moby_l01_turn_toward_target_pal(moby, vars + 0x300);
+        result = moby_turn_toward_target_l01_pal(moby, vars + 0x300);
         if (result == 128 || (*(int *)(vars + 0xD0) && moby->state_time > 33) || moby->state_time > 150) moby_set_state(moby, 1, -1);
         break;
     }

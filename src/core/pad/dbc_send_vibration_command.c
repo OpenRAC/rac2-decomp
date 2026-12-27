@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/gameplay.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -23,7 +24,6 @@
  * SOFTWARE.
  */
 
-extern s32 sceSifCallRpc(s8 *a0, s32 a1, s32 a2, s8 *a3, s32 t0, s32 *t1, s32 t2, s32 t3, s32 s9);
 extern s32 sif_rpc_is_handle_valid(s8 *a0, s32 a1);
 extern void debug_print_stub(s8 *a0);
 extern s8 g_vibration_rpc_client[];

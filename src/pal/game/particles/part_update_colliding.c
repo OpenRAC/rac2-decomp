@@ -46,7 +46,7 @@ void part_update_colliding_pal(Particle_BE400 *particle)
             vec_clear_128(&state->motion);
             particle->size += particle->size;
         } else {
-            particle->position = *(VecQuad *)&next;
+            particle->position = (&next)->q;
             if (g_spherical_world) {
                 float scale;
                 direction = &correction;

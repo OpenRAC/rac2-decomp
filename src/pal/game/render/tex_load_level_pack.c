@@ -11,12 +11,12 @@ extern int g_pal_stored_param[] __attribute__((sda));
 
 /* tex_load_level_pack_pal, the PAL copy of tex_load_level_pack: the same C, where tex_load_pack_to_vram
    becomes tex_load_pack_to_vram_pal and 0x001A7290 becomes 0x001A7310. */
-void tex_load_level_pack_pal(void *param)
+void tex_load_level_pack_pal(void *level)
 {
-    tex_load_pack_to_vram_pal(param);
-    tex_build_draw_packets(param);
+    tex_load_pack_to_vram_pal(level);
+    tex_build_draw_packets(level);
     load_copy_header_relocate_pointers(g_moby_classes_l03[0], g_level_pack_data);
-    g_pal_stored_param[0] = (int)param;
+    g_pal_stored_param[0] = (int)level;
 }
 
 

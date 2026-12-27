@@ -8,7 +8,7 @@
 #include "game/particles.h"
 #include "game/render.h"
 
-/* trail_l06_projectile_update (1,572 bytes, Notak). Own unit: -O2 -G8 -ffunction-sections
+/* trail_projectile_update_l06 (1,572 bytes, Notak). Own unit: -O2 -G8 -ffunction-sections
  * -frac2-mult-add-no-flatten -frac2-pre-call-test -frac2-cse-noskip-store
  * -frac2-sched-retstore -frac2-sched-stackaddr (config/cflags.txt; docs/build/compiler-notes.md).
  * In the timer loop `base` is a set-once local holding the table address (owner ruling on
@@ -21,6 +21,7 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "structs/point_light.h"
+#include "game/collision.h"
 
 extern short g_trail_active_timers[] __attribute__((sda));
 extern short g_trail_alpha_timers[] __attribute__((sda));
@@ -32,14 +33,12 @@ extern CollisionHit g_collision_hit_l06;
 extern PointLight g_point_lights_l06[];
 extern int g_child_slot_light_ids[] __attribute__((sda));
 extern int g_child_slot_used[];
-extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void part_emit_paired_spin(float *, int);
 extern void projectile_draw_trails(char *);
 
 /* Updates a flying projectile: it moves, leaves a twisting trail and bursts when it hits something. */
-void trail_l06_projectile_update(Moby *moby) {
+void trail_projectile_update_l06(Moby *moby) {
     float pos[4];
     NotakTrailProjectileVars *vars = moby->pvars;
     Moby *hit;
@@ -68,7 +67,7 @@ void trail_l06_projectile_update(Moby *moby) {
         *(unsigned short *)(collision + 0x1A) = (u16)moby->oclass;
         if (CollLine(moby->position, pos, 0, moby, collision) ||
             coll_test_point(moby->position, 0, moby, 0.3f) || fast_dec_word_timer(&vars->life)) {
-            hit = (char *)g_collision_hit_l06.moby;
+            hit = g_collision_hit_l06.moby;
             if (hit) {
                 if (hit == vars->owner) goto update_position;
                 if (hit->oclass != 0x4E /* moby class 78 */)
@@ -94,7 +93,7 @@ void trail_l06_projectile_update(Moby *moby) {
     c1: {
         light_id = g_child_slot_light_ids[vars->trail_slot];
         if (light_id >= 0) {
-            light_slot = (char *)&g_point_lights_l06[light_id];
+            light_slot = &g_point_lights_l06[light_id];
             light_slot->radius -= PER_SEC(10);
             if (!(light_slot->radius <= 0)) return;
             gfx_free_point_light(g_child_slot_light_ids[vars->trail_slot]);
@@ -153,6 +152,6 @@ def:
         part_spawn_ground_effect(moby->position, 2, spark_size * 0.07f, spark_size * 0.7f, 0x7F7F7F7F, 1, -spin_sign, &g_zero_vector_l06, 0, 0);
     }
     if (!snd_is_voice_playing_for_owner(moby, vars->sound_slot))
-        vars->sound_slot = snd_play_from_class_bank(7, 4, moby, *(short *)((vars->owner) + 0xAA));
+        vars->sound_slot = snd_play_from_class_bank(7, 4, moby, vars->owner->oclass);
     gfx_add_draw_callback_third(projectile_draw_trails, moby);
 }

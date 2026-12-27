@@ -5,16 +5,16 @@ typedef struct {
     u8 pad0[0x3A];
     s16 f3A;
     u8 pad1[4];
-} Rec;
+} LevelTfragOcclusionRecord;
 
 extern LevelChunks g_level_chunks_l00;
-extern Rec *g_tfrag_render_data[1] __attribute__((sda));
+extern LevelTfragOcclusionRecord *g_tfrag_render_data[1] __attribute__((sda));
 extern s32 g_tfrag_count[1] __attribute__((sda));
 
 /* Resets the tutorial-controlled value in every record to a default, or remaps it through the tutorial table. */
 void level_reset_tfrag_occlusion(void)
 {
-    Rec *rec;
+    LevelTfragOcclusionRecord *rec;
     s16 *field;
     s32 remaining;
     s32 count;
@@ -39,7 +39,7 @@ void level_reset_tfrag_occlusion(void)
         count = remaining;
         do {
             rec->f3A = state->occlusion_bits[rec->f3A];
-            rec = (Rec *)((u8 *)rec + 0x40);
+            rec = (LevelTfragOcclusionRecord *)((u8 *)rec + 0x40);
             count--;
         } while (count != 0);
     }

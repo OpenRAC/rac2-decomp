@@ -25,14 +25,13 @@
  * SOFTWARE.
  */
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/math.h"
 
-extern s32 ref_L07_00409300_00 __attribute__((sda));
-
-extern void ref_L07_00409300_01(s8 *, s32, s32);
-extern void ref_L07_00409300_02(s8 *, s8 *, s32, s32, f32);
+extern s32 g_current_game_mode __attribute__((sda));
 
 /* Updates a TV Screens moby: sets it up in state 0, then keeps its screen picture running in state 1. */
-void tv_l07_screens_update(Moby *moby) {
+void tv_screens_update_l07(Moby *moby) {
     s8 *vars;
     u8 state;
 
@@ -40,14 +39,14 @@ void tv_l07_screens_update(Moby *moby) {
     vars = moby->pvars;
     switch (state) {
     case 0:
-        ref_L07_00409300_01(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         return;
     case 1:
         if (vars != 0) {
-            if (ref_L07_00409300_00 == 2) {
-                ref_L07_00409300_02(moby, vars + 0xC, 0x80AABED2, 0x80466464, DEG_PER_SEC(190));
+            if (g_current_game_mode == 2) {
+                math_store_angle_update_result(moby, vars + 0xC, 0x80AABED2, 0x80466464, DEG_PER_SEC(190));
             } else {
-                ref_L07_00409300_02(moby, vars + 0xC, 0x8096AAAA, 0x80466464, PER_SEC(DEG(130)));
+                math_store_angle_update_result(moby, vars + 0xC, 0x8096AAAA, 0x80466464, PER_SEC(DEG(130)));
             }
         }
         break;

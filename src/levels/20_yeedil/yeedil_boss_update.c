@@ -96,7 +96,8 @@ void yeedil_boss_update(Moby *self) {
     int sound_index, anim_done, game_mode, anim_done_b, sound_index_end;
     int mode_now;
     Moby *hero_moby;
-    char *target, *hero_pos, *side_offset, *hero_pos_near;
+    Moby *target;
+    char *hero_pos, *side_offset, *hero_pos_near;
     Moby *iter;
     char *side_offset_copy, *sound_slot, *sound_slot_check, *sound_slot_end;
 
@@ -207,8 +208,8 @@ void yeedil_boss_update(Moby *self) {
                     anim_start_blended(self, 2, 0, 0x14);
                 }
             }
-            { char *prey = pvars->prey;
-            moby_chase_target_update(self, prey + 0x10, fast_arc_tan((*(f32 *)((char *)prey + 0x10)) - self->position[0], (*(f32 *)((char *)prey + 0x14)) - self->position[1])); }
+            { Moby *prey = pvars->prey;
+            moby_chase_target_update(self, (char *)prey->position, fast_arc_tan((prey->position[0]) - self->position[0], (prey->position[1]) - self->position[1])); }
             if (enemy_is_valid_target(self, pvars->prey) == 0) {
                 moby_set_state(self, 1, -1);
             } else {
@@ -222,8 +223,8 @@ void yeedil_boss_update(Moby *self) {
                 anim_start_blended(self, 0xB, 0, 0xF);
             }
             if (moby_get_anim_value(self) < 31.0f) {
-                { char *prey = pvars->prey;
-                moby_start_effect_from_entry(self, fast_arc_tan((*(f32 *)((char *)prey + 0x10)) - self->position[0], (*(f32 *)((char *)prey + 0x14)) - self->position[1])); }
+                { Moby *prey = pvars->prey;
+                moby_start_effect_from_entry(self, fast_arc_tan((prey->position[0]) - self->position[0], (prey->position[1]) - self->position[1])); }
                 if (enemy_is_valid_target(self, pvars->prey) == 0) {
                     moby_set_state(self, 1, -1);
                 }
@@ -232,8 +233,8 @@ void yeedil_boss_update(Moby *self) {
                 FastVecScale(vecs, g_yeedil_boss_vec, g_yeedil_boss_scale);
                 matrix_mul_vec3(vecs, vecs, self->rot_rows);
                 FastVecAdd(vecs, vecs, self->position);
-                pvars->prey = yeedil_boss_spawn_lobbed_object(target, (*(s16 *)((char *)target + 0xAA)), vecs);
-                pvars->target_class = (*(s16 *)((char *)target + 0xAA));
+                pvars->prey = yeedil_boss_spawn_lobbed_object(target, (target->oclass), vecs);
+                pvars->target_class = (target->oclass);
                 moby_run_type_update(target);
                 self->anim_speed = g_yeedil_boss_anim_value;
             } else if (math_is_value_within_step(self, 50.0f) != 0) {

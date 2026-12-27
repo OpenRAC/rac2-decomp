@@ -25,7 +25,7 @@ typedef struct {
     u8 f13;
     u8 pad14[8];
     u32 f1c[8];
-} Entry;
+} MenuAttachSlotEntry;
 
 
 /* Links two menu slots to their picture data so they can be drawn. */
@@ -38,14 +38,14 @@ void menu_attach_slot_packets_us2(char *menu)
     MobyAnimAdvance(slots_address);
     if (slots->seq != 0xFF) {
         MobyClass *table = slots->pclass;
-        Entry *entry = table->seqs[slots->seq];
+        MenuAttachSlotEntry *entry = table->seqs[slots->seq];
         u32 *target = (u32 *)((char *)&entry->f1c[entry->f10] + entry->f13 * 4);
         evaluate_moby_anim_pose(target, entry->f1c[slots->frame], (long long)menu, table->joint_count);
         slots->cur_frame_data = menu;
     }
     if (slots->next_seq != 0xFF) {
         MobyClass *table = slots->pclass;
-        Entry *entry = table->seqs[slots->next_seq];
+        MenuAttachSlotEntry *entry = table->seqs[slots->next_seq];
         u32 *target = (u32 *)((char *)&entry->f1c[entry->f10] + entry->f13 * 4);
         evaluate_moby_anim_pose(target, entry->f1c[slots->next_frame], (long long)(menu + 0x600), table->joint_count);
         slots->next_frame_data = menu + 0x600;

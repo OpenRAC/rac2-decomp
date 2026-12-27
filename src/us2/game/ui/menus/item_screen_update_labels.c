@@ -28,93 +28,93 @@ extern int g_grid_label_rect_bottom;
 extern int g_child_offset_x __attribute__((sda));
 extern int g_child_offset_y;
 
-void item_screen_update_labels_us2(UiItemScreen *self)
+void item_screen_update_labels_us2(UiItemScreen *menu)
 {
     int sel = 0;
     int yoff;
 
-    if (self->group == 3)
-        sel = self->column + self->row * 2;
-    self->counter_texts[1][0] = 0;
-    self->counter_texts[2][0] = 0;
+    if (menu->group == 3)
+        sel = menu->column + menu->row * 2;
+    menu->counter_texts[1][0] = 0;
+    menu->counter_texts[2][0] = 0;
     yoff = 16;
-    label_set_text(&self->status, GetLocalizedString(0x333E));
+    label_set_text(&menu->status, GetLocalizedString(0x333E));
     switch (sel) {
     case 0:
-        label_set_text(&self->name_label, GetLocalizedString(0x333E));
-        sprintf(self->counter_texts, g_str_string_format, GetLocalizedString(0x2C51));
-        label_set_alignment(self->counters, 0);
-        label_draw_us2(self->counters);
-        sprintf(self->counter_texts, g_str_count_format, save_count_filled_slots_us2());
-        widget_set_position(self->counters, widget_get_position(self->counters)[0] + (float)g_grid_label_x_shift,
-                      widget_get_position(self->counters)[1], 0.0f, 0.0f);
-        label_set_alignment(self->counters, 2);
-        label_draw_us2(self->counters);
-        sprintf(self->counter_texts[1], g_str_string_format, GetLocalizedString(0x2C52));
-        label_set_alignment(&self->counters[1], 0);
-        label_draw_us2(&self->counters[1]);
-        sprintf(self->counter_texts[1], g_str_count_format, save_get_baseline_count());
-        widget_set_position(&self->counters[1], widget_get_position(&self->counters[1])[0] + (float)g_grid_label_x_shift,
-                      widget_get_position(&self->counters[1])[1], 0.0f, 0.0f);
-        label_set_alignment(&self->counters[1], 2);
-        label_draw_us2(&self->counters[1]);
-        sprintf(self->counter_texts[2], g_str_string_format, GetLocalizedString(0x2C53));
-        label_set_alignment(&self->counters[2], 0);
-        label_draw_us2(&self->counters[2]);
-        sprintf(self->counter_texts[2], g_str_count_format, save_count_items_above_baseline());
-        widget_set_position(&self->counters[2], widget_get_position(&self->counters[2])[0] + (float)g_grid_label_x_shift,
-                      widget_get_position(&self->counters[2])[1], 0.0f, 0.0f);
-        label_set_alignment(&self->counters[2], 2);
-        label_draw_us2(&self->counters[2]);
+        label_set_text(&menu->name_label, GetLocalizedString(0x333E));
+        sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(0x2C51));
+        label_set_alignment(menu->counters, 0);
+        label_draw_us2(menu->counters);
+        sprintf(menu->counter_texts, g_str_count_format, save_count_filled_slots_us2());
+        widget_set_position(menu->counters, widget_get_position(menu->counters)[0] + (float)g_grid_label_x_shift,
+                      widget_get_position(menu->counters)[1], 0.0f, 0.0f);
+        label_set_alignment(menu->counters, 2);
+        label_draw_us2(menu->counters);
+        sprintf(menu->counter_texts[1], g_str_string_format, GetLocalizedString(0x2C52));
+        label_set_alignment(&menu->counters[1], 0);
+        label_draw_us2(&menu->counters[1]);
+        sprintf(menu->counter_texts[1], g_str_count_format, save_get_baseline_count());
+        widget_set_position(&menu->counters[1], widget_get_position(&menu->counters[1])[0] + (float)g_grid_label_x_shift,
+                      widget_get_position(&menu->counters[1])[1], 0.0f, 0.0f);
+        label_set_alignment(&menu->counters[1], 2);
+        label_draw_us2(&menu->counters[1]);
+        sprintf(menu->counter_texts[2], g_str_string_format, GetLocalizedString(0x2C53));
+        label_set_alignment(&menu->counters[2], 0);
+        label_draw_us2(&menu->counters[2]);
+        sprintf(menu->counter_texts[2], g_str_count_format, save_count_items_above_baseline());
+        widget_set_position(&menu->counters[2], widget_get_position(&menu->counters[2])[0] + (float)g_grid_label_x_shift,
+                      widget_get_position(&menu->counters[2])[1], 0.0f, 0.0f);
+        label_set_alignment(&menu->counters[2], 2);
+        label_draw_us2(&menu->counters[2]);
         break;
     case 1:
-        sprintf(self->counter_texts, g_str_string_format, GetLocalizedString(0x2C51));
-        label_set_alignment(self->counters, 0);
-        label_draw_us2(self->counters);
-        sprintf(self->counter_texts, g_str_count_format, g_orb_counter);
-        widget_set_position(self->counters, widget_get_position(self->counters)[0] + (float)g_grid_label_x_shift,
-                      widget_get_position(self->counters)[1] + (float)yoff, 0.0f, 0.0f);
-        label_set_alignment(self->counters, 2);
-        label_draw_us2(self->counters);
-        label_set_text(&self->status, GetLocalizedString(0x333C));
-        label_set_text(&self->name_label, GetLocalizedString(0x333C));
+        sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(0x2C51));
+        label_set_alignment(menu->counters, 0);
+        label_draw_us2(menu->counters);
+        sprintf(menu->counter_texts, g_str_count_format, g_orb_counter);
+        widget_set_position(menu->counters, widget_get_position(menu->counters)[0] + (float)g_grid_label_x_shift,
+                      widget_get_position(menu->counters)[1] + (float)yoff, 0.0f, 0.0f);
+        label_set_alignment(menu->counters, 2);
+        label_draw_us2(menu->counters);
+        label_set_text(&menu->status, GetLocalizedString(0x333C));
+        label_set_text(&menu->name_label, GetLocalizedString(0x333C));
         break;
     case 2:
-        sprintf(self->counter_texts, g_str_string_format, GetLocalizedString(0x2C51));
-        label_set_alignment(self->counters, 0);
-        label_draw_us2(self->counters);
-        sprintf(self->counter_texts, g_str_count_format, g_mode_setting_value);
-        widget_set_position(self->counters, widget_get_position(self->counters)[0] + (float)g_grid_label_x_shift,
-                      widget_get_position(self->counters)[1] + (float)yoff, 0.0f, 0.0f);
-        label_set_alignment(self->counters, 2);
-        label_draw_us2(self->counters);
-        label_set_text(&self->status, GetLocalizedString(0x333B));
-        label_set_text(&self->name_label, GetLocalizedString(0x333B));
+        sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(0x2C51));
+        label_set_alignment(menu->counters, 0);
+        label_draw_us2(menu->counters);
+        sprintf(menu->counter_texts, g_str_count_format, g_mode_setting_value);
+        widget_set_position(menu->counters, widget_get_position(menu->counters)[0] + (float)g_grid_label_x_shift,
+                      widget_get_position(menu->counters)[1] + (float)yoff, 0.0f, 0.0f);
+        label_set_alignment(menu->counters, 2);
+        label_draw_us2(menu->counters);
+        label_set_text(&menu->status, GetLocalizedString(0x333B));
+        label_set_text(&menu->name_label, GetLocalizedString(0x333B));
         break;
     case 3:
-        sprintf(self->counter_texts, g_str_string_format, GetLocalizedString(0x2C51));
-        label_set_alignment(self->counters, 0);
-        label_draw_us2(self->counters);
-        sprintf(self->counter_texts, g_str_count_format, g_bolt_count);
-        widget_set_position(self->counters, widget_get_position(self->counters)[0] + (float)g_grid_label_x_shift,
-                      widget_get_position(self->counters)[1] + (float)yoff, 0.0f, 0.0f);
-        label_set_alignment(self->counters, 2);
-        label_draw_us2(self->counters);
-        sprintf(self->counter_texts, g_str_grid_label_format, GetLocalizedString(0x2C51), g_bolt_count);
-        label_set_text(&self->status, GetLocalizedString(0x333A));
-        label_set_text(&self->name_label, GetLocalizedString(0x333A));
+        sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(0x2C51));
+        label_set_alignment(menu->counters, 0);
+        label_draw_us2(menu->counters);
+        sprintf(menu->counter_texts, g_str_count_format, g_bolt_count);
+        widget_set_position(menu->counters, widget_get_position(menu->counters)[0] + (float)g_grid_label_x_shift,
+                      widget_get_position(menu->counters)[1] + (float)yoff, 0.0f, 0.0f);
+        label_set_alignment(menu->counters, 2);
+        label_draw_us2(menu->counters);
+        sprintf(menu->counter_texts, g_str_grid_label_format, GetLocalizedString(0x2C51), g_bolt_count);
+        label_set_text(&menu->status, GetLocalizedString(0x333A));
+        label_set_text(&menu->name_label, GetLocalizedString(0x333A));
         break;
     }
-    label_draw_us2(&self->status);
-    if (self->selected == sel) {
-        widget_set_visible(&self->name_label, 1);
-        widget_set_position(&self->name_label, (float)g_child_offset_x + self->position[0],
-                      (float)g_child_offset_y + self->position[1], 0.0f, 0.0f);
-        label_draw_us2(&self->name_label);
+    label_draw_us2(&menu->status);
+    if (menu->selected == sel) {
+        widget_set_visible(&menu->name_label, 1);
+        widget_set_position(&menu->name_label, (float)g_child_offset_x + menu->position[0],
+                      (float)g_child_offset_y + menu->position[1], 0.0f, 0.0f);
+        label_draw_us2(&menu->name_label);
     }
     if (sel == 0) {
-        int x = self->position[0];
-        int y = self->position[1];
+        int x = menu->position[0];
+        int y = menu->position[1];
         AppendScreenRectPacket(x + g_grid_label_rect_left, y + g_grid_label_rect_top, x + g_grid_label_rect_right, y + g_grid_label_rect_bottom,
                       0x55F0C070, 0);
     }

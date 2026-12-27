@@ -41,7 +41,7 @@ void chainblade_draw_joint_flare(char *self, int joint) {
     if (g_single_flare_facing_threshold < facingDot) {
         color = g_single_flare_color;
         facingDot = facingDot * facingDot;
-        gfx_l00_draw_billboard_quad(origin, (color & 0xFFFFFF) | ((int)(facingDot * (float)(int)(color >> 24)) << 24),
+        gfx_draw_billboard_quad_l00(origin, (color & 0xFFFFFF) | ((int)(facingDot * (float)(int)(color >> 24)) << 24),
                           g_single_flare_size_b, g_single_flare_size_a);
     }
 }

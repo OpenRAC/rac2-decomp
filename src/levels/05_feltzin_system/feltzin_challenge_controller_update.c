@@ -138,7 +138,7 @@ void feltzin_challenge_controller_update(Moby *object)
             g_feltzin_frame_counter = 0;
         }
         if (g_feltzin_frame_counter++ < 5 || g_current_game_mode_l05[0] == GAME_MODE_CUTSCENE) break;
-        hero_l00_set_move_state(HERO_STATE_RIDE,0);
+        hero_set_move_state_l00(HERO_STATE_RIDE,0);
         if (g_feltzin_needs_reset) {
             hero_set_state_value_c(1);
             g_feltzin_menu_mode = LockedEntryMenuInput();

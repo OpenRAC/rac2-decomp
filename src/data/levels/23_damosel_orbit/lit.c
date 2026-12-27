@@ -5,7 +5,7 @@ s32 g_shell_model_pointer DATA_SECTION(D_L23_001AC790) = {
 #include "data_inc/D_L23_001AC790.inc"
 };
 
-f32 g_hero_l23_speed_scale_table[16] DATA_SECTION(D_L23_001ACE68) = {
+f32 g_hero_speed_scale_table_l23[16] DATA_SECTION(D_L23_001ACE68) = {
 #include "data_inc/D_L23_001ACE68.inc"
 };
 
@@ -13,31 +13,31 @@ f32 g_tether_aim_limit DATA_SECTION(D_L23_001AEFC8) = {
 #include "data_inc/D_L23_001AEFC8.inc"
 };
 
-f32 g_tether_l23_angle_limit DATA_SECTION(D_L23_001AEFCC) = {
+f32 g_tether_angle_limit_l23 DATA_SECTION(D_L23_001AEFCC) = {
 #include "data_inc/D_L23_001AEFCC.inc"
 };
 
-f32 g_tether_l23_wave_phase_step DATA_SECTION(D_L23_001AEFD0) = {
+f32 g_tether_wave_phase_step_l23 DATA_SECTION(D_L23_001AEFD0) = {
 #include "data_inc/D_L23_001AEFD0.inc"
 };
 
-f32 g_tether_l23_wave_amp_start DATA_SECTION(D_L23_001AEFD4) = {
+f32 g_tether_wave_amp_start_l23 DATA_SECTION(D_L23_001AEFD4) = {
 #include "data_inc/D_L23_001AEFD4.inc"
 };
 
-f32 g_tether_l23_wave_amp_end DATA_SECTION(D_L23_001AEFD8) = {
+f32 g_tether_wave_amp_end_l23 DATA_SECTION(D_L23_001AEFD8) = {
 #include "data_inc/D_L23_001AEFD8.inc"
 };
 
-f32 g_tether_l23_wave_phase_speed DATA_SECTION(D_L23_001AEFE0) = {
+f32 g_tether_wave_phase_speed_l23 DATA_SECTION(D_L23_001AEFE0) = {
 #include "data_inc/D_L23_001AEFE0.inc"
 };
 
-f32 g_tether_l23_spiral_speed DATA_SECTION(D_L23_001AEFE8) = {
+f32 g_tether_spiral_speed_l23 DATA_SECTION(D_L23_001AEFE8) = {
 #include "data_inc/D_L23_001AEFE8.inc"
 };
 
-f32 g_tether_l23_spiral_step DATA_SECTION(D_L23_001AEFEC) = {
+f32 g_tether_spiral_step_l23 DATA_SECTION(D_L23_001AEFEC) = {
 #include "data_inc/D_L23_001AEFEC.inc"
 };
 
@@ -45,7 +45,7 @@ f32 g_tether_second_wave_amp DATA_SECTION(D_L23_001AEFF0) = {
 #include "data_inc/D_L23_001AEFF0.inc"
 };
 
-f32 g_tether_l23_radial_scale DATA_SECTION(D_L23_001AEFF4) = {
+f32 g_tether_radial_scale_l23 DATA_SECTION(D_L23_001AEFF4) = {
 #include "data_inc/D_L23_001AEFF4.inc"
 };
 
@@ -57,17 +57,17 @@ f32 g_tether_second_wave_step DATA_SECTION(D_L23_001AF000) = {
 #include "data_inc/D_L23_001AF000.inc"
 };
 
-f32 g_tether_l23_noise_min DATA_SECTION(D_L23_001AF014) = 0;
+f32 g_tether_noise_min_l23 DATA_SECTION(D_L23_001AF014) = 0;
 
-f32 g_tether_l23_noise_max DATA_SECTION(D_L23_001AF018) = {
+f32 g_tether_noise_max_l23 DATA_SECTION(D_L23_001AF018) = {
 #include "data_inc/D_L23_001AF018.inc"
 };
 
-f32 g_tether_l23_vec_scale DATA_SECTION(D_L23_001AF058) = {
+f32 g_tether_vec_scale_l23 DATA_SECTION(D_L23_001AF058) = {
 #include "data_inc/D_L23_001AF058.inc"
 };
 
-f32 g_tether_l23_score_weight DATA_SECTION(D_L23_001AF05C) = {
+f32 g_tether_score_weight_l23 DATA_SECTION(D_L23_001AF05C) = {
 #include "data_inc/D_L23_001AF05C.inc"
 };
 
@@ -157,7 +157,7 @@ f32 g_beam_level_noise_max DATA_SECTION(D_L23_001AFA44) = {
 #include "data_inc/D_L23_001AFA44.inc"
 };
 
-s32 g_beam_l23_color DATA_SECTION(D_L23_001AFA48) = {
+s32 g_beam_color_l23 DATA_SECTION(D_L23_001AFA48) = {
 #include "data_inc/D_L23_001AFA48.inc"
 };
 
@@ -245,7 +245,7 @@ f32 g_aim_target_max_angle_degrees DATA_SECTION(D_L23_001B0090) = {
 #include "data_inc/D_L23_001B0090.inc"
 };
 
-char g_str_l23_item_give_trigger_debug[56] DATA_SECTION(D_L23_001B1390) = {
+char g_str_item_give_trigger_debug_l23[56] DATA_SECTION(D_L23_001B1390) = {
 #include "data_inc/D_L23_001B1390.inc"
 };
 
@@ -693,7 +693,7 @@ f32 g_boss_blast_level_tolerance DATA_SECTION(D_L23_001B1690) = {
 #include "data_inc/D_L23_001B1690.inc"
 };
 
-s32 g_charged_l23_blast_timer DATA_SECTION(D_L23_001B1694) = 0;
+s32 g_charged_blast_timer_l23 DATA_SECTION(D_L23_001B1694) = 0;
 
 s32 g_charged_blast_timer_max DATA_SECTION(D_L23_001B1698) = {
 #include "data_inc/D_L23_001B1698.inc"
@@ -945,7 +945,7 @@ f32 g_energy_effect_length_scale DATA_SECTION(D_L23_001B190C) = {
 #include "data_inc/D_L23_001B190C.inc"
 };
 
-f32 g_shot_l23_speed_scale DATA_SECTION(D_L23_001B1910) = {
+f32 g_shot_speed_scale_l23 DATA_SECTION(D_L23_001B1910) = {
 #include "data_inc/D_L23_001B1910.inc"
 };
 
@@ -969,7 +969,7 @@ f32 g_shot_min_aim_dot DATA_SECTION(D_L23_001B1928) = {
 #include "data_inc/D_L23_001B1928.inc"
 };
 
-f32 g_homing_l23_shot_quat_scale DATA_SECTION(D_L23_001B192C) = {
+f32 g_homing_shot_quat_scale_l23 DATA_SECTION(D_L23_001B192C) = {
 #include "data_inc/D_L23_001B192C.inc"
 };
 
@@ -1077,15 +1077,15 @@ f32 g_flying_shot_spin_degrees DATA_SECTION(D_L23_001B1A40) = {
 #include "data_inc/D_L23_001B1A40.inc"
 };
 
-f32 g_beam_l23_side_length_a DATA_SECTION(D_L23_001B1A4C) = {
+f32 g_beam_side_length_a_l23 DATA_SECTION(D_L23_001B1A4C) = {
 #include "data_inc/D_L23_001B1A4C.inc"
 };
 
-f32 g_beam_l23_side_length_b DATA_SECTION(D_L23_001B1A50) = {
+f32 g_beam_side_length_b_l23 DATA_SECTION(D_L23_001B1A50) = {
 #include "data_inc/D_L23_001B1A50.inc"
 };
 
-f32 g_beam_l23_side_length_c DATA_SECTION(D_L23_001B1A54) = {
+f32 g_beam_side_length_c_l23 DATA_SECTION(D_L23_001B1A54) = {
 #include "data_inc/D_L23_001B1A54.inc"
 };
 
@@ -1093,7 +1093,7 @@ s32 g_beam_glow_texture DATA_SECTION(D_L23_001B1A58) = {
 #include "data_inc/D_L23_001B1A58.inc"
 };
 
-u32 g_beam_l23_glow_color DATA_SECTION(D_L23_001B1A5C) = {
+u32 g_beam_glow_color_l23 DATA_SECTION(D_L23_001B1A5C) = {
 #include "data_inc/D_L23_001B1A5C.inc"
 };
 
@@ -1109,7 +1109,7 @@ s32 g_beam_rgba_c_alpha DATA_SECTION(D_L23_001B1A68) = {
 #include "data_inc/D_L23_001B1A68.inc"
 };
 
-f32 g_beam_l23_spin_degrees DATA_SECTION(D_L23_001B1A6C) = {
+f32 g_beam_spin_degrees_l23 DATA_SECTION(D_L23_001B1A6C) = {
 #include "data_inc/D_L23_001B1A6C.inc"
 };
 
@@ -1181,11 +1181,11 @@ s32 g_beam_rgba_h_blue DATA_SECTION(D_L23_001B1AC8) = {
 #include "data_inc/D_L23_001B1AC8.inc"
 };
 
-f32 g_beam_l23_base_length_a DATA_SECTION(D_L23_001B1AD0) = {
+f32 g_beam_base_length_a_l23 DATA_SECTION(D_L23_001B1AD0) = {
 #include "data_inc/D_L23_001B1AD0.inc"
 };
 
-f32 g_beam_l23_base_length_b DATA_SECTION(D_L23_001B1AD4) = 0;
+f32 g_beam_base_length_b_l23 DATA_SECTION(D_L23_001B1AD4) = 0;
 
 f32 g_flying_shot_child_scale DATA_SECTION(D_L23_001B1AD8) = {
 #include "data_inc/D_L23_001B1AD8.inc"
@@ -1335,7 +1335,7 @@ s32 g_beam_color_g DATA_SECTION(D_L23_001B1B78) = {
 #include "data_inc/D_L23_001B1B78.inc"
 };
 
-s32 g_beam_l23_color_b DATA_SECTION(D_L23_001B1B7C) = {
+s32 g_beam_color_b_l23 DATA_SECTION(D_L23_001B1B7C) = {
 #include "data_inc/D_L23_001B1B7C.inc"
 };
 
@@ -1433,7 +1433,7 @@ f32 g_star_offset_h DATA_SECTION(D_L23_001B1BFC) = {
 #include "data_inc/D_L23_001B1BFC.inc"
 };
 
-f32 g_trail_l23_uv_scroll DATA_SECTION(D_L23_001B1C00) = 0;
+f32 g_trail_uv_scroll_l23 DATA_SECTION(D_L23_001B1C00) = 0;
 
 f32 g_trail_uv_scroll_speed DATA_SECTION(D_L23_001B1C04) = {
 #include "data_inc/D_L23_001B1C04.inc"
@@ -1545,11 +1545,11 @@ s32 g_quad_effect_texture DATA_SECTION(D_L23_001B1C7C) = {
 #include "data_inc/D_L23_001B1C7C.inc"
 };
 
-s32 g_quad_l23_color DATA_SECTION(D_L23_001B1C80) = {
+s32 g_quad_color_l23 DATA_SECTION(D_L23_001B1C80) = {
 #include "data_inc/D_L23_001B1C80.inc"
 };
 
-f32 g_quad_l23_depth DATA_SECTION(D_L23_001B1C84) = {
+f32 g_quad_depth_l23 DATA_SECTION(D_L23_001B1C84) = {
 #include "data_inc/D_L23_001B1C84.inc"
 };
 

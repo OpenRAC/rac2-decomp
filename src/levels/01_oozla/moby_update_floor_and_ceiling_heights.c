@@ -2,9 +2,8 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/collision.h"
 #include "pvars/mutant_firefly.h"
-
-extern f32 coll_get_ground_height_with_limit(void *, f32, f32, f32, f32);
 
 /* The mount's floor under the entry, raised to its minimum, and the ceiling over the hero. */
 /* Works out the floor height under the moby and the ceiling height used to keep it above the player. */

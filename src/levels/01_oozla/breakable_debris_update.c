@@ -10,12 +10,12 @@
 #include "game/animation.h"
 #include "vector_math.h"
 
-extern CheckpointState g_level_l01_checkpoint;
+extern CheckpointState g_level_checkpoint_l01;
 
 /* Debris burst of an Oozla moby: kept in its own -G8 -g unit. */
 
 extern void *breakable_spawn_copy(void *, void *);
-extern char *debris_l01_spawn_piece(char *, int, void *, void *, int, int, void *, void *, void *, float);
+extern char *debris_spawn_piece_l01(char *, int, void *, void *, int, int, void *, void *, void *, float);
 
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
@@ -23,7 +23,7 @@ extern u8 g_moby_nibble_table[];
 extern Vec4 g_zero_vector_l01 MACRO_ADDR;
 
 /* Updates the breakable Oozla object. When it is hit it bursts into spinning debris pieces, plays a sound, removes itself and records that it was destroyed. */
-void breakable_l01_debris_update(Moby *moby)
+void breakable_debris_update_l01(Moby *moby)
 {
     float delta[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
@@ -38,7 +38,7 @@ void breakable_l01_debris_update(Moby *moby)
     if(moby->state==0) {
         moby->scale*=math_random_float_range(0.8f,1.1f);
         if(moby->mission!=MISSION_NONE) {
-            if(g_level_l01_checkpoint.mobys.gone[moby->uid]) goto remove_initial;
+            if(g_level_checkpoint_l01.mobys.gone[moby->uid]) goto remove_initial;
             save_byte=g_moby_nibble_table[(moby->uid>>1)+(g_current_map_index<<10)];
             if(moby->uid&1) {
                 if((save_byte>>4)&7) goto remove_initial;
@@ -46,7 +46,7 @@ void breakable_l01_debris_update(Moby *moby)
             }
             if(!(save_byte&7)) goto initial_path;
 remove_initial:
-            moby_l00_spawn_child(moby,0xA29,0);
+            moby_spawn_child_l00(moby,0xA29,0);
             DeleteMoby(moby);
             return;
         }
@@ -76,7 +76,7 @@ initial_path:
             moby_transform_joint_to_world(moby,i,delta);
             position[2]=math_random_angle();
             for(j=2;j>=0;j--) {
-                debris_piece=debris_l01_spawn_piece(moby,0xA28 /* moby class 2600 */,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,rotation,0.0f);
+                debris_piece=debris_spawn_piece_l01(moby,0xA28 /* moby class 2600 */,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,rotation,0.0f);
                 *(float *)(debris_piece+0x2C)*=scale;
                 position[2]=FastAddRotations(position[2],DEG(120));
             }
@@ -87,11 +87,11 @@ initial_path:
         moby_transform_joint_to_world(moby,4,delta);
         qcopy(position,moby->rot);
         for(j=2;j>=0;j--) {
-            debris_piece=debris_l01_spawn_piece(moby,0xA27 /* moby class 2599 */,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,dimensions,0.0f);
+            debris_piece=debris_spawn_piece_l01(moby,0xA27 /* moby class 2599 */,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,dimensions,0.0f);
             *(float *)(debris_piece+0x2C)*=size_ratio;
             position[2]=FastAddRotations(position[2],DEG(120));
         }
-        moby_l00_spawn_child(moby,0xA29,0);
+        moby_spawn_child_l00(moby,0xA29,0);
         SetDeathBits(moby,0,3);
         if(moby->uid&1) {
             save_index=(moby->uid>>1)+(g_current_map_index<<10);

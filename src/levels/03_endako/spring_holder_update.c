@@ -36,7 +36,7 @@ void spring_holder_update(Moby *moby)
     f32 height, distance, length;
 
     if (vars->contact) {
-        *(s32 *)((vars->contact) + 0x98) = 0;
+        vars->contact->collision = 0;
     }
     FastDecTimer(&vars->timer);
     switch (moby->state) {
@@ -67,7 +67,7 @@ void spring_holder_update(Moby *moby)
         if (moby->state == 2) {
             if (g_pad_state.pressed & (PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) {
                 if (vars->contact) {
-                    switch (*(s16 *)((vars->contact) + 0xAA)) {
+                    switch (vars->contact->oclass) {
                     case 0xB85 /* moby class 2949 */:
                     case 0xCFC /* moby class 3324 */:
                         moby_start_fall_state(vars->contact, (char *)vars + 0xE0);
@@ -76,8 +76,8 @@ void spring_holder_update(Moby *moby)
                         laser_bot_set_state_copy_vector(vars->contact, (char *)vars + 0xE0);
                         break;
                     }
-                    *(s32 *)((vars->contact) + 0x98) =
-                        *(s32 *)(*(char **)((vars->contact) + 0x24) + 0x10);
+                    vars->contact->collision =
+                        *(s32 *)(*(char **)(((void *)vars->contact) + 0x24) + 0x10);
                     vars->timer = 30;
                     vars->contact = 0;
                     vars->velocity = 0;
@@ -111,7 +111,7 @@ void spring_holder_update(Moby *moby)
         held_platform_move_by_input(moby);
         moby_transform_joint_to_world(moby, 2, buf);
         if (coll_test_point(buf, 0, moby, 1.0f) || vars->length < g_spring_holder_min_height) {
-            contact = (char *)g_collision_hit_l03.moby;
+            contact = g_collision_hit_l03.moby;
             landed = 1;
             if (contact) {
                 switch (contact->oclass) {
@@ -163,10 +163,10 @@ void spring_holder_update(Moby *moby)
     }
     case 4: {
         f32 height, y;
-        char *held = vars->contact;
+        Moby *held = vars->contact;
 
-        qcopy(buf, held + 0x10);
-        switch (*(s16 *)(held + 0xAA)) {
+        qcopy(buf, held->position);
+        switch (held->oclass) {
         case 0xB85 /* moby class 2949 */:
             *(f32 *)(buf + 8) += 2.2f;
             break;
@@ -198,7 +198,7 @@ void spring_holder_update(Moby *moby)
             moby_set_state(moby, 2, -1);
             vars->velocity = 0;
             vars->stretch_speed = 0;
-            switch (*(s16 *)((vars->contact) + 0xAA)) {
+            switch (vars->contact->oclass) {
             case 0xB85 /* moby class 2949 */:
             case 0xCFC /* moby class 3324 */:
                 PlayMobySound(2, 0, moby);
@@ -214,7 +214,7 @@ void spring_holder_update(Moby *moby)
     }
     }
     if (vars->contact) {
-        *(s32 *)((vars->contact) + 0x98) = *(s32 *)(*(char **)((vars->contact) + 0x24) + 0x10);
+        vars->contact->collision = *(s32 *)(*(char **)(((void *)vars->contact) + 0x24) + 0x10);
     }
     {
         s32 j;

@@ -17,7 +17,7 @@ extern float g_spark_local_offset_x __attribute__((sda));
 extern float g_spark_local_offset_y, g_spark_local_point_z;
 
 /* Updates a spark effect object: once its effect ends it breaks into pieces and sparks, then removes itself. */
-void spark_l06_effect_update_pal(Moby *moby) {
+void spark_effect_update_l06_pal(Moby *moby) {
     float pos[4], vel[4];
     SparkEffectVars *vars = moby->pvars;
     int i;

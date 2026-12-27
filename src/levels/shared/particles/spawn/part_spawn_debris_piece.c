@@ -2,26 +2,26 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
 #include "pvars/damosel_lava_gun.h"
 
 typedef struct __attribute__((packed)) {
     int values[2];
-} Pair;
+} PartDebrisPiecePair;
 
 /* The moby's own data, as far as this function reads it. */
 
 /* KEPT: an array, because retail builds its address in a register of its own. */
-extern Pair g_debris_choice_pair[];
+extern PartDebrisPiecePair g_debris_choice_pair[];
 extern int g_debris_piece_counter __attribute__((sda));
 /* Spawns a PARTICLE_SWIRLING; blend is its Particle.blend. */
-extern void *CreateType6DObject(void *position, void *velocity, int blend, float size);
 
 /* Creates a small piece that flies from a position in a direction. The pieces are drawn in two ways in turn. */
 void part_spawn_debris_piece(Moby *moby, void *position, VecQuad *direction)
 {
     struct {
         VecQuad velocity;
-        Pair choices;
+        PartDebrisPiecePair choices;
     } temp;
     DamoselLavaGunVars *vars = moby->pvars;
     float size;

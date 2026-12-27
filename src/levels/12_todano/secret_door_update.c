@@ -8,15 +8,11 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
-
+#include "vector_math.h"
 
 extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 
 extern CameraSystem g_camera_l12;
-extern float vec_distance_xy(void *, void *);
-extern void FastVecScale(void *, void *, float);
 
 /* Slides the door open while the hero or buddy is near its switch, and closes it again a moment after they leave. */
 void secret_door_update(Moby *self)

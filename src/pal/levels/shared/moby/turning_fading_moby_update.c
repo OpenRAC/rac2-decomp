@@ -7,8 +7,8 @@
 #include "game/ui.h"
 
 
-extern void projectile_l00_bouncing_update_pal(char *object);
-extern void projectile_l00_falling_update_pal(char *object);
+extern void projectile_bouncing_update_l00_pal(char *object);
+extern void projectile_falling_update_l00_pal(char *object);
 extern void moby_fade_colour_by_countdown_pal(char *object);
 extern void weapon_update_hit_sweep_pal(char *object);
 
@@ -23,9 +23,9 @@ void turning_fading_moby_update_pal(char *object)
     switch (mode) {
     case 0:
         if (vars->fade_frames != 0) {
-            projectile_l00_bouncing_update_pal(moby);
+            projectile_bouncing_update_l00_pal(moby);
         } else {
-            projectile_l00_falling_update_pal(moby);
+            projectile_falling_update_l00_pal(moby);
         }
         result = FastAddRotations(moby->rot[0], 0.04188791f);
         moby->rot[0] = result;

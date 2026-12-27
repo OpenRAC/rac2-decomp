@@ -32,7 +32,7 @@ typedef struct MiniturretVars {
     /* 0x64 */ s32 shots;
     /* 0x68 */ struct Moby *target;
     /* 0x6C */ s32 counter;
-    /* 0x70 */ void *attached;
+    /* 0x70 */ struct Moby *attached;
     /* 0x74 */ f32 last_x;
     /* 0x78 */ f32 last_y;
     /* 0x7C */ f32 last_z;

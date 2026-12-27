@@ -23,16 +23,13 @@
  * SOFTWARE.
  */
 #include "structs/vector.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
 typedef struct {
     VecQuad to_target;
     VecQuad moved_position;
 } Scratch;
-
-extern void ref_L02_00321C30_00(void *, void *, void *);
-extern void ref_L02_00321C30_01(void *, void *, void *);
-extern f32 ref_L02_00321C30_02(void *);
-extern void ref_L02_00321C30_03(void *, void *, f32);
 
 /* Moves a position toward a target, but by no more than a given limit. Returns how much of the distance was left over. */
 f32 vec_step_toward_target_limited(void *position, void *target, f32 max_step) {
@@ -41,8 +38,8 @@ f32 vec_step_toward_target_limited(void *position, void *target, f32 max_step) {
     f32 step_length;
     f32 neg_max_step;
 
-    ref_L02_00321C30_01(&scratch.to_target, target, position);
-    step_length = ref_L02_00321C30_02(&scratch.to_target);
+    FastVecSub(&scratch.to_target, target, position);
+    step_length = FastVecLength(&scratch.to_target);
     distance = step_length;
     if (max_step < step_length) {
         step_length = max_step;
@@ -52,7 +49,7 @@ f32 vec_step_toward_target_limited(void *position, void *target, f32 max_step) {
             step_length = neg_max_step;
         }
     }
-    ref_L02_00321C30_03(&scratch.to_target, &scratch.to_target, step_length);
-    ref_L02_00321C30_00(&scratch.moved_position, position, &scratch.to_target);
+    vec_scale_to_length(&scratch.to_target, &scratch.to_target, step_length);
+    add_vectors(&scratch.moved_position, position, &scratch.to_target);
     return distance - step_length;
 }

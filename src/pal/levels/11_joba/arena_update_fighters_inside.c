@@ -14,7 +14,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-extern u8 g_moby_l11_script_data_2[];
+extern u8 g_moby_script_data_2_l11[];
 extern u8 *g_moby_group_lists_l11[];
 extern Moby *g_moby_pool_start_l11 __attribute__((section(".sdata")));
 extern u8 *g_moby_group_lists_l11[];
@@ -33,7 +33,6 @@ extern s32 g_moby_group_count_l11[] __attribute__((sda));
          (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8[0] && p != 0 && \
          ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
          p++)
-extern s16 moby_get_vars_counter(u8 *);
 extern s32 arena_is_target_outside(u8 *, u8 *, s32);
 extern void security_robot_kill(u8 *, s32, s32);
 extern s32 drone_is_state_at_least_four(u8 *);
@@ -44,47 +43,47 @@ extern s32 drone_is_state_at_least_four(u8 *);
 void arena_update_fighters_inside_pal(Moby *object) {
     u8 *state = object->pvars;
     u16 *cursor;
-    Moby *entry;
+    Moby *member;
 
     FOR_EACH_ID(cursor, 0xC0) {
-        entry = &g_moby_pool_start_l11[*cursor & 0x7FFF];
-        if (entry == 0)
+        member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
+        if (member == 0)
             break;
-        if (entry->state == MOBY_FREE)
+        if (member->state == MOBY_FREE)
             continue;
-        if (entry->state == MOBY_DELETED)
+        if (member->state == MOBY_DELETED)
             continue;
-        if (entry->state < 3)
+        if (member->state < 3)
             continue;
-        if (arena_is_target_outside(object, entry, 0) == 0)
+        if (arena_is_target_outside(object, member, 0) == 0)
             continue;
-        switch (entry->oclass) {
+        switch (member->oclass) {
         case MOBY_CLASS_SECURITY_ROBOT:
-            security_robot_kill(entry, 0, 0);
+            security_robot_kill(member, 0, 0);
             break;
         case MOBY_CLASS_SMASHER_ROBOT:
-            moby_set_anim_type_three(entry, 0, -1);
-            smasher_robot_deactivate(entry);
+            moby_set_anim_type_three(member, 0, -1);
+            smasher_robot_deactivate(member);
             break;
         case MOBY_CLASS_FLAMETHROWER_ROBOT:
-            moby_set_anim_type_three(entry, 0, -1);
-            flamethrower_robot_deactivate(entry);
+            moby_set_anim_type_three(member, 0, -1);
+            flamethrower_robot_deactivate(member);
             break;
         case MOBY_CLASS_DRONE:
-            moby_set_anim_type_three(entry, 0, -1);
-            drone_reset_to_idle(entry);
+            moby_set_anim_type_three(member, 0, -1);
+            drone_reset_to_idle(member);
             break;
         case MOBY_CLASS_JOBA_COMBAT_ACTOR:
-            moby_set_anim_type_three(entry, 0, -1);
-            part_queue_moby_for_glow(entry, 0, fighter_reset_to_idle);
+            moby_set_anim_type_three(member, 0, -1);
+            part_queue_moby_for_glow(member, 0, fighter_reset_to_idle);
             break;
         case MOBY_CLASS_FLYING_ENEMY_2:
-            moby_set_anim_type_three(entry, 0, -1);
-            enemy_reset_to_idle(entry);
+            moby_set_anim_type_three(member, 0, -1);
+            enemy_reset_to_idle(member);
             break;
         case MOBY_CLASS_TUMBLE_AND_FIRE_STATES:
-            if (drone_is_state_at_least_four(entry))
-                drone_kill_with_effects(entry);
+            if (drone_is_state_at_least_four(member))
+                drone_kill_with_effects(member);
             break;
         }
     }

@@ -13,10 +13,10 @@ extern u8 *g_actor_shared_state;
 extern float g_spinning_parts_timer_rate __attribute__((sda));
 
 /* Spins a group of parts: doubles their weight at the start, then turns them every frame. */
-void spinning_parts_group_update_pal(Moby *moby) {
-    SpinningPartsGroupVars *vars = moby->pvars;
+void spinning_parts_group_update_pal(Moby *object) {
+    SpinningPartsGroupVars *vars = object->pvars;
 
-    switch (moby->state) {
+    switch (object->state) {
     case 0: {
         unsigned short *p;
         SkyEntry *e;
@@ -24,37 +24,37 @@ void spinning_parts_group_update_pal(Moby *moby) {
 
         if (vars->group == -1)
             break;
-        moby->update_dist = none;
+        object->update_dist = none;
         for (p = g_instance_groups_l02[vars->group];
              p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_instance_groups_l02[vars->group]) &&
              (e = g_tie_table_l02 + (*p & 0x7FFF)) != 0;
              p++)
             e->unk_00C = e->unk_00C + e->unk_00C;
-        moby->state = 1;
+        object->state = 1;
         break;
     }
     case 1: {
         unsigned short *p;
         u8 *e;
-        float v[4];
-        float m[12];
-        float x;
-        u8 *g;
+        float angles[4];
+        float rotationMatrix[12];
+        float timer;
+        u8 *sharedState;
 
         for (p = g_instance_groups_l02[vars->group];
              p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_instance_groups_l02[vars->group]) &&
              (e = g_tie_matrix_table_l02 + ((*p & 0x7FFF) << 6)) != 0;
              p++) {
-            *(VecQuad *)v = 0;
-            v[2] = PAL_SPEED(DEG_PER_SEC(27));
-            euler_rotation_basis(m, v);
-            multiply_matrix3x3(e, e, m);
+            *(VecQuad *)angles = 0;
+            angles[2] = PAL_SPEED(DEG_PER_SEC(27));
+            euler_rotation_basis(rotationMatrix, angles);
+            multiply_matrix3x3(e, e, rotationMatrix);
         }
-        g = g_actor_shared_state;
-        x = *(float *)(g + 0x74) + g_spinning_parts_timer_rate * PAL_SPEED(PER_SEC(1));
-        *(float *)(g + 0x74) = x;
-        if (x > 1.0f)
-            *(float *)(g + 0x74) = x - 1.0f;
+        sharedState = g_actor_shared_state;
+        timer = *(float *)(sharedState + 0x74) + g_spinning_parts_timer_rate * PAL_SPEED(PER_SEC(1));
+        *(float *)(sharedState + 0x74) = timer;
+        if (timer > 1.0f)
+            *(float *)(sharedState + 0x74) = timer - 1.0f;
         break;
     }
     }

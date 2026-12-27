@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -11,13 +12,15 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/particles.h"
+#include "game/system.h"
+#include "game/vehicles.h"
 
-
-extern Moby *g_camera_defs_l05;
+extern CameraDef *g_camera_defs_l05;
 extern Moby *g_moby_pool_start_l05;
 extern int g_current_map_index MACRO_ADDR;
 extern CollisionHit g_collision_hit_l05;
-extern char g_ship_l05_rumble_waves[];
+extern char g_ship_rumble_waves_l05[];
 extern int g_level_frame_count_l05;
 extern float g_ship_hit_value __attribute__((sda));
 extern float g_ship_hit_event_amount __attribute__((sda));
@@ -26,14 +29,10 @@ extern float g_ship_beam_step_distance __attribute__((sda));
 extern float g_ship_up_offset __attribute__((sda));
 extern int g_ship_record_word __attribute__((sda));
 
-extern void ship_start_crash_recovery(void *);
-extern int hero_is_state_flag_set(void);
-extern void part_spawn_impact_trail(void *);
-
 /* Sweeps the linked moby's movement in short steps, resolving contacts and
  * producing impact damage, recoil and a deferred collision trail. */
 /* Moves the driven object in small steps and bounces it off walls. Hitting an enemy hurts it, and impacts leave a spray of sparks. */
-void ResolveLinkedMobyMovementCollisions(char *obj, void *target)
+void ResolveLinkedMobyMovementCollisions(Camera *obj, void *target)
 {
     float delta[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
@@ -47,12 +46,12 @@ void ResolveLinkedMobyMovementCollisions(char *obj, void *target)
         HitInfo message;
         float rotation[3][4];
     } event;
-    char *record = *(char **)((u8 *)g_camera_defs_l05 + *(short *)(obj + 0x84) * 32 + 0x1C);
-    Moby *moby = &g_moby_pool_start_l05[*(int *)(record + 0x20)];
+    ShipCameraInfo *record = g_camera_defs_l05[obj->def_index].info;
+    Moby *moby = &g_moby_pool_start_l05[record->ship_moby];
     float distance, divisor;
     int count, i;
 
-    fast_dec_word_timer(record + 0x58);
+    fast_dec_word_timer((char *)&record->hit_timer);
     if (g_current_map_index == LEVEL_HRUGIS_CLOUD && coll_test_point(moby->position, 16, moby, 0.5f) &&
         (char *)g_collision_hit_l05.moby &&
         ((Moby *)g_collision_hit_l05.moby)->oclass == MOBY_CLASS_HANGING_OBJECT) {
@@ -86,9 +85,9 @@ void ResolveLinkedMobyMovementCollisions(char *obj, void *target)
                 MobyClass *link = ((Moby *)g_collision_hit_l05.moby)->pclass;
 
                 if (link && link->type == 11) {
-                    FastVecSub(dir, moby->position, (char *)g_collision_hit_l05.moby + 0x10);
+                    FastVecSub(dir, moby->position, g_collision_hit_l05.moby->position);
                     vec_scale_to_length(dir, dir, 1);
-                    qcopy(hit, (char *)g_collision_hit_l05.moby + 0x10);
+                    qcopy(hit, g_collision_hit_l05.moby->position);
                     direction = dir;
                     goto impact;
                 }
@@ -106,26 +105,26 @@ void ResolveLinkedMobyMovementCollisions(char *obj, void *target)
             }
             FastVecSub(move, g_collision_hit_l05.pushed.f, pos);
             FastVecAdd(moby->position, moby->position, move);
-            FastVecAdd(obj + 0x30, obj + 0x30, move);
+            FastVecAdd(obj->pos, obj->pos, move);
             qcopy(pos, g_collision_hit_l05.pushed.f);
             {
                 float facing;
 
                 if (((Moby *)g_collision_hit_l05.moby)->flags & 0x100) {
-                    facing = FastVecDot((char *)g_collision_hit_l05.moby + 0xC0, moby->rot_rows[0]);
+                    facing = FastVecDot(g_collision_hit_l05.moby->rot_rows[0], moby->rot_rows[0]);
                 } else {
-                    euler_rotation_basis(event.rotation, (char *)g_collision_hit_l05.moby + 0xF0);
+                    euler_rotation_basis(event.rotation, g_collision_hit_l05.moby->rot);
                     facing = FastVecDot(event.rotation, moby->rot_rows[0]);
                 }
                 if (facing > 0)
                     continue;
             }
-            if (!*(int *)(record + 0x58)) {
+            if (!record->hit_timer) {
                 event.message.flags = 0x10000;
                 event.message.damage = g_ship_hit_event_amount;
                 event.message.has_push = 1;
                 event.message.source = moby;
-                FastVecSub(&event.message, (char *)g_collision_hit_l05.moby + 0x10, moby->position);
+                FastVecSub(&event.message, g_collision_hit_l05.moby->position, moby->position);
                 vec_scale_to_length(&event.message, &event.message, 1);
                 event.message.push.f[3] = HIT_PUSH_MARK;
                 event.message.kind = 1;
@@ -133,9 +132,9 @@ void ResolveLinkedMobyMovementCollisions(char *obj, void *target)
                 event.message.source_class = (unsigned short)moby->oclass;
                 QueueMobyImpact(g_collision_hit_l05.moby, &event.message);
                 hero_apply_damage(g_ship_hit_damage);
-                *(int *)(record + 0x58) = g_ship_record_word;
+                record->hit_timer = g_ship_record_word;
             }
-            actuator_play_waves(g_ship_l05_rumble_waves);
+            actuator_play_waves(g_ship_rumble_waves_l05);
             qcopy((moby->pvars) + 0x90, g_collision_hit_l05.point.f);
             gfx_add_draw_callback_third(part_spawn_impact_trail, moby);
             continue;
@@ -153,9 +152,9 @@ impact:
         FastVecAdd(g_collision_hit_l05.pushed.f, g_collision_hit_l05.point.f, g_collision_hit_l05.pushed.f);
         FastVecSub(move, g_collision_hit_l05.pushed.f, pos);
         FastVecAdd(moby->position, moby->position, move);
-        FastVecAdd(obj + 0x30, obj + 0x30, move);
+        FastVecAdd(obj->pos, obj->pos, move);
         qcopy(pos, g_collision_hit_l05.pushed.f);
-        actuator_play_waves(g_ship_l05_rumble_waves);
+        actuator_play_waves(g_ship_rumble_waves_l05);
         if (!(g_level_frame_count_l05 & 3)) {
             float value = g_ship_hit_value;
 

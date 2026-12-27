@@ -14,6 +14,8 @@
 #include "structs/particles/fading_effect.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/system.h"
 
 /* ---- Particle ---- */
 
@@ -138,7 +140,6 @@ extern u8 g_language;
 extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern u8 g_help_unlocked_flags[] MACRO_ADDR;
 
-extern void hud_play_sound_effect(char *text);
 extern char *strstr(const char *text, const char *part);
 extern int sprintf(char *out, const char *format, ...);
 
@@ -268,8 +269,6 @@ extern int pad_read_button_mask(int socket, void *profile);
 extern int pad_send_command(int socket, void *profile); /* gets the profile of the motors */
 extern int pad_read_record(int socket, void *data); /* reads the controller */
 extern int sceVibSetActParam(int socket, int profile_size, void *profile, int data_size, void *data);
-extern void ClearPadInput(void *pad);
-extern void pad_decode_reading(void *pad, void *data, int size);
 extern int g_pad_device_idle_flag; /* 1: there is no controller */
 extern PadState g_pad_state;
 

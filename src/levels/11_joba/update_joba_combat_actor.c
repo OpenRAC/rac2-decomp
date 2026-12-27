@@ -118,7 +118,7 @@ void UpdateJobaCombatActor(Moby *actor)
         }
         if (actor->command == 0 && vec_distance_xy(actor->position, data->goal) < 0.5f)
             actor->command = 1;
-        else moby_l01_turn_toward_target(actor, data->goal);
+        else moby_turn_toward_target_l01(actor, data->goal);
         break;
     case 3:
         break;
@@ -143,7 +143,7 @@ void UpdateJobaCombatActor(Moby *actor)
         } else if (actor->command == 1) {
             if (arena_is_point_in_polygon(actor->parent, actor->position))
                 moby_set_state(actor, 4, 2);
-            moby_l01_turn_toward_target(actor, arena_get_center_point(actor->parent));
+            moby_turn_toward_target_l01(actor, arena_get_center_point(actor->parent));
         }
         break;
     case 5:
@@ -159,7 +159,7 @@ void UpdateJobaCombatActor(Moby *actor)
             moby_set_controller_speed_limits(actor, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             if (actor->next_seq != 2) anim_start_blended(actor, 2, 0, 10);
         }
-        moby_l01_turn_toward_target(actor, target);
+        moby_turn_toward_target_l01(actor, target);
         if (g_fighter_action_distance < distance) fighter_choose_action(actor);
         else if (distance < 2.7f) fighter_choose_action(actor);
         break;
@@ -222,11 +222,11 @@ void UpdateJobaCombatActor(Moby *actor)
             data->aimTarget = 0;
         }
         if (data->aimTarget) {
-            moby_l01_turn_toward_target(actor, data->aimTarget->position);
+            moby_turn_toward_target_l01(actor, data->aimTarget->position);
             MobySpringTurn(actor, fast_arc_tan(data->aimTarget->position[0] - actor->position[0],
                                         data->aimTarget->position[1] - actor->position[1]), &data->turnRate, 0.001f, 0.01f, 0.1f);
         } else {
-            moby_l01_turn_toward_target(actor, target);
+            moby_turn_toward_target_l01(actor, target);
             MobySpringTurn(actor, heading, &data->turnRate, 0.001f, 0.01f, 0.1f);
         }
         moby_transform_joint_to_world(actor, 1, scratch);
@@ -244,7 +244,7 @@ void UpdateJobaCombatActor(Moby *actor)
         scratch[1] = 4.0f * FastSin(actor->rot[2]);
         scratch[2] = 0.0f;
         FastVecAdd(scratch, actor->position, scratch);
-        moby_l01_turn_toward_target(actor, scratch);
+        moby_turn_toward_target_l01(actor, scratch);
         moby_transform_joint_to_world(actor, 1, hit);
         joba_damage_objects_in_radius(actor, (int)hit, g_fighter_damage_radius, (float)data->contactDamage, 100.0f, g_fighter_damage_param_b,
                           g_fighter_hit_param_b, g_fighter_hit_param_d, g_fighter_hit_param_f);
@@ -258,7 +258,7 @@ void UpdateJobaCombatActor(Moby *actor)
         scratch[1] = 4.0f * FastSin(actor->rot[2]);
         scratch[2] = 0.0f;
         FastVecAdd(scratch, actor->position, scratch);
-        moby_l01_turn_toward_target(actor, scratch);
+        moby_turn_toward_target_l01(actor, scratch);
         MobySpringTurn(actor, heading, &data->turnRate, 0.001f, 0.01f, 0.1f);
         moby_transform_joint_to_world(actor, 1, hit);
         joba_damage_objects_in_radius(actor, (int)hit, g_fighter_damage_radius, 0.0f, 100.0f, g_fighter_damage_param_a,

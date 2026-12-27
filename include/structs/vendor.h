@@ -5,6 +5,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
+struct Moby;
+
 /*
  * The vendor: g_vendor_menu_state. It sells weapons and ammo, and with other rows also armor, the
  * weapon mods of Slim Cognito and the parts of the ship. Most names are rac1-decomp's
@@ -90,7 +92,7 @@ typedef struct VendorState {
     /* 0x018 */ s32 unk_018;
     /* 0x01C */ s32 file; /* where the moby of the chosen item is read to */
     /* 0x020 */ s32 anim_buffers[2];
-    /* 0x028 */ char *moby; /* the vendor itself */
+    /* 0x028 */ struct Moby *moby; /* the vendor itself */
     /* 0x02C */ Moby *models; /* what turns on the screen: the item, the hero with an armor, the parts of the ship */
     /* 0x030 */ s32 unk_030;
     /* 0x034 */ s32 model_count;

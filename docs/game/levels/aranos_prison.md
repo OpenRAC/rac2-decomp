@@ -43,7 +43,7 @@ The code is in [`src/levels/14_aranos_prison/`](../../../src/levels/14_aranos_pr
 
 ## Megacorp Chickenbot (4395)
 
-`guard_l14_update`.
+`guard_update_l14`.
 
 | Behaviour | What it wants |
 |---|---|
@@ -71,7 +71,7 @@ The code is in [`src/levels/14_aranos_prison/`](../../../src/levels/14_aranos_pr
 | Class | Update | What it is | Placed |
 |---|---|---|---|
 | 2788 | [`swinging_mover_update`](../../../src/levels/14_aranos_prison/level_init_scene.c) | A two-position mover. | 2 |
-| 2789 | [`lift_l14_update`](../../../src/levels/14_aranos_prison/level_process_mob_list.c) | A lift that travels between its start height (0x68) and its target (0x64): state 0 sets it up, state 1 waits for the hero (or a trigger) and starts it with its travel sound, states 2 and 3 ease it up and down and stop the sound on arrival. | 1 |
+| 2789 | [`lift_update_l14`](../../../src/levels/14_aranos_prison/level_process_mob_list.c) | A lift that travels between its start height (0x68) and its target (0x64): state 0 sets it up, state 1 waits for the hero (or a trigger) and starts it with its travel sound, states 2 and 3 ease it up and down and stop the sound on arrival. | 1 |
 | 2791 | [`swinging_glow_update`](../../../src/levels/14_aranos_prison/swinging_glow_update.c) | Updates a moby of class 2791: a glowing light that pulses, swings around to a half turn and then settles, carrying a linked object with it. | 6 |
 | 2792, 2793 | [`elevator_platform_update`](../../../src/levels/14_aranos_prison/elevator_platform_update.c) | Updates moby classes 2792 and 2793: a platform that rises and lowers between two heights when the player calls it, and carries the player. | 6 |
 | 2795, 4388 | [`flying_away_update`](../../../src/levels/14_aranos_prison/level_init_scene.c) | Moves and spins an object that flies off and is removed once it has gone far enough. | 5 |
@@ -80,22 +80,22 @@ The code is in [`src/levels/14_aranos_prison/`](../../../src/levels/14_aranos_pr
 | 2829 | [`smoke_emitter_update`](../../../src/levels/14_aranos_prison/smoke_emitter_update.c) | Updates the moby of class 2829: a smoke-like particle emitter that builds up, bursts, then trickles. | 72 |
 | 2833 | [`group_steering_update`](../../../src/levels/14_aranos_prison/level_process_mob_list.c) | Rotates the object once its group is free: state 1 waits for func_00332310, then state 2 turns the angle at +0xF0 down by half a degree a tick toward -pi/2 while keeping a sound playing, and stops the sound when the turn is over. | 1 |
 | 2841 | [`keyed_group_update`](../../../src/levels/14_aranos_prison/level_process_mob_list.c) | Steps the object by its state byte: 0 copies the six halfwords at +0x40 of its state into the state of every class-0xB19 entity of its group and calls moby_store_pos_lookup_links; 1 and 2 test flag_set_first_pending and call their handlers (the cases are in retail's block order, 0, 2, 1). | 25 |
-| 3071 | [`scrolling_l14_texture_update`](../../../src/levels/14_aranos_prison/level_process_mob_list.c) | Scrolls two texture offsets that wrap at 8.0, and runs a draw call each frame while the effect is on. | 5 |
+| 3071 | [`scrolling_texture_update_l14`](../../../src/levels/14_aranos_prison/level_process_mob_list.c) | Scrolls two texture offsets that wrap at 8.0, and runs a draw call each frame while the effect is on. | 5 |
 | 3120 | [`help_prompt_update`](../../../src/levels/14_aranos_prison/help_prompt_update.c) | Drives the prison's help prompts: links the target moby, plays the hints at the trigger zones and records which help messages were already shown. | 1 |
 | 3424 | [`pulsing_tint_update`](../../../src/levels/14_aranos_prison/searchlight_draw_glow.c) | Pulses the moby's tint, gray while idle and amber once triggered. When the hero is on it in state 0 (probably standing on it), it sets a flag on the linked moby, if any, and switches to state 1. | 2 |
 | 3917 | [`swing_update`](../../../src/levels/14_aranos_prison/swing_update.c) | Updates a swinging object: state 0 sets it up and spawns a moby of class 3917, state 1 waits to be triggered, and state 2 lets it swing down, bouncing with restitution between 0 and the maximum angle until it settles back into state 1. | 2 |
 | 3950 | [`item_check_trigger_update`](../../../src/levels/14_aranos_prison/item_check_trigger_update.c) | Updates a trigger that checks the player has the needed item, then plays the result and removes itself. | 4 |
 | 3968 | [`ribbon_update`](../../../src/levels/14_aranos_prison/ribbon_update.c) | Moves the ribbon's head to the object's position, eases its height and adds it to the head; when the state is dirty, refreshes the newest four points of the ribbon's row from the shape table and queues the draw callback. | 18 |
-| 3985 | [`space_l14_tourist_update`](../../../src/levels/14_aranos_prison/help_prompt_update.c) | **Space Tourist** \*. Sets the actor up on its first frame, then updates it and its animations every frame. | 2 |
+| 3985 | [`space_tourist_update_l14`](../../../src/levels/14_aranos_prison/help_prompt_update.c) | **Space Tourist** \*. Sets the actor up on its first frame, then updates it and its animations every frame. | 2 |
 | 4339 | [`item_seller_update`](../../../src/levels/14_aranos_prison/item_seller_update.c) | Updates the prison item seller: offers an item for bolts, takes the payment, hands the item over and turns to look at the player. | 1 |
 | 4351 | [`lift_scene_update`](../../../src/levels/14_aranos_prison/help_prompt_update.c) | Runs the prison lift scene: waits for the player, rides the lift, shows the guard and panel text, switches the music and opens the door. | 1 |
 | 4352 | [`searchlight_update`](../../../src/levels/14_aranos_prison/searchlight_draw_glow.c) | Updates the prison searchlight: waits for the alarm, sweeps its beam, then fades out. | 1 |
 | 4360 | [`beam_to_target_update`](../../../src/levels/14_aranos_prison/beam_to_target_update.c) | Finds a nearby object, fires a beam toward it with a sound, then removes itself. | 21 |
-| 4395 | [`guard_l14_update`](../../../src/levels/14_aranos_prison/guard_update.c) | **Megacorp Chickenbot**. Prison guard update: a state machine that idles, wanders, chases and shoots at the hero, then turns and resets its place. | 23 |
+| 4395 | [`guard_update_l14`](../../../src/levels/14_aranos_prison/guard_update.c) | **Megacorp Chickenbot**. Prison guard update: a state machine that idles, wanders, chases and shoots at the hero, then turns and resets its place. | 23 |
 | 4396 | [`climbing_enemy_update`](../../../src/levels/14_aranos_prison/climbing_enemy_update.c) | **MSR I - Chainsaw Model**. Updates the prison enemy that walks, climbs up and down to ledges and attacks the player, and is removed when destroyed. | 5 |
 | 4400 | [`hud_init_display_width_value`](../../../src/levels/14_aranos_prison/help_prompt_update.c) | Fills the owner's screen slot with the width the display state reports. | 48 |
 | 4411 | [`glow_marker_update`](../../../src/levels/14_aranos_prison/glow_marker_update.c) | Pulses a glowing marker with a looping sound. When the player reaches it, the sound stops and the linked objects are triggered. | 1 |
-| 4414 | [`sliding_l14_gate_update`](../../../src/levels/14_aranos_prison/help_prompt_update.c) | Gate logic: opens when the player nears, is hit open by linked objects, and hands off to the next object when it slides clear. | 1 |
+| 4414 | [`sliding_gate_update_l14`](../../../src/levels/14_aranos_prison/help_prompt_update.c) | Gate logic: opens when the player nears, is hit open by linked objects, and hands off to the next object when it slides clear. | 1 |
 | 4452 | [`UpdatePrisonPulseEffect`](../../../src/levels/14_aranos_prison/update_prison_pulse_effect.c) | Initializes the pulse effect, maintains its sound and draw callback, and fades its scale. | 1 |
 | 4563 | [`level_noop_handler_b`](../../../src/levels/14_aranos_prison/help_prompt_update.c) | Does nothing. A second empty handler, used by the moby table. | made by code |
 | 4793 | [`ambient_sound_surface_update`](../../../src/levels/14_aranos_prison/help_prompt_update.c) | Plays a looping ambient sound with random pauses and draws the moby's surface every frame. | 2 |
@@ -111,27 +111,27 @@ The code is in [`src/levels/14_aranos_prison/`](../../../src/levels/14_aranos_pr
 | 832 | [`visibomb_missile_watcher_update`](../../../src/levels/shared/weapons/visibomb_missile_watcher_update.c) | Marks the object not drawable, finds the first object of the global list with id 0xAC and counts one more frame in the object's state; checks the sixteen-byte regions of the state against the target's position and releases the count as soon as one holds. | 1 |
 | 1039 | [`trigger_list_check_hero`](../../../src/levels/shared/gameplay/level/level_list_add_key.c) | Checks the listed objects each frame and sends the hero into a new state when the hero reaches one of them. | 1 |
 | 1134 | [`platinum_bolt_update`](../../../src/levels/shared/gameplay/objects/platinum_bolt_update.c) | **Platinum Bolt** \*. Updates the Platinum Bolt: it floats and spins, throws off sparkles, and is collected when the hero touches it. | 1 |
-| 2274 | [`levitator_l13_pad_update`](../../../src/levels/shared/gameplay/level/level_list_add_key.c) | **Levitator Pad** \*. Updates a levitator pad that lifts the hero, and makes its glow pulse. | 6 |
+| 2274 | [`levitator_pad_update_l13`](../../../src/levels/shared/gameplay/level/level_list_add_key.c) | **Levitator Pad** \*. Updates a levitator pad that lifts the hero, and makes its glow pulse. | 6 |
 | 2329 | [`field_override_update`](../../../src/levels/shared/gameplay/objects/field_override_update.c) | Starts the settings override when the player gets close and its condition is met, and undoes it again when the condition stops being true. | 3 |
 | 2368, 2404, 2649 | [`bot_update`](../../../src/levels/shared/enemies/bot_update.c) | **Bridgebot** \*. Per-frame update for the robot enemies: sets speeds by kind, then runs its state machine (walk, turn, hunt, jump, fall). | 14 |
 | 2426 | [`toggling_moby_update`](../../../src/levels/shared/moby/moby_place_held_object.c) | Updates a toggling object (moby class 2426). It switches between two states as its animation finishes, and sets a flag value while in the second one. | 4 |
 | 2484 | [`shooting_enemy_update`](../../../src/levels/shared/enemies/shooting_enemy_update.c) | **MSR II - Flamethrower v3.0**. Per-frame update of the moby class 2484 enemy: it picks animations, turns toward the hero, walks, jumps and shoots depending on its state. | 26 |
-| 2503 | [`target_l00_follower_update`](../../../src/levels/shared/moby/target_follower_update.c) | Per-frame update of the moby class 2503 object: it waits for its group, spawns a helper moby, then follows the target and blows up when hit. | 5 |
+| 2503 | [`target_follower_update_l00`](../../../src/levels/shared/moby/target_follower_update.c) | Per-frame update of the moby class 2503 object: it waits for its group, spawns a helper moby, then follows the target and blows up when hit. | 5 |
 | 2616 | [`tracked_state_update`](../../../src/levels/shared/gameplay/objects/hypnomatic_update.c) | State 0: unless the first two words of pvars are both -1, sets byte +0x30 to 0xFF, starts the track at pvars+0x30 and goes to state 1. | 17 |
 | 2755 | [`proximity_trigger_update`](../../../src/levels/shared/effects/owner_effect_draw_active.c) | Per-frame update of a trigger object. | 2 |
-| 2756 | [`gate_l00_update`](../../../src/levels/shared/gameplay/objects/gate_update.c) | Updates a gate: opens when the player is near, closes again, and breaks if a linked object is destroyed. | 4 |
+| 2756 | [`gate_update_l00`](../../../src/levels/shared/gameplay/objects/gate_update.c) | Updates a gate: opens when the player is near, closes again, and breaks if a linked object is destroyed. | 4 |
 | 2832 | [`timed_state_effect_update`](../../../src/levels/shared/gameplay/objects/timed_state_effect_update.c) | Updates a moby (class 2832) that cycles through three timed states, draws its effect, and blows up with a sound when destroyed. | 6 |
 | 2840 | [`moby_handler_empty`](../../../src/levels/shared/moby/moby_pulse_axis_scale.c) | Does nothing. | 10 |
 | 2857 | [`infiltrator_lock_update`](../../../src/levels/shared/gameplay/objects/infiltrator_lock_update.c) | **Infiltrator Lock** \*. Runs the Infiltrator lock (moby class 2857): waits for the player to press the button, plays the camera move, starts the puzzle and marks the lock as opened when it is solved. | 1 |
 | 3148 | [`sweeping_scale_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Slides an object back and forth along one axis and shrinks it near both ends. | 45 |
 | 3174 | [`rotating_parts_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Updates an object made of several parts that spin, and keeps its parts turning. | 4 |
 | 3207 | [`decaying_enemy_update`](../../../src/levels/shared/enemies/decaying_enemy_update.c) | Updates an enemy that loses health over time, and makes a small explosion and removes it when its health runs out. | 4 |
-| 3305 | [`color_l00_fade_update`](../../../src/levels/shared/moby/moby_pulse_axis_scale.c) | Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. | 3 |
+| 3305 | [`color_fade_update_l00`](../../../src/levels/shared/moby/moby_pulse_axis_scale.c) | Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. | 3 |
 | 3358 | [`twin_trail_effect_update`](../../../src/levels/shared/effects/twin_trail_effect_update.c) | Grows the object with its parent and spawns two glowing trails each frame. | 39 |
-| 3546 | [`switch_l06_update`](../../../src/levels/shared/gameplay/objects/switch_update.c) | Updates a switch moby (class 3546): works out if it is on, and when that changes it tells the linked objects. | 7 |
-| 3833 | [`linked_l03_door_update`](../../../src/levels/shared/gameplay/objects/linked_door_update.c) | Waits until the objects linked to this one are gone, then frees its helpers, records progress for the level and finishes. | 3 |
+| 3546 | [`switch_update_l06`](../../../src/levels/shared/gameplay/objects/switch_update.c) | Updates a switch moby (class 3546): works out if it is on, and when that changes it tells the linked objects. | 7 |
+| 3833 | [`linked_door_update_l03`](../../../src/levels/shared/gameplay/objects/linked_door_update.c) | Waits until the objects linked to this one are gone, then frees its helpers, records progress for the level and finishes. | 3 |
 | 3885 | [`route_init_pool_record`](../../../src/levels/shared/moby/moby_place_held_object.c) | On the first state, frees the object if it has no data. Otherwise it sets up its route table and moves to state 1. | 4 |
-| 4000 | [`tv_l01_screens_update`](../../../src/levels/shared/moby/moby_increment_saved_switch_counter.c) | **TV Screens** \*. Updates a TV Screens moby: starts it, then keeps its screen effect running. | 1 |
+| 4000 | [`tv_screens_update_l01`](../../../src/levels/shared/moby/moby_increment_saved_switch_counter.c) | **TV Screens** \*. Updates a TV Screens moby: starts it, then keeps its screen effect running. | 1 |
 | 4407 | [`light_controller_update`](../../../src/levels/shared/effects/light/light_controller_update.c) | A light controller. | 18 |
 | 4853 | [`moby_update_via_shared_handler`](../../../src/levels/shared/gameplay/objects/stub_nop_3.c) | Update handler that just calls the shared update. | 1 |
 | 4858 | [`lamp_update`](../../../src/levels/shared/gameplay/objects/lamp_update.c) | **Lamp** \*. Updates a Lamp: when it breaks it throws out a burst of sparks and then removes itself. | 44 |

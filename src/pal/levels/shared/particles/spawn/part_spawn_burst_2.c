@@ -8,7 +8,7 @@ typedef struct { unsigned char b0, b1, b2, b3; int color; unsigned char seed, al
 extern unsigned char *g_burst_particle_color_table;
 
 /* Spawns the burst particle of the given kind at position, carrying the velocity and the size scale in its payload. */
-void part_l01_spawn_burst_2_pal(VecQuad *position, int kind, VecQuad *velocity, float scale)
+void part_spawn_burst_2_l01_pal(VecQuad *position, int kind, VecQuad *velocity, float scale)
 {
     VecQuad saved = *velocity;
     VecQuad *velocity_copy = &saved;

@@ -26,7 +26,7 @@ typedef struct {
     Vec4 dir;
     float scroll;
     float length;
-} Ctl;
+} TargetTetherBeamControl;
 
 extern int g_target_lock_disabled __attribute__((sda));
 extern float g_tether_beam_length __attribute__((sda));
@@ -62,7 +62,7 @@ extern float g_tether_beam_phase_scale __attribute__((sda));
 extern float g_tether_beam_pulse_speed __attribute__((sda));
 extern float g_tether_beam_max_width __attribute__((sda));
 extern float g_tether_beam_min_width __attribute__((sda));
-extern Ctl *g_target_lock_aim_state __attribute__((sda));
+extern TargetTetherBeamControl *g_target_lock_aim_state __attribute__((sda));
 extern int g_level_frame_count_l00 MACRO_ADDR;
 
 extern float math_complement_power(float, int);
@@ -80,7 +80,7 @@ void target_tether_draw_beam(Moby *moby)
     Vec4 width_offset_a;
     Vec4 width_offset_b;
     Vec4 point;
-    Ctl *tether;
+    TargetTetherBeamControl *tether;
     long long blend_reg;
     long long blend_reg_swapped;
     int button_held;

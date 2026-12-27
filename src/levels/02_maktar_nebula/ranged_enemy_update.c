@@ -21,13 +21,12 @@ extern CollisionHit g_collision_hit_l02;
 extern LevelPath *g_paths_l02[];
 extern int g_level_frame_count_l02[] __attribute__((sda));
 extern int linked_child_update(char *), moby_compute_aligned_direction(char *, void *);
-extern void moby_update_glow_pulse_timers(char *), turret_l02_aim_at_hero(char *), moby_set_random_spread_velocity(char *, void *), linked_effect_update(char *);
+extern void moby_update_glow_pulse_timers(char *), turret_aim_at_hero_l02(char *), moby_set_random_spread_velocity(char *, void *), linked_effect_update(char *);
 extern void moby_delay_group_except_nearest(struct L02NearObject *), moby_randomize_group_timers(struct L02GroupObject *);
 extern int coll_test_hit_at_bone(void *, void *, float, float, int, float, int, int, int);
-extern void *part_spawn_trail_effect_moby(void *, void *, void *, float, float, float, int, int, int);
 
 /* Per-frame update of the ranged enemy (moby class 2501). */
-void ranged_l02_enemy_update(Moby *self) {
+void ranged_enemy_update_l02(Moby *self) {
     /* One frame area, two layouts: the aiming states and the case-21 hand-off. */
     union {
         struct { Vec4 muzzle, velocity, acceleration, transform[4]; } aim;
@@ -81,7 +80,7 @@ void ranged_l02_enemy_update(Moby *self) {
     case 3:
         flags = moby_dispatch_action_by_kind(self, &((RangedEnemyVars *)state)->reaction.fade.timer);
         if (flags & 1) {
-            *(u16 *)(((RangedEnemyVars *)state)->attached_moby + 0x34) |= 0x41; *(u16 *)(((RangedEnemyVars *)state)->attached_moby + 0x34) &= 0xEFFF; *(int *)(((RangedEnemyVars *)state)->attached_moby + 0x98) = 0;
+            ((RangedEnemyVars *)state)->attached_moby->flags |= 0x41; ((RangedEnemyVars *)state)->attached_moby->flags &= 0xEFFF; ((RangedEnemyVars *)state)->attached_moby->collision = 0;
             SetDeathBits(self, 0, 3); part_queue_moby_for_glow(self, 0, linked_effect_update); return;
         }
         if (flags & 2) {
@@ -109,7 +108,7 @@ void ranged_l02_enemy_update(Moby *self) {
         if (flag_set_first_pending(self)) {
             if (self->next_seq != 5) anim_start_blended(self, 5, 0, 20); moby_set_random_spread_velocity(self, &((RangedEnemyVars *)state)->goal_x);
         }
-        if ((moby_l01_turn_toward_target(self, &((RangedEnemyVars *)state)->goal_x) & 0x80) || self->state_time >= 181 || ((RangedEnemyVars *)state)->move.blocked_frames >= 21) { moby_set_state(self, 5, -1); break; }
+        if ((moby_turn_toward_target_l01(self, &((RangedEnemyVars *)state)->goal_x) & 0x80) || self->state_time >= 181 || ((RangedEnemyVars *)state)->move.blocked_frames >= 21) { moby_set_state(self, 5, -1); break; }
         break;
     case 3:
         if (flag_set_first_pending(self) && self->next_seq != 9) anim_start_blended(self, 9, 0, 20);
@@ -147,12 +146,12 @@ void ranged_l02_enemy_update(Moby *self) {
         break;
     case 6:
         if (flag_set_first_pending(self) && self->next_seq != 6) anim_start_blended(self, 6, 0, 15);
-        if ((moby_l01_turn_toward_target(self, ((RangedEnemyVars *)state)->target) & 0x80) || self->state_time >= 241) { moby_set_state(self, 3, -1); break; }
+        if ((moby_turn_toward_target_l01(self, ((RangedEnemyVars *)state)->target) & 0x80) || self->state_time >= 241) { moby_set_state(self, 3, -1); break; }
         break;
     case 9:
         if (flag_set_first_pending(self) && self->next_seq != 5) anim_start_blended(self, 5, 0, 10);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);
-        moby_start_effect_from_entry((int)self, angle); turret_l02_aim_at_hero(self);
+        moby_start_effect_from_entry((int)self, angle); turret_aim_at_hero_l02(self);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);
         if (FastDiffRots(self->rot[2], angle) < DEG(5)) {
             switch (self->behavior) {
@@ -166,11 +165,11 @@ void ranged_l02_enemy_update(Moby *self) {
     case 8:
         if (flag_set_first_pending(self) && self->next_seq != 2) anim_start_blended(self, 2, 0, 10);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);
-        moby_start_effect_from_entry((int)self, angle); turret_l02_aim_at_hero(self); if (self->anim_flags & 2) { moby_set_state(self, 10, -1); break; }
+        moby_start_effect_from_entry((int)self, angle); turret_aim_at_hero_l02(self); if (self->anim_flags & 2) { moby_set_state(self, 10, -1); break; }
         break;
     case 10:
         if (flag_set_first_pending(self) && self->next_seq != 9) anim_start_blended(self, 9, 0, 20);
-        turret_l02_aim_at_hero(self);
+        turret_aim_at_hero_l02(self);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);
         if (FastDiffRots(self->rot[2], angle) > DEG(30)) { { moby_set_state(self, 9, -1); break; } break; }
         if (!((RangedEnemyVars *)state)->timer_378 && self->state_time > 15) {
@@ -201,7 +200,7 @@ void ranged_l02_enemy_update(Moby *self) {
             ((RangedEnemyVars *)state)->timer_380 = math_random_int_range(3, 5); moby_randomize_group_timers((struct L02GroupObject *)self);
             qcopy(((RangedEnemyVars *)state)->shot_target,((RangedEnemyVars *)state)->aim.position); ((RangedEnemyVars *)state)->shot_target[2] += 0.5f;
         }
-        turret_l02_aim_at_hero(self);
+        turret_aim_at_hero_l02(self);
         if ((g_level_frame_count_l02[0] & 15) == (((int)self >> 8) & 15))
  moby_randomize_group_timers((struct L02GroupObject *)self);
         if (math_is_value_within_step(self, 5)) {
@@ -235,7 +234,7 @@ void ranged_l02_enemy_update(Moby *self) {
         break;
     case 15:
         if (flag_set_first_pending(self) && self->next_seq != 11) anim_start_blended(self, 11, 10, 10);
-        turret_l02_aim_at_hero(self); if (!(self->anim_flags & 2)) break;
+        turret_aim_at_hero_l02(self); if (!(self->anim_flags & 2)) break;
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);
         if (FastDiffRots(self->rot[2], angle) > DEG(30)) moby_set_state(self, 9, -1); else moby_set_state(self, 11, -1);
         break;
@@ -245,7 +244,7 @@ void ranged_l02_enemy_update(Moby *self) {
             else if (self->next_seq != 11) anim_start_blended(self, 11, 0, 20);
         }
 
-        turret_l02_aim_at_hero(self); if (self->anim_flags & 2) { moby_set_state(self, 10, -1); break; }
+        turret_aim_at_hero_l02(self); if (self->anim_flags & 2) { moby_set_state(self, 10, -1); break; }
         break;
     case 16:
         if (!(((RangedEnemyVars *)state)->info.health > 0)) {
@@ -285,7 +284,7 @@ void ranged_l02_enemy_update(Moby *self) {
         break;
     case 22:
         if (flag_set_first_pending(self)) { if (self->next_seq != 6) anim_start_blended(self, 6, 0, 20); coll_check_object_inside_polygon(self); }
-        if (moby_l01_turn_toward_target(self, ((RangedEnemyVars *)state)->target) & 0x80) { moby_set_state(self, 1, 0); qcopy(((RangedEnemyVars *)state)->target,self->position); }
+        if (moby_turn_toward_target_l01(self, ((RangedEnemyVars *)state)->target) & 0x80) { moby_set_state(self, 1, 0); qcopy(((RangedEnemyVars *)state)->target,self->position); }
         break;
     case 19:
         if (flag_set_first_pending(self) && self->next_seq) anim_start_blended(self, 0, 0, 20);
@@ -309,8 +308,8 @@ void ranged_l02_enemy_update(Moby *self) {
                 moby_transform_joint_point(((RangedEnemyVars *)state)->attached_moby, 0, work.relay.frame);
                 vec_scale_to_length(&work.relay.direction, work.relay.frame, PER_SEC(14));
                 {
-                    VecQuad q = *(VecQuad *)&work.relay.frame[3];
-                    *(VecQuad *)&work.relay.origin = q;
+                    VecQuad q = (&work.relay.frame[3])->q;
+                    (&work.relay.origin)->q = q;
                 }
                 moby_teleport_to_new_pose(other, &work.relay.origin, &work.relay.direction);
             }

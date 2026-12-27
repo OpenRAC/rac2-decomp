@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/system.h"
 #include "globals/effect_path_node_entry.h"
 
 /* Small-data unit of RecordHeroTrailNode. Its flags (config/cflags.txt) are its own:
@@ -11,7 +14,6 @@
 extern unsigned char g_trail_slot_head __attribute__((sda));
 extern unsigned char g_trail_slot_tail __attribute__((sda));
 extern int g_level_frame_count_l00 MACRO_ADDR;
-extern void node_free_slot(int);
 extern EffectPathNodeEntry g_effect_path_node_table[];
 extern u8 g_effect_path_node_buffer[];
 extern u8 g_chain_link_count __attribute__((sda));
@@ -19,9 +21,6 @@ extern float g_chain_min_gap __attribute__((sda));
 extern float g_chain_limit_distance __attribute__((sda));
 extern int g_chain_max_count __attribute__((sda));
 extern float g_chain_range __attribute__((sda));
-extern void node_free_effect_object(int);
-extern int path_find_between_nodes(unsigned char, unsigned char, unsigned char *);
-extern void trail_spawn_group_burst(float, float, float);
 /* Adds a trail node at the hero's position once the hero has moved g_chain_min_gap from the last
    one. Older nodes very close to it are removed and their links redirected to it, and nodes
    within the link distance are linked to it. If that closes a route longer than

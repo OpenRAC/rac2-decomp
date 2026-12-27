@@ -10,7 +10,6 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void moby_update_ground_probe(char *);
-extern float coll_find_ground_height_floor(void *, float, float, float);
 extern void *puff_spawn_linked_child(void *);
 extern void STUB_printf(void *, int, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -20,9 +19,9 @@ extern char g_str_hover_init_debug[];
 /* Fills the 0x68 context with its timing and animation defaults, sets the record's height from
    the sweep below it when the context has none, and updates the shared counters at +0x1F8..+0x200. */
 void hover_init_defaults_pal(Moby *moby) {
-    float vec[4];
+    float probe[4];
     DesertDuneMonsterVars *vars = moby->pvars;
-    float depth;
+    float floor_height;
     vars->info.look_range = FloatToInt(40.0f);
     vars->info.look_height = FloatToInt(64.0f);
     vars->info.unk_09 = 1;
@@ -35,14 +34,14 @@ void hover_init_defaults_pal(Moby *moby) {
         *(int *)vars->group_marker = 0x4CB2F;
     }
     vars->wake_range = moby->update_dist;
-    vec_copy(vec, moby->position);
-    depth = coll_point_depth_in_volumes(vec, vars->plane_list_index_1D0, -1, vars->face_box_index_1D4, -1);
-    if (depth > 0.0f) moby->update_dist = FloatToInt(depth + 2.0f);
+    vec_copy(probe, moby->position);
+    floor_height = coll_point_depth_in_volumes(probe, vars->plane_list_index_1D0, -1, vars->face_box_index_1D4, -1);
+    if (floor_height > 0.0f) moby->update_dist = FloatToInt(floor_height + 2.0f);
     vars->wake_range = vars->wander_radius = moby->update_dist;
-    vec_copy(vec, moby->position);
-    depth = coll_point_depth_in_volumes(vec, vars->plane_list_index_1D8, vars->corner_box_index, vars->face_box_index_1DC, -1);
-    if (depth > 0.0f) vars->wake_range = FloatToInt(depth + 2.0f);
-    if (vars->patrol_path != -1) path_l01_compute_segment_lengths((int *)g_paths_l08[vars->patrol_path]);
+    vec_copy(probe, moby->position);
+    floor_height = coll_point_depth_in_volumes(probe, vars->plane_list_index_1D8, vars->corner_box_index, vars->face_box_index_1DC, -1);
+    if (floor_height > 0.0f) vars->wake_range = FloatToInt(floor_height + 2.0f);
+    if (vars->patrol_path != -1) path_compute_segment_lengths_l01((int *)g_paths_l08[vars->patrol_path]);
     vars->reaction.state = 5;
     vars->reaction.behavior = -1;
     vars->reaction.small_anim = 8;

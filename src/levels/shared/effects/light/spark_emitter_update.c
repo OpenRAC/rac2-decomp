@@ -17,7 +17,7 @@ typedef struct {
     f32 b;
 } L02Pair_C4ED8;
 
-extern L02Range_C4ED8 g_spark_l02_range NOT_SDA;
+extern L02Range_C4ED8 g_spark_range_l02 NOT_SDA;
 extern L02Pair_C4ED8 g_spark_speed_pair NOT_SDA;
 
 /* Three spark directions. Retail takes the first two by $gp address, the third by its
@@ -33,7 +33,7 @@ extern void part_spawn_spark_burst_line(void *, void *, void *, int, int, int, i
 /* Every so often throws out a burst of sparks from the object and plays a sound, then picks a new random wait time. */
 void spark_emitter_update(Moby *self)
 {
-    L02Range_C4ED8 range = g_spark_l02_range;
+    L02Range_C4ED8 range = g_spark_range_l02;
     L02Pair_C4ED8 speed = g_spark_speed_pair;
     f32 origin[4] __attribute__((aligned(16)));
     f32 dir0[4] __attribute__((aligned(16)));

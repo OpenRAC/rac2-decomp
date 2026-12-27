@@ -10,6 +10,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "game/ui.h"
 
 typedef struct {
     int primary,secondary,key,secondaryKey,reserved10;
@@ -22,11 +23,6 @@ typedef struct {
     int variant;
 } OrbitState;
 typedef void (*DrawCallback)(void *);
-extern void SpawnOrbitingChildren(u8 *);
-extern void teleporter_update_orbiting_children(u8 *);
-extern void hud_show_message_for_state(u8 *);
-extern void DrawAnimatedEffectQuads(u8 *);
-extern void math_store_clamped_complement(u8 *);
 extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_moby_group_flags[];
@@ -37,7 +33,7 @@ extern float g_teleporter_orbit_accel __attribute__((sda));
 extern float g_teleporter_orbit_rate_limit __attribute__((sda));
 
 /* Run the control's activation, orbit and captured-object transition states. */
-void teleporter_l02_update(Moby *object)
+void teleporter_update_l02(Moby *object)
 {
     OrbitState *state=object->pvars;
     u8 **slot;
@@ -96,7 +92,7 @@ void teleporter_l02_update(Moby *object)
         } else if(state->orbitB<1.0f) {
             math_step_value_toward_target(&state->orbitB,&state->rateB,1.0f,g_teleporter_orbit_speed*PER_SEC_SQ(1),g_teleporter_orbit_accel*PER_SEC_SQ(1),g_teleporter_orbit_rate_limit*PER_SEC(1));
         } else if(g_notice_owner_l02!=11 || !(state->orbitA>0.25f)) {
-            if(answer==2) {hero_l00_set_move_state(HERO_STATE_STAND_STILL,1);state->timer=1.95f;object->state=3;}
+            if(answer==2) {hero_set_move_state_l00(HERO_STATE_STAND_STILL,1);state->timer=1.95f;object->state=3;}
             else if(answer==0) object->state=4;
         }
         teleporter_update_orbiting_children(object);

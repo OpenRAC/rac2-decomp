@@ -8,12 +8,12 @@
 /* Reports zero after handing the level's measured list to the shared test. */
 
 extern void target_lock_on_update(void *, void *);
-extern char ref_L18_002571A0_00[];
+extern char g_receiver_flag_buffer[];
 
 /* Only the tagged object starts the sequence; the answer is always false. */
 s32 receiver_bot_start_sequence(Moby *moby) {
     if (moby->oclass == MOBY_CLASS_RECEIVER_BOT)
-        target_lock_on_update(moby, ref_L18_002571A0_00);
+        target_lock_on_update(moby, g_receiver_flag_buffer);
     return 0;
 }
 

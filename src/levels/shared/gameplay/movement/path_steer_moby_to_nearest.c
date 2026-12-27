@@ -4,11 +4,10 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
 
-
-extern int find_nearest_path_point(int, VecQuad *, VecQuad *, int *, float *, int, float, float, float);
 extern short path_step_along_entry(char *, int, VecQuad *, int, int, float);
-extern int path_move_moby_turn_speed(char *, VecQuad *, float);
 extern LevelPath *g_paths_l09[];
 
 /* Finds the closest point on a level table path and steps the object toward the nearer neighbor along it. */

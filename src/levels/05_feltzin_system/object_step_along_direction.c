@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -24,12 +26,6 @@
  * SOFTWARE.
  */
 
-extern s32 ref_L05_00416EC0_00(void *, s32, s32 *, s8 *);
-extern s32 ref_L05_00416EC0_01(s8 *, s8 *, f32);
-extern s32 ref_L05_00416EC0_02(s8 *, s8 *, void *);
-extern s32 ref_L05_00416EC0_03(s8 *, s8 *, s8 *);
-extern s32 ref_L05_00416EC0_04(void *, void *, s8 *);
-
 /* Moves the object by a step based on its speed, turned by its own direction, and adds that step to its position. */
 void object_step_along_direction(void *moby, s32 value) {
     s8 frame[0x80];
@@ -38,11 +34,11 @@ void object_step_along_direction(void *moby, s32 value) {
 
     *(s32 *)(frame + 0x70) = value;
     vars = base->pvars;
-    ref_L05_00416EC0_00(moby, 1, (s32 *)(frame + 0x70), frame);
-    ref_L05_00416EC0_01(frame + 0x40, frame + 0x30,
+    get_moby_joint_matrices(moby, 1, (s32 *)(frame + 0x70), frame);
+    FastVecScale(frame + 0x40, frame + 0x30,
         base->scale * 0.00097656f);
-    ref_L05_00416EC0_02(frame + 0x50, frame + 0x40, vars);
-    ref_L05_00416EC0_02(frame + 0x60, frame + 0x40, base->rot_rows);
-    ref_L05_00416EC0_03(frame + 0x60, frame + 0x50, frame + 0x60);
-    ref_L05_00416EC0_04(base->position, base->position, frame + 0x60);
+    matrix_mul_vec3(frame + 0x50, frame + 0x40, vars);
+    matrix_mul_vec3(frame + 0x60, frame + 0x40, base->rot_rows);
+    FastVecSub(frame + 0x60, frame + 0x50, frame + 0x60);
+    FastVecAdd(base->position, base->position, frame + 0x60);
 }

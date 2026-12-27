@@ -26,7 +26,7 @@ extern float g_attachment_timer_param __attribute__((sda));
 void moby_update_timers_attachment(char *moby)
 {
     Moby *moby_ptr = moby;
-    YetiVars *vars_addr = (int)moby_ptr->pvars;
+    YetiVars *vars_addr = moby_ptr->pvars;
 
     fast_dec_word_timer((int)&vars_addr->hit_delay);
     fast_dec_word_timer((int)vars_addr + 0x234);
@@ -159,8 +159,8 @@ void UpdateHomingCollectible(Moby *object)
             g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_QUICKSAND ||
             g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
             if (vars->linked) {
-                u8 *linked = vars->linked;
-                int flag_index = *(unsigned short *)(linked + 0xB2);
+                Moby *linked = vars->linked;
+                int flag_index = (unsigned short)linked->uid;
                 if (flag_index & 1) {
                     unsigned char *flag_byte = &g_moby_nibble_table[((short)flag_index >> 1) + (g_current_map_index[0] << 10)];
                     if (((*flag_byte >> 4) & 7) != 7) {

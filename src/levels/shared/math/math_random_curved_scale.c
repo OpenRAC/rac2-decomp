@@ -18,6 +18,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 
 typedef struct RouteNode {
     int path;
@@ -359,10 +360,10 @@ int moby_move_to_target_temp_limits(void *moby, void *target, int flags, float s
 extern int moby_check_move_target_reachable(char *arg0, char *arg1);
 
 /* Works out the offset from the object to a point and checks it. */
-int moby_check_target_point_from_offset(char *object, void *target) {
+int moby_check_target_point_from_offset(Moby *object, void *target) {
     int offset[4];
 
-    FastVecSub(offset, target, (const float *)(object + 0x10));
+    FastVecSub(offset, target, object->position);
     return moby_check_move_target_reachable(object, offset);
 }
 
@@ -447,7 +448,7 @@ extern float vec_get_vertical_offset(char *, char *, char *);
 extern void math_approach_target_with_braking(float *, float, float, float, float);
 
 /* Moves the object toward its target, speeding up and slowing down smoothly, and keeps it at the right height. */
-void moby_l02_steer_toward_target(Moby *object, MoveController *data, void *target, VecQuad *input, void *unused0, void *unused1, char *transform) {
+void moby_steer_toward_target_l02(Moby *object, MoveController *data, void *target, VecQuad *input, void *unused0, void *unused1, char *transform) {
     Vec4 desired, change;
     float vertical;
     float heading, distance, speed, height, drop;
@@ -706,13 +707,25 @@ void lamp_draw_all_glows(void *controller) {
 extern int fast_bsphere_check(void *buf, float value);
 extern void DrawOrientedQuadsAtPoints(void *a0, void *a1, int a2, unsigned int a3, int t0, int t1, float f12, float f13, float f14);
 
+/* What the glows below read from the objects of a group. */
+typedef struct {
+    u8 pad_00[0x1C];
+    f32 glow_phase; /* 0x1C: goes down from 0 to -8 and starts again */
+    u8 pad_20[0x58];
+    f32 glow_size; /* 0x78 */
+    u8 pad_7C[0x1C];
+    s32 view_radius; /* 0x98 */
+    u8 pad_9C[4];
+    Vec4 glow_points[3]; /* 0xA0 */
+} GroupGlowVars;
+
 /* Walks the object's group id list: every entity of kind 0x9B0 in state 1 that passes the
    visibility test gets its phase at +0x1C advanced (while the flag word is clear) and one effect
    call. */
 void lamp_draw_group_glows_a(Moby *controller) {
     unsigned short *idPtr;
     Moby *entity;
-    char *vars;
+    GroupGlowVars *vars;
     float bounds[4];
     int animate;
 
@@ -729,15 +742,15 @@ void lamp_draw_group_glows_a(Moby *controller) {
         if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
                 (entity->flags & 1) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER &&
                 entity->state == 1) {
                 if (animate != 0) {
-                    *(float *)(vars + 0x1C) -= 0.1f;
-                    if (*(float *)(vars + 0x1C) <= -8.0f)
-                        *(float *)(vars + 0x1C) += 8.0f;
+                    vars->glow_phase -= 0.1f;
+                    if (vars->glow_phase <= -8.0f)
+                        vars->glow_phase += 8.0f;
                 }
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 3, 0x60804040, 0x204090, 0x17, *(float *)(vars + 0x78) * 0.8f, *(float *)(vars + 0x78) * 5.0f, *(float *)(vars + 0x1C));
+                DrawOrientedQuadsAtPoints(entity, vars->glow_points, 3, 0x60804040, 0x204090, 0x17, vars->glow_size * 0.8f, vars->glow_size * 5.0f, vars->glow_phase);
             }
         }
         idPtr++;
@@ -751,7 +764,7 @@ void scenery_ship_draw_group_glows(Moby *controller) {
     float bounds[4];
     unsigned short *idPtr;
     Moby *entity;
-    char *vars;
+    GroupGlowVars *vars;
     int animate;
 
     if (controller->group == 0xFF)
@@ -767,15 +780,15 @@ void scenery_ship_draw_group_glows(Moby *controller) {
         if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
                 !(entity->flags & 1) && entity->oclass == MOBY_CLASS_SCENERY_SHIP &&
                 entity->state == 1) {
                 if (animate != 0) {
-                    *(float *)(vars + 0x1C) -= 0.1f;
-                    if (*(float *)(vars + 0x1C) <= -8.0f)
-                        *(float *)(vars + 0x1C) += 8.0f;
+                    vars->glow_phase -= 0.1f;
+                    if (vars->glow_phase <= -8.0f)
+                        vars->glow_phase += 8.0f;
                 }
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, 0xC0, 0x17, *(float *)(vars + 0x78), *(float *)(vars + 0x78) * 7.0f, *(float *)(vars + 0x1C));
+                DrawOrientedQuadsAtPoints(entity, vars->glow_points, 2, 0x605696FF, 0xC0, 0x17, vars->glow_size, vars->glow_size * 7.0f, vars->glow_phase);
             }
         }
         idPtr++;
@@ -787,7 +800,7 @@ void lamp_draw_group_glows_b(Moby *controller) {
     float bounds[4];
     unsigned short *idPtr;
     Moby *entity;
-    char *vars;
+    GroupGlowVars *vars;
     int animate;
 
     if (controller->group == 0xFF)
@@ -803,15 +816,15 @@ void lamp_draw_group_glows_b(Moby *controller) {
         if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
                 !(entity->flags & 1) && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_3 &&
                 entity->state == 1) {
                 if (animate != 0) {
-                    *(float *)(vars + 0x1C) -= 0.1f;
-                    if (*(float *)(vars + 0x1C) <= -8.0f)
-                        *(float *)(vars + 0x1C) += 8.0f;
+                    vars->glow_phase -= 0.1f;
+                    if (vars->glow_phase <= -8.0f)
+                        vars->glow_phase += 8.0f;
                 }
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, 0xC0, 0x17, *(float *)(vars + 0x78), *(float *)(vars + 0x78) * 7.0f, *(float *)(vars + 0x1C));
+                DrawOrientedQuadsAtPoints(entity, vars->glow_points, 2, 0x605696FF, 0xC0, 0x17, vars->glow_size, vars->glow_size * 7.0f, vars->glow_phase);
             }
         }
         idPtr++;
@@ -823,7 +836,7 @@ void lamp_draw_group_glows_b(Moby *controller) {
 void lamp_draw_group_glows_c(Moby *controller) {
     unsigned short *idPtr;
     Moby *entity;
-    char *vars;
+    GroupGlowVars *vars;
     float bounds[4];
     int animate;
 
@@ -840,15 +853,15 @@ void lamp_draw_group_glows_c(Moby *controller) {
         if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
                 (entity->flags & 1) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_9 &&
                 entity->state == 1) {
                 if (animate != 0) {
-                    *(float *)(vars + 0x1C) -= 0.1f;
-                    if (*(float *)(vars + 0x1C) <= -8.0f)
-                        *(float *)(vars + 0x1C) += 8.0f;
+                    vars->glow_phase -= 0.1f;
+                    if (vars->glow_phase <= -8.0f)
+                        vars->glow_phase += 8.0f;
                 }
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x60804040, 0x204090, 0x17, *(float *)(vars + 0x78) * 0.3f, *(float *)(vars + 0x78) * PER_SEC(126), *(float *)(vars + 0x1C));
+                DrawOrientedQuadsAtPoints(entity, vars->glow_points, 2, 0x60804040, 0x204090, 0x17, vars->glow_size * 0.3f, vars->glow_size * PER_SEC(126), vars->glow_phase);
             }
         }
         idPtr++;
@@ -862,7 +875,7 @@ void part_draw_group_glows_a(Moby *controller) {
     float bounds[4];
     unsigned short *idPtr;
     Moby *entity;
-    char *vars;
+    GroupGlowVars *vars;
 
     if (controller->group == 0xFF)
         return;
@@ -876,13 +889,13 @@ void part_draw_group_glows_a(Moby *controller) {
         if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
                 !(entity->flags & 1) && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_5 &&
                 entity->state == 1) {
-                *(float *)(vars + 0x1C) -= 0.1f;
-                if (*(float *)(vars + 0x1C) <= -8.0f)
-                    *(float *)(vars + 0x1C) += 8.0f;
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, 0xC0, 0x17, *(float *)(vars + 0x78) * 0.4f, *(float *)(vars + 0x78) * 4.0f, *(float *)(vars + 0x1C));
+                vars->glow_phase -= 0.1f;
+                if (vars->glow_phase <= -8.0f)
+                    vars->glow_phase += 8.0f;
+                DrawOrientedQuadsAtPoints(entity, vars->glow_points, 2, 0x605696FF, 0xC0, 0x17, vars->glow_size * 0.4f, vars->glow_size * 4.0f, vars->glow_phase);
             }
         }
         idPtr++;
@@ -895,7 +908,7 @@ void part_draw_group_glows_b(Moby *controller) {
     float bounds[4];
     unsigned short *idPtr;
     Moby *entity;
-    char *vars;
+    GroupGlowVars *vars;
 
     if (controller->group == 0xFF)
         return;
@@ -909,13 +922,13 @@ void part_draw_group_glows_b(Moby *controller) {
         if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
                 !(entity->flags & 1) && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_6 &&
                 entity->state == 1) {
-                *(float *)(vars + 0x1C) -= 0.1f;
-                if (*(float *)(vars + 0x1C) <= -8.0f)
-                    *(float *)(vars + 0x1C) += 8.0f;
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, 0xC0, 0x17, *(float *)(vars + 0x78) * 0.4f, *(float *)(vars + 0x78) * 3.0f, *(float *)(vars + 0x1C));
+                vars->glow_phase -= 0.1f;
+                if (vars->glow_phase <= -8.0f)
+                    vars->glow_phase += 8.0f;
+                DrawOrientedQuadsAtPoints(entity, vars->glow_points, 2, 0x605696FF, 0xC0, 0x17, vars->glow_size * 0.4f, vars->glow_size * 3.0f, vars->glow_phase);
             }
         }
         idPtr++;
@@ -927,7 +940,7 @@ void part_draw_group_glows_b(Moby *controller) {
 void part_draw_group_glows_double(Moby *controller) {
     unsigned short *idPtr;
     Moby *entity;
-    char *vars;
+    GroupGlowVars *vars;
     float bounds[4];
     float scaleA;
     float scaleB;
@@ -944,16 +957,16 @@ void part_draw_group_glows_double(Moby *controller) {
         if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
                 (entity->flags & 1) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_7 &&
                 entity->state == 1) {
-                *(float *)(vars + 0x1C) -= 0.1f;
-                if (*(float *)(vars + 0x1C) <= -8.0f)
-                    *(float *)(vars + 0x1C) += 8.0f;
-                scaleA = *(float *)(vars + 0x78) * 0.4f;
-                scaleB = *(float *)(vars + 0x78) * 3.0f;
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x60804020, 0xC00000, 0x17, scaleA, scaleB, *(float *)(vars + 0x1C));
-                DrawOrientedQuadsAtPoints(entity, vars + 0xC0, 1, 0x60804020, 0xC00000, 0x17, scaleA * 1.5f, scaleB * 1.5f, *(float *)(vars + 0x1C));
+                vars->glow_phase -= 0.1f;
+                if (vars->glow_phase <= -8.0f)
+                    vars->glow_phase += 8.0f;
+                scaleA = vars->glow_size * 0.4f;
+                scaleB = vars->glow_size * 3.0f;
+                DrawOrientedQuadsAtPoints(entity, vars->glow_points, 2, 0x60804020, 0xC00000, 0x17, scaleA, scaleB, vars->glow_phase);
+                DrawOrientedQuadsAtPoints(entity, &vars->glow_points[2], 1, 0x60804020, 0xC00000, 0x17, scaleA * 1.5f, scaleB * 1.5f, vars->glow_phase);
             }
         }
         idPtr++;
@@ -965,7 +978,7 @@ void part_draw_group_glows_double(Moby *controller) {
 void part_draw_group_glows_c(Moby *controller) {
     unsigned short *idPtr;
     Moby *entity;
-    char *vars;
+    GroupGlowVars *vars;
     float bounds[4];
     int animate;
 
@@ -982,15 +995,15 @@ void part_draw_group_glows_c(Moby *controller) {
         if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
                 (entity->flags & 1) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_8 &&
                 entity->state == 1) {
                 if (animate != 0) {
-                    *(float *)(vars + 0x1C) -= 0.1f;
-                    if (*(float *)(vars + 0x1C) <= -8.0f)
-                        *(float *)(vars + 0x1C) += 8.0f;
+                    vars->glow_phase -= 0.1f;
+                    if (vars->glow_phase <= -8.0f)
+                        vars->glow_phase += 8.0f;
                 }
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, 0xC0, 0x17, *(float *)(vars + 0x78), *(float *)(vars + 0x78) * 7.0f, *(float *)(vars + 0x1C));
+                DrawOrientedQuadsAtPoints(entity, vars->glow_points, 2, 0x605696FF, 0xC0, 0x17, vars->glow_size, vars->glow_size * 7.0f, vars->glow_phase);
             }
         }
         idPtr++;
@@ -1058,7 +1071,6 @@ void nanotech_crate_init(Moby *moby) {
     moby->unk_7F = 0;
 }
 
-extern void part_kill(void *p);
 extern void DeleteMoby(void *e);
 extern void *g_nanotech_ball_moby_l02 __attribute__((sda));
 

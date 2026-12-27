@@ -22,8 +22,8 @@ typedef union L08Scratch {
 } L08Scratch;
 extern CameraSystem g_camera_l08;
 extern CollisionHit g_collision_hit_l08;
-extern int level_set_game_state_pair_pal(int, int, unsigned int);
-extern void ref_L08_0041EA88_00(void *, int);
+extern int ui_set_hook_pal(int, int, unsigned int);
+extern int hero_set_move_state_l00_pal(void *, int);
 
 /* Ends the hero's ride on a vehicle: frees the vehicle's effects, resets the hero's state and places the hero on the ground in front of the vehicle. */
 void vehicle_end_ride_pal(Moby *vehicle)
@@ -33,9 +33,9 @@ void vehicle_end_ride_pal(Moby *vehicle)
 
     vars = vehicle->pvars;
     script_queue_keyed_request(vars->request_key, vars->request);
-    level_set_game_state_pair_pal(0, 0, 1);
+    ui_set_hook_pal(0, 0, 1);
     g_hero.hide_hero = 0;
-    ref_L08_0041EA88_00(0, 1);
+    hero_set_move_state_l00_pal(0, 1);
     g_hero.motion.platform_delta[2] = PAL_SPEED(PER_SEC(10));
     g_hero.ship_class = -1;
     g_hero.ship_moby = 0;

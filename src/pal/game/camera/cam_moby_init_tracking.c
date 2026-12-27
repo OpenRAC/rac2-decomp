@@ -4,6 +4,18 @@
 #include "game/math.h"
 
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/ui.h"
+
+typedef struct TargetSeekerVars {
+    /* 0x00 */ u8 pad_00[0x38];
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ f32 unk_3C;
+    /* 0x40 */ u8 pad_40[0x1C];
+    /* 0x5C */ u8 mode;
+    /* 0x5D */ u8 pad_5D[0x1];
+    /* 0x5E */ u8 unk_5E;
+} TargetSeekerVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CamMobyVars {
@@ -32,107 +44,94 @@ typedef struct TargetSeekerUpdateVars {
     /* 0x5E */ u8 unk_5E;
 } TargetSeekerUpdateVars;
 
-extern int moby_get_joint_matrix(void *, void *, int, int);
-extern void moby_get_joint_midpoint(void *, int, void *);
-
-void cam_moby_init_tracking_pal(Moby *obj, int mode, int index, void *a, void *b, unsigned char tag, float angle) {
-    CamMobyVars *p;
-    float local[4];
+void cam_moby_init_tracking_pal(Moby *obj, int mode, int index, void *target, void *aim, unsigned char tag, float angle) {
+    CamMobyVars *vars;
+    float target_pos[4];
     obj->collision = 0;
     obj->flags|=MOBY_OWN_MATRIX;
-    p = obj->pvars;
-    qcopy(p, a);
-    qcopy(p->unk_10, b);
-    p->unk_38 = 0.45f;
-    p->unk_3C = PAL_SPEED(PER_SEC(2));
-    p->unk_40 = 0.5f;
-    p->unk_44 = PAL_SPEED(PER_SEC(DEG(45)));
-    p->unk_48 = angle*PAL_ACCEL(PER_SEC_SQ(1));
-    p->unk_4C = PAL_ACCEL(DEG_PER_SEC(6));
-    p->unk_34 = 150;
-    ((char *)p)[0x5e] = tag;
-    ((char *)p)[0x5d] = mode;
-    ((char *)p)[0x58] = 0;
-    ((char *)p)[0x5c] = 0;
-    p->unk_30 = 0;
+    vars = obj->pvars;
+    qcopy(vars, target);
+    qcopy(vars->unk_10, aim);
+    vars->unk_38 = 0.45f;
+    vars->unk_3C = PAL_SPEED(PER_SEC(2));
+    vars->unk_40 = 0.5f;
+    vars->unk_44 = PAL_SPEED(PER_SEC(DEG(45)));
+    vars->unk_48 = angle*PAL_ACCEL(PER_SEC_SQ(1));
+    vars->unk_4C = PAL_ACCEL(DEG_PER_SEC(6));
+    vars->unk_34 = 150;
+    ((char *)vars)[0x5e] = tag;
+    ((char *)vars)[0x5d] = mode;
+    ((char *)vars)[0x58] = 0;
+    ((char *)vars)[0x5c] = 0;
+    vars->unk_30 = 0;
     switch (mode) {
         case 2:
-        p->unk_36 = index;
+        vars->unk_36 = index;
         obj->parts_left = (1<<index)|0x8000;
-        ((char *)p)[0x58] = moby_get_joint_matrix(obj, p->unk_20, p->unk_30, index);
-        FastVecSub(p->unk_20, p->unk_20, obj->position);
-        vec_transform_by_object_or_given(obj, p->unk_20, p->unk_20, 0);
+        ((char *)vars)[0x58] = moby_get_joint_matrix(obj, vars->unk_20, vars->unk_30, index);
+        FastVecSub(vars->unk_20, vars->unk_20, obj->position);
+        vec_transform_by_object_or_given(obj, vars->unk_20, vars->unk_20, 0);
         break;
         case 0: case 3:
-        FastVecScale(p->unk_20, obj, 0.0009765625f);
-        p->unk_20[3] = obj->bsphere[3]*0.0009765625f;
-        FastVecSub(p->unk_20, p->unk_20, obj->position);
-        vec_transform_by_object_or_given(obj, p->unk_20, p->unk_20, 0);
+        FastVecScale(vars->unk_20, obj, 0.0009765625f);
+        vars->unk_20[3] = obj->bsphere[3]*0.0009765625f;
+        FastVecSub(vars->unk_20, vars->unk_20, obj->position);
+        vec_transform_by_object_or_given(obj, vars->unk_20, vars->unk_20, 0);
         break;
         case 1:
-        p->unk_36 = index;
+        vars->unk_36 = index;
         obj->parts_left = (mode<<index)|0x8000;
-        moby_get_joint_midpoint(obj, index, local);
-        FastVecSub(p->unk_20, local, obj->position);
-        vec_transform_by_object_or_given(obj, p->unk_20, p->unk_20, 0);
+        moby_get_joint_midpoint(obj, index, target_pos);
+        FastVecSub(vars->unk_20, target_pos, obj->position);
+        vec_transform_by_object_or_given(obj, vars->unk_20, vars->unk_20, 0);
         break;
     }
 }
 
-
-extern void Fdb046c5d_FUN_002742E8(void *);
-extern void Fdb046c5d_FUN_00274128(void *);
-extern int Fdb046c5d_FUN_00274500(void *);
 extern void Fdb046c5d_FUN_00282F20(float, void *, void *);
-extern void Fdb046c5d_FUN_00282DD8(void *, void *, void *);
-extern void Fdb046c5d_FUN_00274A88(void *, void *, void *);
-extern void Fdb046c5d_FUN_002AFFD8(void *, void *, int);
-extern int Fdb046c5d_FUN_00274BA8(void *, void *, void *, float, float);
-extern int Fdb046c5d_FUN_002E5CF8(int, int, void *);
-extern unsigned int Fdb046c5d_FUN_00274768(void *, int, void *);
-extern int Fdb046c5d_FUN_002E5F00(int, void *);
-extern char Fdb046c5d_D_001BAFC0[];
+extern int vec_shorten_by_dot(void *, void *, void *, float, float);
+extern char g_coll_hit_normal[];
 
 int target_seeker_update_pal(Moby *obj)
 {
     float buf[4];
     float out[4];
-    TargetSeekerUpdateVars *p;
-    char *seeker_pos;
-    unsigned char k;
-    int r;
-    int sound_id;
-    int target_slot;
+    TargetSeekerVars *vars;
+    char *scratch;
+    unsigned char mode;
+    int result;
+    int effectHandle;
+    int hitResult;
 
-    p = obj->pvars;
-    k = p->unk_5C;
-    if (k >= 3)
+    vars = obj->pvars;
+    mode = vars->mode;
+    if (mode >= 3)
         return 1;
-    if (k != 0)
-        Fdb046c5d_FUN_002742E8(obj);
+    if (mode != 0)
+        moby_slide_along_hit_points(obj);
     else
-        Fdb046c5d_FUN_00274128(obj);
+        path_apply_move_step(obj);
 
-    target_slot = Fdb046c5d_FUN_00274500(obj);
-    if (target_slot == -1)
+    hitResult = moby_push_out_of_hit_point(obj);
+    if (hitResult == -1)
         return 0;
 
-    seeker_pos = Fdb046c5d_D_001BAFC0;
-    sound_id = -1;
-    Fdb046c5d_FUN_00282F20(1.0f, seeker_pos, seeker_pos);
-    Fdb046c5d_FUN_00282DD8(buf, seeker_pos, p);
-    Fdb046c5d_FUN_00274A88(obj, (char *)p + 0x10, buf);
-    Fdb046c5d_FUN_002AFFD8(obj->position, out, 1);
-    r = Fdb046c5d_FUN_00274BA8(p, seeker_pos, out, p->unk_38, p->unk_3C);
-    if (r == 0) {
-        if (p->unk_5E != 255 && p->unk_5C == 0)
-            sound_id = Fdb046c5d_FUN_002E5CF8(p->unk_5E, 0, obj);
-        Fdb046c5d_FUN_00274768(obj, target_slot, out);
+    scratch = g_coll_hit_normal;
+    effectHandle = -1;
+    Fdb046c5d_FUN_00282F20(1.0f, scratch, scratch);
+    FastVecCross(buf, scratch, vars);
+    coll_clamp_movement_vector(obj, (char *)vars + 0x10, buf);
+    gravity_get_up_direction(obj->position, out, 1);
+    result = vec_shorten_by_dot(vars, scratch, out, vars->unk_38, vars->unk_3C);
+    if (result == 0) {
+        if (vars->unk_5E != 255 && vars->mode == 0)
+            effectHandle = PlayMobySound(vars->unk_5E, 0, obj);
+        coll_append_hit_point_index(obj, hitResult, out);
     } else {
-        if (p->unk_5E != 255)
-            sound_id = Fdb046c5d_FUN_002E5CF8(p->unk_5E, 0, obj);
+        if (vars->unk_5E != 255)
+            effectHandle = PlayMobySound(vars->unk_5E, 0, obj);
     }
-    if (sound_id != -1)
-        Fdb046c5d_FUN_002E5F00(sound_id, (char *)p + 0x20);
+    if (effectHandle != -1)
+        snd_set_voice_offset(effectHandle, (char *)vars + 0x20);
     return 0;
 }

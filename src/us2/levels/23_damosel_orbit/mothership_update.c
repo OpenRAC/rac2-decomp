@@ -1,4 +1,4 @@
-/* mothership_update_us2, the USA v2.00 copy of mothership_update: the same C, where rename level_store_value_pair becomes level_store_value_pair_us2; rename level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_us2; rename hero_l22_set_move_state becomes hero_l22_set_move_state_us2. */
+/* mothership_update_us2, the USA v2.00 copy of mothership_update: the same C, where rename level_store_value_pair becomes level_store_value_pair_us2; rename ui_show_help_short_l00 becomes ui_show_help_short_l00_us2; rename hero_set_move_state_l22 becomes hero_set_move_state_l22_us2. */
 /* mothership_update_us2: boss set-up and per-frame refresh for Damosel orbit.
  * Quad v[10] reproduces retail's 0x100 frame; v[2..9] are never touched (allowed by owner
  * ruling of 8 November 2026, precedent moby_rescale_vector.c).
@@ -103,7 +103,7 @@ extern int g_boss_fight_timer;
 extern int g_mothership_blast_reset_flag __attribute__((sda));
 extern int g_charged_blast_fired_flag __attribute__((sda));
 extern int g_charged_blast_armed_flag __attribute__((sda));
-extern int g_charged_l23_blast_timer __attribute__((sda));
+extern int g_charged_blast_timer_l23 __attribute__((sda));
 extern int g_boss_player_seen_flag;
 extern int g_boss_damage_phase_started __attribute__((sda));
 extern int g_enemy_effect_param;
@@ -155,8 +155,8 @@ extern void mothership_advance_scan_slot(Moby *);
 extern void level_store_value_pair_us2(int, int);
 extern int mothership_call_helper_return_true(void);
 extern int L23_DrawEncounterHud(void);
-extern int hero_l22_set_move_state_us2(int, int);
-extern int level_l00_call_module_handler_with_arg_9_us2(int, int);
+extern int hero_set_move_state_l22_us2(int, int);
+extern int ui_show_help_short_l00_us2(int, int);
 extern void UpdateShieldHitsAndStrength(Moby *);
 
 /* Initialize the encounter objects and refresh their shared presentation state. */
@@ -180,7 +180,7 @@ void mothership_update_us2(Moby *moby) {
         g_mothership_blast_reset_flag = 0;
         g_charged_blast_fired_flag = 0;
         g_charged_blast_armed_flag = 0;
-        g_charged_l23_blast_timer = 0;
+        g_charged_blast_timer_l23 = 0;
         g_boss_player_seen_flag = 0;
         g_boss_damage_phase_started = 0;
         state->m620 = 0;
@@ -370,13 +370,13 @@ void mothership_update_us2(Moby *moby) {
             g_hero.move_lock_timer = 20;
             pad->pressed = 0;
             g_boss_hud_timer = g_mothership_init_value_a;
-            level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x2fed), -1);
+            ui_show_help_short_l00_us2(GetLocalizedString(0x2fed), -1);
         } else if (g_boss_part_age_counter < 30) {
             g_hero.state.current = HERO_STATE_IDLE;
             cancel_hero_item_animation();
             release_moby_animation_slot(g_hero.moby, (&g_hero.vehicle_hp));
             g_hero.giant_clank_high_jump = 0;
-            hero_l22_set_move_state_us2(HERO_STATE_IDLE, 1);
+            hero_set_move_state_l22_us2(HERO_STATE_IDLE, 1);
         }
     }
     gravity_get_up_direction(moby->position, state->m410, 0);

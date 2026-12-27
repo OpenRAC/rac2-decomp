@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/water_pool.h"
 
 /* The level's ripple state, read and written through $gp: a flag byte, the clock float
    the two frame functions share, and the two row indexes the frame walks.  Their
@@ -15,7 +16,7 @@ extern void water_submit_patches_range(u32 patches, s32 count, s32 a2, void *a3)
    swaps the two row indexes and rewinds the clock.  The flag value and the row stride
    are named so that the compiler keeps them in registers, as the retail does. */
 /* Updates every active water ripple patch for this frame and swaps the row buffers. */
-void water_update_active_patches(void *patches, s32 count) {
+void water_update_active_patches(PoolTile *tiles, s32 count) {
     s32 i = 0;
     s32 prevRow;
 
@@ -23,23 +24,23 @@ void water_update_active_patches(void *patches, s32 count) {
         f32 high = 0.35f;
         s32 one = 1;
         f32 low = 0.00625f;
-        u32 stride = 0x5C0;
-        u8 *patch = (u8 *)patches;
+        u32 stride = sizeof(tiles->height[0]);
+        PoolTile *tile = tiles;
 
         while (i < count) {
-            if (*(u16 *)(patch + 0x1E) != 0) {
-                if (*(u32 *)(patch + 0x48) != 0) {
+            if (tile->blocks != 0) {
+                if (tile->is_frozen != 0) {
                     g_water_ripple_damp_small_waves = one;
                     g_water_ripple_damping = high;
                 } else {
                     g_water_ripple_damp_small_waves = 0;
                     g_water_ripple_damping = low;
                 }
-                ripple_heights_to_scratchpad(0x70000000, patch + (g_water_ripple_current_row * stride + 0x50));
-                water_submit_patches_range(0x70000000, i, g_water_ripple_previous_row, patches);
+                ripple_heights_to_scratchpad(0x70000000, (u8 *)tile->height + g_water_ripple_current_row * stride);
+                water_submit_patches_range(0x70000000, i, g_water_ripple_previous_row, tiles);
             }
             i++;
-            patch += 0x1190;
+            tile++;
         }
     }
     prevRow = g_water_ripple_current_row;

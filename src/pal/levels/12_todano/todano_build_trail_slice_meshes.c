@@ -3,6 +3,8 @@
 #include "vector_math.h"
 #include "game/ui.h"
 #include "enums/level.h"
+#include "structs/moby.h"
+
 extern int g_current_map_index;
 extern char g_trail_slice_mesh[];
 extern int g_trail_slice_source __attribute__((sda));
@@ -12,38 +14,38 @@ extern ScenePlaybackState g_scene_playback_state_l12;
 void todano_build_trail_slice_meshes_pal(void)
 {
     int index;
-    void *screen;
-    float mesh_scale;
-    char *source;
+    Moby *obj;
+    float scale;
+    char *srcRow;
     int i;
-    int offset;
+    int rowOffset;
 
     if (g_current_map_index != LEVEL_TODANO)
         return;
 
-    screen = 0;
+    obj = 0;
     index = -1;
     if ((unsigned int)g_scene_playback_state_l12.selected < 2) {
-        screen = tv_screen_find_nearest(0.0f, 0.0f, 0.0f);
+        obj = tv_screen_find_nearest(0.0f, 0.0f, 0.0f);
         index = 2;
     }
-    if (index != -1 && screen != 0) {
+    if (index != -1 && obj != 0) {
         if ((int *)g_scene_playback_state_l12.objects[index] != 0) {
-            char *position = screen + 0x10;
-            char *basis = screen + 0xC0;
+            char *objPos = obj->position;
+            char *objRot = obj->rot_rows;
             *(int *)&g_scene_playback_state_l12.capture = (int)g_trail_slice_mesh;
-            source = (char *)&g_trail_slice_source;
-            offset = 0x20;
+            srcRow = (char *)&g_trail_slice_source;
+            rowOffset = 0x20;
             i = 3;
-            mesh_scale = *(float *)(screen + 0x2C) / *(float *)(*(int *)(screen + 0x24) + 0x24);
+            scale = obj->scale / obj->pclass->scale;
             for (; i >= 0; i--) {
-                matrix_mul_vec3((char *)((int)g_scene_playback_state_l12.capture + offset), source, basis);
-                FastVecScale((char *)((int)g_scene_playback_state_l12.capture + offset),
-                              (char *)((int)g_scene_playback_state_l12.capture + offset), mesh_scale);
-                FastVecAdd((char *)((int)g_scene_playback_state_l12.capture + offset),
-                              (char *)((int)g_scene_playback_state_l12.capture + offset), position);
-                offset += 0x10;
-                source += 0x10;
+                matrix_mul_vec3((char *)((int)g_scene_playback_state_l12.capture + rowOffset), srcRow, objRot);
+                FastVecScale((char *)((int)g_scene_playback_state_l12.capture + rowOffset),
+                              (char *)((int)g_scene_playback_state_l12.capture + rowOffset), scale);
+                FastVecAdd((char *)((int)g_scene_playback_state_l12.capture + rowOffset),
+                              (char *)((int)g_scene_playback_state_l12.capture + rowOffset), objPos);
+                rowOffset += 0x10;
+                srcRow += 0x10;
             }
             *(int *)((int)g_scene_playback_state_l12.capture + 0x68) = (int *)g_scene_playback_state_l12.objects[index];
         }

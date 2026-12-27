@@ -3,6 +3,7 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "game/camera.h"
 
 /* cam_follow_sweep_probe: -G8 for the $gp constants, -g for the line label that pads the final
  * div.s, and -fstrict-aliasing: retail schedules the halfword store at state+0x34 after the
@@ -17,7 +18,6 @@ extern const float g_cam_follow_min_distance __attribute__((sda));
 extern void *g_cam_collision_mask_alt_l00[] __attribute__((sda));
 extern int coll_is_point_in_grid(void *);
 extern int cam_is_step_behind_plane(void *, int, void *, float);
-extern int cam_push_point_out_of_walls(void *, void *, int, float, float);
 #define F(p,n) (*(float *)((char *)(p)+(n)))
 #define S(p,n) (*(short *)((char *)(p)+(n)))
 #define P(p,n) (*(char **)((char *)(p)+(n)))

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "pal_frames.h"
 #include "vector_math.h"
 /* spawn_effect_particle_ring_pal, the PAL copy of SpawnEffectParticleRing: the same C, where expr 0.016666668f becomes 0.020000001f; scale math_random_int_range(g_glow_alpha_min, g_glow_effect_params[0].alpha[1]). */
@@ -22,7 +23,7 @@ extern struct Pair g_glow_range_pair NOT_SDA;
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 
 /* Spawns the effect's burst: 32 pairs of particles in a ring around the object. */
-void spawn_effect_particle_ring_pal(char *obj)
+void spawn_effect_particle_ring_pal(Moby *obj)
 {
     float pos[4] __attribute__((aligned(16)));
     struct Pair speed, range;
@@ -30,7 +31,7 @@ void spawn_effect_particle_ring_pal(char *obj)
     int i, alpha, color;
     float angle, zero, r, t;
 
-    qcopy(pos, obj + 0x10);
+    qcopy(pos, obj->position);
     t = 0.5f;
     pos[2] += t;
     angle = zero = 0.0f;

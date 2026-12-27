@@ -5,10 +5,10 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "structs/moby.h"
+#include "game/collision.h"
 
 extern CollisionHit g_collision_hit_l00;
 extern int g_spherical_world_l00[] __attribute__((sda));
-extern int coll_test_point(void *, int, void *, float);
 
 /* Pushes a moving object out of walls and slides its speed along the wall it hit. */
 void coll_object_with_walls(Moby *object)

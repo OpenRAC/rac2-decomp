@@ -86,31 +86,30 @@ extern Moby *g_moby_pool_start_l02 MACRO_ADDR;
 extern char *objects_sda SDATA(D_L02_001B359C);
 extern Cuboid *g_cuboids_l02 MACRO_ADDR;
 extern int g_level_frame_count_l02 MACRO_ADDR;
-extern int level_get_table_entry_short(int);
 extern void trigger_subtitle_in_cuboid_pal(int,int,int,int,int);
 extern int subtitle_request_voice_line_pal(int,int);
 extern int arena_is_challenge_running(void *),chainblade_is_state_active(void *);
 extern void hero_reset_position_and_direction_pal(void *,void *,int,int);
 void hint_trigger_update_pal(Moby *moby) {
-    HintState *s=moby->pvars;
+    HintState *hints=moby->pvars;
 
     switch(moby->state) { default: return; case 0: {
-        moby->update_dist=255; s->value60=0;s->value64=0;s->value50=0;s->value90=0;
-        s->value94=1000;s->value2C=150;s->value98=500;
+        moby->update_dist=255; hints->value60=0;hints->value64=0;hints->value50=0;hints->value90=0;
+        hints->value94=1000;hints->value2C=150;hints->value98=500;
         moby_set_state(moby,1,-1);
     break; } case 1: {
         HintHistory *base;
         int mode=level_get_table_entry_short(2);
         if(mode==2 && level_get_table_entry_short(0)!=mode) {
             base=(HintHistory *)&g_game_flag_table;
-            if(!(((GameFlagTable *)base)->intro&4) && IsPointInCuboid(g_hero.motion.pos,s->value9C) && (PAL_FRAMES(timer_sda)-g_progress_statistics[38].last_time>360000 || !g_progress_statistics[38].count)) {
+            if(!(((GameFlagTable *)base)->intro&4) && IsPointInCuboid(g_hero.motion.pos,hints->value9C) && (PAL_FRAMES(timer_sda)-g_progress_statistics[38].last_time>360000 || !g_progress_statistics[38].count)) {
                 ((GameFlagTable *)base)->intro|=4;hud_queue_hint_message(0xa3c,0x93);
             }
         }
         base=&g_subtitle_history;
         if(base->countF0<65535) {
             if(g_item_owned_flags[ITEM_TRACTOR_BEAM]) base->countF0=65535;
-            else if(IsPointInCuboid(g_hero.motion.pos,*(int *)(s))) {
+            else if(IsPointInCuboid(g_hero.motion.pos,*(int *)(hints))) {
                 if(base->countF0) {
                     if(PAL_FRAMES(g_frame_counter)-base->timeF4>900 || !base->timeF4)subtitle_request_voice_line_pal(0x9bd,0x14);
                     else if(base->timeF4<PAL_FRAMES(g_frame_counter))base->timeF4=PAL_FRAMES(g_frame_counter);
@@ -129,41 +128,41 @@ void hint_trigger_update_pal(Moby *moby) {
                 if((count&0xffff)>=3000){subtitle_request_voice_line_pal(0x9c5,0x1c);base->count152=0;}
             } else {if(base->time154<PAL_FRAMES(g_frame_counter))base->time154=PAL_FRAMES(g_frame_counter);base->count152=0;}
         }
-        trigger_subtitle_in_cuboid_pal(0x9bf,0x16,2,s->value10,s->value14);
+        trigger_subtitle_in_cuboid_pal(0x9bf,0x16,2,hints->value10,hints->value14);
         if(g_subtitle_history.count120<65535) {
-            if(g_progress_statistics[7].count>=3 || IsPointInCuboid(g_hero.motion.pos,s->value24))g_subtitle_history.count120=65535;
-            else if(IsPointInCuboid(g_hero.motion.pos,s->value20)) {
+            if(g_progress_statistics[7].count>=3 || IsPointInCuboid(g_hero.motion.pos,hints->value24))g_subtitle_history.count120=65535;
+            else if(IsPointInCuboid(g_hero.motion.pos,hints->value20)) {
                 if(PAL_FRAMES(timer_sda)-g_subtitle_history.time124>900 || !g_subtitle_history.time124)subtitle_request_voice_line_pal(0x9c1,0x18);
                 else if(g_subtitle_history.time124<PAL_FRAMES(timer_sda))g_subtitle_history.time124=PAL_FRAMES(timer_sda);
             }
         }
-        trigger_subtitle_in_cuboid_pal(0x9c2,0x19,1,s->value30,s->value34);
+        trigger_subtitle_in_cuboid_pal(0x9c2,0x19,1,hints->value30,hints->value34);
         if(!g_subtitle_history.count138) {
-            if(!s->value3C && unlock_sda)s->value3C=1;
+            if(!hints->value3C && unlock_sda)hints->value3C=1;
             if(g_item_owned_flags[ITEM_ELECTROLYZER])g_subtitle_history.count138=65535;
-            if(s->value3C && IsPointInCuboid(g_hero.motion.pos,s->value38))subtitle_request_voice_line_pal(0x9c3,0x1a);
+            if(hints->value3C && IsPointInCuboid(g_hero.motion.pos,hints->value38))subtitle_request_voice_line_pal(0x9c3,0x1a);
         }
-        trigger_subtitle_in_cuboid_pal(0x9c4,0x1b,0,s->value44,-1);
-        if(arena_is_challenge_running(&g_moby_pool_start_l02[s->value68])) {
-            if(fast_dec_word_timer(&s->value94) && (((g_game_flag_table.timers>>g_current_map_index[0])^1)&1)) {
+        trigger_subtitle_in_cuboid_pal(0x9c4,0x1b,0,hints->value44,-1);
+        if(arena_is_challenge_running(&g_moby_pool_start_l02[hints->value68])) {
+            if(fast_dec_word_timer(&hints->value94) && (((g_game_flag_table.timers>>g_current_map_index[0])^1)&1)) {
                 if(!g_progress_statistics[20].count || PAL_FRAMES(timer_sda)-g_progress_statistics[20].last_time>35000)hud_queue_hint_message(0x9c9,0x20);
                 g_game_flag_table.timers|=1<<g_current_map_index[0];
             }
-            if(chainblade_is_state_active(&g_moby_pool_start_l02[s->value6C]) && (!g_progress_statistics[37].count || PAL_FRAMES(timer_sda)-g_progress_statistics[37].last_time>60000) && fast_dec_word_timer(&s->value98) && g_subtitle_history.value2C0>=0)subtitle_request_voice_line_pal(0x9e3,0x3a);
+            if(chainblade_is_state_active(&g_moby_pool_start_l02[hints->value6C]) && (!g_progress_statistics[37].count || PAL_FRAMES(timer_sda)-g_progress_statistics[37].last_time>60000) && fast_dec_word_timer(&hints->value98) && g_subtitle_history.value2C0>=0)subtitle_request_voice_line_pal(0x9e3,0x3a);
         }
         if(g_spherical_world_l02) {
-            if(IsPointInCuboid(g_hero.motion.pos,s->value4C) && !g_subtitle_history.count15C) {hud_queue_hint_message(0x9c6,0x1d);s->value90=180000;}
-            if(fast_dec_word_timer(&s->value90)){hud_queue_hint_message(0x9c6,0x1d);s->value90=180000;}
-            if(PAL_FRAMES(g_frame_counter)-g_progress_statistics[35].last_time<60)s->value90=180000;
+            if(IsPointInCuboid(g_hero.motion.pos,hints->value4C) && !g_subtitle_history.count15C) {hud_queue_hint_message(0x9c6,0x1d);hints->value90=180000;}
+            if(fast_dec_word_timer(&hints->value90)){hud_queue_hint_message(0x9c6,0x1d);hints->value90=180000;}
+            if(PAL_FRAMES(g_frame_counter)-g_progress_statistics[35].last_time<60)hints->value90=180000;
         }
-        if(IsPointInCuboid(g_hero.motion.pos,s->value78) && (!g_progress_statistics[37].count || PAL_FRAMES(timer_sda)-g_progress_statistics[37].last_time>60000) && !g_game_flag_table.hint && g_subtitle_history.value2C0>=0)subtitle_request_voice_line_pal(0x9e3,0x3a);
-        if(IsPointInCuboid(g_hero.motion.pos,s->value38))g_game_flag_table.hint=1;
-        if(g_item_owned_flags[ITEM_TRACTOR_BEAM])trigger_subtitle_in_cuboid_pal(0x9f1,0x48,2,s->value7C,-1);
-        if(g_level_frame_count_l02<3 && g_item_owned_flags[ITEM_ELECTROLYZER] && !flag_is_third_pending_set(objects_sda+(s->value88<<8)) && IsPointInCuboid(g_hero.motion.pos,s->value80)) {
+        if(IsPointInCuboid(g_hero.motion.pos,hints->value78) && (!g_progress_statistics[37].count || PAL_FRAMES(timer_sda)-g_progress_statistics[37].last_time>60000) && !g_game_flag_table.hint && g_subtitle_history.value2C0>=0)subtitle_request_voice_line_pal(0x9e3,0x3a);
+        if(IsPointInCuboid(g_hero.motion.pos,hints->value38))g_game_flag_table.hint=1;
+        if(g_item_owned_flags[ITEM_TRACTOR_BEAM])trigger_subtitle_in_cuboid_pal(0x9f1,0x48,2,hints->value7C,-1);
+        if(g_level_frame_count_l02<3 && g_item_owned_flags[ITEM_ELECTROLYZER] && !flag_is_third_pending_set(objects_sda+(hints->value88<<8)) && IsPointInCuboid(g_hero.motion.pos,hints->value80)) {
             Cuboid *q;
-            state_set_flag_one();q=&g_cuboids_l02[s->value84];hero_reset_position_and_direction_pal(q->position,q->rotation,0,1);
+            state_set_flag_one();q=&g_cuboids_l02[hints->value84];hero_reset_position_and_direction_pal(q->position,q->rotation,0,1);
         }
-        if(IsPointInCuboid(g_hero.motion.pos,s->value28)) {
+        if(IsPointInCuboid(g_hero.motion.pos,hints->value28)) {
             if(PAL_FRAMES(timer_sda)-g_subtitle_history.time61C>100 || !g_subtitle_history.time61C)subtitle_request_voice_line_pal(0xa2b,0x82);
             else if(g_subtitle_history.time61C<PAL_FRAMES(timer_sda))g_subtitle_history.time61C=PAL_FRAMES(timer_sda);
         }

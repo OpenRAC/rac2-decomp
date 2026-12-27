@@ -1,7 +1,7 @@
 #include "names.h"
-/* hero_l20_update_timers_pal, the PAL copy of hero_l20_update_timers: the same C, where hero_ease_lean_to_upright
-   becomes hero_ease_lean_to_upright_pal; 0.0016666668f becomes 0.002f; hero_l20_set_move_state becomes
-   hero_l20_set_move_state_pal; 120 becomes 100; 0.016666668f becomes 0.020000001f; hero_update_landing_slide
+/* hero_update_timers_l20_pal, the PAL copy of hero_update_timers_l20: the same C, where hero_ease_lean_to_upright
+   becomes hero_ease_lean_to_upright_pal; 0.0016666668f becomes 0.002f; hero_set_move_state_l20 becomes
+   hero_set_move_state_l20_pal; 120 becomes 100; 0.016666668f becomes 0.020000001f; hero_update_landing_slide
    becomes hero_update_landing_slide_pal; hero_record_play_counters becomes hero_record_play_counters_pal. */
 #include "common.h"
 #include "pal_units.h"
@@ -19,17 +19,17 @@ extern int g_level_frame_count_l20;
 
 
 extern Moby *g_target_list_l20[];
-extern unsigned char g_hero_l20_timer_records[];
+extern unsigned char g_hero_timer_records_l20[];
 extern int g_current_game_mode_l20;
 extern float g_black_fade_l20, g_white_fade_l20;
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
 extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
-extern s32 hero_l20_set_move_state_pal(int, int);
+extern s32 hero_set_move_state_l20_pal(int, int);
 
 /* Corresponds to RAC1 update_hero_timers_and_reach_state in
  * src/overlays/shared/hero_vehicle_and_collision.c. */
-void hero_l20_update_timers_pal(void) {
-    Moby *moby;
+void hero_update_timers_l20_pal(void) {
+    Moby *m;
     unsigned char *pos;
     HeroMotion *hero;
     float sum[4], delta[4];
@@ -98,7 +98,7 @@ void hero_l20_update_timers_pal(void) {
     if (g_hero.health.hp && !g_current_game_mode_l20 && g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
         g_hero.move_lock_timer = 0;
         g_hero.health.hp = 0;
-        hero_l20_set_move_state_pal(HERO_STATE_RECEIVER_BOT_DYING, 1);
+        hero_set_move_state_l20_pal(HERO_STATE_RECEIVER_BOT_DYING, 1);
     }
     if (!g_current_game_mode_l20) {
         if (g_black_fade_l20>0) g_hero.black_fade_frames++;
@@ -115,21 +115,21 @@ void hero_l20_update_timers_pal(void) {
         }
     }
     if (g_hero.charge_hit_timer) {
-        for (i = 0;(moby = g_target_list_l20[i]) != 0;i++) {
-            if (moby_is_in_special_class_range(moby) || (moby && (unsigned char *)moby->pclass && moby->pclass->type == 22)) {
-                if ((g_level_frame_count_l20&7) == (((int)moby>>8)&7) || !math_random_int_below(4)) {
+        for (i = 0;(m = g_target_list_l20[i]) != 0;i++) {
+            if (moby_is_in_special_class_range(m) || (m && (unsigned char *)m->pclass && m->pclass->type == 22)) {
+                if ((g_level_frame_count_l20&7) == (((int)m>>8)&7) || !math_random_int_below(4)) {
                     hero = &g_hero.motion;
-                    pos = ((unsigned char *)moby->position);
+                    pos = ((unsigned char *)m->position);
                     if (fast_vec_dist(hero, pos)<15.37f) {
                         FastVecSub(sum, pos, hero);
                         vec_scale_to_length(sum, sum, 1.7f);
-                        moby_queue_hit(moby, (int)g_hero.moby, 0x4000000, hero, sum, 1.0f);
+                        moby_queue_hit(m, (int)g_hero.moby, 0x4000000, hero, sum, 1.0f);
                     }
                 }
             }
         }
     }
-    for (i = 0;i<4;i++) fast_dec_word_timer(g_hero_l20_timer_records+i*0x70);
+    for (i = 0;i<4;i++) fast_dec_word_timer(g_hero_timer_records_l20+i*0x70);
     g_hero.current_path_dist = 9999.0f;
     if (g_hero.air_frames && cam_get_view_space_height(g_hero.motion.velocity)<0) {
         if (g_hero.pos_history_count != 32) goto history_done;
@@ -190,9 +190,9 @@ history_done:
     }
     else qcopy(g_hero.motion.near_ground_point, g_hero.motion.body_center);
     {
-        Moby *held_moby = g_hero.lock_moby;
-        if (held_moby) {
-            if (!(held_moby->flags&0x1000) || held_moby == g_hero.ground_moby) g_hero.lock_moby = 0;
+        Moby *heldMoby = g_hero.lock_moby;
+        if (heldMoby) {
+            if (!(heldMoby->flags&0x1000) || heldMoby == g_hero.ground_moby) g_hero.lock_moby = 0;
             if (g_hero.lock_moby && g_hero.items[0].item_id != ITEM_TRACTOR_BEAM) g_hero.lock_moby = 0;
         }
     }

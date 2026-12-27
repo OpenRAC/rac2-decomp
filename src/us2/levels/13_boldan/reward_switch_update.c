@@ -24,12 +24,12 @@ extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern int g_current_game_mode_l13;
-extern char g_str_l13_reward_switch_debug[];
+extern char g_str_reward_switch_debug_l13[];
 extern int g_level_frame_count_l13;
 extern Cuboid *g_cuboids_l13;
 extern RequestQueue g_request_queue_l13;
 extern short **g_reward_switch_links[];
-extern char g_str_l13_reward_switch_debug_2[];
+extern char g_str_reward_switch_debug_2_l13[];
 
 
 /* Reward switch (USA v2.00): when the hero steps on it, it queues the linked requests and
@@ -79,7 +79,7 @@ void reward_switch_update_us2(Moby *moby)
                         continue;
                 }
                 if (req_push_queue(&g_request_queue_l13, e) == 0 && i == 0) {
-                    STUB_printf(g_str_l13_reward_switch_debug_2, moby->oclass, moby->uid, g_current_map_index, vars->request_list, e);
+                    STUB_printf(g_str_reward_switch_debug_2_l13, moby->oclass, moby->uid, g_current_map_index, vars->request_list, e);
                     return;
                 }
                 fail = 0;
@@ -91,7 +91,7 @@ void reward_switch_update_us2(Moby *moby)
            on an 8-byte boundary. */
         do {
             if (missing != 0)
-                STUB_printf(g_str_l13_reward_switch_debug, g_current_map_index, vars->request_list);
+                STUB_printf(g_str_reward_switch_debug_l13, g_current_map_index, vars->request_list);
         } while (0);
         if (fail != 0) {
             vars->tail.b.has_request = 0;

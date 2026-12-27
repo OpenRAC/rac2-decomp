@@ -7,9 +7,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
-
-extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
-    int has_trail, float size);
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ProjectileL05UpdateRedVars {
@@ -24,7 +22,7 @@ extern int CollLine(void *, void *, int, void *, void *);
 extern void moby_explode_damage_nearby_pal(char *);
 
 /* Move a directed effect, resolve contact and leave paired trail particles. */
-void projectile_l05_update_red_pal(Moby *object) {
+void projectile_update_red_l05_pal(Moby *object) {
     struct { VecQuad previous, point, step, velocity; } local;
     ProjectileL05UpdateRedVars *state = object->pvars;
     Particle *particle;

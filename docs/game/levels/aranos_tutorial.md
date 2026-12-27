@@ -79,8 +79,8 @@ the hero (`g_hero.vent_updraft`).
 | 3211 | [`hero_proximity_value_update`](../../../src/levels/00_aranos_tutorial/tutorial_draw_aim_marker_sprite.c) | Sets a global value to 30 when the hero is inside the area, otherwise to 95. | 1 |
 | 3290 | [`part_spawn_three_bursts`](../../../src/levels/00_aranos_tutorial/tutorial_draw_aim_marker_sprite.c) | Spawns three particle bursts at the object. | 4 |
 | 3859 | [`aranos_controller_update`](../../../src/levels/00_aranos_tutorial/tutorial_draw_aim_marker_sprite.c) | Updates the Aranos controller object, which runs the two scripted camera and object sequences. | 1 |
-| 3950 | [`trigger_l00_zone_update`](../../../src/levels/00_aranos_tutorial/trigger_zone_update.c) | Waits for the player to enter the trigger zone, checks the required items, and fires the linked actions. | 3 |
-| 4419 | [`hit_l00_flash_update`](../../../src/levels/00_aranos_tutorial/hit_flash_update.c) | Spawns a small flash effect where the object hits something, then removes itself. | 27 |
+| 3950 | [`trigger_zone_update_l00`](../../../src/levels/00_aranos_tutorial/trigger_zone_update.c) | Waits for the player to enter the trigger zone, checks the required items, and fires the linked actions. | 3 |
+| 4419 | [`hit_flash_update_l00`](../../../src/levels/00_aranos_tutorial/hit_flash_update.c) | Spawns a small flash effect where the object hits something, then removes itself. | 27 |
 | 4857 | [`linked_pair_watcher_update`](../../../src/levels/00_aranos_tutorial/linked_pair_watcher_update.c) | Waits until the two linked objects are gone, then plays a spark effect and removes itself. | 3 |
 | 4912 | [`aranos_launch_update`](../../../src/levels/00_aranos_tutorial/aranos_launch_update.c) | State machine for the launch object: drives its child along a path, then hands off to the next state. | 1 |
 
@@ -93,11 +93,11 @@ the hero (`g_hero.vent_updraft`).
 | 805 | [`checkpoint_trigger_update`](../../../src/levels/shared/gameplay/level/checkpoint_trigger_update.c) | **Spawn Point** \*. Applies a regional activation trigger and records its checkpoint flags. | 4 |
 | 832 | [`visibomb_missile_watcher_update`](../../../src/levels/shared/weapons/visibomb_missile_watcher_update.c) | Marks the object not drawable, finds the first object of the global list with id 0xAC and counts one more frame in the object's state; checks the sixteen-byte regions of the state against the target's position and releases the count as soon as one holds. | 1 |
 | 2329 | [`field_override_update`](../../../src/levels/shared/gameplay/objects/field_override_update.c) | Starts the settings override when the player gets close and its condition is met, and undoes it again when the condition stops being true. | 8 |
-| 2503 | [`target_l00_follower_update`](../../../src/levels/shared/moby/target_follower_update.c) | Per-frame update of the moby class 2503 object: it waits for its group, spawns a helper moby, then follows the target and blows up when hit. | 2 |
+| 2503 | [`target_follower_update_l00`](../../../src/levels/shared/moby/target_follower_update.c) | Per-frame update of the moby class 2503 object: it waits for its group, spawns a helper moby, then follows the target and blows up when hit. | 2 |
 | 2616 | [`tracked_state_update`](../../../src/levels/shared/gameplay/objects/hypnomatic_update.c) | State 0: unless the first two words of pvars are both -1, sets byte +0x30 to 0xFF, starts the track at pvars+0x30 and goes to state 1. | 6 |
 | 2755 | [`proximity_trigger_update`](../../../src/levels/shared/effects/owner_effect_draw_active.c) | Per-frame update of a trigger object. | 2 |
-| 2756 | [`gate_l00_update`](../../../src/levels/shared/gameplay/objects/gate_update.c) | Updates a gate: opens when the player is near, closes again, and breaks if a linked object is destroyed. | 4 |
-| 2826 | [`flying_l00_enemy_update`](../../../src/levels/shared/enemies/flying_enemy_update.c) | **MSR II - Flamethrower Model**. Per-frame update of a flying enemy. It idles, hovers and chases the player, takes hits, and crashes and explodes when its health runs out. | 14 |
+| 2756 | [`gate_update_l00`](../../../src/levels/shared/gameplay/objects/gate_update.c) | Updates a gate: opens when the player is near, closes again, and breaks if a linked object is destroyed. | 4 |
+| 2826 | [`flying_enemy_update_l00`](../../../src/levels/shared/enemies/flying_enemy_update.c) | **MSR II - Flamethrower Model**. Per-frame update of a flying enemy. It idles, hovers and chases the player, takes hits, and crashes and explodes when its health runs out. | 14 |
 | 2827 | [`robot_update`](../../../src/game/enemies/robot_update.c) | **MSR I - Chainsaw Model**. Updates a robot enemy of moby class 2827: chooses what it does from its state, chases and attacks the player, and blows up when destroyed. | 31 |
 | 2881 | [`effect_moby_start`](../../../src/levels/shared/gameplay/objects/wave_line_update.c) | Marks the object as started and raises the high bit of its flag word, once. | 1 |
 | 2897 | [`moby_activate_once`](../../../src/levels/shared/render/gfx_init_large_sprite_packet.c) | Switches a moby on the first time it runs. | 1 |
@@ -105,7 +105,7 @@ the hero (`g_hero.vent_updraft`).
 | 3171 | [`collectible_pickup_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Updates a collectible pickup: when the player touches it, it is marked as collected and the counters go up. | 7 |
 | 3174 | [`rotating_parts_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Updates an object made of several parts that spin, and keeps its parts turning. | 2 |
 | 3212 | [`object_group_toggle_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Switches a group of objects on and off in two steps, waiting for the level data each time. | 11 |
-| 3305 | [`color_l00_fade_update`](../../../src/levels/shared/moby/moby_pulse_axis_scale.c) | Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. | 21 |
+| 3305 | [`color_fade_update_l00`](../../../src/levels/shared/moby/moby_pulse_axis_scale.c) | Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. | 21 |
 | 3358 | [`twin_trail_effect_update`](../../../src/levels/shared/effects/twin_trail_effect_update.c) | Grows the object with its parent and spawns two glowing trails each frame. | 51 |
 | 3551 | [`trigger_linked_records_update`](../../../src/levels/shared/weapons/thief_weapon_update.c) | Turns a group of linked records on and off depending on whether one of two triggers is active. | 2 |
 | 4853 | [`moby_update_via_shared_handler`](../../../src/levels/shared/gameplay/objects/stub_nop_3.c) | Update handler that just calls the shared update. | 1 |

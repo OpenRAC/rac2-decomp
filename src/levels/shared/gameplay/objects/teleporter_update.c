@@ -15,7 +15,7 @@
 #include "game/camera.h"
 #include "globals/player_stats.h"
 
-extern CheckpointState g_level_l01_checkpoint;
+extern CheckpointState g_level_checkpoint_l01;
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 extern void moby_increment_saved_switch_counter(char *), moby_hide_with_linked_parts(char *);
@@ -29,7 +29,6 @@ extern Moby *g_moby_pool_start_l01 MACRO_ADDR;
 extern float g_teleporter_step_rate_a SDATA(D_L01_001AF588);
 extern float g_teleporter_step_rate_b SDATA(D_L01_001AF58C);
 extern float g_teleporter_step_rate_c SDATA(D_L01_001AF590);
-extern void DrawShrinkingMobyRings(char *);
 extern void moby_show_with_linked_parts(char *), level_apply_table_entry(char *), moby_position_carried_objects(char *);
 extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
 typedef struct {
@@ -41,14 +40,14 @@ typedef struct {
  int x38, x3C, x40, x44, x48, x4C, x50;
 } CarryData;
 /* Updates the Teleporter: spawns three spinning child objects, waits for the hero to press the button at the pad, then moves the hero to the linked teleporter. */
-void teleporter_l01_update(Moby *moby)
+void teleporter_update_l01(Moby *moby)
 {
  CarryData *vars = moby->pvars;
  int done=0, i, result;
  char **p;
  float v[4];
  unsigned short flags = (u16)moby->uid;
- if (g_level_l01_checkpoint.mobys.gone[(short)flags]) goto completed;
+ if (g_level_checkpoint_l01.mobys.gone[(short)flags]) goto completed;
  {
   int saved_bits = (u8)g_moby_nibble_table[((short)flags>>1)+(g_current_map_index<<10)];
   if (flags&1) { if ((saved_bits>>4)&7) goto completed; }

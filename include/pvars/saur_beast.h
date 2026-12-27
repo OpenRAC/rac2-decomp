@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3335 (MOBY_CLASS_JOBIAN_SAUR_BEAST).
  * Its update: saur_beast_update.
@@ -32,7 +34,7 @@ typedef struct SaurBeastVars {
     /* 0x274 */ s16 attack_kind;
     /* 0x276 */ s16 was_hit;
     /* 0x278 */ struct Moby *zone_target;
-    /* 0x27C */ void *target;
+    /* 0x27C */ struct Moby *target;
     /* 0x280 */ s32 frames_near;
     /* 0x284 */ f32 turn_velocity;
     /* 0x288 */ f32 beam_frames;

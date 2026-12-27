@@ -4,6 +4,7 @@
 #include "structs/draw.h"
 #include "structs/gs_packet.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 #include "globals/screen_width.h"
 
 extern void FontSetWindow(void *window, int y_min, int y_max, int x_min, int x_max, int x_anchor, int y_start,
@@ -17,11 +18,6 @@ extern void text_draw_window_medium(void *layout, u64 style, void *text, int len
 typedef struct { unsigned int tag, addr, vif0, vif1; } QuadDmaTag;
 union QuadCursor { QuadDmaTag *tag; int *words; unsigned char *bytes; int addr; };
 extern union QuadCursor g_dma_packet_cursor __attribute__((sda));
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastSin(float);
-extern int FloatToInt(float);
 
 /* Write the measured GS privileged 64-bit register configuration in order. */
 typedef unsigned long long GsRegisterValue;
@@ -66,14 +62,14 @@ typedef void (*fn_t)(int);
 extern int g_final_draw_callback_count_l02 __attribute__((sda));
 
    /* resident callback count */
-extern fn_t g_final_l02_draw_callbacks[] __attribute__((sda));
+extern fn_t g_final_draw_callbacks_l02[] __attribute__((sda));
 
  /* callback table        */
-extern int g_final_l02_draw_callback_args[] __attribute__((sda));
+extern int g_final_draw_callback_args_l02[] __attribute__((sda));
 
-extern int Ff67aa9df_D_001A7350 __attribute__((sda));
+extern int g_screen_offset_x __attribute__((sda));
 
-extern int Ff67aa9df_D_001A7354 __attribute__((sda));
+extern int g_screen_offset_y __attribute__((sda));
 
 extern void gfx_append_flat_quad_packet(void *v, void *x);
 
@@ -118,7 +114,6 @@ void gfx_call_sync_helper(void)
   return;
 }
 
-
 /* Draws a frame with every basic layer switched on. */
 void gfx_render_frame_all_layers(void) {
     extern void clear_large_picture(int);
@@ -149,7 +144,6 @@ void gfx_render_frame_extra_layers(void)
     menu_draw_message_panel();
 }
 
-
 /* Calls a frame helper with zero. */
 void gfx_call_frame_helper_zero(void)
 {
@@ -158,7 +152,6 @@ void gfx_call_frame_helper_zero(void)
 }
 
 /* SetupGifPaging: defined in gfx_draw_screen_tint_step.c. */
-
 
 extern int g_world_draw_callback_count[] __attribute__((sda));
 extern fn_t g_world_draw_callbacks[];
@@ -255,18 +248,13 @@ void gfx_register_final_draw_callback(fn_t callback, int argument) {
 void gfx_run_final_draw_callbacks(void) {
     int i;
     for (i = 0; i < g_final_draw_callback_count_l02; i++) {
-        g_final_l02_draw_callbacks[i](g_final_l02_draw_callback_args[i]);
+        g_final_draw_callbacks_l02[i](g_final_draw_callback_args_l02[i]);
     }
 }
 
 extern int g_text_pulse_counter;
 
 extern unsigned char g_display_mode_flag __attribute__((sda));
-
-extern float FastCos(float);
-
-extern int FastTweenColor(int, int, float);
-
 
 /* Draws a line of text that slowly changes colour back and forth. */
 void text_draw_pulsing(void)
@@ -362,7 +350,6 @@ void DrawSubtitles(void)
     }
 }
 
-
 /* Adapted from OpenRAC/rac1-decomp src/game/draw.c's emit_textured_rectangle (GPL-3.0).
  * RAC2 writes a 16-word GS packet with a per-vertex colour, a closing (5, 0) pair and
  * z in the top of each XYZ word; the CLAMP word is built up in retail's OR order. */
@@ -426,7 +413,6 @@ void EmitTexturedRectangle(float x, float y, float w, float h, int u, int v, int
     regs[15] = 5;
     g_dma_packet_cursor.bytes += 0x80;
 }
-
 
 /* Adapted from OpenRAC/rac1-decomp src/game/draw.c's append_rotated_sprite_quad,
  * itself adapted from Lombyte src/rendering/append_rotated_sprite_quad.c
@@ -507,28 +493,27 @@ void AppendRotatedSpriteQuad(float center_x, float center_y, float quad_width, f
     packet_words[4] = color;
     packet_words[5] = texture_left | texture_top;
     packet_words[6] =
-        (FloatToInt(top_left.x * 16.0f) + Ff67aa9df_D_001A7350 - 8) |
-        ((unsigned long)(FloatToInt(top_left.y * 16.0f) + Ff67aa9df_D_001A7354 - 8) << 16) |
+        (FloatToInt(top_left.x * 16.0f) + g_screen_offset_x - 8) |
+        ((unsigned long)(FloatToInt(top_left.y * 16.0f) + g_screen_offset_y - 8) << 16) |
         ((unsigned long)z_and_fog << 32);
     packet_words[7] = texture_right | texture_top;
     packet_words[8] =
-        (FloatToInt(top_right.x * 16.0f) + Ff67aa9df_D_001A7350 - 8) |
-        ((unsigned long)(FloatToInt(top_right.y * 16.0f) + Ff67aa9df_D_001A7354 - 8) << 16) |
+        (FloatToInt(top_right.x * 16.0f) + g_screen_offset_x - 8) |
+        ((unsigned long)(FloatToInt(top_right.y * 16.0f) + g_screen_offset_y - 8) << 16) |
         ((unsigned long)z_and_fog << 32);
     packet_words[9] = texture_left | texture_bottom;
     packet_words[10] =
-        (FloatToInt(bottom_left.x * 16.0f) + Ff67aa9df_D_001A7350 - 8) |
-        ((unsigned long)(FloatToInt(bottom_left.y * 16.0f) + Ff67aa9df_D_001A7354 - 8) << 16) |
+        (FloatToInt(bottom_left.x * 16.0f) + g_screen_offset_x - 8) |
+        ((unsigned long)(FloatToInt(bottom_left.y * 16.0f) + g_screen_offset_y - 8) << 16) |
         ((unsigned long)z_and_fog << 32);
     packet_words[11] = texture_right | texture_bottom;
     packet_words[12] =
-        (FloatToInt(bottom_right.x * 16.0f) + Ff67aa9df_D_001A7350 - 8) |
-        ((unsigned long)(FloatToInt(bottom_right.y * 16.0f) + Ff67aa9df_D_001A7354 - 8) << 16) |
+        (FloatToInt(bottom_right.x * 16.0f) + g_screen_offset_x - 8) |
+        ((unsigned long)(FloatToInt(bottom_right.y * 16.0f) + g_screen_offset_y - 8) << 16) |
         ((unsigned long)z_and_fog << 32);
     packet_words[13] = 0;
     g_dma_packet_cursor.tag = (QuadDmaTag *)((unsigned char *)g_dma_packet_cursor.tag + 0x70);
 }
-
 
 /* Draws a rectangle given in screen pixels at depth `z`. `colors` holds two colors, probably one
    for the left edge and one for the right. */
@@ -536,17 +521,17 @@ void gfx_draw_screen_rectangle(int left, int top, int right, int bottom, int z, 
 {
     long long corners[4];
 
-    corners[0] = (((left << 4) + Ff67aa9df_D_001A7350) - 8)
-         | ((long long)(((top << 4) + Ff67aa9df_D_001A7354) - 8) << 16)
+    corners[0] = (((left << 4) + g_screen_offset_x) - 8)
+         | ((long long)(((top << 4) + g_screen_offset_y) - 8) << 16)
          | ((long long)z << 32);
-    corners[1] = (((right << 4) + Ff67aa9df_D_001A7350) - 8)
-         | ((long long)(((top << 4) + Ff67aa9df_D_001A7354) - 8) << 16)
+    corners[1] = (((right << 4) + g_screen_offset_x) - 8)
+         | ((long long)(((top << 4) + g_screen_offset_y) - 8) << 16)
          | ((long long)z << 32);
-    corners[2] = (((left << 4) + Ff67aa9df_D_001A7350) - 8)
-         | ((long long)(((bottom << 4) + Ff67aa9df_D_001A7354) - 8) << 16)
+    corners[2] = (((left << 4) + g_screen_offset_x) - 8)
+         | ((long long)(((bottom << 4) + g_screen_offset_y) - 8) << 16)
          | ((long long)z << 32);
-    corners[3] = (((right << 4) + Ff67aa9df_D_001A7350) - 8)
-         | ((long long)(((bottom << 4) + Ff67aa9df_D_001A7354) - 8) << 16)
+    corners[3] = (((right << 4) + g_screen_offset_x) - 8)
+         | ((long long)(((bottom << 4) + g_screen_offset_y) - 8) << 16)
          | ((long long)z << 32);
     gfx_append_flat_quad_packet(corners, colors);
 }

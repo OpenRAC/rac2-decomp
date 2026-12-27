@@ -10,6 +10,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "structs/moby.h"
+#include "game/particles.h"
 typedef struct {
     Vec4 start, end;
     void *target;
@@ -17,7 +18,7 @@ typedef struct {
     int unknown28, timer, light, fade;
     short segment;
 } BeamState;
-typedef struct { char pad[0x10]; Vec4 pos; } Thing;
+typedef struct { char pad[0x10]; Vec4 pos; } BeamChainPointsObject;
 typedef struct { char pad[0x10]; float height; } ThingInfo;
 
 extern int g_current_map_index;
@@ -35,7 +36,6 @@ extern float g_beam_ribbon_ints_a_l00[], g_beam_ribbon_ints_b_l00[];
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
-extern unsigned int beam_get_glow_color(void);
 
 /* Moves the twenty points of the beam chain so they trail from the start toward the locked target. The chain waves about and sheds spark particles. */
 void beam_update_chain_points(Moby *actor)
@@ -81,7 +81,7 @@ void beam_update_chain_points(Moby *actor)
         info = 0;
         if (g_current_game_mode_l00 != GAME_MODE_CUTSCENE)
             info = moby_get_target_info(target);
-        qcopy(&goal, &((Thing *)beam->target)->pos);
+        qcopy(&goal, &((BeamChainPointsObject *)beam->target)->pos);
         if ((ThingInfo *)info != 0)
             goal.f[2] += info->aim_height;
         else

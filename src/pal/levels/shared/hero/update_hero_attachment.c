@@ -96,7 +96,7 @@ void UpdateHeroAttachment_pal(void)
         g_hero.air_frames == 0) {
         if (!(g_hero.attach_flags & 2)) {
             moby_get_attachment_rotation_angles((int)g_hero.moby, (int)g_hero.platform_moby, g_hero.motion.pos,
-                    g_hero.motion.rot, delta, (Vec4 *)((char *)&g_hero + 0x360));
+                    g_hero.motion.rot, delta, (Vec4 *)((&g_hero)->attach_anchor_rot));
             g_hero.attach_flags |= 2;
         }
     } else
@@ -109,7 +109,7 @@ void UpdateHeroAttachment_pal(void)
 
     if (blend != 0.0f) {
         int flags;
-        float planar = vec_length_xy((Vec4 *)((char *)&g_hero + 0x390));
+        float planar = vec_length_xy((Vec4 *)((&g_hero)->attached_moby_move));
 
         flags = object->flags;
         height = g_hero.attached_moby_move[2];
@@ -132,7 +132,7 @@ void UpdateHeroAttachment_pal(void)
             FastVecSub(delta, local_pos, g_hero.motion.pos);
             qcopy(g_hero.attached_moby_move, delta);
         } else
-            qcopy(delta, (Vec4 *)((char *)&g_hero + 0x390));
+            qcopy(delta, (Vec4 *)((&g_hero)->attached_moby_move));
         qcopy(next, delta);
     } else if (mode == 1) {
         moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby, g_hero.motion.pos,

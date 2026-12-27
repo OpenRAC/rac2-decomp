@@ -27,6 +27,7 @@ extern float math_step_value_toward_target(void *value, void *velocity, float ta
 #include "pvars/robot.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/enemies.h"
 
 extern int g_current_game_mode MACRO_ADDR;
 extern LevelPath *g_paths[];
@@ -51,8 +52,6 @@ extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int moby_step_controller_pal(char *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void gfx_register_world_draw_callback(void (*)(char *), char *);
-extern void enemy_record_position_trail(char *);
-extern void robot_draw_trails(char *);
 extern void group_enemy_update_turn_joints_pal(char *);
 
 /* Updates a robot enemy of moby class 2827: chooses what it does from its state, chases and attacks the player, and blows up when destroyed (PAL: 50 Hz timings). */
@@ -108,8 +107,8 @@ void robot_update_pal(Moby *self)
                     if (self->next_seq != 1)
                         anim_start_blended_pal(self, 1, 0, 3);
                 } else if (self->next_seq != 5) {
-                    int variant = math_random_int_below(2);
-                    anim_start_blended_pal(self, 5, variant, PAL_FRAMES(math_random_int_range(10, 20)));
+                    int a = math_random_int_below(2);
+                    anim_start_blended_pal(self, 5, a, PAL_FRAMES(math_random_int_range(10, 20)));
                 }
                 if (vars->drop_point != -1) {
                     moby_set_state(self, ROBOT_FLIES_TO_POINT, ROBOT_COMES);
@@ -123,8 +122,8 @@ void robot_update_pal(Moby *self)
                 if (self->next_seq != 1)
                     anim_start_blended_pal(self, 1, 0, 3);
             } else if (self->next_seq != 5) {
-                int variant = math_random_int_below(2);
-                anim_start_blended_pal(self, 5, variant, PAL_FRAMES(math_random_int_range(10, 20)));
+                int a = math_random_int_below(2);
+                anim_start_blended_pal(self, 5, a, PAL_FRAMES(math_random_int_range(10, 20)));
             }
             vars->may_fight = 1;
         } else if (vars->alarmed != 0 && vars->may_fight != 0) {
@@ -180,8 +179,8 @@ void robot_update_pal(Moby *self)
                 if (self->next_seq != 1)
                     anim_start_blended_pal(self, 1, 0, 3);
             } else if (self->next_seq != 5) {
-                int variant = math_random_int_below(2);
-                anim_start_blended_pal(self, 5, variant, PAL_FRAMES(math_random_int_range(10, 20)));
+                int a = math_random_int_below(2);
+                anim_start_blended_pal(self, 5, a, PAL_FRAMES(math_random_int_range(10, 20)));
             }
         } else if (vars->alert_timer == 0) {
             moby_set_state(self, ROBOT_STROLLS, ROBOT_IS_CALM);
@@ -197,8 +196,8 @@ void robot_update_pal(Moby *self)
             if (self->state != ROBOT_STARTS_FALL) if (self->state != ROBOT_FALLS) {
                 moby_set_state(self, ROBOT_SEARCHES, ROBOT_IS_ALERT);
                 if (self->next_seq != 7) {
-                    int variant = math_random_int_below(2);
-                    anim_start_blended_pal(self, 7, variant, PAL_FRAMES(math_random_int_range(10, 20)));
+                    int a = math_random_int_below(2);
+                    anim_start_blended_pal(self, 7, a, PAL_FRAMES(math_random_int_range(10, 20)));
                 }
                 vars->alert_timer = PAL_FRAMES(math_random_int_range(580, 600));
             }

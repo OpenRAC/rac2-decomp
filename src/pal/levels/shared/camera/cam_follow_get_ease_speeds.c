@@ -11,17 +11,17 @@ extern float g_cam_ease_speed_a_max __attribute__((sda)), g_cam_ease_speed_b_max
 
 /* Picks the follow camera's two ease speeds: eases the follow distance out and speeds the camera up
    while the hero turns away from the view, and uses the slow defaults otherwise (PAL: 50 Hz values). */
-void cam_follow_get_ease_speeds_pal(char *moby, float *out1, float *out2)
+void cam_follow_get_ease_speeds_pal(char *obj, float *out1, float *out2)
 {
-    FollowCameraState *base = *(char **)(moby + 0x70);
+    FollowCameraState *base = *(char **)(obj + 0x70);
     FollowCameraControl *state = &base->control;
     FollowCameraOrbit *movement = &base->orbit;
     CameraFollow *camera = (char *)g_camera_l00.follow.pos;
     float blend, target, value;
     if (!state->no_pull_back && ((state->pull_back_frames && camera->side_dist==0.0f &&
-         FastVecDot(g_hero.moby->rot_rows,moby)<=-0.3f) ||
+         FastVecDot(g_hero.moby->rot_rows,obj)<=-0.3f) ||
         (math_fabs(camera->side_dist)>0.0001f &&
-         FastVecDot(camera->hero_delta_side,moby)<=-0.3f))) {
+         FastVecDot(camera->hero_delta_side,obj)<=-0.3f))) {
         state->pull_back_frames=100;
         blend=camera->side_dist*14.2857f;
         if (blend>1.0f) blend=1.0f;

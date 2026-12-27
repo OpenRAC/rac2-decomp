@@ -22,6 +22,7 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "game/save.h"
+#include "game/vehicles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct VehicleVars {
@@ -66,15 +67,9 @@ extern int update_handle SDATA(D_001B2858);
 extern Moby *g_turret_target_moby[] MACRO_ADDR;
 extern float g_ring_angle_table[][2];
 extern int hud_draw_timer_b(void *);
-extern void cam_clear_moby_in_view(void);
-extern void object_set_root_data_active(void);
 extern void pad_read_clamped_stick(void *), moby_steer_heading_to_aim(void *), vehicle_update_speed_and_move(void *);
 extern void moby_push_nearby_away(void *), snd_play_on_threshold_crossing(void);
-extern void QueueRadialMobyImpacts(void *);
-extern void vehicle_update_gun_aiming(void *);
 extern void gfx_register_final_draw_callback(void (*)(void *), void *);
-extern void part_draw_ring_effect_and_trail(void *);
-
 
 /* Advances launch, grounded movement, falling and teardown states of a timed actor. */
 /* Runs the player's ridden vehicle: launch, flying, landing, crashing and clean up. It also keeps the vehicle's guns and ground contact working. */
@@ -152,7 +147,7 @@ void vehicle_update_ridden(Moby *obj)
         shop_trigger_current_state_effect(vars, vars);
         vec_add_object_direction_scaled(obj->position, vars, PER_SEC_SQ(11));
         if (CollLine(&scratch.previous, obj->position, 0, obj, 0)) {
-            Moby *other = (char *)g_collision_hit.moby;
+            Moby *other = g_collision_hit.moby;
             if (other && (other == g_hero.moby || other->oclass == MOBY_CLASS_SPIDERBOT_GLOVE))
                 break;
             qcopy(obj->position, g_collision_hit.point.i);
@@ -260,7 +255,7 @@ void vehicle_update_ridden(Moby *obj)
     case 8:
         if (g_hero.state.current == HERO_STATE_VISIBOMB)
             stub_empty_8(0, 1);
-        if (*(short *)((char *)g_camera.current + 0x86) == 27)
+        if (g_camera.current->id == 27)
             cam_clear_moby_in_view();
         effect_slot_free(update_handle);
         manipulator_free(vars->unk_6C);

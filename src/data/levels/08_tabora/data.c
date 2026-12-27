@@ -5,7 +5,7 @@ u8 g_hero_state_data_ptr[96] DATA_SECTION(D_L08_00268430) = {
 #include "data_inc/D_L08_00268430.inc"
 };
 
-u8 g_hero_l08_blend_table[128] DATA_SECTION(D_L08_00268490) = {
+u8 g_hero_blend_table_l08[128] DATA_SECTION(D_L08_00268490) = {
 #include "data_inc/D_L08_00268490.inc"
 };
 

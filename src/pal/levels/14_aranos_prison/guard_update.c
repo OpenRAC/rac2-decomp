@@ -1,5 +1,5 @@
 #include "names.h"
-/* guard_l14_update_pal, the PAL copy of guard_l14_update: the same C, with the rates and speeds
+/* guard_update_l14_pal, the PAL copy of guard_update_l14: the same C, with the rates and speeds
  * rescaled for 50 Hz and the random timers written with the 5/6 scale. */
 #include "common.h"
 #include "pal_units.h"
@@ -21,9 +21,8 @@ extern float g_guard_random_range_gp[] SDATA(D_L14_001B18B8);
 extern int g_level_frame_count_l14[] __attribute__((sda));
 extern void guard_update_common_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern void moby_l02_explode_and_remove_pal(void *);
+extern void moby_explode_and_remove_l02_pal(void *);
 extern int moby_run_entry_hook_by_mode_pal(void *,void *,int);
-extern void turret_clamp_aim_yaw_pitch(void *);
 extern int math_is_value_within_step_pal(void *,float);
 extern int coll_test_hit_at_bone(void *,int,float,float,int,float,int,int,int);
 extern int coll_sweep_from_object(void *,void *,float,float,int,float,int,int,int);
@@ -32,8 +31,8 @@ extern void moby_reset_turn_place_pal(void *);
 extern void group_marker_update_pulse_pal(void *);
 
 /* Guard enemy update (PAL: rates and timers rescaled for 50 Hz): runs the common guard logic, picks idle, wander, chase, aim, shoot and flee behaviours by state, and keeps the group marker pulsing. */
-void guard_l14_update_pal(Moby *moby) {
-    AranosPrisonGuardVars *vars = moby->pvars;
+void guard_update_l14_pal(Moby *moby) {
+    AranosPrisonGuardVars *vars = (AranosPrisonGuardVars *)moby->pvars;
     VecQuad vec;
     int flags;
     float angle, speed;
@@ -80,8 +79,8 @@ void guard_l14_update_pal(Moby *moby) {
         }
         break;
     case 3:
-        flags=moby_dispatch_action_by_kind(moby,(char *)vars+0x50);
-        if (flags&1) moby_l02_explode_and_remove_pal(moby);
+        flags=moby_dispatch_action_by_kind(moby,&vars->reaction);
+        if (flags&1) moby_explode_and_remove_l02_pal(moby);
         else if (flags&2) {
             if (vars->sees_target==1) moby_set_state(moby,9,2);
             else {
@@ -100,30 +99,30 @@ void guard_l14_update_pal(Moby *moby) {
             vars->idle_frames=PAL_FRAMES(math_random_int_range(60,120));
         }
         if (moby->next_seq==1) {
-            if (moby->anim_flags&2) anim_start_blended_pal(moby,0,0,17);
+            if (moby->anim_flags&2) anim_start_blended_pal(moby,0,0,PAL_FRAMES(20));
         } else if (vars->idle_frames==0) {
             if (!vars->walks_on_ship || FastVecDot(vars->up,g_hero.gravity_dir)>0.8f) moby_set_state(moby,2,-1);
         }
         break;
     case 2:
         if (flag_set_first_pending(moby)) {
-            if (moby->next_seq!=6) anim_start_blended_pal(moby,6,0,17);
+            if (moby->next_seq!=6) anim_start_blended_pal(moby,6,0,PAL_FRAMES(20));
             angle=math_random_angle(); speed=math_random_float_range(2,5);
             vars->step_target[0]=FastCos(angle)*speed;
             vars->step_target[1]=FastSin(angle)*speed;
             vars->step_target[2]=0.0f;
             FastVecAdd(vars->step_target,vars->step_target,vars->home);
-            if (*(int *)((char *)vars + 0x218)!=-1) {
+            if (*(int *)&vars->path!=-1) {
                 vec=*(VecQuad *)vars->home;
-                path_clamp_move_to_area(&vec,vars->step_target,vars->step_target,*(int *)((char *)vars + 0x218),1.5f);
+                path_clamp_move_to_area(&vec,vars->step_target,vars->step_target,*(int *)&vars->path,1.5f);
             }
         }
         moby_run_entry_hook_by_mode_pal(moby,vars->step_target,0);
-        if (moby->state_time>25 && (vars->move.target_distance<=0.5f || moby->state_time>150)) moby_set_state(moby,1,-1);
+        if (moby->state_time>PAL_FRAMES(30) && (vars->move.target_distance<=0.5f || moby->state_time>PAL_FRAMES(180))) moby_set_state(moby,1,-1);
         break;
     case 3:
         if (flag_set_first_pending(moby)) {
-            if (moby->next_seq!=math_random_int_below(2)+4) anim_start_blended_pal(moby,math_random_int_below(2)+4,0,8);
+            if (moby->next_seq!=math_random_int_below(2)+4) anim_start_blended_pal(moby,math_random_int_below(2)+4,0,PAL_FRAMES(10));
         }
         if (fast_vec_dist(moby->position,g_hero.motion.pos)<g_guard_random_range_gp[0]) moby_set_state(moby,4,-1);
         else if (moby->anim_flags&2) {
@@ -136,7 +135,7 @@ void guard_l14_update_pal(Moby *moby) {
         break;
     case 6:
         if (flag_set_first_pending(moby)) {
-            if (moby->next_seq!=math_random_int_below(2)+2) anim_start_blended_pal(moby,math_random_int_below(2)+2,0,8);
+            if (moby->next_seq!=math_random_int_below(2)+2) anim_start_blended_pal(moby,math_random_int_below(2)+2,0,PAL_FRAMES(10));
         }
         moby_check_target_point_from_offset(moby,vars->aim.position);
         if (moby->anim_flags&2) moby_set_state(moby,3,-1);
@@ -148,7 +147,7 @@ void guard_l14_update_pal(Moby *moby) {
         break;
     case 4:
         if (flag_set_first_pending(moby)) {
-            if (moby->next_seq!=6) anim_start_blended_pal(moby,6,0,8);
+            if (moby->next_seq!=6) anim_start_blended_pal(moby,6,0,PAL_FRAMES(10));
             vars->chase_range=math_random_float_range(g_guard_random_range_gp[0],g_guard_random_range[1])+0.5f;
         }
         if ((moby_run_entry_hook_by_mode_pal(moby,vars->home,0)&128) || vec_distance_xy(moby->position,g_hero.motion.pos)>vars->chase_range) {
@@ -158,7 +157,7 @@ void guard_l14_update_pal(Moby *moby) {
         break;
     case 5:
         if (flag_set_first_pending(moby)) {
-            if (moby->next_seq!=6) anim_start_blended_pal(moby,6,0,17);
+            if (moby->next_seq!=6) anim_start_blended_pal(moby,6,0,PAL_FRAMES(20));
             angle=math_random_angle(); speed=math_random_float_range(2,5);
             vars->step_target[0]=FastCos(angle)*speed;
             vars->step_target[1]=FastSin(angle)*speed;
@@ -170,11 +169,11 @@ void guard_l14_update_pal(Moby *moby) {
             }
         }
         moby_run_entry_hook_by_mode_pal(moby,vars->step_target,0);
-        if (moby->state_time>25 && (vars->move.target_distance<=0.5f || moby->state_time>150)) moby_set_state(moby,3,-1);
+        if (moby->state_time>PAL_FRAMES(30) && (vars->move.target_distance<=0.5f || moby->state_time>PAL_FRAMES(180))) moby_set_state(moby,3,-1);
         break;
     case 8:
         if (flag_set_first_pending(moby)) {
-            if (moby->next_seq!=math_random_int_below(2)+2) anim_start_blended_pal(moby,math_random_int_below(2)+2,0,8);
+            if (moby->next_seq!=math_random_int_below(2)+2) anim_start_blended_pal(moby,math_random_int_below(2)+2,0,PAL_FRAMES(10));
         }
         if (moby->anim_flags&2) moby_set_state(moby,9,-1);
         break;
@@ -188,13 +187,13 @@ void guard_l14_update_pal(Moby *moby) {
     case 10:
         if (flag_set_first_pending(moby)) {
             vars->attack_angle=fast_arc_tan(vars->aim.position[0]-moby->position[0],vars->aim.position[1]-moby->position[1]);
-            if (moby->next_seq!=8) anim_start_blended_pal(moby,8,2,8);
+            if (moby->next_seq!=8) anim_start_blended_pal(moby,8,2,PAL_FRAMES(10));
         }
         moby_start_effect_from_entry(moby,vars->attack_angle);
         if (math_is_value_within_step_pal(moby,13.0f)) {
-            Moby *t=vars->aim.moby;
+            Moby *target=vars->aim.moby;
             int play=1;
-            if (t && t->oclass==0x964 && moby->state_time<=49) play=0;
+            if (target && target->oclass==MOBY_CLASS_GADGEBOT && moby->state_time<=49) play=0;
             if (play) coll_test_hit_at_bone(moby,1,0.75f,1.0f,0x4000001,1.0f,0,1,0);
         }
         if ((moby->anim_flags&2) && vec_distance_xy(moby->position,vars->aim.position)>1.25f) moby_set_state(moby,9,-1);
@@ -207,14 +206,14 @@ void guard_l14_update_pal(Moby *moby) {
         vec_scale_to_length(&vec,vars->move.velocity,1.0f);
         moby_run_entry_hook_by_mode_pal(moby,&vec,0);
         part_spawn_falling_puff_pal(moby);
-        coll_sweep_from_object(moby,moby->position,0.6f,1.0f,0x4000000,1.0f,0,1,0);
+        coll_sweep_from_object(moby, moby->position, 0.6f, 1.0f, 0x4000000, 1.0f, 0, 1, 0);
         if (vars->move.ground_height>=moby->position[2]) {
             if (vars->sees_target==1) moby_set_state(moby,8,2);
             else moby_set_state(moby,2,0);
             vars->move.flags&=~0x11;
         }
         break;
-    case 12: moby_l02_explode_and_remove_pal(moby); break;
+    case 12: moby_explode_and_remove_l02_pal(moby); break;
     }
     moby_reset_turn_place_pal(moby);
     if (moby->in_view) group_marker_update_pulse_pal(moby);

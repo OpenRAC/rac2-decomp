@@ -8,7 +8,7 @@
 #include "game/math.h"
 
 
-extern u8 *ref_L00_0033C0D0_00; /* the picture; this is the linker's name for it */
+extern u8 *g_particle_picture_pointer_b; /* the picture; this is the linker's name for it */
 
 /* Spawns a spark that moves with its owner: it keeps its offset as the owner sees it. With adds it makes what is
    behind it brighter. */
@@ -25,7 +25,7 @@ Particle *part_spawn_object_relative_particle(Moby *owner, void *position, float
         particle->blend = adds ? PARTICLE_ADDS : PARTICLE_BLENDS;
         particle->shape = 0;
         spark = (OwnerSpark *)particle->data;
-        particle->texture = *ref_L00_0033C0D0_00;
+        particle->texture = *g_particle_picture_pointer_b;
         particle->spin = rand();
         particle->size = 0;
         qcopy(particle->position, position);

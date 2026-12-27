@@ -2,7 +2,7 @@
 #define GLOBALS_CONTROL_ZONE_ENTRY_H
 #include "common.h"
 
-/* One entry of g_control_zone_table: entries indexed by moby. */
+/* One entry of g_camera_defs_l23: entries indexed by moby. */
 typedef struct ControlZoneEntry {
     /* 0x000 */ f32 x;
     /* 0x004 */ f32 y;

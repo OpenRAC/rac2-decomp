@@ -53,7 +53,7 @@ extern s32 g_fading_beam_rgba_d_blue __attribute__((sda));
 extern s32 g_beam_fade_value __attribute__((sda));
 extern s32 g_beam_color_r __attribute__((sda));
 extern s32 g_beam_color_g __attribute__((sda));
-extern s32 g_beam_l23_color_b __attribute__((sda));
+extern s32 g_beam_color_b_l23 __attribute__((sda));
 extern s32 g_beam_fade_value_copy __attribute__((sda));
 extern float g_beam_length_near __attribute__((sda));
 extern float g_beam_length_far __attribute__((sda));
@@ -239,7 +239,7 @@ void gfx_draw_fading_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unu
     draw_world_quad(&q, 0, 0);
 
     q.colors[1] = (u32)g_fading_beam_alpha_b << 24;
-    q.colors[1] |= (u32)g_beam_l23_color_b << 16;
+    q.colors[1] |= (u32)g_beam_color_b_l23 << 16;
     q.colors[1] |= (u32)g_beam_color_g << 8;
     q.colors[1] |= g_beam_color_r;
     q.colors[3] = (u32)g_fading_beam_rgba_d_blue << 16;

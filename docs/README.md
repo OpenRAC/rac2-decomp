@@ -28,9 +28,11 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | Doc | What it covers |
 |---|---|
 | [tour.md](game/tour.md) | A first walk through the code: from a button to the picture |
+| [conventions.md](game/conventions.md) | How to read the code: names, macros, records, markers |
 | [architecture.md](game/architecture.md) | The programs, the folders, and where to look for something |
 | [system.md](game/system.md) | Boot, from level to level, the loop of a level, memory |
 | [gameplay.md](game/gameplay.md) | Game modes, a frame of play, checkpoints, hits |
+| [core.md](game/core.md) | The libraries in `src/core/`: which one each folder is, and who uses it |
 | [render.md](game/render.md) | How a frame is drawn |
 | [data-structures.md](game/data-structures.md) | The large records and their headers |
 | [mobys.md](game/mobys.md) | The objects of the game: the record, its flags, its states and its private data |
@@ -39,6 +41,7 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | [pvars.md](game/pvars.md) | The private data of each kind of moby, and where its struct is |
 | [moby-classes.md](game/moby-classes.md) | Every kind of object: its name, update function, levels, count, and struct |
 | [effects.md](game/effects.md) | Particles, explosions, trails, lights |
+| [water.md](game/water.md) | Water: tiles, ripples, and how the Thermanator freezes it |
 | [movie.md](game/movie.md) | Films and cutscenes |
 | [audio.md](game/audio.md) | Sounds, music and speech: voices, volumes, the three streams |
 | [disc.md](game/disc.md) | How the game starts, the table of contents of the disc, and how files are read |

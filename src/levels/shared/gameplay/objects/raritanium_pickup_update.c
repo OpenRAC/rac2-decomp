@@ -11,11 +11,11 @@
 #include "game/moby.h"
 #include "structs/pad.h"
 
-extern CheckpointState g_level_l08_checkpoint;
+extern CheckpointState g_level_checkpoint_l08;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index[] __attribute__((sda));
 typedef struct { int duration; int timer; float progress; } PickupState;
-extern float g_hud_l08_bar_threshold __attribute__((sda));
+extern float g_hud_bar_threshold_l08 __attribute__((sda));
 extern float g_raritanium_pickup_blend __attribute__((sda));
 extern float g_raritanium_pickup_start_progress __attribute__((sda));
 extern float g_raritanium_pickup_drain_scale __attribute__((sda));
@@ -39,7 +39,7 @@ void raritanium_pickup_update(Moby *object)
         pickup_id = (u16)object->uid;
         {
         int saved_bits;
-        if (g_level_l08_checkpoint.mobys.gone[(short)pickup_id])
+        if (g_level_checkpoint_l08.mobys.gone[(short)pickup_id])
             goto kill;
         saved_bits = g_moby_nibble_table[((short)pickup_id >> 1) + (g_current_map_index[0] << 10)];
         if (pickup_id & 1) { if ((saved_bits >> 4) & 7) goto kill; }
@@ -75,7 +75,7 @@ void raritanium_pickup_update(Moby *object)
             *(float *)((u8 *)vehicle_vars + 0x68) = value;
             *(u8 **)((u8 *)vehicle_vars + 0x6c) = object;
         }
-        if (!(value < g_hud_l08_bar_threshold) || !(g_pad_state.held & PAD_SQUARE))
+        if (!(value < g_hud_bar_threshold_l08) || !(g_pad_state.held & PAD_SQUARE))
             return;
         { Moby *activeVehicle = g_hero.ship_moby;
         if (activeVehicle == 0 || (activeVehicle->seq != 2 && activeVehicle->next_seq != 2))

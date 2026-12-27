@@ -23,22 +23,20 @@
  * SOFTWARE.
  */
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
-extern u16 ref_L03_00408068_00 __attribute__((sda));
-extern u16 ref_L03_00408068_01 __attribute__((sda));
-extern s32 ref_L03_00408068_02 __attribute__((sda));
-extern f32 ref_L03_00408068_03 __attribute__((sda));
-extern f32 ref_L03_00408068_04 __attribute__((sda));
-extern f32 ref_L03_00408068_05 __attribute__((sda));
-extern f32 ref_L03_00408068_06 __attribute__((sda));
-extern s8 ref_L03_00408068_07;
+extern u16 g_trigger_debris_part_count_a __attribute__((sda));
+extern u16 g_trigger_debris_part_count_b __attribute__((sda));
+extern s32 g_trigger_debris_mask __attribute__((sda));
+extern f32 g_trigger_debris_value_a __attribute__((sda));
+extern f32 g_trigger_debris_value_b __attribute__((sda));
+extern f32 g_trigger_debris_value_c __attribute__((sda));
+extern f32 g_trigger_debris_value_d __attribute__((sda));
+extern s8 g_zero_vector;
 
-extern void ref_L03_00408068_08(void *, s32, s32);
-extern s32 ref_L03_00408068_09(void *, s32, s32);
-extern void ref_L03_00408068_10(void *, s32, s8 *, s32, f32, f32, f32, f32);
-extern s32 ref_L03_00408068_11(void *);
-extern void ref_L03_00408068_12(void *, s32);
-extern void ref_L03_00408068_13(s32, s32, void *);
+extern void part_spawn_masked_debris(void *, s32, s8 *, s32, f32, f32, f32, f32);
 
 /* Runs a simple trigger object: waits for the player to come close, then plays an effect and settles. */
 void trigger_effect_update(Moby *moby) {
@@ -47,20 +45,20 @@ void trigger_effect_update(Moby *moby) {
     state = moby->state;
     switch (state) {
     case 0:
-        moby->parts_left = ref_L03_00408068_00;
-        ref_L03_00408068_08(moby, 1, -1);
+        moby->parts_left = g_trigger_debris_part_count_a;
+        moby_set_state(moby, 1, -1);
         return;
     case 1:
-        if (ref_L03_00408068_09(moby, 0x10000, 0) != 0) {
-            ref_L03_00408068_13(0, 0, moby);
-            ref_L03_00408068_10(moby, ref_L03_00408068_02, &ref_L03_00408068_07, 0xFF, ref_L03_00408068_03, ref_L03_00408068_04, ref_L03_00408068_05, ref_L03_00408068_06);
-            ref_L03_00408068_08(moby, 2, -1);
+        if (moby_get_hit(moby, 0x10000, 0) != 0) {
+            PlayMobySound(0, 0, moby);
+            part_spawn_masked_debris(moby, g_trigger_debris_mask, &g_zero_vector, 0xFF, g_trigger_debris_value_a, g_trigger_debris_value_b, g_trigger_debris_value_c, g_trigger_debris_value_d);
+            moby_set_state(moby, 2, -1);
         }
         return;
     case 2:
-        if (ref_L03_00408068_11(moby) != 0) {
-            moby->parts_left = ref_L03_00408068_01;
-            ref_L03_00408068_12(moby, 1);
+        if (flag_set_first_pending(moby) != 0) {
+            moby->parts_left = g_trigger_debris_part_count_b;
+            moby_set_flag_bit(moby, 1);
             moby->ray_collision = 0xF;
         }
         break;

@@ -7,7 +7,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/camera.h"
-/* combat_actor_update_pal, the PAL copy of combat_actor_update: the same C, where rename swaying_actor_update becomes swaying_actor_update_pal; rename anim_start_blended becomes anim_start_blended_pal; rename moby_l01_turn_toward_target becomes moby_l01_turn_toward_target_pal; rename moby_set_anim_type_three becomes moby_set_anim_type_three_pal; rename actor_tear_down becomes actor_tear_down_pal; rename moby_step_at_own_position_factor becomes moby_step_at_own_position_factor_pal; rename moby_turn_toward_nearby_enemy becomes moby_turn_toward_nearby_enemy_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal; rename moby_step_controller becomes moby_step_controller_pal. */
+/* combat_actor_update_pal, the PAL copy of combat_actor_update: the same C, where rename swaying_actor_update becomes swaying_actor_update_pal; rename anim_start_blended becomes anim_start_blended_pal; rename moby_turn_toward_target_l01 becomes moby_turn_toward_target_l01_pal; rename moby_set_anim_type_three becomes moby_set_anim_type_three_pal; rename actor_tear_down becomes actor_tear_down_pal; rename moby_step_at_own_position_factor becomes moby_step_at_own_position_factor_pal; rename moby_turn_toward_nearby_enemy becomes moby_turn_toward_nearby_enemy_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal; rename moby_step_controller becomes moby_step_controller_pal. */
 /* combat_actor_update_pal: the combat actor update (animation, steering and attack states).
    Its own unit for -frac2-hazard-labels: two branches target the mtc1 hazard nop. */
 #include "pvars/combat_actor.h"
@@ -26,7 +26,7 @@ extern int moby_turn_toward_nearby_enemy_pal(char *);
 extern char *arena_get_camera_point(char *);
 extern s32 arena_get_state_word(char *);
 extern void moby_set_anim_type_three_pal(char *, int, int);
-extern int moby_l01_turn_toward_target_pal(char *, char *);
+extern int moby_turn_toward_target_l01_pal(char *, char *);
 extern void widget_submit_effects(char *);
 extern int moby_step_at_own_position_factor_pal(u8 *, float);
 extern int moby_turn_toward_target_and_step_pal(char *, float *, float);
@@ -38,7 +38,7 @@ extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int
 void combat_actor_update_pal(Moby *object) {
     float target[4] __attribute__((aligned(16)));
     CombatActorVars *state;
-    char *target_object;
+    Moby *target_object;
     int flags;
     float heading;
     float distance;
@@ -65,10 +65,10 @@ void combat_actor_update_pal(Moby *object) {
         }
     }
     if (state->aim_moby != 0) {
-        vec_copy(target, ((state->aim_moby) + 0x10));
+        vec_copy(target, (state->aim_moby->position));
         target_object = state->aim_moby;
-        heading = fast_arc_tan(*(float *)(target_object + 0x10) - object->position[0],
-                                *(float *)(target_object + 0x14) - object->position[1]);
+        heading = fast_arc_tan(target_object->position[0] - object->position[0],
+                                target_object->position[1] - object->position[1]);
     } else {
         vec_copy(target, &g_hero.motion);
         heading = fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
@@ -108,7 +108,7 @@ void combat_actor_update_pal(Moby *object) {
         if (object->command == 0 && vec_distance_xy(object->position, state->target) < 0.5f)
             object->command = 1;
         else
-            moby_l01_turn_toward_target_pal(object, state->target);
+            moby_turn_toward_target_l01_pal(object, state->target);
         break;
     case 5:
         flags = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
@@ -135,7 +135,7 @@ void combat_actor_update_pal(Moby *object) {
                 moby_set_state(object, 4, 2);
                 state->move.area_path = cam_hook_return_minus_one(object->parent);
             }
-            moby_l01_turn_toward_target_pal(object, arena_get_camera_point(object->parent));
+            moby_turn_toward_target_l01_pal(object, arena_get_camera_point(object->parent));
         }
         break;
     case 5:

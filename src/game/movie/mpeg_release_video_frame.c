@@ -1,7 +1,7 @@
 #include "common.h"
+#include "game/movie.h"
 extern volatile int g_mpeg_video_frame_state __attribute__((sda));
 extern char *g_movie_player_state[] __attribute__((sda));
-extern void voBufDecCount(unsigned char *);
 
 /* Releases the last movie video frame and syncs. */
 int mpeg_release_video_frame(void)

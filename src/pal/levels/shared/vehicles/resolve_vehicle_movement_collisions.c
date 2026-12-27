@@ -17,7 +17,7 @@ extern CollisionHit g_collision_hit_l04;
 extern int coll_test_point(void *, float, int, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void part_l04_spawn_burst_pal(void *, void *, int, int);
+extern void part_spawn_burst_l04_pal(void *, void *, int, int);
 
 /* Moves a vehicle along its velocity in steps shorter than its collision radius,
    handles each hit by what was struck, and slides the velocity along the surface. */
@@ -75,18 +75,18 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                 }
                 type = 0xA1F;
                 result = 1;
-                if (*(short *)((u8 *)g_collision_hit_l04.moby + 0xAA) == type) {
+                if (g_collision_hit_l04.moby->oclass == type) {
                     result = 2;
-                } else if (!mode && *(short *)((u8 *)g_collision_hit_l04.moby + 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE) {
-                    a = *(u8 **)((u8 *)g_collision_hit_l04.moby + 0x68);
+                } else if (!mode && g_collision_hit_l04.moby->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
+                    a = g_collision_hit_l04.moby->pvars;
                     a->knock_frames = 33;
                     FastVecScale(a->knock_direction, &horizontal, -0.05f);
                     a = object->pvars;
                     a->knock_frames = 33;
                     FastVecScale(a->knock_direction, &horizontal, 0.05f);
-                } else if ((mode && *(short *)((u8 *)g_collision_hit_l04.moby + 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE)
-                           || (!mode && *(short *)((u8 *)g_collision_hit_l04.moby + 0xAA) == 0xBBC)) {
-                    part_l04_spawn_burst_pal(&g_collision_hit_l04.point, vel, 2, 0);
+                } else if ((mode && g_collision_hit_l04.moby->oclass == MOBY_CLASS_ENEMY_HOVERBIKE)
+                           || (!mode && g_collision_hit_l04.moby->oclass == 0xBBC)) {
+                    part_spawn_burst_l04_pal(&g_collision_hit_l04.point, vel, 2, 0);
                     if (mode) {
                         b = object->pvars;
                         other = g_collision_hit_l04.moby;
@@ -156,14 +156,14 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                         a->boost_target = 1;
                     }
                     *flag = 2;
-                } else if (*(short *)((u8 *)g_collision_hit_l04.moby + 0xAA) == 0x8BA || *(short *)((u8 *)g_collision_hit_l04.moby + 0xAA) == MOBY_CLASS_HOVERBIKE_RACE_BOMB) {
+                } else if (g_collision_hit_l04.moby->oclass == 0x8BA || g_collision_hit_l04.moby->oclass == MOBY_CLASS_HOVERBIKE_RACE_BOMB) {
                     *flag = 3;
                     make_hit_descriptor(damage, object, 0x30000, &step, 1.0f);
                     (*((u8 *)damage + 0x18)) = 0;
                     (*((u8 *)damage + 0x19)) = 1;
                     *(short *)((u8 *)damage + 0x1A) = object->oclass;
                     QueueMobyImpact(g_collision_hit_l04.moby, damage);
-                    if (friction > 0.3f || *(short *)((u8 *)g_collision_hit_l04.moby + 0xAA) == MOBY_CLASS_HOVERBIKE_RACE_BOMB) result = 2;
+                    if (friction > 0.3f || g_collision_hit_l04.moby->oclass == MOBY_CLASS_HOVERBIKE_RACE_BOMB) result = 2;
                 }
             } else {
                 cur.q = (VecQuad)((Vec4 *)(&g_collision_hit_l04.pushed))->q;

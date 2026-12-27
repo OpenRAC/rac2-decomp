@@ -10,9 +10,8 @@ extern int g_debris_piece_lifetime __attribute__((sda));
 extern int g_debris_piece_spread_range __attribute__((sda));
 extern int g_debris_piece_speed_range __attribute__((sda));
 extern int g_debris_piece_offset __attribute__((sda));
-extern void *part_spawn_spark_moby(void *,void *,void *,int,float,float);
 /* Updates a breakable object (moby class 4486): when it is hit, it spawns a handful of debris pieces and disappears. */
-void breakable_l18_debris_update(Moby *moby) {
+void breakable_debris_update_l18(Moby *moby) {
     u8 *vars=moby->pvars;
     Impact *hit;
     int n, i;

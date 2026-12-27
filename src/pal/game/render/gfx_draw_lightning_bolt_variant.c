@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
-extern void vec_catmull_rom(void *, void *, void *, void *, void *, float);
 extern void gfx_draw_beam_ribbon(void *, int, void *, int);
 
 /* Draws a jittery lightning bolt along a curve between two ring points, brighter once the ring

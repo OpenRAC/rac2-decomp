@@ -7,6 +7,7 @@
 #include "pvars/mini_nuke.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "structs/rumble.h"
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -17,18 +18,13 @@
 #include "game/render.h"
 #include "game/collision.h"
 
-/* mini_l04_nuke_update: the level-04 copy of mini_l00_nuke_update (aim-assist target query),
+/* mini_nuke_update_l04: the level-04 copy of mini_nuke_update_l00 (aim-assist target query),
  * over level 04's tuning block and tables. Same -g unit reasons as the twin. */
 typedef struct { unsigned int words[5]; } AimQueryConfig;
-#define PAD ((PadState *)g_pad_state)
-typedef struct RumbleWave {
-    unsigned char b0,b1,b2,b3;
-    unsigned short s4,s6,s8,s10,s12;
-    unsigned char e,f;
-} RumbleWave;
-extern AimQueryConfig g_nuke_l04_aim_query_config;
+#define PAD (g_pad_state)
+extern AimQueryConfig g_nuke_aim_query_config_l04;
 extern WeaponRow g_weapon_table_l04[];
-extern RumbleWave g_mini_nuke_l04_rumble_waves[];
+extern RumbleWave g_mini_nuke_rumble_waves_l04[];
 extern unsigned char g_gravity_bomb_weapon_index[];
 extern float g_nuke_launch_param_b __attribute__((sda));
 extern float g_nuke_launch_param_a __attribute__((sda));
@@ -38,10 +34,9 @@ extern int g_nuke_pressed_flag;
 extern Moby *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, AimQueryConfig *);
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, int);
 extern char *mini_nuke_projectile_spawn(int, char *, char *);
-extern void moby_apply_active_effect(void *);
 
 /* Updates the player's Mini-Nuke: finds an aim target and, when the fire button is pressed, launches the shot and starts its sound. */
-void mini_l04_nuke_update(Moby *moby) {
+void mini_nuke_update_l04(Moby *moby) {
     MiniNukeVars *vars = moby->pvars;
     Moby *aimTarget;
     TargetInfo *targetInfo;
@@ -65,7 +60,7 @@ void mini_l04_nuke_update(Moby *moby) {
     } else {
         g_hero.weapon_cooldown = 0x28;
         if (!aimTarget) {
-            config = g_nuke_l04_aim_query_config;
+            config = g_nuke_aim_query_config_l04;
             aimTarget = SelectBestTargetInCone(&position, g_hero.facing, 0.3926991f, PI / 4, &scratch, 0, 0, 0, 11.1f, 0.0f, 0.0f, 0, &config);
         }
     }
@@ -85,7 +80,7 @@ void mini_l04_nuke_update(Moby *moby) {
             if (weapon_spend_ammo(-1, 1)) {
                 g_nuke_pressed_flag = 1;
                 start_equipped_item_animation();
-                vars->rumble = actuator_play_waves(g_mini_nuke_l04_rumble_waves);
+                vars->rumble = actuator_play_waves(g_mini_nuke_rumble_waves_l04);
                 anim_start_blended_with_flags(moby, 2, 0, 2, 0);
                 mini_nuke_projectile_spawn((int)moby, (char *)&position, (char *)&config);
                 PlayMobySound(0, 0, moby);

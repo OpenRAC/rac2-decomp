@@ -8,7 +8,7 @@
 #include "game/collision.h"
 
 
-typedef struct { char pad[0x10]; f32 f10; char pad14[0xA]; u16 flags; } Link;
+typedef struct { char pad[0x10]; f32 f10; char pad14[0xA]; u16 flags; } ClankZapperLink;
 
 typedef struct {
     f32 dir[3];
@@ -19,47 +19,47 @@ typedef struct {
     s32 f1C;
     u8 pad20[0x10];
     f32 vec[4];
-} Vars;
+} ClankZapperVars;
 
 
 extern s32 g_clank_zapper_timer __attribute__((sda));
 extern s16 g_strand_timers[3];
 extern s16 g_strand_periods[3];
 extern Moby *CreateMoby(int);
-extern Link *moby_get_target_info(void *);
+extern ClankZapperLink *moby_get_target_info(void *);
 extern void refresh_moby_spatial_bounds(void *);
 
 /* Creates a Clank Zapper at a position, attached to a parent object, with random spin. (PAL: 50 Hz timings) */
 Moby *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
 {
-    f32 attach_position[4] __attribute__((aligned(16)));
-    f32 view_direction[4] __attribute__((aligned(16)));
-    Moby *zapper;
-    Vars *vars;
+    f32 parent_pos[4] __attribute__((aligned(16)));
+    f32 offset[4] __attribute__((aligned(16)));
+    Moby *moby;
+    ClankZapperVars *vars;
     TargetInfo *link;
     int i;
 
-    zapper = CreateMoby(MOBY_CLASS_CLANK_ZAPPER);
-    if (zapper != 0) {
-        vars = zapper->pvars;
-        zapper->update_dist = 0xFF;
-        zapper->flags = 0x100;
-        zapper->draw_dist = 0xFF;
-        zapper->in_view = 1;
-        *(s32 *)&zapper->parent = param;
-        zapper->state = 0;
+    moby = CreateMoby(MOBY_CLASS_CLANK_ZAPPER);
+    if (moby != 0) {
+        vars = moby->pvars;
+        moby->update_dist = 0xFF;
+        moby->flags = 0x100;
+        moby->draw_dist = 0xFF;
+        moby->in_view = 1;
+        *(s32 *)&moby->parent = param;
+        moby->state = 0;
         qcopy(vars->vec, parent + 4);
         vars->vec[2] += moby_get_target_info(parent)->f10;
         if (parent != 0) {
-            qcopy(attach_position, parent + 4);
+            qcopy(parent_pos, parent + 4);
             link = moby_get_target_info(parent);
             if (link != 0) {
-                gravity_get_up_direction(parent + 4, view_direction, 1);
-                FastVecScale(view_direction, view_direction, link->aim_height);
-                FastVecAdd(attach_position, attach_position, view_direction);
+                gravity_get_up_direction(parent + 4, offset, 1);
+                FastVecScale(offset, offset, link->aim_height);
+                FastVecAdd(parent_pos, parent_pos, offset);
             }
         }
-        qcopy(zapper->position, pos);
+        qcopy(moby->position, pos);
         {
             int scaled = PAL_FRAMES(g_clank_zapper_timer);
             vars->f10 = scaled;
@@ -72,9 +72,9 @@ Moby *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
             if (link != 0)
                 *(u16 *)&link->unk_1E |= 0x80;
         }
-        zapper->rot[0] = math_random_angle();
-        zapper->rot[1] = math_random_angle();
-        zapper->rot[2] = math_random_angle();
+        moby->rot[0] = math_random_angle();
+        moby->rot[1] = math_random_angle();
+        moby->rot[2] = math_random_angle();
         vars->dir[0] = math_random_angle();
         vars->dir[1] = math_random_angle();
         vars->dir[2] = math_random_angle();
@@ -82,8 +82,8 @@ Moby *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
             g_strand_timers[i] = -1;
             g_strand_periods[i] = 0x18;
         }
-        zapper->state = 0;
-        refresh_moby_spatial_bounds(zapper);
+        moby->state = 0;
+        refresh_moby_spatial_bounds(moby);
     }
-    return zapper;
+    return moby;
 }

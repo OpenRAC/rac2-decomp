@@ -6,41 +6,41 @@
 #include "pvars/charge_boots_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern void glow_effect_init_vars(char *pickup);
-extern void glow_ring_effect_update(char *pickup);
+#include "game/weapons.h"
+#include "game/particles.h"
 extern unsigned char g_action_flag __attribute__((sda));
 
 /* two-phase update on a record: phase 0 marks a byte with 255 and either runs a shared two-call teardown when a global latch byte is set and a sub-vars field is non-zero, or plays a mode/value pair plus a call; phase 1 runs a setup call and two float queries against a stored table and, when both are below 2.0, plays three fixed calls and either tears down or writes 120 into a sub-vars field */
-void charge_boots_pickup_update_us2(Moby *pickup)
+void charge_boots_pickup_update_us2(Moby *arg)
 {
-    ChargeBootsPickupVars *vars = pickup->pvars;
-    unsigned char phase = pickup->state;
+    ChargeBootsPickupVars *object = arg->pvars;
+    unsigned char phase = arg->state;
 
     switch (phase) {
     case 0:
-        pickup->update_dist = 255;
-        if (g_action_flag != 0 && vars->message != 0) {
-            DeleteMoby((char *)vars->message);
-            DeleteMoby(pickup);
+        arg->update_dist = 255;
+        if (g_action_flag != 0 && object->message != 0) {
+            DeleteMoby((char *)object->message);
+            DeleteMoby(arg);
             return;
         } else {
-            moby_set_state(pickup, 1, -1);
-            glow_effect_init_vars(pickup);
+            moby_set_state(arg, 1, -1);
+            glow_effect_init_vars(arg);
         }
         break;
     case 1:
-        glow_ring_effect_update(pickup);
-        if (vec_distance_xy(pickup->position, g_hero.motion.pos) < 2.0f) {
-            if (math_fabs(pickup->position[2] - g_hero.motion.pos[2]) < 2.0f) {
+        glow_ring_effect_update(arg);
+        if (vec_distance_xy(arg->position, g_hero.motion.pos) < 2.0f) {
+            if (math_fabs(arg->position[2] - g_hero.motion.pos[2]) < 2.0f) {
                 msg_box_show_short_text_id(4658, -1);
                 help_unlock_entry(54);
                 moby_handle_request_slot_state(54);
-                if (vars->message != 0) {
-                    DeleteMoby((char *)vars->message);
-                    DeleteMoby(pickup);
+                if (object->message != 0) {
+                    DeleteMoby((char *)object->message);
+                    DeleteMoby(arg);
                     return;
                 }
-                vars->message_frames = 120;
+                object->message_frames = 120;
             }
         }
         break;

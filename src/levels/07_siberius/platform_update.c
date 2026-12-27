@@ -4,7 +4,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
-
+#include "game/hero.h"
 
 extern float g_platform_scale_factor __attribute__((sda));
 extern float g_platform_motion_param __attribute__((sda));
@@ -13,9 +13,7 @@ extern float g_platform_motion_param_b __attribute__((sda));
 extern int g_level_frame_count_l07 __attribute__((sda));
 extern int g_platform_wave_param_a __attribute__((sda));
 extern int g_platform_wave_param_b;
-extern void pushable_moby_update(u8 *, u8 *, float, float, float, int);
 extern void lift_keep_height(u8 *);
-extern int PulseColor(int, int, float);
 
 /* Updates the moving platform: starts it up, moves it along its path and makes it pulse in colour. */
 void platform_update(Moby *moby)

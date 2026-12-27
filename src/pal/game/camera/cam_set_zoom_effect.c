@@ -3,7 +3,7 @@
 #include "game/gameplay.h"
 #include "globals/ref_l000032e4f000.h"
 
-extern RefL000032e4f000 ref_L00_0032E4F0_00;
+extern RefL000032e4f000 g_view_params;
 extern float g_cam_zoom_scale __attribute__((sda));
 extern int g_cam_zoom_effect_source __attribute__((sda));
 extern int g_cam_zoom_effect_target __attribute__((sda));
@@ -17,7 +17,7 @@ void cam_set_zoom_effect_pal(float size)
 
     g_cam_zoom_effect_target = PAL_FRAMES(g_cam_zoom_effect_source);
     zoom = size * (g_cam_zoom_scale * 1024.0f);
-    block = &ref_L00_0032E4F0_00;
+    block = &g_view_params;
     block->field_22_c = 100.0f;
     block->unk_218 = 0;
     block->unk_230 = 0xFF;

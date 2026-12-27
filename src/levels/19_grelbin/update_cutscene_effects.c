@@ -14,14 +14,13 @@
 #include "game/math.h"
 #include "structs/camera.h"
 #include "globals/cutscene_state.h"
-extern int GetCollHitMaterial(void);
-extern void UpdateEquipmentPieces(struct Moby *object);
-extern void reflect_vector(void *, void *, void *);
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/ui.h"
 #include "game/render.h"
 #include "game/animation.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FallingFragmentVars {
@@ -34,9 +33,8 @@ typedef struct FallingFragmentVars {
 } FallingFragmentVars;
 
 extern unsigned char g_bouncing_weapon_index;
-extern void FastVecScale(void *, void *, float);
 extern void part_spawn_random_bubble(void *);
-extern void part_l00_spawn_impact_burst(void *, void *, void *);
+extern void part_spawn_impact_burst_l00(void *, void *, void *);
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern void *g_fragment_model_ptr __attribute__((sda));
@@ -45,21 +43,9 @@ extern CollisionHit g_collision_hit_l19;
 extern WeaponRow g_weapon_table_l19[];
 extern void part_steer_effect_direction(int, void *, int);
 extern void part_emit_sparkle(void *);
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
-extern void vec_clear_128(void *);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
 extern void *part_spawn_water_drop(void *, void *, int, int);
-extern void vec_scale_to_length(void *, void *, float);
 extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern void part_spawn_big_explosion(void *, void *, void *);
-
-extern void FastVecAdd(char *, char *, char *);
 
 extern int g_current_game_mode_l19 __attribute__((sda));
 
@@ -77,9 +63,6 @@ extern float g_cutscene_accum_a MACRO_ADDR;
 extern float g_cutscene_accum_b MACRO_ADDR;
 extern int g_cutscene_frame MACRO_ADDR;
 extern Vec4 g_zero_vector_l19 MACRO_ADDR;
-extern int FastTweenColor(int, int, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
 extern u8 *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
 extern u8 *part_spawn_size_changing(void *, void *, int, int, int, int, int, float, float, float, int);
 extern void part_spawn_growing_puff(void *, void *, int, int, float, int);
@@ -451,6 +434,6 @@ void falling_fragment_update(Moby *fragment) {
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(fragment, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(fragment, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(fragment, &frame.velocity, &frame.normal);
     }
 }

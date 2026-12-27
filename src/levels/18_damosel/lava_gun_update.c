@@ -18,8 +18,8 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/render.h"
-
-extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+#include "game/moby.h"
+#include "game/weapons.h"
 
 extern WeaponRow g_weapon_table_l18[];
 typedef struct DamoselHitRecord {
@@ -37,11 +37,9 @@ extern u8 *g_lava_gun_buffer_b __attribute__((sda));
 extern u8 *g_nearby_mobys_l18[];
 extern int g_spherical_world_l18, g_current_game_mode_l18;
 extern int coll_process_hit(void *, float, int, void *, int);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void lava_gun_draw_shot(char *);
 
 /* Updates the Lava Gun (moby class 1481): while the fire button is held it sprays lava, hurting targets in front and playing a sound, and updates the stream effects. */
-void lava_l18_gun_update(Moby *obj)
+void lava_gun_update_l18(Moby *obj)
 {
     float velocity[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
@@ -137,7 +135,7 @@ void lava_l18_gun_update(Moby *obj)
         math_spring_float_to_goal(&state->stream_speed, &state->stream_accel, 0.0f, 0.06f, 0.01f, 0.125f);
         state->fire_frames = 0;
     }
-    if (g_hero.state.current == HERO_STATE_LOOK) hero_l18_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK) hero_set_move_state_l18(HERO_STATE_LOOK_WITH_WEAPON, 1);
     moby_transform_joint_to_world(obj, 0, state);
     vec_clear_128(velocity);
     velocity[1] = -1.0f;
@@ -167,6 +165,6 @@ void lava_l18_gun_update(Moby *obj)
         state->ring_count = 0; state->ring_tail = 0;
         state->ring_head = 0; state->ring_frames = 0;
     }
-    part_l00_update_effect_slots_2(obj);
+    part_update_effect_slots_2_l00(obj);
     if (g_current_game_mode_l18 != GAME_MODE_CUTSCENE && obj->in_view) gfx_add_draw_callback_third(lava_gun_draw_shot, obj);
 }

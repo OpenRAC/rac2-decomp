@@ -13,7 +13,7 @@
 typedef struct { char *child; float velocity; } ChildMotion;
 
 /* Swings a lever-like part up and down in steps and keeps its child object attached. */
-void swinging_l16_arm_update(Moby *object)
+void swinging_arm_update_l16(Moby *object)
 {
     ChildMotion *vars = object->pvars;
     union { VecQuad q; float f[4]; } offset;

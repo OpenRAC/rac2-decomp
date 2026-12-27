@@ -30,7 +30,7 @@ extern int g_feltzin_challenge_data_l15 __attribute__((sda));
 
 /* The moby's death timer: it ticks the stored time down and, once it reaches zero,
    fires the object's effect and takes the moby down, which it reports. */
-int moby_l15_apply_hit_damage(Moby *obj, int flag)
+int moby_apply_hit_damage_l15(Moby *obj, int flag)
 {
     ColorFade *attached_part;
     float *health_ptr;

@@ -9,11 +9,11 @@
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "game/moby.h"
 
 /* swingshot_update: follower state machine (22 states) chasing the hero's
  * targets at 0xAA4/0xAD4/0xB10.  -g gives the pre-div.s nop pair (line
  * label floor); the 5/7 divisor is a conditional move after the call. */
-
 
 typedef struct {
     u8 pad0[0x14];
@@ -23,14 +23,10 @@ typedef struct {
     f32 wave_amplitude;
 } FollowVars;
 
-
 extern unsigned int stub_empty(int);
 extern void stub_empty_12(int, int, float);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern void gfx_register_world_draw_callback(void (*)(char *), char *);
-extern s32 swingshot_hook_spawn(s32 arg0, f32 fparg0);
-extern void gfx_draw_wavy_link_strip(char *);
-
 
 /* Updates the Swingshot each frame. Its hook follows the hero's target, flies out to it, pulls the hero along, and lets go when the swing ends. */
 void swingshot_update(Moby *moby)

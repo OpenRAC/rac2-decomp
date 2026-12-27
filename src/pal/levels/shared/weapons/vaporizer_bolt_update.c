@@ -7,7 +7,6 @@
 #include "structs/moby.h"
 #include "pvars/vaporizer_bolt.h"
 #include "structs/vector.h"
-extern void vaporizer_update_passes(char *);
 extern void vaporizer_add_chain_joint_pal(char *, void *);
 extern void vaporizer_bolt_spawn_spark_pal(char *, void *);
 extern int vaporizer_bolt_test_hit_pal(char *, void *);

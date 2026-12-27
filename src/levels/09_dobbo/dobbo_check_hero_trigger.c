@@ -23,9 +23,9 @@
  * SOFTWARE.
  */
 #include "structs/hero.h"
+#include "game/collision.h"
 
-extern s32 ref_L09_00406BF8_00(s8 *, s32);
-extern void ref_L09_00406BF8_01(s32, s32);
+extern void dobbo_set_linked_state(s32, s32);
 
 /* Checks whether the hero has hit the given trigger, records the result for a slot, and returns 1 if it was hit. */
 s32 dobbo_check_hero_trigger(s32 trigger_id, s32 slot) {
@@ -35,13 +35,13 @@ s32 dobbo_check_hero_trigger(s32 trigger_id, s32 slot) {
     result_code = 0;
     triggered = 0;
     if (trigger_id != -1) {
-        if (ref_L09_00406BF8_00(g_hero.motion.pos, trigger_id) != 0) {
+        if (coll_point_inside_region(g_hero.motion.pos, trigger_id) != 0) {
             result_code = triggered;
             triggered = 1;
         } else {
             result_code = 2;
         }
     }
-    ref_L09_00406BF8_01(slot, result_code);
+    dobbo_set_linked_state(slot, result_code);
     return triggered;
 }

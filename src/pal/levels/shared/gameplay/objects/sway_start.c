@@ -38,14 +38,14 @@ extern char g_sway_heading_target_pos[];
 extern f32 g_sway_speed_degrees __attribute__((sda));
 extern f32 g_sway_start_amplitude __attribute__((sda));
 
-void sway_start_pal(Moby *obj) {
-    BarrierPiecesVars *vars = obj->pvars;
-    f32 delta[4];
+void sway_start_pal(Moby *moby) {
+    BarrierPiecesVars *vars = moby->pvars;
+    f32 to_point[4];
 
-    FastVecSub(delta, g_sway_heading_target_pos, obj->position);
-    vec_transform_by_object_or_given(obj, delta, delta, 0);
+    FastVecSub(to_point, g_sway_heading_target_pos, moby->position);
+    vec_transform_by_object_or_given(moby, to_point, to_point, 0);
     vars->angle = math_random_int_below(2) ? (PI / 2) : -(PI / 2);
-    vars->angle = FastAddRotations(vars->angle, fast_arc_tan(delta[0], delta[1]));
+    vars->angle = FastAddRotations(vars->angle, fast_arc_tan(to_point[0], to_point[1]));
     vars->turn_speed = g_sway_speed_degrees * PAL_SPEED(DEG_PER_SEC(1));
     vars->amplitude = g_sway_start_amplitude;
     vars->phase = 0.0f;
@@ -64,9 +64,9 @@ void sway_start_pal(Moby *obj) {
    lists and the base of the 32-byte records each one indexes (read bare: `lui`/`lw` in one
    register). */
 /* Switches the object on (+0xCC set) when its position (+0xE0) comes within a threshold of the
-   point gravity_get_up_direction derives from g_camera_l22_position (FastVecDot measures it), and off when it
+   point gravity_get_up_direction derives from g_camera_position_l22 (FastVecDot measures it), and off when it
    moves beyond it; the threshold is interpolated between two words by the index at +0x14
-   (divided by 14), the pair of words depending on g_game_l22_mode == 4. Only a change does
+   (divided by 14), the pair of words depending on g_game_mode_l22 == 4. Only a change does
    anything more: switching off clears bit 2 of byte +0x1E of every record of the id list at
    +0x10 and bit 0 of byte +0x16 of every record of the list at +0x16; switching on sets those
    bits (a list index below zero means no list). */

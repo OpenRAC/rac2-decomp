@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 extern float g_keep_near_yaw_rate __attribute__((sda));
 extern float g_keep_near_pitch_rate __attribute__((sda));
@@ -11,58 +14,46 @@ extern float g_keep_near_param_b __attribute__((sda));
 extern float g_keep_near_param_c __attribute__((sda));
 extern float g_keep_near_limit __attribute__((sda));
 extern float g_keep_near_scale __attribute__((sda));
-extern void ref_L00_003D4548_00(void *, void *, void *);
-extern float ref_L00_003D4548_01(void *, void *);
-extern void ref_L00_003D4548_02(void *, void *, void *, float, float, float);
-extern void ref_L00_003D4548_03(void *, void *, float);
-extern void ref_L00_003D4548_04(void *, void *, void *);
-extern void ref_L00_003D4548_05(void *, void *, float);
-extern int ref_L00_003D4548_06(void *, void *, int, float, float, float);
-extern float ref_L00_003D4548_07(void *);
-extern float ref_L00_003D4548_08(float, float);
-extern float ref_L00_003D4548_09(float);
-extern float ref_L00_003D4548_10(float);
-extern float ref_L00_003D4548_11(float, float);
-extern void ref_L00_003D4548_12(void *, void *, void *, float, float, float);
+extern void moby_aim_part_at_target(void *, void *, void *, float, float, float);
 
 /* Moves a Synthenoid: it follows the player, keeps its distance and bobs up and down (PAL: 50 Hz rates). */
-void synthenoid_l00_update_movement_pal_2(Moby *object, char *state)
+void synthenoid_update_movement_pal_2_l00(Moby *object, char *state)
 {
     float difference[4], offset[4];
     float distance, angle, correction, speed;
     int hit;
     char *target;
-    ref_L00_003D4548_00(difference, state, object->position);
-    distance = ref_L00_003D4548_01(object->position, g_hero.motion.pos);
-    ref_L00_003D4548_01(object->position, state);
+    FastVecSub(difference, state, object->position);
+    distance = vec_distance_xy(object->position, g_hero.motion.pos);
+    vec_distance_xy(object->position, state);
     switch (object->command) {
     case 0:
-        ref_L00_003D4548_02(object, state, state + 0x30,
+        moby_aim_part_at_target(object, state, state + 0x30,
                            0.0025132746f, 0.0012566373f, 0.2303835f);
         object->command = 2;
         break;
     case 2:
         target = *(char **)(state + 0x28);
         if (!target)
-            ref_L00_003D4548_02(object, state, state + 0x30,
+            moby_aim_part_at_target(object, state, state + 0x30,
                                0.0025132746f, 0.0012566373f, 0.2303835f);
         else
-            ref_L00_003D4548_02(object, target + 0x10, state + 0x30,
+            moby_aim_part_at_target(object, target + 0x10, state + 0x30,
                                g_keep_near_yaw_rate * 6.981318e-6f,
                                g_keep_near_pitch_rate * 6.981318e-6f,
                                g_keep_near_turn_rate * 0.0003490659f);
-        ref_L00_003D4548_03(difference, difference, 0.048f);
-        ref_L00_003D4548_00(difference, difference, state + 0x10);
+        FastVecScale(difference, difference, 0.048f);
+        FastVecSub(difference, difference, state + 0x10);
         if (distance > 1.3f)
-            ref_L00_003D4548_03(difference, difference, 0.1872f);
+            FastVecScale(difference, difference, 0.1872f);
         else
-            ref_L00_003D4548_03(difference, difference, 0.36f);
+            FastVecScale(difference, difference, 0.36f);
         difference[2] *= 0.88f;
-        ref_L00_003D4548_04(state + 0x10, state + 0x10, difference);
+        FastVecAdd(state + 0x10, state + 0x10, difference);
         if (object->state == 2)
-            ref_L00_003D4548_05(state + 0x10, state + 0x10, 0.054000005f);
-        hit = ref_L00_003D4548_06(object, state + 0x10, 0, 1.0f, 0.5f, 0.0f);
-        speed = ref_L00_003D4548_07(state + 0x10);
+            clamp_vector_length(state + 0x10, state + 0x10, 0.054000005f);
+        hit = moby_move_and_collide(object, state + 0x10, 0, 1.0f, 0.5f, 0.0f);
+        speed = FastVecLength(state + 0x10);
         if (hit) {
             if (speed < 0.005f) {
                 if (++*(unsigned char *)(state + 0x26) > 17 && !object->in_view) {
@@ -75,10 +66,10 @@ void synthenoid_l00_update_movement_pal_2(Moby *object, char *state)
         }
         if (distance < 1.1f) {
             correction = 1.1f - distance;
-            angle = ref_L00_003D4548_08(g_hero.motion.pos[0] - object->position[0],
+            angle = fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
                                       g_hero.motion.pos[1] - object->position[1]);
-            *(float *)(state + 0x10) -= correction * ref_L00_003D4548_09(angle) * 0.14400001f;
-            *(float *)(state + 0x14) -= correction * ref_L00_003D4548_10(angle) * 0.14400001f;
+            *(float *)(state + 0x10) -= correction * FastCos(angle) * 0.14400001f;
+            *(float *)(state + 0x14) -= correction * FastSin(angle) * 0.14400001f;
         }
         break;
     default:
@@ -86,11 +77,11 @@ void synthenoid_l00_update_movement_pal_2(Moby *object, char *state)
         if (distance > 1.3f) object->command = 2;
         break;
     }
-    *(float *)(state + 0x54) = ref_L00_003D4548_11(*(float *)(state + 0x54), g_keep_near_limit);
-    ref_L00_003D4548_03(offset, object->rot_rows[2], *(float *)(state + 0x50));
-    ref_L00_003D4548_00(object->position, object->position, offset);
-    *(float *)(state + 0x50) = ref_L00_003D4548_10(*(float *)(state + 0x54)) * g_keep_near_scale;
-    ref_L00_003D4548_03(offset, object->rot_rows[2], *(float *)(state + 0x50));
-    ref_L00_003D4548_04(object->position, object->position, offset);
-    ref_L00_003D4548_12(object, state + 0x48, state + 0x4c, g_keep_near_param_a, g_keep_near_param_b, g_keep_near_param_c);
+    *(float *)(state + 0x54) = FastAddRotations(*(float *)(state + 0x54), g_keep_near_limit);
+    FastVecScale(offset, object->rot_rows[2], *(float *)(state + 0x50));
+    FastVecSub(object->position, object->position, offset);
+    *(float *)(state + 0x50) = FastSin(*(float *)(state + 0x54)) * g_keep_near_scale;
+    FastVecScale(offset, object->rot_rows[2], *(float *)(state + 0x50));
+    FastVecAdd(object->position, object->position, offset);
+    moby_wobble(object, state + 0x48, state + 0x4c, g_keep_near_param_a, g_keep_near_param_b, g_keep_near_param_c);
 }

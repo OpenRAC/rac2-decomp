@@ -6,8 +6,58 @@
 /* equipment_holder_update_pal, the PAL copy of equipment_holder_update: the same C. */
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/particles.h"
+#include "game/ui.h"
 
-extern void moby_start_forward_light(void *);
+typedef struct {
+    int f0;
+    int f4;
+    short f8;
+    short fA;
+    char padC[0x8];
+    int f14;
+    int f18;
+    int f1C;
+    char pad20[0x10];
+    int f30;
+    int f34;
+    int f38;
+    int f3C;
+    char * f40;
+    char * f44;
+    char * f48;
+    char * f4C;
+    char * f50;
+    int f54;
+    int f58;
+    int f5C;
+    char pad60[0x40];
+    int fA0;
+    char padA4[0x8];
+    char * fAC;
+    char padB0[0x140];
+    char * f1F0;
+    char * f1F4;
+    char * f1F8;
+    char * f1FC;
+    char * f200;
+    char * f204;
+    char * f208;
+    int f20C;
+    int f210;
+    char pad214[0x4C];
+    int f260;
+    int f264;
+    int f268;
+    int f26C;
+    int f270;
+    char * f274;
+    char * f278;
+    int f27C;
+} EquipmentHolderVars;
+
 extern unsigned int g_equipment_bits MACRO_ADDR;
 /* A pointer table whose slot 0 holds the active object (update_hover_vehicle_moby.c also reads it as an array). */
 extern char g_light_spot_sum[] MACRO_ADDR;
@@ -22,11 +72,6 @@ extern short g_robot_part_ids_e_l05[] MACRO_ADDR;
 extern short g_robot_part_ids_f_l05[] MACRO_ADDR;
 extern short g_robot_part_ids_g_l05[] MACRO_ADDR;
 extern char *equipment_spawn_part_moby(void *, float, int, int);
-extern char *CreateTransformClone(void *, float);
-extern int hero_get_shield_value(void);
-extern int hero_get_shield_limit(void);
-extern void wobbling_light_update(void *);
-extern void load_forward_resident_address(void *);
 
 typedef struct {
     int unk_0;
@@ -75,107 +120,106 @@ typedef struct {
     int unk_27C;
 } State_L05_00417D48;
 
-
 /* State 0 spawns the equipment parts chosen by the g_equipment_bits selector bits; state 1 updates timers and the
  * position copy. */
-void equipment_holder_update_pal(Moby *obj)
+void equipment_holder_update_pal(Moby *object)
 {
-    State_L05_00417D48 *state = obj->pvars;
-    int mode = obj->state;
+    EquipmentHolderVars *vars = object->pvars;
+    int phase = object->state;
     int part_class;
     unsigned int selector;
 
-    switch (mode) {
+    switch (phase) {
     case 0:
-        state->unk_30 = -1;
-        state->unk_270 = -1;
-        state->unk_260 = 1;
-        state->unk_264 = 0x2ee0;
-        state->unk_0 = 0;
-        state->unk_4 = 0;
-        state->unk_8 = 0;
-        state->unk_A = 0;
-        state->unk_20C = 0;
-        state->unk_210 = 0;
-        state->unk_14 = 0;
-        state->unk_18 = 0;
-        state->unk_1C = 0;
-        state->unk_34 = 0;
-        state->unk_38 = 0;
-        state->unk_3C = 0;
-        state->unk_268 = 0;
-        state->unk_26C = 0;
-        state->unk_27C = 0;
-        obj->state = 1;
-        obj->flags |= 0x100;
-        moby_start_forward_light(obj);
+        vars->f30 = -1;
+        vars->f270 = -1;
+        vars->f260 = 1;
+        vars->f264 = 0x2ee0;
+        vars->f0 = 0;
+        vars->f4 = 0;
+        vars->f8 = 0;
+        vars->fA = 0;
+        vars->f20C = 0;
+        vars->f210 = 0;
+        vars->f14 = 0;
+        vars->f18 = 0;
+        vars->f1C = 0;
+        vars->f34 = 0;
+        vars->f38 = 0;
+        vars->f3C = 0;
+        vars->f268 = 0;
+        vars->f26C = 0;
+        vars->f27C = 0;
+        object->state = 1;
+        object->flags |= 0x100;
+        moby_start_forward_light(object);
         vec_clear_128(g_light_spot_sum);
-        g_hero.ship_moby = obj;
+        g_hero.ship_moby = object;
         selector = g_equipment_bits & 3;
         g_light_spot_count = 0;
-        obj->flags |= 0x41;
-        state->unk_40 = equipment_spawn_part_moby(obj, 0.05f, 0, g_robot_part_ids_a_l05[selector]);
-        if (state->unk_40) *(int *)(state->unk_40 + 0x98) = 0;
+        object->flags |= 0x41;
+        vars->f40 = equipment_spawn_part_moby(object, 0.05f, 0, g_robot_part_ids_a_l05[selector]);
+        if (vars->f40) *(int *)(vars->f40 + 0x98) = 0;
         selector = (g_equipment_bits >> 2) & 3;
         part_class = g_robot_part_ids_b_l05[selector];
-        state->unk_44 = equipment_spawn_part_moby(obj, 0.05f, 0, part_class);
-        state->unk_48 = equipment_spawn_part_moby(obj, 0.05f, 1, part_class);
-        if (state->unk_44) *(int *)(state->unk_44 + 0x98) = 0;
-        if (state->unk_48) *(int *)(state->unk_48 + 0x98) = 0;
+        vars->f44 = equipment_spawn_part_moby(object, 0.05f, 0, part_class);
+        vars->f48 = equipment_spawn_part_moby(object, 0.05f, 1, part_class);
+        if (vars->f44) *(int *)(vars->f44 + 0x98) = 0;
+        if (vars->f48) *(int *)(vars->f48 + 0x98) = 0;
         selector = (g_equipment_bits >> 4) & 3;
-        state->unk_4C = equipment_spawn_part_moby(obj, 0.05f, 0, g_robot_part_ids_c_l05[selector]);
-        if (state->unk_4C) *(int *)(state->unk_4C + 0x98) = 0;
-        state->unk_50 = CreateTransformClone(obj, 0.05f);
+        vars->f4C = equipment_spawn_part_moby(object, 0.05f, 0, g_robot_part_ids_c_l05[selector]);
+        if (vars->f4C) *(int *)(vars->f4C + 0x98) = 0;
+        vars->f50 = CreateTransformClone(object, 0.05f);
         selector = (g_equipment_bits >> 6) & 1;
         part_class = g_robot_part_ids_d_l05[selector];
-        state->unk_AC = equipment_spawn_part_moby(obj, 0.05f, 0, part_class);
-        state->unk_1F0 = equipment_spawn_part_moby(obj, 0.05f, 1, part_class);
-        if (state->unk_AC) *(int *)(state->unk_AC + 0x98) = 0;
-        if (state->unk_1F0) *(int *)(state->unk_1F0 + 0x98) = 0;
+        vars->fAC = equipment_spawn_part_moby(object, 0.05f, 0, part_class);
+        vars->f1F0 = equipment_spawn_part_moby(object, 0.05f, 1, part_class);
+        if (vars->fAC) *(int *)(vars->fAC + 0x98) = 0;
+        if (vars->f1F0) *(int *)(vars->f1F0 + 0x98) = 0;
         selector = (g_equipment_bits >> 9) & 1;
         part_class = g_robot_part_ids_f_l05[selector];
-        state->unk_1F4 = equipment_spawn_part_moby(obj, 0.05f, 0, part_class);
-        state->unk_1F8 = equipment_spawn_part_moby(obj, 0.05f, 1, part_class);
-        if (state->unk_1F4) *(int *)(state->unk_1F4 + 0x98) = 0;
-        if (state->unk_1F8) *(int *)(state->unk_1F8 + 0x98) = 0;
+        vars->f1F4 = equipment_spawn_part_moby(object, 0.05f, 0, part_class);
+        vars->f1F8 = equipment_spawn_part_moby(object, 0.05f, 1, part_class);
+        if (vars->f1F4) *(int *)(vars->f1F4 + 0x98) = 0;
+        if (vars->f1F8) *(int *)(vars->f1F8 + 0x98) = 0;
         if (ship_item_get_owned_level(3)) {
             selector = (g_equipment_bits >> 7) & 3;
             part_class = g_robot_part_ids_e_l05[selector];
             if (part_class) {
-                state->unk_1FC = equipment_spawn_part_moby(obj, 0.05f, 0, part_class);
-                state->unk_200 = equipment_spawn_part_moby(obj, 0.05f, 1, part_class);
-                if (state->unk_1FC) *(int *)(state->unk_1FC + 0x98) = 0;
-                if (state->unk_200) *(int *)(state->unk_200 + 0x98) = 0;
+                vars->f1FC = equipment_spawn_part_moby(object, 0.05f, 0, part_class);
+                vars->f200 = equipment_spawn_part_moby(object, 0.05f, 1, part_class);
+                if (vars->f1FC) *(int *)(vars->f1FC + 0x98) = 0;
+                if (vars->f200) *(int *)(vars->f200 + 0x98) = 0;
             }
         }
         selector = (g_equipment_bits >> 10) & 3;
         part_class = g_robot_part_ids_g_l05[selector];
-        state->unk_204 = equipment_spawn_part_moby(obj, 0.05f, 0, part_class);
-        state->unk_208 = equipment_spawn_part_moby(obj, 0.05f, 1, part_class);
-        if (state->unk_204) *(int *)(state->unk_204 + 0x98) = 0;
-        if (state->unk_208) *(int *)(state->unk_208 + 0x98) = 0;
+        vars->f204 = equipment_spawn_part_moby(object, 0.05f, 0, part_class);
+        vars->f208 = equipment_spawn_part_moby(object, 0.05f, 1, part_class);
+        if (vars->f204) *(int *)(vars->f204 + 0x98) = 0;
+        if (vars->f208) *(int *)(vars->f208 + 0x98) = 0;
         if (ship_item_get_owned_level(4) != -1) {
-            state->unk_274 = equipment_spawn_part_moby(obj, 0.05f, 0, 0x10E2);
-            if (state->unk_274) *(int *)(state->unk_274 + 0x98) = 0;
+            vars->f274 = equipment_spawn_part_moby(object, 0.05f, 0, 0x10E2 /* moby class 4322 */);
+            if (vars->f274) *(int *)(vars->f274 + 0x98) = 0;
         }
         if (ship_item_get_owned_level(5) != -1) {
-            state->unk_278 = equipment_spawn_part_moby(obj, 0.05f, 0, 0x10E4);
-            if (state->unk_278) *(int *)(state->unk_278 + 0x98) = 0;
+            vars->f278 = equipment_spawn_part_moby(object, 0.05f, 0, 0x10E4 /* moby class 4324 */);
+            if (vars->f278) *(int *)(vars->f278 + 0x98) = 0;
         }
-        state->unk_58 = 70;
-        state->unk_54 = 60;
-        state->unk_5C = 0;
-        state->unk_A0 = 0;
+        vars->f58 = 70;
+        vars->f54 = 60;
+        vars->f5C = 0;
+        vars->fA0 = 0;
         break;
     case 1:
-        if (hero_get_shield_value() < hero_get_shield_limit()) state->unk_260 = mode;
-        if (state->unk_260) {
-            if (fast_dec_word_timer((char *)&state->unk_264)) state->unk_268 = mode;
+        if (hero_get_shield_value() < hero_get_shield_limit()) vars->f260 = phase;
+        if (vars->f260) {
+            if (fast_dec_word_timer((char *)&vars->f264)) vars->f268 = phase;
         }
-        if (!snd_is_voice_playing_for_owner(obj, state->unk_30)) state->unk_30 = PlayMobySound(0, 4, obj);
-        wobbling_light_update(obj);
-        qcopy(g_light_spot_position, (obj->position));
-        load_forward_resident_address(obj);
+        if (!snd_is_voice_playing_for_owner(object, vars->f30)) vars->f30 = PlayMobySound(0, 4, object);
+        wobbling_light_update(object);
+        qcopy(g_light_spot_position, (object->position));
+        load_forward_resident_address(object);
         break;
     }
 }

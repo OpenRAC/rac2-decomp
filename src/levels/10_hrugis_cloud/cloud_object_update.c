@@ -7,11 +7,11 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "game/vehicles.h"
 
 extern char g_cloud_path_points[];
 extern char g_cloud_target_pos[16] __attribute__((sda));
 extern int cloud_check_object_blocked(void *);
-extern char *space_explosion_emit_burst(void *, int, int, int, int, int, int, int, float);
 extern void cloud_probe_object_obstacle(void *);
 extern void cloud_drop_reward(char *, int);
 extern char *cloud_spawn_object(int);

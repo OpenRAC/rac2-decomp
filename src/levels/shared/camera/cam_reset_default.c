@@ -3,13 +3,11 @@
 #include "structs/vector.h"
 #include "structs/camera.h"
 #include "game/moby.h"
+#include "game/camera.h"
+#include "game/render.h"
 /* cam_reset_default: selects the default camera and copies its position and target. */
 extern CameraSystem g_camera_l00;
 extern char g_cam_default_params[];
-extern void cam_update_follow_hero(void);
-extern void moby_call_class_update(char *);
-extern void cam_copy_working_data(void);
-extern void cam_l00_init_blend_values(void);
 
 /* Switches back to the default camera: clears the state of the current camera object, takes the
    one with handle 0, gives it the default parameters and runs its first update. Its position and
@@ -18,18 +16,18 @@ extern void cam_l00_init_blend_values(void);
 void cam_reset_default(void)
 {
     if (g_camera_l00.current) {
-        *(short *)(((char *)g_camera_l00.current)+0x8e)=0;
+        g_camera_l00.current->hard_cut=0;
         ((char *)g_camera_l00.current)[0x7d]=0;
-        *(short *)(((char *)g_camera_l00.current)+0x7e)=0;
+        g_camera_l00.current->transition_state=0;
     }
     g_camera_l00.current=cam_find_record(0);
-    *(short *)(((char *)g_camera_l00.current)+0x8e)=1;
-    *(char **)(((char *)g_camera_l00.current)+0x70)=g_cam_default_params;
+    g_camera_l00.current->hard_cut=1;
+    g_camera_l00.current->state_buf=g_cam_default_params;
     ((char *)g_camera_l00.current)[0x7d]=0;
     g_camera_l00.blend.phase=0;
     cam_update_follow_hero();
     g_camera_l00.water_frames=0;
-    moby_call_class_update(g_camera_l00.current);
+    cam_call_type_activate_l00(g_camera_l00.current);
     cam_copy_working_data();
     { char *camera_object=g_camera_l00.current;
       float *position=g_camera_l00.pos;
@@ -41,5 +39,5 @@ void cam_reset_default(void)
         target[0]=hero_position[0]; target[1]=hero_position[1]; target[2]=hero_position[2];
       }
     }
-    cam_l00_init_blend_values();
+    cam_init_blend_values_l00();
 }

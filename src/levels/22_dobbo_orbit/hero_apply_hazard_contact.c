@@ -14,15 +14,15 @@
 #include "game/moby.h"
 #include "game/camera.h"
 
-extern Impact g_impact_l22_queue[];
-extern s32 g_game_l22_mode __attribute__((sda));
+extern Impact g_impact_queue_l22[];
+extern s32 g_game_mode_l22 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
 extern void player_slot_clear_object(u8 *);
 
 /* Called when the hero touches a hazard object. Checks whether the hit counts, then knocks the hero back or hurts them, depending on the hero's state. */
-s32 hero_l22_apply_hazard_contact(s32 apply_push) {
+s32 hero_apply_hazard_contact_l22(s32 apply_push) {
     VecQuad push;
     Impact *entry;
     Moby *moby;
@@ -39,7 +39,7 @@ s32 hero_l22_apply_hazard_contact(s32 apply_push) {
     if (g_hero.invulnerable_frames != 0) {
         return 0;
     }
-    if (g_game_l22_mode != GAME_MODE_PLAY) {
+    if (g_game_mode_l22 != GAME_MODE_PLAY) {
         return 0;
     }
     g_hero.damage_source_moby = 0;
@@ -47,7 +47,7 @@ s32 hero_l22_apply_hazard_contact(s32 apply_push) {
     if (moby->hit_slot == MOBY_NO_HIT) {
         return 0;
     }
-    entry = &g_impact_l22_queue[moby->hit_slot];
+    entry = &g_impact_queue_l22[moby->hit_slot];
     if (entry->target != moby) {
         return 0;
     }
@@ -66,7 +66,7 @@ s32 hero_l22_apply_hazard_contact(s32 apply_push) {
     }
     g_hero.damage_source_moby = entry->source;
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-        g_hero.hurt_moby = entry;
+        g_hero.last_impact = entry;
         g_hero.grind_hit = 1;
         return 0;
     }
@@ -95,7 +95,7 @@ s32 hero_l22_apply_hazard_contact(s32 apply_push) {
     case HERO_AS_RATCHET:
         other_moby = g_hero.damage_source_moby;
         if (other_moby != 0 && (other_moby->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || other_moby->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
-            hero_l22_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
+            hero_set_move_state_l22(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
@@ -106,7 +106,7 @@ s32 hero_l22_apply_hazard_contact(s32 apply_push) {
                 AdjustPlayerHealth(FloatToInt(weapon_moby->damage));
             }
             if (g_hero.health.hp == 0) {
-                hero_l22_set_move_state(HERO_STATE_HURT, 1);
+                hero_set_move_state_l22(HERO_STATE_HURT, 1);
             }
             g_hero.invulnerable_frames = 0x4D;
             if (g_hero.glow_quads_timer == 0) {
@@ -116,13 +116,13 @@ s32 hero_l22_apply_hazard_contact(s32 apply_push) {
             return 0;
         }
         if (g_hero.state.control_mode == HERO_MODE_WATER_SURFACE) {
-            hero_l22_set_move_state(HERO_STATE_WATER_SURFACE_HURT, 1);
+            hero_set_move_state_l22(HERO_STATE_WATER_SURFACE_HURT, 1);
         } else if (g_hero.state.control_mode == HERO_MODE_SWIM) {
-            hero_l22_set_move_state(HERO_STATE_SWIM_HURT, 1);
+            hero_set_move_state_l22(HERO_STATE_SWIM_HURT, 1);
         } else if (entry->flags & 8) {
-            hero_l22_set_move_state(HERO_STATE_SURFACE_HURT, 1);
+            hero_set_move_state_l22(HERO_STATE_SURFACE_HURT, 1);
         } else {
-            hero_l22_set_move_state(HERO_STATE_HURT, 1);
+            hero_set_move_state_l22(HERO_STATE_HURT, 1);
         }
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&push);
@@ -134,15 +134,15 @@ s32 hero_l22_apply_hazard_contact(s32 apply_push) {
         }
         break;
     case HERO_AS_CLANK:
-        hero_l22_set_move_state(HERO_STATE_CLANK_HURT, 1);
+        hero_set_move_state_l22(HERO_STATE_CLANK_HURT, 1);
         hero_flatten_push_vector(&push, flag, PER_SEC(5), PER_SEC(3));
         break;
     case HERO_AS_GIANT_CLANK:
         if ((entry->flags & 4) || g_hero.vehicle_hud_time <= 0) {
             if (entry->source != 0 && entry->source->oclass == MOBY_CLASS_SLOT_EFFECT) {
-                hero_l22_set_move_state(0x5A, 1);
+                hero_set_move_state_l22(0x5A, 1);
             } else {
-                hero_l22_set_move_state(HERO_STATE_GIANT_CLANK_HURT, 1);
+                hero_set_move_state_l22(HERO_STATE_GIANT_CLANK_HURT, 1);
             }
             player_slot_clear_object(g_hero.moby);
             FastVecScale(&push, &push, 0.095f);

@@ -20,7 +20,6 @@ extern void SpawnObjectParticle_pal(void *, void *, float);
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
 extern void part_update_orbiting_sparks_pal(void *);
 extern void DrawObjectSpriteEffects_pal(void);
-extern void ref_PAL_L00_003E4498_00(void *, void *);
 
 /* Updates a thrown projectile: it flies, bursts into sparks when it hits something, then fades away and is removed (PAL: 50 Hz timings). */
 void thrown_burst_projectile_update_pal(Moby *self)
@@ -107,5 +106,5 @@ void thrown_burst_projectile_update_pal(Moby *self)
     }
     part_update_orbiting_sparks_pal(self);
     part_update_object_particles(self);
-    ref_PAL_L00_003E4498_00(DrawObjectSpriteEffects_pal, self);
+    gfx_register_overlay_draw_callback(DrawObjectSpriteEffects_pal, self);
 }

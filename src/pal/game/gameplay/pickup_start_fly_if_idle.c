@@ -9,6 +9,7 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "structs/camera.h"
+#include "game/gameplay.h"
 /* pickup_start_fly_if_idle_pal, the PAL copy of pickup_start_fly_if_idle: the same C, where rename pickup_start_fly_to_target becomes pickup_start_fly_to_target_pal. */
 
 #define RAC2_T_V4_F213135AA
@@ -28,8 +29,6 @@ typedef struct {
 } NativeCompactHeader;
 
 extern void moby_sort_entries_by_distance(void *);
-
-extern void projectile_move_owner_entries(void *);
 
 extern void moby_sort_entries_by_distance(void *);
 
@@ -51,11 +50,11 @@ NativeCompactHeader *data_relocate_header_and_pack_rows(NativeCompactHeader *hea
 int pickup_start_fly_to_target_pal(char *obj, char *obj2, float x, float y);
 
 /* Starts the pickup flying toward its target, but only if it is in the idle state. */
-int pickup_start_fly_if_idle_pal(Moby *obj, char *obj2)
+int pickup_start_fly_if_idle_pal(Moby *moby, char *target)
 {
-    if (obj->state != 3)
+    if (moby->state != 3)
         return 3;
-    return pickup_start_fly_to_target_pal(obj, obj2, 0.0f, 0.0f);
+    return pickup_start_fly_to_target_pal(moby, target, 0.0f, 0.0f);
 }
 
 /* Resolve the player onto the surface grid and blend their height into it. */

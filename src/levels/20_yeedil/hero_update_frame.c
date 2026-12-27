@@ -9,14 +9,14 @@
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "game/enemies.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp.
    The small-data symbols are declared with the sda attribute, which makes the
    compiler emit the bare GPREL16 form; the type needs a size at most the -G8
    threshold, and the typedefs have to come before the externs. */
 
-
-/* 0x1AEFF0 + 0xF10 : the level word hero_l20_update_frame reads through $gp. */
+/* 0x1AEFF0 + 0xF10 : the level word hero_update_frame_l20 reads through $gp. */
 extern s32 g_target_lock_disabled_l20 __attribute__((sda));
 
 /* 0x1AEFF0 - 0x7C60 : the word the retail reads both absolutely and through
@@ -40,17 +40,15 @@ extern u8 g_hero_frame_flag __attribute__((nosda));
 extern char g_subtitle_history[];
 extern float g_hero_frame_time __attribute__((nosda));
 
-/* The calls hero_l20_update_frame makes. */
-extern void hero_update_frame_input(void);
-extern void hero_l20_decide_state_transition(void);
-extern s32 receiver_bot_start_sequence(s32);
+/* The calls hero_update_frame_l20 makes. */
+extern void hero_decide_state_transition_l20(void);
 
 /* The hero's per-frame update: the state-1 fixups, then in state 4 (outside cutscenes, not
    in mode 0x6F) the arming check and the resident timestamp catch-up; then the sub-updates,
    gated twice more by the state byte, and the hand-off of the hero's record. Same game code as
-   hero_l18_update_frame. */
+   hero_update_frame_l18. */
 /* Runs the hero once per frame: checks for damage, updates timers and hands the hero over to the game. */
-void hero_l20_update_frame(void)
+void hero_update_frame_l20(void)
 {
     char *blk;
     unsigned int now;
@@ -70,7 +68,7 @@ void hero_l20_update_frame(void)
                 if (g_hero.state.current != HERO_STATE_STAND_STILL) {
                     if (FastDecTimer(*(int *)((int)g_hero.moby + 0x68) + 0x3BC) != 0) {
                         g_hero.health.hp = 0;
-                        hero_l20_set_move_state(HERO_STATE_RECEIVER_BOT_DYING, 1);
+                        hero_set_move_state_l20(HERO_STATE_RECEIVER_BOT_DYING, 1);
                     }
                     if (g_current_map_index == LEVEL_YEEDIL) {
                         if (g_hero_frame_flag == 0) {
@@ -91,7 +89,7 @@ void hero_l20_update_frame(void)
         }
     }
 
-    hero_l20_decide_state_transition();
+    hero_decide_state_transition_l20();
     RebuildRegionObjectMembership();
 
     if (g_hero.vehicle_mode == HERO_AS_RATCHET)

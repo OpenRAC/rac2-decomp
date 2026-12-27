@@ -98,8 +98,6 @@ extern float g_hud_scale;
 
 extern void SetupGifPaging(int);
 extern unsigned long long GetFrameTexture(int);
-extern int flag_get_word(void);
-extern int menu_is_confirm_pending(void);
 extern int sprintf(char *, const char *, ...);
 
 #define SPR ((unsigned char *)0x70000000)

@@ -14,15 +14,15 @@
 #include "game/audio.h"
 #include "game/moby.h"
 
-extern char g_water_l04_grid_data[];
+extern char g_water_grid_data_l04[];
 
 extern void gfx_draw_tether_beam_red(void *, void *);
 extern void gfx_draw_tether_beam_white(void *, void *);
 
-typedef struct Buffer {
+typedef struct ObjectLinkedBeamBuffer {
     float f[6];
     int z;
-} Buffer;
+} ObjectLinkedBeamBuffer;
 
 typedef struct {
     char pad[0x280];
@@ -36,7 +36,7 @@ typedef struct {
     char pad[0x30];
     VecQuad position;
     char pad40[0x40];
-} Record2338;
+} RandomOtherLiveRecord;
 extern Cuboid *g_cuboids_l04 __attribute__((sda));
 
 /* Draws the beam effect from the linked object's attachment point. */
@@ -45,7 +45,7 @@ void object_draw_linked_beam(char *mobyArg)
     Moby *moby = mobyArg;
     BarlowCreatureVars *vars = moby->pvars;
     Moby *linked = vars->target_moby;
-    Buffer start;
+    ObjectLinkedBeamBuffer start;
 
     if (linked != 0) {
         char *linkedVars = linked->pvars;
@@ -67,7 +67,7 @@ void barlow_creature_tick_timers(Moby *moby)
     BarlowCreatureVars *vars = moby->pvars;
     u16 age;
 
-    gfx_update_color_fade(moby, (char *)vars + 0x50);
+    gfx_update_color_fade(moby, &vars->fade);
     FastDecTimer(&vars->attack_delay);
     FastDecTimer(&vars->timer_2A2);
     age = moby->state_time;
@@ -83,7 +83,7 @@ void barlow_creature_release_target(Moby *moby)
 
     if (vars->target_moby != 0) {
         anim_start_blended(vars->target_moby, 9, 0, 3);
-        *(int *)(*(char **)((vars->target_moby) + 0x68) + 0x27C) = 0;
+        *(int *)(vars->target_moby->pvars + 0x27C) = 0;
         vars->target_moby = 0;
     }
 }
@@ -91,7 +91,7 @@ void barlow_creature_release_target(Moby *moby)
 /* Runs the shared level routine on the standard list with a count of 10. */
 void group_run_shared_routine(void)
 {
-    render_water_grids(g_water_l04_grid_data, 10);
+    render_water_grids(g_water_grid_data_l04, 10);
 }
 
 
@@ -157,7 +157,7 @@ void SelectRandomOtherLiveSlot(Moby *moby)
     slotIndex = 0;
     for (;;) {
         if (slotIndex != vars->current) {
-            if (*(int *)slotPtr != -1) {
+            if (slotPtr[0] != -1) {
                 count++;
                 if (count < 4)
                     values[count - 1] = slotIndex;
@@ -173,6 +173,6 @@ void SelectRandomOtherLiveSlot(Moby *moby)
     if (count != 0) {
         int pick = math_random_int_range(0, count - 1);
         vars->current = (unsigned char)values[pick];
-        vars->position = ((Record2338 *)g_cuboids_l04)[vars->slots[vars->current]].position;
+        vars->position = ((RandomOtherLiveRecord *)g_cuboids_l04)[vars->slots[vars->current]].position;
     }
 }

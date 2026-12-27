@@ -8,7 +8,7 @@
 #include "game/render.h"
 
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
-extern void part_l18_spawn_exhaust(void *, void *);
+extern void part_spawn_exhaust_l18(void *, void *);
 extern void gfx_draw_beams_both_tables(void *);
 extern Moby *g_moby_pool_start_l18;
 extern float g_leader_yaw_blend __attribute__((sda));
@@ -96,7 +96,7 @@ void leader_steer(Moby *moby, int turn, int tilt)
             }
         }
     }
-    part_l18_spawn_exhaust(moby, g_leader_exhaust_offset_left);
-    part_l18_spawn_exhaust(moby, g_leader_exhaust_offset_right);
+    part_spawn_exhaust_l18(moby, g_leader_exhaust_offset_left);
+    part_spawn_exhaust_l18(moby, g_leader_exhaust_offset_right);
     gfx_add_draw_callback_third(gfx_draw_beams_both_tables, moby);
 }

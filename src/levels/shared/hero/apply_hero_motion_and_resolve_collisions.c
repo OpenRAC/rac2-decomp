@@ -56,11 +56,11 @@ void ApplyHeroMotionAndResolveCollisions(void) {
     g_hero.coll_hit_moby = 0;
     if (FastVecLength((Vec4f *)g_hero.motion.platform_delta) <= 0.0001f) {
         hero_resolve_collision_with_rewind();
-        hero_l00_update_ground_contact();
+        hero_update_ground_contact_l00();
         FastVecSub((float *)(Vec4f *)g_hero.motion.displacement, g_hero.motion.pos, old);
         EaseHeroPositionToGoal();
     } else {
-        hero_l00_update_ground_contact();
+        hero_update_ground_contact_l00();
     }
     FastVecSub((float *)g_hero.motion.resolved_velocity, g_hero.motion.pos, old);
     qcopy(g_hero.motion.resolved_velocity_xy, g_hero.motion.resolved_velocity);
@@ -106,7 +106,7 @@ void ApplyHeroMotionAndResolveCollisions(void) {
         vec_clear_128((Vec4f *)g_hero.motion.platform_delta);
         g_hero.motion.platform_delta[3] = x;
         hero_resolve_collision_with_rewind();
-        hero_l00_update_ground_contact();
+        hero_update_ground_contact_l00();
         FastVecSub((float *)(Vec4f *)g_hero.motion.displacement, g_hero.motion.pos, old);
         EaseHeroPositionToGoal();
     }

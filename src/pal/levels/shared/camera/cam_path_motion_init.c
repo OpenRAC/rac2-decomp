@@ -13,7 +13,7 @@ extern ViewParams g_view_params_l00;
 extern LevelPath *g_paths_l00[];
 extern CameraSystem g_camera_l00;
 #define SDA_OBJ __attribute__((section(".sdata")))
-extern char *g_camera_defs_l00 SDA_OBJ;
+extern CameraDef *g_camera_defs_l00 SDA_OBJ;
 
 typedef struct {
     u8 unknown00[0x20];
@@ -43,9 +43,9 @@ typedef struct {
 
 /* Sets up a path camera: clears its motion state, totals the path lengths, picks the weighted nodes,
    copies the start transform and fires the start event (PAL: 50 Hz duration). */
-void cam_path_motion_init_pal(u8 *object)
+void cam_path_motion_init_pal(Camera *object)
 {
-    PathConfig *data = *(PathConfig **)(g_camera_defs_l00 + *(short *)(object + 0x84) * 32 + 0x1c);
+    PathConfig *data = (PathConfig *)g_camera_defs_l00[object->def_index].info;
     MotionPrefix *motion;
     u8 *pathState;
     float *weights = data->weights;
@@ -54,7 +54,7 @@ void cam_path_motion_init_pal(u8 *object)
     Camera *transform;
     u8 *position;
     data->active = 1;
-    motion = (MotionPrefix *)(*(u8 **)(object + 0x70) + 0x40);
+    motion = (MotionPrefix *)((u8 *)object->state_buf + 0x40);
     motion->first = 0;
     motion->second = 0;
     motion->distance = 0;
@@ -62,7 +62,7 @@ void cam_path_motion_init_pal(u8 *object)
     motion->current = 0;
     motion->node = 0;
     motion->duration = PAL_FRAMES(data->duration);
-    pathState = *(u8 **)(object + 0x70) + 0x58;
+    pathState = (u8 *)object->state_buf + 0x58;
     {
         int i;
         for (i = 0; i < 8; i++) {
@@ -71,7 +71,7 @@ void cam_path_motion_init_pal(u8 *object)
         }
     }
     accepted = 0;
-    position = object + 0x30;
+    position = (unsigned char *)object->pos;
     *(float *)(pathState + 0x30) = fast_arc_tan(1.0f, g_view_params_l00.fov) * 2.0f;
     if (data->initialized == 0 && data->pathIndex >= 0) {
         int i;
@@ -104,12 +104,12 @@ void cam_path_motion_init_pal(u8 *object)
                 motion->secondDistance += distance;
         }
     }
-    { u8 *saved = *(u8 **)(object + 0x70);
+    { u8 *saved = object->state_buf;
     *(float *)saved = 0.03f;
     *(float *)(saved + 4) = 0.2f;
     vec_clear_128((VecQuad *)(saved + 0x10));
     }
-    { u8 *saved = *(u8 **)(object + 0x70);
+    { u8 *saved = object->state_buf;
     *(float *)(saved + 0x20) = 0.03f;
     *(float *)(saved + 0x24) = 0.2f;
     vec_clear_128((VecQuad *)(saved + 0x30));
@@ -117,9 +117,9 @@ void cam_path_motion_init_pal(u8 *object)
     transform = g_camera_l00.previous;
     qcopy(position, transform->pos);
     qcopy(object, transform);
-    qcopy(object + 0x10, transform->basis[1]);
-    qcopy(object + 0x20, transform->basis[2]);
+    qcopy(object->basis[1], transform->basis[1]);
+    qcopy(object->basis[2], transform->basis[2]);
     if (data->eventGate == 0)
-        hero_l00_set_move_state(HERO_STATE_STAND_STILL, 1);
+        hero_set_move_state_l00(HERO_STATE_STAND_STILL, 1);
     data->initialized = 1;
 }

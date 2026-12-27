@@ -6,8 +6,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
-
-extern struct Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
+#include "game/particles.h"
 
 extern float g_debris_spawn_height __attribute__((sda));
 

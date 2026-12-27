@@ -1,33 +1,33 @@
 /* Level 01: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-u8 g_hero_l01_particle_params_a[16] DATA_SECTION(D_L01_001A7CA0) = {
+u8 g_hero_particle_params_a_l01[16] DATA_SECTION(D_L01_001A7CA0) = {
 #include "data_inc/D_L01_001A7CA0.inc"
 };
 
-u8 g_hero_l01_particle_params_b[16] DATA_SECTION(D_L01_001A7CB0) = {
+u8 g_hero_particle_params_b_l01[16] DATA_SECTION(D_L01_001A7CB0) = {
 #include "data_inc/D_L01_001A7CB0.inc"
 };
 
 s32 g_hero_action_timer DATA_SECTION(D_L01_001A7CC4) = 0;
 
-f32 g_hero_l01_state_float_param_a DATA_SECTION(D_L01_001A7CD8) = {
+f32 g_hero_state_float_param_a_l01 DATA_SECTION(D_L01_001A7CD8) = {
 #include "data_inc/D_L01_001A7CD8.inc"
 };
 
-f32 g_hero_l01_state_float_param_b DATA_SECTION(D_L01_001A7CDC) = {
+f32 g_hero_state_float_param_b_l01 DATA_SECTION(D_L01_001A7CDC) = {
 #include "data_inc/D_L01_001A7CDC.inc"
 };
 
-f32 g_hero_l01_speed_threshold DATA_SECTION(D_L01_001A7DC0) = {
+f32 g_hero_speed_threshold_l01 DATA_SECTION(D_L01_001A7DC0) = {
 #include "data_inc/D_L01_001A7DC0.inc"
 };
 
-u8 g_hero_l01_animation_index_table[8] DATA_SECTION(D_L01_001A7DE0) = {
+u8 g_hero_animation_index_table_l01[8] DATA_SECTION(D_L01_001A7DE0) = {
 #include "data_inc/D_L01_001A7DE0.inc"
 };
 
-u8 g_hero_l01_state_data_table[8] DATA_SECTION(D_L01_001A7E00) = {
+u8 g_hero_state_data_table_l01[8] DATA_SECTION(D_L01_001A7E00) = {
 #include "data_inc/D_L01_001A7E00.inc"
 };
 
@@ -79,11 +79,11 @@ u8 g_water_background_data[64] DATA_SECTION(D_L01_001AC740) = {
 #include "data_inc/D_L01_001AC740.inc"
 };
 
-s32 g_debris_l01_model_id DATA_SECTION(D_L01_001AC810) = {
+s32 g_debris_model_id_l01 DATA_SECTION(D_L01_001AC810) = {
 #include "data_inc/D_L01_001AC810.inc"
 };
 
-u8 g_hero_l01_state_machine_table[1096] DATA_SECTION(D_L01_001ACEE8) = {
+u8 g_hero_state_machine_table_l01[1096] DATA_SECTION(D_L01_001ACEE8) = {
 #include "data_inc/D_L01_001ACEE8.inc"
 };
 
@@ -137,61 +137,61 @@ f32 g_tether_squared_limit DATA_SECTION(D_L01_001AF098) = {
 #include "data_inc/D_L01_001AF098.inc"
 };
 
-f32 g_tether_l01_angle_limit DATA_SECTION(D_L01_001AF09C) = {
+f32 g_tether_angle_limit_l01 DATA_SECTION(D_L01_001AF09C) = {
 #include "data_inc/D_L01_001AF09C.inc"
 };
 
-f32 g_tether_l01_wave_spacing DATA_SECTION(D_L01_001AF0A0) = {
+f32 g_tether_wave_spacing_l01 DATA_SECTION(D_L01_001AF0A0) = {
 #include "data_inc/D_L01_001AF0A0.inc"
 };
 
-f32 g_tether_l01_amp_start DATA_SECTION(D_L01_001AF0A4) = {
+f32 g_tether_amp_start_l01 DATA_SECTION(D_L01_001AF0A4) = {
 #include "data_inc/D_L01_001AF0A4.inc"
 };
 
-f32 g_tether_l01_amp_end DATA_SECTION(D_L01_001AF0A8) = {
+f32 g_tether_amp_end_l01 DATA_SECTION(D_L01_001AF0A8) = {
 #include "data_inc/D_L01_001AF0A8.inc"
 };
 
-f32 g_tether_l01_wave_speed DATA_SECTION(D_L01_001AF0B0) = {
+f32 g_tether_wave_speed_l01 DATA_SECTION(D_L01_001AF0B0) = {
 #include "data_inc/D_L01_001AF0B0.inc"
 };
 
-f32 g_tether_l01_spiral_speed DATA_SECTION(D_L01_001AF0B8) = {
+f32 g_tether_spiral_speed_l01 DATA_SECTION(D_L01_001AF0B8) = {
 #include "data_inc/D_L01_001AF0B8.inc"
 };
 
-f32 g_tether_l01_spiral_spacing DATA_SECTION(D_L01_001AF0BC) = {
+f32 g_tether_spiral_spacing_l01 DATA_SECTION(D_L01_001AF0BC) = {
 #include "data_inc/D_L01_001AF0BC.inc"
 };
 
-f32 g_tether_l01_ripple_amp DATA_SECTION(D_L01_001AF0C0) = {
+f32 g_tether_ripple_amp_l01 DATA_SECTION(D_L01_001AF0C0) = {
 #include "data_inc/D_L01_001AF0C0.inc"
 };
 
-f32 g_tether_l01_radial_scale DATA_SECTION(D_L01_001AF0C4) = {
+f32 g_tether_radial_scale_l01 DATA_SECTION(D_L01_001AF0C4) = {
 #include "data_inc/D_L01_001AF0C4.inc"
 };
 
-f32 g_tether_l01_ripple_speed DATA_SECTION(D_L01_001AF0CC) = {
+f32 g_tether_ripple_speed_l01 DATA_SECTION(D_L01_001AF0CC) = {
 #include "data_inc/D_L01_001AF0CC.inc"
 };
 
-f32 g_tether_l01_ripple_spacing DATA_SECTION(D_L01_001AF0D0) = {
+f32 g_tether_ripple_spacing_l01 DATA_SECTION(D_L01_001AF0D0) = {
 #include "data_inc/D_L01_001AF0D0.inc"
 };
 
-f32 g_tether_l01_jitter_min DATA_SECTION(D_L01_001AF0E4) = 0;
+f32 g_tether_jitter_min_l01 DATA_SECTION(D_L01_001AF0E4) = 0;
 
-f32 g_tether_l01_jitter_max DATA_SECTION(D_L01_001AF0E8) = {
+f32 g_tether_jitter_max_l01 DATA_SECTION(D_L01_001AF0E8) = {
 #include "data_inc/D_L01_001AF0E8.inc"
 };
 
-f32 g_tether_l01_vector_scale DATA_SECTION(D_L01_001AF128) = {
+f32 g_tether_vector_scale_l01 DATA_SECTION(D_L01_001AF128) = {
 #include "data_inc/D_L01_001AF128.inc"
 };
 
-f32 g_tether_l01_score_weight DATA_SECTION(D_L01_001AF12C) = {
+f32 g_tether_score_weight_l01 DATA_SECTION(D_L01_001AF12C) = {
 #include "data_inc/D_L01_001AF12C.inc"
 };
 
@@ -427,9 +427,9 @@ EffectUV g_wave_layer_uv_speeds[3] DATA_SECTION(D_L01_001AFE00) = {
 #include "data_inc/D_L01_001AFE00.inc"
 };
 
-f32 g_water_l01_height[1] DATA_SECTION(D_L01_001AFE18) = {0};
+f32 g_water_height_l01[1] DATA_SECTION(D_L01_001AFE18) = {0};
 
-f32 g_water_l01_base_height DATA_SECTION(D_L01_001AFE1C) = 0;
+f32 g_water_base_height_l01 DATA_SECTION(D_L01_001AFE1C) = 0;
 
 f32 g_grabber_scale_factor DATA_SECTION(D_L01_001AFE28) = {
 #include "data_inc/D_L01_001AFE28.inc"
@@ -881,11 +881,11 @@ f32 g_water_floater_push_radius DATA_SECTION(D_L01_001B0434) = {
 #include "data_inc/D_L01_001B0434.inc"
 };
 
-f32 g_sparkle_l01_speed_min DATA_SECTION(D_L01_001B0458) = {
+f32 g_sparkle_speed_min_l01 DATA_SECTION(D_L01_001B0458) = {
 #include "data_inc/D_L01_001B0458.inc"
 };
 
-f32 g_sparkle_l01_speed_max DATA_SECTION(D_L01_001B045C) = {
+f32 g_sparkle_speed_max_l01 DATA_SECTION(D_L01_001B045C) = {
 #include "data_inc/D_L01_001B045C.inc"
 };
 
@@ -895,7 +895,7 @@ f32 g_sparkle_jitter_speed_max DATA_SECTION(D_L01_001B0464) = {
 #include "data_inc/D_L01_001B0464.inc"
 };
 
-u8 g_sparkle_l01_life DATA_SECTION(D_L01_001B0468) = {
+u8 g_sparkle_life_l01 DATA_SECTION(D_L01_001B0468) = {
 #include "data_inc/D_L01_001B0468.inc"
 };
 
@@ -943,7 +943,7 @@ f32 g_ribbon_length DATA_SECTION(D_L01_001B04D4) = {
 #include "data_inc/D_L01_001B04D4.inc"
 };
 
-f32 g_ribbon_l01_segment_count DATA_SECTION(D_L01_001B04D8) = {
+f32 g_ribbon_segment_count_l01 DATA_SECTION(D_L01_001B04D8) = {
 #include "data_inc/D_L01_001B04D8.inc"
 };
 
@@ -951,15 +951,15 @@ f32 g_ribbon_width DATA_SECTION(D_L01_001B04DC) = {
 #include "data_inc/D_L01_001B04DC.inc"
 };
 
-s32 g_ribbon_l01_blend_a DATA_SECTION(D_L01_001B04E0) = 0;
+s32 g_ribbon_blend_a_l01 DATA_SECTION(D_L01_001B04E0) = 0;
 
-s32 g_ribbon_l01_blend_b DATA_SECTION(D_L01_001B04E4) = {
+s32 g_ribbon_blend_b_l01 DATA_SECTION(D_L01_001B04E4) = {
 #include "data_inc/D_L01_001B04E4.inc"
 };
 
-s32 g_ribbon_l01_blend_c DATA_SECTION(D_L01_001B04E8) = 0;
+s32 g_ribbon_blend_c_l01 DATA_SECTION(D_L01_001B04E8) = 0;
 
-s32 g_ribbon_l01_blend_d DATA_SECTION(D_L01_001B04EC) = {
+s32 g_ribbon_blend_d_l01 DATA_SECTION(D_L01_001B04EC) = {
 #include "data_inc/D_L01_001B04EC.inc"
 };
 
@@ -1039,7 +1039,7 @@ f32 g_ribbon_scroll_rate DATA_SECTION(D_L01_001B053C) = {
 #include "data_inc/D_L01_001B053C.inc"
 };
 
-f32 g_l01_moby_scale_factor DATA_SECTION(D_L01_001B0540) = {
+f32 g_moby_scale_factor_l01 DATA_SECTION(D_L01_001B0540) = {
 #include "data_inc/D_L01_001B0540.inc"
 };
 
@@ -1243,11 +1243,11 @@ f32 g_explosion_accel_jitter DATA_SECTION(D_L01_001B0854) = {
 #include "data_inc/D_L01_001B0854.inc"
 };
 
-f32 g_explosion_l01_speed_min DATA_SECTION(D_L01_001B0858) = {
+f32 g_explosion_speed_min_l01 DATA_SECTION(D_L01_001B0858) = {
 #include "data_inc/D_L01_001B0858.inc"
 };
 
-f32 g_explosion_l01_speed_max DATA_SECTION(D_L01_001B085C) = {
+f32 g_explosion_speed_max_l01 DATA_SECTION(D_L01_001B085C) = {
 #include "data_inc/D_L01_001B085C.inc"
 };
 
@@ -1461,7 +1461,7 @@ f32 g_breakable_offset_z[2] DATA_SECTION(D_L01_001B1648) = {
 #include "data_inc/D_L01_001B1648.inc"
 };
 
-char g_str_l01_message_trigger_debug[56] DATA_SECTION(D_L01_001B1830) = {
+char g_str_message_trigger_debug_l01[56] DATA_SECTION(D_L01_001B1830) = {
 #include "data_inc/D_L01_001B1830.inc"
 };
 
@@ -1527,7 +1527,7 @@ f32 g_sparkle_drift_b_max DATA_SECTION(D_L01_001B1AA8) = {
 #include "data_inc/D_L01_001B1AA8.inc"
 };
 
-u8 g_sparkle_l01_alpha_2 DATA_SECTION(D_L01_001B1AAC) = {
+u8 g_sparkle_alpha_2_l01 DATA_SECTION(D_L01_001B1AAC) = {
 #include "data_inc/D_L01_001B1AAC.inc"
 };
 

@@ -55,7 +55,7 @@ void hero_tracking_head_update_pal(Moby *moby) {
         break;
     }
     case 3:
-        moby_l00_spawn_child(moby, 0x1132, moby->update_dist);
+        moby_spawn_child_l00(moby, 0x1132, moby->update_dist);
         PlayMobySound(0, 0, moby);
         {
             int id = vars->effect_id;

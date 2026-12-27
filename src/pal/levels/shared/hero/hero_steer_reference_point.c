@@ -7,7 +7,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern void ref_L00_002B9598_0(int);
+extern void hero_slide_along_wall_any(int);
 /* initialises three 16-byte records, folds a resident 32-byte quad into the first of them, then for the stored mode 2 runs a four-argument fallback and for mode 1 with a short or low field re-copies the resident quad; finally scales and copies the two remaining records through three more calls */
 /* reads a scalar through DATA0 and, when it exceeds 0.001f, re-normalises the vector at DATA0 (and DATA0-112) from the elapsed float, clamping the amount at zero; otherwise it runs the plain refresh entry point. */
 void hero_steer_reference_point_pal(void)
@@ -17,7 +17,7 @@ void hero_steer_reference_point_pal(void)
     float previous[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float correction[4] __attribute__((aligned(16)));
-    float x, limit, t, angle, scale, step, length, adjustment;
+    float opposition, limit, desired_length, angle, scale, step, length, adjustment;
     hero_resolve_stick_direction(0, 1.0f);
     hero_steer_heading(0, PAL_ACCEL(0.02f), PAL_ACCEL(0.2f), 0.07330384f);
     if (g_hero.state.current == HERO_STATE_WRENCH_COMBO) {
@@ -34,25 +34,25 @@ void hero_steer_reference_point_pal(void)
         FastVecAdd(desired, desired, g_hero.move_impulse);
         vec_clear_128(g_hero.move_impulse);
     }
-    x = -(g_hero.motion.velocity[0] * desired[0] + g_hero.motion.velocity[1] * desired[1]);
-    if (x > 0.0f) {
-        x /= vec_length_xy(desired);
-        x /= vec_length_xy(g_hero.motion.velocity);
+    opposition = -(g_hero.motion.velocity[0] * desired[0] + g_hero.motion.velocity[1] * desired[1]);
+    if (opposition > 0.0f) {
+        opposition /= vec_length_xy(desired);
+        opposition /= vec_length_xy(g_hero.motion.velocity);
     }
-    if (x > 1.0f) x = 1.0f;
-    if (x < 0.0f) x = 0.0f;
+    if (opposition > 1.0f) opposition = 1.0f;
+    if (opposition < 0.0f) opposition = 0.0f;
     limit = g_hero.target_speed * 0.00098f;
-    limit += x * PAL_ACCEL(PER_SEC_SQ(2));
+    limit += opposition * PAL_ACCEL(PER_SEC_SQ(2));
     if (g_pad_state.no_direction) limit = PAL_ACCEL(PER_SEC_SQ(1.1f));
     if (g_hero.state.current == HERO_STATE_WRENCH_COMBO && g_hero.state_timer < 12 && g_hero.motion.full_speed < 0.060000002f)
         limit = 0.0044f;
     if (g_hero.motion.full_speed > PAL_SPEED(PER_SEC(5.9f))) limit = 0.0052000005f;
     if (g_hero.impulse_speed > 0.0f) {
-        x = -FastVecDot(original, previous);
+        opposition = -FastVecDot(original, previous);
         length = FastVecLength(original);
-        if (length > 0.0f) x /= length;
+        if (length > 0.0f) opposition /= length;
         length = vec_length_xy(previous);
-        adjustment = (length - x) / length * 0.0012f;
+        adjustment = (length - opposition) / length * 0.0012f;
         if (g_hero.stick_magnitude < 0.3f && adjustment < PAL_ACCEL(PER_SEC_SQ(3))) adjustment = PAL_ACCEL(PER_SEC_SQ(3));
         if (limit < adjustment) limit = adjustment;
     }
@@ -75,9 +75,9 @@ void hero_steer_reference_point_pal(void)
     qcopy_nc(delta, g_hero.motion.velocity);
     delta[2] = 0.0f;
     g_hero.run_blend = FastVecDot(delta, desired);
-    t = FastVecLength(desired);
-    if (t > 0.0f) g_hero.run_blend /= t * PAL_SPEED(PER_SEC(5.9f));
-    ref_L00_002B9598_0(0);
+    desired_length = FastVecLength(desired);
+    if (desired_length > 0.0f) g_hero.run_blend /= desired_length * PAL_SPEED(PER_SEC(5.9f));
+    hero_slide_along_wall_any(0);
     if (g_hero.ice_ground_pitch < DEG(1) && g_hero.ground_pitch > DEG(5))
         FastVecScale(g_hero.motion.velocity, g_hero.motion.velocity, FastCos(g_hero.ground_pitch));
     g_hero.ice_ground_pitch = g_hero.ground_pitch;

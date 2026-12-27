@@ -32,7 +32,6 @@ extern int g_packet_buffer_size;
 extern float g_black_fade;
 extern int g_white_fade __attribute__((sda));
 extern Moby *g_moby_pool_end;
-extern void load_parts_set_from_disc(int, int);
 extern int sceGsSyncV(int);
 
 /* Starts the scene that plays between two levels, for the given mode (USA v2.00). */

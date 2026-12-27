@@ -5,7 +5,7 @@
 
 /*
  * Class 2688.
- * Its update: bouncing_l16_debris_update.
+ * Its update: bouncing_debris_update_l16.
  */
 typedef struct BouncingDebris2Vars {
     /* 0x00 */ f32 unk_00;

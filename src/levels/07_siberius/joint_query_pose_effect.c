@@ -25,11 +25,10 @@
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/audio.h"
 
-extern void ref_L07_003F8BB0_00(s32, s32, s8 *);
-extern void ref_L07_003F8BB0_01(s8 *, s32, VecQuad *);
-extern void ref_L07_003F8BB0_02(s8 *, VecQuad *);
-extern void ref_L07_003F8BB0_03(s8 *, s32, VecQuad *, VecQuad *, f32);
+extern void moby_get_pos_rel_parent(s8 *, VecQuad *);
+extern void *SpawnBallisticMoby(s8 *, s32, VecQuad *, VecQuad *, f32);
 
 /* Looks up a joint position and direction on the object and passes them, with the target and a power value, to an effect routine. */
 void joint_query_pose_effect(Moby *moby) {
@@ -38,8 +37,8 @@ void joint_query_pose_effect(Moby *moby) {
     SiberiusBossVars *vars;
 
     vars = moby->pvars;
-    ref_L07_003F8BB0_00(3, 0, moby);
-    ref_L07_003F8BB0_01(moby, 0, &joint_pos);
-    ref_L07_003F8BB0_02(moby, &joint_dir);
-    ref_L07_003F8BB0_03(moby, (s32)vars->target, &joint_pos, &joint_dir, (f32)vars->info.attack_damage[0]);
+    PlayMobySound(3, 0, moby);
+    moby_transform_joint_to_world(moby, 0, &joint_pos);
+    moby_get_pos_rel_parent(moby, &joint_dir);
+    SpawnBallisticMoby(moby, (s32)vars->target, &joint_pos, &joint_dir, (f32)vars->info.attack_damage[0]);
 }

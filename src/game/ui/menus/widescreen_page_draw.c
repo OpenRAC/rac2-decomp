@@ -11,7 +11,7 @@
  * Behavior:
  *   - Saves RA on stack
  *   - Calls SetupGifPaging(0)
- *   - Calls resident_choice_list_draw()
+ *   - Calls ui_draw_choice_list()
  *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
@@ -28,7 +28,7 @@ void DoGifPaging(void);
  * Disassembly summary:
  * - Saves return address on stack
  * - Calls SetupGifPaging(0) (with zero argument)
- * - Calls resident_helpdesk_screen_draw()
+ * - Calls ui_draw_helpdesk_screen()
  * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
@@ -42,8 +42,6 @@ void DoGifPaging(void);
 
 extern void SetupGifPaging(long arg0);
 
-extern void resident_widescreen_screen_draw(void);
-
 /* External functions declared with exact aliases from task.externals */
 extern void SetupGifPaging(long param_1);
 
@@ -52,14 +50,12 @@ extern void SetupGifPaging(long param_1);
 long widescreen_page_draw(void)
 {
   SetupGifPaging(0);
-  resident_widescreen_screen_draw();
+  ui_draw_widescreen_screen();
   DoGifPaging();
   return 0;
 }
 
 extern UiState *g_ui __attribute__((sda));
-extern int resident_list_page_update(int);
-extern int list_page_get_selected_record(int);
 
 /* Handles button input for a menu page and, if the preview button is pressed, sends the selected entry as a menu message. */
 int old_options_page_update(void)
@@ -73,7 +69,7 @@ int old_options_page_update(void)
     if (flags & 0x900)
         result = 1;
     else {
-        resident_list_page_update(flags);
+        ui_update_list_page(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui) {
             char *entry = (char *)list_page_get_selected_record(&g_ui->list_page);
             struct { short unused; unsigned short id; int value; } request;

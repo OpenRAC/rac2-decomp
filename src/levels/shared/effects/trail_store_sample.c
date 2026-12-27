@@ -24,7 +24,7 @@ typedef struct {
     float t;            /* 0x54 */
     float u;            /* 0x58 */
     float rate;         /* 0x5C */
-} Slot;
+} TrailStoreSampleSlot;
 
 typedef struct {
     char pad0[0x18];
@@ -40,7 +40,7 @@ extern int *level_get_slot_header(int, int);
 /* Stores a new position sample for a trail in the slot that belongs to its source. */
 void trail_store_sample(Moby *self)
 {
-    Slot *slots;
+    TrailStoreSampleSlot *slots;
     Source *source;
     Vec4 forward, up, side;
     char *base;
@@ -48,7 +48,7 @@ void trail_store_sample(Moby *self)
     source = self->pvars;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) return;
     base = level_get_slot_body(0x5CB, source->id);
-    slots = (Slot *)(base + *level_get_slot_header(0x5CB, source->id));
+    slots = (TrailStoreSampleSlot *)(base + *level_get_slot_header(0x5CB, source->id));
     vec_scale_to_length(&forward, source, 1.0f);
     up.q = 0;
     up.f[2] = 1.0f;

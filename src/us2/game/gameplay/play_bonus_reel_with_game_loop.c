@@ -6,6 +6,7 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "game/movie.h"
 #include "globals/scene_playback_state.h"
 #include "globals/moby_pool_start.h"
 
@@ -24,7 +25,6 @@ extern void mc_update_state_us2(void);
 extern int cutscene_update_scripted_actors_us2(void);
 extern void RenderFrame_us2(void);
 extern int sceGsSyncV(int);
-extern void cutscene_end_scripted(void);
 
 /* Plays the bonus reel while the game loop keeps running (USA v2.00). */
 int PlayBonusReelWithGameLoop_us2(int unused)
@@ -32,7 +32,7 @@ int PlayBonusReelWithGameLoop_us2(int unused)
     MobyPoolStart *prev;
     MobyPoolStart *entry;
     int i;
-    int value;
+    int update_result;
 
     cutscene_start_scripted();
     prev = g_moby_pool_start;
@@ -62,7 +62,7 @@ int PlayBonusReelWithGameLoop_us2(int unused)
         ResetGsRegisters();
         g_loaded_vu1_program = VU_PROGRAM_NONE;
         pad_poll_ports();
-        value = cutscene_update_scripted_actors_us2();
+        update_result = cutscene_update_scripted_actors_us2();
         clear_large_picture(0);
         g_draw_enable_mask = DRAW_SKY | DRAW_MOBYS | DRAW_EFFECTS | DRAW_LETTERBOX;
         RenderFrame_us2();
@@ -76,5 +76,5 @@ int PlayBonusReelWithGameLoop_us2(int unused)
     } while (g_current_game_mode == GAME_MODE_CUTSCENE);
     g_current_game_mode_gp = GAME_MODE_PLAY;
     cutscene_end_scripted();
-    return value;
+    return update_result;
 }

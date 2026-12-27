@@ -13,7 +13,7 @@ typedef struct { float a, b; char pad[8]; float c; } PathLimits;
 typedef struct { int a, b, c, d, enabled; } PathFlags;
 /* A fixed sixteen-byte header followed by a variable number of vector records. */
 typedef struct { int count; int reserved[3]; float point[0][4]; } CameraPath;
-extern char *g_camera_defs_l13;
+extern CameraDef *g_camera_defs_l13;
 extern char *g_rails_l13;
 extern LevelPath *g_paths_l13[];
 
@@ -23,7 +23,7 @@ void cam_path_init(Camera *camera) {
     int segment;
     float fraction;
     char *status;
-    char *settings = *(char **)(g_camera_defs_l13 + camera->def_index * 32 + 0x1C);
+    RailCameraInfo *settings = g_camera_defs_l13[camera->def_index].info;
     LevelPath *first;
     LevelPath *route;
     LevelPath *other;
@@ -39,7 +39,7 @@ void cam_path_init(Camera *camera) {
         PathMotion *motion = (PathMotion *)(private + 0x80);
         motion->scale = 1.5f;
         motion->flags = 0;
-        if (*(int *)(settings + 0x30) == 3) motion->scale = 0.5f;
+        if (settings->kind == 3) motion->scale = 0.5f;
         motion->angle = DEG(12);
     }
     status = &camera->activation;
@@ -59,7 +59,7 @@ void cam_path_init(Camera *camera) {
         spring->active = 0;
         spring->state = 0;
         spring->flags = 0;
-        vec_clear_128((VecQuad *)spring);
+        vec_clear_128(spring);
     }
     {
         char *private = camera->state_buf;
@@ -68,12 +68,12 @@ void cam_path_init(Camera *camera) {
         spring->epsilon = 0.01f;
         *(float *)((char *)spring + 0x28) = 0.2f;
         *(short *)((char *)spring + 0x2C) = 0;
-        vec_clear_128((VecQuad *)spring);
+        vec_clear_128(spring);
     }
     {
         char *private = camera->state_buf;
         PathSpring *spring = (PathSpring *)(private + 0x100);
-        vec_clear_128((VecQuad *)spring);
+        vec_clear_128(spring);
         vec_clear_128((VecQuad *)(private + 0x120));
         *(float *)((char *)spring + 0x40) = 3.0f;
         *(float *)((char *)spring + 0x30) = 0.003f;
@@ -89,14 +89,14 @@ void cam_path_init(Camera *camera) {
         flags->d = 0;
         flags->enabled = 1;
     }
-    if (*(int *)(settings + 0x30) == 2 && *(short *)(settings + 0x34) == 0) {
-        route = (CameraPath *)g_paths_l13[*(int *)(settings + 0x20)];
-        other_route = *(CameraPath **)(g_rails_l13 + *(int *)(settings + 0x24) * 32 + 0x10);
-        first = (CameraPath *)g_paths_l13[*(int *)(settings + 0x28)];
-        other = (CameraPath *)g_paths_l13[*(int *)(settings + 0x2C)];
-        *(short *)(settings + 0x34) = 1;
+    if (settings->kind == 2 && settings->edges_ready == 0) {
+        route = (CameraPath *)g_paths_l13[settings->path];
+        other_route = *(CameraPath **)(g_rails_l13 + settings->rail * 32 + 0x10);
+        first = (CameraPath *)g_paths_l13[settings->first_edge];
+        other = (CameraPath *)g_paths_l13[settings->second_edge];
+        settings->edges_ready = 1;
         for (i = 0; i < first->count; i++) {
-            find_nearest_path_point((CameraPath *)route, &first->points[i], projected, &segment, &fraction, 0, 20.0f, 5.0f, 0.0f);
+            find_nearest_path_point(route, &first->points[i], projected, &segment, &fraction, 0, 20.0f, 5.0f, 0.0f);
             first->points[i].x = first->points[(i)].w;
             first->points[(i)].w = (float)segment;
         }

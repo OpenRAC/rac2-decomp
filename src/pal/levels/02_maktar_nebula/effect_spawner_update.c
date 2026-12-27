@@ -23,11 +23,11 @@ extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, fl
    g_level_frame_count_l02 and, when moby_get_hit finds something and the private word is clear, lowers
    the counter and moves to state 2; it always ends by setting the byte at +0xA8. State 2 starts
    the effects and moves to state 3, which sets the half-word at +0x7C. */
-void effect_l02_spawner_update_pal(Moby *moby) {
-    int state = moby->state;
+void effect_spawner_update_l02_pal(Moby *moby) {
+    int stateByte = moby->state;
     EffectSpawner2724Vars *vars = moby->pvars;
 
-    switch (state) {
+    switch (stateByte) {
     case 0:
         moby->update_dist = 0xFF;
         moby_set_state(moby, 1, -1);

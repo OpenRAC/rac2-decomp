@@ -6,7 +6,7 @@
 
 /* Turns the object's frame (a three-row rotation) by a small fixed angle about z, then places it from the
    state's +0x10 block. */
-void moby_l22_spin_follow_state_pal(Moby *object)
+void moby_spin_follow_state_l22_pal(Moby *object)
 {
     u8 *state = object->pvars;
     float angles[4] __attribute__((aligned(16)));

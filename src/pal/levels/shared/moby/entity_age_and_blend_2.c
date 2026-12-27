@@ -15,7 +15,7 @@ extern f32 g_moby_hit_radius_scale __attribute__((sda));
 
 /* Same body as entity_age_and_blend, with this function's own callees. */
 /* Moves a thrown piece: it falls, spins, and is removed when its timer runs out. */
-void entity_l03_age_and_blend_pal(Moby *moby) {
+void entity_age_and_blend_l03_pal(Moby *moby) {
     EntityL03AgeAndBlendVars *vars = moby->pvars;
     MobyClass *class_data = moby->pclass;
 

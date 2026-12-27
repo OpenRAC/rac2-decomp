@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
@@ -15,7 +16,7 @@ extern void vec_compute_object_to_target(void *, void *, void *, float);
 extern void math_build_axis_angle_quat(float, void *, void *);
 
 /* Build a per-frame step vector in out from the hero or object, rotated by a mode-dependent spread. */
-void weapon_compute_spread_shot_velocity_pal(u8 *obj, u8 *out, int mode, u8 *flag)
+void weapon_compute_spread_shot_velocity_pal(Moby *obj, u8 *out, int mode, u8 *flag)
 {
     float factor;
     float angle;
@@ -32,8 +33,8 @@ void weapon_compute_spread_shot_velocity_pal(u8 *obj, u8 *out, int mode, u8 *fla
     }
 
     if (g_hero.item_near_wall == 1) {
-        vec_scale_to_length(out, obj + 0xD0, -factor);
-        qcopy(axis, obj + 0xC0);
+        vec_scale_to_length(out, obj->rot_rows[1], -factor);
+        qcopy(axis, obj->rot_rows[0]);
     } else {
         vec_scale_to_length(out, g_hero.facing, factor);
         qcopy(axis, g_hero.basis[2]);

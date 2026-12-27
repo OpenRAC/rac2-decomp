@@ -12,37 +12,37 @@ extern void *part_spawn_cloud_pal(float *out, float *in, int a2, int a3, unsigne
    `size` is written but never read: that second reference to 210000.0f is what
    makes the compiler hold the constant in a saved float register ($f29) instead
    of rematerialising it at the call, which is what the retail does. */
-void rocket_spawn_smoke_burst_pal(float *pos)
+void rocket_spawn_smoke_burst_pal(float *position)
 {
     float to_camera[4];
-    float dir[4];
-    float out[4];
-    float pitch;
+    float velocity[4];
+    float spawn_point[4];
+    float elevation;
     float speed_scale;
-    float view_yaw;
+    float camera_yaw;
     float size;
     float r;
-    int n;
+    int particles_left;
     int id;
 
-    FastVecSub(to_camera, g_camera_l00.pos, pos);
-    view_yaw = fast_arc_tan(to_camera[0], to_camera[1]);
-    n = 19;
+    FastVecSub(to_camera, g_camera_l00.pos, position);
+    camera_yaw = fast_arc_tan(to_camera[0], to_camera[1]);
+    particles_left = 19;
     do {
-        n--;
+        particles_left--;
         speed_scale = math_random_float_range(0.5f, 1.0f);
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         size = math_random_float_range(0.05f, 0.2f) * 210000.0f;
-        pitch = math_random_float_range(0.0f, DEG(80));
-        r = FastAddRotations(view_yaw, math_random_signed_float_range(0.0f, DEG(80)));
-        vec_build_spherical_offset(dir, speed_scale * (0.020000001f), r, pitch);
+        elevation = math_random_float_range(0.0f, DEG(80));
+        r = FastAddRotations(camera_yaw, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(velocity, speed_scale * (0.020000001f), r, elevation);
         r = math_random_signed_float_range(0.0f, 0.1f);
-        out[0] = pos[0] + r;
+        spawn_point[0] = position[0] + r;
         r = math_random_signed_float_range(0.0f, 0.1f);
-        out[1] = pos[1] + r;
+        spawn_point[1] = position[1] + r;
         r = math_random_signed_float_range(0.0f, 0.1f);
-        out[2] = pos[2] + r;
-        part_spawn_cloud_pal(out, dir, 25, 127, 0x7F7F7F, id,
+        spawn_point[2] = position[2] + r;
+        part_spawn_cloud_pal(spawn_point, velocity, 25, 127, 0x7F7F7F, id,
                       math_random_float_range(0.05f, 0.2f) * 210000.0f, 500.0f, 1.0f, 0.0f, 1.0f);
-    } while (n >= 0);
+    } while (particles_left >= 0);
 }

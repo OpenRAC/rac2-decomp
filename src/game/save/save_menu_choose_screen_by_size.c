@@ -17,7 +17,7 @@ extern unsigned int g_save_menu_flags_confirm_flag_step;
 
 extern int g_save_menu_screen_confirm_flag_step;
 
-extern int ref_L00_00309900_01;
+extern int g_menu_panel_active;
 
 /* Save menu screen step: when the memory card is idle, picks screen 12, 3, 19 or 16 depending on the error word, the selection and the saved size. */
 void save_menu_choose_screen_by_size(void)
@@ -65,7 +65,7 @@ void save_menu_choose_screen_on_confirm_flags(void)
     }
     if ((g_save_menu_flags_confirm_flag_step & 0x20) != 0) {
         g_save_menu_flags_confirm_flag_step ^= 0x20;
-        if (ref_L00_00309900_01 != 0)
+        if (g_menu_panel_active != 0)
             g_save_menu_screen_confirm_flag_step = 24;
         else
             g_save_menu_screen_confirm_flag_step = 12;

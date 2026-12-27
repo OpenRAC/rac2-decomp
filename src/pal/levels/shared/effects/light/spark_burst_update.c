@@ -7,10 +7,9 @@
 
 #include "pvars/spark_burst2.h"
 #include "structs/moby.h"
+#include "game/particles.h"
 
-extern void spark_burst_draw_glows(void *);
 extern void *SpawnExplosion_pal(void *, int, float, int, int, int, int, int, int, int, int, int, int, float);
-extern void moby_apply_fade_color_to_linked(void *);
 extern float g_spark_burst_fade_rate SDATA(D_L04_001B1394);
 extern float g_spark_burst_explosion_a SDATA(D_L04_001B1398);
 extern int g_spark_burst_explosion_b SDATA(D_L04_001B139C);
@@ -24,7 +23,7 @@ extern int g_spark_burst_explosion_i SDATA(D_L04_001B13B8);
 extern int g_spark_burst_explosion_j SDATA(D_L04_001B13BC);
 
 /* Updates a spark burst: waits, grows along its path with sparkles, then explodes and fades out (PAL). */
-void spark_l04_burst_update_pal(Moby *moby)
+void spark_burst_update_l04_pal(Moby *moby)
 {
     float temporary[4];
     SparkBurst2Vars *vars = moby->pvars;
@@ -42,7 +41,7 @@ void spark_l04_burst_update_pal(Moby *moby)
         break;
     case 2:
         if (!(vars->fade < 1.0f)) {
-            *(unsigned short *)(((unsigned char *)vars->linked) + 0x34) = vars->saved_flags;
+            vars->linked->flags = vars->saved_flags;
             set_moby_color(vars->linked, vars->color_red, vars->color_green, vars->color_blue);
             DeleteMoby(moby);
             return;
@@ -54,8 +53,8 @@ void spark_l04_burst_update_pal(Moby *moby)
     if (vars->parent_moby)
         moby_transform_point_and_rotation_by_parent(moby, (void *)vars->parent_moby, vars, temporary, vars, temporary);
     if (vars->owner) {
-        unsigned char *other = vars->linked;
-        moby_transform_point_and_rotation_by_parent(other, (void *)vars->owner, other + 0x10, other + 0xf0, other + 0x10, other + 0xf0);
-        qcopy(vars->explosion_position, other + 0x10);
+        Moby *other = vars->linked;
+        moby_transform_point_and_rotation_by_parent(other, (void *)vars->owner, other->position, other->rot, other->position, other->rot);
+        qcopy(vars->explosion_position, other->position);
     }
 }

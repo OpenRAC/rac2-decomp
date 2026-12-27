@@ -33,7 +33,7 @@ extern void hud_add_moby_marker(void *,unsigned int,float,void *,float,int,int,f
 extern int sheepinator_is_mode_four(void),weapon_spend_ammo(int,int);
 extern int coll_process_hit(void *,int,void *,int,float);
 extern Moby *SpawnParticlePoolMoby_pal(void *,int,void *,void *);
-extern void ref_L00_003E8180_00(void *,void *),plasma_coil_draw_beams_pal(void);
+extern void gfx_register_overlay_draw_callback(void *,void *),plasma_coil_draw_beams_pal(void);
 typedef struct { float timer; int handle, anim, unknown; float charge, angle; char pad[8]; ChargeWeaponVec origin; float gap, sine, gap2, cosine; } ChargeWeaponVars;
 
 /* Updates the Plasma Coil weapon: it charges up, aims at a target and fires a projectile. */
@@ -182,7 +182,7 @@ void plasma_coil_update_pal(Moby *moby) {
             if (vars->charge<=g_weapon_charge_hold_level) { vars->charge=g_weapon_charge_hold_level; g_charge_weapon_state=0; }
             break;
         }
-        if (moby->in_view) ref_L00_003E8180_00(plasma_coil_draw_beams_pal,moby);
+        if (moby->in_view) gfx_register_overlay_draw_callback(plasma_coil_draw_beams_pal,moby);
         vars->angle=fast_subtract_rotations(vars->angle,vars->charge*0.37699118f);
         vars->sine=FastSin(vars->angle*0.5f);
         vars->cosine=FastCos(vars->angle*0.5f);

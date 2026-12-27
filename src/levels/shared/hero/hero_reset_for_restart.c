@@ -36,14 +36,14 @@ void hero_reset_for_restart(void)
     }
     if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
         if (g_hero.vehicle_hud_element != -1) {
-            set_animation_parameter(g_hero.vehicle_hud_element, 0);
+            hud_set_element_flags(g_hero.vehicle_hud_element, 0);
             g_hero.vehicle_hud_element = -1;
         }
     }
     attachment_reset_all();
     g_hero.vehicle_mode = HERO_AS_RATCHET;
     hud_set_slot_contents(0x23, 0, g_str_hud_slot_text_c, g_str_hud_slot_text_b, g_str_hud_slot_text_a, 0, 0);
-    level_run_slot_callback(3);
+    hud_init_element(3);
     if (g_hero.vehicle_moby != 0)
         g_hero.vehicle_moby->flags &= 0xFFF9;
     g_hero.vehicle_moby = 0;
@@ -59,5 +59,5 @@ void hero_reset_for_restart(void)
         g_hero.moby->cur_frame_data = anim_copy_entry_data(g_hero.moby, g_hero.moby->seq, g_hero.moby->frame, g_hero_anim_buffer_upper);
     g_hero.moby->next_frame_data = anim_copy_entry_data(g_hero.moby, g_hero.moby->next_seq, g_hero.moby->next_frame, g_hero_anim_buffer_lower);
     if (g_hero.state.current != HERO_STATE_CUTSCENE || ((mode = g_current_game_mode_alt[0]) != 2 && mode != 6))
-        hero_l22_set_move_state(HERO_STATE_IDLE, 1);
+        hero_set_move_state_l22(HERO_STATE_IDLE, 1);
 }

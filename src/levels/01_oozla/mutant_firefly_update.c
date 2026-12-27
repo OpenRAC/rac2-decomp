@@ -12,7 +12,6 @@
 #include "game/moby.h"
 #include "game/render.h"
 
-
 /* mutant_firefly_update: the level's state-machine update for a swimming critter (states 0-11 at
    moby + 0x20, sub-state at + 0x95, pvars at + 0x68), followed by the shared out-of-bounds check.
    Built -G8 in its own unit so the three level scalars are $gp-relative. Values that retail keeps in
@@ -28,14 +27,13 @@ extern CollisionHit g_collision_hit_l01;
 extern s32 fast_dec_word_timer(void *);
 extern int coll_sweep_from_object(u8 *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern float math_step_value_toward_target(void *, f32, f32, f32, void *, f32);
-extern void part_spawn_radial_dust_puffs(u8 *, void *, s32, f32, f32, f32, f32, f32, f32);
 extern void part_spawn_water_splash_particles(u8 *);
 extern void mutant_firefly_init(u8 *);
 extern void moby_trigger_linked_groups(u8 *);
 extern void moby_release_attack_slot(u8 *);
 extern void moby_choose_wander_destination(u8 *);
 extern void moby_pick_random_home_target(u8 *);
-extern s32 moby_l01_steer_toward_target(u8 *, f32, f32, f32, f32, f32, f32, f32, f32);
+extern s32 moby_steer_toward_target_l01(u8 *, f32, f32, f32, f32, f32, f32, f32, f32);
 extern void firefly_update_timers_and_color(u8 *);
 extern void firefly_update_collision_and_light(u8 *);
 
@@ -60,7 +58,7 @@ void mutant_firefly_update(Moby *moby)
             gfx_free_point_light(vars->glow_slot);
             vars->glow_slot = -1;
         }
-        if ((s32)vars->spark_effect != 0) {
+        if (vars->spark_effect != 0) {
             part_kill((s32)vars->spark_effect);
             vars->spark_effect = 0;
         }
@@ -152,7 +150,7 @@ void mutant_firefly_update(Moby *moby)
         vars->height_speed -= PER_SEC_SQ(9.8f);
         moby->position[2] += 0.3f;
         if (coll_test_point(pos, 0, moby, 0.3f) != 0 &&
-            ((u8 *)g_collision_hit_l01.moby == 0 || *(s16 *)((u8 *)g_collision_hit_l01.moby + 0xAA) != 0x945 /* moby class 2373 */)) {
+            ((u8 *)g_collision_hit_l01.moby == 0 || g_collision_hit_l01.moby->oclass != 0x945 /* moby class 2373 */)) {
             if (moby->next_seq != 3) {
                 anim_start_blended(moby, 3, 0, 3);
             }
@@ -194,7 +192,7 @@ void mutant_firefly_update(Moby *moby)
         vars->goal[2] = 0.0f;
         FastVecAdd(vars->goal, vars->goal, moby->position);
         moby_choose_wander_destination(moby);
-        moby_l01_steer_toward_target(moby, 360.0f, 180.0f, 560.0f, 20.0f, 0.0f, 16.0f,
+        moby_steer_toward_target_l01(moby, 360.0f, 180.0f, 560.0f, 20.0f, 0.0f, 16.0f,
                       vars->bob_height + FastSin(vars->bob_phase) * 2.0f, -2.0f);
         if (vars->wing_delay == 0) {
             if (moby->next_seq != 1) {
@@ -217,7 +215,7 @@ void mutant_firefly_update(Moby *moby)
             }
             break;
         case 1:
-            moby_l01_steer_toward_target(moby, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f, vars->bob_height + 1.7f, 1.0f);
+            moby_steer_toward_target_l01(moby, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f, vars->bob_height + 1.7f, 1.0f);
             if (vars->wing_delay == 0) {
                 moby_pick_random_home_target(moby);
                 vars->wing_delay = math_random_int_range(0, 0);
@@ -230,7 +228,7 @@ void mutant_firefly_update(Moby *moby)
             break;
         case 2:
             qcopy(vars->goal, vars->ground_point);
-            if (moby_l01_steer_toward_target(moby, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f, vars->bob_height + 1.7f, 1.0f) & 8) {
+            if (moby_steer_toward_target_l01(moby, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f, vars->bob_height + 1.7f, 1.0f) & 8) {
                 if (moby->next_seq != 2) {
                     anim_start_blended(moby, 2, 0, 0xA);
                 }
@@ -265,7 +263,7 @@ void mutant_firefly_update(Moby *moby)
             }
             break;
         case 1:
-            if (moby_l01_steer_toward_target(moby, 250.0f, 180.0f, 250.0f, 32.0f, 0.1f, 13.0f, vars->bob_height + 1.7f, 1.0f) & 8) {
+            if (moby_steer_toward_target_l01(moby, 250.0f, 180.0f, 250.0f, 32.0f, 0.1f, 13.0f, vars->bob_height + 1.7f, 1.0f) & 8) {
                 vars->wing_delay = 0;
             }
             if (vars->wing_delay == 0) {
@@ -308,7 +306,7 @@ void mutant_firefly_update(Moby *moby)
         qcopy(vars->goal, vars->aim.position);
         switch (moby->behavior) {
         case 0:
-            moby_l01_steer_toward_target(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.4f, 0.5f);
+            moby_steer_toward_target_l01(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.4f, 0.5f);
             if (vec_distance_xy(moby->position, vars->aim.position) < 1.0f &&
                 math_fabs(moby->position[2] - vars->aim.moby->position[2]) < 1.3f) {
                 if (moby->next_seq != 4) {
@@ -320,14 +318,14 @@ void mutant_firefly_update(Moby *moby)
             }
             break;
         case 1:
-            moby_l01_steer_toward_target(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.4f, 0.5f);
+            moby_steer_toward_target_l01(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.4f, 0.5f);
             vars->range = 0;
             vars->aim_target = vars->far_record;
             moby_set_state(moby, 8, 2);
             break;
         case 2:
             speed = 0.4f;
-            moby_l01_steer_toward_target(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, speed, 0.5f);
+            moby_steer_toward_target_l01(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, speed, 0.5f);
             if (moby->seq == 4) {
                 if (moby_get_anim_value(moby) > 19.5f && moby_get_anim_value(moby) < 29.0f) {
                     moby_transform_joint_to_world(moby, 1, vec);
@@ -386,9 +384,9 @@ void mutant_firefly_update(Moby *moby)
                 moby_choose_wander_destination(moby);
                 vars->turn_speed *= 3.0f;
                 if (in_range) {
-                    moby_l01_steer_toward_target(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.3f, 0.5f);
+                    moby_steer_toward_target_l01(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.3f, 0.5f);
                 } else {
-                    moby_l01_steer_toward_target(moby, 780.0f, 180.0f, 810.0f, 32.0f, 0.2f, 3.5f, 0.3f, 0.5f);
+                    moby_steer_toward_target_l01(moby, 780.0f, 180.0f, 810.0f, 32.0f, 0.2f, 3.5f, 0.3f, 0.5f);
                 }
                 vars->wing_delay = 0;
                 if (moby->next_seq != 3) {

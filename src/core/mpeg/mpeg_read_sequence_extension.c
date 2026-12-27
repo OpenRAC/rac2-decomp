@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/mpeg.h"
+#include "game/gameplay.h"
 #include "structs.h"
 
 extern void mpeg_set_control_flag(int arg0);
-
-extern void mpeg_report_error(void *, void *);
 
 extern int mpeg_read_bits(void *, int);
 
@@ -13,8 +12,6 @@ extern char unsupported_chroma_format_message[];
 extern char unsupported_profile_level_message[];
 
 extern void libc_fflush(void);
-
-extern void mpeg_report_error(void *, void *);
 
 /* rac1-decomp src/core/0012AC80.c: func_0012CA70 */
 /*
@@ -128,7 +125,6 @@ extern char g_str_mpeg_error_c[];
 void mpeg_report_error_fixed_c(void *decoder) {
     mpeg_report_error(decoder, g_str_mpeg_error_c);
 }
-
 
 /* Its entry is four bytes into the catalogued row, after one word of 0xCDCDCDCD fill. */
 extern void sceIpuStopDMA(void *arg0);

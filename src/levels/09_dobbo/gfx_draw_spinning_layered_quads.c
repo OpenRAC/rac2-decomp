@@ -19,7 +19,7 @@ typedef struct DobboGfxDrawVars {
    complete four-vector, 64-byte object read through $gp, hence this unit's -G64 -Wa,-G64. */
 
 
-extern float g_quad_l09_corner_table[4][4] __attribute__((sda)); /* quad corners */
+extern float g_quad_corner_table_l09[4][4] __attribute__((sda)); /* quad corners */
 extern CameraSystem g_camera_l09;
 
 
@@ -88,7 +88,7 @@ void gfx_draw_spinning_layered_quads(Moby *moby) {
         quad.colors[0] = color;
         FastVecScale(spin_offset, spin_dir, offset_distance);
         for (j = 0; j < 4; j++) {
-            FastVecScale(quad.corners[j], g_quad_l09_corner_table[j], quad_size);
+            FastVecScale(quad.corners[j], g_quad_corner_table_l09[j], quad_size);
             transform_vector(quad.corners[j], quad.corners[j], camera_mat);
             FastVecAdd(quad.corners[j], quad.corners[j], spin_offset);
         }
@@ -172,7 +172,7 @@ void beam_draw_tip_glow(Moby *moby)
         quad.colors[0] = 0x7F7F7F7F;
     }
     for (i = 0; i < 4; i++) {
-        FastVecScale(quad.corners[i], g_quad_l09_corner_table[i], 0.75f);
+        FastVecScale(quad.corners[i], g_quad_corner_table_l09[i], 0.75f);
         transform_vector(quad.corners[i], quad.corners[i], mat);
     }
     draw_world_quad(&quad, 0, 0);

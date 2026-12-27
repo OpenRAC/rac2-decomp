@@ -5,16 +5,12 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-
+#include "game/math.h"
 
 extern u8 g_hoverbomb_weapon_index[];
 extern CameraSystem g_camera_l00;
 extern int g_spread_shot_count __attribute__((sda));
 extern float g_spread_shot_angle __attribute__((sda));
-
-extern void math_compute_aim_direction(void *, void *, float, float, float);
-extern void vec_compute_object_to_target(void *, void *, void *, float);
-extern void math_build_axis_angle_quat(void *, void *, float);
 
 /* Build a per-frame step vector in out from the hero or object, rotated by a mode-dependent spread. */
 void weapon_compute_spread_shot_velocity(Moby *obj, u8 *out, int mode, u8 *flag)

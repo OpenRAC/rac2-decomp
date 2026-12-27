@@ -50,7 +50,7 @@ char *part_create_orbiting_effect(char *center, float radius, float angle, float
         record->draw_range = FloatToInt(1.0f) + 0x40;
         record->color = owner;
         record->size = scale_a * 210000.0f;
-        *(u32 *)(orbit) = center;
+        orbit->segment = center;
         orbit->segment_dist = radius;
         orbit->path_length = angle;
         orbit->look_path_length = angle_step;
@@ -135,7 +135,7 @@ void two_step_hero_trigger_update(Moby *moby) {
 }
 
 /* Per-frame update of a small flying robot enemy: sets it up on the first frame, then runs its movement, attack and hit checks. */
-void robot_l18_update(Moby *moby)
+void robot_update_l18(Moby *moby)
 {
     u8 state_byte = moby->state;
 
@@ -217,7 +217,7 @@ void robot_handle_hits(Moby *moby)
         } else if (hit_class == MOBY_CLASS_EXTERMIBOT_LEGS || hit_class == 0xF9E /* moby class 3998 */) hit_info->damage = 0;
     }
     old_anim = moby->prev_state;
-    moby_apply_damage_to_object(moby, (char *)vars + 0x60, 0);
+    moby_apply_damage_to_object(moby, &vars->reaction, 0);
     if (moby->state == 9 &&
         (moby->prev_state == 9 || moby->prev_state == 4 || moby->prev_state == 3))
         moby->prev_state = old_anim;

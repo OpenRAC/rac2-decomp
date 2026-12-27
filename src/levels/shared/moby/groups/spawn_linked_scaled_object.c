@@ -5,9 +5,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 
-
-extern void part_init_effect_slots(void *);
 extern int g_linked_object_spawn_counter;
 
 /* Creates a moby of class 3642 linked to the owner at the given position, with a size scale; a nonzero flag gives it a staggered timer. */

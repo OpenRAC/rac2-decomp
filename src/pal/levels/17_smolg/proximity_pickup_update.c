@@ -3,7 +3,7 @@
 #include "vector_math.h"
 #include "globals/entity_base_gp.h"
 
-extern CheckpointState g_level_l17_checkpoint;
+extern CheckpointState g_level_checkpoint_l17;
 
 /* proximity_pickup_update_pal, the PAL copy of UpdateProximityPickup: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal. */
 #include "structs/moby.h"
@@ -47,7 +47,7 @@ void proximity_pickup_update_pal(Moby *moby)
     float pos[4] __attribute__((aligned(16)));
     if (moby->state == 0) {
         id=(u16)moby->uid;
-        if(g_level_l17_checkpoint.mobys.gone[(short)id]!=0) goto remove_self;
+        if(g_level_checkpoint_l17.mobys.gone[(short)id]!=0) goto remove_self;
         {
             bits=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
             if(id&1) bits=(bits>>4)&7; else bits=bits&7;

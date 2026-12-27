@@ -10,7 +10,8 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/save.h"
-
+#include "game/render.h"
+#include "game/hero.h"
 
 extern int g_level_frame_count_alt2;
 /* The same resident word has absolute and GP reads in the transition block. */
@@ -19,10 +20,7 @@ extern float g_vendor_glow_phase __attribute__((sda));
 extern float g_vendor_rotation_a __attribute__((sda));
 extern float g_vendor_rotation_b __attribute__((sda));
 
-extern void save_mark_matching_level_slots(void);
-extern void level_set_bit_in_flag_table(int, int);
 /* The callback dispatcher differs in Tabora, Dobbo and Grelbin. */
-extern void ref_L01_003808C0_00(void *, void *);
 extern void DrawVendorEffects(void);
 
 /* Updates the Megacorp Vendor: pulses its glow, and when the hero stands close and presses the button, starts the vendor menu. */
@@ -72,7 +70,7 @@ case 1:
             }
         }
         if(vars->bit==3) break;
-        ref_L01_003808C0_00(DrawVendorEffects,moby);
+        gfx_register_overlay_draw_callback(DrawVendorEffects,moby);
         build_axis_rotation_quaternion(vars->parts[0].quat.f,2,g_vendor_rotation_a);
         build_axis_rotation_quaternion(vars->parts[1].quat.f,2,g_vendor_rotation_b);
         g_vendor_rotation_a=FastAddRotations(g_vendor_rotation_a,0.01f);
@@ -90,7 +88,7 @@ case 2:
         height=math_fabs(moby->position[2]-nearHero->pos[2]);
         if(!(g_level_frame_count_alt2&7) && (distance>18.0f || height>10.0f)) {moby->state=1;return;}
         if(vars->bit!=3) {
-            ref_L01_003808C0_00(DrawVendorEffects,moby);
+            gfx_register_overlay_draw_callback(DrawVendorEffects,moby);
             build_axis_rotation_quaternion(vars->parts[0].quat.f,2,g_vendor_rotation_a);
             build_axis_rotation_quaternion(vars->parts[1].quat.f,2,g_vendor_rotation_b);
             g_vendor_rotation_a=FastAddRotations(g_vendor_rotation_a,0.01f);
@@ -124,7 +122,7 @@ case 4:
             vars->child->flags|=1;game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK,moby,0,0);moby->state=3;break;
         }
         if(vars->bit==3) break;
-        ref_L01_003808C0_00(DrawVendorEffects,moby);
+        gfx_register_overlay_draw_callback(DrawVendorEffects,moby);
         build_axis_rotation_quaternion(vars->parts[0].quat.f,2,g_vendor_rotation_a);
         build_axis_rotation_quaternion(vars->parts[1].quat.f,2,g_vendor_rotation_b);
         g_vendor_rotation_a=FastAddRotations(g_vendor_rotation_a,0.01f);

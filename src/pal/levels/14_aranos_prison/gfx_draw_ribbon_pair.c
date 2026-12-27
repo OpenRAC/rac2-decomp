@@ -28,10 +28,10 @@ extern float g_searchlight_level_offset SDATA(g_searchlight_level_offset);
 extern float g_searchlight_approach_rate SDATA(g_searchlight_approach_rate);
 /* A prison searchlight: waits for the alarm, sweeps while it lasts, then fades out. */
 /* Resets the moby's scale when its model says so, then lets it fall or die. */
-extern float g_ribbon_l14_uv_scroll __attribute__((sda));
+extern float g_ribbon_uv_scroll_l14 __attribute__((sda));
 extern float g_ribbon_scroll_speed __attribute__((sda));
-extern int g_ribbon_l14_draw_param_a __attribute__((sda));
-extern int g_ribbon_l14_draw_param_b __attribute__((sda));
+extern int g_ribbon_draw_param_a_l14 __attribute__((sda));
+extern int g_ribbon_draw_param_b_l14 __attribute__((sda));
 extern int g_ribbon_pair_color_a __attribute__((sda));
 extern int g_ribbon_pair_color_b __attribute__((sda));
 extern float g_ribbon_fade_start __attribute__((sda));
@@ -42,17 +42,17 @@ extern char g_ribbon_row_table_l14[][0x280];
 extern void DrawPrisonScrollingRibbonWithHalo(char *, char *, int, int, int, float, float, float);
 
 /* Draws the two scrolling ribbons (a core and a pair) of the effect, scrolling the texture (PAL: 1.2x speed for 50 Hz). */
-void gfx_draw_ribbon_pair_pal(Moby *moby) {
-    AranosGfxDraw2Vars *vars = moby->pvars;
+void gfx_draw_ribbon_pair_pal(Moby *object) {
+    AranosGfxDraw2Vars *state = object->pvars;
 
-    g_ribbon_l14_uv_scroll -= ((g_ribbon_scroll_speed) * 1.2f);
-    if (g_ribbon_l14_uv_scroll <= -8.0f)
-        g_ribbon_l14_uv_scroll += 8.0f;
-    DrawPrisonScrollingRibbonWithHalo(moby, g_ribbon_row_table_l14[vars->unk_38],
-        g_ribbon_l14_draw_param_a, g_ribbon_l14_draw_param_b, vars->unk_2C - 2,
-        vars->core_width, vars->halo_width, g_ribbon_end_scale);
-    DrawPrisonScrollingRibbonWithHalo(moby, g_ribbon_row_table_l14[vars->unk_38] + 0x140,
-        g_ribbon_pair_color_a, g_ribbon_pair_color_b, vars->unk_2C,
+    g_ribbon_uv_scroll_l14 -= ((g_ribbon_scroll_speed) * 1.2f);
+    if (g_ribbon_uv_scroll_l14 <= -8.0f)
+        g_ribbon_uv_scroll_l14 += 8.0f;
+    DrawPrisonScrollingRibbonWithHalo(object, g_ribbon_row_table_l14[state->unk_38],
+        g_ribbon_draw_param_a_l14, g_ribbon_draw_param_b_l14, state->unk_2C - 2,
+        state->core_width, state->halo_width, g_ribbon_end_scale);
+    DrawPrisonScrollingRibbonWithHalo(object, g_ribbon_row_table_l14[state->unk_38] + 0x140,
+        g_ribbon_pair_color_a, g_ribbon_pair_color_b, state->unk_2C,
         g_ribbon_fade_start, g_ribbon_fade_end, g_ribbon_fade_rate);
 }
 
@@ -75,6 +75,6 @@ extern void group_marker_draw(Moby *);
    object: its first word is loaded in a branch delay slot (so on $gp), its second as a bare
    symbol, which is how retail loads the two colours. */
 /* For every live class-0x112B entity in the owner's group, builds the marker's vector from the
-   entity's size and stored position and hands it to gfx_l00_draw_billboard_quad with the second colour
+   entity's size and stored position and hands it to gfx_draw_billboard_quad_l00 with the second colour
    pair blended by the entity's pulse. */
 void group_marker_draw(Moby *self);

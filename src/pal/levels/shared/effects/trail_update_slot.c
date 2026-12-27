@@ -4,6 +4,8 @@
 #include "structs/moby.h"
 
 #include "structs/vector.h"
+#include "game/math.h"
+
 typedef struct {
     VecQuad pos;
     VecQuad a;
@@ -16,30 +18,31 @@ typedef struct {
     float u;
     float rate;
 } TrailSlot;
+
 typedef struct {
     char pad0[0x18];
     short index;
     short id;
 } TrailSource;
+
 extern float g_trail_time_step __attribute__((sda));
 extern float g_trail_u_scroll_step __attribute__((sda));
 extern float g_trail_rotation_rate __attribute__((sda));
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
-extern int ref_L00_003A9000_00(void *);
 
 /* Advances one trail slot by a step, scrolling its timers and moving its points; returns 0 when the slot has finished. */
 int trail_update_slot_pal(Moby *self)
 {
     TrailSource *source = self->pvars;
-    char *base = level_get_slot_body(0x5CB, source->id);
-    char *data = base + *level_get_slot_header(0x5CB, source->id);
+    char *base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, source->id);
+    char *data = base + *level_get_slot_header(MOBY_CLASS_PULSE_RIFLE, source->id);
     TrailSlot *slots = (TrailSlot *)data;
     VecQuad rot[1];
 
     if (slots[source->index].flag == 0)
         return 0;
-    if (ref_L00_003A9000_00(&slots[source->index].count)) {
+    if (FastDecTimer(&slots[source->index].count)) {
         slots[source->index].flag = 0;
         return 0;
     }

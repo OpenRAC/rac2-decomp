@@ -9,7 +9,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
-extern CheckpointState g_level_l03_checkpoint;
+extern CheckpointState g_level_checkpoint_l03;
 
 #include "structs/hero.h"
 
@@ -23,7 +23,7 @@ extern u8 g_moby_nibble_table[];
 extern Vec4 g_zero_vector_l03 __attribute__((sda));
 extern float g_target_approach_speed __attribute__((sda));
 extern float g_target_height_speed __attribute__((sda));
-extern float g_target_l03_angle_degrees __attribute__((sda));
+extern float g_target_angle_degrees_l03 __attribute__((sda));
 extern char g_vec4_offset_table[] SDATA(D_L03_001B0470);
 extern int g_current_map_index MACRO_ADDR;
 extern int g_level_frame_count_l03;
@@ -58,7 +58,7 @@ void collision_triggered_spawner_update_pal(Moby *obj)
         dialogue = vars->dialogue;
         if (dialogue >= 0) {
             u16 id = (u16)obj->uid;
-            if (!g_level_l03_checkpoint.mobys.gone[(s16)id]) {
+            if (!g_level_checkpoint_l03.mobys.gone[(s16)id]) {
                 int count = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
                 if (!((id & 1) ? ((count >> 4) & 7) : (count & 7)))
                     value_set_entry_by_index_pal(dialogue + 0xE77, 0x96);
@@ -83,7 +83,7 @@ void collision_triggered_spawner_update_pal(Moby *obj)
             vec_set_length_xy(target, g_hero.rot_matrix, g_target_approach_speed * 0.020000001f);
         target[2] = g_target_height_speed * 0.020000001f;
         FastVecCross(position, velocity, target);
-        value = FastSin(g_target_l03_angle_degrees * 0.0003490659f);
+        value = FastSin(g_target_angle_degrees_l03 * 0.0003490659f);
         vec_set_direction_with_complement(position, position, value * 0.5f);
         cam_moby_init_tracking_pal(obj, 0, -1, target, position, 255, 15.0f);
         obj->collision = obj->pclass->collision;

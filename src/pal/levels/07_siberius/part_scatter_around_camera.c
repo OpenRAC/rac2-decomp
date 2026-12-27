@@ -13,7 +13,7 @@ extern char *part_spawn_snow_pal(float *, float *, s32, s32);
 void part_scatter_around_camera_pal(Moby *moby)
 {
     f32 spawn_pos[4] __attribute__((aligned(16)));
-    f32 spawn_vel[4] __attribute__((aligned(16)));
+    f32 vel[4] __attribute__((aligned(16)));
     f32 ahead[4] __attribute__((aligned(16)));
     SnowfallVars *vars = moby->pvars;
     s32 i;
@@ -24,9 +24,9 @@ void part_scatter_around_camera_pal(Moby *moby)
         FastVecAdd(spawn_pos, spawn_pos, g_camera_l07.pos);
         FastVecScale(ahead, g_camera_l07.matrix[0], 4.0f);
         FastVecAdd(spawn_pos, ahead, spawn_pos);
-        math_random_planar_offset(spawn_vel, vars->drift_speed * PAL_SPEED(PER_SEC(1)));
-        spawn_vel[2] = -(vars->fall_speed * PAL_SPEED(PER_SEC(1))) * math_random_float_range(0.8f, 1.2f);
-        part_spawn_snow_pal(spawn_pos, spawn_vel, 0, 1);
+        math_random_planar_offset(vel, vars->drift_speed * PAL_SPEED(PER_SEC(1)));
+        vel[2] = -(vars->fall_speed * PAL_SPEED(PER_SEC(1))) * math_random_float_range(0.8f, 1.2f);
+        part_spawn_snow_pal(spawn_pos, vel, 0, 1);
     }
     FastVecScale(ahead, g_camera_l07.matrix[0], 4.0f);
     FastVecAdd(vars->center, ahead, g_camera_l07.pos);

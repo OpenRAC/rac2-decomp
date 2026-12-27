@@ -16,7 +16,7 @@
  * are built with -g like the original, whose line notes give the two nops before a division. */
 
 /* A textured quad as draw_world_quad draws it. */
-typedef struct { Vec4 row[3], pos; } Frame;
+typedef struct { Vec4 row[3], pos; } WaveLineRibbonFrame;
 
 extern unsigned g_wave_line_color __attribute__((sda));
 extern float g_wave_line_width_max __attribute__((sda));
@@ -30,9 +30,9 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
 {
     WorldQuad outer, inner;
     Vec4 size, size2, dir;
-    Frame frame;
+    WaveLineRibbonFrame frame;
     Vec4 first, second;
-    Frame segment;
+    WaveLineRibbonFrame segment;
     WaveLineDrawVars *state = object->pvars;
     int i;
     float progress, width;
@@ -192,7 +192,7 @@ typedef struct {
 
 extern unsigned char g_wave_line_weapon_index[];
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
-extern char ref_L00_00413358_00[];
+extern char wave_line_draw_effect[];
 extern float g_wave_ribbon_noise_min __attribute__((sda));
 extern float g_wave_ribbon_noise_max __attribute__((sda));
 extern float g_wave_ribbon_base_amplitude __attribute__((sda));
@@ -204,7 +204,6 @@ extern float g_wave_ribbon_phase3_spread __attribute__((sda));
 extern float g_wave_ribbon_wave_amplitude __attribute__((sda));
 extern float g_wave_ribbon_wave_gain __attribute__((sda));
 
-extern void ref_L00_00413358_01(void *callback, void *object);
 /* The float arguments sit among the others so that the bank order stays that of the callee. */
 extern char *part_spawn_ground_effect(void *position, int size, float life, float secondLife, int color, int mode, int flag, void *vector, float third, int counter);
 
@@ -276,7 +275,7 @@ void UpdateWaveLineEffect(Moby *object)
         state->wave[wave_idx].f[3] = 1;
     }
 
-    ref_L00_00413358_01(ref_L00_00413358_00, object);
+    gfx_register_overlay_draw_callback(wave_line_draw_effect, object);
 
     if (state->timer <= 0) {
         for (i = 0; i < 5; i++) {

@@ -6,6 +6,7 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
+#include "game/enemies.h"
 #include "pvars/hopping_enemy.h"
 extern int g_robot_kill_counter[3] __attribute__((sda));
 extern int g_spherical_world_l12 __attribute__((sda));
@@ -15,13 +16,12 @@ extern CameraSystem g_camera_l12;
 extern float g_hopping_enemy_hop_rate __attribute__((sda));
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
-extern void hopping_enemy_alert_group(void *);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
 
 /* Sets up the hopping enemy on its first frame, then handles its hit reactions and its distance check to the hero. */
 void hopping_enemy_init_react_pal(Moby *obj) {
     HoppingEnemyVars *vars = obj->pvars;
-    int result;
+    int hit_result;
 
     if (!obj->state) {
         if (g_robot_kill_counter[0] == 2 && obj->position[2] > 400.0f) {
@@ -78,10 +78,10 @@ void hopping_enemy_init_react_pal(Moby *obj) {
     if(obj->in_view && fast_vec_dist(obj->position,(char *)g_camera_l12.pos)<24.0f) {
         moby_update_ground_check(obj); obj->shadow_range=22;
     }
-    result=moby_apply_damage_to_object_pal(obj,&vars->reaction,0);
-    if(result) {
+    hit_result=moby_apply_damage_to_object_pal(obj,&vars->reaction,0);
+    if(hit_result) {
         hopping_enemy_alert_group(obj);
-        if(result>=4) moby_set_state(obj,HOPPING_ENEMY_EXPLODES,-1);
+        if(hit_result>=4) moby_set_state(obj,HOPPING_ENEMY_EXPLODES,-1);
     }
     if((unsigned)(obj->behavior-3)>=2)
         vars->sees_hero=weapon_select_aim_target(obj,vars->area,0,0,16.0f,0.0f);

@@ -25,7 +25,7 @@ ASM_FUNC("asm/levels", multiply_vectors_xyz);
 void math_steer_along_direction(u8 *position, u8 *angle_ref, u8 *speed_ref, u8 *direction_ref, f32 factor, f32 unused_factor, f32 limit)
 {
     u8 *pos_ptr = position;
-    u8 *angle = angle_ref;
+    f32 *angle = angle_ref;
     u8 *dir_ptr = direction_ref;
     u8 *speed = speed_ref;
     VecQuad buf;
@@ -35,11 +35,11 @@ void math_steer_along_direction(u8 *position, u8 *angle_ref, u8 *speed_ref, u8 *
     if (limit > 0.0f)
         return;
     keep = factor;
-    *(f32 *)angle = FastAddRotations(*(f32 *)angle);
+    angle[0] = FastAddRotations(angle[0]);
     FastVecScale(&buf, dir_ptr, *(f32 *)speed);
     pos_ptr += 0x10;
     FastVecSub(pos_ptr, pos_ptr, &buf);
-    q = FastSin(*(f32 *)angle) * keep;
+    q = FastSin(angle[0]) * keep;
     *(f32 *)speed = q;
     FastVecScale(&buf, dir_ptr, q);
     FastVecAdd(pos_ptr, pos_ptr, &buf);

@@ -3,6 +3,7 @@
 #include "pvars/fuse.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 typedef float Vector[4];
 extern void fuse_tick_explode(u8 *);
@@ -11,11 +12,10 @@ extern s32 flag_set_first_pending(u8 *);
 extern void anim_start_blended(void *, int, int, int);
 extern void swing_update_yaw(s8 *, f32);
 extern int PlayMobySound(int, int, char *);
-extern u8 *spark_shot_spawn(void *, void *, void *, s32);
 extern f32 g_turret_yaw_rate __attribute__((sda));
 extern s32 g_turret_period __attribute__((sda));
-extern Vector g_turret_l07_muzzle_offset __attribute__((sda));
-extern f32 g_turret_l07_shot_speed __attribute__((sda));
+extern Vector g_turret_muzzle_offset_l07 __attribute__((sda));
+extern f32 g_turret_shot_speed_l07 __attribute__((sda));
 extern s32 g_level_frame_count_l07 __attribute__((nosda));
 
 /* Advances the dormant entity through initialization and its firing state. */
@@ -52,9 +52,9 @@ void siberius_turret_update(u8 *moby)
         period = g_turret_period;
         tick = g_level_frame_count_l07;
         if (tick % period == 0) {
-            matrix_mul_vec3(position, g_turret_l07_muzzle_offset, ((Moby *)moby)->rot_rows);
+            matrix_mul_vec3(position, g_turret_muzzle_offset_l07, ((Moby *)moby)->rot_rows);
             FastVecAdd(position, position, ((Moby *)moby)->position);
-            vec_scale_to_length(velocity, ((Moby *)moby)->rot_rows, g_turret_l07_shot_speed * PER_SEC(1));
+            vec_scale_to_length(velocity, ((Moby *)moby)->rot_rows, g_turret_shot_speed_l07 * PER_SEC(1));
             PlayMobySound(0, 0, moby);
             spark_shot_spawn(moby, position, velocity, state->info.damage);
         }

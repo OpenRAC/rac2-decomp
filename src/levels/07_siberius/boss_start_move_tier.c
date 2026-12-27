@@ -31,10 +31,10 @@ void boss_start_move_tier(Moby *obj, void *target, s32 tier)
     obj->collision = obj->pclass->collision;
     obj->flags &= 0xFF7F;
     if (state->main_part) {
-        *(u16 *)((state->main_part) + 0x34) &= 0xFFBE;
-        *(u16 *)((state->main_part) + 0x34) |= 0x1000;
-        *(s32 *)((state->main_part) + 0x98) = *(s32 *)(*(u8 **)((state->main_part) + 0x24) + 0x10);
-        *(u16 *)((state->main_part) + 0x34) &= 0xFF7F;
+        state->main_part->flags &= 0xFFBE;
+        state->main_part->flags |= 0x1000;
+        state->main_part->collision = *(s32 *)(*(u8 **)(((void *)state->main_part) + 0x24) + 0x10);
+        state->main_part->flags &= 0xFF7F;
     }
     if (state->child) {
         state->child->flags &= 0xFFBE;

@@ -23,9 +23,8 @@ extern RequestQueue g_request_queue_l00;
 extern float g_black_fade_l00 __attribute__((sda));
 extern PlayerStats g_player_stats __attribute__((sda));
 extern int g_loader_state_word __attribute__((sda)), g_current_map_index __attribute__((sda)), g_is_pal_video __attribute__((sda));
-extern void req_flush_queue(void *);
 extern void tutorial_probe_points_update_pal(void);
-extern void hero_l00_update_frame_2_pal(void);
+extern void hero_update_frame_2_l00_pal(void);
 extern int cutscene_apply_camera_key_pal(void);
 extern void render_environment_mapped_object_pal(void *);
 extern void level_setup_glow_effects_pal(void *, int);
@@ -59,7 +58,7 @@ void cutscene_update_frame_pal(void) {
     tutorial_probe_points_update_pal();
     moby_update_visible_objects();
     snd_run_callbacks();
-    hero_l00_update_frame_2_pal();
+    hero_update_frame_2_l00_pal();
     part_update_all();
     { int t; ++g_scene_playback_state_l00.tick; t = ++g_scene_playback_state_l00.frame; if (t < 15) {
         ApproachValue(&g_black_fade_l00, 0.0f, PAL_SPEED(PER_SEC(10)));

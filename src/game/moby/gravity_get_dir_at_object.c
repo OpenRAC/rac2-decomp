@@ -9,14 +9,13 @@
 #include "game/gameplay.h"
 #include "game/save.h"
 #include "game/text.h"
+#include "game/moby.h"
 
 extern void joint_turn_update(void *, void *, int, float, float);
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
-
 extern void gravity_get_up_direction(u8 *input, float *output, u64 mode);
-
 
 extern int D_L00_001A8FF0_3 __attribute__((sda));
 
@@ -26,20 +25,16 @@ extern char g_spherical_world_center_l00[] __attribute__((sda));
 
 extern char g_origin_vector_l00[] __attribute__((sda));
 
-
 extern void quaternion_to_rotation_basis(void *, void *);
 
 extern void multiply_matrix3x3(void *, void *, void *);
 
-
 extern int D_L00_001A8FF0_1 __attribute__((sda));
-
 
 extern u8 g_save_baseline_count;
 
 extern unsigned char D_19B278[];
 
-extern int F9a90bcc4_FUN_002A77E0(int count);
 
 /* Finds which way gravity pulls at an object's position and stores that direction. */
 void gravity_get_dir_at_object(Moby *object, float *direction, u64 mode)
@@ -47,7 +42,6 @@ void gravity_get_dir_at_object(Moby *object, float *direction, u64 mode)
     gravity_get_up_direction(object->position, direction, mode);
     return;
 }
-
 
 /* If the linked global word is zero, stores (second_float_field - f) into the first object's float field; otherwise runs a three-call path over a 16-byte local buffer. */
 /* Moves a position by a distance along the local gravity direction, or straight down when gravity is flat. */
@@ -68,7 +62,6 @@ void gravity_offset_position(void *position, float *result, float *base, float d
 void gravity_offset_object_position(Moby *object, float *result, float *base, float distance) {
     gravity_offset_position(object->position, result, base, distance);
 }
-
 
 /* Returns a scaled length when a global flag is set, otherwise refreshes a bound data object and forwards the raw helper result. */
 /* Gives how far a position is from the gravity centre, flipped around 100 when the other mode is on. */
@@ -113,9 +106,7 @@ void mat_align_to_dir(void *rotation, void *direction, void *outMatrix)
         mem_copy_aligned(outMatrix, basis, 48);
 }
 
-
 extern void vec_transform_by_object_or_given(char *a0, char *a1, char *a2, char *a3);
-
 
 /* Works out the heading angle of a vector as seen from an object. */
 float vec_get_heading_angle(char *object, float *vector, char *extra)
@@ -127,7 +118,6 @@ float vec_get_heading_angle(char *object, float *vector, char *extra)
     return fast_arc_tan(localVec[0], localVec[1]);
 }
 
-
 /* Calls one float-conversion helper on (a0 %% a1) and again on a1, then returns 2*pi times the quotient minus pi. */
 /* Turns a step number out of a total into an evenly spaced angle between minus pi and pi. */
 float math_get_even_angle(int index, int count)
@@ -138,7 +128,6 @@ float math_get_even_angle(int index, int count)
     return 2.0f * part * PI / whole - PI;
 }
 
-extern float math_get_even_angle(int, int);
 /* Fades between two colours using a smooth wave that follows the step number. */
 int gfx_blend_colors_by_cycle(int index, int count, int colorA, int colorB)
 {
@@ -146,7 +135,6 @@ int gfx_blend_colors_by_cycle(int index, int count, int colorA, int colorB)
     phase = FastSin(phase);
     return FastTweenColor(colorA, colorB, phase * 0.5f + 0.5f);
 }
-
 
 extern u8 g_cheat_big_head_enemies __attribute__((sda));
 
@@ -173,7 +161,6 @@ void msg_box_show_short_text_id(int first, int second)
 {
     resident_msg_box_init_short_alt(GetLocalizedString(first), second);
 }
-
 
 /* Passes three values on to another routine. */
 void msg_box_show_localized(int first, int second, int third) {
@@ -213,10 +200,8 @@ void part_spawn_masked_debris(Moby *moby, int partMask, float *baseVelocity,
     }
 }
 
-
 /* Returns a saved count byte used as a starting value. */
 s32 save_get_baseline_count(void) { return g_save_baseline_count; }
-
 
 /* Counts the filled slots in a 28 by 4 table, keeping the result between 0 and 40. */
 int save_count_filled_slots(void)
@@ -238,7 +223,6 @@ int save_count_filled_slots(void)
         filled = 0x28;
     return filled;
 }
-
 
 /* Counts the entries of a 56-byte table whose scaled entry in a second table is at least 2, and
    clamps the count to 0..20. */
@@ -302,7 +286,7 @@ int moby_pick_random_matching(Moby *owner, int kind, int *outIndex,
     matches = 0;
     count = owner->pclass->seq_count;
     if (count != 0) {
-        int *slot = (int *)((int)(owner->pclass) + 72);
+        int *slot = (int *)(owner->pclass->seqs);
         u8 *info;
         remaining = count;
         do {
@@ -331,9 +315,9 @@ found:
     return 1;
 
 second:
-    pick = F9a90bcc4_FUN_002A77E0(matches);
+    pick = math_random_int_below(matches);
     for (i = 0; i < owner->pclass->seq_count; i++) {
-        char *table = (char *)((int)(owner->pclass) + 72);
+        char *table = (char *)(owner->pclass->seqs);
         char *slotEntry = *(char **)(table + i * 4);
         entry = *(u8 **)(slotEntry + 0x14);
         if (entry == 0 || *entry != kind)

@@ -13,7 +13,7 @@
 #include "structs/disc_table.h"
 #include "globals/scene_playback_state.h"
 
-typedef struct { float x; float y; int pad[2]; } T16;
+typedef struct { float x; float y; int pad[2]; } PathFollowNodesRecord;
 
 extern void *func_L00_0032C638_1(void *, void *);
 
@@ -64,7 +64,7 @@ extern void snd_PlayVAGStreamByLocEx_CB(int, int, int, int, int, int, int, int, 
 
 /* Steers a moby along a path one node at a time toward its follower's target node. Returns 1
    once the moby is within the arrival radius of the target node. */
-int path_follow_nodes(Moby *moby, char *path)
+int path_follow_nodes(Moby *moby, LevelPath *path)
 {
     char *follower;
     float heading;
@@ -74,10 +74,10 @@ int path_follow_nodes(Moby *moby, char *path)
         return 0;
     if ((int)path != *(int *)(follower + 0xC4))
         path_set_follower_nodes(moby, path, -1, 0);
-    heading = fast_arc_tan(((T16 *)(path + (*(short *)(follower + 0xC8) << 4)))[1].x - moby->position[0],
-                ((T16 *)(path + (*(short *)(follower + 0xC8) << 4)))[1].y - moby->position[1]);
-    moby_step_controller(moby, &((T16 *)path)[*(short *)(follower + 0xCA) + 1], heading);
-    if (vec_distance_xy(moby->position, &((T16 *)path)[*(short *)(follower + 0xC8) + 1])
+    heading = fast_arc_tan(path->points[*(short *)(follower + 0xC8)].x - moby->position[0],
+                path->points[*(short *)(follower + 0xC8)].y - moby->position[1]);
+    moby_step_controller(moby, (PathFollowNodesRecord *)&path->points[*(short *)(follower + 0xCA)], heading);
+    if (vec_distance_xy(moby->position, (PathFollowNodesRecord *)&path->points[*(short *)(follower + 0xC8)])
         <= *(float *)(follower + 0x34)) {
         if (*(short *)(follower + 0xCA) == *(short *)(follower + 0xC8))
             return 1;

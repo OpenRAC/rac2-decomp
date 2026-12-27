@@ -18,13 +18,12 @@
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 typedef struct { VecQuad position,offset; HitInfo request; VecQuad direction; } MarkerWorkspace;
 extern void make_hit_descriptor(char *,int,int,float,DefaultEffectVector *);
-extern void gfx_draw_pulsing_glow_strip(void *);
 extern int g_current_map_index;
 
 extern CollisionHit g_collision_hit_l13 NOT_SDA;
 extern Vec4 g_zero_vector_l13 MACRO_ADDR;
 extern float g_marker_rotation_speed __attribute__((sda));
-extern float g_marker_l13_rise_speed __attribute__((sda));
+extern float g_marker_rise_speed_l13 __attribute__((sda));
 extern float g_marker_value_speed __attribute__((sda));
 /* Updates a floating marker the player can target. It spins, glows, and reacts when the player aims at it or touches it. */
 void targetable_marker_update(Moby *moby)
@@ -72,7 +71,7 @@ common:
     if (vars->has_started!=0.0f) {
         scale_vector(&work.position,moby,0.0009765625f);
         vars->angle=FastAddRotations(vars->angle,g_marker_rotation_speed*DEG_PER_SEC(1));
-        vars->height+=(g_marker_l13_rise_speed+math_random_signed_float_range(0.25f,0.5f))*PER_SEC(1);
+        vars->height+=(g_marker_rise_speed_l13+math_random_signed_float_range(0.25f,0.5f))*PER_SEC(1);
         if (vars->height>1.0f) vars->height-=1.0f;
         for(i=1;i<=2;i++) {
             value=((float *)vars)[i]+g_marker_value_speed*PER_SEC(1);

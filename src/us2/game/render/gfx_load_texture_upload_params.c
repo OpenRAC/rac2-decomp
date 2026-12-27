@@ -15,17 +15,17 @@ typedef struct {
     unsigned char width;
     unsigned char height;
     short format;
-} Entry;
+} GfxTextureUploadEntry;
 
 extern int g_gfx_entry_count __attribute__((sda));
-extern Entry g_texture_upload_params[];
+extern GfxTextureUploadEntry g_texture_upload_params[];
 
-void gfx_load_texture_upload_params_us2(int *p, int count) {
+void gfx_load_texture_upload_params_us2(int *records, int count) {
     for (g_gfx_entry_count = 0; g_gfx_entry_count < count; g_gfx_entry_count++) {
-        int w0 = *p++;
-        int w1 = *p++;
-        int w2 = *p++;
-        int w3 = *p++;
+        int w0 = *records++;
+        int w1 = *records++;
+        int w2 = *records++;
+        int w3 = *records++;
         g_texture_upload_params[g_gfx_entry_count].palette = w0 >> 4;
         g_texture_upload_params[g_gfx_entry_count].image = w1 >> 4;
         g_texture_upload_params[g_gfx_entry_count].format = 0x13;

@@ -46,9 +46,9 @@ extern void part_update_lightning_bolts(void *), gfx_update_screen_fade_pal(void
 
 /* Per-frame update of the hero blast effect: grows a ring of pieces, damages nearby mobys when
    it bursts, then fades the screen and frees itself (PAL: 50 Hz timings). */
-void blast_update_pal(Blast *self)
+void blast_update_pal(Blast *blast)
 {
-    float v[4] __attribute__((aligned(16)));
+    float scratch[4] __attribute__((aligned(16)));
     struct {
         float direction[4];
         char pad10[8];
@@ -58,18 +58,18 @@ void blast_update_pal(Blast *self)
         int enabled;
         char tail[12];
     } hit;
-    BlastState *state = self->state;
+    BlastState *state = blast->state;
     PointLight *light;
     int count;
     int i;
     int *list;
-    void *info;
-    float t, ratio, phase;
+    void *hit_info;
+    float pulse, ratio, phase;
 
-    qcopy(&self->pos, g_hero.moby->position);
-    switch (self->mode) {
+    qcopy(&blast->pos, g_hero.moby->position);
+    switch (blast->mode) {
     case 0:
-        self->mode = 1;
+        blast->mode = 1;
         state->timer = 50;
         state->radius = 0;
         for (i = 0; i < 137; i++) {
@@ -77,58 +77,58 @@ void blast_update_pal(Blast *self)
             g_blast_uv_angles[i].v = math_random_angle();
         }
     case 1:
-        self->mode = 2;
+        blast->mode = 2;
     case 2:
         ratio = IntToFloat(state->timer);
         ratio /= IntToFloat(50);
         state->radius = math_square(1.0f - ratio) * 15.0f;
         if (state->timer % 3 == 0) {
-            float a = math_random_angle();
-            float b = math_random_angle();
-            vec_build_spherical_offset(v, state->radius, a, b);
-            FastVecAdd(v, v, g_hero.motion.body_center);
-            if (CollLine(g_hero.motion.body_center, v, 0, g_hero.moby, 0))
-                qcopy(v, g_collision_hit.point.i);
-            part_claim_lightning_bolt_pal(self, v, 8);
+            float yaw = math_random_angle();
+            float pitch = math_random_angle();
+            vec_build_spherical_offset(scratch, state->radius, yaw, pitch);
+            FastVecAdd(scratch, scratch, g_hero.motion.body_center);
+            if (CollLine(g_hero.motion.body_center, scratch, 0, g_hero.moby, 0))
+                qcopy(scratch, g_collision_hit.point.i);
+            part_claim_lightning_bolt_pal(blast, scratch, 8);
         }
         if (state->timer < 8 && !(state->timer & 7))
-            part_claim_debris_piece_pal(self);
+            part_claim_debris_piece_pal(blast);
         if (fast_dec_word_timer(&state->timer)) {
             state->timer = 100;
-            self->mode = 3;
-            count = coll_process_hit(g_hero.motion.body_center, 0, self, 0, 15.0f);
+            blast->mode = 3;
+            count = coll_process_hit(g_hero.motion.body_center, 0, blast, 0, 15.0f);
             i = 0;
             if (i < count) {
                 list = g_nearby_mobys;
-                info = &hit;
+                hit_info = &hit;
                 for (; i < count; i++) {
                     if ((*(unsigned long long *)((char *)list[i] + 0x30) & 0x500000000000ULL) &&
                         (char *)list[i] != g_hero.moby &&
                         *(short *)((char *)list[i] + 0xAA) != 3303 && *(short *)((char *)list[i] + 0xAA) != 3000) {
-                        FastVecSub(v, (char *)list[i] + 0x10, g_hero.motion.body_center);
-                        vec_scale_to_length(v, v, 1.0f);
-                        vec_scale_to_length(info, info, 1.0f);
-                        make_hit_descriptor(info, self, 0x830000, v, 30.0f);
-                        vec_copy(hit.direction, v);
+                        FastVecSub(scratch, (char *)list[i] + 0x10, g_hero.motion.body_center);
+                        vec_scale_to_length(scratch, scratch, 1.0f);
+                        vec_scale_to_length(hit_info, hit_info, 1.0f);
+                        make_hit_descriptor(hit_info, blast, 0x830000, scratch, 30.0f);
+                        vec_copy(hit.direction, scratch);
                         hit.enabled = 1;
                         hit.direction[3] = 5627.925f;
                         hit.kind = 5;
                         hit.mode = 3;
                         hit.classid = *(short *)((char *)list[i] + 0xAA);
-                        QueueMobyImpact(list[i], info);
+                        QueueMobyImpact(list[i], hit_info);
                     }
                 }
             }
-            math_init_random_direction_table(self);
+            math_init_random_direction_table(blast);
         }
         break;
     case 3:
         if (!(state->timer & 7))
-            part_claim_debris_piece_pal(self);
+            part_claim_debris_piece_pal(blast);
         fast_dec_word_timer(&state->timer);
-        part_init_trail_sparkle_pairs_pal(self);
+        part_init_trail_sparkle_pairs_pal(blast);
         if (state->timer == 33)
-            self->mode = 4;
+            blast->mode = 4;
         break;
     case 4:
         if (fast_dec_word_timer(&state->timer) && !state->done) {
@@ -139,7 +139,7 @@ void blast_update_pal(Blast *self)
             if (state->light != -1)
                 gfx_free_point_light(state->light);
             g_blast_state_flag = 0;
-            DeleteMoby(self);
+            DeleteMoby(blast);
             return;
         }
         break;
@@ -148,38 +148,38 @@ void blast_update_pal(Blast *self)
     phase /= IntToFloat(100);
     phase = 1.0f - phase;
     phase *= (2 * PI);
-    t = (FastCos(phase - PI) + 1.0f) * 0.5f;
+    pulse = (FastCos(phase - PI) + 1.0f) * 0.5f;
     if (state->first) {
-        i = FloatToInt(t * 32.0f);
+        i = FloatToInt(pulse * 32.0f);
         *((int **)state->first->pvars) = i;
         state->first->rot[2] = FastAddRotations(state->first->rot[2], 0.062831864f);
         euler_rotation_basis(state->first->rot_rows, state->first->rot);
         state->first->rot_rows[0][0] *= 0.5f;
         state->first->rot_rows[1][1] *= 0.5f;
-        state->first->rot_rows[2][2] = t * 1.5f;
+        state->first->rot_rows[2][2] = pulse * 1.5f;
         qcopy(state->first->position, g_hero.moby->position);
     }
     if (state->second) {
-        i = FloatToInt(t * 32.0f);
+        i = FloatToInt(pulse * 32.0f);
         *((int **)state->second->pvars) = i;
         state->second->rot[2] = fast_subtract_rotations(state->second->rot[2], 0.062831864f);
         euler_rotation_basis(state->second->rot_rows, state->second->rot);
-        state->second->rot_rows[2][2] = t;
+        state->second->rot_rows[2][2] = pulse;
         qcopy(state->second->position, g_hero.moby->position);
     }
     if (state->light != -1) {
         light = &g_point_lights[state->light];
-        vec_scale_to_length(v, g_hero.ground_normal, 0.5f);
-        FastVecAdd(&light->position, g_hero.moby->position, v);
-        FastVecSub(v, g_camera.pos, &light->position);
-        vec_scale_to_length(v, v, 0.15f);
-        FastVecAdd(&light->position, &light->position, v);
-        light->blue = t;
+        vec_scale_to_length(scratch, g_hero.ground_normal, 0.5f);
+        FastVecAdd(&light->position, g_hero.moby->position, scratch);
+        FastVecSub(scratch, g_camera.pos, &light->position);
+        vec_scale_to_length(scratch, scratch, 0.15f);
+        FastVecAdd(&light->position, &light->position, scratch);
+        light->blue = pulse;
         light->radius = 5.0f;
         light->pad_0C = 0;
     }
-    part_update_debris_pieces(self);
-    part_update_trail_nodes(self);
-    part_update_lightning_bolts(self);
-    gfx_register_overlay_draw_callback(gfx_update_screen_fade_pal, self);
+    part_update_debris_pieces(blast);
+    part_update_trail_nodes(blast);
+    part_update_lightning_bolts(blast);
+    gfx_register_overlay_draw_callback(gfx_update_screen_fade_pal, blast);
 }

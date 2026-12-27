@@ -3,7 +3,7 @@
 #include "vector_math.h"
 
 #include "structs/hero.h"
-extern void *part_spawn_random_tinted_effect(float, float, float *, float *, float *);
+#include "game/particles.h"
 
 /* Every so often, puffs out two small particles to the sides of the hero (PAL). */
 void part_emit_hero_side_particles_pal(char *self, int threshold)
@@ -14,7 +14,6 @@ void part_emit_hero_side_particles_pal(char *self, int threshold)
     float r;
     int n;
     int i;
-
 
     n = g_hero.wake_count + 1;
     g_hero.wake_count = n;
@@ -38,7 +37,6 @@ void part_emit_hero_side_particles_pal(char *self, int threshold)
         }
     }
 }
-
 
 typedef struct { u8 pos[16]; s32 kind, life; f32 z, rate; } Spark;
 typedef struct {

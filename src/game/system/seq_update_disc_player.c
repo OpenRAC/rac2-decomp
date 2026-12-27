@@ -8,6 +8,7 @@
 #include "structs/pad.h"
 #include "globals/disc_player_seq_state.h"
 #include "structs/disc_table.h"
+#include "game/system.h"
 /* seq_update_disc_player is kept apart from path_apply_move_step.c because it calls data_query_shared_block, which that
    unit defines but which only the boot program places: in the levels the call goes to each
    level's own copy, so it has to stay an external reference here. */
@@ -30,10 +31,6 @@ extern int g_screen_width __attribute__((sda));
 extern float g_black_fade __attribute__((sda));
 /* The level's state word, a per-level external (see data_advance_to_next_item_group in path_apply_move_step.c). */
 extern int g_level_sequence_state __attribute__((sda));
-extern void table_set_slot_values(int, int, int, int, int, int, int, int, int, int, unsigned);
-extern void load_relocate_data_table_offsets(void);
-extern int data_advance_to_next_item_group(void);
-extern int data_query_shared_block(void);
 
 /* Runs the disc-streamed picture sequence: loads rows and frames from disc step by step and times each one. */
 void seq_update_disc_player(void)

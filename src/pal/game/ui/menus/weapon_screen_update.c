@@ -30,32 +30,32 @@ int weapon_screen_update_pal(UiWeaponScreen *menu, int buttons)
     float cursor[2] __attribute__((aligned(16)));
     float pos17C[2] __attribute__((aligned(16)));
     float pos210[2] __attribute__((aligned(16)));
-    float pos268[2] __attribute__((aligned(16)));
-    float pos2C0[2] __attribute__((aligned(16)));
+    float pos258[2] __attribute__((aligned(16)));
+    float pos2A0[2] __attribute__((aligned(16)));
     int result = -1;
     int old_selection = menu->column + menu->row * 4;
-    int selection, n;
+    int selection, next_value;
     int *color;
-    int entry, item, ammo, max_ammo;
-    WeaponRow *record, *initial_record;
+    int entry, item, ammo, maxAmmo;
+    WeaponRow *record, *initialRecord;
     char *text;
 
     if (buttons & 0x1000) {
         snd_play_from_global_bank(3, 0, 0);
-        n = menu->row - 1;
-        menu->row = n < 0 ? 5 : n;
+        next_value = menu->row - 1;
+        menu->row = next_value < 0 ? 5 : next_value;
     } else if (buttons & 0x4000) {
         snd_play_from_global_bank(3, 0, 0);
-        n = menu->row + 1;
-        menu->row = n <= 5 ? n : 0;
+        next_value = menu->row + 1;
+        menu->row = next_value <= 5 ? next_value : 0;
     } else if (buttons & 0x8000) {
         snd_play_from_global_bank(3, 0, 0);
-        n = menu->column - 1;
-        menu->column = n < 0 ? 3 : n;
+        next_value = menu->column - 1;
+        menu->column = next_value < 0 ? 3 : next_value;
     } else if (buttons & 0x2000) {
         snd_play_from_global_bank(3, 0, 0);
-        n = menu->column + 1;
-        menu->column = n <= 3 ? n : 0;
+        next_value = menu->column + 1;
+        menu->column = next_value <= 3 ? next_value : 0;
     }
     selection = menu->column + menu->row * 4;
 
@@ -66,8 +66,8 @@ int weapon_screen_update_pal(UiWeaponScreen *menu, int buttons)
     __builtin_memcpy(cursor, g_shop_cursor_pos, 8);
     memset(pos17C, 0, 8);
     __builtin_memcpy(pos210, g_shop_item_pos_a, 8);
-    __builtin_memcpy(pos268, g_shop_item_pos_b, 8);
-    __builtin_memcpy(pos2C0, g_shop_item_pos_c, 8);
+    __builtin_memcpy(pos258, g_shop_item_pos_b, 8);
+    __builtin_memcpy(pos2A0, g_shop_item_pos_c, 8);
     if (old_selection != selection)
         math_ping_pong_blend_values_pal(0, 0, 1, 0, 1);
     color = widget_get_colors(&menu->cursor);
@@ -87,8 +87,8 @@ int weapon_screen_update_pal(UiWeaponScreen *menu, int buttons)
     if (selection >= 0) {
         entry = g_menu_item_table_first[selection][3];
         item = g_item_slot_to_record[entry];
-        initial_record = (WeaponRow *)&g_weapon_table[item].is_weapon;
-        if (initial_record->level) {
+        initialRecord = (WeaponRow *)&g_weapon_table[item].is_weapon;
+        if (initialRecord->level) {
             g_item_owned_flags[entry] = 1;
             g_help_unlocked_flags[entry] = 1;
         }
@@ -98,17 +98,17 @@ int weapon_screen_update_pal(UiWeaponScreen *menu, int buttons)
             sprintf(menu->name, GetLocalizedString(g_weapon_table[g_item_slot_to_record[entry]].name_text));
             record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[entry]].is_weapon;
             ammo = g_item_ammo_counts[entry];
-            max_ammo = record->max_ammo;
+            maxAmmo = record->max_ammo;
             if (record->round_price) {
                 text += sprintf(text, g_str_shop_label_format, GetLocalizedString(0xBDA));
                 if (ammo < 1000)
                     text += sprintf(text, g_str_shop_ammo_format, ammo);
                 else
                     text += sprintf(text, g_str_shop_ammo_split_format, ammo / 1000, ammo % 1000);
-                if (max_ammo < 1000)
-                    sprintf(text, g_str_count_format, max_ammo);
+                if (maxAmmo < 1000)
+                    sprintf(text, g_str_count_format, maxAmmo);
                 else
-                    sprintf(text, g_str_shop_max_ammo_format, max_ammo / 1000, max_ammo % 1000);
+                    sprintf(text, g_str_shop_max_ammo_format, maxAmmo / 1000, maxAmmo % 1000);
             } else {
                 sprintf(text, g_str_shop_no_ammo_format, GetLocalizedString(0xBCA));
             }
@@ -125,7 +125,7 @@ int weapon_screen_update_pal(UiWeaponScreen *menu, int buttons)
         }
     }
 
-    widget_set_position(&menu->ammo_label, pos268[0] + ((float *)menu->position)[0], pos268[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
-    widget_set_position(&menu->hint_label, pos2C0[0] + ((float *)menu->position)[0], pos2C0[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position(&menu->ammo_label, pos258[0] + ((float *)menu->position)[0], pos258[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position(&menu->hint_label, pos2A0[0] + ((float *)menu->position)[0], pos2A0[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
     return result;
 }

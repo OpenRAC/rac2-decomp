@@ -12,6 +12,7 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "game/audio.h"
+#include "game/render.h"
 #include "globals/recorded_moby_classes.h"
 
 extern RecordedMobyClasses g_recorded_moby_classes;
@@ -36,8 +37,6 @@ void level_list_add_key(Moby *object)
         ++g_recorded_moby_classes.count;
     }
 }
-
-extern void ref_L13_0038C1B8_00(int, int);
 
 /* The state byte at +0x20 drives the work: state 0 clears the flag at +0x30 and moves the
  * object to state 1, state 1 walks the sixty-four entries of the table at +0x68 in two
@@ -76,7 +75,7 @@ void trigger_list_check_hero(Moby *moby)
                 FadeToBlack(10);
                 hero_record_play_counters();
             } else if (hero_state->state.current != HERO_STATE_FATAL_FALL) {
-                ref_L13_0038C1B8_00(0x74, 1);
+                stub_empty_8(0x74, 1);
             }
         }
         /* Reaching a cuboid in the second half of the list always fades the screen to black. */
@@ -96,12 +95,11 @@ void trigger_list_check_hero(Moby *moby)
 /* Read at +0xC0: a symbol-plus-offset address stays one two-instruction macro load, which reorg
  * cannot move into a branch delay slot. */
 extern unsigned char g_cheats[] __attribute__((sda));
-extern void ref_L13_003C5908_00(int, int);
 
 /* State 0 opens the trigger; state 1 reacts to the hero being on the object, or being in state
  * 0x82 inside its cuboid. Then pulses the object's colour, in the channel the flag selects. */
 /* Updates a levitator pad that lifts the hero, and makes its glow pulse. */
-void levitator_l13_pad_update(Moby *moby)
+void levitator_pad_update_l13(Moby *moby)
 {
     LevitatorPadVars *pvars = moby->pvars;
     int cam_lock, cuboid, glow;
@@ -132,7 +130,7 @@ void levitator_l13_pad_update(Moby *moby)
             if (g_hero.state.current == HERO_STATE_LEVITATOR) {
                 cuboid = pvars->level;
                 if (cuboid >= 0 && IsPointInCuboid(&g_hero.motion, cuboid) != 0)
-                    ref_L13_003C5908_00(6, 1);
+                    stub_empty_8(6, 1);
             }
         }
         break;

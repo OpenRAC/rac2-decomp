@@ -8,7 +8,7 @@ struct Moby;
 
 /*
  * Class 3545.
- * Its update: shot_l11_update.
+ * Its update: shot_update_l11.
  */
 typedef struct ShotVars {
     /* 0x00 */ u8 pad_00[0x10];

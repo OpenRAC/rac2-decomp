@@ -7,6 +7,7 @@
 #include "game/text.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/gameplay.h"
 
 /* DrawPathPuzzleHud draws the node puzzle's overlay: the route walked so far, a marker from the
    current node towards each neighbour already in the visited list, two labels, a pulsing
@@ -67,7 +68,6 @@ extern Vec g_path_puzzle_label_ids, g_path_puzzle_label_offsets;
 extern float g_path_puzzle_label_scale_table[] MACRO_ADDR;
 extern char g_str_path_puzzle_label_format[];
 
-extern void path_puzzle_draw_link_strip(u8 *, u32, u32, void *, void *, float, int);
 extern int sprintf(char *, char *, ...);
 
 /* A size scaled for the display and rounded (hud_size, as in src/levels/08_tabora/

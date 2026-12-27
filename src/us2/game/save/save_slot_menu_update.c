@@ -33,13 +33,11 @@ extern char g_page_save[];
 extern void popup_set_row_us2(char *, int);
 extern int pending_request_get_us2(void);
 extern int pending_request_take_us2(void);
-extern void save_start_to_slot(int, int);
-extern void menu_set_confirm_pending(void);
 
 /* Handles the save-game slot menu: moves the cursor over the four slots, asks before overwriting a used slot, and updates the slot summary after a save finishes. */
 int save_slot_menu_update_us2(SaveMenu *menu)
 {
-    int old_cursor;
+    int oldCursor;
     int buttons;
 
     if (g_menu_system.current->focus != menu)
@@ -55,7 +53,7 @@ int save_slot_menu_update_us2(SaveMenu *menu)
         g_menu_system.card_op_text = 0x2C92;
     }
     menu->stage = 2;
-    old_cursor = menu->cursor;
+    oldCursor = menu->cursor;
     if (g_menu_system.card_op_pending != 0) {
         if (g_memcard_state.state >= CARD_FORMAT)
             return 0;
@@ -137,7 +135,7 @@ done:
                 menu->stage = 1;
         }
     }
-    if (menu->cursor != old_cursor)
+    if (menu->cursor != oldCursor)
         snd_play_from_global_bank(3, 0, 0);
     return 0;
 }

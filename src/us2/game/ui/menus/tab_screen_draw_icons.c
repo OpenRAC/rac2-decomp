@@ -33,10 +33,10 @@ void tab_screen_draw_icons_us2(UiTabScreen *menu)
         }
         {
             int *color = widget_get_colors(&menu->icon.base.position);
-            int unselected = menu->selected[menu->tab] ^ i;
-            int alt = 0x70FFFEED;
+            int not_selected = menu->selected[menu->tab] ^ i;
+            int selected_color = 0x70FFFEED;
 
-            *color = unselected ? 0x60F0F0B0 : alt;
+            *color = not_selected ? 0x60F0F0B0 : selected_color;
         }
         icon_draw(&menu->icon.base.position);
     }

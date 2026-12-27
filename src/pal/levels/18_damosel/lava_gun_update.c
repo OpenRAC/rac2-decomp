@@ -10,7 +10,7 @@
 #include "game/render.h"
 
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
-/* lava_l18_gun_update_pal, the PAL copy of lava_l18_gun_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename hero_l18_set_move_state becomes hero_l18_set_move_state_pal; rename lava_gun_update_blobs becomes lava_gun_update_blobs_pal; rename part_l00_update_effect_slots_2 becomes part_l00_update_effect_slots_2_pal; lit 10.0f becomes 12.0f. */
+/* lava_gun_update_l18_pal, the PAL copy of lava_gun_update_l18: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename hero_set_move_state_l18 becomes hero_set_move_state_l18_pal; rename lava_gun_update_blobs becomes lava_gun_update_blobs_pal; rename part_update_effect_slots_2_l00 becomes part_update_effect_slots_2_l00_pal; lit 10.0f becomes 12.0f. */
 #include "pvars/damosel_lava_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -21,6 +21,7 @@ extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 #include "structs/voice.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
+#include "game/weapons.h"
 
 extern WeaponRow g_weapon_table_l18[];
 typedef struct DamoselHitRecord {
@@ -41,13 +42,12 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_process_hit(float, void *, int, void *, int);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern int StartAttachedEffect_pal(void *, int, void *);
-extern s32 hero_l18_set_move_state_pal(int, int);
+extern s32 hero_set_move_state_l18_pal(int, int);
 extern void lava_gun_update_blobs_pal(void *);
-extern void part_l00_update_effect_slots_2_pal(void *);
-extern void lava_gun_draw_shot(char *);
+extern void part_update_effect_slots_2_l00_pal(void *);
 
 /* Updates the lava gun: spends ammo, damages what the flame touches, and draws the shot (PAL: 50 Hz timings). */
-void lava_l18_gun_update_pal(Moby *obj)
+void lava_gun_update_l18_pal(Moby *obj)
 {
     float velocity[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
@@ -145,7 +145,7 @@ void lava_l18_gun_update_pal(Moby *obj)
         math_spring_float_to_goal(&state->stream_speed, &state->stream_accel, 0.0f, PAL_SPEED(0.06f), PAL_SPEED(0.01f), PAL_SPEED(0.125f));
         state->fire_frames = 0;
     }
-    if (g_hero.state.current == HERO_STATE_LOOK) hero_l18_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK) hero_set_move_state_l18_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     moby_transform_joint_to_world(obj, 0, state);
     vec_clear_128(velocity);
     velocity[1] = -1.0f;
@@ -175,6 +175,6 @@ void lava_l18_gun_update_pal(Moby *obj)
         state->ring_count = 0; state->ring_tail = 0;
         state->ring_head = 0; state->ring_frames = 0;
     }
-    part_l00_update_effect_slots_2_pal(obj);
+    part_update_effect_slots_2_l00_pal(obj);
     if (g_current_game_mode_l18 != GAME_MODE_CUTSCENE && obj->in_view) gfx_add_draw_callback_third(lava_gun_draw_shot, obj);
 }

@@ -18,7 +18,7 @@
 #include "game/animation.h"
 #include "game/math.h"
 
-extern CheckpointState g_level_l09_checkpoint;
+extern CheckpointState g_level_checkpoint_l09;
 
 extern f32 g_dobbo_fast_move_speed __attribute__((sda));
 extern f32 g_dobbo_slow_move_speed __attribute__((sda));
@@ -226,7 +226,7 @@ void dobbo_update_pulsing_tint(Moby *moby) {
     ColorPair color = g_dobbo_tint_colors[0];
     u16 *id_ptr;
     Moby *entity;
-    u8 *entity_vars;
+    WanderingVars *entity_vars;
     f32 angle;
     f32 wave;
 
@@ -234,7 +234,7 @@ void dobbo_update_pulsing_tint(Moby *moby) {
     state->angle = angle;
     wave = FastSin(angle) * 0.5f + 0.5f;
     state->wave = wave;
-    ((Moby *)moby)->glow_color = FastTweenColor(color.a, color.b, wave);
+    moby->glow_color = FastTweenColor(color.a, color.b, wave);
     if (state->last_frame != g_level_frame_count_l09) {
         for (id_ptr = g_moby_group_lists_l09[moby->group];
              moby->group != 0xFF && moby->group <= g_moby_group_count_l09 && id_ptr != 0 &&
@@ -246,9 +246,9 @@ void dobbo_update_pulsing_tint(Moby *moby) {
             if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_DOBBO_WANDERING) {
                 if (entity->state != MOBY_FREE) {
                     if (entity->state != MOBY_DELETED) {
-                        entity_vars = entity->pvars;
-                        moby_transform_joint_point(entity, 0, entity_vars + 0x240);
-                        *(s32 *)(entity_vars + 0x350) = g_level_frame_count_l09;
+                        entity_vars = (WanderingVars *)entity->pvars;
+                        moby_transform_joint_point(entity, 0, &entity_vars->pad_23C[4]);
+                        entity_vars->last_frame = g_level_frame_count_l09;
                     }
                 }
             }
@@ -260,7 +260,7 @@ void dobbo_update_pulsing_tint(Moby *moby) {
 /* Callback of dobbo_update_pulsing_tint for every class-0xD90 entity of the object's group that is not
    hidden (byte 0x31) or in state 0xFE or 0xFD: scales the sub-object's vector by its float at
    +0x344, transforms it by the matrix at +0x240, blends the colour pair by the float at +0x34C
-   and hands the result to gfx_l00_draw_billboard_quad with the +0x344 float scaled by 0.2. */
+   and hands the result to gfx_draw_billboard_quad_l00 with the +0x344 float scaled by 0.2. */
 void dobbo_draw_pulsing_glows(Moby *moby) {
     f32 point[4];
     u16 *id_ptr;
@@ -289,7 +289,7 @@ void dobbo_draw_pulsing_glows(Moby *moby) {
                     transform_vector(point, point, entity_vars->joint0_turn.manip.offset.f);
                     color = FastTweenColor(g_dobbo_glow_colors[0], g_dobbo_glow_colors[1],
                                       entity_vars->axis_x[3]);
-                    gfx_l00_draw_billboard_quad(point, color, entity_vars->axis_x[1] * 0.2f, 0.08f);
+                    gfx_draw_billboard_quad_l00(point, color, entity_vars->axis_x[1] * 0.2f, 0.08f);
                 }
             }
         }
@@ -335,13 +335,12 @@ void dobbo_update_spin_direction(Moby *moby) {
 
 extern u8 g_moby_nibble_table[];
 extern Cuboid *g_cuboids_l09[] __attribute__((sda));
-extern void moby_set_flags_by_index(int a0, int a1, int a2, int a3);
 
 /* Updates the indicator on a linked object, lighting it up once the item it needs has been collected. */
 void dobbo_update_item_indicator(Moby *moby) {
     DobboSwitchControllerVars *vars = moby->pvars;
     Moby *linked;
-    char *linked_vars;
+    DobboSwitchControllerVars *linked_vars;
     int item_id;
     int flags;
     s32 linked_index = vars->linked_index_64;
@@ -353,18 +352,18 @@ void dobbo_update_item_indicator(Moby *moby) {
         return;
     if (linked->state == MOBY_DELETED)
         return;
-    linked_vars = linked->pvars;
-    if (*(s32 *)(linked_vars + 0x70) == -1)
+    linked_vars = (DobboSwitchControllerVars *)linked->pvars;
+    if (linked_vars->request_key_70 == -1)
         return;
     if (vars->linked_index_50 != -1
         && (item_id = *(u16 *)((vars->linked_index_50 << 8) + (int)g_moby_pool_start_l09 + 0xB2),
-            g_level_l09_checkpoint.mobys.gone[(s16)item_id] != 0
+            g_level_checkpoint_l09.mobys.gone[(s16)item_id] != 0
             || (flags = g_moby_nibble_table[((s16)item_id >> 1) + (g_current_map_index << 10)],
                 (item_id & 1) ? (flags >> 4) & 7 : flags & 7) != 0)) {
-        g_cuboids_l09[0][*(s32 *)(linked_vars + 0x70)].position[2] = 325.25f;
+        g_cuboids_l09[0][linked_vars->request_key_70].position[2] = 325.25f;
         moby_set_flags_by_index(vars->first_group, 1, 1, 1);
     } else {
-        g_cuboids_l09[0][*(s32 *)(linked_vars + 0x70)].position[2] = 325.0f;
+        g_cuboids_l09[0][linked_vars->request_key_70].position[2] = 325.0f;
         moby_set_flags_by_index(vars->first_group, 0, 0, 0);
     }
 }
@@ -403,7 +402,7 @@ s32 dobbo_release_linked_if_ready(Moby *moby) {
     linked_index = vars->linked_index_50;
     if (linked_index != -1) {
         item_id = *(u16 *)((linked_index << 8) + (s32)g_moby_pool_start_l09 + 0xB2);
-        if (g_level_l09_checkpoint.mobys.gone[(s16)item_id] == 0) {
+        if (g_level_checkpoint_l09.mobys.gone[(s16)item_id] == 0) {
             s32 flags = g_moby_nibble_table[((s16)item_id >> 1) + (g_current_map_index << 10)];
             if (item_id & 1)
                 flags = (flags >> 4) & 7;

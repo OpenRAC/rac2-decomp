@@ -3,57 +3,48 @@
 #include "structs/ui_pal.h"
 #include "globals/menu_item_table_first.h"
 
-extern void Fd1c2476b_FUN_00336320(char *p);
-extern void Fd1c2476b_FUN_00336A78(char *p);
-extern void Fd1c2476b_FUN_003462A8(char *p);
-extern void Fd1c2476b_FUN_003463C8(char *p);
-extern void Fd1c2476b_FUN_003464D0(char *p);
 
 /* Draws the large menu screen parts when the menu is active. (PAL) */
 void gadget_screen_draw_pal(UiGadgetScreen *menu)
 {
     if (menu->enabled == 0)
         return;
-    Fd1c2476b_FUN_00336320(&menu->back);
-    Fd1c2476b_FUN_00336320(&menu->inner);
-    Fd1c2476b_FUN_00336320(&menu->frame);
-    Fd1c2476b_FUN_00336320(&menu->border);
-    Fd1c2476b_FUN_00336A78(&menu->title);
-    Fd1c2476b_FUN_003462A8(menu);
-    Fd1c2476b_FUN_003463C8(menu);
-    Fd1c2476b_FUN_003464D0(menu);
-    Fd1c2476b_FUN_00336320(&menu->cursor);
-    Fd1c2476b_FUN_00336A78(menu->group_titles);
-    Fd1c2476b_FUN_00336A78(&menu->hint);
-    Fd1c2476b_FUN_00336A78(&menu->group_titles[1]);
-    Fd1c2476b_FUN_00336A78(&menu->group_titles[2]);
-    Fd1c2476b_FUN_00336A78(&menu->group_titles[3]);
+    sprite_draw(&menu->back);
+    sprite_draw(&menu->inner);
+    sprite_draw(&menu->frame);
+    sprite_draw(&menu->border);
+    label_draw(&menu->title);
+    gadget_screen_draw_page(menu);
+    item_grid_build_descriptor_fourth_mode(menu);
+    item_grid_build_descriptor_second_mode(menu);
+    sprite_draw(&menu->cursor);
+    label_draw(menu->group_titles);
+    label_draw(&menu->hint);
+    label_draw(&menu->group_titles[1]);
+    label_draw(&menu->group_titles[2]);
+    label_draw(&menu->group_titles[3]);
 }
 
-extern void *F5a9e4f98_FUN_003361A8(char *p);
-extern void *F5a9e4f98_FUN_003363D0(char *p);
-extern char *F5a9e4f98_FUN_00336968(char *p);
-extern void *F5a9e4f98_FUN_003366D0(char *p);
 
 /* Initializes the large menu screen parts and returns the menu. (PAL) */
 void *weapon_screen_construct_pal(UiWeaponScreen *menu)
 {
-    F5a9e4f98_FUN_003361A8(&menu->back);
-    F5a9e4f98_FUN_003361A8(&menu->inner);
-    F5a9e4f98_FUN_003361A8(&menu->frame);
-    F5a9e4f98_FUN_003361A8(&menu->cursor);
-    F5a9e4f98_FUN_003361A8(&menu->border);
-    F5a9e4f98_FUN_003361A8(&menu->panel);
-    F5a9e4f98_FUN_003363D0(&menu->experience);
-    F5a9e4f98_FUN_00336968(&menu->name_label);
-    F5a9e4f98_FUN_00336968(&menu->ammo_label);
-    F5a9e4f98_FUN_00336968(&menu->hint_label);
-    F5a9e4f98_FUN_00336968(&menu->first_mark);
-    F5a9e4f98_FUN_00336968(&menu->second_mark);
-    F5a9e4f98_FUN_003366D0(&menu->icon);
-    F5a9e4f98_FUN_003361A8(menu->extra_sprites);
-    F5a9e4f98_FUN_003361A8(&menu->extra_sprites[1]);
-    F5a9e4f98_FUN_003361A8(&menu->extra_sprites[2]);
+    sprite_construct(&menu->back);
+    sprite_construct(&menu->inner);
+    sprite_construct(&menu->frame);
+    sprite_construct(&menu->cursor);
+    sprite_construct(&menu->border);
+    sprite_construct(&menu->panel);
+    bar_construct(&menu->experience);
+    label_construct(&menu->name_label);
+    label_construct(&menu->ammo_label);
+    label_construct(&menu->hint_label);
+    label_construct(&menu->first_mark);
+    label_construct(&menu->second_mark);
+    icon_construct(&menu->icon);
+    sprite_construct(menu->extra_sprites);
+    sprite_construct(&menu->extra_sprites[1]);
+    sprite_construct(&menu->extra_sprites[2]);
 
     return menu;
 }
@@ -74,27 +65,27 @@ void weapon_screen_update_marks_pal(UiWeaponScreen *menu)
     Vec2i label_offset;
     UiLabel *first_label;
     UiLabel *second_label;
-    float x, y, second_x, second_y;
-    u8 *flags;
-    int bits;
-    int index = g_menu_item_table_first[menu->column + menu->row * 4].item;
+    float x, y, x2, y2;
+    u8 *item_flags;
+    int flag_4;
+    int item_id = g_menu_item_table_first[menu->column + menu->row * 4].item;
 
-    if (g_item_owned_flags[index] == 0)
+    if (g_item_owned_flags[item_id] == 0)
         return;
     first_label = &menu->first_mark;
     label_offset = g_menu_grid_movie_label_offset;
-    flags = &g_weapon_mods_owned[index];
+    item_flags = &g_weapon_mods_owned[item_id];
     second_label = &menu->second_mark;
-    bits = flags[0] & 4;
-    widget_set_visible(first_label, (flags[0] & 1) | (bits != 0));
+    flag_4 = item_flags[0] & 4;
+    widget_set_visible(first_label, (item_flags[0] & 1) | (flag_4 != 0));
     {
-        int bits_b = flags[0] & 0x10;
-        widget_set_visible(second_label, bits_b != 0);
+        int flag_16 = item_flags[0] & 0x10;
+        widget_set_visible(second_label, flag_16 != 0);
     }
     x = menu->position[0] + widget_get_position(first_label)[0] + (float)label_offset.x;
     y = menu->position[1] + widget_get_position(first_label)[1] + (float)label_offset.y;
     widget_set_position(first_label, x, y, 0.0f, 0.0f);
-    second_x = menu->position[0] + widget_get_position(second_label)[0] + (float)label_offset.x;
-    second_y = menu->position[1] + widget_get_position(second_label)[1] + (float)label_offset.y;
-    widget_set_position(second_label, second_x, second_y, 0.0f, 0.0f);
+    x2 = menu->position[0] + widget_get_position(second_label)[0] + (float)label_offset.x;
+    y2 = menu->position[1] + widget_get_position(second_label)[1] + (float)label_offset.y;
+    widget_set_position(second_label, x2, y2, 0.0f, 0.0f);
 }

@@ -2,13 +2,13 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "structs/vendor.h"
+#include "game/gameplay.h"
 /* shop_draw_price_and_description: draw the selected item's price and description lines. */
 
 extern VendorState g_vendor_menu_state_l00;
 extern float g_pal_aspect_scale_l00 __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
-extern unsigned int level_get_native_table_entry(int);
 
 /* Draws the selected item's price and its description text, with the price in red when it costs too much. */
 void shop_draw_price_and_description(void) {

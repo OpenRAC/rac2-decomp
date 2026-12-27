@@ -9,85 +9,85 @@
    speed -0.012. */
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-extern int coll_check_ground_below_point(void *,void *,int,float,float);
 extern int math_blend_scaled_count(float,void *,void *,int,float,int);
 extern CollisionHit g_collision_hit_l04;
 /* Accelerates obj toward target, probes the ground ahead and returns the collision flags. */
-int moby_move_toward_target_pal(Moby *moby,u8 *config,float *target,void *out,float scale)
+int moby_move_toward_target_pal(Moby *obj,TargetMove *cfg,float *target,void *out,float scale)
 {
     Vec4 old;
     float move[4] __attribute__((aligned(16)));
     float test[4] __attribute__((aligned(16)));
     float probe[4] __attribute__((aligned(16)));
-    float accel=*(float *)(config + 0x1C)*scale;
-    float max_step=*(float *)(config + 0x24)*scale;
+    float accel=cfg->accel*scale;
+    float max=cfg->max_speed*scale;
     float distance,step,height,first,second,speed;
     int flags=0,result;
-    FastVecSub(move,target,moby->position);
+    FastVecSub(move,target,obj->position);
     distance=vec_length_xy(move);
-    old.q=(VecQuad)((Vec4 *)moby->position)->q;
+    old.q=(VecQuad)((Vec4 *)obj->position)->q;
     step=accel*distance;
     if (accel<step) step=accel;
-    *(float *)(config + 0x10)+=step;
-    if (distance<*(float *)(config + 0x10)*10.0f) *(float *)(config + 0x10)-=*(float *)(config + 0x20)**(float *)(config + 0x10);
-    if (max_step<*(float *)(config + 0x10)) *(float *)(config + 0x10)=max_step;
-    else if (*(float *)(config + 0x10)<-max_step) *(float *)(config + 0x10)=-max_step;
-    if (*(int *)(config + 0x38)&4) {
-        move[0]=FastCos(*(float *)(config + 0x4C))**(float *)(config + 0x10);
-        move[1]=FastSin(*(float *)(config + 0x4C))**(float *)(config + 0x10);
+    cfg->speed+=step;
+    if (distance<cfg->speed*10.0f) cfg->speed-=cfg->slow_down*cfg->speed;
+    if (max<cfg->speed) cfg->speed=max;
+    else if (cfg->speed<-max) cfg->speed=-max;
+    if (cfg->flags&4) {
+        move[0]=FastCos(cfg->direction)*cfg->speed;
+        move[1]=FastSin(cfg->direction)*cfg->speed;
     } else {
-        move[0]=FastCos(moby->rot[2])**(float *)(config + 0x10);
-        move[1]=FastSin(moby->rot[2])**(float *)(config + 0x10);
+        move[0]=FastCos(obj->rot[2])*cfg->speed;
+        move[1]=FastSin(obj->rot[2])*cfg->speed;
     }
-    if (*(int *)(config + 0x38)&1) move[2]=0;
-    else { move[2]=*(float *)(config + 0x18); *(float *)(config + 0x18)-=PAL_ACCEL(0.0025f); }
-    height=moby->position[2]+0.04f;
-    FastVecAdd(test,moby->position,move);
-    test[2]=moby->position[2]-*(float *)(config + 0x30);
-    if (coll_check_ground_below_point(test,moby,*(int *)(config + 0x38)&0x20,*(float *)(config + 0x8),*(float *)(config + 0xC))) {
+    if (cfg->flags&1) move[2]=0;
+    else { move[2]=cfg->fall_speed; cfg->fall_speed-=PAL_ACCEL(0.0025f); }
+    height=obj->position[2]+0.04f;
+    FastVecAdd(test,obj->position,move);
+    test[2]=obj->position[2]-cfg->height;
+    if (coll_check_ground_below_point(test,obj,cfg->flags&0x20,cfg->max_step_up,cfg->max_step_down)) {
         step=fast_arc_tan(g_collision_hit_l04.normal.f[2],vec_length_xy(g_collision_hit_l04.normal.f));
         first=g_collision_hit_l04.point.f[2];
         if (step>0.5f) {
             if (vec_length_xy(move)>0.1f) {
                 vec_scale_to_length(probe,move,0.57f);
-                FastVecAdd(probe,probe,moby->position);
-                probe[2]=moby->position[2]-*(float *)(config + 0x30);
-                if (coll_check_ground_below_point(probe,moby,*(int *)(config + 0x38)&0x20,*(float *)(config + 0x8),*(float *)(config + 0xC))) {
+                FastVecAdd(probe,probe,obj->position);
+                probe[2]=obj->position[2]-cfg->height;
+                if (coll_check_ground_below_point(probe,obj,cfg->flags&0x20,cfg->max_step_up,cfg->max_step_down)) {
                     second=g_collision_hit_l04.point.f[2];
                     if (fast_arc_tan(g_collision_hit_l04.normal.f[2],vec_length_xy(g_collision_hit_l04.normal.f))>=0.5f) {
                         flags=0x22;
-                        if ((*(int *)(config + 0x38)&8) && second<height && first<height) flags=8;
+                        if ((cfg->flags&8) && second<height && first<height) flags=8;
                     }
                 } else {
                     flags=0x22;
-                    if ((*(int *)(config + 0x38)&8) && first<height) flags=8;
+                    if ((cfg->flags&8) && first<height) flags=8;
                 }
             }
         }
     } else {
         flags=0x22;
-        if (*(int *)(config + 0x38)&8) flags=8;
+        if (cfg->flags&8) flags=8;
     }
     if (!(flags&2)) {
         speed=vec_length_xy(move);
         FastVecScale(test,move,1.0f/speed);
-        result=math_blend_scaled_count(*(float *)(config + 0x4),moby,move,*(int *)(config + 0x0),*(float *)(config + 0x30),*(int *)(config + 0x38));
-        if (result&2) *(float *)(config + 0x18)=-0.012f;
+        result=math_blend_scaled_count(cfg->radius,obj,move,cfg->steps,cfg->height,cfg->flags);
+        if (result&2) cfg->fall_speed=-0.012f;
         if (result&1) {
             flags|=1;
             if (move[0]*test[0]+move[1]*test[1]<speed*0.2f) flags|=2;
             {
-                float ground=coll_probe_ground_height_below(moby->position,0,0.5f);
+                float ground=coll_probe_ground_height_below(obj->position,0,0.5f);
                 float old_height=old.f[2];
-                if (*(float *)(config + 0x8)<old_height-ground || *(float *)(config + 0xC)<ground-old_height) {
+                if (cfg->max_step_up<old_height-ground || cfg->max_step_down<ground-old_height) {
                     flags|=0x22;
-                    ((Vec4 *)moby->position)->q=(VecQuad)old.q;
+                    ((Vec4 *)obj->position)->q=(VecQuad)old.q;
                 }
             }
         }
         qcopy(out,move);
-    } else if ((*(int *)(config + 0x38)^1)&1) *(float *)(config + 0x18)=-0.012f;
-    if (distance<*(float *)(config + 0x2C)) flags|=4;
+    } else if ((cfg->flags^1)&1) cfg->fall_speed=-0.012f;
+    if (distance<cfg->arrive_distance) flags|=4;
     return flags;
 }

@@ -1,3 +1,4 @@
+#include "names.h"
 /* gfx_draw_beam_quad_packets: needs -g (nop pairs before div.s) and -fmove-all-movables (loop.c must hoist the edge constant 2, or combine folds the movz into a shift). */
 #include "common.h"
 #include "structs/vector.h"
@@ -8,12 +9,12 @@
 #include "game/gameplay.h"
 #include "structs/world_quad.h"
 
-extern int g_beam_l03_quad_texture_a SDATA(D_L03_001B1108);
-extern int g_beam_l03_quad_texture_b __attribute__((sda));
+extern int g_beam_quad_texture_a_l03 SDATA(D_L03_001B1108);
+extern int g_beam_quad_texture_b_l03 __attribute__((sda));
 extern int g_beam_quad_mode_a SDATA(D_L03_001B1138);
 extern int g_beam_quad_mode_b __attribute__((sda));
 extern int g_beam_quad_color_a __attribute__((sda)), g_beam_quad_color_b __attribute__((sda));
-extern float g_beam_l03_quad_uvs[][2] SDATA(D_L03_001B1118);
+extern float g_beam_quad_uvs_l03[][2] SDATA(D_L03_001B1118);
 extern VecQuad g_beam_quad_shape_a[] SDATA(D_L03_001B1150);
 extern VecQuad g_beam_quad_shape_b[] SDATA(D_L03_001B1190);
 extern float g_beam_quad_alpha_divisor SDATA(D_L03_001B11D0);
@@ -28,10 +29,10 @@ void gfx_draw_beam_quad_packets(char *object)
     int i, j;
     float alpha;
     moby_transform_joint_point(object, 7, matrix);
-    FillQuadPacket(packets, g_beam_l03_quad_texture_a, g_beam_quad_mode_a, g_beam_l03_quad_uvs, g_beam_quad_shape_a, 1);
-    FillQuadPacket(&packets[1], g_beam_l03_quad_texture_a, g_beam_quad_mode_a, g_beam_l03_quad_uvs, g_beam_quad_shape_a, 1);
-    FillQuadPacket(&packets[2], g_beam_l03_quad_texture_b, g_beam_quad_mode_b, g_beam_l03_quad_uvs, g_beam_quad_shape_b, 1);
-    FillQuadPacket(&packets[3], g_beam_l03_quad_texture_b, g_beam_quad_mode_b, g_beam_l03_quad_uvs, g_beam_quad_shape_b, 1);
+    FillQuadPacket(packets, g_beam_quad_texture_a_l03, g_beam_quad_mode_a, g_beam_quad_uvs_l03, g_beam_quad_shape_a, 1);
+    FillQuadPacket(&packets[1], g_beam_quad_texture_a_l03, g_beam_quad_mode_a, g_beam_quad_uvs_l03, g_beam_quad_shape_a, 1);
+    FillQuadPacket(&packets[2], g_beam_quad_texture_b_l03, g_beam_quad_mode_b, g_beam_quad_uvs_l03, g_beam_quad_shape_b, 1);
+    FillQuadPacket(&packets[3], g_beam_quad_texture_b_l03, g_beam_quad_mode_b, g_beam_quad_uvs_l03, g_beam_quad_shape_b, 1);
     {
         int k;
         for (k = 0; k < 4; ++k) {

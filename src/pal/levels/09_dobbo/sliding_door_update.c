@@ -8,7 +8,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-/* sliding_l09_door_update_pal: the PAL copy of sliding_l09_door_update (src/levels/09_dobbo/sliding_door_update.c),
+/* sliding_door_update_l09_pal: the PAL copy of sliding_door_update_l09 (src/levels/09_dobbo/sliding_door_update.c),
    a Dobbo door, with its rates and timings for 50 Hz: the 1/3600 rate is 0.0004, the 240-frame
    wait is 200, and case 3's timeout is ((open + hold) * 300 + 2) / 6 frames, v1.01's 60 Hz
    count converted as (n * 5 + 2) / 6.
@@ -25,7 +25,7 @@ extern float g_door_slide_speed __attribute__((sda));
 extern float g_door_slide_accel __attribute__((sda));
 typedef struct { float value[2]; float rate[2]; } DobboDoorMotion;
 /* Per-frame update of the sliding double door (moby class 3680): it opens, stays open for a while and closes again (PAL: 50 Hz timings). */
-void sliding_l09_door_update_pal(Moby *obj) {
+void sliding_door_update_l09_pal(Moby *obj) {
     SlidingDoorVars *data = obj->pvars;
     int next, next4, sound, ticks;
     float speed, accel, speed4, accel4;

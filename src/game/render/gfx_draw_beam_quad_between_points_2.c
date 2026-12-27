@@ -12,15 +12,15 @@ typedef struct {
     float c[4];
     VecQuad dead;
     VecQuad axis;
-} Frame;
+} GfxBeamQuadFrame;
 
-extern void ref_00325430_00(void *);
+extern void sprite_reset_large_record_any(void *);
 extern char g_beam_quad_2_view_position[];
 
 /* Fills an effect packet (texture 14, uv square, corners from the state block's two reference points) and draws it. */
 void gfx_draw_beam_quad_between_points_2(Moby *obj)
 {
-    Frame quad;
+    GfxBeamQuadFrame quad;
     char *vars = obj->pvars;
     char *p0;
     char *p1;
@@ -38,7 +38,7 @@ void gfx_draw_beam_quad_between_points_2(Moby *obj)
     ((float *)&quad.axis)[3] = 1.0f;
     quad.packet.colors[2] = 0x1F7F7F7F;
     ((float *)&quad.axis)[2] = 0.05f;
-    ref_00325430_00(&quad.packet);
+    sprite_reset_large_record_any(&quad.packet);
     quad.packet.uv[0][0] = 0;
     quad.packet.uv[0][1] = 0;
     quad.packet.uv[1][0] = 0;

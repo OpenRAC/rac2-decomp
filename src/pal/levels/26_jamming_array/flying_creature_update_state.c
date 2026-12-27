@@ -18,7 +18,6 @@ extern int g_flying_creature_value_a __attribute__((sda));
 extern int g_flying_creature_value_b;
 extern CameraSystem g_camera_l26;
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_l26_set_group_alert_flag(void *);
 extern int weapon_select_aim_target(void *, int, void *, int, float, float);
 
 int flying_creature_update_state_pal(Moby *object) {
@@ -59,7 +58,7 @@ int flying_creature_update_state_pal(Moby *object) {
         moby_update_ground_check(object);
         object->shadow_range = 0x16;
     }
-    if (moby_apply_damage_to_object(object, &private->reaction, 0)) moby_l26_set_group_alert_flag(object);
+    if (moby_apply_damage_to_object(object, &private->reaction, 0)) moby_set_group_alert_flag_l26(object);
     private->attack_state = weapon_select_aim_target(object, private->unk_210, 0, 0, 16.0f, 0.0f);
     matrix_from_basis_rows(private->plane_out, object->rot_rows);
     gravity_get_up_direction(object->position, &private->pad_240[32], 0);

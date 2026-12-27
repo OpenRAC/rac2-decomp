@@ -15,7 +15,7 @@ extern float g_aim_target_max_distance MACRO_ADDR;
 void sheepinator_trail_update_pal(Moby *actor) {
     SheepinatorTrailVars *state = actor->pvars;
     Moby *owner;
-    char *owner_state;
+    char *ownerState;
     state->distance += (g_aim_target_max_distance + g_aim_target_max_distance) * PAL_SPEED(PER_SEC(1));
     if (fast_dec_word_timer((int *)(&state->timer)) || g_aim_target_max_distance * 1.1f <= state->distance) {
         DeleteMoby(actor);
@@ -26,11 +26,11 @@ void sheepinator_trail_update_pal(Moby *actor) {
         DeleteMoby(actor);
         return;
     }
-    owner_state = owner->pvars;
+    ownerState = owner->pvars;
     vec_clear_128((VecQuad *)actor->position);
     actor->position[1] = -state->distance;
     matrix_mul_vec3(actor->position, actor->position, state->owner->rot_rows);
-    FastVecAdd(actor->position, actor->position, owner_state);
+    FastVecAdd(actor->position, actor->position, ownerState);
     vec_copy(actor->rot, state->owner->rot);
     if (state->distance > g_aim_target_max_distance)
         actor->alpha = FloatToInt((1.0f - (state->distance - g_aim_target_max_distance) * 10.0f) * 127.0f);

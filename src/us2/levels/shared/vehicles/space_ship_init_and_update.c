@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/space_ship_ammo.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -10,6 +11,8 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/moby.h"
+#include "game/animation.h"
+#include "game/render.h"
 typedef struct Sub_15D0 {
     char pad0[0x8];
     signed char f8;
@@ -158,17 +161,15 @@ extern int g_lane_slot_list[5] __attribute__((sda));
 extern int g_space_ship_max_health, g_flying_enemy_spawn_count, g_flying_enemy_spawn_blocked;
 extern int g_space_ship_lane_count, g_pickup_message_kind, g_pickup_message_timer;
 extern short g_space_ship_mode;
-extern char *g_space_ship_pickup_slots;
+extern SpaceShipAmmo *g_space_ship_ammo;
 extern float g_planet_radius;
-extern char g_ship_pickup_table[], g_camera_l22_position[];
+extern SpaceShipAmmo g_space_ship_ammo_table[];
+extern char g_camera_position_l22[];
 extern char g_ship_init_params_template[] MACRO_ADDR;
 extern char *g_ship_slot_array_start, *g_ship_slot_array_end;
-extern void anim_choose_next(void *);
 extern void lane_build_connection_masks(void *),pickup_spawn_initial(char *);
 extern void level_store_value_pair_us2(void *,void *);
-extern int level_call_helper_return_true(void);
-extern int DrawSpaceCombatHud(void);
-extern s32 hero_l22_set_move_state_us2(int,int);
+extern s32 hero_set_move_state_l22_us2(int,int);
 
 /* Sets the record up on the first update (health scaled by difficulty, the object table
    scan, then the tuning block) and keeps the three child objects in step. The tuning
@@ -200,7 +201,7 @@ health_done:
         g_space_ship_timer = 1;
         srand(T1_COUNT);
         vars->f4EC=1;
-        g_flying_enemy_spawn_count=0; g_space_ship_pickup_slots=g_ship_pickup_table;
+        g_flying_enemy_spawn_count=0; g_space_ship_ammo=g_space_ship_ammo_table;
         g_flying_enemy_spawn_blocked=0;
         vars->f460=0; vars->f41E=0;
         g_space_ship_active_flag=1; g_space_ship_mode=0;
@@ -276,7 +277,7 @@ health_done:
         vars->f440->f31=1;
         part=vars->f440; part->f2C=part->f24->f24*g_space_ship_part_scale_b;
         part=vars->f440;
-        if(part->f31 && fast_vec_dist((char *)part+0x10,g_camera_l22_position)<24.0f) {
+        if(part->f31 && fast_vec_dist((char *)part+0x10,g_camera_position_l22)<24.0f) {
             moby_update_ground_check(vars->f440); vars->f440->f6F=22;
         }
     }
@@ -308,13 +309,13 @@ health_done:
         } else if(g_space_ship_timer<30) {
             g_hero.state.current=HERO_STATE_IDLE; cancel_hero_item_animation();
             release_moby_animation_slot(g_hero.moby,(int *)&g_hero.vehicle_hp);
-            g_hero.giant_clank_high_jump=0; hero_l22_set_move_state_us2(HERO_STATE_IDLE,1);
+            g_hero.giant_clank_high_jump=0; hero_set_move_state_l22_us2(HERO_STATE_IDLE,1);
         }
     } else if(g_hero.vehicle_hud_time<=0 && moby->f95!=1) {
         vars->f350=0; vars->f3E4=vars->f3E8=0.0f;
         moby_set_state(moby,2,1); vars->f384=30;
     }
-    if(moby->f31 && fast_vec_dist((char *)moby+0x10,g_camera_l22_position)<24.0f) {
+    if(moby->f31 && fast_vec_dist((char *)moby+0x10,g_camera_position_l22)<24.0f) {
         moby_update_ground_check(moby); moby->f6F=22;
     }
 }

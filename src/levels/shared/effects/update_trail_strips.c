@@ -113,7 +113,7 @@ void UpdateTrailStrips(Moby *object)
     packet.tex1 = GS_TEX1_SMOOTH;
     packet.clamp = 5;
     packet.alpha = ((u64)primitive << 2) | 0x8000000040ULL;
-    qcopy(&state->position, (u8 *)g_hero.moby + 0x10);
+    qcopy(&state->position, g_hero.moby->position);
     for (segment = 0; segment < shape->count; segment++) {
         for (vertex = 0; vertex < 4; vertex++) {
             int index = shape->indices[segment][vertex * 2];

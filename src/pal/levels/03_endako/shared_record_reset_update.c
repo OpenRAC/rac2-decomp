@@ -13,13 +13,13 @@ extern u32 g_shared_record_pending;
    object while the state word still reads zero, and clears the word otherwise */
 void shared_record_reset_update_pal(char *moby)
 {
-    Moby *obj = moby;
+    Moby *self = moby;
 
-    switch (obj->state) {
+    switch (self->state) {
     case 0:
         g_camera_override_slot = cam_alloc_override_slot(4);
-        moby_set_state(obj, 1, -1);
-        obj->update_dist = 0xFF;
+        moby_set_state(self, 1, -1);
+        self->update_dist = 0xFF;
         break;
     case 1: {
         u32 pending = g_shared_record_pending;

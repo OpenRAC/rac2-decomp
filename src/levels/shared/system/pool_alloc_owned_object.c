@@ -23,7 +23,7 @@ typedef struct {
    the given direction, and returns it (or 0 if none is free). */
 u8 *pool_alloc_owned_object(Moby *owner, VecQuad *position, float *direction)
 {
-    u8 *child;
+    Moby *child;
     PoolSlotsPrefix *vars;
     TargetInfo *part;
     u8 *result;
@@ -42,51 +42,51 @@ u8 *pool_alloc_owned_object(Moby *owner, VecQuad *position, float *direction)
             *(VecQuad *)(new_object + 0x10) = *position;
             *(int *)(new_object + 0x1c) = 0;
         }
-        child[0x20] = 0;
-        child[0xbc] = 0;
-        *(unsigned short *)(child + 0x34) = ((Moby *)child)->pclass->flags;
-        *(float *)(child + 0x2c) = ((Moby *)child)->pclass->scale;
-        child[0x30] = 255;
-        *(unsigned short *)(child + 0x32) = 255;
-        child[0x31] = 1;
-        if (*(int *)(*(u8 **)(child + 0x24) + 0x40) != 0)
-            *(unsigned short *)(child + 0x34) |= 0x10;
-        if (*(u8 *)(*(u8 **)(child + 0x24) + 0xf) != 0)
-            *(unsigned short *)(child + 0x34) |= 0x400;
-        *(unsigned short *)(child + 0x36) = 0x7f80;
-        child[0x61] = 255;
-        child[0x62] = 255;
-        child[0xa8] = 255;
-        child[0x42] = 0;
-        child[0x43] = 0;
-        child[0x40] = 0;
-        child[0x41] = 1;
-        *(int *)(child + 0x44) = 0;
-        *(float *)(child + 0x48) = 1.0f;
-        child[0xa9] = 0;
-        *(short *)(child + 0x96) = 0;
-        child[0x7f] = 0;
-        *(int *)(child + 0xf0) = 0;
-        *(int *)(child + 0xf4) = 0;
-        *(float *)(child + 0xf8) = fast_arc_tan(direction[0], direction[1]);
+        child->state = 0;
+        child->command = 0;
+        child->flags = child->pclass->flags;
+        child->scale = child->pclass->scale;
+        child->update_dist = 255;
+        child->draw_dist = 255;
+        child->in_view = 1;
+        if (*(int *)(*(u8 * *)&child->pclass + 0x40) != 0)
+            child->flags |= 0x10;
+        if (*(u8 *)(*(u8 * *)&child->pclass + 0xf) != 0)
+            child->flags |= 0x400;
+        child->occlusion = 0x7f80;
+        child->bounds_frame = 255;
+        child->lod_dist = 255;
+        child->hit_slot = 255;
+        child->seq = 0;
+        child->next_seq = 0;
+        child->frame = 0;
+        child->next_frame = 1;
+        child->anim_time = 0.0f;
+        child->anim_speed = 1.0f;
+        child->unk_A9 = 0;
+        child->state_time = 0;
+        child->unk_7F = 0;
+        child->rot[0] = 0.0f;
+        child->rot[1] = 0.0f;
+        child->rot[2] = fast_arc_tan(direction[0], direction[1]);
         head_part = (u8 *)moby_get_hit_reaction(child);
         if (head_part != 0)
             vec_copy(head_part + 0x80, direction);
         else
-            STUB_printf(g_str_pool_alloc_child_debug, *(short *)(child + 0xaa), *(short *)(child + 0xb2), g_level_frame_count_l08);
+            STUB_printf(g_str_pool_alloc_child_debug, child->oclass, child->uid, g_level_frame_count_l08);
         if (vars->smallScale)
-            *(float *)(child + 0x2c) = ((Moby *)child)->pclass->scale * 0.1f;
-        if (owner->bolts < *(short *)(child + 0xb4))
-            *(short *)(child + 0xb4) = owner->bolts;
-        owner->bolts -= *(short *)(child + 0xb4);
+            child->scale = child->pclass->scale * 0.1f;
+        if (owner->bolts < child->bolts)
+            child->bolts = owner->bolts;
+        owner->bolts -= child->bolts;
         if (owner->bolts < 0)
             owner->bolts = 0;
-        *(u8 **)(child + 0xb8) = owner;
-        child[0x6e] = 0;
-        child[0x6c] = 255;
-        child[0x6d] = 255;
+        child->parent = owner;
+        child->anim_trigger_count = 0;
+        child->loop_sound = 255;
+        child->sound_slot = 255;
         update_moby_animation_state(child);
-        *(int *)(child + 0x98) = ((Moby *)child)->pclass->collision;
+        child->collision = child->pclass->collision;
         moby_copy_hero_light(child);
         refresh_moby_spatial_bounds(child);
         result = child;

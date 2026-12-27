@@ -4,83 +4,79 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-extern int Fc10c1216_FUN_00282978(char *);
-extern void Fc10c1216_FUN_002B9180(char *);
-extern int Fc10c1216_FUN_00283CF0(float);
-extern void Fc10c1216_FUN_00282CC0(char *, char *, char *);
 
 /* Updates a pulsing glow: its alpha swells and fades, it grows and spins, and it moves by its velocity (PAL: 50 Hz timings). */
-void part_update_glow_pulse_pal(char *p)
+void part_update_glow_pulse_pal(char *particle)
 {
-    float *q = (float *)(p + 32);
+    float *motion = (float *)(particle + 32);
 
-    if (0.0f < q[3])
-        q[1] = q[1] + q[3] * PAL_SPEED(0.007f);
-    else if (0.03f < q[1])
-        q[1] = q[1] + q[3] * PAL_SPEED(0.007f);
+    if (0.0f < motion[3])
+        motion[1] = motion[1] + motion[3] * PAL_SPEED(0.007f);
+    else if (0.03f < motion[1])
+        motion[1] = motion[1] + motion[3] * PAL_SPEED(0.007f);
     else {
-        q[1] = q[1] + q[3] * PAL_SPEED(0.0014000001f);
-        *(float *)(p + 0xC) = *(float *)(p + 0xC) + 6552.0005f;
+        motion[1] = motion[1] + motion[3] * PAL_SPEED(0.0014000001f);
+        *(float *)(particle + 0xC) = *(float *)(particle + 0xC) + 6552.0005f;
     }
 
-    if (q[1] <= 0.0244f || Fc10c1216_FUN_00282978(p + 10) != 0) {
-        Fc10c1216_FUN_002B9180(p);
+    if (motion[1] <= 0.0244f || FastDecTimer(particle + 10) != 0) {
+        part_kill(particle);
         return;
     }
 
-    if (q[1] >= 0.12f) {
-        q[3] = -q[3];
-        q[1] = q[1] + q[3] * PAL_SPEED(0.007f);
+    if (motion[1] >= 0.12f) {
+        motion[3] = -motion[3];
+        motion[1] = motion[1] + motion[3] * PAL_SPEED(0.007f);
     }
-    *(float *)(p + 0xC) = *(float *)(p + 0xC) + 6552.0005f;
-    *(int *)(p + 4) = (*(int *)(p + 4) & 0xffffff) | (Fc10c1216_FUN_00283CF0(q[1] * 255.0f) << 24);
-    q[2] = q[2] + 0.0024f;
-    if (q[2] > 1.0f)
-        q[2] = q[2] - 1.0f;
-    *(char *)(p + 8) = (char)(q[2] * 255.0f);
-    Fc10c1216_FUN_00282CC0(p + 16, p + 16, (char *)(q + 4));
+    *(float *)(particle + 0xC) = *(float *)(particle + 0xC) + 6552.0005f;
+    *(int *)(particle + 4) = (*(int *)(particle + 4) & 0xffffff) | (FloatToInt(motion[1] * 255.0f) << 24);
+    motion[2] = motion[2] + 0.0024f;
+    if (motion[2] > 1.0f)
+        motion[2] = motion[2] - 1.0f;
+    *(char *)(particle + 8) = (char)(motion[2] * 255.0f);
+    FastVecAdd(particle + 16, particle + 16, (char *)(motion + 4));
 }
 
 
 /* Updates a glow that follows its parent particle, fading its colour and pulsing its alpha, and dies with the parent. */
-void part_update_following_glow_pal(char *o)
+void part_update_following_glow_pal(char *particle)
 {
-    float *s;
-    Moby *parent;
-    float t;
+    float *motion;
+    Moby *owner;
+    float pulse;
 
-    if (o == 0)
+    if (particle == 0)
         return;
-    s = (float *)(o + 0x20);
-    parent = *(char **)s;
-    if (parent == 0 || (parent->state & 0xF0) == 0xF0) {
-        part_kill(o);
-        return;
-    }
-    qcopy(o + 0x10, parent->position);
-    t = s[1] + s[2];
-    s[1] = t;
-    if (t < 0.0f) {
-        part_kill(o);
+    motion = (float *)(particle + 0x20);
+    owner = *(char **)motion;
+    if (owner == 0 || (owner->state & 0xF0) == 0xF0) {
+        part_kill(particle);
         return;
     }
-    if (t > 0.6f) {
-        s[2] = -s[2];
-        s[1] = t + s[2];
+    qcopy(particle + 0x10, owner->position);
+    pulse = motion[1] + motion[2];
+    motion[1] = pulse;
+    if (pulse < 0.0f) {
+        part_kill(particle);
+        return;
     }
-    s[4] += -0.02088f;
-    if (s[4] < 0.0f)
-        s[4] = 0.0f;
-    s[5] += -PAL_SPEED(0.01446f);
-    if (s[5] < 0.0f)
-        s[5] = 0.0f;
-    s[6] += -PAL_SPEED(0.0015f);
-    if (s[6] < 0.0f)
-        s[6] = 0.0f;
-    *(int *)(o + 4) = gfx_pack_color_floats(s[4], s[5], s[6], s[1]);
-    s[3] += 0.00132f;
-    if (s[3] > 1.0f)
-        s[3] -= 1.0f;
-    *(char *)(o + 8) = FloatToInt(s[3] * 255.0f);
-    *(float *)(o + 0xC) = (*(float **)(o + 0x20))[0xB] * 3000000.0f + 50000.0f;
+    if (pulse > 0.6f) {
+        motion[2] = -motion[2];
+        motion[1] = pulse + motion[2];
+    }
+    motion[4] += -0.02088f;
+    if (motion[4] < 0.0f)
+        motion[4] = 0.0f;
+    motion[5] += -PAL_SPEED(0.01446f);
+    if (motion[5] < 0.0f)
+        motion[5] = 0.0f;
+    motion[6] += -PAL_SPEED(0.0015f);
+    if (motion[6] < 0.0f)
+        motion[6] = 0.0f;
+    *(int *)(particle + 4) = gfx_pack_color_floats(motion[4], motion[5], motion[6], motion[1]);
+    motion[3] += 0.00132f;
+    if (motion[3] > 1.0f)
+        motion[3] -= 1.0f;
+    *(char *)(particle + 8) = FloatToInt(motion[3] * 255.0f);
+    *(float *)(particle + 0xC) = (*(float **)(particle + 0x20))[0xB] * 3000000.0f + 50000.0f;
 }

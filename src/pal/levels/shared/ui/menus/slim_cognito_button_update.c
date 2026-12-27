@@ -23,17 +23,15 @@ extern int g_current_map_index[] MACRO_ADDR;
 extern int g_current_game_mode_l03[] MACRO_ADDR;
 extern RequestQueue g_request_queue_l03;
 extern CameraSystem g_camera_l03;
-extern void level_set_bit_in_flag_table(int,int);
 extern float math_approach_target_with_direction_mode(float *,float,float *,int,float,float,float);
 extern void moby_start_drop_pal(u8 *,int);
-extern int moby_is_at_stored_height(u8 *);
 
 /* Runs the Slim Cognito button that opens a door: it watches the player, plays the camera when pressed, and opens the linked door (PAL version). */
 void slim_cognito_button_update_pal(Moby *moby) {
- float offset[4], angle, delta, interpolated[4];
+ float vec[4], angle, delta, interpolated[4];
  SlimCognitoVars *vars=moby->pvars;
  Moby *other;
- u8 *camera_vars, *camera;
+ u8 *camera_block, *camera_record;
  int number;
  switch(moby->state) {
  case 0:
@@ -61,15 +59,15 @@ void slim_cognito_button_update_pal(Moby *moby) {
   break;
  case 2:
   if(flag_set_first_pending(moby)) {
-   vec_scale_to_length(offset,moby->rot_rows,3.0f);FastVecAdd(offset,offset,moby->position);
-   angle=FastAddRotations(moby->rot[2],PI);hero_start_target_state(offset,0,angle);
+   vec_scale_to_length(vec,moby->rot_rows,3.0f);FastVecAdd(vec,vec,moby->position);
+   angle=FastAddRotations(moby->rot[2],PI);hero_start_target_state(vec,0,angle);
   }
-  camera=g_camera_l03.current->state_buf;camera_vars=camera+0x1c0;
-  *(int *)(camera_vars+0x10)|=3;
-  angle=fast_arc_tan(*(float *)(camera+0x160),*(float *)(camera+0x164));
+  camera_record=g_camera_l03.current->state_buf;camera_block=camera_record+0x1c0;
+  *(int *)(camera_block+0x10)|=3;
+  angle=fast_arc_tan(*(float *)(camera_record+0x160),*(float *)(camera_record+0x164));
   interpolated[0]=fast_subtract_rotations(moby->rot[2],angle);
   math_approach_target_with_direction_mode(interpolated,0.0f,&vars->camera_turn,0,PAL_ACCEL(DEG_PER_SEC_SQ(200)),PAL_ACCEL(DEG_PER_SEC_SQ(200)),0.06981318f);
-  *(float *)(camera_vars+0x1c)=1.0f;*(float *)(camera_vars+0x14)=-vars->camera_turn;
+  *(float *)(camera_block+0x1c)=1.0f;*(float *)(camera_block+0x14)=-vars->camera_turn;
   delta=FastDiffRots(g_camera_l03.rot[2],moby->rot[2]);
   other=&g_moby_pool_start_l03[0][vars->linked_moby];
   if(delta>(PI / 2))moby_start_drop_pal(other,0);
@@ -91,7 +89,7 @@ void slim_cognito_button_update_pal(Moby *moby) {
  number=vars->link_index;
  if(number!=-1 && g_hero.state.current!=HERO_STATE_RIDE) {
   other=g_moby_record_base_gp[number].position;
-  FastVecSub(offset,other,moby->position);
-  if(FastVecLength(offset)<20.0f){if(offset[0]!=0.0f)offset[0]=20.0f/offset[0];if(offset[1]!=0.0f)offset[1]=20.0f/offset[1];offset[2]=0.0f;clamp_vector_length(offset,offset,0.20000002f);FastVecAdd(other,other,offset);}
+  FastVecSub(vec,other,moby->position);
+  if(FastVecLength(vec)<20.0f){if(vec[0]!=0.0f)vec[0]=20.0f/vec[0];if(vec[1]!=0.0f)vec[1]=20.0f/vec[1];vec[2]=0.0f;clamp_vector_length(vec,vec,0.20000002f);FastVecAdd(other,other,vec);}
  }
 }

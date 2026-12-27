@@ -1,6 +1,6 @@
 #include "names.h"
 #include "structs/cuboid.h"
-/* item_l05_trigger_update_us2, the USA v2.00 copy of item_l05_trigger_update: the same C, where rename snd_play_indexed becomes snd_play_indexed_us2. */
+/* item_trigger_update_l05_us2, the USA v2.00 copy of item_trigger_update_l05: the same C, where rename snd_play_indexed becomes snd_play_indexed_us2. */
 /* Family F7: one body per level (L02, L05, L06, L10, L11, L12, L13, L15, L18, L22, L23), the
    same opcodes in each. Built with -malign-loops=2 (config/cflags.txt): see the print below. */
 #include "common.h"
@@ -25,16 +25,16 @@ extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern int g_current_game_mode_l05;
-extern char g_str_l05_item_trigger_debug[];
+extern char g_str_item_trigger_debug_l05[];
 extern int g_level_frame_count_l05;
 extern Cuboid *g_cuboids_l05;
 extern RequestQueue g_request_queue_l05;
 extern short **g_trigger_link_tables[];
-extern char g_str_l05_trigger_debug[];
+extern char g_str_trigger_debug_l05[];
 
 
-/* Touch trigger zone: when the hero enters its box, queues the zone's messages, then gives an item, saves the checkpoint and the game (USA v1.01: item_l05_trigger_update). */
-void item_l05_trigger_update_us2(Moby *moby)
+/* Touch trigger zone: when the hero enters its box, queues the zone's messages, then gives an item, saves the checkpoint and the game (USA v1.01: item_trigger_update_l05). */
+void item_trigger_update_l05_us2(Moby *moby)
 {
     ItemTriggerVars *vars = moby->pvars;
     int notify, i, missing, fail;
@@ -70,16 +70,16 @@ void item_l05_trigger_update_us2(Moby *moby)
         missing = 1;
         if (g_trigger_link_tables[g_current_map_index] != 0 && g_trigger_link_tables[g_current_map_index][vars->request_list] != 0) {
             for (i = 0; g_trigger_link_tables[g_current_map_index][vars->request_list][i] != -1; i++) {
-                int e = g_trigger_link_tables[g_current_map_index][vars->request_list][i];
+                int entry = g_trigger_link_tables[g_current_map_index][vars->request_list][i];
 
                 missing = 0;
                 if (vars->tail.b.repeats == 0) {
-                    int bit = 1 << (e & 0x1F);
-                    if (g_scene_played_bits[(unsigned int)e >> 2] & bit)
+                    int bit = 1 << (entry & 0x1F);
+                    if (g_scene_played_bits[(unsigned int)entry >> 2] & bit)
                         continue;
                 }
-                if (req_push_queue(&g_request_queue_l05, e) == 0 && i == 0) {
-                    STUB_printf(g_str_l05_trigger_debug, moby->oclass, moby->uid, g_current_map_index, vars->request_list, e);
+                if (req_push_queue(&g_request_queue_l05, entry) == 0 && i == 0) {
+                    STUB_printf(g_str_trigger_debug_l05, moby->oclass, moby->uid, g_current_map_index, vars->request_list, entry);
                     return;
                 }
                 fail = 0;
@@ -91,7 +91,7 @@ void item_l05_trigger_update_us2(Moby *moby)
            on an 8-byte boundary. */
         do {
             if (missing != 0)
-                STUB_printf(g_str_l05_item_trigger_debug, g_current_map_index, vars->request_list);
+                STUB_printf(g_str_item_trigger_debug_l05, g_current_map_index, vars->request_list);
         } while (0);
         if (fail != 0) {
             vars->tail.b.has_request = 0;
@@ -107,8 +107,8 @@ void item_l05_trigger_update_us2(Moby *moby)
     case 3:
         if (game_is_either_mode_two() == 0) {
             if (vars->link != -1) {
-                Cuboid *o = &g_cuboids_l05[vars->link];
-                hero_reset_position_and_direction(o->position, o->rotation, 0, 1);
+                Cuboid *linked = &g_cuboids_l05[vars->link];
+                hero_reset_position_and_direction(linked->position, linked->rotation, 0, 1);
             }
             moby_set_state(moby, 4, -1);
         }
@@ -131,8 +131,8 @@ void item_l05_trigger_update_us2(Moby *moby)
         }
         if (vars->count != 0 && (vars->tail.word & 0xFFFF0000)) {
             if (vars->link != -1) {
-                Cuboid *o = &g_cuboids_l05[vars->link];
-                level_capture_checkpoint_state(o->position, o->rotation);
+                Cuboid *linked = &g_cuboids_l05[vars->link];
+                level_capture_checkpoint_state(linked->position, linked->rotation);
             } else
                 level_capture_checkpoint_state((moby->position), (moby->rot));
         }
@@ -155,8 +155,8 @@ void item_l05_trigger_update_us2(Moby *moby)
         }
         if (vars->count > 0 && (vars->tail.word & 0xFFFF0000)) {
             if (vars->link != -1) {
-                Cuboid *o = &g_cuboids_l05[vars->link];
-                level_capture_checkpoint_state(o->position, o->rotation);
+                Cuboid *linked = &g_cuboids_l05[vars->link];
+                level_capture_checkpoint_state(linked->position, linked->rotation);
             } else
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         }

@@ -28,15 +28,15 @@ typedef struct {
     float m20, m21, m22, m23;
     float v192, v196, v200, v204;
     float v208, f212, f216, v220;
-} LOC;
+} PartBillboardSpriteLocals;
 
 
 extern void part_draw_glow_sprite_flares(void *a0, unsigned int color, float f, int random, float a, int a3,
                               int a4, float one, void *a5);
 
-extern void ref_L11_00458DF0_00(char *p);
+extern void part_reset_quad_record_b_any(char *p);
 
-extern void ref_L11_00458DF0_01(char *p, float scale);
+extern void vec_scale_four_2_any(char *p, float scale);
 
 
 extern CameraSystem g_camera_l11;
@@ -51,7 +51,7 @@ int moby_update_collision_controller(Moby *moby)
 
 /* Cubic interpolation of x, y and z from start to end by t, shaped by the points before and
    after them; sets w to 0, or copies start or end whole when t is exactly 0 or 1. */
-void vec_l11_interpolate_cubic(float *out, float *start, float *end, float *previous, float *next, float t)
+void vec_interpolate_cubic_l11(float *out, float *start, float *end, float *previous, float *next, float t)
 {
     float t_squared, t_cubed, cubic, quadratic, linear;
 
@@ -84,7 +84,7 @@ void vec_l11_interpolate_cubic(float *out, float *start, float *end, float *prev
 }
 
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
-void vec_l11_scale_four_3(char *vectors, float scale)
+void vec_scale_four_3_l11(char *vectors, float scale)
 {
     FastVecScale(vectors, vectors, scale);
     FastVecScale(vectors + 16, vectors + 16, scale);
@@ -193,10 +193,10 @@ void part_reset_quad_record_b(WorldQuad *record)
  * two vectors the level's own table gives against the object's position. */
 void part_draw_billboard_sprite(float *position, void *color, void *alpha, int texture_id, int flags, float scale, float roll)
 {
-    LOC local;
+    PartBillboardSpriteLocals local;
     float pitch;
 
-    ref_L11_00458DF0_00((char *)&local);
+    part_reset_quad_record_b_any((char *)&local);
     local.v120 = GetEffectTextureDescriptor(texture_id);
     local.v128 = GS_TEX1_SMOOTH;
     local.v136 = ((long long)flags << 2) | 0x0000008000000040LL;
@@ -217,7 +217,7 @@ void part_draw_billboard_sprite(float *position, void *color, void *alpha, int t
     local.v196 = position[1];
     local.v200 = position[2];
     local.v204 = 1.0f;
-    ref_L11_00458DF0_01((char *)&local, scale);
+    vec_scale_four_2_any((char *)&local, scale);
     draw_world_quad(&local, &local.m00, 0);
 }
 

@@ -15,8 +15,8 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "game/text.h"
-
-
+#include "game/gameplay.h"
+#include "game/hero.h"
 
 /* spark_lane_update: the level's pulse settings, read as {low, high} pairs.  A pair's
  * first word is a plain small-data symbol (one instruction, so it can take a call's
@@ -36,8 +36,6 @@ extern int g_current_map_index[] __attribute__((sda));
 extern UsageStat g_subtitle_history[];
 
 extern void moby_set_state(void *, int, int);
-extern void spark_emit_random(char *);
-extern void spark_lane_draw(u8 *);
 
 /* Family cbc1388ebe801e68 (116 B, 2 placements): arm one animation slot on a
  * resident object.  Two global guards, a "current slot" guard, then five
@@ -96,9 +94,6 @@ void anim_start_slot(Moby *moby, int slot) {
     vars->unk_4E0 |= bit;
 }
 
-
-extern void anim_start_free_slot_in_range(Moby *a0, int a1, int a2);
-
 /* Arm one animation slot in the range [a1, a2]: a random slot of the range is
  * tried first and the next one after it, wrapping around, until a free slot
  * is found; when every slot of the range is taken, the range is cleared and
@@ -147,8 +142,6 @@ f32 moby_get_class_setting_value(Moby *moby) {
     default: return *(f32 *)(moby->pvars + 0x44);
     }
 }
-
-extern void hero_restart_in_mode(int a0, int a1, void *a2);
 
 /* Per-frame update for moby class 637: when the player is close, it starts an effect on this object. */
 void proximity_effect_update(u8 *moby) {
@@ -272,7 +265,6 @@ void spark_lane_update(Moby *obj)
 
 extern Impact *moby_get_hit(void *a0, int a1, int a2);
 
-
 extern void part_spawn_masked_debris(void *a0, int a1, void *a2, float f12, float f13, float f14, float f15, unsigned char a3);
 
 extern void DeleteMoby(void *object);
@@ -303,8 +295,6 @@ void moby_explode(u8 *moby, int a1, int a2) {
     DeleteMoby(obj);
 }
 
-extern void moby_explode(u8 *a0, int a1, int a2);
-
 /* Runs the explosion routine for the object and makes it fully visible. */
 void moby_trigger_explosion(Moby *moby) {
     int vars = moby->pvars;
@@ -314,7 +304,6 @@ void moby_trigger_explosion(Moby *moby) {
 
 /* sway_update_decaying is in player_slot_has_object.c: it reaches the level's scale factor
  * through $gp, which this -G0 unit cannot produce. */
-
 
 extern char *SpawnExplosion(void *a0, f32 f12, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, f32 f13);
 

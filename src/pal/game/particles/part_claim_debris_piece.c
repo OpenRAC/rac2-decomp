@@ -13,25 +13,25 @@ extern Debris g_debris_pieces[];
    direction pointing away from the hero's target. */
 void part_claim_debris_piece_pal(void *owner)
 {
-    Debris *debris;
+    Debris *piece;
     int i;
-    float out[4];
-    VecQuad delta;
+    float facing[4];
+    VecQuad ahead;
     VecQuad pos;
 
     for (i = 0; i < 12; i++) {
-        debris = &g_debris_pieces[i];
-        if (debris->owner == 0) {
-            debris->owner = owner;
-            debris->spin = math_random_angle();
-            debris->speed = math_random_signed_float_range(1200.0f, 1400.0f) * PAL_SPEED(DEG_PER_SEC(1));
-            debris->life = 0x1F;
-            debris->scale = math_random_float_range(0.3f, 0.4f);
-            moby_get_facing_direction(g_hero.moby->position, out);
+        piece = &g_debris_pieces[i];
+        if (piece->owner == 0) {
+            piece->owner = owner;
+            piece->spin = math_random_angle();
+            piece->speed = math_random_signed_float_range(1200.0f, 1400.0f) * PAL_SPEED(DEG_PER_SEC(1));
+            piece->life = 0x1F;
+            piece->scale = math_random_float_range(0.3f, 0.4f);
+            moby_get_facing_direction(g_hero.moby->position, facing);
             qcopy(&pos, g_hero.moby->position);
-            FastVecAdd(&delta, &pos, out);
-            FastVecCross(&pos, &pos, &delta);
-            vec_scale_to_length(debris->dir, (float *)&pos, debris->scale);
+            FastVecAdd(&ahead, &pos, facing);
+            FastVecCross(&pos, &pos, &ahead);
+            vec_scale_to_length(piece->dir, (float *)&pos, piece->scale);
             return;
         }
     }

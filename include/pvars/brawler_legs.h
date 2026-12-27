@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 2628 (MOBY_CLASS_B2_BRAWLER_LEGS).
  * Its update: brawler_legs_update.
@@ -27,7 +29,7 @@ typedef struct BrawlerLegsVars {
     /* 0x258 */ s32 glow_color_3;
     /* 0x25C */ u8 pad_25C[0x4];
     /* 0x260 */ Moby *top;
-    /* 0x264 */ void *hit_source;
+    /* 0x264 */ struct Moby *hit_source;
     /* 0x268 */ s32 aim_target;
     /* 0x26C */ s32 slot;
     /* 0x270 */ s32 color;

@@ -23,12 +23,12 @@ extern char *SpawnExplosion_pal(void *a0, int a1, int a2, int a3, int a4, int a5
 extern void part_spawn_two_glow_effects(void *);
 
 /* Update handler for moby class 4855, a homing shot: it steers and moves each frame, leaves a particle trail, and explodes when it hits something. */
-void homing_l20_shot_update_pal(Moby *moby) {
+void homing_shot_update_l20_pal(Moby *moby) {
     YeedilHomingShotVars *state = moby->pvars;
     float new_pos[4] __attribute__((aligned(16)));
-    float offset[4] __attribute__((aligned(16)));
-    float trail_vel[4] __attribute__((aligned(16)));
-    float zero_vec[4] __attribute__((aligned(16)));
+    float step[4] __attribute__((aligned(16)));
+    float spark_velocity[4] __attribute__((aligned(16)));
+    float spark_scratch[4] __attribute__((aligned(16)));
     u8 mode;
 
     if (g_current_game_mode_l20 == 2) {
@@ -40,8 +40,8 @@ void homing_l20_shot_update_pal(Moby *moby) {
     case 0: {
         char *base;
         float v = state->speed;
-        float a;
-        float b;
+        float start_size;
+        float end_size;
 
         base = moby->position;
         moby->rot[0] =
@@ -50,10 +50,10 @@ void homing_l20_shot_update_pal(Moby *moby) {
             moby->rot[1], state->speed * 0.5f);
         moby->rot[2] = FastAddRotations(
             moby->rot[2], state->speed);
-        lerp_vector(offset, state, state->direction,
+        lerp_vector(step, state, state->direction,
                       state->homing);
         ApproachValue(&state->homing, 1.0f, state->homing_step);
-        FastVecAdd(new_pos, base, offset);
+        FastVecAdd(new_pos, base, step);
         if (coll_test_point(new_pos, 0, moby, g_homing_shot_radius) != 0) {
             int id = g_collision_hit_l20.moby;
 
@@ -63,11 +63,11 @@ void homing_l20_shot_update_pal(Moby *moby) {
             }
         }
         qcopy(moby->position, new_pos);
-        FastVecScale(trail_vel, state, -0.5f);
-        vec_clear_128(zero_vec);
-        a = math_random_float_range(2.5f, 3.0f) * 210000.0f;
-        b = math_random_float_range(0.2f, 0.4f) * 210000.0f;
-        part_spawn_gravity_fade(moby->position, trail_vel, a, b, 0.0f, 0xF,
+        FastVecScale(spark_velocity, state, -0.5f);
+        vec_clear_128(spark_scratch);
+        start_size = math_random_float_range(2.5f, 3.0f) * 210000.0f;
+        end_size = math_random_float_range(0.2f, 0.4f) * 210000.0f;
+        part_spawn_gravity_fade(moby->position, spark_velocity, start_size, end_size, 0.0f, 0xF,
                       g_spark_puff_color_l20, 3, 0x50, 0, 0);
     } break;
     case 1: {

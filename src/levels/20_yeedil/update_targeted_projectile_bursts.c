@@ -17,13 +17,13 @@ extern struct {
     float yaw;
 } D_L20_001B9E80;
 extern u32 g_level_frame_count_l20;
-extern float g_turret_l20_shot_speed __attribute__((sda));
-extern float g_turret_l20_muzzle_offset[4] SDATA(D_L20_001B2430);
+extern float g_turret_shot_speed_l20 __attribute__((sda));
+extern float g_turret_muzzle_offset_l20[4] SDATA(D_L20_001B2430);
 
 extern void turret_update_health_aim(char *);
 extern float turret_move_toward_target(char *);
 extern u8 *FindLastGroupMemberInRange(u8 *, u8 *);
-extern char *projectile_l20_spawn(u8 *, void *, void *, float);
+extern char *projectile_spawn_l20(u8 *, void *, void *, float);
 extern void turret_update_bob_aim(char *);
 
 /* Alternates between target selection and directed projectile bursts. */
@@ -90,11 +90,11 @@ void UpdateTargetedProjectileBursts(Moby *moby)
             FastVecAdd(target, target, moby->position);
             target[2] = coll_probe_ground_height_below(target, 0, 0.5f);
             if (target[2] == 0.0f) target[2] = state->aim.position[2];
-            matrix_mul_vec3(origin, g_turret_l20_muzzle_offset, moby->rot_rows);
+            matrix_mul_vec3(origin, g_turret_muzzle_offset_l20, moby->rot_rows);
             FastVecAdd(origin, origin, moby->position);
             FastVecSub(velocity, target, origin);
-            vec_scale_to_length(velocity, velocity, g_turret_l20_shot_speed * PER_SEC(1));
-            projectile_l20_spawn(moby, origin, velocity, (float)state->info.damage);
+            vec_scale_to_length(velocity, velocity, g_turret_shot_speed_l20 * PER_SEC(1));
+            projectile_spawn_l20(moby, origin, velocity, (float)state->info.damage);
             ApproachValue(&state->extra_distance, 4.0f, 1.0f);
         }
         if (state->extra_distance >= 4.0f) moby_set_state(moby, 4, -1);

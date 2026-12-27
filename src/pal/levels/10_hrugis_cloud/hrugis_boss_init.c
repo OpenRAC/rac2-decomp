@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "structs/flight_motion.h"
 
 extern void moby_init_spawned_sub_object_pal(u8 *arg0, s32 a1);
 
@@ -12,7 +13,7 @@ extern void moby_init_spawned_sub_object_pal(u8 *arg0, s32 a1);
 void hrugis_boss_init_pal(Moby *moby) {
     HrugisCloudBossVars *vars = moby->pvars;
 
-    *(s32 *)((u8 *)moby_get_motion_data(moby) + 0x148) = 0x1E;
+    moby_get_motion_data(moby)->max_health = 0x1E;
     moby_init_spawned_sub_object_pal(moby, 1);
     vars->info.health = 30.0f;
     moby->state = 1;

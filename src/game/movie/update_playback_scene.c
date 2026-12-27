@@ -21,6 +21,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/ui.h"
+#include "game/movie.h"
 #include "globals/scene_playback_state.h"
 #include "globals/view_params.h"
 #include "globals/hero_moby_default.h"
@@ -77,15 +78,11 @@ extern int g_current_game_mode __attribute__((sda));
 extern unsigned int g_equipment_bits[] __attribute__((sda));
 extern float g_hero_attach_offset[] SDATA(D_001AC1B0);
 extern float g_companion_attach_offset[] SDATA(D_001AC1C0);
-extern void stub_empty_2(void);
-extern void moby_run_ground_check(void *);
 extern void stub_empty_17(void *);
 extern void gfx_register_world_draw_callback(void *,void *);
 extern void gfx_draw_ground_shadow(void), part_draw_glow_quads(void);
 extern int sceGsSyncV(int);
 extern void part_spawn_object_sparks(void *,float), ship_spawn_exhaust_puffs(void *);
-extern void ship_draw_engine_flames(void *);
-extern int transition_update_scene(void);
 
 /* Runs one frame of a story cutscene: moves the camera and every actor along their paths, handles skipping and fades, and ends the scene. */
 int UpdatePlaybackScene(void)

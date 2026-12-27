@@ -23,11 +23,11 @@
  * SOFTWARE.
  */
 #include "structs/moby.h"
+#include "game/camera.h"
+#include "vector_math.h"
 
-extern void *ref_L06_00457920_00(void *, s32, s16, s32, void *, void *, void *, s32, f32, f32);
-extern void ref_L06_00457920_01(s32, s32, f32);
-extern s32 ref_L06_00457920_02;
-extern s8 ref_L06_00457920_03[];
+extern s32 g_zero_vector;
+extern s8 object_start_tumble[];
 
 /* Breaks the object into fifteen flying pieces, each with its own update callback. */
 void part_spawn_debris_pieces(Moby *moby) {
@@ -37,12 +37,12 @@ void part_spawn_debris_pieces(Moby *moby) {
 
     index = 0;
     do {
-        piece = ref_L06_00457920_00(moby, 2, moby->oclass, index, moby->position, moby->rot, &ref_L06_00457920_02, 0xFF, 0.0f, 10.0f);
+        piece = cam_moby_create(moby, 2, moby->oclass, index, moby->position, moby->rot, &g_zero_vector, 0xFF, 0.0f, 10.0f);
         index += 1;
         if (piece != 0) {
             piece_vars = (*(s32 *)((s8 *)piece + 0x68));
-            ref_L06_00457920_01(piece_vars, piece_vars + 0x20, 0.002f);
-            (*(s32 *)((s8 *)piece + 0x64)) = (s32)ref_L06_00457920_03;
+            vec_scale_to_length(piece_vars, piece_vars + 0x20, 0.002f);
+            (*(s32 *)((s8 *)piece + 0x64)) = (s32)object_start_tumble;
         }
     } while (index < 0xF);
 }

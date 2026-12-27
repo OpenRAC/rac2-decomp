@@ -3,9 +3,8 @@
 #include "structs/voice.h"
 #include "game/render.h"
 #include "structs/disc_table.h"
+#include "game/audio.h"
 
-extern int snd_Pump(void);
-extern void snd_ResolveBankXREFS(void);
 extern DiscTable g_disc_table;
 typedef struct { char pad[20]; short current, active; char pad24[24]; int sound; int slots[3]; } Cache;
 extern Cache g_load_slots NOT_SDA;

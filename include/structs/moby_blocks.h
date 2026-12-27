@@ -216,6 +216,27 @@ typedef struct MoveController {
     /* 0xEB */ u8 unk_EB[5];
 } MoveController;
 
+/* How an object goes to a place with moby_move_toward_target. */
+typedef struct TargetMove {
+    /* 0x00 */ s32 steps; /* the collision test cuts the way into this many (assumed) */
+    /* 0x04 */ f32 radius;
+    /* 0x08 */ f32 max_step_up;
+    /* 0x0C */ f32 max_step_down;
+    /* 0x10 */ f32 speed;
+    /* 0x14 */ u8 unk_14[4];
+    /* 0x18 */ f32 fall_speed;
+    /* 0x1C */ f32 accel;
+    /* 0x20 */ f32 slow_down; /* the part of the speed that it loses near the target */
+    /* 0x24 */ f32 max_speed;
+    /* 0x28 */ u8 unk_28[4];
+    /* 0x2C */ f32 arrive_distance;
+    /* 0x30 */ f32 height; /* of the tested place under the position */
+    /* 0x34 */ u8 unk_34[4];
+    /* 0x38 */ s32 flags; /* 1: it does not fall; 4: it goes to `direction` and not where it looks; 8: it can go over edges */
+    /* 0x3C */ u8 unk_3C[0x10];
+    /* 0x4C */ f32 direction;
+} TargetMove;
+
 /* AimTarget.kind */
 enum AimTargetKind { AIM_NONE = 0, AIM_HERO = 1, AIM_DECOY = 2, AIM_OTHER = 3, AIM_SHEEP = 4 };
 

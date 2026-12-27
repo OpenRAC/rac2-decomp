@@ -59,8 +59,8 @@ extern float g_beam_quads_white_layer_start_offset __attribute__((sda));
 extern float g_beam_quads_start_offset __attribute__((nosda));
 extern float g_beam_quads_camera_position[];
 
-/* Same body as gfx_l23_draw_glowing_beam, with this function's own callees. */
-extern void ref_L16_00414038_00(WorldQuad *);
+/* Same body as gfx_draw_glowing_beam_l23, with this function's own callees. */
+extern void part_reset_quad_record_c_any(WorldQuad *);
 /* Draws a glowing beam as several scrolling, spinning quads plus two glows at the start. */
 void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3, s32 unused_arg4, Moby *object) {
     WorldQuad quad;
@@ -83,7 +83,7 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     int j;
 
     vars = object->pvars;
-    ref_L16_00414038_00(&quad);
+    part_reset_quad_record_c_any(&quad);
     gfx_init_quad_packet_state(&quad, g_beam_quads_main_texture, 1, 0x80);
     quad.colors[1] = g_beam_quads_main_start_alpha << 24;
     quad.colors[1] |= g_beam_quads_main_start_blue << 16;

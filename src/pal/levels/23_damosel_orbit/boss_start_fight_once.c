@@ -13,10 +13,10 @@ extern s32 g_boss_fight_start_value __attribute__((sda));
 /* publishes the boot stamp once, seeding the shared boss first */
 void boss_start_fight_once_pal(void) {
     if (g_boss_fight_timer == 0) {
-        Moby *boss = g_mothership_boss_moby;
+        Moby *state = g_mothership_boss_moby;
 
-        if ((unsigned char *)boss != 0) {
-            PlayMobySound(0x10, 0, boss);
+        if ((unsigned char *)state != 0) {
+            PlayMobySound(0x10, 0, state);
         }
     }
     g_boss_fight_timer = PAL_FRAMES(g_boss_fight_start_value);

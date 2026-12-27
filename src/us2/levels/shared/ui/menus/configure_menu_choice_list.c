@@ -12,7 +12,7 @@ extern int ref_US2_L00_00345740_04[1] __attribute__((sda)), ref_US2_L00_00345740
 extern int ref_US2_L00_00345740_06[1] __attribute__((sda)), ref_US2_L00_00345740_08[1] __attribute__((sda));
 extern int ref_US2_L00_00345740_09[1] __attribute__((sda)), ref_US2_L00_00345740_10[1] __attribute__((sda));
 extern int ref_US2_L00_00345740_11[];
-extern int level_is_mode_twenty_five(void), level_is_mode_in_set(void), level_run_mode_update_zero(void), level_is_special_global_value(void), level_is_special_mode_active(void), level_get_global_word(void), stub_l00_return_one(void);
+extern int level_is_mode_twenty_five(void), level_is_mode_in_set(void), level_run_mode_update_zero(void), level_is_special_global_value(void), level_is_special_mode_active(void), level_get_global_word(void), stub_return_one_l00(void);
 extern int ref_US2_L00_00345740_07(void);
 extern void menu_set_word_4b8_us2(char *, int), menu_set_word_4bc_us2(char *, int), choice_list_set_images(char *, int *), menu_set_indexed_word_488_us2(char *, int, int), menu_page_set_labels_us2(char *, int, int *);
 extern int menu_choice_list_update_widgets_us2(char *, int);
@@ -89,7 +89,7 @@ void ConfigureMenuChoiceList_l00_us2(void)
         menu_set_indexed_word_488_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 3, 1);
         menu_set_indexed_word_488_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 4, 1);
         menu_set_indexed_word_488_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 5, 1);
-        if (stub_l00_return_one()) {
+        if (stub_return_one_l00()) {
             menu_set_word_4b8_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 1);
             menu_set_indexed_word_488_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 6, 1);
         } else {

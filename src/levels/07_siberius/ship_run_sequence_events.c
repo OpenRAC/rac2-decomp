@@ -22,7 +22,7 @@ typedef struct {
     float distance[3];
     u8 padf4[0x11c-0xf4];
     float speed;
-} Motion;
+} ShipSequenceEventsMotion;
 extern u8 g_ship_sequence_event_states[] __attribute__((sda));
 extern int g_level_frame_count_l07[] __attribute__((sda));
 extern VecQuad g_ship_sequence_start_pos __attribute__((sda));
@@ -33,7 +33,7 @@ extern LevelPath *g_paths_l07[] NOT_SDA;
 extern float g_black_fade_l07[] __attribute__((sda));
 extern CameraSystem g_camera_l07;
 extern float g_hero_reset_offset_z[] __attribute__((sda));
-extern VecQuad g_hero_l07_reset_position __attribute__((sda));
+extern VecQuad g_hero_reset_position_l07 __attribute__((sda));
 extern u8 *g_turret_target_moby_l07 MACRO_ADDR;
 extern void moby_attach_to_parent(void *,void *,void *,void *);
 extern void entity_set_state_five(void *);
@@ -48,7 +48,7 @@ void ship_run_sequence_events(Moby *moby)
     Vec4 pos, rot;
     int i,j;
     SiberiusShipVars *vars=moby->pvars;
-    u8 *part_vars;
+    SiberiusShipVars *part_vars;
     Moby *target;
     float *cursor;
     LevelPath *path;
@@ -58,11 +58,11 @@ void ship_run_sequence_events(Moby *moby)
         switch(i) {
         case 0:
             if(g_ship_sequence_event_states[i]==0) {
-                if(moby_count_group_not_in_state(*(int *)((u8 *)*(u8 **)((u8 *)(vars->ship_part) + 0x68) + 0x94),-1)==0) {
+                if(moby_count_group_not_in_state(*(int *)((u8 *)vars->ship_part->pvars + 0x94),-1)==0) {
                     snd_play_from_class_bank(1,0,vars->ship_part,0x11d9);
                     g_ship_sequence_event_states[i]=1;
                 } else if((g_level_frame_count_l07[0]&7)==(((int)vars->ship_part>>8)&7)) {
-                    FastVecSub(&pos,g_hero.motion.pos,(vars->ship_part)+0x10);
+                    FastVecSub(&pos,g_hero.motion.pos,vars->ship_part->position);
                     vec_transform_by_object_or_given(vars->ship_part,&pos,&pos,0);
                     if(pos.f[0]<-14.0f) {
                         snd_play_from_class_bank(1,0,vars->ship_part,0x11d9);
@@ -70,14 +70,14 @@ void ship_run_sequence_events(Moby *moby)
                     }
                 }
             } else {
-                part_vars=*(u8 **)((u8 *)(vars->ship_part) + 0x68);
-                math_approach_target_with_direction_mode(part_vars+0x114, 0.0f, part_vars+0x118, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
-                if(*(float *)((u8 *)part_vars + 0x114)<=0) g_ship_sequence_event_states[i]=2;
+                part_vars=vars->ship_part->pvars;
+                math_approach_target_with_direction_mode(&part_vars->unk_114, 0.0f, &part_vars->unk_118, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
+                if(part_vars->unk_114<=0) g_ship_sequence_event_states[i]=2;
             }
             break;
         case 2:
             if(g_ship_sequence_event_states[i]==0 && (u8 *)g_hero.platform_moby==(void *)vars->target_F8) {
-                u8 *rider_vars=*(u8 **)((u8 *)(u8 *)g_hero.platform_moby + 0x68);
+                u8 *rider_vars=g_hero.platform_moby->pvars;
                 int idx;
                 moby_set_group_enabled(*(int *)((u8 *)rider_vars + 0x94),1);
                 idx=*(int *)((u8 *)rider_vars + 0xb8);
@@ -90,8 +90,8 @@ void ship_run_sequence_events(Moby *moby)
         case 1:
             if(g_ship_sequence_event_states[i]==0) {
                 part_vars=vars->target_F8->pvars;
-                if(moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x94),-1)<3) {
-                    moby_set_flag_bit(&g_moby_pool_start_l07[0][*(int *)((u8 *)part_vars + 0xb8)],1);
+                if(moby_count_group_not_in_state(part_vars->groups[0],-1)<3) {
+                    moby_set_flag_bit(&g_moby_pool_start_l07[0][part_vars->unk_0B8],1);
                     g_ship_sequence_event_states[i]=2;
                 }
             }
@@ -99,7 +99,7 @@ void ship_run_sequence_events(Moby *moby)
         case 3:
             if(g_ship_sequence_event_states[i]==0) {
                 part_vars=vars->target_F8->pvars;
-                if(moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x98),-1)==0 && moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x9c),-1)==0) {
+                if(moby_count_group_not_in_state(part_vars->groups[1],-1)==0 && moby_count_group_not_in_state(part_vars->groups[2],-1)==0) {
                     entity_set_state_five(&g_moby_pool_start_l07[0][*(int *)((u8 *)vars->target_F8->pvars + 0xb8)]);
                     boss_start_move_tier(&g_moby_pool_start_l07[0][vars->linked_moby],vars->target_F8,0);
                     g_ship_sequence_event_states[i]=2;
@@ -122,7 +122,7 @@ void ship_run_sequence_events(Moby *moby)
                 }
                 if(g_ship_sequence_event_states[3]==2) moby_steer_aim_yaw(moby);
             } else {
-                Motion *motion=(Motion *)*(u8 **)((u8 *)(vars->ship_part) + 0x68);
+                ShipSequenceEventsMotion *motion=(ShipSequenceEventsMotion *)vars->ship_part->pvars;
                 path=(int *)g_paths_l07[motion->path];
                 cursor=motion->distance;
                 for(j=0;j<3;j++,cursor++) {
@@ -141,8 +141,8 @@ void ship_run_sequence_events(Moby *moby)
         case 5:
             if(g_ship_sequence_event_states[i]!=0) {
                 part_vars=*(u8 **)((u8 *)(vars->lift_moby) + 0x68);
-                math_approach_target_with_direction_mode(part_vars+0x110, 0.0f, part_vars+0x118, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
-                if(*(float *)((u8 *)part_vars + 0x110)>=0) g_ship_sequence_event_states[i]=2;
+                math_approach_target_with_direction_mode(&part_vars->unk_110, 0.0f, &part_vars->unk_118, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
+                if(part_vars->unk_110>=0) g_ship_sequence_event_states[i]=2;
             }
             break;
         case 6:
@@ -154,16 +154,16 @@ void ship_run_sequence_events(Moby *moby)
         case 7:
             if(g_ship_sequence_event_states[i]==0) {
                 part_vars=*(u8 **)((u8 *)(vars->lift_moby) + 0x68);
-                if(moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0xa0),-1)==0) {
-                    *(int *)((u8 *)part_vars + 0x16cc)=snd_play_from_class_bank(2,4,vars->lift_moby,0x11d9);
-                    g_ship_sequence_event_states[i]=2; *(float *)((u8 *)part_vars + 0x16c8)=6.0f;
+                if(moby_count_group_not_in_state(part_vars->unk_0A0,-1)==0) {
+                    part_vars->sound_id=snd_play_from_class_bank(2,4,vars->lift_moby,0x11d9);
+                    g_ship_sequence_event_states[i]=2; part_vars->tilt_goal=6.0f;
                 }
             }
             break;
         case 8:
             if(g_ship_sequence_event_states[i]==0) {
                 part_vars=*(u8 **)((u8 *)(vars->lift_moby) + 0x68);
-                if(moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x98),-1)==0 && moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x9c),-1)==0) {
+                if(moby_count_group_not_in_state(part_vars->groups[1],-1)==0 && moby_count_group_not_in_state(part_vars->groups[2],-1)==0) {
                     g_ship_sequence_event_states[i]=1;
                     snd_play_from_class_bank(1,0,vars->lift_moby,0x11d9);
                 } else if((g_level_frame_count_l07[0]&7)==(((int)vars->lift_moby>>8)&7)) {
@@ -176,8 +176,8 @@ void ship_run_sequence_events(Moby *moby)
                 }
             } else {
                 part_vars=*(u8 **)((u8 *)(vars->lift_moby) + 0x68);
-                math_approach_target_with_direction_mode(part_vars+0x114, 0.0f, part_vars+0x118, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
-                if(*(float *)((u8 *)part_vars + 0x114)<=0) g_ship_sequence_event_states[i]=2;
+                math_approach_target_with_direction_mode(&part_vars->unk_114, 0.0f, &part_vars->unk_118, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
+                if(part_vars->unk_114<=0) g_ship_sequence_event_states[i]=2;
             }
             break;
         case 9:
@@ -202,8 +202,8 @@ void ship_run_sequence_events(Moby *moby)
                     g_ship_sequence_event_states[i]=2;
                     load_scene_chunk(0,0);
                     rot.q=0; rot.f[2]=g_hero_reset_offset_z[0]; pos.q=(VecQuad)rot.q;
-                    hero_reset_position_and_direction(&g_hero_l07_reset_position,&pos,0,1);
-                    level_capture_checkpoint_state((VecQuad *)g_hero.motion.pos,g_hero.motion.rot);
+                    hero_reset_position_and_direction(&g_hero_reset_position_l07,&pos,0,1);
+                    level_capture_checkpoint_state(g_hero.motion.pos,g_hero.motion.rot);
                     cam_reset_entry(vars->camera);
                     {
                         Moby *child=vars->target_100;

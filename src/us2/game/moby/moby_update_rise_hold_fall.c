@@ -5,13 +5,9 @@
 #include "game/gameplay.h"
 
 #include "structs/moby.h"
+#include "game/ui.h"
 #include "pvars/rise_fall_moby.h"
-extern void surface_grid_build_control(void *);
-extern void surface_grid_update_wave_tables(void *);
-extern void surface_grid_update_heights(void *);
 extern void surface_grid_update_us2(void *);
-extern void surface_grid_spawn_effect(void *);
-extern void surface_grid_draw(void *);
 extern void gfx_register_early_draw_callback(void (*)(void *), void *);
 extern float g_surface_grid_noise_table[];
 

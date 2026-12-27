@@ -10,7 +10,7 @@ extern int g_random_vector_frame __attribute__((sda));
    timers at 0x18, 0x1C and 0x20 scaled to 50 Hz. */
 void effect_init_moby_state_pal(Moby *object) {
     TimedEffectVars *state = object->pvars;
-    unsigned char *origin = object;
+    unsigned char *source = object;
     int value;
 
     value = state->second_delay;
@@ -29,8 +29,8 @@ void effect_init_moby_state_pal(Moby *object) {
     state->unk_64 = 0x8000007F;
     state->unk_68 = 0x807F0000;
     state->unk_6C = 0x8000007F;
-    origin += 0x10;
-    vec_copy(state->origin, origin);
+    source += 0x10;
+    vec_copy(state->origin, source);
     state->origin[2] = state->origin[2] + 1.1f;
     state->unk_18 = PAL_FRAMES(state->unk_18);
     state->unk_1C = PAL_FRAMES(state->unk_1C);

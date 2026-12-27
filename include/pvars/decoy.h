@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Class 203 (MOBY_CLASS_DECOY).
  * Its update: decoy_update.
@@ -25,8 +27,8 @@ typedef struct DecoyVars {
     /* 0x28 */ s32 timer_28;
     /* 0x2C */ s32 timer_2C;
     /* 0x30 */ s32 is_shocked;
-    /* 0x34 */ s32 last_attacker;
-    /* 0x38 */ void *parent;
+    /* 0x34 */ struct Moby *last_attacker;
+    /* 0x38 */ struct Moby *parent;
     /* 0x3C */ s32 frames;
     /* 0x40 */ s32 is_listed;
     /* 0x44 */ s32 is_dying;

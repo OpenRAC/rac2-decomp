@@ -11,10 +11,7 @@
 #include "game/render.h"
 #include "globals/chain_link_palette.h"
 
-extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
-    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-/* flamethrower_l02_robot_update: own unit for -frac2-gcse-unsplit-edges (hero %hi kept in $s1 across case 7).
+/* flamethrower_robot_update_l02: own unit for -frac2-gcse-unsplit-edges (hero %hi kept in $s1 across case 7).
  * The second particle loop's preheader follows loop.c move_movables: a movable is hoisted in
  * the first pass only while threshold * savings * lifetime >= the loop's insn count, with the
  * threshold starting at 61 and dropping by 3 per hoisted insn. Retail hoists all seven
@@ -32,6 +29,7 @@ extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int
 #include "structs/hero.h"
 #include "pvars/flamethrower_robot.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 
 typedef struct {
     u8 reserved_00[0x18]; u8 enabled; u8 count; u8 kind;
@@ -51,7 +49,7 @@ extern void flamethrower_robot_draw_glow_trails(u8 *);
 
 /* Update the sentry's patrol, alert state and close-range flame effect. */
 /* Update handler of the Megacorp Security Robot - Flamethrower (moby class 3131). */
-void flamethrower_l02_robot_update(Moby *object)
+void flamethrower_robot_update_l02(Moby *object)
 {
     Vec4 target;
     Vec4 bounds[2];
@@ -86,8 +84,8 @@ void flamethrower_l02_robot_update(Moby *object)
             anim_start_blended(object, 3, 0, 10);
     }
     if (state->target) {
-        target.q = *(VecQuad *)((state->target) + 0x10);
-        heading = fast_arc_tan(*(float *)((state->target) + 0x10) - object->position[0], *(float *)((state->target) + 0x14) - object->position[1]);
+        target.q = *(VecQuad *)(((void *)state->target) + 0x10);
+        heading = fast_arc_tan(state->target->position[0] - object->position[0], state->target->position[1] - object->position[1]);
     } else {
         target.q = *(VecQuad *)&g_hero.motion;
         heading = fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
@@ -126,11 +124,11 @@ void flamethrower_l02_robot_update(Moby *object)
         if (!object->command && vec_distance_xy(object->position, goal) < 0.5f)
             object->command = 1;
         else
-            moby_l01_turn_toward_target(object, goal);
+            moby_turn_toward_target_l01(object, goal);
         break;
     }
     case 4: {
-        s32 flags = moby_dispatch_action_by_kind(object, (SDataCallDispatchContext *)&state->reaction.fade.timer);
+        s32 flags = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
         if ((object->seq == 16 && math_random_int_below(30) == 0) || (flags & 1)) {
             moby_set_anim_type_three(object, 0, -1);
             flamethrower_robot_knock_out(object);
@@ -154,7 +152,7 @@ void flamethrower_l02_robot_update(Moby *object)
                 moby_set_state(object, 4, 2);
                 state->move.area_path = cam_hook_return_minus_one(object->parent);
             }
-            moby_l01_turn_toward_target(object, arena_get_camera_point(object->parent));
+            moby_turn_toward_target_l01(object, arena_get_camera_point(object->parent));
         }
         break;
     case 6:
@@ -200,7 +198,7 @@ void flamethrower_l02_robot_update(Moby *object)
                 Vec4 *tmpl;
                 moby_transform_joint_point(object, 4, matrix);
                 qcopy(&bounds[1], &matrix[1]);
-                moby_transform_joint_to_world(object, 4, (char *)&effect);
+                moby_transform_joint_to_world(object, 4, &effect);
                 vec_scale_to_length(&near_point, bounds + 1, 0.85f);
                 vec_scale_to_length(&far_point, bounds + 1, 1.6f);
                 vec_scale_to_length(&velocity, matrix + 1, 0.25f);

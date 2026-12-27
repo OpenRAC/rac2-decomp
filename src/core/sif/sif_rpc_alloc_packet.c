@@ -4,7 +4,6 @@
 #include <stdarg.h>
 #include "core/sif/rpc.h"
 
-
            /* DI */
 
        /* sceSifSetReg */
@@ -56,18 +55,13 @@ typedef struct {
 
 extern char sif_rpc_data[];
 
-
    /* CreateSema */
 
      /* DeleteSema */
 
 typedef signed int s32_1B4C8;
 
-
 extern s32_1B4C8 sceSifSendCmd();
-
-
-extern int sceSifBindRpc(void *, int, int);
 
 extern void sif_rpc_handle_call(void *, void *);
 
@@ -128,7 +122,6 @@ void *sif_rpc_alloc_packet(void *table_ptr) {
     EIntr();
     return 0;
 }
-
 
 /* Gives a packet slot back by clearing its id and its in-use flag. */
 /* rac1-decomp src/core/kernel/kprintf.c: sif_rpc_free_packet() */
@@ -431,7 +424,6 @@ struct SifRpcPacket_1B4C8 {
 };
 extern s32_1B4C8 sceSifSendCmd();
 
-
 /* rac1-decomp src/core/00119D88.c: func_0011D620 */
 /* Sends a call to a server on the IOP, and waits for the answer unless asked not to. */
 s32_1B4C8 sceSifCallRpc(struct SifRpcClient_1B4C8 *client, s32_1B4C8 rpc_number, s32_1B4C8 mode, s32_1B4C8 send_buf, s32_1B4C8 send_size,
@@ -505,7 +497,6 @@ s32_1B4C8 sceSifCallRpc(struct SifRpcClient_1B4C8 *client, s32_1B4C8 rpc_number,
         return 0;
     }
 }
-
 
 /*
  * REVERTED: size mismatch, 56 bytes against retail's 60. Semantics are

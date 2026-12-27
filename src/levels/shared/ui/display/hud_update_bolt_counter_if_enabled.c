@@ -32,7 +32,7 @@ typedef struct LoadSlots_L00 {
 } LoadSlots_L00;
 
 extern LoadSlots_L00 g_load_slots;
-extern int ref_L00_00304AE8_00 __attribute__((sda));
+extern int g_active_load_slot __attribute__((sda));
 
 /* The level's copy of the load-slot release: same body as load_release_class_cache_slot with the slot cursor in the level's small data. */
 void load_release_slot(int *entry, int doRelease)
@@ -40,8 +40,8 @@ void load_release_slot(int *entry, int doRelease)
     if (doRelease != 0) {
         if (entry[1] >= 0) {
             g_load_slots.slot[entry[1]] = entry[0];
-            if (entry[1] == ref_L00_00304AE8_00) {
-                ref_L00_00304AE8_00 = entry[1] ^ 1;
+            if (entry[1] == g_active_load_slot) {
+                g_active_load_slot = entry[1] ^ 1;
             }
         }
     }

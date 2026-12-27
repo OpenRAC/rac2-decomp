@@ -6,6 +6,11 @@
 #include "game/camera.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/movie.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "game/system.h"
 
 extern int g_game_mode_stack_depth __attribute__((sda));
 extern int g_game_mode_stack[];
@@ -30,27 +35,6 @@ extern float g_black_fade;
 extern int g_mode_change_flag;
 extern float g_fov_tangent __attribute__((nosda));
 extern int g_scene_switch_moby;
-extern void RestoreMenuDisplayState(void);
-extern void menu_end(void);
-extern void mpeg_resume_after_movie(void);
-extern void cutscene_end(void);
-extern void scene_end_playback(void);
-extern void shop_reset_menu_camera(void);
-extern void moby_show_all(void);
-extern void game_noop(void);
-extern void credits_end(void);
-extern void request_set_setting_a(int);
-extern void menu_init_pause_state(int);
-extern void menu_set_mode(int, int);
-extern void mpeg_start_movie_from_toc(int);
-extern void cutscene_start(int);
-extern void scene_init_playback_state(void);
-extern void scene_init_list(int);
-extern void scene_reset_state_on_start(void);
-extern void OpenVendorMenu(int);
-extern void moby_hide_all(int, int);
-extern void BeginPreviewTransition(void);
-extern void credits_begin(void);
 
 /* Applies a requested change of mode: g_requested_game_mode holds the requested mode (-2 when none) and
    g_current_game_mode the current one. The first switch runs the handler of the mode being left and the

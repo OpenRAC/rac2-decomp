@@ -4,7 +4,7 @@
 extern char *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
 
 /* Checks whether the current wave is finished so the next one can begin. */
-int arena_l02_is_wave_complete(Moby *actor) {
+int arena_is_wave_complete_l02(Moby *actor) {
     MaktarNebulaArenaVars *state = actor->pvars;
     char *challenge_row = g_arena_challenge_table_2[state->challenge];
     char *wave_entry = *(char **)(challenge_row + 0x4) + state->wave * 0x14;

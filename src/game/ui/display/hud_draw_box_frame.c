@@ -23,8 +23,8 @@
  * SOFTWARE.
  */
 #include "structs/ui.h"
+#include "game/text.h"
 
-extern void text_box_draw_frame(char *, unsigned int, unsigned int, float, float, float, float);
 extern UiState *g_ui;
 
 /* Draws a text box frame between the given screen edges with the HUD object of the level data,

@@ -45,8 +45,8 @@ extern int g_gauge_message_duration __attribute__((sda)), g_hover_frame_limit __
 extern int g_level_frame_count_l08;
 extern int g_gauge_color_table[] MACRO_ADDR;
 extern float g_hover_cruise_speed __attribute__((sda)), g_gauge_distance_scale __attribute__((sda)), g_gauge_angle_offset_deg __attribute__((sda));
-extern float g_gauge_rate_scale __attribute__((sda)), g_gauge_angle_base_deg __attribute__((sda)), g_gauge_l08_screen_x __attribute__((sda));
-extern float g_gauge_base_offset __attribute__((sda)), g_gauge_screen_y __attribute__((sda)), g_hud_l08_bar_threshold __attribute__((sda));
+extern float g_gauge_rate_scale __attribute__((sda)), g_gauge_angle_base_deg __attribute__((sda)), g_gauge_screen_x_l08 __attribute__((sda));
+extern float g_gauge_base_offset __attribute__((sda)), g_gauge_screen_y __attribute__((sda)), g_hud_bar_threshold_l08 __attribute__((sda));
 /* Palette pointer storage, accessed through its word-pointer view as in RAC1 HUDs. */
 extern unsigned char g_color_row_ptr[4] __attribute__((sda));
 extern unsigned g_hud_gauge_values[];
@@ -61,10 +61,10 @@ static __inline__ unsigned long PackGaugeFlag(unsigned long flags, unsigned char
 }
 
 /* Draws the status gauge and updates its swizzled palette. */
-void hud_draw_health_gauge_us2(Moby *object)
+void hud_draw_health_gauge_us2(Moby *moby)
 {
     char text[16];
-    Hud *state = object->pvars;
+    Hud *state = moby->pvars;
     unsigned long test, alpha;
     unsigned long tex;
     float delta, angle;
@@ -86,12 +86,12 @@ void hud_draw_health_gauge_us2(Moby *object)
     FastDecTimer(&state->message);
     if (g_current_map_index == LEVEL_TABORA) {
         if (state->message != 0) {
-            float t, scale, alpha;
+            float progress, scale, alpha;
             char *msg;
-            t = IntToFloat(g_gauge_message_duration - state->message);
-            t /= IntToFloat(g_gauge_message_duration);
-            scale = math_ease_out_quad(t) * 2.0f + 0.5f;
-            alpha = IntegerPower(3, 1.0f - t) * 127.0f;
+            progress = IntToFloat(g_gauge_message_duration - state->message);
+            progress /= IntToFloat(g_gauge_message_duration);
+            scale = math_ease_out_quad(progress) * 2.0f + 0.5f;
+            alpha = IntegerPower(3, 1.0f - progress) * 127.0f;
             fade = FloatToInt(alpha * 0.5f) << 24;
             msg = GetLocalizedString(0x2def);
             DrawCenteredScaledText(0x100, 0x20, fade | 0x80, msg, 0x11, scale * 0.96f);
@@ -100,7 +100,7 @@ void hud_draw_health_gauge_us2(Moby *object)
             fade = FloatToInt(alpha) << 24;
             DrawCenteredScaledText(0x100, 0x20, fade | 0x40, msg, 0x11, scale);
         } else if (state->active != 0) {
-            if (state->limit > g_hud_l08_bar_threshold) {
+            if (state->limit > g_hud_bar_threshold_l08) {
                 text_draw_centered_medium(0x100, 0x18, 0x80008000, GetLocalizedString(0x2deb), 10);
                 sprintf(text, g_str_gauge_limit_format, __extendsfdf2(state->limit));
                 text_draw_centered_large(0x100, 0x28, 0x80008000, text, 3);
@@ -118,21 +118,21 @@ void hud_draw_health_gauge_us2(Moby *object)
             int i = 6;
             float size, x, y;
             int color;
-            float t, base, a, b, angle_a, angle_b;
-            t = IntToFloat(state->hit_timer);
-            t /= IntToFloat(g_hover_frame_limit);
-            size = math_square(t) * 32.0f;
-            base = g_gauge_base_offset * math_ease_out_quad(t);
-            fade = FloatToInt(t * 128.0f) << 24;
+            float progress, slide_x, jitter_x, jitter_y, angle_x, angle_y;
+            progress = IntToFloat(state->hit_timer);
+            progress /= IntToFloat(g_hover_frame_limit);
+            size = math_square(progress) * 32.0f;
+            slide_x = g_gauge_base_offset * math_ease_out_quad(progress);
+            fade = FloatToInt(progress * 128.0f) << 24;
             y = 16.0f - size * 0.5f;
-            x = base - size * 0.5f;
-            angle_a = math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l08) * 0.025f);
-            angle_b = math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l08) * PER_SEC(2));
-            a = FastSin(angle_a) * 2.0f * state->shake;
-            b = FastCos(angle_b) * 2.0f * state->shake;
+            x = slide_x - size * 0.5f;
+            angle_x = math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l08) * 0.025f);
+            angle_y = math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l08) * PER_SEC(2));
+            jitter_x = FastSin(angle_x) * 2.0f * state->shake;
+            jitter_y = FastCos(angle_y) * 2.0f * state->shake;
             tex = tex_get_effect_descriptor_us2(g_gauge_tex_base_d + state->texture);
             color = fade | 0x808080;
-            AppendSubpixelTexturedScreenQuad(x + a, g_gauge_screen_y + b + (1.0f - state->shake) * 4.0f + y, size, size, 0, 0, 0x20, 0x20, color, tex);
+            AppendSubpixelTexturedScreenQuad(x + jitter_x, g_gauge_screen_y + jitter_y + (1.0f - state->shake) * 4.0f + y, size, size, 0, 0, 0x20, 0x20, color, tex);
             tex = tex_get_effect_descriptor_us2(g_gauge_tex_base_f + state->texture);
             AppendSubpixelTexturedScreenQuad(x, g_gauge_screen_y + 32.0f, size, 32.0f, 0, 0, 0x20, 0x20, color, tex);
             tex = tex_get_effect_descriptor_us2(g_gauge_tex_base_g + state->texture);
@@ -150,28 +150,28 @@ void hud_draw_health_gauge_us2(Moby *object)
         }
     }
     tex = tex_get_effect_descriptor_us2(g_gauge_tex_base_a + state->texture);
-    DrawTexturedQuad(FloatToInt(g_gauge_l08_screen_x), g_screen_height - 0x50, 0x40, 0x40, 0, 0, 0x40, 0x40, g_gauge_quad_color, tex);
+    DrawTexturedQuad(FloatToInt(g_gauge_screen_x_l08), g_screen_height - 0x50, 0x40, 0x40, 0, 0, 0x40, 0x40, g_gauge_quad_color, tex);
     tex = tex_get_effect_descriptor_us2(g_gauge_tex_base_b + state->texture);
-    DrawTexturedQuad(FloatToInt(g_gauge_l08_screen_x) + 0x40, g_screen_height - 0x50, 0x40, 0x40, 0, 0, 0x40, 0x40, g_gauge_quad_color, tex);
+    DrawTexturedQuad(FloatToInt(g_gauge_screen_x_l08) + 0x40, g_screen_height - 0x50, 0x40, 0x40, 0, 0, 0x40, 0x40, g_gauge_quad_color, tex);
     tex = tex_get_effect_descriptor_us2(g_gauge_tex_base_c + state->texture);
     {
         float distance = g_gauge_distance_scale * (FastVecLength(state) * DEG(1));
         float frame = g_hover_cruise_speed * PER_SEC(1);
         angle = FastAddRotations(distance / frame, g_gauge_angle_offset_deg * DEG(1));
     }
-    AppendRotatedSpriteQuad(g_gauge_l08_screen_x + 32.0f, (float)(g_screen_height - 0x30), 32.0f, 32.0f, angle, 0x20, 0x20, tex, 0xFFFFF3, 0x60808080, 0, 0, 0.5f, 0.35f);
+    AppendRotatedSpriteQuad(g_gauge_screen_x_l08 + 32.0f, (float)(g_screen_height - 0x30), 32.0f, 32.0f, angle, 0x20, 0x20, tex, 0xFFFFF3, 0x60808080, 0, 0, 0.5f, 0.35f);
     {
         float rate = math_fabs(state->speed) * DEG(1);
         float scaled = g_gauge_rate_scale * rate;
         angle = FastAddRotations(g_gauge_angle_base_deg * DEG(1), scaled);
     }
-    AppendRotatedSpriteQuad(g_gauge_l08_screen_x + 64.0f + 32.0f, (float)(g_screen_height - 0x30), 32.0f, 32.0f, angle, 0x20, 0x20, tex, 0xFFFFF3, 0x60808080, 0, 0, 0.5f, 0.35f);
+    AppendRotatedSpriteQuad(g_gauge_screen_x_l08 + 64.0f + 32.0f, (float)(g_screen_height - 0x30), 32.0f, 32.0f, angle, 0x20, 0x20, tex, 0xFFFFF3, 0x60808080, 0, 0, 0.5f, 0.35f);
     delta = g_hero.ship_hp - state->shown;
     delta *= 0.2f;
     {
-        float d = math_fabs(delta);
-        if (d > 1.0f)
-            delta /= d;
+        float magnitude = math_fabs(delta);
+        if (magnitude > 1.0f)
+            delta /= magnitude;
     }
     state->shown += delta;
     level = FloatToInt(state->shown * 251.0f / g_hero.ship_hp_max) + 2;

@@ -12,7 +12,7 @@
 extern ChainLinkPalette g_particle_texture_table_l02;
 
 /* Creates one link of the glowing chain, joins it to the previous link and returns it. */
-char *part_spawn_chain_link(VecQuad *pos, char *prev, int flag, float scale) {
+char *part_spawn_chain_link(VecQuad *pos, Particle *prev, int flag, float scale) {
     Particle *node = part_alloc(0x1E);
     char *tail;
     char *ptail;
@@ -29,7 +29,7 @@ char *part_spawn_chain_link(VecQuad *pos, char *prev, int flag, float scale) {
             *(VecQuad *)node->position = *pos;
             *(short *)(tail + 0x1E) = 1;
         } else {
-            vec_copy(node->position, prev + 0x10);
+            vec_copy(node->position, prev->position);
             node->position[2] -= 0.15f;
             *(short *)(tail + 0x1E) = 0;
         }
@@ -37,8 +37,8 @@ char *part_spawn_chain_link(VecQuad *pos, char *prev, int flag, float scale) {
             *(short *)(tail + 0x1E) = 0xFF;
         node->texture = g_particle_texture_table_l02.ids_078[0];
         if (prev != 0) {
-            ptail = prev + 0x20;
-            if (node->texture == *(u8 *)(prev + 2))
+            ptail = prev->data;
+            if (node->texture == prev->texture)
                 node->texture = g_particle_texture_table_l02.ids_078[1];
             *(char **)(tail + 0x10) = prev;
             *(char **)(ptail + 0x14) = node;

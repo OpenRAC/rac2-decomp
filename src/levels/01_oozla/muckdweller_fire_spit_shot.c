@@ -21,7 +21,7 @@
 #include "globals/moby_entry.h"
 #include "structs/camera.h"
 
-extern CheckpointState g_level_l01_checkpoint;
+extern CheckpointState g_level_checkpoint_l01;
 
 extern MobyEntry *g_moby_pool_start_l01 __attribute__((sda));
 extern LevelPath *g_paths_l01[] NOT_SDA;
@@ -252,7 +252,7 @@ void muckdweller_tick_timers(Moby *moby)
     u32 value;
     MuckdwellerVars *vars = moby->pvars;
 
-    gfx_update_color_fade(moby, (u8 *)vars + 0x100);
+    gfx_update_color_fade(moby, &vars->fade);
     value = moby->state_time;
     if (value <= 0xFFFE) {
         moby->state_time = value + 1;
@@ -373,7 +373,7 @@ void collectible_marker_update(Moby *obj) {
         if (obj->mission != 255) {
             s32 nibble;
             id = (u16)obj->uid;
-            if (g_level_l01_checkpoint.mobys.gone[(s16)id] != 0) goto activate;
+            if (g_level_checkpoint_l01.mobys.gone[(s16)id] != 0) goto activate;
             nibble = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index[0] << 10)];
             if ((id & 1) ? ((nibble >> 4) & 7) : (nibble & 7)) {
 activate:
@@ -409,26 +409,20 @@ void moby_set_flag_bits(Moby *moby) {
     moby->flags |= 0x802;
 }
 
-/* cam_get_path_status */
-typedef struct Entry {
-    char pad0[0x38];
-    u8 f38;
-    u8 f39;
-} Entry;
 
-extern u8 *g_camera_defs_l01 __attribute__((sda));
+extern CameraDef *g_camera_defs_l01 __attribute__((sda));
 
 extern s32 cam_is_hero_in_trigger(void *);
 
 /* Tells whether the camera path is done (-1), blocked (1) or still free (0). */
 s32 cam_get_path_status(Camera *camera, u8 *other)
 {
-    Entry *entry = *(Entry **)(g_camera_defs_l01 + camera->def_index * 0x20 + 0x1C);
+    PathCameraInfo *entry = g_camera_defs_l01[camera->def_index].info;
     s32 result;
 
-    if (entry->f39 != 0) {
+    if (entry->finished != 0) {
         result = -1;
-    } else if (entry->f38 != 0) {
+    } else if (entry->started != 0) {
         result = 1;
     } else if (other != 0 && *(s16 *)(other + 0x7E) == 0) {
         result = 0;

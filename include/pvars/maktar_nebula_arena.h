@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Class 2905.
  * Its update: UpdateArenaController.
@@ -37,7 +39,7 @@ typedef struct MaktarNebulaArenaVars {
     /* 0x0BC */ u32 best_time;
     /* 0x0C0 */ void *camera;
     /* 0x0C4 */ u8 pad_0C4[0xC];
-    /* 0x0D0 */ s32 boss;
+    /* 0x0D0 */ struct Moby *boss;
     /* 0x0D4 */ u8 pad_0D4[0x4];
     /* 0x0D8 */ s32 spawn_slot;
     /* 0x0DC */ u8 pad_0DC[0x8];

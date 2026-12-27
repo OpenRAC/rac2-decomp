@@ -2,16 +2,16 @@
 #include "moby_classes.h"
 #include "structs/moby.h"
 
-extern unsigned short *g_chickenbot_l02_group_lists[];
-extern char *g_chickenbot_l02_moby_base __attribute__((sda));
+extern unsigned short *g_chickenbot_group_lists_l02[];
+extern char *g_chickenbot_moby_base_l02 __attribute__((sda));
 
 /* Goes through every object in this one's group and alerts each Megacorp Chickenbot. */
 void chickenbot_alert_group(Moby *self)
 {
     if (self->group != MOBY_NO_GROUP) {
-        unsigned short *list = g_chickenbot_l02_group_lists[self->group];
+        unsigned short *list = g_chickenbot_group_lists_l02[self->group];
         if (list != 0) {
-            char *base = g_chickenbot_l02_moby_base;
+            char *base = g_chickenbot_moby_base_l02;
             unsigned short *entry = list;
             int key;
             do {
@@ -24,16 +24,16 @@ void chickenbot_alert_group(Moby *self)
     }
 }
 
-extern unsigned short *g_moby_l04_alert_group_lists[];
-extern char *g_moby_l04_alert_moby_base __attribute__((sda));
+extern unsigned short *g_moby_alert_group_lists_l04[];
+extern char *g_moby_alert_moby_base_l04 __attribute__((sda));
 
 /* Goes through every object in this one's group and sets the alert flag on each object of one particular kind. */
-void moby_l04_set_group_alert_flag(Moby *self)
+void moby_set_group_alert_flag_l04(Moby *self)
 {
     if (self->group != MOBY_NO_GROUP) {
-        unsigned short *list = g_moby_l04_alert_group_lists[self->group];
+        unsigned short *list = g_moby_alert_group_lists_l04[self->group];
         if (list != 0) {
-            char *base = g_moby_l04_alert_moby_base;
+            char *base = g_moby_alert_moby_base_l04;
             unsigned short *entry = list;
             int key;
             do {
@@ -46,16 +46,16 @@ void moby_l04_set_group_alert_flag(Moby *self)
     }
 }
 
-extern unsigned short *g_moby_l17_alert_group_lists[];
-extern char *g_moby_l17_alert_moby_base __attribute__((sda));
+extern unsigned short *g_moby_alert_group_lists_l17[];
+extern char *g_moby_alert_moby_base_l17 __attribute__((sda));
 
 /* Goes through every object in this one's group and sets the alert flag on each object of one particular kind. */
-void moby_l17_set_group_alert_flag(Moby *self)
+void moby_set_group_alert_flag_l17(Moby *self)
 {
     if (self->group != MOBY_NO_GROUP) {
-        unsigned short *list = g_moby_l17_alert_group_lists[self->group];
+        unsigned short *list = g_moby_alert_group_lists_l17[self->group];
         if (list != 0) {
-            char *base = g_moby_l17_alert_moby_base;
+            char *base = g_moby_alert_moby_base_l17;
             unsigned short *entry = list;
             int key;
             do {
@@ -68,16 +68,16 @@ void moby_l17_set_group_alert_flag(Moby *self)
     }
 }
 
-extern unsigned short *g_moby_l26_alert_group_lists[];
-extern char *g_moby_l26_alert_moby_base __attribute__((sda));
+extern unsigned short *g_moby_alert_group_lists_l26[];
+extern char *g_moby_alert_moby_base_l26 __attribute__((sda));
 
 /* Goes through every object in this one's group and sets the alert flag on each object of one particular kind. */
-void moby_l26_set_group_alert_flag(Moby *self)
+void moby_set_group_alert_flag_l26(Moby *self)
 {
     if (self->group != MOBY_NO_GROUP) {
-        unsigned short *list = g_moby_l26_alert_group_lists[self->group];
+        unsigned short *list = g_moby_alert_group_lists_l26[self->group];
         if (list != 0) {
-            char *base = g_moby_l26_alert_moby_base;
+            char *base = g_moby_alert_moby_base_l26;
             unsigned short *entry = list;
             int key;
             do {

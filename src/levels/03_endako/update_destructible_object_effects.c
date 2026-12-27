@@ -43,7 +43,7 @@ void UpdateDestructibleObjectEffects(Moby *moby) {
         { u16 *flags=(u16 *)&moby->flags;
           *flags |= 0x41;
           vars->timer=30; }
-        moby_l00_spawn_child(moby,0xf40,0);
+        moby_spawn_child_l00(moby,0xf40,0);
         moby_set_state(moby,3,-1);
         break;
     }

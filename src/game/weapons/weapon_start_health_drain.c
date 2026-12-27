@@ -7,6 +7,7 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 #include "globals/health_drain_entry.h"
 #include "globals/health_drain_slots_data.h"
 #include "globals/health_drain_attacker.h"
@@ -15,7 +16,6 @@ extern unsigned char g_weapon_mods_owned[] MACRO_ADDR;
 extern HealthDrainEntry g_health_drain_table[2][119];
 extern HealthDrainSlotsData g_health_drain_slots[30];
 extern HealthDrainAttacker *g_health_drain_attacker __attribute__((sda));
-extern int moby_find_entry_index_by_id(int);
 /* Tells if a weapon number is one of the special ones. */
 static __inline__ int IsSpecial1271(int id)
 {
@@ -87,7 +87,7 @@ int weapon_start_health_drain(Moby *target,int weapon_id,int owner)
                     slot->alpha=0xff0000;slot->zero=0.0f;slot->active=1;
                     result=0;
                     if(health->health<=slot->zero && g_health_drain_attacker) {
-                        FastVecScale(backwards,slot->object+0xc0,-1.0f);
+                        FastVecScale(backwards,slot->object->rot_rows[0],-1.0f);
                         vec_scale_to_length(damage.push.f,damage.push.f,0.0016666668f);
                         g_health_drain_attacker->owner=slot->owner;
                         make_hit_descriptor(damage.push.f,g_health_drain_attacker,0x810000,backwards,0.001f);

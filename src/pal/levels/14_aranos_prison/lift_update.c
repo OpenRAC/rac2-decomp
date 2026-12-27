@@ -13,12 +13,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern int moby_is_hit_by_player_or_aim(char *);
-
 /* A lift that travels between its start height (0x68) and its target (0x64): state 0 sets it
    up, state 1 waits for the hero (or a trigger) and starts it with its travel sound, states 2
    and 3 ease it up and down and stop the sound on arrival. Riders follow its movement. */
-void lift_l14_update_pal(Moby *moby)
+void lift_update_l14_pal(Moby *moby)
 {
     Vec4 pos, rot, delta;
     AranosPrisonLiftVars *state = moby->pvars;

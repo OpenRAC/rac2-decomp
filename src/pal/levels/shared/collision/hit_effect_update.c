@@ -20,7 +20,7 @@ void hit_effect_update_pal(Moby *moby)
     float velocity[4] __attribute__((aligned(16)));
     float random_dir[4] __attribute__((aligned(16)));
     Moby *target = ((HitEffectVars *)moby->pvars)->target;
-    int i;
+    int sparks_left;
     if (!target || target->state == 0xFE || target->state == 0xFD) {
         DeleteMoby(moby);
         return;
@@ -33,7 +33,7 @@ void hit_effect_update_pal(Moby *moby)
         vec_build_spherical_offset(direction, PAL_SPEED(1.0f), moby->rot[2], -moby->rot[1]);
         moby_transform_joint_to_world(moby, 0, position);
         SpawnDirectedEffectObject_pal(moby, position, direction, 0x4B);
-        i = 4;
+        sparks_left = 4;
         do {
             *(VecQuad *)random_dir = 0;
             random_dir[0] = math_random_float_range(-1.0f, 1.0f);
@@ -44,7 +44,7 @@ void hit_effect_update_pal(Moby *moby)
             FastVecAdd(velocity, direction, velocity);
             vec_scale_to_length(velocity, velocity, math_random_float_range(0.060000002f, 0.120000005f));
             part_spawn_velocity_particle(position, velocity, 0x5F2F4F6F, math_random_int_range(4,8), 50000.0f);
-        } while (--i >= 0);
+        } while (--sparks_left >= 0);
         vec_scale_to_length(direction, direction, PAL_SPEED(PER_SEC_SQ(30)));
         part_spawn_velocity_particle(position, direction, 0x2F4F7F7F, math_random_int_range(3,6), 500000.0f);
     }

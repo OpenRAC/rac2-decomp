@@ -2,12 +2,12 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "structs/vendor.h"
+#include "game/gameplay.h"
 
 extern VendorState g_vendor_menu_state_l00;
 extern float g_pal_aspect_scale_l00 __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
-extern unsigned int level_get_native_table_entry(int);
 
 /* Draws the selected item's price with a bolt icon (in red when too expensive) and the item's name below. */
 void shop_draw_price_and_description_us2(void) {

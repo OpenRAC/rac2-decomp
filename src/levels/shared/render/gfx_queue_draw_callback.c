@@ -18,7 +18,6 @@
 #include "game/particles.h"
 #include "game/ui.h"
 
-
 /* The private data of the object, as far as this file uses it. */
 typedef struct ThrownProjectile2Vars {
     /* 0x00 */ u8 pad_00[0x8];
@@ -37,17 +36,13 @@ typedef struct BouncingProjectile2Vars {
     /* 0x1C */ s32 unk_1C;
 } BouncingProjectile2Vars;
 
-
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern int g_thrown_l08_ignored_update_func __attribute__((sda));
-extern int g_thrown_l08_ripple_patches __attribute__((sda)), g_thrown_l08_ripple_patch_count __attribute__((sda));
-extern CollisionHit g_thrown_l08_coll_result;
-extern WeaponRow g_thrown_l08_weapon_table[];
-extern void ref_L08_0039DBE8_06(void *);
+extern int g_thrown_ignored_update_func_l08 __attribute__((sda));
+extern int g_thrown_ripple_patches_l08 __attribute__((sda)), g_thrown_ripple_patch_count_l08 __attribute__((sda));
+extern CollisionHit g_thrown_coll_result_l08;
+extern WeaponRow g_thrown_weapon_table_l08[];
 extern char *moby_spawn_scaled_effect(void *, float);
 extern void effect_slot_free(int);
-extern void ref_L08_0039DBE8_05(void *, void *, void *);
-
 
 typedef struct {
     float velocity[4];                       /* 0x00 */
@@ -77,7 +72,6 @@ typedef struct {
 
 extern void *SpawnJointFollowParticle(void *, float, int, int, int);
 extern void refresh_moby_spatial_bounds(void *);
-
 
 extern f32 g_fov_tangent_l08;
 
@@ -249,7 +243,6 @@ void moby_set_group_flags(s32 group_index, s32 hide_mode, s32 active_mode, s32 c
     }
 }
 
-
 /* Splits a four-float vector: two components give an angle, 0x45AFDF66 marks an
    already-resolved vector. */
 void vec_resolve_direction(u8 *input, f32 *out_angle, f32 *out_scale_a, f32 *out_scale_b) {
@@ -341,9 +334,8 @@ void thread_call_var_args_worker(s32 first, s32 second, ...) {
     text_expand_number_template(first, second, (char *)__builtin_next_arg(second) - 0x30);
 }
 
-
 /* Moves a thrown projectile each frame, checks what it hits, and bounces it or sets it off. */
-void thrown_l08_projectile_update(Moby *moby) {
+void thrown_projectile_update_l08(Moby *moby) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -364,14 +356,14 @@ void thrown_l08_projectile_update(Moby *moby) {
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, PER_SEC_SQ(11));
-    ref_L08_0039DBE8_06(moby);
+    part_emit_sparkle(moby);
     frame.packet.source = moby;
     frame.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_thrown_l08_weapon_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_thrown_weapon_table_l08[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -383,14 +375,14 @@ void thrown_l08_projectile_update(Moby *moby) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec4 *spread;
-            RippleDisturb(g_thrown_l08_ripple_patches, g_thrown_l08_ripple_patch_count, 1,
+            RippleDisturb(g_thrown_ripple_patches_l08, g_thrown_ripple_patch_count_l08, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
             vars->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = moby->position[0];
             frame.position.f[1] = moby->position[1];
-            frame.position.f[2] = g_thrown_l08_coll_result.point.f[2];
+            frame.position.f[2] = g_thrown_coll_result_l08.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
                 effect[0x23] = 0x70;
@@ -407,30 +399,30 @@ void thrown_l08_projectile_update(Moby *moby) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (sparks_left >= 0);
         } else {
-            /* The hit branch re-reads the &g_thrown_l08_coll_result record through its own pointer and has its
+            /* The hit branch re-reads the &g_thrown_coll_result_l08 record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Moby *model;
             Moby *hit;
-            hit = g_thrown_l08_coll_result.moby;
+            hit = g_thrown_coll_result_l08.moby;
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
-                    model = g_thrown_l08_coll_result.moby;
-                    if (((int)model->update) != g_thrown_l08_ignored_update_func || model->oclass == 0x336) {
+                    model = g_thrown_coll_result_l08.moby;
+                    if (((int)model->update) != g_thrown_ignored_update_func_l08 || model->oclass == 0x336) {
                         moby->command = 1;
-                        qcopy(moby->position, &g_thrown_l08_coll_result.point);
-                        reflect_vector(&frame.velocity, vars, &g_thrown_l08_coll_result.normal);
+                        qcopy(moby->position, &g_thrown_coll_result_l08.point);
+                        reflect_vector(&frame.velocity, vars, &g_thrown_coll_result_l08.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                        vec_scale_to_length(&frame.normal, &g_thrown_l08_coll_result.normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_thrown_coll_result_l08.normal, 1.0f);
                     }
                 }
             } else {
-                if (g_thrown_l08_coll_result.surface >= 1) {
+                if (g_thrown_coll_result_l08.surface >= 1) {
                     moby->command = 1;
-                    qcopy(moby->position, &g_thrown_l08_coll_result.point);
-                    reflect_vector(&frame.velocity, vars, &g_thrown_l08_coll_result.normal);
+                    qcopy(moby->position, &g_thrown_coll_result_l08.point);
+                    reflect_vector(&frame.velocity, vars, &g_thrown_coll_result_l08.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_thrown_l08_coll_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_thrown_coll_result_l08.normal, 1.0f);
                 }
             }
         }
@@ -440,21 +432,17 @@ void thrown_l08_projectile_update(Moby *moby) {
     }
     if (moby->command) {
         effect_slot_free(vars->unk_1C);
-        ref_L08_0039DBE8_05(moby, &frame.velocity, &frame.normal);
+        part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
     }
 }
 
-
 extern unsigned char g_bouncing_weapon_index;
-extern WeaponRow g_bouncing_l08_weapon_table[];
-extern CollisionHit g_bouncing_l08_coll_result;
-extern int g_bouncing_l08_ignored_update_func __attribute__((sda));
-extern void ref_L08_0039E000_03(void *);
-extern void ref_L08_0039E000_04(void *, void *, void *);
-extern void ref_L08_0039E000_05(void *, void *, void *);
+extern WeaponRow g_bouncing_weapon_table_l08[];
+extern CollisionHit g_bouncing_coll_result_l08;
+extern int g_bouncing_ignored_update_func_l08 __attribute__((sda));
 
 /* Moves a thrown projectile each frame like the one above, but counts its bounces and changes its result after 20. */
-void bouncing_l08_projectile_update(Moby *moby) {
+void bouncing_projectile_update_l08(Moby *moby) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
@@ -471,13 +459,13 @@ void bouncing_l08_projectile_update(Moby *moby) {
     FastVecAdd(position, position, vars);
     gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
-    ref_L08_0039E000_03(moby);
+    part_spawn_random_bubble(moby);
     frame.packet.source = moby;
     frame.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_bouncing_l08_weapon_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_bouncing_weapon_table_l08[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -487,30 +475,30 @@ void bouncing_l08_projectile_update(Moby *moby) {
     frame.packet.strength = 1;
     vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
-        hit = g_bouncing_l08_coll_result.moby;
+        hit = g_bouncing_coll_result_l08.moby;
         if (hit) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
-                model = g_bouncing_l08_coll_result.moby;
-                if (((int)model->update) != g_bouncing_l08_ignored_update_func || model->oclass == 0x336) {
+                model = g_bouncing_coll_result_l08.moby;
+                if (((int)model->update) != g_bouncing_ignored_update_func_l08 || model->oclass == 0x336) {
                     moby->command = 1;
                     {
-                        Vec4 *source = &g_bouncing_l08_coll_result.point;
+                        Vec4 *source = &g_bouncing_coll_result_l08.point;
                         void *dest = moby->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, vars, &g_bouncing_l08_coll_result.normal);
+                    reflect_vector(&frame.velocity, vars, &g_bouncing_coll_result_l08.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_bouncing_l08_coll_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_bouncing_coll_result_l08.normal, 1.0f);
                 }
             }
         } else {
-            if (g_bouncing_l08_coll_result.surface > 0) {
+            if (g_bouncing_coll_result_l08.surface > 0) {
                 moby->command = 1;
-                qcopy(position, &g_bouncing_l08_coll_result.point);
-                reflect_vector(&frame.velocity, vars, &g_bouncing_l08_coll_result.normal);
+                qcopy(position, &g_bouncing_coll_result_l08.point);
+                reflect_vector(&frame.velocity, vars, &g_bouncing_coll_result_l08.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                vec_scale_to_length(&frame.normal, &g_bouncing_l08_coll_result.normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_bouncing_coll_result_l08.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
@@ -520,12 +508,11 @@ void bouncing_l08_projectile_update(Moby *moby) {
     if (moby->command) {
         effect_slot_free(vars->unk_1C);
         if (vars->unk_14 < 20)
-            ref_L08_0039E000_04(moby, &frame.velocity, &frame.normal);
+            part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
         else
-            ref_L08_0039E000_05(moby, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(moby, &frame.velocity, &frame.normal);
     }
 }
-
 
 /* Spawns a bolt (moby class 1258) at pos, moving by dir each frame and pitched and turned to
    face it, with two trail particles. Its collision test skips owner, and lifetime sets its
@@ -641,9 +628,6 @@ destroy:
     DeleteMoby(moby);
 }
 
-
-extern void *part_spawn_owned_effect(void *, void *);
-
 /* Keeps a child object at points 7 and 8 of obj: spawns a missing one,
  * otherwise moves it there and copies the parent's orientation. */
 void UpdateAttachedChildObjects(Moby *moby) {
@@ -664,6 +648,5 @@ void UpdateAttachedChildObjects(Moby *moby) {
         }
     }
 }
-
 
 extern void refresh_moby_spatial_bounds();

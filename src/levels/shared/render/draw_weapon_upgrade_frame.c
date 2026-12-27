@@ -4,6 +4,7 @@
 #include "pvars/goal_controller.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "globals/flare_state.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
@@ -35,7 +36,7 @@ void draw_weapon_upgrade_frame(void)
 }
 
 extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
-extern int g_burst_l00_particle_count __attribute__((sda));
+extern int g_burst_particle_count_l00 __attribute__((sda));
 extern int g_burst_color_pair[2];
 extern float g_burst_y_velocity_range __attribute__((sda));
 extern float g_burst_z_velocity_range;
@@ -44,14 +45,14 @@ extern CameraSystem g_camera_l00;
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 
 /* Throws a burst of randomly aimed, randomly coloured particles from the controller's position. */
-void part_l00_spawn_random_burst(Moby *object)
+void part_spawn_random_burst_l00(Moby *object)
 {
     union { VecQuad q; float f[4]; } vectors[2];
     GoalControllerVars *state=object->pvars;
     int saved=rand();
     int i=0;
     srand(state->random_seed);
-    while(i<g_burst_l00_particle_count) {
+    while(i<g_burst_particle_count_l00) {
         float speed,blend;
         int color;
         unsigned char random;
@@ -61,8 +62,8 @@ void part_l00_spawn_random_burst(Moby *object)
         vectors[1].f[1]=math_random_signed_float_range(0.0f,g_burst_y_velocity_range);
         vectors[1].f[2]=math_random_signed_float_range(0.0f,g_burst_z_velocity_range);
         vectors[0].q=vectors[1].q;
-        matrix_mul_vec3(vectors,vectors,(char *)g_camera_l00.matrix[0]);
-        FastVecAdd(vectors,vectors,(char *)g_camera_l00.pos);
+        matrix_mul_vec3(vectors,vectors,g_camera_l00.matrix[0]);
+        FastVecAdd(vectors,vectors,g_camera_l00.pos);
         speed=math_random_float_range(g_burst_speed_range[0],g_burst_speed_range[1]);
         blend=math_random_float_range(0.0f,1.0f);
         color=FastTweenColor(g_burst_color_pair[0],g_burst_color_pair[1],blend);
@@ -106,17 +107,6 @@ void DrawThreeObjectCounters(Moby *object)
     text_draw_coloured(g_burst_text_params_a[4], g_burst_text_params_a[5], g_burst_text_params_b_gp, buffer, -1);
 }
 
-typedef struct {
-    Moby *target;
-    int active;
-    float intensity;
-    int pad;
-    short alpha[16];
-    short texture[16];
-    unsigned int color[16];
-    float offset[16];
-    float scale[16];
-} FlareState;
 extern FlareState g_lens_flare_state_l00;
 extern int g_reticle_screen_params[] __attribute__((sda));
 /* Effect texture base (.bss, set by lens_flare_update); read as retail's tied lui/lw. */
@@ -140,13 +130,13 @@ void DrawLevelLensFlare(Moby *object)
     int *baseSize;
     int *texBase;
 
-    if (g_lens_flare_state_l00.active != 1 || (g_lens_flare_state_l00.target->state & 0x80)) {
+    if (g_lens_flare_state_l00.active != 1 || (((Moby *)g_lens_flare_state_l00.target)->state & 0x80)) {
         g_lens_flare_state_l00.active = 0;
         return;
     }
     if (g_lens_flare_state_l00.intensity <= 0.0f)
         return;
-    distance = fast_vec_dist((char *)g_camera_l00.pos, work);
+    distance = fast_vec_dist(g_camera_l00.pos, work);
     baseSize = g_burst_base_size;
     center[0] = IntToFloat(g_reticle_screen_params[0]);
     center[1] = IntToFloat(g_reticle_screen_params[1]);

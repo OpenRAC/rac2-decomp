@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "vector_math.h"
 
 #define SPARK_LIFE 20
@@ -9,7 +10,7 @@ extern Particle *part_spawn_ground_effect(void *position, int life, float end_si
 
 /* Throws eight pairs of sparks in random directions, one in a colour and a smaller white one that spins the other
    way. */
-void part_l00_spawn_spark_pairs_2(void *position, int color)
+void part_spawn_spark_pairs_2_l00(void *position, int color)
 {
     float velocity[4] __attribute__((aligned(16)));
     float place[4] __attribute__((aligned(16)));

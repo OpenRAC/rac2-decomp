@@ -23,7 +23,7 @@ extern void hero_update_held_object_pal(void);
    byte is 1, then that byte gates the sub-updates twice more and gates the arms block, which
    republishes the ambient float and hands an armed record to a helper before clearing it.
    The closing tail always runs, from the hero position block. */
-void hero_l00_update_frame_pal(void)
+void hero_update_frame_l00_pal(void)
 {
     HeroMotion *hero;
 

@@ -10,31 +10,31 @@ extern float g_sway_amplitude_decay_rate __attribute__((sda));
 /* Scales the controller of the object: when the controller is idle its position is copied to
  * the object, otherwise the controller's values are scaled and written back.
  */
-void sway_update_decaying_pal(Moby *obj) {
-    BarrierPiecesVars *vars = obj->pvars;
+void sway_update_decaying_pal(Moby *moby) {
+    BarrierPiecesVars *vars = moby->pvars;
     f32 offset[4];
-    f32 phase_sin, amount, dx, dy, decay_rate, new_phase;
+    f32 wave, amount, offset_x, offset_y, decay_rate, new_phase;
 
     if (vars->amplitude == 0.0f) {
         if (vars->turn_speed == 0.0f)
             return;
-        vec_copy(obj->rot_rows[2], vars->up);
+        vec_copy(moby->rot_rows[2], vars->up);
         vars->turn_speed = 0.0f;
         return;
     }
-    phase_sin = FastSin(vars->phase);
+    wave = FastSin(vars->phase);
     amount = vars->amplitude;
-    dx = FastCos(vars->angle);
-    amount = amount * phase_sin;
-    dx = dx * amount;
-    offset[0] = dx;
-    dy = FastSin(vars->angle);
-    dy = dy * amount;
-    offset[1] = dy;
+    offset_x = FastCos(vars->angle);
+    amount = amount * wave;
+    offset_x = offset_x * amount;
+    offset[0] = offset_x;
+    offset_y = FastSin(vars->angle);
+    offset_y = offset_y * amount;
+    offset[1] = offset_y;
     offset[2] = 0.0f;
-    matrix_mul_vec3(offset, offset, obj->rot_rows);
+    matrix_mul_vec3(offset, offset, moby->rot_rows);
     offset[3] = 0.0f;
-    FastVecAdd(obj->rot_rows[2], offset, vars);
+    FastVecAdd(moby->rot_rows[2], offset, vars);
     new_phase = FastAddRotations(vars->phase, vars->turn_speed);
     decay_rate = g_sway_amplitude_decay_rate;
     vars->phase = new_phase;

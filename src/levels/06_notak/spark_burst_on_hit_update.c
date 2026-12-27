@@ -246,7 +246,7 @@ void group_switch_update(char *moby_in)
             *(VecQuad *)spray_velocity = 0;
             spray_velocity[2] = PER_SEC(5);
             moby_compute_local_point(s1, spray_position, -1.5f, 0.0f, 1.0f);
-            part_l01_spawn_spark_burst(spray_position, spray_velocity, 1, 0x40F0E0D0, 0, PER_SEC(2.5f), 2.0f, 1.02f);
+            part_spawn_spark_burst_l01(spray_position, spray_velocity, 1, 0x40F0E0D0, 0, PER_SEC(2.5f), 2.0f, 1.02f);
         }
         if (fast_dec_word_timer(&vars->restart_delay)) {
             s1->in_view = 0;

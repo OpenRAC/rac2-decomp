@@ -15,7 +15,7 @@ extern int g_tether_reset_value __attribute__((sda));
 
 extern float g_tether_strand_length __attribute__((sda));
 
-extern int g_tether_l02_state_word;
+extern int g_tether_state_word_l02;
 
 extern int g_tether_state_flag;
 
@@ -35,7 +35,7 @@ extern int g_tether_l02_height_phase __attribute__((sda));
 
 extern int g_tether_lateral_phase __attribute__((sda));
 
-extern int g_tether_l02_wave_phase_2 __attribute__((sda));
+extern int g_tether_wave_phase_2_l02 __attribute__((sda));
 
 
 /* Sets up the tether strand points the first time it runs, laying them out in
@@ -50,7 +50,7 @@ void tether_reset_strands(Moby *actor) {
 
     state = actor->pvars;
     if (g_tether_strands_dirty != 0) {
-        g_tether_l02_state_word = g_tether_reset_value;
+        g_tether_state_word_l02 = g_tether_reset_value;
         g_tether_strands_dirty = 0;
         g_tether_state_flag = 0;
         FastVecSub(span, state->end, state->start);
@@ -75,6 +75,6 @@ void tether_reset_strands(Moby *actor) {
         g_tether_strand_lengths[7] = 2;
         g_tether_l02_height_phase = 0;
         g_tether_lateral_phase = 0;
-        g_tether_l02_wave_phase_2 = 0;
+        g_tether_wave_phase_2_l02 = 0;
     }
 }

@@ -10,9 +10,9 @@
 #include "enums/item_id.h"
 typedef float HitVector[4] __attribute__((aligned(16)));
 extern u8 g_item_slot_to_record[];
-extern WeaponRow ref_L00_003AB388_0[];
+extern WeaponRow g_weapon_table[];
 extern char *g_collision_result_moby;
-extern char *ref_L00_003AB388_2[];
+extern char *g_nearby_mobys[];
 extern void *g_turret_target_moby_l00 MACRO_ADDR;
 extern int weapon_start_health_drain_pal(void *,int,void *);
 extern int coll_process_hit(void *,int,void *,void *,float);
@@ -38,7 +38,7 @@ void seeker_apply_projectile_hit_pal(Moby *moby, void *direction, void *position
     hit.active = 1;
     hit.owner = moby;
     hit.damage = ((WeaponRow *)(
-        g_item_slot_to_record[ITEM_SEEKER_GUN] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].damage;
+        g_item_slot_to_record[ITEM_SEEKER_GUN] * 0xE0 + (unsigned int)g_weapon_table))[0].damage;
     qcopy(hit.dir, direction);
     vec_scale_to_length(hit.dir, hit.dir, 1.0f);
     target = g_collision_result_moby;
@@ -49,21 +49,21 @@ void seeker_apply_projectile_hit_pal(Moby *moby, void *direction, void *position
     if (target) {
         QueueMobyImpact(target, &hit);
         if (((WeaponRow *)(
-        g_item_slot_to_record[ITEM_SEEKER_GUN] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].level)
+        g_item_slot_to_record[ITEM_SEEKER_GUN] * 0xE0 + (unsigned int)g_weapon_table))[0].level)
             weapon_start_health_drain_pal(target, 0x43, moby->parent);
         else
             weapon_start_health_drain_pal(target, 0x18, moby->parent);
     }
     hit.damage = ((WeaponRow *)(
-        g_item_slot_to_record[ITEM_SEEKER_GUN] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].damage_more[0];
+        g_item_slot_to_record[ITEM_SEEKER_GUN] * 0xE0 + (unsigned int)g_weapon_table))[0].damage_more[0];
     count = coll_process_hit(position, 1, target, &hit, 2.0f);
     if (((WeaponRow *)(
-        g_item_slot_to_record[ITEM_SEEKER_GUN] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].level) {
+        g_item_slot_to_record[ITEM_SEEKER_GUN] * 0xE0 + (unsigned int)g_weapon_table))[0].level) {
         for (i = 0; i < count; i++)
-            weapon_start_health_drain_pal(ref_L00_003AB388_2[i], 0x43, moby->parent);
+            weapon_start_health_drain_pal(g_nearby_mobys[i], 0x43, moby->parent);
     } else {
         for (i = 0; i < count; i++)
-            weapon_start_health_drain_pal(ref_L00_003AB388_2[i], 0x18, moby->parent);
+            weapon_start_health_drain_pal(g_nearby_mobys[i], 0x18, moby->parent);
     }
     gravity_get_up_direction(moby->position, forward, 1);
     FastVecScale(forward, forward, -1.0f);

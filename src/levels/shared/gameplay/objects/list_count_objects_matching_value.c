@@ -23,9 +23,9 @@
  * SOFTWARE.
  */
 #include "structs/moby.h"
+#include "game/moby.h"
 
-extern s32 ref_L05_0037CE08_00(s32);
-extern s32 ref_L05_0037CE08_01(s32);
+extern s32 moby_get_sub_object_stored_value(s32);
 extern s32 g_listed_moby_table_base;
 extern u16 *g_listed_moby_group_lists[];
 
@@ -47,8 +47,8 @@ s32 list_count_objects_matching_value(Moby *object, s32 value) {
     entry = list;
     do {
         offset = (*entry & 0x7FFF) << 8;
-        if (ref_L05_0037CE08_00(g_listed_moby_table_base + offset) == value) {
-            flag = ref_L05_0037CE08_01(g_listed_moby_table_base + offset);
+        if (moby_get_state_value(g_listed_moby_table_base + offset) == value) {
+            flag = moby_get_sub_object_stored_value(g_listed_moby_table_base + offset);
             next = count + 1;
             count = (flag != 0) ? next : count;
         }

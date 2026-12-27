@@ -4,7 +4,6 @@
 #include "game/moby.h"
 #include "game/ui.h"
 
-
 extern f32 g_tab_screen_first_x __attribute__((sda));
 
 extern f32 g_tab_screen_third_x __attribute__((sda));
@@ -25,13 +24,8 @@ extern f32 g_tab_screen_fourth_y;
 
 extern f32 g_tab_screen_fifth_y;
 
-
-extern void tab_screen_update_list(void *a0, int a1);
-
-extern void tab_screen_position_cursor(void *a0);
-
 /* This call target is not the unrelated function at Aranos 0x004370F8. */
-extern void ref_L00_003418C0_00(void *a0);
+extern void noop_a_any(void *a0);
 
 /* Updates the tabbed menu each frame: places its parts, sets the cursor color and returns the selected entry. */
 int tab_screen_update(UiTabScreen *self, int arg1)
@@ -52,10 +46,9 @@ int tab_screen_update(UiTabScreen *self, int arg1)
     *(int *)widget_get_colors(&((UiTabScreen *)self)->cursor) = math_ping_pong_blend_values(0x60442D00, 0x70FFFEED, 20, 0, 0);
     tab_screen_update_list(self, arg1);
     tab_screen_position_cursor(self);
-    ref_L00_003418C0_00(self);
+    noop_a_any(self);
     return ((UiTabScreen *)self)->selected[self->tab];
 }
-
 
 /* Draws one part of the tabbed menu. */
 void tab_screen_draw_part(UiTabScreen *object) {

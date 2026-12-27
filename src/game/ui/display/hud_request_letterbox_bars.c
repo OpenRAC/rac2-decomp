@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs.h"
 #include "game/render.h"
+#include "game/ui.h"
 
    /* current buffer */
-extern void hud_request_letterbox_bars(void);
 extern int g_letterbox_grow_flag __attribute__((sda));
 
 /* Asks for the screen bars at the top to grow. */

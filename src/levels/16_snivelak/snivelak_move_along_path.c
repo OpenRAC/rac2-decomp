@@ -28,7 +28,7 @@ void snivelak_move_along_path(Moby *moby, float dt)
     float distance, heading;
     float *orientation;
     moby->anim_speed = state->path_speed * 3.0f;
-    *(float *)((state->body) + 0x48) = moby->anim_speed;
+    state->body->anim_speed = moby->anim_speed;
     if (state->previous_220 == state->next_target && state->previous_224 == state->neighbor_1F8) {
         qcopy(point, state->point);
     } else {

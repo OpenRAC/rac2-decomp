@@ -19,7 +19,7 @@ void moby_chase_target_update_pal(Moby *moby, char *target, float speed) {
     if (vec_distance_xy(moby->position, target) <= state->move.arrive_distance) {
         moby_step_controller(moby, target, speed);
     } else {
-        moby_l01_turn_toward_target(moby, target);
+        moby_turn_toward_target_l01(moby, target);
     }
 }
 
@@ -30,14 +30,14 @@ extern char *yeedil_boss_find_group_target(char *);
 void enemy_choose_next_state_pal(Moby *moby) {
     YeedilBossVars *state = moby->pvars;
     int last_state = state->previous_mode;
-    int choice;
+    int result;
 
     if (last_state != 2) {
         if (last_state < 3) {
             if (last_state == 1) {
-                choice = yeedil_boss_find_group_target(moby);
-                *(s32 *)&state->prey = choice;
-                if (choice == 0) {
+                result = yeedil_boss_find_group_target(moby);
+                *(s32 *)&state->prey = result;
+                if (result == 0) {
                     moby_set_state(moby, 0xC, 4);
                 } else {
                     moby_set_state(moby, 4, 2);
@@ -46,8 +46,8 @@ void enemy_choose_next_state_pal(Moby *moby) {
             }
         }
     }
-    choice = math_random_int_below(2) + 2;
-    state->choice = choice;
+    result = math_random_int_below(2) + 2;
+    state->choice = result;
     state->timer_1810 = PAL_FRAMES(math_random_int_range(0xB4, 0x168));
     moby_set_state(moby, 3, 1);
 done:

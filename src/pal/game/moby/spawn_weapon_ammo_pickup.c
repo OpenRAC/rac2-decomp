@@ -13,11 +13,12 @@ typedef struct {
     int amount;
     char pad64[4];
     int weapon;
-    float unk_6C;
-    int unk_70;
+    float f6C;
+    int f70;
     char pad74[4];
-    float ground_z;
+    float groundZ;
 } AmmoSpawnData;
+
 extern unsigned int stub_empty_19(int);
 extern int g_spherical_world;
 extern unsigned char g_extras_unlocked_flag;
@@ -54,7 +55,7 @@ char *SpawnWeaponAmmoPickup_pal(float *position, int weapon, int amount, int ext
                   math_random_float_range(4.0f, 8.0f) * (0.020000001f));
     spread = math_random_float_range(180.0f, 360.0f);
     speed = math_random_float_range(10.0f, 15.0f);
-    spawn = cam_moby_create_pal(g_hero.moby, 2, 0xCDB /* moby class 3291 */, 0, position, rotation, velocity,
+    spawn = cam_moby_create_pal(g_hero.moby, 2, 0xCDB, 0, position, rotation, velocity,
                           255, spread, speed);
     if (spawn) {
         spawn->state = 1;
@@ -68,12 +69,12 @@ char *SpawnWeaponAmmoPickup_pal(float *position, int weapon, int amount, int ext
         if (g_extras_unlocked_flag)
             data->amount *= 2;
         data->weapon = weapon;
-        data->unk_6C = (float)extra;
-        data->unk_70 = 13;
+        data->f6C = (float)extra;
+        data->f70 = 13;
         if (g_spherical_world)
-            data->ground_z = gravity_get_center_distance(spawn->position);
+            data->groundZ = gravity_get_center_distance(spawn->position);
         else
-            data->ground_z = spawn->position[2];
+            data->groundZ = spawn->position[2];
         refresh_moby_spatial_bounds(spawn);
         moby_copy_hero_light(spawn);
     }

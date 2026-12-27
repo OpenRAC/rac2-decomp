@@ -24,7 +24,7 @@ extern float math_shortest_angle_delta (float x, int a1, float y);
 
 extern unsigned int FloatToInt(float x);
 
-extern void Fa5914967_FUN_00282F20(float *a, float *b, float c);
+extern void vec_scale_to_length(float *a, float *b, float c);
 
 extern void matrix_from_basis_rows(float *, int);
 
@@ -42,11 +42,10 @@ extern void multiply_matrix(char *a, char *b, char *c);
 
 extern void euler_to_matrix_ee(char *dst, char *src);
 
-extern float F500f9762_FUN_00283CE0(int index);
+extern float IntToFloat(int index);
 
-extern int F500f9762_FUN_00283CF0(float value);
 
-extern void F500f9762_FUN_002A04B8(int first, char *a, char *b, char *c);
+extern void get_moby_color(int first, char *a, char *b, char *c);
 
 extern int g_moby_pool_start_l02 __attribute__((sda));
 
@@ -56,29 +55,19 @@ typedef __attribute__((mode(TI))) int V4_F904cc63b;
 
 extern char *F904cc63b_FUN_002AD0B0(char *p);
 
-extern void F904cc63b_FUN_00283410(V4_F904cc63b *dst, char *src);
 
-extern void F904cc63b_FUN_00282CC0(V4_F904cc63b *dst, V4_F904cc63b *a, char *b);
 
-extern void F904cc63b_FUN_00282CF0(V4_F904cc63b *dst, V4_F904cc63b *a, char *b);
 
-extern void F904cc63b_FUN_00283698(V4_F904cc63b *dst, V4_F904cc63b *src);
 
-extern void F904cc63b_FUN_00283098(V4_F904cc63b *dst, V4_F904cc63b *a, V4_F904cc63b *b);
 
 /* Family 0e7bb6a8908d30dc -- 244 bytes, 28 placements (1 boot + 27 levels). */
 
 extern char *F0e7bb6a8_FUN_002AD0B0(char *a);
 
-extern void F0e7bb6a8_FUN_00283410(char *dst, char *src);
 
-extern void F0e7bb6a8_FUN_00283698(char *dst, char *src);
 
-extern void F0e7bb6a8_FUN_00282CF0(char *dst, char *a, char *b);
 
-extern void F0e7bb6a8_FUN_002830C0(char *a, char *b, char *c);
 
-extern void F0e7bb6a8_FUN_00283788(char *a, char *b, char *c);
 
 extern void F0e7bb6a8_FUN_002AB6D8(char *a, char *b);
 
@@ -88,19 +77,16 @@ extern float FastCos(float);
 
 extern float FastSin(float);
 
-extern float Fb5729173_FUN_00282E48(char *a, char *b);
+extern float fast_vec_dist(char *a, char *b);
 
-extern float Fb5729173_FUN_00283248(float x, float y);
 
-extern float Fb5729173_FUN_00283C80(float x, float y);
+extern float FastDiffRots(float x, float y);
 
-extern float Fb5729173_FUN_00282E80(char *a, char *b);
+extern float vec_distance_xy(char *a, char *b);
 
 extern int Fb5729173_FUN_002ABB78(char *a);
 
-extern void F10bf3d29_FUN_00283698(char *a, char *b);
 
-extern void F10bf3d29_FUN_00283098(char *a, char *b, char *c);
 
 /* Turns the angle at *angle toward target by at most max_step radians in one call. direction is
    passed to math_shortest_angle_delta to choose which way round to go. */
@@ -211,7 +197,7 @@ void mat_normalize_columns(float (*matrix)[4])
         vec[3] = 0.0f;
         for (i = 0; i < 3; i++)
             vec[i] = matrix[i][column];
-        Fa5914967_FUN_00282F20(vec, vec, 1.0f);
+        vec_scale_to_length(vec, vec, 1.0f);
         for (i = 0; i < 3; i++)
             matrix[i][column] = vec[i];
     }
@@ -288,7 +274,7 @@ void part_spawn_sparks_around_moby(void *moby, char *base_velocity, void *shape_
         do {
             yaw = math_random_angle();
             vec_build_spherical_offset(velocity_ptr, PER_SEC(1.8f), yaw, math_random_angle());
-            F904cc63b_FUN_00282CC0((V4_F904cc63b *)velocity_ptr, (V4_F904cc63b *)velocity_ptr, base_velocity);
+            FastVecAdd((V4_F904cc63b *)velocity_ptr, (V4_F904cc63b *)velocity_ptr, base_velocity);
             velocity[2] += PER_SEC(0.9f);
             first = math_random_int_range(20, 35);
             part_spawn_scaling(spawn_point, velocity_ptr, 0x7000A0FF, 255, first, 30, math_random_int_range(40, 60), 1);
@@ -388,23 +374,21 @@ void gfx_start_color_fade(int owner, char *fade)
     state->goes_back = 0;
     state->timer = fade_in_frames;
     if (old_timer != 0) {
-        fade_out_frames = F500f9762_FUN_00283CE0(state->out_frames);
-        new_timer = F500f9762_FUN_00283CF0((float)state->in_frames * ((float)old_timer / fade_out_frames));
+        fade_out_frames = IntToFloat(state->out_frames);
+        new_timer = FloatToInt((float)state->in_frames * ((float)old_timer / fade_out_frames));
         state->timer = (short)new_timer;
         if ((short)new_timer <= 0)
             state->timer = 1;
     } else {
         int red, green, blue;
-        F500f9762_FUN_002A04B8(owner, (char *)&red, (char *)&green, (char *)&blue);
+        get_moby_color(owner, (char *)&red, (char *)&green, (char *)&blue);
         state->normal[0] = (unsigned char)red;
         state->normal[1] = (unsigned char)green;
         state->normal[2] = (unsigned char)blue;
     }
 }
 
-extern int F500f9762_FUN_00282978(char *a0);
 
-extern void F500f9762_FUN_002A0488(void *a, int b, int c, int d);
 
 /* Advances a light color flash by one frame and sets the owner's color: first from the base
    color toward the target color, then back again. A target channel of 0 keeps that channel at
@@ -414,33 +398,33 @@ void gfx_update_color_fade(void *owner, ColorFade *fade)
     int red, green, blue;
     float duration, blend;
 
-    if (*(short *)fade == 0)
+    if (fade->timer == 0)
         return;
 
-    if (F500f9762_FUN_00282978((char *)fade) != 0) {
+    if (FastDecTimer((char *)fade) != 0) {
         if (fade->goes_back != 0) {
-            F500f9762_FUN_002A0488(owner, fade->normal[0], fade->normal[1], fade->normal[2]);
+            set_moby_color(owner, fade->normal[0], fade->normal[1], fade->normal[2]);
             return;
         }
         fade->goes_back = 1;
-        *(short *)fade = (unsigned short)fade->out_frames;
+        fade->timer = (unsigned short)fade->out_frames;
     }
 
     if (fade->goes_back == 0) {
-        duration = F500f9762_FUN_00283CE0(fade->in_frames);
-        blend = (duration - (float)*(short *)fade) / duration;
-        red = fade->color[0] ? F500f9762_FUN_00283CF0((float)fade->normal[0] + (float)(fade->color[0] - fade->normal[0]) * blend) : fade->normal[0];
-        green = fade->color[1] ? F500f9762_FUN_00283CF0((float)fade->normal[1] + (float)(fade->color[1] - fade->normal[1]) * blend) : fade->normal[1];
-        blue = fade->color[2] ? F500f9762_FUN_00283CF0((float)fade->normal[2] + (float)(fade->color[2] - fade->normal[2]) * blend) : fade->normal[2];
+        duration = IntToFloat(fade->in_frames);
+        blend = (duration - (float)fade->timer) / duration;
+        red = fade->color[0] ? FloatToInt((float)fade->normal[0] + (float)(fade->color[0] - fade->normal[0]) * blend) : fade->normal[0];
+        green = fade->color[1] ? FloatToInt((float)fade->normal[1] + (float)(fade->color[1] - fade->normal[1]) * blend) : fade->normal[1];
+        blue = fade->color[2] ? FloatToInt((float)fade->normal[2] + (float)(fade->color[2] - fade->normal[2]) * blend) : fade->normal[2];
     } else {
-        duration = F500f9762_FUN_00283CE0(fade->out_frames);
-        blend = (duration - (float)*(short *)fade) / duration;
-        red = fade->color[0] ? F500f9762_FUN_00283CF0((float)fade->color[0] + (float)(fade->normal[0] - fade->color[0]) * blend) : fade->normal[0];
-        green = fade->color[1] ? F500f9762_FUN_00283CF0((float)fade->color[1] + (float)(fade->normal[1] - fade->color[1]) * blend) : fade->normal[1];
-        blue = fade->color[2] ? F500f9762_FUN_00283CF0((float)fade->color[2] + (float)(fade->normal[2] - fade->color[2]) * blend) : fade->normal[2];
+        duration = IntToFloat(fade->out_frames);
+        blend = (duration - (float)fade->timer) / duration;
+        red = fade->color[0] ? FloatToInt((float)fade->color[0] + (float)(fade->normal[0] - fade->color[0]) * blend) : fade->normal[0];
+        green = fade->color[1] ? FloatToInt((float)fade->color[1] + (float)(fade->normal[1] - fade->color[1]) * blend) : fade->normal[1];
+        blue = fade->color[2] ? FloatToInt((float)fade->color[2] + (float)(fade->normal[2] - fade->color[2]) * blend) : fade->normal[2];
     }
 
-    F500f9762_FUN_002A0488(owner, red, green, blue);
+    set_moby_color(owner, red, green, blue);
 }
 
 extern char *g_mobyTableBase __attribute__((sda));
@@ -653,22 +637,22 @@ int moby_transform_point_by_attachment(char *unused, Moby *platform, char *point
         *(V4_F904cc63b *)delta = 0;
         return 0;
     }
-    F904cc63b_FUN_00283410(delta_rotation, motion);
-    F904cc63b_FUN_00282CC0(moved, (V4_F904cc63b *)point, motion + 16);
-    F904cc63b_FUN_00282CF0(moved, moved, platform->position);
+    euler_to_matrix(delta_rotation, motion);
+    FastVecAdd(moved, (V4_F904cc63b *)point, motion + 16);
+    FastVecSub(moved, moved, platform->position);
     if (*(int *)(motion + 0x3C) & 2)
     {
-        F904cc63b_FUN_00283410(previous_rotation, motion + 32);
-        F904cc63b_FUN_00283698(previous_inverse, previous_rotation);
-        F904cc63b_FUN_00283098(moved, moved, previous_inverse);
-        F904cc63b_FUN_00283098(moved, moved, (V4_F904cc63b *)platform->rot_rows);
+        euler_to_matrix(previous_rotation, motion + 32);
+        matrix_from_basis_rows(previous_inverse, previous_rotation);
+        matrix_mul_vec3(moved, moved, previous_inverse);
+        matrix_mul_vec3(moved, moved, (V4_F904cc63b *)platform->rot_rows);
     }
     else
     {
-        F904cc63b_FUN_00283098(moved, moved, delta_rotation);
+        matrix_mul_vec3(moved, moved, delta_rotation);
     }
-    F904cc63b_FUN_00282CC0(moved, moved, platform->position);
-    F904cc63b_FUN_00282CF0((V4_F904cc63b *)delta, moved, point);
+    FastVecAdd(moved, moved, platform->position);
+    FastVecSub((V4_F904cc63b *)delta, moved, point);
     return 1;
 }
 
@@ -685,15 +669,15 @@ int moby_get_attachment_rotation_angles(char *unused, Moby *platform, char *worl
     if (motion == 0)
         return 0;
     if (*(int *)(motion + 0x3C) & 0x40) {
-        F0e7bb6a8_FUN_00283410(inverse, platform->rot);
-        F0e7bb6a8_FUN_00283698(inverse, inverse);
+        euler_to_matrix(inverse, platform->rot);
+        matrix_from_basis_rows(inverse, inverse);
     } else {
-        F0e7bb6a8_FUN_00283698(inverse, platform->rot_rows);
+        matrix_from_basis_rows(inverse, platform->rot_rows);
     }
-    F0e7bb6a8_FUN_00282CF0(offset, world_position, platform->position);
-    F0e7bb6a8_FUN_002830C0(local_position, offset, inverse);
-    F0e7bb6a8_FUN_00283410(rotation, world_angles);
-    F0e7bb6a8_FUN_00283788(rotation, inverse, rotation);
+    FastVecSub(offset, world_position, platform->position);
+    transform_vector(local_position, offset, inverse);
+    euler_to_matrix(rotation, world_angles);
+    multiply_matrix(rotation, inverse, rotation);
     F0e7bb6a8_FUN_002AB6D8(rotation, local_angles);
     return 1;
 }
@@ -956,17 +940,17 @@ float moby_measure_target_reach(char *origin, Moby *target, int *out_of_range,
     float pitch;
 
     *out_of_range = 0;
-    distance = Fb5729173_FUN_00282E48(origin, target->position);
+    distance = fast_vec_dist(origin, target->position);
     if (score < distance) {
         *out_of_range = 1;
     }
 
     /* From here the same variable is reused: zero for the limit test, then the returned score. */
     score = 0.0f;
-    yaw_error = Fb5729173_FUN_00283C80(Fb5729173_FUN_00283248(target->position[0] - ((float *)origin)[0],
+    yaw_error = FastDiffRots(fast_arc_tan(target->position[0] - ((float *)origin)[0],
                              target->position[1] - ((float *)origin)[1]), facing_yaw);
-    horizontal_distance = Fb5729173_FUN_00282E80(origin, target->position);
-    pitch = Fb5729173_FUN_00283C80(Fb5729173_FUN_00283248(horizontal_distance, target->position[2] - ((float *)origin)[2]), 0.0f);
+    horizontal_distance = vec_distance_xy(origin, target->position);
+    pitch = FastDiffRots(fast_arc_tan(horizontal_distance, target->position[2] - ((float *)origin)[2]), 0.0f);
 
     if (score < yaw_limit) {
         if (yaw_limit < yaw_error) {
@@ -993,8 +977,8 @@ void vec_add_transformed_point(float x, float y, float z, Moby *object, char *ou
     offset[0] = x;
     offset[1] = y;
     offset[2] = z;
-    F10bf3d29_FUN_00283098((char *)offset, (char *)offset, object->rot_rows);
-    F904cc63b_FUN_00282CC0((V4_F904cc63b *)out, (V4_F904cc63b *)out, (char *)offset);
+    matrix_mul_vec3((char *)offset, (char *)offset, object->rot_rows);
+    FastVecAdd((V4_F904cc63b *)out, (V4_F904cc63b *)out, (char *)offset);
 }
 
 /* Transforms a vector by the given matrix, or, when there is none, by the inverse of the
@@ -1004,10 +988,10 @@ void vec_transform_by_object_or_given(Moby *object, char *out, char *vector, cha
     char inverse[64];
 
     if (matrix == 0) {
-        F10bf3d29_FUN_00283698(inverse, object->rot_rows);
-        F10bf3d29_FUN_00283098(out, vector, inverse);
+        matrix_from_basis_rows(inverse, object->rot_rows);
+        matrix_mul_vec3(out, vector, inverse);
     } else {
-        F10bf3d29_FUN_00283098(out, vector, matrix);
+        matrix_mul_vec3(out, vector, matrix);
     }
 }
 

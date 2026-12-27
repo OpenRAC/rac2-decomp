@@ -1,5 +1,5 @@
 #include "names.h"
-/* hrugis_draw_mission_hud_us2, the USA v2.00 copy of DrawHrugisMissionHud: the same C, where rename level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_us2; rename level_set_counter_plus_one becomes level_store_value_plus_one_us2; rename module_l00_call_handler_2 becomes hud_draw_scaled_us2. */
+/* hrugis_draw_mission_hud_us2, the USA v2.00 copy of DrawHrugisMissionHud: the same C, where rename ui_show_help_short_l00 becomes ui_show_help_short_l00_us2; rename level_set_counter_plus_one becomes level_store_value_plus_one_us2; rename ui_draw_help_box_l00 becomes hud_draw_scaled_us2. */
 #include "common.h"
 #include "structs/ui_us2.h"
 #include "units.h"
@@ -22,7 +22,7 @@
    conversion retail ends a block (the x and y conversions are made before it, the remaining draw
    arguments after it), and the display-mode compare holds the 1 that is set up at entry. */
 
-typedef struct { u8 bytes[16]; } Block;
+typedef struct { u8 bytes[16]; } HrugisMissionHudBlock;
 
 /* The HUD object's variables: the health bar blinks while health is low. */
 typedef struct {
@@ -58,13 +58,13 @@ extern s32 g_mission_time_value MACRO_ADDR;
 extern MissionState g_level_challenge_state_l10;
 extern f32 g_hud_marker_x_l10, g_hud_marker_y_l10;
 extern char g_str_hud_score_format[], g_str_hud_time_format[], g_str_hud_value_format[];
-extern Block g_hud_color_block_first, g_hud_color_block_second, g_hud_color_block_third;
+extern HrugisMissionHudBlock g_hud_color_block_first, g_hud_color_block_second, g_hud_color_block_third;
 extern ShipItem g_ship_items_l10[];
 
 extern void DrawFadingHudIconPairs(s32, s32, s32, s32);
 extern s32 sprintf(char *, char *, ...);
 extern s32 hrugis_take_boss_flag_a(void), hrugis_take_boss_flag_b(void);
-extern int level_l00_call_module_handler_with_arg_9_us2(char *, s32);
+extern int ui_show_help_short_l00_us2(char *, s32);
 extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
 /* (sprite, x, y, color, scale, angle): the EE passes the integer and float arguments in their own
    register banks. */
@@ -106,7 +106,7 @@ s32 hrugis_draw_mission_hud_us2(void) {
     char text[128];
     char *label;
     u32 colors[2], colors2[2];
-    Block b0, b1, b2;
+    HrugisMissionHudBlock b0, b1, b2;
     s32 a, b, c, score, idx, newidx, color, text_x;
     void *object;
     HudBlinkVars *data = *(HudBlinkVars **)(g_hud_blink_moby + 0x68);
@@ -134,9 +134,9 @@ s32 hrugis_draw_mission_hud_us2(void) {
             g_hud_blink_timer_second = 180;
         }
         if (g_hud_blink_timer_first)
-            level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x306f), -1);
+            ui_show_help_short_l00_us2(GetLocalizedString(0x306f), -1);
         if (g_hud_blink_timer_second)
-            level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3070), -1);
+            ui_show_help_short_l00_us2(GetLocalizedString(0x3070), -1);
         fast_dec_word_timer(&g_hud_blink_timer_first);
         fast_dec_word_timer(&g_hud_blink_timer_second);
         break;

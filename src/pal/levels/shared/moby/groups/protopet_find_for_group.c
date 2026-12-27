@@ -14,12 +14,12 @@ typedef int BatchA_A18_s32;
 
 /* runs the 0x1E gate and, when it clears, the record query into a local buffer;
    answers whether the query found anything */
-BatchA_A18_s32 protopet_find_for_group_pal(Moby *object) {
+BatchA_A18_s32 protopet_find_for_group_pal(Moby *moby) {
     BatchA_A18_u8 buf[16];
     ProtopetVars *state;
 
     if (math_random_int_below(0x19) == 0) {
-        state = (BatchA_A18_s32)object->pvars;
+        state = (BatchA_A18_s32)moby->pvars;
         return protopet_count_group((BatchA_A18_s32)state->group, buf) != 0;
     }
     return 0;

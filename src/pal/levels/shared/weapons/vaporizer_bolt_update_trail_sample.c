@@ -4,6 +4,7 @@
 #include "structs/moby.h"
 
 #include "structs/vector.h"
+#include "game/math.h"
 typedef struct {
     VecQuad pos;
     VecQuad a;
@@ -23,7 +24,6 @@ typedef struct {
 } TrailSource;
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
-extern int ref_L00_003A9000_00(void *);
 
 extern float g_slot_t_increment __attribute__((sda));
 extern float g_slot_u_increment __attribute__((sda));
@@ -40,7 +40,7 @@ int vaporizer_bolt_update_trail_sample_pal(Moby *self)
 
     if (slots[source->index].flag == 0)
         return 0;
-    if (ref_L00_003A9000_00(&slots[source->index].count)) {
+    if (FastDecTimer(&slots[source->index].count)) {
         slots[source->index].flag = 0;
         return 0;
     }

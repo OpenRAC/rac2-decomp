@@ -32,14 +32,14 @@ extern f32 math_approach_target_with_direction_mode(void *, void *, f32, f32, f3
 /* Moves a lift up and down while turning it, when the hero stands on it and asks, or walks up to it (PAL: 50 Hz timings). */
 void UpdateTodanoRotatingLift_pal(Moby *self)
 {
-    f32 old_pos[4] __attribute__((aligned(16)));
-    f32 old_rot[4] __attribute__((aligned(16)));
+    f32 oldpos[4] __attribute__((aligned(16)));
+    f32 oldrot[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
     LiftVars *vars = self->pvars;
-    f32 target, max_speed, node_height;
+    f32 target, max_speed, y;
 
-    qcopy(old_pos, self->position);
-    qcopy(old_rot, self->rot);
+    qcopy(oldpos, self->position);
+    qcopy(oldrot, self->rot);
     switch (self->state) {
     case 0:
         self->rot[2] = FastAddRotations(self->rot[2], DEG(90));
@@ -53,7 +53,7 @@ void UpdateTodanoRotatingLift_pal(Moby *self)
         vars->targetAngle = vars->destination ?
             FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x78),
                           DEG(270)) : vars->origin[3];
-        node_height = *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38);
+        y = *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38);
         if (g_hero.ground_moby == self && g_hero.grounded_frames) {
             TryClaimNotice(8, 0x12EC, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
@@ -66,7 +66,7 @@ void UpdateTodanoRotatingLift_pal(Moby *self)
                 vars->destination = 0;
                 moby_set_state(self, 1, -1);
             }
-        } else if (math_fabs(g_hero.motion.pos[2] - node_height) < 4.0f &&
+        } else if (math_fabs(g_hero.motion.pos[2] - y) < 4.0f &&
                    vec_distance_xy(g_hero.motion.pos, self->position) < 32.0f) {
             vars->destination = 1;
             moby_set_state(self, 1, -1);
@@ -130,6 +130,6 @@ void UpdateTodanoRotatingLift_pal(Moby *self)
                       PAL_ACCEL(DEG_PER_SEC_SQ(30)), PAL_ACCEL(DEG_PER_SEC_SQ(30)), PAL_SPEED(PER_SEC(DEG(360))), 0);
         break;
     }
-    FastVecSub(delta, self->position, old_pos);
-    moby_ride_from_poses((u8 *)vars + 0x20, delta, old_rot, self->rot);
+    FastVecSub(delta, self->position, oldpos);
+    moby_ride_from_poses((u8 *)vars + 0x20, delta, oldrot, self->rot);
 }

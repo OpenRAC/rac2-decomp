@@ -13,19 +13,15 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/hero.h"
 
 extern float g_falling_chunk_random_range SDATA(D_001B0228);
-extern char *part_spawn_drifting_2(void *, void *, int);
-extern int moby_place_at_collision_point_mirror(void *, void *);
 extern void hero_check_under_falling_object_us2(void *);
-extern void part_spawn_ground_impact_effect(void *);
-extern void part_emit_spark_burst(void *);
-extern void moby_do_nothing(void);
 
 /* Updates a falling chunk of rock: it tumbles and falls, hits the ground with dust and sparks, then fades out in a puddle of bubbles (v2.00 copy). */
 void falling_chunk_update_us2(Moby *moby)
 {
-    float old[4] __attribute__((aligned(16)));
+    float previous_pos[4] __attribute__((aligned(16)));
     float hit[4], zero[4], random[4];
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
@@ -44,7 +40,7 @@ void falling_chunk_update_us2(Moby *moby)
             g_music_state.queued_secondary_track=0xDB8;
         }
     case 1:
-        qcopy(old, moby->position);
+        qcopy(previous_pos, moby->position);
         FastVecAdd(moby->position, moby->position, state);
         state->velocity[2]-=PER_SEC_SQ(11);
         moby->rot[1]=FastAddRotations(moby->rot[1], state->pitch_speed);
@@ -58,8 +54,8 @@ void falling_chunk_update_us2(Moby *moby)
             FastVecAdd(random, random, moby->position);
             part_spawn_drifting_2(random, state, math_random_int_range(20, 40));
         }
-        fast_vec_dist(old, moby->position);
-        if (moby_place_at_collision_point_mirror(moby, old)) {
+        fast_vec_dist(previous_pos, moby->position);
+        if (moby_place_at_collision_point_mirror(moby, previous_pos)) {
             hero_check_under_falling_object_us2(moby);
             if (state->lock_mode==2) moby->state=2;
             else {
@@ -77,7 +73,7 @@ void falling_chunk_update_us2(Moby *moby)
         }
         break;
     case 2:
-        qcopy(old, moby->position);
+        qcopy(previous_pos, moby->position);
         FastVecAdd(moby->position, moby->position, state);
         state->velocity[2]-=PER_SEC_SQ(11);
         moby->rot[1]=FastAddRotations(moby->rot[1], state->pitch_speed);
@@ -97,13 +93,13 @@ void falling_chunk_update_us2(Moby *moby)
         break;
     case 3: {
         float low, high, scale;
-        qcopy(old, moby->position);
+        qcopy(previous_pos, moby->position);
         FastVecAdd(moby->position, moby->position, state);
         FastVecScale(state, state, 0.8f);
         state->velocity[2]-=0.0024444447f;
         moby->rot[1]=FastAddRotations(moby->rot[1], state->pitch_speed);
         moby->rot[2]=FastAddRotations(moby->rot[2], state->yaw_speed);
-        fast_vec_dist(old, moby->position);
+        fast_vec_dist(previous_pos, moby->position);
         state->pitch_speed*=0.8f;
         state->yaw_speed*=0.8f;
         if ((unsigned char)(s8)moby->alpha >= 3)

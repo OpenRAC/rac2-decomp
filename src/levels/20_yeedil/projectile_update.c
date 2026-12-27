@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/collision.h"
 #include "pvars/projectile4850.h"
 #include "pvars/rotating_object.h"
@@ -17,7 +18,7 @@
 
 extern void EmitJitteredParticleTrail(char *);
 
-extern void part_l20_spawn_spark_burst(char *, int, int);
+extern void part_spawn_spark_burst_l20(char *, int, int);
 
 extern void gfx_draw_projectile_trail(void);
 
@@ -25,19 +26,19 @@ extern void gfx_draw_projectile_trail(void);
 extern CollisionHit g_collision_hit_l20;
 
 /* Flies a shot forward each frame, checks what it hits, and on a hit makes sparks and removes the shot. */
-void projectile_l20_update(Moby *moby) {
+void projectile_update_l20(Moby *moby) {
     char *position = moby->position;
     Projectile4850Vars *vars = moby->pvars;
     char *velocity;
-    char hit_info[0x30];
+    HitInfo hit_info;
 
     vec_copy(vars->last_position, position);
     velocity = ((char *)vars->velocity);
     FastVecAdd(position, position, velocity);
-    make_hit_descriptor(hit_info, (int)moby, 0x10001, velocity, vars->radius);
-    if (CollLine(vars, position, 0, (int)moby->parent, hit_info) != 0
+    make_hit_descriptor(&hit_info, (int)moby, 0x10001, velocity, vars->radius);
+    if (CollLine(vars, position, 0, (int)moby->parent, &hit_info) != 0
         || fast_dec_word_timer(&vars->life) != 0) {
-        part_l20_spawn_spark_burst((char *)g_collision_hit_l20.point.i, 0x14, 1);
+        part_spawn_spark_burst_l20((char *)g_collision_hit_l20.point.i, 0x14, 1);
         snd_play_from_class_bank(2, 0, moby, 0x12EF);
         DeleteMoby((int)moby);
     } else {

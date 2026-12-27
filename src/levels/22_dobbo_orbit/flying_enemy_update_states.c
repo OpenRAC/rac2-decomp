@@ -9,14 +9,14 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-extern int lane_pick_random_point_away_from_ship(void *,int,float);
+#include "game/vehicles.h"
 extern char *g_space_ship_owner_moby;
 extern short g_space_ship_mode;
 extern int g_flying_enemy_spawn_count, g_flying_enemy_spawn_blocked;
 extern char g_flying_enemy_target_point[], g_flying_enemy_home_point[];
 extern float g_enemy_random_scale;
 extern int g_flyer_default_state __attribute__((sda));
-extern char *g_collision_l22_hit __attribute__((section(".data")));
+extern char *g_collision_hit_l22 __attribute__((section(".data")));
 /* State machine of a flying enemy. It sets up its stats at the start, then picks where to spawn or respawn near the hero and starts its animations. */
 void flying_enemy_update_states(Moby *obj) {
     Vec4 offset;
@@ -44,7 +44,7 @@ void flying_enemy_update_states(Moby *obj) {
                 obj->flags=(obj->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
                 obj->collision=obj->pclass->collision;
                 lane_pick_random_point_away_from_ship(obj->position,1,7.2f);
-                if (coll_test_point(obj->position,1,0,3.0f) && *(short *)((u8 *)g_collision_l22_hit + 0xaa)==0xedd /* moby class 3805 */ && *(unsigned char *)((u8 *)g_collision_l22_hit + 0x20)!=6) {
+                if (coll_test_point(obj->position,1,0,3.0f) && *(short *)((u8 *)g_collision_hit_l22 + 0xaa)==0xedd /* moby class 3805 */ && *(unsigned char *)((u8 *)g_collision_hit_l22 + 0x20)!=6) {
                     char *axis=(char *)obj+0xc0+16*math_random_int_below(2);
                     float scale;
                     if (math_random_int_below(2)) scale=g_enemy_random_scale;

@@ -9,13 +9,13 @@
 #include "game/math.h"
 extern float g_tether_strand_length __attribute__((sda));
 extern float g_tether_height_phase_spacing __attribute__((sda)), g_tether_height_min __attribute__((sda)), g_tether_height_max __attribute__((sda));
-extern float g_tether_l02_height_phase __attribute__((sda)), g_tether_l02_height_phase_speed __attribute__((sda));
+extern float g_tether_l02_height_phase __attribute__((sda)), g_tether_height_phase_speed_l02 __attribute__((sda));
 extern float g_tether_lateral_phase __attribute__((sda)), g_tether_lateral_phase_speed __attribute__((sda));
 extern float g_tether_lateral_phase_spacing __attribute__((sda)), g_tether_height_amplitude __attribute__((sda)), g_tether_lateral_amplitude __attribute__((sda));
-extern float g_tether_l02_wave_phase_2 __attribute__((sda)), g_tether_l02_wave_phase_speed __attribute__((sda)), g_tether_wave_phase_spacing __attribute__((sda));
+extern float g_tether_wave_phase_2_l02 __attribute__((sda)), g_tether_wave_phase_speed_l02 __attribute__((sda)), g_tether_wave_phase_spacing __attribute__((sda));
 extern float g_tether_height_noise_min __attribute__((sda)), g_tether_height_noise_max __attribute__((sda));
 extern float g_tether_toward_scale __attribute__((sda));
-extern int g_tether_l02_ground_effect_color __attribute__((sda));
+extern int g_tether_ground_effect_color_l02 __attribute__((sda));
 extern float g_tether_strand_points[2][20][4];
 extern float g_tether_strand_prev_heights[20], g_tether_strand_sideways[20][4], g_tether_strand_heights[20];
 extern Vec4 g_zero_vector_l02 __attribute__((sda));
@@ -35,9 +35,9 @@ void tether_animate_strands(Moby *actor) {
     float length = g_tether_strand_length * 0.05f;
     float phase, span, distance, oscillation, lateral, radius;
     int spin;
-    g_tether_l02_height_phase = FastAddRotations(g_tether_l02_height_phase, g_tether_l02_height_phase_speed);
+    g_tether_l02_height_phase = FastAddRotations(g_tether_l02_height_phase, g_tether_height_phase_speed_l02);
     g_tether_lateral_phase = fast_subtract_rotations(g_tether_lateral_phase, g_tether_lateral_phase_speed);
-    g_tether_l02_wave_phase_2 = FastAddRotations(g_tether_l02_wave_phase_2, g_tether_l02_wave_phase_speed);
+    g_tether_wave_phase_2_l02 = FastAddRotations(g_tether_wave_phase_2_l02, g_tether_wave_phase_speed_l02);
     if (state->target) {
         TargetInfo *settings = moby_get_target_info(state->target);
         qcopy(endpoint, state->target + 0x10);
@@ -94,7 +94,7 @@ void tether_animate_strands(Moby *actor) {
             }
         }
         value = math_wrap_angle_to_pi(g_tether_lateral_phase + (float)i * g_tether_lateral_phase_spacing);
-        oscillation = math_wrap_angle_to_pi(g_tether_l02_wave_phase_2 + (float)i * g_tether_wave_phase_spacing);
+        oscillation = math_wrap_angle_to_pi(g_tether_wave_phase_2_l02 + (float)i * g_tether_wave_phase_spacing);
         height = g_tether_height_amplitude * FastSin(oscillation);
         qcopy(g_tether_strand_points[1][i], g_tether_strand_points[0][i]);
         height *= FastSin(value);
@@ -119,10 +119,10 @@ void tether_animate_strands(Moby *actor) {
     spin = math_random_int_range(1, 8);
     if (math_random_int_below(2)) spin = -spin;
     radius = math_random_float_range(0.2f, 0.6f);
-    part_spawn_ground_effect(state->start, 15, radius * 0.3f, radius, g_tether_l02_ground_effect_color | 0x7F000000, 0, spin, toward, 0.0f, 0);
+    part_spawn_ground_effect(state->start, 15, radius * 0.3f, radius, g_tether_ground_effect_color_l02 | 0x7F000000, 0, spin, toward, 0.0f, 0);
     part_spawn_ground_effect(state->start, 15, radius * 0.15f, radius * 0.5f, 0x307F7F7F, 0, -spin, toward, 0.0f, 0);
     spin = math_random_int_range(1, 8);
     if (math_random_int_below(2)) spin = -spin;
     radius = math_random_float_range(0.15f, 3.0f);
-    part_spawn_ground_effect(state->end, 12, radius * 0.1f, radius, g_tether_l02_ground_effect_color | 0x7F000000, 0, spin, &g_zero_vector_l02, 0.0f, 0);
+    part_spawn_ground_effect(state->end, 12, radius * 0.1f, radius, g_tether_ground_effect_color_l02 | 0x7F000000, 0, spin, &g_zero_vector_l02, 0.0f, 0);
 }

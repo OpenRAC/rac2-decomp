@@ -12,86 +12,86 @@ extern void SetupGifPaging(int);
 
 
 /* Draws a list of menu rows with the highlighted row in a different color. */
-int menu_plain_list_draw_us2(MenuList *menu)
+int menu_plain_list_draw_us2(MenuList *object)
 {
     MenuTextRectangle rectangle, initial;
     short *row;
-    int height, texture = 1, line_height, spacing, top;
+    int height, texture = 1, lineHeight, spacing, top;
     int count, index, selected, enabled, text;
-    int active = *(char **)((char *)g_menu_system.current + 0xE8) == menu;
+    int active = g_menu_system.current->focus == object;
     char *font = g_font_glyphs_small;
-    unsigned long texture_word;
+    unsigned long textureWord;
     int colour;
-    height = (menu->flags & 0x40000) ? 16 : 12;
-    if (menu->flags & 4) {
-        height = (menu->flags & 0x40000) ? 18 : 14;
+    height = (object->flags & 0x40000) ? 16 : 12;
+    if (object->flags & 4) {
+        height = (object->flags & 0x40000) ? 18 : 14;
         font = g_font_glyphs_large; texture = 3;
     }
-    if (menu->flags & 8) {
-        height = (menu->flags & 0x40000) ? 14 : 10;
+    if (object->flags & 8) {
+        height = (object->flags & 0x40000) ? 14 : 10;
         font = g_font_glyphs_medium; texture = 2;
     }
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX);
-    line_height = height + 2;
+    lineHeight = height + 2;
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_OFF);
     SetupGifPaging(0);
-    row = *(short **)(&menu->items);
+    row = *(short **)(&object->items);
     count = 0;
     while (row[0]) { row += 6; count++; }
-    if (menu->flags & 16) spacing = height + 3;
-    else spacing = menu->screen.height / (count + 1);
-    top = spacing - height / 2 + menu->screen.y;
+    if (object->flags & 16) spacing = height + 3;
+    else spacing = object->screen.height / (count + 1);
+    top = spacing - height / 2 + object->screen.y;
     memset(&initial, 0, 24);
-    initial.fields[0] = menu->screen.y + 4;
-    initial.fields[2] = menu->screen.x;
-    initial.fields[1] = (long)(menu->screen.y - 4) + menu->screen.height;
-    initial.fields[3] = menu->screen.x + menu->screen.width - 2;
-    initial.fields[5] = top - menu->scroll;
-    initial.fields[8] = line_height;
+    initial.fields[0] = object->screen.y + 4;
+    initial.fields[2] = object->screen.x;
+    initial.fields[1] = (long)(object->screen.y - 4) + object->screen.height;
+    initial.fields[3] = object->screen.x + object->screen.width - 2;
+    initial.fields[5] = top - object->scroll;
+    initial.fields[8] = lineHeight;
     rectangle = initial;
-    texture_word = GetEffectTextureDescriptor(texture);
-    for (index = 0; (*(short **)(&menu->items))[index * 6]; index++) {
-        selected = active && menu->selected == index;
-        enabled = (*(short **)(&menu->items))[index * 6 + 1] != 0;
-        if (menu->flags & 2) colour = (int)0x80F0F0F0;
+    textureWord = GetEffectTextureDescriptor(texture);
+    for (index = 0; (*(short **)(&object->items))[index * 6]; index++) {
+        selected = active && object->selected == index;
+        enabled = (*(short **)(&object->items))[index * 6 + 1] != 0;
+        if (object->flags & 2) colour = (int)0x80F0F0F0;
         else if (selected) colour = enabled ? (int)0x8020FFFF : (int)0x80006060;
         else colour = enabled ? (int)0x80F0F0F0 : (int)0x80303030;
-        if (!(menu->flags & 0x10000) && selected && rectangle.fields[5] < rectangle.fields[0])
-            menu->scroll -= 4;
-        text = GetLocalizedString((*(short **)(&menu->items))[index * 6]);
-        rectangle.fields[4] = (menu->flags & 0xA00) ? 32 : 4;
-        if (menu->flags & 0x400) {
+        if (!(object->flags & 0x10000) && selected && rectangle.fields[5] < rectangle.fields[0])
+            object->scroll -= 4;
+        text = GetLocalizedString((*(short **)(&object->items))[index * 6]);
+        rectangle.fields[4] = (object->flags & 0xA00) ? 32 : 4;
+        if (object->flags & 0x400) {
             rectangle.fields[9] = 1;
-            rectangle.fields[4] = menu->screen.width >> 1;
+            rectangle.fields[4] = object->screen.width >> 1;
         }
         if (selected) gfx_disable_screen_flag();
-        FontPrintWindow(rectangle.fields, colour, text, -1, texture_word, font);
+        FontPrintWindow(rectangle.fields, colour, text, -1, textureWord, font);
         if (selected) gfx_enable_screen_flag();
-        if (menu->flags & 0x200)
+        if (object->flags & 0x200)
             DrawMenuCheckBox(15, rectangle.fields[5] + 9, g_item_enabled_flags[index] != 0);
-        if (menu->flags & 0x800)
-            DrawMenuCheckBox(15, rectangle.fields[5] + 9, g_language == *(int *)(*(short **)(&menu->items) + index * 6 + 2));
+        if (object->flags & 0x800)
+            DrawMenuCheckBox(15, rectangle.fields[5] + 9, g_language == *(int *)(*(short **)(&object->items) + index * 6 + 2));
         rectangle.fields[5] += rectangle.fields[7];
-        if ((*(short **)(&menu->items))[index * 6 + 4]) {
-            text = GetLocalizedString((*(short **)(&menu->items))[index * 6 + 4]);
+        if ((*(short **)(&object->items))[index * 6 + 4]) {
+            text = GetLocalizedString((*(short **)(&object->items))[index * 6 + 4]);
             rectangle.fields[4] = 20;
-            FontPrintWindow(rectangle.fields, colour, text, -1, texture_word, font);
+            FontPrintWindow(rectangle.fields, colour, text, -1, textureWord, font);
             rectangle.fields[5] += spacing;
         }
-        if (!(menu->flags & 0x80000))
+        if (!(object->flags & 0x80000))
             rectangle.fields[5] += 8;
-        if (!(menu->flags & 0x10000) && selected) {
+        if (!(object->flags & 0x10000) && selected) {
             int bottom = rectangle.fields[5] + rectangle.fields[7];
             if (bottom > rectangle.fields[1]) {
-                if (menu->flags & 0x8000)
-                    menu->scroll += bottom - rectangle.fields[1];
-                else menu->scroll += 4;
+                if (object->flags & 0x8000)
+                    object->scroll += bottom - rectangle.fields[1];
+                else object->scroll += 4;
             }
         }
     }
     DoGifPaging();
-    if (menu->flags & 0x8000) {
-        menu->flags ^= 0x8000;
+    if (object->flags & 0x8000) {
+        object->flags ^= 0x8000;
         return 1;
     }
     return 2;

@@ -7,42 +7,42 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
 extern char g_spark_l00_records[];
 extern CollisionHit g_collision_hit_l00;
 extern void part_emit_spark_burst_at_moby_pal(char *);
 extern void spark_record_claim_pal(char *, void *, int);
-extern void spark_records_update(char *);
 extern void part_spawn_drifting_particles_pal(char *);
 extern void beam_glow_sprites_update_owned_pal(char *);
-extern void ref_L00_004170A8_00(void (*)(char *), char *);
 
 /* Updates the spark effect object (moby class 5022). Each frame it picks a random spot nearby for a new spark, and when its time is up it frees all the sparks and removes itself. */
-void spark_l00_effect_update_pal(Moby *object)
+void spark_effect_update_l00_pal(Moby *object)
 {
     SparkRecordsVars *state = object->pvars;
-    VecQuad end_point;
-    float azimuth, elevation;
+    VecQuad target;
+    float randA, randB;
     int i;
     char *record;
     if (fast_dec_word_timer(state) == 0) {
         if (state->is_started == 0)
             part_emit_spark_burst_at_moby_pal(object);
         if (state->is_started == 0) {
-            azimuth = math_random_angle();
-            elevation = math_random_angle();
-            vec_build_spherical_offset(&end_point, 7.0f, azimuth, elevation);
+            randA = math_random_angle();
+            randB = math_random_angle();
+            vec_build_spherical_offset(&target, 7.0f, randA, randB);
         } else {
-            azimuth = math_random_angle();
-            elevation = math_random_angle();
-            vec_build_spherical_offset(&end_point, 5.0f, azimuth, elevation);
+            randA = math_random_angle();
+            randB = math_random_angle();
+            vec_build_spherical_offset(&target, 5.0f, randA, randB);
         }
-        FastVecAdd(&end_point, &end_point, object->position);
-        if (CollLine(object->position, &end_point, 0, object, 0) != 0)
-            end_point = *(VecQuad *)((u8 *)&g_collision_hit_l00 + 0x20);
-        spark_record_claim_pal(object, &end_point, 17);
+        FastVecAdd(&target, &target, object->position);
+        if (CollLine(object->position, &target, 0, object, 0) != 0)
+            target = *(VecQuad *)((u8 *)&g_collision_hit_l00 + 0x20);
+        spark_record_claim_pal(object, &target, 17);
         spark_records_update(object);
-        ref_L00_004170A8_00(beam_glow_sprites_update_owned_pal, object);
+        gfx_register_overlay_draw_callback(beam_glow_sprites_update_owned_pal, object);
     } else {
         record = g_spark_l00_records;
         record += 0x106C;
@@ -54,8 +54,7 @@ void spark_l00_effect_update_pal(Moby *object)
     }
 }
 
-extern void ref_L00_00417868_00(void *, void *, void *, void *, void *, float);
-extern void ref_L00_00417868_01(void *, int, void *, int);
+extern void gfx_draw_trail_ribbon_any(void *, int, void *, int);
 
 /* Builds a jagged lightning bolt of 25 points between two ends, with small random wobble, and draws it (PAL: lower threshold, 8). */
 void lightning_bolt_build_jittered_b_pal(char *object, char *state) {
@@ -69,7 +68,7 @@ void lightning_bolt_build_jittered_b_pal(char *object, char *state) {
         end.q = *(VecQuad *)(state + 0x10);
         FastVecAdd(&start, &start, state + 0x20);
         FastVecAdd(&end, &end, state + 0x30);
-        ref_L00_00417868_00(&points[i], state + 0x20, state + 0x30, &start, &end, t);
+        vec_catmull_rom(&points[i], state + 0x20, state + 0x30, &start, &end, t);
         jitter.f[3] = 0;
         jitter.f[0] = math_random_float_range(-1.0f, 1.0f);
         jitter.f[1] = math_random_float_range(-1.0f, 1.0f);
@@ -78,7 +77,7 @@ void lightning_bolt_build_jittered_b_pal(char *object, char *state) {
         FastVecAdd(&points[i], &points[i], &jitter);
     }
     if (*(int *)(state + 0x98) >= 8)
-        ref_L00_00417868_01(object, math_random_int_range(0x40, 0x80), points, 25);
+        gfx_draw_trail_ribbon_any(object, math_random_int_range(0x40, 0x80), points, 25);
     else
-        ref_L00_00417868_01(object, math_random_int_range(0, 0x40), points, 25);
+        gfx_draw_trail_ribbon_any(object, math_random_int_range(0, 0x40), points, 25);
 }

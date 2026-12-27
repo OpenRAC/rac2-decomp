@@ -9,12 +9,12 @@
 int menu_process_request_pal(short request, int param_2, int *param_3);
 
 /* Processes the request stored in a menu entry with a throwaway result slot (PAL). */
-void menu_start_action_pal(int request)
+void menu_start_action_pal(int args)
 {
   int result[4];
 
   result[0] = 0;
-  menu_process_request_pal(*(short *)(request + 2), *(int *)(request + 4), result);
+  menu_process_request_pal(*(short *)(args + 2), *(int *)(args + 4), result);
   return;
 }
 
@@ -50,12 +50,12 @@ extern PagePreview g_page_preview;
 extern int g_level_page_entry_value[];
 
 /* Refreshes the entry states of a level page and copies the selected map target values to the page preview (PAL). */
-int mission_list_enter_pal(int *menu)
+int mission_list_enter_pal(int *object)
 {
-    menu_update_entry_states(menu);
-    *(int *)((char *)menu + 0xA0) = menu_list_active_entries(0x70000000, 0, 0x70000100, 1);
+    menu_update_entry_states(object);
+    *(int *)((char *)object + 0xA0) = menu_list_active_entries(0x70000000, 0, 0x70000100, 1);
     {
-        char *base = (char *)menu + 0x30;
+        char *base = (char *)object + 0x30;
         int index = g_selected_map_index;
 
         if (*(int *)(base + (index << 2)) != -1) {
@@ -64,7 +64,7 @@ int mission_list_enter_pal(int *menu)
             *(int *)g_level_page_entry_value = *(int *)(0x70000100 + 4 * *(int *)(base + (index << 2)));
         }
     }
-    *(int *)((char *)menu + 0xA4) = 0;
+    *(int *)((char *)object + 0xA4) = 0;
     return 0;
 }
 

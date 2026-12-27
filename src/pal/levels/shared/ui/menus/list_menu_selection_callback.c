@@ -6,7 +6,7 @@
 extern UiState *g_ui;
 extern char *list_menu_get_selected_record_pal(void *);
 extern void menu_start_action_pal(int);
-extern int ref_PAL_L00_00350F30_00(int);
+extern int ui_update_list_menu_l00_pal(int);
 
 /* Menu selection callback: handles the pad flags and sends the selected record's key and value
    as a message when the confirm bit is set. */
@@ -22,7 +22,7 @@ int list_menu_selection_callback_pal(void)
     if (flags & 0x900) {
         result = 1;
     } else {
-        ref_PAL_L00_00350F30_00(flags);
+        ui_update_list_menu_l00_pal(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui != 0) {
             char *data = list_menu_get_selected_record_pal(&g_ui->list_menu);
             message.key = *(unsigned short *)(data + 8);

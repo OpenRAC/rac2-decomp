@@ -25,7 +25,7 @@
 #include "structs/moby.h"
 
 extern void *g_lane_path_table[];
-f32 ref_L22_003A3368_01(void *, void *);
+f32 fast_vec_dist(void *, void *);
 
 /* Works out which lanes touch each other at their ends and stores the result as bit masks on each lane. */
 void lane_build_connection_masks(Moby *obj) {
@@ -54,10 +54,10 @@ void lane_build_connection_masks(Moby *obj) {
             if (lane_a != lane_b) {
                 point0 = (f32 *)((s8 *)lane_a + 0x10);
                 point1 = (f32 *)((s8 *)lane_b + 0x10);
-                distances[0] = ref_L22_003A3368_01(point0, point1);
-                distances[1] = ref_L22_003A3368_01(point0, (f32 *)((s8 *)lane_b + ((*(s32 *)lane_b) << 4)));
-                distances[2] = ref_L22_003A3368_01((f32 *)((s8 *)lane_a + ((*(s32 *)lane_a) << 4)), point1);
-                last_distance = ref_L22_003A3368_01((f32 *)((s8 *)lane_a + ((*(s32 *)lane_a) << 4)), (f32 *)((s8 *)lane_b + ((*(s32 *)lane_b) << 4)));
+                distances[0] = fast_vec_dist(point0, point1);
+                distances[1] = fast_vec_dist(point0, (f32 *)((s8 *)lane_b + ((*(s32 *)lane_b) << 4)));
+                distances[2] = fast_vec_dist((f32 *)((s8 *)lane_a + ((*(s32 *)lane_a) << 4)), point1);
+                last_distance = fast_vec_dist((f32 *)((s8 *)lane_a + ((*(s32 *)lane_a) << 4)), (f32 *)((s8 *)lane_b + ((*(s32 *)lane_b) << 4)));
                 {
                     f32 limit_first ;
                     s32 mask_first ;

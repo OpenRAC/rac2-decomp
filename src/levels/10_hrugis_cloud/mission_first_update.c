@@ -52,7 +52,7 @@ void mission_first_update(Moby *object)
 {
     char **moby_list;
     int result;
-    HrugisFinishMissionRewardVars *vars = object->pvars;
+    HrugisFinishMissionRewardVars *vars = (HrugisFinishMissionRewardVars *)object->pvars;
     char *target_moby;
     int i;
     if (!g_mission_initialized) {
@@ -82,12 +82,12 @@ void mission_first_update(Moby *object)
         entry_init_all_registered();
         if (g_no_first_completion_flag) {
             if (fast_dec_word_timer(&vars->timer_58)) {
-                *(int *)((char *)vars + 0x58) = 10;
+                *(int *)&vars->timer_58 = 10;
                 g_feltzin_challenge_data_l10++;
                 mission_store_completion_counts();
                 MemcardSave(0,-1);
                 g_feltzin_challenge_data_l10--;
-                moby_set_flag_bit(&g_moby_pool_start_l10[*(int *)((char *)vars + 0x2C)],1);
+                moby_set_flag_bit(&g_moby_pool_start_l10[*(int *)&vars->unk_2C],1);
                 g_state_frame_count = 0;
                 g_no_first_completion_flag = 0;
                 hero_set_state_value_c(1);
@@ -166,7 +166,7 @@ void cloud_puff_startup_update(u8 *moby) {
         puff->position[0] = 512.0f;
         puff->position[1] = 512.0f;
         puff->position[2] = 512.0f;
-        g_cloud_puff_index = part_l00_alloc_effect_slot_2(puff->position, 40.0f, zero, zero, zero, 1.0f);
+        g_cloud_puff_index = part_alloc_effect_slot_2_l00(puff->position, 40.0f, zero, zero, zero, 1.0f);
     case 1:
         puff->rot[2] =
             FastAddRotations(puff->rot[2], 0.009817478f);

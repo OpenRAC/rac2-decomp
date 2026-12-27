@@ -8,13 +8,14 @@
 #include "game/save.h"
 #include "game/collision.h"
 
-extern CheckpointState g_level_l09_checkpoint;
+extern CheckpointState g_level_checkpoint_l09;
 /* Seven-state controller of a Dobbo level object.  It has a unit of its own for its switch
  * table.  It reads the entity table in both of retail's forms: $gp through the sda name, and
  * the tied absolute macro load (lui $r; lw $r) through the MACRO_ADDR alias. */
 #include "pvars/dobbo_switch_controller.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/render.h"
 
 extern char *g_moby_pool_start_l09 __attribute__((sda));
 extern char *D_L09_001B285C_1 MACRO_ADDR;
@@ -30,7 +31,6 @@ extern void dobbo_activate_linked_if_valid(s32, s32, s32, s32);
 extern void dobbo_release_linked(char *);
 extern s32 dobbo_release_linked_if_ready(char *);
 extern void dobbo_update_item_indicator(char *);
-extern void moby_set_flags_by_index(s32, s32, s32, s32);
 /* Per-frame update of the Dobbo switch controller (moby class 3485): it turns linked lights, doors and lifts on and off as the hero uses it. */
 void switch_controller_update(Moby *obj)
 {
@@ -79,7 +79,7 @@ void switch_controller_update(Moby *obj)
             if (index5 == -1) goto inactive;
             {
                 id = *(u16 *)((index5<<8) + (u32)g_moby_pool_start_l09 + 0xB2);
-                if (!g_level_l09_checkpoint.mobys.gone[(s16)id]) {
+                if (!g_level_checkpoint_l09.mobys.gone[(s16)id]) {
                     bits = g_moby_nibble_table[g_current_map_index][(s16)id>>1];
                     if (!((id & 1) ? ((bits>>4)&7) : (bits&7))) goto inactive;
                 }

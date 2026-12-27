@@ -7,7 +7,6 @@
 #include "game/collision.h"
 #include "game/moby.h"
 
-extern int coll_is_object_well_above_ground(void *, void *);
 
 /* Updates the ground contact of a controlled moby: finds the ground, raises flags on falling, climbing or reaching the target, and sets animation speed and effects (PAL). */
 void moby_update_ground_contact_pal(Moby *self, MoveController *ctl, void *target, void *newpos)

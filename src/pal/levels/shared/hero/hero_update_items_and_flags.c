@@ -11,9 +11,9 @@ extern void UpdateHeroSlotCallbacks_pal(void);
 /* Sets the hero lock flags for the current state, then updates the hero item slots and related effects. */
 void hero_update_items_and_flags_pal(void)
 {
-    int m = g_hero.state.control_mode;
+    int mode = g_hero.state.control_mode;
 
-    if ((unsigned int)(m - 0x15) < 2 || m == 0x1F || hero_is_in_special_kind_or_mode() != 0) {
+    if ((unsigned int)(mode - 0x15) < 2 || mode == 0x1F || hero_is_in_special_kind_or_mode() != 0) {
         g_hero.item_select_blocked = 1;
         g_hero.item_use_locked = 1;
     }

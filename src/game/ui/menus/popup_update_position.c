@@ -4,16 +4,12 @@
 #include "game/ui.h"
 #include "game/math.h"
 
-
-
 extern int g_popup_label_y_offsets[4] __attribute__((sda));
 
 extern int g_popup_label_x_offset __attribute__((sda));
 
 extern int g_popup_row_spacing __attribute__((sda));
-
-extern void mem_store_two_floats_through_cell(float, float, char *);
-
+extern void prompt_bar_set_position_l00(float, float, char *);
 
 /* Moves the pop-up's box and label to follow its position and row, and updates the label colour. */
 int popup_update_position(UiPopup *popup)
@@ -24,7 +20,7 @@ int popup_update_position(UiPopup *popup)
     float labelX;
     float labelY;
 
-    mem_store_two_floats_through_cell(((float *)((int)popup->position))[0], ((float *)((int)popup->position))[1], box);
+    prompt_bar_set_position_l00(((float *)((int)popup->position))[0], ((float *)((int)popup->position))[1], box);
     prompt_bar_update(box);
     if (g_pad_state.pressed_unmasked & (PAD_UP | PAD_DOWN))
         math_ping_pong_blend_values(0, 0, 1, 0, 1);

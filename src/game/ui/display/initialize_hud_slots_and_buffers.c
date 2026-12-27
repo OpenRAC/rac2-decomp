@@ -1,17 +1,17 @@
 #include "common.h"
+#include "structs/hud.h"
 #include "game/ui.h"
 #include "game/math.h"
-#include "globals/hud_elements.h"
+#include "game/weapons.h"
 
-extern HudElements g_hud_elements[13];
+extern HudElement g_hud_elements[13];
 extern int g_hud_state;
-extern int g_hud_record_timer_flag;
+extern int g_hud_keep_all_visible;
 extern char *g_moby_context_first;
 extern char *D_001B18E0_1;
 extern int g_moby_context_fourth;
-extern char ref_L00_0028AB70_00[];
+extern char g_hud_source_file_name[];
 extern char *D_001B18DC_1 __attribute__((sda));
-extern void weapon_menu_init_slots(void);
 extern void hud_reset_bolt_counter_display(void);
 
 /* Clears the thirteen HUD slots and lazily allocates their drawing buffers. */
@@ -22,7 +22,7 @@ void InitializeHudSlotsAndBuffers(void)
     int i = 0;
 
     g_hud_state = 0;
-    g_hud_record_timer_flag = 0;
+    g_hud_keep_all_visible = 0;
     do {
         slotWords = cursor + 9;
         slotWords[16] = -1;
@@ -36,7 +36,7 @@ void InitializeHudSlotsAndBuffers(void)
         cursor = slotWords + 27;
     } while (i < 13);
     if (g_moby_context_first == 0) {
-        char *sourceFile = ref_L00_0028AB70_00;
+        char *sourceFile = g_hud_source_file_name;
         g_moby_context_first = hud_alloc_mem(0x2800, 0, sourceFile, 0x2AB);
         g_moby_context_fourth = (int)hud_alloc_mem(0x1400, 0, sourceFile, 0x2AC);
     }

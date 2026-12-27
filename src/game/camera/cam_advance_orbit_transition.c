@@ -3,12 +3,11 @@
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/camera.h"
 typedef struct {float v[4];} Vec;
-typedef struct {Vec basis[3]; Vec pos;} Camera;
-typedef struct {float yaw,pitch,dist; int frames_left; float inv_frames; int frames; char pad[8]; Vec fwd,up,rot,pos,saved_rot;} CamBlendOrbit;
 extern unsigned char g_camera_mode_state[];
 extern Vec g_camera_eye[];
 extern Vec4 g_camera_basis_vectors[];
@@ -43,12 +42,12 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
     blend = 1.0f / math_cosine_blend(1.0f, (float)orbit->frames, (float)orbit->frames_left * orbit->inv_frames);
     if (g_camera_mode_state[2] == 2) {
         qcopy(&target, ((Vec *)g_hero.motion.pos));
-        qcopy(&fwd, &orbit->fwd);
-        qcopy(&up, &orbit->up);
+        qcopy(&fwd, orbit->fwd);
+        qcopy(&up, orbit->up);
         FastVecCross(&side, &fwd, &up);
-        cam_compute_aim_angles(goal_orbit.v, &goal->pos, &target, &fwd, &side, &up);
+        cam_compute_aim_angles(goal_orbit.v, goal->pos, &target, &fwd, &side, &up);
     } else {
-        qcopy(&target, &goal->pos);
+        qcopy(&target, goal->pos);
         vec_scale_to_length(&fwd, g_hero.moby->rot_rows, 1.0f);
         vec_scale_to_length(&up, g_hero.moby->rot_rows[2], 1.0f);
         goal_orbit.v[2] = 0.0f;
@@ -65,9 +64,9 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
     FastVecCross(&side, &pos, &up);
     vec_scale_to_length(&side, &side, 1.0f);
     math_apply_axis_rotation_to_quat(&pos, &pos, &side, orbit->pitch);
-    FastVecAdd(&orbit->pos, &target, &pos);
-    qcopy(g_camera_eye, &orbit->pos);
-    quaternion_to_rotation_basis(&orbit->rot, axes);
+    FastVecAdd(orbit->pos, &target, &pos);
+    qcopy(g_camera_eye, orbit->pos);
+    quaternion_to_rotation_basis(orbit->rot, axes);
     dot = FastVecDot(&axes[2], goal);
     FastVecScale(&proj, &axes[2], dot);
     FastVecSub(&diff, goal, &proj);
@@ -101,19 +100,19 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
         vec_rotate_by_quaternion(&tmp_quat, axes, &temp_rot);
     }
     yaw = (PI / 2) - FastArcSin(FastVecDot(&tmp_quat, goal));
-    dot = FastVecDot(&tmp_quat, &goal->basis[2]);
+    dot = FastVecDot(&tmp_quat, goal->basis[2]);
     pitch_sign = -1.0f;
     if (dot >= 0.0f) {
         pitch_sign = 1.0f;
     }
     yaw *= pitch_sign;
     math_apply_axis_rotation_to_quat(&new_x_axis, &new_x_axis, &new_y_axis, yaw * blend);
-    vec_scale_to_length((Vec *)g_camera_basis_vectors, &new_x_axis, 1.0f);
-    FastVecCross((Vec *)&g_camera_basis_vectors[1], g_camera_basis_vectors, ((Vec *)g_hero.gravity_dir));
-    vec_scale_to_length((Vec *)&g_camera_basis_vectors[1], &g_camera_basis_vectors[1], -1.0f);
-    FastVecCross((Vec *)&g_camera_basis_vectors[2], &g_camera_basis_vectors[1], g_camera_basis_vectors);
-    mat_transform_via_copy(&orbit->saved_rot, g_camera_basis_vectors);
-    mat_transform_via_copy(&orbit->rot, g_camera_basis_vectors);
+    vec_scale_to_length(g_camera_basis_vectors, &new_x_axis, 1.0f);
+    FastVecCross(&g_camera_basis_vectors[1], g_camera_basis_vectors, ((Vec *)g_hero.gravity_dir));
+    vec_scale_to_length(&g_camera_basis_vectors[1], &g_camera_basis_vectors[1], -1.0f);
+    FastVecCross(&g_camera_basis_vectors[2], &g_camera_basis_vectors[1], g_camera_basis_vectors);
+    mat_transform_via_copy(orbit->saved_rot, g_camera_basis_vectors);
+    mat_transform_via_copy(orbit->rot, g_camera_basis_vectors);
     fast_dec_word_timer(&orbit->frames_left);
     return 0;
 }

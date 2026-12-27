@@ -22,7 +22,7 @@ int hero_try_start_grab(void)
         return 0;
     }
     moby = (g_weapon_table_l00 + g_item_slot_to_record[idx])->fire_anim;
-    if (hero_l00_set_move_state(HERO_STATE_IDLE, 0) == 0)
+    if (hero_set_move_state_l00(HERO_STATE_IDLE, 0) == 0)
         return 0;
     vec_clamp_length(g_hero.motion.momentum, PER_SEC(1.5f));
     if (PER_SEC(1.5f) < g_hero.ground_speed)

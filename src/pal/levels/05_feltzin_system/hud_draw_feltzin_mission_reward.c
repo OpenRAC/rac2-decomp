@@ -54,56 +54,56 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 }
 
 s32 hud_draw_feltzin_mission_reward_pal(void) {
-    char buf[128];
-    f32 center = IntToFloat(g_screen_width) * 0.5f;
+    char line[128];
+    f32 center_x = IntToFloat(g_screen_width) * 0.5f;
     void *sprite;
     char *text;
-    s32 center_x, text_y, count, index;
+    s32 x, y, reward, tier;
 
     if ((unsigned char *)g_ui_l05 != 0) {
         sprite = image_table_find(g_ui_l05->images, 0x45);
-        gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_hud_scale_l05, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
+        gfx_draw_scaled_object(sprite, center_x, (f32)label_y(sprite, 200.0f, g_hud_scale_l05, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
         sprite = image_table_find(g_ui_l05->images, 0x44);
-        gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_hud_scale_l05, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
-        sprintf(buf, GetLocalizedString(0xE97), g_feltzin_selected_entry + 1);
+        gfx_draw_scaled_object(sprite, center_x, (f32)label_y(sprite, 200.0f, g_hud_scale_l05, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
+        sprintf(line, GetLocalizedString(0xE97), g_feltzin_selected_entry + 1);
         text = GetLocalizedString(0xEB8);
-        center_x = FloatToInt(center);
-        text_y = screen_coord(g_label_mode, 46.0f, -2.0f);
-        text_draw_centered_medium(center_x, text_y, 0x80F0F0F0, text, strlen(text));
+        x = FloatToInt(center_x);
+        y = screen_coord(g_label_mode, 46.0f, -2.0f);
+        text_draw_centered_medium(x, y, 0x80F0F0F0, text, strlen(text));
         text = GetLocalizedString(0x10E3);
         {
-            s32 wrap_y = label_y(text, 131.0f, g_hud_scale_l05, 0.5f, 1);
-            text_print_wrapped_default(117, wrap_y, 280, 400, 0x80F0F0F0, text, strlen(text));
+            s32 ty = label_y(text, 131.0f, g_hud_scale_l05, 0.5f, 1);
+            text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, text, strlen(text));
         }
-        index = g_feltzin_challenge_data[g_feltzin_mission] - 1;
-        if (index >= 3)
-            index = 2;
-        count = g_feltzin_reward_table[g_feltzin_mission][index];
+        tier = g_feltzin_challenge_data[g_feltzin_mission] - 1;
+        if (tier >= 3)
+            tier = 2;
+        reward = g_feltzin_reward_table[g_feltzin_mission][tier];
         if (g_extras_unlocked_flag != 0)
-            count *= 10;
-        text = buf;
-        if (count == 0)
-            sprintf(buf, GetLocalizedString(0x11F5));
+            reward *= 10;
+        text = line;
+        if (reward == 0)
+            sprintf(line, GetLocalizedString(0x11F5));
         else
-            sprintf(buf, GetLocalizedString(0xEEB), count);
+            sprintf(line, GetLocalizedString(0xEEB), reward);
         {
-            s32 wrap_y = label_y(text, 210.0f, g_hud_scale_l05, 0.5f, 1);
-            text_print_wrapped_default(117, wrap_y, 280, 400, 0x80F0F0F0, text, strlen(text));
+            s32 ty = label_y(text, 210.0f, g_hud_scale_l05, 0.5f, 1);
+            text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, text, strlen(text));
         }
-        text_y = screen_coord(g_label_mode, 294.0f, 3.0f);
-        text_draw_medium(117, text_y, 0x80F0F0F0, GetLocalizedString(0x10E4), -1);
+        y = screen_coord(g_label_mode, 294.0f, 3.0f);
+        text_draw_medium(117, y, 0x80F0F0F0, GetLocalizedString(0x10E4), -1);
         if (g_language == 5) {
-            text_y = screen_coord(g_label_mode, 294.0f, 3.0f);
-            text_draw_medium(260, text_y, 0x80F0F0F0, GetLocalizedString(0x10E5), -1);
+            y = screen_coord(g_label_mode, 294.0f, 3.0f);
+            text_draw_medium(260, y, 0x80F0F0F0, GetLocalizedString(0x10E5), -1);
         } else if (g_language == 4) {
-            text_y = screen_coord(g_label_mode, 294.0f, 3.0f);
-            text_draw_medium(268, text_y, 0x80F0F0F0, GetLocalizedString(0x10E5), -1);
+            y = screen_coord(g_label_mode, 294.0f, 3.0f);
+            text_draw_medium(268, y, 0x80F0F0F0, GetLocalizedString(0x10E5), -1);
         } else if (g_language == 2) {
-            text_y = screen_coord(g_label_mode, 294.0f, 3.0f);
-            text_draw_medium(256, text_y, 0x80F0F0F0, GetLocalizedString(0x10E5), -1);
+            y = screen_coord(g_label_mode, 294.0f, 3.0f);
+            text_draw_medium(256, y, 0x80F0F0F0, GetLocalizedString(0x10E5), -1);
         } else {
-            text_y = screen_coord(g_label_mode, 294.0f, 3.0f);
-            text_draw_medium(274, text_y, 0x80F0F0F0, GetLocalizedString(0x10E5), -1);
+            y = screen_coord(g_label_mode, 294.0f, 3.0f);
+            text_draw_medium(274, y, 0x80F0F0F0, GetLocalizedString(0x10E5), -1);
         }
     }
     return 1;

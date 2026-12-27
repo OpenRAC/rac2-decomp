@@ -8,7 +8,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 
 extern s32 flag_is_third_pending_set(void);
 extern void set_moby_color(void *, s32, s32, s32);
@@ -45,7 +45,7 @@ void UpdateLinkedMobyFade(Moby *object) {
 
     if (flag_is_third_pending_set()) goto kill;
     index = (u16)object->uid;
-    if (g_level_l12_checkpoint.mobys.gone[(s16)index]) goto kill;
+    if (g_level_checkpoint_l12.mobys.gone[(s16)index]) goto kill;
     bits = (u8)g_moby_nibble_table[((s16)index >> 1) + (g_current_map_index << 10)];
     if (index & 1) {
         if ((bits >> 4) & 7) goto kill;

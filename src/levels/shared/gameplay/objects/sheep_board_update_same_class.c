@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/system.h"
 #include "moby_classes.h"
 extern Moby *g_moby_pool_last_l00[] __attribute__((sda));
 extern unsigned char *g_scene_switch_moby_l00[] __attribute__((sda));
 extern Moby *g_moby_pool_end_l00[] __attribute__((sda));
-extern void goal_controller_update(void *);
-
 
 /* goal_controller_update passes its object in a0; this handler does not read it. */
 /* Runs the update function of every live object of the same kind as the first one, plus every hover bomb. */

@@ -1,4 +1,9 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/system.h"
+#include "game/weapons.h"
 extern unsigned int D_L00_001B26B4_1;
 extern int g_fade_level[] __attribute__((sda));
 
@@ -9,20 +14,6 @@ extern int g_effect_slot_table_l00[][8];
 extern int g_known_id_list[];
 extern int g_moby_pool_entries[];
 extern void *g_object_table_ptrs[] __attribute__((sda));
-extern void effect_clear_slot_tables(void);
-extern void trail_effect_clear_pointer(void);
-extern void part_clear_spark_records(void);
-extern void effect_clear_four_word_table(void);
-extern void blast_clear_saved_pointer(void);
-extern void synthenoid_clear_slots(void);
-extern void effect_clear_flag(void);
-extern void lightning_burst_clear_active_flag(void);
-extern void state_reset_records(void);
-extern void state_reset_words(void);
-extern void InitHealthDrainSlots(void);
-extern void shot_init_tables(void);
-extern void CollectClass135FObjects(void);
-extern void *moby_place_fixed_id_object(void *);
 
 /* Clears the level's object tables, runs each part's setup function and creates the first object. */
 void level_init_object_tables(void)

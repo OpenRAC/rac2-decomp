@@ -8,6 +8,10 @@
 #include "game/ui.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/camera.h"
+#include "game/movie.h"
+#include "game/particles.h"
+#include "game/vehicles.h"
 #include "globals/scene_playback_state.h"
 #include "globals/view_params.h"
 
@@ -21,15 +25,8 @@ extern int g_play_frame_count MACRO_ADDR, g_transition_force_flag MACRO_ADDR;
 extern int g_loaded_vu1_program __attribute__((sda));
 extern float g_black_fade MACRO_ADDR;
 extern int g_screen_height;
-extern void cam_build_view_transforms(void);
 extern void SetupGifPaging(int);
-extern void gfx_draw_overlay_quads(void);
-extern void append_dma_tag(int);
-extern void hud_draw_planet_name(int);
-extern void ship_draw_engine_flames(void *);
-extern void part_draw_effect_records(void);
 extern void STUB_printf(void *,int,int);
-extern void ship_spawn_thruster_particles(void *);
 
 /* Renders the transition scene, its loading indicator and the final fade. */
 void transition_render_scene(void) {

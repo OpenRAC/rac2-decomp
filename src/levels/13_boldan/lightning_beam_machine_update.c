@@ -3,13 +3,13 @@
 #include "structs/moby.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/particles.h"
 
 extern s32 g_lightning_beam_countdown __attribute__((sda));
 extern s32 g_lightning_beam_machine_flag __attribute__((sda));
 extern s32 g_streak_fade_end __attribute__((sda));
 extern s32 g_lightning_beam_machine_blocked __attribute__((sda));
 extern void lightning_beam_build(u8 *a0);
-extern void streak_effect_update(u8 *a0);
 extern u8 gfx_draw_electric_beam[];
 
 typedef struct {

@@ -10,6 +10,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
+#include "game/gameplay.h"
 extern CameraSystem g_camera NOT_SDA;
 extern CameraSystem g_camera_l00;
 extern s32 g_current_game_mode MACRO_ADDR;
@@ -25,10 +26,6 @@ extern void snd_SoundIsStillPlaying_CB();
 extern void snd_set_sound_params_cb();
 extern void snd_AutoReverb(s32, s32, s32, s32);
 extern void snd_update_music_system_pal();
-extern void snd_probe_listener_occlusion_point(void *);
-extern u8 snd_test_occlusion(SoundVoice *, void *);
-extern s32 snd_compute_voice_volume_from_distance(SoundVoice *, Vec4 *);
-extern s32 snd_compute_voice_pan(SoundVoice *, Vec4 *);
 extern void snd_voice_started_callback();
 extern void voice_update_callback();
 

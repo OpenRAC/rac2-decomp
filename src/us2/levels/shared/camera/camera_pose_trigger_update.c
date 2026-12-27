@@ -11,7 +11,7 @@
 #include "game/hero.h"
 #include "game/animation.h"
 
-extern CheckpointState g_level_l01_checkpoint;
+extern CheckpointState g_level_checkpoint_l01;
 
 /* camera_pose_trigger_update_us2, the USA v2.00 copy of UpdateCameraPoseTrigger
    update_camera_pose_trigger.c: the same C, plus two calls of this level's
@@ -45,7 +45,7 @@ typedef struct {
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern int ref_L01_00394240_00 MACRO_ADDR;
+extern int g_current_map_index_small MACRO_ADDR;
 extern int g_cutscene_active_flag_l01[] __attribute__((sda));
 extern struct {
     s16 f0, f2, f4, pad6;
@@ -54,7 +54,7 @@ extern struct {
 extern CameraSystem g_camera_l01 NOT_SDA;
 extern char g_str_moby_debug_format[];
 extern void STUB_printf(void *, int, int);
-extern void ref_L01_00394240_01(int);
+extern void stub_empty_9(int);
 extern int ref_L01_00394240_02(int, int); /* result unused here */
 /* Camera trigger: when Ratchet is inside the trigger box it takes over the camera until the timer ends, then resets it (USA v2.00). */
 void camera_pose_trigger_update_us2(CamMoby *moby)
@@ -65,7 +65,7 @@ void camera_pose_trigger_update_us2(CamMoby *moby)
     cutscene_scale_big_heads(moby);
     switch (moby->state) {
     case 0:
-        if (vars->require_enabled && (g_moby_group_flags[moby->index + (ref_L01_00394240_00 << 4)] & 0x80)) {
+        if (vars->require_enabled && (g_moby_group_flags[moby->index + (g_current_map_index_small << 4)] & 0x80)) {
             DeleteMoby(moby);
         } else if (vars->cam_index == -1) {
             STUB_printf(g_str_moby_debug_format, moby->id, moby->group);
@@ -76,7 +76,7 @@ void camera_pose_trigger_update_us2(CamMoby *moby)
         }
         break;
     case 1:
-        if (g_level_l01_checkpoint.mobys.gone[(s16)moby->save_index]) goto saved_state;
+        if (g_level_checkpoint_l01.mobys.gone[(s16)moby->save_index]) goto saved_state;
         saved = g_moby_nibble_table[((s16)moby->save_index >> 1) + (g_current_map_index[0] << 10)];
         if (moby->save_index & 1) {
             if ((saved >> 4) & 7) goto saved_state;
@@ -144,7 +144,7 @@ void camera_pose_trigger_update_us2(CamMoby *moby)
         if (fast_dec_word_timer(&vars->timer) || moby->active != 1) {
             if (vars->mode) cam_set_mode_state(2);
             else cam_set_mode_state(0);
-            ref_L01_00394240_01(0);
+            stub_empty_9(0);
             if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 0;
             g_cutscene_active_flag_l01[0] = 0;
             g_camera_l01.in_water = 0;
@@ -158,7 +158,7 @@ void camera_pose_trigger_update_us2(CamMoby *moby)
         }
         break;
     case 3:
-        if (vars->reset && !(g_moby_group_flags[moby->index + (ref_L01_00394240_00 << 4)] & 0x80)) {
+        if (vars->reset && !(g_moby_group_flags[moby->index + (g_current_map_index_small << 4)] & 0x80)) {
             moby_mark_table_entry_flagged(moby->index);
             level_capture_checkpoint_state((char *)moby + 0x10, (char *)moby + 0xF0);
         }

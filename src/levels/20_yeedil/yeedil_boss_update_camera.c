@@ -31,7 +31,7 @@ void yeedil_boss_update_camera(Moby *moby)
     float *p;
     float angle_to_hero, hero_heading, angle_diff, heading_x;
 
-    if (*(short *)((char *)base->current + 0x86) != 0) {
+    if (base->current->id != 0) {
         return;
     }
     follow_camera_set_distance(0, g_yeedil_camera_distance, 0.003f);
@@ -43,7 +43,7 @@ void yeedil_boss_update_camera(Moby *moby)
     }
     vars = *(char **)(cursor + 0x68);
     {
-        char *st = *(char **)((char *)base->current + 0x70);
+        char *st = base->current->state_buf;
         cursor = st;
         p = (float *)(st + 0x160);
     }
@@ -54,7 +54,7 @@ void yeedil_boss_update_camera(Moby *moby)
     hero_heading = fast_arc_tan(heading_x, p[1]);
     hero_heading = FastAddRotations(hero_heading, PI);
     angle_diff = fast_subtract_rotations(angle_to_hero, hero_heading);
-    math_approach_target_with_direction_mode((char *)&angle_diff, 0.0f, (u8 *)vars + 0x17F0, g_yeedil_camera_small_angle * DEG_PER_SEC_SQ(1), g_yeedil_camera_small_angle * DEG_PER_SEC_SQ(1), g_yeedil_camera_angle * DEG_PER_SEC(1), 0);
+    math_approach_target_with_direction_mode(&angle_diff, 0.0f, (u8 *)vars + 0x17F0, g_yeedil_camera_small_angle * DEG_PER_SEC_SQ(1), g_yeedil_camera_small_angle * DEG_PER_SEC_SQ(1), g_yeedil_camera_angle * DEG_PER_SEC(1), 0);
     *(float *)(cursor + 0x1C) = 1.0f;
     *(float *)(cursor + 0x14) = -vars->unk_17F0;
 }

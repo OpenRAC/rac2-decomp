@@ -3,6 +3,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "structs/lightning_bolt.h"
+#include "pal_units.h"
+
+#define HALF_TURN PI
 
 typedef struct RecordView {
     unsigned char prefix_00[0x50];
@@ -34,43 +37,44 @@ typedef struct RecordView {
 
 /* Claims the first free record of the twelve 0xB0-byte records at g_lightning_bolts, keeps the owner's
    pointer in it, copies two quadwords in and fills the drawn values. */
-void part_claim_lightning_bolt_pal(char *owner, char *src, int timer)
+void part_claim_lightning_bolt_pal(char *owner, void *target, int travel_time)
 {
-    RecordView *base = ((RecordView *)&g_lightning_bolts);
-    RecordView *slot;
+    LightningBolt *pieces = g_lightning_bolts;
+    LightningBolt *piece;
     int i;
 
-    for (i = 0; i < 12; i++) {
-        slot = base + i;
-        if (slot->w_9C != 0)
+    for (i = 0; i < LIGHTNING_BOLT_COUNT; i++) {
+        piece = pieces + i;
+        if (piece->owner != 0) {
             continue;
-        slot->w_9C = (int)owner;
-        vec_copy((char *)slot + 0x20, g_hero.motion.body_center);
-        vec_copy((char *)slot + 0x40, src);
-        slot->f_50 = math_random_float_range(-3.1415927f, 3.1415927f);
-        slot->f_54 = math_random_float_range(-3.1415927f, 3.1415927f);
-        slot->f_58 = math_random_float_range(-3.1415927f, 3.1415927f);
-        slot->f_74 = math_random_float_range(-3.1415927f, 3.1415927f);
-        slot->f_78 = math_random_float_range(-3.1415927f, 3.1415927f);
-        slot->f_7C = math_random_float_range(-3.1415927f, 3.1415927f);
-        slot->f_5C = math_random_signed_float_range(0.001f, 0.005f);
-        slot->f_60 = math_random_signed_float_range(0.001f, 0.005f);
-        slot->f_64 = math_random_signed_float_range(0.001f, 0.005f);
-        slot->f_80 = math_random_signed_float_range(0.001f, 0.005f);
-        slot->f_84 = math_random_signed_float_range(0.001f, 0.005f);
-        slot->f_88 = math_random_signed_float_range(0.001f, 0.005f);
-        slot->f_68 = math_random_float_range(3.25f, 4.75f);
-        slot->f_6C = math_random_float_range(3.25f, 4.75f);
-        slot->f_70 = math_random_float_range(3.25f, 4.75f);
-        slot->f_8C = math_random_float_range(3.25f, 4.75f);
-        slot->f_90 = math_random_float_range(3.25f, 4.75f);
-        slot->f_94 = math_random_float_range(3.25f, 4.75f);
-        vec_clear_128(slot);
-        vec_clear_128(&slot->prefix_00[16]);
-        slot->w_A8 = 0;
-        slot->w_A0 = timer;
-        slot->w_98 = 17;
-        slot->w_A4 = timer;
+        }
+        piece->owner = owner;
+        vec_copy(piece->start, g_hero.motion.body_center);
+        vec_copy(piece->target, target);
+        piece->start_angles[0] = math_random_float_range(-HALF_TURN, HALF_TURN);
+        piece->start_angles[1] = math_random_float_range(-HALF_TURN, HALF_TURN);
+        piece->start_angles[2] = math_random_float_range(-HALF_TURN, HALF_TURN);
+        piece->tip_angles[0] = math_random_float_range(-HALF_TURN, HALF_TURN);
+        piece->tip_angles[1] = math_random_float_range(-HALF_TURN, HALF_TURN);
+        piece->tip_angles[2] = math_random_float_range(-HALF_TURN, HALF_TURN);
+        piece->start_turns[0] = math_random_signed_float_range(0.001f, 0.005f);
+        piece->start_turns[1] = math_random_signed_float_range(0.001f, 0.005f);
+        piece->start_turns[2] = math_random_signed_float_range(0.001f, 0.005f);
+        piece->tip_turns[0] = math_random_signed_float_range(0.001f, 0.005f);
+        piece->tip_turns[1] = math_random_signed_float_range(0.001f, 0.005f);
+        piece->tip_turns[2] = math_random_signed_float_range(0.001f, 0.005f);
+        piece->start_radii[0] = math_random_float_range(3.25f, 4.75f);
+        piece->start_radii[1] = math_random_float_range(3.25f, 4.75f);
+        piece->start_radii[2] = math_random_float_range(3.25f, 4.75f);
+        piece->tip_radii[0] = math_random_float_range(3.25f, 4.75f);
+        piece->tip_radii[1] = math_random_float_range(3.25f, 4.75f);
+        piece->tip_radii[2] = math_random_float_range(3.25f, 4.75f);
+        vec_clear_128(piece->start_bend);
+        vec_clear_128(piece->tip_bend);
+        piece->has_arrived = 0;
+        piece->travel_timer = travel_time;
+        piece->hold_timer = 17;
+        piece->travel_time = travel_time;
         break;
     }
 }

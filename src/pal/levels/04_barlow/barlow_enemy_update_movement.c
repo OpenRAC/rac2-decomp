@@ -27,50 +27,50 @@ typedef struct {
 } D428Object;
 
 /* Turns the enemy toward its target while it walks and keeps it on the ground each frame, riding moving ground if there is any (PAL). */
-void barlow_enemy_update_movement_pal(D428Object *moby) {
+void barlow_enemy_update_movement_pal(D428Object *object) {
     union { VecQuad q; f32 f[4]; } angles;
     VecQuad rotation;
-    D428Data *vars = moby->vars;
+    D428Data *data = object->vars;
     f32 heading, floor;
-    if (moby->state == 4) {
-        heading = fast_arc_tan(vars->target[0] - moby->position[0],
-                               vars->target[1] - moby->position[1]);
-        heading = FastAddRotations(heading, vars->heading);
-        MobySpringTurn(moby, &vars->turn, heading, 0.05f, 0.3f, PAL_SPEED(PER_SEC(DEG(360))));
-        vars->steps = FloatToInt(g_barlow_enemy_move_time * 1024.0f);
-        vars->time = g_barlow_enemy_move_time;
-        coll_probe_ahead_of_moby_pal(moby, &vars->steps);
-        if (vars->channel != -1)
-            path_push_point_away(vars->channel, moby->position, moby->position, g_barlow_enemy_move_time);
-    } else if (moby->state == 5) {
-        heading = fast_arc_tan(vars->target[0] - moby->position[0],
-                               vars->target[1] - moby->position[1]);
-        heading = FastAddRotations(heading, vars->heading);
-        MobySpringTurn(moby, &vars->turn, heading, 0.05f, 0.3f, PAL_SPEED(PER_SEC(DEG(360))));
+    if (object->state == 4) {
+        heading = fast_arc_tan(data->target[0] - object->position[0],
+                               data->target[1] - object->position[1]);
+        heading = FastAddRotations(heading, data->heading);
+        MobySpringTurn(object, &data->turn, heading, 0.05f, 0.3f, PAL_SPEED(PER_SEC(DEG(360))));
+        data->steps = FloatToInt(g_barlow_enemy_move_time * 1024.0f);
+        data->time = g_barlow_enemy_move_time;
+        coll_probe_ahead_of_moby_pal(object, &data->steps);
+        if (data->channel != -1)
+            path_push_point_away(data->channel, object->position, object->position, g_barlow_enemy_move_time);
+    } else if (object->state == 5) {
+        heading = fast_arc_tan(data->target[0] - object->position[0],
+                               data->target[1] - object->position[1]);
+        heading = FastAddRotations(heading, data->heading);
+        MobySpringTurn(object, &data->turn, heading, 0.05f, 0.3f, PAL_SPEED(PER_SEC(DEG(360))));
     }
-    if (vars->ground) {
+    if (data->ground) {
         angles.q = 0;
-        moby_transform_point_and_rotation_by_parent(moby, vars->ground, moby->position, &moby->rotation, moby->position, &angles);
-        moby->rotation.f[2] = angles.f[2];
+        moby_transform_point_and_rotation_by_parent(object, data->ground, object->position, &object->rotation, object->position, &angles);
+        object->rotation.f[2] = angles.f[2];
     }
-    if (moby->animation != 3) {
-        vars->velocity += 0.00392f;
-        moby->position[2] -= vars->velocity - 2.0f;
-        floor = coll_probe_ground_height_below(moby->position, 0, 0.5f);
-        moby->position[2] -= 2.0f;
-        if (moby->position[2] < floor) {
+    if (object->animation != 3) {
+        data->velocity += 0.00392f;
+        object->position[2] -= data->velocity - 2.0f;
+        floor = coll_probe_ground_height_below(object->position, 0, 0.5f);
+        object->position[2] -= 2.0f;
+        if (object->position[2] < floor) {
             CollisionHit *controller = &g_collision_hit_l04;
             if ((void *)controller->moby && moby_get_ride((void *)controller->moby)) {
-                vars->ground = (void *)controller->moby;
-            } else if (vars->ground) {
-                vars->ground = 0;
+                data->ground = (void *)controller->moby;
+            } else if (data->ground) {
+                data->ground = 0;
             }
-            moby->position[2] = floor;
-            vars->velocity = 0;
-            if (vars->ground) {
-                rotation = moby->rotation.q;
+            object->position[2] = floor;
+            data->velocity = 0;
+            if (data->ground) {
+                rotation = object->rotation.q;
                 angles.q = *(VecQuad *)((u8 *)&g_collision_hit_l04 + 0x40);
-                mat_build_axis_angle_rotation(&angles, &rotation, moby->rotation.f[2]);
+                mat_build_axis_angle_rotation(&angles, &rotation, object->rotation.f[2]);
             }
         }
     }

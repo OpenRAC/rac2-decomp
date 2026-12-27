@@ -7,14 +7,14 @@
 #include "structs/vector.h"
 
 /* Copies the owner's position and turn onto a part object, and flips one axis if the part is the mirrored one. */
-void equipment_copy_owner_transform(char *owner, Moby *part)
+void equipment_copy_owner_transform(Moby *owner, Moby *part)
 {
     char *part_vars = part->pvars;
     int i;
 
-    qcopy(part->position, owner + 0x10);
+    qcopy(part->position, owner->position);
     for (i = 0; i < 3; i++)
-        qcopy((char *)part + 0xC0 + i * 16, owner + 0xC0 + i * 16);
+        qcopy((char *)part + 0xC0 + i * 16, owner->rot_rows[i]);
     if (*(int *)(part_vars + 4) != 0)
         FastVecScale(part->rot_rows[1], part->rot_rows[1], -1.0f);
 }

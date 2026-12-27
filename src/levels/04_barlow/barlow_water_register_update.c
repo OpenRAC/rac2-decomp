@@ -24,7 +24,6 @@ extern int g_barlow_hit_countdown __attribute__((sda));
 
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern int coll_test_point(void *, int, float, void *);
-extern void part_spawn_sparks_around_moby(void *owner, char *offset, void *filter);
 
 extern CameraSystem g_camera_l04;
 

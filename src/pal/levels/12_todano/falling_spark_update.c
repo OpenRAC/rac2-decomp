@@ -45,7 +45,7 @@ extern void *part_spawn_water_drop_pal(void *, void *, int, int);
 extern void part_spawn_big_explosion_pal(void *, void *, void *);
 
 /* Updates a thrown projectile: moves it, tests its path for a hit, splashes and ripples when it falls into water, and bounces off or stops at a surface. */
-void falling_l12_spark_update_pal(Moby *moby) {
+void falling_spark_update_l12_pal(Moby *moby) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -147,11 +147,11 @@ void falling_l12_spark_update_pal(Moby *moby) {
 }
 
 extern unsigned char g_bouncing_weapon_index;
-extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
+extern void part_spawn_impact_burst_l00_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
 
 /* Updates a bouncing projectile (a variant of the one above): moves it along its direction, tests the path for a hit, and hands the bounce to the matching hit routine. */
-void thrown_l12_shard_update_pal(Moby *moby) {
+void thrown_shard_update_l12_pal(Moby *moby) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
@@ -219,7 +219,7 @@ void thrown_l12_shard_update_pal(Moby *moby) {
         if (vars->unk_14 < 17)
             part_spawn_big_explosion_pal(moby, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst_pal(moby, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00_pal(moby, &frame.velocity, &frame.normal);
     }
 }
 

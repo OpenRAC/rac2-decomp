@@ -80,12 +80,12 @@ Yeedil do: see [shared-enemies.md](../shared-enemies.md#megacorp-trooper). The n
 | Class | Update | What it is | Placed |
 |---|---|---|---|
 | 401 | [`mirrored_fragment_update`](../../../src/levels/12_todano/mirrored_fragment_update.c) | Mirrors its linked object, then moves and destroys the detached fragment. | made by code |
-| 1060 | [`color_l12_fade_update`](../../../src/levels/12_todano/color_fade_update.c) | Moby class 1060 update. Fades the moby's color back and forth between two colors. | 1 |
+| 1060 | [`color_fade_update_l12`](../../../src/levels/12_todano/color_fade_update.c) | Moby class 1060 update. Fades the moby's color back and forth between two colors. | 1 |
 | 2001 | [`UpdateTodanoItemTradeNpc`](../../../src/levels/12_todano/glow_resize_matching_mobys.c) | Updates the item trade NPC (moby class 2001). It spawns a partner object, talks to the hero, and keeps turning its head to follow the hero or look around. | 1 |
 | 2154 | [`hero_tracking_head_update`](../../../src/levels/12_todano/hero_tracking_head_update.c) | Updates a moby of class 2154. It turns its head to follow the hero while the hero is close, plays a looping effect while it turns, and removes itself when hit. | 3 |
 | 2175 | [`spinning_effect_update_todano`](../../../src/levels/12_todano/glow_resize_matching_mobys.c) | Opens the measured window and starts the sub-object. | 16 |
 | 2731, 2732 | [`pulsing_sliding_block_update`](../../../src/levels/12_todano/pulsing_sliding_block_update.c) | Moby class 2731 and 2732 update: a glowing block that pulses, then slides out on a spring once the hero hits it. | 4 |
-| 3000 | [`space_l12_tourist_update`](../../../src/levels/12_todano/space_tourist_update.c) | **Space Tourist** \*. Space Tourist (moby class 3000) update. Waypoint-following state machine for a level 12 object: walks a path of 0x80-byte waypoints, looks at targets, and counts hits in g_tourist_hit_count (50/100/150/200). | 10 |
+| 3000 | [`space_tourist_update_l12`](../../../src/levels/12_todano/space_tourist_update.c) | **Space Tourist** \*. Space Tourist (moby class 3000) update. Waypoint-following state machine for a level 12 object: walks a path of 0x80-byte waypoints, looks at targets, and counts hits in g_tourist_hit_count (50/100/150/200). | 10 |
 | 3118 | [`UpdateTodanoSubtitleTriggers`](../../../src/levels/12_todano/space_tourist_all_idle.c) | Plays subtitle lines, each gated on its record in the subtitle history (the record index is the second argument of subtitle_request_voice_line). | 1 |
 | 3690 | [`collectible_update_todano`](../../../src/levels/12_todano/collectible_update_todano.c) | **Thugs-4-Less Leader (Giant Mech)**. Sets the object's rotation and bob from the level's tuning floats. | 1 |
 | 3816 | [`rising_object_update`](../../../src/levels/12_todano/glow_resize_matching_mobys.c) | Advances the measured state machine of the given object. | 1 |
@@ -108,9 +108,9 @@ Yeedil do: see [shared-enemies.md](../shared-enemies.md#megacorp-trooper). The n
 | 4056 | [`UpdateTodanoLift`](../../../src/levels/12_todano/update_todano_lift.c) | **Elevator Dam**. Moves a lift between two heights and plays a sound while it moves. It carries the hero standing on it. | 2 |
 | 4057 | [`secret_door_update`](../../../src/levels/12_todano/secret_door_update.c) | **Secret Door**. Slides the door open while the hero or buddy is near its switch, and closes it again a moment after they leave. | 1 |
 | 4361 | [`zone_color_pulse_update`](../../../src/levels/12_todano/hit_burst_update.c) | Pulses the colour of a linked moby. When the hero walks into its zone, it turns the linked moby off and wakes up a third one. | 1 |
-| 4364 | [`hit_l12_flash_update`](../../../src/levels/12_todano/hit_flash_update.c) | Waits until the hero hits it, then plays a flash, a sound and an effect. | 71 |
+| 4364 | [`hit_flash_update_l12`](../../../src/levels/12_todano/hit_flash_update.c) | Waits until the hero hits it, then plays a flash, a sound and an effect. | 71 |
 | 4371 | [`UpdateWaveMesh`](../../../src/levels/12_todano/draw_scrolling_two_pass_quad_mesh.c) | Makes the mesh ripple in waves while the hero is close enough to see it. | 1 |
-| 4372 | [`hit_l12_burst_update`](../../../src/levels/12_todano/hit_burst_update.c) | Waits until the hero hits it, then shows a flash, a burst of sparks and a sound before removing itself. | 26 |
+| 4372 | [`hit_burst_update_l12`](../../../src/levels/12_todano/hit_burst_update.c) | Waits until the hero hits it, then shows a flash, a burst of sparks and a sound before removing itself. | 26 |
 | 4402 | [`big_burst_spark_emitter_update`](../../../src/levels/12_todano/big_burst_spark_emitter_update.c) | Plays a flash and a big burst, then keeps throwing out puffs of sparks for a while before it stops. | made by code |
 | 4457 | [`path_wandering_enemy_update`](../../../src/levels/12_todano/path_wandering_enemy_update.c) | Updates an enemy that wanders between path points, walks or runs to a new point, and turns to face the hero when it is targeted. | 2 |
 | 4475 | [`zone_event_trigger_update`](../../../src/levels/12_todano/linked_moby_is_finished.c) | Waits for the hero to enter its zone, then marks the level event and moves on. | 1 |
@@ -130,7 +130,7 @@ Yeedil do: see [shared-enemies.md](../shared-enemies.md#megacorp-trooper). The n
 | 805 | [`checkpoint_trigger_update`](../../../src/levels/shared/gameplay/level/checkpoint_trigger_update.c) | **Spawn Point** \*. Applies a regional activation trigger and records its checkpoint flags. | 6 |
 | 832 | [`visibomb_missile_watcher_update`](../../../src/levels/shared/weapons/visibomb_missile_watcher_update.c) | Marks the object not drawable, finds the first object of the global list with id 0xAC and counts one more frame in the object's state; checks the sixteen-byte regions of the state against the target's position and releases the count as soon as one holds. | 1 |
 | 1134 | [`platinum_bolt_update`](../../../src/levels/shared/gameplay/objects/platinum_bolt_update.c) | **Platinum Bolt** \*. Updates the Platinum Bolt: it floats and spins, throws off sparkles, and is collected when the hero touches it. | 3 |
-| 1135 | [`teleporter_l01_update`](../../../src/levels/shared/gameplay/objects/teleporter_update.c) | **Teleporter** \*. Updates the Teleporter: spawns three spinning child objects, waits for the hero to press the button at the pad, then moves the hero to the linked teleporter. | 3 |
+| 1135 | [`teleporter_update_l01`](../../../src/levels/shared/gameplay/objects/teleporter_update.c) | **Teleporter** \*. Updates the Teleporter: spawns three spinning child objects, waits for the hero to press the button at the pad, then moves the hero to the linked teleporter. | 3 |
 | 2130, 2180 | [`death_sequence_update`](../../../src/levels/shared/gameplay/objects/death_sequence_update.c) | Per-frame update that plays a death sequence in three steps and then removes the object. | 8 |
 | 2163 | [`rotating_piece_update`](../../../src/levels/shared/gameplay/objects/rotating_piece_update.c) | Update for the moby class 2163 rotating piece. | 15 |
 | 2198 | [`challenge_controller_update`](../../../src/levels/shared/system/challenge_controller_update.c) | Update for the moby class 2198 challenge controller. | 1 |
@@ -143,16 +143,16 @@ Yeedil do: see [shared-enemies.md](../shared-enemies.md#megacorp-trooper). The n
 | 3007 | [`robot_guard_update`](../../../src/levels/shared/enemies/robot_guard_update.c) | **Megacorp Robot Guard**.  | 5 |
 | 3171 | [`collectible_pickup_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Updates a collectible pickup: when the player touches it, it is marked as collected and the counters go up. | 4 |
 | 3325 | [`pulsing_glow_update`](../../../src/levels/shared/effects/light/pulsing_glow_update.c) | Pulsing glow marker: spins a phase stored in its record, derives a pulsing alpha from it and, while the distance test passes, spawns a 0xC0-tick light effect with that colour. | 7 |
-| 3546 | [`switch_l06_update`](../../../src/levels/shared/gameplay/objects/switch_update.c) | Updates a switch moby (class 3546): works out if it is on, and when that changes it tells the linked objects. | 2 |
+| 3546 | [`switch_update_l06`](../../../src/levels/shared/gameplay/objects/switch_update.c) | Updates a switch moby (class 3546): works out if it is on, and when that changes it tells the linked objects. | 2 |
 | 3709 | [`sheep_update`](../../../src/levels/shared/gameplay/objects/sheep_update.c) | **Sheep** \*. Updates a Sheep (moby class 3709): it wanders around, picks a new action now and then, and is removed if it falls into the wrong place. | 12 |
 | 3716 | [`UpdateReturningWaypointMover`](../../../src/levels/shared/gameplay/movement/update_returning_waypoint_mover.c) | Update for moby class 3716, a moving platform. (Moves to the chosen waypoint while ridden and returns afterwards.) | 1 |
-| 4000 | [`tv_l01_screens_update`](../../../src/levels/shared/moby/moby_increment_saved_switch_counter.c) | **TV Screens** \*. Updates a TV Screens moby: starts it, then keeps its screen effect running. | 1 |
+| 4000 | [`tv_screens_update_l01`](../../../src/levels/shared/moby/moby_increment_saved_switch_counter.c) | **TV Screens** \*. Updates a TV Screens moby: starts it, then keeps its screen effect running. | 1 |
 | 4076 | [`path_shooter_update`](../../../src/levels/shared/gameplay/movement/path_shooter_update.c) | Updates a path-walking enemy (moby class 4076): it waits, shoots at the hero in bursts, walks its route and comes back to its start spot. | 1 |
 | 4407 | [`light_controller_update`](../../../src/levels/shared/effects/light/light_controller_update.c) | A light controller. | 2 |
 | 4447 | [`pulsing_light_group_update`](../../../src/levels/shared/effects/light/pulsing_light_group_update.c) | Makes a group of lights pulse between two colours once the group is switched on. | 2 |
 | 4548 | [`nanotech_upgrade_update`](../../../src/levels/shared/gameplay/objects/nanotech_upgrade_update.c) | **Nanotech Upgrade** \*. Updates the Nanotech Upgrade pickup (moby class 4548). | 1 |
 | 4587 | [`hopping_enemy_update`](../../../src/levels/shared/enemies/hopping_enemy_update.c) | **Megacorp Chickenbot v2.0**.  | 13 |
-| 4948 | [`moby_l00_update_empty_3`](../../../src/levels/shared/effects/owner_effect_draw_active.c) | Does nothing. | 1 |
+| 4948 | [`moby_update_empty_3_l00`](../../../src/levels/shared/effects/owner_effect_draw_active.c) | Does nothing. | 1 |
 
 ## Other files
 

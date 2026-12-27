@@ -11,7 +11,7 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/particles.h"
-/* hoverboard_update_rider_physics_pal, the PAL copy of hoverboard_update_rider_physics: the same C, where rename hoverbike_update_route_steering becomes hoverbike_update_route_steering_pal; rename part_spawn_sparkle becomes part_spawn_sparkle_pal; rename bike_compute_target_height becomes bike_compute_target_height_pal; rename part_spawn_spark_and_smoke_burst becomes part_spawn_spark_and_smoke_burst_pal; rename part_l04_spawn_burst becomes part_l04_spawn_burst_pal; rename ResolveVehicleMovementCollisions becomes resolve_vehicle_movement_collisions_pal; rename anim_start_blended becomes anim_start_blended_pal; rename SpawnExplosion becomes SpawnExplosion_pal; rename debris_spawn becomes debris_spawn_pal; scale (int)(x * 5.0f) + 2; lit 15 becomes 12; lit 15 becomes 12. */
+/* hoverboard_update_rider_physics_pal, the PAL copy of hoverboard_update_rider_physics: the same C, where rename hoverbike_update_route_steering becomes hoverbike_update_route_steering_pal; rename part_spawn_sparkle becomes part_spawn_sparkle_pal; rename bike_compute_target_height becomes bike_compute_target_height_pal; rename part_spawn_spark_and_smoke_burst becomes part_spawn_spark_and_smoke_burst_pal; rename part_spawn_burst_l04 becomes part_spawn_burst_l04_pal; rename ResolveVehicleMovementCollisions becomes resolve_vehicle_movement_collisions_pal; rename anim_start_blended becomes anim_start_blended_pal; rename SpawnExplosion becomes SpawnExplosion_pal; rename debris_spawn becomes debris_spawn_pal; scale (int)(x * 5.0f) + 2; lit 15 becomes 12; lit 15 becomes 12. */
 /* hoverboard_update_rider_physics_pal: hover board physics for the rider (Barlow, Joba). A unit of its own for
  * -G8, -g, -frac2-hazard-labels and -frac2-frame-pointer-liveness (config/cflags.txt). The hazard
  * option puts the 00414AD8 bc1f target on the nop at 00414BF8, as retail. Without the liveness
@@ -51,9 +51,7 @@ extern void part_spawn_impact_smoke_and_sparks(Vec4 *, int, int, float, float);
 extern void *part_spawn_sparkle_pal(void *, void *, u32, float);
 extern void bike_compute_target_height_pal(u8 *, u8 *, float, float, float, float, float);
 extern void part_spawn_spark_and_smoke_burst_pal(Vec4 *, Vec4 *, int, u8 *, float);
-extern void part_l04_spawn_burst_pal(Vec4 *, Vec4 *, int, int);
-extern void mat_aim_with_spring(void *, void *, void *, void *, float, float, float);
-extern void math_step_angle_offset(void *, void *, float, float);
+extern void part_spawn_burst_l04_pal(Vec4 *, Vec4 *, int, int);
 extern int resolve_vehicle_movement_collisions_pal(u8 *, u8 *, u8 *, u8 *, Vec4 *, Vec4 *, u8 *, int *, int, int *,
                              float, float, float, float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -234,7 +232,7 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
                 vec_40.f[2] = PAL_ACCEL(PER_SEC_SQ(50));
                 FastVecScale(&vec_40, &vec_40, 0.85f);
                 part_spawn_spark_and_smoke_burst_pal(&vec_30, &vec_40, 0, object, st->speed);
-                part_l04_spawn_burst_pal(&vec_30, &vec_40, 8, 1);
+                part_spawn_burst_l04_pal(&vec_30, &vec_40, 8, 1);
                 if (object->state != 3) {
                     { int h = st->scrape_voice; if (h != -1) { VoicePoolRow *e = VOICE_ROW(h); if ((u8 *)e->voice.moby == object && e->voice.state != VOICE_FREE) snd_stop_voice(h); } st->scrape_voice = -1; }
                     st->scrape_voice = PlayMobySound(4, 4, object);

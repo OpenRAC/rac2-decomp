@@ -8,7 +8,7 @@
 #include "game/moby.h"
 #include "structs/cuboid.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 
 #include "pvars/todano_path_mover.h"
 #include "structs/voice.h"
@@ -31,12 +31,12 @@ extern void math_approach_target_with_braking(f32, f32, f32, f32, void *);
 /* Moves a platform along its path towards a node, pulses its colour, and carries the hero with it (PAL: 50 Hz timings). */
 void UpdateTodanoPathMover_pal(Moby *self) {
     f32 oldpos[4], oldrot[4], temp[4], delta[4];
-    TodanoPathMoverVars *vars = self->pvars;
+    TodanoPathMoverVars *st = self->pvars;
     u16 flag = (u16)self->uid;
-    s32 packed;
-    if (g_level_l12_checkpoint.mobys.gone[(s16)flag] ||
-        ((packed = g_moby_nibble_table[((s16)flag >> 1) + (g_current_map_index << 10)]),
-         (flag & 1) ? ((packed >> 4) & 7) : (packed & 7))) {
+    s32 saved_bits;
+    if (g_level_checkpoint_l12.mobys.gone[(s16)flag] ||
+        ((saved_bits = g_moby_nibble_table[((s16)flag >> 1) + (g_current_map_index << 10)]),
+         (flag & 1) ? ((saved_bits >> 4) & 7) : (saved_bits & 7))) {
         DeleteMoby(self);
         return;
     }
@@ -45,27 +45,27 @@ void UpdateTodanoPathMover_pal(Moby *self) {
     switch (self->state) {
     case 0:
         self->flags |= MOBY_IS_TARGET;
-        vars->ride.flags |= 1;
+        st->ride.flags |= 1;
         self->state = 1;
         g_debris_sound_handle = 0;
         break;
     case 1:
-        pushable_moby_update_pal(self, vars->push_velocity, 1.5f, 1.5f, 0.1f, vars->extent);
-        if (vars->waypoint != -1) {
-            qcopy(temp, g_cuboids_l12[vars->waypoint].position);
+        pushable_moby_update_pal(self, st->push_velocity, 1.5f, 1.5f, 0.1f, st->extent);
+        if (st->waypoint != -1) {
+            qcopy(temp, g_cuboids_l12[st->waypoint].position);
             if (vec_distance_xy(self->position, temp) < 1.0f) {
                 self->flags &= ~MOBY_IS_TARGET;
-                vars->push_speed = FastVecLength(vars->push_velocity);
+                st->push_speed = FastVecLength(st->push_velocity);
                 self->state = 2;
             }
         }
         break;
     case 2: {
         f32 angle;
-        FastVecSub(delta, g_cuboids_l12[vars->waypoint].position, self->position);
+        FastVecSub(delta, g_cuboids_l12[st->waypoint].position, self->position);
         angle = FastVecLength(delta);
-        math_approach_target_with_braking(angle, 0.008f, 0.008f, PAL_SPEED(PER_SEC(4)), &vars->push_speed);
-        vec_scale_to_length(temp, delta, vars->push_speed);
+        math_approach_target_with_braking(angle, 0.008f, 0.008f, PAL_SPEED(PER_SEC(4)), &st->push_speed);
+        vec_scale_to_length(temp, delta, st->push_speed);
         FastVecAdd(self->position, self->position, temp);
         if (angle < 0.001f) moby_set_state(self, 3, -1);
         break;
@@ -103,5 +103,5 @@ void UpdateTodanoPathMover_pal(Moby *self) {
         }
     }
     FastVecSub(temp, self->position, oldpos);
-    moby_ride_from_poses(&vars->ride, temp, oldrot, self->rot);
+    moby_ride_from_poses(&st->ride, temp, oldrot, self->rot);
 }

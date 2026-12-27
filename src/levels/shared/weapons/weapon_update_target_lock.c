@@ -9,12 +9,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-
+#include "game/moby.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern CameraSystem g_camera_l00;
-extern TargetInfo *moby_get_target_info(unsigned char *);
-extern unsigned char *moby_get_or_find_target(void *, void *, float, float, float, float, float, int);
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
 /* Looks for an enemy in front of the player and locks on to it, drawing a marker on the target. */
 void weapon_update_target_lock(Moby *object)

@@ -103,13 +103,13 @@ int start_page_update_pal(void)
 }
 
 extern void SetupGifPaging(long arg);
-extern void resident_choice_list_draw(void);
+extern void ui_draw_choice_list(void);
 
 /* Draws the centred rows of the resident list menu. Returns 0. */
 int start_page_draw_pal(void)
 {
     SetupGifPaging(0);
-    resident_choice_list_draw();
+    ui_draw_choice_list();
     DoGifPaging();
     return 0;
 }

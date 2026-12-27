@@ -4,12 +4,13 @@
 #include "moby_classes.h"
 #include "pvars/notak_trail_projectile.h"
 #include "structs/moby.h"
+
 extern int g_child_slot_used[];
 extern int g_child_slot_light_ids[];
 
 /* The moby_spawn_aimed_effect spawn for the level-06 slots: marks slot `index` busy, records it
    in the child's state and clears its handle. */
-char *moby_spawn_child_in_slot_pal(Moby *object, char *direction, char *position, int index, float speed)
+char *moby_spawn_child_in_slot_pal(Moby *object, float *direction, char *position, int index, float speed)
 {
     Moby *child = CreateMoby(MOBY_CLASS_TRAIL_PROJECTILE_2);
     NotakTrailProjectileVars *child_vars;
@@ -30,9 +31,9 @@ char *moby_spawn_child_in_slot_pal(Moby *object, char *direction, char *position
         child_vars->distance = speed;
         child_vars->trail_slot = index;
         child_vars->sound_slot = -1;
-        child->rot[2] = fast_arc_tan(*(float *)direction, *(float *)(direction + 4));
+        child->rot[2] = fast_arc_tan(direction[0], direction[1]);
         flat_length = vec_length_xy(direction);
-        child->rot[1] = -fast_arc_tan(flat_length, *(float *)(direction + 8));
+        child->rot[1] = -fast_arc_tan(flat_length, direction[2]);
         g_child_slot_light_ids[index] = -1;
     }
     return child;

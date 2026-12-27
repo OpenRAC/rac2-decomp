@@ -8,16 +8,13 @@
 #include "pvars/crate_drop_loot.h"
 #include "game/collision.h"
 #include "game/math.h"
-
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 extern int g_level_frame_count __attribute__((sda));     /* the frame counter */
 extern CollisionHit g_collision_hit;
 
-extern int moby_is_in_special_class_range(Moby *moby);
 extern void DestroyCrate(Moby *moby, int, int);
-extern void crate_drop_loot(Moby *moby);
-extern void moby_ride_from_poses(void *, void *movement, void *previousRotation, void *rotation);
-extern MobyRide *moby_get_ride(void *attachment);
 
 /* Adapted from RAC1 update_crate_stack_motion (GPL-3.0).
  * Moves a stack of crates once a frame, from the bottom crate up: breaks a crate the hero

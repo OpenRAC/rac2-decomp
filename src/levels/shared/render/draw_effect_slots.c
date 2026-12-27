@@ -6,7 +6,6 @@
 #include "game/collision.h"
 #include "structs/gs_packet.h"
 
-
 /* A 0x90-byte packet: four corners, then their colours, UVs and the GS header. */
 typedef struct {
     VecQuad vertex[4];            /* 0x00 */
@@ -36,7 +35,6 @@ typedef struct {
 
 extern char *g_lava_gun_beam_slots __attribute__((sda));
 extern CameraSystem g_camera_l00;
-extern void gfx_draw_directional_glow_sprite(void *, VecQuad *, EffectSlot *, int, float);
 
 /* The slot's alpha: 64, or an integer from FloatToInt of 128 times its scale while fading. */
 static inline int BeamAlpha(EffectSlot *slot)

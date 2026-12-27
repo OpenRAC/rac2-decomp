@@ -5,7 +5,7 @@
 
 /*
  * Class 3162 (MOBY_CLASS_MINITURRET_GLOVE).
- * Its update: miniturret_l00_glove_update.
+ * Its update: miniturret_glove_update_l00.
  */
 typedef struct MiniturretGloveVars {
     /* 0x00 */ u8 pad_00[0x10];

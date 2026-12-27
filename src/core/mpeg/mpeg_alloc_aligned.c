@@ -3,17 +3,11 @@
 #include "structs.h"
 #include "game/gameplay.h"
 
-extern void mpeg_report_error(void *, void *);
-
 extern unsigned int mpeg_alloc_aligned(void *, MpegWorkArea *, unsigned int, unsigned int);
 
 extern char work_area_too_small_message[];
 
-extern void mpeg_send_event_one(int);
-
-
 extern int mpeg_decode_or_skip_frame(void *, int, int);
-
 
 /* rac1-decomp src/core/0012AC80.c: func_0012BD60 */
 /* Bump allocator out of a region {base, size, used}: round `used` up to
@@ -34,7 +28,7 @@ unsigned int mpeg_alloc_aligned(void *mpeg, MpegWorkArea *region, unsigned int s
 
     aligned = ((region->used + align - 1) / align) * align;
     end = aligned + size;
-    if (*(unsigned int *)((char *)region + 0x0) + region->size >= end) {
+    if (region->base + region->size >= end) {
         region->used = end;
         return aligned;
     }
@@ -73,7 +67,7 @@ int mpeg_decode_pictures(void *mpeg) {
     sceMpeg *wrapper = mpeg;
     MpegDecoder *decoder = wrapper->sys;
 
-    *(int *)decoder = 0;
+    decoder->is_end = 0;
     if ((decoder->out_addr & 0x3F) != 0) {
         mpeg_format_error(decoder, image_buffer_alignment_error_format, decoder->out_addr);
         return -1;
@@ -93,7 +87,7 @@ int mpeg_decode_pictures(void *mpeg) {
         switch (pictureType) {
         case 0:
             mpeg_stop_decoding(wrapper);
-            *(int *)decoder = 1;
+            decoder->is_end = 1;
             break;
         case 1:
             decoder->b_count = 0;
@@ -116,7 +110,7 @@ int mpeg_decode_pictures(void *mpeg) {
         if (decoder->picture_shown != 0) {
             return 1;
         }
-    } while (*(int *)decoder == 0);
+    } while (decoder->is_end == 0);
 
     return 1;
 }
@@ -127,7 +121,7 @@ int mpeg_decode_pictures(void *mpeg) {
    Lombyte (GPL-3.0) for PAL. */
 /* Decodes or skips one full video frame and moves the frame counters forward. */
 int mpeg_decode_or_skip_frame(void *mpeg, int frame_index, int frame_limit) {
-    Wrapper *wrapper = (Wrapper *)mpeg;
+    Wrapper *wrapper = mpeg;
     Obj40 *decoder = wrapper->obj;
     int skipped = 0;
     int decoded_ok;

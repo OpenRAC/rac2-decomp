@@ -8,7 +8,7 @@
 #include "game/math.h"
 
 #include "structs/moby.h"
-typedef struct State {
+typedef struct FlyingEnemyState {
     u8 pad000[0x20];
     f32 f20;  
     s16 f24;  
@@ -87,18 +87,18 @@ typedef struct State {
     s32 f3B4;  
     u8 pad3B8[0x6];
     s16 f3BE;  
-} State;
+} FlyingEnemyState;
 typedef struct {
     u8 pad000[0xAA];
     s16 fAA;  
-} Info;
+} FlyingEnemyInfo;
 typedef struct {
     u8 pad000[0x20];
-    Info *info;  
+    FlyingEnemyInfo *info;  
 } Found;
 extern f32 g_enemy_timer_float_base __attribute__((sda));
 extern s32 g_boss_part_age_counter __attribute__((sda));
-extern s32 ref_L23_003BF9B0_00;
+extern s32 g_flying_enemy_active_flag_any;
 extern s32 g_flying_enemy_active_flag __attribute__((sda));
 extern s32 g_enemy_relocate_count;
 extern s32 g_enemy_effect_param;
@@ -110,8 +110,8 @@ extern int moby_apply_damage_to_object_pal(Moby *, void *, s32);
 /* Sets up a flying enemy on its first frame, then keeps its size, child moby and facing up to date. (PAL) */
 void flying_enemy_init_and_update_pal(Moby *moby)
 {
-    State *vars = moby->pvars;
-    f32 scale_factor;
+    FlyingEnemyState *vars = moby->pvars;
+    f32 size_factor;
 
     if (moby->state == 0) {
         f32 fps;
@@ -174,7 +174,7 @@ void flying_enemy_init_and_update_pal(Moby *moby)
         moby_reset_idle_clear_links(moby);
         vars->f48 = FloatToInt(12.0f);
         vars->f4A = FloatToInt(14.4f);
-    } else if (ref_L23_003BF9B0_00 != 0 && g_boss_part_age_counter == 0) {
+    } else if (g_flying_enemy_active_flag_any != 0 && g_boss_part_age_counter == 0) {
         if (g_enemy_relocate_count < 10)
             enemy_relocate_near_hero_pal(moby);
         else
@@ -183,17 +183,17 @@ void flying_enemy_init_and_update_pal(Moby *moby)
     if (moby->state == 13)
         return;
     moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)), PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(720))));
-    scale_factor = 1.4f;
+    size_factor = 1.4f;
     if (moby->state == 2)
-        scale_factor = 0.7f;
-    moby->scale = moby->pclass->scale * scale_factor;
+        size_factor = 0.7f;
+    moby->scale = moby->pclass->scale * size_factor;
     if (vars->child != 0) {
         vars->child->draw_dist = (u16)moby->draw_dist;
         vars->child->update_dist = moby->update_dist;
         vars->child->light = moby->light;
         vars->child->glow_color = moby->glow_color;
         vars->child->in_view = 1;
-        vars->child->scale = vars->child->pclass->scale * scale_factor;
+        vars->child->scale = vars->child->pclass->scale * size_factor;
         if (vars->child->in_view != 0 && fast_vec_dist(vars->child->position, g_camera_eye_l23) < 24.0f) {
             moby_update_ground_check(vars->child);
             vars->child->shadow_range = 22;
@@ -206,7 +206,7 @@ void flying_enemy_init_and_update_pal(Moby *moby)
     {
         Impact *found = moby_get_hit(moby, 0x30000, 1);
 
-        if (found != 0 && (Info *)found->source != 0 && ((Info *)found->source)->fAA == 0x1190)
+        if (found != 0 && (FlyingEnemyInfo *)found->source != 0 && ((FlyingEnemyInfo *)found->source)->fAA == 0x1190)
             vars->f20 = 0;
     }
     if (moby->state == 2)

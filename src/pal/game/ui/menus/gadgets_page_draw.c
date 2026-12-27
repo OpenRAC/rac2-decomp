@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "game/ui.h"
 extern void SetupGifPaging(long);
 unsigned long long gadgets_page_draw(void);
-extern void resident_gadget_screen_draw(void);
 void SetupGifPaging(long);
 void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
@@ -12,7 +12,7 @@ extern void SetupGifPaging(long param_1);
 unsigned long long gadgets_page_draw_pal(void)
 {
   SetupGifPaging(0);
-  resident_gadget_screen_draw();
+  ui_draw_gadget_screen();
   DoGifPaging();
   return 0;
 }

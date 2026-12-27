@@ -17,7 +17,7 @@ extern float g_breakable_effect_offset_x_gp_gp[] SDATA(D_L01_001B1640);
 extern float g_breakable_effect_offset_y_alt[] NOT_SDA;
 extern float g_breakable_offset_z[] NOT_SDA;
 extern void part_spawn_masked_debris_pal(void *, int, float *, unsigned char, float, float, float, float);
-extern void part_l01_spawn_spark_burst_pal(float *, float *, int, int, int, float, float, float);
+extern void part_spawn_spark_burst_l01_pal(float *, float *, int, int, int, float, float, float);
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
 typedef struct { int blocked, timer; } DestructionState;
 
@@ -25,52 +25,52 @@ typedef struct { int blocked, timer; } DestructionState;
    arrives while not blocked; then spawns its debris and sparks, plays its sound 0,
    and once flag_set_first_pending reports done hides itself, counts in g_breakable_count
    for 120 frames and deletes itself. */
-void breakable_l01_object_update_2_pal(Moby *moby)
+void breakable_object_update_2_l01_pal(Moby *object)
 {
     float velocity[4] __attribute__((aligned(16)));
     Vec4 tilt;
     float position[4] __attribute__((aligned(16)));
-    DestructionState *state = moby->pvars;
+    DestructionState *state = object->pvars;
 
-    switch (moby->state) {
+    switch (object->state) {
     case 0:
         g_oozla_intro_timer++;
-        moby_set_state(moby, 1, -1);
+        moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) && !state->blocked) {
+        if (moby_get_hit(object, 0x4010000, 0) && !state->blocked) {
             g_oozla_intro_timer--;
-            moby_set_state(moby, 2, -1);
+            moby_set_state(object, 2, -1);
         }
-        moby->hit_slot = 255;
+        object->hit_slot = 255;
         break;
     case 2:
-        FastVecScale(velocity, moby->rot_rows[1], -PAL_SPEED(PER_SEC(4)));
-        if (moby->in_view && g_breakable_alpha_check_a_gp[0] < 0.9f && g_breakable_alpha_check_b_gp[0] < 0.9f &&
+        FastVecScale(velocity, object->rot_rows[1], -PAL_SPEED(PER_SEC(4)));
+        if (object->in_view && g_breakable_alpha_check_a_gp[0] < 0.9f && g_breakable_alpha_check_b_gp[0] < 0.9f &&
             g_breakable_count < g_breakable_active_limit[0]) {
-            part_spawn_masked_debris_pal(moby, 0x3F, velocity, 255, 1.0f, 3.0f, 2.0f, 5.0f);
+            part_spawn_masked_debris_pal(object, 0x3F, velocity, 255, 1.0f, 3.0f, 2.0f, 5.0f);
             tilt.q = 0;
             tilt.f[1] = -PAL_SPEED(PER_SEC(0.9f));
-            vec_local_offset_to_world(moby, position, g_breakable_effect_offset_x_gp_gp[0], g_breakable_effect_offset_y_alt[0], g_breakable_offset_z[0]);
-            matrix_mul_vec3(tilt.f, tilt.f, moby->rot_rows[0]);
-            part_l01_spawn_spark_burst_pal(position, tilt.f, 10, 0x3F7FFF3F, 0, 0.008f, 1.0f, 1.03f);
+            vec_local_offset_to_world(object, position, g_breakable_effect_offset_x_gp_gp[0], g_breakable_effect_offset_y_alt[0], g_breakable_offset_z[0]);
+            matrix_mul_vec3(tilt.f, tilt.f, object->rot_rows[0]);
+            part_spawn_spark_burst_l01_pal(position, tilt.f, 10, 0x3F7FFF3F, 0, 0.008f, 1.0f, 1.03f);
         } else
-            part_spawn_masked_debris_pal(moby, 2, velocity, 255, 1.0f, 3.0f, 2.0f, 5.0f);
-        part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
-        PlayMobySound(0, 0, moby);
-        moby_set_state(moby, 3, -1);
+            part_spawn_masked_debris_pal(object, 2, velocity, 255, 1.0f, 3.0f, 2.0f, 5.0f);
+        part_spawn_scaled_bolts_pal(object, 1, 0.0f);
+        PlayMobySound(0, 0, object);
+        moby_set_state(object, 3, -1);
         break;
     case 3:
-        if (flag_set_first_pending(moby)) {
-            moby->in_view = 0;
-            moby->collision = 0;
-            moby->flags |= 1;
+        if (flag_set_first_pending(object)) {
+            object->in_view = 0;
+            object->collision = 0;
+            object->flags |= 1;
             state->timer = 100;
             g_breakable_count++;
         }
         if (fast_dec_word_timer(&state->timer)) {
             g_breakable_count--;
-            DeleteMoby(moby);
+            DeleteMoby(object);
         }
         break;
     }

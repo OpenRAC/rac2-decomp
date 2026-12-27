@@ -68,10 +68,6 @@ void text_draw_line(s32 x, s32 y, u64 color, u8 *text, s32 character_limit, u64 
     } while (*cursor != 0);
 }
 
-extern void EmitTexturedRectangle(float x, float y, float draw_width, float draw_height,
-                         int u, int v, int width, int height,
-                         unsigned int *colors, u64 texture);
-
 /* The scaled, floating-point counterpart of text_draw_line. */
 /* Draws text letter by letter at a chosen size, with smooth scaling. */
 void FontPrintScaled(float x, float y, u64 color, u8 *text, s32 character_limit, float scale,

@@ -16,11 +16,8 @@ extern CollisionHit g_collision_hit_l02 __attribute__((nosda));
 extern float g_impact_size_min __attribute__((sda)),g_impact_size_max __attribute__((sda));
 extern float g_ground_effect_gravity __attribute__((sda));
 extern u32 g_ground_effect_color_a __attribute__((sda)),g_ground_effect_color_b __attribute__((sda));
-extern void part_spawn_impact_particles(void *,int,int);
-extern void SpawnSparkRingBurst(u8 *,void *);
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern u8 *part_spawn_ground_effect(void *, int, float, float, u32, int, int, void *, float, int);
-extern void moby_update_spinning_frame_orientation(u8 *);
 
 /* Move and test the beam endpoint, then emit its fading or impact particles.
  * The interleaved particle arguments preserve the EE integer/FP register banks. */
@@ -48,9 +45,9 @@ void UpdateBeamEndpointAndParticles(Moby *object)
         if(CollLine(&query.start,object->position,0,object,0) && g_collision_hit_l02.moby!=state->owner) {
             PlayMobySound(0,0,object);
             if(!g_collision_hit_l02.moby) part_spawn_impact_particles(&g_collision_hit_l02.point,5,0);
-            else if(*(int *)(g_collision_hit_l02.moby+0x98)) part_spawn_impact_particles(&g_collision_hit_l02.point,10,1);
+            else if(g_collision_hit_l02.moby->collision) part_spawn_impact_particles(&g_collision_hit_l02.point,10,1);
             SpawnSparkRingBurst(object,&g_collision_hit_l02.point);
-            part_init_effect_record((char *)&impact,(int)object,0x810001,state->speed);
+            part_init_effect_record(&impact,(int)object,0x810001,state->speed);
             impact.kind=2;impact.strength=1;
             impact.source_class=state->owner->oclass;
             coll_process_hit(&g_collision_hit_l02.point, 0.8f, 16, object, &impact);
@@ -58,7 +55,7 @@ void UpdateBeamEndpointAndParticles(Moby *object)
             return;
         }
     }
-    if(fast_dec_word_timer((int *)&state->timer)) {
+    if(fast_dec_word_timer(&state->timer)) {
         u8 *position=object->position;
         float size;
         int sign,left;

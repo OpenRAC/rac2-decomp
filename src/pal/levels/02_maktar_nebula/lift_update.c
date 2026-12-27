@@ -1,5 +1,5 @@
 #include "names.h"
-/* lift_l02_update_pal, the PAL copy of lift_l02_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename hero_l00_set_move_state becomes hero_l00_set_move_state_pal; rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename lift_apply_wobble becomes lift_apply_wobble_pal. */
+/* lift_update_l02_pal, the PAL copy of lift_update_l02: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename hero_set_move_state_l00 becomes hero_set_move_state_l00_pal; rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename lift_apply_wobble becomes lift_apply_wobble_pal. */
 #include "common.h"
 #include "structs/camera.h"
 #include "pal_units.h"
@@ -41,7 +41,7 @@ extern CameraSystem g_camera_l02;
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern double __extendsfdf2(float);
 extern void STUB_printf(const char *, ...);
-extern int hero_l00_set_move_state_pal(s32, s32);
+extern int hero_set_move_state_l00_pal(s32, s32);
 extern s32 coll_sweep_from_object(void *, void *, u32, float, float, float, s32, s32, s32);
 extern float StepAngleTowardTarget(float *, s32, float, float);
 extern void hero_reset_position_and_direction_pal(void *, void *, s32, s32);
@@ -53,7 +53,7 @@ extern void lift_apply_wobble_pal(u8 *);
  * StepAngleTowardTarget returns a float (it ends by calling math_shortest_angle_delta, like its sibling
  * math_approach_with_velocity): the ignored call_value is what orders the yaw loads.
  */
-void lift_l02_update_pal(Moby *object)
+void lift_update_l02_pal(Moby *object)
 {
     Vec4 old_position;
     Vec4 old_rotation;
@@ -132,7 +132,7 @@ void lift_l02_update_pal(Moby *object)
             vec_transform_by_object_or_given(object, (char *)&delta, (char *)&delta, 0);
             if (delta.f[2] < -0.6f) {
                 STUB_printf(g_str_lift_distance, __extendsfdf2(distance));
-                hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
+                hero_set_move_state_l00_pal(HERO_STATE_STAND_STILL, 1);
                 moby_set_state(object, 2, -1);
             }
         } else if ((g_level_frame_count_l02[0] & 0x3F) == 0) {
@@ -213,7 +213,7 @@ void lift_l02_update_pal(Moby *object)
                 s32 slot;
                 VoicePoolRow *sound_record;
                 if ((u16)ticks == 37)
-                    hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
+                    hero_set_move_state_l00_pal(HERO_STATE_STAND_STILL, 1);
                 slot = state->sound;
                 sound_record = VOICE_ROW(slot);
                 if ((u8 *)sound_record->voice.moby != object || !sound_record->voice.state)
@@ -222,7 +222,7 @@ void lift_l02_update_pal(Moby *object)
         }
         if (g_black_fade_l02[0] >= 1.0f) {
             s32 slot;
-            hero_l00_set_move_state_pal(HERO_STATE_IDLE, 1);
+            hero_set_move_state_l00_pal(HERO_STATE_IDLE, 1);
             slot = state->sound;
             if (slot != -1) {
                 VoicePoolRow *sound_record = VOICE_ROW(slot);

@@ -5,53 +5,53 @@
 
 /* quick_select_screen_draw_gadget_grid_pal, the PAL copy of quick_select_screen_draw_gadget_grid: the same C, where the fields at
    0xA18 and 0x870 move to 0xA78 and 0x880. */
-typedef struct { unsigned int lo; unsigned int hi; } Word2;
-extern const Word2 g_radial_info_shared_word_pair;
-extern const Word2 g_radial_info_second_word_pair_a;
-extern const Word2 g_radial_info_second_word_pair_b;
-extern const Word2 g_radial_info_second_word_pair_c;
-extern const Word2 g_info_word_pair_page;
+typedef struct { unsigned int lo; unsigned int hi; } QuickScreenGadgetWord;
+extern const QuickScreenGadgetWord g_radial_info_shared_word_pair;
+extern const QuickScreenGadgetWord g_radial_info_second_word_pair_a;
+extern const QuickScreenGadgetWord g_radial_info_second_word_pair_b;
+extern const QuickScreenGadgetWord g_radial_info_second_word_pair_c;
+extern const QuickScreenGadgetWord g_info_word_pair_page;
 extern char g_menu_item_table_second[];
 extern UiState *g_ui __attribute__((sda));
 
 static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
 
 /* Draws the second item grid of the radial menu by filling in a descriptor for DrawItemGrid (PAL). */
-void quick_select_screen_draw_gadget_grid_pal(UiQuickSelectScreen *self)
+void quick_select_screen_draw_gadget_grid_pal(UiQuickSelectScreen *menu)
 {
-    Word2 pair_a = g_radial_info_second_word_pair_a;
-    Word2 pair_b = g_radial_info_second_word_pair_b;
-    Word2 pair_c = g_radial_info_second_word_pair_a;
-    Word2 pair_d = g_radial_info_second_word_pair_c;
-    Word2 pair_shared = g_radial_info_shared_word_pair;
-    Word2 pair_page = g_info_word_pair_page;
-    int desc[23];
+    QuickScreenGadgetWord q0 = g_radial_info_second_word_pair_a;
+    QuickScreenGadgetWord q1 = g_radial_info_second_word_pair_b;
+    QuickScreenGadgetWord q2 = g_radial_info_second_word_pair_a;
+    QuickScreenGadgetWord q3 = g_radial_info_second_word_pair_c;
+    QuickScreenGadgetWord q4 = g_radial_info_shared_word_pair;
+    QuickScreenGadgetWord q5 = g_info_word_pair_page;
+    int descriptor[23];
     UiSprite *child;
-    initDescriptor_340498(desc);
-    desc[19] = self->in_ring;
-    desc[21] = self->selected == 1;
-    desc[16] = (int)self->name;
-    desc[3] = self->column;
-    desc[4] = self->row;
-    child = &self->panel;
-    desc[9] = (int)&pair_shared;
-    desc[14] = 1;
-    desc[13] = 0;
-    desc[1] = 3;
-    desc[2] = 2;
-    desc[0] = (int)g_menu_item_table_second;
-    desc[17] = (int)&self->name_label;
+    initDescriptor_340498(descriptor);
+    descriptor[19] = menu->in_ring;
+    descriptor[21] = menu->selected == 1;
+    descriptor[16] = (int)menu->name;
+    descriptor[3] = menu->column;
+    descriptor[4] = menu->row;
+    child = &menu->panel;
+    descriptor[9] = (int)&q4;
+    descriptor[14] = 1;
+    descriptor[13] = 0;
+    descriptor[1] = 3;
+    descriptor[2] = 2;
+    descriptor[0] = (int)g_menu_item_table_second;
+    descriptor[17] = (int)&menu->name_label;
     sprite_set_image(child, g_ui->images, 0x5D);
-    desc[10] = (int)child;
-    desc[12] = (int)&self->cursor;
-    desc[15] = (int)&self->icon;
-    desc[8] = (int)&pair_d;
-    desc[7] = (int)&pair_c;
-    desc[11] = 0;
-    desc[18] = (int)self->position;
-    desc[6] = (int)&pair_b;
-    desc[5] = (int)&pair_a;
-    desc[20] = (int)&pair_page;
-    desc[22] = 0;
-    DrawItemGrid(desc);
+    descriptor[10] = (int)child;
+    descriptor[12] = (int)&menu->cursor;
+    descriptor[15] = (int)&menu->icon;
+    descriptor[8] = (int)&q3;
+    descriptor[7] = (int)&q2;
+    descriptor[11] = 0;
+    descriptor[18] = (int)menu->position;
+    descriptor[6] = (int)&q1;
+    descriptor[5] = (int)&q0;
+    descriptor[20] = (int)&q5;
+    descriptor[22] = 0;
+    DrawItemGrid(descriptor);
 }

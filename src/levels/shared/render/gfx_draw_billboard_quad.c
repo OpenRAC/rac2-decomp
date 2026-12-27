@@ -1,21 +1,15 @@
 #include "common.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
 
 extern long long GetEffectTextureDescriptor(int);
-extern void FastVecSub(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecCross(char *, char *, char *);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
-extern void transform_vector(char *, char *, char *);
 extern void draw_world_quad(char *, char *, int);
 extern Vec4 g_camera_eye_alt;
 extern float g_billboard_corners_alt[16] SDATA(D_001AA310);
 
 /* Draws a single camera-facing quad of the given color near a position. */
-void gfx_l00_draw_billboard_quad(char *source, int color, float alpha, float distance)
+void gfx_draw_billboard_quad_l00(char *source, int color, float alpha, float distance)
 {
     WorldQuad work;
     float up[4];

@@ -9,8 +9,8 @@
 #include "game/text.h"
 #include "game/math.h"
 #include "game/save.h"
+#include "game/vehicles.h"
 #include "globals/feltzin_challenge_state.h"
-
 
 extern int g_feltzin_challenge_active __attribute__((sda));
 extern int g_feltzin_no_challenge_flag __attribute__((sda));
@@ -21,7 +21,6 @@ extern int g_level_frame_count_l05;
 extern Moby *g_moby_pool_start_l05;
 extern char g_str_feltzin_transition_src[] SDATA(D_L05_001B1380);
 extern char g_str_feltzin_transition_dest[] SDATA(D_L05_001B1370);
-extern void ship_point_camera_at_target(void *, void *);
 extern void feltzin_mission_clamp_save_counts(void);
 extern void UpdateFeltzinMissionReward(char *, int);
 
@@ -32,7 +31,7 @@ void feltzin_mission_one_update(Moby *actor)
     Vec4 point;
     Vec4 second_point;
     Vec4 camera_target;
-    FeltzinChallengeVars *vars = actor->pvars;
+    FeltzinChallengeVars *vars = (FeltzinChallengeVars *)actor->pvars;
     char **objects;
     int count;
     int object_count;
@@ -105,12 +104,12 @@ void feltzin_mission_one_update(Moby *actor)
         }
     } else if (g_feltzin_no_challenge_flag != 0) {
         if (fast_dec_word_timer(&vars->fifth) != 0) {
-            *(int *)((char *)vars + 0x58) = 25;
+            *(int *)&vars->fifth = 25;
             g_feltzin_challenge_data++;
             feltzin_mission_clamp_save_counts();
             MemcardSave(0, -1);
             g_feltzin_challenge_data--;
-            moby_set_flag_bit(&g_moby_pool_start_l05[*(int *)((char *)vars + 0x2C)], 1);
+            moby_set_flag_bit(&g_moby_pool_start_l05[*(int *)&vars->unk_2C], 1);
             g_feltzin_frame_counter = 0;
             g_feltzin_no_challenge_flag = 0;
             hero_set_state_value_c(1);

@@ -16,15 +16,15 @@ extern int moby_move_over_ground(char *, char *, float *, int, float, float, flo
    and applies the result to the object's 0x24 field, either from the target position or from
    the hero position. The unit needs -frac2-qcopy -frac2-qcopy-barrier so the 16-byte copy
    reaches addiu/lq/sq, and -g for the two nops in front of the division. */
-void moby_wander_around_home_point_pal(char *moby, char *home, float speed, float max_step)
+void moby_wander_around_home_point_pal(char *objectPtr, char *statePtr, float speed, float max_step)
 {
-    Moby *obj = moby;
-    WanderState *st = home;
+    Moby *obj = objectPtr;
+    WanderState *st = statePtr;
     VecQuad *pos;
-    float v[4];
-    float f;
+    float nextPos[4];
+    float distance;
     float limit;
-    int r;
+    int moveResult;
 
     if (st->turning == 0) {
         st->yaw = st->yaw + math_random_signed_float_range(DEG(45), DEG(150));
@@ -36,27 +36,27 @@ void moby_wander_around_home_point_pal(char *moby, char *home, float speed, floa
             st->turning = 0;
     }
     pos = (VecQuad *)obj->position;
-    *(VecQuad *)v = *pos;
-    v[0] = v[0] + FastCos(obj->rot[2]) * st->speed;
-    v[1] = v[1] + FastSin(obj->rot[2]) * st->speed;
-    r = moby_move_over_ground(obj, (char *)pos, v, 0, speed, st->height, max_step, DEG(30));
+    *(VecQuad *)nextPos = *pos;
+    nextPos[0] = nextPos[0] + FastCos(obj->rot[2]) * st->speed;
+    nextPos[1] = nextPos[1] + FastSin(obj->rot[2]) * st->speed;
+    moveResult = moby_move_over_ground(obj, (char *)pos, nextPos, 0, speed, st->height, max_step, DEG(30));
     obj->position[2] = coll_probe_ground_height_below(pos, 0, 0.5f);
-    f = vec_distance_xy(pos, st);
-    if (r == 0 || st->home_radius < f) {
+    distance = vec_distance_xy(pos, st);
+    if (moveResult == 0 || st->home_radius < distance) {
         st->yaw = fast_arc_tan(st->home[0] - obj->position[0],
                                               st->home[1] - obj->position[1]);
         st->turn_timer = math_random_int_range(25, 75);
         st->turning = 1;
     } else {
-        float t;
+        float ratio;
 
-        f = vec_distance_xy(pos, g_hero.motion.pos);
+        distance = vec_distance_xy(pos, g_hero.motion.pos);
         limit = st->hero_radius;
-        if (f < limit) {
-            t = f / limit;
+        if (distance < limit) {
+            ratio = distance / limit;
             st->yaw = math_move_angle_toward_target(st->yaw,
                     fast_arc_tan(obj->position[0] - g_hero.motion.pos[0],
-                                  obj->position[1] - g_hero.motion.pos[1]), t);
+                                  obj->position[1] - g_hero.motion.pos[1]), ratio);
         }
     }
 }

@@ -22,7 +22,7 @@ void shot_spawn_fragments_pal(Moby *object) {
     ShotSpawnVars *state = object->pvars;
     char *position = object->position;
     char *fragment;
-    float strength = 0.7f;
+    float explosion_size = 0.7f;
     float heading;
     float elevation;
     float speed;
@@ -31,9 +31,9 @@ void shot_spawn_fragments_pal(Moby *object) {
 
     PlayMobySound(0, 0, object);
     for (j = 1; j >= 0; j--) {
-        SpawnExplosion_pal(strength, 20.0f, object->position, 1, 14, 10, 15, 10, 20, 1,
+        SpawnExplosion_pal(explosion_size, 20.0f, object->position, 1, 14, 10, 15, 10, 20, 1,
                        0, 1, 0, g_turret_target_moby_l00);
-        strength += 0.3f;
+        explosion_size += 0.3f;
     }
     moby_get_facing_direction(position, basis[2]);
     perpendicular[0] = basis[2][2];

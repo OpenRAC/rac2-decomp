@@ -7,8 +7,6 @@
 #include "game/moby.h"
 /* hero_record_play_counters_pal, the PAL copy of hero_record_play_counters: the same C. */
 
-extern void hero_clear_speeds(void);
-
 extern int g_play_frame_count_l00[] __attribute__((sda)), g_level_frame_count_l00[] __attribute__((sda));
 /* calls three measured no-argument functions in sequence */
 #define ITEM_DEF(id) (&D_L00_00262570[g_item_slot_to_record[id]])
@@ -46,7 +44,6 @@ extern int g_slot_play_counters[] __attribute__((sda));
 extern int g_map_play_counts[];
 extern unsigned char g_moby_group_flags[][16];
 extern int g_play_counters[][16];
-extern void level_clear_entry_top_bits(void);
 
 /* Bumps the current level's counter and a global total, runs a helper, then for a valid slot at 0x22C6 bumps a
  * per-level per-slot counter (only once the counter at g_level_frame_count_l00 reaches 900, or 1800 in modes 0x74 and 0x79,

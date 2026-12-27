@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/space_ship_ammo.h"
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
 extern int g_space_ship_max_health;
-extern int *g_space_ship_pickup_slots;
+extern SpaceShipAmmo *g_space_ship_ammo;
 
 /* Restores one of three stats on the object, picking one at random and topping up the first one that is below its maximum. */
 void stat_restore_random(Moby *obj)
@@ -12,14 +13,14 @@ void stat_restore_random(Moby *obj)
     SpaceShipVars *vars = obj->pvars;
     int choice = math_random_int_below(3);
     int limit = g_space_ship_max_health;
-    int *stats;
+    SpaceShipAmmo *stats;
     int limitCopy;
     int startChoice;
 
     if ((f32)(limit / 6) >= vars->info.health) {
         choice = 0;
     }
-    stats = g_space_ship_pickup_slots;
+    stats = g_space_ship_ammo;
     limitCopy = limit;
     startChoice = choice;
     do {
@@ -29,18 +30,18 @@ void stat_restore_random(Moby *obj)
                 return;
             }
         } else if (choice == 1) {
-            if (stats[2] < vars->ammo_max) {
-                stats[2] = stats[2] + vars->ammo_max / 2;
-                if (stats[2] > vars->ammo_max) {
-                    stats[2] = vars->ammo_max;
+            if (stats->ammo < vars->ammo_max) {
+                stats->ammo = stats->ammo + vars->ammo_max / 2;
+                if (stats->ammo > vars->ammo_max) {
+                    stats->ammo = vars->ammo_max;
                 }
                 return;
             }
         } else if (choice == 2) {
-            if (stats[3] < vars->second_ammo_max) {
-                stats[3] = stats[3] + vars->second_ammo_max / 2;
-                if (stats[3] > vars->second_ammo_max) {
-                    stats[3] = vars->second_ammo_max;
+            if (stats->second_ammo < vars->second_ammo_max) {
+                stats->second_ammo = stats->second_ammo + vars->second_ammo_max / 2;
+                if (stats->second_ammo > vars->second_ammo_max) {
+                    stats->second_ammo = vars->second_ammo_max;
                 }
                 return;
             }

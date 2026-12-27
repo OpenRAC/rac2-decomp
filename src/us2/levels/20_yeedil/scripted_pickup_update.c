@@ -6,7 +6,7 @@
 #include "game/math.h"
 #include "game/camera.h"
 
-extern CheckpointState g_level_l20_checkpoint;
+extern CheckpointState g_level_checkpoint_l20;
 
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -32,7 +32,7 @@ void scripted_pickup_update_us2(Moby *self) {
             break;
         }
         uid = (u16)self->uid;
-        if (g_level_l20_checkpoint.mobys.gone[(s16)uid]) {
+        if (g_level_checkpoint_l20.mobys.gone[(s16)uid]) {
             self->state = 3;
             break;
         }

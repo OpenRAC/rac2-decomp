@@ -16,54 +16,54 @@ typedef struct { f32 scale; f32 spin; f32 wobble[2]; f32 roll; f32 fade; s32 slo
 extern void rotor_draw(void);
 
 /* Updates a spinning rotor: spins and wobbles it, draws it, fades it out when hit, and loops its sound. (PAL) */
-void rotor_update_pal(char *object)
+void rotor_update_pal(char *moby)
 {
-    Moby *moby = object;
-    SpinState *vars = moby->pvars;
+    Moby *self = moby;
+    SpinState *vars = self->pvars;
 
-    switch (moby->state) {
+    switch (self->state) {
     case 0:
-        moby->scale = moby->pclass->scale * vars->scale;
-        moby_set_state(moby, 1, -1);
-        moby->flags |= MOBY_HIDDEN;
-        moby->in_view = 0;
+        self->scale = self->pclass->scale * vars->scale;
+        moby_set_state(self, 1, -1);
+        self->flags |= MOBY_HIDDEN;
+        self->in_view = 0;
         vars->fade = 1.0f;
         break;
     case 1: {
-        f32 angle_step = PAL_SPEED(DEG_PER_SEC(1));
-        f32 *speed_ptr = g_rotor_speed_table;
-        f32 *ptr = vars->wobble;
+        f32 angle_scale = PAL_SPEED(DEG_PER_SEC(1));
+        f32 *speed_table = g_rotor_speed_table;
+        f32 *wobble_angle = vars->wobble;
         s32 i;
 
-        vars->spin = FastAddRotations(vars->spin, g_rotor_spin_speed * angle_step);
-        vars->roll = FastAddRotations(vars->roll, g_rotor_roll_speed * angle_step);
+        vars->spin = FastAddRotations(vars->spin, g_rotor_spin_speed * angle_scale);
+        vars->roll = FastAddRotations(vars->roll, g_rotor_roll_speed * angle_scale);
         for (i = 1; i >= 0; i--) {
-            *ptr = FastAddRotations(*ptr, *speed_ptr * 0.0003490659f);
-            ptr++;
-            speed_ptr++;
+            *wobble_angle = FastAddRotations(*wobble_angle, *speed_table * 0.0003490659f);
+            wobble_angle++;
+            speed_table++;
         }
-        gfx_add_draw_callback_first(rotor_draw, moby);
-        if (flag_is_third_pending_set(moby) != 0) {
+        gfx_add_draw_callback_first(rotor_draw, self);
+        if (flag_is_third_pending_set(self) != 0) {
             ApproachValue(&vars->fade, 0.0f, PAL_SPEED(PER_SEC(2)));
             if (vars->fade <= 0.0f) {
-                moby_set_state(moby, 2, -1);
-                moby->collision = 0;
+                moby_set_state(self, 2, -1);
+                self->collision = 0;
             }
         }
         break;
     }
     }
-    if (moby->state == 1) {
+    if (self->state == 1) {
 
-        if (g_sound_state.voices[vars->slot].moby != moby || g_sound_state.voices[vars->slot].state == 0)
-            vars->slot = PlayMobySound(0, 4, moby);
+        if (g_sound_state.voices[vars->slot].moby != self || g_sound_state.voices[vars->slot].state == 0)
+            vars->slot = PlayMobySound(0, 4, self);
     } else {
-        s32 slot = vars->slot;
+        s32 slot_index = vars->slot;
 
-        if (slot != -1) {
+        if (slot_index != -1) {
 
-            if (g_sound_state.voices[slot].moby == moby && g_sound_state.voices[slot].state != 0)
-                snd_stop_voice(slot);
+            if (g_sound_state.voices[slot_index].moby == self && g_sound_state.voices[slot_index].state != 0)
+                snd_stop_voice(slot_index);
         }
         vars->slot = -1;
     }

@@ -5,8 +5,8 @@
 #include "game/math.h"
 #include "structs/camera.h"
 extern Moby *g_moby_pool_start_l03;
-typedef struct { char pad[0x30]; float pos[4]; char pad2[0x30]; float rot[4]; } Record;
-extern Record *g_cuboids_l03;
+typedef struct { char pad[0x30]; float pos[4]; char pad2[0x30]; float rot[4]; } CameraRemoteViewRecord;
+extern CameraRemoteViewRecord *g_cuboids_l03;
 extern int g_remote_view_index __attribute__((sda));
 extern float g_remote_view_angle __attribute__((sda)), g_remote_view_fov __attribute__((sda));
 extern CameraSystem g_camera_l03;
@@ -31,7 +31,7 @@ void camera_select_remote_view(Moby *obj, float *pos, float *rot)
         }
     }
     g_remote_view_index = state->current;
-    { Record *base = g_cuboids_l03; int index = state->indices[state->current];
+    { CameraRemoteViewRecord *base = g_cuboids_l03; int index = state->indices[state->current];
     qcopy(pos,base[index].pos);
     qcopy(rot,base[index].rot); }
     moby_copy_position_and_height(source,target);

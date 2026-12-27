@@ -40,24 +40,19 @@
  */
 
 extern int g_current_game_mode_l00 MACRO_ADDR;
-extern void hero_l00_update_frame(void);
-extern void FindGrindRail(void);
-extern void hero_find_ledge_candidate(void);
-extern void hero_l00_decide_state(void);
-extern void UpdateHeroBlinkAndItemTint(void);
 
 /* Run the frame's ordered resident-player updates while its control mode is active. */
-void hero_l00_update_frame_2(void) {
+void hero_update_frame_2_l00(void) {
     g_hero.glow_draw_queued = 0;
     g_hero.draw_queue_count = 0;
-    if (g_hero.vehicle_mode) { hero_l00_update_frame(); return; }
+    if (g_hero.vehicle_mode) { hero_update_frame_l00(); return; }
     AdvanceHeroAnimation();
     UpdateHeroInputAndHistory();
     hero_process_action_command();
     hero_find_ledge_grab(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
     FindGrindRail();
     hero_find_ledge_candidate();
-    hero_l00_decide_state();
+    hero_decide_state_l00();
     if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE || g_current_game_mode_l00 == GAME_MODE_SPACE) {
         if (g_hero.hide_hero) hero_set_objects_flag_bit();
         else hero_clear_objects_flag_bit();

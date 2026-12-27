@@ -6,10 +6,11 @@
 
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
 extern u8 g_item_slot_to_record[];
 extern WeaponRow g_weapon_table_l00[];
 extern void cancel_hero_item_animation_pal(void);
-extern int hero_l00_set_move_state_pal(int a0, int a1);
+extern int hero_set_move_state_l00_pal(int a0, int a1);
 extern void set_hero_animation_pal(void *, int, f32);
 
 /* Tries to start the hero's grab onto the nearby object, and returns 1 when it started. */
@@ -25,7 +26,7 @@ int hero_try_start_grab_pal(void)
         return 0;
     }
     moby = (g_weapon_table_l00 + g_item_slot_to_record[idx])->fire_anim;
-    if (hero_l00_set_move_state_pal(HERO_STATE_IDLE, 0) == 0)
+    if (hero_set_move_state_l00_pal(HERO_STATE_IDLE, 0) == 0)
         return 0;
     vec_clamp_length(g_hero.motion.momentum, 0.030000001f);
     if (0.030000001f < g_hero.ground_speed)
@@ -40,36 +41,35 @@ int hero_try_start_grab_pal(void)
 }
 
 extern int g_notice_owner_l00 __attribute__((section(".sdata")));
-extern void level_set_flag_d_true(void);
 
 /* Counts down the hero's button-hold timers and starts the special action when the button is pressed again in time. */
 void hero_update_button_hold_timers_pal(void)
 {
-    Hero *b;
-    PadState *o;
-    u64 w;
+    Hero *hero;
+    PadState *pad;
+    u64 timer;
 
     FastDecTimer(&g_hero.quick_swap_tap_timer);
     FastDecTimer(&g_hero.quick_swap_tap_window);
-    b = &g_hero;
-    if (0x37 == b->state.current)
+    hero = &g_hero;
+    if (0x37 == hero->state.current)
         return;
-    if (b->item_use_locked != 0)
+    if (hero->item_use_locked != 0)
         return;
     if (g_notice_owner_l00 != 0)
         return;
-    o = &g_pad_state;
-    if (o->pressed & 0x10)
-        b->quick_swap_tap_timer = 17;
-    w = *(u32 *)&b->quick_swap_tap_timer;
-    if (w == 0)
+    pad = &g_pad_state;
+    if (pad->pressed & 0x10)
+        hero->quick_swap_tap_timer = 17;
+    timer = *(u32 *)&hero->quick_swap_tap_timer;
+    if (timer == 0)
         return;
-    if (o->raw_released & 0x10) {
-        if (b->quick_swap_tap_window == 0) {
-            b->quick_swap_tap_window = 17;
+    if (pad->raw_released & 0x10) {
+        if (hero->quick_swap_tap_window == 0) {
+            hero->quick_swap_tap_window = 17;
             return;
         }
-        b->item_change_pending = 1;
+        hero->item_change_pending = 1;
         level_set_flag_d_true();
     }
 }
@@ -79,24 +79,24 @@ extern void anim_start_blended_pal(void *, int, int, int);
 /* loads two object pointers from fixed data, bails out when either is null or when the first object's byte 67 differs from 1, fills two stack ints through a helper, then applies a four-argument operation to each object with those ints */
 void hero_set_linked_objects_anim_pal(void)
 {
-    Moby *s0;
-    Moby *s1;
-    int buf[2];
+    Moby *firstObj;
+    Moby *secondObj;
+    int animIds[2];
 
-    s0 = g_hero.items[3].moby;
-    s1 = g_hero.items[3].moby2;
+    firstObj = g_hero.items[3].moby;
+    secondObj = g_hero.items[3].moby2;
 
-    if ((void *)s0 == 0)
+    if ((void *)firstObj == 0)
         return;
-    if ((void *)s1 == 0)
-        return;
-
-    if (s0->next_seq != 1)
+    if ((void *)secondObj == 0)
         return;
 
-    if (hero_pick_linked_anim_pair(0, buf, buf + 1) == 0)
+    if (firstObj->next_seq != 1)
         return;
 
-    anim_start_blended_pal(s0, buf[0], 0, 6);
-    anim_start_blended_pal(s1, buf[1], 0, 6);
+    if (hero_pick_linked_anim_pair(0, animIds, animIds + 1) == 0)
+        return;
+
+    anim_start_blended_pal(firstObj, animIds[0], 0, 6);
+    anim_start_blended_pal(secondObj, animIds[1], 0, 6);
 }

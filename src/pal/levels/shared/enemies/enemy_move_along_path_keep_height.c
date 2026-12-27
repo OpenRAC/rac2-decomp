@@ -10,7 +10,7 @@ extern LevelPath *g_paths_l12[];
 extern float g_enemy_height_limit SDATA(D_L12_001B0B14);
 extern float g_robot_guard_climb_speed SDATA(D_L12_001B0A54);
 extern char g_str_debug_ground_height[];
-extern int moby_l01_turn_toward_target_pal(void *, void *);
+extern int moby_turn_toward_target_l01_pal(void *, void *);
 extern void StepAngleTowardTarget(void *, float, float, int);
 extern float coll_probe_ground_height_below(float, void *, int);
 extern double __extendsfdf2(float);
@@ -20,16 +20,16 @@ extern void STUB_printf(const char *, ...);
 void enemy_move_along_path_keep_height_pal(Moby *object)
 {
     RobotGuardVars *state = object->pvars;
-    float old_height = object->position[2];
+    float oldHeight = object->position[2];
     LevelPath *path = g_paths_l12[state->path];
     int flags;
     float ground;
     float probe_radius;
-    float target_height;
+    float targetHeight;
     char *position;
 
     state->move.velocity[2] = 0;
-    flags = moby_l01_turn_toward_target_pal(object, &path->points[state->path_point]);
+    flags = moby_turn_toward_target_l01_pal(object, &path->points[state->path_point]);
     if (object->behavior == ROBOT_GUARD_GOES_TO_POINT) {
         Moby *target = state->target;
         float angle = fast_arc_tan(target->position[0] - object->position[0],
@@ -41,29 +41,29 @@ void enemy_move_along_path_keep_height_pal(Moby *object)
     ground = coll_probe_ground_height_below(probe_radius, position, 0);
     if (flags & 0x20) {
         if (state->move.ground_material == 0 || object->position[2] - ground > g_enemy_height_limit) {
-            object->position[2] = old_height;
+            object->position[2] = oldHeight;
         } else if (object->position[2] < state->min_height) {
             object->position[2] = state->min_height;
         } else {
             char *sink = g_str_debug_ground_height;
             float floor = coll_probe_ground_height_below(probe_radius, position, 0);
-            double height_difference = __extendsfdf2(object->position[2] - floor);
-            STUB_printf(sink, height_difference, object->uid);
+            double heightDifference = __extendsfdf2(object->position[2] - floor);
+            STUB_printf(sink, heightDifference, object->uid);
         }
     }
-    target_height = path->points[state->path_point].z;
-    if (object->position[2] < target_height) {
-        target_height -= object->position[2];
-        if (target_height > 0.8f) {
+    targetHeight = path->points[state->path_point].z;
+    if (object->position[2] < targetHeight) {
+        targetHeight -= object->position[2];
+        if (targetHeight > 0.8f) {
             object->position[2] += g_robot_guard_climb_speed * PAL_SPEED(PER_SEC(1));
             if (object->position[2] < ground)
                 object->position[2] = ground;
         }
     }
-    target_height = path->points[state->path_point].z;
-    if (object->position[2] > target_height) {
-        target_height -= object->position[2];
-        if (target_height < -0.8f) {
+    targetHeight = path->points[state->path_point].z;
+    if (object->position[2] > targetHeight) {
+        targetHeight -= object->position[2];
+        if (targetHeight < -0.8f) {
             object->position[2] -= g_robot_guard_climb_speed * PAL_SPEED(PER_SEC(1));
             if (object->position[2] < ground)
                 object->position[2] = ground;

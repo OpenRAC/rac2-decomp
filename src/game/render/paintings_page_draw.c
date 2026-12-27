@@ -5,7 +5,6 @@
 #include "game/render.h"
 
 extern void SetupGifPaging(s32);
-extern void DrawMenuNavigationFramesAndLabels(s32, s32);
 extern UiState *g_ui;
 extern s32 g_screen_width;
 extern f32 g_menu_alpha_scale;

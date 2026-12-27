@@ -21,12 +21,12 @@ extern char *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, void
 
 /* Emits count pairs of sprites (part_spawn_ground_effect) at a jittered pos, each heading along
    the direction to g_camera_eye_l05 turned by a random angle about the up axis. */
-void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, Moby *owner)
+void part_spawn_sprite_pair_burst_pal(float *position, int count, int color, Moby *owner)
 {
-    float dir[4], midpoint[4], toward[4], up[4], half[4];
-    int i, sign;
+    float velocity[4], unused_position[4], direction[4], up[4], half[4];
+    int i, spin_side;
     float size, angle;
-    Particle *sprite;
+    Particle *particle;
 
     *(VecQuad *)up = 0;
     up[2] = 1.0f;
@@ -37,32 +37,32 @@ void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, Moby *ow
         g_sprite_burst_lift_min = 2.0f;
         g_sprite_burst_lift_max = 10.0f;
     }
-    FastVecSub(toward, g_camera_l05.pos, pos);
-    vec_scale_to_length(half, toward, 0.5f);
-    toward[2] = 0.0f;
+    FastVecSub(direction, g_camera_l05.pos, position);
+    vec_scale_to_length(half, direction, 0.5f);
+    direction[2] = 0.0f;
     for (i = 0; i < count; i++) {
         size = math_random_float_range(g_sprite_burst_size_min, g_sprite_burst_size_max);
-        sign = math_random_int_below(2);
-        if (!sign)
-            sign = sign - 1;
+        spin_side = math_random_int_below(2);
+        if (!spin_side)
+            spin_side = spin_side - 1;
         angle = math_random_float_range(-DEG(60), DEG(60));
-        math_apply_axis_rotation_to_quat(dir, toward, up, angle);
-        vec_scale_to_length(dir, dir, math_random_float_range(g_sprite_burst_speed_min, g_sprite_burst_speed_max) * 0.020000001f);
-        dir[2] = math_random_float_range(g_sprite_burst_lift_min, g_sprite_burst_lift_max) * 0.020000001f;
-        FastVecAdd(midpoint, pos, half);
-        pos[0] += math_random_signed_float_range(0.0f, 0.15f);
-        pos[1] += math_random_signed_float_range(0.0f, 0.15f);
-        pos[2] += math_random_signed_float_range(0.0f, 0.15f);
-        sprite = part_spawn_ground_effect(pos, 50, size * 0.1f, size, color, 0, sign, dir, g_sprite_burst_gravity * 1.44f, 0);
-        if (sprite) {
-            sprite->texture = g_particle_texture_table_l05[97][6];
-            sprite->draw_range = FloatToInt(4.0f) + 0x70;
+        math_apply_axis_rotation_to_quat(velocity, direction, up, angle);
+        vec_scale_to_length(velocity, velocity, math_random_float_range(g_sprite_burst_speed_min, g_sprite_burst_speed_max) * 0.020000001f);
+        velocity[2] = math_random_float_range(g_sprite_burst_lift_min, g_sprite_burst_lift_max) * 0.020000001f;
+        FastVecAdd(unused_position, position, half);
+        position[0] += math_random_signed_float_range(0.0f, 0.15f);
+        position[1] += math_random_signed_float_range(0.0f, 0.15f);
+        position[2] += math_random_signed_float_range(0.0f, 0.15f);
+        particle = part_spawn_ground_effect(position, 50, size * 0.1f, size, color, 0, spin_side, velocity, g_sprite_burst_gravity * 1.44f, 0);
+        if (particle) {
+            particle->texture = g_particle_texture_table_l05[97][6];
+            particle->draw_range = FloatToInt(4.0f) + 0x70;
         }
-        sprite = part_spawn_ground_effect(pos, 50, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, dir,
+        particle = part_spawn_ground_effect(position, 50, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -spin_side, velocity,
                                g_sprite_burst_gravity * 1.44f, 0);
-        if (sprite) {
-            sprite->texture = g_particle_texture_table_l05[97][6];
-            sprite->draw_range = FloatToInt(4.0f) + 0x70;
+        if (particle) {
+            particle->texture = g_particle_texture_table_l05[97][6];
+            particle->draw_range = FloatToInt(4.0f) + 0x70;
         }
     }
 }

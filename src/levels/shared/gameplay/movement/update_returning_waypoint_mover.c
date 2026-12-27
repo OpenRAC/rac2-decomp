@@ -11,6 +11,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "game/particles.h"
 
 extern char g_sound_state[];
 extern char g_str_object_debug_state[];
@@ -18,8 +19,6 @@ extern Cuboid *g_cuboids_l09;
 extern CollisionHit g_collision_hit_l09 NOT_SDA;
 extern float g_hit_test_radius __attribute__((sda));
 extern void STUB_printf(void *, int, int);
-extern void parts_turn_to_target_angles(void *);
-extern void part_spawn_below_object(void *);
 typedef struct { char pad[0x74]; u8 active; char gap[0x13]; char *owner; } SoundSlot;
 #define SLOT(i) (g_sound_state + (i)*0x70)
 #define SOUND_SLOT(i) ((SoundSlot *)SLOT(i))

@@ -9,15 +9,15 @@ u8 g_hero_particle_template_b[16] DATA_SECTION(D_L19_001A7CB0) = {
 #include "data_inc/D_L19_001A7CB0.inc"
 };
 
-f32 g_hero_l19_state_param_a DATA_SECTION(D_L19_001A7CD8) = {
+f32 g_hero_state_param_a_l19 DATA_SECTION(D_L19_001A7CD8) = {
 #include "data_inc/D_L19_001A7CD8.inc"
 };
 
-f32 g_hero_l19_state_param_b DATA_SECTION(D_L19_001A7CDC) = {
+f32 g_hero_state_param_b_l19 DATA_SECTION(D_L19_001A7CDC) = {
 #include "data_inc/D_L19_001A7CDC.inc"
 };
 
-u8 g_hero_l19_animation_remap[8] DATA_SECTION(D_L19_001A7DE0) = {
+u8 g_hero_animation_remap_l19[8] DATA_SECTION(D_L19_001A7DE0) = {
 #include "data_inc/D_L19_001A7DE0.inc"
 };
 
@@ -33,69 +33,69 @@ u8 g_hero_state_value_data[1096] DATA_SECTION(D_L19_001ACE68) = {
 #include "data_inc/D_L19_001ACE68.inc"
 };
 
-f32 g_tether_l19_score_limit DATA_SECTION(D_L19_001AF018) = {
+f32 g_tether_score_limit_l19 DATA_SECTION(D_L19_001AF018) = {
 #include "data_inc/D_L19_001AF018.inc"
 };
 
-f32 g_tether_l19_angle_limit DATA_SECTION(D_L19_001AF01C) = {
+f32 g_tether_angle_limit_l19 DATA_SECTION(D_L19_001AF01C) = {
 #include "data_inc/D_L19_001AF01C.inc"
 };
 
-f32 g_tether_l19_wave_spacing DATA_SECTION(D_L19_001AF020) = {
+f32 g_tether_wave_spacing_l19 DATA_SECTION(D_L19_001AF020) = {
 #include "data_inc/D_L19_001AF020.inc"
 };
 
-f32 g_tether_l19_amp_start DATA_SECTION(D_L19_001AF024) = {
+f32 g_tether_amp_start_l19 DATA_SECTION(D_L19_001AF024) = {
 #include "data_inc/D_L19_001AF024.inc"
 };
 
-f32 g_tether_l19_amp_end DATA_SECTION(D_L19_001AF028) = {
+f32 g_tether_amp_end_l19 DATA_SECTION(D_L19_001AF028) = {
 #include "data_inc/D_L19_001AF028.inc"
 };
 
-f32 g_tether_l19_wave_speed DATA_SECTION(D_L19_001AF030) = {
+f32 g_tether_wave_speed_l19 DATA_SECTION(D_L19_001AF030) = {
 #include "data_inc/D_L19_001AF030.inc"
 };
 
-f32 g_tether_l19_twist_speed DATA_SECTION(D_L19_001AF038) = {
+f32 g_tether_twist_speed_l19 DATA_SECTION(D_L19_001AF038) = {
 #include "data_inc/D_L19_001AF038.inc"
 };
 
-f32 g_tether_l19_twist_spacing DATA_SECTION(D_L19_001AF03C) = {
+f32 g_tether_twist_spacing_l19 DATA_SECTION(D_L19_001AF03C) = {
 #include "data_inc/D_L19_001AF03C.inc"
 };
 
-f32 g_tether_l19_second_amp DATA_SECTION(D_L19_001AF040) = {
+f32 g_tether_second_amp_l19 DATA_SECTION(D_L19_001AF040) = {
 #include "data_inc/D_L19_001AF040.inc"
 };
 
-f32 g_tether_l19_radial_scale DATA_SECTION(D_L19_001AF044) = {
+f32 g_tether_radial_scale_l19 DATA_SECTION(D_L19_001AF044) = {
 #include "data_inc/D_L19_001AF044.inc"
 };
 
-f32 g_tether_l19_second_speed DATA_SECTION(D_L19_001AF04C) = {
+f32 g_tether_second_speed_l19 DATA_SECTION(D_L19_001AF04C) = {
 #include "data_inc/D_L19_001AF04C.inc"
 };
 
-f32 g_tether_l19_second_spacing DATA_SECTION(D_L19_001AF050) = {
+f32 g_tether_second_spacing_l19 DATA_SECTION(D_L19_001AF050) = {
 #include "data_inc/D_L19_001AF050.inc"
 };
 
-f32 g_tether_l19_jitter_min DATA_SECTION(D_L19_001AF064) = 0;
+f32 g_tether_jitter_min_l19 DATA_SECTION(D_L19_001AF064) = 0;
 
-f32 g_tether_l19_jitter_max DATA_SECTION(D_L19_001AF068) = {
+f32 g_tether_jitter_max_l19 DATA_SECTION(D_L19_001AF068) = {
 #include "data_inc/D_L19_001AF068.inc"
 };
 
-f32 g_tether_l19_direction_scale DATA_SECTION(D_L19_001AF0A8) = {
+f32 g_tether_direction_scale_l19 DATA_SECTION(D_L19_001AF0A8) = {
 #include "data_inc/D_L19_001AF0A8.inc"
 };
 
-f32 g_tether_l19_score_weight DATA_SECTION(D_L19_001AF0AC) = {
+f32 g_tether_score_weight_l19 DATA_SECTION(D_L19_001AF0AC) = {
 #include "data_inc/D_L19_001AF0AC.inc"
 };
 
-f32 g_aim_l19_angle_limit DATA_SECTION(D_L19_001B0380) = {
+f32 g_aim_angle_limit_l19 DATA_SECTION(D_L19_001B0380) = {
 #include "data_inc/D_L19_001B0380.inc"
 };
 
@@ -109,11 +109,11 @@ s32 g_random_range_limit DATA_SECTION(D_L19_001B09C4) = {
 
 s32 g_warp_sequence_state DATA_SECTION(D_L19_001B0A60) = 0;
 
-u8 g_hero_l19_reset_position[16] DATA_SECTION(D_L19_001B0A70) = {
+u8 g_hero_reset_position_l19[16] DATA_SECTION(D_L19_001B0A70) = {
 #include "data_inc/D_L19_001B0A70.inc"
 };
 
-u8 g_hero_l19_reset_direction[32] DATA_SECTION(D_L19_001B0A80) = {
+u8 g_hero_reset_direction_l19[32] DATA_SECTION(D_L19_001B0A80) = {
 #include "data_inc/D_L19_001B0A80.inc"
 };
 
@@ -129,7 +129,7 @@ f32 g_train_vector_a[4] DATA_SECTION(D_L19_001B0B60) = {
 #include "data_inc/D_L19_001B0B60.inc"
 };
 
-f32 g_train_l19_hit_radius DATA_SECTION(D_L19_001B0B70) = {
+f32 g_train_hit_radius_l19 DATA_SECTION(D_L19_001B0B70) = {
 #include "data_inc/D_L19_001B0B70.inc"
 };
 
@@ -161,11 +161,11 @@ f32 g_train_flash_max DATA_SECTION(D_L19_001B0BA8) = {
 #include "data_inc/D_L19_001B0BA8.inc"
 };
 
-f32 g_train_l19_speed_min DATA_SECTION(D_L19_001B0BAC) = {
+f32 g_train_speed_min_l19 DATA_SECTION(D_L19_001B0BAC) = {
 #include "data_inc/D_L19_001B0BAC.inc"
 };
 
-f32 g_train_l19_speed_max DATA_SECTION(D_L19_001B0BB0) = {
+f32 g_train_speed_max_l19 DATA_SECTION(D_L19_001B0BB0) = {
 #include "data_inc/D_L19_001B0BB0.inc"
 };
 
@@ -177,7 +177,7 @@ f32 g_train_length_b DATA_SECTION(D_L19_001B0BB8) = {
 #include "data_inc/D_L19_001B0BB8.inc"
 };
 
-f32 g_train_l19_accel_by_video[2] DATA_SECTION(D_L19_001B0BC0) = {
+f32 g_train_accel_by_video_l19[2] DATA_SECTION(D_L19_001B0BC0) = {
 #include "data_inc/D_L19_001B0BC0.inc"
 };
 
@@ -189,7 +189,7 @@ f32 g_train_fade_duration_a DATA_SECTION(D_L19_001B0BD0) = {
 #include "data_inc/D_L19_001B0BD0.inc"
 };
 
-f32 g_train_l19_drag_by_video[2] DATA_SECTION(D_L19_001B0BD8) = {
+f32 g_train_drag_by_video_l19[2] DATA_SECTION(D_L19_001B0BD8) = {
 #include "data_inc/D_L19_001B0BD8.inc"
 };
 
@@ -205,9 +205,9 @@ f32 g_train_vector_d[4] DATA_SECTION(D_L19_001B0C00) = {
 #include "data_inc/D_L19_001B0C00.inc"
 };
 
-f32 g_train_l19_value_low DATA_SECTION(D_L19_001B0C18) = 0;
+f32 g_train_value_low_l19 DATA_SECTION(D_L19_001B0C18) = 0;
 
-f32 g_train_l19_value_high[2] DATA_SECTION(D_L19_001B0C20) = {0};
+f32 g_train_value_high_l19[2] DATA_SECTION(D_L19_001B0C20) = {0};
 
 s32 g_train_tween_colors[4] DATA_SECTION(D_L19_001B0C28) = {
 #include "data_inc/D_L19_001B0C28.inc"
@@ -261,7 +261,7 @@ u8 g_hud_gauge_test_high DATA_SECTION(D_L19_001B1A60) = {
 #include "data_inc/D_L19_001B1A60.inc"
 };
 
-s32 g_hud_l19_bar_y_offset DATA_SECTION(D_L19_001B1A94) = {
+s32 g_hud_bar_y_offset_l19 DATA_SECTION(D_L19_001B1A94) = {
 #include "data_inc/D_L19_001B1A94.inc"
 };
 
@@ -277,7 +277,7 @@ f32 g_hud_bar_top_base DATA_SECTION(D_L19_001B1AA8) = {
 #include "data_inc/D_L19_001B1AA8.inc"
 };
 
-f32 g_hud_l19_bar_right_margin DATA_SECTION(D_L19_001B1AAC) = {
+f32 g_hud_bar_right_margin_l19 DATA_SECTION(D_L19_001B1AAC) = {
 #include "data_inc/D_L19_001B1AAC.inc"
 };
 
@@ -371,7 +371,7 @@ s32 g_leviathan_particle_param DATA_SECTION(D_L19_001B1BF8) = {
 #include "data_inc/D_L19_001B1BF8.inc"
 };
 
-s32 g_beam_l19_glow_color DATA_SECTION(D_L19_001B1BFC) = {
+s32 g_beam_glow_color_l19 DATA_SECTION(D_L19_001B1BFC) = {
 #include "data_inc/D_L19_001B1BFC.inc"
 };
 
@@ -379,11 +379,11 @@ s32 g_beam_glow_alpha DATA_SECTION(D_L19_001B1C00) = {
 #include "data_inc/D_L19_001B1C00.inc"
 };
 
-f32 g_beam_l19_glow_size DATA_SECTION(D_L19_001B1C04) = {
+f32 g_beam_glow_size_l19 DATA_SECTION(D_L19_001B1C04) = {
 #include "data_inc/D_L19_001B1C04.inc"
 };
 
-EffectUV g_beam_l19_quad_uvs[4] DATA_SECTION(D_L19_001B1C08) = {
+EffectUV g_beam_quad_uvs_l19[4] DATA_SECTION(D_L19_001B1C08) = {
 #include "data_inc/D_L19_001B1C08.inc"
 };
 
@@ -417,7 +417,7 @@ s32 g_moby_default_word DATA_SECTION(D_L19_001B1DE0) = {
 #include "data_inc/D_L19_001B1DE0.inc"
 };
 
-f32 g_beam_l19_uv_u_table[1] DATA_SECTION(D_L19_001B1DE8) = {0};
+f32 g_beam_uv_u_table_l19[1] DATA_SECTION(D_L19_001B1DE8) = {0};
 
 f32 g_carried_marker_radius DATA_SECTION(D_L19_001B1E94) = {
 #include "data_inc/D_L19_001B1E94.inc"

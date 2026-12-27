@@ -3,7 +3,7 @@
 #include "structs/camera.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-
+#include "game/render.h"
 
 /* The type's own data, at Particle.data. */
 typedef struct {
@@ -16,8 +16,6 @@ typedef struct {
 } PulsingGlow;
 
 extern CameraSystem g_camera;
-
-extern int color_tween(int, int, float);
 
 /* Updates a pulsing glow: it sits at a fixed point, a little towards the camera, and its brightness follows a wave.
    It goes when it is switched off, or after its time as soon as it is dark. */

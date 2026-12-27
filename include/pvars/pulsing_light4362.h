@@ -5,7 +5,7 @@
 
 /*
  * Class 4362.
- * Its update: pulsing_l10_light_update.
+ * Its update: pulsing_light_update_l10.
  */
 typedef struct PulsingLight4362Vars {
     /* 0x000 */ MobyBlocks blocks;

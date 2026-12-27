@@ -1,6 +1,7 @@
 #include "common.h"
 #include "enums/snd_command.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
 
 /* snd_StreamSafeCdRead (rac1-decomp src/core/989snd.c). This unit needs
    -mno-split-addresses for the absolute `lui $at; sw` stores and for the return-zero
@@ -20,7 +21,6 @@ extern volatile unsigned int g_cd_read_count NOT_SDA;
 extern volatile int g_cd_read_error NOT_SDA;
 extern char g_cd_status_end NOT_SDA;
 
-extern void kernel_process_request_b(void *, void *);
 extern int sceCdRead(int, int, void *, unsigned char *);
 
 /* Reads COUNT sectors from SECTOR into BUFFER; through the IOP's stream code when it owns the disc. Returns 0 when it

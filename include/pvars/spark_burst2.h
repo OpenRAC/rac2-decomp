@@ -3,9 +3,11 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Class 3652.
- * Its update: spark_l04_burst_update.
+ * Its update: spark_burst_update_l04.
  */
 typedef struct SparkBurst2Vars {
     /* 0x00 */ f32 last_position[4];
@@ -14,7 +16,7 @@ typedef struct SparkBurst2Vars {
     /* 0x30 */ u8 pad_30[0x10];
     /* 0x40 */ s32 parent_moby;
     /* 0x44 */ s32 owner;
-    /* 0x48 */ void *linked;
+    /* 0x48 */ struct Moby *linked;
     /* 0x4C */ f32 grow;
     /* 0x50 */ u16 saved_flags;
     /* 0x52 */ u8 pad_52[0x2];

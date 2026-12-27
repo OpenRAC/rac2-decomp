@@ -37,7 +37,6 @@ extern s32 g_camera_lock_flag_gp SDATA(D_L01_001B1FA8);
 extern void gold_bolt_glow_init(void *);
 extern void gfx_draw_glow_rings(void *);
 extern void gold_bolt_cam_update(void *);
-extern void bobbing_l01_moby_update_2(void *);
 extern void hero_reset_for_area_start(s32);
 
 #define SPIN DEG_PER_SEC(1)
@@ -144,7 +143,7 @@ void GoldBoltUpdate(Moby *moby) {
         qcopy((Vec4A *)moby->position, (Vec4A *)g_hero.motion.pos);
         qcopy((Vec4A *)moby->rot, (Vec4A *)g_hero.motion.rot);
         if (moby->seq == 1) {
-            bobbing_l01_moby_update_2(moby);
+            bobbing_moby_update_2_l01(moby);
             if (!math_random_int_below(10)) {
                 part_spawn_sparkle_drift(moby);
             }

@@ -10,9 +10,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-
-
-extern void DeleteMoby(u8 *object);
+#include "game/moby.h"
 
 /* the steering constants of the homing shot */
 extern float g_homing_shot_param_a __attribute__((sda));
@@ -23,14 +21,14 @@ extern float g_homing_shot_param_c __attribute__((sda));
 
 extern float g_homing_shot_param_d __attribute__((sda));
 
-extern float g_homing_l23_shot_quat_scale __attribute__((sda));
+extern float g_homing_shot_quat_scale_l23 __attribute__((sda));
 
 extern float g_homing_shot_vec_scale __attribute__((sda));
 
 /* Absolute scalar view; the surrounding object extent is unqualified. */
 extern float g_mothership_state_param_a[] __attribute__((sda));
 
-extern u8 g_zero_l23_vec[] __attribute__((sda));
+extern u8 g_zero_vec_l23[] __attribute__((sda));
 
 /* the last hit reported by the collision query */
 
@@ -48,17 +46,13 @@ typedef struct {
     s32 f20;
 } L23Rec;
 
-
-extern void SpawnExplosionEffects(u8 *, void *, s32, float, float, s32, s32, s32, float, float, float, float, s32, float, s32, s32, s32, s32, s32);
-
 extern int coll_process_hit(void *, float, s32, s32, void *);
-
 
 /* EE ABI: retain integer and float argument order within their register banks. */
 
 /* Per-frame update of a homing shot. It steers toward its target, leaves a spark trail,
    and blows up when it hits something or flies out of the level. */
-void homing_l23_shot_update(Moby *obj) {
+void homing_shot_update_l23(Moby *obj) {
     float up[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     float mtx[12] __attribute__((aligned(16)));
@@ -69,7 +63,7 @@ void homing_l23_shot_update(Moby *obj) {
     float vec_c[4] __attribute__((aligned(16)));
     L23Rec rec;
     DobboOrbitHomingShotVars *vars;
-    u8 *hit;
+    Moby *hit;
     Moby *other;
     float quat_len;
     float spark_size;
@@ -84,7 +78,7 @@ void homing_l23_shot_update(Moby *obj) {
     vec_scale_to_length(vel, obj->rot_rows, vars->speed);
     vec_scale_to_length(axis, up, 1.0f);
     FastVecCross(quat, obj->rot_rows[2], axis);
-    FastVecScale(quat, quat, g_homing_l23_shot_quat_scale * 0.5f);
+    FastVecScale(quat, quat, g_homing_shot_quat_scale_l23 * 0.5f);
     quat_len = FastVecLength(quat);
     quat[3] = -square_root(1.0f - quat_len * quat_len);
     quaternion_to_rotation_basis(quat, mtx);
@@ -119,7 +113,7 @@ void homing_l23_shot_update(Moby *obj) {
     color_rand = math_random_int_below(0xFF);
     vec_random_direction(vec_a, 0.0f, 0.1f);
     FastVecAdd(vec_a, vec_a, vec_b);
-    part_spawn_gravity_fade(vec_a, g_zero_l23_vec, 0xF, 0x808080, color_rand, 0x20, 0, spark_size * 210000.0f, spark_size * 42000.0f, 0.0f, 0);
+    part_spawn_gravity_fade(vec_a, g_zero_vec_l23, 0xF, 0x808080, color_rand, 0x20, 0, spark_size * 210000.0f, spark_size * 42000.0f, 0.0f, 0);
     FastVecAdd(vec_b, vec_b, vec_c);
     qcopy(vec_a, obj->position);
     FastVecAdd(obj->position, obj->position, vel);
@@ -135,7 +129,7 @@ void homing_l23_shot_update(Moby *obj) {
     rec.b19 = 3;
     rec.h1A = (u16)obj->oclass;
     if (obj->command == 0 && CollLine(vec_a, obj->position, 0x10, vars->owner, &rec) != 0) {
-        hit = (u8 *)g_last_ray_hit.moby;
+        hit = g_last_ray_hit.moby;
         if (hit != 0) {
             if (hit != obj->parent) {
                 obj->command = 2;
@@ -146,7 +140,7 @@ void homing_l23_shot_update(Moby *obj) {
             qcopy(obj->position, &g_last_ray_hit.point.q);
         }
         hit_boss = 0;
-        other = (u8 *)g_last_ray_hit.moby;
+        other = g_last_ray_hit.moby;
         if (other != 0) {
             other_class = (u16)other->oclass;
             if (other_class == 0xF7E /* moby class 3966 */ || other_class == MOBY_CLASS_MOTHERSHIP_BOSS_PART || (s16)other_class == 0x120F /* moby class 4623 */) {
@@ -162,7 +156,7 @@ void homing_l23_shot_update(Moby *obj) {
         return;
     }
     if (obj->command != 0) {
-        SpawnExplosionEffects(obj, g_zero_l23_vec, 0, 0.0f, 0.0f, 2, 1, 4, 1.5f, 1.0f, 9.0f, 1.0f, -1, 15.0f, 0, 0, -1, 0, 0x810001);
+        SpawnExplosionEffects(obj, g_zero_vec_l23, 0, 0.0f, 0.0f, 2, 1, 4, 1.5f, 1.0f, 9.0f, 1.0f, -1, 15.0f, 0, 0, -1, 0, 0x810001);
         coll_process_hit(obj->position, 2.0f, 0, vars->owner, &rec);
         DeleteMoby(obj);
     }

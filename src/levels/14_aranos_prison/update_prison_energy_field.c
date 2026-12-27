@@ -47,7 +47,7 @@ extern void moby_copy_pos_rot(void *, void *, void *);
 extern void moby_record_ride(void *, void *, void *);
 extern void moby_rebuild_matrix_scaled(void *);
 extern void DrawFadingField(char *self);
-extern void part_l14_spawn_flash(void *);
+extern void part_spawn_flash_l14(void *);
 
 /* The level's entity array, read as a bare symbol (lui/lw) as in the level's other units. */
 extern unsigned char *g_moby_pool_start_l14[3] __attribute__((sda));
@@ -102,7 +102,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
             moby_set_state(self, 1, -1);
         }
         if (fast_dec_word_timer(&field->emitTimer)) {
-            part_l14_spawn_flash(self);
+            part_spawn_flash_l14(self);
             field->emitTimer = g_emitter_emit_timer;
         }
         color = (long long)(int)(0xFF000000 | (g_emitter_color_red << 16) | (g_emitter_color_green << 8)) | g_emitter_color_blue;
@@ -135,7 +135,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
             moby_set_state(self, 3, -1);
         }
         if (fast_dec_word_timer(&field->emitTimer)) {
-            part_l14_spawn_flash(self);
+            part_spawn_flash_l14(self);
             field->emitTimer = g_emitter_emit_timer;
         }
         color = (long long)(int)(0xFF000000 | (g_emitter_color_red << 16) | (g_emitter_color_green << 8)) | g_emitter_color_blue;

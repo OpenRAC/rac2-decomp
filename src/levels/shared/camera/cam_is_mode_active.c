@@ -30,7 +30,7 @@ extern float g_limited_blast_count __attribute__((sda));
 extern CameraSystem g_camera_l05;
 extern void DrawExpandingBillboardEffect(void *);
 
-extern Moby *g_camera_defs_l05 MACRO_ADDR;
+extern CameraDef *g_camera_defs_l05 MACRO_ADDR;
 extern char *g_moby_pool_start_l05 MACRO_ADDR;
 extern int g_current_map_index __attribute__((sda));
 extern float g_cam_look_a_x __attribute__((sda));
@@ -90,12 +90,12 @@ typedef struct {
     float b[3];
     char pad[0x74 - 0x18];
     float c, d;
-} Params;
+} CamParameterParams;
 
 typedef struct {
     char pad[0x50];
-    Params params;
-} Record;
+    CamParameterParams params;
+} CamParameterRecord;
 
 /* Reports 1 while the second word is set; otherwise whether the first word,
    minus two, is below two as an unsigned value. */
@@ -140,13 +140,13 @@ void expanding_effect_update(Moby *object)
    hero_get_state_value_b reports set (its middle vector depends on g_current_map_index == 15), the
    second (which also overrides the look) when g_current_map_index is 15, the third otherwise. The
    struct field stores let the scheduler hoist the global loads past them as retail does. */
-void cam_load_parameter_set(char *object)
+void cam_load_parameter_set(Camera *object)
 {
-    Record *record = *(Record **)(object + 0x70);
-    Params *params = &record->params;
-    char *entry = *(char **)((u8 *)g_camera_defs_l05 + *(short *)(object + 0x84) * 32 + 0x1C);
+    CamParameterRecord *record = object->state_buf;
+    CamParameterParams *params = &record->params;
+    ShipCameraInfo *entry = g_camera_defs_l05[object->def_index].info;
     LookSettings *look =
-        *(LookSettings **)(g_moby_pool_start_l05 + (*(int *)(entry + 0x20) << 8) + 0x68);
+        *(LookSettings **)(g_moby_pool_start_l05 + (entry->ship_moby << 8) + 0x68);
 
     look->a[0] = g_cam_look_a_x;
     look->a[1] = g_cam_look_a_y;
@@ -271,7 +271,7 @@ extern void cam_load_entry_vectors(void *a0);
 extern void space_explosion_clear_slots(void);
 extern void ship_save_settings(void);
 
-typedef struct Block {
+typedef struct CamStateBlock {
     float f00, f04, f08, f0C, f10, f14;
     int f18;
     short f1C;
@@ -284,7 +284,7 @@ typedef struct Block {
     int f70;
     float f74;
     float f78;
-} Block;
+} CamStateBlock;
 
 typedef struct Tail {
     char pad0[4];
@@ -296,24 +296,24 @@ typedef struct Tail {
     short f10;
 } Tail;
 
-typedef struct State {
+typedef struct CamState {
     float pos[3];
     int pad0C;
     char v10[0x30];
     int f40;
     int f44;
     char pad48[8];
-    Block blk;
+    CamStateBlock blk;
     char padCC[8];
     Tail tail;
-} State;
+} CamState;
 
-typedef struct Entry {
+typedef struct CamStateEntry {
     char pad0[0x20];
     int index;
     char pad24[0x34];
     int f58;
-} Entry;
+} CamStateEntry;
 
 typedef struct ActorVars {
     char pad0[0x38];
@@ -322,25 +322,25 @@ typedef struct ActorVars {
     int f214;
 } ActorVars;
 
-typedef struct Object {
+typedef struct CamStateObject {
     char pad0[0x70];
-    State *state;
+    CamState *state;
     char pad74[0xA];
     short f7E;
     char pad80[4];
     short f84;
-} Object;
+} CamStateObject;
 
 /* Sets up the starting state of the level's camera object: default position, blocks and rates. */
-void cam_init_state(Object *object)
+void cam_init_state(CamStateObject *object)
 {
-    State *state;
-    State *state2;
-    Block *blk;
+    CamState *state;
+    CamState *state2;
+    CamStateBlock *blk;
     Tail *tail;
-    Entry *entry;
+    CamStateEntry *entry;
     ActorVars *vars;
-    Moby *table;
+    CameraDef *table;
     char *actors;
     float rate;
 
@@ -373,7 +373,7 @@ void cam_init_state(Object *object)
     cam_load_entry_vectors(object);
     gfx_set_clamped_view_distance(4096.0f);
 
-    table = g_camera_defs_l05;
+    table = (Moby *)g_camera_defs_l05;
     actors = g_moby_pool_start_l05;
     tail = &object->state->tail;
     tail->f06 = 0;
@@ -381,7 +381,7 @@ void cam_init_state(Object *object)
     tail->f10 = 0;
     tail->f04 = 0;
     rate = g_cam_chase_goal_rate * PER_SEC(1);
-    entry = *(Entry **)&table->position[object->f84 * 8 + 3];
+    entry = *(CamStateEntry **)((u8 *)table + 0x1C + (object->f84) * 32);
     entry->f58 = 0;
     vars = ((Moby *)(actors + (entry->index << 8)))->pvars;
     vars->rate = rate;

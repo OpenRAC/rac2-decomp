@@ -19,22 +19,22 @@ extern s32 g_moby_group_count_l03[] __attribute__((sda));
  * state's group (word 0x80) to DeleteMoby and ends with MemcardSave(0, -1). */
 void endako_boss_start_area_objects_pal(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
-    u16 *id_ptr;
-    Moby *record;
+    u16 *p;
+    Moby *e;
 
     part_start_record_effect_by_index(*(s32 *)&state->aim.position[2], *(s32 *)&state->aim.position[3]);
     g_status_flag_b[0x04] = 1;
     g_status_flag_b[0x3C] = 1;
     help_unlock_entry(13);
     moby_handle_request_slot_state(13);
-    for (id_ptr = (u16 *)g_moby_group_lists_l03[state->group];
+    for (p = (u16 *)g_moby_group_lists_l03[state->group];
          (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l03[0] &&
-         id_ptr != 0 && ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == (u16 *)g_moby_group_lists_l03[state->group]);
-         id_ptr++) {
-        record = &g_moby_pool_start_l03[*id_ptr & 0x7FFF];
-        if (record == 0)
+         p != 0 && ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_moby_group_lists_l03[state->group]);
+         p++) {
+        e = &g_moby_pool_start_l03[*p & 0x7FFF];
+        if (e == 0)
             break;
-        DeleteMoby(record);
+        DeleteMoby(e);
     }
     MemcardSave(0, -1);
 }
@@ -55,7 +55,7 @@ void endako_boss_update_helpers_pal(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
     u32 timer;
 
-    gfx_update_color_fade_pal(entity, (u8 *)state + 0x70);
+    gfx_update_color_fade_pal(entity, &state->fade);
     endako_boss_move_along_path(entity);
     endako_boss_ease_view_angle(entity);
     endako_boss_blend_parts(entity);

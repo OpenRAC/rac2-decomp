@@ -10,12 +10,12 @@
 #include "structs/moby.h"
 extern f32 g_debris_velocity_scale __attribute__((sda));
 extern s32 g_debris_lifetime_base __attribute__((sda));
-extern f32 g_debris_l11_scale_factor __attribute__((sda));
+extern f32 g_debris_scale_factor_l11 __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
 
 /* Scales the state's vector by the level's factor, clamps its timer to the state's
    limit, and runs the two animation angles through the engine's wrap function. */
-void debris_l11_piece_update_pal(u8 *object) {
+void debris_piece_update_l11_pal(u8 *object) {
     Moby *moby = object;
     u8 *vars = moby->pvars;
     f32 vel_x, vel_y, fall, min_fall;
@@ -61,45 +61,45 @@ extern u8 g_joba_choice_table[];
 /* Spawns a moby at POSITION pushed three frames along MOTION, with random swing and spin
    rates, a random lifetime around g_debris_lifetime_base frames and the level's scale (doubled
    when the current selection record is enabled). */
-Moby *debris_l11_spawn_piece_pal(void *unused, f32 *position, f32 *motion) {
-    Moby *obj = CreateMoby(MOBY_CLASS_FEATHER);
+Moby *debris_spawn_piece_l11_pal(void *unused, f32 *position, f32 *motion) {
+    Moby *piece = CreateMoby(MOBY_CLASS_FEATHER);
 
-    if (obj != 0) {
+    if (piece != 0) {
         Piece *vars;
         s32 low;
 
-        obj->flags |= 0x1000;
-        obj->update_dist = 0x40;
-        obj->draw_dist = 0x20;
-        obj->in_view = 1;
-        vars = obj->pvars;
-        obj->state = 0;
-        obj->command = 0;
-        qcopy(obj->position, position);
-        obj->position[2] += math_random_float_range(0.2f, 0.7f);
-        obj->position[0] += motion[0] * 3.0f;
-        obj->position[1] += motion[1] * 3.0f;
+        piece->flags |= 0x1000;
+        piece->update_dist = 0x40;
+        piece->draw_dist = 0x20;
+        piece->in_view = 1;
+        vars = piece->pvars;
+        piece->state = 0;
+        piece->command = 0;
+        qcopy(piece->position, position);
+        piece->position[2] += math_random_float_range(0.2f, 0.7f);
+        piece->position[0] += motion[0] * 3.0f;
+        piece->position[1] += motion[1] * 3.0f;
         qcopy(vars, motion);
-        obj->rot[1] = math_random_signed_float_range(DEG(10), DEG(30));
-        obj->rot[0] = math_random_float_range(DEG(10), DEG(45));
+        piece->rot[1] = math_random_signed_float_range(DEG(10), DEG(30));
+        piece->rot[0] = math_random_float_range(DEG(10), DEG(45));
         vars->swingRate = math_random_float_range(200.0f, 370.0f) * PAL_SPEED(DEG_PER_SEC(1));
         vars->swingDir = -1;
         if (rand() & 1) {
             vars->swingDir = 1;
-            obj->rot[1] = -obj->rot[1];
+            piece->rot[1] = -piece->rot[1];
         }
-        obj->rot[2] = math_random_angle();
+        piece->rot[2] = math_random_angle();
         vars->spinRate = -(math_random_float_range(200.0f, 550.0f) * PAL_SPEED(DEG_PER_SEC(1)));
         vars->random10 = math_random_angle();
         vars->random14 = math_random_angle();
         low = FloatToInt((f32)g_debris_lifetime_base * 0.7f);
         vars->lifetime = PAL_FRAMES(math_random_int_range(low, FloatToInt((f32)g_debris_lifetime_base * 1.2f)));
-        obj->scale *= g_debris_l11_scale_factor;
+        piece->scale *= g_debris_scale_factor_l11;
         if (((WeaponRow *)(g_joba_choice_table + g_sheepinator_weapon_index[0] * 0xE0))->level)
-            obj->scale += obj->scale;
+            piece->scale += piece->scale;
         vars->minFall = math_random_float_range(-1.2f, -0.4f) * PAL_SPEED(PER_SEC(1));
-        refresh_moby_spatial_bounds(obj);
-        moby_copy_hero_light(obj);
+        refresh_moby_spatial_bounds(piece);
+        moby_copy_hero_light(piece);
     }
-    return obj;
+    return piece;
 }

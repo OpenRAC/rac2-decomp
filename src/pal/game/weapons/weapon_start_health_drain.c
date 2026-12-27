@@ -8,6 +8,7 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 #include "globals/health_drain_entry.h"
 #include "globals/health_drain_slots_data.h"
 #include "globals/health_drain_attacker.h"
@@ -16,7 +17,6 @@ extern unsigned char g_weapon_mods_owned[] MACRO_ADDR;
 extern HealthDrainEntry g_health_drain_table[2][119];
 extern HealthDrainSlotsData g_health_drain_slots[30];
 extern HealthDrainAttacker *g_health_drain_attacker __attribute__((sda));
-extern int moby_find_entry_index_by_id(int);
 static __inline__ int IsSpecial1271(int id)
 {
     int special=0;
@@ -43,51 +43,51 @@ static __inline__ int IsEffect3_1271(int id)
 }
 /* Starts draining health from a moby hit by the given weapon: finds a free slot, sets its timer and
  * colour, and queues a kill hit when health runs out (PAL: 50 Hz timings). */
-int weapon_start_health_drain_pal(Moby *object,int id,int owner)
+int weapon_start_health_drain_pal(Moby *target,int weapon_id,int owner)
 {
     float backwards[4] __attribute__((aligned(16)));
     HitInfo damage __attribute__((aligned(16)));
-    int r,g,b;
-    int mapped=g_weapon_table[id].prev_row;
+    int red,green,blue;
+    int mapped=g_weapon_table[weapon_id].prev_row;
     int mode,result=1,i;
     int mask=2;
-    if(!mapped) mapped=id;
+    if(!mapped) mapped=weapon_id;
     if(!(g_weapon_mods_owned[mapped]&mask)) return 1;
     mode=IsEffect1271(mapped) || IsEffect3_1271(mapped);
     {
-        if(object->pclass->type!=5) return 1;
-        if(!(object->flags&0x1000)) return 1;
-        if((signed char)object->state<0) return 1;
-        if(!object->collision) return 1;
+        if(target->pclass->type!=5) return 1;
+        if(!(target->flags&0x1000)) return 1;
+        if((signed char)target->state<0) return 1;
+        if(!target->collision) return 1;
         {
-            TargetInfo *health=moby_get_target_info(object);
+            TargetInfo *health=moby_get_target_info(target);
             if(!health || health->health<=0.0f) return 1;
         }
-        if(moby_find_entry_index_by_id((int)object)!=-1) return 1;
+        if(moby_find_entry_index_by_id((int)target)!=-1) return 1;
         {
             for(i=0;i<30;i++) {
                 if(!g_health_drain_slots[i].object) {
                     HealthDrainSlotsData *slot=&g_health_drain_slots[i];
                     TargetInfo *health;
                     slot->state=0;
-                    slot->timer=PAL_FRAMES(g_health_drain_table[mode][id].frames*60);
-                    slot->unk_010=g_health_drain_table[mode][id].unk_004; slot->unk_014=((g_health_drain_table[mode][id].unk_00C) * 5.0f + 2.0f) * 0.16666667f;
-                    slot->object=object;slot->owner=owner;
-                    health=moby_get_target_info(object);
-                    health->health-=g_health_drain_table[mode][id].cost;
+                    slot->timer=PAL_FRAMES(g_health_drain_table[mode][weapon_id].frames*60);
+                    slot->unk_010=g_health_drain_table[mode][weapon_id].unk_004; slot->unk_014=((g_health_drain_table[mode][weapon_id].unk_00C) * 5.0f + 2.0f) * 0.16666667f;
+                    slot->object=target;slot->owner=owner;
+                    health=moby_get_target_info(target);
+                    health->health-=g_health_drain_table[mode][weapon_id].cost;
                     {
                     int colored=0;
-                    if(*(unsigned short *)(slot->object+0x34)&0x20) {
-                        char *tint=*(char **)((u8 *)*(char **)((u8 *)slot->object + 0x68) + 0x10);
-                        if(tint && *(short *)(tint)) {r=*(unsigned char *)((u8 *)tint + 4);g=*(unsigned char *)((u8 *)tint + 5);b=*(unsigned char *)((u8 *)tint + 6);colored=1;}
+                    if(slot->object->flags&0x20) {
+                        char *tint=*(char **)((u8 *)slot->object->pvars + 0x10);
+                        if(tint && *(short *)(tint)) {red=*(unsigned char *)((u8 *)tint + 4);green=*(unsigned char *)((u8 *)tint + 5);blue=*(unsigned char *)((u8 *)tint + 6);colored=1;}
                     }
-                    if(!colored) get_moby_color(slot->object,&r,&g,&b);
+                    if(!colored) get_moby_color(slot->object,&red,&green,&blue);
                     }
-                    slot->color=(b<<16)+(g<<8)+r;
+                    slot->color=(blue<<16)+(green<<8)+red;
                     slot->alpha=0xff0000;slot->zero=0.0f;slot->active=1;
                     result=0;
                     if(health->health<=slot->zero && g_health_drain_attacker) {
-                        FastVecScale(backwards,slot->object+0xc0,-1.0f);
+                        FastVecScale(backwards,slot->object->rot_rows[0],-1.0f);
                         vec_scale_to_length(damage.push.f,damage.push.f,0.002f);
                         g_health_drain_attacker->owner=slot->owner;
                         make_hit_descriptor(damage.push.f,g_health_drain_attacker,0x810000,backwards,0.001f);
@@ -96,7 +96,7 @@ int weapon_start_health_drain_pal(Moby *object,int id,int owner)
                         damage.has_push=1;
                         damage.kind=5;
                         damage.strength=1;
-                        damage.source_class=*(unsigned short *)(slot->object+0xaa);
+                        damage.source_class=slot->object->oclass;
                         QueueMobyImpact(slot->object,&damage);
                         slot->object=0;
                     }

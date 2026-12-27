@@ -29,6 +29,6 @@ void part_spawn_puffs_around_point(Moby *moby, int count)
         position[1] = FastSin(angle) * radius;
         position[2] = 0.0f;
         FastVecAdd(position, position, vars->puff_center);
-        part_l01_spawn_glow(position, 0x30305020, 0x182810, start_size, end_size, life);
+        part_spawn_glow_l01(position, 0x30305020, 0x182810, start_size, end_size, life);
     }
 }

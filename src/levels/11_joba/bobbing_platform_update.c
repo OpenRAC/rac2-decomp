@@ -9,7 +9,7 @@
 
 
 /* Makes the object bob out and back along its direction in a smooth wave, restarting its sound each cycle. */
-void bobbing_l11_platform_update(Moby *object) {
+void bobbing_platform_update_l11(Moby *object) {
     float movement[4];
     BobbingPlatformVars *vars = object->pvars;
     if (vars == 0) {

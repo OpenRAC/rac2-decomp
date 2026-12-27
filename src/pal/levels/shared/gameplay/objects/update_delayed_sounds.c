@@ -8,6 +8,7 @@
 #include "game/camera.h"
 
 #include "structs/hero.h"
+#include "game/animation.h"
 typedef struct {
     short pending;
     short id;
@@ -42,14 +43,11 @@ void UpdateDelayedSounds_pal(void)
     }
 }
 
-
 extern CameraSystem g_camera_l00;
 extern void cancel_hero_item_animation_pal(void);
-extern s32 hero_l00_set_move_state_pal(int a0, int a1);
-extern void anim_start_object_at_frame(int a0, int a1);
+extern s32 hero_set_move_state_l00_pal(int a0, int a1);
 extern void tracked_moby_set_state_pal(int a0, int a1);
 extern void global_object_start_pal(void *a, int b);
-extern void level_apply_nearest_env_preset(void *p);
 
 /* Reset the hero position and direction, the resident movement state and the related level objects. */
 void hero_reset_position_and_direction_pal(void *position, void *direction, int sound, int refresh)
@@ -59,11 +57,11 @@ void hero_reset_position_and_direction_pal(void *position, void *direction, int 
 
     qcopy(hero, position);
     res = (Hero *)(hero - 0x80);
-    qcopy(((char *)res->moby) + 0x10, position);
+    qcopy(res->moby->position, position);
     qcopy(hero + 0x10, direction);
 
     euler_to_matrix(res, hero + 0x10);
-    euler_rotation_basis(((char *)res->moby) + 0xC0, hero + 0x10);
+    euler_rotation_basis(res->moby->rot_rows[0], hero + 0x10);
     hero_reset_speeds_and_vectors();
     moby_trail_end(hero + 0x1860);
     moby_trail_end(hero + 0x19B0);
@@ -78,16 +76,16 @@ void hero_reset_position_and_direction_pal(void *position, void *direction, int 
     attachment_reset_all();
 
     if (sound != -1)
-        hero_l00_set_move_state_pal(sound, 2);
+        hero_set_move_state_l00_pal(sound, 2);
 
-    anim_start_object_at_frame(*(u8 *)(((char *)res->moby) + 0x43), *(u8 *)(((char *)res->moby) + 0x41));
+    anim_start_object_at_frame(res->moby->next_seq, res->moby->next_frame);
 
     if (res->state.control_mode == 0x11)
         g_camera_l00.in_water = 1;
     else
         g_camera_l00.in_water = 0;
 
-    hero_l00_update_ground_contact();
+    hero_update_ground_contact_l00();
 
     if (fast_vec_dist(g_hero.motion.pos, g_hero.ground_point) < 1.0f)
         qcopy(g_hero.motion.pos, g_hero.ground_point);

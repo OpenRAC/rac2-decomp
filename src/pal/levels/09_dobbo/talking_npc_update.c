@@ -24,6 +24,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "globals/scene_played_bits.h"
+#include "pal_frames.h"
 
 typedef struct {
     char pad[0x60];
@@ -48,7 +49,6 @@ extern int g_current_game_mode_l09 MACRO_ADDR, g_level_frame_count_l09 MACRO_ADD
 extern int g_weapon_wheel_slot_six_l09[] MACRO_ADDR;
 extern int g_talking_npc_greeted __attribute__((sda)), g_current_map_index __attribute__((sda));
 
-
 static inline float yawToHero(Moby *obj) {
     return fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0], g_hero.motion.body_center[1] - obj->position[1]);
 }
@@ -62,7 +62,7 @@ void talking_npc_update_pal(Moby *obj) {
     float target[4], pos[4], delta[4];
     TalkingNpcVars *data = obj->pvars;
     HeroMotion *player;
-    float speed, rate, yaw, pitch, random_yaw;
+    float speed, rate, yaw, pitch, randomYaw;
     int active;
     u64 status;
 
@@ -70,7 +70,7 @@ void talking_npc_update_pal(Moby *obj) {
     switch (obj->state) {
     case 0:
         if (g_npc_talk_flag) {
-            obj->flags = (obj->flags | 0x41) & 0xEFFF;
+            obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             obj->collision = 0;
         }
         status = ((DobboInput *)&g_scene_played_bits)->status;
@@ -101,12 +101,12 @@ void talking_npc_update_pal(Moby *obj) {
         g_weapon_wheel_slot_six_l09[2] = 1;
         if (g_current_game_mode_l09 == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_six_l09[2] = 0;
             obj->in_view = 1;
-            obj->flags &= 0xFFFE;
+            obj->flags &= ~MOBY_HIDDEN;
             moby_set_state(obj, 3, -1);
             g_game_flag_table.unlocked = 1;
             g_game_flag_table.started = 1;
@@ -138,13 +138,13 @@ void talking_npc_update_pal(Moby *obj) {
         g_weapon_wheel_slot_six_l09[2] = 1;
         if (g_current_game_mode_l09 == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             g_weapon_wheel_slot_six_l09[2] = 0;
             obj->in_view = 1;
-            obj->flags &= 0xFFFE;
+            obj->flags &= ~MOBY_HIDDEN;
             MemcardSave(0, -1);
             moby_set_state(obj, 3, -1);
         }
@@ -153,19 +153,19 @@ void talking_npc_update_pal(Moby *obj) {
         g_weapon_wheel_slot_six_l09[2] = 1;
         if (g_current_game_mode_l09 == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_six_l09[2] = 0;
             moby_mark_flag_and_append_to_list(11);
             snd_play_indexed(11);
-            if (obj->mission != 255 && !(*(u8 *)(g_moby_group_flags + (obj->mission + (g_current_map_index << 4))) & 0x80)) {
+            if (obj->mission != MISSION_NONE && !(*(u8 *)(g_moby_group_flags + (obj->mission + (g_current_map_index << 4))) & 0x80)) {
                 moby_mark_table_entry_flagged(obj->mission);
             }
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             MemcardSave(0, -1);
             obj->in_view = 1;
-            obj->flags &= 0xFFFE;
+            obj->flags &= ~MOBY_HIDDEN;
             DeleteMoby(obj);
             return;
         }
@@ -185,11 +185,11 @@ void talking_npc_update_pal(Moby *obj) {
         g_weapon_wheel_slot_six_l09[2] = 1;
         if (g_current_game_mode_l09 == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             obj->in_view = 1;
-            obj->flags &= 0xFFFE;
+            obj->flags &= ~MOBY_HIDDEN;
             g_weapon_wheel_slot_six_l09[2] = 0;
             moby_set_state(obj, 8, -1);
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
@@ -204,9 +204,9 @@ void talking_npc_update_pal(Moby *obj) {
         if (obj->next_seq == 1 && FastDecTimer(&data->timer_114)) {
             data->timer_114 = FloatToInt((math_random_float_range(1200.0f, 2400.0f) * 5.0f + 2.0f) * 0.16666667f);
             if (obj->next_seq != 2) {
-                anim_start_blended(obj, 2, 0, 8);
+                anim_start_blended(obj, 2, 0, PAL_FRAMES(10));
             }
-        } else if ((obj->anim_flags & 2) && obj->next_seq != 1) {
+        } else if ((obj->anim_flags & MOBY_ANIM_ENDED) && obj->next_seq != 1) {
             anim_start_blended(obj, 1, 0, 8);
         }
     }
@@ -219,7 +219,7 @@ void talking_npc_update_pal(Moby *obj) {
         active = 1;
         if (vec_distance_xy(obj->position, player) < 8.0f
             && FastDiffRots(obj->rot[2], yawToHero(obj)) < DEG(90)) {
-            if (FastVecLength((char *)player->displacement) > 0.01f) {
+            if (FastVecLength(player->displacement) > 0.01f) {
                 data->timer_110 = 100;
             } else {
                 FastDecTimer(&data->timer_110);
@@ -230,9 +230,9 @@ void talking_npc_update_pal(Moby *obj) {
         }
         if (FastDecTimer(&data->timer_112)) {
             data->timer_112 = FloatToInt((math_random_float_range(180.0f, 300.0f) * 5.0f + 2.0f) * 0.16666667f);
-            random_yaw = FastAddRotations(obj->rot[2], math_random_float_range(-90.0f, 90.0f) * DEG(1));
+            randomYaw = FastAddRotations(obj->rot[2], math_random_float_range(-90.0f, 90.0f) * DEG(1));
             pitch = math_random_float_range(0.0f, 30.0f) * DEG(1);
-            vec_build_spherical_offset(data->look_target, 6.0f, random_yaw, pitch);
+            vec_build_spherical_offset(data->look_target, 6.0f, randomYaw, pitch);
             FastVecAdd(data->look_target, data->look_target, obj->position);
         }
         if (data->timer_110) {

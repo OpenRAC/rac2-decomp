@@ -11,7 +11,6 @@ extern char g_ship_weapon_menu_list __attribute__((sda));
 extern char g_ship_weapon_menu_circle __attribute__((sda));
 extern char g_ship_weapon_menu_items[];
 extern void mission_select_reset_us2(void), refresh_ship_weapon_menu_items_us2(void);
-extern void menu_set_field_144(void *, int);
 extern void circle_menu_init_entries_us2(void *,void *,void *);
 extern void circle_menu_set_radius_us2(void *,float);
 extern void circle_menu_set_selection_us2(void *,int);
@@ -42,26 +41,25 @@ void update_ship_weapon_menu_enable_us2(void) {
 extern int g_skip_frame_updates[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern int update_ship_weapon_menu_us2(void);
-extern unsigned int menu_get_saved_state(void);
 extern void level_run_update_us2(void);
 typedef int (*Fn)(void);
-typedef struct { void *update; int pad; } Slot;
+typedef struct { void *update; int pad; } ShipWeaponMenuSlot;
 typedef struct {
     char pad0[0x79D8];
     void *update;
     char pad1[0x7368 - 0x7354];
     void *update_hook;
     char pad2[0x7370 - 0x736C];
-    Slot hooks[4];
-    Slot late_hooks[2];
-} Sub;
+    ShipWeaponMenuSlot hooks[4];
+    ShipWeaponMenuSlot late_hooks[2];
+} ResidentMenusPart;
 
 /* Runs the resident menu callbacks and then the level update; stops early when a callback or the game mode says so. */
 void resident_menus_update_us2(void)
 {
     int i;
     int result;
-    Sub *sub;
+    ResidentMenusPart *sub;
     Fn fn;
     char *resident;
 
@@ -70,21 +68,21 @@ void resident_menus_update_us2(void)
 
     if (g_ui[0] != 0) {
         update_ship_weapon_menu_us2();
-        fn = (Fn)((Sub *)(g_ui[0] + 0x38000))->update_hook;
+        fn = (Fn)((ResidentMenusPart *)(g_ui[0] + 0x38000))->update_hook;
         if (fn != 0) {
             if (fn() != 0)
                 return;
         }
         result = 0;
         for (i = 0; i < 4; i++) {
-            sub = (Sub *)(g_ui[0] + 0x38000);
+            sub = (ResidentMenusPart *)(g_ui[0] + 0x38000);
             if (sub->hooks[i].update != 0)
                 result |= ((Fn *)(g_ui[0] + 0x3F9F8))[i * 2]();
         }
         if (result != 0)
             return;
         for (i = 0; i < 2; i++) {
-            sub = (Sub *)(g_ui[0] + 0x38000);
+            sub = (ResidentMenusPart *)(g_ui[0] + 0x38000);
             if (sub->late_hooks[i].update != 0)
                 result |= ((Fn *)(g_ui[0] + 0x3FA18))[i * 2]();
         }
@@ -99,14 +97,14 @@ void resident_menus_update_us2(void)
     }
     resident = g_ui[0];
     if (resident != 0) {
-        Sub *b = resident + 0x38000;
+        ResidentMenusPart *b = resident + 0x38000;
         resident = (char *)b->update;
         ((Fn)resident)();
         level_run_update_us2();
     }
 }
 
-/* ship_weapon_menu_draw_us2, the v2.00 copy of resident_circle_menu_draw: the same C with one more test and the menu's new offset. */
+/* ship_weapon_menu_draw_us2, the v2.00 copy of ui_draw_circle_menu: the same C with one more test and the menu's new offset. */
 extern int g_ship_weapon_menu_depth __attribute__((sda));
 extern int g_notice_owner;
 extern void circle_menu_draw_us2(void *);
@@ -119,7 +117,6 @@ void ship_weapon_menu_draw_us2(void) {
 /* resident_menus_draw_us2, the v2.00 copy of level_run_callbacks_and_draw: the callback tables at their new offsets,
    a menu test before them and the camera scale moved out to hud_draw_scaled_us2. */
 extern int g_current_map_index[] __attribute__((sda));
-extern void hud_update_letterbox_bars(void);
 extern void hud_draw_scaled_us2(void);
 extern int ref_US2_0029CD18_00(int);
 

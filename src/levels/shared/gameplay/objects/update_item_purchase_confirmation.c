@@ -7,6 +7,7 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "structs/vendor.h"
+#include "game/math.h"
 
 /* Purchase confirmation states of the shop menu. Needs -G64 (gp-relative runtime menu parameters). */
 extern VendorState g_vendor_menu_state_l00;
@@ -14,10 +15,7 @@ extern VendorState g_vendor_menu_state_l00;
 extern unsigned char g_weapon_mods_owned[] MACRO_ADDR;
 /* Runtime menu parameters; the element count belongs to the selected menu. */
 extern int g_spawn_second_mode_table[] SDATA(D_L00_001AD4F0);
-extern void ref_L00_00373F48_00(void);
-extern int level_try_spend_counter(int);
-extern void level_spawn_on_second_mode(int);
-extern void BuildShopChannelList(void);
+extern void stub_nop_2_any(void);
 
 /* Handles buying an upgrade in the shop: waits for the player to confirm, charges the bolts and marks the upgrade as owned. */
 void UpdateItemPurchaseConfirmation(int *confirmed) {
@@ -29,8 +27,8 @@ void UpdateItemPurchaseConfirmation(int *confirmed) {
     /* States: 1 opens the prompt, 2 waits for a button, 3 checks the price and ownership, 4
        completes the purchase. */
     if (state == 1) {
-        if (*(int *)((char *)&g_vendor_menu_state_l00 + 0x740) != 0) {
-            ref_L00_00373F48_00();
+        if ((&g_vendor_menu_state_l00)->row_count != 0) {
+            stub_nop_2_any();
             g_vendor_menu_state_l00.buy_step = 2;
         } else g_vendor_menu_state_l00.buy_step = 0;
     } else if (state == 2) {
@@ -42,7 +40,7 @@ void UpdateItemPurchaseConfirmation(int *confirmed) {
     } else if (state == 3) {
         *confirmed = 0;
         if (save_count_items_above_baseline() < cost) {
-            PlayMobySound(2, 17, *(char **)((char *)&g_vendor_menu_state_l00 + 0x28));
+            PlayMobySound(2, 17, (&g_vendor_menu_state_l00)->moby);
             g_vendor_menu_state_l00.buy_step = 4;
         } else {
             int item = g_vendor_menu_state_l00.rows.mods[g_vendor_menu_state_l00.selected].item;
@@ -55,7 +53,7 @@ void UpdateItemPurchaseConfirmation(int *confirmed) {
         if (*confirmed != 0) {
         if (save_count_items_above_baseline() >= cost) {
             shop_set_message_text((void *)GetLocalizedString(0x2DCB));
-            PlayMobySound(7, 17, *(char **)((char *)&g_vendor_menu_state_l00 + 0x28));
+            PlayMobySound(7, 17, (&g_vendor_menu_state_l00)->moby);
             level_try_spend_counter(cost);
             level_spawn_on_second_mode(g_spawn_second_mode_table[g_vendor_menu_state_l00.selected]);
             bought_mod = g_vendor_menu_state_l00.rows.mods[g_vendor_menu_state_l00.selected].mod;
@@ -88,9 +86,9 @@ void UpdateItemPurchaseConfirmation(int *confirmed) {
             BuildShopChannelList();
         } else {
             shop_set_message_text((void *)GetLocalizedString(0x2DCC));
-            PlayMobySound(0, 17, *(char **)((char *)&g_vendor_menu_state_l00 + 0x28));
+            PlayMobySound(0, 17, (&g_vendor_menu_state_l00)->moby);
         }
-        } else PlayMobySound(0, 17, *(char **)((char *)&g_vendor_menu_state_l00 + 0x28));
+        } else PlayMobySound(0, 17, (&g_vendor_menu_state_l00)->moby);
         g_vendor_menu_state_l00.buy_step = 0;
         PrepareVendorSelectionPreview();
     }

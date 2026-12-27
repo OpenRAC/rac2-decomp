@@ -9,11 +9,12 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "game/system.h"
 
-typedef struct S {
+typedef struct HeroLandingSlideState {
     char pad[52];
     unsigned short flags;
-} S;
+} HeroLandingSlideState;
 
 /* Walks the resident player block: when the player is moving, has a short range and a
  * small health, the state word selects a new sub-state. The sub-state then drives a turn
@@ -113,10 +114,10 @@ void hero_start_loader_state(int useAlternate)
 
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
-        hero_l00_set_move_state(HERO_STATE_IDLE, variant);
+        hero_set_move_state_l00(HERO_STATE_IDLE, variant);
         break;
     case HERO_AS_CLANK:
-        hero_l00_set_move_state(HERO_STATE_CLANK_IDLE, variant);
+        hero_set_move_state_l00(HERO_STATE_CLANK_IDLE, variant);
         break;
     }
 }
@@ -139,7 +140,7 @@ int hero_try_start_transition(void)
             return 0;
         cancel_hero_item_animation();
         hero->item_anim_fade = 2;
-        hero_l00_set_move_state(HERO_STATE_GLOVE_THROW, 1);
+        hero_set_move_state_l00(HERO_STATE_GLOVE_THROW, 1);
         return 1;
     }
     return 0;
@@ -199,10 +200,6 @@ void hero_update_height_offset(void)
         + g_hero.surface_bob;
 }
 
-extern int hero_get_step_offset_from_direction(void);
-
-extern int pad_presses_within_frames(int, int, int, int);
-
 /* Looks the object up in the shared table and stops when the lookup fails; otherwise the state
  * machine's offset advances the object and a second lookup asks for a transition when it
  * succeeds.  A set state word, a timer past 0.9 and a state other than the idle one ask for the
@@ -217,21 +214,21 @@ int hero_try_start_move_from_buffer(int slot, int allowFallback)
     offset = hero_get_step_offset_from_direction();
     if ((g_pad_state.held & PAD_R1) && offset > 0) {
         if (pad_presses_within_frames(0x40, 0x1F000, slot + offset, offset) != 0) {
-            hero_l00_set_move_state(HERO_STATE_HIGH_JUMP, 1);
+            hero_set_move_state_l00(HERO_STATE_HIGH_JUMP, 1);
             return 1;
         }
     }
     if (g_hero.locked_on != 0) {
         if (0.9f < g_hero.stick_magnitude) {
             if (hero_classify_input_direction() != 2) {
-                hero_l00_set_move_state(HERO_STATE_HIGH_JUMP, 1);
+                hero_set_move_state_l00(HERO_STATE_HIGH_JUMP, 1);
                 return 1;
             }
         }
     }
     if (allowFallback != 0)
         return 0;
-    hero_l00_set_move_state(HERO_STATE_JUMP, 1);
+    hero_set_move_state_l00(HERO_STATE_JUMP, 1);
     return 1;
 }
 

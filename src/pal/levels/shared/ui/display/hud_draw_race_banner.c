@@ -61,29 +61,29 @@ static __inline__ int pal_frames(int n)
 
 /* Draws the race start banner: five fading markers and the side icons, timed from the race clock
    (PAL: 50 Hz timings). */
-void hud_draw_race_banner_pal(Moby *moby)
+void hud_draw_race_banner_pal(Moby *controller)
 {
     RaceBannerKeysX x = g_race_banner_keys_x;
     RaceBannerKeysX y = g_race_banner_keys_y;
     RaceBannerKeysX start = g_race_banner_keys_start;
     RaceBannerKeysX end = g_race_banner_keys_end;
     int colors[5];
-    HudDrawRaceBannerVars *vars = moby->pvars;
-    int frame,i,j,right,a,b,c,d;
-    int sprite,icon;
-    float angle, sine, sign, fx, fy;
+    HudDrawRaceBannerVars *vars = controller->pvars;
+    int frame,i,j,right,a,fade_in_end,fade_out_start,fade_out_end;
+    int sprite,banner_sprite;
+    float angle, sine, sign, left_x, inner_x;
     int one, top, off;
-    if (moby->command==3 || moby->command==4 || moby->command==1 || moby->command==2) frame=125-vars->unk_394;
+    if (controller->command==3 || controller->command==4 || controller->command==1 || controller->command==2) frame=125-vars->unk_394;
     else frame=g_race_time_ticks+125;
     if (!g_ui_l04) return;
     for(i=0;i<5;i++) {
-        if(i==4) { a=pal_frames(120);b=pal_frames(149);c=pal_frames(156);d=pal_frames(171); }
-        else { int first; j=i*30; first=j; a=pal_frames(j); j=first+30; b=pal_frames(j); j=first+30; c=pal_frames(j); j=first+45; d=pal_frames(j); }
+        if(i==4) { a=pal_frames(120);fade_in_end=pal_frames(149);fade_out_start=pal_frames(156);fade_out_end=pal_frames(171); }
+        else { int first; j=i*30; first=j; a=pal_frames(j); j=first+30; fade_in_end=pal_frames(j); j=first+30; fade_out_start=pal_frames(j); j=first+45; fade_out_end=pal_frames(j); }
         colors[i]=0;
-        if(frame>=a && frame<b) colors[i]=FastTweenColor(0,start.colors[i],(float)(frame-a)*0.04f);
-        else if(frame>=b && frame<c && b!=c) colors[i]=start.colors[i];
-        else if(frame>=c && frame<d) colors[i]=FastTweenColor(start.colors[i],end.colors[i],(float)(frame-c)*0.083333336f);
-        else if(frame>=d) colors[i]=end.colors[i];
+        if(frame>=a && frame<fade_in_end) colors[i]=FastTweenColor(0,start.colors[i],(float)(frame-a)*0.04f);
+        else if(frame>=fade_in_end && frame<fade_out_start && fade_in_end!=fade_out_start) colors[i]=start.colors[i];
+        else if(frame>=fade_out_start && frame<fade_out_end) colors[i]=FastTweenColor(start.colors[i],end.colors[i],(float)(frame-fade_out_start)*0.083333336f);
+        else if(frame>=fade_out_end) colors[i]=end.colors[i];
     }
     i=0;
     off=0x8710;
@@ -96,22 +96,22 @@ void hud_draw_race_banner_pal(Moby *moby)
     one=1;
     for(;i<2;i++) {
         if(i==0) {j=10;right=31;sign=1.0f;} else {j=498;right=478;sign=-1.0f;}
-        fx=(float)j;
-        icon=image_table_find((char *)((u8 *)g_ui_l04 + off),58);
+        left_x=(float)j;
+        banner_sprite=image_table_find((char *)((u8 *)g_ui_l04 + off),58);
         top=hud_coord(120.0f,g_hud_scale_l04,0.5f,one);
-        gfx_draw_scaled_object_two_axes(icon,(float)j,0x60442d00,(float)top,sign,1.0f,0.0f);
+        gfx_draw_scaled_object_two_axes(banner_sprite,(float)j,0x60442d00,(float)top,sign,1.0f,0.0f);
         sprite=image_table_find((char *)((u8 *)g_ui_l04 + off),59);
         top=hud_coord(120.0f,g_hud_scale_l04,0.5f,one);
         gfx_draw_scaled_object_two_axes(sprite,(float)j,0x55f0c070,(float)top,sign,1.0f,0.0f);
         sprite=image_table_find((char *)((u8 *)g_ui_l04 + off),60);
-        gfx_draw_scaled_object_two_axes(sprite,fx,0x55f0c070,(float)hud_coord(120.0f,g_hud_scale_l04,0.5f,one),sign,1.0f,0.0f);
-        fy=(float)right;
+        gfx_draw_scaled_object_two_axes(sprite,left_x,0x55f0c070,(float)hud_coord(120.0f,g_hud_scale_l04,0.5f,one),sign,1.0f,0.0f);
+        inner_x=(float)right;
         for(j=0;j<5;j++) {
-            gfx_draw_scaled_object_two_axes(image_table_find((char *)g_ui_l04->images,61),fy,colors[j],(float)(g_is_pal_video?y.colors[j]:x.colors[j]),0.8f,0.8f,0.0f);
+            gfx_draw_scaled_object_two_axes(image_table_find((char *)g_ui_l04->images,61),inner_x,colors[j],(float)(g_is_pal_video?y.colors[j]:x.colors[j]),0.8f,0.8f,0.0f);
         }
         VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     }
-    if(moby->state!=3) {
+    if(controller->state!=3) {
         float turn, ratio;
         turn=vars->turn;
         turn*=DEG_PER_SEC(30);

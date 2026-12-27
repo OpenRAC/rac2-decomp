@@ -26,11 +26,11 @@ extern void gfx_draw_screen_rectangle(int left, int top, int right, int bottom, 
 #include "structs/vector.h"
 #include "pvars/hoverbike_racer.h"
 
-typedef struct { s32 v[4]; } T4;
-typedef struct { s32 id; float y; } Slot;
+typedef struct { s32 v[4]; } HudRaceRulerRecord;
+typedef struct { s32 id; float y; } HudRaceRulerSlot;
 
-extern T4 g_race_ruler_quad_a;
-extern T4 g_race_ruler_quad_b;
+extern HudRaceRulerRecord g_race_ruler_quad_a;
+extern HudRaceRulerRecord g_race_ruler_quad_b;
 extern RaceRulerQuadC g_race_ruler_quad_c;
 extern char g_str_lap_counter_format[];
 extern u8 *g_race_controller __attribute__((sda));
@@ -50,7 +50,7 @@ extern float g_route_frame_delta;
 extern float D_L04_001B31A0_view[] __asm__("D_L04_001B31A0") MACRO_ADDR;
 extern float g_race_ruler_scroll_offset;
 extern ViewParams g_view_params_l04;
-extern Slot g_race_ruler_slots[];
+extern HudRaceRulerSlot g_race_ruler_slots[];
 extern RaceChallengeEntry g_race_challenge_table[];
 extern s32 g_race_rank_string_ids[];
 
@@ -59,8 +59,6 @@ extern void hud_draw_box_frame(int, int, float, float, float, float);
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void gfx_draw_scaled_object_two_axes(void *, float, int, float, float, float, float);
 extern void DrawNativeQuads(void *, float, float, int, float, void *);
-extern void hud_draw_race_banner(u8 *);
-extern void menu_draw_box_two_labels();
 extern void DrawRaceTimerHud(u8 *);
 extern void GetAnimationPathPoint(void *, void *, int, int, void *, void *, void *);
 
@@ -200,12 +198,12 @@ static __inline__ int label_y4(void *handle, float value, float scale, float hal
 /* Draws the race screen: the progress ruler, the rank rows and the markers for each racer. */
 s32 hud_draw_race_ruler(void)
 {
-    T4 meter_colors = g_race_ruler_quad_a;
-    T4 place_colors = g_race_ruler_quad_b;
+    HudRaceRulerRecord meter_colors = g_race_ruler_quad_a;
+    HudRaceRulerRecord place_colors = g_race_ruler_quad_b;
     Moby *player = g_race_controller;
     RaceRulerQuadC meter_maxima = g_race_ruler_quad_c;
     HoverbikeRacerVars *vars = player->pvars;
-    u8 *arrow_icon;
+    float *arrow_icon;
     HoverbikeRacerVars *racer_vars;
     Moby *racer;
     char lap_text[16];
@@ -410,7 +408,7 @@ s32 hud_draw_race_ruler(void)
         if (fa < -1.0f)
             fa = -1.0f;
         player_marker_y = (int)(fa * 13.0f) + 0x24;
-        arrow_icon = (u8 *)(u32)image_table_find(g_ui_l04->images, 0x3E);
+        arrow_icon = (float *)(u32)image_table_find(g_ui_l04->images, 0x3E);
         route_angle = fast_arc_tan(g_route_frame_delta, D_L04_001B31A0_view[1]);
         j = 0;
         none = -1; /* FAKEMATCH: set-once -1 after j = 0 puts j's daddu fp before the hoisted -1 (0x1070/0x1090) */
@@ -469,8 +467,8 @@ s32 hud_draw_race_ruler(void)
                         vD0.f[0] = 0.0f;
                         vD0.f[2] = 0.0f;
                         euler_to_matrix(arrow_matrix, &vD0);
-                        FastVecScale(arrow_matrix, arrow_matrix, *(float *)(arrow_icon + 0xC));
-                        FastVecScale(&arrow_matrix[2], &arrow_matrix[2], *(float *)(arrow_icon + 0xC));
+                        FastVecScale(arrow_matrix, arrow_matrix, arrow_icon[3]);
+                        FastVecScale(&arrow_matrix[2], &arrow_matrix[2], arrow_icon[3]);
                         DrawNativeQuads(arrow_icon, (float)OM(racer_vars)->m1CC, (float)label_y(racer_vars, (float)OM(racer_vars)->m1D0, g_hud_scale_l04, half, one2),
                                       mcol, 0.0f, arrow_matrix);
                     } else {
@@ -507,8 +505,8 @@ s32 hud_draw_race_ruler(void)
         vD0.f[0] = 0.0f;
         vD0.f[2] = 0.0f;
         euler_to_matrix(m, &vD0);
-        FastVecScale(m, m, *(float *)(arrow_icon + 0xC));
-        FastVecScale(m2, m2, *(float *)(arrow_icon + 0xC));
+        FastVecScale(m, m, arrow_icon[3]);
+        FastVecScale(m2, m2, arrow_icon[3]);
         DrawNativeQuads(arrow_icon, (float)*(s32 *)(&vars->unk_49C), (float)label_y(arrow_icon, (float)*(s32 *)(&vars->unk_4A0), g_hud_scale_l04, 0.5f, 1), 0x8000A6E4, 0.0f, m);
         GetAnimationPathPoint(&screen_x, &screen_y, vars->anim_id, vars->anim_frame, player_path, player_segment, vars);
         AppendScreenRectPacket(screen_x, HC((float)screen_y), screen_x + 4, HC((float)(screen_y + 4)), 0x8000A6E4, 0);

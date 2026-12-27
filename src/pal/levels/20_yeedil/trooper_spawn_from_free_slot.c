@@ -13,12 +13,12 @@ extern int trooper_init_spawned_pal(void *, const void *, void *);
    sets it up at pos; returns it, or 0 if there is none or the setup fails. */
 Moby *trooper_spawn_from_free_slot_pal(void *parent, int group, const float *pos) {
     Moby *found = 0;
-    unsigned short *id_list = g_moby_group_lists_l20[group];
+    unsigned short *p = g_moby_group_lists_l20[group];
     Moby *obj;
 
-    if ((group & 0xFF) == 0xFF || g_moby_group_count_l20 < group || id_list == 0) goto end;
+    if ((group & 0xFF) == 0xFF || g_moby_group_count_l20 < group || p == 0) goto end;
     for (;;) {
-        obj = &g_moby_pool_start_l20[*id_list & 0x7FFF];
+        obj = &g_moby_pool_start_l20[*p & 0x7FFF];
 
         if (obj == 0) {
             goto end;
@@ -28,12 +28,12 @@ Moby *trooper_spawn_from_free_slot_pal(void *parent, int group, const float *pos
             found->parent = parent;
             goto end;
         }
-        id_list++;
-        if ((group & 0xFF) == 0xFF || g_moby_group_count_l20 < group || id_list == 0) goto end;
-        if ((short)id_list[-1] >= 0) {
+        p++;
+        if ((group & 0xFF) == 0xFF || g_moby_group_count_l20 < group || p == 0) goto end;
+        if ((short)p[-1] >= 0) {
             continue;
         }
-        if (id_list == g_moby_group_lists_l20[group]) {
+        if (p == g_moby_group_lists_l20[group]) {
             continue;
         }
         break;

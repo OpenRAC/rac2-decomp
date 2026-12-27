@@ -1,16 +1,19 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "enums/level.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/hero.h"
 #include "structs/pad.h"
+#include "game/camera.h"
+#include "game/system.h"
+#include "game/vehicles.h"
 
 /* The steering input reader. The controller block's analog stick and button words are read
    through the plain symbol (lui/addiu), its small tunables through $gp, so the unit is -G8.
    -frac2-zero-ti-por gives the quadword zero of the axis vector (por + sq) and
    -frac2-hazard-labels keeps the deadzone division's join label on its mtc1 hazard nop. */
-
 
 typedef struct {
     char pad0[0x108];
@@ -65,15 +68,12 @@ extern short g_ship_roll_duration __attribute__((sda));
 extern short g_ship_combo_delay __attribute__((sda));
 extern int g_ship_state __attribute__((sda));
 extern int g_ship_combo_enabled __attribute__((nosda));
-extern void cam_load_parameter_set(char *);
-extern int path_is_touching_linked_point(char *);
-extern int ship_update_turn_animation(char *);
 
 /* Reads the controller and turns the stick and buttons into ship turning, tilting and barrel rolls. */
-void UpdateSteeringInput(char *obj, float *yawRate, float *pitchRate)
+void UpdateSteeringInput(Camera *obj, float *yawRate, float *pitchRate)
 {
     float axis[4] __attribute__((aligned(16)));
-    InputMode *state = (InputMode *)(*(char **)(obj + 0x70) + 0x50);
+    InputMode *state = (InputMode *)((char *)obj->state_buf + 0x50);
     float vertical, horizontal;
     RollState *roll;
 
@@ -147,13 +147,13 @@ void UpdateSteeringInput(char *obj, float *yawRate, float *pitchRate)
     state->yaw = math_step_spring_damper_clamped(&state->yawVelocity, state->yaw, *yawRate,
                                state->yawParams[0], state->yawParams[1], state->yawParams[2]);
     {
-        SteeringRecord *record = *(SteeringRecord **)(obj + 0x70);
+        SteeringRecord *record = obj->state_buf;
         record->value = math_step_spring_damper_clamped(&record->velocity, record->value, vertical,
                                       g_ship_roll_vec_x, g_ship_roll_vec_y, g_ship_roll_vec_z);
     }
     *pitchRate = state->pitch;
     *yawRate = state->yaw;
-    roll = (RollState *)(*(char **)(obj + 0x70) + 0xD4);
+    roll = (RollState *)((char *)obj->state_buf + 0xD4);
     if (roll->rollTimer && FastDecTimer(&roll->rollTimer))
         roll->rollDirection = 0;
     if (roll->rollDelay == 0) {

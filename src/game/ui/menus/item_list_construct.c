@@ -6,7 +6,6 @@
 
 extern int item_list_get_selected(struct UiItemList *list);
 
-
 extern void item_list_reset(unsigned char *owner);
 
 /* Target: item_list_construct — identity function returning its first argument */
@@ -18,7 +17,6 @@ unsigned long item_list_construct(unsigned long value)
 {
   return value;
 }
-
 
 /* Sets up an empty menu list: allocates its position, and resets its counts, sizes and scroll state. */
 void item_list_init(UiItemList *object, UiPool *argument)
@@ -46,18 +44,14 @@ void item_list_init(UiItemList *object, UiPool *argument)
     object->backward = 0;
 }
 
-
 /* Returns the id of the entry the menu list has selected, or 0 when the list is empty. */
 s32 item_list_get_selected(UiItemList *list) {
  if(((UiItemList *)list)->count!=0) return ((UiItemList *)list)->ids[list->selected];
  return 0;
 }
 
-
 /* The table of ids the engine accepts, at the boot's resident data. */
 extern u8 g_item_owned_flags[] __attribute__((sda));
-
-extern int item_list_update(void *owner, int flags);
 
 /* Collects the ids of the list's entries the engine's table accepts into the
    owner's array at 0x28, then hands the owner to the walker with half the count. */
@@ -85,9 +79,7 @@ int item_list_fill(UiItemList *owner, char *list)
     return item_list_update(owner, 0);
 }
 
-
 /* lot11 -- measured bodies with sizes recorded in the catalogue. */
-
 
 /* Sets the two spacing values of a menu list, the second being the row height. */
 void item_list_set_spacing(UiItemList *list, f32 spacing, f32 rowHeight) { list->unk_08 = spacing; list->row_height = rowHeight; }

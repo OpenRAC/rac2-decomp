@@ -6,13 +6,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/vehicles.h"
 #define F(p,T,o) (((struct { char pad[o]; T v; } *)(p))->v)
 extern char *g_cuboids_l04[] __attribute__((sda)) NOT_SDA, *g_moby_list_head_l04[] __attribute__((sda)) NOT_SDA, *g_moby_pool_start_l04[] __attribute__((sda)) NOT_SDA;
 extern CameraSystem g_camera_l04 NOT_SDA;
 extern int g_current_lap, g_race_time_ticks;
 extern int g_race_progress_counter __attribute__((sda));
 extern Moby *g_race_bike_child_moby __attribute__((sda));
-extern void hoverbike_init_race_course(char *);
 extern void hero_reset_position_and_direction_pal(void *,void *,int,int);
 extern void part_refresh_active_records(char *),racer_activate_linked(char *),level_store_value_pair_pal(int,int);
 
@@ -38,8 +38,8 @@ void race_reset_controller_pal(Moby *controller,int hidden)
     obj=g_moby_list_head_l04[0];
     F(vars,int,0x31c)=0;
     for(;obj;obj=F(obj,char *,0x28)) {
-        unsigned short class_id=F(obj,unsigned short,0xaa);
-        if ((unsigned int)(class_id-0xabd)<2 || (short)class_id==0xb3d || (short)class_id==0xb3e || (short)class_id==0xb3f || (short)class_id==0xb40 || (short)class_id==0x27f || (short)class_id==0x70 || (short)class_id==0x7a) DeleteMoby(obj);
+        unsigned short type=F(obj,unsigned short,0xaa);
+        if ((unsigned int)(type-0xabd)<2 || (short)type==0xb3d || (short)type==0xb3e || (short)type==0xb3f || (short)type==0xb40 || (short)type==0x27f || (short)type==0x70 || (short)type==0x7a) DeleteMoby(obj);
     }
     part_refresh_active_records(controller);racer_activate_linked(controller);
     F(&g_hero,int,0x24a0)=26;
@@ -49,26 +49,26 @@ void race_reset_controller_pal(Moby *controller,int hidden)
     F(F(&g_hero,char *,0x2290),int,0x98)=0;
     F(&g_hero,unsigned char,0x22c2)=1;
     if (hidden) {
-        char *hidden_obj;
+        char *hiddenObj;
         controller->command=0;
         controller->flags|=0x41;
         level_store_value_pair_pal(0,0);
         if (F(vars,int,0x1dc)!=-1) {
             Moby *child;
-            hidden_obj=g_moby_pool_start_l04[0]+(F(vars,int,0x1dc)<<8);
+            hiddenObj=g_moby_pool_start_l04[0]+(F(vars,int,0x1dc)<<8);
             child=g_race_bike_child_moby;
-            F(hidden_obj,unsigned short,0x34)|=0x41;
+            F(hiddenObj,unsigned short,0x34)|=0x41;
             if(child) child->flags|=0x41;
         }
         { char *base=g_moby_pool_start_l04[0];
-        int no_child=-1;
+        int noChild=-1;
         int i, *slot;
         for(slot=(int *)(vars+0x1e4),i=20;i>=0;i--,slot++) {
-            if(*slot!=no_child) {
+            if(*slot!=noChild) {
                 char *child;
-                hidden_obj=base+(*slot<<8);
-                F(hidden_obj,unsigned short,0x34)|=0x41;
-                child=F(F(hidden_obj,char *,0x68),char *,0x8c);
+                hiddenObj=base+(*slot<<8);
+                F(hiddenObj,unsigned short,0x34)|=0x41;
+                child=F(F(hiddenObj,char *,0x68),char *,0x8c);
                 if(child) F(child,unsigned short,0x34)|=0x41;
             }
         }

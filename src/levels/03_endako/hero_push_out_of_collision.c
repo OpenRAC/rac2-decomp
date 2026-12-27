@@ -19,7 +19,7 @@ extern int coll_capsule(float, void *, int, void *, float);
 extern int coll_process_triangles(void *, float);
 
 /* Pushes the hero out of walls and objects it overlaps, and returns -1 if it was moved a long way. */
-int hero_l03_push_out_of_collision(int mode)
+int hero_push_out_of_collision_l03(int mode)
 {
     Vec4A previous;
     Vec4A offset, displacement;

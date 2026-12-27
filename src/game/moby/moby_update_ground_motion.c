@@ -9,13 +9,10 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "structs/collision.h"
+#include "game/collision.h"
 
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float coll_get_ground_height_under_object(void *);
-extern int CollLine(void *,void *,int,void *,int);
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
-extern int coll_test_point(void *, int, void *, float);
 extern CollisionHit g_collision_hit;
 /* Steps motion, animation speed and collision response; returns motion flags. */
 /* Moves an object with gravity, ground checks and bounces, and answers collisions; returns motion flags. */

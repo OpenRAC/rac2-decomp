@@ -14,7 +14,6 @@ typedef struct PartDrawRingEffectAndTrailVars {
     /* 0x78 */ s32 unk_78;
 } PartDrawRingEffectAndTrailVars;
 
-extern void gfx_draw_shockwave_ring(void *);
 extern void part_draw_spinning_billboard_pair(void *, void *, int, float);
 extern float g_ring_effect_draw_limit __attribute__((sda));
 

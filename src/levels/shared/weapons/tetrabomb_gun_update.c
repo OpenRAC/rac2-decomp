@@ -17,6 +17,7 @@
 #include "game/render.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "game/weapons.h"
 #define PAD ((PadState *)g_pad_state)
 
 extern u8 g_hoverbomb_weapon_index[];
@@ -27,13 +28,10 @@ extern u16 g_tetrabomb_gun_delay_first __attribute__((sda));
 extern u16 g_tetrabomb_gun_delay_next __attribute__((sda));
 extern u16 g_tetrabomb_gun_repeat __attribute__((sda));
 extern int g_spread_shot_count __attribute__((sda));
-extern void tetrabomb_gun_init(char *);
 /* The caller deliberately supplies a sixth GPR word (4) in the call slot;
  * retail overwrites it before consumption. Original return/unused-formal
  * intent remains unqualified, but the observed call prefix is preserved. */
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
-extern void weapon_compute_spread_shot_velocity(char *, void *, int, void *);
-extern void part_spawn_linked_effect_with_sparks(char *, void *, void *, int);
 struct RumbleWave;
 
 /* Coordinate the multi-object interaction and its repeat/cooldown timers. */
@@ -57,7 +55,7 @@ void tetrabomb_gun_update(Moby *object) {
     int phase;
 
     tetrabomb_gun_init(object);
-    if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK) hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.lock_target != 0) g_hero.aim_target = g_hero.lock_target;
     if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(object, 1, 0, 6, 0);

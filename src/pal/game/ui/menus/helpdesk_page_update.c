@@ -2,8 +2,7 @@
 #include "structs/pad.h"
 #include "structs/menu.h"
 #include "game/gameplay.h"
-
-extern int resident_helpdesk_screen_update(int);
+#include "game/ui.h"
 
 /* Handles input on the first menu page: closes or refuses on cancel, otherwise passes the buttons on. */
 int helpdesk_page_update_pal(void) {
@@ -15,7 +14,7 @@ int helpdesk_page_update_pal(void) {
     if (flags & 0x900)
         result = 1;
     else
-        resident_helpdesk_screen_update(flags);
+        ui_update_helpdesk_screen(flags);
     return result;
 }
 
@@ -23,19 +22,16 @@ extern void SetupGifPaging(long);
 void SetupGifPaging(long);
 void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
-extern void resident_helpdesk_screen_draw(void);
 extern void SetupGifPaging(long param_1);
 
 /* Draws the third menu page between the GIF paging calls. */
 unsigned long long helpdesk_page_draw_pal(void)
 {
     SetupGifPaging(0);
-    resident_helpdesk_screen_draw();
+    ui_draw_helpdesk_screen();
     DoGifPaging();
     return 0;
 }
-
-extern int resident_subtitles_screen_update(int);
 
 /* Handles input on the second menu page: closes or refuses on cancel, otherwise passes the buttons on. */
 int subtitles_page_update_pal(void) {
@@ -47,21 +43,17 @@ int subtitles_page_update_pal(void) {
     if (flags & 0x900)
         result = 1;
     else
-        resident_subtitles_screen_update(flags);
+        ui_update_subtitles_screen(flags);
     return result;
 }
-
-extern void resident_subtitles_screen_draw(void);
 
 /* Draws the fourth menu page between the GIF paging calls. */
 int subtitles_page_draw_pal(void) {
     SetupGifPaging(0);
-    resident_subtitles_screen_draw();
+    ui_draw_subtitles_screen();
     DoGifPaging();
     return 0;
 }
-
-extern int resident_vibration_screen_update(int);
 
 /* Handles input on the third menu page: closes or refuses on cancel, otherwise passes the buttons on. */
 int vibration_page_update_pal(void) {
@@ -73,21 +65,17 @@ int vibration_page_update_pal(void) {
     if (flags & 0x900)
         result = 1;
     else
-        resident_vibration_screen_update(flags);
+        ui_update_vibration_screen(flags);
     return result;
 }
-
-extern void resident_vibration_screen_draw(void);
 
 /* Draws the fifth menu page between the GIF paging calls. */
 int vibration_page_draw_pal(void) {
     SetupGifPaging(0);
-    resident_vibration_screen_draw();
+    ui_draw_vibration_screen();
     DoGifPaging();
     return 0;
 }
-
-extern int resident_sound_screen_update(int);
 
 /* Handles input on the fourth menu page: closes or refuses on cancel, otherwise passes the buttons on. */
 int sound_page_update_pal(void) {
@@ -99,16 +87,14 @@ int sound_page_update_pal(void) {
     if (flags & 0x900)
         result = 1;
     else
-        resident_sound_screen_update(flags);
+        ui_update_sound_screen(flags);
     return result;
 }
-
-extern void resident_sound_screen_draw(void);
 
 /* Draws the sixth menu page between the GIF paging calls. */
 int sound_page_draw_pal(void) {
     SetupGifPaging(0);
-    resident_sound_screen_draw();
+    ui_draw_sound_screen();
     DoGifPaging();
     return 0;
 }

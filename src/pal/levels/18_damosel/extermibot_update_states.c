@@ -38,7 +38,7 @@ extern void extermibot_clear_attack_counters(void *);
 /* Runs the Extermibot's main behaviour: it idles, picks a target, walks toward it, attacks and finally blows up. Each state starts an animation and moves on when the animation ends. (PAL: 50 Hz timings) */
 void extermibot_update_states_pal(Moby *self)
 {
-    float point[4] __attribute__((aligned(16)));
+    float vec[4] __attribute__((aligned(16)));
     ExtermibotVars *vars = self->pvars;
 
     switch (self->state) {
@@ -58,10 +58,10 @@ void extermibot_update_states_pal(Moby *self)
                 vars->move.ground_moby = 0;
                 extermibot_set_anim_on_parts(self, 2, 0, 2);
                 self->command = 1;
-                vec_scale_to_length(point, self->rot_rows, 2.0f);
-                FastVecAdd(point, point, self->position);
-                point[2] -= 6.0f;
-                moby_aim_move_record_at_target(self, point, PAL_SPEED(PER_SEC(2)), 0.008f);
+                vec_scale_to_length(vec, self->rot_rows, 2.0f);
+                FastVecAdd(vec, vec, self->position);
+                vec[2] -= 6.0f;
+                moby_aim_move_record_at_target(self, vec, PAL_SPEED(PER_SEC(2)), PAL_ACCEL(PER_SEC_SQ(20)));
             }
             if (self->command == 1) {
                 ApproachValue(self->rot, 0.0f, PAL_SPEED(PER_SEC(DEG(180))));
@@ -96,7 +96,7 @@ void extermibot_update_states_pal(Moby *self)
                 vars->timer_7AC = PAL_FRAMES(math_random_int_range(0, 30));
         } else if (self->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_state(self, 4, -1);
-        } else if (*(s16 *)&vars->has_fired == 0 && vars->patrol_kind == 1 && fast_dec_word_timer(&vars->timer_7AC) != 0) {
+        } else if ((s16)vars->has_fired == 0 && vars->patrol_kind == 1 && fast_dec_word_timer(&vars->timer_7AC) != 0) {
             moby_set_state(self, 6, -1);
             moby_set_state(self, 5, -1);
         }
@@ -112,7 +112,7 @@ void extermibot_update_states_pal(Moby *self)
             extermibot_set_anim_on_parts(self, math_random_int_below(2) + 6, 0, 8);
             vars->timer_7A8 = PAL_FRAMES(math_random_int_range(480, 600));
         } else if (vars->patrol_kind == 1) {
-            if (vars->burst_limit == -1 || *(s16 *)&vars->burst_count < vars->burst_limit)
+            if (vars->burst_limit == -1 || (s16)vars->burst_count < vars->burst_limit)
                 moby_set_state(self, 8, -1);
             else if (extermibot_find_nearest_protopet(self) != 0)
                 moby_set_state(self, 7, 1);
@@ -122,7 +122,7 @@ void extermibot_update_states_pal(Moby *self)
         fast_dec_word_timer(&vars->timer_7A8);
         break;
     case 9: {
-        float anim_frame;
+        float frame;
         if (flag_set_first_pending(self) != 0) {
             vars->move.arrive_distance = 2.0f;
             switch (self->seq) {
@@ -142,7 +142,7 @@ void extermibot_update_states_pal(Moby *self)
             }
         }
         if ((void *)vars->target_7BC != 0) {
-            Moby *target = (void *)vars->target_7BC;
+            Moby *target = vars->target_7BC;
             if (target->state != MOBY_FREE && (((u8 *)vars->target_7BC))[0x20] != 0xFD && ((target->flags ^ 1) & 1))
                 qcopy(vars->target_750, target->position);
             else
@@ -151,7 +151,7 @@ void extermibot_update_states_pal(Moby *self)
             qcopy(vars->target_750, vars->aim.position);
         }
         extermibot_set_aim_toward_point(self, vars->target_750, 0);
-        anim_frame = moby_get_anim_value(self);
+        frame = moby_get_anim_value(self);
         if (self->command == 2) {
             if (extermibot_get_position_length_offset(self, vars->target_750) < 4.0f && (self->anim_flags & MOBY_ANIM_ENDED)) {
                 extermibot_set_slow_limits_pal(self);
@@ -159,12 +159,12 @@ void extermibot_update_states_pal(Moby *self)
                 extermibot_set_anim_on_parts(self, 8, 0, 8);
             }
         } else if (self->command == 1) {
-            if (extermibot_get_position_length_offset(self, vars->target_750) > 7.0f && anim_frame > 4.0f && anim_frame < 9.0f) {
+            if (extermibot_get_position_length_offset(self, vars->target_750) > 7.0f && frame > 4.0f && frame < 9.0f) {
                 extermibot_set_fast_limits_pal(self);
                 self->command = 2;
                 extermibot_set_anim_on_parts(self, 9, 6, 8);
             }
-            if (((anim_frame > 4.0f && anim_frame < 9.0f) || (anim_frame > 21.0f && anim_frame < 26.0f))
+            if (((frame > 4.0f && frame < 9.0f) || (frame > 21.0f && frame < 26.0f))
                 && extermibot_get_position_length_offset(self, vars->target_750) < 0.0f && extermibot_get_turn_angle_to_point(self, vars->target_750) < 0.0f
                 && extermibot_is_path_to_point_clear(self, vars->target_750) != 0) {
                 extermibot_set_anim_on_parts(self, math_random_int_below(2) + 6, 0, 8);
@@ -189,7 +189,7 @@ void extermibot_update_states_pal(Moby *self)
             self->state_time = 0;
         }
         if (self->prev_state == 7 && vars->patrol_kind == 1
-            && (vars->burst_limit == -1 || *(s16 *)&vars->burst_count < vars->burst_limit)) {
+            && (vars->burst_limit == -1 || (s16)vars->burst_count < vars->burst_limit)) {
             vars->target_7BC = 0;
             moby_set_state(self, 8, -1);
         }
@@ -198,16 +198,16 @@ void extermibot_update_states_pal(Moby *self)
     case 7:
         if (flag_set_first_pending(self) != 0 && extermibot_find_nearest_protopet(self) == 0) {
             moby_set_state(self, 6, -1);
-        } else if (extermibot_get_position_length_offset(self, (vars->nearest) + 0x10) >= 0.0f
-                   || extermibot_get_turn_angle_to_point(self, (vars->nearest) + 0x10) >= 0.0f
-                   || extermibot_is_path_to_point_clear(self, (vars->nearest) + 0x10) == 0) {
+        } else if (extermibot_get_position_length_offset(self, vars->nearest->position) >= 0.0f
+                   || extermibot_get_turn_angle_to_point(self, vars->nearest->position) >= 0.0f
+                   || extermibot_is_path_to_point_clear(self, vars->nearest->position) == 0) {
             vars->target_7BC = vars->nearest;
             moby_set_state(self, 9, -1);
         } else if (vars->patrol_kind == 1
-                   && (vars->burst_limit == -1 || *(s16 *)&vars->burst_count < vars->burst_limit)) {
+                   && (vars->burst_limit == -1 || (s16)vars->burst_count < vars->burst_limit)) {
             vars->target_7BC = 0;
             moby_set_state(self, 6, -1);
-        } else if (extermibot_is_position_short(self, (vars->nearest) + 0x10) != 0) {
+        } else if (extermibot_is_position_short(self, vars->nearest->position) != 0) {
             vars->target_7BC = vars->nearest;
             moby_set_state(self, 0xB, -1);
         } else if (extermibot_is_cooldown_finished_pal(self) != 0) {
@@ -216,19 +216,19 @@ void extermibot_update_states_pal(Moby *self)
         }
         break;
     case 8: {
-        u8 *p;
+        u8 *home_point;
         if (flag_set_first_pending(self) != 0)
             extermibot_set_anim_on_parts(self, math_random_int_below(2) + 6, 0, 8);
         if (vars->patrol_kind != 1) {
             moby_set_state(self, 6, -1);
             break;
         }
-        p = vars->aim.position;
-        if (extermibot_is_position_short(self, p) != 0) {
+        home_point = vars->aim.position;
+        if (extermibot_is_position_short(self, home_point) != 0) {
             vars->target_7BC = 0;
             moby_set_state(self, 0xB, -1);
-        } else if (extermibot_get_position_length_offset(self, p) >= 0.0f || extermibot_get_turn_angle_to_point(self, p) >= 0.0f
-                   || extermibot_is_path_to_point_clear(self, p) == 0) {
+        } else if (extermibot_get_position_length_offset(self, home_point) >= 0.0f || extermibot_get_turn_angle_to_point(self, home_point) >= 0.0f
+                   || extermibot_is_path_to_point_clear(self, home_point) == 0) {
             vars->target_7BC = 0;
             moby_set_state(self, 9, -1);
         } else if (extermibot_is_cooldown_finished_pal(self) != 0) {
@@ -247,19 +247,19 @@ void extermibot_update_states_pal(Moby *self)
             break;
         }
         if ((void *)vars->target_7BC != 0)
-            qcopy(point, vars->target_7BC->position);
+            qcopy(vec, vars->target_7BC->position);
         else
-            qcopy(point, vars->aim.position);
-        extermibot_set_aim_toward_point(self, point, 0);
+            qcopy(vec, vars->aim.position);
+        extermibot_set_aim_toward_point(self, vec, 0);
         if (self->command == 0) {
-            if (extermibot_is_position_short(self, point) != 0) {
-                u8 s = self->prev_state;
+            if (extermibot_is_position_short(self, vec) != 0) {
+                u8 saved_anim = self->prev_state;
                 moby_set_state(self, 0xB, -1);
-                self->prev_state = s;
+                self->prev_state = saved_anim;
                 break;
             }
             if (self->anim_flags & MOBY_ANIM_ENDED) {
-                if (extermibot_is_facing_point(self, point) != 0) {
+                if (extermibot_is_facing_point(self, vec) != 0) {
                     self->command = 2;
                     if (vars->cable_state != 0) {
                         extermibot_set_anim_on_parts(self, 0xC, 0, 8);
@@ -276,13 +276,13 @@ void extermibot_update_states_pal(Moby *self)
             }
         }
         if (self->command == 1) {
-            if (extermibot_is_position_short(self, point) != 0) {
-                u8 s = self->prev_state;
+            if (extermibot_is_position_short(self, vec) != 0) {
+                u8 saved_anim = self->prev_state;
                 moby_set_state(self, 0xB, -1);
-                self->prev_state = s;
+                self->prev_state = saved_anim;
                 break;
             }
-            if (extermibot_is_facing_point(self, point) != 0) {
+            if (extermibot_is_facing_point(self, vec) != 0) {
                 self->command = 2;
                 if (vars->cable_state != 0)
                     extermibot_set_anim_on_parts(self, 0xC, 0, 8);
@@ -291,26 +291,26 @@ void extermibot_update_states_pal(Moby *self)
                 self->anim_speed = 1.0f;
             }
         } else if (self->command == 2) {
-            float anim_frame = moby_get_anim_value(self);
+            float frame = moby_get_anim_value(self);
             if (vars->cable_state != 0) {
-                if (anim_frame < 2.0f && vars->cable_phase == 0) {
-                    qcopy(vars->cable_goal, point);
+                if (frame < 2.0f && vars->cable_phase == 0) {
+                    qcopy(vars->cable_goal, vec);
                     extermibot_fire_shot_at_target_pal(self);
                     vars->cable_phase = 1;
                 }
-            } else if (anim_frame < 5.0f && vars->cable_phase == 0) {
+            } else if (frame < 5.0f && vars->cable_phase == 0) {
                 extermibot_start_attack_timer(self);
             }
             if (self->anim_flags & MOBY_ANIM_ENDED) {
                 if ((void *)vars->target_7BC == 0) {
-                    if (extermibot_is_position_short(self, point) != 0) {
-                        u8 s = self->prev_state;
+                    if (extermibot_is_position_short(self, vec) != 0) {
+                        u8 saved_anim = self->prev_state;
                         moby_set_state(self, 0xB, -1);
-                        self->prev_state = s;
+                        self->prev_state = saved_anim;
                         break;
                     }
-                    if (extermibot_is_cooldown_finished_pal(self) != 0 && extermibot_get_position_length_offset(self, point) < 0.0f
-                        && extermibot_is_facing_point(self, point) != 0) {
+                    if (extermibot_is_cooldown_finished_pal(self) != 0 && extermibot_get_position_length_offset(self, vec) < 0.0f
+                        && extermibot_is_facing_point(self, vec) != 0) {
                         self->command = 2;
                         if (vars->cable_state != 0) {
                             extermibot_set_anim_on_parts(self, 0xC, 0, 8);
@@ -334,7 +334,7 @@ void extermibot_update_states_pal(Moby *self)
         }
         break;
     case 11: {
-        float anim_frame;
+        float frame;
         if (flag_set_first_pending(self) != 0) {
             extermibot_set_anim_on_parts(self, 0xF, 0, 8);
             break;
@@ -343,15 +343,15 @@ void extermibot_update_states_pal(Moby *self)
             extermibot_set_aim_toward_point(self, vars->target_7BC->position, 1);
         else
             extermibot_set_aim_toward_point(self, vars->aim.position, 1);
-        anim_frame = moby_get_anim_value(self);
-        if (anim_frame > 11.0f && anim_frame < 17.0f)
+        frame = moby_get_anim_value(self);
+        if (frame > 11.0f && frame < 17.0f)
             coll_test_hit_at_bone(self, 0.8f, (float)vars->info.attack_damage[1], 2, 0x10001, 4.0f, 0, 1, 0);
         if (self->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(self, self->prev_state, -1);
         break;
     }
     case 12: {
-        float anim_frame;
+        float frame;
         if (flag_set_first_pending(self) != 0) {
             extermibot_set_anim_on_parts(self, 0xF, 2, 8);
             break;
@@ -360,8 +360,8 @@ void extermibot_update_states_pal(Moby *self)
             extermibot_set_aim_toward_point(self, vars->target_7BC->position, 1);
         else
             extermibot_set_aim_toward_point(self, vars->aim.position, 1);
-        anim_frame = moby_get_anim_value(self);
-        if (anim_frame > 11.0f && anim_frame < 17.0f)
+        frame = moby_get_anim_value(self);
+        if (frame > 11.0f && frame < 17.0f)
             coll_test_hit_at_bone(self, 0.8f, (float)vars->info.attack_damage[1], 2, 0x10001, 4.0f, 0, 1, 0);
         if (self->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(self, self->prev_state, -1);
@@ -369,18 +369,18 @@ void extermibot_update_states_pal(Moby *self)
     }
     case 13: {
         int flags;
-        float anim_frame;
+        float frame;
         if (flag_set_first_pending(self) != 0) {
             extermibot_clear_attack_counters(self);
             vars->cable_frames = 0;
             vars->was_attacked = 1;
         }
         flags = moby_dispatch_action_by_kind(self, &vars->reaction.fade.timer);
-        anim_frame = moby_get_anim_value(self);
+        frame = moby_get_anim_value(self);
         if (self->state_time >= 151 || (flags & 1)) {
             SetDeathBits_pal(self, 0, 3);
             extermibot_destroy_piece_and_parts_pal(self);
-        } else if ((self->seq == 0x10 && anim_frame > 27.0f) || (self->seq == 0x11 && anim_frame > 47.0f) || (flags & 2)) {
+        } else if ((self->seq == 0x10 && frame > 27.0f) || (self->seq == 0x11 && frame > 47.0f) || (flags & 2)) {
             if ((void *)vars->target_7C0 != 0) {
                 if (extermibot_is_position_short(self, vars->aim.position) != 0) {
                     self->anim_speed = 0.0f;
@@ -397,7 +397,7 @@ void extermibot_update_states_pal(Moby *self)
         }
         if (vars->was_attacked != 0 && (void *)vars->info.attacker != 0
             && vars->info.attacker->oclass == MOBY_CLASS_WRENCH && (void *)vars->target_7C0 != 0
-            && self->seq == 0x10 && anim_frame > 13.0f) {
+            && self->seq == 0x10 && frame > 13.0f) {
             self->anim_speed = 0.0f;
             vars->target_7BC = 0;
             moby_set_state(self, 8, 1);
@@ -408,10 +408,10 @@ void extermibot_update_states_pal(Moby *self)
     case 14:
         if (flag_set_first_pending(self) != 0) {
             if (vars->timer_80A == 0)
-                vars->timer_80A = 500;
+                vars->timer_80A = PAL_FRAMES(600);
             if ((void *)vars->target_7C0 != 0) {
-                moby_transform_joint_to_world(self, 0, point);
-                SpawnExplosion_pal(point, 1, 10, 30, 0, 10, 45, 1, 0.5f, 20.0f, 0, 0, 0, 0);
+                moby_transform_joint_to_world(self, 0, vec);
+                SpawnExplosion_pal(vec, 1, 10, 30, 0, 10, 45, 1, 0.5f, 20.0f, 0, 0, 0, 0);
                 DeleteMoby(vars->target_7C0);
                 vars->target_7C0 = 0;
             }

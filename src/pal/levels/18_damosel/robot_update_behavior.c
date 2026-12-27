@@ -17,9 +17,7 @@
 
 extern void anim_start_blended_pal(u8 *, int, int, int);
 /* Defined in path_advance_waypoint_index.c; the float takes its place among the integers here. */
-extern int path_advance_waypoint_index(u8 *, u8 *, int, float, s16 *, int);
 extern int protopet_try_use_counter(int);
-extern void protopet_increment_counter(int);
 extern s32 moby_enter_hit_state_pal(u8 *, int);
 extern void SetDeathBits_pal(u8 *, int, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
@@ -39,7 +37,7 @@ void robot_update_behavior_pal(Moby *object)
     u8 position[16] __attribute__((aligned(16)));
     DamoselRobotVars *state = object->pvars;
     Moby *entity;
-    u16 *entry;
+    u16 *target_id;
     float best, distance;
     int hit;
     switch (object->state) {
@@ -146,10 +144,10 @@ enter_pause:
             if (object->next_seq != math_random_int_below(2)+6)
                 anim_start_blended_pal(object, math_random_int_below(2)+6, 0, 8);
             best = 1000.0f;
-            for (entry=g_moby_group_lists_l18[state->prey_group];
-                 (state->prey_group&255)!=255 && state->prey_group<=g_moby_group_count_l18 && entry &&
-                 ((entry != 0 && (s16)entry[-1]>=0) || entry==g_moby_group_lists_l18[state->prey_group]); entry++) {
-                entity=&g_moby_pool_start_l18[0][*entry&0x7FFF];
+            for (target_id=g_moby_group_lists_l18[state->prey_group];
+                 (state->prey_group&255)!=255 && state->prey_group<=g_moby_group_count_l18 && target_id &&
+                 ((target_id != 0 && (s16)target_id[-1]>=0) || target_id==g_moby_group_lists_l18[state->prey_group]); target_id++) {
+                entity=&g_moby_pool_start_l18[0][*target_id&0x7FFF];
                 if (!entity) break;
                 distance=vec_distance_squared_xy(object->position, entity->position);
                 if (distance<best) { state->prey=entity; best=distance; }

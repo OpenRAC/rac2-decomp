@@ -5,30 +5,31 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/camera.h"
 #include "globals/camera_def_entry.h"
 
-extern void ref_L00_00428560_00(char *);
+extern void moby_clear_visible_flags_any(char *);
 
-extern void ref_L00_0042ABF8_00(char *);
+extern void object_reset_type_and_free_any(char *);
 
-extern void ref_L00_0042B688_00(char *);
+extern void object_reset_type_and_free_any_2(char *);
 
 /* Calls this level's own setup routine for the object. */
 void lancer_call_setup(char *object)
 {
-    ref_L00_00428560_00(object);
+    moby_clear_visible_flags_any(object);
 }
 
 /* Calls this level's own setup routine for the object. */
 void moby_call_setup_b(char *object)
 {
-    ref_L00_0042ABF8_00(object);
+    object_reset_type_and_free_any(object);
 }
 
 /* Calls this level's own setup routine for the object. */
 void moby_call_setup_c(char *object)
 {
-    ref_L00_0042B688_00(object);
+    object_reset_type_and_free_any_2(object);
 }
 extern char g_meter_vtable_a_l00[4] __attribute__((sda));
 
@@ -52,22 +53,22 @@ void moby_init_with_table_b(char *object)
 
 /* The global this one writes sits at a different address from level to level, and it is
  * not the one level_get_saved_value reads in every level, so it takes a name of its own. */
-extern int ref_L00_00427290_00 __attribute__((sda));
+extern int g_level_saved_value_any __attribute__((sda));
 
 /* Turns on a flag that other code checks later. */
 void level_set_flag(void)
 {
-    ref_L00_00427290_00 = 1;
+    g_level_saved_value_any = 1;
 }
 
 extern int g_hud_mode_l00 __attribute__((sda));
 
-extern int g_level_l00_saved_value __attribute__((sda));
+extern int g_level_saved_value_l00 __attribute__((sda));
 
 /* Returns a saved value from this level. */
 int level_get_saved_value(void)
 {
-    return g_level_l00_saved_value;
+    return g_level_saved_value_l00;
 }
 
 /* Returns another saved value from this level. */
@@ -90,10 +91,6 @@ extern void TranslateObjectAndView(char *, float *);
 
 extern void cam_follow_update(char *);
 
-extern void cam_follow_update_collision(char *);
-
-extern void cam_follow_run_frame(int);
-
 extern void weapon_reset_view_state(char *);
 
 /* Builds the hero's 16-byte block from the hero record and the parameter block, stores the
@@ -107,7 +104,7 @@ void hero_refresh_linked_object(char *camera)
     char movement[16];
     char *velocity = g_hero.motion.platform_carry;
     char *self = camera;
-    char *extra_movement = (char *)((u8 *)&g_camera_l00 + 0x3C0);
+    char *extra_movement = (char *)((&g_camera_l00)->unk_3C0);
     float rotation_param = (&g_hero_linked_object_values)[g_control_mode_option];
     float yaw_step;
 
@@ -140,7 +137,7 @@ typedef struct {
     float height;
     char pad38[0x60 - 0x38];
     float smoothed_up[4];
-} Ent;
+} MobyFollowPositionEntry;
 
 typedef struct {
     float m0[4];
@@ -149,22 +146,20 @@ typedef struct {
     float m30[4];
     char pad40[0x84 - 0x40];
     short idx;
-} Self;
+} MobyFollowPositionVars;
 
 extern int tracked_moby_get_flag(void *);
 extern int global_object_is_busy(void);
-extern int global_object_get_flag(void);
 extern void vec_clear_or_compute(void *, void *);
-extern void cam_clamp_segment_by_collision(void *, void *, void *, void *);
 
-extern CameraDefEntry *g_camera_defs_l00;
+extern CameraDef *g_camera_defs_l00;
 extern float g_follow_position_param_a __attribute__((sda));
 extern float g_follow_position_param_b __attribute__((sda));
 
 /* Keeps a camera looking at a moby: aims it at a point just above the moby, holds it at a set
    height and distance from that point, shortens that line where collision is in the way and
    eases the camera toward the result. */
-void moby_update_follow_position(Self *camera)
+void moby_update_follow_position(MobyFollowPositionVars *camera)
 {
     float up[4];
     float look_target[4];
@@ -175,11 +170,11 @@ void moby_update_follow_position(Self *camera)
     float offset[4];
     float wanted_position[4];
     float clamped_position[4];
-    Ent *follow;
+    MobyFollowPositionEntry *follow;
     float *camera_position;
     float height;
 
-    follow = g_camera_defs_l00[camera->idx].ent;
+    follow = g_camera_defs_l00[camera->idx].info;
     if (tracked_moby_get_flag(camera) != 0 || global_object_get_flag() != 0) {
         qcopy(up, follow->moby->mE0);
     } else {

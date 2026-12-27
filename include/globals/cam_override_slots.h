@@ -2,7 +2,7 @@
 #define GLOBALS_CAM_OVERRIDE_SLOTS_H
 #include "common.h"
 
-/* One entry of g_cam_l16_override_slots: slot pool records. */
+/* One entry of g_cam_override_slots_l16: slot pool records. */
 typedef struct CamOverrideSlots {
     /* 0x000 */ f32 unk_000;
     /* 0x004 */ f32 unk_004;

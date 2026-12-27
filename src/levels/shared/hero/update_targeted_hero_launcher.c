@@ -15,6 +15,7 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/text.h"
+#include "game/particles.h"
 typedef struct { float f0,f4,f8,f12,f16,f20; u8 f24,f25; s16 f26; u8 f28,f29,f30,f31,pad32[16]; s16 f48,f50; int f52,f56,f60; } PoolRecord64;
 extern UsageStat g_subtitle_history[];
 extern u32 g_current_map_index[] __attribute__((sda));
@@ -34,7 +35,6 @@ extern float g_effect_angle_degrees __attribute__((sda));
 extern VecQuad g_effect_quad_pad __attribute__((sda));
 typedef struct { s32 targetIndex, objectIndex, pad8; float rate; float velocity[4], position[4]; s32 sound, pad34, active, pad3C; PoolRecord64 *effect; } LaunchState;
 extern void moby_get_launch_target_pos(u8 *,void *);
-extern void part_spawn_sparkle_in_triangle(u8 *);
 /* Updates a launch pad (moby class 3845): it picks up the player, flings them toward a target, fades, and plays its looping sound. */
 void UpdateTargetedHeroLauncher(Moby *object)
 {

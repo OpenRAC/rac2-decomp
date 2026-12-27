@@ -24,7 +24,7 @@ extern void level_append_object(char *, void *, int, int);
 extern void blast_hook_empty(void);
 extern void moby_spawn_effect_after_guards(char *);
 extern int list_count_objects_matching_value(char *, int);
-extern void moby_l05_set_state_value(char *, int);
+extern void moby_set_state_value_l05(char *, int);
 extern void space_draw_exhaust_trails(char *);
 
 /* The object's update: on its first frame it sets itself up; afterwards, while its record is
@@ -62,7 +62,7 @@ void space_enemy_aim_and_fire(Moby *obj)
         if (state->target_index != -1) {
             sub->wants_side_offset = mode;
             sub->target = &g_moby_pool_start_l05[state->target_index];
-            if (fast_vec_dist((char *)sub->target + 0x10, obj->position) < 10.0f) {
+            if (fast_vec_dist(sub->target->position, obj->position) < 10.0f) {
                 VoicePoolRow *sound1 = VOICE_ROW(state->sound_2F4);
 
                 if (((char *)sound1->voice.moby != obj || !sound1->voice.state)
@@ -86,9 +86,9 @@ void space_enemy_aim_and_fire(Moby *obj)
         }
         if (moby_can_take_next_step(obj)) {
             if (list_count_objects_matching_value(obj, 5) <= 0)
-                moby_l05_set_state_value(obj, 5);
+                moby_set_state_value_l05(obj, 5);
             else
-                moby_l05_set_state_value(obj, 1);
+                moby_set_state_value_l05(obj, 1);
             moby_start_movement_state(obj);
         }
         fast_dec_word_timer(&state->timer);

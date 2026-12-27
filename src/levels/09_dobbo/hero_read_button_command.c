@@ -10,7 +10,7 @@
 extern int g_current_map_index __attribute__((sda));
 extern int g_arena_active_l09 __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
-extern int hero_l09_set_move_state(int, int);
+extern int hero_set_move_state_l09(int, int);
 
 /* Hand-adapted from hero_process_input_command. */
 /* Reads the latest button command and starts the matching player action (attack, jump or glide). */
@@ -54,10 +54,10 @@ void hero_read_button_command(void)
     if (g_hero.on_burning_ground) {
         if (g_hero.on_burning_ground && active &&
             (g_hero.state.current != HERO_STATE_BURN_JUMP || g_hero.past_jump_apex)) {
-            if (g_hero.health.hp) { hero_l09_set_move_state(HERO_STATE_BURN_JUMP,1); return; }
-            if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l09) { hero_l09_set_move_state(HERO_STATE_ELECTRIC_DEATH,1); return; }
-            if (*(int *)(((u8 *)g_hero.moby->pclass) + 0x1f0)) { hero_l09_set_move_state(HERO_STATE_BURN_DEATH,1); return; }
-            hero_l09_set_move_state(HERO_STATE_DYING,1); return;
+            if (g_hero.health.hp) { hero_set_move_state_l09(HERO_STATE_BURN_JUMP,1); return; }
+            if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l09) { hero_set_move_state_l09(HERO_STATE_ELECTRIC_DEATH,1); return; }
+            if (*(int *)(((u8 *)g_hero.moby->pclass) + 0x1f0)) { hero_set_move_state_l09(HERO_STATE_BURN_DEATH,1); return; }
+            hero_set_move_state_l09(HERO_STATE_DYING,1); return;
         }
     }
     if (g_hero.on_quicksand && g_hero.state.current != HERO_STATE_QUICKSAND_STUCK && g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&
@@ -65,16 +65,16 @@ void hero_read_button_command(void)
         g_hero.sink_surface_z-g_hero.motion.pos[2] > 0.0f &&
         (g_hero.state.current != HERO_STATE_QUICKSAND_JUMP || g_hero.past_jump_apex) &&
         (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
-        if (!g_hero.health.hp) { hero_l09_set_move_state(HERO_STATE_DEADLY_GROUND_SINK,1); return; }
-        hero_l09_set_move_state(HERO_STATE_QUICKSAND_STUCK,1); return;
+        if (!g_hero.health.hp) { hero_set_move_state_l09(HERO_STATE_DEADLY_GROUND_SINK,1); return; }
+        hero_set_move_state_l09(HERO_STATE_QUICKSAND_STUCK,1); return;
     }
     if (!g_hero.on_deadly_ground || g_hero.state.current == HERO_STATE_DEADLY_GROUND_SINK || g_hero.state.current == HERO_STATE_FATAL_FALL) return;
     if (!(math_fabs(g_hero.sink_surface_z-(g_hero.motion.pos[2]+0.25f)) < 1.0f)) return;
     if (!(g_hero.sink_surface_z-g_hero.motion.pos[2] > 0.0f)) return;
     if (!(g_hero.motion.displacement[2] < 0.0f) && g_hero.state.current != HERO_STATE_CHARGE_BOOTS) return;
     if (g_current_map_index == LEVEL_BOLDAN) {
-        hero_l09_set_move_state(HERO_STATE_FATAL_FALL, 1);
+        hero_set_move_state_l09(HERO_STATE_FATAL_FALL, 1);
         return;
     }
-    hero_l09_set_move_state(HERO_STATE_DEADLY_GROUND_SINK, 1);
+    hero_set_move_state_l09(HERO_STATE_DEADLY_GROUND_SINK, 1);
 }

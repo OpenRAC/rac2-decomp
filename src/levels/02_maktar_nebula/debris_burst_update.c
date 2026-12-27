@@ -8,24 +8,24 @@
 #include "pvars/debris_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/render.h"
 
 extern u8 *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 
-typedef struct Pair {
+typedef struct DebrisBurstPair {
     float a;
     float b;
-} Pair;
+} DebrisBurstPair;
 
-extern const Pair g_debris_burst_params_a;
-extern const Pair g_debris_burst_params_b;
+extern const DebrisBurstPair g_debris_burst_params_a;
+extern const DebrisBurstPair g_debris_burst_params_b;
 extern const VecQuad g_debris_burst_colors[2];
-extern void part_l00_spawn_spark_burst(void *,void *,float,void *,float,int,unsigned char,float,float,float);
 /* Runs a short timed effect: it starts with a big burst, then a smaller one, then keeps throwing out debris at random times. */
 void debris_burst_update(Moby *moby) {
     DebrisBurstVars *state = moby->pvars;
     int state_id = moby->state;
-    Pair params_a = g_debris_burst_params_a;
-    Pair params_b = g_debris_burst_params_b;
+    DebrisBurstPair params_a = g_debris_burst_params_a;
+    DebrisBurstPair params_b = g_debris_burst_params_b;
     VecQuad table_copy[2];
     float zero_vec[4] __attribute__((aligned(16)));
     float effect_pos[4] __attribute__((aligned(16)));
@@ -57,8 +57,8 @@ void debris_burst_update(Moby *moby) {
             effect_pos[1] = -PER_SEC(1);
             effect_pos[2] = PER_SEC(3);
             matrix_mul_vec3(effect_pos, effect_pos, moby->rot_rows);
-            part_l00_spawn_spark_burst(moby,zero_vec,0.0f,effect_pos,PER_SEC(2),math_random_int_range(3,6),0,0.5f,15.0f,2.0f);
-            part_l00_spawn_spark_burst(moby,zero_vec,0.0f,effect_pos,PER_SEC(2),math_random_int_range(3,6),1,0.5f,15.0f,2.0f);
+            part_spawn_spark_burst_l00(moby,zero_vec,0.0f,effect_pos,PER_SEC(2),math_random_int_range(3,6),0,0.5f,15.0f,2.0f);
+            part_spawn_spark_burst_l00(moby,zero_vec,0.0f,effect_pos,PER_SEC(2),math_random_int_range(3,6),1,0.5f,15.0f,2.0f);
             state->burst_delay = math_random_int_range(0x2D, 0x5A);
         }
         break;

@@ -5,14 +5,11 @@
 #include "structs/vector.h"
 #include "structs/world_quad.h"
 #include "game/render.h"
+#include "vector_math.h"
 
 extern Moby *g_moby_pool_start_l15;
 extern CameraSystem g_camera_l15;
 extern int g_backdrop_fade_layers_enabled;
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern int FloatToInt(float);
 /* Draws the backdrop's scrolling translucent layers on one quad, with alpha set by the tracked
    moby's height. Two layers are always drawn; two more only while that moby is below height 465
    and the fade layers are enabled. */

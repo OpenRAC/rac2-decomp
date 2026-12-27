@@ -10,8 +10,7 @@
 #include "game/render.h"
 #include "globals/spark_bank.h"
 #include "structs/world_quad.h"
-
-extern struct Particle *part_spawn_short_lived(void *position, void *velocity, int max_alpha, struct Moby *owner);
+#include "game/particles.h"
 
 /* Draws one beam link: two textured strips (core and glow) along the six path points, and on
  * segment `spark` possibly a pair of spark particles. The width vectors are transformed into a

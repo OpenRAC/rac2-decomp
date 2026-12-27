@@ -2,34 +2,46 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "game/moby.h"
+#include "pal_units.h"
+#include "structs/particles/burst_ember.h"
 
-extern int color_decrease_alpha(void *, int);
+typedef struct {
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ u8 unk_10[2];
+    /* 0x12 */ u8 spin_speed;
+    /* 0x13 */ u8 unk_13;
+    /* 0x14 */ f32 size_step; /* used twice each frame */
+    /* 0x18 */ u8 unk_18[4];
+    /* 0x1C */ s32 alpha_step; /* each frame, after its timer */
+} DraggedFalling;
 
 /* part_update_dragged_falling_pal, the PAL copy of part_update_dragged_falling: the same C, where the 0.003f
    fall becomes 0.0043200003f (scaled by 36/25) and the decay above 1.0f is scaled by 1.2f. */
-void part_update_dragged_falling_pal(char *self)
+void part_update_dragged_falling_pal(Particle *particle)
 {
-    char *motion = self + 0x20;
-    float len;
-    float f;
+    DraggedFalling *motion = (DraggedFalling *)particle->data;
+    float speed;
+    float value;
 
-    *(unsigned char *)(self + 8) = *(unsigned char *)(self + 8) + *(unsigned char *)(motion + 0x12);
-    FastVecAdd(self + 0x10, self + 0x10, motion);
-    *(float *)(motion + 8) = *(float *)(motion + 8) - 0.0043200003f;
-    len = vec_length_xy(motion);
-    f = (len * 0.97f - 1.0f) * 1.2f + 1.0f;
-    f = f / len;
-    *(float *)(self + 0x20) = *(float *)(self + 0x20) * f;
-    *(float *)(motion + 4) = *(float *)(motion + 4) * f;
-    if (FastDecTimer((short *)(self + 0xA)) == 0) {
-        f = *(float *)(self + 0xC) + *(float *)(motion + 0x14) * 2.0f;
-        *(float *)(self + 0xC) = f;
-        if (f < 15000.0f)
-            *(float *)(self + 0xC) = 15000.0f;
+    particle->spin += motion->spin_speed;
+    FastVecAdd(particle->position, particle->position, motion);
+    motion->velocity[2] -= PAL_ACCEL(0.003f);
+    speed = vec_length_xy(motion);
+    value = (speed * 0.97f - 1.0f) * 1.2f + 1.0f;
+    value = value / speed;
+    motion->velocity[0] *= value;
+    motion->velocity[1] *= value;
+    if (!FastDecTimer(&particle->timer)) {
+        value = particle->size + motion->size_step * 2.0f;
+        particle->size = value;
+        if (value < 15000.0f) {
+            particle->size = 15000.0f;
+        }
     } else {
-        if (color_decrease_alpha(self + 4, *(int *)(motion + 0x1C)) != 0) {
-            *(int *)(self + 0xC) = 0;
-            part_kill(self);
+        if (color_decrease_alpha(&particle->color, motion->alpha_step)) {
+            particle->size = 0;
+            part_kill(particle);
         }
     }
 }

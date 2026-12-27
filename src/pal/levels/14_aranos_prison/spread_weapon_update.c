@@ -54,7 +54,7 @@ typedef struct {
     float damage;         /* 0x1C */
     int count;            /* 0x20 */
     float extra;          /* 0x24: consumed by QueueMobyImpact */
-} Hit;
+} SpreadWeaponHit;
 
 extern u8 g_hero_weapon_id_index NOT_SDA;
 extern u8 g_spread_weapon_rumble_waves[];
@@ -72,7 +72,7 @@ extern float g_local_pos_y_offset __attribute__((sda));
 extern float g_local_pos_z_offset __attribute__((sda));
 extern int g_effect_state_param __attribute__((sda));
 
-extern s32 hero_l00_set_move_state_pal(int, int);
+extern s32 hero_set_move_state_l00_pal(int, int);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern void cancel_hero_item_animation_pal(void);
 extern void start_equipped_item_animation_pal(void);
@@ -82,7 +82,7 @@ extern u8 *part_spawn_pulled_particle(void *, int, float, float, u32, int, int, 
 extern void InitEffectStrips_pal(u8 *, void *, int);
 extern s32 coll_process_hit(f32, void *, s32, void *, s32);
 extern int StartAttachedEffect_pal(u8 *, int, u8 *);
-extern int weapon_fire_damage_ray_pal(u8 *, void *, void *, Hit *);
+extern int weapon_fire_damage_ray_pal(u8 *, void *, void *, SpreadWeaponHit *);
 
 static inline void SetShake(float amount)
 {
@@ -116,7 +116,7 @@ void spread_weapon_update_pal(Moby *self)
             self->state = 1;
     }
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     fast_dec_float_timer(st);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         u32 color;
@@ -248,7 +248,7 @@ void spread_weapon_update_pal(Moby *self)
                     else
                         SetShake(0.06f);
                 } else {
-                    Hit hit;
+                    SpreadWeaponHit hit;
                     AlignedFloat4 up;
                     AlignedFloat4 side;
                     AlignedFloat4 fwd;

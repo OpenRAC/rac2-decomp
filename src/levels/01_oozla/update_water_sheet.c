@@ -21,8 +21,8 @@ extern LayerSpeedPrefix g_wave_layer_uv_scales SDATA(D_L01_001AFDF0);
 /* Retail reads the scroll speeds' u through GP and v through an absolute address. */
 extern TexCoord g_wave_layer_uv_speeds[] MACRO_ADDR;
 extern TexCoord g_wave_layer_uv_speeds_gp[] SDATA(D_L01_001AFE00);
-extern float g_water_l01_height __attribute__((sda));
-extern float g_water_l01_base_height __attribute__((sda));
+extern float g_water_height_l01 __attribute__((sda));
+extern float g_water_base_height_l01 __attribute__((sda));
 
 /* Leading part of the ocean state: two contact moby ids at 0x30. */
 typedef struct { char pad0[0x30]; int contacts[2]; } OceanContacts;
@@ -51,7 +51,7 @@ void UpdateWaterSheet(Moby *moby)
         state->unk_28=224.0f;
         for(i=0;i<2;i++) { g_water_uv_offsets[i].u=0.0f; g_water_uv_offsets[i].v=0.0f; }
         qcopy(&g_ocean_origin_quad, g_camera_l01.pos);
-        g_water_l01_base_height=state->base_height;
+        g_water_base_height_l01=state->base_height;
         return;
     }
     blocked=0;
@@ -69,16 +69,16 @@ void UpdateWaterSheet(Moby *moby)
         }
     }
     if(blocked) return;
-    g_water_l01_base_height=state->base_height;
+    g_water_base_height_l01=state->base_height;
     regions=(int *)state->regions;
     for(i=0;i<8;i++) {
         if(regions[i]==-1) continue;
         if(g_hero.state.current==HERO_STATE_VISIBOMB && IsPointInCuboid((unsigned char *)g_camera_l01.pos,regions[i])) {
-            g_water_l01_base_height=g_cuboids_l01[regions[i]].position[2]+0.15f;
+            g_water_base_height_l01=g_cuboids_l01[regions[i]].position[2]+0.15f;
             break;
         }
         if(IsPointInCuboid(g_hero.motion.pos,regions[i])) {
-            g_water_l01_base_height=g_cuboids_l01[regions[i]].position[2]+0.15f;
+            g_water_base_height_l01=g_cuboids_l01[regions[i]].position[2]+0.15f;
             break;
         }
     }
@@ -100,8 +100,8 @@ void UpdateWaterSheet(Moby *moby)
         if(1.0f<g_water_uv_offsets[i].v) g_water_uv_offsets[i].v-=1.0f;
         if(g_water_uv_offsets[i].v<-1.0f) g_water_uv_offsets[i].v+=1.0f;
     }
-    g_water_l01_height=g_water_l01_base_height+FastSin(IntToFloat(g_level_frame_count_l01%360)*0.017444445f-3.14f)*0.1f;
-    g_ocean_float_ptr=&g_water_l01_height;
+    g_water_height_l01=g_water_base_height_l01+FastSin(IntToFloat(g_level_frame_count_l01%360)*0.017444445f-3.14f)*0.1f;
+    g_ocean_float_ptr=&g_water_height_l01;
     for(i=0;i<2;i++) {
         float sum=g_water_uv_offsets[i].u+g_wave_layer_uv_speeds_gp[i].u*g_frame_delta_scale;
         g_water_uv_offsets[i].u=sum;

@@ -21,61 +21,61 @@ extern void part_spawn_scaled_bolts_pal(char *moby, s32 a1, f32 f12);
 
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out (PAL version). */
-void emitter_update_pal(Moby *moby) {
-    EmitterVars *vars = moby->pvars;
-    u8 state = moby->state;
-    Impact *effect_slot;
+void emitter_update_pal(Moby *spawner) {
+    EmitterVars *vars = spawner->pvars;
+    u8 state = spawner->state;
+    Impact *hit;
     s32 target_id;
-    u8 target_state;
+    u8 child_state;
 
     switch (state) {
     case 0:
-        moby_set_state(moby, 1, -1);
+        moby_set_state(spawner, 1, -1);
         return;
     case 1:
-        effect_slot = moby_get_hit((s32)moby, 0x04010000, 0);
-        if (effect_slot != 0 && vars->unbreakable == 0) {
-            moby_set_state(moby, 2, -1);
+        hit = moby_get_hit((s32)spawner, 0x04010000, 0);
+        if (hit != 0 && vars->unbreakable == 0) {
+            moby_set_state(spawner, 2, -1);
             return;
         }
-        moby->hit_slot = MOBY_NO_HIT;
+        spawner->hit_slot = MOBY_NO_HIT;
         target_id = vars->child_index;
         if (target_id > 0) {
-            Moby *target = &g_moby_pool_start_l08[target_id];
+            Moby *child = &g_moby_pool_start_l08[target_id];
 
-            if (target == 0) {
+            if (child == 0) {
                 return;
             }
-            target_state = target->state;
-            if (target_state == MOBY_FREE || (target_state == MOBY_DELETED || target_state == 3)) {
-                moby_set_state(moby, 2, -1);
+            child_state = child->state;
+            if (child_state == MOBY_FREE || (child_state == MOBY_DELETED || child_state == 3)) {
+                moby_set_state(spawner, 2, -1);
             }
         }
         return;
     case 2:
-        if (moby->in_view != 0 && g_frame_time_scale_l08 < 0.9f &&
+        if (spawner->in_view != 0 && g_frame_time_scale_l08 < 0.9f &&
             g_active_emitter_count < 10) {
-            part_spawn_masked_debris_pal(moby, 3.0f, 6.0f, 15, &g_zero_vector_l08, 3.0f, 6.0f, 0xFF);
+            part_spawn_masked_debris_pal(spawner, 3.0f, 6.0f, 15, &g_zero_vector_l08, 3.0f, 6.0f, 0xFF);
         } else {
-            part_spawn_masked_debris_pal(moby, 3.0f, 6.0f, 9, &g_zero_vector_l08, 3.0f, 6.0f, 0xFF);
+            part_spawn_masked_debris_pal(spawner, 3.0f, 6.0f, 9, &g_zero_vector_l08, 3.0f, 6.0f, 0xFF);
         }
-        part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
-        PlayMobySound(0, 0, moby);
-        moby_set_state(moby, 3, -1);
+        part_spawn_scaled_bolts_pal(spawner, 1, 0.0f);
+        PlayMobySound(0, 0, spawner);
+        moby_set_state(spawner, 3, -1);
         return;
     case 3:
-        if (flag_set_first_pending(moby) != 0) {
+        if (flag_set_first_pending(spawner) != 0) {
             s32 count;
-            moby->in_view = 0;
+            spawner->in_view = 0;
             count = g_active_emitter_count;
-            moby->flags |= MOBY_HIDDEN;
-            moby->collision = 0;
+            spawner->flags |= MOBY_HIDDEN;
+            spawner->collision = 0;
             g_active_emitter_count = count + 1;
             vars->timer = 0x64;
         }
         if (fast_dec_word_timer(&vars->timer) != 0) {
             g_active_emitter_count = g_active_emitter_count - 1;
-            DeleteMoby(moby);
+            DeleteMoby(spawner);
         }
         return;
     }
@@ -85,66 +85,66 @@ extern void SpawnExplosionEffects_pal(char *,float,float,float,float,float,float
 
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out (PAL version). */
-void emitter_burst_update_pal(Moby *moby) {
-    EmitterBurstVars *vars = moby->pvars;
-    u8 state = moby->state;
-    Impact *effect_slot;
+void emitter_burst_update_pal(Moby *spawner) {
+    EmitterBurstVars *vars = spawner->pvars;
+    u8 state = spawner->state;
+    Impact *hit;
     s32 target_id;
-    u8 target_state;
+    u8 child_state;
 
     switch (state) {
     case 0:
         g_active_emitter_count = 0;
-        moby_set_state(moby, 1, -1);
+        moby_set_state(spawner, 1, -1);
         return;
     case 1:
-        effect_slot = moby_get_hit((s32)moby, 0x04010000, 0);
-        if (effect_slot != 0 && vars->unbreakable == 0) {
-            moby_set_state(moby, 2, -1);
+        hit = moby_get_hit((s32)spawner, 0x04010000, 0);
+        if (hit != 0 && vars->unbreakable == 0) {
+            moby_set_state(spawner, 2, -1);
             return;
         }
-        moby->hit_slot = MOBY_NO_HIT;
+        spawner->hit_slot = MOBY_NO_HIT;
         target_id = vars->child_index;
         if (target_id > 0) {
-            Moby *target = &g_moby_pool_start_l08[target_id];
+            Moby *child = &g_moby_pool_start_l08[target_id];
 
-            if (target == 0) {
+            if (child == 0) {
                 return;
             }
-            target_state = target->state;
-            if (target_state == MOBY_FREE || (target_state == MOBY_DELETED || target_state == 3)) {
-                moby_set_state(moby, 2, -1);
+            child_state = child->state;
+            if (child_state == MOBY_FREE || (child_state == MOBY_DELETED || child_state == 3)) {
+                moby_set_state(spawner, 2, -1);
             }
         }
         return;
     case 2:
         { float v[4];
-        vec_local_offset_to_world(moby,v,0.0f,0.0f,3.0f);
-        if (moby->in_view != 0 && g_frame_time_scale_l08 < 0.9f &&
+        vec_local_offset_to_world(spawner,v,0.0f,0.0f,3.0f);
+        if (spawner->in_view != 0 && g_frame_time_scale_l08 < 0.9f &&
             g_active_emitter_count < 10) {
-            SpawnExplosionEffects_pal(moby,0.0f,0.0f,1.0f,0.5f,9.0f,moby->scale*1.3f,15.0f,
+            SpawnExplosionEffects_pal(spawner,0.0f,0.0f,1.0f,0.5f,9.0f,spawner->scale*1.3f,15.0f,
                          &g_zero_vector_l08,v,10,3,16,-1,0,1,-1,0,0);
-            part_spawn_masked_debris_pal(moby, 3.0f, 6.0f, 15, &g_zero_vector_l08, 3.0f, 6.0f, 0xFF);
+            part_spawn_masked_debris_pal(spawner, 3.0f, 6.0f, 15, &g_zero_vector_l08, 3.0f, 6.0f, 0xFF);
         } else {
-            part_spawn_masked_debris_pal(moby, 3.0f, 6.0f, 1, &g_zero_vector_l08, 3.0f, 6.0f, 0xFF);
+            part_spawn_masked_debris_pal(spawner, 3.0f, 6.0f, 1, &g_zero_vector_l08, 3.0f, 6.0f, 0xFF);
         }
-        part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
-        PlayMobySound(0, 0, moby);
-        moby_set_state(moby, 3, -1);
+        part_spawn_scaled_bolts_pal(spawner, 1, 0.0f);
+        PlayMobySound(0, 0, spawner);
+        moby_set_state(spawner, 3, -1);
         return; }
     case 3:
-        if (flag_set_first_pending(moby) != 0) {
+        if (flag_set_first_pending(spawner) != 0) {
             s32 count;
-            moby->in_view = 0;
+            spawner->in_view = 0;
             count = g_active_emitter_count;
-            moby->flags |= MOBY_HIDDEN;
-            moby->collision = 0;
+            spawner->flags |= MOBY_HIDDEN;
+            spawner->collision = 0;
             g_active_emitter_count = count + 1;
             vars->timer = 0x64;
         }
         if (fast_dec_word_timer(&vars->timer) != 0) {
             g_active_emitter_count = g_active_emitter_count - 1;
-            DeleteMoby(moby);
+            DeleteMoby(spawner);
         }
         return;
     }
@@ -152,61 +152,61 @@ void emitter_burst_update_pal(Moby *moby) {
 
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out (PAL version). */
-void emitter_alt_update_pal(Moby *moby) {
-    EmitterAltVars *vars = moby->pvars;
-    u8 state = moby->state;
-    Impact *effect_slot;
+void emitter_alt_update_pal(Moby *spawner) {
+    EmitterAltVars *vars = spawner->pvars;
+    u8 state = spawner->state;
+    Impact *hit;
     s32 target_id;
-    u8 target_state;
+    u8 child_state;
 
     switch (state) {
     case 0:
-        moby_set_state(moby, 1, -1);
+        moby_set_state(spawner, 1, -1);
         return;
     case 1:
-        effect_slot = moby_get_hit((s32)moby, 0x04010000, 0);
-        if (effect_slot != 0 && vars->unbreakable == 0) {
-            moby_set_state(moby, 2, -1);
+        hit = moby_get_hit((s32)spawner, 0x04010000, 0);
+        if (hit != 0 && vars->unbreakable == 0) {
+            moby_set_state(spawner, 2, -1);
             return;
         }
-        moby->hit_slot = MOBY_NO_HIT;
+        spawner->hit_slot = MOBY_NO_HIT;
         target_id = vars->child_index;
         if (target_id > 0) {
-            Moby *target = &g_moby_pool_start_l08[target_id];
+            Moby *child = &g_moby_pool_start_l08[target_id];
 
-            if (target == 0) {
+            if (child == 0) {
                 return;
             }
-            target_state = target->state;
-            if (target_state == MOBY_FREE || (target_state == MOBY_DELETED || target_state == 3)) {
-                moby_set_state(moby, 2, -1);
+            child_state = child->state;
+            if (child_state == MOBY_FREE || (child_state == MOBY_DELETED || child_state == 3)) {
+                moby_set_state(spawner, 2, -1);
             }
         }
         return;
     case 2:
-        if (moby->in_view != 0 && g_frame_time_scale_l08 < 0.9f &&
+        if (spawner->in_view != 0 && g_frame_time_scale_l08 < 0.9f &&
             g_active_emitter_count < 10) {
-            part_spawn_masked_debris_pal(moby, 3.0f, 6.0f, 15, &g_zero_vector_l08, 3.0f, 6.0f, 0xFF);
+            part_spawn_masked_debris_pal(spawner, 3.0f, 6.0f, 15, &g_zero_vector_l08, 3.0f, 6.0f, 0xFF);
         } else {
-            part_spawn_masked_debris_pal(moby, 3.0f, 6.0f, 1, &g_zero_vector_l08, 3.0f, 6.0f, 0xFF);
+            part_spawn_masked_debris_pal(spawner, 3.0f, 6.0f, 1, &g_zero_vector_l08, 3.0f, 6.0f, 0xFF);
         }
-        part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
-        PlayMobySound(0, 0, moby);
-        moby_set_state(moby, 3, -1);
+        part_spawn_scaled_bolts_pal(spawner, 1, 0.0f);
+        PlayMobySound(0, 0, spawner);
+        moby_set_state(spawner, 3, -1);
         return;
     case 3:
-        if (flag_set_first_pending(moby) != 0) {
+        if (flag_set_first_pending(spawner) != 0) {
             s32 count;
-            moby->in_view = 0;
+            spawner->in_view = 0;
             count = g_active_emitter_count;
-            moby->flags |= MOBY_HIDDEN;
-            moby->collision = 0;
+            spawner->flags |= MOBY_HIDDEN;
+            spawner->collision = 0;
             g_active_emitter_count = count + 1;
             vars->timer = 0x64;
         }
         if (fast_dec_word_timer(&vars->timer) != 0) {
             g_active_emitter_count = g_active_emitter_count - 1;
-            DeleteMoby(moby);
+            DeleteMoby(spawner);
         }
         return;
     }

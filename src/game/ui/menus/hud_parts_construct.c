@@ -8,22 +8,16 @@
 #include "game/render.h"
 #include "structs/disc_table.h"
 #include "structs/movie.h"
+#include "game/system.h"
+#include "game/text.h"
 
 extern char *func_L00_0042BCF8_1(void *p);
 
-extern int hud_construct(void *p);
-
 extern char *func_L00_0042BFF8_7(void *p);
 
-extern void *text_panel_shutdown(void *p);
 
-extern char *F476e86a4_FUN_00335E10(char *p);
 
-extern void F476e86a4_FUN_003364C8(char *p, int a, int b);
 
-extern void F476e86a4_FUN_00336508(char *p, int a, int b);
-
-extern void F476e86a4_FUN_00336CE0(char *p, int a);
 
 /* Qwen draft (branch qwen/autonomy, 56f9a59b), checked by tools/check.py */
 void text_panel_update_mode(int);
@@ -31,15 +25,12 @@ void text_panel_update_mode(int);
 /* Qwen draft (branch qwen/autonomy, 576906e6), checked by tools/check.py */
 void text_panel_draw_scaled(int);
 
-extern char F45821cfb_D_001C2740[];
+extern char g_directional_lights[];
 
-extern void F45821cfb_FUN_00282C88(char *);
 
-extern char F0a76d85b_D_001B5200[];
+extern char g_camera[];
 
-extern void F0a76d85b_FUN_00283360(char *p);
 
-extern void F0a76d85b_FUN_00279D18(void);
 
 /* lot15 -- first CALL-BEARING body: the call family is now open. */
 extern int RotateThreadReadyQueue(s32);
@@ -58,71 +49,11 @@ extern volatile unsigned int g_mpeg_field_wait_flag_l00 __attribute__((sda));
 
 typedef struct { int pos; int used; int size; } Ring;
 
-extern void *ui_return_self(void *);
-extern void image_table_relocate(void *);
-extern void pool_init_cells(void *, int, void *, int);
 extern UiState *g_ui[] __attribute__((sda));
 extern DiscTable g_disc_table;
-extern char *choice_list_construct(void *);
-extern void *weapon_screen_construct(void *);
-extern char *gadget_screen_construct(void *);
-extern char *item_screen_construct(void *);
-extern char *quick_select_screen_construct(void *);
-extern char *list_screen_construct(void *);
-extern void *mission_screen_construct(void *);
-extern char *map_screen_construct(void *);
-extern char *planet_screen_construct(void *);
-extern u8 *tab_screen_construct(void *);
-extern u8 *item_list_screen_construct(void *);
-extern char *help_log_screen_construct(void *);
-extern u8 *small_grid_construct(void *);
-extern void *direction_list_construct(void *);
-extern char *popup_construct(void *);
-extern char *controls_screen_construct(void *);
-extern char *camera_screen_construct(void *);
-extern char *helpdesk_screen_construct(void *);
-extern char *sound_screen_construct(void *);
-extern char *subtitles_screen_construct(void *);
-extern char *progressive_scan_screen_construct(void *);
-extern char *widescreen_screen_construct(void *);
 extern unsigned long long option_list_construct(void *);
-extern char *list_menu_construct(void *);
-extern char *small_list_menu_construct(void *);
-extern char *vibration_screen_construct(void *);
-extern char *single_toggle_d_construct(void *);
-extern char *single_toggle_e_construct(void *);
-extern void *list_page_construct(void *);
-extern void *circle_menu_construct(void *);
-extern void hud_parts_init(void *, void *, void *);
-extern void choice_list_init(void *, void *);
-extern void weapon_screen_init(void *, void *);
-extern void gadget_screen_init(void *, void *);
-extern void item_screen_init(void *, void *);
-extern void quick_select_screen_init(void *, void *);
-extern void list_screen_init(void *, void *);
-extern void small_grid_init(void *, void *);
-extern void mission_screen_init(void *, void *);
-extern void tab_screen_init(void *, void *);
-extern void item_list_screen_init(void *, void *);
-extern void map_screen_init(void *, void *);
-extern void planet_screen_init(void *, void *);
-extern void help_log_screen_init(void *, void *);
-extern void direction_list_init(void *);
-extern void circle_menu_init(void *, void *);
-extern void controls_screen_init(void *, void *);
-extern void camera_screen_init(void *, void *);
 extern void popup_init(void *, void *);
-extern void helpdesk_screen_init(void *, void *);
-extern void sound_screen_init(void *, void *);
-extern void subtitles_screen_init(void *, void *);
 extern void progressive_scan_screen_init(void *, void *);
-extern void widescreen_screen_init(void *, void *);
-extern void small_list_menu_init(void *, void *);
-extern void list_menu_init(void *, void *);
-extern void vibration_screen_init(void *, void *);
-extern void single_toggle_d_init(void *, void *);
-extern void single_toggle_e_init(void *, void *);
-extern void list_page_init(void *, void *);
 
 /* Initializes 26 consecutive item records and the trailing menu components, then returns the
    original buffer. */
@@ -155,25 +86,25 @@ void radial_menu_place_item(UiHudParts *menu, int index, int x, int y, int alpha
     float *position;
     char *vtable;
 
-    position = (float *)F476e86a4_FUN_00335E10(item);
+    position = (float *)widget_get_position(item);
     position[0] = (float)x;
-    position = (float *)F476e86a4_FUN_00335E10(item);
+    position = (float *)widget_get_position(item);
     position[1] = (float)y;
-    F476e86a4_FUN_003364C8(item, alpha, alpha);
-    F476e86a4_FUN_00336508(item, alpha, alpha);
-    F476e86a4_FUN_00336CE0(item, alpha << 24);
+    bar_set_fill_alpha(item, alpha, alpha);
+    bar_set_other_alpha(item, alpha, alpha);
+    bar_set_back_color(item, alpha << 24);
     vtable = item->base.vtable;
     (*(void (**)(char *))(vtable + 12))((char *)item + *(short *)(vtable + 8));
 }
 
 /* Updates a part of the HUD stored inside this object. */
-void hud_update_subobject_primary(int hud)
+void hud_update_help_box(int hud)
 {
   text_panel_update_mode(&((UiHudParts *)hud)->help_box);
 }
 
 /* Draws the text panel at +0x1D6C scaled. */
-void hud_update_subobject_alt(UiHudParts *hud)
+void hud_draw_help_box(UiHudParts *hud)
 {
   text_panel_draw_scaled(&hud->help_box);
   return;
@@ -348,7 +279,7 @@ char *ui_init(UiState *menu_block)
 /* Sets the light directions and colors used by the menus. */
 void hud_init_lighting_colors(void *owner)
 {
-    float *lighting = (float *)F45821cfb_D_001C2740;
+    float *lighting = (float *)g_directional_lights;
 
     lighting[224] = 0.4f;
     lighting[225] = 0.8f;
@@ -358,25 +289,24 @@ void hud_init_lighting_colors(void *owner)
     lighting[229] = 0.577f;
     lighting[230] = -0.577f;
     lighting[231] = 0;
-    F45821cfb_FUN_00282C88((char *)&lighting[232]);
-    F45821cfb_FUN_00282C88((char *)&lighting[236]);
+    vec_clear_128((char *)&lighting[232]);
+    vec_clear_128((char *)&lighting[236]);
 }
 
 /* Resets some menu drawing values to zero. */
 void hud_reset_render_state(void *owner)
 {
-    char *state = F0a76d85b_D_001B5200;
+    char *state = g_camera;
 
     *(int *)(state + 0x140) = 0;
     *(int *)(state + 0x144) = 0;
     *(int *)(state + 0x148) = 0;
-    F0a76d85b_FUN_00283360(state + 880);
-    F0a76d85b_FUN_00279D18();
+    set_identity_rotation_rows(state + 880);
+    update_camera_view_matrices();
 }
 
 /* The two "slot" sub-objects of a level object: each holds an index into the
    entry table, and the entry gives the packet the slot writes to. */
-
 
 typedef struct {
     u8 pad00[0x10];
@@ -385,7 +315,7 @@ typedef struct {
     u8 f13;
     u8 pad14[8];
     u32 f1c[8];
-} Entry;
+} MenuAttachSlotEntry;
 
 /* Links two menu slots to their picture data so they can be drawn. */
 void menu_attach_slot_packets(char *menu)
@@ -397,14 +327,14 @@ void menu_attach_slot_packets(char *menu)
     MobyAnimAdvance(slots_address);
     if (slots->seq != 0xFF) {
         MobyClass *table = slots->pclass;
-        Entry *entry = table->seqs[slots->seq];
+        MenuAttachSlotEntry *entry = table->seqs[slots->seq];
         u32 *target = (u32 *)((char *)&entry->f1c[entry->f10] + entry->f13 * 4);
         evaluate_moby_anim_pose(target, entry->f1c[slots->frame], (long long)menu, table->joint_count);
         slots->cur_frame_data = menu;
     }
     if (slots->next_seq != 0xFF) {
         MobyClass *table = slots->pclass;
-        Entry *entry = table->seqs[slots->next_seq];
+        MenuAttachSlotEntry *entry = table->seqs[slots->next_seq];
         u32 *target = (u32 *)((char *)&entry->f1c[entry->f10] + entry->f13 * 4);
         evaluate_moby_anim_pose(target, entry->f1c[slots->next_frame], (long long)(menu + 0x600), table->joint_count);
         slots->next_frame_data = menu + 0x600;
@@ -419,14 +349,14 @@ extern char *g_dma_packet_cursor_l00[] __attribute__((sda));
 /* Draws a menu sprite twice, first shifted for a shadow, then in place. */
 void gfx_draw_shadowed_sprite(void *unused, char *sprite)
 {
-    char *packet = g_shadowed_sprite_packet;
-    *(int *)(packet + 0x20) = g_screen_offset_x + *(short *)(sprite + 0xB4);
-    *(int *)(packet + 0x24) = g_screen_offset_y + *(short *)(sprite + 0xB6);
+    int *packet = g_shadowed_sprite_packet;
+    packet[8] = g_screen_offset_x + *(short *)(sprite + 0xB4);
+    packet[9] = g_screen_offset_y + *(short *)(sprite + 0xB6);
     FastMemCopy(g_dma_packet_cursor_l00[0], packet, 48);
     g_dma_packet_cursor_l00[0] += 48;
     tex_upload_object_textures(sprite, 1);
-    *(int *)(packet + 0x20) = g_screen_offset_x;
-    *(int *)(packet + 0x24) = g_screen_offset_y;
+    packet[8] = g_screen_offset_x;
+    packet[9] = g_screen_offset_y;
     FastMemCopy(g_dma_packet_cursor_l00[0], packet, 48);
     g_dma_packet_cursor_l00[0] += 48;
 }
@@ -437,7 +367,6 @@ void mpeg_start_decoder_dma(void) {
 }
 
 extern char *g_movie_player_state[] __attribute__((sda));
-extern int mpeg_is_audio_primed(u8 *);
 
 /* Tells whether the movie sound buffer has filled up enough. */
 int mpeg_is_audio_buffer_full(void) {
@@ -453,7 +382,6 @@ void mpeg_set_debug_value(int value) {
 }
 
 extern char *g_movie_player_state[] __attribute__((sda));
-extern void mpeg_update_audio_if_active(int *);
 
 /* Keeps the movie sound playing if it is active. */
 void proceedAudio(void) {
@@ -551,8 +479,6 @@ void audioDecEndPut(AudioDec *audio, int bytes) {
 
 /* Tells whether at least 0x1000 bytes of sound have been sent to the sound chip. */
 s32 mpeg_is_audio_primed(u8 *decoder) { return *(s32 *)(decoder + 0x50) >= 0x1000; }
-
-extern void mpeg_send_audio_blocks(void *);
 
 /* Sends movie sound data if the player is running. */
 void mpeg_update_audio_if_active(int *object) {

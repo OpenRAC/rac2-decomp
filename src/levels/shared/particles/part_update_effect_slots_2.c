@@ -33,7 +33,7 @@ extern LavaBeam *g_lava_gun_beam_slots __attribute__((sda));
 extern float math_spring_float_to_goal(float *value, float goal, float *speed, float, float, float);
 
 /* Updates the ten beams: the texture scrolls, and each beam appears, stays for a second and fades out. */
-void part_l00_update_effect_slots_2(void)
+void part_update_effect_slots_2_l00(void)
 {
     int i, axis;
     LavaBeam *beam;

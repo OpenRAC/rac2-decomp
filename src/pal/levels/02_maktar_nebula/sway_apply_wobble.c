@@ -6,15 +6,14 @@
 #include "vector_math.h"
 #include "game/audio.h"
 
-
 /* Makes the object wobble and sway a little each frame, and keeps its looping sound playing
    (PAL: 50 Hz wobble steps). */
 void sway_apply_wobble_pal(Moby *moby) {
     SwayPathVars *vars = moby->pvars;
-    VoicePoolRow *sound_record = VOICE_ROW(vars->sound);
+    VoicePoolRow *soundRecord = VOICE_ROW(vars->sound);
     float phase;
 
-    if ((char *)sound_record->voice.moby != moby || sound_record->voice.state == VOICE_FREE)
+    if ((char *)soundRecord->voice.moby != moby || soundRecord->voice.state == VOICE_FREE)
         vars->sound = PlayMobySound(1, 4, moby);
     vec_copy(moby->position, vars->path_position);
     vec_copy(moby->rot, vars->path_rotation);

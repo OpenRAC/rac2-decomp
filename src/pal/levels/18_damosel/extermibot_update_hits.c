@@ -24,29 +24,29 @@ extern s32 extermibot_is_in_attack_state(u8 *);
 void extermibot_update_hits_pal(Moby *object)
 {
     ExtermibotVars *state = object->pvars;
-    Impact *effect_slot;
-    Moby *entity;
-    u16 *entry;
-    u8 saved_state;
-    s32 b0;
-    s32 b1;
-    s32 b2;
+    Impact *hit;
+    Moby *otherMoby;
+    u16 *idList;
+    u8 savedAnim;
+    s32 red;
+    s32 green;
+    s32 blue;
     float health;
 
-    effect_slot = moby_get_hit(object, 0x10000, 1);
-    if (effect_slot != 0) {
-        if (*(u8 **)(&effect_slot->source) != 0) {
-            if (*(s16 *)(*(u8 **)(&effect_slot->source) + 0xAA) == 0xF0A || *(s16 *)(*(u8 **)(&effect_slot->source) + 0xAA) == 0xF9E)
-                *(s32 *)(&effect_slot->damage) = 0;
+    hit = moby_get_hit(object, 0x10000, 1);
+    if (hit != 0) {
+        if (*(u8 **)(&hit->source) != 0) {
+            if (*(s16 *)(*(u8 **)(&hit->source) + 0xAA) == MOBY_CLASS_EXTERMIBOT_LEGS || *(s16 *)(*(u8 **)(&hit->source) + 0xAA) == 0xF9E /* moby class 3998 */)
+                *(s32 *)(&hit->damage) = 0;
         }
         if ((u8)(object->state - 1) < 2)
-            *(s32 *)(&effect_slot->damage) = 0;
+            *(s32 *)(&hit->damage) = 0;
     }
-    saved_state = object->prev_state;
+    savedAnim = object->prev_state;
     if (moby_apply_damage_to_object_pal(object, &state->reaction.fade.timer, 0)) {
         if (object->prev_state == 0xD || object->prev_state == 9 || object->prev_state == 0xA || object->prev_state == 0xB ||
             object->prev_state == 0xC || object->prev_state == 5)
-            object->prev_state = saved_state;
+            object->prev_state = savedAnim;
         health = state->info.health;
         if ((void *)state->target_7C0 == 0) {
             if (health <= 0.0f) {
@@ -74,10 +74,10 @@ void extermibot_update_hits_pal(Moby *object)
     if ((void *)state->target_7C0 != 0) {
         part_spawn_damage_debris_pal((void *)state->target_7C0, state->target_7C0->pvars + 0x20, &state->info.health);
         if (!(state->target_7C0->parts_left & 2) && (void *)state->child_7C4 == 0) {
-            Moby *part = CreateMoby(0xF0C);
-            state->child_7C4 = part;
-            if (part != 0) {
-                part->update_dist = object->update_dist;
+            Moby *newPart = CreateMoby(0xF0C /* moby class 3852 */);
+            state->child_7C4 = newPart;
+            if (newPart != 0) {
+                newPart->update_dist = object->update_dist;
                 state->child_7C4->draw_dist = (u16)object->draw_dist;
                 *(long *)(((u8 *)state->child_7C4) + 0x38) = object->light;
                 refresh_moby_spatial_bounds(state->child_7C4);
@@ -93,24 +93,24 @@ void extermibot_update_hits_pal(Moby *object)
             }
         }
         if ((void *)state->target_7C0 != 0) {
-            get_moby_color(object, &b0, &b1, &b2);
-            set_moby_color(state->target_7C0, b0, b1, b2);
+            get_moby_color(object, &red, &green, &blue);
+            set_moby_color(state->target_7C0, red, green, blue);
         }
     }
     if ((void *)state->child_7C4 != 0) {
-        get_moby_color(object, &b0, &b1, &b2);
-        set_moby_color(state->child_7C4, b0, b1, b2);
+        get_moby_color(object, &red, &green, &blue);
+        set_moby_color(state->child_7C4, red, green, blue);
     }
     if (state->burst_limit != -1) {
         state->burst_count = 0;
-        for (entry = g_moby_group_lists_l18[object->group];
-             object->group != MOBY_NO_GROUP && object->group <= g_moby_group_count_l18[0] && entry != 0 &&
-             ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l18[object->group]);
-             entry++) {
-            entity = &g_moby_pool_start_l18[0][*entry & 0x7FFF];
-            if (entity == 0)
+        for (idList = g_moby_group_lists_l18[object->group];
+             object->group != MOBY_NO_GROUP && object->group <= g_moby_group_count_l18[0] && idList != 0 &&
+             ((idList != 0 && (s16)idList[-1] >= 0) || idList == g_moby_group_lists_l18[object->group]);
+             idList++) {
+            otherMoby = &g_moby_pool_start_l18[0][*idList & 0x7FFF];
+            if (otherMoby == 0)
                 break;
-            if (extermibot_is_in_attack_state(entity))
+            if (extermibot_is_in_attack_state(otherMoby))
                 state->burst_count = state->burst_count + 1;
         }
     } else {

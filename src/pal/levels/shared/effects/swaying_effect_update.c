@@ -12,7 +12,6 @@
 #include "structs/moby.h"
 
 extern void scale_vector_xyz_in_place(void *,void *,float);
-extern void gfx_draw_double_layer_quad(char *);
 extern float g_sway_direction_vec[4] __attribute__((sda));
 /* Updates a swaying effect moby (class 4535): it sways along an arc, then shrinks away and is removed (PAL: 50 Hz timings). */
 void swaying_effect_update_pal(Moby *moby) {

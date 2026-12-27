@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/collision.h"
 #include "units.h"
 #include "pvars/impact_projectile.h"
@@ -23,7 +24,7 @@ extern void gfx_draw_two_layered_sprites(void *);
 void UpdateImpactProjectile(Moby *object)
 {
     float position[4];
-    char collision[48];
+    HitInfo collision;
     float velocity[4];
     float direction[4];
     ImpactProjectileVars *state = object->pvars;
@@ -35,9 +36,9 @@ void UpdateImpactProjectile(Moby *object)
     switch (object->state) {
     case 0:
         FastVecAdd(position, object->position, state);
-        make_hit_descriptor(collision, object, 1, state, state->damage);
-        *(unsigned short *)(collision + 0x1A) = (u16)object->oclass;
-        if ((CollLine(object->position, position, 0, object, collision) ||
+        make_hit_descriptor(&collision, object, 1, state, state->damage);
+        collision.source_class = (u16)object->oclass;
+        if ((CollLine(object->position, position, 0, object, &collision) ||
              coll_test_point(object->position, 0, object, 0.3f)) &&
              ((char *)g_collision_hit_l16.moby == 0 || (char *)g_collision_hit_l16.moby != state->owner)) {
             coll_sweep_from_object(object, object->position, 0.6f, 0x10001, state->damage, 0.0f, 0, 1, 0);

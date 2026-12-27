@@ -1,14 +1,14 @@
 #include "common.h"
 #include "game/moby.h"
-typedef struct OBJ4 {
+typedef struct WeaponReleaseShotObject {
     char pad0[8];
     int f8;
     int fC;
-} OBJ4;
+} WeaponReleaseShotObject;
 
 
 /* Cleans up the 25 shot slots of the weapon when it is unloaded. */
-void weapon_release_shot_slots(OBJ4 *weapon)
+void weapon_release_shot_slots(WeaponReleaseShotObject *weapon)
 {
     char *base = (char *)weapon + 0x20;
     char *slots = base + weapon->f8;

@@ -7,49 +7,47 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
+#include "game/moby.h"
 extern CameraSystem g_camera;
-extern void cam_rebuild_look_at_from_hero(void);
-extern void moby_save_vectors(void);
-extern void moby_restore_vectors(void);
 
 /* Applies a new camera matrix to the active camera for its current mode and starts the mode change
    (PAL copy of cam_begin_mode_change). */
-void cam_begin_mode_change_pal(char *src_matrix)
+void cam_begin_mode_change_pal(char *from)
 {
     unsigned char *cam = (unsigned char *)&g_camera.blend.phase;
-    float right[4] __attribute__((aligned(16)));
-    float up[4] __attribute__((aligned(16)));
-    float forward[4] __attribute__((aligned(16)));
-    unsigned char mode;
+    float row_a[4] __attribute__((aligned(16)));
+    float row_b[4] __attribute__((aligned(16)));
+    float row_c[4] __attribute__((aligned(16)));
+    unsigned char sub_mode;
 
     if (*(short *)cam == 1) {
-        mode = cam[3];
-        if (mode == 0) {
-            qcopy(cam + 0x50, src_matrix + 0x30);
-            mat_transform_via_copy(cam + 0x60, src_matrix);
-        } else if (mode == 2) {
-            qcopy(cam + 0xC0, src_matrix + 0x30);
-            mat_transform_via_copy(cam + 0xD0, src_matrix);
+        sub_mode = cam[3];
+        if (sub_mode == 0) {
+            qcopy(cam + 0x50, from + 0x30);
+            mat_transform_via_copy(cam + 0x60, from);
+        } else if (sub_mode == 2) {
+            qcopy(cam + 0xC0, from + 0x30);
+            mat_transform_via_copy(cam + 0xD0, from);
             cam_rebuild_look_at_from_hero();
         } else {
 
-            vec_scale_to_length(right, g_hero.moby->rot_rows, 1.0f);
-            vec_scale_to_length(up, g_hero.moby->rot_rows[1], 1.0f);
-            vec_scale_to_length(forward, g_hero.moby->rot_rows[2], 1.0f);
-            cam_compute_aim_angles((float *)(cam + 0x70), (float *)(src_matrix + 0x30),
-                          (float *)(*(char **)(cam - 0x100) + 0x30), right, up, forward);
-            mat_transform_via_copy(cam + 0xB0, src_matrix);
+            vec_scale_to_length(row_a, g_hero.moby->rot_rows, 1.0f);
+            vec_scale_to_length(row_b, g_hero.moby->rot_rows[1], 1.0f);
+            vec_scale_to_length(row_c, g_hero.moby->rot_rows[2], 1.0f);
+            cam_compute_aim_angles((float *)(cam + 0x70), (float *)(from + 0x30),
+                          (float *)(*(char **)(cam - 0x100) + 0x30), row_a, row_b, row_c);
+            mat_transform_via_copy(cam + 0xB0, from);
             qcopy(cam + 0xD0, cam + 0xB0);
         }
     } else {
-        mode = cam[3];
-        if (mode == 2) {
+        sub_mode = cam[3];
+        if (sub_mode == 2) {
             moby_save_vectors();
             cam_rebuild_look_at_from_hero();
-        } else if (mode == 1) {
+        } else if (sub_mode == 1) {
             moby_save_vectors();
             qcopy(cam + 0xB0, cam + 0xD0);
-        } else if (mode == 0) {
+        } else if (sub_mode == 0) {
             moby_restore_vectors();
         }
     }
@@ -66,9 +64,9 @@ void cam_begin_mode_change_pal(char *src_matrix)
         qcopy(cam + 0x30, cam + 0x60);
     } else {
         unsigned char *trans = cam + 0x70;
-        int steps = PAL_FRAMES(++*(int *)(trans + 0x14));
+        int count = PAL_FRAMES(++*(int *)(trans + 0x14));
 
-        *(int *)(trans + 0xC) = steps;
-        *(float *)(trans + 0x10) = 1.0f / IntToFloat(steps);
+        *(int *)(trans + 0xC) = count;
+        *(float *)(trans + 0x10) = 1.0f / IntToFloat(count);
     }
 }

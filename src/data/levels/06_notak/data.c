@@ -33,6 +33,6 @@ char g_str_notak_debug_b[104] DATA_SECTION(D_L06_002E2128) = {
 #include "data_inc/D_L06_002E2128.inc"
 };
 
-char g_str_l06_item_trigger_debug_2[80] DATA_SECTION(D_L06_002E2210) = {
+char g_str_item_trigger_debug_2_l06[80] DATA_SECTION(D_L06_002E2210) = {
 #include "data_inc/D_L06_002E2210.inc"
 };

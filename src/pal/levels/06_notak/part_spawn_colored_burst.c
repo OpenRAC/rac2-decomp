@@ -50,48 +50,48 @@ extern void anim_start_blended_pal(char *, int, int, int);
 /* Picks the actor's next walking or idle animation after it reaches a goal or finishes a turn (PAL: 50 Hz timings). */
 void actor_choose_idle_anim_pal(Moby *moby)
 {
-    PatrolShooterVars *state = moby->pvars;
+    PatrolShooterVars *vars = moby->pvars;
 
-    if (state->is_firing == 1) {
-        if (state->path == -1) {
-            if (fast_dec_word_timer(&state->alert_timer)) {
+    if (vars->is_firing == 1) {
+        if (vars->path == -1) {
+            if (fast_dec_word_timer(&vars->alert_timer)) {
                 moby_set_state(moby, 7, 2);
                 if (moby->next_seq != 0x13) {
                     anim_start_blended_pal(moby, 0x13, 0, 17);
                 }
-                state->info.look_range = FloatToInt(20.0f);
-                state->info.look_height = FloatToInt(24.0f);
+                vars->info.look_range = FloatToInt(20.0f);
+                vars->info.look_height = FloatToInt(24.0f);
             }
         } else {
             moby_set_state(moby, 8, 2);
             if (moby->next_seq != 0x12) {
                 anim_start_blended_pal(moby, 0x12, 0, 17);
             }
-            state->info.look_range = FloatToInt(20.0f);
-            state->info.look_height = FloatToInt(24.0f);
+            vars->info.look_range = FloatToInt(20.0f);
+            vars->info.look_height = FloatToInt(24.0f);
         }
-    } else if (state->is_alert != 0 && fast_dec_word_timer(&state->alert_timer)) {
-        state->is_alert = 0;
+    } else if (vars->is_alert != 0 && fast_dec_word_timer(&vars->alert_timer)) {
+        vars->is_alert = 0;
         moby_set_state(moby, 7, 2);
         if (!math_random_int_below(2)) {
             if (moby->next_seq != 0x11) {
                 anim_start_blended_pal(moby, 0x11, 0, 17);
             }
-            state->info.look_range = FloatToInt(20.0f);
-            state->info.look_height = FloatToInt(24.0f);
+            vars->info.look_range = FloatToInt(20.0f);
+            vars->info.look_height = FloatToInt(24.0f);
         } else {
             if (moby->next_seq != 0x13) {
                 anim_start_blended_pal(moby, 0x13, 0, 17);
             }
-            state->info.look_range = FloatToInt(20.0f);
-            state->info.look_height = FloatToInt(24.0f);
+            vars->info.look_range = FloatToInt(20.0f);
+            vars->info.look_height = FloatToInt(24.0f);
         }
-    } else if (state->is_alert == 0 && fast_dec_word_timer(&state->alert_timer)) {
+    } else if (vars->is_alert == 0 && fast_dec_word_timer(&vars->alert_timer)) {
         moby_set_state(moby, 9, 2);
         if (moby->next_seq != 0x12) {
             anim_start_blended_pal(moby, 0x12, 0, 17);
         }
-        state->info.look_range = FloatToInt(20.0f);
-        state->info.look_height = FloatToInt(24.0f);
+        vars->info.look_range = FloatToInt(20.0f);
+        vars->info.look_height = FloatToInt(24.0f);
     }
 }

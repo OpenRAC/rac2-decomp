@@ -27,7 +27,7 @@ extern u32 g_moby_pool_start_l13[] __attribute__((sda));
 extern u8 g_str_rising_platform_sound[];
 extern s32 g_current_map_index __attribute__((sda));
 
-extern MobList ref_L13_00306F38_00;
+extern MobList g_scene_playback_state;
 extern int g_current_map_index __attribute__((sda));
 
 /* Walks the level's list of mobs like level_update_moby_list_effects; when the game state is 0xD and the
@@ -37,8 +37,8 @@ void boldan_init_level_objects(void) {
     int i;
 
     anim_start_startup_animations();
-    for (i = 0; i < ref_L13_00306F38_00.count; i++) {
-        Moby *mob = ref_L13_00306F38_00.mobs[i];
+    for (i = 0; i < g_scene_playback_state.count; i++) {
+        Moby *mob = g_scene_playback_state.mobs[i];
 
         if (mob != 0 && mob->oclass == 0xE29)
             mob->flags |= 0x800;
@@ -48,14 +48,14 @@ void boldan_init_level_objects(void) {
             math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
     if (g_current_map_index == LEVEL_BOLDAN) {
-        switch (ref_L13_00306F38_00.mode) {
+        switch (g_scene_playback_state.mode) {
         case 0:
-            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x1A0))->parts_left = 7;
-            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x1A4))->parts_left = 7;
+            (*(Moby **)((char *)&g_scene_playback_state + 0x1A0))->parts_left = 7;
+            (*(Moby **)((char *)&g_scene_playback_state + 0x1A4))->parts_left = 7;
             break;
         case 1:
-            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x19C))->parts_left = 7;
-            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x1A0))->parts_left = 7;
+            (*(Moby **)((char *)&g_scene_playback_state + 0x19C))->parts_left = 7;
+            (*(Moby **)((char *)&g_scene_playback_state + 0x1A0))->parts_left = 7;
             break;
         }
     }
@@ -252,7 +252,7 @@ extern s32 g_moby_group_count_l13 __attribute__((sda));
 extern void STUB_printf(void *);
 
 /* Controls a door-like object: moves between its open and closed states and switches other objects on or off as it goes. */
-void linked_l13_door_update(Moby *moby) {
+void linked_door_update_l13(Moby *moby) {
     BoldanLinkedDoorVars *vars = moby->pvars;
     u16 *listEntry;
     Moby *target;
@@ -385,7 +385,7 @@ void boldan_set_progress_flags_from_triggers(Moby *moby) {
    "addiu $sp,$sp,0x190 ; nop" tail). Not a function start — left as retail asm. */
 
 /* Waits for another object to reach its active state, then lifts this object up to its top height. */
-void rising_l13_platform_update(Moby *moby) {
+void rising_platform_update_l13(Moby *moby) {
     RisingPlatform3826Vars *vars = moby->pvars;
     if (moby->state == 0) {
         moby->flags |= 0x800;

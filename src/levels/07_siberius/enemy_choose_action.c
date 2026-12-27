@@ -24,17 +24,16 @@
  */
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern s32 ref_L07_003F8908_00(s32 a0);
-extern s32 ref_L07_003F8908_01(s32 a0, s32 a1);
-extern void ref_L07_003F8908_02(void *a0, s32 a1, s32 a2);
-extern s32 ref_L07_003F8908_03(s32 a0);
-extern s32 g_boss_l07_joint_attack_delay_frames __attribute__((sda));
-extern s32 g_boss_l07_beam_attack_delay_frames __attribute__((sda));
-extern s32 g_boss_l07_bomb_attack_delay_frames __attribute__((sda));
-extern s32 g_boss_l07_joint_attack_timer_frames __attribute__((sda));
-extern s32 g_boss_l07_beam_attack_timer_frames __attribute__((sda));
-extern s32 g_boss_l07_bomb_attack_timer_frames __attribute__((sda));
+extern void *group_pick_random_active_entity(s32 a0);
+extern s32 g_boss_joint_attack_delay_frames_l07 __attribute__((sda));
+extern s32 g_boss_beam_attack_delay_frames_l07 __attribute__((sda));
+extern s32 g_boss_bomb_attack_delay_frames_l07 __attribute__((sda));
+extern s32 g_boss_joint_attack_timer_frames_l07 __attribute__((sda));
+extern s32 g_boss_beam_attack_timer_frames_l07 __attribute__((sda));
+extern s32 g_boss_bomb_attack_timer_frames_l07 __attribute__((sda));
 
 /* Picks the enemy's next action from its current phase and a random roll, and sets up the timer and handlers for it. Returns the chosen action number. */
 s32 enemy_choose_action(Moby *moby) {
@@ -63,7 +62,7 @@ s32 enemy_choose_action(Moby *moby) {
         goto dispatch;
     }
 
-    one = ref_L07_003F8908_00(0xFF) & 1;
+    one = math_random_int_below(0xFF) & 1;
     phase = 6;
     if (one != 0) {
         action = phase;
@@ -71,7 +70,7 @@ s32 enemy_choose_action(Moby *moby) {
     goto dispatch;
 
 state_default:
-    roll = ref_L07_003F8908_00(vars->tier + 1);
+    roll = math_random_int_below(vars->tier + 1);
     switch (roll) {
     case 0:
         action = 7;
@@ -82,13 +81,13 @@ state_default:
     case 2:
         if (vars->shots_left != 0) {
             action = 8;
-            ref_L07_003F8908_02(&vars->shots_left, 0, 1);
+            math_step_int_toward_target(&vars->shots_left, 0, 1);
         } else {
             {
                     s32 mode  = 2;
 
                     action = 6;
-                    roll = ref_L07_003F8908_00(mode);
+                    roll = math_random_int_below(mode);
                     phase = 7;
                     if (roll != 0) {
                         action = phase;
@@ -104,25 +103,25 @@ state_default:
 dispatch:
 switch (action) {
     case 7:
-        handler_a = g_boss_l07_beam_attack_delay_frames;
+        handler_a = g_boss_beam_attack_delay_frames_l07;
         range_min = 3;
-        handler_b = g_boss_l07_beam_attack_timer_frames;
+        handler_b = g_boss_beam_attack_timer_frames_l07;
         range_max = 5;
         break;
     case 6:
-        handler_a = g_boss_l07_joint_attack_delay_frames;
+        handler_a = g_boss_joint_attack_delay_frames_l07;
         range_min = 2;
-        handler_b = g_boss_l07_joint_attack_timer_frames;
+        handler_b = g_boss_joint_attack_timer_frames_l07;
         range_max = 3;
         break;
     case 8:
         vars->wait_frames = 1;
-        vars->group_size = ref_L07_003F8908_03(vars->group_180);
+        vars->group_size = group_pick_random_active_entity(vars->group_180);
         goto block_36;
     case 9:
-        handler_a = g_boss_l07_bomb_attack_delay_frames;
+        handler_a = g_boss_bomb_attack_delay_frames_l07;
         range_min = 1;
-        handler_b = g_boss_l07_bomb_attack_timer_frames;
+        handler_b = g_boss_bomb_attack_timer_frames_l07;
         range_max = 3;
         break;
     default:
@@ -131,7 +130,7 @@ switch (action) {
 
     vars->handler_a = handler_a;
     vars->length = handler_b;
-    vars->wait_frames = ref_L07_003F8908_01(range_min, range_max);
+    vars->wait_frames = math_random_int_range(range_min, range_max);
 
 block_36:
     return action;

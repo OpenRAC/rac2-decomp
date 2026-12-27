@@ -2,6 +2,8 @@
 #include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
+#include "game/particles.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BeamDrawVars {
@@ -20,9 +22,6 @@ int beam_get_glow_color(void) {
     return g_current_map_index == LEVEL_YEEDIL && g_beam_glow_game_mode == GAME_MODE_CUTSCENE
         ? g_beam_glow_color_yeedil : g_beam_glow_color_default;
 }
-
-extern void DrawBeamAndArcTwoPassQuads(void *, int, int, float, float, int, float);
-extern void beam_draw_anchor_glow(void *);
 
 /* The globals below are read through $gp (small data) or absolutely, and each of
    them sits at another address in every program, so the names carry no level. */

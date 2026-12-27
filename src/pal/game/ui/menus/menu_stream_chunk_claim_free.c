@@ -6,9 +6,9 @@
 typedef struct {
     int key;
     int flags;
-} Slot;
+} MenuStreamChunkSlot;
 
-extern Slot g_menu_chunk_table[] __attribute__((sda));
+extern MenuStreamChunkSlot g_menu_chunk_table[] __attribute__((sda));
 
 int menu_stream_chunk_claim_free_pal(int mode)
 {

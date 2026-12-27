@@ -166,7 +166,7 @@ extern float g_circle_menu_sin_scale __attribute__((sda));
 extern float g_circle_menu_self_offset_x __attribute__((sda));
 extern float g_circle_menu_self_offset_y;
 
-typedef struct { int first, second, color; float angle; short id; short pad; int text; } Entry;
+typedef struct { int first, second, color; float angle; short id; short pad; int text; } CircleMenuEntry;
 typedef struct { char pad[8]; short n; void (*fn)(char *); } Vtable;
 
 /* Draws the selection list: two fixed sprites, then one sprite per entry placed around the stored
@@ -200,14 +200,14 @@ void circle_menu_draw(UiCircleMenu *self)
             int one = 1;
             float cs, sn;
 
-            cs = self->radius * FastCos(((Entry *)self->entries)[i].angle);
-            sn = self->radius * FastSin(((Entry *)self->entries)[i].angle);
-            icon_set(rec, ((Entry *)self->entries)[i].first, ((Entry *)self->entries)[i].second);
+            cs = self->radius * FastCos(((CircleMenuEntry *)self->entries)[i].angle);
+            sn = self->radius * FastSin(((CircleMenuEntry *)self->entries)[i].angle);
+            icon_set(rec, ((CircleMenuEntry *)self->entries)[i].first, ((CircleMenuEntry *)self->entries)[i].second);
             position = self->position;
             widget_set_position(rec, position[0] + (float)g_circle_menu_icon_offset_x + cs,
                           position[1] + (float)g_circle_menu_icon_offset_y + g_circle_menu_sin_scale * sn, 0.0f, 0.0f);
             mode = ((int *)&self->modes[i]);
-            *widget_get_colors(rec) = (*mode == one) ? 0x80808080 : ((Entry *)self->entries)[i].color;
+            *widget_get_colors(rec) = (*mode == one) ? 0x80808080 : ((CircleMenuEntry *)self->entries)[i].color;
             widget_set_visible(rec, *mode != 2);
             icon_draw(rec);
             if (i == self->selected) {
@@ -219,12 +219,12 @@ void circle_menu_draw(UiCircleMenu *self)
                     widget_set_position(self->sprites, position[0] + g_circle_menu_self_offset_x + cs,
                                   position[1] + g_circle_menu_self_offset_y + g_circle_menu_sin_scale * sn, 0.0f, 0.0f);
                     {
-                        int text = ((Entry *)self->entries)[i].text;
+                        int text = ((CircleMenuEntry *)self->entries)[i].text;
 
                         if (text != 0) {
                             label_set_text(&self->label, text);
                         } else {
-                            text = GetLocalizedString(((Entry *)self->entries)[i].id);
+                            text = GetLocalizedString(((CircleMenuEntry *)self->entries)[i].id);
                             label_set_text(&self->label, text);
                         }
                         label_draw(&self->label);

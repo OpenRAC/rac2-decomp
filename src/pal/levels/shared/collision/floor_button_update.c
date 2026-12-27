@@ -22,7 +22,7 @@ typedef union {
 } PathSlot;
 extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[][16];
-extern CheckpointState g_level_l00_checkpoint;
+extern CheckpointState g_level_checkpoint_l00;
 extern int g_current_map_index __attribute__((sda));
 extern LevelPath *g_paths_l00[];
 /* Clears the tag of each point of the button's path that carries the button's tag. */
@@ -56,7 +56,7 @@ void FloorButtonUpdate_pal(Moby *moby)
     int count;
     int intensity;
     u32 grey;
-    u32 alpha_green;
+    u32 alphaGreen;
     u32 blue;
     short id;
     u16 uid;
@@ -68,7 +68,7 @@ void FloorButtonUpdate_pal(Moby *moby)
         vars->phase = math_random_angle();
         id = (u16)moby->uid;
         moby->position[2] -= 0.35f;
-        if (!g_level_l00_checkpoint.mobys.gone[id]) {
+        if (!g_level_checkpoint_l00.mobys.gone[id]) {
             count = g_moby_nibble_table[(id >> 1) + g_current_map_index * 0x400];
             if ((u16)moby->uid & 1)
                 count = (count >> 4) & 7;
@@ -95,9 +95,9 @@ waiting:
         else if (intensity < 32)
             intensity = 32;
         grey = (u32)intensity;
-        alpha_green = 0x80000000 | (grey << 8);
+        alphaGreen = 0x80000000 | (grey << 8);
         blue = grey << 16;
-        moby->glow_color = blue | alpha_green | grey;
+        moby->glow_color = blue | alphaGreen | grey;
 
         /* Wait for the hero to stand on the button, or for its mission. */
         if (g_hero.ground_moby != moby || g_hero.air_frames) {

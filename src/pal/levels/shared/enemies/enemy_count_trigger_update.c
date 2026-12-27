@@ -32,17 +32,17 @@ void enemy_count_trigger_update_pal(Moby *object) {
         } else if (g_current_map_index[0] == LEVEL_ENDAKO) {
             char *entry;
             int kind;
-            int n;
+            int remaining;
             entry = g_moby_list_head_l02[0];
             if (entry) {
-                n = g_hovering_object_count;
+                remaining = g_hovering_object_count;
                 do {
                     kind = *(unsigned short *)(entry + 0xAA);
                     if ((unsigned)(kind - 0xF37) < 2 || (short)kind == 0xF3E)
-                        ++n;
+                        ++remaining;
                     entry = *(char **)(entry + 0x28);
                 } while (entry);
-                g_hovering_object_count = n;
+                g_hovering_object_count = remaining;
             }
         }
         moby_set_state(object, 1, -1);

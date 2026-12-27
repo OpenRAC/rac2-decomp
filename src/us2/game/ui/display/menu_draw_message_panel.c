@@ -97,10 +97,8 @@ extern float g_hud_scale;
 
 extern void SetupGifPaging(int);
 extern unsigned long long GetFrameTexture(int);
-extern int flag_get_word(void);
 extern int pending_request_get_us2(void);
 extern int g_save_menu_flags;
-extern int menu_is_confirm_pending(void);
 extern int sprintf(char *, const char *, ...);
 
 #define SPR ((unsigned char *)0x70000000)
@@ -335,28 +333,28 @@ void menu_draw_message_panel_us2(void)
         break;
     }
     case 3: {
-        float t;
-        int c1, c2, id;
+        float fade;
+        int textColor, promptColor, id;
 
-        t = 1.0f - g_modal_state.countdown * PER_SEC(2);
+        fade = 1.0f - g_modal_state.countdown * PER_SEC(2);
         box = g_message_box_secondary;
-        gfx_draw_rounded_box(0x64, 0x12C, 0x60, 0x1A0, (int)(t * 80.0f), 0x40404);
-        c1 = FastTweenColor(g_message_text_color_a, g_message_text_color_b, t);
-        c2 = FastTweenColor(0x20FFFF, 0x8020FFFF, t);
+        gfx_draw_rounded_box(0x64, 0x12C, 0x60, 0x1A0, (int)(fade * 80.0f), 0x40404);
+        textColor = FastTweenColor(g_message_text_color_a, g_message_text_color_b, fade);
+        promptColor = FastTweenColor(0x20FFFF, 0x8020FFFF, fade);
         switch (g_modal_state.phase) {
         case 0:
         case 1:
-            text_draw_centered_small(0xCA, 0x118, c2, GetLocalizedString(0x31C7), -1);
-            text_draw_centered_small(0x135, 0x118, c2, GetLocalizedString(0x31C4), -1);
+            text_draw_centered_small(0xCA, 0x118, promptColor, GetLocalizedString(0x31C7), -1);
+            text_draw_centered_small(0x135, 0x118, promptColor, GetLocalizedString(0x31C4), -1);
             id = 0x2DBE;
             break;
         case 2:
-            text_draw_centered_small(0xCA, 0x118, c2, GetLocalizedString(0x31C7), -1);
-            text_draw_centered_small(0x135, 0x118, c2, GetLocalizedString(0x31C4), -1);
+            text_draw_centered_small(0xCA, 0x118, promptColor, GetLocalizedString(0x31C7), -1);
+            text_draw_centered_small(0x135, 0x118, promptColor, GetLocalizedString(0x31C4), -1);
             id = 0x2DBF;
             break;
         case 3:
-            text_draw_centered_small(0x100, 0x118, c2, GetLocalizedString(0x31C3), -1);
+            text_draw_centered_small(0x100, 0x118, promptColor, GetLocalizedString(0x31C3), -1);
             id = 0x2DC0;
             break;
         default:
@@ -364,43 +362,43 @@ void menu_draw_message_panel_us2(void)
             break;
         }
         if (id)
-            FontPrintWindow(&box, c1, GetLocalizedString(id), -1, GetEffectTextureDescriptor(1), g_font_glyphs_small);
+            FontPrintWindow(&box, textColor, GetLocalizedString(id), -1, GetEffectTextureDescriptor(1), g_font_glyphs_small);
         break;
     }
     case 9: {
-        char *a, *b, *c;
+        char *icon1, *icon2, *message;
 
         FontSetWindow(&box, 0xF0, 0x1E0, 0x60, 0x1A0, 0x100,
                       (int)(g_hud_scale * 100.0f + 0.5f), 0x10, 3);
-        a = g_message_panel_icon_a;
-        if (!a)
-            a = GetLocalizedString(0x31C7);
-        b = g_message_panel_icon_b;
-        if (!b)
-            b = GetLocalizedString(0x31C4);
-        c = g_message_panel_text;
-        if (!c)
-            c = GetLocalizedString(0x2C63);
-        level_forward_draw_args(&box, 0x80F0F0F0, c, 1, 1, -1, 0, a, b, g_message_panel_extra);
+        icon1 = g_message_panel_icon_a;
+        if (!icon1)
+            icon1 = GetLocalizedString(0x31C7);
+        icon2 = g_message_panel_icon_b;
+        if (!icon2)
+            icon2 = GetLocalizedString(0x31C4);
+        message = g_message_panel_text;
+        if (!message)
+            message = GetLocalizedString(0x2C63);
+        level_forward_draw_args(&box, 0x80F0F0F0, message, 1, 1, -1, 0, icon1, icon2, g_message_panel_extra);
         break;
     }
     case 10: {
-        char *a, *c;
+        char *icon1, *message;
 
         FontSetWindow(&box, 0xF0, 0x1E0, 0x60, 0x1A0, 0x100,
                       (int)(g_hud_scale * 100.0f + 0.5f), 0x10, 3);
-        a = g_message_panel_icon_a;
-        if (!a)
-            a = GetLocalizedString(0x31C7);
-        c = g_message_panel_text;
-        if (!c)
-            c = GetLocalizedString(0x2C63);
-        level_forward_draw_args(&box, 0x80F0F0F0, c, 1, 1, -1, 0, a, 0, g_message_panel_extra);
+        icon1 = g_message_panel_icon_a;
+        if (!icon1)
+            icon1 = GetLocalizedString(0x31C7);
+        message = g_message_panel_text;
+        if (!message)
+            message = GetLocalizedString(0x2C63);
+        level_forward_draw_args(&box, 0x80F0F0F0, message, 1, 1, -1, 0, icon1, 0, g_message_panel_extra);
         break;
     }
     case 11: {
         int enabled;
-        char *a;
+        char *icon1;
         float k, sc, h;
         int n;
         MessageBoxPrimary *pb;
@@ -415,12 +413,12 @@ void menu_draw_message_panel_us2(void)
         case 0:
             break;
         case 1: {
-            char *b;
+            char *icon2;
 
-            a = GetLocalizedString(0x31C3);
-            b = GetLocalizedString(0x1BCA);
+            icon1 = GetLocalizedString(0x31C3);
+            icon2 = GetLocalizedString(0x1BCA);
             sprintf(buf2, GetLocalizedString(0x307C), 15);
-            level_forward_draw_args(&box, 0x80F0F0F0, buf2, enabled, enabled, -1, 0, a, b, 0);
+            level_forward_draw_args(&box, 0x80F0F0F0, buf2, enabled, enabled, -1, 0, icon1, icon2, 0);
             break;
         }
         case 2:
@@ -429,8 +427,8 @@ void menu_draw_message_panel_us2(void)
             g_modal_state.input_delay = g_modal_state.elapsed / 60 + 1;
             sprintf(buf2, g_str_message_format_two, GetLocalizedString(0x3083), GetLocalizedString(0x3084),
                           g_modal_state.input_delay, GetLocalizedString(0x3085));
-            a = GetLocalizedString(0x31C7);
-            level_forward_draw_args(&box, 0x80F0F0F0, buf2, enabled, enabled, -1, 0, a,
+            icon1 = GetLocalizedString(0x31C7);
+            level_forward_draw_args(&box, 0x80F0F0F0, buf2, enabled, enabled, -1, 0, icon1,
                           GetLocalizedString(0x31C4), 0);
             break;
         }

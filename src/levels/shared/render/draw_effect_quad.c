@@ -38,7 +38,7 @@ extern int g_effect_fade_color __attribute__((sda));
 extern Vec4f g_effect_quad_vertices[] SDATA(D_L02_001B0020);
 extern float g_effect_quad_us[] SDATA(D_L02_001AFFF8);
 extern float g_effect_quad_vs[] __attribute__((sda));
-extern int g_effect_l02_texture_id __attribute__((sda)), g_effect_state_a __attribute__((sda)), g_effect_state_b __attribute__((sda));
+extern int g_effect_texture_id_l02 __attribute__((sda)), g_effect_state_a __attribute__((sda)), g_effect_state_b __attribute__((sda));
 
 /* Draws the effect's quad twice, scaled by the two timers and faded through three colours. */
 void DrawEffectQuad(Moby *moby)
@@ -79,7 +79,7 @@ void DrawEffectQuad(Moby *moby)
         uv_v[i * 2] = g_effect_quad_vs[i * 2];
         qcopy((Vec4f *)packet.corners[i], &g_effect_quad_vertices[i]);
     }
-    packet.tex0 = GetEffectTextureDescriptor(g_effect_l02_texture_id);
+    packet.tex0 = GetEffectTextureDescriptor(g_effect_texture_id_l02);
     packet.tex1 = GS_TEX1_SMOOTH;
     packet.clamp = GS_CLAMP_EDGE;
     packet.alpha = ((U64)g_effect_state_a << 2) | ((U64)g_effect_state_b << 6) | 0x8000000000ULL;

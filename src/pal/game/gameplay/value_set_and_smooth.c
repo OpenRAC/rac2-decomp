@@ -41,33 +41,33 @@ extern Moby *cam_moby_create_pal(char *self, int a1, int a2, int a3, char *p4, c
                     float *buf, int b3, float fa, float fb);
 
 /* Walks selected mask bits, evaluates three stored curve components, optionally transforms the vector, and dispatches one object operation per selected bit. */
-void part_spawn_masked_debris_pal(Moby *self, int mask, float *origin,
+void part_spawn_masked_debris_pal(Moby *moby, int partMask, float *baseVelocity,
                                         unsigned char flags,
                                         float speed_min, float speed_max, float lift_min, float lift_max)
 {
     /* Vector primitives read/write all 16 bytes; retail initializes only xyz. */
-    float buf[4] __attribute__((aligned(16)));
-    float v;
-    float k;
-    float fa;
-    float fb;
+    float velocity[4] __attribute__((aligned(16)));
+    float angle;
+    float speed;
+    float randomA;
+    float randomB;
     int i;
 
     for (i = 0; i < 15; i++) {
-        if (((mask >> i) ^ 1) & 1)
+        if (((partMask >> i) ^ 1) & 1)
             continue;
-        v = math_random_angle();
-        k = math_random_float_range(speed_min, speed_max) * (0.020000001f);
-        buf[0] = FastCos(v) * k;
-        buf[1] = FastSin(v) * k;
-        buf[2] = 0.0f;
-        buf[2] = math_random_float_range(lift_min, lift_max) * (0.020000001f);
+        angle = math_random_angle();
+        speed = math_random_float_range(speed_min, speed_max) * (0.020000001f);
+        velocity[0] = FastCos(angle) * speed;
+        velocity[1] = FastSin(angle) * speed;
+        velocity[2] = 0.0f;
+        velocity[2] = math_random_float_range(lift_min, lift_max) * (0.020000001f);
         if (D_L00_001A8FF0_1 != 0)
-            matrix_mul_vec3(buf, buf, self->rot_rows);
-        FastVecAdd(buf, buf, origin);
-        fa = math_random_float_range(90.0f, 270.0f);
-        fb = math_random_float_range(10.0f, 20.0f);
-        cam_moby_create_pal(self, 2, self->oclass, i, self->position, self->rot,
-                buf, flags, fa, fb);
+            matrix_mul_vec3(velocity, velocity, moby->rot_rows);
+        FastVecAdd(velocity, velocity, baseVelocity);
+        randomA = math_random_float_range(90.0f, 270.0f);
+        randomB = math_random_float_range(10.0f, 20.0f);
+        cam_moby_create_pal(moby, 2, moby->oclass, i, moby->position, moby->rot,
+                velocity, flags, randomA, randomB);
     }
 }

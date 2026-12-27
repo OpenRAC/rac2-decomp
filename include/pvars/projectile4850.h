@@ -5,7 +5,7 @@
 
 /*
  * Class 4850.
- * Its update: projectile_l20_update.
+ * Its update: projectile_update_l20.
  */
 typedef struct Projectile4850Vars {
     /* 0x00 */ f32 last_position[4];

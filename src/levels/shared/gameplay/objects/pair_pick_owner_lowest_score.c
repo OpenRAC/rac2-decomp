@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-extern int pair_find_owner_key_value(char *key, char *owner);
+#include "game/system.h"
 
 /* the owner in list[0..count) with the lowest score for key (-1 = no score), optionally only
    those whose kind at +0x46 of their +0x24 block is the given one */

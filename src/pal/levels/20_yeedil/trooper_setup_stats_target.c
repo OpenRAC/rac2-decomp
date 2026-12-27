@@ -50,11 +50,11 @@ typedef struct {
     void *children[2];
     char pad260[0x20];
     unsigned char *p280;
-} State;
+} TrooperSetupStatsState;
 
 /* Sets up the trooper stats and hit settings on its first frame, then handles damage and picks where to aim. */
 void trooper_setup_stats_target_pal(Moby *object) {
-    State *st = object->pvars;
+    TrooperSetupStatsState *st = object->pvars;
     Impact *event;
     unsigned char *target;
     void **child;

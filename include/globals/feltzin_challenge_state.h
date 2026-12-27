@@ -2,6 +2,8 @@
 #define GLOBALS_FELTZIN_CHALLENGE_STATE_H
 #include "common.h"
 
+struct Moby;
+
 /* The record of g_level_challenge_state_l05: used in resets. */
 typedef struct FeltzinChallengeState {
     /* 0x000 */ s32 count;
@@ -18,7 +20,7 @@ typedef struct FeltzinChallengeState {
     /* 0x03C */ u8 pad_03C[0x10];
     /* 0x04C */ void *callbacks[3];
     /* 0x058 */ u8 pad_058[0x20];
-    /* 0x078 */ char *object;
+    /* 0x078 */ struct Moby *object;
     /* 0x07C */ s32 timer;
     /* 0x080 */ s32 flag;
     /* 0x084 */ u8 pad_084[0xC];

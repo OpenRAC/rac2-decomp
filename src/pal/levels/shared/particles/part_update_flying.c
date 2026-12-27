@@ -1,50 +1,53 @@
 #include "common.h"
 #include "game/math.h"
 #include "game/particles.h"
-
+#include "structs/particle.h"
+#include "structs/particles/flying.h"
+#include "vector_math.h"
 
 extern float IntToFloat(int a);
 extern int FloatToInt(float f);
-extern int FastTweenColor(float, int, int);
-extern void FastVecScale(char *a, char *b, float f);
-extern void FastVecAdd(char *a, char *b, char *c);
 
 /* Updates a flying particle (PAL): moves it along its velocity, fades it and ends it (hand-adapted from part_update_flying). */
-void part_update_flying_pal(char *self) {
-    float a[4];
-    float b[4];
-    char *p = self + 0x20;
-    float remaining, faded_alpha, alpha, progress;
+void part_update_flying_pal(Particle *particle)
+{
+    float step[4];
+    float direction[4];
+    Flying *data = (Flying *)particle->data;
+    float life_left;
+    float fade;
+    float start_alpha;
+    float progress;
     int color;
 
-    b[0] = *(float *)(self + 0x20);
-    b[1] = *(float *)(p + 4);
-    b[2] = *(float *)(p + 8);
-    b[3] = 0;
-    vec_transform_or_copy(self + 0x10, self + 0x10);
-    remaining = IntToFloat(*(short *)(self + 0xA)) / IntToFloat(*(unsigned char *)(p + 0x11));
-    progress = 1.0f - remaining;
-    if (*(unsigned char *)(p + 0x13) == 0) {
-        color = FastTweenColor(progress, 0x103080, *(int *)(p + 0xC));
-        *(int *)(self + 4) = color | (*(unsigned char *)(p + 0x12) << 24);
-        *(float *)(self + 0xC) = *(float *)(p + 0x14) + (*(float *)(p + 0x18) - *(float *)(p + 0x14)) * progress;
-        FastVecScale(a, b, *(float *)(p + 0x1C) * math_ease_out_quad(progress));
+    direction[0] = data->direction[0];
+    direction[1] = data->direction[1];
+    direction[2] = data->direction[2];
+    direction[3] = 0;
+    vec_transform_or_copy(particle->position, particle->position);
+    life_left = IntToFloat(particle->timer) / IntToFloat(data->duration);
+    progress = 1.0f - life_left;
+    if (data->is_fading == 0) {
+        color = FastTweenColor(0x103080, data->color, progress);
+        particle->color = color | (data->alpha << 24);
+        particle->size = data->size_start + (data->size_end - data->size_start) * progress;
+        FastVecScale(step, direction, data->speed * math_ease_out_quad(progress));
     } else {
-        alpha = IntToFloat(*(unsigned char *)(p + 0x12));
-        faded_alpha = IntToFloat(*(unsigned char *)(p + 0x12));
-        faded_alpha = faded_alpha * math_square(progress);
-        *(int *)(self + 4) = *(int *)(p + 0xC) | (FloatToInt(alpha - faded_alpha) << 24);
-        FastVecScale(a, b, *(float *)(p + 0x1C));
+        start_alpha = IntToFloat(data->alpha);
+        fade = IntToFloat(data->alpha);
+        fade = fade * math_square(progress);
+        particle->color = data->color | (FloatToInt(start_alpha - fade) << 24);
+        FastVecScale(step, direction, data->speed);
     }
-    FastVecAdd(self + 0x10, a, self + 0x10);
-    *(unsigned char *)(self + 8) = *(unsigned char *)(self + 8) + *(unsigned char *)(p + 0x10);
-    if (FastDecTimer(self + 0xA) != 0) {
-        if (*(unsigned char *)(p + 0x13) == 0) {
-            *(unsigned char *)(p + 0x13) = 1;
-            *(unsigned char *)(p + 0x11) = 0x11;
-            *(short *)(self + 0xA) = 0x11;
+    FastVecAdd(particle->position, step, particle->position);
+    particle->spin += data->spin_speed;
+    if (FastDecTimer(&particle->timer)) {
+        if (data->is_fading == 0) {
+            data->is_fading = 1;
+            data->duration = 0x11;
+            particle->timer = 0x11;
         } else {
-            part_kill(self);
+            part_kill(particle);
         }
     }
 }

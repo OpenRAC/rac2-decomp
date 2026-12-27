@@ -2,9 +2,9 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 
 extern int g_notice_owner_l00 __attribute__((section(".sdata")));
-extern void level_set_flag_d_true(void);
 
 /* Counts down the hero's button-hold timers and starts the special action when the button is pressed again in time. */
 void hero_update_button_hold_timers(void)

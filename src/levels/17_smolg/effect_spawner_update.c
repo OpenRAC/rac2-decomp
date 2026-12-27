@@ -17,12 +17,13 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/camera.h"
+#include "game/hero.h"
 
-extern CheckpointState g_level_l17_checkpoint;
+extern CheckpointState g_level_checkpoint_l17;
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
-extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
+extern u8 *part_spawn_fading_l17(f32, s32, s32, s32);
 
 extern f32 g_effect_spawner_seconds __attribute__((sda));
 
@@ -40,7 +41,7 @@ extern s32 g_hit_burst_piece_table_a __attribute__((sda));
    colour bytes and the measured scale to the level's own setter. */
 /* Every so often creates a small light effect with its own colour and size, then waits and
    does it again (moby class 2477). */
-void effect_l17_spawner_update(s32 moby)
+void effect_spawner_update_l17(s32 moby)
 {
     Moby *moby_addr = moby;
     EffectSpawnerVars *vars = moby_addr->pvars;
@@ -67,7 +68,7 @@ void effect_l17_spawner_update(s32 moby)
     packed |= vars->red;
     scale = vars->scale * 210000.0f;
     frames = FloatToInt(g_effect_spawner_seconds * 60.0f);
-    if (part_l17_spawn_fading(scale, moby_addr, packed, frames) != 0)
+    if (part_spawn_fading_l17(scale, moby_addr, packed, frames) != 0)
         moby_addr->state_time = FloatToInt(g_effect_spawner_seconds * 60.0f);
     else
         moby_addr->state_time = 1;
@@ -76,7 +77,7 @@ void effect_l17_spawner_update(s32 moby)
 /* Sets the object's stage up: the first stage asks the level's own spawner for a child and
    gives up its handle, the second one only releases the handle. */
 /* Waits until something hits it, then bursts into an effect and removes itself. */
-void hit_l17_burst_update(Moby *moby)
+void hit_burst_update_l17(Moby *moby)
 {
     u8 state = moby->state;
 
@@ -193,8 +194,6 @@ extern float g_grulch_frame_scalar __attribute__((sda));
 extern u8 g_grulch_init_bytes[4] __attribute__((sda));
 extern CameraSystem g_camera_l17;
 extern char g_str_returned_null[]; /* "returned null\n" */
-extern void MoveCtl_Init(void *);
-extern void moby_l17_set_group_alert_flag(void *);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void STUB_printf(void *, ...);
 
@@ -287,7 +286,7 @@ void grulch_init_state_check_hits(Moby *obj)
             vars->iF0 = 0;
             vars->fF4 = PER_SEC(DEG(2880));
         }
-        moby_l17_set_group_alert_flag(obj);
+        moby_set_group_alert_flag_l17(obj);
     }
     vars->h404 = weapon_select_aim_target(obj, -1, 15.0f, 3.0f, 0, 0);
     target = vars->target;
@@ -297,7 +296,6 @@ void grulch_init_state_check_hits(Moby *obj)
     }
     vars->p408 = target;
 }
-
 
 /* The current level, read with the lw macro: absolute in ordinary flow, $gp in a
    delay slot. */
@@ -310,7 +308,7 @@ extern u8 g_moby_group_flags[];
 /* Paths: a count, then 16-byte points from 0x10. */
 extern LevelPath *g_paths_l17[];
 
-extern s32 hero_l13_set_move_state(s32, s32);
+extern s32 hero_set_move_state_l13(s32, s32);
 
 /* target_pad_update's state record. */
 typedef struct {
@@ -325,7 +323,7 @@ typedef struct {
    the lit colour and sets the player's status and speed; the first time (group set, id
    not collected, save nibble still zero) it also hands its group to cam_lock_entry,
    counts the id in its save nibble and passes the linked record to moby_set_flag_bit.
-   With the player inside its cuboid in mode 0x82 it calls hero_l13_set_move_state(6, 1). */
+   With the player inside its cuboid in mode 0x82 it calls hero_set_move_state_l13(6, 1). */
 /* A glowing pad that pulses its colour and reacts when the player targets it. */
 void target_pad_update(Moby *obj)
 {
@@ -351,7 +349,7 @@ void target_pad_update(Moby *obj)
         if (g_hero.ground_moby == obj) {
             if (pad_vars->group != -1) {
                 id = (u16)obj->uid;
-                if (!g_level_l17_checkpoint.mobys.gone[(s16)id]) {
+                if (!g_level_checkpoint_l17.mobys.gone[(s16)id]) {
                     nibble = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
                     nibble = ((id & 1) ? nibble >> 4 : nibble) & 7;
                     if (!nibble) {
@@ -385,17 +383,16 @@ void target_pad_update(Moby *obj)
     }
     if (pad_vars->cuboid >= 0 && IsPointInCuboid(g_hero.motion.pos, pad_vars->cuboid)
         && g_hero.state.current == HERO_STATE_LEVITATOR)
-        hero_l13_set_move_state(HERO_STATE_FALL, 1);
+        hero_set_move_state_l13(HERO_STATE_FALL, 1);
 }
 
-/* switch_l17_update's state record. */
+/* switch_update_l17's state record. */
 typedef struct {
     s32 path;                   /* 0x0: index into g_paths_l17, -1 for none */
     f32 marker;                 /* 0x4: point w values equal to it are cleared */
     s32 trigger;                /* 0x8: nonzero activates the object as well */
     f32 phase;                  /* 0xC: colour pulse angle */
 } L17SwitchVars;
-
 
 /* Starts at a random phase and goes straight to the active state when its level flag
    (g_moby_group_flags, bit 0x80) is set; otherwise it pulses its grey until the player block
@@ -404,7 +401,7 @@ typedef struct {
    its path that equals the marker. */
 /* A glowing switch that pulses until the player targets it, then lights up and opens
    its path. */
-void switch_l17_update(Moby *obj)
+void switch_update_l17(Moby *obj)
 {
     L17SwitchVars *vars = obj->pvars;
     s32 shade;

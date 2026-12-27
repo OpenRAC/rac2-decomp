@@ -3,10 +3,7 @@
 #include "game/particles.h"
 #include "game/ui.h"
 
-
 extern void *pool_alloc_cell (s32, s32);
-
-
 extern void popup_init_texts_hidden (s32);
 
 extern char g_circle_menu_icon_data_l04[];

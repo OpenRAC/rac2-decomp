@@ -12,7 +12,7 @@
    whether the channels are ramped towards their targets or the distance to
    the target is measured. */
 /* Slowly moves the player's three blend values toward targets that depend on the current action. */
-void hero_l09_update_blend_channels(void) {
+void hero_update_blend_channels_l09(void) {
     int mode;
     int action;
     float distance;

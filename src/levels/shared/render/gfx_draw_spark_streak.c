@@ -13,7 +13,7 @@ typedef struct GfxDraw3Vars {
     /* 0x60 */ f32 unk_60;
 } GfxDraw3Vars;
 
-extern void ref_L02_004230B0_00(void *);
+extern void gfx_init_large_sprite_packet_b_any_4(void *);
 extern CameraSystem g_camera_l02;
 extern unsigned int g_spark_streak_inner_color __attribute__((sda));
 extern unsigned int g_spark_streak_outer_color __attribute__((sda));
@@ -56,8 +56,8 @@ void gfx_draw_spark_streak(Moby *object, Vec4 *start)
     farSize.f[2] = width + width;
     nearSize.f[2] *= work->unk_60;
     farSize.f[2] *= work->unk_60;
-    ref_L02_004230B0_00(&first);
-    ref_L02_004230B0_00(&second);
+    gfx_init_large_sprite_packet_b_any_4(&first);
+    gfx_init_large_sprite_packet_b_any_4(&second);
     if (rand() & 1) {
         first.uv[0][0] = 0; first.uv[0][1] = 0; first.uv[1][0] = 0; first.uv[1][1] = 1;
         first.uv[2][0] = 1; first.uv[2][1] = 0; first.uv[3][0] = 1; first.uv[3][1] = 1;

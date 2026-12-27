@@ -5,12 +5,14 @@
 #include "structs/vector.h"
 
 #include "structs/hero.h"
+
 typedef struct {
     int a;
     int b;
     float c;
     float d;
 } WordVec;
+
 typedef struct {
     u8 pad000[0x80];
     u8 area080[0x218 - 0x80];
@@ -29,39 +31,31 @@ typedef struct {
 /* initialises three 16-byte records, folds a resident 32-byte quad into the first of them, then for the stored mode 2 runs a four-argument fallback and for mode 1 with a short or low field re-copies the resident quad; finally scales and copies the two remaining records through three more calls */
 void hero_update_lean_reference_pal(void)
 {
-    u8 scratch[64];
-    WordVec A, B, C;
+    u8 tilted_matrix[64];
+    WordVec target_up, old_center_offset, new_center_offset;
     float hi = PAL_ACCEL(0.035f);
     float lo = PAL_ACCEL(0.3f);
-
-    *(VecQuad *)&A = 0;
-    *(VecQuad *)&B = 0;
-    *(VecQuad *)&C = 0;
-
-    A.c = 1.0f;
-    B.c = 0.8f;
-    C.c = 0.8f;
-
-    transform_vector(&B, &B, ((ResidentState *)&g_hero));
-
-    vec_copy(&A, (VecQuad *)g_hero.ground_normal);
+    *(VecQuad *)&target_up = 0;
+    *(VecQuad *)&old_center_offset = 0;
+    *(VecQuad *)&new_center_offset = 0;
+    target_up.c = 1.0f;
+    old_center_offset.c = 0.8f;
+    new_center_offset.c = 0.8f;
+    transform_vector(&old_center_offset, &old_center_offset, ((ResidentState *)&g_hero));
+    vec_copy(&target_up, g_hero.ground_normal);
     if (g_hero.gravity_mode == HERO_GRAVITY_TOWARD_REFERENCE_POINT) {
-        FastVecScale(&A, g_hero.gravity_dir, -1.0f);
+        FastVecScale(&target_up, g_hero.gravity_dir, -1.0f);
     }
-
     if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL && (g_hero.air_frames < 8 || g_hero.ground_distance < 1.0f))
-        vec_copy(&A, (VecQuad *)g_hero.ground_normal);
-
+        vec_copy(&target_up, g_hero.ground_normal);
     if (g_hero.air_frames != 0 && g_hero.ground_tilt_timer != 0) {
         lo = PAL_ACCEL(0.001f);
         hi = lo;
     }
-
-    hero_apply_reference_tilt_rotation(&A, scratch, 0, hi, lo, 0.0f);
-
+    hero_apply_reference_tilt_rotation(&target_up, tilted_matrix, 0, hi, lo, 0.0f);
     if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL && g_hero.air_frames != 0) {
-        transform_vector(&C, &C, scratch);
-        FastVecSub(g_hero.motion.pos, g_hero.motion.pos, &C);
-        FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, &B);
+        transform_vector(&new_center_offset, &new_center_offset, tilted_matrix);
+        FastVecSub(g_hero.motion.pos, g_hero.motion.pos, &new_center_offset);
+        FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, &old_center_offset);
     }
 }

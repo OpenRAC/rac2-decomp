@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/space_ship_ammo.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -7,7 +8,6 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/math.h"
-#include "globals/space_ship_pickup_slots.h"
 #include "globals/ship_path_entry.h"
 
 extern void arena_push_point_out(void *point, float extra);
@@ -25,7 +25,7 @@ typedef struct WalkPathPickNextVars {
     /* 0x3AC */ void *unk_3AC;
 } WalkPathPickNextVars;
 
-extern void ref_L22_003A4FF8_00(void);
+extern void level_run_update(void);
 extern int math_get_float_bit(int, float);
 
 typedef union F32Bits {
@@ -37,7 +37,7 @@ extern ShipPathEntry *g_ship_path_table[];
 
 typedef union Path_2160 { VecQuad q; float f[4]; int count; } Path_2160;
 typedef struct PathData_2160 { int count; char pad04[12]; Path_2160 points[1]; } PathData_2160;
-typedef struct State_2160 {
+typedef struct WalkPathState {
     char pad000[0x190]; int f190;
     char pad194[0x10C]; int paths[44];
     short state, direction, path, point;
@@ -51,7 +51,7 @@ typedef struct State_2160 {
     char pad3DC[36]; char flat[16];
     char pad410[8]; int f418;
     char pad41C[32]; float angle;
-} State_2160;
+} WalkPathState;
 extern int WalkPathIsClear(Moby *, VecQuad *, VecQuad *);
 extern int space_ship_trace_safe_point_ahead(void *);
 extern void lane_store_nearest_point_as_current(void *, int);
@@ -60,7 +60,7 @@ extern void WalkPathPickNext(Moby *, int, int, float);
 void WalkPathUpdate(Moby *moby) {
     char target[16], flat[16], point[16];
     float neighbor_distances[2];
-    State_2160 *ship = moby->pvars;
+    WalkPathState *ship = moby->pvars;
     int path_clear, avoid_active, path_mode, next_point;
     float target_distance;
     qcopy_nc(target, ship->target);
@@ -453,7 +453,7 @@ void pickup_spawn_initial(Moby *moby) {
     }
 }
 
-extern SpaceShipPickupSlots *g_space_ship_pickup_slots[1] __attribute__((sda));
+extern SpaceShipAmmo *g_space_ship_ammo[1] __attribute__((sda));
 extern void *homing_projectile_spawn(void *, void *, int, int, int);
 
 /* Runs the two optional child passes while the controller's counter lasts. */
@@ -461,18 +461,18 @@ extern void *homing_projectile_spawn(void *, void *, int, int, int);
 void space_ship_run_attached_part_effect(Moby *moby, int side_mask, int target, int a3, int force) {
     SpaceShipVars *vars = moby->pvars;
     char point[16];
-    if (g_space_ship_pickup_slots[0]->unk_008 == 0) return;
+    if (g_space_ship_ammo[0]->ammo == 0) return;
     if (side_mask & 1) {
         moby_transform_joint_to_world(vars->child, 3, point);
         homing_projectile_spawn(vars->child, point, target, a3,
-                      force != 0 || g_space_ship_pickup_slots[0]->unk_000 != 0);
+                      force != 0 || g_space_ship_ammo[0]->boost_frames != 0);
     }
     if (side_mask & 2) {
         moby_transform_joint_to_world(vars->child, 4, point);
         homing_projectile_spawn(vars->child, point, target, a3,
-                      force != 0 || g_space_ship_pickup_slots[0]->unk_000 != 0);
+                      force != 0 || g_space_ship_ammo[0]->boost_frames != 0);
     }
-    g_space_ship_pickup_slots[0]->unk_008 = g_space_ship_pickup_slots[0]->unk_008 - 1;
+    g_space_ship_ammo[0]->ammo = g_space_ship_ammo[0]->ammo - 1;
 }
 
 extern float g_planet_radius __attribute__((sda));
@@ -499,6 +499,6 @@ void lane_find_point_ahead_of_ship(Moby *moby) {
 
 /* Calls a level helper and always says it worked. */
 int level_call_helper_return_true(void) {
-    ref_L22_003A4FF8_00();
+    level_run_update();
     return 1;
 }

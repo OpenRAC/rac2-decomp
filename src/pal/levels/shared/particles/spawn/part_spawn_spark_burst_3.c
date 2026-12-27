@@ -4,57 +4,59 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 
-extern unsigned char *g_part_tex_ground_effect_l00;
+extern unsigned char *g_part_tex_ground_effect_l00; /* a picture */
 extern CameraSystem g_camera_l00;
 extern char D_L00_001A8F20_1[] __attribute__((sda));
 extern char *part_spawn_spinning_spark_pal(float *, float, float, int, float *, float, float, unsigned, int);
 extern char *part_spawn_cloud_pal(float *, float *, int, int, unsigned, int, float, float, float, float, float);
 #include "structs/hero.h"
 
+#define SPARK_COUNT 20
+
 /* Emit twenty paired particles around a position, optionally adding two final flashes. */
-void part_l00_spawn_spark_burst_3_pal(float *pos, int unused, int extra)
+void part_spawn_spark_burst_3_l00_pal(float *position, int unused, int has_flash)
 {
-    float v[4], dir[4], out[4];
-    float angle, speed, scale, mag, direction;
-    int id, i, n;
-    char *p, *d;
-    FastVecSub(v, g_camera_l00.pos, pos);
-    angle = fast_arc_tan(v[0], v[1]);
-    for (i = 19; i >= 0; i--) {
-        FastVecScale(dir, g_hero.gravity_dir, -(math_random_float_range(0.2f, 3.0f) * PAL_SPEED(PER_SEC(1))));
-        id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
-        speed = math_random_float_range(0.3f, 0.75f) * 210000.0f;
-        out[0] = pos[0] + math_random_signed_float_range(0.0f, 0.2f);
-        out[1] = pos[1] + math_random_signed_float_range(0.0f, 0.2f);
-        out[2] = pos[2] + math_random_signed_float_range(0.0f, 0.2f);
-        p = part_spawn_spinning_spark_pal(out, 0.0f, 1.0f, id, dir, 1.01f, speed, 0x7F202020, 1);
-        if (p) {
-            p[3] = 68;
-            *(short *)(p + 0xA) = 75;
-            d = p + 32;
-            p[9] = FloatToInt(4.0f) + 64;
-            *(float *)(d + 0x1C) = IntToFloat(4);
-            *(int *)(d + 4) = 3;
-            d[10] = 48;
-            d[11] = p[10];
+    float to_camera[4], velocity[4], point[4];
+    float camera_yaw, size, speed, pitch, yaw;
+    int spin_speed, i, spin;
+    char *particle, *puff;
+    FastVecSub(to_camera, g_camera_l00.pos, position);
+    camera_yaw = fast_arc_tan(to_camera[0], to_camera[1]);
+    for (i = SPARK_COUNT - 1; i >= 0; i--) {
+        FastVecScale(velocity, g_hero.gravity_dir, -(math_random_float_range(0.2f, 3.0f) * PAL_SPEED(PER_SEC(1))));
+        spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
+        size = math_random_float_range(0.3f, 0.75f) * PARTICLE_SIZE_ONE;
+        point[0] = position[0] + math_random_signed_float_range(0.0f, 0.2f);
+        point[1] = position[1] + math_random_signed_float_range(0.0f, 0.2f);
+        point[2] = position[2] + math_random_signed_float_range(0.0f, 0.2f);
+        particle = part_spawn_spinning_spark_pal(point, 0.0f, 1.0f, spin_speed, velocity, 1.01f, size, 0x7F202020, 1);
+        if (particle) {
+            particle[3] = 68;
+            *(short *)(particle + 0xA) = 75;
+            puff = particle + 32;
+            particle[9] = FloatToInt(4.0f) + 64;
+            *(float *)(puff + 0x1C) = IntToFloat(4);
+            *(int *)(puff + 4) = 3;
+            puff[10] = 48;
+            puff[11] = particle[10];
         }
-        scale = math_random_float_range(1.0f, 2.0f);
-        mag = math_random_float_range(0.0f, DEG(80));
-        direction = FastAddRotations(angle, math_random_signed_float_range(0.0f, DEG(80)));
-        vec_build_spherical_offset(dir, scale * PAL_SPEED(PER_SEC(1)), direction, mag);
-        out[0] = pos[0] + math_random_signed_float_range(0.0f, 0.1f);
-        out[1] = pos[1] + math_random_signed_float_range(0.0f, 0.1f);
-        out[2] = pos[2] + math_random_signed_float_range(0.0f, 0.1f);
-        part_spawn_cloud_pal(out, dir, 25, 127, 0x7F7F7F, id,
+        speed = math_random_float_range(1.0f, 2.0f);
+        pitch = math_random_float_range(0.0f, DEG(80));
+        yaw = FastAddRotations(camera_yaw, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(velocity, speed * PAL_SPEED(PER_SEC(1)), yaw, pitch);
+        point[0] = position[0] + math_random_signed_float_range(0.0f, 0.1f);
+        point[1] = position[1] + math_random_signed_float_range(0.0f, 0.1f);
+        point[2] = position[2] + math_random_signed_float_range(0.0f, 0.1f);
+        part_spawn_cloud_pal(point, velocity, 25, 127, 0x7F7F7F, spin_speed,
             math_random_float_range(0.1f, 0.5f) * 210000.0f, 500.0f, 1.0f, 0.0f, 1.0f);
     }
-    if (extra == 1) {
+    if (has_flash == 1) {
         Particle *last;
-        speed = 525000.0f;
-        n = math_random_int_below(255);
-        last = part_spawn_cloud_pal(pos, (float *)D_L00_001A8F20_1, 4, 127, 0x207080, n, speed, 0.0f, 1.0f, 0.0f, 1.0f);
+        size = 525000.0f;
+        spin = math_random_int_below(255);
+        last = part_spawn_cloud_pal(position, (float *)D_L00_001A8F20_1, 4, 127, 0x207080, spin, size, 0.0f, 1.0f, 0.0f, 1.0f);
         if (last) last->texture = *g_part_tex_ground_effect_l00;
-        last = part_spawn_cloud_pal(pos, (float *)D_L00_001A8F20_1, 4, 127, 0x207080, (n + 128) & 255, speed, 0.0f, 1.0f, 0.0f, 1.0f);
+        last = part_spawn_cloud_pal(position, (float *)D_L00_001A8F20_1, 4, 127, 0x207080, (spin + 128) & 255, size, 0.0f, 1.0f, 0.0f, 1.0f);
         if (last) last->texture = *g_part_tex_ground_effect_l00;
     }
 }

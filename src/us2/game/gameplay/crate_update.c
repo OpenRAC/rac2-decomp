@@ -108,10 +108,10 @@ void CrateUpdate_us2(Moby *moby)
             break;
         }
         if (hit != 0 && hit->damage > 0.0f) {
-            int do_hit = 1;
+            int doHit = 1;
 
             if (moby->oclass == MOBY_CLASS_METAL_CRATE && !(hit->flags & 0x20000)) {
-                do_hit = 0;
+                doHit = 0;
             }
             if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE) {
                 moby->state = 5;
@@ -121,9 +121,9 @@ void CrateUpdate_us2(Moby *moby)
                     moby->command = FloatToInt(math_random_float_range(5.0f, 15.0f));
                 }
                 vars->saved_color = (long long)moby->light;
-                do_hit = 0;
+                doHit = 0;
             }
-            if (do_hit) {
+            if (doHit) {
                 DestroyCrate(moby, moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE, (CrateHit *)hit);
                 crate_drop_loot_us2(moby);
             }

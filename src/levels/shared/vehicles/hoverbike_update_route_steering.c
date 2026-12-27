@@ -18,11 +18,9 @@ typedef struct {
  int fraction; float distance;
 } RouteState1006;
 
-
 extern int g_race_bike_mode __attribute__((sda));
 extern int g_current_lap;
 /* Route selection takes the object only; it reads its own state pointer. */
-extern void UpdateLinkedRouteSelection(void *);
 extern float UpdateNearestRoutePoint(void *,void *,void *,void *,int,int);
 
 /* Advance the sampled route and update its bounded lateral offset. */

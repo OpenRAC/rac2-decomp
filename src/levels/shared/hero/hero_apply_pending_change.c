@@ -32,7 +32,7 @@ void hero_apply_pending_change(void)
     if (g_frame_counter > g_progress_statistics[31].last_time)
         g_progress_statistics[31].last_time = g_frame_counter;
     g_progress_statistics[31].level_mask = g_progress_statistics[31].level_mask | (1 << g_current_map_index) | 0x80000000;
-    g_hero.pending_item[0] = math_l00_return_argument_2(newValue);
+    g_hero.pending_item[0] = math_return_argument_2_l00(newValue);
     g_hero.quick_swap_tap_timer = 0;
     g_hero.quick_swap_tap_window = 0;
 }

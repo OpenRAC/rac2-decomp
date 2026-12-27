@@ -24,6 +24,7 @@
  * SOFTWARE.
  */
 #include "structs/hero.h"
+#include "game/ui.h"
 
 extern s32 g_menu_action_target_0 __attribute__((sda));
 extern s32 g_menu_action_target_1 __attribute__((sda));
@@ -32,7 +33,6 @@ extern s32 g_menu_action_target_3 __attribute__((sda));
 extern s32 g_menu_action_target_4 __attribute__((sda));
 extern s32 g_menu_action_target_5 __attribute__((sda));
 extern s32 g_menu_action_target_6 __attribute__((sda));
-extern s32 menu_process_entry_request(void *, void *);
 
 /* Runs one of seven menu actions chosen by number. Each one passes a different settings block to a shared handler. */
 s32 menu_run_action_by_index(u32 action) {
@@ -47,7 +47,7 @@ s32 menu_run_action_by_index(u32 action) {
         case 0:
             result = &local;
             table = &g_hero;
-            (*(s32 *)((char *)table + 0x22C8)) = (*(s32 *)((char *)table + 0x1248));
+            (table->pending_item[0]) = (table->items[0].item_id);
             target = &g_menu_action_target_0;
             break;
         case 1:

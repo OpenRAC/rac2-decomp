@@ -11,7 +11,7 @@
 #include "game/save.h"
 #include "structs/vector.h"
 #include "enums/hero_anim.h"
-/* GoldBoltUpdate_pal, the PAL copy of GoldBoltUpdate: the same C, where rename gold_bolt_glow_init becomes gold_bolt_glow_init_pal; rename gfx_draw_glow_rings becomes gfx_draw_glow_rings_pal; rename part_spawn_sparkle_drift becomes part_spawn_sparkle_drift_pal; rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename anim_start_blended becomes anim_start_blended_pal; rename set_hero_animation becomes set_hero_animation_pal; rename bobbing_l01_moby_update_2 becomes bobbing_l01_moby_update_2_pal. */
+/* GoldBoltUpdate_pal, the PAL copy of GoldBoltUpdate: the same C, where rename gold_bolt_glow_init becomes gold_bolt_glow_init_pal; rename gfx_draw_glow_rings becomes gfx_draw_glow_rings_pal; rename part_spawn_sparkle_drift becomes part_spawn_sparkle_drift_pal; rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename anim_start_blended becomes anim_start_blended_pal; rename set_hero_animation becomes set_hero_animation_pal; rename bobbing_moby_update_2_l01 becomes bobbing_moby_update_2_l01_pal. */
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "pvars/gold_bolt4688.h"
@@ -37,7 +37,7 @@ extern void gold_bolt_glow_init_pal(void *);
 extern void gfx_draw_glow_rings_pal(void *);
 extern void part_spawn_sparkle_drift_pal(void *);
 extern void gold_bolt_cam_update(void *);
-extern void bobbing_l01_moby_update_2_pal(void *);
+extern void bobbing_moby_update_2_l01_pal(void *);
 extern void value_set_entry_by_index_pal(s32, s32);
 extern void hero_reset_for_area_start(s32);
 extern void hero_reset_position_and_direction_pal(void *, void *, s32, s32);
@@ -148,7 +148,7 @@ void GoldBoltUpdate_pal(Moby *moby) {
         qcopy((Vec4A *)moby->position, (Vec4A *)g_hero.motion.pos);
         qcopy((Vec4A *)moby->rot, (Vec4A *)g_hero.motion.rot);
         if (moby->seq == 1) {
-            bobbing_l01_moby_update_2_pal(moby);
+            bobbing_moby_update_2_l01_pal(moby);
             if (!math_random_int_below(10)) {
                 part_spawn_sparkle_drift_pal(moby);
             }

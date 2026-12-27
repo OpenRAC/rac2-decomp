@@ -10,7 +10,7 @@
 /* gfx_draw_flash_quad: a 16-byte vector with a quadword view, the 4-row basis the vertex
    transform reads (three axes and a position) and the 144-byte packet with a quad's vertices,
    colours and UVs. */
-typedef struct { Vec4 row[3]; Vec4 position; } Frame;
+typedef struct { Vec4 row[3]; Vec4 position; } GfxScreenQuadFrame;
 extern Vec4 g_museum_screen_quad_corners[4];
 
 extern Vec4 g_museum_screen_quad_camera_position;
@@ -22,7 +22,7 @@ void gfx_draw_screen_quad(Vec4 *position, float size, float offset, float roll,
                        float unused, float jitter, int texture, int mode)
 {
     WorldQuad packet;
-    Frame frame;
+    GfxScreenQuadFrame frame;
     /* One 64-byte scratch area: the roll angles (later the offset), then the roll rotation,
        whose first two rows are reused for the projection's centre and point. */
     struct {

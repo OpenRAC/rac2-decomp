@@ -4,7 +4,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/particles.h"
-
+#include "game/moby.h"
 
 extern int g_explosion_outer_count __attribute__((sda));
 extern int g_explosion_inner_count __attribute__((sda));
@@ -18,8 +18,8 @@ extern int g_explosion_trail_sprite __attribute__((sda));
 extern float g_explosion_pos_offset_a __attribute__((sda));
 extern float g_explosion_pos_offset_b __attribute__((sda));
 extern float g_explosion_accel_jitter __attribute__((sda));
-extern float g_explosion_l01_speed_min __attribute__((sda));
-extern float g_explosion_l01_speed_max __attribute__((sda));
+extern float g_explosion_speed_min_l01 __attribute__((sda));
+extern float g_explosion_speed_max_l01 __attribute__((sda));
 extern float g_explosion_rise_min __attribute__((sda));
 extern float g_explosion_rise_max __attribute__((sda));
 extern float g_explosion_gravity __attribute__((sda));
@@ -27,10 +27,9 @@ extern float g_explosion_vel_scale __attribute__((sda));
 extern float g_explosion_accel_scale __attribute__((sda));
 extern float g_explosion_spread_max __attribute__((sda));
 extern float g_explosion_particle_size __attribute__((sda));
-extern void SpawnExplosionEffects(void *, void *, int, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 /* Emits randomized particle trails, then the owner's explosion effect. */
 /* Sprays random trails of particles, then starts the explosion effect. */
-void part_l01_spawn_explosion_particles(Moby *moby, void *base_velocity)
+void part_spawn_explosion_particles_l01(Moby *moby, void *base_velocity)
 {
     float pos[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
@@ -46,7 +45,7 @@ void part_l01_spawn_explosion_particles(Moby *moby, void *base_velocity)
         vec_add_random_offset(pos, g_explosion_pos_offset_a);
         pos[2] += 0.25f;
         angle = math_random_angle();
-        speed = math_random_float_range(g_explosion_l01_speed_min, g_explosion_l01_speed_max);
+        speed = math_random_float_range(g_explosion_speed_min_l01, g_explosion_speed_max_l01);
         rise = math_random_float_range(g_explosion_rise_min, g_explosion_rise_max);
         spread = math_random_float_range(0.0f, g_explosion_spread_max);
         FastVecScale(vel, base_velocity, spread * PER_SEC(1));

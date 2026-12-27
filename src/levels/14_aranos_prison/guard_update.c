@@ -19,18 +19,14 @@ extern float g_guard_random_range[] __attribute__((sda));
 extern float g_guard_random_range_gp[] SDATA(D_L14_001B18B8);
 extern int g_level_frame_count_l14[] __attribute__((sda));
 extern void guard_update_common(void *);
-extern void moby_l02_explode_and_remove(void *);
-extern int moby_run_entry_hook_by_mode(void *,void *,int);
-extern void turret_clamp_aim_yaw_pitch(void *);
 extern int coll_test_hit_at_bone(void *,int,float,float,int,float,int,int,int);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
-extern void moby_reset_turn_place(void *);
 extern void group_marker_update_pulse(void *);
 
 /* Prison guard update: a state machine that idles, wanders, chases and shoots at
    the hero, then turns and resets its place. */
-void guard_l14_update(Moby *moby) {
-    AranosPrisonGuardVars *vars = moby->pvars;
+void guard_update_l14(Moby *moby) {
+    AranosPrisonGuardVars *vars = (AranosPrisonGuardVars *)moby->pvars;
     VecQuad vec;
     int flags;
     float angle, speed;
@@ -77,8 +73,8 @@ void guard_l14_update(Moby *moby) {
         }
         break;
     case 3:
-        flags=moby_dispatch_action_by_kind(moby,(char *)vars+0x50);
-        if (flags&1) moby_l02_explode_and_remove(moby);
+        flags=moby_dispatch_action_by_kind(moby,&vars->reaction);
+        if (flags&1) moby_explode_and_remove_l02(moby);
         else if (flags&2) {
             if (vars->sees_target==1) moby_set_state(moby,9,2);
             else {
@@ -110,9 +106,9 @@ void guard_l14_update(Moby *moby) {
             vars->step_target[1]=FastSin(angle)*speed;
             vars->step_target[2]=0.0f;
             FastVecAdd(vars->step_target,vars->step_target,vars->home);
-            if (*(int *)((char *)vars + 0x218)!=-1) {
+            if (*(int *)&vars->path!=-1) {
                 vec=*(VecQuad *)vars->home;
-                path_clamp_move_to_area(&vec,vars->step_target,vars->step_target,*(int *)((char *)vars + 0x218),1.5f);
+                path_clamp_move_to_area(&vec,vars->step_target,vars->step_target,*(int *)&vars->path,1.5f);
             }
         }
         moby_run_entry_hook_by_mode(moby,vars->step_target,0);
@@ -211,7 +207,7 @@ void guard_l14_update(Moby *moby) {
             vars->move.flags&=~0x11;
         }
         break;
-    case 12: moby_l02_explode_and_remove(moby); break;
+    case 12: moby_explode_and_remove_l02(moby); break;
     }
     moby_reset_turn_place(moby);
     if (moby->in_view) group_marker_update_pulse(moby);

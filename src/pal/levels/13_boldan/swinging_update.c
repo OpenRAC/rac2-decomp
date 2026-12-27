@@ -12,8 +12,8 @@ extern f32 math_approach_target_with_direction_mode(f32 *, f32, u8 *, f32, f32, 
 /* Swings the object between two angles, pausing 120 frames at each end, with a sound at each swing (PAL: counts the same frames). */
 void swinging_update_pal(Moby *moby) {
     SwingingVars *vars = moby->pvars;
-    u16 frame_count;
-    s32 next_frame_count;
+    u16 ticks;
+    s32 next_ticks;
     u32 state = moby->state;
 
     switch (state) {
@@ -29,9 +29,9 @@ void swinging_update_pal(Moby *moby) {
             PlayMobySound(0, 0, moby);
         math_approach_target_with_direction_mode(moby->rot, vars->goal_angle, (u8 *)vars + 4, PAL_ACCEL(DEG_PER_SEC(3)), PAL_ACCEL(DEG_PER_SEC(3)),
                       PAL_SPEED(PER_SEC(DEG(360))), 0);
-        frame_count = moby->state_time;
-        if (frame_count < 0x79) {
-            next_frame_count = frame_count + 1;
+        ticks = moby->state_time;
+        if (ticks < 0x79) {
+            next_ticks = ticks + 1;
             break;
         }
         moby_set_state(moby, 3, -1);
@@ -42,9 +42,9 @@ void swinging_update_pal(Moby *moby) {
             PlayMobySound(0, 0, moby);
         math_approach_target_with_direction_mode(moby->rot, vars->start_angle, (u8 *)vars + 4, PAL_ACCEL(DEG_PER_SEC(3)),
                       PAL_ACCEL(DEG_PER_SEC(3)), PAL_SPEED(PER_SEC(DEG(360))), 0);
-        frame_count = moby->state_time;
-        if (frame_count < 0x79) {
-            next_frame_count = frame_count + 1;
+        ticks = moby->state_time;
+        if (ticks < 0x79) {
+            next_ticks = ticks + 1;
             break;
         }
         moby_set_state(moby, 1, -1);
@@ -56,5 +56,5 @@ void swinging_update_pal(Moby *moby) {
     default:
         return;
     }
-    moby->state_time = next_frame_count;
+    moby->state_time = next_ticks;
 }

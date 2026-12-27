@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/pad.h"
 #include "structs/menu.h"
+#include "game/ui.h"
 
 extern MenuSystem g_menu_system;
 extern char g_page_level_select[];
@@ -11,7 +12,6 @@ extern char g_page_quick_select[];
 extern char g_page_gadgets[];
 extern volatile int g_pause_menu_busy_flag __attribute__((sda));
 extern int (*g_menu_page_input_handlers[])(int);
-extern void menu_start_notice_if_unpaused(void);
 extern int mission_screen_place_parts_call_us2(int);
 extern int map_page_update_us2(int);
 extern int list_screen_layout_call_us2(int);

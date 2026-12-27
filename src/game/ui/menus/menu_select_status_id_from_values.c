@@ -12,7 +12,7 @@ typedef struct {
 
 extern GameFlagTable g_game_flag_table;
 extern ScenePlayedBits g_scene_played_bits;
-extern unsigned short ref_L00_0030EDB0_00;
+extern unsigned short g_menu_status_text_id;
 
 #define FLAG (((Flag *)&g_game_flag_table)->value)
 #define WORD (g_scene_played_bits.state)
@@ -21,15 +21,15 @@ extern unsigned short ref_L00_0030EDB0_00;
 int menu_select_status_id_from_values(void)
 {
     if (FLAG == 0 && WORD >= 0) {
-        ref_L00_0030EDB0_00 = 0x1F;
+        g_menu_status_text_id = 0x1F;
         return 0;
     }
     if (FLAG != 0 && WORD >= 0) {
-        ref_L00_0030EDB0_00 = 0x20;
+        g_menu_status_text_id = 0x20;
         return 1;
     }
     if (FLAG == 0 && WORD < 0) {
-        ref_L00_0030EDB0_00 = 0x1F;
+        g_menu_status_text_id = 0x1F;
         return 2;
     }
     return 0;

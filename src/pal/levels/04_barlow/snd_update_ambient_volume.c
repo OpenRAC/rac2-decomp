@@ -14,18 +14,18 @@ extern int snd_compute_falloff(void *, float, float, float);
 typedef struct { int sound, minTime, maxTime, timer, handle, target; float start, end; } AmbientState;
 
 /* Updates an ambient sound inside a transformed volume, including its voice position. */
-void snd_update_ambient_volume_pal(unsigned char *moby)
+void snd_update_ambient_volume_pal(unsigned char *obj)
 {
     float pos[4], scale[4], delta[4], extent[4];
-    AmbientState *ambient = *(AmbientState **)(moby+8);
+    AmbientState *ambient = *(AmbientState **)(obj+8);
     float outer, distance, time, edge;
     int volume, flags;
     VoicePoolRow *slot;
-    scale[2] = scale[1] = scale[0] = *(float *)(moby+0xC);
-    FastVecSub(pos,g_camera_l04.pos,moby+0x40);
+    scale[2] = scale[1] = scale[0] = *(float *)(obj+0xC);
+    FastVecSub(pos,g_camera_l04.pos,obj+0x40);
     pos[3] = 0;
-    matrix_mul_vec3(delta,pos,moby+0x50);
-    matrix_mul_vec3(extent,scale,moby+0x50);
+    matrix_mul_vec3(delta,pos,obj+0x50);
+    matrix_mul_vec3(extent,scale,obj+0x50);
     outer = FastVecLength(extent);
     distance = FastVecLength(delta);
     if (distance < outer) {
@@ -54,22 +54,22 @@ void snd_update_ambient_volume_pal(unsigned char *moby)
         }
         slot=VOICE_ROW(ambient->handle);
         if(g_level_sounds_l04[ambient->sound*32+24]) flags=20;
-        if((unsigned char *)slot->voice.owner_context!=moby || !slot->voice.state) {
+        if((unsigned char *)slot->voice.owner_context!=obj || !slot->voice.state) {
             if(fast_dec_word_timer(&ambient->timer)) {
-                ambient->handle=snd_start_from_table_entry(ambient->sound,flags,moby,volume);
+                ambient->handle=snd_start_from_table_entry(ambient->sound,flags,obj,volume);
                 if(ambient->maxTime>0) ambient->timer=(ambient->minTime+math_random_int_below(ambient->maxTime-ambient->minTime))*50.0f;
             } else ambient->handle=-1;
         }
         if(ambient->handle!=-1) {
             snd_set_slot_field(ambient->handle,volume);
-            matrix_mul_vec3(pos,delta,moby+0x10);
-            FastVecAdd(pos,pos,moby+0x40);
+            matrix_mul_vec3(pos,delta,obj+0x10);
+            FastVecAdd(pos,pos,obj+0x40);
             qcopy((unsigned char *)g_sound_state.voices[ambient->handle].position.i,pos);
         }
     } else {
         if(ambient->handle!=-1) {
-            VoicePoolRow *old_slot = VOICE_ROW(ambient->handle);
-            if((unsigned char *)old_slot->voice.owner_context==moby && old_slot->voice.state) snd_stop_voice(ambient->handle);
+            VoicePoolRow *oldSlot = VOICE_ROW(ambient->handle);
+            if((unsigned char *)oldSlot->voice.owner_context==obj && oldSlot->voice.state) snd_stop_voice(ambient->handle);
         }
         ambient->handle=-1;
     }

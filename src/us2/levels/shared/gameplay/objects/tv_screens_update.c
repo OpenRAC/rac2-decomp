@@ -4,7 +4,7 @@
 #include "game/moby.h"
 
 
-/* tv_l01_screens_update_us2, the USA v2.00 copy of tv_l01_screens_update: the same C with one more
+/* tv_screens_update_l01_us2, the USA v2.00 copy of tv_screens_update_l01: the same C with one more
  * test first in case 1. */
 
 extern s32 g_current_game_mode_l01 __attribute__((sda));
@@ -13,7 +13,7 @@ extern s32 g_current_map_index __attribute__((sda));
 extern void math_store_angle_update_result(s8 *, s8 *, f32, s32, s32);
 
 /* Updates a level 1 TV screen moby, turning it with the hero control mode (USA v2.00, skipped on map 0x33). */
-void tv_l01_screens_update_us2(Moby *moby) {
+void tv_screens_update_l01_us2(Moby *moby) {
     s8 *vars;
     u8 state;
 

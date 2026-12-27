@@ -36,23 +36,23 @@ extern int coll_sweep_from_object(void *, void *, float, int, int, float, float,
 void snivelak_missile_update_pal(Moby *moby)
 {
     MissileState *state = moby->pvars;
-    float old_position[4] __attribute__((aligned(16)));
+    float oldPosition[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     int handle, i;
     MissileTiming *timing;
     float *rate;
-    Vec4 *segment_end;
+    Vec4 *segmentEnd;
     switch (moby->state) {
     case 0: {
         VoicePoolRow *rec = VOICE_ROW(state->sound);
         if ((u8 *)rec->voice.moby != moby || !rec->voice.state)
             state->sound = PlayMobySound(0, 4, moby);
-        qcopy(old_position, moby->position);
+        qcopy(oldPosition, moby->position);
         qcopy(moby->position, state->point);
         timing = &state->timing;
         rate = state->timing.rate;
-        segment_end = &state->point[1];
+        segmentEnd = &state->point[1];
         for (i = 0; i < 3; i++) {
             if (i == 0 || timing->progress[i-1] > g_snivelak_missile_progress_limit) {
                 math_step_value_toward_target(&timing->progress[i],
@@ -63,7 +63,7 @@ void snivelak_missile_update_pal(Moby *moby)
                 if (i == 2 && state->timing.progress[1] > 0.95f && moby->next_seq)
                     anim_start_blended_pal(moby, 0, 0, 17);
             }
-            FastVecSub(delta, &segment_end[i], &state->point[i]);
+            FastVecSub(delta, &segmentEnd[i], &state->point[i]);
             FastVecScale(delta, delta, timing->progress[i]);
             FastVecAdd(moby->position, moby->position, delta);
         }
@@ -94,10 +94,10 @@ void snivelak_missile_update_pal(Moby *moby)
             DeleteMoby(moby);
         } else {
             if (state->timing.progress[2] >= 1.0f) moby_set_state(moby, 1, -1);
-            if (CollLine(old_position, moby->position, 0, moby, 0)) {
+            if (CollLine(oldPosition, moby->position, 0, moby, 0)) {
                 if ((u8 *)g_collision_hit_l16.moby &&
-                    (*(short *)((u8 *)g_collision_hit_l16.moby + 0xaa) == 0xf78 ||
-                     *(short *)((u8 *)g_collision_hit_l16.moby + 0xaa) == 0x7e8)) return;
+                    (g_collision_hit_l16.moby->oclass == 0xf78 ||
+                     g_collision_hit_l16.moby->oclass == 0x7e8)) return;
             } else {
                 if (!(state->timing.progress[1] >= 0.9f)) return;
                 if (!coll_test_point(moby->position, 0, moby, 1.5f)) return;
@@ -115,9 +115,9 @@ void snivelak_missile_update_pal(Moby *moby)
         }
         state->sound = -1;
         PlayMobySound(1, 0, moby);
-        FastVecSub(old_position, g_camera_l16.pos, moby->position);
-        vec_scale_to_length(old_position, old_position, 1.0f);
-        part_spawn_blast_effect_moby_pal(moby, moby->position, old_position, 0.0f);
+        FastVecSub(oldPosition, g_camera_l16.pos, moby->position);
+        vec_scale_to_length(oldPosition, oldPosition, 1.0f);
+        part_spawn_blast_effect_moby_pal(moby, moby->position, oldPosition, 0.0f);
         coll_sweep_from_object(moby, moby->position, 2.0f, 0x10001, 0, 5.0f, 1.0f, 1, 0);
         DeleteMoby(moby);
         break;

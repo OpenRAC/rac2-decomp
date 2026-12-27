@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Classes 2155, 2157.
  * Its update: group_switch_update.
@@ -17,7 +19,7 @@ typedef struct GroupSwitchVars {
     /* 0x1C */ f32 margin;
     /* 0x20 */ u8 pad_20[0x10];
     /* 0x30 */ void *path;
-    /* 0x34 */ void *neighbour;
+    /* 0x34 */ struct Moby *neighbour;
     /* 0x38 */ f32 next_speed;
     /* 0x3C */ u8 pad_3C[0x4];
     /* 0x40 */ s32 loop;

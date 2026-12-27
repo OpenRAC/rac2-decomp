@@ -26,7 +26,6 @@ extern ArenaCameraEntry *g_cuboids_l11[] MACRO_ADDR;
 extern WeaponRow g_weapon_table_l11[];
 extern int g_level_state_flags[] __attribute__((sda));
 extern int g_current_game_mode_l11[] MACRO_ADDR;
-extern void moby_reset_matching_effects_alt(u8 *);
 extern void hero_reset_position_and_direction_pal(float *, float *, int, int);
 extern void value_set_entry_by_index_pal(int, int);
 extern void anim_start_blended_pal(u8 *, int, int, int);

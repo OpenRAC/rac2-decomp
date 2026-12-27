@@ -7,6 +7,7 @@
 #include "pvars/megaturret_glove.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/render.h"
 typedef struct {
     float v[4];
 } InputVector __attribute__((aligned(16)));
@@ -15,7 +16,6 @@ extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, v
 extern void start_equipped_item_animation_pal(void);
 extern char *megaturret_spawn_shot_pal(void *, void *, void *);
 extern void cancel_hero_item_animation_pal(void);
-extern void ref_L00_003C8828_00(void (*)(void *), void *);
 extern void owner_effect_draw_active_pal(void *);
 
 /* Per-frame update of the Megaturret Glove weapon (moby class 2661). It aims, waits for the fire button, then after a short delay launches the turret and cools down (PAL). */
@@ -72,5 +72,5 @@ void megaturret_glove_update_pal(Moby *owner)
             owner->state = 1;
         break;
     }
-    ref_L00_003C8828_00(owner_effect_draw_active_pal, owner);
+    gfx_register_overlay_draw_callback(owner_effect_draw_active_pal, owner);
 }

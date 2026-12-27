@@ -14,46 +14,46 @@ extern f32 g_explosion_piece_offsets[] SDATA(D_L12_001B22B0);
 extern int cam_moby_update_pal(unsigned char *);
 
 /* Counts down a short timer, then blows up with an explosion and sound and drops a smaller piece of debris (PAL: 50 Hz timings). */
-void timed_explosion_debris_update_pal(Moby *moby)
+void timed_explosion_debris_update_pal(Moby *self)
 {
-    s32 *vars = moby->pvars;
+    s32 *vars = self->pvars;
     s32 life;
-    Moby *piece;
-    u16 hit_flags;
-    f32 blast_pos[4];
+    Moby *obj;
+    u16 flags;
+    f32 vec[4];
 
-    int state = moby->state;
+    int state = self->state;
 
     switch (state) {
     case 0:
         *(s16 *)((u8 *)vars + 0x34) = ((s32)(math_random_int_range(20, 50)) * 5 + 2) / 6;
-        moby_set_state(moby, 1, -1);
+        moby_set_state(self, 1, -1);
         break;
     case 1:
         life = *(s16 *)((u8 *)vars + 0x34);
-        if (life < 0 || cam_moby_update_pal(moby)) {
-            matrix_mul_vec3(blast_pos, (u8 *)vars + 0x20, moby->rot_rows);
-            piece = 0;
-            FastVecAdd(blast_pos, moby->position, blast_pos);
-            SpawnExplosion_pal(blast_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, state, state, 0, 0);
-            snd_play_from_class_bank(2, 0, moby, 0x12B1);
-            hit_flags = moby->parts_left;
-            if (hit_flags & 1)
-                piece = CreateMoby(0x12E0);
-            else if (hit_flags & 2)
-                piece = CreateMoby(0x12E1);
-            else if (hit_flags & 4)
-                piece = CreateMoby(0x12E2);
-            if (piece != 0) {
-                qcopy(piece->position, blast_pos);
-                piece->scale = piece->pclass->scale *
-                                       (moby->scale / moby->pclass->scale);
-                mem_copy_aligned(piece->rot_rows, moby->rot_rows, 0x18);
-                part_explode_object_into_pieces_pal(piece, g_explosion_piece_offsets, g_explosion_piece_table_b, g_explosion_piece_table_c, 0xFF, -1,
+        if (life < 0 || cam_moby_update_pal(self)) {
+            matrix_mul_vec3(vec, (u8 *)vars + 0x20, self->rot_rows);
+            obj = 0;
+            FastVecAdd(vec, self->position, vec);
+            SpawnExplosion_pal(vec, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, state, state, 0, 0);
+            snd_play_from_class_bank(2, 0, self, 0x12B1);
+            flags = self->parts_left;
+            if (flags & 1)
+                obj = CreateMoby(0x12E0);
+            else if (flags & 2)
+                obj = CreateMoby(0x12E1);
+            else if (flags & 4)
+                obj = CreateMoby(0x12E2);
+            if (obj != 0) {
+                qcopy(obj->position, vec);
+                obj->scale = obj->pclass->scale *
+                                       (self->scale / self->pclass->scale);
+                mem_copy_aligned(obj->rot_rows, self->rot_rows, 0x18);
+                part_explode_object_into_pieces_pal(obj, g_explosion_piece_offsets, g_explosion_piece_table_b, g_explosion_piece_table_c, 0xFF, -1,
                                   g_explosion_piece_effect, 0xF, 0xFF, 0xFF, 0);
-                DeleteMoby(piece);
+                DeleteMoby(obj);
             }
-            DeleteMoby(moby);
+            DeleteMoby(self);
         } else {
             *(s16 *)((u8 *)vars + 0x34) = life - 1;
         }

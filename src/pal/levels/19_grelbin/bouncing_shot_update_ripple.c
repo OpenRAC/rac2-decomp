@@ -42,7 +42,7 @@ extern void *part_spawn_water_drop_pal(void *, void *, int, int);
 extern void part_spawn_big_explosion_pal(void *, void *, void *);
 
 /* Bouncing shot that rises, flies and splashes in water: it ripples the water, then bounces off what it hits or ends (PAL: 50 Hz speeds). */
-void bouncing_l19_shot_update_ripple_pal(Moby *obj) {
+void bouncing_shot_update_ripple_l19_pal(Moby *obj) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -145,11 +145,11 @@ void bouncing_l19_shot_update_ripple_pal(Moby *obj) {
 
 
 extern unsigned char g_bouncing_weapon_index;
-extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
+extern void part_spawn_impact_burst_l00_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
 
 /* Bouncing shot that flies on a camera-facing path: it bounces off what it hits and ends after a few bounces (PAL: 50 Hz speeds). */
-void bouncing_l19_shot_update_view_pal(Moby *obj) {
+void bouncing_shot_update_view_l19_pal(Moby *obj) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
@@ -217,6 +217,6 @@ void bouncing_l19_shot_update_view_pal(Moby *obj) {
         if (ctx->unk_14 < 17)
             part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst_pal(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00_pal(obj, &frame.velocity, &frame.normal);
     }
 }

@@ -68,9 +68,9 @@ void UpdateSnivelakBossDamage(Moby *moby)
             state->body = (unsigned char *)&pool->bsphere[bodyIndex * 64];
         }
         moby->flags |= MOBY_TAKES_HITS;
-        *(unsigned short *)((state->body) + 0x34) |= 0x4000;
+        state->body->flags |= 0x4000;
         moby->draw_dist = 500;
-        *(unsigned short *)((state->body) + 0x32) = 500;
+        state->body->draw_dist = 500;
         moby->flags |= MOBY_HAS_SHADOW;
         FastMemSet(speech, 0, 48);
         state->voice_delay = 0;
@@ -96,7 +96,7 @@ void UpdateSnivelakBossDamage(Moby *moby)
             damage->damage *= 0.2f;
             if (attacker->oclass == 0x5c9) damage->damage *= 0.05f;
         }
-        else gfx_start_color_fade((int)moby, (char *)((u8 *)state + 0x50));
+        else gfx_start_color_fade((int)moby, (char *)(&state->fade));
         amount = moby_update_aim_target_strength(moby, damage);
         ApproachValue(&state->info.health, 0.0f, amount);
         if (g_snivelak_target && moby->behavior != 3 && state->info.health < state->next_health) {

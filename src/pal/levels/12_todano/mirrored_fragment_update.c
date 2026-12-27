@@ -15,43 +15,43 @@ extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,i
 extern CollisionHit g_collision_hit_l12;
 
 /* Mirrors its linked object, then moves and destroys the detached fragment. */
-void mirrored_fragment_update_pal(Moby *moby) {
-    MirroredFragmentVars *vars=moby->pvars;Moby *tracked=vars->tracked;
+void mirrored_fragment_update_pal(Moby *object) {
+    MirroredFragmentVars *data=object->pvars;Moby *tracked=data->tracked;
     if(tracked && tracked->oclass==MOBY_CLASS_UNMARKED_COUNTED_TARGET && tracked->state!=MOBY_FREE && tracked->state!=MOBY_DELETED) {
-        moby->flags&=~(MOBY_HIDDEN | MOBY_NO_UPDATE);
-        moby->flags|=*(u16 *)((vars->tracked)+0x34)&3;
-        switch(moby->state) {
-        case 0: moby->state=1; qzero_nc(vars->velocity);break;
+        object->flags&=~(MOBY_HIDDEN | MOBY_NO_UPDATE);
+        object->flags|=data->tracked->flags&3;
+        switch(object->state) {
+        case 0: object->state=1; qzero_nc(data->velocity);break;
         case 1:
-            tracked=vars->tracked;
-            moby->scale=moby->pclass->scale*tracked->scale / tracked->pclass->scale;
-            moby->light=*(u64 *)((vars->tracked)+0x38);break;
+            tracked=data->tracked;
+            object->scale=object->pclass->scale*tracked->scale / tracked->pclass->scale;
+            object->light=data->tracked->light;break;
         case 2: return;
         default: break;
         case 3:
-            FastVecAdd(moby->position,moby->position,vars->direction);
-            FastVecScale(vars->direction,vars->direction,0.995f);
-            if(coll_test_point(moby->position,0,moby,2.0f)) {
+            FastVecAdd(object->position,object->position,data->direction);
+            FastVecScale(data->direction,data->direction,0.995f);
+            if(coll_test_point(object->position,0,object,2.0f)) {
                 Moby *hit=g_collision_hit_l12.moby;
                 if(hit) {
-                    int class_id=hit->oclass;
-                    if(class_id==0x191 || class_id==0x184 || class_id==0x185 || class_id==0x186 || class_id==0x187 || class_id==0x188 || class_id==0x189 || class_id==0x18A || class_id==0x18B || class_id==0x18C || class_id==0x18F || class_id==0x190) goto rotate;
+                    int type=hit->oclass;
+                    if(type==0x191 || type==0x184 || type==0x185 || type==0x186 || type==0x187 || type==0x188 || type==0x189 || type==0x18A || type==0x18B || type==0x18C || type==0x18F || type==0x190) goto rotate;
                 }
-                reflect_vector(vars->direction,vars->direction,g_collision_hit_l12.normal.f);moby->state=4;
+                reflect_vector(data->direction,data->direction,g_collision_hit_l12.normal.f);object->state=4;
             }
 rotate:
-            moby->rot[0]=FastAddRotations(moby->rot[0],vars->spin_x);
-            moby->rot[1]=FastAddRotations(moby->rot[1],vars->spin_y);
-            moby->rot[2]=FastAddRotations(moby->rot[2],vars->spin_z);
-            vars->spin_x*=0.999f;vars->spin_y*=0.999f;vars->spin_z*=0.999f;
-            if(moby->position[0]<10 || moby->position[0]>1013 || moby->position[1]<10 || moby->position[1]>1013 || moby->position[2]<10 || moby->position[2]>1013 || (fast_dec_word_timer((u8 *)vars+0x40) && !moby->in_view)) {
+            object->rot[0]=FastAddRotations(object->rot[0],data->spin_x);
+            object->rot[1]=FastAddRotations(object->rot[1],data->spin_y);
+            object->rot[2]=FastAddRotations(object->rot[2],data->spin_z);
+            data->spin_x*=0.999f;data->spin_y*=0.999f;data->spin_z*=0.999f;
+            if(object->position[0]<10 || object->position[0]>1013 || object->position[1]<10 || object->position[1]>1013 || object->position[2]<10 || object->position[2]>1013 || (fast_dec_word_timer((u8 *)data+0x40) && !object->in_view)) {
 destroy:
-                DeleteMoby(moby);
+                DeleteMoby(object);
             }
             break;
         case 4:
-            SpawnExplosionEffects_pal(moby,vars->direction,0,2,4,10,3,16,4,2,9,1,-1,15,1,1,-1,0,0x810001);
-            DeleteMoby(moby);break;
+            SpawnExplosionEffects_pal(object,data->direction,0,2,4,10,3,16,4,2,9,1,-1,15,1,1,-1,0,0x810001);
+            DeleteMoby(object);break;
         }
     } else goto destroy;
 }

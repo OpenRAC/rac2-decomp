@@ -25,11 +25,11 @@
  * SOFTWARE.
  */
 #include "structs/ui.h"
+#include "game/render.h"
 
 extern void SetupGifPaging(s32);
 extern void text_draw_centered_small(s32, s32, u64, s32, s32);
 extern char *GetLocalizedString(s32);
-extern void gfx_draw_scaled_object(s32, f32, f32, s32, f32, f32);
 extern void *image_table_find(s32, s32);
 extern UiState *g_ui;
 extern s32 g_popup_simple_offset_a;

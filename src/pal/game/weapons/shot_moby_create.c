@@ -12,14 +12,14 @@ extern int g_shot_moby_count __attribute__((sda));
 
 /* Initialize a kind-0xA82 object and its private record. */
 char *shot_moby_create_pal(void *position, void *direction,
-                  float speed, float param_68, float param_70, float param_74,
+                  float value60, float value68, float value70, float value74,
                   unsigned char color0, unsigned char color1,
                   unsigned char color2, unsigned char color3,
                   unsigned short flags, void *owner)
 {
     Moby *object;
     TargetSeekingProjectileVars *data;
-    unsigned int alpha;
+    unsigned int initial;
 
     if (g_shot_moby_count < 17)
         return 0;
@@ -27,23 +27,23 @@ char *shot_moby_create_pal(void *position, void *direction,
     if (object != 0) {
         data = object->pvars;
         vec_copy(object->position, position);
-        vec_scale_to_length(data, direction, speed * PAL_SPEED(PER_SEC(1)));
-        alpha = 255;
+        vec_scale_to_length(data, direction, value60 * PAL_SPEED(PER_SEC(1)));
+        initial = 255;
         object->state = 0;
-        object->draw_dist = alpha;
-        object->update_dist = alpha;
+        object->draw_dist = initial;
+        object->update_dist = initial;
         data->owner = owner;
         data->unk_54 = 0;
         object->scale = 0.015f;
         object->flags |= MOBY_OWN_MATRIX;
-        data->speed = speed;
-        data->unk_68 = param_68;
-        data->unk_70 = param_70;
+        data->speed = value60;
+        data->unk_68 = value68;
+        data->unk_70 = value70;
         data->color_78 = color0;
         data->color_79 = color1;
         data->color_7A = color2;
         data->color_7B = color3;
-        data->unk_74 = param_74;
+        data->unk_74 = value74;
         data->unk_5C = 0;
         data->unk_7E = flags;
         data->unk_58 = 0;

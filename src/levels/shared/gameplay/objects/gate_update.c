@@ -8,15 +8,15 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/collision.h"
 
 typedef struct { int child[4]; int destroy_on_child; int close_volume; int block_volume; int group; } GateContext;
 extern short *g_moby_group_lists_l00[];
 extern Moby *g_moby_pool_start_l00;
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
-extern int coll_test_point(void *, int, void *, float);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,int);
 /* Updates a gate: opens when the player is near, closes again, and breaks if a linked object is destroyed. */
-void gate_l00_update(Moby *gate)
+void gate_update_l00(Moby *gate)
 {
     GateContext *context=gate->pvars;
     int i;

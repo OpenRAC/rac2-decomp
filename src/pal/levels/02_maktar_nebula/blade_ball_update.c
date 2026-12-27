@@ -14,6 +14,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "pal_frames.h"
 
 extern LevelPath *g_paths_l02[];
 extern float g_blade_ball_turn_rate_x __attribute__((sda));
@@ -33,7 +34,7 @@ extern void moby_set_anim_type_three_pal(void *, s32, s32);
 extern void blade_ball_explode_pal(u8 *);
 extern char *arena_get_camera_point(char *);
 extern s32 arena_get_state_word(char *);
-extern int moby_l01_turn_toward_target_pal(char *, char *);
+extern int moby_turn_toward_target_l01_pal(char *, char *);
 extern s32 moby_turn_toward_target_and_step_pal(char *, float *, float);
 /* The second GPR is a bone index, consumed by moby_transform_joint_to_world. */
 extern s32 coll_test_hit_at_bone(float, float, float, void *, s32, s32, s32, s32, s32);
@@ -57,10 +58,10 @@ void blade_ball_update_pal(Moby *object)
     state = object->pvars;
     blade_ball_update_common_pal(object);
     if (state->target) {
-        target.q = *(VecQuad *)((state->target) + 0x10);
-        fast_arc_tan(*(float *)((state->target) + 0x10) - object->position[0], *(float *)((state->target) + 0x14) - object->position[1]);
+        target.q = *(VecQuad *)(((void *)state->target) + 0x10);
+        fast_arc_tan(state->target->position[0] - object->position[0], state->target->position[1] - object->position[1]);
     } else {
-        target.q = *(VecQuad *)(Vec4 *)&g_hero.motion;
+        target.q = ((Vec4 *)&g_hero.motion)->q;
         fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
     }
     range = vec_distance_xy(object->position, &target);
@@ -84,7 +85,7 @@ void blade_ball_update_pal(Moby *object)
     }
     ground = 0;
     if (object->parent)
-        ground = (u8 *)arena_get_camera_point(object->parent);
+        ground = (float *)arena_get_camera_point(object->parent);
     switch (object->state) {
     case 3:
         if (flag_set_first_pending(object)) {
@@ -96,7 +97,7 @@ void blade_ball_update_pal(Moby *object)
         else if (object->command == 1) {
             if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent)))
                 moby_set_state(object, 7, 3);
-            moby_l01_turn_toward_target_pal((char *)object, arena_get_camera_point(object->parent));
+            moby_turn_toward_target_l01_pal((char *)object, arena_get_camera_point(object->parent));
         }
         break;
     case 4:
@@ -178,12 +179,12 @@ void blade_ball_update_pal(Moby *object)
         object->anim_speed = 1.75f;
         math_step_value_toward_target(&object->position[2], &state->move.velocity[2], *(float *)(ground + 8) + 0.7f, PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(10)));
         if (range >= 1.7f)
-            moby_l01_turn_toward_target_pal((char *)object, (char *)&target);
+            moby_turn_toward_target_l01_pal((char *)object, (char *)&target);
         else if (range < 1.7f) {
             FastVecSub(&point, object->position, &target);
             vec_scale_to_length(&point, &point, 2.0f);
             FastVecAdd(&point, &point, object->position);
-            moby_l01_turn_toward_target_pal((char *)object, (char *)&point);
+            moby_turn_toward_target_l01_pal((char *)object, (char *)&point);
         }
         i = 0;
         do {
@@ -194,15 +195,15 @@ void blade_ball_update_pal(Moby *object)
             if (object->next_seq != 4) anim_start_blended_pal(object, 4, 0, 4);
             object->anim_speed = 1.0f;
         }
-        if (range > 4.0f && object->state_time > 100) {
-            if (object->next_seq != 5) anim_start_blended_pal(object, 5, 0, 12);
+        if (range > 4.0f && object->state_time > PAL_FRAMES(120)) {
+            if (object->next_seq != 5) anim_start_blended_pal(object, 5, 0, PAL_FRAMES(15));
             moby_set_state(object, 4, -1);
             object->anim_speed = 1.0f;
         }
         break;
     case 12:
         if (object->anim_flags & MOBY_ANIM_ENDED) {
-            if (object->next_seq) anim_start_blended_pal(object, 0, 0, 12);
+            if (object->next_seq) anim_start_blended_pal(object, 0, 0, PAL_FRAMES(15));
             moby_set_state(object, 8, -1);
         }
         break;
@@ -240,7 +241,7 @@ void blade_ball_update_pal(Moby *object)
             part_spawn_ground_effect(size * 0.1f, size, g_blade_ball_ground_effect_param * 1.44f, &point, 50, 0x7F007F7F, 0, side, velocity.f, 0);
         }
     }
-    if (state->move.blocked_frames > 150) {
+    if (state->move.blocked_frames > PAL_FRAMES(180)) {
         moby_set_anim_type_three_pal(object, 0, 1);
         blade_ball_explode_pal(object);
         state->move.blocked_frames = 0;

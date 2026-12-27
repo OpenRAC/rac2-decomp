@@ -16,7 +16,7 @@ extern void level_store_value_pair_pal(s32, s32);
 extern void menu_init_panel_layout_pal(u8 *);
 extern void weapon_wheel_update_select_pal(u8 *);
 extern int weapon_wheel_draw_pal(u8 *);
-extern s32 hero_l20_set_move_state_pal(s32, s32);
+extern s32 hero_set_move_state_l20_pal(s32, s32);
 
 /* Apart from the leading state-1 block this is the same code as hero_detach_from_object
    (src/levels/shared/hero/hero_attach_to_object.c), and it needs the same grouped-copy profile.
@@ -66,7 +66,7 @@ void hero_exit_vehicle_mode_pal(s32 keep)
     attachment_reset_all();
     g_hero.vehicle_mode = HERO_AS_RATCHET;
     hud_set_slot_contents(35, 0, menu_init_panel_layout_pal, weapon_wheel_update_select_pal, weapon_wheel_draw_pal, 0, 0);
-    level_run_slot_callback(3);
+    hud_init_element(3);
     attached = g_hero.vehicle_moby;
     if (attached) attached->flags &= ~6;
     g_hero.vehicle_moby = 0;
@@ -92,7 +92,7 @@ void hero_exit_vehicle_mode_pal(s32 keep)
             goto done;
         }
     }
-    hero_l20_set_move_state_pal(HERO_STATE_IDLE, 1);
+    hero_set_move_state_l20_pal(HERO_STATE_IDLE, 1);
 done:
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) cam_reset_default();
 }

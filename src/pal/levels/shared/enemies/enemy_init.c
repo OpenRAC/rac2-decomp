@@ -103,17 +103,17 @@ extern void value_set_and_smooth_pal(void *, void *, int, float, int);
 
 /* Clears the two angle words at +0x310 and +0x312 and counts up the +0x96 word, then runs the
    two placement helpers on the sub-object at +0x260. */
-void moby_reset_turn_place_pal(Moby *a0) {
-    char *p = a0->pvars;
-    char *q;
-    unsigned short n;
+void moby_reset_turn_place_pal(Moby *moby) {
+    char *vars = moby->pvars;
+    char *sub_obj;
+    unsigned short counter;
 
-    FastDecTimer(p + 0x310);
-    FastDecTimer(p + 0x312);
-    n = a0->state_time;
-    if (n <= 0xFFFE)
-        a0->state_time = n + 1;
-    q = p + 0x260;
-    joint_turn_update(a0, q, 0, 0.0432f, PAL_ACCEL(0.3f));
-    value_set_and_smooth_pal(a0, q, 0, 1.8f, 1);
+    FastDecTimer(vars + 0x310);
+    FastDecTimer(vars + 0x312);
+    counter = moby->state_time;
+    if (counter <= 0xFFFE)
+        moby->state_time = counter + 1;
+    sub_obj = vars + 0x260;
+    joint_turn_update(moby, sub_obj, 0, 0.0432f, PAL_ACCEL(0.3f));
+    value_set_and_smooth_pal(moby, sub_obj, 0, 1.8f, 1);
 }

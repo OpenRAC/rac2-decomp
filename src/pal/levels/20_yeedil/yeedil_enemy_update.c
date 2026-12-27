@@ -10,11 +10,11 @@
 extern void object_life_timer_update_pal(char *);
 extern void trooper_aim_at_target_pal(char *);
 extern void anim_start_blended_pal(char *, s32, s32, s32);
-extern char *projectile_l09_spawn_pal(char *, char *, char *, s32, s32, float, float, float, float);
+extern char *projectile_spawn_l09_pal(char *, char *, char *, s32, s32, float, float, float, float);
 extern char *part_spawn_blast_effect_moby_pal(char *, char *, char *, float);
 extern void SetDeathBits_pal(char *, s32, s32);
 extern int g_current_game_mode_l20;
-extern int g_level_l20_progress_stage __attribute__((nosda));
+extern int g_level_progress_stage_l20 __attribute__((nosda));
 extern int g_level_frame_count_l20;
 extern CameraSystem g_camera_l20;
 extern float g_yeedil_enemy_speed __attribute__((sda));
@@ -23,14 +23,14 @@ extern float g_yeedil_enemy_scale __attribute__((sda));
 /* Runs the per-frame states of this enemy: it picks its animation by state, spreads a trail effect while it walks, and removes itself when it dies. */
 void yeedil_enemy_update_pal(Moby *moby)
 {
-    char buf_a[0x10];
-    char buf_b[0x40];
-    char buf_c[0x10];
+    char bufA[0x10];
+    char bufB[0x40];
+    char bufC[0x10];
     YeedilEnemyVars *state;
 
     state = moby->pvars;
     object_life_timer_update_pal(moby);
-    if (g_current_game_mode_l20 == 2 && g_level_l20_progress_stage >= 5) {
+    if (g_current_game_mode_l20 == 2 && g_level_progress_stage_l20 >= 5) {
         DeleteMoby(moby);
         return;
     }
@@ -45,10 +45,10 @@ void yeedil_enemy_update_pal(Moby *moby)
         if (flag_set_first_pending(moby) != 0 && moby->next_seq != 1)
             anim_start_blended_pal(moby, 1, 0, 0xC);
         if ((g_level_frame_count_l20 & 0xF) == (((int)moby >> 8) & 0xF)) {
-            moby_transform_joint_to_world(moby, 2, buf_a);
-            moby_transform_joint_point(moby, 2, buf_b);
-            vec_scale_to_length(buf_c, buf_b, g_yeedil_enemy_speed * PAL_SPEED(PER_SEC(1)));
-            projectile_l09_spawn_pal(buf_a, moby, buf_c, 1, 1, (float)state->info.damage,
+            moby_transform_joint_to_world(moby, 2, bufA);
+            moby_transform_joint_point(moby, 2, bufB);
+            vec_scale_to_length(bufC, bufB, g_yeedil_enemy_speed * PAL_SPEED(PER_SEC(1)));
+            projectile_spawn_l09_pal(bufA, moby, bufC, 1, 1, (float)state->info.damage,
                               g_yeedil_enemy_scale, 1.0f, 1.0f);
         }
         if (moby->in_view == 0 || moby->state_time >= 0x97)
@@ -61,9 +61,9 @@ void yeedil_enemy_update_pal(Moby *moby)
             moby_set_state(moby, 2, -1);
         break;
     case 5:
-        FastVecSub(buf_a, (void * *)g_camera_l20.pos, moby->position);
-        vec_scale_to_length(buf_a, buf_a, 1.0f);
-        part_spawn_blast_effect_moby_pal(moby, moby->position, buf_a, 0.0f);
+        FastVecSub(bufA, (void * *)g_camera_l20.pos, moby->position);
+        vec_scale_to_length(bufA, bufA, 1.0f);
+        part_spawn_blast_effect_moby_pal(moby, moby->position, bufA, 0.0f);
         SetDeathBits_pal(moby, 0, 3);
         DeleteMoby(moby);
         return;

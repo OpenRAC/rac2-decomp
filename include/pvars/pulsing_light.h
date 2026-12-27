@@ -8,7 +8,7 @@ struct Moby;
 
 /*
  * Class 658.
- * Its update: pulsing_l09_light_update.
+ * Its update: pulsing_light_update_l09.
  */
 typedef struct PulsingLightVars {
     /* 0x00 */ f32 spread_x;

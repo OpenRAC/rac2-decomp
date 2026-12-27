@@ -4,6 +4,8 @@
 #include "structs/moby_trail.h"
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3004.
  * Its update: UpdateHoverbikeRace.
@@ -111,7 +113,7 @@ typedef struct HoverbikeRacerVars {
     /* 0x4AC */ s32 unk_4AC;
     /* 0x4B0 */ s32 unk_4B0;
     /* 0x4B4 */ u8 pad_4B4[0x10];
-    /* 0x4C4 */ void *bomb;
+    /* 0x4C4 */ struct Moby *bomb;
     /* 0x4C8 */ f32 bump_roll; /* it rolls to this side after a collision */
     /* 0x4CC */ u8 pad_4CC[0xC];
     /* 0x4D8 */ s32 unk_4D8;
@@ -150,7 +152,7 @@ typedef struct HoverbikeRacerVars {
     /* 0x728 */ s32 combo;
     /* 0x72C */ u8 pad_72C[0x4];
     /* 0x730 */ Moby *owner;
-    /* 0x734 */ void *leader;
+    /* 0x734 */ struct Moby *leader;
     /* 0x738 */ s32 drift_frames;
     /* 0x73C */ s32 boost_slot;
     /* 0x740 */ f32 stick;

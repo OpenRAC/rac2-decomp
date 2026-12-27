@@ -19,45 +19,25 @@ extern float g_meter_first_label_offset_y __attribute__((section(".sdata")));
 extern float g_meter_second_label_offset_x __attribute__((section(".sdata")));
 extern float g_meter_second_label_offset_y __attribute__((section(".sdata")));
 
-extern void F6402b823_FUN_00336320(char *a);
 
-extern void F6402b823_FUN_00336A78(char *a);
 
-extern void F6402b823_FUN_00335E68(char *a, int b);
 
-extern void F6402b823_FUN_00345268(char *a);
 
-extern void F6402b823_FUN_00345088(char *a);
 
-extern void F6402b823_FUN_00344F98(char *a);
 
-extern void F6402b823_FUN_00345178(char *a);
 
-extern void F6402b823_FUN_00344938(char *a);
 
-extern void *F449e2f67_FUN_003361A8(char *p);
 
-extern char *F449e2f67_FUN_00336968(char *p);
 
-extern void *F449e2f67_FUN_003366D0(char *p);
 
-extern void Fd1c2476b_FUN_00336320(char *p);
 
-extern void Fd1c2476b_FUN_00336A78(char *p);
 
-extern void Fd1c2476b_FUN_003462A8(char *p);
 
-extern void Fd1c2476b_FUN_003463C8(char *p);
 
-extern void Fd1c2476b_FUN_003464D0(char *p);
 
-extern void *F5a9e4f98_FUN_003361A8(char *p);
 
-extern void *F5a9e4f98_FUN_003363D0(char *p);
 
-extern char *F5a9e4f98_FUN_00336968(char *p);
 
-extern void *F5a9e4f98_FUN_003366D0(char *p);
 
 extern unsigned long long option_list_construct(unsigned long long);
 
@@ -67,9 +47,7 @@ extern void option_list_set_rows(unsigned char *owner, float *records);
 
 extern int option_list_get_selected(unsigned char *);
 
-extern void *Faac80289_FUN_003361A8(char *p);
 
-extern char *Faac80289_FUN_00336968(char *p);
 
 extern char *D_L00_001A904C_3 __attribute__((sda));
 
@@ -100,9 +78,7 @@ extern void F72a1dff5_FUN_00349AB8(char *p, int a);
 
 extern void F72a1dff5_FUN_00349630(char *p, int a);
 
-extern void F72a1dff5_FUN_00336920(char *p, void *b, int c);
 
-extern void F01bd4546_FUN_00335E68(char *p, int v);
 
 extern void F01bd4546_FUN_00349630(char *p, int v);
 
@@ -122,40 +98,40 @@ void item_screen_draw(UiItemScreen *menu)
     if (menu->enabled != 0) {
         UiLabel *titleLabel = &menu->title;
 
-        F6402b823_FUN_00336320(&menu->back);
-        F6402b823_FUN_00336320(&menu->inner);
-        F6402b823_FUN_00336320(&menu->frame);
-        F6402b823_FUN_00336320(&menu->border);
-        F6402b823_FUN_00336A78(titleLabel);
-        F6402b823_FUN_00336A78(&menu->hint);
-        F6402b823_FUN_00336A78(titleLabel);
-        F6402b823_FUN_00335E68(&menu->name_label, 0);
-        F6402b823_FUN_00345268(menu);
-        F6402b823_FUN_00345088(menu);
-        F6402b823_FUN_00344F98(menu);
-        F6402b823_FUN_00345178(menu);
-        F6402b823_FUN_00344938(menu);
-        F6402b823_FUN_00336320(&menu->cursor_frame);
+        sprite_draw(&menu->back);
+        sprite_draw(&menu->inner);
+        sprite_draw(&menu->frame);
+        sprite_draw(&menu->border);
+        label_draw(titleLabel);
+        label_draw(&menu->hint);
+        label_draw(titleLabel);
+        widget_set_visible(&menu->name_label, 0);
+        item_grid_draw_first_mode(menu);
+        item_grid_draw_second_mode(menu);
+        item_grid_draw_third_mode(menu);
+        item_grid_draw_fourth_mode(menu);
+        item_screen_update_labels(menu);
+        sprite_draw(&menu->cursor_frame);
     }
 }
 
 /* Sets up all the sprites and labels of a menu screen. */
 char *gadget_screen_construct(UiGadgetScreen *menu)
 {
-    F449e2f67_FUN_003361A8(&menu->back);
-    F449e2f67_FUN_003361A8(&menu->inner);
-    F449e2f67_FUN_003361A8(&menu->frame);
-    F449e2f67_FUN_003361A8(&menu->border);
-    F449e2f67_FUN_003361A8(&menu->panel);
-    F449e2f67_FUN_003361A8(&menu->cursor);
-    F449e2f67_FUN_00336968(&menu->title);
-    F449e2f67_FUN_00336968(&menu->name_label);
-    F449e2f67_FUN_003366D0(&menu->icon);
-    F449e2f67_FUN_00336968(&menu->hint);
-    F449e2f67_FUN_00336968(menu->group_titles);
-    F449e2f67_FUN_00336968(&menu->group_titles[1]);
-    F449e2f67_FUN_00336968(&menu->group_titles[2]);
-    F449e2f67_FUN_00336968(&menu->group_titles[3]);
+    sprite_construct(&menu->back);
+    sprite_construct(&menu->inner);
+    sprite_construct(&menu->frame);
+    sprite_construct(&menu->border);
+    sprite_construct(&menu->panel);
+    sprite_construct(&menu->cursor);
+    label_construct(&menu->title);
+    label_construct(&menu->name_label);
+    icon_construct(&menu->icon);
+    label_construct(&menu->hint);
+    label_construct(menu->group_titles);
+    label_construct(&menu->group_titles[1]);
+    label_construct(&menu->group_titles[2]);
+    label_construct(&menu->group_titles[3]);
     return menu;
 }
 
@@ -164,41 +140,41 @@ void gadget_screen_draw(UiGadgetScreen *menu)
 {
     if (menu->enabled == 0)
         return;
-    Fd1c2476b_FUN_00336320(&menu->back);
-    Fd1c2476b_FUN_00336320(&menu->inner);
-    Fd1c2476b_FUN_00336320(&menu->frame);
-    Fd1c2476b_FUN_00336320(&menu->border);
-    Fd1c2476b_FUN_00336A78(&menu->title);
-    Fd1c2476b_FUN_003462A8(menu);
-    Fd1c2476b_FUN_003463C8(menu);
-    Fd1c2476b_FUN_003464D0(menu);
-    Fd1c2476b_FUN_00336320(&menu->cursor);
-    Fd1c2476b_FUN_00336A78(menu->group_titles);
-    Fd1c2476b_FUN_00336A78(&menu->hint);
-    Fd1c2476b_FUN_00336A78(&menu->group_titles[1]);
-    Fd1c2476b_FUN_00336A78(&menu->group_titles[2]);
-    Fd1c2476b_FUN_00336A78(&menu->group_titles[3]);
+    sprite_draw(&menu->back);
+    sprite_draw(&menu->inner);
+    sprite_draw(&menu->frame);
+    sprite_draw(&menu->border);
+    label_draw(&menu->title);
+    gadget_screen_draw_page(menu);
+    item_grid_build_descriptor_fourth_mode(menu);
+    item_grid_build_descriptor_second_mode(menu);
+    sprite_draw(&menu->cursor);
+    label_draw(menu->group_titles);
+    label_draw(&menu->hint);
+    label_draw(&menu->group_titles[1]);
+    label_draw(&menu->group_titles[2]);
+    label_draw(&menu->group_titles[3]);
 }
 
 /* Sets up all the sprites and labels of a menu screen with many parts. */
 void *weapon_screen_construct(UiWeaponScreen *menu)
 {
-    F5a9e4f98_FUN_003361A8(&menu->back);
-    F5a9e4f98_FUN_003361A8(&menu->inner);
-    F5a9e4f98_FUN_003361A8(&menu->frame);
-    F5a9e4f98_FUN_003361A8(&menu->cursor);
-    F5a9e4f98_FUN_003361A8(&menu->border);
-    F5a9e4f98_FUN_003361A8(&menu->panel);
-    F5a9e4f98_FUN_003363D0(&menu->experience);
-    F5a9e4f98_FUN_00336968(&menu->name_label);
-    F5a9e4f98_FUN_00336968(&menu->ammo_label);
-    F5a9e4f98_FUN_00336968(&menu->hint_label);
-    F5a9e4f98_FUN_00336968(&menu->first_mark);
-    F5a9e4f98_FUN_00336968(&menu->second_mark);
-    F5a9e4f98_FUN_003366D0(&menu->icon);
-    F5a9e4f98_FUN_003361A8(menu->extra_sprites);
-    F5a9e4f98_FUN_003361A8(&menu->extra_sprites[1]);
-    F5a9e4f98_FUN_003361A8(&menu->extra_sprites[2]);
+    sprite_construct(&menu->back);
+    sprite_construct(&menu->inner);
+    sprite_construct(&menu->frame);
+    sprite_construct(&menu->cursor);
+    sprite_construct(&menu->border);
+    sprite_construct(&menu->panel);
+    bar_construct(&menu->experience);
+    label_construct(&menu->name_label);
+    label_construct(&menu->ammo_label);
+    label_construct(&menu->hint_label);
+    label_construct(&menu->first_mark);
+    label_construct(&menu->second_mark);
+    icon_construct(&menu->icon);
+    sprite_construct(menu->extra_sprites);
+    sprite_construct(&menu->extra_sprites[1]);
+    sprite_construct(&menu->extra_sprites[2]);
 
     return menu;
 }
@@ -334,16 +310,16 @@ char *choice_list_construct(UiChoiceList *menu)
     char *label = menu->labels;
     int i;
 
-    Faac80289_FUN_003361A8(&menu->back);
-    Faac80289_FUN_003361A8(&menu->frame);
-    Faac80289_FUN_003361A8(&menu->lines);
-    Faac80289_FUN_003361A8(&menu->highlight);
-    Faac80289_FUN_003361A8(&menu->border);
-    Faac80289_FUN_003361A8(&menu->row_back);
-    Faac80289_FUN_003361A8(&menu->row_frame);
+    sprite_construct(&menu->back);
+    sprite_construct(&menu->frame);
+    sprite_construct(&menu->lines);
+    sprite_construct(&menu->highlight);
+    sprite_construct(&menu->border);
+    sprite_construct(&menu->row_back);
+    sprite_construct(&menu->row_frame);
 
     for (i = 6; i != -1; i--) {
-        Faac80289_FUN_00336968(label);
+        label_construct(label);
         label += 72;
     }
     return menu;
@@ -843,10 +819,10 @@ void hud_show_ammo(UiHud *screen, void *sound, int value)
         F72a1dff5_FUN_00349AB8(&screen->ammo_label_morph, 0);
         F72a1dff5_FUN_00349630(&screen->ammo_bar_fade, 1);
         F72a1dff5_FUN_00349AB8(&screen->weapon_icon_morph, 0);
-        F72a1dff5_FUN_00336920(&screen->weapon_icon, sound, 0);
+        icon_set(&screen->weapon_icon, sound, 0);
     }
     if (screen->has_fixed_weapon != 0) {
-        F72a1dff5_FUN_00336920(&screen->weapon_icon, sound, 0);
+        icon_set(&screen->weapon_icon, sound, 0);
     }
 }
 
@@ -863,7 +839,7 @@ void hud_show_ring(UiHud *screen, int value)
     screen->ring_timer = value;
     if (screen->ring_hidden != 0) {
         screen->ring_hidden = 0;
-        F01bd4546_FUN_00335E68(&screen->ring_cursor, 0);
+        widget_set_visible(&screen->ring_cursor, 0);
         fade1 = &screen->ring_slot_fade;
         fade2 = &screen->ring_slot_scale;
         fade3 = &screen->ring_frame_fade;

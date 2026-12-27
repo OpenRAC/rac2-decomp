@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 2644 (MOBY_CLASS_SWAMP_MONSTER_II).
  * Its update: swamp_monster_update.
@@ -37,7 +39,7 @@ typedef struct SwampMonsterVars {
     /* 0x2F5 */ u8 pad_2F5[0x3];
     /* 0x2F8 */ s32 held_link_id;
     /* 0x2FC */ u8 pad_2FC[0x4];
-    /* 0x300 */ void *grab_camera;
+    /* 0x300 */ struct Moby *grab_camera;
     /* 0x304 */ s32 home_cuboid;
     /* 0x308 */ s32 linked_moby_id;
     /* 0x30C */ u8 pad_30C[0x4];

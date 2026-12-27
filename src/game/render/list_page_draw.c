@@ -3,7 +3,6 @@
 #include "game/ui.h"
 #include "game/text.h"
 
-extern void option_list_set_marked_row(char *, int);
 extern void option_list_draw_rows(char *);
 extern unsigned char g_language;
 extern int g_list_page_field_table[2] __attribute__((sda));

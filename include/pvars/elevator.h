@@ -5,7 +5,7 @@
 
 /*
  * Class 4675.
- * Its update: elevator_l20_update.
+ * Its update: elevator_update_l20.
  */
 typedef struct ElevatorVars {
     /* 0x00 */ MobyBlocks blocks;

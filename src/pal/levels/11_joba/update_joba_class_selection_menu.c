@@ -17,7 +17,7 @@
 #include "enums/item_id.h"
 
 extern int arena_get_challenge_flag_index(unsigned int);
-extern int hero_l11_set_move_state_pal(int, int);
+extern int hero_set_move_state_l11_pal(int, int);
 extern void arena_reset_encounter_pal(u8 *);
 extern void joba_menu_draw_selection_panel_pal(void *);
 extern int g_hud_flag_triple[3];
@@ -36,7 +36,7 @@ void UpdateJobaClassSelectionMenu_pal(Moby *object)
     int i, found;
     PadState *input;
     if (game_mode_get_last()==5) return;
-    if (g_hero.state.current!=HERO_STATE_STAND_STILL) hero_l11_set_move_state_pal(HERO_STATE_STAND_STILL,1);
+    if (g_hero.state.current!=HERO_STATE_STAND_STILL) hero_set_move_state_l11_pal(HERO_STATE_STAND_STILL,1);
     if (state->timer_1EA==0) {
         if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->selected_challenge<12) {
             for (i=state->selected_challenge+1;i<13;i++) {

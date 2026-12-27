@@ -5,7 +5,7 @@
 
 /*
  * Class 4870.
- * Its update: bobbing_l20_platform_update.
+ * Its update: bobbing_platform_update_l20.
  */
 typedef struct YeedilBobbingPlatformVars {
     /* 0x00 */ MobyBlocks blocks;

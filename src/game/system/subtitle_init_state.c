@@ -1,14 +1,15 @@
 #include "common.h"
+#include "structs/hud.h"
 #include "enums/game_mode.h"
 #include "game/text.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
 #include "globals/subtitle_state.h"
 #include "globals/subtitle_entry.h"
 
 extern int g_current_game_mode;
-extern int g_hud_state __attribute__((section(".sdata")));
-extern char g_hud_elements[];
-extern void hud_finish_element_setup(char *);
+extern HudState g_hud_state __attribute__((section(".sdata")));
+extern HudElement g_hud_elements[];
 
 /* The subtitle counters are small data reached through $gp in retail, so this unit is -G8. */
 extern int g_subtitle_y_by_video_mode[2] __attribute__((sda));
@@ -91,34 +92,34 @@ void select_moby_context(int requested)
 }
 
 /* Sets up a HUD slot with a new item and its parameters. Returns the slot serial number, unchanged if nothing differs. */
-int hud_set_slot_contents(int slot, int id, int callback, int value1, int value2, int value3, int value4)
+int hud_set_slot_contents(int slot, int icon, HudElementFunc init, HudElementFunc update, HudElementFunc draw, s32 *value, int max)
 {
-    int index = slot & 15;
-    char *slotData = g_hud_elements + index * 0x90;
-    int flags = slot & 0xfff0;
+    int index = slot & HUD_SLOT_BITS;
+    HudElement *element = &g_hud_elements[index];
+    int flags = slot & HUD_FLAG_BITS;
     int refresh;
     int serial;
     if (g_current_game_mode == GAME_MODE_VENDOR && index != 2 && index != 0) return 0;
-    if (*(int *)(slotData + 0x2c) == value3 && *(int *)(slotData + 0x28) == value4 &&
-        *(int *)(slotData + 0x20) == id && *(int *)(slotData + 0x24) == flags &&
-        *(int *)(slotData + 0x30) == callback && *(int *)(slotData + 0x34) == value1 &&
-        *(int *)(slotData + 0x38) == value2) return *(int *)(slotData + 0x64);
-    serial = g_hud_state;
-    *(int *)(slotData + 0x2c) = value3;
-    refresh = flags & *(int *)(slotData + 4);
-    *(int *)(slotData + 0x64) = serial;
-    refresh &= 0x20;
+    if (element->next_value == value && element->next_max == max &&
+        element->next_icon == icon && element->next_flags == flags &&
+        element->next_init == init && element->next_update == update &&
+        element->next_draw == draw) return element->id;
+    serial = g_hud_state.next_id;
+    element->next_value = value;
+    refresh = flags & element->flags;
+    element->id = serial;
+    refresh &= HUD_SWAP_AT_ONCE;
     serial++;
-    *(int *)(slotData + 0x28) = value4;
-    *(int *)(slotData + 0x20) = id;
-    *(int *)(slotData + 0x30) = callback;
-    *(int *)(slotData + 0x34) = value1;
-    *(int *)(slotData + 0x38) = value2;
-    g_hud_state = serial;
-    *(int *)(slotData + 0x68) = 1;
-    *(int *)(slotData + 0x24) = flags;
-    *(int *)(slotData + 0x7c) = 0;
-    *(int *)(slotData + 0x70) = 0;
-    if (refresh) hud_finish_element_setup(slotData);
-    return *(int *)(slotData + 0x64);
+    element->next_max = max;
+    element->next_icon = icon;
+    element->next_init = init;
+    element->next_update = update;
+    element->next_draw = draw;
+    g_hud_state.next_id = serial;
+    element->pending = 1;
+    element->next_flags = flags;
+    element->timer = 0;
+    *(int *)element->fade = 0;
+    if (refresh) hud_finish_element_setup(element);
+    return element->id;
 }

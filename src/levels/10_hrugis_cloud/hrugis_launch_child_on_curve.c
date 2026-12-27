@@ -47,18 +47,18 @@ void hrugis_launch_child_on_curve(Moby *moby) {
     }
     if (!best) return;
     target = &g_spheres_l10[g_level_challenge_state_l10.idx];
-    childpos = (vars->childpos) + 0x10;
+    childpos = vars->childpos->position;
     qcopy(childpos, best->position);
     FastVecSub(delta, target->position, childpos);
     delta[3] = 0;
-    vec_scale_to_length((vars->childpos) + 0xC0, delta, 1.0f);
-    FastVecCross((vars->childpos) + 0xD0, (vars->childpos) + 0xC0, up);
-    *(s32 *)((vars->childpos) + 0xDC) = 0;
-    vec_scale_to_length((vars->childpos) + 0xD0, (vars->childpos) + 0xD0, 1.0f);
-    FastVecCross((vars->childpos) + 0xE0, (vars->childpos) + 0xD0, (vars->childpos) + 0xC0);
-    *(s32 *)((vars->childpos) + 0xEC) = 0;
+    vec_scale_to_length(vars->childpos->rot_rows[0], delta, 1.0f);
+    FastVecCross(((void *)vars->childpos) + 0xD0, vars->childpos->rot_rows[0], up);
+    *(s32 *)(((void *)vars->childpos) + 0xDC) = 0;
+    vec_scale_to_length(((void *)vars->childpos) + 0xD0, ((void *)vars->childpos) + 0xD0, 1.0f);
+    FastVecCross(((void *)vars->childpos) + 0xE0, ((void *)vars->childpos) + 0xD0, vars->childpos->rot_rows[0]);
+    *(s32 *)(((void *)vars->childpos) + 0xEC) = 0;
     /* Retail keeps the saved position pointer live across these copies. */
-    qcopy_nc(vars->segment_start, (vars->childpos) + 0x10);
+    qcopy_nc(vars->segment_start, vars->childpos->position);
     qcopy_nc(vars->segment_end, moby->position);
     dist = fast_vec_dist(vars->segment_start, vars->segment_end);
     scale = math_ease_out_quad(dist * 0.00195313f) * 160.0f;

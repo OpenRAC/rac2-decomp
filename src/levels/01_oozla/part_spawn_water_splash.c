@@ -12,7 +12,7 @@
 
 extern int g_level_frame_count_l01;
 extern float level_get_water_height(void);
-extern float g_water_l01_height[];
+extern float g_water_height_l01[];
 
 /* Same body as part_spawn_water_splash_effects, with this function's own callees. */
 /* Makes a small water splash with bubbles and drops. It will not repeat for a few frames. */
@@ -42,7 +42,7 @@ void part_spawn_water_splash(Moby *moby, int bubbles, int drops, int splash)
         velocity[2] = height;
         size = math_random_float_range(0.3f, 0.6f);
         type = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-        part_spawn_ripple(velocity, g_water_l01_height, type, size, 5250.0f);
+        part_spawn_ripple(velocity, g_water_height_l01, type, size, 5250.0f);
       } while (i != 0);
     }
     if (drops > 0) {

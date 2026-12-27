@@ -5,7 +5,7 @@
 
 /*
  * Class 2598.
- * Its update: breakable_l01_debris_update.
+ * Its update: breakable_debris_update_l01.
  */
 typedef struct BreakableDebrisVars {
     /* 0x00 */ MobyBlocks blocks;

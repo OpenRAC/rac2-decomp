@@ -41,17 +41,17 @@ int mission_screen_place_parts_pal(UiMissionScreen *screen)
     Vec2f z1 = {0.0f, 0.0f};
     Vec2f z2 = {0.0f, 0.0f};
     Vec2f z3 = {0.0f, 0.0f};
-    Vec2f g0 = g_mission_screen_first_text_offset;
-    Vec2f g1 = g_mission_screen_second_text_offset;
-    Vec2f g2 = g_mission_screen_third_text_offset;
+    Vec2f text0_offset = g_mission_screen_first_text_offset;
+    Vec2f text1_offset = g_mission_screen_second_text_offset;
+    Vec2f text2_offset = g_mission_screen_third_text_offset;
 
     widget_set_position(screen->sprites, z0.x + screen->position[0], z0.y + screen->position[1], 0.0f, 0.0f);
     widget_set_position(&screen->sprites[1], z3.x + screen->position[0], z3.y + screen->position[1], 0.0f, 0.0f);
     widget_set_position(&screen->sprites[2], z1.x + screen->position[0], z1.y + screen->position[1], 0.0f, 0.0f);
     widget_set_position(&screen->sprites[3], z2.x + screen->position[0], z2.y + screen->position[1], 0.0f, 0.0f);
-    widget_set_position(screen->labels, g0.x + screen->position[0], g0.y + screen->position[1], 0.0f, 0.0f);
-    widget_set_position(&screen->labels[1], g1.x + screen->position[0], g1.y + screen->position[1], 0.0f, 0.0f);
-    widget_set_position(&screen->labels[2], g2.x + screen->position[0], g2.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(screen->labels, text0_offset.x + screen->position[0], text0_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->labels[1], text1_offset.x + screen->position[0], text1_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->labels[2], text2_offset.x + screen->position[0], text2_offset.y + screen->position[1], 0.0f, 0.0f);
     text_format_location_name(screen->name, g_selected_map_index);
     if (g_level_frame_count >= 11) {
         if (g_progress_statistics[38].count < 0xffff) g_progress_statistics[38].count++;
@@ -77,7 +77,7 @@ void mission_screen_draw_parts_pal(UiMissionScreen *screen)
     label_draw_pal(&screen->labels[2]);
 }
 
-void popup_set_flag_on_pal(UiPopup *a0) {s32 v=1;a0->flag=v;}
+void popup_set_flag_on_pal(UiPopup *popup) {s32 v=1;popup->flag=v;}
 
 void popup_set_box_value_pal(UiPopup *owner, int value)
 {
@@ -85,17 +85,18 @@ void popup_set_box_value_pal(UiPopup *owner, int value)
 }
 
 /* Measured target: byte-identical across all 27 levels. */
-void popup_set_row_pal(UiPopup *a0, s32 a1) { a0->row = a1; }
+void popup_set_row_pal(UiPopup *popup, s32 row) { popup->row = row; }
 
 /* Calls a one-argument helper three times with three fixed small integers, passes the three results and a pointer plus 8 to a four-argument helper, calls a two-argument helper with the same address and 0.0f, then clears the word at offset 764. */
-void popup_init_texts_hidden_pal(UiPopup *p)
+/* Sets the pop-up's three texts and resets its scale, then clears its flag. */
+void popup_init_texts_hidden_pal(UiPopup *popup)
 {
     int first = GetLocalizedString(2991);
     int second = GetLocalizedString(2989);
 
-    prompt_bar_set_texts(&p->prompts, first, second, GetLocalizedString(2912));
-    prompt_bar_set_spacing(&p->prompts, 0.0f);
-    p->unk_2FC = 0;
+    prompt_bar_set_texts(&popup->prompts, first, second, GetLocalizedString(2912));
+    prompt_bar_set_spacing(&popup->prompts, 0.0f);
+    popup->unk_2FC = 0;
 }
 
 extern char *func_L00_0042BAD0_1(char *object);
@@ -131,68 +132,62 @@ extern char g_circle_menu_icon_data[];
    +0x190 sit 0x58 apart instead of 0x48, and the scale pair is read directly at each call instead
    of through a stack copy. Retail reads its x through $gp and its y absolute, so x uses the
    measured GP view of the same address. */
-int list_screen_layout_pal(UiListScreen *obj, int unused)
+int list_screen_layout_pal(UiListScreen *screen, int unused)
 {
-    Vec2f z0, z1, z2, z3;
+    Vec2f picture0_offset, picture2_offset, picture3_offset, picture1_offset;
     Vec2f title, list, prev, next;
-    char *base;
+    char *overlay;
     int index;
 
-    memset(&z0, 0, 8);
-    memset(&z1, 0, 8);
-    memset(&z2, 0, 8);
-    memset(&z3, 0, 8);
+    memset(&picture0_offset, 0, 8);
+    memset(&picture2_offset, 0, 8);
+    memset(&picture3_offset, 0, 8);
+    memset(&picture1_offset, 0, 8);
     title = g_list_screen_title_pos;
     list = g_list_screen_list_pos;
     prev = g_list_screen_prev_pos;
     next = g_list_screen_next_pos;
-    widget_set_scale(&obj->labels[1], D_001ADD00_gp.x, g_list_screen_scale.y, 0.0f, 0.0f);
-    widget_set_scale(&obj->labels[2], D_001ADD00_gp.x, g_list_screen_scale.y, 0.0f, 0.0f);
-    widget_set_scale(&obj->labels[3], D_001ADD00_gp.x, g_list_screen_scale.y, 0.0f, 0.0f);
-    widget_set_scale(&obj->labels[4], D_001ADD00_gp.x, g_list_screen_scale.y, 0.0f, 0.0f);
-    widget_set_scale(&obj->labels[5], D_001ADD00_gp.x, g_list_screen_scale.y, 0.0f, 0.0f);
-    widget_set_scale(&obj->labels[6], D_001ADD00_gp.x, g_list_screen_scale.y, 0.0f, 0.0f);
-    widget_set_position(obj->sprites, z0.x + obj->position[0],
-                  z0.y + obj->position[1], 0.0f, 0.0f);
-    widget_set_position(&obj->sprites[1], z3.x + obj->position[0],
-                  z3.y + obj->position[1], 0.0f, 0.0f);
-    widget_set_position(&obj->sprites[2], z1.x + obj->position[0],
-                  z1.y + obj->position[1], 0.0f, 0.0f);
-    widget_set_position(&obj->sprites[3], z2.x + obj->position[0],
-                  z2.y + obj->position[1], 0.0f, 0.0f);
-    widget_set_position(obj->labels, title.x + obj->position[0],
-                  title.y + obj->position[1], 0.0f, 0.0f);
-    widget_set_position(&obj->labels[1], list.x + obj->position[0],
-                  list.y + obj->position[1], 0.0f, 0.0f);
-    widget_set_position(&obj->labels[2], list.x + obj->position[0],
-                  list.y + obj->position[1] + 18.0f, 0.0f, 0.0f);
-    widget_set_position(&obj->labels[3], list.x + obj->position[0],
-                  list.y + obj->position[1] + 36.0f, 0.0f, 0.0f);
-    widget_set_position(&obj->labels[4], list.x + obj->position[0],
-                  list.y + obj->position[1] + 54.0f, 0.0f, 0.0f);
-    widget_set_position(&obj->labels[5], list.x + obj->position[0],
-                  list.y + obj->position[1] + 72.0f, 0.0f, 0.0f);
-    widget_set_position(&obj->labels[6], list.x + 8.0f + obj->position[0],
-                  list.y + obj->position[1] + 90.0f, 0.0f, 0.0f);
-    widget_set_position(&obj->labels[7], prev.x + obj->position[0],
-                  prev.y + obj->position[1], 0.0f, 0.0f);
-    widget_set_position(&obj->labels[8], next.x + obj->position[0],
-                  next.y + obj->position[1], 0.0f, 0.0f);
-    base = g_map_overlay_state;
-    text_format_location_name(obj->text, *(int *)(base + 0x230));
-    index = g_menu_text_id_table[*(int *)(base + 0x230) * 2 + 1];
+    widget_set_scale(&screen->labels[1], D_001ADD00_gp.x, g_list_screen_scale.y, 0.0f, 0.0f);
+    widget_set_scale(&screen->labels[2], D_001ADD00_gp.x, g_list_screen_scale.y, 0.0f, 0.0f);
+    widget_set_scale(&screen->labels[3], D_001ADD00_gp.x, g_list_screen_scale.y, 0.0f, 0.0f);
+    widget_set_scale(&screen->labels[4], D_001ADD00_gp.x, g_list_screen_scale.y, 0.0f, 0.0f);
+    widget_set_scale(&screen->labels[5], D_001ADD00_gp.x, g_list_screen_scale.y, 0.0f, 0.0f);
+    widget_set_scale(&screen->labels[6], D_001ADD00_gp.x, g_list_screen_scale.y, 0.0f, 0.0f);
+    widget_set_position(screen->sprites, picture0_offset.x + screen->position[0],
+                  picture0_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[1], picture1_offset.x + screen->position[0],
+                  picture1_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[2], picture2_offset.x + screen->position[0],
+                  picture2_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[3], picture3_offset.x + screen->position[0],
+                  picture3_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(screen->labels, title.x + screen->position[0],
+                  title.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->labels[1], list.x + screen->position[0],
+                  list.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->labels[2], list.x + screen->position[0],
+                  list.y + screen->position[1] + 18.0f, 0.0f, 0.0f);
+    widget_set_position(&screen->labels[3], list.x + screen->position[0],
+                  list.y + screen->position[1] + 36.0f, 0.0f, 0.0f);
+    widget_set_position(&screen->labels[4], list.x + screen->position[0],
+                  list.y + screen->position[1] + 54.0f, 0.0f, 0.0f);
+    widget_set_position(&screen->labels[5], list.x + screen->position[0],
+                  list.y + screen->position[1] + 72.0f, 0.0f, 0.0f);
+    widget_set_position(&screen->labels[6], list.x + 8.0f + screen->position[0],
+                  list.y + screen->position[1] + 90.0f, 0.0f, 0.0f);
+    widget_set_position(&screen->labels[7], prev.x + screen->position[0],
+                  prev.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->labels[8], next.x + screen->position[0],
+                  next.y + screen->position[1], 0.0f, 0.0f);
+    overlay = g_map_overlay_state;
+    text_format_location_name(screen->text, *(int *)(overlay + 0x230));
+    index = g_menu_text_id_table[*(int *)(overlay + 0x230) * 2 + 1];
     if (index >= 0)
-        label_set_text(&obj->labels[8], GetLocalizedString(index));
+        label_set_text(&screen->labels[8], GetLocalizedString(index));
     else
-        label_set_text(&obj->labels[8], (int)g_circle_menu_icon_data);
+        label_set_text(&screen->labels[8], (int)g_circle_menu_icon_data);
     return 0;
 }
-
-extern void F8ad956d6_FUN_00336320(char *target);
-extern void F8ad956d6_FUN_002FC560(int marker, int code);
-extern void F8ad956d6_FUN_00295F60(int first, int second);
-extern int F8ad956d6_FUN_002DAF68(char *target);
-extern void F8ad956d6_FUN_00336A78(char *target);
 
 /* Draws the list screen: panels, prompt-style effects and the nine text widgets, when active (PAL version). */
 void list_screen_draw_pal(UiListScreen *object)
@@ -201,21 +196,21 @@ void list_screen_draw_pal(UiListScreen *object)
 
     if (screen->enabled == 0)
         return;
-    F8ad956d6_FUN_00336320(screen->sprites);
-    F8ad956d6_FUN_00336320(&screen->sprites[1]);
-    F8ad956d6_FUN_002FC560(66, 68);
-    F8ad956d6_FUN_002FC560(71, 11);
-    F8ad956d6_FUN_00295F60(0, 1);
-    F8ad956d6_FUN_002DAF68(0);
-    F8ad956d6_FUN_00336320(&screen->sprites[2]);
-    F8ad956d6_FUN_00336320(&screen->sprites[3]);
-    F8ad956d6_FUN_00336A78(screen->labels);
-    F8ad956d6_FUN_00336A78(&screen->labels[1]);
-    F8ad956d6_FUN_00336A78(&screen->labels[2]);
-    F8ad956d6_FUN_00336A78(&screen->labels[3]);
-    F8ad956d6_FUN_00336A78(&screen->labels[4]);
-    F8ad956d6_FUN_00336A78(&screen->labels[5]);
-    F8ad956d6_FUN_00336A78(&screen->labels[6]);
-    F8ad956d6_FUN_00336A78(&screen->labels[7]);
-    F8ad956d6_FUN_00336A78(&screen->labels[8]);
+    sprite_draw(screen->sprites);
+    sprite_draw(&screen->sprites[1]);
+    VU1_addGSregister(66, 68);
+    VU1_addGSregister(71, 11);
+    DrawMapOverlay(0, 1);
+    map_page_frame_draw(0);
+    sprite_draw(&screen->sprites[2]);
+    sprite_draw(&screen->sprites[3]);
+    label_draw(screen->labels);
+    label_draw(&screen->labels[1]);
+    label_draw(&screen->labels[2]);
+    label_draw(&screen->labels[3]);
+    label_draw(&screen->labels[4]);
+    label_draw(&screen->labels[5]);
+    label_draw(&screen->labels[6]);
+    label_draw(&screen->labels[7]);
+    label_draw(&screen->labels[8]);
 }

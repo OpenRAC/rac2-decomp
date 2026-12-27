@@ -65,7 +65,7 @@ enum GlowKind {
 
 #define OWNED_GLOW_COUNT 320
 
-extern OwnedGlow *g_blast_l00_pool MACRO_ADDR;
+extern OwnedGlow *g_blast_pool_l00 MACRO_ADDR;
 
 /* Updates every glow of one owner: its colour, size and spin change and it moves. A glow that has faded out is freed.
    When the owner's moby is near the end of its state 2, all but GLOW_KEEPS_LOOK start to fade. */
@@ -81,7 +81,7 @@ void part_update_owned_effect(GlowOwner *owner)
     i = 0;
     vec_clear_128(step);
     for (; i < OWNED_GLOW_COUNT; i++) {
-        glow = (OwnedGlow *)(i * sizeof(OwnedGlow) + (unsigned int)g_blast_l00_pool);
+        glow = (OwnedGlow *)(i * sizeof(OwnedGlow) + (unsigned int)g_blast_pool_l00);
         if (glow->owner == owner) {
             timer = IntToFloat(glow->timer);
             duration = IntToFloat(glow->duration);

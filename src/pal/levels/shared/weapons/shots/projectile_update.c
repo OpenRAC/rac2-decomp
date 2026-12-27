@@ -11,14 +11,15 @@
 #include "game/render.h"
 #include "structs/moby_blocks.h"
 #include "game/collision.h"
+#include "game/particles.h"
+#include "structs/hit_info.h"
 
 extern void moby_update_effect_by_class_pal(char *);
 extern void spawn_actor_puff_pal(void *);
-extern void part_spawn_trail_at_owner(void *);
 extern CollisionHit g_collision_hit_l02;
 
 /* Update for a projectile moby. It flies along its direction, leaves a trail of points, hits things or leaves the map, then removes itself. */
-void projectile_l02_update_pal(Moby *moby)
+void projectile_update_l02_pal(Moby *moby)
 {
     float old_position[4] __attribute__((aligned(16)));
     union {
@@ -26,10 +27,10 @@ void projectile_l02_update_pal(Moby *moby)
         float f[4];
     } tail_point;
     float step[4] __attribute__((aligned(16)));
-    char hit_packet[48] __attribute__((aligned(16)));
+    HitInfo hit_packet __attribute__((aligned(16)));
     float impact[4] __attribute__((aligned(16)));
     Projectile3Vars *pvars = moby->pvars;
-    char *hit_moby;
+    Moby *hit_moby;
     TargetInfo *info;
     int i;
 
@@ -49,7 +50,7 @@ void projectile_l02_update_pal(Moby *moby)
         euler_rotation_basis(moby->rot_rows, moby->rot);
         matrix_mul_vec3(&tail_point, &tail_point, moby->rot_rows);
         FastVecAdd(&tail_point, &tail_point, moby->position);
-        vec_scale_to_length((char *)&step, (char *)&tail_point, 0.01f);
+        vec_scale_to_length(&step, &tail_point, 0.01f);
         qcopy(pvars->last_trail_points, &tail_point);
         for (i = 0; i < 3; i++) {
             FastVecAdd((unsigned char *)pvars + 0x30 + i * 16, ((unsigned char *)pvars->last_trail_points) + i * 16, &step);
@@ -76,19 +77,19 @@ void projectile_l02_update_pal(Moby *moby)
             pvars->sound_id = PlayMobySound(0, 4, moby);
         }
         if (CollLine(&old_position, moby->position, 0, (int)moby->parent, 0)) {
-            hit_moby = (char *)g_collision_hit_l02.moby;
+            hit_moby = g_collision_hit_l02.moby;
             if (hit_moby) {
-                make_hit_descriptor(hit_packet, moby, 0x10001, pvars, pvars->damage);
-                hit_packet[0x18] = 5;
-                hit_packet[0x19] = 3;
-                *(unsigned short *)(hit_packet + 0x1a) = (u16)moby->oclass;
-                QueueMobyImpact(hit_moby, hit_packet);
+                make_hit_descriptor(&hit_packet, moby, 0x10001, pvars, pvars->damage);
+                hit_packet.kind = 5;
+                hit_packet.strength = 3;
+                hit_packet.source_class = (u16)moby->oclass;
+                QueueMobyImpact(hit_moby, &hit_packet);
                 PlayMobySound(1, 0, moby);
                 info = moby_get_target_info(hit_moby);
                 if (info) {
                     moby_forward_position_call(hit_moby, &step, 1);
                     FastVecScale(&impact, &step, info->aim_height);
-                    FastVecAdd(&impact, &impact, hit_moby + 0x10);
+                    FastVecAdd(&impact, &impact, hit_moby->position);
                 }
             } else {
                 PlayMobySound(1, 0, moby);
@@ -107,9 +108,9 @@ void projectile_l02_update_pal(Moby *moby)
             break;
         }
         if (!pvars->spark_delay) {
-            FastVecSub((float *)&step, pvars->trail_points, (float *)pvars);
+            FastVecSub(&step, pvars->trail_points, pvars);
             if (pvars->approach_rate < FastVecLength(&step)) {
-                vec_scale_to_length((char *)&step, (char *)&step, pvars->approach_rate);
+                vec_scale_to_length(&step, &step, pvars->approach_rate);
             } else {
                 pvars->spark_delay = 1;
             }

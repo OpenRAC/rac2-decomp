@@ -33,25 +33,25 @@ extern L06ColorPair g_marker_color_pairs[];
    marker_draw_group for the owner. */
 void marker_update_pulse_pal(Moby *self)
 {
-    NotakWanderingCreatureVars *state = self->pvars;
+    NotakWanderingCreatureVars *vars = self->pvars;
     L06ColorPair colors = g_marker_color_pairs[0];
-    unsigned short *id_ptr;
+    unsigned short *id_cursor;
     Moby *entity;
-    L06Cfg *entity_cfg;
+    L06Cfg *entity_vars;
     float angle;
     float blend;
 
-    angle = FastAddRotations(state->angle, PAL_SPEED(PER_SEC(DEG(720))));
-    state->angle = angle;
+    angle = FastAddRotations(vars->angle, PAL_SPEED(PER_SEC(DEG(720))));
+    vars->angle = angle;
     blend = FastSin(angle) * 0.5f + 0.5f;
-    state->blend = blend;
+    vars->blend = blend;
     self->glow_color = FastTweenColor(colors.a, colors.b, blend);
-    if (state->stamp != g_level_frame_count_l06) {
-        for (id_ptr = (unsigned short *)g_moby_group_lists_l06[self->group];
-             self->group != 0xFF && self->group <= g_moby_group_count_l06 && id_ptr != 0 &&
-             ((id_ptr != 0 && (short)id_ptr[-1] >= 0) || id_ptr == (unsigned short *)g_moby_group_lists_l06[self->group]);
-             id_ptr++) {
-            entity = (Moby *)(g_moby_pool_start_l06[0] + ((*id_ptr & 0x7FFF) << 8));
+    if (vars->stamp != g_level_frame_count_l06) {
+        for (id_cursor = (unsigned short *)g_moby_group_lists_l06[self->group];
+             self->group != 0xFF && self->group <= g_moby_group_count_l06 && id_cursor != 0 &&
+             ((id_cursor != 0 && (short)id_cursor[-1] >= 0) || id_cursor == (unsigned short *)g_moby_group_lists_l06[self->group]);
+             id_cursor++) {
+            entity = (Moby *)(g_moby_pool_start_l06[0] + ((*id_cursor & 0x7FFF) << 8));
             if (entity == 0)
                 break;
             if (entity->in_view != 0) {
@@ -59,9 +59,9 @@ void marker_update_pulse_pal(Moby *self)
                     /* two tests, as retail has them: `!= 0xFE && != 0xFD` is folded into one */
                     if (entity->state != MOBY_FREE) {
                         if (entity->state != MOBY_DELETED) {
-                            entity_cfg = entity->pvars;
-                            moby_transform_joint_point(entity, 0, &entity_cfg->vec);
-                            entity_cfg->stamp = g_level_frame_count_l06;
+                            entity_vars = entity->pvars;
+                            moby_transform_joint_point(entity, 0, &entity_vars->vec);
+                            entity_vars->stamp = g_level_frame_count_l06;
                         }
                     }
                 }

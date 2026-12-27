@@ -43,8 +43,6 @@ extern int g_menu_call_state_words[] __attribute__((sda));
 extern int g_screen_width __attribute__((sda));
 extern int g_bolt_count __attribute__((sda));
 
-extern char *record_find_by_id(int a0, int a1);
-
 extern void mem_copy_aligned(char *target, char *base, int len);
 
 typedef struct {
@@ -234,7 +232,6 @@ extern HeroMobyDefault g_hero_moby_default;
 extern int g_pickup_request_pending __attribute__((sda));
 extern void UpdateEquipmentPieces(void *);
 /* gfx_add_draw_callback_third in level 0; its address differs in levels 8, 9, 19 and 30. */
-extern void ref_L00_003603C0_00(DrawCallback, void *);
 extern void gfx_draw_ground_shadow(void *);
 extern int TryClaimNotice(int, int, int);
 extern int level_release_matching_resource(int);
@@ -272,7 +269,7 @@ void pickup_update_interactive(Moby *object) {
                 break;
             }
         }
-        ref_L00_003603C0_00(render_environment_mapped_object, object);
+        gfx_register_overlay_draw_callback(render_environment_mapped_object, object);
         if (vec_distance_xy(object->position, g_camera_l00.pos) < 32.0f)
             gfx_add_draw_callback_first(gfx_draw_ground_shadow, object);
     }
@@ -380,7 +377,7 @@ ASM_FUNC("asm/levels", func_L00_0036EF40);
 ASM_FUNC("asm/levels", set_shrub_color);
 
 /* Does nothing and returns 0. */
-unsigned int stub_l00_return_zero_4(void)
+unsigned int stub_return_zero_4_l00(void)
 {
     return 0;
 }
@@ -400,7 +397,7 @@ extern s32 UpdateSoundVoices(void);
 extern void level_count_active_records(void);
 
 /* The tick gate's callee is a neighbouring local function in six of the programs. */
-extern unsigned int ref_L00_0036FA68_00(void);
+extern unsigned int stub_return_zero_4_any_3(void);
 
 extern void game_update_idle_frame_counters(void);
 
@@ -418,7 +415,7 @@ void update_puzzle_frame(void)
         if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0) == 0)
             return;
     }
-    if (ref_L00_0036FA68_00() != 0)
+    if (stub_return_zero_4_any_3() != 0)
         return;
     game_reset_frame_counters();
     UpdateSoundVoices();
@@ -431,7 +428,7 @@ void update_puzzle_frame(void)
 }
 
 /* Empty function that does nothing. */
-void stub_l00_nop(void)
+void stub_nop_l00(void)
 {
 }
 
@@ -590,6 +587,6 @@ void DrawPurchaseAffordabilityPrompt(void) {
 }
 
 /* Empty function that does nothing. */
-void stub_l00_nop_2(void)
+void stub_nop_2_l00(void)
 {
 }

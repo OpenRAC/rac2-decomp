@@ -35,8 +35,8 @@ extern s32 g_hero_invert_flags[] __attribute__((sda));
 extern s32 g_notice_owner_l11 SDATA(D_L11_001A8FB4);
 extern s32 D_L11_001A8FB4_block[] __asm__("D_L11_001A8FB4") __attribute__((sda));
 extern PadState g_pad_state __attribute__((nosda));
-extern f32 g_l11_turret_shot_radius __attribute__((sda)), g_l11_turret_shot_height_offset __attribute__((sda));
-extern L11TurretMuzzleOffset g_l11_turret_muzzle_offset SDATA(D_L11_001B0CA0);
+extern f32 g_turret_shot_radius_l11 __attribute__((sda)), g_turret_shot_height_offset_l11 __attribute__((sda));
+extern L11TurretMuzzleOffset g_turret_muzzle_offset_l11 SDATA(D_L11_001B0CA0);
 extern PointLight g_point_lights_l11[];
 extern CameraSystem g_camera_l11;
 extern s32 math_is_value_within_step_pal(void *, f32);
@@ -81,7 +81,7 @@ void turret_update_pal(Moby *moby) {
             FastMemZero16(g_hero.motion.velocity, 0xA0);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 cam_set_mode_state(0);
-                hero_l11_set_move_state(HERO_STATE_IDLE, 1);
+                hero_set_move_state_l11(HERO_STATE_IDLE, 1);
                 moby->command = 2;
                 moby->state = 4;
                 moby->anim_speed = 1.0f;
@@ -106,7 +106,7 @@ void turret_update_pal(Moby *moby) {
                    g_hero.state.current != HERO_STATE_DYING && g_hero.ground_moby == moby &&
                    fast_vec_dist(&seat, g_hero.moby->position) < 1.2f && vars->mount_delay == 0 && D_L11_001A8FB4_block[0] == 0) {
             moby->command = 1;
-            hero_l11_set_move_state(HERO_STATE_RIDE, 1);
+            hero_set_move_state_l11(HERO_STATE_RIDE, 1);
         }
     }
     switch (moby->state) {
@@ -133,11 +133,11 @@ void turret_update_pal(Moby *moby) {
                 vars->yaw_speed = yaw;
                 moby->rot[2] = FastAddRotations(moby->rot[2], yaw);
             } else vars->yaw_speed = 0.0f;
-            matrix_mul_vec3(&work, &g_l11_turret_muzzle_offset, ((unsigned char *)moby->rot_rows[0]));
+            matrix_mul_vec3(&work, &g_turret_muzzle_offset_l11, ((unsigned char *)moby->rot_rows[0]));
             FastVecAdd(&work, &work, &seat);
             if (vars->beam == -1) {
                 vars->beam_frames = 0;
-                vars->beam = part_l00_alloc_effect_slot_2(&work, 0.4f, 0.0f, 4.0f, 4.0f, 4.0f);
+                vars->beam = part_alloc_effect_slot_2_l00(&work, 0.4f, 0.0f, 4.0f, 4.0f, 4.0f);
                 PlayMobySound(2, 0, moby);
             } else {
                 beam = &g_point_lights_l11[vars->beam];
@@ -281,8 +281,8 @@ void turret_update_pal(Moby *moby) {
             moby->flags |= 4;
             overlay_set_shared_flag();
             moby_transform_joint_to_world(moby, 2, &work);
-            vec_build_spherical_offset(&shot, g_l11_turret_shot_radius, moby->rot[2], vars->pitch);
-            shot.v[2] += g_l11_turret_shot_height_offset;
+            vec_build_spherical_offset(&shot, g_turret_shot_radius_l11, moby->rot[2], vars->pitch);
+            shot.v[2] += g_turret_shot_height_offset_l11;
             FastVecAdd(&muzzle, &work, &shot);
             object_copy_vector_to_selected(&muzzle);
             dir.v[0] = 0.0f;

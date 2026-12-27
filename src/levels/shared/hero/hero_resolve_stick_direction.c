@@ -7,10 +7,10 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "structs/camera.h"
+#include "game/hero.h"
 
 extern CameraSystem g_camera_l00;
 extern unsigned char g_cheat_mirrored_levels[] __attribute__((sda));
-extern float hero_compute_aim_angle(void);
 
 /* Resolve stick input into a camera-relative movement direction and target speed. */
 void hero_resolve_stick_direction(int mode,float scale) {

@@ -170,25 +170,25 @@ extern float vec_distance_xy(char *moby, char *a1);
 extern void FastVecSub(float *moby, char *a1, float *a2);
 
 /* Shoots at the hero when he is close: picks a muzzle, fires a shot, plays a sound and then waits to reload (PAL: 50 Hz timings). */
-void dobbo_fire_shots_at_hero_pal(Moby *moby) {
-    PatrolDroneVars *vars = moby->pvars;
+void dobbo_fire_shots_at_hero_pal(Moby *obj) {
+    PatrolDroneVars *vars = obj->pvars;
     float matrix[16];
-    float aim_vec[4];
+    float va[4];
 
     {
         if (vars->has_noticed != 0 && vec_distance_xy(vars->point, vars->aim.moby->position) < 3.0f) {
             vars->life = 500;
             if (vars->attack_delay == 0 && vars->shot_delay == 0) {
-                moby_transform_joint_point(moby, vars->gun_side + 4, matrix);
+                moby_transform_joint_point(obj, vars->gun_side + 4, matrix);
                 if (vars->is_diving && vec_distance_xy(vars->aim.position, vars->point) < 3.0f) {
-                    FastVecSub(aim_vec, vars->aim.position, matrix + 12);
+                    FastVecSub(va, vars->aim.position, matrix + 12);
                 } else {
-                    FastVecSub(aim_vec, vars->point, matrix + 12);
+                    FastVecSub(va, vars->point, matrix + 12);
                 }
-                vec_scale_to_length(g_dobbo_shot_speed * PAL_SPEED(PER_SEC(1)), aim_vec, aim_vec);
-                projectile_l09_spawn(matrix + 12, moby, aim_vec, 1, 1, (float)vars->info.damage, g_dobbo_projectile_size, 1.0f, 0.5f);
+                vec_scale_to_length(g_dobbo_shot_speed * PAL_SPEED(PER_SEC(1)), va, va);
+                projectile_spawn_l09(matrix + 12, obj, va, 1, 1, (float)vars->info.damage, g_dobbo_projectile_size, 1.0f, 0.5f);
                 if (vars->timer_42A % g_dobbo_shot_interval == 0)
-                    PlayMobySound(g_dobbo_shot_sound, 0, moby);
+                    PlayMobySound(g_dobbo_shot_sound, 0, obj);
                 vars->gun_side ^= 1;
                 vars->timer_42A += 1;
                 vars->shot_delay = PAL_FRAMES(g_dobbo_shot_cooldown);

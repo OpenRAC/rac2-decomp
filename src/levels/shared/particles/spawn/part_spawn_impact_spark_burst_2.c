@@ -18,7 +18,7 @@ extern Particle *part_spawn_pulled_particle(float end_size, void *position, floa
                                             short first_part, int position_w);
 
 /* Spawns an orange flash where a shot hits, with two sparks that fly out of it. */
-void part_l00_spawn_impact_spark_burst_2(float *position, void *unused, int short_life)
+void part_spawn_impact_spark_burst_2_l00(float *position, void *unused, int short_life)
 {
     Vec4f velocity, offset, point;
     int i = 1;

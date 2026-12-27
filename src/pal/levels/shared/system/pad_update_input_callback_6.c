@@ -5,50 +5,48 @@
 #include "game/gameplay.h"
 
 extern MenuSystem g_menu_system_l00;
-extern int level_l00_call_module_handler_with_arg(int);
 
 /* Guarded callback update: with the pending-input bit set, refreshes the value from its source and reports it (or the fallback's -1), otherwise reports a configured input or runs the setup call. */
-int pad_l00_update_input_callback_6_pal(void)
+int pad_update_input_callback_6_l00_pal(void)
 {
     int result = 0;
-    int flags = g_pad_state.pressed_unmasked;
-    if (flags & 0x10) {
-        int value = *(int *)((char *)g_menu_system_l00.current + 0xE0);
-        if (value != 0)
-            *(int *)&g_menu_system_l00.next = value;
-        else if (g_menu_system_l00.close_locked == 0) {
-            value = -1;
+    int pressed = g_pad_state.pressed_unmasked;
+
+    if (pressed & PAD_TRIANGLE) {
+        MenuPage *back = g_menu_system_l00.current->back;
+        int close;
+
+        if (back != 0) {
+            g_menu_system_l00.next = back;
+        } else if (g_menu_system_l00.close_locked == 0) {
+            close = -1;
             goto return_value;
         }
-        value = 0;
+        close = 0;
 return_value:
-        return value;
+        return close;
     }
-    if (flags & 0x900)
+    if (pressed & 0x900)
         result = 1;
     else
-        level_l00_call_module_handler_with_arg(flags);
+        ui_update_widescreen_screen_l00(pressed);
     return result;
 }
 
-extern void level_l00_call_module_handler_2(void);
-
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
 /* Implementation matching decompiled output */
-long setup_l00_run_three_return_zero_pal(void)
+long setup_run_three_return_zero_l00_pal(void)
 {
   SetupGifPaging(0);
-  level_l00_call_module_handler_2();
+  ui_draw_widescreen_screen_l00();
   DoGifPaging();
   return 0;
 }
 
 extern int D_L00_001A904C_3 __attribute__((sda));
-extern int level_l00_call_module_handler_with_arg_2(int);
-extern int list_page_get_selected_record(int);
 
 /* The same guarded callback update with its own setup call and pending-request reader. */
-int input_l00_callback_send_request_pal(void)
+int input_callback_send_request_l00_pal(void)
 {
     int result = 0;
     PadState *state = &g_pad_state;
@@ -70,7 +68,7 @@ return_value:
     if (flags & 0x900)
         result = 1;
     else {
-        level_l00_call_module_handler_with_arg_2(flags);
+        ui_update_list_page_l00(flags);
         if (((int)state->pressed_unmasked & 0x40) && D_L00_001A904C_3) {
             char *entry = (char *)list_page_get_selected_record(D_L00_001A904C_3 + 0x3F4A0);
             struct { short unused; unsigned short id; int value; } request;
@@ -83,30 +81,26 @@ return_value:
     return result;
 }
 
-extern void level_l00_call_module_handler_3(void);
-
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
 /* Candidate function: FUN_002d3390 */
-unsigned long long setup_l00_run_three_return_zero_2_pal(void)
+unsigned long long setup_run_three_return_zero_2_l00_pal(void)
 {
     SetupGifPaging(0);
-    level_l00_call_module_handler_3();
+    ui_draw_list_page_l00();
     DoGifPaging();
     return 0;
 }
 
 extern void SetupGifPaging(int a);
-extern void module_l00_call_handler_14(void);
 
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-int setup_l00_run_three_return_zero_3_pal(void)
+int setup_run_three_return_zero_3_l00_pal(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_14();
+    ui_draw_item_list_screen_l00();
     DoGifPaging();
     return 0;
 }
-
 
 /* When a global flag is set, derives a pointer from that global plus a fixed offset, runs it through one callee and stores the callee result into a field of the argument. */
 int table_store_entry_in_object_pal(int *obj)

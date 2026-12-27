@@ -15,21 +15,21 @@ extern char g_str_path_missing_warning[];
 extern void STUB_printf(const char *,...);
 
 /* Moves an object along a path of points, waits, then walks back along the path in reverse (PAL: 50 Hz timings). */
-void path_l16_follower_update_pal(Moby *object)
+void path_follower_update_l16_pal(Moby *object)
 {
     MovingPathWorkspace local;
     SnivelakPathFollowerVars *state=object->pvars;
     LevelPath *path;
-    char *point;
+    Vec4A *point;
     int index;
     qcopy(&local.position,object->position);
     qcopy(&local.angles,object->rot);
     switch(object->state) {
     case 0: {
-        LevelPath *initial_path;
+        LevelPath *initialPath;
         index=state->path;
-        initial_path=(char *)g_paths_l16[index];
-        qcopy(object->position,((char *)initial_path->points));
+        initialPath=(char *)g_paths_l16[index];
+        qcopy(object->position,((char *)initialPath->points));
         state->path_point=0;
         state->speed*=PAL_SPEED(PER_SEC(1));
         if(index==-1) STUB_printf(g_str_path_missing_warning,object->oclass,object->uid);

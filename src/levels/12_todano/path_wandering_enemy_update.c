@@ -13,11 +13,10 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/math.h"
+#include "game/animation.h"
 
-extern CheckpointState g_level_l12_checkpoint;
-extern CheckpointState g_level_l12_state;
-
-extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
+extern CheckpointState g_level_checkpoint_l12;
+extern CheckpointState g_level_state_l12;
 
 extern u8 g_moby_nibble_table[], g_moby_group_flags[], g_camera_eye_l12[], g_coll_hit_point_l12[];
 extern u8 g_mission_flags_l12[] __attribute__((sda));
@@ -34,7 +33,6 @@ extern void helper_clear_states(void *), beam_restore_child_collision(void *);
 extern s32 helper_has_live_object(void *);
 extern s32 path_pick_random_visible_point(void *,s32), path_find_visible_point(void *);
 extern void spark_timer_restart_sound(void *), path_find_nearby_point_at_hero_height(void *);
-extern void joint_turn_set_cheat_scale(void *, f32 *, s32, s32, f32);
 
 /* Updates an enemy that wanders between path points, walks or runs to a new point, and turns to face the hero when it is targeted. */
 void path_wandering_enemy_update(Moby *self)
@@ -44,7 +42,7 @@ void path_wandering_enemy_update(Moby *self)
     LevelPath *path;
     s32 was0=0, was1=0;
     u16 id=self->uid;
-    if (g_level_l12_checkpoint.mobys.gone[(s16)id]) { DeleteMoby(self); return; }
+    if (g_level_checkpoint_l12.mobys.gone[(s16)id]) { DeleteMoby(self); return; }
     { s32 flags=g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
     flags = ((id & 1) ? flags >> 4 : flags) & 7;
     if(flags) { DeleteMoby(self); return; } }
@@ -99,7 +97,7 @@ void path_wandering_enemy_update(Moby *self)
             qcopy(to,(unsigned char *)&path->points[st->number + 1]); to[2]+=0.5f;
             if(!CollLine(from,to,2,self,0)) st->number++;
         }
-        moby_l01_turn_toward_target(self,&path->points[st->number]);
+        moby_turn_toward_target_l01(self,&path->points[st->number]);
         if(vec_distance_xy(self->position,&path->points[st->target])<8.0f) moby_set_state(self,1,-1);
         break;
     case 2:
@@ -110,7 +108,7 @@ void path_wandering_enemy_update(Moby *self)
             moby_set_controller_speed_limits(self,PER_SEC_SQ(4),rate,DEG_PER_SEC(3),PER_SEC(DEG(360))); }
             st->wait_frames=vec_distance_xy(self->position,&path->points[st->target])>24.0f?900:300;
         }
-        if((moby_l01_turn_toward_target(self,&path->points[st->number])&128)||self->state_time>=300) moby_set_state(self,1,-1);
+        if((moby_turn_toward_target_l01(self,&path->points[st->number])&128)||self->state_time>=300) moby_set_state(self,1,-1);
         break;
     case 3:
         if(flag_set_first_pending(self)) {
@@ -119,7 +117,7 @@ void path_wandering_enemy_update(Moby *self)
             f32 rate=g_wanderer_fast_move_rate*PER_SEC(1); st->number=next;
             moby_set_controller_speed_limits(self,PER_SEC_SQ(14),rate,DEG(0.2f),PER_SEC(DEG(1440))); }
         }
-        if(moby_l01_turn_toward_target(self,&path->points[st->number])&128) st->number=path_pick_random_visible_point(self,1);
+        if(moby_turn_toward_target_l01(self,&path->points[st->number])&128) st->number=path_pick_random_visible_point(self,1);
         if(self->state_time>=420) moby_set_state(self,1,-1);
         break;
     case 5: {
@@ -161,10 +159,10 @@ void path_wandering_enemy_update(Moby *self)
         }
         self->collision=0; self->flags=(self->flags|0x41)&0xefff;
         if(self->state_time>60) {
-            g_level_l12_state.mobys.gone[self->uid]=self->mission+2;
+            g_level_state_l12.mobys.gone[self->uid]=self->mission+2;
             { s32 saveid=self->mission;
             if(saveid==255 || (!(g_mission_flags_l12[(u8)saveid]&128) && (g_moby_group_flags[(u8)saveid+(g_current_map_index_gp<<4)]&128)))
-                g_level_l12_checkpoint.mobys.gone[self->uid]=saveid+2; }
+                g_level_checkpoint_l12.mobys.gone[self->uid]=saveid+2; }
             DeleteMoby(self); return;
         }
         break;

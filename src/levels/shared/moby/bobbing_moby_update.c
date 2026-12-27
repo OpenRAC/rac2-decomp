@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/particles.h"
+#include "game/gameplay.h"
 
 typedef struct {
     u8 pad0[0x18];
@@ -11,9 +12,8 @@ typedef struct {
     f32 f60;
     f32 f64;
     f32 f68;
-} State;
+} BobbingMobyState;
 
-extern void part_spawn_sparkle_trail_above_ground(Moby *a0);
 extern float g_collectible_height_scale __attribute__((sda));
 extern float g_bob_base_height __attribute__((sda));
 extern float g_bob_amplitude __attribute__((sda));
@@ -21,9 +21,9 @@ extern float g_bolt_bob_spin_speed __attribute__((sda));
 extern int g_sparkle_chance __attribute__((sda));
 
 /* Keeps a moby bobbing up and down and turning toward its target angles while it is in its running state. */
-void bobbing_l01_moby_update(Moby *moby)
+void bobbing_moby_update_l01(Moby *moby)
 {
-    State *vars = moby->pvars;
+    BobbingMobyState *vars = moby->pvars;
     float bob_sine;
 
     moby->scale = ((MobyClass *)moby->pclass)->scale * g_collectible_height_scale;

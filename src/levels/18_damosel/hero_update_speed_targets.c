@@ -6,7 +6,7 @@
 
 
 /* Sets the hero's movement speed targets for the current state and eases the current speeds toward them. */
-void hero_l18_update_speed_targets(void) {
+void hero_update_speed_targets_l18(void) {
     int mode;
     int anim_state;
     float dist;

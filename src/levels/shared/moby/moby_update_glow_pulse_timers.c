@@ -6,10 +6,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/hero.h"
+#include "game/animation.h"
 
-extern void joint_turn_update(void *, void *, int, float, float);
-
-extern void joint_turn_set_cheat_scale(void *, float *, int, int, float);
 extern float g_glow_pulse_rate_b __attribute__((sda));
 extern float g_glow_pulse_rate_a __attribute__((sda));
 extern int g_glow_tween_colors[] __attribute__((sda));
@@ -30,7 +28,7 @@ void moby_update_glow_pulse_timers(Moby *object)
         object->glow_color = FastTweenColor(g_glow_tween_colors[0], g_glow_tween_colors[1], phase);
         if (state->attached_moby) {
             state->phase = FastAddRotations(state->phase, g_glow_pulse_rate_a * DEG_PER_SEC(1));
-            *(int *)((state->attached_moby) + 0x78) = PulseColor(g_glow_pulse_colors[0], g_glow_pulse_colors[1], state->phase);
+            state->attached_moby->glow_color = PulseColor(g_glow_pulse_colors[0], g_glow_pulse_colors[1], state->phase);
         }
     }
     FastDecTimer(&state->timer_386);

@@ -7,7 +7,7 @@
  * lui/addiu; *(unsigned char *)g_hero.vehicle_mode, g_message_panel_flags and g_save_packet_buffer need absolute addressing;
  * g_last_map_index uses an incomplete sda view for its absolute store macro.
  * math_step_value_toward_target returns float; hud_set_slot_contents and UpdateSoundVoices_pal return int.
- * In USA v1.01 ref_00286738_00 is 0x1A8A44 in the boot and 0x1A8D94 in every level, where
+ * In USA v1.01 g_weapon_wheel_min_frames is 0x1A8A44 in the boot and 0x1A8D94 in every level, where
  * visibomb_missile_watcher_update uses the name g_underwater_alt for a different word at 0x1A8A44.
  */
 
@@ -27,7 +27,11 @@
 #include "game/audio.h"
 #include "game/ui.h"
 #include "structs/menu.h"
+#include "game/particles.h"
+#include "game/camera.h"
+#include "game/render.h"
 #include "globals/modal_state.h"
+#include "pal_frames.h"
 
 typedef struct CameraObject CameraObject;
 struct CameraObject {
@@ -64,38 +68,26 @@ extern int g_modal_timer __attribute__((sda));
 extern int g_widescreen_flag;
 
 extern int UpdateSoundVoices_pal(void);
-extern int flag_get_word(void);
-extern void flag_clear_word(void);
 extern int menu_get_pending_value_pal(void);
 extern int menu_take_pending_value_pal(void);
-extern int menu_is_known_screen_active(void);
-extern int menu_get_saved_value(void);
-extern void save_load_packet(int *);
-extern void menu_clear_confirm_pending(void);
 extern void save_load_game_data_reset_menu_pal(void);
 extern void level_restart_keep_progress_pal(int);
 extern void cam_update_follow_rotation_pal(char *, int);
-extern void cam_offset_direction(char *);
 extern void cam_apply_stick_roll_pal(float *);
-extern void level_hook_hero_button_hold_timers(void);
-extern void hud_request_letterbox_bars(void);
 extern void weapon_wheel_init(unsigned char *);
 extern void UpdateRadialMenuSelection();
 extern int DrawRadialSelectorPanel();
 extern void resident_notice_timers_update(void);
 extern void level_forward_value_b_pal(int);
-extern void hud_clear_flag_b(void);
-extern void hud_clear_flag_a(void);
 extern void request_set_setting_b_pal(int);
-extern void gfx_apply_screen_aspect_mode(void);
 
 /* Run the active modal dialog, camera return, or display-confirmation phase. */
 void UpdateModalState_pal(void)
 {
     float delta[4], target[4], transform[16];
     float distance;
-    ModalState *phase_dialog;
-    PadState *save_input;
+    ModalState *phaseDialog;
+    PadState *saveInput;
 
     UpdateSoundVoices_pal();
     g_occl_fallback_mode = g_modal_state.game_state;
@@ -106,13 +98,13 @@ void UpdateModalState_pal(void)
     switch (g_modal_state.mode) {
     case 2:
         ++g_modal_state.elapsed;
-        if (g_modal_state.elapsed > 75 && g_modal_state.input_delay)
+        if (g_modal_state.elapsed > PAL_FRAMES(90) && g_modal_state.input_delay)
             --g_modal_state.input_delay;
         if (g_save_menu_screen == 2) {
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, 1, 0, 0);
             break;
         }
-        if (g_modal_state.elapsed >= 101 && (g_pad_state.pressed & PAD_CROSS)) {
+        if (g_modal_state.elapsed >= PAL_FRAMES(121) && (g_pad_state.pressed & PAD_CROSS)) {
             if (!g_subtitle_history[0x84 / 2])
                 g_subtitle_history[0x84 / 2] = 1;
             { game_mode_end(0, 0); break; }
@@ -120,7 +112,7 @@ void UpdateModalState_pal(void)
         break;
     case 5:
         ++g_modal_state.elapsed;
-        if (g_modal_state.elapsed > 25 && g_modal_state.input_delay)
+        if (g_modal_state.elapsed > PAL_FRAMES(30) && g_modal_state.input_delay)
             --g_modal_state.input_delay;
         if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CROSS)) {
             g_save_menu_flags &= ~0x40;
@@ -130,7 +122,7 @@ void UpdateModalState_pal(void)
         break;
     case 4:
         ++g_modal_state.elapsed;
-        if (g_modal_state.elapsed > 25 && g_modal_state.input_delay)
+        if (g_modal_state.elapsed > PAL_FRAMES(30) && g_modal_state.input_delay)
             --g_modal_state.input_delay;
         if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CROSS)) {
             g_memcard_state.save_requests = 0;
@@ -150,7 +142,7 @@ void UpdateModalState_pal(void)
                 FadeToBlack(4);
                 g_render_flag_byte = 0;
                 g_modal_state.phase = 2;
-                g_modal_state.elapsed = 500;
+                g_modal_state.elapsed = PAL_FRAMES(600);
             }
             break;
         case 2:
@@ -177,7 +169,7 @@ void UpdateModalState_pal(void)
         break;
     case 1:
         ++g_modal_state.elapsed;
-        if (g_modal_state.elapsed > 25 && g_modal_state.input_delay)
+        if (g_modal_state.elapsed > PAL_FRAMES(30) && g_modal_state.input_delay)
             --g_modal_state.input_delay;
         if (flag_get_word() || ((g_save_menu_flags & 0x600) && menu_get_pending_value_pal())) {
             if (!(g_pad_state.pressed & PAD_CROSS))
@@ -288,7 +280,7 @@ void UpdateModalState_pal(void)
                     break;
                 menu_clear_confirm_pending();
                 if (g_menu_panel_flag) {
-                    g_modal_state.pending = 12;
+                    g_modal_state.pending = PAL_FRAMES(15);
                 } else {
                     g_modal_state.result = 2;
                     g_save_menu_flags &= ~0x40;
@@ -376,15 +368,15 @@ void UpdateModalState_pal(void)
                 if (!g_menu_system.unk_15C[1]) {
                     if (g_modal_state.input_delay)
                         break;
-                    save_input = (PadState *)&g_pad_state;
-                    if (save_input->pressed & PAD_CROSS) {
+                    saveInput = (PadState *)&g_pad_state;
+                    if (saveInput->pressed & PAD_CROSS) {
                         save_load_game_data_reset_menu_pal();
                         g_modal_state.result = 2;
                         g_save_menu_flags &= ~2;
                         g_save_menu_flags &= ~4;
                         load_data_and_setup_callback();
                     }
-                    if (!g_modal_state.input_delay && (save_input->pressed & PAD_TRIANGLE)) {
+                    if (!g_modal_state.input_delay && (saveInput->pressed & PAD_TRIANGLE)) {
                         g_modal_state.result = 1;
                         g_save_menu_flags |= 0x20;
                         g_save_menu_flags &= ~2;
@@ -509,7 +501,7 @@ accept_reload:
             CameraObject *object = g_moby_pool_start;
             if (object < g_moby_pool_end) {
                 do {
-                    if (object->kind == 0xD3D && object->update)
+                    if (object->kind == 0xD3D /* moby class 3389 */ && object->update)
                         object->update(object);
                     ++object;
                 } while (object < g_moby_pool_end);
@@ -589,27 +581,27 @@ accept_reload:
         }
         break;
     case 8:
-        phase_dialog = &g_modal_state;
-        if (phase_dialog->phase != 2) {
-            if (phase_dialog->phase >= 3)
+        phaseDialog = &g_modal_state;
+        if (phaseDialog->phase != 2) {
+            if (phaseDialog->phase >= 3)
                 break;
-            if (phase_dialog->phase < 0)
+            if (phaseDialog->phase < 0)
                 break;
-            ++phase_dialog->phase;
+            ++phaseDialog->phase;
             break;
         }
-        game_mode_begin(GAME_MODE_MENU, GAME_MODE_STAYS, phase_dialog->selection, 0, 0);
+        game_mode_begin(GAME_MODE_MENU, GAME_MODE_STAYS, phaseDialog->selection, 0, 0);
         request_set_setting_b_pal(3);
         goto advance_modal_phase;
     case 9:
-        phase_dialog = &g_modal_state;
-        switch (phase_dialog->phase) {
+        phaseDialog = &g_modal_state;
+        switch (phaseDialog->phase) {
         case 1:
-            if (g_pad_state.pressed_unmasked & phase_dialog->accept_mask) {
-                phase_dialog->result = 2;
+            if (g_pad_state.pressed_unmasked & phaseDialog->accept_mask) {
+                phaseDialog->result = 2;
                 game_mode_end(0, 0);
-            } else if (g_pad_state.held_unmasked & phase_dialog->cancel_mask) {
-                phase_dialog->result = 1;
+            } else if (g_pad_state.held_unmasked & phaseDialog->cancel_mask) {
+                phaseDialog->result = 1;
                 game_mode_end(0, 0);
             }
             break;
@@ -618,17 +610,17 @@ accept_reload:
         }
         break;
     case 10:
-        phase_dialog = &g_modal_state;
-        switch (phase_dialog->phase) {
+        phaseDialog = &g_modal_state;
+        switch (phaseDialog->phase) {
         case 0:
 initialize_dialog:
             menu_clear_counter();
 advance_modal_phase:
-            ++phase_dialog->phase;
+            ++phaseDialog->phase;
             break;
         case 1:
-            if (g_pad_state.pressed_unmasked & phase_dialog->accept_mask) {
-                phase_dialog->result = 2;
+            if (g_pad_state.pressed_unmasked & phaseDialog->accept_mask) {
+                phaseDialog->result = 2;
                 snd_play_from_global_bank(0x12, 0, 0);
                 game_mode_end(0, 0);
             }
@@ -658,7 +650,7 @@ advance_modal_phase:
             }
             break;
         case 2:
-            g_modal_state.elapsed = 750;
+            g_modal_state.elapsed = PAL_FRAMES(900);
             g_modal_state.input_delay = 0;
             ++g_modal_state.phase;
             g_modal_state.result = 0;

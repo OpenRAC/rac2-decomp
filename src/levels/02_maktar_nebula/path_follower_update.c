@@ -8,7 +8,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* path_l02_follower_update is a unit of its own: it needs the opt-in quadword-copy profile and its
+/* path_follower_update_l02 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
@@ -20,7 +20,7 @@ extern int g_level_frame_count_l02 __attribute__((sda));
 
 /* The actor's state machine (byte at +0x20): 0 prepares it, 1 waits for the target to come within
    range on its own frame of eight, 2 follows the pad until the state asks to restart. */
-void path_l02_follower_update(Moby *actor) {
+void path_follower_update_l02(Moby *actor) {
     MaktarPathFollowerVars *state = actor->pvars;
     int value;
 

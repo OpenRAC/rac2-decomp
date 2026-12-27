@@ -5,8 +5,6 @@
 #include "game/gameplay.h"
 
 extern char *g_moby_list_head_l02 __attribute__((sda));
-extern void moby_copy_sub_byte_40_to_25(char *);
-extern void moby_copy_vars_byte_40_to_25(char *);
 extern void moby_raise_state_to_eight(char *);
 extern void moby_raise_state_to_eight_copy(char *);
 extern void moby_release_slots_retire(char *);

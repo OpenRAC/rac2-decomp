@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 /* three_child_break_controller_update_pal, the PAL copy of three_child_break_controller_update: the same C, where rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename linked_moby_trigger_burst becomes linked_moby_trigger_burst_pal; rename SpawnExplosion becomes SpawnExplosion_pal; scale g_break_controller_duration / 2; wrap g_break_controller_duration PAL_FRAMES({e}). */
 #include "structs/moby.h"
 
@@ -26,22 +26,22 @@ extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
 void three_child_break_controller_update_pal(Moby *self)
 {
     u8 *state = self->pvars;
-    float push_vec[4];
+    float vec[4];
     int ready;
 
     switch (self->state) {
     case 0: {
-        u16 object_id;
+        u16 id;
 
         self->state = 1;
         *(float *)(state + 0x10) = self->position[2];
-        object_id = (u16)self->uid;
-        if (g_level_l12_checkpoint.mobys.gone[(s16)object_id])
+        id = (u16)self->uid;
+        if (g_level_checkpoint_l12.mobys.gone[(s16)id])
             goto Destroy0;
         {
-            int packed = g_moby_nibble_table[((s16)object_id >> 1) + (g_current_map_index << 10)];
+            int packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
 
-            if (object_id & 1) {
+            if (id & 1) {
                 if ((packed >> 4) & 7)
                     goto Destroy0;
                 return;
@@ -69,15 +69,15 @@ Destroy0:
     }
     case 4: {
         int i;
-        int *links;
+        int *child_ids;
         u8 *base = g_moby_pool_start_l12;
 
         *(float *)(state + 0xC) += 0.002f;
         self->position[2] += *(float *)(state + 0xC);
-        links = (int *)state;
+        child_ids = (int *)state;
         for (i = 0; i < 3; i++) {
-            if (links[i] != -1)
-                *(float *)((links[i] << 8) + (u32)base + 0x18) += *(float *)(state + 0xC);
+            if (child_ids[i] != -1)
+                *(float *)((child_ids[i] << 8) + (u32)base + 0x18) += *(float *)(state + 0xC);
         }
         if (*(float *)(state + 0x10) + 8.0f < self->position[2])
             self->state = 5;
@@ -89,34 +89,34 @@ Destroy0:
         break;
     case 3: {
         int i;
-        int *links;
+        int *child_ids;
         Moby *child;
-        u16 object_id;
+        u16 id;
 
         if (fast_dec_word_timer(state + 0x14)) {
             self->collision = 0;
             self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
-            vec_scale_to_length(push_vec, self->rot_rows, -0.120000005f);
-            part_spawn_masked_debris_pal(self, 63, push_vec, 3.0f, 6.0f, 3.0f, 6.0f, 255);
-            links = (int *)state;
-            for (i = 0; i < 3; i++, links++) {
-                if (*links != -1) {
-                    child = &g_moby_list_start_gp[*links];
+            vec_scale_to_length(vec, self->rot_rows, -0.120000005f);
+            part_spawn_masked_debris_pal(self, 63, vec, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+            child_ids = (int *)state;
+            for (i = 0; i < 3; i++, child_ids++) {
+                if (*child_ids != -1) {
+                    child = &g_moby_list_start_gp[*child_ids];
                     linked_moby_trigger_burst_pal(child);
                     SpawnExplosion_pal(child->position, 1, 14, 10, 15, 10, 20, 1,
                                   1, 1, 0, 0, 2.0f, 20.0f);
-                    DeleteMoby(&g_moby_pool_start_l12[*links]);
+                    DeleteMoby(&g_moby_pool_start_l12[*child_ids]);
                 }
             }
-            object_id = (u16)self->uid;
-            if (object_id & 1) {
-                u8 *counter = (u8 *)(((s16)object_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+            id = (u16)self->uid;
+            if (id & 1) {
+                u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
                 u8 packed = *counter;
 
                 if (((packed >> 4) & 7) != 7)
                     *counter = packed + 16;
             } else {
-                u8 *counter = (u8 *)(((s16)object_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+                u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
                 u8 packed = *counter;
 
                 if ((packed & 7) != 7)
@@ -126,12 +126,12 @@ Destroy0:
             break;
         }
         if (*(int *)(state + 0x14) == PAL_FRAMES(g_break_controller_duration / 2)) {
-            int *links2 = (int *)state;
+            int *child_ids2 = (int *)state;
             int j;
 
-            for (j = 0; j < 3; j++, links2++) {
-                if (*links2 != -1)
-                    g_moby_list_start_gp[*links2].state = 4;
+            for (j = 0; j < 3; j++, child_ids2++) {
+                if (*child_ids2 != -1)
+                    g_moby_list_start_gp[*child_ids2].state = 4;
             }
         }
         break;
@@ -139,7 +139,7 @@ Destroy0:
     case 5: {
         int i;
         Moby *child;
-        u16 object_id;
+        u16 id;
 
         for (i = 0; i < 3; i++, state += 4) {
             if (*(int *)state != -1) {
@@ -150,15 +150,15 @@ Destroy0:
                 DeleteMoby(base + (*(int *)state << 8));
             }
         }
-        object_id = (u16)self->uid;
-        if (object_id & 1) {
-            u8 *counter = (u8 *)(((s16)object_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+        id = (u16)self->uid;
+        if (id & 1) {
+            u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
             u8 packed = *counter;
 
             if (((packed >> 4) & 7) != 7)
                 *counter = packed + 16;
         } else {
-            u8 *counter = (u8 *)(((s16)object_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+            u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
             u8 packed = *counter;
 
             if ((packed & 7) != 7)

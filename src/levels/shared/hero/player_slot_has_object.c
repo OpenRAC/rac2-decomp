@@ -181,9 +181,9 @@ void sway_update_decaying(Moby *moby) {
    pairs, the four threshold words (read through $gp) and, for the two id lists, the table of
    lists and the base of the 32-byte records each one indexes (read bare: `lui`/`lw` in one
    register). */
-extern u8 g_camera_l22_position[];
+extern u8 g_camera_position_l22[];
 
-extern int g_game_l22_mode;
+extern int g_game_mode_l22;
 
 extern f32 g_linked_toggle_near_b __attribute__((sda));
 
@@ -202,9 +202,9 @@ extern u8 *g_toggle_link_table_b;
 extern u8 *g_toggle_link_table_a;
 
 /* Switches the object on (+0xCC set) when its position (+0xE0) comes within a threshold of the
-   point gravity_get_up_direction derives from g_camera_l22_position (FastVecDot measures it), and off when it
+   point gravity_get_up_direction derives from g_camera_position_l22 (FastVecDot measures it), and off when it
    moves beyond it; the threshold is interpolated between two words by the index at +0x14
-   (divided by 14), the pair of words depending on g_game_l22_mode == 4. Only a change does
+   (divided by 14), the pair of words depending on g_game_mode_l22 == 4. Only a change does
    anything more: switching off clears bit 2 of byte +0x1E of every record of the id list at
    +0x10 and bit 0 of byte +0x16 of every record of the list at +0x16; switching on sets those
    bits (a list index below zero means no list). */
@@ -218,10 +218,10 @@ void moby_toggle_linked_by_distance(Moby *moby) {
     u16 *id;
     u8 *record;
 
-    gravity_get_up_direction(g_camera_l22_position, view_dir, 1);
+    gravity_get_up_direction(g_camera_position_l22, view_dir, 1);
     distance = FastVecDot(moby->rot_rows[2], view_dir);
     blend = IntToFloat(pvars->piece_count) * 0.071428575f;
-    if (g_game_l22_mode == GAME_MODE_MESSAGE)
+    if (g_game_mode_l22 == GAME_MODE_MESSAGE)
         threshold = math_lerp_float(g_linked_toggle_near_b, g_linked_toggle_far_b, blend);
     else
         threshold = math_lerp_float(g_linked_toggle_near_a, g_linked_toggle_far_a, blend);
@@ -290,13 +290,13 @@ extern s16 g_ring_index_table[][4];
 extern f32 g_ring_phase_step __attribute__((sda));
 extern f32 g_ring_pulse_amplitude __attribute__((sda));
 extern f32 g_ring_base_scale __attribute__((sda));
-extern int g_ring_l22_texture_id __attribute__((sda));
+extern int g_ring_texture_id_l22 __attribute__((sda));
 extern int g_ring_gs_bits_a __attribute__((sda));
 extern int g_ring_gs_bits_b __attribute__((sda));
 extern int g_ring_gs_bits_c __attribute__((sda));
 extern int g_ring_gs_bits_d __attribute__((sda));
 extern int g_ring_gs_bits_e __attribute__((sda));
-extern int g_ring_l22_vertex_color __attribute__((sda));
+extern int g_ring_vertex_color_l22 __attribute__((sda));
 extern int g_ring_color_rgb __attribute__((sda));
 extern f32 g_ring_outer_scale __attribute__((sda));
 extern f32 g_ring_inner_scale __attribute__((sda));
@@ -326,7 +326,7 @@ void gfx_draw_pulsing_ring(Moby *moby) {
 
     pvars->phase = FastAddRotations(pvars->phase, g_ring_phase_step);
 
-    packet.state[1] = GetEffectTextureDescriptor(g_ring_l22_texture_id);
+    packet.state[1] = GetEffectTextureDescriptor(g_ring_texture_id_l22);
     packet.state[2] = GS_TEX1_SMOOTH;
     gs_bits = (unsigned long)g_ring_gs_bits_a | ((unsigned long)g_ring_gs_bits_b << 2);
     gs_bits |= (unsigned long)g_ring_gs_bits_c << 4;
@@ -343,14 +343,14 @@ void gfx_draw_pulsing_ring(Moby *moby) {
     wave = FastSin(pvars->phase);
     FastVecScale(offset, moby->rot_rows[2], g_ring_base_scale + g_ring_pulse_amplitude * wave);
     FastVecAdd(matrix[3], matrix[3], offset);
-    FastVecSub(to_camera, g_camera_l22_position, matrix[3]);
+    FastVecSub(to_camera, g_camera_position_l22, matrix[3]);
     vec_scale_to_length(matrix[0], to_camera, 1.0f);
     FastVecCross(matrix[1], matrix[0], moby->rot_rows[2]);
     vec_scale_to_length(matrix[1], matrix[1], 1.0f);
     FastVecCross(matrix[2], matrix[1], matrix[0]);
 
-    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = g_ring_l22_vertex_color;
-    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(g_ring_l22_texture_id));
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = g_ring_vertex_color_l22;
+    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(g_ring_texture_id_l22));
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
     VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);

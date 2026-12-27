@@ -38,21 +38,19 @@ extern char g_page_save_at_end[];
 extern char g_page_title_save[];
 extern char g_page_save[];
 extern void popup_set_row_us2(char *, int);
-extern void level_restart_keep_progress(int);
-extern void save_clear_slot_and_start(int, int);
 extern int pending_request_get_us2(void);
 extern int pending_request_take_us2(void);
 
 int save_slot_menu_update_with_confirm_us2(SaveMenu *menu)
 {
-    int old;
+    int oldCursor;
     int buttons;
 
     if (g_menu_system.current->focus != menu)
         return 0;
-    old = menu->cursor;
+    oldCursor = menu->cursor;
     if (g_ui != 0)
-        popup_set_row_us2(&g_ui->popup, old);
+        popup_set_row_us2(&g_ui->popup, oldCursor);
     if (menu->stage == 0 && g_menu_system.previous == (char *)&g_page_title_save_question && ((PageTitleSaveQuestion *)g_menu_system.previous)->unk_12C != 0)
         menu->stage = 1;
     if (menu->stage == 0 && g_menu_system.previous == (char *)&g_page_save_at_end_question && ((PageTitleSaveQuestion *)g_menu_system.previous)->unk_12C != 0)
@@ -123,10 +121,10 @@ int save_slot_menu_update_with_confirm_us2(SaveMenu *menu)
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)(s32)g_menu_system.current, 0);
         else if (g_menu_panel_flag == 0) {
-            MenuPage *value = ((int)g_menu_system.current->back);
+            MenuPage *parentScreen = ((int)g_menu_system.current->back);
             int status;
-            if (value != 0)
-                g_menu_system.next = value;
+            if (parentScreen != 0)
+                g_menu_system.next = parentScreen;
             else if (g_menu_system.close_locked == 0) {
                 status = -1;
                 goto done;
@@ -184,7 +182,7 @@ done:
             return 0;
         }
     }
-    if (menu->cursor != old)
+    if (menu->cursor != oldCursor)
         snd_play_menu_sound_if_enabled(1, 0x11);
     return 0;
 }

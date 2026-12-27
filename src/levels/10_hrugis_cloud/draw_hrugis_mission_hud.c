@@ -21,7 +21,7 @@
    conversion retail ends a block (the x and y conversions are made before it, the remaining draw
    arguments after it), and the display-mode compare holds the 1 that is set up at entry. */
 
-typedef struct { u8 bytes[16]; } Block;
+typedef struct { u8 bytes[16]; } HrugisMissionHudBlock;
 
 /* The HUD object's variables: the health bar blinks while health is low. */
 typedef struct {
@@ -57,7 +57,7 @@ extern s32 g_mission_time_value MACRO_ADDR;
 extern MissionState g_level_challenge_state_l10;
 extern f32 g_hud_marker_x_l10, g_hud_marker_y_l10;
 extern char g_str_hud_score_format[], g_str_hud_time_format[], g_str_hud_value_format[];
-extern Block g_hud_color_block_first, g_hud_color_block_second, g_hud_color_block_third;
+extern HrugisMissionHudBlock g_hud_color_block_first, g_hud_color_block_second, g_hud_color_block_third;
 extern ShipItem g_ship_items_l10[];
 
 extern void DrawFadingHudIconPairs(s32, s32, s32, s32);
@@ -104,7 +104,7 @@ s32 DrawHrugisMissionHud(void) {
     char text[128];
     char *label;
     u32 colors[2], colors2[2];
-    Block gradient_first, gradient_second, gradient_third;
+    HrugisMissionHudBlock gradient_first, gradient_second, gradient_third;
     s32 time_part0, time_part1, time_part2, score, idx, newidx, color, textX;
     void *object;
     HudBlinkVars *data = ((Moby *)(u8 *)g_hud_blink_moby)->pvars;
@@ -132,9 +132,9 @@ s32 DrawHrugisMissionHud(void) {
             g_hud_blink_timer_second = 180;
         }
         if (g_hud_blink_timer_first)
-            level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x31d9), -1);
+            ui_show_help_short_l00(GetLocalizedString(0x31d9), -1);
         if (g_hud_blink_timer_second)
-            level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x31da), -1);
+            ui_show_help_short_l00(GetLocalizedString(0x31da), -1);
         fast_dec_word_timer(&g_hud_blink_timer_first);
         fast_dec_word_timer(&g_hud_blink_timer_second);
         break;
@@ -289,7 +289,7 @@ s32 DrawHrugisMissionHud(void) {
         gfx_draw_scaled_object(g_hud_label_sprite_third, x, y, 0x80f0f0f0, 1.0f, 0.0f);
     }
 
-    module_l00_call_handler_2();
+    ui_draw_help_box_l00();
     sprite0 = image_table_find(g_ui_l10->images, 186);
     /* data, done with, holds the second sprite. */
     data = image_table_find(g_ui_l10->images, 187);

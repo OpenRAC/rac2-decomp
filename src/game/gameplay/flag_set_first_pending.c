@@ -70,8 +70,8 @@ typedef struct {
     int reserved;
     int value;
     char remainder[0xA428];
-} Record;
-extern Record g_effect_record_table_2[];
+} FlagFirstPendingRecord;
+extern FlagFirstPendingRecord g_effect_record_table_2[];
 
 /* Tells whether the saved record at the given index holds the given value. */
 int save_is_record_value(int value, int index) {

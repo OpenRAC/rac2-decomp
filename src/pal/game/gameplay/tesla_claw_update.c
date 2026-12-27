@@ -77,8 +77,8 @@ void tesla_claw_update_pal(Moby *actor) {
             active = 1;
             if (beam->target) {
                 if (FastDiffRots(g_hero.motion.rot[2],
-                                  fast_arc_tan(*(float *)(beam->target + 0x10) - g_hero.motion.pos[0],
-                                                *(float *)(beam->target + 0x14) - g_hero.motion.pos[1])) > 2.0943f ||
+                                  fast_arc_tan(((Moby *)beam->target)->position[0] - g_hero.motion.pos[0],
+                                                ((Moby *)beam->target)->position[1] - g_hero.motion.pos[1])) > 2.0943f ||
                     !((u8 *)beam->target)[0x31] || fast_vec_dist(beam->target + 0x10, g_hero.motion.pos) > 20) {
                     beam->target = 0;
                     beam->target_ready = 0;
@@ -207,13 +207,13 @@ void tesla_claw_update_pal(Moby *actor) {
         }
         break;
     case 3:
-        if (!(g_pad_state.released & g_hero.items[0].button_mask) && active && !g_hero.item_use_locked) break;
+        if (!((u32)g_pad_state.released &g_hero.items[0].button_mask) && active && !g_hero.item_use_locked) break;
         if (g_hero.item_anim_frames > 58) {
             if (g_progress_statistics[26].count < 0xFFFF) g_progress_statistics[26].count++;
         }
         if (g_progress_statistics[26].last_time < PAL_FRAMES(g_frame_counter)) g_progress_statistics[26].last_time = PAL_FRAMES(g_frame_counter);
         g_progress_statistics[26].level_mask = (g_progress_statistics[26].level_mask | (1 << g_current_map_index)) | 0x80000000;
-        if (g_hero.item_anim_frames < 25) g_hero.short_beam_count++;
+        if (g_hero.item_anim_frames < PAL_FRAMES(30)) g_hero.short_beam_count++;
         else g_hero.short_beam_count = 0;
         beam->target = 0;
         beam->secondary = 0;

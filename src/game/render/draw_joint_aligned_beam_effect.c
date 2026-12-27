@@ -12,6 +12,7 @@
 #include "game/text.h"
 #include "game/particles.h"
 #include "structs/world_quad.h"
+#include "game/ui.h"
 typedef struct { int a, b; } Ids;
 
 typedef struct Data { int f0; int f4; Moby *child; char padC[0x14]; float f20; char pad24[8]; float f2C; } Data;
@@ -28,7 +29,6 @@ extern TexCoord g_beam_uvs[];
 extern float g_beam_vectors[][4];
 extern Vec3f g_beam_glint_points[];
 extern int g_beam_colors[];
-extern void moby_transform_point_list(void *, int, void *, void *);
 
 /* Aligns the moby with two joints of the source moby (classes 608 or 2412 only) and draws two
    layers of glow quads, a camera-facing glow near its end and a ribbon of 196 points whose

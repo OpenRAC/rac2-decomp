@@ -43,10 +43,10 @@ src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	loop groups weight cente
 src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	mask kept in the reused stand-in
 src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	nested loop groups weight the wflags/center_x references (allocation priority)
 src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	second dead shift/unshift pair
-src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	shift stand-in, then the 0x20000 mask
+src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	shift stand-in, then the 0x20000 mask (s0)
 src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	unshift after the s[0] copy
 src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	y holds gap*3 and then the s[0] copy
-src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	y/x/m only serve the scroll block
+src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	y/x/m only serve the second scroll block below
 src/pal/levels/11_joba/joba_shot_update.c	func_PAL_L11_0045DCE0	set-once copies so loop pass 1 hoists both
 src/pal/levels/17_smolg/snapper_init_state_check_hits.c	func_PAL_L17_003ED568	`register` keeps look_range live to the end of its scope (-frac2-register-scope, retail's $f20); no-code copy chain of the 1.0 for info.aim_height (tied in local-alloc, deleted by reload); its quantity holds $f2 over the init window like retail
 src/pal/levels/17_smolg/snapper_init_state_check_hits.c	func_PAL_L17_003ED568	chain copy
@@ -63,7 +63,7 @@ src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	cal
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	dead store, overwritten next: its &step_value, the first, gives step_value its frame slot (0x100) ahead of sy and sy2
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	fz
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	index precomputed outside the group
-src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	named &m[2] declared before hp: its alter_reg slot 0x114 precedes hp's 0x118
+src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	named &m[2] declared before hp: its alter_reg slot 0x114 precedes hp's 0x124
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	named &sy and &sy2 declared before pa, pb and arr: their slots 0x11C and 0x120 precede pa's 0x124
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	per-iteration ruler half, hoisted by loop.c; reload_cse makes it retail's mov.s f23,f20 (gcse would otherwise copy-propagate the 0.5 register into the ruler)
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	set-once &m[2], see decl
@@ -73,7 +73,7 @@ src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	set
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	set-once copy: sy is read after the top row
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	set-once copy: the heading is read before step_value is stored
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	set-once zero, hoisted first (retail preheader order)
-src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	was HCN; drops 1 n20 ref so n20 lands at 23/250
+src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	was HCN; drops one n20 ref so n20 lands at 23/250
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	label_y4	label_y plus a second dead mode test (D_L04_001B2D40 + 1 == active): one more n20 reference, no code
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	label_y5	label_y plus a dead test of the result: two more references to the title row's y, so it is allocated before n20
 src/us2/game/render/draw_radial_selector_panel.c	func_US2_0028DC24	do { } while (0) group; its loop notes make the read after the last draw a

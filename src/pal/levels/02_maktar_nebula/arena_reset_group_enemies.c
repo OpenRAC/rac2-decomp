@@ -24,42 +24,42 @@ extern Moby *g_moby_pool_start_l02 __attribute__((section(".sdata")));
 
 /* Walks the 16-bit stream the object's table entry points at and calls the handler of the
    entity type each word names; a negative word ends the stream. */
-void arena_reset_group_enemies_pal(Moby *moby) {
-    MaktarNebulaArenaVars *state = moby->pvars;
+void arena_reset_group_enemies_pal(Moby *actor) {
+    MaktarNebulaArenaVars *state = actor->pvars;
     u32 index = (u32)state->crowd_list;
-    u32 entry;
-    short *entry_ptr;
-    Moby *member;
-    s16 type;
+    u32 listAddr;
+    short *idCursor;
+    Moby *entity;
+    s16 classId;
 
     if (index == 0xFF)
         return;
-    entry = g_moby_group_lists_l02[index];
-    if (entry == 0)
+    listAddr = g_moby_group_lists_l02[index];
+    if (listAddr == 0)
         return;
-    entry_ptr = (short *)entry;
+    idCursor = (short *)listAddr;
     do {
-        member = &g_moby_pool_start_l02[*(u16 *)entry_ptr & 0x7FFF];
-        type = member->oclass;
-        switch (type) {
+        entity = &g_moby_pool_start_l02[*(u16 *)idCursor & 0x7FFF];
+        classId = entity->oclass;
+        switch (classId) {
         case 0x9CA:
-            enemy_release_effect_record(member);
+            enemy_release_effect_record(entity);
             break;
         case 0xB22:
-            actor_tear_down(member);
+            actor_tear_down(entity);
             break;
         case MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER:
-            flamethrower_robot_knock_out(member);
+            flamethrower_robot_knock_out(entity);
             break;
         case MOBY_CLASS_PX6_BLADEBALL:
-            blade_ball_explode(member);
+            blade_ball_explode(entity);
             break;
         case MOBY_CLASS_CHAINBLADE:
-            chainblade_reset_to_idle(member);
+            chainblade_reset_to_idle(entity);
             break;
         case MOBY_CLASS_B2_BRAWLER_LEGS:
-            brawler_switch_off_actor(member);
+            brawler_switch_off_actor(entity);
             break;
         }
-    } while (*entry_ptr++ >= 0);
+    } while (*idCursor++ >= 0);
 }

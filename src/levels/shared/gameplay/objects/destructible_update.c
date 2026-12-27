@@ -10,7 +10,6 @@
 
 /* Aim-helper step: the shared gfx_update_color_fade tail takes self + 0x50 on both paths. */
 
-extern void vec_resolve_direction(char *, char *, char *, char *);
 extern void moby_init_launched_object(char *, char *, int, int, int, float);
 
 /* One step of an object that can be hit: it takes damage from what touches it, and when its health
@@ -35,7 +34,7 @@ void destructible_update(Moby *self, char *state)
             vars->knock.rise_speed = PER_SEC(7);
             aim.in = *(VecQuad *)attacker->push;
             vec_resolve_direction((char *)&aim.in, (char *)aim.out, (u8 *)vars + 0x78, (u8 *)vars + 0x7C);
-            moby_init_launched_object(self, (u8 *)vars + 0x60, 3, 1, 0, aim.out[0]);
+            moby_init_launched_object(self, &vars->knock, 3, 1, 0, aim.out[0]);
             if (1.0f <= hitAmount) {
                 vars->unk_057 = 0x78;
                 self->state = 3;
@@ -51,7 +50,7 @@ void destructible_update(Moby *self, char *state)
             vars->knock.rise_speed = PER_SEC(7);
             aim.in = *(VecQuad *)attacker->push;
             vec_resolve_direction((char *)&aim.in, (char *)(aim.out + 1), (u8 *)vars + 0x78, (u8 *)vars + 0x7C);
-            moby_init_launched_object(self, (u8 *)vars + 0x60, 3, 1, 0, aim.out[1]);
+            moby_init_launched_object(self, &vars->knock, 3, 1, 0, aim.out[1]);
             vars->knock.top_anim_time = 5.0f;
             vars->knock.land_anim_time = 10.0f;
             if (self->next_seq != 3)

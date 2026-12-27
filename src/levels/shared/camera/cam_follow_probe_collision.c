@@ -3,7 +3,7 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
+#include "game/camera.h"
 
 /* cam_follow_probe_collision needs -G8 for the $gp-relative bias constant. The bias is a read-only
  * tuning value: retail schedules its load across the preceding halfword store, which only an
@@ -15,7 +15,6 @@ extern CollisionHit g_collision_hit_l00;
 extern const float g_cam_collision_base_radius __attribute__((sda));
 extern int coll_find_nearby_shape_points(void *, float);
 extern int coll_test_point(void *, float, void *, void *);
-extern int cam_follow_constrain_distance(char *, void *, int, int);
 
 /* Probes up to three positions from the owner block's blend point, records which probe
    succeeded, classifies the view direction into the +0x38 flag and hands the result on. */
@@ -38,7 +37,7 @@ void *cam_follow_probe_collision(char *object)
 
     FastVecAdd(&probe_point, camera_state + 0xB0, movement);
     *(short *)(controller + 0x38) = 2;
-    hero_state = *(void **)((char *)g_camera_l00.current + 0x70);
+    hero_state = g_camera_l00.current->state_buf;
     target = *(void **)(controller + 0x48);
     threshold = g_cam_collision_base_radius + *(float *)((char *)hero_state + 0x234) * *(float *)((char *)hero_state + 0x22C) *
               (*(float *)((char *)hero_state + 0x230) - 1.0f);

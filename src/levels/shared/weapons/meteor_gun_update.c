@@ -12,13 +12,12 @@
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/camera.h"
-
+#include "game/render.h"
+#include "game/moby.h"
 
 extern char g_meteor_gun_muzzle[] __attribute__((sda));
 
 extern void meteor_gun_draw_glow(void);
-extern char *projectile_spawn_small(char *, int, void *, void *);
-extern void ref_L00_003EA540_00(void *, char *);
 
 /* Updates the Meteor Gun weapon: fires a shot when the player presses the button and the gun is ready. */
 void meteor_gun_update(Moby *self)
@@ -74,5 +73,5 @@ void meteor_gun_update(Moby *self)
             PlayMobySound(2, 0, self);
         }
     }
-    ref_L00_003EA540_00(meteor_gun_draw_glow, self);
+    gfx_register_overlay_draw_callback(meteor_gun_draw_glow, self);
 }

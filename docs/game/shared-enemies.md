@@ -20,7 +20,7 @@ second, so its timers and speeds are scaled.
 | 2827 | robot with two blades | `robot_update` | `RobotVars` | Aranos (first visit) |
 | 3007 | Megacorp Robot Guard | `robot_guard_update` | `RobotGuardVars` | Todano, Smolg |
 | 3343, 3342, 3430 | Megacorp Trooper: legs, torso, arms | `trooper_legs_update` | `TrooperVars`, `TrooperTorsoVars` | Dobbo, Yeedil |
-| 3747 | guard | `guard_l13_update` | `GuardVars` | Boldan, Aranos (second visit), Snivelak |
+| 3747 | guard | `guard_update_l13` | `GuardVars` | Boldan, Aranos (second visit), Snivelak |
 | 3748 | guard with a gun of its own | `guard_alt_update` | `GuardAltVars` | Boldan, Snivelak |
 | 3776, 3809 | receiver bots (3809 is `MOBY_CLASS_RECEIVER_BOT`) | `receiver_bot_update` | `ReceiverBotVars` | Damosel, Grelbin; 3809 also on Yeedil |
 | 4587 | hopping enemy | `hopping_enemy_update` | `HoppingEnemyVars` | Todano, Boldan |

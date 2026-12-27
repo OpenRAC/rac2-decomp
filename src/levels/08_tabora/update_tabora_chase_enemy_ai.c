@@ -14,14 +14,12 @@
 #include "game/collision.h"
 #include "game/animation.h"
 
-extern CheckpointState g_level_l08_state;
-extern CheckpointState g_level_l08_checkpoint;
+extern CheckpointState g_level_state_l08;
+extern CheckpointState g_level_checkpoint_l08;
 extern void crawler_update_hits_aim(void *), herd_animal_init(void *), crawler_choose_goal(void *), crawler_tick_timers(void *), crawler_spawn_spit_effect(void *);
-extern int rand(void);
-extern int moby_l08_is_linked_running(int),moby_l08_is_linked_gone_2(int),moby_l08_is_linked_gone(int),moby_l08_is_linked_running_or_gone(int);
+extern int moby_is_linked_running_l08(int),moby_is_linked_gone_2_l08(int),moby_is_linked_gone_l08(int),moby_is_linked_running_or_gone_l08(int);
 extern void STUB_printf(void *,int,int);
 extern int SelectNearestListedMoby(void *,void *,float,float,int,int,int,int);
-extern void part_spawn_radial_dust_puffs(void *,void *,int,float,float,float,float,float,float);
 extern int crawler_move_toward_goal(void *,float,float,float,float,float,float,float);
 extern floatFastDiffRots(float,float);
 extern u8 g_str_debug_object_ids[];
@@ -53,13 +51,13 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
                 {trigger=SelectNearestListedMoby(object,state->search_center,(float)state->near_range,0,state->face_box_index_410,state->edge_box_index_418,state->near_group,-1)^2; goto trigger_test;}
             break;
         case 1:
-            if(state->moby_index_400!=-1) ready=moby_l08_is_linked_running(state->moby_index_400)!=0;
+            if(state->moby_index_400!=-1) ready=moby_is_linked_running_l08(state->moby_index_400)!=0;
             else {STUB_printf(g_str_debug_object_ids,object->oclass,object->uid); state->attack_kind=0;}
             break;
         case 2: trigger=object->command;goto trigger_test;
-        case 3: ready=moby_l08_is_linked_gone_2(state->moby_index_468)!=0;break;
-        case 4: ready=moby_l08_is_linked_gone(state->moby_index_400)!=0;break;
-        case 5: trigger=moby_l08_is_linked_running_or_gone(state->handle);
+        case 3: ready=moby_is_linked_gone_2_l08(state->moby_index_468)!=0;break;
+        case 4: ready=moby_is_linked_gone_l08(state->moby_index_400)!=0;break;
+        case 5: trigger=moby_is_linked_running_or_gone_l08(state->handle);
         trigger_test: ready=trigger!=0;break;
         }
         if(object->command&2) ready=1;
@@ -307,7 +305,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         }
         break;
     case 10:
-        state->move.arrive_distance=0.1f;moby_l01_turn_toward_target(object,state->target_position);
+        state->move.arrive_distance=0.1f;moby_turn_toward_target_l01(object,state->target_position);
         if(!(state->move.result&0x100))moby_set_state(object,7,0);
         break;
     case 11: {
@@ -316,10 +314,10 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         part_spawn_sparks_around(object);part_spawn_yellow_spark_burst(object,&g_zero_vector_l08);
         SpawnExplosionEffects(object,&g_zero_vector_l08,0,0,0,4,0,0,2,1,9,1,-1,0,0,0,-1,1,0x810001);
         SetDeathBits(object,0,3);
-        g_level_l08_state.mobys.gone[object->uid]=object->mission+2;
+        g_level_state_l08.mobys.gone[object->uid]=object->mission+2;
         index=object->mission;
         if(index==0xFF || (idx=index, !(g_mission_flags_l08[idx]&0x80) && (g_moby_group_flags[idx+(g_current_map_index<<4)]&0x80)))
-            g_level_l08_checkpoint.mobys.gone[object->uid]=object->mission+2;
+            g_level_checkpoint_l08.mobys.gone[object->uid]=object->mission+2;
         if((u16)object->uid&1) {
             u8 *flag=g_moby_nibble_table+((object->uid>>1)+(g_current_map_index<<10));
             if(((*flag>>4)&7)!=7)*flag+=0x10;

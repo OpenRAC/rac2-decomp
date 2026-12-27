@@ -15,7 +15,7 @@ extern int g_active_emitter_count __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern int g_breakable_effect_ids[];
 /* A breakable object with a few hit points: flashes when hit, and when destroyed it bursts into effects. */
-void breakable_l08_update(Moby *moby) {
+void breakable_update_l08(Moby *moby) {
     BreakableVars *vars=moby->pvars;
     float hit;
     float offset[4] __attribute__((aligned(16)));

@@ -3,6 +3,9 @@
 
 #include "structs/moby_blocks.h"
 
+
+struct Moby;
+
 /*
  * Class 3973.
  * Its update: hrugis_boss_update.
@@ -21,9 +24,9 @@ typedef struct HrugisCloudBossVars {
     /* 0x2B4 */ s32 unk_2B4;
     /* 0x2B8 */ f32 unk_2B8;
     /* 0x2BC */ f32 unk_2BC;
-    /* 0x2C0 */ void *list_2C0;
-    /* 0x2C4 */ void *list_2C4;
-    /* 0x2C8 */ void *childpos;
+    /* 0x2C0 */ struct Moby *list_2C0;
+    /* 0x2C4 */ struct Moby *list_2C4;
+    /* 0x2C8 */ struct Moby *childpos;
     /* 0x2CC */ f32 unk_2CC;
     /* 0x2D0 */ f32 unk_2D0;
     /* 0x2D4 */ f32 unk_2D4;

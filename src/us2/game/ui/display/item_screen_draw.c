@@ -4,60 +4,49 @@
 #include "game/text.h"
 
 
-extern void F6402b823_FUN_00336320(char *a);
-extern void F6402b823_FUN_00336A78(char *a);
-extern void F6402b823_FUN_00335E68(char *a, int b);
-extern void F6402b823_FUN_00345268(char *a);
-extern void F6402b823_FUN_00345088(char *a);
-extern void F6402b823_FUN_00344F98(char *a);
-extern void F6402b823_FUN_00345178(char *a);
-extern void F6402b823_FUN_00344938(char *a);
 
 /* Draws the grid menu: its parts, the four mode pages and the labels, when it is active (USA v2.00 copy). */
 void item_screen_draw_us2(UiItemScreen *menu)
 {
     if (menu->enabled != 0) {
-        UiLabel *widget = &menu->title;
+        UiLabel *titleLabel = &menu->title;
 
-        F6402b823_FUN_00336320(&menu->back);
-        F6402b823_FUN_00336320(&menu->inner);
-        F6402b823_FUN_00336320(&menu->frame);
-        F6402b823_FUN_00336320(&menu->border);
-        F6402b823_FUN_00336A78(widget);
-        F6402b823_FUN_00336A78(&menu->hint);
-        F6402b823_FUN_00336A78(widget);
-        F6402b823_FUN_00335E68(&menu->name_label, 0);
-        F6402b823_FUN_00345268(menu);
-        F6402b823_FUN_00345088(menu);
-        F6402b823_FUN_00344F98(menu);
-        F6402b823_FUN_00345178(menu);
-        F6402b823_FUN_00344938(menu);
-        F6402b823_FUN_00336320(&menu->cursor_frame);
+        sprite_draw(&menu->back);
+        sprite_draw(&menu->inner);
+        sprite_draw(&menu->frame);
+        sprite_draw(&menu->border);
+        label_draw(titleLabel);
+        label_draw(&menu->hint);
+        label_draw(titleLabel);
+        widget_set_visible(&menu->name_label, 0);
+        item_grid_draw_first_mode(menu);
+        item_grid_draw_second_mode(menu);
+        item_grid_draw_third_mode(menu);
+        item_grid_draw_fourth_mode(menu);
+        item_screen_update_labels(menu);
+        sprite_draw(&menu->cursor_frame);
     }
 }
 
 
-extern void *F449e2f67_FUN_003361A8(char *p);
-extern char *F449e2f67_FUN_00336968(char *p);
-extern void *F449e2f67_FUN_003366D0(char *p);
 
 /* Sets up the parts of the selection menu before they are filled in (USA v2.00 copy). */
 char *gadget_screen_construct_us2(UiGadgetScreen *menu)
 {
-    F449e2f67_FUN_003361A8(&menu->back);
-    F449e2f67_FUN_003361A8(&menu->inner);
-    F449e2f67_FUN_003361A8(&menu->frame);
-    F449e2f67_FUN_003361A8(&menu->border);
-    F449e2f67_FUN_003361A8(&menu->panel);
-    F449e2f67_FUN_003361A8(&menu->cursor);
-    F449e2f67_FUN_00336968(&menu->title);
-    F449e2f67_FUN_00336968(&menu->name_label);
-    F449e2f67_FUN_003366D0(&menu->icon);
-    F449e2f67_FUN_00336968(&menu->hint);
-    F449e2f67_FUN_00336968(menu->group_titles);
-    F449e2f67_FUN_00336968(&menu->group_titles[1]);
-    F449e2f67_FUN_00336968(&menu->group_titles[2]);
-    F449e2f67_FUN_00336968(&menu->group_titles[3]);
+    sprite_construct(&menu->back);
+    sprite_construct(&menu->inner);
+    sprite_construct(&menu->frame);
+    sprite_construct(&menu->border);
+    sprite_construct(&menu->panel);
+    sprite_construct(&menu->cursor);
+    label_construct(&menu->title);
+    label_construct(&menu->name_label);
+    icon_construct(&menu->icon);
+    label_construct(&menu->hint);
+    label_construct(menu->group_titles);
+    label_construct(&menu->group_titles[1]);
+    label_construct(&menu->group_titles[2]);
+    label_construct(&menu->group_titles[3]);
     return menu;
 }
 
@@ -88,31 +77,31 @@ extern char g_menu_hud_desc_title[];
 extern char g_menu_hud_label_desc_alt[];
 extern char g_menu_icon_desc[];
 
-void gadget_screen_init_us2(UiGadgetScreen *self, UiPool *parent)
+void gadget_screen_init_us2(UiGadgetScreen *self, UiPool *owner)
 {
     int scratch;
-    self->pool = parent;
-    if (parent) {
-        int *pos = ui_use_cell(16, pool_alloc_cell(parent));
-        self->position = pos;
-        pos[1] = 0; pos[2] = 0; pos[3] = 0; pos[0] = 0;
+    self->pool = owner;
+    if (owner) {
+        int *block = ui_use_cell(16, pool_alloc_cell(owner));
+        self->position = block;
+        block[1] = 0; block[2] = 0; block[3] = 0; block[0] = 0;
     }
     self->enabled = 1;
     self->position[0] = 250.0f;
     self->position[1] = 207.0f;
-    sprite_init((char *)self + 0x0, g_menu_widget_desc_first, parent);
-    sprite_init(&self->inner, g_menu_widget_desc_second, parent);
-    sprite_init(&self->frame, g_menu_widget_desc_third, parent);
-    sprite_init(&self->border, g_menu_widget_desc_fourth, parent);
-    sprite_init(&self->panel, g_menu_frame_desc, parent);
-    sprite_init(&self->cursor, g_menu_panel_desc, parent);
-    label_init_us2(&self->hint, g_menu_hud_desc_label, parent);
-    label_init_us2(self->group_titles, g_menu_hud_desc_body, parent);
-    label_init_us2(&self->group_titles[1], g_selection_menu_widget_defaults_a, parent);
-    label_init_us2(&self->group_titles[2], g_selection_menu_widget_defaults_b, parent);
-    label_init_us2(&self->group_titles[3], g_selection_menu_widget_defaults_c, parent);
-    label_init_us2(&self->title, g_menu_hud_desc_title, parent);
-    label_init_us2(&self->name_label, g_menu_hud_label_desc_alt, parent);
+    sprite_init((char *)self + 0x0, g_menu_widget_desc_first, owner);
+    sprite_init(&self->inner, g_menu_widget_desc_second, owner);
+    sprite_init(&self->frame, g_menu_widget_desc_third, owner);
+    sprite_init(&self->border, g_menu_widget_desc_fourth, owner);
+    sprite_init(&self->panel, g_menu_frame_desc, owner);
+    sprite_init(&self->cursor, g_menu_panel_desc, owner);
+    label_init_us2(&self->hint, g_menu_hud_desc_label, owner);
+    label_init_us2(self->group_titles, g_menu_hud_desc_body, owner);
+    label_init_us2(&self->group_titles[1], g_selection_menu_widget_defaults_a, owner);
+    label_init_us2(&self->group_titles[2], g_selection_menu_widget_defaults_b, owner);
+    label_init_us2(&self->group_titles[3], g_selection_menu_widget_defaults_c, owner);
+    label_init_us2(&self->title, g_menu_hud_desc_title, owner);
+    label_init_us2(&self->name_label, g_menu_hud_label_desc_alt, owner);
     *widget_get_colors((char *)self + 0x0) = 0x60442d00;
     *widget_get_colors(&self->frame) = 0x55f0c070;
     *widget_get_colors(&self->border) = 0x55f0c070;
@@ -134,7 +123,7 @@ void gadget_screen_init_us2(UiGadgetScreen *self, UiPool *parent)
     self->column = 0;
     self->row = 0;
     self->group = 0;
-    icon_init(&self->icon, g_menu_icon_desc, parent);
+    icon_init(&self->icon, g_menu_icon_desc, owner);
     *widget_get_colors(&self->icon) = 0x60f0f0b0;
     widget_set_scale(&self->icon, 32.0f, 32.0f, 0.0f, 0.0f);
     *widget_get_colors(&self->title) = 0x80f0f0f0;

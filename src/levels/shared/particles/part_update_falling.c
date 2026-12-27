@@ -14,12 +14,12 @@ typedef struct {
 
 #define FALL_AREA_MAX 512.0f
 
-extern float g_weather_l01_camera_step[]; /* added to the position each frame: how the camera moved */
+extern float g_weather_camera_step_l01[]; /* added to the position each frame: how the camera moved */
 extern float g_falling_part_floor_height MACRO_ADDR; /* the ground is never lower than this */
 extern float g_falling_part_height_offset MACRO_ADDR;
 
 /* Moves a falling particle over the ground grid and removes it when it leaves the area or sinks below the ground. */
-void part_l01_update_falling(Particle *particle)
+void part_update_falling_l01(Particle *particle)
 {
     float step[4] __attribute__((aligned(16)));
     float place[4] __attribute__((aligned(16)));
@@ -43,7 +43,7 @@ void part_l01_update_falling(Particle *particle)
     old_y = (int)particle->position[1];
     step[3] = 0.0f;
     FastVecAdd(position, position, step);
-    FastVecAdd(position, position, g_weather_l01_camera_step);
+    FastVecAdd(position, position, g_weather_camera_step_l01);
     /* The height of the ground is looked up again only over another square of the grid. */
     if ((old_x != (int)particle->position[0]) || (old_y != (int)particle->position[1])) {
         vec_copy(place, position);

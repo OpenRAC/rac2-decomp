@@ -43,10 +43,10 @@ void enemy_relocate_near_hero(Moby *moby) {
     choice = math_random_int_below(8);
     switch (choice) {
     case 0:
-            FastVecScale(&vec[6], (char *)g_hero.moby + 0xC0, 50.0f);
+            FastVecScale(&vec[6], g_hero.moby->rot_rows[0], 50.0f);
             break;
     case 1:
-            FastVecScale(&vec[6], (char *)g_hero.moby + 0xC0, -50.0f);
+            FastVecScale(&vec[6], g_hero.moby->rot_rows[0], -50.0f);
             break;
     case 2:
             FastVecScale(&vec[6], (char *)g_hero.moby + 0xD0, 50.0f);
@@ -58,7 +58,7 @@ void enemy_relocate_near_hero(Moby *moby) {
             Hero *hero = ((unsigned char *)&g_hero);
 
             FastVecScale(&vec[4], (char *)hero->moby + 0xD0, 50.0f);
-            FastVecScale(&vec[2], (char *)hero->moby + 0xC0, 50.0f);
+            FastVecScale(&vec[2], hero->moby->rot_rows[0], 50.0f);
             FastVecAdd(&vec[6], &vec[4], &vec[2]);
             FastVecScale(&vec[6], &vec[6], 0.5f);
             break;
@@ -66,7 +66,7 @@ void enemy_relocate_near_hero(Moby *moby) {
     case 5: {
             Hero *hero = ((unsigned char *)&g_hero);
 
-            FastVecScale(&vec[2], (char *)hero->moby + 0xC0, 50.0f);
+            FastVecScale(&vec[2], hero->moby->rot_rows[0], 50.0f);
             FastVecScale(&vec[5], (char *)hero->moby + 0xD0, -50.0f);
             FastVecAdd(&vec[6], &vec[2], &vec[5]);
             FastVecScale(&vec[6], &vec[6], 0.5f);
@@ -76,7 +76,7 @@ void enemy_relocate_near_hero(Moby *moby) {
             Hero *hero = ((unsigned char *)&g_hero);
 
             FastVecScale(&vec[5], (char *)hero->moby + 0xD0, -50.0f);
-            FastVecScale(&vec[3], (char *)hero->moby + 0xC0, -50.0f);
+            FastVecScale(&vec[3], hero->moby->rot_rows[0], -50.0f);
             FastVecAdd(&vec[6], &vec[5], &vec[3]);
             FastVecScale(&vec[6], &vec[6], 0.5f);
             break;
@@ -84,7 +84,7 @@ void enemy_relocate_near_hero(Moby *moby) {
     case 7: {
             Hero *hero = ((unsigned char *)&g_hero);
 
-            FastVecScale(&vec[3], (char *)hero->moby + 0xC0, -50.0f);
+            FastVecScale(&vec[3], hero->moby->rot_rows[0], -50.0f);
             FastVecScale(&vec[4], (char *)hero->moby + 0xD0, 50.0f);
             FastVecAdd(&vec[6], &vec[3], &vec[4]);
             FastVecScale(&vec[6], &vec[6], 0.5f);

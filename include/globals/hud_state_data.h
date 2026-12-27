@@ -2,6 +2,8 @@
 #define GLOBALS_HUD_STATE_DATA_H
 #include "common.h"
 
+struct Moby;
+
 /* The record of g_level_challenge_state_l25: HudState cast and mission ctx. */
 typedef struct HudStateData {
     /* 0x000 */ f32 *health;
@@ -16,7 +18,7 @@ typedef struct HudStateData {
     /* 0x034 */ u8 pad_034[0x20];
     /* 0x054 */ void *death_callback;
     /* 0x058 */ u8 pad_058[0x20];
-    /* 0x078 */ char *owner;
+    /* 0x078 */ struct Moby *owner;
 } HudStateData;
 
 #endif

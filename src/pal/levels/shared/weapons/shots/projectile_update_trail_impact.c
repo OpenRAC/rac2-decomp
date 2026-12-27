@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "pal_units.h"
@@ -11,7 +12,6 @@
 extern void DeleteMoby(void *object);
 /* projectile_update_trail_impact_pal, the PAL copy of projectile_update_trail_impact: the same C, where rename part_spawn_cloud becomes part_spawn_cloud_pal; rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal. */
 #include "pvars/projectile_trail_impact.h"
-#include "structs/moby.h"
 #include "structs/hit_info.h"
 
 /* The level's resident spawn counters, in small data. */
@@ -71,7 +71,8 @@ void projectile_update_trail_impact_pal(Moby *object)
             HitInfo impact;
         } payload;
     } frame;
-    u8 *state = object->pvars, *hit;
+    u8 *state = object->pvars;
+    Moby *hit;
     float length;
     int collision;
     int busy;
@@ -117,13 +118,13 @@ void projectile_update_trail_impact_pal(Moby *object)
     collision = CollLine(object->position, frame.predicted, 0, object, &frame.payload.impact);
     if (collision || coll_test_point(object->position, 1, object, 0.3f)
         || fast_dec_word_timer(&((ProjectileTrailImpactVars *)state)->unk_38)) {
-        hit = (Moby *)g_collision_hit_l09.moby;
+        hit = g_collision_hit_l09.moby;
         if (hit) {
             if (hit == ((ProjectileTrailImpactVars *)state)->owner) {
                 qcopy(object->position, frame.predicted);
                 return;
             }
-            if (*(short *)(hit + 0xAA) != 0x4E)
+            if (hit->oclass != 0x4E)
                 coll_process_hit(object->position, 0, ((ProjectileTrailImpactVars *)state)->owner, &frame.payload.impact, 0.5f);
             /* The calls are written out per arm: a call ending a block that falls into a label
                gets a (use 0) from flow, which stops jump2 from cross-jumping the tails. */

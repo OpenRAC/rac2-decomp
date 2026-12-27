@@ -27,7 +27,7 @@ typedef struct {
 } JobaClassCounterView;
 
 /* bumps the 0xFFFF-saturated counter, then starts the state's timer and reports the object */
-extern u8 g_moby_l11_script_data_2[];
+extern u8 g_moby_script_data_2_l11[];
 
 /* Counts one more frame for the arena and starts its timer. */
 void arena_end_frame(Moby *obj) {
@@ -37,8 +37,8 @@ void arena_end_frame(Moby *obj) {
         *counter = *counter + 1;
     }
     fast_dec_word_timer(&state->action_delay);
-    gfx_add_draw_callback_first(g_moby_l11_script_data_2, obj);
-    module_l00_call_handler_2();
+    gfx_add_draw_callback_first(g_moby_script_data_2_l11, obj);
+    ui_draw_help_box_l00();
 }
 
 /* clears the state's six-word block and its counters, then restarts the object */
@@ -161,9 +161,6 @@ s16 arena_get_fighter_count(Moby *obj) {
     return *(s16 *)(obj->pvars + 0x200);
 }
 
-extern s32 moby_has_any_child_slot_used(u8 *);
-extern void moby_attach_child_first_free_slot(u8 *, u8 *);
-
 /* The weight word (+0x20) of OTHER's state. */
 
 /* Adds OTHER to the group in the state's current slot (+0x120, indexed by +0x18C) when that
@@ -214,8 +211,6 @@ s32 arena_add_fighter_to_squad(Moby *obj, Moby *other)
 
 /* Walks the state's 0x120 slots in order and renews each live entry through the two shared helpers. */
 
-extern void moby_reset_scale_switch_state3(s32);
-
 /* Refreshes every squad slot that is in use. */
 void arena_refresh_squad_slots(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
@@ -233,7 +228,6 @@ void arena_refresh_squad_slots(Moby *obj) {
 }
 
 /* Clears the state's 0x120 slot table once every live entry has been accepted. */
-extern s32 moby_is_state_two_no_children(s32);
 
 /* Empties all squad slots once every squad is finished. */
 void arena_clear_squad_slots_when_done(Moby *obj) {
@@ -439,10 +433,6 @@ extern s32 g_moby_group_count_l11[] __attribute__((sda));
          ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
          p++)
 
-extern s16 moby_get_vars_counter(u8 *);
-extern void moby_set_vars_counter_to_1(u8 *);
-extern void moby_clear_vars_counter(u8 *);
-
 /* Counts the entities of the object's group (state word 0xC8) for which moby_get_vars_counter
    holds, then sets (moby_set_vars_counter_to_1) or clears (moby_clear_vars_counter) entities until the count
    equals the second argument. */
@@ -486,9 +476,6 @@ void arena_set_group_a_active_count(Moby *object, s32 count) {
         }
     }
 }
-
-extern void moby_set_busy_flag(u8 *);
-extern void moby_clear_busy_flag(u8 *);
 
 /* Counts the entities of the object's group (state word 0xCC) for which moby_get_busy_flag
    holds, then sets (moby_set_busy_flag) or clears (moby_clear_busy_flag) entities until the count

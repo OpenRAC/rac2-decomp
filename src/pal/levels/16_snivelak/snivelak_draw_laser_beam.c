@@ -88,9 +88,9 @@ void snivelak_draw_laser_beam_pal(Moby *moby)
     float drop = -0.1f;
     int layers = 0x90001;
     int ignore = 0;
-    int lower_row = 2;
-    int draw_first = 0;
-    int draw_count = 1;
+    int lowerRow = 2;
+    int drawFirst = 0;
+    int drawCount = 1;
     void *body;
     float *muzzle;
     float *eye;
@@ -133,7 +133,7 @@ void snivelak_draw_laser_beam_pal(Moby *moby)
                 if (j & 1)
                     FastVecScale(pos, side, g_laser_beam_side_offsets[i]);
                 else FastVecScale(pos, side, -g_laser_beam_side_offsets[i]);
-                if (j < lower_row) FastVecAdd(pos, pos, start);
+                if (j < lowerRow) FastVecAdd(pos, pos, start);
                 else FastVecAdd(pos, pos, end);
                 pos[3] = 1.0f;
             }
@@ -143,8 +143,8 @@ void snivelak_draw_laser_beam_pal(Moby *moby)
             batch[i].packet[3] = GS_BLEND_ADD | GS_BLEND_FIXED(128);
         }
     }
-    draw_world_quad(batch, draw_first, draw_count);
-    draw_world_quad(&batch[1], draw_first, draw_count);
+    draw_world_quad(batch, drawFirst, drawCount);
+    draw_world_quad(&batch[1], drawFirst, drawCount);
     if (state->unk_258 != g_level_frame_count_l16) {
         state->unk_258 = g_level_frame_count_l16;
         FastVecSub(delta, end, start);

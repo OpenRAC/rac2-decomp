@@ -9,9 +9,10 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/animation.h"
+#include "game/gameplay.h"
 
 /* Preserve the observed integer/FP argument banks and the dispatcher's 64-bit flags. */
-extern void small_enemy_part_update(u8 *), turret_l16_aim_at_hero(u8 *), EmitSnivelakBoneParticles(u8 *);
+extern void small_enemy_part_update(u8 *), turret_aim_at_hero_l16(u8 *), EmitSnivelakBoneParticles(u8 *);
 typedef struct {
     u8 reserved_00[0x18];
     u8 enabled, count, kind;
@@ -19,8 +20,7 @@ typedef struct {
     u8 payload[1];
 } DispatchContext;
 typedef unsigned long DispatchFlags;
-extern void moby_fade_out_update(void *);
-extern char *part_l13_spawn_flash(void *, int, int, int, int, int, int, int, float, int, int);
+extern char *part_spawn_flash_l13(void *, int, int, int, int, int, int, int, float, int, int);
 extern u8 *snivelak_spawn_spark_projectile(void *, void *, void *, int, float);
 extern Vec4 g_zero_vector_l16 __attribute__((sda));
 /* Partial view of the shared effect controls: retail forms this base once. */
@@ -87,7 +87,7 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
             moby_init_child_from_parent(child, moby);
             child->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
             moby_copy_hero_light(child);
-            part_l13_spawn_flash(moby->position, 0, 45, 40, 40, 40, 45, 1, 1.0f, 1, 1);
+            part_spawn_flash_l13(moby->position, 0, 45, 40, 40, 40, 45, 1, 1.0f, 1, 1);
             g_camera_l16.lifetime = 90;
             g_camera_l16.strength = 0.2f;
             g_camera_l16.duration = 60;
@@ -145,6 +145,6 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
         }
         break;
     }
-    turret_l16_aim_at_hero(moby);
+    turret_aim_at_hero_l16(moby);
     EmitSnivelakBoneParticles(moby);
 }

@@ -15,6 +15,8 @@
  */
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
+#include "game/weapons.h"
 
 typedef struct {
     char pad00[0x24];
@@ -47,10 +49,8 @@ extern float g_sheep_board_velocity_length __attribute__((sda));
 extern CameraSystem g_camera_l00;
 
 extern Impact *moby_get_hit(void *, s32, s32);
-extern void part_spawn_goal_score(char *, void *);
 extern void MobyAnimAdvance(char *);
 extern void refresh_moby_spatial_bounds(char *);
-extern char *hoverbomb_create_projectile(char *, void *, void *);
 
 /* Runs the board of 24 sheep: sways the grid, lifts hit sheep up and, when some are still standing, launches a Hoverbomb Projectile. */
 void sheep_board_update(Moby *owner)

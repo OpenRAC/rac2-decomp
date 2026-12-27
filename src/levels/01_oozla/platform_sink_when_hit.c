@@ -24,12 +24,11 @@
  */
 #include "pvars/floating_platform.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 #ifndef NULL
 #define NULL 0
 #endif
 
-extern void *ref_L01_003D9830_00(void *, s32, s32);
-extern void ref_L01_003D9830_01(void *, s32, s32);
 extern s32 g_oozla_platform_sink_duration __attribute__((sda));
 
 /* Checks whether a swamp monster has touched the platform, and if so starts the platform sinking. */
@@ -39,19 +38,19 @@ void platform_sink_when_hit(Moby *moby) {
     FloatingPlatformVars *vars;
     void *hit_source;
     FloatingPlatformVars *hit_class_data;
-    void *attached;
+    Moby *attached;
 
     vars = moby->pvars;
-    hit_source = ref_L01_003D9830_00(moby, 1, 0);
+    hit_source = moby_get_hit(moby, 1, 0);
     if ((hit_source != NULL) && (hit_class_data = (*(void **)((s8 *)hit_source + 0x20)), (hit_class_data != NULL))) {
         class_id = (hit_class_data->unk_AA);
         if ((class_id == 0xB24 /* moby class 2852 */) || (class_id == MOBY_CLASS_SWAMP_MONSTER_II)) {
             attached = vars->attached;
             if (attached != NULL) {
-                attached_state = (*(u8 *)((s8 *)attached + 0x20));
+                attached_state = (attached->state);
                 if ((attached_state != 1) && (attached_state != 4) && (attached_state != 5)) {
                     vars->sink_delay = g_oozla_platform_sink_duration;
-                    ref_L01_003D9830_01(moby, 2, -1);
+                    moby_set_state(moby, 2, -1);
                 }
             }
         }

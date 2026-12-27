@@ -45,7 +45,7 @@ extern int arena_start_announcer_message(char *, int);
 
 /* With a1 == 0 and no count yet for arena_get_challenge_save_index(0), plays the hero's scene 7 with its
    word at +0x22C8 kept; otherwise picks the scene from a1 (6, 0xB or a random one), adds the
-   two scores and starts module_l00_call_handler_with_arg_4(0x168). Then counts the entry. The unit is built with
+   two scores and starts ui_show_meter_l00(0x168). Then counts the entry. The unit is built with
    -frac2-gcse-unsplit-edges and -frac2-keep-block-order (config/cflags.txt): the high half of
    g_game_flag_table is computed in the entry block, and the switch keeps its `b default` with the
    default body last, as in retail. `+= 1` keeps the counter's address out of the call. */
@@ -65,7 +65,7 @@ extern s32 arena_start_announcer_message(char *, s32);
 extern u8 g_game_flag_table[];
 
 extern s32 arena_get_challenge_save_index(s32);
-/* Calls hero_l00_set_move_state(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
+/* Calls hero_set_move_state_l00(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
    PadPressedWithin(PAD_CROSS, 0x3C, 0) holds, the object changes state to 7 and its selection (state
    half-word 0x118) moves to the next entry of the table at g_arena_challenge_table_2 that is usable: the flag
    of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from
@@ -100,17 +100,17 @@ extern s32 g_player_stats;
    high half and loads each id next to its store. */
 /* Picks an idle announcer message for the actor: timers and counters accumulate, and when they
    run out, one of the messages not yet played is chosen at random and started (PAL: 50 Hz timings). */
-void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, float threshold) {
+void actor_pick_idle_message_pal(Moby *moby, s32 countStep, float floatStep, float threshold) {
     MaktarNebulaArenaVars *state = moby->pvars;
     s32 id23;
     s32 id24;
     s32 list[12];
-    s32 *list_ptr;
-    s32 candidate_count;
-    s32 i;
+    s32 *listPtr;
+    s32 candidateCount;
     s32 j;
+    s32 k;
     s32 count;
-    float time_total;
+    float acc;
 
     if (g_music_state.secondary.handle != 0)
         return;
@@ -118,21 +118,21 @@ void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, fl
         return;
     if (state->action_delay != 0)
         return;
-    candidate_count = 0;
-    time_total = state->time_total + time_step;
-    count = state->unk_0EC + count_step;
+    candidateCount = 0;
+    acc = state->time_total + floatStep;
+    count = state->unk_0EC + countStep;
     state->unk_0EC = count;
-    state->time_total = time_total;
-    if (g_actor_idle_message_time_limit < time_total || g_actor_idle_message_count_limit < count) {
-        list_ptr = list;
-        for (i = 0; i < 6; i++) {
+    state->time_total = acc;
+    if (g_actor_idle_message_time_limit < acc || g_actor_idle_message_count_limit < count) {
+        listPtr = list;
+        for (j = 0; j < 6; j++) {
             s32 id;
 
-            if (i == 0 && state->boss != 0)
+            if (j == 0 && state->boss != 0)
                 continue;
-            id = i + 0x1D;
+            id = j + 0x1D;
             if (*(s16 *)((char *)state + 0x1D0 + id * 2) == 0)
-                list_ptr[candidate_count++] = id;
+                listPtr[candidateCount++] = id;
         }
         state->unk_0EC = 0;
         state->time_total = 0;
@@ -143,26 +143,26 @@ void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, fl
         state->time_total = 0;
     }
     if (g_actor_message_threshold < threshold) {
-        list_ptr = list;
-        for (j = 0; j < 3; j++) {
-            s32 id = j + 0x1A;
+        listPtr = list;
+        for (k = 0; k < 3; k++) {
+            s32 id = k + 0x1A;
 
             if (*(s16 *)((char *)state + 0x1D0 + id * 2) == 0)
-                list_ptr[candidate_count++] = id;
+                listPtr[candidateCount++] = id;
         }
     }
     if ((float)g_hero.health.hp < (float)g_player_stats * g_actor_message_hero_scale) {
         id23 = 0x23;
         if (state->unk_216 == 0)
-            list[candidate_count++] = id23;
+            list[candidateCount++] = id23;
     }
     if (g_hero.health.hp <= 0) {
         id24 = 0x24;
         if (state->unk_218 == 0)
-            list[candidate_count++] = id24;
+            list[candidateCount++] = id24;
     }
-    if (candidate_count != 0) {
-        arena_start_announcer_message(moby, list[math_random_int_below(candidate_count)]);
+    if (candidateCount != 0) {
+        arena_start_announcer_message(moby, list[math_random_int_below(candidateCount)]);
         state->action_delay = PAL_FRAMES(g_actor_message_delay_base + math_random_int_below(g_actor_message_delay_base));
     }
 }

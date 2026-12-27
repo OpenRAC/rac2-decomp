@@ -25,12 +25,12 @@ extern int *widget_get_colors(void *);
    76-byte and nine 72-byte widgets by name ("0".."3", "title", "missions", ...), sets their
    colours, fonts and labels, marks the "  Exit" label with glyph 0x12 and lays them out.
    The block's four zero stores are written 1, 2, 3, 0 for retail's 0, 4, 8, C order. */
-void list_screen_init_pal(UiListScreen *obj, UiPool *pool)
+void list_screen_init_pal(UiListScreen *obj, UiPool *arg)
 {
-    obj->pool = pool;
+    obj->pool = arg;
     obj->enabled = 1;
-    if (pool) {
-        int *cell = ui_use_cell(16, pool_alloc_cell(pool));
+    if (arg) {
+        int *cell = ui_use_cell(16, pool_alloc_cell(arg));
         obj->position = cell;
         cell[1] = 0;
         cell[2] = 0;
@@ -39,19 +39,19 @@ void list_screen_init_pal(UiListScreen *obj, UiPool *pool)
     }
     obj->position[0] = 256.0f;
     obj->position[1] = 198.0f;
-    sprite_init(obj->sprites, g_menu_widget_desc_first, pool);
-    sprite_init(&obj->sprites[1], g_menu_widget_desc_second, pool);
-    sprite_init(&obj->sprites[2], g_menu_widget_desc_third, pool);
-    sprite_init(&obj->sprites[3], g_menu_widget_desc_fourth, pool);
-    label_init(obj->labels, g_menu_hud_label_desc, pool);
-    label_init(&obj->labels[1], g_list_screen_hud_desc_a, pool);
-    label_init(&obj->labels[2], g_list_screen_hud_desc_b, pool);
-    label_init(&obj->labels[3], g_list_screen_hud_desc_c, pool);
-    label_init(&obj->labels[4], g_list_screen_hud_desc_d, pool);
-    label_init(&obj->labels[5], g_list_screen_hud_desc_e, pool);
-    label_init(&obj->labels[6], g_list_screen_hud_desc_first, pool);
-    label_init(&obj->labels[7], g_list_screen_hud_desc_second, pool);
-    label_init(&obj->labels[8], g_list_screen_hud_desc_third, pool);
+    sprite_init(obj->sprites, g_menu_widget_desc_first, arg);
+    sprite_init(&obj->sprites[1], g_menu_widget_desc_second, arg);
+    sprite_init(&obj->sprites[2], g_menu_widget_desc_third, arg);
+    sprite_init(&obj->sprites[3], g_menu_widget_desc_fourth, arg);
+    label_init(obj->labels, g_menu_hud_label_desc, arg);
+    label_init(&obj->labels[1], g_list_screen_hud_desc_a, arg);
+    label_init(&obj->labels[2], g_list_screen_hud_desc_b, arg);
+    label_init(&obj->labels[3], g_list_screen_hud_desc_c, arg);
+    label_init(&obj->labels[4], g_list_screen_hud_desc_d, arg);
+    label_init(&obj->labels[5], g_list_screen_hud_desc_e, arg);
+    label_init(&obj->labels[6], g_list_screen_hud_desc_first, arg);
+    label_init(&obj->labels[7], g_list_screen_hud_desc_second, arg);
+    label_init(&obj->labels[8], g_list_screen_hud_desc_third, arg);
     label_set_alignment(&obj->labels[1], 0);
     label_set_alignment(&obj->labels[2], 0);
     label_set_alignment(&obj->labels[3], 0);

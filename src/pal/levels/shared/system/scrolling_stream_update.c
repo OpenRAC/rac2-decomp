@@ -7,6 +7,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/system.h"
+#include "game/camera.h"
 
 extern int g_stream_scroll_flags[];
 extern int g_current_map_index MACRO_ADDR;
@@ -33,9 +35,7 @@ extern float g_stream_scroll_w_a __attribute__((sda));
 extern float g_stream_scroll_x_a __attribute__((sda));
 extern float g_stream_scroll_y_a __attribute__((sda));
 extern void *g_scrolling_stream_actor __attribute__((sda));
-extern char *stream_spawn_piece(void *, void *, float, float);
 /* The registered entry includes its measured pre-prologue F1 load. */
-extern void gfx_draw_scrolling_stream_layers(void *);
 
 typedef union { float f[0x40]; int i[0x40]; u16 uh[0x80]; } Fields;
 

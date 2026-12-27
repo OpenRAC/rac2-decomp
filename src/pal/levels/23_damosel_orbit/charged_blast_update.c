@@ -1,3 +1,4 @@
+#include "names.h"
 /* charged_blast_update_pal, the PAL copy of UpdateChargedBlast: the same C, where the 50 Hz counts
    (6, 50, 5, 45, 20 become 5, 42, 4, 37, 17) and rates (1/30, 2/3, 1/3, 0.4, 1/60 become 1/25.33, 0.8, 0.4, 0.28, 1/50)
    change, the ctx+0x50 motion scale 1.0 becomes 1.2, and part_spawn_spark, part_spawn_homing_trail, part_spawn_short_lived and
@@ -13,9 +14,9 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/particles.h"
 #include "globals/screen_effect.h"
 
-extern void part_spawn_random_direction_effect(void *, float, float);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void vec_negate_and_forward(void *, void *, int);
@@ -27,9 +28,9 @@ extern float g_shot_predict_scale __attribute__((sda)), g_shot_turn_param_a __at
 extern float g_shot_turn_param_b __attribute__((sda)), g_shot_motion_length __attribute__((sda)), g_shot_hit_distance __attribute__((sda));
 extern int g_hero_special_mode MACRO_ADDR, g_charged_shot_flag MACRO_ADDR;
 extern ScreenEffect g_screen_effect MACRO_ADDR;
-extern int g_frame_l23_counter MACRO_ADDR;
+extern int g_frame_counter_l23 MACRO_ADDR;
 extern PointLight g_light_effect_table[];
-extern char g_hit_l23_moby_list[], g_zero_l23_vec[] MACRO_ADDR;
+extern char g_hit_moby_list_l23[], g_zero_vec_l23[] MACRO_ADDR;
 extern float g_arena_surface_offset MACRO_ADDR, g_boss_knockback_force MACRO_ADDR;
 extern unsigned char *g_spark_color_ptr __attribute__((nosda));
 extern void part_spawn_homing_trail_pal(int,void *,void *), part_spawn_glow_record(void *,int,int,int,int,float,float);
@@ -102,7 +103,7 @@ void charged_blast_update_pal(Moby *moby) {
                     float secondary=effects[*(short *)((u8 *)vars + 0x2C)].green*0.8f;
                     effects[*(short *)((u8 *)vars + 0x2C)].green=math_random_float_range(secondary>size?size:secondary,size);
                 }
-            } else if(!(g_frame_l23_counter&3)) *(short *)((u8 *)vars + 0x2C)=gfx_add_point_light(moby->position,0.0f,0.0f,0);
+            } else if(!(g_frame_counter_l23&3)) *(short *)((u8 *)vars + 0x2C)=gfx_add_point_light(moby->position,0.0f,0.0f,0);
         } else {
             g_charged_shot_flag=0; g_screen_effect.enabled=0;*(int *)((u8 *)vars + 0x10)=0;
             snd_start_in_slot(22,0,0);
@@ -163,7 +164,7 @@ void charged_blast_update_pal(Moby *moby) {
             int count,i; float emission; Particle *particle;
             hit=coll_process_hit(moby->position,16,moby,0,radius);
             frame.ground.q=*(VecQuad *)moby->position;
-            moby_queue_knockback_for_nodes(moby,&frame.ground,g_hit_l23_moby_list,hit,0,0x8B0000,2,1,g_boss_knockback_force,1.0f,1.0f);
+            moby_queue_knockback_for_nodes(moby,&frame.ground,g_hit_moby_list_l23,hit,0,0x8B0000,2,1,g_boss_knockback_force,1.0f,1.0f);
             if(hit)SpawnExplosion_pal(moby->position,0,25,20,1.0f,20.0f,20,20,45,1,1,0,0,0);
             count=42-*(int *)((u8 *)vars + 0x14);if(count>4)count=4;
             emission=scale*105000.0f;
@@ -180,7 +181,7 @@ void charged_blast_update_pal(Moby *moby) {
                 if(particle)particle->size=math_random_float_range(6000.0f,32000.0f)*scale*0.4f;
             }
             for(i=0;i<8;i++) {
-                particle=part_spawn_short_lived_pal(moby->position,g_zero_l23_vec,127,moby);
+                particle=part_spawn_short_lived_pal(moby->position,g_zero_vec_l23,127,moby);
                 if(particle) {
                     ParticleTail *tail=(ParticleTail *)particle->data;
                     if(i==2 && !math_random_int_below(8))particle->size=180000.0f;
@@ -193,7 +194,7 @@ void charged_blast_update_pal(Moby *moby) {
             int count; float emission;
             hit=coll_process_hit(moby->position,16,moby->parent,0,radius);
             frame.ground.q=*(VecQuad *)moby->position;
-            moby_queue_knockback_for_nodes(moby,&frame.ground,g_hit_l23_moby_list,hit,0,0x8B0007,2,1,g_boss_knockback_force,1.0f,1.0f);
+            moby_queue_knockback_for_nodes(moby,&frame.ground,g_hit_moby_list_l23,hit,0,0x8B0007,2,1,g_boss_knockback_force,1.0f,1.0f);
             if(hit)SpawnExplosion_pal(moby->position,0,25,20,1.0f,20.0f,20,20,45,1,1,0,0,0);
             count=42-*(int *)((u8 *)vars + 0x14);if(count>4)count=4;
             emission=scale*105000.0f;

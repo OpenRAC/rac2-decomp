@@ -32,11 +32,9 @@ typedef struct {
 #define COLOR_ORANGE 0x103080
 #define COLOR_GREY 0x3F3F3F
 
-/* Helpers under the names of the linker; each comment says what they do here (assumed). */
-s32 ref_L00_003DFDC0_00(s32 low, s32 high); /* math_random_int_range */
-f32 ref_L00_003DFDC0_01(void); /* math_random_angle */
-/* Draws a sprite. */
-void ref_L00_003DFDC0_02(void *position, s32 color, f32 size, s32 alpha, f32 angle, s32 texture, s32 unk_kind,
+extern s32 math_random_int_range(s32 low, s32 high);
+extern f32 math_random_angle(void);
+extern void gfx_draw_camera_facing_sprite_b(void *position, s32 color, f32 size, s32 alpha, f32 angle, s32 texture, s32 unk_kind,
                          f32 unk_offset);
 
 /* Draws a flickering glow at a moby in its states 0 and 1: a large orange sprite and a grey one of half its size. */
@@ -62,20 +60,20 @@ void part_spawn_bursts_at_moby(Moby *moby)
     case 0:
         position = moby->position;
         size_a = moby->scale * (vars->size * 45.0f);
-        alpha_a = ref_L00_003DFDC0_00(95, 111);
-        ref_L00_003DFDC0_02(position, COLOR_ORANGE, size_a, alpha_a, ref_L00_003DFDC0_01(), 11, 2, 1.0f);
+        alpha_a = math_random_int_range(95, 111);
+        gfx_draw_camera_facing_sprite_b(position, COLOR_ORANGE, size_a, alpha_a, math_random_angle(), 11, 2, 1.0f);
         size_b = moby->scale * (vars->size * 22.5f);
-        alpha_b = ref_L00_003DFDC0_00(111, 127);
-        ref_L00_003DFDC0_02(position, COLOR_GREY, size_b, alpha_b, ref_L00_003DFDC0_01(), 11, 2, 1.0f);
+        alpha_b = math_random_int_range(111, 127);
+        gfx_draw_camera_facing_sprite_b(position, COLOR_GREY, size_b, alpha_b, math_random_angle(), 11, 2, 1.0f);
         return;
     case 1:
         position2 = moby->position;
         size_c = moby->scale * (vars->size * 45.0f);
-        alpha_c = ref_L00_003DFDC0_00(95, 111);
-        ref_L00_003DFDC0_02(position2, COLOR_ORANGE, size_c, alpha_c, ref_L00_003DFDC0_01(), 11, 2, 1.0f);
+        alpha_c = math_random_int_range(95, 111);
+        gfx_draw_camera_facing_sprite_b(position2, COLOR_ORANGE, size_c, alpha_c, math_random_angle(), 11, 2, 1.0f);
         size_d = moby->scale * (vars->size * 22.5f);
-        alpha_d = ref_L00_003DFDC0_00(111, 127);
-        ref_L00_003DFDC0_02(position2, COLOR_GREY, size_d, alpha_d, ref_L00_003DFDC0_01(), 11, 2, 1.0f);
+        alpha_d = math_random_int_range(111, 127);
+        gfx_draw_camera_facing_sprite_b(position2, COLOR_GREY, size_d, alpha_d, math_random_angle(), 11, 2, 1.0f);
         return;
     }
 }

@@ -31,7 +31,6 @@ extern EndakoPlacement *g_cuboids_l03;
 extern RequestQueue g_request_queue_l03;
 extern char g_clank_scene_spawn_position[] SDATA(D_L03_001B0650);
 extern float g_clank_scene_spawn_value_x, g_clank_scene_spawn_value_y;
-extern void game_set_stored_value_pair();
 extern void clank_scene_finish(), console_remote_view_cleanup(), object_restore_linked_after_scene();
 
 /* Per-frame update of moby class 2568: a switch that plays a Clank scene, spawns Clank and tracks which scene stage the hero has seen. */
@@ -114,24 +113,24 @@ void clank_scene_switch_update(Moby *moby)
         }
         if (g_current_game_mode_l03 != GAME_MODE_CUTSCENE) {
             {
-                u32 timer = *(unsigned short *)((vars->spawned) + 0x96);
+                u32 timer = vars->spawned->state_time;
                 u32 old = timer++;
-                *(unsigned short *)((vars->spawned) + 0x96) = timer;
+                vars->spawned->state_time = timer;
                 if (old >= 4) {
-                    *(unsigned short *)((vars->spawned) + 0x34) &= ~0x41;
-                    *(unsigned short *)((vars->spawned) + 0x34) |= 0x1000;
-                    *(int *)((vars->spawned) + 0x98) = *(int *)(*(char **)((vars->spawned) + 0x24) + 0x10);
+                    vars->spawned->flags &= ~0x41;
+                    vars->spawned->flags |= 0x1000;
+                    vars->spawned->collision = *(int *)(*(char **)(((void *)vars->spawned) + 0x24) + 0x10);
                 }
             }
         } else {
-            *(unsigned short *)((vars->spawned) + 0x34) |= 0x41;
-            *(unsigned short *)((vars->spawned) + 0x34) &= ~0x1000;
-            *(int *)((vars->spawned) + 0x98) = 0;
+            vars->spawned->flags |= 0x41;
+            vars->spawned->flags &= ~0x1000;
+            vars->spawned->collision = 0;
         }
         if (flag_is_third_pending_set(moby)) {
-            *(unsigned short *)((vars->spawned) + 0x34) |= 0x41;
-            *(unsigned short *)((vars->spawned) + 0x34) &= ~0x1000;
-            *(int *)((vars->spawned) + 0x98) = 0;
+            vars->spawned->flags |= 0x41;
+            vars->spawned->flags &= ~0x1000;
+            vars->spawned->collision = 0;
             if (g_game_flag_table.second)
                 clank_scene_finish(moby);
             else if (req_push_queue(&g_request_queue_l03, 0x32)) {
@@ -148,9 +147,9 @@ void clank_scene_switch_update(Moby *moby)
             spawned = &g_moby_pool_start_l03[vars->linked_moby];
             spawned->flags = (spawned->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             spawned->collision = spawned->pclass->collision;
-            *(unsigned short *)((vars->spawned) + 0x34) |= 0x41;
-            *(unsigned short *)((vars->spawned) + 0x34) &= ~0x1000;
-            *(int *)((vars->spawned) + 0x98) = 0;
+            vars->spawned->flags |= 0x41;
+            vars->spawned->flags &= ~0x1000;
+            vars->spawned->collision = 0;
             moby_set_state(moby, 2, -1);
             return;
         }

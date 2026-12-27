@@ -44,6 +44,10 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/ui.h"
 #include "enums/item_id.h"
 #include "globals/loader_archives.h"
 
@@ -76,25 +80,8 @@ extern int g_loader_state_word MACRO_ADDR;
 extern float g_frame_time_scale MACRO_ADDR;
 
 extern int sceGsSyncV(int);
-extern void ShowSplashImage(int);
-extern void gfx_draw_splash_screen_frame(int);
-extern void menu_fill_shuffled_tile_table(unsigned short *);
 extern void ResetGsRegistersPr(void), gfx_render_frame_extra_layers(void), gfx_call_frame_helper_zero(void);
-extern void gfx_process_screen_copy_regions(void);
-extern void gfx_query_display_buffer(void);
-extern void UpdateModalState(void);
-extern void InitializeHudSlotsAndBuffers(void);
 extern void level_init_systems(void), InitOnce(void);
-extern void hud_load_banks(void);
-extern void map_setup_screen(void);
-extern void level_init_callbacks(void);
-extern void game_mode_apply_request(void);
-extern void snd_start_bank_load(int, int);
-extern void menu_reset_slots(void);
-extern void menu_update_pause(void);
-extern void RunLevelTransition(void);
-extern void gfx_reset_buffer_slot_table(void);
-extern void mpeg_play_movie(void);
 
 /* Returns a pointer to the memory-card state. */
 static inline MemoryCardState *Memcard(void) { MemoryCardState *mc = &g_memcard_state; return mc; }

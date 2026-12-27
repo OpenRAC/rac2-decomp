@@ -8,6 +8,7 @@
 struct Moby;
 struct UiSoundScreen;
 struct VoiceDefinition;
+struct SoundVoice;
 
 extern int AllocateSoundVoice(struct VoiceDefinition *definition, int flags, struct Moby *moby, int position,
     int volume);
@@ -51,5 +52,15 @@ extern void snd_stop_voice(int voice_index);
 extern void snd_update_slot_object(int index, int wanted, int handle);
 extern void snd_wait_for_music_idle(void);
 extern int sound_screen_update(struct UiSoundScreen *object, int flags);
+extern void ResetSoundState(void);
+extern void snd_clamp_copy_volumes(void);
+extern int snd_fade_looping_by_distance(struct Moby *owner, unsigned char *state, int low, int high, float distance);
+extern void snd_load_bank_entry(int index);
+extern void snd_load_first_bank(void);
+extern void snd_play_stream_by_id(int id, int mode, void *object, int volume);
+extern int snd_set_voice_offset(int voiceIndex, char *offsetVector);
+extern int snd_test_occlusion(struct SoundVoice *voice, void *ear);
+extern void snd_update_music_system(void);
+extern void volume_camera_swing(char *arg);
 
 #endif /* GAME_AUDIO_H */

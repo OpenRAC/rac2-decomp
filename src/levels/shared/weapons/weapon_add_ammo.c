@@ -7,7 +7,7 @@ extern int g_item_ammo_counts[];
 /* Adds ammo to a weapon slot and caps it at the weapon limit. Returns how much did not fit. */
 int weapon_add_ammo(int slot_index, int amount)
 {
-    int idx = math_l00_return_argument_2(slot_index);
+    int idx = math_return_argument_2_l00(slot_index);
     int *slot_ptr = &g_item_ammo_counts[idx];
     WeaponRow *entry;
     int new_total = *slot_ptr + amount;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "units.h"
 #include "game/math.h"
 #include "game/animation.h"
@@ -19,44 +20,44 @@ typedef struct {
     int f1b8;
     unsigned char pad4[0x2D0 - 0x1BC];
     float f2d0;
-} Record;
+} RacerCheckpointProgressRecord;
 extern int g_is_pal_video __attribute__((sda));
 extern int g_race_time_ticks;
 
 /* Updates the record's flag from the two point tests, prints the message when the
    record has one and its counter runs, then advances the counter and the value. */
-void racer_update_checkpoint_progress_pal(void *moby, Record *record)
+void racer_update_checkpoint_progress_pal(Moby *racer, RacerCheckpointProgressRecord *record)
 {
-    char *point = (char *)moby + 0x10;
-    int lap;
+    char *racerPos = (char *)racer->position;
+    int counter;
 
-    if (IsPointInCuboid(point, record->f88)) {
+    if (IsPointInCuboid(racerPos, record->f88)) {
         record->f15c = 1;
     }
-    if (!IsPointInCuboid(point, record->f84)) {
+    if (!IsPointInCuboid(racerPos, record->f84)) {
         return;
     }
     if (record->f15c == 0) {
         return;
     }
-    lap = record->f160;
-    if (record->f8c && lap > 0) {
+    counter = record->f160;
+    if (record->f8c && counter > 0) {
         anim_start_blended(record->f8c, 9, 0, 0xA);
-        lap = record->f160;
+        counter = record->f160;
     }
-    if (lap < 4) {
+    if (counter < 4) {
         float frames = (float)record->f1b8;
         float seconds;
-        float time_left;
+        float newValue;
 
         if (g_is_pal_video != 0) {
             seconds = frames * 0.02f;
         } else {
             seconds = frames * PER_SEC(1);
         }
-        time_left = record->f2d0 + record->f1b0 - seconds;
-        record->f2d0 = time_left;
-        if (time_left < 0.0f) {
+        newValue = record->f2d0 + record->f1b0 - seconds;
+        record->f2d0 = newValue;
+        if (newValue < 0.0f) {
             record->f2d0 = 0.0f;
         }
         record->f1b8 = 0;

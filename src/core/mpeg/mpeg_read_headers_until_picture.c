@@ -23,13 +23,13 @@
  * SOFTWARE.
  */
 #include "structs/mpeg.h"
+#include "game/gameplay.h"
 
 extern void mpeg_skip_to_start_code(s8 *);
 extern s32 mpeg_read_bits(s8 *, s32);
 extern void mpeg_read_sequence_header(s8 *);
 extern void mpeg_read_picture_header(s8 *);
 extern void mpeg_read_gop_header(s8 *);
-extern void mpeg_dispatch_callback(s32, void *);
 
 /* Reads headers from the video stream until a picture begins, then returns its type. Returns 0 at the end of the stream. */
 s32 mpeg_read_headers_until_picture(MpegDecoder *decoder_ptr) {

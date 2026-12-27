@@ -12,23 +12,18 @@
 #include "game/save.h"
 #include "structs/disc_table.h"
 #include "structs/vendor.h"
-
-extern int UpdateSoundVoices(void);
-extern s16 snd_pump_music_and_disc_read(int wait_until_idle);
+#include "game/audio.h"
+#include "game/render.h"
 
 extern VendorState g_vendor_menu_state_l00;
 extern float g_shop_sub_menu_flag_l00 __attribute__((sda));
 extern int g_frame_counter_first, g_frame_counter_second, g_previous_pad_pressed;
 extern DiscTable g_disc_table;
 extern short g_load_entry_index NOT_SDA;
-extern void module_l00_call_handler_with_arg_2(int);
-extern void moby_update_visible_objects(void),snd_run_callbacks(void);
 extern voidUpdateLightingEnvironment(void);
-extern void cam_set_state_rotation(void *);
 extern float multiply_global_scale(float);
-extern void BindVendorPreviewModel(void);
 extern void menu_dispatch_by_mode(void),shop_dispatch_purchase_confirm(void);
-extern void module_l00_call_handler_with_arg_3(int),module_l00_call_handler_with_arg(int,int);
+extern void ui_set_fixed_weapon_l00(int),ui_show_ammo_l00(int,int);
 /* Advances the purchase menu and its model previews, then runs the shared update. */
 void UpdatePurchaseMenuAndPreview(void)
 {
@@ -41,7 +36,7 @@ void UpdatePurchaseMenuAndPreview(void)
     switch (g_vendor_menu_state_l00.step) {
     case 0:
         g_shop_sub_menu_flag_l00 += 0.1f;
-        module_l00_call_handler_with_arg_2(1);
+        ui_set_has_fixed_weapon_l00(1);
         if (g_shop_sub_menu_flag_l00 >= 1.0f) {
             g_vendor_menu_state_l00.step = 1;
             g_shop_sub_menu_flag_l00 = 1.0f;
@@ -50,7 +45,7 @@ void UpdatePurchaseMenuAndPreview(void)
         break;
     case 2:
         g_shop_sub_menu_flag_l00 += 0.1f;
-        module_l00_call_handler_with_arg_2(0);
+        ui_set_has_fixed_weapon_l00(0);
         if (g_shop_sub_menu_flag_l00 < 1.0f)
             break;
         g_shop_sub_menu_flag_l00 = 1.0f;
@@ -71,7 +66,7 @@ void UpdatePurchaseMenuAndPreview(void)
             game_reset_frame_counters();
             moby_update_visible_objects();
             snd_run_callbacks();
-            hero_l00_update_frame_2();
+            hero_update_frame_2_l00();
             part_update_all();
         }
         game_mode_end(0, 0);
@@ -110,8 +105,8 @@ void UpdatePurchaseMenuAndPreview(void)
             for (i = 0; i < g_vendor_menu_state_l00.model_count; i++) {
                 float stickScale = 0.0033333334f;
                 m = (char *)g_vendor_menu_state_l00.models + i * 256;
-                matrix_mul_vec3(m->position, g_vendor_menu_state_l00.model_pos, (char *)g_vendor_menu_state_l00.moby + 0xC0);
-                FastVecAdd(m->position, m->position, (char *)g_vendor_menu_state_l00.moby + 16);
+                matrix_mul_vec3(m->position, g_vendor_menu_state_l00.model_pos, g_vendor_menu_state_l00.moby->rot_rows[0]);
+                FastVecAdd(m->position, m->position, g_vendor_menu_state_l00.moby->position);
                 m->scale = m->pclass->scale * g_vendor_menu_state_l00.model_scale;
                 if (m->oclass == MOBY_CLASS_SPACESHIP_ATTACHMENT_15)
                     m->alpha = g_vendor_menu_state_l00.unk_094 / 2;
@@ -168,17 +163,17 @@ void UpdatePurchaseMenuAndPreview(void)
         g_vendor_menu_state_l00.timer++;
         menu_dispatch_by_mode();
         shop_dispatch_purchase_confirm();
-        g_previous_pad_pressed = (int)g_pad_state.pressed_unmasked;
+        g_previous_pad_pressed = g_pad_state.pressed_unmasked;
         if (g_vendor_menu_state_l00.mode == 0 &&
             ((VendorState *)&g_vendor_menu_state_l00)->rows.items[g_vendor_menu_state_l00.selected].is_ammo == 1) {
-            module_l00_call_handler_with_arg_3(((VendorState *)&g_vendor_menu_state_l00)->rows.items[g_vendor_menu_state_l00.selected].item);
+            ui_set_fixed_weapon_l00(((VendorState *)&g_vendor_menu_state_l00)->rows.items[g_vendor_menu_state_l00.selected].item);
             {
                 int selected = ((VendorState *)&g_vendor_menu_state_l00)->rows.items[g_vendor_menu_state_l00.selected].item;
                 unsigned int classIndex = g_item_slot_to_record[selected];
-                module_l00_call_handler_with_arg(g_weapon_table_l00[classIndex].icon, 10);
+                ui_show_ammo_l00(g_weapon_table_l00[classIndex].icon, 10);
             }
         } else {
-            module_l00_call_handler_with_arg_3(0);
+            ui_set_fixed_weapon_l00(0);
         }
         hud_update_record_timers(1);
         if (g_vendor_menu_state_l00.mode != 2)

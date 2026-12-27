@@ -2,10 +2,10 @@
 #include "game/text.h"
 #include "game/gameplay.h"
 /* menu_draw_centered_prompt_low_l00_us2, the level copy of special_page_draw_us2 (the v2.00 relative of
- * special_page_draw): the same C, where tab_screen_draw_2_call_us2 becomes the level's module_l00_call_handler_13_us2. */
+ * special_page_draw): the same C, where tab_screen_draw_2_call_us2 becomes the level's ui_draw_tab_screen_2_l00_us2. */
 
 extern void SetupGifPaging(int);
-extern void module_l00_call_handler_13_us2(void);
+extern void ui_draw_tab_screen_2_l00_us2(void);
 extern int g_right_text_alt_x __attribute__((sda));
 extern int g_right_text_alt_y;
 
@@ -13,7 +13,7 @@ extern int g_right_text_alt_y;
 int menu_draw_centered_prompt_low_l00_us2(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_13_us2();
+    ui_draw_tab_screen_2_l00_us2();
     text_draw_right_aligned_small(g_right_text_alt_x, g_right_text_alt_y, 0x80F0F0F0ULL, (u8 *)GetLocalizedString(0x2BE5), -1);
     DoGifPaging();
     return 0;

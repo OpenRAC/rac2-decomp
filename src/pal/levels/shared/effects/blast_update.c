@@ -9,24 +9,25 @@
 extern void DeleteMoby(void *object);
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 extern TargetInfo *moby_get_target_info(struct Moby *moby);
-/* blast_l00_update_pal, the PAL copy of blast_l00_update: the same C, where rename blast_spawn_burst_particles becomes blast_spawn_burst_particles_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; expr 0.6666667f becomes 0.8000001f; expr 0.16666667f becomes 0.20000002f. */
+/* blast_update_l00_pal, the PAL copy of blast_update_l00: the same C, where rename blast_spawn_burst_particles becomes blast_spawn_burst_particles_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; expr 0.6666667f becomes 0.8000001f; expr 0.16666667f becomes 0.20000002f. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "game/render.h"
+#include "game/particles.h"
 #include "enums/item_id.h"
 typedef float Vec4BF0[4] __attribute__((aligned(16)));
 extern WeaponRow g_weapon_table_l00[] __attribute__((nosda));
 extern CameraSystem g_camera_l00;
 extern char *g_blast_alloc_base __attribute__((sda));
-extern char *g_blast_l00_pool_2;
-extern int *g_blast_l00_ripple_particles_2[] MACRO_ADDR;
+extern char *g_blast_pool_2_l00;
+extern int *g_blast_ripple_particles_2_l00[] MACRO_ADDR;
 extern float g_blast_scroll_u __attribute__((sda));
 extern float g_blast_scroll_v __attribute__((sda));
 extern char *D_L00_001B2BB4_1 MACRO_ADDR;
 extern char *g_nearby_mobys_l00[];
-extern int mem_align_up_sixteen(int);
 extern void part_spawn_trail_record(void *,int,void *,void *,float);
 extern void blast_spawn_burst_particles_pal(void *,void *);
 extern int coll_process_hit(void *,int,void *,int,float);
@@ -34,11 +35,9 @@ extern void make_hit_descriptor(float,void *,void *,int,void *);
 extern int StartAttachedEffect_pal(void *,int,int);
 extern void effect_clear_records_and_flag(void);
 extern void effect_update_owner_records(void *);
-extern void ref_L00_003EEE90_00(void (*)(void *),void *);
-extern void blast_run_effect_frame(void *);
 typedef struct { char pad[0x10]; float phase; int timer; float rate; int alpha, unused, count, handle; } State4BF0;
 /* Updates the blast effect: it grows and spreads a burst of particles, hurts nearby enemies as it grows, fades out, and removes itself when done (PAL: 50 Hz). */
-void blast_l00_update_pal(Moby *object)
+void blast_update_l00_pal(Moby *object)
 {
     Vec4BF0 center, query, direction;
     struct { Vec4BF0 point; char pad[8]; unsigned char type, flags; short id; int unused; int active; } hit;
@@ -61,11 +60,11 @@ void blast_l00_update_pal(Moby *object)
         data->handle=AcquireEntitySlot(object,0,&allocation);
         mem=level_get_slot_body(object->oclass,data->handle);
         g_blast_alloc_base=mem;
-        g_blast_l00_pool_2=(char *)mem_align_up_sixteen((int)(mem+0x50));
-        g_blast_l00_ripple_particles_2[0]=(int *)mem_align_up_sixteen((int)(g_blast_l00_pool_2+0xA000));
+        g_blast_pool_2_l00=(char *)mem_align_up_sixteen((int)(mem+0x50));
+        g_blast_ripple_particles_2_l00[0]=(int *)mem_align_up_sixteen((int)(g_blast_pool_2_l00+0xA000));
         i=0;
-        do { g_blast_l00_ripple_particles_2[0][i]=0; i++; } while(i<144);
-        { char *p = g_blast_l00_pool_2+319*128+124;
+        do { g_blast_ripple_particles_2_l00[0][i]=0; i++; } while(i<144);
+        { char *p = g_blast_pool_2_l00+319*128+124;
         for(i=319;i>=0;i--,p-=128) *(int *)p=0; }
         *(int *)(D_L00_001B2BB4_1+0x30)=0;
         qcopy(center,object->position);
@@ -131,5 +130,5 @@ destroy:
     if(g_blast_scroll_u < -8.0f) g_blast_scroll_u+=8.0f;
     if(g_blast_scroll_v < -8.0f) g_blast_scroll_v+=8.0f;
     effect_update_owner_records(object);
-    ref_L00_003EEE90_00(blast_run_effect_frame,object);
+    gfx_register_overlay_draw_callback(blast_run_effect_frame,object);
 }

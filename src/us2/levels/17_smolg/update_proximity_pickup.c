@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "globals/entity_base_gp.h"
 
-extern CheckpointState g_level_l17_checkpoint;
+extern CheckpointState g_level_checkpoint_l17;
 
 /* UpdateProximityPickup_us2, the USA v2.00 copy of UpdateProximityPickup: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2; rename subtitle_request_voice_line becomes subtitle_request_voice_line_us2. */
 #include "pvars/proximity_pickup.h"
@@ -42,14 +42,14 @@ void UpdateProximityPickup_us2(Moby *moby)
     ProximityPickupVars *vars=moby->pvars;
     unsigned short id;
     unsigned char *position;
-    int n,sign,count;
+    int pass,sign,count;
     int bits;
     float size,ang,speed,scale;
     float vel[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
     if (moby->state == 0) {
         id=(u16)moby->uid;
-        if(g_level_l17_checkpoint.mobys.gone[(short)id]!=0) goto remove_self;
+        if(g_level_checkpoint_l17.mobys.gone[(short)id]!=0) goto remove_self;
         {
             bits=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
             if(id&1) bits=(bits>>4)&7; else bits=bits&7;
@@ -57,7 +57,7 @@ void UpdateProximityPickup_us2(Moby *moby)
                 position=moby->position;
                 {
                     moby->rot[2]=FastAddRotations(moby->rot[2],DEG(5));
-                    n=1;
+                    pass=1;
                     do {
                         size=math_random_float_range(2.0f,5.0f);
                         sign=math_random_int_below(2); if(sign==0)--sign;
@@ -71,17 +71,17 @@ void UpdateProximityPickup_us2(Moby *moby)
                         pos[2]+=math_random_signed_float_range(0.0f,0.15f);
                         part_spawn_ground_effect(pos,3,0x208020ff,0,sign,vel,size*0.1f,size,0.006f,0);
                         part_spawn_ground_effect(pos,3,0x20ffffff,1,-sign,vel,size*0.03f,size*0.3f,0.006f,0);
-                    } while(--n>=0);
+                    } while(--pass>=0);
                     if(vec_distance_xy(position,g_hero.motion.pos)<1.5f) {
-                        unsigned short pickup_id;
+                        unsigned short pickupId;
                         unsigned char *counter;
                         g_grulch_reachable_flag=1;
-                        pickup_id=(u16)moby->uid;
-                        if(pickup_id&1) {
-                            counter=(((short)pickup_id>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
+                        pickupId=(u16)moby->uid;
+                        if(pickupId&1) {
+                            counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
                             if(((*counter>>4)&7)!=7)*counter+=16;
                         } else {
-                            counter=(((short)pickup_id>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
+                            counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
                             if((*counter&7)!=7)++*counter;
                         }
                         if(vars->target_index!=-1) {

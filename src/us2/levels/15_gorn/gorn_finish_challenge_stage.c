@@ -27,7 +27,6 @@ extern unsigned char g_extras_unlocked_flag;
 extern int D_L15_001B1520_4[] MACRO_ADDR;
 extern void level_store_value_pair_us2(int, void *);
 extern s32 gorn_reward_panel_draw_us2(void);
-extern void snd_clamp_copy_volumes(void);
 extern void ResetGornStageCounters(void *);
 /* Ends a Gorn challenge stage: stops its sound, pays the reward, shows the reward panel and then picks the next menu entry. */
 void gorn_finish_challenge_stage_us2(Moby *moby, int stage_num)

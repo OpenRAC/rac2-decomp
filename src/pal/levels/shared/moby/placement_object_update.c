@@ -12,6 +12,8 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/enemies.h"
+#include "game/render.h"
 
 extern int *g_placement_object_current __attribute__((sda));
 extern int g_current_game_mode_l00;
@@ -21,8 +23,6 @@ extern void CalculateAimedLaunchVelocity(void *out, void *pos, int a, int b, flo
 extern int coll_trace_projectile_to_impact_pal(void *a, void *b, void *c, void *d, void *e, void *f, void *g, float h);
 extern void start_equipped_item_animation_pal(void);
 extern void cancel_hero_item_animation_pal(void);
-extern char *spider_bot_create(void *pos, void *offset);
-extern void ref_L00_004029E8_00(void (*f)(char *), char *arg);
 extern void object_run_effect_if_active_pal(char *arg);
 
 /* per-frame update of a four-state object: probes the ground below it (ctx+44 set means
@@ -56,16 +56,15 @@ void placement_object_update_pal(Moby *obj)
     if (blocked || ctx->has_hit == 0 || ctx->is_valid == 0) {
         ctx->is_shown = 1;
     } else {
-        Hero *player = ((u8 *)&g_hero);
-        int state = player->state.current;
-        char *attached;
+        int state = g_hero.state.current;
+        Moby *attached;
 
-        if (state == 40 || state == 62 || state == 39 || state == 41 || state == 42 || state == 6
-            || state == 116 || state == 129) {
+        if (state == HERO_STATE_GRIND_JUMP || state == HERO_STATE_GRIND_HURT || state == HERO_STATE_GRIND || state == HERO_STATE_GRIND_RAIL_TRANSFER || state == HERO_STATE_GRIND_ATTACK || state == HERO_STATE_FALL
+            || state == HERO_STATE_FATAL_FALL || state == HERO_STATE_BOUNCE_JUMP) {
             ctx->is_shown = 1;
-        } else if (((attached = (char *)player->ground_moby) != 0
-                    && (*(short *)(attached + 0xAA) == 0x330 || *(short *)(attached + 0xAA) == 0xB21))
-                   || (hit != 0 && (hit->oclass == MOBY_CLASS_FLOATING_PLATFORM || hit->oclass == 0xB5B))) {
+        } else if (((attached = g_hero.ground_moby) != 0
+                    && (attached->oclass == MOBY_CLASS_TAXI || attached->oclass == MOBY_CLASS_FLOATING_PLATFORM))
+                   || (hit != 0 && (hit->oclass == MOBY_CLASS_FLOATING_PLATFORM || hit->oclass == 0xB5B /* moby class 2907 */))) {
             ctx->is_shown = 1;
         } else {
             moby_get_facing_direction(ctx, normal);
@@ -73,16 +72,13 @@ void placement_object_update_pal(Moby *obj)
                 ctx->is_shown = 1;
         }
     }
-    {
-        Hero *player = ((u8 *)&g_hero);
 
-        ready = 1;
-        if (player->state.current == 29) {
-            if (!fast_dec_word_timer(&player->weapon_cooldown))
-                ready = 0;
-        } else {
-            player->weapon_cooldown = 33;
-        }
+    ready = 1;
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (!fast_dec_word_timer(&g_hero.weapon_cooldown))
+            ready = 0;
+    } else {
+        g_hero.weapon_cooldown = 33;
     }
     switch (obj->state) {
     case 0:
@@ -91,12 +87,11 @@ void placement_object_update_pal(Moby *obj)
         ctx->is_valid = 1;
         ctx->has_hit = 0;
     case 1: {
-        Hero *player = ((u8 *)&g_hero);
 
-        if ((g_pad_state.pressed & (int)player->items[0].button_mask) && ready && !player->item_use_locked
+        if ((g_pad_state.pressed & g_hero.items[0].button_mask) && ready && !g_hero.item_use_locked
             && !ctx->is_shown) {
             if (weapon_spend_ammo(-1, 1)) {
-                player->move_lock_timer = 120;
+                g_hero.move_lock_timer = 120;
                 ForceClaimNotice(6, 0, 1);
                 start_equipped_item_animation_pal();
                 obj->state = 2;
@@ -123,7 +118,7 @@ void placement_object_update_pal(Moby *obj)
             obj->state = 1;
         break;
     }
-    ref_L00_004029E8_00(object_run_effect_if_active_pal, obj);
+    gfx_register_overlay_draw_callback(object_run_effect_if_active_pal, obj);
 }
 
 extern void linked_object_activate_data(void);

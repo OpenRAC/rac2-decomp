@@ -28,7 +28,6 @@ extern float g_hovering_object_sway_radius __attribute__((sda));
 extern Vec4 g_zero_vector_l02 MACRO_ADDR;
 extern float clamp_float(float,float,float);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, u8);
-extern void moby_pick_evasive_anim_state(void *);
 
 /* Advance the hovering object's idle, launch and impact states. */
 void hovering_object_update(Moby *object)
@@ -106,7 +105,7 @@ void hovering_object_update(Moby *object)
         delta.f[2]=PER_SEC(4);
         workspace.tilt.angles.f[2]=-0.5f;
         FastVecAdd(&workspace.tilt.angles,&workspace.tilt.angles,object->position);
-        if(!math_random_int_below(2)) part_l01_spawn_spark_burst(&workspace.tilt.angles,&delta,1,0x40F0F0F0,1,0.0066666673f,0.9f,1.04f);
+        if(!math_random_int_below(2)) part_spawn_spark_burst_l01(&workspace.tilt.angles,&delta,1,0x40F0F0F0,1,0.0066666673f,0.9f,1.04f);
         object->rot[1]=FastAddRotations(object->rot[1],effect->tilt_speed_x);
         object->rot[2]=FastAddRotations(object->rot[2],effect->tilt_speed_y);
         FastVecAdd(object->position,object->position,effect->origin);

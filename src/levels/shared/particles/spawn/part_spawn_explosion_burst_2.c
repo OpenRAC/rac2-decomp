@@ -6,20 +6,14 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "structs/camera.h"
-
-extern struct Particle *part_spawn_fading_drift(void *position, void *velocity, int life, int color, int spin_speed,
-    int start_alpha, int end_alpha, float start_size, float end_size, float gravity, int picture);
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-extern struct Moby *part_spawn_shockwave_ring(void *parent, void *position, void *unk_vector, int duration, int red,
-    int green, int blue, int alpha, float scale);
-extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
+#include "game/particles.h"
+#include "game/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
 
 /* KEPT: some prototypes have their floats after the integers and some between them; the order decides which argument is
    worked out first. */
-extern void SpawnExplosionEffects(void *owner, void *direction, void *position, float radius, float damage, int sparks, int flashes, int smoke, float glow, float white, float cutoff, float scale, int sound, float blast, int shake, int debris, int quality, int channels, int flags);
 extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min, float size_factor_max, int spin_speed, void *velocity, float size, int color, int carry);
 /* The angle of a direction. */
 
@@ -32,7 +26,7 @@ extern u8 *g_particle_texture_table_l00[PARTICLE_DELAYED_SIZE_ALPHA + 1]; /* the
 
 /* Makes an orange explosion at a moby: a flash, puffs that fly to the side where the camera is, trails, a shockwave
    and glows, as much of each as its data says. */
-void part_l00_spawn_explosion_burst_2(Moby *moby, void *unused)
+void part_spawn_explosion_burst_2_l00(Moby *moby, void *unused)
 {
     Vec4 position;
     Vec4 velocity;

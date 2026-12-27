@@ -1,10 +1,10 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 /* text_print_localized_formatted: variadic, built with -mastra-quad-saves and -frac2-narrow-saves-below.
    register_precision keeps $ra's save at 64 bits; the narrower save takes the lower slot. */
 extern char *GetLocalizedString(int);
 extern void text_expand_number_template(char *, char *, int *);
-extern void hud_play_sound_effect(int);
 extern void STUB_printf(const char *, ...);
 extern const char g_str_text_id_debug_fmt[];
 void text_print_localized_formatted(int id, ...) __attribute__((register_precision(ra, 64)));

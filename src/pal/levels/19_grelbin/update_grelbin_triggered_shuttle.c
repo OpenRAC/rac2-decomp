@@ -13,13 +13,14 @@ extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 #include "pvars/grelbin_triggered_shuttle.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
+#include "game/moby.h"
 
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
 extern Vec4 g_zero_vector_l19 MACRO_ADDR;
 extern void gfx_draw_beam_along_heading(void *);
-extern void make_hit_descriptor(float, void *, void *, int, void *);
 extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
@@ -45,8 +46,8 @@ void UpdateGrelbinTriggeredShuttle_pal(Moby *moby)
 {
     GrelbinTriggeredShuttleVars *vars = moby->pvars;
     float offset[4] __attribute__((aligned(16)));
-    char query[0x30] __attribute__((aligned(16)));
-    VoicePoolRow *sound;
+    HitInfo query __attribute__((aligned(16)));
+    VoicePoolRow *sound_slot;
 
     switch (moby->state) {
     case 0:
@@ -62,19 +63,19 @@ void UpdateGrelbinTriggeredShuttle_pal(Moby *moby)
             moby_set_state(moby, 2, -1);
         break;
     case 2:
-        vec_spring_to_target(moby->position, vars->target_30, (char *)vars + 0x14, vars->unk_08 * PAL_ACCEL(PER_SEC_SQ(1)),
+        vec_spring_to_target(moby->position, vars->target_30, &vars->pad_10[4], vars->unk_08 * PAL_ACCEL(PER_SEC_SQ(1)),
                       vars->unk_08 * PAL_ACCEL(PER_SEC_SQ(1)), vars->unk_08 * PAL_SPEED(PER_SEC(1)));
-        sound = VOICE_ROW(vars->sound);
-        if ((char *)sound->voice.moby != moby || !sound->voice.state)
+        sound_slot = VOICE_ROW(vars->sound);
+        if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
         if (fast_vec_dist(moby->position, vars->target_30) < vars->unk_08 * PAL_SPEED(PER_SEC(1)))
             moby_set_state(moby, 3, -1);
         break;
     case 3:
-        sound = VOICE_ROW(vars->sound);
-        if ((char *)sound->voice.moby != moby || !sound->voice.state)
+        sound_slot = VOICE_ROW(vars->sound);
+        if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
-        vec_spring_to_target(moby->position, vars->target_20, (char *)vars + 0x14, vars->unk_08 * PAL_ACCEL(PER_SEC_SQ(1)),
+        vec_spring_to_target(moby->position, vars->target_20, &vars->pad_10[4], vars->unk_08 * PAL_ACCEL(PER_SEC_SQ(1)),
                       vars->unk_08 * PAL_ACCEL(PER_SEC_SQ(1)), vars->unk_08 * PAL_SPEED(PER_SEC(1)));
         if (fast_vec_dist(moby->position, vars->target_20) < vars->unk_08 * PAL_SPEED(PER_SEC(1)))
             moby_set_state(moby, 2, -1);
@@ -82,10 +83,10 @@ void UpdateGrelbinTriggeredShuttle_pal(Moby *moby)
     }
     if (moby->state >= 2) {
         gfx_add_draw_callback_first(gfx_draw_beam_along_heading, moby);
-        make_hit_descriptor(4.0f, query, moby, 1, &g_zero_vector_l19);
-        *(u16 *)(query + 0x1A) = (u16)moby->oclass;
+        make_hit_descriptor(&query, moby, 1, &g_zero_vector_l19, 4.0f);
+        query.source_class = (u16)moby->oclass;
         vec_scale_to_length(offset, moby->rot_rows[2], vars->unk_0C);
         FastVecAdd(offset, moby->position, offset);
-        CollLine(moby->position, offset, 0, moby, query);
+        CollLine(moby->position, offset, 0, moby, &query);
     }
 }

@@ -8,7 +8,7 @@
 #include "game/moby.h"
 #include "game/ui.h"
 
-extern CheckpointState g_level_l01_checkpoint;
+extern CheckpointState g_level_checkpoint_l01;
 
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -17,7 +17,7 @@ extern CheckpointState g_level_l01_checkpoint;
 extern Moby *g_moby_pool_start_l01;
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
-extern u8 g_water_l01_height[] MACRO_ADDR;
+extern u8 g_water_height_l01[] MACRO_ADDR;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern float g_pod_scale_factor_a __attribute__((sda));
 extern float g_pod_scale_factor_b __attribute__((sda));
@@ -27,7 +27,7 @@ extern float level_get_water_height_pal(void);
 extern void *part_spawn_ripple(void *position, float size, void *owner, float spin, int color);
 extern void part_spawn_water_splash_pal(void *, int, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void part_l01_spawn_burst_pal(void *);
+extern void part_spawn_burst_l01_pal(void *);
 
 /* Per-state update: state 0 initialises by mode, 1 runs the mode's behaviour, 2 finishes.
    A persistent moby (save id at +0xB2) counts itself in the level's 3-bit collection
@@ -46,7 +46,7 @@ void bursting_pod_update_pal(Moby *moby)
         if (state->persistent && moby->mission != MISSION_NONE) {
             u16 id = (u16)moby->uid;
             int bits;
-            if (g_level_l01_checkpoint.mobys.gone[(short)id] ||
+            if (g_level_checkpoint_l01.mobys.gone[(short)id] ||
                 (bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)],
                  (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
                 if (state->child_index != -1)
@@ -117,7 +117,7 @@ void bursting_pod_update_pal(Moby *moby)
                 pos[2] = level_get_water_height_pal();
                 size = math_random_float_range(0.2f, 2.0f);
                 color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-                part_spawn_ripple(pos, size, g_water_l01_height, 12000.0f, color);
+                part_spawn_ripple(pos, size, g_water_height_l01, 12000.0f, color);
             }
             hit = 0;
             if (moby_get_hit(moby, 0x10001, 0))
@@ -151,9 +151,9 @@ void bursting_pod_update_pal(Moby *moby)
                 }
                 if (flag) {
                     state->sound_index = PlayMobySound(0, 0, moby);
-                    part_l01_spawn_burst_pal(moby);
-                    part_l01_spawn_burst_pal(moby);
-                    part_l01_spawn_burst_pal(moby);
+                    part_spawn_burst_l01_pal(moby);
+                    part_spawn_burst_l01_pal(moby);
+                    part_spawn_burst_l01_pal(moby);
                     if (moby->next_seq != 11)
                         anim_start_blended_pal(moby, 11, 0, 15);
                     moby->command = 1;
@@ -161,7 +161,7 @@ void bursting_pod_update_pal(Moby *moby)
                 moby->hit_slot = MOBY_NO_HIT;
                 break;
             case 1:
-                part_l01_spawn_burst_pal(moby);
+                part_spawn_burst_l01_pal(moby);
                 if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     if (moby->next_seq != 3)
                         anim_start_blended_pal(moby, 3, 0, 15);
@@ -204,14 +204,14 @@ void bursting_pod_update_pal(Moby *moby)
         break;
     case 2:
         if (state->unk_50 == 2) {
-            part_l01_spawn_burst_pal(moby);
+            part_spawn_burst_l01_pal(moby);
         } else if (state->unk_50 == 1 && !math_random_int_below(4)) {
             part_spawn_water_splash_pal(moby, 3, 10, 1);
             qcopy(pos, moby->position);
             pos[2] = level_get_water_height_pal();
             size = math_random_float_range(0.2f, 2.0f);
             color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-            part_spawn_ripple(pos, size, g_water_l01_height, 12000.0f, color);
+            part_spawn_ripple(pos, size, g_water_height_l01, 12000.0f, color);
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (state->persistent) {

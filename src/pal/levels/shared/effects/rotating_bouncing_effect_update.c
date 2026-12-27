@@ -1,27 +1,15 @@
 #include "common.h"
 
 #include "structs/moby.h"
-extern int ref_L00_003DD2B8_00(void *);
-extern int ref_L00_003DD2B8_01(float);
-extern void ref_L00_003DD2B8_02(void *, void *, void *);
-extern void ref_L00_003DD2B8_03(void *, void *, void *);
-extern void ref_L00_003DD2B8_04(void *, float, float, void *, int);
-extern void ref_L00_003DD2B8_05(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern char ref_L00_003DD2B8_06[] __attribute__((sda));
-extern void ref_L00_003DD2B8_07(void *);
-extern void ref_L00_003DD2B8_08(void *, void *);
-extern void ref_L00_003DD2B8_09(void *, void *, void *);
-extern void ref_L00_003DD2B8_10(void *, void *, void *);
-extern int ref_L00_003DD2B8_11(void *, float, int, void *);
-extern void ref_L00_003DD2B8_12(void *, void *, float);
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+extern void part_spawn_explosion_burst_l00_pal(void *, float, float, void *, int);
+extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
+extern char g_impact_effect_data[] __attribute__((sda));
+extern int coll_test_point(void *, float, int, void *);
 extern char g_bounce_surface_normal[];
-extern float ref_L00_003DD2B8_14(void *);
-extern float ref_L00_003DD2B8_15(void *, void *);
-extern void ref_L00_003DD2B8_16(void *, void *, void *);
-extern void ref_L00_003DD2B8_17(void *, void *, void *);
-extern void ref_L00_003DD2B8_18(void *, void *, float);
-extern void ref_L00_003DD2B8_19(void *, void *);
-extern void ref_L00_003DD2B8_20(void *, void *);
 typedef struct BounceState {
     float velocity[4];
     float spin[4];
@@ -43,60 +31,60 @@ void rotating_bouncing_effect_update_pal(Moby *object)
     float radius, length, projection;
     switch (object->state) {
     case 0:
-        ref_L00_003DD2B8_07(object);
+        DeleteMoby(object);
         return;
     case 1:
-        if (ref_L00_003DD2B8_00(&state->timer)) {
+        if (fast_dec_word_timer(&state->timer)) {
             object->state = 3;
-            state->timer = ref_L00_003DD2B8_01(8.666667f);
+            state->timer = FloatToInt(8.666667f);
             object->flags |= 0x2000;
             return;
         }
         break;
     case 2:
-        ref_L00_003DD2B8_02(point, state->pivot, object->rot_rows[0]);
-        ref_L00_003DD2B8_03(point, point, object->position);
+        matrix_mul_vec3(point, state->pivot, object->rot_rows[0]);
+        FastVecAdd(point, point, object->position);
         if (state->flags & 2) {
-            ref_L00_003DD2B8_04(object, 0.3f, 10.0f, point, -1);
+            part_spawn_explosion_burst_l00_pal(object, 0.3f, 10.0f, point, -1);
         } else {
-            ref_L00_003DD2B8_05(object, ref_L00_003DD2B8_06, point, 0.0f, 0.0f,
+            SpawnExplosionEffects_pal(object, g_impact_effect_data, point, 0.0f, 0.0f,
                 5, 3, 5, 1.0f, 0.5f, 9.0f, 0.333f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
         }
-        ref_L00_003DD2B8_07(object);
+        DeleteMoby(object);
         return;
     case 3:
-        if (ref_L00_003DD2B8_00(&state->timer)) {
-            ref_L00_003DD2B8_07(object);
+        if (fast_dec_word_timer(&state->timer)) {
+            DeleteMoby(object);
             return;
         }
-        object->alpha = ref_L00_003DD2B8_01((float)state->timer * 14.76923f);
+        object->alpha = FloatToInt((float)state->timer * 14.76923f);
         break;
     }
-    ref_L00_003DD2B8_08(rotation, state->spin);
-    ref_L00_003DD2B8_02(point, state->pivot, object->rot_rows[0]);
-    ref_L00_003DD2B8_09(object->rot_rows[0], rotation, object->rot_rows[0]);
-    ref_L00_003DD2B8_02(after, state->pivot, object->rot_rows[0]);
-    ref_L00_003DD2B8_10(delta, after, point);
-    ref_L00_003DD2B8_10(object->position, object->position, delta);
-    ref_L00_003DD2B8_03(object->position, object->position, state->velocity);
+    euler_rotation_basis(rotation, state->spin);
+    matrix_mul_vec3(point, state->pivot, object->rot_rows[0]);
+    multiply_matrix3x3(object->rot_rows[0], rotation, object->rot_rows[0]);
+    matrix_mul_vec3(after, state->pivot, object->rot_rows[0]);
+    FastVecSub(delta, after, point);
+    FastVecSub(object->position, object->position, delta);
+    FastVecAdd(object->position, object->position, state->velocity);
     radius = state->radius;
     state->velocity[2] -= state->gravity;
-    ref_L00_003DD2B8_02(probe, state->pivot, object->rot_rows[0]);
-    ref_L00_003DD2B8_03(probe, probe, object->position);
-    if (ref_L00_003DD2B8_11(probe, radius, 0, object)) {
-        ref_L00_003DD2B8_12(g_bounce_surface_normal, g_bounce_surface_normal, 1.0f);
-        length = ref_L00_003DD2B8_14(state->velocity);
-        projection = ref_L00_003DD2B8_15(state->velocity, g_bounce_surface_normal);
+    matrix_mul_vec3(probe, state->pivot, object->rot_rows[0]);
+    FastVecAdd(probe, probe, object->position);
+    if (coll_test_point(probe, radius, 0, object)) {
+        vec_scale_to_length(g_bounce_surface_normal, g_bounce_surface_normal, 1.0f);
+        length = FastVecLength(state->velocity);
+        projection = FastVecDot(state->velocity, g_bounce_surface_normal);
         if (projection < 0.0f) {
-            ref_L00_003DD2B8_16(state->velocity, state->velocity, g_bounce_surface_normal);
-            ref_L00_003DD2B8_12(normal_step, g_bounce_surface_normal, projection * 0.5f);
-            ref_L00_003DD2B8_03(state->velocity, state->velocity, normal_step);
-            ref_L00_003DD2B8_12(state->velocity, state->velocity, length);
-            ref_L00_003DD2B8_17(axis, g_bounce_surface_normal, state->velocity);
-            ref_L00_003DD2B8_12(axis, axis, 1.0f);
-            ref_L00_003DD2B8_18(axis, axis, ref_L00_003DD2B8_14(state->spin));
-            ref_L00_003DD2B8_19(axis, matrix);
-            ref_L00_003DD2B8_20(matrix, state->spin);
+            reflect_vector(state->velocity, state->velocity, g_bounce_surface_normal);
+            vec_scale_to_length(normal_step, g_bounce_surface_normal, projection * 0.5f);
+            FastVecAdd(state->velocity, state->velocity, normal_step);
+            vec_scale_to_length(state->velocity, state->velocity, length);
+            FastVecCross(axis, g_bounce_surface_normal, state->velocity);
+            vec_scale_to_length(axis, axis, 1.0f);
+            math_build_axis_angle_quat(axis, axis, FastVecLength(state->spin));
+            quaternion_to_matrix(axis, matrix);
+            mat_get_euler_angles(matrix, state->spin);
         }
     }
 }

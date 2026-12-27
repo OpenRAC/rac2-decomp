@@ -21,9 +21,9 @@ int armed_enemy_try_close_attack_pal(Moby *object) {
     dist = 100.0f;
     ang = 1.0f;
     if (state->partner != 0) {
-        dist = vec_distance_xy(object->position, (state->partner) + 0x10);
-        ang = fast_arc_tan(*(float *)((state->partner) + 0x10) - object->position[0],
-                            *(float *)((state->partner) + 0x14) - object->position[1]);
+        dist = vec_distance_xy(object->position, state->partner->position);
+        ang = fast_arc_tan(state->partner->position[0] - object->position[0],
+                            state->partner->position[1] - object->position[1]);
     }
     if (dist < 4.0f) {
         if (FastDiffRots(ang, object->rot[2]) < DEG_PER_SEC(900)) {
@@ -31,7 +31,7 @@ int armed_enemy_try_close_attack_pal(Moby *object) {
                 moby_set_state(object, 0xC, 5);
                 if (object->next_seq != 7)
                     anim_start_blended_pal(object, 7, 0, 0x8);
-            } else if ((s32)state->child != 0) {
+            } else if (state->child != 0) {
                 moby_set_state(object, 0x12, 6);
                 if (object->next_seq != 0xD)
                     anim_start_blended_pal(object, 0xD, 8, 0xC);

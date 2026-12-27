@@ -16,20 +16,20 @@ extern Vec4 g_zero_vector_l06 MACRO_ADDR;
 void part_spawn_splash_burst_pal(void *unused, void *position)
 {
     float vector[4];
-    float angle, radius;
-    int life, kind;
+    float angle, speed;
+    int frames, mode;
     Particle *effect;
     int i;
     float *data = &g_splash_burst_data;
     for (i = 15; i >= 0; --i) {
         angle = math_random_angle();
-        radius = math_random_float_range(0.0f, PAL_SPEED(0.05f));
-        vector[0] = FastCos(angle) * radius;
-        vector[1] = FastSin(angle) * radius;
+        speed = math_random_float_range(0.0f, PAL_SPEED(0.05f));
+        vector[0] = FastCos(angle) * speed;
+        vector[1] = FastSin(angle) * speed;
         vector[2] = math_random_float_range(0.060000002f, PAL_SPEED(PER_SEC(6.5f)));
-        life = math_random_int_range(90, 120);
-        kind = math_random_int_below(2);
-        part_spawn_water_drop(position, vector, kind, life);
+        frames = math_random_int_range(90, 120);
+        mode = math_random_int_below(2);
+        part_spawn_water_drop(position, vector, mode, frames);
     }
     for (i = 0; i < 16; ++i) {
         vec_random_direction(vector, 1.0f, 1.0f);

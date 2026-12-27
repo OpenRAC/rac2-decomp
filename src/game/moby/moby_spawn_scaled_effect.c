@@ -22,12 +22,12 @@ typedef struct {
     unsigned short half32;
     char pad34[0xC4];
     float valueF8;
-} Object;
+} MobyScaledEffectObject;
 
 /* Creates an effect object at the given spot, scaled by the given amount, with a random value set on it. */
 void *moby_spawn_scaled_effect(VecQuad *data, float scale)
 {
-    Object *object = (Object *)CreateMoby(MOBY_CLASS_BURST);
+    MobyScaledEffectObject *object = (MobyScaledEffectObject *)CreateMoby(MOBY_CLASS_BURST);
 
     if (object != 0) {
         moby_copy_hero_light(object);

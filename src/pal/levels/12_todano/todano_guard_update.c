@@ -12,7 +12,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/collision.h"
-#include "structs/level_floors.h"
+#include "game/enemies.h"
 #include "pvars/trooper.h"
 
 extern LevelChunks g_level_chunks_l12;
@@ -38,8 +38,6 @@ extern char g_str_guard_alarm_debug[];
 extern char g_str_guard_debug_b[];
 
 extern void STUB_printf(const char *, ...);
-extern void shared_counter_acquire(void *);
-extern int enemy_walk_to_next_path_point(void *, int);
 extern void guard_clear_hit_value(void *);
 extern void guard_restore_hit_value(void *);
 extern void guard_switch_animation(void *, int, int, int);
@@ -162,9 +160,9 @@ void todano_guard_update_pal(Moby *moby)
                 vars->torso->collision = 0;
             }
             for (i = 0; i < 2; i++) {
-                Moby *helper = vars->arms[i];
-                if (helper != 0 && helper->oclass == MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && helper->state != MOBY_FREE && helper->state != MOBY_DELETED) {
-                    helper->flags = helper->flags | 1;
+                Moby *hand = vars->arms[i];
+                if (hand != 0 && hand->oclass == MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && hand->state != MOBY_FREE && hand->state != MOBY_DELETED) {
+                    hand->flags = hand->flags | 1;
                     vars->arms[i]->in_view = 0;
                 }
             }
@@ -190,9 +188,9 @@ void todano_guard_update_pal(Moby *moby)
                 vars->torso->collision = ((MobyClass *)vars->torso->pclass)->collision;
             }
             for (i = 0; i < 2; i++) {
-                Moby *helper = vars->arms[i];
-                if (helper != 0 && helper->oclass == MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && helper->state != MOBY_FREE && helper->state != MOBY_DELETED) {
-                    helper->flags = helper->flags & 0xFFFE;
+                Moby *hand = vars->arms[i];
+                if (hand != 0 && hand->oclass == MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && hand->state != MOBY_FREE && hand->state != MOBY_DELETED) {
+                    hand->flags = hand->flags & 0xFFFE;
                     vars->arms[i]->in_view = 1;
                 }
             }

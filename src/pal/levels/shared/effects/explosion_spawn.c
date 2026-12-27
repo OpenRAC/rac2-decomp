@@ -8,7 +8,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
-extern void part_l00_spawn_explosion_burst_2_pal(char *, char *);
+extern void part_spawn_explosion_burst_2_l00_pal(char *, char *);
 extern CameraSystem g_camera_l00;
 typedef struct SpawnState {
     short life;
@@ -82,7 +82,7 @@ char *explosion_spawn_pal(float size, char *position, int trigger, int kind, int
             state->delay = 0;
             state->flags = 0;
         }
-        part_l00_spawn_explosion_burst_2_pal(object, (char *)up);
+        part_spawn_explosion_burst_2_l00_pal(object, (char *)up);
     }
     return object;
 }

@@ -22,12 +22,12 @@ typedef struct OozlaGfxDrawVars {
 
 typedef float Vec[4] __attribute__((aligned(16)));
 extern float g_ribbon_length __attribute__((sda));
-extern float g_ribbon_l01_segment_count __attribute__((sda));
+extern float g_ribbon_segment_count_l01 __attribute__((sda));
 extern float g_ribbon_width __attribute__((sda));
-extern int g_ribbon_l01_blend_a __attribute__((sda));
-extern int g_ribbon_l01_blend_b __attribute__((sda));
-extern int g_ribbon_l01_blend_c __attribute__((sda));
-extern int g_ribbon_l01_blend_d __attribute__((sda));
+extern int g_ribbon_blend_a_l01 __attribute__((sda));
+extern int g_ribbon_blend_b_l01 __attribute__((sda));
+extern int g_ribbon_blend_c_l01 __attribute__((sda));
+extern int g_ribbon_blend_d_l01 __attribute__((sda));
 extern int g_ribbon_blend_fix __attribute__((sda));
 extern float g_ribbon_alpha_scale __attribute__((sda));
 extern float g_ribbon_color_a_red __attribute__((sda));
@@ -52,90 +52,90 @@ extern float g_ribbon_scroll_rate __attribute__((sda));
 /* Draws the scrolling ribbon strips of the moby in five layers (PAL: 50 Hz scroll rate). */
 void gfx_draw_scrolling_ribbon_pal(Moby *moby)
 {
-    WorldQuad q;
-    Vec origin,step_vec,cursor,half_width_vec,offset_vec;
-    float phase;
+    WorldQuad quad;
+    Vec origin,step_along,cursor_pos,half_side,edge_offset;
+    float whole_scroll;
     OozlaGfxDrawVars *vars = moby->pvars;
-    float segment_length, step, t, v, angle, half_length, scroll_step;
-    long blend;
+    float segment_length, progress_step, progress, texture_v, fade, start_offset, scroll;
+    long alpha_blend;
     int color;
-    int i;
-    q.tex0 = GetEffectTextureDescriptor(vars->unk_B4+0x3F);
-    segment_length = g_ribbon_length / g_ribbon_l01_segment_count;
-    scroll_step = (g_ribbon_scroll_rate * (0.020000001f)) / segment_length;
-    half_length = -(g_ribbon_length*0.5f);
-    q.tex1 = GS_TEX1_SMOOTH;
-    blend = (long)g_ribbon_l01_blend_a | ((long)g_ribbon_l01_blend_b << 2);
-    blend |= (long)g_ribbon_l01_blend_c << 4;
-    blend |= (long)g_ribbon_l01_blend_d << 6;
-    blend |= (long)g_ribbon_blend_fix << 32;
-    q.alpha = blend;
-    q.clamp = GS_CLAMP_REPEAT;
-    vars->unk_B8 -= scroll_step;
-    vec_scale_to_length(origin,moby->rot_rows,half_length);
+    int pass;
+    quad.tex0 = GetEffectTextureDescriptor(vars->unk_B4+0x3F);
+    segment_length = g_ribbon_length / g_ribbon_segment_count_l01;
+    scroll = (g_ribbon_scroll_rate * (0.020000001f)) / segment_length;
+    start_offset = -(g_ribbon_length*0.5f);
+    quad.tex1 = GS_TEX1_SMOOTH;
+    alpha_blend = (long)g_ribbon_blend_a_l01 | ((long)g_ribbon_blend_b_l01 << 2);
+    alpha_blend |= (long)g_ribbon_blend_c_l01 << 4;
+    alpha_blend |= (long)g_ribbon_blend_d_l01 << 6;
+    alpha_blend |= (long)g_ribbon_blend_fix << 32;
+    quad.alpha = alpha_blend;
+    quad.clamp = GS_CLAMP_REPEAT;
+    vars->unk_B8 -= scroll;
+    vec_scale_to_length(origin,moby->rot_rows,start_offset);
     FastVecAdd(origin,origin,vars->unk_60);
-    vec_scale_to_length(step_vec,moby->rot_rows,segment_length);
-    vec_scale_to_length(half_width_vec,moby->rot_rows[1],-(g_ribbon_width*0.5f));
-    vec_scale_to_length(offset_vec,moby->rot_rows[1],g_ribbon_width*((1.0f-g_ribbon_texture_repeat)*0.5f));
-    step = 1.0f / g_ribbon_l01_segment_count;
-    for(i=0;i<5;i++) {
-        v=0.0f;
-        switch(i) {
+    vec_scale_to_length(step_along,moby->rot_rows,segment_length);
+    vec_scale_to_length(half_side,moby->rot_rows[1],-(g_ribbon_width*0.5f));
+    vec_scale_to_length(edge_offset,moby->rot_rows[1],g_ribbon_width*((1.0f-g_ribbon_texture_repeat)*0.5f));
+    progress_step = 1.0f / g_ribbon_segment_count_l01;
+    for(pass=0;pass<5;pass++) {
+        texture_v=0.0f;
+        switch(pass) {
         case 0:
             origin[2]+=g_ribbon_height_offset;
-            qcopy(cursor,origin);
+            qcopy(cursor_pos,origin);
             color=gfx_pack_color_floats(g_ribbon_color_a_red,g_ribbon_color_a_green,g_ribbon_color_a_blue,0.0f);
-            q.colors[2]=q.colors[3]=color;
-            v=SplitFloatFraction(&phase,vars->unk_B8);
+            quad.colors[2]=quad.colors[3]=color;
+            texture_v=SplitFloatFraction(&whole_scroll,vars->unk_B8);
             break;
         case 1:
-            qcopy(cursor,origin);
+            qcopy(cursor_pos,origin);
             color=gfx_pack_color_floats(g_ribbon_color_b_red,g_ribbon_color_b_green,g_ribbon_color_b_blue,0.0f);
-            q.colors[2]=q.colors[3]=color;
-            v=SplitFloatFraction(&phase,vars->unk_B8+0.5f);
+            quad.colors[2]=quad.colors[3]=color;
+            texture_v=SplitFloatFraction(&whole_scroll,vars->unk_B8+0.5f);
             break;
         case 2:
             origin[2]+=g_ribbon_height_offset;
-            qcopy(cursor,origin);
+            qcopy(cursor_pos,origin);
             color=gfx_pack_color_floats(g_ribbon_color_c_red,g_ribbon_color_c_green,g_ribbon_color_c_blue,0.0f);
-            q.colors[2]=q.colors[3]=color;
-            vec_scale_to_length(half_width_vec,half_width_vec,g_ribbon_width*(g_ribbon_side_width_scale*0.5f));
+            quad.colors[2]=quad.colors[3]=color;
+            vec_scale_to_length(half_side,half_side,g_ribbon_width*(g_ribbon_side_width_scale*0.5f));
             segment_length*=g_ribbon_texture_repeat;
-            step*=g_ribbon_texture_repeat;
-            vec_scale_to_length(step_vec,moby->rot_rows,segment_length);
-            v=SplitFloatFraction(&phase,(g_ribbon_scroll_speed_a * vars->unk_B8)/g_ribbon_texture_repeat);
+            progress_step*=g_ribbon_texture_repeat;
+            vec_scale_to_length(step_along,moby->rot_rows,segment_length);
+            texture_v=SplitFloatFraction(&whole_scroll,(g_ribbon_scroll_speed_a * vars->unk_B8)/g_ribbon_texture_repeat);
             break;
         case 3:
-            v=SplitFloatFraction(&phase,(g_ribbon_scroll_speed_b * vars->unk_B8)/g_ribbon_texture_repeat);
+            texture_v=SplitFloatFraction(&whole_scroll,(g_ribbon_scroll_speed_b * vars->unk_B8)/g_ribbon_texture_repeat);
             color=gfx_pack_color_floats(g_ribbon_color_d_red,g_ribbon_color_d_green,g_ribbon_color_d_blue,0.0f);
-            q.colors[2]=q.colors[3]=color;
-            FastVecAdd(cursor,origin,offset_vec);
+            quad.colors[2]=quad.colors[3]=color;
+            FastVecAdd(cursor_pos,origin,edge_offset);
             break;
         case 4:
-            FastVecSub(cursor,origin,offset_vec);
+            FastVecSub(cursor_pos,origin,edge_offset);
             break;
         }
-        FastVecSub(q.corners[2],cursor,half_width_vec);
-        t=step;
-        FastVecAdd(q.corners[3],cursor,half_width_vec);
-        FastVecAdd(cursor,cursor,step_vec);
-        q.uv[2][0]=q.uv[0][0]=0.0f;
-        q.uv[3][0]=q.uv[1][0]=1.0f;
-        q.uv[1][1]=q.uv[0][1]=v;
-        q.uv[3][1]=q.uv[2][1]=v+1.0f;
-        while(t<1.0f) {
+        FastVecSub(quad.corners[2],cursor_pos,half_side);
+        progress=progress_step;
+        FastVecAdd(quad.corners[3],cursor_pos,half_side);
+        FastVecAdd(cursor_pos,cursor_pos,step_along);
+        quad.uv[2][0]=quad.uv[0][0]=0.0f;
+        quad.uv[3][0]=quad.uv[1][0]=1.0f;
+        quad.uv[1][1]=quad.uv[0][1]=texture_v;
+        quad.uv[3][1]=quad.uv[2][1]=texture_v+1.0f;
+        while(progress<1.0f) {
             int rgb = 0xFFFFFF;
-            angle=math_ease_out_quad(FastSin(t*PI))*128.0f;
-            q.colors[0]=q.colors[1]=q.colors[2];
-            color=FloatToInt((g_ribbon_alpha_scale*angle)* vars->unk_AC);
-            q.colors[2]=q.colors[3]=(q.colors[0]&rgb)|(color<<24);
-            qcopy(q.corners[0],q.corners[2]);
-            qcopy(q.corners[1],q.corners[3]);
-            FastVecSub(q.corners[2],cursor,half_width_vec);
-            t+=step;
-            FastVecAdd(q.corners[3],cursor,half_width_vec);
-            FastVecAdd(cursor,cursor,step_vec);
-            draw_world_quad(&q,0,1);
+            fade=math_ease_out_quad(FastSin(progress*PI))*128.0f;
+            quad.colors[0]=quad.colors[1]=quad.colors[2];
+            color=FloatToInt((g_ribbon_alpha_scale*fade)* vars->unk_AC);
+            quad.colors[2]=quad.colors[3]=(quad.colors[0]&rgb)|(color<<24);
+            qcopy(quad.corners[0],quad.corners[2]);
+            qcopy(quad.corners[1],quad.corners[3]);
+            FastVecSub(quad.corners[2],cursor_pos,half_side);
+            progress+=progress_step;
+            FastVecAdd(quad.corners[3],cursor_pos,half_side);
+            FastVecAdd(cursor_pos,cursor_pos,step_along);
+            draw_world_quad(&quad,0,1);
         }
     }
 }

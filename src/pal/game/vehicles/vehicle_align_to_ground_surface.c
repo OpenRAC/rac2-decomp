@@ -28,30 +28,30 @@ extern float g_vehicle_ground_lerp_rate __attribute__((sda));
 void vehicle_align_to_ground_surface_pal(Moby *object)
 {
     float (*probes)[4] = g_vehicle_probe_vectors;
-    float edges[8][4];
-    float offset[4], center[4], normal[4];
+    float edge_normals[8][4];
+    float probe_offset[4], centroid[4], mean_normal[4];
     SpiderBotVars *state = object->pvars;
     int order[8] = {0, 4, 1, 7, 3, 5, 2, 6};
-    float a[4], b[4], c[4], axis[4], matrix[12];
+    float a[4], b[4], c[4], axis[4], rotation[12];
     float target[4];
-    int count, hit, i;
+    int hit_count, any_hit, i;
     float (*points)[4];
     float (*out)[4];
-    float inv, angle;
+    float inverse_count, angle;
     Moby *vehicle = object;
 
-    vec_clear_128(center);
-    hit = 0;
-    vec_clear_128(normal);
-    vec_scale_to_length(offset, g_gravity_direction, g_vehicle_probe_lift + g_vehicle_probe_lift);
+    vec_clear_128(centroid);
+    any_hit = 0;
+    vec_clear_128(mean_normal);
+    vec_scale_to_length(probe_offset, g_gravity_direction, g_vehicle_probe_lift + g_vehicle_probe_lift);
     points = g_vehicle_ground_points;
     out = points;
-    count = 0;
+    hit_count = 0;
     for (i = 0; i < 8; i++) {
-        float *probe = probes[order[i]];
-        FastVecAdd(a, probe, offset);
-        if (CollLine(probe, a, 18, object, 0)) {
-            hit = 1;
+        float *probe_start = probes[order[i]];
+        FastVecAdd(a, probe_start, probe_offset);
+        if (CollLine(probe_start, a, 18, object, 0)) {
+            any_hit = 1;
             if (weapon_get_group(GetCollHitMaterial())) {
                 object->state = 9;
                 state->spider_bot_state = 8;
@@ -63,8 +63,8 @@ void vehicle_align_to_ground_surface_pal(Moby *object)
             if (subtract_integer_with_clamp(FastVecDot(b, c) > 0.5f) || g_ground_align_override) {
                 qcopy(out, g_coll_hit_position);
                 ++out;
-                FastVecAdd(center, center, g_coll_hit_position);
-                ++count;
+                FastVecAdd(centroid, centroid, g_coll_hit_position);
+                ++hit_count;
             }
         }
     }
@@ -78,31 +78,31 @@ void vehicle_align_to_ground_surface_pal(Moby *object)
         Moby *moby = vehicle;
         SpiderBotVars *vars = state;
         float (*hits)[4] = points;
-        int grounded = hit;
+        int grounded = any_hit;
 
-        if (count) {
-            inv = 1.0f / IntToFloat(count);
-            for (i = 0; i < count; ++i) {
+        if (hit_count) {
+            inverse_count = 1.0f / IntToFloat(hit_count);
+            for (i = 0; i < hit_count; ++i) {
                 FastVecSub(a, hits[i], moby->position);
-                FastVecSub(b, hits[i + 1 == count ? 0 : i + 1], moby->position);
+                FastVecSub(b, hits[i + 1 == hit_count ? 0 : i + 1], moby->position);
                 vec_scale_to_length(a, a, 1.0f);
                 vec_scale_to_length(b, b, 1.0f);
-                FastVecCross(edges[i], b, a);
-                vec_scale_to_length(edges[i], edges[i], 1.0f);
-                FastVecAdd(normal, normal, edges[i]);
+                FastVecCross(edge_normals[i], b, a);
+                vec_scale_to_length(edge_normals[i], edge_normals[i], 1.0f);
+                FastVecAdd(mean_normal, mean_normal, edge_normals[i]);
             }
-            FastVecScale(normal, normal, inv);
-            vec_scale_to_length(a, normal, 1.0f);
+            FastVecScale(mean_normal, mean_normal, inverse_count);
+            vec_scale_to_length(a, mean_normal, 1.0f);
             vec_scale_to_length(c, moby->rot_rows[2], 1.0f);
             vec_scale_to_length(b, a, 1.0f);
             FastVecCross(axis, c, b);
             angle = FastVecDot(c, b) * (g_vehicle_ground_angle_scale * 0.5f);
             FastVecScale(b, axis, FastSin(angle));
             b[3] = FastCos(angle);
-            quaternion_to_rotation_basis(b, matrix);
-            multiply_matrix3x3(moby->rot_rows, matrix, moby->rot_rows);
-            FastVecScale(center, center, inv);
-            FastVecSub(target, center, moby->position);
+            quaternion_to_rotation_basis(b, rotation);
+            multiply_matrix3x3(moby->rot_rows, rotation, moby->rot_rows);
+            FastVecScale(centroid, centroid, inverse_count);
+            FastVecSub(target, centroid, moby->position);
             FastVecScale(target, g_gravity_direction, FastVecDot(target, g_gravity_direction));
             FastVecAdd(target, target, moby->position);
             lerp_vector(moby->position, moby->position, target, g_vehicle_ground_lerp_rate);

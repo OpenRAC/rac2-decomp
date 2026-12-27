@@ -8,8 +8,8 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/particles.h"
-/* homing_l00_shot_update_pal, the PAL copy of homing_l00_shot_update: the same C, where rename part_emit_shot_trail becomes part_emit_shot_trail_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename part_spawn_blast_effect_moby becomes part_spawn_blast_effect_moby_pal; rename homing_shot_spawn_explosion becomes homing_shot_spawn_explosion_pal. */
-/* homing_l00_shot_update_pal (retail begins at 0x003ABEC8 in level 00; the catalogue keeps the old name).
+/* homing_shot_update_l00_pal, the PAL copy of homing_shot_update_l00: the same C, where rename part_emit_shot_trail becomes part_emit_shot_trail_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename part_spawn_blast_effect_moby becomes part_spawn_blast_effect_moby_pal; rename homing_shot_spawn_explosion becomes homing_shot_spawn_explosion_pal. */
+/* homing_shot_update_l00_pal (retail begins at 0x003ABEC8 in level 00; the catalogue keeps the old name).
    Own unit, `-O2 -G0 -ffunction-sections -g`: -g gives the nop pair before each div.s, and
    g_homing_moby_index_list uses the `.sdata` macro form so its `la` stays out of the bounds checks' slots.
    The out-of-arena test carries its own copy of the explosion code; jump2's cross-jumping
@@ -45,10 +45,8 @@ extern Vector g_projectile_offset_points[][4];
 extern unsigned short g_homing_moby_index_list[] MACRO_ADDR;
 extern CameraSystem g_camera_l00;
 /* gfx_add_draw_callback_third in most levels; the callee differs in levels 08, 09, 19 and 30. */
-extern void ref_L00_003ABEC0_00(void *, void *);
 extern void homing_shot_spawn_explosion_pal(char *, void *, char *);
 extern void part_emit_shot_trail_pal(char *, void *);
-extern void moby_transform_offset_to_world(char *, void *);
 extern void shot_save_trail_transform(void);
 extern int StartAttachedEffect_pal(void *, int, int);
 extern char *part_spawn_blast_effect_moby_pal(char *, char *, void *, float);
@@ -56,7 +54,7 @@ extern char *part_spawn_blast_effect_moby_pal(char *, char *, void *, float);
 /* A homing shot: follows its target (turning at most as far as its speed allows), records
    its path, tests the step for a hit and explodes on contact, out of the arena or too far
    from the hero. */
-void homing_l00_shot_update_pal(Moby *object)
+void homing_shot_update_l00_pal(Moby *object)
 {
     Vector start;
     Vector forward;
@@ -88,7 +86,7 @@ void homing_l00_shot_update_pal(Moby *object)
     if (target != 0) {
         info = moby_get_target_info(target);
         kind = target->state;
-        if (kind == MOBY_FREE || (kind == MOBY_DELETED || (info != 0 && *(float *)info <= 0.0f))) {
+        if (kind == MOBY_FREE || (kind == MOBY_DELETED || (info != 0 && info->health <= 0.0f))) {
             state->target = 0;
             target = 0;
         } else {
@@ -194,7 +192,7 @@ void homing_l00_shot_update_pal(Moby *object)
         qcopy(trail[0], delta);
     }
     if (++state->bounces >= 4) {
-        ref_L00_003ABEC0_00(shot_save_trail_transform, object);
+        gfx_register_overlay_draw_callback(shot_save_trail_transform, object);
     }
     part_emit_shot_trail_pal(object, start);
     qcopy(lead, object->position);
@@ -232,9 +230,9 @@ void homing_l00_shot_update_pal(Moby *object)
                 qcopy(object->position, g_collision_hit_l00.point.f);
                 owner = object;
                 if (g_weapon_table_l00[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]].level != 0) {
-                    StartAttachedEffect_pal((char *)g_collision_hit_l00.moby, 0x45, (int)object->parent);
+                    StartAttachedEffect_pal(g_collision_hit_l00.moby, 0x45, (int)object->parent);
                 } else {
-                    StartAttachedEffect_pal((char *)g_collision_hit_l00.moby, 0x1B, (int)object->parent);
+                    StartAttachedEffect_pal(g_collision_hit_l00.moby, 0x1B, (int)object->parent);
                 }
             }
         }

@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
-extern int moby_l01_turn_toward_target_pal(char *, float *);
+extern int moby_turn_toward_target_l01_pal(char *, float *);
 extern float g_fighter_dust_scale_curve[];
 extern int moby_step_at_own_position_factor_pal(char *, float);
 extern char *part_spawn_spinning_spark_pal(float *, float, float, float, int, float *, float, int, int);
@@ -23,7 +23,7 @@ void joba_fighter_walk_dust_pal(Moby *obj, float *target)
     Particle *particle;
 
     if (obj->seq != obj->next_seq) {
-        moby_l01_turn_toward_target_pal(obj, target);
+        moby_turn_toward_target_l01_pal(obj, target);
         return;
     }
     frame = moby_get_anim_value(obj);

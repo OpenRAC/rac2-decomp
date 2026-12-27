@@ -13,10 +13,10 @@ extern s16 snd_pump_music_and_disc_read_pal(int);
 /* Counts down the pause fade timer and, when it ends, asks for the load or save slot that matches the mode, preloading the chosen weapon class (PAL). */
 void menu_handle_pause_fade_timer_pal(void)
 {
-    int fade_timer = g_menu_system.timer;
+    int frames_left = g_menu_system.timer;
 
-    if (fade_timer != 0)
-        g_menu_system.timer = fade_timer - 1;
+    if (frames_left != 0)
+        g_menu_system.timer = frames_left - 1;
     if (g_menu_system.timer != 0)
         return;
     if (g_music_state.read_state != 0)
@@ -36,11 +36,11 @@ void menu_handle_pause_fade_timer_pal(void)
     }
     if (g_menu_system.equipped[0] != 0 &&
         g_menu_system.equipped_before[0] != g_menu_system.equipped[0]) {
-        int id;
+        int item;
         int *rec;
         snd_pump_music_and_disc_read_pal(1);
-        id = g_menu_system.equipped[0];
-        rec = &g_weapon_table[g_item_slot_to_record[id]].is_weapon;
+        item = g_menu_system.equipped[0];
+        rec = &g_weapon_table[g_item_slot_to_record[item]].is_weapon;
         LoadClassIntoFreeCacheSlot(rec[5]);
         snd_pump_music_and_disc_read_pal(1);
     }

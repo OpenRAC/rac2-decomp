@@ -26,7 +26,7 @@ extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float 
 
 /* Throws a ring of puffs out from a moby, spread evenly around the line to the camera, so that the ring faces the
    camera. */
-void part_l00_spawn_spark_ring(Moby *moby)
+void part_spawn_spark_ring_l00(Moby *moby)
 {
     Vec4 radius;
     Vec4 to_camera;

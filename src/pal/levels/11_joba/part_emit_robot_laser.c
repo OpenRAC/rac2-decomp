@@ -6,7 +6,7 @@
 #include "structs/moby.h"
 
 extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
-extern float g_l11_laser_speed_range[] __attribute__((sda));
+extern float g_laser_speed_range_l11[] __attribute__((sda));
 extern float g_arena_spawn_delay_range[] __attribute__((sda));
 extern s32 g_robot_laser_particle_count __attribute__((sda));
 extern float g_robot_laser_param_table[] __attribute__((sda));
@@ -39,7 +39,7 @@ void part_emit_robot_laser_pal(Moby *object)
         p[-4] += p[0];
         if (p[-4] >= 1.0f) {
             p[-4] = 0;
-            p[0] = math_random_float_range(g_l11_laser_speed_range[0], g_l11_laser_speed_range[1]) * (0.020000001f);
+            p[0] = math_random_float_range(g_laser_speed_range_l11[0], g_laser_speed_range_l11[1]) * (0.020000001f);
             p[-8] = math_random_float_range(g_arena_spawn_delay_range[0], g_arena_spawn_delay_range[1]);
         }
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/water_pool.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "structs/hero.h"
@@ -11,27 +12,15 @@
 #include "game/render.h"
 #include "game/collision.h"
 #include "game/moby.h"
-
+#include "game/particles.h"
 
 /* Both differ per level. The colours are one block: element 0 is the one-instruction
  * load the delay slot can take, while +4/+8/+12 are the backend's two-instruction form. */
 extern int g_thermanator_game_time[] __attribute__((sda));
 extern int g_thermanator_level_beam_colors[] __attribute__((sda));
 
-extern float game_get_override_value(float);
 extern void CalculateAimedLaunchVelocity(void *, void *, char *, float, float, float, float, char *);
-extern void moby_set_entry_list_flag_byte(int, int);
-extern char *part_spawn_flying_chunk_b(int, void *, void *);
-extern char *part_spawn_flying_chunk_a(int, void *, void *);
-extern int gfx_blend_colors_by_cycle(int, int, int, int);
-extern void moby_update_attached_effect_by_state(char *);
 
-typedef struct TargetVars {
-    char pad0[0x14];
-    u8 reverse;
-    u8 maximum;
-    s16 disabled;
-} TargetVars;
 
 typedef struct BeamVars {
     float unknown0[4];
@@ -50,7 +39,7 @@ typedef struct BeamVars {
 } BeamVars;
 
 /* Per-frame update of a Thermanator moby (class 4016): it fires a beam at a target in front of it while the player holds the button, and shows the target progress on the HUD. */
-void thermanator_l24_update(Moby *moby)
+void thermanator_update_l24(Moby *moby)
 {
     BeamVars *pvars = moby->pvars;
     Moby *hit;
@@ -72,23 +61,23 @@ void thermanator_l24_update(Moby *moby)
     coll_trace_projectile_to_impact(beam_start, velocity, pvars->endpoint, pvars->normal, moby, &pvars->hit, 0, PER_SEC_SQ(11));
     hit = pvars->hit;
     if (hit != 0) {
-        if (((MobyClass *)hit->pclass)->type == 18) {
-            TargetVars *target = hit->pvars;
-            target->maximum = 25;
+        if (((MobyClass *)hit->pclass)->type == MOBY_TYPE_WATER) {
+            WaterControl *target = hit->pvars;
+            target->shots_to_freeze = 25;
             if (pvars->hit->group != 255) {
                 moby_set_entry_list_flag_byte(pvars->hit->group, 25);
             }
             ratio = IntToFloat(pvars->hit->command);
-            ratio /= IntToFloat(target->maximum);
+            ratio /= IntToFloat(target->shots_to_freeze);
             pvars->fraction = ratio;
-            if (target->reverse) {
+            if (target->is_frozen) {
                 pvars->fraction = 1.0f - ratio;
                 if (pvars->fraction == 0.0f) {
                     pvars->fraction = -0.001f;
                 }
             }
-            pvars->reverse = target->reverse;
-            pvars->disabled = target->disabled != 0;
+            pvars->reverse = target->is_frozen;
+            pvars->disabled = target->freeze_timer != 0;
             pvars->valid = 1;
         }
     } else {

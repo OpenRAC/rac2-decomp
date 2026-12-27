@@ -77,7 +77,7 @@ typedef struct {
     char pad2e3[5];
     float f2e8;
     float f2ec;
-} State;
+} SwampMonsterState;
 
 extern void *hit_relay_create(void *, void *, int, float, float);
 extern LevelPath *g_paths_l01[];
@@ -91,69 +91,69 @@ extern float g_swamp_monster_limit_step_a __attribute__((sda));
 /* Sets up a Swamp Monster II when it first appears: its speeds, health and sizes, and its starting animation (PAL: 50 Hz timings). */
 void swamp_monster_init_pal(Moby *moby)
 {
-    State *state = moby->pvars;
+    SwampMonsterState *vars = moby->pvars;
 
-    state->fd7 = 1;
-    state->f70 = 255;
-    state->fa8 = 6;
-    state->f71 = 19;
-    state->f72 = 19;
-    state->f76 = 20;
-    state->f77 = 255;
-    state->f7c = 0.275f;
-    state->f80 = 0.18f;
-    state->f84 = 0.019800002f;
-    state->f88 = 0.0019f;
-    state->f8c = 0.006f;
-    state->f90 = 0.5f;
-    state->f94 = 0.5f;
-    state->f9c = 0.15f;
-    state->fcc = 6;
-    state->fcd = 25;
-    state->fdc = state->f2c0;
-    state->fce = -1;
-    state->fcf = -1;
-    state->fd2 = -1;
-    state->fd3 = -1;
-    state->f48 = FloatToInt(40.0f);
-    state->f4a = FloatToInt(28.0f);
-    state->f2a = 48;
-    state->f28 = 4;
-    state->f29 = 1;
-    state->f2e = 1;
-    state->f40 = 6.0f;
-    state->f44 = 3.3f;
-    state->f30 = 2.0f;
+    vars->fd7 = 1;
+    vars->f70 = 255;
+    vars->fa8 = 6;
+    vars->f71 = 19;
+    vars->f72 = 19;
+    vars->f76 = 20;
+    vars->f77 = 255;
+    vars->f7c = 0.275f;
+    vars->f80 = 0.18f;
+    vars->f84 = 0.019800002f;
+    vars->f88 = 0.0019f;
+    vars->f8c = 0.006f;
+    vars->f90 = 0.5f;
+    vars->f94 = 0.5f;
+    vars->f9c = 0.15f;
+    vars->fcc = 6;
+    vars->fcd = 25;
+    vars->fdc = vars->f2c0;
+    vars->fce = -1;
+    vars->fcf = -1;
+    vars->fd2 = -1;
+    vars->fd3 = -1;
+    vars->f48 = FloatToInt(40.0f);
+    vars->f4a = FloatToInt(28.0f);
+    vars->f2a = 48;
+    vars->f28 = 4;
+    vars->f29 = 1;
+    vars->f2e = 1;
+    vars->f40 = 6.0f;
+    vars->f44 = 3.3f;
+    vars->f30 = 2.0f;
     moby->flags |= 0x1000;
-    state->f16c = state->f2c4;
-    state->f130 = 4.0f;
-    state->f134 = 0.35f;
-    state->f138 = 0.1f;
-    state->f13c = 0.1f;
-    state->f140 = DEG(20);
-    state->f160 = DEG(30);
-    state->f15c = g_swamp_monster_init_param * PAL_ACCEL(PER_SEC_SQ(1));
+    vars->f16c = vars->f2c4;
+    vars->f130 = 4.0f;
+    vars->f134 = 0.35f;
+    vars->f138 = 0.1f;
+    vars->f13c = 0.1f;
+    vars->f140 = DEG(20);
+    vars->f160 = DEG(30);
+    vars->f15c = g_swamp_monster_init_param * PAL_ACCEL(PER_SEC_SQ(1));
     moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * PAL_ACCEL(PER_SEC_SQ(1)),
                  g_swamp_monster_limit_step_a * PAL_SPEED(PER_SEC(1)),
                  g_swamp_monster_limit_angular_a * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
                  g_swamp_monster_limit_turn_a * PAL_SPEED(DEG_PER_SEC(1)));
-    state->f28 = 3;
+    vars->f28 = 3;
     moby->command = 0;
-    if (state->f2c8 != -1) {
-        path_l01_compute_segment_lengths(g_paths_l01[state->f2c8]);
+    if (vars->f2c8 != -1) {
+        path_compute_segment_lengths_l01(g_paths_l01[vars->f2c8]);
     }
-    if (state->f2c4 != -1) {
-        path_l01_compute_segment_lengths(g_paths_l01[state->f2c4]);
+    if (vars->f2c4 != -1) {
+        path_compute_segment_lengths_l01(g_paths_l01[vars->f2c4]);
     }
-    if (state->f2c0 != -1) {
-        path_l01_compute_segment_lengths(g_paths_l01[state->f2c0]);
+    if (vars->f2c0 != -1) {
+        path_compute_segment_lengths_l01(g_paths_l01[vars->f2c0]);
     }
     hit_relay_create(moby, moby->position, 11, 1.2f, 2.0f);
-    state->f2e1 = 1;
-    state->f2e0 = 0;
-    state->f2e2 = 0;
-    state->f2e8 = moby->position[2];
-    state->f2ec = g_swamp_monster_range_near;
+    vars->f2e1 = 1;
+    vars->f2e0 = 0;
+    vars->f2e2 = 0;
+    vars->f2e8 = moby->position[2];
+    vars->f2ec = g_swamp_monster_range_near;
     moby_set_state(moby, 0, 1);
     moby_set_animation_and_speed(moby, 0, 0, 2);
 }

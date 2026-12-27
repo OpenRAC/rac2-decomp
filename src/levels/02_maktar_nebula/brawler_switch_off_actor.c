@@ -49,7 +49,7 @@ void brawler_switch_off_actor(Moby *arg0) {
     MobyAnimAdvance(arg0);
     arg0->in_view = 0;
     arg0->collision = 0;
-    ((Moby *)arg0)->flags = (((Moby *)arg0)->flags & 0xEFFF) | 3;
+    arg0->flags = (arg0->flags & 0xEFFF) | 3;
     g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body].flags |= 1;
     g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body].in_view = 0;
     g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body].collision = 0;
@@ -95,13 +95,13 @@ void brawler_clear_damage_stage_latch(Moby *actor) {
    below the limit for its current damage stage. */
 int brawler_is_health_below_stage(Moby *actor) {
     BrawlerLegsVars *state = actor->pvars;
-    char *watched = state->hit_source;
+    Moby *watched = state->hit_source;
     unsigned char kind;
     int result = 0;
 
     if (watched == 0)
         goto done;
-    kind = *(unsigned char *)(watched + 0x20);
+    kind = watched->state;
     if (kind == 0xFE)
         goto done;
     if (kind == 0xFD)
@@ -190,8 +190,6 @@ void slot_machine_update_reels(Moby *actor) {
     }
 }
 
-extern int PickAmmoDropItem(char *, int *);
-extern char *SpawnWeaponAmmoPickup(float *, int, int, int);
 extern u8 *moby_create_effect_at_position(float *, int);
 extern void STUB_printf(const char *, ...);
 extern char g_str_slot_award[];
@@ -277,20 +275,19 @@ void actor_prepare_first_frame(Moby *actor) {
         (actor->flags & 0xEFFF) | 0x43;
 }
 
-
 typedef struct {
     int id;
     char pad04[0x2C];
     int idx;
     float t;
-} State;
+} PathProgressState;
 
 extern LevelPath *g_paths_l02[];
 
 /* Moves the actor along its path when the hero gets closer to the next or the
    previous path point, and returns the hero's distance to the closest point. */
 float path_update_progress(Moby *actor) {
-    State *state = actor->pvars;
+    PathProgressState *state = actor->pvars;
     LevelPath *entry = g_paths_l02[state->id];
     float current_distance = vec_distance_xy(g_hero.motion.pos, &entry->points[state->idx]);
     float neighbor_distance;
@@ -334,7 +331,7 @@ void path_update_hero_heading(Moby *actor) {
     Camera *hero = g_camera_l02.current;
     MaktarPathFollowerVars *state;
     char *hero_vars;
-    char *cam_vars;
+    Camera *cam_vars;
     float *dir;
     LevelPath *path;
     float scale;
@@ -349,7 +346,7 @@ void path_update_hero_heading(Moby *actor) {
         return;
     state = actor->pvars;
     hero_vars = hero->state_buf;
-    cam_vars = hero_vars + 0x1C0;
+    cam_vars = (Camera *)(hero_vars + 0x1C0);
     dir = (float *)(hero_vars + 0x160);
     path = g_paths_l02[state->path];
     scale = (*(f32 *)&state->unk_034 - 6.0f) * 0.125f;
@@ -379,8 +376,8 @@ void path_update_hero_heading(Moby *actor) {
         math_approach_target_with_braking(&state->unk_038, segment_angle, (easing + 0.5f) * PER_SEC_SQ(1),
                       (easing + 0.5f) * PER_SEC_SQ(1), easing * PER_SEC(1));
     }
-    *(float *)(cam_vars + 0x1C) = 1.0f;
-    *(float *)(cam_vars + 0x14) = state->unk_038;
+    cam_vars->basis[1][3] = 1.0f;
+    cam_vars->basis[1][1] = state->unk_038;
     if (scale >= 0.9f) {
         set_follow_camera_orbit_clamp_mode(0);
         follow_camera_start_slide();

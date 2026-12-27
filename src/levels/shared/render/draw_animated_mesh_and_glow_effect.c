@@ -19,7 +19,7 @@ extern int g_blend_mode_a __attribute__((sda));
 extern int g_blend_mode_b __attribute__((sda));
 extern float g_quad_scale __attribute__((sda));
 extern float g_effect_slot_state __attribute__((sda));
-extern int g_quad_l05_color __attribute__((sda));
+extern int g_quad_color_l05 __attribute__((sda));
 extern CameraSystem g_camera_l05;
 extern int g_emitter_group_timers[][4], g_emitter_group_alphas[][4], g_emitter_group_fade_rates[][4];
 extern Vec4A g_emitter_group_positions[][4];
@@ -28,7 +28,7 @@ extern float g_emitter_vertex_offsets[][4][137][4];
 extern float g_glow_quad_offsets[][4];
 extern short g_glow_quad_corner_indices[][4][3];
 extern float g_glow_quad_vertices[][4];
-extern float g_glow_l05_quad_uvs[][2];
+extern float g_glow_quad_uvs_l05[][2];
 extern float g_glow_effect_scales[] MACRO_ADDR;
 extern float g_glow_effect_sizes[] MACRO_ADDR;
 extern float g_glow_effect_angles_a[] MACRO_ADDR;
@@ -105,7 +105,7 @@ void DrawAnimatedMeshAndGlowEffect(Moby *object)
             matrix[12 + 1] = g_emitter_group_positions[state->index][group].y;
             matrix[12 + 2] = g_emitter_group_positions[state->index][group].z;
             matrix[12 + 3] = 1.0f;
-            q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = g_quad_l05_color;
+            q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = g_quad_color_l05;
             {
                 unsigned long blend = (unsigned long)g_blend_mode_a;
                 blend |= (unsigned long)g_blend_mode_b << 2;
@@ -140,11 +140,11 @@ void DrawAnimatedMeshAndGlowEffect(Moby *object)
                     int ti = g_glow_quad_corner_indices[vertex][corner][1];
                     FastVecAdd(temporary, g_glow_quad_vertices[vi], g_emitter_vertex_offsets[state->index][group][vi]);
                     FastVecScale(q.corners[corner], temporary, g_quad_scale * state->scale);
-                    q.uv[corner][0] = g_glow_l05_quad_uvs[ti][0];
-                    q.uv[corner][1] = g_glow_l05_quad_uvs[ti][1];
-                    g_glow_l05_quad_uvs[ti][0] += 0.0001f;
-                    if (g_glow_l05_quad_uvs[ti][0] > 8.0f)
-                        g_glow_l05_quad_uvs[ti][0] -= 8.0f;
+                    q.uv[corner][0] = g_glow_quad_uvs_l05[ti][0];
+                    q.uv[corner][1] = g_glow_quad_uvs_l05[ti][1];
+                    g_glow_quad_uvs_l05[ti][0] += 0.0001f;
+                    if (g_glow_quad_uvs_l05[ti][0] > 8.0f)
+                        g_glow_quad_uvs_l05[ti][0] -= 8.0f;
                 }
                 if (fast_vec_dist(object->position, g_camera_l05.pos) > 10.0f)
                     draw_world_quad(&q, matrix, 0);

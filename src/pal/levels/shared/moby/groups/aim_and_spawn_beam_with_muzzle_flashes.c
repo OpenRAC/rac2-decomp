@@ -31,7 +31,7 @@ void AimAndSpawnBeamWithMuzzleFlashes_pal(Moby *moby)
     float speed = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_PULSE_RIFLE]])->shot_speed * PAL_SPEED(PER_SEC(1));
     int mode;
     char *model;
-    char *collision;
+    Moby *collision;
     if (g_hero.item_near_wall == 1) {
         moby_transform_joint_to_world(moby, 0, origin);
         vec_scale_to_length(velocity, moby->rot_rows[1], -speed);
@@ -67,8 +67,8 @@ void AimAndSpawnBeamWithMuzzleFlashes_pal(Moby *moby)
     FastVecScale(delta, moby->rot_rows, 0.275f);
     FastVecAdd(targetPosition, targetPosition, delta);
     if (coll_process_hit(targetPosition, 1, g_hero.moby, 0, 1.0f) &&
-        (((collision = (char *)g_collision_hit_l00.moby) && (model = *(char **)(collision + 0x24)) && *(short *)(model + 0x46) == 5) ||
-         moby_is_in_special_class_range((char *)g_collision_hit_l00.moby))) {
+        (((collision = (char *)g_collision_hit_l00.moby) && (model = (char *)collision->pclass) && *(short *)(model + 0x46) == 5) ||
+         moby_is_in_special_class_range(g_collision_hit_l00.moby))) {
         ApplyAreaHitOrEmitParticles_pal(moby, targetPosition);
     } else {
         beam = vaporizer_bolt_spawn_pal(origin, velocity, state->weapon_slot, mode);

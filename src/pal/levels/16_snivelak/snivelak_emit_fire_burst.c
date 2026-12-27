@@ -29,15 +29,15 @@ extern s32 g_level_frame_count_l16;
 void snivelak_emit_fire_burst_pal(char *moby) {
     float position[4];
     float velocity[4];
-    float down_velocity[4];
+    float fall[4];
     s32 i;
     float speed;
 
     for (i = 0; i < 2; i++) {
-        *(VecQuad *)down_velocity = 0;
+        *(VecQuad *)fall = 0;
         speed = math_random_float_range(g_snivelak_fire_speed_min, g_snivelak_fire_speed_max);
-        down_velocity[2] = -(speed * PAL_SPEED(PER_SEC(1)));
-        vec_copy(velocity, down_velocity);
+        fall[2] = -(speed * PAL_SPEED(PER_SEC(1)));
+        vec_copy(velocity, fall);
         moby_transform_joint_to_world(moby, i, position);
         if (g_level_frame_count_l16 & 1) {
             part_spawn_scaling(position, velocity, g_snivelak_fire_big_param_a, g_snivelak_fire_big_param_b, PAL_FRAMES(math_random_int_range(0x12, 0x16)), g_snivelak_fire_big_end_param, -10, 1);

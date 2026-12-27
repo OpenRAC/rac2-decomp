@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3967 (MOBY_CLASS_MOTHERSHIP_BOSS_PART).
  * Its update: mothership_boss_part_update.
@@ -57,7 +59,7 @@ typedef struct MothershipVars {
     /* 0x405 */ u8 target_is_visible;
     /* 0x406 */ s16 unk_406;
     /* 0x408 */ u8 pad_408[0x4];
-    /* 0x40C */ u8 *effect;
+    /* 0x40C */ struct Moby *effect;
     /* 0x410 */ f32 up[4];
     /* 0x420 */ u8 pad_420[0x10];
     /* 0x430 */ Manipulator joint22_part;
@@ -79,7 +81,7 @@ typedef struct MothershipVars {
     /* 0x590 */ s32 unk_590;
     /* 0x594 */ s32 joint_index;
     /* 0x598 */ s32 timer_598;
-    /* 0x59C */ s32 held_object;
+    /* 0x59C */ struct Moby *held_object;
     /* 0x5A0 */ u8 pad_5A0[0x8];
     /* 0x5A8 */ s32 is_stunned;
     /* 0x5AC */ s32 shots_fired;

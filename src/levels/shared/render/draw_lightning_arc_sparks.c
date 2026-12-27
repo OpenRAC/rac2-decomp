@@ -2,8 +2,8 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
-/* DrawLightningArcSparks needs -G64 -Wa,-G64: its 64-byte corner table g_beam_l00_corner_table is reached
-   through $gp. Same packet layout as DrawTwoPassCameraQuad and gfx_l00_draw_billboard_flare. The packet's GS
+/* DrawLightningArcSparks needs -G64 -Wa,-G64: its 64-byte corner table g_beam_corner_table_l00 is reached
+   through $gp. Same packet layout as DrawTwoPassCameraQuad and gfx_draw_billboard_flare_l00. The packet's GS
    registers are set in RAC1's order (texture, flags, mode, primitive); the record is reached by
    pointer arithmetic (product + base, as retail adds them) and the colour is masked in the
    loop, where loop.c hoists the mask into the preheader as retail does. */
@@ -19,11 +19,11 @@ extern float g_sheepinator_spark_alphas[] __attribute__((sda));
 extern float g_sheepinator_spark_sizes[] __attribute__((sda));
 extern Vec4 g_sheepinator_spark_positions[] __attribute__((sda));
 extern Vec4 g_sheepinator_spark_directions[] __attribute__((sda));
-extern Vec4 g_beam_l00_corner_table[4] __attribute__((sda));
+extern Vec4 g_beam_corner_table_l00[4] __attribute__((sda));
 
 /* Draws a quad for each of the three active sparks of sheepinator_update_beam_shape's table: basis from
    the spark's direction g_sheepinator_spark_directions[i] and the up vector g_hero_state_block, placed at
-   g_sheepinator_spark_positions[i], corners g_beam_l00_corner_table scaled by g_sheepinator_spark_sizes[i], alpha from
+   g_sheepinator_spark_positions[i], corners g_beam_corner_table_l00 scaled by g_sheepinator_spark_sizes[i], alpha from
    g_sheepinator_spark_alphas[i] and colour g_sheepinator_beam_color_active or g_sheepinator_beam_color_idle by the current record's
    active byte. */
 /* Draws the three bright sparks that run along the Sheepinator beam. */
@@ -52,7 +52,7 @@ void DrawLightningArcSparks(void)
             FastVecCross(&basis[1], basis, &basis[2]);
             vec_scale_to_length(&basis[1], &basis[1], 1.0f);
             FastVecCross(&basis[2], &basis[1], basis);
-            corner = g_beam_l00_corner_table;
+            corner = g_beam_corner_table_l00;
             for (j = 3; j >= 0; corner++, j--) {
                 FastVecScale(&vertex, corner, g_sheepinator_spark_sizes[i]);
                 transform_vector(packet.corners[3 - j], &vertex, basis);

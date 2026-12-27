@@ -22,7 +22,7 @@ extern CounterState g_bolt_counter_state __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern int level_has_value_pair_us2(void);
-extern void resident_hud_set_bolt_counter(int);
+extern void ui_set_bolt_counter(int);
 extern void hud_reset_bolt_counter_display(void);
 
 /* Moves the shown bolt count (g_player_bolts is the real one) to the real count: a change opens a
@@ -38,7 +38,7 @@ void UpdateBoltCounter_us2(void)
 
     if (level_has_value_pair_us2())
         return;
-    resident_hud_set_bolt_counter((int)&g_bolt_counter_state.shown);
+    ui_set_bolt_counter((int)&g_bolt_counter_state.shown);
     if (g_current_game_mode[0] == GAME_MODE_VENDOR && g_player_bolts.bolts < g_bolt_counter_state.shown) {
         hud_reset_bolt_counter_display();
     } else {

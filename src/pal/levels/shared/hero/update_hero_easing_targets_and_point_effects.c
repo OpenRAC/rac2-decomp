@@ -8,7 +8,6 @@
 #include "game/math.h"
 
 extern HeroEase g_hero_joint_eases[];
-extern void hero_set_level_clock_and_bytes(short, unsigned char, unsigned char, unsigned char, float, float);
 extern void part_spawn_spark_effect_pal(void *, void *, float);
 
 /* Drive articulated offsets and emit the active pair of joint effects. */

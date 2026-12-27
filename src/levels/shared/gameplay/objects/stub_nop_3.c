@@ -52,7 +52,7 @@ typedef struct {
     float field58;
 } Worker;
 
-extern void moby_l00_place_part_from_direction(void *owner, void *out);
+extern void moby_place_part_from_direction_l00(void *owner, void *out);
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
@@ -60,7 +60,7 @@ extern ExtraResetEntry g_extra_reset_records[100];
 
 extern u32 g_state_reset_words_a[139];
 
-extern void moby_l00_place_part_from_direction_2(void *owner, void *out);
+extern void moby_place_part_from_direction_2_l00(void *owner, void *out);
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -75,7 +75,7 @@ extern void moby_fade_colour_by_countdown(char *object);
 extern void weapon_update_hit_sweep(char *object);
 
 /* Does nothing. */
-void stub_l00_nop_3(void)
+void stub_nop_3_l00(void)
 {
 }
 
@@ -86,7 +86,7 @@ void stub_l00_nop_3(void)
 /* The empty method this call reaches sits in a different copy in each level
  * (the catalogue splits the identical bodies), so the callee takes a ref_ name:
  * its value is read from the retail bytes at every place. */
-extern unsigned int ref_L00_0036F480_00(void);
+extern unsigned int stub_return_zero_4_any(void);
 
 extern u8 *build_resident_visibility_list(void);
 
@@ -121,7 +121,7 @@ void update_weapon_upgrade_frame(void)
         if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0) == 0)
             return;
     }
-    if (ref_L00_0036F480_00() != 0)
+    if (stub_return_zero_4_any() != 0)
         return;
     game_reset_frame_counters();
     UpdateSoundVoices();
@@ -146,7 +146,7 @@ void update_weapon_upgrade_frame(void)
         }
     }
     if (g_level_update_enable_flags[0])
-        hero_l00_update_frame_2();
+        hero_update_frame_2_l00();
     if (g_level_update_enable_flags[1])
         cam_update_state();
     UpdateObjectPreviewSequence();
@@ -204,26 +204,26 @@ int moby_find_accepting_table_object(char *name)
 }
 
 /* Update handler that does nothing. */
-void moby_l00_update_empty(void)
+void moby_update_empty_l00(void)
 {
 }
 
 /* Update handler that does nothing. */
-void moby_l00_update_empty_2(void)
+void moby_update_empty_2_l00(void)
 {
 }
 
-extern void ref_L00_003827C0_00(void);
+extern void DeleteMoby_any(void);
 
 /* Update handler that just calls the shared update. */
 void moby_update_via_shared_handler(void)
 {
-    ref_L00_003827C0_00();
+    DeleteMoby_any();
 }
 
-/* Family 6eb4f363e5305bed: seed body at part_l00_spawn_object_effect_burst. */
+/* Family 6eb4f363e5305bed: seed body at part_spawn_object_effect_burst_l00. */
 /* Throws out a small burst of effect at the object's position. */
-void part_l00_spawn_object_effect_burst(Moby *object)
+void part_spawn_object_effect_burst_l00(Moby *object)
 {
     char local[16];
     float base;
@@ -237,7 +237,7 @@ void part_l00_spawn_object_effect_burst(Moby *object)
 }
 
 /* Update the owner vector using the two bound vector helpers, refresh the three saved source coordinates, and conditionally set the measured owner byte to 7; original game role is unknown. */
-void moby_l00_follow_source_position(void *object)
+void moby_follow_source_position_l00(void *object)
 {
     Vec4f input;
     Vec4f output;
@@ -262,7 +262,7 @@ void moby_l00_follow_source_position(void *object)
     state->last_y = source->position[1];
     state->last_z = source->position[2];
     kind = source->pclass;
-    if (kind->type == 0x12) {
+    if (kind->type == MOBY_TYPE_WATER) {
         extra = source->pvars;
         if (*(unsigned char *)(extra + 0x14) == 0) {
             base->state = 7;
@@ -272,7 +272,7 @@ void moby_l00_follow_source_position(void *object)
 
 /* Shared native body; original game role is unknown. */
 /* Moves a child object forward along its blend and marks it done when it reaches the end. */
-void moby_l00_advance_child_blend(Moby *self)
+void moby_advance_child_blend_l00(Moby *self)
 {
     Worker *child = self->pvars;
 
@@ -280,7 +280,7 @@ void moby_l00_advance_child_blend(Moby *self)
             math_ease_out_quad(child->field54));
 
     child->field54 = child->field54 + child->field58;
-    moby_l00_place_part_from_direction(self, (char *)child + 0x30);
+    moby_place_part_from_direction_l00(self, (char *)child + 0x30);
 
     if (child->field54 > 0.9f)
         child->field50 = 1;
@@ -310,24 +310,23 @@ void state_reset_records(void)
         g_state_reset_words_a[i + 128] = 0;
 }
 
-extern void ref_L00_00387F98_00(void *arg);
 
 /* Runs the shared reset on the state word block. */
-void state_l00_apply_shared_reset_words(void)
+void state_apply_shared_reset_words_l00(void)
 {
-    ref_L00_00387F98_00(g_state_reset_words_a);
+    moby_sort_entries_by_distance(g_state_reset_words_a);
 }
 
 /* shared native body of family a04928c6 */
 /* Fills a block with its starting values: unit scales, corner offsets of plus and minus 2, and a fixed flag value. */
-void gfx_l00_init_default_block(WorldQuad *block)
+void gfx_init_default_block_l00(WorldQuad *block)
 {
     block->clamp = GS_CLAMP_REPEAT;
-    *(int *)((char *)block + 0x50) = 0;
-    *(int *)((char *)block + 0x54) = 0;
+    block->uv[0][0] = 0.0f;
+    block->uv[0][1] = 0.0f;
     block->uv[1][0] = 1.0f;
-    *(int *)((char *)block + 0x5C) = 0;
-    *(int *)((char *)block + 0x60) = 0;
+    block->uv[1][1] = 0.0f;
+    block->uv[2][0] = 0.0f;
     block->uv[2][1] = 1.0f;
     block->uv[3][0] = 1.0f;
     block->uv[3][1] = 1.0f;
@@ -337,10 +336,10 @@ void gfx_l00_init_default_block(WorldQuad *block)
     block->corners[3][2] = 2.0f;
     block->corners[0][1] = -2.0f;
     block->corners[2][1] = 2.0f;
-    *(int *)(block) = 0;
-    *(int *)((char *)block + 0x10) = 0;
-    *(int *)((char *)block + 0x20) = 0;
-    *(int *)((char *)block + 0x30) = 0;
+    block->corners[0][0] = 0.0f;
+    block->corners[1][0] = 0.0f;
+    block->corners[2][0] = 0.0f;
+    block->corners[3][0] = 0.0f;
     block->corners[0][3] = 1.0f;
     block->corners[1][3] = 1.0f;
     block->corners[2][3] = 1.0f;
@@ -350,9 +349,9 @@ void gfx_l00_init_default_block(WorldQuad *block)
     block->corners[3][3] = 1.0f;
 }
 
-/* Family 6eb4f363e5305bed: seed body at part_l00_spawn_object_effect_burst. */
+/* Family 6eb4f363e5305bed: seed body at part_spawn_object_effect_burst_l00. */
 /* Throws out a small burst of effect at the object's position. */
-void part_l00_spawn_object_effect_burst_2(Moby *object)
+void part_spawn_object_effect_burst_2_l00(Moby *object)
 {
     char local[16];
     float base;
@@ -366,7 +365,7 @@ void part_l00_spawn_object_effect_burst_2(Moby *object)
 }
 
 /* Update the owner vector using the two bound vector helpers, refresh the three saved source coordinates, and conditionally set the measured owner byte to 7; original game role is unknown. */
-void moby_l00_follow_source_position_2(void *object)
+void moby_follow_source_position_2_l00(void *object)
 {
     Vec4f input;
     Vec4f output;
@@ -391,7 +390,7 @@ void moby_l00_follow_source_position_2(void *object)
     state->last_y = source->position[1];
     state->last_z = source->position[2];
     kind = source->pclass;
-    if (kind->type == 0x12) {
+    if (kind->type == MOBY_TYPE_WATER) {
         extra = source->pvars;
         if (*(unsigned char *)(extra + 0x14) == 0) {
             base->state = 7;
@@ -401,7 +400,7 @@ void moby_l00_follow_source_position_2(void *object)
 
 /* Shared native body; original game role is unknown. */
 /* Moves a child object forward along its blend and marks it done when it reaches the end. */
-void moby_l00_advance_child_blend_2(Moby *self)
+void moby_advance_child_blend_2_l00(Moby *self)
 {
     Worker *child = self->pvars;
 
@@ -409,7 +408,7 @@ void moby_l00_advance_child_blend_2(Moby *self)
             math_ease_out_quad(child->field54));
 
     child->field54 = child->field54 + child->field58;
-    moby_l00_place_part_from_direction_2(self, (char *)child + 0x30);
+    moby_place_part_from_direction_2_l00(self, (char *)child + 0x30);
 
     if (child->field54 > 0.9f)
         child->field50 = 1;
@@ -437,24 +436,24 @@ void state_reset_words(void)
         g_state_reset_words_b[i + 128] = 0;
 }
 
-extern void ref_L00_0038A9E0_00(void *arg);
+extern void moby_sort_entries_by_distance(void *arg);
 
 /* Runs the shared reset on the state word block. */
-void state_l00_apply_shared_reset_words_2(void)
+void state_apply_shared_reset_words_2_l00(void)
 {
-    ref_L00_0038A9E0_00(g_state_reset_words_b);
+    moby_sort_entries_by_distance(g_state_reset_words_b);
 }
 
 /* shared native body of family a04928c6 */
 /* Fills a block with its starting values: unit scales, corner offsets of plus and minus 2, and a fixed flag value. */
-void gfx_l00_init_default_block_2(WorldQuad *block)
+void gfx_init_default_block_2_l00(WorldQuad *block)
 {
     block->clamp = GS_CLAMP_REPEAT;
-    *(int *)((char *)block + 0x50) = 0;
-    *(int *)((char *)block + 0x54) = 0;
+    block->uv[0][0] = 0.0f;
+    block->uv[0][1] = 0.0f;
     block->uv[1][0] = 1.0f;
-    *(int *)((char *)block + 0x5C) = 0;
-    *(int *)((char *)block + 0x60) = 0;
+    block->uv[1][1] = 0.0f;
+    block->uv[2][0] = 0.0f;
     block->uv[2][1] = 1.0f;
     block->uv[3][0] = 1.0f;
     block->uv[3][1] = 1.0f;
@@ -464,10 +463,10 @@ void gfx_l00_init_default_block_2(WorldQuad *block)
     block->corners[3][2] = 2.0f;
     block->corners[0][1] = -2.0f;
     block->corners[2][1] = 2.0f;
-    *(int *)(block) = 0;
-    *(int *)((char *)block + 0x10) = 0;
-    *(int *)((char *)block + 0x20) = 0;
-    *(int *)((char *)block + 0x30) = 0;
+    block->corners[0][0] = 0.0f;
+    block->corners[1][0] = 0.0f;
+    block->corners[2][0] = 0.0f;
+    block->corners[3][0] = 0.0f;
     block->corners[0][3] = 1.0f;
     block->corners[1][3] = 1.0f;
     block->corners[2][3] = 1.0f;
@@ -479,7 +478,6 @@ void gfx_l00_init_default_block_2(WorldQuad *block)
 
 extern CollisionHit g_collision_hit_l00;
 
-extern void *ref_L00_0038B848_00(void *arg);
 
 /* Returns 1 if the current record has its ninth byte equal to 1, otherwise 0. */
 int record_is_current_byte_one(void)
@@ -487,7 +485,7 @@ int record_is_current_byte_one(void)
     int result = 0;
     unsigned char *record = 0;
     if ((void *)g_collision_hit_l00.moby) {
-        record = (unsigned char *)ref_L00_0038B848_00((void *)g_collision_hit_l00.moby);
+        record = (unsigned char *)moby_get_target_info((void *)g_collision_hit_l00.moby);
     }
     if (record) {
         result = (record[9] == 1);
@@ -495,12 +493,11 @@ int record_is_current_byte_one(void)
     return result;
 }
 
-extern void *ref_L00_0038B848_00(void *arg);
 
 /* Returns 1 if the current record has bit 2 set in its flags, otherwise 0. */
 int record_is_current_flag_set(void)
 {
-    unsigned short *record = (unsigned short *)ref_L00_0038B848_00((void *)g_collision_hit_l00.moby);
+    unsigned short *record = (unsigned short *)moby_get_target_info((void *)g_collision_hit_l00.moby);
     if (record) {
         if (record[15] & 2) {
             return 1;
@@ -517,13 +514,13 @@ typedef struct Kind {
     short type;
 } Kind;
 
-typedef struct Node {
+typedef struct MobyTriggerNearbyNode {
     unsigned char pad00[0x20];
     unsigned char mode;
     unsigned char pad21[3];
     Kind *kind;
-    struct Node *next;
-} Node;
+    struct MobyTriggerNearbyNode *next;
+} MobyTriggerNearbyNode;
 
 extern int moby_is_ammo(char *object);
 
@@ -536,7 +533,7 @@ extern int pickup_check_stock_increase(char *value);
 /* Looks for a nearby object to act on and stops after the first one that responds. */
 void moby_trigger_nearby_response(Moby *object)
 {
-    Node *node;
+    MobyTriggerNearbyNode *node;
     float limit;
     float step;
     float value;
@@ -547,7 +544,7 @@ void moby_trigger_nearby_response(Moby *object)
     limit = 2.7f;
     if (g_hero_override_flag != 0)
         limit = 10.0f;
-    node = (Node *)g_moby_list_head_l00;
+    node = (MobyTriggerNearbyNode *)g_moby_list_head_l00;
     if (node == 0)
         return;
     step = DEG(1);

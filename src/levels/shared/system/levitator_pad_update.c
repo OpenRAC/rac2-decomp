@@ -17,7 +17,7 @@ extern unsigned char g_cheats[] __attribute__((sda));
 /* Per-frame update of the Levitator Pad (moby class 2274). */
 /* State 0 opens the trigger; state 1 reacts to the hero being on the object, or being in state
  * 0x82 inside its cuboid. Then pulses the object's colour, in the channel the flag selects. */
-void levitator_l11_pad_update(Moby *obj)
+void levitator_pad_update_l11(Moby *obj)
 {
     LevitatorPadVars *rig = obj->pvars;
     int word, level, glow;
@@ -48,7 +48,7 @@ void levitator_l11_pad_update(Moby *obj)
             if (g_hero.state.current == HERO_STATE_LEVITATOR) {
                 level = rig->level;
                 if (level >= 0 && IsPointInCuboid(&g_hero.motion, level) != 0)
-                    hero_l11_set_move_state(HERO_STATE_FALL, 1);
+                    hero_set_move_state_l11(HERO_STATE_FALL, 1);
             }
         }
         break;

@@ -3,13 +3,13 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "structs/vendor.h"
+#include "game/text.h"
 
 extern VendorState g_vendor_menu_state;
 /* Through a pointer, so the slot index is evaluated before the table's address. */
 extern unsigned char g_vendor_item_list[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern int g_vendor_price_table[][5];
-extern void shop_mark_bought_special_items_owned(void);
 
 /* Returns 1 for item ids 12, 14, 17, 18 and 53, which qualify for the vendor's upgrade test with
    a single step left, otherwise 0. */

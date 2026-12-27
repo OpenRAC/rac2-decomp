@@ -14,8 +14,8 @@ extern s32 g_effect_pools[3][60];
 
 /* Springs the second measure toward its target, doubles the word at +0x74, and latches the
  * measure once it is within a tenth of the target. */
-void mothership_spring_second_measure_pal(Moby *boss) {
-    MothershipVars *state = boss->pvars;
+void mothership_spring_second_measure_pal(Moby *moby) {
+    MothershipVars *state = moby->pvars;
 
     if (state->is_rising != 0)
         return;

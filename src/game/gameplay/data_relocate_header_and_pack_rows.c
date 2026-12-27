@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/water_pool.h"
 #include "structs/collision.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -87,35 +88,21 @@ typedef struct {
 
 extern void DrawNativeQuads (Moby *object, float a, float b, int flags, float d, float *local);
 
-extern float F213135aa_FUN_002A7878(float a, float b);
 
-extern void F213135aa_FUN_002833F0(char *a, char *b);
 
-extern void F213135aa_FUN_00282F20(char *a, char *b, float f);
 
-extern void F213135aa_FUN_00282CF0(char *a, char *b, char *c);
 
-extern void F213135aa_FUN_00282DD8(char *a, char *b, char *c);
 
-extern void F213135aa_FUN_002AB668(char *a, char *b, float f);
 
-extern int F6eb4f363_FUN_002A77E0(int mode);
 
-extern float F6eb4f363_FUN_002A90F8(Moby *object, char *local);
 
-extern void F6eb4f363_FUN_00282D30(char *local, int value, float scale);
 
-extern float F6eb4f363_FUN_002A7878(float low, float high);
 
-extern void *F6eb4f363_FUN_002BF728(Moby *object, char *local, float amount, float base);
+extern void *part_spawn_bubble(Moby *object, char *local, float amount, float base);
 
-extern float F9e2cd219_FUN_002A7798(float value);
 
-extern void F9e2cd219_FUN_002ACF68(void *out, void *in, void *tmp, int mode, float value);
 
-extern void F9e2cd219_FUN_00305310(void *owner, void *out);
 
-extern void F9e2cd219_FUN_00307AD0(void *owner, void *out);
 
 extern CollisionHit g_collision_hit;
 
@@ -132,16 +119,11 @@ extern void moby_sort_entries_by_distance(void *);
 
 extern char g_owned_particle_trails[];
 
-extern void ref_00305798_01(void *out, void *in, float scale);
-
-extern void ref_00305798_02(void *out, void *a, void *b);
-
-extern void ref_00305798_03(void *owner, void *entry, void *out);
+extern void gfx_draw_two_ribbon_beam(void *owner, void *entry, void *out);
 
 extern void gfx_draw_twin_beam_strips(void *);
 
 extern void projectile_move_owner_entries(void *);
-
 
 extern char g_projectile_cleanup_table_b[];
 
@@ -152,10 +134,10 @@ extern void gfx_draw_twin_beam_strips_2(void *p);
 extern Vec4 g_zero_vector __attribute__((sda));
 extern CameraSystem g_camera;
 extern Vec4f g_surface_grid_height_points[];
-extern void ref_00302DA0_00(int, int, float);
-extern int ref_00302DA0_01(int, int);
-extern void ref_00302DA0_02(void);
-extern int ref_00302DA0_03(void);
+extern void stub_empty_12(int, int, float);
+extern int stub_empty_8(int, int);
+extern void hero_reset_speeds_and_vectors_any(void);
+extern int hero_record_play_counters_any(void);
 extern int FindSurfaceGridCell(char *, void *, int *, int *);
 
 /* Relocates serialized header offsets and compacts each row in its original storage. */
@@ -225,7 +207,7 @@ void anim_build_bone_pose(NativeSpawnHeader *anim, char *bones, float frame)
     extern void mat_fast_helper_e(void *a, void *b, void *c, float d);
     extern void mat_fast_helper_d(void *a, void *b, void *c, void *d);
 
-    int frame_index = (int)frame;
+    int frame_index = frame;
     int i;
     int j;
     char next_pose[0x30];
@@ -300,24 +282,24 @@ int pickup_start_fly_to_target(Moby *moby, Moby *target, float side_angle, float
         return 0;
     zero = 0.0f;
     if (side_angle == 0.0f)
-        side_angle = F213135aa_FUN_002A7878(-30.0f, 30.0f) * DEG(1);
+        side_angle = math_random_float_range(-30.0f, 30.0f) * DEG(1);
     if (lift_angle == 0.0f)
-        lift_angle = F213135aa_FUN_002A7878(zero, 30.0f) * DEG(1);
+        lift_angle = math_random_float_range(zero, 30.0f) * DEG(1);
     velocity = vars + 32;
     if (moby->state == 3) {
-        F213135aa_FUN_002833F0((char *)&axis, vars + 16);
-        F213135aa_FUN_00282F20(velocity, (char *)&m2, PER_SEC(8));
+        euler_rotation_basis((char *)&axis, vars + 16);
+        vec_scale_to_length(velocity, (char *)&m2, PER_SEC(8));
     }
     *(float *)(vars + 0x64) = zero;
     *(float *)(vars + 0x4C) = side_angle;
     *(float *)(vars + 0x48) = lift_angle;
     *(char **)(vars + 0x60) = target;
-    F213135aa_FUN_00282CF0((char *)&to_target, target->position, moby->position);
+    FastVecSub((char *)&to_target, target->position, moby->position);
     /* From here on this points at the spin vector in the pvars. */
     vars = vars + 48;
-    F213135aa_FUN_00282DD8((char *)&axis, velocity, (char *)&to_target);
-    F213135aa_FUN_00282F20(vars, (char *)&axis, 1.0f);
-    F213135aa_FUN_002AB668(vars, vars, PER_SEC(DEG(720)));
+    FastVecCross((char *)&axis, velocity, (char *)&to_target);
+    vec_scale_to_length(vars, (char *)&axis, 1.0f);
+    math_build_axis_angle_quat(vars, vars, PER_SEC(DEG(720)));
     moby->state = 4;
     return 1;
 }
@@ -338,7 +320,7 @@ void surface_grid_update(Moby *moby)
     float center, ceiling, blend;
     int index;
     if (vars->press_frames==-1) {
-        if (FindSurfaceGridCell(moby,g_hero.motion.pos,(int *)&vars->cell_x,(int *)&vars->cell_y)) {
+        if (FindSurfaceGridCell(moby,g_hero.motion.pos,&vars->cell_x,&vars->cell_y)) {
             vars->press_frames=0;
             moby_set_state(moby,5,-1);
         }
@@ -355,21 +337,21 @@ void surface_grid_update(Moby *moby)
             if (g_hero.state.current==HERO_STATE_RIDE) {
                 SpawnExplosionEffects(g_hero.ship_moby, &g_zero_vector, 0, 0.0f, 0.0f, 10, 3, 16,
                     4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x00810001);
-                ref_00302DA0_00(0x88,0,0.0f);
+                stub_empty_12(0x88,0,0.0f);
                 g_hero.ship_moby=0;
-                ref_00302DA0_01(0,1);
-                ref_00302DA0_02();
+                stub_empty_8(0,1);
+                hero_reset_speeds_and_vectors_any();
                 g_hero.ground_z=g_hero.motion.pos[2];
             }
             if (g_hero.vehicle_mode)
-                ref_00302DA0_01(0x7a,1);
+                stub_empty_8(0x7a,1);
             else if (*(int *)(((char *)g_hero.moby->pclass)+0x1f0))
-                ref_00302DA0_01(0x79,1);
-            else ref_00302DA0_01(0x39,1);
+                stub_empty_8(0x79,1);
+            else stub_empty_8(0x39,1);
         }
         }
         if (g_hero.state.current==HERO_STATE_RIDE && vars->press_frames>5)
-            ref_00302DA0_03();
+            hero_record_play_counters_any();
         blend=(float)vars->press_frames*0.05f;
         if (blend>1.0f) blend=1.0f;
         index=vars->surface*64+vars->cell_y*8+vars->cell_x;
@@ -378,7 +360,6 @@ void surface_grid_update(Moby *moby)
         ++vars->press_frames;
     }
 }
-
 
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void surface_grid_fill_vertex(void *, void *, int, int, int);
@@ -490,13 +471,13 @@ void projectile_apply_random_push(Moby *moby)
 {
     char local[16];
     float base;
-    int vars = (int)moby->pvars;
+    int vars = moby->pvars;
 
-    if (F6eb4f363_FUN_002A77E0(5))
+    if (math_random_int_below(5))
         return;
-    base = F6eb4f363_FUN_002A90F8(moby->position, local);
-    F6eb4f363_FUN_00282D30(local, vars, 0.25f);
-    F6eb4f363_FUN_002BF728(moby->position, local, F6eb4f363_FUN_002A7878(0.05f, 0.1f) * 210000.0f, base);
+    base = coll_get_ground_height_at_position(moby->position, local);
+    FastVecScale(local, vars, 0.25f);
+    part_spawn_bubble(moby->position, local, math_random_float_range(0.05f, 0.1f) * 210000.0f, base);
 }
 
 /* Checks if a thrown object has hit something and, if so, switches it to its break state. */
@@ -514,21 +495,21 @@ void moby_follow_attached_motion(Moby *object)
     MotionVector local;
     float tmp[4];
     MiniturretVars *child;
-    MotionState *motion;
+    Moby *motion;
 
     local.w = 0;
     child = object->pvars;
     local.x = child->last_x;
     local.y = child->last_y;
     local.z = child->last_z;
-    FastVecSub(tmp, (char *)child->attached + 0x10, &local);
+    FastVecSub(tmp, child->attached->position, &local);
     FastVecAdd(object->position, tmp, object->position);
     motion = child->attached;
-    child->last_x = motion->field10;
-    child->last_y = motion->field14;
-    child->last_z = motion->field18;
-    if (*(short *)((char *)motion->field24 + 0x46) == 0x12) {
-        if (*(u8 *)((char *)motion->field68 + 0x14) == 0)
+    child->last_x = motion->position[0];
+    child->last_y = motion->position[1];
+    child->last_z = motion->position[2];
+    if (motion->pclass->type == MOBY_TYPE_WATER) {
+        if (((WaterControl *)motion->pvars)->is_frozen == 0)
             object->state = 7;
     }
 }
@@ -538,11 +519,11 @@ void part_advance_grow_effect(Moby *self)
 {
     Worker *child = self->pvars;
 
-    F9e2cd219_FUN_002ACF68((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
-            F9e2cd219_FUN_002A7798(child->field54));
+    mat_build_rotation_toward_vector((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
+            math_ease_out_quad(child->field54));
 
     child->field54 = child->field54 + child->field58;
-    F9e2cd219_FUN_00305310(self, (char *)child + 0x30);
+    moby_build_linked_frame(self, (char *)child + 0x30);
 
     if (child->field54 > 0.9f)
         child->field50 = 1;
@@ -573,9 +554,9 @@ void projectile_move_owner_entries(void *owner)
     for (i = 0; i < 100; i++) {
         MotionEntry *entry = (MotionEntry *)(base + i * 0x30);
         if (entry->owner == owner) {
-            ref_00305798_01(local, base + i * 0x30 + 0x10, 2.1f);
-            ref_00305798_02(local, entry, local);
-            ref_00305798_03(owner, entry, local);
+            vec_scale_to_length(local, base + i * 0x30 + 0x10, 2.1f);
+            FastVecSub(local, entry, local);
+            gfx_draw_two_ribbon_beam(owner, entry, local);
         }
     }
 }
@@ -633,7 +614,7 @@ void gfx_draw_facing_glow(void *owner, float *position)
     float rotation[4], offset[4];
     u32 color;
     float distance, scale;
-    gfx_init_effect_packet((char *)&packet);
+    gfx_init_effect_packet(&packet);
     packet.tex0 = GetEffectTextureDescriptor(44);
     packet.tex1 = GS_TEX1_SMOOTH;
     packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
@@ -676,7 +657,7 @@ void gfx_draw_facing_glow(void *owner, float *position)
 
 extern CameraSystem g_small_glow_camera;
 /* Packet initialization has distinct boot and level catalogue identities. */
-extern void ref_00306040_01(void *packet);
+extern void gfx_init_effect_packet_any(void *packet);
 
 /* Draw three shrinking, independently colored layers facing the camera. */
 void gfx_draw_facing_glow_small(void *owner, float *position)
@@ -686,7 +667,7 @@ void gfx_draw_facing_glow_small(void *owner, float *position)
     float rotation[4], offset[4];
     u32 color;
     float distance, scale;
-    ref_00306040_01(&packet);
+    gfx_init_effect_packet_any(&packet);
     packet.tex0 = GetEffectTextureDescriptor(11);
     packet.tex1 = GS_TEX1_SMOOTH;
     packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
@@ -732,13 +713,13 @@ void projectile_apply_random_push_2(Moby *moby)
 {
     char local[16];
     float base;
-    int vars = (int)moby->pvars;
+    int vars = moby->pvars;
 
-    if (F6eb4f363_FUN_002A77E0(5))
+    if (math_random_int_below(5))
         return;
-    base = F6eb4f363_FUN_002A90F8(moby->position, local);
-    F6eb4f363_FUN_00282D30(local, vars, 0.25f);
-    F6eb4f363_FUN_002BF728(moby->position, local, F6eb4f363_FUN_002A7878(0.05f, 0.1f) * 210000.0f, base);
+    base = coll_get_ground_height_at_position(moby->position, local);
+    FastVecScale(local, vars, 0.25f);
+    part_spawn_bubble(moby->position, local, math_random_float_range(0.05f, 0.1f) * 210000.0f, base);
 }
 
 /* Checks if a thrown object has hit something and, if so, switches it to its break state. */
@@ -780,11 +761,11 @@ void part_advance_grow_effect_2(Moby *self)
 {
     Worker *child = self->pvars;
 
-    F9e2cd219_FUN_002ACF68((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
-            F9e2cd219_FUN_002A7798(child->field54));
+    mat_build_rotation_toward_vector((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
+            math_ease_out_quad(child->field54));
 
     child->field54 = child->field54 + child->field58;
-    F9e2cd219_FUN_00307AD0(self, (char *)child + 0x30);
+    moby_build_linked_frame_copy(self, (char *)child + 0x30);
 
     if (child->field54 > 0.9f)
         child->field50 = 1;
@@ -846,7 +827,7 @@ void gfx_draw_facing_glow_2(void *owner, float *position)
     float rotation[4], offset[4];
     u32 color;
     float distance, scale;
-    gfx_init_effect_packet_2((char *)&packet);
+    gfx_init_effect_packet_2(&packet);
     packet.tex0 = GetEffectTextureDescriptor(44);
     packet.tex1 = GS_TEX1_SMOOTH;
     packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);

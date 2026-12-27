@@ -4,13 +4,13 @@
 #include "structs/particles/spark.h"
 #include "vector_math.h"
 #include "game/math.h"
-
+#include "game/particles.h"
 
 /* Particle.position[3]: not 0, the particle moves along with what the hero stands on (assumed), from its second frame
    on. */
 #define CARRIED_FROM_NOW 2.0f
-
 extern Particle *part_spawn_spark(void *position, void *velocity, int color, int end_color, float size, int life, int has_trail, int texture, int blend, int position_w);
+
 extern int g_level_frame_count_l00 MACRO_ADDR;
 
 /* Moves a falling spark and blends its colour over its life. One with a trail throws off a smaller spark every other

@@ -11,7 +11,7 @@
 extern int SetHeroMoveState_us2(int, int);
 
 /* Drags the hero along with the swamp monster's joint while it holds him in its grip. */
-void swamp_monster_hold_hero_us2(Moby *object)
+void swamp_monster_hold_hero_us2(Moby *moby)
 {
     struct L01_003C08A0_S {
         float x;
@@ -23,13 +23,13 @@ void swamp_monster_hold_hero_us2(Moby *object)
 
     if (g_hero.state.current != HERO_STATE_STAND_STILL) {
         saved_flag = g_hero.hide_hero != 0;
-        object->collision = 0;
+        moby->collision = 0;
         SetHeroMoveState_us2(0x6F, 1);
         set_hero_animation(HERO_ANIM_FALL_LOW, 0, 10.0f);
         g_hero.hide_hero = saved_flag;
     }
     g_hero.collision_off_frames = 2;
-    moby_transform_joint_to_world(object, 10, &joint_position);
+    moby_transform_joint_to_world(moby, 10, &joint_position);
     joint_position.z = joint_position.z - 1.0f;
     FastVecSub(offset, &joint_position, g_hero.motion.pos);
     vec_clamp_length(offset, PER_SEC(4));

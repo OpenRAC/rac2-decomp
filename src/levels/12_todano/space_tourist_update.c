@@ -10,13 +10,11 @@
 #include "game/particles.h"
 #include "game/audio.h"
 #include "structs/cuboid.h"
+#include "game/math.h"
 typedef struct WaypointPath { s32 points[10]; } WaypointPath;
 extern void todano_creature_update(void *);
 extern void joint_pair_advance_counter(void *);
-extern int ComputeRegionRouteHeading(void *, void *, void *, void *, s32, void *, void *, f32, f32);
 extern u8 *squirrel_alert_for_object(s32,void *);
-extern s32 fast_dec_word_timer(void *);
-extern s32 IsPointInCuboid(void *,s32);
 extern int gate_compute_sight_points(void *,void *,void *);
 extern s32 g_tourist_hit_count __attribute__((sda));
 extern s32 g_tourist_wait_counter __attribute__((sda));
@@ -29,7 +27,7 @@ extern s32 g_scene_trigger_flag_l12;
 #define ANIM(o,n,t) { if ((o)[0x43]!=(n)) anim_start_blended(o,n,0,t); }
 /* Space Tourist (moby class 3000) update. Waypoint-following state machine for a level 12 object: walks a path of 0x80-byte
  * waypoints, looks at targets, and counts hits in g_tourist_hit_count (50/100/150/200). */
-void space_l12_tourist_update(Moby *creature) {
+void space_tourist_update_l12(Moby *creature) {
     SpaceTouristVars *vars=creature->pvars;
     f32 step[4] __attribute__((aligned(16)));
     f32 angle,angle2,speed,yaw,pitch;

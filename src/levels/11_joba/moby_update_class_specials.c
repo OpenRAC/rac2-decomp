@@ -25,21 +25,18 @@
  */
 #include "moby_classes.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 extern s8 *g_joba_moby_list_head;
-extern s8 ref_L11_00447360_01[];
+extern s8 g_zero_vector[];
 
-extern void ref_L11_00447360_02(void *, s32, s32, void *, s8 *, f32);
-extern void ref_L11_00447360_03(void *);
-extern void ref_L11_00447360_04(void *);
-extern void ref_L11_00447360_05(void *);
-extern void ref_L11_00447360_06(void *);
-extern void ref_L11_00447360_07(void *);
-extern void ref_L11_00447360_08(void *);
-extern void ref_L11_00447360_09(void *);
-extern void ref_L11_00447360_10(void *);
-extern void ref_L11_00447360_11(void *);
-extern void ref_L11_00447360_12(void *);
+extern void moby_release_slots_retire(void *);
+extern void fade_reduce_by_10000(void *);
+extern void moby_raise_state_to_eight(void *);
+extern void moby_raise_state_to_eight_copy(void *);
+extern void moby_disable_to_idle(void *);
 
 /* Goes through every game object in the world and calls the special update for its type (decoy, sheep, turrets, robots and so on). */
 void moby_update_class_specials(s32 param) {
@@ -52,35 +49,35 @@ void moby_update_class_specials(s32 param) {
             class_id = moby->oclass;
             switch (class_id) {
             case MOBY_CLASS_DECOY: /* Decoy */
-                ref_L11_00447360_02(moby, param, 0x10000, moby->position, ref_L11_00447360_01, 100.0f);
+                moby_queue_hit(moby, param, 0x10000, moby->position, g_zero_vector, 100.0f);
                 break;
             case MOBY_CLASS_SHEEP: /* Sheep */
-                ref_L11_00447360_11(moby);
+                explosion_effect_update(moby);
                 break;
             case MOBY_CLASS_DARK_SHEEP: /* Dark Sheep */
-                ref_L11_00447360_12(moby);
+                moby_explode_and_hurt_nearby(moby);
                 break;
             case MOBY_CLASS_SYNTHENOID: /* Synthenoid */
-                ref_L11_00447360_06(moby);
+                moby_copy_sub_byte_40_to_25(moby);
                 break;
             case MOBY_CLASS_KILONOID: /* Kilonoid */
-                ref_L11_00447360_05(moby);
+                moby_copy_vars_byte_40_to_25(moby);
                 break;
             case MOBY_CLASS_MINITURRET: /* Miniturret */
-                ref_L11_00447360_07(moby);
+                moby_raise_state_to_eight(moby);
                 break;
             case MOBY_CLASS_MEGATURRET: /* Megaturret */
-                ref_L11_00447360_08(moby);
+                moby_raise_state_to_eight_copy(moby);
                 break;
             case MOBY_CLASS_NANOTECH_BALL: /* moby class 806 */
-                ref_L11_00447360_03(moby);
+                moby_release_slots_retire(moby);
                 break;
             case MOBY_CLASS_SHIELD_CHARGER: /* Shield Charger */
             case MOBY_CLASS_TESLA_BARRIER: /* Tesla Barrier */
-                ref_L11_00447360_04(moby);
+                fade_reduce_by_10000(moby);
                 break;
             case 0xE20: /* moby class 3616 */
-                ref_L11_00447360_10(moby);
+                moby_disable_to_idle(moby);
                 break;
             case 0xAE0: /* moby class 2784 */
             case 0xAE1:
@@ -90,7 +87,7 @@ void moby_update_class_specials(s32 param) {
             case 0xB09:
             case 0xCC0 ... 0xCC9:
             case MOBY_CLASS_AMMO: /* Ammo */
-                ref_L11_00447360_09(moby);
+                DeleteMoby(moby);
                 break;
             default:
                 break;

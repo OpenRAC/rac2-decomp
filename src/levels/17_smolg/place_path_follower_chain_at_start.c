@@ -134,7 +134,7 @@ int UpdatePathFollowerChain(Moby *obj)
     PathHazardVars *vars = obj->pvars;
     Moby *next_link = vars->link;
     LevelPath *path;
-    char *next_vars;
+    PathHazardVars *next_vars;
 
     if (vars->path == -1)
         return 0;
@@ -172,7 +172,7 @@ int UpdatePathFollowerChain(Moby *obj)
         high = PER_SEC(DEG(360));
         flash = (g_level_frame_count_l17[0] + next_link->uid) % 60 < 15;
         next_link->glow_color = flash ? 0x80FFFFFF : 0x80404040;
-        next_vars = next_link->pvars;
+        next_vars = (PathHazardVars *)next_link->pvars;
         qzero(&other);
         other.f[1] = -vars->shorten;
         nextHeading = &next_link->rot[2];
@@ -188,19 +188,19 @@ int UpdatePathFollowerChain(Moby *obj)
         FastVecAdd(next_link->position, &delta, next_link->position);
         angle = FastAddRotations(fast_arc_tan(desired.f[0] - next_link->position[0],
                                           desired.f[1] - next_link->position[1]), DEG(90));
-        math_approach_target_with_direction_mode(nextHeading, angle, next_vars + 0x18, low, middle, high, 0);
+        math_approach_target_with_direction_mode(nextHeading, angle, &next_vars->yaw_velocity, low, middle, high, 0);
         angle = fast_arc_tan(vec_distance_xy(next_link->position, &desired),
                              desired.f[2] - next_link->position[2]);
-        math_approach_target_with_direction_mode(nextPitch, angle, next_vars + 0x14, low, middle, high, 0);
+        math_approach_target_with_direction_mode(nextPitch, angle, &next_vars->pitch_velocity, low, middle, high, 0);
         MobyAnimAdvance(next_link);
         refresh_moby_spatial_bounds(next_link);
-        *(int *)(next_vars + 0x34) = 1;
+        next_vars->is_linked = 1;
         (s16)next_link->flags |= MOBY_NO_BOUNDS;
         qzero_nc(&anchor);
         anchor.f[1] = vars->shorten;
         matrix_mul_vec3(&anchor, &anchor, next_link->rot_rows);
         FastVecAdd(&anchor, &anchor, next_link->position);
-        next_link = *(char **)(next_vars + 0x1C);
+        next_link = next_vars->link;
     }
     return 1;
 }

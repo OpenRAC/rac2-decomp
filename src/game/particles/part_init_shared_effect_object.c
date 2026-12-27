@@ -2,9 +2,9 @@
 #include "structs/moby.h"
 #include "game/animation.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 extern Moby *g_effect_object __attribute__((sda));
-extern void moby_init_with_pvars(Moby *moby, int oclass);
 
 /* Makes the one shared preview moby anew as a class, far above the level, and starts an animation: the given one, or
    for a negative seq the class's second one if it has that. */

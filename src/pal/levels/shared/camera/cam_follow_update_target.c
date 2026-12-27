@@ -25,7 +25,7 @@ int cam_follow_update_target_pal(Camera *self, Moby *target)
     float *orbit = (float *)(cam + 0x64);
     VisibombMissile172Vars *info;
     float angle;
-    float dist;
+    float d;
 
     *(char **)(cam + 0xF4) = target;
     if (target != 0) {
@@ -48,13 +48,13 @@ int cam_follow_update_target_pal(Camera *self, Moby *target)
             angle = FastDiffRots(fast_arc_tan(g_camera_l00.pos[0] - g_hero.motion.pos[0],
                                                 g_camera_l00.pos[1] - g_hero.motion.pos[1]),
                                   g_camera_l00.rot[2]);
-            dist = vec_distance_xy(g_hero.motion.pos, (CameraSystem *)&g_camera_l00.pos);
-            if (dist < 0.77f) {
+            d = vec_distance_xy(g_hero.motion.pos, (CameraSystem *)&g_camera_l00.pos);
+            if (d < 0.77f) {
                 if (angle < DEG(90)) {
-                    *(float *)(cam + 0x1C) -= 0.7f - dist;
+                    *(float *)(cam + 0x1C) -= 0.7f - d;
                     info->camera_shake = 0;
                 } else {
-                    *(float *)(cam + 0x1C) += 0.7f - dist;
+                    *(float *)(cam + 0x1C) += 0.7f - d;
                 }
             } else {
                 *(float *)(cam + 0x1C) += info->camera_shake;

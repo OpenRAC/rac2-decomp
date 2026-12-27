@@ -18,33 +18,33 @@ extern void enemy_attach_turn_child_parts_pal(char *, char *, int, void *, float
 void entity_finish_update_pal(Moby *moby)
 {
     SiberiusEntityActionsVars *vars;
-    char *src_pos;
-    char *dst_pos;
-    VecQuad delta;
-    unsigned short frame_count;
+    char *src;
+    char *dst;
+    VecQuad oldPos;
+    unsigned short timer;
     float angle;
 
     vars = moby->pvars;
     fast_dec_word_timer(&vars->call_delay);
     fast_dec_word_timer(&vars->timer_348);
-    frame_count = moby->state_time;
-    if (frame_count <= 0xFFFE)
-        moby->state_time = frame_count + 1;
+    timer = moby->state_time;
+    if (timer <= 0xFFFE)
+        moby->state_time = timer + 1;
     group_sync_counter(moby, &vars->group_glow_time);
-    src_pos = moby->position;
-    dst_pos = vars->vec_2E0;
-    FastVecSub(&delta, src_pos, dst_pos);
-    vec_copy(dst_pos, src_pos);
+    src = moby->position;
+    dst = vars->vec_2E0;
+    FastVecSub(&oldPos, src, dst);
+    vec_copy(dst, src);
     if (g_level_chunks_l07.current != 0)
         RideMobyBelow(moby);
     if (moby->behavior == 2) {
         angle = FastAddRotations(vars->smoothed_angle, PAL_SPEED(PER_SEC(DEG(720))));
         vars->smoothed_angle = angle;
-        enemy_attach_turn_child_parts_pal(moby, &vars->first_blade, 1, &delta, angle);
+        enemy_attach_turn_child_parts_pal(moby, &vars->first_blade, 1, &oldPos, angle);
     } else {
         angle = FastAddRotations(vars->smoothed_angle, 0.013962637f);
         vars->smoothed_angle = angle;
-        enemy_attach_turn_child_parts_pal(moby, &vars->first_blade, 0, &delta, angle);
+        enemy_attach_turn_child_parts_pal(moby, &vars->first_blade, 0, &oldPos, angle);
     }
     value_set_and_smooth_pal(moby, &vars->joint7_turn, 7, 1, 2.5f);
 }

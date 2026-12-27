@@ -8,7 +8,7 @@ extern u8 *g_part_tex_falling_drift_table_l04;
 
 /* Spawns a spinning piece that flies for 15 frames, then falls until it is below floor_z. size is a part of
    PARTICLE_SIZE_ONE. */
-Particle *part_l04_spawn_spinning(void *position, void *velocity, int unk_1C, int color, int picture, float size,
+Particle *part_spawn_spinning_l04(void *position, void *velocity, int unk_1C, int color, int picture, float size,
                                   float floor_z, float gravity)
 {
     Particle *particle = part_alloc(PARTICLE_SPINNING_FALL);

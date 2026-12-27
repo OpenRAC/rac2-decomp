@@ -9,7 +9,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 /* Lightning-arc effect update: 12 segments of 20 points and three travelling sparks.
- * Twin of lightning_l00_beam_update (same instructions, its own data).
+ * Twin of lightning_beam_update_l00 (same instructions, its own data).
  * Spill slots follow gcse's expression-table order, which depends on the insn count
  * at gcse; the locals' initialisers are part of that. The spawn copies use qcopy_nc:
  * the call that follows reads the copied vector itself. */
@@ -17,6 +17,8 @@
 #include "structs/hero.h"
 #include "pvars/sheepinator.h"
 #include "structs/vector.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 typedef struct { int c[5]; } Colors;
 
@@ -64,9 +66,7 @@ extern Vec4 g_sheepinator_ribbon_inner_points[];
 extern Vec4 g_sheepinator_ribbon_outer_points[];
 extern Vec4 g_sheepinator_ribbon_surface_a[][20];
 
-extern void sheepinator_reset_beam(char *);
 extern void DrawScrollingRingMesh();
-extern void ref_L00_00406150_00(void *, void *);
 extern Particle *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 extern Particle *part_spawn_owned_particle(float, float, void *, int, int, int, int, void *, int);
 
@@ -180,7 +180,7 @@ void sheepinator_update_beam_shape(Moby *object)
         }
     }
     }
-    ref_L00_00406150_00(DrawScrollingRingMesh, object);
+    gfx_register_overlay_draw_callback(DrawScrollingRingMesh, object);
     scale = math_random_float_range(0.1f, 1.7f);
     sign = math_random_int_below(2);
     if (sign == 0) sign = sign - 1;

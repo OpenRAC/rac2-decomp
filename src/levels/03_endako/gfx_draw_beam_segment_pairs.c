@@ -50,7 +50,7 @@ typedef struct EndakoGfxDrawVars {
     /* 0xDC */ s32 unk_DC;
 } EndakoGfxDrawVars;
 
-extern void ref_L03_0038AA20_00(s8 *, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern void gfx_draw_glow_ribbon(s8 *, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern s8 g_beam_strand_points[];
 
 /* Draws four pairs of beam or ray segments for an object, one pair per step, using values from its private data. */
@@ -65,8 +65,8 @@ void gfx_draw_beam_segment_pairs(Moby *moby) {
     vars = moby->pvars;
     table_high = table_low + 0x400;
     do {
-        ref_L03_0038AA20_00(moby, ((vars->unk_DC + i) << 8) + table_low, vars->unk_38, vars->unk_40, vars->unk_60, vars->unk_44, vars->unk_64, vars->unk_50, vars->unk_70, vars->unk_54, vars->unk_74, 0.9f);
-        ref_L03_0038AA20_00(moby, ((vars->unk_DC + i) << 8) + table_high, vars->unk_38, vars->unk_48, vars->unk_68, vars->unk_4C, vars->unk_6C, vars->unk_58, vars->unk_78, vars->unk_5C, vars->unk_7C, 0.1f);
+        gfx_draw_glow_ribbon(moby, ((vars->unk_DC + i) << 8) + table_low, vars->unk_38, vars->unk_40, vars->unk_60, vars->unk_44, vars->unk_64, vars->unk_50, vars->unk_70, vars->unk_54, vars->unk_74, 0.9f);
+        gfx_draw_glow_ribbon(moby, ((vars->unk_DC + i) << 8) + table_high, vars->unk_38, vars->unk_48, vars->unk_68, vars->unk_4C, vars->unk_6C, vars->unk_58, vars->unk_78, vars->unk_5C, vars->unk_7C, 0.1f);
         i += 1;
     } while (i < 4);
 }

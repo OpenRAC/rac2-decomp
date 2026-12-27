@@ -15,7 +15,7 @@ struct SparkPayloadPrefix {
 };
 
 /* Spawns a small spray of sparks below the object, going up or down. */
-void part_l12_spawn_spark_spray(Moby *object,int positive)
+void part_spawn_spark_spray_l12(Moby *object,int positive)
 {
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));

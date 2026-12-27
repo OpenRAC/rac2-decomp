@@ -6,17 +6,14 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/moby.h"
-
-extern void mat_get_euler_angles(void *source, void *angles);
-
+#include "game/math.h"
 
 extern int g_spherical_world_l02 __attribute__((sda));
 extern unsigned char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
-extern void vec_transform_and_set_height(char *, void *, void *, void *, float);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
 
 /* Spawn the destruction burst and ground impulse, then remove the object. */
-void moby_l02_explode_and_remove(Moby *object)
+void moby_explode_and_remove_l02(Moby *object)
 {
     Vec4 position, offset;
     float impulse[4];

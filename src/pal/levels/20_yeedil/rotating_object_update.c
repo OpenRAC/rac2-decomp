@@ -23,27 +23,27 @@ extern CameraSystem g_camera_l20;
 
 /* Updates moby class 4464: a rotating object that turns for a set time, plays a sound while turning, and keeps a copy of itself and any riders moving with it. */
 void rotating_object_update_pal(Moby *object) {
-    Vec4 old_position, old_rotation, delta, offset;
+    Vec4 oldPosition, oldRotation, delta, offset;
     RotatingObjectVars *state = object->pvars;
     Moby *child;
     VoicePoolRow *slot;
     int index;
-    old_position.q = *(VecQuad *)object->position;
-    old_rotation.q = *(VecQuad *)object->rot;
+    oldPosition.q = *(VecQuad *)object->position;
+    oldRotation.q = *(VecQuad *)object->rot;
     switch (object->state) {
     case 0: {
         float speed = state->speed * DEG(1);
         float range = (2 * PI);
         float one = 1.0f;
-        unsigned int original;
+        unsigned int saved_value;
         state->ride.flags |= 1;
         state->range = range;
         state->speed = speed;
-        original = object->command;
+        saved_value = object->command;
         state->camera_rotation = 0;
         state->unk_68 = 0;
         state->has_camera = 0;
-        state->original = original;
+        state->original = saved_value;
         state->unk_64 = one;
         state->unk_6C = one;
         moby_set_state(object, 1, -1);
@@ -82,8 +82,8 @@ clone_failed:
             moby_set_state(object, 1, -1);
             index = state->slot;
             if (index != -1) {
-                VoicePoolRow *stopped_slot = VOICE_ROW(index);
-                if ((unsigned char *)stopped_slot->voice.moby == object && stopped_slot->voice.state)
+                VoicePoolRow *stoppedSlot = VOICE_ROW(index);
+                if ((unsigned char *)stoppedSlot->voice.moby == object && stoppedSlot->voice.state)
                     snd_stop_voice(index);
             }
             state->slot = -1;
@@ -98,8 +98,8 @@ clone_failed:
         cam_end_override(state->camera);
         state->has_camera = 0;
     }
-    FastVecSub(&delta, object->position, &old_position);
-    moby_ride_from_poses(&state->ride, &delta, &old_rotation, object->rot);
+    FastVecSub(&delta, object->position, &oldPosition);
+    moby_ride_from_poses(&state->ride, &delta, &oldRotation, object->rot);
     child = (void *)state->child;
     if (child) {
         glow_flicker_update_pal(child, (float *)(&state->glow_phase), object->state == 2);

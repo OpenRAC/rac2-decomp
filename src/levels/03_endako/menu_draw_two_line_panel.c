@@ -25,8 +25,8 @@ extern float g_hud_scale_l03 __attribute__((sda));
 extern char g_str_panel_label_format[], g_str_menu_label_format[];
 extern unsigned char g_panel_line_flag[] __attribute__((sda));
 extern int sprintf(char *, char *, ...);
-extern void sub_object_get_value_first(char *);
-extern void sub_object_get_value_second(char *);
+extern void hud_update_help_box_l00(char *);
+extern void hud_draw_help_box_l00(char *);
 
 /* Returns base_y times scale plus half, truncated to an integer. The handle and screen mode
    checks leave the result unchanged. */
@@ -132,8 +132,8 @@ int menu_draw_two_line_panel(void)
             } while (i < 4);
         }
         if (g_panel_line_flag[0]) {
-            sub_object_get_value_first((char *)g_ui_l03->hud.bars);
-            sub_object_get_value_second((char *)g_ui_l03->hud.bars);
+            hud_update_help_box_l00((char *)g_ui_l03->hud.bars);
+            hud_draw_help_box_l00((char *)g_ui_l03->hud.bars);
         }
     }
     return 1;

@@ -3,6 +3,7 @@
 #include "structs/hero.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "game/moby.h"
 
 extern unsigned char *g_areas_l00[] __attribute__((sda));
 /* Only the two entry words and the byte count are needed by the reset. */
@@ -18,7 +19,6 @@ extern short g_decoy_moby_index_list_l00[] __attribute__((sda));
 extern short g_dark_sheep_moby_index_list_l00[] __attribute__((sda));
 extern unsigned char *g_weapon_target_candidates_2_l00[];
 extern int g_aim_target_count_l00[] __attribute__((sda));
-extern void AppendIndexedObjectRecord(unsigned char *, int, int);
 
 /* Rebuild each live region's resident/object membership lists for this frame. */
 void RebuildRegionObjectMembership(void) {

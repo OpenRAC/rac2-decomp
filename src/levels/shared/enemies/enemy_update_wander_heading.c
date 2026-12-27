@@ -37,11 +37,11 @@ void enemy_update_wander_heading(Moby *obj, WanderState *wander, MoveController 
     probePoint[0] = probePoint[0] + FastCos(obj->rot[2]) * 2.0f;
     probePoint[1] = probePoint[1] + FastSin(obj->rot[2]) * 2.0f;
     context->max_speed = amount;
-    blocked = moby_l01_turn_toward_target(obj, probePoint);
+    blocked = moby_turn_toward_target_l01(obj, probePoint);
     obj->position[2] = coll_probe_ground_height_below(selfPos, 0, 0.5f);
     amount = vec_distance_xy(selfPos, wander);
     if (blocked != 0 || wander->home_radius < amount) {
-        wander->yaw = fast_arc_tan(*(float *)((char *)wander + 0x0) - obj->position[0],
+        wander->yaw = fast_arc_tan(wander->home[0] - obj->position[0],
                                               wander->home[1] - obj->position[1]);
         wander->turn_timer = math_random_int_range(30, 90);
         wander->turning = 1;

@@ -11,15 +11,16 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/ui.h"
+#include "game/particles.h"
 
-extern CheckpointState g_level_l01_state;
-extern CheckpointState g_level_l01_checkpoint;
+extern CheckpointState g_level_state_l01;
+extern CheckpointState g_level_checkpoint_l01;
 
 extern Moby *g_moby_pool_start_l01;
 
 extern u32 g_moby_group_lists_l01[];
 
-extern float g_l01_moby_scale_factor __attribute__((sda));
+extern float g_moby_scale_factor_l01 __attribute__((sda));
 
 /* The spawned moby's vars (+0x68). Struct stores let the fixed scalar scale
    load be scheduled ahead of the model-pointer load, as in retail. */
@@ -34,7 +35,7 @@ typedef struct {
 } SpawnVars;
 
 /* Creates a child moby at a position and ties it to its owner. */
-u8 *moby_l01_spawn_child(Moby *owner, void *pos, void *vel, int cls, int index)
+u8 *moby_spawn_child_l01(Moby *owner, void *pos, void *vel, int cls, int index)
 {
     Moby *child = CreateMoby(cls);
     if (child) {
@@ -47,7 +48,7 @@ u8 *moby_l01_spawn_child(Moby *owner, void *pos, void *vel, int cls, int index)
         child->command = 0;
         state->owner = owner;
         state->index = index;
-        child->scale = child->pclass->scale * g_l01_moby_scale_factor;
+        child->scale = child->pclass->scale * g_moby_scale_factor_l01;
         qcopy(child->position, pos);
         qcopy(child->rot, vel);
         qcopy(state->pos, pos);
@@ -111,17 +112,17 @@ void level_record_moby_collected(Moby *moby)
             counter = g_moby_nibble_table + ((moby->uid >> 1) + (g_current_map_index << 10));
             if ((*counter & 7) != 7) ++*counter;
         }
-        g_level_l01_state.mobys.gone[moby->uid] = moby->mission + 2;
+        g_level_state_l01.mobys.gone[moby->uid] = moby->mission + 2;
         if (moby->mission == MISSION_NONE) goto record;
         group = moby->mission;
         if (!(g_mission_flags_l01.flags[group] & 0x80) && (g_moby_group_flags[group + (g_current_map_index << 4)] & 0x80)) {
         record:
-            g_level_l01_checkpoint.mobys.gone[moby->uid] = moby->mission + 2;
+            g_level_checkpoint_l01.mobys.gone[moby->uid] = moby->mission + 2;
         }
     }
 }
 
-extern u8 g_water_l01_height[] MACRO_ADDR;
+extern u8 g_water_height_l01[] MACRO_ADDR;
 /* The tails read the level number $gp-relative, case 0 through g_current_map_index's absolute address. */
 extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern float g_pod_scale_factor_a __attribute__((sda));
@@ -129,9 +130,8 @@ extern float g_pod_scale_factor_b __attribute__((sda));
 extern float g_pod_scale_factor_c __attribute__((sda));
 extern float g_pod_scale_factor_d __attribute__((sda));
 extern float level_get_water_height(void);
-extern void *part_spawn_ripple(void *position, void *owner, int color, float size, float spin);
 extern void part_spawn_water_splash(void *, int, int, int);
-extern void part_l01_spawn_burst(void *);
+extern void part_spawn_burst_l01(void *);
 
 /* The moby's vars (+0x68). */
 
@@ -153,7 +153,7 @@ void bursting_pod_update(Moby *moby)
         if (state->persistent && moby->mission != MISSION_NONE) {
             u16 id = (u16)moby->uid;
             int bits;
-            if (g_level_l01_checkpoint.mobys.gone[(short)id] ||
+            if (g_level_checkpoint_l01.mobys.gone[(short)id] ||
                 (bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)],
                  (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
                 if (state->child_index != -1)
@@ -224,7 +224,7 @@ void bursting_pod_update(Moby *moby)
                 position[2] = level_get_water_height();
                 size = math_random_float_range(0.2f, 2.0f);
                 color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-                part_spawn_ripple(position, g_water_l01_height, color, size, 10000.0f);
+                part_spawn_ripple(position, g_water_height_l01, color, size, 10000.0f);
             }
             hit = 0;
             if (moby_get_hit(moby, 0x10001, 0))
@@ -258,9 +258,9 @@ void bursting_pod_update(Moby *moby)
                 }
                 if (flag) {
                     state->sound_index = PlayMobySound(0, 0, moby);
-                    part_l01_spawn_burst(moby);
-                    part_l01_spawn_burst(moby);
-                    part_l01_spawn_burst(moby);
+                    part_spawn_burst_l01(moby);
+                    part_spawn_burst_l01(moby);
+                    part_spawn_burst_l01(moby);
                     if (moby->next_seq != 11)
                         anim_start_blended(moby, 11, 0, 15);
                     moby->command = 1;
@@ -268,7 +268,7 @@ void bursting_pod_update(Moby *moby)
                 moby->hit_slot = MOBY_NO_HIT;
                 break;
             case 1:
-                part_l01_spawn_burst(moby);
+                part_spawn_burst_l01(moby);
                 if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     if (moby->next_seq != 3)
                         anim_start_blended(moby, 3, 0, 15);
@@ -311,14 +311,14 @@ void bursting_pod_update(Moby *moby)
         break;
     case 2:
         if (state->unk_50 == 2) {
-            part_l01_spawn_burst(moby);
+            part_spawn_burst_l01(moby);
         } else if (state->unk_50 == 1 && !math_random_int_below(4)) {
             part_spawn_water_splash(moby, 3, 10, 1);
             qcopy(position, moby->position);
             position[2] = level_get_water_height();
             size = math_random_float_range(0.2f, 2.0f);
             color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-            part_spawn_ripple(position, g_water_l01_height, color, size, 10000.0f);
+            part_spawn_ripple(position, g_water_height_l01, color, size, 10000.0f);
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (state->persistent) {

@@ -23,8 +23,7 @@
  * SOFTWARE.
  */
 #include "structs/moby.h"
-
-extern s32 ref_L01_00397950_00(s32);
+#include "vector_math.h"
 
 /* Sets up a moby's private data when it is created: three random values and some preset limits. */
 void moby_init_randomized_vars(Moby *moby) {
@@ -36,7 +35,7 @@ void moby_init_randomized_vars(Moby *moby) {
 
     do {
         count--;
-        *values = (f32)ref_L01_00397950_00(0xFF);
+        *values = (f32)math_random_int_below(0xFF);
         values++;
     } while (count >= 0);
 

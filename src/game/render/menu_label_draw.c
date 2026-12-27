@@ -25,10 +25,8 @@ extern int g_label_centered_flag __attribute__((sda));
 extern int g_label_origin_y __attribute__((sda));
 extern int g_label_outline_flag __attribute__((sda));
 extern MenuPage g_page_map_missions;
-extern int text_find_pair_in_table(short, int, unsigned short *);
 extern int sprintf(char *, const char *, ...);
 extern void SetupGifPaging(int);
-extern void gfx_draw_box_outline(int, int, int, int, int);
 #define TEXT(id) GetLocalizedString(id)
 #define DRAW(c,t) FontPrintWindow(&win,c,t,-1,tex,glyphs)
 /* Returns the far edge of a span that starts at origin and is extent long. */

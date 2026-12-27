@@ -6,11 +6,10 @@
 #include "game/render.h"
 #include "game/collision.h"
 #include "game/math.h"
-
+#include "game/particles.h"
 
 extern int g_level_frame_count SDATA(D_001B1688);
 extern int g_spherical_world;
-
 extern void *part_spawn_spark(void *position, void *velocity, int color, int color_end, float size, int life,
                               int has_trail, int texture, int blend, int unk_weight);
 

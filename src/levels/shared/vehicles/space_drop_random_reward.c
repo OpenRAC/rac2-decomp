@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/vehicles.h"
 
 extern ShipItem g_ship_items_l05[];
 /* Spawn counters: [22..27] per kind, [28] the total. */
@@ -10,7 +11,6 @@ extern int g_level_challenge_state_l05[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_map_play_counts[];
 /* The spawners return the new object, or 0. */
-extern void space_drop_available_reward(char *);
 extern int g_burst_initialized_flag __attribute__((sda));
 
 /* Drops a reward after the four-way roll, or while the manager latch is clear.

@@ -10,15 +10,13 @@
 #include "structs/hero.h"
 
 #include "structs/moby.h"
+#include "game/particles.h"
 extern int g_thermanator_game_time[] __attribute__((sda));
 extern int g_thermanator_level_beam_colors[] __attribute__((sda));
-extern float game_get_override_value(float);
 extern void CalculateAimedLaunchVelocity_pal(void *, void *, char *, float, float, float, float, char *);
 extern int coll_trace_projectile_to_impact_pal(float *, float *, float *, float *, void *, void *, int *, float);
-extern void moby_set_entry_list_flag_byte(int, int);
 extern char *part_spawn_flying_chunk_b_pal(int, void *, void *);
 extern char *part_spawn_flying_chunk_a_pal(int, void *, void *);
-extern int gfx_blend_colors_by_cycle(int, int, int, int);
 extern void moby_update_attached_effect_by_state_pal(char *);
 typedef struct TargetVars {
     char pad0[0x14];
@@ -44,26 +42,26 @@ typedef struct BeamVars {
 
 /* Thermanator beam: aims from the object, finds what it hits, and fires shots while the button is
  * held. It also fades and smooths the meter showing how far the target is done (PAL version). */
-void thermanator_update_pal(Moby *obj)
+void thermanator_update_pal(Moby *moby)
 {
-    BeamVars *vars = obj->pvars;
+    BeamVars *vars = moby->pvars;
     Moby *hit;
-    float *pos;
-    float dir[4] __attribute__((aligned(16)));
+    float *muzzle_pos;
+    float launch_velocity[4] __attribute__((aligned(16)));
     float spread[4] __attribute__((aligned(16)));
-    float distance, ratio, length;
-    int color_a, color_b;
+    float range, ratio, length;
+    int gauge_color_a, gauge_color_b;
 
-    pos = vars->position;
-    moby_transform_joint_to_world(obj, 0, pos);
-    distance = game_get_override_value(4.5f);
+    muzzle_pos = vars->position;
+    moby_transform_joint_to_world(moby, 0, muzzle_pos);
+    range = game_get_override_value(4.5f);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
-        distance += 6.5f;
+        range += 6.5f;
     }
     vars->hit = 0;
     vars->valid = 0;
-    CalculateAimedLaunchVelocity_pal(dir, pos, 0, 0.00001f, distance, 0.3f, 0.0044f, 0);
-    coll_trace_projectile_to_impact_pal(pos, dir, vars->endpoint, vars->normal, obj, &vars->hit, 0, 0.0044f);
+    CalculateAimedLaunchVelocity_pal(launch_velocity, muzzle_pos, 0, 0.00001f, range, 0.3f, 0.0044f, 0);
+    coll_trace_projectile_to_impact_pal(muzzle_pos, launch_velocity, vars->endpoint, vars->normal, moby, &vars->hit, 0, 0.0044f);
     hit = vars->hit;
     if (hit != 0) {
         if (((MobyClass *)hit->pclass)->type == 18) {
@@ -89,23 +87,23 @@ void thermanator_update_pal(Moby *obj)
         vars->fraction = -1000.0f;
     }
 
-    switch (obj->state) {
+    switch (moby->state) {
     case 0:
-        obj->state = 1;
+        moby->state = 1;
         /* fall through: retail's table sends state 0 into state 1's store */
     case 1:
-        obj->state = 2;
+        moby->state = 2;
         break;
     case 2:
         if ((g_pad_state.held & g_hero.items[0].button_mask) && vars->hit && vars->valid && !vars->disabled) {
             stub_empty_10();
-            obj->state = 3;
+            moby->state = 3;
             if (!vars->reverse) {
-                part_spawn_flying_chunk_b_pal((int)obj, vars->position, dir);
+                part_spawn_flying_chunk_b_pal((int)moby, vars->position, launch_velocity);
             } else {
-                part_spawn_flying_chunk_a_pal((int)obj, vars->position, dir);
+                part_spawn_flying_chunk_a_pal((int)moby, vars->position, launch_velocity);
             }
-            snd_play_from_class_bank(1, 0, obj, 0xFB0);
+            snd_play_from_class_bank(1, 0, moby, 0xFB0);
             if (vars->reverse) {
                 vars->countdown = 12;
             } else {
@@ -116,20 +114,20 @@ void thermanator_update_pal(Moby *obj)
     case 3:
         if (!(g_pad_state.held & g_hero.items[0].button_mask) || !vars->hit || !vars->valid || vars->disabled) {
             stub_empty_11();
-            obj->state = 2;
+            moby->state = 2;
         } else if (fast_dec_word_timer(&vars->countdown)) {
-            qcopy(spread, dir);
+            qcopy(spread, launch_velocity);
             length = FastVecLength(spread);
             spread[0] += math_random_float_range(-0.005f, 0.005f);
             spread[1] += math_random_float_range(-0.005f, 0.005f);
             spread[2] += math_random_float_range(-0.005f, 0.005f);
             vec_scale_to_length(spread, spread, length);
             if (!vars->reverse) {
-                part_spawn_flying_chunk_b_pal((int)obj, vars->position, spread);
+                part_spawn_flying_chunk_b_pal((int)moby, vars->position, spread);
             } else {
-                part_spawn_flying_chunk_a_pal((int)obj, vars->position, spread);
+                part_spawn_flying_chunk_a_pal((int)moby, vars->position, spread);
             }
-            snd_play_from_class_bank(1, 0, obj, 0xFB0);
+            snd_play_from_class_bank(1, 0, moby, 0xFB0);
             if (vars->reverse) {
                 vars->countdown = 12;
             } else {
@@ -142,7 +140,7 @@ void thermanator_update_pal(Moby *obj)
     }
 
     if (g_hero.items[0].state == 3) {
-        obj->state = 4;
+        moby->state = 4;
         vars->fade -= 0.02f;
     } else {
         vars->fade += 0.01f;
@@ -167,10 +165,10 @@ void thermanator_update_pal(Moby *obj)
         vars->smoothed = vars->fraction;
     }
 
-    color_a = gfx_blend_colors_by_cycle(g_thermanator_game_time[0], 75, g_thermanator_level_beam_colors[0], g_thermanator_level_beam_colors[1]);
-    color_b = gfx_blend_colors_by_cycle(g_thermanator_game_time[0], 75, g_thermanator_level_beam_colors[2], g_thermanator_level_beam_colors[3]);
+    gauge_color_a = gfx_blend_colors_by_cycle(g_thermanator_game_time[0], 75, g_thermanator_level_beam_colors[0], g_thermanator_level_beam_colors[1]);
+    gauge_color_b = gfx_blend_colors_by_cycle(g_thermanator_game_time[0], 75, g_thermanator_level_beam_colors[2], g_thermanator_level_beam_colors[3]);
     if (vars->smoothed >= 0.0f && vars->smoothed <= 1.0f) {
-        gauge_popup_show(0, color_a, color_b, vars->smoothed);
+        gauge_popup_show(0, gauge_color_a, gauge_color_b, vars->smoothed);
     }
-    gfx_register_overlay_draw_callback(moby_update_attached_effect_by_state_pal, obj);
+    gfx_register_overlay_draw_callback(moby_update_attached_effect_by_state_pal, moby);
 }

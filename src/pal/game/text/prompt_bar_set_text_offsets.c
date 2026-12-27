@@ -1,11 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 
-extern void *F8b17817c_FUN_003361A8(char *block);
 
-extern char *F8b17817c_FUN_00336968(char *block);
 
-extern void *F8b17817c_FUN_003366D0(char *block);
 
 /* Sets where the three text labels sit relative to the bar position. */
 void prompt_bar_set_text_offsets_pal(UiPromptBar *bar, f32 textAX, f32 textAY, f32 textBX, f32 textBY, f32 textCX, f32 textCY) {
@@ -35,18 +32,18 @@ char *map_screen_construct_pal(UiMapScreen *object)
     int index;
     char *block;
 
-    F8b17817c_FUN_003361A8(&object->back);
-    F8b17817c_FUN_003361A8(&object->inner);
-    F8b17817c_FUN_003361A8(&object->frame);
+    sprite_construct(&object->back);
+    sprite_construct(&object->inner);
+    sprite_construct(&object->frame);
     block = object->marks;
     for (index = 2; index != -1; index--) {
-        F8b17817c_FUN_003361A8(block);
+        sprite_construct(block);
         block += 76;
     }
-    F8b17817c_FUN_00336968(&object->title);
-    F8b17817c_FUN_00336968(&object->left_hint);
-    F8b17817c_FUN_00336968(&object->right_hint);
-    F8b17817c_FUN_003366D0(&object->map);
-    F8b17817c_FUN_003366D0(&object->arrow);
+    label_construct(&object->title);
+    label_construct(&object->left_hint);
+    label_construct(&object->right_hint);
+    icon_construct(&object->map);
+    icon_construct(&object->arrow);
     return object;
 }

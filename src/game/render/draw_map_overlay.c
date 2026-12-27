@@ -9,6 +9,7 @@
  */
 
 #include "common.h"
+#include "structs/hud.h"
 #include "structs/level_chunks.h"
 #include "units.h"
 #include "enums/level.h"
@@ -21,6 +22,7 @@
 #include "game/ui.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/system.h"
 #include "globals/screen_width.h"
 
 /* Adapted from Lombyte's project (GPL-3.0): src/assembly/textbin/ui/map/draw_map_overlay.c. */
@@ -72,23 +74,6 @@ typedef struct {
 } MapOverlayState;
 
 typedef struct {
-    s16 pad0;
-    s16 image_index;
-} MapTextureReference;
-
-typedef struct {
-    u8 pad0[6];
-    u8 width_exponent;
-    u8 height_exponent;
-} MapTextureInfo;
-
-typedef struct {
-    u8 pad0[0x20];
-    MapTextureReference *references; /* 0x20 */
-    MapTextureInfo *textures;        /* 0x24 */
-} MapTextureTables;
-
-typedef struct {
     s32 x0;
     s32 y0;
     s32 x1;
@@ -98,7 +83,7 @@ typedef struct {
 extern TagPtr g_dma_packet_cursor MACRO_ADDR;
 extern ScreenWidth g_screen_width MACRO_ADDR;
 extern MapOverlayState g_map_overlay_state NOT_SDA;
-extern MapTextureTables g_hud_state MACRO_ADDR;
+extern HudState g_hud_state MACRO_ADDR;
 extern MapIdFlags g_map_id_flags[] NOT_SDA;
 extern struct { u8 pad[0x150]; u16 size[2]; } g_screen_adjust_offsets NOT_SDA;
 extern s32 g_current_map_index MACRO_ADDR;
@@ -126,9 +111,6 @@ extern f32 g_map_sprite_width_scale_c __attribute__((sda));
 extern f32 g_map_sprite_height_scale_c __attribute__((sda));
 extern void SetupGifPaging(s32);
 extern u64 GetFrameTexture(s32);
-extern void DrawHudSpriteSubpixel(s32,s32,s32,s32,s32,s32,s32);
-extern void text_format_localized_amount(s32,void *);
-extern s32 GetSpecialMapCoordinates(f32,f32,f32 *,f32 *,s32);
 
 /* UNK_NoMapAvailable */
 /* Draws the map screen: the map background, the icons with their labels, and the player arrow. Shows a "no map" message when no map is available. */
@@ -156,7 +138,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
     MapIconBounds *r;
     MapIconBounds *icon_bounds;
     MapIcon *icon;
-    MapTextureInfo *texture_info;
+    HudTexture *texture_info;
     f32 zoom;
     f32 icon_scale;
     f32 icon_size_multiplier;
@@ -228,7 +210,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
     background_tex0 =
         GetFrameTexture(GetIconFrame(0xE999, g_map_overlay_state.selected_map));
     packet_words = (u64 *)g_dma_packet_cursor.p;
-    packet_words[0] = 0x7400000000008001;
+    packet_words[0] = GIF_REGLIST_END(7);
     packet_words[1] = GS_REGS_SPRITE;
     packet_words[2] = background_tex0;
     packet_words[3] = 0x156;
@@ -255,7 +237,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
     tag = g_dma_packet_cursor.p;
     g_dma_packet_cursor.p = tag + 1;
     packet_words = (u64 *)(tag + 1);
-    packet_words[0] = 0x7400000000008001;
+    packet_words[0] = GIF_REGLIST_END(7);
     packet_words[1] = GS_REGS_SPRITE;
     packet_words[2] = map_tex0;
     packet_words[3] = 0x156;
@@ -296,7 +278,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
             f32 icon_size_multiplier;
             s32 image_index;
             f32 icon_center_x, icon_center_y;
-            MapTextureInfo *texture_info;
+            HudTexture *texture_info;
             f32 draw_scale, scaled;
             s32 texture_id;
 
@@ -314,7 +296,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
                     icon_center_x = (f32)map_x0 + g_map_overlay_state.icons[i].x * (f32)(map_x1 - map_x0);
                     icon_center_y = (f32)map_y0 + g_map_overlay_state.icons[i].y * (f32)(map_y1 - map_y0);
                     texture_info =
-                        &g_hud_state.textures[g_hud_state.references[image_index].image_index];
+                        &g_hud_state.images[g_hud_state.frames[image_index].image];
                     if (g_map_overlay_state.icons[i].flags & 0x200) {
                         draw_scale = g_map_overlay_state.zoom[g_map_overlay_state.selected_map];
                     } else {
@@ -323,16 +305,16 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
                     scaled = icon_size_multiplier * draw_scale;
                     icon_bounds[i].x0 =
                         icon_center_x -
-                        scaled * (f32)(1 << (texture_info->width_exponent + 3));
+                        scaled * (f32)(1 << (texture_info->width_log2 + 3));
                     icon_bounds[i].x1 =
                         (f32)icon_bounds[i].x0 +
-                        scaled * (f32)(1 << (texture_info->width_exponent + 4));
+                        scaled * (f32)(1 << (texture_info->width_log2 + 4));
                     icon_bounds[i].y0 =
                         icon_center_y -
-                        scaled * (f32)(1 << (texture_info->height_exponent + 3));
+                        scaled * (f32)(1 << (texture_info->height_log2 + 3));
                     icon_bounds[i].y1 =
                         (f32)icon_bounds[i].y0 +
-                        scaled * (f32)(1 << (texture_info->height_exponent + 4));
+                        scaled * (f32)(1 << (texture_info->height_log2 + 4));
                 }
                 i++;
             } while (!(g_map_overlay_state.icons[i].flags & 4));
@@ -541,7 +523,6 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
             }
         }
     }
-
 
     if (g_current_map_index == g_map_overlay_state.selected_map) {
         s32 image_index;

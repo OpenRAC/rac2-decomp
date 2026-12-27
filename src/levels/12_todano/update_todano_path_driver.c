@@ -11,6 +11,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "game/collision.h"
 
 typedef struct {
     u8 pad[0x50];
@@ -45,7 +46,6 @@ extern float g_driver_tilt_x_speed __attribute__((sda));
 extern float g_driver_turn_speed __attribute__((sda));
 extern float g_driver_move_speed __attribute__((sda));
 extern void part_spawn_driver_spark_bursts(void *);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern int space_tourist_launch(int,void *,void *);
 extern int space_tourist_all_idle(int);
 extern void moby_reset_to_saved_position(void *);

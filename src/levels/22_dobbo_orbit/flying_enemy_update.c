@@ -17,8 +17,8 @@
 #include "structs/vector.h"
 
 extern unsigned char *g_space_ship_owner_moby[] __attribute__((sda));
-extern unsigned char *g_collision_l22_hit NOT_SDA;
-extern unsigned char g_camera_l22_position[];
+extern unsigned char *g_collision_hit_l22 NOT_SDA;
+extern unsigned char g_camera_position_l22[];
 extern int g_space_ship_timer[] __attribute__((sda));
 extern float g_enemy_random_scale __attribute__((sda));
 extern float g_space_ship_param_w;
@@ -34,13 +34,11 @@ extern float g_flyer_wander_max __attribute__((sda));
 extern float g_flyer_wander_z_scale __attribute__((sda));
 extern void flying_enemy_update_states(void *), flyer_update_timers_anim(void *), moby_call_with_zero_vector(void *);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
-extern void part_spawn_joint_trails(void *, void *, float), moby_l22_steer_toward_target(void *, void *, int, float);
+extern void part_spawn_joint_trails(void *, void *, float), moby_steer_toward_target_l22(void *, void *, int, float);
 extern int moby_is_counter_below_limit(void);
-extern void stored_object_forward(void *, int);
-extern void moby_fade_out_update(void);
 
 /* Per-frame update of a flying enemy. It chases and attacks the hero, dodges, and breaks off with a burst when it hits something. */
-void flying_l22_enemy_update(Moby *enemy) {
+void flying_enemy_update_l22(Moby *enemy) {
     Vec4 delta, temp, push, old, posx, negx, posy, negy, offset, scatter;
     FlyingEnemyVars *vars = enemy->pvars;
     Moby *part;
@@ -62,7 +60,7 @@ void flying_l22_enemy_update(Moby *enemy) {
         if (gravity_get_center_distance(enemy->position) - g_planet_radius > 9.2f) {
             qcopy(&temp, enemy->position);
             arena_push_point_out(&temp, 2.0f);
-            if (coll_test_point(&temp, 0, enemy, 5.0f) && (hit = g_collision_l22_hit) && hit->oclass == MOBY_CLASS_TEXT_SHOW_MESSAGE_SOUND_CLEAR_FLAG) {
+            if (coll_test_point(&temp, 0, enemy, 5.0f) && (hit = g_collision_hit_l22) && hit->oclass == MOBY_CLASS_TEXT_SHOW_MESSAGE_SOUND_CLEAR_FLAG) {
                 SpawnExplosion(hit->position, 1.5f, 0, 0x19, 0x14, 0x14, 0xA, 0xF, 1, 1, 0, 0, 0, 20.0f);
                 DeleteMoby(hit);
             }
@@ -76,7 +74,7 @@ void flying_l22_enemy_update(Moby *enemy) {
                 moby_set_state(enemy, 3, 1);
                 if (vars->attack_delay < 300) vars->attack_delay = math_random_int_range(480, 600);
             } else if (enemy->in_view && distance < 80.0f) {
-                moby_l22_steer_toward_target(enemy, vars->target, 1, g_flyer_steer_turn_a);
+                moby_steer_toward_target_l22(enemy, vars->target, 1, g_flyer_steer_turn_a);
             } else moby_call_with_zero_vector(enemy);
             break;
         case 1:
@@ -86,7 +84,7 @@ void flying_l22_enemy_update(Moby *enemy) {
             } else if (visible && facing && distance < 30.0f) {
                 moby_set_state(enemy, 4, 2);
                 moby_call_with_zero_vector(enemy);
-            } else moby_l22_steer_toward_target(enemy, g_hero.motion.pos, 1, g_flyer_steer_turn_c);
+            } else moby_steer_toward_target_l22(enemy, g_hero.motion.pos, 1, g_flyer_steer_turn_c);
             break;
         case 2:
             if (facing || flag_set_second_pending(enemy)) {
@@ -96,7 +94,7 @@ void flying_l22_enemy_update(Moby *enemy) {
             if (!visible || distance > 50.0f) {
                 moby_set_state(enemy, 2, 0);
                 vars->attack_delay = 0;
-            } else if (distance > 20.0f) moby_l22_steer_toward_target(enemy, g_hero.motion.pos, 1, g_flyer_steer_turn_c);
+            } else if (distance > 20.0f) moby_steer_toward_target_l22(enemy, g_hero.motion.pos, 1, g_flyer_steer_turn_c);
             else moby_check_target_point_from_offset(enemy, g_hero.motion.pos);
             break;
         case 3:
@@ -112,7 +110,7 @@ void flying_l22_enemy_update(Moby *enemy) {
                     part = cam_moby_create(enemy, 1, enemy->oclass, i, enemy->position, enemy->rot, &delta, 255, 30.0f, 15.0f);
                     part->update = moby_fade_out_update;
                 }
-                FastVecSub(&temp, g_camera_l22_position, &delta);
+                FastVecSub(&temp, g_camera_position_l22, &delta);
                 vec_scale_to_length(&temp, &temp, 1.0f);
                 SpawnExplosion(enemy->position, 1.5f, 0, 25, 20, 20, 10, 15, 1, 1, 0, 0, 0, 20.0f);
                 vars->reaction.flags = 0;
@@ -149,7 +147,7 @@ void flying_l22_enemy_update(Moby *enemy) {
                 FastVecAdd(&push, &push, saved_position);
                 lane_find_nearest_point(g_space_ship_owner_moby[0], enemy->position, &push, 1);
                 arena_push_point_out(enemy->position, 7.2f);
-                if (coll_test_point(enemy->position, 1, 0, 3.0f) && *(short *)(g_collision_l22_hit + 0xAA) == 0xEDD && g_collision_l22_hit[0x20] != 6) {
+                if (coll_test_point(enemy->position, 1, 0, 3.0f) && *(short *)(g_collision_hit_l22 + 0xAA) == 0xEDD && g_collision_hit_l22[0x20] != 6) {
                     FastVecScale(&scatter, (unsigned char *)enemy + 0xC0 + math_random_int_below(2) * 16,
                                   2.0f * (math_random_int_below(2) ? g_enemy_random_scale : -g_enemy_random_scale));
                     FastVecAdd(enemy->position, enemy->position, &scatter);
@@ -176,7 +174,7 @@ void flying_l22_enemy_update(Moby *enemy) {
         if (fast_vec_dist(enemy->position, &delta) < 0.1f) {
             moby_set_state(enemy, 2, 0);
             vars->move.flags &= ~0x10;
-        } else moby_l22_steer_toward_target(enemy, &delta, 0, g_flyer_steer_turn_b);
+        } else moby_steer_toward_target_l22(enemy, &delta, 0, g_flyer_steer_turn_b);
         break;
     case 7:
         if ((enemy->state_time & 7) == 7) {
@@ -190,7 +188,7 @@ void flying_l22_enemy_update(Moby *enemy) {
         if (fast_vec_dist(enemy->position, vars->target) < 2.0f || fast_vec_dist(enemy->position, g_hero.motion.pos) < 20.0f) {
             moby_set_state(enemy, 9, 5);
             vars->unk_280 = 0;
-        } else moby_l22_steer_toward_target(enemy, vars->target, 0, g_flyer_steer_turn_c);
+        } else moby_steer_toward_target_l22(enemy, vars->target, 0, g_flyer_steer_turn_c);
         break;
     case 8: {
         float min, max;

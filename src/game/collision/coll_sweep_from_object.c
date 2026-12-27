@@ -3,11 +3,10 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-
+#include "game/moby.h"
 
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 /* Known 36-byte query fields; alignment supplies the measured 48-byte slot. */
-extern void make_hit_descriptor(char *, int, int, Quad16 *, float);
 /* The radius is loaded after the first pointer: it sits second in the parameter list. */
 extern int coll_process_hit(void *, float, int, char *, void *);
 

@@ -26,7 +26,13 @@
 #include "structs/vector.h"
 
 typedef struct LvlSlotNode { char prefix[0x1c]; struct LvlSlotNode *next; } LvlSlotNode;
+
 typedef struct LvlSlotCtx { char prefix[0x50]; LvlSlotNode *head; } LvlSlotCtx;
+
+typedef struct { char *value; } StatePointer;
+
+typedef struct { char *entry[5]; } LinkTable;
+
 extern Moby *g_mothership_crowd_mobys[];
 extern float g_mothership_height_thresholds[] __attribute__((sda));
 extern float g_mothership_surface_radius[] __attribute__((sda));
@@ -80,12 +86,11 @@ extern int g_boss_part_cooldown_frames __attribute__((sda));
 extern int g_boss_half_time_frames __attribute__((sda));
 extern int g_boss_part_index __attribute__((sda));
 extern float g_boss_blast_range __attribute__((sda));
-extern int g_charged_l23_blast_timer __attribute__((sda));
+extern int g_charged_blast_timer_l23 __attribute__((sda));
 extern float g_mothership_max_health __attribute__((sda));
 extern int g_boss_part_hit_counter[] __attribute__((sda));
 extern int g_boss_player_seen_flag __attribute__((sda));
 
-extern int player_slot_has_object(unsigned int);
 extern int charged_shot_get_for_owner(int);
 extern void charged_shot_release(int, int);
 extern void boss_turn_gun_toward_target(char *);
@@ -116,12 +121,10 @@ extern void mothership_update_charged_blast(char *);
 extern void boss_update_effect_pools(char *);
 extern void boss_update_damage_phases_us2(char *);
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
-extern int hero_l22_set_move_state_us2(int, int);
+extern int hero_set_move_state_l22_us2(int, int);
 extern char *effect_create_attached(char *, char *);
 
-typedef struct { char *value; } StatePointer;
 /* The five attached objects listed at state + 0x358. */
-typedef struct { char *entry[5]; } LinkTable;
 
 /* Per-frame update of the Mothership Boss Part (moby class 3967): reads the hero, runs the state machine and keeps its attached parts in place. */
 void mothership_boss_part_update_us2(Moby *object)
@@ -396,7 +399,7 @@ state10:
                 qcopy_nc(*children + 0xe0, *links + 0xe0);
                 qcopy_nc(*children + 0x10, *links + 0x10);
                 (*(unsigned short *)((*children) + 0x34)) &= 0xbff9;
-                *(int *)(*children + 0x98) = *(int *)(*(char **)(*children + 0x24) + 0x10);
+                *(int *)(*children + 0x98) = ((Moby *)*children)->pclass->collision;
                 if (enable)
                     (*(unsigned short *)((*children) + 0x34)) &= 0xffbe;
             }
@@ -532,8 +535,8 @@ state20:
         cancel_hero_item_animation();
         release_moby_animation_slot((LvlSlotCtx *)g_hero.moby, &g_hero.vehicle_hp);
         g_hero.giant_clank_high_jump = 0;
-        hero_l22_set_move_state_us2(HERO_STATE_IDLE, 1);
-        g_charged_l23_blast_timer = 0;
+        hero_set_move_state_l22_us2(HERO_STATE_IDLE, 1);
+        g_charged_blast_timer_l23 = 0;
         return;
     }
 state_default:

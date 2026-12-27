@@ -26,29 +26,29 @@ extern float g_cam_blend_end_offset[4] MACRO_ADDR;
 void BlendCameraPose_pal(Moby *object)
 {
     BlendWorkspace local;
-    SpinningObjectVars *vars=object->pvars;
-    float start_angle,end_angle,start_length,end_length,start_height,end_height,angle,length;
+    SpinningObjectVars *state=object->pvars;
+    float startAngle,endAngle,startLength,endLength,startHeight,endHeight,angle,length;
     float *position;
-    if (vars->linked_moby==-1) return;
-    if (vars->grow<1.0f) math_step_value_toward_target(&vars->grow,1.0f,(float *)&vars->grow_speed,PAL_ACCEL(0.00018500001f),PAL_ACCEL(0.00018500001f),0.013320001f);
-    euler_rotation_basis(local.source,vars->rotation);
-    if (vars->grow<1.0f) {
-        start_angle=fast_arc_tan(g_cam_blend_start_offset[0],g_cam_blend_start_offset[1]);
-        end_angle=fast_arc_tan(g_cam_blend_end_offset[0],g_cam_blend_end_offset[1]);
-        start_length=vec_length_xy(g_cam_blend_start_offset);
-        end_length=vec_length_xy(g_cam_blend_end_offset);
-        start_height=g_cam_blend_start_offset[2]; end_height=g_cam_blend_end_offset[2];
-        angle=math_move_angle_toward_target(start_angle,end_angle,vars->grow);
-        length=(end_length-start_length)*vars->grow+start_length;
+    if (state->linked_moby==-1) return;
+    if (state->grow<1.0f) math_step_value_toward_target(&state->grow,1.0f,(float *)&state->grow_speed,PAL_ACCEL(0.00018500001f),PAL_ACCEL(0.00018500001f),0.013320001f);
+    euler_rotation_basis(local.source,state->rotation);
+    if (state->grow<1.0f) {
+        startAngle=fast_arc_tan(g_cam_blend_start_offset[0],g_cam_blend_start_offset[1]);
+        endAngle=fast_arc_tan(g_cam_blend_end_offset[0],g_cam_blend_end_offset[1]);
+        startLength=vec_length_xy(g_cam_blend_start_offset);
+        endLength=vec_length_xy(g_cam_blend_end_offset);
+        startHeight=g_cam_blend_start_offset[2]; endHeight=g_cam_blend_end_offset[2];
+        angle=math_move_angle_toward_target(startAngle,endAngle,state->grow);
+        length=(endLength-startLength)*state->grow+startLength;
         local.position[0]=FastCos(angle)*length;
         local.position[1]=FastSin(angle)*length;
         local.position[2]=0.0f;
-        local.position[2]=(end_height-start_height)*vars->grow+start_height;
+        local.position[2]=(endHeight-startHeight)*state->grow+startHeight;
     } else { qcopy(local.position,g_cam_blend_end_offset); }
     position=local.position;
     matrix_mul_vec3(position,position,local.source);
-    FastVecAdd(position,position,vars->last_position);
-    quaternion_nlerp(&local.quaternion,g_cam_blend_start_rotation,g_cam_blend_end_rotation,vars->grow);
+    FastVecAdd(position,position,state->last_position);
+    quaternion_nlerp(&local.quaternion,g_cam_blend_start_rotation,g_cam_blend_end_rotation,state->grow);
     quaternion_to_rotation_basis(&local.quaternion,local.rotation);
     mat_get_euler_angles((float *)local.rotation,(float *)&local.angles);
     object_copy_vector_to_selected(position);

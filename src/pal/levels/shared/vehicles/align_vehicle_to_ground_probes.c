@@ -18,7 +18,7 @@ typedef struct AlignVehicleToGroundProbes2Vars {
 /* align_vehicle_to_ground_probes_pal needs -g (the division keeps its line label, retail's nop
    pair) on top of the -G8 small data, so it has a unit of its own. */
 
-extern RefL000040166800 ref_L00_00401668_00;
+extern RefL000040166800 g_ground_probe_order_2;
 
 extern float g_spider_ground_probe_offsets[8][4];
 extern float g_spider_ground_probe_points[8][4];
@@ -42,7 +42,7 @@ void align_vehicle_to_ground_probes_pal(Moby *object)
     float edges[8][4];
     float offset[4], center[4], normal[4];
     AlignVehicleToGroundProbes2Vars *state = object->pvars;
-    RefL000040166800 order = ref_L00_00401668_00;
+    RefL000040166800 order = g_ground_probe_order_2;
     float a[4], b[4], c[4], axis[4], matrix[12];
     float target[4];
     int count, hit, i;

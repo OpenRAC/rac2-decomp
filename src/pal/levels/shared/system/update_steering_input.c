@@ -1,6 +1,7 @@
 /* UpdateSteeringInput_pal, the PAL copy of UpdateSteeringInput: the same C, where the roll and combo
    timers scale to 50 Hz (the tunables are read as ints) and roll_inverse is stored before roll_delay. */
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_frames.h"
 #include "enums/level.h"
 #include "structs/vector.h"
@@ -8,12 +9,13 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "structs/pad.h"
+#include "game/camera.h"
+#include "game/system.h"
 
 /* The steering input reader. The controller block's analog stick and button words are read
    through the plain symbol (lui/addiu), its small tunables through $gp, so the unit is -G8.
    -frac2-zero-ti-por gives the quadword zero of the axis vector (por + sq) and
    -frac2-hazard-labels keeps the deadzone division's join label on its mtc1 hazard nop. */
-
 
 typedef struct {
     char pad0[0x108];
@@ -68,15 +70,13 @@ extern int g_ship_roll_duration __attribute__((sda));
 extern int g_ship_combo_delay __attribute__((sda));
 extern int g_ship_state __attribute__((sda));
 extern int g_ship_combo_enabled __attribute__((nosda));
-extern void cam_load_parameter_set(char *);
-extern int path_is_touching_linked_point(char *);
 extern int ship_update_turn_animation_pal(char *);
 
 /* Reads the stick and buttons into pitch and yaw rates for the ship, and handles the barrel roll and double-tap combo timers (PAL: 50 Hz). */
-void UpdateSteeringInput_pal(char *obj, float *yaw_rate, float *pitch_rate)
+void UpdateSteeringInput_pal(Camera *obj, float *yawRate, float *pitchRate)
 {
     float axis[4] __attribute__((aligned(16)));
-    InputMode *state = (InputMode *)(*(char **)(obj + 0x70) + 0x50);
+    InputMode *state = (InputMode *)((char *)obj->state_buf + 0x50);
     float vertical, horizontal;
     RollState *roll;
 
@@ -141,22 +141,22 @@ void UpdateSteeringInput_pal(char *obj, float *yaw_rate, float *pitch_rate)
             state->mode = 2;
     }
     if (ship_update_turn_animation_pal(obj)) {
-        *pitch_rate = (*yaw_rate = 0.0f);
+        *pitchRate = (*yawRate = 0.0f);
     }
-    *pitch_rate = (-vertical * 0.017453294f) * state->pitch_limit;
-    *yaw_rate = (horizontal * 0.017453294f) * state->yaw_limit;
-    state->pitch = math_step_spring_damper_clamped(&state->pitch_velocity, state->pitch, *pitch_rate,
+    *pitchRate = (-vertical * 0.017453294f) * state->pitch_limit;
+    *yawRate = (horizontal * 0.017453294f) * state->yaw_limit;
+    state->pitch = math_step_spring_damper_clamped(&state->pitch_velocity, state->pitch, *pitchRate,
                                  state->pitch_params[0], state->pitch_params[1], state->pitch_params[2]);
-    state->yaw = math_step_spring_damper_clamped(&state->yaw_velocity, state->yaw, *yaw_rate,
+    state->yaw = math_step_spring_damper_clamped(&state->yaw_velocity, state->yaw, *yawRate,
                                state->yaw_params[0], state->yaw_params[1], state->yaw_params[2]);
     {
-        SteeringRecord *record = *(SteeringRecord **)(obj + 0x70);
+        SteeringRecord *record = obj->state_buf;
         record->value = math_step_spring_damper_clamped(&record->velocity, record->value, vertical,
                                       g_ship_roll_vec_x, g_ship_roll_vec_y, g_ship_roll_vec_z);
     }
-    *pitch_rate = state->pitch;
-    *yaw_rate = state->yaw;
-    roll = (RollState *)(*(char **)(obj + 0x70) + 0xD4);
+    *pitchRate = state->pitch;
+    *yawRate = state->yaw;
+    roll = (RollState *)((char *)obj->state_buf + 0xD4);
     if (roll->roll_timer && FastDecTimer(&roll->roll_timer))
         roll->roll_direction = 0;
     if (roll->roll_delay == 0) {

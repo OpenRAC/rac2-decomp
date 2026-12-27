@@ -27,7 +27,6 @@ extern int g_current_map_index __attribute__((sda));
 extern CameraSystem g_camera_l05;
 extern CollisionHit g_collision_hit_l05;
 extern Vec4 g_zero_vector_l05 MACRO_ADDR;
-extern void EmitParticlePairBurst(void *,int,int,int);
 extern void gfx_draw_glowing_strip(void *,void *,u32,int,float);
 /* Update active object callbacks, then advance and resolve the projectile pool. */
 void UpdateSpaceProjectilePool(void *unused)

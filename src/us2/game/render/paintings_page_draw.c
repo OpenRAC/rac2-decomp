@@ -7,7 +7,6 @@
 #include "structs/ui_us2.h"
 
 extern void SetupGifPaging(s32);
-extern void DrawMenuNavigationFramesAndLabels(s32, s32);
 extern UiState *g_ui;
 extern s32 g_screen_width;
 extern f32 g_menu_alpha_scale;
@@ -33,23 +32,23 @@ static __inline__ s32 hud_coord(f32 value, f32 scale, f32 half, s32 active)
 }
 
 s32 paintings_page_draw_us2(void) {
-    f32 depth, scale, half;
+    f32 z, scale_y, half;
     s32 sprite;
     s32 center, one;
 
     SetupGifPaging(0);
-    depth = 0.0f;
+    z = 0.0f;
     one = 1;
     sprite = image_table_find(g_ui->images, 0xDE);
-    gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)ref_US2_002D3138_01, 1.0f, g_menu_alpha_scale, depth);
+    gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)ref_US2_002D3138_01, 1.0f, g_menu_alpha_scale, z);
     sprite = image_table_find(g_ui->images, 0xDF);
-    gfx_draw_scaled_object_two_axes(sprite, 0x60241700, (f32)(g_screen_width / 2), (f32)ref_US2_002D3138_01, 1.0f, g_menu_alpha_scale, depth);
+    gfx_draw_scaled_object_two_axes(sprite, 0x60241700, (f32)(g_screen_width / 2), (f32)ref_US2_002D3138_01, 1.0f, g_menu_alpha_scale, z);
     sprite = image_table_find(g_ui->images, 0xE0);
-    gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)ref_US2_002D3138_01, 1.0f, g_menu_alpha_scale, depth);
+    gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)ref_US2_002D3138_01, 1.0f, g_menu_alpha_scale, z);
     DrawMenuNavigationFramesAndLabels(ref_US2_002D3138_02 != 0, ref_US2_002D3138_02 != 5);
-    scale = g_hud_scale;
+    scale_y = g_hud_scale;
     half = 0.5f;
-    AppendScreenRectPacket(66, hud_coord(330.0f, scale, half, one), 463, hud_coord(332.0f, scale, half, one), 0x55F0C070, 0);
+    AppendScreenRectPacket(66, hud_coord(330.0f, scale_y, half, one), 463, hud_coord(332.0f, scale_y, half, one), 0x55F0C070, 0);
     center = g_screen_width / 2;
     text_draw_centered_small(center, 311, (u64)0x80F0F0F0, GetLocalizedString(g_page_viewer_text_table[ref_US2_002D3138_02].text), -1);
     text_draw_centered_small(0x1B0, 0x177, (u64)0x80F0F0F0, GetLocalizedString(0x2BE5), -1);

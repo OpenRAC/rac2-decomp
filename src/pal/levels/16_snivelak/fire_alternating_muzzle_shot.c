@@ -27,33 +27,33 @@ extern char *SpawnEA7Moby_pal(char *, char *, char *, s32, f32);
 /* Once the refire timer runs out while a fire button is held: places the alternating muzzle
    and the aim point in the turret's frame, aims at the hit of a ray (or the camera-line
    collision point, or the far end of the camera line), spawns the projectile and rearms. */
-void FireAlternatingMuzzleShot_pal(Moby *moby) {
+void FireAlternatingMuzzleShot_pal(Moby *self) {
     char muzzle[16], aim[16], far[16], near[16], velocity[16];
-    SnivelakTurretVars *state = moby->pvars;
+    SnivelakTurretVars *vars = self->pvars;
     f32 speed;
 
-    if (!fast_dec_word_timer(&state->timer)) return;
+    if (!fast_dec_word_timer(&vars->timer)) return;
     if (!(g_pad_state.held & (PAD_CIRCLE | PAD_SQUARE))) return;
-    matrix_mul_vec3(muzzle, g_turret_vector_table_gp[state->gun_side], moby->rot_rows);
-    FastVecAdd(muzzle, muzzle, moby->position);
-    matrix_mul_vec3(aim, g_turret_aim_params_gp, moby->rot_rows);
-    FastVecAdd(aim, aim, moby->position);
+    matrix_mul_vec3(muzzle, g_turret_vector_table_gp[vars->gun_side], self->rot_rows);
+    FastVecAdd(muzzle, muzzle, self->position);
+    matrix_mul_vec3(aim, g_turret_aim_params_gp, self->rot_rows);
+    FastVecAdd(aim, aim, self->position);
     vec_scale_to_length(near, g_camera_l16.matrix[0], 2.0f);
     FastVecAdd(near, near, g_camera_l16.pos);
     vec_scale_to_length(far, g_camera_l16.matrix[0], 120.0f);
     FastVecAdd(far, far, g_camera_l16.pos);
-    moby->collision = 0;
+    self->collision = 0;
     if (coll_process_hit(aim, 0, g_hero.moby, 0, g_turret_aim_params[3]) && (char *)g_collision_hit_l16.moby)
-        FastVecSub(velocity, (char *)g_collision_hit_l16.moby + 0x10, muzzle);
+        FastVecSub(velocity, g_collision_hit_l16.moby->position, muzzle);
     else if (CollLine(near, far, 0, g_hero.moby, 0))
         FastVecSub(velocity, g_collision_hit_l16.point.i, muzzle);
     else
         FastVecSub(velocity, far, muzzle);
     vec_scale_to_length(velocity, velocity, g_turret_aim_velocity_scale * PAL_SPEED(PER_SEC(1)));
     speed = g_turret_aim_speed;
-    moby->collision = moby->pclass->collision;
+    self->collision = self->pclass->collision;
     if (g_extras_unlocked_flag[0]) speed *= 5.0f;
-    SpawnEA7Moby_pal(moby, velocity, muzzle, 0, speed);
-    state->timer = PAL_FRAMES(g_turret_aim_init_word);
-    state->gun_side = (state->gun_side + 1) & 1;
+    SpawnEA7Moby_pal(self, velocity, muzzle, 0, speed);
+    vars->timer = PAL_FRAMES(g_turret_aim_init_word);
+    vars->gun_side = (vars->gun_side + 1) & 1;
 }

@@ -9,6 +9,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "game/particles.h"
 typedef struct {
     char pad00[0x10];
     short frames, mode;
@@ -20,8 +21,6 @@ typedef struct {
 extern unsigned char g_beam_weapon_index[];
 extern unsigned int g_beam_spawn_slot_counter __attribute__((sda));
 extern CameraSystem g_camera_l00;
-extern void moby_build_axis_vectors(char *, char *);
-extern void trail_store_sample(void *);
 
 /* Spawn and configure one moving beam effect. */
 char *beam_spawn_moving(void *position, void *velocity, int handle, int mode)

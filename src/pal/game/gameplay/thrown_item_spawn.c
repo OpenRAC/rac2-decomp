@@ -21,13 +21,13 @@ typedef struct {
     float x70;
     int x74;
     int x78;
-} Vars;
+} ThrownItemVars;
 extern int g_level_frame_count;
 
 /* Creates a thrown item moby at the position, with random spin speeds (PAL build). */
 unsigned char *thrown_item_spawn_pal(int owner, void *pos) {
     Moby *obj = (unsigned char *)CreateMoby(MOBY_CLASS_HELD_BOT);
-    Vars *data;
+    ThrownItemVars *data;
 
     if (obj) {
         obj->scale *= 0.5f;

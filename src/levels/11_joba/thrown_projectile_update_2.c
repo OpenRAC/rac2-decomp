@@ -18,7 +18,7 @@ extern int g_spark_puff_color __attribute__((sda));
 extern CollisionHit g_collision_hit_l11 NOT_SDA;
 
 /* Updates a thrown projectile moby: it flies forward leaving a particle trail, then explodes on hitting something, running out of range, or when the level changes. Moby class 3707. */
-void thrown_l11_projectile_update_2(Moby *moby)
+void thrown_projectile_update_2_l11(Moby *moby)
 {
     float next[4], velocity[4], zero[4];
     ThrownProjectile3707Vars *vars = moby->pvars;

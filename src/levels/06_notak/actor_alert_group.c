@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/water_pool.h"
 #include "structs/path.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -20,7 +21,6 @@
 #include "structs/voice.h"
 #include "game/render.h"
 
-
 extern Moby *g_moby_pool_start_l06 __attribute__((sda));
 
 extern u8 *g_moby_group_lists_l06[];
@@ -35,10 +35,6 @@ extern int g_effect_group_counts[] SDATA(D_L06_001B1858);
 extern int g_effect_context_a SDATA(D_L06_001B187C);
 extern int g_effect_context_b SDATA(D_L06_001B1880);
 extern void effect_pool_clear(void);
-typedef struct {
-    int kind, count; char *items, *models, *data; int *states; char *aux, *more;
-    int *a, *b; unsigned char *owner; void (*update)(void), (*callback)(void);
-} Context;
 
 /* Marks every actor in the object's group as alerted. */
 void actor_alert_group(Moby *moby)
@@ -76,7 +72,6 @@ extern char g_str_notak_debug_b[];
 extern void STUB_printf(const char *, ...);
 /* Alerts the actors in the object's group and tells its marker objects to light up. */
 extern void actor_alert_group_and_markers(Moby *);
-extern void moby_l06_explode_and_remove(char *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 
 /* A Notak enemy's update (spawn-time setup, then the shared distance, target and ground
@@ -153,7 +148,7 @@ void notak_enemy_update(Moby *moby)
     if (hit_result != 0) {
         actor_alert_group_and_markers(moby);
         if (hit_result >= 4)
-            moby_l06_explode_and_remove(moby);
+            moby_explode_and_remove_l06(moby);
     }
     if (moby->position[2] < 48.0f) {
         SetDeathBits(moby, 0, 3);
@@ -222,7 +217,6 @@ typedef struct {
     float blend;
     int stamp;
 } L06Cfg;
-
 
 typedef struct {
     int a;
@@ -310,7 +304,7 @@ void marker_draw_group(Moby *self)
                         entity_vars = entity->pvars;
                         FastVecScale(corner, &g_marker_corner_vec, entity_vars->scale);
                         transform_vector(corner, corner, &entity_vars->vec);
-                        gfx_l00_draw_billboard_quad(corner,
+                        gfx_draw_billboard_quad_l00(corner,
                                           FastTweenColor(g_marker_tween_colors[0], g_marker_tween_colors[1],
                                                         entity_vars->blend),
                                           entity_vars->scale * 0.2f, 0.08f);
@@ -393,8 +387,8 @@ int follower_init_and_check_hits(Moby *moby)
         moby_set_state(moby, 1, 0);
         if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 0);
         moby->update_dist = 0x80; moby->draw_dist = 0x80;
-        path_l01_compute_segment_lengths(g_paths_l06[vars->current_path]);
-        path_l01_compute_segment_lengths(g_paths_l06[vars->path]);
+        path_compute_segment_lengths_l01(g_paths_l06[vars->current_path]);
+        path_compute_segment_lengths_l01(g_paths_l06[vars->path]);
         FastMemSet(&vars->joint1_turn, 0, 0x80);
     }
     vars->start_behavior = actor_choose_path_goal(moby);
@@ -417,7 +411,7 @@ int follower_init_and_check_hits(Moby *moby)
 void effect_group_update(Moby *moby)
 {
     ThermWaterVars *vars;
-    Context context;
+    WaterBody water;
     float position[4];
     int count, id, allowed;
     Moby *player = g_hero.ship_moby;
@@ -425,15 +419,15 @@ void effect_group_update(Moby *moby)
     vars = moby->pvars;
     if (!vars) return;
     count = 1;
-    if (vars->unk_18 != -1) count = g_effect_group_counts[vars->unk_18];
-    count += vars->unk_10;
-    context.kind = 48; context.count = count;
-    context.a = &g_effect_context_a; context.b = &g_effect_context_b;
-    context.items = g_effect_items; context.models = g_effect_models; context.data = g_effect_data;
-    context.states = g_effect_group_counts; context.aux = g_effect_aux_buffer; context.more = g_effect_more_data;
-    context.update = effect_pool_clear; context.callback = gfx_add_draw_callback_third;
-    context.owner = moby;
-    if (vars->unk_14 == 0 && vars->unk_18 != -1) {
+    if (vars->tile_group != -1) count = g_effect_group_counts[vars->tile_group];
+    count += vars->first_tile;
+    water.tile_total = 48; water.tile_end = count;
+    water.model_count = &g_effect_context_a; water.model_words_used = &g_effect_context_b;
+    water.tiles = g_effect_items; water.tile_places = g_effect_models; water.tile_blocks = g_effect_data;
+    water.tile_counts = g_effect_group_counts; water.model_words = g_effect_aux_buffer; water.models = g_effect_more_data;
+    water.draw = effect_pool_clear; water.add_draw_callback = gfx_add_draw_callback_third;
+    water.moby = moby;
+    if (vars->is_frozen == 0 && vars->tile_group != -1) {
         if (g_sound_state.voices[vars->sound].moby != moby || g_sound_state.voices[vars->sound].state == 0)
             vars->sound = snd_start_in_slot(20, 4, moby);
     } else {
@@ -445,8 +439,8 @@ void effect_group_update(Moby *moby)
     }
     switch (moby->state) {
     case 0:
-        water_init_object(&context);
-        water_add_splash_entry(moby, vars->unk_34);
+        water_init_object(&water);
+        water_add_splash_entry(moby, vars->splash_height);
         if (vars->cuboid_index != -1) {
             int alpha = 255;
 
@@ -454,25 +448,25 @@ void effect_group_update(Moby *moby)
         }
         /* fall through */
     case 1:
-        water_update_controller(&context);
+        water_update_controller(&water);
         break;
     case 2:
-        water_advance_controller_state(&context);
-        if (math_fabs(moby->position[2] - vars->unk_2C) <= 2 && vars->unk_18 != -1)
-            math_step_value_toward_target(&moby->position[2], &vars->rise_velocity, vars->unk_2C, .0016666667070239782f, .0016666667070239782f, .10000000894f);
+        water_advance_controller_state(&water);
+        if (math_fabs(moby->position[2] - vars->thawed_z) <= 2 && vars->tile_group != -1)
+            math_step_value_toward_target(&moby->position[2], &vars->rise_velocity, vars->thawed_z, .0016666667070239782f, .0016666667070239782f, .10000000894f);
         break;
     }
-    water_update_ripple_patches(&context);
+    water_update_ripple_patches(&water);
     if (vars->cuboid_index != -1 && !IsPointInCuboid(g_camera_l06.pos, vars->cuboid_index)) {
         allowed = 1;
         if (g_camera_l06.in_water) {
             qcopy(position, g_camera_l06.pos);
-            position[2] = *(float *)vars;
+            position[2] = vars->high_z;
             if (IsPointInCuboid(position, vars->cuboid_index)) allowed = 0;
         }
         if (allowed) {
-            for (id = vars->unk_10; id < context.count; ++id)
-                *(short *)(context.items + id * 0x1190 + 0x1E) = 0;
+            for (id = vars->first_tile; id < water.tile_end; ++id)
+                water.tiles[id].blocks = 0;
         }
     }
 }

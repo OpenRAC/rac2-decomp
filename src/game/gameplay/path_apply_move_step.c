@@ -29,24 +29,19 @@ typedef struct MobySlideVars {
 
 extern ViewParams g_view_params;
 
-extern void F4778f810_FUN_002B00D8(char *a, char *b, char *c, f32 d);
+extern void gravity_offset_position(char *a, char *b, char *c, f32 d);
 
-extern void F4778f810_FUN_00282CC0(char *a, char *b, char *c);
 
-extern void F4778f810_FUN_00283098(char *a, char *b, char *c);
 
-extern void F4778f810_FUN_00283958(char *a, char *b);
 
-extern void F4778f810_FUN_00283738(char *a, char *b, char *c);
 
-extern void F4778f810_FUN_00282CF0(char *a, char *b, char *c);
 
 typedef struct {
     u8 pad000[0x10];
     u8 at010[0x10];
     u8 at020[0x28];
     f32 f048;
-} Sub;
+} PathMovePart;
 
 /* Append an observed point index and update the original geometric descriptor. */
 typedef struct {
@@ -70,9 +65,8 @@ typedef struct SlotValueRecord {
 
 extern SlotValueRecord g_fading_text_layouts_l04[];
 
-extern char Fd8e166aa_D_001B7F80[];
+extern char g_fading_text_style[];
 
-extern int Fcdb4d905_FUN_0027A0F8(int a, int b, int c);
 
 extern void gravity_get_up_direction(float *a, float *b, int c);
 extern void coll_clamp_movement_vector(char *o, float *p, float *v);
@@ -135,7 +129,7 @@ extern OozlaTable g_fading_text_layouts;
 extern int AdvanceGroupedTableOffset(int, int *, int *);
 
 /* The index holder itself, named through the symbol the file already uses for it. */
-#define OozlaHolder ((OozlaIndex *)Fd8e166aa_D_001B7F80)
+#define OozlaHolder ((OozlaIndex *)g_fading_text_style)
 
 /* The level's state word.  It sits at a different address in every program that has
    this function (0x1B1580 in the boot, 0x1B18C0 in level 00, and so on), so it is a
@@ -171,32 +165,32 @@ extern ScreenAdjustOffsets g_screen_adjust_offsets;
 void path_apply_move_step(Moby *obj)
 {
     Vec4f tmp[6];
-    Sub *vars = (Sub *)obj->pvars;
+    PathMovePart *vars = (PathMovePart *)obj->pvars;
 
-    F4778f810_FUN_002B00D8(obj->position, (char *)vars, (char *)vars, vars->f048);
-    F4778f810_FUN_00282CC0(obj->position, obj->position, (char *)vars);
-    F4778f810_FUN_00283098((char *)tmp, vars->at020, obj->rot_rows);
-    F4778f810_FUN_00283958(vars->at010, (char *)&tmp[3]);
-    F4778f810_FUN_00283738(obj->rot_rows, (char *)&tmp[3], obj->rot_rows);
-    F4778f810_FUN_00283098((char *)&tmp[1], vars->at020, obj->rot_rows);
-    F4778f810_FUN_00282CF0((char *)&tmp[2], (char *)&tmp[1], (char *)tmp);
-    F4778f810_FUN_00282CF0(obj->position, obj->position, (char *)&tmp[2]);
+    gravity_offset_position(obj->position, (char *)vars, (char *)vars, vars->f048);
+    FastVecAdd(obj->position, obj->position, (char *)vars);
+    matrix_mul_vec3((char *)tmp, vars->at020, obj->rot_rows);
+    quaternion_to_rotation_basis(vars->at010, (char *)&tmp[3]);
+    multiply_matrix3x3(obj->rot_rows, (char *)&tmp[3], obj->rot_rows);
+    matrix_mul_vec3((char *)&tmp[1], vars->at020, obj->rot_rows);
+    FastVecSub((char *)&tmp[2], (char *)&tmp[1], (char *)tmp);
+    FastVecSub(obj->position, obj->position, (char *)&tmp[2]);
 }
 
 /* Same movement step as the one before it, kept as a separate copy for another group of objects. */
 void path_apply_move_step_copy(Moby *obj)
 {
     Vec4f tmp[6];
-    Sub *vars = (Sub *)obj->pvars;
+    PathMovePart *vars = (PathMovePart *)obj->pvars;
 
-    F4778f810_FUN_002B00D8(obj->position, (char *)vars, (char *)vars, vars->f048);
-    F4778f810_FUN_00282CC0(obj->position, obj->position, (char *)vars);
-    F4778f810_FUN_00283098((char *)tmp, vars->at020, obj->rot_rows);
-    F4778f810_FUN_00283958(vars->at010, (char *)&tmp[3]);
-    F4778f810_FUN_00283738(obj->rot_rows, (char *)&tmp[3], obj->rot_rows);
-    F4778f810_FUN_00283098((char *)&tmp[1], vars->at020, obj->rot_rows);
-    F4778f810_FUN_00282CF0((char *)&tmp[2], (char *)&tmp[1], (char *)tmp);
-    F4778f810_FUN_00282CF0(obj->position, obj->position, (char *)&tmp[2]);
+    gravity_offset_position(obj->position, (char *)vars, (char *)vars, vars->f048);
+    FastVecAdd(obj->position, obj->position, (char *)vars);
+    matrix_mul_vec3((char *)tmp, vars->at020, obj->rot_rows);
+    quaternion_to_rotation_basis(vars->at010, (char *)&tmp[3]);
+    multiply_matrix3x3(obj->rot_rows, (char *)&tmp[3], obj->rot_rows);
+    matrix_mul_vec3((char *)&tmp[1], vars->at020, obj->rot_rows);
+    FastVecSub((char *)&tmp[2], (char *)&tmp[1], (char *)tmp);
+    FastVecSub(obj->position, obj->position, (char *)&tmp[2]);
 }
 
 /* Tips the moby over its held touch point, or over the edge between two of them: adds a torque,
@@ -261,7 +255,7 @@ int moby_push_out_of_hit_point(Moby *obj)
     float depth;
 
     matrix_mul_vec3(center, pvars->center_radius, (float *)obj->rot_rows);
-    F4778f810_FUN_00282CC0((char *)center, (char *)center, obj->position);
+    FastVecAdd((char *)center, (char *)center, obj->position);
     sphere_hit = coll_test_point(center, 0x62, pvars->center_radius[3], pvars->p054);
     if (sphere_hit != 0) {
         for (i = 0; i < pvars->point_count; i++) {
@@ -275,14 +269,14 @@ int moby_push_out_of_hit_point(Moby *obj)
             if (held)
                 continue;
             matrix_mul_vec3(point, pvars->points[i], (float *)obj->rot_rows);
-            F4778f810_FUN_00282CC0((char *)point, (char *)point, obj->position);
+            FastVecAdd((char *)point, (char *)point, obj->position);
             if (coll_test_segment_hit(center, point, sphere_hit, 0) != 0) {
                 hit_data = g_collision_hit.point.f;
-                F4778f810_FUN_00282CF0((char *)depth_vector, (char *)point, (char *)hit_data);
+                FastVecSub((char *)depth_vector, (char *)point, (char *)hit_data);
                 vec_scale_to_length(hit_data + 8, hit_data + 8, 1.0f);
                 depth = FastVecDot(depth_vector, hit_data + 8);
                 vec_scale_to_length(push, hit_data + 8, -depth);
-                F4778f810_FUN_00282CC0(obj->position, obj->position, (char *)push);
+                FastVecAdd(obj->position, obj->position, (char *)push);
                 return i;
             }
         }
@@ -533,19 +527,19 @@ int vis_find_nearer_cell(float fraction, int low_x, int low_y, int low_z, int hi
 {
     int cell, other_x, other_y, other_z;
     if (fraction < 0.5f) {
-        cell = Fcdb4d905_FUN_0027A0F8(low_x, low_y, low_z);
+        cell = vis_find_cell_data(low_x, low_y, low_z);
         if (cell) return cell;
         other_x = high_x;
         other_y = high_y;
         other_z = high_z;
     } else {
-        cell = Fcdb4d905_FUN_0027A0F8(high_x, high_y, high_z);
+        cell = vis_find_cell_data(high_x, high_y, high_z);
         if (cell) return cell;
         other_x = low_x;
         other_y = low_y;
         other_z = low_z;
     }
-    return Fcdb4d905_FUN_0027A0F8(other_x, other_y, other_z);
+    return vis_find_cell_data(other_x, other_y, other_z);
 }
 
 /* Fills the visibility bitmap g_visibility_bitmap for the camera's grid cell (position / 4).
@@ -566,7 +560,7 @@ void UpdateVisibilityBitmap(void)
     x = FloatToInt(g_camera.pos[0] * scale);
     y = FloatToInt(g_camera.pos[1] * scale);
     z = FloatToInt(g_camera.pos[2] * scale);
-    vis = (unsigned char *)Fcdb4d905_FUN_0027A0F8(x, y, z);
+    vis = (unsigned char *)vis_find_cell_data(x, y, z);
     if (vis) {
         g_vis_cell_found_flag = 0;
         FastMemCopy(g_visibility_bitmap, vis, 128);

@@ -28,8 +28,6 @@ extern int g_save_slot_cursor;
 extern char g_page_title_save[];
 extern char g_page_save[];
 extern void popup_set_row_pal(char *, int);
-extern void save_start_to_slot(int, int);
-extern void menu_set_confirm_pending(void);
 extern int menu_send_request_pal(int, char *);
 extern int menu_get_pending_value_pal(void);
 extern int menu_take_pending_value_pal(void);
@@ -37,7 +35,7 @@ extern int menu_take_pending_value_pal(void);
 /* Save slot menu input: picks a slot with up and down, saves into an empty slot, or asks to confirm before overwriting a used one. */
 int save_slot_menu_update_pal(SaveMenu *menu)
 {
-    int old;
+    int oldCursor;
     int buttons;
 
     if (g_menu_system.current->focus != menu)
@@ -53,7 +51,7 @@ int save_slot_menu_update_pal(SaveMenu *menu)
         g_menu_system.card_op_text = 0xC0D;
     }
     menu->stage = 2;
-    old = menu->cursor;
+    oldCursor = menu->cursor;
     if (g_menu_system.card_op_pending != 0) {
         if (g_memcard_state.state >= CARD_FORMAT)
             return 0;
@@ -93,10 +91,10 @@ int save_slot_menu_update_pal(SaveMenu *menu)
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)g_menu_system.current, 0);
         else {
-            MenuPage *value = g_menu_system.current->back;
+            MenuPage *parentScreen = g_menu_system.current->back;
             int status;
-            if ((int)value != 0)
-                g_menu_system.next = value;
+            if ((int)parentScreen != 0)
+                g_menu_system.next = parentScreen;
             else if (g_menu_system.close_locked == 0) {
                 status = -1;
                 goto done;
@@ -135,7 +133,7 @@ done:
                 menu->stage = 1;
         }
     }
-    if (menu->cursor != old)
+    if (menu->cursor != oldCursor)
         snd_play_from_global_bank(3, 0, 0);
     return 0;
 }

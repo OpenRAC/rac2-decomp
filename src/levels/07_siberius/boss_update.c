@@ -19,7 +19,7 @@ extern RequestQueue g_request_queue_l07 NOT_SDA;
 typedef struct { u8 pad[0x30]; f32 pos[4]; u8 rest[0x40]; } PathRec;
 extern PathRec *g_cuboids_l07[] __attribute__((sda));
 extern Moby *g_moby_pool_start_l07[] __attribute__((sda));
-extern f32 g_boss_l07_turn_rate_2;
+extern f32 g_boss_turn_rate_2_l07;
 extern s32 g_boss_active_flag;
 extern s32 g_boss_frame_offset;
 extern s32 g_current_game_mode_l07;
@@ -52,7 +52,7 @@ void boss_update(Moby *moby)
     case 0:
     case 1:
         if (moby->state != 3 && moby->state != 11) boss_setup_screen_effect(moby);
-        if (moby->behavior == 0) g_boss_l07_turn_rate_2 = DEG(40);
+        if (moby->behavior == 0) g_boss_turn_rate_2_l07 = DEG(40);
         break;
     case 2:
         if (vars->camera) {

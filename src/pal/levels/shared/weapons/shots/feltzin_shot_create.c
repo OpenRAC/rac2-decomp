@@ -11,7 +11,7 @@ extern float g_projectile_scale_a __attribute__((sda));
 extern float g_projectile_scale_b __attribute__((sda));
 
 /* Creates a shot at a position flying in a direction, with a speed and lifetime based on its kind (PAL: 50 Hz speed). */
-unsigned char *feltzin_shot_create_pal(void *position, void *direction, int value, char *owner, int kind)
+unsigned char *feltzin_shot_create_pal(void *position, void *direction, int value, Moby *owner, int kind)
 {
     Moby *object;
     SpaceShotVars *state;
@@ -45,7 +45,7 @@ unsigned char *feltzin_shot_create_pal(void *position, void *direction, int valu
         qcopy(object->position, position);
         vec_scale_to_length(state, direction, speed);
         vec_scale_to_length(object->rot_rows, state, 1.0f);
-        FastVecCross(object->rot_rows[1], object->rot_rows, owner + 0xE0);
+        FastVecCross(object->rot_rows[1], object->rot_rows, owner->rot_rows[2]);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
         FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
     }

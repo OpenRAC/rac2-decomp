@@ -8,12 +8,12 @@
 extern void moby_set_ease_target_height(Moby *, f32);
 
 /* Counts down the sandfly timers; the +0x1BA one gets a fresh random value (PAL: 50 Hz scaled) when it is flagged. */
-void sandfly_tick_timers_pal(char *moby_in) {
-    Moby *moby = moby_in;
-    SandflyVars *vars = moby->pvars;
+void sandfly_tick_timers_pal(char *moby) {
+    Moby *self = moby;
+    SandflyVars *vars = self->pvars;
 
-    if (moby->command != 0) {
-        moby->command = 0;
+    if (self->command != 0) {
+        self->command = 0;
         if (vars->life < 0xa7) {
             vars->life = (s16)(PAL_FRAMES(math_random_int_range(0x12C, 0x168)));
         }
@@ -21,12 +21,12 @@ void sandfly_tick_timers_pal(char *moby_in) {
     if (vars->attack_kind == 2) {
         FastDecTimer(&vars->life);
     }
-    if (moby->state_time < 0x7FFD) {
-        moby->state_time += 1;
+    if (self->state_time < 0x7FFD) {
+        self->state_time += 1;
     }
     FastDecTimer(&vars->timer);
     FastDecTimer(&vars->attack_delay);
-    if (moby->state >= 2) {
-        moby_set_ease_target_height((Moby *)moby, vars->lowest_z);
+    if (self->state >= 2) {
+        moby_set_ease_target_height((Moby *)self, vars->lowest_z);
     }
 }

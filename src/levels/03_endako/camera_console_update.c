@@ -16,7 +16,6 @@ extern void camera_select_remote_view(char *, void *, void *);
 extern void console_start_remote_view(char *);
 extern void console_end_remote_view(char *);
 extern int entity_prepare_shot(void *);
-extern int level_set_table_entry(void *, void *, int);
 extern int menu_draw_two_line_panel(void);
 /* Entity pool base (256-byte entries): absolute and $gp-relative views. */
 extern Moby *g_moby_pool_start_l03 MACRO_ADDR;
@@ -87,7 +86,7 @@ void camera_console_update(Moby *obj)
             g_camera_l03.active = 1;
             g_camera_l03.mode = 0;
             moby_set_state(obj, 2, -1);
-            level_clear_table_entry(0);
+            ui_clear_late_hook(0);
         } else {
             camera_select_remote_view(obj, mat, mat + 0x10);
             object_copy_vector_to_selected(mat);
@@ -97,7 +96,7 @@ void camera_console_update(Moby *obj)
                 if (vars->moby_to_flag != -1)
                     moby_set_flag_bit(&g_moby_record_base_gp[vars->moby_to_flag], 1);
             }
-            level_set_table_entry(g_str_camera_console_entry, menu_draw_two_line_panel, 0);
+            ui_set_late_hook(g_str_camera_console_entry, menu_draw_two_line_panel, 0);
         }
         break;
     }

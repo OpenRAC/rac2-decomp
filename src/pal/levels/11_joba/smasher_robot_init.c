@@ -8,7 +8,6 @@
 #include "structs/moby.h"
 #include "pvars/smasher_robot.h"
 
-/* The private data of the object, as far as this file uses it. */
 typedef struct JobaSmasherRobotVars {
     /* 0x00 */ u8 pad_00[0x20];
     /* 0x20 */ f32 unk_20;
@@ -34,6 +33,8 @@ typedef struct JobaSmasherRobotVars {
     /* 0x4D2 */ s16 active;
 } JobaSmasherRobotVars;
 
+/* The private data of the object, as far as this file uses it. */
+
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void func_PAL_002A0F68(char *);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
@@ -56,18 +57,18 @@ void smasher_robot_init_pal(Moby *object, int mode, int active) {
     moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
                   PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
     object->unk_7F = 0;
-    object->flags = (object->flags | MOBY_IS_TARGET) & ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
+    object->flags = (object->flags | 0x1000) & 0xFFB9;
     object->collision = object->pclass->collision;
     if (state->active != 0) {
         moby_set_state(object, 4, 2);
-        object->flags |= MOBY_OWN_MATRIX;
+        object->flags |= 0x100;
         anim_start_blended_pal(object, 2, 0, 0);
         func_PAL_002A0F68(object);
         moby_spawn_linked(object, 0, 2.0f, 2.0f);
     } else {
         moby_set_state(object, 3, 0);
         object->in_view = 1;
-        object->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
+        object->flags &= 0xFEFE;
     }
     state->unk_6A = 0;
     collision = (char *)state + 0x1F0;
@@ -77,7 +78,7 @@ void smasher_robot_init_pal(Moby *object, int mode, int active) {
         if (*slot != 0) {
             *(u16 *)(*slot + 0x34) &= 0xFFFE;
             *(u8 *)(*slot + 0x31) = 1;
-            *(int *)(*slot + 0x98) = *(int *)(*(char **)(*slot + 0x24) + 0x10);
+            *(int *)(*slot + 0x98) = ((Moby *)*slot)->pclass->collision;
         }
     }
     state->mode = mode;

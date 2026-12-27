@@ -29,8 +29,6 @@
 /* The bolt that a tip belongs to. KEPT: the loop counts up the tip, not the bolt. */
 #define PIECE_OF_TIP(tip) ((LightningBolt *)((s8 *)(tip) - 0x30))
 
-extern void gfx_draw_lightning_bolt_variant(s32 owner, s32 piece);
-
 /* Draws the lightning bolts of an owner. One whose tip has arrived gets three flickering glows there. */
 void part_draw_lightning_bolts(s32 owner) {
     s32 i;

@@ -8,6 +8,7 @@
 #include "structs/pad.h"
 #include "globals/disc_player_seq_state.h"
 #include "structs/disc_table.h"
+#include "game/system.h"
 
 /* seq_update_disc_player_us2, the USA v2.00 copy of seq_update_disc_player: the same C, with the row table's text
    ids moved and the middle rows chosen by language (g_currentLanguage, g_language). The arms
@@ -33,10 +34,6 @@ extern int g_screen_width __attribute__((sda));
 extern float g_black_fade __attribute__((sda));
 /* The level's state word, a per-level external (see data_advance_to_next_item_group in path_apply_move_step.c). */
 extern int g_level_sequence_state __attribute__((sda));
-extern void table_set_slot_values(int, int, int, int, int, int, int, int, int, int, unsigned);
-extern void load_relocate_data_table_offsets(void);
-extern int data_advance_to_next_item_group(void);
-extern int data_query_shared_block(void);
 
 /* Plays the disc player sequence: registers the row table, then streams each row's frames from disc and advances until the sequence ends (USA v2.00: text ids moved, rows chosen by language). */
 void seq_update_disc_player_us2(void)

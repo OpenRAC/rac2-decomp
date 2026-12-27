@@ -8,8 +8,8 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "game/particles.h"
 
-extern void part_spawn_spinning_effect_record(void *, void *, int, float, float);
 extern float g_facing_speed_a_min __attribute__((sda));
 extern float g_facing_speed_a_max __attribute__((sda));
 extern float g_facing_lift_a_min __attribute__((sda));
@@ -33,7 +33,7 @@ extern char g_str_spawn_link_debug_d[];
 extern LevelPath *g_paths_l06[];
 
 extern void STUB_printf(char *, ...);
-extern void path_l06_compute_segment_lengths(char *a0);
+extern void path_compute_segment_lengths_l06(char *a0);
 extern int actor_classify_headroom(char *a0, char *a1);
 extern void actor_start_size_anim(unsigned char *a0, u8 *a1);
 
@@ -104,7 +104,7 @@ int spawn_record_resolve_links(Moby *moby, Moby4070Vars *vars)
     }
     path_a = g_paths_l06[path_idx_a];
     vars->path = path_a;
-    path_l06_compute_segment_lengths(path_a);
+    path_compute_segment_lengths_l06(path_a);
     path_idx_b = vars->path_idx_b;
     if (path_idx_b == -1) {
         STUB_printf(g_str_spawn_link_debug_b, ((u8 *)moby - (u8 *)g_moby_pool_start_l06) >> 8);
@@ -112,7 +112,7 @@ int spawn_record_resolve_links(Moby *moby, Moby4070Vars *vars)
     }
     path_b = g_paths_l06[path_idx_b];
     vars->path_b = path_b;
-    path_l06_compute_segment_lengths(path_b);
+    path_compute_segment_lengths_l06(path_b);
     anchor_idx = vars->anchor_idx;
     if (anchor_idx == -1) {
         STUB_printf(g_str_spawn_link_debug_c, ((u8 *)moby - (u8 *)g_moby_pool_start_l06) >> 8);

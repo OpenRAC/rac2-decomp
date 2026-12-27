@@ -12,15 +12,14 @@
 #include "game/collision.h"
 #include "game/hero.h"
 #include "game/particles.h"
+#include "vector_math.h"
 
 extern Vec4 g_zero_vector_l09 MACRO_ADDR;
 extern LevelPath *g_paths_l09[];
 extern u8 g_trooper_param_defaults[] SDATA(D_L09_001B10D0);
 extern float g_trooper_legs_scale __attribute__((sda));
 extern float g_trooper_limit_turn_a __attribute__((sda)),g_trooper_limit_turn_b __attribute__((sda)),g_trooper_limit_turn_c __attribute__((sda)),g_trooper_limit_turn_d __attribute__((sda)),g_trooper_legs_acceleration __attribute__((sda)),g_trooper_default_param __attribute__((sda));
-extern int FloatToInt(float),math_random_int_range(int,int);
 
-extern void FastVecSub(void *,void *,void *);
 /* Sets up a new trooper: fills in its tuning values, creates its torso and two arm parts, and picks its first animation. */
 void trooper_legs_init(Moby *moby) {
     TrooperVars *vars=moby->pvars;
@@ -71,9 +70,9 @@ void trooper_legs_init(Moby *moby) {
     moby_set_controller_speed_limits(moby,first,second,third,fourth); }
     vars->move.flags|=0x80;vars->move.weave_angle=0;vars->move.max_anim_speed=3.0f;
     vars->move.weave_max_frames=0;vars->move.weave_min_frames=0;vars->move.anim_base_speed=0;
-    if(vars->after_entry_path!=-1)path_l01_compute_segment_lengths(g_paths_l09[vars->after_entry_path]);
-    if(vars->start_path!=-1)path_l01_compute_segment_lengths(g_paths_l09[vars->start_path]);
-    if(vars->fight_path!=-1)path_l01_compute_segment_lengths(g_paths_l09[vars->fight_path]);
+    if(vars->after_entry_path!=-1)path_compute_segment_lengths_l01(g_paths_l09[vars->after_entry_path]);
+    if(vars->start_path!=-1)path_compute_segment_lengths_l01(g_paths_l09[vars->start_path]);
+    if(vars->fight_path!=-1)path_compute_segment_lengths_l01(g_paths_l09[vars->fight_path]);
     torso=CreateMoby(MOBY_CLASS_MEGACORP_TROOPER_TORSO);
     if(torso) {
         vars->torso=torso;torso->draw_dist=(u16)moby->draw_dist;torso->update_dist=moby->update_dist;

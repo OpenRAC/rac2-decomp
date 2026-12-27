@@ -6,10 +6,8 @@
 #include "structs/hit_info.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/collision.h"
 
-
-extern float coll_probe_ground_height_below(void *, int, float);
-extern int CollLine(void *, void *, int, void *, void *);
 extern s32 TransitionTaboraSlot(void *, void *, void *);
 extern CollisionHit g_collision_hit_l08;
 extern volatile float g_ground_probe_height_offset[] __attribute__((sda));
@@ -17,7 +15,7 @@ extern volatile float g_ground_probe_height_offset[] __attribute__((sda));
 /* Aims the Desert Dune Monster's sweeping attack at its target and hurts whatever it hits on the way. */
 void dune_monster_sweep_attack(Moby *actor) {
     float target[4], origin[4], desired[4], matrix[16];
-    char hit[48];
+    HitInfo hit;
     float start[4], end[4];
     DesertDuneMonsterVars *vars = actor->pvars;
     float speed = vars->speed_21C * 20.0f;
@@ -50,17 +48,17 @@ void dune_monster_sweep_attack(Moby *actor) {
     FastVecAdd(desired, desired, matrix + 12);
     distance = vec_distance_xy(vars->search_center, matrix + 12);
     if (distance < speed) {
-        *(char **)(hit + 0x10) = actor;
-        *(int *)(hit + 0x14) = 1;
-        *(float *)(hit + 0x1C) = (float)vars->info.damage;
-        *(int *)(hit + 0x20) = 1;
-        *(float *)hit = FastCos(actor->rot[2]);
-        *(float *)(hit + 4) = FastSin(actor->rot[2]);
-        *(u8 *)(hit + 0x19) = 1;
-        *(u16 *)(hit + 0x1A) = (u16)actor->oclass;
-        *(float *)(hit + 0xC) = HIT_PUSH_MARK;
-        *(float *)(hit + 8) = 1.0f;
-        *(u8 *)(hit + 0x18) = 0;
+        hit.source = actor;
+        hit.flags = 1;
+        hit.damage = (float)vars->info.damage;
+        hit.has_push = 1;
+        hit.push.f[0] = FastCos(actor->rot[2]);
+        hit.push.f[1] = FastSin(actor->rot[2]);
+        hit.strength = 1;
+        hit.source_class = (u16)actor->oclass;
+        hit.push.f[3] = HIT_PUSH_MARK;
+        hit.push.f[2] = 1.0f;
+        hit.kind = 0;
         vec_scale_to_length(start, origin, distance - 1.0f);
         FastVecAdd(start, start, matrix + 12);
         vec_scale_to_length(end, origin, distance + 1.0f);
@@ -71,10 +69,10 @@ void dune_monster_sweep_attack(Moby *actor) {
             end[2] = start[2] = coll_probe_ground_height_below(g_hero.ship_moby->position, 0, 0.5f) + g_ground_probe_height_offset[0];
         if (g_hero.ship_moby && (char *)g_collision_hit_l08.moby == g_hero.ship_moby)
             end[2] = start[2] = ((Moby *)(char *)g_collision_hit_l08.moby)->position[2] + g_ground_probe_height_offset[0];
-        if (!CollLine(start, end, 0, actor, hit)) {
+        if (!CollLine(start, end, 0, actor, &hit)) {
             start[2] -= 0.5f;
             end[2] -= 0.5f;
-            CollLine(start, end, 0, actor, hit);
+            CollLine(start, end, 0, actor, &hit);
         }
     }
     TransitionTaboraSlot(actor, matrix, desired);

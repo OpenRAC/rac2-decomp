@@ -45,7 +45,7 @@ int group_count_active_members(int group) {
     for (;;) {
         Moby *object = &g_moby_pool_start_l20[*id_list & 0x7FFF];
 
-        if ((char *)object == 0) goto end;
+        if (object == 0) goto end;
         if (object->state != 6 && (signed char)object->state >= 0) {
             count++;
         }
@@ -79,7 +79,7 @@ extern int coll_sweep_from_object(char *, char *, float, int, float, float, int,
 
 /* Moves the debris, applies gravity and damping, then sweeps for collisions. Marks the moby as
    spawned when its timer expires. */
-void falling_l20_debris_update(Moby *moby) {
+void falling_debris_update_l20(Moby *moby) {
     char *position = moby->position;
     YeedilFallingDebrisVars *state = moby->pvars;
 
@@ -110,7 +110,7 @@ void moby_chase_target_update(Moby *moby, char *target, float speed) {
     if (vec_distance_xy(moby->position, target) <= state->move.arrive_distance) {
         moby_step_controller(moby, target, speed);
     } else {
-        moby_l01_turn_toward_target(moby, target);
+        moby_turn_toward_target_l01(moby, target);
     }
 }
 
@@ -203,7 +203,7 @@ void tumbling_debris_update(Moby *moby) {
     work[2].q = 0;
     work[2].f[2] = 0.5f;
     matrix_mul_vec3(work, &work[2], moby->rot_rows);
-    quaternion_to_rotation_basis((char *)state + 0x10, &work[3]);
+    quaternion_to_rotation_basis(state->spin, &work[3]);
     multiply_matrix3x3(moby->rot_rows, &work[3], moby->rot_rows);
     matrix_mul_vec3(&work[1], &work[2], moby->rot_rows);
     FastVecSub(&work[2], work, &work[1]);
@@ -385,10 +385,8 @@ out:
     return;
 }
 
-extern int moby_is_hit_by_player_or_aim(char *);
-
 /* Updates an elevator that slides between two heights with a sound, and carries anything standing on it. */
-void elevator_l20_update(Moby *moby) {
+void elevator_update_l20(Moby *moby) {
     Vec4 pos, rot, delta;
     ElevatorVars *state = moby->pvars;
     qcopy(&pos, moby->position);
@@ -542,7 +540,7 @@ void level_start_fixed_effect(void) {
 extern CollisionHit g_collision_hit_l20;
 
 /* Moves, spins and bounces a piece of debris off walls, then fades it out and removes it. */
-void debris_l20_update(Moby *moby) {
+void debris_update_l20(Moby *moby) {
     YeedilDebrisVars *state = moby->pvars;
     float velocity_z, speed;
     char bounce[0x10];
@@ -581,5 +579,5 @@ void debris_l20_update(Moby *moby) {
     }
 }
 
-/* debris_l20_spawn_piece reaches four globals through $gp: its near miss is in
+/* debris_spawn_piece_l20 reaches four globals through $gp: its near miss is in
    nonmatching/levels/func_L20_00448A18.c and belongs in the -G8 sibling. */

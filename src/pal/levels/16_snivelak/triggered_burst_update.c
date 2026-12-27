@@ -9,10 +9,10 @@
 extern Vec4 g_zero_vector_l16 __attribute__((sda));
 extern void part_spawn_masked_debris_pal(f32, f32, f32, f32, char *, s32, char *, s32);
 extern void part_spawn_scaled_bolts_pal(char *, s32, f32);
-extern void part_l01_spawn_spark_burst_pal(f32, f32, f32, char *, char *, s32, u32, s32);
+extern void part_spawn_spark_burst_l01_pal(f32, f32, f32, char *, char *, s32, u32, s32);
 
 /* Waits for activation, emits a burst and removes the spent object. */
-void triggered_l16_burst_update_pal(Moby *self) {
+void triggered_burst_update_l16_pal(Moby *self) {
     char direction[16];
     char position[16];
     switch (self->state) {
@@ -32,7 +32,7 @@ void triggered_l16_burst_update_pal(Moby *self) {
         *(f32 *)(direction + 8) = 0.060000002f;
         vec_local_offset_to_world(self, position, 0.0f, 0.0f, self->scale * 20.0f);
         matrix_mul_vec3(direction, direction, self->rot_rows);
-        part_l01_spawn_spark_burst_pal(0.008f, 1.0f, 1.03f, position, direction, 10, 0x3F7FFF3F, 0);
+        part_spawn_spark_burst_l01_pal(0.008f, 1.0f, 1.03f, position, direction, 10, 0x3F7FFF3F, 0);
         DeleteMoby(self);
         break;
     }

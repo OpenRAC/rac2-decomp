@@ -26,7 +26,7 @@ extern int g_dobbo_spin_scale __attribute__((sda));
 extern u8 g_dobbo_spin_angle_base __attribute__((sda));
 
 /* Update for the Giant Clank Pad (moby class 3712): it picks a light colour and turns its spinning light (PAL: 50 Hz rates). */
-void giant_l09_clank_pad_update_pal(Moby *moby) {
+void giant_clank_pad_update_l09_pal(Moby *moby) {
     GiantL09ClankPadUpdateVars *vars = moby->pvars;
     char *basis;
     float spin_vec[3];

@@ -5,7 +5,7 @@
 
 /*
  * Class 3215.
- * Its update: lift_l02_update.
+ * Its update: lift_update_l02.
  */
 typedef struct MaktarNebulaLiftVars {
     /* 0x000 */ MobyBlocks blocks;

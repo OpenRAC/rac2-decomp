@@ -5,9 +5,9 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/text.h"
 
 extern int g_current_map_index;
-extern void slot_add_value_clamped(int, int);
 extern void resident_msg_box_init_localized_pal(int, int, int);
 extern Moby *g_glow_ring_target_moby __attribute__((sda));
 extern void glow_ring_draw_pulsing_sprites_2_pal(char *);

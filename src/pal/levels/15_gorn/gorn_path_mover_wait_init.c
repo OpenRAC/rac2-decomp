@@ -10,6 +10,7 @@
 #include "pvars/gorn_path_mover.h"
 #include "structs/moby.h"
 #include "structs/flight_motion.h"
+#include "game/text.h"
 
 /* Puts a path-mover object into its waiting state: sets its timers, speed and flags. */
 void gorn_path_mover_wait_init_pal(Moby *moby) {
@@ -25,7 +26,7 @@ void gorn_path_mover_wait_init_pal(Moby *moby) {
 }
 
 extern void DrawPath(char *, int, int, int, float, int);
-extern void follower_l05_update_pal(char *);
+extern void follower_update_l05_pal(char *);
 extern LevelPath *g_paths_l15[];
 extern void gorn_path_mover_init_pal(char *);
 extern void gorn_path_mover_start_follow_pal(void);
@@ -77,7 +78,7 @@ void gorn_path_mover_update_pal(char *object) {
             }
         }
         follower_set_state(mover, 0xC);
-        follower_l05_update_pal(mover);
+        follower_update_l05_pal(mover);
         moby_process_collision_hit(mover, 0, 1, 1);
         break;
     }
@@ -90,26 +91,25 @@ void gorn_path_mover_update_pal(char *object) {
 }
 
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);
-extern void level_set_object_state_field(int arg0, int value);
 
 /* Initialises a path-mover object: speed, flags, motion-data pointer, and starts it on its first path point. */
-void gorn_path_mover_init_pal(char *object) {
-    Moby *moby = object;
-    GornPathMoverVars *vars = moby->pvars;
-    FlightMotion *motion = moby_get_motion_data((unsigned char *)object);
+void gorn_path_mover_init_pal(char *moby) {
+    Moby *mover = moby;
+    GornPathMoverVars *vars = mover->pvars;
+    FlightMotion *owner = moby_get_motion_data((unsigned char *)moby);
 
-    motion->max_health = 100;
-    moby_init_spawned_sub_object_pal(moby, 1);
+    owner->max_health = 100;
+    moby_init_spawned_sub_object_pal(mover, 1);
     vars->info.health = 100.0f;
-    moby->state = 1;
-    moby->update_dist = 0xFF;
-    moby->draw_dist = 0x1FF;
-    moby->flags |= MOBY_OWN_MATRIX;
-    moby->scale = 0.2f;
+    mover->state = 1;
+    mover->update_dist = 0xFF;
+    mover->draw_dist = 0x1FF;
+    mover->flags |= MOBY_OWN_MATRIX;
+    mover->scale = 0.2f;
     vars->target_distance = PAL_SPEED(10.0f);
     vars->point_index = 0;
     vars->unk_270 = 0;
     vars->fire_delay = 0;
-    motion->path_speed = &vars->target_distance;
-    level_set_object_state_field((int)moby, 0xFFFF);
+    owner->path_speed = &vars->target_distance;
+    level_set_object_state_field((int)mover, 0xFFFF);
 }

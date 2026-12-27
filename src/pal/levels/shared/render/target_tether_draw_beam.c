@@ -27,7 +27,7 @@ typedef struct {
     Vec4 dir;
     float f40;
     float f44;
-} Ctl;
+} TargetTetherBeamControl;
 
 extern int g_target_lock_disabled __attribute__((sda));
 extern float g_tether_beam_length __attribute__((sda));
@@ -63,46 +63,46 @@ extern float g_tether_beam_phase_scale __attribute__((sda));
 extern float g_tether_beam_pulse_speed __attribute__((sda));
 extern float g_tether_beam_max_width __attribute__((sda));
 extern float g_tether_beam_min_width __attribute__((sda));
-extern Ctl *g_target_lock_aim_state __attribute__((sda));
+extern TargetTetherBeamControl *g_target_lock_aim_state __attribute__((sda));
 extern int g_level_frame_count_l00 MACRO_ADDR;
 
 extern float math_complement_power(float, int);
 
 void target_tether_draw_beam_pal(Moby *moby)
 {
-    WorldQuad packet;
-    Vec4 b;
-    Vec4 a;
-    Vec4 c;
-    Vec4 vx;
-    Vec4 vy;
-    Vec4 vz;
-    Vec4 p;
-    Ctl *control;
+    WorldQuad quad;
+    Vec4 beam_dir;
+    Vec4 side_a;
+    Vec4 side_b;
+    Vec4 along_offset;
+    Vec4 width_offset_a;
+    Vec4 width_offset_b;
+    Vec4 point;
+    TargetTetherBeamControl *tether;
     long long alpha0;
     long long alpha1;
-    int on;
-    int flag;
-    int col;
+    int button_held;
+    int odd_segment;
+    int color;
     int alpha;
     int red;
     int green;
     int blue;
-    float dist;
-    float x;
-    float t;
-    float w;
-    float u;
-    float s;
+    float target_distance;
+    float along;
+    float fraction;
+    float half_width;
+    float pulse;
+    float envelope;
     float phase;
-    float range;
-    float inv;
+    float width_range;
+    float uv_far;
 
-    control = g_target_lock_aim_state;
-    if (control == 0) {
+    tether = g_target_lock_aim_state;
+    if (tether == 0) {
         return;
     }
-    packet.tex0 = GetEffectTextureDescriptor(g_tether_texture);
+    quad.tex0 = GetEffectTextureDescriptor(g_tether_texture);
     {
         /* Two ALPHA register values: alpha1 swaps the A and B fields of alpha0. The order of
            these steps, and building each value in a local of its own, decides sched1's order
@@ -111,7 +111,7 @@ void target_tether_draw_beam_pal(Moby *moby)
         long long bShifted = (long long)g_tether_prim_field_b << 2;
         long long plain, swapped, swappedFull, plainFull;
 
-        inv = 1.0f - g_tether_uv_offset;
+        uv_far = 1.0f - g_tether_uv_offset;
         swapped = (long long)g_tether_prim_field_b | aShifted;
         plain = (long long)g_tether_prim_field_a | bShifted;
         plainFull = plain | (long long)g_tether_prim_field_c << 4;
@@ -123,161 +123,161 @@ void target_tether_draw_beam_pal(Moby *moby)
         swappedFull |= (long long)g_tether_prim_field_e << 32;
         alpha1 = swappedFull;
     }
-    packet.colors[3] = g_tether_vertex_color;
-    packet.colors[2] = g_tether_vertex_color;
-    packet.colors[1] = g_tether_vertex_color;
-    on = (g_pad_state.held & g_hero.items[0].button_mask) != 0;
-    packet.colors[0] = g_tether_vertex_color;
-    packet.alpha = alpha0;
-    packet.uv[0][0] = g_tether_uv_offset;
-    packet.uv[2][0] = g_tether_uv_offset;
-    packet.tex1 = GS_TEX1_SMOOTH;
-    packet.uv[1][0] = inv;
-    packet.uv[3][0] = inv;
-    packet.uv[0][1] = g_tether_uv_offset;
-    packet.clamp = 4;
-    packet.uv[1][1] = g_tether_uv_offset;
-    packet.uv[2][1] = inv;
-    packet.uv[3][1] = inv;
+    quad.colors[3] = g_tether_vertex_color;
+    quad.colors[2] = g_tether_vertex_color;
+    quad.colors[1] = g_tether_vertex_color;
+    button_held = (g_pad_state.held & g_hero.items[0].button_mask) != 0;
+    quad.colors[0] = g_tether_vertex_color;
+    quad.alpha = alpha0;
+    quad.uv[0][0] = g_tether_uv_offset;
+    quad.uv[2][0] = g_tether_uv_offset;
+    quad.tex1 = GS_TEX1_SMOOTH;
+    quad.uv[1][0] = uv_far;
+    quad.uv[3][0] = uv_far;
+    quad.uv[0][1] = g_tether_uv_offset;
+    quad.clamp = 4;
+    quad.uv[1][1] = g_tether_uv_offset;
+    quad.uv[2][1] = uv_far;
+    quad.uv[3][1] = uv_far;
 
-    dist = g_tether_beam_length;
+    target_distance = g_tether_beam_length;
     if (g_hero.grounded_frames == 0 || g_hero.air_frames != 0 || g_target_lock_disabled != 0 || g_hero.move_lock_timer != 0) {
-        on = 0;
+        button_held = 0;
     }
-    if (control->moby != 0 && control->moby->in_view != 0) {
-        dist = vec_distance_xy(moby->position, control->moby->position);
+    if (tether->moby != 0 && tether->moby->in_view != 0) {
+        target_distance = vec_distance_xy(moby->position, tether->moby->position);
     }
-    if (control->f44 < dist - g_tether_grow_speed * PAL_SPEED(PER_SEC(1)) && on != 0) {
-        control->f44 = control->f44 + g_tether_grow_speed * PAL_SPEED(PER_SEC(1));
-    } else if (control->f44 > dist + g_tether_shrink_speed * PAL_SPEED(PER_SEC(1)) || on == 0) {
-        control->f44 = control->f44 - g_tether_shrink_speed * PAL_SPEED(PER_SEC(1));
-        if (control->f44 < 0.0f) {
-            control->f44 = 0.0f;
+    if (tether->f44 < target_distance - g_tether_grow_speed * PAL_SPEED(PER_SEC(1)) && button_held != 0) {
+        tether->f44 = tether->f44 + g_tether_grow_speed * PAL_SPEED(PER_SEC(1));
+    } else if (tether->f44 > target_distance + g_tether_shrink_speed * PAL_SPEED(PER_SEC(1)) || button_held == 0) {
+        tether->f44 = tether->f44 - g_tether_shrink_speed * PAL_SPEED(PER_SEC(1));
+        if (tether->f44 < 0.0f) {
+            tether->f44 = 0.0f;
         }
     } else {
-        control->f44 = dist;
+        tether->f44 = target_distance;
     }
-    if (on != 0 && g_target_lock_disabled == 0 && g_hero.move_lock_timer == 0 && control->f44 > dist - 0.5f && control->moby != 0) {
-        control->f44 = 0.0f;
-        control->f40 = 0.0f;
+    if (button_held != 0 && g_target_lock_disabled == 0 && g_hero.move_lock_timer == 0 && tether->f44 > target_distance - 0.5f && tether->moby != 0) {
+        tether->f44 = 0.0f;
+        tether->f40 = 0.0f;
         g_hero.move_lock_timer = 25;
-        moby_set_flag_bit(control->moby, 1);
+        moby_set_flag_bit(tether->moby, 1);
         if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         }
     }
-    if (control->f44 > dist) {
-        control->f44 = dist;
+    if (tether->f44 > target_distance) {
+        tether->f44 = target_distance;
     }
-    control->f40 = control->f40 + g_tether_scroll_speed * PAL_SPEED(PER_SEC(1));
-    if (control->f40 > g_tether_segment_length + g_tether_segment_length) {
-        control->f40 = control->f40 - (g_tether_segment_length + g_tether_segment_length);
+    tether->f40 = tether->f40 + g_tether_scroll_speed * PAL_SPEED(PER_SEC(1));
+    if (tether->f40 > g_tether_segment_length + g_tether_segment_length) {
+        tether->f40 = tether->f40 - (g_tether_segment_length + g_tether_segment_length);
     }
-    a.q = 0;
-    a.f[0] = 1.0f;
-    vec_scale_to_length(&b, &control->dir, -1.0f);
-    b.f[2] = -b.f[2];
-    flag = 0;
-    FastVecCross(&c, &b, &a);
-    vec_scale_to_length(&c, &c, 1.0f);
-    FastVecCross(&a, &b, &c);
-    vec_scale_to_length(&a, &a, 1.0f);
-    range = g_tether_beam_max_width - g_tether_beam_min_width;
-    for (x = control->f40; x < control->f44; x += g_tether_segment_length) {
-        if (x <= control->f44) {
-            t = 0.5f;
-            if (g_tether_beam_length < control->f44) {
-                if (x < g_tether_beam_length * 0.5f) {
-                    t = x / g_tether_beam_length;
-                } else if (control->f44 - g_tether_beam_length * 0.5f < x) {
-                    t = (x - (control->f44 - g_tether_beam_length)) / g_tether_beam_length;
+    side_a.q = 0;
+    side_a.f[0] = 1.0f;
+    vec_scale_to_length(&beam_dir, &tether->dir, -1.0f);
+    beam_dir.f[2] = -beam_dir.f[2];
+    odd_segment = 0;
+    FastVecCross(&side_b, &beam_dir, &side_a);
+    vec_scale_to_length(&side_b, &side_b, 1.0f);
+    FastVecCross(&side_a, &beam_dir, &side_b);
+    vec_scale_to_length(&side_a, &side_a, 1.0f);
+    width_range = g_tether_beam_max_width - g_tether_beam_min_width;
+    for (along = tether->f40; along < tether->f44; along += g_tether_segment_length) {
+        if (along <= tether->f44) {
+            fraction = 0.5f;
+            if (g_tether_beam_length < tether->f44) {
+                if (along < g_tether_beam_length * 0.5f) {
+                    fraction = along / g_tether_beam_length;
+                } else if (tether->f44 - g_tether_beam_length * 0.5f < along) {
+                    fraction = (along - (tether->f44 - g_tether_beam_length)) / g_tether_beam_length;
                 }
-                if (t > 1.0f) {
-                    t = 1.0f;
-                } else if (t < 0.0f) {
-                    t = 0.0f;
+                if (fraction > 1.0f) {
+                    fraction = 1.0f;
+                } else if (fraction < 0.0f) {
+                    fraction = 0.0f;
                 }
-                phase = x * g_tether_beam_phase_scale;
-                u = (FastSin(math_wrap_angle_to_pi(phase + IntToFloat(g_level_frame_count_l00) * g_tether_beam_pulse_speed)) + 1.0f) * 0.5f;
-                if (u > 0.99999f) {
-                    u = 0.99999f;
-                } else if (u < 0.01f) {
-                    u = 0.01f;
+                phase = along * g_tether_beam_phase_scale;
+                pulse = (FastSin(math_wrap_angle_to_pi(phase + IntToFloat(g_level_frame_count_l00) * g_tether_beam_pulse_speed)) + 1.0f) * 0.5f;
+                if (pulse > 0.99999f) {
+                    pulse = 0.99999f;
+                } else if (pulse < 0.01f) {
+                    pulse = 0.01f;
                 }
-                w = g_tether_beam_min_width + range * math_ease_out_quad(u);
+                half_width = g_tether_beam_min_width + width_range * math_ease_out_quad(pulse);
             } else {
-                t = x / control->f44;
-                if (t > 1.0f) {
-                    t = 1.0f;
-                } else if (t < 0.0f) {
-                    t = 0.0f;
+                fraction = along / tether->f44;
+                if (fraction > 1.0f) {
+                    fraction = 1.0f;
+                } else if (fraction < 0.0f) {
+                    fraction = 0.0f;
                 }
-                w = g_tether_beam_max_width * FastSin(t * PI);
-                if (t > g_tether_beam_max_width) {
-                    t = g_tether_beam_max_width;
-                } else if (t < 0.01f) {
-                    t = 0.01f;
+                half_width = g_tether_beam_max_width * FastSin(fraction * PI);
+                if (fraction > g_tether_beam_max_width) {
+                    fraction = g_tether_beam_max_width;
+                } else if (fraction < 0.01f) {
+                    fraction = 0.01f;
                 }
             }
-            s = math_complement_power(FastSin(t * PI), 2);
-            alpha = FloatToInt((flag ? g_tether_alpha_b : g_tether_alpha_a) * s);
-            red = FloatToInt(g_tether_beam_red_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_r * IntToFloat(g_level_frame_count_l00) + x * g_tether_color_phase_r), g_tether_beam_red_freq_b * DEG(1))) + 1.0f));
-            green = FloatToInt(g_tether_beam_green_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_g * IntToFloat(g_level_frame_count_l00) + x * g_tether_beam_green_freq), g_tether_beam_green_freq_b * DEG(1))) + 1.0f));
-            blue = FloatToInt(g_tether_beam_blue_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_b * IntToFloat(g_level_frame_count_l00) + x * g_tether_beam_blue_freq_b), g_tether_beam_blue_freq_c * DEG(1))) + 1.0f));
+            envelope = math_complement_power(FastSin(fraction * PI), 2);
+            alpha = FloatToInt((odd_segment ? g_tether_alpha_b : g_tether_alpha_a) * envelope);
+            red = FloatToInt(g_tether_beam_red_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_r * IntToFloat(g_level_frame_count_l00) + along * g_tether_color_phase_r), g_tether_beam_red_freq_b * DEG(1))) + 1.0f));
+            green = FloatToInt(g_tether_beam_green_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_g * IntToFloat(g_level_frame_count_l00) + along * g_tether_beam_green_freq), g_tether_beam_green_freq_b * DEG(1))) + 1.0f));
+            blue = FloatToInt(g_tether_beam_blue_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_b * IntToFloat(g_level_frame_count_l00) + along * g_tether_beam_blue_freq_b), g_tether_beam_blue_freq_c * DEG(1))) + 1.0f));
             if ((g_pad_state.held & PAD_R1) || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
-                alpha = FloatToInt((flag ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a) * math_complement_power(FastSin(t * PI), 2));
-                if (x < control->f44 * 0.5f) {
-                    alpha = FloatToInt(flag ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a);
+                alpha = FloatToInt((odd_segment ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a) * math_complement_power(FastSin(fraction * PI), 2));
+                if (along < tether->f44 * 0.5f) {
+                    alpha = FloatToInt(odd_segment ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a);
                 }
-                col = red | (green << 8);
-                col = col | (blue << 16);
-                col = col | (alpha << 24);
-                packet.colors[3] = col;
-                packet.colors[2] = col;
-                packet.colors[1] = col;
-                packet.colors[0] = col;
+                color = red | (green << 8);
+                color = color | (blue << 16);
+                color = color | (alpha << 24);
+                quad.colors[3] = color;
+                quad.colors[2] = color;
+                quad.colors[1] = color;
+                quad.colors[0] = color;
             } else {
-                col = red | (green << 8);
-                col = col | (blue << 16);
-                col = col | (alpha << 24);
-                packet.colors[3] = col;
-                packet.colors[2] = col;
-                packet.colors[1] = col;
-                packet.colors[0] = col;
+                color = red | (green << 8);
+                color = color | (blue << 16);
+                color = color | (alpha << 24);
+                quad.colors[3] = color;
+                quad.colors[2] = color;
+                quad.colors[1] = color;
+                quad.colors[0] = color;
             }
-            flag ^= 1;
+            odd_segment ^= 1;
 
-            vec_scale_to_length(&vx, &b, x);
-            vec_scale_to_length(&vy, &a, w);
-            vec_scale_to_length(&vz, &c, w);
-            FastVecSub(&p, &control->pos, &vx);
-            *(VecQuad *)packet.corners[3] = (VecQuad)p.q;
-            FastVecAdd(&p, packet.corners[3], &vz);
-            *(VecQuad *)packet.corners[1] = (VecQuad)p.q;
-            FastVecSub(&p, packet.corners[1], &vy);
-            *(VecQuad *)packet.corners[0] = (VecQuad)p.q;
-            FastVecSub(&p, packet.corners[3], &vy);
-            *(VecQuad *)packet.corners[2] = (VecQuad)p.q;
-            draw_world_quad(&packet, 0, 1);
-            FastVecAdd(&p, packet.corners[1], &vy);
-            *(VecQuad *)packet.corners[0] = (VecQuad)p.q;
-            FastVecAdd(&p, packet.corners[3], &vy);
-            *(VecQuad *)packet.corners[2] = (VecQuad)p.q;
-            draw_world_quad(&packet, 0, 1);
-            FastVecSub(&p, packet.corners[3], &vz);
-            *(VecQuad *)packet.corners[1] = (VecQuad)p.q;
-            FastVecSub(&p, packet.corners[2], &vz);
-            *(VecQuad *)packet.corners[0] = (VecQuad)p.q;
-            draw_world_quad(&packet, 0, 1);
-            FastVecSub(&p, packet.corners[1], &vy);
-            *(VecQuad *)packet.corners[0] = (VecQuad)p.q;
-            FastVecSub(&p, packet.corners[3], &vy);
-            *(VecQuad *)packet.corners[2] = (VecQuad)p.q;
-            draw_world_quad(&packet, 0, 1);
-            if (flag) {
-                packet.alpha = alpha1;
+            vec_scale_to_length(&along_offset, &beam_dir, along);
+            vec_scale_to_length(&width_offset_a, &side_a, half_width);
+            vec_scale_to_length(&width_offset_b, &side_b, half_width);
+            FastVecSub(&point, &tether->pos, &along_offset);
+            *(VecQuad *)quad.corners[3] = (VecQuad)point.q;
+            FastVecAdd(&point, quad.corners[3], &width_offset_b);
+            *(VecQuad *)quad.corners[1] = (VecQuad)point.q;
+            FastVecSub(&point, quad.corners[1], &width_offset_a);
+            *(VecQuad *)quad.corners[0] = (VecQuad)point.q;
+            FastVecSub(&point, quad.corners[3], &width_offset_a);
+            *(VecQuad *)quad.corners[2] = (VecQuad)point.q;
+            draw_world_quad(&quad, 0, 1);
+            FastVecAdd(&point, quad.corners[1], &width_offset_a);
+            *(VecQuad *)quad.corners[0] = (VecQuad)point.q;
+            FastVecAdd(&point, quad.corners[3], &width_offset_a);
+            *(VecQuad *)quad.corners[2] = (VecQuad)point.q;
+            draw_world_quad(&quad, 0, 1);
+            FastVecSub(&point, quad.corners[3], &width_offset_b);
+            *(VecQuad *)quad.corners[1] = (VecQuad)point.q;
+            FastVecSub(&point, quad.corners[2], &width_offset_b);
+            *(VecQuad *)quad.corners[0] = (VecQuad)point.q;
+            draw_world_quad(&quad, 0, 1);
+            FastVecSub(&point, quad.corners[1], &width_offset_a);
+            *(VecQuad *)quad.corners[0] = (VecQuad)point.q;
+            FastVecSub(&point, quad.corners[3], &width_offset_a);
+            *(VecQuad *)quad.corners[2] = (VecQuad)point.q;
+            draw_world_quad(&quad, 0, 1);
+            if (odd_segment) {
+                quad.alpha = alpha1;
             } else {
-                packet.alpha = alpha0;
+                quad.alpha = alpha0;
             }
         }
     }

@@ -6,11 +6,9 @@
 #include "game/audio.h"
 #include "structs/menu.h"
 
-
 extern CameraSystem g_camera;
 extern float g_fov_tangent[];
 
-extern int flag_is_word_set(void);
 extern s32 UpdateSoundVoices_pal(void);
 extern s16 snd_pump_music_and_disc_read_pal(int);
 
@@ -20,7 +18,7 @@ void restore_menu_display_state_pal(void)
     VecQuad *dst;
     int mode;
 
-    *(int *)(void *)&g_menu_system = 0;
+    (&g_menu_system)->state = 0;
     gfx_select_packet_buffer_setup();
     dst = (VecQuad *)g_camera.pos;
     qcopy(dst, &menu->saved_camera_pos.q);

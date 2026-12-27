@@ -1,9 +1,8 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "game/text.h"
 /* layout_text_box_lines_us2: needs -frac2-keep-block-zero-copy (cse keeps `i = length`); see
    docs/build/compiler-notes.md. */
-
-extern int text_measure_width_small(unsigned char *text, int length); /* text width */
 
 /* Text box laid out by msg_box_init_state_us2: text at +0xA8, its line table at +0x1D8. */
 typedef struct {

@@ -5,20 +5,12 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/hero.h"
 
 typedef struct {
     char pad[0x1454];
     short timer;
 } TimerState;
-
-
-
-extern int hero_get_movement_mode(void);
-extern void hero_l00_update_state_machine(void);
-extern void hero_update_collision_capsule(void);
-extern void hero_probe_ground_and_ledge(void);
-extern void hero_l00_update_timers(void);
-extern float hero_get_stick_magnitude(void);
 
 /* Updates input and history rings, then refreshes the hero's movement matrices. */
 void UpdateHeroInputAndHistory(void)
@@ -58,7 +50,7 @@ void UpdateHeroInputAndHistory(void)
         }
     }
     p->stick_magnitude = hero_get_stick_magnitude();
-    hero_l00_update_state_machine();
+    hero_update_state_machine_l00();
     p->yaw_history[p->yaw_history_index] = p->motion.rot[2];
     p->yaw_history_index = (p->yaw_history_index + 1) % 32;
     if (++p->yaw_history_count > 32)
@@ -66,15 +58,15 @@ void UpdateHeroInputAndHistory(void)
     {
         VecQuad *history = ((VecQuad *)&p->pos_history[0][0]);
         /* The next accesses update the ring counters, outside the copied vector. */
-        qcopy_nc(&history[p->pos_history_index], (char *)p + 0x80);
+        qcopy_nc(&history[p->pos_history_index], &p->motion);
     }
     p->pos_history_index = (p->pos_history_index + 1) % 32;
     if (++p->pos_history_count > 32)
         p->pos_history_count = 32;
-    euler_to_matrix(p, (char *)p + 0x90);
-    set_identity_matrix((char *)p + 0x40);
-    matrix_from_basis_rows((char *)p + 0x40, p);
+    euler_to_matrix(p, p->motion.rot);
+    set_identity_matrix(p->inv_rot_matrix);
+    matrix_from_basis_rows(p->inv_rot_matrix, p);
     hero_update_collision_capsule();
     hero_probe_ground_and_ledge();
-    hero_l00_update_timers();
+    hero_update_timers_l00();
 }

@@ -89,8 +89,8 @@ void target_lock_on_update(Moby *object,AimState *state)
             FastVecScale(&direction,entry+0xe0,descriptor->aim_height);
             FastVecAdd(&target,entry+0x10,&direction);
         } else qcopy(&target,entry+0x10);
-        if (!old || *(unsigned char *)((u8 *)old + 0x20)==254 || *(unsigned char *)((u8 *)old + 0x20)==253 ||
-            (descriptor && descriptor->health<=0.0f) || !*(unsigned char *)((u8 *)old + 0x31) || g_hero.item_near_wall) {
+        if (!old || old[32]==254 || old[32]==253 ||
+            (descriptor && descriptor->health<=0.0f) || !old[49] || g_hero.item_near_wall) {
             state->target=0; state->targetId=-1; state->height.bits=0;
         } else g_hero.aim_target=old;
     }
@@ -154,7 +154,7 @@ void target_lock_on_update(Moby *object,AimState *state)
         }
     }
     if (state->mode==1 && g_hero.state.current!=HERO_STATE_VISIBOMB && g_hero.state.current!=HERO_STATE_RIDE) {
-        if (g_hero.state.current==HERO_STATE_LOOK) hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON,1);
+        if (g_hero.state.current==HERO_STATE_LOOK) hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON,1);
         if (g_hero.vehicle_mode!=HERO_AS_RECEIVER_BOT) joint_turn_update(object,&g_target_lock_aim_angles,g_hero.vehicle_mode==HERO_AS_RECEIVER_BOT?5:0,g_target_lock_aim_acceleration,g_target_lock_aim_damping);
         if (g_hero.grounded_frames && !g_hero.air_frames && !g_target_lock_disabled && !g_hero.item_use_locked && (g_pad_state.held&g_hero.items[0].button_mask) && (g_hero.items[0].ready_frames>=16 || g_hero.vehicle_mode==HERO_AS_RECEIVER_BOT)) {
             if (!state->held) {

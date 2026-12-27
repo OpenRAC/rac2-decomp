@@ -8,13 +8,11 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/weapons.h"
 
 typedef float TurretVec4[4] __attribute__((aligned(16)));
 
 extern s32 g_megaturret_shot_param __attribute__((sda));
-
-extern char *shot_moby_create(void *, void *, float, float, float, float, unsigned char, unsigned char, unsigned char, unsigned char, unsigned short, void *);
-
 
 /* One step of an object's launch routine: fires the pending shot and counts it down. */
 void megaturret_fire_shot(Moby *moby)

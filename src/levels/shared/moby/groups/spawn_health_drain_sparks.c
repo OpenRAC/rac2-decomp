@@ -36,22 +36,22 @@ void SpawnHealthDrainSparks(char *object)
         if (g_health_l00_drain_slots[i].object != 0) {
             HealthDrainSlots *slot = &g_health_l00_drain_slots[i];
 
-            gravity_get_up_direction(slot->object + 0x10, reference, 1);
-            FastVecScale(reference, reference, *(float *)(slot->object + 0xC) * 0.0007812f);
+            gravity_get_up_direction(slot->object->position, reference, 1);
+            FastVecScale(reference, reference, slot->object->bsphere[3] * 0.0007812f);
             owner = slot->object;
-            reference[0] += *(float *)owner * 0.0009765f;
+            reference[0] += owner->bsphere[0] * 0.0009765f;
             reference[1] += owner->bsphere[1] * 0.0009765f;
             reference[2] += owner->bsphere[2] * 0.0009765f;
             for (j = 0; j < 2; j++) {
-                vec_clear_128((VecQuad *)direction);
+                vec_clear_128(direction);
                 direction[2] = math_random_float_range(PER_SEC(1), PER_SEC(1.5f));
                 magnitude = math_random_float_range(0.5f, 0.75f);
-                magnitude = *(float *)(slot->object + 0xC) * (magnitude * 0.0009765f);
+                magnitude = slot->object->bsphere[3] * (magnitude * 0.0009765f);
                 angle = math_random_angle();
                 elevation = math_random_angle();
                 vec_build_spherical_offset(position, magnitude, angle, elevation);
                 owner = slot->object;
-                position[0] += *(float *)owner * 0.0009765f;
+                position[0] += owner->bsphere[0] * 0.0009765f;
                 position[1] += owner->bsphere[1] * 0.0009765f;
                 position[2] += owner->bsphere[2] * 0.0009765f;
                 kind = math_random_int_range(1, 5);

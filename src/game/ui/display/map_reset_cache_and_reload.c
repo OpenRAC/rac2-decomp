@@ -4,6 +4,8 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "structs/disc_table.h"
+#include "game/moby.h"
+#include "game/ui.h"
 
 /* Map cache reset: calls the boot-only stub map_empty_stub, which is defined
  * in load_start_disc_entry_by_id.c, so this level-placed body lives in a unit of its own. */
@@ -12,8 +14,6 @@ extern int g_current_map_index_small __attribute__((sda));
 extern int g_map_overlay_state[];
 
 extern MenuSystem g_menu_system;
-extern void map_layout_markers(int, int);
-extern int gfx_send_buffer_slot_records(int, int, int, int);
 
 extern DiscTable g_disc_table;
 

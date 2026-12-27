@@ -19,40 +19,40 @@ extern void joint_turn_set_cheat_scale(char *, char *, float, int, int);
 extern float math_spring_float_to_goal(char *, float, float, float, float, char *);
 
 /* Keeps the actor on the ground and turns its upper body toward the player while it attacks (PAL: 50 Hz timings). */
-void actor_aim_body_at_target_pal(Moby *obj)
+void actor_aim_body_at_target_pal(Moby *moby)
 {
-    PatrolShooterVars *state = obj->pvars;
-    float height, angle, speed, limit;
+    PatrolShooterVars *vars = moby->pvars;
+    float ground_height, angle, speed, limit;
 
-    gfx_update_color_fade(obj, (char *)state + 0x50);
-    FastDecTimer(&state->attack_delay);
-    if (obj->state_time <= 0xFFFE)
-        ++obj->state_time;
-    height = coll_probe_ground_height_below(obj->position, 0, 0.5f);
-    if (math_fabs(obj->position[2] - height) < 10.0f) {
-        math_spring_float_to_goal(&obj->position[2], height, 0.001f,
-                      PAL_SPEED(PER_SEC(0.6f)), PAL_SPEED(0.18f), &state->turn_velocity);
-        if (obj->position[2] < height)
-            obj->position[2] = height;
+    gfx_update_color_fade(moby, &vars->fade);
+    FastDecTimer(&vars->attack_delay);
+    if (moby->state_time <= 0xFFFE)
+        ++moby->state_time;
+    ground_height = coll_probe_ground_height_below(moby->position, 0, 0.5f);
+    if (math_fabs(moby->position[2] - ground_height) < 10.0f) {
+        math_spring_float_to_goal(&moby->position[2], ground_height, 0.001f,
+                      PAL_SPEED(PER_SEC(0.6f)), PAL_SPEED(0.18f), &vars->turn_velocity);
+        if (moby->position[2] < ground_height)
+            moby->position[2] = ground_height;
     }
-    if (FastDiffRots(obj->rot[2],
-                      fast_arc_tan(state->aim.position[0] - obj->position[0],
-                                    state->aim.position[1] - obj->position[1]))
-            <= DEG(150) && (unsigned char)(s8)obj->behavior == 2) {
+    if (FastDiffRots(moby->rot[2],
+                      fast_arc_tan(vars->aim.position[0] - moby->position[0],
+                                    vars->aim.position[1] - moby->position[1]))
+            <= DEG(150) && (unsigned char)(s8)moby->behavior == 2) {
         angle = fast_subtract_rotations(
-            fast_arc_tan(state->aim.position[0] - obj->position[0],
-                          state->aim.position[1] - obj->position[1]),
-            obj->rot[2]);
+            fast_arc_tan(vars->aim.position[0] - moby->position[0],
+                          vars->aim.position[1] - moby->position[1]),
+            moby->rot[2]);
         speed = 0.02f;
         limit = 0.3f;
         if (angle > DEG(80))
             angle = DEG(80);
         else if (angle < -DEG(80))
             angle = -DEG(80);
-        state->joint2_turn.goal[2] = angle * 0.75f;
-        state->joint1_turn.goal[2] = angle * 0.4f;
-        joint_turn_update(obj, &state->joint1_turn, 1, speed * 1.44f, limit * 1.44f);
-        joint_turn_update(obj, &state->joint2_turn, 2, speed * 1.44f, limit * 1.44f);
-        joint_turn_set_cheat_scale(obj, &state->joint1_turn, 2.5f, 1, 1);
+        vars->joint2_turn.goal[2] = angle * 0.75f;
+        vars->joint1_turn.goal[2] = angle * 0.4f;
+        joint_turn_update(moby, &vars->joint1_turn, 1, speed * 1.44f, limit * 1.44f);
+        joint_turn_update(moby, &vars->joint2_turn, 2, speed * 1.44f, limit * 1.44f);
+        joint_turn_set_cheat_scale(moby, &vars->joint1_turn, 2.5f, 1, 1);
     }
 }

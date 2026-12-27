@@ -6,7 +6,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 
-extern CheckpointState g_level_l19_checkpoint;
+extern CheckpointState g_level_checkpoint_l19;
 
 #include "pvars/yeti_group_spawner.h"
 #include "structs/moby.h"
@@ -31,24 +31,24 @@ extern void part_spawn_masked_debris_pal(u8 *, s32, void *, s32, f32, f32, f32, 
 void yeti_group_spawner_update_pal(Moby *moby)
 {
     u8 *state;
-    s32 nibble;
+    s32 saved_count;
 
     if (moby_is_in_selected_zone(moby->position) == 0)
         return;
     state = moby->pvars;
     if (GROUP(0x120) == -1 ||
         (moby->mission != 0xFF &&
-         (g_level_l19_checkpoint.mobys.gone[(s16)(u16)moby->uid] != 0 ||
-          ((nibble = *(u8 *)(g_moby_nibble_table + (((s16) (u16)moby->uid >> 1) + (g_current_map_index << 10)))),
-           ((u16)moby->uid & 1) ? ((nibble >> 4) & 7) != 0 : (nibble & 7) != 0)))) {
+         (g_level_checkpoint_l19.mobys.gone[(s16)(u16)moby->uid] != 0 ||
+          ((saved_count = *(u8 *)(g_moby_nibble_table + (((s16) (u16)moby->uid >> 1) + (g_current_map_index << 10)))),
+           ((u16)moby->uid & 1) ? ((saved_count >> 4) & 7) != 0 : (saved_count & 7) != 0)))) {
         DeleteMoby(moby);
         return;
     }
     switch (moby->state) {
     case 0: {
-        u16 *id_ptr;
-        Moby *member;
-        u8 *member_vars;
+        u16 *p;
+        Moby *other_moby;
+        u8 *other_vars;
         f32 ground_height;
 
         ground_height = coll_probe_ground_height_below(moby->position, 0, 0.5f);
@@ -56,23 +56,23 @@ void yeti_group_spawner_update_pal(Moby *moby)
         moby->parts_left = 0x1F;
         moby->anim_speed = 0;
         moby->position[2] = ground_height;
-        FOR_EACH_ID(id_ptr, 0x120) {
-            member = &g_moby_pool_start_l19[0][*id_ptr & 0x7FFF];
-            if (member == 0)
+        FOR_EACH_ID(p, 0x120) {
+            other_moby = &g_moby_pool_start_l19[0][*p & 0x7FFF];
+            if (other_moby == 0)
                 break;
-            if (member->oclass == MOBY_CLASS_YETI) {
-                member_vars = member->pvars;
-                *(f32 *)(member_vars + 0x22C) = ((YetiGroupSpawnerVars *)state)->force + 10.0f;
-                *(s32 *)(member_vars + 0x26C) = 1;
-                *(s32 *)(member_vars + 0x274) = 1;
+            if (other_moby->oclass == MOBY_CLASS_YETI) {
+                other_vars = other_moby->pvars;
+                *(f32 *)(other_vars + 0x22C) = ((YetiGroupSpawnerVars *)state)->force + 10.0f;
+                *(s32 *)(other_vars + 0x26C) = 1;
+                *(s32 *)(other_vars + 0x274) = 1;
             }
         }
         moby_set_state(moby, 1, -1);
         break;
     }
     case 1: {
-        Moby *member;
-        f32 offset[4];
+        Moby *other_moby;
+        f32 burst_vec[4];
         s32 gone;
 
         weapon_select_aim_target(moby, -1, ((YetiGroupSpawnerVars *)state)->force, ((YetiGroupSpawnerVars *)state)->force, 0, 0);
@@ -80,39 +80,39 @@ void yeti_group_spawner_update_pal(Moby *moby)
         if (GROUP(0x138) == -1) {
             gone = 1;
         } else {
-            member = &g_moby_pool_start_l19[0][GROUP(0x138)];
-            if (member == 0 || member->state == MOBY_FREE || member->state == MOBY_DELETED)
+            other_moby = &g_moby_pool_start_l19[0][GROUP(0x138)];
+            if (other_moby == 0 || other_moby->state == MOBY_FREE || other_moby->state == MOBY_DELETED)
                 gone = 1;
         }
         if (GROUP(0x64) == 1 && gone) {
-            qzero(offset);
-            offset[2] = 0.18f;
+            qzero(burst_vec);
+            burst_vec[2] = 0.18f;
             moby->parts_left = 0;
-            part_spawn_masked_debris_pal(moby, 0x1F, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+            part_spawn_masked_debris_pal(moby, 0x1F, burst_vec, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
             PlayMobySound(0, 0, moby);
             moby_set_state(moby, 3, -1);
         }
         break;
     }
     case 3: {
-        u16 *id_ptr;
-        Moby *member;
-        u8 *member_vars;
+        u16 *p;
+        Moby *other_moby;
+        u8 *other_vars;
         s32 found = 0;
 
-        FOR_EACH_ID(id_ptr, 0x120) {
-            member = &g_moby_pool_start_l19[0][*id_ptr & 0x7FFF];
-            if (member == 0)
+        FOR_EACH_ID(p, 0x120) {
+            other_moby = &g_moby_pool_start_l19[0][*p & 0x7FFF];
+            if (other_moby == 0)
                 break;
-            if (member->oclass == MOBY_CLASS_YETI) {
-                member_vars = member->pvars;
-                if (*(s32 *)(member_vars + 0x26C) == 1) {
-                    qcopy(member->position, moby->position);
-                    qcopy(member_vars + 0x210, moby->position);
-                    member->position[2] = coll_probe_ground_height_below(member->position, 0, 1.0f);
+            if (other_moby->oclass == MOBY_CLASS_YETI) {
+                other_vars = other_moby->pvars;
+                if (*(s32 *)(other_vars + 0x26C) == 1) {
+                    qcopy(other_moby->position, moby->position);
+                    qcopy(other_vars + 0x210, moby->position);
+                    other_moby->position[2] = coll_probe_ground_height_below(other_moby->position, 0, 1.0f);
                     found = 1;
-                    *(s32 *)(member_vars + 0x26C) = 0;
-                    member->flags &= 0xFF7F;
+                    *(s32 *)(other_vars + 0x26C) = 0;
+                    other_moby->flags &= 0xFF7F;
                     break;
                 }
             }
@@ -126,30 +126,30 @@ void yeti_group_spawner_update_pal(Moby *moby)
         break;
     }
     case 2: {
-        u16 *id_ptr;
-        Moby *member;
-        u8 *member_vars;
-        s32 count;
+        u16 *p;
+        Moby *other_moby;
+        u8 *other_vars;
+        s32 idle_count;
 
         weapon_select_aim_target(moby, -1, ((YetiGroupSpawnerVars *)state)->force + 10.0f, ((YetiGroupSpawnerVars *)state)->force, 0, 0);
         if (GROUP(0x64) == 1) {
-            count = 0;
-            FOR_EACH_ID(id_ptr, 0x120) {
-                member = &g_moby_pool_start_l19[0][*id_ptr & 0x7FFF];
-                if (member == 0)
+            idle_count = 0;
+            FOR_EACH_ID(p, 0x120) {
+                other_moby = &g_moby_pool_start_l19[0][*p & 0x7FFF];
+                if (other_moby == 0)
                     break;
-                if (member->oclass == MOBY_CLASS_YETI) {
-                    member_vars = member->pvars;
-                    if (*(s32 *)(member_vars + 0x26C) == 0) {
-                        if (member->state != MOBY_FREE) {
-                            if (member->state != MOBY_DELETED)
-                                count++;
+                if (other_moby->oclass == MOBY_CLASS_YETI) {
+                    other_vars = other_moby->pvars;
+                    if (*(s32 *)(other_vars + 0x26C) == 0) {
+                        if (other_moby->state != MOBY_FREE) {
+                            if (other_moby->state != MOBY_DELETED)
+                                idle_count++;
                         }
                     }
                 }
             }
             if (g_active_yeti_count < g_max_active_yetis) {
-                if (count < 3) {
+                if (idle_count < 3) {
                     if (fast_dec_word_timer(state + 0x13C))
                         moby_set_state(moby, 3, -1);
                 }

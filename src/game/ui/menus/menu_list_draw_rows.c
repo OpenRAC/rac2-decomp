@@ -9,7 +9,6 @@ extern float g_menu_list_row_offset_y;
 
 extern float g_menu_list_row_height __attribute__((sda));
 
-
 /* Draws the rows of a menu list one under the other, giving the fourth row a different label. */
 void menu_list_draw_rows(UiListMenu *menu)
 {
@@ -31,11 +30,8 @@ void menu_list_draw_rows(UiListMenu *menu)
     }
 }
 
-extern void list_menu_draw_cursor(int *);
-extern void list_menu_draw_scroller(int);
-
 /* Draws the menu, but only when it is switched on. */
-void menu_draw_if_active(UiListMenu *menu)
+void list_menu_draw(UiListMenu *menu)
 {
     if (menu->enabled != 0) {
         sprite_draw(&menu->back);

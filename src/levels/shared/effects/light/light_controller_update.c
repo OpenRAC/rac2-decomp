@@ -6,6 +6,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 #include "globals/light_matrix_entry.h"
 
 typedef struct LightControllerState {
@@ -40,7 +41,6 @@ typedef struct LightControllerState {
     f32 step;           /* 0xE8 */
 } LightControllerState;
 
-extern f32 ComputePeriodicLightBlend(void *, f32);
 extern void set_shrub_color(void *, int, int, int);
 extern void *part_spawn_effect_record(void *, int, float);
 

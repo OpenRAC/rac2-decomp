@@ -4,12 +4,10 @@
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-
+#include "game/particles.h"
 
 #define PAIR_TEXTURE 62
 
-extern Particle *part_spawn_fading(float *position, int color, int spin, int color_index, int unk_flag, int timer,
-                                   int mode, float size);
 extern CameraSystem g_camera;
 extern int g_nanotech_duration __attribute__((sda)); /* what the timers start with */
 extern unsigned int g_spark_color_a_from __attribute__((sda));

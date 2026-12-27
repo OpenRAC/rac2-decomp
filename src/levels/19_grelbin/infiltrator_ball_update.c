@@ -31,11 +31,7 @@ extern float g_ball_decay_rate __attribute__((sda));
 
 extern void DrawPathPuzzleHud(void);
 extern void moby_set_flag_on(void *);
-extern void InitializePathPuzzle(void *);
 extern void UpdateChoicePath(void *);
-extern void path_puzzle_animate_turn(void *);
-extern void path_puzzle_update_glow_color(void *);
-extern int path_puzzle_select_node_from_stick(void *);
 
 typedef struct {
     char pad[0x40];

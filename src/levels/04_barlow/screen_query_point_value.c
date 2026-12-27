@@ -24,12 +24,11 @@
  */
 #include "pvars/hint_triggers.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 extern volatile s32 g_screen_height[] __attribute__((sda));
-extern void ref_L04_00422A00_00(void *dest, s32 *position, void *table);
-extern f32 ref_L04_00422A00_01(void *work, void *table);
-extern void ref_L04_00422A00_02(s32 *position, s32 *x, s32 *y);
-extern s32 ref_L04_00422A00_03(s32 sentinel, u16 x, u16 y, s32 width, s32 rowBytes, s32 flags, f32 *out);
 extern s32 g_screen_width;
 extern f32 g_barlow_lens_flare_sample __attribute__((sda));
 extern s8 g_barlow_camera_position[];
@@ -48,15 +47,15 @@ f32 screen_query_point_value(Moby *object) {
     s32 position_ptr;
 
     position_ptr = (int)((HintTriggersVars *)object->pvars)->hint_position;
-    ref_L04_00422A00_00(&work, (s32 *)position_ptr, g_barlow_camera_position);
-    query_result = ref_L04_00422A00_01(&work, g_barlow_camera_position + 0x230);
-    ref_L04_00422A00_02((s32 *)position_ptr, &work.x, &work.y);
+    FastVecSub(&work, (s32 *)position_ptr, g_barlow_camera_position);
+    query_result = FastVecDot(&work, g_barlow_camera_position + 0x230);
+    gfx_world_point_to_pixels((s32 *)position_ptr, &work.x, &work.y);
     if (work.x < 0 ||
         work.x >= g_screen_width - 0x10 ||
         work.y < 0 ||
         work.y >= g_screen_height[0] - 8 ||
         !(query_result > 0.0f) ||
-        ref_L04_00422A00_03(-1, (u16)work.x, (u16)work.y, 0x10, 8, 0, &g_barlow_lens_flare_sample) == -1) {
+        part_alloc_effect_slot_l00(-1, (u16)work.x, (u16)work.y, 0x10, 8, 0, &g_barlow_lens_flare_sample) == -1) {
         g_barlow_lens_flare_sample = -1.0f;
     }
     return g_barlow_lens_flare_sample;

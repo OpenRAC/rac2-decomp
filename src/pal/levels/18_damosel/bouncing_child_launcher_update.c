@@ -24,7 +24,7 @@ extern float g_turret_shot_speed_min __attribute__((sda));
 extern float g_turret_gravity __attribute__((sda));
 extern int g_turret_fire_timer_min __attribute__((sda));
 extern int g_turret_fire_timer_max __attribute__((sda));
-extern u8 g_turret_l18_muzzle_offset[] SDATA(D_L18_001B1AE0);
+extern u8 g_turret_muzzle_offset_l18[] SDATA(D_L18_001B1AE0);
 extern u8 g_turret_shot_direction[] SDATA(D_L18_001B1AF0);
 
 typedef struct {
@@ -115,7 +115,7 @@ void bouncing_child_launcher_update_pal(Moby *obj) {
                 vec_scale_to_length(velocity, g_turret_shot_direction, g_turret_shot_speed_max * 0.020000001f);
                 matrix_mul_vec3(velocity, velocity, ((float *)obj->rot_rows[0]));
                 vec_add_random_offset(velocity, g_turret_muzzle_jitter * 0.020000001f);
-                matrix_mul_vec3(position, g_turret_l18_muzzle_offset, ((float *)obj->rot_rows[0]));
+                matrix_mul_vec3(position, g_turret_muzzle_offset_l18, ((float *)obj->rot_rows[0]));
                 FastVecAdd(position, position, obj->position);
                 protopet_launch_shot(child, position, velocity);
                 low = g_turret_fire_timer_min;

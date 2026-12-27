@@ -14,6 +14,7 @@
 #include "structs/weapon_row.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
+#include "structs/path.h"
 #include "structs/particles/fading_drift_alt.h"
 #include "structs/particles/color_changing.h"
 #include "structs/particles/growing_fading.h"
@@ -35,26 +36,7 @@
  * KEPT: these are the shared helpers by other linker names, which are part of the object. The
  * comment gives the name in the headers.
  */
-extern int F250fbfa4_FUN_00282978(void *timer); /* FastDecTimer */
-extern int Ff4dd22f3_FUN_00282978(void *timer); /* FastDecTimer */
-extern int Fc40b1162_FUN_00282978(void *timer); /* FastDecTimer */
-extern void F250fbfa4_FUN_002B9180(void *particle); /* part_kill */
-extern void Ff4dd22f3_FUN_002B9180(void *particle); /* part_kill */
-extern void Fc40b1162_FUN_002B9180(void *particle); /* part_kill */
-extern void Fbdd4a4aa_FUN_002B9180(void *particle); /* part_kill */
-extern void F250fbfa4_FUN_00282CC0(void *out, void *a, void *b); /* FastVecAdd */
-extern void Ff4dd22f3_FUN_00282CC0(void *out, void *a, void *b); /* FastVecAdd */
-extern void Fbdd4a4aa_FUN_00282CC0(void *out, void *a, void *b); /* FastVecAdd */
-extern void Fbdd4a4aa_FUN_00282D30(void *out, void *vector, float scale); /* FastVecScale */
-extern void Fbdd4a4aa_FUN_00282F20(void *out, void *vector, float length); /* vec_scale_to_length */
-extern float Fbdd4a4aa_FUN_00283CE0(int value); /* IntToFloat */
-extern int Fbdd4a4aa_FUN_00283CF0(float value); /* FloatToInt */
-extern float Fbdd4a4aa_FUN_00283B98(float a, float b); /* FastAddRotations */
-extern float Fbdd4a4aa_FUN_00283198(float angle); /* FastSin */
-extern int Fbdd4a4aa_FUN_00283D38(u32 from, int to, float amount); /* FastTweenColor */
-extern float Fbdd4a4aa_FUN_002A89A8(void *position, int arg, float height); /* coll_probe_ground_height_below */
-extern void Fbdd4a4aa_FUN_002FE8D8(void *position, void *out); /* moby_get_facing_direction */
-extern void Fbdd4a4aa_FUN_00300190(void *out, void *position); /* vec_transform_or_copy */
+extern float coll_probe_ground_height_below(void *position, int arg, float height); /* coll_probe_ground_height_below */
 
 extern int g_level_frame_count __attribute__((sda));
 extern CameraSystem g_camera;
@@ -67,8 +49,8 @@ void part_update_fading_drift_alt(Particle *particle)
     int color;
     int alpha;
 
-    if (F250fbfa4_FUN_00282978(&particle->timer)) {
-        F250fbfa4_FUN_002B9180(particle);
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
         return;
     }
     fall = (FadingFall *)particle->data;
@@ -79,7 +61,7 @@ void part_update_fading_drift_alt(Particle *particle)
     velocity[1] = fall->velocity[1];
     velocity[2] = fall->velocity[2];
     velocity[3] = 0.0f;
-    F250fbfa4_FUN_00282CC0(particle->position, particle->position, velocity);
+    FastVecAdd(particle->position, particle->position, velocity);
     fall->velocity[2] -= fall->gravity;
     particle->spin += fall->spin_speed;
     particle->size += fall->size_rate;
@@ -92,8 +74,8 @@ void part_update_size_changing(Particle *particle)
     f32 velocity[4];
     int color;
 
-    if (Ff4dd22f3_FUN_00282978(&particle->timer)) {
-        Ff4dd22f3_FUN_002B9180(particle);
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
         return;
     }
 
@@ -103,7 +85,7 @@ void part_update_size_changing(Particle *particle)
     velocity[1] = fall->velocity[1];
     velocity[2] = fall->velocity[2];
     velocity[3] = 0.0f;
-    Ff4dd22f3_FUN_00282CC0(particle->position, particle->position, velocity);
+    FastVecAdd(particle->position, particle->position, velocity);
     particle->spin += fall->spin_speed;
     particle->size += fall->size_rate;
     fall->velocity[2] -= fall->gravity;
@@ -152,39 +134,39 @@ void part_update_falling_smoke(Particle *particle)
     float life_left;
     float total;
 
-    Fbdd4a4aa_FUN_00282D30(smoke->velocity, smoke->velocity, 0.9f);
+    FastVecScale(smoke->velocity, smoke->velocity, 0.9f);
     position = particle->position;
-    stop_height = Fbdd4a4aa_FUN_002A89A8(position, 0, 0.5f) + 0.25f;
+    stop_height = coll_probe_ground_height_below(position, 0, 0.5f) + 0.25f;
     if (stop_height < particle->position[2]) {
         smoke->velocity[2] -= smoke->gravity;
         particle->spin += smoke->spin_speed;
     }
-    Fbdd4a4aa_FUN_00282CC0(position, position, smoke->velocity);
+    FastVecAdd(position, position, smoke->velocity);
     if (g_level_frame_count % 10 == 0) {
         if (stop_height < particle->position[2]) {
-            smoke->sway_angle = Fbdd4a4aa_FUN_00283B98(smoke->sway_angle, 1.0f);
-            total = Fbdd4a4aa_FUN_00283198(smoke->sway_angle);
-            Fbdd4a4aa_FUN_00282F20(sway, &g_camera, total * 0.0075f);
-            Fbdd4a4aa_FUN_00282CC0(smoke->velocity, smoke->velocity, sway);
+            smoke->sway_angle = FastAddRotations(smoke->sway_angle, 1.0f);
+            total = FastSin(smoke->sway_angle);
+            vec_scale_to_length(sway, &g_camera, total * 0.0075f);
+            FastVecAdd(smoke->velocity, smoke->velocity, sway);
         }
     }
     if (particle->timer < smoke->fade_frames) {
-        life_left = Fbdd4a4aa_FUN_00283CE0(particle->timer);
-        total = Fbdd4a4aa_FUN_00283CE0(smoke->fade_frames);
-        particle->color = (Fbdd4a4aa_FUN_00283CF0(life_left / total * 128.0f) << 24) | 0x050505;
+        life_left = IntToFloat(particle->timer);
+        total = IntToFloat(smoke->fade_frames);
+        particle->color = (FloatToInt(life_left / total * 128.0f) << 24) | 0x050505;
     } else {
         particle->color = 0x9F050505;
     }
-    if (F250fbfa4_FUN_00282978(&particle->timer)) {
-        Fbdd4a4aa_FUN_002B9180(particle);
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
     }
 }
 
 /* Removes a particle once its life runs out. */
 void part_remove_expired(Particle *particle)
 {
-    if (Fc40b1162_FUN_00282978(&particle->timer)) {
-        Fc40b1162_FUN_002B9180(particle);
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
     }
 }
 
@@ -196,8 +178,8 @@ void part_update_fading_falling(Particle *particle)
     int color;
     int alpha;
 
-    if (F250fbfa4_FUN_00282978(&particle->timer)) {
-        F250fbfa4_FUN_002B9180(particle);
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
         return;
     }
     fall = (FadingFall *)particle->data;
@@ -208,7 +190,7 @@ void part_update_fading_falling(Particle *particle)
     velocity[1] = fall->velocity[1];
     velocity[2] = fall->velocity[2];
     velocity[3] = 0.0f;
-    F250fbfa4_FUN_00282CC0(particle->position, particle->position, velocity);
+    FastVecAdd(particle->position, particle->position, velocity);
     fall->velocity[2] -= fall->gravity;
     particle->spin += fall->spin_speed;
     particle->size += fall->size_rate;
@@ -291,26 +273,26 @@ void part_update_swirling(Particle *particle)
     Swirling *swirl = (Swirling *)particle->data;
     f32 push[4];
 
-    Fbdd4a4aa_FUN_00300190(position, position);
+    vec_transform_or_copy(position, position);
     swirl->alpha--;
     if (swirl->alpha < 0) {
         swirl->alpha = 0;
     }
     particle->spin++;
-    Fbdd4a4aa_FUN_00282CC0(position, swirl->velocity, position);
+    FastVecAdd(position, swirl->velocity, position);
     particle->size += 1575.0f;
-    Fbdd4a4aa_FUN_00282D30(swirl->velocity, swirl->velocity, 0.99f);
-    Fbdd4a4aa_FUN_002FE8D8(position, push);
+    FastVecScale(swirl->velocity, swirl->velocity, 0.99f);
+    moby_get_facing_direction(position, push);
     if ((particle->color & 0xFF) < 32) {
-        Fbdd4a4aa_FUN_00282D30(push, push, 0.0015f);
-        Fbdd4a4aa_FUN_00282CC0(swirl->velocity, swirl->velocity, push);
+        FastVecScale(push, push, 0.0015f);
+        FastVecAdd(swirl->velocity, swirl->velocity, push);
     } else {
-        Fbdd4a4aa_FUN_00282D30(push, push, -0.00075f);
-        Fbdd4a4aa_FUN_00282CC0(swirl->velocity, swirl->velocity, push);
+        FastVecScale(push, push, -0.00075f);
+        FastVecAdd(swirl->velocity, swirl->velocity, push);
     }
-    particle->color = Fbdd4a4aa_FUN_00283D38(particle->color & PARTICLE_RGB, 0, 0.025f) | (swirl->alpha << 24);
+    particle->color = FastTweenColor(particle->color & PARTICLE_RGB, 0, 0.025f) | (swirl->alpha << 24);
     if (swirl->alpha == 0) {
-        Fbdd4a4aa_FUN_002B9180(particle);
+        part_kill(particle);
     }
 }
 
@@ -344,11 +326,6 @@ void part_update_growing_fading(Particle *particle)
 /* ---- Path ---- */
 
 /* A path of the level: points joined by straight pieces. */
-typedef struct {
-    s32 count;
-    s32 unk_04[3];
-    f32 points[1][4]; /* count of them; what [3] means depends on the path */
-} LevelPath;
 
 #define PATH_ONLY_POSITION 1
 
@@ -391,8 +368,8 @@ void path_sample_position(LevelPath *path, int loop, float *out, float *angles, 
         index1 = index1 % count;
         index2 = index2 % count;
     }
-    qcopy(point0, path->points[index0]);
-    qcopy(point1, path->points[index1]);
+    qcopy(point0, &path->points[index0]);
+    qcopy(point1, &path->points[index1]);
     lerp_vector(out, point0, point1, t);
     if (flags & PATH_ONLY_POSITION) {
         return;
@@ -401,7 +378,7 @@ void path_sample_position(LevelPath *path, int loop, float *out, float *angles, 
         FastVecSub(direction, point1, point0);
     } else {
         /* The direction turns slowly into that of the next piece. */
-        qcopy(point2, path->points[index2]);
+        qcopy(point2, &path->points[index2]);
         FastVecSub(dir01, point1, point0);
         FastVecSub(dir12, point2, point1);
         lerp_vector(direction, dir01, dir12, t);
@@ -533,7 +510,7 @@ int save_question_buttons_draw(MenuScreen *screen)
 /* Resets the 20 saved menu slots to -1. */
 void menu_reset_slots(void)
 {
-    MenuSystem *menu = (MenuSystem *)&g_menu_system;
+    MenuSystem *menu = &g_menu_system;
     int empty = -1;
     s32 *slot = &menu->slots[19];
     int i;
@@ -927,7 +904,7 @@ int menu_entry_button_update(MenuList *list)
     return menu_list_update(list);
 }
 
-extern int resident_choice_list_update(int pressed);
+extern int ui_update_choice_list(int pressed);
 /* The stubs are empty in this build. */
 extern unsigned int stub_empty_25(void);
 extern unsigned int stub_empty_26(void);
@@ -946,7 +923,7 @@ int start_page_update(void)
     if (pressed & (PAD_START | PAD_SELECT | PAD_TRIANGLE)) {
         handled = 1;
     } else if (pressed & PAD_CROSS) {
-        handled = resident_choice_list_update(pressed);
+        handled = ui_update_choice_list(pressed);
         if (stub_empty_23() && stub_empty_24()) {
             handled = menu_handle_command(handled);
         } else if (stub_empty_26()) {
@@ -963,7 +940,7 @@ int start_page_update(void)
             handled = menu_run_action_by_index(handled);
         }
     } else {
-        resident_choice_list_update(pressed);
+        ui_update_choice_list(pressed);
     }
 
     if (handled) {
@@ -973,13 +950,13 @@ int start_page_update(void)
 }
 
 extern void SetupGifPaging(long arg);
-extern void resident_choice_list_draw(void);
+extern void ui_draw_choice_list(void);
 
 /* Draws the centred rows of the resident list menu. Returns 0. */
 int start_page_draw(void)
 {
     SetupGifPaging(0);
-    resident_choice_list_draw();
+    ui_draw_choice_list();
     DoGifPaging();
     return 0;
 }
@@ -988,7 +965,7 @@ int start_page_draw(void)
 
 extern MenuGrid g_menu_cursor_object;
 extern MenuFlagTarget *g_menu_flag_target;
-extern int resident_gadget_screen_update(int pressed, void *out);
+extern int ui_update_gadget_screen(int pressed, void *out);
 
 /* Handles menu input and keeps the menu flags in step with the current selection. Returns 1 when Start or Select
    closes the menu, and -1 when Triangle does. */
@@ -1017,7 +994,7 @@ return_value:
     if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
     } else {
-        resident_gadget_screen_update(pressed, scratch);
+        ui_update_gadget_screen(pressed, scratch);
     }
 
     if (g_ui[0] != 0) {

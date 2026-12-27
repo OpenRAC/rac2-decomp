@@ -99,7 +99,7 @@ typedef struct {
  s32 fieldA0;
  u8 padA4[0x8];
  f32 fieldAC;
-} State;
+} OozlaTiltingLiftState;
 typedef struct {
  u8 pad0[0x10]; f32 position[4];
  u8 state; u8 slot; u8 pad22[2];
@@ -107,14 +107,14 @@ typedef struct {
  u8 pad28[4]; f32 field2C;
  u8 pad30; u8 field31; u8 pad32[2]; u16 flags34;
  u8 pad36[0xD]; u8 animation;
- u8 pad44[0x24]; State *stateData;
+ u8 pad44[0x24]; OozlaTiltingLiftState *stateData;
  u8 pad6C[0xC]; u32 color;
  u8 pad7C[0x1C]; s32 collisionFlags;
  u8 pad9C[0x24]; f32 matrix[12]; f32 rotation[4];
-} Object;
+} OozlaTiltingLiftObject;
 /* Tilting lift: initializes its height range, moves while the hero rides it,
  * and tilts toward the hero's offset projected on the object's axes. */
-void UpdateOozlaTiltingLift(Object *obj) {
+void UpdateOozlaTiltingLift(OozlaTiltingLiftObject *obj) {
  f32 oldpos[4] __attribute__((aligned(16)));
  f32 oldrot[4] __attribute__((aligned(16)));
  f32 delta[4] __attribute__((aligned(16)));
@@ -122,7 +122,7 @@ void UpdateOozlaTiltingLift(Object *obj) {
  f32 oldstate[4] __attribute__((aligned(16)));
  f32 current[4] __attribute__((aligned(16)));
  f32 out[4] __attribute__((aligned(16)));
- State *p;
+ OozlaTiltingLiftState *p;
  f32 height0, height1, height2, x, y, speed, scaledX;
  f32 timestep;
  s32 trigger;
@@ -239,11 +239,11 @@ void muckdweller_init(Moby *obj) {
     vec_copy(vars->home, obj->position);
     vars->timer_3D8 = 0;
     if (vars->chase_path != -1) {
-        path_l01_compute_segment_lengths(g_paths_l01[vars->chase_path]);
+        path_compute_segment_lengths_l01(g_paths_l01[vars->chase_path]);
     }
     idx = vars->start_path;
     if (idx != -1) {
-        path_l01_compute_segment_lengths(g_paths_l01[idx]);
+        path_compute_segment_lengths_l01(g_paths_l01[idx]);
     }
     qcopy(vars->target_2B0, obj->position);
     vars->unk_2C0 = 0.3f;

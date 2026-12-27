@@ -1,8 +1,10 @@
 #include "common.h"
 #include "structs/music.h"
+#include "structs/memcard.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/ui.h"
+#include "game/render.h"
 #include "globals/map_overlay_state.h"
 
 /* The menu screen with the input, as a grid, a list or a save slot screen. */
@@ -39,25 +41,6 @@ typedef struct {
     u8 pad018[0x14C];
     int age;
 } MenuSystem;
-
-
-/* The memory card state g_memcard_state: the card type, the resource of each slot's save and
- * the card's state. */
-typedef struct {
-    int resource;
-    u8 pad04[0x18];
-} SaveSlot;
-
-typedef struct {
-    u8 pad000[8];
-    int type;
-    u8 pad00C[0x24];
-    SaveSlot slots[5];
-    u8 pad0BC[0xA0];
-    int state;
-    int pad160;
-    int pendingState;
-} MemoryCardState;
 
 /* A resource on disc: its first sector and its length in sectors. */
 typedef struct {
@@ -96,7 +79,6 @@ extern MemoryCardState g_memcard_state;
 extern int g_stream_sector_base, g_stream_sector_base_alt;
 extern int menu_stream_chunk_set_latch(int), menu_stream_chunk_clear_latch(int);
 extern void flush_pending_texture_uploads(void);
-extern u64 register_8bit_texture(int, int, void *, void *, int, int);
 
 /* Starts reading entry index into buffer (at its end when the entry is to be unpacked in
  * place); returns nonzero when the read started. */
@@ -139,10 +121,10 @@ int menu_faded_picture_update(MenuStream *stream)
             index = 0;
         if (index > 4)
             index = 4;
-        if (g_memcard_state.state < 3 && g_memcard_state.pendingState < 0 && g_menu_system.age > 10) {
+        if (g_memcard_state.state < 3 && g_memcard_state.job < 0 && g_menu_system.age > 10) {
             if (stream->state == -1)
                 stream->state = 0;
-            index = g_memcard_state.slots[index].resource;
+            index = g_memcard_state.card[0].slots[index].level;
         } else {
             stream->state = -1;
         }

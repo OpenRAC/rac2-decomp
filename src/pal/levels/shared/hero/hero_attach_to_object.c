@@ -14,8 +14,8 @@ typedef struct SmallSlotReset128Owner {
 } SmallSlotReset128Owner;
 extern void cancel_hero_item_animation_pal(void);
 extern void UpdateHeroSlotCallbacks_pal(void);
-extern void hero_l18_update_speed_targets_pal(void);
-extern s32 hero_l18_set_move_state_pal(s32, s32);
+extern void hero_update_speed_targets_l18_pal(void);
+extern s32 hero_set_move_state_l18_pal(s32, s32);
 extern void set_hero_animation_pal(s32, s32, float);
 extern u8 g_hero_current_anim_buffer_l18[], g_hero_next_anim_buffer_l18[];
 
@@ -36,7 +36,7 @@ void hero_attach_to_object_pal(s32 mode, s32 index, Moby *object)
     g_hero.vehicle_mode = mode;
     g_hero.vehicle_moby = object;
     g_hero.moby = object;
-    hero_l18_update_speed_targets_pal();
+    hero_update_speed_targets_l18_pal();
     g_hero.capsule_top = g_hero.capsule_top_target;
     g_hero.capsule_bottom = g_hero.capsule_bottom_target;
     current = g_hero.moby;
@@ -52,6 +52,6 @@ void hero_attach_to_object_pal(s32 mode, s32 index, Moby *object)
         g_hero.health.saved_hp = g_hero.health.hp;
         g_hero.health.hp = 3;
     }
-    hero_l18_set_move_state_pal(index, 2);
+    hero_set_move_state_l18_pal(index, 2);
     if (mode == 4) set_hero_animation_pal(15, 0, 4.0f);
 }

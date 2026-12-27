@@ -19,7 +19,7 @@ typedef struct {
     /* 0x60 */ Particle *particles[8]; /* one for each anchor */
 } RingVars;
 
-extern u16 ref_L22_003FBBF0_00 __attribute__((sda)); /* the linker's name for a value of the level */
+extern u16 g_effect_slot_start_value __attribute__((sda)); /* the linker's name for a value of the level */
 extern float g_effect_anchor_init_length __attribute__((sda));
 extern Moby *g_effect_owner_moby; /* the one that turns the anchors */
 extern f32 g_effect_anchor_table[][4], g_effect_anchor_axes[][4];
@@ -36,7 +36,7 @@ void part_init_effect_slots(Moby *moby)
         vars->unk_50[i] = (float)math_random_int_below(255);
     }
     {
-        u16 value = ref_L22_003FBBF0_00;
+        u16 value = g_effect_slot_start_value;
 
         for (i = 3; i >= 0; i--) {
             vars->unk_40[i] = value;

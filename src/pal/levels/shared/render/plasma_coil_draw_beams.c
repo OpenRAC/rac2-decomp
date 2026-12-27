@@ -7,6 +7,8 @@
 #include "game/math.h"
 /* plasma_coil_draw_beams_pal, the PAL copy of plasma_coil_draw_beams: the same C, where rename part_spawn_sparks becomes part_spawn_sparks_pal. */
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/particles.h"
 #include "pvars/plasma_coil_beam.h"
 extern float g_charge_weapon_effect_table[4][32];
 extern float g_plasma_coil_beam_points[5][4];
@@ -15,10 +17,6 @@ extern float g_plasma_coil_angle_a __attribute__((sda));
 extern float g_plasma_coil_angle_b __attribute__((sda));
 extern float g_weapon_charge_hold_level __attribute__((sda));
 extern void part_update_wave_offsets(int, float *, int);
-extern void moby_get_attachment_point(char *, int, char *, char *);
-extern void part_spawn_random_effect(int, int, int, int, float);
-extern void gfx_draw_lightning_arc(void *, void *, void *, void *);
-extern void vec_compute_arc_side_direction(char *, void *, void *, float);
 extern void part_spawn_sparks_pal(void *, int, float);
 
 /* Transform the weapon's animated attachment points and draw its beam network. */

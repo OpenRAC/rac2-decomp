@@ -22,7 +22,6 @@ extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void barlow_creature_start_paired_anims(unsigned char *, int, int, int, int);
 extern void find_point_across_line(void *, void *);
 extern void barlow_creature_release_target(unsigned char *);
-extern void moby_l04_set_group_alert_flag(void *);
 extern Cuboid *g_cuboids_l04 __attribute__((sda));
 extern CameraSystem g_camera_l04;
 
@@ -144,14 +143,14 @@ int barlow_enemy_update_core(Moby *moby)
             case 4:
             case 5:
                 anim_start_blended(vars->target_moby, 9, 0, 3);
-                *(int *)(*(char **)((vars->target_moby) + 0x68) + 0x27C) = 0;
+                *(int *)(vars->target_moby->pvars + 0x27C) = 0;
                 break;
             case 1:
             default:
                 break;
             }
         }
-        moby_l04_set_group_alert_flag(moby);
+        moby_set_group_alert_flag_l04(moby);
         if (!moby->behavior) {
             if (vars->previous_path != -1) {
                 moby_set_state(moby, 9, 1);

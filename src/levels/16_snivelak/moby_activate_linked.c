@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/hit_info.h"
+#include "structs/world_quad.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "pvars/rotation_cycle.h"
@@ -85,38 +87,38 @@ extern f32 g_quad_packet_value_third __attribute__((sda));
 extern f32 g_quad_packet_value_fourth __attribute__((sda));
 
 /* initialises the level object's scale/limit table */
-void gfx_init_quad_packet_table(char *table) {
+void gfx_init_quad_packet_table(WorldQuad *table) {
     f32 first = g_quad_packet_value_first;
     f32 second = g_quad_packet_value_second;
     f32 third = g_quad_packet_value_third;
     f32 fourth = g_quad_packet_value_fourth;
 
-    *(long long *)(table + 112) = 0LL;
-    *(int *)(table + 0x50) = 0;
-    *(int *)(table + 0x54) = 0;
-    *(float *)(table + 0x58) = 1.0f;
-    *(int *)(table + 0x5C) = 0;
-    *(int *)(table + 0x60) = 0;
-    *(float *)(table + 0x64) = 1.0f;
-    *(float *)(table + 0x68) = 1.0f;
-    *(float *)(table + 0x6C) = 1.0f;
-    *(float *)(table + 8) = first;
-    *(float *)(table + 0x18) = second;
-    *(long long *)(table + 128) = GS_TEX1_SMOOTH;
-    *(float *)(table + 0x28) = first;
-    *(float *)(table + 4) = third;
-    *(float *)(table + 0x24) = fourth;
-    *(int *)table = 0;
-    *(int *)(table + 0x10) = 0;
-    *(int *)(table + 0x20) = 0;
-    *(int *)(table + 0x30) = 0;
-    *(float *)(table + 0xC) = 1.0f;
-    *(float *)(table + 0x1C) = 1.0f;
-    *(float *)(table + 0x2C) = 1.0f;
-    *(float *)(table + 0x38) = second;
-    *(float *)(table + 0x14) = third;
-    *(float *)(table + 0x34) = fourth;
-    *(float *)(table + 0x3C) = 1.0f;
+    table->clamp = 0LL;
+    table->uv[0][0] = 0.0f;
+    table->uv[0][1] = 0.0f;
+    table->uv[1][0] = 1.0f;
+    table->uv[1][1] = 0.0f;
+    table->uv[2][0] = 0.0f;
+    table->uv[2][1] = 1.0f;
+    table->uv[3][0] = 1.0f;
+    table->uv[3][1] = 1.0f;
+    table->corners[0][2] = first;
+    table->corners[1][2] = second;
+    table->tex1 = GS_TEX1_SMOOTH;
+    table->corners[2][2] = first;
+    table->corners[0][1] = third;
+    table->corners[2][1] = fourth;
+    table->corners[0][0] = 0.0f;
+    table->corners[1][0] = 0.0f;
+    table->corners[2][0] = 0.0f;
+    table->corners[3][0] = 0.0f;
+    table->corners[0][3] = 1.0f;
+    table->corners[1][3] = 1.0f;
+    table->corners[2][3] = 1.0f;
+    table->corners[3][2] = second;
+    table->corners[1][1] = third;
+    table->corners[3][1] = fourth;
+    table->corners[3][3] = 1.0f;
 }
 
 /* The id-list walk below reads g_moby_pool_start_l16 as a bare symbol (a second name for the 4-byte
@@ -167,7 +169,7 @@ extern s32 g_player_stats;
 
 /* next frame: arms the object once the shared render state names it, then hands its box to the collision pass */
 void trigger_box_update(Moby *moby) {
-    char buf[0x30];
+    HitInfo buf;
     char extent[0x10];
     Moby *lockedTarget;
 
@@ -188,7 +190,7 @@ void trigger_box_update(Moby *moby) {
     *(s32 *)(extent + 8) = 0;
     *(f32 *)(extent + 0xC) = 1.0f;
     vec_scale_to_length(extent, extent, 10.0f);
-    make_hit_descriptor(buf, moby, 1, extent, (f32)(g_player_stats * 200));
-    *(u16 *)(buf + 0x1A) = (u16)moby->oclass;
-    QueueMobyImpact(g_hero.moby, buf);
+    make_hit_descriptor(&buf, moby, 1, extent, (f32)(g_player_stats * 200));
+    buf.source_class = (u16)moby->oclass;
+    QueueMobyImpact(g_hero.moby, &buf);
 }

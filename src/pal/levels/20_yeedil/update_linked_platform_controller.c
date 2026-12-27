@@ -10,6 +10,7 @@
 #include "pvars/linked_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+
 extern Moby *g_moby_pool_start_l20;
 extern Cuboid *g_cuboids_l20;
 extern float g_black_fade_l20 MACRO_ADDR;
@@ -26,30 +27,30 @@ extern void trooper_legs_destroy_group(s32);
 extern void hero_load_state_by_game_mode(int);
 
 /* The platform controller records switch edges and raises its linked platform. */
-void UpdateLinkedPlatformController_pal(Moby *object) {
-    LinkedPlatformVars *state = object->pvars;
-    int frame_offset;
+void UpdateLinkedPlatformController_pal(Moby *moby) {
+    LinkedPlatformVars *state = moby->pvars;
+    int save_offset;
 
     if ((u32)g_level_chunks_l20.current < 2) g_death_height_l20 = 85.0f;
-    switch (object->state) {
+    switch (moby->state) {
     case 0: {
-        char *record;
-        frame_offset = g_current_map_index * 16;
+        Moby *other_moby;
+        save_offset = g_current_map_index * 16;
         state->scene = g_level_chunks_l20.current;
         state->frames = 0;
         state->is_started = 0;
-        state->was_started = g_moby_group_flags[state->start_flag + frame_offset] >> 7;
-        if ((g_moby_group_flags[state->done_flag + frame_offset] & 0x80) == 0) {
+        state->was_started = g_moby_group_flags[state->start_flag + save_offset] >> 7;
+        if ((g_moby_group_flags[state->done_flag + save_offset] & 0x80) == 0) {
             state->is_done = 0;
-            record = (char *)((state->raised_moby << 8) + (u32)g_moby_pool_start_l20);
-            state->raised_start_z = *(float *)(record + 0x18);
-            *(float *)(record + 0x18) += 20.0f;
+            other_moby = (char *)((state->raised_moby << 8) + (u32)g_moby_pool_start_l20);
+            state->raised_start_z = other_moby->position[2];
+            other_moby->position[2] += 20.0f;
         } else state->is_done = 1;
-        moby_set_state(object, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     }
     case 1: {
-        Moby *record;
+        Moby *other_moby;
         if (state->was_started == 0 &&
             (g_moby_group_flags[state->start_flag + g_current_map_index * 16] & 0x80) != 0 &&
             IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_28) != 0) {
@@ -73,54 +74,54 @@ void UpdateLinkedPlatformController_pal(Moby *object) {
             trooper_legs_destroy_group(state->group_54);
             state->scene = 2;
             state->stage = 3;
-            moby_set_state(object, 5, -1);
+            moby_set_state(moby, 5, -1);
         }
         if (g_moby_group_flags[state->done_flag + g_current_map_index * 16] & 0x80) return;
         if (g_moby_pool_start_l20[state->lift_moby].command == 1) return;
         if (state->is_done != 0) return;
-        record = &g_moby_pool_start_l20[state->first_part];
-        if (record != 0 && record->oclass == 0xCBC &&
-            record->state != 0xFE && record->state != 0xFD) return;
-        record = &g_moby_pool_start_l20[state->second_part];
-        if (record != 0 && record->oclass == 0xCBC) {
-            int status = record->state;
-            if (status != 0xFE && record->state != 0xFD) return;
+        other_moby = &g_moby_pool_start_l20[state->first_part];
+        if (other_moby != 0 && other_moby->oclass == MOBY_CLASS_MEGACORP_HOVER_TANK &&
+            other_moby->state != MOBY_FREE && other_moby->state != MOBY_DELETED) return;
+        other_moby = &g_moby_pool_start_l20[state->second_part];
+        if (other_moby != 0 && other_moby->oclass == MOBY_CLASS_MEGACORP_HOVER_TANK) {
+            int status = other_moby->state;
+            if (status != 0xFE && other_moby->state != MOBY_DELETED) return;
         }
-        moby_set_state(object, 7, -1);
+        moby_set_state(moby, 7, -1);
         break;
     }
     case 2:
     case 3:
-        if (flag_set_first_pending(object)) state->frames = 104;
+        if (flag_set_first_pending(moby)) state->frames = 104;
         if (!fast_dec_word_timer(&state->frames)) {
-            if (object->state == 2) state->progress = 1.0f - (float)state->frames * 0.008f;
+            if (moby->state == 2) state->progress = 1.0f - (float)state->frames * 0.008f;
             else state->progress = (float)state->frames * 0.008f;
         } else {
-            moby_set_state(object, state->next_state, -1);
+            moby_set_state(moby, state->next_state, -1);
         }
-        gfx_add_draw_callback_third((void (*)(void *))moby_set_scaled_speed_capped, object);
+        gfx_add_draw_callback_third((void (*)(void *))moby_set_scaled_speed_capped, moby);
         break;
     case 4: {
-        Cuboid *record;
+        Cuboid *other_moby;
         s32 *entry = (s32 *)((u32)state + (state->stage * 4));
-        record = &g_cuboids_l20[entry[9]];
+        other_moby = &g_cuboids_l20[entry[9]];
         load_scene_chunk_pal(state->scene, state->scene_part);
         moby_mark_table_entry_flagged(state->flag_to_mark);
-        hero_reset_position_and_direction_pal(record->position, record->rotation, 0x6F, 1);
+        hero_reset_position_and_direction_pal(other_moby->position, other_moby->rotation, 0x6F, 1);
         hero_load_state_by_game_mode(0);
         state->next_state = 1;
         g_black_fade_l20 = 1.0f;
         state->progress = 1.0f;
-        gfx_add_draw_callback_third((void (*)(void *))moby_set_scaled_speed_capped, object);
-        moby_set_state(object, 6, -1);
+        gfx_add_draw_callback_third((void (*)(void *))moby_set_scaled_speed_capped, moby);
+        moby_set_state(moby, 6, -1);
         break;
     }
     case 5:
         if (g_requested_game_mode_l20 == -2 && g_current_game_mode_l20 != 2) {
             state->progress = 1.0f;
-            gfx_add_draw_callback_third((void (*)(void *))moby_set_scaled_speed_capped, object);
+            gfx_add_draw_callback_third((void (*)(void *))moby_set_scaled_speed_capped, moby);
             if (g_moby_pool_start_l20[state->second_watched_moby].state > 0x80)
-                moby_set_state(object, 4, -1);
+                moby_set_state(moby, 4, -1);
         }
         state->duration_18++;
         break;
@@ -128,7 +129,7 @@ void UpdateLinkedPlatformController_pal(Moby *object) {
         if (g_current_game_mode_l20 != 2) {
             g_black_fade_l20 = 1.0f;
             state->progress = 1.0f;
-            gfx_add_draw_callback_third((void (*)(void *))moby_set_scaled_speed_capped, object);
+            gfx_add_draw_callback_third((void (*)(void *))moby_set_scaled_speed_capped, moby);
         } else g_black_fade_l20 = 0.0f;
         if (g_current_game_mode_l20 != 2) {
             char *mobys = g_moby_pool_start_l20;
@@ -138,29 +139,29 @@ void UpdateLinkedPlatformController_pal(Moby *object) {
                 *(u16 *)(mobys + state->second_actor * 0x100 + 0x34) &= 0xFFBE;
                 *(u16 *)(mobys + state->second_actor * 0x100 + 0x34) |= 0x1000;
                 {
-                    char *first = (char *)((state->second_actor << 8) + (u32)mobys);
-                    *(int *)(first + 0x98) = *(int *)(*(char **)(first + 0x24) + 0x10);
+                    Moby *first = (char *)((state->second_actor << 8) + (u32)mobys);
+                    first->collision = first->pclass->collision;
                 }
                 *(u16 *)(mobys + state->first_actor * 0x100 + 0x34) &= 0xFFBE;
                 *(u16 *)(mobys + state->first_actor * 0x100 + 0x34) |= 0x1000;
                 {
-                    char *second = (char *)((state->first_actor << 8) + (u32)mobys);
-                    *(int *)(second + 0x98) = *(int *)(*(char **)(second + 0x24) + 0x10);
+                    Moby *second = (char *)((state->first_actor << 8) + (u32)mobys);
+                    second->collision = second->pclass->collision;
                 }
                 g_black_fade_l20 = 0.0f;
-                moby_set_state(object, 3, -1);
+                moby_set_state(moby, 3, -1);
             }
         }
         state->duration_18++;
         break;
     }
     case 7: {
-        Moby *record;
-        if (flag_set_first_pending(object)) {
-            record = &g_moby_pool_start_l20[state->lift_moby];
-            record->command = 1;
+        Moby *other_moby;
+        if (flag_set_first_pending(moby)) {
+            other_moby = &g_moby_pool_start_l20[state->lift_moby];
+            other_moby->command = 1;
             {
-                int duration = *(int *)((char *)record->pvars + 0x2C);
+                int duration = *(int *)((other_moby->pvars) + 0x2C);
                 state->is_done = 1;
                 state->duration_18 = duration;
                 state->duration_78 = duration;
@@ -168,7 +169,7 @@ void UpdateLinkedPlatformController_pal(Moby *object) {
         }
         g_moby_pool_start_l20[state->raised_moby].position[2] =
             state->raised_start_z + ((float)state->duration_18 * 20.0f) / (float)state->duration_78;
-        if (fast_dec_word_timer(&state->duration_18)) moby_set_state(object, 1, -1);
+        if (fast_dec_word_timer(&state->duration_18)) moby_set_state(moby, 1, -1);
         break;
     }
     }

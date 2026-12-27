@@ -24,8 +24,7 @@
  */
 #include "pvars/gold_bolt4688.h"
 #include "structs/moby.h"
-
-extern s32 ref_L01_00416B30_00(s32);
+#include "vector_math.h"
 
 /* Sets up the gold bolt glow values and brightness steps. */
 void gold_bolt_glow_init(Moby *moby) {
@@ -37,7 +36,7 @@ void gold_bolt_glow_init(Moby *moby) {
 
     do {
         count--;
-        *value_ptr = (f32)ref_L01_00416B30_00(0xFF);
+        *value_ptr = (f32)math_random_int_below(0xFF);
         value_ptr++;
     } while (count >= 0);
 

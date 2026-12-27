@@ -18,7 +18,7 @@ typedef struct ScreenFlashVars {
 } ScreenFlashVars;
 
 extern ScreenAdjustOffsets g_screen_adjust_offsets;
-extern void ref_L00_004143D0_00(void *, int, float, float, float, float, float, int);
+extern void gfx_draw_jittered_billboard_quad_any(void *, int, float, float, float, float, float, int);
 
 /* Flashes the screen at the start of the effect and draws a growing glow at the object while it builds up. */
 void screen_flash_and_glow_update(Moby *moby) {
@@ -32,10 +32,10 @@ void screen_flash_and_glow_update(Moby *moby) {
     if (vars->unk_18) {
         if (vars->unk_02 - *(short *)vars < 10) {
             float blend = (vars->unk_02 - *(short *)vars) * 0.1f;
-            ref_L00_004143D0_00(moby->position, 0x3C, vars->unk_08 + (vars->unk_0C - vars->unk_08) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
+            gfx_draw_jittered_billboard_quad_any(moby->position, 0x3C, vars->unk_08 + (vars->unk_0C - vars->unk_08) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
         } else if ((unsigned short)(*(unsigned short *)vars - 0x2E) < 4) {
             float blend = (*(short *)vars - 0x2D) * 0.1f;
-            ref_L00_004143D0_00(moby->position, 0x3C, vars->unk_08 + (vars->unk_0C - vars->unk_08) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
+            gfx_draw_jittered_billboard_quad_any(moby->position, 0x3C, vars->unk_08 + (vars->unk_0C - vars->unk_08) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
         }
     }
 }

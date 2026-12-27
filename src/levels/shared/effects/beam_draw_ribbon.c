@@ -7,7 +7,7 @@
 
 typedef float Vector[4] __attribute__((aligned(16)));
 /* Levels 05, 10, 15 and 25 call a distinct copy of the point helper. */
-extern void ref_L00_003A2668_00(Vec4f *, int);
+extern void beam_extend_trail_point_any(Vec4f *, int);
 extern void gfx_reset_draw_quad(char *);
 extern CameraSystem g_camera_l00;
 
@@ -38,7 +38,7 @@ void beam_draw_ribbon(void *owner, unsigned int opacity, float points[][4], int 
     outerWidth.f[3] = 1.0f;
     innerWidth.f[2] = 0.053125f;
     innerWidth.f[3] = 1.0f;
-    ref_L00_003A2668_00((Vec4f *)points, count);
+    beam_extend_trail_point_any((Vec4f *)points, count);
     gfx_reset_draw_quad((char *)&outer);
     gfx_reset_draw_quad((char *)&inner);
     outer.uv[0][0] = 0.0f; outer.uv[0][1] = 0.0f;

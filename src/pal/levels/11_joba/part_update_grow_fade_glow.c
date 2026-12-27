@@ -39,67 +39,67 @@ typedef struct {
    vectors by a growing factor and raises the target's alpha; then, for g_glow_fade_frames
    frames, scales back toward 1 before restoring the mode bits and freeing itself. Every
    frame it queues gfx_draw_random_ribbon and gfx_draw_facing_quad with itself. */
-void part_update_grow_fade_glow_pal(Moby *obj) {
-    Grow *ctx = obj->pvars;
-    f32 t;
+void part_update_grow_fade_glow_pal(Moby *moby) {
+    Grow *vars = moby->pvars;
+    f32 progress;
 
-    switch (obj->state) {
+    switch (moby->state) {
     case 0:
-        ctx->savedModeBits = ctx->target->flags;
-        ctx->target->flags |= 0x100;
-        ctx->target->flags |= 8;
-        ctx->target->flags |= 2;
-        ctx->curExtent = 0;
-        part_spawn_particle_burst_pal(obj);
-        moby_set_state(obj, 1, -1);
+        vars->savedModeBits = vars->target->flags;
+        vars->target->flags |= 0x100;
+        vars->target->flags |= 8;
+        vars->target->flags |= 2;
+        vars->curExtent = 0;
+        part_spawn_particle_burst_pal(moby);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (flag_set_first_pending(obj)) {
-            vec_scale_to_length(ctx, ctx->target->rot_rows[ctx->point], ctx->speed * PAL_SPEED(PER_SEC(1)));
+        if (flag_set_first_pending(moby)) {
+            vec_scale_to_length(vars, vars->target->rot_rows[vars->point], vars->speed * PAL_SPEED(PER_SEC(1)));
             {
                 f32 delta = g_glow_end_scale - g_glow_start_scale;
                 f32 step = delta / (f32)g_glow_grow_frames;
-                ctx->scale = g_glow_start_scale;
-                ctx->scaleStep = step;
+                vars->scale = g_glow_start_scale;
+                vars->scaleStep = step;
             }
-            ctx->target->flags &= 0xFFFE;
-            ctx->target->in_view = 1;
+            vars->target->flags &= 0xFFFE;
+            vars->target->in_view = 1;
         }
-        FastVecAdd(ctx->target->position, ctx->target->position, ctx);
-        vec_scale_to_length(ctx->target->rot_rows[ctx->point], ctx->target->rot_rows[ctx->point], ctx->scale);
-        ctx->scale += ctx->scaleStep;
-        t = IntToFloat(obj->state_time) / (f32)(PAL_FRAMES(g_glow_grow_frames));
-        ctx->target->alpha = FloatToInt(t * 128.0f);
-        ctx->curExtent = ctx->extent * t;
-        ctx->color = FastTweenColor(g_glow_colors[0], g_glow_colors[1], t);
-        if (obj->state_time > PAL_FRAMES(g_glow_grow_frames))
-            moby_set_state(obj, 2, -1);
+        FastVecAdd(vars->target->position, vars->target->position, vars);
+        vec_scale_to_length(vars->target->rot_rows[vars->point], vars->target->rot_rows[vars->point], vars->scale);
+        vars->scale += vars->scaleStep;
+        progress = IntToFloat(moby->state_time) / (f32)(PAL_FRAMES(g_glow_grow_frames));
+        vars->target->alpha = FloatToInt(progress * 128.0f);
+        vars->curExtent = vars->extent * progress;
+        vars->color = FastTweenColor(g_glow_colors[0], g_glow_colors[1], progress);
+        if (moby->state_time > PAL_FRAMES(g_glow_grow_frames))
+            moby_set_state(moby, 2, -1);
         break;
     case 2: {
         f32 fade;
-        if (flag_set_first_pending(obj)) {
-            ctx->scaleStep = (ctx->scale - 1.0f) / (f32)g_glow_fade_frames;
-            ctx->target->alpha = 0x80;
-            ctx->target->flags &= 0xFFF7;
+        if (flag_set_first_pending(moby)) {
+            vars->scaleStep = (vars->scale - 1.0f) / (f32)g_glow_fade_frames;
+            vars->target->alpha = 0x80;
+            vars->target->flags &= 0xFFF7;
         }
-        vec_scale_to_length(ctx->target->rot_rows[ctx->point], ctx->target->rot_rows[ctx->point], ctx->scale);
-        ctx->scale += ctx->scaleStep;
-        fade = IntToFloat(obj->state_time) / (f32)(PAL_FRAMES(g_glow_fade_frames));
-        ctx->curExtent = ctx->extent + -ctx->extent * fade;
-        ctx->color = FastTweenColor(g_glow_colors[1], g_glow_colors[2], fade);
-        if (PAL_FRAMES(obj->state_time > PAL_FRAMES(g_glow_fade_frames))) {
-            ctx->target->flags = ctx->savedModeBits;
-            ctx->target->flags &= 0xFFFE;
-            ctx->target->in_view = 1;
-            vec_scale_to_length(ctx->target->rot_rows[ctx->point], ctx->target->rot_rows[ctx->point], 1.0f);
-            DeleteMoby(obj);
+        vec_scale_to_length(vars->target->rot_rows[vars->point], vars->target->rot_rows[vars->point], vars->scale);
+        vars->scale += vars->scaleStep;
+        fade = IntToFloat(moby->state_time) / (f32)(PAL_FRAMES(g_glow_fade_frames));
+        vars->curExtent = vars->extent + -vars->extent * fade;
+        vars->color = FastTweenColor(g_glow_colors[1], g_glow_colors[2], fade);
+        if (PAL_FRAMES(moby->state_time > PAL_FRAMES(g_glow_fade_frames))) {
+            vars->target->flags = vars->savedModeBits;
+            vars->target->flags &= 0xFFFE;
+            vars->target->in_view = 1;
+            vec_scale_to_length(vars->target->rot_rows[vars->point], vars->target->rot_rows[vars->point], 1.0f);
+            DeleteMoby(moby);
             return;
         }
         break;
     }
     }
-    gfx_add_draw_callback_third(gfx_draw_random_ribbon, obj);
-    gfx_add_draw_callback_third(gfx_draw_facing_quad, obj);
-    if (obj->state_time < 0xFFFF)
-        ++obj->state_time;
+    gfx_add_draw_callback_third(gfx_draw_random_ribbon, moby);
+    gfx_add_draw_callback_third(gfx_draw_facing_quad, moby);
+    if (moby->state_time < 0xFFFF)
+        ++moby->state_time;
 }

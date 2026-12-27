@@ -45,48 +45,48 @@ extern void *ribbon_trail_create(char *, float, char *, float, char *, float, un
                                unsigned char, short, short, int, int, int, int, int);
 
 /* Fires a shot from the gun joint toward the next ring target part and starts its ribbon trail. (PAL: 50 Hz timings) */
-void mothership_fire_gun_at_target_pal(Moby *gun_moby) {
-    MothershipVars *state = gun_moby->pvars;
-    Moby *part = g_mothership_crowd_mobys[g_boss_part_index];
-    char *part_pos;
-    float aim_offset[4];
-    float joint_pos[4];
-    float joint_matrix[16];
-    float surface_delta[4];
-    float surface_point[4];
-    int part_type;
+void mothership_fire_gun_at_target_pal(Moby *moby) {
+    MothershipVars *state = moby->pvars;
+    Moby *obj = g_mothership_crowd_mobys[g_boss_part_index];
+    char *p16;
+    float backOffset[4];
+    float jointPos[4];
+    float jointMatrix[16];
+    float dirVec[4];
+    float flatPos[4];
+    int mode;
 
-    part_type = gun_moby->state;
-    if (part_type == 0xC || part_type == 0x10)
+    mode = moby->state;
+    if (mode == 0xC || mode == 0x10)
         state->timer_598 = PAL_FRAMES(g_gun_state_value_b);
     else
         state->timer_598 = PAL_FRAMES(g_gun_state_value_a);
-    state->held_object = (int)part;
+    state->held_object = (int)obj;
     state->unk_590 = state->unk_590 - 1;
-    moby_transform_joint_to_world(gun_moby, state->joint_index + 0x1E, joint_pos);
-    g_gun_joint_position = *(VecQuad *)joint_pos;
-    moby_transform_joint_point(gun_moby, state->joint_index + 0x1E, joint_matrix);
-    FastVecScale(aim_offset, (char *)(joint_matrix + 8), -16.0f);
-    vec_copy(surface_point, joint_pos);
-    mothership_project_point_onto_surface((char *)surface_point, 0.0f);
-    part_pos = part->position;
-    FastVecSub(surface_delta, surface_point, state->aim_start);
-    FastVecScale(surface_delta, surface_delta, 2.2f);
-    FastVecAdd(aim_offset, aim_offset, surface_delta);
-    FastVecAdd(joint_pos, joint_pos, aim_offset);
-    if (part->state != 2) {
-        vec_copy(part->rot_rows, gun_moby->rot_rows);
-        vec_copy(part->rot_rows[1], gun_moby->rot_rows[1]);
-        vec_copy(part->rot_rows[2], gun_moby->rot_rows[2]);
-        vec_copy(part_pos, joint_pos);
+    moby_transform_joint_to_world(moby, state->joint_index + 0x1E, jointPos);
+    g_gun_joint_position = *(VecQuad *)jointPos;
+    moby_transform_joint_point(moby, state->joint_index + 0x1E, jointMatrix);
+    FastVecScale(backOffset, (char *)(jointMatrix + 8), -16.0f);
+    vec_copy(flatPos, jointPos);
+    mothership_project_point_onto_surface((char *)flatPos, 0.0f);
+    p16 = obj->position;
+    FastVecSub(dirVec, flatPos, state->aim_start);
+    FastVecScale(dirVec, dirVec, 2.2f);
+    FastVecAdd(backOffset, backOffset, dirVec);
+    FastVecAdd(jointPos, jointPos, backOffset);
+    if (obj->state != 2) {
+        vec_copy(obj->rot_rows, moby->rot_rows);
+        vec_copy(obj->rot_rows[1], moby->rot_rows[1]);
+        vec_copy(obj->rot_rows[2], moby->rot_rows[2]);
+        vec_copy(p16, jointPos);
     }
-    FastVecScale(g_gun_aim_offset, gun_moby->rot_rows[2], g_gun_direction_scale);
-    FastVecAdd(g_gun_aim_offset, g_gun_aim_offset, part_pos);
+    FastVecScale(g_gun_aim_offset, moby->rot_rows[2], g_gun_direction_scale);
+    FastVecAdd(g_gun_aim_offset, g_gun_aim_offset, p16);
     if (g_gun_trail_effect_a == 0)
-        g_gun_trail_effect_a = (int)ribbon_trail_create((char *)&g_gun_joint_position, 1.7f, gun_moby, 1.9f, g_gun_aim_offset, 0.5f, 0x32,
+        g_gun_trail_effect_a = (int)ribbon_trail_create((char *)&g_gun_joint_position, 1.7f, moby, 1.9f, g_gun_aim_offset, 0.5f, 0x32,
                                                 g_gun_shot_param_float, 0x46, g_gun_shot_param_short_a, g_gun_shot_param_short_b,
                                                 0xF7F0F, 0x2F00, 1, -1, 1);
-    moby_set_state(part, 1, 0);
-    PlayMobySound(4, 0, gun_moby);
+    moby_set_state(obj, 1, 0);
+    PlayMobySound(4, 0, moby);
     g_boss_part_index = (g_boss_part_index + 1) % 25;
 }

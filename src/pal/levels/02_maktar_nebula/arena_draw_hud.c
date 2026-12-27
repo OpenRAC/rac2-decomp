@@ -15,7 +15,7 @@ extern void gfx_append_draw_list_packet_c(void);
  * routine is picked by pal_language_at_least_two, and the r70 and rB0 boxes come from two-row tables
  * indexed by it. */
 #include "structs/moby.h"
-
+#include "game/ui.h"
 
 extern s32 g_ui_l02[] __attribute__((sda));
 extern f32 g_hud_scale_l02;
@@ -79,7 +79,6 @@ extern s32 g_hud_label_color_b __attribute__((sda));
 
 extern int pal_language_at_least_two(void);
 extern void gfx_draw_scaled_object_two_axes(char *, f32, s32, f32, f32, f32, f32);
-extern void hud_draw_boss_health_bar(f32);
 extern s32 sprintf(char *, char *, ...);
 
 #define LBL0(id, c, xv, yv, a1, a2, a3, H, A) { char *ls = image_table_find(D_L02_001A904C[0] + ofs, id); gfx_draw_scaled_object_two_axes(ls, xv, c, (f32)label_y(ls, (f32)(yv), D_L02_001B3E04, H, A), a1, a2, a3); }
@@ -104,10 +103,10 @@ extern s32 sprintf(char *, char *, ...);
             { s32 c = g_hud_text_color; s32 n = strlen(buf); fn((r), c, buf, n); }
 #define sprintf_n sprintf
 
-extern int g_hud_l02_mode;
+extern int g_hud_mode_l02;
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
-    int mode = g_hud_l02_mode;
+    int mode = g_hud_mode_l02;
     float scaled = value * scale + half;
     int result = (int)scaled;
     void *copy;
@@ -125,7 +124,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* label_y4: label_y with the mode test before the rounding and dead stores to value. */
 static __inline__ int label_y4(void *handle, float value, float scale, float half, int active)
 {
-    int mode = g_hud_l02_mode;
+    int mode = g_hud_mode_l02;
     float scaled = value * scale + half;
     int result;
     void *copy;
@@ -139,7 +138,7 @@ static __inline__ int label_y4(void *handle, float value, float scale, float hal
 
 static __inline__ int hud_coord(float value, float scale, float half, int active)
 {
-    int mode = g_hud_l02_mode;
+    int mode = g_hud_mode_l02;
     float scaled = value * scale + half;
     int result = (int)scaled;
     int copy;

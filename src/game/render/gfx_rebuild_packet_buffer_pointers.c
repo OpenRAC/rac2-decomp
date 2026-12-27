@@ -22,7 +22,6 @@ void gfx_rebuild_packet_buffer_pointers(void)
 
 extern LevelMemory g_level_memory;
 extern int g_dma_packet_cursor;
-extern int ref_L00_002FC1D8_00 __attribute__((sda));
 
 /* Seeds the viewport from the resident pair, clears the index and rebuilds. */
 void VU1_initChain(void)
@@ -33,7 +32,7 @@ void VU1_initChain(void)
     g_packet_buffer_table[0] = value;
     g_packet_buffer_table[1] = memory->draw_lists[1];
     g_dma_packet_cursor = value;
-    ref_L00_002FC1D8_00 = 0;
+    g_packet_buffer_index = 0;
     gfx_rebuild_packet_buffer_pointers();
 }
 

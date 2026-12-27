@@ -15,7 +15,8 @@
 #include "structs/collision.h"
 #include "structs/pad.h"
 #include "structs/hero.h"
-extern Hero g_hero;
+#include "game/system.h"
+
 typedef struct {
     char pad0[0x80]; float launchOrigin[4];
     char pad90[0x148]; int action; char pad1DC[0x554]; char aimMatrix[48];
@@ -24,14 +25,15 @@ typedef struct {
     char pad1234[0x105C]; unsigned char *moby; int mode;
     char pad2298[0x20]; unsigned char active; char pad22B9[3]; unsigned char locked;
 } ThrowHero;
+
+typedef struct { char pad[0x54]; float speed; char tail[0x88]; } ThrowClass;
+
+extern Hero g_hero;
 extern CollisionHit g_collision_hit;
 extern char g_camera[], g_camera_eye[], g_throw_moby_list[], g_weapon_table[];
 extern unsigned char g_throw_weapon_index;
-typedef struct { char pad[0x54]; float speed; char tail[0x88]; } ThrowClass;
-extern void moby_compute_throw_velocity(void *, void *, void *, float, float, float);
 extern int stub_empty_5();
 extern void stub_empty_10();
-extern void thrown_item_launch(void *, void *, void *);
 extern void *thrown_item_spawn(void *, void *, void *);
 extern unsigned int stub_empty_8(int, int);
 extern void stub_empty_11();
@@ -54,7 +56,7 @@ void UpdateProjectileThrower_pal(unsigned char *self)
 #define velocity frame.velocity
 #define temp frame.temp
     ProjectileThrowerVars *data;
-    unsigned char *held_data;
+    unsigned char *heldData;
     Moby *player;
     float angle, pitch, slope, distance, height, power;
     int hit;
@@ -63,7 +65,7 @@ void UpdateProjectileThrower_pal(unsigned char *self)
     grip.f[0] = 0.4f;
     grip.f[1] = -0.15f;
     grip.f[2] = -0.05f;
-    data = *(unsigned char **)((u8 *)self + 0x68);
+    data = ((Moby *)self)->pvars;
     copy_matrix3x4(matrix,g_camera);
     matrix_from_basis_rows(inverse,matrix);
     if (!data) return;
@@ -80,7 +82,7 @@ void UpdateProjectileThrower_pal(unsigned char *self)
         data->child=0;
     if (g_hero.state.current==HERO_STATE_LOOK) stub_empty_8(0x1D,1);
     if ((unsigned char *)data->child && !g_hero.item_use_locked) {
-        held_data=data->child->pvars;
+        heldData=data->child->pvars;
         velocity.q=0;
         velocity.f[0]=(g_pad_state.held&PAD_L1)?0.120000005f:PAL_SPEED(PER_SEC(4));
         aim.q=velocity.q;
@@ -107,14 +109,14 @@ void UpdateProjectileThrower_pal(unsigned char *self)
             if(pitch< -DEG(80)) pitch=-DEG(80);
             vec_build_spherical_offset(&velocity,(g_pad_state.held&PAD_L1)?6.0f:4.0f,angle,pitch);
             {
-                float planar_length=vec_length_xy(&velocity);
+                float planarLength=vec_length_xy(&velocity);
                 float z = velocity.f[2];
-                if(planar_length!=0) slope=z/planar_length;
+                if(planarLength!=0) slope=z/planarLength;
                 else slope=z*100.0f;
             }
             {
-                float fall_time=square_root((g_pad_state.held&PAD_L1)?0.01176f:0.00784f);
-                distance=((fall_time+fall_time)*fall_time)*(1.0f-slope)*255.10204f;
+                float fallTime=square_root((g_pad_state.held&PAD_L1)?0.01176f:0.00784f);
+                distance=((fallTime+fallTime)*fallTime)*(1.0f-slope)*255.10204f;
             }
             height=slope*distance;
             if(distance>0) {
@@ -136,7 +138,7 @@ void UpdateProjectileThrower_pal(unsigned char *self)
             }
         }
         power=(g_pad_state.held&PAD_L1)?6.0f:4.0f;
-        moby_compute_throw_velocity(&launch,&end,held_data,0.00392f,1.0f,power);
+        moby_compute_throw_velocity(&launch,&end,heldData,0.00392f,1.0f,power);
     }
     fast_dec_float_timer(&data->charge);
     switch(self[0x20]) {

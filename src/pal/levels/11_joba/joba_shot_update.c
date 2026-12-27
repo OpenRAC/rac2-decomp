@@ -19,13 +19,12 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "structs/particle.h"
 
-extern float vec_distance_squared_xy(void *,void *);
 extern intCollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),flag_set_first_pending(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
 extern void reflect_vector(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),part_init_effect_record(void *,void *,int,float);
 extern int coll_process_hit(float,void *,int,void *,void *);
 typedef struct { int unused; int mode; short unused8; u8 alpha, duration; } ParticleAttributes;
-typedef struct { char unused[10]; s16 lifetime; char unused12[20]; ParticleAttributes attributes; } Particle;
 extern Particle *SpawnSpinningSparkParticle(void *,int,float,float,float,void *,unsigned,int,float);
 extern char *arena_get_center_point(void *);
 extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
@@ -53,7 +52,7 @@ extern Vec3f g_joba_shot_fade_color;
 /* Per-frame update of the Joba bouncing shot (moby class 3616): it flies and bounces with a spark trail, fades, then explodes (PAL: 50 Hz timings). */
 void joba_shot_update_pal(Moby *p) {
  JobaShot2Vars *q=p->pvars;
- char *other;
+ char *center;
  VoicePoolRow *entry;
  union { struct { float a[4],b[4],c[4]; } v; char damage[48]; } scratch;
  float f; int i,n; unsigned int r,g,blue;
@@ -87,7 +86,7 @@ void joba_shot_update_pal(Moby *p) {
     float t=(float)q->lifetime/f*scale+5000;
     Particle *particle;
     particle=SpawnSpinningSparkParticle(scratch.v.b,n,0.025f,1,1,axis,0x80808080,0,t);
-    if(particle) {ParticleAttributes *attributes;particle->lifetime=100;attributes=&particle->attributes;attributes->mode=2;attributes->alpha=127;attributes->duration=(u8)particle->lifetime;}
+    if(particle) {ParticleAttributes *attributes;particle->timer=100;attributes=(ParticleAttributes *)particle->data;attributes->mode=2;attributes->alpha=127;attributes->duration=(u8)particle->timer;}
     }
    }
   }
@@ -125,15 +124,15 @@ void joba_shot_update_pal(Moby *p) {
    t=g_joba_shot_float_param;
    q->swerve=f;moby_set_controller_speed_limits(p,(t+t)*PAL_ACCEL(PER_SEC_SQ(1)),t*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(DEG_PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(360))));
   } else if(!p->command) {
-   other=arena_get_center_point(p->parent);
-   if(p->position[2]<*(float *)(other+8)+g_joba_shot_height_offset) {
+   center=arena_get_center_point(p->parent);
+   if(p->position[2]<*(float *)(center+8)+g_joba_shot_height_offset) {
     float *height=&p->position[2];
-    other=arena_get_center_point(p->parent);
-    math_step_value_toward_target(height,&q->move.velocity[2],*(float *)(other+8)+g_joba_shot_height_offset,q->move.accel,q->move.accel,q->move.max_speed);
+    center=arena_get_center_point(p->parent);
+    math_step_value_toward_target(height,&q->move.velocity[2],*(float *)(center+8)+g_joba_shot_height_offset,q->move.accel,q->move.accel,q->move.max_speed);
    }else p->command=1;
   }else if(p->command==1) {
    if(p->in_view)moby_turn_toward_target_and_step(p,(q->target)+16,q->swerve);
-   other=arena_get_center_point(p->parent);p->position[2]=*(float *)(other+8)+g_joba_shot_height_offset;
+   center=arena_get_center_point(p->parent);p->position[2]=*(float *)(center+8)+g_joba_shot_height_offset;
    if(p->in_view) {f=vec_distance_squared_xy(p->position,(q->target)+16);if(f<g_joba_shot_trigger_distance*g_joba_shot_trigger_distance)moby_set_state(p,4,-1);}
   }
   if(!snd_is_voice_playing_for_owner(p,q->sound)) q->sound=PlayMobySound(2,4,p);
@@ -165,7 +164,7 @@ void joba_shot_update_pal(Moby *p) {
       (fraction*7+1)*DEG(1);}),p->rot[1]);
  }
  if(p->state>=2)gfx_add_draw_callback_third(joba_shot_spawn_smoke,p);
- if(p->parent) {other=arena_get_center_point(p->parent);if(p->position[2]<*(float *)(other+8)-1){p->collision=0;p->flags=(p->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(p,1,-1);}}
+ if(p->parent) {center=arena_get_center_point(p->parent);if(p->position[2]<*(float *)(center+8)-1){p->collision=0;p->flags=(p->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(p,1,-1);}}
  if(moby_get_hit(p,0x10000,0))moby_set_state(p,6,-1);
  p->hit_slot=MOBY_NO_HIT;if(p->state_time<0xFFFF)p->state_time++;
 }

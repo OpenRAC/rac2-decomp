@@ -10,12 +10,12 @@
 #include "game/moby.h"
 #include "game/camera.h"
 
-extern int g_frame_l22_counter;
+extern int g_frame_counter_l22;
 
 
-extern Moby *g_nearby_l22_moby_list[];
-extern unsigned char g_hero_l22_timer_records[];
-extern int g_game_l22_mode;
+extern Moby *g_nearby_moby_list_l22[];
+extern unsigned char g_hero_timer_records_l22[];
+extern int g_game_mode_l22;
 extern float g_hero_reach_timer_left, g_hero_reach_timer_right;
 /* The equipment flag at 0x1A7AFF: a small-data object at a nonzero offset, length 2 for reorg. */
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
@@ -89,7 +89,7 @@ void hero_update_timers_and_reach(void) {
     if (g_hero.gravity_mode && !g_hero.state.control_mode && g_hero.grounded_frames && g_hero.motion.full_speed<0.0016666668f && g_hero.motion.platform_speed<0.0016666668f) qcopy(g_hero.motion.pos, g_hero.saved_pos);
     if (g_hero.locked_on) g_hero.not_locked_on_frames = 0;
     else g_hero.not_locked_on_frames++;
-    if (!g_game_l22_mode) {
+    if (!g_game_mode_l22) {
         if (g_hero_reach_timer_left>0) g_hero.black_fade_frames++;
         else g_hero.black_fade_frames = 0;
         if (g_hero.black_fade_frames>120) {
@@ -104,9 +104,9 @@ void hero_update_timers_and_reach(void) {
         }
     }
     if (g_hero.charge_hit_timer) {
-        for (i = 0;(nearby_moby = g_nearby_l22_moby_list[i]) != 0;i++) {
+        for (i = 0;(nearby_moby = g_nearby_moby_list_l22[i]) != 0;i++) {
             if (moby_is_in_special_class_range(nearby_moby) || (nearby_moby && nearby_moby->pclass && nearby_moby->pclass->type == 22)) {
-                if ((g_frame_l22_counter&7) == (((int)nearby_moby>>8)&7) || !math_random_int_below(4)) {
+                if ((g_frame_counter_l22&7) == (((int)nearby_moby>>8)&7) || !math_random_int_below(4)) {
                     hero = &g_hero.motion;
                     moby_pos = nearby_moby->position;
                     if (fast_vec_dist((Moby *)hero, moby_pos)<15.37f) {
@@ -118,7 +118,7 @@ void hero_update_timers_and_reach(void) {
             }
         }
     }
-    for (i = 0;i<4;i++) fast_dec_word_timer(g_hero_l22_timer_records+i*0x70);
+    for (i = 0;i<4;i++) fast_dec_word_timer(g_hero_timer_records_l22+i*0x70);
     g_hero.current_path_dist = 9999.0f;
     if (g_hero.air_frames && cam_get_view_space_height(g_hero.motion.velocity)<0) {
         if (g_hero.pos_history_count != 32) goto history_done;
@@ -146,7 +146,7 @@ history_done:
     case HERO_AS_GIANT_CLANK: hero_build_relative_point(g_hero.motion.body_center, 1, 0, 0, 4.0f); break;
     default: hero_build_relative_point(g_hero.motion.body_center, 1, 0, 0, 0.7f); break;
     }
-    if (!(g_frame_l22_counter&3)) {
+    if (!(g_frame_counter_l22&3)) {
         switch (g_hero.vehicle_mode) {
         case HERO_AS_CLANK:
             g_hero.reach_distance = 2.125f;

@@ -5,7 +5,7 @@
 
 /*
  * Class 2477.
- * Its update: effect_l17_spawner_update.
+ * Its update: effect_spawner_update_l17.
  */
 typedef struct EffectSpawnerVars {
     /* 0x00 */ u32 red;

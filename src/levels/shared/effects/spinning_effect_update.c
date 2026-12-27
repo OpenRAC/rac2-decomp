@@ -21,8 +21,7 @@ extern f32 g_spinning_effect_hop_distance_back;
 extern const f32 g_spinning_effect_far_hero_distance;
 extern u8 g_spinning_effect_fallback_position[];
 extern u8 * g_spinning_effect_reusable_moby;
-extern void part_l22_emit_spark_burst(void *, void *, int, int);
-extern void part_update_effect_particles(void *);
+extern void part_emit_spark_burst_l22(void *, void *, int, int);
 
 /* Per-frame update for moby class 3642: spins and shrinks the effect, keeps it near the player or its owner, sprays particles, and removes it when its timer runs out. */
 void spinning_effect_update(Moby *obj) {
@@ -89,7 +88,7 @@ void spinning_effect_update(Moby *obj) {
                 FastVecScale(scratch.transform.end, obj->rot_rows, -g_spinning_effect_spark_direction_scale);
                 break;
             }
-            part_l22_emit_spark_burst(scratch.transform.start, scratch.transform.end, g_spinning_effect_spark_count, 0);
+            part_emit_spark_burst_l22(scratch.transform.start, scratch.transform.end, g_spinning_effect_spark_count, 0);
         }
         set_identity_rotation_rows(scratch.transform.scale);
         value = (45.0f - (f32)obj->state_time * PER_SEC_SQ(80)) * (g_spinning_effect_shrink_scale * PER_SEC_SQ(80));

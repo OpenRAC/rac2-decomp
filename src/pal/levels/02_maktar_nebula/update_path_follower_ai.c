@@ -38,7 +38,7 @@ void UpdatePathFollowerAI_pal(Moby *self) {
     PathFollowerAiVars *state = self->pvars;
     LevelPath *path;
     Vec4 point;
-    int step, path_count;
+    int step, pathCount;
     float slope, length;
     if (((u8 *)self)[0x31] && fast_vec_dist(self->position, g_camera_l02.pos) < 24.0f) {
         moby_update_ground_check(self); ((u8 *)self)[0x6F] = 22;
@@ -144,8 +144,8 @@ void UpdatePathFollowerAI_pal(Moby *self) {
     }
     if ((g_level_frame_count_l02[0] & 31) == (((int)self >> 8) & 31)) {
         step = state->route_step;
-        path_count = state->route_length;
-        path_find_route_node_containing_point(g_hero.motion.pos, state->route_nodes, path_count, &step);
+        pathCount = state->route_length;
+        path_find_route_node_containing_point(g_hero.motion.pos, state->route_nodes, pathCount, &step);
         if (state->route_step < step) {
             path = (char *)g_paths_l02[((L02_PathState *)state)->refs[step].id];
             if (fast_vec_dist((char *)path->points, (char *)&path->points[(path->count >> 1)]) > 8) state->route_step = step;

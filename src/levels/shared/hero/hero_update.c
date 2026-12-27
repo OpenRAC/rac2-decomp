@@ -9,12 +9,10 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "game/animation.h"
 #include "globals/hero_tuning_block.h"
-extern void companion_update_carry_anim(void);
-extern void hero_update_effect_slot(void);
 
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
-extern void hero_update_actions(void);
 extern HeroTuningBlock g_hero_joint_eases_l22;
 extern int g_hero_flag_a;
 /* Retail reads this byte only inside the mode-2 path (002AAD00..002AAD08).
@@ -30,7 +28,7 @@ void hero_update(void) {
     UpdateHeroInputAndHistory();
     hero_process_action_command();
     {
-        Hero *hero = &g_hero;
+        Hero *hero = (Hero *)(&g_hero);
         if (hero->vehicle_mode == HERO_AS_CLANK) {
             hero_find_ledge_grab(hero->motion.pos, hero->motion.rot, hero->ledge_pull_pos);
             UpdateHeroMotionResponseParameters();
@@ -46,12 +44,12 @@ void hero_update(void) {
                         snd_stop_voice(effect_slot);
                 }
                 {
-                    Hero *hero = &g_hero;
+                    Hero *hero = (Hero *)(&g_hero);
                     hero->sound_slots[0] = -1;
                 }
             }
             {
-                Hero *hero = &g_hero;
+                Hero *hero = (Hero *)(&g_hero);
                 if ((int)hero->ground_moby) {
                     vec_add_transformed_point(hero->moby, vec, 0, 0, 2.5f);
                     FastVecAdd(vec, vec, hero->motion.pos);
@@ -74,7 +72,7 @@ void hero_update(void) {
     hero_update_actions();
     RebuildRegionObjectMembership();
     {
-        Hero *hero = &g_hero;
+        Hero *hero = (Hero *)(&g_hero);
         if (!hero->vehicle_mode) return;
         UpdateDelayedSounds();
         attachment_update_all();
@@ -97,16 +95,16 @@ void hero_update(void) {
     }
     {
         char *pos = &g_hero.motion;
-        char *hero = pos - 0x80;
+        Hero *hero = (Hero *)(pos - 0x80);
         coll_clear_map_bits_around_pos(pos);
-        if (*(u8 *)(hero + 0x22B4) == 2) {
+        if (hero->vehicle_mode == 2) {
             if (*g_cheat_big_head_clank) g_hero_joint_eases_l22.unk_13EC = g_hero_update_rate * 1.4f;
-            if (*(short *)(hero + 0x1E2) < 10000) ++*(u16 *)(hero + 0x1E2);
+            if (hero->attack_record_frames < 10000) ++hero->attack_record_frames;
             UpdateHeroGlowAndExtraManipulators();
             companion_update_carry_anim();
             hero_update_effect_slot();
-            if ((*(u16 *)(*(char **)(hero + 0x2290) + 0x34) ^ 1) & 1) {
-                moby_transform_joint_to_world(*(void **)(hero + 0x2290), 6, vec);
+            if ((*(u16 *)(*(char * *)&hero->moby + 0x34) ^ 1) & 1) {
+                moby_transform_joint_to_world(hero->moby, 6, vec);
                 qcopy(pos + 0x1F90, vec);
                 hero_queue_glow_draw_routine();
             }

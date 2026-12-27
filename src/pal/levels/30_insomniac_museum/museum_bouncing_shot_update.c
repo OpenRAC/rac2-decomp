@@ -146,7 +146,7 @@ void museum_bouncing_shot_update_pal(Moby *obj) {
 
 
 extern unsigned char g_bouncing_weapon_index;
-extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
+extern void part_spawn_impact_burst_l00_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
 
 /* Moves a bouncing museum shot that counts its hits: it blows up with one effect for the first bounces and a different one after sixteen (PAL version). */
@@ -218,6 +218,6 @@ void museum_bouncing_shot_counted_update_pal(Moby *obj) {
         if (vars->unk_14 < 17)
             part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst_pal(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00_pal(obj, &frame.velocity, &frame.normal);
     }
 }

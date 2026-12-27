@@ -29,7 +29,7 @@ extern void value_set_entry_by_index_us2(int, int);
 void UpdateHomingCollectible_us2(Moby *object)
 {
     float direction[4] __attribute__((aligned(16)));
-    HomingCollectibleVars *state = object->pvars;
+    HomingCollectibleVars *vars = object->pvars;
     float distance, movement, threshold;
     switch (object->state) {
     case 0:
@@ -42,25 +42,25 @@ void UpdateHomingCollectible_us2(Moby *object)
     case 1:
         if (vec_distance_xy(object->position, g_hero.motion.pos) < g_warp_trigger_radius &&
             math_fabs(object->position[2] - g_hero.motion.pos[2]) < g_warp_trigger_height_range) {
-            state->anim_speed = g_warp_trigger_reset_value;
+            vars->anim_speed = g_warp_trigger_reset_value;
             if (object->next_seq != 1) anim_start_blended(object, 1, 0, 20);
-            object->anim_speed = state->anim_speed + state->anim_speed;
+            object->anim_speed = vars->anim_speed + vars->anim_speed;
             object->state = 2;
         }
         if (object->in_view) EmitGrelbinGlowSprites(object);
         break;
     case 2:
         if (object->next_seq != 1) anim_start_blended(object, 1, 0, 20);
-        state->anim_speed += (1.0f - state->anim_speed) * g_warp_trigger_blend_rate;
-        object->anim_speed = state->anim_speed + state->anim_speed;
+        vars->anim_speed += (1.0f - vars->anim_speed) * g_warp_trigger_blend_rate;
+        object->anim_speed = vars->anim_speed + vars->anim_speed;
         FastVecSub(direction, g_hero.motion.pos, object->position);
         direction[2] += 0.6f;
         distance = vec_length_xy(direction);
         threshold = 0.12f;
         if (g_hero.state.current != HERO_STATE_RIDE)
-            movement = g_warp_trigger_speed_in * (state->anim_speed * PER_SEC(1));
+            movement = g_warp_trigger_speed_in * (vars->anim_speed * PER_SEC(1));
         else {
-            movement = g_warp_trigger_speed_out * (state->anim_speed * PER_SEC(1));
+            movement = g_warp_trigger_speed_out * (vars->anim_speed * PER_SEC(1));
             threshold = 0.8f;
         }
         clamp_vector_length(direction, direction, movement);
@@ -71,21 +71,21 @@ void UpdateHomingCollectible_us2(Moby *object)
              object->scale < object->pclass->scale * 0.01f) ||
             g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_QUICKSAND ||
             g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
-            if (state->linked) {
-                u8 *linked = state->linked;
-                int h = *(unsigned short *)(linked + 0xB2);
-                if (h & 1) {
-                    unsigned char *e = &g_moby_nibble_table[((short)h >> 1) + (g_current_map_index[0] << 10)];
-                    if (((*e >> 4) & 7) != 7) {
-                        *e += 0x10;
+            if (vars->linked) {
+                Moby *linked = vars->linked;
+                int flag_index = (unsigned short)linked->uid;
+                if (flag_index & 1) {
+                    unsigned char *flag_byte = &g_moby_nibble_table[((short)flag_index >> 1) + (g_current_map_index[0] << 10)];
+                    if (((*flag_byte >> 4) & 7) != 7) {
+                        *flag_byte += 0x10;
                     }
                 } else {
-                    unsigned char *e = &g_moby_nibble_table[((short)h >> 1) + (g_current_map_index[0] << 10)];
-                    if ((*e & 7) != 7) {
-                        *e += 1;
+                    unsigned char *flag_byte = &g_moby_nibble_table[((short)flag_index >> 1) + (g_current_map_index[0] << 10)];
+                    if ((*flag_byte & 7) != 7) {
+                        *flag_byte += 1;
                     }
                 }
-                DeleteMoby(state->linked);
+                DeleteMoby(vars->linked);
             }
             g_player_stats.pending_bolts++;
             snd_play_from_class_bank(3, 0, object, 0x11C7);

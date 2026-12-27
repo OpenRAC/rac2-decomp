@@ -19,12 +19,12 @@ extern void menu_set_word_4bc_us2(u8 *, int);
 extern int menu_choice_list_update_widgets_us2(void *, int);
 extern UiState *g_ui[] __attribute__((sda));
 extern char g_choice_list_backdrop_desc[];
-extern char ref_003486A8_01[];
-extern char ref_003486A8_02[];
-extern char ref_003486A8_03[];
+extern char g_menu_widget_desc_second[];
+extern char g_menu_widget_desc_fourth[];
+extern char g_menu_frame_desc[];
 extern char g_choice_list_highlight_desc[];
 extern char g_choice_list_alt_backdrop_desc[];
-extern char ref_003486A8_06[];
+extern char g_menu_row_frame_sprite[];
 extern char g_choice_list_row_desc[];
 
 static inline float *position_of(char *o)
@@ -34,21 +34,21 @@ static inline float *position_of(char *o)
 
 /* Builds a menu page: its position, seven labels, background pieces and seven rows with their colors and
    text ids, then runs the first update. (USA v2.00) */
-void choice_list_init_us2(char *menu, UiPool *data)
+void choice_list_init_us2(UiChoiceList *menu, UiPool *data)
 {
-    int *cell;
+    int *allocation;
     UiChoiceList *self = menu;
 
     *(int *)((char *)self + 0x4ac) = 0;
     menu_set_word_4bc_us2((u8 *)self, 0);
     *(void **)((char *)self + 0x4a8) = data;
     if (data) {
-        cell = ui_use_cell(16, pool_alloc_cell(data));
-        *(int **)((char *)self + 0x4a4) = cell;
-        cell[1] = 0;
-        cell[2] = 0;
-        cell[3] = 0;
-        cell[0] = 0;
+        allocation = ui_use_cell(16, pool_alloc_cell(data));
+        *(int **)((char *)self + 0x4a4) = allocation;
+        allocation[1] = 0;
+        allocation[2] = 0;
+        allocation[3] = 0;
+        allocation[0] = 0;
     }
     {
         float *position = position_of(self);
@@ -58,17 +58,17 @@ void choice_list_init_us2(char *menu, UiPool *data)
     }
     position_of(self)[1] = 190.0f;
     sprite_init((char *)self + 0x0, g_choice_list_backdrop_desc, data);
-    sprite_init(&self->border, ref_003486A8_01, data);
-    sprite_init(&self->frame, ref_003486A8_02, data);
-    sprite_init(&self->lines, ref_003486A8_03, data);
+    sprite_init(&self->border, g_menu_widget_desc_second, data);
+    sprite_init(&self->frame, g_menu_widget_desc_fourth, data);
+    sprite_init(&self->lines, g_menu_frame_desc, data);
     sprite_init(&self->highlight, g_choice_list_highlight_desc, data);
     sprite_init(&self->row_back, g_choice_list_alt_backdrop_desc, data);
-    sprite_init(&self->row_frame, ref_003486A8_06, data);
+    sprite_init(&self->row_frame, g_menu_row_frame_sprite, data);
     *(int *)((char *)self + 0x480) = 0;
     *(int *)((char *)self + 0x4b4) = 0;
     {
         int i;
-        char *row = self->labels;
+        char *row = menu->labels;
 
         for (i = 0; i < 7; i++) {
             label_init_us2(row, g_choice_list_row_desc, data);
@@ -76,7 +76,7 @@ void choice_list_init_us2(char *menu, UiPool *data)
             widget_set_scale(row, 1.0f, 0.0f, 0.0f, 0.0f);
             *(int *)(row + 0x54) = 0;
             *(int *)widget_get_colors(row) = 0x80F0F0F0;
-            *(int *)((char *)self + 0x488 + i * 4) = 1;
+            *(int *)((char *)menu + 0x488 + i * 4) = 1;
             row += 88;
         }
     }

@@ -9,59 +9,59 @@
 extern LevelPath *g_paths_l00[];
 typedef struct { int paths[20]; float velocity[4]; float speed, radius; int initialized, pad6C, count; } RailState;
 /* Precomputes path segment lengths and steers the hero along the nearest active path. */
-typedef struct { float f[4]; } PV; typedef struct { char h[16]; PV p[1]; } PC;
+typedef struct { float f[4]; } HeroSteerAlongVars; typedef struct { char h[16]; HeroSteerAlongVars p[1]; } PC;
 void hero_steer_along_rail_paths_pal(Moby *actor) {
     RailState *state = actor->pvars;
     float previous[4], point[4], delta[4], step[4];
-    int segment, best_segment;
-    float t, best_t;
+    int segment, bestSegment;
+    float t, bestT;
     LevelPath *curve;
-    LevelPath *best_curve;
+    LevelPath *bestCurve;
     int i, j, path;
-    float distance, best_distance, advance, length;
+    float distance, bestDistance, advance, length;
     if (!state || state->paths[0] == -1 || state->count == 0) return;
     if (state->initialized == 0) {
         state->initialized = 1;
         for (path = 0; path < state->count; path++) {
-            LevelPath *init_curve = g_paths_l00[state->paths[path]];
+            LevelPath *initCurve = g_paths_l00[state->paths[path]];
             j = 0;
-            if (j < init_curve->count - 1) {
-                float *lengths = &init_curve->points[0].w;
-                char *next = (char *)&init_curve->points[1];
-                char *current = (char *)init_curve->points;
+            if (j < initCurve->count - 1) {
+                float *lengths = &initCurve->points[0].w;
+                char *next = (char *)&initCurve->points[1];
+                char *current = (char *)initCurve->points;
                 do {
                     *lengths = fast_vec_dist(current, next);
                     j++;
                     next += 16;
                     lengths += 4;
                     current += 16;
-                } while (j < init_curve->count - 1);
+                } while (j < initCurve->count - 1);
             }
-            init_curve->points[j].w = fast_vec_dist((char *)&init_curve->points[j], init_curve->points);
+            initCurve->points[j].w = fast_vec_dist((char *)&initCurve->points[j], initCurve->points);
         }
         actor->update_dist = 0xFF;
     }
     if (g_hero.state.control_mode != HERO_MODE_SLIDE) return;
-    best_curve = 0;
-    best_distance = 9999.0f;
+    bestCurve = 0;
+    bestDistance = 9999.0f;
     for (i = 0; i < state->count; i++) {
         curve = g_paths_l00[state->paths[i]];
         find_nearest_path_point(curve, g_hero.motion.pos, point, &segment, &t, 0, 999.0f, 5.0f, 0.0f);
         distance = fast_vec_dist(g_hero.motion.pos, point);
-        if (distance < best_distance) {
-            best_curve = curve;
+        if (distance < bestDistance) {
+            bestCurve = curve;
             qcopy(previous, point);
-            best_distance = distance;
-            best_segment = segment;
-            best_t = t;
+            bestDistance = distance;
+            bestSegment = segment;
+            bestT = t;
         }
     }
-    if (!best_curve) return;
+    if (!bestCurve) return;
     advance = 3.7f - (float)g_hero.state_timer * 0.02f;
     if (advance < 0.7f) advance = 0.7f;
     {
-        int result = Spline_AdvanceByDistance(best_curve, point, &best_segment, &best_t, 0, advance);
-        if (state->radius < best_distance) return;
+        int result = Spline_AdvanceByDistance(bestCurve, point, &bestSegment, &bestT, 0, advance);
+        if (state->radius < bestDistance) return;
         if (!result) {
             FastVecSub(step, point, previous);
             FastVecSub(delta, point, g_hero.motion.pos);

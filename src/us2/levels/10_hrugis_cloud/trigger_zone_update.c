@@ -1,6 +1,6 @@
 #include "names.h"
 #include "structs/cuboid.h"
-/* trigger_l10_zone_update_us2, the USA v2.00 copy of trigger_l10_zone_update: the same C, where rename snd_play_indexed becomes snd_play_indexed_us2. */
+/* trigger_zone_update_l10_us2, the USA v2.00 copy of trigger_zone_update_l10: the same C, where rename snd_play_indexed becomes snd_play_indexed_us2. */
 /* Family F7: one body per level (L02, L05, L06, L10, L11, L12, L13, L15, L18, L22, L23), the
    same opcodes in each. Built with -malign-loops=2 (config/cflags.txt): see the print below. */
 #include "common.h"
@@ -29,33 +29,33 @@ extern int g_level_frame_count_l10;
 extern Cuboid *g_cuboids_l10;
 extern RequestQueue g_request_queue_l10;
 extern short **g_zone_trigger_lists[];
-extern char g_str_l10_zone_trigger_debug[];
+extern char g_str_zone_trigger_debug_l10[];
 
 
 /* Update of a trigger moby that waits for the player to step into it. It then checks the
    conditions, plays the short sequence and gives the player the item, then removes itself. (USA v2.00) */
-void trigger_l10_zone_update_us2(Moby *m)
+void trigger_zone_update_l10_us2(Moby *moby)
 {
-    ItemTriggerVars *p = m->pvars;
+    ItemTriggerVars *vars = moby->pvars;
     int notify, i, missing, fail;
     int played;
 
-    switch (m->state) {
+    switch (moby->state) {
     case 0:
-        if ((p->item != -1 && g_map_visited_flags[p->item] != 0)
-            || (m->mission != 0xFF && (g_moby_group_flags[m->mission + g_current_map_index * 16] & 0x80))) {
-            DeleteMoby(m);
+        if ((vars->item != -1 && g_map_visited_flags[vars->item] != 0)
+            || (moby->mission != 0xFF && (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80))) {
+            DeleteMoby(moby);
             break;
         }
-        moby_set_state(m, 1, -1);
+        moby_set_state(moby, 1, -1);
     case 1:
-        if (p->is_on == 0 && flag_is_third_pending_set(m) == 0 && m->command == 0)
+        if (vars->is_on == 0 && flag_is_third_pending_set(moby) == 0 && moby->command == 0)
             break;
-        p->is_on = 1;
-        moby_set_state(m, 2, -1);
+        vars->is_on = 1;
+        moby_set_state(moby, 2, -1);
     case 2:
-        if (p->is_on == 0) {
-            moby_set_state(m, 1, -1);
+        if (vars->is_on == 0) {
+            moby_set_state(moby, 1, -1);
             break;
         }
         if (g_hero.state.current == HERO_STATE_VISIBOMB)
@@ -64,22 +64,22 @@ void trigger_l10_zone_update_us2(Moby *m)
             break;
         if (g_current_game_mode_l10 != 0)
             break;
-        if (p->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, p->cuboid) == 0)
+        if (vars->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
             break;
         fail = 1;
         missing = 1;
-        if (g_zone_trigger_lists[g_current_map_index] != 0 && g_zone_trigger_lists[g_current_map_index][p->request_list] != 0) {
-            for (i = 0; g_zone_trigger_lists[g_current_map_index][p->request_list][i] != -1; i++) {
-                int e = g_zone_trigger_lists[g_current_map_index][p->request_list][i];
+        if (g_zone_trigger_lists[g_current_map_index] != 0 && g_zone_trigger_lists[g_current_map_index][vars->request_list] != 0) {
+            for (i = 0; g_zone_trigger_lists[g_current_map_index][vars->request_list][i] != -1; i++) {
+                int e = g_zone_trigger_lists[g_current_map_index][vars->request_list][i];
 
                 missing = 0;
-                if (p->tail.b.repeats == 0) {
+                if (vars->tail.b.repeats == 0) {
                     int bit = 1 << (e & 0x1F);
                     if (g_scene_played_bits[(unsigned int)e >> 2] & bit)
                         continue;
                 }
                 if (req_push_queue(&g_request_queue_l10, e) == 0 && i == 0) {
-                    STUB_printf(g_str_l10_zone_trigger_debug, m->oclass, m->uid, g_current_map_index, p->request_list, e);
+                    STUB_printf(g_str_zone_trigger_debug_l10, moby->oclass, moby->uid, g_current_map_index, vars->request_list, e);
                     return;
                 }
                 fail = 0;
@@ -91,80 +91,80 @@ void trigger_l10_zone_update_us2(Moby *m)
            on an 8-byte boundary. */
         do {
             if (missing != 0)
-                STUB_printf(g_str_zone_debug_format, g_current_map_index, p->request_list);
+                STUB_printf(g_str_zone_debug_format, g_current_map_index, vars->request_list);
         } while (0);
         if (fail != 0) {
-            p->tail.b.has_request = 0;
-            moby_set_state(m, 4, -1);
+            vars->tail.b.has_request = 0;
+            moby_set_state(moby, 4, -1);
             break;
         }
-        p->tail.b.has_request = 1;
+        vars->tail.b.has_request = 1;
         req_launch_queued(&g_request_queue_l10);
-        if (g_level_frame_count_l10 < 5 || (g_current_map_index == LEVEL_NOTAK && p->request_list == 0))
+        if (g_level_frame_count_l10 < 5 || (g_current_map_index == LEVEL_NOTAK && vars->request_list == 0))
             game_set_slowdown_factor();
-        moby_set_state(m, 3, -1);
+        moby_set_state(moby, 3, -1);
         break;
     case 3:
         if (game_is_either_mode_two() == 0) {
-            if (p->link != -1) {
-                Cuboid *o = &g_cuboids_l10[p->link];
+            if (vars->link != -1) {
+                Cuboid *o = &g_cuboids_l10[vars->link];
                 hero_reset_position_and_direction(o->position, o->rotation, 0, 1);
             }
-            moby_set_state(m, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         if (g_current_map_index != LEVEL_ARANOS_TUTORIAL)
             break;
-        if (p->item == -1)
+        if (vars->item == -1)
             break;
         if (game_is_either_mode_two() != 0)
             break;
         notify = 0;
-        if (p->item != -1) {
-            moby_mark_flag_and_append_to_list(p->item);
-            if (p->item != 0x18)
-                snd_play_indexed_us2(p->item);
+        if (vars->item != -1) {
+            moby_mark_flag_and_append_to_list(vars->item);
+            if (vars->item != 0x18)
+                snd_play_indexed_us2(vars->item);
             notify = 1;
         }
-        if (m->mission != 0xFF && !(g_moby_group_flags[m->mission + g_current_map_index * 16] & 0x80)) {
-            moby_mark_table_entry_flagged(m->mission);
+        if (moby->mission != 0xFF && !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)) {
+            moby_mark_table_entry_flagged(moby->mission);
             notify = 1;
         }
-        if (p->count != 0 && (p->tail.word & 0xFFFF0000)) {
-            if (p->link != -1) {
-                Cuboid *o = &g_cuboids_l10[p->link];
+        if (vars->count != 0 && (vars->tail.word & 0xFFFF0000)) {
+            if (vars->link != -1) {
+                Cuboid *o = &g_cuboids_l10[vars->link];
                 level_capture_checkpoint_state(o->position, o->rotation);
             } else
-                level_capture_checkpoint_state((m->position), (m->rot));
+                level_capture_checkpoint_state((moby->position), (moby->rot));
         }
-        if (p->tail.low != -1)
-            data_set_small_value_and_refresh(p->tail.low, 1);
-        else if (notify != 0 || p->tail.b.has_request != 0)
+        if (vars->tail.low != -1)
+            data_set_small_value_and_refresh(vars->tail.low, 1);
+        else if (notify != 0 || vars->tail.b.has_request != 0)
             MemcardSave(0, -1);
         break;
     case 4:
         played = 0;
-        if (p->item != -1) {
-            moby_mark_flag_and_append_to_list(p->item);
-            if (p->item != 0x18)
-                snd_play_indexed_us2(p->item);
+        if (vars->item != -1) {
+            moby_mark_flag_and_append_to_list(vars->item);
+            if (vars->item != 0x18)
+                snd_play_indexed_us2(vars->item);
             played = 1;
         }
-        if (m->mission != 0xFF && !(g_moby_group_flags[m->mission + g_current_map_index * 16] & 0x80)) {
-            moby_mark_table_entry_flagged(m->mission);
+        if (moby->mission != 0xFF && !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)) {
+            moby_mark_table_entry_flagged(moby->mission);
             played = 1;
         }
-        if (p->count > 0 && (p->tail.word & 0xFFFF0000)) {
-            if (p->link != -1) {
-                Cuboid *o = &g_cuboids_l10[p->link];
+        if (vars->count > 0 && (vars->tail.word & 0xFFFF0000)) {
+            if (vars->link != -1) {
+                Cuboid *o = &g_cuboids_l10[vars->link];
                 level_capture_checkpoint_state(o->position, o->rotation);
             } else
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         }
-        if (p->tail.low != -1)
-            data_set_small_value_and_refresh(p->tail.low, 1);
-        else if ((played != 0 || p->tail.b.has_request != 0) && p->count != p->tail.low)
+        if (vars->tail.low != -1)
+            data_set_small_value_and_refresh(vars->tail.low, 1);
+        else if ((played != 0 || vars->tail.b.has_request != 0) && vars->count != vars->tail.low)
             MemcardSave(0, -1);
-        DeleteMoby(m);
+        DeleteMoby(moby);
         break;
     }
 }

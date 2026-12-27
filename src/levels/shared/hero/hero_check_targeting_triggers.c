@@ -16,8 +16,6 @@
 
 extern void hero_play_footstep_sound_dust(int arg0, int arg1, int arg2, int arg3);
 
-extern void DrawHeroGlowQuads();
-
 extern int math_is_below_plane_within_depth(float value);
 
 extern HeroStateFields g_hero_state_fields;
@@ -34,11 +32,9 @@ extern void mat_get_euler_angles(float *m, char *p);
 
 extern void func_L00_002A9FE8_1(void *, float, float, float);
 
-typedef struct { int w[9]; } S36;
+typedef struct { int w[9]; } PartEffectRecordState;
 
-extern S36 g_effect_l00_record_buffer;
-
-extern void mat_transform_array(int, int, S36 *, char *);
+extern PartEffectRecordState g_effect_record_buffer_l00;
 
 extern void *part_spawn_ripple(float *a0, float *a1, int a2, float a3, float a4);
 
@@ -250,11 +246,11 @@ void hero_start_pose_offset(float angle_x, float angle_y, float angle_z)
 /* Copies a 36-byte global record onto the stack, substitutes a default id when the argument is zero, and calls one helper with the id, the count 9 and two fixed global addresses. */
 void part_spawn_effect_from_record(int id)
 {
-    S36 buf;
+    PartEffectRecordState buf;
 
     if (id == 0)
         id = (int)g_hero.moby;
-    buf = g_effect_l00_record_buffer;
+    buf = g_effect_record_buffer_l00;
     mat_transform_array(id, 9, &buf, g_hero.joint_matrices);
 }
 

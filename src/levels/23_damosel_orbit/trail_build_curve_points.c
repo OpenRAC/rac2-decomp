@@ -58,7 +58,7 @@ void trail_build_curve_points(Moby *obj) {
             if (j == 4) {
                 *out = *((VecQuad *)vars->end_position);
             } else {
-                math_l00_interpolate_cubic_vector(out, obj->position, vars->end_position, &loc[1], &loc[2], f);
+                math_interpolate_cubic_vector_l00(out, obj->position, vars->end_position, &loc[1], &loc[2], f);
             }
             *p = *out;
             j++;

@@ -12,7 +12,7 @@
 /* enemy_face_hero_sway_pal, the PAL copy of enemy_face_hero_sway: the same C, where the frame time
  * 0.016666668f becomes 0.020000001f, the three int cooldown settings are scaled by 5/6 and the
  * two aim channel values by 1.44f, and the projectile spawner is the PAL function. */
-extern void *projectile_l09_spawn_pal(void *,void *,void *,int,int,float,float,float,float);
+extern void *projectile_spawn_l09_pal(void *,void *,void *,int,int,float,float,float,float);
 extern int g_level_frame_count_l09 MACRO_ADDR;
 extern int g_frame_l09_counter_gp SDATA(D_L09_001B2388);
 extern float g_enemy_sway_speed __attribute__((sda));
@@ -68,7 +68,7 @@ void enemy_face_hero_sway_pal(Moby *object)
             moby_transform_joint_to_world(object, 2, frame.point);
             moby_transform_joint_point(object, 2, frame.joint);
             vec_scale_to_length(frame.direction, frame.joint, g_enemy_sway_speed * PAL_SPEED(PER_SEC(1)));
-            projectile_l09_spawn_pal(frame.point, object, frame.direction, 1, 1,
+            projectile_spawn_l09_pal(frame.point, object, frame.direction, 1, 1,
                               (float)state->info.damage, distance, 1.0f, 1.0f);
             state->alert_level++;
             state->timer_368 = PAL_FRAMES(g_enemy_sway_byte);

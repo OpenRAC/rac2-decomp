@@ -15,7 +15,7 @@ extern float g_yeedil_grab_turn_scale SDATA(D_L20_001B2124);
 extern int moby_move_to_target_temp_limits_pal(void *, void *, int, float, float, float);
 extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int,
                           int);
-extern void moby_l00_raise_state_to_8(void *);
+extern void moby_raise_state_to_8_l00(void *);
 extern void moby_raise_state_to_eight_copy(void *);
 
 /* Runs one step of the enemy grab move. It turns toward the hero, keeps the hero held close, throws effects around, and wakes up a nearby turret. (PAL) */
@@ -23,7 +23,7 @@ int yeedil_boss_update_grab_pal(Moby *obj) {
     YeedilBossVars *state = obj->pvars;
     char *basis;
     Moby *hero;
-    Moby *turret;
+    Moby *other;
     Vec4 pos;
     float angle;
     float rate;
@@ -54,12 +54,12 @@ int yeedil_boss_update_grab_pal(Moby *obj) {
     qcopy(&pos, obj->position);
     pos.f[2] += 5.0f;
     coll_sweep_from_object(obj, &pos, 0x10000, 5.5f, 50.0f, 2.0f, 0, 1, 0);
-    turret = (void *)state->move.wall_moby;
-    if (turret) {
-        if (turret->oclass == MOBY_CLASS_MINITURRET) {
-            moby_l00_raise_state_to_8(turret);
-        } else if (turret->oclass == MOBY_CLASS_MEGATURRET) {
-            moby_raise_state_to_eight_copy(turret);
+    other = (void *)state->move.wall_moby;
+    if (other) {
+        if (other->oclass == MOBY_CLASS_MINITURRET) {
+            moby_raise_state_to_8_l00(other);
+        } else if (other->oclass == MOBY_CLASS_MEGATURRET) {
+            moby_raise_state_to_eight_copy(other);
         }
     }
     if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {

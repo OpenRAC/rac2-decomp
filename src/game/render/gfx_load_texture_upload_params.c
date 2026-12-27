@@ -12,10 +12,10 @@ typedef struct {
     short a;
     short c;
     short d;
-} Entry;
+} GfxTextureUploadEntry;
 
 extern int g_gfx_entry_count __attribute__((sda));
-extern Entry g_texture_upload_params[];
+extern GfxTextureUploadEntry g_texture_upload_params[];
 
 /* Reads `count` records of four words into the texture upload table: two addresses or offsets
    stored in 16-byte units, then the width and height stored as base-2 logarithms. Clears each

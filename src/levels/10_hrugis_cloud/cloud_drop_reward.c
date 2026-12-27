@@ -10,7 +10,6 @@ extern ShipItem g_ship_items_l10[];
 extern int g_level_challenge_state_l10[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_map_play_counts[];
-extern void moby_spawn_and_count(char *);
 extern int g_cloud_reward_dropped __attribute__((sda));
 
 /* Select an available reward kind, update the per-kind and total spawn counts,

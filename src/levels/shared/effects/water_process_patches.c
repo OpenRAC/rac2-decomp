@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/water_pool.h"
+#include "game/render.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -23,23 +25,21 @@
  * SOFTWARE.
  */
 
-extern void ref_L04_003A19E8_00(s32, s32);
-
 /* Runs the same per-patch step on each water patch in turn. */
-void water_process_patches(s32 patches, s32 rows, s32 count) {
+void water_process_patches(PoolTile *tiles, s32 (*places)[4], s32 count) {
     s32 remaining;
-    s32 patch;
-    s32 row;
+    PoolTile *tile;
+    s32 (*place)[4];
 
     if (count > 0) {
-        row = rows;
-        patch = patches;
+        place = places;
+        tile = tiles;
         remaining = count;
         do {
-            ref_L04_003A19E8_00(patch, row);
-            row += 0x10;
+            gfx_convert_position_to_fixed(tile, place);
+            place++;
             remaining -= 1;
-            patch += 0x1190;
+            tile++;
         } while (remaining != 0);
     }
 }

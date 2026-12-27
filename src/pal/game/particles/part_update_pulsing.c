@@ -1,9 +1,7 @@
 #include "common.h"
 #include "pal_units.h"
 
-extern int F3c007b59_FUN_00282978(void *p);
-extern void F3c007b59_FUN_002B9180(void *p);
-extern unsigned int F3c007b59_FUN_00283CF0(float x);
+extern unsigned int FloatToInt(float x);
 typedef struct {
     unsigned char pad0[4];
     unsigned int w04;
@@ -18,34 +16,34 @@ typedef struct {
     float f36;
     float f40;
     float f44;
-} OBJ;
+} PartPulsingObject;
 
 /* Updates a pulsing glow: its alpha rises and falls, it grows and spins, and it dies when the alpha reaches zero (PAL: 50 Hz timings). */
-void part_update_pulsing_pal(OBJ *o)
+void part_update_pulsing_pal(PartPulsingObject *particle)
 {
-    float *p = (float *)((char *)o + 0x20);
-    float f;
-    float y;
+    float *motion = (float *)((char *)particle + 0x20);
+    float pulse;
+    float negated;
 
-    f = p[1] + p[3] * PAL_SPEED(0.013f);
-    p[1] = f;
-    if (f <= 0.0f || F3c007b59_FUN_00282978(&o->c10) != 0) {
-        F3c007b59_FUN_002B9180(o);
+    pulse = motion[1] + motion[3] * PAL_SPEED(0.013f);
+    motion[1] = pulse;
+    if (pulse <= 0.0f || FastDecTimer(&particle->c10) != 0) {
+        part_kill(particle);
     } else {
-        f = p[1];
-        if (0.22f <= f) {
-            y = p[3];
-            y = -y;
-            p[3] = y;
-            p[1] = f + y * PAL_SPEED(0.013f);
+        pulse = motion[1];
+        if (0.22f <= pulse) {
+            negated = motion[3];
+            negated = -negated;
+            motion[3] = negated;
+            motion[1] = pulse + negated * PAL_SPEED(0.013f);
         }
-        o->f12 = o->f12 + 9828.0f;
-        o->w04 = (o->w04 & 0xFFFFFF) |
-                 (F3c007b59_FUN_00283CF0(p[1] * 255.0f) << 24);
-        p[2] = p[2] + PAL_SPEED(0.012f);
-        if (p[2] > 1.0f)
-            p[2] = p[2] - 1.0f;
-        o->c08 = (unsigned char)(p[2] * 255.0f);
-        o->f24 = o->f24 - 0.02f;
+        particle->f12 = particle->f12 + 9828.0f;
+        particle->w04 = (particle->w04 & 0xFFFFFF) |
+                 (FloatToInt(motion[1] * 255.0f) << 24);
+        motion[2] = motion[2] + PAL_SPEED(0.012f);
+        if (motion[2] > 1.0f)
+            motion[2] = motion[2] - 1.0f;
+        particle->c08 = (unsigned char)(motion[2] * 255.0f);
+        particle->f24 = particle->f24 - 0.02f;
     }
 }

@@ -23,7 +23,6 @@ extern BlastEffectA g_blast_effect_a, g_blast_effect_b;
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void *part_spawn_spark_pal(void *, void *, int, int, float, int, int, int, int, int);
 extern void *part_spawn_spinning_debris_pal(void *, void *, int, int, int);
-extern void part_spawn_color_blend(void *, void *, int, int, int, float);
 
 /* Creates an explosion at a position with sparks, flashes, smoke, debris, damage, camera shake and sound (PAL). */
 void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
@@ -58,16 +57,16 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
             {
                 float vector[4];
                 float angle, azimuth, speed;
-                int c1, c2, life;
+                int color_a, color_b, life;
                 angle = math_random_float_range(DEG_PER_SEC(900), DEG(80));
                 azimuth = math_random_angle();
                 speed = math_random_float_range(7.0f, 10.5f);
                 vec_build_spherical_offset(vector, scale * PAL_SPEED(PER_SEC(1)) * speed, azimuth, angle);
                 vector[2] += 0.060000002f;
-                c1 = gfx_swap_packed_color_channels(0x4F007FFF, channels);
-                c2 = gfx_swap_packed_color_channels(0x1F00007F, channels);
+                color_a = gfx_swap_packed_color_channels(0x4F007FFF, channels);
+                color_b = gfx_swap_packed_color_channels(0x1F00007F, channels);
                 life = math_random_int_range(50, 100);
-                part_spawn_spark_pal(position, vector, c1, c2, scale * 40000.0f, life - quality * 10, 1, -1, -1, 0);
+                part_spawn_spark_pal(position, vector, color_a, color_b, scale * 40000.0f, life - quality * 10, 1, -1, -1, 0);
             }
         }
     }
@@ -75,20 +74,20 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
     distance = FastVecLength(delta);
     if (debris) {
         {
-            ExplosionVectors v;
+            ExplosionVectors vectors;
             int i;
-            *(VecQuad *)v.random = 0;
-            v.random[0] = math_random_float_range(-1.0f, 1.0f);
-            v.random[1] = math_random_float_range(-1.0f, 1.0f);
-            v.random[2] = math_random_float_range(-1.0f, 1.0f);
-            vec_copy(v.vector, v.random);
+            *(VecQuad *)vectors.random = 0;
+            vectors.random[0] = math_random_float_range(-1.0f, 1.0f);
+            vectors.random[1] = math_random_float_range(-1.0f, 1.0f);
+            vectors.random[2] = math_random_float_range(-1.0f, 1.0f);
+            vec_copy(vectors.vector, vectors.random);
             if (distance < 14.0f) {
                 delta[2] += distance * 0.5f;
-                vec_scale_to_length(v.vector, v.vector, distance * 0.004f);
+                vec_scale_to_length(vectors.vector, vectors.vector, distance * 0.004f);
                 vec_scale_to_length(delta, delta, (distance + distance) * PAL_SPEED(PER_SEC(1)));
-                FastVecAdd(v.vector, v.vector, delta);
-                clamp_vector_length(v.vector, v.vector, PAL_SPEED(PER_SEC(10)));
-                part_spawn_spinning_debris_pal(position, v.vector, math_random_int_range(50, 75), 0, 0);
+                FastVecAdd(vectors.vector, vectors.vector, delta);
+                clamp_vector_length(vectors.vector, vectors.vector, PAL_SPEED(PER_SEC(10)));
+                part_spawn_spinning_debris_pal(position, vectors.vector, math_random_int_range(50, 75), 0, 0);
             }
             debris--;
             for (i = 0; i < debris; i++) {
@@ -98,15 +97,15 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
                 angle = math_random_float_range(DEG_PER_SEC(900), DEG(75));
                 azimuth = math_random_angle();
                 speed = math_random_float_range(7.0f, 10.5f);
-                vec_build_spherical_offset(v.random, scale * PAL_SPEED(PER_SEC(1)) * speed, azimuth, angle);
-                v.random[2] += PAL_SPEED(PER_SEC(2));
+                vec_build_spherical_offset(vectors.random, scale * PAL_SPEED(PER_SEC(1)) * speed, azimuth, angle);
+                vectors.random[2] += PAL_SPEED(PER_SEC(2));
                 {
                     int rem = i % 3;
                     special = 0;
                     if (rem == 0) special = 1;
                 }
                 life = math_random_int_range(50, 75);
-                part_spawn_spinning_debris_pal(position, v.random, life, special, 0);
+                part_spawn_spinning_debris_pal(position, vectors.random, life, special, 0);
             }
         }
     }
@@ -124,20 +123,20 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
             {
                 BurstColorsA colors1, colors2;
                 float size, big;
-                int c1, c2;
+                int color_a, color_b;
                 size = math_random_float_range(8.0f, 10.0f) * PAL_SPEED(PER_SEC(1));
                 colors1 = g_burst_colors_a;
                 colors2 = g_burst_colors_b;
                 size = size - under * PAL_SPEED(PER_SEC(1));
-                c1 = math_random_int_below(6);
+                color_a = math_random_int_below(6);
                 size *= scale;
-                c1 = gfx_swap_packed_color_channels(colors1.colors[c1], channels);
-                c2 = gfx_swap_packed_color_channels(colors2.colors[math_random_int_below(6)], channels);
+                color_a = gfx_swap_packed_color_channels(colors1.colors[color_a], channels);
+                color_b = gfx_swap_packed_color_channels(colors2.colors[math_random_int_below(6)], channels);
                 big = scale * 400000.0f;
                 {
                     int life = math_random_int_range(12, 17) - quality * 3;
                     int life2 = math_random_int_range(25, 37) - quality * 5;
-                    part_spawn_firework_spark(position, drift, c1, c2, big, life, life2, size, 0, 0);
+                    part_spawn_firework_spark(position, drift, color_a, color_b, big, life, life2, size, 0, 0);
                 }
                 {
                     int life = math_random_int_range(4, 8) - quality * 2;
@@ -152,36 +151,36 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
         for (i = 0; i < smoke; i++) {
             {
                 BurstColorsA colors1, colors2;
-                ExplosionVectors v;
+                ExplosionVectors vectors;
                 float speed, k;
-                int c1, c2;
+                int color_a, color_b;
                 colors1 = g_burst_colors_a;
                 colors2 = g_burst_colors_b;
-                *(VecQuad *)v.random = 0;
-                v.random[0] = math_random_float_range(-1.0f, 1.0f);
-                v.random[1] = math_random_float_range(-1.0f, 1.0f);
-                v.random[2] = math_random_float_range(-1.0f, 1.0f);
-                vec_copy(v.vector, v.random);
+                *(VecQuad *)vectors.random = 0;
+                vectors.random[0] = math_random_float_range(-1.0f, 1.0f);
+                vectors.random[1] = math_random_float_range(-1.0f, 1.0f);
+                vectors.random[2] = math_random_float_range(-1.0f, 1.0f);
+                vec_copy(vectors.vector, vectors.random);
                 k = PAL_SPEED(PER_SEC(1));
                 speed = math_random_float_range(0.0f, 3.0f);
-                vec_scale_to_length(v.vector, v.vector, scale * k * speed);
-                c1 = gfx_swap_packed_color_channels(colors1.colors[math_random_int_below(6)], channels);
-                c2 = gfx_swap_packed_color_channels(colors2.colors[math_random_int_below(6)], channels);
-                part_spawn_color_blend(position, v.vector, c1, c2, math_random_int_range(25, 37) - quality * 5, 200000.0f);
+                vec_scale_to_length(vectors.vector, vectors.vector, scale * k * speed);
+                color_a = gfx_swap_packed_color_channels(colors1.colors[math_random_int_below(6)], channels);
+                color_b = gfx_swap_packed_color_channels(colors2.colors[math_random_int_below(6)], channels);
+                part_spawn_color_blend(position, vectors.vector, color_a, color_b, math_random_int_range(25, 37) - quality * 5, 200000.0f);
             }
         }
     }
     if (owner && glow > 0.0f) {
-        int r = 150, g = 150, b = 150, r2 = 127, g2 = 127, b2 = 0;
+        int ring_red = 150, ring_green = 150, ring_blue = 150, glow_red = 127, glow_green = 127, glow_blue = 0;
         if (channels) {
-            if (!(channels & 4)) { r = 70; b = 70; r2 = 60; }
-            else { r = 35; g = 0; b = 250; r2 = 32; g2 = 0; b2 = 100; }
+            if (!(channels & 4)) { ring_red = 70; ring_blue = 70; glow_red = 60; }
+            else { ring_red = 35; ring_green = 0; ring_blue = 250; glow_red = 32; glow_green = 0; glow_blue = 100; }
         }
         if (g_frame_time_scale[0] < 0.95f && cutoff < distance) {
-            part_spawn_shockwave_ring_pal(owner, position, drift, glow, 13, r, g, b, 32);
-            part_spawn_shockwave_ring_pal(owner, position, drift, glow, 18, r2 & 255, g2 & 255, b2 + 80, 32);
+            part_spawn_shockwave_ring_pal(owner, position, drift, glow, 13, ring_red, ring_green, ring_blue, 32);
+            part_spawn_shockwave_ring_pal(owner, position, drift, glow, 18, glow_red & 255, glow_green & 255, glow_blue + 80, 32);
         }
-        part_spawn_shockwave_ring_pal(owner, position, drift, glow, 25, r2 & 255, g2 & 255, b2, 48);
+        part_spawn_shockwave_ring_pal(owner, position, drift, glow, 25, glow_red & 255, glow_green & 255, glow_blue, 48);
     }
     if (owner && white > 0.0f) part_spawn_shockwave_ring_pal(owner, position, drift, white, 22, 255, 255, 255, 32);
     if (shake) {

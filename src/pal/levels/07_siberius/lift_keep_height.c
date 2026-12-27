@@ -20,9 +20,9 @@ extern void hero_reset_position_and_direction_pal(void *, void *, s32, s32);
 /* Nudges the object up or down in small steps to stay level with the lift beside it. It also turns the player to face it when the player stands on the lift. */
 void lift_keep_height_pal(Moby *moby)
 {
-    SimplePlatformVars *vars = moby->pvars;
-    Moby *lift = &g_moby_pool_start_l07[0][vars->linked_moby];
-    f32 height_diff = moby->position[1] - g_cuboids_l07[0][vars->cuboid_index].y;
+    SimplePlatformVars *state = moby->pvars;
+    Moby *lift = &g_moby_pool_start_l07[0][state->linked_moby];
+    f32 height_diff = moby->position[1] - g_cuboids_l07[0][state->cuboid_index].y;
     f32 step, saved_yaw;
     f32 max_step = 0.20000002f;
     MobyRide *lift_parent;
@@ -34,8 +34,8 @@ void lift_keep_height_pal(Moby *moby)
             if (step > max_step) step = 0.20000002f;
             else if (step < -max_step) step = -max_step;
             moby->position[1] += step;
-            vars->unk_054 = 0.0f;
-            vars->phase += step;
+            state->unk_054 = 0.0f;
+            state->phase += step;
         }
     }
     if (lift->position[2] > 199.7f) {
@@ -46,13 +46,13 @@ void lift_keep_height_pal(Moby *moby)
             if (step > max_step) step = 0.20000002f;
             else if (step < -max_step) step = -max_step;
             moby->position[1] += step;
-            vars->unk_054 = 0.0f;
-            vars->phase += step;
+            state->unk_054 = 0.0f;
+            state->phase += step;
         }
     }
     if (lift->position[2] > 202.0f && lift->position[2] < 204.0f && g_hero.ground_moby == lift) {
         lift_parent = moby_get_ride(lift);
-        if ((unsigned char *)lift_parent != 0 && lift_parent->step[2] > 0.0f && !IsPointInCuboid((unsigned char *)g_camera_l07.pos, vars->cuboid_index)) {
+        if ((unsigned char *)lift_parent != 0 && lift_parent->step[2] > 0.0f && !IsPointInCuboid((unsigned char *)g_camera_l07.pos, state->cuboid_index)) {
             saved_yaw = g_hero.motion.rot[2];
             g_hero.motion.rot[2] = fast_arc_tan(g_hero.motion.pos[0] - lift->position[0], g_hero.motion.pos[1] - lift->position[1]);
             hero_reset_position_and_direction_pal(g_hero.motion.pos, g_hero.motion.rot, 0x6F, 1);
@@ -60,9 +60,9 @@ void lift_keep_height_pal(Moby *moby)
             hero_reset_position_and_direction_pal(g_hero.motion.pos, g_hero.motion.rot, 0, 0);
         }
     }
-    if (IsPointInCuboid(moby->position, vars->cuboid_index)) {
+    if (IsPointInCuboid(moby->position, state->cuboid_index)) {
         moby->position[2] = lift->position[2] + g_lift_height_offset;
-        vars->base_z = moby->position[2];
-        vars->unk_058 = 0.0f;
+        state->base_z = moby->position[2];
+        state->unk_058 = 0.0f;
     }
 }

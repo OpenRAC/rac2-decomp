@@ -26,11 +26,10 @@ typedef struct FeltzinRouteFollowerUpdateVars {
 } FeltzinRouteFollowerUpdateVars;
 
 extern void moby_init_spawned_effect_pal(void *);
-extern void moby_reset_counters_and_flag(void *);
-extern void follower_l05_update_pal(void *);
+extern void follower_update_l05_pal(void *);
 extern void moby_spawn_tail_marks_pal(void *);
-extern int g_route_l05_flag __attribute__((sda));
-extern int g_gate_l05_path_index NOT_SDA;
+extern int g_route_flag_l05 __attribute__((sda));
+extern int g_gate_path_index_l05 NOT_SDA;
 extern LevelPath *g_paths_l05[];
 extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 
@@ -49,13 +48,13 @@ void feltzin_route_follower_update_pal(Moby *actor)
         moby_init_spawned_effect_pal(actor);
         if (vars->unk_1B4 != 0)
             level_append_object((int)actor, (int)moby_reset_counters_and_flag, 0, 0);
-        g_route_l05_flag = 0;
+        g_route_flag_l05 = 0;
         return;
     }
     movement = moby_get_motion_data(actor);
     if (movement->is_active == 0)
         return;
-    path = g_paths_l05[g_gate_l05_path_index];
+    path = g_paths_l05[g_gate_path_index_l05];
     one = 1;
     follower_set_state(actor, 11);
     if (vars->unk_1B8 == 0) {
@@ -70,15 +69,15 @@ void feltzin_route_follower_update_pal(Moby *actor)
     } else if (follower_has_reached_target(actor) != 0) {
         int next = vars->unk_1BC;
         if (next >= path->count)
-            g_route_l05_flag = one;
+            g_route_flag_l05 = one;
         else {
             vars->unk_1BC = next + 1;
             follower_set_push_vector(actor, &path->points[next]);
             movement->state_timer = 1666667;
         }
     }
-    if (g_route_l05_flag == 0) {
-        follower_l05_update_pal(actor);
+    if (g_route_flag_l05 == 0) {
+        follower_update_l05_pal(actor);
         moby_check_player_in_view_and_range(actor, 1, 32.0f);
     }
     mode = movement->is_active;

@@ -9,19 +9,9 @@
  */
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "pvars/orbiting_moby.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct OrbitingMobyVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 unk_50[4];
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ f32 unk_70[4];
-    /* 0x80 */ u8 pad_80[0x100];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ f32 unk_184;
-    /* 0x188 */ f32 unk_188;
-    /* 0x18C */ s32 timer;
-} OrbitingMobyVars;
 
 extern int g_spherical_world_l26;
 extern Vec4 g_trail_ribbon_template[6];
@@ -59,7 +49,7 @@ void orbiting_moby_update(Moby *object) {
     }
     object->in_view = 1;
     object->flags &= ~MOBY_HIDDEN;
-    private = object->pvars;
+    private = (OrbitingMobyVars *)object->pvars;
     switch (object->state) {
     case 0:
         if (g_trail_ribbon_template[0].f[3] == 0.0f) {
@@ -76,15 +66,15 @@ void orbiting_moby_update(Moby *object) {
         object->update_dist = 0xFF;
         object->draw_dist = 0x200;
         object->flags |= MOBY_GLOWS | MOBY_OWN_MATRIX;
-        FastVecSub(private->unk_50, object->position, &g_spherical_world_center_l26);
-        radius = FastVecLength(private->unk_50);
-        vec_scale_to_length(private->unk_60, object->rot_rows, radius);
-        FastVecCross(private->unk_70, private->unk_60, private->unk_50);
-        vec_scale_to_length(private->unk_70, private->unk_70, radius);
-        FastVecCross(private->unk_60, private->unk_50, private->unk_70);
-        vec_scale_to_length(private->unk_60, private->unk_60, radius);
+        FastVecSub(private->unk_050, object->position, &g_spherical_world_center_l26);
+        radius = FastVecLength(private->unk_050);
+        vec_scale_to_length(private->unk_060, object->rot_rows, radius);
+        FastVecCross(private->unk_070, private->unk_060, private->unk_050);
+        vec_scale_to_length(private->unk_070, private->unk_070, radius);
+        FastVecCross(private->unk_060, private->unk_050, private->unk_070);
+        vec_scale_to_length(private->unk_060, private->unk_060, radius);
         upper = g_orbit_tilt_max;
-        *(float *)((char *)private + 0x188) = math_random_signed_float_range(g_orbit_tilt_min, upper) * 0.00029088825f;
+        *(float *)&private->unk_188 = math_random_signed_float_range(g_orbit_tilt_min, upper) * 0.00029088825f;
         upper = g_orbit_spin_max;
         private->unk_180 = math_random_float_range(g_orbit_spin_min, upper) * DEG_PER_SEC(1);
         private->unk_184 = math_random_angle();
@@ -95,13 +85,13 @@ void orbiting_moby_update(Moby *object) {
         position.f[0] = FastCos(private->unk_184);
         position.f[1] = FastSin(private->unk_184);
         position.f[2] = 0.0f;
-        matrix_mul_vec3(object->position, &position, private->unk_50);
+        matrix_mul_vec3(object->position, &position, private->unk_050);
         FastVecAdd(object->position, object->position, &g_spherical_world_center_l26);
         angle = FastAddRotations(private->unk_184, DEG(90));
         workspace.motion.tangent.f[0] = FastCos(angle);
         workspace.motion.tangent.f[1] = FastSin(angle);
         workspace.motion.tangent.f[2] = 0.0f;
-        matrix_mul_vec3(&workspace.motion.tangent, &workspace.motion.tangent, private->unk_50);
+        matrix_mul_vec3(&workspace.motion.tangent, &workspace.motion.tangent, private->unk_050);
         mat_align_to_dir(object->rot_rows, &workspace.motion.tangent, 0);
         workspace.motion.rotation_seed.q = 0;
         workspace.motion.rotation_seed.f[2] = private->unk_188;
@@ -109,7 +99,7 @@ void orbiting_moby_update(Moby *object) {
         euler_rotation_basis(matrix, &workspace.motion.rotation);
         multiply_matrix3x3(object->rot_rows, object->rot_rows, matrix);
         if ((g_level_frame_count_l26 & 0xFF) == 0) vec_scale_triangle_vertices(object->rot_rows, 0);
-        if (fast_dec_word_timer((int *)&private->timer)) {
+        if (fast_dec_word_timer(&private->timer)) {
             selection = (object->command + 1) & 1;
             object->command = selection;
             object->glow_color = g_orbit_object_values[object->command];

@@ -11,32 +11,32 @@
 #include "pvars/megacorp_vendor11.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/hero.h"
+#include "game/render.h"
+
 extern int g_level_frame_count_alt2;
 extern int g_current_map_index __attribute__((section(".sdata")));
 extern float g_vendor_glow_phase __attribute__((sda));
 extern float g_vendor_rotation_a __attribute__((sda));
 extern float g_vendor_rotation_b __attribute__((sda));
-extern void save_mark_matching_level_slots(void);
-extern void level_set_bit_in_flag_table(int, int);
-extern void ref_L01_003808C0_00(void *, void *);
 extern void DrawVendorEffects(void);
 
 /* Runs a MegaCorp vendor pad: glows, spins its ring effect and lets Ratchet open the vendor menu when he stands close and presses the button (USA v2.00). */
 void megacorp_vendor_update_us2(Moby *moby) {
     MegacorpVendor11Vars *vars=moby->pvars;
+    HeroMotion *nearHero;
     HeroMotion *hero;
-    HeroMotion *hero_near;
     Moby *child;
-    int color,other;
-    int i,can_use,show,accepted;
+    int glow_color,logo_color;
+    int i,canUse,show,accepted;
     float distance,height;
     float phase,amplitude;
     g_vendor_glow_phase+=0.05f;
     if(g_vendor_glow_phase>3.14f) g_vendor_glow_phase=-3.14f;
-    color=0x20100;other=0x80F0F0B0;
-    if(vars->bit==2) {color=0x101;other=0x8080;}
-    moby->glow_color=color*((int)(FastSin(g_vendor_glow_phase)*24.0f)+96)|0x80000000;
-    if((unsigned char *)vars->child) vars->child->glow_color=other|0x80000000;
+    glow_color=0x20100;logo_color=0x80F0F0B0;
+    if(vars->bit==2) {glow_color=0x101;logo_color=0x8080;}
+    moby->glow_color=glow_color*((int)(FastSin(g_vendor_glow_phase)*24.0f)+96)|0x80000000;
+    if((unsigned char *)vars->child) vars->child->glow_color=logo_color|0x80000000;
     if(vars->bit==3) {
         moby->flags|=1;moby->in_view=0;moby->collision=0;
         if((unsigned char *)vars->child) {vars->child->flags|=1;((unsigned char *)vars->child)[0x31]=0;}
@@ -60,7 +60,7 @@ case 1:
         if(vars->glow>0) vars->glow-=0.1f;
         if(vars->glow<=0) vars->child->flags|=1;
         if(!(g_level_frame_count_alt2&7)) {
-            hero=(unsigned char *)&g_hero.motion;
+            hero=&g_hero.motion;
             if(vec_distance_xy(moby->position,hero)<=16.0f && math_fabs(moby->position[2]-hero->pos[2])<=8.0f) {
                 moby->state=2;vars->child->flags&=0xFFFE;
                 if(vars->bit==2) save_mark_matching_level_slots();
@@ -68,7 +68,7 @@ case 1:
             }
         }
         if(vars->bit==3) break;
-        ref_L01_003808C0_00(DrawVendorEffects,moby);
+        gfx_register_overlay_draw_callback(DrawVendorEffects,moby);
         build_axis_rotation_quaternion(vars->parts[0].quat.f,2,g_vendor_rotation_a);
         build_axis_rotation_quaternion(vars->parts[1].quat.f,2,g_vendor_rotation_b);
         g_vendor_rotation_a=FastAddRotations(g_vendor_rotation_a,0.01f);
@@ -81,12 +81,12 @@ case 1:
         break;
 case 2:
         if(vars->glow<1) vars->glow+=0.1f;
-        hero_near=(unsigned char *)&g_hero.motion;
-        distance=vec_distance_xy(moby->position,hero_near);
-        height=math_fabs(moby->position[2]-hero_near->pos[2]);
+        nearHero=&g_hero.motion;
+        distance=vec_distance_xy(moby->position,nearHero);
+        height=math_fabs(moby->position[2]-nearHero->pos[2]);
         if(!(g_level_frame_count_alt2&7) && (distance>18.0f || height>10.0f)) {moby->state=1;return;}
         if(vars->bit!=3) {
-            ref_L01_003808C0_00(DrawVendorEffects,moby);
+            gfx_register_overlay_draw_callback(DrawVendorEffects,moby);
             build_axis_rotation_quaternion(vars->parts[0].quat.f,2,g_vendor_rotation_a);
             build_axis_rotation_quaternion(vars->parts[1].quat.f,2,g_vendor_rotation_b);
             g_vendor_rotation_a=FastAddRotations(g_vendor_rotation_a,0.01f);
@@ -97,12 +97,12 @@ case 2:
             child->scale=amplitude;
             refresh_moby_spatial_bounds((unsigned char *)vars->child);
         }
-        can_use=1;show=1;
-        if(g_hero.state.control_mode!=HERO_MODE_IDLE && g_hero.state.current!=HERO_STATE_STOP && g_hero.state.control_mode!=HERO_MODE_RUN) {can_use=0;show=0;}
-        if(g_hero.state.current==HERO_STATE_VISIBOMB || g_hero.state.current==HERO_STATE_RIDE) {can_use=0;show=0;}
-        if(g_hero.vehicle_mode) {can_use=0;show=0;}
-        if(distance>4.0f || height>2.0f) {can_use=0;show=0;}
-        if(FastDiffRots(g_hero.motion.rot[2],fast_arc_tan(moby->position[0]-g_hero.motion.pos[0],moby->position[1]-g_hero.motion.pos[1]))>(PI / 2)) {can_use=0;show=0;}
+        canUse=1;show=1;
+        if(g_hero.state.control_mode!=HERO_MODE_IDLE && g_hero.state.current!=HERO_STATE_STOP && g_hero.state.control_mode!=HERO_MODE_RUN) {canUse=0;show=0;}
+        if(g_hero.state.current==HERO_STATE_VISIBOMB || g_hero.state.current==HERO_STATE_RIDE) {canUse=0;show=0;}
+        if(g_hero.vehicle_mode) {canUse=0;show=0;}
+        if(distance>4.0f || height>2.0f) {canUse=0;show=0;}
+        if(FastDiffRots(g_hero.motion.rot[2],fast_arc_tan(moby->position[0]-g_hero.motion.pos[0],moby->position[1]-g_hero.motion.pos[1]))>(PI / 2)) {canUse=0;show=0;}
         accepted=0;
         if(show) {
             int text=0x12EB;
@@ -110,7 +110,7 @@ case 2:
             else if(vars->bit==4) text=0x1351;
             accepted=TryClaimNotice(1,text,1)!=0;
         }
-        if((g_pad_state.pressed&PAD_TRIANGLE) && can_use && accepted) moby->state=4;
+        if((g_pad_state.pressed&PAD_TRIANGLE) && canUse && accepted) moby->state=4;
         break;
 case 3:
         break;
@@ -120,7 +120,7 @@ case 4:
             vars->child->flags|=1;game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK,moby,0,0);moby->state=3;break;
         }
         if(vars->bit==3) break;
-        ref_L01_003808C0_00(DrawVendorEffects,moby);
+        gfx_register_overlay_draw_callback(DrawVendorEffects,moby);
         build_axis_rotation_quaternion(vars->parts[0].quat.f,2,g_vendor_rotation_a);
         build_axis_rotation_quaternion(vars->parts[1].quat.f,2,g_vendor_rotation_b);
         g_vendor_rotation_a=FastAddRotations(g_vendor_rotation_a,0.01f);

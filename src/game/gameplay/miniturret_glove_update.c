@@ -11,7 +11,10 @@
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/hero.h"
-
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/weapons.h"
 
 typedef union { VecQuad quad; struct { float x, y, z, w; } v; } ProjectileVector;
 typedef struct {
@@ -33,33 +36,7 @@ typedef struct { int row0[64]; int row1[64]; int row2[8]; int count; int flag; i
 extern ProjectilePool g_miniturret_list __attribute__((nosda));
 extern unsigned char *g_miniturret_ride_mobys[] __attribute__((nosda));
 extern Vec3f g_miniturret_ride_offsets[] __attribute__((nosda));
-extern void moby_get_facing_direction(void *, void *);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_add_object_direction_scaled(void *, void *, float);
-extern void vec_transform_or_copy(void *, void *);
-extern unsigned char *moby_spawn_scaled_effect(void *, float);
-extern void projectile_cleanup_table(void);
-extern void matrix_from_basis_rows(void *, void *);
-extern float moby_get_anim_value(void *);
-extern void projectile_launch_at_target(void *);
-extern void miniturret_aim_at_target(void *);
-extern void miniturret_fire_shot(void *);
-extern signed char part_alloc_effect_slot(void *, int, float, float, float);
-extern void projectile_move_check_hit(void *);
-extern void projectile_apply_random_push(void *);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern void manipulator_free(int);
-extern void DeleteMoby(void *);
-extern void part_advance_grow_effect(void *);
-extern int fast_dec_float_timer(void *);
-extern int fast_dec_word_timer(void *);
-extern void UpdateOwnedParticleTrails(void *);
-extern void projectile_check_hit_break(void *);
-extern void moby_follow_attached_motion(void *);
 typedef void (*ProjectileDrawCallback)(void *);
-extern void projectile_draw_effects(void *);
 
 /* Updates the Miniturret Glove projectile: flies it, sticks it to what it hits, then arms and finally pops it. */
 void miniturret_glove_update(Moby *object) {

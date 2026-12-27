@@ -10,6 +10,7 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "structs/usage_stat.h"
+#include "game/gameplay.h"
 #include "globals/player_bolts.h"
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
@@ -39,7 +40,6 @@ extern unsigned char g_item_owned_flags[] __attribute__((sda));
 
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_level_frame_count_alt MACRO_ADDR;
-extern void level_advance_checked_cursor(void);
 /* Every frame, tracks player stats and unlocks. It counts quick left-right stick flicks, counts long airborne times, and checks a few conditions that award skill points. */
 void hero_update_stat_trackers(void)
 {

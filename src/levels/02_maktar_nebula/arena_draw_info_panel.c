@@ -30,13 +30,13 @@ extern char g_str_arena_panel_format[];
 extern char g_font_glyphs_small_l02[];
 extern u8 g_game_flag_table[0x100];
 
-extern int g_hud_l02_mode;
+extern int g_hud_mode_l02;
 
 /* A coordinate scaled for the display and rounded to a whole pixel. The display-mode test has no
    effect on the result, but it is real: its load and compare go at flow2, after allocation. */
 static __inline__ int scaled_coord(int value, float scale, float half, int active)
 {
-    int mode = g_hud_l02_mode;
+    int mode = g_hud_mode_l02;
     float scaled = (float)value * scale + half;
     int result = (int)scaled;
 

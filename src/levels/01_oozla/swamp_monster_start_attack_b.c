@@ -110,7 +110,7 @@ extern float g_debris_drift_scale __attribute__((sda));
 extern CollisionHit g_collision_hit_l01;
 
 /* Updates a falling debris piece. It drifts, tilts, bounces off walls, fades out near the end of its life and is then removed. */
-void debris_l01_piece_update(Moby *moby)
+void debris_piece_update_l01(Moby *moby)
 {
     DebrisPieceVars *vars = moby->pvars;
     float pos[4] __attribute__((aligned(16)));

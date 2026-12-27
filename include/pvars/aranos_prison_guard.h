@@ -5,7 +5,7 @@
 
 /*
  * Class 4395.
- * Its update: guard_l14_update.
+ * Its update: guard_update_l14.
  */
 typedef struct AranosPrisonGuardVars {
     /* 0x000 */ MobyBlocks blocks;

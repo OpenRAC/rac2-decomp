@@ -8,7 +8,7 @@
 #include "vector_math.h"
 extern LevelPath *g_paths_l11[];
 /* Moves the object along a stored path, waits at each end, then goes back the other way. */
-void path_l11_follower_update(u8 *moby_arg) {
+void path_follower_update_l11(u8 *moby_arg) {
     Moby *moby = moby_arg;
     PathFollowerVars *vars = moby->pvars;
     LevelPath *path;

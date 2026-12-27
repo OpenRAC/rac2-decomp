@@ -3,15 +3,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/particles.h"
-
-
-extern float math_random_float_range(float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_local_offset_to_world(void *, void *, float, float, float);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
+#include "vector_math.h"
+#include "game/math.h"
 
 /* Spawns count trail particles at random points in a box local to the object, with random
    velocities in the given range (per second, converted to per frame) and colors chosen by style

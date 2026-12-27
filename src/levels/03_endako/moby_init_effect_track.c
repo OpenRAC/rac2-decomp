@@ -16,14 +16,14 @@ typedef struct {
     u32 pad;
     f32 f;
     u32 z;
-} State;
+} MobyEffectTrackState;
 
 /* Four floats: the level's table of them at 0x29A8D0. */
 
 /* The frame of moby_init_effect_track: the state, the two corners it computes, the
    effect track and the copy of the actor's aim. */
 typedef struct {
-    State st;
+    MobyEffectTrackState st;
     VecQuad q30;
     VecQuad q40;
     VecQuad v[3];

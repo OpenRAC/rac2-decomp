@@ -27,7 +27,7 @@ void guard_aim_hand_helper_at_target(Moby *moby)
     if (!FastDecTimer(&vars->shot_timer)) return;
     side = (moby->state_time / g_guard_attack_sequence_value) & 1;
     shift = side ? 5 : 4;
-    if ((*(u16 *)(((u8 *)vars->torso)+0x7C) >> shift) & 1) {
+    if ((vars->torso->parts_left >> shift) & 1) {
         if (!guard_is_line_of_sight_blocked(moby,1,0,vars->shoots_up!=0)) return;
         hand = ((SlotVars *)vars)->slots[side];
         if (hand && *(s16 *)(hand+0xAA)==0xD66 /* moby class 3430 */ && hand[0x20]!=0xFE && hand[0x20]!=0xFD) {

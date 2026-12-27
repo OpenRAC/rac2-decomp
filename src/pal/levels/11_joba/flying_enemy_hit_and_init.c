@@ -21,7 +21,7 @@ extern int arena_is_point_in_inner_zone(int,void *);
 void flying_enemy_hit_and_init_pal(Moby *moby) {
     JobaEnemy3Vars *vars=moby->pvars;
     Impact *hit;
-    float vector[4], angle, ground_z;
+    float v[4], angle, z;
     if (moby->state==0) {
         (((JobaEnemy3Vars *)vars)->info.look_range)=FloatToInt(15.0f);
         (((JobaEnemy3Vars *)vars)->info.look_height)=FloatToInt(4.0f);
@@ -56,12 +56,12 @@ void flying_enemy_hit_and_init_pal(Moby *moby) {
             ((other->oclass)==0xA03 || (other->oclass)==0xB89)) (*(int *)((char *)hit+0x2C))=0;
             if((((JobaEnemy3Vars *)vars)->was_hit)) {
                 char *velocity=hit->push;
-                FastVecSub(vector,(float *)arena_get_center_point(((int)moby->parent)),moby->position);
-                vector[2]=0;
-                vec_scale_to_length(vector,vector,1.0f);
-                vec_scale_to_length(vector,vector,FastVecDot(velocity,vector));
+                FastVecSub(v,(float *)arena_get_center_point(((int)moby->parent)),moby->position);
+                v[2]=0;
+                vec_scale_to_length(v,v,1.0f);
+                vec_scale_to_length(v,v,FastVecDot(velocity,v));
                 angle=FastVecLength(velocity);
-                FastVecSub((float *)velocity,velocity,vector);
+                FastVecSub((float *)velocity,velocity,v);
                 vec_scale_to_length(velocity,velocity,angle);
             }
         }
@@ -78,13 +78,13 @@ void flying_enemy_hit_and_init_pal(Moby *moby) {
                 moby_set_state(moby,11,4);
             }
             if(moby->state!=11) {
-                ground_z=moby->position[2];
-                FastVecSub(vector,moby->position,(float *)arena_get_center_point(((int)moby->parent)));
-                vector[2]=0;
-                if(vector_length_sq(vector)>225.0f) {
-                    vec_scale_to_length(vector,vector,15.0f);
-                    FastVecAdd(moby->position,vector,arena_get_center_point(((int)moby->parent)));
-                    moby->position[2]=ground_z;
+                z=moby->position[2];
+                FastVecSub(v,moby->position,(float *)arena_get_center_point(((int)moby->parent)));
+                v[2]=0;
+                if(vector_length_sq(v)>225.0f) {
+                    vec_scale_to_length(v,v,15.0f);
+                    FastVecAdd(moby->position,v,arena_get_center_point(((int)moby->parent)));
+                    moby->position[2]=z;
                 }
             }
         }

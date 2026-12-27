@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-/* part_l01_spawn_explosion_particles_pal, the PAL copy of part_l01_spawn_explosion_particles: the same C at 50 Hz, with the frame
+/* part_spawn_explosion_particles_l01_pal, the PAL copy of part_spawn_explosion_particles_l01: the same C at 50 Hz, with the frame
  * constants rescaled and the particle lifetimes passed through the 5/6 scale. */
 #include "pvars/falling_object2852.h"
 #include "structs/moby.h"
@@ -21,8 +21,8 @@ extern int g_explosion_trail_sprite __attribute__((sda));
 extern float g_explosion_pos_offset_a __attribute__((sda));
 extern float g_explosion_pos_offset_b __attribute__((sda));
 extern float g_explosion_accel_jitter __attribute__((sda));
-extern float g_explosion_l01_speed_min __attribute__((sda));
-extern float g_explosion_l01_speed_max __attribute__((sda));
+extern float g_explosion_speed_min_l01 __attribute__((sda));
+extern float g_explosion_speed_max_l01 __attribute__((sda));
 extern float g_explosion_rise_min __attribute__((sda));
 extern float g_explosion_rise_max __attribute__((sda));
 extern float g_explosion_gravity __attribute__((sda));
@@ -32,13 +32,13 @@ extern float g_explosion_spread_max __attribute__((sda));
 extern float g_explosion_particle_size __attribute__((sda));
 extern void SpawnExplosionEffects(void *,void *,int,int,int,int,int,int,int,int,int, int, float, float,float, float,float, float,float);
 /* Emits randomized particle trails, then the owner's explosion effect. */
-void part_l01_spawn_explosion_particles_pal(Moby *moby, void *direction)
+void part_spawn_explosion_particles_l01_pal(Moby *moby, void *direction)
 {
     float pos[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     float acc[4] __attribute__((aligned(16)));
     FallingObject2852Vars *vars = moby->pvars;
-    int i, j, color_a, color_b, life;
+    int i, j, start_color, end_color, life;
     float angle, speed, rise, spread, scale, lifetime, maximum;
     u8 *position;
 
@@ -48,7 +48,7 @@ void part_l01_spawn_explosion_particles_pal(Moby *moby, void *direction)
         vec_add_random_offset(pos, g_explosion_pos_offset_a);
         pos[2] += 0.25f;
         angle = math_random_angle();
-        speed = math_random_float_range(g_explosion_l01_speed_min, g_explosion_l01_speed_max);
+        speed = math_random_float_range(g_explosion_speed_min_l01, g_explosion_speed_max_l01);
         rise = math_random_float_range(g_explosion_rise_min, g_explosion_rise_max);
         spread = math_random_float_range(0.0f, g_explosion_spread_max);
         FastVecScale(vel, direction, spread * PAL_SPEED(PER_SEC(1)));
@@ -63,14 +63,14 @@ void part_l01_spawn_explosion_particles_pal(Moby *moby, void *direction)
             acc[3] = scale * g_explosion_accel_scale;
             vec_add_random_offset(pos, g_explosion_pos_offset_b);
             vec_add_random_offset(acc, g_explosion_accel_jitter * PAL_SPEED(PER_SEC(1)));
-            color_a = FastTweenColor(g_explosion_start_color_a, g_explosion_start_color_b,
+            start_color = FastTweenColor(g_explosion_start_color_a, g_explosion_start_color_b,
                               math_random_float_range(0.0f, 1.0f));
-            color_b = FastTweenColor(g_explosion_end_color_a, g_explosion_end_color_b,
+            end_color = FastTweenColor(g_explosion_end_color_a, g_explosion_end_color_b,
                               math_random_float_range(0.0f, 1.0f));
             lifetime = (float)g_explosion_lifetime;
             maximum = lifetime * 2.5f;
             life = FloatToInt((math_random_float_range(lifetime * 0.5f, maximum) * 5.0f + 2.0f) * 0.16666667f);
-            part_spawn_trail(pos, vel, acc, color_a, color_b, PAL_FRAMES(g_explosion_trail_sprite),
+            part_spawn_trail(pos, vel, acc, start_color, end_color, PAL_FRAMES(g_explosion_trail_sprite),
                           PAL_FRAMES(g_explosion_particle_life), life, -1);
         }
     }

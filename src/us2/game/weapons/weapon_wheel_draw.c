@@ -1,20 +1,19 @@
 #include "common.h"
+#include "structs/hud.h"
 #include "units.h"
 #include "structs/ui_us2.h"
 #include "structs/weapon_row.h"
 #include "vector_math.h"
 #include "game/ui.h"
-
+#include "game/gameplay.h"
 
 /* Weapon wheel. One scratch int holds the colour and then the name's length: the reassignment is why cprop leaves retail's copy into the colour register. */
-extern void hud_select_ring_slot(void *,int,float);
-extern int hud_screen_position(void *,int *,int *);
 extern int sprintf(char *,char *,...);
 extern int text_draw_centered_small(int,int,unsigned int,char *,int);
 extern char *GetLocalizedString(int);
 extern unsigned int strlen(const char *);
 extern int g_radial_slot_count;
-extern char **g_radial_menu_pages;
+extern HudRingSlot **g_radial_menu_pages;
 extern int g_radial_menu_page_index __attribute__((sda));
 extern int g_notice_owner __attribute__((sda));
 extern UiState *g_ui __attribute__((sda));
@@ -22,35 +21,35 @@ extern int g_weapon_menu_slots[] MACRO_ADDR;
 extern int g_item_ammo_counts[];
 extern char g_str_ammo_format[];
 /* Draws the weapon wheel: highlights the selected slot and prints its ammo count and name. */
-int weapon_wheel_draw_us2(char *menu)
+int weapon_wheel_draw_us2(HudElement *element)
 {
     float menu_fade,selection_fade;
     int alpha,x,y,i,selected,split,char_index,name_length,text_y;
     unsigned int scratch;
     char buffer[80], *text,*tail;
     WeaponRow *record;
-    unsigned char *fade=(unsigned char *)menu+0x70;
+    unsigned char *fade=element->fade;
     menu_fade=IntToFloat(fade[0])/IntToFloat(8);
     if(menu_fade>1.0f) menu_fade=1.0f; else if(menu_fade<0.0f) menu_fade=0.0f;
     selection_fade=IntToFloat(fade[1])/IntToFloat(8);
     if(selection_fade>1.0f) selection_fade=1.0f; else if(selection_fade<0.0f) selection_fade=0.0f;
     alpha=FloatToInt(menu_fade*128.0f);
     i=0;
-    x=(*(int *)((char *)menu+0x50)); y=(*(int *)((char *)menu+0x54));
-    hud_screen_position(menu,&x,&y);
+    x=element->x; y=element->y;
+    hud_screen_position(element,&x,&y);
     for(;i<g_radial_slot_count;i++) {
         FastAddRotations(((float)i*2.0f*PI)/(float)g_radial_slot_count-PI,(PI / 2));
-        if((*(int *)((char *)menu+0x74))==i && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_ui) {
+        if(element->shown==i && g_radial_menu_pages[g_radial_menu_page_index][i].icon && g_ui) {
             float label_slot=(float)(i+7);
             if(label_slot>7.0f) label_slot-=8.0f;
             hud_select_ring_slot(&g_ui->hud.hud,1,label_slot);
         }
-        if((*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_ui) {
+        if(g_radial_menu_pages[g_radial_menu_page_index][i].icon && g_ui) {
             g_ui->wheel_alpha=hud_is_open_done()?FloatToInt((float)alpha*0.5f):0;
         }
     }
-    selected=(*(int *)((char *)menu+0x74));
-    if(selected>=0 && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+selected*28)+0)) && !g_notice_owner) {
+    selected=element->shown;
+    if(selected>=0 && g_radial_menu_pages[g_radial_menu_page_index][selected].icon && !g_notice_owner) {
         int item_id=g_weapon_menu_slots[selected], value;
         float opacity;
         record=(WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[item_id]].is_weapon;
@@ -68,7 +67,7 @@ int weapon_wheel_draw_us2(char *menu)
         }
         scratch=FastTweenColor(0x00f0f0f0,0x80f0f0f0,opacity);
         split=0;
-        text=GetLocalizedString(g_weapon_table_l00[g_item_slot_to_record[(*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+selected*28)+0x18))]].tier_text);
+        text=GetLocalizedString(g_weapon_table_l00[g_item_slot_to_record[g_radial_menu_pages[g_radial_menu_page_index][selected].choice]].tier_text);
         if(text && strlen(text)) {
             unsigned int color=scratch;
             scratch=strlen(text);
@@ -94,5 +93,5 @@ int weapon_wheel_draw_us2(char *menu)
             } else text_draw_centered_small(x+105,text_y,color,text,-1);
         }
     }
-    return (*(int *)((char *)menu+0x58));
+    return element->w;
 }

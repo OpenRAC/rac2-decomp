@@ -5,7 +5,7 @@
 
 /*
  * Class 4050.
- * Its update: breakable_l06_object_update.
+ * Its update: breakable_object_update_l06.
  */
 typedef struct BreakableObject4050Vars {
     /* 0x00 */ s32 unk_00;

@@ -10,11 +10,7 @@ typedef struct { int active; int selected; int handle; int busy; } MapMenuGlobal
 extern MapMenuGlobals g_weapon_menu_entry MACRO_ADDR;
 extern int g_weapon_menu_entry_gp SDATA(D_001A8FB0);
 extern void gauge_update_fade_counters(char *);
-extern int menu_draw_progress_bar_panel(char *);
 extern int weapon_get_usable_selected(void);
-extern void menu_init_small_panel(char *);
-extern int hud_return_zero(void);
-extern void hud_init_counter_element(void *);
 extern void hud_update_counter_element(void *);
 
 /* Opens the weapon menu entry for the selected weapon, or closes the open entry when none is chosen. */
@@ -36,20 +32,20 @@ void weapon_menu_update_entry(void)
     if (selected != 0 && is_active != 0) {
         g_weapon_menu_entry.selected = selected;
         g_weapon_menu_entry.handle = hud_set_slot_contents(0x10, label,
-            menu_init_small_panel, gauge_update_fade_counters, hud_return_zero,
+            hud_init_counter_32x32, gauge_update_fade_counters, hud_return_zero,
             (int)&g_item_ammo_counts[selected],
             g_weapon_table[*lookup].max_ammo);
         return;
     }
     if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
         if (g_weapon_menu_entry.handle != -1) {
-            set_animation_parameter(g_weapon_menu_entry.handle, 0);
+            hud_set_element_flags(g_weapon_menu_entry.handle, 0);
             g_weapon_menu_entry.handle = -1;
         }
         g_hero.vehicle_hud_element = hud_set_slot_contents(0x10, 0xFFFF,
             hud_init_counter_element, hud_update_counter_element, menu_draw_progress_bar_panel, (int)&g_hero.vehicle_hud_time, 0xC8);
     } else if (g_weapon_menu_entry.handle != -1) {
-        set_animation_parameter(g_weapon_menu_entry.handle, 0);
+        hud_set_element_flags(g_weapon_menu_entry.handle, 0);
         g_weapon_menu_entry.handle = -1;
     }
 }

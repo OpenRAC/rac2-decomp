@@ -12,6 +12,7 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "structs/usage_stat.h"
+#include "game/hero.h"
 #include "globals/target_counters.h"
 extern UsageStat g_subtitle_history[];
 typedef struct {
@@ -66,21 +67,8 @@ extern int g_moby_group_count_l03[] __attribute__((sda));
 extern Moby *g_moby_pool_start_l03[] __attribute__((sda));
 extern u16 *g_moby_group_lists_l03[];
 extern int g_level_frame_count_l03;
-extern void moby_compute_point_ahead(void *, void *);
-extern void moby_add_id_to_frame_list(int);
 extern u8 *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,void *);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
-extern void ChooseVisibleGroupTarget(u8 *, float *, float *);
-extern u8 *moby_find_entity_nearby(u8 *);
-extern u8 *moby_find_nearest_entity_b(u8 *);
-extern u8 *moby_find_nearest_pickup_target(u8 *);
-extern u8 *moby_find_nearest_tilt_target(u8 *);
-extern u8 *moby_find_nearest_entity_a(u8 *);
-extern void moby_compute_point_ahead_unit(void *, void *);
-extern void mat_compute_side_step_offset(void *, void *, void *);
-extern void moby_compute_point_ahead_scaled(void *, void *);
-extern int group_is_state_word_matching(void *);
-extern void moby_place_held_object(void *);
 
 /* Updates a bot moby (Bridgebot, Gadgebot and similar) that follows the hero's commands: sets it up, counts it for challenges and switches its state. (PAL: frame counts scaled to 50 Hz) */
 void update_commanded_moby_pal(Moby *object)

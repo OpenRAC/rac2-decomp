@@ -26,7 +26,6 @@ extern CollisionHit g_collision_hit_l06;
 extern int math_is_value_within_step_us2(char *, float);
 extern void *g_child_slot_used[6];
 extern void part_spawn_colored_burst(float *, int);
-extern char *moby_spawn_child_in_slot(char *, float *, float *, int, float);
 extern int coll_sweep_from_object(char *, void *, int, int, int, int, float, float, float);
 extern void actor_aim_body_at_target(char *);
 

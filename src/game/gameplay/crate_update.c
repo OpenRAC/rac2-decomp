@@ -25,7 +25,6 @@ typedef struct {
     float f2C;                  /* 0x2C */
 } CrateHit;
 
-
 typedef struct {
     float position[4];          /* 0x00 */
     Moby *moby;            /* 0x10 */
@@ -39,11 +38,9 @@ typedef struct {
 extern int g_level_frame_count MACRO_ADDR;   /* the frame counter */
 extern char g_nearby_mobys[];
 
-extern void UpdateCrateStackMotion(Moby *);
 extern void GroundAttachedUpdate(Moby *);
 extern void *moby_spawn_linked_child(Moby *, int);
 extern void DestroyCrate(Moby *, int, CrateHit *);
-extern void crate_drop_loot(Moby *);
 extern int coll_process_hit(void *, float, int, Moby *, void *);
 
 /* Updates a crate each frame. It handles hits, breaking, detonating, and coming back after a while. */

@@ -17,9 +17,7 @@
 #include "pvars/damosel_robot.h"
 
 /* Defined in path_advance_waypoint_index.c; the float takes its place among the integers here. */
-extern int path_advance_waypoint_index(u8 *, u8 *, int, float, s16 *, int);
 extern int protopet_try_use_counter(int);
-extern void protopet_increment_counter(int);
 extern Vec4 g_zero_vector_l19 __attribute__((sda));
 extern u16 *g_moby_group_lists_l19[];
 extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
@@ -27,7 +25,6 @@ extern int g_moby_group_count_l19 __attribute__((sda));
 extern Cuboid *g_cuboids_l19[] __attribute__((sda));
 
 typedef struct { u8 pad[0x30]; u8 pos[0x10]; u8 rest[0x40]; } TargetRecord;
-
 
 /* Updates a small flying enemy: it idles, patrols, chases a target, dives at a nearby object, and splits into pieces when hit. */
 void flying_enemy_update_state(Moby *object)

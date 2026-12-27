@@ -13,7 +13,7 @@
 extern int g_level_frame_count_l00;
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
-extern CheckpointState g_level_l00_state, g_level_l00_checkpoint;
+extern CheckpointState g_level_state_l00, g_level_checkpoint_l00;
 extern char *g_last_checkpoint_actor __attribute__((sda));
 /* Applies a regional activation trigger and records its checkpoint flags. */
 void checkpoint_trigger_update_pal(Moby *actor) {
@@ -27,9 +27,9 @@ void checkpoint_trigger_update_pal(Moby *actor) {
     if (actor->update_dist < 0x20) actor->update_dist = 0x20;
     if (g_level_frame_count_l00 == 0 && state->camera != -1) cam_reset_entry(state->camera);
     {
-        int current_flags = state->current_flags;
-        int disabled = current_flags & 8;
-        flags = current_flags;
+        int currentFlags = state->current_flags;
+        int disabled = currentFlags & 8;
+        flags = currentFlags;
         if (disabled) return;
     }
     if (actor->command == 0) {
@@ -47,10 +47,10 @@ void checkpoint_trigger_update_pal(Moby *actor) {
     active = IsPointInCuboid(g_hero.motion.pos, state->cuboid_index);
     if (active) goto activate;
     {
-        unsigned short trigger_id = (u16)actor->uid;
-        if (g_level_l00_checkpoint.mobys.gone[(short)trigger_id]) goto activate;
-        bits = g_moby_nibble_table[((short)trigger_id >> 1) + g_current_map_index * 0x400];
-        if (trigger_id & 1) {
+        unsigned short triggerId = (u16)actor->uid;
+        if (g_level_checkpoint_l00.mobys.gone[(short)triggerId]) goto activate;
+        bits = g_moby_nibble_table[((short)triggerId >> 1) + g_current_map_index * 0x400];
+        if (triggerId & 1) {
             if ((bits >> 4) & 7) goto activate;
             goto inactive;
         }
@@ -65,8 +65,8 @@ activate:
         point[2] = coll_probe_ground_height_below(point, 0, 0.5f);
         if (math_fabs(actor->position[2] - point[2]) > 2.0f) point[2] = actor->position[2];
         level_capture_checkpoint_state(point, actor->rot);
-        g_level_l00_state.mobys.gone[actor->uid] = 0;
-        g_level_l00_checkpoint.mobys.gone[actor->uid] = 0;
+        g_level_state_l00.mobys.gone[actor->uid] = 0;
+        g_level_checkpoint_l00.mobys.gone[actor->uid] = 0;
         id = (u16)actor->uid;
         {
             int index = (short)id >> 1;

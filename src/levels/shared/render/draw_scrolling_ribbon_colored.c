@@ -13,12 +13,12 @@
 extern CameraSystem g_camera_l00;
 extern float g_ribbon_core_scroll_u __attribute__((sda));
 extern float g_ribbon_width_scale __attribute__((sda));
-extern int g_ribbon_l00_core_texture_2 __attribute__((sda));
-extern int g_ribbon_l00_halo_texture_2 __attribute__((sda));
-extern int g_ribbon_l00_core_color_3 __attribute__((sda));
+extern int g_ribbon_core_texture_2_l00 __attribute__((sda));
+extern int g_ribbon_halo_texture_2_l00 __attribute__((sda));
+extern int g_ribbon_core_color_3_l00 __attribute__((sda));
 
 /* Draws the narrow ribbon and its camera-facing halo along the point chain.
- * The core takes its colour from g_ribbon_l00_core_color_3 with alpha coreAlpha; the halo
+ * The core takes its colour from g_ribbon_core_color_3_l00 with alpha coreAlpha; the halo
  * is haloRgb with alpha haloAlpha, fading to haloRgb alone at both ends. */
 void DrawScrollingRibbonColored(Vec4 *points, int coreAlpha, int haloAlpha, float unused, float width,
                        float extend, int count, int haloRgb)
@@ -29,8 +29,8 @@ void DrawScrollingRibbonColored(Vec4 *points, int coreAlpha, int haloAlpha, floa
     int i;
     int coreColor, haloColor;
 
-    core.tex0 = GetEffectTextureDescriptor(g_ribbon_l00_core_texture_2);
-    coreColor = g_ribbon_l00_core_color_3 | (coreAlpha << 24);
+    core.tex0 = GetEffectTextureDescriptor(g_ribbon_core_texture_2_l00);
+    coreColor = g_ribbon_core_color_3_l00 | (coreAlpha << 24);
     core.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     core.tex1 = GS_TEX1_SMOOTH;
     core.clamp = GS_CLAMP_REPEAT;
@@ -39,7 +39,7 @@ void DrawScrollingRibbonColored(Vec4 *points, int coreAlpha, int haloAlpha, floa
     core.colors[1] = coreColor;
     core.colors[0] = coreColor;
 
-    halo.tex0 = GetEffectTextureDescriptor(g_ribbon_l00_halo_texture_2);
+    halo.tex0 = GetEffectTextureDescriptor(g_ribbon_halo_texture_2_l00);
     haloColor = haloRgb | (haloAlpha << 24);
     halo.alpha = core.alpha;
     halo.tex1 = core.tex1;
@@ -87,11 +87,11 @@ void DrawScrollingRibbonColored(Vec4 *points, int coreAlpha, int haloAlpha, floa
         FastVecAdd(core.corners[2], points + i, &normal);
         FastVecSub(core.corners[3], points + i, &normal);
         if (i == 1) {
-            core.colors[1] = g_ribbon_l00_core_color_3;
-            core.colors[0] = g_ribbon_l00_core_color_3;
+            core.colors[1] = g_ribbon_core_color_3_l00;
+            core.colors[0] = g_ribbon_core_color_3_l00;
         } else if (i == count - 2) {
-            core.colors[3] = g_ribbon_l00_core_color_3;
-            core.colors[2] = g_ribbon_l00_core_color_3;
+            core.colors[3] = g_ribbon_core_color_3_l00;
+            core.colors[2] = g_ribbon_core_color_3_l00;
         } else if (i == 2) {
             core.colors[1] = coreColor;
             core.colors[0] = coreColor;

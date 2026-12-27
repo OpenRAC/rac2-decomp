@@ -1,8 +1,8 @@
 #include "common.h"
 #include "pvars/bot.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
-extern int route_query_graph_heading(void *, void *, int, void *, void *, void *, float, float);
 extern int moby_step_controller_pal(void *, int, float);
 float bot_compute_speed_from_turn(unsigned char *);
 

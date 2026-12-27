@@ -22,21 +22,21 @@
  * SOFTWARE.
  */
 #include "structs/timed_sequence.h"
+#include "game/hero.h"
+#include "game/moby.h"
 #include "pvars/damosel_group_trigger.h"
 
 typedef f32 Vec4[4];
 
 /* One entry for each scene, and aliases that are part of the object. What they are is assumed from
    part_start_timed_sequence. KEPT: declared with one word, the size that the object notes. */
-extern s32 ref_L18_003F9EF0_00[1] __attribute__((sda)); /* g_selected_object_vec_table */
-extern s32 ref_L18_003F9EF0_01[1] __attribute__((sda)); /* g_camera_rotation_table */
+extern s32 g_selected_object_vec_table[1] __attribute__((sda)); /* g_selected_object_vec_table */
+extern s32 g_camera_rotation_table[1] __attribute__((sda)); /* g_camera_rotation_table */
 extern s32 g_timed_sequence_intro_frames[1] __attribute__((sda));
 extern s32 g_timed_sequence_hold_frames[1] __attribute__((sda));
-extern void ref_L18_003F9EF0_04(s32); /* gives the camera back (assumed) */
-extern void ref_L18_003F9EF0_05(void *vector); /* object_copy_vector_to_selected */
-extern void ref_L18_003F9EF0_06(void *rotation); /* cam_set_state_rotation */
-extern void ref_L18_003F9EF0_07(s32, s32);
-extern void ref_L18_003F9EF0_08(s32 state, s16); /* hero_l18_set_move_state */
+extern void cam_set_state_rotation(void *rotation); /* cam_set_state_rotation */
+extern void SetCamera5Mode(s32, s32);
+extern void cam_set_mode_state(s32 state, s16); /* hero_set_move_state_l18 */
 
 /* Runs the scene for one frame, and ends it when its time is up. */
 void part_update_timed_sequence(Moby *moby)
@@ -55,15 +55,15 @@ void part_update_timed_sequence(Moby *moby)
 
     if ((intro_frames + hold_frames) < frame) {
         sequence->is_active = 0;
-        ref_L18_003F9EF0_08(0, frame);
-        ref_L18_003F9EF0_04(0);
+        cam_set_mode_state(0, frame);
+        hero_start_loader_state(0);
         sequence->chosen = -1;
         return;
     }
     if (intro_frames < frame) {
-        ref_L18_003F9EF0_07(1, 0);
+        SetCamera5Mode(1, 0);
     }
-    ref_L18_003F9EF0_05(((Vec4 *)ref_L18_003F9EF0_00)[sequence->chosen]);
-    ref_L18_003F9EF0_06(((Vec4 *)ref_L18_003F9EF0_01)[sequence->chosen]);
+    object_copy_vector_to_selected(((Vec4 *)g_selected_object_vec_table)[sequence->chosen]);
+    cam_set_state_rotation(((Vec4 *)g_camera_rotation_table)[sequence->chosen]);
     sequence->is_active++;
 }

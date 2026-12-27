@@ -1,3 +1,4 @@
+#include "names.h"
 /* hero_pick_linked_anim_pair in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections). */
 #include "common.h"
 #include "enums/item_id.h"
@@ -10,23 +11,23 @@ typedef struct {
     short key;
     unsigned char a;
     unsigned char b;
-} Elem;
+} HeroPickLinkedEntry;
 
-extern Elem g_linked_anim_pair_table_b __attribute__((sda));
-extern Elem g_linked_anim_pair_table_a __attribute__((sda));
-extern Elem g_linked_anim_pair_table_c __attribute__((sda));
+extern HeroPickLinkedEntry g_linked_anim_pair_table_b __attribute__((sda));
+extern HeroPickLinkedEntry g_linked_anim_pair_table_a __attribute__((sda));
+extern HeroPickLinkedEntry g_linked_anim_pair_table_c __attribute__((sda));
 
 
 /* Looks up the animation pair for a sequence in the table for the current mode and picks one match at random. Returns 1 when one was found. */
 int hero_pick_linked_anim_pair(int seq, int *outA, int *outB)
 {
     int matches[20];
-    Elem *table;
+    HeroPickLinkedEntry *table;
     int count = 0;
     int idx;
     int key;
 
-    key = math_l00_return_argument(seq);
+    key = math_return_argument_l00(seq);
     if (hero_slot_item_id(3) == ITEM_HELI_PACK) {
         table = &g_linked_anim_pair_table_b;
     } else if (hero_slot_item_id(3) == ITEM_THRUSTER_PACK) {

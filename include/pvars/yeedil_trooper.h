@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 4851.
  * Its update: trooper_update.
@@ -26,7 +28,7 @@ typedef struct YeedilTrooperVars {
     /* 0x26C */ u8 pad_26C[0x4];
     /* 0x270 */ u8 bytes_270[0xC];
     /* 0x27C */ s32 keeps_distance;
-    /* 0x280 */ s32 target;
+    /* 0x280 */ struct Moby *target;
     /* 0x284 */ f32 gun_yaw;
     /* 0x288 */ f32 gun_turn;
     /* 0x28C */ f32 gun_turn_velocity;

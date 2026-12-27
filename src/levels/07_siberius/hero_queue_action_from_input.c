@@ -8,7 +8,7 @@
 
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
-extern int hero_l07_set_move_state(int, int);
+extern int hero_set_move_state_l07(int, int);
 
 /* Hand-adapted from hero_read_input_command_flags. */
 /* Reads the newest button command and starts the matching hero action, such as an attack, a hover or a ledge grab. */
@@ -40,30 +40,30 @@ void hero_queue_action_from_input(void)
     if (command == GROUND_SLIPPERY_NO_LEDGE) g_hero.on_slip_ground = 1;
     if (g_hero.on_slide_ground && active && g_hero.state.control_mode != HERO_MODE_SLIDE && g_hero.state.control_mode != HERO_MODE_DYING &&
         g_hero.state.control_mode != HERO_MODE_HURT) {
-        hero_l07_set_move_state(HERO_STATE_SLIDE, 1);
+        hero_set_move_state_l07(HERO_STATE_SLIDE, 1);
         return;
     }
     if (g_hero.on_ice_water && g_hero.state.current != HERO_STATE_FREEZE_IN_WATER &&
         math_fabs(g_hero.water_surface_z-(g_hero.motion.pos[2]+0.25f)) < 1.0f &&
         g_hero.water_surface_z-g_hero.motion.pos[2] > 0.0f &&
         (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
-        hero_l07_set_move_state(HERO_STATE_FREEZE_IN_WATER,1); return;
+        hero_set_move_state_l07(HERO_STATE_FREEZE_IN_WATER,1); return;
     }
     if (g_hero.on_quicksand && g_hero.state.current != HERO_STATE_QUICKSAND_STUCK && g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&
         math_fabs(g_hero.sink_surface_z-(g_hero.motion.pos[2]+0.25f)) < 1.0f &&
         g_hero.sink_surface_z-g_hero.motion.pos[2] > 0.0f &&
         (g_hero.state.current != HERO_STATE_QUICKSAND_JUMP || g_hero.past_jump_apex) &&
         (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
-        if (!g_hero.health.hp) { hero_l07_set_move_state(HERO_STATE_DEADLY_GROUND_SINK,1); return; }
-        hero_l07_set_move_state(HERO_STATE_QUICKSAND_STUCK,1); return;
+        if (!g_hero.health.hp) { hero_set_move_state_l07(HERO_STATE_DEADLY_GROUND_SINK,1); return; }
+        hero_set_move_state_l07(HERO_STATE_QUICKSAND_STUCK,1); return;
     }
     if (!g_hero.on_deadly_ground || g_hero.state.current == HERO_STATE_DEADLY_GROUND_SINK || g_hero.state.current == HERO_STATE_FATAL_FALL) return;
     if (!(math_fabs(g_hero.sink_surface_z-(g_hero.motion.pos[2]+0.25f)) < 1.0f)) return;
     if (!(g_hero.sink_surface_z-g_hero.motion.pos[2] > 0.0f)) return;
     if (!(g_hero.motion.displacement[2] < 0.0f) && g_hero.state.current != HERO_STATE_CHARGE_BOOTS) return;
     if (g_current_map_index == LEVEL_BOLDAN) {
-        hero_l07_set_move_state(HERO_STATE_FATAL_FALL, 1);
+        hero_set_move_state_l07(HERO_STATE_FATAL_FALL, 1);
         return;
     }
-    hero_l07_set_move_state(HERO_STATE_DEADLY_GROUND_SINK, 1);
+    hero_set_move_state_l07(HERO_STATE_DEADLY_GROUND_SINK, 1);
 }

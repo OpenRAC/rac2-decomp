@@ -4,9 +4,16 @@
 #include "game/math.h"
 #include "globals/player_stats.h"
 
+#define BOLTS_LIMIT_COUNT 8 /* at most max_count pickups; the player gets the rest at once */
+#define BOLTS_KEEP_AMOUNT 32 /* do not scale the amount by how fast the player earns */
+#define NO_DROP_INDEX 255
+#define PER_FRAME PER_SEC(1) /* 1 / 60: the speeds are in units a second */
+#define GRAVITY (-0.0015f)
+#define TARGET ((int)g_overlay_bolt_target_rate)
+
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_overlay_bolt_limit_flags[] __attribute__((section(".sdata")));
-extern char g_overlay_bolt_target_rate[];
+extern char g_overlay_bolt_target_rate[]; /* its address is the bolts a minute that the player should earn */
 extern int g_overlay_bolt_limit_enabled;
 extern PlayerStats g_player_stats __attribute__((section(".sdata")));
 extern int g_level_idle_frame_counts[], g_level_bolt_scores[];
@@ -17,76 +24,101 @@ extern double __extendsfdf2(float);
 extern void *moby_spawn_bolt_pickup_pal(void *, void *, void *, int, int, int);
 
 /* Spawns bolt pickups worth a random amount between low and high, split into the largest bolt values (PAL). */
-void part_spawn_bolt_pickups_pal(Moby *object, int low, int high, int flags, int surface, int maximum, float height)
+void part_spawn_bolt_pickups_pal(Moby *moby, int low, int high, int flags, int path, int max_count, float height)
 {
     float offset[4], position[4], velocity[4], half[4], end[4], hit[4], correction[4];
     float t0, t1;
     int ones, fives, twenties, fifties, hundreds, fivehundreds, thousands;
-    int value, remaining, enabled, q;
+    int value, remaining, is_scaled, q;
     float angle, x, y, duration;
+
     vec_clear_128(offset);
     ones=0; fives=0; twenties=0; fifties=0; hundreds=0; fivehundreds=0; thousands=0;
-    if (!(flags & 32) && (unsigned char)(s8)object->mission != MISSION_NONE &&
-        (unsigned int)((u16)object->oclass-500) >= 41)
+    if (!(flags & 32) && (unsigned char)(s8)moby->mission != MISSION_NONE &&
+        (unsigned int)((u16)moby->oclass-500) >= 41)
         {
-            unsigned int index=(unsigned char)(s8)object->mission;
+            unsigned int index=(unsigned char)(s8)moby->mission;
             unsigned char *table = g_overlay_bolt_limit_flags;
             g_overlay_bolt_limit_enabled = table[index] >> 7;
         }
     {
         int allowed = ((flags >> 5)^1)&1;
-        enabled=0;
-        if (g_overlay_bolt_limit_enabled) enabled=allowed;
+        is_scaled=0;
+        if (g_overlay_bolt_limit_enabled) is_scaled=allowed;
     }
     if (!flags || (!low && !high)) return;
     if (low <= 0) low=1;
     value=math_random_int_below(high-low+1)+low;
     if (g_player_stats.enabled || g_player_stats.has_double_bolts_2) value*=2;
-    if (value<500 && enabled && g_level_idle_frame_counts[g_current_map_index]) {
+    if (value<500 && is_scaled && g_level_idle_frame_counts[g_current_map_index]) {
         int rate=g_level_bolt_scores[g_current_map_index]*3000/g_level_idle_frame_counts[g_current_map_index];
         if (g_player_stats.enabled || g_player_stats.has_double_bolts_2) rate/=2;
         #define limit ((int)g_overlay_bolt_target_rate)
         if (rate<limit/2) {
             if (rate<=limit*3/10) {
                 STUB_printf(g_overlay_str_bolt_rate_very_low);
-                value*=5;
+                value *= 5;
             } else {
-                STUB_printf(g_overlay_str_bolt_rate_low,(limit*19/30-rate)/(limit/15));
-                value=value*(limit*19/30-rate)/(limit/15);
+                STUB_printf(g_overlay_str_bolt_rate_low, (TARGET * 19 / 30 - rate) / (TARGET / 15));
+                value = value * (TARGET * 19 / 30 - rate) / (TARGET / 15);
             }
             if (g_player_stats.has_double_bolts_2) {
-                if(value>limit*10/3) value=limit*10/3;
-            } else if(value>limit*5/3) value=limit*5/3;
-        } else if (limit<rate) {
-            if (limit*7/6<rate) {
-                STUB_printf(g_overlay_str_bolt_rate_high,0x3fb99999a0000000L);
-                value/=10;
-            } else {
-                STUB_printf(g_overlay_str_bolt_rate_high,__extendsfdf2(IntToFloat((limit*6/5-rate)/(limit*4/15))));
-                value=value*(limit*6/5-rate)/(limit*4/15);
+                if (value > TARGET * 10 / 3) {
+                    value = TARGET * 10 / 3;
+                }
+            } else if (value > TARGET * 5 / 3) {
+                value = TARGET * 5 / 3;
             }
-            if(value<=0) value=1;
+        } else if (TARGET < rate) {
+            if (TARGET * 7 / 6 < rate) {
+                STUB_printf(g_overlay_str_bolt_rate_high, 0x3FB99999A0000000L /* the double 0.1 */);
+                value /= 10;
+            } else {
+                STUB_printf(g_overlay_str_bolt_rate_high,
+                            __extendsfdf2(IntToFloat((TARGET * 6 / 5 - rate) / (TARGET * 4 / 15))));
+                value = value * (TARGET * 6 / 5 - rate) / (TARGET * 4 / 15);
+            }
+            if (value <= 0) {
+                value = 1;
+            }
         }
-        #undef limit
+#undef TARGET
     }
-    remaining=value;
-    if (flags & 8) {
-        int count = maximum;
+    remaining = value;
+    if (flags & BOLTS_LIMIT_COUNT) {
+        int count = max_count;
 #define TAKE(n, denom) q = remaining / denom; n = q; if (n > count) n = count; \
         count -= n; remaining -= n * denom
 #define TAKE_MIN(n, denom) { int t = count; q = remaining / denom; if (q <= count) t = q; n = t; } \
         count -= n; remaining -= n * denom
         TAKE(thousands, 1000);
-        if (count > 0) { TAKE_MIN(fivehundreds, 500);
-        if (count > 0) { TAKE_MIN(hundreds, 100);
-        if (count > 0) { TAKE_MIN(fifties, 50);
-        if (count > 0) { TAKE_MIN(twenties, 20);
-        if (count > 0) { TAKE(fives, 5);
-        if (count > 0) { ones = remaining; if (ones > count) ones = count; }
-        }}}}}
+        if (count > 0) {
+            TAKE_MIN(fivehundreds, 500);
+            if (count > 0) {
+                TAKE_MIN(hundreds, 100);
+                if (count > 0) {
+                    TAKE_MIN(fifties, 50);
+                    if (count > 0) {
+                        TAKE_MIN(twenties, 20);
+                        if (count > 0) {
+                            TAKE(fives, 5);
+                            if (count > 0) {
+                                /* BUG: these are not taken off what remains, so the player also gets them at once. */
+                                ones = remaining;
+                                if (ones > count) {
+                                    ones = count;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
 #undef TAKE
 #undef TAKE_MIN
-        if (g_player_stats.multiplier) remaining /= g_player_stats.multiplier;
+        if (g_player_stats.multiplier) {
+            remaining /= g_player_stats.multiplier;
+        }
         g_player_stats.extra += remaining;
     } else {
 #define SPLIT(n, denom) if (remaining >= denom) { q = remaining / denom; n = q; remaining -= n * denom; }
@@ -94,16 +126,20 @@ void part_spawn_bolt_pickups_pal(Moby *object, int low, int high, int flags, int
         SPLIT(fifties, 50); SPLIT(twenties, 20); SPLIT(fives, 5);
 #undef SPLIT
         ones = remaining;
-        if (thousands < 0 || fivehundreds < 0 || hundreds < 0 || fifties < 0 || twenties < 0 || fives < 0 || ones < 0) {
+        if ((thousands < 0) || (fivehundreds < 0) || (hundreds < 0) || (fifties < 0) || (twenties < 0) || (fives < 0)
+            || (ones < 0)) {
             STUB_printf(g_overlay_str_bolt_count_negative);
-            thousands = thousands < 0 ? 0 : thousands; fivehundreds = fivehundreds < 0 ? 0 : fivehundreds;
-            hundreds = hundreds < 0 ? 0 : hundreds; fifties = fifties < 0 ? 0 : fifties;
-            twenties = twenties < 0 ? 0 : twenties; fives = fives < 0 ? 0 : fives;
+            thousands = thousands < 0 ? 0 : thousands;
+            fivehundreds = fivehundreds < 0 ? 0 : fivehundreds;
+            hundreds = hundreds < 0 ? 0 : hundreds;
+            fifties = fifties < 0 ? 0 : fifties;
+            twenties = twenties < 0 ? 0 : twenties;
+            fives = fives < 0 ? 0 : fives;
             ones = ones < 0 ? 0 : ones;
         }
     }
     while(ones||fives||twenties||fifties||hundreds||fivehundreds||thousands){
-        FastVecScale(position,object,0.0009765625f);
+        FastVecScale(position,moby,0.0009765625f);
         angle=math_random_angle();
         x=FastCos(angle)*0.020000001f*math_random_float_range(0,3);
         velocity[0]=x;
@@ -114,12 +150,12 @@ void part_spawn_bolt_pickups_pal(Moby *object, int low, int high, int flags, int
         vec_scale_to_length(half,half,0.5f);
         FastVecAdd(position,position,half);
         position[2]+=height;
-        if(surface>=0){
+        if(path>=0){
             duration=120;
-            if((float)math_solve_quadratic(&t0,&t1,-0.0021600001f,velocity[2]-(-0.0021600001f),position[2]-*(float *)(g_overlay_path_table[surface]+24))>=1 && t0>0 && t0<duration)duration=t0;
+            if((float)math_solve_quadratic(&t0,&t1,-0.0021600001f,velocity[2]-(-0.0021600001f),position[2]-*(float *)(g_overlay_path_table[path]+24))>=1 && t0>0 && t0<duration)duration=t0;
             FastVecScale(end,velocity,duration);
-            FastVecAdd(end,end,object->position);
-            SegmentCrossPolyline(surface,object->position,end,hit);
+            FastVecAdd(end,end,moby->position);
+            SegmentCrossPolyline(path,moby->position,end,hit);
             FastVecSub(end,hit,position);
             end[2]=0;
             vec_scale_to_length(correction,end,0.25f);
@@ -128,12 +164,12 @@ void part_spawn_bolt_pickups_pal(Moby *object, int low, int high, int flags, int
             velocity[0]=end[0];velocity[1]=end[1];
         }
         FastVecAdd(velocity,velocity,offset);
-        if(thousands){moby_spawn_bolt_pickup_pal(object,position,velocity,flags,1000,enabled);thousands--;}
-        else if(fivehundreds){moby_spawn_bolt_pickup_pal(object,position,velocity,flags,500,enabled);fivehundreds--;}
-        else if(hundreds){moby_spawn_bolt_pickup_pal(object,position,velocity,flags,100,enabled);hundreds--;}
-        else if(fifties){moby_spawn_bolt_pickup_pal(object,position,velocity,flags,50,enabled);fifties--;}
-        else if(twenties){moby_spawn_bolt_pickup_pal(object,position,velocity,flags,20,enabled);twenties--;}
-        else if(fives){moby_spawn_bolt_pickup_pal(object,position,velocity,flags,5,enabled);fives--;}
-        else {moby_spawn_bolt_pickup_pal(object,position,velocity,flags,1,enabled);ones--;}
+        if(thousands){moby_spawn_bolt_pickup_pal(moby,position,velocity,flags,1000,is_scaled);thousands--;}
+        else if(fivehundreds){moby_spawn_bolt_pickup_pal(moby,position,velocity,flags,500,is_scaled);fivehundreds--;}
+        else if(hundreds){moby_spawn_bolt_pickup_pal(moby,position,velocity,flags,100,is_scaled);hundreds--;}
+        else if(fifties){moby_spawn_bolt_pickup_pal(moby,position,velocity,flags,50,is_scaled);fifties--;}
+        else if(twenties){moby_spawn_bolt_pickup_pal(moby,position,velocity,flags,20,is_scaled);twenties--;}
+        else if(fives){moby_spawn_bolt_pickup_pal(moby,position,velocity,flags,5,is_scaled);fives--;}
+        else {moby_spawn_bolt_pickup_pal(moby,position,velocity,flags,1,is_scaled);ones--;}
     }
 }

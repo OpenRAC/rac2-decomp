@@ -12,6 +12,8 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/animation.h"
+#include "game/particles.h"
+#include "game/vehicles.h"
 #include "pvars/hoverbike_racer.h"
 
 extern int g_race_bike_mode __attribute__((sda));
@@ -21,8 +23,6 @@ extern unsigned char g_cheats[] __attribute__((sda));
 extern unsigned char g_bike_variant_flag NOT_SDA;
 extern int g_race_time_ticks __attribute__((sda));
 extern Moby *g_race_bike_child_moby __attribute__((sda));
-extern void racer_spawn_exhaust_effects(void *);
-extern void EmitTrailEffects(char *,void *,void *,float);
 
 /* Animates the racer bike and its rider each frame: leans the bike in turns, plays the rider animations, positions the second effect object and updates the trail effects. */
 void racer_update_bike_animation(Moby *moby,HoverbikeRacerVars *vars) {
@@ -63,7 +63,7 @@ void racer_update_bike_animation(Moby *moby,HoverbikeRacerVars *vars) {
   if(!vars->rider_lean_frames) {
    if(vars->is_airborne && (obj->next_seq==0 || obj->next_seq==2)) anim_start_blended(obj,1,0,12);
    if(!vars->is_airborne && obj->next_seq==1) {
-    if(*(short *)(((u8 *)vars) + 0x276)>=16) anim_start_blended(obj,2,0,3);
+    if(vars->air_frames>=16) anim_start_blended(obj,2,0,3);
     else anim_start_blended(obj,0,0,6);
    }
   } else fast_dec_word_timer(&vars->rider_lean_frames);

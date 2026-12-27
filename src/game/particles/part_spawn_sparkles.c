@@ -12,7 +12,6 @@
 
 /* ---- Sparkles ---- */
 
-
 extern CameraSystem g_camera;
 extern float g_sparkle_time_min __attribute__((sda)); /* factors of the speed, a second */
 extern float g_sparkle_time_max __attribute__((sda));
@@ -55,7 +54,6 @@ void part_spawn_sparkles(Moby *moby)
 
 /* ---- The linked moby ---- */
 
-
 extern Moby *g_linked_moby_private_data __attribute__((sda));
 
 /* Turns on a flag in the private data of the linked moby, if there is one. */
@@ -74,7 +72,6 @@ void moby_set_linked_flag(void)
 
 extern float g_lock_on_sprite_angle __attribute__((sda));
 extern char g_emitter_origin[] __attribute__((sda));
-extern void gfx_draw_owner_effect_slots(void *owner);
 
 /* Draws the effects of an owner and the three sprites of its lock-on, which pulse together. */
 void lock_on_draw_sprites(void *owner)

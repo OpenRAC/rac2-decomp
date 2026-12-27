@@ -4,7 +4,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
-/* sliding_l18_platform_update_pal, the PAL copy of sliding_l18_platform_update: the same C, where rename part_spawn_trail_particles becomes part_spawn_trail_particles_pal; scale g_platform_move_frames; scale g_platform_move_frames. */
+/* sliding_platform_update_l18_pal, the PAL copy of sliding_platform_update_l18: the same C, where rename part_spawn_trail_particles becomes part_spawn_trail_particles_pal; scale g_platform_move_frames; scale g_platform_move_frames. */
 #include "pvars/damosel_sliding_platform.h"
 #include "structs/moby.h"
 
@@ -15,7 +15,7 @@ extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
 extern void part_spawn_trail_particles_pal(u8 *);
 
 /* Slides the object out and back by a fixed step each frame, moving a linked object with it, and sprays particles while it moves out. (PAL: 50 Hz timings) */
-void sliding_l18_platform_update_pal(Moby *moby) {
+void sliding_platform_update_l18_pal(Moby *moby) {
     DamoselSlidingPlatformVars *vars = moby->pvars;
     switch (moby->state) {
     case 0:

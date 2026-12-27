@@ -14,19 +14,10 @@
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "structs/hit_info.h"
 
 
 /* The hit description QueueMobyImpact applies to a moby. */
-typedef struct {
-    float vector[4];
-    char pad10[8];
-    unsigned char type;
-    unsigned char source;
-    short oclass;
-    char pad1C[4];
-    int flag;
-    char pad24[0xC];
-} HitInfo;
 
 extern CameraSystem g_camera;
 extern short g_dark_sheep_moby_index_list[] __attribute__((sda));
@@ -41,7 +32,7 @@ extern int coll_process_hit(void *, float, int, void *, int);
 /* The class slot table: g_item_slot_to_record maps a slot to its class record. */
 static inline int func_00333048_kind(int index)
 {
-    WeaponRow *record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[index]].is_weapon;
+    WeaponRow *record = &g_weapon_table[g_item_slot_to_record[index]].is_weapon;
     return record->is_weapon != 0 && record->level == 3;
 }
 
@@ -63,7 +54,7 @@ void moby_explode_and_hurt_nearby(Moby *object)
     int count;
     CameraSystem *camera;
 
-    PlayMobySound(3, 0, (int *)object);
+    PlayMobySound(3, 0, object);
     for (i = 0; i < 30; i++) {
         distance = math_random_float_range(0.0f, 0.37f);
         yaw = math_random_angle();
@@ -75,7 +66,7 @@ void moby_explode_and_hurt_nearby(Moby *object)
         vec_build_spherical_offset(direction, distance, yaw, math_random_angle());
         part_spawn_growing_puff(spark, direction, 0x4F20507F, 0x102F, math_random_int_range(30, 57), 150000.0f);
     }
-    camera = (char *)&g_camera;
+    camera = &g_camera;
     for (j = 0; j < 50; j++) {
         angle = fast_arc_tan(camera->pos[0] - object->position[0],
                               camera->pos[1] - object->position[1]);
@@ -104,17 +95,17 @@ void moby_explode_and_hurt_nearby(Moby *object)
                 float radius;
                 FastVecSub(direction, moby->position, object->position);
                 vec_scale_to_length(direction, direction, 1.0f);
-                vec_scale_to_length(hit.vector, hit.vector, 1.0f);
+                vec_scale_to_length(hit.push.f, hit.push.f, 1.0f);
                 radius = 10.0f;
                 if (func_00333048_kind(0x10))
                     radius = 55.0f;
-                make_hit_descriptor(hit.vector, object, 0x810000, direction, radius);
-                vec_copy(hit.vector, direction);
-                hit.vector[3] = 5627.9248f;
-                hit.source = 3;
-                hit.flag = 1;
-                hit.type = 5;
-                hit.oclass = moby->oclass;
+                make_hit_descriptor(hit.push.f, object, 0x810000, direction, radius);
+                vec_copy(hit.push.f, direction);
+                hit.push.f[3] = 5627.9248f;
+                hit.strength = 3;
+                hit.has_push = 1;
+                hit.kind = 5;
+                hit.source_class = moby->oclass;
                 QueueMobyImpact(moby, &hit);
             }
             moby_list++;

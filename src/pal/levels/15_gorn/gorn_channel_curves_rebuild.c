@@ -58,7 +58,7 @@ void gorn_channel_curves_rebuild_pal(Moby *moby)
             for (i = 0; i < 10; i++) {
                 float t = i * 0.1f;
                 if (i == 9) t = 1.0f;
-                math_l00_interpolate_cubic_vector(&point, state, &origin, &tangent, &tangent, t);
+                math_interpolate_cubic_vector_l00(&point, state, &origin, &tangent, &tangent, t);
                 qcopy(&g_part_channel_points[channel][i], &point);
             }
         }
@@ -90,7 +90,7 @@ void gorn_channel_curves_rebuild_pal(Moby *moby)
             for (i = 3; i < 10; i++) {
                 float t = i * 0.1f;
                 if (i == 9) t = 1.0f;
-                math_l00_interpolate_cubic_vector(&point, state, state->unk_20, &tangent, &tangent, t);
+                math_interpolate_cubic_vector_l00(&point, state, state->unk_20, &tangent, &tangent, t);
                 qcopy(&g_part_channel_points[channel][i], &point);
             }
         }
@@ -111,7 +111,7 @@ void gorn_channel_curves_rebuild_pal(Moby *moby)
             for (i = 6; i < 10; i++) {
                 float t = i * 0.1f;
                 if (i == 9) t = 1.0f;
-                math_l00_interpolate_cubic_vector(&point, state, state->unk_30, &tangent, &tangent, t);
+                math_interpolate_cubic_vector_l00(&point, state, state->unk_30, &tangent, &tangent, t);
                 qcopy(&g_part_channel_points[channel][i], &point);
             }
         }
@@ -132,7 +132,7 @@ void gorn_channel_curves_rebuild_pal(Moby *moby)
             for (i = 8; i < 10; i++) {
                 float t = i * 0.1f;
                 if (i == 9) t = 1.0f;
-                math_l00_interpolate_cubic_vector(&point, state, state->unk_40, &tangent, &tangent, t);
+                math_interpolate_cubic_vector_l00(&point, state, state->unk_40, &tangent, &tangent, t);
                 qcopy(&g_part_channel_points[channel][i], &point);
             }
         }

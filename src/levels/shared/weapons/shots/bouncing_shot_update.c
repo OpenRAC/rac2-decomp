@@ -17,6 +17,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/audio.h"
+#include "game/weapons.h"
 
 typedef struct EffectParticleExtension {
     int color, mode;
@@ -26,9 +27,7 @@ typedef struct EffectParticleExtension {
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned, int);
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 
-
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern void shot_spawn_fragments(void *);
 extern unsigned char g_bouncer_weapon_index[];
 extern Moby *g_nearby_mobys_l00[];
 extern int g_spherical_world_l00[] MACRO_ADDR, g_hollow_world_l00[] MACRO_ADDR;
@@ -42,7 +41,6 @@ extern int g_bouncing_shot_timer __attribute__((sda));
 extern CollisionHit g_collision_hit_l00;
 extern unsigned char g_bouncing_shot_excluded_ids[8] NOT_SDA;
 
-
 typedef struct EffectWorkspace {
     Vec4 normal, old;
     union { Vec4 point; int excluded[2]; } params;
@@ -53,7 +51,7 @@ typedef struct EffectWorkspace {
 } EffectWorkspace;
 
 /* Per-frame update of a bouncing weapon shot: it flies, bounces off walls, hurts what it hits and bursts into fragments. */
-void bouncing_l00_shot_update(Moby *self)
+void bouncing_shot_update_l00(Moby *self)
 {
     ShotSpawnVars *shot = self->pvars;
     EffectWorkspace work;

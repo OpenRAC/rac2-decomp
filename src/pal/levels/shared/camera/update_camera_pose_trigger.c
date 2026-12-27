@@ -14,7 +14,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern CheckpointState g_level_l01_checkpoint;
+extern CheckpointState g_level_checkpoint_l01;
 
 #include "globals/screen_width.h"
 
@@ -28,7 +28,7 @@ typedef struct TileTextureFadeDrawVars {
    C, where switching the camera on rescales its timer to 50 Hz, and the trigger taken
    when g_current_map_index[0] is 19 and every frame of the running camera also call
    SetHeroMoveState_pal(0x6F, 1)
-   (ref_PAL_L01_00397578_00: that function's copy in each level, which returns a value
+   (hero_set_move_state_l00_pal: that function's copy in each level, which returns a value
    nobody reads). As in USA, cutscene_scale_big_heads is called with the moby although its
    parameter went unused: it is this level's copy of moby_reset_matching_effects(object), which
    tests kinds instead of the object's id. Retail still sets up the call: the move of the
@@ -51,7 +51,7 @@ typedef struct {
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern int ref_L01_00394240_00 MACRO_ADDR;
+extern int g_current_level MACRO_ADDR;
 extern int g_cutscene_active_flag_l01[] __attribute__((sda));
 extern struct {
     s16 f0, f2, f4, pad6;
@@ -61,8 +61,8 @@ extern CameraSystem g_camera_l01 NOT_SDA;
 extern char g_str_moby_debug_format[];
 extern void STUB_printf(void *, int, int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
-extern void ref_L01_00394240_01(int);
-extern int ref_PAL_L01_00397578_00(int, int);
+extern void stub_empty_9(int);
+extern int hero_set_move_state_l00_pal(int, int);
 /* Camera trigger: when the hero enters its box it takes over the camera, then hands it back
    when the timer runs out (PAL: timer rescaled to 50 Hz). */
 void update_camera_pose_trigger_pal(CamMoby *moby)
@@ -73,7 +73,7 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
     cutscene_scale_big_heads(moby);
     switch (moby->state) {
     case 0:
-        if (vars->require_enabled && (g_moby_group_flags[moby->index + (ref_L01_00394240_00 << 4)] & 0x80)) {
+        if (vars->require_enabled && (g_moby_group_flags[moby->index + (g_current_level << 4)] & 0x80)) {
             DeleteMoby(moby);
         } else if (vars->camera == -1) {
             STUB_printf(g_str_moby_debug_format, moby->id, moby->group);
@@ -85,7 +85,7 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
         }
         break;
     case 1:
-        if (g_level_l01_checkpoint.mobys.gone[(s16)moby->save_index]) goto saved_state;
+        if (g_level_checkpoint_l01.mobys.gone[(s16)moby->save_index]) goto saved_state;
         saved = g_moby_nibble_table[((s16)moby->save_index >> 1) + (g_current_map_index[0] << 10)];
         if (moby->save_index & 1) {
             if ((saved >> 4) & 7) goto saved_state;
@@ -142,7 +142,7 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
                 nibble = *nibble_ptr;
                 if ((nibble & 7) != 7) *nibble_ptr = nibble + 1;
             } }
-            ref_PAL_L01_00397578_00(0x6F, 1);
+            hero_set_move_state_l00_pal(0x6F, 1);
             if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 1;
             { int camera = vars->camera; MotionPath *base = g_cuboids_l01[0];
             qcopy(&vars->position, &base[camera].forward[3]);
@@ -153,7 +153,7 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
         if (fast_dec_word_timer(&vars->timer) || moby->active != 1) {
             if (vars->mode) cam_set_mode_state(2);
             else cam_set_mode_state(0);
-            ref_L01_00394240_01(0);
+            stub_empty_9(0);
             if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 0;
             g_cutscene_active_flag_l01[0] = 0;
             g_camera_l01.in_water = 0;
@@ -161,13 +161,13 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
             moby->active = 0;
         } else {
             if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 1;
-            ref_PAL_L01_00397578_00(0x6F, 1);
+            hero_set_move_state_l00_pal(0x6F, 1);
             object_copy_vector_to_selected(&vars->position);
             cam_set_state_rotation(&vars->rotation);
         }
         break;
     case 3:
-        if (vars->reset && !(g_moby_group_flags[moby->index + (ref_L01_00394240_00 << 4)] & 0x80)) {
+        if (vars->reset && !(g_moby_group_flags[moby->index + (g_current_level << 4)] & 0x80)) {
             moby_mark_table_entry_flagged(moby->index);
             level_capture_checkpoint_state((char *)moby + 0x10, (char *)moby + 0xF0);
         }
@@ -218,8 +218,8 @@ void tile_texture_fade_draw_pal(Moby *moby) {
 /* moby_init_randomized_vars_pal, the PAL copy of moby_init_randomized_vars: the same stores, where the second loop
  * scales each value to 50 Hz and counts up. */
 void moby_init_randomized_vars_pal(Moby *moby) {
-    s32 *base = moby->pvars;
-    f32 *values = (f32 *)((u8 *)base + 0x20);
+    s32 *vars = moby->pvars;
+    f32 *values = (f32 *)((u8 *)vars + 0x20);
     s32 *slot;
     s32 i;
 
@@ -228,18 +228,18 @@ void moby_init_randomized_vars_pal(Moby *moby) {
         values++;
     }
 
-    *(f32 *)((u8 *)base + 0x30) = -1.0f;
-    *(f32 *)((u8 *)base + 0x34) = -2.25f;
-    slot = (s32 *)((u8 *)base + 0x40);
-    *(f32 *)((u8 *)base + 0x38) = 1.25f;
-    *(f32 *)((u8 *)base + 0x3C) = 2.5f;
+    *(f32 *)((u8 *)vars + 0x30) = -1.0f;
+    *(f32 *)((u8 *)vars + 0x34) = -2.25f;
+    slot = (s32 *)((u8 *)vars + 0x40);
+    *(f32 *)((u8 *)vars + 0x38) = 1.25f;
+    *(f32 *)((u8 *)vars + 0x3C) = 2.5f;
 
     for (i = 0; i < 4; i++) {
         slot[i] = PAL_FRAMES(i * 0x40 + 0x3F);
     }
 
-    *(f32 *)((u8 *)base + 0x50) = 2.5f;
-    *(f32 *)((u8 *)base + 0x54) = 3.0f;
-    *(f32 *)((u8 *)base + 0x5C) = 2.5f;
-    *(f32 *)((u8 *)base + 0x58) = 3.0f;
+    *(volatile f32 *)((u8 *)vars + 0x5C) = 2.5f;
+    *(volatile f32 *)((u8 *)vars + 0x58) = 3.0f;
+    *(volatile f32 *)((u8 *)vars + 0x50) = 2.5f;
+    *(volatile f32 *)((u8 *)vars + 0x54) = 3.0f;
 }

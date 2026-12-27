@@ -20,7 +20,7 @@ float moby_get_linked_float(Moby *owner)
 /* reports whether the first live marker in the run still carries the kind byte it looks for */
 /* moby_is_spot_free_of_blockers uses its dedicated compiler profile. */
 
-/* bouncing_l16_debris_update uses its dedicated compiler profile. */
+/* bouncing_debris_update_l16 uses its dedicated compiler profile. */
 
 /* bouncing_debris_create uses its dedicated compiler profile. */
 

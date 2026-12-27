@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 #include "globals/hero_state_target_view.h"
 #include "globals/item_matrix_buffers.h"
 
 extern HeroStateTargetView g_hero_state_target_view;
 extern int g_hero_item_anim_ids[2] __attribute__((sda));
 extern ItemMatrixBuffers g_item_matrix_buffers[];
-extern char *ref_L00_002AF3D8_0(int, int);
-extern void ref_L00_002AF3D8_1(int, void *, int, int, int, int);
 
 /* Creates the objects for the two item slots if they are missing, using the current item. */
 void hero_create_item_slot_objects(int inhibit, int request)
@@ -31,14 +31,14 @@ void hero_create_item_slot_objects(int inhibit, int request)
         if (i == 1 && g_hero_state_target_view.mode != 2)
             break;
 
-        object = ref_L00_002AF3D8_0(g_hero_state_target_view.resource, g_hero_item_anim_ids[i]);
+        object = allocate_moby_animation_slot(g_hero_state_target_view.resource, g_hero_item_anim_ids[i]);
         g_hero_state_target_view.objects[i] = object;
         if (object) {
             g_hero_state_target_view.pending = 0;
             *(int *)(object + 8) = 0;
             *(char **)(object + 0x38) = g_item_matrix_buffers[i].first;
             *(char **)(object + 0x3C) = g_item_matrix_buffers[i].second;
-            ref_L00_002AF3D8_1(g_hero_state_target_view.resource, object, id, 0, 15, 1);
+            initialize_moby_animation_blend(g_hero_state_target_view.resource, object, id, 0, 15, 1);
             *(float *)(object + 0x28) = 1.0f;
         }
     }

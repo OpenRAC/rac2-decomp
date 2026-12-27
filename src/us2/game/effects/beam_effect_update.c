@@ -21,105 +21,105 @@ typedef struct {
     f32 f34;
     f32 f38;
     f32 f3C;
-} V_4198;
+} BeamEffectVec;
 extern s32 stub_empty_29(s32);
 extern void draw_joint_aligned_beam_effect(void), beam_spawn_trail_particles(void *);
 
 /* Adapted from RAC1 update_beam_effect_lifecycle (OpenRAC, GPL-3.0). */
-void beam_effect_update_us2(void *object) {
-    Moby *moby = (Moby *)object;
-    V_4198 *vars = moby->pvars;
-    s32 flag = 0;
-    s32 hero_move_state;
+void beam_effect_update_us2(void *p) {
+    Moby *beam_obj = (Moby *)p;
+    BeamEffectVec *v = beam_obj->pvars;
+    s32 want_active = 0;
+    s32 hero_mode;
 
     if (g_hero.items[3].item_id == ITEM_THRUSTER_PACK || stub_empty_29(3) == 8) {
-        if (moby->state == 1 || moby->state == 3) {
-            hero_move_state = g_hero.state.current;
-            if ((u32)(hero_move_state - 0xB) < 4
-                || (hero_move_state == HERO_STATE_LEDGE_JUMP && g_hero.moby->seq == g_hero.moby->next_seq
+        if (beam_obj->state == 1 || beam_obj->state == 3) {
+            hero_mode = g_hero.state.current;
+            if ((u32)(hero_mode - 0xB) < 4
+                || (hero_mode == HERO_STATE_LEDGE_JUMP && g_hero.moby->seq == g_hero.moby->next_seq
                     && g_hero.anim_frame >= 6.0f && g_hero.anim_frame <= 16.0f)) {
-                if (!g_hero.past_jump_apex) flag = 1;
+                if (!g_hero.past_jump_apex) want_active = 1;
             }
-            if (g_hero.state.current == HERO_STATE_LEVITATOR && (g_pad_state.held & PAD_CROSS)) flag = 1;
+            if (g_hero.state.current == HERO_STATE_LEVITATOR && (g_pad_state.held & PAD_CROSS)) want_active = 1;
             if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP) {
                 if (g_hero.state_timer < 44) {
-                    flag = 1;
+                    want_active = 1;
                 }
             }
             if (g_hero.state.current == HERO_STATE_THRUSTER_SLAM) {
                 if (g_hero.state_timer < 15
                     || (33 < g_hero.state_timer && g_hero.air_frames != 0)) {
-                    flag = 1;
+                    want_active = 1;
                 }
             }
-            if (g_hero.state.current == HERO_STATE_PACK_GLIDE) flag = 1;
-            if (g_hero.state.current == HERO_STATE_LEVITATOR) flag = 1;
+            if (g_hero.state.current == HERO_STATE_PACK_GLIDE) want_active = 1;
+            if (g_hero.state.current == HERO_STATE_LEVITATOR) want_active = 1;
         }
     }
-    switch (moby->state) {
+    switch (beam_obj->state) {
     case 0:
-        moby->position[2] += 0.5f;
-        moby->state = 1;
-        moby->update_dist = 0xFF;
-        moby->flags |= 1;
+        beam_obj->position[2] += 0.5f;
+        beam_obj->state = 1;
+        beam_obj->update_dist = 0xFF;
+        beam_obj->flags |= 1;
         break;
     case 1:
         if ((stub_empty_29(3) != 3 && stub_empty_29(3) != 8) || !(s32)g_hero.items[3].moby2) {
-            DeleteMoby(moby);
-        } else if (flag != 0) {
-            moby->state = 2;
-            vars->i0 = 2;
-            vars->f30 = 0.0125f / 2;
-            vars->f34 = 0.2f / 2;
-            vars->f38 = 0.05f / 2;
-            vars->f3C = 0.025f / 2;
-            vars->f20 = 0.0f;
-            vars->f24 = 0.0f;
-            vars->f28 = 0.0f;
-            vars->f2C = 0.0f;
+            DeleteMoby(beam_obj);
+        } else if (want_active != 0) {
+            beam_obj->state = 2;
+            v->i0 = 2;
+            v->f30 = 0.0125f / 2;
+            v->f34 = 0.2f / 2;
+            v->f38 = 0.05f / 2;
+            v->f3C = 0.025f / 2;
+            v->f20 = 0.0f;
+            v->f24 = 0.0f;
+            v->f28 = 0.0f;
+            v->f2C = 0.0f;
         }
         break;
     case 2:
-        vars->f20 += vars->f30;
-        vars->f24 += vars->f34;
-        vars->f28 += vars->f38;
-        vars->f2C += vars->f3C;
-        vars->i8 = (s32)g_hero.items[3].moby;
-        gfx_register_overlay_draw_callback(draw_joint_aligned_beam_effect, moby);
-        if (fast_dec_word_timer(vars) != 0) {
-            moby->state = 3;
-            vars->f20 = 0.0125f;
-            vars->f24 = 0.2f;
-            vars->f28 = 0.05f;
-            vars->iC = 0;
-            vars->f2C = 0.025f;
+        v->f20 += v->f30;
+        v->f24 += v->f34;
+        v->f28 += v->f38;
+        v->f2C += v->f3C;
+        v->i8 = (s32)g_hero.items[3].moby;
+        gfx_register_overlay_draw_callback(draw_joint_aligned_beam_effect, beam_obj);
+        if (fast_dec_word_timer(v) != 0) {
+            beam_obj->state = 3;
+            v->f20 = 0.0125f;
+            v->f24 = 0.2f;
+            v->f28 = 0.05f;
+            v->iC = 0;
+            v->f2C = 0.025f;
         }
         break;
     case 3:
-        vars->i8 = (s32)g_hero.items[3].moby;
-        gfx_register_overlay_draw_callback(draw_joint_aligned_beam_effect, moby);
-        if (flag == 0) {
-            moby->state = 4;
-            vars->i0 = 8;
-            vars->f30 = 0.0125f / 8;
-            vars->f34 = 0.2f / 8;
-            vars->f38 = 0.05f / 8;
-            vars->f3C = 0.025f / 8;
+        v->i8 = (s32)g_hero.items[3].moby;
+        gfx_register_overlay_draw_callback(draw_joint_aligned_beam_effect, beam_obj);
+        if (want_active == 0) {
+            beam_obj->state = 4;
+            v->i0 = 8;
+            v->f30 = 0.0125f / 8;
+            v->f34 = 0.2f / 8;
+            v->f38 = 0.05f / 8;
+            v->f3C = 0.025f / 8;
         } else {
-            vars->f20 = 0.0125f;
-            beam_spawn_trail_particles(moby);
+            v->f20 = 0.0125f;
+            beam_spawn_trail_particles(beam_obj);
         }
         break;
     case 4:
-        if (fast_dec_word_timer(vars) != 0) {
-            moby->state = 1;
+        if (fast_dec_word_timer(v) != 0) {
+            beam_obj->state = 1;
         } else {
-            vars->f20 -= vars->f30;
-            vars->f24 -= vars->f34;
-            vars->f28 -= vars->f38;
-            vars->f2C -= vars->f3C;
-            vars->i8 = (s32)g_hero.items[3].moby;
-            gfx_register_overlay_draw_callback(draw_joint_aligned_beam_effect, moby);
+            v->f20 -= v->f30;
+            v->f24 -= v->f34;
+            v->f28 -= v->f38;
+            v->f2C -= v->f3C;
+            v->i8 = (s32)g_hero.items[3].moby;
+            gfx_register_overlay_draw_callback(draw_joint_aligned_beam_effect, beam_obj);
         }
         break;
     }

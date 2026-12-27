@@ -9,8 +9,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
-
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+#include "game/particles.h"
 
 /* UpdateMuseumParticleTester_us2, the USA v2.00 copy of UpdateMuseumParticleTester: the same C. */
 extern char *museum_tweak_menu_spawn(void *);
@@ -36,68 +35,68 @@ extern char g_str_effect_angle_b[];
 typedef struct { char pad[0x4c]; short minimum, maximum; } MuseumParticleBounds;
 
 /* Updates the particle tester: opens the tuning menu on a button press and emits a test particle at random intervals. */
-void UpdateMuseumParticleTester_us2(Moby *obj) {
-    MuseumParticleTesterVars *st = obj->pvars;
-    MuseumParticleBounds *bounds = (MuseumParticleBounds *)st;
+void UpdateMuseumParticleTester_us2(Moby *moby) {
+    MuseumParticleTesterVars *vars = moby->pvars;
+    MuseumParticleBounds *bounds = (MuseumParticleBounds *)vars;
     Particle *particle;
 
-    switch ((unsigned char)(s8)obj->state) {
+    switch ((unsigned char)(s8)moby->state) {
     case 0:
         if (bounds->maximum < 0) bounds->maximum = 0;
         if (bounds->minimum > bounds->maximum) bounds->minimum = bounds->maximum;
         else if (bounds->minimum < 0) bounds->minimum = 0;
-        st->unk_0C = math_random_int_range(bounds->minimum, bounds->maximum);
-        moby_set_state(obj, 1, -1);
+        vars->unk_0C = math_random_int_range(bounds->minimum, bounds->maximum);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (st->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, st->cuboid_index)) {
+        if (vars->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             ForceClaimNotice(1, 0x1338, 1);
-            if ((((PadDwords *)&g_pad_state)->held_pressed.l & (PAD_L2 | PAD_R2)) == 3) moby_set_state(obj, 2, -1);
+            if ((((PadDwords *)&g_pad_state)->held_pressed.l & (PAD_L2 | PAD_R2)) == 3) moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (flag_set_first_pending(obj)) {
-            st->child = museum_tweak_menu_spawn(obj);
-            MuseumTweakMenuAddItem(st->child, &st->velocity_x, g_str_effect_pos_x, 1, -1000, 1000);
-            MuseumTweakMenuAddItem(st->child, &st->velocity_y, g_str_effect_pos_y, 1, -1000, 1000);
-            MuseumTweakMenuAddItem(st->child, &st->velocity_z, g_str_effect_pos_z, 1, -1000, 1000);
-            MuseumTweakMenuAddItem(st->child, &st->start_size, g_str_effect_scale, 0, 1, 1000);
-            MuseumTweakMenuAddItem(st->child, &st->unk_14, g_str_effect_color_red, 0, 0, 255);
-            MuseumTweakMenuAddItem(st->child, &st->unk_18, g_str_effect_color_green, 0, 0, 255);
-            MuseumTweakMenuAddItem(st->child, &st->unk_1C, g_str_effect_color_blue, 0, 0, 255);
-            MuseumTweakMenuAddItem(st->child, &st->unk_20, g_str_effect_offset, 0, -1000, 1000);
-            MuseumTweakMenuAddItem(st->child, &st->life, g_str_effect_alpha_a, 0, 0, 127);
-            MuseumTweakMenuAddItem(st->child, &st->color, g_str_effect_alpha_b, 0, 0, 127);
-            MuseumTweakMenuAddItem(st->child, &st->unk_2C, g_str_effect_size_a, 1, 0, 1000);
-            MuseumTweakMenuAddItem(st->child, &st->unk_30, g_str_effect_size_b, 1, 0, 1000);
-            MuseumTweakMenuAddItem(st->child, &st->end_alpha, g_str_effect_gravity, 1, -1000, 1000);
-            MuseumTweakMenuAddItem(st->child, &st->unk_40, g_str_effect_particle_type, 0, 0, 103);
-            MuseumTweakMenuAddItem(st->child, &st->unk_44, g_str_effect_particle_frame, 0, 0, 20);
-            MuseumTweakMenuAddItem(st->child, st->pad_4C, g_str_effect_angle_a, 3, 0, 1000);
-            MuseumTweakMenuAddItem(st->child, &st->pad_4C[2], g_str_effect_angle_b, 3, 0, 1000);
+        if (flag_set_first_pending(moby)) {
+            vars->child = museum_tweak_menu_spawn(moby);
+            MuseumTweakMenuAddItem(vars->child, &vars->velocity_x, g_str_effect_pos_x, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->velocity_y, g_str_effect_pos_y, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->velocity_z, g_str_effect_pos_z, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->start_size, g_str_effect_scale, 0, 1, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_14, g_str_effect_color_red, 0, 0, 255);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_18, g_str_effect_color_green, 0, 0, 255);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_1C, g_str_effect_color_blue, 0, 0, 255);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_20, g_str_effect_offset, 0, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->life, g_str_effect_alpha_a, 0, 0, 127);
+            MuseumTweakMenuAddItem(vars->child, &vars->color, g_str_effect_alpha_b, 0, 0, 127);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_2C, g_str_effect_size_a, 1, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_30, g_str_effect_size_b, 1, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->end_alpha, g_str_effect_gravity, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_40, g_str_effect_particle_type, 0, 0, 103);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_44, g_str_effect_particle_frame, 0, 0, 20);
+            MuseumTweakMenuAddItem(vars->child, vars->pad_4C, g_str_effect_angle_a, 3, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->pad_4C[2], g_str_effect_angle_b, 3, 0, 1000);
         }
         ForceClaimNotice(1, 0, 1);
-        if ((void *)st->child == 0
-            || st->child->oclass != MOBY_CLASS_MUSEUM_TWEAK_MENU
-            || (unsigned char)(((char *)st->child))[0x20] == 0xFE
-            || (unsigned char)(((char *)st->child))[0x20] == 0xFD) {
-            moby_set_state(obj, 1, -1);
+        if ((void *)vars->child == 0
+            || vars->child->oclass != MOBY_CLASS_MUSEUM_TWEAK_MENU
+            || (unsigned char)(((char *)vars->child))[0x20] == 0xFE
+            || (unsigned char)(((char *)vars->child))[0x20] == 0xFD) {
+            moby_set_state(moby, 1, -1);
         }
         break;
     }
 
-    if (st->unk_0C-- == 0.0f) {
+    if (vars->unk_0C-- == 0.0f) {
         if (bounds->minimum > bounds->maximum) bounds->minimum = bounds->maximum;
         else if (bounds->minimum < 0) bounds->minimum = 0;
-        st->unk_0C = math_random_int_range(bounds->minimum, bounds->maximum);
-        particle = part_spawn_gravity_fade(obj->position, st, st->start_size,
-                                 (st->unk_1C << 16) | (st->unk_18 << 8) | st->unk_14,
-                                 st->unk_20, st->life, st->color,
-                                 st->unk_2C * 210000.0f, st->unk_30 * 210000.0f,
-                                 st->end_alpha, st->position_w);
+        vars->unk_0C = math_random_int_range(bounds->minimum, bounds->maximum);
+        particle = part_spawn_gravity_fade(moby->position, vars, vars->start_size,
+                                 (vars->unk_1C << 16) | (vars->unk_18 << 8) | vars->unk_14,
+                                 vars->unk_20, vars->life, vars->color,
+                                 vars->unk_2C * 210000.0f, vars->unk_30 * 210000.0f,
+                                 vars->end_alpha, vars->position_w);
         if (particle) {
             particle->draw_range = 0xFF;
-            particle->texture = g_particle_texture_table_l30[st->unk_40][st->unk_44];
+            particle->texture = g_particle_texture_table_l30[vars->unk_40][vars->unk_44];
         }
     }
 }

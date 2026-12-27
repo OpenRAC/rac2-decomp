@@ -13,12 +13,11 @@
 #include "game/ui.h"
 #include "game/save.h"
 #include "game/camera.h"
+#include "game/particles.h"
 
 /* Quadword copies and clears, the spelling that reaches lq/sq. */
 
-
 extern u8 *g_moby_pool_start_l01 __attribute__((sda));
-
 
 /* cutscene_trigger_update: scalar `sda` declarations under -G0 give retail's absolute accesses and
    its $gp loads in delay slots. */
@@ -30,7 +29,6 @@ extern int g_current_game_mode_l01 __attribute__((sda));
 extern int g_cutscene_flag __attribute__((sda));
 extern float g_black_fade_l01 __attribute__((sda));
 extern u32 g_frame_counter __attribute__((sda));
-extern void part_spawn_sparkles_and_glow_rings(void *);
 extern void value_set_entry_by_index_us2(int, int);
 extern int subtitle_request_voice_line_us2(int, int);
 
@@ -47,7 +45,6 @@ extern int subtitle_request_voice_line_us2(int, int);
 /* The group count and the entity base, read as bare symbols (`sda` arrays of unknown size: the
    assembler makes the loads $gp ones in a branch delay slot); the base takes a second name
    because g_moby_pool_start_l01 is declared above with its pointer type. */
-
 
 /* While the owner's kind (+0x95) is 5 or 6 and its timer (+0x20) is positive, finds the entity
    moby_get_hit names (only when the state's halfword at +0x26 is below 1) and its distance
@@ -86,7 +83,7 @@ void cutscene_trigger_update_us2(Moby *moby)
     case 1:
         moby->rot[2] = FastAddRotations(moby->rot[2], DEG_PER_SEC(270));
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 4))) {
-            vars = (unsigned char *)&g_request_queue_l01;
+            vars = &g_request_queue_l01;
             if (req_push_queue(vars, 0x26)) {
                 req_launch_queued(vars);
                 moby_set_state(moby, 2, -1);
@@ -107,7 +104,7 @@ void cutscene_trigger_update_us2(Moby *moby)
         anchor = &g_cuboids_l01[*(int *)(vars + 8)];
         g_cutscene_flag = 0;
         g_black_fade_l01 = 0;
-        hero_reset_position_and_direction((unsigned char *)anchor->position, anchor->rotation, 0x6F, 1);
+        hero_reset_position_and_direction(anchor->position, anchor->rotation, 0x6F, 1);
         help_unlock_entry(0x24);
         moby_handle_request_slot_state(0x24);
         value_set_entry_by_index_us2(0x1225, -1);

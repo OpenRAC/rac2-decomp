@@ -14,7 +14,7 @@
 #include "globals/scene_played_bits.h"
 #include "structs/hero.h"
 
-extern MobyStates g_level_l09_state_mobys;
+extern MobyStates g_level_state_mobys_l09;
 
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_dobbo_setting_flag_a[];
@@ -34,7 +34,6 @@ extern void STUB_printf(char *, ...);
 extern void hero_reset_position_and_direction_pal(char *, char *, int, int);
 extern void game_set_slowdown_factor_pal(void);
 extern void snd_play_indexed_pal(int);
-extern void save_moby_bytes(char *, int, char *, int, char *);
 
 /* Per-frame update of the bolt-trading character (moby class 3600): it talks to the hero, offers a deal for bolts, and takes the payment when he accepts. */
 void dobbo_paid_offer_npc_update_pal(Moby *obj)
@@ -224,7 +223,7 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
         moby_mark_flag_and_append_to_list(10);
         snd_play_indexed_pal(10);
         moby_set_state(obj, 9, -1);
-        save_moby_bytes(&obj->state, 1, obj, 1, &g_level_l09_state_mobys);
+        save_moby_bytes(&obj->state, 1, obj, 1, &g_level_state_mobys_l09);
         if (obj->mission != 0xff) {
             if (!(g_moby_group_flags[obj->mission + (g_current_map_index << 4)] & 0x80))
                 moby_mark_table_entry_flagged(obj->mission);

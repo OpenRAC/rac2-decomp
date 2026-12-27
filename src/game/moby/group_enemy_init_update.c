@@ -11,9 +11,8 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-extern void group_alert_peers_type_b(void *);
+#include "game/enemies.h"
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
-extern void enemy_destroy_child_cleanup_b(void *);
 extern CollisionHit g_collision_hit NOT_SDA;
 extern int g_moby_group_count MACRO_ADDR;
 extern Moby *g_moby_pool_start MACRO_ADDR;

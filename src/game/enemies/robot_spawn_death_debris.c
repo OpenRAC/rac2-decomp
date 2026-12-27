@@ -62,7 +62,7 @@ void robot_spawn_death_debris(Moby *moby) {
             spin_time = math_random_float_range(90.0f, 270.0f);
             value = math_random_float_range(10.0f, 20.0f);
             piece = cam_moby_create(moby, 2, moby->oclass, i, moby->position, moby->rot, &velocity, 0xFF, spin_time, value);
-            if ((*(s32 *)((s8 *)vars + 0x2B4)) != 0 && piece != 0) {
+            if ((vars->debris_fades) != 0 && piece != 0) {
                 ((s32)piece->update) = part_update_fading_debris;
             }
         }

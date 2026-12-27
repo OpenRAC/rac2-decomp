@@ -19,20 +19,20 @@ extern char *g_moby_classes_l17[];
 /* Falling breakable (PAL): drops to the ground while idle, and after it is hit it swaps to its broken model, plays the break animation, and removes itself when the timer runs out. */
 void falling_breakable_update_pal(Moby *self) {
     union { VecQuad q; float f[4]; } oldpos, delta;
-    FallingBreakableVars *data = self->pvars;
+    FallingBreakableVars *vars = self->pvars;
     float ground;
-    unsigned char index;
+    unsigned char model_index;
     oldpos.q = *(VecQuad *)self->position;
     switch (self->state) {
     case 0:
-        if (data->respawn_group != -1) {
+        if (vars->respawn_group != -1) {
             ground = coll_probe_ground_height_below(self->position, 0, 0.5f);
-            data->hit_moby = g_collision_hit_l17.moby;
+            vars->hit_moby = g_collision_hit_l17.moby;
             if (ground < self->position[2]) {
-                data->fall_speed += g_falling_breakable_rate * PAL_ACCEL(PER_SEC_SQ(1));
-                self->position[2] -= data->fall_speed;
+                vars->fall_speed += g_falling_breakable_rate * PAL_ACCEL(PER_SEC_SQ(1));
+                self->position[2] -= vars->fall_speed;
             } else {
-                data->fall_speed = 0;
+                vars->fall_speed = 0;
                 self->position[2] = ground;
             }
         }
@@ -40,22 +40,22 @@ void falling_breakable_update_pal(Moby *self) {
     case 1:
         if (self->seq == 1 && (self->anim_flags & MOBY_ANIM_ENDED)) {
             self->oclass = 0x921;
-            index = g_breakable_model_index[0];
-            self->class_slot = index;
+            model_index = g_breakable_model_index[0];
+            self->class_slot = model_index;
             self->pclass = g_moby_classes_l17[self->class_slot];
             self->collision = self->pclass->collision;
             anim_start_immediate(self, 0, 0);
             self->state = 2;
-            if (data->respawn_group != -1) data->respawn_delay = 500;
+            if (vars->respawn_group != -1) vars->respawn_delay = 500;
         }
         break;
     case 2:
-        if (data->respawn_group != -1 && fast_dec_word_timer(&data->respawn_delay)) {
+        if (vars->respawn_group != -1 && fast_dec_word_timer(&vars->respawn_delay)) {
             DeleteMoby(self);
             return;
         }
         break;
     }
     FastVecSub(&delta, self->position, &oldpos);
-    moby_ride_from_poses(&data->ride, &delta, self->rot, self->rot);
+    moby_ride_from_poses(&vars->ride, &delta, self->rot, self->rot);
 }

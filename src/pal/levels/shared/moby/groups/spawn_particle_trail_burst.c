@@ -9,7 +9,7 @@ extern CameraSystem g_camera_l00;
 extern void *part_spawn_cloud_pal(void *, void *, int, u32, int, int, float, float, float, float, float);
 extern void *part_spawn_ground_effect(float, void *, int, float, u32, int, int, void *, int, float);
 
-/* Fifteen particles thrown from the point, as in part_l00_spawn_spark_spray_2, then five pairs of trail
+/* Fifteen particles thrown from the point, as in part_spawn_spark_spray_2_l00, then five pairs of trail
    effects around it, differently coloured and with opposite random signs. */
 void SpawnParticleTrailBurst_pal(float *point)
 {

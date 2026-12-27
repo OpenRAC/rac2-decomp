@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/path.h"
+#include "structs/moby.h"
+#include "structs/moby_anim.h"
+#include "structs/hero.h"
+#include "structs/collision.h"
 #include "globals/scene_playback_state.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -22,7 +26,7 @@ extern void UpdateHeroSlotCallbacks(void);
 extern void hero_set_objects_flag_bit(void);
 extern void hero_clear_tracked_slots(void);
 extern void hero_clear_queued_anim(void);
-extern void light_moby_from_zones(int);
+extern void light_moby_from_zones(Moby *);
 
 extern void draw_world_quad(void *, void *, int);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
@@ -30,15 +34,6 @@ extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern char *g_moby_pool_start_l01 MACRO_ADDR;
 extern unsigned char *g_particle_texture_table_l01;
 
-typedef struct {
-    Vec4 motion;
-    char pad10[0x70];
-    Vec4 position;
-    char pad90[0x50];
-    Vec4 probeEnd;
-    char padF0[0x4D0];
-    char *held;
-} MotionHero;
 typedef struct {
     Vec4 velocity;
     char pad10[0x10];
@@ -52,13 +47,6 @@ typedef struct {
 } MotionState;
 typedef struct { Vec4 forward[4]; Vec4 inverse[4]; } MotionPath;
 
-extern MotionHero motionHero __asm__("D_00189E20");
-typedef struct {
-    char pad00[0x30];
-    float hitX;
-    float hitY;
-} MotionCollision;
-extern MotionCollision motionCollision __asm__("D_L01_001BF900");
 
 extern int g_level_frame_count_l01[] __attribute__((sda));
 extern MotionPath *g_cuboids_l01[] __attribute__((sda));
@@ -79,7 +67,6 @@ extern char g_str_number_format_plain[];
 
 extern int sprintf(char *dst, char *fmt, ...);
 
-extern char g_hero_l01_state_block[];
 
 extern WeaponRow g_weapon_table_l01[];
 
@@ -107,7 +94,6 @@ extern void coll_clear_map_bits_around_pos(void *a0);
 
 extern void UpdateHeroMobyProbedHeightBounds(void);
 
-extern char g_hero_l01_state_block[];
 
 extern void hero_empty_hook(int a0, int a1);
 
@@ -135,14 +121,15 @@ typedef struct {
     int volumes[6];
     int lists[12];
     int mobys[11];
-    signed char switches[4];
+    /* Each switch is positive to turn its effect on, negative to turn it off, 0 to leave it. */
+    signed char updates;
+    signed char draws;
+    signed char tests_camera; /* the camera is tested, not the hero */
+    signed char collides;
 } SpatialTriggerSettings;
 
-typedef struct { char prefix[0x2290]; void *moby; } ProbeHero;
-typedef struct { char pad[0x18]; void *moby; int count; char gap[0x20]; float normal[4]; } ProbeResult;
-extern ProbeResult g_collision_hit_l01;
+extern CollisionHit g_collision_hit_l01;
 
-extern char g_hero_l01_velocity[];
 
 extern int g_collision_hit_count;
 
@@ -186,32 +173,32 @@ extern void func_003907B8(int a0, int a1, int a2);
 
 /* Runs the hero's per-frame updates, and the extra ones only while the hero is in a mode that needs them. */
 void hero_update_subsystems(void) {
-    char *hero;
+    Hero *hero;
 
     AdvanceHeroAnimation();
     UpdateHeroInputAndHistory();
     func_002ADDC8();
     func_002C37C8();
     RebuildRegionObjectMembership();
-    hero = g_hero_l01_state_block;
-    if (*(unsigned char *)(hero + 0x22B4) != 0) {
+    hero = &g_hero;
+    if (hero->vehicle_mode != 0) {
         UpdateDelayedSounds();
         attachment_update_all();
-        if (*(unsigned char *)(hero + 0x22B4) != 0) {
+        if (hero->vehicle_mode != 0) {
             hero_update_moby_from_hero();
             gfx_fade_screen_effect();
             ApplyHeroAxisScales();
-            coll_clear_map_bits_around_pos(hero + 0x80);
+            coll_clear_map_bits_around_pos(hero->motion.pos);
             UpdateHeroMobyProbedHeightBounds();
-            light_moby_from_zones(*(int *)(hero + 0x2290));
+            light_moby_from_zones(hero->moby);
         }
     }
 }
 
 /* Starts the effect of the equipped weapon when that weapon has one and the hero holds a target. */
 void weapon_update_equipped_effect(void) {
-    char *hero = g_hero_l01_state_block;
-    int i = *(int *)(hero + 0x1248);
+    Hero *hero = &g_hero;
+    int i = hero->items[0].item_id;
     unsigned char weaponId;
     unsigned char *weapon_entry;
 
@@ -221,43 +208,14 @@ void weapon_update_equipped_effect(void) {
     weapon_entry = (unsigned char *)&g_weapon_table_l01[weaponId].is_weapon;
     if (weapon_entry[4] == 0)
         return;
-    if (*(int *)(hero + 0x1220) == 0)
+    if (hero->items[0].moby == 0)
         return;
-    hero_empty_hook(*(int *)(hero + 0x1220), *(int *)(hero + 0x2290));
+    hero_empty_hook(hero->items[0].moby, hero->moby);
 }
 
-typedef struct {
-unsigned char pad0[464];
-short cooldown;
-unsigned char pad1d2[146];
-float radius;
-unsigned char pad268[180];
-float groundHeight;
-unsigned char pad320[382];
-unsigned char pastApex;
-unsigned char pad49f[1945];
-float frame;
-unsigned char padc3c[5716];
-void * moby;
-int state;
-unsigned char pad2298[4];
-int control;
-unsigned char pad22a0[20];
-unsigned char vehicle;
-} LedgeProbeResident;
-extern LedgeProbeResident ledgeHero __asm__("D_00189E20");
 extern char *moby_get_target_info(void *);
 extern char *moby_get_ride(void *);
 extern int coll_test_point(void *, int, void *, float);
-typedef struct {
-    unsigned char pad0[0x18];
-    void *moby;
-    unsigned char pad1c[4];
-    float position[4];
-    unsigned char pad30[16];
-    float normal[4];
-} LedgeProbeHit;
-extern LedgeProbeHit ledgeHit __asm__("D_L01_001BF900");
 /* Looks for a ledge in front of the hero that can be grabbed: casts down for a flat top, finds
    the wall face below it and walks out to the lip. Returns 1 when one is found and, if out is
    given, fills it with the hang position, edge point, facing angle and the moby that was hit. */
@@ -271,77 +229,77 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
     float height;
     float step, max;
     float down, top, hang_drop, travelled, length;
-    LedgeProbeResident *hero;
+    Hero *hero;
     if (out) *(int *)((u8 *)out + 0x28)=0;
-    if (ledgeHero.cooldown) return 0;
+    if (g_hero.ledge_probe_cooldown) return 0;
     can_grab=0;
-    if (ledgeHero.vehicle==0) {
-        if ((ledgeHero.control==4 && (ledgeHero.pastApex || cam_get_view_space_height((char *)&ledgeHero+0xf0)<PER_SEC(3.5f))) || ledgeHero.control==2 || ledgeHero.state==8 || ledgeHero.state==25 || ledgeHero.state==26) can_grab=1;
-        if (ledgeHero.state==14 && ledgeHero.frame<37.0f) can_grab=0;
+    if (g_hero.vehicle_mode==0) {
+        if ((g_hero.state.control_mode==HERO_MODE_JUMP && (g_hero.past_jump_apex || cam_get_view_space_height(g_hero.motion.velocity)<PER_SEC(3.5f))) || g_hero.state.control_mode==HERO_MODE_FALL || g_hero.state.current==8 || g_hero.state.current==25 || g_hero.state.current==26) can_grab=1;
+        if (g_hero.state.current==14 && g_hero.anim_frame<37.0f) can_grab=0;
     }
-    if (out != (char *)&ledgeHero+0x550) can_grab=1;
+    if (out != (char *)g_hero.ledge_pull_pos) can_grab=1;
     if (!can_grab) return 0;
-    hero=&ledgeHero;
+    hero=&g_hero;
     down=-0.7f; top=1.15f; hang_drop=-1.43f;
     found=0;
     qcopy(probe_base,position);
-    vec_scale_to_length(offset,hero,hero->radius);
+    vec_scale_to_length(offset,hero,hero->capsule_radius);
     FastVecAdd(probe_base,probe_base,offset);
-    vec_scale_to_length(offset,(char *)&ledgeHero+0x20,1.65f);
+    vec_scale_to_length(offset,&g_hero.rot_matrix[8],1.65f);
     FastVecAdd(probe_top,probe_base,offset);
-    vec_scale_to_length(offset,(char *)&ledgeHero+0x20,-top);
+    vec_scale_to_length(offset,&g_hero.rot_matrix[8],-top);
     FastVecAdd(probe_bottom,probe_base,offset);
     vec_scale_to_length(probe_step,hero,0.075f);
     for(i=0; i<4; i++) {
         FastVecAdd(probe_top,probe_top,probe_step);
         FastVecAdd(probe_bottom,probe_bottom,probe_step);
-        if(CollLine(probe_top,probe_bottom,4,ledgeHero.moby,0)) {
+        if(CollLine(probe_top,probe_bottom,4,g_hero.moby,0)) {
             material=GetCollHitMaterial();
-            if(material!=9 && material!=12 && material!=0 && cam_get_view_space_angle(ledgeHit.normal)<DEG(20)) found=1;
+            if(material!=9 && material!=12 && material!=0 && cam_get_view_space_angle(g_collision_hit_l01.normal.f)<DEG(20)) found=1;
         }
         if(found) break;
     }
     grab_moby=0;
     if (found) {
-        if(ledgeHit.moby) {
+        if(g_collision_hit_l01.moby) {
             grabbable=0;
-            model_info=moby_get_target_info(ledgeHit.moby);
-            collision_info=moby_get_ride(ledgeHit.moby);
+            model_info=moby_get_target_info(g_collision_hit_l01.moby);
+            collision_info=moby_get_ride(g_collision_hit_l01.moby);
             if(model_info && (*(unsigned short *)(model_info+0x1e)&1)) grabbable=1;
             else if(collision_info) grabbable=*(int *)((u8 *)collision_info + 0x3c)&1;
             if(!grabbable) return 0;
-            grab_moby=ledgeHit.moby;
+            grab_moby=g_collision_hit_l01.moby;
         }
-        if(out) *(void **)(out+0x38)=ledgeHit.moby;
-        qcopy(top_point,ledgeHit.position);
+        if(out) *(void **)(out+0x38)=g_collision_hit_l01.moby;
+        qcopy(top_point,g_collision_hit_l01.point.f);
         FastVecSub(to_hit,top_point,position);
         if(1.5f<cam_get_view_space_height(to_hit)) return 0;
-        vec_scale_to_length(above_top,(char *)&ledgeHero+0x20,0.005f);
+        vec_scale_to_length(above_top,&g_hero.rot_matrix[8],0.005f);
         FastVecAdd(above_top,above_top,top_point);
-        vec_scale_to_length(behind_point,&ledgeHero,-1.0f);
+        vec_scale_to_length(behind_point,&g_hero,-1.0f);
         FastVecAdd(behind_point,behind_point,above_top);
-        if(CollLine(behind_point,above_top,2,ledgeHero.moby,0)) {
-            if(!ledgeHit.moby || ledgeHit.moby!=grab_moby) return 0;
+        if(CollLine(behind_point,above_top,2,g_hero.moby,0)) {
+            if(!g_collision_hit_l01.moby || g_collision_hit_l01.moby!=grab_moby) return 0;
         }
         if(out) {
-            vec_scale_to_length(probe_point,(char *)&ledgeHero+0x20,0.6f);
+            vec_scale_to_length(probe_point,&g_hero.rot_matrix[8],0.6f);
             FastVecAdd(probe_point,probe_point,top_point);
-            if(coll_test_point(probe_point,4,ledgeHero.moby,0.45f)) *(int *)((u8 *)out + 0x34)|=1;
+            if(coll_test_point(probe_point,4,g_hero.moby,0.45f)) *(int *)((u8 *)out + 0x34)|=1;
             else *(int *)((u8 *)out + 0x34)&=~1;
         }
         height=cam_get_view_space_height(to_hit);
-        if(height+ledgeHero.groundHeight<1.8f || height<0.5f) return 0;
+        if(height+g_hero.ground_distance<1.8f || height<0.5f) return 0;
         *(VecQuad *)wall_ray_end=0; *(float *)(wall_ray_end)=1.0f; *(float *)((u8 *)wall_ray_end + 8)=down;
-        matrix_mul_vec3(wall_ray_end,wall_ray_end,&ledgeHero);
+        matrix_mul_vec3(wall_ray_end,wall_ray_end,&g_hero);
         found_wall=0;
         FastVecAdd(wall_ray_end,wall_ray_end,top_point);
         FastVecSub(probe_point,position,wall_ray_end);
         cam_set_view_space_height(probe_point,probe_point,0.0f);
         FastVecAdd(probe_point,probe_point,wall_ray_end);
-        vec_scale_to_length(ray_rise,(char *)&ledgeHero+0x20,-down*0.2f);
+        vec_scale_to_length(ray_rise,&g_hero.rot_matrix[8],-down*0.2f);
         for(j=0;j<5;j++) {
             if(CollLine(probe_point,wall_ray_end,2,0,0)) {
-                vec_scale_to_length(wall_normal,ledgeHit.normal,1.0f);
+                vec_scale_to_length(wall_normal,g_collision_hit_l01.normal.f,1.0f);
                 found_wall=1;
                 cam_set_view_space_height(wall_normal,wall_normal,0.0f);
                 break;
@@ -350,23 +308,23 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
             FastVecAdd(wall_ray_end,wall_ray_end,ray_rise);
         }
         if(!found_wall) return 0;
-        length=FastVecDot((char *)&ledgeHero,wall_normal);
+        length=FastVecDot((char *)&g_hero,wall_normal);
         if(!(length<FastCos(DEG(65)))) return 0;
         step=0.03f;
         max=2.4f;
         qcopy(edge_point,top_point);
-        vec_scale_to_length(half_gap,(char *)&ledgeHero+0x2c0,-0.05f);
+        vec_scale_to_length(half_gap,(char *)&g_hero+0x2c0,-0.05f);
         vec_scale_to_length(end_offset,wall_normal,step);
         FastVecAdd(start_offset,end_offset,half_gap);
         FastVecSub(end_offset,end_offset,half_gap);
         FastVecAdd(edge_ray_end,edge_point,end_offset);
         FastVecAdd(edge_ray_start,edge_point,start_offset);
         for(travelled=0.0f;travelled<max;travelled+=step) {
-            if(!CollLine(edge_ray_start,edge_ray_end,4,ledgeHero.moby,0)) {
+            if(!CollLine(edge_ray_start,edge_ray_end,4,g_hero.moby,0)) {
                 if(out) {
                     qcopy(out+0x10,edge_point);
                     vec_scale_to_length(hang_offset,wall_normal,0.5f);
-                    vec_scale_to_length(out,(char *)&ledgeHero+0x2c0,-hang_drop);
+                    vec_scale_to_length(out,(char *)&g_hero+0x2c0,-hang_drop);
                     FastVecAdd(out,hang_offset,out);
                     FastVecAdd(out,out+0x10,out);
                     *(float *)((u8 *)out + 0x24)=fast_arc_tan(*(float *)(wall_normal),*(float *)((u8 *)wall_normal + 4));
@@ -374,7 +332,7 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
                 }
                 return 1;
             }
-            qcopy(edge_point,ledgeHit.position);
+            qcopy(edge_point,g_collision_hit_l01.point.f);
             FastVecAdd(edge_ray_start,edge_point,start_offset);
             FastVecAdd(edge_ray_end,edge_point,end_offset);
         }
@@ -382,195 +340,128 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
     return 0;
 }
 
-extern char g_hero[];
 extern char g_item_matrix_buffers_l01[];
 extern int hero_slot_item_id(int);
 extern void initialize_moby_animation_blend(void *, void *, int, int, int, int);
 
-/* A moby's model: the part of it the file uses. */
-typedef struct MobyModel {
-    char pad00[0x10];
-    int f10;
-    char pad14[0x32];
-    short kind;                 /* 0x46 */
-} MobyModel;
-
-/* A moby (0x100 bytes), as far as the file uses it. */
-typedef struct Moby {
-    char pad00[5];
-    unsigned char flags;
-    char pad06[2];
-    float fade;                 /* 0x08: 1.0 fully shown, 0.0 gone */
-    char pad0C[0x17];
-    unsigned char animation;    /* 0x23 */
-    MobyModel *model;           /* 0x24 */
-    int f28;
-    char pad2C[5];
-    unsigned char f31;
-    char pad32[2];
-    unsigned short state;       /* 0x34 */
-    char pad36[2];
-    char *buffer0;              /* 0x38 */
-    char *buffer1;              /* 0x3C */
-    char pad40[0x58];
-    int f98;
-    char pad9C[0x24];
-    VecQuad matrix[3];         /* 0xC0 */
-    char padF0[0x10];
-} Moby;
-
-/* The hero block (g_hero), the fields hero_update_attached_mobys uses. */
-typedef struct HeroState {
-    char pad00[0x90];
-    VecQuad position;          /* 0x90 */
-    char padA0[0x730 - 0xA0];
-    VecQuad matrix[3];         /* 0x730 */
-    float f760;
-    char pad764[0xC];
-    union {
-        VecQuad quad;
-        float v[4];
-    } f770;                     /* 0x770: copy of position, z eased to 0 */
-    char pad780[0xE98 - 0x780];
-    Moby *attached[2];          /* 0xE98 */
-    char padEA0[4];
-    int attachedMode;           /* 0xEA4: 0 shown, 1 fading out, 2 fading out fast */
-    char padEA8[0x2290 - 0xEA8];
-    Moby *moby;                 /* 0x2290 */
-    char pad2294[8];
-    int state;                  /* 0x229C */
-    char pad22A0[0x22B8 - 0x22A0];
-    unsigned char f22B8;
-    char pad22B9;
-    unsigned char f22BA;
-    char pad22BB[8];
-    unsigned char f22C3;
-    char pad22C4[0x24B0 - 0x22C4];
-    int animation;              /* 0x24B0 */
-    int weaponId;               /* 0x24B4 */
-} HeroState;
-
-/* For the hero's two attached mobys: point them at their buffers, start the animation the
-   current item's table entry names, fade them in or out (removing one that has faded out),
-   then copy the hero moby's matrix to hero + 0x730 and ease hero + 0x778 to 0. */
+/* The two animation slots of the item in the hero's hands: gives them their pose buffers, starts the animation of the
+   item, blends them in or out (and frees one that is out), then copies the hero's rotation to `basis` and `facing`. */
 void hero_update_attached_mobys(void)
 {
-    HeroState *hero;
-    HeroState *state;
+    Hero *hero;
+    Hero *state;
     VecQuad *matrix;
     WeaponRow *weapon;
-    int weaponId, animation;
+    int item_id, animation;
     int i;
 
-    hero = (HeroState *)g_hero;
-    if (hero->f22B8 && hero->f22BA && !get_ammo(-1))
+    hero = &g_hero;
+    if (hero->item_anim_active && hero->item_anim_held && !get_ammo(-1))
         cancel_hero_item_animation();
     for (i = 0; i < 2; i++) {
-        HeroState *player = (HeroState *)g_hero;
-        Moby **slot = &player->attached[i];
+        Hero *player = &g_hero;
+        MobyAnimSlot **slot = &player->held_item_anim_blend[i];
 
         if (*slot) {
-            (*slot)->buffer0 = g_item_matrix_buffers_l01 + i * 0xC00;
-            (*slot)->buffer1 = g_item_matrix_buffers_l01 + 0x600 + i * 0xC00;
-            weaponId = hero_slot_item_id(0);
-            if (weaponId == player->weaponId) {
-                weapon = (WeaponRow *)&g_weapon_table_l01[g_item_slot_to_record[weaponId]].is_weapon;
+            (*slot)->pose_buffers[0] = g_item_matrix_buffers_l01 + i * 0xC00;
+            (*slot)->pose_buffers[1] = g_item_matrix_buffers_l01 + 0x600 + i * 0xC00;
+            item_id = hero_slot_item_id(0);
+            if (item_id == player->item_anim_item_id) {
+                weapon = (WeaponRow *)&g_weapon_table_l01[g_item_slot_to_record[item_id]].is_weapon;
                 animation = weapon->fire_anim_arms;
-                if (player->state == 12)
+                if (player->state.control_mode == HERO_MODE_CROUCH)
                     animation = weapon->fire_anim_arms_crouch;
-                if (animation != -1 && (*slot)->animation != animation) {
-                    player->animation = animation;
+                if (animation != -1 && (*slot)->next_seq != animation) {
+                    player->item_hold_anim = animation;
                     initialize_moby_animation_blend(player->moby, *slot, animation, 0, 8, 1);
                 }
             }
             {
-                HeroState *owner = (HeroState *)g_hero;
+                Hero *owner = &g_hero;
 
                 AdvanceAndDecodeAnimationFrames(owner->moby, *slot);
-                if (owner->attachedMode) {
-                    if (owner->attachedMode == 2)
-                        ApproachValue(&(*slot)->fade, 0.0f, 0.25f);
+                if (owner->item_anim_fade) {
+                    if (owner->item_anim_fade == 2)
+                        ApproachValue(&(*slot)->weight, 0.0f, 0.25f);
                     else
-                        ApproachValue(&(*slot)->fade, 0.0f, 0.07f);
-                    hero = (HeroState *)g_hero;
-                    if ((*slot)->fade == 0.0f) {
+                        ApproachValue(&(*slot)->weight, 0.0f, 0.07f);
+                    hero = &g_hero;
+                    if ((*slot)->weight == 0.0f) {
                         release_moby_animation_slot(hero->moby, slot);
                         return;
                     }
                 } else {
-                    ApproachValue(&(*slot)->fade, 1.0f, 0.2f);
-                    if (((*slot)->flags & 2) && !owner->f22BA) {
-                        owner->attachedMode = 1;
-                        (*slot)->f28 = 0;
-                        owner->f22B8 = 0;
+                    ApproachValue(&(*slot)->weight, 1.0f, 0.2f);
+                    if (((*slot)->events & MOBY_ANIM_LOOPED) && !owner->item_anim_held) {
+                        owner->item_anim_fade = 1;
+                        (*slot)->speed = 0.0f;
+                        owner->item_anim_active = 0;
                         return;
                     }
                 }
             }
         }
     }
-    matrix = ((HeroState *)g_hero)->matrix;
-    state = (HeroState *)g_hero;
+    matrix = (VecQuad *)g_hero.basis;
+    state = &g_hero;
     {
         Moby *moby = state->moby;
 
-        matrix[0] = moby->matrix[0];
-        matrix[1] = moby->matrix[1];
-        matrix[2] = moby->matrix[2];
-        vec_clear_128(&state->f760);
+        matrix[0] = *(VecQuad *)moby->rot_rows[0];
+        matrix[1] = *(VecQuad *)moby->rot_rows[1];
+        matrix[2] = *(VecQuad *)moby->rot_rows[2];
+        vec_clear_128(state->facing);
     }
-    state->f760 = 1.0f;
-    matrix_mul_vec3(&state->f760, &state->f760, matrix);
-    state->f770.quad = state->position;
-    if (!state->f22C3)
-        state->f770.v[2] = FastAddRotations(state->f770.v[2], 0.0f);
+    state->facing[0] = 1.0f;
+    matrix_mul_vec3(state->facing, state->facing, matrix);
+    *(VecQuad *)state->held_pose_rot = *(VecQuad *)state->motion.rot;
+    if (!state->gravity_mode)
+        state->held_pose_rot[2] = FastAddRotations(state->held_pose_rot[2], 0.0f);
 }
 
 extern void cancel_hero_item_animation(void);
 extern void UpdateHeroSlotCallbacks(void);
-extern void moby_trail_end(char *a0);
+extern void moby_trail_end(MobyTrail *trail);
 extern void hero_set_objects_flag_bit(void);
 extern void hero_clear_tracked_slots(void);
 extern void hero_clear_queued_anim(void);
-extern void light_moby_from_zones(int a0);
 extern s32 SetHeroMoveState(int a0, int a1);
-extern void hero_l01_update_blend_channels(void);
-extern char g_hero[];
+extern void hero_update_blend_channels_l01(void);
 
 /* Switches the hero to a new mode and a new moby, and resets the hero's state for it. */
-void hero_switch_mode_and_moby(int mode, int move_state, int new_moby) {
-    char *old_hero = g_hero;
+void hero_switch_mode_and_moby(int mode, int move_state, Moby *new_moby) {
+    Hero *old_hero = &g_hero;
 
     cancel_hero_item_animation();
-    old_hero[0x22B6] = 1;
+    old_hero->force_wrench = 1;
     UpdateHeroSlotCallbacks();
-    *(int *)(old_hero + 0x2290) = *(int *)(old_hero + 0xC18);
-    moby_trail_end(old_hero + 0x18E0);
-    moby_trail_end(old_hero + 0x1A30);
-    *(int *)(*(int *)(old_hero + 0x2290) + 0x9C) = -1;
-    if (mode != 4 || *(unsigned char *)(old_hero + 0x22B4) != mode)
+    old_hero->moby = old_hero->own_moby;
+    moby_trail_end(&old_hero->trail);
+    moby_trail_end(&old_hero->wrench_trail);
+    old_hero->moby->ray_collision = -1;
+    if (mode != 4 || old_hero->vehicle_mode != mode)
         hero_set_objects_flag_bit();
     hero_clear_tracked_slots();
     attachment_reset_all();
     {
-        char *hero_for_mode = g_hero;
+        Hero *hero_for_mode = &g_hero;
 
-        *(unsigned char *)(hero_for_mode + 0x22B4) = mode;
-        *(int *)(hero_for_mode + 0xC14) = new_moby;
-        *(int *)(hero_for_mode + 0x2290) = new_moby;
+        hero_for_mode->vehicle_mode = mode;
+        hero_for_mode->vehicle_moby = new_moby;
+        hero_for_mode->moby = new_moby;
     }
-    hero_l01_update_blend_channels();
+    hero_update_blend_channels_l01();
     {
-        char *hero_for_state = g_hero;
+        Hero *hero_for_state = &g_hero;
 
-        *(float *)(hero_for_state + 0x250) = *(float *)(hero_for_state + 0x258);
-        *(float *)(hero_for_state + 0x254) = *(float *)(hero_for_state + 0x25C);
-        *(unsigned short *)(*(int *)(hero_for_state + 0x2290) + 0x34) |= 6;
-        *(float *)(hero_for_state + 0xC20) = 1.0f;
-        *(float *)(hero_for_state + 0xC24) = 1.0f;
+        hero_for_state->capsule_top = hero_for_state->capsule_top_target;
+        hero_for_state->capsule_bottom = hero_for_state->capsule_bottom_target;
+        hero_for_state->moby->flags |= 6;
+        hero_for_state->anim_speed = 1.0f;
+        hero_for_state->anim_frame_rate = 1.0f;
         hero_clear_queued_anim();
-        light_moby_from_zones(*(int *)(hero_for_state + 0x2290));
-        *(unsigned short *)(hero_for_state + 0x24F2) = move_state;
+        light_moby_from_zones(hero_for_state->moby);
+        hero_for_state->condition_anim = move_state;
     }
     SetHeroMoveState(move_state, 2);
 }
@@ -586,23 +477,21 @@ void ClipHeroVelocityAgainstWall(int force)
     float farEndpoint[4] __attribute__((aligned(16)));
     float height, radius, slope;
     int material;
-    char *base;
-    char *velocity = g_hero_l01_velocity;
+    float *velocity = g_hero.motion.velocity;
 
     if (cam_get_view_space_vector_length(velocity) < 0.0016666668f)
         return;
-    base = velocity - 0xF0;
     height = 0.37f;
     radius = 0.5f;
-    if ((unsigned)(*(int *)(base + 0x229C) - 17) < 2) {
+    if ((unsigned)(g_hero.state.control_mode - HERO_MODE_SWIM) < 2) {
         height = 0;
         radius = 0.7f;
     }
     hero_build_relative_point(origin, 0, 0, height, 1);
     hero_build_relative_point(lowOrigin, 0, 0, height * 0.3f, 1);
     if (force || vec_length_xy(velocity) < 0.01f) {
-        vec_scale_to_length(endpoint, base, radius);
-        vec_scale_to_length(farEndpoint, base, radius * 1.4f);
+        vec_scale_to_length(endpoint, &g_hero, radius);
+        vec_scale_to_length(farEndpoint, &g_hero, radius * 1.4f);
     } else {
         cam_set_view_space_height(endpoint, velocity, 0);
         vec_scale_to_length(endpoint, endpoint, radius);
@@ -612,29 +501,29 @@ void ClipHeroVelocityAgainstWall(int force)
     material = -1;
     FastVecAdd(farEndpoint, farEndpoint, lowOrigin);
     {
-        char *hero = g_hero_l01_state_block;
+        Hero *hero = &g_hero;
 
-        if (CollLine(lowOrigin, farEndpoint, 2, ((ProbeHero *)hero)->moby, 0) && g_collision_hit_count > 0)
+        if (CollLine(lowOrigin, farEndpoint, 2, hero->moby, 0) && g_collision_hit_count > 0)
             material = GetCollHitMaterial();
     }
     slope = 0;
     {
-        char *hero = g_hero_l01_state_block;
+        Hero *hero = &g_hero;
 
-        if (CollLine(origin, endpoint, 2, ((ProbeHero *)hero)->moby, 0) && g_collision_hit_l01.count > 0)
-            slope = cam_get_view_space_angle(g_collision_hit_l01.normal);
+        if (CollLine(origin, endpoint, 2, hero->moby, 0) && g_collision_hit_l01.surface > 0)
+            slope = cam_get_view_space_angle(g_collision_hit_l01.normal.f);
     }
     if (slope >= DEG(50) || material == 8 || material == 12) {
         float dot;
-        char *hero = g_hero_l01_state_block;
+        Hero *hero = &g_hero;
 
-        *(void **)(hero + 0x270) = g_collision_hit_l01.moby;
-        cam_set_view_space_height(g_collision_hit_l01.normal, g_collision_hit_l01.normal, 0);
-        vec_scale_to_length(g_collision_hit_l01.normal, g_collision_hit_l01.normal, 1);
-        dot = FastVecDot(g_collision_hit_l01.normal, hero + 0xF0);
+        hero->moby_ahead = g_collision_hit_l01.moby;
+        cam_set_view_space_height(g_collision_hit_l01.normal.f, g_collision_hit_l01.normal.f, 0);
+        vec_scale_to_length(g_collision_hit_l01.normal.f, g_collision_hit_l01.normal.f, 1);
+        dot = FastVecDot(g_collision_hit_l01.normal.f, hero->motion.velocity);
         if (dot < 0) {
-            FastVecScale(g_collision_hit_l01.normal, g_collision_hit_l01.normal, -dot);
-            FastVecAdd(hero + 0xF0, hero + 0xF0, g_collision_hit_l01.normal);
+            FastVecScale(g_collision_hit_l01.normal.f, g_collision_hit_l01.normal.f, -dot);
+            FastVecAdd(hero->motion.velocity, hero->motion.velocity, g_collision_hit_l01.normal.f);
         }
     }
 }
@@ -650,12 +539,12 @@ void hero_start_move_state_walk_or_run(unsigned long alternate) {
 
 /* Sets the first flag bit on the hero's moby. */
 void hero_set_moby_flag(void) {
-    ((Moby *)g_hero_moby)->state |= 1;
+    ((Moby *)g_hero_moby)->flags |= MOBY_HIDDEN;
 }
 
 /* Clears the first flag bit on the hero's moby. */
 void hero_clear_moby_flag(void) {
-    ((Moby *)g_hero_moby)->state &= 0xFFFE;
+    ((Moby *)g_hero_moby)->flags &= (u16)~MOBY_HIDDEN;
 }
 
 /* Puts the hero into one of two move states depending on a speed value. */
@@ -829,7 +718,7 @@ static inline void MotionLandingSpeed(float *speed, float rising, float falling)
 }
 
 /* Moves a crate-like moby that the hero can push or drag: applies friction, gravity, pushback from walls and plays its sliding sound. */
-void pushable_moby_update(char *moby, MotionState *state, int path, float height, float radius, float extent)
+void pushable_moby_update(Moby *moby, MotionState *state, int path, float height, float radius, float extent)
 {
     Vec4 old, start, delta, turn, target, change, samples[8], matrix[3], actual;
     float speed, gain, limit, accel, ground;
@@ -837,25 +726,25 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
     int phase = g_level_frame_count_l01[0];
 
     if ((phase & 15) == (((int)moby >> 8) & 15)) {
-        float dist = fast_vec_dist(&motionHero.position, moby + 0x10);
+        float dist = fast_vec_dist(g_hero.motion.pos, moby->position);
 
-        if (*(unsigned short *)(moby + 0x34) & 0x1000) {
+        if (moby->flags & 0x1000) {
             if (state->distance < dist) {
-                *(unsigned short *)(moby + 0x34) &= 0xEFFF;
+                moby->flags &= 0xEFFF;
             }
         } else if (dist < state->distance) {
-            *(unsigned short *)(moby + 0x34) |= 0x1000;
+            moby->flags |= 0x1000;
         }
     }
-    qcopy(&old, moby + 0x10);
-    if (motionHero.held == moby) {
-        qcopy(&start, moby + 0x10);
+    qcopy(&old, moby->position);
+    if (g_hero.lock_moby == moby) {
+        qcopy(&start, moby->position);
         start.f[2] += 0.5f;
-        if (CollLine(&start, &motionHero.probeEnd, 2, moby, 0)) {
-            motionHero.held = 0;
+        if (CollLine(&start, g_hero.motion.body_center, 2, moby, 0)) {
+            g_hero.lock_moby = 0;
         }
-        FastVecSub(&delta, moby + 0x10, &motionHero.position);
-        if (state->frame != -1 && IsPointInCuboid(moby + 0x10, state->frame)) {
+        FastVecSub(&delta, moby->position, g_hero.motion.pos);
+        if (state->frame != -1 && IsPointInCuboid(moby->position, state->frame)) {
             matrix_mul_vec3(&delta, &delta, g_cuboids_l01[0][state->frame].inverse);
             delta.f[1] = 0;
             matrix_mul_vec3(&delta, &delta, g_cuboids_l01[0][state->frame].forward);
@@ -865,27 +754,27 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
             gain = state->gain;
         }
         vec_set_length_xy(&delta, &delta, gain);
-        FastVecAdd(&delta, &delta, &motionHero.position);
-        vec_scale_to_length(&turn, &motionHero.motion, gain);
-        FastVecAdd(&turn, &turn, &motionHero.position);
+        FastVecAdd(&delta, &delta, g_hero.motion.pos);
+        vec_scale_to_length(&turn, &g_hero, gain);
+        FastVecAdd(&turn, &turn, g_hero.motion.pos);
         turn.f[2] = delta.f[2];
         lerp_vector(&delta, &delta, &turn, 0.5f);
-        FastVecSub(&delta, &delta, &motionHero.position);
+        FastVecSub(&delta, &delta, g_hero.motion.pos);
         vec_scale_to_length(&delta, &delta, gain);
-        FastVecAdd(&delta, &delta, &motionHero.position);
+        FastVecAdd(&delta, &delta, g_hero.motion.pos);
         if (state->flags & 4) {
-            gain = vec_distance_xy(moby + 0x10, &delta) * PER_SEC(32);
+            gain = vec_distance_xy(moby->position, &delta) * PER_SEC(32);
             accel = PER_SEC_SQ(50);
             limit = PER_SEC(16);
         } else {
-            gain = vec_distance_xy(moby + 0x10, &delta) * PER_SEC(4);
+            gain = vec_distance_xy(moby->position, &delta) * PER_SEC(4);
             accel = PER_SEC_SQ(20);
             limit = PER_SEC(8);
         }
         if (limit < gain) {
             gain = limit;
         }
-        FastVecSub(&target, &delta, moby + 0x10);
+        FastVecSub(&target, &delta, moby->position);
         target.f[2] = 0;
         vec_scale_to_length(&target, &target, gain);
         FastVecSub(&change, &target, state);
@@ -899,25 +788,25 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
     }
     if (0.001f < FastVecLength(state)) {
         if (!(state->flags & 2)) {
-            qcopy(&start, moby + 0x10);
-            qcopy(&delta, moby + 0x10);
+            qcopy(&start, moby->position);
+            qcopy(&delta, moby->position);
             start.f[2] += 0.25f;
             delta.f[2] -= 1;
             ground = 0;
             if (CollLine(&start, &delta, 16, moby, 0)) {
                 ground = g_coll_ground_height_l01;
             }
-            if (*(float *)(moby + 0x18) < ground) {
-                *(float *)(moby + 0x18) = ground;
+            if (moby->position[2] < ground) {
+                moby->position[2] = ground;
                 MotionLandingSpeed(&state->velocity.f[2], 0, 0);
             } else {
                 state->velocity.f[2] -= PER_SEC_SQ(20);
             }
         }
-        if (!(state->flags & 4) && vec_distance_xy(moby + 0x10, &motionHero.position) < radius + 2.5f) {
+        if (!(state->flags & 4) && vec_distance_xy(moby->position, g_hero.motion.pos) < radius + 2.5f) {
             float toward;
 
-            FastVecSub(&start, &motionHero.position, moby + 0x10);
+            FastVecSub(&start, g_hero.motion.pos, moby->position);
             start.f[2] = 0;
             vec_scale_to_length(&start, &start, 1);
             toward = FastVecDot(&start, state);
@@ -928,31 +817,31 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
         }
         turn.q = 0;
         turn.f[2] = DEG(45);
-        FastVecAdd(moby + 0x10, moby + 0x10, state);
-        qcopy(&delta, moby + 0x10);
+        FastVecAdd(moby->position, moby->position, state);
+        qcopy(&delta, moby->position);
         delta.f[2] += 0.25f;
         euler_rotation_basis(matrix, &turn);
         vec_set_length_xy(&start, state, radius);
         for (i = 0; i < 8; i++) {
             matrix_mul_vec3(&start, &start, matrix);
-            FastVecAdd(&samples[i], moby + 0x10, &start);
+            FastVecAdd(&samples[i], moby->position, &start);
             samples[i].f[2] += 0.25f;
             moby_push_out_of_wall(moby, state, &delta, &samples[i]);
         }
         FastVecScale(&target, state, 5);
-        FastVecAdd(&target, &target, moby + 0x10);
+        FastVecAdd(&target, &target, moby->position);
         target.f[2] += radius;
         coll_sweep_from_object(moby, &target, radius + 0.2f, 0x4000000, 1, 1, 0, 1, 0);
-        qcopy(&change, moby + 0x10);
+        qcopy(&change, moby->position);
         change.f[2] += height;
         if (coll_capsule(radius, &change, 0, moby, extent)) {
-            *(float *)(moby + 0x10) = motionCollision.hitX;
-            *(float *)(moby + 0x14) = motionCollision.hitY;
+            moby->position[0] = g_collision_hit_l01.pushed.f[0];
+            moby->position[1] = g_collision_hit_l01.pushed.f[1];
         }
         if (path != -1) {
-            path_push_point_away(path, moby + 0x10, moby + 0x10, radius);
+            path_push_point_away(path, moby->position, moby->position, radius);
         }
-        FastVecSub(&actual, moby + 0x10, &old);
+        FastVecSub(&actual, moby->position, &old);
         gain = vec_length_xy(&actual);
         if (gain < vec_length_xy(state)) {
             state->velocity.f[0] = actual.f[0];
@@ -1058,22 +947,16 @@ void glow_flicker_update(void *moby, float *phase, int active) {
     }
 }
 
-/* One entity of the group: the kind word is at 0xAA. */
-typedef struct L01Thing {
-    u8 pad[0xAA];
-    s16 kind;
-} L01Thing;
-
 extern ScenePlaybackState g_scene_playback_state_l01;
 extern u8 g_cheats[] __attribute__((sda));
 extern u8 g_cutscene_scratch_d_l01[] __attribute__((sda));
 extern f32 g_effect_match_values[] __attribute__((sda));
 extern void AttachManipulator(u8 *p, int a1, u8 *a2);
 
-/* Starts an effect on every thing in the group that has the wanted kind. */
-void cutscene_scale_joint_of_class(L01Thing *entry, s32 effect_id, s32 id, f32 value)
+/* Starts an effect on every thing in the group that is of the wanted class. */
+void cutscene_scale_joint_of_class(Moby *entry, s32 effect_id, s32 id, f32 value)
 {
-    L01Thing *thing;
+    Moby *thing;
     s32 wanted;
     s32 i;
 
@@ -1081,12 +964,12 @@ void cutscene_scale_joint_of_class(L01Thing *entry, s32 effect_id, s32 id, f32 v
         return;
     if (g_cheats[CHEAT_BIG_HEAD_NPCS] == 0)
         return;
-    wanted = entry->kind;
+    wanted = entry->oclass;
     if (id != -1)
         wanted = id;
     for (i = 0; i < g_scene_playback_state_l01.count; i++) {
         thing = g_scene_playback_state_l01.objects[i];
-        if (thing->kind != wanted)
+        if (thing->oclass != wanted)
             continue;
         if (g_cutscene_scratch_d_l01[1] != 0)
             continue;
@@ -1098,9 +981,9 @@ void cutscene_scale_joint_of_class(L01Thing *entry, s32 effect_id, s32 id, f32 v
 }
 
 /* Turns a moby to face a target point. */
-int moby_l01_turn_toward_target(char *moby, char *target) {
-    float angle = fast_arc_tan(*(float *)target - *(float *)(moby + 0x10),
-                            *(float *)(target + 4) - *(float *)(moby + 0x14));
+int moby_turn_toward_target_l01(Moby *moby, Moby *target) {
+    float angle = fast_arc_tan(*(float *)target - moby->position[0],
+                            target->bsphere[1] - moby->position[1]);
     return moby_step_controller(moby, target, angle);
 }
 
@@ -1332,7 +1215,7 @@ void part_spawn_weather(VecQuad *position, int kind, VecQuad *velocity, float sc
 
 /* Stores in each point of a closed path the length of the segment to the next point and returns
    the total length. A null path reports an error and returns -1. */
-float path_l01_compute_segment_lengths(unsigned char *path) {
+float path_compute_segment_lengths_l01(unsigned char *path) {
     unsigned char *points;
     unsigned char *point;
     int index, next_index, count;
@@ -1366,11 +1249,11 @@ typedef struct PathPoint {
 } PathPoint;
 
 /* A closed path: the point count, then the points from offset 0x10. */
-typedef struct Path {
+typedef struct AdvancePointAlongPath {
     int count;
     int pad04[3];
     PathPoint points[1];
-} Path;
+} AdvancePointAlongPath;
 
 typedef struct PathFollower {
     char pad00[0x10];
@@ -1379,7 +1262,7 @@ typedef struct PathFollower {
 
 /* Moves distance further along the closed path from the given segment, walking forward or
    back by direction; writes the point reached to out and returns the segment it lies on. */
-int AdvancePointAlongPolyline(PathFollower *follower, Path *path, PathPoint *out, int segment, int direction, float distance)
+int AdvancePointAlongPolyline(PathFollower *follower, AdvancePointAlongPath *path, PathPoint *out, int segment, int direction, float distance)
 {
     float toNext[4];
     float toFollower[4];
@@ -1437,59 +1320,51 @@ void level_set_bit_in_flag_table(int key, int bit) {
         g_level_flag_table[slot] |= (unsigned char)(1 << bit);
 }
 
-/* A model with kind 0x12 is exempt from the trigger's visibility switches. */
+/* A moby class of type 0x12 is exempt from the trigger's visibility switches. */
 #define SPATIAL_TRIGGER_EXEMPT(p) \
-    ((p) && (p)->model && (p)->model->kind == 0x12)
-
-typedef struct TriggerSettings {
-    char pad00[0x7C];
-    signed char f7C;
-    signed char f7D;
-    char pad7E;
-    signed char f7F;
-} TriggerSettings;
+    ((p) && (p)->pclass && (p)->pclass->type == MOBY_TYPE_WATER)
 
 /* Applies a trigger's settings to the moby at index: each switch is positive to turn its
    effect on, negative to turn it off; inactive reverses them. */
-void ApplySpatialTriggerObjectSettings(int index, TriggerSettings *settings, int active)
+void ApplySpatialTriggerObjectSettings(int index, SpatialTriggerSettings *settings, int active)
 {
     Moby *p = (Moby *)g_moby_pool_start_l01 + index;
 
     if (p) {
         if (active) {
-            if (settings->f7C > 0)
-                p->state &= ~2;
-            else if (settings->f7C < 0)
-                p->state |= 2;
-            if (settings->f7D > 0 && !SPATIAL_TRIGGER_EXEMPT(p)) {
-                p->f31 = 1;
-                p->state &= ~1;
-            } else if (settings->f7D < 0 && !SPATIAL_TRIGGER_EXEMPT(p)) {
-                p->f31 = 0;
-                p->state |= 1;
+            if (settings->updates > 0)
+                p->flags &= ~MOBY_NO_UPDATE;
+            else if (settings->updates < 0)
+                p->flags |= MOBY_NO_UPDATE;
+            if (settings->draws > 0 && !SPATIAL_TRIGGER_EXEMPT(p)) {
+                p->in_view = 1;
+                p->flags &= ~MOBY_HIDDEN;
+            } else if (settings->draws < 0 && !SPATIAL_TRIGGER_EXEMPT(p)) {
+                p->in_view = 0;
+                p->flags |= MOBY_HIDDEN;
             }
-            if (settings->f7F > 0 && p->model) {
-                p->f98 = p->model->f10;
-            } else if (settings->f7F < 0 && p->model) {
-                p->f98 = 0;
+            if (settings->collides > 0 && p->pclass) {
+                p->collision = p->pclass->collision;
+            } else if (settings->collides < 0 && p->pclass) {
+                p->collision = 0;
             }
         } else {
-            if (settings->f7C > 0 && !SPATIAL_TRIGGER_EXEMPT(p)) {
-                p->state |= 2;
-            } else if (settings->f7C < 0 && !SPATIAL_TRIGGER_EXEMPT(p)) {
-                p->state &= ~2;
+            if (settings->updates > 0 && !SPATIAL_TRIGGER_EXEMPT(p)) {
+                p->flags |= MOBY_NO_UPDATE;
+            } else if (settings->updates < 0 && !SPATIAL_TRIGGER_EXEMPT(p)) {
+                p->flags &= ~MOBY_NO_UPDATE;
             }
-            if (settings->f7D > 0 && !SPATIAL_TRIGGER_EXEMPT(p)) {
-                p->f31 = 0;
-                p->state |= 1;
-            } else if (settings->f7D < 0 && !SPATIAL_TRIGGER_EXEMPT(p)) {
-                p->f31 = 1;
-                p->state &= ~1;
+            if (settings->draws > 0 && !SPATIAL_TRIGGER_EXEMPT(p)) {
+                p->in_view = 0;
+                p->flags |= MOBY_HIDDEN;
+            } else if (settings->draws < 0 && !SPATIAL_TRIGGER_EXEMPT(p)) {
+                p->in_view = 1;
+                p->flags &= ~MOBY_HIDDEN;
             }
-            if (settings->f7F > 0) {
-                p->f98 = 0;
-            } else if (settings->f7F < 0) {
-                p->f98 = p->model->f10;
+            if (settings->collides > 0) {
+                p->collision = 0;
+            } else if (settings->collides < 0) {
+                p->collision = p->pclass->collision;
             }
         }
     }
@@ -1511,7 +1386,7 @@ void moby_apply_trigger_settings_to_list(int trigger, int settings, int list_ind
    against a radius, a flat polygon and up to six cuboids, unless the moby forces the result.
    When the result changes, and on the first run, it applies the trigger's settings to its lists
    of mobys and its single mobys. */
-void UpdateSpatialTrigger(char *moby)
+void UpdateSpatialTrigger(Moby *moby)
 {
     SpatialTriggerSettings *settings;
     VecQuad test_point;
@@ -1523,16 +1398,16 @@ void UpdateSpatialTrigger(char *moby)
     int override;
     LevelPath *polygon;
 
-    settings = *(SpatialTriggerSettings **)(moby + 0x68);
-    *(unsigned char *)(moby + 0x30) = 0xFF;
-    if (settings->switches[2])
+    settings = moby->pvars;
+    moby->update_dist = 0xFF;
+    if (settings->tests_camera)
         qcopy(&test_point, g_camera_l01.pos);
     else
         qcopy(&test_point, g_hero_position);
     /* 0 tests the area, 1 forces inside, anything else forces outside. */
-    override = *(unsigned char *)(moby + 0x95);
+    override = moby->behavior;
     if (override == 0) {
-        if (settings->radius > 0.0f && fast_vec_dist(moby + 0x10, &test_point) < settings->radius)
+        if (settings->radius > 0.0f && fast_vec_dist(moby->position, &test_point) < settings->radius)
             inside = 1;
         if (!inside) {
             if (settings->path != -1) {
@@ -1562,14 +1437,14 @@ set:
         } while (0);
     }
 done:
-    if ((inside && !*(unsigned char *)(moby + 0xBC)) ||
-        (!inside && *(unsigned char *)(moby + 0xBC)) ||
-        !*(unsigned char *)(moby + 0x20)) {
+    if ((inside && !moby->command) ||
+        (!inside && moby->command) ||
+        !moby->state) {
         if (inside)
-            *(unsigned char *)(moby + 0xBC) = 1;
+            moby->command = 1;
         else
-            *(unsigned char *)(moby + 0xBC) = 0;
-        *(unsigned char *)(moby + 0x20) = *(unsigned char *)(moby + 0xBC) + 1;
+            moby->command = 0;
+        moby->state = moby->command + 1;
         mobys = settings->mobys;
         for (j = 0; j < 12; j++) {
             if (settings->lists[j] != -1)
@@ -1583,32 +1458,32 @@ done:
 }
 
 /* Copies the shown or hidden state of the moby this one points to onto itself. */
-void moby_copy_owner_visibility(char *moby)
+void moby_copy_owner_visibility(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    Moby **vars = moby->pvars;
     Moby *owner;
     unsigned char owner_state;
 
     if (vars == 0)
         return;
-    owner = *(char **)vars;
+    owner = *vars;
     if (owner == 0)
         return;
-    owner_state = (unsigned char)owner->pad0C[20];
-    if (owner_state == 0xFE)
+    owner_state = owner->state;
+    if (owner_state == MOBY_FREE)
         return;
-    if (owner_state == 0xFD)
+    if (owner_state == MOBY_DELETED)
         return;
-    if (owner->state & 1)
-        *(unsigned short *)(moby + 0x34) |= 0x41;
+    if (owner->flags & MOBY_HIDDEN)
+        moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     else
-        *(unsigned short *)(moby + 0x34) &= 0xFFBE;
+        moby->flags &= (u16)~(MOBY_HIDDEN | MOBY_NO_ANIM);
 }
 
-/* Lights up every thing in the group that has one of two kinds. */
+/* Lights up every thing in the group that is of one of two classes. */
 void cutscene_scale_big_heads(void)
 {
-    L01Thing *thing;
+    Moby *thing;
     s32 i;
 
     if (g_current_game_mode_l01[0] != 2)
@@ -1617,7 +1492,7 @@ void cutscene_scale_big_heads(void)
         return;
     for (i = 0; i < g_scene_playback_state_l01.count; i++) {
         thing = g_scene_playback_state_l01.objects[i];
-        if (thing->kind != 0x398 /* moby class 920 */ && thing->kind != 0x1BF /* moby class 447 */)
+        if (thing->oclass != 0x398 /* moby class 920 */ && thing->oclass != 0x1BF /* moby class 447 */)
             continue;
         if (g_cutscene_scratch_d_l01[1] != 0)
             continue;

@@ -70,7 +70,7 @@ extern u8 g_moby_nibble_table[];
 extern int g_current_map_index;
 extern u8 g_challenge_nearby_flag;
 extern WeaponRow g_weapon_table_l02[];
-extern CheckpointState g_level_l02_checkpoint;
+extern CheckpointState g_level_checkpoint_l02;
 extern int g_challenge_pad_flags __attribute__((nosda));
 extern int g_current_game_mode_l02;
 extern Moby *g_moby_pool_start_l02;
@@ -86,25 +86,17 @@ extern CameraSystem g_camera_l02;
 extern float g_fog_near_intensity_l02, g_fog_far_intensity_l02;
 extern ViewParams g_view_params_l02;
 extern float g_level_saved_fov_scale;
-extern char g_str_l02_challenge_debug_a_2[], g_str_l02_challenge_debug_b_2[], g_str_l02_challenge_debug_c_2[];
-extern char g_str_l02_challenge_debug_a[], g_str_l02_challenge_debug_b[], g_str_l02_challenge_debug_c[], g_str_challenge_debug_d[];
+extern char g_str_challenge_debug_a_2_l02[], g_str_challenge_debug_b_2_l02[], g_str_challenge_debug_c_2_l02[];
+extern char g_str_challenge_debug_a_l02[], g_str_challenge_debug_b_l02[], g_str_challenge_debug_c_l02[], g_str_challenge_debug_d[];
 
 extern void STUB_printf(const char *, ...);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int,
                          float, float, int, int, int, void *);
-extern int moby_is_hero_inside_trigger_boxes(char *);
-extern int gate_move_along_path(char *);
-extern void moby_show_angles_debug(char *);
 extern void moby_flip_element_turn_directions(void *);
 
-extern int hero_l00_set_move_state_us2(int, int);
-extern void AdvancePathFollower(char *, int);
+extern int hero_set_move_state_l00_us2(int, int);
 extern void menu_draw_challenge_us2(void *);
-extern void puzzle_reset_linked_part_group(char *);
-extern void part_l02_spawn_spinning_pairs(void *, int);
 extern void part_update_pulsing_glow_tint(char *), spark_emitter_update(char *);
-extern void PulseGroupMobyColors(char *, u32, u32);
-extern void SpawnOpposedParticles(void *, int, u32, int, u32);
 
 void challenge_controller_update_us2(Moby *object)
 {
@@ -175,19 +167,19 @@ void challenge_controller_update_us2(Moby *object)
             } while (*(short *)list++ >= 0);
         }
         if (state->gate_count >= 20)
-            STUB_printf(g_str_l02_challenge_debug_a_2, object->uid);
+            STUB_printf(g_str_challenge_debug_a_2_l02, object->uid);
         if (state->platform_count >= 20)
-            STUB_printf(g_str_l02_challenge_debug_b_2, object->uid);
+            STUB_printf(g_str_challenge_debug_b_2_l02, object->uid);
         if (state->rotator_count >= 20)
-            STUB_printf(g_str_l02_challenge_debug_c_2, object->uid);
+            STUB_printf(g_str_challenge_debug_c_2_l02, object->uid);
         if (state->rotator_count == 0)
-            STUB_printf(g_str_l02_challenge_debug_a, object->uid);
+            STUB_printf(g_str_challenge_debug_a_l02, object->uid);
         if (state->gate_count == 0)
-            STUB_printf(g_str_l02_challenge_debug_b, object->uid);
+            STUB_printf(g_str_challenge_debug_b_l02, object->uid);
         if (state->platform_count == 0)
-            STUB_printf(g_str_l02_challenge_debug_c, object->uid);
+            STUB_printf(g_str_challenge_debug_c_l02, object->uid);
         id = (u16)object->uid;
-        if (g_level_l02_checkpoint.mobys.gone[(short)id] != 0
+        if (g_level_checkpoint_l02.mobys.gone[(short)id] != 0
             || (status = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400],
                 (id & 1) ? ((status >> 4) & 7) != 0 : (status & 7) != 0)) {
                 moby_set_flag_bit(object, 1);
@@ -234,7 +226,7 @@ void challenge_controller_update_us2(Moby *object)
         g_hero.gadget_hold_timer = 3;
         status = hero_get_target_state_kind();
         if (status == 2 && ((PlayerView *)&g_hero)->object[0x42] == ((PlayerView *)&g_hero)->object[0x43]) {
-            hero_l00_set_move_state_us2(HERO_STATE_STAND_STILL, 0);
+            hero_set_move_state_l00_us2(HERO_STATE_STAND_STILL, 0);
             set_hero_animation(HERO_ANIM_INFILTRATOR_START, 0, 7.0f);
             position.f[0] = FastCos(object->rot[2]) * 3.0f;
             position.f[1] = FastSin(object->rot[2]) * 3.0f;
@@ -308,7 +300,7 @@ void challenge_controller_update_us2(Moby *object)
             qcopy(transform.row, &target);
             transform.row[0].f[2] += 30.0f;
             SetCamera5Pose(&transform, &rotation, 2, 480, 0);
-            *(int *)(*(char **)((char *)g_camera_l02.current + 0x70) + 0xE0) = 0x1C2;
+            *(int *)(g_camera_l02.current->state_buf + 0xE0) = 0x1C2;
             object_copy_vector_to_selected(&target);
             cam_set_state_rotation(&rotation);
             state->decoration = (u8 *)CreateMoby(0xB12);
@@ -347,7 +339,7 @@ void challenge_controller_update_us2(Moby *object)
         Moby *actors;
         u16 *list;
         ForceClaimNotice(1, 0, 1);
-        hero_l00_set_move_state_us2(HERO_STATE_STAND_STILL, 1);
+        hero_set_move_state_l00_us2(HERO_STATE_STAND_STILL, 1);
         record = &g_cuboids_l02[state->record];
         if (fast_vec_dist(g_camera_l02.pos, record->position) <= 1.0f) {
             if (g_current_game_mode_l02 == 7) {
@@ -369,7 +361,7 @@ void challenge_controller_update_us2(Moby *object)
                     break;
                 cam_set_mode_state(3);
                 g_hero.pending_item[0] = state->saved_camera;
-                hero_l00_set_move_state_us2(HERO_STATE_IDLE, 1);
+                hero_set_move_state_l00_us2(HERO_STATE_IDLE, 1);
                 g_hero.pending_item[0] = state->saved_camera;
                 if (state->restore_mode != -1)
                     cam_reset_entry(state->restore_mode);
@@ -384,7 +376,7 @@ void challenge_controller_update_us2(Moby *object)
         char *data;
         Moby *actor;
         char *vars;
-        int i1, i2, i3, i4;
+        int i1, i2, i3, m;
         int status;
         if (g_current_game_mode_l02 == 7) {
             gfx_add_draw_callback_first(menu_draw_challenge_us2, object);
@@ -394,7 +386,7 @@ void challenge_controller_update_us2(Moby *object)
                 g_hero.pending_item[0] = state->saved_camera;
                 cam_set_mode_state(3);
                 g_hero.pending_item[0] = state->saved_camera;
-                hero_l00_set_move_state_us2(HERO_STATE_IDLE, 1);
+                hero_set_move_state_l00_us2(HERO_STATE_IDLE, 1);
                 object->update_dist = 0x40;
                 if (state->decoration) {
                     DeleteMoby(state->decoration);
@@ -438,8 +430,8 @@ void challenge_controller_update_us2(Moby *object)
                     other = &g_moby_pool_start_l02[*(int *)data];
                     state->completed++;
                     qcopy(&position, other->position);
-                    part_l02_spawn_spinning_pairs(&position, 50);
-                    part_l02_spawn_spinning_pairs(&position, 50);
+                    part_spawn_spinning_pairs_l02(&position, 50);
+                    part_spawn_spinning_pairs_l02(&position, 50);
                     position.f[2] += 1.0f;
                     SpawnOpposedParticles(&position, 6, 0x88FF1010, 4, 0x7F6F6FFF);
                     break;
@@ -468,16 +460,16 @@ void challenge_controller_update_us2(Moby *object)
                 break;
             cam_set_mode_state(3);
             g_hero.pending_item[0] = state->saved_camera;
-            hero_l00_set_move_state_us2(HERO_STATE_IDLE, 1);
+            hero_set_move_state_l00_us2(HERO_STATE_IDLE, 1);
             object->update_dist = 0x40;
             if (state->decoration) {
                 DeleteMoby(state->decoration);
                 state->decoration = 0;
             }
             puzzle_reset_linked_part_group(object);
-            for (i4 = 0; i4 < state->rotator_count; i4++) {
-                *(float *)(state->rotators[i4] + 0xF8) = *(float *)(*(char **)(state->rotators[i4] + 0x68) + 0x10);
-                euler_rotation_basis(state->rotators[i4] + 0xC0, state->rotators[i4] + 0xF0);
+            for (m = 0; m < state->rotator_count; m++) {
+                *(float *)(state->rotators[m] + 0xF8) = *(float *)(*(char **)(state->rotators[m] + 0x68) + 0x10);
+                euler_rotation_basis(state->rotators[m] + 0xC0, state->rotators[m] + 0xF0);
             }
             g_fog_near_intensity_l02 = state->saved_brightness;
             g_fog_far_intensity_l02 = state->saved_alpha;
@@ -515,7 +507,7 @@ void challenge_controller_update_us2(Moby *object)
             }
             cam_set_mode_state(3);
             g_hero.pending_item[0] = state->saved_camera;
-            hero_l00_set_move_state_us2(HERO_STATE_IDLE, 1);
+            hero_set_move_state_l00_us2(HERO_STATE_IDLE, 1);
             object->update_dist = 0x40;
             if (state->decoration) {
                 DeleteMoby(state->decoration);
@@ -547,7 +539,7 @@ void challenge_controller_update_us2(Moby *object)
             }
             cam_set_mode_state(3);
             g_hero.pending_item[0] = state->saved_camera;
-            hero_l00_set_move_state_us2(HERO_STATE_IDLE, 1);
+            hero_set_move_state_l00_us2(HERO_STATE_IDLE, 1);
             object->update_dist = 0x40;
             if (state->decoration) {
                 DeleteMoby(state->decoration);
@@ -572,7 +564,7 @@ void challenge_controller_update_us2(Moby *object)
             } else if (g_pad_state.pressed & PAD_TRIANGLE) {
                 cam_set_mode_state(3);
                 g_hero.pending_item[0] = state->saved_camera;
-                hero_l00_set_move_state_us2(HERO_STATE_IDLE, 1);
+                hero_set_move_state_l00_us2(HERO_STATE_IDLE, 1);
                 object->update_dist = 0x40;
                 if (state->decoration) {
                     DeleteMoby(state->decoration);
@@ -619,7 +611,7 @@ void challenge_controller_update_us2(Moby *object)
                 break;
             cam_set_mode_state(3);
             g_hero.pending_item[0] = state->saved_camera;
-            hero_l00_set_move_state_us2(HERO_STATE_IDLE, 1);
+            hero_set_move_state_l00_us2(HERO_STATE_IDLE, 1);
             object->update_dist = 0x40;
             if (state->decoration) {
                 DeleteMoby(state->decoration);

@@ -15,8 +15,6 @@
 #include "game/text.h"
 #include "game/render.h"
 
-/* The light object: state byte, an update flag, the visibility flags, its state block,
-   a frame counter and a word cleared when it shuts down. */
 typedef struct PrisonLight {
     u8 pad00[0x20];
     u8 state;            /* 0x20 */
@@ -31,12 +29,16 @@ typedef struct PrisonLight {
     u32 pending;         /* 0x98 */
 } PrisonLight;
 
-/* Its state block: the beam level, the done flag and the sound slot. */
 typedef struct PrisonLightState {
     float level;         /* 0x0 */
     int done;            /* 0x4 */
     int sound;           /* 0x8 */
 } PrisonLightState;
+
+/* The light object: state byte, an update flag, the visibility flags, its state block,
+   a frame counter and a word cleared when it shuts down. */
+
+/* Its state block: the beam level, the done flag and the sound slot. */
 
 extern int g_level_frame_count_l14;
 extern int g_searchlight_period SDATA(D_L14_001B17C0);
@@ -45,69 +47,69 @@ extern float g_searchlight_level_offset SDATA(D_L14_001B17C8);
 extern float g_searchlight_approach_rate SDATA(D_L14_001B17D0);
 extern float g_searchlight_decay_rate MACRO_ADDR;
 
-extern void level_l00_call_module_handler_with_arg_9_pal(char *, int);
+extern void ui_show_help_short_l00_pal(char *, int);
 extern void part_spawn_spark_side_pal(void *);
 extern void searchlight_draw_glow(char *a0);
 
 /* A prison searchlight: waits for the alarm, sweeps while it lasts, then fades out. */
-void searchlight_update_pal(PrisonLight *moby)
+void searchlight_update_pal(PrisonLight *object)
 {
-    PrisonLightState *state = moby->vars;
+    PrisonLightState *state = object->vars;
     float angle, denominator;
     int period, ticks;
     unsigned int counter, previous;
     unsigned short flags;
 
-    switch (moby->state) {
+    switch (object->state) {
     case 0:
-        moby_set_state(moby, 1, -1);
+        moby_set_state(object, 1, -1);
         state->sound = -1;
         break;
     case 1:
         if (g_hero.vehicle_mode != HERO_AS_CLANK)
             break;
-        if (moby->update)
-            part_spawn_spark_side_pal(moby);
-        if (moby_get_hit(moby, 0x10000, 0) || flag_is_third_pending_set(moby)) {
-            level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0xFE0), 200);
-            moby_set_state(moby, 2, -1);
+        if (object->update)
+            part_spawn_spark_side_pal(object);
+        if (moby_get_hit(object, 0x10000, 0) || flag_is_third_pending_set(object)) {
+            ui_show_help_short_l00_pal(GetLocalizedString(0xFE0), 200);
+            moby_set_state(object, 2, -1);
         }
-        if ((void *)g_sound_state.voices[state->sound].moby != moby || !g_sound_state.voices[state->sound].state)
-            state->sound = PlayMobySound(0, 4, moby);
+        if ((void *)g_sound_state.voices[state->sound].moby != object || !g_sound_state.voices[state->sound].state)
+            state->sound = PlayMobySound(0, 4, object);
         break;
     case 2:
         period = PAL_FRAMES(g_searchlight_period);
         ticks = g_level_frame_count_l14;
         angle = IntToFloat(ticks % period);
         denominator = IntToFloat(period);
-        angle *= (2 * PI);
+        angle *= 2 * PI;
         angle /= denominator;
         angle = FastSin(angle - PI);
         ApproachValue(&state->level, g_searchlight_level_scale * angle + g_searchlight_level_offset, g_searchlight_approach_rate * PAL_SPEED(PER_SEC(1)));
-        gfx_add_draw_callback_first(searchlight_draw_glow, moby);
-        counter = moby->frames;
+        gfx_add_draw_callback_first(searchlight_draw_glow, object);
+        counter = object->frames;
         previous = counter++;
-        moby->frames = counter;
+        object->frames = counter;
         if (previous >= 151)
             state->done = 1;
-        if (state->sound != -1 && (void *)g_sound_state.voices[state->sound].moby == moby && g_sound_state.voices[state->sound].state)
+        if (state->sound != -1 && (void *)g_sound_state.voices[state->sound].moby == object && g_sound_state.voices[state->sound].state)
             snd_stop_voice(state->sound);
         state->sound = -1;
         if (!g_hero.vehicle_mode) {
-            level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0xFE1), 200);
-            flags = moby->flags;
-            moby->pending = 0;
+            ui_show_help_short_l00_pal(GetLocalizedString(0xFE1), 200);
+            flags = object->flags;
+            object->pending = 0;
             flags |= 0x41;
             flags &= 0xefff;
-            moby->flags = flags;
-            moby_set_state(moby, 3, -1);
+            object->flags = flags;
+            moby_set_state(object, 3, -1);
         }
         break;
     case 3:
-        gfx_add_draw_callback_first(searchlight_draw_glow, moby);
+        gfx_add_draw_callback_first(searchlight_draw_glow, object);
         ApproachValue(&state->level, 0.0f, g_searchlight_decay_rate * PAL_SPEED(PER_SEC(1)));
         if (state->level == 0.0f)
-            DeleteMoby(moby);
+            DeleteMoby(object);
         break;
     }
 }

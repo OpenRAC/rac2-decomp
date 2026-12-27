@@ -25,47 +25,47 @@ extern u32 g_endako_boss_initial_timer __attribute__((sda));
 /* Picks the entity's next behaviour.  A global word chooses it when it is not
  * negative; else the state's own counters do, each one running down as it is
  * used.  Every behaviour sets up its timers and calls. */
-void boss_choose_next_behaviour_pal(Moby *entity) {
-    EndakoBossVars *state = entity->pvars;
-    s32 behaviour;
+void boss_choose_next_behaviour_pal(Moby *moby) {
+    EndakoBossVars *vars = moby->pvars;
+    s32 choice;
 
     if (g_endako_boss_forced_behaviour >= 0) {
-        behaviour = g_endako_boss_forced_behaviour;
-    } else if (state->attack_skips_2 != 0) {
-        state->attack_skips_2--;
-        behaviour = 1;
-    } else if (state->attack_skips != 0) {
-        state->attack_skips--;
-        behaviour = 0;
-    } else if (state->attack_skips_3 != 0) {
-        state->attack_skips_3--;
-        behaviour = 2;
+        choice = g_endako_boss_forced_behaviour;
+    } else if (vars->attack_skips_2 != 0) {
+        vars->attack_skips_2--;
+        choice = 1;
+    } else if (vars->attack_skips != 0) {
+        vars->attack_skips--;
+        choice = 0;
+    } else if (vars->attack_skips_3 != 0) {
+        vars->attack_skips_3--;
+        choice = 2;
     } else {
-        behaviour = math_random_int_below(state->attack_choices + 1);
+        choice = math_random_int_below(vars->attack_choices + 1);
     }
 
-    switch (behaviour) {
+    switch (choice) {
     case 0:
-        moby_set_state(entity, 7, 3);
-        if (state->attack_choices >= 2) {
-            state->left_speed = DEG(40);
-            state->right_speed = -DEG(40);
+        moby_set_state(moby, 7, 3);
+        if (vars->attack_choices >= 2) {
+            vars->left_speed = DEG(40);
+            vars->right_speed = -DEG(40);
         } else if (math_random_int_below(2) != 0) {
-            state->left_speed = DEG(40);
+            vars->left_speed = DEG(40);
         } else {
-            state->right_speed = -DEG(40);
+            vars->right_speed = -DEG(40);
         }
-        state->attack_skips_3 = 1;
+        vars->attack_skips_3 = 1;
         break;
     case 1:
-        state->timer_2E4 = 250;
-        moby_set_state(entity, 9, 4);
-        state->attack_skips = math_random_int_below(2) + 1;
+        vars->timer_2E4 = 250;
+        moby_set_state(moby, 9, 4);
+        vars->attack_skips = math_random_int_below(2) + 1;
         break;
     case 2:
-        state->timer_2E4 = PAL_FRAMES(g_endako_boss_initial_timer);
-        moby_set_state(entity, 12, 5);
-        state->attack_skips = 1;
+        vars->timer_2E4 = PAL_FRAMES(g_endako_boss_initial_timer);
+        moby_set_state(moby, 12, 5);
+        vars->attack_skips = 1;
         break;
     }
 }

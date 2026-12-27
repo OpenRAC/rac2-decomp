@@ -12,16 +12,16 @@ extern GameFlagTable g_game_flag_table;
  * 0xA1 displacements; written as g_game_flag_table[0xA1] and [0x88], the high half is hoisted into a
  * saved register (160 bytes). */
 void mothership_destroy_parts_pal(void) {
-    char **part_slot = (char **)(*(char **)(g_mothership_boss_moby + 0x68) + 0x358);
+    char **p = (char **)(*(char **)(g_mothership_boss_moby + 0x68) + 0x358);
     unsigned char *flags;
     int i;
 
     for (i = 4; i >= 0; i--) {
-        if (*part_slot != 0) {
-            DeleteMoby(*part_slot);
-            *part_slot = 0;
+        if (*p != 0) {
+            DeleteMoby(*p);
+            *p = 0;
         }
-        part_slot++;
+        p++;
     }
     if (g_mothership_boss_moby != 0) {
         level_store_value_pair(0, 0);

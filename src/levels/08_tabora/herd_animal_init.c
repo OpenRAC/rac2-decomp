@@ -11,9 +11,8 @@
 #include "pvars/crawler.h"
 #include "game/collision.h"
 #include "game/math.h"
-#include "structs/level_floors.h"
 
-extern CheckpointState g_level_l08_checkpoint;
+extern CheckpointState g_level_checkpoint_l08;
 
 extern void moby_store_ground_height(void *);
 extern int g_current_map_index __attribute__((sda));
@@ -60,7 +59,7 @@ void herd_animal_init(Moby *object)
         linked_entry = &g_moby_pool_start_l08[linked_entry];
         if (((InitEntry *)linked_entry)->fB0 != 255) {
             linked_flag = ((InitEntry *)linked_entry)->fB2;
-            if (g_level_l08_checkpoint.mobys.gone[(short)linked_flag] ||
+            if (g_level_checkpoint_l08.mobys.gone[(short)linked_flag] ||
                 ((flag_bits = (u8)g_moby_nibble_table[((short)linked_flag >> 1) + (g_current_map_index << 10)]),
                  (linked_flag & 1) ? (flag_bits >> 4) & 7 : flag_bits & 7)) {
                 unsigned short saved_flag = (u16)object->uid;
@@ -85,7 +84,7 @@ void herd_animal_init(Moby *object)
     if (depth > 0)
         vars->near_range = FloatToInt(depth + 2.0f);
     if (vars->shape_index == -1)
-        path_l01_compute_segment_lengths(g_path_segment_list);
+        path_compute_segment_lengths_l01(g_path_segment_list);
     vars->reaction.flags = 0;
     vars->reaction.phase = 0;
     vars->reaction.behavior = -1;

@@ -9,13 +9,8 @@
 #include "game/particles.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/ui.h"
 #include "globals/rise_fall_sparks.h"
-extern void surface_grid_build_control(void *);
-extern void surface_grid_update_wave_tables(void *);
-extern void surface_grid_update_heights(void *);
-extern void surface_grid_update(void *);
-extern void surface_grid_spawn_effect(void *);
-extern void surface_grid_draw(void *);
 extern RiseFallSparks g_surface_grid_noise_table_l00[];
 /* Runs the five-step cycle that makes the object rise, hold, fall and rest, then redraws it. */
 void rise_fall_moby_update(Moby *object)

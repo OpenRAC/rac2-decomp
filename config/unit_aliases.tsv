@@ -211,7 +211,7 @@ core/startup/exit_program	core/0011FA20
 core/startup/load_boot_bin_chunks	core/00131CB8
 core/startup/mem_copy_words_block	core/0011FA70
 core/startup/run_boot_binaries	core/00131D98
-core/startup/shutdown_run_callbacks	core/0011FB8C-rc2
+core/startup/global_constructors	core/0011FB8C-rc2
 game/animation/anim_sample_key_track	game/002C96F8-g
 game/animation/anim_start_blended_with_flags	game/002A75E0
 game/animation/anim_start_immediate	game/002A7398-rc2
@@ -342,13 +342,11 @@ game/gameplay/initialize_level_runtime	game/002E7018-load
 game/gameplay/item_grid_build_descriptor_second_mode	game/00345358-g8
 game/gameplay/item_reward_trigger_update	game/0032EB28-trigger-g8
 game/gameplay/level_capture_checkpoint_state	game/002DF1B8-capture
-game/gameplay/level_clear_table_entry	game/0029B810
 game/gameplay/level_grant_starting_items	game/00290978-rc2
 game/gameplay/level_init_callbacks	game/0029CD48
 game/gameplay/level_restart_keep_progress	game/002DE990-records
 game/gameplay/level_run_callbacks	game/0029BCC8-g8
 game/gameplay/level_set_dependent_value	game/0029CE80
-game/gameplay/level_set_table_entry	game/0029B7C0
 game/gameplay/level_transition_scene_start	game/002E10B8-transition-g8
 game/gameplay/level_validate_item_list	game/002908D0-rc2
 game/gameplay/lock_on_update_tether_chain	game/0030A348-tether-g8
@@ -387,7 +385,9 @@ game/gameplay/thrown_burst_update	game/003281F0-g8
 game/gameplay/thrown_item_launch	game/0030F7B0-thrown
 game/gameplay/thrown_item_spawn	game/0030F7B0-spawn
 game/gameplay/try_claim_notice	game/002B00B0-state-g8
+game/gameplay/ui_clear_late_hook	game/0029B810
 game/gameplay/ui_get_item_color	game/00336A78-g8
+game/gameplay/ui_set_late_hook	game/0029B7C0
 game/gameplay/update_banked_orientation	game/002ED578-g8
 game/gameplay/update_bolt_pickup_moby	game/00300F58-g8
 game/gameplay/update_crate_stack_motion	game/0030F7B0-crate-g8
@@ -876,7 +876,7 @@ game/ui/display/hud_draw_timer_a	game/00326A10-g8
 game/ui/display/hud_draw_timer_b	game/0032F3D0-g8
 game/ui/display/hud_find_entry_index	game/0028AB20
 game/ui/display/hud_init	game/0034B2C8-hud
-game/ui/display/hud_item_bolt_draw	game/0034CEA0-g8
+game/ui/display/hud_draw	game/0034CEA0-g8
 game/ui/display/hud_load_banks	game/00292888-g8
 game/ui/display/hud_load_element_from_table	game/0028B650-rc2
 game/ui/display/hud_parts_init	game/0034CEA0-records
@@ -1616,13 +1616,11 @@ pal/game/gameplay/initialize_level_runtime	pal/game/002EBA30-cc
 pal/game/gameplay/item_grid_build_descriptor_fourth_mode	pal/game/003480C8-g8
 pal/game/gameplay/item_grid_draw_third_mode	pal/game/003468F8-g8
 pal/game/gameplay/item_reward_trigger_update	pal/game/00335118-g8
-pal/game/gameplay/level_clear_table_entry	pal/game/0029C1A8
 pal/game/gameplay/level_forward_value_b	pal/game/0029C0B8
 pal/game/gameplay/level_init_callbacks	pal/game/0029D6E0
 pal/game/gameplay/level_restart_keep_progress	pal/game/002DF760-records
 pal/game/gameplay/level_run_callbacks_and_draw	pal/game/0029C8A0-g8
 pal/game/gameplay/level_run_update	pal/game/0029C1F0
-pal/game/gameplay/level_set_table_entry	pal/game/0029C158
 pal/game/gameplay/level_transition_scene_start	pal/game/002E7B78-cc-g8
 pal/game/gameplay/lock_on_update_tether_chain	pal/game/003096D0-tether-g8
 pal/game/gameplay/mc_update_state	pal/game/002997A0-sw
@@ -1630,7 +1628,7 @@ pal/game/gameplay/meter_set_max_health	pal/game/0034C678
 pal/game/gameplay/miniturret_glove_update	pal/game/00305348-sw-g8
 pal/game/gameplay/mission_screen_init	pal/game/0033AF68-g16
 pal/game/gameplay/mode_is_two	pal/game/00299538-cc
-pal/game/gameplay/module_call_handler_2	pal/game/0029C820-g8
+pal/game/ui/menus/ui_draw_help_box	pal/game/0029C820-g8
 pal/game/gameplay/nanotech_ball_update	pal/game/00314B5C-sw-g8
 pal/game/gameplay/nanotech_ball_update_unit	pal/game/00314B5C
 pal/game/gameplay/path_follow_nodes	pal/game/002B6CD8
@@ -1654,6 +1652,8 @@ pal/game/gameplay/thermanator_update	pal/game/0033423C-sw
 pal/game/gameplay/thrown_burst_update	pal/game/00329890-sw
 pal/game/gameplay/thrown_item_launch	pal/game/003164C0
 pal/game/gameplay/thrown_item_spawn	pal/game/003164C0-spawn
+pal/game/gameplay/ui_clear_late_hook	pal/game/0029C1A8
+pal/game/gameplay/ui_set_late_hook	pal/game/0029C158
 pal/game/gameplay/update_bolt_counter	pal/game/0028ACC0
 pal/game/gameplay/update_bolt_pickup_moby	pal/game/00302018-g8
 pal/game/gameplay/update_bolt_pickup_moby_unit	pal/game/00302018
@@ -2003,8 +2003,9 @@ pal/game/ui/display/hud_draw_reticle_and_markers	pal/game/002732B8-qcopy
 pal/game/ui/display/hud_draw_reticle_and_markers_unit	pal/game/002732B8
 pal/game/ui/display/hud_get_ring_icon_alpha	pal/game/0034D230
 pal/game/ui/display/hud_init	pal/game/0034D490-hud
+pal/game/ui/display/hud_init_counter_32x32	pal/game/0028E7B8
 pal/game/ui/display/hud_init_counter_element	pal/game/0028C418
-pal/game/ui/display/hud_item_bolt_draw	pal/game/00350660-g8
+pal/game/ui/display/hud_draw	pal/game/00350660-g8
 pal/game/ui/display/hud_parts_init	pal/game/00350258-cc
 pal/game/ui/display/hud_parts_init_unit	pal/game/00350258
 pal/game/ui/display/hud_pick_anim_frame	pal/game/0028E800
@@ -2029,7 +2030,6 @@ pal/game/ui/display/menu_draw_message_panel	pal/game/00286288-panel-g8
 pal/game/ui/display/menu_draw_parts_screen	pal/game/0029CDE8-g8
 pal/game/ui/display/menu_draw_parts_screen_unit	pal/game/0029CDE8
 pal/game/ui/display/menu_init_panel_layout	pal/game/0028C778
-pal/game/ui/display/menu_init_small_panel	pal/game/0028E7B8
 pal/game/ui/display/menu_picture_draw	pal/game/002DB6C8-cc
 pal/game/ui/display/menu_update_info_panel	pal/game/0029CDA8-g8
 pal/game/ui/display/menu_update_info_panel_unit	pal/game/0029CDA8
@@ -2106,7 +2106,7 @@ pal/game/ui/menus/menu_close_and_save_choices	pal/game/002CAEA0-g8
 pal/game/ui/menus/menu_disable_subsystem	pal/game/002CA910
 pal/game/ui/menus/menu_draw_frame_page	pal/game/0029CFA8-g8
 pal/game/ui/menus/menu_draw_frame_page_unit	pal/game/0029CFA8
-pal/game/ui/menus/menu_draw_if_active	pal/game/003447C0-g8
+pal/game/ui/menus/list_menu_draw	pal/game/003447C0-g8
 pal/game/ui/menus/menu_draw_if_active_unit	pal/game/003447C0
 pal/game/ui/menus/menu_draw_item_grid	pal/game/0029CB40-g8
 pal/game/ui/menus/menu_draw_item_grid_unit	pal/game/0029CB40
@@ -2306,11 +2306,9 @@ us2/game/gameplay/item_grid_draw_third_mode	us2/game/003457A0-g8
 us2/game/gameplay/item_menu_panel_draw	us2/game/0029D3D8-g8
 us2/game/gameplay/item_menu_panel_draw_unit	us2/game/0029D3D8
 us2/game/gameplay/item_reward_trigger_update	us2/game/003342A8-g8
-us2/game/gameplay/level_clear_table_entry	us2/game/0029C600
 us2/game/gameplay/level_forward_value_b	us2/game/0029C510
 us2/game/gameplay/level_init_callbacks	us2/game/0029DB80
 us2/game/gameplay/level_run_update	us2/game/0029C648
-us2/game/gameplay/level_set_table_entry	us2/game/0029C5B0
 us2/game/gameplay/level_transition_scene_start	us2/game/002E7BE0-g8
 us2/game/gameplay/mc_update_state	us2/game/00299CF0
 us2/game/gameplay/mission_screen_draw_parts	us2/game/0033A5D8
@@ -2337,6 +2335,8 @@ us2/game/gameplay/swingshot_update	us2/game/003105A8-sw
 us2/game/gameplay/swingshot_update_unit	us2/game/003105A8
 us2/game/gameplay/tesla_claw_update	us2/game/0030A098-sw2
 us2/game/gameplay/thermanator_update	us2/game/003342A8-sw
+us2/game/gameplay/ui_clear_late_hook	us2/game/0029C600
+us2/game/gameplay/ui_set_late_hook	us2/game/0029C5B0
 us2/game/gameplay/update_bolt_counter	us2/game/0028AD38
 us2/game/gameplay/update_crate_stack_motion	us2/game/003133F8-crate-g8
 us2/game/gameplay/update_crate_stack_motion_unit	us2/game/003133F8
@@ -2469,7 +2469,7 @@ us2/game/ui/display/hud_draw_box_frame_unit	us2/game/0029C448
 us2/game/ui/display/hud_empty_hook	us2/game/0029C648-flags
 us2/game/ui/display/hud_get_ring_icon_alpha	us2/game/0034BDA8
 us2/game/ui/display/hud_init	us2/game/0034C008-hud
-us2/game/ui/display/hud_item_bolt_draw	us2/game/0034F1C0-g8
+us2/game/ui/display/hud_draw	us2/game/0034F1C0-g8
 us2/game/ui/display/hud_load_banks	us2/game/00293138-g8
 us2/game/ui/display/hud_load_banks_unit	us2/game/00293138
 us2/game/ui/display/hud_parts_init	us2/game/0034EDB8-cc

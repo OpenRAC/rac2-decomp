@@ -14,6 +14,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/render.h"
 extern float g_beam_damping_factor_l00 NOT_SDA;
 extern short g_arc_timers[] MACRO_ADDR, g_arc_alphas[] MACRO_ADDR, g_arc_kinds[] MACRO_ADDR, g_arc_flags[] MACRO_ADDR;
 extern int g_arc_duration_ticks_a __attribute__((sda));
@@ -29,7 +30,6 @@ extern CameraSystem g_camera_l00;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void UpdateScaledRecords(void);
 /* gfx_add_draw_callback_third in most levels; its address differs per level. */
-extern void ref_L00_00395428_00(void *, void *);
 
 void UpdateLightningArcs_pal(Moby *object)
 {
@@ -132,5 +132,5 @@ void UpdateLightningArcs_pal(Moby *object)
                 g_arc_alphas[i] = 0;
         }
     }
-    ref_L00_00395428_00(UpdateScaledRecords, object);
+    gfx_register_overlay_draw_callback(UpdateScaledRecords, object);
 }

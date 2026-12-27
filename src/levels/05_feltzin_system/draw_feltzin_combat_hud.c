@@ -21,7 +21,7 @@
    case 1's identical second-draw tails reach jump2 with equal RTL and are cross-jumped into one;
    retail keeps them apart. */
 
-typedef struct { u8 bytes[16]; } Block;
+typedef struct { u8 bytes[16]; } FeltzinCombatHudBlock;
 
 typedef struct {
     u8 pad00[0x34];
@@ -55,7 +55,7 @@ extern s32 g_feltzin_timer MACRO_ADDR;
 extern FeltzinChallengeState g_level_challenge_state_l05;
 extern f32 g_hud_marker_x, g_hud_marker_y;
 extern char g_str_feltzin_label_count[], g_str_feltzin_label_time[], g_str_feltzin_slot_value[];
-extern Block g_feltzin_color_block_a, g_feltzin_color_block_b, g_feltzin_color_block_c;
+extern FeltzinCombatHudBlock g_feltzin_color_block_a, g_feltzin_color_block_b, g_feltzin_color_block_c;
 extern ShipItem g_ship_items_l05[];
 
 extern void hud_draw_feltzin_mission_sprites(s32, s32, s32, s32);
@@ -97,7 +97,7 @@ s32 DrawFeltzinCombatHud(void) {
     char text[128];
     char *label;
     u32 health_colors[2], ammo_colors[2];
-    Block gradient_a, gradient_b, icon_gradient;
+    FeltzinCombatHudBlock gradient_a, gradient_b, icon_gradient;
     s32 minutes, seconds, hundredths, weapon_slot, new_slot_index, color, label_x;
     HudBlinkVars *data = ((Moby *)g_feltzin_controller_moby)->pvars;
     f32 x, y, ratio, bar_end, bar_start, bar_span, fill, tween_color;
@@ -261,7 +261,7 @@ s32 DrawFeltzinCombatHud(void) {
         gfx_draw_scaled_object(g_feltzin_hud_sprite_c, x, y, 0x80f0f0f0, 1.0f, 0.0f);
     }
 
-    module_l00_call_handler_2();
+    ui_draw_help_box_l00();
     sprite0 = image_table_find(g_ui_l05->images, 186);
     data = image_table_find(g_ui_l05->images, 187);
     sprite2 = image_table_find(g_ui_l05->images, 188);

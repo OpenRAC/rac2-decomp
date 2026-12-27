@@ -9,9 +9,10 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/particles.h"
+#include "game/gameplay.h"
 #include "globals/follower_color_vec.h"
 
-typedef struct State {
+typedef struct TargetFollowerState {
     f32 home[4];        /* 0x00 */
     s32 group;          /* 0x10 */
     s32 group_b;        /* 0x14 */
@@ -34,7 +35,7 @@ typedef struct State {
     u8 pad5C[0x70 - 0x5C];
     u8 track[0x1FB0 - 0x70];    /* 0x70 */
     u8 *target;         /* 0x1FB0 */
-} State;
+} TargetFollowerState;
 
 extern LevelChunks g_level_chunks_l00 __attribute__((nosda));
 extern s32 g_current_map_index[] __attribute__((sda));
@@ -50,14 +51,13 @@ extern s32 g_follower_scatter_params[2] __attribute__((sda));
 extern s32 g_follower_scatter_params_b[2] __attribute__((sda));
 
 extern void level_set_record_payload_by_key(void *, int, int, void *);
-extern void part_spawn_random_spark_rays(char *, char *, float, float);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Per-frame update of the moby class 2503 object: it waits for its group, spawns a helper moby,
    then follows the target and blows up when hit. */
-void target_l00_follower_update(Moby *self)
+void target_follower_update_l00(Moby *self)
 {
-    State *st = self->pvars;
+    TargetFollowerState *st = self->pvars;
     FollowerColorVec cols[2];
     FollowerColorVec here;
     u16 *moby_ids;

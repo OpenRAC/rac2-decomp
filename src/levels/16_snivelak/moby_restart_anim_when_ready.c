@@ -32,7 +32,7 @@ extern void EmitParticlesOutsideCentralBox(char *);
 /* Tears the resident down (state 0) or starts it once the readiness test passes
    (state 1), chosen by the record's own state byte. */
 /* Shuts the object down in state 0, or fires off its effects once it is ready in state 1. */
-void spawner_l16_update(char *object) {
+void spawner_update_l16(char *object) {
     Moby *self = object;
 
     switch (self->state) {

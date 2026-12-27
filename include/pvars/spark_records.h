@@ -5,7 +5,7 @@
 
 /*
  * Class 5022.
- * Its update: spark_l00_effect_update.
+ * Its update: spark_effect_update_l00.
  */
 typedef struct SparkRecordsVars {
     /* 0x00 */ u8 pad_00[0x4];

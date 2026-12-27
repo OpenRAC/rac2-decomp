@@ -6,8 +6,8 @@
 
 #include "enums/level.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
 extern int g_current_map_index MACRO_ADDR;
-extern int snd_start_from_weights(int, int, int, int, int, int);
 typedef struct Obj_L00_0033BA68 Obj_L00_0033BA68;
 extern Obj_L00_0033BA68 *part_spawn_glow_effect_pal(char *, int, float);
 

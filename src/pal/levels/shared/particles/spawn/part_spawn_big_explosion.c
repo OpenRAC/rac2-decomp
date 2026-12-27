@@ -52,20 +52,18 @@ static inline V1306Material *V1306Current(void) { return (V1306Material *)&g_wea
  * The `sda` attribute (SYMBOL_REF_FLAG) suppresses gcc's HIGH/LO_SUM split: its
  * `lui`/`addiu` pair is one RTL insn, so the address stays in the single
  * callee-saved register that retail uses instead of taking an extra one. */
-/* Family 6eb4f363e5305bed: seed body at part_l00_spawn_object_effect_burst. */
+/* Family 6eb4f363e5305bed: seed body at part_spawn_object_effect_burst_l00. */
 /* Update the owner vector using the two bound vector helpers, refresh the three saved source coordinates, and conditionally set the measured owner byte to 7; original game role is unknown. */
 /* Shared native body; original game role is unknown. */
 /* Clear the selected word in 100 records, reset 136 state words, and set the three trailing state words. */
 /* shared native body of family a04928c6 */
-/* Family 6eb4f363e5305bed: seed body at part_l00_spawn_object_effect_burst. */
+/* Family 6eb4f363e5305bed: seed body at part_spawn_object_effect_burst_l00. */
 /* Update the owner vector using the two bound vector helpers, refresh the three saved source coordinates, and conditionally set the measured owner byte to 7; original game role is unknown. */
 /* Shared native body; original game role is unknown. */
 /* Reset two 64-word banks, eight trailing words, and three state words. The original game role is unknown. */
 /* shared native body of family a04928c6 */
 
-extern void *ref_L00_0038B848_00(void *arg);
 
-extern void *ref_L00_0038B848_00(void *arg);
 
 /* Walk the level's node list from g_moby_list_head_l00: each node's own measure is
  * compared with the limit (2.7, or 10.0 when g_hero_override_flag is set); a node of kind

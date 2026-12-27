@@ -23,11 +23,11 @@ void yeedil_boss_frame_upkeep_pal(Moby *moby) {
     Moby *self = moby;
     YeedilBossVars *vars = moby->pvars;
     Moby *linked_moby;
-    char *saved_pos;
-    char *moby_pos;
-    VecQuad basis_before, basis_after, basis_delta;
+    char *dst;
+    char *src;
+    VecQuad before, after, delta;
     float tilt;
-    unsigned short frame_count;
+    unsigned short frames;
 
     if (moby->behavior != 6) {
         hud_start_overlay(0xA, 0,
@@ -57,24 +57,24 @@ void yeedil_boss_frame_upkeep_pal(Moby *moby) {
         }
     }
 copy:
-    saved_pos = ((char *)vars->home);
-    moby_pos = moby->position;
-    qcopy(saved_pos, moby_pos);
+    dst = ((char *)vars->home);
+    src = moby->position;
+    qcopy(dst, src);
     tilt = vars->tilt;
     if (tilt != 0.0f || vars->grab_turn != 0.0f) {
         moby->rot[0] = tilt;
         moby->rot[1] = vars->grab_turn;
-        matrix_mul_vec3(&basis_before, g_local_to_world_vec, moby->rot_rows);
+        matrix_mul_vec3(&before, g_local_to_world_vec, moby->rot_rows);
         euler_rotation_basis(moby->rot_rows, moby->rot);
-        matrix_mul_vec3(&basis_after, g_local_to_world_vec, moby->rot_rows);
-        FastVecSub(&basis_delta, &basis_after, &basis_before);
-        FastVecSub(moby_pos, moby_pos, &basis_delta);
+        matrix_mul_vec3(&after, g_local_to_world_vec, moby->rot_rows);
+        FastVecSub(&delta, &after, &before);
+        FastVecSub(src, src, &delta);
     }
     moby_update_ground_check(moby);
-    frame_count = moby->state_time;
+    frames = moby->state_time;
     moby->shadow_light = 2;
-    if (frame_count <= 0xFFFE) {
-        moby->state_time = frame_count + 1;
+    if (frames <= 0xFFFE) {
+        moby->state_time = frames + 1;
     }
     value_set_and_smooth_pal(moby, (float *)(&vars->joint0_turn), g_yeedil_smoothed_value, 0, 1);
 }

@@ -61,9 +61,9 @@ void beam_update_endpoint_and_particles_pal(Moby *object)
         if(CollLine(&query.start,object->position,0,object,0) && g_collision_hit_l02.moby!=state->unk_50) {
             PlayMobySound(0,0,object);
             if(!g_collision_hit_l02.moby) part_spawn_impact_particles_pal(&g_collision_hit_l02.point,5,0);
-            else if(*(int *)(g_collision_hit_l02.moby+0x98)) part_spawn_impact_particles_pal(&g_collision_hit_l02.point,10,1);
+            else if(g_collision_hit_l02.moby->collision) part_spawn_impact_particles_pal(&g_collision_hit_l02.point,10,1);
             part_spawn_spark_ring_burst_pal(object,&g_collision_hit_l02.point);
-            part_init_effect_record((char *)&impact,(int)object,0x810001,state->unk_64);
+            part_init_effect_record(&impact,(int)object,0x810001,state->unk_64);
             impact.kind=2;impact.strength=1;
             impact.source_class=*(u16 *)((state->unk_50)+0xAA);
             coll_process_hit(&g_collision_hit_l02.point,16,object,&impact,0.8f);
@@ -71,7 +71,7 @@ void beam_update_endpoint_and_particles_pal(Moby *object)
             return;
         }
     }
-    if(fast_dec_word_timer((int *)&state->timer)) {
+    if(fast_dec_word_timer(&state->timer)) {
         u8 *position=object->position;
         float size;
         int sign,left;

@@ -13,6 +13,7 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/enemies.h"
 
 extern float FastDiffRots(float, float);
 extern void euler_rotation_basis(void *, void *);
@@ -22,7 +23,6 @@ extern float math_step_value_toward_target(void *value, void *velocity, float ta
 /* hovering_robot_update_pal, the PAL copy of hovering_robot_update: the same C, with rates per frame scaled by 6/5
  * (per frame squared by 36/25), tick counts rescaled, and math_random_int_range's timers through the 50 Hz
  * scale. */
-
 
 extern int g_current_game_mode MACRO_ADDR;
 extern Vec4 g_zero_vector __attribute__((sda));
@@ -41,9 +41,7 @@ extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int moby_step_controller_pal(char *, void *, float);
 extern void part_spawn_joint_hit_effects_pal(float, char *, void *, int);
-extern void robot_draw_joint_flash(char *);
 extern void robot_update_timers_limbs_pal(char *);
-extern void robot_draw_glow_effects(char *);
 
 /* Updates a hovering robot enemy each frame: picks a behaviour from its state, chases and attacks the player, and blows up when destroyed (PAL: 50 Hz timings). */
 void hovering_robot_update_pal(Moby *self)

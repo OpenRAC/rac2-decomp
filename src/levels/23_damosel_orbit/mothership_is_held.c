@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "pvars/mothership.h"
@@ -16,7 +17,7 @@
 #include "game/render.h"
 #include "globals/game_flag_table.h"
 
-extern int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0_c, float red, float green,
+extern int part_alloc_effect_slot_2_l00(void *position, float radius, float unk_0_c, float red, float green,
     float blue);
 
 /* Level 23 globals the retail code reaches through $gp. */
@@ -40,7 +41,7 @@ extern int g_energy_barrier_timer;
 
 extern int g_mothership_slot_count;
 
-extern int g_charged_l23_blast_timer __attribute__((sda));
+extern int g_charged_blast_timer_l23 __attribute__((sda));
 
 extern int g_charged_blast_timer_max __attribute__((sda));
 
@@ -79,7 +80,7 @@ extern char *SpawnExplosion(char *, float, int, int, int, int, int, int, int, in
 
 /* Builds the measured vector when the state's first word names the argument, and lays out the call. */
 /* Spawns hit sparks on the thing that was hit (more if it is the hero) and plays a sound unless it is a shield. */
-void part_l23_spawn_hit_sparks(Moby *hitMoby) {
+void part_spawn_hit_sparks_l23(Moby *hitMoby) {
     union {
         VecQuad q;
         float f[4];
@@ -90,9 +91,9 @@ void part_l23_spawn_hit_sparks(Moby *hitMoby) {
         hitOffset.f[0] = 1.3f;
         hitOffset.f[2] = 4.5f;
         hitOffset.f[3] = 1.0f;
-        matrix_mul_vec3((char *)&hitOffset, (char *)&hitOffset, hitMoby->rot_rows[0]);
-        FastVecAdd((char *)&hitOffset, (char *)&hitOffset, g_hero.motion.pos);
-        SpawnExplosion((char *)&hitOffset, 3.0f, 0, 10, 10, 10, 25, 30, 0, 0, 1, 0, 0, 20.0f);
+        matrix_mul_vec3(&hitOffset, &hitOffset, hitMoby->rot_rows[0]);
+        FastVecAdd(&hitOffset, &hitOffset, g_hero.motion.pos);
+        SpawnExplosion(&hitOffset, 3.0f, 0, 10, 10, 10, 25, 30, 0, 0, 1, 0, 0, 20.0f);
     } else {
         SpawnExplosion(hitMoby->position, 1.5f, 0, 25, 20, 20, 15, 25, 1, 0, 0, 0, 0, 20.0f);
     }
@@ -103,7 +104,7 @@ void part_l23_spawn_hit_sparks(Moby *hitMoby) {
 /* Zero unless the counter is positive and below the limit. */
 /* Says whether the blast timer is running (above zero and below its limit). */
 int mothership_is_blast_timer_running(void) {
-    if (g_charged_l23_blast_timer > 0 && g_charged_l23_blast_timer < g_charged_blast_timer_max)
+    if (g_charged_blast_timer_l23 > 0 && g_charged_blast_timer_l23 < g_charged_blast_timer_max)
         return 1;
     return 0;
 }
@@ -141,7 +142,7 @@ void mothership_disable_part_flags(Moby *moby) {
     slot = state->held_child;
     if (slot != 0)
         *(int *)((char *)slot + 0x98) = 0;
-    slot = (int *)((u8 *)state + 0x358);
+    slot = (int *)(state->links);
     for (i = 4; i >= 0; i--) {
         if (*slot != 0)
             *(int *)(*slot + 0x98) = 0;
@@ -189,7 +190,7 @@ void mothership_restart_beam_effect(Moby *moby) {
         valueB = g_mothership_beam_param_b + jitter;
         jitter = math_random_float_range(0.0f, g_mothership_beam_param_c * PER_SEC(20));
         valueC = g_mothership_beam_param_c + jitter;
-        g_mothership_beam_light = part_l00_alloc_effect_slot_2(offset, 35.0f, g_mothership_beam_effect_size, valueA, valueB, valueC);
+        g_mothership_beam_light = part_alloc_effect_slot_2_l00(offset, 35.0f, g_mothership_beam_effect_size, valueA, valueB, valueC);
     }
     gfx_register_final_draw_callback(mothership_apply_fade_ratio, (int)moby);
 }
@@ -215,11 +216,11 @@ void mothership_restore_part_flags(Moby *moby) {
 
     slot = state->held;
     if (slot != 0)
-        *(int *)((char *)slot + 0x98) = slot->pclass->collision;
+        slot->collision = slot->pclass->collision;
     slot = state->held_child;
     if (slot != 0)
-        *(int *)((char *)slot + 0x98) = slot->pclass->collision;
-    p = (char **)((u8 *)state + 0x358);
+        slot->collision = slot->pclass->collision;
+    p = (char **)(state->links);
     for (i = 4; i >= 0; i--) {
         if (*p != 0)
             *(int *)(*p + 0x98) = ((Moby *)*p)->pclass->collision;
@@ -253,7 +254,7 @@ void mothership_free_effect_handles(void) {
 /* Zero while the counter is negative. */
 /* Says whether the blast timer is negative (cooling down). */
 int mothership_is_blast_cooling_down(void) {
-    if (g_charged_l23_blast_timer < 0)
+    if (g_charged_blast_timer_l23 < 0)
         return 1;
     return 0;
 }
@@ -282,7 +283,7 @@ extern GameFlagTable g_game_flag_table;
 /* Removes the boss parts and boss object, then marks the fight as finished. */
 void mothership_destroy_parts(void) {
     char **p = (char **)(((Moby *)(u8 *)g_mothership_boss_moby)->pvars + 0x358);
-    unsigned char *flags;
+    GameFlagTable *flags;
     int i;
 
     for (i = 4; i >= 0; i--) {
@@ -298,22 +299,22 @@ void mothership_destroy_parts(void) {
         DeleteMoby(g_mothership_boss_moby);
         g_mothership_boss_moby = 0;
     }
-    flags = (unsigned char *)&g_game_flag_table;
+    flags = &g_game_flag_table;
     g_boss_part_age_counter = 1;
-    flags[0xA1] = 1;
-    flags[0x88] = 1;
+    *(unsigned char *)((u8 *)flags + 0xA1) = 1;
+    *(unsigned char *)((u8 *)flags + 0x88) = 1;
 }
 
 /* The state at +0x68 as mothership_attach_hit_effect reads it. Indexing the slot array through the
  * struct keeps the base first in the address sum (`addu $v0,$a0,$v0`); pointer arithmetic
  * puts the scaled index first. */
-typedef struct Vars {
+typedef struct MothershipAttachHitVars {
     char pad0[0x358];
     char *slot[5];            /* 0x358 */
     char pad1[0x60C - 0x36C];
     int index;                /* 0x60C */
     char *held;               /* 0x610 */
-} Vars;
+} MothershipAttachHitVars;
 
 /* A scalar: declared as an array, its address is scheduled differently in the two calls. */
 extern int g_boss_effect_position;
@@ -321,27 +322,27 @@ extern int g_boss_effect_position;
 /* Attaches the level object, the indexed slot or the held object, with the argument's two
  * words. The two early returns give retail's arm layout: [no held object][slot][held]. */
 /* Attaches a hit effect to the boss, one of its parts, or the held object. */
-void mothership_attach_hit_effect(char *source) {
-    char *state = g_mothership_boss_moby;
-    Vars *vars = *(Vars **)(state + 0x68);
+void mothership_attach_hit_effect(Impact *source) {
+    Moby *state = g_mothership_boss_moby;
+    MothershipAttachHitVars *vars = state->pvars;
     int index = vars->index;
     char *p;
 
     if (index == -1) {
         p = vars->held;
         if (p == 0) {
-            moby_queue_hit_default_push(state, *(int *)(source + 0x20), 0x10000, state + 0x10,
-                          *(float *)(source + 0x2C));
+            moby_queue_hit_default_push(state, (int)source->source, 0x10000, state->position,
+                          source->damage);
             return;
         }
     } else {
-        moby_queue_hit_default_push(vars->slot[index], *(int *)(source + 0x20), 0x10000, &g_boss_effect_position,
-                      *(float *)(source + 0x2C));
+        moby_queue_hit_default_push(vars->slot[index], (int)source->source, 0x10000, &g_boss_effect_position,
+                      source->damage);
         return;
     }
     if ((*(unsigned short *)(p + 0x34) | 0x4000) != 0)
-        moby_queue_hit_default_push(p, *(int *)(source + 0x20), 0x10000, &g_boss_effect_position,
-                      *(float *)(source + 0x2C));
+        moby_queue_hit_default_push(p, (int)source->source, 0x10000, &g_boss_effect_position,
+                      source->damage);
 }
 
 extern float g_ease_angle_start_degrees __attribute__((sda));
@@ -492,7 +493,7 @@ extern float g_blast_impulse_length __attribute__((sda));
 
 extern float g_boss_hit_point[4] __attribute__((sda));
 
-extern int g_charged_l23_blast_timer_2;
+extern int g_charged_blast_timer_2_l23;
 
 extern void *slot_effect_create(void *, void *, int, int, int, int, int, int, float, int, int, int, int, int);
 
@@ -502,71 +503,71 @@ void mothership_update_charged_blast(Moby *boss) {
     float impulse[4] __attribute__((aligned(16)));
     VecQuad spawnPos;
 
-    fast_dec_word_timer(&g_charged_l23_blast_timer_2);
+    fast_dec_word_timer(&g_charged_blast_timer_2_l23);
     if (boss->state == 0x10 && state->dist < g_boss_blast_range && state->level > state->limit &&
         math_fabs(state->level - state->limit) < g_boss_blast_level_tolerance) {
 
-        if (g_hero.grounded_frames >= 11 && g_charged_l23_blast_timer == 0) {
+        if (g_hero.grounded_frames >= 11 && g_charged_blast_timer_l23 == 0) {
             g_charged_blast_fired_flag = 1;
-            g_charged_l23_blast_timer = g_charged_blast_timer_start;
+            g_charged_blast_timer_l23 = g_charged_blast_timer_start;
             if (g_charged_blast_armed_flag != 0) {
                 g_charged_blast_armed_flag = 0;
-                g_charged_l23_blast_timer = g_charged_blast_timer_max;
+                g_charged_blast_timer_l23 = g_charged_blast_timer_max;
             }
         }
     }
-    if (g_charged_l23_blast_timer > 0) {
-        if (g_charged_l23_blast_timer == g_charged_blast_timer_max) {
+    if (g_charged_blast_timer_l23 > 0) {
+        if (g_charged_blast_timer_l23 == g_charged_blast_timer_max) {
             if (g_charged_blast_fired_flag != 0)
-                g_charged_l23_blast_timer_2 = 0;
+                g_charged_blast_timer_2_l23 = 0;
             else
-                g_charged_l23_blast_timer += 2;
+                g_charged_blast_timer_l23 += 2;
         } else {
 
             if (g_hero.air_frames >= 11)
                 g_charged_blast_armed_flag = 1;
         }
     }
-    if (g_charged_blast_armed_flag != 0 && g_charged_l23_blast_timer > g_charged_blast_timer_max) {
+    if (g_charged_blast_armed_flag != 0 && g_charged_blast_timer_l23 > g_charged_blast_timer_max) {
 
         if (g_hero.grounded_frames >= 11)
-            g_charged_l23_blast_timer = g_charged_blast_timer_max;
+            g_charged_blast_timer_l23 = g_charged_blast_timer_max;
     }
 
-    if (g_hero.grounded_frames != 0 && (int)g_hero.ground_moby == 0)
+    if (g_hero.grounded_frames != 0 && g_hero.ground_moby == 0)
         g_charged_blast_armed_flag = 0;
 
-    if (g_hero.grounded_frames >= 11 && g_charged_blast_fired_flag == 0 && g_charged_l23_blast_timer > 0 && g_charged_l23_blast_timer <= g_charged_blast_timer_max)
-        g_charged_l23_blast_timer = g_charged_blast_timer_max + 5;
-    if (g_charged_l23_blast_timer == g_charged_blast_timer_max) {
+    if (g_hero.grounded_frames >= 11 && g_charged_blast_fired_flag == 0 && g_charged_blast_timer_l23 > 0 && g_charged_blast_timer_l23 <= g_charged_blast_timer_max)
+        g_charged_blast_timer_l23 = g_charged_blast_timer_max + 5;
+    if (g_charged_blast_timer_l23 == g_charged_blast_timer_max) {
         PlayMobySound(10, 0, boss);
         PlayMobySound(0x11, 0, boss);
     }
-    if (g_charged_l23_blast_timer < 0) {
-        g_charged_l23_blast_timer++;
-        if (g_charged_l23_blast_timer_2 == 0) {
+    if (g_charged_blast_timer_l23 < 0) {
+        g_charged_blast_timer_l23++;
+        if (g_charged_blast_timer_2_l23 == 0) {
 
             if (g_hero.grounded_frames != 0 && state->range < 10.0f && state->level > state->limit) {
-                FastVecSub(impulse, ((HeroMotion *)g_hero.motion.pos), (float *)boss->position);
+                FastVecSub(impulse, ((HeroMotion *)g_hero.motion.pos), boss->position);
                 vec_scale_to_length(impulse, impulse, 3.0f);
                 spawnPos = *(VecQuad *)boss->position;
                 impulse[3] = HIT_PUSH_MARK;
                 cam_play_effect_on_target(state->handle, 0x10007, 0x46, &spawnPos, impulse, 0);
-                g_charged_l23_blast_timer_2 = g_charged_blast_saved_value;
+                g_charged_blast_timer_2_l23 = g_charged_blast_saved_value;
                 SpawnExplosion(g_boss_hit_point, 3.0f, 1, 5, 0x46, 3, 15, 20, 1, 0, 1, 0, 0, 20.0f);
             }
         }
-    } else if (g_charged_l23_blast_timer > 0) {
-        fast_dec_word_timer(&g_charged_l23_blast_timer);
-        if (g_charged_l23_blast_timer == 0) {
+    } else if (g_charged_blast_timer_l23 > 0) {
+        fast_dec_word_timer(&g_charged_blast_timer_l23);
+        if (g_charged_blast_timer_l23 == 0) {
             state->handle = slot_effect_create(boss->position, boss, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1.0f, 1, 1, 0, 0, 0x40);
-            g_charged_l23_blast_timer = -g_charged_blast_cooldown_frames;
+            g_charged_blast_timer_l23 = -g_charged_blast_cooldown_frames;
             PlayMobySound(7, 0, boss);
             PlayMobySound(12, 0, boss);
             if (state->range < 15.0f && state->level > state->limit) {
 
                 if (g_hero.invulnerable_frames == 0) {
-                    FastVecSub(impulse, ((HeroMotion *)g_hero.motion.pos), (float *)boss->position);
+                    FastVecSub(impulse, ((HeroMotion *)g_hero.motion.pos), boss->position);
                     vec_scale_to_length(impulse, impulse, g_blast_impulse_length);
                     spawnPos = *(VecQuad *)boss->position;
                     impulse[3] = HIT_PUSH_MARK;

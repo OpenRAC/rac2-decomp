@@ -62,7 +62,6 @@ typedef struct {
 } MenuStream;
 extern short snd_pump_music_and_disc_read_pal(int);
 extern int menu_stream_chunk_set_latch(int);
-extern int menu_stream_chunk_clear_latch(int);
 extern int fast_decompress_pal(int, int);
 extern int g_selected_map_index;
 extern MenuPage *g_active_menu_object;

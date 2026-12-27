@@ -12,7 +12,7 @@ typedef struct {
     s32 max_alpha;
 } ColorRamp;
 
-extern u8 *g_part_tex_l04_velocity;
+extern u8 *g_part_tex_velocity_l04;
 
 /* Spawns a particle that flies with a velocity and fades out over its life. */
 Particle *part_spawn_velocity_particle(void *position, void *velocity, int color, int life, float size)
@@ -29,7 +29,7 @@ Particle *part_spawn_velocity_particle(void *position, void *velocity, int color
         particle->blend = PARTICLE_ADDS;
         *(float *)&particle->size = size; /* KEPT: the cast; without it the next store moves up */
         particle->shape = 0;
-        particle->texture = g_part_tex_l04_velocity[0];
+        particle->texture = g_part_tex_velocity_l04[0];
         ramp->max_alpha = ((s8 *)&particle->color)[3];
         qcopy(ramp->velocity, velocity);
         ramp->timer = life;

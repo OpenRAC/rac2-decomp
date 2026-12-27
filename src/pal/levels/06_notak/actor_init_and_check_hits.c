@@ -40,7 +40,7 @@ extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, flo
 void actor_init_and_check_hits_pal(Moby *moby)
 {
     u8 *v = moby->pvars;
-    int hit;
+    int hit_result;
 
     if (moby->state == 0) {
         I(0x480) = path_build_route_nodes(moby, I(0x230), v + 0x260, 16);
@@ -95,11 +95,11 @@ void actor_init_and_check_hits_pal(Moby *moby)
         moby_update_ground_check(moby);
         moby->shadow_range = 0x16;
     }
-    hit = moby_apply_damage_to_object_pal(moby, &((PatrolShooterVars *)v)->reaction.fade.timer, 0);
-    if (hit != 0) {
+    hit_result = moby_apply_damage_to_object_pal(moby, &((PatrolShooterVars *)v)->reaction.fade.timer, 0);
+    if (hit_result != 0) {
         if (B(0x37) == 10)
             B(0xD7) = 1;
-        if (hit == 5) {
+        if (hit_result == 5) {
             I(0xF0) = 0;
             F(0xF4) = PAL_SPEED(PER_SEC(DEG(2880)));
         }

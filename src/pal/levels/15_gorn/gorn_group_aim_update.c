@@ -30,79 +30,79 @@ extern void level_set_record_payload_by_key(void *, int, int, void *);
    `bc1f` with the first store in its slot and lets the constant 1 be shared by both stores. */
 void gorn_group_aim_update_pal(Moby *moby)
 {
-    GornGroupVars *state = moby->pvars;
-    unsigned short *group_ptr;
-    unsigned short *record_ptr;
+    GornGroupVars *vars = moby->pvars;
+    unsigned short *p;
+    unsigned short *q;
     unsigned char *record;
     int i;
     int best_group;
-    short record_class;
-    float best_dist;
-    float dist;
+    short cls;
+    float best_distance;
+    float distance;
     float spin_b;
 
     switch (moby->state) {
     case 0:
         best_group = -1;
-        best_dist = 9999.0f;
+        best_distance = 9999.0f;
         for (i = 0; i < g_tie_group_count_l15[0]; i++) {
-            for (group_ptr = g_instance_groups_l15[0][i];
-                 group_ptr != 0 && ((group_ptr != 0 && (short)group_ptr[-1] >= 0) || group_ptr == g_instance_groups_l15[0][i]);
-                 group_ptr++) {
-                record = g_tie_matrix_table_l15[0] + ((*group_ptr & 0x7FFF) << 6);
+            for (p = g_instance_groups_l15[0][i];
+                 p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_instance_groups_l15[0][i]);
+                 p++) {
+                record = g_tie_matrix_table_l15[0] + ((*p & 0x7FFF) << 6);
                 if (record == 0)
                     break;
-                dist = vec_distance_xy(record + 0x30, moby->position);
-                if (dist < best_dist) {
-                    best_dist = dist;
+                distance = vec_distance_xy(record + 0x30, moby->position);
+                if (distance < best_distance) {
+                    best_distance = distance;
                     best_group = i;
                 }
             }
         }
-        state->best_group = best_group;
+        vars->best_group = best_group;
         if (best_group == -1)
             return;
-        state->amplitude = 12.0f;
-        state->wobble_width = math_random_float_range(30.0f, 37.0f);
-        state->angle = math_random_angle();
-        state->wobble = FastSin(state->angle) * state->amplitude;
-        moby_bob(moby, &state->angle, &state->wobble, state->amplitude,
-                      state->wobble_width * PAL_SPEED(DEG_PER_SEC(1)), -1.0f);
+        vars->amplitude = 12.0f;
+        vars->wobble_width = math_random_float_range(30.0f, 37.0f);
+        vars->angle = math_random_angle();
+        vars->wobble = FastSin(vars->angle) * vars->amplitude;
+        moby_bob(moby, &vars->angle, &vars->wobble, vars->amplitude,
+                      vars->wobble_width * PAL_SPEED(DEG_PER_SEC(1)), -1.0f);
         moby->update_dist = 0xFF;
-        BuildObjectAttachmentTransforms(moby, state->record, 20, state->moby_group, state->best_group,
-                          state->shrub_group, 7, 0);
-        if (state->is_locked == 0) {
+        BuildObjectAttachmentTransforms(moby, vars->record, 20, vars->moby_group, vars->best_group,
+                          vars->shrub_group, 7, 0);
+        if (vars->is_locked == 0) {
             DeleteMoby(moby);
             return;
         }
-        for (record_ptr = g_instance_groups_l15[0][state->best_group];
-             record_ptr != 0 && ((record_ptr != 0 && (short)record_ptr[-1] >= 0) || record_ptr == g_instance_groups_l15[0][state->best_group]);
-             record_ptr++) {
-            record = g_tie_table_l15[0] + ((*record_ptr & 0x7FFF) << 5);
+        for (q = g_instance_groups_l15[0][vars->best_group];
+             q != 0 && ((q != 0 && (short)q[-1] >= 0) || q == g_instance_groups_l15[0][vars->best_group]);
+             q++) {
+            record = g_tie_table_l15[0] + ((*q & 0x7FFF) << 5);
             if (record == 0)
                 break;
-            record_class = g_tie_class_ids_l15[record[0x1D]];
-            if (record_class == 0xD34)
-                level_set_record_payload_by_key(state->record, 1, (short)*record_ptr, (unsigned char *)state + 0x680);
-            if (record_class == 0xD33)
-                level_set_record_payload_by_key(state->record, 1, (short)*record_ptr, (unsigned char *)state + 0x6A0);
+            cls = g_tie_class_ids_l15[record[0x1D]];
+            if (cls == 0xD34)
+                level_set_record_payload_by_key(vars->record, 1, (short)*q, (unsigned char *)vars + 0x680);
+            if (cls == 0xD33)
+                level_set_record_payload_by_key(vars->record, 1, (short)*q, (unsigned char *)vars + 0x6A0);
         }
-        state->unk_08D = 1;
+        vars->unk_08D = 1;
         moby->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
         euler_rotation_basis(moby->rot_rows, moby->rot);
-        state->spin_speed = math_random_signed_float_range(27.0f, 52.0f) * PAL_SPEED(DEG_PER_SEC(1));
+        vars->spin_speed = math_random_signed_float_range(27.0f, 52.0f) * PAL_SPEED(DEG_PER_SEC(1));
         spin_b = math_random_signed_float_range(25.0f, 37.0f) * PAL_SPEED(DEG_PER_SEC(1));
-        state->turn_b = spin_b;
-        if (0.0f <= state->spin_speed * spin_b)
-            state->turn_b = -spin_b;
+        vars->turn_b = spin_b;
+        if (0.0f <= vars->spin_speed * spin_b)
+            vars->turn_b = -spin_b;
         moby->state = 1;
         break;
     case 1:
-        moby_bob(moby, &state->angle, &state->wobble, state->amplitude,
-                      state->wobble_width * PAL_SPEED(DEG_PER_SEC(1)), -1.0f);
-        state->spin = FastAddRotations(state->spin, state->spin_speed);
-        state->spin_2 = FastAddRotations(state->spin_2, state->turn_b);
-        moby_update_attached_transforms(moby, state->record);
+        moby_bob(moby, &vars->angle, &vars->wobble, vars->amplitude,
+                      vars->wobble_width * PAL_SPEED(DEG_PER_SEC(1)), -1.0f);
+        vars->spin = FastAddRotations(vars->spin, vars->spin_speed);
+        vars->spin_2 = FastAddRotations(vars->spin_2, vars->turn_b);
+        moby_update_attached_transforms(moby, vars->record);
         break;
     }
 }

@@ -8,7 +8,7 @@
 
 extern int coll_process_hit(void *, float, int, int, void *);
 
-typedef struct S {
+typedef struct ShotDamageAroundState {
     float f0;
     float f4;
     float f8;
@@ -20,11 +20,11 @@ typedef struct S {
     unsigned short h1A;
     float f1C;
     int f20;
-} S;
+} ShotDamageAroundState;
 
 /* Hurts everything near a point, using the size and damage kept in a shot's data. */
 void shot_damage_around(char *moby, char *vars, char *position) {
-    S hit;
+    ShotDamageAroundState hit;
     char *shot = vars;
     Moby *owner = moby;
     char *center = position;

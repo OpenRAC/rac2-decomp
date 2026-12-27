@@ -13,7 +13,7 @@ typedef unsigned int BatchA_A14_u32;
 
 typedef struct { unsigned char pad[0x2494]; BatchA_A14_u32 a; BatchA_A14_u32 b; } BatchA_A14_S;
 
-typedef struct { short key; short val; } Entry;
+typedef struct { short key; short val; } HeroLookupAnimEntry;
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -48,8 +48,8 @@ void hero_clear_anim_flags(void) {
 /* Looks up a key in the current table and gives back its value. Returns 1 when found, otherwise 0. */
 int hero_lookup_anim_by_key(int key, int *out)
 {
-    Entry *table = g_hero.linked_anims;
-    Entry *entry;
+    HeroLookupAnimEntry *table = g_hero.linked_anims;
+    HeroLookupAnimEntry *entry;
 
     if (table == 0)
         return 0;

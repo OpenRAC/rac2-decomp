@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/space_ship_ammo.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/render.h"
@@ -14,20 +15,12 @@
 #include "structs/hero.h"
 #include "pvars/space_ship.h"
 
-extern u8 * g_hud_l22_sprite_base MACRO_ADDR;
+extern u8 * g_hud_sprite_base_l22 MACRO_ADDR;
 extern int g_hud_label_mode MACRO_ADDR;
-extern float g_hud_l22_scale MACRO_ADDR;
+extern float g_hud_scale_l22 MACRO_ADDR;
 extern int g_space_ship_max_health MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR;
-typedef struct HudCounters {
-    int unknown[2];
-    int rightCount;
-    int rightIcons;
-    int unknown10[2];
-    int leftCount;
-    int leftIcons;
-} HudCounters;
-extern HudCounters g_ship_pickup_table NOT_SDA;
+extern SpaceShipAmmo g_space_ship_ammo_table[2] NOT_SDA;
 extern char g_str_hud_count_format[] NOT_SDA;
 extern int g_pickup_message_kind MACRO_ADDR;
 extern int g_pickup_message_amount MACRO_ADDR;
@@ -37,7 +30,7 @@ extern u64 g_hud_color_word_right MACRO_ADDR;
 extern u8 *g_space_hud_ship_moby __attribute__((sda));
 extern float g_space_hud_frame_x __attribute__((sda)), g_space_hud_frame_y __attribute__((sda));
 extern u64 g_space_hud_progress_bar_color __attribute__((sda)), g_space_hud_health_bar_color __attribute__((sda));
-extern int ref_L22_003A5018_05 __attribute__((sda));
+extern int g_pickup_message_timer_any __attribute__((sda));
 extern float g_space_hud_hint_y_scale __attribute__((sda));
 extern int g_space_hud_bar_anchor_width __attribute__((sda));
 extern int g_space_hud_bar_anchor_height __attribute__((sda));
@@ -100,7 +93,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 
 static __inline__ int screen_coord(int mode, float value, float offset)
 {
-    float scaled = value * g_hud_l22_scale + 0.5f;
+    float scaled = value * g_hud_scale_l22 + 0.5f;
 
     if (mode == 1)
         return (int)(scaled + offset);
@@ -113,49 +106,49 @@ int DrawSpaceCombatHud_pal(void) {
     char text_buffer[64];
     char *text;
     union { u64 d[2]; u32 w[4]; } colours;
-    u8 box[32];
-    Moby *obj = g_space_hud_ship_moby;
-    SpaceShipVars *vars = obj->pvars;
-    int y;
-    int one, one2;
-    int colour;
+    u8 text_window[32];
+    Moby *ship = g_space_hud_ship_moby;
+    SpaceShipVars *vars = ship->pvars;
+    int bar_y;
+    int frame_one, icon_frame_one;
+    int text_color;
     char *label, *hint;
 
     {
-        void *sprite = (void *)(u32)image_table_find(g_hud_l22_sprite_base + 0x8710, 0xC3);
+        void *sprite = (void *)(u32)image_table_find(g_hud_sprite_base_l22 + 0x8710, 0xC3);
         float sy = (float)screen_coord(g_hud_label_mode, g_space_hud_frame_y, 3.0f);
         gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, g_space_hud_frame_x, sy, 1.0f, 1.0f, 0.0f);
     }
     {
-        void *sprite = (void *)(u32)image_table_find(g_hud_l22_sprite_base + 0x8710, 0xC4);
+        void *sprite = (void *)(u32)image_table_find(g_hud_sprite_base_l22 + 0x8710, 0xC4);
         float sy = (float)screen_coord(g_hud_label_mode, g_space_hud_frame_y, 3.0f);
         gfx_draw_scaled_object_two_axes(sprite, 0x60241700, g_space_hud_frame_x, sy, 1.0f, 1.0f, 0.0f);
     }
     {
-        void *sprite = (void *)(u32)image_table_find(g_hud_l22_sprite_base + 0x8710, 0xC5);
+        void *sprite = (void *)(u32)image_table_find(g_hud_sprite_base_l22 + 0x8710, 0xC5);
         float sy = (float)screen_coord(g_hud_label_mode, g_space_hud_frame_y, 3.0f);
         gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, g_space_hud_frame_x, sy, 1.0f, 1.0f, 0.0f);
     }
     {
-        void *sprite = (void *)(u32)image_table_find(g_hud_l22_sprite_base + 0x8710, 0xC3);
+        void *sprite = (void *)(u32)image_table_find(g_hud_sprite_base_l22 + 0x8710, 0xC3);
         float sy = (float)screen_coord(g_hud_label_mode, g_space_hud_frame_y, 3.0f);
         gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, g_space_hud_frame_x, sy, -1.0f, 1.0f, 0.0f);
     }
     {
-        void *sprite = (void *)(u32)image_table_find(g_hud_l22_sprite_base + 0x8710, 0xC4);
+        void *sprite = (void *)(u32)image_table_find(g_hud_sprite_base_l22 + 0x8710, 0xC4);
         float sy = (float)screen_coord(g_hud_label_mode, g_space_hud_frame_y, 3.0f);
         gfx_draw_scaled_object_two_axes(sprite, 0x60241700, g_space_hud_frame_x, sy, -1.0f, 1.0f, 0.0f);
     }
     {
-        void *sprite = (void *)(u32)image_table_find(g_hud_l22_sprite_base + 0x8710, 0xC5);
+        void *sprite = (void *)(u32)image_table_find(g_hud_sprite_base_l22 + 0x8710, 0xC5);
         float sy = (float)screen_coord(g_hud_label_mode, g_space_hud_frame_y, 3.0f);
         gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, g_space_hud_frame_x, sy, -1.0f, 1.0f, 0.0f);
     }
-    one = 1;
-    { void *sprite = (void *)(u32)GetIconFrame(0xEAA4, one);
-    hud_draw_sprite_gradient(sprite, g_space_hud_gauge_icon_a_x, label_y(sprite, (float)g_space_hud_gauge_icon_a_y, g_hud_l22_scale, 0.5f, 1), g_space_hud_gauge_icon_a_width, g_space_hud_gauge_icon_a_height, g_hud_sprite_gradient); }
+    frame_one = 1;
+    { void *sprite = (void *)(u32)GetIconFrame(0xEAA4, frame_one);
+    hud_draw_sprite_gradient(sprite, g_space_hud_gauge_icon_a_x, label_y(sprite, (float)g_space_hud_gauge_icon_a_y, g_hud_scale_l22, 0.5f, 1), g_space_hud_gauge_icon_a_width, g_space_hud_gauge_icon_a_height, g_hud_sprite_gradient); }
     { void *sprite = (void *)(u32)GetIconFrame(0xEAA4, 0);
-    hud_draw_sprite_gradient(sprite, g_space_hud_gauge_icon_b_x, label_y(sprite, (float)g_space_hud_gauge_icon_b_y, g_hud_l22_scale, 0.5f, 1), g_space_hud_gauge_icon_b_width, g_space_hud_gauge_icon_b_height, g_hud_sprite_gradient); }
+    hud_draw_sprite_gradient(sprite, g_space_hud_gauge_icon_b_x, label_y(sprite, (float)g_space_hud_gauge_icon_b_y, g_hud_scale_l22, 0.5f, 1), g_space_hud_gauge_icon_b_width, g_space_hud_gauge_icon_b_height, g_hud_sprite_gradient); }
 
     {
         float ratio = (float)g_hero.vehicle_hud_time / (float)vars->hud_time_max;
@@ -163,11 +156,11 @@ int DrawSpaceCombatHud_pal(void) {
         colours.d[0] = g_space_hud_progress_bar_color;
         width = g_space_hud_bar_width;
         x = g_space_hud_bar_anchor_x + g_space_hud_bar_anchor_width + g_space_hud_bar_inset;
-        y = g_space_hud_bar_anchor_y + g_space_hud_bar_anchor_height / 2 - g_space_hud_bar_height / 2;
+        bar_y = g_space_hud_bar_anchor_y + g_space_hud_bar_anchor_height / 2 - g_space_hud_bar_height / 2;
         g_space_hud_draw_counter++;
         colours.d[1] = g_hud_color_word_left;
         colours.w[1] = (colours.w[1] & 0xFFFF00FF) | ((int)(ratio * 255.0f) << 8);
-        gfx_draw_screen_rectangle(x, y, x + (int)(ratio * (float)width), y + g_space_hud_bar_height, 0xFFFFF1, &colours);
+        gfx_draw_screen_rectangle(x, bar_y, x + (int)(ratio * (float)width), bar_y + g_space_hud_bar_height, 0xFFFFF1, &colours);
     }
     {
         float ratio = vars->info.health / (float)g_space_ship_max_health;
@@ -178,7 +171,7 @@ int DrawSpaceCombatHud_pal(void) {
         colours.w[0] = (colours.w[1] & 0xFFFF00FF) | ((int)(ratio * 255.0f) << 8);
         height = g_space_hud_bar_height;
         colours.d[1] = g_hud_color_word_right;
-        gfx_draw_screen_rectangle(right - (int)(ratio * (float)width), y, right, y + height, 0xFFFFF1, &colours);
+        gfx_draw_screen_rectangle(right - (int)(ratio * (float)width), bar_y, right, bar_y + height, 0xFFFFF1, &colours);
     }
 
     {
@@ -189,54 +182,54 @@ int DrawSpaceCombatHud_pal(void) {
         void *sprite = (void *)(u32)GetIconFrame(0xEAA5, 0);
         hud_draw_sprite_gradient(sprite, g_space_hud_counter_icon_b_x, screen_coord(g_hud_label_mode, (float)g_space_hud_counter_icon_b_y, 1.0f), g_space_hud_counter_icon_b_width, g_space_hud_counter_icon_b_height, g_hud_sprite_gradient);
     }
-    one2 = 1;
-    sprintf(text_buffer, g_str_hud_count_format, g_ship_pickup_table.leftCount);
+    icon_frame_one = 1;
+    sprintf(text_buffer, g_str_hud_count_format, g_space_ship_ammo_table[1].ammo);
     text = text_buffer;
     {
-    int value = label_y(obj, (float)g_space_hud_left_count_y, g_hud_l22_scale, 0.5f, 1);
-    colour = g_space_hud_count_color;
-    text_draw_centered_medium(g_space_hud_left_count_x, value, colour, text, strlen(text));
+    int value = label_y(ship, (float)g_space_hud_left_count_y, g_hud_scale_l22, 0.5f, 1);
+    text_color = g_space_hud_count_color;
+    text_draw_centered_medium(g_space_hud_left_count_x, value, text_color, text, strlen(text));
     }
-    sprintf(text, g_str_hud_count_format, g_ship_pickup_table.rightCount);
+    sprintf(text, g_str_hud_count_format, g_space_ship_ammo_table[0].ammo);
     {
-    int value = label_y((void *)colour, (float)g_space_hud_right_count_y, g_hud_l22_scale, 0.5f, 1);
-    colour = g_space_hud_count_color;
-    text_draw_centered_medium(g_space_hud_right_count_x, value, colour, text, strlen(text));
+    int value = label_y((void *)text_color, (float)g_space_hud_right_count_y, g_hud_scale_l22, 0.5f, 1);
+    text_color = g_space_hud_count_color;
+    text_draw_centered_medium(g_space_hud_right_count_x, value, text_color, text, strlen(text));
     }
-    if (g_ship_pickup_table.leftIcons) {
-        void *sprite = (void *)(u32)GetIconFrame(0xEAA5, one2);
+    if (g_space_ship_ammo_table[1].second_ammo) {
+        void *sprite = (void *)(u32)GetIconFrame(0xEAA5, icon_frame_one);
         hud_draw_sprite_gradient(sprite, g_space_hud_left_pickup_icon_x, screen_coord(g_hud_label_mode, (float)g_space_hud_left_pickup_icon_y, 1.0f), g_space_hud_pickup_icon_width, g_space_hud_pickup_icon_height, g_hud_sprite_gradient);
     }
-    if (g_ship_pickup_table.leftIcons >= 2) {
+    if (g_space_ship_ammo_table[1].second_ammo >= 2) {
         void *sprite = (void *)(u32)GetIconFrame(0xEAA5, 1);
         int x = g_space_hud_left_pickup_icon_x + g_space_hud_pickup_icon_spacing;
         hud_draw_sprite_gradient(sprite, x, screen_coord(g_hud_label_mode, (float)g_space_hud_left_pickup_icon_y, 1.0f), g_space_hud_pickup_icon_width, g_space_hud_pickup_icon_height, g_hud_sprite_gradient);
     }
-    if (g_ship_pickup_table.rightIcons) {
+    if (g_space_ship_ammo_table[0].second_ammo) {
         void *sprite = (void *)(u32)GetIconFrame(0xEAA5, 1);
         hud_draw_sprite_gradient(sprite, g_space_hud_right_pickup_icon_x, screen_coord(g_hud_label_mode, (float)g_space_hud_right_pickup_icon_y, 1.0f), g_space_hud_pickup_icon_width, g_space_hud_pickup_icon_height, g_hud_sprite_gradient);
     }
-    if (g_ship_pickup_table.rightIcons >= 2) {
+    if (g_space_ship_ammo_table[0].second_ammo >= 2) {
         void *sprite = (void *)(u32)GetIconFrame(0xEAA5, 1);
         int x = g_space_hud_right_pickup_icon_x - g_space_hud_pickup_icon_spacing;
         hud_draw_sprite_gradient(sprite, x, screen_coord(g_hud_label_mode, (float)g_space_hud_right_pickup_icon_y, 1.0f), g_space_hud_pickup_icon_width, g_space_hud_pickup_icon_height, g_hud_sprite_gradient);
     }
-    if (g_pickup_message_kind != -1 && obj->behavior != 10) {
+    if (g_pickup_message_kind != -1 && ship->behavior != 10) {
         switch (g_pickup_message_kind) {
-        case 0: level_l00_call_module_handler_with_arg_9((int)GetLocalizedString(0xEC8), -1); break;
+        case 0: ui_show_help_short_l00((int)GetLocalizedString(0xEC8), -1); break;
         case 2: GetLocalizedString(0x1241); resident_msg_box_init_localized(0x1241, vars->second_ammo_step, -1); break;
         case 1: GetLocalizedString(0x1240); resident_msg_box_init_localized(0x1240, g_pickup_message_amount, -1); break;
         }
-        ref_L22_003A5018_05 = 0;
+        g_pickup_message_timer_any = 0;
         fast_dec_word_timer(&g_pickup_message_timer);
         if (g_pickup_message_timer <= 0) g_pickup_message_kind = -1;
     }
     if (g_space_hud_show_hint) {
-        FontSetWindow(box, 240, 480, 44, 468, 256, label_y(vars, 320.0f, g_space_hud_hint_y_scale, 0.5f, 1), 16, 3);
+        FontSetWindow(text_window, 240, 480, 44, 468, 256, label_y(vars, 320.0f, g_space_hud_hint_y_scale, 0.5f, 1), 16, 3);
         label = GetLocalizedString(0x9FC);
         hint = GetLocalizedString(0xE51);
-        level_forward_draw_args(box, 0x80F0F0F0, label, 0, 0, -1, 0, hint, 0, 0);
+        level_forward_draw_args(text_window, 0x80F0F0F0, label, 0, 0, -1, 0, hint, 0, 0);
     }
-    module_l00_call_handler_2();
+    ui_draw_help_box_l00();
     return 1;
 }

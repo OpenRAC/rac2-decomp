@@ -17,15 +17,15 @@ f32 g_hero_speed_param_b DATA_SECTION(D_L16_001A7CDC) = {
 #include "data_inc/D_L16_001A7CDC.inc"
 };
 
-u8 g_hero_l16_animation_byte_table[8] DATA_SECTION(D_L16_001A7DE0) = {
+u8 g_hero_animation_byte_table_l16[8] DATA_SECTION(D_L16_001A7DE0) = {
 #include "data_inc/D_L16_001A7DE0.inc"
 };
 
-u8 g_hero_l16_state_table[8] DATA_SECTION(D_L16_001A7E00) = {
+u8 g_hero_state_table_l16[8] DATA_SECTION(D_L16_001A7E00) = {
 #include "data_inc/D_L16_001A7E00.inc"
 };
 
-u8 g_hero_l16_state_data[1096] DATA_SECTION(D_L16_001ACE68) = {
+u8 g_hero_state_data_l16[1096] DATA_SECTION(D_L16_001ACE68) = {
 #include "data_inc/D_L16_001ACE68.inc"
 };
 
@@ -87,11 +87,11 @@ s32 g_beam_color_a DATA_SECTION(D_L16_001AF928) = {
 #include "data_inc/D_L16_001AF928.inc"
 };
 
-s32 g_beam_l16_color_b DATA_SECTION(D_L16_001AF92C) = {
+s32 g_beam_color_b_l16 DATA_SECTION(D_L16_001AF92C) = {
 #include "data_inc/D_L16_001AF92C.inc"
 };
 
-f32 g_moby_l16_push_scale DATA_SECTION(D_L16_001B02B0) = {
+f32 g_moby_push_scale_l16 DATA_SECTION(D_L16_001B02B0) = {
 #include "data_inc/D_L16_001B02B0.inc"
 };
 
@@ -139,27 +139,27 @@ f32 g_debris_spin_max DATA_SECTION(D_L16_001B0404) = {
 #include "data_inc/D_L16_001B0404.inc"
 };
 
-f32 g_debris_l16_angle_min DATA_SECTION(D_L16_001B0408) = {
+f32 g_debris_angle_min_l16 DATA_SECTION(D_L16_001B0408) = {
 #include "data_inc/D_L16_001B0408.inc"
 };
 
-f32 g_debris_l16_angle_max DATA_SECTION(D_L16_001B040C) = {
+f32 g_debris_angle_max_l16 DATA_SECTION(D_L16_001B040C) = {
 #include "data_inc/D_L16_001B040C.inc"
 };
 
-s32 g_debris_l16_life_min DATA_SECTION(D_L16_001B0410) = {
+s32 g_debris_life_min_l16 DATA_SECTION(D_L16_001B0410) = {
 #include "data_inc/D_L16_001B0410.inc"
 };
 
-s32 g_debris_l16_life_max DATA_SECTION(D_L16_001B0414) = {
+s32 g_debris_life_max_l16 DATA_SECTION(D_L16_001B0414) = {
 #include "data_inc/D_L16_001B0414.inc"
 };
 
-f32 g_debris_l16_scale_min DATA_SECTION(D_L16_001B0418) = {
+f32 g_debris_scale_min_l16 DATA_SECTION(D_L16_001B0418) = {
 #include "data_inc/D_L16_001B0418.inc"
 };
 
-f32 g_debris_l16_scale_max DATA_SECTION(D_L16_001B041C) = {
+f32 g_debris_scale_max_l16 DATA_SECTION(D_L16_001B041C) = {
 #include "data_inc/D_L16_001B041C.inc"
 };
 
@@ -275,7 +275,7 @@ s32 g_burst_count DATA_SECTION(D_L16_001B10E0) = {
 #include "data_inc/D_L16_001B10E0.inc"
 };
 
-f32 g_burst_l16_particle_count DATA_SECTION(D_L16_001B10E4) = {
+f32 g_burst_particle_count_l16 DATA_SECTION(D_L16_001B10E4) = {
 #include "data_inc/D_L16_001B10E4.inc"
 };
 
@@ -335,15 +335,15 @@ f32 g_snivelak_shot_scale DATA_SECTION(D_L16_001B1500) = {
 #include "data_inc/D_L16_001B1500.inc"
 };
 
-f32 g_explosion_l16_inner_scale DATA_SECTION(D_L16_001B1508) = {
+f32 g_explosion_inner_scale_l16 DATA_SECTION(D_L16_001B1508) = {
 #include "data_inc/D_L16_001B1508.inc"
 };
 
-f32 g_explosion_l16_outer_scale DATA_SECTION(D_L16_001B150C) = {
+f32 g_explosion_outer_scale_l16 DATA_SECTION(D_L16_001B150C) = {
 #include "data_inc/D_L16_001B150C.inc"
 };
 
-s32 g_explosion_l16_flash_life DATA_SECTION(D_L16_001B1510) = {
+s32 g_explosion_flash_life_l16 DATA_SECTION(D_L16_001B1510) = {
 #include "data_inc/D_L16_001B1510.inc"
 };
 
@@ -365,7 +365,7 @@ Words128 g_effect_quad_pad DATA_SECTION(D_L16_001B15D0) = {
 #include "data_inc/D_L16_001B15D0.inc"
 };
 
-s32 g_sparkle_l16_color DATA_SECTION(D_L16_001B15E0) = {
+s32 g_sparkle_color_l16 DATA_SECTION(D_L16_001B15E0) = {
 #include "data_inc/D_L16_001B15E0.inc"
 };
 
@@ -373,7 +373,7 @@ s32 g_sparkle_lifetime_min DATA_SECTION(D_L16_001B15E8) = {
 #include "data_inc/D_L16_001B15E8.inc"
 };
 
-f32 g_sparkle_l16_speed_min DATA_SECTION(D_L16_001B15F0) = {
+f32 g_sparkle_speed_min_l16 DATA_SECTION(D_L16_001B15F0) = {
 #include "data_inc/D_L16_001B15F0.inc"
 };
 
@@ -785,11 +785,11 @@ f32 g_curved_projectile_weight_limit DATA_SECTION(D_L16_001B1C5C) = {
 
 f32 g_spark_dir_speed_min DATA_SECTION(D_L16_001B1C60) = 0;
 
-f32 g_spark_l16_up_speed_min DATA_SECTION(D_L16_001B1C68) = {
+f32 g_spark_up_speed_min_l16 DATA_SECTION(D_L16_001B1C68) = {
 #include "data_inc/D_L16_001B1C68.inc"
 };
 
-f32 g_spark_l16_up_speed_max DATA_SECTION(D_L16_001B1C6C) = {
+f32 g_spark_up_speed_max_l16 DATA_SECTION(D_L16_001B1C6C) = {
 #include "data_inc/D_L16_001B1C6C.inc"
 };
 
@@ -817,7 +817,7 @@ f32 g_marker_spin_speed DATA_SECTION(D_L16_001B1CA0) = {
 #include "data_inc/D_L16_001B1CA0.inc"
 };
 
-f32 g_marker_l16_rise_speed DATA_SECTION(D_L16_001B1CA4) = {
+f32 g_marker_rise_speed_l16 DATA_SECTION(D_L16_001B1CA4) = {
 #include "data_inc/D_L16_001B1CA4.inc"
 };
 
@@ -847,11 +847,11 @@ f32 g_shockwave_radius_limit DATA_SECTION(D_L16_001B1FF4) = {
 #include "data_inc/D_L16_001B1FF4.inc"
 };
 
-s32 g_ribbon_l16_param_a DATA_SECTION(D_L16_001B1FF8) = {
+s32 g_ribbon_param_a_l16 DATA_SECTION(D_L16_001B1FF8) = {
 #include "data_inc/D_L16_001B1FF8.inc"
 };
 
-u32 g_ribbon_l16_inner_color DATA_SECTION(D_L16_001B2000) = {
+u32 g_ribbon_inner_color_l16 DATA_SECTION(D_L16_001B2000) = {
 #include "data_inc/D_L16_001B2000.inc"
 };
 

@@ -10,8 +10,6 @@
 #include "game/audio.h"
 #include "game/math.h"
 
-
-extern void part_reset_emitter_slot_effect(char *);
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 extern int gfx_swap_packed_color_channels(int,int);
 extern char *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);

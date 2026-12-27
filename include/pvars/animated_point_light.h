@@ -4,6 +4,8 @@
 #include "common.h"
 #include "structs/vector.h"
 
+struct Moby;
+
 /* How one colour of the light goes up and down, in hundredths; rise and fall are for each frame. */
 typedef struct LightCycle {
     /* 0x00 */ u8 initial;
@@ -21,7 +23,7 @@ typedef struct LightCycle {
 typedef struct AnimatedPointLightVars {
     /* 0x00 */ Vec4 offset; /* w keeps a copy of flags */
     /* 0x10 */ Vec4 origin; /* w is the delay before the light starts, a byte */
-    /* 0x20 */ void *parent;
+    /* 0x20 */ struct Moby *parent;
     /* 0x24 */ u8 intensity;
     /* 0x25 */ LightCycle color[3];
     /* 0x34 */ f32 initial_radius;

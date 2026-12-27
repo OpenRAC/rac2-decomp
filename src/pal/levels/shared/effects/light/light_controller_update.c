@@ -6,6 +6,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 #include "globals/light_matrix_entry.h"
 
 typedef struct State_L04_00454BF8 {
@@ -39,7 +40,6 @@ typedef struct State_L04_00454BF8 {
     f32 period;          
     f32 step;            
 } State_L04_00454BF8;
-extern f32 ComputePeriodicLightBlend(void *, f32);
 extern void set_shrub_color(void *, int, int, int);
 extern void *part_spawn_effect_record(void *, int, float);
 extern s32 g_tie_group_count_l04 __attribute__((sda));

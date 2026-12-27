@@ -6,7 +6,7 @@
 
 extern PlayerStats g_player_stats __attribute__((sda));
 extern PlayerDamageScale g_player_damage_scale;
-extern void module_l00_call_handler_with_arg_4_us2(int argument);
+extern void ui_show_meter_l00_us2(int argument);
 
 /* Subtract scaled damage, clamp health to zero, and notify the registered handler. */
 void AdjustPlayerHealth_us2(int amount)
@@ -31,5 +31,5 @@ void AdjustPlayerHealth_us2(int amount)
     g_hero.health.hp -= damage;
     if (g_hero.health.hp < 0)
         g_hero.health.hp = 0;
-    module_l00_call_handler_with_arg_4_us2(360);
+    ui_show_meter_l00_us2(360);
 }

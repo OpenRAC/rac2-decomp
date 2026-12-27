@@ -5,7 +5,7 @@
 
 /*
  * Class 2121.
- * Its update: rising_l06_platform_update.
+ * Its update: rising_platform_update_l06.
  */
 typedef struct RisingPlatformVars {
     /* 0x00 */ MobyBlocks blocks;

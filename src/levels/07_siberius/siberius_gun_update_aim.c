@@ -20,7 +20,7 @@ void siberius_gun_update_aim(Moby *moby)
     SiberiusBossVars *vars = moby->pvars;
     f32 angle, pitch, limit;
     if (moby->behavior != 2) ship_attach_parts(moby);
-    gfx_update_color_fade(moby, (u8 *)vars + 0x160);
+    gfx_update_color_fade(moby, &vars->fade);
     if (moby->behavior < 2) hud_start_overlay(6, 0, vars->info.health / IntToFloat(vars->info.max_health));
     moby->state_time++;
     fast_dec_word_timer(&vars->hit_delay);

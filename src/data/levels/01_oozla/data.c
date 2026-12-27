@@ -17,7 +17,7 @@ f32 g_beam_corner_vertices[9][4] DATA_SECTION(D_L01_00290030) = {
 #include "data_inc/D_L01_00290030.inc"
 };
 
-f32 g_beam_l01_uv_table[9][2] DATA_SECTION(D_L01_002900C0) = {
+f32 g_beam_uv_table_l01[9][2] DATA_SECTION(D_L01_002900C0) = {
 #include "data_inc/D_L01_002900C0.inc"
 };
 
@@ -41,7 +41,7 @@ s32 g_launcher_command_table[26] DATA_SECTION(D_L01_00297BF0) = {
 #include "data_inc/D_L01_00297BF0.inc"
 };
 
-s16 **g_message_l01_trigger_lists[26] DATA_SECTION(D_L01_002A17A0) = {
+s16 **g_message_trigger_lists_l01[26] DATA_SECTION(D_L01_002A17A0) = {
 #include "data_inc/D_L01_002A17A0.inc"
 };
 
@@ -49,7 +49,7 @@ char g_str_moby_debug_format[96] DATA_SECTION(D_L01_002A4370) = {
 #include "data_inc/D_L01_002A4370.inc"
 };
 
-void *g_level_l01_pointer_table[20] DATA_SECTION(D_L01_002A4420) = {
+void *g_level_pointer_table_l01[20] DATA_SECTION(D_L01_002A4420) = {
 #include "data_inc/D_L01_002A4420.inc"
 };
 
@@ -77,7 +77,7 @@ ParticleConfig g_burst_particle_config DATA_SECTION(D_L01_002A4E78) = {
 #include "data_inc/D_L01_002A4E78.inc"
 };
 
-char g_str_l01_message_trigger_debug_2[80] DATA_SECTION(D_L01_002A50F0) = {
+char g_str_message_trigger_debug_2_l01[80] DATA_SECTION(D_L01_002A50F0) = {
 #include "data_inc/D_L01_002A50F0.inc"
 };
 

@@ -12,16 +12,14 @@
  * Behavior:
  *   - Saves RA on stack
  *   - Calls SetupGifPaging(0)
- *   - Calls resident_choice_list_draw()
+ *   - Calls ui_draw_choice_list()
  *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
  */
 extern void SetupGifPaging(long);
 
-
 unsigned long long gadgets_page_draw_pal(void);
-
 
 void SetupGifPaging(long);
 
@@ -33,7 +31,7 @@ void DoGifPaging(void);
  * Disassembly summary:
  * - Saves return address on stack
  * - Calls SetupGifPaging(0) (with zero argument)
- * - Calls resident_helpdesk_screen_draw()
+ * - Calls ui_draw_helpdesk_screen()
  * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
@@ -50,13 +48,10 @@ extern void SetupGifPaging(long arg0);
 /* External functions declared with exact aliases from task.externals */
 extern void SetupGifPaging(long param_1);
 
-
-
 extern MenuGrid g_menu_highlight_state;
 extern char *g_menu_highlight_base;
 extern int g_menu_highlight_timer;
 extern UiState *g_ui[] __attribute__((sda));
-extern int resident_item_screen_update(int);
 
 /* The same flag dispatch as quick_select_page_update between two reads of menu_get_setting_value, then, when
    g_ui[0] is set, clears bit 2 of the word at g_menu_highlight_base + 0x10 if the two reads agree,
@@ -78,7 +73,7 @@ int items_page_update_pal(void) {
     } else if (flags & 0x900) {
         result = 1;
     } else {
-        resident_item_screen_update(flags);
+        ui_update_item_screen(flags);
     }
 after_first:
     if (g_ui[0] == 0)
@@ -97,7 +92,6 @@ after_first:
 }
 
 extern UiState *g_ui[] __attribute__((sda));
-extern int item_screen_get_selected_text(void *);
 
 /* Points the object at the menu panel data, if a panel exists. */
 int items_page_text_update_pal(char *object) {

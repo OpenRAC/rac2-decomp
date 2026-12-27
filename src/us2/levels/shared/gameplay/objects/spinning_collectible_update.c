@@ -33,7 +33,7 @@ extern int g_cutscene_active_flag_l05 __attribute__((sda));
 extern int g_weapon_wheel_slot_seven_l05[] __attribute__((sda));
 extern void value_set_entry_by_index_us2(int, int);
 extern void cam_blend_moby_update(void *);
-extern void bobbing_l01_moby_update(void *);
+extern void bobbing_moby_update_l01(void *);
 
 typedef union { float f[0x40]; int i[0x40]; s16 h[0x80]; u16 uh[0x80]; } Fields;
 
@@ -89,7 +89,7 @@ void spinning_collectible_update_us2(Moby *actor)
         qcopy(actor->position, g_hero.motion.pos);
         qcopy(actor->rot, g_hero.motion.rot);
         if (actor->seq == 1) {
-            bobbing_l01_moby_update(actor);
+            bobbing_moby_update_l01(actor);
             if (math_random_int_below(10) == 0)
                 part_spawn_sparkle_drift(actor);
             if (actor->anim_flags & MOBY_ANIM_ENDED) {

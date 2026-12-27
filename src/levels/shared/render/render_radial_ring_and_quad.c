@@ -26,7 +26,7 @@ typedef struct RenderRadialRingAndQuadVars {
 
 extern short g_lightning_arc_alphas[] MACRO_ADDR;
 extern char g_lightning_arc_points[], g_scrolling_ribbon_points[];
-extern short g_ribbon_l00_param_a, g_ribbon_l00_param_b;
+extern short g_ribbon_param_a_l00, g_ribbon_param_b_l00;
 extern CameraSystem g_camera_l00;
 extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern float g_scrolling_ribbon_param_a __attribute__((sda)), g_scrolling_ribbon_param_b __attribute__((sda)), g_scrolling_ribbon_param_c __attribute__((sda)), g_scrolling_ribbon_param_d __attribute__((sda));
@@ -52,8 +52,8 @@ void RenderRadialRingAndQuad(Moby *object)
     float radius, spread;
     for (remaining = 3; remaining >= 0; indices++, records += 0x50, remaining--)
         DrawScrollingRibbonWithFadedEnds(records, *indices, *indices, 5, g_scrolling_ribbon_param_a, g_scrolling_ribbon_param_b, 0.2f);
-    DrawScrollingRibbonWithFadedEnds(g_scrolling_ribbon_points, g_ribbon_l00_param_a, g_ribbon_l00_param_a, 5, g_scrolling_ribbon_param_c, g_scrolling_ribbon_param_d, 0.2f);
-    DrawScrollingRibbonWithFadedEnds(g_scrolling_ribbon_points + 0x50, g_ribbon_l00_param_b, g_ribbon_l00_param_b, 5, g_scrolling_ribbon_param_c, g_scrolling_ribbon_param_d, 0.2f);
+    DrawScrollingRibbonWithFadedEnds(g_scrolling_ribbon_points, g_ribbon_param_a_l00, g_ribbon_param_a_l00, 5, g_scrolling_ribbon_param_c, g_scrolling_ribbon_param_d, 0.2f);
+    DrawScrollingRibbonWithFadedEnds(g_scrolling_ribbon_points + 0x50, g_ribbon_param_b_l00, g_ribbon_param_b_l00, 5, g_scrolling_ribbon_param_c, g_scrolling_ribbon_param_d, 0.2f);
     qcopy(&position, context->unk_10);
     gravity_get_up_direction(&position, &axis, 1);
     FastVecSub(&direction, g_camera_l00.pos, &position);

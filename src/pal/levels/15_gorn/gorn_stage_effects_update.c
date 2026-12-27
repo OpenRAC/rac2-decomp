@@ -63,7 +63,7 @@ void gorn_stage_effects_update_pal(void)
 
     moby = g_scene_playback_state_l15.objects[2];
     if (g_scene_playback_state_l15.frame == 11) {
-        vec_fast_to_int_helper((*(char * *)((char *)moby + 0x58)) + 0x10, &scratch.effect.b);
+        vec_fast_to_int_helper((moby->cur_frame_data) + 0x10, &scratch.effect.b);
         quaternion_to_rotation_basis(&scratch.effect.b, moby->rot_rows[0]);
         moby_compute_local_point(moby, &scratch.effect.a, 4, 3, 5);
         part_spawn_shockwave_burst(&scratch.effect.a, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 1.5f);

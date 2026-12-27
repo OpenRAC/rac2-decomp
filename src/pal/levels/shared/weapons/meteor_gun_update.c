@@ -12,18 +12,18 @@
 #include "vector_math.h"
 #include "game/camera.h"
 #include "game/hero.h"
+#include "game/render.h"
 
 extern char g_meteor_gun_muzzle[] __attribute__((sda));
 extern void meteor_gun_draw_glow(void);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern char *projectile_spawn_small_pal(char *, int, void *, void *);
-extern void ref_L00_003EA540_00(void *, char *);
 
 /* Updates the Meteor Gun weapon: fires a shot when the player presses the button and the gun is ready (PAL: 50 Hz). */
 void meteor_gun_update_pal(Moby *self)
 {
-    float direction[4];
-    int scratch[4];
+    float v[4];
+    int tmp[4];
     MeteorGunVars *vars = self->pvars;
     int ready = 1;
     Moby *shot;
@@ -45,18 +45,18 @@ void meteor_gun_update_pal(Moby *self)
         self->state = 1;
         vars->unk_0C = 0;
         vars->charge = 0;
-        vars->shot_slot = AcquireEntitySlot(self, 0, scratch);
+        vars->shot_slot = AcquireEntitySlot(self, 0, tmp);
         vars->buffer = level_get_slot_body(self->oclass, vars->shot_slot);
         /* Fall through. */
     case 1:
         if (fast_dec_float_timer(vars) && ready && g_hero.items[0].ready_frames >= 19 &&
             (g_pad_state.held & g_hero.items[0].button_mask) &&
             !g_hero.item_use_locked && weapon_spend_ammo(-1, 1)) {
-            vec_clear_128(direction);
-            direction[1] = -1.0f;
-            matrix_mul_vec3(direction, direction, self->rot_rows);
+            vec_clear_128(v);
+            v[1] = -1.0f;
+            matrix_mul_vec3(v, v, self->rot_rows);
             moby_transform_joint_to_world(self, 0, g_meteor_gun_muzzle);
-            shot = projectile_spawn_small_pal(self, vars->shot_slot, g_meteor_gun_muzzle, direction);
+            shot = projectile_spawn_small_pal(self, vars->shot_slot, g_meteor_gun_muzzle, v);
             PlayMobySound(0, 0, self);
             if (self->next_seq != 2)
                 anim_start_blended_pal(self, 2, 0, 0);
@@ -73,5 +73,5 @@ void meteor_gun_update_pal(Moby *self)
             PlayMobySound(2, 0, self);
         }
     }
-    ref_L00_003EA540_00(meteor_gun_draw_glow, self);
+    gfx_register_overlay_draw_callback(meteor_gun_draw_glow, self);
 }

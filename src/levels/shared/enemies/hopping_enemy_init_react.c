@@ -7,15 +7,14 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/animation.h"
+#include "game/enemies.h"
 extern int g_robot_kill_counter[3] __attribute__((sda));
 extern int g_spherical_world_l12 __attribute__((sda));
 extern char *g_areas_l12[3] __attribute__((sda));
 extern char g_spherical_world_center_l12[16] __attribute__((sda));
 extern CameraSystem g_camera_l12;
 extern float g_hopping_enemy_hop_rate __attribute__((sda));
-extern void hopping_enemy_alert_group(void *);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
-
 
 /* Sets up the hopping enemy on its first frame, then handles its hit reactions and its distance check to the hero. */
 void hopping_enemy_init_react(Moby *obj) {

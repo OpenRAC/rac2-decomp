@@ -2,9 +2,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
-
-extern float math_closest_point_on_segment_2d(float *, const float *, const float *, const float *);
-extern float vec_measure_distance_with_height(void *, void *, float);
+#include "game/math.h"
+#include "game/particles.h"
 
 /* Return the distance to the segment and write the nearest projected point. */
 float ProjectPointOntoSegment(Vec4 *out, const Vec4 *point, const Vec4 *start, const Vec4 *end, float height) {

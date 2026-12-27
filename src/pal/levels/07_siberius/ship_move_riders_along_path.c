@@ -32,12 +32,12 @@ extern CameraSystem g_camera_l07;
 extern f32 g_ship_rider_height_step __attribute__((sda));
 extern f32 g_ship_rider_turn_step __attribute__((sda));
 extern f32 g_ship_rider_bend __attribute__((sda));
-typedef struct {u8 pad[0xe0];f32 pathpos[5];u8 *objects[5];u8 pad108[0x1a0-0x108];f32 target;f32 speed;} State;
+typedef struct {u8 pad[0xe0];f32 pathpos[5];u8 *objects[5];u8 pad108[0x1a0-0x108];f32 target;f32 speed;} ShipMoveRidersState;
 /* Moves the five path riders along their path every frame and updates their sounds and effects. Also handles the player standing on one of them (PAL: 50 Hz timings). */
 void ship_move_riders_along_path_pal(Moby *moby)
 {
- f32 old_position[4],old_rotation[4],delta[4],relative[4];
- s32 wheel,sound_id;
+ f32 oldpos[4],oldrot[4],delta[4],relative[4];
+ s32 joint_index,sound_id;
  f32 step,target,speed,bend;
  Moby *child;
  u8 *child_vars;
@@ -45,11 +45,11 @@ void ship_move_riders_along_path_pal(Moby *moby)
  VoicePoolRow *sound_slot;
  s32 path_id=vars->pathid;
  LevelPath *path;
- State *ship_state=(State *)vars;
+ ShipMoveRidersState *path_state=(ShipMoveRidersState *)vars;
  g_turret_target_moby_l07=0;
  path=(int *)g_paths_l07[path_id];
- target=ship_state->target;
- speed=ship_state->speed;
+ target=path_state->target;
+ speed=path_state->speed;
  ApproachValue(&vars->fly_height,target,speed);
  sound_slot=VOICE_ROW(vars->sound);
  if((u8 *)sound_slot->voice.moby!=moby || !sound_slot->voice.state) vars->sound=PlayMobySound(2,12,moby);
@@ -58,24 +58,24 @@ void ship_move_riders_along_path_pal(Moby *moby)
  {
  s32 i;
  for(i=0;i<5;i++) {
-  child=ship_state->objects[i];
+  child=path_state->objects[i];
   child_vars=child->pvars;
-  qcopy_nc(old_position,child->position);
-  qcopy_nc(old_rotation,child->rot);
-  path_sample_position((int *)path,1,child->position,child->rot,0,ship_state->pathpos[i]);
+  qcopy_nc(oldpos,child->position);
+  qcopy_nc(oldrot,child->rot);
+  path_sample_position((int *)path,1,child->position,child->rot,0,path_state->pathpos[i]);
   bend=g_ship_rider_bend;
   child->position[2]+=g_ship_rider_height_step;
-  path_compute_heading_and_tilt((int *)path,ship_state->pathpos[i],child->rot,bend);
+  path_compute_heading_and_tilt((int *)path,path_state->pathpos[i],child->rot,bend);
   refresh_moby_spatial_bounds(child);
-  ship_state->pathpos[i]+=vars->fly_height;
-  if(ship_state->pathpos[i]>=(f32)path->count) ship_state->pathpos[i]-=(f32)path->count;
+  path_state->pathpos[i]+=vars->fly_height;
+  if(path_state->pathpos[i]>=(f32)path->count) path_state->pathpos[i]-=(f32)path->count;
   step=g_ship_rider_turn_step*PAL_SPEED(DEG_PER_SEC(1));
-  for(wheel=0;wheel<8;wheel++) *(f32 *)(child_vars+0x15b4+wheel*0x20)=FastAddRotations(*(f32 *)(child_vars+0x15b4+wheel*0x20),step);
-  FastVecSub(delta,child->position,old_position);
-  moby_ride_from_poses(child_vars+0x20,delta,old_rotation,child->rot);
+  for(joint_index=0;joint_index<8;joint_index++) *(f32 *)(child_vars+0x15b4+joint_index*0x20)=FastAddRotations(*(f32 *)(child_vars+0x15b4+joint_index*0x20),step);
+  FastVecSub(delta,child->position,oldpos);
+  moby_ride_from_poses(child_vars+0x20,delta,oldrot,child->rot);
   if(g_hero.platform_moby==child || (*(u8 **)(child_vars+0x108) && g_hero.platform_moby==*(u8 **)(child_vars+0x108)) || (*(u8 **)(child_vars+0x10c) && g_hero.platform_moby==*(u8 **)(child_vars+0x10c))) {
    g_turret_target_moby_l07=child;
-   snow_emitter_update_effect(ship_state->pathpos[i]);
+   snow_emitter_update_effect(path_state->pathpos[i]);
   }
   cam_mode_noop(child);
   swingshot_nodes_update_attached(child);

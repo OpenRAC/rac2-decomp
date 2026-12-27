@@ -13,6 +13,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/hero.h"
 extern Moby *g_moby_pool_start_l17 __attribute__((sda));
 typedef struct {
     s32 i00;
@@ -101,10 +102,8 @@ extern float g_grulch_frame_scalar __attribute__((sda));
 extern u8 g_grulch_init_bytes[4] __attribute__((sda));
 extern CameraSystem g_camera_l17;
 extern char g_str_returned_null[];
-extern void MoveCtl_Init(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
-extern void moby_l17_set_group_alert_flag(void *);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
 extern void STUB_printf(void *, ...);
 
@@ -195,7 +194,7 @@ void grulch_init_state_check_hits_pal(Moby *obj)
             vars->iF0 = 0;
             vars->fF4 = PAL_SPEED(PER_SEC(DEG(2880)));
         }
-        moby_l17_set_group_alert_flag(obj);
+        moby_set_group_alert_flag_l17(obj);
     }
     vars->h404 = weapon_select_aim_target(obj, -1, 0, 0, 15.0f, 3.0f);
     target = vars->target;

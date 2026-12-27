@@ -4,6 +4,7 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "game/text.h"
+
 extern char g_level_challenge_state_l10[];
 extern ShipItem g_ship_items_l10[];
 extern int g_selected_mission_kind __attribute__((sda));
@@ -26,6 +27,8 @@ void mission_reset_counters_alt_pal(void) {
     *(int *)(state + 0x28) = 100;
     *(int *)(state + 0xC) = 0;
     g_feltzin_needs_reset_l10 = 1;
+    *(int *)(state + 0x2C) = 1;
+    *(int *)(state + 0x28) = 100;
     g_mission_initialized = 0;
     *(int *)(state + 0x14) = 0;
     *(int *)(state + 0x2C) = 1;

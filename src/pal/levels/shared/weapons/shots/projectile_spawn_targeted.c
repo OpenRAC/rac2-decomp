@@ -28,7 +28,6 @@ typedef struct {
 } SpawnData;
 
 
-extern void moby_transform_offset_to_world(void *, void *);
 
 extern int g_projectile_slot_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index NOT_SDA;
@@ -39,24 +38,24 @@ extern char g_homing_moby_index_list[] __attribute__((sda));
 
 /* Spawns a targeted projectile: sets its direction basis from the owner or target, its spread, speed and lifetime, and a light slot. */
 Moby *projectile_spawn_targeted_pal(Moby *owner, char *pos, Moby *target, char *arg,
-                               float scale, float lo, float hi, float unused)
+                               float aim_height, float spread_min, float spread_max, float unused)
 {
-    float v[4] __attribute__((aligned(16)));
+    float aim_point[4] __attribute__((aligned(16)));
     float w[4] __attribute__((aligned(16)));
     float tmp[4] __attribute__((aligned(16)));
-    Moby *obj = CreateMoby(0x5da);
+    Moby *projectile = CreateMoby(0x5da);
     SpawnData *data;
     float *basis;
     float speed;
     unsigned char on = 1;
 
-    if (obj) {
-        obj->update_dist = 255;
-        obj->in_view = on;
-        obj->state = 0;
-        obj->draw_dist = 255;
-        obj->flags |= 0x100;
-        data = obj->pvars;
+    if (projectile) {
+        projectile->update_dist = 255;
+        projectile->in_view = on;
+        projectile->state = 0;
+        projectile->draw_dist = 255;
+        projectile->flags |= 0x100;
+        data = projectile->pvars;
 
         if ((unsigned)g_projectile_slot_index >= 9)
             g_projectile_slot_index = 0;
@@ -67,43 +66,43 @@ Moby *projectile_spawn_targeted_pal(Moby *owner, char *pos, Moby *target, char *
         }
 
         speed = (&g_weapon_table_l00[g_targeted_weapon_index])->shot_speed * (0.020000001f);
-        qcopy(obj->position, pos);
+        qcopy(projectile->position, pos);
 
         if (target) {
-            FastVecScale(w, target->rot_rows[2], scale);
-            FastVecAdd(v, target->position, w);
+            FastVecScale(w, target->rot_rows[2], aim_height);
+            FastVecAdd(aim_point, target->position, w);
         } else {
             /* A plain quadword store, not qzero: reload loads its zero into a register,
              * which moves on the reload registers below, and $zero replaces it after reload. */
-            *(VecQuad *)v = 0;
+            *(VecQuad *)aim_point = 0;
         }
 
         if (g_hero.item_near_wall == 1) {
-            vec_scale_to_length(obj->rot_rows[0], owner->rot_rows[1], -1.0f);
-            FastVecScale(obj->rot_rows[1], owner->rot_rows[0], -1.0f);
-            qcopy(obj->rot_rows[2], owner->rot_rows[2]);
-            basis = obj->rot_rows[0];
+            vec_scale_to_length(projectile->rot_rows[0], owner->rot_rows[1], -1.0f);
+            FastVecScale(projectile->rot_rows[1], owner->rot_rows[0], -1.0f);
+            qcopy(projectile->rot_rows[2], owner->rot_rows[2]);
+            basis = projectile->rot_rows[0];
         } else if (target) {
-            float *direction = obj->rot_rows[0];
-            FastVecSub(direction, v, obj->position);
+            float *direction = projectile->rot_rows[0];
+            FastVecSub(direction, aim_point, projectile->position);
             vec_scale_to_length(direction, direction, 1.0f);
-            FastVecCross(obj->rot_rows[1], direction, (((Moby *)g_hero.moby))->rot_rows[2]);
-            vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], 1.0f);
-            FastVecCross(obj->rot_rows[2], obj->rot_rows[1], direction);
+            FastVecCross(projectile->rot_rows[1], direction, (((Moby *)g_hero.moby))->rot_rows[2]);
+            vec_scale_to_length(projectile->rot_rows[1], projectile->rot_rows[1], 1.0f);
+            FastVecCross(projectile->rot_rows[2], projectile->rot_rows[1], direction);
             basis = direction;
         } else {
-            qcopy(obj->rot_rows[0], g_hero.facing);
-            basis = obj->rot_rows[0];
+            qcopy(projectile->rot_rows[0], g_hero.facing);
+            basis = projectile->rot_rows[0];
             if (g_hero.item_mode)
                 math_compute_aim_direction(basis, pos, 1.0f, 75.0f, DEG(30));
-            FastVecCross(obj->rot_rows[1], basis, g_hero.basis[2]);
-            vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], 1.0f);
-            FastVecCross(obj->rot_rows[2], obj->rot_rows[1], basis);
+            FastVecCross(projectile->rot_rows[1], basis, g_hero.basis[2]);
+            vec_scale_to_length(projectile->rot_rows[1], projectile->rot_rows[1], 1.0f);
+            FastVecCross(projectile->rot_rows[2], projectile->rot_rows[1], basis);
         }
 
-        obj->rot_rows[0][3] = obj->rot_rows[1][3] = obj->rot_rows[2][3] = 0.0f;
+        projectile->rot_rows[0][3] = projectile->rot_rows[1][3] = projectile->rot_rows[2][3] = 0.0f;
         data->owner = owner;
-        data->spread = math_random_float_range(lo, hi);
+        data->spread = math_random_float_range(spread_min, spread_max);
         if (target)
             data->spread = 0;
         data->turn = math_random_signed_float_range(6.0f, 10.0f);
@@ -117,17 +116,17 @@ Moby *projectile_spawn_targeted_pal(Moby *owner, char *pos, Moby *target, char *
 
         if (g_spherical_world_l00[0]) {
             float projection;
-            gravity_get_up_direction(obj->position, w, 1);
+            gravity_get_up_direction(projectile->position, w, 1);
             projection = FastVecDot(w, data->basis);
             FastVecScale(tmp, w, projection);
             FastVecSub(data->basis, data->basis, tmp);
         }
 
         if (target) {
-            TargetInfo *state = moby_get_target_info(target);
-            if (state) {
-                *(unsigned short *)&state->unk_1E |= 0x80;
-                if (state->unk_0B[0])
+            TargetInfo *target_vars = moby_get_target_info(target);
+            if (target_vars) {
+                *(unsigned short *)&target_vars->unk_1E |= 0x80;
+                if (target_vars->unk_0B[0])
                     data->enabled = 0;
             }
         }
@@ -135,27 +134,27 @@ Moby *projectile_spawn_targeted_pal(Moby *owner, char *pos, Moby *target, char *
         data->life = FloatToInt(75.0f / speed);
 
         if (target) {
-            FastVecScale(w, target->rot_rows[2], scale);
+            FastVecScale(w, target->rot_rows[2], aim_height);
             FastVecAdd(w, target->position, w);
             data->position[0] = w[0];
             data->position[1] = w[1];
             data->position[2] = w[2];
-            data->scale = scale;
+            data->scale = aim_height;
         }
 
         vec_copy(w, owner->position);
         w[2] = ((float *)pos)[2];
 
         if (CollLine(w, pos, 0, g_hero.moby, 0)) {
-            obj->command = on;
-            qcopy(obj->position, g_collision_hit_l00.point.i);
+            projectile->command = on;
+            qcopy(projectile->position, g_collision_hit_l00.point.i);
         }
 
-        moby_transform_offset_to_world(obj, g_projectile_offset_points + (data->material << 6));
-        refresh_moby_spatial_bounds(obj);
-        AddMobyToIndexList(obj, g_homing_moby_index_list, 31);
-        obj->scale *= 2.5f;
-        data->sound = part_alloc_effect_slot(obj, 0, 1.0f, 1.0f, 1.0f);
+        moby_transform_offset_to_world(projectile, g_projectile_offset_points + (data->material << 6));
+        refresh_moby_spatial_bounds(projectile);
+        AddMobyToIndexList(projectile, g_homing_moby_index_list, 31);
+        projectile->scale *= 2.5f;
+        data->sound = part_alloc_effect_slot(projectile, 0, 1.0f, 1.0f, 1.0f);
     }
-    return obj;
+    return projectile;
 }

@@ -26,7 +26,7 @@ extern int g_current_map_index;
 extern int g_beam_lifetime_min __attribute__((sda)), g_vendor_beam_lifetime_max __attribute__((sda));
 extern float g_beam_spark_spread_angle __attribute__((sda)), g_beam_velocity_spread __attribute__((sda)), g_beam_jitter_w __attribute__((sda));
 extern int g_beam_trail_param_a __attribute__((sda)), g_beam_trail_param_b __attribute__((sda));
-extern int g_beam_color_a __attribute__((sda)), g_beam_l16_color_b __attribute__((sda));
+extern int g_beam_color_a __attribute__((sda)), g_beam_color_b_l16 __attribute__((sda));
 extern Cuboid *g_cuboids_l16 __attribute__((sda));
 extern CameraSystem g_camera_l16;
 
@@ -128,7 +128,7 @@ void start_vendor_beam_pulse(Moby *object)
             transform_vector(&scratch, &beam->positions[particleIndex], transform);
             qcopy(&jitter, &beam->velocities[particleIndex]);
             jitter.w = g_beam_jitter_w;
-            color = math_random_int_below(2) ? g_beam_color_a : g_beam_l16_color_b;
+            color = math_random_int_below(2) ? g_beam_color_a : g_beam_color_b_l16;
             duration = math_random_int_below(10);
             part_spawn_trail(&scratch, &jitter, &jitter, g_beam_trail_param_a, g_beam_trail_param_b, particleIndex >> 1, 15, duration + 20, color);
         }
@@ -139,7 +139,7 @@ void start_vendor_beam_pulse(Moby *object)
             jitter.w = g_beam_jitter_w;
             flipCoin(&heads);
             duration = math_random_int_below(10);
-            part_spawn_trail(&scratch, &jitter, &jitter, g_beam_trail_param_a, g_beam_trail_param_b, beam->selected[k] >> 1, 15, duration + 20, g_beam_l16_color_b);
+            part_spawn_trail(&scratch, &jitter, &jitter, g_beam_trail_param_a, g_beam_trail_param_b, beam->selected[k] >> 1, 15, duration + 20, g_beam_color_b_l16);
         }
     }
 }

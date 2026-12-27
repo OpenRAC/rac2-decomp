@@ -30,7 +30,6 @@ extern int g_boss_debris_countdown;
 extern PlayerStats g_player_stats __attribute__((sda));
 extern void mothership_destroy_parts(void);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
-extern void moby_fade_out_update(u8 *);
 
 /* Move through the encounter's damage phases, detaching pieces and spawning debris. */
 void boss_update_damage_phases(Moby *object) {

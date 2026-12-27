@@ -14,7 +14,7 @@ typedef struct {
     unsigned char unknown_20[0xA0];
     float matrix[16];
 } ParticleOwner;
-extern unsigned char *g_forward_particle_byte;
+extern u8 *g_forward_particle_byte; /* the picture */
 
 unsigned char *part_spawn_owner_forward_pal(ParticleOwner *owner, VecQuad *position,
                               int flags, int minimum, int maximum, float scale) {
@@ -22,7 +22,8 @@ unsigned char *part_spawn_owner_forward_pal(ParticleOwner *owner, VecQuad *posit
     Particle *particle = part_alloc(0x6E);
     unsigned char *motion;
     Vec4 *origin;
-    int shade;
+    int gray;
+
     if (particle) {
         motion = particle->data;
         particle->draw_range = FloatToInt(4.0f) + 0x40;
@@ -49,8 +50,8 @@ unsigned char *part_spawn_owner_forward_pal(ParticleOwner *owner, VecQuad *posit
         moby_get_facing_direction(origin, &direction);
         FastVecScale(motion, &direction, math_random_float_range(0.01f, 0.015f));
         *(int *)(motion + 0x10) = math_random_int_range(80, 200);
-        shade = math_random_int_range(96, 128);
-        *(int *)(motion + 0x14) = shade + (shade << 8) + (shade << 16);
+        gray = math_random_int_range(96, 128);
+        *(int *)(motion + 0x14) = gray + (gray << 8) + (gray << 16);
         particle->color = *(int *)(motion + 0x14) | (*(unsigned int *)(motion + 0x10) << 24);
     }
     return particle;

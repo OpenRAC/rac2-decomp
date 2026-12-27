@@ -8,8 +8,8 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "game/save.h"
-/* arena_update_challenge_menu_pal, the PAL copy of arena_update_challenge_menu: the same C, where hero_l00_set_move_state
-   becomes hero_l00_set_move_state_pal; 15 becomes 12; arena_cancel_challenge_menu becomes arena_cancel_challenge_menu_pal;
+/* arena_update_challenge_menu_pal, the PAL copy of arena_update_challenge_menu: the same C, where hero_set_move_state_l00
+   becomes hero_set_move_state_l00_pal; 15 becomes 12; arena_cancel_challenge_menu becomes arena_cancel_challenge_menu_pal;
    60 becomes 50. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -19,7 +19,7 @@
 #include "enums/item_id.h"
 
 extern int arena_get_challenge_save_index(unsigned int);
-extern int hero_l00_set_move_state_pal(int, int);
+extern int hero_set_move_state_l00_pal(int, int);
 extern void arena_cancel_challenge_menu_pal(u8 *);
 extern void arena_draw_menu_panel(void *);
 extern int g_challenge_pad_flags[3];
@@ -39,7 +39,7 @@ void arena_update_challenge_menu_pal(Moby *object)
     int i, found;
     PadState *input;
     if (game_mode_get_last()==5) return;
-    if (g_hero.state.current!=HERO_STATE_STAND_STILL) hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL,1);
+    if (g_hero.state.current!=HERO_STATE_STAND_STILL) hero_set_move_state_l00_pal(HERO_STATE_STAND_STILL,1);
     if (state->timer_11A==0) {
         if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->selected_challenge<13) {
             for (i=state->selected_challenge+1;i<14;i++) {

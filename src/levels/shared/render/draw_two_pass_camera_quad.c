@@ -2,21 +2,21 @@
 #include "structs/camera.h"
 #include "vector_math.h"
 #include "game/render.h"
-/* DrawTwoPassCameraQuad needs -G64 -Wa,-G64: its 64-byte corner table g_beam_l00_corner_table is reached
-   through $gp. Same packet layout as gfx_l00_draw_billboard_flare. The packet's GS registers are set in
+/* DrawTwoPassCameraQuad needs -G64 -Wa,-G64: its 64-byte corner table g_beam_corner_table_l00 is reached
+   through $gp. Same packet layout as gfx_draw_billboard_flare_l00. The packet's GS registers are set in
    RAC1's order (texture, flags, mode, primitive), the colours last: sched1 and local-alloc
    then give retail's store order and registers. */
 #include "structs/hero.h"
 #include "structs/world_quad.h"
-extern float g_beam_l00_corner_table[4][4] __attribute__((sda));
+extern float g_beam_corner_table_l00[4][4] __attribute__((sda));
 extern float g_beam_corner_scale_main __attribute__((sda));
 extern float g_beam_corner_scale_white __attribute__((sda));
 extern float g_beam_quad_offset_scale __attribute__((sda));
-extern int g_beam_l00_quad_color __attribute__((sda));
+extern int g_beam_quad_color_l00 __attribute__((sda));
 extern char g_sheepinator_beam_points[];
 extern CameraSystem g_camera_l00;
 /* Two passes of a camera-facing quad placed from object + 0xD0 (scaled by g_beam_quad_offset_scale) and
-   g_sheepinator_beam_points: first with colour g_beam_l00_quad_color and corner scale g_beam_corner_scale_main, then
+   g_sheepinator_beam_points: first with colour g_beam_quad_color_l00 and corner scale g_beam_corner_scale_main, then
    white with corner scale g_beam_corner_scale_white. */
 /* Draws the glowing flare at the start of the Sheepinator beam. */
 void DrawTwoPassCameraQuad(char *object)
@@ -32,7 +32,7 @@ void DrawTwoPassCameraQuad(char *object)
     packet.uv[0][0] = 0; packet.uv[0][1] = 0; packet.uv[1][0] = 0; packet.uv[1][1] = 1;
     packet.uv[2][0] = 1; packet.uv[2][1] = 0; packet.uv[3][0] = 1; packet.uv[3][1] = 1;
     packet.colors[0] = packet.colors[1] =
-        packet.colors[2] = packet.colors[3] = g_beam_l00_quad_color;
+        packet.colors[2] = packet.colors[3] = g_beam_quad_color_l00;
     vec_scale_to_length(offset, object + 0xD0, g_beam_quad_offset_scale);
     FastVecAdd(basis[3], g_sheepinator_beam_points, offset);
     FastVecSub(offset, g_camera_l00.pos, basis[3]);
@@ -41,13 +41,13 @@ void DrawTwoPassCameraQuad(char *object)
     vec_scale_to_length(basis[1], basis[1], -1.0f);
     FastVecCross(basis[2], basis[1], basis[0]);
     for (i = 3; i >= 0; i--) {
-        FastVecScale(vertex, g_beam_l00_corner_table[3 - i], g_beam_corner_scale_main);
+        FastVecScale(vertex, g_beam_corner_table_l00[3 - i], g_beam_corner_scale_main);
         transform_vector(packet.corners[3 - i], vertex, basis);
     }
     draw_world_quad(&packet, 0, 0);
     *(int *)((u8 *)&packet + 0x4C) = -1; *(int *)((u8 *)&packet + 0x48) = -1; *(int *)((u8 *)&packet + 0x44) = -1; *(int *)((u8 *)&packet + 0x40) = -1;
     for (i = 3; i >= 0; i--) {
-        FastVecScale(vertex, g_beam_l00_corner_table[3 - i], g_beam_corner_scale_white);
+        FastVecScale(vertex, g_beam_corner_table_l00[3 - i], g_beam_corner_scale_white);
         transform_vector(packet.corners[3 - i], vertex, basis);
     }
     draw_world_quad(&packet, 0, 0);

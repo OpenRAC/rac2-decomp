@@ -3,14 +3,12 @@
 #include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-
-extern struct Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
+#include "game/particles.h"
 
 #define DROP_COUNT 16
 #define RING_COUNT 16
 
 /* A random direction (not even: the pitch is random too), with a random length. */
-extern Particle *part_spawn_random_tinted_effect(float size, float rate, void *position, void *velocity, float *surface_z);
 
 extern float g_splash_burst_data MACRO_ADDR; /* the height of the surface */
 extern Vec4 g_zero_vector_l06 MACRO_ADDR;

@@ -14,35 +14,35 @@ extern int door_check_open_condition(u8 *,u8 *);
 extern int door_check_close_condition(u8 *,u8 *);
 
 /* Slides the object along a straight line in one of two directions, switching direction when a trigger fires or the hero's presence changes. (PAL: 50 Hz timings) */
-void sliding_l18_door_update_pal(Moby *moby) {
- SlidingDoor4526Vars *state=moby->pvars;
+void sliding_door_update_l18_pal(Moby *moby) {
+ SlidingDoor4526Vars *vars=moby->pvars;
  switch(moby->state) {
  case 0:
-  qcopy(state->home,moby->position);
-  state->total_frames=(int)(state->distance/(state->speed*PAL_SPEED(PER_SEC(1))));
-  vec_scale_to_length(state->step,state->direction,state->distance/(float)state->total_frames);
+  qcopy(vars->home,moby->position);
+  vars->total_frames=(int)(vars->distance/(vars->speed*PAL_SPEED(PER_SEC(1))));
+  vec_scale_to_length(vars->step,vars->direction,vars->distance/(float)vars->total_frames);
   moby_set_state(moby,1,-1);
-  state->frames_open=0; state->is_open=0;
+  vars->frames_open=0; vars->is_open=0;
   break;
  case 1:
-  if(state->frames_open>=2) {
-   FastVecSub(moby->position,moby->position,state->step);
-   state->frames_open--;
-  } else if(state->frames_open>0) {
-   qcopy_nc(moby->position,state->home); state->frames_open--;
+  if(vars->frames_open>=2) {
+   FastVecSub(moby->position,moby->position,vars->step);
+   vars->frames_open--;
+  } else if(vars->frames_open>0) {
+   qcopy_nc(moby->position,vars->home); vars->frames_open--;
   }
   if(!(g_level_frame_count_l18[0]&15)) {
-   if(door_check_open_condition(moby,state->linked_moby!=-1?g_moby_pool_start_l18[state->linked_moby].position:g_hero.motion.pos))
+   if(door_check_open_condition(moby,vars->linked_moby!=-1?g_moby_pool_start_l18[vars->linked_moby].position:g_hero.motion.pos))
     moby_set_state(moby,2,-1);
   }
   if(flag_is_third_pending_set(moby)) { moby->pending_flags&=0xfb; moby_set_state(moby,2,-1); }
   break;
  case 2:
-  if(state->frames_open<state->total_frames) {
-   FastVecAdd(moby->position,moby->position,state->step); state->frames_open++;
+  if(vars->frames_open<vars->total_frames) {
+   FastVecAdd(moby->position,moby->position,vars->step); vars->frames_open++;
   }
   if(!(g_level_frame_count_l18[0]&15)) {
-   if(door_check_close_condition(moby,state->linked_moby!=-1?g_moby_pool_start_l18[state->linked_moby].position:g_hero.motion.pos))
+   if(door_check_close_condition(moby,vars->linked_moby!=-1?g_moby_pool_start_l18[vars->linked_moby].position:g_hero.motion.pos))
     moby_set_state(moby,1,-1);
   }
   if(flag_is_third_pending_set(moby)) { moby->pending_flags&=0xfb; moby_set_state(moby,1,-1); }

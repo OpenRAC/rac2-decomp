@@ -3,9 +3,9 @@
 #include "structs/vector.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-typedef struct { char pad[0x38]; int index; char gap[0x2c]; char *records; } Table;
-extern Table g_camera_record_table;
-extern float ref_L00_002E6A60_01;
+typedef struct { char pad[0x38]; int index; char gap[0x2c]; char *records; } CamSelectedRecordTable;
+extern CamSelectedRecordTable g_camera_record_table;
+extern float g_fov_tangent;
 typedef struct { char pad[0x140]; Vec4f position; char gap[0x220]; Vec4f basis[3]; } Output;
 extern Output g_record_camera_pose;
 /* Apply the selected record and build the output basis from its Euler angles. */
@@ -13,17 +13,17 @@ int cam_set_from_selected_record(void)
 {
     float rotation[16];
     char *rec = g_camera_record_table.records + (g_camera_record_table.index << 5);
-    char *angles = rec + 0x10;
+    float *angles = rec + 0x10;
     int result = *(unsigned char *)(rec + 0xC);
     Vec4f *out;
-    ref_L00_002E6A60_01 = *(float *)(angles + 0xC);
+    g_fov_tangent = angles[3];
     UpdateViewContext();
     out = &g_record_camera_pose.position;
     qcopy((float *)out, rec);
     sceVu0UnitMatrix(rotation);
     pad_vib_routine_f(rotation, rotation, *(float *)(rec + 0x10));
-    pad_vib_routine_g(rotation, rotation, *(float *)(angles + 4));
-    pad_vib_routine_e(rotation, rotation, *(float *)(angles + 8));
+    pad_vib_routine_g(rotation, rotation, angles[1]);
+    pad_vib_routine_e(rotation, rotation, angles[2]);
 
     g_record_camera_pose.basis[0].x = -rotation[8];
     g_record_camera_pose.basis[1].x = -rotation[0];

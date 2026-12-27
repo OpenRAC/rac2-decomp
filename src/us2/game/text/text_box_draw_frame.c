@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 #include "globals/view_params.h"
 
 /* text_box_draw_frame_us2, the USA v2.00 copy of text_box_draw_frame: the same C. */
@@ -35,7 +36,6 @@ extern UiState *g_ui[] __attribute__((sda));
    font routine chosen by mode, optionally centres the box vertically on the screen, then draws a
    padded backing rectangle and frame behind it and lays the text out again on top. */
 extern ViewParams g_view_params;
-extern int widget_get_id(void);
 extern void gfx_draw_scaled_object_two_axes(int, float, float, unsigned int, float, float, float);
 
 /* Draws a frame when the level object exists: with the view scale at +0xB0 of g_view_params

@@ -80,7 +80,7 @@ int hud_draw_overlay(void)
     int top, bottom;
     unsigned char *node;
     int bar_right, labelY, one, node_offset;
-    if (!g_ui_l01 || *(int *)&g_subtitle_state_l01 || g_subtitle_state_l01.queued_secondary_track != -1)
+    if (!g_ui_l01 || (&g_subtitle_state_l01)->unk_00 || g_subtitle_state_l01.queued_secondary_track != -1)
         return g_hud_overlay_result_code[0];
     oldProjection = *(float *)(hud_camera() + 0xB0);
     *(float *)(hud_camera() + 0xB0) = 0.62f;

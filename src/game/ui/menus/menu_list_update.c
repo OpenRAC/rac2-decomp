@@ -9,7 +9,6 @@ extern int g_label_default_color __attribute__((sda));
 extern int g_current_map_index;
 extern int g_save_menu_flags;
 extern int *g_map_id_list;
-extern int menu_process_selected_row_request(MenuList *, int, int *);
 
 /* The timers are compared signed and stepped as unsigned halfwords; returning the new
  * value keeps each clamp a branch rather than a conditional move. */

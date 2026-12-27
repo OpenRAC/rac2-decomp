@@ -144,8 +144,6 @@ char *megaturret_spawn_shot(void *owner, Vec4 *position, Vec4 *velocity)
 /* Fields of objects whose layouts are not identified yet. */
 #define FIELD(type, p, off) (*(type *)((char *)(p) + (off)))
 
-extern void *sheep_board_create_child(void *, void *, void *, unsigned int);
-
 extern char g_camera_eye_l00[];
 extern float g_shot_scale_table[2] __attribute__((sda));
 extern int g_shot_light_colors[2] __attribute__((sda));

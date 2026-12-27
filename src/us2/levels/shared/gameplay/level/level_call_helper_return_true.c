@@ -1,9 +1,9 @@
 #include "common.h"
 
-extern void ref_L22_003A4FF8_00(void);
+extern void module_call_handler_any(void);
 
 /* Calls a level helper and always says it worked (USA v2.00 copy). */
 int level_call_helper_return_true_us2(void) {
-    ref_L22_003A4FF8_00();
+    module_call_handler_any();
     return 1;
 }

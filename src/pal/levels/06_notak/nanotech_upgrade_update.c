@@ -50,7 +50,7 @@ extern void moby_init_random_colors_pal(u8 *);
 extern void gfx_draw_glow_ring_sprites_pal(u8 *);
 
 /* Updates a nanotech upgrade pickup (PAL: 50 Hz timings).
-   nanotech_l06_upgrade_update_pal, the PAL copy of nanotech_upgrade_update: the same C with the spin and speed
+   nanotech_upgrade_update_l06_pal, the PAL copy of nanotech_upgrade_update: the same C with the spin and speed
    constants scaled to 50 Hz, the particle lifetime as well, and its callees the PAL copies.
    The loop counts up over the table: reversed by loop.c, its counter and pointer are compiler
    pseudos, not user variables that lose their equivalence, so the hoisted divisor is the one
@@ -58,7 +58,7 @@ extern void gfx_draw_glow_ring_sprites_pal(u8 *);
 /* A three-state object: state 0 arms it (and on level 5 finds the entity of class 0xFBF),
    state 1 spins its four angles and throws four particles each frame until the player (or that
    entity on level 5) comes near, state 2 marks its slot done and removes it. */
-void nanotech_l06_upgrade_update_pal(Moby *moby) {
+void nanotech_upgrade_update_l06_pal(Moby *moby) {
     NanotechL06UpgradeUpdateVars *vars = moby->pvars;
     f32 rot_matrix[12];
     f32 drift_dir[4];

@@ -286,7 +286,7 @@ void blade_ball_wake(Moby *moby, int alertDelay) {
         vars->flash = 0;
         set_moby_color(moby, vars->color, vars->color_2,
                       vars->unk_1A8);
-        *(u16 *)((u8 *)vars + 0x52) = 1;
+        vars->unk_52 = 1;
     }
 }
 
@@ -463,7 +463,7 @@ typedef struct { float f[4]; } SparkRange;
 typedef struct { float f[2]; } SparkSizes;
 typedef struct { int i[2]; } SparkColours;
 typedef struct { u8 b[4]; } SparkKinds;
-extern SparkRange g_spark_l02_range_2;
+extern SparkRange g_spark_range_2_l02;
 extern SparkSizes g_spark_sizes;
 extern SparkColours g_spark_colours;
 extern SparkKinds g_spark_kinds;
@@ -475,7 +475,7 @@ extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int)
    of the first, falling at a speed drawn between the last two. */
 /* Throws two small sparks from a point in front of the object. */
 void part_throw_front_sparks(Moby *moby) {
-    SparkRange range = g_spark_l02_range_2;
+    SparkRange range = g_spark_range_2_l02;
     SparkSizes sizes = g_spark_sizes;
     SparkColours colours = g_spark_colours;
     SparkKinds kinds = g_spark_kinds;
@@ -544,13 +544,13 @@ void part_throw_spark_burst(Moby *moby, float lo, float hi) {
     } while (--i >= 0);
 }
 
-typedef struct Pair {
+typedef struct SparkPodPair {
     float a;
     float b;
-} Pair;
+} SparkPodPair;
 
-extern const Pair g_spark_pod_sizes_a;
-extern const Pair g_spark_pod_sizes_b;
+extern const SparkPodPair g_spark_pod_sizes_a;
+extern const SparkPodPair g_spark_pod_sizes_b;
 extern const VecQuad g_spark_pod_colors[2];
 extern s32 g_hovering_object_count __attribute__((sda));
 extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
@@ -560,8 +560,8 @@ extern void part_throw_spark_fan(u8 *, float, float);
 /* A small object that waits to be hit. When it is hit it bursts with a flash and sparks, and then goes away. */
 void spark_pod_update(Moby *moby) {
     SparkPodVars *state = moby->pvars;
-    Pair sizesA = g_spark_pod_sizes_a;
-    Pair sizesB = g_spark_pod_sizes_b;
+    SparkPodPair sizesA = g_spark_pod_sizes_a;
+    SparkPodPair sizesB = g_spark_pod_sizes_b;
     VecQuad colors[2];
     float localOffset[4] __attribute__((aligned(16)));
     float flashPoint[4] __attribute__((aligned(16)));
@@ -723,7 +723,7 @@ void stage_controller_update(Moby *moby) {
     }
 }
 
-extern CheckpointState g_level_l02_checkpoint;
+extern CheckpointState g_level_checkpoint_l02;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 /* sda in this -G0 unit keeps the address of the ring table one `la`, retail's adjacent `lui`/`addiu`
@@ -737,7 +737,7 @@ extern Vec4 g_zero_vector_l02 __attribute__((sda));
    kind 0x9C8 breaks it (effect object 0xE43 started on it, the burst and the 0x3FFF ring, the
    count raised up to 7, the object released); with nothing there it only sets byte +0xA8 to 0xFF. */
 /* A breakable object. A player attack destroys it, and the game remembers how many times it has been broken. */
-void breakable_l02_update(Moby *moby) {
+void breakable_update_l02(Moby *moby) {
     Impact *hitRecord;
     Moby *hitOwner;
     Moby *breakEffect;
@@ -748,7 +748,7 @@ void breakable_l02_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         id = (u16)moby->uid;
-        if (g_level_l02_checkpoint.mobys.gone[(s16)id] == 0) {
+        if (g_level_checkpoint_l02.mobys.gone[(s16)id] == 0) {
             count = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
             if (id & 1)
                 count = (count >> 4) & 7;

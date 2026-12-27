@@ -6,18 +6,17 @@
 
 #include "pvars/gold_bolt4688.h"
 #include "structs/moby.h"
-
-extern s32 ref_L01_00416B30_00(s32);
+#include "vector_math.h"
 
 /* Sets up the glow ring phases, speeds, timers and sizes of a gold bolt (PAL copy). */
 void gold_bolt_glow_init_pal(Moby *moby) {
     GoldBolt4688Vars *vars = moby->pvars;
-    f32 *values = (f32 *)vars->phases;
+    f32 *value_ptr = (f32 *)vars->phases;
     s32 *slot;
     s32 count;
 
-    for (count = 3; count >= 0; count--, values++) {
-        *values = (f32)ref_L01_00416B30_00(0xFF);
+    for (count = 3; count >= 0; count--, value_ptr++) {
+        *value_ptr = (f32)math_random_int_below(0xFF);
     }
 
     slot = (s32 *)vars->timers;

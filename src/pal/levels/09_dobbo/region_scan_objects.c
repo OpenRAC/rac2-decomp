@@ -40,23 +40,23 @@ extern int subtitle_request_voice_line_pal(int, int);
 extern void value_set_entry_by_index_pal(int, int);
 
 /* Scans the nearby objects of this region and reacts to the ones it finds (PAL: 50 Hz clock). */
-void region_scan_objects_pal(Moby *moby)
+void region_scan_objects_pal(Moby *object)
 {
-    RegionState *vars = moby->pvars;
-    Moby *scan_moby;
+    RegionState *s = object->pvars;
+    Moby *m;
     int i;
 
-    if (!moby->state) {
-        moby->state = 1;
-        moby->update_dist = 255;
-        vars->entered = 0;
+    if (!object->state) {
+        object->state = 1;
+        object->update_dist = 255;
+        s->entered = 0;
         if (g_game_flag_table[0x7a] >= 126)
             g_game_flag_table[0x7a] = 125;
         if (g_game_flag_table[0x79] >= 126)
             g_game_flag_table[0x79] = 125;
-        vars->f2c = 0;
+        s->f2c = 0;
     }
-    if (moby->state != 1)
+    if (object->state != 1)
         return;
 
     /* Scan 40 mobys a frame, counting those of five classes whose state byte is non-negative
@@ -65,75 +65,75 @@ void region_scan_objects_pal(Moby *moby)
        player'vars position that play hint lines. */
     if (g_release_busy_flag[0] && !g_item_enabled_flags[ITEM_BOMB_GLOVE]) {
         for (i = 0; i < 40; i++) {
-            scan_moby = &g_moby_pool_start_l09[vars->scan];
-            if (scan_moby->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS || scan_moby->oclass == MOBY_CLASS_DOBBO_PATH_ENEMY || scan_moby->oclass == 0xd30 ||
-                scan_moby->oclass == MOBY_CLASS_MEGACORP_HOVER_TANK || scan_moby->oclass == MOBY_CLASS_DOBBO_WANDERING) {
-                if (scan_moby->oclass == 0xd30 && ((ScanVars *)scan_moby->pvars)->busy) {
-                    vars->scan++;
+            m = &g_moby_pool_start_l09[s->scan];
+            if (m->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS || m->oclass == MOBY_CLASS_DOBBO_PATH_ENEMY || m->oclass == 0xd30 ||
+                m->oclass == MOBY_CLASS_MEGACORP_HOVER_TANK || m->oclass == MOBY_CLASS_DOBBO_WANDERING) {
+                if (m->oclass == 0xd30 && ((ScanVars *)m->pvars)->busy) {
+                    s->scan++;
                     continue;
                 }
-                if (scan_moby->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS) {
-                    int state = scan_moby->state;
+                if (m->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS) {
+                    int state = m->state;
                     if (state == 5) {
-                        vars->scan++;
+                        s->scan++;
                         continue;
                     }
                 }
                 {
-                    int state = scan_moby->state;
+                    int state = m->state;
                     if ((signed char)state >= 0)
-                        vars->count++;
+                        s->count++;
                 }
             }
-            vars->scan++;
-            if (&g_moby_pool_start_l09[vars->scan] >= g_moby_pool_end_l09) {
-                if (!vars->count && !g_item_enabled_flags[ITEM_BOMB_GLOVE]) {
+            s->scan++;
+            if (&g_moby_pool_start_l09[s->scan] >= g_moby_pool_end_l09) {
+                if (!s->count && !g_item_enabled_flags[ITEM_BOMB_GLOVE]) {
                     g_item_enabled_flags[ITEM_BOMB_GLOVE] = 1;
                     snd_play_from_global_bank(1, 0, 0);
                     value_set_entry_by_index_pal(0x1233, -1);
                     g_scene_trigger_flag_l09[0] = 1;
                 }
-                vars->scan = 0;
-                vars->count = 0;
+                s->scan = 0;
+                s->count = 0;
             }
         }
     }
 
     if (!g_subtitle_history[89].count && g_subtitle_pending_word < 0 && !g_status_flag_b[5]) {
-        if (IsPointInCuboid(g_hero.motion.pos, vars->region[0]))
+        if (IsPointInCuboid(g_hero.motion.pos, s->region[0]))
             subtitle_request_voice_line_pal(0xa02, 0x59);
     }
-    if (IsPointInCuboid(g_hero.motion.pos, vars->region[1]))
-        vars->entered = 1;
-    if (g_hero.state.current == HERO_STATE_DYING && !g_hero.state_timer && vars->entered)
+    if (IsPointInCuboid(g_hero.motion.pos, s->region[1]))
+        s->entered = 1;
+    if (g_hero.state.current == HERO_STATE_DYING && !g_hero.state_timer && s->entered)
         g_game_flag_table[0x7a]++;
-    if (g_player_state_shorts[4] <= 0 && IsPointInCuboid(g_hero.motion.pos, vars->region[1])) {
-        if (g_game_flag_table[0x7a] % 5 == 4 && !vars->hint1c && g_hero.state.current != HERO_STATE_DYING) {
+    if (g_player_state_shorts[4] <= 0 && IsPointInCuboid(g_hero.motion.pos, s->region[1])) {
+        if (g_game_flag_table[0x7a] % 5 == 4 && !s->hint1c && g_hero.state.current != HERO_STATE_DYING) {
             if ((s32)g_subtitle_history[82].level_mask >= 0)
                 subtitle_request_voice_line_pal(0x9fb, 0x52);
-            vars->hint1c = 1;
+            s->hint1c = 1;
             g_game_flag_table[0x7a]++;
         }
     }
-    if (IsPointInCuboid(g_hero.motion.pos, vars->region[2])) {
+    if (IsPointInCuboid(g_hero.motion.pos, s->region[2])) {
         if (g_hero.state.current == HERO_STATE_DYING && !g_hero.state_timer)
             g_game_flag_table[0x79]++;
     }
-    if (!g_status_flag_b[7] && IsPointInCuboid(g_hero.motion.pos, vars->region[2])) {
-        if (g_game_flag_table[0x79] % 5 == 4 && !vars->hint18 && g_hero.state.current != HERO_STATE_DYING) {
+    if (!g_status_flag_b[7] && IsPointInCuboid(g_hero.motion.pos, s->region[2])) {
+        if (g_game_flag_table[0x79] % 5 == 4 && !s->hint18 && g_hero.state.current != HERO_STATE_DYING) {
             if ((s32)g_subtitle_history[85].level_mask >= 0)
                 subtitle_request_voice_line_pal(0x9fe, 0x55);
-            vars->hint18 = 1;
+            s->hint18 = 1;
             g_game_flag_table[0x79]++;
         }
     }
-    if (IsPointInCuboid(g_hero.motion.pos, vars->region[3])) {
+    if (IsPointInCuboid(g_hero.motion.pos, s->region[3])) {
         if ((!g_progress_statistics[37].count || PAL_FRAMES(g_frame_counter) - g_progress_statistics[37].last_time > 360000) &&
-            g_game_flag_table[0x7d] < 3 && !vars->hint14) {
+            g_game_flag_table[0x7d] < 3 && !s->hint14) {
             if ((s32)g_subtitle_history[58].level_mask >= 0)
                 subtitle_request_voice_line_pal(0x9e3, 0x3a);
             g_game_flag_table[0x7d]++;
-            vars->hint14 = 1;
+            s->hint14 = 1;
         }
     }
 }

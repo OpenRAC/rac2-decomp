@@ -15,36 +15,36 @@ extern short g_movie_entries[][3];
 
 /* Draws the list of movies with five rows around the cursor; locked movies show a placeholder. (PAL) */
 int cinematics_page_draw_pal(void) {
-    int i, y, index, color;
-    int sprite;
-    char *text;
-    float depth;
+    int i, y, entry_index, color;
+    int r;
+    char *row_text;
+    float z;
     SetupGifPaging(0);
-    depth = 0.0f;
-    sprite = image_table_find(g_ui->images, 0xD7);
-    gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (float)(g_screen_width / 2), (float)g_movie_list_title_y, 1.0f, g_menu_alpha_scale, depth);
-    sprite = image_table_find(g_ui->images, 0xD8);
-    gfx_draw_scaled_object_two_axes(sprite, 0x60241700, (float)(g_screen_width / 2), (float)g_movie_list_title_y, 1.0f, g_menu_alpha_scale, depth);
-    sprite = image_table_find(g_ui->images, 0xD9);
-    gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (float)(g_screen_width / 2), (float)g_movie_list_title_y, 1.0f, g_menu_alpha_scale, depth);
-    sprite = image_table_find(g_ui->images, 0xDD);
-    gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (float)(g_screen_width / 2), (float)g_movie_list_title_y, 1.0f, g_menu_alpha_scale, depth);
+    z = 0.0f;
+    r = image_table_find(g_ui->images, 0xD7);
+    gfx_draw_scaled_object_two_axes(r, 0x60442D00, (float)(g_screen_width / 2), (float)g_movie_list_title_y, 1.0f, g_menu_alpha_scale, z);
+    r = image_table_find(g_ui->images, 0xD8);
+    gfx_draw_scaled_object_two_axes(r, 0x60241700, (float)(g_screen_width / 2), (float)g_movie_list_title_y, 1.0f, g_menu_alpha_scale, z);
+    r = image_table_find(g_ui->images, 0xD9);
+    gfx_draw_scaled_object_two_axes(r, 0x55F0C070, (float)(g_screen_width / 2), (float)g_movie_list_title_y, 1.0f, g_menu_alpha_scale, z);
+    r = image_table_find(g_ui->images, 0xDD);
+    gfx_draw_scaled_object_two_axes(r, 0x55F0C070, (float)(g_screen_width / 2), (float)g_movie_list_title_y, 1.0f, g_menu_alpha_scale, z);
     text_draw_centered_small(0xB3, 0x1B, 0x80F0F0F0ULL, GetLocalizedString(0xC23), -1);
     text_draw_centered_small(0x161, 0x177, 0x80F0F0F0ULL, GetLocalizedString(0xB60), -1);
     text_draw_centered_small(0xB5, 0x177, 0x80F0F0F0ULL, GetLocalizedString(0xB86), -1);
     menu_draw_scroll_arrows_and_frame();
     for (i = 0, y = 0x112; i < 5; i++, y += 20) {
-        index = i + g_movie_list_cursor - 2;
-        if (index < 0) index += 33;
-        if (index >= 33) index -= 33;
-        text = GetLocalizedString(g_movie_entries[index][2] ? g_movie_entries[index][0] : 0xBD1);
+        entry_index = i + g_movie_list_cursor - 2;
+        if (entry_index < 0) entry_index += 33;
+        if (entry_index >= 33) entry_index -= 33;
+        row_text = GetLocalizedString(g_movie_entries[entry_index][2] ? g_movie_entries[entry_index][0] : 0xBD1);
         if (i == 0 || i == 4) color = 0x10F0F0F0;
         else if (i == 1 || i == 3) color = 0x50F0F0F0;
         else {
             color = 0x70F0F0F0;
-            menu_draw_text_highlight_frame(text_measure_width_medium(text, strlen(text)), 0x70F0F0F0);
+            menu_draw_text_highlight_frame(text_measure_width_medium(row_text, strlen(row_text)), 0x70F0F0F0);
         }
-        text_draw_centered_medium(g_screen_width / 2, y, color, text, -1);
+        text_draw_centered_medium(g_screen_width / 2, y, color, row_text, -1);
     }
     DoGifPaging();
     return 0;

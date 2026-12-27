@@ -1,11 +1,11 @@
 /* Level 12: objects of its data section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-u8 g_hero_l12_action_data[96] DATA_SECTION(D_L12_0025EE30) = {
+u8 g_hero_action_data_l12[96] DATA_SECTION(D_L12_0025EE30) = {
 #include "data_inc/D_L12_0025EE30.inc"
 };
 
-u8 g_hero_l12_blend_table[128] DATA_SECTION(D_L12_0025EE90) = {
+u8 g_hero_blend_table_l12[128] DATA_SECTION(D_L12_0025EE90) = {
 #include "data_inc/D_L12_0025EE90.inc"
 };
 
@@ -13,7 +13,7 @@ char g_trail_slice_mesh[112] DATA_SECTION(D_L12_0027F710) = {
 #include "data_inc/D_L12_0027F710.inc"
 };
 
-f32 g_hero_l12_speed_scale_table[28] DATA_SECTION(D_L12_0028E770) = {
+f32 g_hero_speed_scale_table_l12[28] DATA_SECTION(D_L12_0028E770) = {
 #include "data_inc/D_L12_0028E770.inc"
 };
 
@@ -29,7 +29,7 @@ L12Corner g_barrier_corner_table[223][4] DATA_SECTION(D_L12_002A2410) = {
 #include "data_inc/D_L12_002A2410.inc"
 };
 
-f32 g_barrier_l12_uv_table_2[892][2] DATA_SECTION(D_L12_002A38F8) = {
+f32 g_barrier_uv_table_2_l12[892][2] DATA_SECTION(D_L12_002A38F8) = {
 #include "data_inc/D_L12_002A38F8.inc"
 };
 

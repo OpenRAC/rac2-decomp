@@ -11,9 +11,9 @@ extern float g_beam_width_a __attribute__((sda));
 extern float g_beam_width_b __attribute__((sda));
 extern float g_beam_width_c __attribute__((sda));
 extern float g_beam_width_d __attribute__((sda));
-extern u32 g_beam_l30_quad_texture __attribute__((sda));
-extern float g_beam_l30_glow_size __attribute__((sda));
-extern u32 g_beam_l30_quad_color __attribute__((sda));
+extern u32 g_beam_quad_texture_l30 __attribute__((sda));
+extern float g_beam_glow_size_l30 __attribute__((sda));
+extern u32 g_beam_quad_color_l30 __attribute__((sda));
 extern u32 g_beam_alpha_a __attribute__((sda));
 extern u32 g_beam_alpha_b __attribute__((sda));
 extern u32 g_beam_alpha_c __attribute__((sda));
@@ -39,8 +39,8 @@ extern u32 g_beam_alt_end_color_blue __attribute__((sda));
 extern u32 g_beam_color_red __attribute__((sda));
 extern u32 g_beam_color_green __attribute__((sda));
 extern u32 g_beam_color_blue __attribute__((sda));
-extern float g_beam_l30_base_length_a __attribute__((sda));
-extern float g_beam_l30_base_length_b __attribute__((sda));
+extern float g_beam_base_length_a_l30 __attribute__((sda));
+extern float g_beam_base_length_b_l30 __attribute__((sda));
 extern CameraSystem g_camera_l30;
 extern float g_beam_length_params[];
 
@@ -178,7 +178,7 @@ void museum_projectile_draw_beam_us2(int unused0, int unused1, int unused2, int 
     quad.colors[0] = quad.colors[1];
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_beam_width_b);
-    vec_scale_to_length(base, state, g_beam_l30_base_length_a);
+    vec_scale_to_length(base, state, g_beam_base_length_a_l30);
     FastVecAdd(base, moby->position, base);
     FastVecAdd(quad.corners[0], base, width);
     FastVecSub(vertices, base, width);
@@ -197,7 +197,7 @@ void museum_projectile_draw_beam_us2(int unused0, int unused1, int unused2, int 
     quad.colors[0] = quad.colors[1];
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_beam_width_c);
-    vec_scale_to_length(base, state, g_beam_l30_base_length_a);
+    vec_scale_to_length(base, state, g_beam_base_length_a_l30);
     FastVecAdd(base, moby->position, base);
     FastVecAdd(quad.corners[0], base, width);
     FastVecSub(vertices, base, width);
@@ -216,7 +216,7 @@ void museum_projectile_draw_beam_us2(int unused0, int unused1, int unused2, int 
     quad.colors[0] = quad.colors[1];
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_beam_width_a);
-    vec_scale_to_length(base, state, g_beam_l30_base_length_b);
+    vec_scale_to_length(base, state, g_beam_base_length_b_l30);
     FastVecAdd(base, moby->position, base);
     FastVecAdd(quad.corners[0], base, width);
     FastVecSub(vertices, base, width);
@@ -226,10 +226,10 @@ void museum_projectile_draw_beam_us2(int unused0, int unused1, int unused2, int 
     FastVecAdd(quad.corners[2], center, width);
     FastVecSub(quad.corners[3], center, width);
     draw_world_quad(&quad, 0, 0);
-    gfx_draw_billboard_quad(moby->position, g_beam_l30_quad_texture, g_beam_l30_quad_color, 1,
-                   g_beam_l30_glow_size, 0.08f, math_random_angle());
-    glow = g_beam_l30_glow_size;
+    gfx_draw_billboard_quad(moby->position, g_beam_quad_texture_l30, g_beam_quad_color_l30, 1,
+                   g_beam_glow_size_l30, 0.08f, math_random_angle());
+    glow = g_beam_glow_size_l30;
     glow *= 0.4f;
-    gfx_draw_billboard_quad(moby->position, g_beam_l30_quad_texture, 0x80808080, 1,
+    gfx_draw_billboard_quad(moby->position, g_beam_quad_texture_l30, 0x80808080, 1,
                    glow, 0.08f, math_random_angle());
 }

@@ -1,7 +1,7 @@
 #include "names.h"
 /* hero_update_timers_reach_pal, the PAL copy of hero_update_timers_reach: the same C, where hero_ease_lean_to_upright
-   becomes hero_ease_lean_to_upright_pal; 0.0016666668f becomes 0.002f; hero_l18_set_move_state becomes
-   hero_l18_set_move_state_pal; 120 becomes 100; 0.016666668f becomes 0.020000001f; hero_update_landing_slide
+   becomes hero_ease_lean_to_upright_pal; 0.0016666668f becomes 0.002f; hero_set_move_state_l18 becomes
+   hero_set_move_state_l18_pal; 120 becomes 100; 0.016666668f becomes 0.020000001f; hero_update_landing_slide
    becomes hero_update_landing_slide_pal; hero_record_play_counters becomes hero_record_play_counters_pal. */
 #include "common.h"
 #include "pal_units.h"
@@ -17,22 +17,21 @@
 
 extern int g_level_frame_count_l18;
 
-
 extern Moby *g_target_list_l18[];
 extern unsigned char g_item_timer_records[];
 extern int g_current_game_mode_l18;
 extern float g_black_fade_l18, g_white_fade_l18;
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
 extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
-extern s32 hero_l18_set_move_state_pal(int, int);
+extern s32 hero_set_move_state_l18_pal(int, int);
 
 /* Corresponds to RAC1 update_hero_timers_and_reach_state in
  * src/overlays/shared/hero_vehicle_and_collision.c. */
 /* Counts the player's timers up each frame, keeps the movement history and sets how far the player can reach (PAL: 50 Hz timings). */
 void hero_update_timers_reach_pal(void) {
     Moby *moby;
-    unsigned char *moby_position;
-    HeroMotion *hero_position;
+    unsigned char *pos;
+    HeroMotion *hero;
     float sum[4], delta[4];
     int i, count, history_index, first_index, second_index;
     if (!g_hero.tilt_disabled) hero_ease_lean_to_upright_pal();
@@ -99,7 +98,7 @@ void hero_update_timers_reach_pal(void) {
     if (g_hero.health.hp && !g_current_game_mode_l18 && g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
         g_hero.move_lock_timer = 0;
         g_hero.health.hp = 0;
-        hero_l18_set_move_state_pal(HERO_STATE_RECEIVER_BOT_DYING, 1);
+        hero_set_move_state_l18_pal(HERO_STATE_RECEIVER_BOT_DYING, 1);
     }
     if (!g_current_game_mode_l18) {
         if (g_black_fade_l18>0) g_hero.black_fade_frames++;
@@ -117,14 +116,14 @@ void hero_update_timers_reach_pal(void) {
     }
     if (g_hero.charge_hit_timer) {
         for (i = 0;(moby = g_target_list_l18[i]) != 0;i++) {
-            if (moby_is_in_special_class_range(moby) || (moby && (unsigned char *)moby->pclass && moby->pclass->type == 22)) {
+            if (moby_is_in_special_class_range(moby) || (moby && moby->pclass && moby->pclass->type == 22)) {
                 if ((g_level_frame_count_l18&7) == (((int)moby>>8)&7) || !math_random_int_below(4)) {
-                    hero_position = &g_hero.motion;
-                    moby_position = ((unsigned char *)moby->position);
-                    if (fast_vec_dist(hero_position, moby_position)<15.37f) {
-                        FastVecSub(sum, moby_position, hero_position);
+                    hero = &g_hero.motion;
+                    pos = moby->position;
+                    if (fast_vec_dist(hero, pos)<15.37f) {
+                        FastVecSub(sum, pos, hero);
                         vec_scale_to_length(sum, sum, 1.7f);
-                        moby_queue_hit(moby, (int)g_hero.moby, 0x4000000, hero_position, sum, 1.0f);
+                        moby_queue_hit(moby, (int)g_hero.moby, 0x4000000, hero, sum, 1.0f);
                     }
                 }
             }

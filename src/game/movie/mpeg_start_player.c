@@ -1,4 +1,7 @@
 #include "common.h"
+#include "game/movie.h"
+#include "game/system.h"
+#include "game/ui.h"
 extern char *g_movie_player_state[] __attribute__((sda));
 extern char *g_movie_read_buffer __attribute__((sda));
 extern int g_movie_buffer_base __attribute__((sda));
@@ -23,19 +26,11 @@ extern int g_movie_thread_id __attribute__((sda));
 extern char g_str_movie_open_failed[];
 extern char g_global_pointer[] __attribute__((sda));
 extern void sceMpegInit(void);
-extern void readBufCreate(u8 *);
-extern int mpeg_dec_init(void *, int, int, void *, int, int, void *, int);
-extern int mpeg_audio_init(void *, void *, int, int);
-extern int mpeg_add_stream_callback(void *, int, int, void *, char *);
-extern void mpeg_vobuf_init(void *, int, int, int);
 extern int CreateThread(struct AudioDecoderThreadArgs *);
 extern int StartThread(int, void *);
-extern int mpeg_set_read_buffer_range(u8 *, int, int);
 extern int sceGsSyncVCallback(void *);
 extern int AddDmacHandler(int, void *, int);
 extern void kernel_process_queue_entry_d(int);
-extern int vblankHandler();
-extern int mpeg_release_video_frame();
 extern void mpeg_dec_start();
 extern int mpeg_feed_decoder_callback();
 extern int mpeg_copy_packet_to_audio_buffer();

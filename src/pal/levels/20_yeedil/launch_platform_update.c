@@ -62,86 +62,86 @@ typedef struct {
 
 /* Runs the launch platform (moby class 4588). It shakes and bounces while the hero is on it, then fires out its cargo and blows up. (PAL: 50 Hz timings) */
 void launch_platform_update_pal(Moby *self) {
-    PlatformState *vars = self->pvars;
+    PlatformState *s = self->pvars;
     float dt;
     float zero;
     int count;
-    Moby *protopet;
+    Moby *p;
     float velocity[4];
     float position[4];
     float offset[4];
     float tip[4];
 
     dt = moby_update_aim_target_strength(self, moby_get_hit(self, 0x10000, 0));
-    vars->timer -= dt;
+    s->timer -= dt;
     if (dt > 0.0f) {
-        gfx_start_color_fade(self, vars->effect);
-        if (vars->timer <= 0.0f) {
+        gfx_start_color_fade(self, s->effect);
+        if (s->timer <= 0.0f) {
             moby_set_state(self, 3, -1);
         }
     }
     self->hit_slot = 0xFF;
-    gfx_update_color_fade(self, vars->effect);
+    gfx_update_color_fade(self, s->effect);
 
     switch (self->state) {
     case 0:
-        vars->rest_height = self->position[2];
-        if (vars->initialized == 0) {
-            vars->initialized = 1;
-            vars->timer = 1.0f;
+        s->rest_height = self->position[2];
+        if (s->initialized == 0) {
+            s->initialized = 1;
+            s->timer = 1.0f;
         }
-        vars->spawn_timer = -1;
-        vars->scale = 1.0f;
+        s->spawn_timer = -1;
+        s->scale = 1.0f;
         moby_set_state(self, 1, -1);
-        vars->sound = -1;
+        s->sound = -1;
         break;
     case 1:
-        if (math_random_int_below(2) == 0 && vars->start_id != -1) {
-            if (IsPointInCuboid(g_hero.motion.pos, vars->stop_id)) {
+        if (math_random_int_below(2) == 0 && s->start_id != -1) {
+            if (IsPointInCuboid(g_hero.motion.pos, s->stop_id)) {
                 moby_set_state(self, 3, -1);
-            } else if (IsPointInCuboid(g_hero.motion.pos, vars->start_id)) {
+            } else if (IsPointInCuboid(g_hero.motion.pos, s->start_id)) {
                 moby_set_state(self, 2, -1);
             }
         }
         break;
     case 2:
-        if (math_random_int_below(2) == 0 && IsPointInCuboid(g_hero.motion.pos, vars->stop_id)) {
+        if (math_random_int_below(2) == 0 && IsPointInCuboid(g_hero.motion.pos, s->stop_id)) {
             moby_set_state(self, 3, -1);
-            if (vars->sound != -1) {
-                VoicePoolRow *slot = VOICE_ROW(vars->sound);
+            if (s->sound != -1) {
+                VoicePoolRow *slot = VOICE_ROW(s->sound);
 
                 if (slot->voice.moby == self && slot->voice.state != VOICE_FREE) {
-                    snd_stop_voice(vars->sound);
+                    snd_stop_voice(s->sound);
                 }
             }
-            vars->sound = -1;
+            s->sound = -1;
         }
         if (flag_set_first_pending(self)) {
             self->rot[0] = 0;
             self->rot[1] = 0;
             zero = self->rot[0];
-            self->position[2] = vars->rest_height;
-            vars->vertical_speed += math_random_float_range(zero, g_launch_platform_lift_max * PAL_SPEED(PER_SEC(1)));
-            vars->spin_x = math_random_float_range(zero, g_launch_platform_spin_x_max * PAL_SPEED(DEG_PER_SEC(1)));
-            vars->spin_y = math_random_float_range(zero, g_launch_platform_spin_y_max * PAL_SPEED(DEG_PER_SEC(1)));
-            self->position[2] = vars->rest_height;
+            self->position[2] = s->rest_height;
+            s->vertical_speed += math_random_float_range(zero, g_launch_platform_lift_max * PAL_SPEED(PER_SEC(1)));
+            s->spin_x = math_random_float_range(zero, g_launch_platform_spin_x_max * PAL_SPEED(DEG_PER_SEC(1)));
+            s->spin_y = math_random_float_range(zero, g_launch_platform_spin_y_max * PAL_SPEED(DEG_PER_SEC(1)));
+            self->position[2] = s->rest_height;
         }
         {
-            VoicePoolRow *slot = VOICE_ROW(vars->sound);
+            VoicePoolRow *slot = VOICE_ROW(s->sound);
 
             if (slot->voice.moby != self || slot->voice.state == VOICE_FREE) {
-                vars->sound = PlayMobySound(0, 4, self);
+                s->sound = PlayMobySound(0, 4, self);
             }
         }
-        if (self->position[2] >= vars->rest_height) {
-            self->position[2] += vars->vertical_speed;
-            vars->vertical_speed -= g_launch_platform_gravity * PAL_ACCEL(PER_SEC_SQ(1));
-            if (vars->vertical_speed > 0.0f) {
-                self->rot[0] = FastAddRotations(vars->spin_x, self->rot[0]);
-                self->rot[1] = FastAddRotations(vars->spin_y, self->rot[1]);
+        if (self->position[2] >= s->rest_height) {
+            self->position[2] += s->vertical_speed;
+            s->vertical_speed -= g_launch_platform_gravity * PAL_ACCEL(PER_SEC_SQ(1));
+            if (s->vertical_speed > 0.0f) {
+                self->rot[0] = FastAddRotations(s->spin_x, self->rot[0]);
+                self->rot[1] = FastAddRotations(s->spin_y, self->rot[1]);
             } else {
-                self->rot[0] = FastAddRotations(-vars->spin_x, self->rot[0]);
-                self->rot[1] = FastAddRotations(-vars->spin_y, self->rot[1]);
+                self->rot[0] = FastAddRotations(-s->spin_x, self->rot[0]);
+                self->rot[1] = FastAddRotations(-s->spin_y, self->rot[1]);
             }
         } else {
             moby_set_state(self, 2, -1);
@@ -149,7 +149,7 @@ void launch_platform_update_pal(Moby *self) {
         break;
     case 3:
         count = 0;
-        for (protopet = protopet_count_group(vars->group, &count); protopet != 0; protopet = protopet_count_group(vars->group, &count)) {
+        for (p = protopet_count_group(s->group, &count); p != 0; p = protopet_count_group(s->group, &count)) {
             vec_scale_to_length(velocity, g_launch_platform_direction, g_launch_platform_speed * PAL_SPEED(PER_SEC(1)));
             matrix_mul_vec3(velocity, velocity, self->rot_rows);
             vec_add_random_offset(velocity, g_launch_platform_jitter * PAL_SPEED(PER_SEC(1)));
@@ -157,9 +157,9 @@ void launch_platform_update_pal(Moby *self) {
             FastVecAdd(position, position, self->position);
             vec_scale_to_length(offset, velocity, 0.3f);
             add_vectors(tip, position, offset);
-            protopet_launch_shot(protopet, position, velocity);
-            protopet->parent = self;
-            vars->spawn_timer = PAL_FRAMES(math_random_int_range(g_launch_platform_spawn_min, g_launch_platform_spawn_max));
+            protopet_launch_shot(p, position, velocity);
+            p->parent = self;
+            s->spawn_timer = PAL_FRAMES(math_random_int_range(g_launch_platform_spawn_min, g_launch_platform_spawn_max));
         }
         SpawnExplosion(self->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
         part_spawn_masked_debris(self, 0x1FF, &g_zero_vector_l20, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);

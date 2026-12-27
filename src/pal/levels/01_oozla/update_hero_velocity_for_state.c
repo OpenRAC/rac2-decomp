@@ -9,17 +9,18 @@
 
 #include "structs/hero.h"
 #include "structs/vector.h"
+
 extern int g_spherical_world_l01 MACRO_ADDR;
-extern float g_hero_l01_speed_threshold MACRO_ADDR;
+extern float g_hero_speed_threshold_l01 MACRO_ADDR;
 extern CameraSystem g_camera_l01;
 extern void hero_approach_velocity_pal(float);
 
 /* Update directional movement for the active player locomotion state. */
 void UpdateHeroVelocityForState_pal(void)
 {
-    union { VecQuad q; float f[3]; } local;
+    union { VecQuad q; float f[4]; } local;
     float smoothed;
-    float old_heading;
+    float oldHeading;
     int state = g_hero.state.current;
 
     if (state == HERO_STATE_PACK_JUMP) {
@@ -45,7 +46,7 @@ void UpdateHeroVelocityForState_pal(void)
         }
         if (13.0f <= g_hero.anim_frame && g_hero.anim_frame <= 30.0f) {
             if (27.0f < g_hero.anim_frame)
-                ApproachValue(&g_hero.ledge_jump_speed, 0.0f, PAL_ACCEL(PER_SEC_SQ(8)));
+                ApproachValue(&g_hero.ledge_jump_speed, PAL_SPEED(0.0f), PAL_ACCEL(PER_SEC_SQ(8)));
             else ApproachValue(&g_hero.ledge_jump_speed, PAL_SPEED(PER_SEC(2)), PAL_ACCEL(PER_SEC_SQ(8)));
         }
         local.f[0] = g_hero.ledge_jump_speed;
@@ -111,7 +112,7 @@ void UpdateHeroVelocityForState_pal(void)
         hero_steer_heading(0, PAL_ACCEL(0.04f), PAL_ACCEL(0.2f), g_hero.air_turn_rate);
         g_hero.ground_speed = 0.0f;
     } else {
-        old_heading = g_hero.motion.move_yaw;
+        oldHeading = g_hero.motion.move_yaw;
         qcopy(&local, (VecQuad *)g_hero.motion.move_dir);
         if (g_hero.locked_on != 0) {
             g_hero.motion.move_yaw = g_camera_l01.rot[2];
@@ -119,16 +120,16 @@ void UpdateHeroVelocityForState_pal(void)
         }
         hero_steer_heading(0, PAL_ACCEL(0.04f), PAL_ACCEL(0.2f), g_hero.air_turn_rate);
         if (g_hero.locked_on != 0) {
-            g_hero.lock_yaw = old_heading;
+            g_hero.lock_yaw = oldHeading;
             qcopy((VecQuad *)g_hero.lock_dir, &local);
-            g_hero.motion.move_yaw = old_heading;
+            g_hero.motion.move_yaw = oldHeading;
             qcopy((VecQuad *)g_hero.motion.move_dir, (VecQuad *)g_hero.lock_dir);
         }
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy((VecQuad *)g_hero.motion.momentum, (VecQuad *)g_hero.move_impulse);
         {
             float damping = PAL_ACCEL(PER_SEC_SQ(20));
-            if (g_hero.target_speed < g_hero_l01_speed_threshold * 0.004f) {
+            if (g_hero.target_speed < g_hero_speed_threshold_l01 * 0.004f) {
                 if (g_hero.state.control_mode == HERO_MODE_FALL) {
                     float rate = g_hero.stickless_decel;
                     smoothed = cam_get_view_space_vector_length((char *)(VecQuad *)g_hero.motion.velocity);

@@ -12,7 +12,7 @@ extern float g_sliding_platform_local_offset[4] __attribute__((sda));
 extern void chainblade_release_held_actors(char *);
 
 /* Per-frame update for moby class 2581. Updates a lift-like moby that slides along its direction while its animation plays, and keeps a child moby stuck to its joint. */
-void sliding_l02_platform_update(Moby *moby) {
+void sliding_platform_update_l02(Moby *moby) {
     float start_pos[4] __attribute__((aligned(16)));
     /* Separate initial and final query events use four measured local vectors. */
     float move_delta[4] __attribute__((aligned(16)));

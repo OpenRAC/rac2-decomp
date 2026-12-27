@@ -24,7 +24,6 @@ typedef struct {
     Vec4 normal;
 } WallContactHit;
 extern CollisionHit g_collision_hit_l00;
-extern int hero_test_reach_blend(float *, float, float);
 /* EE argument banks: a0 = output, a1 = flag, f12/f13/f14 = scale/angle/height.
  * The floating arguments retain their order independently of the integer bank. */
 extern void hero_build_relative_offset(float *output, float scale, float angle, float height, int flag);

@@ -5,7 +5,7 @@
 
 /*
  * Class 4721.
- * Its update: sinking_l19_platform_update.
+ * Its update: sinking_platform_update_l19.
  */
 typedef struct SinkingPlatformVars {
     /* 0x00 */ MobyBlocks blocks;

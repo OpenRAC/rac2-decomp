@@ -15,7 +15,7 @@ extern Particle *part_spawn_ground_effect(float *position, int life, float end_s
 
 /* Throws count pairs of sparks upwards in random directions, a yellow one and a smaller white one that spins the
    other way. The caller's position moves a little with each pair. */
-void part_l00_spawn_spark_pairs(float *position, int count)
+void part_spawn_spark_pairs_l00(float *position, int count)
 {
     float velocity[4];
     float unused_copy[4];

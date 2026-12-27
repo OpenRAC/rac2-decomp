@@ -5,7 +5,7 @@
 
 /*
  * Class 3754.
- * Its update: flying_l00_shot_update.
+ * Its update: flying_shot_update_l00.
  */
 typedef struct SheepShotVars {
     /* 0x00 */ u8 pad_00[0x1C];

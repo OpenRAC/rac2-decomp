@@ -17,12 +17,12 @@ typedef struct OwnedData {
  * scaled for 50 Hz. */
 void swamp_monster_start_claw_attack_pal(Moby *moby)
 {
-    Moby *self = moby;
-    OwnedData *vars = self->pvars;
-    int anim = (rand() & 1) + 6;
+    Moby *obj = moby;
+    OwnedData *vars = obj->pvars;
+    int anim_index = (rand() & 1) + 6;
     int blend_frames = math_random_int_range(10, 15);
 
-    moby_set_animation_and_speed(self, anim, 0, blend_frames);
-    moby_set_state(self, 1, 3);
+    moby_set_animation_and_speed(obj, anim_index, 0, blend_frames);
+    moby_set_state(obj, 1, 3);
     vars->f2DC = PAL_FRAMES(g_swamp_monster_attack_b_value);
 }

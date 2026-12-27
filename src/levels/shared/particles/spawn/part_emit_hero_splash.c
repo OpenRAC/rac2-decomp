@@ -5,13 +5,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern void part_emit_hero_splash(int ring_count, int drop_count, int with_moby);
-extern struct Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
 /* KEPT: the qcopy options keep retail's 16-byte copy, and with -fno-gcse each loop gets the hero's address again
    (config/cflags.txt). */
 #include "vector_math.h"
-
-extern Particle *part_spawn_ripple(void *position, float *surface_z, int color, float size, float size_step);
+#include "game/particles.h"
 
 /* Makes a splash where the hero is in the water: a moby when it asks for one, a number of rings on the surface and a
    number of drops. */

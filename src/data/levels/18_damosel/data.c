@@ -9,7 +9,7 @@ u8 g_hero_anim_data[96] DATA_SECTION(D_L18_00267430) = {
 #include "data_inc/D_L18_00267430.inc"
 };
 
-u8 g_hero_l18_blend_table[128] DATA_SECTION(D_L18_00267490) = {
+u8 g_hero_blend_table_l18[128] DATA_SECTION(D_L18_00267490) = {
 #include "data_inc/D_L18_00267490.inc"
 };
 
@@ -29,7 +29,7 @@ u8 g_leader_steer_offsets[96] DATA_SECTION(D_L18_002A9BE0) = {
 #include "data_inc/D_L18_002A9BE0.inc"
 };
 
-char g_water_l18_grid_data[80928] DATA_SECTION(D_L18_002A9C40) = {
+char g_water_grid_data_l18[80928] DATA_SECTION(D_L18_002A9C40) = {
 #include "data_inc/D_L18_002A9C40.inc"
 };
 
@@ -53,6 +53,6 @@ char g_str_spawner_debug[96] DATA_SECTION(D_L18_002C0A90) = {
 #include "data_inc/D_L18_002C0A90.inc"
 };
 
-char g_str_l18_trigger_debug[80] DATA_SECTION(D_L18_002C0C60) = {
+char g_str_trigger_debug_l18[80] DATA_SECTION(D_L18_002C0C60) = {
 #include "data_inc/D_L18_002C0C60.inc"
 };

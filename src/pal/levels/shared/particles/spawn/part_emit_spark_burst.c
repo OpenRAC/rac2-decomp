@@ -11,32 +11,32 @@ extern float g_spinning_spark_min_speed __attribute__((sda));
 extern float g_spinning_spark_max_speed __attribute__((sda));
 extern int g_spinning_spark_primary_color __attribute__((sda));
 extern int g_spinning_spark_secondary_color __attribute__((sda));
-extern float ref_L22_003FB9B8_06 __attribute__((sda));
+extern float g_spark_burst_gravity __attribute__((sda));
 
 /* Emit two particles for each randomly perturbed point. */
-void part_l22_emit_spark_burst_pal(float *position, float *direction, int count) {
+void part_emit_spark_burst_l22_pal(float *position, float *direction, int count) {
     float velocity[4] __attribute__((aligned(16)));
     float point[4] __attribute__((aligned(16)));
     float scaled[4] __attribute__((aligned(16)));
-    float difference[4] __attribute__((aligned(16)));
-    float life, yaw, tilt, speed;
-    int sign, remaining;
-    for (remaining = 0; remaining < count; remaining++) {
+    float total[4] __attribute__((aligned(16)));
+    float life, yaw, pitch, speed;
+    int spin_side, i;
+    for (i = 0; i < count; i++) {
         life = math_random_float_range(g_spinning_spark_min_life, g_spinning_spark_max_life);
-        sign = math_random_int_below(2);
-        if (sign == 0) sign--;
+        spin_side = math_random_int_below(2);
+        if (spin_side == 0) spin_side--;
         yaw = math_random_angle();
-        tilt = math_random_float_range(DEG(40), DEG(88));
+        pitch = math_random_float_range(DEG(40), DEG(88));
         speed = math_random_float_range(g_spinning_spark_min_speed * PAL_SPEED(PER_SEC(1)), g_spinning_spark_max_speed * PAL_SPEED(PER_SEC(1)));
-        vec_build_spherical_offset(velocity, speed, yaw, tilt);
+        vec_build_spherical_offset(velocity, speed, yaw, pitch);
         vec_copy(scaled, direction);
         FastVecScale(scaled, direction, math_random_float_range(0.75f, 0.95f));
-        add_vectors(difference, velocity, scaled);
+        add_vectors(total, velocity, scaled);
         qcopy(point, position);
         point[0] += math_random_signed_float_range(0.0f, 0.0375f);
         point[1] += math_random_signed_float_range(0.0f, 0.0375f);
         point[2] += math_random_signed_float_range(0.0f, 0.0375f);
-        part_spawn_ground_effect(point, 25, g_spinning_spark_primary_color, 0, sign, velocity, 0, life * 0.1f, life, ref_L22_003FB9B8_06);
-        part_spawn_ground_effect(point, 25, g_spinning_spark_secondary_color, 1, -sign, velocity, 0, life * 0.07f, life * 0.7f, ref_L22_003FB9B8_06);
+        part_spawn_ground_effect(point, 25, g_spinning_spark_primary_color, 0, spin_side, velocity, 0, life * 0.1f, life, g_spark_burst_gravity);
+        part_spawn_ground_effect(point, 25, g_spinning_spark_secondary_color, 1, -spin_side, velocity, 0, life * 0.07f, life * 0.7f, g_spark_burst_gravity);
     }
 }

@@ -4,6 +4,9 @@
 #include "structs/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/camera.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 typedef struct { int a, b; } PAIR8;
 
@@ -11,19 +14,11 @@ extern PAIR8 g_debris_choice_pair __attribute__((nosda));
 
 extern int g_lava_gun_entry_effect_counter __attribute__((sda));
 
-
-extern void *CreateType6DObject(void *a0, void *a1, int a2, float f12);
-
 /* The level's literal pool, read through $gp. */
 extern float g_weapon_anim_blend_a_end __attribute__((sda));
 extern float g_weapon_anim_blend_b_end __attribute__((sda));
 extern float g_weapon_anim_blend_a_start __attribute__((sda));
 extern float g_weapon_anim_blend_b_start __attribute__((sda));
-
-
-extern int cam_offset_point_by_vector(char *obj, char *arg1, float *local, unsigned char index);
-
-extern void cam_ease_vector_toward(char *obj, float *a1, float *a2, float f12, float f13, float f14);
 
 /* The parts of an object state (object +0x70) that weapon_reset_view_state resets. */
 typedef struct {
@@ -45,7 +40,7 @@ typedef struct {
     short hDA;                    /* 0xDA */
     float fDC, fE0, fE4, fE8;     /* 0xDC */
     unsigned short hEC;           /* 0xEC */
-} View;
+} WeaponViewStateView;
 
 typedef struct {
     char pad0[0x2C];
@@ -57,7 +52,7 @@ typedef struct {
     float f48, f4C;               /* 0x48 */
     float v50[1];                 /* 0x50 */
     float f54, f58;               /* 0x54 */
-} Motion;
+} WeaponViewStateMotion;
 
 typedef struct {
     char pad0[0x10];
@@ -89,25 +84,25 @@ typedef struct {
     char pad12[0x20 - 0x12];
     Recoil recoil;                /* 0x20 */
     char pad5C[0x60 - 0x5C];
-    View view;                    /* 0x60 */
+    WeaponViewStateView view;                    /* 0x60 */
     char pad150[0x160 - 0x150];
-    Motion motion;                /* 0x160 */
+    WeaponViewStateMotion motion;                /* 0x160 */
     char pad1BC[0x1C0 - 0x1BC];
     Temp temp;                    /* 0x1C0 */
     char pad1E8[0x1F0 - 0x1E8];
     Aim aim;                      /* 0x1F0 */
     char pad240[0x240 - 0x240];
     Sway sway;                    /* 0x240 */
-} State;
+} WeaponViewState;
 
 /* The object: only its state pointer is used here. */
 typedef struct {
     char pad0[0x70];
-    State *state;                 /* 0x70 */
+    WeaponViewState *state;                 /* 0x70 */
 } StateOwner;
 
 extern float g_cam_rotation_param;
-extern State *g_weapon_view_state __attribute__((nosda));
+extern WeaponViewState *g_weapon_view_state __attribute__((nosda));
 extern float g_weapon_view_reset_param_a __attribute__((sda)), g_weapon_view_reset_param_b __attribute__((sda));
 extern float g_camera_default_view_x __attribute__((sda)), g_camera_default_view_y __attribute__((sda));
 extern unsigned short g_camera_default_angle_short __attribute__((sda));
@@ -173,10 +168,10 @@ void weapon_update_anim_blend(Camera *moby, char *context)
    then restores the view, aim and sway defaults from the level tuning values. */
 void weapon_reset_view_state(StateOwner *object)
 {
-    State *state;
+    WeaponViewState *state;
     float viewDefaultX, viewDefaultY, aim0, aim1, aim2;
-    Motion *motion, *defaults;
-    View *view, *defaultView;
+    WeaponViewStateMotion *motion, *defaults;
+    WeaponViewStateView *view, *defaultView;
     Recoil *recoil;
     char *temporary;
     Aim *aim;

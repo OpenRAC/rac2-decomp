@@ -16,7 +16,6 @@ typedef struct {
 extern int g_reticle_screen_params[] __attribute__((sda));
 extern Marks g_hud_reticle_marks;
 extern void DrawTargetReticle_pal(void);
-extern void gfx_draw_screen_sprite(void *, float, float);
 
 void hud_draw_reticle_and_markers_pal(void) {
     float base[4] __attribute__((aligned(16)));

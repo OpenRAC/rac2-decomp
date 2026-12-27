@@ -7,19 +7,13 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/ui.h"
-
-extern void joint_turn_update(void *, void *, int, float, float);
-
+#include "game/animation.h"
 
 extern void yeedil_boss_update_camera(char *);
 
 extern void yeedil_boss_spawn_minions_edge(char *);
 
-
 extern void *yeedil_boss_spawn_minion_at_point(char *);
-
-
-extern void joint_turn_set_cheat_scale(void *, float *, int, int, float);
 
 extern float g_local_to_world_vec[] SDATA(D_L20_001B20B0);
 

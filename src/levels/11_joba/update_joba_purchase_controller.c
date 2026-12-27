@@ -28,7 +28,6 @@ extern WeaponRow g_weapon_table_l11[];
 /* The dialogue gate is written before each poll and cleared on completion. */
 extern volatile int g_cinematic_phase_flag_l11[] MACRO_ADDR;
 extern int g_current_game_mode_l11[] MACRO_ADDR;
-extern void moby_reset_matching_effects_alt(u8 *);
 
 /* Updates the Shady Salesman (moby class 3733): he waits for the hero, offers an item for bolts, takes payment, and turns his head to watch the hero. */
 void UpdateJobaPurchaseController(Moby *object) {

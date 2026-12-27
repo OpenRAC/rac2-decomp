@@ -18,10 +18,10 @@ extern void turret_death_burst_pal(char *);
 /* Handles the turret's health and aim target: sets it up on the first frame, takes damage from hits, and blows up when its health reaches zero. */
 void turret_update_health_aim_pal(Moby *moby) {
     YeedilTurretVars *state;
-    Impact *p;
-    Moby *q;
-    short t;
-    float f;
+    Impact *hit;
+    Moby *hitter;
+    short hit_class;
+    float damage;
 
     state = moby->pvars;
     if (moby->state == 0) {
@@ -36,18 +36,18 @@ void turret_update_health_aim_pal(Moby *moby) {
     if (moby->state == 1) {
         return;
     }
-    p = moby_get_hit(moby, 0x10000, 0);
-    if (p != 0) {
-        q = p->source;
-        if ((unsigned int *)q != 0) {
-            t = q->oclass;
-            if (t == 0x12F2 || t == 0x12EF) {
-                p = 0;
+    hit = moby_get_hit(moby, 0x10000, 0);
+    if (hit != 0) {
+        hitter = hit->source;
+        if ((unsigned int *)hitter != 0) {
+            hit_class = hitter->oclass;
+            if (hit_class == 0x12F2 || hit_class == 0x12EF) {
+                hit = 0;
             }
         }
     }
-    f = moby_update_aim_target_strength_pal(moby, p);
-    ApproachValue(&state->info.health, 0.0f, f);
+    damage = moby_update_aim_target_strength_pal(moby, hit);
+    ApproachValue(&state->info.health, 0.0f, damage);
     moby->hit_slot = MOBY_NO_HIT;
     if (state->info.health == 0.0f) {
         turret_death_burst_pal(moby);
@@ -87,10 +87,10 @@ extern void turret_turn_toward_target_pal(char *);
 /* Ends each turret frame: counts the frame, bobs the turret up and down, and turns its aim. */
 void turret_update_bob_aim_pal(Moby *moby) {
     YeedilTurretVars *state = moby->pvars;
-    u16 n = moby->state_time;
+    u16 frame = moby->state_time;
     float r;
 
-    moby->state_time = n + 1;
+    moby->state_time = frame + 1;
     if (moby->in_view) {
         qcopy(moby->position, state->last_position);
         r = g_turret_bob_phase;
@@ -115,31 +115,31 @@ extern float g_turret_turn_gain __attribute__((sda));
 /* Moves the turret toward its target spot, works out how far it must turn, and returns the distance still to go. */
 float turret_move_toward_target_pal(Moby *moby) {
     YeedilTurretVars *state = moby->pvars;
-    char *v = state->last_position;
+    char *saved_pos = state->last_position;
     char *src = moby->position;
-    float b0[4] __attribute__((aligned(16)));
-    float b1[4] __attribute__((aligned(16)));
+    float to_target[4] __attribute__((aligned(16)));
+    float aim_delta[4] __attribute__((aligned(16)));
     float speed;
-    float f;
+    float distance;
     float a;
-    float gain;
+    float turn_gain;
     float pitch;
 
-    FastVecSub(b0, state->goal, state->last_position);
+    FastVecSub(to_target, state->goal, state->last_position);
     speed = FastVecLength(state->move.velocity);
-    f = FastVecLength(b0);
-    math_approach_target_with_braking(&speed, f, g_turret_move_accel * PAL_ACCEL(PER_SEC_SQ(1)),
+    distance = FastVecLength(to_target);
+    math_approach_target_with_braking(&speed, distance, g_turret_move_accel * PAL_ACCEL(PER_SEC_SQ(1)),
                   g_turret_move_accel * PAL_ACCEL(PER_SEC_SQ(1)),
                   g_turret_move_max_speed * PAL_SPEED(PER_SEC(1)));
-    vec_scale_to_length(state->move.velocity, b0, speed);
-    qcopy(src, v);
+    vec_scale_to_length(state->move.velocity, to_target, speed);
+    qcopy(src, saved_pos);
     hero_set_control_motion_and_step(moby, state->move.velocity);
-    qcopy(v, src);
-    vec_transform_by_object_or_given(moby, b1, state->move.velocity, 0);
-    gain = g_turret_turn_gain;
-    a = b1[1] * -gain;
+    qcopy(saved_pos, src);
+    vec_transform_by_object_or_given(moby, aim_delta, state->move.velocity, 0);
+    turn_gain = g_turret_turn_gain;
+    a = aim_delta[1] * -turn_gain;
     state->yaw = a;
-    state->pitch = b1[0] * gain;
+    state->pitch = aim_delta[0] * turn_gain;
     if (a > DEG(45)) {
         state->yaw = DEG(45);
     } else if (a < -DEG(45)) {
@@ -151,5 +151,5 @@ float turret_move_toward_target_pal(Moby *moby) {
     } else if (pitch < 0.0f) {
         state->pitch = 0.0f;
     }
-    return f;
+    return distance;
 }

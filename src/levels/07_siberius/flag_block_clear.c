@@ -184,8 +184,6 @@ void boss_select_attack_anim(Moby *moby)
 
 extern u8 g_moby_update_inhibit_flag __attribute__((sda));
 
-extern void UpdateCuboidTriggeredMoby(u8 *a0);
-
 /* Updates the object with the standard code, unless a global flag is set, in which case it only marks the object. */
 void moby_update_unless_paused(Moby *moby)
 {
@@ -196,8 +194,6 @@ void moby_update_unless_paused(Moby *moby)
     UpdateCuboidTriggeredMoby(moby);
 }
 
-extern void *part_spawn_drifting_2(void *a, void *b, s32 c);
-
 /* The two shared level floats; `sda` gives the retail's `lui %hi ; swc1 %lo($at)` form. */
 extern f32 g_spark_burst_scale __attribute__((sda));
 
@@ -206,7 +202,7 @@ extern f32 g_spark_burst_saved_value __attribute__((sda));
 /* Runs the object's own 200 steps: each step advances the shared record's third
    float, then the three angles are computed and handed to the shared passes. */
 /* Throws 200 sparks out of the object in random directions. */
-void part_l07_spawn_spark_burst(u8 *moby)
+void part_spawn_spark_burst_l07(u8 *moby)
 {
     f32 spark_velocity[4];
     f32 spark_pos[4];
@@ -229,7 +225,7 @@ void part_l07_spawn_spark_burst(u8 *moby)
 }
 
 /* Works out the heading and tilt of a path at a given distance along it, by looking a little behind and a little ahead. */
-void path_compute_heading_and_tilt(s32 *path, f32 *angles, f32 distance, f32 span)
+void path_compute_heading_and_tilt(LevelPath *path, f32 *angles, f32 distance, f32 span)
 {
     f32 ahead_point[4];
     f32 behind_point[4];
@@ -238,10 +234,10 @@ void path_compute_heading_and_tilt(s32 *path, f32 *angles, f32 distance, f32 spa
     f32 ahead;
 
     if (behind < 0.0f)
-        behind = behind + (f32)path[0];
+        behind = behind + (f32)path->count;
     ahead = distance + span;
-    if ((f32)path[0] < ahead)
-        ahead = ahead - (f32)path[0];
+    if ((f32)path->count < ahead)
+        ahead = ahead - (f32)path->count;
     path_sample_position(path, 1, behind_point, scratch, 0, behind);
     path_sample_position(path, 1, ahead_point, scratch, 0, ahead);
     angles[2] = fast_arc_tan(behind_point[0] - ahead_point[0], behind_point[1] - ahead_point[1]);
@@ -325,7 +321,7 @@ void path_upload_points_to_world(Moby *moby, s32 index)
     qcopy(matrix + 12, moby->position);
     matrix[15] = 1.0f;
     for (i = 0; (g_path_points[index] + i)->w == 1.0f; i++) {
-        transform_vector((int *)&dest->points[i], g_path_points[index] + i, matrix);
+        transform_vector(&dest->points[i], g_path_points[index] + i, matrix);
         (dest->count)++;
     }
     qcopy(end_point, &g_path_points[index][dest->count]);

@@ -13,13 +13,20 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void part_spawn_death_sparks_pal(char *);
+
+typedef struct DobboAnimation {
+    char pad[0x43];
+    unsigned char animation;
+} DobboAnimation;
 
 typedef struct DobboPath {
     int count;
     char pad[12];
     float points[0][4];
 } DobboPath;
+
+extern void part_spawn_death_sparks_pal(char *);
+
 extern LevelPath *g_paths_l09[];
 extern PointLight g_point_lights_l09[];
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -27,7 +34,7 @@ extern void anim_start_blended_pal(void *, int, int, int);
 void path_guide_update_pal(Moby *obj)
 {
     DobboPathGuideVars *vars = obj->pvars;
-    Moby *hero_target;
+    Moby *glider;
     float distance, angle, inverse;
     VecQuad target;
     switch (obj->state) {
@@ -39,14 +46,14 @@ void path_guide_update_pal(Moby *obj)
         distance = fast_vec_dist(path->points[0],path->points[1]);
         inverse = 1.0f / distance;
         vars->smooth_speed=(inverse*PAL_SPEED(PER_SEC(1)))*vars->speed;
-        vars->light=part_l00_alloc_effect_slot_2(obj->position,vars->radius,vars->light_radius,vars->red,vars->green,vars->blue);
+        vars->light=part_alloc_effect_slot_2_l00(obj->position,vars->radius,vars->light_radius,vars->red,vars->green,vars->blue);
         moby_set_state(obj,2,-1);
         break;
     }
     case 2:
         if (g_hero.state.current==HERO_STATE_RIDE) {
-            hero_target=g_hero.ship_moby;
-            if(hero_target && hero_target->oclass==MOBY_CLASS_GLIDER && hero_target->state!=0xfe && hero_target->state!=0xfd) {
+            glider=g_hero.ship_moby;
+            if(glider && glider->oclass==MOBY_CLASS_GLIDER && glider->state!=0xfe && glider->state!=0xfd) {
                 obj->update_dist=0xff; obj->draw_dist=0x3ff; vars->distance=0;
                 if(obj->next_seq!=4) anim_start_blended_pal(obj,4,0,10);
                 moby_set_state(obj,1,-1);
@@ -91,11 +98,11 @@ void path_guide_update_pal(Moby *obj)
         effect->dimensions[1]=vars->green;
         effect->dimensions[2]=vars->blue;
         effect->flags=0;
-        if(FloatToInt(vars->distance)+2>=(*(DobboPath **)((char *)vars+0x26c))->count) obj->command=1;
+        if(FloatToInt(vars->distance)+2>=(((DobboPath *)vars->path))->count) obj->command=1;
         break;
     }
     }
-    if(obj->next_seq==0) {
+    if(((DobboAnimation *)obj)->animation==0) {
         if(vec_distance_xy(obj->position,g_hero.motion.pos)<8.0f &&
            FastDiffRots(obj->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-obj->position[0],g_hero.motion.body_center[1]-obj->position[1]))<DEG(90)) {
             if(FastVecLength(g_hero.motion.displacement)>0.01f) vars->timer_290=100;

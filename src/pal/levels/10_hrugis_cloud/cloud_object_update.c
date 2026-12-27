@@ -26,37 +26,37 @@ extern char *cloud_spawn_object_pal(int);
    dispatch block, as retail (the split edge of the state-0 timer test would get its own). */
 void cloud_object_update_pal(Moby *object)
 {
-    CloudObjectVars *st = object->pvars;
+    CloudObjectVars *work = object->pvars;
 
     switch (object->state) {
     case 0:
-        if (fast_dec_word_timer(&st->timer))
+        if (fast_dec_word_timer(&work->timer))
             moby_set_state(object, 1, -1);
         break;
     case 1: {
         float speed = math_random_float_range(2.0f, 4.0f) * PAL_SPEED(PER_SEC(1));
-        vec_spring_to_target(object->position, g_cloud_path_points + st->path_point * 16, &st->speed,
+        vec_spring_to_target(object->position, g_cloud_path_points + work->path_point * 16, &work->speed,
                       PAL_ACCEL(PER_SEC_SQ(3)), PAL_ACCEL(PER_SEC_SQ(100)), speed);
-        if (fast_vec_dist(object->position, g_cloud_path_points + st->path_point * 16) < 2.0f)
+        if (fast_vec_dist(object->position, g_cloud_path_points + work->path_point * 16) < 2.0f)
             moby_set_state(object, 2, -1);
         break;
     }
     case 2:
-        vec_spring_to_target(object->position, g_cloud_target_pos, &st->speed, 0.0048f, 0.0048f,
+        vec_spring_to_target(object->position, g_cloud_target_pos, &work->speed, 0.0048f, 0.0048f,
                       PAL_SPEED(PER_SEC(8)));
         if (fast_vec_dist(object->position, g_cloud_target_pos) < 0.5f) {
             if (object->oclass == MOBY_CLASS_CLOUD_OBJECT)
                 moby_spawn_explosion_effect_pal(object->position, 0, 0, 0, 0, 15, 0, 1, 0.7f);
             else
                 moby_spawn_large_explosion_pal(object->position, 0, 0, 0, 0, 10, 20, 1, 1, 0, 0, 0.7f);
-            cloud_spawn_object_pal(st->drop_chance);
+            cloud_spawn_object_pal(work->drop_chance);
             DeleteMoby(object);
             return;
         }
         break;
     }
-    FastVecAdd(object->position, object->position, st);
-    vec_scale_to_length(st, st, FastVecLength(st) * 0.9875f);
+    FastVecAdd(object->position, object->position, work);
+    vec_scale_to_length(work, work, FastVecLength(work) * 0.9875f);
     object->rot[2] = FastAddRotations(object->rot[2], 0.03f);
     object->rot[0] = FastAddRotations(object->rot[0], 0.01f);
     object->rot[1] = FastAddRotations(object->rot[1], -0.02f);
@@ -68,7 +68,7 @@ void cloud_object_update_pal(Moby *object)
             moby_spawn_explosion_effect_pal(object->position, 0, 0, 0, 0, 30, 0, 1, 0.7f);
         else
             moby_spawn_large_explosion_pal(object->position, 0, 0, 0, 0, 20, 40, 1, 1, 0, 0, 0.7f);
-        cloud_spawn_object_pal(st->drop_chance);
+        cloud_spawn_object_pal(work->drop_chance);
         DeleteMoby(object);
     } else if (math_random_int_below(2)) {
         cloud_object_bounce_velocity_pal(object);

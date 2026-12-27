@@ -73,21 +73,21 @@ void UpdateTodanoPathDriver_pal(Moby *self)
 {
     DriverState *state = self->pvars;
     LevelPath *path;
-    float sight_start[4] __attribute__((aligned(16)));
-    float sight_end[4] __attribute__((aligned(16)));
-    Impact *effect_slot;
-    int accepted;
+    float launch_start[4] __attribute__((aligned(16)));
+    float launch_end[4] __attribute__((aligned(16)));
+    Impact *damage_effect;
+    int ignored_hit;
     switch (self->state) {
     case 0: {
-        LevelPath *initial_path;
+        LevelPath *first_path;
         state->sound = -1;
         if (state->path0 == -1 && state->path2 == -1 && state->path1 != 0 &&
             state->trigger == -1 && state->child == -1) {
             moby_set_state(self,7,-1);
             break;
         }
-        initial_path = g_paths_l12[state->path0];
-        state->length = fast_vec_dist((unsigned char *)initial_path->points,&initial_path->points[1]);
+        first_path = g_paths_l12[state->path0];
+        state->length = fast_vec_dist((unsigned char *)first_path->points,&first_path->points[1]);
         moby_set_state(self,3,-1);
         self->update_dist = 0xff;
         self->draw_dist = 0xff;
@@ -125,13 +125,13 @@ void UpdateTodanoPathDriver_pal(Moby *self)
     case 3:
         if (flag_set_first_pending(self)) CLEAR_SOUND();
         if (fast_dec_word_timer(&state->timer)) {
-            matrix_mul_vec3(sight_start,g_driver_sight_start_local,self->rot_rows);
-            FastVecAdd(sight_start,sight_start,self->position);
-            matrix_mul_vec3(sight_end,g_driver_sight_end_local,self->rot_rows);
-            FastVecAdd(sight_end,sight_end,self->position);
-            sight_end[2] += 2.0f;
-            sight_end[2] = coll_probe_ground_height_below(0.5f,sight_end,0);
-            if (!space_tourist_launch_pal(state->trigger,sight_start,sight_end)) {
+            matrix_mul_vec3(launch_start,g_driver_sight_start_local,self->rot_rows);
+            FastVecAdd(launch_start,launch_start,self->position);
+            matrix_mul_vec3(launch_end,g_driver_sight_end_local,self->rot_rows);
+            FastVecAdd(launch_end,launch_end,self->position);
+            launch_end[2] += 2.0f;
+            launch_end[2] = coll_probe_ground_height_below(0.5f,launch_end,0);
+            if (!space_tourist_launch_pal(state->trigger,launch_start,launch_end)) {
                 moby_reset_to_saved_position(&g_moby_pool_start_l12[state->child]);
                 moby_set_state(self,4,-1);
                 if (self->next_seq != 0) anim_start_blended_pal(self,0,0,25);
@@ -202,13 +202,13 @@ void UpdateTodanoPathDriver_pal(Moby *self)
         break;
     case 7:
         if (flag_set_first_pending(self)) CLEAR_SOUND();
-        effect_slot = moby_get_hit(self,0x10000,0);
-        if (effect_slot) {
-            Moby *owner = effect_slot->source;
-            accepted = 0;
-            if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == MOBY_CLASS_FIREBALL))
-                accepted = 1;
-            if (!accepted) {
+        damage_effect = moby_get_hit(self,0x10000,0);
+        if (damage_effect) {
+            Moby *attacker = damage_effect->source;
+            ignored_hit = 0;
+            if (attacker && (attacker->oclass == MOBY_CLASS_PROTOPET || attacker->oclass == MOBY_CLASS_FIREBALL))
+                ignored_hit = 1;
+            if (!ignored_hit) {
                 SpawnExplosionEffects_pal(self,self->position,0,0,0,10,3,9,4,2,9,0,-1,15,1,1,-1,0,0x810001);
                 SetDeathBits_pal(self,0,3);
                 DeleteMoby(self);

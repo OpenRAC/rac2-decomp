@@ -11,18 +11,15 @@
  * holds for this source and these flags only: any change to the function needs a new list. */
 #include "structs/vector.h"
 #include "structs/gs_packet.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/particles.h"
 extern Vec4 g_ring_strip_points[32];
 extern float g_ring_strip_positions[][3], g_ring_strip_uvs[][2], g_ring_ring_uvs[][2];
 extern unsigned g_ring_strip_colors[], g_ring_ring_colors[];
 extern int g_ring_strip_packet_flags __attribute__((sda));
-extern void ref_L05_0042B2C0_00(void *, void *, float);
-extern void ref_L05_0042B2C0_01(void *, void *, float);
-extern void ref_L05_0042B2C0_02(void *, void *, void *);
-extern void ref_L05_0042B2C0_03(void *, void *, void *);
-extern unsigned long long ref_L05_0042B2C0_04(int);
-extern void ref_L05_0042B2C0_05(int, unsigned long long);
-extern void ref_L05_0042B2C0_06(void);
-extern void ref_L05_0042B2C0_07(int, void *, void *, void *, int);
 /* The first scheduling pass's order, one insn UID per place (see the unit comment). */
 #pragma rac2_sched1_order 16 45 39 29 10 6 8 14 22 42 32 34 36 12 18 20
 #pragma rac2_sched1_order 56 1561 145 58 140 52 1564 62 1567 63 1800 54 60 70 72 66
@@ -67,23 +64,23 @@ void gfx_build_textured_ring_strip(Vec4 *origin, Vec4 *axis, int texture, unsign
     vertex_count = 0;
     tex_u = start_u;
     qcopy_nc(&center, origin);
-    ref_L05_0042B2C0_00(&delta, axis, advance);
+    FastVecScale(&delta, axis, advance);
     ring = g_ring_strip_points;
-    ref_L05_0042B2C0_00(&radial, &z_axis, radius);
+    FastVecScale(&radial, &z_axis, radius);
     radial.f[3] = 0;
-    ref_L05_0042B2C0_01(&rotation, axis, 0.2026834f);
-    ref_L05_0042B2C0_00(&inverse, &rotation, -1.0f);
+    math_build_axis_angle_quat(&rotation, axis, 0.2026834f);
+    FastVecScale(&inverse, &rotation, -1.0f);
     inverse.f[3] = rotation.f[3];
 
-    ref_L05_0042B2C0_02(ring, &center, &radial);
+    FastVecAdd(ring, &center, &radial);
         g_ring_ring_colors[0] = color;
         g_ring_ring_uvs[0][1] = start_v;
         g_ring_ring_uvs[0][0] = tex_u;
         tex_v = start_v + v_step;
     for (k = 1, i = 29; i >= 0; i--, k++) {
-        ref_L05_0042B2C0_03(&radial, &rotation, &radial);
-        ref_L05_0042B2C0_03(&radial, &radial, &inverse);
-        ref_L05_0042B2C0_02(&ring[k], &center, &radial);
+        multiply_quaternions(&radial, &rotation, &radial);
+        multiply_quaternions(&radial, &radial, &inverse);
+        FastVecAdd(&ring[k], &center, &radial);
         g_ring_ring_uvs[k][1] = tex_v;
         tex_v += v_step;
         g_ring_ring_colors[k] = color;
@@ -94,13 +91,13 @@ void gfx_build_textured_ring_strip(Vec4 *origin, Vec4 *axis, int texture, unsign
         g_ring_ring_uvs[31][1] = tex_v;
         g_ring_ring_uvs[31][0] = start_u;
         g_ring_ring_colors[31] = g_ring_ring_colors[0];
-        ref_L05_0042B2C0_02(&center, &center, &delta);
+        FastVecAdd(&center, &center, &delta);
         next_v = start_v + v_step;
     for (row = 1; row < 6; row++) {
-        ref_L05_0042B2C0_00(&radial, &z_axis, radius);
+        FastVecScale(&radial, &z_axis, radius);
         radial.f[3] = 0;
-        ref_L05_0042B2C0_01(&rotation2, axis, 0.2026834f);
-        ref_L05_0042B2C0_00(&inverse2, &rotation2, -1.0f);
+        math_build_axis_angle_quat(&rotation2, axis, 0.2026834f);
+        FastVecScale(&inverse2, &rotation2, -1.0f);
         inverse2.f[3] = rotation2.f[3];
         {
         int first;
@@ -145,8 +142,8 @@ void gfx_build_textured_ring_strip(Vec4 *origin, Vec4 *axis, int texture, unsign
             e1[vertex_count * 2 - 1] = g_ring_ring_uvs[i][0];
             e1[vertex_count * 2] = g_ring_ring_uvs[i][1];
             vertex_count++;
-            ref_L05_0042B2C0_03(&radial, &rotation2, &radial);
-            ref_L05_0042B2C0_03(&radial, &radial, &inverse2);
+            multiply_quaternions(&radial, &rotation2, &radial);
+            multiply_quaternions(&radial, &radial, &inverse2);
             g_ring_strip_positions[vertex_count][0] = center.f[0] + radial.f[0];
             e1[vertex_count * 2] = tex_v;
             g_ring_strip_positions[vertex_count][1] = center.f[1] + radial.f[1];
@@ -198,22 +195,22 @@ void gfx_build_textured_ring_strip(Vec4 *origin, Vec4 *axis, int texture, unsign
         }
         vertex_count++;
         tex_u = next_u;
-        ref_L05_0042B2C0_02(&center, &center, &delta);
+        FastVecAdd(&center, &center, &delta);
         }
     }
 
-    ref_L05_0042B2C0_05(6, ref_L05_0042B2C0_04(texture));
-    ref_L05_0042B2C0_05(0x42, 0x8000000040ULL | ((long long)g_ring_strip_packet_flags << 2));
-    ref_L05_0042B2C0_05(8, 0);
-    ref_L05_0042B2C0_05(0x14, GS_TEX1_SMOOTH);
-    ref_L05_0042B2C0_05(0x47, 0x53001);
-    ref_L05_0042B2C0_05(0x4A, 0);
-    ref_L05_0042B2C0_06();
+    VU1_addGSregister(6, GetEffectTextureDescriptor(texture));
+    VU1_addGSregister(0x42, 0x8000000040ULL | ((long long)g_ring_strip_packet_flags << 2));
+    VU1_addGSregister(8, 0);
+    VU1_addGSregister(0x14, GS_TEX1_SMOOTH);
+    VU1_addGSregister(0x47, 0x53001);
+    VU1_addGSregister(0x4A, 0);
+    font_queue_vu_state();
         remaining = 320;
         base = 0;
     while (1) {
         n = remaining < 149 ? remaining : 148;
-        ref_L05_0042B2C0_07(n, g_ring_strip_positions[base], &g_ring_strip_colors[base], g_ring_strip_uvs[base], 1);
+        part_draw_glint_effect(n, g_ring_strip_positions[base], &g_ring_strip_colors[base], g_ring_strip_uvs[base], 1);
         remaining -= n;
         if (remaining > 0) {
             remaining += 2;

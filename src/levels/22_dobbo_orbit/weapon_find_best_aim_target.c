@@ -18,14 +18,14 @@ typedef struct DobboWeaponFindVars {
 
 extern int g_hero_flag_a;
 extern int g_hero_flag_b __attribute__((sda));
-extern float g_aim_l22_cone_angle_deg __attribute__((sda)),g_aim_l22_max_distance __attribute__((sda));
-extern Moby *g_nearby_l22_moby_list[];
+extern float g_aim_cone_angle_deg_l22 __attribute__((sda)),g_aim_max_distance_l22 __attribute__((sda));
+extern Moby *g_nearby_moby_list_l22[];
 extern Vec4 g_spawn_point;
-extern CollisionHit g_collision_l22_result;
+extern CollisionHit g_collision_result_l22;
 
 /* Target selection: the nearest visible candidate in front of the player within the aim cone. */
 /* Picks the best thing for the weapon to aim at: the closest visible target inside the aiming cone. Returns that object, or nothing. */
-char *weapon_l22_find_best_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
+char *weapon_find_best_aim_target_l22(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
     struct { Vec4 origin,offset,player; char *disabled[128]; Vec4 target,aim,ray,axis; } frame;
     Vec4 *start=&frame.origin;
     DobboWeaponFindVars *ctx=obj->pvars;
@@ -34,7 +34,7 @@ char *weapon_l22_find_best_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *p
     TargetInfo *definition;
     Moby *hit;
     Vec4 *pos; int n,index,accepted,visible,tries,i;
-    float best=g_aim_l22_max_distance,heading,elevation,delta,distance,dot,length,angle,radius;
+    float best=g_aim_max_distance_l22,heading,elevation,delta,distance,dot,length,angle,radius;
     start->q=origin->q;
     FastVecScale(&frame.offset,g_hero.moby->rot_rows[2],0.5f);
     selected=0;
@@ -44,7 +44,7 @@ char *weapon_l22_find_best_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *p
         return 0;
     }
     n=0; index=0;
-    for (; (candidate=g_nearby_l22_moby_list[index])!=0; ++index) {
+    for (; (candidate=g_nearby_moby_list_l22[index])!=0; ++index) {
         if(candidate->state==MOBY_FREE) continue;
         if (candidate->state==MOBY_DELETED || candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) continue;
         { Vec4 *t=&frame.target; qcopy(t,candidate->position); }
@@ -78,27 +78,27 @@ char *weapon_l22_find_best_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *p
             }
         }
         if(accepted && !CollLine(start,&frame.target,6,g_hero.moby,0)) { selected=candidate; *pitch=-elevation; *yaw=heading; break; }
-        if((distance>best && candidate!=ctx->unk_10) || distance>g_aim_l22_max_distance) continue;
+        if((distance>best && candidate!=ctx->unk_10) || distance>g_aim_max_distance_l22) continue;
         vec_build_spherical_offset(&frame.aim,distance,*yaw,*pitch+g_hero.ground_pitch*0.5f);
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);
         angle=FastArcSin(angle/(distance+distance)); angle+=angle;
-        if(g_aim_l22_cone_angle_deg*DEG(1)<angle && (definition=moby_get_target_info(candidate))!=0) {
+        if(g_aim_cone_angle_deg_l22*DEG(1)<angle && (definition=moby_get_target_info(candidate))!=0) {
             radius=IntToFloat((unsigned char)definition->radius)*0.125f;
             length=FastArcSin(radius/distance);
             if(radius<distance) { angle-=length; if(angle<0.0f) angle=0.0f; }
         }
-        if(angle<g_aim_l22_cone_angle_deg*DEG(1)) {
+        if(angle<g_aim_cone_angle_deg_l22*DEG(1)) {
             visible=1;
             qcopy(&frame.ray,start); tries=0;
             while(CollLine(&frame.ray,&frame.target,6,obj,0)) {
                 if(++tries>6) break;
-                hit=g_collision_l22_result.moby;
+                hit=g_collision_result_l22.moby;
                 if(hit) {
                     if(hit->oclass==MOBY_CLASS_SHEEP || hit->oclass==MOBY_CLASS_DARK_SHEEP) {
                         frame.disabled[n++]=hit; hit->collision=0;
                         if(n>127) break;
-                        qcopy(&frame.ray,&g_collision_l22_result.point);
+                        qcopy(&frame.ray,&g_collision_result_l22.point);
                         continue;
                     }
                     if(hit==candidate) break;

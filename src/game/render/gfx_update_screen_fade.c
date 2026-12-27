@@ -3,6 +3,7 @@
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 #include "globals/screen_adjust_offsets.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -14,9 +15,6 @@ typedef struct GfxVars {
 /* gfx_update_screen_fade in its own -g unit: the second fade's division carries the
    statement-boundary padding. */
 
-extern void DrawQuadFaces(void *);
-extern void part_draw_lightning_bolts(void *);
-extern void part_draw_trail_nodes(void *);
 extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern unsigned long g_screen_fade_texture_desc[] __attribute__((sda));
 

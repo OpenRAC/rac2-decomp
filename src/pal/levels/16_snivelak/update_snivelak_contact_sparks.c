@@ -50,7 +50,6 @@ typedef struct SoundAnchor {
     char *owner;
 } SoundAnchor;
 
-extern void moby_draw_fading_quads(void *);
 /* The integer and FP argument banks retain their independent EE ABI order. */
 extern void *part_spawn_ground_effect(void *, int, unsigned int, float, float, int, int, void *, float, int);
 

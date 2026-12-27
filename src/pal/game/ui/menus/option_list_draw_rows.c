@@ -4,9 +4,9 @@
 #include "game/render.h"
 #include "game/text.h"
 
-extern int label_get_width(void *);
-extern void label_draw_pal(void *);
 typedef struct {unsigned int first,second;} MenuColors;
+
+extern void label_draw_pal(void *);
 
 /* Draws the option list rows with their text, highlight boxes and selection colors. (PAL) */
 void option_list_draw_rows_pal(UiOptionList *menu)
@@ -23,8 +23,8 @@ void option_list_draw_rows_pal(UiOptionList *menu)
         if(*(int *)(offset+(unsigned int)menu->rows+4)==0x10FC) pos[1]+=3.0f;
         if(menu->text_is_pointer) label_set_text(&menu->label,*(int *)(offset+(unsigned int)menu->rows+4));
         else label_set_text(&menu->label,GetLocalizedString(*(int *)(offset+(unsigned int)menu->rows+4)));
-        { char *entry=(char *)menu+i*4;
-            if(*(int *)(entry+0x6C)) {
+        { UiOptionList *entry=(char *)menu+i*4;
+            if(entry->enabled[0]) {
                 if(menu->marked_row==i) {
                     int x,y;
                     first.second=first.first=((unsigned int)menu->selected_color&0xffffff)|0x20000000;

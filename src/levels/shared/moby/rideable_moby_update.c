@@ -30,15 +30,8 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/render.h"
-
-extern void DeleteMoby(void *object);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float,
-    int, float, int, int, int, int, int);
-extern Impact *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
-extern void moby_store_position_in_pvars(struct Moby *moby, void *source);
-extern void moby_update_ground_check(struct Moby *moby);
-extern void moby_wobble(struct Moby *moby_words, void *tilt_phase, struct Moby *turn_phase, float amplitude,
-    float tilt_step, float turn_step);
+#include "game/moby.h"
+#include "game/particles.h"
 
 /* The initializer writes through +0x20; consumers also transport +0x24.
  * Its unknown final word remains opaque, with no invented initialization. */
@@ -51,7 +44,7 @@ typedef struct {
     s32 enabled;
     f32 opaque;
 } RideQuery;
-typedef struct { u8 b[0x400]; } Block400;
+typedef struct { u8 b[0x400]; } RideableMobyBlock;
 typedef struct { u8 pad[0xA]; u16 index; u8 tail[4]; } Row16;
 
 typedef struct {
@@ -118,14 +111,8 @@ typedef struct {
     Vec4 rot;
 } RideMoby;
 
-extern f32 moby_bounds_distance(void *, void *);
-extern void moby_mark_nearby_creatures_active(char *);
-extern void hero_read_aim_input_values(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *);
-extern void make_hit_descriptor(void *, void *, s32, void *, f32);
-extern void part_emit_disk_particles(void *, void *, s32, f32, f32, f32, f32, f32, f32);
 extern s32 coll_process_hit(void *, f32, s32, void *, void *);
 extern void *part_spawn_attached_effect(void *, void *);
-extern void UpdateAttachedChildObjects(void *);
 
 extern s32 g_current_map_index MACRO_ADDR;
 extern s32 g_current_game_mode_l08 __attribute__((sda));
@@ -203,12 +190,12 @@ extern s32 g_hover_emit_c_count __attribute__((sda));
 extern f32 g_hover_emit_c_color_b __attribute__((sda));
 extern f32 g_hover_emit_c_color_a __attribute__((sda));
 extern u8 g_hover_byte_param __attribute__((sda));
-extern f32 g_hud_l08_bar_threshold MACRO_ADDR;
+extern f32 g_hud_bar_threshold_l08 MACRO_ADDR;
 extern u8 *g_effect_texture_data_l08 MACRO_ADDR;
 extern CameraSystem g_camera_l08;
 extern u8 g_row_index_table[];
 extern CollisionHit g_collision_hit_l08;
-extern Block400 g_hud_gauge_values;
+extern RideableMobyBlock g_hud_gauge_values;
 extern void hud_draw_health_gauge(void);
 
 /* Updates a rideable moby (class 2140): lets the player get on, steers it while ridden, and handles getting off. */
@@ -277,7 +264,7 @@ void RideableMobyUpdate(RideMoby *moby)
         vars->palette_level = 0xFF;
         vars->shown_health = 0;
         if (done == 0) {
-            g_hud_gauge_values = *(Block400 *)src;
+            g_hud_gauge_values = *(RideableMobyBlock *)src;
         }
         g_hover_init_done = 1;
         vars->spawn_position = moby->pos.q;
@@ -334,7 +321,7 @@ void RideableMobyUpdate(RideMoby *moby)
             }
         }
         if (mounting != 0) {
-            hero_l08_set_move_state(HERO_STATE_RIDE, 0);
+            hero_set_move_state_l08(HERO_STATE_RIDE, 0);
             set_hero_animation(g_hover_anim_next, 0, 15.0f);
             *(VecQuad *)g_hero.motion.rot = moby->rot.q;
             *(VecQuad *)&g_hero.motion = moby->pos.q;
@@ -555,7 +542,7 @@ void RideableMobyUpdate(RideMoby *moby)
         }
         if (moby->state == 3) {
             if (vars->engine_power < 0.98f && (g_pad_state.held & PAD_L1)) {
-                if (vars->target_distance < g_hud_l08_bar_threshold) {
+                if (vars->target_distance < g_hud_bar_threshold_l08) {
                     part_emit_disk_particles(moby, g_collision_hit_l08.point.i, g_hover_emit_b_count, g_hover_emit_b_param_x, g_hover_emit_b_param_y,
                         g_hover_emit_b_color_rg, g_hover_emit_b_color_rg, g_hover_emit_b_color_b, g_hover_emit_b_color_a);
                     if (math_random_int_below(9) == 0) {
@@ -591,7 +578,7 @@ void RideableMobyUpdate(RideMoby *moby)
     case 4:
         moby->collision = *(s32 *)(moby->class_data + 0x10);
         g_hero.moby->ray_collision = 0;
-        hero_l08_set_move_state(HERO_STATE_IDLE, 1);
+        hero_set_move_state_l08(HERO_STATE_IDLE, 1);
         g_hero.ship_class = -1;
         g_hero.motion.platform_delta[2] = PER_SEC(10);
         g_hero.ship_moby = 0;
@@ -608,7 +595,7 @@ void RideableMobyUpdate(RideMoby *moby)
     case 5:
         moby->collision = *(s32 *)(moby->class_data + 0x10);
         g_hero.moby->ray_collision = 0;
-        hero_l08_set_move_state(HERO_STATE_IDLE, 1);
+        hero_set_move_state_l08(HERO_STATE_IDLE, 1);
         moby_transform_joint_to_world(moby, 0, dir);
         SpawnExplosionEffects(moby, vars, dir, 0.0f, 0.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
         moby->pos.q = vars->spawn_position;
@@ -645,7 +632,7 @@ void RideableMobyUpdate(RideMoby *moby)
         if (g_current_map_index == LEVEL_TABORA) {
             switch (vars->indicator_state) {
             case 0:
-                if (vars->target_distance < g_hud_l08_bar_threshold) {
+                if (vars->target_distance < g_hud_bar_threshold_l08) {
                     vars->indicator_state = 1;
                     vars->indicator_frames = 0;
                 }
@@ -656,7 +643,7 @@ void RideableMobyUpdate(RideMoby *moby)
                 if (limit < vars->indicator_frames) {
                     vars->indicator_frames = g_hover_frame_limit;
                 }
-                if (vars->target_distance > g_hud_l08_bar_threshold) {
+                if (vars->target_distance > g_hud_bar_threshold_l08) {
                     vars->indicator_state = 3;
                 } else if (vars->indicator_frames >= g_hover_frame_limit) {
                     vars->indicator_state = 2;
@@ -664,13 +651,13 @@ void RideableMobyUpdate(RideMoby *moby)
                 break;
             }
             case 2:
-                if (vars->target_distance > g_hud_l08_bar_threshold) {
+                if (vars->target_distance > g_hud_bar_threshold_l08) {
                     vars->indicator_state = 3;
                 }
                 break;
             case 3:
                 FastDecTimer(&vars->indicator_frames);
-                if (vars->target_distance < g_hud_l08_bar_threshold) {
+                if (vars->target_distance < g_hud_bar_threshold_l08) {
                     vars->indicator_state = 1;
                 } else if (vars->indicator_frames == 0) {
                     vars->indicator_state = 0;

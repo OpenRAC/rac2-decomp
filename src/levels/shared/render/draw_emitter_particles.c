@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "game/hero.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawEmitterParticlesVars {
@@ -30,7 +31,7 @@ typedef struct DrawEmitterParticlesVars {
     /* 0x5F */ u8 rgb;
 } DrawEmitterParticlesVars;
 
-/* DrawEmitterParticles, the render callback that particle_l04_emitter_update
+/* DrawEmitterParticles, the render callback that particle_emitter_update_l04
  * (particle_emitter_update.c) registers. It builds a basis facing the camera and its
  * mirror, then draws each particle of the emitter's range: two faces of the
  * g_particle_quad_indices box for particles flagged in g_particle_sprite_flags, a fading sprite
@@ -44,20 +45,19 @@ extern float g_particle_speeds[],g_particle_sizes[];
 extern u8 g_particle_mirror_flags[],g_particle_sprite_flags[];
 extern float g_particle_uv_offsets[],g_particle_life_rates[];
 extern s16 g_particle_fade_in_timers[],g_particle_fade_out_timers[],g_particle_delay_timers[];
-extern float g_particle_l04_opacity_scale_2,g_particle_fade_scale;
+extern float g_particle_opacity_scale_2_l04,g_particle_fade_scale;
 extern u16 g_particle_delay_reload __attribute__((sda));
 extern int g_particle_base_opacity __attribute__((sda));
-extern float g_particle_l04_opacity_scale __attribute__((sda));
+extern float g_particle_opacity_scale_l04 __attribute__((sda));
 extern Vec4 g_particle_quad_vertices[] SDATA(D_L04_001AF340);
 extern u8 g_particle_color_weights[] SDATA(D_L04_001AF380);
-extern float g_particle_l04_uv_u_table[] SDATA(D_L04_001AF388);
-extern float g_particle_l04_uv_v_table[] MACRO_ADDR;
+extern float g_particle_uv_u_table_l04[] SDATA(D_L04_001AF388);
+extern float g_particle_uv_v_table_l04[] MACRO_ADDR;
 extern u8 g_particle_color_mask_table[] SDATA(D_L04_001AF3A8);
 extern Vec4A g_particle_vertex_offsets_a[],g_particle_vertex_offsets_b[];
 extern int g_particle_quad_indices[][4];
-extern float g_particle_l04_uv_v_table_2[],g_particle_l04_uv_u_table_2[],g_particle_uv_scroll_table[];
-extern float ref_L04_003C4050_00;
-extern void part_init_from_ranges(void *,int);
+extern float g_particle_uv_v_table_2_l04[],g_particle_uv_u_table_2_l04[],g_particle_uv_scroll_table[];
+extern float g_emitter_uv_scroll;
 
 /* Transforms a vertex in place by the given matrix. */
 static inline void TransformVertex(Vec4A *vertex, Vec4 *matrix)
@@ -130,12 +130,12 @@ void DrawEmitterParticles(Moby *moby) {
         } else {
             if(g_particle_fade_in_timers[i]) {
                 FastDecTimer(&g_particle_fade_in_timers[i]);
-                opacity=FloatToInt((1.0f-IntToFloat(g_particle_fade_in_timers[i])*g_particle_l04_opacity_scale_2)*g_particle_l04_opacity_scale);
+                opacity=FloatToInt((1.0f-IntToFloat(g_particle_fade_in_timers[i])*g_particle_opacity_scale_2_l04)*g_particle_opacity_scale_l04);
             } else if(g_particle_fade_out_timers[i]) {
                 if(FastDecTimer(&g_particle_fade_out_timers[i])) {
                     part_init_from_ranges(moby,i); opacity=0;
                     g_particle_mirror_flags[i]=math_random_int_below(2);
-                } else opacity=FloatToInt(IntToFloat(g_particle_fade_out_timers[i])*g_particle_fade_scale*g_particle_l04_opacity_scale);
+                } else opacity=FloatToInt(IntToFloat(g_particle_fade_out_timers[i])*g_particle_fade_scale*g_particle_opacity_scale_l04);
             } else {
                 if(FastDecTimer(&g_particle_delay_timers[i])) g_particle_fade_out_timers[i]=g_particle_delay_reload;
                 opacity=g_particle_base_opacity;
@@ -148,8 +148,8 @@ void DrawEmitterParticles(Moby *moby) {
                 vertex->y=g_particle_quad_vertices[k].f[1]*scale_y;
                 vertex->z=g_particle_quad_vertices[k].f[2]*scale_z;
                 vertex->w=1.0f;
-                packet.uv[k].u=g_particle_l04_uv_u_table[k*2]-g_particle_uv_offsets[i];
-                packet.uv[k].v=g_particle_l04_uv_v_table[k*2];
+                packet.uv[k].u=g_particle_uv_u_table_l04[k*2]-g_particle_uv_offsets[i];
+                packet.uv[k].v=g_particle_uv_v_table_l04[k*2];
                 packet.colors[k]=(u32)opacity*g_particle_color_weights[k]|pvars->unk_38;
                 TransformVertex(vertex,transform);
             }
@@ -170,8 +170,8 @@ void DrawEmitterParticles(Moby *moby) {
                 vertex->z=g_particle_vertex_offsets_a[corner].z*pvars->unk_4C;
                 vertex->w=1.0f;
                 TransformVertex(vertex,basis);
-                packet.uv[k].u=g_particle_l04_uv_u_table_2[corner*2]+ref_L04_003C4050_00;
-                packet.uv[k].v=g_particle_l04_uv_v_table_2[corner*2];
+                packet.uv[k].u=g_particle_uv_u_table_2_l04[corner*2]+g_emitter_uv_scroll;
+                packet.uv[k].v=g_particle_uv_v_table_2_l04[corner*2];
                 packet.colors[k]=g_particle_color_mask_table[corner]*0xFF000000|rgb;
             }
             draw_world_quad(&packet,0,0);

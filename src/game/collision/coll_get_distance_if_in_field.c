@@ -7,7 +7,7 @@
    object pointer is then passed again from its saved copy, as in retail. */
 
 
-extern char ref_00303DA8_00[];
+extern char g_coll_hit_position[];
 
 /* Checks whether a point moved up or down is still inside the surface and returns a distance (9999 if not). */
 float coll_get_distance_if_in_field(void *obj, float delta)
@@ -18,6 +18,6 @@ float coll_get_distance_if_in_field(void *obj, float delta)
     qcopy(local, obj);
     *f = *f + delta;
     if (CollLine(obj, local, 0x12, 0, 0) != 0)
-        return vec_distance_xy(obj, ref_00303DA8_00);
+        return vec_distance_xy(obj, g_coll_hit_position);
     return 9999.0f;
 }

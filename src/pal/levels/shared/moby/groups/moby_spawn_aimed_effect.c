@@ -4,16 +4,15 @@
 #include "game/audio.h"
 #include "game/math.h"
 
-
 #include "moby_classes.h"
 #include "pvars/projectile4.h"
 #include "pvars/projectile_trail_impact.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
-extern char *part_spawn_sized(char *object, int direction, u32 position, int a3, float speed, float f13);
+#include "game/particles.h"
 
 /* Creates a small moving effect object at a position, aims it along a direction and returns it. */
-char *moby_spawn_aimed_effect_pal(Moby *object, char *direction, char *position, float speed)
+char *moby_spawn_aimed_effect_pal(Moby *object, float *direction, char *position, float speed)
 {
     Moby *spawned = CreateMoby(MOBY_CLASS_SENTRYBOT_SHOT);
     ProjectileTrailImpactVars *vars;
@@ -31,19 +30,18 @@ char *moby_spawn_aimed_effect_pal(Moby *object, char *direction, char *position,
         vars->owner = object;
         vars->unk_38 = 0xC8;
         vars->speed = speed;
-        spawned->rot[2] = fast_arc_tan(*(float *)direction, *(float *)(direction + 4));
+        spawned->rot[2] = fast_arc_tan(direction[0], direction[1]);
         length = vec_length_xy(direction);
         spawned->rot[1] =
-            -fast_arc_tan(length, *(float *)(direction + 8));
+            -fast_arc_tan(length, direction[2]);
         vars->child =
-            part_spawn_sized(spawned, -1, 0xF0208080, 0x60, 0.1f, 0.01f);
+            part_spawn_sized(spawned, -1, 0.1f, 0xF0208080, 0.01f, 0x60);
         refresh_moby_spatial_bounds(spawned);
         spawned->in_view = 0;
         spawned->flags |= MOBY_HIDDEN;
     }
     return spawned;
 }
-
 
 extern void gravity_get_up_direction(void *pos, void *out, int mode);
 extern int CollLine(void *from, void *to, int mode, int filter, void *hit);
@@ -55,7 +53,7 @@ extern void projectile_update_orientation_pal(void *object);
 
 /* Moves the projectile, then explodes it on a hit or when its timer runs out, and destroys
    it then or once it leaves the 2..1021 world box; otherwise refreshes its orientation. */
-void projectile_l09_update_pal(Moby *object)
+void projectile_update_l09_pal(Moby *object)
 {
     Projectile4Vars *data = object->pvars;
     float old[4] __attribute__((aligned(16)));

@@ -6,16 +6,16 @@
  * pass then absorbs it into the branch-likely slot and the jump around it disappears. */
 int hero_get_step_offset_from_direction_pal(void)
 {
-    int r = 10;
-    int x = hero_classify_input_direction();
+    int result = 10;
+    int direction = hero_classify_input_direction();
 
     goto test;
 zero:
-    r = 0;
+    result = 0;
     goto done;
 test:
-    if (x == 2)
+    if (direction == 2)
         goto zero;
 done:
-    return r;
+    return result;
 }

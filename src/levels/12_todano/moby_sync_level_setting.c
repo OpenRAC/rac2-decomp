@@ -26,8 +26,8 @@
 #include "structs/moby.h"
 
 extern s32 g_todano_frame_counter;
-extern s8 ref_L12_003A6EF8_01[];
-extern void ref_L12_003A6EF8_02(void *, void *, s32 *);
+extern s8 glow_resize_matching_mobys[];
+extern void gfx_add_draw_callback_first(void *, void *, s32 *);
 
 /* Checks a level-wide setting and, when it differs from the one this object remembers, saves
    the new one and calls a callback for the object. */
@@ -42,7 +42,7 @@ void moby_sync_level_setting(Moby *moby) {
             current = vars->unk_08;
             if (wanted != *current) {
                 *current = wanted;
-                ref_L12_003A6EF8_02(ref_L12_003A6EF8_01, moby, current);
+                gfx_add_draw_callback_first(glow_resize_matching_mobys, moby, current);
             }
         }
     }

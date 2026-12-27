@@ -16,7 +16,7 @@
 /* The critical-edge profile preserves the shield pointer at both hit-path entries. */
 extern Moby *g_mothership_boss_moby __attribute__((sda));
 
-extern int g_charged_l23_blast_timer __attribute__((sda));
+extern int g_charged_blast_timer_l23 __attribute__((sda));
 
 extern VecQuad g_boss_effect_position;
 
@@ -31,15 +31,13 @@ extern float g_mothership_hit_damage_floor MACRO_ADDR;
 /* the hit-delay timer */
 extern int g_boss_fight_timer;
 
-extern CameraSystem g_camera_l23_state;
+extern CameraSystem g_camera_l23;
 
 extern void boss_pick_strongest_generator(void);
 
 extern void boss_start_fight_once(void);
 
 extern Moby *cam_moby_create(void *, int, int, int, void *, void *, void *, float, float, unsigned char);
-
-extern void moby_fade_out_update(unsigned char *);
 
 /* the boss shield: while it is down, takes the hits of the shots that reach it; while it is up,
    sums the strength of the live generators into the shield measure */
@@ -63,7 +61,7 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
         FastDecTimer(st + 0x26);
         if (hit != 0) {
             if (*(short *)(st + 0x26) != 0 || *(int *)(st + 0x604) != 0
-                || (((int)hit->source) == (int)g_hero.moby && g_charged_l23_blast_timer < 0)) {
+                || (((int)hit->source) == (int)g_hero.moby && g_charged_blast_timer_l23 < 0)) {
                 hit = 0;
                 if (*(int *)(st + 0x604) != 0 && *(unsigned short *)(st + 0x26) == 0)
                     boss_start_fight_once();
@@ -78,7 +76,7 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
                         Moby *child;
 
                         angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * DEG(1),
-                                              g_camera_l23_state.rot[2]);
+                                              g_camera_l23.rot[2]);
                         speed = math_random_float_range(2.0f, 4.0f) * PER_SEC(1);
                         vec[0] = FastCos(angle) * speed;
                         vec[1] = FastSin(angle) * speed;
@@ -91,7 +89,7 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
                     }
                     moby->parts_left = 0;
                 }
-                part_l23_spawn_hit_sparks(hit->source);
+                part_spawn_hit_sparks_l23(hit->source);
                 *(float *)(st + 0x20) -= hit->damage;
                 *(short *)(st + 0x26) = 20;
                 if (*(float *)(st + 0x20) <= 0.0f) {
@@ -100,7 +98,7 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
                     cancel_hero_item_animation();
                     release_moby_animation_slot((int)g_hero.moby, &g_hero.vehicle_hp);
                     g_hero.giant_clank_high_jump = 0;
-                    hero_l22_set_move_state(HERO_STATE_IDLE, 1);
+                    hero_set_move_state_l22(HERO_STATE_IDLE, 1);
                     return;
                 }
             }

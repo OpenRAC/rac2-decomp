@@ -24,7 +24,7 @@
 extern f32  g_fan_rotation_rate __attribute__((sda));
 
 /* Gives a spinning object a random turn speed and direction when it starts, then keeps turning it at that rate. */
-void fan_l03_update(Moby *moby)
+void fan_update_l03(Moby *moby)
 {
     if (moby->in_view == 0) {
         return;

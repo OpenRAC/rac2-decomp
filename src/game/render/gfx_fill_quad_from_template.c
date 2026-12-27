@@ -7,15 +7,15 @@ extern VecQuad g_gfx_quad_template_table[4];
 /* The four 16-byte blocks the record carries and scales. */
 typedef struct {
     float q[4];
-} Block;
+} GfxFillQuadBlock;
 
 /* The 240-byte record gfx_draw_facing_glow_quad builds: a scaled matrix, a colour, the
    looked-up handle, the fixed fields and the two computed vectors. */
 typedef struct {
-    Block b0;
-    Block b1;
-    Block b2;
-    Block b3;
+    GfxFillQuadBlock b0;
+    GfxFillQuadBlock b1;
+    GfxFillQuadBlock b2;
+    GfxFillQuadBlock b3;
     int k0;
     int k1;
     int k2;
@@ -63,8 +63,8 @@ typedef struct {
 void gfx_fill_quad_from_template(Loc *p)
 {
     VecQuad local[4];
-    Block *src = (Block *)local;
-    Block *out = &p->b0;
+    GfxFillQuadBlock *src = (GfxFillQuadBlock *)local;
+    GfxFillQuadBlock *out = &p->b0;
     int i;
     float scale = 2.0f;
 

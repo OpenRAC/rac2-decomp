@@ -4,7 +4,6 @@
 #include "game/render.h"
 #include "globals/screen_adjust_offsets.h"
 
-
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarGfxDraw2Us2Vars {
     /* 0x00 */ u8 pad_00[0x124];
@@ -33,18 +32,19 @@ extern long long tex_get_effect_descriptor_us2(int);
    g_screen_wipe_margin wider on each side and at most g_screen_wipe_max_band_height tall. Built with -g
    (config/cflags.txt): retail has two nops in front of the division, which the assembler puts after
    a line label, so the division is a statement of its own. */
-void gfx_draw_screen_wipe_us2(Moby *moby) {
-    MaktarGfxDraw2Us2Vars *state = moby->pvars;
+void gfx_draw_screen_wipe_us2(Moby *actor) {
+    MaktarGfxDraw2Us2Vars *state = actor->pvars;
     s32 color;
     float ratio;
     float height;
     long long id;
     s32 i;
-    s32 h;
-    s32 n;
-    s32 m;
+    s32 wipeHeight;
+    s32 bandHeight;
+    s32 margin;
     ScreenAdjustOffsets *screen;
 
+    color = g_screen_wipe_band_color_start;
     state->unk_124 -= g_screen_wipe_height_step;
     if (state->unk_124 < 0)
         state->unk_124 = 0;
@@ -74,10 +74,10 @@ void gfx_draw_screen_wipe_us2(Moby *moby) {
         color |= (s32)(ratio * scale) << 24;
     }
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
-    h = state->unk_124;
-    n = screen->height - h;
-    if (g_screen_wipe_max_band_height < n)
-        n = g_screen_wipe_max_band_height;
-    m = g_screen_wipe_margin;
-    DrawTexturedQuad(-m, h - (n >> 1), screen->width + m * 2, n, 0, 0, 0x20, 0x20, color, id);
+    wipeHeight = (s16)state->unk_124;
+    bandHeight = screen->height - wipeHeight;
+    if (g_screen_wipe_max_band_height < bandHeight)
+        bandHeight = g_screen_wipe_max_band_height;
+    margin = g_screen_wipe_margin;
+    DrawTexturedQuad(-margin, wipeHeight - (bandHeight >> 1), screen->width + margin * 2, bandHeight, 0, 0, 0x20, 0x20, color, id);
 }

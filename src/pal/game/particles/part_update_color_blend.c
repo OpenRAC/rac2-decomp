@@ -2,58 +2,58 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "structs/particle.h"
+#include "structs/particles/simple_types.h"
 
 extern unsigned char *g_color_blend_textures;
 
 /* blends a sub-object into a position, adds a float field, stores an interpolated value in the
    word at +4 and scales the frame count into a byte table at +2 */
-void part_update_color_blend_pal(char *particle)
+void part_update_color_blend_pal(Particle *particle)
 {
-    char *p = particle;
-    char *state = particle + 32;
+    ColorBlendData *motion = (ColorBlendData *)particle->data;
     unsigned int color;
-    float duration;
+    float total_life;
 
-    FastVecAdd(p + 16, p + 16, state);
-    if (FastDecTimer(p + 10) != 0) {
-        part_kill(p);
+    FastVecAdd(particle->position, particle->position, motion->velocity);
+    if (FastDecTimer(&particle->timer) != 0) {
+        part_kill(particle);
         return;
     }
-    *(float *)(p + 0xC) = *(float *)(p + 0xC) + *(float *)(state + 0x1C);
-    duration = IntToFloat(*(int *)(state + 0x18));
-    color = FastTweenColor(*(int *)(state + 0x14), *(int *)(state + 0x10),
-                      (float)*(short *)(p + 0xA) / duration);
-    *(int *)(p + 4) = color;
-    if (*(short *)(p + 0xA) < 5) {
-        *(int *)(p + 4) = (color & 0xFFFFFF) | (((int)(*(short *)(p + 0xA) * (color >> 24))) / 5 << 24);
+    particle->size = particle->size + motion->growth;
+    total_life = IntToFloat(motion->life);
+    color = FastTweenColor(motion->start_color, motion->end_color,
+                      (float)particle->timer / total_life);
+    particle->color = color;
+    if (particle->timer < 5) {
+        particle->color = (color & 0xFFFFFF) | (((int)(particle->timer * (color >> 24))) / 5 << 24);
     }
-    *(unsigned char *)(p + 2) = g_color_blend_textures[((*(int *)(state + 0x18) - *(short *)(p + 0xA)) * 10) / *(int *)(state + 0x18)];
+    particle->texture = g_color_blend_textures[((motion->life - particle->timer) * 10) / motion->life];
 }
 
-
 /* decays a float field by 0.04 with a saturating early-out that consults a helper and returns; otherwise adds 12000 to a second field, nudges a third by 0.0484 while it stays below 0.225, merges two 255-scaled byte lanes into a header word, hands a sub-object to two helpers and decrements a byte counter */
-void part_update_sparkle_pal(char *p)
+void part_update_sparkle_pal(Particle *particle)
 {
-    char *q = p + 32;
-    float v;
-    int a, b;
-    int h;
+    SparkleData *motion = (SparkleData *)particle->data;
+    float fade_left;
+    int blue, alpha;
+    int old_color;
 
-    v = *(float *)(q + 0x1C) + (-0.048f);
-    *(float *)(q + 0x1C) = v;
-    if (v <= 0.0f || FastDecTimer(p + 10) != 0) {
-        part_kill(p);
+    fade_left = motion->alpha + (-0.048f);
+    motion->alpha = fade_left;
+    if (fade_left <= 0.0f || FastDecTimer(&particle->timer) != 0) {
+        part_kill(particle);
         return;
     }
-    *(float *)(p + 0xC) = *(float *)(p + 0xC) + 14400.001f;
-    if (*(float *)(q + 0x18) < 0.225f) {
-        *(float *)(q + 0x18) = *(float *)(q + 0x18) + 0.058080003f;
+    particle->size = particle->size + 14400.001f;
+    if (motion->blue < 0.225f) {
+        motion->blue = motion->blue + 0.058080003f;
     }
-    a = FloatToInt(*(float *)(q + 0x18) * 255.0f) & 0xff;
-    b = FloatToInt(*(float *)(q + 0x1C) * 255.0f);
-    h = *(unsigned short *)(p + 4);
-    *(int *)(p + 4) = h | (a << 16) | (b << 24);
-    FastVecAdd(p + 16, p + 16, q);
-    FastVecScale(q, q, 0.88f);
-    *(char *)(p + 8) = *(unsigned char *)(p + 8) - 1;
+    blue = FloatToInt(motion->blue * 255.0f) & 0xff;
+    alpha = FloatToInt(motion->alpha * 255.0f);
+    old_color = (u16)particle->color;
+    particle->color = old_color | (blue << 16) | (alpha << 24);
+    FastVecAdd(particle->position, particle->position, motion->velocity);
+    FastVecScale(motion->velocity, motion->velocity, 0.88f);
+    particle->spin = particle->spin - 1;
 }

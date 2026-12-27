@@ -46,7 +46,7 @@ extern void *part_spawn_water_drop_pal(void *, void *, int, int);
 extern void part_spawn_big_explosion_pal(void *, void *, void *);
 
 /* Moves a bouncing spark projectile one step, bounces it off what it hits, or splashes ripples and droplets when it lands in water. */
-void projectile_l24_update_bouncing_sparks_pal(Moby *moby) {
+void projectile_update_bouncing_sparks_l24_pal(Moby *moby) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -149,11 +149,11 @@ void projectile_l24_update_bouncing_sparks_pal(Moby *moby) {
 
 
 extern unsigned char g_bouncing_weapon_index;
-extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
+extern void part_spawn_impact_burst_l00_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
 
 /* Moves a bouncing projectile one step and, on a hit, starts the bounce or the shot-hit effect (the later frames use the second response). */
-void projectile_l24_update_bouncing_pal(Moby *moby) {
+void projectile_update_bouncing_l24_pal(Moby *moby) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
@@ -221,6 +221,6 @@ void projectile_l24_update_bouncing_pal(Moby *moby) {
         if (vars->unk_14 < 17)
             part_spawn_big_explosion_pal(moby, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst_pal(moby, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00_pal(moby, &frame.velocity, &frame.normal);
     }
 }

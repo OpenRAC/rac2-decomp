@@ -4,7 +4,7 @@
 #include "pvars/projectile3.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-
+#include "game/particles.h"
 
 extern float g_puff_random_min __attribute__((sda));
 
@@ -20,9 +20,7 @@ extern int g_puff_local_word1 __attribute__((nosda));
 
 extern Vec4 g_zero_vector_l02;
 
-
 /* The EE ABI preserves the integer and FP argument banks independently. */
-extern void part_spawn_growing_puff(void *, void *, u32, s32, s32, float);
 
 /* Spawns a puff of effect at the object with a random speed and count. */
 void SpawnActorPuff(void *moby_arg)

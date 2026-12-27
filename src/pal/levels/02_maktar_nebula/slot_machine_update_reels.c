@@ -13,7 +13,7 @@ typedef struct {
     int mode[3];
     float speed[3];
     int want[3];
-} State;
+} SlotMachineReelsState;
 
 /* Advances the actor's three tracks (position +0x60, countdown +0x6C, mode +0x78, speed +0x84,
    wanted table entry +0x90), each position kept in [0, 9). The first time flag_set_first_pending agrees the
@@ -23,15 +23,15 @@ typedef struct {
    entry g_slot_reel_symbol_table[track][(int)(position + 9) % 9] is the wanted one and the position is less
    than 0.2 above a whole number: the mode is then 0. Once all three modes are 0 the actor changes
    state (moby_set_state with 4). */
-void slot_machine_update_reels_pal(Moby *moby) {
-    State *st = moby->pvars;
+void slot_machine_update_reels_pal(Moby *actor) {
+    SlotMachineReelsState *st = actor->pvars;
     int i;
 
-    if (flag_set_first_pending(moby)) {
+    if (flag_set_first_pending(actor)) {
         st->timer[1] = 83;
         st->timer[0] = 42;
         st->timer[2] = 150;
-        if (moby->flags & MOBY_MIRRORED) {
+        if (actor->flags & MOBY_MIRRORED) {
             st->timer[0] = 150;
             st->timer[2] = 42;
         }
@@ -61,6 +61,6 @@ void slot_machine_update_reels_pal(Moby *moby) {
             break;
         }
         if (st->mode[0] == 0 && st->mode[1] == 0 && st->mode[2] == 0)
-            moby_set_state(moby, 4, -1);
+            moby_set_state(actor, 4, -1);
     }
 }

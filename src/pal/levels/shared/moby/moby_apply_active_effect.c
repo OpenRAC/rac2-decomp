@@ -30,24 +30,24 @@ void moby_apply_active_effect_pal(AnalysisOwner *owner)
 /* Per-frame update of an object that follows attached transforms and spins about one axis (PAL: 50 Hz rate). */
 void tracked_state_update_pal(unsigned char *moby) {
     Moby *self = moby;
-    TrackedVars *state = self->pvars;
+    TrackedVars *vars = self->pvars;
     switch (self->state) {
     case 0:
-        if (state->tie_group == -1) {
+        if (vars->tie_group == -1) {
             break;
         }
         {
             unsigned char stamp = 0xFF;
             self->update_dist = stamp;
         }
-        BuildObjectAttachmentTransforms(self, (unsigned char *)state + 0x30, 0x64, *(int *)((u8 *)state + 0x4), state->tie_group, -1, 7, 0);
-        state->unk_C5A = 1;
+        BuildObjectAttachmentTransforms(self, (unsigned char *)vars + 0x30, 0x64, *(int *)((u8 *)vars + 0x4), vars->tie_group, -1, 7, 0);
+        vars->unk_C5A = 1;
         self->state = 1;
         break;
     case 1:
         self->rot[1] = FastAddRotations(
-            self->rot[1], state->unk_008 * PAL_SPEED(DEG_PER_SEC(1)));
-        moby_update_attached_transforms(self, (unsigned char *)state + 0x30);
+            self->rot[1], vars->unk_008 * PAL_SPEED(DEG_PER_SEC(1)));
+        moby_update_attached_transforms(self, (unsigned char *)vars + 0x30);
         break;
     }
 }

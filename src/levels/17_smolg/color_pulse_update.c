@@ -20,7 +20,7 @@
 #include "globals/entity_base_gp.h"
 #include "structs/vector.h"
 
-extern CheckpointState g_level_l17_checkpoint;
+extern CheckpointState g_level_checkpoint_l17;
 
 extern LevelPath *g_paths_l17[];
 
@@ -80,7 +80,7 @@ extern f32 g_fan_var_value SDATA(D_L17_001B04BC);
 
 /* Blows the player along the direction it faces, like a fan, while the player stands in
    front of it (moby class 2478). */
-void fan_l17_update(Moby *moby)
+void fan_update_l17(Moby *moby)
 {
     FanVars *vars = moby->pvars;
     VecQuad here __attribute__((aligned(16)));
@@ -289,7 +289,7 @@ void UpdateProximityPickup(Moby *moby)
     float pos[4] __attribute__((aligned(16)));
     if (moby->state == 0) {
         id=(u16)moby->uid;
-        if(g_level_l17_checkpoint.mobys.gone[(short)id]!=0) goto remove_self;
+        if(g_level_checkpoint_l17.mobys.gone[(short)id]!=0) goto remove_self;
         {
             bits=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
             if(id&1) bits=(bits>>4)&7; else bits=bits&7;

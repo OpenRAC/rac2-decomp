@@ -25,15 +25,14 @@
  * SOFTWARE.
  */
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 #include "pvars/falling_debris.h"
 
 extern f32 g_001B1B24 __attribute__((sda));
-extern void ref_L01_0041C890_00(void *, void *, void *);
-extern f32 ref_L01_0041C890_01(f32, f32);
-extern void ref_L01_0041C890_02(void *);
 
 /* Moves a falling piece with gravity and spin, and finishes it when its countdown reaches zero. */
-void falling_l01_debris_update(Moby *moby) {
+void falling_debris_update_l01(Moby *moby) {
     FallingDebrisVars *vars;
     s8 *position_ptr;
     s8 *rotation_ptr;
@@ -43,15 +42,15 @@ void falling_l01_debris_update(Moby *moby) {
     vars = moby->pvars;
     moby->scale = moby->pclass->scale * g_001B1B24;
     vars->velocity_z = vars->velocity_z - PER_SEC_SQ(15);
-    ref_L01_0041C890_00(position_ptr, position_ptr, vars);
+    FastVecAdd(position_ptr, position_ptr, vars);
     rotation_ptr = moby->rot;
-    ref_L01_0041C890_00(rotation_ptr, rotation_ptr, vars->spin);
-    moby->rot[0] = ref_L01_0041C890_01(moby->rot[0], vars->spin[0]);
-    moby->rot[1] = ref_L01_0041C890_01(moby->rot[1], vars->spin[1]);
-    moby->rot[2] = ref_L01_0041C890_01(moby->rot[2], vars->spin[2]);
+    FastVecAdd(rotation_ptr, rotation_ptr, vars->spin);
+    moby->rot[0] = FastAddRotations(moby->rot[0], vars->spin[0]);
+    moby->rot[1] = FastAddRotations(moby->rot[1], vars->spin[1]);
+    moby->rot[2] = FastAddRotations(moby->rot[2], vars->spin[2]);
     countdown = moby->command - 1;
     moby->command = countdown;
     if ((countdown & 0xFF) == 0) {
-        ref_L01_0041C890_02(moby);
+        DeleteMoby(moby);
     }
 }

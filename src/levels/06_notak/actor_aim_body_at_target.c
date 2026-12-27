@@ -5,12 +5,11 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/render.h"
+#include "game/animation.h"
 
 extern float FastDiffRots(float, float);
 extern float fast_subtract_rotations(float, float);
-extern void joint_turn_update(void *, void *, int, float, float);
 
-extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 extern float math_spring_float_to_goal(char *, float, float, float, float, char *);
 
 /* Keeps the actor on the ground and turns its upper body toward the player while it attacks. */
@@ -19,7 +18,7 @@ void actor_aim_body_at_target(Moby *moby)
     PatrolShooterVars *vars = moby->pvars;
     float ground_height, angle;
 
-    gfx_update_color_fade(moby, (char *)vars + 0x50);
+    gfx_update_color_fade(moby, &vars->fade);
     FastDecTimer(&vars->attack_delay);
     if (moby->state_time <= 0xFFFE)
         ++moby->state_time;

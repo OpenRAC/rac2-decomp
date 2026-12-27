@@ -14,6 +14,7 @@
 #include "game/particles.h"
 #include "structs/camera.h"
 #include "structs/lightning_bolt.h"
+#include "game/text.h"
 
 extern void moby_set_record_callback(int, void *);
 
@@ -23,7 +24,6 @@ typedef union { float f[0x80 / 4]; unsigned short h[0x80 / 2]; unsigned char b[0
 /* ---- shared declarations ---- */
 
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);
-extern void level_set_object_state_field(int arg0, int value);
 
 extern void gorn_ship_init_pal(Moby *);
 
@@ -32,63 +32,65 @@ extern s32 g_gorn_ship_part_joints[] SDATA(g_gorn_ship_part_joints);
 /* The particle helper has a different catalogue body in PAL. */
 
 /* First-time setup of the Gorn ship: health, joint offsets and the eight manipulators on its parts. */
-void gorn_ship_init_pal(Moby *object)
+void gorn_ship_init_pal(Moby *moby)
 {
-    Moby *fields = (GornOwnerFields *)object;
-    GornShipVars *state = object->pvars;
-    FlightMotion *motion;
-    char *part_a = &state->joint14_matrix[12];
-    char *part_b = &state->joint16_matrix[12];
-    char *part_c = &state->joint18_matrix[12];
-    char *part_d = &state->joint15_matrix[12];
-    char *part_e = &state->joint17_matrix[12];
-    char *part_f = &state->joint19_matrix[12];
-    char *position = object->position;
-    motion = moby_get_motion_data((unsigned char *)object);
-    motion->max_health = FloatToInt(150.0f);
-    moby_init_spawned_sub_object_pal(object, 1);
+    GornShipVars *state = moby->pvars;
+    FlightMotion *motion_data;
+    char *joint14_offset = &state->joint14_matrix[12];
+    char *joint16_offset = &state->joint16_matrix[12];
+    char *joint18_offset = &state->joint18_matrix[12];
+    char *joint15_offset = &state->joint15_matrix[12];
+    char *joint17_offset = &state->joint17_matrix[12];
+    char *joint19_offset = &state->joint19_matrix[12];
+    char *position = moby->position;
+    motion_data = moby_get_motion_data((unsigned char *)moby);
+    motion_data->max_health = FloatToInt(150.0f);
+    moby_init_spawned_sub_object_pal(moby, 1);
     state->info.health = 150.0f;
-    object->state = 1;
-    object->update_dist = 255;
-    object->draw_dist = 0x1FF;
-    object->scale = 0.675f;
-    object->flags |= MOBY_OWN_MATRIX;
-    object->parts_left = 63;
+    moby->state = 1;
+    moby->update_dist = 255;
+    moby->draw_dist = 0x1FF;
+    moby->scale = 0.675f;
+    moby->flags |= 0x100;
+    moby->parts_left = 63;
     state->sound = -1;
     state->unk_268 = 1;
     state->parts_ready = 0;
     state->fall_speed = 0;
     state->is_silent = 0;
     state->has_crashed = 0;
-    moby_transform_joint_point(object, 14, state->joint14_matrix);
-    moby_transform_joint_point(object, 16, state->joint16_matrix);
-    moby_transform_joint_point(object, 18, state->joint18_matrix);
-    moby_transform_joint_point(object, 15, state->joint15_matrix);
-    moby_transform_joint_point(object, 17, state->joint17_matrix);
-    moby_transform_joint_point(object, 19, state->joint19_matrix);
-    FastVecSub(part_a, part_a, position);
-    FastVecSub(part_d, part_d, position);
-    FastVecSub(part_d, part_d, part_a);
-    FastVecScale(part_a, part_a, 1.0f / fields->scale);
-    FastVecScale(part_d, part_d, 1.0f / fields->scale);
-    FastVecSub(part_b, part_b, position);
-    FastVecSub(part_e, part_e, position);
-    FastVecSub(part_e, part_e, part_b);
-    FastVecScale(part_b, part_b, 1.0f / fields->scale);
-    FastVecScale(part_e, part_e, 1.0f / fields->scale);
-    FastVecSub(part_c, part_c, position);
-    FastVecSub(part_f, part_f, position);
-    FastVecSub(part_f, part_f, part_c);
-    FastVecScale(part_c, part_c, 1.0f / fields->scale);
-    FastVecScale(part_f, part_f, 1.0f / fields->scale);
-    AttachManipulator((unsigned char *)object, 12, (unsigned char *)(&state->joint12_part));
-    AttachManipulator((unsigned char *)object, 13, (unsigned char *)(&state->joint13_part));
-    AttachManipulator((unsigned char *)object, 14, (unsigned char *)(&state->joint14_part));
-    AttachManipulator((unsigned char *)object, 15, (unsigned char *)(&state->joint15_part));
-    AttachManipulator((unsigned char *)object, 16, (unsigned char *)(&state->joint16_part));
-    AttachManipulator((unsigned char *)object, 17, (unsigned char *)(&state->joint17_part));
-    AttachManipulator((unsigned char *)object, 18, (unsigned char *)(&state->joint18_part));
-    AttachManipulator((unsigned char *)object, 19, (unsigned char *)(&state->joint19_part));
+    moby_transform_joint_point(moby, 14, state->joint14_matrix);
+    moby_transform_joint_point(moby, 16, state->joint16_matrix);
+    moby_transform_joint_point(moby, 18, state->joint18_matrix);
+    moby_transform_joint_point(moby, 15, state->joint15_matrix);
+    moby_transform_joint_point(moby, 17, state->joint17_matrix);
+    moby_transform_joint_point(moby, 19, state->joint19_matrix);
+    /* Joints 14, 16 and 18 are stored relative to the moby, joints 15, 17 and 19 relative to the
+       joint before; all are divided by the moby's scale. */
+    FastVecSub(joint14_offset, joint14_offset, position);
+    FastVecSub(joint15_offset, joint15_offset, position);
+    FastVecSub(joint15_offset, joint15_offset, joint14_offset);
+    FastVecScale(joint14_offset, joint14_offset, 1.0f / moby->scale);
+    FastVecScale(joint15_offset, joint15_offset, 1.0f / moby->scale);
+    FastVecSub(joint16_offset, joint16_offset, position);
+    FastVecSub(joint17_offset, joint17_offset, position);
+    FastVecSub(joint17_offset, joint17_offset, joint16_offset);
+    FastVecScale(joint16_offset, joint16_offset, 1.0f / moby->scale);
+    FastVecScale(joint17_offset, joint17_offset, 1.0f / moby->scale);
+    FastVecSub(joint18_offset, joint18_offset, position);
+    FastVecSub(joint19_offset, joint19_offset, position);
+    FastVecSub(joint19_offset, joint19_offset, joint18_offset);
+    FastVecScale(joint18_offset, joint18_offset, 1.0f / moby->scale);
+    FastVecScale(joint19_offset, joint19_offset, 1.0f / moby->scale);
+    AttachManipulator((unsigned char *)moby, 12, (unsigned char *)(&state->joint12_part));
+    AttachManipulator((unsigned char *)moby, 13, (unsigned char *)(&state->joint13_part));
+    AttachManipulator((unsigned char *)moby, 14, (unsigned char *)(&state->joint14_part));
+    AttachManipulator((unsigned char *)moby, 15, (unsigned char *)(&state->joint15_part));
+    AttachManipulator((unsigned char *)moby, 16, (unsigned char *)(&state->joint16_part));
+    AttachManipulator((unsigned char *)moby, 17, (unsigned char *)(&state->joint17_part));
+    AttachManipulator((unsigned char *)moby, 18, (unsigned char *)(&state->joint18_part));
+    AttachManipulator((unsigned char *)moby, 19, (unsigned char *)(&state->joint19_part));
+    /* Copy each joint offset, times 1024, into the translation of that joint's manipulator. */
     state->joint14_part.offset.f[0] = state->joint14_matrix[12] * 1024.0f;
     state->joint14_part.offset.f[1] = state->joint14_matrix[13] * 1024.0f;
     state->joint14_part.offset.f[2] = state->joint14_matrix[14] * 1024.0f;
@@ -127,8 +129,8 @@ void gorn_ship_init_pal(Moby *object)
     state->joint19_part.offset.f[3] = 1.0f;
     state->timer_444 = 250;
     state->gun_side = 0;
-    level_set_object_state_field((int)object, 0xFFFF);
-    moby_set_record_callback((int)object, (void *)1);
+    level_set_object_state_field((int)moby, 0xFFFF);
+    moby_set_record_callback((int)moby, (void *)1);
 }
 
 /* The level's id lists: the number of groups, the table of the groups' lists (part_a pointer, read

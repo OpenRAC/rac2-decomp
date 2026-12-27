@@ -21,14 +21,14 @@ typedef struct {
     s32 f70;
     s32 f74;
     s32 f78;
-} Vars;
+} DarkSheepObjectVars;
 
 typedef struct {
     u8 pad00[0xE];
     u8 mode;
     u8 pad0F[0x17 - 0xF];
     u8 f17;
-} Link;
+} DarkSheepObjectLink;
 
 extern s32 g_hollow_world_l00[] __attribute__((sda));
 extern s32 g_spherical_world_l00[] __attribute__((sda));
@@ -42,7 +42,7 @@ extern short g_dark_sheep_moby_index_list_l00[] __attribute__((sda));
 Moby *dark_sheep_spawn_from_object(Moby *self) {
     f32 mtx[16] __attribute__((aligned(16)));
     Moby *m;
-    Vars *vars;
+    DarkSheepObjectVars *vars;
     TargetInfo *link;
     WeaponRow *w;
     f32 rate;
@@ -82,7 +82,7 @@ Moby *dark_sheep_spawn_from_object(Moby *self) {
             SetDeathBits(self, 0, 3);
         }
         link = moby_get_target_info(self);
-        if ((Link *)link != 0 && link->morph == 1) {
+        if ((DarkSheepObjectLink *)link != 0 && link->morph == 1) {
             link->morph = 2;
         } else {
             DeleteMoby(self);

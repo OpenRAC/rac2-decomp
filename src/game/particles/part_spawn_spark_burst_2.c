@@ -12,7 +12,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/camera.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 /* ---- Bursts ---- */
 
@@ -224,12 +226,6 @@ s32 moby_find_entry_index_by_id(s32 id)
 
 /* ---- Camera ---- */
 
-typedef struct {
-    u8 unk_00[0x20];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ f32 backwards[4]; /* the point aimed at is along minus this */
-} CameraFollow;
-
 /* The word 16 bytes before the record: what hero_copy_vector_to_out takes. */
 #define FOLLOW_TARGET(camera) (((int *)(camera))[-4])
 
@@ -257,9 +253,9 @@ int cam_resolve_position(float *out, int test_line)
     hero_copy_vector_to_out(FOLLOW_TARGET(camera), (VecQuad *)base);
     distance = g_hero.ground_distance;
     if ((distance >= AIM_RANGE) || (test_line == 0)) {
-        FastVecScale(offset, camera->backwards, 0.2f);
+        FastVecScale(offset, camera->up_target, 0.2f);
         FastVecAdd(near, base, offset);
-        FastVecScale(offset, camera->backwards, -AIM_RANGE);
+        FastVecScale(offset, camera->up_target, -AIM_RANGE);
         FastVecAdd(far, base, offset);
         if (CollLine(near, far, 0x12, g_hero.moby, 0) != 0) {
             qcopy(out, g_collision_hit.point.f);
@@ -268,35 +264,30 @@ int cam_resolve_position(float *out, int test_line)
         qcopy(out, base);
         return -1;
     }
-    FastVecScale(near, camera->backwards, -distance);
+    FastVecScale(near, camera->up_target, -distance);
     FastVecAdd(out, base, near);
     return 1;
 }
 
 /* KEPT: these are linker names: FastVecScale, cam_resolve_position, hero_copy_vector_to_out, FastVecAdd, FastVecDot and
    g_camera_follow_state. */
-extern void F7242f0a4_FUN_00282D30(char *out, void *source, float value);
 extern int F7242f0a4_FUN_00334730(char *buffer, int mode);
-extern void F7242f0a4_FUN_00334710(int value, char *buffer);
-extern void F7242f0a4_FUN_00282CC0(char *first, char *second, char *third);
-extern float F7242f0a4_FUN_00282DB0(void *owner, char *buffer);
-extern int F7242f0a4_D_001B53A0[];
 
 /* Gives the part of a place that lies along the camera's backwards vector. The place is scale times the camera's vector
    0x20, from the aimed point or from the camera's target. */
 void cam_compute_offset(void *out, int uses_aimed_point, float scale)
 {
     char vectors[32]; /* two of them */
-    int *camera = F7242f0a4_D_001B53A0;
+    int *camera = g_camera_follow_state;
 
-    F7242f0a4_FUN_00282D30(vectors, camera + 8, scale);
+    FastVecScale(vectors, camera + 8, scale);
     if (uses_aimed_point) {
         F7242f0a4_FUN_00334730(vectors + 16, 1);
     } else {
-        F7242f0a4_FUN_00334710(FOLLOW_TARGET(camera), vectors + 16);
+        hero_copy_vector_to_out(FOLLOW_TARGET(camera), vectors + 16);
     }
-    F7242f0a4_FUN_00282CC0(vectors, vectors, vectors + 16);
-    F7242f0a4_FUN_00282D30(out, camera + 12, F7242f0a4_FUN_00282DB0(camera + 12, vectors));
+    FastVecAdd(vectors, vectors, vectors + 16);
+    FastVecScale(out, camera + 12, FastVecDot(camera + 12, vectors));
 }
 
 typedef struct {
@@ -337,14 +328,6 @@ int cam_add_offset_by_mode(CameraWithTarget *self, void *point, void *out, int m
 }
 
 /* The parts of a camera and of the active camera that cam_set_mode_state uses. */
-typedef struct {
-    /* 0x00 */ f32 rows[3][4];
-    /* 0x30 */ f32 position[4];
-    u8 unk_40[0x3E];
-    /* 0x7E */ s16 mode;
-    u8 unk_80[0xA];
-    /* 0x8A */ s16 unk_8A;
-} Camera;
 
 typedef struct {
     u8 unk_000[0x190];
@@ -366,7 +349,6 @@ enum {
 };
 
 extern ActiveCamera g_camera;
-extern void moby_clear_visible_flags(void);
 
 /* Puts the camera 1 unit behind and 1.2 units above the hero, or gives it another mode. */
 void cam_set_mode_state(int request)
@@ -380,7 +362,7 @@ void cam_set_mode_state(int request)
 
     moby_clear_visible_flags();
     if (request == CAMERA_RESETS) {
-        f32 *position = camera->position;
+        f32 *position = camera->pos;
 
         euler_to_matrix(work.matrix, g_hero.motion.rot);
         copy_matrix3x4(camera, work.matrix);
@@ -388,17 +370,17 @@ void cam_set_mode_state(int request)
         vec_scale_to_length(work.up, work.matrix + 8, 1.2f);
         FastVecAdd(position, g_hero.motion.pos, work.up);
         FastVecAdd(position, position, work.back);
-        g_camera.camera->unk_8A = 1;
+        g_camera.camera->snap = 1;
     } else if (request == CAMERA_MODE_2) {
         g_camera.unk_293 = 0;
-        camera->mode = 2;
+        camera->transition_state = 2;
         g_camera.unk_2B4 = 0.018f;
         g_camera.unk_2A8 = 0.018f;
     } else if (request == CAMERA_MODE_3) {
-        camera->mode = 3;
+        camera->transition_state = 3;
     } else if (request == CAMERA_MODE_5) {
         g_camera.unk_293 = 0;
-        camera->mode = 5;
+        camera->transition_state = 5;
         g_camera.unk_2B4 = 0.018f;
         g_camera.unk_2A8 = 0.018f;
     }
@@ -581,8 +563,6 @@ void *widget_construct(void *widget) {
 
 /* KEPT: these are linker names: ui_use_cell (placement new, assumed), pool_alloc_cell and
    widget_set_visible. */
-extern int *F7b2f1854_FUN_00336DA8(int size, int *cell);
-extern int *F7b2f1854_FUN_00336E40(int pool);
 extern void F7b2f1854_FUN_00335E68(UiWidget *widget, int is_visible);
 
 /* Takes the five arrays of a widget from a pool, all zero, and shows the widget. Without a pool it has no arrays. */
@@ -593,7 +573,7 @@ void widget_init(UiWidget *widget, int id, int pool)
 
     widget->pool = pool;
     if (pool != 0) {
-        cell = F7b2f1854_FUN_00336DA8(16, F7b2f1854_FUN_00336E40(pool));
+        cell = ui_use_cell(16, pool_alloc_cell(pool));
         pool_again = widget->pool;
         widget->position = (f32 *)cell;
         cell[1] = 0;
@@ -601,7 +581,7 @@ void widget_init(UiWidget *widget, int id, int pool)
         cell[3] = 0;
         cell[0] = 0;
 
-        cell = F7b2f1854_FUN_00336DA8(16, F7b2f1854_FUN_00336E40((int)pool_again));
+        cell = ui_use_cell(16, pool_alloc_cell((int)pool_again));
         pool_again = widget->pool;
         widget->unk_08 = (f32 *)cell;
         cell[1] = 0;
@@ -609,7 +589,7 @@ void widget_init(UiWidget *widget, int id, int pool)
         cell[3] = 0;
         cell[0] = 0;
 
-        cell = F7b2f1854_FUN_00336DA8(16, F7b2f1854_FUN_00336E40((int)pool_again));
+        cell = ui_use_cell(16, pool_alloc_cell((int)pool_again));
         pool_again = widget->pool;
         widget->scale = (f32 *)cell;
         cell[1] = 0;
@@ -617,7 +597,7 @@ void widget_init(UiWidget *widget, int id, int pool)
         cell[3] = 0;
         cell[0] = 0;
 
-        cell = F7b2f1854_FUN_00336DA8(16, F7b2f1854_FUN_00336E40((int)pool_again));
+        cell = ui_use_cell(16, pool_alloc_cell((int)pool_again));
         pool_again = widget->pool;
         widget->colors = cell;
         cell[1] = 0;
@@ -625,7 +605,7 @@ void widget_init(UiWidget *widget, int id, int pool)
         cell[3] = 0;
         cell[0] = 0;
 
-        cell = F7b2f1854_FUN_00336DA8(16, F7b2f1854_FUN_00336E40((int)pool_again));
+        cell = ui_use_cell(16, pool_alloc_cell((int)pool_again));
         widget->visible = (f32 *)cell;
         cell[1] = 0;
         cell[2] = 0;
@@ -676,8 +656,6 @@ UiSprite *sprite_construct(UiSprite *widget) {
 
 /* KEPT: these are linker names: widget_init, pool_alloc_cell and ui_use_cell. */
 extern void F36efd143_FUN_00335FC8(UiWidget *widget);
-extern void *F36efd143_FUN_00336E40(int pool);
-extern void *F36efd143_FUN_00336DA8(int size, void *cell);
 
 /* Sets up a sprite: two more cells from the pool, and a scale of 1. */
 void sprite_init(UiSprite *widget)
@@ -687,14 +665,14 @@ void sprite_init(UiSprite *widget)
 
     F36efd143_FUN_00335FC8(widget);
     if (widget->base.pool != 0) {
-        cell = (int *)F36efd143_FUN_00336DA8(16, F36efd143_FUN_00336E40(widget->base.pool));
+        cell = (int *)ui_use_cell(16, pool_alloc_cell(widget->base.pool));
         widget->unk_34 = (f32 *)cell;
         pool = widget->base.pool;
         cell[1] = 0;
         cell[2] = 0;
         cell[3] = 0;
         cell[0] = 0;
-        cell = (int *)F36efd143_FUN_00336DA8(16, F36efd143_FUN_00336E40((int)pool));
+        cell = (int *)ui_use_cell(16, pool_alloc_cell((int)pool));
         widget->frame = (f32 *)cell;
         {
             f32 *size = widget->base.scale;
@@ -779,15 +757,13 @@ UiIcon *icon_construct(UiIcon *widget) {
 
 /* KEPT: these are linker names: widget_init, pool_alloc_cell and ui_use_cell. */
 extern void F081de6c9_FUN_00335FC8(UiWidget *widget, int id, char *pool);
-extern void *F081de6c9_FUN_00336E40(int pool);
-extern int *F081de6c9_FUN_00336DA8(int size, int cell);
 
 /* Sets up an icon at 100, 100 with a size of 64 by 64. */
 void icon_init(UiIcon *widget, int id, UiPool *pool)
 {
     F081de6c9_FUN_00335FC8(widget, id, pool);
     if (pool != 0) {
-        int *cell = F081de6c9_FUN_00336DA8(16, (int)F081de6c9_FUN_00336E40(widget->base.pool));
+        int *cell = ui_use_cell(16, (int)pool_alloc_cell(widget->base.pool));
 
         widget->icon = (f32 *)cell;
         cell[1] = 0;

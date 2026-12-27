@@ -4,8 +4,7 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "vector_math.h"
-
-extern void coll_apply_velocity_and_resolve(void *, void *, void *, void *);
+#include "game/collision.h"
 
 /* Set the control motion, preserve the starting position for the step helper,
    and return its recorded result (8 when no control is attached). */

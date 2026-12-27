@@ -7,10 +7,8 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/hero.h"
 
-
-extern void pushable_moby_update(void *, void *, float, float, float, int);
-extern int PulseColor(int, int, float);
 extern int g_current_map_index;
 extern unsigned short g_path_platform_id NOT_SDA;
 extern int g_level_frame_count_l01 __attribute__((sda));

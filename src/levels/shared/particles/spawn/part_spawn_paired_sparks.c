@@ -17,12 +17,13 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "game/particles.h"
+#include "game/ui.h"
+#include "game/animation.h"
 
 extern void add_vectors(void *, void *, void *);
 extern void reflect_vector(void *, void *, void *);
 extern void set_identity_matrix(void *);
-extern void part_l04_spawn_burst(void *position, void *direction, int count, int mode);
-
 
 #define MOBY_CLASS_OF(moby) ((moby)->pclass)
 
@@ -34,7 +35,6 @@ typedef struct {
 } Route;
 
 #define ROUTE_STEP(route) ((route)->keys[0][3])
-
 
 /* ---- The sparks ---- */
 
@@ -48,7 +48,7 @@ extern Particle *part_spawn_ground_effect(void *position, int life, float end_si
 
 /* Throws count pairs of sparks up and towards the camera, a green one and a smaller white one that spins the other
    way. The caller's position moves a little with each pair. */
-void part_l04_spawn_paired_sparks(float *position, int count)
+void part_spawn_paired_sparks_l04(float *position, int count)
 {
     float velocity[4], point[4], to_camera[4], axis[4], offset[4];
     float size, angle;
@@ -123,7 +123,7 @@ typedef struct {
     /* 0xA0 */ Moby *slots[SPAWNER_SLOTS];
 } SpawnerVars;
 
-/* What ref_L04_003EDD40_02 returns for a moby. */
+/* What return_zero_l00 returns for a moby. */
 typedef struct {
     u8 unk_00[0x68];
     /* 0x68 */ s16 unk_68;
@@ -133,7 +133,7 @@ typedef struct {
     /* 0x94 */ s32 unk_94;
 } ChildState;
 
-/* What ref_L04_003EDD40_05 returns for a moby. */
+/* What moby_get_target_info returns for a moby. */
 typedef struct {
     /* 0x00 */ f32 health; /* (assumed) */
     /* 0x04 */ s16 max_health; /* (assumed) */
@@ -143,15 +143,10 @@ typedef struct {
 } ChildInfo;
 
 /* KEPT: retail's linker names. What each one is in level 4: */
-extern int ref_L04_003EDD40_00(Moby **out, int group, int a2, int a3); /* GetFirstMobyInGroup */
-extern void ref_L04_003EDD40_01(Moby *moby); /* update_moby_animation_state */
-extern ChildState *ref_L04_003EDD40_02(Moby *moby); /* return_l00_zero */
-extern void ref_L04_003EDD40_03(Moby *moby); /* moby_copy_hero_light */
-extern void ref_L04_003EDD40_04(Moby *moby); /* refresh_moby_spatial_bounds */
-extern ChildInfo *ref_L04_003EDD40_05(Moby *moby); /* moby_get_target_info */
-extern void ref_L04_003EDD40_06(char *format, int a1, int a2); /* STUB_printf */
+extern s32 return_zero_l00(Moby *moby); /* return_zero_l00 */
+extern void STUB_printf(char *format, int a1, int a2); /* STUB_printf */
 extern char g_spawn_child_failed_format[];
-extern int ref_L04_003EDD40_08[] __attribute__((sda)); /* a number for the message */
+extern int g_level_frame_count[] __attribute__((sda)); /* a number for the message */
 
 /* Takes the first free moby of the parent's group, sets it up from its class at a position and counts it as a child.
    Returns it, or 0 when there is no parent or no moby is left, which is reported. */
@@ -171,7 +166,7 @@ Moby *SpawnChildMoby(Moby *parent, Vec4 *position)
     result = 0;
     vars = parent->pvars;
     child = 0;
-    if (!ref_L04_003EDD40_00(&child, vars->group, 1, 1)) {
+    if (!GetFirstMobyInGroup(&child, vars->group, 1, 1)) {
         vars->child_count++;
         {
             Moby *copy = child;
@@ -190,7 +185,7 @@ Moby *SpawnChildMoby(Moby *parent, Vec4 *position)
         child->next_frame = 0;
         child->seq = 0;
         child->next_seq = 0;
-        ref_L04_003EDD40_01(child);
+        update_moby_animation_state(child);
         if (MOBY_CLASS_OF(child)->glow_color) {
             child->flags |= MOBY_GLOWS;
         }
@@ -205,7 +200,7 @@ Moby *SpawnChildMoby(Moby *parent, Vec4 *position)
             child->scale = MOBY_CLASS_OF(child)->scale * 0.1f;
         }
         {
-            ChildState *child_state = ref_L04_003EDD40_02(child);
+            ChildState *child_state = return_zero_l00(child);
 
             if (child_state) {
                 child_state->unk_94 = 0;
@@ -215,10 +210,10 @@ Moby *SpawnChildMoby(Moby *parent, Vec4 *position)
         }
         child->parent = parent;
         child->collision = MOBY_CLASS_OF(child)->collision;
-        ref_L04_003EDD40_03(child);
-        ref_L04_003EDD40_04(child);
+        moby_copy_hero_light(child);
+        refresh_moby_spatial_bounds(child);
         result = child;
-        info = ref_L04_003EDD40_05(result);
+        info = moby_get_target_info(result);
         if (info) {
             info->unk_24 = 0;
             info->unk_20 = 0;
@@ -226,7 +221,7 @@ Moby *SpawnChildMoby(Moby *parent, Vec4 *position)
         }
         child->unk_7F = 0;
     } else {
-        ref_L04_003EDD40_06(g_spawn_child_failed_format, parent->uid, ref_L04_003EDD40_08[0]);
+        STUB_printf(g_spawn_child_failed_format, parent->uid, g_level_frame_count[0]);
     }
     return result;
 }
@@ -274,10 +269,8 @@ int moby_count_slot_objects_find_free(Moby *moby, SpawnerVars *vars_arg)
 
 /* ---- The glow rings ---- */
 
-
-
 /* Sets up the four rings of a moby, each turned at random. Their pulses start a quarter of a period apart. */
-void glow_l04_ring_init(Moby *moby)
+void glow_ring_init_l04(Moby *moby)
 {
     RotatingEffectVars *vars = moby->pvars;
     f32 *spin;
@@ -308,7 +301,7 @@ void glow_l04_ring_init(Moby *moby)
     vars->size[3] = 2.0f;
 }
 
-/* The same as glow_l04_ring_init, for a moby whose rings are 4 bytes further to the front. */
+/* The same as glow_ring_init_l04, for a moby whose rings are 4 bytes further to the front. */
 void glow_ring_init_variant(Moby *moby)
 {
     RaceItemBoxVars *vars = moby->pvars;
@@ -473,7 +466,7 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
                 projectile->rot[2] = fast_arc_tan(direction[0], direction[1]);
                 projectile->rot[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
                 *(VecQuad *)hit_point = (VecQuad)g_collision_hit_l04.hit.point.q;
-                part_l04_spawn_burst(hit_point, direction, 4, 0);
+                part_spawn_burst_l04(hit_point, direction, 4, 0);
             } else {
                 projectile->command = PROJECTILE_HIT_LEVEL;
                 qcopy(current, &g_coll_hit_position_l04.point);
@@ -514,12 +507,10 @@ typedef struct {
 #define ANGLE_20 DEG(20) /* 20 degrees */
 
 /* KEPT: retail's linker names. What each one is comes from its use here (assumed). */
-extern void ref_L04_003FA5A8_00(void *out, float length, float yaw, float pitch); /* vec_build_spherical_offset */
 /* Finds the best target ahead and sets where to aim. */
-extern Moby *ref_L04_003FA5A8_01(void *rocket, void *position, void *direction, float *aim_yaw, float *aim_pitch,
+extern Moby *bike_find_aim_target(void *rocket, void *position, void *direction, float *aim_yaw, float *aim_pitch,
                                  float *aim_height, float angle, float range);
-extern void ref_L04_003FA5A8_02(void *out, void *a, void *b); /* FastVecSub */
-extern void ref_L04_003FA5A8_03(void *rocket, void *target_point, void *from, void *offset, void *a4, void *a5,
+extern void SweepProjectileCollision_any(void *rocket, void *target_point, void *from, void *offset, void *a4, void *a5,
                                 void *a6); /* sets up the rocket's path */
 
 /* Creates a homing rocket (moby class 2749) for an owner. It follows the given target, else the best one ahead.
@@ -541,9 +532,9 @@ Moby *homing_rocket_spawn(Moby *owner, float *position, Moby *target, float aim_
         rocket->scale = MOBY_CLASS_OF(rocket)->scale * 3.0f;
         vars = rocket->pvars;
         if (target == 0) {
-            ref_L04_003FA5A8_00(vectors, PER_SEC(20), facing_yaw, facing_pitch);
+            vec_build_spherical_offset(vectors, PER_SEC(20), facing_yaw, facing_pitch);
             vec_copy(start, position);
-            target = ref_L04_003FA5A8_01(rocket, start, vectors, &aim_yaw, &aim_pitch, &aim_height, ANGLE_20, 30.0f);
+            target = bike_find_aim_target(rocket, start, vectors, &aim_yaw, &aim_pitch, &aim_height, ANGLE_20, 30.0f);
         }
         vars->owner = owner;
         qcopy(rocket->position, position);
@@ -572,9 +563,9 @@ Moby *homing_rocket_spawn(Moby *owner, float *position, Moby *target, float aim_
         }
         vec_copy(origin, owner->position);
         origin[2] = position[2];
-        ref_L04_003FA5A8_02(vectors, position, origin);
+        FastVecSub(vectors, position, origin);
         if ((target != 0) && (target->oclass != ROCKET_CLASS_3004)) {
-            ref_L04_003FA5A8_03(rocket, vars, origin, vectors, vectors[3], vectors[1], vectors[2]);
+            SweepProjectileCollision_any(rocket, vars, origin, vectors, vectors[3], vectors[1], vectors[2]);
         }
         refresh_moby_spatial_bounds(rocket);
         rocket->scale += rocket->scale;
@@ -671,7 +662,7 @@ void moby_damage_in_firing_cone(Moby *moby, void *vars_arg)
                 add_vectors(ray[2], ray[1], moby->position);
                 if (CollLine(ray[0], ray[1], ray_flags, vars->owner, ray_hit)) {
                     vec_build_spherical_offset(ray[2], PER_SEC(20), moby->rot[2], -moby->rot[1]);
-                    part_l04_spawn_burst(&g_coll_hit_position_l04, ray[2], spark_count, spark_kind);
+                    part_spawn_burst_l04(&g_coll_hit_position_l04, ray[2], spark_count, spark_kind);
                 }
             }
         }
@@ -833,7 +824,6 @@ typedef struct {
     Vec4 row[4];
 } Matrix;
 
-
 /* Starts a racer's boost when it is on a boost pad (moby classes 1140 and 3311) and counts the boost down. The speed of
    the boost comes and goes slowly. */
 void racer_update_boost_pad_contact(Moby *racer, RacerVars *vars)
@@ -886,7 +876,6 @@ void racer_update_boost_pad_contact(Moby *racer, RacerVars *vars)
 extern LevelPath *g_paths_l04[];
 extern LevelPath *g_paths_alt2[];
 /* Finds the place at a distance along a route whose keys are step apart. */
-extern void anim_sample_key_track(float distance, float step, void *route, void *key, void *fraction, void *out);
 
 /* Puts a racer back at its start, ready for a new race, and its rider with it; the rider is created when there is
    none. The further back it starts, the slower it is. */

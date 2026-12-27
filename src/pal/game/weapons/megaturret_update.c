@@ -16,18 +16,21 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+
 typedef struct {
     Vec4f velocity, initial, previous, next;
     int timer40, field44, effect48;
     short field4c;
-    signed char manager_index, flight_effect;
+    signed char managerIndex, flightEffect;
     int field50;
     char pad54[8];
     int timer5c, field60, field64, field68, slot;
     Moby *attachment;
-    float attach_x, attach_y, attach_z;
+    float attachX, attachY, attachZ;
 } ProjectileData;
+
 typedef struct { Vec4f from,to,velocity; Moby *object; int *filter; int mode; float radius,step,scale; int zero48,zero4c,flag; int surface; int flag58; float epsilon; } Sweep;
+
 extern int g_megaturret_slot_counter;
 extern float g_megaturret_speed __attribute__((sda)), g_megaturret_sweep_step __attribute__((sda));
 extern Moby *g_turret_target_moby;
@@ -36,37 +39,33 @@ extern int g_ripple_surface_count;
 extern MegaturretList g_megaturret_list;
 extern Moby *g_megaturret_ride_mobys[];
 extern Vec3f g_megaturret_ride_offsets[];
-extern void projectile_cleanup_table_2(void);
-extern void matrix_from_basis_rows(void *,void *);
 extern void megaturret_find_target(void *),megaturret_aim_at_target(void *),megaturret_fire_shot_pal(void *);
 extern void megaturret_update_fall_pal(void *),projectile_apply_random_push_2_pal(void *);
 extern void part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
-extern void slot_list_remove(void *,int);
-extern void part_advance_grow_effect_2(void *);
 extern void projectile_check_hit_break_2(void *),moby_follow_attached_motion_2(void *),projectile_draw_effects_2(void *);
 
 /* The state machine of an object fired at a surface: flies and sweeps for a hit, sticks or
    bursts on what it hit, then follows what it stuck to until it is destroyed. */
 void megaturret_update_pal(Moby *self)
 {
-    Vec4f old;
+    Vec4f old_pos;
     int filter[2];
     Vec4f direction, velocity, quaternion, axis;
     float matrix[12];
     Sweep sweep;
     Vec4f relative;
     float inverse[16];
-    ProjectileData *child = self->pvars;
+    ProjectileData *vars = self->pvars;
     Moby *hit;
     float angle;
-    int result, counter;
+    int hit_result, slot_counter;
 
     switch (self->state) {
     case 0:
         self->state = 1;
-        counter = g_megaturret_slot_counter;
-        child->slot = counter;
-        g_megaturret_slot_counter = (counter + 1) % 100;
+        slot_counter = g_megaturret_slot_counter;
+        vars->slot = slot_counter;
+        g_megaturret_slot_counter = (slot_counter + 1) % 100;
         self->collision = 0;
         /* fall through */
     case 1:
@@ -78,16 +77,16 @@ void megaturret_update_pal(Moby *self)
         quaternion.w = FastCos(angle);
         quaternion_to_rotation_basis(&quaternion, matrix);
         multiply_matrix3x3(((float *)self->rot_rows[0]), matrix, ((float *)self->rot_rows[0]));
-        qcopy(&old, (Vec4f *)self->position);
-        FastVecAdd((Vec4f *)self->position, (Vec4f *)self->position, child);
-        part_steer_effect_direction(child->flight_effect, child, 0);
-        vec_add_object_direction_scaled((Vec4f *)self->position, child, g_megaturret_speed * PAL_ACCEL(PER_SEC_SQ(1)));
+        qcopy(&old_pos, (Vec4f *)self->position);
+        FastVecAdd((Vec4f *)self->position, (Vec4f *)self->position, vars);
+        part_steer_effect_direction(vars->flightEffect, vars, 0);
+        vec_add_object_direction_scaled((Vec4f *)self->position, vars, g_megaturret_speed * PAL_ACCEL(PER_SEC_SQ(1)));
         vec_transform_or_copy((Vec4f *)self->position, (Vec4f *)self->position);
         filter[0] = 0;
         filter[1] = 0xc5a;
-        qcopy(&sweep.from, &old);
+        qcopy(&sweep.from, &old_pos);
         qcopy(&sweep.to, (Vec4f *)self->position);
-        qcopy(&sweep.velocity, child);
+        qcopy(&sweep.velocity, vars);
         sweep.object = self;
         sweep.filter = filter;
         sweep.mode = 2;
@@ -99,23 +98,23 @@ void megaturret_update_pal(Moby *self)
         sweep.flag = 1;
         sweep.flag58 = 1;
         sweep.epsilon = 0.0962f;
-        result = CollideSweptSphere(&sweep);
+        hit_result = CollideSweptSphere(&sweep);
         qcopy((Vec4f *)self->position, &sweep.to);
-        qcopy(child, &sweep.velocity);
-        if (result != 2)
+        qcopy(vars, &sweep.velocity);
+        if (hit_result != 2)
             break;
         hit = sweep.object;
         if (!hit || (hit->oclass != MOBY_CLASS_DECOY && hit->oclass != MOBY_CLASS_MINITURRET && hit->oclass != MOBY_CLASS_MEGATURRET)) {
-            qzero_nc(child);
-            child->attachment = hit;
+            qzero_nc(vars);
+            vars->attachment = hit;
             if (hit) {
-                child->attach_x = hit->position[0];
-                child->attach_y = hit->position[1];
-                child->attach_z = hit->position[2];
+                vars->attachX = hit->position[0];
+                vars->attachY = hit->position[1];
+                vars->attachZ = hit->position[2];
             }
-            result = weapon_get_group(sweep.surface);
-            if (result == 2) {
-                child->velocity.z = -0.030000001f;
+            hit_result = weapon_get_group(sweep.surface);
+            if (hit_result == 2) {
+                vars->velocity.z = -0.030000001f;
                 self->state = 7;
                 if (!sweep.surface) {
                     RippleDisturb(g_ripple_surfaces, g_ripple_surface_count, 1, self->position[0], self->position[1], 0.5f, -0.35f);
@@ -123,28 +122,28 @@ void megaturret_update_pal(Moby *self)
                     if (hit)
                         hit->alpha = 0x70;
                 }
-            } else if (result == 1) {
+            } else if (hit_result == 1) {
                 self->state = 8;
             } else {
-                child->manager_index = slot_list_add(&g_megaturret_list, self);
+                vars->managerIndex = slot_list_add(&g_megaturret_list, self);
                 projectile_cleanup_table_2();
-                if (g_megaturret_list.active[child->manager_index]) {
+                if (g_megaturret_list.active[vars->managerIndex]) {
                     self->state = 2;
-                    snd_play_from_class_bank(1, 0, self, 0x1367);
+                    snd_play_from_class_bank(1, 0, self, MOBY_CLASS_MEGATURRET);
                     anim_start_blended_with_flags(self, 1, 0, 0, 0);
                 } else {
                     self->state = 6;
                 }
             }
-            effect_slot_free(child->flight_effect);
-            g_megaturret_ride_mobys[child->slot] = g_turret_target_moby;
+            effect_slot_free(vars->flightEffect);
+            g_megaturret_ride_mobys[vars->slot] = g_turret_target_moby;
             if (g_turret_target_moby) {
                 FastVecSub(&relative, (Vec4f *)self->position, (Vec4f *)g_turret_target_moby->position);
-                matrix_from_basis_rows(inverse, ((float *)g_megaturret_ride_mobys[child->slot]->rot_rows[0]));
+                matrix_from_basis_rows(inverse, ((float *)g_megaturret_ride_mobys[vars->slot]->rot_rows[0]));
                 transform_vector(&relative, &relative, inverse);
                 {
                     /* Set twice, so alias analysis keeps the row's stores in order with the stack. */
-                    int row = child->slot * 12;
+                    int row = vars->slot * 12;
 
                     row += (int)g_megaturret_ride_offsets;
                     ((float *)row)[0] = relative.x;
@@ -154,7 +153,7 @@ void megaturret_update_pal(Moby *self)
             }
             self->collision = self->pclass->collision;
         } else {
-            FastVecScale(child, child, 1.1f);
+            FastVecScale(vars, vars, 1.1f);
         }
         break;
     case 2:
@@ -170,7 +169,7 @@ void megaturret_update_pal(Moby *self)
         megaturret_aim_at_target(self);
         megaturret_fire_shot_pal(self);
     attachment: {
-        Moby *attached = child->attachment;
+        Moby *attached = vars->attachment;
 
         if (attached) {
             if (attached->state != MOBY_FREE) {
@@ -178,9 +177,9 @@ void megaturret_update_pal(Moby *self)
                     break;
             }
             self->collision = 0;
-            child->flight_effect = part_alloc_effect_slot(self, 0, 1.0f, 1.0f, 1.0f);
+            vars->flightEffect = part_alloc_effect_slot(self, 0, 1.0f, 1.0f, 1.0f);
             self->state = 1;
-            child->attachment = 0;
+            vars->attachment = 0;
         }
     }
         break;
@@ -192,11 +191,11 @@ void megaturret_update_pal(Moby *self)
         }
         break;
     case 6:
-        if (g_megaturret_list.active[child->manager_index]) {
+        if (g_megaturret_list.active[vars->managerIndex]) {
             self->state = 2;
-            snd_play_from_class_bank(1, 0, self, 0x1367);
+            snd_play_from_class_bank(1, 0, self, MOBY_CLASS_MEGATURRET);
             anim_start_blended_with_flags(self, 1, 0, 0, 0);
-            child->effect48 = slot_alloc_for_object(self, 0);
+            vars->effect48 = slot_alloc_for_object(self, 0);
         }
         break;
     case 7:
@@ -204,7 +203,7 @@ void megaturret_update_pal(Moby *self)
         projectile_apply_random_push_2_pal(self);
         break;
     case 8:
-        snd_play_from_class_bank(3, 0, self, 0x1367);
+        snd_play_from_class_bank(3, 0, self, MOBY_CLASS_MEGATURRET);
         part_spawn_explosion_with_sparks_pal(self, (Vec4f *)self->position, -1, 0.5f, 13.0f);
         self->state = 9;
         self->flags |= 0x41;
@@ -212,49 +211,49 @@ void megaturret_update_pal(Moby *self)
     case 9: {
         int invalid = -1;
 
-        if (child->effect48 != invalid)
-            manipulator_free(child->effect48);
-        if (child->manager_index != invalid)
-            slot_list_remove(&g_megaturret_list, child->manager_index);
+        if (vars->effect48 != invalid)
+            manipulator_free(vars->effect48);
+        if (vars->managerIndex != invalid)
+            slot_list_remove(&g_megaturret_list, vars->managerIndex);
         DeleteMoby(self);
         return;
     }
     }
-    if (self->state >= 2 && g_megaturret_ride_mobys[child->slot]) {
+    if (self->state >= 2 && g_megaturret_ride_mobys[vars->slot]) {
         /* Set twice, as above. */
-        int row = child->slot * 12;
+        int row = vars->slot * 12;
 
         row += (int)g_megaturret_ride_offsets;
         direction.x = ((float *)row)[0];
         direction.y = ((float *)row)[1];
         direction.z = ((float *)row)[2];
         direction.w = 0;
-        matrix_mul_vec3(&direction, &direction, ((float *)g_megaturret_ride_mobys[child->slot]->rot_rows[0]));
-        FastVecAdd((Vec4f *)self->position, (Vec4f *)g_megaturret_ride_mobys[child->slot]->position, &direction);
+        matrix_mul_vec3(&direction, &direction, ((float *)g_megaturret_ride_mobys[vars->slot]->rot_rows[0]));
+        FastVecAdd((Vec4f *)self->position, (Vec4f *)g_megaturret_ride_mobys[vars->slot]->position, &direction);
     }
     if (self->state == 3 || self->state == 4)
         part_advance_grow_effect_2(self);
-    fast_dec_float_timer(&child->timer5c);
-    if (fast_dec_word_timer(&child->timer40) || g_hero.state.current == HERO_STATE_STAND_STILL)
+    fast_dec_float_timer(&vars->timer5c);
+    if (fast_dec_word_timer(&vars->timer40) || g_hero.state.current == HERO_STATE_STAND_STILL)
         if (self->state != 9)
             self->state = 8;
     if (self->state == 3 || self->state == 4) {
         projectile_check_hit_break_2(self);
-        if (!g_megaturret_list.active[child->manager_index]) {
+        if (!g_megaturret_list.active[vars->managerIndex]) {
             anim_start_blended_with_flags(self, 1, 11, 0, 0);
             self->state = 5;
             self->anim_speed = -1.0f;
-            manipulator_free(child->effect48);
-            child->effect48 = -1;
-            child->field4c = 1;
-            child->field50 = 0;
-            child->field44 = 0;
-            child->field64 = 0;
-            qcopy(&child->next, &child->initial);
-            qcopy(&child->previous, &child->initial);
+            manipulator_free(vars->effect48);
+            vars->effect48 = -1;
+            vars->field4c = 1;
+            vars->field50 = 0;
+            vars->field44 = 0;
+            vars->field64 = 0;
+            qcopy(&vars->next, &vars->initial);
+            qcopy(&vars->previous, &vars->initial);
         }
     }
-    if (self->state < 8 && child->attachment)
+    if (self->state < 8 && vars->attachment)
         moby_follow_attached_motion_2(self);
     gfx_register_overlay_draw_callback(projectile_draw_effects_2, self);
 }

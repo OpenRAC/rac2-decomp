@@ -44,9 +44,9 @@ void walker_boss_update_movement_shake(Moby *moby) {
     break;
     case 1:
     if (coll_point_inside_record_volume(moby->position, arena_get_state_word(moby->parent)))
-        moby_l01_turn_toward_target(moby, targetPos);
+        moby_turn_toward_target_l01(moby, targetPos);
     else
-        moby_l01_turn_toward_target(moby, arena_get_camera_point(moby->parent));
+        moby_turn_toward_target_l01(moby, arena_get_camera_point(moby->parent));
     if ((animFrame > 0.0f && animFrame < 2.0f) || (animFrame > 15.0f && animFrame < 17.0f) ||
         (animFrame > 30.0f && animFrame < 32.0f) || (animFrame > 45.0f && animFrame < 47.0f)) {
         g_camera_l02.shake[0].amplitude = 0.05f;

@@ -18,7 +18,7 @@ extern void mat_build_axis_angle_rotation(void *,void *,float);
 /* Turns the creature toward its target and lets gravity pull it down onto the ground (or
    onto a moving object it lands on) (PAL: other turn rates). */
 void grulch_turn_and_fall_pal(Moby *obj) {
-    float rot_out[4] __attribute__((aligned(16)));
+    float tmp[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
     GrulchVars *state=obj->pvars;
     Moby *target;
@@ -42,9 +42,9 @@ void grulch_turn_and_fall_pal(Moby *obj) {
         MobySpringTurn(obj,&state->turn_velocity,angle,0.05f,0.3f,PAL_SPEED(PER_SEC(DEG(360))));
     }
     if(state->ground_moby) {
-        *(VecQuad *)rot_out=0;
-        moby_transform_point_and_rotation_by_parent(obj,(void *)state->ground_moby,obj->position,obj->rot,obj->position,rot_out);
-        obj->rot[2]=rot_out[2];
+        *(VecQuad *)tmp=0;
+        moby_transform_point_and_rotation_by_parent(obj,(void *)state->ground_moby,obj->position,obj->rot,obj->position,tmp);
+        obj->rot[2]=tmp[2];
     }
     state->fall_velocity+=PAL_ACCEL(PER_SEC_SQ(20));
     obj->position[2]-=state->fall_velocity-2.0f;
@@ -55,8 +55,8 @@ void grulch_turn_and_fall_pal(Moby *obj) {
         else if(state->ground_moby) state->ground_moby=0;
         obj->position[2]=ground; state->fall_velocity=0;
         if(state->ground_moby) {
-            vec_copy(rot, obj->rot); vec_copy(rot_out, (g_coll_hit_normal_l17));
-            mat_build_axis_angle_rotation(rot_out,rot,obj->rot[2]);
+            vec_copy(rot, obj->rot); vec_copy(tmp, (g_coll_hit_normal_l17));
+            mat_build_axis_angle_rotation(tmp,rot,obj->rot[2]);
         }
     }
 }

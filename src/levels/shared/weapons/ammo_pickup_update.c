@@ -13,6 +13,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/weapons.h"
 
 extern int g_item_ammo_counts[];
 typedef struct {
@@ -26,7 +27,6 @@ extern int g_spherical_world_l00[] __attribute__((sda));
 extern int g_level_frame_count_l00[] __attribute__((sda));
 extern int g_sound_last_frame[] MACRO_ADDR;
 
-extern int weapon_add_ammo(int,int);
 extern void part_reset_effects(int,int,int);
 extern int spheres_intersect(void *,void *);
 /* Per-frame update of a dropped pickup (ammo and similar). It picks up its item when the player is close and not full, plays the pickup sound, and while collected flies toward the player before disappearing. */

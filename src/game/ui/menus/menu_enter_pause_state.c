@@ -27,8 +27,8 @@
 #include "globals/map_overlay_state.h"
 #include "globals/view_params.h"
 #include "structs/collision.h"
+#include "game/camera.h"
 #include "globals/screen_width.h"
-
 
 typedef struct {
     int a;
@@ -62,16 +62,8 @@ extern u8 g_pause_camera_copy_vec[16] __attribute__((sda));
 extern u8 g_pause_camera_state[];
 extern CameraSystem g_camera;
 
-extern void menu_draw_level_select_list(void);
-extern int RebuildLevelSelectAvailability(int);
 extern void menu_ring_list_step_forward(void *);
-extern void cam_reset_active_position(void);
 extern int sceGsSyncV(int);
-extern void map_reset_cache_and_reload(void);
-extern void hud_unlink_bank_group(int);
-extern void LoadStashedHudBanks(int);
-extern void gfx_copy_image_to_gs_blocks(int, int, int);
-extern void menu_upload_pause_background_to_gs(void);
 
 /* Sets up the pause or cutscene screen: picks the menu page for the current state, resets the camera and screen buffers, and lays out the memory areas used while paused. */
 void menu_enter_pause_state(void)

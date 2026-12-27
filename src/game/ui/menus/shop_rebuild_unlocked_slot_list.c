@@ -7,11 +7,11 @@
 
 typedef struct {
     int value[5];
-} Table;
+} ShopRebuildUnlockedTable;
 
 extern int g_shop_saved_bolts_level __attribute__((sda));
 extern int g_shop_bolts_level_override __attribute__((sda));
-extern Table g_shop_slot_value_table;
+extern ShopRebuildUnlockedTable g_shop_slot_value_table;
 extern unsigned char g_game_flag_table[];
 extern VendorState g_vendor_menu_state;
 
@@ -20,7 +20,7 @@ extern VendorState g_vendor_menu_state;
    an id, a table value and the slot number. */
 void shop_rebuild_unlocked_slot_list(void)
 {
-    Table slot_values = g_shop_slot_value_table;
+    ShopRebuildUnlockedTable slot_values = g_shop_slot_value_table;
     int i;
 
     g_vendor_menu_state.row_count = 0;

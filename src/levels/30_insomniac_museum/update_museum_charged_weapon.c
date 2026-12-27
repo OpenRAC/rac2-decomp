@@ -90,7 +90,7 @@ void UpdateMuseumChargedWeapon(Moby *obj) {
         g_museum_weapon_effects.reticle=-1;
         if (g_hero.lock_target) g_hero.aim_target=g_hero.lock_target;
         if (!g_museum_charge_init_flag) g_museum_charge_init_flag=1;
-        if (g_hero.state.current==HERO_STATE_LOOK) hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON,1);
+        if (g_hero.state.current==HERO_STATE_LOOK) hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON,1);
         enabled=1;
         if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) {
             if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) enabled=0;

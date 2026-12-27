@@ -21,36 +21,36 @@ extern void text_panel_init_pal(void *, void *);
 
 
 /* Sets up the records screen: the row_ptr row texts, the ammo and bolt HUD, and the other panels (PAL layout). */
-void hud_parts_init_pal(UiHudParts *screen, UiState *font_data, UiPool *context)
+void hud_parts_init_pal(UiHudParts *object, UiState *font_data, UiPool *context)
 {
-    UiHudParts *set = screen;
-    char *row_ptr = (char *)0x8710;
+    UiHudParts *set = object;
+    char *record = (char *)0x8710;
     char *end = (char *)&set->extra_bar.base.position;
-    void *color;
+    void *colour;
 
-    set->corner_image = image_table_find((int)g_ui + (int)row_ptr, 0x57);
-    set->edge_image = image_table_find((int)g_ui + (int)row_ptr, 0x58);
-    row_ptr = (char *)set;
+    set->corner_image = image_table_find((int)g_ui + (int)record, 0x57);
+    set->edge_image = image_table_find((int)g_ui + (int)record, 0x58);
+    record = (char *)set;
     do {
-        bar_init(row_ptr, 0x20, 1, g_records_widget_data_a, context);
-        bar_set_height(row_ptr, 5);
-        menu_set_word_40_pal(row_ptr, 0x64);
-        bar_set_value(row_ptr, 0);
-        bar_set_fill_colors(row_ptr, 0x8049C1FF, 0x80001EFF);
-        bar_set_other_colors(row_ptr, 0x50F0C070, 0x50F0C070);
-        bar_set_back_color(row_ptr, 0x80000000);
-        bar_set_unk_38(row_ptr, 1);
-        row_ptr += 0x48;
-    } while (row_ptr < end);
-    row_ptr = (char *)&set->icon.base.position;
+        bar_init(record, 0x20, 1, g_records_widget_data_a, context);
+        bar_set_height(record, 5);
+        menu_set_word_40_pal(record, 0x64);
+        bar_set_value(record, 0);
+        bar_set_fill_colors(record, 0x8049C1FF, 0x80001EFF);
+        bar_set_other_colors(record, 0x50F0C070, 0x50F0C070);
+        bar_set_back_color(record, 0x80000000);
+        bar_set_unk_38(record, 1);
+        record += 0x48;
+    } while (record < end);
+    record = (char *)&set->icon.base.position;
     hud_init_pal(&set->hud.ammo_panel.base.position, font_data, context);
-    icon_init(row_ptr, g_records_widget_data_b, context);
-    color = widget_get_colors(row_ptr);
-    *(float *)color = 2155905152.0f;
-    color = icon_get_frame(row_ptr);
-    *(float *)color = 60008.0f;
-    color = icon_get_frame(row_ptr);
-    *(int *)((char *)color + 4) = 0;
+    icon_init(record, g_records_widget_data_b, context);
+    colour = widget_get_colors(record);
+    *(float *)colour = 2155905152.0f;
+    colour = icon_get_frame(record);
+    *(float *)colour = 60008.0f;
+    colour = icon_get_frame(record);
+    *(int *)((char *)colour + 4) = 0;
     set->pool = context;
     text_panel_init_pal(&set->help_box.position, context);
     text_panel_init_pal(&set->message_box.position, context);

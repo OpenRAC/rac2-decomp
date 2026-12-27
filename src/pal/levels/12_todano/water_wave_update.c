@@ -22,12 +22,12 @@ extern void gfx_draw_water_wave_strips(void *);
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 /* Updates the Todano water surface: sets up the wave offsets, then animates the wave matrix and draws it when the hero is near. */
-void water_wave_update_pal(Moby *moby)
+void water_wave_update_pal(Moby *object)
 {
-    WaterWaveVars *wave_state = moby->pvars;
+    WaterWaveVars *wave_state = object->pvars;
     float wave_a, wave_b, wave_c, wave_d;
-    int row_count, state_id = moby->state;
-    float *vec;
+    int rows_left, state_id = object->state;
+    float *corner;
     switch (state_id) {
     case 0:
         wave_state->phase_a = 0.0f;
@@ -38,24 +38,24 @@ void water_wave_update_pal(Moby *moby)
         wave_state->unk_24 = 1.25f;
         wave_state->unk_28 = 1.5f;
         wave_state->unk_2C = 1.75f;
-        moby->state = 1;
-        moby->update_dist = 255;
+        object->state = 1;
+        object->update_dist = 255;
         if (matrixGP.rows[0][0] > 1000.0f) {
-            vec = matrixGP.rows[0];
-            row_count = 3;
+            corner = matrixGP.rows[0];
+            rows_left = 3;
             do {
-                float x = vec[0] * 0.01f;
-                float y = vec[1] * 0.01f;
-                float z = vec[2] * 0.01f;
-                vec[0] = x;
-                vec[1] = y;
-                vec[2] = z;
-                vec += 4;
-            } while (--row_count >= 0);
+                float x = corner[0] * 0.01f;
+                float y = corner[1] * 0.01f;
+                float z = corner[2] * 0.01f;
+                corner[0] = x;
+                corner[1] = y;
+                corner[2] = z;
+                corner += 4;
+            } while (--rows_left >= 0);
         }
         break;
     case 1:
-        gfx_add_draw_callback_first(gfx_draw_water_wave_strips, moby);
+        gfx_add_draw_callback_first(gfx_draw_water_wave_strips, object);
         g_height_plane_active_l12 = state_id;
         qcopy(g_height_plane_l12, g_hero.motion.pos);
         g_hero.dive_lockout = 5;
@@ -82,8 +82,8 @@ void water_wave_update_pal(Moby *moby)
         wave_state->step = math_random_float_range(g_water_wave_speed_min, g_water_wave_speed_max);
         break;
     case 2:
-        if (vec_distance_xy(moby->position, g_hero.motion.pos) < 64.0f)
-            gfx_add_draw_callback_third(gfx_draw_water_wave_strips, moby);
+        if (vec_distance_xy(object->position, g_hero.motion.pos) < 64.0f)
+            gfx_add_draw_callback_third(gfx_draw_water_wave_strips, object);
         break;
     }
 }

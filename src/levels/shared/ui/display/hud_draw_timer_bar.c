@@ -20,9 +20,8 @@ extern u32 g_timer_bar_color_a_end __attribute__((sda)), g_timer_bar_color_b_end
 extern s32 g_timer_bar_half_gap __attribute__((sda)), g_timer_bar_y __attribute__((sda));
 extern s32 g_timer_bar_width __attribute__((sda)), g_timer_bar_height __attribute__((sda));
 extern s32 g_timer_text_y __attribute__((sda)), g_timer_bar_y_offset __attribute__((sda));
-extern char g_str_l18_timer_format[];
+extern char g_str_timer_format_l18[];
 extern s32 sprintf(char *, char *, ...);
-extern void FontPrintCenterScaled(s32, s32, s64, char *, s32, float);
 /* Draws the on-screen timer bar and countdown number when the player is in this special mode. Returns 1 if it drew. */
 s32 hud_draw_timer_bar(void)
 {
@@ -61,7 +60,7 @@ s32 hud_draw_timer_bar(void)
                       g_timer_bar_y + g_timer_bar_height, 0xFFFFF1, colors);
         remaining = state->time_left;
         if (remaining < 32 || remaining > 300 || (remaining & 24)) {
-            sprintf(text, g_str_l18_timer_format, (s16)remaining / 60);
+            sprintf(text, g_str_timer_format_l18, (s16)remaining / 60);
             FontPrintCenterScaled(middle, g_timer_text_y + 1, 0xFF000000, text, 3, 0.96f);
             FontPrintCenterScaled(middle, g_timer_text_y - 1, 0xFF000000, text, 3, 1.04f);
             FontPrintCenterScaled(middle, g_timer_text_y, colors[0], text, 3, 1.0f);

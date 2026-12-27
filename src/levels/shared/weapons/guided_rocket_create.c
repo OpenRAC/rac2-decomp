@@ -13,6 +13,7 @@
 #include "game/math.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
+#include "game/particles.h"
 
 typedef struct {
     float vel[4];
@@ -42,7 +43,6 @@ extern TargetInfo *moby_get_target_info(void *);
 extern int moby_is_in_special_class_range(void *);
 extern Moby *SelectBestTargetInCone(void *, void *, float, float, int *, int, int, int, float, float, float, int, void *);
 extern void moby_init_child_from_parent(void *, void *, int);
-extern int part_alloc_effect_slot(void *, void *, float, float, float);
 extern void moby_trail_start(void *, void *);
 extern void moby_trail_add_copy(void *, int, int, float);
 extern int g_spherical_world_l00 MACRO_ADDR;

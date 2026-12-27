@@ -24,11 +24,11 @@ extern void trooper_destroy_parts(char *);
 extern void trooper_play_anim_with_torso(char *, int, int, float);
 extern void trooper_choose_target(char *);
 extern void trooper_choose_stand_point(void *);
-extern int moby_l01_turn_toward_target_pal(char *, char *);
+extern int moby_turn_toward_target_l01_pal(char *, char *);
 extern unsigned char *moby_spawn_aimed_effect_pal(void *, void *, void *, float);
 extern void trooper_update_body_pal(char *);
 extern int g_current_game_mode_l20[] __attribute__((sda));
-extern int g_level_l20_progress_stage;
+extern int g_level_progress_stage_l20;
 
 /* Per-frame update of the Megacorp trooper: it picks a target, walks, turns and shoots, and breaks apart when it is hit. */
 void trooper_update_pal(Moby *object) {
@@ -46,7 +46,7 @@ void trooper_update_pal(Moby *object) {
     }
     trooper_setup_stats_target_pal(object);
     if (g_current_game_mode_l20[0] == 2) {
-        if (g_level_l20_progress_stage < 5) return;
+        if (g_level_progress_stage_l20 < 5) return;
         child = (void *)state->child_258;
         if (child) DeleteMoby(child);
         child = (void *)state->child_25C;
@@ -84,14 +84,14 @@ void trooper_update_pal(Moby *object) {
             trooper_play_anim_with_torso((char *)object, 11, 17, 0.0f);
         }
         if (state->move.target_distance <= state->move.arrive_distance) {
-            Moby *aim_target = (void *)state->aim.moby;
-            angle = fast_arc_tan(aim_target->position[0] - object->position[0],
-                                  aim_target->position[1] - object->position[1]);
+            Moby *aimTarget = (void *)state->aim.moby;
+            angle = fast_arc_tan(aimTarget->position[0] - object->position[0],
+                                  aimTarget->position[1] - object->position[1]);
             moby_start_effect_from_entry((int)object, angle);
             if (FastDiffRots(object->rot[2], angle) < DEG(3))
                 moby_set_state(object, 4, -1);
         } else {
-            moby_l01_turn_toward_target_pal((char *)object, &state->side_x);
+            moby_turn_toward_target_l01_pal((char *)object, &state->side_x);
         }
         break;
     case 4:

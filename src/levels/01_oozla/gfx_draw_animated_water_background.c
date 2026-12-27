@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "globals/view_params.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -66,14 +67,14 @@ void gfx_draw_animated_water_background(void)
     g_dma_packet_cursor_l01[0] = packet;
     mem_copy_aligned(packet, g_water_packet_header, 0xa0);
     g_dma_packet_cursor_l01[0] += 0xa0;
-    *(u64 *)(packet + 0x20) = ((u64)g_water_bg_packet_value << 32) | 100;
-    *(u64 *)(packet + 0x30) = (u64)((g_vram_cursor >> 8) | 0x18100000) | 0x580000000UL;
-    *(u64 *)(packet + 0x40) = (s32)((u32)g_water_bg_color_red | ((u32)g_water_bg_color_green << 8) | ((u32)g_water_bg_color_blue << 16));
+    GS_VALUE(packet, 4) = ((u64)g_water_bg_packet_value << 32) | 100;
+    GS_VALUE(packet, 6) = (u64)((g_vram_cursor >> 8) | 0x18100000) | 0x580000000UL;
+    GS_VALUE(packet, 8) = (s32)((u32)g_water_bg_color_red | ((u32)g_water_bg_color_green << 8) | ((u32)g_water_bg_color_blue << 16));
     if (g_water_mode_table[0] == 1)
-        *(u64 *)(packet + 0x40) = (s32)((u32)context->fog_r | ((u32)context->fog_g << 8) | ((u32)context->fog_b << 16));
-    *(u64 *)(packet + 0x50) = ((u64)((long)g_vram_cursor >> 8) << 32) | 0x1000000000000UL;
-    *(u64 *)(packet + 0x90) = 0x5360a;
-    if (g_water_bg_packet_value < 97) *(u64 *)(packet + 0x90) = 0x5370b;
+        GS_VALUE(packet, 8) = (s32)((u32)context->fog_r | ((u32)context->fog_g << 8) | ((u32)context->fog_b << 16));
+    GS_VALUE(packet, 10) = ((u64)((long)g_vram_cursor >> 8) << 32) | 0x1000000000000UL;
+    GS_VALUE(packet, 18) = 0x5360a;
+    if (g_water_bg_packet_value < 97) GS_VALUE(packet, 18) = 0x5370b;
     {
         FrameEntry *entry0, *entry1;
         int frame;
@@ -95,8 +96,8 @@ void gfx_draw_animated_water_background(void)
             u8 *src1 = g_effect_texture_data_l01 + idx1 * 16;
             u8 *src2 = g_effect_texture_data_l01 + idx2 * 16;
             u8 *src3 = g_effect_texture_data_l01 + idx3 * 16;
-            *(u64 *)g_water_bg_packet_ptr = 0x800000000000400UL;
-            *(u64 *)(g_water_bg_packet_ptr + 8) = 0;
+            GS_VALUE(g_water_bg_packet_ptr, 0) = 0x800000000000400UL;
+            GS_VALUE(g_water_bg_packet_ptr, 1) = 0;
             oozla_run_asm_routine(g_water_bg_packet_ptr + 0x10, src0, src1, src2, src3, 4096, fraction);
         }
     }
@@ -122,8 +123,8 @@ void gfx_draw_animated_water_background(void)
             u8 *src1 = g_effect_texture_data_l01 + idx1 * 16;
             u8 *src2 = g_effect_texture_data_l01 + idx2 * 16;
             u8 *src3 = g_effect_texture_data_l01 + idx3 * 16;
-            *(u64 *)g_water_bg_packet_ptr = 0x800000000000400UL;
-            *(u64 *)(g_water_bg_packet_ptr + 8) = 0;
+            GS_VALUE(g_water_bg_packet_ptr, 0) = 0x800000000000400UL;
+            GS_VALUE(g_water_bg_packet_ptr, 1) = 0;
             oozla_run_asm_routine(g_water_bg_palette_ptr, src0, src1, src2, src3, 4096, fraction);
         }
     }

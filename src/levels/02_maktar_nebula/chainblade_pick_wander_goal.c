@@ -20,7 +20,7 @@ void chainblade_pick_wander_goal(Moby *self) {
     ChainbladeVars *state = self->pvars;
     float vec[4];
 
-    vec_copy(vec, ((state->target) + 0x10));
+    vec_copy(vec, (((void *)state->target) + 0x10));
     vec[2] += 1.0f;
     vec_copy(state->waypoint, self->position);
     PlacePointWithPolarJitter(state->waypoint, vec, 13.0f, 45.0f, 0.2f, 0.2f);

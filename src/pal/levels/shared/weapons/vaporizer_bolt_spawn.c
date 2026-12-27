@@ -15,15 +15,10 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void moby_build_axes(char *,char *);
-extern void vaporizer_bolt_start_trail_sample_pal(char *);
-extern int vaporizer_bolt_test_hit_pal(char *,char *);
-extern unsigned char g_beam_weapon_index[];
-extern int g_vaporizer_bolt_fade_frames __attribute__((sda));
-extern unsigned int g_vaporizer_bolt_slot_counter __attribute__((sda));
-extern CameraSystem g_camera_l00;
-/* Only the measured header fields are viewed; this is not a whole-object size. */
+#include "game/moby.h"
+
 typedef struct { char prefix[0x30]; unsigned char stamp,enabled; short tag; } HeaderView;
+
 typedef struct {
     char pad00[0x10];
     int frames;
@@ -37,6 +32,14 @@ typedef struct {
     VecQuad velocity, origin;
 } BoltState;
 
+extern void vaporizer_bolt_start_trail_sample_pal(char *);
+extern int vaporizer_bolt_test_hit_pal(char *,char *);
+extern unsigned char g_beam_weapon_index[];
+extern int g_vaporizer_bolt_fade_frames __attribute__((sda));
+extern unsigned int g_vaporizer_bolt_slot_counter __attribute__((sda));
+extern CameraSystem g_camera_l00;
+/* Only the measured header fields are viewed; this is not a whole-object size. */
+
 char *vaporizer_bolt_spawn_pal(char *position,char *velocity,int id,int mode)
 {
     VecQuad direction, previous;
@@ -47,8 +50,8 @@ char *vaporizer_bolt_spawn_pal(char *position,char *velocity,int id,int mode)
     HeaderView *header;
     unsigned char stamp;
     int next;
-    if (id == -1 || save_is_record_value(0xc04,id) == 0) return 0;
-    object=CreateMoby(0xcf7);
+    if (id == -1 || save_is_record_value(MOBY_CLASS_VAPORIZER,id) == 0) return 0;
+    object=CreateMoby(0xcf7 /* moby class 3319 */);
     if (object != 0) {
         object->update_dist = 0xFF;
         object->draw_dist = 0xFF;
@@ -64,7 +67,7 @@ char *vaporizer_bolt_spawn_pal(char *position,char *velocity,int id,int mode)
            so no division padding (docs/build/compiler-notes.md). */
         state->rate=1.0f/IntToFloat(state->frames);
         state->id=id;
-        state->target=level_get_slot_body(0xc04,id);
+        state->target=level_get_slot_body(MOBY_CLASS_VAPORIZER,id);
         state->age=0;
         state->fadeFrames=PAL_FRAMES(g_vaporizer_bolt_fade_frames);
         state->fadeRate=1.0f/IntToFloat(state->fadeFrames);

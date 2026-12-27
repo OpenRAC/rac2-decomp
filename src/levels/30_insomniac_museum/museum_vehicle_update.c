@@ -24,7 +24,7 @@ extern unsigned char g_vehicle_hit_timer_reset __attribute__((sda));
 extern float g_vehicle_damage_scale __attribute__((sda));
 extern float g_vehicle_max_health __attribute__((sda));
 extern float g_vehicle_near_distance __attribute__((sda));
-extern float g_vehicle_l30_bob_amplitude_2 __attribute__((sda));
+extern float g_vehicle_bob_amplitude_2_l30 __attribute__((sda));
 extern float g_vehicle_scale_factor __attribute__((sda));
 extern float g_vehicle_roll_rate __attribute__((sda));
 extern float g_vehicle_yaw_rate __attribute__((sda));
@@ -119,7 +119,7 @@ void MuseumVehicleUpdate(Moby *moby) {
             if (g_pad_state.pressed&PAD_TRIANGLE) activate=claimed;
         }
         if (activate) {
-            hero_l00_set_move_state(HERO_STATE_RIDE,0);set_hero_animation(g_vehicle_animation_id,0,15.0f);
+            hero_set_move_state_l00(HERO_STATE_RIDE,0);set_hero_animation(g_vehicle_animation_id,0,15.0f);
             qcopy(g_hero.motion.rot,moby->rot);qcopy(g_hero.motion.pos,moby->position);
             g_hero.ship_moby=moby;moby->state=3;moby->collision=0;g_hero.moby->ray_collision=-1;
         }
@@ -139,7 +139,7 @@ void MuseumVehicleUpdate(Moby *moby) {
         break;
     case 4:
         if (flag_set_first_pending(moby)) {
-            g_hero.stick_x=0;g_hero.stick_y=-1.0f;hero_l00_set_move_state(HERO_STATE_HIGH_JUMP,1);
+            g_hero.stick_x=0;g_hero.stick_y=-1.0f;hero_set_move_state_l00(HERO_STATE_HIGH_JUMP,1);
             g_hero.ship_moby=0;g_hero.ship_class=-1;
         }
         moby->collision=0;g_hero.moby->ray_collision=0;UpdateHoverVehicleMotion(moby,0);
@@ -149,7 +149,7 @@ void MuseumVehicleUpdate(Moby *moby) {
     case 6: break;
     case 5:
         moby->collision=I(moby->pclass,0x10);g_hero.moby->ray_collision=0;
-        hero_l00_set_move_state(HERO_STATE_IDLE,1);moby_transform_joint_to_world(moby,0,explosion_pos);
+        hero_set_move_state_l00(HERO_STATE_IDLE,1);moby_transform_joint_to_world(moby,0,explosion_pos);
         SpawnExplosionEffects(moby,vars,explosion_pos,0.0f,0.0f,10,3,16,4.0f,2.0f,9.0f,1.0f,-1,15.0f,1,1,-1,0,0x810001);
         qcopy(moby->position,&vars->spawn);g_hero.ship_class=-1;g_hero.ship_moby=0;moby->state=0;
         break;
@@ -159,7 +159,7 @@ void MuseumVehicleUpdate(Moby *moby) {
     bob_step=g_vehicle_scale_factor*(bob_step*deg_per_sec_to_rad_per_frame);
     vars->height=moby->position[2];
     vars->phase=FastAddRotations(vars->phase,bob_step);
-    bob=FastSin(vars->phase)*g_vehicle_l30_bob_amplitude_2*vars->power.throttle;
+    bob=FastSin(vars->phase)*g_vehicle_bob_amplitude_2_l30*vars->power.throttle;
     tilt_amplitude=g_vehicle_roll_rate; tilt_x_rate=g_vehicle_yaw_rate; tilt_y_rate=g_vehicle_pitch_rate;
     vars->bob=bob;
     moby->position[2]+=vars->bob*vars->power.throttle;

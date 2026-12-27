@@ -6,7 +6,6 @@
 #include "game/math.h"
 #include "game/save.h"
 
-
 #include "moby_classes.h"
 #include "pvars/lancer.h"
 #include "structs/weapon_row.h"
@@ -14,8 +13,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby_blocks.h"
+#include "game/render.h"
 extern int part_alloc_effect_slot(void *, float, float, float, void *);
-extern void ref_L00_0041EB38_00(void (*)(void *), void *);
 extern void shot_update_and_draw_trail_pal(void *);
 typedef struct {
     unsigned int slot;             
@@ -33,7 +32,7 @@ typedef struct {
     float fade;                    
 } ShotState;
 extern char g_projectile_weapon_info[];
-extern float g_shot_l00_speed_scale __attribute__((sda));
+extern float g_shot_speed_scale_l00 __attribute__((sda));
 extern float g_shot_trail_scroll_offset __attribute__((sda));
 extern unsigned int g_shot_trail_slot_index __attribute__((sda));
 
@@ -45,7 +44,7 @@ char *SpawnAimedShot_pal(VecQuad *origin, Moby *owner, Moby *target)
     TargetInfo *collision;
     ShotState *state;
     float speed;
-    int count, owner_index, owner_kind;
+    int count, ownerIndex, ownerKind;
 
     object = CreateMoby(MOBY_CLASS_HOMING_SHOT_2);
     if (object) {
@@ -84,7 +83,7 @@ char *SpawnAimedShot_pal(VecQuad *origin, Moby *owner, Moby *target)
         count = FloatToInt(30.0f / speed) + 1;
         state->count = count;
         state->step = 1.0f / IntToFloat(count);
-        object->scale = object->pclass->scale * g_shot_l00_speed_scale;
+        object->scale = object->pclass->scale * g_shot_speed_scale_l00;
         object->state = 0;
         state->target = target;
         if (target) {
@@ -93,11 +92,11 @@ char *SpawnAimedShot_pal(VecQuad *origin, Moby *owner, Moby *target)
                 collision->unk_1E |= 0x80;
         }
         state->fade = 1;
-        owner_index = ((LancerVars *)owner->pvars)->owner_index;
-        state->owner_index = owner_index;
-        owner_kind = owner->oclass;
-        state->owner_kind = owner_kind;
-        if (!save_is_record_value(owner_kind, owner_index)) {
+        ownerIndex = ((LancerVars *)owner->pvars)->owner_index;
+        state->owner_index = ownerIndex;
+        ownerKind = owner->oclass;
+        state->owner_kind = ownerKind;
+        if (!save_is_record_value(ownerKind, ownerIndex)) {
             DeleteMoby(object);
             return 0;
         }
@@ -113,7 +112,7 @@ char *SpawnAimedShot_pal(VecQuad *origin, Moby *owner, Moby *target)
         vec_copy(object->position, &g_hero.motion);
         state->handle = part_alloc_effect_slot(object, 1.0f, 1.0f, 1.0f, 0);
         *(VecQuad *)object->position = position;
-        ref_L00_0041EB38_00(shot_update_and_draw_trail_pal, object);
+        gfx_register_overlay_draw_callback(shot_update_and_draw_trail_pal, object);
         refresh_moby_spatial_bounds(object);
     }
     return object;

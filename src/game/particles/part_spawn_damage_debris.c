@@ -6,6 +6,7 @@
 #include "game/camera.h"
 #include "game/audio.h"
 #include "structs/camera.h"
+#include "game/gameplay.h"
 
 #define PART_COUNT 15
 
@@ -21,7 +22,6 @@ typedef struct {
 
 extern CameraSystem g_camera __attribute__((nosda));
 extern float g_debris_param __attribute__((sda));
-extern void moby_fade_out_update(Moby *moby);
 
 /* Breaks parts off a moby when its health falls below their thresholds. They fly off to the side of the view. Returns 1
    if any came off. */

@@ -24,9 +24,9 @@
 #include "structs/vector.h"
 #include "structs/camera.h"
 #include "structs/pad.h"
+#include "game/movie.h"
 #include "globals/hero_moby_default.h"
-#define scene (&g_scene_playback_state)
-#define state ((PlaybackState *)&g_hero_moby_default)
+
 typedef struct {
     Moby *object;
     char pad04[4];
@@ -38,23 +38,31 @@ typedef struct {
     short mode, frame;
     short unused24, skip;
     char pad28[0x18];
-    int curve_index, camera_start, camera_end;
-    float progress, speed, length, camera_blend, camera_velocity;
+    int curveIndex, cameraStart, cameraEnd;
+    float progress, speed, length, cameraBlend, cameraVelocity;
     char pad60[0xC];
-    int fade_start;
+    int fadeStart;
     char pad70[0x20];
-    float start_position[4], end_position[4], start_rotation[4], end_rotation[4];
+    float startPosition[4], endPosition[4], startRotation[4], endRotation[4];
 } PlaybackState;
-extern HeroMobyDefault g_hero_moby_default;
-extern ScenePlaybackState g_scene_playback_state;
+
 typedef struct {
     char pad00[0x24];
-    int requested_frame, request_flags;
+    int requestedFrame, requestFlags;
     char pad2C[0x40];
-    short stream_position;
+    short streamPosition;
     char pad6E[4];
     short mode;
 } PlaybackStream;
+
+typedef struct { int count; char pad04[0xC]; Vec4f points[1]; } PlaybackCurve;
+
+typedef struct { char pad00[0x10]; unsigned char n10; char pad11[2]; unsigned char n13; char pad14[8]; int a1C[1]; } PlaybackBones;
+
+#define scene (&g_scene_playback_state)
+#define state ((PlaybackState *)&g_hero_moby_default)
+extern HeroMobyDefault g_hero_moby_default;
+extern ScenePlaybackState g_scene_playback_state;
 extern PlaybackStream g_music_state;
 extern ViewParams g_view_params;
 extern CameraSystem g_camera;
@@ -65,8 +73,6 @@ extern Moby *g_moby_pool_end[] __attribute__((sda));
 extern Moby *g_transition_effect_list;
 extern Cuboid *g_cuboids[] __attribute__((sda));
 extern Moby *g_equipment_pieces[];
-typedef struct { int count; char pad04[0xC]; Vec4f points[1]; } PlaybackCurve;
-typedef struct { char pad00[0x10]; unsigned char n10; char pad11[2]; unsigned char n13; char pad14[8]; int a1C[1]; } PlaybackBones;
 extern LevelPath *g_paths[];
 extern float g_black_fade __attribute__((sda));
 extern float g_white_fade __attribute__((sda));
@@ -77,12 +83,10 @@ extern int g_current_game_mode __attribute__((sda));
 extern unsigned int g_equipment_bits[] __attribute__((sda));
 extern float g_hero_attach_offset[] SDATA(D_001AC1B0);
 extern float g_companion_attach_offset[] SDATA(D_001AC1C0);
-extern void moby_run_ground_check(void *);
 extern void gfx_register_world_draw_callback(void *,void *);
 extern void gfx_draw_ground_shadow(void), part_draw_glow_quads(void);
 extern int sceGsSyncV(int);
 extern void part_spawn_object_sparks(void *,float), ship_spawn_exhaust_puffs(void *);
-extern void ship_draw_engine_flames(void *), cam_update_state_us2(void);
 extern int transition_update_scene_us2(void);
 
 extern void ref_US2_002EA0C0_00(void);
@@ -109,17 +113,17 @@ int UpdatePlaybackScene_us2(void)
         scene->tick++;
         scene->frame++;
         {
-            int skip_index, advance, chunk_length;
-            for (skip_index=0; *(int *)((u8 *)g_scene_skip_table + (scene->selected*32 + skip_index*8))>=0; skip_index++) {
-                if (scene->frame==*(int *)((u8 *)g_scene_skip_table + (scene->selected*32 + skip_index*8))) {
-                    advance=*(int *)((u8 *)g_scene_skip_table + (scene->selected*32 + skip_index*8+4));
-                    chunk_length=g_is_pal_video ? 80 : 96;
+            int skipIndex, advance, chunkLength;
+            for (skipIndex=0; *(int *)((u8 *)g_scene_skip_table + (scene->selected*32 + skipIndex*8))>=0; skipIndex++) {
+                if (scene->frame==*(int *)((u8 *)g_scene_skip_table + (scene->selected*32 + skipIndex*8))) {
+                    advance=*(int *)((u8 *)g_scene_skip_table + (scene->selected*32 + skipIndex*8+4));
+                    chunkLength=g_is_pal_video ? 80 : 96;
                     scene->frame+=advance;
                     scene->tick+=advance;
-                    if (scene->tick>=chunk_length) {
-                        scene->chunk=scene->frame/chunk_length;
+                    if (scene->tick>=chunkLength) {
+                        scene->chunk=scene->frame/chunkLength;
                         load_select_segment_update_world(scene->chunk);
-                        scene->tick=scene->frame%chunk_length;
+                        scene->tick=scene->frame%chunkLength;
                     }
                     break;
                 }
@@ -144,14 +148,14 @@ int UpdatePlaybackScene_us2(void)
                 g_black_fade=1.0f;
             } else {
                 if (state->skip) state->skip=0;
-                if (scene->frame<5) state->fade_start=-5;
-                else state->fade_start=scene->frame-1;
+                if (scene->frame<5) state->fadeStart=-5;
+                else state->fadeStart=scene->frame-1;
             }
         }
         }
         if (state->mode==3) {
             int j;
-            j=state->fade_start;
+            j=state->fadeStart;
             if (j==0) j=scene->end-6;
             if (scene->frame>=j) {
                 g_black_fade=(scene->frame-j)*0.2f;
@@ -165,9 +169,9 @@ int UpdatePlaybackScene_us2(void)
             g_view_params.fov=0.62f;
             UpdateViewContext();
             {
-                int cleanup_index;
-                for (cleanup_index=0;cleanup_index<scene->count;cleanup_index++) {
-                    Moby *object=scene->objects[cleanup_index];
+                int cleanupIndex;
+                for (cleanupIndex=0;cleanupIndex<scene->count;cleanupIndex++) {
+                    Moby *object=scene->objects[cleanupIndex];
                     if (object) {
                         ((MobyClass *)object->pclass)->seq_count--;
                         ((MobyClass *)object->pclass)->seqs[((MobyClass *)object->pclass)->seq_count]=0;
@@ -178,13 +182,13 @@ int UpdatePlaybackScene_us2(void)
             }
             state->object->flags&=0xFFFE;
             {
-                int reset_index;
-                for (reset_index=0;g_equipment_pieces[reset_index];reset_index++) if (g_equipment_pieces[reset_index]->metal_dist) g_equipment_pieces[reset_index]->metal_dist=8;
+                int resetIndex;
+                for (resetIndex=0;g_equipment_pieces[resetIndex];resetIndex++) if (g_equipment_pieces[resetIndex]->metal_dist) g_equipment_pieces[resetIndex]->metal_dist=8;
             }
             {
-                char *p;
-                for (p=g_moby_pool_end[0];*(unsigned char *)((u8 *)p + 0x20)!=255;p+=0x100) {
-                    if (!(*(unsigned char *)((u8 *)p + 0x20)&0x80) && (*(short *)((u8 *)p + 0xAA)==0x4A || *(short *)((u8 *)p + 0xAA)==0xCB)) *(unsigned short *)((u8 *)p + 0x34)&=0xFF7F;
+                char *scan_moby;
+                for (scan_moby=g_moby_pool_end[0];*(unsigned char *)((u8 *)scan_moby + 0x20)!=255;scan_moby+=0x100) {
+                    if (!(*(unsigned char *)((u8 *)scan_moby + 0x20)&0x80) && (((Moby *)scan_moby)->oclass==MOBY_CLASS_MINE || ((Moby *)scan_moby)->oclass==MOBY_CLASS_DECOY)) ((Moby *)scan_moby)->flags&=0xFF7F;
                 }
             }
             if (state->mode==0) {
@@ -192,8 +196,8 @@ int UpdatePlaybackScene_us2(void)
             } else game_mode_end(0,0);
         } else {
             {
-                int chunk_length=g_is_pal_video ? 80 : 96;
-                if (scene->tick>=chunk_length) {
+                int chunkLength=g_is_pal_video ? 80 : 96;
+                if (scene->tick>=chunkLength) {
                     scene->chunk++;
                     load_select_segment_update_world(scene->chunk);
                 }
@@ -225,7 +229,7 @@ int UpdatePlaybackScene_us2(void)
             g_camera.matrix[0][1]=-temp[9]; g_camera.matrix[1][1]=-temp[1]; g_camera.matrix[2][1]=temp[5];
             g_camera.matrix[0][2]=-temp[10]; g_camera.matrix[1][2]=-temp[2]; g_camera.matrix[2][2]=temp[6];
             for (i=0;i<scene->count;i++) {
-                char *p;
+                char *key_table;
                 Moby *object=scene->objects[i];
                 int half=scene->tick>>1;
                 object->frame=half;
@@ -233,9 +237,9 @@ int UpdatePlaybackScene_us2(void)
                 update_moby_animation_state(object);
                 object->anim_time=IntToFloat(scene->tick&1)*0.5f;
                 if (last && (scene->tick&1)) object->anim_time=1.0f;
-                p=object->pvars;
-                FastVecScale(temp,p+object->frame*16,1.0f-object->anim_time);
-                FastVecScale(temp+4,p+object->next_frame*16,object->anim_time);
+                key_table=object->pvars;
+                FastVecScale(temp,key_table+object->frame*16,1.0f-object->anim_time);
+                FastVecScale(temp+4,key_table+object->next_frame*16,object->anim_time);
                 FastVecAdd(object->position,temp,temp+4);
                 transform_vector(object->position,object->position,matrix);
                 FastVecAdd(object->position,object->position,point);
@@ -257,20 +261,20 @@ int UpdatePlaybackScene_us2(void)
                 if (object->shadow_range) moby_run_ground_check(object);
                 if (object->oclass==MOBY_CLASS_CLANK_2) ref_US2_002EA0C0_01(object);
                 if (object->oclass==MOBY_CLASS_RATCHET) stub_empty_16(object,0);
-                if (object->oclass==0xD54) {
-                    Moby *p;
+                if (object->oclass==0xD54 /* moby class 3412 */) {
+                    Moby *cast_moby;
                     int j, cast;
                     object->metal_dist=4;
                     UpdateEquipmentPieces_us2(object);
-                    if (!g_transition_effect_list || g_transition_effect_list->oclass==0xD54) gfx_register_overlay_draw_callback(render_environment_mapped_object,object);
+                    if (!g_transition_effect_list || g_transition_effect_list->oclass==0xD54 /* moby class 3412 */) gfx_register_overlay_draw_callback(render_environment_mapped_object,object);
                     gfx_register_world_draw_callback(gfx_draw_ground_shadow,object);
-                    p=0;
+                    cast_moby=0;
                     j=*(short *)((u8 *)g_robot_part_ids_c + (((g_equipment_bits[0]>>3)&2)));
                     for(cast=0;g_equipment_pieces[cast];cast++) {
                         if(g_equipment_pieces[cast]->metal_dist>=5) g_equipment_pieces[cast]->metal_dist=4;
-                        if(j==g_equipment_pieces[cast]->oclass) {p=g_equipment_pieces[cast];break;}
+                        if(j==g_equipment_pieces[cast]->oclass) {cast_moby=g_equipment_pieces[cast];break;}
                     }
-                    if(p) {
+                    if(cast_moby) {
                         if(state->mode==0) {
                             int offset,color;
                             offset=g_hero.pack_disabled ? 144 : -18;
@@ -278,7 +282,7 @@ int UpdatePlaybackScene_us2(void)
                                 color=(int)((scene->frame-(360.0f-offset))*1.5f);
                                 if(color>255) color=255;
                                 if(color<0) color=0;
-                                p->glow_color=color | (color<<8) | (color<<16);
+                                cast_moby->glow_color=color | (color<<8) | (color<<16);
                                 if(scene->frame>420-offset) {
                                     object->command=(int)((scene->frame-(420.0f-offset))*1.2f);
                                     object->uid=0;
@@ -289,17 +293,17 @@ int UpdatePlaybackScene_us2(void)
                                     if(g_white_fade>1.0f) g_white_fade=1.0f;
                                 }
                             } else {
-                                p->glow_color=0xA0A0A0;
+                                cast_moby->glow_color=0xA0A0A0;
                                 g_white_fade-=0.027f;
                                 if(g_white_fade<0.0f) g_white_fade=0.0f;
                             }
                         } else {
                             if(scene->frame<150) {
                                 int color=((150-scene->frame)*255)/150;
-                                p->glow_color=color|(color<<8)|(color<<16);
+                                cast_moby->glow_color=color|(color<<8)|(color<<16);
                             } else {
                                 int color=(int)(FastCos(IntToFloat((scene->frame&63)-32)*0.09817477f)*80.0f)+120;
-                                p->glow_color=color|(color<<8)|(color<<16);
+                                cast_moby->glow_color=color|(color<<8)|(color<<16);
                             }
                         }
                     }
@@ -321,16 +325,16 @@ int UpdatePlaybackScene_us2(void)
         if (state->frame==0) {
             music_Pause(0);
             snd_pump_music_and_disc_read(0);
-            g_music_state.requested_frame=0x138E;
-            g_music_state.request_flags=0;
-            while (g_music_state.mode!=3 || g_music_state.stream_position>=6000) {
+            g_music_state.requestedFrame=0x138E;
+            g_music_state.requestFlags=0;
+            while (g_music_state.mode!=3 || g_music_state.streamPosition>=6000) {
                 UpdateSoundVoices();
                 sceGsSyncV(0);
             }
             snd_resume_music_stream();
             state->object->lod_dist=255;
             state->object->collision=0;
-            if (state->curve_index>=0) {
+            if (state->curveIndex>=0) {
                 state->hero=CreateMoby(MOBY_CLASS_RATCHET);
                 state->hero->draw_dist=0x1FF;
                 state->hero->lod_dist=255;
@@ -347,23 +351,23 @@ int UpdatePlaybackScene_us2(void)
                 } else state->companion=0;
             }
             SetCamera5Pose(g_camera.pos,g_camera.rot,1,0,0);
-            state->camera_blend=0;
-            state->camera_velocity=0;
-            if (state->curve_index>=0) {
+            state->cameraBlend=0;
+            state->cameraVelocity=0;
+            if (state->curveIndex>=0) {
                 LevelPath *curve;
                 float maximum, angle, factor;
-                curve=(char *)g_paths[state->curve_index];
-                maximum=state->camera_blend;
+                curve=(char *)g_paths[state->curveIndex];
+                maximum=state->cameraBlend;
                 {
-                    int path_index;
-                    for (path_index=1;path_index<curve->count-1;path_index++) {
-                        char *point=(char *)((u8 *)curve + (path_index) * 16);
+                    int pathIndex;
+                    for (pathIndex=1;pathIndex<curve->count-1;pathIndex++) {
+                        char *point=(char *)((u8 *)curve + (pathIndex) * 16);
                         {
-                            char *previous=(char *)((u8 *)curve + ((path_index-1)) * 16);
+                            char *previous=(char *)((u8 *)curve + ((pathIndex-1)) * 16);
                             angle=fast_arc_tan(*(float *)((u8 *)point + 0x10)-*(float *)((u8 *)previous + 0x10),*(float *)((u8 *)point + 0x14)-*(float *)((u8 *)previous + 0x14));
                         }
                         {
-                            char *next=(char *)((u8 *)curve + ((path_index+1)) * 16);
+                            char *next=(char *)((u8 *)curve + ((pathIndex+1)) * 16);
                             factor=fast_arc_tan(*(float *)((u8 *)next + 0x10)-*(float *)((u8 *)point + 0x10),*(float *)((u8 *)next + 0x14)-*(float *)((u8 *)point + 0x14));
                         }
                         *(float *)((u8 *)point + 0x1C)=fast_subtract_rotations(angle,factor);
@@ -387,43 +391,43 @@ int UpdatePlaybackScene_us2(void)
                     *(float *)((u8 *)last + 0x1C)=angle;
                 }
                 {
-                    int scale_index;
-                    for(scale_index=0;scale_index<curve->count;scale_index++) curve->points[scale_index].w*=factor;
+                    int scaleIndex;
+                    for(scaleIndex=0;scaleIndex<curve->count;scaleIndex++) curve->points[scaleIndex].w*=factor;
                 }
                 {
-                    int ramp_index;
-                    for(ramp_index=0;ramp_index<20;ramp_index++) curve->points[ramp_index].w=curve->points[ramp_index].w*0.05f*ramp_index;
+                    int rampIndex;
+                    for(rampIndex=0;rampIndex<20;rampIndex++) curve->points[rampIndex].w=curve->points[rampIndex].w*0.05f*rampIndex;
                 }
                 state->length=fast_vec_dist(curve->points,&curve->points[1]);
                 state->progress=0;
                 state->speed=0;
                 /* These copies do not overlap the state pointer/length fields. */
-                qcopy_nc(state->start_position,state->object->position);
-                qcopy_nc(state->end_position,curve->points);
-                qcopy_nc(state->start_rotation,state->object->rot);
-                state->end_rotation[0]=curve->points[0].w;
+                qcopy_nc(state->startPosition,state->object->position);
+                qcopy_nc(state->endPosition,curve->points);
+                qcopy_nc(state->startRotation,state->object->rot);
+                state->endRotation[0]=curve->points[0].w;
                 angle=vec_distance_xy(&curve->points[1],curve->points);
-                state->end_rotation[1]=fast_arc_tan(angle,curve->points[0].z-curve->points[1].z);
-                state->end_rotation[2]=fast_arc_tan(curve->points[1].x-curve->points[0].x,curve->points[1].y-curve->points[0].y);
+                state->endRotation[1]=fast_arc_tan(angle,curve->points[0].z-curve->points[1].z);
+                state->endRotation[2]=fast_arc_tan(curve->points[1].x-curve->points[0].x,curve->points[1].y-curve->points[0].y);
             }
         }
-        if (state->camera_start>=0 && state->camera_end>=0) {
+        if (state->cameraStart>=0 && state->cameraEnd>=0) {
             float angle;
-            math_step_value_toward_target(&state->camera_blend,&state->camera_velocity,1.0f,0.00018500001f,0.00018500001f,PER_SEC_SQ(30));
-            lerp_vector(matrix,g_cuboids[0][state->camera_start].position,g_cuboids[0][state->camera_end].position,state->camera_blend);
+            math_step_value_toward_target(&state->cameraBlend,&state->cameraVelocity,1.0f,0.00018500001f,0.00018500001f,PER_SEC_SQ(30));
+            lerp_vector(matrix,g_cuboids[0][state->cameraStart].position,g_cuboids[0][state->cameraEnd].position,state->cameraBlend);
             vec_clear_128(matrix+4);
-            angle=fast_subtract_rotations(g_cuboids[0][state->camera_end].rotation[1],g_cuboids[0][state->camera_start].rotation[1]);
-            matrix[5]=angle*state->camera_blend;
-            matrix[5]=FastAddRotations(g_cuboids[0][state->camera_start].rotation[1],matrix[5]);
-            angle=fast_subtract_rotations(g_cuboids[0][state->camera_end].rotation[2],g_cuboids[0][state->camera_start].rotation[2]);
-            matrix[6]=angle*state->camera_blend;
-            matrix[6]=FastAddRotations(g_cuboids[0][state->camera_start].rotation[2],matrix[6]);
+            angle=fast_subtract_rotations(g_cuboids[0][state->cameraEnd].rotation[1],g_cuboids[0][state->cameraStart].rotation[1]);
+            matrix[5]=angle*state->cameraBlend;
+            matrix[5]=FastAddRotations(g_cuboids[0][state->cameraStart].rotation[1],matrix[5]);
+            angle=fast_subtract_rotations(g_cuboids[0][state->cameraEnd].rotation[2],g_cuboids[0][state->cameraStart].rotation[2]);
+            matrix[6]=angle*state->cameraBlend;
+            matrix[6]=FastAddRotations(g_cuboids[0][state->cameraStart].rotation[2],matrix[6]);
             object_copy_vector_to_selected(matrix);
             cam_set_state_rotation(matrix+4);
         }
-        if (state->curve_index>=0) {
-            MobyClass *p;
-            PlaybackBones *bones;
+        if (state->curveIndex>=0) {
+            MobyClass *classData;
+            AnimSeq *bones;
             int *table;
             if (state->frame<120) {
                 float angle, factor, blend;
@@ -431,12 +435,12 @@ int UpdatePlaybackScene_us2(void)
                 factor=IntToFloat(90);
                 blend=(1.0f-FastCos(angle*(PI/factor)))*0.5f;
                 if(state->frame>=90) blend=1.0f;
-                lerp_vector(state->object->position,state->start_position,state->end_position,blend);
-                state->object->rot[0]=state->end_rotation[0]*blend;
-                angle=fast_subtract_rotations(state->end_rotation[1],state->start_rotation[1]);
-                state->object->rot[1]=FastAddRotations(state->start_rotation[1],angle*blend);
-                angle=fast_subtract_rotations(state->end_rotation[2],state->start_rotation[2]);
-                state->object->rot[2]=FastAddRotations(state->start_rotation[2],angle*blend);
+                lerp_vector(state->object->position,state->startPosition,state->endPosition,blend);
+                state->object->rot[0]=state->endRotation[0]*blend;
+                angle=fast_subtract_rotations(state->endRotation[1],state->startRotation[1]);
+                state->object->rot[1]=FastAddRotations(state->startRotation[1],angle*blend);
+                angle=fast_subtract_rotations(state->endRotation[2],state->startRotation[2]);
+                state->object->rot[2]=FastAddRotations(state->startRotation[2],angle*blend);
                 euler_to_matrix(matrix,state->object->rot);
                 copy_matrix3x4(((float *)state->object->rot_rows[0]),matrix);
                 refresh_moby_spatial_bounds_from_basis(state->object);
@@ -449,7 +453,7 @@ int UpdatePlaybackScene_us2(void)
             } else {
                 LevelPath *curve;
                 float step;
-                curve=(PlaybackCurve *)g_paths[state->curve_index];
+                curve=(PlaybackCurve *)g_paths[state->curveIndex];
                 state->speed+=0.8f;
                 if(state->speed>100.0f) state->speed=100.0f;
                 if(((unsigned int)g_pad_state.pressed&(PAD_TRIANGLE | PAD_CROSS)) && g_black_fade<0.1f) g_black_fade=0.1f;
@@ -475,10 +479,10 @@ int UpdatePlaybackScene_us2(void)
             matrix_mul_vec3(state->hero->position,g_hero_attach_offset,((float *)state->object->rot_rows[0]));
             FastVecAdd(state->hero->position,state->hero->position,state->object->position);
             refresh_moby_spatial_bounds(state->hero);
-            p=state->hero->pclass;
-            bones=(PlaybackBones *)(char *)p->seqs[0];
-            table=&bones->a1C[bones->n10];
-            evaluate_moby_anim_pose(table+bones->n13,bones->a1C[0],g_hero_current_anim_buffer_alt,p->joint_count);
+            classData=state->hero->pclass;
+            bones=(PlaybackBones *)classData->seqs[0];
+            table=(int *)&bones->frames[bones->nframes];
+            evaluate_moby_anim_pose(table+bones->unk_13,(int)bones->frames[0],g_hero_current_anim_buffer_alt,classData->joint_count);
             state->hero->cur_frame_data=g_hero_current_anim_buffer_alt;
             state->hero->next_frame_data=g_hero_current_anim_buffer_alt;
             if(state->companion) {

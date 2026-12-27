@@ -8,59 +8,58 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/render.h"
-/* UpdateFeltzinProjectile_pal, the PAL copy of UpdateFeltzinProjectile: the same C, where rename stub_l05_empty becomes stub_l05_empty_pal; rename part_spawn_sprite_pair_burst becomes part_spawn_sprite_pair_burst_pal. */
+/* UpdateFeltzinProjectile_pal, the PAL copy of UpdateFeltzinProjectile: the same C, where rename stub_empty_l05 becomes stub_empty_l05_pal; rename part_spawn_sprite_pair_burst becomes part_spawn_sprite_pair_burst_pal. */
 #include "moby_classes.h"
 #include "pvars/feltzin_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "game/particles.h"
 
 /* Same shape as space_pickup_home_and_reward_a, on its own data slot and with its own tail. */
 /* Turns the object towards the global target and clamps its aim cone; a target within
    half a unit takes the fast path, the rest the slow one (an angle step and an update). */
-extern void stub_l05_empty_pal(void *);
+extern void stub_empty_l05_pal(void *);
 extern void part_spawn_sprite_pair_burst_pal(void *, int, u32, void *);
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern void light_spot_add_nearby_object(void *);
-extern void gfx_draw_energy_blast(void *);
 extern CollisionHit g_collision_hit_l05;
 extern CameraSystem g_camera_l05;
 extern u8 *g_nearby_mobys_l05[];
 extern float g_equipment_trigger_radius __attribute__((sda));
 
 /* Updates the shot: moves it, removes it when it leaves the world or expires, tests for hits on the hero and other objects, and queues its draw callback. */
-void UpdateFeltzinProjectile_pal(Moby *actor)
+void UpdateFeltzinProjectile_pal(Moby *moby)
 {
-    Vec4 previous;
+    Vec4 previous_position;
     HitInfo impact __attribute__((aligned(16)));
     Vec4 point, delta, closest;
-    FeltzinProjectileVars *state = actor->pvars;
-    int count, i;
+    FeltzinProjectileVars *state = moby->pvars;
+    int hit_count, i;
 
-    qcopy(&previous, actor->position);
-    stub_l05_empty_pal(actor);
-    FastVecAdd(actor->position, actor->position, state->velocity);
+    qcopy(&previous_position, moby->position);
+    stub_empty_l05_pal(moby);
+    FastVecAdd(moby->position, moby->position, state->velocity);
     if (fast_dec_word_timer(state) != 0) {
-        DeleteMoby(actor);
+        DeleteMoby(moby);
         return;
     }
-    if (actor->position[0] < 2.0f || actor->position[0] > 1021.0f ||
-        actor->position[1] < 2.0f || actor->position[1] > 1021.0f ||
-        actor->position[2] < 2.0f || actor->position[2] > 1021.0f) {
+    if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
+        moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
+        moby->position[2] < 2.0f || moby->position[2] > 1021.0f) {
         if (state->owner_kind == 0) {
-            DeleteMoby(actor);
+            DeleteMoby(moby);
             return;
         }
     }
     if (state->owner_kind != 0) {
-        if (vec_distance_xy(actor->position, g_camera_l05.pos) < 2.0f) {
-            DeleteMoby(actor);
+        if (vec_distance_xy(moby->position, g_camera_l05.pos) < 2.0f) {
+            DeleteMoby(moby);
             return;
         }
     }
     if (state->owner_kind != 0)
         goto finish;
-    impact.source = actor;
+    impact.source = moby;
     impact.flags = 0x110000;
     if (state->kind != 0)
         impact.damage = 3.0f;
@@ -72,53 +71,53 @@ void UpdateFeltzinProjectile_pal(Moby *actor)
     impact.kind = 1;
     impact.strength = 1;
     impact.push.f[3] = HIT_PUSH_MARK;
-    impact.source_class = (u16)actor->oclass;
+    impact.source_class = (u16)moby->oclass;
     /* The last Impact word is read by the receiver but not initialized by retail. */
     state->speed += state->acceleration;
-    if (CollLine(&previous, actor->position, 0, state->owner, &impact) != 0 &&
+    if (CollLine(&previous_position, moby->position, 0, state->owner, &impact) != 0 &&
         GetCollHitMaterial() != 6) {
-        snd_play_from_class_bank(7, 0, actor, 0xFBF);
-        part_spawn_sprite_pair_burst_pal((char *)g_collision_hit_l05.point.i, 20, state->color_24, actor);
-        DeleteMoby(actor);
+        snd_play_from_class_bank(7, 0, moby, 0xFBF);
+        part_spawn_sprite_pair_burst_pal((char *)g_collision_hit_l05.point.i, 20, state->color_24, moby);
+        DeleteMoby(moby);
         return;
     }
     if (state->owner->oclass != MOBY_CLASS_EQUIPMENT_HOLDER) {
-        coll_project_point_on_segment(&point, &previous, actor->position, g_camera_l05.pos);
+        coll_project_point_on_segment(&point, &previous_position, moby->position, g_camera_l05.pos);
         if (fast_vec_dist(&point, g_camera_l05.pos) < g_equipment_trigger_radius) {
-            snd_play_from_class_bank(7, 0, actor, 0xFBF);
+            snd_play_from_class_bank(7, 0, moby, 0xFBF);
             {
                 CameraSystem *camera = &g_camera_l05;
                 camera->shake[0].frames_max = 0;
                 camera->shake[0].frames = 25;
                 camera->shake[0].amplitude = 0.05f;
             }
-            part_spawn_sprite_pair_burst_pal(&point, 20, state->color_24, actor);
-            DeleteMoby(actor);
+            part_spawn_sprite_pair_burst_pal(&point, 20, state->color_24, moby);
+            DeleteMoby(moby);
             return;
         }
         goto finish;
-        DeleteMoby(actor);
+        DeleteMoby(moby);
         return;
     }
-    lerp_vector(&point, &previous, actor->position, 0.5f);
-    FastVecSub(&delta, actor->position, &previous);
-    count = coll_process_hit(&point, 1, state->owner, 0, FastVecLength(&delta));
-    if (count != 0) {
-        for (i = 0; i < count; i++) {
-            coll_project_point_on_segment(&closest, &previous, actor->position, g_nearby_mobys_l05[i] + 0x10);
+    lerp_vector(&point, &previous_position, moby->position, 0.5f);
+    FastVecSub(&delta, moby->position, &previous_position);
+    hit_count = coll_process_hit(&point, 1, state->owner, 0, FastVecLength(&delta));
+    if (hit_count != 0) {
+        for (i = 0; i < hit_count; i++) {
+            coll_project_point_on_segment(&closest, &previous_position, moby->position, g_nearby_mobys_l05[i] + 0x10);
             FastVecSub(&delta, g_nearby_mobys_l05[i] + 0x10, &closest);
             if (FastVecLength(&delta) < state->speed) {
-                snd_play_from_class_bank(7, 0, actor, 0xFBF);
-                part_spawn_sprite_pair_burst_pal(&closest, 20, state->color_24, actor);
+                snd_play_from_class_bank(7, 0, moby, 0xFBF);
+                part_spawn_sprite_pair_burst_pal(&closest, 20, state->color_24, moby);
                 QueueMobyImpact(g_nearby_mobys_l05[i], &impact);
-                DeleteMoby(actor);
+                DeleteMoby(moby);
                 return;
             }
         }
     }
 finish:
-    light_spot_add_nearby_object(actor);
-    gfx_add_draw_callback_third(gfx_draw_energy_blast, actor);
+    light_spot_add_nearby_object(moby);
+    gfx_add_draw_callback_third(gfx_draw_energy_blast, moby);
 }
 
 /* End of a shot's flight: the optional burst, then the object is removed. */

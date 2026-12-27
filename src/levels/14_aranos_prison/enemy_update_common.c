@@ -16,7 +16,7 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/animation.h"
-
+#include "game/particles.h"
 
 typedef struct {
     char pad0[0x10];
@@ -32,7 +32,6 @@ typedef struct {
 #define DAMAGE(p) ((DamageBlock *)((p) + 0x140))
 
 extern void moby_init_with_callback(void *);
-extern void moby_explode_into_parts(void *);
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 extern CameraSystem g_camera_l14;
 extern Moby *g_moby_pool_start_l14 __attribute__((sda));

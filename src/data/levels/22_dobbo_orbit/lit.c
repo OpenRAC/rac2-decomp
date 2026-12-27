@@ -1,11 +1,11 @@
 /* Level 22: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-u8 g_hero_l22_particle_params_a[16] DATA_SECTION(D_L22_001A7CA0) = {
+u8 g_hero_particle_params_a_l22[16] DATA_SECTION(D_L22_001A7CA0) = {
 #include "data_inc/D_L22_001A7CA0.inc"
 };
 
-u8 g_hero_l22_particle_params_b[16] DATA_SECTION(D_L22_001A7CB0) = {
+u8 g_hero_particle_params_b_l22[16] DATA_SECTION(D_L22_001A7CB0) = {
 #include "data_inc/D_L22_001A7CB0.inc"
 };
 
@@ -33,7 +33,7 @@ s32 g_bouncing_projectile_model DATA_SECTION(D_L22_001AC790) = {
 #include "data_inc/D_L22_001AC790.inc"
 };
 
-f32 g_hero_l22_speed_scale_table[16] DATA_SECTION(D_L22_001ACE68) = {
+f32 g_hero_speed_scale_table_l22[16] DATA_SECTION(D_L22_001ACE68) = {
 #include "data_inc/D_L22_001ACE68.inc"
 };
 
@@ -49,23 +49,23 @@ f32 g_tether_wave_height_step DATA_SECTION(D_L22_001AEFD0) = {
 #include "data_inc/D_L22_001AEFD0.inc"
 };
 
-f32 g_tether_l22_wave_amp_start DATA_SECTION(D_L22_001AEFD4) = {
+f32 g_tether_wave_amp_start_l22 DATA_SECTION(D_L22_001AEFD4) = {
 #include "data_inc/D_L22_001AEFD4.inc"
 };
 
-f32 g_tether_l22_wave_amp_end DATA_SECTION(D_L22_001AEFD8) = {
+f32 g_tether_wave_amp_end_l22 DATA_SECTION(D_L22_001AEFD8) = {
 #include "data_inc/D_L22_001AEFD8.inc"
 };
 
-f32 g_tether_l22_wave_height_speed DATA_SECTION(D_L22_001AEFE0) = {
+f32 g_tether_wave_height_speed_l22 DATA_SECTION(D_L22_001AEFE0) = {
 #include "data_inc/D_L22_001AEFE0.inc"
 };
 
-f32 g_tether_l22_spiral_speed DATA_SECTION(D_L22_001AEFE8) = {
+f32 g_tether_spiral_speed_l22 DATA_SECTION(D_L22_001AEFE8) = {
 #include "data_inc/D_L22_001AEFE8.inc"
 };
 
-f32 g_tether_l22_spiral_step DATA_SECTION(D_L22_001AEFEC) = {
+f32 g_tether_spiral_step_l22 DATA_SECTION(D_L22_001AEFEC) = {
 #include "data_inc/D_L22_001AEFEC.inc"
 };
 
@@ -73,7 +73,7 @@ f32 g_tether_side_amp DATA_SECTION(D_L22_001AEFF0) = {
 #include "data_inc/D_L22_001AEFF0.inc"
 };
 
-f32 g_tether_l22_radial_scale DATA_SECTION(D_L22_001AEFF4) = {
+f32 g_tether_radial_scale_l22 DATA_SECTION(D_L22_001AEFF4) = {
 #include "data_inc/D_L22_001AEFF4.inc"
 };
 
@@ -85,13 +85,13 @@ f32 g_tether_side_step DATA_SECTION(D_L22_001AF000) = {
 #include "data_inc/D_L22_001AF000.inc"
 };
 
-f32 g_tether_l22_noise_min DATA_SECTION(D_L22_001AF014) = 0;
+f32 g_tether_noise_min_l22 DATA_SECTION(D_L22_001AF014) = 0;
 
-f32 g_tether_l22_noise_max DATA_SECTION(D_L22_001AF018) = {
+f32 g_tether_noise_max_l22 DATA_SECTION(D_L22_001AF018) = {
 #include "data_inc/D_L22_001AF018.inc"
 };
 
-f32 g_tether_l22_vector_scale DATA_SECTION(D_L22_001AF058) = {
+f32 g_tether_vector_scale_l22 DATA_SECTION(D_L22_001AF058) = {
 #include "data_inc/D_L22_001AF058.inc"
 };
 
@@ -375,7 +375,7 @@ f32 g_spark_angle_scale[2] DATA_SECTION(D_L22_001AFF20) = {
 #include "data_inc/D_L22_001AFF20.inc"
 };
 
-f32 g_spark_l22_speed_min DATA_SECTION(D_L22_001AFF28) = {
+f32 g_spark_speed_min_l22 DATA_SECTION(D_L22_001AFF28) = {
 #include "data_inc/D_L22_001AFF28.inc"
 };
 
@@ -415,7 +415,7 @@ f32 g_spark_lane_quad_size DATA_SECTION(D_L22_001AFF64) = {
 #include "data_inc/D_L22_001AFF64.inc"
 };
 
-f32 g_aim_l22_cone_angle_deg DATA_SECTION(D_L22_001B0040) = {
+f32 g_aim_cone_angle_deg_l22 DATA_SECTION(D_L22_001B0040) = {
 #include "data_inc/D_L22_001B0040.inc"
 };
 
@@ -477,7 +477,7 @@ f32 g_flyer_scale DATA_SECTION(D_L22_001B0BB0) = {
 #include "data_inc/D_L22_001B0BB0.inc"
 };
 
-f32 g_flyer_l22_speed DATA_SECTION(D_L22_001B0BB4) = {
+f32 g_flyer_speed_l22 DATA_SECTION(D_L22_001B0BB4) = {
 #include "data_inc/D_L22_001B0BB4.inc"
 };
 
@@ -517,11 +517,11 @@ s32 g_ring_gs_bits_e DATA_SECTION(D_L22_001B0CD8) = {
 #include "data_inc/D_L22_001B0CD8.inc"
 };
 
-s32 g_ring_l22_texture_id DATA_SECTION(D_L22_001B0CDC) = {
+s32 g_ring_texture_id_l22 DATA_SECTION(D_L22_001B0CDC) = {
 #include "data_inc/D_L22_001B0CDC.inc"
 };
 
-s32 g_ring_l22_vertex_color DATA_SECTION(D_L22_001B0CE4) = {
+s32 g_ring_vertex_color_l22 DATA_SECTION(D_L22_001B0CE4) = {
 #include "data_inc/D_L22_001B0CE4.inc"
 };
 
@@ -669,7 +669,7 @@ f32 g_scroll_effect_size DATA_SECTION(D_L22_001B11EC) = {
 #include "data_inc/D_L22_001B11EC.inc"
 };
 
-char g_str_l22_item_give_trigger_debug[56] DATA_SECTION(D_L22_001B13D0) = {
+char g_str_item_give_trigger_debug_l22[56] DATA_SECTION(D_L22_001B13D0) = {
 #include "data_inc/D_L22_001B13D0.inc"
 };
 
@@ -689,7 +689,7 @@ f32 g_homing_shot_limit_b DATA_SECTION(D_L22_001B1530) = {
 #include "data_inc/D_L22_001B1530.inc"
 };
 
-f32 g_homing_l22_shot_quat_scale DATA_SECTION(D_L22_001B153C) = {
+f32 g_homing_shot_quat_scale_l22 DATA_SECTION(D_L22_001B153C) = {
 #include "data_inc/D_L22_001B153C.inc"
 };
 

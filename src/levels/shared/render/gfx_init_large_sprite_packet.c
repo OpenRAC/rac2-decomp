@@ -6,6 +6,10 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "structs/camera.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct Part2Vars {
@@ -15,51 +19,13 @@ typedef struct Part2Vars {
     /* 0x7C */ s32 unk_7C;
 } Part2Vars;
 
-extern int ref_L00_003DD2B8_00(void *);
-extern int ref_L00_003DD2B8_01(float);
-extern void ref_L00_003DD2B8_02(void *, void *, void *);
-extern void ref_L00_003DD2B8_03(void *, void *, void *);
-extern void ref_L00_003DD2B8_04(void *, float, float, void *, int);
-extern void ref_L00_003DD2B8_05(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern char ref_L00_003DD2B8_06[] __attribute__((sda));
-extern void ref_L00_003DD2B8_07(void *);
-extern void ref_L00_003DD2B8_08(void *, void *);
-extern void ref_L00_003DD2B8_09(void *, void *, void *);
-extern void ref_L00_003DD2B8_10(void *, void *, void *);
-extern int ref_L00_003DD2B8_11(void *, float, int, void *);
-extern void ref_L00_003DD2B8_12(void *, void *, float);
+extern void part_spawn_explosion_burst_l00(void *, float, float, void *, int);
+extern char g_zero_vector[] __attribute__((sda));
+extern int coll_test_point(void *, float, int, void *);
 extern char g_bounce_surface_normal[];
-extern float ref_L00_003DD2B8_14(void *);
-extern float ref_L00_003DD2B8_15(void *, void *);
-extern void ref_L00_003DD2B8_16(void *, void *, void *);
-extern void ref_L00_003DD2B8_17(void *, void *, void *);
-extern void ref_L00_003DD2B8_18(void *, void *, float);
-extern void ref_L00_003DD2B8_19(void *, void *);
-extern void ref_L00_003DD2B8_20(void *, void *);
 
-extern void ref_L00_003DC3E0_00(int, int, char *);
-extern void ref_L00_003DC3E0_01(float *, char *, float);
-extern void ref_L00_003DC3E0_02(float *, char *, char *);
-extern void ref_L00_003DC3E0_03(float *, char *, float *);
-extern void ref_L00_003DC3E0_04(float *, char *, float);
 extern struct C3PairGlobal { int x[2]; } g_ring_burst_particle_colors;
-extern void ref_L00_003DC3E0_06(float *, float *, char *, float);
-extern int ref_L00_003DC3E0_07(void);
-extern unsigned char *ref_L00_003DC3E0_08(float *, float *, int, int, float);
-extern float ref_L00_003DC3E0_09(float, float);
-extern float ref_L00_003DC3E0_10(int);
-extern int ref_L00_003DC3E0_11(int, int);
-extern unsigned char *ref_L00_003DC3E0_12(char *, float *, float, int, int);
-
-extern void ref_L00_003E2E80_00(void *, int, int, int);
-extern void ref_L00_003E2E80_01(void *, void *, void *);
-extern void ref_L00_003E2E80_02(void *, void *, void *);
-extern void ref_L00_003E2E80_03(void *, void *, float);
-extern void ref_L00_003E2E80_04(void *, void *, void *);
-extern void ref_L00_003E2E80_05(void *, void *, float);
-extern float ref_L00_003E2E80_06(int);
-extern int ref_L00_003E2E80_07(float);
-extern void ref_L00_003E2E80_08(void *, int, int);
+extern unsigned char *part_spawn_puff_l00(float *, float *, int, int, float);
 
 extern void func_L00_003D6FB8_1(char *p);
 
@@ -67,9 +33,9 @@ extern void func_L00_003DC820_1(char *pkt);
 
 extern void func_L00_003DC8A8_1(char *pkt, float angle);
 
-extern void ref_L00_003E0F58_00(char *);
+extern void gfx_init_small_sprite_packet_c_any(char *);
 
-extern void ref_L00_003E0F58_01(char *, float);
+extern void gfx_scale_sprite_packet_corners_c_any(char *, float);
 
 extern void func_L00_003E0CE8_1(char *pkt);
 
@@ -213,42 +179,40 @@ void EmitRingAndDirectionalParticles(Moby *moby, int unused, char *pos, char *di
     char *vars = moby->pvars;
     float angle, scale;
     int i;
-    ref_L00_003DC3E0_00(0, 0, moby);
-    ref_L00_003DC3E0_01(end_point, direction, 2.0f);
-    ref_L00_003DC3E0_02(end_point, end_point, pos);
-    ref_L00_003DC3E0_03(spoke, pos, end_point);
-    ref_L00_003DC3E0_01(burst_origin, direction, 0.15f);
-    ref_L00_003DC3E0_02(burst_origin, pos, burst_origin);
-    ref_L00_003DC3E0_01(spoke, spoke, 1.0f);
-    ref_L00_003DC3E0_04(unit_direction, direction, 0.0009765625f);
-    ref_L00_003DC3E0_01(unit_direction, unit_direction, 1.0f);
+    PlayMobySound(0, 0, moby);
+    vec_scale_to_length(end_point, direction, 2.0f);
+    FastVecAdd(end_point, end_point, pos);
+    FastVecCross(spoke, pos, end_point);
+    vec_scale_to_length(burst_origin, direction, 0.15f);
+    FastVecAdd(burst_origin, pos, burst_origin);
+    vec_scale_to_length(spoke, spoke, 1.0f);
+    FastVecScale(unit_direction, direction, 0.0009765625f);
+    vec_scale_to_length(unit_direction, unit_direction, 1.0f);
     colors = g_ring_burst_particle_colors;
     angle = math_random_angle();
     i = 23;
     do {
-        ref_L00_003DC3E0_06(rotated_spoke, spoke, direction, angle);
+        math_apply_axis_rotation_to_quat(rotated_spoke, spoke, direction, angle);
         --i;
-        ref_L00_003DC3E0_08(burst_origin, rotated_spoke, colors.x[ref_L00_003DC3E0_07() % 2], 20, 1.0f / 24.0f);
-        angle = ref_L00_003DC3E0_09(angle, 0.27318197f);
+        part_spawn_puff_l00(burst_origin, rotated_spoke, colors.x[rand() % 2], 20, 1.0f / 24.0f);
+        angle = FastAddRotations(angle, 0.27318197f);
     } while (i >= 0);
     for (i = 0; i < 24; i++) {
-        scale = ref_L00_003DC3E0_10(i) * 0.06521739f;
+        scale = IntToFloat(i) * 0.06521739f;
         {
-            int *color = &colors.x[ref_L00_003DC3E0_07() % 2];
-            int n = ref_L00_003DC3E0_11(30, 50);
-            ref_L00_003DC3E0_12(pos, unit_direction, scale, *color, n);
+            int *color = &colors.x[rand() % 2];
+            int n = math_random_int_range(30, 50);
+            part_spawn_dark_puff(pos, unit_direction, scale, *color, n);
         }
     }
     qcopy(vars, unit_direction);
 }
 
-extern void gfx_draw_tapered_ribbon(float f12, float f13, float f14, void *pos, char *a1, int a2, int a3);
-extern void gfx_draw_camera_facing_sprite(char *pos, int a1, float fA, int a2, float fB, char *a3, int t0, float fC);
 extern void gfx_draw_directional_sprite(char *pos, int a1, int a2, float f12, float f13, char *a3, int t0,
                               char *src);
 
 /* Effect update by state: 1 starts the burst (one random-angle puff), 2 counts the timer down and draws the two fade rings. */
-void part_l00_update_burst_effect(Moby *obj)
+void part_update_burst_effect_l00(Moby *obj)
 {
     Part2Vars *vars = obj->pvars;
     VecQuad pos;
@@ -422,60 +386,60 @@ void UpdateRotatingBouncingEffect(Moby *object)
     float radius, length, projection;
     switch (object->state) {
     case 0:
-        ref_L00_003DD2B8_07(object);
+        DeleteMoby(object);
         return;
     case 1:
-        if (ref_L00_003DD2B8_00(&state->timer)) {
+        if (fast_dec_word_timer(&state->timer)) {
             object->state = 3;
-            state->timer = ref_L00_003DD2B8_01(10.0f);
+            state->timer = FloatToInt(10.0f);
             object->flags |= 0x2000;
             return;
         }
         break;
     case 2:
-        ref_L00_003DD2B8_02(point, state->pivot, object->rot_rows[0]);
-        ref_L00_003DD2B8_03(point, point, object->position);
+        matrix_mul_vec3(point, state->pivot, object->rot_rows[0]);
+        FastVecAdd(point, point, object->position);
         if (state->flags & 2) {
-            ref_L00_003DD2B8_04(object, 0.3f, 10.0f, point, -1);
+            part_spawn_explosion_burst_l00(object, 0.3f, 10.0f, point, -1);
         } else {
-            ref_L00_003DD2B8_05(object, ref_L00_003DD2B8_06, point, 0.0f, 0.0f,
+            SpawnExplosionEffects(object, g_zero_vector, point, 0.0f, 0.0f,
                 5, 3, 5, 1.0f, 0.5f, 9.0f, 0.333f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
         }
-        ref_L00_003DD2B8_07(object);
+        DeleteMoby(object);
         return;
     case 3:
-        if (ref_L00_003DD2B8_00(&state->timer)) {
-            ref_L00_003DD2B8_07(object);
+        if (fast_dec_word_timer(&state->timer)) {
+            DeleteMoby(object);
             return;
         }
-        object->alpha = ref_L00_003DD2B8_01((float)state->timer * 12.8f);
+        object->alpha = FloatToInt((float)state->timer * 12.8f);
         break;
     }
-    ref_L00_003DD2B8_08(rotation, state->spin);
-    ref_L00_003DD2B8_02(point, state->pivot, object->rot_rows[0]);
-    ref_L00_003DD2B8_09(object->rot_rows[0], rotation, object->rot_rows[0]);
-    ref_L00_003DD2B8_02(after, state->pivot, object->rot_rows[0]);
-    ref_L00_003DD2B8_10(delta, after, point);
-    ref_L00_003DD2B8_10(object->position, object->position, delta);
-    ref_L00_003DD2B8_03(object->position, object->position, state->velocity);
+    euler_rotation_basis(rotation, state->spin);
+    matrix_mul_vec3(point, state->pivot, object->rot_rows[0]);
+    multiply_matrix3x3(object->rot_rows[0], rotation, object->rot_rows[0]);
+    matrix_mul_vec3(after, state->pivot, object->rot_rows[0]);
+    FastVecSub(delta, after, point);
+    FastVecSub(object->position, object->position, delta);
+    FastVecAdd(object->position, object->position, state->velocity);
     radius = state->radius;
     state->velocity[2] -= state->gravity;
-    ref_L00_003DD2B8_02(probe, state->pivot, object->rot_rows[0]);
-    ref_L00_003DD2B8_03(probe, probe, object->position);
-    if (ref_L00_003DD2B8_11(probe, radius, 0, object)) {
-        ref_L00_003DD2B8_12(g_bounce_surface_normal, g_bounce_surface_normal, 1.0f);
-        length = ref_L00_003DD2B8_14(state->velocity);
-        projection = ref_L00_003DD2B8_15(state->velocity, g_bounce_surface_normal);
+    matrix_mul_vec3(probe, state->pivot, object->rot_rows[0]);
+    FastVecAdd(probe, probe, object->position);
+    if (coll_test_point(probe, radius, 0, object)) {
+        vec_scale_to_length(g_bounce_surface_normal, g_bounce_surface_normal, 1.0f);
+        length = FastVecLength(state->velocity);
+        projection = FastVecDot(state->velocity, g_bounce_surface_normal);
         if (projection < 0.0f) {
-            ref_L00_003DD2B8_16(state->velocity, state->velocity, g_bounce_surface_normal);
-            ref_L00_003DD2B8_12(normalStep, g_bounce_surface_normal, projection * 0.5f);
-            ref_L00_003DD2B8_03(state->velocity, state->velocity, normalStep);
-            ref_L00_003DD2B8_12(state->velocity, state->velocity, length);
-            ref_L00_003DD2B8_17(axis, g_bounce_surface_normal, state->velocity);
-            ref_L00_003DD2B8_12(axis, axis, 1.0f);
-            ref_L00_003DD2B8_18(axis, axis, ref_L00_003DD2B8_14(state->spin));
-            ref_L00_003DD2B8_19(axis, matrix);
-            ref_L00_003DD2B8_20(matrix, state->spin);
+            reflect_vector(state->velocity, state->velocity, g_bounce_surface_normal);
+            vec_scale_to_length(normalStep, g_bounce_surface_normal, projection * 0.5f);
+            FastVecAdd(state->velocity, state->velocity, normalStep);
+            vec_scale_to_length(state->velocity, state->velocity, length);
+            FastVecCross(axis, g_bounce_surface_normal, state->velocity);
+            vec_scale_to_length(axis, axis, 1.0f);
+            math_build_axis_angle_quat(axis, axis, FastVecLength(state->spin));
+            quaternion_to_matrix(axis, matrix);
+            mat_get_euler_angles(matrix, state->spin);
         }
     }
 }
@@ -660,7 +624,7 @@ void gfx_draw_camera_facing_sprite_c(float *pos, int color_rgb, int alpha, char 
     float off[4];
     long long texture;
 
-    ref_L00_003E0F58_00(&packet);
+    gfx_init_small_sprite_packet_c_any(&packet);
     texture = GetEffectTextureDescriptor(texture_id);
 
     packet.alpha = ((long long)blend_flags << 2) | 0x8000000040LL;
@@ -688,7 +652,7 @@ void gfx_draw_camera_facing_sprite_c(float *pos, int color_rgb, int alpha, char 
     m[14] = pos[2] + off[2];
     m[15] = 1.0f;
 
-    ref_L00_003E0F58_01(&packet, scale);
+    gfx_scale_sprite_packet_corners_c_any(&packet, scale);
     draw_world_quad(&packet, m, 0);
 }
 
@@ -717,7 +681,7 @@ void DrawFadingTwoPassRibbon(float *points, int tex1, int tex2, int count,
     int i;
     float zero;
 
-    ref_L00_003E2E80_00(&core, tex1, 1, 128);
+    gfx_init_quad_packet_state(&core, tex1, 1, 128);
     outerPtr = &outer; /* a real pointer local, as in retail's stack layout */
     *(int *)core.uv = 0;
     zero = core.uv[0];
@@ -734,7 +698,7 @@ void DrawFadingTwoPassRibbon(float *points, int tex1, int tex2, int count,
     core.uv[6] = scroll + 1;
     core.uv[4] = scroll + 1;
 
-    ref_L00_003E2E80_00(&outer, tex2, 1, 128);
+    gfx_init_quad_packet_state(&outer, tex2, 1, 128);
     outer.color[3] = color2;
     outer.color[2] = color2;
     outer.color[1] = color2;
@@ -748,36 +712,36 @@ void DrawFadingTwoPassRibbon(float *points, int tex1, int tex2, int count,
     outer.uv[0] = scroll;
     outer.uv[4] = scroll + 1;
 
-    ref_L00_003E2E80_01(ray, points, g_camera_l00.pos);
-    ref_L00_003E2E80_01(tangent, next, points);
-    ref_L00_003E2E80_02(cross, tangent, ray);
-    ref_L00_003E2E80_03(offset, cross, points[3]);
-    ref_L00_003E2E80_04(core.vertex, points, offset);
-    ref_L00_003E2E80_01(&core.vertex[1], points, offset);
-    ref_L00_003E2E80_05(offset, offset, scale);
-    ref_L00_003E2E80_04(outerPtr->vertex[0], points, offset);
-    ref_L00_003E2E80_01(&outer.vertex[1], points, offset);
+    FastVecSub(ray, points, g_camera_l00.pos);
+    FastVecSub(tangent, next, points);
+    FastVecCross(cross, tangent, ray);
+    vec_scale_to_length(offset, cross, points[3]);
+    FastVecAdd(core.vertex, points, offset);
+    FastVecSub(&core.vertex[1], points, offset);
+    FastVecScale(offset, offset, scale);
+    FastVecAdd(outerPtr->vertex[0], points, offset);
+    FastVecSub(&outer.vertex[1], points, offset);
 
     for (i = 1; i < count; i++) {
         float *point = points + i * 4;
 
-        ref_L00_003E2E80_01(ray, point, g_camera_l00.pos);
-        ref_L00_003E2E80_01(tangent, point, points + (i - 1) * 4);
-        ref_L00_003E2E80_02(cross, tangent, ray);
-        ref_L00_003E2E80_03(offset, cross, point[3]);
-        ref_L00_003E2E80_04(&core.vertex[2], point, offset);
-        ref_L00_003E2E80_01(&core.vertex[3], point, offset);
-        ref_L00_003E2E80_05(offset, offset, scale);
-        ref_L00_003E2E80_04(&outer.vertex[2], point, offset);
-        ref_L00_003E2E80_01(&outer.vertex[3], point, offset);
+        FastVecSub(ray, point, g_camera_l00.pos);
+        FastVecSub(tangent, point, points + (i - 1) * 4);
+        FastVecCross(cross, tangent, ray);
+        vec_scale_to_length(offset, cross, point[3]);
+        FastVecAdd(&core.vertex[2], point, offset);
+        FastVecSub(&core.vertex[3], point, offset);
+        FastVecScale(offset, offset, scale);
+        FastVecAdd(&outer.vertex[2], point, offset);
+        FastVecSub(&outer.vertex[3], point, offset);
 
         core.color[2] = core.color[3] = (color1 & 0xFFFFFF) |
-            (ref_L00_003E2E80_07(ref_L00_003E2E80_06(alpha1) * (1 - ref_L00_003E2E80_06(i) / ref_L00_003E2E80_06(count))) << 24);
+            (FloatToInt(IntToFloat(alpha1) * (1 - IntToFloat(i) / IntToFloat(count))) << 24);
         outer.color[2] = outer.color[3] = (color2 & 0xFFFFFF) |
-            (ref_L00_003E2E80_07(ref_L00_003E2E80_06(alpha2) * (1 - ref_L00_003E2E80_06(i) / ref_L00_003E2E80_06(count))) << 24);
+            (FloatToInt(IntToFloat(alpha2) * (1 - IntToFloat(i) / IntToFloat(count))) << 24);
 
-        ref_L00_003E2E80_08(&core, 0, 0);
-        ref_L00_003E2E80_08(&outer, 0, 0);
+        draw_world_quad(&core, 0, 0);
+        draw_world_quad(&outer, 0, 0);
 
         qcopy(core.vertex, &core.vertex[2]);
         qcopy(&core.vertex[1], &core.vertex[3]);

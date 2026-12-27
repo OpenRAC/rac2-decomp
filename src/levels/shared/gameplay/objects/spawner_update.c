@@ -13,21 +13,20 @@
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/weapons.h"
 
-extern void destructible_update(void *,void *);
 extern int g_level_frame_count_l08;
 extern CameraSystem g_camera_l08;
 extern LevelPath *g_paths_l08[];
 extern Cuboid *g_cuboids_l08 __attribute__((sda));
 extern float g_spawner_speed_divisor __attribute__((sda));
 extern u8 g_normalize_length_vec[] MACRO_ADDR;
-extern int list_count_entries(void *,void *);
 extern u8 *pool_alloc_owned_object(void *,void *,void *);
-extern int knockback_step(void *,void *);
 typedef struct { u8 pad[0x120]; float speed; int path,object; u16 delay, timer; u8 limit,count,nearest,pad2; int children[2]; int pad3; int targets[4]; } FVars;
 /* Updates a Spawner (moby class 3098): it fires off child objects (each aimed at a target or
    random spot) while it has some left, and removes itself when destroyed. */
-void spawner_l08_update(Moby *moby)
+void spawner_update_l08(Moby *moby)
 {
     void *found_child;
     struct { VecQuad target, direction, velocity, step; } frame;

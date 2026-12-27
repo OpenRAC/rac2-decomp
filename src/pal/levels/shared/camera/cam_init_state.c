@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -8,7 +9,7 @@
 
 extern int g_ship_state __attribute__((sda));
 
-extern Moby *g_camera_defs_l05 MACRO_ADDR;
+extern CameraDef *g_camera_defs_l05 MACRO_ADDR;
 extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 extern float g_cam_pitch_param_first __attribute__((sda));
 extern float g_cam_pitch_param_second __attribute__((sda));
@@ -29,7 +30,7 @@ extern void cam_load_entry_vectors(void *a0);
 extern void space_explosion_clear_slots(void);
 extern void ship_save_settings(void);
 
-typedef struct Block {
+typedef struct CamStateBlock {
     float f00, f04, f08, f0C, f10, f14;
     int f18;
     short f1C;
@@ -42,7 +43,7 @@ typedef struct Block {
     int f70;
     float f74;
     float f78;
-} Block;
+} CamStateBlock;
 
 typedef struct Tail {
     char pad0[4];
@@ -54,24 +55,24 @@ typedef struct Tail {
     short f10;
 } Tail;
 
-typedef struct State {
+typedef struct CamState {
     float pos[3];
     int pad0C;
     char v10[0x30];
     int f40;
     int f44;
     char pad48[8];
-    Block blk;
+    CamStateBlock blk;
     char padCC[8];
     Tail tail;
-} State;
+} CamState;
 
-typedef struct Entry {
+typedef struct CamStateEntry {
     char pad0[0x20];
     int index;
     char pad24[0x34];
     int f58;
-} Entry;
+} CamStateEntry;
 
 typedef struct ActorVars {
     char pad0[0x38];
@@ -80,25 +81,25 @@ typedef struct ActorVars {
     int f214;
 } ActorVars;
 
-typedef struct Object {
+typedef struct CamStateObject {
     char pad0[0x70];
-    State *state;
+    CamState *state;
     char pad74[0xA];
     short f7E;
     char pad80[4];
     short f84;
-} Object;
+} CamStateObject;
 
 /* Sets up the starting state of the level's camera object: default position, blocks and rates (PAL: 50 Hz rate). */
-void cam_init_state_pal(Object *object)
+void cam_init_state_pal(CamStateObject *object)
 {
-    State *state;
-    State *state2;
-    Block *blk;
+    CamState *state;
+    CamState *state2;
+    CamStateBlock *blk;
     Tail *tail;
-    Entry *entry;
+    CamStateEntry *entry;
     ActorVars *vars;
-    Moby *table;
+    CameraDef *table;
     char *actors;
     float rate;
 
@@ -131,7 +132,7 @@ void cam_init_state_pal(Object *object)
     cam_load_entry_vectors(object);
     gfx_set_clamped_view_distance(4096.0f);
 
-    table = g_camera_defs_l05;
+    table = (Moby *)g_camera_defs_l05;
     actors = g_moby_pool_start_l05;
     tail = &object->state->tail;
     tail->f06 = 0;
@@ -139,7 +140,7 @@ void cam_init_state_pal(Object *object)
     tail->f10 = 0;
     tail->f04 = 0;
     rate = g_cam_chase_goal_rate * PAL_SPEED(PER_SEC(1));
-    entry = *(Entry **)&table->position[object->f84 * 8 + 3];
+    entry = *(CamStateEntry **)((u8 *)table + 0x1C + (object->f84) * 32);
     entry->f58 = 0;
     vars = ((Moby *)(actors + (entry->index << 8)))->pvars;
     vars->rate = rate;

@@ -10,7 +10,7 @@
    0.00029088825f becomes 0.0003490659f; moby_init_randomized_vars becomes moby_init_randomized_vars_pal;
    part_draw_bolt_glow_rings becomes gold_bolt_glow_rings_update_pal; part_spawn_sparkle_trail_above_ground becomes
    part_spawn_sparkle_trail_above_ground_pal; 180 becomes 150; msg_box_show_short_text_id becomes value_set_entry_by_index_pal;
-   teleporter_start_arrival becomes hero_enter_from_pad_pal; bobbing_l01_moby_update becomes
+   teleporter_start_arrival becomes hero_enter_from_pad_pal; bobbing_moby_update_l01 becomes
    gold_bolt_update_pal; anim_start_blended becomes anim_start_blended_pal; set_hero_animation becomes
    set_hero_animation_pal; 30.0f becomes 25.0f; hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal. */
 #include "pvars/platinum_bolt.h"

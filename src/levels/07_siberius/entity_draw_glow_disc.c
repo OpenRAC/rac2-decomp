@@ -5,6 +5,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusEntityDrawVars {
@@ -18,7 +19,6 @@ extern int g_glow_disc_color_pair_gp[] SDATA(D_L07_001B0A80);
 extern float g_glow_disc_quad_uvs[][2] SDATA(D_L07_001B0A60);
 extern float g_glow_disc_quad_points[][4];
 extern int PulseColor(float, int, int);
-extern int FastTweenColor(int, int, float);
 /* Build two packets and submit them. The frame has room for a third: retail reserves 0x1B0 bytes,
    exactly 3 * sizeof(WorldQuad), contiguous from $sp + 0, and uses only the first two. */
 /* Draws a glowing disc at the object's position, with colours that change with its state. */

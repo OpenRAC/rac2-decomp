@@ -5,8 +5,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
 #include "pvars/mission_target.h"
 #include "globals/mission_state.h"
+#include "structs/flight_motion.h"
 
 extern void moby_init_spawned_sub_object_pal(u8 *arg0, s32 a1);
 extern void hrugis_init_flying_piece_pal(Moby *arg0);
@@ -29,7 +31,7 @@ void hrugis_init_flying_piece_pal(Moby *moby) {
 
     moby->state = 1;
     moby->flags |= 0x100;
-    *(s32 *)((u8 *)moby_get_motion_data(moby) + 0x148) = 10;
+    moby_get_motion_data(moby)->max_health = 10;
     moby_init_spawned_sub_object_pal(moby, 1);
     spot = &g_spheres_alt[g_level_challenge_state_l10.idx];
     vars->effect_id = -1;
@@ -45,12 +47,10 @@ void hrugis_init_flying_piece_pal(Moby *moby) {
 
 extern void pulsing_light_init_pal(u8 *arg0);
 extern void pulsing_light_draw_group_glows(u8 *arg0);
-extern void moby_noop_callback(void);
 
 /* State 0 waits for state_get_stored_pointer_value, then sets the object up (with an optional
    callback pair); state 1 sets flag 0x1000 only in level 10 while
    level_get_pending_value is 2, advances the phase at +0x268 by pi/30 and pulses the
    colour at +0x78 with it.  g_current_map_index is the current level number. */
 extern void pulsing_light_init_pal(u8 *arg0);
-extern void moby_noop_callback(void);
 extern void pulsing_light_draw_group_glows(u8 *arg0);

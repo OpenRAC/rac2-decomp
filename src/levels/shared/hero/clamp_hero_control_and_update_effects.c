@@ -4,7 +4,7 @@
 #include "game/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
-
+#include "game/hero.h"
 
 extern HeroEase g_hero_joint_eases[];
 extern VecQuad g_hero_blink_quaternions[7];
@@ -12,7 +12,6 @@ extern VecQuad g_hero_blink_scales[7];
 extern VecQuad g_hero_blink_translations[7];
 extern int g_hero_blink_joints[7] SDATA(D_L00_001A7E40);
 extern float g_hero_blink_blend_by_frame[12] SDATA(D_L00_001A7E10);
-extern void hero_update_effect_delay_timer(void);
 
 /* Clamp control rotations and initialize, fade or retire the hero effects. */
 void ClampHeroControlAndUpdateEffects(void)

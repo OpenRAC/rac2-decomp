@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/weapon_row.h"
+#include "game/ui.h"
 #include "structs.h"
 
    /* current buffer */
-extern void menu_set_confirm_pending(void);
 extern int g_menu_confirm_pending __attribute__((sda));
 
 /* Sets a flag that tells the menu a confirmation is pending. */

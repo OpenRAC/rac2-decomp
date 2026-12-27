@@ -23,14 +23,14 @@ typedef struct {
     float v94;
     float v98;
     float v9C;
-} Locals;
+} GfxProjectWorldLocals;
 extern CameraSystem g_camera;
 extern float g_projection_scale[];
 
 /* Converts a point in the world into a screen position and depth. */
 void gfx_project_world_point_to_screen(ScreenPoint *screen_out, void *world_pos)
 {
-    Locals L;
+    GfxProjectWorldLocals L;
     float scale;
     float y;
     float x;
@@ -39,7 +39,7 @@ void gfx_project_world_point_to_screen(ScreenPoint *screen_out, void *world_pos)
     L.v30 = -g_camera.pos[0] * 1024.0f;
     L.v34 = -g_camera.pos[1] * 1024.0f;
     L.v38 = -g_camera.pos[2] * 1024.0f;
-    multiply_matrix(&L.v40, (char *)&g_camera + 0x40, &L);
+    multiply_matrix(&L.v40, (&g_camera)->view_matrix[0], &L);
     FastVecScale(&L.blk80, world_pos, 1024.0f);
     L.v8C = 1.0f;
     transform_vector(&L.v90, &L.blk80, &L.v40);

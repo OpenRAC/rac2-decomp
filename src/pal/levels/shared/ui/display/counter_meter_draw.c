@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/render.h"
+#include "game/gameplay.h"
 
 /* counter_meter_draw_pal (levels 8 and 19), the PAL copy of counter_meter_draw
    (src/levels/shared/ui/display/counter_meter_draw.c): the same C, where the fade step is scaled by 1.2f (50 Hz).
@@ -32,8 +33,6 @@ extern s32 g_screen_height MACRO_ADDR;
 extern Style g_counter_meter_style;
 extern char g_str_counter_meter_count[];
 
-extern void gfx_append_draw_list_packet_b(void);
-extern s32 mode_get_selector(void);
 extern s32 sprintf(char *, char *, ...);
 
 /* A screen y scaled for the display and rounded, four pixels lower in display mode 1. */
@@ -59,47 +58,47 @@ s32 counter_meter_draw_pal(void)
 {
     Style style;
     char text[16];
-    Meter *state = *(Meter **)(g_counter_meter_current + 0x68);
-    f32 t, fade, bottom, size, z, half2;
-    s32 r, texture, x, y, x2, y2, width, height, one, one2, entry;
+    Meter *meter = *(Meter **)(g_counter_meter_current + 0x68);
+    f32 t, fade, bottom, size, z, round_half;
+    s32 margin, icon_texture, x, y, x2, y2, width, height, shifted_mode, shifted_mode_2, text_offset;
     char *label;
 
     gfx_append_draw_list_packet_b();
     fade = 1.0f;
     size = 32.0f;
-    state->fade += g_counter_meter_fade_step * 1.2f;
-    if (state->fade > fade) state->fade = fade;
+    meter->fade += g_counter_meter_fade_step * 1.2f;
+    if (meter->fade > fade) meter->fade = fade;
     if (g_ui_l08) {
-        entry = 0x8710;
+        text_offset = 0x8710;
         hero_begin_saved_float_hold();
         hero_set_saved_float_and_update();
         z = 0.0f;
-        label = (char *)image_table_find((unsigned char *)((u8 *)g_ui_l08 + entry), 0xAC);
+        label = (char *)image_table_find((unsigned char *)((u8 *)g_ui_l08 + text_offset), 0xAC);
         gfx_draw_scaled_object_two_axes(label, 0x60442D00, (f32)(g_screen_width / 2), (f32)(g_screen_height / 2), fade, fade, z);
-        label = (char *)image_table_find((unsigned char *)((u8 *)g_ui_l08 + entry), 0xAD);
+        label = (char *)image_table_find((unsigned char *)((u8 *)g_ui_l08 + text_offset), 0xAD);
         gfx_draw_scaled_object_two_axes(label, 0x55F0C070, (f32)(g_screen_width / 2), (f32)(g_screen_height / 2), fade, fade, z);
         hero_end_saved_float_hold();
     }
     do {
-        t = (fade - state->fade) * size;
+        t = (fade - meter->fade) * size;
         fade = t * 0.5f;
-        r = (s32)(g_counter_meter_margin_scale * g_hud_scale_l08 + 0.5f);
+        margin = (s32)(g_counter_meter_margin_scale * g_hud_scale_l08 + 0.5f);
     } while (0);
-    one = 1;
+    shifted_mode = 1;
     style = g_counter_meter_style;
-    bottom = (f32)(g_screen_height - r);
-    texture = GetIconFrame(0xEAA2, mode_get_selector());
+    bottom = (f32)(g_screen_height - margin);
+    icon_texture = GetIconFrame(0xEAA2, mode_get_selector());
     x = FloatToInt(g_counter_meter_x_offset + fade);
     t = g_hud_scale_l08;
-    y = FloatToInt(bottom + (f32)screen_y(fade - (f32)g_counter_meter_fade_offset, t, 0.5f, one));
-    half2 = 0.5f;
-    one2 = 1;
-    width = FloatToInt(size * state->fade);
-    height = hud_round((f32)FloatToInt(size * state->fade), g_hud_scale_l08, half2, one2);
-    hud_draw_sprite_gradient(texture, x, y, width, height, &style);
-    sprintf(text, g_str_counter_meter_count, state->count);
+    y = FloatToInt(bottom + (f32)screen_y(fade - (f32)g_counter_meter_fade_offset, t, 0.5f, shifted_mode));
+    round_half = 0.5f;
+    shifted_mode_2 = 1;
+    width = FloatToInt(size * meter->fade);
+    height = hud_round((f32)FloatToInt(size * meter->fade), g_hud_scale_l08, round_half, shifted_mode_2);
+    hud_draw_sprite_gradient(icon_texture, x, y, width, height, &style);
+    sprintf(text, g_str_counter_meter_count, meter->count);
     x2 = FloatToInt(g_counter_meter_x_offset + (f32)g_counter_meter_width);
-    y2 = FloatToInt(bottom) + screen_y((f32)g_counter_meter_bottom_offset, g_hud_scale_l08, half2, one2);
+    y2 = FloatToInt(bottom) + screen_y((f32)g_counter_meter_bottom_offset, g_hud_scale_l08, round_half, shifted_mode_2);
     text_draw_centered_small(x2, y2, 0x80F0F0F0UL, text, strlen(text));
     return 0;
 }

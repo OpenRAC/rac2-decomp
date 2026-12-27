@@ -14,7 +14,7 @@ The code is in [`src/levels/05_feltzin_system/`](../../../src/levels/05_feltzin_
 
 | Class | Update | What it is | Placed |
 |---|---|---|---|
-| 3950 | [`item_l05_trigger_update`](../../../src/levels/05_feltzin_system/item_trigger_update.c) | Trigger zone that waits for the hero to step in, checks the required items, then plays the pickup or unlock sequence and removes itself. | 3 |
+| 3950 | [`item_trigger_update_l05`](../../../src/levels/05_feltzin_system/item_trigger_update.c) | Trigger zone that waits for the hero to step in, checks the required items, then plays the pickup or unlock sequence and removes itself. | 3 |
 | 3955 | [`feltzin_enemy_a_update`](../../../src/levels/05_feltzin_system/feltzin_init_scene_objects.c) | Per-frame update. | 10 |
 | 3958 | [`feltzin_enemy_b_update`](../../../src/levels/05_feltzin_system/feltzin_init_scene_objects.c) | Per-frame update. | 5 |
 | 3969 | [`homing_helper_update`](../../../src/levels/05_feltzin_system/homing_helper_update.c) | Per-frame update of the small homing helper object: it follows its owner, curves toward the hero, drifts in a short flight, and ends by bursting and freeing itself. | made by code |

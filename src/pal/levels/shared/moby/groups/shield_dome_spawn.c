@@ -2,6 +2,8 @@
 #include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/audio.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShieldDomeVars {
@@ -18,9 +20,6 @@ typedef struct {
     int timer;
     float age;
 } L04_FBD80Vars;
-extern unsigned char *ref_L04_003FBD80_00(int kind);
-extern int ref_L04_003FBD80_01(int a0, int a1, void *owner);
-extern float ref_L04_003FBD80_02(float low, float high);
 extern void moby_damage_in_firing_cone_pal(unsigned char *object, L04_FBD80Vars *vars);
 extern int g_shield_dome_sound_handle __attribute__((sda));
 
@@ -29,45 +28,45 @@ extern int g_shield_dome_sound_handle __attribute__((sda));
    +0xF4 replaced by the entity state's +0x284 when its +0x274 is set), and its state
    points back at the entity with a 0.5 scale and a jitter table of 28 random floats in
    [-10, 10] / 75, the first and last zero. Returns the object, or 0. */
-unsigned char *shield_dome_spawn_pal(Moby *entity, VecQuad *position)
+unsigned char *shield_dome_spawn_pal(Moby *entity, VecQuad *pos_in)
 {
-    float pos[4] __attribute__((aligned(16)));
-    Moby *object;
-    ShieldDomeVars *state;
-    L04_FBD80Vars *vars;
-    int result;
-    long word;
+    float spawn_pos[4] __attribute__((aligned(16)));
+    Moby *dome;
+    ShieldDomeVars *owner_vars;
+    L04_FBD80Vars *dome_vars;
+    int handle;
+    long owner_word;
     int i;
 
-    *(VecQuad *)pos = *position;
+    *(VecQuad *)spawn_pos = *pos_in;
     if (entity == 0 || entity->oclass != MOBY_CLASS_HOVERBIKE_RACE)
         return 0;
-    object = ref_L04_003FBD80_00(0xABE);
-    if (object != 0) {
-        state = entity->pvars;
-        object->update_dist = 0x7F;
-        object->draw_dist = 0x7F;
-        object->in_view = 1;
-        vars = object->pvars;
-        result = ref_L04_003FBD80_01(9, 0, entity);
-        word = entity->light;
-        g_shield_dome_sound_handle = result;
-        object->light = word;
-        vec_copy(object->position, pos);
-        object->position[2] += 0.2f;
-        vec_copy(object->rot, entity->rot);
-        if (state->unk_274 != 0)
-            object->rot[1] = state->unk_284;
-        vars->owner = entity;
-        vars->scale = 0.6f;
-        vars->timer = 0;
-        vars->age = 0;
+    dome = CreateMoby(0xABE);
+    if (dome != 0) {
+        owner_vars = entity->pvars;
+        dome->update_dist = 0x7F;
+        dome->draw_dist = 0x7F;
+        dome->in_view = 1;
+        dome_vars = dome->pvars;
+        handle = PlayMobySound(9, 0, entity);
+        owner_word = entity->light;
+        g_shield_dome_sound_handle = handle;
+        dome->light = owner_word;
+        vec_copy(dome->position, spawn_pos);
+        dome->position[2] += 0.2f;
+        vec_copy(dome->rot, entity->rot);
+        if (owner_vars->unk_274 != 0)
+            dome->rot[1] = owner_vars->unk_284;
+        dome_vars->owner = entity;
+        dome_vars->scale = 0.6f;
+        dome_vars->timer = 0;
+        dome_vars->age = 0;
         for (i = 0; i < 28; i++) {
-            vars->jitter[i] = ref_L04_003FBD80_02(-10.0f, 10.0f) * 0.018897636f;
+            dome_vars->jitter[i] = math_random_float_range(-10.0f, 10.0f) * 0.018897636f;
             if (i == 0 || i == 27)
-                vars->jitter[i] = 0;
+                dome_vars->jitter[i] = 0;
         }
-        moby_damage_in_firing_cone_pal(object, vars);
+        moby_damage_in_firing_cone_pal(dome, dome_vars);
     }
-    return object;
+    return dome;
 }

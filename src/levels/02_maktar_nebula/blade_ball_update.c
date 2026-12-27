@@ -42,7 +42,7 @@ void blade_ball_update(Moby *object)
     Vec4 point;
     Vec4 velocity;
     BladeBallVars *state;
-    u8 *ground;
+    float *ground;
     float range;
     float height;
     s32 i;
@@ -52,10 +52,10 @@ void blade_ball_update(Moby *object)
     state = object->pvars;
     blade_ball_update_common(object);
     if (state->target) {
-        target.q = *(VecQuad *)((state->target) + 0x10);
-        fast_arc_tan(*(float *)((state->target) + 0x10) - object->position[0], *(float *)((state->target) + 0x14) - object->position[1]);
+        target.q = *(VecQuad *)(((void *)state->target) + 0x10);
+        fast_arc_tan(state->target->position[0] - object->position[0], state->target->position[1] - object->position[1]);
     } else {
-        target.q = *(VecQuad *)(Vec4 *)&g_hero.motion;
+        target.q = ((Vec4 *)&g_hero.motion)->q;
         fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
     }
     range = vec_distance_xy(object->position, &target);
@@ -79,7 +79,7 @@ void blade_ball_update(Moby *object)
     }
     ground = 0;
     if (object->parent)
-        ground = (u8 *)arena_get_camera_point(object->parent);
+        ground = (float *)arena_get_camera_point(object->parent);
     switch (object->state) {
     case 3:
         if (flag_set_first_pending(object)) {
@@ -91,7 +91,7 @@ void blade_ball_update(Moby *object)
         else if (object->command == 1) {
             if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent)))
                 moby_set_state(object, 7, 3);
-            moby_l01_turn_toward_target(object, arena_get_camera_point(object->parent));
+            moby_turn_toward_target_l01(object, arena_get_camera_point(object->parent));
         }
         break;
     case 4:
@@ -109,7 +109,7 @@ void blade_ball_update(Moby *object)
                 s32 index;
                 float best;
                 moby_set_controller_speed_limits(object, PER_SEC_SQ(100), PER_SEC(200), DEG_PER_SEC(4), PER_SEC(DEG(360)));
-                state->height = *(float *)(ground + 8) + math_random_float_range(1.0f, 3.0f);
+                state->height = ground[2] + math_random_float_range(1.0f, 3.0f);
                 best = vec_distance_xy(object->position, cursor);
                 for (index = 0; index < path->count - 1; index++) {
                     float next = vec_distance_xy(object->position, cursor);
@@ -149,7 +149,7 @@ void blade_ball_update(Moby *object)
             moby_set_controller_speed_limits(object, PER_SEC_SQ(30), 1.0f, DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (range >= 1.7f)
             moby_turn_toward_target_and_step(object, target.f, state->swerve);
-        height = *(float *)(ground + 8) + 0.7f;
+        height = ground[2] + 0.7f;
         math_step_value_toward_target(&object->position[2], &state->move.velocity[2], height, PER_SEC_SQ(10), PER_SEC_SQ(10), PER_SEC(10));
         if (range < 1.7f && math_fabs(object->position[2] - height) < 0.1f) {
             object->state_time = 0;
@@ -171,14 +171,14 @@ void blade_ball_update(Moby *object)
             object->state_time = 0;
         }
         object->anim_speed = 1.75f;
-        math_step_value_toward_target(&object->position[2], &state->move.velocity[2], *(float *)(ground + 8) + 0.7f, PER_SEC_SQ(10), PER_SEC_SQ(10), PER_SEC(10));
+        math_step_value_toward_target(&object->position[2], &state->move.velocity[2], ground[2] + 0.7f, PER_SEC_SQ(10), PER_SEC_SQ(10), PER_SEC(10));
         if (range >= 1.7f)
-            moby_l01_turn_toward_target(object, &target);
+            moby_turn_toward_target_l01(object, &target);
         else if (range < 1.7f) {
             FastVecSub(&point, object->position, &target);
             vec_scale_to_length(&point, &point, 2.0f);
             FastVecAdd(&point, &point, object->position);
-            moby_l01_turn_toward_target(object, &point);
+            moby_turn_toward_target_l01(object, &point);
         }
         i = 0;
         do {
@@ -215,15 +215,15 @@ void blade_ball_update(Moby *object)
     object->rot[0] = FastAddRotations(object->rot[0], state->angle_170);
     object->rot[1] = FastAddRotations(object->rot[1], state->angle_174);
     object->rot[2] = FastAddRotations(object->rot[2], state->angle_178);
-    if (ground && object->position[2] <= *(float *)(ground + 8) + 0.4f) {
+    if (ground && object->position[2] <= ground[2] + 0.4f) {
         if (!object->in_view) {
             state->move.velocity[2] = PER_SEC(1);
-            object->position[2] = *(float *)(ground + 8) + 0.3f;
+            object->position[2] = ground[2] + 0.3f;
         } else if (coll_test_point(object->position, 6, 0, 0.3f)) {
             float size;
             s32 side;
             state->move.velocity[2] = PER_SEC(1);
-            object->position[2] = *(float *)(ground + 8) + 0.3f;
+            object->position[2] = ground[2] + 0.3f;
             point.f[0] = object->position[0] + math_random_float_range(-0.01f, 0.01f);
             point.f[1] = object->position[1] + math_random_float_range(-0.01f, 0.01f);
             point.f[2] = object->position[2] - 0.3f;

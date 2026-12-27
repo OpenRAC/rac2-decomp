@@ -13,14 +13,13 @@
 #include "globals/loader_archives.h"
 /* RunLevelTransition_pal, the PAL copy of RunLevelTransition: the same C, where rename mc_update_state becomes mc_update_state_pal; rename snd_pump_music_and_disc_read becomes snd_pump_music_and_disc_read_pal; rename InitializeLevelRuntime becomes InitializeLevelRuntime_pal; rename pad_poll_ports becomes pad_poll_ports_pal; rename UpdatePlaybackScene becomes update_playback_scene_pal; rename transition_draw_background becomes transition_draw_background_pal; rename func_00133710 becomes snd_set_reverb_ex; rename func_00132828 becomes snd_ResolveBankXREFS; rename func_001336D0 becomes snd_StreamSafeCdCallback. */
 extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
-extern char g_sound_state[], g_scene_music_state[], g_hero_moby_default[], g_memcard_state[], g_view_params[], g_collision_hit[], g_visibility_bitmap[], g_str_transition_handle[], D_001C5540[], g_effect_record_table_2[], g_scene_playback_state[];
+extern char g_sound_state[], g_scene_music_state[], g_hero_moby_default[], g_memcard_state[], g_view_params[], g_collision_hit[], g_visibility_bitmap[], g_str_transition_handle[], g_moby_animation_state_pool[], g_effect_record_table_2[], g_scene_playback_state[];
 extern int g_equipment_pieces[];
 extern int g_transition_pending_sound __attribute__((sda)), g_transition_flag __attribute__((sda));
 extern s16 snd_pump_music_and_disc_read_pal(int);
 extern void *snd_StreamSafeCdCallback(void (*)(s32));
 extern int sceGsSyncV(int), update_playback_scene_pal(void), ServiceLevelArchiveLoad(void);
 extern void moby_clear_object_slots(), STUB_printf(), mc_update_state_pal(), gfx_remove_dma_handlers(), load_level_disc_table(), pad_poll_ports_pal(), InitializeLevelRuntime_pal(), transition_draw_background_pal();
-extern int LoadLevelChunkFromDisc();
 extern int g_last_map_index[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
@@ -49,7 +48,7 @@ typedef struct { char pad[0x54]; char *current; } TransitionScene;
 /* Runs the whole level transition: shows the transition scene until the next level is loaded. */
 void RunLevelTransition_pal(void)
 {
-    int i,ready,done,scene_kind,previous_map_index;
+    int i,ready,done,kind,previous_map_index;
     FastMemSet(g_visibility_bitmap,-1,0x80);
     g_current_game_mode[0]=GAME_MODE_SPACE;
     ((TransitionState *)g_hero_moby_default)->phase=0;
@@ -127,16 +126,16 @@ void RunLevelTransition_pal(void)
     ready=0;
     InitializeLevelRuntime_pal();
     load_level_disc_table(g_current_map_index[0],g_moby_animation_state_pool);
-    scene_kind=((TransitionState *)g_hero_moby_default)->scene;
-    if(scene_kind==3){
+    kind=((TransitionState *)g_hero_moby_default)->scene;
+    if(kind==3){
         g_transition_effect_list[0]=CreateMoby(0x1342);
         *(unsigned short *)(((TransitionScene *)g_scene_playback_state)->current+0x34)|=1;
     }
-    else if(scene_kind==1){
+    else if(kind==1){
         g_transition_effect_list[0]=CreateMoby(0x128c);
         *(unsigned short *)(((TransitionScene *)g_scene_playback_state)->current+0x34)|=1;
     }
-    else if(scene_kind==2){
+    else if(kind==2){
         g_transition_effect_list[0]=CreateMoby(0x128d);
         *(unsigned short *)(((TransitionScene *)g_scene_playback_state)->current+0x34)|=1;
     }

@@ -32,7 +32,7 @@ struct Obj27 {
 };
 
 extern struct Obj27 g_level_subtitle_state;
-extern void ref_L00_002F46C8_01(void *arg0);
+extern void subtitle_begin_close(void *arg0);
 
 /* Starts a timed object the first time it is called: sets a 60 frame timer and a default mode of 8 if none was set. */
 void level_start_timed_object_once(void) {
@@ -41,7 +41,7 @@ void level_start_timed_object_once(void) {
     if (p->f38 == 0) {
         p->f38 = 1;
         p->f3C = 0x3C;
-        ref_L00_002F46C8_01(p);
+        subtitle_begin_close(p);
         if (g_level_subtitle_state.f0 == 0) {
             g_level_subtitle_state.f0 = 8;
         }

@@ -5,7 +5,7 @@
 
 /*
  * Class 4419.
- * Its update: hit_l00_flash_update.
+ * Its update: hit_flash_update_l00.
  */
 typedef struct FlashVars {
     /* 0x00 */ s32 unbreakable;

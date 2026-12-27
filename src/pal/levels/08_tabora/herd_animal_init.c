@@ -8,9 +8,8 @@
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/math.h"
-#include "structs/level_floors.h"
 
-extern CheckpointState g_level_l08_checkpoint;
+extern CheckpointState g_level_checkpoint_l08;
 /* herd_animal_init_pal, the PAL copy of herd_animal_init: the same C, where unk_6C 0.25f becomes 0.3f,
    unk_70 0.116667f becomes 0.14000001f (x6/5), unk_78 0.00833333f becomes 0.012f (x36/25) and unk_74/unk_7C 0.00416667f
    becomes 0.006f (x36/25). */
@@ -113,14 +112,14 @@ typedef struct {
 /* Sets up a sheep or herd animal when it loads: picks its starting pose and speeds, and removes it if its save flags say it has already been dealt with (PAL: 50 Hz timings). */
 void herd_animal_init_pal(Moby *object)
 {
-    InitState *state = object->pvars;
-    float position[4], value;
-    int handle;
-    unsigned short flag;
-    int bits;
-    state->unk_48 = FloatToInt(15.0f);
-    state->unk_4A = FloatToInt(9.6f);
-    state->unk_29 = 1;
+    InitState *vars = object->pvars;
+    float position[4], depth;
+    int linked_entry;
+    unsigned short linked_flag;
+    int flag_bits;
+    vars->unk_48 = FloatToInt(15.0f);
+    vars->unk_4A = FloatToInt(9.6f);
+    vars->unk_29 = 1;
     if (g_level_chunks_l08.count) {
         if (object->position[2] < g_level_chunks_l08.plane_points[0][2] && g_level_chunks_l08.current == 1)
             return;
@@ -133,78 +132,78 @@ void herd_animal_init_pal(Moby *object)
                 return;
         }
     }
-    handle = state->unk_404;
-    if (handle != -1) {
+    linked_entry = vars->unk_404;
+    if (linked_entry != -1) {
         /* Entries are 0x100 bytes; the global holds their base address. */
-        handle = &g_moby_pool_start_l08[handle];
-        if (((InitEntry *)handle)->unk_B0 != 255) {
-            flag = ((InitEntry *)handle)->unk_B2;
-            if (g_level_l08_checkpoint.mobys.gone[(short)flag] ||
-                ((bits = (u8)g_moby_nibble_table[((short)flag >> 1) + (g_current_map_index << 10)]),
-                 (flag & 1) ? (bits >> 4) & 7 : bits & 7)) {
-                unsigned short object_flag = (u16)object->uid;
-                bits = (u8)g_moby_nibble_table[((short)object_flag >> 1) + (g_current_map_index << 10)];
-                if ((object_flag & 1) ? (bits >> 4) & 7 : bits & 7) {
+        linked_entry = &g_moby_pool_start_l08[linked_entry];
+        if (((InitEntry *)linked_entry)->unk_B0 != 255) {
+            linked_flag = ((InitEntry *)linked_entry)->unk_B2;
+            if (g_level_checkpoint_l08.mobys.gone[(short)linked_flag] ||
+                ((flag_bits = (u8)g_moby_nibble_table[((short)linked_flag >> 1) + (g_current_map_index << 10)]),
+                 (linked_flag & 1) ? (flag_bits >> 4) & 7 : flag_bits & 7)) {
+                unsigned short saved_flag = (u16)object->uid;
+                flag_bits = (u8)g_moby_nibble_table[((short)saved_flag >> 1) + (g_current_map_index << 10)];
+                if ((saved_flag & 1) ? (flag_bits >> 4) & 7 : flag_bits & 7) {
                     DeleteMoby(object);
                     return;
                 }
             }
         }
     }
-    qcopy_nc((char *)state + 0x3E0, object->position);
+    qcopy_nc((char *)vars + 0x3E0, object->position);
     moby_store_ground_height(object);
-    state->unk_408 = object->update_dist;
+    vars->unk_408 = object->update_dist;
     vec_copy(position, object->position);
-    value = coll_point_depth_in_volumes(position, state->unk_410, state->unk_418, state->unk_414, -1);
-    if (value > 0)
-        object->update_dist = FloatToInt(value + 2.0f);
-    state->unk_408 = state->unk_40A = object->update_dist;
+    depth = coll_point_depth_in_volumes(position, vars->unk_410, vars->unk_418, vars->unk_414, -1);
+    if (depth > 0)
+        object->update_dist = FloatToInt(depth + 2.0f);
+    vars->unk_408 = vars->unk_40A = object->update_dist;
     vec_copy(position, object->position);
-    value = coll_point_depth_in_volumes(position, state->unk_41C, state->unk_424, state->unk_420, -1);
-    if (value > 0)
-        state->unk_408 = FloatToInt(value + 2.0f);
-    if (state->unk_428 == -1)
-        path_l01_compute_segment_lengths(g_path_segment_list);
-    state->unk_88 = 0;
-    state->unk_6A = 0;
-    state->unk_98 = -1;
-    state->unk_10 = (char *)state + 0x50;
-    state->unk_60 = 9;
-    state->unk_62 = state->unk_61 = 12;
-    state->unk_66 = 13;
-    state->unk_67 = 10;
-    state->unk_6C = 0.3f;
-    state->unk_70 = PAL_SPEED(PER_SEC(7));
-    state->unk_78 = 0.012f;
-    state->unk_7C = state->unk_74 = 0.006f;
-    state->unk_84 = state->unk_80 = 0.8f;
-    state->unk_8C = 0.4f;
-    state->unk_BE = state->unk_BC = 2;
-    state->unk_BF = state->unk_BD = 8;
-    state->unk_C2 = 4;
-    state->unk_C3 = 14;
-    state->unk_A8 = 0.1f;
-    state->unk_AC = 0.3f;
-    state->unk_F8 = 0;
-    state->unk_28 = 1;
-    state->unk_30 = 0.2f;
-    state->unk_C6 = 0;
-    state->unk_C4 = 0;
-    state->unk_430 = 0;
-    if (state->unk_42C != -1)
-        state->unk_15C = state->unk_42C;
+    depth = coll_point_depth_in_volumes(position, vars->unk_41C, vars->unk_424, vars->unk_420, -1);
+    if (depth > 0)
+        vars->unk_408 = FloatToInt(depth + 2.0f);
+    if (vars->unk_428 == -1)
+        path_compute_segment_lengths_l01(g_path_segment_list);
+    vars->unk_88 = 0;
+    vars->unk_6A = 0;
+    vars->unk_98 = -1;
+    vars->unk_10 = (char *)vars + 0x50;
+    vars->unk_60 = 9;
+    vars->unk_62 = vars->unk_61 = 12;
+    vars->unk_66 = 13;
+    vars->unk_67 = 10;
+    vars->unk_6C = 0.3f;
+    vars->unk_70 = PAL_SPEED(PER_SEC(7));
+    vars->unk_78 = 0.012f;
+    vars->unk_7C = vars->unk_74 = 0.006f;
+    vars->unk_84 = vars->unk_80 = 0.8f;
+    vars->unk_8C = 0.4f;
+    vars->unk_BE = vars->unk_BC = 2;
+    vars->unk_BF = vars->unk_BD = 8;
+    vars->unk_C2 = 4;
+    vars->unk_C3 = 14;
+    vars->unk_A8 = 0.1f;
+    vars->unk_AC = 0.3f;
+    vars->unk_F8 = 0;
+    vars->unk_28 = 1;
+    vars->unk_30 = 0.2f;
+    vars->unk_C6 = 0;
+    vars->unk_C4 = 0;
+    vars->unk_430 = 0;
+    if (vars->unk_42C != -1)
+        vars->unk_15C = vars->unk_42C;
     else
-        state->unk_15C = state->unk_428;
-    state->unk_150 = DEG(5);
-    state->unk_120 = 0.7f;
-    state->unk_130 = DEG(45);
-    qcopy((char *)state + 0x3F0, object->position);
-    state->unk_450 = 0;
-    switch (state->unk_40C) {
+        vars->unk_15C = vars->unk_428;
+    vars->unk_150 = DEG(5);
+    vars->unk_120 = 0.7f;
+    vars->unk_130 = DEG(45);
+    qcopy((char *)vars + 0x3F0, object->position);
+    vars->unk_450 = 0;
+    switch (vars->unk_40C) {
     case 0:
-        object->position[2] = state->unk_434;
-        qcopy_nc((char *)state + 0x3E0, object->position);
-        qzero_nc((char *)state + 0x1C0);
+        object->position[2] = vars->unk_434;
+        qcopy_nc((char *)vars + 0x3E0, object->position);
+        qzero_nc((char *)vars + 0x1C0);
         if (object->next_seq != 11)
             anim_start_blended(object, 11, 0, 2);
         moby_set_state(object, 1, -1);
@@ -214,9 +213,9 @@ void herd_animal_init_pal(Moby *object)
         break;
     case 1:
     case 3:
-        object->position[2] = state->unk_434;
-        qcopy_nc((char *)state + 0x3E0, object->position);
-        qzero_nc((char *)state + 0x1C0);
+        object->position[2] = vars->unk_434;
+        qcopy_nc((char *)vars + 0x3E0, object->position);
+        qzero_nc((char *)vars + 0x1C0);
         if (object->next_seq != (rand() & 1))
             anim_start_blended(object, rand() & 1, 0, 2);
         moby_set_state(object, 6, -1);
@@ -224,9 +223,9 @@ void herd_animal_init_pal(Moby *object)
         object->flags = (object->flags | 0x1000) & 0xFFFE;
         break;
     case 2:
-        qzero_nc((char *)state + 0x1C0);
-        FastVecAdd(object->position, object->position, (char *)state + 0xD0);
-        qcopy_nc((char *)state + 0x3E0, object->position);
+        qzero_nc((char *)vars + 0x1C0);
+        FastVecAdd(object->position, object->position, (char *)vars + 0xD0);
+        qcopy_nc((char *)vars + 0x3E0, object->position);
         if (object->next_seq != 14)
             anim_start_blended(object, 14, 0, 2);
         object->scale = object->pclass->scale * 0.5f;

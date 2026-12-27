@@ -15,28 +15,28 @@ extern void choice_list_set_mode_pal(u8 *, int);
 extern int choice_list_update_pal(void *, int);
 extern UiState *g_ui[] __attribute__((sda));
 extern char g_choice_list_backdrop_desc[];
-extern char ref_003486A8_01[];
-extern char ref_003486A8_02[];
-extern char ref_003486A8_03[];
+extern char g_menu_widget_desc_second[];
+extern char g_menu_widget_desc_fourth[];
+extern char g_menu_frame_desc[];
 extern char g_choice_list_highlight_desc[];
 extern char g_choice_list_alt_backdrop_desc[];
-extern char ref_003486A8_06[];
+extern char g_menu_row_frame_sprite[];
 extern char g_choice_list_row_desc[];
 
 void choice_list_init_pal(UiChoiceList *menu, UiPool *data)
 {
-    int *origin;
+    int *allocation;
 
     *(int *)((char *)menu + 0x4ac) = 0;
     choice_list_set_mode_pal((u8 *)menu, 0);
     *(void **)((char *)menu + 0x4a8) = data;
     if (data) {
-        origin = ui_use_cell(16, pool_alloc_cell(data));
-        *(int **)((char *)menu + 0x4a4) = origin;
-        origin[1] = 0;
-        origin[2] = 0;
-        origin[3] = 0;
-        origin[0] = 0;
+        allocation = ui_use_cell(16, pool_alloc_cell(data));
+        *(int **)((char *)menu + 0x4a4) = allocation;
+        allocation[1] = 0;
+        allocation[2] = 0;
+        allocation[3] = 0;
+        allocation[0] = 0;
     }
     {
         float *position = *(float **)((char *)menu + 0x4a4);
@@ -46,12 +46,12 @@ void choice_list_init_pal(UiChoiceList *menu, UiPool *data)
     }
     (*(float **)((char *)menu + 0x4a4))[1] = 190.0f;
     sprite_init((char *)menu + 0x0, g_choice_list_backdrop_desc, data);
-    sprite_init(&menu->border, ref_003486A8_01, data);
-    sprite_init(&menu->frame, ref_003486A8_02, data);
-    sprite_init(&menu->lines, ref_003486A8_03, data);
+    sprite_init(&menu->border, g_menu_widget_desc_second, data);
+    sprite_init(&menu->frame, g_menu_widget_desc_fourth, data);
+    sprite_init(&menu->lines, g_menu_frame_desc, data);
     sprite_init(&menu->highlight, g_choice_list_highlight_desc, data);
     sprite_init(&menu->row_back, g_choice_list_alt_backdrop_desc, data);
-    sprite_init(&menu->row_frame, ref_003486A8_06, data);
+    sprite_init(&menu->row_frame, g_menu_row_frame_sprite, data);
     *(int *)((char *)menu + 0x480) = 0;
     *(int *)((char *)menu + 0x4b4) = 0;
     {

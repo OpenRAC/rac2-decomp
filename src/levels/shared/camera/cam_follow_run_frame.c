@@ -15,6 +15,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/math.h"
+#include "game/collision.h"
 #include "globals/hud_float_params.h"
 
 extern ViewParams g_view_params_l00;
@@ -85,9 +86,9 @@ typedef struct SmallConditional52Owner {
     short identity_86;
 } SmallConditional52Owner;
 
-extern void ref_L00_00428EB0_00(char *);
+extern void cam_swingshot_update_any(char *);
 
-extern void ref_L00_00428EB0_01(char *);
+extern void cam_aim_at_hero_any(char *);
 
 extern void UpdateCameraTransition(Camera *);
 
@@ -354,7 +355,7 @@ void UpdateCameraTransition(Camera *object)
     }
     if (saved->pos_enabled == 1) {
         object->pos[0] = math_step_spring_damper_clamped(saved,
-            object->pos[0], *(float *)target,
+            object->pos[0], target->pos[0],
             saved->pos_stiffness, saved->pos_damping, saved->pos_max_speed);
         object->pos[1] = math_step_spring_damper_clamped(&saved->pos_vel[1],
             object->pos[1], target->pos[1],
@@ -498,8 +499,8 @@ void cam_mode_noop_c(void)
 /* Runs the two camera setup steps on the same camera. */
 void cam_run_setup_steps(char *camera)
 {
-    ref_L00_00428EB0_00(camera);
-    ref_L00_00428EB0_01(camera);
+    cam_swingshot_update_any(camera);
+    cam_aim_at_hero_any(camera);
 }
 
 /* A method that does nothing and returns 0, reached through a data pointer in every
@@ -537,9 +538,6 @@ void cam_lock_entry(int index) {
 }
 
 extern char * level_paths[];
-extern int IsPointInCuboid(void *, int);
-extern int coll_point_inside_record_volume(void *, int);
-extern int coll_is_point_inside_unit_sphere(float *, int);
 
 /* rac1-decomp src/overlays/shared/rocket_and_path_camera.c: func_L00_004290C0 */
 /* Adapted from Lombyte's project (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay_vendor_002e3de8.c, FUN_L10_002f5a78. */
@@ -645,7 +643,7 @@ void InitPathMotion(Camera *camera)
     qcopy(camera->basis[1], view_matrix->basis[1]);
     qcopy(camera->basis[2], view_matrix->basis[2]);
     if (settings->keep_hero_state == 0)
-        hero_l00_set_move_state(HERO_STATE_STAND_STILL, 1);
+        hero_set_move_state_l00(HERO_STATE_STAND_STILL, 1);
     settings->initialized = 1;
 }
 
@@ -653,12 +651,6 @@ extern int cam_is_hero_in_trigger(Camera *, char *);
 
 /* The parameters of camera cam in the level's table. */
 #define CAMERA_INFO(type, table, cam) ((type *)((CameraDef *)(table))[((Camera *)(cam))->def_index].info)
-/* What CameraType.check answers: whether the camera takes over from the current one */
-enum CameraCheck {
-    CAMERA_CHECK_NEVER = -1,
-    CAMERA_CHECK_RULE_DECIDES = 0, /* Camera.activation; any other number is the same */
-    CAMERA_CHECK_ALWAYS = 1
-};
 #define CAMERA_ID_PATH 19          /* flies along a path (PathCameraState) */
 
 /* Decides whether this camera should take over, stay as it is, or give up control. */
@@ -755,11 +747,6 @@ void cam_mode_noop_e(void)
 {
 }
 
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_fabs(float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern void gfx_configure_screen_effect(int a, int b, int c, int d, int e);
 extern char g_reverb_box_data[];
 
@@ -832,7 +819,7 @@ void moby_set_field_44_a(int owner, unsigned int value)
 
 /* Store the supplied unsigned 32-bit word at owner byte offset 0x 40. */
 /* Stores a value in the object. */
-void moby_set_field_40_a(int owner, unsigned int value)
+void label_set_alignment_l00(int owner, unsigned int value)
 {
   *(unsigned int *)(owner + 0x40) = value;
   return;
@@ -865,7 +852,7 @@ void noop_callback(void)
 /* Compiled with: -O2 -G0 -ffunction-sections */
 
 /* Returns the value it was given. */
-unsigned long return_argument_64(unsigned long value)
+unsigned long ui_use_cell_l00(unsigned long value)
 {
   return value;
 }

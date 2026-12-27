@@ -45,31 +45,31 @@ void flying_away_update_pal(Moby *moby) {
         break;
     case 2:
         {
-            float a[4];
-            float b[4];
+            float step[4];
+            float direction[4];
 
             if (flag_set_first_pending(moby) != 0) {
                 PlayMobySound(0, 0, moby);
             }
-            set_vector_unit_z(b);
-            FastVecCross(a, moby->rot_rows, b);
-            vec_scale_to_length(a, a, vars->speed);
-            FastVecAdd(moby->position, moby->position, a);
+            set_vector_unit_z(direction);
+            FastVecCross(step, moby->rot_rows, direction);
+            vec_scale_to_length(step, step, vars->speed);
+            FastVecAdd(moby->position, moby->position, step);
             {
-                float old = vars->speed;
-                float m;
+                float current_speed = vars->speed;
+                float new_speed;
 
-                vars->climb_speed = vars->climb_speed + old;
+                vars->climb_speed = vars->climb_speed + current_speed;
                 if (vars->is_leaving != 0) {
-                    m = old - g_flying_away_rate * PAL_ACCEL(PER_SEC_SQ(1));
+                    new_speed = current_speed - g_flying_away_rate * PAL_ACCEL(PER_SEC_SQ(1));
                 } else {
-                    m = old + g_flying_away_rate * PAL_ACCEL(PER_SEC_SQ(1));
+                    new_speed = current_speed + g_flying_away_rate * PAL_ACCEL(PER_SEC_SQ(1));
                 }
                 {
-                    float x = m * g_flying_away_scale;
+                    float spin_step = new_speed * g_flying_away_scale;
 
-                    vars->speed = m;
-                    moby->rot[0] = FastAddRotations(moby->rot[0], x);
+                    vars->speed = new_speed;
+                    moby->rot[0] = FastAddRotations(moby->rot[0], spin_step);
                 }
             }
             if (math_fabs(vars->climb_speed) > 4.0f) {

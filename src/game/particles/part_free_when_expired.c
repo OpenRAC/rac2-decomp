@@ -31,7 +31,6 @@
 #include "game/render.h"
 #include "structs/collision.h"
 
-
 /* The parts of the hero that this file reads. */
 
 /* A hit as its sender describes it, for CollLine and coll_process_hit. */
@@ -54,32 +53,13 @@
  * KEPT: these are the shared helpers by other linker names, which are part of the object. The
  * functions that use them call them by these names.
  */
-extern int Fa2a84657_FUN_00282978(void *timer); /* FastDecTimer */
-extern int F7cacd225_FUN_00282978(void *timer); /* FastDecTimer */
-extern int Fc3cb9262_FUN_00282978(void *timer); /* FastDecTimer */
-extern void Fa2a84657_FUN_002B9180(void *particle); /* part_kill */
-extern void F15a8b7f0_FUN_002B9180(void *particle); /* part_kill */
 extern void Fccb147a4_FUN_002B9180(void *particle, void *data); /* part_kill, which does not read data */
-extern void Fa03721e9_FUN_002B9180(void *particle); /* part_kill */
-extern void F7cacd225_FUN_002B9180(void *particle); /* part_kill */
-extern void Fc3cb9262_FUN_002B9180(void *particle); /* part_kill */
-extern void F15a8b7f0_FUN_00282CC0(void *out, void *a, void *b); /* FastVecAdd */
-extern void Fa03721e9_FUN_00282CC0(void *out, void *a, void *b); /* FastVecAdd */
-extern void Fc3cb9262_FUN_00282CC0(void *out, void *a, void *b); /* FastVecAdd */
-extern void F15a8b7f0_FUN_00282D30(void *out, void *vector, float scale); /* FastVecScale */
 /* out and vector = vector * scale. */
-extern void Fa2a84657_FUN_00282D48(void *out, void *vector, float scale); /* scale_vector_xyz_in_place */
+extern void scale_vector_xyz_in_place(void *out, void *vector, float scale); /* scale_vector_xyz_in_place */
 /* out and a = a + b. */
-extern void Fa2a84657_FUN_00282CD8(void *out, void *a, void *b); /* add_vectors */
-extern float F7cacd225_FUN_00283CE0(int value); /* IntToFloat */
-extern int Fc3cb9262_FUN_00283CF0(float value); /* FloatToInt */
-extern int F7cacd225_FUN_00283D38(int from, int to, float amount); /* FastTweenColor */
 extern void vec_transform_or_copy(void *out, void *position); /* vec_transform_or_copy */
-extern void Fccb147a4_FUN_00300190(void *out, void *position); /* vec_transform_or_copy */
 /* part_spawn_fading is built from rac1-decomp's source and keeps the names it gave them. */
 extern Particle *part_alloc(int type); /* part_alloc */
-extern int FloatToInt(float value); /* FloatToInt */
-extern void FastVecSub(void *out, void *a, void *b); /* FastVecSub */
 extern u8 *g_particle_texture_table[]; /* the pictures of each particle type */
 
 extern int rand(void); /* rand */
@@ -94,7 +74,6 @@ extern void vec_unpack_from_word(void *out, void *packed);
 extern void lerp_vector(void *out, void *from, void *to, float amount);
 extern void euler_to_matrix(void *matrix, void *angles);
 /* Takes step off the alpha of a colour; true when none is left. */
-extern int color_decrease_alpha(void *color, int step);
 /* A point at a distance along a path. */
 
 /* True when the line hits something; hit may be 0. */
@@ -743,15 +722,15 @@ void part_update_drifting_fade(Particle *particle)
     int color;
 
     velocity = (f32 *)particle->data;
-    Fa2a84657_FUN_00282D48(scratch, velocity, 0.95f);
+    scale_vector_xyz_in_place(scratch, velocity, 0.95f);
     velocity[2] += PER_SEC_SQ(5);
-    Fa2a84657_FUN_00282CD8(scratch, particle->position, velocity);
+    add_vectors(scratch, particle->position, velocity);
 
     color = particle->color - 2 * ONE_ALPHA;
     particle->color = color;
     /* No alpha is left, or it went below 0: it never starts with more than 0x5F. */
-    if ((((unsigned)(color & PARTICLE_ALPHA) - 1) > 0x5EFFFFFF) || Fa2a84657_FUN_00282978(&particle->timer)) {
-        Fa2a84657_FUN_002B9180(particle);
+    if ((((unsigned)(color & PARTICLE_ALPHA) - 1) > 0x5EFFFFFF) || FastDecTimer(&particle->timer)) {
+        part_kill(particle);
     } else {
         particle->size += (PARTICLE_SIZE_ONE - particle->size) * 0.07f;
         particle->spin++;
@@ -867,12 +846,12 @@ void part_update_growing_dim(Particle *particle)
     int green;
     int blue;
 
-    F15a8b7f0_FUN_00282D30(particle->data, particle->data, 0.975f);
-    F15a8b7f0_FUN_00282CC0(particle->position, particle->position, particle->data);
+    FastVecScale(particle->data, particle->data, 0.975f);
+    FastVecAdd(particle->position, particle->position, particle->data);
     particle->size += 6300.0f;
     grey = *(u8 *)&particle->color - 4;
     if (grey <= 0) {
-        F15a8b7f0_FUN_002B9180(particle);
+        part_kill(particle);
     } else {
         green = (grey << 8) | 0x60000000;
         blue = (grey << 16) | green;
@@ -1114,7 +1093,7 @@ void part_update_step_fade(Particle *particle)
     particle->color = (color & PARTICLE_RGB) | (alpha << 24);
 carry:
     if (dot->is_carried != 0) {
-        Fccb147a4_FUN_00300190(particle->position, particle->position);
+        vec_transform_or_copy(particle->position, particle->position);
     }
 }
 
@@ -1185,7 +1164,7 @@ void part_update_growing_step_fade(Particle *particle)
 {
     GrowingSplat *splat = (GrowingSplat *)particle->data;
 
-    Fa03721e9_FUN_00282CC0(particle->position, particle->position, splat);
+    FastVecAdd(particle->position, particle->position, splat);
     particle->size += splat->size_step;
     particle->spin++;
     if (--particle->timer == 0) {
@@ -1193,7 +1172,7 @@ void part_update_growing_step_fade(Particle *particle)
         particle->timer = 2;
     }
     if (((u32)particle->color & PARTICLE_ALPHA) == 0) {
-        Fa03721e9_FUN_002B9180(particle);
+        part_kill(particle);
     }
 }
 
@@ -1500,22 +1479,22 @@ void part_update_scaled_color(Particle *particle)
 void part_update_shrinking_fade(Particle *particle)
 {
 
-    if (IS_OUTSIDE_WORLD(particle->position) || F7cacd225_FUN_00282978(&particle->timer)) {
-        F7cacd225_FUN_002B9180(particle);
+    if (IS_OUTSIDE_WORLD(particle->position) || FastDecTimer(&particle->timer)) {
+        part_kill(particle);
         return;
     }
     if (*(s32 *)particle->data != 0) {
         particle->size *= 0.99f;
         particle->color =
-            F7cacd225_FUN_00283D38(JET_LIGHT_END, particle->color,
-                                   F7cacd225_FUN_00283CE0(particle->timer - 1)
-                                       / F7cacd225_FUN_00283CE0(particle->timer));
+            FastTweenColor(JET_LIGHT_END, particle->color,
+                                   IntToFloat(particle->timer - 1)
+                                       / IntToFloat(particle->timer));
     } else {
         particle->size *= 0.95f;
         particle->color =
-            F7cacd225_FUN_00283D38(JET_FIRE_END, particle->color,
-                                   F7cacd225_FUN_00283CE0(particle->timer - 1)
-                                       / F7cacd225_FUN_00283CE0(particle->timer));
+            FastTweenColor(JET_FIRE_END, particle->color,
+                                   IntToFloat(particle->timer - 1)
+                                       / IntToFloat(particle->timer));
     }
 }
 
@@ -1845,7 +1824,6 @@ typedef struct {
     /* 0x0B */ s8 max_alpha;
 } FollowingGlow;
 
-
 /* Follows the target of a light, or one of its joints, a little towards the camera. The alpha fades towards its limit
    while the target is shown and out otherwise. When the target is missing or gone the light fades out and is freed. */
 void part_update_moby_following_emitter(Particle *particle)
@@ -1995,10 +1973,10 @@ void part_update_growing_falling(Particle *particle)
     motion->velocity[2] -= 0.003f;
     particle->size = motion->size * growth * PARTICLE_SIZE_ONE;
     velocity.q = *(VecQuad *)motion;
-    Fc3cb9262_FUN_00282CC0(particle->position, particle->position, &velocity);
-    particle->color = (Fc3cb9262_FUN_00283CF0((float)particle->timer) << 24) | 0x00FFD2D2;
+    FastVecAdd(particle->position, particle->position, &velocity);
+    particle->color = (FloatToInt((float)particle->timer) << 24) | 0x00FFD2D2;
     particle->spin += motion->spin_speed;
-    if (Fc3cb9262_FUN_00282978(&particle->timer)) {
-        Fc3cb9262_FUN_002B9180(particle);
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
     }
 }

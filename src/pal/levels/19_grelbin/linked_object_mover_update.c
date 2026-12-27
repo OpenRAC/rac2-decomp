@@ -24,61 +24,61 @@ extern float g_death_height_l19 __attribute__((sda));
 extern LevelChunks g_level_chunks_l19;
 extern int subtitle_request_voice_line_pal(int,int);
 /* Moves a linked object along an arc between two mobys when its trigger fires, and says a line if the player dawdles (PAL: 50 Hz timings). */
-void linked_object_mover_update_pal(Moby *obj)
+void linked_object_mover_update_pal(Moby *moby)
 {
     float start[4] __attribute__((aligned(16)));
     float end[4] __attribute__((aligned(16)));
-    GrelbinLinkedObjectVars *vars = obj->pvars;
+    GrelbinLinkedObjectVars *vars = moby->pvars;
     Moby *other;
-    u8 *other_vars;
+    u8 *linked_vars;
     if (vars->cuboid_index_38 > 0 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_38)) {
         g_death_height_l19 = g_cuboids_l19[vars->cuboid_index_38].position[2];
     } else {
         if (*(float *)((int)(u8 *)vars + (g_level_chunks_l19.current << 2)) > 0.0f)
             g_death_height_l19 = *(float *)((int)(u8 *)vars + (g_level_chunks_l19.current << 2));
     }
-    switch (obj->state) {
+    switch (moby->state) {
     case 0:
-        obj->update_dist = 0xFF;
+        moby->update_dist = 0xFF;
         vars->is_flag_changed = (g_moby_group_flags[vars->group_flag + g_current_map_index * 16] >> 7) ^ 1;
-        moby_set_state(obj,1,-1);
+        moby_set_state(moby,1,-1);
         break;
     case 1:
         if (!g_mover_trigger_flag[0] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_10) &&
             PAL_FRAMES(g_frame_counter[0]) - g_linked_mover_start_time[0] > 3000)
             subtitle_request_voice_line_pal(0xA12,0x69);
         if (g_moby_group_flags[vars->group_flag + g_current_map_index * 16] & 0x80) {
-            if (vars->is_flag_changed) moby_set_state(obj,2,-1);
+            if (vars->is_flag_changed) moby_set_state(moby,2,-1);
         }
         break;
     case 2:
         other = &g_moby_pool_start_l19[vars->linked_moby];
-        other_vars = 0;
-        if (other) other_vars = other->pvars;
-        if (flag_set_first_pending(obj)) {
+        linked_vars = 0;
+        if (other) linked_vars = other->pvars;
+        if (flag_set_first_pending(moby)) {
             vars->is_flag_changed = 0;
             if (vars->start_moby < 0 || vars->end_moby < 0 || vars->linked_moby < 0) {
-                moby_set_state(obj,1,-1);
+                moby_set_state(moby,1,-1);
                 break;
             }
             other->command = 1;
-            vars->duration = vars->ratio = *(int *)(other_vars + 0x2C);
+            vars->duration = vars->ratio = *(int *)(linked_vars + 0x2C);
         }
         qcopy_nc(start,g_moby_pool_start_l19[vars->start_moby].position);
         start[2] += vars->start_height;
         qcopy_nc(end,g_moby_pool_start_l19[vars->end_moby].position);
         end[2] += vars->end_height;
-        *(float *)(other_vars + 0x18) = fast_arc_tan(end[0]-start[0],end[1]-start[1]);
+        *(float *)(linked_vars + 0x18) = fast_arc_tan(end[0]-start[0],end[1]-start[1]);
         FastVecSub(end,end,start);
         {
             float ratio = (float)vars->ratio / (float)vars->duration;
-            float ease = FastSin((1.0f - ratio) * PI + -(PI / 2));
-            FastVecScale(end,end,ease * 0.45f + 0.45f);
+            float swing = FastSin((1.0f - ratio) * PI + -(PI / 2));
+            FastVecScale(end,end,swing * 0.45f + 0.45f);
         }
-        FastVecAdd(other_vars,start,end);
+        FastVecAdd(linked_vars,start,end);
         if (fast_dec_word_timer(&vars->ratio)) {
             MemcardSave(0,-1);
-            moby_set_state(obj,1,-1);
+            moby_set_state(moby,1,-1);
         }
         break;
     }

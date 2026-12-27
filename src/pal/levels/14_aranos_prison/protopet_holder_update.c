@@ -10,7 +10,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
-
+#include "pvars/aranos_prison_guard.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PrisonActorStateUpdateVars {
@@ -37,30 +38,29 @@ typedef struct PrisonActorStateUpdateVars {
 } PrisonActorStateUpdateVars;
 
 extern float g_protopet_distance_threshold __attribute__((sda));
-extern void part_spawn_explosion_with_sparks(char *a0, char *a1, float f12, float f13, int a2);
 
 /* Resets the moby's scale when its model says so, then lets it fall or die. */
 void protopet_holder_update_pal(char *moby)
 {
     Moby *self = moby;
-    char *vars;
-    Moby *target_moby;
-    Impact *slot;
+    AranosPrisonGuardVars *vars;
+    Moby *child_model;
+    Impact *child;
 
     vars = self->pvars;
-    slot = (char *)moby_get_hit(moby, 0x10000, 1);
-    if (slot != 0) {
-        target_moby = slot->source;
-        if (target_moby != 0 && target_moby->oclass == MOBY_CLASS_PROTOPET) {
+    child = (char *)moby_get_hit(moby, 0x10000, 1);
+    if (child != 0) {
+        child_model = child->source;
+        if ((char *)child_model != 0 && child_model->oclass == MOBY_CLASS_PROTOPET) {
             if (self->in_view == 0)
-                slot->damage = 0.0f;
+                child->damage = 0.0f;
             else
-                slot->damage = 1.0f;
+                child->damage = 1.0f;
         }
     }
-    moby_apply_damage_to_object(self, vars + 0x60, 0);
-    if (*(float *)(vars + 0x20) <= 0.0f) {
-        part_spawn_explosion_with_sparks(self, self->position, 1.0f, 13.0f, -1);
+    moby_apply_damage_to_object(self, (u8 *)vars + 0x60, 0);
+    if (vars->info.health <= 0.0f) {
+        part_spawn_explosion_with_sparks(self, self->position, -1, 1.0f, 13.0f);
         SetDeathBits(self, 0, 3);
         DeleteMoby(self);
     } else if (self->position[2] < g_protopet_distance_threshold) {
@@ -69,7 +69,6 @@ void protopet_holder_update_pal(char *moby)
     }
 }
 
-extern int path_advance(void *, void *, int, void *, int, float);
 extern void actor_aim_at_target(void *, void *);
 extern int actor_group_has_active_non_tourist(void *);
 

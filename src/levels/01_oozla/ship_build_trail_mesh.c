@@ -93,7 +93,7 @@ void *CreateAttachedType57Effect(Moby *parent, void *owner, int joint_index, flo
         tail_part->f26 = joint_index;
         tail_part->f28 = owner;
         if ((short)joint_index == -1) {
-            qcopy(obj->position, (char *)parent + 0x10);
+            qcopy(obj->position, parent->position);
         } else {
             moby_transform_joint_to_world(*(void *volatile *)&obj->data[0], (short)joint_index, buf0);
             FastVecSub(buf1, g_camera_l01.pos, buf0);

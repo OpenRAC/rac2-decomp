@@ -14,11 +14,11 @@ void part_claim_trail_node_pal(Moby *owner, void *position, int value)
     unsigned char *base = g_trail_nodes;
     int scale = 6;
     int flag = 0x800000;
-    HeroLightningBurstVars *count = owner->pvars;
+    HeroLightningBurstVars *node_count = owner->pvars;
     unsigned char *position_field = base + 0x10;
     unsigned char *slot = base;
     unsigned char *end = slot + 0x2800;
-    float angle;
+    float turn;
     int lifetime;
 
     do {
@@ -34,9 +34,9 @@ void part_claim_trail_node_pal(Moby *owner, void *position, int value)
             *(int *)(slot + 0x3C) = lifetime;
             *(int *)(slot + 0x40) = lifetime;
             *(float *)(slot + 0x2C) = math_random_angle();
-            angle = math_random_signed_float_range(180.0f, 360.0f);
-            *(float *)(slot + 0x28) = angle * 0.0003490659f;
-            count->frames += 1;
+            turn = math_random_signed_float_range(180.0f, 360.0f);
+            *(float *)(slot + 0x28) = turn * 0.0003490659f;
+            node_count->frames += 1;
             break;
         }
         slot += 0x50;

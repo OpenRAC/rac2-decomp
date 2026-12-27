@@ -26,11 +26,11 @@ void space_ship_tilt_attached_part(Moby *moby) {
     float brake;
     float max_speed;
 
-    if ((unsigned)(*(unsigned char *)(((char *)pvars->child) + 0x43) - 1) < 3) {
+    if ((unsigned)(pvars->child->next_seq - 1) < 3) {
         if (pvars->space_ship_tilt == 0)
             pvars->brake = 0;
-        FastVecSub(direction, g_hero.motion.pos, ((char *)pvars->child) + 0x10);
-        target_angle = vec_get_heading_angle((void *)pvars->child, direction, 0);
+        FastVecSub(direction, g_hero.motion.pos, pvars->child->position);
+        target_angle = vec_get_heading_angle(pvars->child, direction, 0);
         brake = pvars->move.turn_braking + pvars->move.turn_braking;
         accel = pvars->move.turn_accel;
         max_speed = pvars->move.max_turn_speed;
@@ -40,12 +40,12 @@ void space_ship_tilt_attached_part(Moby *moby) {
         qzero_nc(angles);
         ((float *)angles)[2] = *(float *)&pvars->brake;
         euler_rotation_basis(matrix, angles);
-        multiply_matrix3x3(((char *)pvars->child) + 0xC0, ((char *)pvars->child) + 0xC0, matrix);
-        MobyAnimAdvance((void *)pvars->child);
-        *(unsigned short *)(((char *)pvars->child) + 0x34) |= 0x106;
-        refresh_moby_spatial_bounds((void *)pvars->child);
+        multiply_matrix3x3(pvars->child->rot_rows[0], pvars->child->rot_rows[0], matrix);
+        MobyAnimAdvance(pvars->child);
+        pvars->child->flags |= 0x106;
+        refresh_moby_spatial_bounds(pvars->child);
         FastVecScale(scratch, pvars->ship_up, -1.0f);
-        mat_align_to_dir(((char *)pvars->child) + 0xC0, scratch, 0);
+        mat_align_to_dir(pvars->child->rot_rows[0], scratch, 0);
         pvars->space_ship_tilt = g_space_ship_tilt_value;
         return;
     }
@@ -61,7 +61,7 @@ void space_ship_tilt_attached_part(Moby *moby) {
             moby_transform_joint_point(moby, 1, matrix);
             qzero_nc(angles);
             matrix_mul_vec3(direction, direction, matrix);
-            target_angle = vec_get_heading_angle((void *)pvars->child, direction, 0);
+            target_angle = vec_get_heading_angle(pvars->child, direction, 0);
             accel = pvars->move.turn_accel + pvars->move.turn_accel;
             max_speed = pvars->move.max_turn_speed;
             brake = pvars->move.turn_braking * 4.0f;
@@ -70,13 +70,13 @@ void space_ship_tilt_attached_part(Moby *moby) {
             qzero_nc(scratch);
             ((float *)scratch)[2] = *(float *)&pvars->brake;
             euler_rotation_basis(rotation, scratch);
-            multiply_matrix3x3(((char *)pvars->child) + 0xC0, ((char *)pvars->child) + 0xC0, rotation);
-            MobyAnimAdvance((void *)pvars->child);
-            *(unsigned short *)(((char *)pvars->child) + 0x34) |= 0x106;
-            refresh_moby_spatial_bounds((void *)pvars->child);
+            multiply_matrix3x3(pvars->child->rot_rows[0], pvars->child->rot_rows[0], rotation);
+            MobyAnimAdvance(pvars->child);
+            pvars->child->flags |= 0x106;
+            refresh_moby_spatial_bounds(pvars->child);
             FastVecScale(align_dir, pvars->ship_up, -1.0f);
-            mat_align_to_dir(((char *)pvars->child) + 0xC0, align_dir, 0);
-            FastDecTimer((short *)&pvars->space_ship_tilt);
+            mat_align_to_dir(pvars->child->rot_rows[0], align_dir, 0);
+            FastDecTimer(&pvars->space_ship_tilt);
         }
     }
 }

@@ -45,10 +45,10 @@ extern void hrugis_reset_mission_state(void *);
    MemcardSave call, which returns an int) or restarts state 0 through hrugis_finish_mission_reward_pal. */
 void mission_first_update_pal(Moby *object)
 {
-    char **all;
+    char **moby_list;
     int result;
-    HrugisFinishMissionRewardVars *st = object->pvars;
-    char *p;
+    HrugisFinishMissionRewardVars *vars = (HrugisFinishMissionRewardVars *)object->pvars;
+    char *target_moby;
     int i;
     if (!g_mission_initialized) {
         union { VecQuad q; float f[4]; } av, bv;
@@ -59,10 +59,10 @@ void mission_first_update_pal(Moby *object)
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
-        all = level_get_object_list();
+        moby_list = level_get_object_list();
         result = level_get_saved_value();
         for (i = 0; i < result; i++) {
-            if (*(short *)(all[i] + 0xAA) == 0xF85) entry_spawn_list_objects_with_flag_pal(all[i], 1);
+            if (*(short *)(moby_list[i] + 0xAA) == 0xF85) entry_spawn_list_objects_with_flag_pal(moby_list[i], 1);
         }
         cloud_destroy_leftover_objects();
         cloud_spawn_objects(75,16);
@@ -79,25 +79,25 @@ void mission_first_update_pal(Moby *object)
             g_gate_second = 0;
         }
     }
-    p = level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BOSS);
-    result = p ? group_count_alive(p) : 0;
+    target_moby = level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BOSS);
+    result = target_moby ? group_count_alive(target_moby) : 0;
     if (!result) {
         entry_init_all_registered();
         if (g_no_first_completion_flag) {
-            if (fast_dec_word_timer(&st->timer_58)) {
-                st->timer_58 = 8;
+            if (fast_dec_word_timer(&vars->timer_58)) {
+                vars->timer_58 = 8;
                 moby_mark_flag_and_append_to_list(12);
                 g_feltzin_challenge_data_l10++;
                 mission_store_completion_counts();
                 MemcardSave(0,-1);
                 g_feltzin_challenge_data_l10--;
-                moby_set_flag_bit(&g_moby_pool_start_l10[*(int *)((char *)st + 0x2C)],1);
+                moby_set_flag_bit(&g_moby_pool_start_l10[*(int *)&vars->unk_2C],1);
                 g_state_frame_count = 0;
                 g_no_first_completion_flag = 0;
                 hero_set_state_value_c(1);
                 moby_mark_flag_and_append_to_list(12);
             }
-        } else if (fast_dec_word_timer(&st->timer_58)) {
+        } else if (fast_dec_word_timer(&vars->timer_58)) {
             hrugis_finish_mission_reward_pal(object,0);
             g_hud_blink_timer_first = 0;
             g_hud_blink_timer_second = 0;
@@ -107,13 +107,13 @@ void mission_first_update_pal(Moby *object)
 
 /* mission_second_update_pal, the PAL copy of mission_second_update: the same C, where the first call
    also releases the g_gate_first/1404 objects and FadeToBlack takes 0x19 instead of 0x1E. */
-void mission_second_update_pal(u8 *object) {
-    u8 **objects;
-    int count;
+void mission_second_update_pal(u8 *moby) {
+    u8 **moby_list;
+    int moby_count;
     int i;
-    u8 *entry;
-    void *group;
-    int alive;
+    u8 *current;
+    void *target_moby;
+    int targets_left;
 
     if (g_mission_initialized == 0) {
         g_mission_initialized = 1;
@@ -121,19 +121,19 @@ void mission_second_update_pal(u8 *object) {
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
-        objects = level_get_object_list();
-        count = level_get_saved_value();
-        for (i = 0; i < count; i++) {
-            entry = objects[i];
-            switch (*(short *)(entry + 0xAA)) {
+        moby_list = level_get_object_list();
+        moby_count = level_get_saved_value();
+        for (i = 0; i < moby_count; i++) {
+            current = moby_list[i];
+            switch (*(short *)(current + 0xAA)) {
             case 0xCBE:
-                entry_spawn_list_objects_with_flag_pal(entry, 1);
+                entry_spawn_list_objects_with_flag_pal(current, 1);
                 break;
             case 0xF93:
-                entry_spawn_list_objects_with_flag_pal(entry, 1);
-                moby_scatter_group_on_radius(objects[i], g_spheres_alt[g_level_challenge_state_l10.idx].position, 64.0f);
-                moby_set_group_random_push(objects[i], g_spheres_alt[g_level_challenge_state_l10.idx].position, 64.0f);
-                hrugis_set_group_states(objects[i]);
+                entry_spawn_list_objects_with_flag_pal(current, 1);
+                moby_scatter_group_on_radius(moby_list[i], g_spheres_alt[g_level_challenge_state_l10.idx].position, 64.0f);
+                moby_set_group_random_push(moby_list[i], g_spheres_alt[g_level_challenge_state_l10.idx].position, 64.0f);
+                hrugis_set_group_states(moby_list[i]);
                 break;
             }
         }
@@ -148,15 +148,15 @@ void mission_second_update_pal(u8 *object) {
             g_gate_second = 0;
         }
     }
-    group = level_find_object_by_class_id(MOBY_CLASS_FLYING_ENEMY_4);
-    alive = group ? group_count_alive(group) : 0;
-    if (alive == 0) {
-        hrugis_finish_mission_reward_pal(object, 1);
+    target_moby = level_find_object_by_class_id(MOBY_CLASS_FLYING_ENEMY_4);
+    targets_left = target_moby ? group_count_alive(target_moby) : 0;
+    if (targets_left == 0) {
+        hrugis_finish_mission_reward_pal(moby, 1);
     }
     if (list_count_ready_objects(level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BEAM)) == 0) {
         FadeToBlack(0x19);
         hero_set_state_value_c(0);
-        hrugis_reset_mission_state(object);
+        hrugis_reset_mission_state(moby);
     }
 }
 

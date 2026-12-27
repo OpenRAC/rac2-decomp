@@ -12,38 +12,38 @@ extern float g_anchor_move_seconds __attribute__((sda));
 
 /* Scales the sub-object's angle by pi, takes the frame it names and measures the object's
    own height against the frame's, writing the difference into the sub-object. */
-void platform_place_on_path_by_timer_pal(char *moby, char *path, char *old_pos)
+void platform_place_on_path_by_timer_pal(char *object_in, char *path_in, char *old_position_in)
 {
-    f32 step[4];
+    f32 delta[4];
+    f32 wave;
     f32 value;
-    f32 angle;
-    f32 progress;
+    f32 ease;
     f32 fraction;
     s32 index;
-    s32 whole;
-    char *path_ref = path;
-    Moby *moby_ref = moby;
+    s32 truncated;
+    char *path = path_in;
+    Moby *moby = object_in;
     TriggeredAnchorMoverVars *vars;
-    char *old_ref = old_pos;
+    char *old_position = old_position_in;
 
-    vars = moby_ref->pvars;
-    angle = vars->angle;
-    angle = angle * DEG(180);
-    angle = angle / ((g_anchor_move_seconds * 300.0f + 2.0f) * 0.16666667f);
-    value = FastCos(angle);
-    progress = 1.0f - value;
-    progress = progress * 0.5f;
-    value = IntToFloat(*(s32 *)path_ref - 1);
-    angle = value * progress;
-    whole = FloatToInt(angle);
-    index = whole;
-    fraction = IntToFloat(*(s32 *)path_ref - 1) * progress - IntToFloat(index);
-    if (index == *(s32 *)path_ref - 1) {
-        qcopy(moby_ref->position, path_ref + (index * 16 + 0x10));
+    vars = moby->pvars;
+    value = vars->angle;
+    value = value * DEG(180);
+    value = value / ((g_anchor_move_seconds * 300.0f + 2.0f) * 0.16666667f);
+    wave = FastCos(value);
+    ease = 1.0f - wave;
+    ease = ease * 0.5f;
+    wave = IntToFloat(*(s32 *)path - 1);
+    value = wave * ease;
+    truncated = FloatToInt(value);
+    index = truncated;
+    fraction = IntToFloat(*(s32 *)path - 1) * ease - IntToFloat(index);
+    if (index == *(s32 *)path - 1) {
+        qcopy(moby->position, path + (index * 16 + 0x10));
     } else {
-        FastVecSub(step, (f32 *)(path_ref + (index * 16 + 0x20)), (f32 *)(path_ref + (index * 16 + 0x10)));
-        FastVecScale(step, step, fraction);
-        FastVecAdd((f32 *)moby_ref->position, step, (f32 *)(path_ref + (index * 16 + 0x10)));
+        FastVecSub(delta, (f32 *)(path + (index * 16 + 0x20)), (f32 *)(path + (index * 16 + 0x10)));
+        FastVecScale(delta, delta, fraction);
+        FastVecAdd((f32 *)moby->position, delta, (f32 *)(path + (index * 16 + 0x10)));
     }
-    vars->height_offset = moby_ref->position[2] - *(f32 *)(old_ref + 8);
+    vars->height_offset = moby->position[2] - *(f32 *)(old_position + 8);
 }

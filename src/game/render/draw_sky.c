@@ -3,7 +3,6 @@
 #include "structs/gs_packet.h"
 #include "game/render.h"
 
-extern void gfx_update_sky_shell_heights(void);
 extern float g_sky_shell_heights_2[];
 extern float *g_sky_shell_heights __attribute__((sda));
 extern int g_current_map_index;

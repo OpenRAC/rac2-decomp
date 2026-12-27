@@ -40,7 +40,7 @@ void death_sequence_update(Moby *self)
         }
         break;
     case 2:
-        effect = moby_l00_spawn_child(self, 0x12A1, 0);
+        effect = moby_spawn_child_l00(self, 0x12A1, 0);
         if (effect)
             part_explode_object_into_pieces(effect, g_death_piece_params_a, g_death_piece_params_b, g_death_piece_params_c, 0xFFFF, 0,
                               -1, 0x16, 0xFFFF, 0xFF, 0);

@@ -9,8 +9,8 @@ extern f32 g_tether_scale_a __attribute__((sda));
 extern f32 g_tether_scale_b __attribute__((sda));
 
 void part_update_tethered_pal(s32 particle) {
-    s32 offset[4];
-    VecQuad target;
+    s32 scaled[4];
+    VecQuad result;
     s32 parent;
     u8 parent_state;
     s32 point_b;
@@ -22,17 +22,17 @@ void part_update_tethered_pal(s32 particle) {
         return;
     }
     point_a = particle + 0x10;
-    FastVecSub(&target, (*(s32 *)((s8 *)particle + 0x30)) + 0x10, point_a);
+    FastVecSub(&result, (*(s32 *)((s8 *)particle + 0x30)) + 0x10, point_a);
     point_b = particle + 0x20;
-    *(VecQuad *)offset = target;
-    FastVecScale(offset, offset, (g_tether_scale_a - 1.0f) * 1.2f + 1.0f);
-    FastVecAdd(&target, offset, (*(s32 *)((s8 *)particle + 0x30)) + 0x10);
-    (*(VecQuad *)((s8 *)particle + 0x10)) = target;
-    FastVecSub(&target, (*(s32 *)((s8 *)particle + 0x30)) + 0x10, point_b);
-    *(VecQuad *)offset = target;
-    FastVecScale(offset, offset, (g_tether_scale_b - 1.0f) * 1.2f + 1.0f);
-    FastVecAdd(&target, offset, (*(s32 *)((s8 *)particle + 0x30)) + 0x10);
-    (*(VecQuad *)((s8 *)particle + 0x20)) = target;
+    *(VecQuad *)scaled = result;
+    FastVecScale(scaled, scaled, (g_tether_scale_a - 1.0f) * 1.2f + 1.0f);
+    FastVecAdd(&result, scaled, (*(s32 *)((s8 *)particle + 0x30)) + 0x10);
+    (*(VecQuad *)((s8 *)particle + 0x10)) = result;
+    FastVecSub(&result, (*(s32 *)((s8 *)particle + 0x30)) + 0x10, point_b);
+    *(VecQuad *)scaled = result;
+    FastVecScale(scaled, scaled, (g_tether_scale_b - 1.0f) * 1.2f + 1.0f);
+    FastVecAdd(&result, scaled, (*(s32 *)((s8 *)particle + 0x30)) + 0x10);
+    (*(VecQuad *)((s8 *)particle + 0x20)) = result;
     if (fast_vec_dist(point_a, point_b) < 0.1f || fast_vec_dist(point_a, (*(s32 *)((s8 *)particle + 0x30)) + 0x10) < 1.0f) {
         part_kill(particle);
     }

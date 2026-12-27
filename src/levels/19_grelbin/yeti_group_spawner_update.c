@@ -8,7 +8,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 
-extern CheckpointState g_level_l19_checkpoint;
+extern CheckpointState g_level_checkpoint_l19;
 
 extern u16 *g_moby_group_lists_l19[];
 extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
@@ -40,7 +40,7 @@ void yeti_group_spawner_update(Moby *moby)
     state = moby->pvars;
     if (GROUP(0x120) == -1 ||
         (moby->mission != 0xFF &&
-         (g_level_l19_checkpoint.mobys.gone[(s16)(u16)moby->uid] != 0 ||
+         (g_level_checkpoint_l19.mobys.gone[(s16)(u16)moby->uid] != 0 ||
           ((saved_count = *(u8 *)(g_moby_nibble_table + (((s16) (u16)moby->uid >> 1) + (g_current_map_index << 10)))),
            ((u16)moby->uid & 1) ? ((saved_count >> 4) & 7) != 0 : (saved_count & 7) != 0)))) {
         DeleteMoby(moby);

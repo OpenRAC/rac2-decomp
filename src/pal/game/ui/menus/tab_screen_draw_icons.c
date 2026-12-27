@@ -7,37 +7,37 @@ extern float g_tab_screen_icon_offset_y;
 extern float g_tab_screen_icon_spacing __attribute__((sda));
 
 /* Draws the icon of each row of the tab menu list, tinting the selected one (PAL). */
-void tab_screen_draw_icons_pal(UiTabScreen *self)
+void tab_screen_draw_icons_pal(UiTabScreen *menu)
 {
     int i;
 
-    for (i = 0; i < self->icon_count; i++) {
-        widget_set_position(&self->icon.base.position, ((float *)self->position)[0] + g_tab_screen_icon_offset_x,
-                ((float *)self->position)[1] + g_tab_screen_icon_offset_y + g_tab_screen_icon_spacing * (float)i, 0.0f, 0.0f);
-        if (self->tab == 2) {
-            int icon_id = ((int *)self->tab_icons)[i];
+    for (i = 0; i < menu->icon_count; i++) {
+        widget_set_position(&menu->icon.base.position, ((float *)menu->position)[0] + g_tab_screen_icon_offset_x,
+                ((float *)menu->position)[1] + g_tab_screen_icon_offset_y + g_tab_screen_icon_spacing * (float)i, 0.0f, 0.0f);
+        if (menu->tab == 2) {
+            int icon_id = ((int *)menu->tab_icons)[i];
 
             if (icon_id == 5)
-                icon_set(&self->icon.base.position, 60062, 5);
+                icon_set(&menu->icon.base.position, 60062, 5);
             else
-                icon_set(&self->icon.base.position, icon_id, 0);
-        } else if (self->tab == 0) {
-            int icon_id = ((int *)self->tab_icons)[i];
+                icon_set(&menu->icon.base.position, icon_id, 0);
+        } else if (menu->tab == 0) {
+            int icon_id = ((int *)menu->tab_icons)[i];
 
             if (icon_id == 6)
-                icon_set(&self->icon.base.position, 60055, 0);
+                icon_set(&menu->icon.base.position, 60055, 0);
             else
-                icon_set(&self->icon.base.position, self->tab_icon, icon_id);
+                icon_set(&menu->icon.base.position, menu->tab_icon, icon_id);
         } else {
-            icon_set(&self->icon.base.position, self->tab_icon, ((int *)self->tab_icons)[i]);
+            icon_set(&menu->icon.base.position, menu->tab_icon, ((int *)menu->tab_icons)[i]);
         }
         {
-            int *color = widget_get_colors(&self->icon.base.position);
-            int diff = self->selected[self->tab] ^ i;
-            int alt = 0x70FFFEED;
+            int *color = widget_get_colors(&menu->icon.base.position);
+            int not_selected = menu->selected[menu->tab] ^ i;
+            int selected_color = 0x70FFFEED;
 
-            *color = diff ? 0x60F0F0B0 : alt;
+            *color = not_selected ? 0x60F0F0B0 : selected_color;
         }
-        icon_draw(&self->icon.base.position);
+        icon_draw(&menu->icon.base.position);
     }
 }

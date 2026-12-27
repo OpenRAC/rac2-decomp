@@ -3,11 +3,11 @@
 #include "structs/particles/size_tween.h"
 #include "vector_math.h"
 
-extern u8 *g_part_tex_l01_glow;
+extern u8 *g_part_tex_glow_l01;
 
 /* Spawns a flat glow just above a position that goes from one size and colour to another over its life. Sizes are
    parts of PARTICLE_SIZE_ONE. */
-Particle *part_l01_spawn_glow(void *position, int start_color, int end_color, float start_size, float end_size,
+Particle *part_spawn_glow_l01(void *position, int start_color, int end_color, float start_size, float end_size,
                               int life)
 {
     Particle *particle;
@@ -22,7 +22,7 @@ Particle *part_l01_spawn_glow(void *position, int start_color, int end_color, fl
         particle->position[2] = particle->position[2] + 0.05f;
         particle->draw_range = PARTICLE_DRAW_RANGE(0.5f, 2);
         particle->shape = 1; /* it lies flat (assumed) */
-        particle->texture = *g_part_tex_l01_glow;
+        particle->texture = *g_part_tex_glow_l01;
         particle->timer = life;
         particle->size = start_size * PARTICLE_SIZE_ONE;
         particle->spin = math_random_int_below(255);

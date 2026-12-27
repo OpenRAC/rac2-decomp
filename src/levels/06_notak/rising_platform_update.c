@@ -19,7 +19,7 @@ extern CollisionHit g_collision_hit_l06;
 extern int g_level_frame_count_l06 MACRO_ADDR;
 
 /* Raise and lower a platform while maintaining its motion sound. */
-void rising_l06_platform_update(Moby *moby)
+void rising_platform_update_l06(Moby *moby)
 {
     Vector oldPosition, oldRotation, delta;
     RisingPlatformVars *state = moby->pvars;
@@ -77,7 +77,7 @@ void rising_l06_platform_update(Moby *moby)
     }
     if (coll_test_point(moby->position, 1, moby, 2.1f) &&
         !(moby->position[2] <= ((PlayerPosition *)&g_hero)->position[2]) &&
-        (!(char *)g_collision_hit_l06.moby || *(short *)((char *)g_collision_hit_l06.moby + 0xAA) != 0xEA3 /* moby class 3747 */))
+        (!(char *)g_collision_hit_l06.moby || g_collision_hit_l06.moby->oclass != 0xEA3 /* moby class 3747 */))
         goto stop;
     {
         VoicePoolRow *sound = VOICE_ROW(state->handle);
@@ -120,7 +120,7 @@ stop:
     state->handle = -1;
     }
     time = (float)g_level_frame_count_l06 * (1.0f / 60.0f);
-    phase = (int)time;
+    phase = time;
     wave = time - (float)phase;
     if (!(phase & 1))
         wave = 1.0f - wave;

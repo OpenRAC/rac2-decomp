@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -20,7 +21,7 @@ extern float g_burst_scale __attribute__((sda));
 extern float g_burst_speed __attribute__((sda));
 
 /* Emit two groups of particles around the object, rotating each emission direction. */
-void SpawnOrientedParticleBursts(char *object, int mode)
+void SpawnOrientedParticleBursts(Moby *object, int mode)
 {
     float rotation[4], direction[4], basis[4], position[4], point[4], velocity[4], offset[4];
     float angle, jitter, scale, speed, spread;
@@ -30,9 +31,9 @@ void SpawnOrientedParticleBursts(char *object, int mode)
     basis[0] = 0.3f;
     basis[1] = -1.0f;
     basis[3] = 1.0f;
-    matrix_mul_vec3(basis, basis, object + 0xc0);
+    matrix_mul_vec3(basis, basis, object->rot_rows[0]);
     angle = 0.0f;
-    FastVecAdd(position, object + 0x10, basis);
+    FastVecAdd(position, object->position, basis);
     math_apply_axis_rotation_to_quat(basis, g_hero.basis, g_hero.basis[1], DEG(20));
     qcopy(direction, basis);
     for (i = 0; i < mode * 20 + 20; i++) {

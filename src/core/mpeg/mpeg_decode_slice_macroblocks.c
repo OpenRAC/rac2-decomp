@@ -153,10 +153,10 @@ int mpeg_handle_skipped_macroblock(MpegDecoder *decoder_ptr, int *pmv, int *moti
     decoder_ptr->dc_reset = 1;
 
     if (decoder_ptr->picture_coding_type == MPEG_PICTURE_P) {
-        *(int *)((char *)pmv + 0x14) = 0;
-        *(int *)((char *)pmv + 0x10) = 0;
-        *(int *)((char *)pmv + 0x4) = 0;
-        *(int *)((char *)pmv + 0x0) = 0;
+        pmv[5] = 0;
+        pmv[4] = 0;
+        pmv[1] = 0;
+        pmv[0] = 0;
     }
 
     if (decoder_ptr->picture_structure == MPEG_FRAME_PICTURE) {

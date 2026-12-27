@@ -5,7 +5,7 @@
 
 /*
  * Class 1481 (MOBY_CLASS_LAVA_GUN).
- * Its update: UpdateHeldBeamWeapon, lava_l00_gun_update, lava_l18_gun_update.
+ * Its update: UpdateHeldBeamWeapon, lava_gun_update_l00, lava_gun_update_l18.
  */
 typedef struct DamoselLavaGunVars {
     /* 0x00 */ u8 pad_00[0x10];

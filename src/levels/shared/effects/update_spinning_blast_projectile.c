@@ -7,9 +7,7 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/render.h"
-
-extern void DeleteMoby(void *object);
-extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
+#include "game/moby.h"
 
 /* UpdateSpinningBlastProjectile is a unit of its own: -G8 reads the turn rate through $gp, and
    part_spawn_two_flare_effects moby_init_state_byte.c is only referenced here. */
@@ -17,10 +15,8 @@ extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 typedef struct { Quad16 next; HitInfo move; Quad16 direction; HitInfo area; } ProjectileWorkspace;
 extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
-extern void make_hit_descriptor(char *, int, int, Quad16 *, float);
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
-extern void part_spawn_two_flare_effects(void *);
 extern CollisionHit g_collision_hit_l12;
 extern float g_spin_rotation_degrees __attribute__((sda));
 

@@ -1,5 +1,6 @@
-/* enemy_aim_at_group_entity_in_cone_short_pal, the PAL copy of enemy_aim_at_group_entity_in_cone_short: the same C, where moby_l01_turn_toward_target
-   becomes moby_l01_turn_toward_target_pal. */
+#include "names.h"
+/* enemy_aim_at_group_entity_in_cone_short_pal, the PAL copy of enemy_aim_at_group_entity_in_cone_short: the same C, where moby_turn_toward_target_l01
+   becomes moby_turn_toward_target_l01_pal. */
 #include "common.h"
 #include "units.h"
 #include "structs/vector.h"
@@ -14,10 +15,10 @@ extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
 extern s32 g_moby_group_count_l11 __attribute__((sda));
 
 extern float g_enemy_aim_max_distance __attribute__((sda));
-extern float g_enemy_l11_aim_cone_degrees __attribute__((sda));
+extern float g_enemy_aim_cone_degrees_l11 __attribute__((sda));
 extern float g_enemy_aim_turn_degrees __attribute__((sda));
 
-extern int moby_l01_turn_toward_target_pal(void *, void *);
+extern int moby_turn_toward_target_l01_pal(void *, void *);
 
 /* Looks for an entity of the object's group that is in range and inside its view cone, and if
    found turns the object toward it and runs the follow-up call with a tiny turn rate. */
@@ -28,7 +29,7 @@ s32 enemy_aim_at_group_entity_in_cone_short_pal(Moby *obj)
     float vec[4];
     u16 *ids;
     Moby *entity;
-    float saved_turn_rate;
+    float savedTurnRate;
     float angle;
     float turn;
 
@@ -57,7 +58,7 @@ s32 enemy_aim_at_group_entity_in_cone_short_pal(Moby *obj)
 
         angle = fast_arc_tan(entity->position[0] - obj->position[0],
                               entity->position[1] - obj->position[1]);
-        if (!(FastDiffRots(obj->rot[2], angle) < g_enemy_l11_aim_cone_degrees * DEG(1)))
+        if (!(FastDiffRots(obj->rot[2], angle) < g_enemy_aim_cone_degrees_l11 * DEG(1)))
             continue;
         if (ids == 0)
             return 0;
@@ -70,10 +71,10 @@ s32 enemy_aim_at_group_entity_in_cone_short_pal(Moby *obj)
                       fast_subtract_rotations(obj->rot[2], angle) >= 0.0f ? -turn : turn);
         FastVecAdd(vec, vec, entity->position);
 
-        saved_turn_rate = state->move.arrive_distance;
+        savedTurnRate = state->move.arrive_distance;
         state->move.arrive_distance = 0.0001f;
-        moby_l01_turn_toward_target_pal(obj, vec);
-        state->move.arrive_distance = saved_turn_rate;
+        moby_turn_toward_target_l01_pal(obj, vec);
+        state->move.arrive_distance = savedTurnRate;
         return 1;
     }
     return 0;

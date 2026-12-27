@@ -29,33 +29,33 @@ typedef struct L02Kind330 {
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
    counter g_level_frame_count_l02 differs from the object's word at +0x330, walks the object's group
    and refreshes every live entity of kind 0xA4E, then registers chickenbot_emit_sparks. */
-void chickenbot_update_group_pulse_color_pal(Moby *moby) {
-    ChickenbotVars *pulse = moby->pvars;
-    L02PairWord colors = g_chickenbot_color_pair;
-    float value;
-    unsigned short *member;
+void chickenbot_update_group_pulse_color_pal(Moby *owner) {
+    ChickenbotVars *vars = owner->pvars;
+    L02PairWord color_pair = g_chickenbot_color_pair;
+    float phase;
+    unsigned short *cursor;
     Moby *entity;
-    L02Kind330 *entity_data;
+    L02Kind330 *ent_vars;
 
-    value = FastAddRotations(pulse->angle, PAL_SPEED(PER_SEC(DEG(720))));
-    pulse->angle = value;
-    value = FastSin(value);
-    pulse->unk_32C = value * 0.5f + 0.5f;
-    moby->glow_color = FastTweenColor(colors.a, colors.b, pulse->unk_32C);
-    if (pulse->unk_330 != g_level_frame_count_l02) {
-        for (member = (unsigned short *)g_moby_group_lists_l02[moby->group];
-             moby->group != 0xFF && moby->group <= g_moby_group_count_l02 && member != 0 &&
-             ((member != 0 && (short)member[-1] >= 0) || member == (unsigned short *)g_moby_group_lists_l02[moby->group]);
-             member++) {
-            entity = &g_moby_pool_start_l02[*member & 0x7FFF];
+    phase = FastAddRotations(vars->angle, PAL_SPEED(PER_SEC(DEG(720))));
+    vars->angle = phase;
+    phase = FastSin(phase);
+    vars->unk_32C = phase * 0.5f + 0.5f;
+    owner->glow_color = FastTweenColor(color_pair.a, color_pair.b, vars->unk_32C);
+    if (vars->unk_330 != g_level_frame_count_l02) {
+        for (cursor = (unsigned short *)g_moby_group_lists_l02[owner->group];
+             owner->group != 0xFF && owner->group <= g_moby_group_count_l02 && cursor != 0 &&
+             ((cursor != 0 && (short)cursor[-1] >= 0) || cursor == (unsigned short *)g_moby_group_lists_l02[owner->group]);
+             cursor++) {
+            entity = &g_moby_pool_start_l02[*cursor & 0x7FFF];
             if (entity == 0)
                 break;
             if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_MEGACORP_CHICKENBOT && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
-                entity_data = entity->pvars;
-                moby_transform_joint_point(entity, 0, (char *)entity_data + 0x220);
-                entity_data->f330 = g_level_frame_count_l02;
+                ent_vars = entity->pvars;
+                moby_transform_joint_point(entity, 0, (char *)ent_vars + 0x220);
+                ent_vars->f330 = g_level_frame_count_l02;
             }
         }
-        gfx_add_draw_callback_first(chickenbot_emit_sparks, moby);
+        gfx_add_draw_callback_first(chickenbot_emit_sparks, owner);
     }
 }

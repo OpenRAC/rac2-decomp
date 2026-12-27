@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3480.
  * Its update: security_robot_update.
@@ -22,8 +24,8 @@ typedef struct SecurityRobotVars {
     /* 0x320 */ f32 anchor[4];
     /* 0x330 */ f32 goal[4];
     /* 0x340 */ f32 turn_center[4];
-    /* 0x350 */ void *partner;
-    /* 0x354 */ s32 child;
+    /* 0x350 */ struct Moby *partner;
+    /* 0x354 */ struct Moby *child;
     /* 0x358 */ f32 turn_speed;
     /* 0x35C */ s32 group;
     /* 0x360 */ s32 aim_target;

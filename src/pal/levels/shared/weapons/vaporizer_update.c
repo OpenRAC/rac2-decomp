@@ -37,10 +37,9 @@ extern float g_fov_tangent_l00 NOT_SDA;
 extern unsigned char g_beam_weapon_index NOT_SDA;
 extern PointLight g_point_lights_l00[];
 extern char g_vaporizer_rumble_waves[];
-extern void gfx_update_frame_time_scales(int);
 extern void hud_add_moby_marker(char *, unsigned int, int, int, int, int, float, float, float);
-extern void ref_L00_003E3A18_00(int);
-extern s32 hero_l00_set_move_state_pal(int, int);
+extern void moby_handler_empty_any(int);
+extern s32 hero_set_move_state_l00_pal(int, int);
 extern void start_equipped_item_animation_pal(void);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void AimAndSpawnBeamWithMuzzleFlashes_pal(char *);
@@ -163,10 +162,10 @@ void vaporizer_update_pal(Moby *object)
             offsets[1] = cursor - base;
             FastMemZero16(cursor, 0x1E00);
         }
-        if (data->weapon_slot >= 0) ref_L00_003E3A18_00(data->weapon_slot);
+        if (data->weapon_slot >= 0) moby_handler_empty_any(data->weapon_slot);
         break;
     case 1:
-        if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        if (g_hero.state.current == HERO_STATE_LOOK) hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
         if (g_hero.item_mode) {
             if (data->scoped == 0) g_render_state_word = 0;
             data->scoped = 1;

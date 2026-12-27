@@ -19,7 +19,7 @@ extern float *g_water_second_ripple_base_vertices[2] __attribute__((sda));
 extern float *g_water_second_ripple_base_uvs[2] __attribute__((sda));
 extern int g_water_second_gs_register_value __attribute__((sda));
 extern int g_water_second_effect_texture __attribute__((sda));
-extern int g_water_l04_second_alpha_2 __attribute__((sda));
+extern int g_water_second_alpha_2_l04 __attribute__((sda));
 extern float g_water_second_wave_segment_count __attribute__((sda));
 extern float g_water_second_ripple_segment_count __attribute__((sda));
 extern float g_water_second_wave_height __attribute__((sda));
@@ -47,7 +47,7 @@ void water_draw_ripple_surface_second(Moby *moby)
     }
     get_moby_color(moby, &red, &green, &blue);
     {
-        int high = (g_water_l04_second_alpha_2 << 24) | (blue << 16);
+        int high = (g_water_second_alpha_2_l04 << 24) | (blue << 16);
         int rgb = high | (green << 8);
         colour = rgb | red;
     }

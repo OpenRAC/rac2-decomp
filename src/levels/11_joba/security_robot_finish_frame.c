@@ -16,8 +16,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-
-extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
+#include "game/animation.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaSmasherRobotVars {
@@ -48,11 +47,9 @@ typedef struct JobaSmasherRobotVars {
 extern void *part_spawn_ground_effect(void *, unsigned int, float, float, int, unsigned int, int, char *, float, int);
 extern Vec4 g_zero_vector_l11 __attribute__((sda));
 
-
 extern void arena_add_waiting_fighter(s32 a0, int a1);
 extern void security_robot_destroy_held_item(char *self, VecQuad *pos);
 extern void gfx_draw_two_layer_glow_sprite(char *a0, char *a1, float a2, int a3, int a4, int a5);
-extern void joint_turn_set_cheat_scale(char *a0, char *a1, int a3, int a4, float a2);
 extern void func_32E480(char *a0, char *a1, float f12, float f13, float f14,
                         int a2, int a3, int a4, int a5);
 
@@ -64,7 +61,7 @@ void security_robot_finish_frame(Moby *object)
     FastDecTimer(&state->fire_timer);
     if (state->child != 0) {
         moby_copy_joint_transform_to_object(object, state->child, 2, 0);
-        *(u16 *)((char *)(long)state->child + 0x34) &= 0xFFFD;
+        state->child->flags &= 0xFFFD;
     }
     if (object->state_time < 0xFFFF)
         object->state_time = object->state_time + 1;
@@ -223,7 +220,7 @@ void security_robot_damage_along_arm_swing(Moby *object)
         moby_transform_joint_to_world(object, 0, start);
         moby_transform_joint_to_world(object, 1, end);
         coll_project_point_on_segment(closest, start, end,
-                         (state->partner) + 0x10);
+                         state->partner->position);
         FastVecSub(remaining, closest, end);
         FastVecSub(span, start, end);
         fraction = FastVecLength(remaining);
@@ -247,16 +244,16 @@ void security_robot_spawn_held_item(Moby *object)
     SecurityRobotVars *state = object->pvars;
     Moby *child = (long)CreateMoby(0x9D8 /* moby class 2520 */);
 
-    state->child = (s32)child;
-    if ((s32)child == 0)
+    state->child = child;
+    if (child == 0)
         return;
     child->update_dist = object->update_dist;
-    *(u16 *)((char *)(long)state->child + 0x32) = (u16)object->draw_dist;
-    *(u8 *)((char *)(long)state->child + 0x31) = 1;
-    *(u64 *)((char *)(long)state->child + 0x38) = object->light;
+    state->child->draw_dist = (u16)object->draw_dist;
+    state->child->in_view = 1;
+    state->child->light = object->light;
     refresh_moby_spatial_bounds((char *)(long)state->child);
-    *(s32 *)((char *)(long)state->child + 0x98) = 0;
-    *(s32 *)(*(char **)((char *)(long)state->child + 0x68) + 0x3C) = 1;
+    state->child->collision = 0;
+    *(s32 *)(state->child->pvars + 0x3C) = 1;
 }
 
 /* security_robot_destroy_held_item is in security_robot_destroy_held_item.c: PAL's level 11 has other code at its place,
@@ -306,7 +303,7 @@ void security_robot_init(Moby *object, int mode, int active) {
         get_moby_color(object, colors, &colors[1], &colors[2]);
         green = colors[1];
         blue = colors[2];
-        set_moby_color((char *)state->child, colors[0], green, blue);
+        set_moby_color(state->child, colors[0], green, blue);
     }
 }
 
@@ -374,7 +371,7 @@ void security_robot_kill(Moby *object, int skip_fade, int reset_now)
         state->part_2B0.scale.f[2] = tiny;
         state->part_2B0.scale.f[1] = tiny;
         state->part_2B0.scale.f[0] = tiny;
-        vec_random_direction((char *)&burst_dir, 1.0f / 60.0f, PER_SEC(3));
+        vec_random_direction(&burst_dir, 1.0f / 60.0f, PER_SEC(3));
         part_spawn_masked_debris(object, 0x20, &burst_dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     object->collision = 0;
@@ -414,14 +411,14 @@ void smasher_robot_update_pairing(Moby *object) {
     if (state->alert_kind == 1) {
         state->hits_left =
             weapon_select_aim_target(object, state->aim_target, 100.0f, 100.0f, 0, 0);
-        state->target_moby = (s32)state->aim.moby;
+        state->target_moby = state->aim.moby;
     } else {
         if (arena_consume_waiting_fighter((int)object->parent, object->oclass) == MOBY_CLASS_RATCHET)
             goto done;
         state->alert_kind = 1;
         state->hits_left =
             weapon_select_aim_target(object, state->aim_target, 100.0f, 100.0f, 0, 0);
-        state->target_moby = (s32)state->aim.moby;
+        state->target_moby = state->aim.moby;
     }
     return;
 
@@ -502,7 +499,7 @@ void smasher_robot_deactivate(Moby *object) {
         FastVecAdd(direction, direction, state->reaction.velocity);
         part_spawn_masked_debris(object, 0x7F0, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
-    slot = (char **)state->child_parts;
+    slot = state->child_parts;
     for (i = 1; i >= 0; i--) {
         if (*slot != 0) {
             *(u16 *)(*slot + 0x34) |= 1;
@@ -565,7 +562,7 @@ char *robot_spawn_debris(Moby *owner, VecQuad *velocity, VecQuad *position, floa
 }
 
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
-void vec_l11_scale_four(WorldQuad *vectors, float scale)
+void vec_scale_four_l11(WorldQuad *vectors, float scale)
 {
     FastVecScale(vectors, vectors, scale);
     FastVecScale(vectors->corners[1], vectors->corners[1], scale);

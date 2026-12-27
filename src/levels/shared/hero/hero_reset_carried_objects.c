@@ -11,7 +11,7 @@
 
 extern void hero_clear_queued_anim(void);
 extern void hero_clear_tracked_slots(void);
-extern int hero_l00_set_move_state(int action, int animate);
+extern int hero_set_move_state_l00(int action, int animate);
 extern int weapon_wheel_draw(void *menu);
 extern void weapon_wheel_update_select(void *selector);
 
@@ -43,7 +43,7 @@ void hero_reset_carried_objects(void) {
     attachment_reset_all();
     g_hero.vehicle_mode = HERO_AS_RATCHET;
     hud_set_slot_contents(0x23, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw, 0, 0);
-    level_run_slot_callback(3);
+    hud_init_element(3);
     {
         Moby *oldActor = g_hero.vehicle_moby;
         if (oldActor != 0)
@@ -71,5 +71,5 @@ void hero_reset_carried_objects(void) {
     g_hero.moby->next_frame_data = handle;
     if (g_hero.state.current != HERO_STATE_CUTSCENE ||
         (g_current_game_mode_alt2 != 2 && g_current_game_mode_alt2 != 6))
-        hero_l00_set_move_state(HERO_STATE_IDLE, 1);
+        hero_set_move_state_l00(HERO_STATE_IDLE, 1);
 }

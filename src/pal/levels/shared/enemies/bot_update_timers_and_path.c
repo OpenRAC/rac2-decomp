@@ -4,10 +4,10 @@
 #include "game/animation.h"
 
 #include "structs/moby.h"
+#include "game/moby.h"
 #include "pvars/bot.h"
 extern void gfx_update_color_fade_pal(void *, unsigned char *);
 extern void moby_pulse_tint_pal(unsigned char *);
-extern int route_get_node_value(unsigned int, int);
 extern unsigned char g_cheat_big_head_clank;
 
 /* Per-frame update for a bot: ticks its timers, refreshes its path and aim, and picks its next waypoint. (PAL: 50 Hz easing rates) */

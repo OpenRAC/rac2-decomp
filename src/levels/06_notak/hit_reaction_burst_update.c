@@ -6,9 +6,6 @@
 #include "game/moby.h"
 #include "structs/camera.h"
 
-extern void *part_spawn_blast_effect_moby(void *, void *, void *, float);
-extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
-    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 /*
  * hit_reaction_burst_update: four-state update of an effect object. State 3 leaves the switch and emits its
  * two particles after it; every other path returns. Built with -frac2-keep-block-order, which keeps
@@ -18,10 +15,10 @@ extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, 
  */
 #include "structs/vector.h"
 #include "structs/impact.h"
-extern int fast_dec_word_timer(void *);
+#include "game/particles.h"
+#include "game/math.h"
 extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, unsigned char);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern CameraSystem g_camera_l06;
 
 extern unsigned char *g_part_tex_trail_l06;

@@ -16,17 +16,17 @@ int creature_push_out_of_coll(Moby *object, MoveController *record) {
     Vec4 initial;
     char *origin = object->position;
     initial.q = 0;
-    initial.f[2] = record->clearance + *(float *)record;
+    initial.f[2] = record->clearance + record->radius;
     offset.q = (VecQuad)initial.q;
-    matrix_mul_vec3((float *)&offset, (float *)&offset, (float *)object->rot_rows);
+    matrix_mul_vec3(&offset, &offset, object->rot_rows);
     FastVecAdd(&position, origin, &offset);
-    if (!coll_test_point(&position, record->flags & 2, object, *(float *)record)) {
+    if (!coll_test_point(&position, record->flags & 2, object, record->radius)) {
         result = 0;
     } else {
         record->wall_moby = g_collision_hit_l13.moby;
         qcopy(record->wall_point, &g_collision_hit_l13.point);
         qcopy(&position, g_collision_hit_l13.pushed.f);
-        FastVecSub((float *)origin, (float *)&position, (float *)&offset);
+        FastVecSub(origin, &position, &offset);
         result = 1;
     }
     return result;

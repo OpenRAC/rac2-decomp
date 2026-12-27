@@ -8,7 +8,7 @@
 extern TrailParticleTypes g_trail_particle_types;
 extern TrailParticleSizes g_trail_particle_sizes;
 extern int g_trail_size_index __attribute__((sda));
-extern char *part_l04_spawn_spinning_pal(void *, void *, void *, int, int, float, float, float);
+extern char *part_spawn_spinning_l04_pal(void *, void *, void *, int, int, float, float, float);
 extern void racer_start_trail_pal(void *, void *, void *, void *);
 
 /* Spawns a line of trail particles from a position along a direction, with a few special coloured ones (PAL). */
@@ -61,7 +61,7 @@ void emit_trail_effects_pal(Moby *owner, void *pos, void *dir, float length)
         frame.offset[2] -= 0.2f;
         if (i == 1 && type >= 0) {
             FastVecAdd(frame.point, frame.point, dir);
-            part_l04_spawn_spinning_pal(frame.offset, frame.point, dir, frame.types.values[type], type,
+            part_spawn_spinning_l04_pal(frame.offset, frame.point, dir, frame.types.values[type], type,
                 magnitude * 0.01f + 0.05f, frame.offset[2] - 0.25f, 0.004f);
         } else {
             racer_start_trail_pal(owner, frame.point, dir, owner->position);

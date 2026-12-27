@@ -4,6 +4,8 @@
 #include "common.h"
 #include "structs/moby.h"
 
+struct Particle;
+
 struct Moby;
 
 /*
@@ -12,7 +14,7 @@ struct Moby;
  */
 typedef struct BarlowEffectEmitterVars {
     /* 0x00 */ s32 unbreakable;
-    /* 0x04 */ struct Moby *child;
+    /* 0x04 */ struct Particle *child;
     /* 0x08 */ u8 pad_08[0x8];
 } BarlowEffectEmitterVars;
 

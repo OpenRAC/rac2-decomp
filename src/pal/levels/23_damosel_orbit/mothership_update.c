@@ -1,4 +1,4 @@
-/* mothership_update_pal, the PAL copy of mothership_update: the same C, where rename level_store_value_pair becomes level_store_value_pair_pal; rename level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_pal; rename cancel_hero_item_animation becomes cancel_hero_item_animation_pal; rename hero_l22_set_move_state becomes hero_l22_set_move_state_pal; rename UpdateShieldHitsAndStrength becomes UpdateShieldHitsAndStrength_pal; scale g_mothership_init_value_a. */
+/* mothership_update_pal, the PAL copy of mothership_update: the same C, where rename level_store_value_pair becomes level_store_value_pair_pal; rename ui_show_help_short_l00 becomes ui_show_help_short_l00_pal; rename cancel_hero_item_animation becomes cancel_hero_item_animation_pal; rename hero_set_move_state_l22 becomes hero_set_move_state_l22_pal; rename UpdateShieldHitsAndStrength becomes UpdateShieldHitsAndStrength_pal; scale g_mothership_init_value_a. */
 /* mothership_update_pal: boss set-up and per-frame refresh for Damosel orbit.
  * Quad v[10] reproduces retail's 0x100 frame; v[2..9] are never touched (allowed by owner
  * ruling of 8 November 2026, precedent moby_rescale_vector.c).
@@ -103,7 +103,7 @@ extern int g_boss_fight_timer;
 extern int g_mothership_blast_reset_flag __attribute__((sda));
 extern int g_charged_blast_fired_flag __attribute__((sda));
 extern int g_charged_blast_armed_flag __attribute__((sda));
-extern int g_charged_l23_blast_timer __attribute__((sda));
+extern int g_charged_blast_timer_l23 __attribute__((sda));
 extern int g_boss_player_seen_flag;
 extern int g_boss_damage_phase_started __attribute__((sda));
 extern int g_enemy_effect_param;
@@ -156,17 +156,17 @@ extern void level_store_value_pair_pal(int, int);
 extern int mothership_call_helper_return_true(void);
 extern int L23_DrawEncounterHud(void);
 extern void cancel_hero_item_animation_pal(void);
-extern int hero_l22_set_move_state_pal(int, int);
-extern int level_l00_call_module_handler_with_arg_9_pal(int, int);
+extern int hero_set_move_state_l22_pal(int, int);
+extern int ui_show_help_short_l00_pal(int, int);
 extern void UpdateShieldHitsAndStrength_pal(Moby *);
 
 /* Initialize the encounter objects and refresh their shared presentation state. */
 void mothership_update_pal(Moby *moby) {
-    VecQuad v[10];
+    VecQuad vecs[10];
     L23Boss *vars = moby->pvars;
-    Moby *entity;
+    Moby *obj;
     Moby *scan;
-    int i, j, class_id, crowd_index, part_index, mode;
+    int i, j, class_id, crowd_count, part_count, mode;
     float health;
 
     fast_dec_word_timer(&g_boss_hud_timer);
@@ -180,7 +180,7 @@ void mothership_update_pal(Moby *moby) {
         g_mothership_blast_reset_flag = 0;
         g_charged_blast_fired_flag = 0;
         g_charged_blast_armed_flag = 0;
-        g_charged_l23_blast_timer = 0;
+        g_charged_blast_timer_l23 = 0;
         g_boss_player_seen_flag = 0;
         g_boss_damage_phase_started = 0;
         vars->m620 = 0;
@@ -217,10 +217,10 @@ void mothership_update_pal(Moby *moby) {
         vars->i408 = 0;
         for (i = 0; i < 8; i++) {
             for (j = 0; j < 3; j++) {
-                qzero(v);
+                qzero(vecs);
                 g_mothership_beam_handles[i][j] = 0;
                 g_mothership_beam_end_handles[i][j] = 0;
-                qcopy(&g_mothership_barrier_points[i][j], v);
+                qcopy(&g_mothership_barrier_points[i][j], vecs);
             }
         }
         for (i = 0; i < 4; i++) g_mothership_effect_handles[i] = 0;
@@ -230,29 +230,29 @@ void mothership_update_pal(Moby *moby) {
         vars->f57C = 0.09817477f;
         vars->i578 = 0;
         g_enemy_relocate_count = 0;
-        crowd_index = 0;
-        part_index = 0;
+        crowd_count = 0;
+        part_count = 0;
         if (g_mothership_moby_begin < g_mothership_moby_end) {
         for (; &g_mothership_moby_begin[i] < g_mothership_moby_end; i++) {
-                entity = &g_mothership_moby_begin[i];
-                class_id = entity->oclass;
+                obj = &g_mothership_moby_begin[i];
+                class_id = obj->oclass;
                 if (class_id == 0x7E5) {
-                    g_mothership_crowd_mobys[crowd_index++] = entity;
+                    g_mothership_crowd_mobys[crowd_count++] = obj;
                 } else if (class_id == 0x27D) {
-                    qcopy(v, entity->position);
-                    qcopy(g_hero.motion.pos, entity->position);
+                    qcopy(vecs, obj->position);
+                    qcopy(g_hero.motion.pos, obj->position);
                 } else if (class_id == 0xF7E) {
-                    vars->parts[part_index++] = entity;
+                    vars->parts[part_count++] = obj;
                 } else if (class_id == 0x120F) {
-                    vars->m610 = entity;
+                    vars->m610 = obj;
                 } else if (class_id == 0x123C) {
-                    vars->m614 = entity;
+                    vars->m614 = obj;
                 } else if (class_id == MOBY_CLASS_MOTHERSHIP_BOSS_PART) {
-                    g_mothership_part_moby = entity;
+                    g_mothership_part_moby = obj;
                 } else if (class_id == MOBY_CLASS_TRIGGER_ZONE) {
                     L23Tint *tint;
-                    g_mothership_moby = entity;
-                    entity->update_dist = 255;
+                    g_mothership_moby = obj;
+                    obj->update_dist = 255;
                     tint = g_mothership_moby->pvars;
                     tint->r = 0;
                     tint->g = 0;
@@ -260,20 +260,20 @@ void mothership_update_pal(Moby *moby) {
                 }
         }
         }
-        FastVecSub(v, v, g_hero.motion.gravity_point);
-        g_mothership_surface_radius = FastVecLength(v);
-        v[1] = 0;
-        ((float *)&v[1])[0] = 500.0f;
-        ((float *)&v[1])[1] = 500.0f;
-        ((float *)&v[1])[2] = 430.0f;
-        mothership_project_point_onto_surface(&v[1], 0.0f);
-        qcopy(&g_boss_target_pos_a, &v[1]);
-        v[1] = 0;
-        ((float *)&v[1])[0] = 500.0f;
-        ((float *)&v[1])[1] = 500.0f;
-        ((float *)&v[1])[2] = 552.0f;
-        mothership_project_point_onto_surface(&v[1], 0.0f);
-        qcopy(&g_boss_target_pos_b, &v[1]);
+        FastVecSub(vecs, vecs, g_hero.motion.gravity_point);
+        g_mothership_surface_radius = FastVecLength(vecs);
+        vecs[1] = 0;
+        ((float *)&vecs[1])[0] = 500.0f;
+        ((float *)&vecs[1])[1] = 500.0f;
+        ((float *)&vecs[1])[2] = 430.0f;
+        mothership_project_point_onto_surface(&vecs[1], 0.0f);
+        qcopy(&g_boss_target_pos_a, &vecs[1]);
+        vecs[1] = 0;
+        ((float *)&vecs[1])[0] = 500.0f;
+        ((float *)&vecs[1])[1] = 500.0f;
+        ((float *)&vecs[1])[2] = 552.0f;
+        mothership_project_point_onto_surface(&vecs[1], 0.0f);
+        qcopy(&g_boss_target_pos_b, &vecs[1]);
         qcopy(moby->position, &g_mothership_start_position);
         mothership_project_point_onto_surface(moby->position, g_boss_surface_height);
         moby->draw_dist = 255;
@@ -370,13 +370,13 @@ void mothership_update_pal(Moby *moby) {
             g_hero.move_lock_timer = 17;
             pad->pressed = 0;
             g_boss_hud_timer = PAL_FRAMES(g_mothership_init_value_a);
-            level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x106b), -1);
+            ui_show_help_short_l00_pal(GetLocalizedString(0x106b), -1);
         } else if (g_boss_part_age_counter < 30) {
             g_hero.state.current = HERO_STATE_IDLE;
             cancel_hero_item_animation_pal();
             release_moby_animation_slot(g_hero.moby, (&g_hero.vehicle_hp));
             g_hero.giant_clank_high_jump = 0;
-            hero_l22_set_move_state_pal(HERO_STATE_IDLE, 1);
+            hero_set_move_state_l22_pal(HERO_STATE_IDLE, 1);
         }
     }
     gravity_get_up_direction(moby->position, vars->m410, 0);

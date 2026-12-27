@@ -15,18 +15,18 @@
 #include "game/collision.h"
 #include "structs/collision.h"
 
-/* What ref_L04_003EDD40_02 returns for a moby. */
+/* What return_zero_l00 returns for a moby. */
 
-/* What ref_L04_003EDD40_05 returns for a moby. */
+/* What moby_get_target_info returns for a moby. */
 
 /* In level 04 these resolve to GetFirstMobyInGroup (GetFirstMobyInGroup), update_moby_animation_state,
-   return_l00_zero, moby_copy_hero_light, refresh_moby_spatial_bounds, moby_get_target_info and STUB_printf. */
+   return_zero_l00, moby_copy_hero_light, refresh_moby_spatial_bounds, moby_get_target_info and STUB_printf. */
 
 /* The probe CollLine and coll_process_hit test with. */
 
 /* The radius comes first: the EE ABI keeps the order within each register bank. */
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern void part_l04_spawn_burst_pal(void *, void *, int, int);
+extern void part_spawn_burst_l04_pal(void *, void *, int, int);
 extern CollisionHit g_collision_hit_l04;
 
 extern unsigned char *g_nearby_mobys_l04[];
@@ -53,25 +53,25 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars)
 {
     unsigned char *vars_bytes = vars;
     float radius = *(float *)(vars_bytes + 0x70) * *(float *)(vars_bytes + 0x7C);
-    float angle = 0.0f, angle0 = 0.0f, angle1 = 0.0f, sign = 0.0f;
-    int count, n, side, i = 0;
+    float angle = 0.0f, angle_from = 0.0f, angle_to = 0.0f, sign = 0.0f;
+    int index, count, side, i = 0;
     int sound_id = 10, sound_arg = 0;
     int ray_mask = 18;
     void *ray_result = 0;
     int spark_kind = 8, spark_arg = 0;
     if (radius < 0.75f) radius = 0.75f;
-    n = coll_process_hit(radius, moby->position, 16, *(void **)(vars_bytes + 0x74), 0);
-    for (count = 0; count < n; count++) {
-        if (g_nearby_mobys_l04[count] == *(unsigned char **)(vars_bytes + 0x74)) continue;
+    count = coll_process_hit(radius, moby->position, 16, *(void **)(vars_bytes + 0x74), 0);
+    for (index = 0; index < count; index++) {
+        if (g_nearby_mobys_l04[index] == *(unsigned char **)(vars_bytes + 0x74)) continue;
         if (*(float *)(vars_bytes + 0x7C) > 0) {
-            angle = fast_arc_tan(*(float *)(g_nearby_mobys_l04[count] + 0x10) - moby->position[0],
-                                  *(float *)(g_nearby_mobys_l04[count] + 0x14) - moby->position[1]);
+            angle = fast_arc_tan(*(float *)(g_nearby_mobys_l04[index] + 0x10) - moby->position[0],
+                                  *(float *)(g_nearby_mobys_l04[index] + 0x14) - moby->position[1]);
             if (FastDiffRots(angle, moby->rot[2]) > 0.741765f) continue;
-            angle = fast_arc_tan(vec_distance_xy(moby->position, g_nearby_mobys_l04[count] + 0x10),
-                                  *(float *)(g_nearby_mobys_l04[count] + 0x18) - moby->position[2]);
+            angle = fast_arc_tan(vec_distance_xy(moby->position, g_nearby_mobys_l04[index] + 0x10),
+                                  *(float *)(g_nearby_mobys_l04[index] + 0x18) - moby->position[2]);
             if (FastDiffRots(angle, -moby->rot[1]) > 0.52359885f) continue;
         }
-        if (fast_vec_dist(moby->position, (char *)g_nearby_mobys_l04[count] + 0x10) > radius * 0.75f) {
+        if (fast_vec_dist(moby->position, (char *)g_nearby_mobys_l04[index] + 0x10) > radius * 0.75f) {
             B990Impact impact;
             impact.source = *(void **)(vars_bytes + 0x74);
             impact.flags = 0x230000;
@@ -80,13 +80,13 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars)
             impact.objectClass = moby->oclass;
             impact.strength = 1.0f;
             impact.unk20 = 0x230000;
-            angle = fast_arc_tan(*(float *)(g_nearby_mobys_l04[count] + 0x10) - moby->position[0],
-                                  *(float *)(g_nearby_mobys_l04[count] + 0x14) - moby->position[1]);
+            angle = fast_arc_tan(*(float *)(g_nearby_mobys_l04[index] + 0x10) - moby->position[0],
+                                  *(float *)(g_nearby_mobys_l04[index] + 0x14) - moby->position[1]);
             impact.vector[0] = FastCos(angle);
             impact.vector[1] = FastSin(angle);
             impact.vector[2] = 1.0f;
             impact.vector[3] = 5627.925f;
-            QueueMobyImpact(g_nearby_mobys_l04[count], &impact);
+            QueueMobyImpact(g_nearby_mobys_l04[index], &impact);
             PlayMobySound(sound_id, sound_arg, *(void **)(vars_bytes + 0x74));
         }
     }
@@ -96,15 +96,15 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars)
     for (side = 0; side < 2; side++) {
         sign = (side & 1) ? 1.0f : -1.0f;
         for (i = 0; i < 5; i++) {
-            angle0 = FastNormalizeAngle(IntToFloat(i) * sign * 0.13962637f);
-            angle1 = FastNormalizeAngle(IntToFloat(i + 1) * sign * 0.13962637f);
-            vec_build_spherical_offset(ray[0], range, FastAddRotations(angle0, moby->rot[2]), -moby->rot[1]);
-            vec_build_spherical_offset(ray[1], range, FastAddRotations(angle1, moby->rot[2]), -moby->rot[1]);
+            angle_from = FastNormalizeAngle(IntToFloat(i) * sign * 0.13962637f);
+            angle_to = FastNormalizeAngle(IntToFloat(i + 1) * sign * 0.13962637f);
+            vec_build_spherical_offset(ray[0], range, FastAddRotations(angle_from, moby->rot[2]), -moby->rot[1]);
+            vec_build_spherical_offset(ray[1], range, FastAddRotations(angle_to, moby->rot[2]), -moby->rot[1]);
             add_vectors(ray[2], ray[0], moby->position);
             add_vectors(ray[2], ray[1], moby->position);
             if (CollLine(ray[0], ray[1], ray_mask, *(void **)(vars_bytes + 0x74), ray_result)) {
                 vec_build_spherical_offset(ray[2], PAL_SPEED(PER_SEC(20)), moby->rot[2], -moby->rot[1]);
-                part_l04_spawn_burst_pal((Vec4 *)g_collision_hit_l04.point.i, ray[2], spark_kind, spark_arg);
+                part_spawn_burst_l04_pal((Vec4 *)g_collision_hit_l04.point.i, ray[2], spark_kind, spark_arg);
             }
         }
     }

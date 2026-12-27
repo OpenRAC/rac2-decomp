@@ -21,7 +21,7 @@ extern s32 weapon_select_aim_target(void *, s32, void *, s32, f32, f32);
 void UpdatePhasedDamageState_pal(Moby *moby)
 {
     SiberiusBossVars *vars = moby->pvars;
-    Moby *child;
+    Moby *part;
     f32 damage, scale;
 
     if (moby->state == 0) {
@@ -34,17 +34,17 @@ void UpdatePhasedDamageState_pal(Moby *moby)
         vars->info.look_height = FloatToInt(11.2f);
         vars->info.morph = 1;
         moby->update_dist = 255;
-        child = CreateMoby(0xD41);
-        if (child) {
-            moby_init_child_from_parent(child, moby);
-            child->flags |= 0x400;
-            vars->main_part = child;
+        part = CreateMoby(0xD41);
+        if (part) {
+            moby_init_child_from_parent(part, moby);
+            part->flags |= 0x400;
+            vars->main_part = part;
         }
-        child = CreateMoby(MOBY_CLASS_UNKNOWN_THIEFS_WEAPON);
-        if (child) {
-            moby_init_child_from_parent(child, moby);
-            vars->child = child;
-            child->flags |= 0x100;
+        part = CreateMoby(MOBY_CLASS_UNKNOWN_THIEFS_WEAPON);
+        if (part) {
+            moby_init_child_from_parent(part, moby);
+            vars->child = part;
+            part->flags |= 0x100;
         }
         if (vars->info.max_health == 0) {
             vars->info.max_health = 100;
@@ -74,11 +74,11 @@ void UpdatePhasedDamageState_pal(Moby *moby)
 
         g_boss_hit_counters[vars->info.hit_kind] += amount;
         vars->fade.color[0] = 150;
-        gfx_start_color_fade_pal(moby, (u8 *)vars + 0x160, amount);
+        gfx_start_color_fade_pal(moby, &vars->fade, amount);
         if (vars->tier < 2)
-            ApproachValue((f32 *)&vars->info.health, vars->health_goal, damage);
+            ApproachValue(&vars->info.health, vars->health_goal, damage);
         else
-            ApproachValue((f32 *)&vars->info.health, 0.0f, damage);
+            ApproachValue(&vars->info.health, 0.0f, damage);
         if (vars->info.morph == 2) {
             if ((f32)vars->tier <= 1.0f)
                 vars->info.health = vars->health_goal;

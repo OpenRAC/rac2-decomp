@@ -10,6 +10,7 @@
  */
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/camera.h"
 extern int g_camera_setup_state_a SDATA(D_L00_001B1580), g_camera_setup_state_b SDATA(D_L00_001B1584);
 extern int g_camera_default_angle_short SDATA(D_L00_001B1514), g_camera_default_frame_count SDATA(D_L00_001B1518);
 extern float g_camera_default_view_x SDATA(D_L00_001B14A0), g_camera_default_view_y SDATA(D_L00_001B14A4);
@@ -19,8 +20,6 @@ extern int g_cam_collision_mask_saved_l00;
 extern CameraSystem g_camera_l00;
 
 extern void cam_follow_init_from_hero(unsigned char *);
-extern void cam_init_state_vectors(char *);
-extern void cam_follow_update_orientation(int);
 
 typedef struct {
     short h0, h2;
@@ -75,12 +74,12 @@ void follow_camera_setup_pal(CameraOwner *owner)
     PlaneState *plane;
     TrackerState *tracker;
     float distance;
-    unsigned char *initial_position = &g_hero.motion;
+    unsigned char *initialPosition = &g_hero.motion;
     Hero *hero;
     g_camera_setup_state_a = 0;
     g_camera_setup_state_b = 0;
-    qcopy(camera, initial_position);
-    hero = initial_position - 0x80;
+    qcopy(camera, initialPosition);
+    hero = initialPosition - 0x80;
     camera->fB0 = 1.5f;
     camera->iC0 = ((int)hero->moby);
     camera->bC4 = 0;

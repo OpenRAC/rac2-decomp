@@ -12,17 +12,17 @@
 extern int g_level_frame_count_l01;
 extern float level_get_water_height_pal(void);
 extern void *part_spawn_water_drop_pal(void *, void *, int, int);
-extern float g_water_l01_height[];
+extern float g_water_height_l01[];
 
 /* Spawns a water splash at the moby: an optional ring effect, drifting bubbles and flying drops (PAL). */
 void part_spawn_water_splash_pal(Moby *moby, int bubbles, int drops, int splash)
 {
     float velocity[4], position[4];
     float height, angle, radius, size;
-    BurstingPodVars *vars = moby->pvars;
+    BurstingPodVars *state = moby->pvars;
     void *effect;
     int i, j, type, lifetime;
-    if (g_level_frame_count_l01 - vars->last_stage < 11)
+    if (g_level_frame_count_l01 - state->last_stage < 11)
         return;
     height = level_get_water_height_pal();
     if (splash) {
@@ -41,7 +41,7 @@ void part_spawn_water_splash_pal(Moby *moby, int bubbles, int drops, int splash)
         velocity[2] = height;
         size = math_random_float_range(0.3f, 0.6f);
         type = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-        part_spawn_ripple(velocity, g_water_l01_height, type, size, 5250.0f);
+        part_spawn_ripple(velocity, g_water_height_l01, type, size, 5250.0f);
       } while (i != 0);
     }
     if (drops > 0) {
@@ -61,5 +61,5 @@ void part_spawn_water_splash_pal(Moby *moby, int bubbles, int drops, int splash)
         part_spawn_water_drop_pal(position, velocity, type, lifetime);
       } while (j != 0);
     }
-    vars->last_stage = g_level_frame_count_l01;
+    state->last_stage = g_level_frame_count_l01;
 }

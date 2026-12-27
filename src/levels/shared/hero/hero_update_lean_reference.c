@@ -14,6 +14,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "structs/vector.h"
+#include "game/math.h"
 
 typedef struct {
     int a;
@@ -39,7 +40,7 @@ typedef struct {
 extern char  D_L00_001B8C80_2[];
 extern CollisionHit g_collision_hit_l00;
 
-extern void ref_L00_002B9598_0(int);
+extern void hero_slide_along_wall_any(int);
 /* Tilts the hero toward a reference up vector (the one at 0x2A0, or world up adjusted in mode
    2). In mode 1 with the halfword at 0x34E set, it also moves the position so that the point 0.8
    units up the hero's body stays where it was. */
@@ -56,12 +57,12 @@ void hero_update_lean_reference(void)
     old_center_offset.c = 0.8f;
     new_center_offset.c = 0.8f;
     transform_vector(&old_center_offset, &old_center_offset, ((ResidentState *)&g_hero));
-    vec_copy(&target_up, (VecQuad *)g_hero.ground_normal);
+    vec_copy(&target_up, g_hero.ground_normal);
     if (g_hero.gravity_mode == HERO_GRAVITY_TOWARD_REFERENCE_POINT) {
         FastVecScale(&target_up, g_hero.gravity_dir, -1.0f);
     }
     if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL && (g_hero.air_frames < 10 || g_hero.ground_distance < 1.0f))
-        vec_copy(&target_up, (VecQuad *)g_hero.ground_normal);
+        vec_copy(&target_up, g_hero.ground_normal);
     if (g_hero.air_frames != 0 && g_hero.ground_tilt_timer != 0) {
         lo = 0.001f;
         hi = lo;
@@ -162,7 +163,7 @@ void hero_steer_reference_point(void)
     g_hero.run_blend = FastVecDot(delta, desired);
     desired_length = FastVecLength(desired);
     if (desired_length > 0.0f) g_hero.run_blend /= desired_length * PER_SEC(5.9f);
-    ref_L00_002B9598_0(0);
+    hero_slide_along_wall_any(0);
     if (g_hero.ice_ground_pitch < DEG(1) && g_hero.ground_pitch > DEG(5))
         FastVecScale(g_hero.motion.velocity, g_hero.motion.velocity, FastCos(g_hero.ground_pitch));
     g_hero.ice_ground_pitch = g_hero.ground_pitch;
@@ -171,7 +172,6 @@ void hero_steer_reference_point(void)
 
 /* The resident block the slot table lives in, and the two vector helpers. */
 
-extern float math_shortest_angle_delta(int selector, float from, float to);
 /* Transform the direction into resident space and return its selected angle delta. */
 float hero_get_direction_angle_delta(void *direction, int selector)
 {
@@ -192,7 +192,7 @@ int hero_play_sound(int index, int flags)
 void hero_queue_delayed_event(int event_id, int delay, int event_arg)
 {
     Hero *hero = &g_hero;
-    short *entry = (short *)hero->delayed_sounds;
+    short *entry = hero->delayed_sounds;
     int i;
     for (i = 0; i < 8; i++, entry += 4) {
         if (entry[0] != 0)
@@ -217,7 +217,6 @@ extern struct {
     u8 pad149e[0x23EC - 0x149E];
     DelayedSlot_9CA8 slots[8];
 } D_00189E20_9CA8;
-extern int FastDecTimer(void *);
 /* Ticks the timer of each of the eight entries; one whose timer reports 2 is cleared and
    fires: id 0x16 calls hero_play_footstep_sound_dust with the resident byte at +0x149D, any other id
    goes to hero_play_sound with the entry's argument. */
@@ -238,11 +237,7 @@ void UpdateDelayedSounds(void)
 }
 
 extern CameraSystem g_camera_l00;
-extern void euler_to_matrix(void *a, void *b);
 
-extern void anim_start_object_at_frame(int a0, int a1);
-
-extern void level_apply_nearest_env_preset(void *p);
 /* The resident block, as far as hero_reset_position_and_direction touches it. */
 /* Reset the hero position and direction, the resident movement state and the related level objects. */
 void hero_reset_position_and_direction(void *position, void *direction, int sound, int refresh)
@@ -251,10 +246,10 @@ void hero_reset_position_and_direction(void *position, void *direction, int soun
     HeroMotion *hero = &g_hero.motion;
     qcopy(hero, position);
     res = (Hero *)((char *)hero - 0x80);
-    qcopy(((char *)res->moby) + 0x10, position);
+    qcopy(res->moby->position, position);
     qcopy(hero->rot, direction);
     euler_to_matrix(res, hero->rot);
-    euler_rotation_basis(((char *)res->moby) + 0xC0, hero->rot);
+    euler_rotation_basis(res->moby->rot_rows[0], hero->rot);
     hero_reset_speeds_and_vectors();
     moby_trail_end((char *)hero + 0x1860);
     moby_trail_end((char *)hero + 0x19B0);
@@ -266,13 +261,13 @@ void hero_reset_position_and_direction(void *position, void *direction, int soun
     cancel_hero_item_animation();
     attachment_reset_all();
     if (sound != -1)
-        hero_l00_set_move_state(sound, 2);
-    anim_start_object_at_frame(*(u8 *)(((char *)res->moby) + 0x43), *(u8 *)(((char *)res->moby) + 0x41));
+        hero_set_move_state_l00(sound, 2);
+    anim_start_object_at_frame(res->moby->next_seq, res->moby->next_frame);
     if (res->state.control_mode == 0x11)
         g_camera_l00.in_water = 1;
     else
         g_camera_l00.in_water = 0;
-    hero_l00_update_ground_contact();
+    hero_update_ground_contact_l00();
     if (fast_vec_dist(g_hero.motion.pos, g_hero.ground_point) < 1.0f)
         qcopy(g_hero.motion.pos, g_hero.ground_point);
     tracked_moby_set_state(0, 0);
@@ -309,9 +304,6 @@ extern struct {
     u8 pad0[0x150];
     float x, y, z;
 } D_L00_001B8C80_A508;
-extern void euler_rotation_basis(void *dst, void *v);
-extern void multiply_matrix3x3(void *dst, void *a, void *b);
-extern void mat_get_euler_angles(void *src, void *dst);
 /* Once per hero state, set up the object at resident +0x1220 (the special case uses a stored angle
    and the level vector at +0x150 of the block hero_probe_ground_slope_ahead queries, otherwise the unit scale
    and the parent transform) and pass the composed transform to the object at +0xF0.

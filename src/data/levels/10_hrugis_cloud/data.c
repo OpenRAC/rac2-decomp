@@ -25,6 +25,6 @@ char g_cloud_path_points[80] DATA_SECTION(D_L10_002BAC40) = {
 #include "data_inc/D_L10_002BAC40.inc"
 };
 
-char g_str_l10_zone_trigger_debug[80] DATA_SECTION(D_L10_002BDBB0) = {
+char g_str_zone_trigger_debug_l10[80] DATA_SECTION(D_L10_002BDBB0) = {
 #include "data_inc/D_L10_002BDBB0.inc"
 };

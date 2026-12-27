@@ -29,7 +29,7 @@ extern Moby *part_spawn_shockwave_ring(void *parent, void *position, void *unk_v
 
 /* Makes a small explosion of three firework shells, with two shockwave rings if there is a parent and a flash of light
    if flash_radius is not 0. A radius below 0 takes the usual 13. */
-void part_l00_spawn_explosion_burst(Moby *parent, void *position, float scale, float flash_radius)
+void part_spawn_explosion_burst_l00(Moby *parent, void *position, float scale, float flash_radius)
 {
     BurstVector zero;
     BurstPaletteA start_palette, end_palette;

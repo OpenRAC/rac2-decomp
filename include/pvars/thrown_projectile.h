@@ -5,7 +5,7 @@
 
 /*
  * Class 3355.
- * Its update: thrown_l11_projectile_update.
+ * Its update: thrown_projectile_update_l11.
  */
 typedef struct ThrownProjectileVars {
     /* 0x00 */ f32 start_velocity[4];

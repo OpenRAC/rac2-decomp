@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 #include "globals/pause_cinema_controller.h"
 
 extern PauseCinemaController g_pause_cinema_controller;
@@ -8,7 +9,6 @@ extern unsigned char g_mission_active_flag[] __attribute__((sda));
 extern int g_menu_text_id_table[];
 extern void menu_ring_list_step_backward(s32 *);
 extern void menu_ring_list_step_forward(s32 *);
-extern s32 menu_is_index_allowed(s32);
 
 /* Refreshes which planets can be picked in the level select list and handles the buttons: open, close, or choose a planet. */
 int RebuildLevelSelectAvailability(int flags)

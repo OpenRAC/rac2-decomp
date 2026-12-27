@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/water_pool.h"
 #include "moby_classes.h"
 #include "pvars/water_patch.h"
 #include "structs/moby.h"
@@ -22,24 +23,11 @@ extern int g_water_patch_buffer[];
 extern WaterHeaderSlots g_water_header_slots[];
 extern void level_start_fixed_effect(void);
 
-typedef struct {
-    int count, activeCount;
-    u8 *tiles;
-    u8 *parameters;
-    u16 *masks;
-    int *counts;
-    int *buffer;
-    WaterHeaderSlots *slots;
-    int *slotCount, *used;
-    u8 *owner;
-    void (*draw)(void);
-    void (*enqueue)(void (*)(void *), void *);
-} WaterContext;
 
 /* Runs a patch of water (moby class 4685). It builds and draws the water tiles and turns on the objects linked to it. */
 void water_patch_update(Moby *object)
 {
-    WaterContext context;
+    WaterBody water;
     WaterPatchVars *state;
     Moby *controller = g_hero.ship_moby;
     int count;
@@ -55,38 +43,38 @@ void water_patch_update(Moby *object)
     if (state == 0)
         return;
     count = 1;
-    if (state->slot_index != -1)
-        count = g_water_patch_slot_counts[state->slot_index];
-    count += state->extra_splashes;
-    context.count = 6;
-    context.activeCount = count;
-    context.slotCount = &g_water_patch_slot_count;
-    context.used = &g_water_patch_used;
-    context.tiles = g_water_tile_grid;
-    context.parameters = g_water_patch_parameters;
-    context.masks = g_water_patch_masks;
-    context.counts = g_water_patch_slot_counts;
-    context.buffer = g_water_patch_buffer;
-    context.slots = g_water_header_slots;
-    context.owner = object;
-    context.draw = level_start_fixed_effect;
-    context.enqueue = gfx_add_draw_callback_third;
+    if (state->tile_group != -1)
+        count = g_water_patch_slot_counts[state->tile_group];
+    count += state->first_tile;
+    water.tile_total = 6;
+    water.tile_end = count;
+    water.model_count = &g_water_patch_slot_count;
+    water.model_words_used = &g_water_patch_used;
+    water.tiles = g_water_tile_grid;
+    water.tile_places = g_water_patch_parameters;
+    water.tile_blocks = g_water_patch_masks;
+    water.tile_counts = g_water_patch_slot_counts;
+    water.model_words = g_water_patch_buffer;
+    water.models = g_water_header_slots;
+    water.moby = object;
+    water.draw = level_start_fixed_effect;
+    water.add_draw_callback = gfx_add_draw_callback_third;
     switch (object->state) {
     case 0:
-        water_init_object((u8 *)&context);
-        water_add_splash_entry((u32)object, state->depth);
+        water_init_object(&water);
+        water_add_splash_entry((u32)object, state->splash_height);
     case 1:
-        water_update_controller((char *)&context);
+        water_update_controller(&water);
         break;
     case 2:
         absent = -1;
-        water_advance_controller_state((u8 *)&context);
+        water_advance_controller_state(&water);
         child = (int *)state->children;
         for (remaining = 3; remaining >= 0; --remaining, ++child) {
             if (*child != absent)
-                moby_set_flag_bit(&g_moby_pool_start_l20[*child], state->enable);
+                moby_set_flag_bit(&g_moby_pool_start_l20[*child], state->is_frozen);
         }
         break;
     }
-    water_update_ripple_patches((u8 *)&context);
+    water_update_ripple_patches(&water);
 }

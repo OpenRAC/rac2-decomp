@@ -2,13 +2,12 @@
 #include "game/gameplay.h"
 
 extern void SetupGifPaging(int a);
-extern void module_l00_call_handler_15(void);
 
 /* Brackets a level module handler call with GIF paging setup and flush, then returns zero. */
-int level_l00_run_setup_return_zero_3_pal(void)
+int level_run_setup_return_zero_3_l00_pal(void)
 {
     SetupGifPaging(0);
-    module_l00_call_handler_15();
+    ui_draw_help_log_screen_l00();
     DoGifPaging();
     return 0;
 }

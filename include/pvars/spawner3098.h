@@ -5,7 +5,7 @@
 
 /*
  * Class 3098 (MOBY_CLASS_SPAWNER).
- * Its update: spawner_l08_update.
+ * Its update: spawner_update_l08.
  */
 typedef struct Spawner3098Vars {
     /* 0x000 */ MobyBlocks blocks;

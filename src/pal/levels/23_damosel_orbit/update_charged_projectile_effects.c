@@ -1,3 +1,4 @@
+#include "names.h"
 /* UpdateChargedProjectileEffects_pal, the PAL copy of UpdateChargedProjectileEffects: the same C, where rename part_spawn_homing_trail becomes part_spawn_homing_trail_pal; rename SpawnExplosion becomes SpawnExplosion_pal; rename part_spawn_spark becomes part_spawn_spark_pal; rename part_spawn_short_lived becomes part_spawn_short_lived_pal; lit 1.0f becomes 1.2f. */
 #include "common.h"
 #include "pal_units.h"
@@ -10,9 +11,9 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/particles.h"
 #include "globals/screen_effect.h"
 
-extern void part_spawn_random_direction_effect(void *, float, float);
 typedef union { unsigned int q __attribute__((mode(TI))); struct { float x,y,z,w; } f; } V413;
 typedef struct {
     V413 velocity;
@@ -24,7 +25,7 @@ typedef struct {
     int override;
     char pad48[8];
     V413 direction;
-} State413;
+} ChargedProjectileEffectsState;
 typedef struct { float inner, outer; char pad[8]; V413 position; } Light413;
 extern int g_hero_charged_shot_moby __attribute__((sda)), g_enemy_charged_shot_moby __attribute__((sda));
 extern int g_hero_charge_sound_handle __attribute__((sda)), g_enemy_charge_sound_handle __attribute__((sda));
@@ -32,16 +33,15 @@ extern float g_effect_factor_default __attribute__((sda)), g_effect_factor_alt _
 extern int g_hero_special_mode MACRO_ADDR;
 extern ScreenEffect g_screen_effect[] __attribute__((sda));
 extern int g_charged_shot_flag;
-extern int g_frame_l23_counter;
+extern int g_frame_counter_l23;
 extern float g_mothership_knockback_scale;
-extern char g_hit_l23_moby_list[];
+extern char g_hit_moby_list_l23[];
 /* sda: one la macro per use, so its address is not kept across the loop. */
-extern char g_zero_l23_vec[] __attribute__((sda));
+extern char g_zero_vec_l23[] __attribute__((sda));
 /* Unsized view: read through a separate lui rather than the small-data lw macro. */
 extern unsigned char *g_spark_color_ptr[];
 extern Light413 g_light_effect_table[];
 extern void part_spawn_homing_trail_pal(int,void*,void*);
-extern void part_spawn_glow_record(void*,int,int,int,int,float,float);
 extern short gfx_add_point_light(void*,int,float,float);
 extern void DeleteMoby(int);
 extern int coll_process_hit(void*,int,void*,int,float);
@@ -55,19 +55,19 @@ extern char *part_spawn_short_lived_pal(void*,void*,int,void*);
 void UpdateChargedProjectileEffects_pal(Moby *projectile)
 {
     struct { V413 velocity, random, position, scaled, matrix[3], rotation, normalized, temp; } frame;
-    State413 *state;
-    int *handle = &g_enemy_charged_shot_moby;
+    ChargedProjectileEffectsState *state;
+    int *shot_slot = &g_enemy_charged_shot_moby;
     int i, j, hit, color;
-    float radius, spread, fade, factor;
-    char *particle_data;
+    float radius, spread, fade, turn_rate;
+    char *sub;
     Particle *particle;
-    if ((int)projectile->parent == (int)g_hero.moby) handle=&g_hero_charged_shot_moby;
+    if ((int)projectile->parent == (int)g_hero.moby) shot_slot=&g_hero_charged_shot_moby;
     state = projectile->pvars;
     switch (projectile->state) {
     case 0: {
         float charge;
         if (state->triggered && (g_hero.vehicle_mode==HERO_AS_GIANT_CLANK || !state->kind)) {
-            if (!state->charge && handle==&g_enemy_charged_shot_moby) {
+            if (!state->charge && shot_slot==&g_enemy_charged_shot_moby) {
                 g_screen_effect[0].enabled=1;
                 g_screen_effect[0].color=0xFFFF00;
             }
@@ -120,7 +120,7 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
                 outer=g_light_effect_table[state->light].outer*0.8f;
                 inner=g_light_effect_table[state->light].inner;
                 g_light_effect_table[state->light].outer=math_random_float_range(inner < outer ? inner : outer,inner);
-            } else if (!(g_frame_l23_counter&3)) {
+            } else if (!(g_frame_counter_l23&3)) {
                 state->light=gfx_add_point_light(projectile->position,0,0.0f,0.0f);
             }
         } else {
@@ -161,8 +161,8 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
         else vec_scale_to_length(&frame.scaled,projectile->rot_rows,extra);
         vec_scale_to_length(&frame.normalized,&frame.position,1.0f);
         FastVecCross(&frame.rotation,projectile->rot_rows[2],&frame.normalized);
-        if (state->kind) factor=g_effect_factor_alt; else factor=g_effect_factor_default;
-        FastVecScale(&frame.rotation,&frame.rotation,factor);
+        if (state->kind) turn_rate=g_effect_factor_alt; else turn_rate=g_effect_factor_default;
+        FastVecScale(&frame.rotation,&frame.rotation,turn_rate);
         fade=FastVecLength(&frame.rotation);
         frame.rotation.f.w=-square_root(1.0f-fade*fade);
         quaternion_to_rotation_basis(&frame.rotation,frame.matrix);
@@ -186,8 +186,8 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
             if ((int)projectile->parent==(int)g_hero.moby) {
                 if(g_hero_charge_sound_handle!=-1) {snd_stop_voice(g_hero_charge_sound_handle);g_hero_charge_sound_handle=-1;}
             } else if(g_enemy_charge_sound_handle!=-1) {snd_stop_voice(g_enemy_charge_sound_handle);g_enemy_charge_sound_handle=-1;}
-            DeleteMoby(*handle);
-            *handle=0;
+            DeleteMoby(*shot_slot);
+            *shot_slot=0;
             return;
         } else {
             add_vectors(&frame.position,projectile->position,state);
@@ -197,13 +197,13 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
                 if ((int)projectile->parent==(int)g_hero.moby) {
                     if(g_hero_charge_sound_handle!=-1) {snd_stop_voice(g_hero_charge_sound_handle);g_hero_charge_sound_handle=-1;}
                 } else if(g_enemy_charge_sound_handle!=-1) {snd_stop_voice(g_enemy_charge_sound_handle);g_enemy_charge_sound_handle=-1;}
-                DeleteMoby(*handle);
-                *handle=0;
+                DeleteMoby(*shot_slot);
+                *shot_slot=0;
                 return;
             } else if (state->kind) {
                 hit=coll_process_hit(projectile->position,16,projectile,0,radius);
                 frame.position.q=((V413 *)projectile->position)->q;
-                moby_queue_knockback_for_nodes(projectile,&frame.position,g_hit_l23_moby_list,hit,0,0x8B0000,2,1,g_mothership_knockback_scale,1.0f,1.0f);
+                moby_queue_knockback_for_nodes(projectile,&frame.position,g_hit_moby_list_l23,hit,0,0x8B0000,2,1,g_mothership_knockback_scale,1.0f,1.0f);
                 if (hit) SpawnExplosion_pal(projectile->position,0,25,20,20,20,45,1,1,0,0,0,1.0f,20.0f);
                 {
                 /* Block scopes keep these local to one basic block, as retail allocates them. */
@@ -240,24 +240,24 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
                     } else --i;
                 } while(i>=0);
                 for(i=0;i<8;i++) {
-                    particle=part_spawn_short_lived_pal(projectile->position,g_zero_l23_vec,127,projectile);
+                    particle=part_spawn_short_lived_pal(projectile->position,g_zero_vec_l23,127,projectile);
                     if(particle) {
-                        particle_data=particle->data;
+                        sub=particle->data;
                         if(i==2 && !math_random_int_below(8)) particle->size=180000;
                         else particle->size=math_random_float_range(80000,120000);
                         particle->timer=2;
                         particle->size*=spread;
                         fade=IntToFloat(2);
                         color=0x7F7F7F;
-                        *(short *)(particle_data+0x16)=3;
-                        *(int *)(particle_data+0x18)=color;
-                        *(float *)(particle_data+0x10)=1.0f/fade;
+                        *(short *)(sub+0x16)=3;
+                        *(int *)(sub+0x18)=color;
+                        *(float *)(sub+0x10)=1.0f/fade;
                     }
                 }
             } else {
                 hit=coll_process_hit(projectile->position,16,projectile->parent,0,radius);
                 frame.position.q=((V413 *)projectile->position)->q;
-                moby_queue_knockback_for_nodes(projectile,&frame.position,g_hit_l23_moby_list,hit,0,0x8B0007,2,1,g_mothership_knockback_scale,1,1);
+                moby_queue_knockback_for_nodes(projectile,&frame.position,g_hit_moby_list_l23,hit,0,0x8B0007,2,1,g_mothership_knockback_scale,1,1);
                 if(hit) SpawnExplosion_pal(projectile->position,0,25,20,20,20,45,1,1,0,0,0,1,20);
                 {
                 float effect=spread*105000.0f;

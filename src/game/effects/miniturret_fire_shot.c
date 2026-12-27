@@ -13,9 +13,6 @@ typedef float V4_F305058[4] __attribute__((aligned(16)));
 
 extern s32 g_miniturret_shot_param __attribute__((sda));
 
-extern void part_add_trail_entry(char *, void *);
-
-
 /* One step of an object's launch routine: aims the pending hit and counts it down. */
 /* Fires the Miniturret's shot at its target and uses up one round. */
 void miniturret_fire_shot(Moby *moby)

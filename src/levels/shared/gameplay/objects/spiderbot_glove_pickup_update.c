@@ -13,11 +13,11 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "game/render.h"
 #include "globals/active_pickup_object.h"
 
 extern void CalculateAimedLaunchVelocity(void *, void *, int, float, float, float, float, int);
 extern char *spider_bot_spawn(void *, void *);
-extern void ref_L00_003B7D48_00(void (*)(void *), void *);
 extern void helper_update_hit_test(void *);
 
 extern ActivePickupObject *g_active_pickup_object __attribute__((sda));
@@ -36,7 +36,6 @@ void spiderbot_glove_pickup_update(Moby *moby) {
     SpiderbotGloveVars *vars = moby->pvars;
     int result, state, ready;
     float height;
-
 
     if (g_hero.items[0].state == HERO_ITEM_RELEASED)
         g_active_pickup_object = 0;
@@ -102,10 +101,10 @@ timer:
     }
     case 2:
         if (fast_dec_word_timer(&vars->timer)) {
-            char *bot = spider_bot_spawn(pos, launch_velocity);
+            Moby *bot = (Moby *)spider_bot_spawn(pos, launch_velocity);
 
             if (bot)
-                *(char **)(bot + 0xB8) = moby;
+                bot->parent = moby;
             PlayMobySound(1, 0, moby);
             cancel_hero_item_animation();
             moby->state = 3;
@@ -117,5 +116,5 @@ timer:
             moby->state = 1;
         break;
     }
-    ref_L00_003B7D48_00(helper_update_hit_test, moby);
+    gfx_register_overlay_draw_callback(helper_update_hit_test, moby);
 }

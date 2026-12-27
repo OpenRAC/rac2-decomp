@@ -17,8 +17,6 @@ extern float g_arena_crowd_level_low __attribute__((sda));
 extern float g_arena_crowd_level_mid __attribute__((sda));
 extern float g_arena_crowd_level_high __attribute__((sda));
 extern float g_arena_crowd_facing_tolerance __attribute__((sda));
-extern int moby_is_state_at_least_2(u8 *);
-extern void moby_start_idle_anim_variant(u8 *);
 extern u8 *arena_get_center_point(u8 *);
 
 /* Updates an arena crowd member (moby class 4718): it switches between idle, cheering and clapping as the crowd excitement rises and falls. */

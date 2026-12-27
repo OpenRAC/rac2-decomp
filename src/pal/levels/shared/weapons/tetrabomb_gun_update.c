@@ -1,5 +1,5 @@
-/* tetrabomb_l00_gun_update_pal, the PAL copy of tetrabomb_gun_update: the same C, with the
- * timers scaled to 50 Hz, and the same function as tetrabomb_l02_gun_update_pal. */
+/* tetrabomb_gun_update_l00_pal, the PAL copy of tetrabomb_gun_update: the same C, with the
+ * timers scaled to 50 Hz, and the same function as tetrabomb_gun_update_l02_pal. */
 #include "common.h"
 #include "pal_frames.h"
 #include "moby_classes.h"
@@ -15,6 +15,7 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/audio.h"
+#include "game/moby.h"
 
 extern u8 g_hoverbomb_weapon_index[];
 extern int g_current_game_mode_l00;
@@ -24,8 +25,7 @@ extern int g_tetrabomb_gun_delay_first __attribute__((sda));
 extern int g_tetrabomb_gun_delay_next __attribute__((sda));
 extern int g_tetrabomb_gun_repeat __attribute__((sda));
 extern int g_spread_shot_count __attribute__((sda));
-extern void tetrabomb_gun_init(char *);
-extern s32 hero_l00_set_move_state_pal(int, int);
+extern s32 hero_set_move_state_l00_pal(int, int);
 extern void cancel_hero_item_animation_pal(void);
 extern void start_equipped_item_animation_pal(void);
 /* The caller deliberately supplies a sixth GPR word (4) in the call slot;
@@ -39,7 +39,7 @@ extern void part_spawn_linked_effect_with_sparks_pal(char *, void *, void *, int
 
 typedef struct { float timer; s16 delay; s16 repeat; int index; int pad0C; char *list[0]; } BeamState;
 
-void tetrabomb_l00_gun_update_pal(Moby *object) {
+void tetrabomb_gun_update_l00_pal(Moby *object) {
     float origin[4];
     float destination[4];
     WeaponRow *entry;
@@ -55,7 +55,7 @@ void tetrabomb_l00_gun_update_pal(Moby *object) {
     int phase;
 
     tetrabomb_gun_init(object);
-    if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK) hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.lock_target != 0) g_hero.aim_target = g_hero.lock_target;
     if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(object, 1, 0, 5, 0);

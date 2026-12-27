@@ -38,34 +38,34 @@ void linked_sequence_controller_update_pal(Moby *moby)
                 busy = 1;
         if (!busy) {
             if (vars->kind == 0) {
-                Moby *obj_a;
-                Moby *obj_b;
+                Moby *part_a;
+                Moby *part_b;
 
-                obj_a = &g_moby_pool_start_l04[vars->first_actor];
-                obj_b = &g_moby_pool_start_l04[vars->second_actor];
-                if (obj_a->state == 1)
-                    snd_play_from_class_bank(0, 0, obj_a, 0xCE6);
-                obj_a->state = 2;
-                obj_b->state = 2;
+                part_a = &g_moby_pool_start_l04[vars->first_actor];
+                part_b = &g_moby_pool_start_l04[vars->second_actor];
+                if (part_a->state == 1)
+                    snd_play_from_class_bank(0, 0, part_a, 0xCE6);
+                part_a->state = 2;
+                part_b->state = 2;
                 if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) &&
                     !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
                     cam_lock_entry(vars->camera);
                     moby->state = 2;
-                    obj_a->state = 3;
-                    obj_b->state = 3;
+                    part_a->state = 3;
+                    part_b->state = 3;
                 }
             } else if (vars->kind == 1) {
-                Moby *obj_a;
-                Moby *obj_b;
+                Moby *part_a;
+                Moby *part_b;
 
                 if (!(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
                     cam_lock_entry(vars->camera);
                     moby->state = 4;
-                    obj_a = &g_moby_pool_start_l04[vars->first_actor];
-                    obj_b = &g_moby_pool_start_l04[vars->second_actor];
-                    snd_play_from_class_bank(0, 0, obj_a, 0xCE6);
-                    obj_a->state = 2;
-                    obj_b->state = 2;
+                    part_a = &g_moby_pool_start_l04[vars->first_actor];
+                    part_b = &g_moby_pool_start_l04[vars->second_actor];
+                    snd_play_from_class_bank(0, 0, part_a, 0xCE6);
+                    part_a->state = 2;
+                    part_b->state = 2;
                     if (!(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
                         moby_mark_table_entry_flagged(moby->mission);
                         level_capture_checkpoint_state(moby->position, moby->rot);
@@ -84,31 +84,31 @@ void linked_sequence_controller_update_pal(Moby *moby)
         if (cam_is_trigger_ready(vars->camera)) {
             moby->behavior = snd_start_in_slot(23, 4, g_hero.moby);
             {
-                Moby *base = g_moby_pool_start_l04;
+                Moby *moby_table = g_moby_pool_start_l04;
                 int i;
 
                 for (i = 0; i < 14; i++) {
-                    Moby *obj_a;
-                    char *obj_vars;
-                    int id = *(int *)(((char *)&vars->first_part) + i * 4);
+                    Moby *part_a;
+                    char *part_vars;
+                    int part_id = *(int *)(((char *)&vars->first_part) + i * 4);
 
-                    if (id != -1) {
-                        obj_a = (char *)&base->bsphere[id * 64];
-                        if (obj_a) {
-                            obj_vars = obj_a->pvars;
-                            *(int *)(obj_vars + 0x260) = *(int *)(obj_vars + 0x264);
-                            *(int *)(obj_vars + 0x250) = *(int *)(obj_vars + 0x254);
-                            obj_a->collision = obj_a->pclass->collision;
-                            obj_a->flags &= 0xFFBE;
+                    if (part_id != -1) {
+                        part_a = (char *)&moby_table->bsphere[part_id * 64];
+                        if (part_a) {
+                            part_vars = part_a->pvars;
+                            *(int *)(part_vars + 0x260) = *(int *)(part_vars + 0x264);
+                            *(int *)(part_vars + 0x250) = *(int *)(part_vars + 0x254);
+                            part_a->collision = part_a->pclass->collision;
+                            part_a->flags &= 0xFFBE;
                         }
                     }
                 }
             }
             {
-                Cuboid *obj_a = &g_cuboids_l04[0][vars->cuboid];
+                Cuboid *part_a = &g_cuboids_l04[0][vars->cuboid];
 
-                qcopy(g_hero.motion.pos, obj_a->position);
-                qcopy(g_hero.motion.rot, obj_a->rotation);
+                qcopy(g_hero.motion.pos, part_a->position);
+                qcopy(g_hero.motion.rot, part_a->rotation);
                 moby_set_flag_bit(moby, 1);
                 moby->state_time = 0;
                 moby->state = 5;
@@ -117,44 +117,44 @@ void linked_sequence_controller_update_pal(Moby *moby)
         break;
     }
     case 3: {
-        Moby *obj_a;
-        Moby *obj_b;
+        Moby *part_a;
+        Moby *part_b;
 
         if (cam_is_trigger_ready(vars->camera)) {
             {
-                char *record = &g_cuboids_l04[0][vars->cuboid];
+                char *spot = &g_cuboids_l04[0][vars->cuboid];
 
-                qcopy(g_hero.motion.pos, record + 0x30);
-                record += 0x70;
-                qcopy(g_hero.motion.rot, record);
+                qcopy(g_hero.motion.pos, spot + 0x30);
+                spot += 0x70;
+                qcopy(g_hero.motion.rot, spot);
             }
-            obj_a = &g_moby_pool_start_l04[vars->first_part];
-            obj_b = &g_moby_pool_start_l04[vars->second_part];
-            obj_a->behavior = 4;
-            obj_a->state = 17;
+            part_a = &g_moby_pool_start_l04[vars->first_part];
+            part_b = &g_moby_pool_start_l04[vars->second_part];
+            part_a->behavior = 4;
+            part_a->state = 17;
             if (!g_camera_l04.follow.look_moby) {
-                g_camera_l04.follow.look_moby = obj_b;
+                g_camera_l04.follow.look_moby = part_b;
                 g_camera_l04.follow.look_frames = 0;
             }
-            obj_a->collision = obj_a->pclass->collision;
+            part_a->collision = part_a->pclass->collision;
             {
-                char *b_vars = obj_b->pvars;
-                *(int *)(b_vars + 0x270) = *(int *)(b_vars + 0x274);
+                char *part_b_vars = part_b->pvars;
+                *(int *)(part_b_vars + 0x270) = *(int *)(part_b_vars + 0x274);
             }
             {
-                char *a_vars = obj_a->pvars;
-                *(int *)(a_vars + 0x270) = *(int *)(a_vars + 0x274);
+                char *part_a_vars = part_a->pvars;
+                *(int *)(part_a_vars + 0x270) = *(int *)(part_a_vars + 0x274);
             }
             moby->state = 5;
         }
         break;
     }
     case 4: {
-        Cuboid *obj_a;
+        Cuboid *part_a;
 
         if (cam_is_trigger_ready(vars->camera)) {
-            obj_a = &g_cuboids_l04[0][vars->cuboid];
-            hero_reset_position_and_direction_pal(obj_a->position, obj_a->rotation, 111, 1);
+            part_a = &g_cuboids_l04[0][vars->cuboid];
+            hero_reset_position_and_direction_pal(part_a->position, part_a->rotation, 111, 1);
             moby->state = 5;
             moby_set_flag_bit(moby, 1);
         }
@@ -167,8 +167,8 @@ void linked_sequence_controller_update_pal(Moby *moby)
             int i = (signed char)moby->behavior;
 
             if (i != -1) {
-                VoicePoolRow *obj_a = VOICE_ROW(i);
-                if ((char *)obj_a->voice.moby == g_hero.moby && obj_a->voice.state)
+                VoicePoolRow *part_a = VOICE_ROW(i);
+                if ((char *)part_a->voice.moby == g_hero.moby && part_a->voice.state)
                     snd_stop_voice(i);
             }
             i = -1;

@@ -3,6 +3,7 @@
 #include "structs/ui.h"
 #include "structs/pad.h"
 #include "game/gameplay.h"
+#include "game/ui.h"
 #include "globals/ship_weapon_menu_items.h"
 
 /* Update the ship's weapon wheel and return a completed selection.
@@ -16,8 +17,6 @@ extern char *g_ui_gp SDATA(D_001A8CFC);
 extern void update_ship_weapon_menu_enable(void), refresh_ship_weapon_menu_items(void);
 extern void circle_menu_position_label(void *), circle_menu_set_enabled(void *, int), circle_menu_set_selection(void *, int);
 extern int direction_list_update(void *, void *);
-extern void direction_list_reset(void *);
-extern void circle_menu_set_entry_mode(char *, int, int);
 
 extern ShipItem g_ship_items[];
 extern ShipWeaponMenuItems g_ship_weapon_menu_items[];

@@ -6,7 +6,6 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/math.h"
-extern void hero_probe_ground(void);
 /* Applies the player's movement for this frame, limits the speed, and records how far the player moved. */
 void hero_apply_movement(void)
 {

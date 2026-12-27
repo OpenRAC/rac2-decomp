@@ -4,15 +4,12 @@
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
-extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
-    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
-
+#include "game/particles.h"
 
 extern CameraSystem g_camera_l00;
 extern void *part_spawn_ground_effect(void *, int, float, float, u32, int, int, void *, float, int);
 
-/* Fifteen particles thrown from the point, as in part_l00_spawn_spark_spray_2, then five pairs of trail
+/* Fifteen particles thrown from the point, as in part_spawn_spark_spray_2_l00, then five pairs of trail
    effects around it, differently coloured and with opposite random signs. */
 void SpawnParticleTrailBurst(float *point)
 {

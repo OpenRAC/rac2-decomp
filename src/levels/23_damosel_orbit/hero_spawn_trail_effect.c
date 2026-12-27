@@ -24,7 +24,7 @@ extern float g_mothership_scale_factor MACRO_ADDR;
 
 extern float g_star_quad_scale MACRO_ADDR;
 
-extern s32 g_charged_l23_blast_timer MACRO_ADDR;
+extern s32 g_charged_blast_timer_l23 MACRO_ADDR;
 
 extern s32 g_effect_link_count MACRO_ADDR;
 
@@ -108,7 +108,7 @@ void hero_spawn_trail_effect(Moby *moby) {
         light_red = math_random_float_range(0.0f, 1.3f) + 1.3f;
         light_green = math_random_float_range(0.0f, 1.3f) + 1.3f;
         light_blue = math_random_float_range(0.0f, 1.35f) + 1.6f;
-        g_effect_sound_handle_b = part_l00_alloc_effect_slot_2(light_position, 10.0f, 0.0f, light_red, light_green, light_blue);
+        g_effect_sound_handle_b = part_alloc_effect_slot_2_l00(light_position, 10.0f, 0.0f, light_red, light_green, light_blue);
         if (mothership_is_blast_cooling_down() == 0) {
             blast_cooling_down = 0;
             size_a = g_trail_size_a - g_trail_size_a * 0.5f;
@@ -136,8 +136,8 @@ void hero_spawn_trail_effect(Moby *moby) {
         multiply_matrix3x3(rot, rot, roll_matrix);
         g_trail_spawn_index = g_trail_spawn_index + 1;
         D_L23_001B1B98_2 = g_trail_spawn_index % 15;
-        if (g_charged_l23_blast_timer < 0) {
-            if (g_charged_l23_blast_timer >= -0x45) {
+        if (g_charged_blast_timer_l23 < 0) {
+            if (g_charged_blast_timer_l23 >= -0x45) {
                 g_trail_effect_cursors[D_L23_001B1B98_2] = g_trail_effect_cursors[D_L23_001B1B98_2] + 1;
             }
         }

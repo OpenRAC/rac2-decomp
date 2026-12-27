@@ -26,7 +26,7 @@ extern void moby_set_state(void *, int, int);
 void hoverbike_bomb_update_pal(Moby *moby) {
     u8 vec[16] __attribute__((aligned(16)));
     HoverbikeBombVars *vars = moby->pvars;
-    s32 flag = 0;
+    s32 expired = 0;
     u8 state = moby->state;
 
     switch (state) {
@@ -43,10 +43,10 @@ void hoverbike_bomb_update_pal(Moby *moby) {
         break;
     case 1:
         moby->state_time += 1;
-        if (moby->state_time >= 0x65) flag = state;
+        if (moby->state_time >= 0x65) expired = state;
         break;
     }
-    if (moby_get_hit(moby, -1, 0) != 0 || flag != 0) {
+    if (moby_get_hit(moby, -1, 0) != 0 || expired != 0) {
         SpawnExplosionEffects_pal(moby, &g_zero_vector_l11, moby->position, g_bomb_explosion_size, 1.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
         PlayMobySound(0, 0, moby);
         DeleteMoby(moby);

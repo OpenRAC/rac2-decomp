@@ -43,7 +43,7 @@ void path_guide_update(Moby *obj)
         distance = fast_vec_dist(path->points[0],path->points[1]);
         inverse = 1.0f / distance;
         vars->smooth_speed=(inverse*PER_SEC(1))*vars->speed;
-        vars->light=part_l00_alloc_effect_slot_2(obj->position,vars->radius,vars->light_radius,vars->red,vars->green,vars->blue);
+        vars->light=part_alloc_effect_slot_2_l00(obj->position,vars->radius,vars->light_radius,vars->red,vars->green,vars->blue);
         moby_set_state(obj,2,-1);
         break;
     }

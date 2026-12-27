@@ -11,7 +11,7 @@ extern MenuSystem g_menu_system;
 extern int g_current_game_mode __attribute__((sda));
 extern int g_challenge_score_words __attribute__((sda));
 extern MenuList g_pause_link_first;
-extern char g_pause_link_third[];
+extern MenuList g_pause_link_third;
 extern MenuList g_pause_link_second;
 extern int g_current_map_index __attribute__((sda));
 extern int g_pause_state_word;
@@ -35,11 +35,12 @@ void menu_init_pause_state_pal(int mode)
     if (!g_current_game_mode) ConfigureMenuChoiceList_pal();
     g_menu_system.head_is_locked = 0;
     g_menu_system.clank_is_away = 0;
-    g_menu_system.has_goodies = (g_challenge_score_words & 0xFFFF0000) || g_menu_system.goodies_always ? 1 : 0;
-    g_pause_link_first.up = g_menu_system.has_goodies ? g_pause_link_third : (char *)&g_pause_link_second;
-    g_pause_link_second.down = g_menu_system.has_goodies ? g_pause_link_third : (char *)&g_pause_link_first;
-    g_menu_system.opened_as = g_menu_system.return_kind ? (int)g_menu_system.return_kind : mode;
-    g_menu_system.close_request = 0;
+    g_menu_system.has_goodies =
+        ((g_challenge_score_words & 0xFFFF0000) || g_menu_system.goodies_always) ? 1 : 0;
+    g_pause_link_first.up = g_menu_system.has_goodies ? &g_pause_link_third.screen : &g_pause_link_second.screen;
+    g_pause_link_second.down = g_menu_system.has_goodies ? &g_pause_link_third.screen : &g_pause_link_first.screen;
+    g_menu_system.opened_as = g_menu_system.return_kind ? g_menu_system.return_kind : mode;
+    g_menu_system.close_request = MENU_STAYS_OPEN;
     g_menu_system.background = 0;
     g_menu_system.update_count = 0;
     g_menu_system.fade = 0;

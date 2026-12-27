@@ -6,16 +6,16 @@ extern void widget_init(void *);
 extern unsigned char g_font_glyphs_small[];
 
 /* Sets up the text widget defaults: font glyphs, scale 1 and a width limit (PAL version). */
-void label_init_pal(UiLabel *self)
+void label_init_pal(UiLabel *obj)
 {
-    widget_init(self);
-    self->font = (char *)g_font_glyphs_small;
-    self->style = 1;
-    self->text = 0;
-    *self->base.scale = 1.0f;
-    self->base.scale[1] = 1.0f;
-    self->alignment = 1;
-    self->fits = 0;
-    self->max_width = 0x200;
-    self->full_scale = 0.7f;
+    widget_init(obj);
+    obj->font = (char *)g_font_glyphs_small;
+    obj->style = 1;
+    obj->text = 0;
+    *obj->base.scale = 1.0f;
+    obj->base.scale[1] = 1.0f;
+    obj->alignment = 1;
+    obj->fits = 0;
+    obj->max_width = 0x200;
+    obj->full_scale = 0.7f;
 }

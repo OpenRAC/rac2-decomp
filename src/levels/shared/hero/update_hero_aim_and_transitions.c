@@ -19,7 +19,6 @@ extern float g_look_sensitivity_a __attribute__((sda)), g_look_sensitivity_b __a
 extern float g_look_rate_scale_a __attribute__((sda)), g_look_rate_scale_b __attribute__((sda));
 extern float g_aim_rate_scale_a __attribute__((sda)), g_aim_rate_scale_b __attribute__((sda));
 extern float g_aim_correction_scale __attribute__((sda)), g_aim_damping_scale __attribute__((sda));
-extern int hero_get_camera_params(float *, float *, float *);
 extern void hero_update_camera_block(void), UpdateHeroHeldObject(void);
 extern float fast_subtract_rotations(float,float);
 /* EE argument banks are independent: target is $f12, output is $a0,

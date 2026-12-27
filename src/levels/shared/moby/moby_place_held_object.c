@@ -289,7 +289,7 @@ void UpdateChoicePath(Moby *moby) {
 
 extern u32 g_path_puzzle_adjacency;
 
-extern s32 ref_L03_003E3750_00(u8 *, u32);
+extern s32 path_puzzle_is_step_target(u8 *, u32);
 
 /* Copies the six values the record's own row of the shared table holds into the
    record's list, skipping the ones the record does not take, and ends the list
@@ -309,7 +309,7 @@ void choice_list_build(u8 *a0) {
             if (*(short *)(rec + 0x64) == 0 &&
                 v == *(u8 *)(*(short *)(rec + 0x62) + flags + 1)) {
                 ok = 1;
-            } else if (ref_L03_003E3750_00(a0, v)) {
+            } else if (path_puzzle_is_step_target(a0, v)) {
                 ok = 1;
             } else {
                 ok = 0;
@@ -516,7 +516,7 @@ s32 FindRouteNodeIndex(u32 a0, f32 *a1) {
 }
 
 /* Does nothing. */
-void moby_l03_noop(void)
+void moby_noop_l03(void)
 {
 }
 
@@ -653,11 +653,11 @@ int util_return_zero(void *unusedArg) {
 }
 
 /* Does nothing. */
-void moby_l03_noop_2(void)
+void moby_noop_2_l03(void)
 {
 }
 
 /* Does nothing. */
-void moby_l03_noop_3(void)
+void moby_noop_3_l03(void)
 {
 }

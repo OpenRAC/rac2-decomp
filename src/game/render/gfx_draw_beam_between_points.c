@@ -12,15 +12,15 @@ typedef struct {
     float normal[4];
     VecQuad origin;
     VecQuad width_offset;
-} Frame;
+} GfxBeamBetweenFrame;
 
-extern void ref_0031A158_00(void *);
+extern void gfx_fill_quad_from_template(void *);
 extern char g_beam_between_points_view_position[];
 
 /* Fills an effect packet (texture 14, corners from the state block's two reference points) and draws it. */
 void gfx_draw_beam_between_points(Moby *moby)
 {
-    Frame work;
+    GfxBeamBetweenFrame work;
     char *pvars = moby->pvars;
     char *start_point;
     char *end_point;
@@ -38,7 +38,7 @@ void gfx_draw_beam_between_points(Moby *moby)
     ((float *)&work.width_offset)[3] = 1.0f;
     work.packet.colors[2] = 0x1F7F7F7F;
     ((float *)&work.width_offset)[2] = 0.05f;
-    ref_0031A158_00(&work.packet);
+    gfx_fill_quad_from_template(&work.packet);
     FastVecSub(work.beam_dir, end_point, start_point);
     vec_scale_to_length(work.beam_dir, work.beam_dir, 1.0f);
     FastVecSub(work.side, g_beam_between_points_view_position, start_point);

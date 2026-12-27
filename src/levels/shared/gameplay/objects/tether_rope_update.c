@@ -24,7 +24,7 @@ extern int g_spherical_world_l08;
 extern Vec4 g_zero_vector_l08 MACRO_ADDR;
 extern int g_tether_beam_cooldown_l08;
 extern short g_tether_slot_timers_l08[] MACRO_ADDR;
-extern short g_tether_l08_segment_fades[] MACRO_ADDR;
+extern short g_tether_segment_fades_l08[] MACRO_ADDR;
 extern short g_tether_reset_times_l08[] MACRO_ADDR;
 extern short g_tether_x_offsets_l08[] MACRO_ADDR;
 extern CameraSystem g_camera_l08;
@@ -37,7 +37,7 @@ extern float g_tether_chain_heights_l08[];
 extern Vec4 g_tether_chain_offsets_l08[];
 extern float g_tether_chain_mirror_heights_l08[];
 extern TetherBoltBefore g_tether_rope_headers[];
-extern TetherBolt g_tether_l08_rope_nodes[];
+extern TetherBolt g_tether_rope_nodes_l08[];
 
 extern float g_tether_reach_l08 __attribute__((sda));
 extern float g_tether_rope_slack_a __attribute__((sda));
@@ -484,33 +484,33 @@ void tether_rope_update(Moby *moby)
         }
         if (FastDecTimer(&g_tether_slot_timers_l08[k]) != 0) {
             g_tether_slot_timers_l08[k] = g_tether_reset_times_l08[k];
-            g_tether_l08_segment_fades[k] = 0;
+            g_tether_segment_fades_l08[k] = 0;
             angle0 = math_random_signed_float_range(DEG(30), DEG(60));
             angle1 = math_random_float_range(-DEG(60), DEG(10));
             FastVecScale(s2B0, rope_dir, branch_length);
             math_apply_axis_rotation_to_quat(s2B0, s2B0, g_hero.basis[1], angle1);
             math_apply_axis_rotation_to_quat(s2B0, s2B0, g_hero.basis[2], angle0);
-            qcopy(g_tether_l08_rope_nodes[k].points, hb.q);
+            qcopy(g_tether_rope_nodes_l08[k].points, hb.q);
             side_sign = 1.0f;
-            FastVecAdd(&g_tether_l08_rope_nodes[k].points[1], hb.q, s2B0);
+            FastVecAdd(&g_tether_rope_nodes_l08[k].points[1], hb.q, s2B0);
             for (j1 = 2; j1 < 5; j1++) {
                 FastVecSub(hb.q + 4, &g_tether_rope_headers[k].points[j1 - 1], g_camera_l08.pos);
                 kf = math_random_float_range(DEG(10), DEG(55)) * side_sign;
                 side_sign = -side_sign;
                 math_apply_axis_rotation_to_quat(s2B0, s2B0, hb.q + 4, kf);
-                FastVecAdd(g_tether_l08_rope_nodes[k].points + j1, &g_tether_rope_headers[k].points[j1 - 1], s2B0);
+                FastVecAdd(g_tether_rope_nodes_l08[k].points + j1, &g_tether_rope_headers[k].points[j1 - 1], s2B0);
             }
         } else {
             for (j2 = 1; j2 < 5; j2++) {
                 jitter = tmp[j2];
-                FastVecSub(jitter, g_tether_l08_rope_nodes[k].points + j2, &g_tether_rope_headers[k].points[j2 - 1]);
+                FastVecSub(jitter, g_tether_rope_nodes_l08[k].points + j2, &g_tether_rope_headers[k].points[j2 - 1]);
                 jitter[0] = jitter[0] + math_random_signed_float_range(0.0f, 0.1f);
                 jitter[1] = jitter[1] + math_random_signed_float_range(0.0f, 0.1f);
                 jitter[2] = jitter[2] + math_random_signed_float_range(0.0f, 0.1f);
             }
-            qcopy(g_tether_l08_rope_nodes[k].points, hb.q);
+            qcopy(g_tether_rope_nodes_l08[k].points, hb.q);
             for (j2 = 1; j2 < 5; j2++)
-                FastVecAdd(g_tether_l08_rope_nodes[k].points + j2, &g_tether_rope_headers[k].points[j2 - 1], tmp[j2]);
+                FastVecAdd(g_tether_rope_nodes_l08[k].points + j2, &g_tether_rope_headers[k].points[j2 - 1], tmp[j2]);
             {
                 int x = g_tether_x_offsets_l08[k];
                 int y = g_tether_slot_timers_l08[k];
@@ -523,7 +523,7 @@ void tether_rope_update(Moby *moby)
             }
             {
                 fade = FloatToInt((1.0f - kf) * 32.0f);
-                g_tether_l08_segment_fades[k] = fade;
+                g_tether_segment_fades_l08[k] = fade;
             }
         }
     }

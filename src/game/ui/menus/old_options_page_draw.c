@@ -12,7 +12,7 @@
  * Behavior:
  *   - Saves RA on stack
  *   - Calls SetupGifPaging(0)
- *   - Calls resident_choice_list_draw()
+ *   - Calls ui_draw_choice_list()
  *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
@@ -29,7 +29,7 @@ void DoGifPaging(void);
  * Disassembly summary:
  * - Saves return address on stack
  * - Calls SetupGifPaging(0) (with zero argument)
- * - Calls resident_helpdesk_screen_draw()
+ * - Calls ui_draw_helpdesk_screen()
  * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
@@ -46,35 +46,29 @@ extern void SetupGifPaging(long arg0);
 /* External functions declared with exact aliases from task.externals */
 extern void SetupGifPaging(long param_1);
 
-extern void resident_list_page_draw(void);
-
 extern char F7cb419c1_D_001F2840[];
 
-extern int F7cb419c1_FUN_002DE618(int arg);
 
 /* Candidate function: FUN_002d3390 */
 /* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
 unsigned long long old_options_page_draw(void)
 {
     SetupGifPaging(0);
-    resident_list_page_draw();
+    ui_draw_list_page();
     DoGifPaging();
     return 0;
 }
 
 extern UiState *g_ui[] __attribute__((sda));
 extern float g_resident_list_page_records[];
-extern void ref_L00_002D33C0_01(unsigned char *, float *);
 
 /* Sets up the model preview helper object for the menu if the menu is open. */
 int old_options_page_enter(void)
 {
     if (g_ui[0] != 0)
-        ref_L00_002D33C0_01(&g_ui[0]->list_page, g_resident_list_page_records);
+        list_page_set_records(&g_ui[0]->list_page, g_resident_list_page_records);
     return 0;
 }
-
-extern int resident_item_list_screen_update(int);
 
 /* Handles button input for a menu page: reports cancel or accept, and otherwise passes the current message to the page handler. */
 int item_help_page_update(void)
@@ -87,25 +81,19 @@ int item_help_page_update(void)
     if (flags & 0x900)
         result = 1;
     else
-        resident_item_list_screen_update((int)g_pad_state.held_unmasked);
+        ui_update_item_list_screen((int)g_pad_state.held_unmasked);
     return result;
 }
-
-extern void resident_item_list_screen_draw(void);
 
 /* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
 int item_help_page_draw(void) {
     SetupGifPaging(0);
-    resident_item_list_screen_draw();
+    ui_draw_item_list_screen();
     DoGifPaging();
     return 0;
 }
 
 extern UiState *g_ui[] __attribute__((sda));
-extern void item_list_screen_set_title_mode(char *, int);
-extern void item_list_screen_fill(char *, char *);
-extern void item_list_screen_reset(char *);
-extern void item_list_screen_set_extra_value(char *, char *);
 extern char g_menu_item_table_first[];
 extern char g_preview_extra_value_first[];
 
@@ -206,7 +194,7 @@ int ship_page_leave(void)
 {
     char *p = F7cb419c1_D_001F2840;
 
-    *(int *)(p + 0x1CC) = F7cb419c1_FUN_002DE618(*(int *)(p + 0x1CC));
+    *(int *)(p + 0x1CC) = release_menu_stream_buffer(*(int *)(p + 0x1CC));
     return 0;
 }
 
@@ -240,18 +228,14 @@ int options_page_enter(void)
     return 0;
 }
 
-extern int resident_popup_update_position_alt(int);
-
 /* Runs the common menu button handling with the current pressed buttons. */
 int load_prompts_update(void) {
-    resident_popup_update_position_alt(g_pad_state.pressed_unmasked);
+    ui_update_popup(g_pad_state.pressed_unmasked);
     return 0;
 }
 
-extern int resident_popup_update_position_alt(int);
-
 /* Runs the common menu button handling with the current pressed buttons. */
 int save_prompts_update(void) {
-    resident_popup_update_position_alt(g_pad_state.pressed_unmasked);
+    ui_update_popup(g_pad_state.pressed_unmasked);
     return 0;
 }

@@ -49,64 +49,64 @@ int model_preview_menu_init_us2(void)
     setting_f = (settings >> 10) & 3;
     setting_g = (settings >> 14) & 3;
     g_menu_system.preview_parts = menu_stream_chunk_claim_free(1);
-    line = (Moby *)g_menu_system.preview_parts;
+    line = g_menu_system.preview_parts;
     moby_init_instance(line, 0xD54);
     line->command = 9;
-    line = (Moby *)(g_menu_system.preview_parts + 0x100);
+    line = (Moby *)((char *)g_menu_system.preview_parts + 0x100);
     moby_init_instance(line, g_robot_part_ids_b[setting_a]);
     line->command = 8;
-    line = (Moby *)(g_menu_system.preview_parts + 0x200);
+    line = (Moby *)((char *)g_menu_system.preview_parts + 0x200);
     moby_init_instance(line, g_robot_part_ids_b[setting_a]);
     line->command = 8;
     line->flags |= 0x8000;
-    line = (Moby *)(g_menu_system.preview_parts + 0x300);
+    line = (Moby *)((char *)g_menu_system.preview_parts + 0x300);
     moby_init_instance(line, g_robot_part_ids_c[setting_b]);
     line->command = 0;
-    line = (Moby *)(g_menu_system.preview_parts + 0x400);
+    line = (Moby *)((char *)g_menu_system.preview_parts + 0x400);
     moby_init_instance(line, g_robot_part_ids_d[setting_c]);
     line->command = 1;
-    line = (Moby *)(g_menu_system.preview_parts + 0x500);
+    line = (Moby *)((char *)g_menu_system.preview_parts + 0x500);
     moby_init_instance(line, g_robot_part_ids_d[setting_c]);
     line->command = 1;
     line->flags |= 0x8000;
     n = 6;
     if (g_robot_part_ids_e[setting_d] != 0) {
-        line = (Moby *)(g_menu_system.preview_parts + 0x600);
+        line = (Moby *)((char *)g_menu_system.preview_parts + 0x600);
         n = 7;
         moby_init_instance(line, g_robot_part_ids_e[setting_d]);
         line->command = 2;
     }
-    line = (Moby *)(g_menu_system.preview_parts + n++ * 0x100);
+    line = (Moby *)((char *)g_menu_system.preview_parts + n++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_f[setting_e]);
     line->command = kind_3;
-    line = (Moby *)(g_menu_system.preview_parts + n++ * 0x100);
+    line = (Moby *)((char *)g_menu_system.preview_parts + n++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_f[setting_e]);
     line->command = kind_3;
     line->flags |= 0x8000;
-    line = (Moby *)(g_menu_system.preview_parts + n++ * 0x100);
+    line = (Moby *)((char *)g_menu_system.preview_parts + n++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_g[setting_f]);
     line->command = kind_4;
-    line = (Moby *)(g_menu_system.preview_parts + n++ * 0x100);
+    line = (Moby *)((char *)g_menu_system.preview_parts + n++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_g[setting_f]);
     line->command = kind_4;
     line->flags |= 0x8000;
     if ((g_equipment_bits >> 12) & 1) {
-        line = (Moby *)(g_menu_system.preview_parts + n++ * 0x100);
+        line = (Moby *)((char *)g_menu_system.preview_parts + n++ * 0x100);
         moby_init_instance(line, 0x10E2);
         line->command = 5;
     }
     if ((g_equipment_bits >> 13) & 1) {
-        line = (Moby *)(g_menu_system.preview_parts + n++ * 0x100);
+        line = (Moby *)((char *)g_menu_system.preview_parts + n++ * 0x100);
         moby_init_instance(line, 0x10E4);
         line->command = 6;
     }
     if (setting_g != 0) {
-        line = (Moby *)(g_menu_system.preview_parts + n++ * 0x100);
+        line = (Moby *)((char *)g_menu_system.preview_parts + n++ * 0x100);
         moby_init_instance(line, g_robot_part_ids_h[setting_g]);
         line->command = 7;
     }
     for (i = 0; i < n; i++) {
-        line = (Moby *)(g_menu_system.preview_parts + i * 0x100);
+        line = (Moby *)((char *)g_menu_system.preview_parts + i * 0x100);
         line->draw_dist = 0x1FF;
         gfx_pack_render_command_fields(line, 0x202020, 14, 14, 0);
         line->draw_dist = 0xFF;

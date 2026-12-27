@@ -14,9 +14,8 @@
 #include "game/render.h"
 #include "structs/camera.h"
 #include "structs/throw_target.h"
-
-extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
-    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
+#include "game/particles.h"
+#include "game/moby.h"
 
 extern int g_current_game_mode_l00 __attribute__((sda));
 extern char g_moby_classes_l00[];
@@ -26,9 +25,6 @@ char *SpawnCB2Moby(char *a, char *b);
 int AllocateSoundVoice(char *a, int b, int c, char *d, int e);
 
 extern int g_synthenoid_slots[] __attribute__((sda));
-
-extern void part_draw_spinning_billboard_pair(float scale, ThrowTarget *target,
-                                    float *vector, int mode);
 
 extern void STUB_printf(void *, ...);
 
@@ -45,7 +41,6 @@ extern int g_collectible_value_table[][3];
 extern int g_collectible_bonus_table[][3];
 
 extern char g_str_collectible_debug[];
-
 
 /* scales a float field by 1/1024, passes a caller word and two 16/48-byte scratch buffers to a four-argument helper, then forwards the second buffer with the scaled float to one helper and two sub-objects of the same parameter to three more helpers */
 /* Finds where a point on a moving part of an object is in the world. */
@@ -223,16 +218,6 @@ void collectible_pickup_update(Moby *object) {
 
 extern LevelChunks g_level_chunks_l00;
 
-extern void BuildObjectAttachmentTransforms(char *, void *, int, int, int, int, int, int);
-
-extern void DeleteMoby(char *);
-
-extern void moby_bob(char *, void *, void *, float, float, float);
-
-extern void moby_wobble(char *, void *, void *, float, float, float);
-
-extern void moby_update_attached_transforms(char *, void *);
-
 typedef struct {
     long long id;
     int flags;
@@ -251,14 +236,14 @@ typedef struct {
     unsigned char present;
     char pad_8B[2];
     unsigned char update;
-} State;
+} RotatingPartsState;
 
 /* Updates an object made of several parts that spin, and keeps its parts turning. */
 void rotating_parts_update(Moby *self)
 {
     float angles[4];
     char rotation[48];
-    State *st = self->pvars;
+    RotatingPartsState *st = self->pvars;
     int i;
     int isLast;
 
@@ -321,8 +306,6 @@ void rotating_parts_update(Moby *self)
         break;
     }
 }
-
-extern int moby_count_group_not_in_state(int, int);
 
 extern Moby *g_moby_pool_start_l00 __attribute__((sda));
 
@@ -424,7 +407,6 @@ void moby_aim_part_at_target(char *obj, void *rec, char *mob, float fa, float fb
     float length;
     float upDot;
 
-
     FastVecSub(delta, rec, obj + 0x10);
 
     upDot = FastVecDot(delta, g_hero.moby->rot_rows[2]);
@@ -470,14 +452,13 @@ void synthenoid_spawn_or_kilonoid(char *spawnPos, int classId)
 
 extern Particle *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, int v, char *local, float fd, unsigned int color, int flag);
 
-
 /* Twenty times over: take the angle of the constant vector at g_camera_eye_l00 and the point,
    scale the hero facing direction by a random small amount, spawn a particle at the point
    jittered by a random amount on each axis and fill the new record's fields, then spawn a
    second particle along a random direction with a random magnitude; the original game role
    is unknown. */
 /* Throws out a burst of sparks and puffs from a point. */
-void part_l00_spawn_impact_spark_burst(float *origin)
+void part_spawn_impact_spark_burst_l00(float *origin)
 {
     float toCamera[4];
     float direction[4];

@@ -63,7 +63,6 @@ typedef struct {
     int target;
 } DamageState;
 extern void endako_boss_process_group(void *);
-extern void moby_fade_out_update(void);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void endako_boss_play_voice_lines(void *);
 /* Incomplete arrays: retail reaches these two with `lui` + `lw`, not through $gp. */

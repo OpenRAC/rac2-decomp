@@ -27,12 +27,6 @@ extern const QueryParams g_thrown_shot_query_params;
 extern CollisionHit g_collision_hit_l00;
 extern int g_thrown_shot_initialized SDATA(D_L00_001B0134);
 
-extern void spark_spawn_targeted(void *, void *, int);
-extern void part_spawn_spark_burst(void *);
-extern void spark_destroy_moby_free_slot(void *);
-extern void spark_update_targeted(void *);
-extern void glow_ring_update_entries(void *);
-extern void ref_L00_003CA730_00(void *, void *);
 extern int coll_process_hit(void *, float, int, void *, int);
 extern Moby *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, void *,
                            float, float, float, int, void *);
@@ -119,7 +113,7 @@ void thrown_shot_update(Moby *self)
             if (hit_info) {
                 moby_forward_position_call(vars->hit_object, scratch.v, 1);
                 FastVecScale(scratch.v, scratch.v, hit_info->aim_height);
-                FastVecAdd(self->position, scratch.v, (vars->hit_object) + 0x10);
+                FastVecAdd(self->position, scratch.v, vars->hit_object->position);
             }
         }
         if (fast_dec_word_timer(&vars->timer)) {
@@ -150,7 +144,7 @@ void thrown_shot_update(Moby *self)
             if (hit_info) {
                 moby_forward_position_call(vars->hit_object, scratch.v, 1);
                 FastVecScale(scratch.v, scratch.v, hit_info->aim_height);
-                FastVecAdd(self->position, scratch.v, (vars->hit_object) + 0x10);
+                FastVecAdd(self->position, scratch.v, vars->hit_object->position);
             }
         }
         if (!vars->frames) {
@@ -181,6 +175,6 @@ void thrown_shot_update(Moby *self)
         effect_slot_free(vars->effect_slot);
         DeleteMoby(self);
     } else {
-        ref_L00_003CA730_00(part_spawn_spark_burst, self);
+        gfx_register_overlay_draw_callback(part_spawn_spark_burst, self);
     }
 }

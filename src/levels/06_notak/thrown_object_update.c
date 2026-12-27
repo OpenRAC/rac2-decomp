@@ -33,7 +33,7 @@ extern CollisionHit g_collision_hit_l06;
 extern WeaponRow g_weapon_table_l06[];
 
 /* Updates a thrown object: it moves each frame, checks what it hits, and either bounces off or splashes into a spray of particles. */
-void thrown_l06_object_update(Moby *obj) {
+void thrown_object_update_l06(Moby *obj) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;

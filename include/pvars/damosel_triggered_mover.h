@@ -5,7 +5,7 @@
 
 /*
  * Class 4333.
- * Its update: triggered_l18_mover_update.
+ * Its update: triggered_mover_update_l18.
  */
 typedef struct DamoselTriggeredMoverVars {
     /* 0x00 */ MobyBlocks blocks;

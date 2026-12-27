@@ -15,8 +15,8 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/collision.h"
-
-
+#include "game/camera.h"
+#include "game/particles.h"
 
 extern char g_camera_basis_vectors_l00[], g_camera_eye_l00[], g_coll_hit_position_l00[];
 extern CameraSystem g_camera_l00;
@@ -26,9 +26,6 @@ extern int g_level_frame_count_l00[] __attribute__((sda));
 extern float g_turn_rate_table[] __attribute__((sda));
 extern const float g_turn_rate_scale __attribute__((sda));
 extern float g_hero_item_time_scale __attribute__((sda)), g_hero_item_step_scale __attribute__((sda));
-
-extern int hero_is_slot_item_wrench(int);
-extern char *level_get_table_entry_address(int);
 
 /* Places the hero's held object (g_hero.object): from the weapon's mount offset and
    rotation, a turning bob angle, the blend from the transition pose while blend < 1, and a
@@ -145,12 +142,7 @@ extern int g_help_entry_state[];
 extern int g_menu_choice_table[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 
-
-extern int math_sum_table_entries_under_limit(int *, int *, int *);
-extern void effect_controller_spawn(void);
-extern void gfx_set_screen_pair_run_effect(int, int);
-extern void menu_advance_chain_entry(int);
-extern int g_frame_l00_counter_sda __attribute__((sda));
+extern int g_frame_counter_sda_l00 __attribute__((sda));
 
 /* Returns 1 for item ids 12, 14, 17, 18 and 53, which count as unlocked or owned one step
    earlier than other items. */
@@ -207,11 +199,11 @@ void hero_update_collection_progress(void)
         if (g_collection_progress_flags[j])
             count++;
     if (*(int *)g_player_stats.unk_000 != count) {
-        if (g_frame_l00_counter_sda >= 11 && *(int *)g_player_stats.unk_000 < count) {
+        if (g_frame_counter_sda_l00 >= 11 && *(int *)g_player_stats.unk_000 < count) {
             if (!g_subtitle_history)
                 hud_queue_hint_message(0x9A9, 0);
             effect_controller_spawn();
-            module_l00_call_handler_with_arg_4(0x168);
+            ui_show_meter_l00(0x168);
             msg_box_show_short_text_id(0x1235, -1);
             snd_play_from_global_bank(6, 0, 0);
         }

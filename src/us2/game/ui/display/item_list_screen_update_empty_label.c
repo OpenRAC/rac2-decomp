@@ -5,7 +5,6 @@
 
 extern void *GetLocalizedString(int string_id);
 
-extern int item_list_get_count(u8 *);
 extern float g_menu_empty_label_y_offset;
 extern float g_menu_empty_label_x_offset __attribute__((sda));
 
@@ -14,9 +13,9 @@ void item_list_screen_update_empty_label_us2(UiItemListScreen *menu) {
     if (item_list_get_count(&menu->list) == 0) {
         widget_set_visible(&menu->text_label, 0);
     } else {
-        int *position = (int *)menu->position;
-        widget_set_position(&menu->text_label, g_menu_empty_label_x_offset + *(float *)position,
-                      g_menu_empty_label_y_offset + *(float *)((u8 *)position + 4), 0.0f, 0.0f);
+        UiItemList *position = (UiItemList *)((int *)menu->position);
+        widget_set_position(&menu->text_label, g_menu_empty_label_x_offset + *(float *)&position->position,
+                      g_menu_empty_label_y_offset + position->icon_size, 0.0f, 0.0f);
     }
 }
 

@@ -1,10 +1,11 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 /* Carried from rac3-decomp (src/levels/shared/L01_004B1160.c, func_L01_004B11E0): the
    same instructions. Sends N 16-byte records from BUF to the record table IDX (of 64),
    starting at record START, in requests of at most 0xFFFF records through sceSifCallRpc.
    N == -1 means all of them (gfx_get_buffer_slot_record_count). -3 for an empty or out-of-range table, -1
    when the records would run past its end. */
-
 
 typedef struct {
     u8 *base;
@@ -14,8 +15,6 @@ typedef struct {
 
 extern RecordTable g_gfx_buffer_slot_table[];
 extern s32 g_gfx_rpc_client MACRO_ADDR;
-extern s32 gfx_get_buffer_slot_record_count(u32);
-extern s32 sceSifCallRpc(void *, s32, s32, u8 **, s32, u8 *, s32, s32, s32);
 
 /* Copies records into one of the 64 buffer slots, in pieces of at most 0xFFFF records. Returns 0 on success or a negative error code. */
 s32 gfx_upload_records_to_buffer_slot(u8 *src, u32 slot, s32 first_record, s32 count, s32 mode) {

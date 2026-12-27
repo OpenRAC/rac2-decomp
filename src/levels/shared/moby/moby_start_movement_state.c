@@ -5,7 +5,7 @@
 #include "structs/ship_item.h"
 #include "structs/particle.h"
 #include "pvars/homing_projectile4467.h"
-#include "pvars/part_l16_spawn_explosion_burst.h"
+#include "pvars/part_spawn_explosion_burst_l16.h"
 #include "pvars/space_enemy.h"
 #include "pvars/space_enemy_and.h"
 #include "pvars/space_pickup_home_and_heal.h"
@@ -22,8 +22,7 @@
 #include "game/render.h"
 #include "globals/effect_entry.h"
 #include "structs/camera.h"
-
-extern void part_spawn_random_direction_effect(void *, float, float);
+#include "game/particles.h"
 
 extern char *part_spawn_fading_particle(void *, void *, int, int, int, int, int, int, float, float, float);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
@@ -57,7 +56,6 @@ extern void group_layout_members_in_grid(char *);
 extern void SpawnSpaceProjectile(char *, int, int, float, int, float, float, float, int, int, int);
 
 extern EffectEntry g_effect_records[24];
-extern void gfx_draw_jittered_curve(char *, char *);
 
 extern char *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 
@@ -126,22 +124,22 @@ void moby_check_player_in_view_and_range(Moby *moby, int require_on_screen, floa
     view_half_angle = 0.7068583f;
     if (g_player_view_mode == 1)
         return;
-    if (fast_vec_dist((char *)motion->target + 0x10, moby->position) > max_distance)
+    if (fast_vec_dist(motion->target->position, moby->position) > max_distance)
         return;
-    if (CollLine(moby->position, (char *)motion->target + 0x10, 0, moby, 0)) {
+    if (CollLine(moby->position, motion->target->position, 0, moby, 0)) {
         if (!(char *)g_collision_hit_l05.moby)
             return;
-        if (*(short *)((char *)g_collision_hit_l05.moby + 0xAA) != *(short *)((char *)motion->target + 0xAA))
+        if (g_collision_hit_l05.moby->oclass != motion->target->oclass)
             return;
     }
     copy_matrix_rotation(matrix, moby->rot_rows);
     mat_get_euler_angles(matrix, angles);
     yaw_difference = FastDiffRots(fast_arc_tan(
-        *(float *)((char *)motion->target + 0x10) - moby->position[0],
-        *(float *)((char *)motion->target + 0x14) - moby->position[1]), angles[2]);
-    pitch_difference = vec_distance_xy((char *)motion->target + 0x10, moby->position);
+        motion->target->position[0] - moby->position[0],
+        motion->target->position[1] - moby->position[1]), angles[2]);
+    pitch_difference = vec_distance_xy(motion->target->position, moby->position);
     pitch_difference = FastDiffRots(fast_arc_tan(pitch_difference,
-        *(float *)((char *)motion->target + 0x18) - moby->position[2]), 0.0f);
+        motion->target->position[2] - moby->position[2]), 0.0f);
     if (yaw_difference <= view_half_angle && pitch_difference <= view_half_angle)
         motion->sees_target = 1;
     if (require_on_screen) {
@@ -222,7 +220,7 @@ void moby_release_from_group(char *moby)
 }
 
 /* Stores a value on the object. */
-void moby_l05_set_state_value(char *moby, int value)
+void moby_set_state_value_l05(char *moby, int value)
 {
     FlightMotion *motion = moby_get_motion_data(moby);
 

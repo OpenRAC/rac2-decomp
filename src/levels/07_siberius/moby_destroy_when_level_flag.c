@@ -20,9 +20,9 @@ void moby_destroy_when_level_flag(int moby)
 /* Steer the object's anchor toward its target (relative to the attached object when there is
    one) with a speed-limited, frame-scaled step, update the angular state, and return the
    remaining distance to the target (the caller compares it with 3.0). */
-extern float g_debris_l07_gravity __attribute__((sda));
+extern float g_debris_gravity_l07 __attribute__((sda));
 extern float g_debris_speed __attribute__((sda));
-extern float g_debris_l07_scale_factor __attribute__((sda));
+extern float g_debris_scale_factor_l07 __attribute__((sda));
 
 /* The spawned object and its state block, as far as SpawnBallisticMoby uses them. */
 typedef struct {
@@ -69,9 +69,9 @@ char *SpawnBallisticMoby(char *parent, char *owner, char *spawn_pos, char *targe
         euler_rotation_basis(obj->rot_rows[0], obj->rot);
         obj->flags |= 0x100;
         vars = (F43E0Vars *)(char *)obj->pvars;
-        obj->scale = *(float *)((char *)obj->pclass + 0x24) * g_debris_l07_scale_factor;
+        obj->scale = obj->pclass->scale * g_debris_scale_factor_l07;
         speed = g_debris_speed * (1.0f / 60.0f);
-        gravity = g_debris_l07_gravity * (1.0f / 3600.0f);
+        gravity = g_debris_gravity_l07 * (1.0f / 3600.0f);
         vars->owner = owner;
         FastVecSub(vars->vel, target_pos, obj->position);
         vec_set_length_xy(vars->vel, vars->vel, speed);

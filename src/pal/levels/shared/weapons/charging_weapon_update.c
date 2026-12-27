@@ -29,13 +29,13 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
+#include "game/render.h"
 
 extern void moby_init_first_frame_pal(char *);
-extern void ref_L00_00408E58_00(int, int);
+extern int hero_set_move_state_l00_pal(int, int);
 extern void start_equipped_item_animation_pal(void);
 extern char *spark_effect_spawn_pal(void *, int, char *);
 extern void func_002E6EF8(void (*)(char *), char *);
-extern void gfx_draw_screen_flash_fade(char *);
 extern Moby *SelectBestTargetInCone(void *, void *, int *, void *, int, int, float, float, float, float, float, int, int);
 extern void SetDeathBits_pal(char *, int, int);
 
@@ -50,7 +50,6 @@ extern struct {
     char pad2298[0x24];
     unsigned char disabled;
 } g_hero;
-
 
 extern int g_current_game_mode_l00;
 extern int g_charging_weapon_initial_value __attribute__((sda));
@@ -75,7 +74,7 @@ void charging_weapon_update_pal(Moby *moby)
 
     moby_init_first_frame_pal(moby);
     if (g_hero.state == 1) {
-        ref_L00_00408E58_00(29, 1);
+        hero_set_move_state_l00_pal(29, 1);
     }
     if (moby->in_view) {
         g_beam_damping_factor_l00 = 0.1f;
@@ -142,45 +141,45 @@ void charging_weapon_update_pal(Moby *moby)
         SelectBestTargetInCone(moby->position, v, &hits.count, list, 32, 0, DEG(180), DEG(60), 40.0f, 0.0f,
                       0.0f, 0, 0);
         for (i = 0; i < hits.count; i++) {
-            TargetInfo *target_vars;
+            TargetInfo *p;
             int active;
 
             qcopy_nc(out, list[i] + 16);
-            target_vars = moby_get_target_info(list[i]);
+            p = moby_get_target_info(list[i]);
             active = 1;
-            if (target_vars) {
-                *(float *)((u8 *)out + 8) += target_vars->aim_height * 1.5f;
-                if (target_vars->health > 100.0f) {
+            if (p) {
+                *(float *)((u8 *)out + 8) += p->aim_height * 1.5f;
+                if (p->health > 100.0f) {
                     active = 0;
                 }
             }
             if (list[i] && *(unsigned char *)((u8 *)list[i] + 32) != 254 && *(unsigned char *)((u8 *)list[i] + 32) != 253) {
-                if (*(short *)(list[i] + 0xaa) == 0xa8d) {
+                if (*(short *)(list[i] + 0xaa) == MOBY_CLASS_SWAMP_MONSTER_I_ARM) {
                     *(unsigned char *)((u8 *)(list[i]) + 0x95) = 9;
                 }
-                if (*(short *)(list[i] + 0xaa) == 0xa8e) {
+                if (*(short *)(list[i] + 0xaa) == MOBY_CLASS_SWAMP_MONSTER_I_EYE) {
                     *(unsigned char *)((u8 *)(list[i]) + 0x95) = 7;
                 }
-                if (*(short *)(list[i] + 0xaa) == 0x1002) {
+                if (*(short *)(list[i] + 0xaa) == MOBY_CLASS_DESERT_DUNE_MONSTER) {
                     *(unsigned char *)((u8 *)(list[i]) + 32) = 7;
                 }
             }
             if (active) {
-                if ((target_vars && target_vars->morph == 1) || target_vars->morph == 2) {
+                if ((p && p->morph == 1) || p->morph == 2) {
                     spark_effect_spawn_pal(out, 0, 0);
                     vars->charge_frames++;
                     SetDeathBits_pal(list[i], 0, 3);
-                    target_vars->morph = 2;
-                } else if (target_vars && target_vars->morph != 3) {
+                    p->morph = 2;
+                } else if (p && p->morph != 3) {
                     spark_effect_spawn_pal(out, 0, 0);
                     vars->charge_frames++;
                     SetDeathBits_pal(list[i], 0, 3);
                     DeleteMoby(list[i]);
                 }
             } else {
-                target_vars->health -= 20.0f;
-                if (target_vars->health < 0.0f) {
-                    target_vars->health = 0.0f;
+                p->health -= 20.0f;
+                if (p->health < 0.0f) {
+                    p->health = 0.0f;
                 }
             }
         }

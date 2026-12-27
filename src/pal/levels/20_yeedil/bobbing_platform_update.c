@@ -8,7 +8,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 
-/* bobbing_l20_platform_update_pal, the PAL copy of bobbing_l20_platform_update: the same C, where state 0 also scales
+/* bobbing_platform_update_l20_pal, the PAL copy of bobbing_platform_update_l20: the same C, where state 0 also scales
    the timer reload at state + 0x78 to 50 Hz when it records the start position. */
 
 /* Built with -g as well as the grouped-copy profile: the line notes of -g give the nop pair
@@ -25,13 +25,13 @@
    then pass the position change, the old rotation and the rotation at object + 0xF0 to
    moby_ride_from_poses. */
 /* Moves a platform up and down in a repeating wave and passes its movement on to what rides on it (PAL: 50 Hz timer). */
-void bobbing_l20_platform_update_pal(Moby *object) {
-    Vec4 old_position, old_rotation, delta;
+void bobbing_platform_update_l20_pal(Moby *object) {
+    Vec4 oldPosition, oldRotation, delta;
     YeedilBobbingPlatformVars *state = object->pvars;
     float phase, low, high, z;
 
-    old_position.q = *(VecQuad *)object->position;
-    old_rotation.q = *(VecQuad *)object->rot;
+    oldPosition.q = *(VecQuad *)object->position;
+    oldRotation.q = *(VecQuad *)object->rot;
     switch (object->state) {
     case 0:
         if (flag_set_first_pending(object)) {
@@ -52,6 +52,6 @@ void bobbing_l20_platform_update_pal(Moby *object) {
         object->position[1] = z + (low + (high - low) * phase);
         break;
     }
-    FastVecSub(&delta, object->position, &old_position);
-    moby_ride_from_poses(&state->ride, &delta, &old_rotation, object->rot);
+    FastVecSub(&delta, object->position, &oldPosition);
+    moby_ride_from_poses(&state->ride, &delta, &oldRotation, object->rot);
 }

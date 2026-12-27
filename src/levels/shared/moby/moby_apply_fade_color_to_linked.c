@@ -10,9 +10,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-
-extern void part_spawn_scaled_bolts(struct Moby *moby, int multiplier, float height);
-
+#include "game/particles.h"
 
 /* Applies the fade size and colour of a linked object to the object it follows. */
 void moby_apply_fade_color_to_linked(Moby *moby)
@@ -20,21 +18,21 @@ void moby_apply_fade_color_to_linked(Moby *moby)
     SparkBurst2Vars *vars = moby->pvars;
     Moby *linked;
     Moby *linked2;
-    char *linked3;
-    char *linked4;
+    Moby *linked3;
+    Moby *linked4;
     float scale;
     s32 color;
 
     linked = vars->linked;
     linked->flags &= 0xFFFE;
-    *(u8 *)((vars->linked) + 0x31) = 1;
+    vars->linked->in_view = 1;
     linked2 = vars->linked;
     linked2->collision = linked2->pclass->collision;
     linked3 = vars->linked;
-    euler_rotation_basis(linked3 + 0xC0, linked3 + 0xF0);
+    euler_rotation_basis(linked3->rot_rows[0], linked3->rot);
     linked4 = vars->linked;
     scale = vars->fade;
-    FastVecScale(linked4 + 0xE0, linked4 + 0xE0, scale);
+    FastVecScale(linked4->rot_rows[2], linked4->rot_rows[2], scale);
     scale = vars->fade;
     color = FastTweenColor(0x800000FF, *(s32 *)&vars->color_red, scale);
     set_moby_color(vars->linked, color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF);
@@ -45,7 +43,7 @@ extern CameraSystem g_camera_l04;
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Emits paired particles with opposite spin and randomized velocities. */
-void part_l04_spawn_spinning_pairs(float *pos, int count) {
+void part_spawn_spinning_pairs_l04(float *pos, int count) {
     float velocity[4], origin[4], direction[4], axis[4], offset[4];
     float size, angle;
     int i;
@@ -86,10 +84,6 @@ f32 math_smooth_step(f32 value) {
     return squared * value;
 }
 
-
-extern void debris_spawn_ring(char *a0, int a1, float f12, float f13, float f14, float f15);
-
-
 /* Waits for a trigger, then plays a short effect sequence once it has fired. */
 void triggered_effect_update(Moby *moby)
 {
@@ -116,7 +110,7 @@ void triggered_effect_update(Moby *moby)
 /* rac1-decomp src/game/stub.c: func_001E97C8 */
 /* Takes an argument (callers pass one, e.g. cam_push_hero_collision) and ignores
    it -- the unused parameter costs no codegen, still 0/8. */
-int stub_l04_return_zero(void *unused) {
+int stub_return_zero_l04(void *unused) {
     return 0;
 }
 
@@ -133,26 +127,26 @@ int moby_is_linked_in_state_two_or_three(u8 *moby)
 }
 
 /* Empty handler that does nothing. */
-void moby_l04_empty_handler(void)
+void moby_empty_handler_l04(void)
 {
 }
 
 /* Empty handler that does nothing. */
-void moby_l04_empty_handler_2(void)
+void moby_empty_handler_2_l04(void)
 {
 }
 
 /* Empty handler that does nothing. */
-void moby_l04_empty_handler_3(void)
+void moby_empty_handler_3_l04(void)
 {
 }
 
 /* Empty handler that does nothing. */
-void moby_l04_empty_handler_4(void)
+void moby_empty_handler_4_l04(void)
 {
 }
 
 /* Empty handler that does nothing. */
-void moby_l04_empty_handler_5(void)
+void moby_empty_handler_5_l04(void)
 {
 }

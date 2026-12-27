@@ -8,7 +8,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
-extern void part_l13_spawn_explosion_pal(char *, char *);
+extern void part_spawn_explosion_l13_pal(char *, char *);
 extern CameraSystem g_camera_l00;
 typedef struct SpawnState {
     short life;
@@ -21,17 +21,17 @@ typedef struct SpawnState {
 
 /* Creates a flash effect at a position, sized and coloured by the arguments, and shakes the
  * camera if it is close (PAL). */
-char *part_l13_spawn_flash_pal(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
+char *part_spawn_flash_l13_pal(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
     VecQuad direction[1], up[1], sphere[1], difference[1];
     Moby *object = CreateMoby(MOBY_CLASS_EXPLOSION);
     SpawnState *state;
-    Moby *moby;
+    Moby *m;
     char *camera;
     float angle;
     if (object != 0) {
-        moby = (Moby *)object;
-        state = moby->pvars;
+        m = (Moby *)object;
+        state = m->pvars;
         object->update_dist = 0xff;
         object->draw_dist = 0xff;
         object->state = 0;
@@ -45,7 +45,7 @@ char *part_l13_spawn_flash_pal(float size, char *position, int trigger, int kind
         FastVecCross(object->rot_rows[1], object->rot_rows, up);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
         FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
-        moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
+        m->rot_rows[0][3] = m->rot_rows[1][3] = m->rot_rows[2][3] = 0.0f;
         /* Both countdowns start together. */
         state->timer = state->life = 50;
         state->outer = size + size;
@@ -83,7 +83,7 @@ char *part_l13_spawn_flash_pal(float size, char *position, int trigger, int kind
             state->delay = 0;
             state->flags = 0;
         }
-        part_l13_spawn_explosion_pal(object, (char *)up);
+        part_spawn_explosion_l13_pal(object, (char *)up);
     }
     return object;
 }

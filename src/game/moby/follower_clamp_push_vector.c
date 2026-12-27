@@ -7,13 +7,13 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "structs/flight_motion.h"
+#include "game/math.h"
 
 /* follower_clamp_push_vector is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-extern unsigned int scene_get_state_word(void);
 extern CollisionHit g_collision_hit;
 extern Cuboid *g_spheres __attribute__((sda));
 extern int g_level_challenge_state[];

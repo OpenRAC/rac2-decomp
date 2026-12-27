@@ -6,14 +6,11 @@
 #include "structs/hero.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
-
-extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
-    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
+#include "game/particles.h"
 
 #define PUFF_COUNT 20
 
 /* KEPT: the order of the arguments in these prototypes is part of the bytes. */
-extern Moby *flare_spawn(float size, float *position, int shake_camera, int puff_count, int puff_count_2, int puff_count_3, int glow_count, int trail_count, int has_flash, int has_shockwave, int unk_1C);
 extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min, float size_factor_max, int spin_speed, void *velocity, float size, unsigned int color, int carry);
 /* The angle of a direction. */
 

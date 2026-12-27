@@ -6,7 +6,7 @@
 
 /*
  * Class 3799.
- * Its update: homing_l00_shot_update_3.
+ * Its update: homing_shot_update_3_l00.
  */
 typedef struct HomingShot3799Vars {
     /* 0x00 */ f32 last_target[3];

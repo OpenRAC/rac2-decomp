@@ -26,52 +26,51 @@ extern unsigned char g_extras_unlocked_flag;
 extern int D_L15_001B1520_4[] MACRO_ADDR;
 extern void level_store_value_pair_pal(int, void *);
 extern s32 gorn_reward_panel_draw_pal(void);
-extern void snd_clamp_copy_volumes(void);
 extern void ResetGornStageCounters(void *);
 
 /* Ends a Gorn challenge stage: stops the stage sound, pays the bolt reward, saves, and lets the player retry or leave. */
-void gorn_finish_challenge_stage_pal(Moby *self, int stage)
+void gorn_finish_challenge_stage_pal(Moby *self, int stage_num)
 {
-    GornControllerVars *state = self->pvars;
-    Moby *owner = &g_moby_pool_start_l15[state->linked_moby];
-    GornData *data = owner->pvars;
-    int voice_id = data->id;
-    if (voice_id != -1) {
-        VoicePoolRow *entry = VOICE_ROW(voice_id);
-        if ((char *)entry->voice.moby == owner && entry->voice.state)
-            snd_stop_voice(voice_id);
+    GornControllerVars *vars = self->pvars;
+    Moby *target_moby = &g_moby_pool_start_l15[vars->linked_moby];
+    GornData *data = target_moby->pvars;
+    int sound_id = data->id;
+    if (sound_id != -1) {
+        VoicePoolRow *entry = VOICE_ROW(sound_id);
+        if ((char *)entry->voice.moby == target_moby && entry->voice.state)
+            snd_stop_voice(sound_id);
     }
     data->id = -1;
     if (g_current_game_mode_l15 == 2) {
         return;
     }
-    if (!fast_dec_word_timer(&state->timer_6C)) {
+    if (!fast_dec_word_timer(&vars->timer_6C)) {
         return;
     }
     if (g_ui_l15 && !g_reward_active_flag_l15) {
-        int count, reward;
+        int times_done, reward;
         FadeToBlack(25);
         level_store_value_pair_pal(0, gorn_reward_panel_draw_pal);
-        count = g_feltzin_challenge_data_l15[stage];
-        reward = g_gorn_reward_table[stage][count < 3 ? count : 2];
+        times_done = g_feltzin_challenge_data_l15[stage_num];
+        reward = g_gorn_reward_table[stage_num][times_done < 3 ? times_done : 2];
         g_reward_active_flag_l15 = 1;
-        g_gorn_finished_stage_num = stage;
+        g_gorn_finished_stage_num = stage_num;
         g_feltzin_menu_opened_l15 = 0;
         g_feltzin_intro_done_l15 = 0;
         if (g_extras_unlocked_flag) reward *= 10;
-        g_feltzin_challenge_data_l15[stage] = count + 1;
+        g_feltzin_challenge_data_l15[stage_num] = times_done + 1;
         g_player_bolts = g_player_bolts + reward;
         snd_clamp_copy_volumes();
         MemcardSave(0, -1);
     }
     hero_set_state_value_c(1);
-    if (!fast_dec_word_timer(&state->timer_50)) {
+    if (!fast_dec_word_timer(&vars->timer_50)) {
         if (g_pad_state.pressed & PAD_CROSS) {
             g_reward_active_flag_l15 = 0;
-            state->timer_50 = 4500;
+            vars->timer_50 = 4500;
             FadeToBlack(25);
             hero_set_state_value_c(0);
-            state->timer_6C = 100;
+            vars->timer_6C = 100;
             if (g_feltzin_challenge_data_l15[0]) {
                 if (D_L15_001B1520_4[1] && D_L15_001B1520_4[2]) {
                     g_feltzin_selected_entry_l15 = 3;
@@ -89,6 +88,6 @@ void gorn_finish_challenge_stage_pal(Moby *self, int stage)
             game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 4, 0, 0);
         }
     } else {
-        state->timer_50 = 4500;
+        vars->timer_50 = 4500;
     }
 }

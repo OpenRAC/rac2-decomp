@@ -8,7 +8,7 @@ typedef unsigned int u32;
 
 extern int g_dma_status_bits __attribute__((sda));
 
-extern void ref_L00_0037B368_00(int ticks);
+extern void spin_wait(int ticks);
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -34,7 +34,7 @@ extern u8 g_fixed_dma_block[];
 void VU1_syncChain(u64 mask)
 {
     while (g_dma_status_bits & mask)
-        ref_L00_0037B368_00(0x400);
+        spin_wait(0x400);
 }
 
 /* Adds one 16-byte entry to the packet list that points at a block of data. */

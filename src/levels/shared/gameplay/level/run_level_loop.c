@@ -31,7 +31,7 @@
 extern unsigned char g_level_bss_end_marker[];
 extern const char g_str_debug_message[];
 extern int g_current_game_mode_l00[] __attribute__((sda));
-extern int g_previous_l00_game_mode, g_requested_game_mode_l00;
+extern int g_previous_game_mode_l00, g_requested_game_mode_l00;
 extern int g_level_is_over_l00, g_call_counter;
 extern int g_level_loop_count_l00[] __attribute__((sda));
 extern int g_mode_change_flag_l00[] __attribute__((sda));
@@ -59,7 +59,7 @@ extern struct { char reserved00[0x84]; unsigned short resume; } g_subtitle_histo
 extern int g_save_menu_screen, g_save_menu_flags, g_is_pal_video;
 extern int g_slow_frame_state __attribute__((sda));
 extern int g_slow_frame_count __attribute__((sda));
-extern CheckpointState g_level_l00_checkpoint;
+extern CheckpointState g_level_checkpoint_l00;
 extern unsigned char g_map_occlusion_data[];
 
 /* The callees' prototypes, as their definitions in src/ declare them. */
@@ -69,7 +69,6 @@ extern void tex_load_pack_to_vram(int), LoadDiscTableTexture(int);
 extern int LoadLevelArchiveResources(int, int);
 extern void map_setup_screen(void), InitializeHudSlotsAndBuffers(void), level_init_callbacks(void);
 extern void menu_reset_slots(void);
-extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
 extern void game_mode_apply_request(void);
 extern void gfx_process_screen_copy_regions(void), VU1_sendChain(void), VU1_swapChain(void);
 extern void PutDrawBufferSmall(void), gfx_append_gs_packet_tag_b(void), gfx_append_draw_list_header(void);
@@ -106,7 +105,7 @@ void RunLevelLoop(void)
     gfx_reset_buffer_slot_table();
     g_current_game_mode_l00[0] = GAME_MODE_PLAY;
     g_requested_game_mode_l00 = -2;
-    g_previous_l00_game_mode = 0;
+    g_previous_game_mode_l00 = 0;
     g_level_loop_count_l00[0] = 0;
     level_init_systems();
     if (g_iop_block_table != g_current_texture_pack) tex_load_pack_to_vram(g_current_texture_pack);
@@ -347,7 +346,7 @@ void RunLevelLoop(void)
             snd_clear_all_voices();
             snd_wait_for_music_idle();
             sound = g_music_state.primary.track;
-            if (*(int *)&g_level_l00_checkpoint) sound = g_level_l00_checkpoint.music_track;
+            if ((&g_level_checkpoint_l00)->valid) sound = g_level_checkpoint_l00.music_track;
             subtitle_clear_state();
             LoadLevelArchiveResources(0, extra);
             pad_reset_input_state(0);

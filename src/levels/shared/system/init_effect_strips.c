@@ -9,14 +9,14 @@
 #include "structs/hero.h"
 
 /* Six 0x50-byte strips of five points at g_lightning_arc_points (drawn by RenderRadialRingAndQuad);
-   g_lightning_l00_strip_points is the last point of the first one. The four short tables hold one entry
+   g_lightning_strip_points_l00 is the last point of the first one. The four short tables hold one entry
    per strip; their roles are unknown. */
 extern short g_lightning_arc_timers[] __attribute__((sda));
 extern short g_lightning_arc_alphas[] __attribute__((sda));
 extern short g_lightning_arc_periods[] __attribute__((sda));
 extern short g_lightning_arc_midpoints[] __attribute__((sda));
 extern char g_lightning_arc_points[];
-extern char g_lightning_l00_strip_points[];
+extern char g_lightning_strip_points_l00[];
 
 /* Resets the strip tables, then aims strips 4 and 5 from position: the g_strip_axis axis scaled
    by 32, turned by a random 10 to 24 degrees about g_strip_axis - 0x20 and by a random 22 to 30
@@ -60,7 +60,7 @@ void InitEffectStrips(void *object, void *position, int unused)
             math_apply_axis_rotation_to_quat(delta, delta, ((char *)&g_hero + 0x760) - 16, angle);
 
         FastVecAdd(end, position, delta);
-        qcopy(g_lightning_l00_strip_points + strip * 80, end);
+        qcopy(g_lightning_strip_points_l00 + strip * 80, end);
         for (point = 1; point < 4; point++) {
             fraction = IntToFloat(point) / IntToFloat(4);
             lerp_vector(g_lightning_arc_points + strip * 80 + point * 16, position, end, fraction);

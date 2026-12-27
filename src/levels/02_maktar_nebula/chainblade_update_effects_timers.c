@@ -475,7 +475,7 @@ typedef struct {
     unsigned char b19;
     unsigned short h1a;
     char pad1c[0x14];
-} Record;
+} TurretBeamHitsRecord;
 
 /* Runs only while the state's target pointer (+0x240) is set.  The word at +0x98 of the object
    table entry the state selects (+0x244) is zeroed for the duration and put back at the end.
@@ -493,7 +493,7 @@ void turret_spawn_beam_hits(Moby *self) {
     float hit[4];
     float diff[4];
     float perp[4];
-    Record rec;
+    TurretBeamHitsRecord rec;
     Moby *obj;
     int saved;
     char *selfPos;

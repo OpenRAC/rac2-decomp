@@ -24,7 +24,6 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern void barlow_creature_start_paired_anims(unsigned char *, int, int, int, int);
 extern void find_point_across_line(void *, void *);
 extern void object_release_linked_pal(unsigned char *);
-extern void moby_l04_set_group_alert_flag(void *);
 extern Cuboid *g_cuboids_l04 __attribute__((sda));
 extern CameraSystem g_camera_l04;
 
@@ -32,7 +31,7 @@ extern CameraSystem g_camera_l04;
 int barlow_enemy_update_core_pal(Moby *moby)
 {
     BarlowCreatureVars *vars = moby->pvars;
-    Impact *hit;
+    Impact *target;
     int result;
     float scale;
 
@@ -115,12 +114,12 @@ int barlow_enemy_update_core_pal(Moby *moby)
         return 1;
     }
     if (vars->home_slot != -1) {
-        hit = moby_get_hit(moby, 0x10000, 1);
+        target = moby_get_hit(moby, 0x10000, 1);
         if (moby->state == 22 || vars->unk_307) {
             moby->hit_slot = MOBY_NO_HIT;
-        } else if (hit) {
+        } else if (target) {
             find_point_across_line(moby, vars->aim_direction);
-            hit->damage = vars->info.max_health * 0.3f;
+            target->damage = vars->info.max_health * 0.3f;
         }
         if (vars->unk_307) {
             vars->unk_307--;
@@ -146,14 +145,14 @@ int barlow_enemy_update_core_pal(Moby *moby)
             case 4:
             case 5:
                 anim_start_blended_pal(vars->target_moby, 9, 0, 2);
-                *(int *)(*(char **)((vars->target_moby) + 0x68) + 0x27C) = 0;
+                *(int *)(vars->target_moby->pvars + 0x27C) = 0;
                 break;
             case 1:
             default:
                 break;
             }
         }
-        moby_l04_set_group_alert_flag(moby);
+        moby_set_group_alert_flag_l04(moby);
         if (!moby->behavior) {
             if (vars->previous_path != -1) {
                 moby_set_state(moby, 9, 1);

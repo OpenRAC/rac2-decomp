@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hud.h"
 #include "game/math.h"
 
 /* SPDX-License-Identifier: MIT
@@ -26,14 +27,13 @@
  */
 
 extern s32 g_level_data_ptr __attribute__((sda));
-extern s32  g_hud_group_size_table[] __attribute__((sda));
+extern HudFileHeader *g_hud_group_size_table[] __attribute__((sda));
 
 
-/* Unpacks the packed data of one HUD bank into the given memory address and clears that bank's flag. */
+/* Unpacks the packed data of one HUD bank into the given memory address and marks that bank as not loaded. */
 void hud_unpack_bank_data(s32 bank_index, s32 target) {
     s32 root;
     s32 aligned_target;
-    s32 bank_base;
     s32 entry_base;
 
     aligned_target = (target + 0xF) & 0xFFFFFFF0;
@@ -42,6 +42,5 @@ void hud_unpack_bank_data(s32 bank_index, s32 target) {
         entry_base = root + (bank_index * 8);
         fast_decompress((*(s32 *)((char *)entry_base + 0x20)) + root, aligned_target);
     }
-    bank_base = g_hud_group_size_table[0] + (bank_index * 4);
-    (*(s32 *)((char *)bank_base + 0x74)) = 0;
+    g_hud_group_size_table[0]->bank_address[bank_index] = 0;
 }

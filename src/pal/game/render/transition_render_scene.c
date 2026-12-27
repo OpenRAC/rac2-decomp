@@ -10,6 +10,9 @@
 #include "globals/view_params.h"
 
 #include "structs/memcard.h"
+#include "game/camera.h"
+#include "game/movie.h"
+#include "game/particles.h"
 extern char g_str_transition_debug[];
 extern ViewParams g_view_params;
 typedef struct { char pad[0x64]; int variant; } SceneMenu;
@@ -20,33 +23,27 @@ extern int g_play_frame_count MACRO_ADDR, g_transition_force_flag MACRO_ADDR;
 extern int g_loaded_vu1_program __attribute__((sda));
 extern float g_black_fade MACRO_ADDR;
 extern int g_screen_height;
-extern void cam_build_view_transforms(void);
 extern void SetupGifPaging(int);
-extern void gfx_draw_overlay_quads(void);
-extern void append_dma_tag(int);
-extern void hud_draw_planet_name(int);
-extern void ship_draw_engine_flames(void *);
 extern void render_environment_mapped_object_pal(void *);
-extern void part_draw_effect_records(void);
 extern void STUB_printf(void *,int,int);
 extern void ship_spawn_thruster_particles_pal(void *);
 
 /* Renders the transition scene, its loading indicator and the final fade. */
 void transition_render_scene_pal(void) {
-    float saved_fov;
+    float saved;
     char *object;
     int alpha;
     clear_large_picture(0);
     update_camera_view_matrices();
     update_moby_blend_slots();
     ResetGsRegisters();
-    saved_fov = g_view_params.fov;
+    saved = g_view_params.fov;
     g_loaded_vu1_program = VU_PROGRAM_NONE;
-    if (saved_fov<0.62f) g_view_params.fov = 0.62f;
+    if (saved<0.62f) g_view_params.fov = 0.62f;
     UpdateViewContext();
     update_camera_view_matrices();
     cam_build_view_transforms();
-    g_view_params.fov = saved_fov;
+    g_view_params.fov = saved;
     UpdateViewContext();
     update_camera_view_matrices();
     if (g_hero_moby_default.variant==4) {

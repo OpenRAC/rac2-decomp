@@ -18,7 +18,7 @@ typedef struct {
 } YeedilActivation;
 
 /* Runs the glowing floor switch (moby class 4617). When the hero stands on it, it switches on its linked objects and sets off its event. (PAL) */
-void floor_l20_switch_update_pal(Moby *object)
+void floor_switch_update_l20_pal(Moby *object)
 {
     float point[4] __attribute__((aligned(16)));
     YeedilActivation *state = object->pvars;

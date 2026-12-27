@@ -9,6 +9,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/save.h"
+#include "game/text.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateShipWeaponsVars {
@@ -32,7 +33,7 @@ typedef struct UpdateShipWeaponsVars {
 
 extern int g_level_frame_count_l05, g_ship_mode_words[];
 extern ShipItem g_ship_items_l05[];
-extern char g_sound_state[],g_ship_l05_rumble_waves[];
+extern char g_sound_state[],g_ship_rumble_waves_l05[];
 extern float g_ship_aim_length __attribute__((sda)), g_ship_muzzle_speed __attribute__((sda));
 extern unsigned short g_ship_shot_var_half_a __attribute__((sda)),g_ship_shot_var_half_b __attribute__((sda)),g_ship_shot_var_half_c __attribute__((sda));
 extern int g_ship_shot_var_word_a __attribute__((sda)),g_ship_shot_var_word_b __attribute__((sda)),g_ship_shot_voice_id __attribute__((sda));
@@ -40,10 +41,8 @@ extern float g_ship_muzzle_left_offset __attribute__((sda)),g_ship_muzzle_right_
 /* The sound call and the four spawners below return a value this function ignores. Declaring them
    void changes the code: their call_value is what ends the zero register's dependence on the later
    `v0 = 5`, which orders each clear's por after its constant and keeps the upgrade test in v1. */
-extern void slot_subtract_value_clamped(int,int);
 extern char *moby_spawn_shot_effect(void *,void *,float,void *,int,int,int,int,int);
-extern char *space_shot_spawn_by_kind(void *,void *,int,void *,int),*space_shot_spawn(void *,void *,int,void *,int),*projectile_spawn_with_target(void *,void *,int,void *,int,int),*projectile_l05_spawn(void *,void *,int,void *,int);
-extern int actuator_play_waves(void *);
+extern char *space_shot_spawn_by_kind(void *,void *,int,void *,int),*space_shot_spawn(void *,void *,int,void *,int),*projectile_spawn_with_target(void *,void *,int,void *,int,int),*projectile_spawn_l05(void *,void *,int,void *,int);
 /* Fires the ship's weapons for one frame: a pair of shots on input bit 0x40, four weapons on
    input bit 0x20, each behind its own timer, and a held weapon on 0x80, whose ammunition
    recharges every third frame while it is released. */
@@ -180,7 +179,7 @@ void UpdateShipWeapons(Moby *moby, char *driver)
             matrix_mul_vec3(&base, &aim, moby->rot_rows);
             FastVecAdd(&base, &base, moby->position);
             PlayMobySound(2, 0, moby);
-            projectile_l05_spawn(&base, moby->rot_rows, vars->unk_18, moby, 0);
+            projectile_spawn_l05(&base, moby->rot_rows, vars->unk_18, moby, 0);
             vars->timer_210 = g_ship_shot_var_word_b;
             vars->timer_218 = 10;
         }
@@ -211,5 +210,5 @@ void UpdateShipWeapons(Moby *moby, char *driver)
     }
 
     if (!fast_dec_word_timer(&vars->timer_218))
-        vars->unk_214 = actuator_play_waves(g_ship_l05_rumble_waves);
+        vars->unk_214 = actuator_play_waves(g_ship_rumble_waves_l05);
 }

@@ -25,7 +25,7 @@ extern int g_current_map_index MACRO_ADDR;
 extern u16 g_state_update_id NOT_SDA;
 extern int g_spherical_world_l16 MACRO_ADDR;
 extern Moby *g_moby_pool_start_l16 __attribute__((sda));
-extern float g_moby_l16_push_scale __attribute__((sda));
+extern float g_moby_push_scale_l16 __attribute__((sda));
 extern float g_moby_pulse_speed_a __attribute__((sda));
 extern u32 g_moby_pulse_colors[] MACRO_ADDR;
 extern u32 colorFirst[] SDATA(D_L16_001B02C0);
@@ -36,10 +36,7 @@ extern int g_level_frame_count_l16 MACRO_ADDR;
 extern int g_last_frame_counter MACRO_ADDR;
 extern CameraSystem g_camera_l16;
 extern Vec4 g_zero_vector_l16 MACRO_ADDR;
-extern float moby_get_linked_float(const u8 *);
-extern void part_spawn_spark_side(void *);
 extern int coll_sweep_from_object(u8 *, void *, float, int, float, float, int, int, int);
-extern void DrawRotatingGroupInstances(void *);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, u8);
 extern int sprintf(char *,char *,...);
 
@@ -77,7 +74,7 @@ void moby_state_update(Moby *object)
         amount=moby_get_linked_float(&g_moby_pool_start_l16[state->tableIndex]);
         if (amount!=0.0f || state->amount!=0.0f) {
             part_spawn_spark_side(object);
-            vec_scale_to_length(point,object->rot_rows[2],g_moby_l16_push_scale*amount*(object->scale/ object->pclass->scale));
+            vec_scale_to_length(point,object->rot_rows[2],g_moby_push_scale_l16*amount*(object->scale/ object->pclass->scale));
             FastVecAdd(object->position,state->origin,point);
             if (amount<state->amount) coll_sweep_from_object(object, object->position, 2.1f, 0x10000, 3.0f, 1.0f, 0, 1, 0);
         }
@@ -143,10 +140,10 @@ void moby_state_update(Moby *object)
                 sprintf(text,format,string,count);
                 string=text;
                 moby_set_state(object,4,-1);
-                level_l00_call_module_handler_with_arg_9(string,180);
+                ui_show_help_short_l00(string,180);
             } else {
                 string=GetLocalizedString(0x2F3B);
-                level_l00_call_module_handler_with_arg_9(string,180);
+                ui_show_help_short_l00(string,180);
                 moby_set_state(object,5,-1);
             }
         } else {

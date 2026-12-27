@@ -36,16 +36,14 @@ typedef struct BouncingL08ProjectileUpdateVars {
     /* 0x1C */ s32 unk_1C;
 } BouncingL08ProjectileUpdateVars;
 
-extern int g_thrown_l08_ignored_update_func __attribute__((sda));
-extern int g_thrown_l08_ripple_patches __attribute__((sda)), g_thrown_l08_ripple_patch_count __attribute__((sda));
-extern CollisionHit g_thrown_l08_coll_result;
-extern WeaponRow g_thrown_l08_weapon_table[];
-extern void ref_L08_0039DBE8_06(void *);
-extern void ref_L08_0039DBE8_05(void *, void *, void *);
+extern int g_thrown_ignored_update_func_l08 __attribute__((sda));
+extern int g_thrown_ripple_patches_l08 __attribute__((sda)), g_thrown_ripple_patch_count_l08 __attribute__((sda));
+extern CollisionHit g_thrown_coll_result_l08;
+extern WeaponRow g_thrown_weapon_table_l08[];
 extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern Moby *g_moby_pool_start_l08 __attribute__((sda));
-extern WeaponRow g_bouncing_l08_weapon_table[];
-extern CollisionHit g_bouncing_l08_coll_result;
+extern WeaponRow g_bouncing_weapon_table_l08[];
+extern CollisionHit g_bouncing_coll_result_l08;
 
 /* Thrown projectile (USA v2.00): flies along its arc, collides with the world and the hero, and
    explodes at the end of its lifetime. */
@@ -70,14 +68,14 @@ void thrown_l08_projectile_update_us2(Moby *moby) {
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, PER_SEC_SQ(11));
-    ref_L08_0039DBE8_06(moby);
+    part_emit_sparkle(moby);
     frame.packet.source = moby;
     frame.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_thrown_l08_weapon_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_thrown_weapon_table_l08[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -89,14 +87,14 @@ void thrown_l08_projectile_update_us2(Moby *moby) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec4 *spread;
-            RippleDisturb(g_thrown_l08_ripple_patches, g_thrown_l08_ripple_patch_count, 1,
+            RippleDisturb(g_thrown_ripple_patches_l08, g_thrown_ripple_patch_count_l08, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
             vars->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = moby->position[0];
             frame.position.f[1] = moby->position[1];
-            frame.position.f[2] = g_thrown_l08_coll_result.point.f[2];
+            frame.position.f[2] = g_thrown_coll_result_l08.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
                 effect[0x23] = 0x70;
@@ -113,30 +111,30 @@ void thrown_l08_projectile_update_us2(Moby *moby) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the &g_thrown_l08_coll_result record through its own pointer and has its
+            /* The hit branch re-reads the &g_thrown_coll_result_l08 record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Moby *model;
             Moby *hit;
-            hit = g_thrown_l08_coll_result.moby;
+            hit = g_thrown_coll_result_l08.moby;
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
-                    model = g_thrown_l08_coll_result.moby;
-                    if (((int)model->update) != g_thrown_l08_ignored_update_func || model->oclass == 0x336) {
+                    model = g_thrown_coll_result_l08.moby;
+                    if (((int)model->update) != g_thrown_ignored_update_func_l08 || model->oclass == 0x336) {
                         moby->command = 1;
-                        qcopy(moby->position, &g_thrown_l08_coll_result.point);
-                        reflect_vector(&frame.velocity, vars, &g_thrown_l08_coll_result.normal);
+                        qcopy(moby->position, &g_thrown_coll_result_l08.point);
+                        reflect_vector(&frame.velocity, vars, &g_thrown_coll_result_l08.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                        vec_scale_to_length(&frame.normal, &g_thrown_l08_coll_result.normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_thrown_coll_result_l08.normal, 1.0f);
                     }
                 }
             } else {
-                if (g_thrown_l08_coll_result.surface >= 1) {
+                if (g_thrown_coll_result_l08.surface >= 1) {
                     moby->command = 1;
-                    qcopy(moby->position, &g_thrown_l08_coll_result.point);
-                    reflect_vector(&frame.velocity, vars, &g_thrown_l08_coll_result.normal);
+                    qcopy(moby->position, &g_thrown_coll_result_l08.point);
+                    reflect_vector(&frame.velocity, vars, &g_thrown_coll_result_l08.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_thrown_l08_coll_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_thrown_coll_result_l08.normal, 1.0f);
                 }
             }
         }
@@ -146,15 +144,12 @@ void thrown_l08_projectile_update_us2(Moby *moby) {
     }
     if (moby->command) {
         effect_slot_free(vars->unk_1C);
-        ref_L08_0039DBE8_05(moby, &frame.velocity, &frame.normal);
+        part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
     }
 }
 
 extern unsigned char g_bouncing_weapon_index;
-extern int g_bouncing_l08_ignored_update_func __attribute__((sda));
-extern void ref_L08_0039E000_03(void *);
-extern void ref_L08_0039E000_04(void *, void *, void *);
-extern void ref_L08_0039E000_05(void *, void *, void *);
+extern int g_bouncing_ignored_update_func_l08 __attribute__((sda));
 
 /* Bouncing projectile (USA v2.00): bounces off surfaces, losing speed each time, and explodes
    when it hits the hero or runs out of lifetime. */
@@ -175,13 +170,13 @@ void bouncing_l08_projectile_update_us2(Moby *moby) {
     FastVecAdd(position, position, vars);
     gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
-    ref_L08_0039E000_03(moby);
+    part_spawn_random_bubble(moby);
     frame.packet.source = moby;
     frame.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_bouncing_l08_weapon_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_bouncing_weapon_table_l08[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -191,30 +186,30 @@ void bouncing_l08_projectile_update_us2(Moby *moby) {
     frame.packet.strength = 1;
     vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
-        hit = g_bouncing_l08_coll_result.moby;
+        hit = g_bouncing_coll_result_l08.moby;
         if (hit) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
-                model = g_bouncing_l08_coll_result.moby;
-                if (((int)model->update) != g_bouncing_l08_ignored_update_func || model->oclass == 0x336) {
+                model = g_bouncing_coll_result_l08.moby;
+                if (((int)model->update) != g_bouncing_ignored_update_func_l08 || model->oclass == 0x336) {
                     moby->command = 1;
                     {
-                        Vec4 *source = &g_bouncing_l08_coll_result.point;
+                        Vec4 *source = &g_bouncing_coll_result_l08.point;
                         void *dest = moby->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, vars, &g_bouncing_l08_coll_result.normal);
+                    reflect_vector(&frame.velocity, vars, &g_bouncing_coll_result_l08.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_bouncing_l08_coll_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_bouncing_coll_result_l08.normal, 1.0f);
                 }
             }
         } else {
-            if (g_bouncing_l08_coll_result.surface > 0) {
+            if (g_bouncing_coll_result_l08.surface > 0) {
                 moby->command = 1;
-                qcopy(position, &g_bouncing_l08_coll_result.point);
-                reflect_vector(&frame.velocity, vars, &g_bouncing_l08_coll_result.normal);
+                qcopy(position, &g_bouncing_coll_result_l08.point);
+                reflect_vector(&frame.velocity, vars, &g_bouncing_coll_result_l08.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                vec_scale_to_length(&frame.normal, &g_bouncing_l08_coll_result.normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_bouncing_coll_result_l08.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
@@ -224,8 +219,8 @@ void bouncing_l08_projectile_update_us2(Moby *moby) {
     if (moby->command) {
         effect_slot_free(vars->unk_1C);
         if (vars->unk_14 < 20)
-            ref_L08_0039E000_04(moby, &frame.velocity, &frame.normal);
+            part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
         else
-            ref_L08_0039E000_05(moby, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(moby, &frame.velocity, &frame.normal);
     }
 }

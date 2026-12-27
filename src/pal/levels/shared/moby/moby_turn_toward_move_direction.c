@@ -8,44 +8,43 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/particles.h"
 
-extern void ref_L03_003C4240_00(unsigned char *, float);
-extern void ref_L03_003C4240_01(unsigned char *, void *, int, float, float, float);
-extern int ref_L03_003C4240_02(void *, void *, void *);
-extern void ref_L03_003C4240_03(void *, void *);
+extern int moby_move_to_target_temp_limits_pal(unsigned char *, void *, int, float, float, float);
+extern void moby_push_toward_target_any(void *, void *);
 extern float g_turn_move_accel __attribute__((sda));
 extern float g_turn_move_speed __attribute__((sda));
 
 /* Turns the object with its state: it stops when the state has no time left, otherwise it
    spreads the turn over the frame and lets the state and the object react to it. */
 void moby_turn_toward_move_direction_pal(Moby *object) {
-    BotVars *state = object->pvars;
+    BotVars *vars = object->pvars;
     Moby *target;
-    float value;
+    float turnValue;
     float length;
 
-    value = FastVecLength((float *)state->move.velocity);
-    if (value <= 0.0f)
+    turnValue = FastVecLength(vars->move.velocity);
+    if (turnValue <= 0.0f)
         return;
-    length = FastVecLength((float *)state->move.velocity);
+    length = FastVecLength((float *)vars->move.velocity);
     if (length > PAL_SPEED(PER_SEC(1))) {
-        value = fast_arc_tan(state->move.velocity[0], state->move.velocity[1]);
-        value = FastAddRotations(value, PI);
-        ref_L03_003C4240_00(object, value);
+        turnValue = fast_arc_tan(vars->move.velocity[0], vars->move.velocity[1]);
+        turnValue = FastAddRotations(turnValue, PI);
+        moby_start_effect_from_entry(object, turnValue);
     }
-    ref_L03_003C4240_01(object, object->position, 0x10, object->rot[2],
+    moby_move_to_target_temp_limits_pal(object, object->position, 0x10, object->rot[2],
                         g_turn_move_speed * PAL_SPEED(PER_SEC(1)),
                         g_turn_move_accel * PAL_ACCEL(PER_SEC_SQ(1)));
-    ref_L03_003C4240_02((void *)state->route, object->position, &state->route_start);
-    target = state->move.wall_moby;
+    route_lookup_node_index((void *)vars->route, object->position, &vars->route_start);
+    target = (void *)vars->move.wall_moby;
     if (target != 0) {
         if (target->oclass == MOBY_CLASS_BRIDGEBOT || target->oclass == MOBY_CLASS_BOT ||
             target->oclass == MOBY_CLASS_GADGEBOT)
-            ref_L03_003C4240_03((unsigned char *)state->move.wall_moby, object->position);
+            moby_push_toward_target_any((unsigned char *)vars->move.wall_moby, object->position);
     }
 }
 
-extern float g_moby_l03_push_scale __attribute__((sda));
+extern float g_moby_push_scale_l03 __attribute__((sda));
 extern float g_moby_push_clamp __attribute__((sda));
 
 /* Pushes the object toward a target point by adding a scaled offset to its drift velocity. (PAL: 50 Hz scaling) */
@@ -64,12 +63,11 @@ void moby_push_toward_target_pal(Moby *object, void *target)
     }
     FastVecSub(delta, object->position, target);
     delta[2] = 0.0f;
-    vec_scale_to_length(delta, delta, (g_moby_l03_push_scale + g_moby_l03_push_scale) * PAL_ACCEL(PER_SEC_SQ(1)));
+    vec_scale_to_length(delta, delta, (g_moby_push_scale_l03 + g_moby_push_scale_l03) * PAL_ACCEL(PER_SEC_SQ(1)));
     FastVecAdd(state->move.velocity, state->move.velocity, delta);
     vec_clamp_length(state->move.velocity, g_moby_push_clamp * PAL_SPEED(PER_SEC(1)));
 }
 
-extern void part_spawn_at_attachment_points(unsigned char *);
 extern int g_pulse_tint_kind_1_7_color_a __attribute__((sda));
 extern int g_pulse_tint_kind_1_7_color_b[3] __attribute__((sda));
 extern float g_pulse_tint_kind_1_7_speed __attribute__((sda));
@@ -98,76 +96,76 @@ extern unsigned char *g_pulse_tint_moby_base[3] __attribute__((sda));
    FastTweenColor on the pair in object->tint, and, when the state's stamp is not the frame counter,
    stamps the counter into the state of every entity of its group and registers
    part_spawn_at_attachment_points for the object with gfx_add_draw_callback_first. */
-void moby_pulse_tint_pal(Moby *object) {
-    BotVars *state = object->pvars;
-    int pair[2];
-    float scale;
-    float angle;
+void moby_pulse_tint_pal(Moby *moby) {
+    BotVars *vars = moby->pvars;
+    int tint_colors[2];
+    float phase_step;
+    float new_phase;
     float wave;
-    unsigned short *id_list;
+    unsigned short *entry;
     Moby *other;
     unsigned int kind;
 
-    if (object->in_view != 0) {
-        kind = object->behavior;
+    if (moby->in_view != 0) {
+        kind = moby->behavior;
         switch (kind) {
         case 1:
         case 7:
-                    pair[0] = g_pulse_tint_kind_1_7_color_a;
-                    pair[1] = g_pulse_tint_kind_1_7_color_b[0];
-                    scale = g_pulse_tint_kind_1_7_speed * PAL_SPEED(DEG_PER_SEC(1));
+                    tint_colors[0] = g_pulse_tint_kind_1_7_color_a;
+                    tint_colors[1] = g_pulse_tint_kind_1_7_color_b[0];
+                    phase_step = g_pulse_tint_kind_1_7_speed * PAL_SPEED(DEG_PER_SEC(1));
                     goto join;
         case 8:
-                    pair[0] = g_pulse_tint_kind_2_8_color_a;
-                    pair[1] = g_pulse_tint_kind_2_8_color_b[0];
-                    scale = g_pulse_tint_kind_8_speed * PAL_SPEED(DEG_PER_SEC(1));
+                    tint_colors[0] = g_pulse_tint_kind_2_8_color_a;
+                    tint_colors[1] = g_pulse_tint_kind_2_8_color_b[0];
+                    phase_step = g_pulse_tint_kind_8_speed * PAL_SPEED(DEG_PER_SEC(1));
                     goto join;
         case 2:
-                    pair[0] = g_pulse_tint_kind_2_8_color_a;
-                    pair[1] = g_pulse_tint_kind_2_8_color_b[0];
-                    scale = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
+                    tint_colors[0] = g_pulse_tint_kind_2_8_color_a;
+                    tint_colors[1] = g_pulse_tint_kind_2_8_color_b[0];
+                    phase_step = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
                     goto join;
         case 3:
-                    pair[0] = g_pulse_tint_kind_3_color_a;
-                    pair[1] = g_pulse_tint_kind_3_color_b[0];
-                    scale = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
+                    tint_colors[0] = g_pulse_tint_kind_3_color_a;
+                    tint_colors[1] = g_pulse_tint_kind_3_color_b[0];
+                    phase_step = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
                     goto join;
         case 4:
-                    pair[0] = g_pulse_tint_kind_4_color_a;
-                    pair[1] = g_pulse_tint_kind_4_color_b[0];
-                    scale = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
+                    tint_colors[0] = g_pulse_tint_kind_4_color_a;
+                    tint_colors[1] = g_pulse_tint_kind_4_color_b[0];
+                    phase_step = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
                     goto join;
         case 5:
-                    pair[0] = g_pulse_tint_kind_5_color_a;
-                    pair[1] = g_pulse_tint_kind_5_color_b[0];
-                    scale = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
+                    tint_colors[0] = g_pulse_tint_kind_5_color_a;
+                    tint_colors[1] = g_pulse_tint_kind_5_color_b[0];
+                    phase_step = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
                     goto join;
         case 6:
-                    pair[0] = g_pulse_tint_kind_6_color_a;
-                    pair[1] = g_pulse_tint_kind_6_color_b[0];
-                    scale = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
+                    tint_colors[0] = g_pulse_tint_kind_6_color_a;
+                    tint_colors[1] = g_pulse_tint_kind_6_color_b[0];
+                    phase_step = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
                     goto join;
         case 0:
         default:
-                    pair[0] = g_pulse_tint_default_color_a;
-                    pair[1] = g_pulse_tint_default_color_b[0];
-                    scale = g_pulse_tint_default_speed * PAL_SPEED(DEG_PER_SEC(1));
+                    tint_colors[0] = g_pulse_tint_default_color_a;
+                    tint_colors[1] = g_pulse_tint_default_color_b[0];
+                    phase_step = g_pulse_tint_default_speed * PAL_SPEED(DEG_PER_SEC(1));
             join:
-                    angle = FastAddRotations(state->phase, scale);
-                    state->phase = angle;
-                    wave = FastSin(angle);
-                    object->glow_color = FastTweenColor(pair[0], pair[1], wave * 0.5f + 0.5f);
-                    if (state->stamp != g_pulse_tint_frame_counter) {
-                        for (id_list = g_pulse_tint_group_id_lists[object->group];
-                             object->group != 0xFF && object->group <= g_pulse_tint_group_count && id_list != 0 &&
-                             ((id_list != 0 && (short)id_list[-1] >= 0) || id_list == g_pulse_tint_group_id_lists[object->group]);
-                             id_list++) {
-                            other = (Moby *)(g_pulse_tint_moby_base[0] + ((*id_list & 0x7FFF) << 8));
+                    new_phase = FastAddRotations(vars->phase, phase_step);
+                    vars->phase = new_phase;
+                    wave = FastSin(new_phase);
+                    moby->glow_color = FastTweenColor(tint_colors[0], tint_colors[1], wave * 0.5f + 0.5f);
+                    if (vars->stamp != g_pulse_tint_frame_counter) {
+                        for (entry = g_pulse_tint_group_id_lists[moby->group];
+                             moby->group != 0xFF && moby->group <= g_pulse_tint_group_count && entry != 0 &&
+                             ((entry != 0 && (short)entry[-1] >= 0) || entry == g_pulse_tint_group_id_lists[moby->group]);
+                             entry++) {
+                            other = (Moby *)(g_pulse_tint_moby_base[0] + ((*entry & 0x7FFF) << 8));
                             if (other == 0)
                                 break;
                             ((BotVars *)other->pvars)->stamp = g_pulse_tint_frame_counter;
                         }
-                        gfx_add_draw_callback_first(part_spawn_at_attachment_points, object);
+                        gfx_add_draw_callback_first(part_spawn_at_attachment_points, moby);
                     }
     }
 }

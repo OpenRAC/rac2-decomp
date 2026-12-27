@@ -92,29 +92,29 @@ typedef struct {
 L04Effect1A *SpawnJointFollowParticle(void *target, s32 color, u32 duration, u32 joint, f32 value);
 
 /* Spawns a sparkle particle (record kind 0x5E) with a random start phase (PAL: frame count scaled to 50 Hz). */
-void *part_spawn_sparkle_pal(void *position, void *target, u32 duration, f32 size) {
-    Particle *particle = (u32)part_alloc(0x5E);
-    L04RecordTail *tail;
-    VecQuad quad;
+void *part_spawn_sparkle_pal(void *position, void *spawn_vel, u32 duration, f32 effect_size) {
+    Particle *new_effect = (u32)part_alloc(0x5E);
+    L04RecordTail *effect_tail;
+    VecQuad vel_copy;
 
-    if ((u32)particle != 0) {
-        *(VecQuad *)particle->position = *(VecQuad *)position;
-        tail = (L04RecordTail *)particle->data;
-        particle->draw_range = (u8)(FloatToInt(2.0f) + 0x40);
-        particle->blend = 0x48;
-        particle->shape = 0;
-        particle->texture = *(u8 *)g_part_tex_sparkle;
-        particle->size = size * 105000.0f;
-        particle->spin = (u8)math_random_int_below(0xFF);
-        particle->timer = (u16)(PAL_FRAMES(duration));
-        quad = *(VecQuad *)target;
-        *(VecQuad *)particle->data = quad;
-        tail->unk_0C = 0;
-        tail->unk_10 = 0.5f;
-        tail->unk_14 = size;
-        tail->unk_18 = (u16)(math_random_int_below(2) - 1);
+    if ((u32)new_effect != 0) {
+        *(VecQuad *)new_effect->position = *(VecQuad *)position;
+        effect_tail = (L04RecordTail *)new_effect->data;
+        new_effect->draw_range = (u8)(FloatToInt(2.0f) + 0x40);
+        new_effect->blend = 0x48;
+        new_effect->shape = 0;
+        new_effect->texture = *(u8 *)g_part_tex_sparkle;
+        new_effect->size = effect_size * 105000.0f;
+        new_effect->spin = (u8)math_random_int_below(0xFF);
+        new_effect->timer = (u16)(PAL_FRAMES(duration));
+        vel_copy = *(VecQuad *)spawn_vel;
+        *(VecQuad *)new_effect->data = vel_copy;
+        effect_tail->unk_0C = 0;
+        effect_tail->unk_10 = 0.5f;
+        effect_tail->unk_14 = effect_size;
+        effect_tail->unk_18 = (u16)(math_random_int_below(2) - 1);
     }
-    return (u32)particle;
+    return (u32)new_effect;
 }
 
 /* Same body as part_update_stretched_streak, with this function's own callees. */

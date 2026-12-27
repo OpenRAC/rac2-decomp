@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "game/ui.h"
 
 extern void SetupGifPaging(long);
-extern void resident_item_screen_draw(void);
 extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 void SetupGifPaging(long);
@@ -14,7 +14,7 @@ void DoGifPaging(void);
  * Disassembly summary:
  * - Saves return address on stack
  * - Calls SetupGifPaging(0) (with zero argument)
- * - Calls resident_helpdesk_screen_draw()
+ * - Calls ui_draw_helpdesk_screen()
  * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
@@ -32,7 +32,7 @@ void DoGifPaging(void);
 long long items_page_draw_pal(void)
 {
     SetupGifPaging(0LL);
-    resident_item_screen_draw();
+    ui_draw_item_screen();
     DoGifPaging();
     return 0LL;
 }

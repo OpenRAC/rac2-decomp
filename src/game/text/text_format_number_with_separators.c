@@ -11,13 +11,13 @@ extern char g_str_number_thousands_format[];
 
 extern char g_str_number_plain_format[];
 
-extern void Fbbb7bee1_FUN_00282A38(int value);
+extern void spin_wait(int value);
 
 extern int g_packet_buffer_index_l06 __attribute__((sda));
 
 extern int g_packet_buffer_size_l06 __attribute__((sda));
 
-extern int g_packet_l06_buffer_offset __attribute__((sda));
+extern int g_packet_buffer_offset_l06 __attribute__((sda));
 
 extern int g_packet_buffer_table_l06[];
 
@@ -62,15 +62,15 @@ extern int g_shop_preview_vendor_state[];
 void shop_clear_preview(void) { load_request_disc_read_break(); g_shop_preview_vendor_state[0x23] = 0; g_shop_preview_vendor_state[0x22] = 0; }
 
 
-typedef struct { int key; int value; } Entry;
-extern Entry g_lookup_key_table[];
+typedef struct { int key; int value; } ShopClearPreviewEntry;
+extern ShopClearPreviewEntry g_lookup_key_table[];
 
 /* Looks up a key in the table and returns its matching value, or -1 if it is not there. */
 int game_lookup_table_value_by_key(int key)
 {
     if (g_lookup_key_table[0].key >= 0) {
-        Entry *entry = g_lookup_key_table;
-        Entry *end = entry + 28;
+        ShopClearPreviewEntry *entry = g_lookup_key_table;
+        ShopClearPreviewEntry *end = entry + 28;
         do {
             if (key == entry->key)
                 return entry->value;
@@ -105,13 +105,13 @@ int save_test_flag_bit_2(int key, int bit)
 /* rac1-decomp src/game/render/vuchain.c: VU0_loadMicroProgram() */
 void VU0_loadMicroProgram(long *program) {
     while (HW_REG(DMA_VIF0_CONTROL) & DMA_BUSY) {
-        Fbbb7bee1_FUN_00282A38(16);
+        spin_wait(16);
     }
     HW_REG(DMA_VIF0_COUNT) = 0;
     HW_REG(DMA_VIF0_TAG) = (unsigned int)program & PHYSICAL_ADDRESS;
     HW_REG(DMA_VIF0_CONTROL) = DMA_START_CHAIN;
     while (HW_REG(DMA_VIF0_CONTROL) & DMA_BUSY) {
-        Fbbb7bee1_FUN_00282A38(16);
+        spin_wait(16);
     }
 }
 
@@ -126,7 +126,7 @@ void VU1_swapChain(void)
 
     nextBuffer = 1 - g_packet_buffer_index_l06;
     target = g_packet_buffer_size_l06;
-    offset = g_packet_l06_buffer_offset;
+    offset = g_packet_buffer_offset_l06;
     g_packet_buffer_index_l06 = nextBuffer;
     bufferStart = g_packet_buffer_table_l06[nextBuffer];
     target = bufferStart + g_packet_buffer_size_l06;

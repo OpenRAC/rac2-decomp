@@ -28,7 +28,7 @@ void joba_menu_select_next(Moby *moby) {
     WeaponRow *record;
 
     if (g_hero.state.current != HERO_STATE_STAND_STILL)
-        hero_l11_set_move_state(HERO_STATE_STAND_STILL, 1);
+        hero_set_move_state_l11(HERO_STATE_STAND_STILL, 1);
     if (PadPressedWithin(PAD_CROSS, 0x3C, 0) != 0) {
         moby_set_state(moby, 7, -1);
         state->selected_challenge = state->challenge;

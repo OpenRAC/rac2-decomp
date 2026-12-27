@@ -30,8 +30,6 @@
  * shop_set_message_text becomes a GetLocalizedString(id) lookup (ids 0x1B72, 0x1B70, 0x1B71, 0x1B6F). */
 #include "structs/memcard.h"
 
-extern void shop_mark_bought_special_items_owned(void);
-
 extern VendorState g_vendor_menu_state;
 extern s32 g_special_items_bought_flags;
 
@@ -104,9 +102,9 @@ void shop_step_message_states_pal(void) {
     case 6:
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) {
             if (g_memcard_state.card[0].rac1_save == 0) {
-                s32 a = g_memcard_state.card[0].type;
-                if (a == 2 && g_memcard_state.card[0].format != 0) {
-                    g_vendor_menu_state.special_step = a;
+                s32 mode = g_memcard_state.card[0].type;
+                if (mode == 2 && g_memcard_state.card[0].format != 0) {
+                    g_vendor_menu_state.special_step = mode;
                     return;
                 }
             }

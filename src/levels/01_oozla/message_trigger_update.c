@@ -23,16 +23,16 @@ extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern int g_current_game_mode_l01;
-extern char g_str_l01_message_trigger_debug[];
+extern char g_str_message_trigger_debug_l01[];
 extern int g_level_frame_count_l01;
 extern Cuboid *g_cuboids_l01;
 extern RequestQueue g_request_queue_l01;
-extern short **g_message_l01_trigger_lists[];
-extern char g_str_l01_message_trigger_debug_2[];
+extern short **g_message_trigger_lists_l01[];
+extern char g_str_message_trigger_debug_2_l01[];
 
 
 /* Trigger that waits for the hero, then shows a message, gives an item or opens its group, and removes itself. */
-void message_l01_trigger_update(Moby *moby)
+void message_trigger_update_l01(Moby *moby)
 {
     ItemTriggerVars *vars = moby->pvars;
     int notify, i, missing, fail;
@@ -66,9 +66,9 @@ void message_l01_trigger_update(Moby *moby)
             break;
         fail = 1;
         missing = 1;
-        if (g_message_l01_trigger_lists[g_current_map_index] != 0 && g_message_l01_trigger_lists[g_current_map_index][vars->request_list] != 0) {
-            for (i = 0; g_message_l01_trigger_lists[g_current_map_index][vars->request_list][i] != -1; i++) {
-                int entry = g_message_l01_trigger_lists[g_current_map_index][vars->request_list][i];
+        if (g_message_trigger_lists_l01[g_current_map_index] != 0 && g_message_trigger_lists_l01[g_current_map_index][vars->request_list] != 0) {
+            for (i = 0; g_message_trigger_lists_l01[g_current_map_index][vars->request_list][i] != -1; i++) {
+                int entry = g_message_trigger_lists_l01[g_current_map_index][vars->request_list][i];
 
                 missing = 0;
                 if (vars->tail.b.repeats == 0) {
@@ -77,7 +77,7 @@ void message_l01_trigger_update(Moby *moby)
                         continue;
                 }
                 if (req_push_queue(&g_request_queue_l01, entry) == 0 && i == 0) {
-                    STUB_printf(g_str_l01_message_trigger_debug_2, moby->oclass, moby->uid, g_current_map_index, vars->request_list, entry);
+                    STUB_printf(g_str_message_trigger_debug_2_l01, moby->oclass, moby->uid, g_current_map_index, vars->request_list, entry);
                     return;
                 }
                 fail = 0;
@@ -89,7 +89,7 @@ void message_l01_trigger_update(Moby *moby)
            on an 8-byte boundary. */
         do {
             if (missing != 0)
-                STUB_printf(g_str_l01_message_trigger_debug, g_current_map_index, vars->request_list);
+                STUB_printf(g_str_message_trigger_debug_l01, g_current_map_index, vars->request_list);
         } while (0);
         if (fail != 0) {
             vars->tail.b.has_request = 0;

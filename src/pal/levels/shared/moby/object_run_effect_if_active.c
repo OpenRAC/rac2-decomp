@@ -7,15 +7,15 @@ typedef struct __attribute__((packed)) { unsigned char b[8]; } Blob8;
 extern Blob8 g_object_effect_blob __attribute__((nosda));
 
 /* Passes the object to a shared effect routine when it has been set up, with an extra value when a second field is set. */
-void object_run_effect_if_active_pal(Moby *moby)
+void object_run_effect_if_active_pal(Moby *arg)
 {
-    int *vars = moby->pvars;
-    if (vars[9] != 0) {
-        if (vars[11] == 0) {
-            part_draw_spinning_billboard_pair(vars, 1.0f, (char *)vars + 0x10, 0);
+    int *o = arg->pvars;
+    if (o[9] != 0) {
+        if (o[11] == 0) {
+            part_draw_spinning_billboard_pair(o, 1.0f, (char *)o + 0x10, 0);
         } else {
-            Blob8 blob_copy = g_object_effect_blob;
-            part_draw_spinning_billboard_pair(vars, 1.0f, (char *)vars + 0x10, &blob_copy);
+            Blob8 tmp = g_object_effect_blob;
+            part_draw_spinning_billboard_pair(o, 1.0f, (char *)o + 0x10, &tmp);
         }
     }
 }

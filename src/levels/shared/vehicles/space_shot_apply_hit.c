@@ -35,10 +35,10 @@ void space_shot_apply_hit(Moby *moby, SpaceShotVars *shot_pvars, float *spark_po
     impact.kind = 3;
     impact.strength = 2;
     impact.source_class = (u16)moby->oclass;
-    if ((char *)collision->moby)
-        QueueMobyImpact((char *)collision->moby, &impact);
+    if (collision->moby)
+        QueueMobyImpact(collision->moby, &impact);
     space_explosion_allocate_slot(moby->position, 0, 0);
-    if ((char *)collision->moby && *(short *)((char *)collision->moby + 0xAA) == 0x956) {
+    if ((char *)collision->moby && collision->moby->oclass == 0x956) {
         float count = 20.0f, size = 3.0f, spread = 2.0f;
         qcopy(center, moby->position);
         for (i = 0; (float)i < count; i++) {

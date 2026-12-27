@@ -6,7 +6,7 @@
 #include "game/render.h"
 #include "structs/world_quad.h"
 extern CameraSystem g_camera_l11;
-extern float g_trail_l11_uv_scroll __attribute__((sda)), g_trail_width_scale __attribute__((sda));
+extern float g_trail_uv_scroll_l11 __attribute__((sda)), g_trail_width_scale __attribute__((sda));
 extern int g_trail_core_texture_id __attribute__((sda)), g_trail_halo_texture_id __attribute__((sda));
 extern u32 g_trail_core_color __attribute__((sda)), g_trail_halo_color __attribute__((sda));
 /* Draws the narrow ribbon and its camera-facing halo along the point chain.
@@ -33,8 +33,8 @@ void DrawScrollingRibbonWithHaloAlpha(Vec4 *points, u32 color, u32 outerColor, f
     halo.colors[1] = haloColor; halo.colors[0] = haloColor;
     halo.uv[0][0] = zero; halo.uv[0][1] = zero; halo.uv[1][0] = zero; halo.uv[1][1] = 1;
     halo.uv[2][0] = 1; halo.uv[2][1] = zero; halo.uv[3][0] = 1; halo.uv[3][1] = 1;
-    core.uv[0][0] = g_trail_l11_uv_scroll; core.uv[0][1] = zero; core.uv[1][0] = g_trail_l11_uv_scroll; core.uv[1][1] = 1;
-    core.uv[2][0] = g_trail_l11_uv_scroll + 1.0f; core.uv[2][1] = zero; core.uv[3][0] = g_trail_l11_uv_scroll + 1.0f; core.uv[3][1] = 1;
+    core.uv[0][0] = g_trail_uv_scroll_l11; core.uv[0][1] = zero; core.uv[1][0] = g_trail_uv_scroll_l11; core.uv[1][1] = 1;
+    core.uv[2][0] = g_trail_uv_scroll_l11 + 1.0f; core.uv[2][1] = zero; core.uv[3][0] = g_trail_uv_scroll_l11 + 1.0f; core.uv[3][1] = 1;
     FastVecSub(&eye, points, g_camera_l11.pos);
     FastVecSub(&tangent, points + 1, points);
     FastVecCross(&normal, &tangent, &eye);

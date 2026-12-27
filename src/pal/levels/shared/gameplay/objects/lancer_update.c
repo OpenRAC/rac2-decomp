@@ -33,6 +33,7 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "structs/rumble.h"
+
 typedef float Vector[4] __attribute__((aligned(16)));
 
 extern UsageStat g_progress_statistics[];
@@ -55,17 +56,16 @@ extern PointLight g_point_lights_l00[];
 extern void lancer_init_pal(char *);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern s32 hero_l00_set_move_state_pal(int, int);
+extern s32 hero_set_move_state_l00_pal(int, int);
 extern void EmitParticleTrailLayers_pal(char *);
 extern void part_spawn_line_at_moby_pal(char *);
 extern void start_equipped_item_animation_pal(void);
 extern void cancel_hero_item_animation_pal(void);
 extern int gfx_add_point_light(void *, int, float, float);
-extern int actuator_is_channel_active(int);
 extern char *CreateTargetedMovingEffect_pal(void *, char *, char *, float);
 extern char *SpawnAimedShot_pal(void *, char *, char *);
 extern int coll_process_hit(float, void *, int, void *, int);
-extern void part_l00_spawn_spark_burst_3_pal(void *, int, int);
+extern void part_spawn_spark_burst_3_l00_pal(void *, int, int);
 
 /* Per-frame update of the lancer: locks onto a target, shows the HUD markers, fires and drives the beam (PAL: 50 Hz timings). */
 void lancer_update_pal(Moby *moby)
@@ -93,8 +93,8 @@ void lancer_update_pal(Moby *moby)
     if (moby->oclass == MOBY_CLASS_LANCER)
         moby_transform_joint_to_world(moby, 0, muzzle);
     else {
-        FastVecScale(muzzle, ((Moby *)moby)->rot_rows[1], -1.3f);
-        FastVecAdd(muzzle, muzzle, ((Moby *)moby)->position);
+        FastVecScale(muzzle, moby->rot_rows[1], -1.3f);
+        FastVecAdd(muzzle, muzzle, moby->position);
     }
     {
         float *dst = state->values_14;
@@ -148,10 +148,10 @@ void lancer_update_pal(Moby *moby)
                     component = moby_get_target_info(candidate);
                     if (component) {
                         *(float *)&state->recoil = component->aim_height;
-                        FastVecScale(direction, state->locked + 0xE0, component->aim_height);
-                        FastVecAdd(targetPosition, state->locked + 0x10, direction);
+                        FastVecScale(direction, (void *)state->locked + 0xE0, component->aim_height);
+                        FastVecAdd(targetPosition, state->locked->position, direction);
                     } else {
-                        qcopy(targetPosition, state->locked + 0x10);
+                        qcopy(targetPosition, state->locked->position);
                     }
                 }
             } else {
@@ -179,15 +179,15 @@ void lancer_update_pal(Moby *moby)
         hud_add_moby_marker(moby, math_fabs(0.9f - distance * 0.006666667f * 0.65f), 0xFF0FFF0F, targetPosition, 0x26, 0.0f, -1, 90.0f, 4);
     }
     if (state->fire_frames > 0
-        && (state->fire_frames > 6 || !(g_pad_state.held & g_hero.items[0].button_mask) || !get_ammo(-1)))
+        && (state->fire_frames > 6 || !(g_pad_state.held &g_hero.items[0].button_mask) || !get_ammo(-1)))
         state->fire_frames--;
-    if (moby->seq == moby->next_seq && (moby->anim_flags & 2))
+    if (moby->seq == moby->next_seq && (moby->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     switch (moby->state) {
     case 1: {
         int ready;
         if (g_hero.state.current == HERO_STATE_LOOK)
-            hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+            hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
         ready = 1;
         if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
         {
@@ -197,7 +197,7 @@ void lancer_update_pal(Moby *moby)
         }
         else
             g_hero.weapon_cooldown = 33;
-        if (fast_dec_float_timer(&state->cooldown_left) && !g_hero.item_use_locked && (g_pad_state.held & g_hero.items[0].button_mask) && ready) {
+        if (fast_dec_float_timer(&state->cooldown_left) && !g_hero.item_use_locked && (g_pad_state.held &g_hero.items[0].button_mask) && ready) {
             if (weapon_spend_ammo(-1, 1)) {
                 int count, i;
                 g_lancer_fire_held = 1;
@@ -217,7 +217,7 @@ void lancer_update_pal(Moby *moby)
                 if (moby->next_seq != 2)
                     anim_start_blended_pal(moby, 2, 0, 0);
                 if (state->light == -1)
-                    state->light = gfx_add_point_light(((Moby *)moby)->position, 0, 4.0f, 0.0f);
+                    state->light = gfx_add_point_light(moby->position, 0, 4.0f, 0.0f);
                 state->fire_frames = 8;
                 snd_play_from_class_bank(0, 0, moby, moby->oclass);
                 if (moby->oclass == MOBY_CLASS_LANCER)
@@ -256,10 +256,10 @@ void lancer_update_pal(Moby *moby)
                     gravity_get_up_direction(g_nearby_mobys_l00[i] + 0x10, direction, 1);
                     FastVecScale(direction, direction, component->aim_height);
                     FastVecAdd(center, direction, g_nearby_mobys_l00[i] + 0x10);
-                    part_l00_spawn_spark_burst_3_pal(center, 0x19, 1);
+                    part_spawn_spark_burst_3_l00_pal(center, 0x19, 1);
                 }
             } else {
-                if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_lancer_fire_held == 1) {
+                if ((g_pad_state.pressed &g_hero.items[0].button_mask) || g_lancer_fire_held == 1) {
                     PlayMobySound(1, 0, moby);
                     g_lancer_fire_held = 0;
                 }
@@ -269,7 +269,7 @@ void lancer_update_pal(Moby *moby)
                 }
             }
         }
-        if (!((g_pad_state.held & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active)) {
+        if (!((g_pad_state.held &g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active)) {
             if (state->rumble >= 0) {
                 actuator_end_looping_waves(state->rumble);
                 state->rumble = -1;
@@ -277,7 +277,7 @@ void lancer_update_pal(Moby *moby)
         }
         if (state->rumble > 0 && !actuator_is_channel_active(state->rumble - 1))
             state->rumble = -1;
-        if (!((g_pad_state.held & g_hero.items[0].button_mask) && get_ammo(-1))
+        if (!((g_pad_state.held &g_hero.items[0].button_mask) && get_ammo(-1))
             && !(g_hero.item_anim_frames < 8 && g_hero.item_anim_active)) {
             cancel_hero_item_animation_pal();
             state->is_lit = 0;
@@ -307,7 +307,7 @@ void lancer_update_pal(Moby *moby)
             {
                 float b;
                 ratio = IntToFloat(state->fire_frames);
-                b = IntToFloat(8);
+                b = IntToFloat(PAL_FRAMES(10));
                 ratio /= b;
                 /* Both weapons light the muzzle the same way. */
                 if (moby->oclass == MOBY_CLASS_LANCER) {

@@ -12,7 +12,7 @@ extern CameraSystem g_camera_l06;
 extern char g_glow_sprite_corners __attribute__((sda));
 
 /* Draws a small glowing sprite that always faces the camera at the object's position. */
-void gfx_l06_draw_facing_glow_sprite(Moby *obj) {
+void gfx_draw_facing_glow_sprite_l06(Moby *obj) {
     WorldQuad packet;
     NotakVec matrix[4], corner, up, dir;
     u32 color;

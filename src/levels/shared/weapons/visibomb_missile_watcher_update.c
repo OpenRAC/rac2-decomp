@@ -4,13 +4,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/math.h"
+#include "game/render.h"
 
 extern char *g_moby_list_head_l00[] __attribute__((sda));
 extern LevelPath *g_paths_alt[];
 extern int g_underwater_alt __attribute__((sda));
 extern char g_visibomb_script_data[];
 
-extern void ref_L00_003A0C00_00(char *a, char *b);
 extern void tether_release(char *a, char *b);
 
 /* Marks the object not drawable, finds the first object of the global list with id 0xAC and
@@ -61,7 +61,7 @@ reset:
     } while ((int)slot < (int)&state->frames);
     if (state->frames > 0) {
         if (g_underwater_alt != 0)
-            ref_L00_003A0C00_00(g_visibomb_script_data, object);
+            gfx_register_overlay_draw_callback(g_visibomb_script_data, object);
         if (state->frames >= 0x5B)
             tether_release(target, target->pvars);
     }

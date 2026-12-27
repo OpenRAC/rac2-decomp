@@ -5,8 +5,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
-extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
 /* timed_particle_emitter_update_pal, the PAL copy of UpdateTimedParticleEmitter: the same C, with its timers and
  * per-frame rates scaled to 50 Hz and each spark id local to its own loop. */
 
@@ -29,7 +29,6 @@ extern float g_effect_dir_speed_max __attribute__((sda));
 extern float g_effect_trail_speed_scale __attribute__((sda));
 extern float g_glow_radius_max __attribute__((sda));
 extern float g_glow_radius_min __attribute__((sda));
-
 
 /* Private state of the emitter, as far as this function uses it. */
 typedef struct EffectState {

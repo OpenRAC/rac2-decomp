@@ -6,7 +6,6 @@
 #include "game/audio.h"
 
 extern void part_spawn_scaled_bolts_pal(char *a0, int a1, float f12);
-extern void debris_spawn_ring(char *a0, int a1, float f12, float f13, float f14, float f15);
 
 /* Waits for its effect slot to be claimed, then bursts bolts, plays a sound and spawns a debris ring
    before removing itself (PAL: 50 Hz timings). */

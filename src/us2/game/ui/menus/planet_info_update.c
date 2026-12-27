@@ -7,7 +7,7 @@
 #include "game/render.h"
 #include "game/save.h"
 #include "game/audio.h"
-
+#include "game/ui.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -15,13 +15,12 @@
  * Behavior:
  *   - Saves RA on stack
  *   - Calls SetupGifPaging(0)
- *   - Calls resident_choice_list_draw()
+ *   - Calls ui_draw_choice_list()
  *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
  */
 extern void SetupGifPaging(long);
-
 
 void SetupGifPaging(long);
 
@@ -33,7 +32,7 @@ void DoGifPaging(void);
  * Disassembly summary:
  * - Saves return address on stack
  * - Calls SetupGifPaging(0) (with zero argument)
- * - Calls resident_helpdesk_screen_draw()
+ * - Calls ui_draw_helpdesk_screen()
  * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
@@ -50,12 +49,10 @@ extern void SetupGifPaging(long arg0);
 /* External functions declared with exact aliases from task.externals */
 extern void SetupGifPaging(long param_1);
 
-
 extern int g_current_map_index __attribute__((sda));
 extern volatile unsigned char g_mission_active_flag __attribute__((sda));
 extern int g_selected_map_index;
 extern int g_map_overlay_state[];
-extern void menu_set_pause_scale_inverse(float);
 extern int info_panel_update_call_us2(int);
 
 /* Reads the buttons on the page-select menu: cancel closes, confirm picks the highlighted page and plays a sound or starts the change. */
@@ -93,5 +90,4 @@ int planet_info_update_us2(void)
 finish:
     return result;
 }
-
 

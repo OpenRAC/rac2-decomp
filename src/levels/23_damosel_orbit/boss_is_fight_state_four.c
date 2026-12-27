@@ -275,7 +275,6 @@ extern long long g_charged_shot_zero_words[2] __attribute__((sda));
 
 /* a plain small extern: $gp in the delay slot reorg copies it into, absolute where it stays */
 extern s32 g_hero_special_mode;
-
 extern s16 gfx_add_point_light(VecQuad *, float, float, s32);
 
 /* allocates the object, records it in the word chosen by the key and fills its fields and the level block */

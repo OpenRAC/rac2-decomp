@@ -1,12 +1,9 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
 
 extern UiState *g_ui[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
-extern void item_list_screen_set_title_mode(char *, int);
-extern void item_list_screen_fill(char *, char *);
-extern void item_list_screen_reset(char *);
-extern void item_list_screen_set_extra_value(char *, char *);
 extern char g_menu_item_table_first[];
 extern char g_preview_extra_value_first[];
 extern UiState *g_ui[] __attribute__((sda));

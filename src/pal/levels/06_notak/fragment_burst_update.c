@@ -53,7 +53,7 @@ void debris_burst_on_hit_pal(Moby *moby)
 {
     Impact *hit;
     Moby *piece;
-    float local[3];
+    float velocity[3];
     int i;
 
     hit = moby_get_hit(moby, 0x4010001, 0);
@@ -61,18 +61,18 @@ void debris_burst_on_hit_pal(Moby *moby)
         PlayMobySound(0, 0, moby);
         SpawnExplosionEffects_pal(moby, moby->position, 0, 10, 3, 9, -1, 1, 1, -1, 0, 0x810001,
                       0.0f, 0.0f, 4.0f, 2.0f, 9.0f, 0.0f, 15.0f);
-        vec_random_direction(local, PAL_SPEED(PER_SEC(2)), PAL_SPEED(PER_SEC(4)));
-        local[2] = math_fabs(local[2]);
+        vec_random_direction(velocity, PAL_SPEED(PER_SEC(2)), PAL_SPEED(PER_SEC(4)));
+        velocity[2] = math_fabs(velocity[2]);
         piece = cam_moby_create_pal(moby, 1, moby->oclass, 6, moby->position, moby->rot,
-                          local, 1, math_random_signed_float_range(20.0f, 45.0f), 15.0f);
+                          velocity, 1, math_random_signed_float_range(20.0f, 45.0f), 15.0f);
         if ((char *)piece != 0) {
             piece->update = (void (*)(void))flying_fragment_update_pal;
         }
         for (i = 0; i < 6; i++) {
-            vec_random_direction(local, 0.120000005f, 0.24000001f);
-            local[2] = math_fabs(local[2]);
+            vec_random_direction(velocity, 0.120000005f, 0.24000001f);
+            velocity[2] = math_fabs(velocity[2]);
             cam_moby_create_pal(moby, 2, moby->oclass, i, moby->position, moby->rot,
-                          local, 0xFF, math_random_signed_float_range(20.0f, 45.0f),
+                          velocity, 0xFF, math_random_signed_float_range(20.0f, 45.0f),
                           math_random_float_range(15.0f, 25.0f));
         }
         PlayMobySound(1, 0, moby);

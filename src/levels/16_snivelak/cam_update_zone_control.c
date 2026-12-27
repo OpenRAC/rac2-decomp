@@ -8,16 +8,15 @@
 #include "game/collision.h"
 #include "game/moby.h"
 
-
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/pad.h"
+#include "game/hero.h"
 
 /* cam_update_control_zone is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line labels make the assembler pad its two divisions with two nops each, as retail
    has them (the same effect as flying_enemy_init_and_update). Each division stays on a line of its own.
-   The structs are partial layouts measured from this function.
    Measured on this body:
    - the plain (unmarked) externs g_camera_defs_l16, g_spherical_world_l16, g_current_map_index and g_occl_fallback_mode_l16
      come out absolute (`lui`+op) outside delay slots and $gp-relative inside them, as retail;
@@ -30,51 +29,11 @@
    - the block that ends in `return` is written inside the loop: cc1 itself moves it behind
      the last clamp, where retail has it. */
 
-typedef struct Vars {
-    u8 pad00[0x20];
-    s32 initialized;      /* 0x20 */
-    f32 start_distance;   /* 0x24 */
-    s32 cuboids[6];       /* 0x28 */
-    f32 near_distance;    /* 0x40 */
-    f32 near_height;      /* 0x44 */
-    f32 far_distance;     /* 0x48 */
-    f32 far_height;       /* 0x4C */
-    s32 stick_hold_timer; /* 0x50 */
-} Vars;
-
-typedef struct Entry {
-    f32 x; /* 0x00 */
-    f32 y; /* 0x04 */
-    f32 z; /* 0x08 */
-    u8 pad0C[0x10];
-    Vars *vars; /* 0x1C */
-} Entry;
-
-typedef struct MobyView {
-    u8 pad00[0x84];
-    s16 f84; /* 0x84 */
-} MobyView;
-
-
-typedef struct CamSub {
-    u8 pad000[0x250];
-    s32 f250; /* 0x250 */
-} CamSub;
-
-typedef struct CameraView {
-    u8 pad00[0x70];
-    CamSub *f70; /* 0x70 */
-    u8 pad74[0x12];
-    s16 f86; /* 0x86 */
-} CameraView;
-
-
-extern Entry *g_camera_defs_l16;
+extern CameraDef *g_camera_defs_l16;
 
 extern s32 g_spherical_world_l16;
 
 extern s32 g_current_map_index;
-
 
 extern CameraSystem g_camera_l16;
 
@@ -108,44 +67,40 @@ extern f32 g_zone_cam_angle_degrees __attribute__((sda));
 
 extern f32 g_zone_cam_gravity_radius __attribute__((sda));
 
-
-extern f32 hero_solve_fall_collision_time(f32, f32, f32);
-
-
 /* Same body as cam_update_control_zone, with this function's own callees. */
 /* Controls the camera while the player is near this spot, choosing distance and angle from what the player is doing. */
-void cam_update_zone_control(MobyView *moby)
+void cam_update_zone_control(Camera *camera)
 {
-    Entry *zone = (Entry *)(moby->f84 * 32 + (s32)g_camera_defs_l16);
-    Vars *zone_vars = zone->vars;
+    CameraDef *zone = (CameraDef *)(camera->def_index * 32 + (s32)g_camera_defs_l16);
+    PlanetCameraInfo *zone_vars = (PlanetCameraInfo *)zone->info;
     s32 i;
 
     /* The first visit only records how far the hero is from this spot; later distances are
        measured relative to it. */
-    if (zone_vars->initialized == 0) {
+    if (zone_vars->started == 0) {
         if (g_spherical_world_l16 != 0 || (g_current_map_index == LEVEL_SNIVELAK && g_hero.state.current == HERO_STATE_BOUNCE_JUMP)) {
             f32 zone_position[4];
 
-            zone_position[0] = zone->x;
-            zone_position[1] = zone->y;
-            zone_position[2] = zone->z;
+            zone_position[0] = zone->position[0];
+            zone_position[1] = zone->position[1];
+            zone_position[2] = zone->position[2];
             zone_position[3] = 0.0f;
             zone_vars->start_distance = fast_vec_dist(zone_position, g_hero.motion.gravity_point);
-            zone_vars->initialized = 1;
+            zone_vars->started = 1;
         }
         return;
     }
-    if (((CameraView *)g_camera_l16.current)->f86 != 0
+    if (g_camera_l16.current->id != 0
         || (g_spherical_world_l16 == 0 && (g_current_map_index != LEVEL_SNIVELAK || g_hero.state.current != HERO_STATE_BOUNCE_JUMP))) {
         if (g_zone_cam_gravity_radius < gravity_get_center_distance(g_camera_l16.pos)) {
             g_occl_fallback_mode_l16 = 3;
         } else {
             g_occl_fallback_mode_l16 = 0;
         }
-        cam_release_request_slot(moby);
+        cam_release_request_slot(camera);
         return;
     }
-    if (cam_claim_request_slot(moby) <= 0) {
+    if (cam_claim_request_slot(camera) <= 0) {
         return;
     }
     /* Inside any of the listed cuboids, a fixed distance and height override everything else. */
@@ -174,16 +129,16 @@ void cam_update_zone_control(MobyView *moby)
     }
     follow_camera_start_slide();
     follow_camera_set_lateral_spring(g_zone_cam_speed, 0.2f);
-    if (fast_dec_word_timer(&zone_vars->stick_hold_timer) != 0 && !(g_hero.motion.full_speed > 0.005f)) {
+    if (fast_dec_word_timer(&zone_vars->steer_delay) != 0 && !(g_hero.motion.full_speed > 0.005f)) {
         follow_camera_turn_to_direction_at(g_hero.moby->rot_rows, DEG_PER_SEC(18), 0.0f);
     }
     if (math_fabs(g_pad_state.analog[0]) >= 0.3f || math_fabs(g_pad_state.analog[1]) >= 0.3f) {
-        zone_vars->stick_hold_timer = 300;
+        zone_vars->steer_delay = 300;
     }
     if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
         s32 frames_to_land;
 
-        ((CameraView *)g_camera_l16.current)->f70->f250 = 2;
+        ((FollowCameraState *)g_camera_l16.current->state_buf)->control.mode = 2;
         frames_to_land = 0;
         if (g_hero.past_jump_apex != 0) {
             frames_to_land = FloatToInt(hero_solve_fall_collision_time(90.0f, g_hero.jump_gravity, -1.0f));

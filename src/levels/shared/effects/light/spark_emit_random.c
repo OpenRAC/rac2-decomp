@@ -10,14 +10,14 @@ typedef struct { float value[4], phase[4], rate[4]; } SparkTimers;
 extern const float g_spark_rate_min __attribute__((sda));
 extern const float g_spark_value_min __attribute__((sda));
 extern s32 g_spark_emit_chance __attribute__((sda));
-extern const float g_spark_l22_speed_min __attribute__((sda));
+extern const float g_spark_speed_min_l22 __attribute__((sda));
 extern const float g_spark_radius_min __attribute__((sda));
 extern s32 g_spark_color_min __attribute__((sda));
 extern const float g_spark_life_min __attribute__((sda));
 extern s32 g_spark_particle_type_min __attribute__((sda));
 extern float g_spark_rate_max[];
 extern float g_spark_value_max[];
-extern float g_spark_l22_speed_max[];
+extern float g_spark_speed_max_l22[];
 extern float g_spark_radius_max[];
 extern s32 g_spark_color_max[];
 extern float g_spark_life_max[];
@@ -50,7 +50,7 @@ void spark_emit_random(Moby *obj)
     } while (count >= 0);
     if (math_random_int_below(g_spark_emit_chance) != 0) {
         qzero_nc(&spark);
-        spark.f[2] = math_random_float_range(g_spark_l22_speed_min, g_spark_l22_speed_max[0]) * PER_SEC(1);
+        spark.f[2] = math_random_float_range(g_spark_speed_min_l22, g_spark_speed_max_l22[0]) * PER_SEC(1);
         matrix_mul_vec3(&spark, &spark, obj->rot_rows);
         angle = math_random_angle();
         radius = math_random_float_range(g_spark_radius_min, g_spark_radius_max[0]);

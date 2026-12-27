@@ -17,6 +17,8 @@
 #include "game/collision.h"
 #include "globals/gravity_bomb_aim_config.h"
 #include "structs/rumble.h"
+#include "game/render.h"
+#include "game/weapons.h"
 
 #define PAD ((PadState *)g_pad_state)
 extern GravityBombAimConfig g_gravity_bomb_aim_config;
@@ -29,9 +31,6 @@ extern float g_gravity_bomb_launch_time __attribute__((sda));
 extern int g_gravity_bomb_fire_held;
 extern Moby *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, GravityBombAimConfig *);
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, int);
-extern char *gravity_bomb_spawn_projectile(int, char *, char *);
-extern void weapon_draw_aim_effect(void *);
-extern void ref_L00_003EE4C0_00(void (*)(void *), void *);
 
 /* Updates the Gravity Bomb launcher held by the hero: it picks an aim target, and when fire is pressed it launches a bomb and starts the cooldown. */
 void gravity_bomb_launcher_update(Moby *object) {
@@ -99,5 +98,5 @@ void gravity_bomb_launcher_update(Moby *object) {
         }
     }
     fast_dec_float_timer(&state->timer);
-    ref_L00_003EE4C0_00(weapon_draw_aim_effect, object);
+    gfx_register_overlay_draw_callback(weapon_draw_aim_effect, object);
 }

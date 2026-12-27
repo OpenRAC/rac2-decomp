@@ -5,8 +5,6 @@
 #include "game/render.h"
 
 extern void DrawPositionRingTrail(char *, unsigned int, int, float);
-extern void lava_gun_draw_glow_sprite(char *, void *, unsigned int, float);
-extern void DrawEffectSlots(char *);
 
 /* Draws the Lava Gun shot: a glowing trail, plus flashes at the front while the shot is still active. */
 void lava_gun_draw_shot(Moby *moby)

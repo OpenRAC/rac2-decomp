@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "globals/player_stats.h"
+#include "pal_frames.h"
 
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_mission_flags[] __attribute__((section(".sdata")));
@@ -45,7 +46,7 @@ void moby_spawn_bolt_pickups_pal(Moby *object, int low, int high, int flags, int
     value=math_random_int_below(high-low+1)+low;
     if (g_player_stats.enabled || g_player_stats.has_double_bolts_2) value*=2;
     if (value<500 && enabled && g_level_idle_frame_counts[g_current_map_index]) {
-        int rate=g_level_bolt_scores[g_current_map_index]*3000/g_level_idle_frame_counts[g_current_map_index];
+        int rate=g_level_bolt_scores[g_current_map_index]*PAL_FRAMES(3600)/g_level_idle_frame_counts[g_current_map_index];
         if (g_player_stats.enabled || g_player_stats.has_double_bolts_2) rate/=2;
         #define limit ((int)g_bolt_pickup_limit_marker)
         if (rate<limit/2) {
@@ -71,6 +72,8 @@ void moby_spawn_bolt_pickups_pal(Moby *object, int low, int high, int flags, int
         }
         #undef limit
     }
+    /* With flag 8 at most `maximum` pickups are made and the rest is credited to the player
+       directly. */
     remaining=value;
     if (flags & 8) {
         int count = maximum;

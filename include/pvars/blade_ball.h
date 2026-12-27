@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3134 (MOBY_CLASS_PX6_BLADEBALL).
  * Its update: blade_ball_update.
@@ -20,7 +22,7 @@ typedef struct BladeBallVars {
     /* 0x178 */ f32 angle_178;
     /* 0x17C */ u8 pad_17C[0x4];
     /* 0x180 */ s32 area;
-    /* 0x184 */ void *target;
+    /* 0x184 */ struct Moby *target;
     /* 0x188 */ f32 height;
     /* 0x18C */ f32 phase;
     /* 0x190 */ f32 swerve;

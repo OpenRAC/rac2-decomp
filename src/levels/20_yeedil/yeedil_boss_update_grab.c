@@ -10,7 +10,6 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 
-
 extern Vec4 g_zero_vector_l20 __attribute__((sda));
 extern float g_yeedil_grab_turn_scale SDATA(D_L20_001B2124);
 

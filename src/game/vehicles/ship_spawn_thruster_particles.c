@@ -6,8 +6,8 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/particles.h"
 #include "globals/scene_playback_state.h"
-extern void part_update_effect_records(void *);
 extern void part_add_effect_record(void *, void *);
 extern float g_thruster_offset_a __attribute__((sda));
 extern float g_thruster_offset_b __attribute__((sda));

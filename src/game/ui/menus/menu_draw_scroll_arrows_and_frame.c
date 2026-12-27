@@ -5,15 +5,14 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/text.h"
+#include "game/render.h"
 
-extern void AppendScreenRectPacket(int, int y0, int, int y1, unsigned long color, int is_subpixel);
 extern int g_hud_mode;
 extern float g_hud_scale;
 extern float g_menu_screen_y_scale_b __attribute__((sda));
 extern float g_menu_screen_y_scale_c __attribute__((sda));
 extern float g_menu_alpha_scale;
 extern UiState *g_ui;
-extern void DrawNativeQuads(int, float, float, int, float, void *);
 /* Returns value, plus offset when the HUD mode is 1. */
 static __inline__ float menu_vector_offset(float value, float offset)
 {

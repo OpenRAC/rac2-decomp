@@ -49,7 +49,7 @@ float swamp_monster_move_around_arena(Moby *moby)
                 vars->target[0] += FastCos(FastAddRotations(angle, delta)) * 38.0f;
                 vars->target[1] += FastSin(FastAddRotations(angle, delta)) * 38.0f;
             }
-            moby_l01_turn_toward_target(moby, vars->target);
+            moby_turn_toward_target_l01(moby, vars->target);
             moby->position[2] = vars->base_z;
         } else {
             if (moby->next_seq != *(u8 *)&vars->anim_index && moby->behavior != 3)

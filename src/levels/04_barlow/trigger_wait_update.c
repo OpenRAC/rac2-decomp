@@ -23,15 +23,15 @@
  * SOFTWARE.
  */
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
 
 extern s8 g_barlow_trigger_camera_position[];
-extern s8 ref_L04_00407F80_01[];
+extern s8 water_draw_ripple_surface_second[];
 extern void *g_barlow_trigger_color_r __attribute__((sda));
 extern void *g_barlow_trigger_color_g __attribute__((sda));
 extern void *g_barlow_trigger_color_b __attribute__((sda));
-extern void ref_L04_00407F80_05(void *, void *, void *, void *);
-extern s32 ref_L04_00407F80_06(s8 *, s32);
-extern void ref_L04_00407F80_07(s8 *, void *);
 
 /* Sets up the object on its first frame, then keeps registering its update routine until the linked trigger fires. */
 void trigger_wait_update(Moby *moby) {
@@ -40,7 +40,7 @@ void trigger_wait_update(Moby *moby) {
 
     vars = moby->pvars;
     if (moby->state == 0) {
-        ref_L04_00407F80_05(moby, g_barlow_trigger_color_r, g_barlow_trigger_color_g, g_barlow_trigger_color_b);
+        set_moby_color(moby, g_barlow_trigger_color_r, g_barlow_trigger_color_g, g_barlow_trigger_color_b);
         moby->update_dist = 0xC4;
         moby->state = 1;
         moby->flags = (u16) (moby->flags | 1);
@@ -48,8 +48,8 @@ void trigger_wait_update(Moby *moby) {
         return;
     }
     trigger_id = (*(s32 *)((s8 *)vars + 8));
-    if ((trigger_id == -1) || (ref_L04_00407F80_06(g_barlow_trigger_camera_position, trigger_id) != 0)) {
-        ref_L04_00407F80_05(moby, g_barlow_trigger_color_r, g_barlow_trigger_color_g, g_barlow_trigger_color_b);
-        ref_L04_00407F80_07(ref_L04_00407F80_01, moby);
+    if ((trigger_id == -1) || (IsPointInCuboid(g_barlow_trigger_camera_position, trigger_id) != 0)) {
+        set_moby_color(moby, g_barlow_trigger_color_r, g_barlow_trigger_color_g, g_barlow_trigger_color_b);
+        gfx_add_draw_callback_third(water_draw_ripple_surface_second, moby);
     }
 }

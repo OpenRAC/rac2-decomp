@@ -7,8 +7,8 @@
 
 #include "moby_classes.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
 #include "pvars/trooper.h"
-extern void level_apply_colour_tint(char *);
 extern void trooper_draw_flame_sprays_pal(char *);
 extern f32 math_approach_target_with_direction_mode(void *, void *, int, float, float,float, float);
 
@@ -17,7 +17,7 @@ void trooper_torso_update_attachment_pal(Moby *object)
 {
     TrooperVars *data=object->pvars;
 
-    float v[4] __attribute__((aligned(16)));
+    float point[4] __attribute__((aligned(16)));
     int i;
     float angle;
     level_apply_colour_tint(object);
@@ -34,12 +34,12 @@ void trooper_torso_update_attachment_pal(Moby *object)
     data->torso->anim_speed=object->anim_speed;
     if ((unsigned)(object->state-1)<3 || object->state==16) trooper_draw_flame_sprays_pal(object);
     if (data->aim.found==1 && !data->is_blind) {
-        moby_transform_joint_to_world(data->torso,4,v);
-        FastVecSub(v,data->aim.position,v);
-        angle=vec_length_xy(v);
-        angle=-fast_arc_tan(angle,v[2]);
+        moby_transform_joint_to_world(data->torso,4,point);
+        FastVecSub(point,data->aim.position,point);
+        angle=vec_length_xy(point);
+        angle=-fast_arc_tan(angle,point[2]);
         data->torso_turn.goal[1]=fast_subtract_rotations(angle,data->torso->rot[1]);
-        angle=fast_arc_tan(v[0],v[1]);
+        angle=fast_arc_tan(point[0],point[1]);
         data->torso_turn.goal[2]=fast_subtract_rotations(angle,data->torso->rot[2]);
     }
     joint_turn_update(data->torso,&data->torso_turn,3,PAL_ACCEL(0.02f),PAL_ACCEL(0.3f));
@@ -47,11 +47,11 @@ void trooper_torso_update_attachment_pal(Moby *object)
         for(i=0;i<2;i++) {
             char *part=(u8 *)data+i*0x80;
             if ((data->torso->parts_left>>(i+4))&1) {
-                moby_transform_joint_to_world(data->torso,i,v);
-                FastVecSub(v,data->aim.position,v);
-                angle=vec_length_xy(v);
-                *(float *)(part + 0x384)=-fast_arc_tan(angle,v[2]);
-                angle=fast_arc_tan(v[0],v[1]);
+                moby_transform_joint_to_world(data->torso,i,point);
+                FastVecSub(point,data->aim.position,point);
+                angle=vec_length_xy(point);
+                *(float *)(part + 0x384)=-fast_arc_tan(angle,point[2]);
+                angle=fast_arc_tan(point[0],point[1]);
                 *(float *)(part + 0x388)=fast_subtract_rotations(angle,data->torso->rot[2]);
                 if (i) {
                     if (*(float *)(part + 0x388) > DEG(5))

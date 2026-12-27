@@ -163,7 +163,7 @@ void shooter_entity_update(Moby *object)
         origin[0] = 0.5f;
         matrix_mul_vec3(origin, origin, &g_cuboids_l07[0][state->cuboid_index]);
         FastVecAdd(origin, origin, g_cuboids_l07[0][state->cuboid_index].position);
-        moby_l01_turn_toward_target(object, origin);
+        moby_turn_toward_target_l01(object, origin);
         if (IsPointInCuboid(object->position, state->cuboid_index)) {
             FastVecSub(targetPosition, object->position, g_cuboids_l07[0][state->cuboid_index].position);
             matrix_mul_vec3(targetPosition, targetPosition, g_cuboids_l07[0][state->cuboid_index].inverse[0]);

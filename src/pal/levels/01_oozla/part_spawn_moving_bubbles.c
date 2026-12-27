@@ -9,13 +9,13 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern float level_get_water_height_pal(void);
-extern f32 g_water_l01_height[];
+extern f32 g_water_height_l01[];
 
 /* Same body as swamp_beast_spawn_bubbles, with this function's own callees. */
 void part_spawn_moving_bubbles_pal(Moby *moby)
 {
-    MuckdwellerVars *vars = moby->pvars;
-    float pos[4];
+    MuckdwellerVars *state = moby->pvars;
+    float bubble_pos[4];
     float size;
     int i;
 
@@ -23,15 +23,15 @@ void part_spawn_moving_bubbles_pal(Moby *moby)
     if (GetCollHitMaterial() != 3)
         return;
     {
-        u8 *position = moby->position;
-        u8 *velocity = (u8 *)vars->reaction.velocity;
+        u8 *obj_pos = moby->position;
+        u8 *velocity = (u8 *)state->reaction.velocity;
         i = 0;
         while (i >= 0) {
-            vec_copy(pos, position);
-            vec_add_random_offset(pos, 0.1f);
-            pos[2] = level_get_water_height_pal();
+            vec_copy(bubble_pos, obj_pos);
+            vec_add_random_offset(bubble_pos, 0.1f);
+            bubble_pos[2] = level_get_water_height_pal();
             size = math_random_float_range(0.2f, 2.0f);
-            part_spawn_ripple(pos, (int)g_water_l01_height,
+            part_spawn_ripple(bubble_pos, (int)g_water_height_l01,
                           (int)((((u32)math_random_int_below(6) + 0x14) << 24) | 0x5060), size, PAL_SPEED(10000.0f));
             i--;
         }

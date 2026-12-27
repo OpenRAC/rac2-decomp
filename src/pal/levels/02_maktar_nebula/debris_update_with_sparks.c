@@ -139,11 +139,11 @@ void debris_update_with_sparks_pal(Moby *moby) {
 
 
 extern unsigned char g_bouncing_weapon_index;
-extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
+extern void part_spawn_impact_burst_l00_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
 
 /* Moves a flying piece of debris and breaks it up when it hits something or has bounced too often (PAL copy). */
-void debris_l02_update_pal(Moby *moby) {
+void debris_update_l02_pal(Moby *moby) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
@@ -211,6 +211,6 @@ void debris_l02_update_pal(Moby *moby) {
         if (vars->unk_14 < 17)
             part_spawn_big_explosion_pal(moby, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst_pal(moby, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00_pal(moby, &frame.velocity, &frame.normal);
     }
 }

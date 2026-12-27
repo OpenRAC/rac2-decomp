@@ -3,15 +3,13 @@
 #include "structs/moby.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SparkDrawVars {
     /* 0x00 */ u8 pad_00[0x4C];
     /* 0x4C */ f32 unk_4C;
 } SparkDrawVars;
-
-extern void effect_draw_slot_sprites(char *a0);
-extern void spark_process_owned_records(char *a0);
 
 /* Opens the block, lays seven oriented sprites over it from two helper draws and the shared
    colour word, then runs the two slot-table passes and closes the block. */

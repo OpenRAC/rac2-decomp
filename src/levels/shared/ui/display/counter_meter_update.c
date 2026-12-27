@@ -4,14 +4,12 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/gameplay.h"
+#include "game/ui.h"
 
 /* the object last armed, the frame counter and the mode word */
 extern u8 *g_counter_meter_current __attribute__((sda));
 extern s32 g_level_frame_count_l08;
 extern s32 g_current_game_mode_l08;
-
-extern s32 mode_get_setting(void);
-extern s32 counter_meter_draw(void);
 
 /* Keeps a counter meter object (moby class 2547) next to the hero, showing a count that
    climbs or falls one step at a time. */
@@ -43,11 +41,11 @@ void counter_meter_update(Moby *meter)
     }
     if (live_count > 0 && g_current_game_mode_l08 != 2 && (meter->state == 1 || meter->state == 2)) {
         meter->state = 2;
-        level_set_game_state_pair(0, counter_meter_draw, 2);
+        ui_set_hook(0, counter_meter_draw, 2);
         return;
     }
     if ((live_count <= 0 || g_current_game_mode_l08 == 2) && meter->state == 2) {
-        level_set_game_state_pair(0, 0, 2);
+        ui_set_hook(0, 0, 2);
         meter->state = 1;
     }
 }

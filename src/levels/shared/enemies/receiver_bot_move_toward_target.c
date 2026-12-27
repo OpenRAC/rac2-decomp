@@ -7,13 +7,13 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/enemies.h"
 extern Moby *g_moby_pool_start_l18 MACRO_ADDR;
-extern int g_moby_l18_table_base __attribute__((sda));
+extern int g_moby_table_base_l18 __attribute__((sda));
 extern u16 g_enemy_timer_reset_value __attribute__((sda));
 extern u16 g_receiver_wander_timer __attribute__((sda));
-extern int ref_L18_00428AE8_01(void *, int);
+extern int path_is_entry_reachable_any(void *, int);
 extern int moby_toggle_anim_helper(void *);
-extern int enemy_try_notice_player(void *);
 /* Moves the enemy each frame: it heads for its target or wanders when it has none, and drops into its fall state if it sinks too low. It also holds a linked helper object still while it does this. */
 void receiver_bot_move_toward_target(Moby *moby) {
     float scaled_vec[4] __attribute__((aligned(16)));
@@ -22,7 +22,7 @@ void receiver_bot_move_toward_target(Moby *moby) {
     float saved_limit, saved_rate;
     int helper_index = vars->carrier_slot;
     if (helper_index != -1) {
-        Moby *helper = ((helper_index << 8) + g_moby_l18_table_base);
+        Moby *helper = ((helper_index << 8) + g_moby_table_base_l18);
         if (helper->oclass == MOBY_CLASS_GRELBIN_LIFT && helper->state != MOBY_FREE && helper->state != MOBY_DELETED)
             helper->collision = 0;
     }
@@ -36,7 +36,7 @@ void receiver_bot_move_toward_target(Moby *moby) {
         saved_rate = vars->move.max_step_down;
         vars->move.max_slope = PI;
         vars->move.max_step_down = 0.5f;
-        moby_l01_turn_toward_target(moby,scaled_vec);
+        moby_turn_toward_target_l01(moby,scaled_vec);
         vars->move.max_speed *= 0.1f;
         vars->move.accel *= 0.1f;
         vars->move.max_slope = saved_limit;
@@ -44,7 +44,7 @@ void receiver_bot_move_toward_target(Moby *moby) {
         goto restore;
     } else {
         if (vars->path != -1) {
-            if (ref_L18_00428AE8_01(moby, vars->path)) {
+            if (path_is_entry_reachable_any(moby, vars->path)) {
                 switch (moby->behavior) {
                 case RECEIVER_BOT_COMES:
                     if (vars->wake_flags & 2) vars->wake_flags = 0;
@@ -79,7 +79,7 @@ void receiver_bot_move_toward_target(Moby *moby) {
                 goto restore;
 
         } else if (moby->behavior == RECEIVER_BOT_FIGHTS) {
-            if (moby->state == moby->behavior) moby_l01_turn_toward_target(moby,&vars->aim);
+            if (moby->state == moby->behavior) moby_turn_toward_target_l01(moby,&vars->aim);
             else {
                 moby_turn_toward_target_and_step(moby,vars->aim.position,0.0f);
                 enemy_try_notice_player(moby);
@@ -100,7 +100,7 @@ wander:
 restore:
         { int helper_index2 = vars->carrier_slot;
         if (helper_index2 != -1) {
-            Moby *helper = ((helper_index2 << 8) + g_moby_l18_table_base);
+            Moby *helper = ((helper_index2 << 8) + g_moby_table_base_l18);
             if (helper->oclass == MOBY_CLASS_GRELBIN_LIFT && helper->state != MOBY_FREE && helper->state != MOBY_DELETED)
                 helper->collision = helper->pclass->collision;
         } }

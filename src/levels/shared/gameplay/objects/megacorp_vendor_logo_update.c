@@ -17,6 +17,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/math.h"
+#include "game/render.h"
 
 extern float g_vendor_logo_spin_speed __attribute__((sda));
 
@@ -100,7 +101,7 @@ extern float g_sparkle_drift_b_min __attribute__((sda));
 
 extern float g_sparkle_drift_b_max __attribute__((sda));
 
-extern unsigned char g_sparkle_l01_alpha_2 __attribute__((sda));
+extern unsigned char g_sparkle_alpha_2_l01 __attribute__((sda));
 
 extern int g_sparkle_particle_type_a __attribute__((sda));
 
@@ -127,13 +128,13 @@ void part_spawn_sparkle_drift(Moby *moby)
     }
     i = 2;
     vec_random_direction(&drift_a, g_sparkle_drift_a_min * PER_SEC(1), g_sparkle_drift_a_max * PER_SEC(1));
-    alpha = g_sparkle_l01_alpha_2;
+    alpha = g_sparkle_alpha_2_l01;
     part_spawn_hero_relative(&spark_pos, &drift_a, g_sparkle_particle_type_a, g_sparkle_scale_a, alpha, math_random_int_below(255), 0);
     do {
         i--;
         vec_random_direction(&drift_b, g_sparkle_drift_b_min * PER_SEC(1), g_sparkle_drift_b_max * PER_SEC(1));
         FastVecAdd(&drift_a, &drift_a, &drift_b);
-        alpha = g_sparkle_l01_alpha_2;
+        alpha = g_sparkle_alpha_2_l01;
         part_spawn_hero_relative(&spark_pos, &drift_a, g_sparkle_particle_type_b, g_sparkle_scale_b, alpha, math_random_int_below(255), 0);
     } while (i >= 0);
 }
@@ -188,8 +189,8 @@ typedef struct {
     float scale;
     void (*cb)(char *);
     int pad[3];
-} Ent;
-extern Ent g_glow_queue[];
+} MegacorpVendorLogoEntry;
+extern MegacorpVendorLogoEntry g_glow_queue[];
 /* Queues a moby for the glow effect manager, creating the manager if needed. If the queue is full it runs the callback or deletes the moby. */
 void part_queue_moby_for_glow(Moby *moby, int extra, void (*callback)(char *))
 {
@@ -224,8 +225,6 @@ void part_queue_moby_for_glow(Moby *moby, int extra, void (*callback)(char *))
         DeleteMoby(moby);
     }
 }
-
-extern void moby_release_and_reset_impact_slot(char *);
 
 extern const int g_flashing_ring_color_a __attribute__((sda));
 
@@ -299,7 +298,6 @@ void flashing_ring_update(Moby *moby)
 
 extern void CalculateAimedLaunchVelocity(void *, void *, int, float, float, float, float, int);
 extern char *spider_bot_spawn(void *, void *);
-extern void ref_L01_003B2598_00(void (*)(void *), void *);
 extern void helper_update_hit_test(void *);
 extern char *g_active_pickup_object_l01 __attribute__((sda));
 extern int g_current_game_mode_l01 MACRO_ADDR;
@@ -395,5 +393,5 @@ timer:
             moby->state = 1;
         break;
     }
-    ref_L01_003B2598_00(helper_update_hit_test, moby);
+    gfx_register_overlay_draw_callback(helper_update_hit_test, moby);
 }

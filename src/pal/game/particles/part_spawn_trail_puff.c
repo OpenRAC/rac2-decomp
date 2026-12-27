@@ -7,13 +7,13 @@
 /* part_spawn_trail_puff_pal, the PAL copy of part_spawn_trail_puff: the same C, where scale math_random_int_range(D_001AE900_blk[5], D_001AE900_blk[6]). */
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartSpawnTrailPuffVars {
     /* 0x00 */ u8 pad_00[0x41];
     /* 0x41 */ u8 color;
 } PartSpawnTrailPuffVars;
-
 
 extern s32 g_trail_puff_random_limit __attribute__((sda));
 extern s32 g_trail_puff_effect_id SDATA(D_001AE900);
@@ -31,7 +31,6 @@ extern u8 *g_particle_texture_pointers[];
 extern s32 g_level_frame_count[4] __attribute__((sda));
 
 extern void *part_spawn_ground_effect(char *, float, float, s32, s32, float, s32, s32, char *, s32);
-extern char *part_spawn_fading(char *, s32, s32, s32, s32, s32, s32, float);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
 
 /* Spawns the object's trail puff; when not suppressed and flag one of the resident word is set it also emits the tinted streak. */

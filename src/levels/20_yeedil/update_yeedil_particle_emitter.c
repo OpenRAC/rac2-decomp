@@ -55,8 +55,8 @@ void UpdateYeedilParticleEmitter(Moby *moby)
     float speed_rand;
     float size_rand;
     float size_rand2;
-    vars = (u32)moby->pvars;
-    if (fast_dec_word_timer((int *)&vars->burst_delay) != 0)
+    vars = moby->pvars;
+    if (fast_dec_word_timer(&vars->burst_delay) != 0)
         goto pathA;
     frame_count = moby->state_time;
     prev_count = frame_count++;
@@ -66,15 +66,15 @@ void UpdateYeedilParticleEmitter(Moby *moby)
             goto pathA;
     }
     if (vec_distance_xy(moby->position,
-                      (void *)((u32)moby->parent + 0x10)) > 0.1f) {
+                      (void *)(moby->parent->position)) > 0.1f) {
 pathA:
-        ApproachValue((float *)vars, 0.0f, PER_SEC(1));
+        ApproachValue(vars, 0.0f, PER_SEC(1));
         if (vars->start_z == 0.0f) {
             DeleteMoby(moby);
             return;
         }
     } else {
-        ApproachValue((float *)vars, 1.0f, PER_SEC(1));
+        ApproachValue(vars, 1.0f, PER_SEC(1));
     }
     drift = g_glow_trail_drift;
     {
@@ -131,7 +131,7 @@ void level_script_update(void *incoming)
         int i;
         for (i = 0; i < g_scene_playback_state_l20.count; ++i) {
             Moby *object;
-            object = (void *)g_scene_playback_state_l20.objects[i];
+            object = g_scene_playback_state_l20.objects[i];
             if (object && object->oclass == 0xE29 /* moby class 3625 */)
                 object->flags |= 0x800;
             if (object->oclass == 0xD54 /* moby class 3412 */)
@@ -148,8 +148,8 @@ void level_script_update(void *incoming)
             int owner = (int)g_scene_playback_state_l20.objects[4];
             hero->lock_moby = owner;
             if (g_scene_playback_state_l20.selected == 4) {
-                hero->lock_moby = (int)g_scene_playback_state_l20.objects[10];
-                target = (void *)g_scene_playback_state_l20.objects[11];
+                hero->lock_moby = g_scene_playback_state_l20.objects[10];
+                target = g_scene_playback_state_l20.objects[11];
                 lower = g_level_script_lower_a;
                 upper = g_level_script_upper_a;
             } else {
@@ -157,7 +157,7 @@ void level_script_update(void *incoming)
                 /* Same value as the store above. It leaves no instruction of its
                  * own, but it keeps owner live into this arm. */
                 hero->lock_moby = owner;
-                target = (void *)g_scene_playback_state_l20.objects[7];
+                target = g_scene_playback_state_l20.objects[7];
                 upper = g_level_script_upper_b;
             }
             {
@@ -169,12 +169,12 @@ void level_script_update(void *incoming)
                 }
                 if (lower < g_scene_playback_state_l20.frame && g_scene_playback_state_l20.frame < upper) {
                     moby_transform_joint_point(target,0,matrix);
-                    copy_matrix3x4((unsigned char *)g_hero.basis[0],matrix);
+                    copy_matrix3x4(g_hero.basis[0],matrix);
                     value = camera->scale;
                     value += (12.0f-value)*0.07f;
                     camera->scale = value;
                     moby_transform_joint_to_world(target,0,camera);
-                    vec_scale_to_length(&camera->point,(unsigned char *)g_hero.basis[0],camera->scale);
+                    vec_scale_to_length(&camera->point,g_hero.basis[0],camera->scale);
                     FastVecAdd(&camera->point,camera,&camera->point);
                     InitializeBoltPointChain(target);
                     beam_update_chain_points(target);
@@ -182,11 +182,11 @@ void level_script_update(void *incoming)
                     if (g_scene_playback_state_l20.selected == 5 && g_scene_playback_state_l20.frame == upper-1) {
                         offset.q = 0;
                         offset.f[0] = 18.0f; offset.f[1] = -2.5f; offset.f[2] = 1.0f;
-                        matrix_mul_vec3(&offset,&offset,(unsigned char *)g_camera_l20.matrix[0]);
-                        FastVecAdd(&offset,&offset,(unsigned char *)g_camera_l20.pos);
-                        FastVecSub(&work,(unsigned char *)g_camera_l20.pos,&offset);
+                        matrix_mul_vec3(&offset,&offset,g_camera_l20.matrix[0]);
+                        FastVecAdd(&offset,&offset,g_camera_l20.pos);
+                        FastVecSub(&work,g_camera_l20.pos,&offset);
                         vec_scale_to_length(&work,&work,1.0f);
-                        part_spawn_blast_effect_moby((void *)g_hero.lock_moby,&offset,&work,0.0f);
+                        part_spawn_blast_effect_moby(g_hero.lock_moby,&offset,&work,0.0f);
                     }
                 } else g_hero.lock_moby = 0;
             }
@@ -244,7 +244,7 @@ void level_script_update(void *incoming)
 /* 9 November 2026 (Sonnet round, s48): re-measured 1252/1252, 3 masked / 27 unmasked rows (all PRE spill-slot order). Every -frac2-* and -fno-gcse/-fno-cse-follow-jumps/-fno-rerun-loop-opt singly and in pairs: none better (qcopy, -fno-gcse break size; zero-ti-barrier 55). do-while(0) groups of 1-3 statements around each simple statement (116 variants): none better. */
 /* 8 November 2026 (Sonnet round, lesson 49 + declaration sweep): re-measured 1252/1252, 28 differing words. Locals checked: object/arg copy (writing (arg) everywhere is byte-identical, pseudo numbers do not move), width as expression (204/123 words, worse), vars set later (300, worse), negw temp (28, tie). Every single declaration move among packet/matrix/rotated/direction/tangent/normal/vars/color: no gain. Permuter (-j2, 1500 s) only junk (undefined helpers). Still the PRE slot order plus the loop-3 neg.s register. */
 /* 8 November 2026 (Sonnet round, lesson 48 sweep): every single statement move of 1-6 places inside a run of simple statements, every top-level simple statement moved up to 6 top-level items, and pairs of the best singles: no variant beats the base (27 words); moves either tie or get worse. */
-/* 8 November 2026 (named-local slot order, the part_draw_trail_ribbon technique): slots 0x148..0x168 hold, in retail, &normal, &packet.color, rotated, &uv.x, &uv.y, rotated+12, (obj+0x10 at 0x160), &direction, &tangent; ours put &tangent first, the rest in the same order. Named locals take slots before every PRE register (arg 0x140, vars 0x144 already do), so one named pointer can only move &tangent earlier, not last; moving it last would need eight named stack pointers, which get hard registers or fold back (as in part_l00_spawn_impact_burst and gfx_draw_electric_beam). Not pursued further. */
+/* 8 November 2026 (named-local slot order, the part_draw_trail_ribbon technique): slots 0x148..0x168 hold, in retail, &normal, &packet.color, rotated, &uv.x, &uv.y, rotated+12, (obj+0x10 at 0x160), &direction, &tangent; ours put &tangent first, the rest in the same order. Named locals take slots before every PRE register (arg 0x140, vars 0x144 already do), so one named pointer can only move &tangent earlier, not last; moving it last would need eight named stack pointers, which get hard registers or fold back (as in part_spawn_impact_burst_l00 and gfx_draw_electric_beam). Not pursued further. */
 /* 8 November 2026 (round 12): size is already 1252/1252; only the PRE spill-slot order and the loop-3 neg.s register differ. gcse hash of (plus (reg R) c) is (14029 + R + c) mod N (frame reg 1); over N 11..999 only N=129 (max_cuid 256..259, ours 268..271) gives retail's order, with the obj+0x10 base pseudo in 113..127. A late `char *object = arg;` after loop 1 (top uses via arg) gives base 149, plus per-iteration pos/color pointers 133, code unchanged but the insn count is not. Pointer-cursor loops reach base 113/115 and 261..265 insns but give 1212/1228 bytes (retail reloads sp+0x40/0x50/0x54 from PRE slots before loop 2, so its loops are indexed). Single-table `D_L20_001AEC80_gp[i].y` / `D_L20_001AECB8_gp[i].y` with -Wa,--r5900-la-addend=sn gives the same output as the D_..84/BC NOT_SDA views. No -f flag tried (cse-follow-jumps, expensive-optimizations, force-addr, thread-jumps, ...) gives 129 buckets; the color ternary on loads or an if/else around the loop-3 call changes size. No RAC1 twin found. */
 /* 7 November 2026 (round 9): -fcall-used-hi1/lo1/accum1 do not change the gcse PRE order here; no constant pseudo-number or cuid offset shared by the hash-order near misses fixes it (docs/build/compiler-notes.md, patch 0055). */
 /*
@@ -319,7 +319,7 @@ void part_draw_glow_trail(void *arg)
     euler_rotation_basis(rotated, rotated + 12);
     gfx_transform_and_draw_entries(&packet, 1, rotated, 32, matrix);
     FastVecSub(&direction, g_camera_l20.pos, object->position);
-    vec_transform_by_object_or_given(object, (char *)&direction, (char *)&direction, 0);
+    vec_transform_by_object_or_given(object, &direction, &direction, 0);
     normal.q = 0;
     normal.f[0] = direction.f[1];
     normal.f[1] = -direction.f[0];

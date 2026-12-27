@@ -19,9 +19,9 @@
 
 /* lava_gun_update_blobs_pal reads its entry table through $gp, hence -G8. */
 
-typedef struct { Vec4 pos, vel, accel; int next, active, handle, pad; } Entry;
+typedef struct { Vec4 pos, vel, accel; int next, active, handle, pad; } LavaGunBlobsEntry;
 
-extern Entry *g_lava_gun_ring_entries __attribute__((sda));
+extern LavaGunBlobsEntry *g_lava_gun_ring_entries __attribute__((sda));
 extern CollisionHit g_collision_hit_l00;
 extern char g_nearby_mobys_l00[];
 extern WeaponRow g_weapon_table_l00[] NOT_SDA;
@@ -46,14 +46,14 @@ void lava_gun_update_blobs_pal(Moby *object)
     } hit;
     DamoselLavaGunVars *state = object->pvars;
     int i, index = state->ring_head;
-    Hero *resident;
-    Entry *entry;
+    Hero *hero;
+    LavaGunBlobsEntry *entry;
     Moby *target;
-    int hit_count, j, next_index;
+    int hit_count, hit_index, nextIndex;
     WeaponRow *class_entry;
 
     for (i = 0; i < state->ring_count; i++) {
-        resident = &g_hero;
+        hero = &g_hero;
         entry = g_lava_gun_ring_entries + index;
         if (i)
             vec_transform_or_copy(entry, entry);
@@ -82,10 +82,10 @@ void lava_gun_update_blobs_pal(Moby *object)
                 part_spawn_white_flash_pal(entry, &small, 0, -1);
                 vec_clear_128(&angles);
                 target = g_collision_hit_l00.moby;
-                if (target && target != resident->moby
+                if (target && target != hero->moby
                     && ((target->flags & 0x1000)
                         || target->pclass->type == 5)) {
-                    next_index = index - 1;
+                    nextIndex = index - 1;
                     FastVecSub(&direction, target->position, object->position);
                     vec_scale_to_length(&direction, &direction, 1);
                     vec_scale_to_length(&hit, &hit, 1);
@@ -96,14 +96,14 @@ void lava_gun_update_blobs_pal(Moby *object)
                     hit.type = 9;
                     hit.enabled = 1;
                     hit.flag = 1;
-                    hit.id = *(unsigned short *)(g_collision_hit_l00.moby + 0xaa);
+                    hit.id = g_collision_hit_l00.moby->oclass;
                     QueueMobyImpact(g_collision_hit_l00.moby, &hit);
                     StartAttachedEffect_pal(g_collision_hit_l00.moby, 0x1d, object);
                     PlayMobySound(1, 0, object);
-                    hit_count = coll_process_hit(g_collision_hit_l00.moby + 0x10, 0x10, object, 0, 1.5f);
-                    for (j = 0; j < hit_count; j++) {
-                        target = ((char **)g_nearby_mobys_l00)[j];
-                        if (target == resident->moby)
+                    hit_count = coll_process_hit(g_collision_hit_l00.moby->position, 0x10, object, 0, 1.5f);
+                    for (hit_index = 0; hit_index < hit_count; hit_index++) {
+                        target = ((char **)g_nearby_mobys_l00)[hit_index];
+                        if (target == hero->moby)
                             continue;
                         FastVecSub(&direction, target->position, object->position);
                         vec_scale_to_length(&direction, &direction, 1);
@@ -115,9 +115,9 @@ void lava_gun_update_blobs_pal(Moby *object)
                         hit.type = 9;
                         hit.enabled = 1;
                         hit.flag = 1;
-                        hit.id = *(unsigned short *)(((char **)g_nearby_mobys_l00)[j] + 0xaa);
-                        QueueMobyImpact(((char **)g_nearby_mobys_l00)[j], &hit);
-                        StartAttachedEffect_pal(((char **)g_nearby_mobys_l00)[j], 0x1d, object);
+                        hit.id = *(unsigned short *)(((char **)g_nearby_mobys_l00)[hit_index] + 0xaa);
+                        QueueMobyImpact(((char **)g_nearby_mobys_l00)[hit_index], &hit);
+                        StartAttachedEffect_pal(((char **)g_nearby_mobys_l00)[hit_index], 0x1d, object);
                         PlayMobySound(1, 0, object);
                         /* The block must not end in the call: flow would pad it with a
                          * (use 0) insn, which lengthens the inner pointers' live ranges
@@ -125,20 +125,20 @@ void lava_gun_update_blobs_pal(Moby *object)
                         target = 0;
                     }
                 } else {
-                    next_index = index - 1;
+                    nextIndex = index - 1;
                     if (rand() % 11 == 0)
                         SpawnRandomTaperedQuadPair(object, &g_collision_hit_l00.point, &temp, &angles);
                 }
             } else {
                 vec_add_object_direction_scaled(entry, &entry->vel, 0.006f);
-                next_index = index - 1;
+                nextIndex = index - 1;
             }
         } else {
-            next_index = index - 1;
+            nextIndex = index - 1;
         }
         FastVecAdd(entry, entry, &entry->vel);
-        index = next_index;
-        if (next_index < 0)
+        index = nextIndex;
+        if (nextIndex < 0)
             index = 0x22;
         if (rand() % 7 == 0) {
             vec_scale_to_length(&temp, &entry->vel, 0.05f);

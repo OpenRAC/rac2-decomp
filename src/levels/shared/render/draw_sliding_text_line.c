@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/render.h"
+#include "game/moby.h"
 #include "globals/fading_text_layouts.h"
 #include "globals/fading_text_style.h"
 
@@ -8,9 +9,6 @@ extern FadingTextStyle g_fading_text_style_l00;
 extern FadingTextLayouts g_fading_text_layouts_l00[];
 /* Screen width: a .sdata global the compiler addresses through the assembler macro. */
 extern int g_screen_width MACRO_ADDR;
-
-extern int text_measure_width_first_set(char *, int);
-extern int math_blend_quadratic_to_int(float, float, float);
 
 /* Draws one banner line of TEXT at Y. MODE 0 centres it, 1 centres it shifted by T,
    2 slides it in and 3 slides it out with fraction T. Pass 0 draws the text box in

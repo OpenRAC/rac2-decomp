@@ -7,6 +7,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "structs/flight_motion.h"
+#include "game/vehicles.h"
 
 /* The fields this update uses in the object's own state and in the block moby_get_motion_data returns. */
 typedef struct {
@@ -18,11 +19,8 @@ typedef struct {
     int nearSound;              /* 0x1C0 */
 } ObjVars;
 
-extern void moby_init_reach_and_position(char *);
 extern void moby_activate_link_list(void);
 extern Moby *g_moby_pool_start_l05 __attribute__((sda));
-extern void moby_spawn_effect_once(char *);
-extern void space_draw_tail_trails(char *);
 
 /* Update of a space enemy. State 0 initializes it; states 1 and 2 move it, handle hits, fire at
    the target and keep its looping sound playing. State 1 also takes its target from the moby

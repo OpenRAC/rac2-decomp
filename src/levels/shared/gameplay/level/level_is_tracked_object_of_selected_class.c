@@ -10,11 +10,11 @@ typedef int BatchA_A07_s32;
 
 extern BatchA_A07_s32 g_current_map_index[] __attribute__((sda));
 
-extern u8 g_wave_l24_channels[];
+extern u8 g_wave_channels_l24[];
 
 /* The controller's vibration (the pad actuators) is made of eight wave channels, which
- * LevelActuatorCalcPower (level_actuator_calc_power.c) mixes every frame. g_wave_l00_channels,
- * g_wave_l04_channels and g_wave_l24_channels are that one array, named by the address the code
+ * LevelActuatorCalcPower (level_actuator_calc_power.c) mixes every frame. g_wave_channels_l00,
+ * g_wave_channels_l04 and g_wave_channels_l24 are that one array, named by the address the code
  * forms in level 00, 04 and 24. The functions below start and stop waves in it. */
 
 /* One wave of a vibration pattern, as the level program stores it: WaveChannel's fields, except
@@ -34,8 +34,8 @@ typedef struct WaveRecord {
     unsigned char bias;
 } WaveRecord;
 
-extern WaveChannels g_wave_l04_channels[8] __attribute__((nosda));
-extern WaveChannels g_wave_l00_channels[8];
+extern WaveChannels g_wave_channels_l04[8] __attribute__((nosda));
+extern WaveChannels g_wave_channels_l00[8];
 
 /* Filter primary or fallback object's class identifier by mode and signed selection */
 /* Checks if the tracked object is a certain kind of object, picked by the selection number. */
@@ -98,12 +98,12 @@ void actuator_stop_all(void)
 {
     s32 i;
     for (i = 7; i >= 0; --i)
-        g_wave_l00_channels[i].kind = 0;
+        g_wave_channels_l00[i].kind = 0;
 }
 
 /* Tells whether wave channel INDEX is playing (its kind byte is not 0). */
 s32 actuator_is_channel_active(s32 index) {
- return g_wave_l24_channels[index*16]!=0;
+ return g_wave_channels_l24[index*16]!=0;
 }
 
 /* Starts a list of up to eight waves, each in a free channel. Plays nothing and returns -1 when
@@ -121,7 +121,7 @@ int actuator_play_waves(WaveRecord *src)
 
     j = 0;
     for (i = 0; i < 8 && j < n; i++) {
-        if (g_wave_l04_channels[i].kind == 0)
+        if (g_wave_channels_l04[i].kind == 0)
             j++;
     }
 
@@ -130,22 +130,22 @@ int actuator_play_waves(WaveRecord *src)
 
     for (j = 0; j < n; j++) {
         i = 0;
-        while (i < 8 && g_wave_l04_channels[i].kind != 0)
+        while (i < 8 && g_wave_channels_l04[i].kind != 0)
             i++;
         if (i < 8) {
-            g_wave_l04_channels[i].kind = src[j].kind;
-            g_wave_l04_channels[i].permanent = src[j].permanent;
-            g_wave_l04_channels[i].output = src[j].output;
-            g_wave_l04_channels[i].multiply = src[j].multiply;
-            g_wave_l04_channels[i].delay = src[j].delay;
-            g_wave_l04_channels[i].duration = src[j].duration;
-            g_wave_l04_channels[i].frame = src[j].frame;
-            g_wave_l04_channels[i].rise = src[j].rise;
-            g_wave_l04_channels[i].fall = src[j].fall;
-            g_wave_l04_channels[i].amplitude = src[j].peak - src[j].bias;
-            g_wave_l04_channels[i].bias = src[j].bias;
-            if (g_wave_l04_channels[i].rise + g_wave_l04_channels[i].fall == 0)
-                g_wave_l04_channels[i].rise++;
+            g_wave_channels_l04[i].kind = src[j].kind;
+            g_wave_channels_l04[i].permanent = src[j].permanent;
+            g_wave_channels_l04[i].output = src[j].output;
+            g_wave_channels_l04[i].multiply = src[j].multiply;
+            g_wave_channels_l04[i].delay = src[j].delay;
+            g_wave_channels_l04[i].duration = src[j].duration;
+            g_wave_channels_l04[i].frame = src[j].frame;
+            g_wave_channels_l04[i].rise = src[j].rise;
+            g_wave_channels_l04[i].fall = src[j].fall;
+            g_wave_channels_l04[i].amplitude = src[j].peak - src[j].bias;
+            g_wave_channels_l04[i].bias = src[j].bias;
+            if (g_wave_channels_l04[i].rise + g_wave_channels_l04[i].fall == 0)
+                g_wave_channels_l04[i].rise++;
         }
     }
     return i;
@@ -155,7 +155,7 @@ int actuator_play_waves(WaveRecord *src)
  * Waves with a set duration play on. Callers pass the handle actuator_play_waves gave them, but
  * the function takes no argument and ends all looping waves. */
 void actuator_end_looping_waves(void) {
-    WaveChannels *slot = g_wave_l00_channels;
+    WaveChannels *slot = g_wave_channels_l00;
     s32 remaining = 7;
     do {
         if (slot->permanent) {

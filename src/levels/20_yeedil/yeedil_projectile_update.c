@@ -10,7 +10,7 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/particles.h"
-
+#include "game/math.h"
 
 /* yeedil_projectile_update: integrates a projectile, handles collision response, gravity and spin.
  * Its own unit: -frac2-zero-ti-por (the rotation clear is a por-materialised zero stored
@@ -34,14 +34,7 @@ extern float g_yeedil_projectile_bounce_min __attribute__((sda));
 extern float D_L20_001B2400_4[] MACRO_ADDR;
 extern float g_yeedil_projectile_shadow_size __attribute__((sda));
 
-extern void vec_set_length_xy(void *, void *, float);
 extern void projectile_explode(char *, char *);
-extern float ApproachValue(float *, float, float);
-extern void euler_rotation_basis(void *, void *);
-extern void vec_set_direction_with_complement(float *, float *, float);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern int fast_dec_word_timer(int *);
 
 /* Update handler for moby class 4846, a flying projectile: it moves, bounces off walls, falls and spins, and is removed when it hits something or its time runs out. */
 void yeedil_projectile_update(Moby *moby)
@@ -69,7 +62,7 @@ void yeedil_projectile_update(Moby *moby)
         collided = 1;
         if (g_collision_hit_l20.surface < 0 &&
             ((u8 *)g_collision_hit_l20.moby != moby->parent || !state->timer) &&
-            *(short *)((u8 *)g_collision_hit_l20.moby + 0xaa) != moby->oclass) {
+            g_collision_hit_l20.moby->oclass != moby->oclass) {
             projectile_explode((char *)moby, (char *)((u8 *)g_collision_hit_l20.moby == g_hero.moby ? 0x10001 : 0x10000));
             return;
         }
@@ -93,6 +86,6 @@ void yeedil_projectile_update(Moby *moby)
         quaternion_to_rotation_basis(quaternion, spin);
         multiply_matrix3x3(moby->rot_rows, spin, moby->rot_rows);
     }
-    fast_dec_word_timer((int *)&state->timer);
-    if (fast_dec_word_timer((int *)&state->lifetime)) projectile_explode(moby, 0);
+    fast_dec_word_timer(&state->timer);
+    if (fast_dec_word_timer(&state->lifetime)) projectile_explode(moby, 0);
 }

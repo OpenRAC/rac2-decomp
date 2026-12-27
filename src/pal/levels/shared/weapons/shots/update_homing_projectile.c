@@ -18,11 +18,11 @@ extern void vec_transform_or_copy(void *dest, void *source);
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
+#include "game/system.h"
 
 extern CollisionHit g_collision_hit_l00 __attribute__((aligned(16)));
 extern int FastDecTimer(void *);
 extern char *SelectBestTargetInCone(void *, void *, int *, float, float, void *, int, int, float, float, float, int, int);
-extern char *pair_choose_owner_for_key(char *, char **, int, int *, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern float math_spring_float_to_goal(float *, float, float *, float, float, float);
 extern void seeker_apply_projectile_hit_pal(char *, char *, void *);
@@ -134,9 +134,9 @@ acquired:
         target = (void *)state->target;
         if (target) {
             u8 kind = target->state;
-            if (kind == MOBY_FREE)
+            if (kind == 0xFE)
                 goto drift;
-            if (kind == MOBY_DELETED || !(int)target->collision) goto drift;
+            if (kind == 0xFD || !(int)target->collision) goto drift;
         }
         vec_steer_toward_target(moby->position, state, target, &state->turn_speed, 1, 0.02f, 0.3f, 0.0f);
     drift:
@@ -165,8 +165,8 @@ acquired:
         break;
     case 2: {
         float half = IntToFloat(8) * 0.5f;
-        float t = IntToFloat(state->timer_56) - half;
-        float ratio = t / half;
+        float frames_past_half = IntToFloat(state->timer_56) - half;
+        float ratio = frames_past_half / half;
         float scale;
         if (ratio < 0.0f)
             ratio = 0.0f;

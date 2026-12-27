@@ -5,10 +5,9 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/moby.h"
 
 extern float g_spinning_moby_rot_rate __attribute__((sda));
-
-extern void gfx_draw_beam_effect_passes(int);
 
 /* Rebuilds the record's second frame and folds the resident angle step in. */
 void moby_update_spinning_frame_orientation(Moby *moby) {

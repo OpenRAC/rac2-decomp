@@ -1,10 +1,10 @@
 #include "common.h"
 #include "game/ui.h"
+#include "game/gameplay.h"
 #include "globals/format_root.h"
 extern FormatRoot g_map_overlay_state_l00;
 extern int level_lookup_cache_entry(int);
 extern int g_current_map_index __attribute__((sda));
-extern int level_dispatch_event_once(void);
 /* Clears the unexplored-map bits around a world position wherever the map colour matches the colour at that spot. */
 void coll_clear_map_bits_around_pos(float *position)
 {

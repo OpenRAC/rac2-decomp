@@ -6,7 +6,7 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-/* enemy_update_move_by_type_pal, the PAL copy of enemy_update_move_by_type: the same C, where rename moby_l01_turn_toward_target becomes moby_l01_turn_toward_target_pal; rename moby_step_at_own_position_factor becomes moby_step_at_own_position_factor_pal; rename moby_step_at_own_position becomes moby_step_at_own_position_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal. */
+/* enemy_update_move_by_type_pal, the PAL copy of enemy_update_move_by_type: the same C, where rename moby_turn_toward_target_l01 becomes moby_turn_toward_target_l01_pal; rename moby_step_at_own_position_factor becomes moby_step_at_own_position_factor_pal; rename moby_step_at_own_position becomes moby_step_at_own_position_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal. */
 /* enemy_update_move_by_type_pal from hero_update_frame_input.c: dispatches on the object's byte at +0x42.
  * Its own unit: the velocity snapshot needs -frac2-qcopy -frac2-qcopy-barrier, and the
  * selector switch's jump table is this unit's only .rodata.
@@ -16,7 +16,7 @@
 #include "structs/vector.h"
 
 extern float math_approach_target_with_direction_mode(float *, float *, int, float, float, float, float);
-extern int moby_l01_turn_toward_target_pal(char *, char *);
+extern int moby_turn_toward_target_l01_pal(char *, char *);
 extern int moby_step_at_own_position_factor_pal(unsigned char *, float);
 extern int moby_step_at_own_position_pal(char *);
 extern int moby_turn_toward_target_and_step_pal(char *, float *, float);
@@ -69,7 +69,7 @@ void enemy_update_move_by_type_pal(Moby *object)
             state->move.blocked_frames == 0 && state->move.air_frames == 0) {
             FastVecScale(local, object->rot_rows, 10.0f);
             FastVecAdd(local, object->position, local);
-            moby_l01_turn_toward_target_pal(object, (char *)local);
+            moby_turn_toward_target_l01_pal(object, (char *)local);
             if (!(state->move.ground_height <= object->position[2])) return;
             if (state->move.velocity[2] > 0.004f) state->move.velocity[2] = 0.004f;
             return;

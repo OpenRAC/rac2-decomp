@@ -4,11 +4,9 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "structs/moby.h"
+#include "game/collision.h"
 
-extern void coll_probe_ground_ahead(void *, void *);
 extern u8 g_spherical_world_center_l02[] MACRO_ADDR;
-extern float math_facing_angle_from_vector(void *, void *, const void *);
-extern int coll_is_object_well_above_ground(void *, void *);
 
 typedef struct {
     char pad0[0x08];
@@ -26,10 +24,10 @@ typedef struct {
     short hC0, hC2;               /* 0xC0 */
     char pad9[0xCC - 0xC4];
     float fCC;                    /* 0xCC */
-} Ctl;
+} CollGroundContactControl;
 
 /* Checks how far an object is from the ground and from its target and sets the contact flags. It counts frames on and off the ground and snaps the object to the ground when asked. */
-void coll_update_ground_contact(Moby *self, Ctl *ctl, void *target, void *newpos, int adjust)
+void coll_update_ground_contact(Moby *self, CollGroundContactControl *ctl, void *target, void *newpos, int adjust)
 {
     int changed;
     float *position;

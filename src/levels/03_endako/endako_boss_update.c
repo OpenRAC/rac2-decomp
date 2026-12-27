@@ -26,7 +26,7 @@ extern void script_queue_keyed_request(int request_key, int request_value);
 #include "pvars/endako_boss.h"
 #include "structs/vector.h"
 #include "structs/voice.h"
-extern u8 g_hero_l03_position[], g_request_queue_l03[], g_camera_eye_l03[];
+extern u8 g_hero_position_l03[], g_request_queue_l03[], g_camera_eye_l03[];
 extern HeroStateBlockData g_hero_l03;
 extern u8 g_endako_boss_flags[2] NOT_SDA;
 extern u8 *g_paths_l03[], *g_moby_pool_start_l03;
@@ -39,10 +39,8 @@ extern int g_level_frame_count_l03;
 extern void endako_boss_update_damage(void *);
 extern void endako_boss_pick_pose(void *,int);
 extern void boss_choose_next_behaviour(void *);
-extern u8 *spark_shot_spawn(void *,void *,void *,int);
 extern void endako_boss_add_target(void *,int);
 extern u8 *object_spawn_and_init(void *,void *,void *,void *,int,float,float,int,int,float);
-extern char *part_create_interpolated_emitter(void *,int,void *,void *,void *,int,int,int);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern float StepAngleTowardTarget(void *,int,float,float);
 extern void endako_boss_update_parts(void *);
@@ -67,7 +65,7 @@ void endako_boss_update(Moby *moby) {
     endako_boss_update_damage(moby);
     switch(moby->state) {
     case 1:
-        if (IsPointInCuboid(g_hero_l03_position,((AttackState *)vars)->activation[vars->area])) {
+        if (IsPointInCuboid(g_hero_position_l03,((AttackState *)vars)->activation[vars->area])) {
             u8 *path;
             moby_set_state(moby,2,-1);
             moby->flags=(moby->flags&0xFFBE)|0x1000;
@@ -80,10 +78,10 @@ void endako_boss_update(Moby *moby) {
             vars->base_rotation[2]=fast_arc_tan(g_hero_l03.position[0]-moby->position[0],g_hero_l03.position[1]-moby->position[1]);
             vars->blend=PER_SEC(10);
         }
-        if(IsPointInCuboid(g_hero_l03_position,vars->cuboid_index)) moby_set_state(moby,4,-1);
+        if(IsPointInCuboid(g_hero_position_l03,vars->cuboid_index)) moby_set_state(moby,4,-1);
         break;
     case 2:
-        if(IsPointInCuboid(g_hero_l03_position,((AttackState *)vars)->ready[vars->area])) {
+        if(IsPointInCuboid(g_hero_position_l03,((AttackState *)vars)->ready[vars->area])) {
             g_endako_boss_flags[0]=1; moby_set_state(moby,3,-1);
             vars->path_point=*(s32 *)((u8 *)(vars->path))-1;
         }
@@ -100,7 +98,7 @@ void endako_boss_update(Moby *moby) {
         }
         break;
     case 4:
-        if(g_endako_boss_zone_check_enabled && IsPointInCuboid(g_hero_l03_position,vars->cuboid_index)) {
+        if(g_endako_boss_zone_check_enabled && IsPointInCuboid(g_hero_position_l03,vars->cuboid_index)) {
             if(g_endako_boss_launch_queued) moby_set_state(moby,5,-1);
             else if(req_push_queue(g_request_queue_l03,0x36)) {
                 g_endako_boss_launch_queued=1;req_launch_queued(g_request_queue_l03);moby_set_state(moby,5,-1);

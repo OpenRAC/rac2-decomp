@@ -13,20 +13,20 @@ extern int g_goal_score_state_min;
 extern int g_goal_score_state_max;
 
 /* Spawns the particles for a goal score: a few sparks flying out from the given position (PAL: 50 Hz timings). */
-void part_spawn_goal_score_pal(void *unused, void *source)
+void part_spawn_goal_score_pal(void *unused, void *center)
 {
-    char buffer[0x20];
+    char position[0x20];
     int i;
     for (i = 0; i < g_goal_score_particle_count; i++) {
-        char *second = buffer + 0x10;
-        float scale = 0.020000001f;
+        char *velocity = position + 0x10;
+        float per_frame = 0.020000001f;
         int state, random;
-        vec_random_direction(buffer, 0.0f, 0.0333f);
-        FastVecAdd(buffer, buffer, source);
-        vec_random_direction(second, g_goal_score_speed_min * scale, g_goal_score_speed_max * scale);
+        vec_random_direction(position, 0.0f, 0.0333f);
+        FastVecAdd(position, position, center);
+        vec_random_direction(velocity, g_goal_score_speed_min * per_frame, g_goal_score_speed_max * per_frame);
         state = (unsigned char)(PAL_FRAMES(math_random_int_range(g_goal_score_state_min, g_goal_score_state_max)));
         random = (unsigned char)math_random_int_below(255);
-        part_spawn_hero_relative(buffer, second, g_goal_score_particle_color, state, random, 0, g_goal_score_particle_size);
+        part_spawn_hero_relative(position, velocity, g_goal_score_particle_color, state, random, 0, g_goal_score_particle_size);
     }
 }
 

@@ -5,10 +5,10 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "game/text.h"
+#include "game/render.h"
 
 typedef struct { short reserved00, key; int value; } MenuMessage;
 extern UiState *g_ui[] __attribute__((sda));
-extern int resident_tab_screen_update_alt(int);
 extern int g_popup_text_offset_x __attribute__((sda));
 extern int g_popup_text_offset_y;
 extern int g_popup_box_x __attribute__((sda));
@@ -17,7 +17,6 @@ extern int g_popup_right_text_offset_x __attribute__((sda));
 extern int g_popup_right_text_offset_y;
 extern float g_menu_alpha_scale;
 extern void SetupGifPaging(long);
-extern void gfx_draw_scaled_object(char *, float, float, int, float, float);
 
 /* Draws a small pop-up menu box with three layered title images and two lines of text with button hints. */
 int moves_page_draw(void)
@@ -57,7 +56,7 @@ int options_page_update(void)
     if (flags & 0x900)
         result = 1;
     else {
-        resident_tab_screen_update_alt(flags);
+        ui_update_tab_screen_2(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui[0] != 0) {
             char *data = tab_screen_get_selected_entry(&g_ui[0]->tab_screen);
             message.key = *(unsigned short *)(data + 8);

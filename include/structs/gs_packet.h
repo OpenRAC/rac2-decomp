@@ -38,6 +38,10 @@ union PacketCursor {
 #define VIF_UNPACK_V4_32(quadwords, address) (0x6C004000 | (quadwords) << 16 | (address)) /* VIF code: to VU1 data */
 #define VIF_DIRECT(quadwords) (0x50000000 | (quadwords)) /* VIF code: give them to the GS */
 
+/* The 64-bit value number n of a packet. The game reads its cursors again after such a write, so the value is not
+   written as packet[n]: the compiler would then know that the cursor cannot change. */
+#define GS_VALUE(packet, n) (*(long *)((char *)(packet) + (n) * 8))
+
 /* The point that the GS draws round, in 1/16 of a pixel. */
 #define GS_CENTRE (2048 * 16)
 

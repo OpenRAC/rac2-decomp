@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "structs/moby_blocks.h"
+#include "game/gameplay.h"
 #include "globals/player_stats.h"
 
 extern CheckpointState g_level_checkpoint;
@@ -26,14 +27,11 @@ extern short g_map_two_base_reward;
 
 extern unsigned char g_mission_flags[] MACRO_ADDR, g_moby_group_flags[] MACRO_ADDR;
 extern int g_hero_health_percent;
-extern void moby_count_kill_or_event(Moby *, int);
 extern void STUB_printf(char *, int, int, int);
-extern int stat_scale_by_nibble_lookup(char *, int, int);
 extern void level_forward_value_b_us2(int);
-extern void moby_spawn_bolt_pickups(Moby *, int, int, int, int, int, float);
 
 /* Gives out the reward when an enemy or crate is destroyed: counts the kill, works out the bolts and scatters them (USA v2.00). */
-void SetDeathBits_us2(Moby *moby, int flags, int spawn_arg)
+void SetDeathBits_us2(Moby *moby, int flags, int arg)
 {
     int multiplier;
     int slot, bonus, reward, extra, i, j, total;
@@ -130,7 +128,7 @@ void SetDeathBits_us2(Moby *moby, int flags, int spawn_arg)
             int n = FloatToInt(bolts);
             int hi = n + spread;
             n -= spread;
-            moby_spawn_bolt_pickups(moby, n, hi, dropflags, -1, spawn_arg, 0.0f);
+            moby_spawn_bolt_pickups(moby, n, hi, dropflags, -1, arg, 0.0f);
         }
     }
 }

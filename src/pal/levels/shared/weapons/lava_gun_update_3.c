@@ -1,4 +1,4 @@
-/* lava_l03_l00_gun_update_pal, the PAL copy of lava_l00_gun_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename-macro hero_l12_set_move_state becomes hero_l12_set_move_state_pal; rename lava_gun_update_blobs becomes lava_gun_update_blobs_pal; rename part_l00_update_effect_slots_2 becomes part_l00_update_effect_slots_2_pal; lit 10.0f becomes 12.0f; rename hero_l00_set_move_state becomes hero_l12_set_move_state_pal. */
+/* lava_l00_gun_update_l03_pal, the PAL copy of lava_gun_update_l00: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename-macro hero_set_move_state_l12 becomes hero_set_move_state_l12_pal; rename lava_gun_update_blobs becomes lava_gun_update_blobs_pal; rename part_update_effect_slots_2_l00 becomes part_update_effect_slots_2_l00_pal; lit 10.0f becomes 12.0f; rename hero_set_move_state_l00 becomes hero_set_move_state_l12_pal. */
 #include "common.h"
 #include "enums/game_mode.h"
 #include "structs/voice.h"
@@ -48,18 +48,17 @@ extern char *g_lava_gun_beam_slots __attribute__((sda));
 extern Moby *g_nearby_mobys_l00[];
 extern int g_spherical_world_l00;
 extern int g_current_game_mode_l00;
-extern char ref_L00_00419C98_00[];
+extern char lava_gun_draw_shot[];
 extern void anim_start_blended_pal(char *, int, int, int);
 extern int coll_process_hit(float, char *, int, char *, int);
 extern int StartAttachedEffect_pal(char *, int, char *);
-extern s32 hero_l12_set_move_state_pal(int, int);
+extern s32 hero_set_move_state_l12_pal(int, int);
 extern void lava_gun_update_blobs_pal(char *);
-extern void part_l00_update_effect_slots_2_pal(char *);
-extern void ref_L00_00419C98_01(void *, char *);
+extern void part_update_effect_slots_2_l00_pal(char *);
 
 /* Initializes the effect tables on first update, processes nearby targets while active,
    and advances the emission vector and scrolling phases. */
-void lava_l03_l00_gun_update_pal(Moby *moby)
+void lava_l00_gun_update_l03_pal(Moby *moby)
 {
     float forward[4];
     union { VecQuad word; float v[4]; } direction;
@@ -121,7 +120,7 @@ void lava_l03_l00_gun_update_pal(Moby *moby)
         math_spring_float_to_goal(&state->unk_50,&state->unk_54,0,0.072000004f,0.012f,0.15f);
         state->unk_60=0;
     }
-    if (g_hero.state.current==HERO_STATE_LOOK) hero_l12_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON,1);
+    if (g_hero.state.current==HERO_STATE_LOOK) hero_set_move_state_l12_pal(HERO_STATE_LOOK_WITH_WEAPON,1);
     moby_transform_joint_to_world(moby,0,state);
     vec_clear_128(forward); forward[1]=-1;
     matrix_mul_vec3(forward,forward,moby->rot_rows);
@@ -140,6 +139,6 @@ void lava_l03_l00_gun_update_pal(Moby *moby)
     state->unk_5C-=0.025f; if (state->unk_5C<=-8) state->unk_5C+=8;
     if (state->unk_50!=0) { lava_gun_update_blobs_pal(moby); lava_gun_update_ring_entries(moby); }
     else { state->unk_44=0; state->unk_3C=0; state->unk_48=0; state->unk_40=0; }
-    part_l00_update_effect_slots_2_pal(moby);
-    if (g_current_game_mode_l00!=GAME_MODE_CUTSCENE && ((unsigned char *)moby)[0x31]) ref_L00_00419C98_01(ref_L00_00419C98_00,moby);
+    part_update_effect_slots_2_l00_pal(moby);
+    if (g_current_game_mode_l00!=GAME_MODE_CUTSCENE && ((unsigned char *)moby)[0x31]) gfx_register_overlay_draw_callback(lava_gun_draw_shot,moby);
 }

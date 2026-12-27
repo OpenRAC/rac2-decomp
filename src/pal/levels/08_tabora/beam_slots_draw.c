@@ -21,29 +21,29 @@ extern void DrawRibbonStrips(int, int, void *, int, int, int, int);
 
 /* The spawner's per-frame draw callback: each live slot past state 1 scrolls its phase
    (wrapping at -8) and has its two 0x140-byte strips drawn. */
-void beam_slots_draw_pal(Moby *moby) {
-    BeamSlotsDrawVars *vars = moby->pvars;
+void beam_slots_draw_pal(Moby *spawner) {
+    char *vars = spawner->pvars;
     int i;
 
     VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
     for (i = 0; i < 3; i++) {
         float *phase = &g_beam_phases[i];
-        int j, k, x, y;
-        char *p;
+        int first_strip, second_strip, x, y;
+        char *strip2;
 
         if (!g_beam_slot_key[i] || g_beam_slot_state[i] < 2) continue;
-        j = i * 2;
-        k = j + 1;
+        first_strip = i * 2;
+        second_strip = first_strip + 1;
         if (level_is_resident_flag_clear()) {
             *phase -= 0.24000001f;
             if (*phase <= -8.0f) *phase += 8.0f;
         }
-        p = g_slot_pane_points + k * 0x140;
+        strip2 = g_slot_pane_points + second_strip * 0x140;
         DrawGlowBillboardPair(g_beam_slot_key[i], i);
-        y = vars->unk_04 + 63;
-        x = *(int *)(char *)vars + 0x3F;
-        DrawRibbonStrips(y, x, g_slot_pane_points + j * 0x140, 128, 64, i, -1);
-        DrawRibbonStrips(y, x, p, 48, 16, i, math_random_int_range(1, 20));
+        y = *(int *)(vars + 4) + 63;
+        x = *(int *)vars + 63;
+        DrawRibbonStrips(y, x, g_slot_pane_points + first_strip * 0x140, 128, 64, i, -1);
+        DrawRibbonStrips(y, x, strip2, 48, 16, i, math_random_int_range(1, 20));
     }
     gfx_append_vectors_to_packet(2, 0x47, 0x5340B, 0x42, 0x8000000044ULL);
 }

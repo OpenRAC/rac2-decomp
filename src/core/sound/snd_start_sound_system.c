@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
 /* snd_StartSoundSystem (snd_StartSoundSystem): binds the two sound RPC servers, waits for them and sends
  * the init request. A game-compiler unit of its own (clock_bcd_to_decimal.c is an SDK unit). The last stores
  * before the request's jal are the plain payload stores and then the volatile g_cd_read_error store;
@@ -61,8 +62,6 @@ extern volatile int g_cd_read_count[] __attribute__((sda));
 extern volatile int g_cd_read_error[] __attribute__((sda));
 extern char g_str_snd_error_format[], g_str_snd_source_file[];
 
-extern void sceSifInitRpc(int);
-extern int sceSifBindRpc(void *, int, int);
 extern void printf(const char *, ...);
 
 /* Starts the 989snd driver: sets up the two halves of the command, return and stream buffers, connects to its two

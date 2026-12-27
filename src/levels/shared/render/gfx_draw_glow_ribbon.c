@@ -6,7 +6,8 @@
 #include "structs/world_quad.h"
 #include "game/math.h"
 #include "game/render.h"
-
+#include "vector_math.h"
+#include "game/hero.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw11Vars {
@@ -30,15 +31,6 @@ typedef struct GfxDraw11Vars {
     /* 0xD0 */ f32 unk_D0;
 } GfxDraw11Vars;
 
-extern void part_l03_init_effect_record(unsigned char *, int, int, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float math_fabs(float);
-extern int FastTweenColor(int, int, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern Vec4A g_glow_ribbon_offset;
 extern CameraSystem g_camera_l03;
 
@@ -56,11 +48,11 @@ void gfx_draw_glow_ribbon(Moby *object, Vec4A *points, int count,
     int startColor, endColor, startGlow, endGlow;
     int i, j;
     float *uv;
-    part_l03_init_effect_record((unsigned char *)&inner, state->unk_9C, 1, colorA);
+    part_init_effect_record_l03((unsigned char *)&inner, state->unk_9C, 1, colorA);
     inner.clamp = GS_CLAMP_REPEAT;
     for (uv = ((float *)inner.uv[0]), j = 3; j >= 0; j--, uv += 2)
         *uv += state->unk_84;
-    part_l03_init_effect_record((unsigned char *)&outer, state->unk_80, 1, glowA);
+    part_init_effect_record_l03((unsigned char *)&outer, state->unk_80, 1, glowA);
     outer.clamp = GS_CLAMP_REPEAT;
     qcopy(&origin, object->position);
     origin.z += 1.1f;

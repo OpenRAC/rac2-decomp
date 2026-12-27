@@ -6,7 +6,7 @@
 #include "game/render.h"
 #include "game/moby.h"
 #include "game/particles.h"
-/* pulsing_l09_light_update_pal, the PAL copy of pulsing_l09_light_update: the same C, where the start delay and each frame length get the 50 Hz scale. */
+/* pulsing_light_update_l09_pal, the PAL copy of pulsing_light_update_l09: the same C, where the start delay and each frame length get the 50 Hz scale. */
 #include "pvars/pulsing_light.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -16,15 +16,15 @@ extern PointLight g_point_lights_l09[];
 
 
 /* Updates a pulsing light with a looping sound: fades its colour and pitch between two settings and plays its sound at the right spot. */
-void pulsing_l09_light_update_pal(Moby *moby)
+void pulsing_light_update_l09_pal(Moby *moby)
 {
     PulsingLightVars *vars;
     unsigned char *key_data;
-    PointLight *sound;
+    PointLight *light;
     Moby *target;
-    Vec4 pos, origin, delta;
-    int length;
-    float r, g, b, pitch, num, den, t, nr, ng, nb, np, r2, g2, b2, pitch2;
+    Vec4 light_sphere, origin, offset;
+    int keyframe_frames;
+    float r, g, b, pitch, elapsed, duration, blend, next_red, next_green, next_blue, next_radius, mixed_red, mixed_green, mixed_blue, mixed_radius;
 
     if (!moby)
         return;
@@ -61,27 +61,27 @@ void pulsing_l09_light_update_pal(Moby *moby)
         g = IntToFloat(*key_data++) * 0.01f;
         b = IntToFloat(*key_data++) * 0.01f;
         pitch = IntToFloat(*key_data++);
-        length = PAL_FRAMES(*key_data++);
-        num = IntToFloat(vars->keyframe_delay);
-        den = IntToFloat(length);
-        t = num / den;
+        keyframe_frames = PAL_FRAMES(*key_data++);
+        elapsed = IntToFloat(vars->keyframe_delay);
+        duration = IntToFloat(keyframe_frames);
+        blend = elapsed / duration;
         if (vars->keyframe_count < vars->keyframe + 1) {
             if (vars->light_flags & 0x4000)
                 key_data = (unsigned char *)vars + 0x38;
             else
                 key_data -= 5;
         }
-        nr = IntToFloat(*key_data++) * 0.01f;
-        ng = IntToFloat(*key_data++) * 0.01f;
-        nb = IntToFloat(*key_data++) * 0.01f;
-        np = IntToFloat(*key_data);
-        r2 = r + (nr - r) * t;
-        g2 = g + (ng - g) * t;
-        b2 = b + (nb - b) * t;
-        pitch2 = pitch + (np - pitch) * t;
-        qcopy(&pos, moby->position);
-        pos.f[3] = pitch2;
-        if (fast_bsphere_check(&pos, 255.0f) != -1) {
+        next_red = IntToFloat(*key_data++) * 0.01f;
+        next_green = IntToFloat(*key_data++) * 0.01f;
+        next_blue = IntToFloat(*key_data++) * 0.01f;
+        next_radius = IntToFloat(*key_data);
+        mixed_red = r + (next_red - r) * blend;
+        mixed_green = g + (next_green - g) * blend;
+        mixed_blue = b + (next_blue - b) * blend;
+        mixed_radius = pitch + (next_radius - pitch) * blend;
+        qcopy(&light_sphere, moby->position);
+        light_sphere.f[3] = mixed_radius;
+        if (fast_bsphere_check(&light_sphere, 255.0f) != -1) {
             target = vars->attached_moby;
             if ((vars->light_flags & 0x1000000) && target && !((target->flags ^ 1) & 1))
                 goto stop;
@@ -92,37 +92,37 @@ void pulsing_l09_light_update_pal(Moby *moby)
             if (!(vars->light_flags & 0x800000)) {
                 if (vars->light_flags & 0x100000) {
                     if (vars->light_flags & 0x200000) {
-                        delta.f[0] = math_random_float_range(-vars->spread_x, vars->spread_x);
-                        delta.f[1] = math_random_float_range(-vars->spread_y, vars->spread_y);
-                        delta.f[2] = math_random_float_range(-vars->spread_z, vars->spread_z);
+                        offset.f[0] = math_random_float_range(-vars->spread_x, vars->spread_x);
+                        offset.f[1] = math_random_float_range(-vars->spread_y, vars->spread_y);
+                        offset.f[2] = math_random_float_range(-vars->spread_z, vars->spread_z);
                     } else {
                         int saved = vars->lowest_scale;
                         vars->lowest_scale = 0;
-                        FastVecScale(&delta, vars, math_random_float_range(*(float *)&vars->lowest_scale, 1.0f));
+                        FastVecScale(&offset, vars, math_random_float_range(*(float *)&vars->lowest_scale, 1.0f));
                         vars->lowest_scale = saved;
                     }
                 } else {
                     int saved = vars->lowest_scale;
                     vars->lowest_scale = 0;
-                    qcopy(&delta, vars);
+                    qcopy(&offset, vars);
                     vars->lowest_scale = saved;
                 }
                 if ((vars->light_flags & 0x400000) && (unsigned char *)vars->attached_moby)
-                    matrix_mul_vec3(&delta, &delta, vars->attached_moby->rot_rows);
-                FastVecAdd(moby->position, &origin, &delta);
+                    matrix_mul_vec3(&offset, &offset, vars->attached_moby->rot_rows);
+                FastVecAdd(moby->position, &origin, &offset);
             } else {
                 qcopy(moby->position, &origin);
             }
             if (vars->light_slot == -1) {
-                vars->light_slot = part_l00_alloc_effect_slot_2(moby->position, pitch2, IntToFloat(vars->strength) * 0.01f, r2, g2, b2);
+                vars->light_slot = part_alloc_effect_slot_2_l00(moby->position, mixed_radius, IntToFloat(vars->strength) * 0.01f, mixed_red, mixed_green, mixed_blue);
             } else {
-                sound = &g_point_lights_l09[vars->light_slot];
-                qcopy((unsigned char *)sound->position, moby->position);
-                sound->radius = pitch2;
-                sound->red = r2;
-                sound->green = g2;
-                sound->blue = b2;
-                *(float *)((u8 *)sound + 0xC) = IntToFloat(vars->strength) * 0.01f;
+                light = &g_point_lights_l09[vars->light_slot];
+                qcopy((unsigned char *)light->position, moby->position);
+                light->radius = mixed_radius;
+                light->red = mixed_red;
+                light->green = mixed_green;
+                light->blue = mixed_blue;
+                *(float *)((u8 *)light + 0xC) = IntToFloat(vars->strength) * 0.01f;
             }
         } else {
         stop:
@@ -131,7 +131,7 @@ void pulsing_l09_light_update_pal(Moby *moby)
                 vars->light_slot = -1;
             }
         }
-        if (++vars->keyframe_delay >= length) {
+        if (++vars->keyframe_delay >= keyframe_frames) {
             vars->keyframe_delay = 0;
             if (++vars->keyframe > vars->keyframe_count) {
                 if (vars->light_flags & 0x4000)

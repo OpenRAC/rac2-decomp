@@ -49,16 +49,15 @@ extern char *g_lava_gun_beam_slots __attribute__((sda));
 extern Moby *g_nearby_mobys_l00[];
 extern int g_spherical_world_l00;
 extern int g_current_game_mode_l00;
-extern char ref_L00_00419C98_00[];
+extern char lava_gun_draw_shot[];
 extern int coll_process_hit(float, char *, int, char *, int);
-extern void ref_L00_00419C98_01(void *, char *);
 
-/* lava_l24_gun_update_pal, the PAL copy of lava_l00_gun_update: the same C, where the two
+/* lava_gun_update_l24_pal, the PAL copy of lava_gun_update_l00: the same C, where the two
    40-frame counts take the 50 Hz scale and the six math_spring_float_to_goal rates are multiplied by 6/5. */
 
 /* Initializes the effect tables on first update, processes nearby targets while active,
    and advances the emission vector and scrolling phases. */
-void lava_l24_gun_update_pal(Moby *moby)
+void lava_gun_update_l24_pal(Moby *moby)
 {
     float emit_vec[4];
     union { VecQuad word; float v[4]; } direction;
@@ -120,7 +119,7 @@ void lava_l24_gun_update_pal(Moby *moby)
         math_spring_float_to_goal(&vars->unk_50,&vars->unk_54,0,0.072000004f,0.012f,0.15f);
         vars->unk_60=0;
     }
-    if (g_hero.state.current==HERO_STATE_LOOK) hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON,1);
+    if (g_hero.state.current==HERO_STATE_LOOK) hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON,1);
     moby_transform_joint_to_world(moby,0,vars);
     vec_clear_128(emit_vec); emit_vec[1]=-1;
     matrix_mul_vec3(emit_vec,emit_vec,moby->rot_rows);
@@ -139,6 +138,6 @@ void lava_l24_gun_update_pal(Moby *moby)
     vars->unk_5C-=0.025f; if (vars->unk_5C<=-8) vars->unk_5C+=8;
     if (vars->unk_50!=0) { lava_gun_update_blobs(moby); lava_gun_update_ring_entries(moby); }
     else { vars->unk_44=0; vars->unk_3C=0; vars->unk_48=0; vars->unk_40=0; }
-    part_l00_update_effect_slots_2(moby);
-    if (g_current_game_mode_l00!=GAME_MODE_CUTSCENE && ((unsigned char *)moby)[0x31]) ref_L00_00419C98_01(ref_L00_00419C98_00,moby);
+    part_update_effect_slots_2_l00(moby);
+    if (g_current_game_mode_l00!=GAME_MODE_CUTSCENE && ((unsigned char *)moby)[0x31]) gfx_register_overlay_draw_callback(lava_gun_draw_shot,moby);
 }

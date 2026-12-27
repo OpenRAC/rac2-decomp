@@ -32,7 +32,7 @@ extern int g_underwater_tint_default_l01 __attribute__((section(".sdata")));
 extern ViewParams g_view_params_l01;
 extern float g_camera_basis_vectors_l01[16], g_camera_eye_l01[4];
 extern CameraSystem g_camera_l01;
-extern float g_water_l01_height __attribute__((sda));
+extern float g_water_height_l01 __attribute__((sda));
 extern float g_wave_layer_uv_scales[2] __attribute__((sda));
 
 extern TexCoord g_water_uv_offsets[] __attribute__((section(".sdata")));
@@ -85,7 +85,7 @@ void DrawWaterSheet(Moby *object)
     FastVecAdd(&corners[3], &point, &scratch);
     for (i = 0; i < 4; ++i) {
         FastVecAdd(&corners[i], &corners[i], g_camera_l01.pos);
-        corners[i].f[2] = g_water_l01_height;
+        corners[i].f[2] = g_water_height_l01;
     }
     FastVecSub(&along_left, &corners[1], corners);
     FastVecSub(&along_right, &corners[3], &corners[2]);
@@ -160,25 +160,25 @@ void DrawWaterSheet(Moby *object)
                 g_water_glint_uvs_b[count].v = y / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].v;
                 g_water_glint_positions_b[count].x = x + g_camera_l01.pos[0] + 1.0f;
                 g_water_glint_positions_b[count].y = y + g_camera_l01.pos[1] + 1.0f;
-                g_water_glint_positions_b[count].z = g_water_l01_height;
+                g_water_glint_positions_b[count].z = g_water_height_l01;
                 i = count + 1;
                 g_water_glint_uvs_b[i].u = x / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].u;
                 g_water_glint_uvs_b[i].v = (y + settings->spacing) / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].v;
                 g_water_glint_positions_b[i].x = x + g_camera_l01.pos[0] + 1.0f;
                 g_water_glint_positions_b[i].y = y + settings->spacing + g_camera_l01.pos[1] + 1.0f;
-                g_water_glint_positions_b[i].z = g_water_l01_height;
+                g_water_glint_positions_b[i].z = g_water_height_l01;
                 i = count + 2;
                 g_water_glint_uvs_b[i].u = (x + settings->spacing) / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].u;
                 g_water_glint_uvs_b[i].v = y / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].v;
                 g_water_glint_positions_b[i].x = x + settings->spacing + g_camera_l01.pos[0] + 1.0f;
                 g_water_glint_positions_b[i].y = y + g_camera_l01.pos[1] + 1.0f;
-                g_water_glint_positions_b[i].z = g_water_l01_height;
+                g_water_glint_positions_b[i].z = g_water_height_l01;
                 i = count + 3;
                 g_water_glint_uvs_b[i].u = (x + settings->spacing) / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].u;
                 g_water_glint_uvs_b[i].v = (y + settings->spacing) / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].v;
                 g_water_glint_positions_b[i].x = x + settings->spacing + g_camera_l01.pos[0] + 1.0f;
                 g_water_glint_positions_b[i].y = y + settings->spacing + g_camera_l01.pos[1] + 1.0f;
-                g_water_glint_positions_b[i].z = g_water_l01_height;
+                g_water_glint_positions_b[i].z = g_water_height_l01;
                 for (i = start; i < start + 4; ++i) {
                     point.f[0] = g_water_glint_positions_b[i].x - g_camera_l01.pos[0];
                     point.f[1] = g_water_glint_positions_b[i].y - g_camera_l01.pos[1];

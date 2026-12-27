@@ -27,7 +27,6 @@ extern int g_last_explode_frame __attribute__((sda));
 extern int g_level_frame_count_l00;
 extern int g_explode_piece_counter;
 /* g_explode_piece_counter. KEPT: retail writes it through $gp but reads it by its full address. */
-extern int ref_L00_0032A258_00 __attribute__((sda));
 extern char g_str_explode_debug[];
 extern void part_spawn_scaled_bolts(Moby *moby, int count, float);
 /* A moby that flies and fades out; spin is in degrees per second, what life counts in is not known. */
@@ -47,7 +46,7 @@ void part_explode_object_into_pieces(Moby *moby, SpeedRange *speed, float *spin_
         g_last_explode_frame = g_level_frame_count_l00;
         g_explode_piece_counter = 0;
     }
-    ref_L00_0032A258_00 = g_explode_piece_counter + 1;
+    g_explode_piece_counter = g_explode_piece_counter + 1;
     if (!moby) {
         return;
     }

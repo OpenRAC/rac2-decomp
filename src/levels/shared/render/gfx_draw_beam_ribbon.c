@@ -6,13 +6,13 @@
 #include "structs/world_quad.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
-extern void ref_L00_003E9B90_00(Vec4f *, int);
+extern void vec_extend_from_neighbours_any(Vec4f *, int);
 extern void blast_reset_record_large(char *);
 extern CameraSystem g_camera_l00;
 
 /* Draw a two-layer ribbon along a sequence of sampled beam points. */
 /* Draws a glowing flat ribbon through a list of points. */
-void gfx_l00_draw_beam_ribbon(void *owner, unsigned int opacity, float points[][4], int count)
+void gfx_draw_beam_ribbon_l00(void *owner, unsigned int opacity, float points[][4], int count)
 {
     WorldQuad outer, inner __attribute__((aligned(16)));
     Vector frame[4];
@@ -38,7 +38,7 @@ void gfx_l00_draw_beam_ribbon(void *owner, unsigned int opacity, float points[][
     outerWidth.f[3] = 1.0f;
     innerWidth.f[2] = 0.053125f;
     innerWidth.f[3] = 1.0f;
-    ref_L00_003E9B90_00((Vec4f *)points, count);
+    vec_extend_from_neighbours_any((Vec4f *)points, count);
     blast_reset_record_large((char *)&outer);
     blast_reset_record_large((char *)&inner);
     outer.uv[0][0] = 0.0f; outer.uv[0][1] = 0.0f;

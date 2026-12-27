@@ -19,7 +19,7 @@
 #define PAD ((PadState *)g_pad_state)
 extern float g_hk22_speed_scale __attribute__((sda));
 extern float g_beam_damping_factor_l00[];
-extern s32 hero_l00_set_move_state_pal(int, int);
+extern s32 hero_set_move_state_l00_pal(int, int);
 extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float, float, float);
 extern Moby *effect_spawn_owned_moby_pal(void *, void *, void *, void *);
 
@@ -41,7 +41,7 @@ void hk22_update_pal(Moby *object) {
     object->scale = object->pclass->scale * g_hk22_speed_scale;
     g_beam_damping_factor_l00[0] = 0.1f;
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         if (state->cooldown_left > 0.0f && get_ammo(-1))
             color = 0x600000FF;

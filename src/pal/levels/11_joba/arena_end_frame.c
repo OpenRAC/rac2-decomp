@@ -7,7 +7,7 @@
 #include "game/render.h"
 #include "game/math.h"
 
-extern u8 g_moby_l11_script_data_2[];
+extern u8 g_moby_script_data_2_l11[];
 extern void menu_draw_top_panel_pal(void);
 extern u8 *g_moby_group_lists_l11[];
 extern Moby *g_moby_pool_start_l11 __attribute__((section(".sdata")));
@@ -23,6 +23,6 @@ void arena_end_frame_pal(Moby *obj) {
         *counter = *counter + 1;
     }
     fast_dec_word_timer(&state->action_delay);
-    gfx_add_draw_callback_first(g_moby_l11_script_data_2, obj);
+    gfx_add_draw_callback_first(g_moby_script_data_2_l11, obj);
     menu_draw_top_panel_pal();
 }

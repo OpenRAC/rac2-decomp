@@ -5,6 +5,8 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "game/animation.h"
+#include "game/system.h"
 
 /* moby_step_controller is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt). Its two returns
@@ -13,13 +15,7 @@
    $a3 would be set last. moby_update_controller_velocity is passed the two scratch slots retail really sets. */
 
 extern int g_level_frame_count __attribute__((sda));
-extern void coll_check_ground_object_touch(void *, void *);
 extern void moby_update_controller_velocity(void *, void *, void *, void *, void *, float);
-extern void coll_apply_velocity_and_resolve(void *, void *, void *, void *);
-extern void moby_update_ground_contact(void *, void *, void *, void *);
-extern void anim_update_foot_tilt_angles(void *, void *, float);
-extern void thread_accumulate_timer_ticks(void);
-
 
 /* Runs one movement step for an object that has a movement controller: finds the ground, moves it toward the target, resolves collisions and returns the controller status. */
 int moby_step_controller(Moby *self, void *target, float amount)

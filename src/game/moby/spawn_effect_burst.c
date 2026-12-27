@@ -3,11 +3,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
+#include "game/particles.h"
 
 extern float g_beam_particle_speed __attribute__((sda));
 
-extern int beam_get_glow_color(void);
 extern void *part_spawn_ground_effect(void *, s32, float, float, s32, s32, s32, void *, float, s32);
 
 /* Sprays a burst of small coloured spark particles from just in front of the object. */

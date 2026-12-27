@@ -26,12 +26,12 @@
  * SOFTWARE.
  */
 #include "structs/memcard.h"
+#include "game/text.h"
 
 extern s8 g_str_shop_message_a[];
 extern s8 g_str_shop_message_b[];
 extern s8 g_str_shop_message_c[];
 extern s8 g_str_shop_message_d[];
-extern void shop_mark_bought_special_items_owned(void);
 
 extern VendorState g_vendor_menu_state;
 extern s32 g_special_items_bought_flags;

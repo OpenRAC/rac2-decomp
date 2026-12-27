@@ -17,6 +17,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "game/enemies.h"
 
 extern void anim_start_blended_pal(char *,int,int,int);
 extern int moby_apply_damage_to_object_pal(char *,char *,int);
@@ -39,24 +40,22 @@ extern void STUB_printf(void *);
 extern int math_is_value_within_step_pal(void *, float);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int path_follow_nodes_pal(void *, void *);
-extern int moby_l01_turn_toward_target_pal(void *, void *);
+extern int moby_turn_toward_target_l01_pal(void *, void *);
 extern int path_check_entry_for_moby_pal(void *, int);
-extern int rps_judge(void *);
 extern int guard_init_check_pal(Moby *);
 extern int creature_move_along_ground_pal(char *, char *);
 extern int AdvancePathWaypoint_pal(void *, void *);
 extern void moby_turn_toward_hero_pal(void *);
-extern void guard_update_hit_timer(void *);
 extern u8 *SpawnEA7Moby_pal(void *, void *, void *, int, float);
 
-/* guard_l13_update_pal, the PAL copy of guard_l13_update: the same C, where frame counts are scaled to 50 Hz,
+/* guard_update_l13_pal, the PAL copy of guard_update_l13: the same C, where frame counts are scaled to 50 Hz,
    PAL_FRAMES(x), and per-frame rates grow by 6/5. */
 /* The per-frame update of the level-13 guard: the action states (+0x95) first, then the
    animation states (+0x20), then the shared timer update. */
-void guard_l13_update_pal(Moby *moby)
+void guard_update_l13_pal(Moby *moby)
 {
-    float mat[16] __attribute__((aligned(16)));
-    float vec[4];
+    float scratch_mtx[16] __attribute__((aligned(16)));
+    float shot_dir[4];
     GuardVars *vars;
 
     vars = moby->pvars;
@@ -65,11 +64,11 @@ void guard_l13_update_pal(Moby *moby)
     }
     switch (moby->behavior) {
     case GUARD_CALM: {
-        s32 flag;
-        flag = vars->target_near;
-        if (flag == 1 && fast_dec_word_timer(&vars->start_delay) != 0) {
-            if (vars->on_vehicle == 0 || g_hero.magnet_mode == flag) {
-                vars->has_noticed = flag;
+        s32 r;
+        r = vars->target_near;
+        if (r == 1 && fast_dec_word_timer(&vars->start_delay) != 0) {
+            if (vars->on_vehicle == 0 || g_hero.magnet_mode == r) {
+                vars->has_noticed = r;
                 moby_set_state(moby, GUARD_ENDS_SHOTS, GUARD_FIGHTS);
                 if (moby->next_seq != 6) {
                     anim_start_blended_pal(moby, 6, 0, 8);
@@ -87,9 +86,9 @@ void guard_l13_update_pal(Moby *moby)
                     }
                 }
                 if (vars->on_vehicle != 0) {
-                    Moby *linked = &g_moby_pool_start_l13[vars->vehicle_moby];
-                    linked->state = 3;
-                    *(u8 **)(linked->pvars + 0xC) = moby;
+                    Moby *other_moby = &g_moby_pool_start_l13[vars->vehicle_moby];
+                    other_moby->state = 3;
+                    *(u8 **)(other_moby->pvars + 0xC) = moby;
                 }
                 if (vars->follows_shield != 0) {
                     moby_set_state(moby, GUARD_FOLLOWS_SHIELD, GUARD_BEHIND_SHIELD);
@@ -133,9 +132,9 @@ void guard_l13_update_pal(Moby *moby)
                     }
                 }
                 if (vars->on_vehicle != 0) {
-                    Moby *linked = &g_moby_pool_start_l13[vars->vehicle_moby];
-                    linked->state = 3;
-                    *(u8 **)(linked->pvars + 0xC) = moby;
+                    Moby *other_moby = &g_moby_pool_start_l13[vars->vehicle_moby];
+                    other_moby->state = 3;
+                    *(u8 **)(other_moby->pvars + 0xC) = moby;
                 }
                 if (vars->follows_shield != 0) {
                     moby_set_state(moby, GUARD_FOLLOWS_SHIELD, GUARD_BEHIND_SHIELD);
@@ -153,12 +152,12 @@ void guard_l13_update_pal(Moby *moby)
         break;
     }
     case GUARD_ABSENT: {
-        s32 flag;
+        s32 r;
         s32 i;
-        Moby *linked;
+        Moby *other_moby;
         if (vars->is_hidden != 0 && (i = vars->hiding_moby) != -1) {
-            linked = &g_moby_pool_start_l13[i];
-            if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) {
+            other_moby = &g_moby_pool_start_l13[i];
+            if (other_moby == 0 || other_moby->state == 0xFE || other_moby->state == 0xFD) {
                 moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
                 moby->collision = moby->pclass->collision;
                 moby_fuse_linked_objects(moby, moby->position, moby->rot, 0, 0);
@@ -182,14 +181,14 @@ void guard_l13_update_pal(Moby *moby)
                 }
             }
         } else {
-            flag = vars->target_near;
-            if (flag == 1 && fast_dec_word_timer(&vars->start_delay) != 0) {
-                vars->has_noticed = flag;
+            r = vars->target_near;
+            if (r == 1 && fast_dec_word_timer(&vars->start_delay) != 0) {
+                vars->has_noticed = r;
                 if (moby->next_seq != 5) {
                     anim_start_blended_pal(moby, 5, 0, 8);
                 }
                 moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
-                if (vars->shoots_kneeling == flag) {
+                if (vars->shoots_kneeling == r) {
                     if (moby->next_seq != 0x13) {
                         anim_start_blended_pal(moby, 0x13, 0, 8);
                     }
@@ -199,14 +198,14 @@ void guard_l13_update_pal(Moby *moby)
                 moby->collision = moby->pclass->collision;
                 moby_fuse_linked_objects(moby, moby->position, moby->rot, 0, 0);
             } else {
-                flag = moby->command;
-                if (flag == 1) {
-                    vars->has_noticed = flag;
+                r = moby->command;
+                if (r == 1) {
+                    vars->has_noticed = r;
                     if (moby->next_seq != 5) {
                         anim_start_blended_pal(moby, 5, 0, 8);
                     }
                     moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
-                    if (vars->shoots_kneeling == flag) {
+                    if (vars->shoots_kneeling == r) {
                         if (moby->next_seq != 0x13) {
                             anim_start_blended_pal(moby, 0x13, 0, 8);
                         }
@@ -246,39 +245,39 @@ void guard_l13_update_pal(Moby *moby)
                 }
             }
             if (vars->on_vehicle != 0) {
-                Moby *linked = &g_moby_pool_start_l13[vars->vehicle_moby];
-                linked->state = 3;
-                *(u8 **)(linked->pvars + 0xC) = moby;
+                Moby *other_moby = &g_moby_pool_start_l13[vars->vehicle_moby];
+                other_moby->state = 3;
+                *(u8 **)(other_moby->pvars + 0xC) = moby;
             }
         }
         break;
     case GUARD_FIGHTS: {
-        s32 flag;
+        s32 r;
         if (vars->target_near != 1 && vars->target_far != 1 && moby->state != GUARD_RUNS_TO_ATTACK_POINT) {
             moby_set_state(moby, GUARD_LOOKS_AROUND, GUARD_LOOKS_FOR_HERO);
             if (moby->next_seq != 0x15) {
                 anim_start_blended_pal(moby, 0x15, 0, 0x19);
             }
             vars->alert_timer = PAL_FRAMES(math_random_int_range(0x244, 0x258));
-            flag = math_random_int_below(2);
+            r = math_random_int_below(2);
             vars->shots_fired = 0;
-            vars->shots_to_fire = vars->min_shots + flag;
+            vars->shots_to_fire = vars->min_shots + r;
         }
         if (vars->target_in_warn_area == 1 && vars->has_noticed == 0) {
             moby_set_state(moby, GUARD_RUNS_TO_WARN_POINT, GUARD_GOES_TO_WARN_POINT);
             if (moby->next_seq != 0xD) {
                 anim_start_blended_pal(moby, 0xD, 0, 0x11);
             }
-            flag = math_random_int_below(2);
+            r = math_random_int_below(2);
             vars->shots_fired = 0;
-            vars->shots_to_fire = vars->min_shots + flag;
+            vars->shots_to_fire = vars->min_shots + r;
         }
         break;
     }
     case GUARD_HIDES: {
-        Moby *linked;
-        linked = &g_moby_pool_start_l13[vars->hiding_moby];
-        if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD || vars->target_in_leave_area == 1) {
+        Moby *other_moby;
+        other_moby = &g_moby_pool_start_l13[vars->hiding_moby];
+        if (other_moby == 0 || other_moby->state == 0xFE || other_moby->state == 0xFD || vars->target_in_leave_area == 1) {
             vars->is_hidden = 0;
             if (vars->leave_path != -1) {
                 moby_set_state(moby, GUARD_FOLLOWS_LEAVE_PATH, GUARD_LEAVES_HIDING);
@@ -301,15 +300,15 @@ void guard_l13_update_pal(Moby *moby)
         break;
     }
     case GUARD_IS_HIT: {
-        s32 flag;
-        Moby *linked;
-        flag = moby_dispatch_action_by_kind(moby, &vars->reaction);
-        if (flag & 1) {
+        s32 r;
+        Moby *other_moby;
+        r = moby_dispatch_action_by_kind(moby, &vars->reaction);
+        if (r & 1) {
             SetDeathBits_pal(moby, 0, 3);
             part_queue_moby_for_glow(moby, 0, 0);
             return;
         }
-        if (flag & 2) {
+        if (r & 2) {
             if (vars->target_near == 1 || vars->target_far == 1) {
                 if (moby->next_seq != 0x13) {
                     anim_start_blended_pal(moby, 0x13, 0, 8);
@@ -346,8 +345,8 @@ void guard_l13_update_pal(Moby *moby)
                 }
                 moby_set_state(moby, GUARD_HIDDEN, GUARD_HIDES);
             }
-            linked = &g_moby_pool_start_l13[vars->shield_moby];
-            if (vars->follows_shield != 0 && linked != 0 && linked->state != 0xFE && linked->state != 0xFD) {
+            other_moby = &g_moby_pool_start_l13[vars->shield_moby];
+            if (vars->follows_shield != 0 && other_moby != 0 && other_moby->state != 0xFE && other_moby->state != 0xFD) {
                 moby_set_state(moby, GUARD_FOLLOWS_SHIELD, GUARD_BEHIND_SHIELD);
                 if (moby->next_seq != 3) {
                     anim_start_blended_pal(moby, 3, 0, 0xC);
@@ -357,9 +356,9 @@ void guard_l13_update_pal(Moby *moby)
         }
         if (vars->info.health <= 0.0f && moby->state_time == 0x28) {
             STUB_printf(g_str_guard_msg_a);
-            moby_transform_joint_point(moby, 0, mat);
-            vec_scale_to_length(vec, &mat[4], -PAL_SPEED(PER_SEC(50)));
-            SpawnEA7Moby_pal(moby, vec, &mat[12], 0, vars->info.damage);
+            moby_transform_joint_point(moby, 0, scratch_mtx);
+            vec_scale_to_length(shot_dir, &scratch_mtx[4], -PAL_SPEED(PER_SEC(50)));
+            SpawnEA7Moby_pal(moby, shot_dir, &scratch_mtx[12], 0, vars->info.damage);
         }
         break;
     }
@@ -403,15 +402,15 @@ void guard_l13_update_pal(Moby *moby)
         }
         break;
     case GUARD_RPS_SHOWS_HAND: {
-        s32 flag;
+        s32 r;
         if (moby->state_time >= 0x3D) {
-            flag = rps_judge(moby);
-            if (flag == 2) {
+            r = rps_judge(moby);
+            if (r == 2) {
                 moby_set_state(moby, GUARD_RPS_AGAIN, -1);
                 if (moby->next_seq != 0x18) {
                     anim_start_blended_pal(moby, 0x18, 0, 2);
                 }
-            } else if (flag == 0) {
+            } else if (r == 0) {
                 moby_set_state(moby, GUARD_RPS_ENDS_ROUND, -1);
                 if (moby->next_seq != 7) {
                     anim_start_blended_pal(moby, 7, 2, 0x16);
@@ -474,11 +473,11 @@ void guard_l13_update_pal(Moby *moby)
         break;
     case GUARD_WAITS_AT_PATH_END: {
         LevelPath *path;
-        float dist;
+        float start_distance;
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             path = g_paths_l13[vars->walk_path];
-            dist = vec_distance_xy(moby->position, path->points);
-            if (vec_distance_xy(moby->position, (int *)((u8 *)path + (path->count) * 16)) < dist) {
+            start_distance = vec_distance_xy(moby->position, path->points);
+            if (vec_distance_xy(moby->position, (int *)((u8 *)path + (path->count) * 16)) < start_distance) {
                 path_set_follower_nodes(moby, g_paths_l13[vars->walk_path], 0, path->count - 1);
             } else {
                 path_set_follower_nodes(moby, g_paths_l13[vars->walk_path], path->count - 1, 0);
@@ -512,15 +511,15 @@ void guard_l13_update_pal(Moby *moby)
         }
         break;
     case GUARD_FOLLOWS_SHIELD: {
-        Moby *linked;
+        Moby *other_moby;
         if (path_check_entry_for_moby_pal(moby, vars->shield_path) != 0) {
             if (moby->next_seq != 0x15) {
                 anim_start_blended_pal(moby, 0x15, 0, 8);
             }
             moby_set_state(moby, GUARD_WAITS_BEHIND_SHIELD, -1);
         }
-        linked = &g_moby_pool_start_l13[vars->shield_moby];
-        if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD
+        other_moby = &g_moby_pool_start_l13[vars->shield_moby];
+        if (other_moby == 0 || other_moby->state == 0xFE || other_moby->state == 0xFD
             || FastDiffRots(moby->rot[2],
                              fast_arc_tan(vars->aim.position[0] - moby->position[0],
                                            vars->aim.position[1] - moby->position[1])) > DEG(100)) {
@@ -562,13 +561,13 @@ void guard_l13_update_pal(Moby *moby)
         }
         break;
     case GUARD_FOLLOWS_LEAVE_PATH: {
-        s32 flag;
+        s32 r;
         if (vars->on_curved_ground != 0) {
-            flag = AdvancePathWaypoint_pal(moby, g_paths_l13[vars->leave_path]);
+            r = AdvancePathWaypoint_pal(moby, g_paths_l13[vars->leave_path]);
         } else {
-            flag = path_follow_nodes_pal(moby, g_paths_l13[vars->leave_path]);
+            r = path_follow_nodes_pal(moby, g_paths_l13[vars->leave_path]);
         }
-        if (flag != 0 || vec_distance_xy(moby->position, vars->aim.moby->position) < 8.0f) {
+        if (r != 0 || vec_distance_xy(moby->position, vars->aim.moby->position) < 8.0f) {
             if (moby->next_seq != 5) {
                 anim_start_blended_pal(moby, 5, 0, 8);
             }
@@ -590,28 +589,28 @@ void guard_l13_update_pal(Moby *moby)
             if (i != -1) {
                 j = vars->called_mobys[1];
                 if (j != -1) {
-                    u8 *base = g_moby_pool_start_l13;
-                    (base + (i << 8))[0x20] = 4;
-                    (base + (j << 8))[0x20] = 4;
+                    u8 *moby_table = g_moby_pool_start_l13;
+                    (moby_table + (i << 8))[0x20] = 4;
+                    (moby_table + (j << 8))[0x20] = 4;
                     vars->called_mobys[0] = -1;
                     vars->called_mobys[1] = -1;
                 }
             }
         }
-        *(VecQuad *)mat = ((L13Cam *)g_cuboids_l13)[vars->attack_point].point;
+        *(VecQuad *)scratch_mtx = ((L13Cam *)g_cuboids_l13)[vars->attack_point].point;
         if (vars->on_curved_ground != 0) {
-            creature_move_along_ground_pal(moby, mat);
+            creature_move_along_ground_pal(moby, scratch_mtx);
         } else {
-            moby_l01_turn_toward_target_pal(moby, mat);
+            moby_turn_toward_target_l01_pal(moby, scratch_mtx);
         }
         if (vars->on_curved_ground != 0) {
-            if (vec_distance_xy(moby->position, mat) < 0.9f) {
+            if (vec_distance_xy(moby->position, scratch_mtx) < 0.9f) {
                 moby_set_state(moby, GUARD_SHOOTS_KNEELING, -1);
                 if (moby->next_seq != 0x13) {
                     anim_start_blended_pal(moby, 0x13, 0, 0xC);
                 }
             }
-        } else if (vec_distance_xy(moby->position, mat) < 0.5f) {
+        } else if (vec_distance_xy(moby->position, scratch_mtx) < 0.5f) {
             moby_set_state(moby, GUARD_SHOOTS_KNEELING, -1);
             if (moby->next_seq != 0x13) {
                 anim_start_blended_pal(moby, 0x13, 0, 0xC);
@@ -626,20 +625,20 @@ void guard_l13_update_pal(Moby *moby)
         break;
     }
     case GUARD_RUNS_BACK:
-        vec_copy(mat, vars->start_position);
+        vec_copy(scratch_mtx, vars->start_position);
         if (vars->on_curved_ground != 0) {
-            creature_move_along_ground_pal(moby, mat);
+            creature_move_along_ground_pal(moby, scratch_mtx);
         } else {
-            moby_l01_turn_toward_target_pal(moby, mat);
+            moby_turn_toward_target_l01_pal(moby, scratch_mtx);
         }
         if (vars->on_curved_ground != 0) {
-            if (vec_distance_xy(moby->position, mat) < 0.9f) {
+            if (vec_distance_xy(moby->position, scratch_mtx) < 0.9f) {
                 moby_set_state(moby, GUARD_SHOOTS_KNEELING, -1);
                 if (moby->next_seq != 0x13) {
                     anim_start_blended_pal(moby, 0x13, 0, 0xC);
                 }
             }
-        } else if (vec_distance_xy(moby->position, mat) < 0.5f) {
+        } else if (vec_distance_xy(moby->position, scratch_mtx) < 0.5f) {
             moby_set_state(moby, GUARD_SHOOTS_KNEELING, -1);
             if (moby->next_seq != 0x13) {
                 anim_start_blended_pal(moby, 0x13, 0, 0xC);
@@ -653,10 +652,10 @@ void guard_l13_update_pal(Moby *moby)
         }
         break;
     case GUARD_WAITS_BEHIND_SHIELD: {
-        Moby *linked;
-        Moby *hit;
-        linked = &g_moby_pool_start_l13[vars->shield_moby];
-        if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) {
+        Moby *other_moby;
+        Moby *hit_moby;
+        other_moby = &g_moby_pool_start_l13[vars->shield_moby];
+        if (other_moby == 0 || other_moby->state == 0xFE || other_moby->state == 0xFD) {
             if (moby->next_seq != 5) {
                 anim_start_blended_pal(moby, 5, 0, 8);
             }
@@ -675,8 +674,8 @@ void guard_l13_update_pal(Moby *moby)
                 moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(2880))));
             }
         } else {
-            moby_transform_joint_to_world(moby, 0, mat);
-            if (CollLine(mat, vars->aim.position, 0, moby, 0) == 0) {
+            moby_transform_joint_to_world(moby, 0, scratch_mtx);
+            if (CollLine(scratch_mtx, vars->aim.position, 0, moby, 0) == 0) {
                 if (moby->next_seq != 5) {
                     anim_start_blended_pal(moby, 5, 0, 8);
                 }
@@ -688,9 +687,9 @@ void guard_l13_update_pal(Moby *moby)
                     moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
             } else {
-                hit = *(u8 * *)&g_collision_hit_l13.moby;
-                if (hit != 0 && (hit == g_hero.moby || hit->oclass == MOBY_CLASS_DECAYING_ENEMY
-                                 || hit == vars->aim.moby)) {
+                hit_moby = *(u8 * *)&g_collision_hit_l13.moby;
+                if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby->oclass == MOBY_CLASS_DECAYING_ENEMY
+                                 || hit_moby == vars->aim.moby)) {
                     if (moby->next_seq != 5) {
                         anim_start_blended_pal(moby, 5, 0, 8);
                     }
@@ -739,11 +738,11 @@ void guard_l13_update_pal(Moby *moby)
         }
         break;
     case GUARD_WAITS_KNEELING: {
-        Moby *hit;
-        moby_transform_joint_to_world(moby, 0, mat);
-        FastVecSub(&mat[4], vars->aim.position, mat);
-        vec_scale_to_length(&mat[4], &mat[4], PAL_SPEED(PER_SEC(40)));
-        if (CollLine(mat, vars->aim.position, 0, moby, 0) == 0) {
+        Moby *hit_moby;
+        moby_transform_joint_to_world(moby, 0, scratch_mtx);
+        FastVecSub(&scratch_mtx[4], vars->aim.position, scratch_mtx);
+        vec_scale_to_length(&scratch_mtx[4], &scratch_mtx[4], PAL_SPEED(PER_SEC(40)));
+        if (CollLine(scratch_mtx, vars->aim.position, 0, moby, 0) == 0) {
             if (moby->next_seq != 5) {
                 anim_start_blended_pal(moby, 5, 0, 1);
             }
@@ -755,11 +754,11 @@ void guard_l13_update_pal(Moby *moby)
                 moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
             }
         } else {
-            hit = *(u8 * *)&g_collision_hit_l13.moby;
-            if (hit != 0 && (hit == g_hero.moby || hit == vars->aim.moby
-                             || hit->oclass == MOBY_CLASS_DECAYING_ENEMY || hit->oclass == 0xC86
-                             || hit->oclass == MOBY_CLASS_CRATE || hit->oclass == 0x10CE
-                             || hit->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE || hit->oclass == MOBY_CLASS_AMMO_CRATE)) {
+            hit_moby = *(u8 * *)&g_collision_hit_l13.moby;
+            if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == vars->aim.moby
+                             || hit_moby->oclass == MOBY_CLASS_DECAYING_ENEMY || hit_moby->oclass == 0xC86
+                             || hit_moby->oclass == MOBY_CLASS_CRATE || hit_moby->oclass == 0x10CE
+                             || hit_moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE || hit_moby->oclass == MOBY_CLASS_AMMO_CRATE)) {
                 if (moby->next_seq != 5) {
                     anim_start_blended_pal(moby, 5, 0, PAL_FRAMES(math_random_int_below(0xF)));
                 }
@@ -803,22 +802,22 @@ void guard_l13_update_pal(Moby *moby)
             moby_turn_toward_hero_pal(moby);
         }
         if (math_is_value_within_step_pal(moby, 1.0f) != 0) {
-            moby_transform_joint_to_world(moby, 0, mat);
-            FastVecSub(&mat[4], vars->aim.position, mat);
-            vec_scale_to_length(&mat[4], &mat[4], PAL_SPEED(PER_SEC(40)));
-            SpawnEA7Moby_pal(moby, &mat[4], mat, 0, vars->info.damage);
+            moby_transform_joint_to_world(moby, 0, scratch_mtx);
+            FastVecSub(&scratch_mtx[4], vars->aim.position, scratch_mtx);
+            vec_scale_to_length(&scratch_mtx[4], &scratch_mtx[4], PAL_SPEED(PER_SEC(40)));
+            SpawnEA7Moby_pal(moby, &scratch_mtx[4], scratch_mtx, 0, vars->info.damage);
             vars->shots_fired++;
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (vars->shots_to_fire == vars->shots_fired) {
-                s32 flag;
+                s32 r;
                 moby_set_state(moby, GUARD_ENDS_SHOTS, -1);
                 if (moby->next_seq != 6) {
                     anim_start_blended_pal(moby, 6, 0, 8);
                 }
-                flag = math_random_int_below(4);
+                r = math_random_int_below(4);
                 vars->shots_fired = 0;
-                vars->shots_to_fire = vars->min_shots + flag;
+                vars->shots_to_fire = vars->min_shots + r;
             } else {
                 if (moby->next_seq != 0xE) {
                     anim_start_blended_pal(moby, 0xE, 0, PAL_FRAMES(math_random_int_below(5) + 0xA));
@@ -828,12 +827,12 @@ void guard_l13_update_pal(Moby *moby)
         }
         break;
     case GUARD_WAITS_TO_SHOOT: {
-        Moby *hit;
+        Moby *hit_moby;
         if (moby->state_time >= 0x79) {
-            moby_transform_joint_to_world(moby, 0, mat);
-            FastVecSub(&mat[4], vars->aim.position, mat);
-            vec_scale_to_length(&mat[4], &mat[4], PAL_SPEED(PER_SEC(40)));
-            if (CollLine(mat, vars->aim.position, 0, moby, 0) == 0) {
+            moby_transform_joint_to_world(moby, 0, scratch_mtx);
+            FastVecSub(&scratch_mtx[4], vars->aim.position, scratch_mtx);
+            vec_scale_to_length(&scratch_mtx[4], &scratch_mtx[4], PAL_SPEED(PER_SEC(40)));
+            if (CollLine(scratch_mtx, vars->aim.position, 0, moby, 0) == 0) {
                 if (moby->next_seq != 5) {
                     anim_start_blended_pal(moby, 5, 0, 1);
                 }
@@ -845,11 +844,11 @@ void guard_l13_update_pal(Moby *moby)
                     moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
             } else {
-                hit = *(u8 * *)&g_collision_hit_l13.moby;
-                if (hit != 0 && (hit == g_hero.moby || hit == vars->aim.moby
-                                 || hit->oclass == MOBY_CLASS_DECAYING_ENEMY || hit->oclass == 0xC86
-                                 || hit->oclass == MOBY_CLASS_CRATE || hit->oclass == 0x10CE
-                                 || hit->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE || hit->oclass == MOBY_CLASS_AMMO_CRATE)) {
+                hit_moby = *(u8 * *)&g_collision_hit_l13.moby;
+                if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == vars->aim.moby
+                                 || hit_moby->oclass == MOBY_CLASS_DECAYING_ENEMY || hit_moby->oclass == 0xC86
+                                 || hit_moby->oclass == MOBY_CLASS_CRATE || hit_moby->oclass == 0x10CE
+                                 || hit_moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE || hit_moby->oclass == MOBY_CLASS_AMMO_CRATE)) {
                     if (moby->next_seq != 5) {
                         anim_start_blended_pal(moby, 5, 0, PAL_FRAMES(math_random_int_below(0xF)));
                     }
@@ -872,10 +871,10 @@ void guard_l13_update_pal(Moby *moby)
             moby_turn_toward_hero_pal(moby);
         }
         if (math_is_value_within_step_pal(moby, 3.0f) != 0) {
-            moby_transform_joint_to_world(moby, 0, mat);
-            FastVecSub(&mat[4], vars->aim.position, mat);
-            vec_scale_to_length(&mat[4], &mat[4], PAL_SPEED(PER_SEC(40)));
-            SpawnEA7Moby_pal(moby, &mat[4], mat, 0, vars->info.damage);
+            moby_transform_joint_to_world(moby, 0, scratch_mtx);
+            FastVecSub(&scratch_mtx[4], vars->aim.position, scratch_mtx);
+            vec_scale_to_length(&scratch_mtx[4], &scratch_mtx[4], PAL_SPEED(PER_SEC(40)));
+            SpawnEA7Moby_pal(moby, &scratch_mtx[4], scratch_mtx, 0, vars->info.damage);
             vars->shots_fired++;
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
@@ -903,10 +902,10 @@ void guard_l13_update_pal(Moby *moby)
             moby_turn_toward_hero_pal(moby);
         }
         if (math_is_value_within_step_pal(moby, 3.0f) != 0) {
-            moby_transform_joint_to_world(moby, 0, mat);
-            FastVecSub(&mat[4], vars->aim.position, mat);
-            vec_scale_to_length(&mat[4], &mat[4], PAL_SPEED(PER_SEC(40)));
-            SpawnEA7Moby_pal(moby, &mat[4], mat, 0, vars->info.damage);
+            moby_transform_joint_to_world(moby, 0, scratch_mtx);
+            FastVecSub(&scratch_mtx[4], vars->aim.position, scratch_mtx);
+            vec_scale_to_length(&scratch_mtx[4], &scratch_mtx[4], PAL_SPEED(PER_SEC(40)));
+            SpawnEA7Moby_pal(moby, &scratch_mtx[4], scratch_mtx, 0, vars->info.damage);
             vars->shots_fired++;
         }
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && vars->shots_to_fire == vars->shots_fired) {
@@ -921,9 +920,9 @@ void guard_l13_update_pal(Moby *moby)
         }
         break;
     case GUARD_RUNS_TO_WARN_POINT:
-        *(VecQuad *)mat = ((L13Cam *)g_cuboids_l13)[vars->warn_point].point;
-        moby_l01_turn_toward_target_pal(moby, mat);
-        if (vec_distance_xy(moby->position, mat) < 0.5f) {
+        *(VecQuad *)scratch_mtx = ((L13Cam *)g_cuboids_l13)[vars->warn_point].point;
+        moby_turn_toward_target_l01_pal(moby, scratch_mtx);
+        if (vec_distance_xy(moby->position, scratch_mtx) < 0.5f) {
             vars->has_noticed = 1;
             moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
             if (moby->next_seq != 0x13) {
@@ -966,12 +965,12 @@ void guard_l13_update_pal(Moby *moby)
 
 /* Sets up a guard on its first frame from its path and settings, then keeps its ground check
  * and aim targets up to date; returns 1 when the guard is gone. (PAL) */
-int guard_init_check_pal(Moby *moby) {
-    GuardVars *vars = moby->pvars;
-    if (!moby->state) {
-        qcopy(vars->start_position,moby->position);
+int guard_init_check_pal(Moby *obj) {
+    GuardVars *vars = obj->pvars;
+    if (!obj->state) {
+        qcopy(vars->start_position,obj->position);
         vars->info.aim_height=1.25f;
-        if (math_random_int_below(2)) moby->flags|=MOBY_MIRRORED;
+        if (math_random_int_below(2)) obj->flags|=MOBY_MIRRORED;
         vars->shots_to_fire=vars->min_shots+math_random_int_below(2);
         vars->reaction.state=0x1a; vars->reaction.behavior=4;
         vars->reaction.bounce=0.15f; vars->reaction.air_anim=12;
@@ -984,34 +983,34 @@ int guard_init_check_pal(Moby *moby) {
         vars->move.max_slope=DEG(90); vars->move.walk_angle=DEG(30);
         if (vars->on_curved_ground) {
             vars->move.flags|=4; vars->move.max_step_down=vars->move.max_step_up=0.7f;
-            moby->flags|=MOBY_OWN_MATRIX; vars->move.max_slope=DEG(720);
+            obj->flags|=MOBY_OWN_MATRIX; vars->move.max_slope=DEG(720);
             vars->move.flags|=1;
         }
         if (vars->on_vehicle) { vars->move.flags|=5; vars->move.radius=0; vars->reaction.min_height=97.5f; }
-        moby_set_controller_speed_limits(moby,0.0048f,0.120000005f,PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
-        moby_set_state(moby, GUARD_STANDS, GUARD_CALM);
-        if (moby->next_seq!=21) anim_start_blended_pal(moby,21,0,0);
+        moby_set_controller_speed_limits(obj,0.0048f,0.120000005f,PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
+        moby_set_state(obj, GUARD_STANDS, GUARD_CALM);
+        if (obj->next_seq!=21) anim_start_blended_pal(obj,21,0,0);
         if (vars->walk_path!=-1) {
-            moby_set_state(moby, GUARD_WALKS, GUARD_CALM); if (moby->next_seq!=3) anim_start_blended_pal(moby,3,0,0);
-            moby_set_controller_speed_limits(moby,PAL_ACCEL(PER_SEC_SQ(8)),PAL_SPEED(PER_SEC(4)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
+            moby_set_state(obj, GUARD_WALKS, GUARD_CALM); if (obj->next_seq!=3) anim_start_blended_pal(obj,3,0,0);
+            moby_set_controller_speed_limits(obj,PAL_ACCEL(PER_SEC_SQ(8)),PAL_SPEED(PER_SEC(4)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
         }
-        if (vars->is_hidden && vars->hiding_moby!=-1) moby_set_state(moby, GUARD_HIDDEN, GUARD_HIDES);
-        if (vars->plays_rps) { moby_set_state(moby, GUARD_RPS_AGAIN, GUARD_CALM); if (moby->next_seq!=24) anim_start_blended_pal(moby,24,0,0); }
+        if (vars->is_hidden && vars->hiding_moby!=-1) moby_set_state(obj, GUARD_HIDDEN, GUARD_HIDES);
+        if (vars->plays_rps) { moby_set_state(obj, GUARD_RPS_AGAIN, GUARD_CALM); if (obj->next_seq!=24) anim_start_blended_pal(obj,24,0,0); }
         if (vars->starts_absent) {
-            moby->collision=0; moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
-            moby_set_state(moby, GUARD_STANDS, GUARD_ABSENT);
+            obj->collision=0; obj->flags=(obj->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
+            moby_set_state(obj, GUARD_STANDS, GUARD_ABSENT);
         }
         vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f); vars->info.unk_09=1;
     }
-    if (moby->in_view && fast_vec_dist(moby->position,g_camera_l13.pos)<24.0f) { moby_update_ground_check(moby); moby->shadow_range=22; }
-    if (moby_apply_damage_to_object_pal(moby,&vars->reaction.fade.timer,0)) guard_alert_nearby((u8 *)moby);
-    vars->target_in_warn_area=weapon_select_aim_target(moby,vars->warn_area,0.0f,0.0f,0,0);
-    vars->target_in_patrol_area=weapon_select_aim_target(moby,vars->patrol_area,0.0f,0.0f,0,0);
-    vars->target_in_leave_area=weapon_select_aim_target(moby,vars->leave_area,0.0f,0.0f,0,0);
-    vars->target_near=weapon_select_aim_target(moby,vars->near_area,vars->near_range,0.0f,0,0);
-    vars->target_far=weapon_select_aim_target(moby,vars->far_area,vars->far_range,0.0f,0,0);
-    if (moby->position[2]<89.0f || (vars->on_vehicle && moby->position[2]<98.0f)) {
-        vars->info.health=0; SetDeathBits_pal(moby,0,3); return 1;
+    if (obj->in_view && fast_vec_dist(obj->position,g_camera_l13.pos)<24.0f) { moby_update_ground_check(obj); obj->shadow_range=22; }
+    if (moby_apply_damage_to_object_pal(obj,&vars->reaction.fade.timer,0)) guard_alert_nearby((u8 *)obj);
+    vars->target_in_warn_area=weapon_select_aim_target(obj,vars->warn_area,0.0f,0.0f,0,0);
+    vars->target_in_patrol_area=weapon_select_aim_target(obj,vars->patrol_area,0.0f,0.0f,0,0);
+    vars->target_in_leave_area=weapon_select_aim_target(obj,vars->leave_area,0.0f,0.0f,0,0);
+    vars->target_near=weapon_select_aim_target(obj,vars->near_area,vars->near_range,0.0f,0,0);
+    vars->target_far=weapon_select_aim_target(obj,vars->far_area,vars->far_range,0.0f,0,0);
+    if (obj->position[2]<89.0f || (vars->on_vehicle && obj->position[2]<98.0f)) {
+        vars->info.health=0; SetDeathBits_pal(obj,0,3); return 1;
     }
     return 0;
 }

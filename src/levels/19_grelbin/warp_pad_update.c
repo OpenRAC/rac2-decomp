@@ -34,7 +34,7 @@ void warp_pad_update(Moby *moby)
             if (vars->notice_kind == 0) TryClaimNotice(8, 0x27FA, 1);
             else if (vars->notice_kind == 1) TryClaimNotice(8, 0x27FC, 1);
             else TryClaimNotice(8, 0x27F9, 1);
-            if ((g_pad_state.pressed & PAD_TRIANGLE) && g_notice_owner_l19 == 8 && g_hero.move_lock_timer == 0 && *(short *)((char *)g_camera_l19.current+0x86) != 5) {
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && g_notice_owner_l19 == 8 && g_hero.move_lock_timer == 0 && g_camera_l19.current->id != 5) {
                 moby->state_time = 0;
                 g_hero.move_lock_timer = 2;
                 moby_set_state(moby, 2, -1);

@@ -7,8 +7,6 @@
 #include "game/particles.h"
 #include "structs/usage_stat.h"
 
-extern void text_panel_update_fade(char *a0);
-
 extern void func_L00_0042E388_1(char *a0);
 
 extern void func_L00_0042E138_1(char *a0);

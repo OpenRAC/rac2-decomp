@@ -17,13 +17,15 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "structs/camera.h"
-/* Measured level-state prefix; no full allocation size is inferred. */
-extern ScenePlaybackState g_scene_playback_state_l20;
-extern u32 g_current_map_index;
+
 typedef struct {
     Vec4 origin, point;
     float unknown20, scale;
 } YeedilCameraPrefix;
+
+/* Measured level-state prefix; no full allocation size is inferred. */
+extern ScenePlaybackState g_scene_playback_state_l20;
+extern u32 g_current_map_index;
 extern YeedilCameraPrefix g_beam_level_params_second_l20;
 extern CameraSystem g_camera_l20;
 extern int g_level_script_state_limit __attribute__((sda));
@@ -35,6 +37,7 @@ extern Vec4 g_level_script_offset_vec SDATA(D_L20_001A9420);
 extern int g_beam_reset_flag_l20[] __attribute__((sda));
 extern void anim_start_startup_animations(void *);
 extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
+
 /* Runs the Yeedil level script each frame. It tweaks some objects in the level and moves the camera for the cutscene steps. (PAL: 50 Hz timings) */
 void level_script_update_pal(void *incoming)
 {
@@ -49,7 +52,7 @@ void level_script_update_pal(void *incoming)
         int i;
         for (i = 0; i < g_scene_playback_state_l20.count; ++i) {
             Moby *object;
-            object = (void *)g_scene_playback_state_l20.objects[i];
+            object = g_scene_playback_state_l20.objects[i];
             if (object && object->oclass == 0xE29 /* moby class 3625 */)
                 object->flags |= 0x800;
             if (object->oclass == 0xD54 /* moby class 3412 */)
@@ -65,9 +68,9 @@ void level_script_update_pal(void *incoming)
     if (g_current_map_index != LEVEL_YEEDIL) return;
     if ((u32)(g_scene_playback_state_l20.selected-4) < 2) {
         {
-            Hero *hero = (Hero *)&g_hero;
+            Hero *hero = ((Hero *)&g_hero);
             int owner = (int)g_scene_playback_state_l20.objects[4];
-            *(int *)&hero->lock_moby = owner;
+            hero->lock_moby = owner;
             if (g_scene_playback_state_l20.selected == 4) {
                 *(int *)&hero->lock_moby = (int)g_scene_playback_state_l20.objects[10];
                 target = (void *)g_scene_playback_state_l20.objects[11];
@@ -90,12 +93,12 @@ void level_script_update_pal(void *incoming)
                 }
                 if (lower < g_scene_playback_state_l20.frame && g_scene_playback_state_l20.frame < upper) {
                     moby_transform_joint_point(target,0,matrix);
-                    copy_matrix3x4((unsigned char *)g_hero.basis[0],matrix);
+                    copy_matrix3x4(g_hero.basis[0],matrix);
                     value = camera->scale;
                     value += (12.0f-value)*PAL_SPEED(0.07f);
                     camera->scale = value;
                     moby_transform_joint_to_world(target,0,camera);
-                    vec_scale_to_length(&camera->point,(unsigned char *)g_hero.basis[0],camera->scale);
+                    vec_scale_to_length(&camera->point,g_hero.basis[0],camera->scale);
                     FastVecAdd(&camera->point,camera,&camera->point);
                     InitializeBoltPointChain(target);
                     beam_update_chain_points(target);
@@ -103,11 +106,11 @@ void level_script_update_pal(void *incoming)
                     if (g_scene_playback_state_l20.selected == 5 && g_scene_playback_state_l20.frame == upper-1) {
                         offset.q = 0;
                         offset.f[0] = 18.0f; offset.f[1] = -2.5f; offset.f[2] = 1.0f;
-                        matrix_mul_vec3(&offset,&offset,(unsigned char *)g_camera_l20.matrix[0]);
-                        FastVecAdd(&offset,&offset,(unsigned char *)g_camera_l20.pos);
-                        FastVecSub(&work,(unsigned char *)g_camera_l20.pos,&offset);
+                        matrix_mul_vec3(&offset,&offset,g_camera_l20.matrix[0]);
+                        FastVecAdd(&offset,&offset,g_camera_l20.pos);
+                        FastVecSub(&work,g_camera_l20.pos,&offset);
                         vec_scale_to_length(&work,&work,1.0f);
-                        part_spawn_blast_effect_moby((void *)g_hero.lock_moby,&offset,&work,0.0f);
+                        part_spawn_blast_effect_moby(g_hero.lock_moby,&offset,&work,0.0f);
                     }
                 } else g_hero.lock_moby = 0;
             }
@@ -120,8 +123,8 @@ void level_script_update_pal(void *incoming)
             for (i = 0; i < g_scene_playback_state_l20.count; ++i) {
                 u16 word;
                 object = (void *)g_scene_playback_state_l20.objects[i];
-                word = object->oclass;
-                if ((u32)(word-MOBY_CLASS_MEGACORP_TROOPER_TORSO) < 2) {
+                word = (u16)object->oclass;
+                if ((u32)(word-0xD0E /* Megacorp Trooper Torso, Legs */) < 2) {
                     object->parts_left = word = (s16)word == MOBY_CLASS_MEGACORP_TROOPER_LEGS ? 15 : 0x3FF;
                 }
                 if (object->oclass == 0xCE0 /* moby class 3296 */) {

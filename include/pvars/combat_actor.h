@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 2850.
  * Its update: combat_actor_update.
@@ -17,7 +19,7 @@ typedef struct CombatActorVars {
     /* 0x220 */ JointTurn joint7_turn;
     /* 0x2A0 */ u8 pad_2A0[0x200];
     /* 0x4A0 */ f32 target[4];
-    /* 0x4B0 */ void *aim_moby;
+    /* 0x4B0 */ struct Moby *aim_moby;
     /* 0x4B4 */ f32 turn_direction;
     /* 0x4B8 */ u8 pad_4B8[0x4];
     /* 0x4BC */ f32 unk_4BC;

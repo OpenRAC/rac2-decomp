@@ -43,7 +43,7 @@ L02_Table10 g_intro_frame_table DATA_SECTION(D_L02_001A9460) = {
 #include "data_inc/D_L02_001A9460.inc"
 };
 
-s32 g_debris_l02_model_id DATA_SECTION(D_L02_001AC850) = {
+s32 g_debris_model_id_l02 DATA_SECTION(D_L02_001AC850) = {
 #include "data_inc/D_L02_001AC850.inc"
 };
 
@@ -97,65 +97,65 @@ f32 g_target_spin_rate DATA_SECTION(D_L02_001AEF50) = {
 #include "data_inc/D_L02_001AEF50.inc"
 };
 
-f32 g_tether_l02_side_limit DATA_SECTION(D_L02_001AF208) = {
+f32 g_tether_side_limit_l02 DATA_SECTION(D_L02_001AF208) = {
 #include "data_inc/D_L02_001AF208.inc"
 };
 
-f32 g_tether_l02_angle_limit DATA_SECTION(D_L02_001AF20C) = {
+f32 g_tether_angle_limit_l02 DATA_SECTION(D_L02_001AF20C) = {
 #include "data_inc/D_L02_001AF20C.inc"
 };
 
-f32 g_tether_l02_wave_spacing DATA_SECTION(D_L02_001AF210) = {
+f32 g_tether_wave_spacing_l02 DATA_SECTION(D_L02_001AF210) = {
 #include "data_inc/D_L02_001AF210.inc"
 };
 
-f32 g_tether_l02_amp_start DATA_SECTION(D_L02_001AF214) = {
+f32 g_tether_amp_start_l02 DATA_SECTION(D_L02_001AF214) = {
 #include "data_inc/D_L02_001AF214.inc"
 };
 
-f32 g_tether_l02_amp_end DATA_SECTION(D_L02_001AF218) = {
+f32 g_tether_amp_end_l02 DATA_SECTION(D_L02_001AF218) = {
 #include "data_inc/D_L02_001AF218.inc"
 };
 
-f32 g_tether_l02_wave_speed DATA_SECTION(D_L02_001AF220) = {
+f32 g_tether_wave_speed_l02 DATA_SECTION(D_L02_001AF220) = {
 #include "data_inc/D_L02_001AF220.inc"
 };
 
-f32 g_tether_l02_spiral_speed DATA_SECTION(D_L02_001AF228) = {
+f32 g_tether_spiral_speed_l02 DATA_SECTION(D_L02_001AF228) = {
 #include "data_inc/D_L02_001AF228.inc"
 };
 
-f32 g_tether_l02_spiral_spacing DATA_SECTION(D_L02_001AF22C) = {
+f32 g_tether_spiral_spacing_l02 DATA_SECTION(D_L02_001AF22C) = {
 #include "data_inc/D_L02_001AF22C.inc"
 };
 
-f32 g_tether_l02_second_amp DATA_SECTION(D_L02_001AF230) = {
+f32 g_tether_second_amp_l02 DATA_SECTION(D_L02_001AF230) = {
 #include "data_inc/D_L02_001AF230.inc"
 };
 
-f32 g_tether_l02_radial_scale DATA_SECTION(D_L02_001AF234) = {
+f32 g_tether_radial_scale_l02 DATA_SECTION(D_L02_001AF234) = {
 #include "data_inc/D_L02_001AF234.inc"
 };
 
-f32 g_tether_l02_second_speed DATA_SECTION(D_L02_001AF23C) = {
+f32 g_tether_second_speed_l02 DATA_SECTION(D_L02_001AF23C) = {
 #include "data_inc/D_L02_001AF23C.inc"
 };
 
-f32 g_tether_l02_second_spacing DATA_SECTION(D_L02_001AF240) = {
+f32 g_tether_second_spacing_l02 DATA_SECTION(D_L02_001AF240) = {
 #include "data_inc/D_L02_001AF240.inc"
 };
 
-f32 g_tether_l02_jitter_min DATA_SECTION(D_L02_001AF254) = 0;
+f32 g_tether_jitter_min_l02 DATA_SECTION(D_L02_001AF254) = 0;
 
-f32 g_tether_l02_jitter_max DATA_SECTION(D_L02_001AF258) = {
+f32 g_tether_jitter_max_l02 DATA_SECTION(D_L02_001AF258) = {
 #include "data_inc/D_L02_001AF258.inc"
 };
 
-f32 g_tether_l02_vec_scale DATA_SECTION(D_L02_001AF298) = {
+f32 g_tether_vec_scale_l02 DATA_SECTION(D_L02_001AF298) = {
 #include "data_inc/D_L02_001AF298.inc"
 };
 
-f32 g_tether_l02_score_weight DATA_SECTION(D_L02_001AF29C) = {
+f32 g_tether_score_weight_l02 DATA_SECTION(D_L02_001AF29C) = {
 #include "data_inc/D_L02_001AF29C.inc"
 };
 
@@ -171,15 +171,15 @@ f32 g_challenge_height_offset DATA_SECTION(D_L02_001AFD40) = {
 #include "data_inc/D_L02_001AFD40.inc"
 };
 
-char g_str_l02_challenge_debug_a[56] DATA_SECTION(D_L02_001AFD48) = {
+char g_str_challenge_debug_a_l02[56] DATA_SECTION(D_L02_001AFD48) = {
 #include "data_inc/D_L02_001AFD48.inc"
 };
 
-char g_str_l02_challenge_debug_b[56] DATA_SECTION(D_L02_001AFD80) = {
+char g_str_challenge_debug_b_l02[56] DATA_SECTION(D_L02_001AFD80) = {
 #include "data_inc/D_L02_001AFD80.inc"
 };
 
-char g_str_l02_challenge_debug_c[56] DATA_SECTION(D_L02_001AFDB8) = {
+char g_str_challenge_debug_c_l02[56] DATA_SECTION(D_L02_001AFDB8) = {
 #include "data_inc/D_L02_001AFDB8.inc"
 };
 
@@ -215,7 +215,7 @@ f32 g_spark_dir_b[4] DATA_SECTION(D_L02_001AFE80) = {
 #include "data_inc/D_L02_001AFE80.inc"
 };
 
-L02Range_C4ED8 g_spark_l02_range DATA_SECTION(D_L02_001AFE90) = {
+L02Range_C4ED8 g_spark_range_l02 DATA_SECTION(D_L02_001AFE90) = {
 #include "data_inc/D_L02_001AFE90.inc"
 };
 
@@ -251,7 +251,7 @@ Pair_2 g_glow_range_pair DATA_SECTION(D_L02_001AFFE0) = {
 #include "data_inc/D_L02_001AFFE0.inc"
 };
 
-s32 g_effect_l02_texture_id DATA_SECTION(D_L02_001AFFE8) = {
+s32 g_effect_texture_id_l02 DATA_SECTION(D_L02_001AFFE8) = {
 #include "data_inc/D_L02_001AFFE8.inc"
 };
 
@@ -401,7 +401,7 @@ f32 g_enemy_aim_range DATA_SECTION(D_L02_001B016C) = {
 #include "data_inc/D_L02_001B016C.inc"
 };
 
-f32 g_enemy_l02_aim_cone_degrees DATA_SECTION(D_L02_001B0170) = {
+f32 g_enemy_aim_cone_degrees_l02 DATA_SECTION(D_L02_001B0170) = {
 #include "data_inc/D_L02_001B0170.inc"
 };
 
@@ -753,7 +753,7 @@ f32 g_hero_puff_scale_max DATA_SECTION(D_L02_001B0534) = {
 #include "data_inc/D_L02_001B0534.inc"
 };
 
-f32 g_aim_l02_target_cone_degrees DATA_SECTION(D_L02_001B0610) = {
+f32 g_aim_target_cone_degrees_l02 DATA_SECTION(D_L02_001B0610) = {
 #include "data_inc/D_L02_001B0610.inc"
 };
 
@@ -855,7 +855,7 @@ f32 g_quad_packet_extents_alt[4][4] DATA_SECTION(D_L02_001B0AF0) = {
 #include "data_inc/D_L02_001B0AF0.inc"
 };
 
-s32 g_quad_l02_packet_texture_id DATA_SECTION(D_L02_001B0B30) = {
+s32 g_quad_packet_texture_id_l02 DATA_SECTION(D_L02_001B0B30) = {
 #include "data_inc/D_L02_001B0B30.inc"
 };
 
@@ -953,7 +953,7 @@ f32 g_tether_height_max DATA_SECTION(D_L02_001B0C24) = {
 
 s32 g_tether_l02_height_phase DATA_SECTION(D_L02_001B0C28) = 0;
 
-f32 g_tether_l02_height_phase_speed DATA_SECTION(D_L02_001B0C2C) = {
+f32 g_tether_height_phase_speed_l02 DATA_SECTION(D_L02_001B0C2C) = {
 #include "data_inc/D_L02_001B0C2C.inc"
 };
 
@@ -975,9 +975,9 @@ f32 g_tether_lateral_amplitude DATA_SECTION(D_L02_001B0C40) = {
 #include "data_inc/D_L02_001B0C40.inc"
 };
 
-s32 g_tether_l02_wave_phase_2 DATA_SECTION(D_L02_001B0C44) = 0;
+s32 g_tether_wave_phase_2_l02 DATA_SECTION(D_L02_001B0C44) = 0;
 
-f32 g_tether_l02_wave_phase_speed DATA_SECTION(D_L02_001B0C48) = {
+f32 g_tether_wave_phase_speed_l02 DATA_SECTION(D_L02_001B0C48) = {
 #include "data_inc/D_L02_001B0C48.inc"
 };
 
@@ -1015,7 +1015,7 @@ s32 g_tether_ribbon_color_rgb DATA_SECTION(D_L02_001B0C78) = {
 #include "data_inc/D_L02_001B0C78.inc"
 };
 
-s32 g_tether_l02_ground_effect_color DATA_SECTION(D_L02_001B0C7C) = {
+s32 g_tether_ground_effect_color_l02 DATA_SECTION(D_L02_001B0C7C) = {
 #include "data_inc/D_L02_001B0C7C.inc"
 };
 
@@ -1151,7 +1151,7 @@ char g_cutscene_camera_position[8] DATA_SECTION(D_L02_001B11D0) = {
 #include "data_inc/D_L02_001B11D0.inc"
 };
 
-char g_cutscene_l02_camera_rotation[8] DATA_SECTION(D_L02_001B11E0) = {0};
+char g_cutscene_camera_rotation_l02[8] DATA_SECTION(D_L02_001B11E0) = {0};
 
 char g_cutscene_camera_pose_start[8] DATA_SECTION(D_L02_001B11F0) = {
 #include "data_inc/D_L02_001B11F0.inc"
@@ -1249,19 +1249,19 @@ s32 g_help_prompt_button_y DATA_SECTION(D_L02_001B1270) = {
 #include "data_inc/D_L02_001B1270.inc"
 };
 
-s32 g_help_l02_prompt_next_x DATA_SECTION(D_L02_001B1274) = {
+s32 g_help_prompt_next_x_l02 DATA_SECTION(D_L02_001B1274) = {
 #include "data_inc/D_L02_001B1274.inc"
 };
 
-s32 g_help_l02_prompt_next_y DATA_SECTION(D_L02_001B1278) = {
+s32 g_help_prompt_next_y_l02 DATA_SECTION(D_L02_001B1278) = {
 #include "data_inc/D_L02_001B1278.inc"
 };
 
-u32 g_help_l02_prompt_color_a DATA_SECTION(D_L02_001B127C) = {
+u32 g_help_prompt_color_a_l02 DATA_SECTION(D_L02_001B127C) = {
 #include "data_inc/D_L02_001B127C.inc"
 };
 
-u32 g_help_l02_prompt_color_b DATA_SECTION(D_L02_001B1280) = {
+u32 g_help_prompt_color_b_l02 DATA_SECTION(D_L02_001B1280) = {
 #include "data_inc/D_L02_001B1280.inc"
 };
 
@@ -1645,7 +1645,7 @@ s32 g_spark_base_color DATA_SECTION(D_L02_001B14A8) = {
 #include "data_inc/D_L02_001B14A8.inc"
 };
 
-s32 g_spark_l02_quad_color DATA_SECTION(D_L02_001B14AC) = {
+s32 g_spark_quad_color_l02 DATA_SECTION(D_L02_001B14AC) = {
 #include "data_inc/D_L02_001B14AC.inc"
 };
 
@@ -1681,11 +1681,11 @@ f32 g_spark_center_drop DATA_SECTION(D_L02_001B14D8) = {
 #include "data_inc/D_L02_001B14D8.inc"
 };
 
-f32 g_spark_l02_size_min DATA_SECTION(D_L02_001B14DC) = {
+f32 g_spark_size_min_l02 DATA_SECTION(D_L02_001B14DC) = {
 #include "data_inc/D_L02_001B14DC.inc"
 };
 
-f32 g_spark_l02_size_max DATA_SECTION(D_L02_001B14E0) = {
+f32 g_spark_size_max_l02 DATA_SECTION(D_L02_001B14E0) = {
 #include "data_inc/D_L02_001B14E0.inc"
 };
 
@@ -2025,7 +2025,7 @@ u32 g_energy_gate_secondary_packet_flags DATA_SECTION(D_L02_001B1C04) = {
 #include "data_inc/D_L02_001B1C04.inc"
 };
 
-EffectRow g_spark_l02_range_2 DATA_SECTION(D_L02_001B1C10) = {
+EffectRow g_spark_range_2_l02 DATA_SECTION(D_L02_001B1C10) = {
 #include "data_inc/D_L02_001B1C10.inc"
 };
 
@@ -2093,7 +2093,7 @@ f32 g_projectile_start_value DATA_SECTION(D_L02_001B1F98) = {
 #include "data_inc/D_L02_001B1F98.inc"
 };
 
-f32 g_projectile_l02_speed DATA_SECTION(D_L02_001B1FA0) = {
+f32 g_projectile_speed_l02 DATA_SECTION(D_L02_001B1FA0) = {
 #include "data_inc/D_L02_001B1FA0.inc"
 };
 
@@ -2197,7 +2197,7 @@ f32 g_path_quad_vectors[16] DATA_SECTION(D_L02_001B2640) = {
 #include "data_inc/D_L02_001B2640.inc"
 };
 
-char g_str_l02_trigger_zone_debug[56] DATA_SECTION(D_L02_001B2860) = {
+char g_str_trigger_zone_debug_l02[56] DATA_SECTION(D_L02_001B2860) = {
 #include "data_inc/D_L02_001B2860.inc"
 };
 

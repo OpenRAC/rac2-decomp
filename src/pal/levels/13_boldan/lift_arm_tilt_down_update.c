@@ -21,7 +21,7 @@ extern u8 g_str_rising_platform_sound[];
 /* Lift arm that tilts down: turns toward -45 degrees when the hero is near, or -90 when the hero stands on it, then pushes itself away and back. */
 void lift_arm_tilt_down_update_pal(Moby *moby) {
     LiftArmVars *vars = moby->pvars;
-    f32 vec[4];
+    f32 step[4];
 
     if (vars->unk_00 != 0) {
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8.0f) {
@@ -52,26 +52,26 @@ void lift_arm_tilt_down_update_pal(Moby *moby) {
     }
     if (moby->state == 4) {
         moby->state_time = moby->state_time + 1;
-        vec_scale_to_length(vec, moby->rot_rows[1], -PAL_SPEED(PER_SEC(10)));
-        FastVecAdd(moby->position, moby->position, vec);
+        vec_scale_to_length(step, moby->rot_rows[1], -PAL_SPEED(PER_SEC(10)));
+        FastVecAdd(moby->position, moby->position, step);
         if (moby->state_time >= 11) {
             moby->state_time = 0;
             moby->state = 5;
         }
     }
     if (moby->state == 5) {
-        u32 count = moby->state_time + 1;
+        u32 ticks = moby->state_time + 1;
 
-        moby->state_time = count;
-        if ((u16)count >= 31) {
+        moby->state_time = ticks;
+        if ((u16)ticks >= 31) {
             moby->state_time = 0;
             moby->state = 6;
         }
     }
     if (moby->state == 6) {
         moby->state_time = moby->state_time + 1;
-        vec_scale_to_length(vec, moby->rot_rows[1], PAL_SPEED(PER_SEC(10)));
-        FastVecAdd(moby->position, moby->position, vec);
+        vec_scale_to_length(step, moby->rot_rows[1], PAL_SPEED(PER_SEC(10)));
+        FastVecAdd(moby->position, moby->position, step);
         if (moby->state_time >= 11) {
             moby->state = 0;
         }

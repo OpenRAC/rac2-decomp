@@ -8,7 +8,7 @@ extern double g_fade_in_param_b __attribute__((sda));
 extern double g_fade_in_param_a __attribute__((sda));
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, int);
 extern int g_oozla_intro_timer;
-extern int ref_L01_00412E00_00 __attribute__((sda));
+extern int g_oozla_intro_timer_any __attribute__((sda));
 
 /* Breakable flash object: waits for a hit, then bursts into pieces and removes itself (PAL copy). */
 void triggered_flash_update_pal(Moby *moby) {
@@ -16,12 +16,12 @@ void triggered_flash_update_pal(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        ref_L01_00412E00_00 = ref_L01_00412E00_00 + 1;
+        g_oozla_intro_timer_any = g_oozla_intro_timer_any + 1;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (moby_get_hit(moby, 0x04010000, 0) != 0 && vars->stays_on == 0) {
-            ref_L01_00412E00_00 = g_oozla_intro_timer - 1;
+            g_oozla_intro_timer_any = g_oozla_intro_timer - 1;
             moby_set_state(moby, 2, -1);
         }
         moby->hit_slot = MOBY_NO_HIT;

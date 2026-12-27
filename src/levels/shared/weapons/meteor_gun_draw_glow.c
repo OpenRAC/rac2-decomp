@@ -2,8 +2,7 @@
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
-
-extern void gfx_draw_aimed_glow_sprite(char *a, unsigned int b, unsigned int c, float d);
+#include "game/moby.h"
 
 /* the level's table, named twice: the address is materialised again for each
  * call instead of being kept in a register across them */

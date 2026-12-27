@@ -55,9 +55,9 @@ void water_patch_update_pal(Moby *object)
     if (state == 0)
         return;
     count = 1;
-    if (state->slot_index != -1)
-        count = g_water_patch_slot_counts[state->slot_index];
-    count += state->extra_splashes;
+    if (state->tile_group != -1)
+        count = g_water_patch_slot_counts[state->tile_group];
+    count += state->first_tile;
     context.count = 6;
     context.activeCount = count;
     context.slotCount = &g_water_patch_slot_count;
@@ -74,7 +74,7 @@ void water_patch_update_pal(Moby *object)
     switch (object->state) {
     case 0:
         water_init_object_pal((u8 *)&context);
-        water_add_splash_entry((u32)object, state->depth);
+        water_add_splash_entry((u32)object, state->splash_height);
     case 1:
         water_update_controller_pal((char *)&context);
         break;
@@ -84,7 +84,7 @@ void water_patch_update_pal(Moby *object)
         child = (int *)state->children;
         for (remaining = 3; remaining >= 0; --remaining, ++child) {
             if (*child != absent)
-                moby_set_flag_bit(&g_moby_pool_start_l20[*child], state->enable);
+                moby_set_flag_bit(&g_moby_pool_start_l20[*child], state->is_frozen);
         }
         break;
     }

@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/hud.h"
 #include "game/text.h"
 #include "globals/tutorial_prompt_state.h"
-#include "globals/update_record_entry.h"
 
 extern char g_subtitle_history[];
 
@@ -43,23 +43,23 @@ void level_spawn_on_second_mode(int mode) {
         subtitle_request_voice_line(0xA01, 0x58);
 }
 
-extern UpdateRecordEntry g_hud_elements_l00[13];
+extern HudElement g_hud_elements_l00[13];
 
-/* The set_animation_parameter table search: raises a free record's peak to VALUE; 1 when the key is
+/* The hud_set_element_flags table search: raises the timer of an element that is not waiting to VALUE; 1 when the key is
    missing or the record busy. */
-int level_raise_record_peak(int key, int value)
+int hud_extend_element_timer(int key, int value)
 {
     int i;
     for (i = 0; i < 13; i++) {
-        if (g_hud_elements_l00[i].key == key) break;
+        if (g_hud_elements_l00[i].id == key) break;
     }
     if (i < 13) {
-        if (g_hud_elements_l00[i].busy == 0) {
-            UpdateRecordEntry *r = &g_hud_elements_l00[i];
-            int peak = r->tail[4];
-            if (value >= peak)
-                peak = value;
-            r->tail[4] = peak;
+        if (g_hud_elements_l00[i].pending == 0) {
+            HudElement *r = &g_hud_elements_l00[i];
+            int timer = r->timer;
+            if (value >= timer)
+                timer = value;
+            r->timer = timer;
             return 0;
         }
     }

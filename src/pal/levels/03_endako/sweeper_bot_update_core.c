@@ -37,37 +37,37 @@ extern int weapon_select_aim_target(void *,int,void *,int,float,float);
 
 /* Sweeper bot core update: sets the bot up on its first frame, then explodes it when hit (sparks, hit counter, skill point after ten hits) (PAL). */
 void sweeper_bot_update_core_pal(Moby *moby) {
-    EndakoRespawningEnemyVars *state=moby->pvars;
+    EndakoRespawningEnemyVars *vars=moby->pvars;
     float scale;
-    Vec4 vec_a,vec_b;
+    Vec4 hit_point,push_direction;
     if(moby->state==0) {
-        if(state->is_fast) {
+        if(vars->is_fast) {
             scale=g_sweeper_bot_speed_fast;
-            state->info.health=1;
-            state->info.max_health=1;
+            vars->info.health=1;
+            vars->info.max_health=1;
         } else scale=g_sweeper_bot_speed_slow;
         moby->scale=moby->pclass->scale*scale;
-        state->info.look_range=FloatToInt(20);
-        state->info.look_height=FloatToInt(6);
-        if(state->path==-1) {
+        vars->info.look_range=FloatToInt(20);
+        vars->info.look_height=FloatToInt(6);
+        if(vars->path==-1) {
             DeleteMoby(moby);
             return;
         }
         { s32 initial_mode = 3;
-        state->has_noticed=0; state->reaction.behavior=initial_mode;
-        state->reaction.height=state->reaction.radius=0.5f;
-        state->reaction.bounce=0.4f; state->move.turn_accel=PAL_SPEED(PER_SEC(DEG(720))); state->move.max_step_up=0.4f;
-        state->reaction.state=7; state->info.weight=initial_mode;
-        state->move.turn_braking=PAL_SPEED(PER_SEC(DEG(720)));
-        state->move.arrive_distance=scale*0.05f;
-        state->move.clearance=scale*0.25f;
-        state->move.radius=scale*0.5f;
-        state->move.max_step_down=0.4f;
-        state->move.max_slope=DEG(45);
-        state->move.walk_angle=DEG(30);
-        state->move.area_path=state->path;
-        qcopy(state->home,moby->position); }
-        if(*(u64 *)&state->home_cuboid!=0xffffffffULL) {
+        vars->has_noticed=0; vars->reaction.behavior=initial_mode;
+        vars->reaction.height=vars->reaction.radius=0.5f;
+        vars->reaction.bounce=0.4f; vars->move.turn_accel=PAL_SPEED(PER_SEC(DEG(720))); vars->move.max_step_up=0.4f;
+        vars->reaction.state=7; vars->info.weight=initial_mode;
+        vars->move.turn_braking=PAL_SPEED(PER_SEC(DEG(720)));
+        vars->move.arrive_distance=scale*0.05f;
+        vars->move.clearance=scale*0.25f;
+        vars->move.radius=scale*0.5f;
+        vars->move.max_step_down=0.4f;
+        vars->move.max_slope=DEG(45);
+        vars->move.walk_angle=DEG(30);
+        vars->move.area_path=vars->path;
+        qcopy(vars->home,moby->position); }
+        if(*(u64 *)&vars->home_cuboid!=0xffffffffULL) {
             moby_set_state(moby,8,4);
             moby->collision=0;
             moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
@@ -78,26 +78,26 @@ void sweeper_bot_update_core_pal(Moby *moby) {
         {
             float base_rate_small = scale*PAL_ACCEL(PER_SEC_SQ(1));
             float base_rate_large = scale*PAL_SPEED(PER_SEC(1));
-            float rate_a = g_sweeper_bot_rate_a*base_rate_small;
+            float acceleration = g_sweeper_bot_rate_a*base_rate_small;
             float rate_b = g_sweeper_bot_rate_b*base_rate_large;
-            float slow_turn = g_sweeper_bot_slow_rate*PAL_ACCEL(DEG_PER_SEC_SQ(1));
+            float turn_acceleration = g_sweeper_bot_slow_rate*PAL_ACCEL(DEG_PER_SEC_SQ(1));
             float fast_turn = g_sweeper_bot_fast_rate*PAL_SPEED(DEG_PER_SEC(1));
-            state->move.accel=rate_a;
-            state->move.braking=rate_a;
-            state->move.max_speed=rate_b;
-            state->move.turn_accel=slow_turn;
-            state->move.max_turn_speed=fast_turn;
-            state->move.turn_braking=slow_turn;
+            vars->move.accel=acceleration;
+            vars->move.braking=acceleration;
+            vars->move.max_speed=rate_b;
+            vars->move.turn_accel=turn_acceleration;
+            vars->move.max_turn_speed=fast_turn;
+            vars->move.turn_braking=turn_acceleration;
         }
     }
-    if(moby_apply_damage_to_object_pal(moby,&state->reaction.fade.timer,0) && state->info.health<=0) {
-        matrix_mul_vec3(&vec_a,g_sweeper_bot_local_offset,moby->rot_rows);
-        FastVecAdd(&vec_a,&vec_a,moby->position);
+    if(moby_apply_damage_to_object_pal(moby,&vars->reaction.fade.timer,0) && vars->info.health<=0) {
+        matrix_mul_vec3(&hit_point,g_sweeper_bot_local_offset,moby->rot_rows);
+        FastVecAdd(&hit_point,&hit_point,moby->position);
         PlayMobySound(2,0,moby);
-        part_spawn_explosion_with_sparks_pal(moby,&vec_a,-1,0.333f,0);
-        FastVecSub(&vec_b,moby->position,g_hero.motion.pos);
-        vec_b.f[2]=0;
-        vec_scale_to_length(&vec_b,&vec_b,0.120000005f);
+        part_spawn_explosion_with_sparks_pal(moby,&hit_point,-1,0.333f,0);
+        FastVecSub(&push_direction,moby->position,g_hero.motion.pos);
+        push_direction.f[2]=0;
+        vec_scale_to_length(&push_direction,&push_direction,0.120000005f);
         part_spawn_masked_debris_pal(moby,31,&g_zero_vector_l03,3,6,3,6,255);
         if(g_hero.state.current==HERO_STATE_RIDE) {
             g_bot_hit_count++;
@@ -118,5 +118,5 @@ void sweeper_bot_update_core_pal(Moby *moby) {
         moby_update_ground_check(moby);
         moby->shadow_range=22;
     }
-    if(moby->behavior<3) weapon_select_aim_target(moby,state->aim_target,0,0,16,0);
+    if(moby->behavior<3) weapon_select_aim_target(moby,vars->aim_target,0,0,16,0);
 }

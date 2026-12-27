@@ -26,7 +26,7 @@ void gfx_draw_vehicle_beam(Moby *object)
     FastVecAdd(start, start, offset);
     FastVecSub(start, start, object->rot_rows);
     qcopy(end, object->rot);
-    if (*(s16 *)((u8 *)g_camera_l01.current + 0x86) != 5) {
+    if (g_camera_l01.current->id != 5) {
         SetCamera5Pose(start, end, 0, 0, 0);
     } else {
         object_copy_vector_to_selected(start);

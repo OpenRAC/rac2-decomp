@@ -14,6 +14,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/moby_blocks.h"
+
 typedef struct {
     Vec4 previous, position, velocity;
     unsigned char *hit;
@@ -23,11 +24,7 @@ typedef struct {
     int flags0, flags1, enabled, surface, active;
     float tolerance;
 } BounceQuery;
-extern char *blast_spawn(VecQuad *, VecQuad *);
-extern float g_gravity_bomb_speed;
-extern float g_gravity_bomb_query_response __attribute__((sda));
-extern float g_gravity_bomb_query_friction __attribute__((sda));
-extern CollisionHit g_collision_hit_l00 __attribute__((nosda));
+
 typedef struct {
     Vec4 previous;
     int excluded[2];
@@ -35,6 +32,12 @@ typedef struct {
     BounceQuery query;
     Vec4 point, normal, offset;
 } BounceWorkspace;
+
+extern char *blast_spawn(VecQuad *, VecQuad *);
+extern float g_gravity_bomb_speed;
+extern float g_gravity_bomb_query_response __attribute__((sda));
+extern float g_gravity_bomb_query_friction __attribute__((sda));
+extern CollisionHit g_collision_hit_l00 __attribute__((nosda));
 
 /* Updates a flying Gravity Bomb: it moves and bounces, sticks or explodes on a hit, and removes itself when it leaves the level (PAL: 50 Hz). */
 void gravity_bomb_projectile_update_pal(Moby *object) {
@@ -56,7 +59,7 @@ void gravity_bomb_projectile_update_pal(Moby *object) {
         part_steer_effect_direction(state->effect_slot, state, 0);
         vec_add_object_direction_scaled(object->position, (float *)state, g_gravity_bomb_speed * PAL_ACCEL(PER_SEC_SQ(1)));
         work.excluded[0] = 0;
-        work.excluded[1] = 0xCE3;
+        work.excluded[1] = MOBY_CLASS_GRAVITY_BOMB;
         qcopy(&work.query.previous, &work.previous);
         qcopy(&work.query.position, object->position);
         qcopy(&work.query.velocity, state);
@@ -76,7 +79,7 @@ void gravity_bomb_projectile_update_pal(Moby *object) {
         if (collision == 2)
             object->state = 2;
         if (work.query.hit) {
-            category = *(short *)(*(char **)(work.query.hit + 0x24) + 0x46);
+            category = ((Moby *)work.query.hit)->pclass->type;
             if (category == 5 || category == 9 || (*(unsigned short *)(work.query.hit + 0x34) & 0x4000)) {
                 info = moby_get_target_info(work.query.hit);
                 moby_get_facing_direction(work.query.hit + 0x10, work.normal.f);

@@ -5,40 +5,40 @@
 
 
 /* Shows the hud message that matches the object's state value. */
-void hud_show_message_for_state_pal(Moby *moby) {
-    int state_kind = ((TeleporterVars *)moby->pvars)->selector;
-    int msg;
+void hud_show_message_for_state_pal(Moby *object) {
+    int state_kind = ((TeleporterVars *)object->pvars)->selector;
+    int message_id;
 
     switch (state_kind) {
     case 1:
-        msg = 0x130B;
+        message_id = 0x130B;
         break;
     case 3:
-        msg = 0x133B;
+        message_id = 0x133B;
         break;
     case 4:
-        msg = 0x1348;
+        message_id = 0x1348;
         break;
     case 5:
-        msg = 0x133D;
+        message_id = 0x133D;
         break;
     case 6:
-        msg = 0x1344;
+        message_id = 0x1344;
         break;
     case 7:
-        msg = 0x1345;
+        message_id = 0x1345;
         break;
     case 8:
-        msg = 0x1346;
+        message_id = 0x1346;
         break;
     case 9:
-        msg = 0x1347;
+        message_id = 0x1347;
         break;
     case 0:
     case 2:
     default:
-        msg = 0x12E5;
+        message_id = 0x12E5;
         break;
     }
-    TryClaimNotice(0xB, msg, 1);
+    TryClaimNotice(0xB, message_id, 1);
 }

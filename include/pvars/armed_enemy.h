@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 2506.
  * Its update: armed_enemy_update_combat.
@@ -16,7 +18,7 @@ typedef struct ArmedEnemyVars {
     /* 0x210 */ JointTurn joint4_turn;
     /* 0x290 */ Manipulator joint3_part;
     /* 0x2D0 */ f32 goal[4];
-    /* 0x2E0 */ void *partner;
+    /* 0x2E0 */ struct Moby *partner;
     /* 0x2E4 */ Moby *child;
     /* 0x2E8 */ f32 turn_direction;
     /* 0x2EC */ s32 group;

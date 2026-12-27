@@ -15,7 +15,7 @@ extern void vec_transform_and_set_height(char *, void *, void *, float, void *);
 extern void part_spawn_masked_debris_pal(char *, int, float *, unsigned char, float, float, float, float);
 
 /* Spawn the destruction burst and ground impulse, then remove the object. */
-void moby_l02_explode_and_remove_pal(Moby *object)
+void moby_explode_and_remove_l02_pal(Moby *object)
 {
     Vec4 position, offset;
     float impulse[4];

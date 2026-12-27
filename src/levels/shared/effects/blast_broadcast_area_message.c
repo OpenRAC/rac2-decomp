@@ -19,7 +19,7 @@ extern int g_level_frame_count_l00;
 extern char *g_moby_list_head_l00 __attribute__((sda));
 extern float g_blast_message_radius __attribute__((sda));
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern void ref_L00_003B3AF8_00(void *, void *);
+extern void moby_update_empty_3_any(void *, void *);
 
 /* Broadcasts an area message from the object, then hands the object to every kind-0x13
    object of the list within the same radius. */
@@ -48,7 +48,7 @@ void blast_broadcast_area_message(Moby *object)
                 if (cursor && cursor->pclass &&
                     cursor->pclass->type == 0x13) {
                     if (fast_vec_dist(cursor->position, object->position) < g_blast_message_radius)
-                        ref_L00_003B3AF8_00(cursor, object);
+                        moby_update_empty_3_any(cursor, object);
                 }
                 cursor = cursor->next;
             }

@@ -31,12 +31,12 @@ typedef struct {
     u8 order[0x20];
     int effect;
     int timer;
-} Data;
+} RibbonSequenceData;
 
 /* Ribbon sequence object: shuffles a random order of its steps, then while the hero is in range it draws the ribbon and loops its sound. */
 void ribbon_sequence_update_pal(Moby *obj) {
     Moby *moby = (Moby *)obj;
-    Data *data = moby->pvars;
+    RibbonSequenceData *data = moby->pvars;
     /* State 0's shuffle and state 2's sphere share their temporary storage. */
     union {
         Sequence seq;

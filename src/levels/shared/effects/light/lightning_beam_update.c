@@ -16,6 +16,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 typedef struct { int c[5]; } Colors;
 
@@ -35,7 +37,7 @@ extern float g_lightning_beam_radius_start __attribute__((sda));
 extern float g_lightning_beam_radius_end __attribute__((sda));
 extern float g_lightning_spark_radius_start __attribute__((sda));
 extern float g_lightning_spark_radius_end __attribute__((sda));
-extern float g_lightning_l00_segment_length __attribute__((sda));
+extern float g_lightning_segment_length_l00 __attribute__((sda));
 extern float g_lightning_jitter_range __attribute__((sda));
 extern float g_lightning_sideways_length __attribute__((sda));
 extern int g_lightning_beam_segment_limit __attribute__((sda));
@@ -47,7 +49,7 @@ extern float g_lightning_spark_size_end __attribute__((sda));
 extern float g_lightning_spark_size_start __attribute__((sda));
 extern float g_lightning_spark_fade_rate __attribute__((sda));
 
-extern float g_lightning_l00_segment_length_2;
+extern float g_lightning_segment_length_2_l00;
 extern float g_lightning_spin_angle;
 extern Vec4 g_lightning_spark_positions[3];
 extern Vec4 g_lightning_spark_directions[3];
@@ -63,14 +65,12 @@ extern Vec4 g_lightning_ribbon_inner_points[];
 extern Vec4 g_lightning_ribbon_outer_points[];
 extern Vec4 g_lightning_ribbon_surface_a[][20];
 
-extern void ResetBeamChainAndPulseState(char *);
 extern void DrawBeamRingAndRailEffects();
-extern void ref_L00_003C6B98_00(void *, void *);
 extern Particle *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 extern Particle *part_spawn_owned_particle(float, float, void *, int, int, int, int, void *, int);
 
 /* Per-frame update of the lightning beam weapon. It finds where the beam ends, bends a chain of 12 points toward it, builds the glowing ribbon around each point, spawns sparks, and moves three travelling light pulses along the chain. */
-void lightning_l00_beam_update(Moby *moby)
+void lightning_beam_update_l00(Moby *moby)
 {
     float pull[4], segment[4], spin[4], end_point[4], scratch[4];
     char *disabled[128];
@@ -86,7 +86,7 @@ void lightning_l00_beam_update(Moby *moby)
     *(int *)spin = 0;
     ResetBeamChainAndPulseState(moby);
     g_lightning_spin_angle = math_wrap_angle_to_pi(g_lightning_spin_angle + g_lightning_beam_angle_step);
-    vec_scale_to_length(pull, moby->rot_rows[1], -g_lightning_l00_segment_length_2);
+    vec_scale_to_length(pull, moby->rot_rows[1], -g_lightning_segment_length_2_l00);
     if ((void *)vars->owner != 0 && (target_pvars = moby_get_target_info(vars->owner)) != 0) {
         FastVecScale(scratch, vars->owner->rot_rows[2], target_pvars->aim_height);
         FastVecAdd(end_point, vars->owner->position, scratch);
@@ -131,7 +131,7 @@ void lightning_l00_beam_update(Moby *moby)
         FastVecSub(sideways, scratch, delta);
         dist = FastVecLength(sideways);
     }
-    g_lightning_l00_segment_length_2 = dist * g_lightning_beam_step;
+    g_lightning_segment_length_2_l00 = dist * g_lightning_beam_step;
     qcopy(g_lightning_beam_points, vars);
     qcopy(g_lightning_ribbon_inner_points, vars);
     qcopy(g_lightning_ribbon_outer_points, vars);
@@ -144,7 +144,7 @@ void lightning_l00_beam_update(Moby *moby)
         blend = fraction * -0.49999997f + 0.9f;
         if (g_lightning_beam_segment_limit < i && (void *)vars->owner != 0) {
             FastVecSub(scratch, vars->owner->position, &g_lightning_beam_points[i]);
-            vec_scale_to_length(scratch, scratch, g_lightning_l00_segment_length_2);
+            vec_scale_to_length(scratch, scratch, g_lightning_segment_length_2_l00);
             lerp_vector(pull, pull, scratch, 0.2f);
         }
         lerp_vector(scratch, segment, pull, blend);
@@ -152,7 +152,7 @@ void lightning_l00_beam_update(Moby *moby)
         if (seg_length == 0.0f) {
             qcopy(&g_lightning_beam_points[i], &g_lightning_beam_points[i - 1]);
         } else {
-            FastVecScale(scratch, scratch, g_lightning_l00_segment_length_2 / seg_length);
+            FastVecScale(scratch, scratch, g_lightning_segment_length_2_l00 / seg_length);
             FastVecAdd(&g_lightning_beam_points[i], &g_lightning_beam_points[i - 1], scratch);
         }
         FastVecSub(delta, &g_lightning_beam_points[i], &g_lightning_beam_points[i - 1]);
@@ -179,7 +179,7 @@ void lightning_l00_beam_update(Moby *moby)
         }
     }
     }
-    ref_L00_003C6B98_00(DrawBeamRingAndRailEffects, moby);
+    gfx_register_overlay_draw_callback(DrawBeamRingAndRailEffects, moby);
     scale = math_random_float_range(0.1f, 1.7f);
     sign = math_random_int_below(2);
     if (sign == 0) sign = sign - 1;
@@ -200,7 +200,7 @@ void lightning_l00_beam_update(Moby *moby)
         if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][7];
     }
     FastVecSub(delta, &g_lightning_beam_points[1], g_lightning_beam_points);
-    vec_scale_to_length(delta, delta, g_lightning_l00_segment_length);
+    vec_scale_to_length(delta, delta, g_lightning_segment_length_l00);
     if (math_random_int_below(2) == 0) {
         vec_scale_to_length(sideways, moby->rot_rows[1], g_lightning_sideways_length);
         FastVecAdd(scratch, g_lightning_beam_points, sideways);
@@ -215,7 +215,7 @@ void lightning_l00_beam_update(Moby *moby)
         math_apply_axis_rotation_to_quat(up, delta, g_hero.gravity_dir, turn_jitter);
         FastVecCross(side, delta, g_hero.gravity_dir);
         math_apply_axis_rotation_to_quat(up, up, side, tilt_jitter);
-        count = FloatToInt(dist * 1.2f / g_lightning_l00_segment_length);
+        count = FloatToInt(dist * 1.2f / g_lightning_segment_length_l00);
         if ((void *)vars->owner != 0) count *= 3;
         particle = part_spawn_owned_particle(scale * 0.1f, scale, scratch, count, color, 0, sign, up, (int)vars->owner);
         if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][6];
@@ -256,8 +256,8 @@ void lightning_l00_beam_update(Moby *moby)
                 FastVecScale(sideways, &g_lightning_spark_directions[spark_index], step);
                 FastVecAdd(&g_lightning_spark_positions[spark_index], &g_lightning_spark_positions[spark_index], sideways);
             } else {
-                segment_index = FloatToInt(g_lightning_spark_ages[spark_index] / g_lightning_l00_segment_length_2);
-                segment_remainder = g_lightning_spark_ages[spark_index] - IntToFloat(segment_index) * g_lightning_l00_segment_length_2;
+                segment_index = FloatToInt(g_lightning_spark_ages[spark_index] / g_lightning_segment_length_2_l00);
+                segment_remainder = g_lightning_spark_ages[spark_index] - IntToFloat(segment_index) * g_lightning_segment_length_2_l00;
                 qcopy(&g_lightning_spark_positions[spark_index], &g_lightning_beam_points[segment_index]);
                 if (segment_index == 11) FastVecSub(sideways, &g_lightning_beam_points[segment_index], &g_lightning_beam_points[segment_index + -1]);
                 else FastVecSub(sideways, &g_lightning_beam_points[segment_index + 1], &g_lightning_beam_points[segment_index]);

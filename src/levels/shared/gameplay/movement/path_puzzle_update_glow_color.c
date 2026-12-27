@@ -3,6 +3,7 @@
 #include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/hero.h"
 
 extern u32 g_path_puzzle_glow_color_a __attribute__((sda));
 
@@ -20,10 +21,8 @@ extern f32 g_path_puzzle_glow_ease_rate_a __attribute__((sda));
 
 extern f32 g_path_puzzle_glow_ease_rate_b NOT_SDA;
 
-
 /* The shared lookup the record's state selects: its target sits at another
    address in every program, so it is named by its own place. */
-extern int ref_L01_0031BC68_00(int, int, f32);
 
 /* Eases the record's own rate by the shared factor and hands the state the
    shared lookup asks for. */
@@ -49,5 +48,5 @@ void path_puzzle_update_glow_color(Moby *moby) {
     }
     blend = FastAddRotations(vars->blend, ease_step);
     vars->blend = blend;
-    moby->glow_color = ref_L01_0031BC68_00(colors[0], colors[1], blend);
+    moby->glow_color = PulseColor(colors[0], colors[1], blend);
 }

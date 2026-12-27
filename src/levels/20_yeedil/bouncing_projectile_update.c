@@ -44,7 +44,7 @@ extern WeaponRow g_weapon_table_l20[];
 
 
 /* Moves a falling, bouncing object each frame and reacts when it hits something. When it lands on the ground it throws out a spray of small bits. */
-void bouncing_l20_projectile_update(Moby *moby) {
+void bouncing_projectile_update_l20(Moby *moby) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
@@ -214,6 +214,6 @@ void counted_bounce_projectile_update(Moby *moby) {
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(moby, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(moby, &frame.velocity, &frame.normal);
     }
 }

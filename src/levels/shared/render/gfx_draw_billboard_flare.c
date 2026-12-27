@@ -5,12 +5,12 @@
 #include "vector_math.h"
 #include "game/render.h"
 extern float g_flare_source_scale __attribute__((sda)), g_flare_axis_scale __attribute__((sda));
-extern int g_flare_color_default __attribute__((sda)), g_flare_color_alt __attribute__((sda)), g_flare_l00_texture_id __attribute__((sda));
+extern int g_flare_color_default __attribute__((sda)), g_flare_color_alt __attribute__((sda)), g_flare_texture_id_l00 __attribute__((sda));
 extern float g_flare_source_matrix[4][4] __attribute__((sda));
 extern float g_arc_fade_scale MACRO_ADDR;
 extern CameraSystem g_camera_l00;
 /* Builds a camera-facing quad around a point on the actor's local axis. */
-void gfx_l00_draw_billboard_flare(char *actor) {
+void gfx_draw_billboard_flare_l00(char *actor) {
     WorldQuad packet;
     float basis[4][4], transformed[4], axisOffset[4], difference[4];
     int color, i;
@@ -19,7 +19,7 @@ void gfx_l00_draw_billboard_flare(char *actor) {
     float *vertex;
     FastVecScale(axisOffset, actor + 0xD0, g_flare_axis_scale);
     FastVecAdd(basis[3], axisOffset, actor + 0x10);
-    packet.tex0 = GetEffectTextureDescriptor(g_flare_l00_texture_id);
+    packet.tex0 = GetEffectTextureDescriptor(g_flare_texture_id_l00);
     packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     packet.tex1 = GS_TEX1_SMOOTH;
     packet.clamp = GS_CLAMP_REPEAT;

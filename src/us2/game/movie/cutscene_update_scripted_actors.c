@@ -14,6 +14,7 @@
 #include "structs/pad.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/movie.h"
 extern ScenePlaybackState g_scene_playback_state;
 #define INPUT ((PadState *)g_pad_state)
 extern SceneMusicState g_scene_music_state;
@@ -24,10 +25,8 @@ extern int g_current_map_index MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_requested_game_mode MACRO_ADDR;
 extern float g_black_fade MACRO_ADDR;
-extern void scene_update_backdrop_quads(void);
 extern void moby_spawn_model_parts(void);
 extern int scene_load_chunk_data(int);
-extern int cutscene_apply_camera_key(void);
 extern void UpdateEquipmentPieces_us2(void *);
 
 /* Advances the scripted scene one frame: fades in, lets the player skip once the fade is

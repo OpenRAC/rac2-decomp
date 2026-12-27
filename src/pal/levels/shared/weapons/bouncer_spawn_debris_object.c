@@ -34,8 +34,8 @@ typedef struct {
     u8 matrix[0x20];
     float angle[4];
 } DebrisObject;
-extern float g_bouncer_l00_debris_scale_2 __attribute__((sda));
-extern float g_bouncer_l00_debris_scale __attribute__((sda));
+extern float g_bouncer_debris_scale_2_l00 __attribute__((sda));
+extern float g_bouncer_debris_scale_l00 __attribute__((sda));
 
 /* Spawns a piece of debris at the position with the given velocity, a random spin and a
    scale that depends on the flag. */
@@ -61,8 +61,8 @@ DebrisObject *bouncer_spawn_debris_object_pal(VecQuad *position, VecQuad *veloci
         euler_rotation_basis(object->rot_rows[0], object->rot);
         spin = math_random_float_range(PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(PER_SEC(DEG(360))));
         math_build_axis_angle_quat(&state->spin, object->rot_rows[1], spin);
-        if (flag) object->scale *= g_bouncer_l00_debris_scale_2;
-        else object->scale *= g_bouncer_l00_debris_scale;
+        if (flag) object->scale *= g_bouncer_debris_scale_2_l00;
+        else object->scale *= g_bouncer_debris_scale_l00;
         state->shadow = part_alloc_effect_slot(object, 0, 1.0f, 1.0f, 1.0f);
         refresh_moby_spatial_bounds(object);
     }

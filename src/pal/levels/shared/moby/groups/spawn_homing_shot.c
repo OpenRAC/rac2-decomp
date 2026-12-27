@@ -10,12 +10,11 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/particles.h"
 
-extern struct Particle *part_spawn_velocity_particle(void *position, void *velocity, int color, int life, float size);
 extern CollisionHit g_collision_hit_l04;
 extern Vec4 g_zero_vector_l04 __attribute__((sda));
 extern void *SpawnJointFollowParticle(void *, unsigned int, int, int, float);
-extern unsigned char *part_spawn_random_effect_record(void *, void *, int, float);
 extern void moby_destroy_effects_with_burst_pal(void *, int);
 extern void DeleteMoby(void *);
 extern float cubic_hermite_scalar(float, float, float, float, float);
@@ -33,27 +32,27 @@ unsigned char *SpawnHomingShot_pal(int owner, float *pos, float *velocity, int l
     float origin_buf[4], direction_buf[4];
     float *origin = origin_buf, *direction = direction_buf;
     HitInfo probe;
-    float start[4], temp[4], random[4];
-    Moby *moby;
+    float start[4], scratch[4], random[4];
+    Moby *shot;
     HomingShot2748Vars *vars;
     Particle *particle;
-    int i, j;
+    int i, trail_index;
     unsigned short kind;
-    float t, alpha, numerator, denominator;
+    float fade, alpha, numerator, denominator;
     vec_copy(origin, pos);
     vec_copy(direction, velocity);
-    moby = CreateMoby(MOBY_CLASS_HOMING_SHOT);
-    if (moby) {
-        vars = moby->pvars;
+    shot = CreateMoby(MOBY_CLASS_HOMING_SHOT);
+    if (shot) {
+        vars = shot->pvars;
         vars->owner = (void *)owner;
-        moby->update_dist = 0x7F;
-        moby->draw_dist = 0x7F;
-        moby->in_view = 1;
-        moby->light = *(long *)(owner + 0x38);
-        moby->rot[0] = 0;
-        moby->rot[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
-        moby->rot[2] = fast_arc_tan(direction[0], direction[1]);
-        qcopy(moby->position, origin);
+        shot->update_dist = 0x7F;
+        shot->draw_dist = 0x7F;
+        shot->in_view = 1;
+        shot->light = *(long *)(owner + 0x38);
+        shot->rot[0] = 0;
+        shot->rot[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
+        shot->rot[2] = fast_arc_tan(direction[0], direction[1]);
+        qcopy(shot->position, origin);
         qcopy(vars, direction);
         vars->timer = life;
         vars->shot_age = life;
@@ -67,42 +66,42 @@ unsigned char *SpawnHomingShot_pal(int owner, float *pos, float *velocity, int l
         probe.push.f[3] = HIT_PUSH_MARK;
         probe.kind = 1;
         probe.strength = 1;
-        kind = (u16)moby->oclass;
+        kind = (u16)shot->oclass;
         vec_copy(start, owner + 0x10);
         probe.source_class = kind;
         start[2] = origin[2];
         if (CollLine(start, origin, 0, (void *)owner, &probe)) {
-            qcopy(moby->position, g_collision_hit_l04.point.i);
+            qcopy(shot->position, g_collision_hit_l04.point.i);
             for (i = 4; i >= 0; i--) {
                 *(VecQuad *)random = 0;
                 random[0] = math_random_float_range(-1, 1);
                 random[1] = math_random_float_range(-1, 1);
                 random[2] = math_random_float_range(-1, 1);
-                vec_copy(temp, random);
+                vec_copy(scratch, random);
                 reflect_vector(random, vars, g_collision_hit_l04.normal.i);
-                vec_scale_to_length(temp, temp, FastVecLength(random) * 0.5f);
-                FastVecAdd(random, random, temp);
+                vec_scale_to_length(scratch, scratch, FastVecLength(random) * 0.5f);
+                FastVecAdd(random, random, scratch);
                 vec_scale_to_length(random, random, math_random_float_range(0.060000002f, 0.120000005f));
-                part_spawn_velocity_particle(moby->position, random, 0x7F2F4F6F, math_random_int_range(8, 12), 15000);
+                part_spawn_velocity_particle(shot->position, random, 0x7F2F4F6F, math_random_int_range(8, 12), 15000);
             }
-            moby_destroy_effects_with_burst_pal(moby, 0);
-            DeleteMoby(moby);
+            moby_destroy_effects_with_burst_pal(shot, 0);
+            DeleteMoby(shot);
             return 0;
         }
-        SpawnJointFollowParticle(moby, 0x2F4F7F7F, vars->timer, -1, 100000);
-        for (j = 0; j < 17; j++) {
-            particle = part_spawn_random_effect_record(moby->position, &g_zero_vector_l04, 1, 0);
+        SpawnJointFollowParticle(shot, 0x2F4F7F7F, vars->timer, -1, 100000);
+        for (trail_index = 0; trail_index < 17; trail_index++) {
+            particle = part_spawn_random_effect_record(shot->position, &g_zero_vector_l04, 1, 0);
             if (particle) {
                 particle->size = math_random_float_range(15000, 25000);
-                numerator = IntToFloat(j);
+                numerator = IntToFloat(trail_index);
                 denominator = IntToFloat(16);
-                t = cubic_hermite_scalar(-1.5f, 0, 1, 0, numerator / denominator);
-                particle->size += (8000.0f - particle->size) * t;
-                alpha = t * -64.0f + 128.0f;
+                fade = cubic_hermite_scalar(-1.5f, 0, 1, 0, numerator / denominator);
+                particle->size += (8000.0f - particle->size) * fade;
+                alpha = fade * -64.0f + 128.0f;
                 particle->color = (FloatToInt(alpha) << 24) | 0xFFFFFF;
-                *(void **)(((unsigned char *)&vars->target) + j * 4) = particle;
-            } else *(void **)(((unsigned char *)&vars->target) + j * 4) = 0;
+                *(void **)(((unsigned char *)&vars->target) + trail_index * 4) = particle;
+            } else *(void **)(((unsigned char *)&vars->target) + trail_index * 4) = 0;
         }
     }
-    return moby;
+    return shot;
 }

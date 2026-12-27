@@ -5,8 +5,11 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/ui.h"
 
-extern void moby_start_forward_light(void *);
 extern unsigned int g_equipment_bits MACRO_ADDR;
 /* A pointer table whose slot 0 holds the active object (update_hover_vehicle_moby.c also reads it as an array). */
 extern char g_light_spot_sum[] MACRO_ADDR;
@@ -21,11 +24,6 @@ extern short g_robot_part_ids_e_l05[] MACRO_ADDR;
 extern short g_robot_part_ids_f_l05[] MACRO_ADDR;
 extern short g_robot_part_ids_g_l05[] MACRO_ADDR;
 extern char *equipment_spawn_part_moby(void *, float, int, int);
-extern char *CreateTransformClone(void *, float);
-extern int hero_get_shield_value(void);
-extern int hero_get_shield_limit(void);
-extern void wobbling_light_update(void *);
-extern void load_forward_resident_address(void *);
 
 typedef struct {
     int f0;
@@ -73,7 +71,6 @@ typedef struct {
     char * f278;
     int f27C;
 } EquipmentHolderVars;
-
 
 /* State 0 spawns the equipment parts chosen by the g_equipment_bits selector bits; state 1 updates timers and the
  * position copy. */

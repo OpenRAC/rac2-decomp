@@ -142,7 +142,7 @@ void extermibot_update_states(Moby *self)
             }
         }
         if ((void *)vars->target_7BC != 0) {
-            Moby *target = (void *)vars->target_7BC;
+            Moby *target = vars->target_7BC;
             if (target->state != MOBY_FREE && (((u8 *)vars->target_7BC))[0x20] != 0xFD && ((target->flags ^ 1) & 1))
                 qcopy(vars->target_750, target->position);
             else
@@ -198,16 +198,16 @@ void extermibot_update_states(Moby *self)
     case 7:
         if (flag_set_first_pending(self) != 0 && extermibot_find_nearest_protopet(self) == 0) {
             moby_set_state(self, 6, -1);
-        } else if (extermibot_get_position_length_offset(self, (vars->nearest) + 0x10) >= 0.0f
-                   || extermibot_get_turn_angle_to_point(self, (vars->nearest) + 0x10) >= 0.0f
-                   || extermibot_is_path_to_point_clear(self, (vars->nearest) + 0x10) == 0) {
+        } else if (extermibot_get_position_length_offset(self, vars->nearest->position) >= 0.0f
+                   || extermibot_get_turn_angle_to_point(self, vars->nearest->position) >= 0.0f
+                   || extermibot_is_path_to_point_clear(self, vars->nearest->position) == 0) {
             vars->target_7BC = vars->nearest;
             moby_set_state(self, 9, -1);
         } else if (vars->patrol_kind == 1
                    && (vars->burst_limit == -1 || (s16)vars->burst_count < vars->burst_limit)) {
             vars->target_7BC = 0;
             moby_set_state(self, 6, -1);
-        } else if (extermibot_is_position_short(self, (vars->nearest) + 0x10) != 0) {
+        } else if (extermibot_is_position_short(self, vars->nearest->position) != 0) {
             vars->target_7BC = vars->nearest;
             moby_set_state(self, 0xB, -1);
         } else if (extermibot_is_cooldown_finished(self) != 0) {

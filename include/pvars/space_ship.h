@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3595.
  * Its update: space_ship_update.
@@ -49,7 +51,7 @@ typedef struct SpaceShipVars {
     /* 0x382 */ u8 pad_382[0x2];
     /* 0x384 */ s16 attack_delay;
     /* 0x386 */ s16 turn_delay;
-    /* 0x388 */ void *end_effect;
+    /* 0x388 */ struct Moby *end_effect;
     /* 0x38C */ f32 anim_value;
     /* 0x390 */ f32 aim_offset[4];
     /* 0x3A0 */ f32 approach_distance;
@@ -79,9 +81,9 @@ typedef struct SpaceShipVars {
     /* 0x432 */ u8 pad_432[0x8];
     /* 0x43A */ s16 has_child_hit;
     /* 0x43C */ f32 walk_limit;
-    /* 0x440 */ s32 child;
-    /* 0x444 */ void *second_part;
-    /* 0x448 */ void *wreck_part;
+    /* 0x440 */ struct Moby *child;
+    /* 0x444 */ struct Moby *second_part;
+    /* 0x448 */ struct Moby *wreck_part;
     /* 0x44C */ f32 last_child_anim;
     /* 0x450 */ u8 pad_450[0x8];
     /* 0x458 */ s32 brake;

@@ -4,7 +4,6 @@
 #include "structs/vector.h"
 #include "game/hero.h"
 #include "game/math.h"
-extern void hero_update_lean_reference(void);
 /* Eases the hero's lean back toward upright in most states, or runs the full lean update in modes 1 and 2. */
 void hero_ease_lean_to_upright(void)
 {

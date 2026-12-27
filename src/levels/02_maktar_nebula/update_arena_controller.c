@@ -65,7 +65,7 @@ extern void arena_match_active_count_a(char *, int);
 extern void arena_match_active_count_b(char *, int);
 extern void arena_update_group_enemies(char *);
 extern void actor_update_camera_override(char *);
-extern int arena_l02_is_wave_complete(char *);
+extern int arena_is_wave_complete_l02(char *);
 extern void scene_start_count_views(char *, int);
 extern void arena_run_scenery_setup(char *);
 extern void arena_command_group_attacks(char *);
@@ -73,7 +73,6 @@ extern void cutscene_setup_camera(char *);
 extern void arena_check_hero_at_console(char *);
 extern void arena_update_challenge_menu(char *);
 extern void DrawMaktarChallengeHud(char *);
-extern void moby_try_alloc_enter_state2(char *);
 extern void menu_select_next_usable(char *);
 extern void DrawRadialQuadEffect(char *);
 extern void gfx_draw_screen_wipe(char *);
@@ -143,7 +142,6 @@ typedef struct MaktarState {
     s32 track;           /* 0x230 */
     s32 trackVolume;     /* 0x234 */
 } MaktarState;
-
 
 /* The persistent player-progress block starts at g_current_map_index (the level index); its word at
    +0x10 (0x1A7A00) is read here as an element of it. */
@@ -337,7 +335,7 @@ void UpdateArenaController(char *actor) {
             arena_notify_mobys_challenge_start();
         }
         arena_update_enemy_tally(actor);
-        if (arena_l02_is_wave_complete(actor)) {
+        if (arena_is_wave_complete_l02(actor)) {
             int i, challenge;
             unsigned int challenge_u16;
             char *wave_row;
@@ -375,7 +373,7 @@ void UpdateArenaController(char *actor) {
             count=arena->wave*15+sum-arena->alive_count;
             b=GetLocalizedString(0x2f61);
             sprintf(buffer,format,a,count,b);
-            level_l00_call_module_handler_with_arg_9(buffer,-1);
+            ui_show_help_short_l00(buffer,-1);
             moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
             return;
         }
@@ -387,7 +385,7 @@ void UpdateArenaController(char *actor) {
                 if(entity->oclass==MOBY_CLASS_HOMING_SHOT_2 || entity->oclass==MOBY_CLASS_HOMING_MISSILE) out_of_ammo=0;
             }
             if(out_of_ammo) {
-                level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x326b),-1);
+                ui_show_help_short_l00(GetLocalizedString(0x326b),-1);
                 moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 return;
             }
@@ -399,7 +397,7 @@ void UpdateArenaController(char *actor) {
                 if((unsigned short)((unsigned short)entity->oclass-0xc06)<=1) out_of_ammo=0;
             }
             if(out_of_ammo) {
-                level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x326c),-1);
+                ui_show_help_short_l00(GetLocalizedString(0x326c),-1);
                 moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 return;
             }
@@ -407,7 +405,7 @@ void UpdateArenaController(char *actor) {
             if(g_hero.health.hp<g_current_map_index[4]) {
                 { CameraSystem *g=&g_camera_l02; if((char *)g->follow.look_moby==arena->boss) g->follow.look_moby=0; }
                 arena->boss=0;
-                level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x326a),-1);
+                ui_show_help_short_l00(GetLocalizedString(0x326a),-1);
                 moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 return;
             }
@@ -419,7 +417,7 @@ void UpdateArenaController(char *actor) {
                 return;
             }
         } else if(arena->challenge==13 && g_hero.health.hp<g_current_map_index[4]) {
-            level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x326a),-1);
+            ui_show_help_short_l00(GetLocalizedString(0x326a),-1);
             moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
             return;
         }

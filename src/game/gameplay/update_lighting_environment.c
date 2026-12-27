@@ -26,7 +26,6 @@ extern CameraSystem g_camera __attribute__((nosda));
 extern LightEnvironment g_directional_lights;
 extern PointLight g_point_lights[8];
 extern DynamicLightState g_point_light_states[8];
-extern void gfx_refresh_light_parts(int);
 
 /* Resets the ambient colour and the directional light, then resynchronises every
    active dynamic light whose position or radius moved by more than one unit. */

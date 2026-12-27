@@ -5,6 +5,7 @@
 #include "structs/vendor.h"
 
 #include "structs/weapon_row.h"
+#include "game/render.h"
 extern VendorState g_vendor_menu_state_l00;
 extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
 extern int g_shop_upgrade_string_ids[] __attribute__((sda));
@@ -21,7 +22,6 @@ extern int g_shop_price_third_y;
 extern float g_pal_aspect_scale_l00;
 extern int sprintf(char *, char *, ...);
 extern void text_format_number_with_separators_pal(char *, int);
-extern int text_measure_width_second_set(unsigned char *, int);
 
 /* Draws the upgrade and price text lines with the bolt icons for the selected upgrade. */
 void shop_draw_upgrade_price_lines_pal(void) {

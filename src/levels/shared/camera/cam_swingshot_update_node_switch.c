@@ -3,10 +3,10 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "game/camera.h"
 
 extern CameraSystem g_camera_l00;
-extern void cam_swingshot_init(char *);
-extern void ref_L00_00428F00_00(char *); /* cam_run_setup_steps in most levels */
+extern void cam_run_setup_steps_any(char *); /* cam_run_setup_steps in most levels */
 extern void ResolveCameraMovementCollisions(char *, float);
 
 /* Updates the swingshot camera. If the hero grabs a different node, it saves the old view and restarts the camera setup. */
@@ -39,7 +39,7 @@ void cam_swingshot_update_node_switch(Camera *camera)
         g_camera_l00.blend.orbit.frames = 0x2D;
     }
 done:
-    ref_L00_00428F00_00(camera);
+    cam_run_setup_steps_any(camera);
     ResolveCameraMovementCollisions(pos, 0.5f);
     *(int *)((camera->state_buf) + 0x80) = 0;
 }

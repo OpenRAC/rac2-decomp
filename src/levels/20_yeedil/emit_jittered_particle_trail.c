@@ -3,8 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+#include "game/particles.h"
 
 /* The integer bank keeps its original order; the final integer occupies t3. */
 extern Vec4 g_zero_vector_l20 __attribute__((sda));

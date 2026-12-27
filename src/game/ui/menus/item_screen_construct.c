@@ -8,31 +8,28 @@
 #include "game/text.h"
 #include "globals/grid_menu_cursor_cells.h"
 
-extern void *F449e2f67_FUN_003361A8(char *p);
 
-extern char *F449e2f67_FUN_00336968(char *p);
 
-extern void *F449e2f67_FUN_003366D0(char *p);
 
 /* Update the observed two-axis selection fields and their combined index. */
 
 /* Sets up the fourteen parts of the grid menu before they are filled in. */
 char *item_screen_construct(UiItemScreen *menu)
 {
-    F449e2f67_FUN_003361A8(&menu->back);
-    F449e2f67_FUN_003361A8(&menu->inner);
-    F449e2f67_FUN_003361A8(&menu->frame);
-    F449e2f67_FUN_003361A8(&menu->border);
-    F449e2f67_FUN_003361A8(&menu->cursor);
-    F449e2f67_FUN_003361A8(&menu->cursor_frame);
-    F449e2f67_FUN_00336968(&menu->title);
-    F449e2f67_FUN_00336968(&menu->name_label);
-    F449e2f67_FUN_003366D0(&menu->icon);
-    F449e2f67_FUN_00336968(&menu->hint);
-    F449e2f67_FUN_00336968(&menu->status);
-    F449e2f67_FUN_00336968(menu->counters);
-    F449e2f67_FUN_00336968(&menu->counters[1]);
-    F449e2f67_FUN_00336968(&menu->counters[2]);
+    sprite_construct(&menu->back);
+    sprite_construct(&menu->inner);
+    sprite_construct(&menu->frame);
+    sprite_construct(&menu->border);
+    sprite_construct(&menu->cursor);
+    sprite_construct(&menu->cursor_frame);
+    label_construct(&menu->title);
+    label_construct(&menu->name_label);
+    icon_construct(&menu->icon);
+    label_construct(&menu->hint);
+    label_construct(&menu->status);
+    label_construct(menu->counters);
+    label_construct(&menu->counters[1]);
+    label_construct(&menu->counters[2]);
     return menu;
 }
 

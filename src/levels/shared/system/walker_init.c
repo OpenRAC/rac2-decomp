@@ -10,14 +10,11 @@
    call external, since PAL has enemy_step_animation in C but not this function. */
 
 /* walker_init: the four scaled inputs differ per level (ref_). */
-extern float path_get_entry_length(int);
-extern int path_start_moby_on_entry(char *, int, int);
 extern LevelPath *g_paths_l09[];
-extern float ref_L09_003EA798_00 __attribute__((sda));
-extern float ref_L09_003EA798_01 __attribute__((sda));
-extern float ref_L09_003EA798_02 __attribute__((sda));
-extern float ref_L09_003EA798_03 __attribute__((sda));
-
+extern float g_walker_acceleration __attribute__((sda));
+extern float g_walker_max_speed __attribute__((sda));
+extern float g_walker_turn_acceleration __attribute__((sda));
+extern float g_walker_max_turn_speed __attribute__((sda));
 
 /* Initialises a new object's state block: copies its position and the vector at 0xF0,
    sets the tuning constants and, when it has a table entry, moves it there.
@@ -66,8 +63,8 @@ void walker_init(Moby *object) {
     state->move.radius = 3.5f;
     state->move.max_slope = DEG(180);
     state->move.walk_angle = DEG(30);
-    moby_set_controller_speed_limits(object, ref_L09_003EA798_00 * PER_SEC_SQ(1), ref_L09_003EA798_01 * PER_SEC(1),
-                  ref_L09_003EA798_02 * DEG_PER_SEC_SQ(1), ref_L09_003EA798_03 * DEG_PER_SEC(1));
+    moby_set_controller_speed_limits(object, g_walker_acceleration * PER_SEC_SQ(1), g_walker_max_speed * PER_SEC(1),
+                  g_walker_turn_acceleration * DEG_PER_SEC_SQ(1), g_walker_max_turn_speed * DEG_PER_SEC(1));
     state->state_flag = state->unk_374;
     path_get_entry_length(state->path);
     path_get_entry_length(state->path_index);

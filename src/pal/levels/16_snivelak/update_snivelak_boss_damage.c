@@ -32,7 +32,7 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
     u8 **arms;
     u8 *speech;
     int i, threshold, sound;
-    float step_size, amount, divisor;
+    float quantum, amount, divisor;
     if (!moby->state) {
         if (g_game_flag_table[0x83] == 2) {
             SetMobyAndGroupsEnabled(moby, 0);
@@ -47,10 +47,10 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
         speech = state->speech_played;
         state->info.morph = 1;
         divisor = IntToFloat(g_snivelak_divisor);
-        step_size = (float)state->info.max_health;
-        step_size /= divisor;
-        threshold = FloatToInt((state->info.health - 1.0f) / step_size);
-        state->next_health = (float)threshold * step_size;
+        quantum = (float)state->info.max_health;
+        quantum /= divisor;
+        threshold = FloatToInt((state->info.health - 1.0f) / quantum);
+        state->next_health = (float)threshold * quantum;
         arms = (u8 **)&state->first_light;
         for (i = 1; i >= 0; i--, arms++) {
             child = CreateMoby(0x7e8);
@@ -61,17 +61,17 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
             }
         }
         {
-            int body_index = state->body_index;
+            int bodyIndex = state->body_index;
             Moby *pool = g_moby_pool_start_l16[0];
-            float initial_height = moby->position[2];
+            float initialHeight = moby->position[2];
             g_snivelak_target = 0;
-            state->initial_height = initial_height;
-            state->body = (unsigned char *)&pool->bsphere[body_index * 64];
+            state->initial_height = initialHeight;
+            state->body = (unsigned char *)&pool->bsphere[bodyIndex * 64];
         }
         moby->flags |= MOBY_TAKES_HITS;
-        *(unsigned short *)((state->body) + 0x34) |= 0x4000;
+        state->body->flags |= 0x4000;
         moby->draw_dist = 500;
-        *(unsigned short *)((state->body) + 0x32) = 500;
+        state->body->draw_dist = 500;
         moby->flags |= MOBY_HAS_SHADOW;
         FastMemSet(speech, 0, 48);
         state->voice_delay = 0;
@@ -97,21 +97,21 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
             damage->damage *= 0.2f;
             if (attacker->oclass == MOBY_CLASS_LAVA_GUN) damage->damage *= 0.05f;
         }
-        else gfx_start_color_fade_pal((int)moby, (char *)((u8 *)state + 0x50));
+        else gfx_start_color_fade_pal((int)moby, (char *)(&state->fade));
         amount = moby_update_aim_target_strength_pal(moby, damage);
         ApproachValue(&state->info.health, 0.0f, amount);
         if (g_snivelak_target && moby->behavior != 3 && state->info.health < state->next_health) {
             divisor = IntToFloat(g_snivelak_divisor);
-            step_size = (float)state->info.max_health;
-            step_size /= divisor;
-            threshold = FloatToInt((state->info.health - 1.0f) / step_size);
+            quantum = (float)state->info.max_health;
+            quantum /= divisor;
+            threshold = FloatToInt((state->info.health - 1.0f) / quantum);
             state->frames++;
-            state->next_health = (float)threshold * step_size;
+            state->next_health = (float)threshold * quantum;
             moby_set_state(moby, 9, 3);
             sound = state->sound;
             if (sound != -1) {
-                VoicePoolRow *sound_record = VOICE_ROW(sound);
-                if ((u8 *)sound_record->voice.moby == state->body && sound_record->voice.state) snd_stop_voice(sound);
+                VoicePoolRow *soundRecord = VOICE_ROW(sound);
+                if ((u8 *)soundRecord->voice.moby == state->body && soundRecord->voice.state) snd_stop_voice(sound);
             }
             {
                 u8 *target = g_snivelak_target;
@@ -121,8 +121,8 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
         } else if (state->info.health == 0.0f || state->info.morph == 2) {
             sound = state->sound;
             if (sound != -1) {
-                VoicePoolRow *sound_record = VOICE_ROW(sound);
-                if ((u8 *)sound_record->voice.moby == state->body && sound_record->voice.state) snd_stop_voice(sound);
+                VoicePoolRow *soundRecord = VOICE_ROW(sound);
+                if ((u8 *)soundRecord->voice.moby == state->body && soundRecord->voice.state) snd_stop_voice(sound);
             }
             state->sound = -1;
             moby_set_state(moby, 17, 5);

@@ -2,7 +2,7 @@
 #define GLOBALS_SCROLLING_TEXTURE_ENTRY_H
 #include "common.h"
 
-/* One entry of g_scrolling_l09_texture_entries, g_scrolling_l09_texture_entries_gp. */
+/* One entry of g_scrolling_texture_entries_l09, g_scrolling_texture_entries_gp_l09. */
 typedef struct ScrollingTextureEntry {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ f32 u;

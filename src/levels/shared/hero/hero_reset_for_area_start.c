@@ -25,7 +25,7 @@ void hero_reset_for_area_start(void) {
     attachment_reset_all();
     g_hero.vehicle_mode = HERO_AS_RATCHET;
     hud_set_slot_contents(0x23, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw, 0, 0);
-    level_run_slot_callback(3);
+    hud_init_element(3);
     {
         Moby *oldActor = g_hero.vehicle_moby;
         if (oldActor != 0)

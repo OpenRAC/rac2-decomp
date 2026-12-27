@@ -13,7 +13,7 @@ struct Moby;
  */
 typedef struct Spawner1885Vars {
     /* 0x000 */ u8 pad_000[0x10];
-    /* 0x010 */ void *unk_010;
+    /* 0x010 */ struct Moby *unk_010;
     /* 0x014 */ u8 pad_014[0x8];
     /* 0x01C */ u8 unk_01C;
     /* 0x01D */ u8 pad_01D[0x3];

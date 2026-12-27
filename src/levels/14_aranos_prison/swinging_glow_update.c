@@ -69,7 +69,7 @@ void swinging_glow_update(Moby *self) {
             qcopy(link_pos, &g_zero_vector_l14);
             link_pos[2] -= 0.5f;
             moby_rotate_about_point(vars->pivot_moby, link_pos, vars->unk_04, 0.0f, 0.0f);
-            euler_rotation_basis((vars->pivot_moby) + 0xC0, (vars->pivot_moby) + 0xF0);
+            euler_rotation_basis(((void *)vars->pivot_moby) + 0xC0, ((void *)vars->pivot_moby) + 0xF0);
         }
         break;
     case 3:

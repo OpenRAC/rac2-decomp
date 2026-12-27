@@ -44,7 +44,7 @@ of its own, `HERO_STATE_RECEIVER_BOT_IDLE` and the ones after it, and Triangle l
 Other code mostly asks for the mode. `state.step` is a small counter inside a state. `state_timer` counts the frames of
 the state, `control_mode_timer` those of the mode and `step_frames` those of the step.
 
-**Starting a state.** `hero_l22_set_move_state(state, animate)`; the other levels' copies are named after their level:
+**Starting a state.** `hero_set_move_state_l22(state, animate)`; the other levels' copies are named after their level:
 
 1. Says no (returns 0) in some cases. A dying hero changes only to a cutscene that is forced (`animate` 2). While a
    cinematic runs, only a forced change works. A hero without health who falls or is hurt can only go to one of the
@@ -60,7 +60,7 @@ the state, `control_mode_timer` those of the mode and `step_frames` those of the
 
 **Ending a state.** `hero_update_actions` asks in this order, and the first that applies wins:
 
-1. a hit (`hero_l22_apply_hazard_contact`);
+1. a hit (`hero_apply_hazard_contact_l22`);
 2. no health left while standing or running: `DYING`;
 3. an item button (`ProcessHeroEquippedItemInput`);
 4. into the water or out of it;

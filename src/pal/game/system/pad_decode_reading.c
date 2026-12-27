@@ -51,7 +51,7 @@ void pad_decode_reading_pal(PadState *pad_state, u8 *reading, s32 length) {
     float stick[2];
     s32 i, j, k;
     s32 held_now;
-    float magnitude, angle;
+    float stick_magnitude, stick_angle;
 
     pad_state->raw_held = pad_state->held = ((reading[0] << 8) | reading[1]) ^ 0xFFFF;
     for (i = 0; i < 16; i++) {
@@ -63,9 +63,9 @@ void pad_decode_reading_pal(PadState *pad_state, u8 *reading, s32 length) {
             if (deflection < 0)
                 deflection = -deflection;
             if (deflection >= 0x30) {
-                float ratio = IntToFloat(deflection - 0x30) / IntToFloat(0x4C);
-                pad_state->analog[i] = ratio;
-                if (ratio > 1.0f) {
+                float amount = IntToFloat(deflection - 0x30) / IntToFloat(0x4C);
+                pad_state->analog[i] = amount;
+                if (amount > 1.0f) {
                     pad_state->analog[i] = 1.0f;
                 }
                 if (reading[i + 2] < 0x7F) {
@@ -155,19 +155,19 @@ void pad_decode_reading_pal(PadState *pad_state, u8 *reading, s32 length) {
     }
     stick[0] = pad_state->analog[2];
     stick[1] = pad_state->analog[3];
-    magnitude = vec_length_xy(stick);
-    angle = fast_arc_tan(stick[0], stick[1]);
-    pad_state->hist_mag[pad_state->hist_idx] = magnitude;
-    pad_state->hist_ang[pad_state->hist_idx] = angle;
-    if (magnitude > 0.9f) {
-        s32 hist_pos;
-        for (j = 1; j < 3 && !(pad_state->hist_mag[hist_pos = (pad_state->hist_idx - j + 30) % 30] > 0.9f); j++) {
-            float prev_mag = pad_state->hist_mag[hist_pos];
-            if (prev_mag < 0.25f) { pad_state->pressed |= 0x10000; break; }
+    stick_magnitude = vec_length_xy(stick);
+    stick_angle = fast_arc_tan(stick[0], stick[1]);
+    pad_state->hist_mag[pad_state->hist_idx] = stick_magnitude;
+    pad_state->hist_ang[pad_state->hist_idx] = stick_angle;
+    if (stick_magnitude > 0.9f) {
+        s32 slot;
+        for (j = 1; j < 3 && !(pad_state->hist_mag[slot = (pad_state->hist_idx - j + 30) % 30] > 0.9f); j++) {
+            float past_magnitude = pad_state->hist_mag[slot];
+            if (past_magnitude < 0.25f) { pad_state->pressed |= 0x10000; break; }
         }
         if (!(pad_state->pressed & 0x10000)) {
             for (k = 1; k < 4; k++) {
-                if (FastDiffRots(pad_state->hist_ang[(pad_state->hist_idx - k + 30) % 30], angle) >
+                if (FastDiffRots(pad_state->hist_ang[(pad_state->hist_idx - k + 30) % 30], stick_angle) >
                     DEG(55)) {
                     pad_state->pressed |= 0x10000;
                     break;
@@ -199,13 +199,13 @@ typedef struct {
     char reserved[0x18E];
     short active;
     int value;
-} State;
-extern State g_pad_state;
+} PadPollPortsState;
+extern PadPollPortsState g_pad_state;
 
 /* Polls both pad devices (PAL). */
 void pad_poll_ports_pal(void) {
     extern void poll_pad_device_state(void *);
-    extern State g_pad_device_state;
+    extern PadPollPortsState g_pad_device_state;
     poll_pad_device_state(&g_pad_state);
     poll_pad_device_state(&g_pad_device_state);
 }

@@ -2,8 +2,7 @@
 #include "structs/pad.h"
 #include "structs/menu.h"
 #include "game/gameplay.h"
-
-extern int resident_controls_screen_update(int);
+#include "game/ui.h"
 
 /* Handles input on a menu page: closes or refuses on cancel, otherwise passes the buttons on. */
 int controls_page_update_pal(void) {
@@ -15,12 +14,11 @@ int controls_page_update_pal(void) {
     if (flags & 0x900)
         result = 1;
     else
-        resident_controls_screen_update(flags);
+        ui_update_controls_screen(flags);
     return result;
 }
 
 extern void SetupGifPaging(long);
-extern void resident_controls_screen_draw(void);
 void SetupGifPaging(long);
 void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
@@ -30,7 +28,7 @@ extern void SetupGifPaging(long param_1);
 int controls_page_draw_pal(void)
 {
     SetupGifPaging(0);
-    resident_controls_screen_draw();
+    ui_draw_controls_screen();
     DoGifPaging();
     return 0;
 }

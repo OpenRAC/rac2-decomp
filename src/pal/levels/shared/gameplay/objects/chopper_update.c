@@ -12,7 +12,9 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
+
 typedef struct { int first,second,third; } AllocationOffsets;
+
 extern unsigned char g_chopper_weapon_index;
 extern void weapon_update_target_lock_pal(void *), weapon_release_shot_slots(void);
 extern void hud_add_moby_marker(void *,float,unsigned int,void *,int,float,int,float,int);
@@ -25,7 +27,8 @@ void chopper_update_pal(Moby *object)
     int existing;
     ChopperVars *state=object->pvars;
     ChopperVars *ctx=state;
-    char *cursor,*base,*other,*result;
+    char *cursor, *base, *result;
+    Moby *other;
     int offset;
     void **table;
     int triggered,secondary,finished,allowed;
@@ -83,7 +86,7 @@ void chopper_update_pal(Moby *object)
                 start_equipped_item_animation_pal();
                 other=g_hero.held_item_anim_blend[0];
                 if(other) {
-                    *(float *)((u8 *)other + 8)=0.0f;
+                    other->bsphere[2]=0.0f;
                     initialize_moby_animation_blend(g_hero.moby,other,g_hero.item_hold_anim,1,1,1);
                 }
                 object->state=2;

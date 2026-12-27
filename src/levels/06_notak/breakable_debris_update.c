@@ -16,7 +16,7 @@ extern Vec4 g_zero_vector_l06 MACRO_ADDR;
 extern int g_debris_piece_color __attribute__((sda));
 
 /* Updates a breakable object: once hit it throws out debris and sparks, then removes itself. */
-void breakable_l06_debris_update(Moby *obj)
+void breakable_debris_update_l06(Moby *obj)
 {
     float pos[4], vec_a[4], vec_b[4], vec_c[4];
     BreakableDebris4483Vars *vars = obj->pvars;

@@ -44,12 +44,12 @@ void shop_close_sub_menu_us2(void)
     gfx_select_packet_buffer_setup();
     PlayMobySound(5, 17, g_vendor_menu_state.moby);
     if (g_vendor_menu_state.is_portable) {
-        qcopy((char *)g_camera.rot, &g_vendor_menu_state.camera_rot.q);
+        qcopy(g_camera.rot, &g_vendor_menu_state.camera_rot.q);
         { VecQuad *dst = (VecQuad *)g_camera.matrix[0];
           ShopPreviewData *src = &g_shop_preview_data;
           dst[0] = src->unk_000; dst[1] = src->unk_010; dst[2] = src->unk_020; }
     }
-    *(unsigned short *)(g_vendor_menu_state.moby + 0x34) |= 0x100;
+    g_vendor_menu_state.moby->flags |= 0x100;
     g_vendor_menu_state.step = 2;
     g_shop_zoom_a = 1.0f;
     g_shop_zoom_b = 1.1f;

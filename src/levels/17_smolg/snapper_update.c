@@ -212,7 +212,7 @@ b62:
             }
         }
         if ((self->seq == 4 || self->next_seq == 4) && !(attack_anim_frame > 13.0f)) {
-            moby_l01_turn_toward_target(self, pvars->aim.position);
+            moby_turn_toward_target_l01(self, pvars->aim.position);
         }
         if ((hit_flags & 2) && g_snapper_attack_hit_progress <= attack_anim_frame) moby_set_state(self, 0xD, 2);
         if (self->seq == 0xD && g_snapper_attack_end_progress <= attack_anim_frame) {
@@ -268,7 +268,7 @@ b62:
                 break;
             }
         }
-        move_flags = moby_l01_turn_toward_target(self, pvars->goal);
+        move_flags = moby_turn_toward_target_l01(self, pvars->goal);
         StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(pvars->goal[0] - self->position[0], pvars->goal[1] - self->position[1]), DEG_PER_SEC(150));
         if (!(move_flags & 0x80) && pvars->move.blocked_frames < 0xB && !(move_flags & 0x10F)) {
         } else {
@@ -292,7 +292,7 @@ b62:
             if (self->seq == 1) {
                 self->anim_speed = -1.0f;
                 if (self->next_seq != 0xA) anim_start_blended(self, 0xA, 0, 0x14);
-                moby_l01_turn_toward_target(self, self->position);
+                moby_turn_toward_target_l01(self, self->position);
             } else {
                 goto s6_159;
             }
@@ -308,7 +308,7 @@ s6_159:
             (&target_point)->f[2] = 0.0f;
             FastVecAdd(&probe_point, self->position, (&target_point));
             self->position[2] = coll_probe_ground_height_below(self->position, 0, 0.5f);
-            moby_l01_turn_toward_target(self, &probe_point);
+            moby_turn_toward_target_l01(self, &probe_point);
             if (!(vec_distance_xy(self->position, pvars->last_position) > 4.9f)) {
             } else if (pvars->is_awake == 0 || g_moby_group_lists_l17[self->group] == 0 || (self->anim_speed = 1.0f, ClaimNearestObjectSlot(self) != 0)) {
                 moby_set_state(self, 0xB, 2);
@@ -341,7 +341,7 @@ s6_159:
                         path_clamp_move_to_area(&probe_point, (&target_point), (&target_point), pvars->path, 3.0f);
                         fallback_distance = vec_distance_xy(self->position, (&target_point));
                         if (g_snapper_arrive_distance + 0.3f < fallback_distance) {
-                            moby_l01_turn_toward_target(self, (&target_point));
+                            moby_turn_toward_target_l01(self, (&target_point));
                             pvars->stuck_frames = pvars->stuck_frames + 1;
                             break;
                         }
@@ -433,7 +433,7 @@ s11_184:
             self->anim_speed = g_snapper_chase_scale;
         }
         near_ground = 0;
-        retreat_move_flags = moby_l01_turn_toward_target(self, pvars->goal);
+        retreat_move_flags = moby_turn_toward_target_l01(self, pvars->goal);
         moby_transform_joint_to_world(self, 3, (&target_point));
         if (coll_probe_ground_height_below((&target_point), 0, 0.5f) < 10.0f) near_ground = 1;
         if (!(retreat_move_flags & 0x80) && pvars->move.blocked_frames < 0xA && !(retreat_move_flags & 0xF) && near_ground != 1) {

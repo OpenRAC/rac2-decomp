@@ -1,22 +1,22 @@
 #include "common.h"
 
 #include "structs/pad.h"
+#include "game/gameplay.h"
 extern int scePad2GetState(int socket);
 extern int pad_read_button_mask(int socket, void *profile);
 extern int pad_send_command(int socket, void *profile);
 extern int pad_read_record(int socket, void *data);
 extern int sceVibSetActParam(int socket, int profile_size, void *profile, int data_size, void *data);
-extern void ClearPadInput(void *pad);
 extern void pad_decode_reading_pal(void *pad, void *data, int size);
 extern int g_pad_device_idle_flag;
 
 /* Polls one controller: reads its state, identifies the device and its vibration support, sends vibration and decodes the button reading (PAL). */
-void poll_pad_device_state_pal(void *device)
+void poll_pad_device_state_pal(void *controller)
 {
-    PadState *pad = device;
-    unsigned char buf[64];
-    short vibration;
-    int status, count, i;
+    PadState *pad = controller;
+    unsigned char data[64];
+    short motors;
+    int status, size, i;
 
     pad->held = 0;
     pad->prev_held = pad->last_held;
@@ -27,47 +27,47 @@ void poll_pad_device_state_pal(void *device)
     if (status == 1) {
         switch (pad->profile_state) {
         case 0: {
-            int count;
+            int size;
 
-            count = pad_read_button_mask(pad->socket, buf);
-            if (*(unsigned int *)buf == 0xFFFFFFFF)
+            size = pad_read_button_mask(pad->socket, data);
+            if (*(unsigned int *)data == 0xFFFFFFFF)
                 pad->model = 0x79;
             else
                 pad->model = 0;
-            if (count < 5) {
-                for (i = 0; i < count; i++)
-                    pad->profile[i] = buf[i];
+            if (size < 5) {
+                for (i = 0; i < size; i++)
+                    pad->profile[i] = data[i];
                 pad->profile_state = 1;
             } else {
                 pad->profile_state = 2;
-                count = 0;
+                size = 0;
             }
-            for (i = count; i < 4; i++)
-                pad->profile[i] = buf[i];
-            count = pad_send_command(pad->socket, buf);
-            if (count < 5) {
-                for (i = 0; i < count; i++)
-                    pad->act[i] = buf[i];
+            for (i = size; i < 4; i++)
+                pad->profile[i] = data[i];
+            size = pad_send_command(pad->socket, data);
+            if (size < 5) {
+                for (i = 0; i < size; i++)
+                    pad->act[i] = data[i];
             } else {
-                count = 0;
+                size = 0;
             }
-            for (i = count; i < 4; i++)
-                pad->act[i] = buf[i];
+            for (i = size; i < 4; i++)
+                pad->act[i] = data[i];
             ClearPadInput(pad);
             break;
         }
         case 1:
-            count = pad_read_record(pad->socket, buf);
-            vibration = 0;
+            size = pad_read_record(pad->socket, data);
+            motors = 0;
             if (pad->act[0] & 2)
-                vibration = pad->large_motor;
+                motors = pad->large_motor;
             if (pad->act[0] & 1) {
-                short shifted = vibration << 1;
+                short shifted = motors << 1;
 
-                vibration = shifted | (pad->small_motor & 1);
+                motors = shifted | (pad->small_motor & 1);
             }
-            sceVibSetActParam(pad->socket, 1, pad->act, 2, &vibration);
-            pad_decode_reading_pal(pad, buf, count);
+            sceVibSetActParam(pad->socket, 1, pad->act, 2, &motors);
+            pad_decode_reading_pal(pad, data, size);
             break;
         case 2:
             ClearPadInput(pad);

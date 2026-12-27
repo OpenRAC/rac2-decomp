@@ -9,14 +9,10 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "structs/collision.h"
-
-extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+#include "game/moby.h"
 
 extern CollisionHit g_collision_hit_l00;
 extern u8 g_selected_weapon_index;
-
-extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void sheep_shot_spawn_hit_sparks(void *, int, int);
 
 /* Checks if a sheep shot hit something on its way. If it did, it hurts the target, makes sparks and starts to blow up. */
 void sheep_shot_resolve_hit(Moby *arg, void *p) {

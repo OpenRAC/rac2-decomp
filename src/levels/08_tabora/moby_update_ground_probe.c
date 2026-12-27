@@ -3,8 +3,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/gameplay.h"
-
-extern float coll_find_ground_height_floor(void *position, float first, float second, float floor);
+#include "game/collision.h"
 
 /* Works out the ground heights under the object and keeps a floor height at least a little above a minimum. */
 void moby_update_ground_probe(Moby *moby)

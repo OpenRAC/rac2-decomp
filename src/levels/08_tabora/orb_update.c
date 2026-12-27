@@ -10,9 +10,11 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
-extern CheckpointState g_level_l08_state;
-extern CheckpointState g_level_l08_checkpoint;
+extern CheckpointState g_level_state_l08;
+extern CheckpointState g_level_checkpoint_l08;
 extern char g_moby_group_flags[];
 extern char g_moby_nibble_table[];
 extern u8 g_mission_flags_l08[] MACRO_ADDR;
@@ -22,8 +24,6 @@ extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l08 __attribute__((sda));
 extern float g_orb_pickup_distance __attribute__((sda)), g_orb_fly_speed_near __attribute__((sda)), g_orb_fly_speed_far __attribute__((sda));
 extern float g_orb_ease_rate __attribute__((sda)), g_orb_reset_value __attribute__((sda)), g_orb_shrink_rate __attribute__((sda));
-extern void gfx_draw_glowing_spark_rings(void *);
-extern int level_get_saved_count(void);
 /* Collectible that waits until the hero is close, then flies to the hero, shrinks, and is collected with a sound and a saved flag. */
 void orb_update(Moby *moby) {
     OrbVars *vars;
@@ -72,11 +72,11 @@ void orb_update(Moby *moby) {
             snd_play_from_class_bank(3,0,moby,0x96A);
             g_orb_counter++;
             if ((*(char * *)((char *)((vars))+4))) {
-                g_level_l08_state.mobys.gone[(*(short *)((char *)((vars->flag_owner))+0xB2))] = (*(u8 *)((char *)((vars->flag_owner))+0xB0))+2;
+                g_level_state_l08.mobys.gone[(*(short *)((char *)((vars->flag_owner))+0xB2))] = (*(u8 *)((char *)((vars->flag_owner))+0xB0))+2;
                 if ((*(u8 *)((char *)((vars->flag_owner))+0xB0)) == 0xFF ||
                     (!(g_mission_flags_l08[(*(u8 *)((char *)((vars->flag_owner))+0xB0))] & 0x80) &&
                      ((*(u8 *)((char *)g_moby_group_flags+((*(u8 *)((char *)((vars->flag_owner))+0xB0))+(g_current_map_index<<4)))) & 0x80)))
-                    g_level_l08_checkpoint.mobys.gone[(*(short *)((char *)((vars->flag_owner))+0xB2))] = (*(u8 *)((char *)((vars->flag_owner))+0xB0))+2;
+                    g_level_checkpoint_l08.mobys.gone[(*(short *)((char *)((vars->flag_owner))+0xB2))] = (*(u8 *)((char *)((vars->flag_owner))+0xB0))+2;
                 {
                     u16 flag_index = (*(u16 *)((char *)((vars->flag_owner))+0xB2));
                     if (flag_index & 1) {

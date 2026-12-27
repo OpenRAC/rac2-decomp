@@ -10,9 +10,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-
-
-extern void DeleteMoby(u8 *object);
+#include "game/moby.h"
 
 /* the steering constants of the homing shot */
 extern float g_homing_shot_turn_a __attribute__((sda));
@@ -23,7 +21,7 @@ extern float g_homing_shot_limit_a __attribute__((sda));
 
 extern float g_homing_shot_limit_b __attribute__((sda));
 
-extern float g_homing_l22_shot_quat_scale __attribute__((sda));
+extern float g_homing_shot_quat_scale_l22 __attribute__((sda));
 
 extern float g_homing_shot_offset_scale __attribute__((sda));
 
@@ -34,7 +32,7 @@ extern u8 g_effect_position_params[] __attribute__((sda));
 
 /* the last hit reported by the collision query */
 
-extern CollisionHit g_collision_l22_result;
+extern CollisionHit g_collision_result_l22;
 
 /* the record the collision query and the damage call read */
 typedef struct {
@@ -48,18 +46,14 @@ typedef struct {
     s32 f20;
 } L22Rec;
 
-
-extern void SpawnExplosionEffects(u8 *, void *, s32, float, float, s32, s32, s32, float, float, float, float, s32, float, s32, s32, s32, s32, s32);
-
 extern int coll_process_hit(void *, float, s32, s32, void *);
-
 
 /* EE ABI: retain integer and float argument order within their register banks. */
 
 /* Updates a homing shot: steers it toward its target moby or point and leaves a trail. It
    explodes and damages when it hits something, and is removed without that when its timer runs
    out or it goes below zero on any axis. */
-void homing_l22_shot_update(Moby *moby) {
+void homing_shot_update_l22(Moby *moby) {
     float up[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     float rotation_matrix[12] __attribute__((aligned(16)));
@@ -70,7 +64,7 @@ void homing_l22_shot_update(Moby *moby) {
     float c[4] __attribute__((aligned(16)));
     L22Rec damage;
     DobboOrbitHomingShotVars *pvars;
-    u8 *hit_moby;
+    Moby *hit_moby;
     Moby *struck_moby;
     float quat_length;
     float spark_size;
@@ -85,7 +79,7 @@ void homing_l22_shot_update(Moby *moby) {
     vec_scale_to_length(vel, moby->rot_rows, pvars->speed);
     vec_scale_to_length(unit_up, up, 1.0f);
     FastVecCross(align_quat, moby->rot_rows[2], unit_up);
-    FastVecScale(align_quat, align_quat, g_homing_l22_shot_quat_scale * 0.5f);
+    FastVecScale(align_quat, align_quat, g_homing_shot_quat_scale_l22 * 0.5f);
     quat_length = FastVecLength(align_quat);
     align_quat[3] = -square_root(1.0f - quat_length * quat_length);
     quaternion_to_rotation_basis(align_quat, rotation_matrix);
@@ -136,18 +130,18 @@ void homing_l22_shot_update(Moby *moby) {
     damage.b19 = 3;
     damage.h1A = (u16)moby->oclass;
     if (moby->command == 0 && CollLine(a, moby->position, 0x10, pvars->owner, &damage) != 0) {
-        hit_moby = (u8 *)g_collision_l22_result.moby;
+        hit_moby = g_collision_result_l22.moby;
         if (hit_moby != 0) {
             if (hit_moby != moby->parent) {
                 moby->command = 2;
-                qcopy(moby->position, &g_collision_l22_result.point.q);
+                qcopy(moby->position, &g_collision_result_l22.point.q);
             }
-        } else if (g_collision_l22_result.surface > 0) {
+        } else if (g_collision_result_l22.surface > 0) {
             moby->command = 1;
-            qcopy(moby->position, &g_collision_l22_result.point.q);
+            qcopy(moby->position, &g_collision_result_l22.point.q);
         }
         played_special_sound = 0;
-        struck_moby = (u8 *)g_collision_l22_result.moby;
+        struck_moby = g_collision_result_l22.moby;
         if (struck_moby != 0) {
             struck_class = struck_moby->oclass;
             if (struck_class == 0xF7E || struck_class == MOBY_CLASS_MOTHERSHIP_BOSS_PART || (s16)struck_class == 0x120F) {

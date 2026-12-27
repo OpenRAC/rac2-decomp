@@ -24,19 +24,17 @@ extern float g_cam_follow_probe_minimum __attribute__((sda));
 extern int coll_process_hit(void *, float, int, void *, int);
 extern floatFastArcSin(float);
 extern int cam_follow_sweep_probe(void *), cam_check_noop(void *);
-extern void *cam_follow_probe_collision(void *);
-extern float math_cosine_blend(float,float,float);
 extern int coll_is_point_in_grid(void *);
 typedef struct { char pad[16]; float pos[4]; char pad20[4]; struct { char pad[16]; int value; } *info; char pad28[112]; int visible; char pad9C[14]; short type; } Moby243;
 typedef struct { char pad[44]; float distance; } Move243;
-typedef struct { char pad[48]; float offset; short timer; char gap[4]; short flag; char gap2[16]; short counter, locked; } State243;
+typedef struct { char pad[48]; float offset; short timer; char gap[4]; short flag; char gap2[16]; short counter, locked; } FollowCameraHideState;
 /* Runs the follow camera each frame. It hides objects that block the view, pushes the camera away from walls, and slowly pulls it back out. */
 void FollowCameraHideObstructions(char *obj)
 {
     FollowCameraState *base=*(char **)((u8 *)obj + 0x70);
     FollowCameraTarget *pos=&base->target;
     Move243 *move=(Move243 *)&base->orbit;
-    State243 *state=(State243 *)&base->collision;
+    FollowCameraHideState *state=(FollowCameraHideState *)&base->collision;
     CameraFollow *camera=(char *)g_camera_l00.follow.pos;
     char probe[16],to_moby[16],along_axis[16],perpendicular[16],side[16];
     Moby243 *moby;
@@ -101,8 +99,8 @@ void FollowCameraHideObstructions(char *obj)
     }
     }
     {
-    char *active_camera=g_camera_l00.previous;
-    if(active_camera && ((camera_type=*(short *)((u8 *)active_camera + 0x86))==4 || camera_type==81) && g_camera_l00.water_frames<10) state->timer=1700;
+    Camera *active_camera=g_camera_l00.previous;
+    if(active_camera && ((camera_type=active_camera->id)==4 || camera_type==81) && g_camera_l00.water_frames<10) state->timer=1700;
     }
     if(!state->flag) {
         timer=(unsigned short)state->timer;

@@ -84,7 +84,7 @@ void UpdateBoldanVerticalPlatform(Moby *moby) {
             vars->sound_id=-1;
             if(!hero_is_current_selected_id(moby)) moby->state=1;
         } else if(!coll_test_point(moby->position,1,moby,2.8f) ||
-            (moby->position[2]<=g_hero.motion.pos[2] || (g_hero.ground_moby!=0 && g_hero.ground_moby==moby) || ((u8 *)g_collision_hit_l13.moby && *(short *)((u8 *)g_collision_hit_l13.moby+0xAA)==0xEA3))) {
+            (moby->position[2]<=g_hero.motion.pos[2] || (g_hero.ground_moby!=0 && g_hero.ground_moby==moby) || ((u8 *)g_collision_hit_l13.moby && g_collision_hit_l13.moby->oclass==0xEA3))) {
             { VoicePoolRow *sound = VOICE_ROW(vars->sound_id); if((u8 *)sound->voice.moby!=moby || !sound->voice.state) vars->sound_id=PlayMobySound(0,4,moby); }
             math_step_value_toward_target(&moby->position[2],&vars->speed,vars->lower_position[2],PER_SEC_SQ(7),PER_SEC_SQ(6),PER_SEC(6));
         } else {

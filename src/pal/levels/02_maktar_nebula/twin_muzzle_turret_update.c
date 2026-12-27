@@ -54,7 +54,7 @@ extern Vec4 g_zero_vector_l02 __attribute__((sda));
 extern void func_PAL_002A0F68(char *);
 extern float math_approach_target_with_direction_mode(float *, float *, int, float, float, float, float);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern unsigned char *projectile_l02_spawn_pal(unsigned char *, int, unsigned char *, float);
+extern unsigned char *projectile_spawn_l02_pal(unsigned char *, int, unsigned char *, float);
 #define OBJ (D_L02_001B359C[self->vars->proxy_index])
 #define PROXY ((unsigned char *)&OBJ)
 
@@ -62,12 +62,12 @@ extern unsigned char *projectile_l02_spawn_pal(unsigned char *, int, unsigned ch
 void twin_muzzle_turret_update_pal(TurretObject *self)
 {
     float target[4];
-    float owner_matrix[16];
+    float ownerMatrix[16];
     JointScratch work;
     float angles[4];
     float orientation[4];
-    float first_muzzle[16];
-    float second_muzzle[16];
+    float firstMuzzle[16];
+    float secondMuzzle[16];
     TurretState *state = self->vars;
     TurretObject *object;
     float distance, yaw, difference, fraction, limit, phase;
@@ -76,14 +76,14 @@ void twin_muzzle_turret_update_pal(TurretObject *self)
 
     *(VecQuad *)target = 0;
     {
-        char *target_object = state->target;
-        if (target_object) qcopy(target, target_object + 0x10);
+        char *targetObject = state->target;
+        if (targetObject) qcopy(target, targetObject + 0x10);
     }
     distance = vec_distance_xy(self->position, target);
     yaw = fast_arc_tan(target[0] - self->position[0], target[1] - self->position[1]);
     difference = FastDiffRots(*(float *)(PROXY + 0xF8), yaw);
-    moby_transform_joint_point(self, 0, owner_matrix);
-    qcopy_nc(PROXY + 0x10, owner_matrix + 12);
+    moby_transform_joint_point(self, 0, ownerMatrix);
+    qcopy_nc(PROXY + 0x10, ownerMatrix + 12);
     func_PAL_002A0F68(PROXY);
     refresh_moby_spatial_bounds(PROXY);
     refresh_moby_spatial_bounds_from_basis(PROXY);
@@ -175,20 +175,20 @@ void twin_muzzle_turret_update_pal(TurretObject *self)
         phase = moby_get_anim_value(PROXY);
         if (!OBJ.emitted && phase > 3.0f && phase < 6.0f) {
             moby_transform_joint_to_world((char *)&OBJ, 0, work.aim.origin);
-            moby_transform_joint_point(PROXY, 0, first_muzzle);
+            moby_transform_joint_point(PROXY, 0, firstMuzzle);
             FastVecSub(angles, state->target + 0x10, work.aim.origin);
             vec_scale_to_length(angles, angles, 1.0f);
-            first_muzzle[2] = angles[2];
-            vec_scale_to_length(first_muzzle, first_muzzle, 1.0f);
-            projectile_l02_spawn_pal((unsigned char *)work.aim.origin, (int)self, (unsigned char *)first_muzzle,
+            firstMuzzle[2] = angles[2];
+            vec_scale_to_length(firstMuzzle, firstMuzzle, 1.0f);
+            projectile_spawn_l02_pal((unsigned char *)work.aim.origin, (int)self, (unsigned char *)firstMuzzle,
                     (float)state->damage);
             moby_transform_joint_to_world(PROXY, 1, work.aim.difference);
-            moby_transform_joint_point(PROXY, 1, second_muzzle);
+            moby_transform_joint_point(PROXY, 1, secondMuzzle);
             FastVecSub(angles, state->target + 0x10, work.aim.difference);
             vec_scale_to_length(angles, angles, 1.0f);
-            second_muzzle[2] = angles[2];
-            vec_scale_to_length(second_muzzle, second_muzzle, 1.0f);
-            projectile_l02_spawn_pal((unsigned char *)work.aim.difference, (int)self, (unsigned char *)second_muzzle,
+            secondMuzzle[2] = angles[2];
+            vec_scale_to_length(secondMuzzle, secondMuzzle, 1.0f);
+            projectile_spawn_l02_pal((unsigned char *)work.aim.difference, (int)self, (unsigned char *)secondMuzzle,
                     (float)state->damage);
             PROXY[0xBC] = 1;
         }

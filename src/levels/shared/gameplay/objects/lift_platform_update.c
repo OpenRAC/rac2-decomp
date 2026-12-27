@@ -10,7 +10,7 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 
-extern CheckpointState g_level_l01_checkpoint;
+extern CheckpointState g_level_checkpoint_l01;
 
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct { char pad[0x80]; Vec position; } PlayerView;
@@ -106,7 +106,7 @@ void lift_platform_update(Moby *moby)
         if (math_fabs(Z((unsigned char *)moby) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && lift->down == 0 && Z((unsigned char *)moby) > ((PlayerView *)&g_hero)->position[2]) {
             if (lift->active != 1 && !(g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) {
                 moby_uid = W((unsigned char *)moby);
-                if (g_level_l01_checkpoint.mobys.gone[(short)moby_uid] == 0) {
+                if (g_level_checkpoint_l01.mobys.gone[(short)moby_uid] == 0) {
                     descent_counters = g_moby_nibble_table[((short)moby_uid >> 1) + (g_current_map_index << 10)];
                     if (moby_uid & 1) {
                         if (((descent_counters >> 4) & 7) != 0) goto play;
@@ -126,7 +126,7 @@ second:
         if (math_fabs(Z((unsigned char *)moby) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && lift->down == 1 && ((PlayerView *)&g_hero)->position[2] > Z((unsigned char *)moby)) {
             if (lift->active != 1 && !(g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) {
                 moby_uid = W((unsigned char *)moby);
-                if (g_level_l01_checkpoint.mobys.gone[(short)moby_uid] == 0) {
+                if (g_level_checkpoint_l01.mobys.gone[(short)moby_uid] == 0) {
                     ascent_counters = g_moby_nibble_table[((short)moby_uid >> 1) + (g_current_map_index << 10)];
                     if (moby_uid & 1) {
                         if (((ascent_counters >> 4) & 7) != 0) goto play2;

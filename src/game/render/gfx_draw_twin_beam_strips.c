@@ -7,12 +7,12 @@
 #include "game/particles.h"
 #include "vector_math.h"
 #include "structs/world_quad.h"
-/* Twin beam strips, the resident copy of gfx_l00_draw_twin_beam_ribbons_2 (same body, its own point
+/* Twin beam strips, the resident copy of gfx_draw_twin_beam_ribbons_2_l00 (same body, its own point
    helpers and up vector). */
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
 extern void gfx_init_effect_packet(char *);
-extern void gfx_draw_facing_glow(void *,Vec4 *);
 extern CameraSystem g_camera;
 /* Draws a flickering energy beam as two glowing strips from the object to a random point in front of it. */
 void gfx_draw_twin_beam_strips(Moby *object)

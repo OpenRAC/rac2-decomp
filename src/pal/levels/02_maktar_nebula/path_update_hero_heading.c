@@ -23,57 +23,57 @@ extern float g_path_heading_easing_scale __attribute__((sda));
    heading towards it, weighted by the progress (+0x34, minus 6, over 8, at least 0). The heading
    is then copied into the hero's state at +0x1D4, +0x1DC gets 1.0 and, from a progress of 0.9, the
    two shared calls run. Nothing happens while the hero's halfword at +0x86 is not 0. */
-void path_update_hero_heading_pal(Moby *moby) {
+void path_update_hero_heading_pal(Moby *actor) {
     Camera *hero = g_camera_l02.current;
     MaktarPathFollowerVars *state;
-    char *hero_state;
-    char *cam_state;
-    float *hero_dir;
+    char *hero_vars;
+    Camera *cam_vars;
+    float *dir;
     LevelPath *path;
     float scale;
-    float path_angle;
+    float segment_angle;
     float hero_angle;
-    float ease_weight;
+    float easing;
     int last;
-    int from_index;
-    int to_index;
+    int i;
+    int j;
 
     if (hero->id != 0)
         return;
-    state = moby->pvars;
-    hero_state = hero->state_buf;
-    cam_state = hero_state + 0x1C0;
-    hero_dir = (float *)(hero_state + 0x160);
+    state = actor->pvars;
+    hero_vars = hero->state_buf;
+    cam_vars = (Camera *)(hero_vars + 0x1C0);
+    dir = (float *)(hero_vars + 0x160);
     path = g_paths_l02[state->path];
     scale = (*(f32 *)&state->unk_034 - 6.0f) * 0.125f;
     if (scale < 0.0f)
         scale = 0.0f;
     last = path->count - 1;
-    from_index = state->from_index;
-    if (from_index == last)
-        from_index--;
-    to_index = from_index + state->unk_03C;
-    if (to_index > last)
-        to_index = last;
+    i = state->from_index;
+    if (i == last)
+        i--;
+    j = i + state->unk_03C;
+    if (j > last)
+        j = last;
     {
-        char *from_point = (char *)((u8 *)path + (from_index) * 16);
-        char *to_point = (char *)((u8 *)path + (to_index) * 16);
+        char *p0 = (char *)((u8 *)path + (i) * 16);
+        char *p1 = (char *)((u8 *)path + (j) * 16);
 
-        path_angle = fast_arc_tan(*(float *)(to_point + 0x10) - *(float *)(from_point + 0x10),
-                           *(float *)(to_point + 0x14) - *(float *)(from_point + 0x14));
+        segment_angle = fast_arc_tan(*(float *)(p1 + 0x10) - *(float *)(p0 + 0x10),
+                           *(float *)(p1 + 0x14) - *(float *)(p0 + 0x14));
     }
-    hero_angle = fast_arc_tan(hero_dir[0], hero_dir[1]);
+    hero_angle = fast_arc_tan(dir[0], dir[1]);
     hero_angle = FastAddRotations(hero_angle, PI);
-    path_angle = fast_subtract_rotations(path_angle, hero_angle);
-    if (math_fabs(path_angle) < DEG_PER_SEC(6)) {
+    segment_angle = fast_subtract_rotations(segment_angle, hero_angle);
+    if (math_fabs(segment_angle) < DEG_PER_SEC(6)) {
         state->unk_038 = 0.0f;
     } else {
-        ease_weight = scale * g_path_heading_easing_scale;
-        math_approach_target_with_braking(&state->unk_038, path_angle, (ease_weight + 0.5f) * PAL_ACCEL(PER_SEC_SQ(1)),
-                      (ease_weight + 0.5f) * PAL_ACCEL(PER_SEC_SQ(1)), ease_weight * PAL_SPEED(PER_SEC(1)));
+        easing = scale * g_path_heading_easing_scale;
+        math_approach_target_with_braking(&state->unk_038, segment_angle, (easing + 0.5f) * PAL_ACCEL(PER_SEC_SQ(1)),
+                      (easing + 0.5f) * PAL_ACCEL(PER_SEC_SQ(1)), easing * PAL_SPEED(PER_SEC(1)));
     }
-    *(float *)(cam_state + 0x1C) = 1.0f;
-    *(float *)(cam_state + 0x14) = state->unk_038;
+    cam_vars->basis[1][3] = 1.0f;
+    cam_vars->basis[1][1] = state->unk_038;
     if (scale >= 0.9f) {
         set_follow_camera_orbit_clamp_mode(0);
         follow_camera_start_slide();

@@ -9,28 +9,28 @@
 extern char *g_moby_pool_start_l01 MACRO_ADDR;
 
 /* Keeps the object near the thing it is attached to, easing it toward a spot beside that target each frame (PAL version). */
-void moby_follow_attached_target_pal(Moby *moby)
+void moby_follow_attached_target_pal(Moby *object)
 {
     float position[4], offset[4], matrix[16];
-    OozlaSwampBeastVars *state = moby->pvars;
+    OozlaSwampBeastVars *state = object->pvars;
     Moby *target;
     int index = state->attached_index;
     if (index != -1) {
         target = g_moby_pool_start_l01 + (index << 8);
         if (target == 0) return;
         if (target->oclass == MOBY_CLASS_WATER_SURFACE) {
-            if (vec_distance_xy(moby->position, target->position) > 1.0f) {
-                FastVecSub(offset, moby->position, target->position);
+            if (vec_distance_xy(object->position, target->position) > 1.0f) {
+                FastVecSub(offset, object->position, target->position);
                 vec_scale_to_length(offset, offset, 1.0f);
                 FastVecAdd(position, target->position, offset);
             } else {
-                qcopy(position, moby->position);
+                qcopy(position, object->position);
             }
             if (position[2] < target->position[2] + 0.01f)
                 position[2] = target->position[2] + 0.011f;
         } else if (target->oclass == MOBY_CLASS_OOZLA_TILTING_LIFT) {
             matrix_from_basis_rows(matrix, target->rot_rows);
-            FastVecSub(offset, moby->position, target->position);
+            FastVecSub(offset, object->position, target->position);
             transform_vector(offset, offset, matrix);
             if (offset[0] > 2.0f) offset[0] = 2.0f;
             else if (offset[0] < -2.0f) offset[0] = -2.0f;
@@ -40,11 +40,11 @@ void moby_follow_attached_target_pal(Moby *moby)
             matrix_mul_vec3(offset, offset, target->rot_rows);
             FastVecAdd(position, target->position, offset);
         } else {
-            qcopy(position, moby->position);
+            qcopy(position, object->position);
         }
-        FastVecSub(offset, position, moby->position);
+        FastVecSub(offset, position, object->position);
         clamp_vector_length(offset, offset, 0.120000005f);
-        FastVecAdd(moby->position, moby->position, offset);
+        FastVecAdd(object->position, object->position, offset);
     } else {
         Moby *attached = (void *)state->move.ground_moby;
         if (attached && (attached->oclass == MOBY_CLASS_WATER_SURFACE || attached->oclass == MOBY_CLASS_OOZLA_TILTING_LIFT))

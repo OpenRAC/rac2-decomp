@@ -8,8 +8,8 @@ extern s32 g_spark_first_part_id __attribute__((sda));
 extern s32 g_spark_first_kind_min __attribute__((sda));
 extern s32 g_spark_count __attribute__((sda));
 extern f32 g_spark_dir_speed_max[] MACRO_ADDR;
-extern f32 g_spark_l16_up_speed_min __attribute__((nosda));
-extern f32 g_spark_l16_up_speed_max __attribute__((nosda));
+extern f32 g_spark_up_speed_min_l16 __attribute__((nosda));
+extern f32 g_spark_up_speed_max_l16 __attribute__((nosda));
 extern f32 g_spark_second_scale[] MACRO_ADDR;
 extern s32 g_spark_second_part_id[] MACRO_ADDR;
 extern s32 g_spark_first_kind_max[] MACRO_ADDR;
@@ -35,7 +35,7 @@ void EmitSnivelakFallingParticles(Moby *self) {
     for (i = 0; i < g_spark_count; i++) {
         vec_random_direction(position, 0.0f, 0.25f);
         FastVecAdd(position, position, self->position);
-        *(f32 *)(velocity + 8) = -(math_random_float_range(g_spark_l16_up_speed_min, g_spark_l16_up_speed_max) * 0.016666668f);
+        *(f32 *)(velocity + 8) = -(math_random_float_range(g_spark_up_speed_min_l16, g_spark_up_speed_max_l16) * 0.016666668f);
         kind = math_random_int_range(g_spark_second_kind_min[0], g_spark_second_kind_max[0]) & 255;
         alpha = math_random_int_below(255);
         part_spawn_hero_relative(position, velocity, g_spark_second_part_id[0], g_spark_second_scale[0], kind, alpha & 255, 0);

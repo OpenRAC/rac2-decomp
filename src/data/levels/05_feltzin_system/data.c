@@ -27,7 +27,7 @@ s16 g_glow_quad_corner_indices[128][4][3] DATA_SECTION(D_L05_002ACD30) = {
 #include "data_inc/D_L05_002ACD30.inc"
 };
 
-f32 g_glow_l05_quad_uvs[152][2] DATA_SECTION(D_L05_002AD930) = {
+f32 g_glow_quad_uvs_l05[152][2] DATA_SECTION(D_L05_002AD930) = {
 #include "data_inc/D_L05_002AD930.inc"
 };
 
@@ -51,7 +51,7 @@ f32 g_energy_blast_outer_points[8][4] DATA_SECTION(D_L05_002B8670) = {
 #include "data_inc/D_L05_002B8670.inc"
 };
 
-char g_ship_l05_rumble_waves[128] DATA_SECTION(D_L05_002B8770) = {
+char g_ship_rumble_waves_l05[128] DATA_SECTION(D_L05_002B8770) = {
 #include "data_inc/D_L05_002B8770.inc"
 };
 
@@ -71,6 +71,6 @@ s8 g_group_grid_layout[200] DATA_SECTION(D_L05_002BA2B8) = {
 #include "data_inc/D_L05_002BA2B8.inc"
 };
 
-char g_str_l05_trigger_debug[80] DATA_SECTION(D_L05_002BB6B0) = {
+char g_str_trigger_debug_l05[80] DATA_SECTION(D_L05_002BB6B0) = {
 #include "data_inc/D_L05_002BB6B0.inc"
 };

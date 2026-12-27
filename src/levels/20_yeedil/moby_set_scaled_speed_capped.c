@@ -13,9 +13,10 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "vector_math.h"
 
-extern CheckpointState g_level_l20_state;
-extern CheckpointState g_level_l20_checkpoint;
+extern CheckpointState g_level_state_l20;
+extern CheckpointState g_level_checkpoint_l20;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilMobySet2Vars {
@@ -55,11 +56,9 @@ void moby_set_scaled_speed_capped(Moby *moby) {
    order. */
 extern void object_life_timer_update(char *);
 extern void trooper_aim_at_target(char *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecSub(char *, void *, char *);
 
 extern int g_current_game_mode_l20;
-extern int g_level_l20_progress_stage __attribute__((nosda));
+extern int g_level_progress_stage_l20 __attribute__((nosda));
 extern int g_level_frame_count_l20;
 extern CameraSystem g_camera_l20;
 extern float g_yeedil_enemy_speed __attribute__((sda));
@@ -75,7 +74,7 @@ void yeedil_enemy_update(Moby *moby)
 
     state = moby->pvars;
     object_life_timer_update(moby);
-    if (g_current_game_mode_l20 == 2 && g_level_l20_progress_stage >= 5) {
+    if (g_current_game_mode_l20 == 2 && g_level_progress_stage_l20 >= 5) {
         DeleteMoby(moby);
         return;
     }
@@ -93,7 +92,7 @@ void yeedil_enemy_update(Moby *moby)
             moby_transform_joint_to_world(moby, 2, bufA);
             moby_transform_joint_point(moby, 2, bufB);
             vec_scale_to_length(bufC, bufB, g_yeedil_enemy_speed * PER_SEC(1));
-            projectile_l09_spawn(bufA, moby, bufC, 1, 1, (float)state->info.damage,
+            projectile_spawn_l09(bufA, moby, bufC, 1, 1, (float)state->info.damage,
                               g_yeedil_enemy_scale, 1.0f, 1.0f);
         }
         if (moby->in_view == 0 || moby->state_time >= 0xB5)
@@ -158,9 +157,9 @@ void group_activate_waiting_members(int group, float amount) {
             member->collision = parentRec->collision;
             moby_set_state(member, 2, -1);
             if (0.0f < amountCopy) {
-                char *memberVars = member->pvars;
+                YeedilEnemyVars *memberVars = (YeedilEnemyVars *)member->pvars;
 
-                *(f32 *)((char *)g_cuboids_l20 + 0x38 + (*(int *)(memberVars + 0x84) << 7)) = amountCopy;
+                *(f32 *)((char *)g_cuboids_l20 + 0x38 + (memberVars->home_cuboid << 7)) = amountCopy;
             }
         }
         idList += 2;
@@ -183,10 +182,6 @@ void group_activate_waiting_members(int group, float amount) {
    $gp. Each branch makes its own FastTweenColor call; cross-jumping
    merges the two identical call tails, which puts the 0.5f add in the
    jal delay slot as in the retail. */
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
-extern float IntToFloat(int);
 extern void electric_orb_draw(char *);
 
 extern int g_electric_orb_spin_rate __attribute__((sda));
@@ -227,7 +222,7 @@ void electric_orb_update(Moby *moby) {
     }
 }
 
-/* triggered_l20_burst_update is in triggered_burst_update.c, where its independent
+/* triggered_burst_update_l20 is in triggered_burst_update.c, where its independent
    address materializations use -mno-split-addresses. */
 
 /* collectable_update: the tail is the moby collection record of func_L01_003D8AD0 (RAC1's
@@ -267,14 +262,14 @@ void collectable_update(Moby *moby) {
     if (nextState == 0xFF) {
         u8 group;
 
-        g_level_l20_state.mobys.gone[moby->uid] = moby->mission + 2;
+        g_level_state_l20.mobys.gone[moby->uid] = moby->mission + 2;
         if (moby->mission == MISSION_NONE) {
             goto record;
         }
         group = moby->mission;
         if (!(g_mission_flags_l20[group] & 0x80) && (g_moby_group_flags[group + (g_current_map_index << 4)] & 0x80)) {
         record:
-            g_level_l20_checkpoint.mobys.gone[moby->uid] = moby->mission + 2;
+            g_level_checkpoint_l20.mobys.gone[moby->uid] = moby->mission + 2;
         }
         DeleteMoby(moby);
         return;

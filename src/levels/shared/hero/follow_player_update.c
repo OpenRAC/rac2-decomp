@@ -26,12 +26,6 @@ extern Moby *g_moby_pool_start_l16;
 extern float g_follow_speed __attribute__((sda));
 extern float g_follow_speed_alt __attribute__((sda));
 extern float g_follow_ground_height __attribute__((sda));
-extern int moby_is_spot_free_of_blockers(char *);
-extern void cam_start_blend_to_target(char *);
-extern void hero_switch_push_anim_state(char *);
-extern void spinning_object_move_along_ground(char *);
-extern void moby_tilt_to_ground_slope(char *);
-extern void BlendCameraPose(char *);
 /* Updates the moby of class 280: waits for the player to use it, follows the player while active, and bounces to rest when released. */
 void follow_player_update(u8 *object)
 {
@@ -79,7 +73,7 @@ void follow_player_update(u8 *object)
                                 direction[2]=zero;
                                 vec_scale_to_length(direction,direction,1.0f);
                                 vec_scale_to_length(forward,forward,1.0f);
-                                if (FastVecDot(direction,forward)<0.2f) { hero_l16_set_move_state(HERO_STATE_CRANK,1); cam_start_blend_to_target(object); }
+                                if (FastVecDot(direction,forward)<0.2f) { hero_set_move_state_l16(HERO_STATE_CRANK,1); cam_start_blend_to_target(object); }
                                 moby_set_state(object,2,-1);
                             }
                         }
@@ -102,7 +96,7 @@ void follow_player_update(u8 *object)
             if (g_hero.state.current==HERO_STATE_CRANK) goto active;
         }
 leaveActive:
-        if (g_hero.state.current==HERO_STATE_CRANK) hero_l16_set_move_state(HERO_STATE_IDLE,1);
+        if (g_hero.state.current==HERO_STATE_CRANK) hero_set_move_state_l16(HERO_STATE_IDLE,1);
         cam_set_mode_state(1);
         state->hop_delay=20;
         state->line_kind++;

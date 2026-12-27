@@ -8,7 +8,7 @@ struct Moby;
 
 /*
  * Class 2456.
- * Its update: target_l08_follower_update.
+ * Its update: target_follower_update_l08.
  */
 typedef struct TargetFollowerVars {
     /* 0x00 */ f32 goal_x;

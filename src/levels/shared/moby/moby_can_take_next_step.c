@@ -164,13 +164,12 @@ extern void record_animate_owned(char *);
 extern void record_update_owned_effects(char *);
 extern int coll_process_hit(void *, float, int, char *, void *);
 extern int coll_test_point(void *, float, int, void *);
-extern void SubmitFlightStateHitRecord(char *, char *, char *);
 
 /* Moves the projectile along its velocity, slowing it and spinning its two angles. When its life
    runs out or it leaves the 2..1021 box it releases all twenty-four records, bursts and removes
    itself. Each time its second timer expires it throws a hit record towards a random point 21
    units away. On hitting the world it submits its hit record, bursts and removes itself. */
-void homing_l05_projectile_update(Moby *moby)
+void homing_projectile_update_l05(Moby *moby)
 {
     float previous_position[4];
     float target_point[4];

@@ -15,7 +15,6 @@ typedef struct {
 } AnimEntry;
 typedef struct { u8 pad[0x48]; AnimEntry *seqs[1]; } AnimModel;
 
-
 /* The resident hero state; the fields are those AdvanceHeroAnimation_pal (AdvanceHeroAnimation_pal) uses. */
 
 /* Mirror flag: swaps the two facing animations. Incomplete with sda: retail reads it through an
@@ -29,7 +28,6 @@ extern u8 g_blend_matrices_l00[];
 extern s32 g_hero_anim_speed_table[2] __attribute__((sda));
 
 extern void hero_sync_linked_object_anims_pal(s32, s32, float);
-extern void hero_clear_anim_flags(void);
 extern void hero_start_linked_object_anim_pal(s32, s32, float);
 
 /* Starts hero animation sequence seq at frame: a positive speed plays it at rate 1/speed,
@@ -57,7 +55,7 @@ void set_hero_animation_pal(s32 seq, s32 frame, float speed)
         qcopy(g_blend_matrices_l00 + id * 16, obj);
         if (obj->seq != 0xFF)
             obj->unk_A9 = obj->seq;
-        qcopy(g_blend_matrices_l00 + id * 16, (u8 *)obj + 0x80);
+        qcopy(g_blend_matrices_l00 + id * 16, obj->unk_80);
         obj->seq = 0xFF;
         obj->frame = id;
     }
@@ -93,6 +91,6 @@ void set_hero_animation_pal(s32 seq, s32 frame, float speed)
     if (g_hero.vehicle_mode == HERO_AS_RATCHET && g_hero.item_anim_held == 0 && seq != g_hero.item_hold_anim)
         g_hero.item_anim_active = 0;
     hero_clear_anim_flags();
-    if ((s32)g_hero.linked_moby != 0)
+    if (g_hero.linked_moby != 0)
         hero_start_linked_object_anim_pal(seq, frame, speed);
 }

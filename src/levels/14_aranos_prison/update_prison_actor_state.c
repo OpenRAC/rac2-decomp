@@ -33,7 +33,6 @@ typedef struct UpdatePrisonActorStateVars {
     /* 0x77C */ s16 reverse;
 } UpdatePrisonActorStateVars;
 
-extern int path_advance(void *, void *, int, void *, int, float);
 extern void actor_aim_at_target(void *, void *);
 extern int actor_group_has_active_non_tourist(void *);
 

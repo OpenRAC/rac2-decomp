@@ -54,7 +54,6 @@ extern int g_projectile_model_id __attribute__((sda));
 extern int g_ripple_surfaces_l17 __attribute__((sda)), g_ripple_surface_count_l17 __attribute__((sda));
 extern CollisionHit g_collision_hit_l17;
 extern WeaponRow g_weapon_table_l17[];
-extern int CollLine(void *, void *, int, void *, void *);
 
 /* Read once as a GP macro load in a delay slot and otherwise as lui/lw, as at -G0 in retail. */
 extern int g_current_game_mode_l17 __attribute__((sda));
@@ -416,7 +415,7 @@ void aging_projectile_update(Moby *obj) {
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(obj, &frame.velocity, &frame.normal);
     }
 }
 

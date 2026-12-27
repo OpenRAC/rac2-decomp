@@ -7,11 +7,12 @@
 #include "structs/camera.h"
 #include "game/camera.h"
 #include "vector_math.h"
-/* cam_path_update_cinematic_pal, the PAL copy of cam_path_update_cinematic: the same C, where rename hero_l00_set_move_state becomes hero_l00_set_move_state_pal; scale FloatToInt(20.0f); rename func_L00_002D99A0 becomes cam_set_transition_frames. */
+/* cam_path_update_cinematic_pal, the PAL copy of cam_path_update_cinematic: the same C, where rename hero_set_move_state_l00 becomes hero_set_move_state_l00_pal; scale FloatToInt(20.0f); rename func_L00_002D99A0 becomes cam_set_transition_frames. */
 #include "structs/hero.h"
 
 typedef struct CamKeys { char pad[0x60]; float vals[8]; int ids[8]; } CamKeys;
-extern char *g_camera_defs_l00 MACRO_ADDR;
+
+extern CameraDef *g_camera_defs_l00 MACRO_ADDR;
 extern float g_black_fade_l00 MACRO_ADDR;
 extern Moby *g_moby_pool_start_l00 MACRO_ADDR;
 extern LevelPath *g_paths_l00[];
@@ -29,7 +30,7 @@ void FastVecCross(void *,void *,void *);
 float FastSin(float);
 float FastCos(float);
 void UpdateViewContext(void);
-s32 hero_l00_set_move_state_pal(int,int);
+s32 hero_set_move_state_l00_pal(int,int);
 int Spline_AdvanceByDistance(void *,void *,int *,float *,float,int);
 int FastDecTimer(void *);
 float math_cosine_blend(float,float,float);
@@ -37,86 +38,88 @@ float fast_vec_dist(void *,void *);
 
 /* Adapted from RAC1 Camera19_Update, rocket_and_path_camera.c. Runs the path camera with zoom: blends in,
    follows the spline with the zoom keys and aims at the look-at path or moby, then blends out. */
-void cam_path_update_cinematic_pal(char *moby) {
+void cam_path_update_cinematic_pal(Camera *camera) {
     float va[4];
     float v1[4];
     float v2[4];
     float v3[4];
-    int ia;
-    float ib;
+    int aim_segment;
+    float aim_progress;
     char *vars;
     char *motion;
     PathCameraZoom *k;
-    char *cam_def;
+    PathCameraInfo *settings;
     LevelPath *path;
     short phase;
     float t;
 
-    vars = *(char **)(moby + 0x70);
+    vars = camera->state_buf;
     motion = vars + 0x40;
     k = (PathCameraZoom *)(vars + 0x58);
-    cam_def = *(char **)(g_camera_defs_l00 + *(short *)(moby + 0x84) * 0x20 + 0x1C);
+    settings = g_camera_defs_l00[camera->def_index].info;
     g_cinematic_phase_flag = 1;
     phase = *(short *)(motion + 0x14);
 
+    /* Phases: 0 raises the fade (probably a screen fade) and then places the camera; 1 lowers it
+       while following the path; 2 raises it again and hands control back; 3 is finished. */
     if (phase == 0) {
-        char *a;
-        LevelPath *b;
+        char *path_points;
+        LevelPath *aim_points;
         char *position;
         Moby *target_moby;
-        float *look_offset;
+        float *offset;
         g_black_fade_l00 += 0.05f;
         if (1.0f <= g_black_fade_l00) {
-            a = (char *)g_paths_l00[*(int *)(cam_def + 0x20)];
-            b = (char *)g_paths_l00[*(int *)(cam_def + 0x24)];
-            position = moby + 0x30;
+            path_points = g_paths_l00[settings->path];
+            aim_points = g_paths_l00[settings->look_path];
+            position = camera->pos;
             g_black_fade_l00 = 1.0f;
-            a = a + 0x10;
+            path_points = path_points + 0x10;
             g_cutscene_active_flag_l00 = 1;
             *(short *)(motion + 0x14) = 1;
-            qcopy(position, a);
-            if (*(int *)(cam_def + 0x28) >= 0) {
-                target_moby = &g_moby_pool_start_l00[*(int *)(cam_def + 0x28)];
-                look_offset = (float *)(cam_def + 0x2C);
-                v1[0] = look_offset[0];
-                v1[1] = look_offset[1];
-                v1[2] = look_offset[2];
+            qcopy(position, path_points);
+            if (settings->look_moby >= 0) {
+                target_moby = &g_moby_pool_start_l00[settings->look_moby];
+                offset = settings->look_offset;
+                v1[0] = offset[0];
+                v1[1] = offset[1];
+                v1[2] = offset[2];
                 v1[3] = 0.0f;
                 matrix_mul_vec3(v1, v1, g_camera_l00.matrix[0]);
                 FastVecAdd(v2, target_moby->position, v1);
                 FastVecSub(va, v2, position);
             } else {
-                FastVecSub(va, b->points, position);
+                FastVecSub(va, aim_points->points, position);
             }
             FastVecScale(v1, g_hero.gravity_dir, -1.0f);
-            vec_scale_to_length(moby, va, 1.0f);
-            FastVecCross(moby + 0x10, moby, v1);
-            vec_scale_to_length(moby + 0x10, moby + 0x10, 1.0f);
-            FastVecCross(moby + 0x20, moby + 0x10, moby);
+            vec_scale_to_length(camera, va, 1.0f);
+            FastVecCross(camera->basis[1], camera, v1);
+            vec_scale_to_length(camera->basis[1], camera->basis[1], 1.0f);
+            FastVecCross(camera->basis[2], camera->basis[1], camera);
         }
         return;
     }
     if (phase == 2) {
         float x;
-        float aa;
-        float bb;
+        float sine;
+        float cosine;
         g_black_fade_l00 += 0.05f;
         if (1.0f <= g_black_fade_l00) {
             *(short *)(motion + 0x14) = 3;
             g_black_fade_l00 = 1.0f;
             x = k->fov[8] * 0.5f;
-            aa = FastSin(x);
-            bb = FastCos(x); g_fov_tangent_l00 = aa / bb;
+            sine = FastSin(x);
+            cosine = FastCos(x); g_fov_tangent_l00 = sine / cosine;
             UpdateViewContext();
-            *(unsigned char *)(cam_def + 0x39) = 1;
+            settings->finished = 1;
             cam_set_transition_frames(12.0f);
-            *(short *)(moby + 0x7E) = 4;
+            camera->transition_state = CAMERA_TRANSITION_CUT;
             g_cutscene_active_flag_l00 = 0;
-            if (*(int *)(cam_def + 0x4C) == 0) {
-                hero_l00_set_move_state_pal(HERO_STATE_IDLE, 1);
+            if (settings->keep_hero_state == 0) {
+                hero_set_move_state_l00_pal(HERO_STATE_IDLE, 1);
             }
         }
-        if (*(int *)(cam_def + 0x40) == 0) {
+        if (settings->move_in_fade == 0) {
             return;
         }
     } else if (phase == 3) {
@@ -129,90 +132,90 @@ void cam_path_update_cinematic_pal(char *moby) {
     }
 
     {
-        float d;
+        float step;
         float travelled;
-        int finished;
+        int path_done;
         int i;
-        CamKeys *keys;
+        CamKeys *fov_keys;
 
-        path = (char *)g_paths_l00[*(int *)(cam_def + 0x20)];
-        qcopy(va, (moby + 0x30));
-        finished = Spline_AdvanceByDistance(path, (moby + 0x30), (int *)motion, (float *)(motion + 4), *(float *)(cam_def + 0x3C) * PAL_SPEED(PER_SEC(1)), 0);
+        path = (char *)g_paths_l00[settings->path];
+        qcopy(va, ((char *)camera->pos));
+        path_done = Spline_AdvanceByDistance(path, ((char *)camera->pos), (int *)motion, (float *)(motion + 4), settings->speed * PAL_SPEED(PER_SEC(1)), 0);
         if (*(short *)(motion + 0x16) != 0) {
             if (FastDecTimer(motion + 0x16) != 0) {
-                finished = 1;
-            } else if (*(int *)(cam_def + 0x40) != 0) {
+                path_done = 1;
+            } else if (settings->move_in_fade != 0) {
                 short s16 = *(short *)(motion + 0x16);
                 if (s16 < PAL_FRAMES(FloatToInt(20.0f))) {
-                    finished = 1;
+                    path_done = 1;
                 }
             }
         }
-        if (*(unsigned char *)(cam_def + 0x39) != 0) {
-            finished = 1;
+        if (settings->finished != 0) {
+            path_done = 1;
         }
-        if (finished != 0) {
+        if (path_done != 0) {
             *(short *)(motion + 0x14) = 2;
-            if (*(int *)(cam_def + 0x40) == 0) {
+            if (settings->move_in_fade == 0) {
                 return;
             }
         }
-        keys = (CamKeys *)cam_def;
+        fov_keys = (PathCameraInfo *)settings;
         i = 0;
-        while (i < 7 && keys->ids[i] >= 0 && keys->ids[i + 1] >= 0) {
-            if (*(int *)motion >= keys->ids[i] && *(int *)motion < keys->ids[i + 1]) {
-                ViewParams *cam;
-                float sum = 0.0f;
+        while (i < 7 && fov_keys->ids[i] >= 0 && fov_keys->ids[i + 1] >= 0) {
+            if (*(int *)motion >= fov_keys->ids[i] && *(int *)motion < fov_keys->ids[i + 1]) {
+                ViewParams *view_params;
+                float distance_into_span = 0.0f;
                 float fv = *(float *)(motion + 4);
-                float total;
-                float r;
-                float m;
-                float aa;
-                float bb;
+                float span_length;
+                float fov_degrees;
+                float half_fov;
+                float sine;
+                float cosine;
                 int j;
                 int j2;
-                for (j = keys->ids[i]; j < *(int *)motion; j++) {
-                    sum = sum + path->points[j].w;
+                for (j = fov_keys->ids[i]; j < *(int *)motion; j++) {
+                    distance_into_span = distance_into_span + path->points[j].w;
                 }
-                total = sum;
-                sum = sum + fv;
-                for (j2 = *(int *)motion; j2 < keys->ids[i + 1]; j2++) {
-                    total = total + path->points[j2].w;
+                span_length = distance_into_span;
+                distance_into_span = distance_into_span + fv;
+                for (j2 = *(int *)motion; j2 < fov_keys->ids[i + 1]; j2++) {
+                    span_length = span_length + path->points[j2].w;
                 }
-                r = math_cosine_blend(keys->vals[i], keys->vals[i + 1], sum / total);
-                m = r * DEG_PER_SEC(30);
-                aa = FastSin(m);
-                bb = FastCos(m); cam = &g_view_params_l00; cam->fov = aa / bb;
+                fov_degrees = math_cosine_blend(fov_keys->vals[i], fov_keys->vals[i + 1], distance_into_span / span_length);
+                half_fov = fov_degrees * DEG_PER_SEC(30);
+                sine = FastSin(half_fov);
+                cosine = FastCos(half_fov); view_params = &g_view_params_l00; view_params->fov = sine / cosine;
                 UpdateViewContext();
             }
             i++;
         }
-        d = fast_vec_dist(va, (moby + 0x30));
-        travelled = *(float *)(motion + 0x10) + d;
+        step = fast_vec_dist(va, ((char *)camera->pos));
+        travelled = *(float *)(motion + 0x10) + step;
         *(float *)(motion + 0x10) = travelled;
-        if (*(int *)(cam_def + 0x28) >= 0) {
-            Moby *target_moby = &g_moby_pool_start_l00[*(int *)(cam_def + 0x28)];
-            float *look_offset = (float *)(cam_def + 0x2C);
-            v2[0] = look_offset[0];
-            v2[1] = look_offset[1];
-            v2[2] = look_offset[2];
+        if (settings->look_moby >= 0) {
+            Moby *target_moby = &g_moby_pool_start_l00[settings->look_moby];
+            float *offset = settings->look_offset;
+            v2[0] = offset[0];
+            v2[1] = offset[1];
+            v2[2] = offset[2];
             v2[3] = 0.0f;
             matrix_mul_vec3(v2, v2, g_camera_l00.matrix[0]);
             FastVecAdd(v3, target_moby->position, v2);
-            FastVecSub(v1, v3, (moby + 0x30));
+            FastVecSub(v1, v3, ((char *)camera->pos));
         } else {
-            LevelPath *h;
-            d = (travelled / *(float *)(motion + 8)) * *(float *)(motion + 0xC);
-            h = (char *)g_paths_l00[*(int *)(cam_def + 0x24)];
-            ia = 0;
-            ib = 0.0f;
-            Spline_AdvanceByDistance(h, v2, &ia, &ib, d, 0);
-            FastVecSub(v1, v2, (moby + 0x30));
+            LevelPath *aim_path;
+            step = (travelled / *(float *)(motion + 8)) * *(float *)(motion + 0xC);
+            aim_path = (char *)g_paths_l00[settings->look_path];
+            aim_segment = 0;
+            aim_progress = 0.0f;
+            Spline_AdvanceByDistance(aim_path, v2, &aim_segment, &aim_progress, step, 0);
+            FastVecSub(v1, v2, camera->pos);
         }
         FastVecScale(v2, g_hero.gravity_dir, -1.0f);
-        vec_scale_to_length(moby, v1, 1.0f);
-        FastVecCross(moby + 0x10, moby, v2);
-        vec_scale_to_length(moby + 0x10, moby + 0x10, 1.0f);
-        FastVecCross(moby + 0x20, moby + 0x10, moby);
+        vec_scale_to_length(camera, v1, 1.0f);
+        FastVecCross(camera->basis[1], camera, v2);
+        vec_scale_to_length(camera->basis[1], camera->basis[1], 1.0f);
+        FastVecCross(camera->basis[2], camera->basis[1], camera);
     }
 }

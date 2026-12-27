@@ -21,7 +21,6 @@ extern int g_museum_gadget_fx_count __attribute__((sda));
 extern int g_museum_gadget_fx_life __attribute__((sda));
 extern char g_museum_gadget_muzzle_offset[16] __attribute__((sda)), g_museum_gadget_effect_vec[16] __attribute__((sda));
 extern int cam_moby_update_pal(void *);
-extern void euler_rotation_basis(void *,void *);
 extern void part_spawn_glow_fade_effects_pal(void *,void *,float,int,int,void *,unsigned,int,float,float,float);
 extern void cam_moby_init_tracking_pal(void *,int,int,void *,void *,int,float);
 
@@ -37,16 +36,16 @@ void museum_firing_gadget_update_pal(Moby *obj) {
         break;
     case 1:
         if(moby_get_hit(obj,0x10000,0)) {
-            float frame_time=PAL_SPEED(PER_SEC(1));
-            float angle_scale;
+            float frameTime=PAL_SPEED(PER_SEC(1));
+            float angleScale;
             FastVecSub(fx.v,obj->position,g_hero.motion.pos);
-            angle_scale=PAL_SPEED(DEG_PER_SEC(1));
-            vec_set_length_xy(fx.v,fx.v,g_museum_gadget_move_scale*frame_time);
-            fx.v[2]=g_museum_gadget_lift_speed*frame_time;
+            angleScale=PAL_SPEED(DEG_PER_SEC(1));
+            vec_set_length_xy(fx.v,fx.v,g_museum_gadget_move_scale*frameTime);
+            fx.v[2]=g_museum_gadget_lift_speed*frameTime;
             set_vector_unit_z(fx.up);
             FastVecCross(fx.axis,fx.v,fx.up);
-            vec_scale_to_length(fx.axis,fx.axis,FastSin(-g_museum_gadget_angle_scale*angle_scale));
-            fx.axis[3]=FastCos(g_museum_gadget_angle_scale*angle_scale);
+            vec_scale_to_length(fx.axis,fx.axis,FastSin(-g_museum_gadget_angle_scale*angleScale));
+            fx.axis[3]=FastCos(g_museum_gadget_angle_scale*angleScale);
             matrix_mul_vec3(fx.pos,g_museum_gadget_muzzle_offset,obj->rot_rows);
             FastVecAdd(fx.pos,fx.pos,obj->position);
             part_spawn_glow_fade_effects_pal(obj,fx.pos,g_museum_gadget_fx_scale,g_museum_gadget_fx_count,g_museum_gadget_fx_life,g_museum_gadget_effect_vec,0x50404040,0,g_museum_gadget_fx_speed,g_museum_gadget_fx_spread,g_museum_gadget_fx_fade);

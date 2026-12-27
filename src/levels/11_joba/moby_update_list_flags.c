@@ -32,13 +32,13 @@ typedef struct JobaShotVars {
 extern unsigned char g_bouncing_weapon_index;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern int g_shot_l11_model_id __attribute__((sda));
+extern int g_shot_model_id_l11 __attribute__((sda));
 extern int g_ripple_surfaces_l11 __attribute__((sda)), g_ripple_surface_count_l11 __attribute__((sda));
 extern CollisionHit g_collision_hit_l11;
 extern WeaponRow g_weapon_table_l11[];
 
 
-extern MobList ref_L11_0030F060_00;
+extern MobList g_scene_playback_state;
 extern int g_current_map_index __attribute__((sda));
 extern void level_start_progress_cue(void *);
 
@@ -50,8 +50,8 @@ void moby_update_list_flags(void) {
     int i;
 
     anim_start_startup_animations();
-    for (i = 0; i < ref_L11_0030F060_00.count; i++) {
-        Moby *mob = ref_L11_0030F060_00.mobs[i];
+    for (i = 0; i < g_scene_playback_state.count; i++) {
+        Moby *mob = g_scene_playback_state.mobs[i];
 
         if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */)
             mob->flags |= 0x800;
@@ -60,7 +60,7 @@ void moby_update_list_flags(void) {
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && mob->pvars != 0)
             math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
-    if (g_current_map_index == LEVEL_JOBA && ref_L11_0030F060_00.mode == 2)
+    if (g_current_map_index == LEVEL_JOBA && g_scene_playback_state.mode == 2)
         gfx_add_draw_callback_first(level_start_progress_cue, 0);
 }
 
@@ -151,7 +151,7 @@ void shot_update_with_sparks(Moby *moby) {
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     model = g_collision_hit_l11.moby;
-                    if (((int)model->update) != g_shot_l11_model_id || model->oclass == 0x336) {
+                    if (((int)model->update) != g_shot_model_id_l11 || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &g_collision_hit_l11.point);
                         reflect_vector(&frame.velocity, vars, &g_collision_hit_l11.normal);
@@ -219,7 +219,7 @@ void shot_update_explode(Moby *moby) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 model = g_collision_hit_l11.moby;
-                if (((int)model->update) != g_shot_l11_model_id || model->oclass == 0x336) {
+                if (((int)model->update) != g_shot_model_id_l11 || model->oclass == 0x336) {
                     moby->command = 1;
                     {
                         Vec4 *source = &g_collision_hit_l11.point;
@@ -249,6 +249,6 @@ void shot_update_explode(Moby *moby) {
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
         else
-            part_l00_spawn_impact_burst(moby, &frame.velocity, &frame.normal);
+            part_spawn_impact_burst_l00(moby, &frame.velocity, &frame.normal);
     }
 }

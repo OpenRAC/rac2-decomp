@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hud.h"
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
 #include "game/ui.h"
@@ -8,7 +9,6 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "game/moby.h"
-#include "globals/radial_menu_pages.h"
 #include "globals/d001fce0.h"
 
 extern int map_page_frame_draw();
@@ -24,7 +24,7 @@ extern char *func_L00_0042C290_6(u8 *);
 extern unsigned long long option_list_construct(u8 *);
 
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
-extern RadialMenuPages **g_radial_menu_pages[] __attribute__((sda));
+extern HudRingSlot **g_radial_menu_pages[] __attribute__((sda));
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
 /* Tears down the radial menu by calling the cleanup of each of its parts in turn. */
@@ -90,11 +90,11 @@ char *quick_select_screen_construct(UiQuickSelectScreen *object)
 
 /* Fills DrawItemGrid's 23-word descriptor in the order of item_grid_draw_third_mode, with the child at
    o + 0x17C set up by sprite_set_image just before f[10] takes it. */
-typedef struct { unsigned int lo; unsigned int hi; } Word2;
-extern const Word2 g_radial_info_left_word_pair_a;
-extern const Word2 g_radial_info_left_word_pair_b;
-extern const Word2 g_radial_info_left_word_pair_c;
-extern const Word2 g_radial_info_shared_word_pair;
+typedef struct { unsigned int lo; unsigned int hi; } QuickScreenWeaponWord;
+extern const QuickScreenWeaponWord g_radial_info_left_word_pair_a;
+extern const QuickScreenWeaponWord g_radial_info_left_word_pair_b;
+extern const QuickScreenWeaponWord g_radial_info_left_word_pair_c;
+extern const QuickScreenWeaponWord g_radial_info_shared_word_pair;
 extern char g_menu_item_table_first[];
 extern UiState *g_ui __attribute__((sda));
 
@@ -104,11 +104,11 @@ static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
 /* Draws the item description panel on the left side of the radial menu. */
 void quick_select_screen_draw_weapon_grid(UiQuickSelectScreen *menu)
 {
-    Word2 q0 = g_radial_info_left_word_pair_a;
-    Word2 q1 = g_radial_info_left_word_pair_b;
-    Word2 q2 = g_radial_info_left_word_pair_a;
-    Word2 q3 = g_radial_info_left_word_pair_c;
-    Word2 q4 = g_radial_info_shared_word_pair;
+    QuickScreenWeaponWord q0 = g_radial_info_left_word_pair_a;
+    QuickScreenWeaponWord q1 = g_radial_info_left_word_pair_b;
+    QuickScreenWeaponWord q2 = g_radial_info_left_word_pair_a;
+    QuickScreenWeaponWord q3 = g_radial_info_left_word_pair_c;
+    QuickScreenWeaponWord q4 = g_radial_info_shared_word_pair;
     int descriptor[23];
     UiSprite *title_widget;
 
@@ -140,21 +140,21 @@ void quick_select_screen_draw_weapon_grid(UiQuickSelectScreen *menu)
     DrawItemGrid(descriptor);
 }
 
-extern const Word2 g_radial_info_second_word_pair_a;
-extern const Word2 g_radial_info_second_word_pair_b;
-extern const Word2 g_radial_info_second_word_pair_c;
-extern const Word2 g_info_word_pair_page;
+extern const QuickScreenWeaponWord g_radial_info_second_word_pair_a;
+extern const QuickScreenWeaponWord g_radial_info_second_word_pair_b;
+extern const QuickScreenWeaponWord g_radial_info_second_word_pair_c;
+extern const QuickScreenWeaponWord g_info_word_pair_page;
 extern char g_menu_item_table_second[];
 
 /* Draws the item description panel shown when the menu is on its second page. */
 void quick_select_screen_draw_gadget_grid(UiQuickSelectScreen *menu)
 {
-    Word2 q0 = g_radial_info_second_word_pair_a;
-    Word2 q1 = g_radial_info_second_word_pair_b;
-    Word2 q2 = g_radial_info_second_word_pair_a;
-    Word2 q3 = g_radial_info_second_word_pair_c;
-    Word2 q4 = g_radial_info_shared_word_pair;
-    Word2 q5 = g_info_word_pair_page;
+    QuickScreenWeaponWord q0 = g_radial_info_second_word_pair_a;
+    QuickScreenWeaponWord q1 = g_radial_info_second_word_pair_b;
+    QuickScreenWeaponWord q2 = g_radial_info_second_word_pair_a;
+    QuickScreenWeaponWord q3 = g_radial_info_second_word_pair_c;
+    QuickScreenWeaponWord q4 = g_radial_info_shared_word_pair;
+    QuickScreenWeaponWord q5 = g_info_word_pair_page;
     int descriptor[23];
     UiSprite *child;
     initDescriptor_340498(descriptor);
@@ -207,17 +207,17 @@ void quick_select_screen_add_item(UiQuickSelectScreen *self, D001fce0 *table, in
     if (item && g_item_owned_flags[item] && g_weapon_table[g_item_slot_to_record[item]].icon != 0xEA7E) {
         int next = self->next_slot == 7 ? 0 : self->next_slot + 1;
         int i;
-        for (i = 0; i < 8; i++) if ((*g_radial_menu_pages[0])[i].item == item) break;
+        for (i = 0; i < 8; i++) if ((*g_radial_menu_pages[0])[i].choice == item) break;
         if (i < 8) {
-            RadialMenuPages **list = g_radial_menu_pages[0];
-            (*list)[i].item = 0;
-            (*list)[i].icon = g_weapon_table[g_item_slot_to_record[(*list)[i].item]].icon;
+            HudRingSlot **list = g_radial_menu_pages[0];
+            (*list)[i].choice = 0;
+            (*list)[i].icon = g_weapon_table[g_item_slot_to_record[(*list)[i].choice]].icon;
         }
         {
-            RadialMenuPages **list = g_radial_menu_pages[0];
+            HudRingSlot **list = g_radial_menu_pages[0];
             (*list)[next].icon = g_weapon_table[g_item_slot_to_record[item]].icon;
-            (*list)[next].item = item;
-            (*list)[next].frame = 0;
+            (*list)[next].choice = item;
+            (*list)[next].icon_frame = 0;
         }
         snd_play_from_global_bank(4, 0, 0);
     } else snd_play_from_global_bank(5, 0, 0);

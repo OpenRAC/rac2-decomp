@@ -20,8 +20,6 @@ typedef struct {
     s32 glow_color_end;
 } RibbonEffect;
 
-extern void gfx_draw_ribbon_effect(Moby *moby); /* draws the ribbon */
-
 /* Makes a ribbon with a glow around it, from a place to end_point, that lasts the given number of frames. Returns the
    moby, or 0. */
 Moby *part_spawn_ribbon_effect_moby(f32 *position, f32 *end_point, s32 frames, f32 width_start, f32 width_middle, f32 glow_width_start, f32 glow_width_end, s32 color_start, s32 color_middle, s32 color_end, s32 glow_color_start, s32 glow_color_end)

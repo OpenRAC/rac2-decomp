@@ -8,12 +8,12 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/camera.h"
 extern CameraSystem g_camera_l00;
 extern CollisionHit g_collision_hit_l00;
 extern int g_current_map_index;
 extern float g_cam_eye_spring_stiffness __attribute__((sda)), g_cam_eye_spring_damping __attribute__((sda));
 extern float g_cam_eye_turn_spring_stiffness __attribute__((sda)), g_cam_eye_turn_spring_damping __attribute__((sda));
-extern void cam_follow_get_ease_speeds(char *,float *,float *);
 /* Moves the camera eye toward its wanted spot and pushes it out of walls so it never clips into the level. */
 void cam_follow_move_eye(char *camera_moby)
 {

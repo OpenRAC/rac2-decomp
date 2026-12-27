@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
-
+#include "game/particles.h"
 
 extern int g_heightmap_data[] __attribute__((sda));
 extern float g_heightmap_height_scale[] __attribute__((sda));
@@ -15,7 +15,6 @@ extern CameraSystem g_camera NOT_SDA;
 extern float g_ground_impact_height_offset __attribute__((sda));
 extern void *g_particle_drift_target __attribute__((sda));
 
-extern void *part_spawn_ripple(void *position, void *, int, float, float);
 extern void part_spawn_ground_splash(void *position, int alpha, int unused);
 
 #define MAP_SIZE 1024.0f

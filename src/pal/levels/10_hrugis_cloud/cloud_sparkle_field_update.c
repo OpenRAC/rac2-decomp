@@ -28,24 +28,24 @@ extern void *part_spawn_effect_record(void *, int, float);
    would hoist g_cloud_sparkle_points's high half out of the list loop, which retail recomputes.
    The initial values of k, entry, prim, transform and case 0's i only size gcse's
    expression table (185 buckets), which orders the matrix pointers' registers as retail. */
-void cloud_sparkle_field_update_pal(Moby *object) {
+void cloud_sparkle_field_update_pal(Moby *moby) {
     union {
         struct { float m[3][12]; CloudVec rotations[3]; } init;
         struct { CloudVec temp, visible, direction, position, offset; } update;
     } scratch;
     CloudVec points[18], temp;
-    CloudSparkleVars *st = object->pvars;
-    int n, k = 0;
+    CloudSparkleVars *vars = moby->pvars;
+    int point_count, k = 0;
     unsigned short *entry = 0;
     char *prim = 0, *transform = 0;
-    float angle_a,angle_b,cos_b,angle,weight;
+    float yaw,pitch,cos_pitch,elevation,weight;
     int color;
-    switch ((unsigned char)(s8)object->state) {
+    switch ((unsigned char)(s8)moby->state) {
     case 0: {
         int i = 0;
-        int index = st->sparkle_list;
+        int index = vars->sparkle_list;
         if (index >= g_cloud_sparkle_list_count[0] || !g_instance_groups_l10[index] || index == -1) {
-            DeleteMoby(object);
+            DeleteMoby(moby);
             return;
         }
         {
@@ -54,20 +54,20 @@ void cloud_sparkle_field_update_pal(Moby *object) {
         float angle1 = DEG(120);
         float angle2;
         int alpha=255;
-        st->phase = 0.0f;
-        st->phase_speed = step;
+        vars->phase = 0.0f;
+        vars->phase_speed = step;
         angle2=-DEG(120);
         scratch.init.rotations[0].q=0; scratch.init.rotations[1].q=0; scratch.init.rotations[2].q=0;
         scratch.init.rotations[0].v.z=angle0;
         scratch.init.rotations[1].v.z=angle1;
         scratch.init.rotations[2].v.z=angle2;
-        object->update_dist = alpha;
+        moby->update_dist = alpha;
         }
         euler_rotation_basis(scratch.init.m[0],scratch.init.rotations);
         euler_rotation_basis(scratch.init.m[1],scratch.init.rotations+1);
         euler_rotation_basis(scratch.init.m[2],scratch.init.rotations+2);
         { int j; for(j=17;j>=0;j--) points[j].v.w=0; }
-        n=0;
+        point_count=0;
         points[0].v.x=0; points[0].v.y=10; points[0].v.z=-4;
         matrix_mul_vec3(points+1,points,scratch.init.m[1]);
         matrix_mul_vec3(points+2,points,scratch.init.m[2]);
@@ -86,9 +86,9 @@ void cloud_sparkle_field_update_pal(Moby *object) {
         points[15].v.x=30; points[15].v.y=15; points[15].v.z=2.5f;
         points[16].v.x=60; points[16].v.y=-15; points[16].v.z=8;
         points[17].v.x=60; points[17].v.y=-30; points[17].v.z=10;
-        entry=g_instance_groups_l10[st->sparkle_list];
+        entry=g_instance_groups_l10[vars->sparkle_list];
         while(entry) {
-            if ((short)entry[-1]<0 && entry!=g_instance_groups_l10[st->sparkle_list]) break;
+            if ((short)entry[-1]<0 && entry!=g_instance_groups_l10[vars->sparkle_list]) break;
             transform=g_tie_matrix_table_l10+(*entry&0x7fff)*64;
             if(!transform) break;
             prim=g_tie_table_l10+(*entry&0x7fff)*32;
@@ -98,18 +98,18 @@ void cloud_sparkle_field_update_pal(Moby *object) {
                 k=g_tie_class_ids_l10[(unsigned char)prim[0x1d]];
                 k=k==0xdf6 ? 0 : k==0xdf7 ? 6 : 12;
                 matrix_mul_vec3(&temp,points+(i+k),transform);
-                FastVecAdd(g_cloud_sparkle_points+n,transform+0x30,&temp);
-                n++;
+                FastVecAdd(g_cloud_sparkle_points+point_count,transform+0x30,&temp);
+                point_count++;
             }
             entry = next;
             }
         }
-        object->state=1;
+        moby->state=1;
         break;
     }
     case 1: {
         int i;
-        st->phase+=st->phase_speed;
+        vars->phase+=vars->phase_speed;
         for(i=0;i<1056;i++) {
             qcopy(&scratch.update.temp,g_cloud_sparkle_points+i);
             vec_subtract_vec4(&scratch.update.visible,&scratch.update.temp,(char *)g_camera_l10.pos);
@@ -118,21 +118,21 @@ void cloud_sparkle_field_update_pal(Moby *object) {
             float one=1.0f, lower=DEG(80), lowEnd, highStart, upper;
             weight=0.0f;
             lowEnd=DEG(84);
-            angle_a=math_wrap_angle_to_pi(st->phase*DEG_PER_SEC(1350));
+            yaw=math_wrap_angle_to_pi(vars->phase*DEG_PER_SEC(1350));
             highStart=DEG(95);
             upper=DEG(130);
-            angle_b=math_wrap_angle_to_pi(st->phase*0.58119464f);
-            cos_b=FastSin(angle_b);
-            scratch.update.direction.v.x=cos_b*FastCos(angle_a);
-            scratch.update.direction.v.y=cos_b*FastSin(angle_a);
-            scratch.update.direction.v.z=FastCos(angle_b);
-            vec_subtract_vec4(&scratch.update.position,&scratch.update.temp,object->position);
+            pitch=math_wrap_angle_to_pi(vars->phase*0.58119464f);
+            cos_pitch=FastSin(pitch);
+            scratch.update.direction.v.x=cos_pitch*FastCos(yaw);
+            scratch.update.direction.v.y=cos_pitch*FastSin(yaw);
+            scratch.update.direction.v.z=FastCos(pitch);
+            vec_subtract_vec4(&scratch.update.position,&scratch.update.temp,moby->position);
             vec_scale_to_length(&scratch.update.position,&scratch.update.position,one);
-            angle=(PI / 2)-FastArcSin(FastVecDot(&scratch.update.position,&scratch.update.direction));
-            if(angle>lower) {
-                if(angle<=lowEnd) weight=math_smooth_step((angle-lower)/0.06981313f);
-                else if(angle<=highStart) weight=one;
-                else if(angle<=upper) weight=one-math_smooth_step((angle-highStart)/0.61086535f);
+            elevation=(PI / 2)-FastArcSin(FastVecDot(&scratch.update.position,&scratch.update.direction));
+            if(elevation>lower) {
+                if(elevation<=lowEnd) weight=math_smooth_step((elevation-lower)/0.06981313f);
+                else if(elevation<=highStart) weight=one;
+                else if(elevation<=upper) weight=one-math_smooth_step((elevation-highStart)/0.61086535f);
             }
             color=32;
             if(weight!=0) {

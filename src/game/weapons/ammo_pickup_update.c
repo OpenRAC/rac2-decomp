@@ -29,7 +29,6 @@ extern s32 g_ammo_pickup_time[] __attribute__((sda));
  * Both declarations bind to the same word in each program.
  */
 extern s32 g_ammo_pickup_time_gp SDATA(D_001B24A8);
-extern void msg_box_show_localized(s32, s32, s32);
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo. */
 void ammo_pickup_update(Moby *object)
 {

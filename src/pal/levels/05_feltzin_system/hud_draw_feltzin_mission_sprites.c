@@ -4,16 +4,18 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/moby.h"
 
-/* hud_draw_feltzin_mission_sprites_pal: Feltzin HUD sprite drawing, ported from hud_draw_feltzin_mission_sprites with PAL 50Hz timing (250-frame timer). */
+typedef struct { u8 bytes[16]; } HudFeltzinMissionBlock;
 
-typedef struct { u8 bytes[16]; } Block;
-
-/* The HUD object's variables: the timed sprite pair's frame countdown. */
 typedef struct {
     u8 pad00[0x50];
     s32 timer;
 } HudTimerVars;
+
+/* hud_draw_feltzin_mission_sprites_pal: Feltzin HUD sprite drawing, ported from hud_draw_feltzin_mission_sprites with PAL 50Hz timing (250-frame timer). */
+
+/* The HUD object's variables: the timed sprite pair's frame countdown. */
 
 extern u8 *g_feltzin_controller_moby __attribute__((sda));
 extern s32 g_feltzin_hud_shown __attribute__((sda));
@@ -25,7 +27,7 @@ extern s32 g_feltzin_hud_label_x __attribute__((sda)), g_feltzin_hud_label_alt_x
 extern s32 g_feltzin_hud_icon_y, g_feltzin_hud_badge_y, g_feltzin_hud_label_y, g_feltzin_hud_label_alt_y;
 extern f32 g_hud_scale_l05;
 extern s32 g_label_mode;
-extern Block g_feltzin_hud_color;
+extern HudFeltzinMissionBlock g_feltzin_hud_color;
 extern char g_str_feltzin_map_label[] MACRO_ADDR;
 
 extern s32 sprintf(char *, char *, ...);
@@ -71,11 +73,11 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* Draws the mission HUD sprites: the icon, the timed map badge with its fade and the two label sprites (PAL: 250-frame timer). */
 void hud_draw_feltzin_mission_sprites_pal(s32 first, s32 timed, s32 third, s32 fourth)
 {
-    HudTimerVars *vars = *(HudTimerVars **)(g_feltzin_controller_moby + 0x68);
+    HudTimerVars *vars = ((Moby *)g_feltzin_controller_moby)->pvars;
     f32 fade;
     void *sprite;
     char text[128];
-    Block color;
+    HudFeltzinMissionBlock color;
 
     if (!g_feltzin_hud_shown) {
         g_feltzin_last_time = g_current_map_index[3];
@@ -119,9 +121,9 @@ void hud_draw_feltzin_mission_sprites_pal(s32 first, s32 timed, s32 third, s32 f
             }
             sprintf(text, g_str_feltzin_map_label, g_current_map_index[3]);
             {
-                s32 text_x = g_feltzin_hud_badge_x + 5;
+                s32 textX = g_feltzin_hud_badge_x + 5;
 
-                text_draw_medium(text_x, label_y((void *)text_x, (f32)(g_feltzin_hud_badge_y + 2), g_hud_scale_l05, 0.5f, 1),
+                text_draw_medium(textX, label_y((void *)textX, (f32)(g_feltzin_hud_badge_y + 2), g_hud_scale_l05, 0.5f, 1),
                               0x80808080, text, 128);
             }
         timed_done:;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 #include "game/save.h"
+#include "game/gameplay.h"
 /* hero_play_voice_line_for_progress_pal, the PAL copy of hero_play_voice_line_for_progress: the same C, where the call ids
  * move up four, 300 becomes 250, and the last call runs once, behind a byte at +0xAB of
  * g_game_flag_table that it sets. */
@@ -11,7 +12,6 @@ extern int g_voice_line_cooldown __attribute__((sda));
 extern u8 g_progress_flag;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern u8 g_game_flag_table[];
-extern int level_get_resident_byte(void);
 extern void value_set_entry_by_index_pal(int, int);
 
 /* Once the wait timer ends, picks a voice line to play from the current progress step, then restarts the timer (PAL: other call ids, 250 instead of 300). */

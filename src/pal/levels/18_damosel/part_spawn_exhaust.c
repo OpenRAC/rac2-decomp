@@ -20,7 +20,7 @@ extern u8 g_exhaust_particle_settings_alt[16] __attribute__((sda));
 extern u8 g_exhaust_particle_settings[16] __attribute__((sda));
 
 /* Sprays two kinds of exhaust particles from a spot on the object; the faster it moves, the more it makes. (PAL: 50 Hz timings) */
-void part_l18_spawn_exhaust_pal(Moby *moby,void *offset) {
+void part_spawn_exhaust_l18_pal(Moby *moby,void *offset) {
  float direction[4],velocity[4],position[4],drift[4];
  float speed;
  int i;

@@ -25,7 +25,7 @@ extern u16 *g_moby_group_lists_l03[];
 void object_group_pulse_colors_pal(Moby *moby)
 {
     EndakoObjectGroupVars *state = moby->pvars;
-    u16 *cursor;
+    u16 *p;
     Moby *member;
     PulseMemberVars *member_vars;
 
@@ -37,11 +37,11 @@ void object_group_pulse_colors_pal(Moby *moby)
             state->phase_speed = -PAL_SPEED(PER_SEC(DEG(180)));
             state->phase_step = state->phase_step * DEG(1);
             moby->update_dist = 0xFF;
-            for (cursor = g_moby_group_lists_l03[(*(s32 *)((u8 *)state + 0x0))];
-                 ((*(s32 *)((u8 *)state + 0x0)) & 0xFF) != 0xFF && (*(s32 *)((u8 *)state + 0x0)) <= g_moby_group_count_l03[0] && cursor != 0 &&
-                 ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == g_moby_group_lists_l03[(*(s32 *)((u8 *)state + 0x0))]);
-                 cursor++) {
-                member = &g_moby_pool_start_l03[0][*cursor & 0x7FFF];
+            for (p = g_moby_group_lists_l03[(*(s32 *)((u8 *)state + 0x0))];
+                 ((*(s32 *)((u8 *)state + 0x0)) & 0xFF) != 0xFF && (*(s32 *)((u8 *)state + 0x0)) <= g_moby_group_count_l03[0] && p != 0 &&
+                 ((p != 0 && (s16)p[-1] >= 0) || p == g_moby_group_lists_l03[(*(s32 *)((u8 *)state + 0x0))]);
+                 p++) {
+                member = &g_moby_pool_start_l03[0][*p & 0x7FFF];
                 if (member == 0)
                     break;
                 member->flags |= MOBY_GLOWS;
@@ -56,11 +56,11 @@ void object_group_pulse_colors_pal(Moby *moby)
         }
         break;
     case 1:
-        for (cursor = g_moby_group_lists_l03[(*(s32 *)((u8 *)state + 0x0))];
-             ((*(s32 *)((u8 *)state + 0x0)) & 0xFF) != 0xFF && (*(s32 *)((u8 *)state + 0x0)) <= g_moby_group_count_l03[0] && cursor != 0 &&
-             ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == g_moby_group_lists_l03[(*(s32 *)((u8 *)state + 0x0))]);
-             cursor++) {
-            member = &g_moby_pool_start_l03[0][*cursor & 0x7FFF];
+        for (p = g_moby_group_lists_l03[(*(s32 *)((u8 *)state + 0x0))];
+             ((*(s32 *)((u8 *)state + 0x0)) & 0xFF) != 0xFF && (*(s32 *)((u8 *)state + 0x0)) <= g_moby_group_count_l03[0] && p != 0 &&
+             ((p != 0 && (s16)p[-1] >= 0) || p == g_moby_group_lists_l03[(*(s32 *)((u8 *)state + 0x0))]);
+             p++) {
+            member = &g_moby_pool_start_l03[0][*p & 0x7FFF];
             if (member == 0)
                 break;
             member_vars = member->pvars;

@@ -127,9 +127,9 @@ void meter_init(UiMeter *object,UiState *data,UiPool *context)
     keyframes_set_setter(anim4,&object->float_setter);
     keyframes_start(anim4,-1);
     keyframes_set_speed(anim4,g_is_pal_video?0.14f:PER_SEC(7));
-    *(int *)(((char *)object)+0x3f4)=0;
-    *(int *)(((char *)object)+0x400)=-1;
-    *(int *)(((char *)object)+0x3f8)=0;
+    object->show_timer=0;
+    object->direction=-1;
+    object->flash_timer=0;
     /* +4 before +0xC: swapped, sw $zero,0xC issues before the g_player_stats load, retail's after. */
     object->max_health=*(int *)g_player_stats.unk_000;
     object->shown=0;

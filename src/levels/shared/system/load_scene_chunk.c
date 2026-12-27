@@ -9,10 +9,8 @@
 #include "structs/disc_table.h"
 extern void level_update_object_visibility();
 extern void ReloadSoundBank();
-extern void level_reset_tfrag_occlusion();
 extern void level_relocate_header_blocks();
 extern void initialize_tfrag_render_data();
-extern void level_flush_table_entry_offsets();
 extern void gfx_configure_screen_effect();
 extern LevelChunks g_level_chunks_l00;
 extern int g_packet_buffer_table_l00[];

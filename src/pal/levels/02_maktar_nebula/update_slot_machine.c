@@ -41,38 +41,38 @@ typedef struct { char pad[0xAA]; short class_id; } SlotActor;
    and 4 hand over to their own updates; 5 destroys it, with a blast and two prizes when the word at
    +0xA4 is set. Every state but 5 then takes a hit: a hard one from a class other than 0 and 0x47
    destroys it, and in state 1 one from class 0x47 spends ten bolts and starts a spin. */
-void UpdateSlotMachine_pal(Moby *moby) {
-    SlotVars *state = moby->pvars;
+void UpdateSlotMachine_pal(Moby *actor) {
+    SlotVars *state = actor->pvars;
     float point[4];
     HitInfo hit;
-    float prize_point[4];
+    float prizePoint[4];
     Impact *contact;
     Moby *other;
-    int i, voice_index;
+    int i, index;
     float *rate;
     float zero;
-    SlotVars *init_state = state;
-    if (moby->in_view) gfx_add_draw_callback_first(DrawScrollingTileBands, moby);
-    switch (moby->state) {
+    SlotVars *setup = state;
+    if (actor->in_view) gfx_add_draw_callback_first(DrawScrollingTileBands, actor);
+    switch (actor->state) {
     case 0:
-    moby_set_state(moby, 1, -1);
-    init_state->info.health = 3.0f;
-    init_state->info.max_health = 3;
-    init_state->info.aim_height = 1.0f;
+    moby_set_state(actor, 1, -1);
+    setup->info.health = 3.0f;
+    setup->info.max_health = 3;
+    setup->info.aim_height = 1.0f;
     zero = 0.0f;
-    init_state->has_started = 0;
-    init_state->pos[2] = zero;
-    init_state->pos[1] = zero;
-    init_state->pos[0] = zero;
+    setup->has_started = 0;
+    setup->pos[2] = zero;
+    setup->pos[1] = zero;
+    setup->pos[0] = zero;
     rate = state->rates;
     for (i = 2; i >= 0; i--) *rate++ = math_random_float_range(g_slot_effect_rate_range[0], g_slot_effect_rate_range[1]) * PAL_SPEED(PER_SEC(1));
-    if (math_random_int_below(2)) moby->flags |= MOBY_MIRRORED;
-    else moby->flags &= ~MOBY_MIRRORED;
-    moby->flags |= MOBY_TAKES_HITS;
+    if (math_random_int_below(2)) actor->flags |= MOBY_MIRRORED;
+    else actor->flags &= ~MOBY_MIRRORED;
+    actor->flags |= MOBY_TAKES_HITS;
         break;
     case 2:
-    if (flag_set_first_pending(moby)) {
-        if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 1);
+    if (flag_set_first_pending(actor)) {
+        if (actor->next_seq != 1) anim_start_blended_pal(actor, 1, 0, 1);
         module_call_table_handler(0xC8);
         if ((((GameFlags *)&g_game_flag_table)->b[0x8F]) < 0x7F) (((GameFlags *)&g_game_flag_table)->b[0x8F])++;
         if ((((GameFlags *)&g_game_flag_table)->b[0x8F]) > 0x24 && g_slot_machine_prize_weights[5] < 30) {
@@ -82,82 +82,82 @@ void UpdateSlotMachine_pal(Moby *moby) {
         }
         STUB_printf(g_str_slot_debug_b, (((GameFlags *)&g_game_flag_table)->b[0x8F]));
     }
-    if (moby->next_seq == 1) {
-        if (moby->anim_flags & MOBY_ANIM_ENDED) {
-            moby->state_time = 0;
-            anim_start_blended_pal(moby, 0, 0, 1);
-            moby_set_state(moby, 3, -1);
-        } else if (math_is_value_within_step_pal(moby, 10.0f)) {
+    if (actor->next_seq == 1) {
+        if (actor->anim_flags & MOBY_ANIM_ENDED) {
+            actor->state_time = 0;
+            anim_start_blended_pal(actor, 0, 0, 1);
+            moby_set_state(actor, 3, -1);
+        } else if (math_is_value_within_step_pal(actor, 10.0f)) {
             VoicePoolRow *slot = VOICE_ROW(state->sound);
-            if ((char *)slot->voice.moby != moby || slot->voice.state == VOICE_FREE)
-                state->sound = PlayMobySound(1, 4, moby);
+            if ((char *)slot->voice.moby != actor || slot->voice.state == VOICE_FREE)
+                state->sound = PlayMobySound(1, 4, actor);
         }
     }
         break;
     case 3:
-    slot_machine_update_reels_pal(moby);
+    slot_machine_update_reels_pal(actor);
         break;
     case 4:
-    if (flag_set_first_pending(moby)) {
+    if (flag_set_first_pending(actor)) {
         VoicePoolRow *slot;
-        voice_index = state->sound;
+        index = state->sound;
         state->unk_50 = 50;
-        if (voice_index != -1) {
-            slot = VOICE_ROW(voice_index);
-            if ((char *)slot->voice.moby == moby && slot->voice.state) snd_stop_voice(voice_index);
+        if (index != -1) {
+            slot = VOICE_ROW(index);
+            if ((char *)slot->voice.moby == actor && slot->voice.state) snd_stop_voice(index);
         }
         state->sound = -1;
     }
-    slot_machine_award_prize_pal(moby);
+    slot_machine_award_prize_pal(actor);
         break;
     case 5:
     {
         VoicePoolRow *slot;
-        voice_index = state->sound;
-        if (voice_index != -1) {
-            slot = VOICE_ROW(voice_index);
-            if ((char *)slot->voice.moby == moby && slot->voice.state) snd_stop_voice(voice_index);
+        index = state->sound;
+        if (index != -1) {
+            slot = VOICE_ROW(index);
+            if ((char *)slot->voice.moby == actor && slot->voice.state) snd_stop_voice(index);
         }
     }
     state->sound = -1;
-    anim_start_immediate(moby, 0, 0);
-    PlayMobySound(0, 0, moby);
-    part_spawn_slot_machine_debris_pal(moby);
-    moby->flags = (moby->flags & ~MOBY_TAKES_HITS) | MOBY_NO_UPDATE;
+    anim_start_immediate(actor, 0, 0);
+    PlayMobySound(0, 0, actor);
+    part_spawn_slot_machine_debris_pal(actor);
+    actor->flags = (actor->flags & ~MOBY_TAKES_HITS) | MOBY_NO_UPDATE;
     if (state->has_started) {
-        moby_compute_local_point(moby, point, 0.0f, 0.0f, 1.5f);
-        part_init_effect_record(&hit, moby, 0x810001, 2.0f);
+        moby_compute_local_point(actor, point, 0.0f, 0.0f, 1.5f);
+        part_init_effect_record(&hit, actor, 0x810001, 2.0f);
         hit.kind = 2;
         hit.strength = 1;
-        hit.source_class = ((SlotActor *)moby)->class_id;
-        coll_process_hit(point, 16, moby, &hit, 4.0f);
-        SpawnExplosion_pal(moby->position, 1, 25, 20, 20, 20, 45, 0, 1, 1, 0, 0, 1.5f, 20.0f);
+        hit.source_class = ((SlotActor *)actor)->class_id;
+        coll_process_hit(point, 16, actor, &hit, 4.0f);
+        SpawnExplosion_pal(actor->position, 1, 25, 20, 20, 20, 45, 0, 1, 1, 0, 0, 1.5f, 20.0f);
         if (state->group) {
             for (i = 0; i < 2; i++) {
                 Moby *prize = moby_find_group_in_state_13(state->group);
                 if (prize) {
-                    moby_compute_local_point(moby, prize_point, 0.5f, (float)i * 0.9f - 0.45f, 0.0f);
-                    moby_teleport_to_new_pose(prize, prize_point, &g_zero_vector_l02);
+                    moby_compute_local_point(actor, prizePoint, 0.5f, (float)i * 0.9f - 0.45f, 0.0f);
+                    moby_teleport_to_new_pose(prize, prizePoint, &g_zero_vector_l02);
                     prize->rot[2] = fast_arc_tan(g_hero.motion.pos[0] - prize->position[0], g_hero.motion.pos[1] - prize->position[1]);
                 }
             }
         }
     }
-    DeleteMoby(moby);
+    DeleteMoby(actor);
     return;
     case 1:
         break;
     }
-    contact = moby_get_hit(moby, 0x10000, 0);
+    contact = moby_get_hit(actor, 0x10000, 0);
     if (!contact) return;
     other = contact->source;
     if (other && other->oclass != MOBY_CLASS_RATCHET && other->oclass != MOBY_CLASS_WRENCH && contact->damage > 2.0f) {
         g_hovering_object_count--;
-        moby_set_state(moby, 5, -1);
-    } else if (moby->state == 1 && other && other->oclass == MOBY_CLASS_WRENCH && g_player_bolts > 9) {
+        moby_set_state(actor, 5, -1);
+    } else if (actor->state == 1 && other && other->oclass == MOBY_CLASS_WRENCH && g_player_bolts > 9) {
         g_player_bolts -= 10;
-        slot_machine_roll_result(moby);
-        moby_set_state(moby, 2, -1);
+        slot_machine_roll_result(actor);
+        moby_set_state(actor, 2, -1);
     }
-    moby->hit_slot = MOBY_NO_HIT;
+    actor->hit_slot = MOBY_NO_HIT;
 }

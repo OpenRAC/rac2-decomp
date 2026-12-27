@@ -3,9 +3,11 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 2501.
- * Its update: ranged_l02_enemy_update, ranged_l15_enemy_update.
+ * Its update: ranged_enemy_update_l02, ranged_enemy_update_l15.
  */
 typedef struct RangedEnemyVars {
     /* 0x000 */ MobyBlocks blocks;
@@ -33,7 +35,7 @@ typedef struct RangedEnemyVars {
     /* 0x354 */ f32 goal_y;
     /* 0x358 */ u8 pad_358[0x8];
     /* 0x360 */ f32 shot_target[4];
-    /* 0x370 */ void *attached_moby;
+    /* 0x370 */ struct Moby *attached_moby;
     /* 0x374 */ s16 call_delay;
     /* 0x376 */ s16 timer_376;
     /* 0x378 */ s16 timer_378;

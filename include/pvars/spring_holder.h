@@ -5,6 +5,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Class 2378.
  * Its update: spring_holder_update.
@@ -16,7 +18,7 @@ typedef struct SpringHolderVars {
     /* 0x0E0 */ u8 pad_0E0[0x8];
     /* 0x0E8 */ s32 velocity;
     /* 0x0EC */ u8 pad_0EC[0x4];
-    /* 0x0F0 */ void *contact;
+    /* 0x0F0 */ struct Moby *contact;
     /* 0x0F4 */ f32 hang_z;
     /* 0x0F8 */ f32 base_z;
     /* 0x0FC */ f32 length;

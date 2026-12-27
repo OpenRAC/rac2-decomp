@@ -14,36 +14,36 @@ extern Vec4 g_zero_vector_l30 __attribute__((sda)) NOT_SDA;
 
 /* Creates a museum projectile with the given velocity, owner and scale, turned to face its direction, with two spark effects at its start (PAL version). */
 char *museum_projectile_spawn_pal(Moby *owner, float *velocity, void *position, int type, float scale) {
-    Moby *projectile = CreateMoby(MOBY_CLASS_MUSEUM_PROJECTILE);
+    Moby *moby = CreateMoby(MOBY_CLASS_MUSEUM_PROJECTILE);
     MuseumProjectile4586Vars *vars;
     float angle, size;
-    if (projectile) {
-        projectile->update_dist = 0xFF;
-        projectile->draw_dist = 0xFF;
-        projectile->in_view = 1;
-        projectile->command = type;
-        projectile->state = 0;
-        projectile->light = owner->light;
-        qcopy(projectile->position, position);
-        vars = projectile->pvars;
+    if (moby) {
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0xFF;
+        moby->in_view = 1;
+        moby->command = type;
+        moby->state = 0;
+        moby->light = owner->light;
+        qcopy(moby->position, position);
+        vars = moby->pvars;
         qcopy(vars, velocity);
         vars->owner = owner;
         vars->damage = scale;
         vars->unk_20 = 0.15f;
-        projectile->flags |= 0x208;
-        projectile->rot[2] = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), DEG(90));
-        projectile->rot[0] = -fast_arc_tan(vec_length_xy(velocity), velocity[2]);
+        moby->flags |= 0x208;
+        moby->rot[2] = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), DEG(90));
+        moby->rot[0] = -fast_arc_tan(vec_length_xy(velocity), velocity[2]);
         angle = math_random_angle();
-        math_apply_axis_rotation_to_quat(projectile->rot_rows[2], projectile->rot_rows[2], projectile->rot_rows[1], angle);
-        math_apply_axis_rotation_to_quat(projectile->rot_rows, projectile->rot_rows, projectile->rot_rows[1], angle);
-        euler_rotation_basis(projectile->rot_rows, projectile->rot);
-        projectile->alpha = 0x80;
-        projectile->scale = g_projectile_spawn_scale;
-        projectile->flags |= MOBY_OWN_MATRIX;
+        math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], angle);
+        math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], angle);
+        euler_rotation_basis(moby->rot_rows, moby->rot);
+        moby->alpha = 0x80;
+        moby->scale = g_projectile_spawn_scale;
+        moby->flags |= MOBY_OWN_MATRIX;
         vars->frames = 0;
         size = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(projectile->position, 12, g_sign_sparkle_color_a_l30, size * 0.3f, size, 0, 10, &g_zero_vector_l30, 0.0f, 0);
-        part_spawn_ground_effect(projectile->position, 12, g_sign_sparkle_color_b_l30, size * 0.04f, size * 0.4f, 1, -10, &g_zero_vector_l30, 0.0f, 0);
+        part_spawn_ground_effect(moby->position, 12, g_sign_sparkle_color_a_l30, size * 0.3f, size, 0, 10, &g_zero_vector_l30, 0.0f, 0);
+        part_spawn_ground_effect(moby->position, 12, g_sign_sparkle_color_b_l30, size * 0.04f, size * 0.4f, 1, -10, &g_zero_vector_l30, 0.0f, 0);
     }
-    return projectile;
+    return moby;
 }

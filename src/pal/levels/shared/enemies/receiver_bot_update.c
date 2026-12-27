@@ -13,8 +13,8 @@
 #include "game/camera.h"
 #include "game/collision.h"
 
-extern CheckpointState g_level_l18_state;
-extern CheckpointState g_level_l18_checkpoint;
+extern CheckpointState g_level_state_l18;
+extern CheckpointState g_level_checkpoint_l18;
 /* receiver_bot_update_pal, the PAL copy of receiver_bot_update: the same C, with frame counts scaled to
  * 50 Hz, per-frame float rates multiplied by 6/5 or 36/25, and g_receiver_timer_reset read as a word.  The
  * callback passed to level_store_value_pair_pal is a different function in level 20, hence its ref_ name. */
@@ -25,6 +25,8 @@ extern CheckpointState g_level_l18_checkpoint;
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
 #include "structs/usage_stat.h"
+#include "game/hero.h"
+#include "game/enemies.h"
 
 typedef struct { int q __attribute__((mode(TI))); } QuadBlock;
 
@@ -69,14 +71,8 @@ extern void hero_attach_to_object_pal(s32, s32, void *);
 extern void hero_detach_from_object_pal(s32);
 extern float path_find_best_point_by_id(void *, void *, void *, s32, float);
 extern void ref_PAL_L18_0042DC68_00(void);
-extern void moby_reset_color_grey(void *);
-extern s32 shooter_is_enemy_alive(void *);
-extern s32 moby_is_target_in_sight(void *, void *);
 extern void moby_start_or_forward_anim_pal(void *, s32, s32, float);
-extern void moby_release_shared_resource(void *);
-extern void moby_acquire_shared_resource(void *);
 extern void moby_wake_linked_enemy_pal(void *);
-extern void shooter_flag_group(void *, s32);
 extern void receiver_bot_update_targeting_pal(void *);
 extern void enemy_tick_timers_pal(void *);
 extern int shooter_update_ranged_attack_pal(void *);
@@ -392,12 +388,12 @@ void receiver_bot_update_pal(Moby *moby) {
                 vars->state_timer = 0;
                 moby_set_state(moby, 0, RECEIVER_BOT_JUMPS);
             } else {
-                s32 anim_index;
+                s32 path_index;
 
                 moby_start_or_forward_anim_pal(moby, 2, 0, 10.0f);
-                anim_index = vars->entry_path;
-                if (anim_index != -1) {
-                    moby_set_path(moby, anim_index, -1);
+                path_index = vars->entry_path;
+                if (path_index != -1) {
+                    moby_set_path(moby, path_index, -1);
                     moby_set_state(moby, RECEIVER_BOT_MOVES, RECEIVER_BOT_COMES);
                 } else {
                     if (vars->fight_path != -1)
@@ -432,9 +428,9 @@ void receiver_bot_update_pal(Moby *moby) {
             if ((*slot_flags & 7) != 7)
                 *slot_flags += 1;
         }
-        g_level_l18_state.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
+        g_level_state_l18.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
         if (((View *)moby)->b[0xB0] == 0xFF || (!(g_mission_flags_l18[((View *)moby)->b[0xB0]] & 0x80) && (g_moby_group_flags[((View *)moby)->b[0xB0] + (g_current_map_index << 4)] & 0x80)))
-            g_level_l18_checkpoint.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
+            g_level_checkpoint_l18.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
         state_flags = vars->spawn_kind;
         if (state_flags != 0 && state_flags != 0xFE
             && (((View *)moby)->b[0xB0] == 0xFF || !(g_moby_group_flags[((View *)moby)->b[0xB0] + (g_current_map_index << 4)] & 0x80))) {

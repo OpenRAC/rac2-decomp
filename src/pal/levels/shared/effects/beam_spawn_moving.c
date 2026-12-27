@@ -11,6 +11,8 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
+
 typedef struct {
     char pad00[0x10];
     short frames, mode;
@@ -19,10 +21,10 @@ typedef struct {
     char *target;
     VecQuad velocity, origin;
 } BeamState;
+
 extern unsigned char g_beam_weapon_index[];
 extern unsigned int g_beam_spawn_slot_counter __attribute__((sda));
 extern CameraSystem g_camera_l00;
-extern void moby_build_axis_vectors(char *, char *);
 extern void trail_store_sample_pal(void *);
 extern int beam_test_segment_hit_pal(char *, void *);
 
@@ -33,7 +35,7 @@ char *beam_spawn_moving_pal(void *position, void *velocity, int handle, int mode
     Moby *moby;
     BeamState *state;
     float speed;
-    if (handle == -1 || !save_is_record_value(0x5CB, handle))
+    if (handle == -1 || !save_is_record_value(MOBY_CLASS_PULSE_RIFLE, handle))
         return 0;
     moby = CreateMoby(MOBY_CLASS_MOVING_BEAM);
     if (moby != 0) {
@@ -49,7 +51,7 @@ char *beam_spawn_moving_pal(void *position, void *velocity, int handle, int mode
         state->frames = PAL_FRAMES(FloatToInt(128.0f / speed));
         state->rate = 1.0f / IntToFloat(state->frames);
         state->handle = handle;
-        state->target = level_get_slot_body(0x5CB, handle);
+        state->target = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, handle);
         gravity_get_up_direction(moby->position, normal, 1);
         FastVecScale(normal, normal, -1.0f);
         moby_build_axis_vectors(moby, (char *)normal);

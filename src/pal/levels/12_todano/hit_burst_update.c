@@ -22,7 +22,7 @@ extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, 
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
 /* Waits until the hero hits it, then shows a flash, a burst of sparks and a sound before removing itself. */
-void hit_l12_burst_update_pal(Moby *self)
+void hit_burst_update_l12_pal(Moby *self)
 {
     Burst4372Vars *vars = self->pvars;
     f32 pos[4];

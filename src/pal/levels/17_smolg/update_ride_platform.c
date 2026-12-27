@@ -9,7 +9,7 @@
 #include "vector_math.h"
 #include "structs/moby.h"
 
-extern CheckpointState g_level_l17_checkpoint;
+extern CheckpointState g_level_checkpoint_l17;
 
 #include "structs/voice.h"
 #include "structs/hero.h"
@@ -36,15 +36,14 @@ typedef struct {
     float start_height;
 } PlatformVars;
 extern LevelPath *g_paths_l17[];
-extern int g_platform_l17_sound_flag __attribute__((sda));
+extern int g_platform_sound_flag_l17 __attribute__((sda));
 extern float g_platform_stop_angle_rate __attribute__((sda));
 extern float g_platform_turn_rate __attribute__((sda));
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[], g_moby_group_flags[];
 
-extern u8 g_platform_l17_sound_flag_2[];
+extern u8 g_platform_sound_flag_2_l17[];
 extern int ride_platform_is_carrying(void *);
-extern void table_set_entry_field(void *, int);
 extern void ride_platform_select_entry_pal(void *);
 extern int ride_platform_move_along_path_pal(void *, int, void *);
 extern int platform_move_along_path_with_sound_pal(void *, int, void *);
@@ -69,16 +68,16 @@ static __inline__ void stopSound(u8 *object, PlatformVars *data)
    moby->choice, forwards or back, and stop its sound on the way. */
 void UpdateRidePlatform_pal(u8 *object)
 {
-    Vec4 old_position, old_rotation, delta;
+    Vec4 oldPosition, oldRotation, delta;
     Moby *moby = (Moby *)object;
     PlatformVars *data = moby->pvars;
 
     u16 id;
-    PlatformPathRow *exit_row;
+    PlatformPathRow *exitRow;
     table_set_entry_field(object, ride_platform_is_carrying(object));
     data->flags8C |= 1;
     data->flags3E |= 8;
-    if (g_platform_l17_sound_flag) {
+    if (g_platform_sound_flag_l17) {
         int i;
         for (i = 0; i < g_paths_l17[data->entry_paths[0]]->count; i++)
             effect_create_timed(&g_paths_l17[data->entry_paths[0]]->points[i].x,
@@ -90,8 +89,8 @@ void UpdateRidePlatform_pal(u8 *object)
             effect_create_timed(&g_paths_l17[data->exit_paths[0]]->points[i].x,
                               object, 4, 0x80FF0000, 0x7F, 2, 0xFF, 0.333f);
     }
-    qcopy(&old_position, moby->position);
-    qcopy(&old_rotation, moby->rot);
+    qcopy(&oldPosition, moby->position);
+    qcopy(&oldRotation, moby->rot);
     switch (moby->state) {
     case 0:
         if (data->entry_paths[0] != -1) {
@@ -113,7 +112,7 @@ void UpdateRidePlatform_pal(u8 *object)
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby->collision = 0;
         id = moby->uid;
-        if (g_level_l17_checkpoint.mobys.gone[(s16)id]) goto destroy;
+        if (g_level_checkpoint_l17.mobys.gone[(s16)id]) goto destroy;
         {
             int packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
             if ((id & 1) ? ((packed >> 4) & 7) : (packed & 7)) {
@@ -177,12 +176,12 @@ void UpdateRidePlatform_pal(u8 *object)
         math_approach_target_with_direction_mode(moby->rot, 0.0f, &data->yaw_speed,
                      g_platform_turn_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
                      g_platform_turn_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)), PAL_SPEED(PER_SEC(DEG(720))), 0);
-        exit_row = (PlatformPathRow *)data->exit_paths;
-        if (exit_row->paths[moby->command] != -1 &&
+        exitRow = (PlatformPathRow *)data->exit_paths;
+        if (exitRow->paths[moby->command] != -1 &&
             fast_vec_dist(moby->position, g_hero.motion.pos) > 15.0f) {
             moby->state = 7;
             data->point = 1;
-        } else if (exit_row->paths[moby->command] == -1 && g_hero.ground_moby != object)
+        } else if (exitRow->paths[moby->command] == -1 && g_hero.ground_moby != object)
             moby->state = 1;
         goto update_sound;
     case 8:
@@ -201,7 +200,7 @@ void UpdateRidePlatform_pal(u8 *object)
             }
         }
 update_sound:
-        if (!snd_is_voice_playing_for_owner(object, data->sound) && g_platform_l17_sound_flag_2[0] != 0xFF)
+        if (!snd_is_voice_playing_for_owner(object, data->sound) && g_platform_sound_flag_2_l17[0] != 0xFF)
             data->sound = snd_play_from_class_bank(1, 4, object, 0x922);
         break;
     case 9:
@@ -225,6 +224,6 @@ update_sound:
         break;
     }
     platform_update_bob_sway_pal(object);
-    FastVecSub(&delta, moby->position, &old_position);
-    moby_ride_from_poses(data->motion, &delta, &old_rotation, moby->rot);
+    FastVecSub(&delta, moby->position, &oldPosition);
+    moby_ride_from_poses(data->motion, &delta, &oldRotation, moby->rot);
 }

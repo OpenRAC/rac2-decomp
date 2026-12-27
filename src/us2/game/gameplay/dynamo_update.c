@@ -12,12 +12,14 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 #include "globals/pool_effect_slots.h"
 
 /* The launch record QueueMobyImpact takes. */
 
 /* The launcher's state. */
-typedef struct { char pad0[0x18]; char *target; } State;
+typedef struct { char pad0[0x18]; char *target; } DynamoState;
 
 extern PoolEffectSlots g_pool_effect_slots[3];
 extern UsageStat g_statistics_table[];
@@ -29,26 +31,22 @@ extern u32 g_frame_counter;
 extern u32 g_current_map_index;
 extern u8 g_dynamo_weapon_index __attribute__((nosda));
 
-extern char *FindNearestEligibleTarget(void *);
 extern void hud_add_moby_marker(float, float, float, void *, u32, void *, int, int, int);
-extern void AllocEffectSlot(void *, char *, int);
-extern void UpdateEffectSlots(void *);
-extern void lock_on_draw_sprites(void *);
 
 /* Update of the lock-on launcher: 0 clears the effect slots, 1 aims at the nearest target and
    waits for the fire button, 2 launches at it and starts three effects, 3 and 4 time the
    cool-down. */
 void dynamo_update_us2(Moby *moby)
 {
-    float dir[4];
-    float aim[4];
-    float pos[4];
-    HitInfo launch;
-    State *vars = moby->pvars;
-    float dist;
+    float to_target[4];
+    float muzzle_position[4];
+    float marker_position[4];
+    HitInfo hit;
+    DynamoState *vars = moby->pvars;
+    float distance;
     int i;
 
-    *(VecQuad *)dir = 0;
+    *(VecQuad *)to_target = 0;
     if (moby->state == 0) {
         for (i = 2; i >= 0; i--)
             g_pool_effect_slots[i].owner = 0;
@@ -58,7 +56,7 @@ void dynamo_update_us2(Moby *moby)
     moby_transform_joint_to_world(moby, 0, g_emitter_origin);
     if (g_hero.state.current == HERO_STATE_LOOK)
         stub_empty_8(0x1D, 1);
-    moby_transform_joint_to_world(moby, 0, aim);
+    moby_transform_joint_to_world(moby, 0, muzzle_position);
 
     switch (moby->state) {
     case 0:
@@ -69,11 +67,11 @@ void dynamo_update_us2(Moby *moby)
             break;
         vars->target = FindNearestEligibleTarget(moby);
         if (vars->target != 0) {
-            dist = fast_vec_dist((char *)g_camera.pos, vars->target + 0x10) * 0.02f;
-            qcopy(pos, vars->target + 0x10);
-            hud_add_moby_marker(math_fabs(0.9f - dist * 0.65f), 0.0f, 90.0f, moby, 0xFF0FFF0F, pos, 0x26,
+            distance = fast_vec_dist((char *)g_camera.pos, vars->target + 0x10) * 0.02f;
+            qcopy(marker_position, vars->target + 0x10);
+            hud_add_moby_marker(math_fabs(0.9f - distance * 0.65f), 0.0f, 90.0f, moby, 0xFF0FFF0F, marker_position, 0x26,
                           -1, 4);
-            FastVecSub(dir, vars->target + 0x10, aim);
+            FastVecSub(to_target, vars->target + 0x10, muzzle_position);
         }
         if (!(g_pad_state.pressed & g_hero.items[0].button_mask))
             break;
@@ -97,19 +95,19 @@ void dynamo_update_us2(Moby *moby)
         if (g_frame_counter > g_statistics_table[36].last_time)
             g_statistics_table[36].last_time = g_frame_counter;
         level = (WeaponRow *)&g_weapon_table[g_dynamo_weapon_index].is_weapon;
-        launch.flags = 0x10000;
+        hit.flags = 0x10000;
         g_statistics_table[36].level_mask = g_statistics_table[36].level_mask | (1 << g_current_map_index) | 0x80000000;
-        launch.damage = level->damage;
-        launch.has_push = 1;
-        launch.source = moby;
-        qcopy(&launch, dir);
-        vec_set_length_xy(&launch, &launch, 1.0f);
-        launch.strength = 2;
-        launch.push.f[2] = 1.0f;
-        launch.push.f[3] = HIT_PUSH_MARK;
-        launch.source_class = (u16)moby->oclass;
-        launch.kind = 3;
-        QueueMobyImpact(vars->target, &launch);
+        hit.damage = level->damage;
+        hit.has_push = 1;
+        hit.source = moby;
+        qcopy(&hit, to_target);
+        vec_set_length_xy(&hit, &hit, 1.0f);
+        hit.strength = 2;
+        hit.push.f[2] = 1.0f;
+        hit.push.f[3] = HIT_PUSH_MARK;
+        hit.source_class = (u16)moby->oclass;
+        hit.kind = 3;
+        QueueMobyImpact(vars->target, &hit);
         moby->state = 3;
         if (g_hero.grounded_frames) {
             g_dynamo_launch_mode = 15;

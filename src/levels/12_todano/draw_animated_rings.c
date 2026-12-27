@@ -20,12 +20,12 @@ typedef struct { Vec4 vertex[4]; unsigned int color[4]; float uv[4][2]; u64 tag[
 typedef struct { Vec4 column[4]; } RingMatrix;
 extern float g_ring_blast_max_radius __attribute__((sda));
 extern unsigned int g_ring_blast_color_a __attribute__((sda)), g_ring_blast_color_b __attribute__((sda));
-extern int g_ring_l12_texture_id __attribute__((sda));
+extern int g_ring_texture_id_l12 __attribute__((sda));
 extern int g_ring_gs_state_a __attribute__((sda)), g_ring_gs_state_b __attribute__((sda));
 extern float g_ring_z_scale __attribute__((sda));
 extern float g_ring_uv_u_table[][2] SDATA(D_L12_001B1CD0);
 /* Retail walks X through $gp and Y through an absolute cursor. */
-extern float g_ring_l12_uv_v_table[] NOT_SDA;
+extern float g_ring_uv_v_table_l12[] NOT_SDA;
 /* Draws the moby's blast ring: three thin bands, each a 30 degree segment repeated twelve times
    around the moby. The radius comes from pvars+0x6C; the fraction of the value at pvars+0x70
    animates band height and color, and the ring fades out as the radius nears its maximum. */
@@ -49,7 +49,7 @@ void DrawAnimatedRings(Moby *moby)
     if (alpha > 1.0f) alpha = 1.0f;
     else if (alpha < 0.0f) alpha = 0.0f;
     for (i = 0; i < 3; i++) {
-        packets[i].tag[1] = GetEffectTextureDescriptor(g_ring_l12_texture_id);
+        packets[i].tag[1] = GetEffectTextureDescriptor(g_ring_texture_id_l12);
         packets[i].tag[2] = GS_TEX1_SMOOTH;
         packets[i].tag[0] = 5;
         packets[i].tag[3] = ((u64)g_ring_gs_state_a << 2) | ((u64)g_ring_gs_state_b << 6) | 0x8000000000UL;
@@ -75,7 +75,7 @@ void DrawAnimatedRings(Moby *moby)
         for (j = 0; j < 4; j++) {
             packets[i].color[j] = color;
             packets[i].uv[j][0] = g_ring_uv_u_table[j][0];
-            packets[i].uv[j][1] = g_ring_l12_uv_v_table[j * 2];
+            packets[i].uv[j][1] = g_ring_uv_v_table_l12[j * 2];
         }
         phase = phase >= 0.666f ? phase + -0.666f : phase + 0.333f;
     }

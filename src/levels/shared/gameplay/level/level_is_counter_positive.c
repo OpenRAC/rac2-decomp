@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern int g_pause_block_counter __attribute__((sda));
 
@@ -9,7 +10,7 @@ extern unsigned int g_pad_raw_input_value;
 
 extern int g_frame_countdown_value __attribute__((sda));
 
-extern int ref_L01_00320B20_00;
+extern int g_requested_setting_b;
 
 /* Tells whether the counter is above zero. */
 int level_is_counter_positive(void)
@@ -35,11 +36,11 @@ void level_decrement_counter_clamped(void)
 /* Stores a value in a global setting. */
 void level_set_global_setting_value(int value)
 {
-    ref_L01_00320B20_00 = value;
+    g_requested_setting_b = value;
 }
 
 extern int g_current_game_mode_l00;
-extern int g_previous_l00_game_mode;
+extern int g_previous_game_mode_l00;
 extern int g_requested_game_mode_l00;
 extern int g_game_mode_stack_depth_l00 __attribute__((sda));
 extern int g_requested_mode_done_flag_l00 __attribute__((sda));
@@ -52,15 +53,13 @@ void pad_reset_input_state(int value)
 {
     g_current_game_mode_l00 = value;
     g_requested_game_mode_l00 = -2;
-    g_previous_l00_game_mode = value;
+    g_previous_game_mode_l00 = value;
     g_game_mode_stack_depth_l00 = 0;
     g_requested_mode_done_flag_l00 = 0;
 }
 
-
 /* The record at 0x88 of the second argument decides: arm it with the four
    sub-addresses and light bit 0x40 on the record's 0x94 word when it takes. */
-extern int ref_L00_00320DE0_00();
 
 /* Starts the attachment on the object when it has one, and marks it as started. */
 void moby_start_attachment(Moby *object, char *owner)
@@ -68,7 +67,7 @@ void moby_start_attachment(Moby *object, char *owner)
     char *record = owner;
 
     if (*(int *)(record + 0x88) != 0) {
-        if (ref_L00_00320DE0_00(object, *(int *)(record + 0x88), object->position, object->rot,
+        if (moby_transform_point_and_rotation_by_parent(object, *(int *)(record + 0x88), object->position, object->rot,
                                 object->position, object->rot) != 0)
             *(int *)(record + 0x94) = *(int *)(record + 0x94) | 0x40;
     }

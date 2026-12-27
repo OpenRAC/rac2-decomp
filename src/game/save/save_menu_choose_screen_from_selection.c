@@ -13,7 +13,7 @@ extern int g_save_menu_flags_flag_step;
 
 extern int g_save_menu_screen_flag_step;
 
-extern int ref_L00_00309638_01;
+extern int g_menu_panel_flag;
 
 extern MemoryCardState g_memcard_state_button_step;
 
@@ -21,7 +21,7 @@ extern unsigned int g_save_menu_flags_button_step;
 
 extern int g_save_menu_screen_button_step;
 
-extern int ref_L00_00309688_01;
+extern int g_menu_panel_active;
 
 extern MemoryCardState g_memcard_state_reset_step;
 
@@ -65,7 +65,7 @@ void save_menu_choose_screen_on_flag(void)
         g_save_menu_screen_flag_step = 3;
         return;
     }
-    if (ref_L00_00309638_01 != 0 || (g_save_menu_flags_flag_step & 2) != 0)
+    if (g_menu_panel_flag != 0 || (g_save_menu_flags_flag_step & 2) != 0)
         g_save_menu_screen_flag_step = 6;
 }
 
@@ -78,7 +78,7 @@ void save_menu_choose_screen_on_buttons(void)
     }
     if ((g_save_menu_flags_button_step & 0x20) != 0) {
         g_save_menu_flags_button_step ^= 0x20;
-        if (ref_L00_00309688_01 != 0)
+        if (g_menu_panel_active != 0)
             g_save_menu_screen_button_step = 23;
         else
             g_save_menu_screen_button_step = 5;

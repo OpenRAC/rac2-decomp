@@ -7,11 +7,11 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
-
 #include "moby_classes.h"
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RacerResetForRaceVars {
@@ -76,44 +76,43 @@ typedef struct RacerResetForRaceVars {
 typedef struct { Vec4 row[4]; } EffectMatrix4;
 
 /* Blend the nearby pressure-surface contact using a full64-byte inverse matrix. */
-void racer_update_boost_pad_contact_pal(unsigned char *object, EnemyHoverbikeVars *state) {
+void racer_update_boost_pad_contact_pal(Moby *object, EnemyHoverbikeVars *vars) {
     Vec4 delta;
     EffectMatrix4 inverse;
-    Moby *nearby;
+    Moby *pad;
     unsigned char *contact;
     int kind;
-    float distance;
-    if (state->group == -1) return;
-    GetFirstMobyInGroup(&nearby, state->group, 0, 0);
-    while (nearby) {
-        kind = nearby->oclass;
+    float distance_squared;
+    if (vars->group == -1) return;
+    GetFirstMobyInGroup(&pad, vars->group, 0, 0);
+    while (pad) {
+        kind = pad->oclass;
         if (kind == MOBY_CLASS_HOVERBOARD_BOOST_PAD || kind == MOBY_CLASS_CHILD_MOBY_STREAM) {
-            FastVecSub(&delta, nearby->position, object + 0x10);
-            distance = FastVecDot(&delta, &delta);
-            if (!(20.0f < distance)) {
+            FastVecSub(&delta, pad->position, object->position);
+            distance_squared = FastVecDot(&delta, &delta);
+            if (!(20.0f < distance_squared)) {
                 set_identity_matrix(&inverse);
-                matrix_from_basis_rows(&inverse, nearby->rot_rows);
+                matrix_from_basis_rows(&inverse, pad->rot_rows);
                 transform_vector(&delta, &delta, &inverse);
                 if (math_fabs(delta.f[0]) < 2.8f && math_fabs(delta.f[1]) < 1.25f && math_fabs(delta.f[2]) < 1.5f) {
-                    contact = nearby->pvars;
-                    if (state->skid_frames == 0 && ((unsigned char *)state->target)[0x20] != 3)
-                        PlayMobySound(0, 0, nearby);
-                    state->skid_frames = *(unsigned short *)contact;
+                    contact = pad->pvars;
+                    if (vars->skid_frames == 0 && ((unsigned char *)vars->target)[0x20] != 3)
+                        PlayMobySound(0, 0, pad);
+                    vars->skid_frames = *(unsigned short *)contact;
                 }
             }
         }
-        GetNextMobyInGroup(&nearby, nearby, 0, 0);
+        GetNextMobyInGroup(&pad, pad, 0, 0);
     }
-    if (state->skid_frames != 0) {
-        state->is_boosted = 1;
-        ApproachValue((float *)&state->effect_speed, 0.120000005f, 0.008f);
-        if (state->skid_frames) FastDecTimer((short *)&state->skid_frames);
+    if (vars->skid_frames != 0) {
+        vars->is_boosted = 1;
+        ApproachValue(&vars->effect_speed, 0.120000005f, 0.008f);
+        if (vars->skid_frames) FastDecTimer(&vars->skid_frames);
     } else {
-        state->is_boosted = 0;
-        ApproachValue((float *)&state->effect_speed, 0.0f, 0.004f);
+        vars->is_boosted = 0;
+        ApproachValue(&vars->effect_speed, 0.0f, 0.004f);
     }
 }
-
 
 /* racer_reset_for_race_pal, the PAL copy of racer_reset_for_race: the same C, where the rates become
    per-50 Hz-frame values (0.3691667f to 0.443f, 0.0116667f to 0.014f, 0.0333333f to 0.04f), the
@@ -122,15 +121,14 @@ void racer_update_boost_pad_contact_pal(unsigned char *object, EnemyHoverbikeVar
 extern LevelPath *g_paths_l04[];
 extern void anim_sample_key_track(void *, void *, void *, void *, float, float);
 extern void func_PAL_002A0F68(void *);
-extern void *moby_spawn_at_parent_pose(unsigned char *a0, void *a1, float f12);
 
-void racer_reset_for_race_pal(Moby *moby) {
-    RacerResetForRaceVars *vars = moby->pvars;
+void racer_reset_for_race_pal(Moby *racer) {
+    RacerResetForRaceVars *vars = racer->pvars;
     float rank_step;
     unsigned char *route;
     ((unsigned char *)vars)[0xA2] = ((unsigned char *)vars)[0x9C];
-    vec_copy(moby->position, (unsigned char *)vars + 0xB0);
-    vec_copy(moby->rot, (unsigned char *)vars + 0xC0);
+    vec_copy(racer->position, (unsigned char *)vars + 0xB0);
+    vec_copy(racer->rot, (unsigned char *)vars + 0xC0);
     ((unsigned char *)vars)[0xA0] = 0;
     rank_step = IntToFloat(((unsigned char *)vars)[0xA2]-1);
     vars->unk_134 = PAL_SPEED(0.36916667f) - rank_step * 0.014f - (1.0f - (float)vars->unk_1A8*0.1f)*PAL_SPEED(PER_SEC(2));
@@ -169,24 +167,24 @@ void racer_reset_for_race_pal(Moby *moby) {
     vars->unk_16C=math_random_float_range(-1.5f,1.5f);
     vars->unk_174=FloatToInt((math_random_float_range(3.0f,6.0f)*300.0f + 2.0f) * 0.16666667f);
     vars->unk_170=0;
-    moby->collision=moby->pclass->collision;
-    moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1400;
+    racer->collision=racer->pclass->collision;
+    racer->flags=(racer->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1400;
     if (!vars->child) {
-        vars->child=moby_spawn_at_parent_pose(moby,MOBY_CLASS_ENEMY_HOVERBIKE_RACER,0.25f);
+        vars->child=moby_spawn_at_parent_pose(racer,MOBY_CLASS_ENEMY_HOVERBIKE_RACER,0.25f);
         if (!vars->child) goto done;
     }
     {
-    Moby *child=vars->child;
-    child->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
+    Moby *rider=vars->child;
+    rider->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
     }
-    vec_copy((((unsigned char *)vars->child)+0x10), moby->position);
-    vec_copy((((unsigned char *)vars->child)+0xF0), moby->rot);
+    vec_copy((((unsigned char *)vars->child)+0x10), racer->position);
+    vec_copy((((unsigned char *)vars->child)+0xF0), racer->rot);
     (((unsigned char *)vars->child))[0x30]=0;
     func_PAL_002A0F68(vars->child);
     refresh_moby_spatial_bounds(vars->child);
 done:
     vars->unk_17E=0; vars->unk_17C=-1;
-    vars->unk_180=0; moby->state=2;
+    vars->unk_180=0; racer->state=2;
     vars->unk_120=-1;
     vars->unk_240=vars->unk_1C0=vars->unk_124=
     vars->unk_11C=vars->unk_1AC=vars->unk_1A0=vars->unk_19C=0;

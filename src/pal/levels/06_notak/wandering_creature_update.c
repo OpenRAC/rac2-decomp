@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-/* wandering_l06_creature_update_pal, the PAL copy of wandering_l06_creature_update: the same C at 50 Hz, with the
+/* wandering_creature_update_l06_pal, the PAL copy of wandering_creature_update_l06: the same C at 50 Hz, with the
    timers from math_random_int_range scaled by 5/6, frame counts and rates converted, and PAL callees. */
 #include "pvars/notak_wandering_creature.h"
 #include "structs/moby.h"
@@ -14,7 +14,7 @@ extern float g_creature_wander_time_b __attribute__((sda));
 extern int g_level_frame_count_l06;
 extern void notak_enemy_update_pal(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern void moby_l06_explode_and_remove_pal(char *);
+extern void moby_explode_and_remove_l06_pal(char *);
 extern int actor_set_glow_effect_pal(char *, char *, int);
 extern void actor_aim_head_at_hero(char *);
 extern int math_is_value_within_step_pal(char *, float);
@@ -24,10 +24,10 @@ extern void marker_update_pulse_pal(char *);
 
 
 /* Updates a wandering Notak creature: picks its state, wander target and head turns, then pulses its marker (PAL: 50 Hz timings). */
-void wandering_l06_creature_update_pal(Moby *obj)
+void wandering_creature_update_l06_pal(Moby *obj)
 {
     NotakWanderingCreatureVars *vars = obj->pvars;
-    char glow_dir[16];
+    char aim_vec[16];
     float angle, speed;
     int flags, anim;
     notak_enemy_update_pal(obj);
@@ -76,7 +76,7 @@ void wandering_l06_creature_update_pal(Moby *obj)
         break;
     case 3:
         flags = moby_dispatch_action_by_kind(obj,&vars->reaction.fade.timer);
-        if (flags & 1) moby_l06_explode_and_remove_pal(obj);
+        if (flags & 1) moby_explode_and_remove_l06_pal(obj);
         else if (flags & 2) {
             if (vars->mood == 1) {
                 moby_set_state(obj,6,2);
@@ -147,8 +147,8 @@ void wandering_l06_creature_update_pal(Moby *obj)
             if (obj->next_seq!=10) anim_start_blended_pal(obj,10,0,5);
             vars->move.last_frame = g_level_frame_count_l06;
         }
-        vec_scale_to_length(glow_dir,vars->move.velocity,1.0f);
-        actor_set_glow_effect_pal(obj,glow_dir,0);
+        vec_scale_to_length(aim_vec,vars->move.velocity,1.0f);
+        actor_set_glow_effect_pal(obj,aim_vec,0);
         if (vars->move.ground_height>=obj->position[2]) {
             moby_set_state(obj,5,2);
             vars->move.flags &= ~0x11;

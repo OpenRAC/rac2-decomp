@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Class 4882.
  * Its update: museum_exhibit_update.
@@ -15,7 +17,7 @@ typedef struct MuseumEffectVars {
     /* 0x46 */ u8 pad_46[0x2];
     /* 0x48 */ s32 duration;
     /* 0x4C */ s32 limit;
-    /* 0x50 */ void *holder;
+    /* 0x50 */ struct Moby *holder;
     /* 0x54 */ void *menu;
     /* 0x58 */ s32 completed;
     /* 0x5C */ s32 saved;

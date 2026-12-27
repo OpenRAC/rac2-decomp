@@ -32,25 +32,25 @@ extern unsigned short *g_moby_group_lists[];
 extern void group_draw_joint_glows(char *);
 
 /* Copies a shared counter value to every member of the object's group that has the same kind. It then schedules the group's glow effects. */
-void group_sync_counter(unsigned char *object, int *field)
+void group_sync_counter(Moby *object, int *field)
 {
     unsigned short *p;
     Moby *e;
     int offset;
 
     if (*field != g_level_frame_count) {
-        if (object[0x21] == 0xFF) {
+        if (object->group == 0xFF) {
             *field = g_level_frame_count;
         } else {
-            offset = (char *)field - *(char **)(object + 0x68);
-            for (p = g_moby_group_lists[object[0x21]];
-                 object[0x21] != 0xFF && object[0x21] <= g_moby_group_count && p != 0 &&
-                 ((p != 0 && (short)p[-1] >= 0) || p == g_moby_group_lists[object[0x21]]);
+            offset = (char *)field - (char *)object->pvars;
+            for (p = g_moby_group_lists[object->group];
+                 object->group != 0xFF && object->group <= g_moby_group_count && p != 0 &&
+                 ((p != 0 && (short)p[-1] >= 0) || p == g_moby_group_lists[object->group]);
                  p++) {
                 e = &g_moby_pool_start[*p & 0x7FFF];
                 if (e == 0)
                     break;
-                if (e->oclass == ((Moby *)object)->oclass)
+                if (e->oclass == object->oclass)
                     *(int *)(e->pvars + ((offset >> 2) << 2)) = g_level_frame_count;
             }
         }

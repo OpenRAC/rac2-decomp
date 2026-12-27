@@ -15,7 +15,7 @@ typedef struct L01DebrisHeader {
     unsigned char alpha, flags;
 } L01DebrisHeader;
 /* Creates one debris piece with a random speed, spin and size, and launches it from the given position. */
-char *debris_l01_spawn_piece(Moby *parent,int kind,void *position,void *rotation,int life,int mode,void *velocity,void *spin,void *dimensions,float speed)
+char *debris_spawn_piece_l01(Moby *parent,int kind,void *position,void *rotation,int life,int mode,void *velocity,void *spin,void *dimensions,float speed)
 {
     float temp[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));

@@ -14,7 +14,7 @@ extern void part_spawn_masked_debris(char *, int, float *, float, float, float, 
    area hit, offset 1.0 up. SpawnExplosion returns a pointer; a void prototype puts the
    stack constant 1 ahead of the 20.0f. */
 /* Blows the object up: sprays particles, pushes the hero away, then removes the object. */
-void moby_l06_explode_and_remove(Moby *object)
+void moby_explode_and_remove_l06(Moby *object)
 {
     Vec4 position, offset, impulse;
     char *origin = object->position;

@@ -5,7 +5,7 @@
 
 /*
  * Class 4364.
- * Its update: hit_l12_flash_update.
+ * Its update: hit_flash_update_l12.
  */
 typedef struct Flash4364Vars {
     /* 0x00 */ s32 unk_00;

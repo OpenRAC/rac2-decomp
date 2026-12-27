@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/gameplay.h"
 #include "globals/health_drain_slots.h"
 
 typedef struct {
@@ -19,7 +20,6 @@ extern char *g_reset_ptr_c;
 extern short g_reset_short_param;
 extern int g_reset_int_param;
 extern float g_reset_decay_factor;
-extern unsigned char *health_drain_slots_create(int unused);
 
 /* Empties the effect slots, calls health_drain_slots_create and installs the two banks of per-kind tuning,
    the kinds grouped alike in both banks. entry's initializer is overwritten before it is read. */

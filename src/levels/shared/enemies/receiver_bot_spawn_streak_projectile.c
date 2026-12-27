@@ -5,8 +5,7 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/audio.h"
-
-extern char *part_spawn_sized(char *, int, float, unsigned int, float, int);
+#include "game/particles.h"
 
 /* Creates a streaking projectile that flies along a direction with a trail, and tells the Receiver Bot owner that it fired. */
 char *receiver_bot_spawn_streak_projectile(void *position, Moby *owner, float *direction,

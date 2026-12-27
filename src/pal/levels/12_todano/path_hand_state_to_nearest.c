@@ -25,49 +25,49 @@ extern u8 *g_paths_l12[];
 void path_hand_state_to_nearest_pal(Moby *moby)
 {
     TrooperVars *state = moby->pvars;
-    Moby *nearest;
-    f32 nearest_dist;
-    f32 vec[4];
-    u16 *list_entry;
-    Moby *other;
-    TrooperVars *other_state;
-    f32 dist;
+    Moby *bestEntity;
+    f32 bestDistance;
+    f32 origin[4];
+    u16 *entry;
+    Moby *entity;
+    TrooperVars *entityState;
+    f32 distance;
 
     if (state->woken_path != -1) {
-        vec_copy(vec, g_paths_l12[state->woken_path] + 0x10);
-        nearest = 0;
-        nearest_dist = 100000.0f;
-        for (list_entry = g_moby_group_lists_l12[moby->group];
-             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l12 && list_entry != 0 &&
-             ((list_entry != 0 && (s16)list_entry[-1] >= 0) || list_entry == g_moby_group_lists_l12[moby->group]);
-             list_entry++) {
-            other = g_moby_pool_start_l12[0] + ((*list_entry & 0x7FFF) << 8);
-            if (other == 0)
+        vec_copy(origin, g_paths_l12[state->woken_path] + 0x10);
+        bestEntity = 0;
+        bestDistance = 100000.0f;
+        for (entry = g_moby_group_lists_l12[moby->group];
+             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l12 && entry != 0 &&
+             ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l12[moby->group]);
+             entry++) {
+            entity = g_moby_pool_start_l12[0] + ((*entry & 0x7FFF) << 8);
+            if (entity == 0)
                 break;
-            other_state = other->pvars;
-            dist = vec_distance_xy(other->position, vec);
-            if (other_state != 0 && (other_state->wake_flags & 1)) {
-                if (dist < nearest_dist) {
-                    nearest_dist = dist;
-                    nearest = other;
+            entityState = entity->pvars;
+            distance = vec_distance_xy(entity->position, origin);
+            if (entityState != 0 && (entityState->wake_flags & 1)) {
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    bestEntity = entity;
                 }
             }
         }
-        if (nearest != 0) {
-            TrooperVars *dest_state = nearest->pvars;
+        if (bestEntity != 0) {
+            TrooperVars *target = bestEntity->pvars;
 
-            dest_state->entry_path = state->entry_path;
-            dest_state->start_path = state->start_path;
-            dest_state->fight_path = state->fight_path;
-            dest_state->after_entry_path = state->after_entry_path;
-            dest_state->woken_path = state->woken_path;
-            dest_state->sleep_area = state->sleep_area;
-            dest_state->awake_area = state->awake_area;
-            dest_state->alert_timer = PAL_FRAMES(g_guard_cooldown_max);
-            dest_state->path = state->woken_path;
-            dest_state->was_woken = 1;
-            dest_state->wake_flags = 2;
-            dest_state->keeps_moving = state->keeps_moving;
+            target->entry_path = state->entry_path;
+            target->start_path = state->start_path;
+            target->fight_path = state->fight_path;
+            target->after_entry_path = state->after_entry_path;
+            target->woken_path = state->woken_path;
+            target->sleep_area = state->sleep_area;
+            target->awake_area = state->awake_area;
+            target->alert_timer = PAL_FRAMES(g_guard_cooldown_max);
+            target->path = state->woken_path;
+            target->was_woken = 1;
+            target->wake_flags = 2;
+            target->keeps_moving = state->keeps_moving;
         }
     }
 }

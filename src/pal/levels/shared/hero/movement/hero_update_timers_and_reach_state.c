@@ -10,6 +10,7 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+
 extern int g_level_frame_count_alt2;
 extern Moby *g_target_list_l01[];
 extern unsigned char g_sound_record_table_tail[];
@@ -22,7 +23,7 @@ extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(v
  * src/overlays/shared/hero_vehicle_and_collision.c. */
 void hero_update_timers_and_reach_state_pal(void) {
     Moby *moby;
-    unsigned char *pos, *hero;
+    unsigned char *moby_pos, *hero_pos;
     float sum[4], delta[4];
     int i, count, history_index, first_index, second_index;
     if (!g_hero.tilt_disabled) hero_ease_lean_to_upright_pal();
@@ -102,14 +103,14 @@ void hero_update_timers_and_reach_state_pal(void) {
     }
     if (g_hero.charge_hit_timer) {
         for (i = 0;(moby = g_target_list_l01[i]) != 0;i++) {
-            if (moby_is_in_special_class_range(moby) || (moby && (unsigned char *)moby->pclass && moby->pclass->type == 22)) {
+            if (moby_is_in_special_class_range(moby) || (moby && moby->pclass && moby->pclass->type == 22)) {
                 if ((g_level_frame_count_alt2&7) == (((int)moby>>8)&7) || !math_random_int_below(4)) {
-                    hero = (HeroMotion *)g_hero.motion.pos;
-                    pos = ((unsigned char *)moby->position);
-                    if (fast_vec_dist(hero, pos)<15.37f) {
-                        FastVecSub(sum, pos, hero);
+                    hero_pos = (HeroMotion *)g_hero.motion.pos;
+                    moby_pos = moby->position;
+                    if (fast_vec_dist(hero_pos, moby_pos)<15.37f) {
+                        FastVecSub(sum, moby_pos, hero_pos);
                         vec_scale_to_length(sum, sum, 1.7f);
-                        moby_queue_hit(moby, (int)g_hero.moby, 0x4000000, hero, sum, 1.0f);
+                        moby_queue_hit(moby, (int)g_hero.moby, 0x4000000, hero_pos, sum, 1.0f);
                     }
                 }
             }
@@ -139,8 +140,8 @@ void hero_update_timers_and_reach_state_pal(void) {
 history_done:
     hero_update_landing_slide_pal();
     {
-        unsigned char *body_center = g_hero.motion.body_center;
-        hero_build_relative_point(body_center, 1, 0, 0, 0.7f);
+        unsigned char *bodyCenter = g_hero.motion.body_center;
+        hero_build_relative_point(bodyCenter, 1, 0, 0, 0.7f);
         if (!(g_level_frame_count_alt2&3)) {
             if (g_hero_reach_flag) {
                 g_hero.reach_distance = 14;
@@ -158,9 +159,9 @@ history_done:
     }
     else qcopy(g_hero.motion.near_ground_point, g_hero.motion.body_center);
     {
-        Moby *held_moby = g_hero.lock_moby;
-        if (held_moby) {
-            if (!(held_moby->flags&0x1000) || held_moby == g_hero.ground_moby) g_hero.lock_moby = 0;
+        Moby *heldMoby = g_hero.lock_moby;
+        if (heldMoby) {
+            if (!(heldMoby->flags&0x1000) || heldMoby == g_hero.ground_moby) g_hero.lock_moby = 0;
             if (g_hero.lock_moby && g_hero.items[0].item_id != ITEM_TRACTOR_BEAM) g_hero.lock_moby = 0;
         }
     }

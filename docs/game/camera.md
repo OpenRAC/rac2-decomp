@@ -112,5 +112,5 @@ a time: `cam_claim_request_slot` gives it to the higher priority, `cam_release_r
 
 ## What is still raw
 
-`Camera.type_data` holds something else for each type, so some code still reads it by offset. `g_camera_defs_l00` is
-not typed yet in most files. See `UpdatePathCamera` for both.
+`Camera.type_data` holds something else for each type of camera, so some code still reads it by offset: see
+`UpdatePathCamera`. The table of the cameras of a level (`g_camera_defs_l00`) has the type `CameraDef`.

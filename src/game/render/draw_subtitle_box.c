@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/render.h"
+#include "game/gameplay.h"
 #include "globals/subtitle_state.h"
 #include "globals/subtitle_entry.h"
 
@@ -14,7 +15,6 @@ extern unsigned char g_is_pal_video[] __attribute__((sda));
 #define SUBTITLE_BOX_SETTING (g_is_pal_video[5])
 
 extern void hud_draw_box_frame(int alpha, int color, float top, float bottom, float left, float right);
-extern void subtitle_empty_b(void);
 
 /* Draws the subtitle box and its text, growing, showing and shrinking it by state. */
 void DrawSubtitleBox(void)

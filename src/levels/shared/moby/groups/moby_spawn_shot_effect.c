@@ -6,10 +6,8 @@
 #include "vector_math.h"
 #include "game/render.h"
 
-
-extern void gfx_draw_energy_blast(char *);
 extern float g_shot_base_speed __attribute__((sda));
-extern float g_shot_l05_speed_scale __attribute__((sda));
+extern float g_shot_speed_scale_l05 __attribute__((sda));
 extern float g_shot_life_distance __attribute__((sda));
 extern float g_shot_effect_start __attribute__((sda));
 extern float g_shot_effect_end __attribute__((sda));
@@ -30,7 +28,7 @@ char *moby_spawn_shot_effect(Moby *owner, void *pos, void *dir, int color1, int 
         vars = effect->pvars;
         vars->kind = kind;
         speed = base_speed * (1.0f / 60.0f);
-        if (kind) speed = g_shot_l05_speed_scale * (1.0f / 60.0f);
+        if (kind) speed = g_shot_speed_scale_l05 * (1.0f / 60.0f);
         effect->state = 0;
         effect->update_dist = 0xFF;
         life = FloatToInt(g_shot_life_distance / speed);

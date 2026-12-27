@@ -36,7 +36,7 @@ void burst_update(Moby *moby)
         part_explode_object_into_pieces(moby, &g_burst_piece_param_c, &g_burst_piece_param_b, &g_burst_piece_param_a,
                           0xFFFF, 0, -1, 7, 0xFFFF, 0xFF, 0);
         part_spawn_scaled_bolts(moby, 5, 4.0f);
-        moby_l00_spawn_child(moby, 0x12A0, 0);
+        moby_spawn_child_l00(moby, 0x12A0, 0);
         DeleteMoby(moby);
         break;
     }

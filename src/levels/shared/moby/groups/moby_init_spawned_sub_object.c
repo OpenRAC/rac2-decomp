@@ -12,7 +12,7 @@ extern void moby_clear_links(char *object);
 
 extern void follower_set_state(char *object, int value);
 
-extern void moby_l05_set_state_value(char *object, int value);
+extern void moby_set_state_value_l05(char *object, int value);
 
 extern void follower_start_random_push(char *object);
 
@@ -48,7 +48,7 @@ void moby_init_spawned_sub_object(Moby *object, int flag)
     g_level_challenge_state_l05.objectives = g_level_challenge_state_l05.objectives + 1;
     moby_clear_links(object);
     follower_set_state(object, 1);
-    moby_l05_set_state_value(object, 1);
+    moby_set_state_value_l05(object, 1);
     if (flag)
         follower_start_random_push(object);
     if (((int *)&g_level_challenge_state_l05)[13] == 1)

@@ -5,9 +5,6 @@
 #include "game/camera.h"
 #include "game/math.h"
 
-extern int cam_follow_update_target(void *target, void *a1);
-extern void cam_orbit_init(void *target);
-
 /* Each helper accesses this five-float prefix only; the complete global
  * object extent remains unknown. GP access is proved independently by the
  * retail call sites, rather than inferred from this partial view size. */

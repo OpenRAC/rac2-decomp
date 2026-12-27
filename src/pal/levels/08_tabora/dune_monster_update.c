@@ -10,9 +10,10 @@
 #include "game/gameplay.h"
 #include "structs/camera.h"
 #include "structs/moby.h"
+#include "game/save.h"
 
-extern CheckpointState g_level_l08_state;
-extern CheckpointState g_level_l08_checkpoint;
+extern CheckpointState g_level_state_l08;
+extern CheckpointState g_level_checkpoint_l08;
 
 /* dune_monster_update_pal, the PAL copy of dune_monster_update: the same C at 50 Hz. Both math_random_int_range
  * results are scaled by ((s32)(x) * 5 + 2) / 6, with their arguments unchanged; 240 becomes 200,
@@ -40,36 +41,34 @@ extern int ClaimTaboraSlot(char *, int, int);
 extern float FastDiffRots(float, float);
 extern void dune_monster_sweep_attack(char *);
 extern void group_advance_turn(char *);
-extern int slot_release_by_key(char *);
 extern void group_remove_member(char *);
 extern void hover_update_follow_counters_pal(char *);
-extern void UpdateNearestTarget(char *, void *);
 
 /* Per-frame state machine of a level-08 moby: wait for its trigger, rise above and sink
    below the height at +0x1C4, patrol and attack, recover
    from a hit, and on death spawn a replacement moby and clear its saved flag bits.
    Case 0 of the patrol switch repeats case 4's attack check; jump2 cross-jumps them. */
-void dune_monster_update_pal(Moby *moby) {
+void dune_monster_update_pal(Moby *actor) {
     DesertDuneMonsterVars *vars;
     float local[4] __attribute__((aligned(16)));
     float local2[4] __attribute__((aligned(16)));
     int ready;
     int flags;
     float angle;
-    if (!moby_is_in_selected_zone(moby->position)) return;
-    vars = moby->pvars;
-    if (moby->state == 0) {
-        u16 id = ((u16)moby->uid);
+    if (!moby_is_in_selected_zone(actor->position)) return;
+    vars = actor->pvars;
+    if (actor->state == 0) {
+        u16 id = ((u16)actor->uid);
         int bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
         if ((id & 1) ? (((bits >> 4) & 7) != 0) : ((bits & 7) != 0)) {
-            DeleteMoby(moby);
+            DeleteMoby(actor);
             return;
         }
-        hover_init_defaults_pal(moby);
+        hover_init_defaults_pal(actor);
     }
-    if (vec_distance_xy(moby->position, g_camera_l08.pos) > (float)moby->update_dist) return;
-    creature_update_hit_reaction_pal(moby);
-    switch (moby->state) {
+    if (vec_distance_xy(actor->position, g_camera_l08.pos) > (float)actor->update_dist) return;
+    creature_update_hit_reaction_pal(actor);
+    switch (actor->state) {
     case 0: break;
     case 1: {
         int condition;
@@ -78,17 +77,17 @@ void dune_monster_update_pal(Moby *moby) {
         case 0:
         case 1:
             if (!math_random_int_below(7)) {
-                SelectNearestListedMoby(moby, vars->search_center, (float)moby->draw_dist, 0.0f,
+                SelectNearestListedMoby(actor, vars->search_center, (float)actor->draw_dist, 0.0f,
                     vars->plane_list_index_1D0, -1, vars->face_box_index_1D4, -1);
                 if (vars->mood != 2)
-                    condition = ~vec_apply_scaled_value(moby, (float)moby->draw_dist);
+                    condition = ~vec_apply_scaled_value(actor, (float)actor->draw_dist);
                 else break;
                 goto ready_nonzero;
             }
             break;
         case 2:
-            if (moby->command) {
-                moby->command = 0;
+            if (actor->command) {
+                actor->command = 0;
                 ready = 1;
             }
             break;
@@ -99,17 +98,17 @@ ready_nonzero:
             ready = condition != 0;
             break;
         }
-        if (moby->command & 2) {
-            moby->command = 0;
+        if (actor->command & 2) {
+            actor->command = 0;
             ready = 1;
         }
-        if (ready && vec_apply_scaled_value(moby, (float)moby->draw_dist) != -1) {
-            moby->update_dist = vars->wake_range;
+        if (ready && vec_apply_scaled_value(actor, (float)actor->draw_dist) != -1) {
+            actor->update_dist = vars->wake_range;
             qzero(vars->movement);
-            if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
-            moby->in_view = 1;
-            moby->flags &= 0xFFFE;
-            moby_set_state(moby, 2, -1);
+            if (actor->next_seq != 1) anim_start_blended(actor, 1, 0, 10);
+            actor->in_view = 1;
+            actor->flags &= 0xFFFE;
+            moby_set_state(actor, 2, -1);
             g_camera_l08.shake[0].amplitude = 0.25f;
             g_camera_l08.shake[0].frames = 32;
             g_camera_l08.shake[0].frames_max = 0;
@@ -122,129 +121,129 @@ ready_nonzero:
     }
     case 2: {
         float height;
-        if (flag_set_first_pending(moby)) PlayMobySound(0, 0, moby);
-        math_step_value_toward_target(&moby->position[2], vars->target_z, &vars->movement[2],
+        if (flag_set_first_pending(actor)) PlayMobySound(0, 0, actor);
+        math_step_value_toward_target(&actor->position[2], vars->target_z, &vars->movement[2],
             0.012f, 0.006f, PAL_SPEED(PER_SEC(32)));
         height = vars->height;
-        if (moby->position[2] < height + 1.5f) {
-            qcopy(local, moby->position);
+        if (actor->position[2] < height + 1.5f) {
+            qcopy(local, actor->position);
             local[2] = height;
-            part_spawn_dust_burst_motion_pal(moby, local, 8, 10.0f, 4.0f, 4.0f, 0.0f, 0.25f, 3.5f);
+            part_spawn_dust_burst_motion_pal(actor, local, 8, 10.0f, 4.0f, 4.0f, 0.0f, 0.25f, 3.5f);
         }
-        if (moby->anim_flags & 2) {
-            ((int)moby->collision) = moby->pclass->collision;
-            moby->flags |= 0x1000;
-            creature_pick_random_target(moby);
-            if (moby->next_seq != (rand() & 1) + 4)
-                anim_start_blended(moby, (rand() & 1) | 4, 0, 10);
-            moby_set_state(moby, 4, 0);
+        if (actor->anim_flags & 2) {
+            ((int)actor->collision) = actor->pclass->collision;
+            actor->flags |= 0x1000;
+            creature_pick_random_target(actor);
+            if (actor->next_seq != (rand() & 1) + 4)
+                anim_start_blended(actor, (rand() & 1) | 4, 0, 10);
+            moby_set_state(actor, 4, 0);
         }
         break;
     }
     case 3: {
         float height;
-        math_step_value_toward_target(&moby->position[2], vars->height - 1.5f, &vars->movement[2],
+        math_step_value_toward_target(&actor->position[2], vars->height - 1.5f, &vars->movement[2],
             0.012f, 0.006f, PAL_SPEED(PER_SEC(32)));
-        FastVecSub(local, vars->spawn_position, moby->position);
+        FastVecSub(local, vars->spawn_position, actor->position);
         FastVecScale(local, local, 0.025f);
         local[2] = 0.0f;
-        FastVecAdd(moby->position, moby->position, local);
+        FastVecAdd(actor->position, actor->position, local);
         height = vars->height;
-        if (moby->position[2] < height + 1.5f) {
-            qcopy(local2, moby->position);
+        if (actor->position[2] < height + 1.5f) {
+            qcopy(local2, actor->position);
             local2[2] = height;
-            part_spawn_dust_burst_motion_pal(moby, local2, 8, 10.0f, 4.0f, 4.0f, 0.0f, 0.25f, 3.5f);
+            part_spawn_dust_burst_motion_pal(actor, local2, 8, 10.0f, 4.0f, 4.0f, 0.0f, 0.25f, 3.5f);
         }
-        if (moby->position[2] < vars->height - 1.4f && !moby->seq) {
-            part_spawn_dust_burst_motion_pal(moby, moby->position, 8, 10.0f, 4.0f, 2.0f, 0.0f, 0.25f, 3.5f);
-            ((int)moby->collision) = 0;
-            moby->flags &= 0xEFFF;
-            moby->position[2] = vars->height;
-            if (moby->next_seq) anim_start_blended(moby, 0, 0, 2);
-            moby_set_state(moby, 1, -1);
-            moby->update_dist = vars->wander_radius;
+        if (actor->position[2] < vars->height - 1.4f && !actor->seq) {
+            part_spawn_dust_burst_motion_pal(actor, actor->position, 8, 10.0f, 4.0f, 2.0f, 0.0f, 0.25f, 3.5f);
+            ((int)actor->collision) = 0;
+            actor->flags &= 0xEFFF;
+            actor->position[2] = vars->height;
+            if (actor->next_seq) anim_start_blended(actor, 0, 0, 2);
+            moby_set_state(actor, 1, -1);
+            actor->update_dist = vars->wander_radius;
         }
         break;
     }
     case 4:
         if (!math_random_int_below(7))
-            SelectNearestListedMoby(moby, vars->search_center, (float)moby->draw_dist, 60.0f,
+            SelectNearestListedMoby(actor, vars->search_center, (float)actor->draw_dist, 60.0f,
                 vars->plane_list_index_1D8, vars->corner_box_index, vars->face_box_index_1DC, -1);
-        if (vec_distance_xy(moby->position, vars->search_center) < 8.0f) vars->alert_frames = 100;
-        switch (moby->behavior) {
+        if (vec_distance_xy(actor->position, vars->search_center) < 8.0f) vars->alert_frames = 100;
+        switch (actor->behavior) {
         case 1:
             if (!vars->idle_delay) {
                 u16 timer;
                 vars->idle_delay = PAL_FRAMES(math_random_int_range(240, 480));
-                if (moby->next_seq != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
-                timer = moby->state_time;
-                moby_set_state(moby, 4, 0);
-                moby->state_time = timer;
+                if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, math_random_int_range(15, 30));
+                timer = actor->state_time;
+                moby_set_state(actor, 4, 0);
+                actor->state_time = timer;
             }
             if (vars->mood != 2 && !vars->chase_frames) {
-                if (moby->next_seq != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
-                moby->update_dist = 255;
-                moby_set_state(moby, 4, 2);
+                if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, math_random_int_range(15, 30));
+                actor->update_dist = 255;
+                moby_set_state(actor, 4, 2);
             }
             break;
         case 0:
-            if (moby_move_to_target_braking_pal(moby, 5.5f, 5.5f, 1,
-                fast_arc_tan(vars->search_center[0] - moby->position[0],
-                             vars->search_center[1] - moby->position[1]), 0.0f, 0.0f)) vars->idle_delay = 0;
+            if (moby_move_to_target_braking_pal(actor, 5.5f, 5.5f, 1,
+                fast_arc_tan(vars->search_center[0] - actor->position[0],
+                             vars->search_center[1] - actor->position[1]), 0.0f, 0.0f)) vars->idle_delay = 0;
             if (!vars->idle_delay) {
-                if (moby->state_time < 60) {
+                if (actor->state_time < 60) {
                     u16 timer;
-                    creature_pick_random_target(moby);
+                    creature_pick_random_target(actor);
                     vars->idle_delay = PAL_FRAMES(math_random_int_range(90, 180));
-                    if (moby->next_seq != (rand() & 1) + 2)
-                        anim_start_blended(moby, (rand() & 1) | 2, 0, 30);
-                    timer = moby->state_time;
-                    moby_set_state(moby, 4, 1);
-                    moby->state_time = timer;
+                    if (actor->next_seq != (rand() & 1) + 2)
+                        anim_start_blended(actor, (rand() & 1) | 2, 0, 30);
+                    timer = actor->state_time;
+                    moby_set_state(actor, 4, 1);
+                    actor->state_time = timer;
                 } else {
                     vars->idle_delay = 32767;
                     qcopy(vars->wander_point, vars->spawn_position);
-                    vars->wander_point[2] = moby->position[2];
-                    moby_set_state(moby, 4, 4);
+                    vars->wander_point[2] = actor->position[2];
+                    moby_set_state(actor, 4, 4);
                 }
             }
             /* Same check as case 4; jump2 cross-jumps the two, sharing the call above. */
             if (vars->mood != 2 && !vars->chase_frames) {
-                if (moby->next_seq != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
-                moby->update_dist = 255;
-                moby_set_state(moby, 4, 2);
+                if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, math_random_int_range(15, 30));
+                actor->update_dist = 255;
+                moby_set_state(actor, 4, 2);
             }
             goto patrol_heading;
         case 4:
-            if (moby_move_to_target_braking_pal(moby, 5.5f, 5.5f, 1,
-                fast_arc_tan(vars->search_center[0] - moby->position[0],
-                             vars->search_center[1] - moby->position[1]), 0.0f, 0.0f)) {
-                if (moby->next_seq) anim_start_blended(moby, 0, 0, 180);
-                moby_set_state(moby, 3, -1);
+            if (moby_move_to_target_braking_pal(actor, 5.5f, 5.5f, 1,
+                fast_arc_tan(vars->search_center[0] - actor->position[0],
+                             vars->search_center[1] - actor->position[1]), 0.0f, 0.0f)) {
+                if (actor->next_seq) anim_start_blended(actor, 0, 0, 180);
+                moby_set_state(actor, 3, -1);
             }
             if (vars->mood != 2 && !vars->chase_frames) {
-                if (moby->next_seq != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
-                moby->update_dist = 255;
-                moby_set_state(moby, 4, 2);
+                if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, math_random_int_range(15, 30));
+                actor->update_dist = 255;
+                moby_set_state(actor, 4, 2);
             }
             goto patrol_heading;
         case 2:
-            creature_compute_aim_point(moby);
+            creature_compute_aim_point(actor);
             vars->wander_point[2] = vars->target_z;
             if (FastDecTimer(&vars->alert_frames)) {
-                moby_move_to_target_braking_pal(moby, 5.5f, 5.5f, 1,
-                    fast_arc_tan(vars->search_center[0] - moby->position[0],
-                                 vars->search_center[1] - moby->position[1]), 0.0f, 0.0f);
+                moby_move_to_target_braking_pal(actor, 5.5f, 5.5f, 1,
+                    fast_arc_tan(vars->search_center[0] - actor->position[0],
+                                 vars->search_center[1] - actor->position[1]), 0.0f, 0.0f);
             } else {
-                moby_move_to_target_braking_pal(moby, 32.0f, 12.0f, 1,
-                    fast_arc_tan(vars->search_center[0] - moby->position[0],
-                                 vars->search_center[1] - moby->position[1]), 0.0f, 0.0f);
+                moby_move_to_target_braking_pal(actor, 32.0f, 12.0f, 1,
+                    fast_arc_tan(vars->search_center[0] - actor->position[0],
+                                 vars->search_center[1] - actor->position[1]), 0.0f, 0.0f);
             }
-            if (moby->anim_flags & 2) {
+            if (actor->anim_flags & 2) {
                 if (FastVecLength(vars->movement) < PAL_SPEED(PER_SEC(1))) {
-                    if (moby->next_seq != (rand() & 1) + 4)
-                        anim_start_blended(moby, (rand() & 1) | 4, 0, 10);
-                } else if (moby->next_seq != 6) anim_start_blended(moby, 6, 0, 10);
+                    if (actor->next_seq != (rand() & 1) + 4)
+                        anim_start_blended(actor, (rand() & 1) | 4, 0, 10);
+                } else if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, 10);
             }
             if (vars->mood == 2) {
                 if (!FastDecTimer(&vars->patrol_delay)) goto patrol_heading;
@@ -252,47 +251,47 @@ ready_nonzero:
             }
             if (vars->chase_frames >= 200) {
 resume_patrol:
-            if (moby->next_seq != (rand() & 2) + 2)
-                anim_start_blended(moby, (rand() & 2) + 2, 0, 10);
-            moby->update_dist = vars->wake_range;
-            moby_set_state(moby, 4, 0);
+            if (actor->next_seq != (rand() & 2) + 2)
+                anim_start_blended(actor, (rand() & 2) + 2, 0, 10);
+            actor->update_dist = vars->wake_range;
+            moby_set_state(actor, 4, 0);
             } else {
                 vars->patrol_delay = 200;
-                if (!((moby->group != 255 &&
+                if (!((actor->group != 255 &&
                         (*(int *)((vars->attack_turn))) != vars->turn_in_group) ||
-                    !FastDecTimer(&vars->claim_frames) || !ClaimTaboraSlot(moby, 1, 0) ||
+                    !FastDecTimer(&vars->claim_frames) || !ClaimTaboraSlot(actor, 1, 0) ||
                     vars->chase_frames)) {
                     vars->sweep = -DEG(45);
                     vars->sweep_direction = 1.0f;
                     vars->has_claim = 0;
                     vars->speed_21C = 0;
                     vars->attack_count = 0;
-                    if (moby->next_seq != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
-                    moby_set_state(moby, 4, 3);
+                    if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, math_random_int_range(15, 30));
+                    moby_set_state(actor, 4, 3);
                     vars->attack_phase = 0;
-                    moby->update_dist = 255;
+                    actor->update_dist = 255;
                 }
             }
             goto patrol_heading;
         case 3:
-            creature_compute_aim_point(moby);
-            angle = fast_arc_tan(vars->search_center[0] - moby->position[0],
-                                 vars->search_center[1] - moby->position[1]);
+            creature_compute_aim_point(actor);
+            angle = fast_arc_tan(vars->search_center[0] - actor->position[0],
+                                 vars->search_center[1] - actor->position[1]);
             if (FastDecTimer(&vars->alert_frames)) {
-                moby_move_to_target_braking_pal(moby, 5.5f, 5.5f, 1, angle, 0.0f,
-                    -fast_arc_tan(vec_distance_xy(moby->position, vars->goal),
-                        vars->goal[2] - moby->position[2]));
+                moby_move_to_target_braking_pal(actor, 5.5f, 5.5f, 1, angle, 0.0f,
+                    -fast_arc_tan(vec_distance_xy(actor->position, vars->goal),
+                        vars->goal[2] - actor->position[2]));
             } else {
-                moby_move_to_target_braking_pal(moby, 32.0f, 12.0f, 1, angle, 0.0f,
-                    -fast_arc_tan(vec_distance_xy(moby->position, vars->goal),
-                        vars->goal[2] - moby->position[2]));
+                moby_move_to_target_braking_pal(actor, 32.0f, 12.0f, 1, angle, 0.0f,
+                    -fast_arc_tan(vec_distance_xy(actor->position, vars->goal),
+                        vars->goal[2] - actor->position[2]));
             }
             switch (vars->attack_phase) {
             case 0:
                 if (FastDiffRots(angle, vars->speed_208) < DEG(40)) {
                     vars->sweep = -DEG(45);
                     vars->sweep_direction = 1.0f;
-                    if (moby->next_seq != 7) anim_start_blended(moby, 7, 0, math_random_int_range(8, 15));
+                    if (actor->next_seq != 7) anim_start_blended(actor, 7, 0, math_random_int_range(8, 15));
                     vars->attack_phase = 1;
                 }
                 break;
@@ -332,57 +331,57 @@ sweep_done:
                     vars->attack_phase = 5;
                 }
 attack_move:
-                dune_monster_sweep_attack(moby);
+                dune_monster_sweep_attack(actor);
                 break;
             case 5:
-                group_advance_turn(moby);
-                slot_release_by_key(moby);
+                group_advance_turn(actor);
+                slot_release_by_key(actor);
                 vars->has_claim = 0;
                 vars->claim_frames = 75;
-                if (moby->next_seq != 6) anim_start_blended(moby, 6, 0, math_random_int_range(8, 15));
-                moby_set_state(moby, 4, 0);
+                if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, math_random_int_range(8, 15));
+                moby_set_state(actor, 4, 0);
                 break;
             default: break;
 
             }
             if (vars->mood == 2 || vars->chase_frames >= 200) {
-                group_advance_turn(moby);
-                slot_release_by_key(moby);
+                group_advance_turn(actor);
+                slot_release_by_key(actor);
                 vars->claim_frames = 0;
-                if (moby->next_seq != 6) anim_start_blended(moby, 6, 0, math_random_int_range(8, 15));
-                moby->update_dist = vars->wake_range;
-                moby_set_state(moby, 4, 0);
+                if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, math_random_int_range(8, 15));
+                actor->update_dist = vars->wake_range;
+                moby_set_state(actor, 4, 0);
             } else vars->patrol_delay = 200;
 patrol_heading:
-            moby->rot[2] = vars->speed_208;
+            actor->rot[2] = vars->speed_208;
             break;
         }
         break;
     case 5:
-        moby->update_dist = 255;
-        moby->draw_dist = 255;
-        slot_release_by_key(moby);
+        actor->update_dist = 255;
+        actor->draw_dist = 255;
+        slot_release_by_key(actor);
         vars->hit_frames++;
-        flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
-        vars->speed_208 = moby->rot[2];
-        if (flags & 1) moby_set_state(moby, 6, -1);
+        flags = moby_dispatch_action_by_kind(actor, &vars->reaction.fade.timer);
+        vars->speed_208 = actor->rot[2];
+        if (flags & 1) moby_set_state(actor, 6, -1);
         else if ((flags & 2) || (*(s16 *)&vars->hit_frames) >= 96) {
             if (vars->info.health > 0.0f) {
                 qzero(vars->push);
                 vars->reaction.phase = 2;
-                if (moby->next_seq != 4) anim_start_blended(moby, 4, 0, 40);
+                if (actor->next_seq != 4) anim_start_blended(actor, 4, 0, 40);
                 vars->hit_frames = 0;
                 qzero(vars->movement);
-                moby->update_dist = vars->wake_range;
-                moby_set_state(moby, 4, 2);
-                group_advance_turn(moby);
-            } else moby_set_state(moby, 6, -1);
+                actor->update_dist = vars->wake_range;
+                moby_set_state(actor, 4, 2);
+                group_advance_turn(actor);
+            } else moby_set_state(actor, 6, -1);
         }
-        if ((flags & 4) || moby->position[2] < vars->height + 1.5f) {
+        if ((flags & 4) || actor->position[2] < vars->height + 1.5f) {
             vars->hit_frames++;
-            qcopy(local, moby->position);
+            qcopy(local, actor->position);
             local[2] = vars->height;
-            part_spawn_dust_burst_motion_pal(moby, local, 10, 14.0f, 6.0f, 5.5f, 0.0f, 0.5f, 4.0f);
+            part_spawn_dust_burst_motion_pal(actor, local, 10, 14.0f, 6.0f, 5.5f, 0.0f, 0.5f, 4.0f);
         }
         break;
     case 6:
@@ -390,7 +389,7 @@ patrol_heading:
         Moby *child;
         u16 id;
         u8 *bits;
-        slot_release_by_key(moby);
+        slot_release_by_key(actor);
         child = CreateMoby(MOBY_CLASS_ORB);
         if (!child) break;
         child->alpha = 80;
@@ -400,19 +399,19 @@ patrol_heading:
         child->in_view = 1;
         child->state = 0;
         child->command = 0;
-        qcopy(child->position, moby->position);
+        qcopy(child->position, actor->position);
         if (vars->height != 0.0f) child->position[2] = vars->height;
-        (*(char * *)((child->pvars) + 4)) = moby;
+        (*(char * *)((child->pvars) + 4)) = actor;
         refresh_moby_spatial_bounds(child);
         moby_copy_hero_light(child);
-        if (moby->state == 7)
-            SpawnExplosionEffects(moby, vars->movement, 0, 0.0f, 0.0f, 20, 6, 32,
+        if (actor->state == 7)
+            SpawnExplosionEffects(actor, vars->movement, 0, 0.0f, 0.0f, 20, 6, 32,
                 8.0f, 4.0f, 9.0f, 2.0f, -1, 30.0f, 1, 2, -1, 0, 0x810001);
-        group_remove_member(moby);
-        SetDeathBits(moby, 0, 3);
-        g_level_l08_state.mobys.gone[moby->uid] = 0;
-        g_level_l08_checkpoint.mobys.gone[moby->uid] = 0;
-        id = ((u16)moby->uid);
+        group_remove_member(actor);
+        SetDeathBits(actor, 0, 3);
+        g_level_state_l08.mobys.gone[actor->uid] = 0;
+        g_level_checkpoint_l08.mobys.gone[actor->uid] = 0;
+        id = ((u16)actor->uid);
         bits = &g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
         {
             u8 value = *bits;
@@ -421,25 +420,25 @@ patrol_heading:
             value = !(id & 1) ? low : high;
             *bits = value;
         }
-        DeleteMoby(moby);
+        DeleteMoby(actor);
         return;
     }
     case 8: break;
     }
-    hover_update_follow_counters_pal(moby);
-    if ((unsigned int)((moby->state) - 2) < 4 && moby->in_view) {
+    hover_update_follow_counters_pal(actor);
+    if ((unsigned int)((actor->state) - 2) < 4 && actor->in_view) {
         int index = vars->handle_1E8;
         if (index != -1 && (*(int *)((vars->group_size)))) {
             Moby *target = &g_moby_pool_start_l08[index];
             if (!target || target->state == MOBY_FREE || target->state == MOBY_DELETED)
-                UpdateNearestTarget(moby, moby->position);
-            else UpdateNearestTarget(moby, target->position);
-        } else UpdateNearestTarget(moby, moby->position);
+                UpdateNearestTarget(actor, actor->position);
+            else UpdateNearestTarget(actor, target->position);
+        } else UpdateNearestTarget(actor, actor->position);
     }
-    if (moby->position[0] < 30.0f || moby->position[0] > 993.0f ||
-        moby->position[1] < 30.0f || moby->position[1] > 993.0f ||
-        moby->position[2] < 30.0f || moby->position[2] > 993.0f) {
-        group_remove_member(moby);
-        DeleteMoby(moby);
+    if (actor->position[0] < 30.0f || actor->position[0] > 993.0f ||
+        actor->position[1] < 30.0f || actor->position[1] > 993.0f ||
+        actor->position[2] < 30.0f || actor->position[2] > 993.0f) {
+        group_remove_member(actor);
+        DeleteMoby(actor);
     }
 }

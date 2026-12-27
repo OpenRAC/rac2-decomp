@@ -19,9 +19,9 @@
 
 /* lava_gun_update_blobs reads its entry table through $gp, hence -G8. */
 
-typedef struct { Vec4 pos, vel, accel; int next, active, handle, pad; } Entry;
+typedef struct { Vec4 pos, vel, accel; int next, active, handle, pad; } LavaGunBlobsEntry;
 
-extern Entry *g_lava_gun_ring_entries __attribute__((sda));
+extern LavaGunBlobsEntry *g_lava_gun_ring_entries __attribute__((sda));
 extern CollisionHit g_collision_hit_l00;
 extern char g_nearby_mobys_l00[];
 extern WeaponRow g_weapon_table_l00[] NOT_SDA;
@@ -45,7 +45,7 @@ void lava_gun_update_blobs(Moby *object)
     DamoselLavaGunVars *state = object->pvars;
     int i, index = state->ring_head;
     Hero *hero;
-    Entry *entry;
+    LavaGunBlobsEntry *entry;
     Moby *target;
     int hit_count, hit_index, nextIndex;
     WeaponRow *class_entry;
@@ -94,11 +94,11 @@ void lava_gun_update_blobs(Moby *object)
                     hit.type = 9;
                     hit.enabled = 1;
                     hit.flag = 1;
-                    hit.id = *(unsigned short *)(g_collision_hit_l00.moby + 0xaa);
+                    hit.id = g_collision_hit_l00.moby->oclass;
                     QueueMobyImpact(g_collision_hit_l00.moby, &hit);
                     StartAttachedEffect(g_collision_hit_l00.moby, 0x1d, object);
                     PlayMobySound(1, 0, object);
-                    hit_count = coll_process_hit(g_collision_hit_l00.moby + 0x10, 1.5f, 0x10, object, 0);
+                    hit_count = coll_process_hit(g_collision_hit_l00.moby->position, 1.5f, 0x10, object, 0);
                     for (hit_index = 0; hit_index < hit_count; hit_index++) {
                         target = ((char **)g_nearby_mobys_l00)[hit_index];
                         if (target == hero->moby)

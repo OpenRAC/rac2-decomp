@@ -47,14 +47,14 @@ static __inline__ void CopyTarget(LockOnTargets *dst, LockOnTargets *src)
 /* Per-frame target tracker: a vehicle mode places a marker ahead of the vehicle; on foot
    record [1] replaces record [0] once it has been nearest for long enough, a marker
    follows record [0]'s owner, and [1] is shifted into [2] and cleared for the next frame. */
-void lock_on_target_tracker_update_pal(Moby *object)
+void lock_on_target_tracker_update_pal(Moby *moby)
 {
     float offset[4] __attribute__((aligned(16)));
     Moby *vehicle;
-    LockOnTargetTrackerVars *data = object->pvars;
-    int limit;
+    LockOnTargetTrackerVars *vars = moby->pvars;
+    int hold_frames;
 
-    switch (object->state) {
+    switch (moby->state) {
     case 0:
         memset(g_lock_on_targets, 0, 48);
         memset(&g_lock_on_targets[1], 0, 48);
@@ -66,14 +66,14 @@ void lock_on_target_tracker_update_pal(Moby *object)
         g_lock_on_targets[2].dist = 100000.0f;
         g_lock_on_targets[2].unk_018 = 65535;
         g_lock_on_marker = 0;
-        object->state = 1;
+        moby->state = 1;
         return;
     case 1:
         break;
     default:
         return;
     }
-    if (data->cuboid_index != -1 && IsPointInCuboid((VecQuad *)g_camera_l08.pos, data->cuboid_index))
+    if (vars->cuboid_index != -1 && IsPointInCuboid((VecQuad *)g_camera_l08.pos, vars->cuboid_index))
         g_occl_fallback_mode_l08 = 2;
     if (g_hero.state.current == HERO_STATE_RIDE && (vehicle = g_hero.ship_moby) != 0) {
         vec_build_spherical_offset(offset, g_lock_on_offset_radius, vehicle->rot[2], -vehicle->rot[1] * 0.5f);
@@ -99,11 +99,11 @@ void lock_on_target_tracker_update_pal(Moby *object)
     if (g_lock_on_targets[2].owner == g_lock_on_targets[1].owner)
         g_lock_on_targets[1].unk1_C = g_lock_on_targets[2].unk1_C + 1;
     if (g_lock_on_targets[1].owner != g_lock_on_targets[0].owner && g_lock_on_targets[1].owner != 0) {
-        limit = g_lock_on_targets[1].unk1_C;
-        if (limit < g_lock_on_hold_frames)
-            limit = g_lock_on_hold_frames;
+        hold_frames = g_lock_on_targets[1].unk1_C;
+        if (hold_frames < g_lock_on_hold_frames)
+            hold_frames = g_lock_on_hold_frames;
         g_lock_on_targets[0].unk_018++;
-        if (g_lock_on_targets[0].unk_018 >= limit) {
+        if (g_lock_on_targets[0].unk_018 >= hold_frames) {
             CopyTarget(g_lock_on_targets, &g_lock_on_targets[1]);
             g_lock_on_targets[0].valid = 1;
         }

@@ -16,28 +16,28 @@ extern int g_current_map_index __attribute__((sda));
 /* Emit ten particles radially around the hero, using the saved height outside level 6. */
 void part_emit_hero_radial_particles_pal(void)
 {
-    float pos[4], vec[4];
-    char *origin = &g_hero.motion;
-    ResidentState_A220 *state = (ResidentState_A220 *)(origin - 0x80);
+    float position[4], velocity[4];
+    char *hero_position = &g_hero.motion;
+    ResidentState_A220 *hero = (ResidentState_A220 *)(hero_position - 0x80);
     int i;
-    int life, fade;
-    float speed, angle, elevation, radius;
+    int size_start, size_gain;
+    float speed, yaw, pitch, radius;
 
     i = 9;
     do {
-        life = FloatToInt(math_random_float_range(4200.0f, 7350.0f) * 0.001f);
-        fade = FloatToInt(math_random_float_range(21000.0f, 31500.002f) * 0.001f);
+        size_start = FloatToInt(math_random_float_range(4200.0f, 7350.0f) * 0.001f);
+        size_gain = FloatToInt(math_random_float_range(21000.0f, 31500.002f) * 0.001f);
         speed = math_random_float_range(0.0030000003f, 0.014f);
-        qcopy(pos, origin);
+        qcopy(position, hero_position);
         if (g_current_map_index != LEVEL_NOTAK)
-            pos[2] = state->f334;
+            position[2] = hero->f334;
         i--;
-        angle = math_random_angle();
-        elevation = math_random_float_range(DEG(20), 1.3962636f);
-        radius = math_random_float_range(0.05f, state->f264 + 0.2f);
-        vec_build_spherical_offset(vec, speed, angle, elevation);
-        pos[0] += FastCos(angle) * radius;
-        pos[1] += FastSin(angle) * radius;
-        part_spawn_scaling(pos, vec, 0x7000c0f0, 0x70f0, 33, life, fade, 1);
+        yaw = math_random_angle();
+        pitch = math_random_float_range(DEG(20), 1.3962636f);
+        radius = math_random_float_range(0.05f, hero->f264 + 0.2f);
+        vec_build_spherical_offset(velocity, speed, yaw, pitch);
+        position[0] += FastCos(yaw) * radius;
+        position[1] += FastSin(yaw) * radius;
+        part_spawn_scaling(position, velocity, 0x7000c0f0, 0x70f0, 33, size_start, size_gain, 1);
     } while (i >= 0);
 }

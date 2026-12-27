@@ -8,9 +8,9 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "structs/camera.h"
+#include "game/particles.h"
 
 #define BLAST_LIMIT 5
-
 
 extern float g_limited_blast_count __attribute__((sda)); /* how many there are now; -1: not set up yet */
 extern s32 g_blast_slot_used[BLAST_LIMIT] MACRO_ADDR;
@@ -18,7 +18,6 @@ extern CameraSystem g_camera_l05;
 
 /* Whether a sphere is in view, not further than a distance. */
 /* An angle from a sine (assumed). */
-extern void part_spawn_blue_explosion(Moby *moby);
 
 /* Makes a blue explosion with the given counts, turned like parent, and shakes the camera when it is close. Returns its
    moby, or 0 when there are five of them already. */

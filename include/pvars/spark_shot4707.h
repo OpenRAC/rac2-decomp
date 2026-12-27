@@ -4,11 +4,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+struct Particle;
+
 struct Moby;
 
 /*
  * Class 4707.
- * Its update: spark_l18_shot_update.
+ * Its update: spark_shot_update_l18.
  */
 typedef struct SparkShot4707Vars {
     /* 0x00 */ u8 pad_00[0x10];
@@ -19,7 +21,7 @@ typedef struct SparkShot4707Vars {
     /* 0x24 */ f32 unk_24;
     /* 0x28 */ s32 unk_28;
     /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ struct Moby *child;
+    /* 0x30 */ struct Particle *child;
     /* 0x34 */ s32 lifetime;
 } SparkShot4707Vars;
 

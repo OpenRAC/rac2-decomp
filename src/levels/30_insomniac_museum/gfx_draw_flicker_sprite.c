@@ -5,7 +5,7 @@ extern int g_play_frame_count_l30[] __attribute__((sda));
 extern float g_flicker_uv_table[8] __attribute__((sda));
 extern struct { char pad[0x158]; short texture; } g_screen_adjust_offsets;
 extern int g_vram_fb_offset;
-extern void gfx_l30_draw_facing_sprite(void *,void *,float,float);
+extern void gfx_draw_facing_sprite_l30(void *,void *,float,float);
 /* Draws a flickering sprite at the object's position, with texture coordinates that change over time. */
 void gfx_draw_flicker_sprite(char *moby) {
     WorldQuad packet;
@@ -29,5 +29,5 @@ void gfx_draw_flicker_sprite(char *moby) {
     packet.tex1=0x60;
     packet.alpha=0x4000000048LL;
     packet.clamp=0;
-    gfx_l30_draw_facing_sprite(moby+0x10,&packet,6.0f,0.08f);
+    gfx_draw_facing_sprite_l30(moby+0x10,&packet,6.0f,0.08f);
 }

@@ -26,11 +26,10 @@ extern s32 g_current_game_mode_l14 MACRO_ADDR;
 extern RequestQueue g_request_queue_l14;
 extern char g_scene_played_bits[];
 
-extern ItemPriceTable g_item_l14_price_table;
+extern ItemPriceTable g_item_price_table_l14;
 extern s32 g_item_price_low NOT_SDA, g_item_price_high NOT_SDA;
 #define PRICE_LT(m) (D_L14_001A7C88[7] ? (m) < g_item_price_high : (m) < g_item_price_low)
 
-extern void cutscene_scale_joint_of_class(s32, s32, s32, float);
 extern s8 *moby_get_or_create_linked(s32);
 
 static inline void update_joint(s32 obj, s32 joint, s32 index, float speed, float rate) {
@@ -39,52 +38,52 @@ static inline void update_joint(s32 obj, s32 joint, s32 index, float speed, floa
 
 /* Item seller (USA v2.00): a shopkeeper that sells one item for bolts, with a price check,
    a purchase prompt and idle head tracking of the hero. */
-void item_seller_update_us2(Moby *moby) {
+void item_seller_update_us2(Moby *obj) {
     Vec4 target, raised, delta;
-    s32 vars = (s32)moby->pvars, price_ptr;
+    s32 data = (s32)obj->pvars, request_flags;
     float speed, yaw, pitch, ang;
 
-    cutscene_scale_joint_of_class(moby, 0, 0x11D3, 2.5f);
-    switch (moby->state) {
+    cutscene_scale_joint_of_class(obj, 0, 0x11D3, 2.5f);
+    switch (obj->state) {
     case 0:
-        ((ItemSellerVars *)vars)->existing = 0;
-        if (g_item_seller_busy || g_item_seller_flags[1] || (price_ptr = (s32)g_scene_played_bits, *(s32 *)(price_ptr + 0x7C) < 0)) {
-            DeleteMoby(moby);
+        ((ItemSellerVars *)data)->existing = 0;
+        if (g_item_seller_busy || g_item_seller_flags[1] || (request_flags = (s32)g_scene_played_bits, *(s32 *)(request_flags + 0x7C) < 0)) {
+            DeleteMoby(obj);
             return;
         }
-        moby_reset_vars_defaults(moby);
-        if (*(s32 *)(price_ptr + 0x7C) & 0x40000000) {
-            if (moby_get_or_create_linked(moby)) moby_set_state(moby, 2, -1);
+        moby_reset_vars_defaults(obj);
+        if (*(s32 *)(request_flags + 0x7C) & 0x40000000) {
+            if (moby_get_or_create_linked(obj)) moby_set_state(obj, 2, -1);
         } else {
-            moby_set_state(moby, 1, -1);
+            moby_set_state(obj, 1, -1);
         }
         break;
     case 1:
-        if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
-            level_apply_index_for_key(moby);
+        if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
+            level_apply_index_for_key(obj);
             if (req_push_queue(&g_request_queue_l14, 0x7E)) {
                 req_launch_queued(&g_request_queue_l14);
-                moby_set_state(moby, 2, -1);
+                moby_set_state(obj, 2, -1);
             }
         }
         break;
     case 2:
         g_weapon_wheel_slot_seven_l14[1] = 1;
         if (g_current_game_mode_l14 == 2) {
-            moby->in_view = 0;
-            moby->flags |= 1;
+            obj->in_view = 0;
+            obj->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
-            moby->rot[2] = FastAddRotations(moby->rot[2], PI);
+            obj->rot[2] = FastAddRotations(obj->rot[2], PI);
             g_weapon_wheel_slot_seven_l14[1] = 0;
-            moby->in_view = 1;
-            moby->flags &= 0xfffe;
-            if (moby_get_or_create_linked(moby)) {
-                if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
+            obj->in_view = 1;
+            obj->flags &= 0xfffe;
+            if (moby_get_or_create_linked(obj)) {
+                if (obj->next_seq != 1) anim_start_blended(obj, 1, 0, 10);
                 {
                     s32 bolts = g_player_bolts;
-                    if (PRICE_LT(bolts)) moby_set_state(moby, 3, -1);
-                    else moby_set_state(moby, 4, -1);
+                    if (PRICE_LT(bolts)) moby_set_state(obj, 3, -1);
+                    else moby_set_state(obj, 4, -1);
                 }
             }
         }
@@ -92,38 +91,38 @@ void item_seller_update_us2(Moby *moby) {
     case 3:
         {
             s32 bolts = g_player_bolts;
-            if (g_str_debug_message_l14[7] ? g_item_l14_price_table.price_high <= bolts : g_item_l14_price_table.price <= bolts) {
-                moby_set_state(moby, 4, -1);
+            if (g_str_debug_message_l14[7] ? g_item_price_table_l14.price_high <= bolts : g_item_price_table_l14.price <= bolts) {
+                moby_set_state(obj, 4, -1);
                 break;
             }
         }
-        if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
+        if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x1327, g_str_debug_message_l14[7] ? g_item_l14_price_table.price_high : g_item_l14_price_table.price, -1);
-            level_apply_index_for_key(moby);
+            text_print_localized_formatted(0x1327, g_str_debug_message_l14[7] ? g_item_price_table_l14.price_high : g_item_price_table_l14.price, -1);
+            level_apply_index_for_key(obj);
         }
         break;
     case 4:
         {
             s32 bolts = g_player_bolts;
-            if (g_str_debug_message_l14[7] ? bolts < g_item_l14_price_table.price_high : bolts < g_item_l14_price_table.price) {
+            if (g_str_debug_message_l14[7] ? bolts < g_item_price_table_l14.price_high : bolts < g_item_price_table_l14.price) {
                 module_call_table_handler(180);
-                moby_set_state(moby, 3, -1);
+                moby_set_state(obj, 3, -1);
                 break;
             }
         }
-        if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
+        if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x1328, g_str_debug_message_l14[7] ? g_item_l14_price_table.price_high : g_item_l14_price_table.price, -1);
-            level_apply_index_for_key(moby);
+            text_print_localized_formatted(0x1328, g_str_debug_message_l14[7] ? g_item_price_table_l14.price_high : g_item_price_table_l14.price, -1);
+            level_apply_index_for_key(obj);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 {
                     s32 bolts = g_player_bolts;
-                    g_player_bolts = bolts - (g_str_debug_message_l14[7] ? g_item_l14_price_table.price_high : g_item_l14_price_table.price);
+                    g_player_bolts = bolts - (g_str_debug_message_l14[7] ? g_item_price_table_l14.price_high : g_item_price_table_l14.price);
                 }
                 if (req_push_queue(&g_request_queue_l14, 0x7f)) {
                     req_launch_queued(&g_request_queue_l14);
-                    moby_set_state(moby, 5, -1);
+                    moby_set_state(obj, 5, -1);
                 }
             }
         }
@@ -131,78 +130,78 @@ void item_seller_update_us2(Moby *moby) {
     case 5:
         g_weapon_wheel_slot_seven_l14[1] = 1;
         if (g_current_game_mode_l14 == 2) {
-            moby->in_view = 0;
-            moby->flags |= 1;
+            obj->in_view = 0;
+            obj->flags |= 1;
         }
-        if (((ItemSellerVars *)vars)->existing && g_current_game_mode_l14 == 2) {
-            *(u16 *)(((ItemSellerVars *)vars)->existing + 0x34) |= 1;
-            *(u8 *)(((ItemSellerVars *)vars)->existing + 0x31) = 0;
+        if (((ItemSellerVars *)data)->existing && g_current_game_mode_l14 == 2) {
+            *(u16 *)(((ItemSellerVars *)data)->existing + 0x34) |= 1;
+            *(u8 *)(((ItemSellerVars *)data)->existing + 0x31) = 0;
         }
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l14[1] = 0;
-            moby->in_view = 1;
-            moby->flags &= 0xfffe;
-            if (moby->group != 0xff) moby_set_byte_on_group(moby->group, 1);
-            if (((ItemSellerVars *)vars)->existing) {
-                DeleteMoby(((ItemSellerVars *)vars)->existing);
-                ((ItemSellerVars *)vars)->existing = 0;
+            obj->in_view = 1;
+            obj->flags &= 0xfffe;
+            if (obj->group != 0xff) moby_set_byte_on_group(obj->group, 1);
+            if (((ItemSellerVars *)data)->existing) {
+                DeleteMoby(((ItemSellerVars *)data)->existing);
+                ((ItemSellerVars *)data)->existing = 0;
             }
             if (!g_item_seller_flags[1]) {
                 g_item_seller_flags[1] = 1;
                 g_item_seller_done_flag = 1;
             }
             MemcardSave(0, -1);
-            moby->rot[2] = FastAddRotations(moby->rot[2], PI);
-            if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
-            moby_set_state(moby, 6, -1);
+            obj->rot[2] = FastAddRotations(obj->rot[2], PI);
+            if (obj->next_seq) anim_start_blended(obj, 0, 0, 10);
+            moby_set_state(obj, 6, -1);
         }
         break;
     }
 
-    if (moby->state == 1 || moby->state == 2 || moby->state == 6) {
-        if (!moby->next_seq && fast_dec_word_timer((int)&((ItemSellerVars *)vars)->idle_delay))
-            ((ItemSellerVars *)vars)->idle_delay = FloatToInt(math_random_float_range(1200.f, 2400.f));
-        else if ((moby->anim_flags & 2) && moby->next_seq)
-            anim_start_blended(moby, 0, 0, 10);
+    if (obj->state == 1 || obj->state == 2 || obj->state == 6) {
+        if (!obj->next_seq && fast_dec_word_timer((int)&((ItemSellerVars *)data)->idle_delay))
+            ((ItemSellerVars *)data)->idle_delay = FloatToInt(math_random_float_range(1200.f, 2400.f));
+        else if ((obj->anim_flags & 2) && obj->next_seq)
+            anim_start_blended(obj, 0, 0, 10);
     }
 
     speed = .02f;
-    if (vec_distance_xy((int)moby->position, g_hero.motion.pos) < 8.f
-        && FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0],
-                                                     g_hero.motion.body_center[1] - moby->position[1])) < DEG(90)) {
-        if (FastVecLength(g_hero.motion.displacement) > .01f) ((ItemSellerVars *)vars)->look_frames = 120;
-        else fast_dec_word_timer((int)&((ItemSellerVars *)vars)->look_frames);
-    } else if (((ItemSellerVars *)vars)->look_frames) {
-        ((ItemSellerVars *)vars)->look_frames = 0;
-        qcopy((void *)((ItemSellerVars *)vars)->unk_100, g_hero.motion.body_center);
+    if (vec_distance_xy((int)obj->position, g_hero.motion.pos) < 8.f
+        && FastDiffRots(obj->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
+                                                     g_hero.motion.body_center[1] - obj->position[1])) < DEG(90)) {
+        if (FastVecLength(g_hero.motion.displacement) > .01f) ((ItemSellerVars *)data)->look_frames = 120;
+        else fast_dec_word_timer((int)&((ItemSellerVars *)data)->look_frames);
+    } else if (((ItemSellerVars *)data)->look_frames) {
+        ((ItemSellerVars *)data)->look_frames = 0;
+        qcopy((void *)((ItemSellerVars *)data)->unk_100, g_hero.motion.body_center);
     }
-    if (fast_dec_word_timer((int)&((ItemSellerVars *)vars)->look_delay)) {
-        ((ItemSellerVars *)vars)->look_delay = FloatToInt(math_random_float_range(180.f, 300.f));
-        ang = FastAddRotations(moby->rot[2], math_random_float_range(-90.f, 90.f) * DEG(1));
+    if (fast_dec_word_timer((int)&((ItemSellerVars *)data)->look_delay)) {
+        ((ItemSellerVars *)data)->look_delay = FloatToInt(math_random_float_range(180.f, 300.f));
+        ang = FastAddRotations(obj->rot[2], math_random_float_range(-90.f, 90.f) * DEG(1));
         pitch = math_random_float_range(0.f, 30.f) * DEG(1);
-        vec_build_spherical_offset((int)((ItemSellerVars *)vars)->unk_100, 6.f, ang, pitch);
-        FastVecAdd((int)((ItemSellerVars *)vars)->unk_100, (int)((ItemSellerVars *)vars)->unk_100, (int)moby->position);
+        vec_build_spherical_offset((int)((ItemSellerVars *)data)->unk_100, 6.f, ang, pitch);
+        FastVecAdd((int)((ItemSellerVars *)data)->unk_100, (int)((ItemSellerVars *)data)->unk_100, (int)obj->position);
     }
-    if (((ItemSellerVars *)vars)->look_frames) {
+    if (((ItemSellerVars *)data)->look_frames) {
         qcopy(&target, g_hero.motion.body_center);
         speed = .04f;
     } else {
-        qcopy(&target, (void *)((ItemSellerVars *)vars)->unk_100);
+        qcopy(&target, (void *)((ItemSellerVars *)data)->unk_100);
     }
-    qcopy(&raised, moby->position);
+    qcopy(&raised, obj->position);
     raised.f[2] += 2.f;
     FastVecSub(&delta, &target, &raised);
-    yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), moby->rot[2]);
+    yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), obj->rot[2]);
     pitch = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
     if (yaw > .8726647f) yaw = .8726647f;
     else if (yaw < -.8726647f) yaw = -.8726647f;
     if (pitch > .52359885f) pitch = .52359885f;
     else if (pitch < -.017453294f) pitch = -.017453294f;
-    ((ItemSellerVars *)vars)->pitch = pitch;
-    ((ItemSellerVars *)vars)->head_yaw = yaw * .5f;
-    ((ItemSellerVars *)vars)->neck_yaw = yaw * .3f;
-    if (((ItemSellerVars *)vars)->existing) moby_copy_joint_transform_to_object(moby, ((ItemSellerVars *)vars)->existing, 2, 0);
-    if (g_cheats) ((ItemSellerVars *)vars)->talk_distance = 2.75f;
-    update_joint(moby, vars, 0, speed, .3f);
-    update_joint(moby, vars + 0x80, 1, speed, .3f);
+    ((ItemSellerVars *)data)->pitch = pitch;
+    ((ItemSellerVars *)data)->head_yaw = yaw * .5f;
+    ((ItemSellerVars *)data)->neck_yaw = yaw * .3f;
+    if (((ItemSellerVars *)data)->existing) moby_copy_joint_transform_to_object(obj, ((ItemSellerVars *)data)->existing, 2, 0);
+    if (g_cheats) ((ItemSellerVars *)data)->talk_distance = 2.75f;
+    update_joint(obj, data, 0, speed, .3f);
+    update_joint(obj, data + 0x80, 1, speed, .3f);
 }

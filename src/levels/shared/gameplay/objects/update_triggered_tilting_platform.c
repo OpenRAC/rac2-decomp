@@ -10,12 +10,10 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/moby.h"
+#include "game/math.h"
 
-extern CheckpointState g_level_l19_checkpoint;
+extern CheckpointState g_level_checkpoint_l19;
 
-extern void mat_transform_offset_two_matrices(void *source, void *result, void *origin, void *rotation_a,
-    void *rotation_b);
-extern float math_move_angle_toward_target(float angle, float target, float factor);
 extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern Cuboid *g_cuboids_l19;
 extern int g_current_map_index[] MACRO_ADDR;
@@ -30,7 +28,6 @@ extern float g_platform_vec_a_z __attribute__((sda));
 extern float g_platform_vec_b_x __attribute__((sda));
 extern float g_platform_vec_b_y __attribute__((sda));
 extern float g_platform_vec_b_z __attribute__((sda));
-extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, u8);
 /* Seven FP inputs and twelve GPR/stack inputs are live at this call. */
 

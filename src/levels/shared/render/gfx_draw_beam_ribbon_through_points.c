@@ -7,8 +7,8 @@
 
 typedef float Vector[4] __attribute__((aligned(16)));
 extern CameraSystem g_camera_l00;
-extern void ref_L00_00412470_00(Vec4f *, int);
-extern void ref_L00_00412470_01(char *);
+extern void curve_extend_from_two_points_any(Vec4f *, int);
+extern void effect_reset_record_any(char *);
 
 /* Draw a two-layer ribbon along a sequence of sampled beam points. */
 void gfx_draw_beam_ribbon_through_points(void *owner, unsigned int opacity, float points[][4], int count)
@@ -37,9 +37,9 @@ void gfx_draw_beam_ribbon_through_points(void *owner, unsigned int opacity, floa
     outerWidth.f[3] = 1.0f;
     innerWidth.f[2] = 0.2f;
     innerWidth.f[3] = 1.0f;
-    ref_L00_00412470_00((Vec4f *)points, count);
-    ref_L00_00412470_01((char *)&outer);
-    ref_L00_00412470_01((char *)&inner);
+    curve_extend_from_two_points_any((Vec4f *)points, count);
+    effect_reset_record_any((char *)&outer);
+    effect_reset_record_any((char *)&inner);
     outer.uv[0][0] = 0.0f; outer.uv[0][1] = 0.0f;
     outer.uv[1][0] = 0.0f; outer.uv[1][1] = 1.0f;
     outer.uv[2][0] = 1.0f; outer.uv[2][1] = 0.0f;

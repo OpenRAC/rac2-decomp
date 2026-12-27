@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "structs/flight_motion.h"
+#include "game/math.h"
 #include "globals/follower_tuning_entry.h"
 
 /* Retail loads this pointer with the assembler's lui/lw macro (lui into the destination). */
@@ -12,7 +13,6 @@ extern FollowerTuningEntry *g_spheres[] __attribute__((sda));
 extern int g_level_challenge_state[];
 /* The three floats come before the last int ($f14 is set before $t2 at every call). */
 extern void *part_spawn_ground_effect(void *, unsigned int, float, float, unsigned int, unsigned int, s32, float *, float, s32);
-extern unsigned int scene_get_state_word(void);
 
 /* Keeps a follower object inside its allowed range of its target. When its counter
    reaches 7 it resets the counter and throws out a burst of 20 sparks. */

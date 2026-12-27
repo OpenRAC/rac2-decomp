@@ -10,11 +10,11 @@
 
 /* Fills DrawItemGrid's 23-word descriptor in the order of item_grid_draw_third_mode, with the child at
    o + 0x17C set up by sprite_set_image just before f[10] takes it. */
-typedef struct { unsigned int lo; unsigned int hi; } Word2;
-extern const Word2 g_radial_info_left_word_pair_a;
-extern const Word2 g_radial_info_left_word_pair_b;
-extern const Word2 g_radial_info_left_word_pair_c;
-extern const Word2 g_radial_info_shared_word_pair;
+typedef struct { unsigned int lo; unsigned int hi; } QuickScreenWeaponWord;
+extern const QuickScreenWeaponWord g_radial_info_left_word_pair_a;
+extern const QuickScreenWeaponWord g_radial_info_left_word_pair_b;
+extern const QuickScreenWeaponWord g_radial_info_left_word_pair_c;
+extern const QuickScreenWeaponWord g_radial_info_shared_word_pair;
 extern char g_menu_item_table_first[];
 extern UiState *g_ui __attribute__((sda));
 
@@ -24,11 +24,11 @@ static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
 /* Draws the item description panel on the left side of the radial menu. */
 void quick_select_screen_draw_weapon_grid_pal(UiQuickSelectScreen *menu)
 {
-    Word2 q0 = g_radial_info_left_word_pair_a;
-    Word2 q1 = g_radial_info_left_word_pair_b;
-    Word2 q2 = g_radial_info_left_word_pair_a;
-    Word2 q3 = g_radial_info_left_word_pair_c;
-    Word2 q4 = g_radial_info_shared_word_pair;
+    QuickScreenWeaponWord q0 = g_radial_info_left_word_pair_a;
+    QuickScreenWeaponWord q1 = g_radial_info_left_word_pair_b;
+    QuickScreenWeaponWord q2 = g_radial_info_left_word_pair_a;
+    QuickScreenWeaponWord q3 = g_radial_info_left_word_pair_c;
+    QuickScreenWeaponWord q4 = g_radial_info_shared_word_pair;
     int descriptor[23];
     UiSprite *title_widget;
 

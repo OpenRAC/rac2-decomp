@@ -15,22 +15,22 @@ extern f32 g_slim_ship_turn_rate __attribute__((sda));
 extern f32 g_slim_ship_accel __attribute__((sda));
 
 /* Starts the object falling; when not quiet it first lifts the object a little and gives it a downward push (PAL: 50 Hz rates). */
-void moby_start_drop_pal(Moby *moby, s32 quiet) {
-    L03Vars9C38 *vars = moby->pvars;
+void moby_start_drop_pal(Moby *self, s32 quiet) {
+    L03Vars9C38 *vars = self->pvars;
 
-    if (moby->state != 2) {
-        moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-        moby->collision = ((s32 *)moby->pclass)[4];
-        moby_set_state(moby, 2, -1);
-        qcopy(moby->position, vars);
+    if (self->state != 2) {
+        self->flags = (self->flags & 0xFFBE) | 0x1000;
+        self->collision = ((s32 *)self->pclass)[4];
+        moby_set_state(self, 2, -1);
+        qcopy(self->position, vars);
         vars->drop = 0;
         if (quiet == 0) {
-            moby->position[2] = moby->position[2] + 10.0f;
-            math_step_value_toward_target(&moby->position[2], &vars->drop, vars->height, 1.0f,
+            self->position[2] = self->position[2] + 10.0f;
+            math_step_value_toward_target(&self->position[2], &vars->drop, vars->height, 1.0f,
                           g_slim_ship_turn_rate * PAL_ACCEL(PER_SEC_SQ(1)), g_slim_ship_accel * PAL_SPEED(PER_SEC(1)));
         }
     }
-    moby->flags |= 0x400;
-    moby_update_ground_check(moby);
+    self->flags |= 0x400;
+    moby_update_ground_check(self);
     vars->state = 4;
 }

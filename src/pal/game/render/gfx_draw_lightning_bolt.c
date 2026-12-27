@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
-extern void vec_catmull_rom(void *, void *, void *, void *, void *, float);
 extern void gfx_draw_lightning_ribbon(void *, int, void *, int);
 
 /* Builds a 25-point curve with a little random shake and draws it as a lightning bolt (PAL build). */
@@ -10,14 +10,14 @@ void gfx_draw_lightning_bolt_pal(char *object, char *state) {
     Vec4 points[25];
     Vec4 start, end, jitter;
     int i;
-    float fraction;
+    float t;
     for (i = 0; i < 24; i++) {
-        fraction = IntToFloat(i) / IntToFloat(23);
+        t = IntToFloat(i) / IntToFloat(23);
         start.q = *(VecQuad *)state;
         end.q = *(VecQuad *)(state + 0x10);
         FastVecAdd(&start, &start, state + 0x20);
         FastVecAdd(&end, &end, state + 0x30);
-        vec_catmull_rom(&points[i], state + 0x20, state + 0x30, &start, &end, fraction);
+        vec_catmull_rom(&points[i], state + 0x20, state + 0x30, &start, &end, t);
         jitter.f[3] = 0;
         jitter.f[0] = math_random_float_range(-1.0f, 1.0f);
         jitter.f[1] = math_random_float_range(-1.0f, 1.0f);

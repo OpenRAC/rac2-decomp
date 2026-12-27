@@ -21,7 +21,7 @@
    then pass the position change, the old rotation and the rotation at object + 0xF0 to
    moby_ride_from_poses. */
 /* Moves a platform up and down in a repeating wave and passes its movement on to what rides on it. */
-void bobbing_l20_platform_update(Moby *object) {
+void bobbing_platform_update_l20(Moby *object) {
     Vec4 oldPosition, oldRotation, delta;
     YeedilBobbingPlatformVars *state = object->pvars;
     float phase, low, high, z;

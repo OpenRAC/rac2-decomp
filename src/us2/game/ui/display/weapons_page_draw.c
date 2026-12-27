@@ -16,15 +16,7 @@ extern int g_centered_text_y[] __attribute__((sda));
 extern void resident_panel_call_b_us2(void);
 extern UiState *g_ui[] __attribute__((sda));
 
-
-extern void hud_init_lighting_colors(void *);
-
-extern void hud_reset_render_state(void *);
-
 extern void menu_attach_slot_packets_us2(char *);
-
-extern void gfx_draw_shadowed_sprite(void *, char *);
-
 
 /* Draws a line of menu text near the bottom of the screen, then updates and draws the menu's attached panel if there is one (USA v2.00). */
 int weapons_page_draw_us2(void)

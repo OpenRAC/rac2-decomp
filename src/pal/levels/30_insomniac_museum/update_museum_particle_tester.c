@@ -10,8 +10,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
-
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+#include "game/particles.h"
 
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
@@ -38,29 +37,29 @@ typedef struct { char pad[0x4c]; short minimum, maximum; } MuseumParticleBounds;
 /* UpdateMuseumParticleTester_pal, the PAL copy of UpdateMuseumParticleTester: the same C, where the third argument is scaled to 50 Hz
    and the colour is computed in a local before the call, so its first two loads come before the division. */
 /* Updates a museum particle test spot: it opens a tweak menu for the particle settings and spawns a particle at random intervals (PAL version). */
-void UpdateMuseumParticleTester_pal(Moby *obj) {
-    MuseumParticleTesterVars *vars = obj->pvars;
+void UpdateMuseumParticleTester_pal(Moby *moby) {
+    MuseumParticleTesterVars *vars = moby->pvars;
     MuseumParticleBounds *bounds = (MuseumParticleBounds *)vars;
     Particle *particle;
     int color;
 
-    switch ((unsigned char)(s8)obj->state) {
+    switch ((unsigned char)(s8)moby->state) {
     case 0:
         if (bounds->maximum < 0) bounds->maximum = 0;
         if (bounds->minimum > bounds->maximum) bounds->minimum = bounds->maximum;
         else if (bounds->minimum < 0) bounds->minimum = 0;
         vars->unk_0C = math_random_int_range(bounds->minimum, bounds->maximum);
-        moby_set_state(obj, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (vars->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             ForceClaimNotice(1, 0x1338, 1);
-            if ((((PadDwords *)&g_pad_state)->held_pressed.l & (PAD_L2 | PAD_R2)) == 3) moby_set_state(obj, 2, -1);
+            if ((((PadDwords *)&g_pad_state)->held_pressed.l & (PAD_L2 | PAD_R2)) == 3) moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (flag_set_first_pending(obj)) {
-            vars->child = museum_tweak_menu_spawn(obj);
+        if (flag_set_first_pending(moby)) {
+            vars->child = museum_tweak_menu_spawn(moby);
             MuseumTweakMenuAddItem(vars->child, &vars->velocity_x, g_str_effect_pos_x, 1, -1000, 1000);
             MuseumTweakMenuAddItem(vars->child, &vars->velocity_y, g_str_effect_pos_y, 1, -1000, 1000);
             MuseumTweakMenuAddItem(vars->child, &vars->velocity_z, g_str_effect_pos_z, 1, -1000, 1000);
@@ -84,7 +83,7 @@ void UpdateMuseumParticleTester_pal(Moby *obj) {
             || vars->child->oclass != MOBY_CLASS_MUSEUM_TWEAK_MENU
             || (unsigned char)(((char *)vars->child))[0x20] == 0xFE
             || (unsigned char)(((char *)vars->child))[0x20] == 0xFD) {
-            moby_set_state(obj, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     }
@@ -94,7 +93,7 @@ void UpdateMuseumParticleTester_pal(Moby *obj) {
         else if (bounds->minimum < 0) bounds->minimum = 0;
         vars->unk_0C = math_random_int_range(bounds->minimum, bounds->maximum);
         color = (vars->unk_1C << 16) | (vars->unk_18 << 8) | vars->unk_14;
-        particle = part_spawn_gravity_fade(obj->position, vars, PAL_FRAMES(vars->start_size),
+        particle = part_spawn_gravity_fade(moby->position, vars, PAL_FRAMES(vars->start_size),
                                  color,
                                  vars->unk_20, vars->life, vars->color,
                                  vars->unk_2C * 210000.0f, vars->unk_30 * 210000.0f,

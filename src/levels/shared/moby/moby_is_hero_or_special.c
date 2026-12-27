@@ -41,17 +41,13 @@ typedef struct {
     float m20, m21, m22, m23;
     float v192, v196, v200, v204;
     float v208, f212, f216, v220;
-} LOC;
+} PartTargetedSparkLocals;
 
 extern LevelPath *g_paths_l09[];
 
 extern unsigned int g_moby_group_lists_l09[];
 
 extern Moby *g_moby_pool_start_l09 __attribute__((sda));
-
-extern int moby_get_kind_slot(u8 *object);
-
-extern int vec_find_point_nearest_wanted_distance(char *object, char *entry, float base);
 
 extern int AdvancePointAlongPolyline(char *object, unsigned int entry, void *out, int current, int direction, float step);
 
@@ -65,8 +61,6 @@ extern void part_spawn_spark_strips(char *object, char *v);
 
 extern int func_L09_0033E8B0_1(char *object, int index, void *out, int a, int b, float f);
 
-extern int path_move_moby_turn_speed(char *object, void *buf, float f);
-
 extern void SetDeathBits(char *a, int b, int c);
 
 extern void DeleteMoby(void *entry);
@@ -77,7 +71,7 @@ extern void moby_update_ground_check(void *object);
 
 extern void DeleteMoby(void *entry);
 
-extern void ref_L09_003F8858_00(char *object, int value);
+extern void trooper_flag_legs_in_group_any(char *object, int value);
 
 /* index -> entry of a per-level table; a live entry's first word is a one-based id. */
 
@@ -144,7 +138,7 @@ float path_get_entry_length(int index)
     entry = (unsigned int)g_paths_l09[index];
     if (entry == 0)
         return -1.0f;
-    return path_l01_compute_segment_lengths(entry);
+    return path_compute_segment_lengths_l01(entry);
 }
 
 /* Looks up the entry for an index in the level table and steps one point along it in the given direction. Returns -1 if there is no entry. */
@@ -198,7 +192,7 @@ void projectile_update_orientation(Moby *object)
 /* measures the object against the level's target point and hands the effect to the stage */
 void part_spawn_targeted_spark_quad(Moby *object)
 {
-    LOC local;
+    PartTargetedSparkLocals local;
     PartSpawnVars *frame;
     HoverTankVars *data;
     float len;
@@ -236,7 +230,7 @@ void part_spawn_targeted_spark_quad(Moby *object)
 /* builds the effect's frame, colour word and query box, then hands the result to the stage */
 void part_spawn_targeted_trail_sparks(Moby *object)
 {
-    LOC local;
+    PartTargetedSparkLocals local;
     float pos[3];
     PartSpawnVars *frame = object->pvars;
     CameraSystem *data;
@@ -454,7 +448,7 @@ void moby_destroy_linked(Moby *object)
         DeleteMoby(descriptor->torso);
         descriptor->torso = 0;
     }
-    slots = (char *)descriptor + 0x2F0;
+    slots = descriptor->arms;
     for (i = 0; i < 2; ++i) {
         if (*(int *)(slots + i * 4) != 0) {
             DeleteMoby(*(void **)(slots + i * 4));
@@ -503,6 +497,6 @@ void enemy_apply_stored_values_helper(Moby *object)
 {
     TrooperVars *vars = object->pvars;
 
-    ref_L09_003F8858_00(object, object->group);
-    ref_L09_003F8858_00(object, vars->unk_308);
+    trooper_flag_legs_in_group_any(object, object->group);
+    trooper_flag_legs_in_group_any(object, vars->unk_308);
 }

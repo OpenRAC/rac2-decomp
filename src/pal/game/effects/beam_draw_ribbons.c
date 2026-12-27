@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BeamDrawRibbonsVars {
@@ -7,10 +8,9 @@ typedef struct BeamDrawRibbonsVars {
     /* 0x3E */ s16 unk_3E;
 } BeamDrawRibbonsVars;
 
-/* beam_draw_ribbons_pal, the PAL copy of beam_draw_ribbons: the same C, where wrap ref_L00_0030BA38_01 (({e}) * 1.2f). */
+/* beam_draw_ribbons_pal, the PAL copy of beam_draw_ribbons: the same C, where wrap g_beam_ribbons_scroll_step (({e}) * 1.2f). */
 
 extern void DrawBeamAndArcTwoPassQuads(void *, int, int, int, float, float, float);
-extern void beam_draw_anchor_glow(void *);
 
 /* The globals below are read through $gp (small data) or absolutely, and each of
    them sits at another address in every program, so the names carry no level. */

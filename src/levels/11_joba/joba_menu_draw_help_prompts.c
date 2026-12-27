@@ -5,8 +5,6 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 
-extern void VU1_addGSregister(u32 final_word, u64 value);
-extern void gfx_append_draw_list_packet_c(void);
 /* joba_menu_draw_help_prompts: the help-prompt HUD lines (labels 0x49/0x48, then a pulsing colour
  * from FastTweenColor, the 0x4b line when the selection is nonzero and the first available
  * 0x4a entry after it). Twin of arena_draw_menu_help_prompts.
@@ -17,6 +15,7 @@ extern void gfx_append_draw_list_packet_c(void);
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/pad.h"
+#include "game/render.h"
 #include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -32,17 +31,16 @@ extern unsigned char g_item_slot_to_record[], g_game_flag_table[];
 extern WeaponRow g_weapon_table_l11[];
 /* The class pointer table is addressed through gp. */
 extern int *g_arena_challenge_table_2_l11[] SDATA(D_L11_001B14F8);
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern int arena_get_challenge_flag_index(unsigned int);
 extern float g_help_prompt_label_scale __attribute__((sda));
 extern int g_help_prompt_label_x __attribute__((sda));
 extern int g_help_prompt_label_y __attribute__((sda));
 extern int g_help_prompt_confirm_x __attribute__((sda));
 extern int g_help_prompt_confirm_y __attribute__((sda));
-extern int g_help_l11_prompt_next_x __attribute__((sda));
-extern int g_help_l11_prompt_next_y __attribute__((sda));
-extern unsigned int g_help_l11_prompt_color_a __attribute__((sda));
-extern unsigned int g_help_l11_prompt_color_b __attribute__((sda));
+extern int g_help_prompt_next_x_l11 __attribute__((sda));
+extern int g_help_prompt_next_y_l11 __attribute__((sda));
+extern unsigned int g_help_prompt_color_a_l11 __attribute__((sda));
+extern unsigned int g_help_prompt_color_b_l11 __attribute__((sda));
 extern unsigned int g_help_prompt_pressed_color_a __attribute__((sda));
 extern unsigned int g_help_prompt_pressed_color_b __attribute__((sda));
 
@@ -84,15 +82,15 @@ void joba_menu_draw_help_prompts(Moby *moby, int enabled)
     one = 1;
     labelY = (float)label_y((void *)label, (float)g_help_prompt_label_y, g_hud_scale_l11, 0.5f, one);
     scale = 1.0f;
-    gfx_draw_scaled_object_two_axes((char *)label, g_help_l11_prompt_color_b, label_x, labelY, g_help_prompt_label_scale, scale, 0.0f);
+    gfx_draw_scaled_object_two_axes((char *)label, g_help_prompt_color_b_l11, label_x, labelY, g_help_prompt_label_scale, scale, 0.0f);
     label = image_table_find((unsigned char *)((u8 *)g_ui_l11 + entry), 0x48);
     label_x = (float)g_help_prompt_label_x;
     labelY = (float)label_y((void *)label, (float)g_help_prompt_label_y, g_hud_scale_l11, 0.5f, 1);
-    gfx_draw_scaled_object_two_axes((char *)label, g_help_l11_prompt_color_a, label_x, labelY, g_help_prompt_label_scale, scale, 0.0f);
+    gfx_draw_scaled_object_two_axes((char *)label, g_help_prompt_color_a_l11, label_x, labelY, g_help_prompt_label_scale, scale, 0.0f);
     phase = g_level_frame_count_l11 % 50;
     if (phase >= 25) pulse = scale - (float)(phase - 25) * 0.04f;
     else pulse = (float)phase * 0.04f;
-    color = FastTweenColor(g_help_l11_prompt_color_a, g_help_l11_prompt_color_b, pulse);
+    color = FastTweenColor(g_help_prompt_color_a_l11, g_help_prompt_color_b_l11, pulse);
     if (enabled) {
         if (state->unk_1E8 != 0) {
             label = image_table_find(g_ui_l11->images, 0x4b);
@@ -111,8 +109,8 @@ void joba_menu_draw_help_prompts(Moby *moby, int enabled)
             label = image_table_find(g_ui_l11->images, 0x4a);
             one = 1;
             label_color = (g_pad_state.held & PAD_RIGHT) ? g_help_prompt_pressed_color_b : color;
-            next_x = (float)g_help_l11_prompt_next_x;
-            labelY = (float)label_y((void *)label, (float)g_help_l11_prompt_next_y, g_hud_scale_l11, 0.5f, one);
+            next_x = (float)g_help_prompt_next_x_l11;
+            labelY = (float)label_y((void *)label, (float)g_help_prompt_next_y_l11, g_hud_scale_l11, 0.5f, one);
             gfx_draw_scaled_object_two_axes((char *)label, label_color, next_x, labelY, g_help_prompt_label_scale, 1.0f, 0.0f);
             break;
         }

@@ -26,13 +26,10 @@
 #include "pvars/triggered_push.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-extern s32 ref_L00_003CF438_00(s32, s32);
-extern void ref_L00_003CF438_01(s32, s32, void *);
-extern f32 ref_L00_003CF438_02(f32);
-extern f32 ref_L00_003CF438_03(f32);
-extern void ref_L00_003CF438_04(void *, void *, void *);
-extern void ref_L00_003CF438_05(void *);
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 typedef struct { f32 first; f32 second; s32 flag; s32 pad; } StackArgs;
 /* Waits for a trigger, then pushes the object along its heading for about 100 frames and removes it. */
@@ -43,23 +40,23 @@ void triggered_push_update(Moby *object) {
     f32 ratio ;
     StackArgs args;
     s32 count;
-    if (object->state == 0 && ref_L00_003CF438_00((s32)g_hero.motion.pos, state->cuboid) != 0) {
+    if (object->state == 0 && IsPointInCuboid((s32)g_hero.motion.pos, state->cuboid) != 0) {
         object->state = 1;
         state->push_count = 0;
-        ref_L00_003CF438_01(0, 0, object);
+        PlayMobySound(0, 0, object);
     }
     if (object->state == 1) {
         angle = object->rot[2];
         pi = DEG(180);
         ratio = PER_SEC(25);
-        args.first = ref_L00_003CF438_02(angle + pi) * ratio;
-        args.second = ref_L00_003CF438_03(object->rot[2] + pi) * ratio;
+        args.first = FastCos(angle + pi) * ratio;
+        args.second = FastSin(object->rot[2] + pi) * ratio;
         args.flag = 0;
-        ref_L00_003CF438_04(object->position, object->position, &args);
+        FastVecAdd(object->position, object->position, &args);
         count = state->push_count + 1;
         state->push_count = count;
         if (count >= 0x65) {
-            ref_L00_003CF438_05(object);
+            DeleteMoby(object);
         }
     }
 }

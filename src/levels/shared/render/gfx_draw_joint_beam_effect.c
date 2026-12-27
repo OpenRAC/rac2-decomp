@@ -14,6 +14,7 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "game/ui.h"
 extern CameraSystem g_camera_l00;
 /* The draw packet has four positions, four packed colors and four UV pairs. */
 typedef struct { int index[2]; } JointPair;
@@ -28,7 +29,6 @@ extern Vec4A g_joint_beam_ribbon_points[196];
 extern Vec3f g_joint_beam_points[196];
 extern float g_joint_beam_scroll_uvs[196][2];
 extern unsigned int g_joint_beam_colors[196];
-extern void moby_transform_point_list(void *, int, void *, void *);
 
 /* Draws the glowing joint-aligned beam effect: a few flat quads and a scrolling ribbon. */
 void gfx_draw_joint_beam_effect(Moby *object)

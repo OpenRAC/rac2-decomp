@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
 #include "globals/view_params.h"
 
 /* menu_set_word_40_us2, the USA v2.00 copy of bar_set_max: the same C. */
@@ -9,7 +10,6 @@
 /* Text box laid out by text_panel_init/msg_box_init_state: text at +0xA8, its line table at +0x1D8. */
 extern int sprintf(char *, char *, ...); /* formats into a buffer */
  /* screen size: [1] = height */
-extern void text_box_draw_frame(char *, unsigned int, unsigned int, float, float, float, float);
 
 /* Reads a float through a pointer field; returns when it is zero or when a word field is zero, otherwise calls a helper, adjusts a float loaded from another pointer field by half or all of the helper's result depending on a small mode word, and finally calls a second helper with three pointers and three floats taken from the object and from two further pointer fields. */
 /* Complete boot bodies from liolu PRs #72 and #75; refreshed in one combined batch. */

@@ -15,7 +15,6 @@
 #include "game/camera.h"
 #include "game/math.h"
 
-
 /* A lift path of g_paths_l17. */
 typedef struct {
     int count;                  /* 0x00 */
@@ -45,14 +44,12 @@ typedef struct {
     Vec4 velocity;               /* 0xE0: movement per frame along the current segment */
 } LiftVars;
 
-
 extern LevelPath *g_paths_l17[];
 extern float g_lift_speed __attribute__((sda));
 extern float g_lift_record_value_a __attribute__((sda));
 extern float g_lift_record_value_b __attribute__((sda));
 extern float g_lift_record_value_c __attribute__((sda));
 
-extern int hero_is_on_moby(void *);
 extern void platform_attach_path_to_lift(void *);
 
 /* Moves a lift between the first and the last point of its path: triangle

@@ -14,13 +14,12 @@ extern int g_oozla_intro_timer MACRO_ADDR;
 extern float g_draw_frame_time_ratio_l01, g_frame_time_scale_l01;
 extern int g_breakable_count MACRO_ADDR;
 extern int g_breakable_active_limit MACRO_ADDR;
-extern void part_l01_spawn_ring_of_sparks(void *, int, float, float, float, float);
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
 
 /* Breakable object. When something hits it, it breaks into pieces, hides, and removes itself after a short wait (PAL). */
-void breakable_l01_object_update_pal(Moby *moby)
+void breakable_object_update_l01_pal(Moby *moby)
 {
-    OozlaCountdown *countdown = moby->pvars;
+    OozlaCountdown *vars = moby->pvars;
 
     switch (moby->state) {
     case 0: {
@@ -30,7 +29,7 @@ void breakable_l01_object_update_pal(Moby *moby)
         break;
     }
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) && !countdown->active) {
+        if (moby_get_hit(moby, 0x4010000, 0) && !vars->active) {
             g_oozla_intro_timer = g_oozla_intro_timer - 1;
             moby_set_state(moby, 2, -1);
         }
@@ -39,12 +38,12 @@ void breakable_l01_object_update_pal(Moby *moby)
     case 2:
         if (moby->in_view && g_draw_frame_time_ratio_l01 < 0.9f && g_frame_time_scale_l01 < 0.9f &&
             g_breakable_count < g_breakable_active_limit)
-            part_l01_spawn_ring_of_sparks(moby, 15, 1.5f, 6.5f, 1.5f, PAL_SPEED(PER_SEC(4)));
+            part_spawn_ring_of_sparks_l01(moby, 15, 1.5f, 6.5f, 1.5f, PAL_SPEED(PER_SEC(4)));
         else
-            part_l01_spawn_ring_of_sparks(moby, 6, 1.5f, 6.5f, 1.5f, PAL_SPEED(PER_SEC(4)));
+            part_spawn_ring_of_sparks_l01(moby, 6, 1.5f, 6.5f, 1.5f, PAL_SPEED(PER_SEC(4)));
         PlayMobySound(0, 0, moby);
         part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
-        moby_l00_spawn_child(moby, 0xF94, 0);
+        moby_spawn_child_l00(moby, 0xF94, 0);
         moby_set_state(moby, 3, -1);
         break;
     case 3:
@@ -52,10 +51,10 @@ void breakable_l01_object_update_pal(Moby *moby)
             moby->flags |= 1;
             moby->in_view = 0;
             moby->collision = 0;
-            countdown->timer = 100;
+            vars->timer = 100;
             g_breakable_count++;
         }
-        if (fast_dec_word_timer(&countdown->timer)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             g_breakable_count--;
             DeleteMoby(moby);
         }

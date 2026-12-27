@@ -25,23 +25,23 @@ extern char *part_spawn_short_lived_pal(void *, void *, int, void *);
 void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int outer, int alpha, int slot, int spark)
 {
     WorldQuad packets[2];
-    Vec4 width, glowWidth, mat[4], axis[3], origin, delta, a, b, velocity;
+    Vec4 width, glowWidth, mat[4], axis[3], origin, delta, next_point, prev_point, velocity;
     int i, saved;
     Vec4 *path = points;
-    unsigned c = inner * alpha / 100;
-    unsigned g = outer * alpha / 100;
+    unsigned core_color = inner * alpha / 100;
+    unsigned glow_color = outer * alpha / 100;
     unsigned long long flags, blend, mode;
     float size, initialSize;
-    float fraction, r0, r1, r2;
+    float fraction, spark_speed, spark_yaw, spark_pitch;
     Particle *particle;
-    Vec4 *vel;
+    Vec4 *spark_velocity;
     SparkOutput *output;
 
     packets[0].tex0 = GetEffectTextureDescriptor(tex0);
     packets[0].alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     packets[0].tex1 = GS_TEX1_SMOOTH;
     packets[0].clamp = GS_CLAMP_REPEAT;
-    packets[0].colors[0] = packets[0].colors[1] = packets[0].colors[2] = packets[0].colors[3] = (c << 24) | 0x7F3F40;
+    packets[0].colors[0] = packets[0].colors[1] = packets[0].colors[2] = packets[0].colors[3] = (core_color << 24) | 0x7F3F40;
     packets[1].tex0 = GetEffectTextureDescriptor(tex1);
     flags = packets[0].clamp;
     blend = packets[0].alpha;
@@ -49,8 +49,8 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
     initialSize = g_glow_size_base;
     width.q = 0;
     packets[1].alpha = blend;
-    g = (g << 24) | 0xFFAF10;
-    packets[1].colors[0] = packets[1].colors[1] = packets[1].colors[2] = packets[1].colors[3] = g;
+    glow_color = (glow_color << 24) | 0xFFAF10;
+    packets[1].colors[0] = packets[1].colors[1] = packets[1].colors[2] = packets[1].colors[3] = glow_color;
     packets[1].clamp = flags;
     glowWidth.q = 0;
     packets[1].tex1 = mode;
@@ -85,15 +85,15 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
         FastVecScale(packets[0].corners[1], packets[0].corners, -1.0f);
         qcopy(packets[1].corners, &glowWidth);
         FastVecScale(packets[1].corners[1], packets[1].corners, -1.0f);
-        transform_vector(&a, &path[1], axis);
-        transform_vector(&b, path, axis);
-        FastVecSub(mat, &a, &b);
+        transform_vector(&next_point, &path[1], axis);
+        transform_vector(&prev_point, path, axis);
+        FastVecSub(mat, &next_point, &prev_point);
         vec_scale_to_length(mat, mat, 1.0f);
-        FastVecSub(&mat[1], g_camera_l09.pos, &a);
+        FastVecSub(&mat[1], g_camera_l09.pos, &next_point);
         FastVecCross(&mat[2], &mat[1], mat);
         vec_scale_to_length(&mat[2], &mat[2], 1.0f);
         FastVecCross(&mat[1], mat, &mat[2]);
-        qcopy(&mat[3], &b);
+        qcopy(&mat[3], &prev_point);
         transform_vector(packets[0].corners, packets[0].corners, mat);
         transform_vector(packets[0].corners[1], packets[0].corners[1], mat);
         transform_vector(packets[1].corners, packets[1].corners, mat);
@@ -103,15 +103,15 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
             FastVecScale(packets[0].corners[3], packets[0].corners[2], -1.0f);
             qcopy(packets[1].corners[2], &glowWidth);
             FastVecScale(packets[1].corners[3], packets[1].corners[2], -1.0f);
-            transform_vector(&a, &path[i], axis);
-            transform_vector(&b, &path[i - 1], axis);
-            FastVecSub(mat, &a, &b);
+            transform_vector(&next_point, &path[i], axis);
+            transform_vector(&prev_point, &path[i - 1], axis);
+            FastVecSub(mat, &next_point, &prev_point);
             vec_scale_to_length(mat, mat, 1.0f);
-            FastVecSub(&mat[1], g_camera_l09.pos, &a);
+            FastVecSub(&mat[1], g_camera_l09.pos, &next_point);
             FastVecCross(&mat[2], &mat[1], mat);
             vec_scale_to_length(&mat[2], &mat[2], 1.0f);
             FastVecCross(&mat[1], mat, &mat[2]);
-            qcopy(&mat[3], &a);
+            qcopy(&mat[3], &next_point);
             transform_vector(packets[0].corners[2], packets[0].corners[2], mat);
             transform_vector(packets[0].corners[3], packets[0].corners[3], mat);
             transform_vector(packets[1].corners[2], packets[1].corners[2], mat);
@@ -138,14 +138,14 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
             qcopy(packets[1].corners, packets[1].corners[2]);
             qcopy(packets[1].corners[1], packets[1].corners[3]);
             if (i == spark && level_is_resident_flag_clear()) {
-                r0 = math_random_float_range(.01f, .08f);
-                vel = &velocity;
-                r1 = math_random_angle();
-                r2 = math_random_angle();
-                vec_build_spherical_offset(vel, r0, r1, r2 * .25f);
-                matrix_mul_vec3(vel, vel, g_sound_slot_matrices[slot]);
-                clamp_vector_length(vel, vel, 0.040000003f);
-                particle = part_spawn_short_lived_pal(packets[0].corners[rand() & 3], vel, alpha * 64 / 100,
+                spark_speed = math_random_float_range(.01f, .08f);
+                spark_velocity = &velocity;
+                spark_yaw = math_random_angle();
+                spark_pitch = math_random_angle();
+                vec_build_spherical_offset(spark_velocity, spark_speed, spark_yaw, spark_pitch * .25f);
+                matrix_mul_vec3(spark_velocity, spark_velocity, g_sound_slot_matrices[slot]);
+                clamp_vector_length(spark_velocity, spark_velocity, 0.040000003f);
+                particle = part_spawn_short_lived_pal(packets[0].corners[rand() & 3], spark_velocity, alpha * 64 / 100,
                                              g_sound_slot_ptrs[slot][0]);
                 if (particle) {
                     particle->texture = *g_particle_texture_table_l09.bank;
@@ -153,7 +153,7 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
                     output->inverse = 1.0f / IntToFloat(particle->timer);
                     output->color = 0x7F3F20;
                     particle->size = 150000.0f;
-                    particle = part_spawn_short_lived_pal(packets[0].corners[rand() & 3], vel, alpha * 127 / 100,
+                    particle = part_spawn_short_lived_pal(packets[0].corners[rand() & 3], spark_velocity, alpha * 127 / 100,
                                                  g_sound_slot_ptrs[slot][0]);
                     if (particle) {
                         particle->texture = *g_particle_texture_table_l09.bank;

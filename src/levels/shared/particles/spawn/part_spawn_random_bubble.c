@@ -48,7 +48,6 @@ typedef struct {
     int values[4];
 } SparkColors;
 
-
 /* Moby.unk_BC of a drifting spark: the other bits say how the colours are swapped. */
 #define SPARK_SHEDS 1
 
@@ -217,7 +216,7 @@ void tether_release(Moby *moby_arg, Tether *tether_arg)
     /* KEPT: a plain word: as a field of the struct it is read before the store above. */
     cam_pick_state_from_hero_turn(*(s32 *)((char *)tether + 0x14));
     tether->camera_value = 0;
-    hero_l00_set_move_state(HERO_STATE_IDLE, 1);
+    hero_set_move_state_l00(HERO_STATE_IDLE, 1);
     level_restore_lighting(moby, 1);
     level_clear_second_table_entry();
     effect_slot_free(tether->table_entry);
@@ -332,11 +331,9 @@ extern QuerySettings g_fin_query_settings;
 extern void CalculateAimedLaunchVelocity(void *out, void *from, void *target, float a3, float speed, float a5,
                                          float gravity, void *a7);
 extern Moby *SelectBestTargetInCone(void *position, void *axis, float yaw_limit, float pitch_limit, int *found_count, void *a3, int a4, int a5, float range, float a9, float a10, int a11, void *settings);
-extern Moby *part_l00_spawn_spinning_debris(f32 *position, f32 *velocity); /* the thrown bomb (assumed) */
+extern Moby *part_spawn_spinning_debris_l00(f32 *position, f32 *velocity); /* the thrown bomb (assumed) */
 extern Moby *decoy_create_projectile(f32 *position, f32 *velocity);
 /* KEPT: retail's linker names. Both have a function called later to draw the moby (assumed). */
-extern void ref_L00_00397E60_00(void *draw, void *moby);
-extern void ref_L00_0039D110_00(void *draw, void *moby);
 extern void bomb_glove_draw_projectile(Moby *moby);
 extern void decoy_glove_draw_projectile(Moby *moby);
 
@@ -391,7 +388,7 @@ void UpdateAimedProjectileLauncher(Moby *moby)
         if (!fast_dec_word_timer(&vars->timer)) {
             break;
         }
-        part_l00_spawn_spinning_debris(position, velocity)->parent = moby;
+        part_spawn_spinning_debris_l00(position, velocity)->parent = moby;
         cancel_hero_item_animation();
         moby->state = GLOVE_RECOVERS;
         vars->timer = 10;
@@ -402,7 +399,7 @@ void UpdateAimedProjectileLauncher(Moby *moby)
         }
         break;
     }
-    ref_L00_00397E60_00(bomb_glove_draw_projectile, moby);
+    gfx_register_overlay_draw_callback(bomb_glove_draw_projectile, moby);
 }
 
 /* Draws the mark where the Bomb Glove's throw will land. */
@@ -469,7 +466,7 @@ void UpdateProjectileLauncher(Moby *moby)
         }
         break;
     }
-    ref_L00_0039D110_00(decoy_glove_draw_projectile, moby);
+    gfx_register_overlay_draw_callback(decoy_glove_draw_projectile, moby);
 }
 
 /* Draws the mark where the Decoy Glove's throw will land. */

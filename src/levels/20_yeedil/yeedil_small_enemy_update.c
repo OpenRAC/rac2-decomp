@@ -15,7 +15,7 @@
 #include "game/particles.h"
 
 extern int g_current_game_mode_l20, g_level_frame_count_l20;
-extern int g_level_l20_progress_stage[];
+extern int g_level_progress_stage_l20[];
 extern float g_yeedil_small_speed_a __attribute__((sda));
 extern float g_yeedil_small_speed_b __attribute__((sda));
 extern float g_yeedil_small_accel_a __attribute__((sda));
@@ -42,7 +42,7 @@ void yeedil_small_enemy_update(Moby *moby) {
 
     yeedil_small_enemy_init_damage(moby);
     if (g_current_game_mode_l20 == 2) {
-        if (g_level_l20_progress_stage[0] >= 5) DeleteMoby(moby);
+        if (g_level_progress_stage_l20[0] >= 5) DeleteMoby(moby);
         return;
     }
     switch (moby->behavior) {
@@ -102,7 +102,7 @@ void yeedil_small_enemy_update(Moby *moby) {
             st->move.braking = accel;
             st->move.max_speed = speed;
             st->move.accel = accel;
-            moby_l01_turn_toward_target(moby, g_hero.motion.pos);
+            moby_turn_toward_target_l01(moby, g_hero.motion.pos);
         } else {
             moby_start_effect_from_entry(moby, fast_arc_tan(
                 g_hero.motion.pos[0] - moby->position[0],

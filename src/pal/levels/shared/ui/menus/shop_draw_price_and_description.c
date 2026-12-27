@@ -2,6 +2,7 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "structs/vendor.h"
+#include "game/gameplay.h"
 
 /* Layouts measured from the selected-item panel. */
 typedef struct { unsigned int word[4]; } PanelColors;
@@ -13,8 +14,8 @@ extern int g_screen_width __attribute__((sda));
 extern int g_bolt_count __attribute__((sda));
 /* PAL-only mode word and scale of the top counter, 0x120 and 0x124 past g_pal_aspect_scale_l00; the shared
    g_hud_mode_l00 is another variable in levels 5, 10, 15 and 25. */
-extern int ref_PAL_L00_0037A4B0_00 __attribute__((sda));
-extern float ref_PAL_L00_0037A4B0_01 __attribute__((sda));
+extern int g_hud_mode __attribute__((sda));
+extern float g_hud_scale __attribute__((sda));
 
 extern void text_draw_centered_small_fitted(int, int, unsigned long long, unsigned char *, int, int, float);
 extern unsigned char g_language __attribute__((sda));
@@ -24,7 +25,6 @@ extern float g_pal_aspect_scale_l00 __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
 extern void text_format_number_with_separators_pal(char *, int);
-extern unsigned int level_get_native_table_entry(int);
 
 /* Draws the selected item's price with the bolt icon and its description text. */
 void shop_draw_price_and_description_pal(void) {
@@ -90,8 +90,8 @@ void draw_selected_item_info_panel_pal(void) {
     colors.word[1] = 0x60F0F0B0;
     colors.word[0] = 0x60F0F0B0;
     text_format_number_with_separators_pal(text, g_bolt_count);
-    v = ref_PAL_L00_0037A4B0_01 * 17.0f + 0.5f;
-    text_draw_right_aligned_small(444, ref_PAL_L00_0037A4B0_00 == 1 ? (int)(v + -4.0f) : (int)v, 0x80FFFFFFULL, (unsigned char *)text, -1);
+    v = g_hud_scale * 17.0f + 0.5f;
+    text_draw_right_aligned_small(444, g_hud_mode == 1 ? (int)(v + -4.0f) : (int)v, 0x80FFFFFFULL, (unsigned char *)text, -1);
     icon = GetIconFrame(0xEAA2, 3);
     mode = g_is_pal_video;
     y = (int)(g_pal_aspect_scale_l00 * 15.0f + 0.5f);

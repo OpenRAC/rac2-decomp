@@ -8,6 +8,7 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "game/save.h"
+#include "game/vehicles.h"
 #define F(p,T,o) (((struct { char pad[o]; T v; } *)(p))->v)
 /* Only the first pointer slot at each absolute symbol is described here. */
 extern char *g_cuboids_l04[] __attribute__((sda)) NOT_SDA, *g_moby_list_head_l04[] __attribute__((sda)) NOT_SDA, *g_moby_pool_start_l04[] __attribute__((sda)) NOT_SDA;
@@ -15,7 +16,6 @@ extern CameraSystem g_camera_l04 NOT_SDA;
 extern int g_current_lap, g_race_time_ticks;
 extern int g_race_progress_counter __attribute__((sda));
 extern Moby *g_race_bike_child_moby __attribute__((sda));
-extern void hoverbike_init_race_course(char *);
 extern void part_refresh_active_records(char *),racer_activate_linked(char *);
 /* Puts the race back at the start: moves the controller to its start spot, clears the race counters and hides or shows the racers. */
 void race_reset_controller(Moby *controller,int hidden)

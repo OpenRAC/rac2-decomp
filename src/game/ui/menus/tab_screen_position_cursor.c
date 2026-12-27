@@ -49,7 +49,6 @@ void tab_screen_update_list(UiTabScreen *self, int arg)
    a negative index takes the early return as well. */
 extern int g_tab_screen_tab_values __attribute__((sda));
 extern char g_tab_screen_records[];
-extern void option_list_set_selected(void *, int);
 
 /* Switches the menu to one of its three tabs and sets up the text, icon and entries for it. */
 void tab_screen_switch_tab(UiTabScreen *self, int idx)

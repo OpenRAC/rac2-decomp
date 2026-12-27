@@ -1,12 +1,12 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/render.h"
 #include "globals/fading_text_layouts.h"
 #include "globals/fading_text_style.h"
 
 extern FadingTextStyle g_fading_text_style_l00;
 extern FadingTextLayouts g_fading_text_layouts_l00[];
-extern int text_find_level_by_key(int);
-extern void DrawSlidingTextLine(char *text, float t, int mode, int color, int y, int pass);
 /* Fades one line of text in or out as progress runs from 0 to 1, with a soft outline. */
 void text_draw_fading_line(float progress, int item)
 {

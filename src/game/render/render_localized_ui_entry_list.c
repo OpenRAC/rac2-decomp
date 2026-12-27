@@ -37,7 +37,6 @@ extern int g_menu_text_id_table[];
 extern char g_menu_text_buffer[], g_str_render_text_fmt[];
 extern int g_text_shadow_offset_x __attribute__((sda)), g_text_shadow_offset_y __attribute__((sda));
 extern void SetupGifPaging(int);
-extern int menu_blend_highlight_color(int, int, int);
 extern int sprintf(char *, char *, ...);
 
 /* RAC1 pause.c render_localized_ui_entry_list, with RaC2's formatted-text rows. */

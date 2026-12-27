@@ -22,7 +22,7 @@ typedef struct DrawPulsingGlowSphere2Vars {
 } DrawPulsingGlowSphere2Vars;
 
 extern int g_level_frame_count_l04[] __attribute__((sda));
-extern void gfx_l04_draw_billboard_sprite(void *, int, unsigned int, int, float, float, float, float);
+extern void gfx_draw_billboard_sprite_l04(void *, int, unsigned int, int, float, float, float, float);
 /* Integer and float arguments keep their order within each EE register bank. */
 extern void gfx_draw_flash_quad(void *, int, int, float, float, float, float, float);
 
@@ -104,18 +104,18 @@ void draw_pulsing_glow_sphere_pal(Moby *moby, int alpha)
     vars->angle_4BC = FastAddRotations(vars->angle_4BC, 0.007f);
     vars->jitter = FastAddRotations(vars->jitter, vars->unk_30C * 0.1f);
     if (alpha == -1) {
-        gfx_l04_draw_billboard_sprite(moby->position, vars->texture, 0x0fc8c8c8, 1, 0.495f, 0.35f, vars->angle_4B4, moby->rot[1]);
-        gfx_l04_draw_billboard_sprite(moby->position, vars->texture, 0x0fc8c8c8, 1, 0.495f, 0.35f, vars->angle_4B8, moby->rot[1]);
-        gfx_l04_draw_billboard_sprite(moby->position, 54, 0x28969600, 1, 0.385f, 0.35f, vars->angle_4BC, moby->rot[1]);
+        gfx_draw_billboard_sprite_l04(moby->position, vars->texture, 0x0fc8c8c8, 1, 0.495f, 0.35f, vars->angle_4B4, moby->rot[1]);
+        gfx_draw_billboard_sprite_l04(moby->position, vars->texture, 0x0fc8c8c8, 1, 0.495f, 0.35f, vars->angle_4B8, moby->rot[1]);
+        gfx_draw_billboard_sprite_l04(moby->position, 54, 0x28969600, 1, 0.385f, 0.35f, vars->angle_4BC, moby->rot[1]);
     } else {
         if (alpha < 0) {
             alpha = 0;
         }
         a = (unsigned int)alpha << 24;
         c = a | 0xc8c8c8;
-        gfx_l04_draw_billboard_sprite(moby->position, vars->texture, c, 1, 0.495f, 0.35f, vars->angle_4B4, moby->rot[1]);
-        gfx_l04_draw_billboard_sprite(moby->position, vars->texture, c, 1, 0.495f, 0.35f, vars->angle_4B8, moby->rot[1]);
-        gfx_l04_draw_billboard_sprite(moby->position, 54, a | 0x969600, 1, 0.385f, 0.35f, vars->angle_4BC, moby->rot[1]);
+        gfx_draw_billboard_sprite_l04(moby->position, vars->texture, c, 1, 0.495f, 0.35f, vars->angle_4B4, moby->rot[1]);
+        gfx_draw_billboard_sprite_l04(moby->position, vars->texture, c, 1, 0.495f, 0.35f, vars->angle_4B8, moby->rot[1]);
+        gfx_draw_billboard_sprite_l04(moby->position, 54, a | 0x969600, 1, 0.385f, 0.35f, vars->angle_4BC, moby->rot[1]);
     }
     gfx_draw_flash_quad(moby->position, vars->size, 0, 0.32f, 0.5f, vars->jitter, 0.0f, 0.0f);
 }

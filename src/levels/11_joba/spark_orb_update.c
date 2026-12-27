@@ -15,7 +15,6 @@ extern const OrbTable g_spark_orb_table_a, g_spark_orb_table_b;
 extern const SparkVector g_spark_orb_bounds[2];
 extern void gfx_draw_orbiting_sparks(char *);
 extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
-extern void part_l00_spawn_spark_burst(void *,void *,float,void *,float,int,int,float,float,float);
 /* Updates an orb with sparks circling it (moby classes 4330 and 4492): when it is hit it bursts,
    spawns a child moby (class 4331 or 4493) and the sparks drift away and fade. */
 void spark_orb_update(Moby *moby) {
@@ -72,11 +71,11 @@ void spark_orb_update(Moby *moby) {
  }
  case 2:
  part_explode_object_into_pieces(moby,bounds,&table_b,&table_a,65535,0,-1,0,65535,255,0);
- part_l00_spawn_spark_burst(moby,&offset,0.1f,&small,0.15f,80,3,1,20,1);
+ part_spawn_spark_burst_l00(moby,&offset,0.1f,&small,0.15f,80,3,1,20,1);
  temp.quad=0;
  vec_local_offset_to_world(moby,&offset,0,0,18);
  SpawnExplosionEffects(moby,&temp,&offset,0,0,10,3,5,0,1,9,0.5f,-1,0,0,0,none,0,0x810001);
- part_kill(pvars->child_04);part_kill(pvars->child_08);moby_l00_spawn_child(moby,child_class,0);
+ part_kill(pvars->child_04);part_kill(pvars->child_08);moby_spawn_child_l00(moby,child_class,0);
  moby->flags|=MOBY_HIDDEN;moby->collision=0;moby->in_view=0;
  pvars->timer_0C=120; pvars->timer_14=600;moby_set_state(moby,3,-1);break;
  case 3: {
@@ -86,10 +85,10 @@ void spark_orb_update(Moby *moby) {
  temp.quad=0;temp.v.x=PER_SEC(2);temp.v.z=PER_SEC(2);
  matrix_mul_vec3(&temp,&temp,moby->rot_rows);
  a=19; if(moby->oclass==0x10ea /* moby class 4330 */) a=17; offset.v.z=a;
- part_l00_spawn_spark_burst(moby,&offset,0,&temp,PER_SEC(2),math_random_int_range(3,6),0,0.5f,15,1);
+ part_spawn_spark_burst_l00(moby,&offset,0,&temp,PER_SEC(2),math_random_int_range(3,6),0,0.5f,15,1);
  temp.v.x=-PER_SEC(2);temp.v.z=PER_SEC(2.4f);
  matrix_mul_vec3(&temp,&temp,moby->rot_rows);
- part_l00_spawn_spark_burst(moby,&offset,0,&temp,PER_SEC(2),math_random_int_range(3,6),1,0.5f,15,1);
+ part_spawn_spark_burst_l00(moby,&offset,0,&temp,PER_SEC(2),math_random_int_range(3,6),1,0.5f,15,1);
  pvars->timer_0C=math_random_int_range(45,90);
  }
  vec_local_offset_to_world(moby,&v,0,0,18);

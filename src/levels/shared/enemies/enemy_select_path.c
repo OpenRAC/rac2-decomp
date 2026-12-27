@@ -23,10 +23,8 @@
  * SOFTWARE.
  */
 #include "structs/moby.h"
+#include "game/moby.h"
 #include "pvars/trooper.h"
-
-extern s32 ref_L09_003F7C50_00(s8 *, s32, s32, s32);
-extern s32 ref_L09_003F7C50_01(s8 *, s32, f32);
 
 /* Chooses a path for the enemy to follow and returns its current point, or -1 if there is no path. */
 s32 enemy_select_path(Moby *moby, s32 path_index, s32 mode) {
@@ -34,15 +32,15 @@ s32 enemy_select_path(Moby *moby, s32 path_index, s32 mode) {
     s32 path_param;
 
     vars = moby->pvars;
-    (*(s32 *)((s8 *)vars + 0x2DC)) = path_index;
+    (vars->path) = path_index;
     if (path_index == -1) {
-        (*(s16 *)((s8 *)vars + 0x1C8)) = (s16) path_index;
+        (vars->move.path_point) = (s16) path_index;
         return -1;
     }
-    path_param = ref_L09_003F7C50_01(moby->position, path_index, 0.0f);
-    if (ref_L09_003F7C50_00(moby, path_index, mode, path_param) != 0) {
-        return (*(s16 *)((s8 *)vars + 0x1C8));
+    path_param = path_measure_moby_against_entry(moby->position, path_index, 0.0f);
+    if (path_apply_entry_to_moby(moby, path_index, mode, path_param) != 0) {
+        return (vars->move.path_point);
     }
-    (*(s16 *)((s8 *)vars + 0x1C8)) = 0;
+    (vars->move.path_point) = 0;
     return -1;
 }

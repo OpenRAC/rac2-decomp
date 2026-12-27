@@ -26,7 +26,7 @@ extern float g_swing_offset __attribute__((sda));
 void swing_update_pal(Moby *self) {
  AranosPrisonSwingVars *vars = self->pvars;
  Moby *child;
- float max_angle,delta,velocity,position,restitution;
+ float max_angle,acceleration,velocity,position,restitution;
  switch ((unsigned char)(s8)self->state) {
  case 0:
   moby_set_state(self,1,-1);
@@ -58,8 +58,8 @@ void swing_update_pal(Moby *self) {
   break;
  case 2:
   if(flag_set_first_pending(self))vars->swing_angle=g_swing_start_angle*PAL_SPEED(DEG_PER_SEC(1));
-  delta=g_swing_angle_speed*PAL_ACCEL(DEG_PER_SEC_SQ(1));
-  velocity=vars->swing_angle-delta;
+  acceleration=g_swing_angle_speed*PAL_ACCEL(DEG_PER_SEC_SQ(1));
+  velocity=vars->swing_angle-acceleration;
   max_angle=g_swing_max_angle*DEG(1);
   position=vars->angle;
   position+=velocity;

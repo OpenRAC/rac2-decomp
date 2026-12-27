@@ -20,7 +20,7 @@ typedef struct {
     short pad;
     float inner, outer, strength, scale;
     int sound, flash, a2, a3, a4, a5, a6, a8, color;
-} State153;
+} MuseumExplosionState;
 
 /* Spawns an explosion object at a position, aims it at the player, shakes the screen if close, then starts the particle burst. */
 char *museum_explosion_spawn(void *pos, float scale, int shake, int a2, int a3, int a4, int a5, int a6, int sound, int a8, int flash, int color) {
@@ -29,7 +29,7 @@ char *museum_explosion_spawn(void *pos, float scale, int shake, int a2, int a3, 
     float sphere[4] __attribute__((aligned(16)));
     float towardPlayer[4] __attribute__((aligned(16)));
     Moby *moby = CreateMoby(0x11E5 /* moby class 4581 */);
-    State153 *state;
+    MuseumExplosionState *state;
     if (moby) {
         state = moby->pvars;
         moby->update_dist = 255;

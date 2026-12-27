@@ -14,7 +14,6 @@ extern char *ui_init_us2(int *, int);
 extern void hud_empty_hook_us2(void);
 extern void hud_item_bolt_draw_call_us2(void);
 extern void hud_update_subsystems_call_us2(void);
-extern void menu_no_op_b(void);
 typedef struct { char pad[0x79D4]; void *cb1; void *cb2; } SubBf;
 
 /* Sets up the level callbacks (USA v2.00 version of level_init_callbacks). */

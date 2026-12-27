@@ -18,7 +18,7 @@ typedef struct {
     float t;            /* 0x54 */
     float u;            /* 0x58 */
     float rate;         /* 0x5C */
-} Slot;
+} TrailStoreSampleSlot;
 
 typedef struct {
     char pad0[0x18];
@@ -34,24 +34,24 @@ extern int *level_get_slot_header(int, int);
 /* Starts a new trail slot for a moby: builds its axes from the source direction and the camera (PAL: sample count at 50 Hz). */
 void trail_store_sample_pal(Moby *self)
 {
-    Slot *slots;
+    TrailStoreSampleSlot *slots;
     Source *source;
-    Vec4 m, dir, tmp;
+    Vec4 forward, up, side;
     char *base;
 
     source = self->pvars;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) return;
     base = level_get_slot_body(0x5CB, source->id);
-    slots = (Slot *)(base + *level_get_slot_header(0x5CB, source->id));
-    vec_scale_to_length(&m, source, 1.0f);
-    dir.q = 0;
-    dir.f[2] = 1.0f;
-    dir.f[3] = 1.0f;
-    if (g_spherical_world_l00) gravity_get_up_direction(self->position, &dir, 1);
-    FastVecCross(&tmp, &m, &dir);
-    vec_scale_to_length(&tmp, &tmp, 1.0f);
-    FastVecCross(&slots[source->index].d, &tmp, &m);
-    qcopy_nc(&slots[source->index].c, &m);
+    slots = (TrailStoreSampleSlot *)(base + *level_get_slot_header(0x5CB, source->id));
+    vec_scale_to_length(&forward, source, 1.0f);
+    up.q = 0;
+    up.f[2] = 1.0f;
+    up.f[3] = 1.0f;
+    if (g_spherical_world_l00) gravity_get_up_direction(self->position, &up, 1);
+    FastVecCross(&side, &forward, &up);
+    vec_scale_to_length(&side, &side, 1.0f);
+    FastVecCross(&slots[source->index].d, &side, &forward);
+    qcopy_nc(&slots[source->index].c, &forward);
     qcopy_nc(&slots[source->index].pos, self->position);
     FastVecAdd(&slots[source->index].a, self->position, source);
     qcopy_nc(&slots[source->index].b, &slots[source->index].a);

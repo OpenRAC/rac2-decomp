@@ -5,7 +5,7 @@
 
 /*
  * Class 3168 (MOBY_CLASS_TELEPORTER_2).
- * Its update: teleporter_l02_update.
+ * Its update: teleporter_update_l02.
  */
 typedef struct TeleporterVars {
     /* 0x00 */ s32 primary;

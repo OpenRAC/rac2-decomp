@@ -96,46 +96,45 @@ extern HintFlags g_game_flag_table;
 extern u8 *g_cuboids_l01 __attribute__((sda)), *g_moby_pool_start_l01 __attribute__((sda));
 extern Moby *g_moby_list_head_l01 __attribute__((sda));
 extern u32 g_frame_counter MACRO_ADDR;
-extern s32 level_get_table_entry_short(s32);
 extern void hero_reset_position_and_direction_pal(void *, void *, s32, s32);
 extern void subtitle_begin_close(void);
 extern void trigger_subtitle_in_cuboid_pal(s32, s32, s32, s32, s32);
 extern s32 subtitle_request_voice_line_pal(s32, s32);
 /* Each frame: tests the hero's position against the cuboids listed in the moby's pvars (IsPointInCuboid)
    and, from those and the saved counters, starts the numbered messages and scene dialogues. */
-void hint_message_controller_update_pal(Moby *moby) {
-    OozlaHints *vars = moby->pvars;
-    Moby *scan_moby;
-    s32 swap, i, in_dialogue_area;
+void hint_message_controller_update_pal(Moby *obj) {
+    OozlaHints *hints = obj->pvars;
+    Moby *other;
+    s32 temp, i, found;
 
-    if (!moby->state) {
-        moby->update_dist = 255;
-        moby->state = 1;
-        vars->messageTimer = 17;
-        vars->messageActive = 0;
-        vars->counter = 0;
-        vars->initialProgress = g_subtitle_history.fc0 | g_item_owned_flags[ITEM_DYNAMO];
-        vars->dialogueIndex = 0;
-        vars->departed = 0;
-        vars->lastDialogue = -1;
-        vars->dialogueTimer = 50;
+    if (!obj->state) {
+        obj->update_dist = 255;
+        obj->state = 1;
+        hints->messageTimer = 17;
+        hints->messageActive = 0;
+        hints->counter = 0;
+        hints->initialProgress = g_subtitle_history.fc0 | g_item_owned_flags[ITEM_DYNAMO];
+        hints->dialogueIndex = 0;
+        hints->departed = 0;
+        hints->lastDialogue = -1;
+        hints->dialogueTimer = 50;
         if (!math_random_int_below(1)) {
-            swap = vars->dialogues[1];
-            vars->dialogues[1] = vars->dialogues[3];
-            vars->dialogues[3] = swap;
+            temp = hints->dialogues[1];
+            hints->dialogues[1] = hints->dialogues[3];
+            hints->dialogues[3] = temp;
         }
         if (g_item_owned_flags[ITEM_DYNAMO])
-            vars->initialFlag = 1;
+            hints->initialFlag = 1;
         else
-            vars->initialFlag = 0;
-        if (g_item_owned_flags[ITEM_TRACTOR_BEAM] && !g_game_flag_table.flag9b && vars->cameraIndex != -1) {
-            u8 *camera = g_cuboids_l01 + (vars->cameraIndex << 7);
+            hints->initialFlag = 0;
+        if (g_item_owned_flags[ITEM_TRACTOR_BEAM] && !g_game_flag_table.flag9b && hints->cameraIndex != -1) {
+            u8 *camera = g_cuboids_l01 + (hints->cameraIndex << 7);
             hero_reset_position_and_direction_pal(camera + 0x30, camera + 0x70, 0, 1);
             state_set_flag_one();
         }
     }
-    if (vars->objectIndex != -1) {
-        Moby *door = (Moby *)(g_moby_pool_start_l01 + (vars->objectIndex << 8));
+    if (hints->objectIndex != -1) {
+        Moby *door = (Moby *)(g_moby_pool_start_l01 + (hints->objectIndex << 8));
         if (door) {
             Moby *child = *(Moby **)((u8 *)door->pvars + 0xc);
             if (!g_item_owned_flags[ITEM_GRAVITY_BOOTS]) {
@@ -158,18 +157,18 @@ void hint_message_controller_update_pal(Moby *moby) {
     if ((!g_progress_statistics[9].count || (u32)(PAL_FRAMES(g_frame_counter) - g_progress_statistics[9].last_time) > 90000) &&
         ((g_subtitle_history.f98 & (1 << g_current_map_index)) < 1U))
         subtitle_request_voice_line_pal(0x9b5, 12);
-    if (!g_subtitle_history.f9c && IsPointInCuboid(g_hero.motion.pos, vars->area[0]) && !g_progress_statistics[1].count)
+    if (!g_subtitle_history.f9c && IsPointInCuboid(g_hero.motion.pos, hints->area[0]) && !g_progress_statistics[1].count)
         subtitle_request_voice_line_pal(0x9b6, 13);
-    if (IsPointInCuboid(g_hero.motion.pos, vars->area[1]) && !g_subtitle_history.fa8)
+    if (IsPointInCuboid(g_hero.motion.pos, hints->area[1]) && !g_subtitle_history.fa8)
         subtitle_request_voice_line_pal(0x9b7, 14);
-    if (IsPointInCuboid(g_hero.motion.pos, vars->area[2])) {
-        if (vars->messageActive)
+    if (IsPointInCuboid(g_hero.motion.pos, hints->area[2])) {
+        if (hints->messageActive)
             subtitle_begin_close();
-        vars->messageActive = 0;
+        hints->messageActive = 0;
     }
-    if (IsPointInCuboid(g_hero.motion.pos, vars->area[4]))
+    if (IsPointInCuboid(g_hero.motion.pos, hints->area[4]))
         g_subtitle_history.fc0 = 0xffff;
-    if (g_item_owned_flags[ITEM_DYNAMO] && IsPointInCuboid(g_hero.motion.pos, vars->repeatArea) && !g_subtitle_history.fc0) {
+    if (g_item_owned_flags[ITEM_DYNAMO] && IsPointInCuboid(g_hero.motion.pos, hints->repeatArea) && !g_subtitle_history.fc0) {
         if (g_subtitle_history.fc4 + g_subtitle_history.fc2 >= PAL_FRAMES(g_frame_counter) - 2) {
             g_subtitle_history.fc2++;
             if (g_subtitle_history.fc2 >= 150) {
@@ -182,80 +181,80 @@ void hint_message_controller_update_pal(Moby *moby) {
             g_subtitle_history.fc2 = 0;
         }
     }
-    if (g_item_owned_flags[ITEM_TRACTOR_BEAM] && IsPointInCuboid(g_hero.motion.pos, vars->lateArea) &&
+    if (g_item_owned_flags[ITEM_TRACTOR_BEAM] && IsPointInCuboid(g_hero.motion.pos, hints->lateArea) &&
         (u32)(PAL_FRAMES(g_frame_counter) - g_subtitle_history.fe8) > 3000)
         subtitle_request_voice_line_pal(0x9bc, 19);
-    if (IsPointInCuboid(g_hero.motion.pos, vars->completeArea0) ||
-        IsPointInCuboid(g_hero.motion.pos, vars->completeArea1)) {
+    if (IsPointInCuboid(g_hero.motion.pos, hints->completeArea0) ||
+        IsPointInCuboid(g_hero.motion.pos, hints->completeArea1)) {
         g_game_flag_table.flag9b = 1;
         g_subtitle_history.fe4 = 0xffff;
     }
-    if (!g_subtitle_history.fb4 && IsPointInCuboid(g_hero.motion.pos, vars->area[3]) && g_progress_statistics[33].count < 100)
+    if (!g_subtitle_history.fb4 && IsPointInCuboid(g_hero.motion.pos, hints->area[3]) && g_progress_statistics[33].count < 100)
         subtitle_request_voice_line_pal(0x9b8, 15);
-    if (!g_subtitle_history.fcc && IsPointInCuboid(g_hero.motion.pos, vars->area[5]) && g_progress_statistics[34].count < 3)
+    if (!g_subtitle_history.fcc && IsPointInCuboid(g_hero.motion.pos, hints->area[5]) && g_progress_statistics[34].count < 3)
         subtitle_request_voice_line_pal(0x9ba, 17);
-    if (!g_subtitle_history.fd8 && IsPointInCuboid(g_hero.motion.pos, vars->area[6]) && !g_progress_statistics[0].count)
+    if (!g_subtitle_history.fd8 && IsPointInCuboid(g_hero.motion.pos, hints->area[6]) && !g_progress_statistics[0].count)
         subtitle_request_voice_line_pal(0x9bb, 18);
-    if (g_hero.state.current == HERO_STATE_DYING && IsPointInCuboid(g_hero.motion.pos, vars->weaponArea) &&
+    if (g_hero.state.current == HERO_STATE_DYING && IsPointInCuboid(g_hero.motion.pos, hints->weaponArea) &&
         !g_subtitle_history.f2b8 && !g_game_flag_table.flags7b.bits.bit1)
         g_progress_statistics[37].count = 0;
-    if (IsPointInCuboid(g_hero.motion.pos, vars->weaponArea) &&
+    if (IsPointInCuboid(g_hero.motion.pos, hints->weaponArea) &&
         (!g_progress_statistics[37].count || (u32)(PAL_FRAMES(g_frame_counter) - g_progress_statistics[37].last_time) > 60000) &&
         g_hero.state.current != HERO_STATE_STAND_STILL && g_hero.state.current != HERO_STATE_DYING &&
-        ((g_game_flag_table.flags7b.value ^ 1) & 1) && fast_dec_word_timer(&vars->messageTimer) &&
+        ((g_game_flag_table.flags7b.value ^ 1) & 1) && fast_dec_word_timer(&hints->messageTimer) &&
         g_subtitle_history.f2c0 >= 0)
         subtitle_request_voice_line_pal(0x9e3, 0x3a);
-    if (IsPointInCuboid(g_hero.motion.pos, vars->weaponArea) && g_hero.locked_on_frames)
+    if (IsPointInCuboid(g_hero.motion.pos, hints->weaponArea) && g_hero.locked_on_frames)
         g_game_flag_table.flags7b.bits.bit1 = 1;
-    if (IsPointInCuboid(g_hero.motion.pos, vars->exitArea))
+    if (IsPointInCuboid(g_hero.motion.pos, hints->exitArea))
         g_game_flag_table.flags7b.bits.bit0 = 1;
-    if (!IsPointInCuboid(g_hero.motion.pos, vars->departureArea))
-        vars->departed = 1;
-    if (!g_map_visited_flags[2] && vars->departed)
-        trigger_subtitle_in_cuboid_pal(0x9e4, 0x3b, 1, vars->messageArg, -1);
+    if (!IsPointInCuboid(g_hero.motion.pos, hints->departureArea))
+        hints->departed = 1;
+    if (!g_map_visited_flags[2] && hints->departed)
+        trigger_subtitle_in_cuboid_pal(0x9e4, 0x3b, 1, hints->messageArg, -1);
     if (!g_subtitle_history.f48) {
-        for (scan_moby = g_moby_list_head_l01; scan_moby; scan_moby = scan_moby->next) {
-            if (scan_moby->oclass == MOBY_CLASS_NANOTECH_BALL && fast_vec_dist(scan_moby->position, g_hero.motion.pos) < 10.0f &&
+        for (other = g_moby_list_head_l01; other; other = other->next) {
+            if (other->oclass == MOBY_CLASS_NANOTECH_BALL && fast_vec_dist(other->position, g_hero.motion.pos) < 10.0f &&
                 !g_subtitle_state_l01.unk_00 && g_subtitle_state_l01.queued_secondary_track == -1 && !g_subtitle_history.f48 &&
-                !moby_is_state_one(scan_moby)) {
+                !moby_is_state_one(other)) {
                 if (g_hero.health.hp < g_player_stats)
                     subtitle_request_voice_line_pal(0x9af, 6);
-                else if (fast_vec_dist(scan_moby->position, g_hero.motion.pos) < 1.0f && !g_subtitle_history.f2e8)
+                else if (fast_vec_dist(other->position, g_hero.motion.pos) < 1.0f && !g_subtitle_history.f2e8)
                     subtitle_request_voice_line_pal(0x9e7, 0x3e);
             }
         }
     }
     if (level_get_table_entry_short(3) == 2 && level_get_table_entry_short(1) != 2 && !(g_game_flag_table.flags75 & 2) &&
-        IsPointInCuboid(g_hero.motion.pos, vars->missionArea)) {
+        IsPointInCuboid(g_hero.motion.pos, hints->missionArea)) {
         g_game_flag_table.flags75 |= 2;
         hud_queue_hint_message(0xa3c, 0x93);
     }
     for (i = 0; i < 11; i++) {
-        if (IsPointInCuboid(g_hero.motion.pos, vars->dialogueAreas[i]))
+        if (IsPointInCuboid(g_hero.motion.pos, hints->dialogueAreas[i]))
             break;
     }
-    in_dialogue_area = i < 11;
-    if (IsPointInCuboid(g_hero.motion.pos, vars->specialArea)) {
-        if (vars->lastDialogue != 4 && !g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1) {
-            s32 key = vars->specialDialogue;
+    found = i < 11;
+    if (IsPointInCuboid(g_hero.motion.pos, hints->specialArea)) {
+        if (hints->lastDialogue != 4 && !g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1) {
+            s32 key = hints->specialDialogue;
             g_music_state.queued_volume = 0;
             g_music_state.queued_secondary_track = (key & 0x3fff) + 2000;
-            vars->lastDialogue = 4;
-            vars->dialogueTimer = 1500;
-            vars->dialogueActive = 1;
+            hints->lastDialogue = 4;
+            hints->dialogueTimer = 1500;
+            hints->dialogueActive = 1;
         }
-    } else if (in_dialogue_area && !g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1 && g_hero.state.current != HERO_STATE_STAND_STILL &&
-               fast_dec_word_timer(&vars->dialogueTimer)) {
-        s32 key = vars->dialogues[vars->dialogueIndex];
+    } else if (found && !g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1 && g_hero.state.current != HERO_STATE_STAND_STILL &&
+               fast_dec_word_timer(&hints->dialogueTimer)) {
+        s32 key = hints->dialogues[hints->dialogueIndex];
         g_music_state.queued_volume = 0;
         g_music_state.queued_secondary_track = (key & 0x3fff) + 2000;
-        vars->lastDialogue = vars->dialogues[vars->dialogueIndex];
-        vars->dialogueIndex = (vars->dialogueIndex + 1) & 3;
-        vars->dialogueTimer = 1500;
-        vars->dialogueActive = 1;
+        hints->lastDialogue = hints->dialogues[hints->dialogueIndex];
+        hints->dialogueIndex = (hints->dialogueIndex + 1) & 3;
+        hints->dialogueTimer = 1500;
+        hints->dialogueActive = 1;
     }
-    if (vars->dialogueActive == 1 && g_music_state.secondary.state == 3 && g_music_state.secondary.track < 6000) {
+    if (hints->dialogueActive == 1 && g_music_state.secondary.state == 3 && g_music_state.secondary.track < 6000) {
         snd_resume_music_stream();
-        vars->dialogueActive = 0;
+        hints->dialogueActive = 0;
     }
 }

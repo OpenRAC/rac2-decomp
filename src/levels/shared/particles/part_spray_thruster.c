@@ -22,7 +22,7 @@ extern int g_ship_thruster_second_spray_count_scale __attribute__((sda));
 extern ParticleKeyframes g_ship_thruster_first_spray_settings __attribute__((sda));
 extern ParticleKeyframes g_ship_thruster_second_spray_settings_a __attribute__((sda));
 extern ParticleKeyframes g_ship_thruster_second_spray_settings_b __attribute__((sda));
-extern f32 g_camera_l22_position[];
+extern f32 g_camera_position_l22[];
 
 /* Sprays particles from a thruster of a ship, out of two places beside a joint. The faster the ship goes, the more
    there are; flip is for the thruster on the other side. */
@@ -63,7 +63,7 @@ void part_spray_thruster(Moby *moby, int joint, int flip)
 
     transform_vector(position, first_offset, x);
     FastVecAdd(position, position, joint_position);
-    FastVecSub(pull, g_camera_l22_position, position);
+    FastVecSub(pull, g_camera_position_l22, position);
     pull[2] = 0.0f;
     vec_scale_to_length(pull, pull, g_ship_thruster_first_spray_tether_pull);
     FastVecAdd(position, position, pull);

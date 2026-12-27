@@ -28,7 +28,7 @@ extern int g_current_map_index MACRO_ADDR;
 extern u16 g_state_update_id NOT_SDA;
 extern int g_spherical_world_l16 MACRO_ADDR;
 extern Moby *g_moby_pool_start_l16 __attribute__((sda));
-extern float g_moby_l16_push_scale __attribute__((sda));
+extern float g_moby_push_scale_l16 __attribute__((sda));
 extern float g_moby_pulse_speed_a __attribute__((sda));
 extern u32 g_moby_pulse_colors[] MACRO_ADDR;
 extern u32 colorFirst[] SDATA(D_L16_001B02C0);
@@ -39,14 +39,11 @@ extern int g_level_frame_count_l16 MACRO_ADDR;
 extern int g_last_frame_counter MACRO_ADDR;
 extern CameraSystem g_camera_l16;
 extern Vec4 g_zero_vector_l16 MACRO_ADDR;
-extern float moby_get_linked_float(const u8 *);
-extern void part_spawn_spark_side(void *);
 extern int coll_sweep_from_object(u8 *,void *,int,int,int,int,float,float,float);
 extern int subtitle_request_voice_line_us2(int,int);
-extern void DrawRotatingGroupInstances(void *);
 extern void part_spawn_masked_debris(char *,int,float *,u8,float,float,float,float);
 extern int sprintf(char *,char *,...);
-extern int level_l00_call_module_handler_with_arg_9_us2(char *,int);
+extern int ui_show_help_short_l00_us2(char *,int);
 
 /* Updates a rotating-group moby: state 1 follows a linked lever amount (pushing the moby
  * along its axis with a sound, spinning the group) and at full amount moves to state 2, which
@@ -80,7 +77,7 @@ void rotating_group_update_us2(Moby *object)
         amount=moby_get_linked_float(&g_moby_pool_start_l16[state->table_index]);
         if (amount!=0.0f || state->amount!=0.0f) {
             part_spawn_spark_side(object);
-            vec_scale_to_length(point,object->rot_rows[2],g_moby_l16_push_scale*amount*(object->scale/ object->pclass->scale));
+            vec_scale_to_length(point,object->rot_rows[2],g_moby_push_scale_l16*amount*(object->scale/ object->pclass->scale));
             FastVecAdd(object->position,state->origin,point);
             if (amount<state->amount) coll_sweep_from_object(object,object->position,0x10000,0,1,0,2.1f,3.0f,1.0f);
         }
@@ -146,10 +143,10 @@ void rotating_group_update_us2(Moby *object)
                 sprintf(text,format,string,count);
                 string=text;
                 moby_set_state(object,4,-1);
-                level_l00_call_module_handler_with_arg_9_us2(string,180);
+                ui_show_help_short_l00_us2(string,180);
             } else {
                 string=GetLocalizedString(0x2DD1);
-                level_l00_call_module_handler_with_arg_9_us2(string,180);
+                ui_show_help_short_l00_us2(string,180);
                 moby_set_state(object,5,-1);
             }
         } else {

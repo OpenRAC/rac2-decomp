@@ -11,12 +11,11 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "game/math.h"
+#include "game/vehicles.h"
 
 extern int g_current_map_index;
 extern ShipItem g_ship_items_alt[];
 extern Moby *g_active_effect_moby __attribute__((sda));
-
-extern void space_pickup_draw_red_glow(char *);
 
 /* Flies the pickup toward the player, shrinking as it nears, and heals the player when it is
    collected. */

@@ -10,7 +10,6 @@
 #include "game/collision.h"
 #include "game/hero.h"
 
-
 extern void Hero_ProbeGround(void);
 
 /* Moves the hero by its velocity, impulse and surface motion, then measures the
@@ -141,18 +140,17 @@ void ApplyHeroVelocityAndResolveDisplacement(void) {
     }
 }
 
-extern int coll_check_ground_below_point(void *,void *,int,float,float);
 extern int math_blend_scaled_count(float,void *,void *,int,float,int);
 extern CollisionHit g_collision_hit_l04;
 /* Accelerates obj toward target, probes the ground ahead and returns the collision flags. */
-int moby_move_toward_target(Moby *obj,MoveController *cfg,float *target,void *out,float scale)
+int moby_move_toward_target(Moby *obj,TargetMove *cfg,float *target,void *out,float scale)
 {
     Vec4 old;
     float move[4] __attribute__((aligned(16)));
     float test[4] __attribute__((aligned(16)));
     float probe[4] __attribute__((aligned(16)));
-    float accel=cfg->max_turn_speed*scale;
-    float max=cfg->braking*scale;
+    float accel=cfg->accel*scale;
+    float max=cfg->max_speed*scale;
     float distance,step,height,first,second,speed;
     int flags=0,result;
     FastVecSub(move,target,obj->position);
@@ -160,22 +158,22 @@ int moby_move_toward_target(Moby *obj,MoveController *cfg,float *target,void *ou
     old.q=(VecQuad)((Vec4 *)obj->position)->q;
     step=accel*distance;
     if (accel<step) step=accel;
-    cfg->max_slope+=step;
-    if (distance<cfg->max_slope*10.0f) cfg->max_slope-=cfg->accel*cfg->max_slope;
-    if (max<cfg->max_slope) cfg->max_slope=max;
-    else if (cfg->max_slope<-max) cfg->max_slope=-max;
+    cfg->speed+=step;
+    if (distance<cfg->speed*10.0f) cfg->speed-=cfg->slow_down*cfg->speed;
+    if (max<cfg->speed) cfg->speed=max;
+    else if (cfg->speed<-max) cfg->speed=-max;
     if (cfg->flags&4) {
-        move[0]=FastCos(*(float *)((char *)cfg + 0x4C))*cfg->max_slope;
-        move[1]=FastSin(*(float *)((char *)cfg + 0x4C))*cfg->max_slope;
+        move[0]=FastCos(cfg->direction)*cfg->speed;
+        move[1]=FastSin(cfg->direction)*cfg->speed;
     } else {
-        move[0]=FastCos(obj->rot[2])*cfg->max_slope;
-        move[1]=FastSin(obj->rot[2])*cfg->max_slope;
+        move[0]=FastCos(obj->rot[2])*cfg->speed;
+        move[1]=FastSin(obj->rot[2])*cfg->speed;
     }
     if (cfg->flags&1) move[2]=0;
-    else { move[2]=cfg->turn_braking; cfg->turn_braking-=0.0025f; }
+    else { move[2]=cfg->fall_speed; cfg->fall_speed-=0.0025f; }
     height=obj->position[2]+0.04f;
     FastVecAdd(test,obj->position,move);
-    test[2]=obj->position[2]-cfg->walk_angle;
+    test[2]=obj->position[2]-cfg->height;
     if (coll_check_ground_below_point(test,obj,cfg->flags&0x20,cfg->max_step_up,cfg->max_step_down)) {
         step=fast_arc_tan(g_collision_hit_l04.normal.f[2],vec_length_xy(g_collision_hit_l04.normal.f));
         first=g_collision_hit_l04.point.f[2];
@@ -183,7 +181,7 @@ int moby_move_toward_target(Moby *obj,MoveController *cfg,float *target,void *ou
             if (vec_length_xy(move)>0.1f) {
                 vec_scale_to_length(probe,move,0.57f);
                 FastVecAdd(probe,probe,obj->position);
-                probe[2]=obj->position[2]-cfg->walk_angle;
+                probe[2]=obj->position[2]-cfg->height;
                 if (coll_check_ground_below_point(probe,obj,cfg->flags&0x20,cfg->max_step_up,cfg->max_step_down)) {
                     second=g_collision_hit_l04.point.f[2];
                     if (fast_arc_tan(g_collision_hit_l04.normal.f[2],vec_length_xy(g_collision_hit_l04.normal.f))>=0.5f) {
@@ -203,8 +201,8 @@ int moby_move_toward_target(Moby *obj,MoveController *cfg,float *target,void *ou
     if (!(flags&2)) {
         speed=vec_length_xy(move);
         FastVecScale(test,move,1.0f/speed);
-        result=math_blend_scaled_count(cfg->clearance,obj,move,*(int *)((char *)cfg + 0x0),cfg->walk_angle,cfg->flags);
-        if (result&2) cfg->turn_braking=-0.01f;
+        result=math_blend_scaled_count(cfg->radius,obj,move,cfg->steps,cfg->height,cfg->flags);
+        if (result&2) cfg->fall_speed=-0.01f;
         if (result&1) {
             flags|=1;
             if (move[0]*test[0]+move[1]*test[1]<speed*0.2f) flags|=2;
@@ -218,7 +216,7 @@ int moby_move_toward_target(Moby *obj,MoveController *cfg,float *target,void *ou
             }
         }
         qcopy(out,move);
-    } else if ((cfg->flags^1)&1) cfg->turn_braking=-0.01f;
-    if (distance<cfg->gravity) flags|=4;
+    } else if ((cfg->flags^1)&1) cfg->fall_speed=-0.01f;
+    if (distance<cfg->arrive_distance) flags|=4;
     return flags;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -19,7 +20,7 @@ int hero_find_ledge_grab(void *position, void *unused, char *out)
     float probe_base[4], upper_point[4], lower_point[4], step_offset[4], scratch_offset[4], to_ledge[4], ledge_point[4], above_ledge[4], behind_ledge[4], probe_start[4], edge_step[4], probe_end[4], edge_normal[4], sweep_end_a[4], sweep_end_b[4], near_offset[4], far_offset[4], down_offset[4], sweep_point[4], back_offset[4];
     TargetInfo *moby_data;
     MobyRide *moby_info;
-    void *object;
+    Moby *object;
     int can_grab, found, i, kind, grabbable;
     int edge, j;
     float height;
@@ -61,8 +62,8 @@ int hero_find_ledge_grab(void *position, void *unused, char *out)
     if (found) {
         if(g_collision_hit_l00.moby) {
             grabbable=0;
-            moby_data=moby_get_target_info((void *)g_collision_hit_l00.moby);
-            moby_info=moby_get_ride((void *)g_collision_hit_l00.moby);
+            moby_data=moby_get_target_info(g_collision_hit_l00.moby);
+            moby_info=moby_get_ride(g_collision_hit_l00.moby);
             if(moby_data && (moby_data->unk_1E&1)) grabbable=1;
             else if(moby_info) grabbable=moby_info->flags&1;
             if(!grabbable) return 0;
@@ -77,7 +78,7 @@ int hero_find_ledge_grab(void *position, void *unused, char *out)
         vec_scale_to_length(behind_ledge,&g_hero,-1.0f);
         FastVecAdd(behind_ledge,behind_ledge,above_ledge);
         if(CollLine(behind_ledge,above_ledge,2,g_hero.moby,0)) {
-            if(!(void *)g_collision_hit_l00.moby || (void *)g_collision_hit_l00.moby!=object) return 0;
+            if(!(void *)g_collision_hit_l00.moby || (void *)g_collision_hit_l00.moby!=(void *)object) return 0;
         }
         if(out) {
             vec_scale_to_length(probe_start,&g_hero.rot_matrix[8],0.6f);

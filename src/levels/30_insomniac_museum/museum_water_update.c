@@ -53,7 +53,7 @@ extern float g_museum_water_grids[][24][24];
 
 extern void museum_water_init_grid(void);
 extern void museum_water_step_shape(void);
-extern float math_l30_lerp_float(float, float, float);
+extern float math_lerp_float_l30(float, float, float);
 extern void RaiseMuseumHeightFieldDome(int, int, float, float);
 extern void DrawMuseumWaterGrid(void *);
 
@@ -84,10 +84,10 @@ void museum_water_update(Moby *object) {
                 g_museum_water_step_col = -g_museum_water_step_col;
             g_museum_water_grids[g_copy_source_index_l30][g_museum_water_pos_row][g_museum_water_pos_col] = g_museum_water_wave_height;
         } else {
-            FloatToInt(math_l30_lerp_float(IntToFloat(g_museum_water_pos_row),
+            FloatToInt(math_lerp_float_l30(IntToFloat(g_museum_water_pos_row),
                                             IntToFloat(g_museum_water_pos_row + g_museum_water_step_row),
                                             g_museum_water_ripple_timer));
-            FloatToInt(math_l30_lerp_float(IntToFloat(g_museum_water_pos_col),
+            FloatToInt(math_lerp_float_l30(IntToFloat(g_museum_water_pos_col),
                                             IntToFloat(g_museum_water_pos_col + g_museum_water_step_col),
                                             g_museum_water_ripple_timer));
         }
@@ -249,7 +249,7 @@ void museum_water_step_shape(void) {
         for (x = 0; x < 24; x++) {
             for (y = 0; y < 24; y++) {
                 g_museum_water_grids[g_museum_water_front_buffer][y][x] =
-                    math_l30_lerp_float(g_museum_water_grids[g_copy_dest_index_l30][y][x],
+                    math_lerp_float_l30(g_museum_water_grids[g_copy_dest_index_l30][y][x],
                                       g_museum_water_grids[g_copy_source_index_l30][y][x], g_museum_water_blend_t);
             }
         }

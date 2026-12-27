@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -10,13 +11,13 @@ typedef struct Kind {
     unsigned char pad00[0x46];
     short type;
 } Kind;
-typedef struct Node {
+typedef struct MobyTriggerNearbyNode {
     unsigned char pad00[0x20];
     unsigned char mode;
     unsigned char pad21[3];
     Kind *kind;
-    struct Node *next;
-} Node;
+    struct MobyTriggerNearbyNode *next;
+} MobyTriggerNearbyNode;
 extern int moby_is_ammo(char *object);
 extern int pickup_check_stock_increase(char *value);
 
@@ -24,9 +25,9 @@ extern int pickup_check_stock_increase(char *value);
  * compared with the limit (2.7, or 10.0 when g_hero_override_flag is set); a node of kind
  * 0x13 is then handed to pickup_start_fly_to_target, any other node to its own handler. A mode
  * of 0xFE or 0xFD, or a null next pointer, ends the walk. */
-void moby_trigger_nearby_response_us2(char *object)
+void moby_trigger_nearby_response_us2(Moby *object)
 {
-    Node *node;
+    MobyTriggerNearbyNode *node;
     float limit;
     float step;
     float value;
@@ -37,7 +38,7 @@ void moby_trigger_nearby_response_us2(char *object)
     limit = 2.7f;
     if (g_hero_override_flag != 0)
         limit = 10.0f;
-    node = (Node *)g_moby_list_head_l00;
+    node = (MobyTriggerNearbyNode *)g_moby_list_head_l00;
     if (node == 0)
         return;
     step = DEG(1);
@@ -48,7 +49,7 @@ void moby_trigger_nearby_response_us2(char *object)
         if (mode == 0xFD)
             return;
         if (node != 0 && (kind = node->kind) != 0 && kind->type == 0x13) {
-            value = fast_vec_dist((char *)node + 0x10, object + 0x10);
+            value = fast_vec_dist((char *)node + 0x10, object->position);
             if (value < limit) {
                 value = math_random_float_range(-30.0f, 30.0f);
                 result = pickup_start_fly_to_target(node, (int)g_hero.moby, value * step, 0.0f);
@@ -61,7 +62,7 @@ void moby_trigger_nearby_response_us2(char *object)
                 node = node->next;
                 goto next;
             }
-            value = fast_vec_dist((char *)node + 0x10, object + 0x10);
+            value = fast_vec_dist((char *)node + 0x10, object->position);
             if (value < limit) {
                 result = pickup_check_stock_increase((char *)node);
             } else {

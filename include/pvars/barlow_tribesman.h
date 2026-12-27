@@ -3,9 +3,11 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 4088 (MOBY_CLASS_TRIBESMAN).
- * Its update: tribesman_l04_update.
+ * Its update: tribesman_update_l04.
  */
 typedef struct BarlowTribesmanVars {
     /* 0x000 */ MobyBlocks blocks;
@@ -36,7 +38,7 @@ typedef struct BarlowTribesmanVars {
     /* 0x278 */ struct Moby *zone_target;
     /* 0x27C */ s32 can_attack;
     /* 0x280 */ s32 partner;
-    /* 0x284 */ void *linked;
+    /* 0x284 */ struct Moby *linked;
     /* 0x288 */ Moby *child_288;
     /* 0x28C */ f32 brake;
     /* 0x290 */ Moby *child_290;
@@ -64,7 +66,7 @@ typedef struct BarlowTribesmanVars {
     /* 0x560 */ s32 is_rider;
     /* 0x564 */ s32 seat;
     /* 0x568 */ s32 mount_index;
-    /* 0x56C */ void *mount;
+    /* 0x56C */ struct Moby *mount;
     /* 0x570 */ s32 start_path;
     /* 0x574 */ s32 start_path_count;
     /* 0x578 */ s32 wander_path;

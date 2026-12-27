@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
 
 /* libgraph StoreImage execution, transcribed from the public RAC1 reconstruction
  * src/core/gs/store_image.c (sceGsExecStoreImage, GPL-3.0), matched there with the
@@ -8,7 +9,6 @@
  * an int: the 64-bit views give other registers or a longer body.
  * The byte tail uses a real 16-byte FIFO buffer, shared with the drain loop.
  */
-extern void printf_to_deci2_console(const char *, ...);
 
 typedef struct {
     unsigned long SBP:14; unsigned long p14:2; unsigned long SBW:6; unsigned long p22:2;

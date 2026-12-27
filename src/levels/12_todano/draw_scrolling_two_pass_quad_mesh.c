@@ -8,7 +8,7 @@
 #include "game/render.h"
 #include "structs/world_quad.h"
 
-extern int g_quad_l12_packet_texture_id __attribute__((sda));
+extern int g_quad_packet_texture_id_l12 __attribute__((sda));
 extern int g_quad_packet_value_a __attribute__((sda));
 extern int g_quad_packet_value_b __attribute__((sda));
 extern float g_quad_random_min __attribute__((sda));
@@ -19,7 +19,7 @@ extern int g_level_frame_count_l12[] __attribute__((sda));
 
 /* 294 vertices, in strips of 21. */
 extern float g_barrier_vertex_table[][4];
-extern float g_barrier_l12_uv_table_2[][2];
+extern float g_barrier_uv_table_2_l12[][2];
 
 typedef struct {
     short vertex;
@@ -39,7 +39,7 @@ void DrawScrollingTwoPassQuadMesh(Moby *object)
     int i;
     int j;
 
-    gfx_init_quad_packet_state(&buf, g_quad_l12_packet_texture_id, 2, 0x80);
+    gfx_init_quad_packet_state(&buf, g_quad_packet_texture_id_l12, 2, 0x80);
     buf.colors[3] = g_quad_packet_value_a;
     buf.colors[2] = g_quad_packet_value_a;
     buf.colors[1] = g_quad_packet_value_a;
@@ -50,12 +50,12 @@ void DrawScrollingTwoPassQuadMesh(Moby *object)
             short uv = g_barrier_corner_table[i][j].uv;
 
             qcopy(buf.corners[j], g_barrier_vertex_table[vertex]);
-            buf.uv[j][0] = g_barrier_l12_uv_table_2[uv][0] + data[4];
-            buf.uv[j][1] = g_barrier_l12_uv_table_2[uv][1];
+            buf.uv[j][0] = g_barrier_uv_table_2_l12[uv][0] + data[4];
+            buf.uv[j][1] = g_barrier_uv_table_2_l12[uv][1];
         }
         draw_world_quad(&buf, 0, 0);
     }
-    gfx_init_quad_packet_state(&buf, g_quad_l12_packet_texture_id + 1, 0, 0x80);
+    gfx_init_quad_packet_state(&buf, g_quad_packet_texture_id_l12 + 1, 0, 0x80);
     buf.colors[3] = g_quad_packet_value_b;
     buf.colors[2] = g_quad_packet_value_b;
     buf.colors[1] = g_quad_packet_value_b;
@@ -66,8 +66,8 @@ void DrawScrollingTwoPassQuadMesh(Moby *object)
             short uv = g_barrier_corner_table[i][j].uv;
 
             qcopy(buf.corners[j], g_barrier_vertex_table[vertex]);
-            buf.uv[j][0] = g_barrier_l12_uv_table_2[uv][0] + data[4];
-            buf.uv[j][1] = g_barrier_l12_uv_table_2[uv][1];
+            buf.uv[j][0] = g_barrier_uv_table_2_l12[uv][0] + data[4];
+            buf.uv[j][1] = g_barrier_uv_table_2_l12[uv][1];
         }
         draw_world_quad(&buf, 0, 0);
     }

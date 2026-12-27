@@ -5,7 +5,7 @@
 
 /*
  * Class 4769.
- * Its update: effect_l07_spawner_update.
+ * Its update: effect_spawner_update_l07.
  */
 typedef struct EffectSpawner4769Vars {
     /* 0x00 */ s32 is_blocked; /* not 0: a hit does nothing */

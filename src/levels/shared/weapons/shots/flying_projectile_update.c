@@ -8,12 +8,12 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "game/render.h"
 
 extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern char *part_l13_spawn_flash(char *, int, int, int, int, int, int, int, float, int, int);
-extern void ref_L13_0040D930_01(void *, char *);
-extern void ref_L13_0040D930_00(void);
+extern char *part_spawn_flash_l13(char *, int, int, int, int, int, int, int, float, int, int);
+extern void part_draw_sign_band_sparkles_any(void);
 extern float g_projectile_spin_speed __attribute__((sda));
 extern CollisionHit g_collision_hit_l13;
 /* Updates the flying projectile moby of class 3751: it moves forward, damages what it hits, and disappears after 240 frames or on impact. */
@@ -63,11 +63,11 @@ void flying_projectile_update(Moby *obj)
         vec_clear_128(v.damage);
         break;
     case 1:
-        part_l13_spawn_flash(obj->position, 0, 25, 20, 20, 20, 0, 1, 0.25f, 1, 0);
+        part_spawn_flash_l13(obj->position, 0, 25, 20, 20, 20, 0, 1, 0.25f, 1, 0);
         DeleteMoby(obj);
         return;
     }
     math_apply_axis_rotation_to_quat(obj->rot_rows[2], obj->rot_rows[2], obj->rot_rows[1], g_projectile_spin_speed * DEG(1));
     math_apply_axis_rotation_to_quat(obj->rot_rows, obj->rot_rows, obj->rot_rows[1], g_projectile_spin_speed * DEG(1));
-    ref_L13_0040D930_01(ref_L13_0040D930_00, obj);
+    gfx_register_overlay_draw_callback(part_draw_sign_band_sparkles_any, obj);
 }

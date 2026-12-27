@@ -2,30 +2,30 @@
 #include "pal_units.h"
 
 #include "structs/moby.h"
-extern void ref_L16_00424B48_00(s32, s32, s8 *, s32);
+#include "game/audio.h"
 
 /* After being triggered, slowly sinks the object for a short time and then stops. */
-void sinking_l16_platform_update_pal(Moby *moby) {
-    s32 counter;
-    s32 counter16;
-    s32 under_limit;
-    f32 new_z;
+void sinking_platform_update_l16_pal(Moby *moby) {
+    s32 frame;
+    s32 frame_low;
+    s32 still_running;
+    f32 new_height;
 
     if (moby->state == 0) {
         if (moby->command != 0) {
             moby->state = 1;
-            ref_L16_00424B48_00(0, 0, moby, 0xE71);
+            snd_play_from_class_bank(0, 0, moby, 0xE71);
         }
         moby->draw_dist = 0x80;
     }
     if (moby->state == 1) {
-        new_z = moby->position[2] - PAL_SPEED(PER_SEC(8));
-        counter = moby->state_time + 1;
-        counter16 = counter & 0xFFFF;
-        moby->state_time = counter;
-        under_limit = (u32) counter16 < 0x3C;
-        moby->position[2] = new_z;
-        if (under_limit == 0) {
+        new_height = moby->position[2] - PAL_SPEED(PER_SEC(8));
+        frame = moby->state_time + 1;
+        frame_low = frame & 0xFFFF;
+        moby->state_time = frame;
+        still_running = (u32) frame_low < 0x3C;
+        moby->position[2] = new_height;
+        if (still_running == 0) {
             moby->state = 2;
         }
     }

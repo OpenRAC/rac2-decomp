@@ -13,14 +13,14 @@
 #include "game/audio.h"
 #include "structs/camera.h"
 #include "globals/orbit_spark_entry.h"
-/* spark_move_projectile_pal, the PAL copy of spark_move_projectile: the same C, where rename part_l00_spawn_spark_burst_2 becomes part_l00_spawn_spark_burst_2_pal; scale (char *)math_random_int_range(8, 20); rename FastVecScale becomes FastVecScale; rename vec_scale_to_length becomes vec_scale_to_length; rename FastVecSub becomes FastVecSub; rename math_random_float_range becomes math_random_float_range; rename math_random_int_range becomes math_random_int_range. */
+/* spark_move_projectile_pal, the PAL copy of spark_move_projectile: the same C, where rename part_spawn_spark_burst_2_l00 becomes part_spawn_spark_burst_2_l00_pal; scale (char *)math_random_int_range(8, 20); rename FastVecScale becomes FastVecScale; rename vec_scale_to_length becomes vec_scale_to_length; rename FastVecSub becomes FastVecSub; rename math_random_float_range becomes math_random_float_range; rename math_random_int_range becomes math_random_int_range. */
 #include "pvars/moving_effect.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern CollisionHit g_collision_hit_l00;
 extern PointLight g_point_lights_l00[];
-extern void part_l00_spawn_spark_burst_2_pal(float *, float *, int, int);
+extern void part_spawn_spark_burst_2_l00_pal(float *, float *, int, int);
 extern void spark_spawn_orbit(char *, char *);
 
 /* The 128-bit unit four of these bodies copy whole. */
@@ -41,10 +41,10 @@ char *spark_move_projectile_pal(Moby *self)
     float remainder[4] __attribute__((aligned(16)));
     MovingEffectVars *ctx = self->pvars;
     Moby *hit = 0;
-    Moby *collided;
+    Moby *hit_object;
     PointLight *light;
     int light_index;
-    float amount;
+    float dot;
     self->rot[0] = FastAddRotations(self->rot[0], PAL_SPEED(PER_SEC(DEG(180))));
     self->rot[1] = fast_subtract_rotations(self->rot[1], PAL_SPEED(PER_SEC(DEG(45))));
     self->rot[3] = 0;
@@ -57,21 +57,21 @@ char *spark_move_projectile_pal(Moby *self)
     if (FastVecLength(ctx) != 0.0f && FastVecLength(ctx->velocity) != 0.0f)
         mat_build_rotation_toward_vector(ctx, ctx, ctx->velocity, 0, 0.075f);
     if (coll_test_point(self->position, 0, self, ctx->radius)) {
-        collided = g_collision_hit_l00.moby;
-        if (collided && collided != g_hero.moby && collided->oclass != MOBY_CLASS_PLASMA_STORM)
-            hit = (collided->flags & MOBY_IS_TARGET) ? collided : 0;
+        hit_object = g_collision_hit_l00.moby;
+        if (hit_object && hit_object != g_hero.moby && hit_object->oclass != MOBY_CLASS_PLASMA_STORM)
+            hit = (hit_object->flags & MOBY_IS_TARGET) ? hit_object : 0;
         qcopy(self->position, g_collision_hit_l00.pushed.i);
         FastVecScale(normal, g_collision_hit_l00.normal.i, 0.0009765625f);
         vec_scale_to_length(normal, normal, 1.0f);
         reflect_vector(ctx, ctx, normal);
-        amount = FastVecDot(ctx, normal);
-        FastVecScale(projection, normal, amount);
+        dot = FastVecDot(ctx, normal);
+        FastVecScale(projection, normal, dot);
         FastVecSub(remainder, ctx, projection);
         FastVecScale(ctx, projection, 0.85f);
         FastVecAdd(ctx, remainder, ctx);
         FastVecScale(ctx->velocity, ctx->velocity, 0.95f);
-        part_l00_spawn_spark_burst_2_pal((char *)g_collision_hit_l00.point.i, normal, 6, 0x72FF);
-        part_l00_spawn_spark_burst_2_pal((char *)g_collision_hit_l00.point.i, normal, 6, 0xFF0000);
+        part_spawn_spark_burst_2_l00_pal((char *)g_collision_hit_l00.point.i, normal, 6, 0x72FF);
+        part_spawn_spark_burst_2_l00_pal((char *)g_collision_hit_l00.point.i, normal, 6, 0xFF0000);
         PlayMobySound(1, 0, self);
     }
     light_index = ctx->light_index;
@@ -83,10 +83,10 @@ char *spark_move_projectile_pal(Moby *self)
         light->green = 0.14f;
         light->blue = 1.0f;
         light->pad_0C = 0;
-        amount = math_random_float_range(-0.1f, 0.1f);
-        light->red += amount;
-        light->green += amount;
-        light->blue += amount;
+        dot = math_random_float_range(-0.1f, 0.1f);
+        light->red += dot;
+        light->green += dot;
+        light->blue += dot;
     }
     if (self->position[0] < 2.0f || self->position[0] > 1021.0f ||
         self->position[1] < 2.0f || self->position[1] > 1021.0f ||
@@ -123,7 +123,7 @@ void spark_spawn_orbit(char *owner, char *arg1);
 /* Emits count pairs of sparks at position, moving along direction turned by a random rotation;
    position is jittered a little before each pair. Both arms of the random-bit test are the same
    code: retail keeps the test, so it stays. */
-void part_l00_spawn_spark_burst_2_pal(float *position, float *direction, int count, int color);
+void part_spawn_spark_burst_2_l00_pal(float *position, float *direction, int count, int color);
 
 /* Normalises and combines two temporary vectors from a state block, dispatches on the combined result and conditionally scales the output vector. */
 /* Read the word at offset 0x 18 through the pointer stored at owner offset 0x 68. */

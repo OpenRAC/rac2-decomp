@@ -3,9 +3,11 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Class 3833.
- * Its update: linked_l03_door_update.
+ * Its update: linked_door_update_l03.
  */
 typedef struct LinkedDoorVars {
     /* 0x00 */ s32 first_door;
@@ -15,7 +17,7 @@ typedef struct LinkedDoorVars {
     /* 0x10 */ s32 effect_kind;
     /* 0x14 */ s32 starts_open;
     /* 0x18 */ u8 pad_18[0x4];
-    /* 0x1C */ void *other_door;
+    /* 0x1C */ struct Moby *other_door;
 } LinkedDoorVars;
 
 typedef char LinkedDoorVarsSizeCheck[(sizeof(LinkedDoorVars) == 0x20) ? 1 : -1];

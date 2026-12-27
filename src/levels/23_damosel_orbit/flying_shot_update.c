@@ -12,16 +12,15 @@
 #include "game/render.h"
 #include "game/camera.h"
 #include "game/collision.h"
+#include "game/particles.h"
 
-/* flying_l23_shot_update is a unit of its own: it reads $gp data (-G8) and needs the opt-in
+/* flying_shot_update_l23 is a unit of its own: it reads $gp data (-G8) and needs the opt-in
    quadword-copy profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier,
    config/cflags.txt), which give retail's grouped `lq`/`sq` with register addresses and keep
    the instructions around those copies on their own side of them. The copy into vecB goes
    through a TI16 temporary, which keeps it the plain displaced `lq`/`sq` retail has there. */
 
-
 /* the last ray hit: the object struck at +0x18 and the point at +0x20 */
-
 
 extern CollisionHit g_last_ray_hit;
 
@@ -50,15 +49,9 @@ extern float g_flying_shot_spin_degrees __attribute__((sda));
 
 extern float g_flying_shot_hit_distance __attribute__((sda));
 
-
 /* returns the spawned effect (`daddu $v0,$s4` before its return); with a void prototype the
    call keeps `$v0 = 1`'s stack store tied to the next `lq $v0`, and sched2 issues it early */
 extern void *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, float);
-
-extern char *part_create_flash(float, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-
-
-extern void blast_projectile_draw_glow(u8 *);
 
 /* per-frame update of the object whose state at +0x68 holds a direction vector, a frame counter
    and a clamped velocity: it ends the object after 0xF0 frames; in state 0 it casts a ray along
@@ -68,7 +61,7 @@ extern void blast_projectile_draw_glow(u8 *);
    registers the next update. */
 /* Per-frame update of a flying shot. It checks what the shot hits, plays hit effects and
    removes it, or moves it on and turns it. */
-void flying_l23_shot_update(Moby *moby) {
+void flying_shot_update_l23(Moby *moby) {
     GlowRings *vars = moby->pvars;
     VecQuad target[1];
     HitInfo rayProbe;

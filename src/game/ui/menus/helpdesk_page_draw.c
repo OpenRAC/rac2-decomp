@@ -2,6 +2,7 @@
 #include "structs/pad.h"
 #include "structs/menu.h"
 #include "game/gameplay.h"
+#include "game/ui.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -9,7 +10,7 @@
  * Behavior:
  *   - Saves RA on stack
  *   - Calls SetupGifPaging(0)
- *   - Calls resident_choice_list_draw()
+ *   - Calls ui_draw_choice_list()
  *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
@@ -26,7 +27,7 @@ void DoGifPaging(void);
  * Disassembly summary:
  * - Saves return address on stack
  * - Calls SetupGifPaging(0) (with zero argument)
- * - Calls resident_helpdesk_screen_draw()
+ * - Calls ui_draw_helpdesk_screen()
  * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
@@ -40,8 +41,6 @@ void DoGifPaging(void);
 
 extern void SetupGifPaging(long arg0);
 
-extern void resident_helpdesk_screen_draw(void);
-
 /* External functions declared with exact aliases from task.externals */
 extern void SetupGifPaging(long param_1);
 
@@ -49,12 +48,10 @@ extern void SetupGifPaging(long param_1);
 unsigned long long helpdesk_page_draw(void)
 {
     SetupGifPaging(0);
-    resident_helpdesk_screen_draw();
+    ui_draw_helpdesk_screen();
     DoGifPaging();
     return 0;
 }
-
-extern int resident_subtitles_screen_update(int);
 
 /* Handles button input for a menu page: reports cancel or accept, and otherwise passes the buttons to the page handler. */
 int subtitles_page_update(void) {
@@ -66,21 +63,17 @@ int subtitles_page_update(void) {
     if (flags & 0x900)
         result = 1;
     else
-        resident_subtitles_screen_update(flags);
+        ui_update_subtitles_screen(flags);
     return result;
 }
-
-extern void resident_subtitles_screen_draw(void);
 
 /* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
 int subtitles_page_draw(void) {
     SetupGifPaging(0);
-    resident_subtitles_screen_draw();
+    ui_draw_subtitles_screen();
     DoGifPaging();
     return 0;
 }
-
-extern int resident_vibration_screen_update(int);
 
 /* Handles button input for a menu page: reports cancel or accept, and otherwise passes the buttons to the page handler. */
 int vibration_page_update(void) {
@@ -92,21 +85,17 @@ int vibration_page_update(void) {
     if (flags & 0x900)
         result = 1;
     else
-        resident_vibration_screen_update(flags);
+        ui_update_vibration_screen(flags);
     return result;
 }
-
-extern void resident_vibration_screen_draw(void);
 
 /* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
 int vibration_page_draw(void) {
     SetupGifPaging(0);
-    resident_vibration_screen_draw();
+    ui_draw_vibration_screen();
     DoGifPaging();
     return 0;
 }
-
-extern int resident_sound_screen_update(int);
 
 /* Handles button input for a menu page: reports cancel or accept, and otherwise passes the buttons to the page handler. */
 int sound_page_update(void) {
@@ -118,21 +107,18 @@ int sound_page_update(void) {
     if (flags & 0x900)
         result = 1;
     else
-        resident_sound_screen_update(flags);
+        ui_update_sound_screen(flags);
     return result;
 }
-
-extern void resident_sound_screen_draw(void);
 
 /* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
 int sound_page_draw(void) {
     SetupGifPaging(0);
-    resident_sound_screen_draw();
+    ui_draw_sound_screen();
     DoGifPaging();
     return 0;
 }
 
-extern int resident_progressive_scan_screen_update(int);
 extern int menu_process_request(short, int, int *);
 
 /* Handles button input for a menu page and, when the page handler says so, sends a menu request message. */
@@ -147,7 +133,7 @@ int progressive_scan_page_update(void) {
     else
     {
         int request;
-        if (resident_progressive_scan_screen_update(flags)) {
+        if (ui_update_progressive_scan_screen(flags)) {
             request = 0;
             menu_process_request(13, 0, &request);
         }
@@ -155,17 +141,13 @@ int progressive_scan_page_update(void) {
     return result;
 }
 
-extern void resident_progressive_scan_screen_draw(void);
-
 /* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
 int progressive_scan_page_draw(void) {
     SetupGifPaging(0);
-    resident_progressive_scan_screen_draw();
+    ui_draw_progressive_scan_screen();
     DoGifPaging();
     return 0;
 }
-
-extern int resident_widescreen_screen_update(int);
 
 /* Handles button input for a menu page: reports cancel or accept, and otherwise passes the buttons to the page handler. */
 int widescreen_page_update(void) {
@@ -177,6 +159,6 @@ int widescreen_page_update(void) {
     if (flags & 0x900)
         result = 1;
     else
-        resident_widescreen_screen_update(flags);
+        ui_update_widescreen_screen(flags);
     return result;
 }

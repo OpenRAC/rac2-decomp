@@ -3,6 +3,7 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "game/audio.h"
+#include "game/render.h"
 
 typedef struct {
     u8 pad0[0x34];
@@ -15,7 +16,6 @@ extern u8 g_streamed_anim_slot;
 extern MobyClass *g_moby_classes[];
 extern u8 g_extras_unlocked_flag[] __attribute__((sda));
 extern int fast_decompress_pal(void *, void *);
-extern void relocate_asset_entry_pointers(MobyClass *, int);
 extern void anim_start_blended_pal(Moby *, int, int, int);
 
 /* Corresponds to RAC1 update_streamed_moby_animation. */

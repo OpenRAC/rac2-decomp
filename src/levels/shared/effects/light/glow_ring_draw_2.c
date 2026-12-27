@@ -15,7 +15,7 @@ extern unsigned char g_glow_blue_ring_away_point[];
 /* Draws four pulsing blue glow sprites in a short line that starts just above the object and
    runs away from a reference point (probably the camera). Each sprite's phase advances by its
    own rate and wraps at 255. */
-void glow_l05_ring_draw_2(Moby *object)
+void glow_ring_draw_2_l05(Moby *object)
 {
     HomingPickupVars *glow = object->pvars;
     float sprite_position[4];

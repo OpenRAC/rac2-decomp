@@ -23,7 +23,7 @@ void fast_shot_update_pal(Moby *moby) {
     FastShotVars *vars = moby->pvars;
     float move[4];
     HitInfo hit1;
-    float shot_vec[4];
+    float vec[4];
     HitInfo hit2;
     s32 frame_counter;
 
@@ -40,21 +40,21 @@ void fast_shot_update_pal(Moby *moby) {
             make_hit_descriptor(&hit1, moby, 0x80003, vars, vars->radius);
             hit1.source_class = (u16)moby->oclass;
             if (CollLine(moby->position, move, 0, moby, 0) != 0 || coll_test_point(moby->position, 0, moby, 0.3f) != 0) {
-                u8 *ray_hit = g_last_ray_hit;
+                u8 *base = g_last_ray_hit;
 
-                if (*(u8 **)(ray_hit + 0x18) != 0) {
-                    s16 hit_class = *(s16 *)(*(u8 **)(ray_hit + 0x18) + 0xAA);
+                if (*(u8 **)(base + 0x18) != 0) {
+                    s16 hitClass = *(s16 *)(*(u8 **)(base + 0x18) + 0xAA);
 
-                    if (hit_class != 0x7E5 && hit_class != 0xF7F && hit_class != 0xF7E) {
-                        vec_copy(shot_vec, vars->velocity);
-                        FastVecScale(shot_vec, shot_vec, 1.5f);
-                        shot_vec[2] = 1.0f;
-                        shot_vec[3] = HIT_PUSH_MARK;
-                        make_hit_descriptor(&hit2, moby, 0x90003, shot_vec, vars->radius);
+                    if (hitClass != 0x7E5 && hitClass != 0xF7F && hitClass != 0xF7E) {
+                        vec_copy(vec, vars->velocity);
+                        FastVecScale(vec, vec, 1.5f);
+                        vec[2] = 1.0f;
+                        vec[3] = HIT_PUSH_MARK;
+                        make_hit_descriptor(&hit2, moby, 0x90003, vec, vars->radius);
                         hit2.strength = 1;
                         hit2.source_class = (u16)moby->oclass;
                         hit2.kind = 0;
-                        if (*(s32 *)(ray_hit + 0x18) == (s32)g_hero.moby) {
+                        if (*(s32 *)(base + 0x18) == (s32)g_hero.moby) {
                             snd_start_in_slot(0x20, 0, 0);
                         }
                         coll_process_hit(0.6f, moby->position, 0, moby, &hit2);
@@ -64,11 +64,11 @@ void fast_shot_update_pal(Moby *moby) {
                         return;
                     }
                 } else {
-                    vec_copy(shot_vec, vars->velocity);
-                    FastVecScale(shot_vec, shot_vec, 3.0f);
-                    shot_vec[2] = 1.0f;
-                    shot_vec[3] = HIT_PUSH_MARK;
-                    make_hit_descriptor(&hit2, moby, 0x90003, shot_vec, vars->radius);
+                    vec_copy(vec, vars->velocity);
+                    FastVecScale(vec, vec, 3.0f);
+                    vec[2] = 1.0f;
+                    vec[3] = HIT_PUSH_MARK;
+                    make_hit_descriptor(&hit2, moby, 0x90003, vec, vars->radius);
                     hit2.strength = 1;
                     hit2.source_class = (u16)moby->oclass;
                     hit2.kind = 0;
@@ -81,7 +81,7 @@ void fast_shot_update_pal(Moby *moby) {
             if (moby->command == 0) {
                 vec_copy(moby->position, move);
             }
-            FastVecScale(shot_vec, vars, -0.5f);
+            FastVecScale(vec, vars, -0.5f);
             vec_clear_128(&hit2);
             break;
         case 1:

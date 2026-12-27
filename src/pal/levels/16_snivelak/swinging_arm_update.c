@@ -11,7 +11,7 @@
 
 typedef struct { char *child; float velocity; } ChildMotion;
 
-void swinging_l16_arm_update_pal(Moby *object)
+void swinging_arm_update_l16_pal(Moby *object)
 {
     ChildMotion *vars = object->pvars;
     union { VecQuad q; float f[4]; } offset;
@@ -25,8 +25,8 @@ void swinging_l16_arm_update_pal(Moby *object)
         float size;
         object->rot[0] = fast_subtract_rotations(object->rot[2], DEG(90));
         moby_init_child_from_parent((vars->child = CreateMoby(MOBY_CLASS_BLUE_SWINGSHOT_TARGET)), object);
-        size = *(float *)(*(char **)(vars->child + 0x24) + 0x24);
-        *(float *)(vars->child + 0x2c) = size + size;
+        size = ((Moby *)vars->child)->pclass->scale;
+        ((Moby *)vars->child)->scale = size + size;
         moby_set_state(object, 1, -1);
         break;
     }
@@ -105,7 +105,7 @@ void swinging_l16_arm_update_pal(Moby *object)
         math_step_value_toward_target(object->rot, &vars->velocity, 0.0f, PAL_ACCEL(DEG_PER_SEC_SQ(90)), PAL_ACCEL(DEG(10)), PAL_SPEED(PER_SEC(DEG(10000))));
         break;
     }
-    vec_copy(vars->child + 0x10, object->position);
+    vec_copy(((Moby *)vars->child)->position, object->position);
     offset.q = 0;
     offset.f[1] = 8.0f;
     offset.f[2] = -0.5f;

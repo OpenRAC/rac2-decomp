@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/ui.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 
 #include "pvars/collectible_todano.h"
 #include "structs/moby.h"
@@ -36,39 +36,39 @@ extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
 /* Sets the object's rotation and bob from the level's tuning floats. An object whose packed
    counter is already set is removed; otherwise, once within 1.5 units of the target position,
    it plays its sound, bumps the counter and is removed. */
-void collectible_update_todano_pal(Moby *moby) {
-    CollectibleTodanoVars *vars = moby->pvars;
-    u16 index;
-    s32 bits;
+void collectible_update_todano_pal(Moby *object) {
+    CollectibleTodanoVars *vars = object->pvars;
+    u16 flag_index;
+    s32 counter_bits;
 
-    if (moby->state) return;
-    moby->rot[0] = g_collectible_tilt_x * DEG(1);
-    moby->rot[1] = g_collectible_tilt_y * DEG(1);
-    moby->rot[2] = g_todano_spin_degrees * DEG(1);
-    moby_bob(moby, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * PAL_SPEED(DEG_PER_SEC(1)), 0.0f);
-    index = (u16)moby->uid;
-    if (g_level_l12_checkpoint.mobys.gone[(s16)index]) goto kill;
-    bits = (u8)g_moby_nibble_table[((s16)index >> 1) + (g_current_map_index << 10)];
-    if (index & 1) {
-        if ((bits >> 4) & 7) goto kill;
-    } else if (bits & 7) {
-        DeleteMoby(moby);
+    if (object->state) return;
+    object->rot[0] = g_collectible_tilt_x * DEG(1);
+    object->rot[1] = g_collectible_tilt_y * DEG(1);
+    object->rot[2] = g_todano_spin_degrees * DEG(1);
+    moby_bob(object, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * PAL_SPEED(DEG_PER_SEC(1)), 0.0f);
+    flag_index = (u16)object->uid;
+    if (g_level_checkpoint_l12.mobys.gone[(s16)flag_index]) goto kill;
+    counter_bits = (u8)g_moby_nibble_table[((s16)flag_index >> 1) + (g_current_map_index << 10)];
+    if (flag_index & 1) {
+        if ((counter_bits >> 4) & 7) goto kill;
+    } else if (counter_bits & 7) {
+        DeleteMoby(object);
         return;
     }
     goto update;
 
 kill:
-    DeleteMoby(moby);
+    DeleteMoby(object);
     return;
 
 update:
-    gfx_draw_sparkle_trail_to_hero_pal(moby);
-    if (vec_distance_xy(((Moby *)moby)->position, g_hero.motion.pos) < 1.5f) {
+    gfx_draw_sparkle_trail_to_hero_pal(object);
+    if (vec_distance_xy(((Moby *)object)->position, g_hero.motion.pos) < 1.5f) {
         value_set_entry_by_index_pal(0x1246, 0x1A1);
         help_unlock_entry(0x10);
         moby_set_flag_bit(&g_moby_pool_start_l12[vars->linked_moby], 1);
         moby_handle_request_slot_state(0x10);
-        INCREMENT_OBJECT_COUNTER(((u8 *)moby));
-        DeleteMoby(moby);
+        INCREMENT_OBJECT_COUNTER(((u8 *)object));
+        DeleteMoby(object);
     }
 }

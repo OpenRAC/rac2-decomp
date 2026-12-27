@@ -7,8 +7,8 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "game/system.h"
 
-extern void gfx_convert_float_pair_bias_coords(void *, int *, int *, int);
 extern Moby *g_target_list_l05[];
 typedef struct { int object_class, screen_range; float world_range; } TargetRule;
 extern TargetRule g_lock_target_rules[];

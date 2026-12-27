@@ -8,15 +8,12 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-
-extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
-
+#include "game/particles.h"
+#include "game/camera.h"
 
 #define DEGREE DEG(1)
 #define PER_SECOND PER_SEC(1) /* 1 / 60 */
 
-
-extern void cam_update_screen_fade(void);
 extern void gfx_register_final_draw_callback(void *draw, void *moby);
 extern void draw_moby_glow_sprites(void);
 /* What the arguments after life are is not known here. */

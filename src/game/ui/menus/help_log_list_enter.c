@@ -4,12 +4,12 @@ typedef struct {
     short id;
     short active;
     char pad[8];
-} Slot;
+} HelpLogListSlot;
 
 extern int g_recent_text_count MACRO_ADDR;
 extern unsigned char g_recent_text_entries[];
 extern short g_text_pair_table[][2];
-extern Slot g_menu_slot_list[];
+extern HelpLogListSlot g_menu_slot_list[];
 
 /* Fills the slot list from a saved order and ends the list with an id of 0. */
 int help_log_list_enter(void)

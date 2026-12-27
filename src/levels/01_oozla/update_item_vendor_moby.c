@@ -36,8 +36,6 @@ extern struct {
     s32 busy;
 } D_L01_001B22A0 MACRO_ADDR;
 
-extern void cutscene_scale_joint_of_class(void *, s32, s32, f32);
-
 #define STATE_CHILD (*(u8 **)(state + 0x128))
 
 /* Inlined, so its 0.3f is a constant loaded at each call rather than a pseudo shared across

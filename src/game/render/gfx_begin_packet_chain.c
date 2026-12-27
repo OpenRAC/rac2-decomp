@@ -5,7 +5,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartSpawnVars {
@@ -27,7 +27,6 @@ void gfx_begin_packet_chain(void)
     F00300910_D_001B22A8 = (void *)(g_dma_packet_cursor + 4);
 }
 
-
 extern s32 g_trail_puff_random_limit __attribute__((sda));
 extern s32 g_trail_puff_effect_id SDATA(D_001AE900);
 extern s32 g_ground_effect_spread __attribute__((sda));
@@ -44,7 +43,6 @@ extern u8 *g_particle_texture_pointers[];
 extern s32 g_level_frame_count[4] __attribute__((sda));
 
 extern void *part_spawn_ground_effect(char *, s32, float, float, s32, s32, s32, char *, float, s32);
-extern char *part_spawn_fading(char *, s32, s32, s32, s32, s32, s32, float);
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 
 /* Spawns the object's trail puff; when not suppressed and flag one of the resident word is set it also emits the tinted streak. */

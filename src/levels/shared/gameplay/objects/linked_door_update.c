@@ -7,10 +7,9 @@
 extern Moby *g_moby_pool_start_l03 __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_game_flag_table[];
-extern void moby_draw_marker_sprite(u8 *);
 
 /* Waits until the objects linked to this one are gone, then frees its helpers, records progress for the level and finishes. */
-void linked_l03_door_update(Moby *object)
+void linked_door_update_l03(Moby *object)
 {
     LinkedDoorVars *vars = object->pvars;
     Moby *other;

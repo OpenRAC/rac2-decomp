@@ -16,18 +16,15 @@
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
+#include "game/weapons.h"
 #include "enums/item_id.h"
 extern CameraSystem g_camera_l00;
 extern char g_shot_history_points[];
 extern unsigned short g_homing_moby_index_list[] MACRO_ADDR;
 extern CollisionHit g_collision_hit_l00;
 extern void *g_turret_target_moby_l00 MACRO_ADDR;
-extern void moby_get_offset_point(void *, void *);
-extern void moby_draw_glow_beam(void *);
-extern void ref_L00_0040A4A8_00(void (*)(void *), void *);
 extern void line_particles_spawn_pal(void *, void *);
 extern void *parented_explosion_spawn_pal(void *, float, int, int, int, int, int, int, int, int, int, int, void *);
-extern void shot_draw_impact_beam(void *, void *, void *);
 typedef struct ProjectileStateA4A8 {
     float last_target[3];
     void *owner;
@@ -42,7 +39,7 @@ typedef struct ProjectileStateA4A8 {
 } ProjectileStateA4A8;
 
 /* Per-frame update for a homing shot (moby class 3799). It steers toward its target, leaves a trail, and blows up when it hits something, leaves the map or runs out of time. (PAL: 50 Hz timings) */
-void homing_l00_shot_update_3_pal(Moby *object)
+void homing_shot_update_3_l00_pal(Moby *object)
 {
     float old[4] __attribute__((aligned(16)));
     float up[4] __attribute__((aligned(16)));
@@ -161,7 +158,7 @@ void homing_l00_shot_update_3_pal(Moby *object)
             for (i = 3; i > 0; i--) qcopy(history + i * 16, history + (i - 1) * 16);
             qcopy(history, delta);
             if (++state->age >= 4)
-                ref_L00_0040A4A8_00(moby_draw_glow_beam, object);
+                gfx_register_overlay_draw_callback(moby_draw_glow_beam, object);
             line_particles_spawn_pal(object, old);
             qcopy(desired, object->position);
             FastVecScale(direction, up, -0.3f);

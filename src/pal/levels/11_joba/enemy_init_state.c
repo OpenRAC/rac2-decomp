@@ -55,14 +55,14 @@ void enemy_init_state_pal(Moby *object, int mode, int active) {
     object->unk_7F = 0;
     if (state->active != 0) {
         moby_set_state(object, 7, 3);
-        object->flags |= MOBY_OWN_MATRIX;
+        object->flags |= 0x100;
         anim_start_blended_pal(object, 1, 0, 0);
         func_PAL_002A0F68(object);
         moby_spawn_linked(object, 0, 2.0f, 2.0f);
     } else {
         moby_set_state(object, 3, 0);
         object->in_view = 1;
-        object->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
+        object->flags &= 0xFEFE;
     }
     state->unk_2E = 1;
     state->mode = mode;

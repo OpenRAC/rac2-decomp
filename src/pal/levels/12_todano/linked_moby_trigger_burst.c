@@ -14,23 +14,23 @@ extern void part_spawn_masked_debris_pal(void *, s32, void *, f32, f32, f32, f32
 /* Sets off the moby: spawns a small burst, adds one to the saved progress counter and plays a sound (PAL: 50 Hz timings). */
 void linked_moby_trigger_burst_pal(u8 *moby) {
     Moby *self = moby;
-    f32 push_vec[4];
-    u16 object_id;
+    f32 vec[4];
+    u16 raw_id;
 
-    FastVecSub(push_vec, self->position, g_hero.motion.pos);
-    vec_transform_and_set_height(self, push_vec, push_vec, 0, 0.0f);
-    vec_scale_to_length(push_vec, push_vec, 0.120000005f);
-    part_spawn_masked_debris_pal(self, 31, push_vec, 6.0f, 12.0f, 6.0f, 12.0f, 255);
+    FastVecSub(vec, self->position, g_hero.motion.pos);
+    vec_transform_and_set_height(self, vec, vec, 0, 0.0f);
+    vec_scale_to_length(vec, vec, 0.120000005f);
+    part_spawn_masked_debris_pal(self, 31, vec, 6.0f, 12.0f, 6.0f, 12.0f, 255);
 
-    object_id = (u16)self->uid;
-    if (object_id & 1) {
-        u8 *counter = (u8 *)(((s16)object_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+    raw_id = (u16)self->uid;
+    if (raw_id & 1) {
+        u8 *counter = (u8 *)(((s16)raw_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
         u8 packed = *counter;
 
         if (((packed >> 4) & 7) != 7)
             *counter = packed + 0x10;
     } else {
-        u8 *counter = (u8 *)(((s16)object_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+        u8 *counter = (u8 *)(((s16)raw_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
         u8 packed = *counter;
 
         if ((packed & 7) != 7)

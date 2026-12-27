@@ -20,7 +20,7 @@ extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
 /* Lets the hero be pushed by a touched object. Returns 1 if the push was applied, 0 if ignored. */
-s32 hero_l03_apply_contact_push(s32 apply_push) {
+s32 hero_apply_contact_push_l03(s32 apply_push) {
     VecQuad vec;
     Impact *entry;
     Moby *moby;
@@ -64,7 +64,7 @@ s32 hero_l03_apply_contact_push(s32 apply_push) {
     }
     g_hero.damage_source_moby = entry->source;
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-        g_hero.hurt_moby = entry;
+        g_hero.last_impact = entry;
         g_hero.grind_hit = 1;
         return 0;
     }
@@ -87,7 +87,7 @@ s32 hero_l03_apply_contact_push(s32 apply_push) {
     case HERO_AS_RATCHET:
         other = g_hero.damage_source_moby;
         if (other != 0 && (other->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || other->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
-            hero_l03_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
+            hero_set_move_state_l03(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
@@ -98,7 +98,7 @@ s32 hero_l03_apply_contact_push(s32 apply_push) {
                 AdjustPlayerHealth(FloatToInt(anim_record->damage));
             }
             if (g_hero.health.hp == 0) {
-                hero_l03_set_move_state(HERO_STATE_HURT, 1);
+                hero_set_move_state_l03(HERO_STATE_HURT, 1);
             }
             g_hero.invulnerable_frames = 0x4D;
             if (g_hero.glow_quads_timer == 0) {
@@ -108,9 +108,9 @@ s32 hero_l03_apply_contact_push(s32 apply_push) {
             return 0;
         }
         if (entry->flags & 8) {
-            hero_l03_set_move_state(HERO_STATE_SURFACE_HURT, 1);
+            hero_set_move_state_l03(HERO_STATE_SURFACE_HURT, 1);
         } else {
-            hero_l03_set_move_state(HERO_STATE_HURT, 1);
+            hero_set_move_state_l03(HERO_STATE_HURT, 1);
         }
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&vec);
@@ -122,7 +122,7 @@ s32 hero_l03_apply_contact_push(s32 apply_push) {
         }
         break;
     case HERO_AS_CLANK:
-        hero_l03_set_move_state(HERO_STATE_CLANK_HURT, 1);
+        hero_set_move_state_l03(HERO_STATE_CLANK_HURT, 1);
         hero_flatten_push_vector(&vec, flag, PER_SEC(5), PER_SEC(3));
         break;
     }

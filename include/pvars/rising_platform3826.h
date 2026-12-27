@@ -5,7 +5,7 @@
 
 /*
  * Class 3826.
- * Its update: rising_l13_platform_update.
+ * Its update: rising_platform_update_l13.
  */
 typedef struct RisingPlatform3826Vars {
     /* 0x00 */ u32 trigger_index;

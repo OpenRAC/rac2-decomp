@@ -1,11 +1,11 @@
 /* Level 04: objects of its data section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-u8 g_hero_l04_state_data_table[96] DATA_SECTION(D_L04_00276BB0) = {
+u8 g_hero_state_data_table_l04[96] DATA_SECTION(D_L04_00276BB0) = {
 #include "data_inc/D_L04_00276BB0.inc"
 };
 
-u8 g_hero_l04_blend_table[128] DATA_SECTION(D_L04_00276C10) = {
+u8 g_hero_blend_table_l04[128] DATA_SECTION(D_L04_00276C10) = {
 #include "data_inc/D_L04_00276C10.inc"
 };
 
@@ -25,7 +25,7 @@ s32 g_particle_quad_indices[6][4] DATA_SECTION(D_L04_002AB860) = {
 #include "data_inc/D_L04_002AB860.inc"
 };
 
-f32 g_particle_l04_uv_v_table_2[1] DATA_SECTION(D_L04_002AB8C0) = {0};
+f32 g_particle_uv_v_table_2_l04[1] DATA_SECTION(D_L04_002AB8C0) = {0};
 
 f32 g_particle_uv_scroll_table[24] DATA_SECTION(D_L04_002AB920) = {
 #include "data_inc/D_L04_002AB920.inc"
@@ -35,7 +35,7 @@ f32 g_object_anim_sparks_table[36] DATA_SECTION(D_L04_002AF630) = {
 #include "data_inc/D_L04_002AF630.inc"
 };
 
-char g_water_l04_grid_data[44960] DATA_SECTION(D_L04_002AF6C0) = {
+char g_water_grid_data_l04[44960] DATA_SECTION(D_L04_002AF6C0) = {
 #include "data_inc/D_L04_002AF6C0.inc"
 };
 
@@ -43,7 +43,7 @@ char g_grouped_object_call_arg_d[96] DATA_SECTION(D_L04_002BA660) = {
 #include "data_inc/D_L04_002BA660.inc"
 };
 
-RumbleWave g_mini_nuke_l04_rumble_waves[8] DATA_SECTION(D_L04_002BA6C0) = {
+RumbleWave g_mini_nuke_rumble_waves_l04[8] DATA_SECTION(D_L04_002BA6C0) = {
 #include "data_inc/D_L04_002BA6C0.inc"
 };
 
@@ -75,11 +75,11 @@ s32 g_race_rank_string_ids[20] DATA_SECTION(D_L04_002CA1E0) = {
 #include "data_inc/D_L04_002CA1E0.inc"
 };
 
-s32 g_barlow_l04_path_points_a_2[11][2] DATA_SECTION(D_L04_002CA3E0) = {
+s32 g_barlow_path_points_a_2_l04[11][2] DATA_SECTION(D_L04_002CA3E0) = {
 #include "data_inc/D_L04_002CA3E0.inc"
 };
 
-s32 g_barlow_l04_path_points_b_2[9][2] DATA_SECTION(D_L04_002CA438) = {
+s32 g_barlow_path_points_b_2_l04[9][2] DATA_SECTION(D_L04_002CA438) = {
 #include "data_inc/D_L04_002CA438.inc"
 };
 

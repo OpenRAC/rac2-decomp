@@ -7,27 +7,24 @@
 #include "game/text.h"
 #include "globals/grid_menu_cursor_cells.h"
 
-extern void *F449e2f67_FUN_003361A8(char *p);
-extern char *F449e2f67_FUN_00336968(char *p);
-extern void *F449e2f67_FUN_003366D0(char *p);
 
 /* Constructs the fourteen in-place sub-records of the grid menu and returns the menu. */
 char *item_screen_construct_pal(UiItemScreen *menu)
 {
-    F449e2f67_FUN_003361A8(&menu->back);
-    F449e2f67_FUN_003361A8(&menu->inner);
-    F449e2f67_FUN_003361A8(&menu->frame);
-    F449e2f67_FUN_003361A8(&menu->border);
-    F449e2f67_FUN_003361A8(&menu->cursor);
-    F449e2f67_FUN_003361A8(&menu->cursor_frame);
-    F449e2f67_FUN_00336968(&menu->title);
-    F449e2f67_FUN_00336968(&menu->name_label);
-    F449e2f67_FUN_003366D0(&menu->icon);
-    F449e2f67_FUN_00336968(&menu->hint);
-    F449e2f67_FUN_00336968(&menu->status);
-    F449e2f67_FUN_00336968(menu->counters);
-    F449e2f67_FUN_00336968(&menu->counters[1]);
-    F449e2f67_FUN_00336968(&menu->counters[2]);
+    sprite_construct(&menu->back);
+    sprite_construct(&menu->inner);
+    sprite_construct(&menu->frame);
+    sprite_construct(&menu->border);
+    sprite_construct(&menu->cursor);
+    sprite_construct(&menu->cursor_frame);
+    label_construct(&menu->title);
+    label_construct(&menu->name_label);
+    icon_construct(&menu->icon);
+    label_construct(&menu->hint);
+    label_construct(&menu->status);
+    label_construct(menu->counters);
+    label_construct(&menu->counters[1]);
+    label_construct(&menu->counters[2]);
     return menu;
 }
 
@@ -45,37 +42,37 @@ extern UiState *g_ui[] __attribute__((sda));
 
 /* item_screen_init_pal, the PAL copy of item_screen_init: the same C, where the fields past 0x210 move, the
    text ids change, label_set_alignment(self + 0x2B8) takes 0, and three widget_set_scale calls at 0.7 are added. */
-void item_screen_init_pal(UiItemScreen *self, UiPool *arg)
+void item_screen_init_pal(UiItemScreen *self, UiPool *owner)
 {
-    int *buf;
+    int *allocation;
     float scale;
 
-    self->pool = arg;
-    if (arg) {
-        buf = ui_use_cell(16, pool_alloc_cell(arg));
-        self->position = buf;
-        buf[1] = 0;
-        buf[2] = 0;
-        buf[3] = 0;
-        buf[0] = 0;
+    self->pool = owner;
+    if (owner) {
+        allocation = ui_use_cell(16, pool_alloc_cell(owner));
+        self->position = allocation;
+        allocation[1] = 0;
+        allocation[2] = 0;
+        allocation[3] = 0;
+        allocation[0] = 0;
     }
     scale = 0.7f;
     self->enabled = 1;
     self->position[0] = 250.0f;
     self->position[1] = 207.0f;
-    sprite_init(&self->back, g_menu_widget_desc_first, arg);
-    sprite_init(&self->inner, g_menu_widget_desc_second, arg);
-    sprite_init(&self->frame, g_menu_widget_desc_third, arg);
-    sprite_init(&self->border, g_menu_widget_desc_fourth, arg);
-    sprite_init(&self->cursor, g_menu_frame_desc, arg);
-    sprite_init(&self->cursor_frame, g_menu_panel_desc, arg);
-    label_init_pal(self->counters, g_info_panel_count_desc_first, arg);
-    label_init_pal(&self->counters[1], g_info_panel_count_desc_second, arg);
-    label_init_pal(&self->counters[2], g_info_panel_count_desc_third, arg);
-    label_init_pal(&self->hint, g_menu_hud_desc_body, arg);
-    label_init_pal(&self->status, g_grid_menu_widget_defaults, arg);
-    label_init_pal(&self->title, g_menu_hud_desc_title, arg);
-    label_init_pal(&self->name_label, g_menu_hud_label_desc_alt, arg);
+    sprite_init(&self->back, g_menu_widget_desc_first, owner);
+    sprite_init(&self->inner, g_menu_widget_desc_second, owner);
+    sprite_init(&self->frame, g_menu_widget_desc_third, owner);
+    sprite_init(&self->border, g_menu_widget_desc_fourth, owner);
+    sprite_init(&self->cursor, g_menu_frame_desc, owner);
+    sprite_init(&self->cursor_frame, g_menu_panel_desc, owner);
+    label_init_pal(self->counters, g_info_panel_count_desc_first, owner);
+    label_init_pal(&self->counters[1], g_info_panel_count_desc_second, owner);
+    label_init_pal(&self->counters[2], g_info_panel_count_desc_third, owner);
+    label_init_pal(&self->hint, g_menu_hud_desc_body, owner);
+    label_init_pal(&self->status, g_grid_menu_widget_defaults, owner);
+    label_init_pal(&self->title, g_menu_hud_desc_title, owner);
+    label_init_pal(&self->name_label, g_menu_hud_label_desc_alt, owner);
     *widget_get_colors(&self->back) = 0x60442D00;
     *widget_get_colors(&self->inner) = 0x60241700;
     *widget_get_colors(&self->frame) = 0x55F0C070;
@@ -101,7 +98,7 @@ void item_screen_init_pal(UiItemScreen *self, UiPool *arg)
     self->column = 0;
     self->row = 0;
     self->group = 3;
-    icon_init(&self->icon, g_menu_icon_desc, arg);
+    icon_init(&self->icon, g_menu_icon_desc, owner);
     *widget_get_colors(&self->icon) = 0x60F0F0B0;
     widget_set_scale(&self->icon, 32.0f, 32.0f, 0.0f, 0.0f);
     *widget_get_colors(&self->title) = 0x80F0F0F0;

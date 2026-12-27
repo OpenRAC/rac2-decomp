@@ -9,13 +9,11 @@
 
 #include "structs/hero.h"
 extern int g_current_game_mode_l00 MACRO_ADDR;
-extern void hero_l00_update_frame_pal(void);
+extern void hero_update_frame_l00_pal(void);
 extern void AdvanceHeroAnimation_pal(void);
 extern void UpdateHeroInputAndHistory_pal(void);
 extern int hero_find_ledge_grab_pal(void *, void *, void *);
-extern void FindGrindRail(void);
-extern void hero_find_ledge_candidate(void);
-extern void hero_l00_decide_state_pal(void);
+extern void hero_decide_state_l00_pal(void);
 extern void UpdateDelayedSounds_pal(void);
 extern void UpdateHeroEasingTargetsAndPointEffects_pal(void);
 extern void cam_update_blend_angles_pal(void);
@@ -35,17 +33,17 @@ extern void UpdateHeroAimAndTransitions_pal(void);
 extern void UpdateHeroBlinkAndItemTint_pal(void);
 
 /* Run the frame's ordered resident-player updates while its control mode is active. */
-void hero_l00_update_frame_2_pal(void) {
+void hero_update_frame_2_l00_pal(void) {
     g_hero.glow_draw_queued = 0;
     g_hero.draw_queue_count = 0;
-    if (g_hero.vehicle_mode) { hero_l00_update_frame_pal(); return; }
+    if (g_hero.vehicle_mode) { hero_update_frame_l00_pal(); return; }
     AdvanceHeroAnimation_pal();
     UpdateHeroInputAndHistory_pal();
     hero_process_action_command();
     hero_find_ledge_grab_pal(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
     FindGrindRail();
     hero_find_ledge_candidate();
-    hero_l00_decide_state_pal();
+    hero_decide_state_l00_pal();
     if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE || g_current_game_mode_l00 == GAME_MODE_SPACE) {
         if (g_hero.hide_hero) hero_set_objects_flag_bit();
         else hero_clear_objects_flag_bit();

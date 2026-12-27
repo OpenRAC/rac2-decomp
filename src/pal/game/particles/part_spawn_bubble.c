@@ -31,19 +31,19 @@ extern unsigned char *g_part_tex_bubble;
    the hero (just above it while swimming, else the water level). */
 Particle *part_spawn_bubble_pal(VecQuad *position, float *velocity, float scale, float floor)
 {
-    Particle *p = part_alloc(0x22);
-    typeof(p->motion) *m = &p->motion;
+    Particle *particle = part_alloc(0x22);
+    typeof(particle->motion) *m = &particle->motion;
 
-    if (p != 0) {
-        p->colour = 0x88A0A0A0;
-        p->unk09 = FloatToInt(4.0f) + 0x40;
-        p->unk01 = 0;
-        p->unk03 = 0x44;
+    if (particle != 0) {
+        particle->colour = 0x88A0A0A0;
+        particle->unk09 = FloatToInt(4.0f) + 0x40;
+        particle->unk01 = 0;
+        particle->unk03 = 0x44;
         m->scale = math_random_float_range(0.75f, 1.25f) * scale;
-        p->size = 5250.0f;
-        p->unk08 = math_random_int_range(-10, 10) - 0x80;
-        p->unk02 = *g_part_tex_bubble;
-        p->life = math_random_int_range(0x3A, 0x75);
+        particle->size = 5250.0f;
+        particle->unk08 = math_random_int_range(-10, 10) - 0x80;
+        particle->unk02 = *g_part_tex_bubble;
+        particle->life = math_random_int_range(0x3A, 0x75);
         if (floor == -1.0f) {
 
             if (g_hero.state.current == HERO_STATE_SLIDE)
@@ -59,7 +59,7 @@ Particle *part_spawn_bubble_pal(VecQuad *position, float *velocity, float scale,
         m->velocity[0] = velocity[0];
         m->velocity[1] = velocity[1];
         m->velocity[2] = velocity[2];
-        p->position = *position;
+        particle->position = *position;
     }
-    return p;
+    return particle;
 }

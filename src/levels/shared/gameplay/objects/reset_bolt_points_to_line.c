@@ -13,7 +13,7 @@ extern int g_lightning_point_count __attribute__((sda));
 extern int g_lightning_rebuild_flag __attribute__((sda));
 extern float g_lightning_bolt_length __attribute__((sda));
 extern float g_lightning_start_angle __attribute__((sda));
-extern float g_lightning_l11_horizontal_phase __attribute__((sda));
+extern float g_lightning_horizontal_phase_l11 __attribute__((sda));
 extern float g_lightning_vertical_angle __attribute__((sda));
 extern BoltBuffer g_ribbon_row_table[];
 
@@ -37,7 +37,7 @@ void ResetBoltPointsToLine(Moby *object)
             FastVecAdd(&g_ribbon_row_table[state->row].core[i], &prev[i], &step);
         }
         g_lightning_start_angle = 0.0f;
-        g_lightning_l11_horizontal_phase = 0.0f;
+        g_lightning_horizontal_phase_l11 = 0.0f;
         g_lightning_vertical_angle = 0.0f;
     }
 }

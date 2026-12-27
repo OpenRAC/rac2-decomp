@@ -19,8 +19,9 @@
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "game/enemies.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 
 extern int g_robot_kill_counter_gp SDATA(D_L12_001A79F0);
 extern u8 g_robot_guard_entry_flags[];
@@ -45,13 +46,6 @@ extern int g_robot_guard_effect_count __attribute__((sda));
 extern char g_str_debug_ground_height[], g_str_debug_robot_guard[], g_str_debug_initial_distance[];
 extern Vec4 g_zero_vector_l12 __attribute__((sda));
 
-extern void robot_guard_init_update_state(void *);
-extern void group_try_claim_attack_slot(void *);
-extern void group_release_attack_slot(void *);
-extern void moby_init_state_byte(void *);
-extern void enemy_choose_nearest_visible_path_point(void *);
-extern void enemy_move_along_path_keep_height(void *);
-extern int AdvanceAlongPath(void *, void *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void STUB_printf(char *, ...);
 extern void SetDeathBits_us2(void *, int, int);
@@ -79,7 +73,7 @@ void robot_guard_update_us2(Moby *moby) {
     if (state->saves_death) {
         u16 id = (u16)moby->uid;
         int value;
-        if (g_level_l12_checkpoint.mobys.gone[(s16)id])
+        if (g_level_checkpoint_l12.mobys.gone[(s16)id])
             goto destroy;
         value = g_robot_guard_entry_flags[((s16)id >> 1) + (g_robot_kill_counter_gp << 10)];
         if (id & 1)
@@ -328,7 +322,7 @@ destroy:
         }
         oldZ = moby->position[2];
         state->move.velocity[2] = 0;
-        flags = moby_l01_turn_toward_target(moby, &path->points[state->next_point]);
+        flags = moby_turn_toward_target_l01(moby, &path->points[state->next_point]);
         ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         if (flags & 0x20) {
             if (!state->move.ground_material || moby->position[2] - ground > g_enemy_height_limit)
@@ -419,7 +413,7 @@ destroy:
             enemy_move_along_path_keep_height(moby);
         oldZ = moby->position[2];
         state->move.velocity[2] = 0;
-        flags = moby_l01_turn_toward_target(moby, &path->points[state->next_point]);
+        flags = moby_turn_toward_target_l01(moby, &path->points[state->next_point]);
         ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         if (flags & 0x20) {
             if (!state->move.ground_material || moby->position[2] - ground > g_enemy_height_limit)

@@ -21,26 +21,26 @@ extern char g_spherical_world_center_l14[] __attribute__((sda));
 extern CameraSystem g_camera_l14;
 
 /* Shared guard logic: sets up its stats on the first frame, then checks for the player getting close, damage and the path to the player. (PAL) */
-void guard_update_common_pal(Moby *moby)
+void guard_update_common_pal(Moby *self)
 {
-    AranosPrisonGuardVars *vars = moby->pvars;
+    AranosPrisonGuardVars *vars = self->pvars;
     int hit;
 
-    if (moby->state == 0) {
-        if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && moby->position[2] > 400.0f) {
+    if (self->state == 0) {
+        if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && self->position[2] > 400.0f) {
             if (g_spherical_world_l14 == 0)
                 return;
-            coll_get_ground_distance_below(moby->position, moby, moby->position);
+            coll_get_ground_distance_below(self->position, self, self->position);
             vars->walks_on_ship = 1;
-            moby->ray_collision = 3;
-            moby->flags |= 0x100;
-            vars->reaction.min_height = fast_vec_dist(moby->position, g_spherical_world_center_l14) - 1.5f;
+            self->ray_collision = 3;
+            self->flags |= 0x100;
+            vars->reaction.min_height = fast_vec_dist(self->position, g_spherical_world_center_l14) - 1.5f;
         } else {
-            moby->ray_collision = 12;
-            vars->reaction.min_height = moby->position[2] - 1.0f;
+            self->ray_collision = 12;
+            vars->reaction.min_height = self->position[2] - 1.0f;
         }
         if (vars->entry == -1) {
-            DeleteMoby(moby);
+            DeleteMoby(self);
             return;
         }
         {
@@ -52,7 +52,7 @@ void guard_update_common_pal(Moby *moby)
             }
         }
         vars->scale = math_random_float_range(1.0f, 1.333f);
-        moby->scale = moby->pclass->scale * vars->scale;
+        self->scale = self->pclass->scale * vars->scale;
         vars->info.look_range = FloatToInt(15.0f);
         vars->info.look_height = FloatToInt(6.4f);
         vars->reaction.behavior = 3;
@@ -79,35 +79,35 @@ void guard_update_common_pal(Moby *moby)
         vars->move.anim_base_speed = g_guard_frame_scale * PAL_SPEED(PER_SEC(1));
         vars->angle = math_random_angle();
         if (vars->starts_inside != 0) {
-            moby->flags = (moby->flags | 0x41) & ~0x1000;
-            moby->collision = 0;
-            moby_set_state(moby, 13, 4);
-            if (moby->next_seq != 10)
-                anim_start_blended_pal(moby, 10, 0, 0);
+            self->flags = (self->flags | 0x41) & ~0x1000;
+            self->collision = 0;
+            moby_set_state(self, 13, 4);
+            if (self->next_seq != 10)
+                anim_start_blended_pal(self, 10, 0, 0);
         } else {
-            moby_set_state(moby, 1, 0);
-            if (moby->next_seq != 0)
-                anim_start_blended_pal(moby, 0, 0, 0);
+            moby_set_state(self, 1, 0);
+            if (self->next_seq != 0)
+                anim_start_blended_pal(self, 0, 0, 0);
         }
-        vec_copy(vars->home, moby->position);
+        vec_copy(vars->home, self->position);
     }
 
-    if (moby->in_view != 0) {
-        if (fast_vec_dist(moby->position, g_camera_l14.pos) < 24.0f) {
-            moby_update_ground_check(moby);
-            moby->shadow_range = 22;
+    if (self->in_view != 0) {
+        if (fast_vec_dist(self->position, g_camera_l14.pos) < 24.0f) {
+            moby_update_ground_check(self);
+            self->shadow_range = 22;
         }
     }
-    hit = moby_apply_damage_to_object_pal(moby, &vars->reaction, 0);
+    hit = moby_apply_damage_to_object_pal(self, &vars->reaction, 0);
     if (hit != 0) {
-        group_marker_alert_guards((unsigned char *)moby);
+        group_marker_alert_guards((unsigned char *)self);
         if (hit >= 4)
-            moby_set_state(moby, 12, -1);
+            moby_set_state(self, 12, -1);
     }
-    if (moby->state != 12 && vars->move.ground_material == 1)
-        moby_set_state(moby, 12, -1);
-    if ((u8)(moby->behavior - 3) >= 2)
-        vars->sees_target = weapon_select_aim_target(moby, vars->entry, 0, 0, 16.0f, 0.0f);
+    if (self->state != 12 && vars->move.ground_material == 1)
+        moby_set_state(self, 12, -1);
+    if ((u8)(self->behavior - 3) >= 2)
+        vars->sees_target = weapon_select_aim_target(self, vars->entry, 0, 0, 16.0f, 0.0f);
     if (vars->walks_on_ship != 0)
-        gravity_get_up_direction(moby->position, vars->up, 0);
+        gravity_get_up_direction(self->position, vars->up, 0);
 }

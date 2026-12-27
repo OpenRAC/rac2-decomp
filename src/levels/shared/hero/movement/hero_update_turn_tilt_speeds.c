@@ -26,10 +26,9 @@
  */
 #include "enums/hero_state.h"
 #include "structs/hero.h"
+#include "game/math.h"
 
-extern f32 ref_L04_002D9780_00(void *, void *, void *, s32);
-extern void ref_L04_002D9780_01(void *, f32, f32);
-extern void ref_L04_002D9780_02(void *, void *, f32, f32, f32, f32);
+extern f32 vec_distance_xy(void *, void *, void *, s32);
 
 /* Sets the hero's turn and tilt speeds for its current state, then eases the camera values toward them. */
 void hero_update_turn_tilt_speeds(void) {
@@ -38,7 +37,7 @@ void hero_update_turn_tilt_speeds(void) {
     s32 state_b;
     s32 state_a;
     s8 *cam_block;
-    s8 *hero_base;
+    Hero *hero_base;
     f32 probe_value;
 
     hero = &g_hero;
@@ -73,11 +72,11 @@ void hero_update_turn_tilt_speeds(void) {
             }
         }
     }
-    if (g_hero.wall_hit == 0 || g_hero.state.prev_control_mode == HERO_MODE_WATER_SURFACE || g_hero.state.prev2_control_mode == 0x12 || (g_hero.vehicle_mode == HERO_AS_RATCHET && g_hero.capsule_bottom < 0.53f) || g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.in_water != 0 || ((probe_value = ref_L04_002D9780_00(g_hero.wall_contact_point, &g_hero.motion, hero, state_b)), (g_hero.capsule_radius * 0.5f) < probe_value)) {
+    if (g_hero.wall_hit == 0 || g_hero.state.prev_control_mode == HERO_MODE_WATER_SURFACE || g_hero.state.prev2_control_mode == 0x12 || (g_hero.vehicle_mode == HERO_AS_RATCHET && g_hero.capsule_bottom < 0.53f) || g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.in_water != 0 || ((probe_value = vec_distance_xy(g_hero.wall_contact_point, &g_hero.motion, hero, state_b)), (g_hero.capsule_radius * 0.5f) < probe_value)) {
         cam_block = &g_hero.capsule_top;
-        hero_base = cam_block - 0x250;
-        ref_L04_002D9780_01(cam_block, (*(f32 *)((char *)hero_base + 0x258)), 0.02f);
-        ref_L04_002D9780_01(cam_block + 4, (*(f32 *)((char *)hero_base + 0x25C)), 0.02f);
-        ref_L04_002D9780_02(cam_block + 0x14, cam_block + 0x18, (*(f32 *)((char *)hero_base + 0x260)), 0.02f, 0.3f, PER_SEC(4));
+        hero_base = (Hero *)(cam_block - 0x250);
+        ApproachValue(cam_block, (hero_base->capsule_top_target), 0.02f);
+        ApproachValue(cam_block + 4, (hero_base->capsule_bottom_target), 0.02f);
+        math_spring_float_to_goal(cam_block + 0x14, cam_block + 0x18, (hero_base->capsule_radius_target), 0.02f, 0.3f, PER_SEC(4));
     }
 }

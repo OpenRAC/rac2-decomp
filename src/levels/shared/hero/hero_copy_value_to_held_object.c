@@ -14,27 +14,15 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "structs/camera.h"
-
-extern f32 ApproachValue(void *value, float target, float step);
-extern float FastDiffRots(float, float);
-extern int fast_dec_word_timer(void *);
-extern float fast_subtract_rotations(float, float);
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/camera.h"
 
 typedef union { int quad __attribute__((mode(TI))); struct { float x, y, z, w; } f; } HopVector;
 /* Player (Ratchet) state block in the level's data, reached through g_hero_l03. */
 extern int g_spherical_world_l03[] __attribute__((sda));
 extern float g_hero_camera_speed_params[] __attribute__((sda));
 extern CameraSystem g_camera_l03;
-extern void hero_build_move_impulse(float, float);
-extern void hero_approach_speed(float, float);
-extern void cam_set_view_space_vector_length(void *, void *, float);
-extern void cam_offset_point_by_side_direction(void *, void *, float);
-extern void hero_steer_heading(int, float, float, float);
-extern void hero_approach_velocity(float);
-extern void cam_set_view_space_height(void *, void *, float);
-extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
-extern void hero_start_pose_offset(float, float, float);
-extern float cam_get_view_space_vector_length(void *);
 
 /* Object (moby) header: its state pointer and class id. */
 
@@ -57,21 +45,15 @@ extern int level_camera_callback_count MACRO_ADDR;
 
 extern int level_camera_callbacks[];
 
-extern void SetHeroMode(int, int, void *);
-
-extern int route_query_graph_heading(void *, void *, int, void *, void *, void *, float, float);
-
 /* hero_place_held_object_in_front is in its dedicated zero-vector profile unit. */
 
 /* Copies a value from the hero into the object the hero is holding, when the hero has one. */
 void hero_copy_value_to_held_object(void) {
-    Hero *hero = &g_hero;
+    Hero *hero = (Hero *)(&g_hero);
 
     if (hero->grind_rolls != 0 && hero->rail_switching == 0)
-        *(float *)(*(unsigned char **)((char *)hero + 0x2290) + 0xF4) = hero->grind_roll;
+        *(float *)(*(unsigned char * *)&hero->moby + 0xF4) = hero->grind_roll;
 }
-
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Picks target values for the hero's camera settings from the hero's state, then eases the current values toward them. */
 void cam_update_hero_targets(void) {
@@ -398,7 +380,7 @@ void part_start_effect_if_active(Particle *part) {
 }
 
 /* Sets up an effect record with the same value in its first four slots and default scales. */
-void part_l03_init_effect_record(unsigned char *effect, int param_a, int param_b, int fill_value) {
+void part_init_effect_record_l03(unsigned char *effect, int param_a, int param_b, int fill_value) {
     WorldQuad *record = effect;
     int value = fill_value;
 
@@ -418,7 +400,6 @@ void part_l03_init_effect_record(unsigned char *effect, int param_a, int param_b
     record->clamp = GS_CLAMP_EDGE;
 }
 
-extern void vec_average_list(void *, void *, int);
 extern float (*g_paths_l03[])[4];
 
 /* Adjusts each vertex of the object's groups relative to a computed centre, then offsets it by the state vector. */
@@ -452,7 +433,7 @@ void moby_trigger_when_hero_near(unsigned char *object) {
 }
 
 /* Returns true when the object is in state 1. */
-int moby_l03_is_state_one(unsigned char *object) { return object[0x20] == 1; }
+int moby_is_state_one_l03(unsigned char *object) { return object[0x20] == 1; }
 
 float bot_compute_speed_from_turn(unsigned char *);
 
@@ -473,7 +454,6 @@ int bot_move_toward_waypoint(Moby *object, int index, int use_extra) {
 
 /* The level's own copy of the object's tilt routine (moby_aim_body_toward_point), at another address
    in every level that has it. */
-extern void ref_L03_003C4BD8_00(unsigned char *, void *);
 
 /* The position the tilt is measured from: a four-float vector in the boot's resident data. */
 
@@ -504,7 +484,7 @@ void bot_update_head_tilt(Moby *object) {
     }
 
     if (*(int *)&state->unk_384[12] != 0) {
-        ref_L03_003C4BD8_00(object, g_hero.motion.body_center);
+        moby_aim_body_toward_point(object, g_hero.motion.body_center);
     } else {
         tilt_yaw = *(float *)&state->unk_384[8];
         tilt_pitch = *(float *)&state->unk_384[4];
@@ -602,8 +582,6 @@ unsigned char *moby_find_nearest_entity_a(Moby *object) {
     return best;
 }
 
-extern unsigned int moby_check_against_stored_value(unsigned char *, unsigned char *);
-
 /* Returns the first entity of class 0x97A, in the object's eight groups, that
    moby_check_against_stored_value finds near the object or near the player, or 0. The group table is reached
    through a local pointer: with its address computed once outside the loops, the walk's other
@@ -667,8 +645,6 @@ unsigned char *moby_find_nearest_entity_b(Moby *object) {
     }
     return best;
 }
-
-extern int moby_is_in_state_one(unsigned char *);
 
 /* Returns the entity of class 0xB10, or of class 0xF4D that moby_is_in_state_one accepts (state 1),
    nearest to the object, within 10.0, among its eight groups (entities in state 0xFE or 0xFD are

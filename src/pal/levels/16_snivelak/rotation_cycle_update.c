@@ -11,7 +11,7 @@ extern void rotation_cycle_apply_wobble_pal(char *);
 /* rotation_cycle_update_pal, the PAL copy of rotation_cycle_update: the same C, where the two rates are scaled for 50 Hz. */
 void rotation_cycle_update_pal(Moby *self) {
     RotationCycleVars *vars = self->pvars;
-    f32 first_rate, second_rate, angle;
+    f32 firstTime, secondTime, savedAngle;
     switch (self->state) {
     case 0:
         vars->unk_00 = 0;
@@ -19,15 +19,15 @@ void rotation_cycle_update_pal(Moby *self) {
         vars->unk_08 = 0;
         vars->unk_0C = 0;
         vars->frames = 0;
-        first_rate = vars->timer_14;
-        angle = self->rot[0];
-        second_rate = vars->timer_18;
-        vars->saved_angle = angle;
+        firstTime = vars->timer_14;
+        savedAngle = self->rot[0];
+        secondTime = vars->timer_18;
+        vars->saved_angle = savedAngle;
         vars->unk_24 = self->command;
-        vars->first_rate = first_rate;
-        vars->second_rate = second_rate;
-        vars->timer_14 = (first_rate * 5.0f + 2.0f) * 0.16666667f;
-        vars->timer_18 = (second_rate * 5.0f + 2.0f) * 0.16666667f;
+        vars->first_rate = firstTime;
+        vars->second_rate = secondTime;
+        vars->timer_14 = (firstTime * 5.0f + 2.0f) * 0.16666667f;
+        vars->timer_18 = (secondTime * 5.0f + 2.0f) * 0.16666667f;
         moby_set_state(self, 1, -1);
         break;
     case 1:

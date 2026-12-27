@@ -30,7 +30,7 @@ int map_screen_update_layout_pal(UiMapScreen *self, int unused)
 {
     float dx, dy;
     float *anchor;
-    char *overlay;
+    char *game;
 
     anchor = self->position;
     widget_set_position(&self->back, anchor[0], anchor[1], 0.0f, 0.0f);
@@ -39,15 +39,15 @@ int map_screen_update_layout_pal(UiMapScreen *self, int unused)
     anchor = self->position;
     widget_set_position(&self->frame, anchor[0], anchor[1], 0.0f, 0.0f);
     dx = dy = 0.0f;
-    overlay = g_map_overlay_state;
-    if (*(int *)(overlay + 0x230) < 0x15) {
+    game = g_map_overlay_state;
+    if (*(int *)(game + 0x230) < 0x15) {
         float step;
 
         dx = widget_get_position(self->marks)[0] - (g_map_screen_offset_x_first + self->position[0]);
         if (widget_get_position(self->marks)[0] == 0.0f) {
             dx = 56.0f;
         } else {
-            step = (float)g_map_spot_table[*(int *)(overlay + 0x230)].first + g_map_spot_table[*(int *)(overlay + 0x230)].scale * 0.5f - dx;
+            step = (float)g_map_spot_table[*(int *)(game + 0x230)].first + g_map_spot_table[*(int *)(game + 0x230)].scale * 0.5f - dx;
             if (step > 5.0f)
                 step = 5.0f;
             else if (step < -5.0f)
@@ -58,8 +58,8 @@ int map_screen_update_layout_pal(UiMapScreen *self, int unused)
         if (widget_get_position(&self->marks[2])[1] == 0.0f) {
             dy = -50.0f;
         } else {
-            char *overlay2 = g_map_overlay_state;
-            step = (float)g_map_spot_table[*(int *)(overlay2 + 0x230)].second + g_map_spot_table[*(int *)(overlay2 + 0x230)].scale * 0.5f - dy;
+            char *game2 = g_map_overlay_state;
+            step = (float)g_map_spot_table[*(int *)(game2 + 0x230)].second + g_map_spot_table[*(int *)(game2 + 0x230)].scale * 0.5f - dy;
             if (step > 3.0f)
                 step = 3.0f;
             else if (step < -3.0f)

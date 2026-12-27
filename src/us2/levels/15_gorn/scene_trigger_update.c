@@ -29,9 +29,9 @@ extern Marker *g_gate_second_l15 __attribute__((sda));
 /* Gorn challenge stage 2 setup and check (USA v2.00): on the first pass starts the scene and
    releases the path markers, then finishes the stage once the ships are gone and the count is 6. */
 void scene_trigger_update_us2(void *moby) {
-    Moby **objects;
-    void *ship;
-    s32 count;
+    Moby **list;
+    void *obj;
+    s32 n;
     s32 i;
 
     if (g_mission_initialized_l15 == 0) {
@@ -40,19 +40,19 @@ void scene_trigger_update_us2(void *moby) {
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
-        objects = level_get_object_list();
-        count = level_get_saved_value();
-        for (i = 0; i < count; i++) {
-            if (objects[i]->oclass == 0x957) {
-                entry_spawn_list_objects_with_flag(objects[i], 1);
-                moby_scatter_group_on_radius(objects[i], g_spheres_l15[0][g_level_challenge_state_l15[0]].position, 64.0f);
-                moby_set_group_random_push(objects[i], g_spheres_l15[0][g_level_challenge_state_l15[0]].position, 64.0f);
+        list = level_get_object_list();
+        n = level_get_saved_value();
+        for (i = 0; i < n; i++) {
+            if (list[i]->oclass == 0x957) {
+                entry_spawn_list_objects_with_flag(list[i], 1);
+                moby_scatter_group_on_radius(list[i], g_spheres_l15[0][g_level_challenge_state_l15[0]].position, 64.0f);
+                moby_set_group_random_push(list[i], g_spheres_l15[0][g_level_challenge_state_l15[0]].position, 64.0f);
             }
         }
-        ship = SpawnFreeLevelObjectById(MOBY_CLASS_GORN_SHIP, 1);
-        if (ship != 0) {
-            ResetGroupToPathStart(ship);
-            gorn_ship_start_falling(ship);
+        obj = SpawnFreeLevelObjectById(MOBY_CLASS_GORN_SHIP, 1);
+        if (obj != 0) {
+            ResetGroupToPathStart(obj);
+            gorn_ship_start_falling(obj);
         }
         if (g_gate_first_l15 != 0 && g_gate_first_l15->flags != 0) {
             DeleteMoby(g_gate_first_l15);

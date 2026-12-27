@@ -11,7 +11,7 @@
 #include "game/hero.h"
 #include "game/animation.h"
 
-extern CheckpointState g_level_l01_checkpoint;
+extern CheckpointState g_level_checkpoint_l01;
 
 /* UpdateCameraPoseTrigger has a unit of its own because it calls cutscene_scale_big_heads
    with the moby, which that function's (void) definition in hero_update_subsystems.c
@@ -37,7 +37,7 @@ typedef struct {
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern int ref_L01_00394240_00 MACRO_ADDR;
+extern int g_current_map_index_word MACRO_ADDR;
 extern int g_cutscene_active_flag_l01[] __attribute__((sda));
 extern struct {
     s16 f0, f2, f4, pad6;
@@ -46,7 +46,7 @@ extern struct {
 extern CameraSystem g_camera_l01 NOT_SDA;
 extern char g_str_moby_debug_format[];
 extern void STUB_printf(void *, int, int);
-extern void ref_L01_00394240_01(int);
+extern void stub_empty_9(int);
 /* Updates a camera trigger object: when the hero enters its zone it switches to a set camera for a while, then gives control back. */
 void UpdateCameraPoseTrigger(CamMoby *moby)
 {
@@ -56,7 +56,7 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
     cutscene_scale_big_heads(moby);
     switch (moby->state) {
     case 0:
-        if (vars->requireEnabled && (g_moby_group_flags[moby->index + (ref_L01_00394240_00 << 4)] & 0x80)) {
+        if (vars->requireEnabled && (g_moby_group_flags[moby->index + (g_current_map_index_word << 4)] & 0x80)) {
             DeleteMoby(moby);
         } else if (vars->camera == -1) {
             STUB_printf(g_str_moby_debug_format, moby->id, moby->group);
@@ -67,7 +67,7 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
         }
         break;
     case 1:
-        if (g_level_l01_checkpoint.mobys.gone[(s16)moby->saveIndex]) goto saved_state;
+        if (g_level_checkpoint_l01.mobys.gone[(s16)moby->saveIndex]) goto saved_state;
         save_nibble = g_moby_nibble_table[((s16)moby->saveIndex >> 1) + (g_current_map_index[0] << 10)];
         if (moby->saveIndex & 1) {
             if ((save_nibble >> 4) & 7) goto saved_state;
@@ -134,7 +134,7 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
         if (fast_dec_word_timer(&vars->timer) || moby->active != 1) {
             if (vars->mode) cam_set_mode_state(2);
             else cam_set_mode_state(0);
-            ref_L01_00394240_01(0);
+            stub_empty_9(0);
             if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 0;
             g_cutscene_active_flag_l01[0] = 0;
             g_camera_l01.in_water = 0;
@@ -147,7 +147,7 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
         }
         break;
     case 3:
-        if (vars->reset && !(g_moby_group_flags[moby->index + (ref_L01_00394240_00 << 4)] & 0x80)) {
+        if (vars->reset && !(g_moby_group_flags[moby->index + (g_current_map_index_word << 4)] & 0x80)) {
             moby_mark_table_entry_flagged(moby->index);
             level_capture_checkpoint_state((char *)moby + 0x10, (char *)moby + 0xF0);
         }

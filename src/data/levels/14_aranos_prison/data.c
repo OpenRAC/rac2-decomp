@@ -21,6 +21,6 @@ s16 **g_item_trigger_lists[26] DATA_SECTION(D_L14_002A71A0) = {
 #include "data_inc/D_L14_002A71A0.inc"
 };
 
-char g_str_l14_item_trigger_debug[80] DATA_SECTION(D_L14_002AA2C0) = {
+char g_str_item_trigger_debug_l14[80] DATA_SECTION(D_L14_002AA2C0) = {
 #include "data_inc/D_L14_002AA2C0.inc"
 };

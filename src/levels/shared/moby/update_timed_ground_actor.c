@@ -23,6 +23,7 @@
 #include "game/render.h"
 #include "game/camera.h"
 #include "game/save.h"
+#include "game/vehicles.h"
 
 typedef union {
     MoveQuery query;
@@ -54,14 +55,11 @@ extern int update_handle SDATA(D_L00_001B2C28);
 extern char *g_turret_target_moby_l00[] MACRO_ADDR;
 extern float g_ring_effect_angles[][2];
 extern int spider_bot_draw_timer(void *);
-extern void ref_L00_003FFBA0_00(void);
+extern void lancer_call_setup_any_2(void);
 extern void linked_object_activate_data(void);
 extern void pad_read_clamped_stick(void *), moby_steer_heading_to_aim(void *), vehicle_update_speed_and_move(void *);
 extern void nearby_typed_objects_notify(void *), snd_play_on_threshold_crossing(void);
-extern void QueueRadialMobyImpacts(void *);
-extern void vehicle_update_gun_aiming(void *);
 extern void gfx_register_final_draw_callback(void (*)(void *), void *);
-extern void part_draw_ring_effect_and_trail(void *);
 
 /* Advances launch, grounded movement, falling and teardown states of a timed actor. */
 /* Updates the Turret Spider Bot (moby class 3705): it is launched, moves along the ground, falls, and is removed when its time runs out. */
@@ -123,7 +121,7 @@ void UpdateTimedGroundActor(Moby *obj)
         action = g_hero.state.current;
         if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode_l00 == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
-            ref_L00_003FFBA0_00();
+            lancer_call_setup_any_2();
             obj->state = 7;
             linked_object_activate_data();
             vars->timer = 0;
@@ -144,7 +142,7 @@ void UpdateTimedGroundActor(Moby *obj)
                 break;
             qcopy(obj->position, g_collision_hit_l00.point.i);
             ForceClaimNotice(6, 0, 1);
-            hero_l00_set_move_state(HERO_STATE_VISIBOMB, 1);
+            hero_set_move_state_l00(HERO_STATE_VISIBOMB, 1);
             cam_switch_to_camera_27(obj->position, obj->rot, obj);
             obj->state = 2;
             anim_start_blended(obj, 1, 0, 10);
@@ -155,7 +153,7 @@ void UpdateTimedGroundActor(Moby *obj)
         obj->state = 3;
         PlayMobySound(2, 0, obj);
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
-            ref_L00_003FFBA0_00();
+            lancer_call_setup_any_2();
             obj->state = 9;
             vars->timer = 0;
         }
@@ -175,7 +173,7 @@ void UpdateTimedGroundActor(Moby *obj)
             vars->timer = 10;
         }
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
-            ref_L00_003FFBA0_00();
+            lancer_call_setup_any_2();
             obj->state = 9;
             vars->timer = 0;
         }
@@ -227,7 +225,7 @@ void UpdateTimedGroundActor(Moby *obj)
             obj->state = 6;
             obj->flags |= 0x41;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
-                ref_L00_003FFBA0_00();
+                lancer_call_setup_any_2();
                 vars->timer = 0;
             } else
                 vars->timer = g_global_object_initial_state;
@@ -246,9 +244,9 @@ void UpdateTimedGroundActor(Moby *obj)
         break;
     case 8:
         if (g_hero.state.current == HERO_STATE_VISIBOMB)
-            hero_l00_set_move_state(HERO_STATE_IDLE, 1);
-        if (*(short *)((char *)g_camera_l00.current + 0x86) == 27)
-            ref_L00_003FFBA0_00();
+            hero_set_move_state_l00(HERO_STATE_IDLE, 1);
+        if (g_camera_l00.current->id == 27)
+            lancer_call_setup_any_2();
         effect_slot_free(update_handle);
         manipulator_free(vars->first_light);
         manipulator_free(vars->second_light);

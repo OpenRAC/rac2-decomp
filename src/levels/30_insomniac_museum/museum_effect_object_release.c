@@ -2,7 +2,7 @@
 #include "moby_classes.h"
 #include "structs/gs_packet.h"
 #include "structs/particle.h"
-#include "pvars/part_l16_spawn_explosion_burst.h"
+#include "pvars/part_spawn_explosion_burst_l16.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -17,9 +17,10 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/particles.h"
+#include "game/system.h"
+#include "game/ui.h"
 #include "globals/screen_adjust_offsets.h"
-
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 extern int g_cinematic_phase_flag_l30 __attribute__((sda));
 extern unsigned char g_tweak_item_types[];
@@ -62,7 +63,6 @@ extern char g_str_effect_angle_b[];
 typedef struct { char pad[0x4c]; short minimum, maximum; } MuseumParticleBounds;
 
 extern ScreenAdjustOffsets g_screen_adjust_offsets;
-extern void gfx_l05_draw_jittered_billboard_quad(void *, int, float, float, float, float, float, int);
 
 /* Restores a saved setting and removes the helper object this object created. */
 void museum_effect_object_release(Moby *moby) {
@@ -180,7 +180,7 @@ void UpdateMuseumExplosionTester(Moby *moby) {
         int color;
         moby->position[3] = 0;
         color = (vars->unk_28 << 16) | (vars->unk_24 << 8) | vars->unk_20;
-        *(char **)vars = museum_explosion_spawn(moby->position, vars->unk_04, vars->shake, vars->unk_0C, vars->unk_10, vars->unk_14, vars->unk_18, vars->unk_1C, vars->sound, vars->unk_34, vars->unk_38, color);
+        vars->child_00 = museum_explosion_spawn(moby->position, vars->unk_04, vars->shake, vars->unk_0C, vars->unk_10, vars->unk_14, vars->unk_18, vars->unk_1C, vars->sound, vars->unk_34, vars->unk_38, color);
     }
     moby->position[3] += 1.0f;
 }
@@ -241,7 +241,7 @@ void UpdateMuseumParticleTester(Moby *moby) {
         }
         ForceClaimNotice(1, 0, 1);
         if (vars->child == 0
-            || *(short *)(((char *)vars->child) + 0xAA) != 0x118A /* moby class 4490 */
+            || vars->child->oclass != 0x118A /* moby class 4490 */
             || (unsigned char)(((char *)vars->child))[0x20] == 0xFE
             || (unsigned char)(((char *)vars->child))[0x20] == 0xFD) {
             moby_set_state(moby, 1, -1);
@@ -277,15 +277,13 @@ void museum_draw_countdown_effect(Moby *moby) {
     if (vars->has_light) {
         if (vars->fade_end - *(short *)vars < 10) {
             float blend = (vars->fade_end - *(short *)vars) * 0.1f;
-            gfx_l05_draw_jittered_billboard_quad(moby->position, 0x3C, vars->start_size + (vars->end_size - vars->start_size) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
+            gfx_draw_jittered_billboard_quad_l05(moby->position, 0x3C, vars->start_size + (vars->end_size - vars->start_size) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
         } else if ((unsigned short)(*(unsigned short *)vars - 0x2E) < 4) {
             float blend = (*(short *)vars - 0x2D) * 0.1f;
-            gfx_l05_draw_jittered_billboard_quad(moby->position, 0x3C, vars->start_size + (vars->end_size - vars->start_size) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
+            gfx_draw_jittered_billboard_quad_l05(moby->position, 0x3C, vars->start_size + (vars->end_size - vars->start_size) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
         }
     }
 }
-
-extern void screen_flash_and_glow_draw(char *);
 
 /* Runs the next step once the first check passes, otherwise removes this object. */
 void museum_run_follow_up_step(Moby *moby) {

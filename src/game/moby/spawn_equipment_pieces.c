@@ -1,6 +1,6 @@
 #include "common.h"
+#include "game/gameplay.h"
 #include "globals/hero_moby_default.h"
-
 
 typedef struct { char pad[8]; void *active; char gap[20]; float data[4]; } EquipState;
 
@@ -16,7 +16,6 @@ typedef struct {
     EquipState *state;
 } EquipPiece;
 
-extern void hero_destroy_equipment_pieces(void);
 extern HeroMobyDefault g_hero_moby_default;
 extern unsigned int g_equipment_bits MACRO_ADDR;
 extern short g_robot_part_ids_b[] MACRO_ADDR, g_robot_part_ids_c[] MACRO_ADDR, g_robot_part_ids_d[] MACRO_ADDR, g_robot_part_ids_e[] MACRO_ADDR;

@@ -50,14 +50,14 @@ void decoy_update_pal(Moby *actor) {
     case 1: {
         int collision;
         Moby *hit;
-        float half_angle;
+        float halfAngle;
         short type;
         moby_get_facing_direction(actor->position, scratch.desired.f);
         vec_scale_to_length(&scratch.forward, actor->rot_rows[2], 1.0f);
         FastVecCross(&scratch.axis, &scratch.forward, &scratch.desired);
-        half_angle = FastVecDot(&scratch.forward, &scratch.desired) * 0.5f;
-        FastVecScale(&scratch.quaternion, &scratch.axis, FastSin(half_angle));
-        scratch.quaternion.f[3] = FastCos(half_angle);
+        halfAngle = FastVecDot(&scratch.forward, &scratch.desired) * 0.5f;
+        FastVecScale(&scratch.quaternion, &scratch.axis, FastSin(halfAngle));
+        scratch.quaternion.f[3] = FastCos(halfAngle);
         quaternion_to_rotation_basis(&scratch.quaternion, scratch.rotation);
         multiply_matrix3x3(actor->rot_rows, scratch.rotation, actor->rot_rows);
         qcopy(&scratch.oldPosition, actor->position);
@@ -94,9 +94,9 @@ void decoy_update_pal(Moby *actor) {
             vec_scale_to_length(&scratch.desired, &scratch.desired, 1);
             vec_scale_to_length(&scratch.forward, actor->rot_rows[2], 1);
             FastVecCross(&scratch.axis, &scratch.forward, &scratch.desired);
-            half_angle = FastVecDot(&scratch.forward, &scratch.desired) * 0.5f;
-            FastVecScale(&scratch.quaternion, &scratch.axis, FastSin(half_angle));
-            scratch.quaternion.f[3] = FastCos(half_angle);
+            halfAngle = FastVecDot(&scratch.forward, &scratch.desired) * 0.5f;
+            FastVecScale(&scratch.quaternion, &scratch.axis, FastSin(halfAngle));
+            scratch.quaternion.f[3] = FastCos(halfAngle);
             quaternion_to_rotation_basis(&scratch.quaternion, scratch.rotation);
             multiply_matrix3x3(actor->rot_rows, scratch.rotation, actor->rot_rows);
             actor->state = collision;

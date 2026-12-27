@@ -8,7 +8,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
-extern void part_l16_spawn_explosion_burst_pal(char *, char *);
+
+extern void part_spawn_explosion_burst_l16_pal(char *, char *);
 extern CameraSystem g_camera_l00;
 typedef struct SpawnState {
     short life;
@@ -20,17 +21,17 @@ typedef struct SpawnState {
 } SpawnState;
 
 /* Spawns a flash effect facing the camera, sets its colors and timers, and starts the explosion burst when on screen (PAL timings). */
-char *part_create_flash_pal(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
+char *part_create_flash_pal(float size, char *position, int trigger, int puff_count, int puff_count_2, int puff_count_3, int glow_count, int trail_count, int has_flash, int has_shockwave, int unk_1C)
 {
-    VecQuad direction[1], up[1], sphere[1], difference[1];
+    VecQuad direction[1], view[1], sphere[1], difference[1];
     Moby *object = CreateMoby(MOBY_CLASS_TIMED_EFFECT);
-    SpawnState *state;
+    SpawnState *vars;
     Moby *moby;
     char *camera;
     float angle;
     if (object != 0) {
         moby = (Moby *)object;
-        state = moby->pvars;
+        vars = moby->pvars;
         object->update_dist = 0xff;
         object->draw_dist = 0xff;
         object->state = 0;
@@ -39,50 +40,50 @@ char *part_create_flash_pal(float size, char *position, int trigger, int kind, i
         camera = g_camera_l00.pos;
         FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object->position, up, 1);
-        qcopy(object->rot_rows, direction);
-        FastVecCross(object->rot_rows[1], object->rot_rows, up);
-        vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
-        FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
+        gravity_get_up_direction(moby->position, view, 1);
+        qcopy(moby->rot_rows[0], direction);
+        FastVecCross(moby->rot_rows[1], moby->rot_rows[0], view);
+        vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
+        FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows[0]);
         moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
         /* Both countdowns start together. */
-        state->timer = state->life = 50;
-        state->outer = size + size;
-        state->inner = size*4.0f;
-        state->kind = kind;
-        state->red = red;
-        state->green = green;
-        state->blue = blue;
-        state->enabled = enabled;
-        state->extra = extra;
-        state->control = control;
-        state->flags = flags;
-        state->size = size;
+        vars->timer = vars->life = 50;
+        vars->outer = size + size;
+        vars->inner = size*4.0f;
+        vars->kind = puff_count;
+        vars->red = puff_count_2;
+        vars->green = puff_count_3;
+        vars->blue = glow_count;
+        vars->enabled = trail_count;
+        vars->extra = has_shockwave;
+        vars->control = unk_1C;
+        vars->flags = has_flash;
+        vars->size = size;
         qcopy(sphere, object->position);
         ((float *)sphere)[3] = size*3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
-            state->delay = 8;
-            state->fade = 0.125f;
+            vars->delay = 8;
+            vars->fade = 0.125f;
             if (fast_vec_dist(position, camera) < 48.0f && trigger != 0) {
                 char *manager = camera - 0x140;
                 *(int *)(manager + 0x16c) = 0;
                 *(volatile float *)(manager + 0x160) = 0.075f;
                 *(volatile int *)(manager + 0x168) = 33;
             }
-            if (state->flags != 0) {
+            if (vars->flags != 0) {
                 FastVecSub(difference, object->position, g_camera_l00.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference, g_camera_l00.matrix[0]));
                 if ((PI / 2) - angle < DEG(26))
-                    state->flags = 1;
+                    vars->flags = 1;
                 else
-                    state->flags = 0;
+                    vars->flags = 0;
             }
         } else {
-            state->delay = 0;
-            state->flags = 0;
+            vars->delay = 0;
+            vars->flags = 0;
         }
-        part_l16_spawn_explosion_burst_pal(object, (char *)up);
+        part_spawn_explosion_burst_l16_pal(object, (char *)view);
     }
     return object;
 }

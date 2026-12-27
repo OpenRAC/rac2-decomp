@@ -66,7 +66,7 @@ int weapon_get_targetable_point(Moby *moby, float *outValue) {
         moby->in_view != 0 && state->sees_hero != 0) {
         FastVecSub(dir, moby->position, g_hero.motion.pos);
         vec_scale_to_length(dir, dir, 1.0f);
-        if (FastVecDot(dir, (char *)((int)g_hero.moby + 0xC0)) <= g_target_point_dot_threshold) {
+        if (FastVecDot(dir, (char *)(g_hero.moby->rot_rows[0])) <= g_target_point_dot_threshold) {
             *outValue = *(float *)(moby->pvars + 0x27C);
             return 1;
         }

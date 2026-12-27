@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hud.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 
@@ -7,11 +8,15 @@ extern void weapon_menu_init_slots(void);
 
 /* authored C for independently verified level-native body */
 /* Sets up a pop-up menu panel with its size and starting values. */
-void menu_init_panel_layout(u8 *panel) {
+void menu_init_panel_layout(HudElement *panel) {
  weapon_menu_init_slots();
- *(s32 *)(panel+0x58)=210;*(s32 *)(panel+0x5c)=200;
- *(s32 *)(panel+0x74)=-2;*(s32 *)(panel+0x78)=30;
- *(u16 *)(panel+0x48)=0;*(u16 *)(panel+0x4a)=0;*(s32 *)(panel+0x70)=0;
+ panel->w=210;
+ panel->h=200;
+ panel->shown=-2;
+ panel->target=30;
+ panel->anim.x_offset=0;
+ panel->anim.y_offset=0;
+ *(s32 *)panel->fade=0;
 }
 
 
@@ -21,21 +26,28 @@ extern int GetIconFrame(int, int);
 extern void hud_draw_sprite_sized_texture(int,int,int,int,int,int);
 extern void hud_draw_sprite(int,int,int,int,int,int);
 /* Draws a progress bar panel whose fill width follows how far along the value is. */
-int menu_draw_progress_bar_panel(char *panel) {
- int x=*(int *)(panel+0x50), y=*(int *)(panel+0x54);
+int menu_draw_progress_bar_panel(HudElement *panel) {
+ int x=panel->x, y=panel->y;
  int fillWidth;
- *(int *)(panel+0x58)=256; *(int *)(panel+0x5c)=64;
+ panel->w=256; panel->h=64;
  hud_screen_position(panel,&x,&y);
- hud_offset_element_for_slide(panel,&x,&y,*(int *)(panel+0x6c),0);
- fillWidth=*(int *)(panel+0x74)*221 / *(int *)(panel+8)+27;
+ hud_offset_element_for_slide(panel,&x,&y,panel->slide,0);
+ fillWidth=panel->shown*221 / panel->max+27;
  hud_draw_sprite_sized_texture(GetIconFrame(0x7558,1),x,y,fillWidth,64,128);
  hud_draw_sprite(GetIconFrame(0x7558,0),x,y,256,64,128);
  hud_draw_sprite(GetIconFrame(0x7558,2),x,y,32,32,g_hero.vehicle_triangle_cooldown?128:0);
- return *(int *)(panel+0x58);
+ return panel->w;
 }
 
 /* Sets up a small menu panel with its size and timer. */
-void menu_init_small_panel(char *panel) { extern void hud_init_counter_values(u8 *); *(int *)(panel + 0x58) = 0x20; *(int *)(panel + 0x7C) = 0x96; *(int *)(panel + 0x5C) = 0x20; hud_init_counter_values(panel); }
+void hud_init_counter_32x32(HudElement *panel) {
+    extern void hud_init_counter_values(HudElement *);
+
+    panel->w = 32;
+    panel->timer = 150;
+    panel->h = 32;
+    hud_init_counter_values(panel);
+}
 
 /* Does nothing and returns zero. */
 int hud_return_zero(void) {
@@ -43,14 +55,12 @@ int hud_return_zero(void) {
 }
 
 
-/* The map's thirteen records, 0x90 bytes each: +0x04 flags, +0x14 handler,
-   +0x68 busy, +0x6C position, +0x7C timer. */
-extern char g_hud_elements[];
+extern HudElement g_hud_elements[];
 
 /* The retail loads this one through a lui/lw pair of its own. */
-extern int g_hud_record_timer_flag __attribute__((sda));
+extern int g_hud_keep_all_visible __attribute__((sda));
 
-extern void hud_finish_element_setup(char *);
+extern void hud_finish_element_setup(HudElement *);
 
 extern void weapon_menu_update_entry(void);
 
@@ -59,55 +69,55 @@ extern void weapon_menu_update_entry(void);
 /* Counts down the timers of the thirteen HUD records and runs each record's own handler when asked. */
 int hud_update_record_timers(int runHandlers)
 {
-    char *record;
-    char *recordsEnd;
+    HudElement *element;
+    HudElement *end;
     int count = 0;
 
     weapon_menu_update_entry();
-    record = (char *)g_hud_elements;
-    recordsEnd = (char *)g_hud_elements + 0x750;
+    element = g_hud_elements;
+    end = &g_hud_elements[HUD_ELEMENT_COUNT];
     do {
         int timer;
 
-        if ((*(int *)(record + 4) & 0x10) || g_hud_record_timer_flag) {
-            timer = *(int *)(record + 0x7C);
+        if ((element->flags & HUD_KEEP_VISIBLE) || g_hud_keep_all_visible) {
+            timer = element->timer;
             if (timer < 10) {
-                *(int *)(record + 0x7C) = 10;
+                element->timer = 10;
             }
-            timer = *(int *)(record + 0x7C);
+            timer = element->timer;
         } else {
-            timer = *(int *)(record + 0x7C);
+            timer = element->timer;
         }
 
         if (timer > 0) {
             timer = timer - 1;
-            *(int *)(record + 0x7C) = timer;
+            element->timer = timer;
             if (timer > 0) {
                 count++;
-                if (*(int *)(record + 0x6C) < 30) {
-                    *(int *)(record + 0x6C) = *(int *)(record + 0x6C) + 1;
+                if (element->slide < HUD_SLIDE_MAX) {
+                    element->slide = element->slide + 1;
                 }
-            } else if (*(int *)(record + 0x6C) >= -5) {
-                *(int *)(record + 0x6C) = *(int *)(record + 0x6C) - 1;
+            } else if (element->slide > HUD_SLIDE_HIDDEN) {
+                element->slide = element->slide - 1;
             }
-        } else if (*(int *)(record + 0x6C) >= -5) {
-            *(int *)(record + 0x6C) = *(int *)(record + 0x6C) - 1;
+        } else if (element->slide > HUD_SLIDE_HIDDEN) {
+            element->slide = element->slide - 1;
         }
 
-        if (*(int *)(record + 0x68) != 0) {
-            if (*(int *)(record + 0x6C) == -6) {
-                hud_finish_element_setup(record);
+        if (element->pending != 0) {
+            if (element->slide == HUD_SLIDE_HIDDEN) {
+                hud_finish_element_setup(element);
             }
         }
 
         if (runHandlers != 0) {
-            void (*handler)(char *) = *(void (**)(char *))(record + 0x14);
+            HudElementFunc handler = element->update;
             if (handler) {
-                handler(record);
+                handler(element);
             }
         }
-        record += 0x90;
-    } while ((int)record < (int)recordsEnd);
+        element++;
+    } while ((int)element < (int)end);
     return count;
 }
 

@@ -8,28 +8,28 @@ typedef struct {float amplitude, offset; int frames, longest;} CameraShake;
 extern CameraSystem g_camera;
 extern float g_camera_shake_frequency __attribute__((sda));
 
-void cam_update_shake_pal(CameraShake *s, int mode)
+void cam_update_shake_pal(CameraShake *shake, int mode)
 {
     float buf[4], matrix[12];
     float ratio, cube, frequency, elapsed, ramp;
     if (g_camera.current != 0 && g_camera.current->id == 6) {
-        s->frames = 0;
-        s->longest = 0;
-    } else if (s->frames != 0) {
-        if (s->longest < s->frames) s->longest = s->frames;
-        fast_dec_word_timer(&s->frames);
-        ratio = IntToFloat(s->frames) / IntToFloat(s->longest);
+        shake->frames = 0;
+        shake->longest = 0;
+    } else if (shake->frames != 0) {
+        if (shake->longest < shake->frames) shake->longest = shake->frames;
+        fast_dec_word_timer(&shake->frames);
+        ratio = IntToFloat(shake->frames) / IntToFloat(shake->longest);
         switch (mode) {
         case 0: {
-            float value = s->amplitude * FastCos(FastNormalizeAngle(IntToFloat(s->frames) * 2.0f)) * ratio * ratio;
-            s->offset = value;
+            float value = shake->amplitude * FastCos(FastNormalizeAngle(IntToFloat(shake->frames) * 2.0f)) * ratio * ratio;
+            shake->offset = value;
             vec_scale_to_length(buf, (((float *)g_camera.matrix[0]) + 8), value);
             FastVecAdd(g_camera.pos, g_camera.pos, buf);
             break;
         }
         case 1: {
-            float value = s->amplitude * FastCos(FastNormalizeAngle(IntToFloat(s->frames) * 2.0f)) * ratio * ratio;
-            s->offset = value;
+            float value = shake->amplitude * FastCos(FastNormalizeAngle(IntToFloat(shake->frames) * 2.0f)) * ratio * ratio;
+            shake->offset = value;
             vec_scale_to_length(buf, ((float *)g_camera.matrix[0]), value);
             FastVecAdd(g_camera.pos, g_camera.pos, buf);
             break;
@@ -38,16 +38,16 @@ void cam_update_shake_pal(CameraShake *s, int mode)
             float value;
             cube = ratio * ratio * ratio;
             frequency = g_camera_shake_frequency * DEG(1);
-            elapsed = IntToFloat(s->longest - s->frames) * (0.019867549f);
+            elapsed = IntToFloat(shake->longest - shake->frames) * (0.019867549f);
             ramp = elapsed * 6.0f;
             if (ramp > 1.0f) ramp = 1.0f;
-            value = s->amplitude * FastSin(FastNormalizeAngle(elapsed * frequency - frequency * 8.0f)) * cube * ramp;
-            s->offset = value;
+            value = shake->amplitude * FastSin(FastNormalizeAngle(elapsed * frequency - frequency * 8.0f)) * cube * ramp;
+            shake->offset = value;
             vec_set_direction_with_complement(buf, ((float *)g_camera.matrix[0]), value);
             quaternion_to_rotation_basis(buf, matrix);
             multiply_matrix3x3(((float *)g_camera.matrix[0]), matrix, ((float *)g_camera.matrix[0]));
             break;
         }
         }
-    } else s->longest = 0;
+    } else shake->longest = 0;
 }

@@ -12,7 +12,6 @@ extern char g_page_start[];
 extern MenuGrid g_menu_cursor_fields;
 extern MenuFlagTargetEntry *g_menu_flag_target_list[];
 extern void tex_upload_queued_blocks(void *);
-extern int resident_weapon_screen_update(int);
 
 /* Handles button input for a menu page: confirm picks the selected item, back closes the page, and the cursor highlight flag stays in step with the selection. */
 int weapons_page_update(void)
@@ -30,7 +29,7 @@ int weapons_page_update(void)
             tex_upload_queued_blocks(g_ui->preview);
         result = 1;
     } else
-        resident_weapon_screen_update(flags);
+        ui_update_weapon_screen(flags);
     if (g_ui != 0) {
         int cur = menu_get_setting_value();
         if (old == cur && g_music_state.read_state == 0

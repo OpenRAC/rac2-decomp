@@ -23,14 +23,14 @@ extern int g_ground_effect_kind_a __attribute__((sda));
 extern int g_ground_effect_kind_b __attribute__((sda));
 
 /* Sprays smoke puffs and spinning sparks from a point away from the player; mode 1 is the smaller burst (PAL: 50 Hz timings). */
-void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
+void part_spray_smoke_and_sparks_pal(float *center, int count, int mode)
 {
-    float vel[4], pos[4], axis[4], up[4], to_hero[4], step[4], out[4];
+    float vel[4], pos[4], axis[4], up[4], a[4], b[4], out[4];
     int i, j, sign;
     Particle *effect;
-    float size, speed, angle, azimuth;
+    float size, speed, angle, heading;
 
-    FastVecSub(axis, g_camera_l11.pos, origin);
+    FastVecSub(axis, g_camera_l11.pos, center);
     axis[2] = 0;
     up[0] = 0;
     up[1] = 0;
@@ -46,7 +46,7 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
         speed = math_random_float_range(g_smoke_spray_speed_min, g_smoke_spray_speed_max) * 0.020000001f;
         vec_scale_to_length(vel, vel, speed);
         vel[2] = math_random_float_range(g_smoke_spray_rise_min, g_smoke_spray_rise_max) * 0.020000001f;
-        qcopy(pos, origin);
+        qcopy(pos, center);
         pos[0] += math_random_signed_float_range(0, 0.15f);
         pos[1] += math_random_signed_float_range(0, 0.15f);
         pos[2] += math_random_signed_float_range(0, 0.15f);
@@ -58,9 +58,9 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
                     effect->draw_range = FloatToInt(4.0f) + 112;
                 effect = part_spawn_ground_effect(pos, 50, g_ground_effect_kind_b, size * 0.245f, size * 0.7f, g_ground_effect_param * 1.44f, 1, -sign, vel, 0);
             } else {
-                FastVecSub(to_hero, g_camera_l11.pos, pos);
-                vec_scale_to_length(to_hero, to_hero, speed);
-                FastVecAdd(vel, vel, to_hero);
+                FastVecSub(a, g_camera_l11.pos, pos);
+                vec_scale_to_length(a, a, speed);
+                FastVecAdd(vel, vel, a);
                 effect = part_spawn_ground_effect(pos, 33, g_ground_effect_kind_a, size * 2.05f, size, g_ground_effect_param * 1.44f, 0, sign, vel, 0);
                 if (effect)
                     effect->draw_range = FloatToInt(4.0f) + 112;
@@ -74,9 +74,9 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
                     effect->draw_range = FloatToInt(4.0f) + 112;
                 effect = part_spawn_ground_effect(pos, 50, g_ground_effect_kind_b, size * (0.3f * 0.7f), size * 0.7f, g_ground_effect_param * 1.44f, 1, -sign, vel, 0);
             } else {
-                FastVecSub(to_hero, g_camera_l11.pos, pos);
-                vec_scale_to_length(to_hero, to_hero, speed);
-                FastVecAdd(vel, vel, to_hero);
+                FastVecSub(a, g_camera_l11.pos, pos);
+                vec_scale_to_length(a, a, speed);
+                FastVecAdd(vel, vel, a);
                 effect = part_spawn_ground_effect(pos, 33, g_ground_effect_kind_a, size * 0.25f, size, g_ground_effect_param * 1.44f, 0, sign, vel, 0);
                 if (effect)
                     effect->draw_range = FloatToInt(4.0f) + 112;
@@ -88,18 +88,18 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
     }
     for (j = 1; j >= 0; j--) {
         angle = math_random_float_range(-DEG(55), -DEG(80));
-        azimuth = math_random_angle();
-        vec_build_spherical_offset(to_hero, math_random_float_range(0, 0.5f) * 0.020000001f, azimuth, angle);
-        FastVecSub(step, g_camera_l11.pos, origin);
-        vec_scale_to_length(step, step, 0.15f);
-        FastVecAdd(origin, origin, step);
+        heading = math_random_angle();
+        vec_build_spherical_offset(a, math_random_float_range(0, 0.5f) * 0.020000001f, heading, angle);
+        FastVecSub(b, g_camera_l11.pos, center);
+        vec_scale_to_length(b, b, 0.15f);
+        FastVecAdd(center, center, b);
         size = math_random_float_range(30000, 60000);
-        out[0] = origin[0] + math_random_signed_float_range(0, 0.15f);
-        out[1] = origin[1] + math_random_signed_float_range(0, 0.15f);
-        out[2] = origin[2] + math_random_signed_float_range(0, 0.15f);
+        out[0] = center[0] + math_random_signed_float_range(0, 0.15f);
+        out[1] = center[1] + math_random_signed_float_range(0, 0.15f);
+        out[2] = center[2] + math_random_signed_float_range(0, 0.15f);
         if (mode)
-            part_spawn_spinning_particle(out, to_hero, 0x4F93E5FF, 0x102434EE, size, 0.5f, math_random_int_range(8, 17), 1, -1, -1, 0);
+            part_spawn_spinning_particle(out, a, 0x4F93E5FF, 0x102434EE, size, 0.5f, math_random_int_range(8, 17), 1, -1, -1, 0);
         else
-            part_spawn_spinning_particle(out, to_hero, 0x4F93E5FF, 0x102434EE, size, 0.5f, math_random_int_range(21, 50), 1, -1, -1, 0);
+            part_spawn_spinning_particle(out, a, 0x4F93E5FF, 0x102434EE, size, 0.5f, math_random_int_range(21, 50), 1, -1, -1, 0);
     }
 }

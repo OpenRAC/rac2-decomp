@@ -1,10 +1,9 @@
 #include "common.h"
+#include "game/particles.h"
 #include "globals/effect_path_node_entry.h"
 extern EffectPathNodeEntry g_effect_path_node_table[];
 extern u8 g_trail_slot_head __attribute__((sda));
 extern u8 g_trail_slot_tail __attribute__((sda));
-
-extern void AdvanceNodeRingCursor();
 
 /* Frees trail node `idx`: every used node that linked to it has that link turned into a link to
    itself (meaning none). If it was the oldest node, the tail index moves on. */

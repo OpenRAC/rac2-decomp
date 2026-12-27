@@ -34,11 +34,11 @@ void joba_ring_effect_update_pal(Moby *obj)
             state->count = 8;
         obj->state = 1;
         for (i = 0; i < state->count; i++) {
-            float new_radius, new_azimuth;
+            float newRadius, newAzimuth;
 
-            new_radius = math_random_float_range(state->min_radius, state->max_radius);
-            new_azimuth = math_random_angle();
-            vec_build_spherical_offset(state->points[i], new_radius, new_azimuth, math_random_angle());
+            newRadius = math_random_float_range(state->min_radius, state->max_radius);
+            newAzimuth = math_random_angle();
+            vec_build_spherical_offset(state->points[i], newRadius, newAzimuth, math_random_angle());
             FastVecAdd(state->points[i], obj->position, state->points[i]);
         }
     }

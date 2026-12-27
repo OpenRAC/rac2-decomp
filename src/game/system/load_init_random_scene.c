@@ -15,8 +15,8 @@ extern int g_packet_buffer_size MACRO_ADDR;
 typedef struct { int pad0; int data_offset; char pad[0x48]; int scenes[5]; } SceneHeader;
 typedef struct { int offset; int size; } SceneChunk;
 extern LevelMemory g_level_memory;
-extern unsigned int ref_L00_003646F8_00 __attribute__((sda));
-extern unsigned int ref_L00_003646F8_01 __attribute__((sda));
+extern unsigned int g_transition_vec_b __attribute__((sda));
+extern unsigned int g_transition_vec_a __attribute__((sda));
 extern char g_big_head_manipulator[] MACRO_ADDR;
 extern char g_pulsing_glow_record_default[] MACRO_ADDR;
 
@@ -34,7 +34,7 @@ void load_init_random_scene(void) {
 
     g_hero_moby_default.variant = (rand() >> 16) & 3;
     g_hero_moby_default.counter = 0;
-    qcopy(&ref_L00_003646F8_00, &ref_L00_003646F8_01);
+    qcopy(&g_transition_vec_b, &g_transition_vec_a);
     FastMemSet(&g_scene_playback_state, 0, 0x1D0);
     FastMemSet(g_big_head_manipulator, 0, 0x40);
     FastMemSet(g_pulsing_glow_record_default, 0, 0x40);

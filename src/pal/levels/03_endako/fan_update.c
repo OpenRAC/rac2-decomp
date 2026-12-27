@@ -12,7 +12,7 @@ extern f32  g_fan_rotation_rate __attribute__((sda));
 extern f32 g_fan_float_table[] SDATA(g_fan_float_table);
 
 /* Spins a fan at a random speed set when it starts. (PAL) */
-void fan_l03_update_pal(Moby *moby)
+void fan_update_l03_pal(Moby *moby)
 {
     if (moby->in_view == 0) {
         return;

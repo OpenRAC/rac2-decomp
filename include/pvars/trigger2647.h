@@ -5,7 +5,7 @@
 
 /*
  * Class 2647.
- * Its update: trigger_l02_update.
+ * Its update: trigger_update_l02.
  */
 typedef struct Trigger2647Vars {
     /* 0x00 */ s32 cuboid_index;

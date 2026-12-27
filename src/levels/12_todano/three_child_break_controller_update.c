@@ -6,7 +6,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_nibble_table[];
@@ -34,7 +34,7 @@ void three_child_break_controller_update(Moby *self)
         self->state = 1;
         *(float *)(state + 0x10) = self->position[2];
         id = (u16)self->uid;
-        if (g_level_l12_checkpoint.mobys.gone[(s16)id])
+        if (g_level_checkpoint_l12.mobys.gone[(s16)id])
             goto Destroy0;
         {
             int packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];

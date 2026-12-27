@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
-extern int moby_l01_turn_toward_target_pal(char *, float *);
+extern int moby_turn_toward_target_l01_pal(char *, float *);
 extern float g_walk_dust_scale_curve[];
 extern int moby_step_at_own_position_factor_pal(char *, float);
 extern char *part_spawn_spinning_spark_pal(float *, float, float, float, int, float *, float, int, int);
@@ -13,33 +13,33 @@ extern char *part_spawn_spinning_spark_pal(float *, float, float, float, int, fl
 /* Steps along the vector at +0xC0, weighted by the walk table at the animation frame, and
    turns toward the target; on frames 5 and 15 it scatters ten dust particles at a joint
    (3, then 2). A state change hands over to the shared handler instead. */
-void joba_walk_and_scatter_dust_pal(Moby *moby, float *target)
+void joba_walk_and_scatter_dust_pal(Moby *obj, float *target)
 {
     float offset[4], origin[4], half[4], velocity[4], pos[4];
-    float frame, frame_int, scale;
+    float frame, frameStart, scale;
     int index, i, type, next;
     short lifetime;
     char *vars;
     Particle *particle;
 
-    if (moby->seq != moby->next_seq) {
-        moby_l01_turn_toward_target_pal(moby, target);
+    if (obj->seq != obj->next_seq) {
+        moby_turn_toward_target_l01_pal(obj, target);
         return;
     }
-    frame = moby_get_anim_value(moby);
+    frame = moby_get_anim_value(obj);
     index = FloatToInt(frame);
     next = index + 1;
-    frame_int = IntToFloat(index);
-    FastVecScale(offset, moby->rot_rows, g_walk_dust_scale_curve[index] + (g_walk_dust_scale_curve[next] - g_walk_dust_scale_curve[index]) * (frame - frame_int));
-    FastVecAdd(moby->position, offset, moby->position);
-    moby_step_at_own_position_factor_pal(moby, fast_arc_tan(target[0] - moby->position[0], target[1] - moby->position[1]));
+    frameStart = IntToFloat(index);
+    FastVecScale(offset, obj->rot_rows, g_walk_dust_scale_curve[index] + (g_walk_dust_scale_curve[next] - g_walk_dust_scale_curve[index]) * (frame - frameStart));
+    FastVecAdd(obj->position, offset, obj->position);
+    moby_step_at_own_position_factor_pal(obj, fast_arc_tan(target[0] - obj->position[0], target[1] - obj->position[1]));
     if (index == 5 || index == 15) {
         if (index == 5) {
-            moby_transform_joint_to_world(moby, 3, origin);
+            moby_transform_joint_to_world(obj, 3, origin);
         } else {
-            moby_transform_joint_to_world(moby, 2, origin);
+            moby_transform_joint_to_world(obj, 2, origin);
         }
-        FastVecScale(half, moby->rot_rows, 0.5f);
+        FastVecScale(half, obj->rot_rows, 0.5f);
         FastVecAdd(origin, origin, half);
         origin[2] -= 0.2f;
         lifetime = 50;

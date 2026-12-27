@@ -7,7 +7,7 @@
 
 #define SDA_OBJ __attribute__((section(".sdata")))
 
-extern char *g_camera_defs_l00 SDA_OBJ;
+extern CameraDef *g_camera_defs_l00 SDA_OBJ;
 
 /* runs a fixed sequence of seven callees on one object handle, passing the address of two stack floats to the third callee and then their values to the fourth */
 /* selects one of three scale factors from a flag byte in a fixed global table, builds two 16-byte stack values through two callees, then applies two transforms rooted at object+48 against two fixed global tables */

@@ -21,7 +21,7 @@ extern void part_spawn_masked_debris(char *, int, float *, float, float, float, 
 
 
 /* Updates moby class 4890: waits for its trigger, puts out a burst of effects and a sound, then removes itself after a short timer. */
-void triggered_l20_burst_update(char *moby_arg) {
+void triggered_burst_update_l20(char *moby_arg) {
     Moby *moby = moby_arg;
     TriggeredBurstVars *vars;
     f32 effect_pos[4];

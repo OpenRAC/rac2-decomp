@@ -7,6 +7,8 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "structs/camera.h"
+#include "structs/flight_motion.h"
+
 /* gorn_part_spawn_smoke_pal, the PAL copy of gorn_part_spawn_smoke: the same C, where rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; scale (math_random_int_range(1, 10)); scale math_random_int_range(40, 70). */
 
 /* Measured prefixes with integer/float views of the same game records. */
@@ -29,15 +31,15 @@ extern unsigned char *part_spawn_spinning_spark_pal(float, float, float, float,
                                    void *, int, void *, int, int);
 
 /* Spawns a puff of smoke particle at a joint of the Gorn ship, thrown away from the hero. (PAL: 50 Hz lifetimes) */
-void gorn_part_spawn_smoke_pal(char *object, int joint, int unused, float radius) {
+void gorn_part_spawn_smoke_pal(Moby *object, int joint, int unused, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
     Particle *particle;
     unsigned char *data;
 
     moby_transform_joint_to_world(object, joint, initial);
-    heading = fast_arc_tan(g_camera_l15.pos[0] - *(float *)(object + 0x10),
-                            g_camera_l15.pos[1] - *(float *)(object + 0x14));
+    heading = fast_arc_tan(g_camera_l15.pos[0] - object->position[0],
+                            g_camera_l15.pos[1] - object->position[1]);
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);
@@ -56,7 +58,7 @@ void gorn_part_spawn_smoke_pal(char *object, int joint, int unused, float radius
         *(float *)(data + 0x1C) = IntToFloat(((int)((math_random_int_range(1, 10))) * 5 + 2) / 6);
         *(int *)(data + 4) = 3;
         data[0xA] = 0x7F;
-        data[0xB] = (*(unsigned char *)((char *)particle + 0xA));
+        data[0xB] = (*(unsigned char *)(&particle->timer));
         particle->texture = *g_spinning_particle_bytes_l15;
     }
 }

@@ -30,34 +30,34 @@ extern unsigned char *g_random_byte_table;
 
 /* Spawns a grey smoke particle at position with velocity; kinds below 5 get a
    random size and a shorter random life. */
-Particle *part_spawn_smoke_alt_pal(VecQuad *position, VecQuad *velocity, unsigned char kind, int arg3)
+Particle *part_spawn_smoke_alt_pal(VecQuad *position, VecQuad *velocity, unsigned char flags, int owner)
 {
-    Particle *p = part_alloc(0x52);
-    typeof(p->motion) *m = &p->motion;
-    float f;
+    Particle *particle = part_alloc(0x52);
+    typeof(particle->motion) *m = &particle->motion;
+    float turn;
 
-    if (p != 0) {
-        p->position = *position;
+    if (particle != 0) {
+        particle->position = *position;
         m->velocity = *velocity;
-        p->colour = gfx_pack_color_floats(0.7f, 0.7f, 0.7f, 0.08f);
-        p->unk09 = FloatToInt(4.0f) + 0x40;
-        p->unk01 = 0;
-        p->unk03 = 0x44;
-        f = math_random_float_range(0.0f, 1.0f);
-        m->unk10 = f;
-        p->unk08 = (int)(f * 256.0f);
-        p->unk02 = g_random_byte_table[rand() & 7];
-        m->kind = kind;
+        particle->colour = gfx_pack_color_floats(0.7f, 0.7f, 0.7f, 0.08f);
+        particle->unk09 = FloatToInt(4.0f) + 0x40;
+        particle->unk01 = 0;
+        particle->unk03 = 0x44;
+        turn = math_random_float_range(0.0f, 1.0f);
+        m->unk10 = turn;
+        particle->unk08 = (int)(turn * 256.0f);
+        particle->unk02 = g_random_byte_table[rand() & 7];
+        m->kind = flags;
         m->unk14 = 0;
         m->unk16 = 0;
-        if (kind < 5) {
-            p->unk0C = math_random_float_range(7000.0f, 10000.0f);
-            p->life = 0xF - rand() % 12;
+        if (flags < 5) {
+            particle->unk0C = math_random_float_range(7000.0f, 10000.0f);
+            particle->life = 0xF - rand() % 12;
         } else {
-            p->life = 0xF;
-            p->unk0C = 10000.0f;
+            particle->life = 0xF;
+            particle->unk0C = 10000.0f;
         }
-        m->unk1C = arg3;
+        m->unk1C = owner;
     }
-    return p;
+    return particle;
 }

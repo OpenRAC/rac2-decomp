@@ -21,7 +21,6 @@
 #include "game/particles.h"
 #include "game/audio.h"
 
-
 extern LevelChunks g_level_chunks_l17;
 extern int g_current_game_mode_l17 MACRO_ADDR;
 extern int g_current_map_index __attribute__((sda));
@@ -55,11 +54,11 @@ void grulch_update_us2(Moby *object)
         if (!object->in_view) return;
         vars->is_calm=1;
         object->collision=0;
-        object->flags=(object->flags|0x41)&0xEFFF;
+        object->flags=(object->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
         return;
     }
     if (vars->is_calm) {
-        object->flags=(object->flags&0xFFBE)|0x1000;
+        object->flags=(object->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
         object->collision=object->pclass->collision;
         vars->is_calm=0;
     }
@@ -185,7 +184,7 @@ restore_collision:
                 if(object->next_seq!=math_random_int_below(2)) anim_start_blended(object,math_random_int_below(2),0,12);
             }
             moby_wander_around_home_point(object,&vars->wander,0.35f,0.25f);
-        } else if((object->next_seq==0 || object->next_seq==1) && (object->anim_flags&2)) {
+        } else if((object->next_seq==0 || object->next_seq==1) && (object->anim_flags&MOBY_ANIM_ENDED)) {
             vars->timer_400=math_random_int_range(120,500);
             if(object->next_seq!=9) anim_start_blended(object,9,0,12);
         }
@@ -203,13 +202,13 @@ restore_collision:
                 if(math_random_int_below(2)==1 && object->next_seq!=4) anim_start_blended(object,4,0,12);
             }
             moby_wander_around_home_point(object,&vars->wander,0.35f,0.25f);
-        } else if((object->next_seq==4 || object->next_seq==5) && (object->anim_flags&2)) {
+        } else if((object->next_seq==4 || object->next_seq==5) && (object->anim_flags&MOBY_ANIM_ENDED)) {
             vars->timer_400=math_random_int_range(120,200);
             if(object->next_seq!=9) anim_start_blended(object,9,0,12);
         }
         goto restore_animation_speed;
     case 10:
-        if(object->anim_flags&2) {
+        if(object->anim_flags&MOBY_ANIM_ENDED) {
             moby_set_state(object,4,-1);
             if(object->next_seq!=9) anim_start_blended(object,9,0,14);
         }
@@ -244,7 +243,7 @@ restore_collision:
                 if(math_is_value_within_step(object,10.0f)) {
                     if(coll_sweep_from_object(object,1.0f,object->position,0x4000001,vars->damage,1.0f,0,1,0)>0) vars->has_hit=1;
                     else vars->has_hit=0;
-                } else if(object->seq==6 && ((object->anim_flags&2) || math_is_value_within_step(object,11.0f))) {
+                } else if(object->seq==6 && ((object->anim_flags&MOBY_ANIM_ENDED) || math_is_value_within_step(object,11.0f))) {
                     if(vec_distance_xy(object->position,vars->target_408->position)>g_grulch_near_distance) {
                         if((vec_distance_xy(object->position,vars->target_408->position)==0.0f ? 1.0f : 0.0f)>g_grulch_near_distance) {
                             if(math_random_int_range(0,7)>0) {
@@ -261,7 +260,7 @@ restore_collision:
         }
         break;
     case 11:
-        if(object->anim_flags&2) {
+        if(object->anim_flags&MOBY_ANIM_ENDED) {
             moby_set_state(object,4,2);
             if(object->next_seq!=9) anim_start_blended(object,9,0,0);
         }
@@ -276,11 +275,11 @@ restore_collision:
             object->anim_speed=-1.0f;
         }
         moby_move_to_target_temp_limits(object,vars->target_3E0,16,fast_arc_tan(vars->target_3E0[0]-object->position[0],vars->target_3E0[1]-object->position[1]),-1.0f,-1.0f);
-        if(object->seq==2 && (object->anim_flags&2)) {
+        if(object->seq==2 && (object->anim_flags&MOBY_ANIM_ENDED)) {
             if(object->next_seq!=9) anim_start_blended(object,9,0,10);
             object->anim_speed=1.0f;
         }
-        if(object->seq==9 && (object->anim_flags&2)) {
+        if(object->seq==9 && (object->anim_flags&MOBY_ANIM_ENDED)) {
             if(vars->has_hit==0) {
                 moby_set_state(object,4,2);
                 if(object->next_seq!=9) anim_start_blended(object,9,0,6);
@@ -303,7 +302,7 @@ restore_animation_speed:
     case 3:
         angle=FastAddRotations(fast_arc_tan(vars->target_408->position[0]-object->position[0],vars->target_408->position[1]-object->position[1]),vars->angle);
         MobySpringTurn(object,angle,(float *)(&vars->turn_velocity),0.05f,0.3f,PER_SEC(DEG(360)));
-        if(object->anim_flags&2) {
+        if(object->anim_flags&MOBY_ANIM_ENDED) {
             moby_set_state(object,4,-1);
             if(object->next_seq!=9) anim_start_blended(object,9,0,15);
         }

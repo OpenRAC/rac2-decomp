@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
-
+#include "game/particles.h"
 
 /* FastTweenColor */
 extern int g_level_frame_count[] __attribute__((sda));

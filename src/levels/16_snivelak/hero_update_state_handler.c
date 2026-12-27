@@ -28,9 +28,9 @@ extern void moby_trail_start(void *target, struct MobyTrail *object);
 extern void moby_trail_update(int, int);
 /* hero_update_state_handler (Snivelak): the hero state handler, a 147-way switch on the state at
    0x2294 over 36 bodies (22316 bytes, level 16 only).  One function: one prologue, one
-   return.  It is hero_l03_update_state_machine (Endako) with the states 0x3F-0x44, 0x46, 0x47, 0x49-0x4E
+   return.  It is hero_update_state_machine_l03 (Endako) with the states 0x3F-0x44, 0x46, 0x47, 0x49-0x4E
    and 0x7A left to the common tail, and with states 0x65 and 0x78 as in
-   hero_l20_update_state_machine.  Ported from that match by renaming the per-level symbols and pruning.
+   hero_update_state_machine_l20.  Ported from that match by renaming the per-level symbols and pruning.
 
    Flags (config/cflags.txt) are the same as Endako: -g, -ffast-math, -frac2-zero-ti-por,
    -frac2-hazard-labels. */
@@ -45,11 +45,11 @@ extern u8 g_status_flag_b[0x40] MACRO_ADDR;
 extern u8 g_hero_override_flag MACRO_ADDR;
 extern f32 g_hero_walk_speed_ranges_l16[][4] MACRO_ADDR;
 extern s32 g_spherical_world_l16 MACRO_ADDR;
-extern u8 g_hero_l16_state_data[];
+extern u8 g_hero_state_data_l16[];
 extern CameraSystem g_camera_l16;
 extern u8 g_nearby_mobys_l16[];
 extern HeroEase g_hero_joint_eases_l16[];
-extern u8 g_hero_l16_speed_value[];
+extern u8 g_hero_speed_value_l16[];
 extern u8 g_hero_signed_value[];
 extern HeroAttack g_hero_state_params_l16[];
 extern WeaponRow g_weapon_table_l16[];
@@ -78,7 +78,7 @@ extern f32 hero_get_speed_along_forward(s32);
 extern void hero_approach_velocity(f32);
 extern void ApplyHeroGravityAndJumpMotion(void);
 extern void UpdateHeroVelocityForStateWithYawSpring(void);
-extern void hero_l00_select_aim_target(f32, f32, f32);
+extern void hero_select_aim_target_l00(f32, f32, f32);
 extern void hero_apply_mode_pose_offsets(void);
 extern void hero_apply_mode_pose_offsets(void);
 extern void UpdateHeroLeanAndSwayParameters(void);
@@ -440,7 +440,7 @@ void hero_update_state_handler(void) {
     void* temp_s1_n8;
     void* temp_s2;
     HeroMotion *hero_position;
-    void* attack_record;
+    HeroAttack *attack_record;
     Moby *weapon_moby;
     HeroMotion *swing_position;
     void* temp_s4;
@@ -453,7 +453,7 @@ void hero_update_state_handler(void) {
     Moby *forward_anim_moby;
     Moby *upper_anim_moby;
     Moby *swing_target;
-    void* hero_base;
+    Hero *hero_base;
     void* temp_v1_n37;
     void* temp_v1_n38;
     void* temp_v1_n39;
@@ -896,7 +896,7 @@ void hero_update_state_handler(void) {
             qcopy(g_hero.motion.move_dir, g_hero.melee_target_dir);
             hero_steer_heading(0, 0.05f, 0.2f, DEG_PER_SEC(970));
         } else if (g_hero.anim_frame < 25.0f) {
-            hero_l00_select_aim_target(8.0f, DEG(60), DEG(60));
+            hero_select_aim_target_l00(8.0f, DEG(60), DEG(60));
         }
         ground_clearance = g_hero.ground_distance;
         rise_speed_goal = PER_SEC_SQ(462);
@@ -988,7 +988,7 @@ void hero_update_state_handler(void) {
                     }
                     if (may_select_target != 0) {
                         if (g_hero.state.current == HERO_STATE_WRENCH_THROW) {
-                            hero_l00_select_aim_target(14.0f, DEG(30), DEG(45));
+                            hero_select_aim_target_l00(14.0f, DEG(30), DEG(45));
                         } else {
                             UpdateHeroAimTarget(64.0f, DEG(10), DEG(20));
                         }
@@ -1015,18 +1015,18 @@ void hero_update_state_handler(void) {
         }
         attack_target = g_hero.melee_target;
         g_hero.target_speed = 0.0f;
-        attack_record = (g_hero.attack_record * 0x2C) + (s32)g_hero_state_params_l16;
+        attack_record = &g_hero_state_params_l16[g_hero.attack_record];
         if (((s32)attack_target != 0) && (g_hero.state_timer < 4)) {
             own_position = &g_hero.motion;
             target_gap = vec_distance_xy((int)attack_target->position, (s32)own_position);
             if (g_spherical_world_l16 != 0) {
-                target_gap = fast_vec_dist((s32)g_hero.melee_target + 0x10, (s32)own_position);
+                target_gap = fast_vec_dist(g_hero.melee_target->position, (s32)own_position);
             }
             target_gap = target_gap - 0.5f;
             if (target_gap < 0.0f) {
                 target_gap = 0.0f;
             }
-            attack_kind = (*(s32*)((s8 *)attack_record + 4));
+            attack_kind = (attack_record->swing);
             if (attack_kind == 0) {
                 ideal_distance = 0.75f;
                 reach_window = 0.8f;
@@ -1051,7 +1051,7 @@ void hero_update_state_handler(void) {
                 }
             }
         }
-        lunge_kind = (*(s32*)((s8 *)attack_record + 4));
+        lunge_kind = (attack_record->swing);
         switch (lunge_kind) {
         case 0:
             if (g_hero.anim_frame < 18.0f) {
@@ -1084,7 +1084,7 @@ void hero_update_state_handler(void) {
             facing_delta = fast_subtract_rotations(g_hero.attack_target_yaw, g_hero.motion.rot[2]);
         }
         abs_facing_delta = math_fabs(facing_delta);
-        if (((*(s32*)((s8 *)attack_record + 4)) == 1) && (facing_delta > 0.0f)) {
+        if (((attack_record->swing) == 1) && (facing_delta > 0.0f)) {
             g_hero.anim_speed = (f32) (1.0f / (abs_facing_delta + 1.0f));
         }
         g_hero.motion.move_yaw = (f32) g_hero.attack_target_yaw;
@@ -1092,11 +1092,11 @@ void hero_update_state_handler(void) {
         hero_steer_heading(0, 0.05f, 0.2f, DEG_PER_SEC(970));
     } else {
         may_auto_aim = 1;
-        if (((*(s32*)((s8 *)attack_record + 4)) == 1) && (g_hero.anim_changing == 0) && (g_hero.anim_frame > 7.0f)) {
+        if (((attack_record->swing) == 1) && (g_hero.anim_changing == 0) && (g_hero.anim_frame > 7.0f)) {
             may_auto_aim = 0;
         }
         if (may_auto_aim != 0) {
-            hero_l00_select_aim_target(5.0f, DEG(45), DEG(45));
+            hero_select_aim_target_l00(5.0f, DEG(45), DEG(45));
         }
     }
         hero_approach_speed(PER_SEC_SQ(37), PER_SEC_SQ(28));
@@ -1144,7 +1144,7 @@ void hero_update_state_handler(void) {
             g_hero.motion.move_yaw = g_hero.attack_target_yaw;
             hero_steer_heading(0, 0.05f, 0.2f, DEG_PER_SEC(970));
         } else if (g_hero.state_timer < 4) {
-            hero_l00_select_aim_target(11.0f, DEG(50), -1.0f);
+            hero_select_aim_target_l00(11.0f, DEG(50), -1.0f);
         }
         lunge_start_frame = 0xA;
         follower_switch_frame = 0x12;
@@ -1228,7 +1228,7 @@ void hero_update_state_handler(void) {
             qcopy(g_hero.motion.move_dir, g_hero.melee_target_dir);
             hero_steer_heading(0, 0.04f, 0.2f, DEG_PER_SEC(970));
         } else {
-            hero_l00_select_aim_target(11.0f, DEG(50), -1.0f);
+            hero_select_aim_target_l00(11.0f, DEG(50), -1.0f);
         }
         hero_approach_speed(PER_SEC_SQ(30), PER_SEC_SQ(35));
         hero_compute_push_direction(99999.0f);
@@ -1475,11 +1475,11 @@ void hero_update_state_handler(void) {
         fall_frames = g_hero.rail_off_frames;
         if (((fall_frames != 0) && ((g_hero.rail_off_frames = fall_frames + 1) != 0)) || (off_rail != 0)) {
             qcopy(g_hero.motion.velocity, g_hero.motion.resolved_velocity);
-            hero_base = ((void*)g_hero.motion.velocity) - 0xF0;
-            if ((u32) ((*(s32*)((s8 *)hero_base + 0x2294)) - 0x28) < 2) {
+            hero_base = &g_hero;
+            if ((u32) ((hero_base->state.current) - 0x28) < 2) {
                 ApplyHeroGravityAndJumpMotion();
             } else {
-                (*(f32*)((s8 *)hero_base + 0xF8)) = (f32) ((*(f32*)((s8 *)hero_base + 0xF8)) - PER_SEC_SQ(22));
+                (hero_base->motion.velocity[2]) = (f32) ((hero_base->motion.velocity[2]) - PER_SEC_SQ(22));
             }
         } else {
             path_direction = (f32) g_hero.grind_direction;
@@ -1518,7 +1518,7 @@ void hero_update_state_handler(void) {
             }
             pose_state = g_hero.state.current;
             if ((pose_state != HERO_STATE_GRIND_JUMP) && (pose_state != HERO_STATE_GRIND_HURT) && (pose_state != HERO_STATE_GRIND_RAIL_TRANSFER)) {
-                (*(f32*)&g_hero_l16_speed_value) = fast_arc_tan(vec_length_xy((s32) g_hero.motion.displacement), g_hero.motion.displacement[2]);
+                (*(f32*)&g_hero_speed_value_l16) = fast_arc_tan(vec_length_xy((s32) g_hero.motion.displacement), g_hero.motion.displacement[2]);
             }
             if (item_poses_arm != 0) {
                 camera_blend = 0.3f;
@@ -1749,7 +1749,7 @@ block_807:
         if ((ProbeLedgeGrab((s32)g_hero.motion.pos, (s32)g_hero.motion.rot, 0) != 0) && (ProbeLedgeGrab((s32) vec_f, (s32)g_hero.motion.rot, (s32)((VecQuad*)vec_a)) != 0)) {
             FastVecSub((s32)g_hero.motion.velocity, (s32)((VecQuad*)vec_a), (s32)g_hero.motion.pos);
             table_offset = FloatToInt(g_hero.anim_frame) * 4;
-            table_base = g_hero_l16_state_data;
+            table_base = g_hero_state_data_l16;
             vec_scale_to_length((s32)g_hero.motion.velocity, (s32)g_hero.motion.velocity, *(f32*)(table_offset + table_base) * 0.5f);
         }
         break;

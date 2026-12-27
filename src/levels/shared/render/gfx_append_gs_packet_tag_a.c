@@ -14,7 +14,7 @@ extern u32 g_tag_b_dma_packet_cursor;
 
 extern u8 g_tag_b_gs_packet_data[];
 
-extern int ref_L00_002F0DA8_00;
+extern int g_menu_mode;
 
 /* Adds a small command to the graphics packet list. */
 void gfx_append_gs_packet_tag_a(void)
@@ -39,5 +39,5 @@ void gfx_append_gs_packet_tag_b(void)
 /* Returns a stored global value. */
 int level_get_stored_global(void)
 {
-    return ref_L00_002F0DA8_00;
+    return g_menu_mode;
 }

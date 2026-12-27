@@ -12,6 +12,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/moby.h"
 typedef struct {
     Vec4 start, end;
     void *target;
@@ -27,7 +28,6 @@ extern float g_camera_basis_vectors[4][4];
 extern PointLight g_point_lights[];
 extern int g_beam_reset_flag __attribute__((sda));
 extern int gfx_add_point_light(void *, int, float, float);
-extern void SpawnEffectBurst(void *, int);
 /* Maintains the beam's endpoint, light fade and looping sound state. */
 void beam_actor_update_us2(Moby *actor) {
     Vec4 offset;

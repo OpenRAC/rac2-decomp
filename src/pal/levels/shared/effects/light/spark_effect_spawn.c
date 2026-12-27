@@ -21,8 +21,8 @@ char *spark_effect_spawn_pal(VecQuad *position, int kind, char *parent)
     VecQuad direction[1], up[1];
     Moby *object = CreateMoby(MOBY_CLASS_SPARK_EFFECT);
     if (object != 0) {
-        Moby *self = (Moby *)object;
-        AttachedSpawnState *state = (AttachedSpawnState *)self->pvars;
+        Moby *self = object;
+        AttachedSpawnState *state = self->pvars;
         char *first = object->position;
         char *second;
         char *third;
@@ -32,7 +32,7 @@ char *spark_effect_spawn_pal(VecQuad *position, int kind, char *parent)
         qcopy(first, position);
         object->position[3] = 1.0f;
         second = object->rot_rows;
-        FastVecSub(direction, (char *)&g_camera_l00 + 0x140, first);
+        FastVecSub(direction, (&g_camera_l00)->pos, first);
         vec_scale_to_length(direction, direction, 1.0f);
         gravity_get_up_direction(first, up, 1);
         qcopy(second, direction);
@@ -48,7 +48,7 @@ char *spark_effect_spawn_pal(VecQuad *position, int kind, char *parent)
     return object;
 }
 
-extern unsigned char *part_l00_spawn_spinning_pal(void *, void *, int);
+extern unsigned char *part_spawn_spinning_l00_pal(void *, void *, int);
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
 
 /* Spawns 25 particles around the object, each drifting away from the camera at a random angle. */
@@ -73,6 +73,6 @@ void part_spawn_drifting_particles_pal(Moby *object)
         spawn[4] = FastCos(angle) * PAL_SPEED(PER_SEC(1)) * speed;
         spawn[5] = FastSin(angle) * PAL_SPEED(PER_SEC(1)) * speed;
         spawn[6] = PAL_SPEED(0.075f);
-        part_l00_spawn_spinning_pal(spawn, &g_zero_vector_l00, 250);
+        part_spawn_spinning_l00_pal(spawn, &g_zero_vector_l00, 250);
     }
 }

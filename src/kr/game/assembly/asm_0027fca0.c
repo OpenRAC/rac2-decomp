@@ -1,18 +1,18 @@
 #include "common.h"
 #include "structs/draw.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 INCLUDE_ASM("asm/kr/game", func_KR_0027FCA0);
 
 void func_KR_002803B0(void) {
-    extern void clear_large_picture(int);
-    extern void func_KR_0027FCA0(void);
+        extern void func_KR_0027FCA0(void);
     extern int g_draw_enable_mask __attribute__((sda));
     clear_large_picture(0);
     g_draw_enable_mask = DRAW_GAME_SCENE;
     func_KR_0027FCA0();
 }
 
-extern unsigned int menu_get_second_value(void);
 extern void clear_large_picture(int);
 extern int g_draw_enable_mask __attribute__((sda));
 extern void func_KR_0027FCA0(void);

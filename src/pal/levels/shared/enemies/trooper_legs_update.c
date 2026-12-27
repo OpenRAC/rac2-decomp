@@ -12,6 +12,7 @@
  * the frame timers scaled 5/6 for 50 Hz and the turn rate scaled 6/5.  g_trooper_anim_period is read as
  * a word here, and the timer tests of case 11 are written with the frame count first. */
 #include "structs/moby.h"
+#include "game/enemies.h"
 #include "pvars/trooper.h"
 
 extern int g_trooper_debug_flag __attribute__((sda));
@@ -33,27 +34,19 @@ extern char g_str_trooper_debug_msg[];
 
 extern void STUB_printf(const char *, ...);
 extern void part_spawn_small_burst_pal(void *, float);
-extern void shared_counter_acquire(void *);
-extern void trooper_clear_value_self_torso(void *);
-extern void trooper_copy_owner_value_self_torso(void *);
 extern void enemy_set_animation_state_pal(void *, int, int, int);
-extern int enemy_walk_to_next_path_point(void *, int);
 extern void transfer_state_to_nearest_eligible_object_pal(void *);
 extern void trooper_rearm_spawn_timers_pal(void *);
 extern void trooper_legs_update_frame_pal(void *);
 extern void trooper_torso_update_attachment_pal(void *);
-extern void trooper_attach_arm_parts(void *);
-extern int enemy_check_line_of_sight(void *, int, int, int);
 extern void trooper_fire_arm_shot_pal(void *);
-extern void enemy_move_along_path(void *);
 extern void enemy_choose_next_action_pal(void *);
-extern int enemy_process_activation(void *);
 
 /* Update for the Megacorp Trooper Legs (moby class 3343). It picks what the trooper does next: walk, aim, shoot or die (PAL: 50 Hz timings). */
 void trooper_legs_update_pal(Moby *self)
 {
     TrooperVars *vars;
-    int state;
+    int anim_id;
 
     if (g_trooper_debug_flag != 0)
         return;
@@ -63,9 +56,9 @@ void trooper_legs_update_pal(Moby *self)
     if (enemy_process_activation(self) != 0)
         return;
     trooper_clear_value_self_torso(self);
-    state = self->behavior;
+    anim_id = self->behavior;
     trooper_legs_update_frame_pal(self);
-    if (self == 0 || self->state == MOBY_FREE || self->state == MOBY_DELETED || state == 0)
+    if (self == 0 || self->state == MOBY_FREE || self->state == MOBY_DELETED || anim_id == 0)
         return;
 
     switch (self->behavior) {
@@ -73,11 +66,11 @@ void trooper_legs_update_pal(Moby *self)
         STUB_printf(g_str_trooper_debug_anim, self->uid, self->oclass);
         break;
     case TROOPER_SLEEPS: {
-        int k;
+        int linked_index;
         vars->torso_yaw = self->rot[2];
-        k = vars->waits_for_moby;
-        if (k == -1 || g_moby_pool_start_l09[k].state == 0xFE
-            || g_moby_pool_start_l09[k].state == 0xFD) {
+        linked_index = vars->waits_for_moby;
+        if (linked_index == -1 || g_moby_pool_start_l09[linked_index].state == 0xFE
+            || g_moby_pool_start_l09[linked_index].state == 0xFD) {
             if (vars->aim.found == 1 || vars->alert_timer != 0) {
                 vars->area = vars->awake_area;
                 if ((vars->wake_flags ^ 1) & 1) {
@@ -165,19 +158,19 @@ void trooper_legs_update_pal(Moby *self)
             (FastSin(math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l09) * 0.02f)) + 2.0f) * 0.027925273f);
         break;
     case TROOPER_IS_HIT: {
-        int flags;
+        int action_flags;
         vars->torso_yaw = self->rot[2];
-        flags = moby_dispatch_action_by_kind(self, &vars->reaction);
+        action_flags = moby_dispatch_action_by_kind(self, &vars->reaction);
         if (vars->info.health <= 0.0f
             && (self->seq == 0xF || self->next_seq == 0xF
                 || (vars->path != -1 && vars->path == vars->entry_path)))
             moby_set_state(self, TROOPER_EXPLODES, -1);
-        if (flags & 1) {
+        if (action_flags & 1) {
             if (vars->info.health > 0.0f)
                 transfer_state_to_nearest_eligible_object_pal(self);
             shared_counter_release(self);
             moby_set_state(self, TROOPER_EXPLODES, -1);
-        } else if (flags & 2) {
+        } else if (action_flags & 2) {
             shared_counter_release(self);
             vars->alert_timer = PAL_FRAMES(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max));
             if (self->seq == 0xF || self->next_seq == 0xF
@@ -265,32 +258,32 @@ void trooper_legs_update_pal(Moby *self)
         enemy_choose_next_action_pal(self);
         break;
     case TROOPER_RIDES: {
-        int near;
-        int close;
-        int lt;
-        int got;
-        int tried;
-        float d;
-        near = 1;
-        d = vec_distance_xy(self->position, vars->aim.moby->position);
-        if (!(d <= vars->shoot_range))
-            near = 0;
-        close = 1;
-        lt = *((int *)vars->shooters) < vars->max_shooters;
-        if (!(d < g_trooper_attack_range))
-            close = 0;
-        got = 0;
-        tried = 0;
+        int in_leash_range;
+        int in_attack_range;
+        int under_limit;
+        int has_sight;
+        int checked_sight;
+        float target_distance;
+        in_leash_range = 1;
+        target_distance = vec_distance_xy(self->position, vars->aim.moby->position);
+        if (!(target_distance <= vars->shoot_range))
+            in_leash_range = 0;
+        in_attack_range = 1;
+        under_limit = *((int *)vars->shooters) < vars->max_shooters;
+        if (!(target_distance < g_trooper_attack_range))
+            in_attack_range = 0;
+        has_sight = 0;
+        checked_sight = 0;
         if (flag_set_first_pending(self) != 0) {
             vars->ride_state = 2;
             vars->turn_velocity = 0;
             vars->move.flags |= 0x10;
         }
-        if (!close && near && lt && math_random_int_below(g_trooper_fire_chance - 1) == 0 && vars->rest_timer == 0) {
-            tried = 1;
-            got = enemy_check_line_of_sight(self, 0, vars->checks_other_arm != 0, 0);
+        if (!in_attack_range && in_leash_range && under_limit && math_random_int_below(g_trooper_fire_chance - 1) == 0 && vars->rest_timer == 0) {
+            checked_sight = 1;
+            has_sight = enemy_check_line_of_sight(self, 0, vars->checks_other_arm != 0, 0);
         }
-        if ((close || got) && lt) {
+        if ((in_attack_range || has_sight) && under_limit) {
             if (enemy_check_line_of_sight(self, 0, vars->checks_other_arm != 0, 1) != 0)
                 vars->shoots_up = 1;
             vars->move.flags &= ~0x10;
@@ -299,7 +292,7 @@ void trooper_legs_update_pal(Moby *self)
             STUB_printf(g_str_trooper_debug_msg);
             moby_set_state(self, TROOPER_AIMS, -1);
         }
-        if (tried && !got)
+        if (checked_sight && !has_sight)
             vars->checks_other_arm = ~vars->checks_other_arm;
         enemy_move_along_path(self);
         break;
@@ -316,10 +309,10 @@ void trooper_legs_update_pal(Moby *self)
         }
         break;
     case TROOPER_TURNS_TO_HERO: {
-        float a = fast_arc_tan(vars->aim.position[0] - self->position[0],
+        float target_heading = fast_arc_tan(vars->aim.position[0] - self->position[0],
                                 vars->aim.position[1] - self->position[1]);
-        moby_step_at_own_position_factor(self, a);
-        if (FastDiffRots(a, self->rot[2]) < DEG(10)) {
+        moby_step_at_own_position_factor(self, target_heading);
+        if (FastDiffRots(target_heading, self->rot[2]) < DEG(10)) {
             enemy_set_animation_state_pal(self, 5, 0, math_random_int_range(7, 0xC));
             vars->checks_other_arm = 0;
             vars->shoots_up = 0;
@@ -328,29 +321,29 @@ void trooper_legs_update_pal(Moby *self)
         break;
     }
     case TROOPER_WAITS_FOR_SHOT: {
-        int near;
-        int close;
-        int lt;
-        float d;
-        near = 1;
-        d = vec_distance_xy(self->position, vars->aim.moby->position);
-        if (!(d <= vars->shoot_range))
-            near = 0;
-        close = 1;
-        lt = *((int *)vars->shooters) < vars->max_shooters;
-        if (!(d < g_trooper_attack_range))
-            close = 0;
+        int in_leash_range;
+        int in_attack_range;
+        int under_limit;
+        float target_distance;
+        in_leash_range = 1;
+        target_distance = vec_distance_xy(self->position, vars->aim.moby->position);
+        if (!(target_distance <= vars->shoot_range))
+            in_leash_range = 0;
+        in_attack_range = 1;
+        under_limit = *((int *)vars->shooters) < vars->max_shooters;
+        if (!(target_distance < g_trooper_attack_range))
+            in_attack_range = 0;
         if (vars->keeps_moving == 0) {
-            int got = 0;
-            int tried = 0;
-            if (!close && near && lt && math_random_int_below(g_trooper_fire_chance - 1) == 0 && vars->rest_timer == 0) {
-                tried = 1;
-                got = enemy_check_line_of_sight(self, 0, vars->checks_other_arm != 0, 0);
+            int has_sight = 0;
+            int checked_sight = 0;
+            if (!in_attack_range && in_leash_range && under_limit && math_random_int_below(g_trooper_fire_chance - 1) == 0 && vars->rest_timer == 0) {
+                checked_sight = 1;
+                has_sight = enemy_check_line_of_sight(self, 0, vars->checks_other_arm != 0, 0);
             }
-            if (vars->checks_other_arm != 0 && got && !close) {
+            if (vars->checks_other_arm != 0 && has_sight && !in_attack_range) {
                 enemy_set_animation_state_pal(self, 0xB, 0, math_random_int_range(7, 0xC));
                 moby_set_state(self, TROOPER_CHOOSES, -1);
-            } else if (close || got) {
+            } else if (in_attack_range || has_sight) {
                 if (enemy_check_line_of_sight(self, 0, vars->checks_other_arm != 0, 1) != 0)
                     vars->shoots_up = 1;
                 shared_counter_acquire(self);
@@ -359,12 +352,12 @@ void trooper_legs_update_pal(Moby *self)
             } else if (self->anim_flags & MOBY_ANIM_ENDED) {
                 enemy_set_animation_state_pal(self, 6, 0, math_random_int_range(7, 0xC));
             }
-            if (tried && !got)
+            if (checked_sight && !has_sight)
                 vars->checks_other_arm = ~vars->checks_other_arm;
         } else {
             if (self->anim_flags & MOBY_ANIM_ENDED)
                 enemy_set_animation_state_pal(self, 6, 0, math_random_int_range(7, 0xC));
-            if (close || (vars->rest_timer == 0 && near && lt)) {
+            if (in_attack_range || (vars->rest_timer == 0 && in_leash_range && under_limit)) {
                 enemy_set_animation_state_pal(self, 0xB, 0, math_random_int_range(7, 0xC));
                 moby_set_state(self, TROOPER_CHOOSES, -1);
             }

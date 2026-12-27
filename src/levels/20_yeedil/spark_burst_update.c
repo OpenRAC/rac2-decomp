@@ -22,7 +22,7 @@ extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, in
 
 /* Updates a spark-spraying effect (moby class 3882) during a Yeedil scene. At a set moment it fires a burst, then it keeps
  * shooting sparks from a scene object while the scene runs. */
-void spark_l20_burst_update(Moby *object)
+void spark_burst_update_l20(Moby *object)
 {
     float position[4], velocity[4];
     float speed, heading, tilt;
@@ -137,16 +137,16 @@ char *glow_effect_create(Moby *owner, void *position, int param1, int param2)
     if (effect) {
         effect->parent = owner;
         effect->update_dist = 0xFF;
-        pos_addr = (int)(char *)effect + 0x10;
+        pos_addr = effect->position;
         qcopy((void *)pos_addr, position);
         owner->collision = 0;
         effect->position[2] = effect->position[2] + 2.0f;
         effect->position[2] = coll_probe_ground_height_below((void *)pos_addr, 0, 0.5f);
         owner_ref = effect->parent;
         owner_ref->collision = owner_ref->pclass->collision;
-        zero_addr = (int)(char *)effect + 0xF0;
+        zero_addr = effect->rot;
         qzero_nc((void *)zero_addr);
-        euler_rotation_basis((void *)((int)(char *)effect + 0xC0), (void *)((int)(char *)effect + 0xF0));
+        euler_rotation_basis((void *)(effect->rot_rows[0]), (void *)(effect->rot));
         {
             YeedilParticleEmitterVars *vars = effect->pvars;
             vars->burst_delay = param1;

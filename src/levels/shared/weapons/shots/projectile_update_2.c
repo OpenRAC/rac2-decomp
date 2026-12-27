@@ -4,7 +4,6 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-
 #include "pvars/projectile4.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
@@ -13,11 +12,10 @@ extern void gravity_get_up_direction(void *pos, void *out, int mode);
 extern int CollLine(void *from, void *to, int mode, int filter, void *hit);
 extern int coll_test_point(float radius, void *pos, int mode, int filter);
 extern int coll_process_hit(void *pos, float amount, int kind, int filter, void *hit);
-extern void projectile_update_orientation(void *object);
 
 /* Moves the projectile, then explodes it on a hit or when its timer runs out, and destroys
    it then or once it leaves the 2..1021 world box; otherwise refreshes its orientation. */
-void projectile_l09_update(Moby *object)
+void projectile_update_l09(Moby *object)
 {
     Projectile4Vars *data = object->pvars;
     float old[4] __attribute__((aligned(16)));

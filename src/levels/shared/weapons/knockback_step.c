@@ -5,18 +5,11 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
-extern float moby_get_anim_value(struct Moby *moby);
-extern int moby_is_in_special_class_range(struct Moby *moby);
-extern void *moby_spawn_scaled_effect(void *data, float scale);
-extern void part_spawn_sparks_around_moby(void *, void *, void *);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float coll_get_ground_height_under_object(void *);
 extern float MobySpringTurn(void *, float, void *, float, float, float);
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern void moby_queue_hit(void *, int, int, void *, void *, float);
-extern int CollLine(void *, void *, int, void *, int);
-extern int coll_test_point(void *, int, void *, float);
 extern int *g_nearby_mobys_l06[];
 extern CollisionHit g_collision_hit_l06;
 /* Adapted from OpenRAC/rac1-decomp (GPL-3.0),

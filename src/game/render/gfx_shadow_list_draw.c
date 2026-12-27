@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
+#include "game/moby.h"
 
 typedef struct {
     int count, flags;
@@ -14,13 +15,8 @@ extern unsigned char *g_dma_packet_cursor MACRO_ADDR;
 extern char g_gfx_shadow_packet[];
 extern void *g_shadow_outline_batch;
 extern int g_vram_display_address[] __attribute__((sda));
-extern void gfx_shadow_buffer_init_strips_draw(void);
-extern void gfx_shadow_build_projection_basis(float *, float);
-extern RenderDFBB0 *gfx_shadow_process_record(RenderDFBB0 *);
 extern void shadow_set_volume_bounds(float *, float *);
 extern void shadow_draw_outline_batch(int, void *, int);
-extern void gfx_shadow_submit_packet(int, int, int);
-extern void gfx_shadow_buffer_color_fill_draw(long);
 
 /* Draws all shadows in the list: for each group it sets up the direction, builds each shadow and draws it, then resets the drawing state. */
 void gfx_shadow_list_draw(RenderDFBB0 *data) {

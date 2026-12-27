@@ -13,23 +13,23 @@
 extern Moby *g_moby_pool_start_l10[] __attribute__((sda));
 extern void hrugis_beam_init_pal(u8 *);
 extern void DrawHrugisBeamEffect(u8 *);
-extern void moby_l00_update_empty_2(void);
+extern void moby_update_empty_2_l00(void);
 
 /* Updates the Hrugis beam: spins it around the line from the boss joint and keeps it drawn (PAL copy of hrugis_beam_update). */
 void hrugis_beam_update_pal(Moby *moby) {
-    f32 up[4] __attribute__((aligned(16)));
+    f32 up_vector[4] __attribute__((aligned(16)));
     f32 joint_matrix[4][4] __attribute__((aligned(16)));
-    f32 target_pos[4] __attribute__((aligned(16)));
+    f32 new_position[4] __attribute__((aligned(16)));
     f32 spin_quat[4] __attribute__((aligned(16)));
-    f32 spin_basis[12] __attribute__((aligned(16)));
+    f32 spin_matrix[12] __attribute__((aligned(16)));
     HrugisBeamVars *vars = moby->pvars;
     u8 *forward;
     f32 *right;
     f32 angle;
-    Moby *obj;
+    Moby *target;
 
-    *(VecQuad *)up = 0;
-    up[2] = 1.0f;
+    *(VecQuad *)up_vector = 0;
+    up_vector[2] = 1.0f;
     switch (moby->state) {
     case 0:
         moby->update_dist = 0xFF;
@@ -38,7 +38,7 @@ void hrugis_beam_update_pal(Moby *moby) {
         }
         hrugis_beam_init_pal(moby);
         if (vars->is_leaving != 0) {
-            level_append_object(moby, moby_l00_update_empty_2, 0, 0);
+            level_append_object(moby, moby_update_empty_2_l00, 0, 0);
         }
         vars->angle = math_random_angle();
         break;
@@ -47,20 +47,20 @@ void hrugis_beam_update_pal(Moby *moby) {
         right = moby->rot_rows[1];
         moby_get_motion_data(moby)->shows_marker = 0;
         angle = FastAddRotations(vars->angle, 0.013962637f);
-        obj = &g_moby_pool_start_l10[0][vars->linked_moby];
+        target = &g_moby_pool_start_l10[0][vars->linked_moby];
         vars->angle = angle;
-        moby_transform_joint_point(obj, vars->joint_index, joint_matrix);
-        vec_scale_to_length(target_pos, joint_matrix[1], 50.0f);
-        FastVecAdd(target_pos, joint_matrix[3], target_pos);
+        moby_transform_joint_point(target, vars->joint_index, joint_matrix);
+        vec_scale_to_length(new_position, joint_matrix[1], 50.0f);
+        FastVecAdd(new_position, joint_matrix[3], new_position);
         vec_scale_to_length(forward, joint_matrix[1], -1.0f);
-        FastVecCross(right, forward, up);
+        FastVecCross(right, forward, up_vector);
         vec_scale_to_length(right, right, 1.0f);
         FastVecCross(moby->rot_rows[2], right, forward);
         FastVecScale(spin_quat, forward, FastSin(vars->angle * 0.5f));
         spin_quat[3] = FastCos(vars->angle * 0.5f);
-        quaternion_to_rotation_basis(spin_quat, spin_basis);
-        multiply_matrix3x3(forward, spin_basis, forward);
-        qcopy(moby->position, target_pos);
+        quaternion_to_rotation_basis(spin_quat, spin_matrix);
+        multiply_matrix3x3(forward, spin_matrix, forward);
+        qcopy(moby->position, new_position);
         moby_process_collision_hit(moby, 0, 0, 0);
         break;
     }

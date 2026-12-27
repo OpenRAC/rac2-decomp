@@ -7,24 +7,22 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
-extern void DeleteMoby(void *object);
-extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 extern CollisionHit g_collision_hit_l16;
 extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
-extern void make_hit_descriptor(char *, int, int, Quad16 *, float);
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
-extern void ref_L16_00413850_00(void *);
-extern void ref_L16_00413850_01(void (*)(void *),void *);
+extern void gfx_draw_two_glow_sprites_any(void *);
 /* Projectile update: expires after 240 frames, rotates its velocity by a half-angle
  * quaternion built from the surface normal under it, moves and, on a hit, unless the
  * object hit is the one its state records at +0x10, sends a blast request (velocity
  * scaled 1.5, or 3 with no object hit). Both blast branches are written out in full;
  * the compiler's cross-jumping merges their common tails, as in retail. */
 /* Updates a homing projectile (moby class 3962): it follows the ground, explodes on a hit and expires after a while. */
-void homing_l16_projectile_update(Moby *object)
+void homing_projectile_update_l16(Moby *object)
 {
     float destination[4],backward[4],normal[4],quaternion[4],inverse[4],rotated[4],start[4],finish[4];
     HitInfo hit;
@@ -108,5 +106,5 @@ void homing_l16_projectile_update(Moby *object)
         return;
     }
     }
-    ref_L16_00413850_01(ref_L16_00413850_00,object);
+    gfx_register_overlay_draw_callback(gfx_draw_two_glow_sprites_any,object);
 }

@@ -7,10 +7,8 @@
 #include "game/math.h"
 #include "game/camera.h"
 #include "game/collision.h"
+#include "game/weapons.h"
 extern void hero_copy_vector_to_out(void *, void *);
-extern void weapon_update_held_anim_state(void *);
-extern void cam_follow_compute_position(void *, void *);
-extern void weapon_update_anim_blend(void *, void *);
 extern float g_cam_collision_base_radius __attribute__((sda));
 extern int g_cam_collision_mask_l00 MACRO_ADDR;
 extern CameraSystem g_camera_l00;
@@ -27,7 +25,7 @@ void cam_follow_update_collision(Camera *camera)
     FollowCameraOrbit *rates = &vars->orbit;
     char *wanted_height_part = vars->target.pos_up;
     char *eye_offset;
-    CameraFollow *view = (char *)g_camera_l00.follow.pos;
+    CameraFollow *view = g_camera_l00.follow.pos;
     char *pi;
     char *vp;
     float height, clearance, ratio, eye_height, distance;
@@ -80,7 +78,7 @@ void cam_follow_update_collision(Camera *camera)
     FastVecScale(offset, view->up, rates->height);
     FastVecAdd(follow->origin, offset, follow);
     {
-        FollowCameraState *o = *(char **)((char *)g_camera_l00.current + 0x70);
+        FollowCameraState *o = g_camera_l00.current->state_buf;
         clearance = g_cam_collision_base_radius + o->collision.probe_scale * o->collision.step_growth * (o->collision.steps - 1.0f);
     }
     /* Probe 20 units up, then 20 units down, for the ceiling and floor. */

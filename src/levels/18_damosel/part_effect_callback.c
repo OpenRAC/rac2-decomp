@@ -23,7 +23,7 @@
 #include "structs/collision.h"
 #include "structs/world_quad.h"
 
-extern char g_water_l18_grid_data[];
+extern char g_water_grid_data_l18[];
 
 extern CameraSystem g_camera_l18;
 
@@ -36,7 +36,7 @@ extern void effect_reset_record(void *);
 
 /* Runs the shared effect routine with this level's effect data. It is handed to the effect controller as a callback. */
 void part_effect_callback(void) {
-    render_water_grids(g_water_l18_grid_data, 0x12);
+    render_water_grids(g_water_grid_data_l18, 0x12);
 }
 
 /* Updates the two lightning arcs of the Extermibot beam: it eases their angles toward the targets and works out the sideways offsets. */
@@ -118,9 +118,9 @@ void extermibot_beam_update(Moby *moby) {
     part_spawn_large_spark_smoke(vars->cable_end,15);qcopy(vars->cable_goal,vars->cable_end);vars->cable_frames=0;
     if(g_collision_hit_l18.moby) {
      float *point=g_collision_hit_l18.point.f;
-     u8 *attached;
-     vars->cable_phase=3;attached=g_collision_hit_l18.moby;vars->attached=attached;
-     qcopy(vars->cable_end,point);qcopy(vars->attached_position,attached+0x10);
+     Moby *attached;
+     vars->cable_phase=3;attached=g_collision_hit_l18.moby;vars->attached=(unsigned char *)attached;
+     qcopy(vars->cable_end,point);qcopy(vars->attached_position,attached->position);
     } else vars->cable_phase=4;
    }
   } else {vars->cable_phase=4;part_spawn_large_spark_smoke(vars->cable_end,10);}
@@ -164,7 +164,7 @@ void extermibot_beam_update(Moby *moby) {
 }
 
 /* Draws a glowing lightning ribbon along a list of points, as a wide main strip with a thinner inner strip. */
-void gfx_l18_draw_lightning_ribbon(Vec4 *points, int count, int flags, u32 color0, u32 color1, float width, float scale) {
+void gfx_draw_lightning_ribbon_l18(Vec4 *points, int count, int flags, u32 color0, u32 color1, float width, float scale) {
     Vec4 basis[4];
     WorldQuad mainQuad, innerQuad;
     Vec4 template0, template1;
@@ -383,7 +383,7 @@ void spinning_target_update(Moby *obj) {
         if (snd_is_voice_playing_for_owner(obj, state->sound) == 0) {
             state->sound = PlayMobySound(0, 4, obj);
         }
-        hit_flash = (u8 *)state + 0x50;
+        hit_flash = &state->fade;
         obj->rot[2] = FastAddRotations(obj->rot[2],
                                                state->spin_speed * DEG_PER_SEC(1));
         hit_damage = moby_update_aim_target_strength(obj, moby_get_hit(obj, 0x230000, 0));

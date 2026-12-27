@@ -6,7 +6,6 @@
 #include "game/ui.h"
 
 extern UiState *g_ui;
-extern int resident_tab_screen_update_alt(int);
 
 /* Handles input on the pause menu list: starts the selected entry's action on confirm, closes or refuses on cancel, and plays the refuse sound for an entry with no value. (PAL copy) */
 int special_page_update_pal(void)
@@ -21,7 +20,7 @@ int special_page_update_pal(void)
     if (flags & 0x900)
         result = 1;
     else {
-        resident_tab_screen_update_alt(flags);
+        ui_update_tab_screen_2(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui != 0) {
             char *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
             message.key = *(unsigned short *)(data + 8);

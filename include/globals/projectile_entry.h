@@ -2,6 +2,8 @@
 #define GLOBALS_PROJECTILE_ENTRY_H
 #include "common.h"
 
+struct Moby;
+
 /* One entry of g_projectile_table: L05Projectile array. */
 typedef struct ProjectileEntry {
     /* 0x000 */ f32 position[4];
@@ -9,7 +11,7 @@ typedef struct ProjectileEntry {
     /* 0x020 */ f32 origin[4];
     /* 0x030 */ f32 target[4];
     /* 0x040 */ f32 velocity[4];
-    /* 0x050 */ u8 *object;
+    /* 0x050 */ struct Moby *object;
     /* 0x054 */ f32 distance;
     /* 0x058 */ s32 flags;
     /* 0x05C */ s32 color;

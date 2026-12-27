@@ -13,7 +13,7 @@ extern int door_check_open_condition(u8 *,u8 *);
 extern int door_check_close_condition(u8 *,u8 *);
 /* Slides the object along a straight line in one of two directions, switching
    direction when a trigger fires or the hero's presence changes. */
-void sliding_l18_door_update(Moby *moby) {
+void sliding_door_update_l18(Moby *moby) {
  SlidingDoor4526Vars *vars=moby->pvars;
  switch(moby->state) {
  case 0:

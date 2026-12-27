@@ -12,7 +12,7 @@
 #include "globals/hud_state_data.h"
 
 extern HudStateData g_level_challenge_state_l25 __attribute__((nosda));
-extern char g_str_hud_message_format[] __attribute__((nosda)), g_str_l25_hud_ammo_format[] __attribute__((nosda));
+extern char g_str_hud_message_format[] __attribute__((nosda)), g_str_hud_ammo_format_l25[] __attribute__((nosda));
 extern char *g_mission_moby __attribute__((sda));
 extern char *g_hud_icon_a __attribute__((sda)), *g_hud_icon_b __attribute__((sda));
 extern char *g_hud_icon_c __attribute__((sda));
@@ -166,7 +166,7 @@ int DrawWupashCombatHud(void)
         row=&g_ship_items_l25[ship_item_get_owned_level(SHIP_ITEM_BOOST)];
         hud_draw_sprite_gradient(GetIconFrame(0xea97,row->icon),462,9,30,30,rect2);
         }
-        sprintf(text,g_str_l25_hud_ammo_format,g_ship_items_l25[ship_item_get_owned_level(g_hud_selected_weapon)].ammo,g_ship_items_l25[ship_item_get_owned_level(g_hud_selected_weapon)].max_ammo);
+        sprintf(text,g_str_hud_ammo_format_l25,g_ship_items_l25[ship_item_get_owned_level(g_hud_selected_weapon)].ammo,g_ship_items_l25[ship_item_get_owned_level(g_hud_selected_weapon)].max_ammo);
         text_draw_small(67,5,0x80808080,text,128);
         level_set_counter_plus_one(2);
         result=level_lookup_step_table();
@@ -177,7 +177,7 @@ int DrawWupashCombatHud(void)
         }
         gfx_draw_scaled_object(g_hud_icon_c,icon_x,icon_y,0x80f0f0f0,1.0f,0.0f);
     }
-    module_l00_call_handler_2();
+    ui_draw_help_box_l00();
     {
     char *dark_sprite, *light_sprite;
     int sprite_y;

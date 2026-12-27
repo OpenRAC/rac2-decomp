@@ -38,14 +38,14 @@ void UpdateFeltzinMissionReward_us2(Moby *actor, int mission)
 {
     FeltzinChallengeVars *state = actor->pvars;
     Moby *owner = &g_moby_pool_start_l05[state->owner];
-    MissionState *owner_state = owner->pvars;
-    int sound = owner_state->id;
+    MissionState *ownerState = owner->pvars;
+    int sound = ownerState->id;
     if (sound != -1) {
         VoicePoolRow *record = VOICE_ROW(sound);
         if ((u8 *)record->voice.moby == owner && record->voice.state != VOICE_FREE)
             snd_stop_voice(sound);
     }
-    owner_state->id = -1;
+    ownerState->id = -1;
     if (g_current_game_mode_l05 == GAME_MODE_CUTSCENE)
         return;
     if (fast_dec_word_timer(&state->fifth) == 0)

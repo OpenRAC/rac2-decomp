@@ -10,7 +10,7 @@
 #include "game/math.h"
 #include "structs/cuboid.h"
 
-extern CheckpointState g_level_l18_checkpoint;
+extern CheckpointState g_level_checkpoint_l18;
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -51,7 +51,7 @@ extern void part_spawn_masked_debris(void *,int,float,float,float,float,void *,i
 extern void hero_detach_from_object_us2(int),moby_ride_from_poses(void *,void *,void *,void *);
 
 /* Updates a mover (moby class 4333): it waits for a trigger or a hit, then glides smoothly to its target spot and turn, and flags a linked object when done (USA v2.00 copy). */
-void triggered_l19_mover_update_us2(Moby *obj)
+void triggered_mover_update_l19_us2(Moby *obj)
 {
     float old_position[4] __attribute__((aligned(16)));
     float old_rotation[4] __attribute__((aligned(16)));
@@ -72,7 +72,7 @@ void triggered_l19_mover_update_us2(Moby *obj)
         state->unk_5C|=1;
         vec_copy(state->unk_60, obj->position);
         vec_copy(&state->angle_70, obj->rot);
-        if (g_level_l18_checkpoint.mobys.gone[state->unk_8C] ||
+        if (g_level_checkpoint_l18.mobys.gone[state->unk_8C] ||
             ((*((u8 *)(obj)+0xB0))!=255 && (*((u8 *)(state)+0x92)) && (g_moby_group_flags[(*((u8 *)(obj)+0xB0))+g_current_map_index*16]&128)) ||
             (state->unk_98!=-1 && coll_point_inside_region(g_hero.motion.pos,state->unk_98))) {
             qcopy_nc(obj->position,g_cuboids_l18[state->unk_80].position);

@@ -5,7 +5,7 @@
 
 /*
  * Class 2674.
- * Its update: spark_l03_shot_update.
+ * Its update: spark_shot_update_l03.
  */
 typedef struct SparkShotVars {
     /* 0x00 */ u8 pad_00[0x10];

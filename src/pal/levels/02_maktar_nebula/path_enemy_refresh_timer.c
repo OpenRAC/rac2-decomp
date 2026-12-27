@@ -13,11 +13,11 @@ extern unsigned int g_path_enemy_refresh_range __attribute__((nosda));
 
 
 /* When a timer on the enemy runs out, picks a new timer value and sends a notice (PAL: 50 Hz timer). */
-void path_enemy_refresh_timer_pal(Moby *moby) {
-    PathFollowerAiVars *vars = moby->pvars;
+void path_enemy_refresh_timer_pal(Moby *self) {
+    PathFollowerAiVars *state = self->pvars;
 
-    if (FastDecTimer(&vars->refresh_delay) != 0) {
-        vars->refresh_delay = PAL_FRAMES(math_random_int_range(D_L02_gp10B0, g_path_enemy_refresh_range));
-        PlayMobySound(1, 0, moby);
+    if (FastDecTimer(&state->refresh_delay) != 0) {
+        state->refresh_delay = PAL_FRAMES(math_random_int_range(D_L02_gp10B0, g_path_enemy_refresh_range));
+        PlayMobySound(1, 0, self);
     }
 }

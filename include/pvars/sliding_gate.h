@@ -8,7 +8,7 @@ struct Moby;
 
 /*
  * Class 3199.
- * Its update: sliding_l11_gate_update.
+ * Its update: sliding_gate_update_l11.
  */
 typedef struct SlidingGateVars {
     /* 0x00 */ u8 pad_00[0x10];

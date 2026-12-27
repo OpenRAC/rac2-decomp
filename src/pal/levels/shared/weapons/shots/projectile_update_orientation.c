@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "pvars/projectile4.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct Projectile2Vars {
@@ -25,19 +26,19 @@ extern char g_projectile_draw_callback[];
 /* rebuilds the object's orientation matrix from its stored angles and hands it to the stage */
 void projectile_update_orientation_pal(Moby *object)
 {
-    Projectile2Vars *vars = object->pvars;
-    float quat[4];
+    Projectile4Vars *vars = object->pvars;
+    float matrix[4];
     char *position = object->position;
-    char *offset = &vars->unk_10;
+    char *basis = &vars->unk_10;
 
-    vec_scale_to_length(quat, vars->unk_30, 1.0f);
-    math_build_axis_angle_quat(quat, quat, vars->angle);
-    FastVecScale(offset, vars, vars->unk_50);
-    vec_rotate_by_quaternion(offset, offset, quat);
+    vec_scale_to_length(matrix, vars->velocity, 1.0f);
+    math_build_axis_angle_quat(matrix, matrix, vars->angle);
+    FastVecScale(basis, vars, vars->blast_radius);
+    vec_rotate_by_quaternion(basis, basis, matrix);
     vars->unk_20[0] = -vars->unk_10;
     vars->unk_20[1] = -vars->unk_14;
     vars->unk_20[2] = -vars->unk_18;
-    FastVecAdd(offset, position, offset);
+    FastVecAdd(basis, position, basis);
     FastVecAdd(vars->unk_20, position, vars->unk_20);
     vars->angle = fast_subtract_rotations(vars->angle, PAL_SPEED(DEG(18)));
     gfx_add_draw_callback_first(g_projectile_draw_callback, object);

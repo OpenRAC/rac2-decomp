@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 
-typedef struct { char pad[0x68]; float angle; } Slot;
+typedef struct { char pad[0x68]; float angle; } AnimFootTiltSlot;
 
 
 /* Tilts the left and right foot parts of an object to match how much it is turning. */
@@ -35,17 +35,17 @@ void anim_update_foot_tilt_angles(Moby *self, MoveController *ctl, float x)
     if (self->flags & MOBY_MIRRORED)
         d = -d;
     if (ctl->body_turns[0] != 0) {
-        ((Slot *)ctl->body_turns[0])->angle = FastAddRotations(d * leftWeight, ((Slot *)ctl->body_turns[0])->angle);
-        if (limit < ((Slot *)ctl->body_turns[0])->angle)
-            ((Slot *)ctl->body_turns[0])->angle = limit;
-        else if (((Slot *)ctl->body_turns[0])->angle < -limit)
-            ((Slot *)ctl->body_turns[0])->angle = -limit;
+        ((AnimFootTiltSlot *)ctl->body_turns[0])->angle = FastAddRotations(d * leftWeight, ((AnimFootTiltSlot *)ctl->body_turns[0])->angle);
+        if (limit < ((AnimFootTiltSlot *)ctl->body_turns[0])->angle)
+            ((AnimFootTiltSlot *)ctl->body_turns[0])->angle = limit;
+        else if (((AnimFootTiltSlot *)ctl->body_turns[0])->angle < -limit)
+            ((AnimFootTiltSlot *)ctl->body_turns[0])->angle = -limit;
     }
     if (ctl->body_turns[1] != 0) {
-        ((Slot *)ctl->body_turns[1])->angle = FastAddRotations(d * rightWeight, ((Slot *)ctl->body_turns[1])->angle);
-        if (limit < ((Slot *)ctl->body_turns[1])->angle)
-            ((Slot *)ctl->body_turns[1])->angle = limit;
-        else if (((Slot *)ctl->body_turns[1])->angle < -limit)
-            ((Slot *)ctl->body_turns[1])->angle = -limit;
+        ((AnimFootTiltSlot *)ctl->body_turns[1])->angle = FastAddRotations(d * rightWeight, ((AnimFootTiltSlot *)ctl->body_turns[1])->angle);
+        if (limit < ((AnimFootTiltSlot *)ctl->body_turns[1])->angle)
+            ((AnimFootTiltSlot *)ctl->body_turns[1])->angle = limit;
+        else if (((AnimFootTiltSlot *)ctl->body_turns[1])->angle < -limit)
+            ((AnimFootTiltSlot *)ctl->body_turns[1])->angle = -limit;
     }
 }

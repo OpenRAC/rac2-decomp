@@ -12,7 +12,7 @@ extern int g_grouped_object_slot_counts[8] __attribute__((sda));
 extern short g_grouped_object_short_table[10] __attribute__((sda));
 extern int g_grouped_object_out_value_a __attribute__((sda));
 extern int g_grouped_object_out_value_b __attribute__((sda));
-extern char g_water_l04_grid_data[], g_grouped_object_call_arg_b[], g_grouped_object_call_arg_c[], g_grouped_object_call_arg_d[];
+extern char g_water_grid_data_l04[], g_grouped_object_call_arg_b[], g_grouped_object_call_arg_c[], g_grouped_object_call_arg_d[];
 extern void group_run_shared_routine(void);
 
 /* Runs the shared per-frame code for an object that belongs to a group, calling a different routine for each of its states. */
@@ -25,17 +25,17 @@ void grouped_object_update_by_state_pal(Moby *moby)
         g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (vars) {
-        int groupIndex = vars->group_index;
+        int groupIndex = vars->tile_group;
         int slotCount = 1;
         if (groupIndex != -1) slotCount = g_grouped_object_slot_counts[groupIndex];
         {
             int callArgs[13];
-            slotCount += vars->unk_10;
+            slotCount += vars->first_tile;
             callArgs[0] = 10;
             callArgs[1] = slotCount;
             callArgs[8] = (int)&g_grouped_object_out_value_a;
             callArgs[9] = (int)&g_grouped_object_out_value_b;
-            callArgs[2] = (int)g_water_l04_grid_data;
+            callArgs[2] = (int)g_water_grid_data_l04;
             callArgs[3] = (int)g_grouped_object_call_arg_b;
             callArgs[4] = (int)g_grouped_object_short_table;
             callArgs[5] = (int)g_grouped_object_slot_counts;

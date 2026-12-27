@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
-
-extern int resident_helpdesk_screen_update(int);
+#include "game/ui.h"
 
 /* Menu input handler: confirm keeps the selection, back or cancel closes the menu, anything else goes to the page updater. */
 int helpdesk_page_update_us2(void) {
@@ -14,6 +13,6 @@ int helpdesk_page_update_us2(void) {
     if (flags & 0x900)
         result = 1;
     else
-        resident_helpdesk_screen_update(flags);
+        ui_update_helpdesk_screen(flags);
     return result;
 }

@@ -18,9 +18,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/weapons.h"
 
 #define NULL (0)
-typedef struct { Vec4 pos, v30, v40, v50; void *obj; int kind; } Hit;
+typedef struct { Vec4 pos, v30, v40, v50; void *obj; int kind; } Moby4070Hit;
 extern char g_hero_position[];
 extern int g_level_frame_count_l06[] __attribute__((sda));
 extern int g_ripple_surface_count_l06[] __attribute__((sda));
@@ -33,7 +34,6 @@ extern u8 g_next_anim_table[9] __attribute__((sda));
 extern void STUB_printf(const char *, ...);
 extern float MobySpringTurn(void *, float, void *, float, float, float);
 extern void moby_update_empty_alt(void *, void *, void *);
-extern int knockback_step(void *, void *);
 extern int moby_find_nearest_target(void *, void *, float);
 extern void part_update_attached_scale(void *, int, void *, float);
 extern int actor_classify_headroom(void *, void *);
@@ -48,7 +48,7 @@ extern int group_is_member_in_state_range(void *, int, int);
 
 /* Updates a Notak walking creature: it wanders, chases the player when it spots them, grabs and carries them, and removes itself if it leaves the map. */
 void UpdateMoby4070(Moby *self) {
-    Hit hit;
+    Moby4070Hit hit;
     Vec4 vec_head, vec_delta, vec_tmp1, vec_tmp2, vec_prev_pos, vec_target;
     Moby4070Vars *vars;
     u8 *path_data;
@@ -73,7 +73,7 @@ void UpdateMoby4070(Moby *self) {
         }
         moby_find_nearest_target(self, &hit, 30.0f);
         moby_update_empty_alt(self, vars, &vars->info.health);
-        gfx_update_color_fade(self, (u8 *)vars + 0x50);
+        gfx_update_color_fade(self, &vars->fade);
         timer_expired = fast_dec_word_timer(&vars->timer) != 0;
         if (vars->path_idx_a != 0 && self->state >= 7) {
             path_data = vars->path_b;
@@ -140,7 +140,7 @@ void UpdateMoby4070(Moby *self) {
                 float_c = math_random_float_range(1.5f, 2.4f);
                 vec_head.f[0] += math_random_float_range(-0.15f, 0.15f);
                 vec_head.f[1] += math_random_float_range(-0.15f, 0.15f);
-                vec_head.f[2] = coll_get_ground_height_at_position((unsigned char *)g_collision_hit_l06.point.i, NULL);
+                vec_head.f[2] = coll_get_ground_height_at_position(g_collision_hit_l06.point.i, NULL);
                 part_spawn_ripple(vec_head.f, NULL, -1, float_c, 5250.0f);
             }
         }
@@ -310,7 +310,7 @@ void UpdateMoby4070(Moby *self) {
             FastVecSub(vars->drift, self_pos_c, &vec_prev_pos);
             if (vars->speed_scale >= 1.0f) {
                 g_hero.health.hp = 0;
-                hero_l00_set_move_state(HERO_STATE_DYING, 1);
+                hero_set_move_state_l00(HERO_STATE_DYING, 1);
                 g_hero.moby->ray_collision = -1;
                 g_hero.hide_hero = 1;
                 self->state = 6;

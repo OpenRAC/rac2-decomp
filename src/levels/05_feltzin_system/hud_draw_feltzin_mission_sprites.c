@@ -19,7 +19,7 @@
    The "%d" format string lies in the small-data area and is addressed with one unsplit `la`, which
    is why retail loads the frame count before it. */
 
-typedef struct { u8 bytes[16]; } Block;
+typedef struct { u8 bytes[16]; } HudFeltzinMissionBlock;
 
 /* The HUD object's variables: the timed sprite pair's frame countdown. */
 typedef struct {
@@ -37,7 +37,7 @@ extern s32 g_feltzin_hud_label_x __attribute__((sda)), g_feltzin_hud_label_alt_x
 extern s32 g_feltzin_hud_icon_y, g_feltzin_hud_badge_y, g_feltzin_hud_label_y, g_feltzin_hud_label_alt_y;
 extern f32 g_hud_scale_l05;
 extern s32 g_label_mode;
-extern Block g_feltzin_hud_color;
+extern HudFeltzinMissionBlock g_feltzin_hud_color;
 extern char g_str_feltzin_map_label[] MACRO_ADDR;
 
 extern s32 sprintf(char *, char *, ...);
@@ -90,7 +90,7 @@ void hud_draw_feltzin_mission_sprites(s32 first, s32 timed, s32 third, s32 fourt
     f32 fade;
     void *sprite;
     char text[128];
-    Block color;
+    HudFeltzinMissionBlock color;
 
     if (!g_feltzin_hud_shown) {
         g_feltzin_last_time = g_current_map_index[3];

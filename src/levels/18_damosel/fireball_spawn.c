@@ -16,10 +16,10 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "structs/cuboid.h"
+#include "game/moby.h"
 
-extern CheckpointState g_level_l18_checkpoint;
+extern CheckpointState g_level_checkpoint_l18;
 
-extern void refresh_moby_spatial_bounds(char *);
 extern unsigned short g_fireball_lifetime_frames __attribute__((sda));
 extern float g_fireball_size_factor __attribute__((sda));
 
@@ -65,16 +65,9 @@ extern u8 g_moby_group_flags[];
 extern Cuboid *g_cuboids_l18 MACRO_ADDR;
 extern Moby *g_moby_pool_start_l18;
 extern CameraSystem g_camera_l18 NOT_SDA;
-extern void moby_set_state(void *,int,int);
-extern void DeleteMoby(void *);
-extern void moby_mark_table_entry_flagged(int);
-extern Impact *moby_get_hit(void *,int,int);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
-extern float math_move_angle_toward_target(float,float,float);
-extern void moby_ride_from_poses(void *,void *,void *,void *);
 /* Updates a mover (moby class 4333): it waits for a trigger or a hit, then glides smoothly to its target spot and turn, and flags a linked object when done. */
-void triggered_l18_mover_update(Moby *obj)
+void triggered_mover_update_l18(Moby *obj)
 {
     float oldpos[4] __attribute__((aligned(16)));
     float oldrot[4] __attribute__((aligned(16)));
@@ -95,7 +88,7 @@ void triggered_l18_mover_update(Moby *obj)
         state->ride.flags|=1;
         vec_copy(state->start_position, obj->position);
         vec_copy(state->start_rotation, obj->rot);
-        if (g_level_l18_checkpoint.mobys.gone[state->linked_moby] ||
+        if (g_level_checkpoint_l18.mobys.gone[state->linked_moby] ||
             ((*(&obj->mission))!=255 && (*((u8 *)(state)+0x92)) && (g_moby_group_flags[(*(&obj->mission))+g_current_map_index*16]&128)) ||
             (state->region!=-1 && coll_point_inside_region(g_hero.motion.pos,state->region))) {
             qcopy_nc(obj->position,g_cuboids_l18[state->target_cuboid].position);

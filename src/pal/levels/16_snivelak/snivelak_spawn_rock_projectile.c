@@ -16,7 +16,7 @@ extern CameraPositionData g_camera_eye_l16;
 extern float g_snivelak_rock_spawn_radius __attribute__((sda));
 extern float g_snivelak_rock_spawn_height __attribute__((sda));
 extern float g_snivelak_rock_flight_time __attribute__((sda));
-extern void debris_l16_piece_update_pal(u8 *);
+extern void debris_piece_update_l16_pal(u8 *);
 
 /* Creates an aimed projectile or a random trajectory across the arena. */
 u8 *snivelak_spawn_rock_projectile_pal(Moby *moby, int aimed)
@@ -45,7 +45,7 @@ u8 *snivelak_spawn_rock_projectile_pal(Moby *moby, int aimed)
             FastVecScale(motion, target, 1.0f / g_snivelak_rock_flight_time);
             *(int *)(motion + 0x30) = ((s32)(FloatToInt(g_snivelak_rock_flight_time * 1.2f)) * 5 + 2) / 6;
         } else {
-            SnivelakVars *scatter_state = moby->pvars;
+            SnivelakVars *scatterState = moby->pvars;
             vec_store_helper(position);
             position[0] = math_random_float_range(-1.0f, 1.0f);
             position[2] = math_random_float_range(-1.0f, 1.0f);
@@ -54,10 +54,10 @@ u8 *snivelak_spawn_rock_projectile_pal(Moby *moby, int aimed)
             target[2] = math_random_float_range(-1.0f, 1.0f);
             position[1] = math_random_int_below(2) ? 1.0f : -1.0f;
             target[1] = -position[1];
-            transform_vector(position, position, &g_cuboids_l16[scatter_state->beam_index]);
+            transform_vector(position, position, &g_cuboids_l16[scatterState->beam_index]);
             position[3] = 3.0f;
             if (fast_bsphere_check(position, 255.0f) != -1) { DeleteMoby(object); return 0; }
-            transform_vector(target, target, &g_cuboids_l16[scatter_state->beam_index]);
+            transform_vector(target, target, &g_cuboids_l16[scatterState->beam_index]);
             vec_copy(object->position, position);
             vec_copy(motion + 0x10, target);
             FastVecSub(motion, target, position);
@@ -65,7 +65,7 @@ u8 *snivelak_spawn_rock_projectile_pal(Moby *moby, int aimed)
             *(int *)(motion + 0x30) = 500;
         }
         object->rot[2] = fast_arc_tan(*(float *)motion, *(float *)(motion + 4));
-        *(void (**)(u8 *))&object->update = debris_l16_piece_update_pal;
+        *(void (**)(u8 *))&object->update = debris_piece_update_l16_pal;
         refresh_moby_spatial_bounds(object);
     }
     return object;

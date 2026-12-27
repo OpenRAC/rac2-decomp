@@ -14,6 +14,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/particles.h"
+#include "game/render.h"
 extern u8 g_charged_beam_weapon_index[];
 extern ChargedBeamState g_charged_beam_state __attribute__((sda));
 extern int g_charged_beam_init_flag __attribute__((sda));
@@ -27,15 +29,13 @@ extern char *g_charged_beam_effect_moby __attribute__((sda));
 extern int g_charged_beam_timer __attribute__((sda));
 extern BeamOscillatorEntry g_beam_oscillator_table[4];
 extern void anim_start_blended_pal(void *, int, int, int);
-extern s32 hero_l00_set_move_state_pal(int, int);
+extern s32 hero_set_move_state_l00_pal(int, int);
 extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float, float, float);
-extern int effect_is_count_two(void);
 extern void *effect_spawn_moby_pal(char *, char *, char *, char *);
 extern void weapon_draw_beam_network_pal(void *);
-extern void ref_L00_003A0F30_00(void (*)(void *), void *);
 
 /* Initialize the beam oscillators and update the weapon's charge cycle. */
-void charged_l00_beam_weapon_update_pal(Moby *moby)
+void charged_beam_weapon_update_l00_pal(Moby *moby)
 {
     float velocity[4], origin[4], query[4];
     char *state = moby->pvars;
@@ -92,7 +92,7 @@ void charged_l00_beam_weapon_update_pal(Moby *moby)
         g_charged_beam_init_flag = 1;
     }
     if (g_hero.state.current == HERO_STATE_LOOK)
-        hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         unsigned int color;
         if (*(float *)state != 0.0f && get_ammo(-1))
@@ -183,7 +183,7 @@ update_charge:
     }
     }
     if (moby->in_view)
-        ref_L00_003A0F30_00(weapon_draw_beam_network_pal, moby);
+        gfx_register_overlay_draw_callback(weapon_draw_beam_network_pal, moby);
     *(float *)(state + 0x10) = FastAddRotations(*(float *)(state + 0x10), *(float *)(state + 0xC) * 0.37699118f);
     *(float *)(state + 0x30) = FastSin(*(float *)(state + 0x10) * 0.5f);
     *(float *)(state + 0x3C) = FastCos(*(float *)(state + 0x10) * 0.5f);

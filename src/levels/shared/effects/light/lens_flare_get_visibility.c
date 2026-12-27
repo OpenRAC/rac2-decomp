@@ -24,12 +24,11 @@
  * SOFTWARE.
  */
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 extern volatile s32 g_screen_height;
-extern void ref_L00_00382BF0_00(void *, s32, s8 *);
-extern f32 ref_L00_00382BF0_01(void *, s8 *);
-extern void ref_L00_00382BF0_02(s32, s32 *, s32 *);
-extern s32 ref_L00_00382BF0_03(s32, u16, u16, s32, s32, s32, f32 *);
 extern s32 g_screen_width __attribute__((sda));
 extern f32 g_lens_flare_screen_visibility __attribute__((sda));
 extern s8 g_lens_flare_camera[];
@@ -43,10 +42,10 @@ f32 lens_flare_get_visibility(Moby *object) {
     s32 vars;
 
     vars = (s32)object->pvars;
-    ref_L00_00382BF0_00(point, vars, g_lens_flare_camera);
-    depth = ref_L00_00382BF0_01(point, g_lens_flare_camera + 0x230);
-    ref_L00_00382BF0_02(vars, &screen_x, &screen_y);
-    if ((screen_x < 0) || (screen_x >= (g_screen_width - 0x10)) || (screen_y < 0) || (screen_y >= (g_screen_height - 8)) || !(depth > 0.0f) || (ref_L00_00382BF0_03(-1, (u16) screen_x, (u16) screen_y, 0x10, 8, 0, &g_lens_flare_screen_visibility) == -1)) {
+    FastVecSub(point, vars, g_lens_flare_camera);
+    depth = FastVecDot(point, g_lens_flare_camera + 0x230);
+    gfx_world_point_to_pixels(vars, &screen_x, &screen_y);
+    if ((screen_x < 0) || (screen_x >= (g_screen_width - 0x10)) || (screen_y < 0) || (screen_y >= (g_screen_height - 8)) || !(depth > 0.0f) || (part_alloc_effect_slot_l00(-1, (u16) screen_x, (u16) screen_y, 0x10, 8, 0, &g_lens_flare_screen_visibility) == -1)) {
         g_lens_flare_screen_visibility = -1.0f;
     }
     return g_lens_flare_screen_visibility;

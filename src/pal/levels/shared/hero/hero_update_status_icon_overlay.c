@@ -7,13 +7,10 @@
 
 #include "structs/hero.h"
 #include "structs/moby_blocks.h"
-extern int hero_get_item_icon_id(int);
+#include "game/gameplay.h"
+#include "game/animation.h"
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 #define P(p,o) (*(char **)((char *)(p)+(o)))
-extern char *ref_L00_002AEB18_0(int,int);
-extern void ref_L00_002AEB18_1(int,void *);
-extern void ref_L00_002AEB18_2(int,void *,int,int,int,int);
-extern void ref_L00_002AEB18_3(int,void *);
 extern char g_hero_status_overlay_buffer[];
 
 /* Shows or hides a small icon over the hero, picking the picture by what the hero is doing, and fades it (PAL). */
@@ -48,13 +45,13 @@ void hero_update_status_icon_overlay_pal(void)
     }
     if(enabled) {
         if(!g_hero.condition_anim_slot) {
-            g_hero.condition_anim_slot=ref_L00_002AEB18_0((int)g_hero.moby,24);
+            g_hero.condition_anim_slot=allocate_moby_animation_slot((int)g_hero.moby,24);
             g_hero.condition_anim_slot->weight=0;
         }
     } else {
         if(!g_hero.condition_anim_slot) return;
         if(ApproachValue(&g_hero.condition_anim_slot->weight,0.0f,PAL_SPEED(0.05f))==0.0f)
-            ref_L00_002AEB18_1((int)g_hero.moby,(char **)&g_hero.condition_anim_slot);
+            release_moby_animation_slot((int)g_hero.moby,(char **)&g_hero.condition_anim_slot);
     }
     overlay=g_hero.condition_anim_slot;
     if(!overlay) return;
@@ -64,7 +61,7 @@ void hero_update_status_icon_overlay_pal(void)
         g_hero.condition_anim_slot->pose_buffers[0]=g_hero_status_overlay_buffer;
         g_hero.condition_anim_slot->pose_buffers[1]=g_hero_status_overlay_buffer+0x600;
         if(g_hero.condition_anim_slot->next_seq!=id)
-            ref_L00_002AEB18_2((int)g_hero.moby,g_hero.condition_anim_slot,id,0,7,1);
-        else ref_L00_002AEB18_3((int)g_hero.moby,g_hero.condition_anim_slot);
+            initialize_moby_animation_blend((int)g_hero.moby,g_hero.condition_anim_slot,id,0,7,1);
+        else AdvanceAndDecodeAnimationFrames((int)g_hero.moby,g_hero.condition_anim_slot);
     }
 }

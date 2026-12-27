@@ -21,12 +21,12 @@ extern D0018c7506c78 D_0018C750_6C78;
 
 typedef struct { char pad[0x20]; short count, active, timer; } TransitionState;
 /* Checks every frame whether the hero is hitting a trigger the right way. Counts the hits, and after 7 in a row it fires the trigger. It also nudges the camera while a hit is in progress. */
-int cam_check_trigger_hit(char *trigger_obj, char *other_obj)
+int cam_check_trigger_hit(Camera *trigger_obj, Camera *other_obj)
 {
     float scratch[4] __attribute__((aligned(16)));
     char dir_a[16] __attribute__((aligned(16)));
     char dir_b[16] __attribute__((aligned(16)));
-    TransitionState *transition = *(TransitionState **)(g_camera_defs_l00[0].table + *(short *)(trigger_obj + 0x84)*32 + 28);
+    TransitionState *transition = *(TransitionState **)(g_camera_defs_l00[0].table + trigger_obj->def_index*32 + 28);
     Camera *owner;
     char *blocker;
     int hero_identity;
@@ -34,11 +34,11 @@ int cam_check_trigger_hit(char *trigger_obj, char *other_obj)
     float length_product, dot_value;
     if (g_cam_trigger_skip_once) { g_cam_trigger_skip_once = 0; return 0; }
     hero_identity = g_hero.camera_id;
-    { int identity = *(short *)(trigger_obj + 0x86);
+    { int identity = trigger_obj->id;
     g_cam_trigger_skip_once = 0;
     if (hero_identity == identity || hero_identity == HERO_CAMERA_LOOK_WITH_WEAPON) {
         owner = g_camera_l00.current;
-        otherType = *(short *)(other_obj + 0x86);
+        otherType = other_obj->id;
         if (otherType == 0 || otherType == 10 || otherType == 14 || otherType == 2) {
             ownerType = owner->id;
             if (ownerType == 0 || ownerType == 10 || ownerType == 14 || ownerType == 2) {
@@ -49,7 +49,7 @@ int cam_check_trigger_hit(char *trigger_obj, char *other_obj)
                 transition->active = 1;
                 transition->count++;
                 if (transition->count >= 7) {
-                    if (owner->id == 0) *(char *)(trigger_obj + 0x7C) = 5;
+                    if (owner->id == 0) trigger_obj->priority = 5;
                     return 1;
                 }
                 scratch[0] = FastCos(g_hero.motion.rot[2]);
@@ -90,7 +90,7 @@ int cam_check_trigger_hit(char *trigger_obj, char *other_obj)
     }
 timer:
     if (transition->timer) {
-        FastDecTimer((char *)&transition->timer);
+        FastDecTimer(&transition->timer);
         scratch[0] = FastCos(g_hero.motion.rot[2]);
         scratch[1] = FastSin(g_hero.motion.rot[2]);
         scratch[2] = 0;

@@ -2,10 +2,9 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 extern Vec4 g_zero_vector_l20 __attribute__((sda));
 extern unsigned char *g_part_tex_ground_effect_l20;
 extern unsigned char *g_part_tex_drifting_l20;

@@ -1,10 +1,10 @@
 #include "common.h"
 #include "game/save.h"
+#include "game/moby.h"
 #include "globals/unlock_entry_slots.h"
 extern UnlockEntrySlots g_unlock_entry_slots[];
 extern int g_unlock_text_ids[4] MACRO_ADDR;
 extern int g_menu_object_flag MACRO_ADDR;
-extern int save_count_entries_above_threshold(void);
 
 /* Unlock levels for the counts the player has collected. */
 void menu_update_unlock_entries(void)

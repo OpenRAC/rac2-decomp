@@ -48,11 +48,11 @@ void water_raft_update_pal(Moby *moby)
     f32 delta[4] __attribute__((aligned(16)));
     f32 rotation[4] __attribute__((aligned(16)));
     f32 relative[4] __attribute__((aligned(16)));
-    f32 old_angle[4] __attribute__((aligned(16)));
-    f32 old_pos[4] __attribute__((aligned(16)));
+    f32 oldAngle[4] __attribute__((aligned(16)));
+    f32 oldPos[4] __attribute__((aligned(16)));
     f32 move[4] __attribute__((aligned(16)));
     WaterRaftVars *vars = moby->pvars;
-    f32 tilt, height, previous, offset_x, offset_y, pitch, scale, speed, step;
+    f32 tilt_scale, height, previous, slope_x, slope_y, pitch, scale, speed, step;
     Moby *linked_moby;
     FastVecScale(delta,moby->position,-1.0f);
     qcopy(rotation,moby->rot);
@@ -83,18 +83,18 @@ void water_raft_update_pal(Moby *moby)
     case 2:
         if(g_hero.air_frames==0 && g_hero.ground_moby==moby) {
             FastVecSub(relative,g_hero.motion.pos,moby->position);
-            offset_x=FastVecDot(relative,moby->rot_rows);
-            offset_y=FastVecDot(relative,moby->rot_rows[1]);
-            tilt=g_raft_tilt_scale;
-            pitch=-tilt*offset_y;
-            vec_copy(old_angle, vars->rotation_b);
-            vec_copy(old_pos, moby->position);
-            scale=tilt*offset_x;
+            slope_x=FastVecDot(relative,moby->rot_rows);
+            slope_y=FastVecDot(relative,moby->rot_rows[1]);
+            tilt_scale=g_raft_tilt_scale;
+            pitch=-tilt_scale*slope_y;
+            vec_copy(oldAngle, vars->rotation_b);
+            vec_copy(oldPos, moby->position);
+            scale=tilt_scale*slope_x;
             math_approach_with_velocity(vars->rotation_b,pitch,vars->tilt_velocity,g_raft_tilt_approach_accel*1.44f,g_raft_tilt_approach_max_speed*1.44f,g_raft_tilt_approach_damping*1.2f,0);
             math_approach_with_velocity(&vars->rotation_b[1],scale,&vars->tilt_velocity[1],g_raft_tilt_approach_accel*1.44f,g_raft_tilt_approach_max_speed*1.44f,g_raft_tilt_approach_damping*1.2f,0);
-            mat_transform_offset_two_matrices(g_hero.motion.pos,move,moby->position,old_angle,vars->rotation_b);
+            mat_transform_offset_two_matrices(g_hero.motion.pos,move,moby->position,oldAngle,vars->rotation_b);
             FastVecSub(g_hero.motion.platform_delta,move,g_hero.motion.pos);
-            g_hero.motion.platform_delta[2]+=moby->position[2]-old_pos[2];
+            g_hero.motion.platform_delta[2]+=moby->position[2]-oldPos[2];
         } else {
             speed=g_raft_speed;
             step=(vars->highest_z-moby->position[2])*PAL_SPEED(PER_SEC(1));

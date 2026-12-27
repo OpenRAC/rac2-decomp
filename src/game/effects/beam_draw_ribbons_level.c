@@ -2,6 +2,7 @@
 #include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
+#include "game/particles.h"
 
 /* Scrolls the sky layer's texture offset (wrapping it by 8) and draws its two layers
    with the current colours, the planet-specific colour pair and light set for planet
@@ -29,7 +30,6 @@ extern float g_ribbon_outer_core_width __attribute__((sda));
 extern float g_ribbon_outer_halo_width __attribute__((sda));
 extern char g_beam_ribbon_points[];
 extern void beam_draw_ribbon_with_halo(void *, int, int, float, float, float, int);
-extern void beam_draw_anchor_glow_level(Moby *);
 
 /* Scrolls the beam ribbons' texture offset, wrapping it by 8, and draws both ribbons and the
    anchor glow. Levels 1 and 20 in game mode 2 use their own texture settings, and level 20 also

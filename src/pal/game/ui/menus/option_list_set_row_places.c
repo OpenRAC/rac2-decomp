@@ -2,8 +2,7 @@
 #include "structs/ui_pal.h"
 #include "game/ui.h"
 
-
-void option_list_set_row_places_pal(UiOptionList *a0, s32 a1, s32 a2) { a0->first_y = a1; a0->row_height = a2; }
+void option_list_set_row_places_pal(UiOptionList *menu, s32 first, s32 second) { menu->first_y = first; menu->row_height = second; }
 
 /* Stores a word at offset 0xC8 of the menu. (PAL) */
 void menu_set_field_c8_pal(UiOptionList *menu, unsigned int value)
@@ -12,49 +11,45 @@ void menu_set_field_c8_pal(UiOptionList *menu, unsigned int value)
   return;
 }
 
-
 /* Sets the menu position (x, y) and clears the next two words. (PAL) */
-void option_list_set_position_pal(UiOptionList *menu,f32 x,f32 y) {
- menu->position[0]=x;
- menu->position[1]=y;
+void option_list_set_position_pal(UiOptionList *menu,f32 posX,f32 posY) {
+ menu->position[0]=posX;
+ menu->position[1]=posY;
  ((s32 *)menu->position)[2]=0;
  ((s32 *)menu->position)[3]=0;
 }
 
 /* Measured target: byte-identical across all 27 levels. */
-void option_list_set_selected_pal(UiOptionList *a0, s32 a1) { a0->selected = a1; }
+void option_list_set_selected_pal(UiOptionList *menu, s32 index) { menu->selected = index; }
 
 /* Measured target: byte-identical across all 27 levels. */
-void option_list_set_marked_row_pal(UiOptionList *a0, s32 a1) { a0->marked_row = a1; }
-
+/* Stores a value in a menu field. */
+void option_list_set_marked_row_pal(UiOptionList *menu, s32 value) { menu->marked_row = value; }
 
 /* Measured target: byte-identical across all 27 levels. */
 s32 option_list_get_selected_pal(UiOptionList *a0) { return a0->selected; }
 
 /* Measured target: byte-identical across all 27 levels. */
-s32 option_list_get_count_pal(UiOptionList *a0) { return a0->count; }
+/* Gives back how many entries a menu has. */
+s32 option_list_get_count_pal(UiOptionList *menu) { return menu->count; }
 
-
-extern void *Faac80289_FUN_003361A8(char *p);
-extern char *Faac80289_FUN_00336968(char *p);
-
-/* Initializes the menu's seven widgets and seven text rows and returns the menu. (PAL) */
+/* Sets up the seven sprites and seven labels of a menu screen. */
 char *choice_list_construct_pal(UiChoiceList *menu)
 {
-    char *row = (char *)menu->labels;
+    char *label = menu->labels;
     int i;
 
-    Faac80289_FUN_003361A8(&menu->back);
-    Faac80289_FUN_003361A8(&menu->frame);
-    Faac80289_FUN_003361A8(&menu->lines);
-    Faac80289_FUN_003361A8(&menu->highlight);
-    Faac80289_FUN_003361A8(&menu->border);
-    Faac80289_FUN_003361A8(&menu->row_back);
-    Faac80289_FUN_003361A8(&menu->row_frame);
+    sprite_construct(&menu->back);
+    sprite_construct(&menu->frame);
+    sprite_construct(&menu->lines);
+    sprite_construct(&menu->highlight);
+    sprite_construct(&menu->border);
+    sprite_construct(&menu->row_back);
+    sprite_construct(&menu->row_frame);
 
     for (i = 6; i != -1; i--) {
-        Faac80289_FUN_00336968(row);
-        row += 88;
+        label_construct(label);
+        label += 88;
     }
     return menu;
 }

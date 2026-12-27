@@ -10,9 +10,9 @@ typedef struct {
     int count;
     int pad[3];
     VecQuad pts[1];
-} Rec;
+} PartRandomPathRecord;
 
-extern Rec *g_path_lists[];
+extern PartRandomPathRecord *g_path_lists[];
 
 extern void part_reset_effect_pools(char *);
 extern void part_spawn_random_row_effect(void *, int);

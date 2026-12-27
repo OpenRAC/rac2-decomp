@@ -36,12 +36,11 @@ extern u32 g_frame_counter, g_current_map_index;
 extern UsageStat g_statistics_table[], g_progress_statistics[];
 extern void hud_add_moby_marker(void *, u32, void *, int, int, int, float, float, float);
 extern s16 gfx_add_point_light(void *, int, float, float);
-extern void initialize_electric_water_bolt_effect_pal(char *), hero_l00_tether_beam_update_pal(char *), beam_draw_ribbons_pal(void *);
-extern void ref_L00_00392530_00(void (*)(void *), void *);
+extern void initialize_electric_water_bolt_effect_pal(char *), hero_tether_beam_update_l00_pal(char *), beam_draw_ribbons_pal(void *);
 extern void start_equipped_item_animation_pal(void), cancel_hero_item_animation_pal(void);
 
 /* Maintains two beam targets, their acquisition delays, ammunition and the light/sound state. */
-void tesla_l00_claw_update_pal(Moby *actor) {
+void tesla_claw_update_l00_pal(Moby *actor) {
     Vec4 direction, offset;
     float local[4] __attribute__((aligned(16)));
     DualBeamState *beam;
@@ -131,8 +130,8 @@ void tesla_l00_claw_update_pal(Moby *actor) {
                 FastVecAdd(&beam->end, &beam->start, &beam->end);
             }
             initialize_electric_water_bolt_effect_pal(actor);
-            hero_l00_tether_beam_update_pal(actor);
-            ref_L00_00392530_00(beam_draw_ribbons_pal, actor);
+            hero_tether_beam_update_l00_pal(actor);
+            gfx_register_overlay_draw_callback(beam_draw_ribbons_pal, actor);
             } else {
                 beam->target = 0;
                 beam->secondary = 0;

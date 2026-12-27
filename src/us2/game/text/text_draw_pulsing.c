@@ -14,7 +14,7 @@ void text_draw_pulsing_us2(void)
     int y;
     long style;
     unsigned char *text;
-    float pulse;
+    float wave;
     int counter;
 
     y = 0x148;
@@ -22,16 +22,16 @@ void text_draw_pulsing_us2(void)
         y = 0x17C;
     }
     counter = g_text_pulse_counter;
-    pulse = (float)(counter % 100) * 0.02f - 1.0f;
-    if (pulse < -1.0f) {
-        pulse = -1.0f;
+    wave = (float)(counter % 100) * 0.02f - 1.0f;
+    if (wave < -1.0f) {
+        wave = -1.0f;
     }
-    if (1.0f < pulse) {
-        pulse = 1.0f;
+    if (1.0f < wave) {
+        wave = 1.0f;
     }
-    pulse = FastCos(pulse * PI);
-    pulse = pulse + 1.0f;
-    style = FastTweenColor(pulse * 0.5f, 0x7FE0E0E0, 0x5FF0C070);
+    wave = FastCos(wave * PI);
+    wave = wave + 1.0f;
+    style = FastTweenColor(wave * 0.5f, 0x7FE0E0E0, 0x5FF0C070);
     text = GetLocalizedString(0x2DB6);
     text_draw_medium(0x3C, y, style, text, -1);
 }

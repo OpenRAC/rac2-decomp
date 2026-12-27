@@ -97,7 +97,6 @@ extern CameraSystem g_camera_l16;
 
 /* Current C interfaces and retail-observed register banks for assembly callees. */
 extern void UpdateSnivelakBossDamage(u8 *);
-extern void game_set_stored_value_pair(int, int);
 extern void snivelak_finish_boss_intro_state(u8 *);
 extern void snivelak_clean_up_boss_and_free(u8 *);
 extern void anim_play_on_self_or_child(u8 *, int, int, float);

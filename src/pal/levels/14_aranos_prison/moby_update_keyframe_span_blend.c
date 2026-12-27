@@ -22,55 +22,55 @@ extern float g_keyframe_blend_scale_a __attribute__((sda));
 extern float g_keyframe_blend_scale_b __attribute__((sda));
 
 /* Blends the keyframe span of a group moby: works out how far the current position is between two keys and stores two blend values in the linked moby (PAL: keys scaled to 50 Hz). */
-void moby_update_keyframe_span_blend_pal(Moby *moby)
+void moby_update_keyframe_span_blend_pal(Moby *self)
 {
-    KeyedGroupVars *vars = moby->pvars;
-    Moby *linked = vars->linked;
-    char *linked_vars;
+    KeyedGroupVars *state = self->pvars;
+    Moby *linked = state->linked;
+    char *linkedVars;
     int span_end;
-    int key_word;
+    int wrapCount;
     int span_start;
     int raw_key;
     u16 position;
-    u16 index;
-    float start_f;
-    float span_f;
-    float dist_a;
-    float dist_b;
-    float blend_a;
-    float result_a;
-    float result_b;
+    u16 keyIndex;
+    float keyStart;
+    float span;
+    float ratioA;
+    float ratioB;
+    float blendA;
+    float out0;
+    float out1;
 
     if (linked == 0)
         return;
-    linked_vars = linked->pvars;
-    index = (u16)vars->key_index;
-    if (vars->key_index == 0) {
-        key_word = vars->wrap_count;
-        if (key_word > 0) {
-            span_end = PAL_FRAMES(key_word);
-            position = vars->timer;
-        } else if (vars->next_key >= 0) {
-            raw_key = *(int *)((vars->member) + 0x68);
-            position = vars->timer;
+    linkedVars = linked->pvars;
+    keyIndex = (u16)state->key_index;
+    if (state->key_index == 0) {
+        wrapCount = state->wrap_count;
+        if (wrapCount > 0) {
+            span_end = PAL_FRAMES(wrapCount);
+            position = state->timer;
+        } else if (state->next_key >= 0) {
+            raw_key = *(int *)((state->member) + 0x68);
+            position = state->timer;
             span_end = PAL_FRAMES(*(int *)(raw_key + 0x34));
         } else {
-            span_end = PAL_FRAMES((s16)vars->timer);
-            position = vars->timer;
+            span_end = PAL_FRAMES((s16)state->timer);
+            position = state->timer;
         }
     } else {
-        span_end = PAL_FRAMES(*(s16 *)((char *)vars + vars->key_index * 2 - 2));
-        position = vars->timer;
+        span_end = PAL_FRAMES(*(s16 *)((char *)state + state->key_index * 2 - 2));
+        position = state->timer;
     }
-    raw_key = *(s16 *)((char *)vars + (s16)index * 2);
+    raw_key = *(s16 *)((char *)state + (s16)keyIndex * 2);
     span_start = PAL_FRAMES(raw_key);
-    start_f = (float)span_start;
-    span_f = (float)(span_end - span_start);
-    dist_a = math_fabs((g_keyframe_blend_bias_a - 1.0f) - (g_keyframe_blend_bias_a + g_keyframe_blend_bias_a - 2.0f) * ((float)(s16)position - start_f) / span_f);
-    blend_a = g_keyframe_blend_bias_a - dist_a;
-    dist_b = math_fabs((g_keyframe_blend_bias_b - 1.0f) - (g_keyframe_blend_bias_b + g_keyframe_blend_bias_b - 2.0f) * ((float)(s16)vars->timer - start_f) / span_f);
-    result_a = blend_a * g_keyframe_blend_scale_a;
-    result_b = (g_keyframe_blend_bias_b - dist_b) * g_keyframe_blend_scale_b;
-    *(float *)(linked_vars + 0x40) = result_a;
-    *(float *)(linked_vars + 0x44) = result_b;
+    keyStart = (float)span_start;
+    span = (float)(span_end - span_start);
+    ratioA = math_fabs((g_keyframe_blend_bias_a - 1.0f) - (g_keyframe_blend_bias_a + g_keyframe_blend_bias_a - 2.0f) * ((float)(s16)position - keyStart) / span);
+    blendA = g_keyframe_blend_bias_a - ratioA;
+    ratioB = math_fabs((g_keyframe_blend_bias_b - 1.0f) - (g_keyframe_blend_bias_b + g_keyframe_blend_bias_b - 2.0f) * ((float)(s16)state->timer - keyStart) / span);
+    out0 = blendA * g_keyframe_blend_scale_a;
+    out1 = (g_keyframe_blend_bias_b - ratioB) * g_keyframe_blend_scale_b;
+    *(float *)(linkedVars + 0x40) = out0;
+    *(float *)(linkedVars + 0x44) = out1;
 }

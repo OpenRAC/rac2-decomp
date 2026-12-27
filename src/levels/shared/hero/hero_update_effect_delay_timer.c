@@ -7,7 +7,7 @@
 
 extern s32 g_level_frame_count_l00 __attribute__((sda));
 
-extern s32 g_frame_l00_counter_absolute;
+extern s32 g_frame_counter_absolute_l00;
 
 
 /* One-shot delay timer: the first pass stamps the resident block, the second one asks
@@ -22,7 +22,7 @@ void hero_update_effect_delay_timer(void)
     if (g_hero.blink_fired != 0)
         return;
     if (g_hero.blink_range == 0) {
-        g_hero.blink_deadline = g_frame_l00_counter_absolute + 30;
+        g_hero.blink_deadline = g_frame_counter_absolute_l00 + 30;
         return;
     }
     if (g_level_frame_count_l00 > g_hero.blink_deadline) {
@@ -30,7 +30,7 @@ void hero_update_effect_delay_timer(void)
         first_delay = math_random_int_below(g_hero.blink_range);
         second_delay = math_random_int_below(g_hero.blink_range);
         biased_delay = first_delay + 20;
-        tick = g_frame_l00_counter_absolute;
+        tick = g_frame_counter_absolute_l00;
         tick = tick + biased_delay;
         tick = tick + second_delay;
         g_hero.blink_deadline = tick;

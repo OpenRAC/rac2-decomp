@@ -27,9 +27,10 @@
 #include "game/audio.h"
 #include "game/save.h"
 #include "game/animation.h"
+#include "game/render.h"
 #include "globals/scene_played_bits.h"
 
-extern MobyStates g_level_l09_state_mobys;
+extern MobyStates g_level_state_mobys_l09;
 
 extern void moby_set_group_flags();
 
@@ -41,14 +42,11 @@ extern void dobbo_apply_setting_by_index(char *a0, s32 a1, char *a2, s32 a3);
 
 extern void dobbo_apply_setting_linked(char *a0, Moby *a1, s32 a2, s32 a3, s32 a4);
 
-
 extern void dobbo_set_linked_state(s32 a0, u8 a1);
 
 extern CameraSystem g_camera_l09;
 
 extern void dobbo_set_mode_flags(char *a0, s32 a1, s32 a2, s32 a3);
-
-extern void part_l00_spawn_spark_burst(char *a0, float *a1, float f12, float *a2, float f13, int a3, int a4, float f14, float f15, float f16);
 
 /* Spawns red and white sparkle particles that float up from two joints of the object. */
 void part_spawn_joint_sparkles(Moby *obj) {
@@ -166,7 +164,7 @@ int dobbo_move_toward_point(Moby *obj, char *dest, s32 mode) {
     WanderingVars *vars = obj->pvars;
     int result;
     if (mode == 0) {
-        result = moby_l01_turn_toward_target(obj, dest);
+        result = moby_turn_toward_target_l01(obj, dest);
     } else {
         result = moby_turn_toward_target_and_step(obj, dest, vars->turn_speed);
     }
@@ -344,7 +342,6 @@ extern int g_weapon_wheel_slot_six_l09[] __attribute__((sda));
 extern int g_dobbo_prices[];
 extern int g_dobbo_currency_limit_low, g_dobbo_currency_limit_high;
 extern void STUB_printf(char *, ...);
-extern void save_moby_bytes(char *, int, char *, int, char *);
 /* Per-frame update of the bolt-trading character (moby class 3600): it talks to the hero, offers a deal for bolts, and takes the payment when he accepts. */
 void UpdateDobboPaidOfferNpc(Moby *obj)
 {
@@ -533,7 +530,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         moby_mark_flag_and_append_to_list(10);
         snd_play_indexed(10);
         moby_set_state(obj, 9, -1);
-        save_moby_bytes(&obj->state, 1, obj, 1, &g_level_l09_state_mobys);
+        save_moby_bytes(&obj->state, 1, obj, 1, &g_level_state_mobys_l09);
         if (obj->mission != 0xff) {
             if (!(g_moby_group_flags[obj->mission + (g_current_map_index << 4)] & 0x80))
                 moby_mark_table_entry_flagged(obj->mission);
@@ -603,7 +600,7 @@ void part_update_periodic_emitter(Moby *obj) {
                 a.f[1] = -PER_SEC(2);
                 a.f[2] = PER_SEC(1);
                 b.f[2] = 2.0f;
-                part_l00_spawn_spark_burst(obj, b.f, 0.0f, a.f, PER_SEC(2), math_random_int_range(3, 7), 0, 0.7f, 15.0f, 1.0f);
+                part_spawn_spark_burst_l00(obj, b.f, 0.0f, a.f, PER_SEC(2), math_random_int_range(3, 7), 0, 0.7f, 15.0f, 1.0f);
             }
             vars->delay = math_random_int_range(0x78, 0xF0);
         }

@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/hero.h"
 extern void anim_start_blended_pal(u8 *, s32, s32, s32);
 typedef struct {
     float matrix[4][4];
@@ -61,7 +62,6 @@ void hero_update_held_object_pal(void) {
     }
 }
 extern void hero_play_footstep_sound_dust_pal(u64, s64, s64, s32);
-extern void hero_queue_delayed_event(short, short, short);
 /* passes the measured byte and constants to two callees */
 void hero_play_footstep_effect_pal(void) {
  hero_play_footstep_sound_dust_pal(g_hero.ground_sound_class,0,1,0x32);

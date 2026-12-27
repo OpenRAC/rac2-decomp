@@ -9,11 +9,11 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/particles.h"
 
 extern Moby *g_moby_pool_start_l10[] __attribute__((sda));
 extern void hrugis_beam_init(u8 *);
 extern void DrawHrugisBeamEffect(u8 *);
-extern void moby_l00_update_empty_3(void);
 
 /* Update of the beam moby. It starts up, then each frame it follows a joint of its target
    moby, slowly turns around its own axis and draws the beam. */
@@ -39,7 +39,7 @@ void hrugis_beam_update(Moby *moby) {
         }
         hrugis_beam_init(moby);
         if (vars->is_leaving != 0) {
-            level_append_object(moby, moby_l00_update_empty_3, 0, 0);
+            level_append_object(moby, moby_update_empty_3_l00, 0, 0);
         }
         vars->angle = math_random_angle();
         break;

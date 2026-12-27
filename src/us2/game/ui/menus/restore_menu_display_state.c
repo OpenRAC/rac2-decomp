@@ -7,20 +7,18 @@
 #include "structs/vector.h"
 #include "structs/menu.h"
 
-
 extern CameraSystem g_camera;
 extern float g_fov_tangent[];
-
-extern int flag_is_word_set(void);
 
 /* Leaves the pause screen: restores the saved camera and display values and lets the game run normally again (USA v2.00). */
 void RestoreMenuDisplayState_us2(void)
 {
     MenuSystem *pause_state = &g_menu_system;
     VecQuad *dst;
+    Vec4 *src = (&pause_state->saved_camera_pos);
     int mode;
 
-    *(int *)(void *)&g_menu_system = 0;
+    g_menu_system.state = 0;
     gfx_select_packet_buffer_setup();
     dst = (VecQuad *)g_camera.pos;
     qcopy(dst, &pause_state->saved_camera_pos.q);

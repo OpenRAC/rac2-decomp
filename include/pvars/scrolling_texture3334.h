@@ -5,7 +5,7 @@
 
 /*
  * Class 3334.
- * Its update: scrolling_l09_texture_update.
+ * Its update: scrolling_texture_update_l09.
  */
 typedef struct ScrollingTexture3334Vars {
     /* 0x00 */ s32 texture_index;

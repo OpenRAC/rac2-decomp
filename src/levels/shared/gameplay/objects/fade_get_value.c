@@ -5,7 +5,7 @@
 extern float g_fade_level_sda;
 
 /* Resident fade state, addressed through $gp: the value the setter moves, and its flag. */
-extern int ref_L00_0037E670_01;
+extern int g_fade_timer;
 
 /* The same state word where it is NOT small data: the retail materialises its address. */
 extern float g_fade_level;
@@ -30,14 +30,14 @@ void fade_set_level(int raised)
     } else {
         g_fade_level_sda = level;
     }
-    ref_L00_0037E670_01 = 0;
+    g_fade_timer = 0;
 }
 
 /* the reset side: clears the absolute word and the flag */
 void fade_reset_level(void)
 {
     g_fade_level = 0;
-    ref_L00_0037E670_01 = 0;
+    g_fade_timer = 0;
 }
 
 /* records a pair of 16-bit values, then one fixed five-argument engine call */

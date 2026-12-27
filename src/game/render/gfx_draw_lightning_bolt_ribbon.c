@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
-extern void math_interpolate_cubic_curve(void *, void *, void *, void *, void *, float);
 extern void DrawVariableWidthTwoLayerRibbon(void *, int, void *, int);
 
 /* Draws a jagged lightning bolt between two points as a ribbon of 25 shaky points. */

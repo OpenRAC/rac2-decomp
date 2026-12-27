@@ -6,11 +6,11 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "game/enemies.h"
 
 extern float g_trooper_arm_shot_speed __attribute__((sda));
 extern float g_trooper_attack_range __attribute__((sda));
 extern int g_trooper_anim_period __attribute__((sda));
-extern int enemy_check_line_of_sight(void *, int, int, int);
 extern char *moby_spawn_aimed_effect(void *, void *, float, void *);
 
 typedef struct { char gap[0x2F0]; char *parts[2]; } Parts9708;

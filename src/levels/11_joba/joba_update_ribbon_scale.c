@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/path.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -65,14 +66,14 @@ void joba_update_ribbon_scale(Moby *moby)
     if (previous != state->previous) {
         int i;
         LevelPath *dst;
-        u8 *vertex;
+        Vec4A *vertex;
         dst=(unsigned char *)g_paths_l11[state->area_path];
         for (i=0;i<dst->count;i++) {
             vertex=(unsigned char *)&dst->points[i];
             FastVecSub(vector,vertex,g_moby_pool_start_l11[state->center_moby].position);
             FastVecScale(vector,vector,state->previous/previous);
             FastVecAdd(vertex,g_moby_pool_start_l11[state->center_moby].position,vector);
-            *(float *)(vertex + 8)=g_moby_pool_start_l11[state->center_moby].position[2];
+            vertex->z=g_moby_pool_start_l11[state->center_moby].position[2];
         }
         vec_scale_to_length(&g_moby_pool_start_l11[state->center_moby].rest[138],&g_moby_pool_start_l11[state->center_moby].rest[138],state->previous);
         vec_scale_to_length(&g_moby_pool_start_l11[state->center_moby].rest[154],&g_moby_pool_start_l11[state->center_moby].rest[154],state->previous);

@@ -15,7 +15,7 @@
 #include "game/particles.h"
 #include "game/collision.h"
 #include "structs/collision.h"
-
+#include "game/enemies.h"
 
 /* A 0x80-byte record of the level table at g_cuboids_l13; its point is at +0x30. */
 typedef struct { u8 pad0[0x30]; VecQuad v; u8 pad40[0x40]; } L13Cam;
@@ -31,15 +31,10 @@ extern char g_str_guard_msg_d[];
 extern char g_str_guard_msg_e[];
 
 extern void STUB_printf(void *);
-extern int rps_judge(void *);
-extern int guard_init_check(void *);
-extern int AdvancePathWaypoint(void *, void *);
-extern void moby_turn_toward_hero(void *);
-extern void guard_update_hit_timer(void *);
 
 /* The per-frame update of the level-13 guard: the action states (+0x95) first, then the
    animation states (+0x20), then the shared timer update. */
-void guard_l13_update(Moby *moby)
+void guard_update_l13(Moby *moby)
 {
     float scratch_mtx[16] __attribute__((aligned(16)));
     float shot_dir[4];
@@ -588,7 +583,7 @@ void guard_l13_update(Moby *moby)
         if (pvars->on_curved_ground != 0) {
             creature_move_along_ground(moby, scratch_mtx);
         } else {
-            moby_l01_turn_toward_target(moby, scratch_mtx);
+            moby_turn_toward_target_l01(moby, scratch_mtx);
         }
         if (pvars->on_curved_ground != 0) {
             if (vec_distance_xy(moby->position, scratch_mtx) < 0.9f) {
@@ -616,7 +611,7 @@ void guard_l13_update(Moby *moby)
         if (pvars->on_curved_ground != 0) {
             creature_move_along_ground(moby, scratch_mtx);
         } else {
-            moby_l01_turn_toward_target(moby, scratch_mtx);
+            moby_turn_toward_target_l01(moby, scratch_mtx);
         }
         if (pvars->on_curved_ground != 0) {
             if (vec_distance_xy(moby->position, scratch_mtx) < 0.9f) {
@@ -908,7 +903,7 @@ void guard_l13_update(Moby *moby)
         break;
     case GUARD_RUNS_TO_WARN_POINT:
         *(VecQuad *)scratch_mtx = ((L13Cam *)g_cuboids_l13)[pvars->warn_point].v;
-        moby_l01_turn_toward_target(moby, scratch_mtx);
+        moby_turn_toward_target_l01(moby, scratch_mtx);
         if (vec_distance_xy(moby->position, scratch_mtx) < 0.5f) {
             pvars->has_noticed = 1;
             moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);

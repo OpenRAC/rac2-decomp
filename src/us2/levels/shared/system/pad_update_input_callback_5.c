@@ -8,12 +8,12 @@
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
+#include "structs/menu.h"
 #include "structs/particles/fading_drift_alt.h"
 #include "structs/particles/growing_fading.h"
 #include "vector_math.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
-
 
 /* ---- Particles ---- */
 
@@ -26,19 +26,12 @@
 
 /* ---- Path ---- */
 
-
 /* Moves an index of a list by delta. With wrap it goes round, else it stops at the ends. */
 /* Moves a point along a path; returns whether it came to the end. */
 /* Gives the nearest place on a piece of a path, and returns how far it is. */
 
-
 /* rac1-decomp src/core/001138A8.c: func_001138A8 */
 /* ---- Pause menu ---- */
-
-typedef struct MenuPage {
-    /* 0x00 */ u8 unk_00[0xE0];
-    /* 0xE0 */ struct MenuPage *back; /* the page for the back button, 0: none */
-} MenuPage;
 
 /* The first part of PauseMenu in src/game/particles/part_update_fading_drift_alt.c. KEPT: a shorter copy, since the
    object notes the size of an extern. */
@@ -50,20 +43,13 @@ typedef struct {
     /* 0x134 */ s32 close_locked; /* not 0: the buttons do not close the menu */
 } PauseMenu;
 
-
 extern PauseMenu g_menu_system_l00;
-
 
 extern void SetupGifPaging(long arg);
 /* KEPT: the same two by other linker names, which are part of the object. */
 
 /* These call into the module: they draw a part of the menu, */
-extern void level_l00_call_module_handler(void);
-extern void level_l00_call_module_handler_2(void);
-extern void level_l00_call_module_handler_4(void);
 /* and these give it the pressed buttons. */
-extern int level_l00_call_module_handler_with_arg(int pressed);
-extern int level_l00_call_module_handler_with_arg_3(int pressed);
 
 /*
  * The functions that handle the buttons of a page are alike. Triangle goes to the page before this one, or returns -1
@@ -73,7 +59,7 @@ extern int level_l00_call_module_handler_with_arg_3(int pressed);
  */
 
 /* Handles the buttons of a page. */
-int pad_l00_update_input_callback_5_us2(void)
+int pad_update_input_callback_5_l00_us2(void)
 {
     int result = 0;
     int pressed = g_pad_state.pressed_unmasked;
@@ -95,31 +81,31 @@ done:
     if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
     } else {
-        level_l00_call_module_handler_with_arg_3(pressed);
+        ui_update_sound_screen_l00(pressed);
     }
     return result;
 }
 
 /* Draws a part of the menu. Returns 0. */
-int level_l00_run_setup_return_zero_7_us2(void)
+int level_run_setup_return_zero_7_l00_us2(void)
 {
     SetupGifPaging(0);
-    level_l00_call_module_handler_4();
+    ui_draw_sound_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Draws a part of the menu. Returns 0. */
-int level_l00_run_setup_return_zero_8_us2(void)
+int level_run_setup_return_zero_8_l00_us2(void)
 {
     SetupGifPaging(0);
-    level_l00_call_module_handler();
+    ui_draw_progressive_scan_screen_l00();
     DoGifPaging();
     return 0;
 }
 
 /* Handles the buttons of a page. */
-int pad_l00_update_input_callback_6_us2(void)
+int pad_update_input_callback_6_l00_us2(void)
 {
     int result = 0;
     int pressed = g_pad_state.pressed_unmasked;
@@ -141,16 +127,16 @@ done:
     if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
     } else {
-        level_l00_call_module_handler_with_arg(pressed);
+        ui_update_widescreen_screen_l00(pressed);
     }
     return result;
 }
 
 /* Draws a part of the menu. Returns 0. */
-long setup_l00_run_three_return_zero_us2(void)
+long setup_run_three_return_zero_l00_us2(void)
 {
     SetupGifPaging(0);
-    level_l00_call_module_handler_2();
+    ui_draw_widescreen_screen_l00();
     DoGifPaging();
     return 0;
 }

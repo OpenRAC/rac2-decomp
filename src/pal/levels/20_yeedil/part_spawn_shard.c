@@ -27,8 +27,8 @@ extern Vec4 g_zero_vector_l20;
 extern void part_spawn_growing_puff_pal(char *, char *, int, int, int, float);
 
 /* Spawns a small particle at the moby with random speed and lifetime (PAL: 50 Hz lifetime). */
-void part_spawn_shard_pal(char *shard_arg) {
-    Moby *moby = shard_arg;
+void part_spawn_shard_pal(char *mobyArg) {
+    Moby *moby = mobyArg;
     float speed;
     int lifetime;
     int colors[2];

@@ -41,11 +41,6 @@ extern const QueryParams g_shot_query_params;
 extern CollisionHit g_collision_hit;
 extern int g_shot_moby_initialized SDATA(D_001AFDF4);
 
-extern void spark_spawn_targeted(void *, void *, int);
-extern void part_spawn_spark_burst(void *);
-extern void spark_destroy_moby_free_slot(void *);
-extern void spark_update_targeted(void *);
-extern void glow_ring_update_entries(void *);
 extern int coll_process_hit(void *, float, int, void *, int);
 extern Moby *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, void *,
                            float, float, float, int, void *);

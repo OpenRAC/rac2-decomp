@@ -3,6 +3,8 @@
 
 #include "structs/moby_blocks.h"
 
+struct Moby;
+
 /*
  * Class 3577.
  * Its update: UpdateJobaCombatActor.
@@ -16,7 +18,7 @@ typedef struct JobaFighterVars {
     /* 0x204 */ u8 pad_204[0xC];
     /* 0x210 */ AimTarget aim;
     /* 0x230 */ f32 goal[4];
-    /* 0x240 */ s32 target;
+    /* 0x240 */ struct Moby *target;
     /* 0x244 */ s32 group;
     /* 0x248 */ f32 turn_rate;
     /* 0x24C */ s32 unk_24C;

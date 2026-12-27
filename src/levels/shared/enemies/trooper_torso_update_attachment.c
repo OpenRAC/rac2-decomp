@@ -6,10 +6,10 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/animation.h"
+#include "game/enemies.h"
+#include "game/gameplay.h"
 
 /* Keep the attachment and random-angle paths separate, as in retail. */
-extern void level_apply_colour_tint(char *);
-extern void trooper_draw_flame_sprays(char *);
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
 /* Keeps the trooper torso attached to the enemy and turns its head and arms toward the hero. */

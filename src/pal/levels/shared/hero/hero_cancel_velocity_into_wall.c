@@ -10,7 +10,7 @@ void hero_cancel_velocity_into_wall_pal(void)
 {
     float distance;
     float angle;
-    float value;
+    float push_amount;
     float vector[4] __attribute__((aligned(16)));
 
     if (g_hero.air_frames == 0)
@@ -30,9 +30,9 @@ void hero_cancel_velocity_into_wall_pal(void)
     qcopy(vector, g_hero.wall_contact_normal);
     vector[2] = 0.0f;
     sceVu0Normalize((int *)vector, (int *)vector);
-    value = -g_hero.motion.velocity[0] * vector[0] - g_hero.motion.velocity[1] * vector[1];
-    if (value > 0.0f) {
-        FastVecScale(vector, vector, value);
+    push_amount = -g_hero.motion.velocity[0] * vector[0] - g_hero.motion.velocity[1] * vector[1];
+    if (push_amount > 0.0f) {
+        FastVecScale(vector, vector, push_amount);
         FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, vector);
         g_hero.motion.velocity[2] -= 0.0432f;
     }

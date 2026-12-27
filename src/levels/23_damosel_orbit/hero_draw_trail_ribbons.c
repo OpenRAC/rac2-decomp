@@ -36,7 +36,7 @@ extern s32 g_trail_color_start __attribute__((sda));
 
 extern s32 g_trail_color_end __attribute__((sda));
 
-extern float g_trail_l23_uv_scroll __attribute__((sda));
+extern float g_trail_uv_scroll_l23 __attribute__((sda));
 
 extern float g_trail_uv_scroll_speed __attribute__((sda));
 
@@ -116,12 +116,12 @@ void hero_draw_trail_ribbons(Moby *moby) {
         light_green = g_trail_width_b + f;
         f = math_random_float_range(0.0f, g_trail_width_c * 0.5f);
         light_blue = g_trail_width_c + f;
-        g_effect_sound_handle_a = part_l00_alloc_effect_slot_2(light_position, 20.0f, 0.0f, light_red, light_green, light_blue);
-        g_trail_l23_uv_scroll = g_trail_l23_uv_scroll - g_trail_uv_scroll_speed;
+        g_effect_sound_handle_a = part_alloc_effect_slot_2_l00(light_position, 20.0f, 0.0f, light_red, light_green, light_blue);
+        g_trail_uv_scroll_l23 = g_trail_uv_scroll_l23 - g_trail_uv_scroll_speed;
         g_star_quad_scale = g_mothership_scale_factor * 0.94f;
         pvars = ((Moby *)moby)->pvars;
-        if (g_trail_l23_uv_scroll <= -6.0f) {
-            g_trail_l23_uv_scroll = g_trail_l23_uv_scroll + 6.0f;
+        if (g_trail_uv_scroll_l23 <= -6.0f) {
+            g_trail_uv_scroll_l23 = g_trail_uv_scroll_l23 + 6.0f;
         }
         i = moby->state_time % (g_spinning_quad_period >> 2);
         pvars->alpha = g_trail_initial_alpha;
@@ -178,8 +178,8 @@ void hero_draw_trail_ribbons(Moby *moby) {
                 quad.uv[1][1] = 1.0f;
                 quad.uv[2][1] = 0.0f;
                 quad.uv[3][1] = 1.0f;
-                quad.uv[2][0] = quad.uv[3][0] = g_trail_l23_uv_scroll + 1.0f;
-                quad.uv[0][0] = quad.uv[1][0] = g_trail_l23_uv_scroll;
+                quad.uv[2][0] = quad.uv[3][0] = g_trail_uv_scroll_l23 + 1.0f;
+                quad.uv[0][0] = quad.uv[1][0] = g_trail_uv_scroll_l23;
                 draw_world_quad(&quad, 0, 0);
             }
         }

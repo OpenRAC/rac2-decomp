@@ -15,21 +15,21 @@ extern int g_trooper_rearm_timer_init __attribute__((sda));
 
 
 /* Re-arms the frame's four spawn slots, bumps the object's counter and re-runs the stage. */
-void trooper_rearm_spawn_timers_pal(Moby *object) {
-    TrooperVars *frame = object->pvars;
+void trooper_rearm_spawn_timers_pal(Moby *moby) {
+    TrooperVars *vars = moby->pvars;
 
-    if (frame->was_woken != 0) {
-        frame->was_woken = 0;
-        if (frame->alert_timer < PAL_FRAMES(g_trooper_rearm_threshold))
-            frame->alert_timer =
+    if (vars->was_woken != 0) {
+        vars->was_woken = 0;
+        if (vars->alert_timer < PAL_FRAMES(g_trooper_rearm_threshold))
+            vars->alert_timer =
                 PAL_FRAMES(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max));
     }
-    if (FastDecTimer(&frame->alert_timer) == 0)
-        frame->look_timer = PAL_FRAMES(g_trooper_rearm_timer_init);
-    FastDecTimer(&frame->attack_delay);
-    FastDecTimer(&frame->rest_timer);
-    FastDecTimer((u16 *)&frame->look_timer);
-    if (object->state_time <= 0xFFFE)
-        object->state_time = object->state_time + 1;
-    joint_turn_set_cheat_scale((s32)frame->torso, &frame->more.torso_joint.manip.joint, 4, 1, 1.9f);
+    if (FastDecTimer(&vars->alert_timer) == 0)
+        vars->look_timer = PAL_FRAMES(g_trooper_rearm_timer_init);
+    FastDecTimer(&vars->attack_delay);
+    FastDecTimer(&vars->rest_timer);
+    FastDecTimer((u16 *)&vars->look_timer);
+    if (moby->state_time <= 0xFFFE)
+        moby->state_time = moby->state_time + 1;
+    joint_turn_set_cheat_scale((s32)vars->torso, &vars->more.torso_joint.manip.joint, 4, 1, 1.9f);
 }

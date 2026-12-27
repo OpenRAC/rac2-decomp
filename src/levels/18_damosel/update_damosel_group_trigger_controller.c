@@ -13,14 +13,15 @@
 #include "game/save.h"
 #include "game/render.h"
 #include "game/audio.h"
+#include "game/particles.h"
 
 extern u16 *g_moby_group_lists_l18[];
 extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
 extern s32 g_moby_group_count_l18[] __attribute__((sda));
 extern s32 g_state_random_range __attribute__((sda));
 extern s32 g_reset_sequence_stage __attribute__((sda));
-extern u8 g_hero_l18_reset_position[] SDATA(D_L18_001B0500);
-extern u8 g_hero_l18_reset_direction[] SDATA(D_L18_001B0510);
+extern u8 g_hero_reset_position_l18[] SDATA(D_L18_001B0500);
+extern u8 g_hero_reset_direction_l18[] SDATA(D_L18_001B0510);
 extern s32 g_level_frame_count_l18[] __attribute__((sda));
 extern s32 g_weapon_wheel_slot_seven_l18[] __attribute__((sda));
 extern s32 g_current_game_mode_l18[] __attribute__((sda));
@@ -31,19 +32,6 @@ extern u8 g_game_flag_table[];
 extern RequestQueue g_request_queue_l18;
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_trigger_event_flags[] __attribute__((sda));
-
-extern void owner_set_word(void *, void *);
-extern void protopet_reset_group_members(void *);
-extern int SelectGroupMembersAndTarget(void *, int);
-extern void protopet_wake_group_members(void *);
-extern void L18_DisableModeGroups(void *, int);
-extern void moby_set_color_effect(void *, int);
-extern void part_update_timed_sequence(void *);
-extern void part_start_timed_sequence(void *);
-extern void DrawSegmentedBeams(void *);
-extern void protopet_clear_link_minus_one(void *);
-extern void protopet_clear_link_zero(void *);
-
 
 /* Returns the address of the flag for one of the four enemy groups, in the halfword array at
    state+0xA0. */
@@ -98,7 +86,7 @@ void UpdateDamoselGroupTriggerController(Moby *object)
                  entry++) {
                 entity = &g_moby_pool_start_l18[0][*entry & 0x7FFF];
                 if (!entity) break;
-                owner_set_word(entity, object);
+                option_list_set_marks_selected_l00(entity, object);
             }
         }
         state->is_started = 1;
@@ -126,7 +114,7 @@ void UpdateDamoselGroupTriggerController(Moby *object)
         }
         if (g_game_flag_table[0x9F]) {
             state_set_flag_one();
-            hero_reset_position_and_direction(g_hero_l18_reset_position, g_hero_l18_reset_direction, 0, 1);
+            hero_reset_position_and_direction(g_hero_reset_position_l18, g_hero_reset_direction_l18, 0, 1);
             g_game_flag_table[0x9F] = 0;
             g_reset_sequence_stage = 1;
         }

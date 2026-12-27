@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/vehicles.h"
 
 extern ShipItem g_ship_items_l10[];
 /* Spawn counters: [22..27] per kind, [28] the total. */
@@ -10,7 +11,6 @@ extern int g_level_challenge_state_l10[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_map_play_counts[];
 /* The spawners return the new object, or 0. */
-extern void space_drop_available_reward(char *);
 
 /* Drops a reward at the object: one roll in four picks a kind (an unavailable
    kind falls back to another drop). A nonzero bonus adds a second roll whose

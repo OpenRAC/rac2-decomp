@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Class 401.
  * Its update: mirrored_fragment_update.
@@ -14,7 +16,7 @@ typedef struct MirroredFragmentVars {
     /* 0x30 */ f32 spin_x;
     /* 0x34 */ f32 spin_y;
     /* 0x38 */ f32 spin_z;
-    /* 0x3C */ void *tracked;
+    /* 0x3C */ struct Moby *tracked;
 } MirroredFragmentVars;
 
 #endif /* PVARS_MIRRORED_FRAGMENT_H */

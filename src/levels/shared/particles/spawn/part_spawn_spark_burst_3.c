@@ -52,11 +52,11 @@ typedef struct {
 
 /* The names that end in a number are linker names, one for each unit that calls a function; each comment says which
    function it is. */
-extern void ref_L00_003E4948_00(void); /* not known */
-extern void ref_L00_003E5340_00(void *position, void *velocity, int life, int mode,
+extern void cam_step_toward_goal_any(void); /* not known */
+extern void *part_spawn_spinning_debris(void *position, void *velocity, int life, int mode,
                                 int flag); /* part_spawn_spinning_debris (assumed) */
 /* Draws a sprite (assumed). */
-extern void ref_L00_003E6F48_01(void *position, float size, int color, int alpha, int texture, float angle,
+extern void gfx_draw_camera_facing_sprite_c_any(void *position, float size, int color, int alpha, int texture, float angle,
                                 int unk_kind, float unk_offset);
 
 extern int D_L00_001B2B50_1 __attribute__((sda)); /* g_blast_effect_records, as a number */
@@ -80,7 +80,7 @@ extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float 
 
 /* Makes a cloud of 20 grey puffs and 20 white glows that fly to the side where the camera is, with a flash in the
    middle when has_flash is 1. */
-void part_l00_spawn_spark_burst_3(float *position, int unused, int has_flash)
+void part_spawn_spark_burst_3_l00(float *position, int unused, int has_flash)
 {
     float to_camera[4], velocity[4], point[4];
     float camera_yaw, size, speed, pitch, yaw;
@@ -211,7 +211,7 @@ int moby_is_health_empty(Moby *moby)
 /* Calls a helper and does nothing more. */
 void blast_call_helper_no_args(void)
 {
-    ref_L00_003E4948_00();
+    cam_step_toward_goal_any();
 }
 
 
@@ -296,7 +296,7 @@ void part_spawn_blast_sparks(Moby *moby, float *position)
     vec_scale_to_length(to_camera, to_camera, (distance + distance) * PER_SEC(1));
     FastVecAdd(velocity, velocity, to_camera);
     clamp_vector_length(velocity, velocity, PER_SEC(10));
-    ref_L00_003E5340_00(position, velocity, math_random_int_range(60, 90), 0, 0);
+    part_spawn_spinning_debris(position, velocity, math_random_int_range(60, 90), 0, 0);
     for (; i >= 0; i--) {
         float pitch, yaw, speed;
 
@@ -310,7 +310,7 @@ void part_spawn_blast_sparks(Moby *moby, float *position)
             mode = 1;
         }
         matrix_mul_vec3(random, random, moby->rot_rows);
-        ref_L00_003E5340_00(position, random, math_random_int_range(60, 90), mode, 0);
+        part_spawn_spinning_debris(position, random, math_random_int_range(60, 90), mode, 0);
     }
 }
 
@@ -371,7 +371,7 @@ void blast_draw_pieces(BlastRecord *record)
     for (i = 0; i < BLAST_PIECE_COUNT; i++) {
         piece = (BlastPiece *)(i * sizeof(BlastPiece) + (int)g_blast_owned_piece_pool);
         if (piece->owner == record) {
-            ref_L00_003E6F48_01(piece->position, piece->size, piece->color, piece->alpha, 46, piece->angle,
+            gfx_draw_camera_facing_sprite_c_any(piece->position, piece->size, piece->color, piece->alpha, 46, piece->angle,
                                 piece->unk_70, 0.25f);
         }
     }

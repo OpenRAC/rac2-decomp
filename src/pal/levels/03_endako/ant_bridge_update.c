@@ -32,93 +32,93 @@ extern f32  g_ant_bridge_angle_limit __attribute__((sda));
    does nothing.  The actor's angle is at 0xF4, its rate at 0x74 of the state. */
 void ant_bridge_update_pal(char *moby)
 {
-    Moby *obj = moby;
-    AntBridgeVars *vars = obj->pvars;
+    Moby *self = moby;
+    AntBridgeVars *vars = self->pvars;
     char buf[0x40];
-    char *offset_ptr;
+    char *offset;
 
-    switch (obj->state) {
+    switch (self->state) {
     case 0:
         if (vars->anchor_moby != -1) {
-            moby_set_state(obj, 2, -1);
-            offset_ptr = ((char *)vars->anchor_offset);
-            FastVecSub(offset_ptr, g_moby_pool_start_l03 + vars->anchor_moby * 0x100 + 0x10, obj->position);
+            moby_set_state(self, 2, -1);
+            offset = ((char *)vars->anchor_offset);
+            FastVecSub(offset, g_moby_pool_start_l03 + vars->anchor_moby * 0x100 + 0x10, self->position);
             vars->sound = -1;
             vars->frames = 0;
-            matrix_from_basis_rows(buf, obj->rot_rows);
-            matrix_mul_vec3(offset_ptr, offset_ptr, buf);
+            matrix_from_basis_rows(buf, self->rot_rows);
+            matrix_mul_vec3(offset, offset, buf);
         } else {
-            moby_set_state(obj, 1, -1);
+            moby_set_state(self, 1, -1);
         }
         break;
     case 2: {
-        VoicePoolRow *slot;
+        VoicePoolRow *sound_slot;
 
         if (flag_is_third_pending_set(g_moby_pool_start_l03 + vars->anchor_moby * 0x100) == 0) {
             break;
         }
-        slot = VOICE_ROW(vars->sound);
-        if ((char *)slot->voice.moby != obj || slot->voice.state == VOICE_FREE) {
-            vars->sound = PlayMobySound(0, 4, obj);
+        sound_slot = VOICE_ROW(vars->sound);
+        if ((char *)sound_slot->voice.moby != self || sound_slot->voice.state == VOICE_FREE) {
+            vars->sound = PlayMobySound(0, 4, self);
         }
-        moby_set_state_in_list(obj->group, 4);
-        moby_set_state(obj, 3, -1);
+        moby_set_state_in_list(self->group, 4);
+        moby_set_state(self, 3, -1);
         break;
     }
     case 3: {
-        VoicePoolRow *slot;
-        char *target_pos;
+        VoicePoolRow *sound_slot;
+        char *anchor_pos;
         f32 angle;
         f32 rate;
 
         vars->rate = vars->rate
-            + (obj->rot[1] / (f32)(PAL_FRAMES(g_ant_bridge_divisor)) + PAL_ACCEL(DEG_PER_SEC_SQ(20)));
-        angle = obj->rot[1] + vars->rate;
-        obj->rot[1] = angle;
+            + (self->rot[1] / (f32)(PAL_FRAMES(g_ant_bridge_divisor)) + PAL_ACCEL(DEG_PER_SEC_SQ(20)));
+        angle = self->rot[1] + vars->rate;
+        self->rot[1] = angle;
         if (1.6964601f < angle) {
             if (vars->frames < 5) {
                 if (vars->sound != -1) {
-                    slot = VOICE_ROW(vars->sound);
-                    if ((char *)slot->voice.moby == obj && slot->voice.state != VOICE_FREE) {
+                    sound_slot = VOICE_ROW(vars->sound);
+                    if ((char *)sound_slot->voice.moby == self && sound_slot->voice.state != VOICE_FREE) {
                         snd_stop_voice(vars->sound);
                     }
                 }
                 vars->sound = -1;
-                PlayMobySound(1, 0, obj);
+                PlayMobySound(1, 0, self);
                 vars->frames++;
             }
-            obj->rot[1] = 1.6964601f;
+            self->rot[1] = 1.6964601f;
             rate = vars->rate;
             if (PAL_SPEED(DEG_PER_SEC(2)) < rate) {
                 vars->rate = rate * -0.5f;
             } else {
                 vars->rate = 0;    /* the retail stores the word, not the float */
-                moby_set_state(obj, 5, -1);
+                moby_set_state(self, 5, -1);
             }
         }
-        target_pos = g_moby_pool_start_l03 + vars->anchor_moby * 0x100 + 0x10;
-        matrix_mul_vec3(target_pos, vars->anchor_offset, obj->rot_rows);
-        FastVecAdd(target_pos, target_pos, obj->position);
+        anchor_pos = g_moby_pool_start_l03 + vars->anchor_moby * 0x100 + 0x10;
+        matrix_mul_vec3(anchor_pos, vars->anchor_offset, self->rot_rows);
+        FastVecAdd(anchor_pos, anchor_pos, self->position);
         break;
     }
     case 4: {
-        f32 angle_limit;
+        f32 limit;
         f32 angle;
         f32 rate;
 
-        angle_limit = g_ant_bridge_angle_limit * PI;
+        limit = g_ant_bridge_angle_limit * PI;
         vars->rate = vars->rate
-            + (obj->rot[1] / (f32)(PAL_FRAMES(g_ant_bridge_divisor)) + PAL_ACCEL(DEG_PER_SEC_SQ(20)));
-        angle = obj->rot[1] + vars->rate;
-        obj->rot[1] = angle;
-        if (angle_limit < angle) {
-            obj->rot[1] = angle_limit;
+            + (self->rot[1] / (f32)(PAL_FRAMES(g_ant_bridge_divisor)) + PAL_ACCEL(DEG_PER_SEC_SQ(20)));
+        angle = self->rot[1] + vars->rate;
+        self->rot[1] = angle;
+        if (limit < angle) {
+            self->rot[1] = limit;
             rate = vars->rate;
             if (PAL_SPEED(DEG_PER_SEC(2)) < rate) {
                 vars->rate = rate * -0.5f;
             } else {
                 vars->rate = 0;    /* the retail stores the word, not the float */
-                moby_set_state(obj, 5, -1);
+                moby_set_state(self, 5, -1);
             }
         }
         break;

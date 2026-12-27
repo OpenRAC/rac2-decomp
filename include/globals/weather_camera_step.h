@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/vector.h"
 
-/* The record of g_weather_l01_camera_step: how the camera moved in this frame; the falling particles are moved along with it. */
+/* The record of g_weather_camera_step_l01: how the camera moved in this frame; the falling particles are moved along with it. */
 typedef struct WeatherCameraStep {
     /* 0x000 */ VecQuad vec;
 } WeatherCameraStep;

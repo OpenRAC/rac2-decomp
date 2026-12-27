@@ -5,10 +5,10 @@
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/camera.h"
+#include "game/gameplay.h"
 
 /* The EE assigns the integer and floating arguments in separate register banks. */
 extern Moby *SelectBestTargetInCone(void *, void *, float, float, int *, int, int, int, float, float, float, int, void *);
-
 
 /* Finds what the hero is aiming at (the locked-on target or the best one in range) and stores the aim direction. */
 void UpdateHeroAimTarget(float range, float angle, float elevation)

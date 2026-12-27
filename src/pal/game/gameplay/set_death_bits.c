@@ -13,6 +13,7 @@ extern CheckpointState g_level_state;
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
+#include "game/gameplay.h"
 
 void gfx_pack_render_command_fields(unsigned long long *command_words, unsigned long long upper_field, unsigned long long middle_field, unsigned long long low_field, unsigned long long tail_field);
 
@@ -43,7 +44,6 @@ extern unsigned char g_mission_flags[] MACRO_ADDR, g_moby_group_flags[] MACRO_AD
 extern int g_hero_health_percent;
 extern void moby_count_kill_or_event_pal(Moby *, int);
 extern void STUB_printf(char *, int, int, int);
-extern int stat_scale_by_nibble_lookup(char *, int, int);
 extern void level_forward_value_b_pal(int);
 extern void moby_spawn_bolt_pickups_pal(Moby *, int, int, int, int, int, float);
 

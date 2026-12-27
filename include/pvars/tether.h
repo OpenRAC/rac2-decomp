@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+struct Moby;
+
 /*
  * Class 2726.
  * Its update: tether_update.
@@ -17,7 +19,7 @@ typedef struct TetherVars {
     /* 0x44 */ f32 radius;
     /* 0x48 */ f32 yaw_goal;
     /* 0x4C */ u8 pad_4C[0x8];
-    /* 0x54 */ void *effect_moby;
+    /* 0x54 */ struct Moby *effect_moby;
     /* 0x58 */ s32 sound;
     /* 0x5C */ u8 pad_5C[0x4];
 } TetherVars;

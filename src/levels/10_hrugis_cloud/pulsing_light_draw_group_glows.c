@@ -8,7 +8,7 @@
 typedef struct {
     u8 pad00[0x268];
     f32 phase;
-} Vars;
+} PulsingLightGroupVars2;
 
 
 extern u16 *g_moby_group_lists_l10[];
@@ -21,7 +21,7 @@ void pulsing_light_draw_group_glows(Moby *moby)
     u16 *first = g_moby_group_lists_l10[moby->group];
     u16 *list;
     Moby *target;
-    Vars *vars;
+    PulsingLightGroupVars2 *vars;
     u32 color;
 
     if (first != 0) {

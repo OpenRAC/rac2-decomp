@@ -31,12 +31,12 @@ extern int g_menu_text_id[];
 /* Runs the timed text pages (such as the credits): each page shows a text for a while, scrolls it, then moves to the next. Holding buttons speeds it up and the player can leave early. */
 int UpdateTimedTextPages_us2(PageC3 *menu)
 {
-    int fast_forward, previous, value, result;
+    int fast, previous, value, result;
     InputC3 *pad = g_pad_state;
     CtxC3 *ctx = g_menu_system;
     u8 *owner;
-    fast_forward = (pad->held & 15) == 15;
-    if (!ctx->mode || (fast_forward && ((u32)pad->held & 16))) {
+    fast = (pad->held & 15) == 15;
+    if (!ctx->mode || (fast && ((u32)pad->held & 16))) {
         if ((((u32 *)&pad->held)[1] & 0x900) && !ctx->active) return 1;
         {
             u8 *pad2 = g_pad_state;
@@ -57,7 +57,7 @@ back_done:
     }
     previous = menu->timer;
     menu->timer = previous - 1;
-    if (fast_forward) menu->timer = previous - 2;
+    if (fast) menu->timer = previous - 2;
     if (menu->timer < 0) menu->timer = 0;
     switch (menu->state) {
     case 0:
@@ -83,7 +83,7 @@ back_done:
     case 17:
         previous = menu->scroll;
         menu->scroll = previous + 10;
-        if (fast_forward) menu->scroll = previous + 20;
+        if (fast) menu->scroll = previous + 20;
         if (menu->done) {
             menu->timer = 180;
             ++menu->state;

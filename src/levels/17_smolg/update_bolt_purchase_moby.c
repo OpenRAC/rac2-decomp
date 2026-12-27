@@ -30,7 +30,7 @@ extern s32 g_player_bolts MACRO_ADDR; /* the player's bolts */
 extern s32 g_current_game_mode_l17 MACRO_ADDR, g_cuboids_l17 MACRO_ADDR, g_moby_pool_start_l17 MACRO_ADDR;
 extern RequestQueue g_request_queue_l17;
 
-extern VendorPriceTable g_vendor_l17_price_table;
+extern VendorPriceTable g_vendor_price_table_l17;
 extern s32 g_vendor_price_low NOT_SDA, g_vendor_price_high NOT_SDA;
 #define PRICE_LT(m) (g_price_use_high_flag ? (m) < g_vendor_price_high : (m) < g_vendor_price_low)
 
@@ -90,21 +90,21 @@ void UpdateBoltPurchaseMoby(Moby *obj) {
     case 3:
         {
             s32 bolts = g_player_bolts;
-            if (g_price_use_high_flag ? g_vendor_l17_price_table.price_high < bolts : g_vendor_l17_price_table.price < bolts) {
+            if (g_price_use_high_flag ? g_vendor_price_table_l17.price_high < bolts : g_vendor_price_table_l17.price < bolts) {
                 moby_set_state(obj, 4, -1);
                 break;
             }
         }
         if (hero_is_reachable_for_count(obj, 10, 4.f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27d7, g_price_use_high_flag ? g_vendor_l17_price_table.price_high : g_vendor_l17_price_table.price, -1);
+            text_print_localized_formatted(0x27d7, g_price_use_high_flag ? g_vendor_price_table_l17.price_high : g_vendor_price_table_l17.price, -1);
             level_apply_index_for_key(obj);
         }
         break;
     case 4:
         {
             s32 bolts = g_player_bolts;
-            if (g_price_use_high_flag ? bolts < g_vendor_l17_price_table.price_high : bolts < g_vendor_l17_price_table.price) {
+            if (g_price_use_high_flag ? bolts < g_vendor_price_table_l17.price_high : bolts < g_vendor_price_table_l17.price) {
                 module_call_table_handler(180);
                 moby_set_state(obj, 3, -1);
                 break;
@@ -112,7 +112,7 @@ void UpdateBoltPurchaseMoby(Moby *obj) {
         }
         if (hero_is_reachable_for_count(obj, 10, 4.f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27d8, g_price_use_high_flag ? g_vendor_l17_price_table.price_high : g_vendor_l17_price_table.price, -1);
+            text_print_localized_formatted(0x27d8, g_price_use_high_flag ? g_vendor_price_table_l17.price_high : g_vendor_price_table_l17.price, -1);
             level_apply_index_for_key(obj);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l17, 0x8a)) {
                 req_push_queue(&g_request_queue_l17, 0x12);

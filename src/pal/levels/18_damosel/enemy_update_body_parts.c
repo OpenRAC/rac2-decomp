@@ -21,24 +21,24 @@ extern s32 g_moby_group_count_l18[] __attribute__((sda));
 
 /* Updates the enemy's body each frame: runs its animation helpers, clears its hit flags, and switches it to a new state when the hero's spot is close. (PAL version) */
 void enemy_update_body_parts_pal(u8 *moby) {
-    Moby *obj = moby;
-    u8 *vars = obj->pvars;
+    Moby *thisMoby = moby;
+    u8 *vars = thisMoby->pvars;
     gfx_update_color_fade_pal(moby, vars + 0x50);
-    joint_turn_update(obj, vars + 0x680, 1, 0.0432f,
+    joint_turn_update(thisMoby, vars + 0x680, 1, 0.0432f,
                   PAL_ACCEL(0.3f));
-    joint_turn_update(obj, vars + 0x600, 0, 0.0432f,
+    joint_turn_update(thisMoby, vars + 0x600, 0, 0.0432f,
                   PAL_ACCEL(0.3f));
-    value_set_and_smooth_pal(obj, vars + 0x770, 2, 1, 2.5f);
-    if (obj->state_time <= 0xFFFE) {
-        obj->state_time = obj->state_time + 1;
+    value_set_and_smooth_pal(thisMoby, vars + 0x770, 2, 1, 2.5f);
+    if (thisMoby->state_time <= 0xFFFE) {
+        thisMoby->state_time = thisMoby->state_time + 1;
     }
     *(u16 *)(vars + 0x766) = 0;
     *(u16 *)(vars + 0x768) = 0;
     *(u16 *)(vars + 0x76A) = 0;
-    if (obj->in_view != 0) {
-        if (fast_vec_dist(obj->position, &g_camera_eye_alt4) < 24.0f) {
-            moby_update_ground_check(obj);
-            obj->shadow_range = 0x16;
+    if (thisMoby->in_view != 0) {
+        if (fast_vec_dist(thisMoby->position, &g_camera_eye_alt4) < 24.0f) {
+            moby_update_ground_check(thisMoby);
+            thisMoby->shadow_range = 0x16;
         }
     }
 }

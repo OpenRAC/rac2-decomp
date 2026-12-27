@@ -8,18 +8,18 @@
 void moby_init_first_frame_pal(char *object)
 {
     Moby *o = object;
-    ChargingWeaponVars *vars = o->pvars;
+    ChargingWeaponVars *q = o->pvars;
 
     if (o->state)
         return;
 
-    vars->timer_08 = 53;
-    vars->timer_10 = 42;
-    vars->cooldown = 0;
-    vars->unk_0C = -1;
-    vars->is_charging = 0;
+    q->timer_08 = 53;
+    q->timer_10 = 42;
+    q->cooldown = 0;
+    q->unk_0C = -1;
+    q->is_charging = 0;
     o->state = 1;
-    vars->rumble = -1;
+    q->rumble = -1;
 
     o->scale = o->pclass->scale * 0.8f;
 }

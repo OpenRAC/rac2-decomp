@@ -106,7 +106,7 @@ void snivelak_switch_fly_hover_state(Moby *moby)
             vars->has_started = 1;
             if (moby->next_seq != 0x16)
                 anim_start_blended(moby, 0x16, 0, 0x1E);
-            if (*(u8 *)((vars->body) + 0x43) == 0xA)
+            if (vars->body->next_seq == 0xA)
                 anim_start_blended(vars->body, 0, 0, 0x1E);
         }
     }
@@ -227,7 +227,7 @@ void snivelak_part_update(Moby *moby)
             snivelak_spawn_rock_projectile(moby, 0);
         moby_update_ground_check(moby);
     }
-    gfx_update_color_fade(moby, (u8 *)state + 0x50);
+    gfx_update_color_fade(moby, &state->fade);
     value = moby_pack_handle(moby);
     if (state->body) moby_set_light_color(state->body, value);
     if (state->first_light) moby_set_light_color(state->first_light, value);
@@ -237,7 +237,7 @@ void snivelak_part_update(Moby *moby)
 }
 
 /* Aims the turret part at the hero and swivels it, limited to a safe angle. */
-void turret_l16_aim_at_hero(Moby *moby)
+void turret_aim_at_hero_l16(Moby *moby)
 {
     float partPos[4];
     float target[4];

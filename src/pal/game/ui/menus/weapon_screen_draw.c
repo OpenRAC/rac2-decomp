@@ -19,7 +19,7 @@
 extern ItemGridEntry g_item_grid_entries[];
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern int g_help_entry_state[],g_item_ammo_counts[];
-extern WeaponRow ref_PAL_00349AB8_04[];
+extern WeaponRow g_weapon_table[];
 extern int stub_empty_19(void *);
 extern void *ref_PAL_00349AB8_05[];
 extern void weapon_screen_update_marks(void *),weapon_screen_update_detail(void *);
@@ -53,7 +53,7 @@ void weapon_screen_draw_pal(UiWeaponScreen *menu)
     *((int *)widget_get_colors((menu->extra_sprites)))=0x60241700;
     widget_set_visible(&menu->experience,0);widget_set_visible(&menu->icon,0);
     if(g_item_owned_flags[*idPtr]) {
-     WeaponRow *weapons=(WeaponRow *)&ref_PAL_00349AB8_04[0].is_weapon;
+     WeaponRow *weapons=(WeaponRow *)&g_weapon_table[0].is_weapon;
      unsigned char *slots=g_item_slot_to_record;
      icon_set(&menu->icon,weapons[slots[*idPtr]].icon,0);
 
@@ -75,7 +75,7 @@ void weapon_screen_draw_pal(UiWeaponScreen *menu)
      }
      if(g_item_ammo_counts[*idPtr]==0) {
       unsigned char *currentSlots=g_item_slot_to_record;
-      WeaponRow *currentWeapons=(WeaponRow *)&ref_PAL_00349AB8_04[0].is_weapon;
+      WeaponRow *currentWeapons=(WeaponRow *)&g_weapon_table[0].is_weapon;
       if(currentWeapons[currentSlots[*idPtr]].round_price!=0) *((int *)widget_get_colors(menu->extra_sprites))=0x60202080;
      }
      widget_set_visible(&menu->icon,1);

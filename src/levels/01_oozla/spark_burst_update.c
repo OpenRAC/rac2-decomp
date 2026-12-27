@@ -13,7 +13,7 @@ extern void *part_spawn_object_following_effect(void *, void *, s32, f32, s32, s
 extern char *SpawnExplosion(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
 extern void SpawnTintedEffects(void *, void *, f32, s32, s32, void *, f32, f32, u32, f32, s32);
 /* Waits for a hit, then bursts into sparks and sound and removes itself or stays in a final state. */
-void spark_l01_burst_update(void *moby_arg) {
+void spark_burst_update_l01(void *moby_arg) {
     Vec4 offset, tmp, up;
     f32 direction[4] __attribute__((aligned(16)));
     Moby *obj=moby_arg;

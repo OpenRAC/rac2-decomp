@@ -10,20 +10,14 @@
 #include "game/audio.h"
 #include "game/ui.h"
 #include "game/collision.h"
-
+#include "game/particles.h"
 
 /* The colours are one block: element 0 is the one-instruction load the delay slot
  * can take, while +4/+8/+12 are the backend's two-instruction form. */
 extern int g_level_frame_count[] __attribute__((sda));
 extern int g_thermanator_beam_colors[] __attribute__((sda));
 
-extern float game_get_override_value(float);
 extern void CalculateAimedLaunchVelocity(void *, void *, char *, float, float, float, float, char *);
-extern void moby_set_entry_list_flag_byte(int, int);
-extern char *part_spawn_flying_chunk_b(int, void *, void *);
-extern char *part_spawn_flying_chunk_a(int, void *, void *);
-extern int gfx_blend_colors_by_cycle(int, int, int, int);
-extern void moby_update_attached_effect_by_state(char *);
 
 typedef struct TargetVars {
     char pad0[0x14];
@@ -71,7 +65,7 @@ void thermanator_update(Moby *moby)
     coll_trace_projectile_to_impact(muzzle_pos, launch_velocity, vars->endpoint, vars->normal, moby, &vars->hit, 0, PER_SEC_SQ(11));
     hit = vars->hit;
     if (hit != 0) {
-        if (((MobyClass *)hit->pclass)->type == 18) {
+        if (((MobyClass *)hit->pclass)->type == MOBY_TYPE_WATER) {
             TargetVars *target = hit->pvars;
             target->maximum = 25;
             if (vars->hit->group != 255) {

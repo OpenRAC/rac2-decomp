@@ -15,9 +15,8 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
-
-extern void DeleteMoby(void *object);
-extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+#include "game/moby.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDrawVars {
@@ -280,10 +279,7 @@ extern float g_blast_uv_angles_l00[137][2];
 extern Moby *g_nearby_mobys_l00[];
 extern PointLight g_point_lights_l00[];
 extern int g_lightning_burst_object __attribute__((sda));
-extern void part_claim_lightning_bolt(char *, Vec4 *, int);
-extern void part_claim_debris_piece(char *);
 extern int coll_process_hit(Vec4 *, float, int, char *, HitInfo *);
-extern void make_hit_descriptor(char *, int, int, Quad16 *, float);
 /* Retail passes the object in $a0 although the matched definition in src/game/hero/hero_check_hit_by_object.c
    takes no parameters, so this caller declares it without a prototype. */
 extern void math_init_random_direction_table();
@@ -292,7 +288,6 @@ extern void part_update_debris_pieces(int);
 extern void part_update_trail_nodes(s8 *);
 extern void part_update_lightning_bolts(char *);
 /* The binder: gfx_add_draw_callback_third in most programs, a per-level variant in levels 08, 09, 19 and 30. */
-extern void ref_L00_003F0CC8_00(void (*)(void *), void *);
 extern void gfx_update_screen_fade(void *);
 
 /* Updates the lightning burst around the hero: sparks fly out, then nearby enemies are hurt and pushed away, then the glow fades and the object removes itself. */
@@ -421,5 +416,5 @@ void hero_lightning_burst_update(Moby *object)
     part_update_debris_pieces((int)object);
     part_update_trail_nodes((s8 *)object);
     part_update_lightning_bolts(object);
-    ref_L00_003F0CC8_00(gfx_update_screen_fade, object);
+    gfx_register_overlay_draw_callback(gfx_update_screen_fade, object);
 }

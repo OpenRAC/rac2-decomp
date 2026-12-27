@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/camera.h"
 #include "structs/gs_packet.h"
-#include "pvars/part_l16_spawn_explosion_burst.h"
+#include "pvars/part_spawn_explosion_burst_l16.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -11,7 +11,7 @@
 #include "game/moby.h"
 #include "globals/path_entry_entry_data.h"
 #include "structs/world_quad.h"
-typedef struct { Vec4 row[3]; Vec4 position; } Frame;
+typedef struct { Vec4 row[3]; Vec4 position; } GfxJitteredBillboardFrame;
 extern Vec4 g_stream_billboard_quad_corners[4];
 
 extern char g_stream_billboard_camera_block[];
@@ -24,9 +24,8 @@ extern CameraSystem g_camera_l05;
 
 /* The call target and the callback it registers are not the same function in
    every level this unit is placed in, so neither name may state an address. */
-extern void ref_L05_0042E4E8_00(void);
+extern void screen_flash_and_glow_draw_any_3(void);
 
-extern int ref_L05_0042E4E8_01(void *, void *);
 
 /* Creates a stream piece (moby 0x1226) at position with the given rotation, scales its class
    size by scale and stores phase in its pvars. Returns the moby, or zero if none could be
@@ -64,18 +63,18 @@ void moby_register_callback(char *object)
 
     if (FastDecTimer(timers) == 0) {
         FastDecTimer(&timers->delay);
-        ref_L05_0042E4E8_01(&ref_L05_0042E4E8_00, context);
+        gfx_register_overlay_draw_callback(&screen_flash_and_glow_draw_any_3, context);
     } else {
         DeleteMoby(context);
     }
 }
 
 /* Draws a camera-facing quad, then redraws it with jittered, clamped screen-projected UVs. */
-void gfx_l05_draw_jittered_billboard_quad(Vec4 *position, float size, float offset, float roll,
+void gfx_draw_jittered_billboard_quad_l05(Vec4 *position, float size, float offset, float roll,
                        float unused, float jitter, int texture, int mode)
 {
     WorldQuad packet;
-    Frame frame;
+    GfxJitteredBillboardFrame frame;
     /* One 64-byte scratch area: the roll angles (later the offset), then the roll rotation,
        whose first two rows are reused for the projection's centre and point. */
     struct {
@@ -104,9 +103,9 @@ void gfx_l05_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
     qcopy(&frame.position, position);
     FastVecSub(frame.row, (char *)(g_stream_billboard_camera_block + 0x140), &frame.position);
     vec_scale_to_length(frame.row, frame.row, 1.0f);
-    FastVecCross((char *)&frame.row[1], frame.row, g_hero.gravity_dir);
-    vec_scale_to_length((char *)&frame.row[1], &frame.row[1], 1.0f);
-    FastVecCross((char *)&frame.row[2], &frame.row[1], frame.row);
+    FastVecCross(&frame.row[1], frame.row, g_hero.gravity_dir);
+    vec_scale_to_length(&frame.row[1], &frame.row[1], 1.0f);
+    FastVecCross(&frame.row[2], &frame.row[1], frame.row);
     if (roll != 0.0f) {
         scratch.angles.q = 0;
         scratch.angles.f[0] = roll;
@@ -129,7 +128,7 @@ void gfx_l05_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
         } while (count >= 0);
     }
     VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_ALWAYS);
-    draw_world_quad((char *)&packet, 0, 0);
+    draw_world_quad(&packet, 0, 0);
     if (mode != 0) {
         int i;
 
@@ -147,7 +146,7 @@ void gfx_l05_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
         }
         FastVecScale(&scratch.u.projection.center, &scratch.u.projection.center, 0.25f);
         for (i = 0; i < 4; ++i) {
-            FastVecSub((char *)&scratch.u.projection.point, packet.corners[i],
+            FastVecSub(&scratch.u.projection.point, packet.corners[i],
                           (char *)&scratch.u.projection.center);
             FastVecScale(&scratch.u.projection.point, &scratch.u.projection.point, 0.8f);
             FastVecAdd(&scratch.u.projection.point, &scratch.u.projection.center,
@@ -180,7 +179,7 @@ void gfx_l05_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
     gfx_init_quad_packet_state(&packet, -1, 1, 0x80);
     packet.alpha = 0x8000000054ULL;
     VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_ALWAYS);
-    draw_world_quad((char *)&packet, 0, 0);
+    draw_world_quad(&packet, 0, 0);
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }
 
@@ -225,7 +224,7 @@ int hero_is_state_flag_set(void)
 
 typedef struct { char data[256]; } ModelRecord;
 typedef struct { char data[128]; } InstanceRecord;
-extern PathEntryEntryData *g_camera_defs_l05 MACRO_ADDR;
+extern CameraDef *g_camera_defs_l05 MACRO_ADDR;
 extern ModelRecord *g_moby_pool_start_l05 MACRO_ADDR;
 extern InstanceRecord *g_cuboids_l05 MACRO_ADDR;
 /* Returns 1 if the camera position or its target moby lies in one of the path entry's twelve
@@ -233,22 +232,22 @@ extern InstanceRecord *g_cuboids_l05 MACRO_ADDR;
    else 0. */
 int path_is_touching_linked_point(void *arg)
 {
-    char *camera = arg;
-    char *entry;
-    char *cuboid_id;
+    Camera *camera = (Camera *)arg;
+    CameraInfo *entry;
+    int *cuboid_id;
     char *target_moby;
     int count;
     float min_dot = 0.0f;
 
-    entry = g_camera_defs_l05[*(short *)(camera + 0x84)].entry;
-    cuboid_id = entry + 0x24;
-    target_moby = g_moby_pool_start_l05[*(int *)(entry + 0x20)].data;
+    entry = g_camera_defs_l05[camera->def_index].info;
+    cuboid_id = (int *)&entry->rule7_index;
+    target_moby = g_moby_pool_start_l05[*(s32 *)((u8 *)entry + 0x20)].data;
 
-    for (count = 0; count < 12; count++, cuboid_id += 4) {
-        if (*(int *)cuboid_id < 0)
+    for (count = 0; count < 12; count++, cuboid_id += 1) {
+        if (cuboid_id[0] < 0)
             continue;
-        if (IsPointInCuboid(camera + 0x30, *(int *)cuboid_id) || IsPointInCuboid(target_moby + 0x10, *(int *)cuboid_id)) {
-            if (FastVecDot(g_cuboids_l05[*(int *)cuboid_id].data, camera) > min_dot)
+        if (IsPointInCuboid(camera->pos, cuboid_id[0]) || IsPointInCuboid(target_moby + 0x10, cuboid_id[0])) {
+            if (FastVecDot(g_cuboids_l05[cuboid_id[0]].data, camera) > min_dot)
                 return 1;
         }
     }

@@ -25,7 +25,7 @@ extern void hero_set_objects_flag_bit(void);
 extern void hero_clear_tracked_slots(void);
 extern void hero_update_collision_capsule(void);
 extern void hero_clear_queued_anim(void);
-extern int hero_l00_set_move_state(int, int);
+extern int hero_set_move_state_l00(int, int);
 extern char g_str_timed_state_text_a[];
 extern char g_str_timed_state_text_b[];
 extern char g_str_timed_state_text_c[];
@@ -481,36 +481,36 @@ void UpdateHeroSlotCallbacks(void)
 /* Reset the hero update state, install the requested mode and object, and update the mode-one counters. */
 void SetHeroMode(int mode, int value, char *object)
 {
-    char *hero;
+    Hero *hero;
     char *currentMoby;
     int newHealth;
 
     cancel_hero_item_animation();
-    hero = (char *)g_hero_state_byte_view;
-    hero[0x22B6] = 1;
+    hero = (Hero *)g_hero_state_byte_view;
+    hero->force_wrench = 1;
     UpdateHeroSlotCallbacks();
-    *(int *)(hero + 0x2290) = *(int *)(hero + 0xC18);
-    moby_trail_end(hero + 0x18E0);
-    moby_trail_end(hero + 0x1A30);
-    currentMoby = *(char **)(hero + 0x2290);
+    hero->moby = hero->own_moby;
+    moby_trail_end(((char *)hero + 6368));
+    moby_trail_end(((char *)hero + 6704));
+    currentMoby = hero->moby;
     *(int *)(currentMoby + 0x9C) = -1;
-    if (mode != 4 || (unsigned char)hero[0x22B4] != mode)
+    if (mode != 4 || (unsigned char)hero->vehicle_mode != mode)
         hero_set_objects_flag_bit();
     hero_clear_tracked_slots();
     attachment_reset_all();
     {
-        char *heroAlias = (char *)g_hero_state_byte_view;
+        Hero *heroAlias = (Hero *)g_hero_state_byte_view;
 
-        heroAlias[0x22B4] = (char)mode;
-        *(int *)(heroAlias + 0xC14) = (int)object;
-        *(int *)(heroAlias + 0x2290) = (int)object;
+        heroAlias->vehicle_mode = (char)mode;
+        heroAlias->vehicle_moby = (int)object;
+        heroAlias->moby = (int)object;
         if ((unsigned char)mode == 1 && (g_pad_state.held & PAD_TRIANGLE) != 0) {
             hud_set_slot_contents(0x23, 0, g_str_timed_state_text_a,
                              g_str_timed_state_text_b, g_str_timed_state_text_c, 0, 0);
-            level_run_slot_callback(3);
+            hud_init_element(3);
         }
         {
-            char *heroBlock = (char *)g_hero_state_byte_view;
+            char *heroBlock = g_hero_state_byte_view;
 
             hero_update_collision_capsule();
             *(float *)(heroBlock + 0x250) = *(float *)(heroBlock + 0x258);
@@ -527,7 +527,7 @@ void SetHeroMode(int mode, int value, char *object)
                 if (newHealth >= 5)
                     *(int *)(heroBlock + 0x24CC) = 4;
             }
-            hero_l00_set_move_state(value, 2);
+            hero_set_move_state_l00(value, 2);
         }
     }
 }
@@ -731,7 +731,7 @@ void hero_set_push_direction(void *direction) {
 
 /* Builds the hero movement push from the stick values and shrinks it, or clears it when it is very small. */
 void hero_build_move_impulse(float scale, float deadZone) {
-    char *impulse = (char *)&g_hero + 0xA60;
+    char *impulse = (&g_hero)->move_impulse;
     float length;
 
     vec_build_spherical_offset(impulse, g_hero.impulse_speed, g_hero.impulse_yaw, g_hero.impulse_pitch);

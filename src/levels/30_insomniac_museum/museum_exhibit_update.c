@@ -20,7 +20,7 @@
 #include "game/animation.h"
 #include "game/save.h"
 
-extern CheckpointState g_level_l30_checkpoint;
+extern CheckpointState g_level_checkpoint_l30;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_focus_lock_flag;
@@ -52,7 +52,6 @@ extern char g_str_track_id_l[];
 extern char g_str_track_id_m[];
 extern char g_str_track_id_n[];
 extern void museum_effect_object_spawn(char *),museum_effect_holder_update(char *),museum_effect_object_release(char *);
-extern void euler_rotation_basis(void *,void *);
 extern char *museum_tweak_menu_spawn(char *);
 extern void MuseumTweakMenuAddItem(char *,void *,void *,int,int,int);
 /* Increments the moby's 16-bit state timer at +0x96 and returns the value it had before. */
@@ -93,7 +92,7 @@ void museum_exhibit_update(Moby *moby) {
         int j, save_bits;
         unsigned short uid = (unsigned short)moby->uid;
         Moby *display_moby;
-        if (g_level_l30_checkpoint.mobys.gone[(short)uid]
+        if (g_level_checkpoint_l30.mobys.gone[(short)uid]
             || (save_bits = g_moby_nibble_table[((short)uid>>1)+(g_current_map_index<<10)], (uid & 1) ? (save_bits>>4)&7 : save_bits&7)) {
             moby_set_state(moby,8,-1);
             moby_set_flag_bit(moby,1);
@@ -137,7 +136,7 @@ void museum_exhibit_update(Moby *moby) {
     }
     case 3:
         if (flag_set_first_pending(moby)) {
-            hero_l00_set_move_state(HERO_STATE_STAND_STILL,0);set_hero_animation(HERO_ANIM_INFILTRATOR_START,0,20.0f);
+            hero_set_move_state_l00(HERO_STATE_STAND_STILL,0);set_hero_animation(HERO_ANIM_INFILTRATOR_START,0,20.0f);
             FastVecSub(point,(char *)g_camera_l30.pos,g_hero.motion.pos);
             matrix_mul_vec3(point,point,g_hero.inv_rot_matrix);
             SetCamera5Pose((char *)g_camera_l30.pos,(char *)g_camera_l30.pos,3,120,0);

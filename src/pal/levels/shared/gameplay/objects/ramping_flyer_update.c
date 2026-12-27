@@ -7,51 +7,51 @@
 #include "structs/moby.h"
 extern f32 g_flyer_ramp_start __attribute__((sda));
 extern f32 g_flyer_ramp_end __attribute__((sda));
-extern f32 g_flyer_l22_speed __attribute__((sda));
+extern f32 g_flyer_speed_l22 __attribute__((sda));
 extern f32 g_flyer_offset_x __attribute__((sda));
 extern f32 g_flyer_offset_y __attribute__((sda));
 extern f32 g_flyer_offset_z __attribute__((sda));
 extern f32 g_flyer_scale __attribute__((sda));
-extern u8 g_camera_l22_position[];
+extern u8 g_camera_position_l22[];
 
 /* Runs the object's speed ramp, then either tears it down (no controller slot, or a
  * slot of kind 0xFE/0xFD) or points it along the level's direction vector and stores
  * the turn it must make plus the angle it turns at. */
 void ramping_flyer_update_pal(u8 *moby) {
     Moby *obj = moby;
-    RampingFlyerVars *vars = obj->pvars;
-    MobyClass *class_data = obj->pclass;
+    RampingFlyerVars *ctl = obj->pvars;
+    MobyClass *sub = obj->pclass;
     Moby *slot;
     u8 *dst;
     u8 *buf;
-    f32 offset[8];
-    f32 dist;
+    f32 v[8];
+    f32 t;
     f32 x, y, z, angle, scale, control_speed;
 
-    obj->scale = class_data->scale
-        * (g_flyer_ramp_start + (g_flyer_ramp_end - g_flyer_ramp_start) * vars->ramp);
-    slot = vars->target;
+    obj->scale = sub->scale
+        * (g_flyer_ramp_start + (g_flyer_ramp_end - g_flyer_ramp_start) * ctl->ramp);
+    slot = ctl->target;
     if (slot == 0 || slot->state == MOBY_FREE || slot->state == MOBY_DELETED) {
         DeleteMoby(obj);
         return;
     }
     dst = obj->position;
-    control_speed = g_flyer_l22_speed;
+    control_speed = g_flyer_speed_l22;
     x = g_flyer_offset_x;
     y = g_flyer_offset_y;
     z = g_flyer_offset_z;
-    vars->speed = control_speed;
-    offset[0] = x;
-    offset[1] = y;
-    offset[2] = z;
-    matrix_mul_vec3(offset, offset, g_camera_l22_position + 0x230);
-    buf = (u8 *)(offset + 4);
-    FastVecAdd(buf, offset, g_camera_l22_position);
+    ctl->speed = control_speed;
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+    matrix_mul_vec3(v, v, g_camera_position_l22 + 0x230);
+    buf = (u8 *)(v + 4);
+    FastVecAdd(buf, v, g_camera_position_l22);
     qcopy(dst, buf);
-    obj->rot[2] = fast_arc_tan(vars->goal_x - obj->position[0],
-                                         vars->goal_y - obj->position[1]);
-    dist = vec_distance_xy(dst, vars);
-    angle = -fast_arc_tan(dist, vars->goal_z - obj->position[2]);
+    obj->rot[2] = fast_arc_tan(ctl->goal_x - obj->position[0],
+                                         ctl->goal_y - obj->position[1]);
+    t = vec_distance_xy(dst, ctl);
+    angle = -fast_arc_tan(t, ctl->goal_z - obj->position[2]);
     scale = g_flyer_scale;
     obj->rot[1] = angle;
     obj->rot[0] = FastAddRotations(obj->rot[0], scale * PAL_SPEED(DEG_PER_SEC(1)));

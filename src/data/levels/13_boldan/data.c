@@ -1,7 +1,7 @@
 /* Level 13: objects of its data section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-u8 g_hero_l13_action_data[96] DATA_SECTION(D_L13_002689B0) = {
+u8 g_hero_action_data_l13[96] DATA_SECTION(D_L13_002689B0) = {
 #include "data_inc/D_L13_002689B0.inc"
 };
 
@@ -9,7 +9,7 @@ s16 **g_reward_switch_links[26] DATA_SECTION(D_L13_002AA9F0) = {
 #include "data_inc/D_L13_002AA9F0.inc"
 };
 
-char g_str_l13_reward_switch_debug_2[80] DATA_SECTION(D_L13_002ADB90) = {
+char g_str_reward_switch_debug_2_l13[80] DATA_SECTION(D_L13_002ADB90) = {
 #include "data_inc/D_L13_002ADB90.inc"
 };
 

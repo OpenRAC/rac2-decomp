@@ -67,6 +67,22 @@ move the highlight: the frame is the number of the row.
 - When the maximum health changes, the health stays on the screen for 300 frames and flashes for 180.
 - The experience bar under the health is `UiMeter.experience`.
 
+### Elements: counters and pictures of a level
+
+A level shows its own counters and pictures with the older HUD of RAC1 (`HudElement` in
+[hud.h](../../include/structs/hud.h), 13 of them).
+
+1. `hud_set_slot_contents` says what an element shows: an icon, a number to follow, and its three functions (`init`,
+   `update`, `draw`). If the element still shows something else, the new contents wait in the `next_` fields until the old
+   ones have slid out.
+2. While it is shown, `slide` goes from `HUD_SLIDE_HIDDEN` (-6) to `HUD_SLIDE_SHOWN` (24). `timer` counts the frames until it
+   hides. `HUD_KEEP_VISIBLE` stops that timer.
+3. The number on the screen (`shown`) walks to the real one (`target`).
+
+An icon is a row of `g_hud_icons`: some frames of `g_hud_frames`, and each frame names a row of `g_hud_palettes` and
+`g_hud_images`. The pictures come in 8 banks. `hud_load_banks` loads the ones that a level needs; the pixels of the others
+keep `HUD_NOT_LOADED`.
+
 ## The screens
 
 | Record | Screen |
@@ -185,7 +201,7 @@ code is still there.
    moved or drawn.
 3. `update` (`draw`): the game itself.
 
-A level adds a late hook with `level_set_table_entry` and takes it out with `level_clear_table_entry`. There is room
+A level adds a late hook with `ui_set_late_hook` and takes it out with `ui_clear_late_hook`. There is room
 for 32, but the code uses only slots 0 and 1.
 
 ## The other versions

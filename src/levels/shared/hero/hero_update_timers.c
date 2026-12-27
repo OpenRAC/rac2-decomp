@@ -14,7 +14,7 @@ extern int g_level_frame_count_l00;
 
 
 extern Moby *g_target_list_l00[];
-extern unsigned char g_hero_l00_timer_records[];
+extern unsigned char g_hero_timer_records_l00[];
 extern int g_current_game_mode_l00;
 extern float g_black_fade_l00, g_white_fade_l00;
 /* The equipment flag at 0x1A7AFF: a small-data object at a nonzero offset, length 2 for reorg. */
@@ -24,7 +24,7 @@ extern unsigned char g_hero_event_flags[] __attribute__((sda));
  * src/overlays/shared/hero_vehicle_and_collision.c. */
 /* Counts up the hero's many timers each frame, and tracks how long the hero stands still. It also
  * pushes the hero away from nearby objects and updates the reach distance. */
-void hero_l00_update_timers(void) {
+void hero_update_timers_l00(void) {
     Moby *moby;
     unsigned char *pos;
     HeroMotion *hero;
@@ -120,7 +120,7 @@ void hero_l00_update_timers(void) {
             }
         }
     }
-    for (i = 0;i<4;i++) fast_dec_word_timer(g_hero_l00_timer_records+i*0x70);
+    for (i = 0;i<4;i++) fast_dec_word_timer(g_hero_timer_records_l00+i*0x70);
     g_hero.current_path_dist = 9999.0f;
     if (g_hero.air_frames && cam_get_view_space_height(g_hero.motion.velocity)<0) {
         if (g_hero.pos_history_count != 32) goto history_done;

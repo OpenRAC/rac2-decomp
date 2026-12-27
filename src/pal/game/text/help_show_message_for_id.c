@@ -9,44 +9,44 @@ extern HelpMessageIdTables g_help_message_id_tables;
 extern unsigned short g_help_message_flag;
 
 /* Shows the help message for a message id: plays its voice line, then looks up the id in the table of the held weapon's class (PAL: same as USA v1.01). */
-void help_show_message_for_id_pal(int message_id)
+void help_show_message_for_id_pal(int helpId)
 {
     HelpMessageIdTables table;
-    int code;
+    int messageId;
     int i;
 
-    if (message_id == 10) {
+    if (helpId == 10) {
         subtitle_request_voice_line(0x9F8, 0x4F);
-    } else if (message_id == 27) {
+    } else if (helpId == 27) {
         subtitle_request_voice_line(0x9F7, 0x4E);
     } else if (g_help_message_flag == 0) {
         subtitle_request_voice_line(0x9AA, 1);
     }
 
-    code = -1;
+    messageId = -1;
     table = g_help_message_id_tables;
     {
-        WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[message_id]].is_weapon;
-        int *pairs = 0;
+        WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[helpId]].is_weapon;
+        int *actionList = 0;
         if (entry->level < 6) {
-            pairs = (int *)table.lists[((u8 *)entry)[4]];
+            actionList = (int *)table.lists[((u8 *)entry)[4]];
         }
-        if (pairs) {
-            for (i = 0; pairs[i] != -1; i += 2) {
-                if (pairs[i] == message_id) { code = pairs[i + 1]; break; }
+        if (actionList) {
+            for (i = 0; actionList[i] != -1; i += 2) {
+                if (actionList[i] == helpId) { messageId = actionList[i + 1]; break; }
             }
         }
     }
-    if (message_id == 10) {
-        u8 *weapon_entry = (unsigned char *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
-        int weapon_level = weapon_entry[4];
-        if (weapon_level >= 2) code = 0x1296;
-        if (weapon_level >= 3) code = 0x1297;
-        if (weapon_level >= 4) code = 0x1296;
-        if (weapon_level >= 5) code = 0x1297;
+    if (helpId == 10) {
+        u8 *levelEntry = (unsigned char *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
+        int weapon_level = levelEntry[4];
+        if (weapon_level >= 2) messageId = 0x1296;
+        if (weapon_level >= 3) messageId = 0x1297;
+        if (weapon_level >= 4) messageId = 0x1296;
+        if (weapon_level >= 5) messageId = 0x1297;
     }
-    if (code >= 0)
-        msg_box_show_short_text_id(code, -1);
+    if (messageId >= 0)
+        msg_box_show_short_text_id(messageId, -1);
     else
         msg_box_show_short_text_id(0, -1);
 }

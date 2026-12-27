@@ -2,6 +2,8 @@
 #define GLOBALS_OBJECT_PREVIEW_STATE_H
 #include "common.h"
 
+struct Moby;
+
 /* The record of g_object_preview_state: preview state struct. */
 typedef struct ObjectPreviewState {
     /* 0x000 */ s16 state;
@@ -14,7 +16,7 @@ typedef struct ObjectPreviewState {
     /* 0x00E */ s16 s0_e;
     /* 0x010 */ f32 from[4];
     /* 0x020 */ f32 hero_rot[4];
-    /* 0x030 */ char *object;
+    /* 0x030 */ struct Moby *object;
     /* 0x034 */ u8 phase;
     /* 0x035 */ u8 spin;
     /* 0x036 */ s16 alpha;

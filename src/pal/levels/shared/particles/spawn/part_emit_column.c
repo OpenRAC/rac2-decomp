@@ -28,11 +28,11 @@ extern int g_column_int_params_b_gp[] SDATA(D_L22_001B0A48);
 /* Spawn part_spawn_trail entries along the object's height: the count scales with the
  * height and the level's density (a fifth of it unless fullDensity), each at a
  * random spread transformed into the object's frame, with random colours and size. */
-void part_emit_column_pal(Moby *object, int full_density)
+void part_emit_column_pal(Moby *moby, int full_density)
 {
-    Vec4 position, scratch, to;
-    BarrierPiecesVars *state = object->pvars;
-    float height = state->height;
+    Vec4 position, start_velocity, end_velocity;
+    BarrierPiecesVars *vars = moby->pvars;
+    float height = vars->height;
     float count = (height * 7.2900004f) * g_column_float_params_a_gp[0];
     float step;
     float zero;
@@ -46,30 +46,30 @@ void part_emit_column_pal(Moby *object, int full_density)
     if ((float)i < count) {
         zero = (float)i;
         do {
-            float progress = IntToFloat(i) * step;
-            float spread = base_width + progress * 0.1f;
-            int first_color, second_color, kind, duration;
+            float z = IntToFloat(i) * step;
+            float radius = base_width + z * 0.1f;
+            int start_color, end_color, kind, duration;
             float size;
 
-            scratch.q = 0;
-            scratch.f[0] = math_random_signed_float_range(zero, spread);
-            scratch.f[1] = math_random_signed_float_range(zero, spread);
-            scratch.f[2] = progress;
-            position.q = (VecQuad)scratch.q;
-            matrix_mul_vec3(position.f, position.f, object->rot_rows);
-            FastVecAdd(position.f, position.f, object->position);
-            first_color = FastTweenColor(g_column_color_table_gp[0], g_column_color_table[1],
+            start_velocity.q = 0;
+            start_velocity.f[0] = math_random_signed_float_range(zero, radius);
+            start_velocity.f[1] = math_random_signed_float_range(zero, radius);
+            start_velocity.f[2] = z;
+            position.q = (VecQuad)start_velocity.q;
+            matrix_mul_vec3(position.f, position.f, moby->rot_rows);
+            FastVecAdd(position.f, position.f, moby->position);
+            start_color = FastTweenColor(g_column_color_table_gp[0], g_column_color_table[1],
                                        math_random_float_range(zero, 1.0f));
-            second_color = FastTweenColor(g_column_color_table[2], g_column_color_table[3],
+            end_color = FastTweenColor(g_column_color_table[2], g_column_color_table[3],
                                         math_random_float_range(zero, 1.0f));
             size = g_column_float_params_b_gp[math_random_int_below(2)];
-            vec_clear_128(scratch.f);
-            scratch.f[3] = size;
-            vec_clear_128(to.f);
-            to.f[3] = size;
+            vec_clear_128(start_velocity.f);
+            start_velocity.f[3] = size;
+            vec_clear_128(end_velocity.f);
+            end_velocity.f[3] = size;
             kind = PAL_FRAMES(math_random_int_range(1, g_column_int_params_b_gp[0]));
             duration = PAL_FRAMES(math_random_int_range(g_column_int_params_b[1], g_column_int_params_b[2]));
-            part_spawn_trail(position.f, scratch.f, to.f, first_color, second_color, kind, duration,
+            part_spawn_trail(position.f, start_velocity.f, end_velocity.f, start_color, end_color, kind, duration,
                           50, g_column_int_params_a_gp[0]);
             ++i;
         } while ((float)i < count);

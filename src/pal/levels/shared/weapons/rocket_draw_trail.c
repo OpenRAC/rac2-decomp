@@ -9,6 +9,7 @@
 #include "pvars/rocket_trail.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/weapons.h"
 
 /* The parts of a moby that TranslateObjectAndView reads. */
 
@@ -22,8 +23,6 @@
 extern unsigned char *level_get_slot_body(int id, int index);
 
 extern int *level_get_slot_header(int id, int index);
-
-extern void rocket_draw_ribbon_strip(void *self, int flags, int mode);
 
 /* Draws the guided rocket's trail ribbon in colors that depend on whether the weapon is upgraded
    (probably what the flag at +4 of its record means); when it is, also draws a flickering

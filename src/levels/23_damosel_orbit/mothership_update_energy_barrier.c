@@ -104,7 +104,7 @@ void mothership_update_energy_barrier(Moby *object) {
         x = math_random_float_range(0.0f, 0.5f) + 0.7f;
         y = math_random_float_range(0.0f, 0.5f) + 1.0f;
         z = math_random_float_range(0.0f, 0.55f) + 1.0f;
-        g_mothership_barrier_light = part_l00_alloc_effect_slot_2(joint, 35.0f, 0.0f, x, y, z);
+        g_mothership_barrier_light = part_alloc_effect_slot_2_l00(joint, 35.0f, 0.0f, x, y, z);
     }
     state->has_started = 1;
     qcopy_nc(&g_energy_barrier_origin,object->position);

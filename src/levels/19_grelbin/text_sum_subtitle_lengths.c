@@ -1,7 +1,6 @@
 #include "common.h"
+#include "game/render.h"
 #include "moby_classes.h"
-
-extern int moby_count_of_class(int);
 
 extern int g_subtitle_total_length __attribute__((sda));
 

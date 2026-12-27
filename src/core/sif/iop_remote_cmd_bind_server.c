@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -24,7 +25,6 @@
  * SOFTWARE.
  */
 
-extern s32 sceSifBindRpc(s8 *a0, u32 a1, s32 a2);
 extern s8 g_iop_remote_rpc_client[];
 extern s32 g_iop_remote_cmd_state;
 

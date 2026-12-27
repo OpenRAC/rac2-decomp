@@ -11,14 +11,14 @@
 extern float g_yeedil_projectile_radius __attribute__((sda));
 
 /* Creates a new projectile (moby class 4846) at a position, with a direction, speed and lifetime, and returns it. */
-char *yeedil_projectile_spawn_pal(char *parent, char *position, char *direction, float speed, int lifetime,
+char *yeedil_projectile_spawn_pal(char *source, char *position, char *direction, float speed, int lifetime,
                         float extra_value) {
     Moby *projectile;
     YeedilProjectileVars *state;
 
     projectile = CreateMoby(MOBY_CLASS_YEEDIL_PROJECTILE);
     if (projectile != 0) {
-        moby_init_child_from_parent(projectile, parent);
+        moby_init_child_from_parent(projectile, source);
         qcopy(projectile->position, position);
         projectile->rot[0] = math_random_angle();
         projectile->rot[1] = math_random_angle();
@@ -46,18 +46,18 @@ extern float math_approach_target_with_direction_mode(char *a, char *b, int c, f
 /* Turns the turret to face its target and eases its yaw and pitch toward the aimed angles. */
 void turret_turn_toward_target_pal(Moby *moby) {
     YeedilTurretVars *state = moby->pvars;
-    char *p = &moby->rot[2];
-    float a = state->aim.position[0] - moby->position[0];
-    float b = state->aim.position[1] - moby->position[1];
+    char *angles = &moby->rot[2];
+    float delta_x = state->aim.position[0] - moby->position[0];
+    float delta_y = state->aim.position[1] - moby->position[1];
     float c = g_turret_small_turn_step * PAL_ACCEL(DEG_PER_SEC_SQ(1));
-    float d = g_turret_turn_step * PAL_SPEED(DEG_PER_SEC(1));
+    float turn_step = g_turret_turn_step * PAL_SPEED(DEG_PER_SEC(1));
     float r;
 
-    r = fast_arc_tan(a, b);
-    math_approach_target_with_direction_mode(p, &state->turn_velocity, 0, r, c, c, d);
-    d = d * 4.0f;
-    ApproachValue(moby->rot, state->yaw, d);
+    r = fast_arc_tan(delta_x, delta_y);
+    math_approach_target_with_direction_mode(angles, &state->turn_velocity, 0, r, c, c, turn_step);
+    turn_step = turn_step * 4.0f;
+    ApproachValue(moby->rot, state->yaw, turn_step);
     state->yaw = 0.0f;
-    ApproachValue(&moby->rot[1], state->pitch, d);
+    ApproachValue(&moby->rot[1], state->pitch, turn_step);
     state->pitch = 0.0f;
 }

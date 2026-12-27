@@ -24,7 +24,6 @@ extern int actor_steer_toward_goal(char *, char *, float, float, float, float);
 extern CollisionHit g_collision_hit_l06;
 extern void *g_child_slot_used[6];
 extern void part_spawn_colored_burst(float *, int);
-extern char *moby_spawn_child_in_slot(char *, float *, float *, int, float);
 extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
 extern void actor_aim_body_at_target(char *);
 

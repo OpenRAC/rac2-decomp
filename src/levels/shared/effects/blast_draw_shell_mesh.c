@@ -28,7 +28,6 @@ extern short g_blast_shell_quad_indices[][4][2];
 extern BlastShellVec g_blast_shell_vertices[];
 extern float g_blast_shell_uvs[][2];
 extern CameraSystem g_camera_l00;
-extern float ref_L00_003E5BD8_00(float);
 
 /* Draws the large blast shell around the object as 215 quads, skipping the ones that face away from the camera. */
 void blast_draw_shell_mesh(char *moby_arg)
@@ -75,8 +74,8 @@ void blast_draw_shell_mesh(char *moby_arg)
         vec_clear_128(center);
         for(i=0;i<4;i++) {
             quad.uv[i][0] -= quad.vertices[i][2]*0.125f;
-            quad.vertices[i][0] *= ref_L00_003E5BD8_00(quad.vertices[i][2]) + 2.0f;
-            quad.vertices[i][1] *= ref_L00_003E5BD8_00(quad.vertices[i][2]) + 2.0f;
+            quad.vertices[i][0] *= FastCos(quad.vertices[i][2]) + 2.0f;
+            quad.vertices[i][1] *= FastCos(quad.vertices[i][2]) + 2.0f;
             matrix_mul_vec3(quad.vertices[i],quad.vertices[i],moby->rot_rows);
             quad.vertices[i][0] += moby->position[0];
             quad.vertices[i][1] += moby->position[1];

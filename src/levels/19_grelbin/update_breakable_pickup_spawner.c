@@ -15,7 +15,7 @@
 #include "game/animation.h"
 #include "game/math.h"
 
-extern CheckpointState g_level_l19_checkpoint;
+extern CheckpointState g_level_checkpoint_l19;
 
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index SDATA(D_001A79F0);
@@ -37,7 +37,7 @@ void UpdateBreakablePickupSpawner(Moby *moby)
  if (moby->mission!=MISSION_NONE) {
   unsigned short id=(unsigned short)moby->uid;
   int saved_count;
-  if (g_level_l19_checkpoint.mobys.gone[(short)id] || (saved_count=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id&1) ? ((saved_count>>4)&7) : (saved_count&7))) {DeleteMoby(moby);return;}
+  if (g_level_checkpoint_l19.mobys.gone[(short)id] || (saved_count=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id&1) ? ((saved_count>>4)&7) : (saved_count&7))) {DeleteMoby(moby);return;}
  }
  if (!moby_is_in_selected_zone(moby->position)) return;
  vars=moby->pvars;
@@ -52,7 +52,7 @@ void UpdateBreakablePickupSpawner(Moby *moby)
  if (moby->in_view) EmitGrelbinGlowSprites(moby);
  if (moby->state!=1) return;
  hit_info=moby_get_hit(moby,0x230000,0);
- health=(float *)&vars->info.health;color=(char *)vars+0x50;
+ health=(float *)&vars->info.health;color=&vars->fade;
  damage=moby_update_aim_target_strength(moby,hit_info);
  if(damage>0) {
   *health-=damage;

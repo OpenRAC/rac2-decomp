@@ -86,7 +86,7 @@ void part_spawn_at_attachment_points(Moby *moby)
             size = point[GLOW_SIZE_IN_W];
             point[3] = 1.0f;
             transform_vector(point, point, matrix);
-            gfx_l00_draw_billboard_quad(point, member->glow_color, size, 0.08f);
+            gfx_draw_billboard_quad_l00(point, member->glow_color, size, 0.08f);
         }
     }
 }

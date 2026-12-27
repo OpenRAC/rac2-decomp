@@ -2,7 +2,7 @@
 #define GLOBALS_SHRUB_CLASS_ENTRY_H
 #include "common.h"
 
-/* One entry of g_shrub_l00_class_table: ShrubClass pointers by class. */
+/* One entry of g_shrub_class_table_l00: ShrubClass pointers by class. */
 typedef struct ShrubClassEntry {
     /* 0x000 */ u8 pad_000[0xC];
     /* 0x00C */ f32 radius;

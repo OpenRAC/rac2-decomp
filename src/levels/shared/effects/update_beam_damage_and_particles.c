@@ -15,6 +15,7 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "structs/moby.h"
+#include "game/weapons.h"
 
 typedef union { unsigned char b[0x400]; short h[0x200]; int i[0x100]; float f[0x100]; char *p[0x100]; VecQuad q[0x40]; } Blk;
 extern CollisionHit g_collision_hit_l00;
@@ -30,11 +31,6 @@ extern int g_clank_zapper_particle_kind __attribute__((sda));
 extern int g_clank_zapper_particle_color __attribute__((sda));
 extern int g_level_frame_count_l00 __attribute__((sda));
 
-extern void part_spawn_smoke_and_sparks(void *, int, int);
-extern void lightning_strands_update(void *);
-extern void ref_L00_0040BA30_00(void (*)(void *), void *);
-extern void DrawBeamSegmentsOrRibbons(void *);
-
 typedef struct {
     float v[4];
     char *owner;
@@ -44,7 +40,7 @@ typedef struct {
     unsigned short h1A;
     float f1C;
     int f20;
-} Hit;
+} BeamDamageParticlesHit;
 
 typedef struct BeamVars {
     char pad00[0xC];
@@ -70,7 +66,7 @@ void UpdateBeamDamageAndParticles(Moby *self)
     float beam_dir[4];
     float point_a[4];
     float point_b[4];
-    Hit hit;
+    BeamDamageParticlesHit hit;
     BeamVars *vars = self->pvars;
     float angle;
     float tilt;
@@ -91,8 +87,8 @@ void UpdateBeamDamageAndParticles(Moby *self)
     qcopy(start_pos, self->position);
     FastVecSub(beam_dir, vars->end, g_hero.glow_pos[3]);
     vec_scale_to_length(beam_dir, beam_dir, 1.0f);
-    angle = fast_arc_tan(*(float *)(((char *)g_hero.beam_target) + 0x10) - g_hero.motion.pos[0],
-                        *(float *)(((char *)g_hero.beam_target) + 0x14) - g_hero.motion.pos[1]);
+    angle = fast_arc_tan(g_hero.beam_target->position[0] - g_hero.motion.pos[0],
+                        g_hero.beam_target->position[1] - g_hero.motion.pos[1]);
     if (angle < DEG(90))
         tilt = math_random_float_range(0.0f, -DEG(45));
     else
@@ -122,8 +118,8 @@ void UpdateBeamDamageAndParticles(Moby *self)
             }
         }
     }
-    angle = FastDiffRots(fast_arc_tan(*(float *)(((char *)g_hero.beam_target) + 0x10) - g_hero.motion.pos[0],
-                                      *(float *)(((char *)g_hero.beam_target) + 0x14) - g_hero.motion.pos[1]),
+    angle = FastDiffRots(fast_arc_tan(g_hero.beam_target->position[0] - g_hero.motion.pos[0],
+                                      g_hero.beam_target->position[1] - g_hero.motion.pos[1]),
                         g_hero.motion.rot[2]);
     switch (self->state) {
     case 0:
@@ -161,7 +157,7 @@ void UpdateBeamDamageAndParticles(Moby *self)
                 { DeleteMoby(self); return; }
             if ((char *)g_collision_hit_l00.moby == 0)
                 part_spawn_smoke_and_sparks(g_collision_hit_l00.point.i, 0xF, 1);
-            else if (*(int *)((char *)g_collision_hit_l00.moby + 0x98) != 0)
+            else if (g_collision_hit_l00.moby->collision != 0)
                 part_spawn_smoke_and_sparks(g_collision_hit_l00.point.i, 0xA, 1);
             snd_play_from_class_bank(0x15, 0, self, 0);
             self->state = 1;
@@ -174,7 +170,7 @@ void UpdateBeamDamageAndParticles(Moby *self)
                 { DeleteMoby(self); return; }
             if ((char *)g_collision_hit_l00.moby == 0)
                 part_spawn_smoke_and_sparks(g_collision_hit_l00.point.i, 0xF, 0);
-            else if (*(int *)((char *)g_collision_hit_l00.moby + 0x98) != 0)
+            else if (g_collision_hit_l00.moby->collision != 0)
                 part_spawn_smoke_and_sparks(g_collision_hit_l00.point.i, 0xA, 0);
             snd_play_from_class_bank(0x15, 0, self, 0);
             self->state = 1;
@@ -187,9 +183,9 @@ void UpdateBeamDamageAndParticles(Moby *self)
         if (g_clank_zapper_cone_angle * DEG(1) < angle) {
             if (vars->enabled == 0)
                 break;
-            vars->effect = part_l00_alloc_effect_slot_2(point_a, 10.0f, 0.0f, 1.0f, 0.1f, 0.1f);
+            vars->effect = part_alloc_effect_slot_2_l00(point_a, 10.0f, 0.0f, 1.0f, 0.1f, 0.1f);
         } else {
-            vars->effect = part_l00_alloc_effect_slot_2(point_a, 10.0f, 0.0f, 0.1f, 1.0f, 0.1f);
+            vars->effect = part_alloc_effect_slot_2_l00(point_a, 10.0f, 0.0f, 0.1f, 1.0f, 0.1f);
         }
         break;
     case 1:
@@ -295,7 +291,7 @@ void UpdateBeamDamageAndParticles(Moby *self)
             }
         }
         lightning_strands_update(self);
-        ref_L00_0040BA30_00(DrawBeamSegmentsOrRibbons, self);
+        gfx_register_overlay_draw_callback(DrawBeamSegmentsOrRibbons, self);
         break;
     }
     if (self->position[0] < 2.0f || self->position[0] > 1021.0f ||

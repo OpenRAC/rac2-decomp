@@ -12,7 +12,7 @@
 #include "game/render.h"
 #include "game/collision.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 
 typedef union { VecQuad q; struct { f32 x, y, z, w; } f; } V;
 typedef struct { V rows[8]; } Transform;
@@ -74,7 +74,7 @@ void barrier_field_update(Moby7CA8 *self)
     case 0:
         rawIndex = self->uid;
         index = (s16)rawIndex;
-        if (g_level_l12_checkpoint.mobys.gone[index])
+        if (g_level_checkpoint_l12.mobys.gone[index])
             goto active;
         {
             /* One 3-bit count per nibble; the low bit of the id picks the nibble. */

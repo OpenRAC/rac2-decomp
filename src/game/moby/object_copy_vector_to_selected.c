@@ -12,9 +12,9 @@ typedef struct {
     void *f70_35370;
     unsigned char pad2_35370[0x12];
     short f86_35370;
-} Obj_35370;
+} ObjectCopyVectorObject;
 
-extern Obj_35370 *ref_L00_00335370_00;
+extern ObjectCopyVectorObject *g_active_camera_pointer;
 
 /* Three floats with 4-byte alignment. */
 #define CAMERA_ID_POSE 5     /* held at a pose by scripts (PoseCameraState) */
@@ -23,7 +23,7 @@ extern Obj_35370 *ref_L00_00335370_00;
 /* rac1-decomp src/overlays/shared/camera_modes_and_scripts.c: set_camera_position() */
 void object_copy_vector_to_selected(void *position)
 {
-    Camera *current = ref_L00_00335370_00;
+    Camera *current = g_active_camera_pointer;
     Camera *camera;
     if (current->id != CAMERA_ID_POSE)
         camera = (Camera *)cam_find_record(CAMERA_ID_POSE);

@@ -62,7 +62,7 @@ void chainblade_draw_joint_flares(char *self, int joint, int mirror) {
         color &= 0xFFFFFF;
         facingDot = facingDot * facingDot;
         color |= (int)(facingDot * alpha) << 24;
-        gfx_l00_draw_billboard_quad(origin, color, g_joint_flare_radius_a, g_joint_flare_size_param);
-        gfx_l00_draw_billboard_quad(origin2, color, g_joint_flare_radius_b, g_joint_flare_size_param);
+        gfx_draw_billboard_quad_l00(origin, color, g_joint_flare_radius_a, g_joint_flare_size_param);
+        gfx_draw_billboard_quad_l00(origin2, color, g_joint_flare_radius_b, g_joint_flare_size_param);
     }
 }

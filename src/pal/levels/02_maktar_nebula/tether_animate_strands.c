@@ -10,13 +10,13 @@
 #include "structs/vector.h"
 extern float g_tether_strand_length __attribute__((sda));
 extern float g_tether_height_phase_spacing __attribute__((sda)), g_tether_height_min __attribute__((sda)), g_tether_height_max __attribute__((sda));
-extern float g_tether_l02_height_phase __attribute__((sda)), g_tether_l02_height_phase_speed __attribute__((sda));
+extern float g_tether_l02_height_phase __attribute__((sda)), g_tether_height_phase_speed_l02 __attribute__((sda));
 extern float g_tether_lateral_phase __attribute__((sda)), g_tether_lateral_phase_speed __attribute__((sda));
 extern float g_tether_lateral_phase_spacing __attribute__((sda)), g_tether_height_amplitude __attribute__((sda)), g_tether_lateral_amplitude __attribute__((sda));
-extern float g_tether_l02_wave_phase_2 __attribute__((sda)), g_tether_l02_wave_phase_speed __attribute__((sda)), g_tether_wave_phase_spacing __attribute__((sda));
+extern float g_tether_wave_phase_2_l02 __attribute__((sda)), g_tether_wave_phase_speed_l02 __attribute__((sda)), g_tether_wave_phase_spacing __attribute__((sda));
 extern float g_tether_height_noise_min __attribute__((sda)), g_tether_height_noise_max __attribute__((sda));
 extern float g_tether_toward_scale __attribute__((sda));
-extern int g_tether_l02_ground_effect_color __attribute__((sda));
+extern int g_tether_ground_effect_color_l02 __attribute__((sda));
 extern float g_tether_strand_points[2][20][4];
 extern float g_tether_strand_prev_heights[20], g_tether_strand_sideways[20][4], g_tether_strand_heights[20];
 extern Vec4 g_zero_vector_l02 __attribute__((sda));
@@ -30,15 +30,15 @@ typedef struct {
     int count;
 } TetherState;
 /* Relaxes and animates a pair of twenty-point tether strands, then emits sparks. */
-void tether_animate_strands_pal(Moby *moby) {
-    TetherState *state = moby->pvars;
+void tether_animate_strands_pal(Moby *actor) {
+    TetherState *state = actor->pvars;
     float endpoint[4], direction[4], delta[4], blended[4], tangent[4], sideways[4], toward[4];
     float length = g_tether_strand_length * 0.05f;
     float phase, span, distance, oscillation, lateral, radius;
     int spin;
-    g_tether_l02_height_phase = FastAddRotations(g_tether_l02_height_phase, g_tether_l02_height_phase_speed);
+    g_tether_l02_height_phase = FastAddRotations(g_tether_l02_height_phase, g_tether_height_phase_speed_l02);
     g_tether_lateral_phase = fast_subtract_rotations(g_tether_lateral_phase, g_tether_lateral_phase_speed);
-    g_tether_l02_wave_phase_2 = FastAddRotations(g_tether_l02_wave_phase_2, g_tether_l02_wave_phase_speed);
+    g_tether_wave_phase_2_l02 = FastAddRotations(g_tether_wave_phase_2_l02, g_tether_wave_phase_speed_l02);
     if (state->target) {
         TargetInfo *settings = moby_get_target_info(state->target);
         qcopy(endpoint, state->target + 0x10);
@@ -59,8 +59,8 @@ void tether_animate_strands_pal(Moby *moby) {
     /* i is declared here, after the setup code: its later pseudo number sets the gcse order of the spilled state->start/state->end/i*4 copies. */
     int i;
     for (i = 1; i < 20; i++) {
-        float lateral_angle, height, zero;
-        float *strand_point;
+        float value, height, zero;
+        float *point;
         height = IntToFloat(i);
         height = g_tether_height_min + (g_tether_height_max - g_tether_height_min) * (height * 0.05f);
         height *= FastSin(math_wrap_angle_to_pi(g_tether_l02_height_phase + (float)i * g_tether_height_phase_spacing));
@@ -94,16 +94,16 @@ void tether_animate_strands_pal(Moby *moby) {
                 lerp_vector(tangent, tangent, toward, height);
             }
         }
-        lateral_angle = math_wrap_angle_to_pi(g_tether_lateral_phase + (float)i * g_tether_lateral_phase_spacing);
-        oscillation = math_wrap_angle_to_pi(g_tether_l02_wave_phase_2 + (float)i * g_tether_wave_phase_spacing);
+        value = math_wrap_angle_to_pi(g_tether_lateral_phase + (float)i * g_tether_lateral_phase_spacing);
+        oscillation = math_wrap_angle_to_pi(g_tether_wave_phase_2_l02 + (float)i * g_tether_wave_phase_spacing);
         height = g_tether_height_amplitude * FastSin(oscillation);
         qcopy(g_tether_strand_points[1][i], g_tether_strand_points[0][i]);
-        height *= FastSin(lateral_angle);
+        height *= FastSin(value);
         g_tether_strand_heights[i] = height;
-        strand_point = g_tether_strand_points[0][i];
-        strand_point[82] += height;
+        point = g_tether_strand_points[0][i];
+        point[82] += height;
         height = FastAddRotations(fast_arc_tan(delta[0], delta[1]), DEG(90));
-        lateral = g_tether_lateral_amplitude * FastCos(lateral_angle);
+        lateral = g_tether_lateral_amplitude * FastCos(value);
         sideways[0] = FastCos(height) * lateral;
         sideways[1] = FastSin(height) * lateral;
         sideways[2] = 0;
@@ -120,10 +120,10 @@ void tether_animate_strands_pal(Moby *moby) {
     spin = math_random_int_range(1, 8);
     if (math_random_int_below(2)) spin = -spin;
     radius = math_random_float_range(0.2f, 0.6f);
-    part_spawn_ground_effect(state->start, 12, radius * 0.3f, radius, g_tether_l02_ground_effect_color | 0x7F000000, 0, spin, toward, 0, 0.0f);
+    part_spawn_ground_effect(state->start, 12, radius * 0.3f, radius, g_tether_ground_effect_color_l02 | 0x7F000000, 0, spin, toward, 0, 0.0f);
     part_spawn_ground_effect(state->start, 12, radius * 0.15f, radius * 0.5f, 0x307F7F7F, 0, -spin, toward, 0, 0.0f);
     spin = math_random_int_range(1, 8);
     if (math_random_int_below(2)) spin = -spin;
     radius = math_random_float_range(0.15f, 3.0f);
-    part_spawn_ground_effect(state->end, 10, radius * 0.1f, radius, g_tether_l02_ground_effect_color | 0x7F000000, 0, spin, &g_zero_vector_l02, 0, 0.0f);
+    part_spawn_ground_effect(state->end, 10, radius * 0.1f, radius, g_tether_ground_effect_color_l02 | 0x7F000000, 0, spin, &g_zero_vector_l02, 0, 0.0f);
 }

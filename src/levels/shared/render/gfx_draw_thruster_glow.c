@@ -21,7 +21,7 @@ typedef struct GfxDraw18Vars {
 
 
 extern short g_thruster_glow_enabled;
-extern void gfx_l04_draw_billboard_sprite(char *, int, int, int, float, float, float, float);
+extern void gfx_draw_billboard_sprite_l04(char *, int, int, int, float, float, float, float);
 
 /* Draws glowing sprites at the back of the object. Their colour changes while a timer runs. */
 void gfx_draw_thruster_glow(Moby *object)
@@ -55,7 +55,7 @@ void gfx_draw_thruster_glow(Moby *object)
         color_a = ((step + 0x6E) << 16) | low_bits;
         color_b = ((step + 0x96) << 16) | low_bits;
     }
-    gfx_l04_draw_billboard_sprite((char *)&offset, vars->texture, color_a, 1, 0.27f, 0.35f, vars->angle_60, 0.0f);
-    gfx_l04_draw_billboard_sprite((char *)&offset, vars->texture, color_a, 1, 0.27f, 0.35f, vars->angle_64, 0.0f);
-    gfx_l04_draw_billboard_sprite((char *)&offset, 0x36, color_b, 1, 0.22f, 0.35f, vars->angle_68, 0.0f);
+    gfx_draw_billboard_sprite_l04((char *)&offset, vars->texture, color_a, 1, 0.27f, 0.35f, vars->angle_60, 0.0f);
+    gfx_draw_billboard_sprite_l04((char *)&offset, vars->texture, color_a, 1, 0.27f, 0.35f, vars->angle_64, 0.0f);
+    gfx_draw_billboard_sprite_l04((char *)&offset, 0x36, color_b, 1, 0.22f, 0.35f, vars->angle_68, 0.0f);
 }

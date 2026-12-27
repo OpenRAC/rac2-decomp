@@ -5,7 +5,7 @@
 
 /*
  * Class 3305.
- * Its update: color_l00_fade_update.
+ * Its update: color_fade_update_l00.
  */
 typedef struct ColorVars {
     /* 0x00 */ s32 group;

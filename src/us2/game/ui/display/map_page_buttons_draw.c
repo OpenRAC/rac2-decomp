@@ -1,60 +1,55 @@
 #include "common.h"
 
-extern void F70997ba9_FUN_002FC560(int a, int b);
-extern void F70997ba9_FUN_0027C540(int a);
-extern char *F70997ba9_FUN_00288FB8(int id);
-extern int F70997ba9_FUN_0027F198(void *p, int i);
-extern void F70997ba9_FUN_0027F120(void);
-extern void F70997ba9_FUN_0027F5B8(int a, int b, long c, void *d, int e);
-extern void F70997ba9_FUN_0027F110(void);
-extern void F70997ba9_FUN_0027C660(void);
+extern void text_draw_medium(int a, int b, long c, void *d, int e);
+extern void gfx_enable_screen_flag(void);
+extern void DoGifPaging(void);
 
 /* Draws five text labels in a column, sized to the widest one (a sixth when the extra flag is set). */
-int map_page_buttons_draw_us2(int *menu)
+int map_page_buttons_draw_us2(int *object)
 {
-    int max_width;
+    int maxWidth;
     int width;
-    int x;
-    int row_height;
-    int y;
+    int xPos;
+    int rowStep;
+    int yPos;
 
-    F70997ba9_FUN_002FC560(66, 68);
-    F70997ba9_FUN_002FC560(71, 11);
-    F70997ba9_FUN_0027C540(0);
-    max_width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(11251), -1);
-    width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(11263), -1);
-    if (width >= max_width)
-        max_width = width;
+    VU1_addGSregister(66, 68);
+    VU1_addGSregister(71, 11);
+    SetupGifPaging(0);
+    maxWidth = text_measure_width_medium(GetLocalizedString(11251), -1);
+    width = text_measure_width_medium(GetLocalizedString(11263), -1);
+    if (width >= maxWidth)
+        maxWidth = width;
     if (*(int *)0x1A79F8 != 0) {
-        width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(11252), -1);
-        if (width >= max_width)
-            max_width = width;
+        width = text_measure_width_medium(GetLocalizedString(11252), -1);
+        if (width >= maxWidth)
+            maxWidth = width;
     }
-    width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(11264), -1);
-    if (width >= max_width)
-        max_width = width;
-    width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(11265), -1);
-    if (width >= max_width)
-        max_width = width;
-    width = F70997ba9_FUN_0027F198(F70997ba9_FUN_00288FB8(11237), -1);
-    if (width >= max_width)
-        max_width = width;
-    x = (menu[8] - max_width) >> 1;
-    if (x <= 1)
-        x = 2;
-    row_height = menu[9] / (*(int *)0x1A79F8 != 0 ? 7 : 6);
-    F70997ba9_FUN_0027F120();
-    y = row_height - 6;
-    F70997ba9_FUN_0027F5B8(x, y, 0x80FFA888L, F70997ba9_FUN_00288FB8(11251), -1);
-    y += row_height;
-    F70997ba9_FUN_0027F5B8(x, y, 0x80FFA888L, F70997ba9_FUN_00288FB8(11263), -1);
-    y += row_height;
-    F70997ba9_FUN_0027F5B8(x, y, 0x80FFA888L, F70997ba9_FUN_00288FB8(11264), -1);
-    y += row_height;
-    F70997ba9_FUN_0027F5B8(x, y, 0x80FFA888L, F70997ba9_FUN_00288FB8(11265), -1);
-    y += row_height;
-    F70997ba9_FUN_0027F5B8(x, y, 0x80FFA888L, F70997ba9_FUN_00288FB8(11237), -1);
-    F70997ba9_FUN_0027F110();
-    F70997ba9_FUN_0027C660();
+    width = text_measure_width_medium(GetLocalizedString(11264), -1);
+    if (width >= maxWidth)
+        maxWidth = width;
+    width = text_measure_width_medium(GetLocalizedString(11265), -1);
+    if (width >= maxWidth)
+        maxWidth = width;
+    width = text_measure_width_medium(GetLocalizedString(11237), -1);
+    if (width >= maxWidth)
+        maxWidth = width;
+    xPos = (object[8] - maxWidth) >> 1;
+    if (xPos <= 1)
+        xPos = 2;
+    rowStep = object[9] / (*(int *)0x1A79F8 != 0 ? 7 : 6);
+    gfx_disable_screen_flag();
+    yPos = rowStep - 6;
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11251), -1);
+    yPos += rowStep;
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11263), -1);
+    yPos += rowStep;
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11264), -1);
+    yPos += rowStep;
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11265), -1);
+    yPos += rowStep;
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11237), -1);
+    gfx_enable_screen_flag();
+    DoGifPaging();
     return 2;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/flight_motion.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -6,19 +7,18 @@
 #include "globals/projectile_entry.h"
 
 extern ProjectileEntry g_projectile_table[];
-extern void EmitParticlePairBurst(void *, int, int, int);
 
 /* Takes the first free pool entry for OBJECT: its target is joint JOINT of OTHER (or of
  * OBJECT), or the object's position when JOINT is -1; it starts from the state's bone
  * position pushed SPEED along the bone's axis and moves at twice the start-to-target
  * vector. EMIT, when set, spawns an effect of that kind on the way.
  * The integer and float parameters keep their EE register order (a0..t2, f12..f15). */
-void SpawnSpaceProjectile(u8 *object, int color, int mode, float rate, int effect, float speed,
+void SpawnSpaceProjectile(Moby *object, int color, int mode, float rate, int effect, float speed,
                        float spin, float life, int emit, int joint, u8 *other)
 {
     float direction[4], point[4];
     ProjectileEntry *base = g_projectile_table;
-    u8 *position = object + 0x10;
+    u8 *position = object->position;
     ProjectileEntry *p;
     FlightMotion *state;
     int i;
@@ -37,9 +37,9 @@ void SpawnSpaceProjectile(u8 *object, int color, int mode, float rate, int effec
         } else {
             vec_copy(p->target, position);
         }
-        vec_copy(direction, (u8 *)state->target + 0xC0);
+        vec_copy(direction, state->target->rot_rows[0]);
         vec_scale_to_length(direction, direction, speed);
-        FastVecAdd(p->origin, (u8 *)state->target + 0x10, direction);
+        FastVecAdd(p->origin, state->target->position, direction);
         vec_copy(p->previous, p->target);
         FastVecSub(p->velocity, p->origin, p->target);
         vec_scale_to_length(p->velocity, p->velocity, 2.0f);

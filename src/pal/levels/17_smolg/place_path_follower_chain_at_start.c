@@ -59,7 +59,7 @@ int PlacePathFollowerChainAtStart_pal(ChainMoby *moby)
     ChainVars *vars = moby->vars;
     ChainMoby *link = vars->next;
     LevelPath *path;
-    ChainVars *link_vars;
+    ChainVars *linkVars;
 
     if (vars->path == -1)
         return 0;
@@ -82,15 +82,15 @@ int PlacePathFollowerChainAtStart_pal(ChainMoby *moby)
     while (link) {
         flash = (g_level_frame_count_l17[0] + link->uid) % 50 < 12;
         link->color = flash ? 0x80FFFFFF : 0x80404040;
-        link_vars = link->vars;
+        linkVars = link->vars;
 
         /* Leave the gap behind the rear hitch, then centre the link behind that. */
         hitch.f[0] = FastCos(angle) * -vars->gap;
         hitch.f[1] = FastSin(angle) * -vars->gap;
         hitch.f[2] = 0;
         FastVecAdd(&hitch, &hitch, &rear);
-        back.f[0] = FastCos(angle) * -link_vars->half_length;
-        back.f[1] = FastSin(angle) * -link_vars->half_length;
+        back.f[0] = FastCos(angle) * -linkVars->half_length;
+        back.f[1] = FastSin(angle) * -linkVars->half_length;
         back.f[2] = 0;
         FastVecAdd(&link->position, &back, &hitch);
         link->position.f[2] = moby->position.f[2];
@@ -100,7 +100,7 @@ int PlacePathFollowerChainAtStart_pal(ChainMoby *moby)
         link->rotation.f[1] = 0;
         func_PAL_002A0F68(link);
         refresh_moby_spatial_bounds(link);
-        link_vars->f34 = 1;
+        linkVars->f34 = 1;
         link->flags |= 4;
 
         /* This link's rear hitch, through its new orientation (at the leader's half length). */
@@ -108,7 +108,7 @@ int PlacePathFollowerChainAtStart_pal(ChainMoby *moby)
         rear.f[1] = vars->half_length;
         matrix_mul_vec3(&rear, &rear, link->matrix);
         FastVecAdd(&rear, &rear, &link->position);
-        link = link_vars->next;
+        link = linkVars->next;
     }
     return 1;
 }
@@ -127,21 +127,21 @@ int UpdatePathFollowerChain_pal(Moby *obj)
     int flash;
     float fraction, length, phase, angle;
     float low, middle, high;
-    PathHazardVars *ctx = obj->pvars;
-    Moby *next = ctx->link;
+    PathHazardVars *vars = obj->pvars;
+    Moby *next_link = vars->link;
     LevelPath *path;
-    char *next_ctx;
+    char *next_vars;
 
-    if (ctx->path == -1)
+    if (vars->path == -1)
         return 0;
-    path = g_paths_l17[ctx->path];
+    path = g_paths_l17[vars->path];
     length = IntToFloat(path->count) * path->points[0].w;
-    ctx->phase += ctx->phase_speed * PAL_SPEED(PER_SEC(1));
-    if (length < ctx->phase)
-        ctx->phase = length - ctx->phase;
-    anim_sample_key_track(ctx->phase, path->points[0].w,
+    vars->phase += vars->phase_speed * PAL_SPEED(PER_SEC(1));
+    if (length < vars->phase)
+        vars->phase = length - vars->phase;
+    anim_sample_key_track(vars->phase, path->points[0].w,
                  path, &index, &fraction, obj->position);
-    phase = ctx->phase + ctx->phase_offset;
+    phase = vars->phase + vars->phase_offset;
     if (length < phase)
         phase -= length;
     anim_sample_key_track(phase, path->points[0].w, path, &index, &fraction, &target);
@@ -152,51 +152,51 @@ int UpdatePathFollowerChain_pal(Moby *obj)
     high = PAL_SPEED(PER_SEC(DEG(180)));
     angle = FastAddRotations(fast_arc_tan(target.f[0] - obj->position[0],
                                       target.f[1] - obj->position[1]), DEG(90));
-    math_approach_target_with_direction_mode(heading, angle, &ctx->yaw_velocity, 0, low, middle, high);
+    math_approach_target_with_direction_mode(heading, angle, &vars->yaw_velocity, 0, low, middle, high);
     angle = fast_arc_tan(vec_distance_xy(obj->position, &target),
                          target.f[2] - obj->position[2]);
-    math_approach_target_with_direction_mode(pitch, angle, &ctx->pitch_velocity, 0, low, middle, high);
+    math_approach_target_with_direction_mode(pitch, angle, &vars->pitch_velocity, 0, low, middle, high);
     qzero_nc(&anchor);
-    anchor.f[1] = ctx->shorten;
+    anchor.f[1] = vars->shorten;
     matrix_mul_vec3(&anchor, &anchor, obj->rot_rows);
     FastVecAdd(&anchor, &anchor, obj->position);
 
-    while (next) {
-        float *next_heading, *next_pitch;
+    while (next_link) {
+        float *nextHeading, *nextPitch;
         low = PAL_ACCEL(DEG_PER_SEC(3));
         middle = PAL_ACCEL(DEG_PER_SEC(6));
         high = PAL_SPEED(PER_SEC(DEG(360)));
-        flash = (g_level_frame_count_l17[0] + next->uid) % 50 < 12;
-        next->glow_color = flash ? 0x80FFFFFF : 0x80404040;
-        next_ctx = next->pvars;
+        flash = (g_level_frame_count_l17[0] + next_link->uid) % 50 < 12;
+        next_link->glow_color = flash ? 0x80FFFFFF : 0x80404040;
+        next_vars = (PathHazardVars *)next_link->pvars;
         qzero(&other);
-        other.f[1] = -ctx->shorten;
-        next_heading = &next->rot[2];
-        next_pitch = &next->rot[1];
-        matrix_mul_vec3(&other, &other, next->rot_rows);
-        FastVecAdd(&other, &other, next->position);
+        other.f[1] = -vars->shorten;
+        nextHeading = &next_link->rot[2];
+        nextPitch = &next_link->rot[1];
+        matrix_mul_vec3(&other, &other, next_link->rot_rows);
+        FastVecAdd(&other, &other, next_link->position);
         FastVecSub(&desired, &other, &anchor);
-        vec_set_length_xy(&desired, &desired, ctx->radius);
+        vec_set_length_xy(&desired, &desired, vars->radius);
         FastVecAdd(&desired, &desired, &anchor);
         desired.f[2] = anchor.f[2];
-        FastVecSub(&delta, &desired, next->position);
-        vec_scale_to_length(&delta, &delta, FastVecLength(&delta) - ctx->shorten);
-        FastVecAdd(next->position, &delta, next->position);
-        angle = FastAddRotations(fast_arc_tan(desired.f[0] - next->position[0],
-                                          desired.f[1] - next->position[1]), DEG(90));
-        math_approach_target_with_direction_mode(next_heading, angle, next_ctx + 0x18, 0, low, middle, high);
-        angle = fast_arc_tan(vec_distance_xy(next->position, &desired),
-                             desired.f[2] - next->position[2]);
-        func_002AAA00_pitch(next_pitch, angle, next_ctx + 0x14, low, middle, high, 0);
-        func_PAL_002A0F68(next);
-        refresh_moby_spatial_bounds(next);
-        *(int *)(next_ctx + 0x34) = 1;
-        (s16)next->flags |= 4;
+        FastVecSub(&delta, &desired, next_link->position);
+        vec_scale_to_length(&delta, &delta, FastVecLength(&delta) - vars->shorten);
+        FastVecAdd(next_link->position, &delta, next_link->position);
+        angle = FastAddRotations(fast_arc_tan(desired.f[0] - next_link->position[0],
+                                          desired.f[1] - next_link->position[1]), DEG(90));
+        math_approach_target_with_direction_mode(nextHeading, angle, next_vars + 0x18, 0, low, middle, high);
+        angle = fast_arc_tan(vec_distance_xy(next_link->position, &desired),
+                             desired.f[2] - next_link->position[2]);
+        func_002AAA00_pitch(nextPitch, angle, next_vars + 0x14, low, middle, high, 0);
+        func_PAL_002A0F68(next_link);
+        refresh_moby_spatial_bounds(next_link);
+        *(int *)(next_vars + 0x34) = 1;
+        (s16)next_link->flags |= 4;
         qzero_nc(&anchor);
-        anchor.f[1] = ctx->shorten;
-        matrix_mul_vec3(&anchor, &anchor, next->rot_rows);
-        FastVecAdd(&anchor, &anchor, next->position);
-        next = *(char **)(next_ctx + 0x1C);
+        anchor.f[1] = vars->shorten;
+        matrix_mul_vec3(&anchor, &anchor, next_link->rot_rows);
+        FastVecAdd(&anchor, &anchor, next_link->position);
+        next_link = *(char **)(next_vars + 0x1C);
     }
     return 1;
 }

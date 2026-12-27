@@ -1,12 +1,11 @@
 #include "common.h"
 #include "structs/vendor.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 extern VendorState g_vendor_menu_state_l00;
 extern int g_purchase_dialog_selection __attribute__((sda));
 extern int g_purchase_dialog_result __attribute__((sda));
-extern void VendorPurchaseDialogUpdate(int *a, int *b);
 extern void UpdateItemPurchaseConfirmation(int *a, int *b);
-extern void UpdatePurchaseConfirmationDialog(int *a, int *b);
-extern void UpdateSelectedItemPurchaseDialog(int *a, int *b);
 
 /* Dispatch on a mode word held in the level's own data, once the module's registry word is set. */
 void shop_dispatch_purchase_confirm_us2(void)

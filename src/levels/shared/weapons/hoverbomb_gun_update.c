@@ -24,8 +24,6 @@ extern int g_hoverbomb_fire_held;
 extern float g_hoverbomb_gun_offset[4] __attribute__((sda));
 extern u16 g_hoverbomb_fire_delay __attribute__((sda));
 extern u16 g_hoverbomb_fire_repeat __attribute__((sda));
-extern void moby_init_vars_once(char *);
-extern void moby_fire_shot(char *, void *);
 /* The caller deliberately supplies a sixth GPR word (4) in the call slot;
  * retail overwrites it before consumption. Original return/unused-formal
  * intent remains unqualified, but the observed call prefix is preserved. */
@@ -47,7 +45,7 @@ void hoverbomb_gun_update(Moby *object) {
     int phase;
 
     moby_init_vars_once(object);
-    if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK) hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.lock_target != 0) g_hero.aim_target = g_hero.lock_target;
     if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(object, 1, 0, 10, 0);

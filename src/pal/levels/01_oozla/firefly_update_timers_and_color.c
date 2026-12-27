@@ -11,25 +11,25 @@
 /* Counts down the moby's timers and fades its colour towards the glow colour or back to dark (PAL: 50 Hz timings). */
 void firefly_update_timers_and_color_pal(Moby *moby)
 {
-    MutantFireflyVars *state = moby->pvars;
+    MutantFireflyVars *vars = moby->pvars;
     int red, green, blue;
     unsigned int target;
     int color;
 
     if (moby->command != 0) {
         moby->command = 0;
-        if (state->unk_238 < 167) {
-            state->unk_238 = PAL_FRAMES(math_random_int_range(300, 360));
+        if (vars->unk_238 < 167) {
+            vars->unk_238 = PAL_FRAMES(math_random_int_range(300, 360));
         }
     }
-    if (state->aim.found != 1) {
-        fast_dec_word_timer(&state->unk_238);
+    if (vars->aim.found != 1) {
+        fast_dec_word_timer(&vars->unk_238);
     }
     if (moby->state_time <= 0xFFFD) {
         moby->state_time = moby->state_time + 1;
     }
-    fast_dec_word_timer(&state->wing_delay);
-    fast_dec_word_timer(&state->call_delay);
+    fast_dec_word_timer(&vars->wing_delay);
+    fast_dec_word_timer(&vars->call_delay);
     /* Pack the current colour as 0x80BBGGRR, then blend it towards the target. */
     get_moby_color(moby, &red, &green, &blue);
     {
@@ -37,7 +37,7 @@ void firefly_update_timers_and_color_pal(Moby *moby)
         unsigned int alpha_blue_green = (blue << 16) | alpha_green;
         color = alpha_blue_green | red;
     }
-    if (state->spark_effect != 0 && moby->state < 9) {
+    if (vars->spark_effect != 0 && moby->state < 9) {
         target = 0x8040E0F0;
         color = FastTweenColor(color, target, PAL_SPEED(0.05f));
     } else {

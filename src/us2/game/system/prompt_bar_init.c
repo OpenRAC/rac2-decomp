@@ -53,11 +53,11 @@ void prompt_bar_init_us2(UiPromptBar *object, UiPool *owner, short *list)
     char *vel278, *vel280;
     UiLabel *rec1E0;
     UiLabel *rec228;
-    char *record;
+    char *slotRecord;
     UiLabel *rec198;
     char *vel288;
-    short *flags, *p;
-    int *color;
+    short *slotFlags, *slotIds;
+    int *slotColor;
     int i;
 
     object->pool = owner;
@@ -73,34 +73,34 @@ void prompt_bar_init_us2(UiPromptBar *object, UiPool *owner, short *list)
     rec198 = &object->first_text;
     vel288 = object->second_text_offset;
     rec228 = &object->third_text;
-    flags = (short *)object->button_images;
+    slotFlags = (short *)object->button_images;
     rec1E0 = &object->second_text;
-    color = g_prompt_bar_slot_colors;
-    record = object->buttons;
+    slotColor = g_prompt_bar_slot_colors;
+    slotRecord = object->buttons;
     vel280 = object->third_text_offset;
-    p = list;
+    slotIds = list;
     for (i = 4; i >= 0; i--) {
-        if (*p != 0) {
-            sprite_init(record, g_circle_menu_header_data + 8, owner);
-            *widget_get_colors(record) = *color;
-            sprite_set_image(record, g_ui[0]->images, *p);
+        if (*slotIds != 0) {
+            sprite_init(slotRecord, g_circle_menu_header_data + 8, owner);
+            *widget_get_colors(slotRecord) = *slotColor;
+            sprite_set_image(slotRecord, g_ui[0]->images, *slotIds);
         }
-        *flags = *p;
-        color++;
-        record += 0x4C;
-        p++;
-        flags++;
+        *slotFlags = *slotIds;
+        slotColor++;
+        slotRecord += 0x4C;
+        slotIds++;
+        slotFlags++;
     }
-    p = (short *)g_circle_menu_icon_data;
-    label_init_us2(rec198, p, owner);
+    slotIds = (short *)g_circle_menu_icon_data;
+    label_init_us2(rec198, slotIds, owner);
     memset(vel278, 0, 8);
     widget_set_position(rec198, 0.0f, 0.0f, 0.0f, 0.0f);
     *widget_get_colors(rec198) = 0x80F0F0F0;
-    label_init_us2(rec228, p, owner);
+    label_init_us2(rec228, slotIds, owner);
     memset(vel288, 0, 8);
     widget_set_position(rec228, 0.0f, 0.0f, 0.0f, 0.0f);
     *widget_get_colors(rec228) = 0x80F0F0F0;
-    label_init_us2(rec1E0, p, owner);
+    label_init_us2(rec1E0, slotIds, owner);
     memset(vel280, 0, 8);
     widget_set_position(rec1E0, 0.0f, 0.0f, 0.0f, 0.0f);
     *widget_get_colors(rec1E0) = 0x80F0F0F0;

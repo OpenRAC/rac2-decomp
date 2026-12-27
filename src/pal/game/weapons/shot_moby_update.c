@@ -43,10 +43,7 @@ extern void part_spawn_hit_sparks_pal(void *, int, int);
 extern int StartAttachedEffect_pal(void *, int, int);
 extern void spark_spawn_targeted_pal(void *, void *, int);
 extern void part_spawn_spark_burst_pal(void *);
-extern void spark_destroy_moby_free_slot(void *);
 extern void spark_update_targeted_pal(void *);
-extern void glow_ring_update_entries(void *);
-extern void ref_L00_003CA730_00(void *, void *);
 extern int coll_process_hit(void *, int, void *, int, float);
 extern Moby *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, void *,
                            float, float, float, int, void *);
@@ -54,16 +51,16 @@ extern Moby *SelectBestTargetInCone(void *, void *, float, float, int *, void *,
 /* Updates a flying shot. It moves, damages what it touches, bursts into sparks, sets off a blast around it and then goes away (PAL: 50 Hz timings). */
 void shot_moby_update_pal(Moby *self)
 {
-    char old[16] __attribute__((aligned(16)));
+    char previous_position[16] __attribute__((aligned(16)));
     union { char v[16]; QueryParams params; } temp __attribute__((aligned(16)));
     union {
         char raw[32];
         struct { char *targets[4]; QueryExclude exclude; } query;
     } event __attribute__((aligned(16)));
-    int count, i, j, n;
+    int target_count, i, j, hit_count;
     ShotMobyVars *state = self->pvars;
     Moby *obj;
-    TargetInfo *data;
+    TargetInfo *target_data;
 
     vec_transform_or_copy(self->position, self->position);
     switch (self->state) {
@@ -72,21 +69,21 @@ void shot_moby_update_pal(Moby *self)
         state->sound = -1;
         state->unk_24 = -1;
     case 1:
-        qcopy(old, self->position);
+        qcopy(previous_position, self->position);
         part_steer_effect_direction(state->unk_44, state, 0);
         FastVecAdd(self->position, self->position, state);
         snd_set_voice_pitch_bend(state->sound, state->unk_24 + math_random_int_range(-200, 200));
-        n = coll_process_hit(self->position, 0, self, 0, 0.45f);
-        for (i = 0; i < n; i++) {
+        hit_count = coll_process_hit(self->position, 0, self, 0, 0.45f);
+        for (i = 0; i < hit_count; i++) {
             obj = ((Candidate *)g_nearby_mobys_l00)[i].item;
-            data = moby_get_target_info(obj);
+            target_data = moby_get_target_info(obj);
             if (obj->oclass == MOBY_CLASS_PLASMA_COIL || obj == g_hero.moby
                 || !((s16)obj->flags & MOBY_IS_TARGET))
                 continue;
-            if (data) {
+            if (target_data) {
                 qcopy(self->position, obj->position);
                 gravity_get_dir_at_object(obj, temp.v, 1);
-                FastVecScale(temp.v, temp.v, data->aim_height);
+                FastVecScale(temp.v, temp.v, target_data->aim_height);
                 FastVecAdd(self->position, self->position, temp.v);
             }
             state->target = obj;
@@ -107,7 +104,7 @@ void shot_moby_update_pal(Moby *self)
         }
         if (!state->target) {
             int hit;
-            if (CollLine(old, self->position, 2, self, 0))
+            if (CollLine(previous_position, self->position, 2, self, 0))
                 hit = 1;
             else
                 hit = coll_test_point(self->position, 2, self, 0.1f) != 0;
@@ -140,10 +137,10 @@ void shot_moby_update_pal(Moby *self)
             self->state = 4;
             temp.params = g_thrown_shot_query_params;
             event.query.exclude = (QueryExclude){state->target, 0};
-            SelectBestTargetInCone(self->position, self->rot_rows, (2 * PI), (2 * PI), &count,
+            SelectBestTargetInCone(self->position, self->rot_rows, (2 * PI), (2 * PI), &target_count,
                           event.query.targets, 3, &event.query.exclude,
                           10.0f, 0.0f, 0.0f, 0, &temp.params);
-            for (i = 0; i < count; i++) {
+            for (i = 0; i < target_count; i++) {
                 for (j = 4; j >= 0; j--)
                     spark_spawn_targeted_pal(self, event.query.targets[i], 10);
                 PlayMobySound(1, 0, self);
@@ -180,12 +177,12 @@ void shot_moby_update_pal(Moby *self)
         if (!snd_is_voice_playing_for_owner(self, state->sound))
             state->sound = PlayMobySound(0, 4, self);
         if (state->unk_24 == -1) {
-            VoicePoolRow *rec = VOICE_ROW(state->sound);
-            state->unk_24 = rec->voice.pitch_bend;
+            VoicePoolRow *sound_record = VOICE_ROW(state->sound);
+            state->unk_24 = sound_record->voice.pitch_bend;
         }
     } else if (state->sound != -1) {
-        VoicePoolRow *rec = VOICE_ROW(state->sound);
-        if ((char *)rec->voice.moby == self && rec->voice.state)
+        VoicePoolRow *sound_record = VOICE_ROW(state->sound);
+        if ((char *)sound_record->voice.moby == self && sound_record->voice.state)
             snd_stop_voice(state->sound);
         state->sound = -1;
     }
@@ -195,6 +192,6 @@ void shot_moby_update_pal(Moby *self)
         effect_slot_free(state->unk_44);
         DeleteMoby(self);
     } else {
-        ref_L00_003CA730_00(part_spawn_spark_burst_pal, self);
+        gfx_register_overlay_draw_callback(part_spawn_spark_burst_pal, self);
     }
 }

@@ -13,14 +13,14 @@ extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, 
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, int, int, int, int, float, float, float, float, int, int, int, int, int, float, float, float);
 extern void part_spawn_glow_fade_effects_pal(void *, void *, int, int, void *, float, float, float, float, int, int);
-extern void part_l00_spawn_spark_burst_pal(void *, void *, void *, int, int, float, float, float, float, float);
+extern void part_spawn_spark_burst_l00_pal(void *, void *, void *, int, int, float, float, float, float, float);
 extern int g_break_group_index __attribute__((sda));
 extern float g_break_piece_params_b[2] __attribute__((sda));
 extern float g_break_piece_params_c[2] __attribute__((sda));
 extern float g_break_piece_params_a[2] __attribute__((sda));
 
-/* Breakable Dobbo object: spawns its first effects, waits for the hit, then explodes into pieces with sparks and debris (PAL copy of breakable_l09_object_update). */
-void breakable_l09_object_update_pal(Moby *obj) {
+/* Breakable Dobbo object: spawns its first effects, waits for the hit, then explodes into pieces with sparks and debris (PAL copy of breakable_object_update_l09). */
+void breakable_object_update_l09_pal(Moby *obj) {
     float offset[4], first[4], second[4], velocity[4], extra[4];
     BreakableObject4327Vars *data = obj->pvars;
     *(VecQuad *)offset = 0;
@@ -52,7 +52,7 @@ void breakable_l09_object_update_pal(Moby *obj) {
         part_spawn_glow_fade_effects_pal(obj,first,10,1,velocity,0.25f,5.0f,0.75f,1.5f,0x7FAAAA40,0);
         *(VecQuad *)extra = 0;
         extra[1] = 0.24000001f; extra[2] = -PAL_SPEED(PER_SEC(5));
-        part_l00_spawn_spark_burst_pal(obj,offset,extra,60,3,obj->scale*2.0f,PAL_SPEED(0.2f),1.0f,5.0f,1.0f);
+        part_spawn_spark_burst_l00_pal(obj,offset,extra,60,3,obj->scale*2.0f,PAL_SPEED(0.2f),1.0f,5.0f,1.0f);
         if (g_break_group_index >= 0) {
             obj->parts_left = (1 << g_break_group_index) | 0x8000;
             moby_set_state(obj,3,-1);

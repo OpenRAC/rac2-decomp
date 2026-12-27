@@ -5,7 +5,7 @@
 
 /*
  * Class 2927.
- * Its update: bobbing_l11_platform_update.
+ * Its update: bobbing_platform_update_l11.
  */
 typedef struct BobbingPlatformVars {
     /* 0x00 */ u8 pad_00[0xC];

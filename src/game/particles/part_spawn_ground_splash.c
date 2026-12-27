@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/particle.h"
+#include "vector_math.h"
 
-extern int ref_002BA8A0_01(float value); /* FloatToInt */
 extern u8 *g_part_tex_glow;
 
 #define GLOW_LIFE 27 /* part_update_fading_texture counts on it */
@@ -19,7 +19,7 @@ void part_spawn_ground_splash(float *position, int alpha)
     position[2] = position[2] + 0.2f;
     qcopy(particle->position, position);
     particle->color = (alpha << 24) | 0x907070;
-    near = ref_002BA8A0_01(2.0f);
+    near = FloatToInt(2.0f);
     particle->draw_range = near + 0x40;
     particle->blend = PARTICLE_BLENDS;
     particle->shape = 0;

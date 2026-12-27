@@ -23,6 +23,8 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "structs/camera.h"
+#include "game/animation.h"
+#include "game/particles.h"
 
 extern void DeleteMoby(void *object);
 extern void SetDeathBits(struct Moby *moby, int flags, int);
@@ -31,7 +33,7 @@ extern int moby_apply_damage_to_object(struct Moby *object, struct HitReaction *
 extern int moby_count_group_not_in_state(int index, int value);
 extern int moby_get_busy_flag(struct Moby *moby);
 extern int moby_has_free_child_slot_state2(struct Moby *moby);
-extern int moby_l01_turn_toward_target(void *moby, void *target);
+extern int moby_turn_toward_target_l01(void *moby, void *target);
 extern void moby_set_anim_type_three(void *moby, int unused_a1, int unused_a2);
 extern void moby_set_controller_speed_limits(void *object, float, float y, float z, float w);
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
@@ -39,8 +41,6 @@ extern void moby_transform_joint_point(struct Moby *moby, int joint_index, void 
 extern int moby_turn_toward_target_and_step(struct Moby *self, void *target, float amount);
 extern void moby_update_attached_transforms(struct Moby *parent, void *entries);
 extern void moby_update_ground_check(struct Moby *moby);
-extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
-extern void joint_turn_update(void *, void *, int, float, float);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyTeleportVars {
@@ -52,8 +52,6 @@ typedef struct MobyTeleportVars {
     /* 0x13C */ u8 pad_13C[0x64];
     /* 0x1A0 */ f32 unk_1A0[4];
 } MobyTeleportVars;
-
-extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
 
 extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 
@@ -94,30 +92,30 @@ extern void moby_push_nearby_sideways(void *);
 
 /* The packet reset, which the levels place in two copies: the one this function calls
    differs from level to level. */
-extern void ref_L02_003FFC48_00(char *);
+extern void gfx_init_small_sprite_packet_b_any(char *);
 
 /* The vector scaler, in two copies as well. */
-extern void ref_L02_003FFC48_01(char *, float);
+extern void gfx_scale_sprite_packet_corners_b_any(char *, float);
 
-typedef struct Sub {
+typedef struct MobyFlipElementPart {
     float f0;
     int f4;
     int p8;
     int p12;
     int p16;
     int f20;
-} Sub;
+} MobyFlipElementPart;
 
-typedef struct Elem {
+typedef struct MobyFlipElementEntry {
     char pad[104];
-    Sub *sub;
+    MobyFlipElementPart *sub;
     char pad2[140];
     float f248;
-} Elem;
+} MobyFlipElementEntry;
 
 typedef struct G {
     char pad[192];
-    Elem *arr[22];
+    MobyFlipElementEntry *arr[22];
     int count;
 } G;
 
@@ -140,7 +138,7 @@ void moby_flip_element_turn_directions(Outer *outer)
     int i;
 
     for (i = 0; i < list->count; i++) {
-        Sub *sub = list->arr[i]->sub;
+        MobyFlipElementPart *sub = list->arr[i]->sub;
 
         if (sub->f4 == 0) {
             if (sub->f0 == 270.0f)
@@ -163,7 +161,7 @@ void moby_flip_element_turn_directions(Outer *outer)
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Emits paired particles with opposite spin and randomized velocities. */
-void part_l02_spawn_spinning_pairs(float *pos, int count) {
+void part_spawn_spinning_pairs_l02(float *pos, int count) {
     float velocity[4], origin[4], direction[4], axis[4], offset[4];
     float size, angle;
     int i;
@@ -266,7 +264,7 @@ void PulseGroupMobyColors(Moby *obj, u32 color1, u32 color2) {
     ChallengeControllerVars *vars = obj->pvars;
     u16 *list;
     Moby *moby;
-    char *child;
+    ChallengeControllerVars *child;
 
     if (moby_count_group_not_in_state(obj->group, -1) < 2)
         return;
@@ -279,8 +277,8 @@ void PulseGroupMobyColors(Moby *obj, u32 color1, u32 color2) {
                 gfx_pack_render_command_fields(moby, PulseColor(vars->color_a, 0x5050DD, 0x505050),
                               14, 14, 14);
                 if (moby->oclass == MOBY_CLASS_ROTATING_PIECE) {
-                    child = moby->pvars;
-                    gfx_pack_render_command_fields(*(void **)(child + 0x1C),
+                    child = (ChallengeControllerVars *)moby->pvars;
+                    gfx_pack_render_command_fields(child->restore_mode,
                                   PulseColor(vars->color_a, 0x5050DD, 0x505050),
                                   14, 14, 14);
                 }
@@ -295,8 +293,8 @@ void PulseGroupMobyColors(Moby *obj, u32 color1, u32 color2) {
             moby->oclass == 0xAFC || moby->oclass == 0xB03 ||
             moby->oclass == MOBY_CLASS_ROTATING_PIECE) {
             if (moby->oclass == MOBY_CLASS_ROTATING_PIECE) {
-                child = moby->pvars;
-                *(u32 *)(*(char **)(child + 0x1C) + 0x78) =
+                child = (ChallengeControllerVars *)moby->pvars;
+                *(u32 *)(child->restore_mode + 0x78) =
                     PulseColor(vars->color_a, color1, color2);
             } else {
                 moby->glow_color = PulseColor(vars->color_a, color1, color2);
@@ -308,7 +306,7 @@ void PulseGroupMobyColors(Moby *obj, u32 color1, u32 color2) {
 /* The zero vector the boot keeps for the shared helper. */
 
 /* Works out how far to turn left or right and up or down to face the player. The turn amounts are limited to a small range. */
-void turret_l02_aim_at_hero(char *moby) {
+void turret_aim_at_hero_l02(char *moby) {
     Moby *self = moby;
     RangedEnemyVars *vars = self->pvars;
     VecQuad v[2];
@@ -556,7 +554,7 @@ int moby_run_entry_hook_by_mode(Moby *moby, char *target, int mode) {
     if (g_spherical_world_l02)
         result = moby_aim_at_target_offset(moby, target);
     else if (mode == 0)
-        result = moby_l01_turn_toward_target(moby, target);
+        result = moby_turn_toward_target_l01(moby, target);
     else
         result = moby_turn_toward_target_and_step(moby, target, vars->unk_31C);
     return result;
@@ -928,9 +926,9 @@ void fade_reduce_by_10000(void) {
 
 /* Copies the byte at +0x40 of the object held at +0x68 over its byte at +0x25. */
 void moby_copy_vars_byte_40_to_25(Moby *moby) {
-    char *vars = (char *)(BatchA_A17_s32)moby->pvars;
+    SndEmitterVars *vars = (SndEmitterVars *)((BatchA_A17_s32)moby->pvars);
 
-    *(unsigned char *)(vars + 0x25) = *(unsigned char *)(vars + 0x40);
+    vars->pad_15[16] = vars->pad_15[43];
 }
 
 /* Boundary suspect: the retail body at this row is an epilogue (`addiu $sp,$sp,0x50; nop;
@@ -959,7 +957,7 @@ void gfx_draw_aimed_effect_packet(float *pos, int color_low, int alpha, char *re
     float quat[4];
     long long r;
 
-    ref_L02_003FFC48_00(&pkt);
+    gfx_init_small_sprite_packet_b_any(&pkt);
     r = GetEffectTextureDescriptor(resource);
 
     pkt.alpha = ((long long)flags << 2) | 0x8000000040LL;
@@ -985,7 +983,7 @@ void gfx_draw_aimed_effect_packet(float *pos, int color_low, int alpha, char *re
     m[14] = pos[2];
     m[15] = 1.0f;
 
-    ref_L02_003FFC48_01(&pkt, scale);
+    gfx_scale_sprite_packet_corners_b_any(&pkt, scale);
     draw_world_quad(&pkt, m, 0);
 }
 
@@ -1003,14 +1001,11 @@ int moby_is_state_at_least_2(Moby *moby) {
 
 /* The pointer and the five helpers this calls sit at their own addresses in every level
    that has the function, so all six are reached under names that carry no address. */
-extern char ref_L02_004012A0_00[] __attribute__((nosda));
+extern char g_camera_eye[] __attribute__((nosda));
 
-extern void ref_L02_004012A0_01(void *, int, int, int, int, int, int, int, int, int, int,
+extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int,
                                 int, float, float);
-extern void ref_L02_004012A0_02(float *, const float *, const float *);
-extern void ref_L02_004012A0_03(void *, void *, float);
-extern void ref_L02_004012A0_04(void *, void *, int, int, int, int, float, float, float);
-extern void ref_L02_004012A0_05(void *, void *, void *, float);
+extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 
 /* The kind at +0xAA decides the work: the second kind reports itself and leaves, every
    other kind turns the object's own basis, scales it and hands it on. */
@@ -1024,13 +1019,13 @@ void moby_update_effect_by_class(Moby *moby) {
     case MOBY_CLASS_PROJECTILE:
         break;
     case MOBY_CLASS_PROJECTILE_2:
-        ref_L02_004012A0_01(moby->position, 0, 0, 0, 0, 20, 45, 1, 1, 0, 0, 0, 0.3f, 20.0f);
+        SpawnExplosion(moby->position, 0, 0, 0, 0, 20, 45, 1, 1, 0, 0, 0, 0.3f, 20.0f);
         return;
     }
-    ref_L02_004012A0_02(v, (const float *)ref_L02_004012A0_00, moby->position);
-    ref_L02_004012A0_03(v, v, 1.0f);
-    ref_L02_004012A0_04(moby, moby->position, 0x10001, 0, 1, 0, 0.25f, vars->damage, 1.0f);
-    ref_L02_004012A0_05(moby, moby->position, v, 0.0f);
+    FastVecSub(v, (const float *)g_camera_eye, moby->position);
+    vec_scale_to_length(v, v, 1.0f);
+    coll_sweep_from_object(moby, moby->position, 0x10001, 0, 1, 0, 0.25f, vars->damage, 1.0f);
+    part_spawn_blast_effect_moby(moby, moby->position, v, 0.0f);
 }
 
 /* Returns the object's counter value. */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/collision.h"
 #include "units.h"
 #include "structs/checkpoint.h"
@@ -13,7 +14,7 @@
 #include "game/render.h"
 #include "game/collision.h"
 
-extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_checkpoint_l12;
 
 typedef struct {
     float axis0[4], axis1[4], axis2[4], position[4];
@@ -51,7 +52,7 @@ void sweeping_beam_update(Moby *self)
 {
     float start[4], end[4], delta[4], local[4];
     float matrix[12], inverse[16];
-    u8 event[48];
+    HitInfo event;
     BeamState *state = self->pvars;
 
     helper_clear_states(self);
@@ -60,7 +61,7 @@ void sweeping_beam_update(Moby *self)
         u16 id = (u16)self->uid;
         int i;
 
-        if (g_level_l12_checkpoint.mobys.gone[(s16)id])
+        if (g_level_checkpoint_l12.mobys.gone[(s16)id])
             goto Destroy;
         {
             int packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
@@ -224,8 +225,8 @@ Destroy:
                     g_sweeping_beam_offset_gp[0] = 3.0f;
                     g_sweeping_beam_offset[2] = -3.0f;
                 }
-                make_hit_descriptor(event, self, 0x10001, pos, 2.0f);
-                QueueMobyImpact(g_hero.moby, event);
+                make_hit_descriptor(&event, self, 0x10001, pos, 2.0f);
+                QueueMobyImpact(g_hero.moby, &event);
             } else if (delta[1] < height) {
                 beam_restore_child_collision(self);
             }
@@ -252,8 +253,8 @@ Destroy:
                     g_sweeping_beam_offset_gp[0] = 3.0f;
                     g_sweeping_beam_offset[2] = -3.0f;
                 }
-                make_hit_descriptor(event, self, 0x10001, pos, 2.0f);
-                QueueMobyImpact(g_hero.moby, event);
+                make_hit_descriptor(&event, self, 0x10001, pos, 2.0f);
+                QueueMobyImpact(g_hero.moby, &event);
             }
         }
     }

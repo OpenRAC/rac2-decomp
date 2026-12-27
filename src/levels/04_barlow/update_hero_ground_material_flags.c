@@ -55,5 +55,5 @@ void UpdateHeroGroundMaterialFlags(void)
         math_fabs(g_hero.water_surface_z - (g_hero.motion.pos[2] + 0.25f)) < 1.0f &&
         g_hero.water_surface_z - g_hero.motion.pos[2] > 0.0f &&
         (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS))
-        hero_l04_set_move_state(HERO_STATE_FREEZE_IN_WATER, 1);
+        hero_set_move_state_l04(HERO_STATE_FREEZE_IN_WATER, 1);
 }

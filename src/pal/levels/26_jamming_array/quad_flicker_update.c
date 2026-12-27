@@ -11,39 +11,39 @@ extern float g_flicker_rate __attribute__((sda));
 typedef struct { float f[2]; float g[2]; } Counters;
 
 /* Flickers a pair of quads: in state 1 it advances two counters at the flicker rate and draws the double layer quad mesh (PAL: 50 Hz timing). */
-void quad_flicker_update_pal(char *moby_arg) {
-    Moby *moby = moby_arg;
-    Counters *vars = moby->pvars;
+void quad_flicker_update_pal(char *moby) {
+    Moby *obj = moby;
+    Counters *vars = obj->pvars;
     int i;
-    int j;
+    int next;
 
-    switch (moby->state) {
+    switch (obj->state) {
     case 0:
-        moby->update_dist = 0xFF;
-        moby_set_state((unsigned char *)moby, 1, -1);
+        obj->update_dist = 0xFF;
+        moby_set_state((unsigned char *)obj, 1, -1);
         *(int *)vars = 0;
         *(float *)((u8 *)vars + 4) = 0.5f;
         break;
     case 1:
         if (g_spherical_world_l26 != 0) {
-            for (i = 0; i < 2; i = j) {
-                float phase;
+            for (i = 0; i < 2; i = next) {
+                float value;
 
-                j = i + 1;
-                phase = vars->f[i] + g_flicker_rate * PAL_SPEED(PER_SEC(1));
-                vars->f[i] = phase;
-                if (1.0f < phase) {
-                    phase = phase - 1.0f;
-                    vars->f[i] = phase;
-                    phase = vars->g[j & 1] + math_random_float_range(0.333f, 0.666f);
-                    vars->g[i] = phase;
-                    if (1.0f < phase) {
-                        phase = phase - 1.0f;
-                        vars->g[i] = phase;
+                next = i + 1;
+                value = vars->f[i] + g_flicker_rate * PAL_SPEED(PER_SEC(1));
+                vars->f[i] = value;
+                if (1.0f < value) {
+                    value = value - 1.0f;
+                    vars->f[i] = value;
+                    value = vars->g[next & 1] + math_random_float_range(0.333f, 0.666f);
+                    vars->g[i] = value;
+                    if (1.0f < value) {
+                        value = value - 1.0f;
+                        vars->g[i] = value;
                     }
                 }
             }
-            gfx_add_draw_callback_first(DrawDoubleLayerQuadMesh, moby);
+            gfx_add_draw_callback_first(DrawDoubleLayerQuadMesh, obj);
         }
         break;
     }

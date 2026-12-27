@@ -8,13 +8,12 @@
 #include "structs/ui_pal.h"
 
 extern void SetupGifPaging(s32);
-extern void DrawMenuNavigationFramesAndLabels(s32, s32);
 extern UiState *g_ui;
 extern s32 g_screen_width;
 extern f32 g_menu_alpha_scale;
 extern f32 g_hud_scale;
 extern s32 ref_PAL_002D30C0_01 __attribute__((sda));
-extern s32 ref_PAL_002D30C0_02 __attribute__((sda));
+extern s32 g_page_viewer_short_cursor __attribute__((sda));
 extern struct { s16 text; s16 reserved; } g_page_viewer_text_table[] MACRO_ADDR;
 
 /* The display mode word beside the HUD scale. */
@@ -43,7 +42,7 @@ static __inline__ void draw_bar(s32 id, s32 color, f32 z)
 
 /* Draws the six-page viewer with its title, arrows, divider line and the text of the current page. (PAL) */
 s32 paintings_page_draw_pal(void) {
-    f32 z, s, half;
+    f32 z, scale_y, half;
     s32 r;
     s32 center, one;
 
@@ -53,12 +52,12 @@ s32 paintings_page_draw_pal(void) {
     draw_bar(0xDE, 0x60442D00, z);
     draw_bar(0xDF, 0x60241700, z);
     draw_bar(0xE0, 0x55F0C070, z);
-    DrawMenuNavigationFramesAndLabels(ref_PAL_002D30C0_02 != 0, ref_PAL_002D30C0_02 != 5);
-    s = g_hud_scale;
+    DrawMenuNavigationFramesAndLabels(g_page_viewer_short_cursor != 0, g_page_viewer_short_cursor != 5);
+    scale_y = g_hud_scale;
     half = 0.5f;
-    AppendScreenRectPacket(66, hud_coord(306.0f, s, half, one), 463, hud_coord(308.0f, s, half, one), 0x55F0C070, 0);
+    AppendScreenRectPacket(66, hud_coord(306.0f, scale_y, half, one), 463, hud_coord(308.0f, scale_y, half, one), 0x55F0C070, 0);
     center = g_screen_width / 2;
-    text_draw_centered_small(center, 311, (u64)0x80F0F0F0, GetLocalizedString(g_page_viewer_text_table[ref_PAL_002D30C0_02].text), -1);
+    text_draw_centered_small(center, 311, (u64)0x80F0F0F0, GetLocalizedString(g_page_viewer_text_table[g_page_viewer_short_cursor].text), -1);
     text_draw_centered_small(0x1B0, 0x177, (u64)0x80F0F0F0, GetLocalizedString(0xB60), -1);
     DoGifPaging();
     return 0;

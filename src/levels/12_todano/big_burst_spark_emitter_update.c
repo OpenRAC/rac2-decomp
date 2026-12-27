@@ -7,9 +7,9 @@
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 extern void *SpawnExplosion(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
-extern void part_l00_spawn_spark_burst(void *, void *, f32, void *, f32, s32, s32, f32, f32, f32);
 /* The complete range record is 32 bytes; this unit uses -G32. */
 extern f32 g_big_burst_piece_positions[8] SDATA(D_L12_001B1FD0) __attribute__((sda));
 extern f32 g_big_burst_piece_speeds[2] __attribute__((sda));
@@ -26,7 +26,7 @@ void big_burst_spark_emitter_update(Moby *self) {
     switch (self->state) {
     case 0:
         part_explode_object_into_pieces(self, g_big_burst_piece_positions, g_big_burst_piece_speeds, g_spark_emitter_piece_params, 65535, 0, g_big_burst_piece_effect, 0, 65535, 255, 0);
-        *(s16 *)((u8 *)self + 0x7c) = 0;
+        *(s16 *)&self->parts_left = 0;
         vec_local_offset_to_world(self, vec, g_big_burst_spark_offset_gp, g_big_burst_spark_offset[1], g_big_burst_spark_offset[2]);
         SpawnExplosion(vec, self->scale*7.0f, 0, 25, 20, 20, 20, 45, 0, 1, 1, 1, 0, 20.0f);
         st->delay = 20;
@@ -46,8 +46,8 @@ void big_burst_spark_emitter_update(Moby *self) {
             vec[1] = -PER_SEC(1);
             vec[2] = PER_SEC(3);
             matrix_mul_vec3(vec, vec, self->rot_rows);
-            part_l00_spawn_spark_burst(self, &g_big_burst_spark_offset_gp, 0.0f, vec, PER_SEC(2), math_random_int_range(3, 6), 0, 0.5f, 15.0f, 2.0f);
-            part_l00_spawn_spark_burst(self, &g_big_burst_spark_offset_gp, 0.0f, vec, PER_SEC(2), math_random_int_range(3, 6), 1, 0.5f, 15.0f, 2.0f);
+            part_spawn_spark_burst_l00(self, &g_big_burst_spark_offset_gp, 0.0f, vec, PER_SEC(2), math_random_int_range(3, 6), 0, 0.5f, 15.0f, 2.0f);
+            part_spawn_spark_burst_l00(self, &g_big_burst_spark_offset_gp, 0.0f, vec, PER_SEC(2), math_random_int_range(3, 6), 1, 0.5f, 15.0f, 2.0f);
             st->burst_delay = math_random_int_range(45, 90);
         }
         break;

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
 
 extern UiState *g_ui;
-extern void popup_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
 void resident_popup_draw(void) {

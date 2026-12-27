@@ -5,6 +5,10 @@
 #include "game/math.h"
 #include "structs/disc_table.h"
 #include "structs/level_memory.h"
+#include "game/text.h"
+#include "game/save.h"
+#include "game/system.h"
+#include "game/audio.h"
 #include "globals/hero_moby_default.h"
 
 /* func_PAL_002914E0, the PAL copy of func_00290C60 (RAC1's InitOnce): the same C, where D_001A7B90 is
@@ -13,12 +17,9 @@ extern LevelMemory g_level_memory;
 extern char g_ram_end[];
 extern char g_free_memory_start[];
 extern int iop_send_block(int source, int destination, int length);
-extern void InitMemSlots(void);
 
 extern int sceDmaReset(int);
-extern void gfx_update_display_mode_from_screen_type(void);
 extern void init_dma(void);
-extern void SetPalMode(int);
 extern void EnableCache(int);
 extern int sceGsSyncVCallback(int (*)(void));
 extern int timer_update_vsync_counters(void);
@@ -27,24 +28,17 @@ extern int sce_cd_disk_ready(int);
 extern int sceSifRebootIop(char *);
 extern int iop_is_reset_done(void);
 extern void STUB_printf(char *);
-extern void sceSifInitRpc(int);
 extern int iop_remote_cmd_bind_server(void);
 extern int iop_loadfile_reset_state(void);
 extern int sceCdMmode(int);
 extern int iop_file_reset_state(void);
 extern void load_start_request(int, int, void *);
-extern void save_build_file_names(void *);
 /* Takes an address in retail's call, though its body (src/core/libc/mem_copy_bytes_2.c) never reads it. */
 extern void load_disc_table(void *);
 extern int fast_decompress_pal(void *, void *);
 extern int iop_remote_cmd_send3(int, int, int);
 extern int iop_remote_cmd_send1(int);
-extern void iop_init_remote_buffer_server(void);
 extern void pad_init_ports(void);
-extern void mc_show_message_on_problem(void);
-extern void ResetSoundState(void);
-extern void InitFileLoadSystem(void);
-extern void load_clear_class_cache_table(void);
 extern int console_get_region_pal(void);
 extern int console_get_region(void);
 extern int sceGsExecLoadImage(void *, void *);

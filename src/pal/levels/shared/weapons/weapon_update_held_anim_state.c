@@ -23,7 +23,7 @@ typedef struct {
     short timer2;                 /* 0xD4 */
     u8 pad[1];
     u8 flag;                      /* 0xD7 */
-} Anim;
+} WeaponHeldAnim;
 
 extern int g_weapon_anim_skip_flag __attribute__((sda));
 extern int g_camera_default_frame_count __attribute__((sda)), g_weapon_anim_ctrl4_frames __attribute__((sda)), g_weapon_anim_ctrl2_frames __attribute__((sda)), g_weapon_aim_in_frames __attribute__((sda));
@@ -46,16 +46,16 @@ extern float g_weapon_aim_in_level __attribute__((sda)), g_weapon_aim15_level __
 /* Decides which pose the held weapon is in (idle, aiming, firing or putting away), based on what the hero is doing, and starts the blend into it (PAL: 50 Hz timings). */
 void weapon_update_held_anim_state_pal(char *moby)
 {
-    char *vars = *(char **)(moby + 0x70);
-    Anim *s = (Anim *)(vars + 0x60);
+    char *moby_vars = *(char **)(moby + 0x70);
+    WeaponHeldAnim *s = (WeaponHeldAnim *)(moby_vars + 0x60);
     if (g_weapon_anim_skip_flag) { g_weapon_anim_skip_flag = 0; return; }
     if (s->state == 0) {
         if (g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_LEVITATOR) GO(1, g_weapon_anim_ctrl2_frames)
-        if (g_hero.state.current == HERO_STATE_HELI_JUMP) AIM(3, g_weapon_aim15_in_frames, g_weapon_aim_out_frames, g_weapon_aim15_level, 1, vars + 0x90, vars + 0x70, vars + 0x80)
+        if (g_hero.state.current == HERO_STATE_HELI_JUMP) AIM(3, g_weapon_aim15_in_frames, g_weapon_aim_out_frames, g_weapon_aim15_level, 1, moby_vars + 0x90, moby_vars + 0x70, moby_vars + 0x80)
         if (g_hero.state.current == HERO_STATE_JUMP_12) GO(8, g_weapon_anim_state12_frames)
-        if (g_hero.state.current == HERO_STATE_HIGH_JUMP) AIM(6, g_weapon_aim_in_frames, g_weapon_aim_out_frames, g_weapon_aim_in_level, 0, vars + 0x90, vars + 0x70, vars + 0x80)
+        if (g_hero.state.current == HERO_STATE_HIGH_JUMP) AIM(6, g_weapon_aim_in_frames, g_weapon_aim_out_frames, g_weapon_aim_in_level, 0, moby_vars + 0x90, moby_vars + 0x70, moby_vars + 0x80)
         if ((unsigned)(g_hero.state.current - 13) < 2) {
-            AIM(5, g_weapon_aim5_in_frames, g_weapon_anim_state12_frames, g_weapon_aim5_level, 1, vars + 0x90, vars + 0x70, vars + 0x80)
+            AIM(5, g_weapon_aim5_in_frames, g_weapon_anim_state12_frames, g_weapon_aim5_level, 1, moby_vars + 0x90, moby_vars + 0x70, moby_vars + 0x80)
         }
         if (g_hero.state.control_mode == HERO_MODE_JUMP) GO(2, g_weapon_anim_ctrl4_frames)
         return;
@@ -97,13 +97,13 @@ void weapon_update_held_anim_state_pal(char *moby)
     if ((s->state == 9 && (g_hero.state.control_mode == HERO_MODE_FALL || g_hero.frames_off_ground >= 0x2E)) ||
         (s->state == 10 && (g_hero.state.control_mode == HERO_MODE_FALL || g_hero.frames_off_ground >= 0x2E))) {
         float one = 1.0f;
-        char *cam_blend;
+        char *q;
         s->prev = s->state; s->state = 1;
         s->timer = PAL_FRAMES(g_weapon_anim_return_frames);
         s->rate = one / IntToFloat(s->timer);
-        cam_blend = *(char **)(moby + 0x70) + 0x20;
-        *(short *)cam_blend = ((s32)(g_camera_default_frame_count) * 5 + 2) / 6;
-        *(float *)(cam_blend + 0x24) = one / IntToFloat(*(short *)cam_blend);
+        q = *(char **)(moby + 0x70) + 0x20;
+        *(short *)q = ((s32)(g_camera_default_frame_count) * 5 + 2) / 6;
+        *(float *)(q + 0x24) = one / IntToFloat(*(short *)q);
         qcopy(moby + 0x40, moby);
         return;
     }

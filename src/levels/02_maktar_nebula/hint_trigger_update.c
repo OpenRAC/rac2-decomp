@@ -77,9 +77,7 @@ extern Moby *g_moby_pool_start_l02 MACRO_ADDR;
 extern char *objects_sda SDATA(D_L02_001B359C);
 extern Cuboid *g_cuboids_l02 MACRO_ADDR;
 extern int g_level_frame_count_l02 MACRO_ADDR;
-extern int level_get_table_entry_short(int);
 extern int arena_is_challenge_running(void *),chainblade_is_state_active(void *);
-extern void hero_reset_position_and_direction(void *,void *,int,int);
 /* Watches how the player is doing and shows a help hint or message when the player seems stuck and has not seen it recently. Update handler of moby class 3108. */
 void hint_trigger_update(Moby *moby) {
     HintState *hints=moby->pvars;

@@ -7,7 +7,7 @@
 #include "vector_math.h"
 
 
-extern u8 *ref_L00_0033E220_00; /* the pictures of the type; this is the linker's name for them */
+extern u8 *g_particle_picture_list_pointer; /* the pictures of the type; this is the linker's name for them */
 
 /* Spawns a particle that stays at an offset from a moby or one of its joints, or at the offset itself when there is no
    moby. to_camera draws it that far towards the camera, and a draw distance above 0 is used instead of the moby's. */
@@ -25,7 +25,7 @@ Particle *part_spawn_object_following_effect(VecQuad *offset, Moby *moby, int co
         particle->shape = 0;
         particle->blend = PARTICLE_ADDS;
         particle->spin = math_random_int_below(255);
-        particle->texture = ref_L00_0033E220_00[picture];
+        particle->texture = g_particle_picture_list_pointer[picture];
         particle->timer = life;
         ((Attachment *)particle->data)->moby = moby;
         {

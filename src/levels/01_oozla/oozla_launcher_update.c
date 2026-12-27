@@ -16,7 +16,7 @@ typedef struct {
     short f48, f50; int f52, f56, f60;
 } PoolRecord64;
 extern void STUB_printf(const char *, ...);
-extern unsigned char *moby_l01_spawn_child(unsigned char *, Vec4 *, Vec4 *, int, int);
+extern unsigned char *moby_spawn_child_l01(unsigned char *, Vec4 *, Vec4 *, int, int);
 extern Moby *g_moby_pool_start_l01 __attribute__((sda));
 extern Cuboid *g_cuboids_l01 __attribute__((sda));
 extern char g_str_launcher_debug_format[], g_str_launcher_debug_format_alt[];
@@ -72,7 +72,7 @@ void oozla_launcher_update(Moby *moby)
                 index = state->second[selection];
                 qcopy_nc(&point, (unsigned char *)&base->position[index * 32]);
                 qcopy_nc(&target, (unsigned char *)&base->rotation[index * 32]);
-                moby_l01_spawn_child(moby, &point, &target, *(short *)(data + 0x32) + 0xa9e /* moby class 2718 */, *(short *)(data + 0x30));
+                moby_spawn_child_l01(moby, &point, &target, *(short *)(data + 0x32) + 0xa9e /* moby class 2718 */, *(short *)(data + 0x30));
             }
             {
                 int triggerIndex = *(int *)(data + 8);

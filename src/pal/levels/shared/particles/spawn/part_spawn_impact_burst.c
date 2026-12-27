@@ -7,7 +7,7 @@
 #include "game/moby.h"
 #include "pvars/animated_point_light.h"
 #include "structs/camera.h"
-/* part_l00_spawn_impact_burst_pal: the PAL copy of part_l00_spawn_impact_burst (part_spawn_impact_burst.c), the impact
+/* part_spawn_impact_burst_l00_pal: the PAL copy of part_spawn_impact_burst_l00 (part_spawn_impact_burst.c), the impact
  * burst (shards, splash, ring and sparks), with its frame counts and per-frame rates for 50 Hz.
  * The v1.01 notes:
  * Spill slots follow gcse's PRE hash-bucket order, S = (insns at gcse / 2) | 1;
@@ -21,45 +21,48 @@
 #include "structs/vector.h"
 #include "enums/item_id.h"
 #include "globals/part_tex_by_type.h"
+#include "structs/particle.h"
+
+#define WEAPON_SLOT 12 /* the item that this shot comes from (assumed) */
 typedef struct { char pad[0x2C]; unsigned char *texture; } BurstParticles;
 
 extern LightTemplate g_particle_packet_template;
 extern CameraSystem g_camera_l00;
-extern PartTexByType g_particle_texture_table_l00;
+extern u8 *g_particle_texture_table_l00[PARTICLE_FIREWORK + 1]; /* the pictures of each PARTICLE_* type */
 extern void *SpawnDistanceFadedParticle(void *, void *, unsigned int, float, float, int, float, int, int);
 extern void *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 
 /* Makes the big burst when a shot lands: flying shards, splash, glowing sparks, sound and camera shake. Then removes the object (PAL: 50 Hz timings). */
-void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
+void part_spawn_impact_burst_l00_pal(Moby *moby, Vec4 *velocity, Vec4 *normal)
 {
-    int *data = object->pvars;
-    LightTemplate tmpl;
+    int *moby_vars = moby->pvars;
+    LightTemplate flash;
     Vec4 delta, projected, shard, random, drift, point;
     float scale, distance, height, ground;
-    int color;
+    int splash_color;
     WeaponRow *weapon;
-    Moby *pa;
-    Moby *pb;
+    Moby *raised_moby;
+    Moby *lowered_moby;
     Moby *pc;
-    Moby *pd;
-    Moby *pe;
-    Moby *pf;
-    int *pg;
-    int kind, z1, z2;
+    Moby *flagged_moby;
+    Moby *sound_moby;
+    Moby *center_moby;
+    int *vars;
+    int sound_index, sound_value, sound_kind;
 
-    tmpl = g_particle_packet_template;
-    scale = 1.0f + IntToFloat(g_weapon_table_l00[g_item_slot_to_record[ITEM_BOMB_GLOVE]].level != 0);
+    flash = g_particle_packet_template;
+    scale = 1.0f + IntToFloat(g_weapon_table_l00[g_item_slot_to_record[WEAPON_SLOT]].level != 0);
     FastVecScale(velocity, velocity, scale);
-    FastVecSub(&delta, g_camera_l00.pos, object->position);
+    FastVecSub(&delta, g_camera_l00.pos, moby->position);
     distance = FastVecLength(&delta);
-    pa = object;
-    pb = object;
-    pc = object;
+    raised_moby = moby;
+    lowered_moby = moby;
+    pc = moby;
     {
         int i;
         int lo = 50, hi = 100;
-        Vec4 *n1 = normal, *n2 = normal, *n3 = normal, *v1 = velocity;
-        Moby *o1 = object;
+        Vec4 *normal_a = normal, *normal_b = normal, *normal_c = normal, *base_velocity = velocity;
+        Moby *o1 = moby;
         float s1 = scale;
         for (i = 9; i >= 0; --i) {
             int lifetime;
@@ -67,31 +70,35 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
             random.f[0] = math_random_float_range(-1.0f, 1.0f);
             random.f[1] = math_random_float_range(-1.0f, 1.0f);
             shard.q = (VecQuad)random.q;
-            vec_scale_to_length(&projected, n1, FastVecDot(&shard, n2));
+            vec_scale_to_length(&projected, normal_a, FastVecDot(&shard, normal_b));
             FastVecSub(&shard, &shard, &projected);
-            vec_scale_to_length(&projected, n3, math_random_float_range(0.0f, 1.0f));
+            vec_scale_to_length(&projected, normal_c, math_random_float_range(0.0f, 1.0f));
             FastVecAdd(&shard, &shard, &projected);
             vec_scale_to_length(&shard, &shard, s1 * math_random_float_range(3.5f, 6.5f) * 0.020000001f);
-            FastVecAdd(&shard, &shard, v1);
+            FastVecAdd(&shard, &shard, base_velocity);
             lifetime = math_random_int_range(lo, hi);
             weapon = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon;
             part_spawn_spinning_debris((char *)o1->position, &shard, lifetime, 0,
             weapon->level != 0);
         }
     }
-    pa->position[2] += 1.0f;
+
+    /* The height is looked up from one unit above the moby. */
+    raised_moby->position[2] += 1.0f;
     height = coll_get_ground_height_at_position((char *)pc->position, &shard);
-    pb->position[2] -= 1.0f;
-    pd = object;
-    pe = object;
-    pf = object;
-    pg = data;
-    kind = 22;
-    z1 = 0;
-    z2 = 0;
+    lowered_moby->position[2] -= 1.0f;
+    flagged_moby = moby;
+    sound_moby = moby;
+    center_moby = moby;
+    vars = moby_vars;
+    sound_index = 22;
+    sound_value = 0;
+    sound_kind = 0;
+
+    /* 150 bubbles that rise to that height. */
     {
         int i;
-        Moby *o2 = object;
+        Moby *o2 = moby;
         float h2 = height, s2 = scale;
         for (i = 149; i >= 0; --i) {
             drift.q = 0;
@@ -103,16 +110,16 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
             part_spawn_bubble((char *)o2->position, &random, math_random_float_range(0.05f, 0.1f) * 210000.0f, h2);
         }
     }
-    pg[0] = 0;
-    pd->command = 0;
-    snd_play_from_class_bank(kind, z1, pe, z2);
+    vars[0] = 0;
+    flagged_moby->command = 0;
+    snd_play_from_class_bank(sound_index, sound_value, sound_moby, sound_kind);
     {
-    short cr = 0x60;
-    short cg = 0x60;
-    short cb = 0x7F;
+    short red = 0x60;
+    short green = 0x60;
+    short blue = 0x7F;
     int delay = 0;
 
-    random.q = *(VecQuad *)pf->position;
+    random.q = *(VecQuad *)center_moby->position;
     random.f[2] += 3.5f;
     height = coll_probe_ground_height_below(&random, 0, 0.5f);
     ground = coll_get_ground_height_under_object(&random);
@@ -120,12 +127,12 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
         {
             int i;
             int count = 100, alpha = 0x16, on = 1;
-            Moby *o3 = object;
-            float h3 = height, h4 = height;
-            short b1 = cb, b2 = cb, g1 = cg, g2 = cg, r1 = cr, r2 = cr;
+            Moby *drop_moby = moby;
+            float start_z = height, h4 = height;
+            short blue_a = blue, blue_b = blue, green_a = green, green_b = green, r1 = red, r2 = red;
             for (i = 0; i < count; i++) {
                 float radius, angle, half;
-                int c1, c2;
+                int color, color_2;
                 point.q = 0;
                 point.f[0] = math_random_float_range(-0.015000001f, 0.015000001f);
                 point.f[1] = math_random_float_range(-0.015000001f, 0.015000001f);
@@ -137,36 +144,36 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
                 point.f[0] = FastCos(angle) * radius;
                 point.f[1] = FastSin(angle) * radius;
                 point.f[2] = 0.0f;
-                FastVecAdd(&point, &point, o3->position);
+                FastVecAdd(&point, &point, drop_moby->position);
                 radius *= 0.16000001f;
-                point.f[2] = h3 + half;
+                point.f[2] = start_z + half;
                 drift.f[2] -= radius;
-                c1 = (alpha << 24) | (b1 << 16) | (g1 << 8);
-                c2 = (b2 << 16) | (g2 << 8);
+                color = (alpha << 24) | (blue_a << 16) | (green_a << 8);
+                color_2 = (blue_b << 16) | (green_b << 8);
                 SpawnDistanceFadedParticle(&point, &drift, delay, math_random_float_range(0.25f, 1.0f), h4,
-                c1 | r1, 0.008f, c2 | r2, on);
+                color | r1, 0.008f, color_2 | r2, on);
             }
         }
-        color = (0x7F << 24) | (cb << 16) | (cg << 8);
+        splash_color = (0x7F << 24) | (blue << 16) | (green << 8);
         {
             int i;
             int count = 20, full = 0x7F000000, black = 0, lmin = 75, lmax = 125, one = 1, ntex = -1, zero = 0;
-            Moby *o4 = object;
-            int c4 = color;
-            short r3 = cr;
-            float h5 = height;
+            Moby *spark_moby = moby;
+            int c4 = splash_color;
+            short r3 = red;
+            float spark_z = height;
             for (i = 0; i < count; i++) {
                 int color1, color2;
                 float life;
                 color1 = math_lerp_int_fraction(full, c4 | r3, math_random_float_range(0.25f, 1.0f));
-                color2 = math_lerp_int_fraction(black, ((cb / 2) << 16) | ((cg / 2) << 8) | (cr / 2), math_random_float_range(0.5f, 1.0f));
+                color2 = math_lerp_int_fraction(black, ((blue / 2) << 16) | ((green / 2) << 8) | (red / 2), math_random_float_range(0.5f, 1.0f));
                 point.f[0] = math_random_float_range(-3.0f, 3.0f);
                 point.f[1] = math_random_float_range(-3.0f, 3.0f);
                 point.f[2] = math_random_float_range(0.080000006f, 0.28000003f);
                 vec_scale_to_length(&point, &point, math_random_float_range(1.5f, 3.0f) * 0.020000001f);
                 point.f[2] = math_random_float_range(3.0f, 6.0f) * 0.020000001f;
-                drift.q = *(VecQuad *)o4->position;
-                drift.f[2] = h5;
+                drift.q = *(VecQuad *)spark_moby->position;
+                drift.f[2] = spark_z;
                 life = math_random_float_range(31500.002f, 52500.0f);
                 part_spawn_spark(&drift, &point, color1, color2, life, math_random_int_range(lmin, lmax),
                 one, *((BurstParticles *)&g_particle_texture_table_l00)->texture, ntex, zero);
@@ -183,6 +190,6 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
     }
     g_camera_l00.shake[0].frames = 21;
     g_camera_l00.shake[0].frames_max = 0;
-    moby_spawn_template_effect(&tmpl, object->position, 0, 0);
-    DeleteMoby(object);
+    moby_spawn_template_effect(&flash, moby->position, 0, 0);
+    DeleteMoby(moby);
 }

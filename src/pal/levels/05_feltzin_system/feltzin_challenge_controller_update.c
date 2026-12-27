@@ -26,7 +26,7 @@ extern int g_current_game_mode_l05[] __attribute__((sda));
 extern UiState *g_ui_l05 MACRO_ADDR;
 extern float g_hud_scale_l05[] __attribute__((sda));
 extern Moby *g_moby_pool_start_l05[] __attribute__((sda));
-extern int hero_l00_set_move_state_pal(int, int);
+extern int hero_set_move_state_l00_pal(int, int);
 extern int LockedEntryMenuInput_pal(void);
 extern void ship_save_transform_state_pal(void);
 extern int subtitle_request_voice_line_pal(int, int);
@@ -63,15 +63,15 @@ extern int g_feltzin_menu_started __attribute__((sda));
    frames, put the hero in action 0x31 and dispatch on the mode in g_feltzin_menu_mode. */
 void feltzin_challenge_controller_update_pal(Moby *object)
 {
-    FeltzinChallengeVars *state = object->pvars;
+    FeltzinChallengeVars *sub = object->pvars;
     int one;
-    Moby *hero_moby;
+    Moby *p;
     switch ((unsigned char)(s8)object->state) {
     case 0:
         object->draw_dist = 0x1FF;
         object->update_dist = 0xFF;
         object->state = 1;
-        g_level_challenge_state_l05.count = state->unk_00;
+        g_level_challenge_state_l05.count = sub->unk_00;
         g_level_challenge_state_l05.radius = 8.0f;
         g_feltzin_menu_mode = -2;
         g_level_challenge_state_l05.enabled = 1;
@@ -90,12 +90,12 @@ void feltzin_challenge_controller_update_pal(Moby *object)
         object->draw_dist = 0x1FF;
         object->update_dist = 0xFF;
         object->state = 1;
-        state->stage = 0;
+        sub->stage = 0;
         g_feltzin_frame_counter = 0;
-        state->warmup = 4500; state->delay = 6000;
-        state->first = 125; state->second = 150;
-        state->third = 250; state->fourth = 400;
-        state->fifth = 100; state->timeout = 90000;
+        sub->warmup = 4500; sub->delay = 6000;
+        sub->first = 125; sub->second = 150;
+        sub->third = 250; sub->fourth = 400;
+        sub->fifth = 100; sub->timeout = 90000;
         g_feltzin_countdown[0] = 450;
         g_level_challenge_state_l05.callbacks[0] = feltzin_challenge_reset_free_records_pal;
         g_level_challenge_state_l05.callbacks[1] = feltzin_challenge_shutdown_pal;
@@ -120,25 +120,25 @@ void feltzin_challenge_controller_update_pal(Moby *object)
         g_feltzin_record_float_c[0] = g_fog_near_intensity_l05[0];
         g_feltzin_record_word[0] = g_ship_settings_word[0];
         g_level_challenge_state_l05.mode = 4;
-        g_level_challenge_state_l05.settings[0] = state->unk_04;
-        g_level_challenge_state_l05.settings[1] = state->unk_08;
-        g_level_challenge_state_l05.settings[2] = state->unk_0C;
-        g_level_challenge_state_l05.settings[3] = state->unk_10;
-        hero_moby = g_hero.moby;
-        if (hero_moby)
-            hero_moby->flags |= 0x41;
+        g_level_challenge_state_l05.settings[0] = sub->unk_04;
+        g_level_challenge_state_l05.settings[1] = sub->unk_08;
+        g_level_challenge_state_l05.settings[2] = sub->unk_0C;
+        g_level_challenge_state_l05.settings[3] = sub->unk_10;
+        p = g_hero.moby;
+        if (p)
+            p->flags |= 0x41;
         /* fall through */
     case 1:
         one = 1;
         level_select_random_object();
         level_store_pair_with_increment((int)(g_hud_scale_l05[0] * -230.0f + 0.5f), 2);
         if (!g_feltzin_init_flag_a) {
-            moby_set_flag_bit(&g_moby_pool_start_l05[0][state->target],1);
+            moby_set_flag_bit(&g_moby_pool_start_l05[0][sub->target],1);
             g_feltzin_init_flag_a = one;
             g_feltzin_frame_counter = 0;
         }
         if (g_feltzin_frame_counter++ < 5 || g_current_game_mode_l05[0] == GAME_MODE_CUTSCENE) break;
-        hero_l00_set_move_state_pal(HERO_STATE_RIDE,0);
+        hero_set_move_state_l00_pal(HERO_STATE_RIDE,0);
         if (g_feltzin_needs_reset) {
             hero_set_state_value_c(1);
             g_feltzin_menu_mode = LockedEntryMenuInput_pal();
@@ -149,7 +149,7 @@ void feltzin_challenge_controller_update_pal(Moby *object)
             subtitle_request_voice_line_pal(0xA17,110);
             g_feltzin_init_flag_b = one;
         }
-        if (fast_dec_word_timer(&state->fourth)) g_level_challenge_state_l05.pending = 0;
+        if (fast_dec_word_timer(&sub->fourth)) g_level_challenge_state_l05.pending = 0;
         else g_level_challenge_state_l05.pending = one;
         hero_set_state_value_c(0);
         if (g_feltzin_menu_mode != -2 && g_level_frame_count_l05 >= 3) {

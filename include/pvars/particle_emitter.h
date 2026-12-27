@@ -5,7 +5,7 @@
 
 /*
  * Class 760.
- * Its update: particle_l04_emitter_update.
+ * Its update: particle_emitter_update_l04.
  */
 typedef struct ParticleEmitterVars {
     /* 0x00 */ s16 first;

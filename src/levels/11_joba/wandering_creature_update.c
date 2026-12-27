@@ -11,8 +11,7 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/moby.h"
-
-extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
+#include "game/animation.h"
 
 extern LevelChunks g_level_chunks_l11;
 extern LevelPath *g_paths_l11[];
@@ -20,13 +19,12 @@ extern float g_wander_angle_param __attribute__((sda));
 extern float g_wander_angle_speed __attribute__((sda));
 extern int g_creature_burst_count;
 extern float MobySpringTurn(void *, float, float *, float, float, float);
-extern u8 *debris_l11_spawn_piece(u8 *, float *, float *);
-extern void joint_turn_set_cheat_scale(void *, float *, int, int, float);
+extern u8 *debris_spawn_piece_l11(u8 *, float *, float *);
 
 /* Level-11 creature update, a state machine on object[0x20]: wanders between random points
  * near its spawn, follows a path from g_paths_l11, or turns away from the hero; when hit it
- * bursts into 14 pieces (debris_l11_spawn_piece), counts towards g_creature_burst_count and deletes itself. */
-void wandering_l11_creature_update(Moby *object) {
+ * bursts into 14 pieces (debris_spawn_piece_l11), counts towards g_creature_burst_count and deletes itself. */
+void wandering_creature_update_l11(Moby *object) {
     float motion[4], previous[4];
     JobaWanderingCreatureVars *vars;
     LevelPath *path;
@@ -145,7 +143,7 @@ void wandering_l11_creature_update(Moby *object) {
                 moby_set_state(object, 9, -1);
             }
         } else {
-            moby_l01_turn_toward_target(object, vars->target);
+            moby_turn_toward_target_l01(object, vars->target);
         }
         if (fast_vec_dist(object->position, g_hero.motion.pos) < 10.0f) {
             if (object->next_seq != 2) anim_start_blended(object, 2, 0, 10);
@@ -172,7 +170,7 @@ void wandering_l11_creature_update(Moby *object) {
         for (i = 0; i < 14; i++) {
             Moby *particle;
             vec_random_direction(motion, PER_SEC(4), PER_SEC(6));
-            particle = debris_l11_spawn_piece(object, object->position, motion);
+            particle = debris_spawn_piece_l11(object, object->position, motion);
             particle->update_dist = particle->draw_dist = 255;
         }
         ++g_creature_burst_count;

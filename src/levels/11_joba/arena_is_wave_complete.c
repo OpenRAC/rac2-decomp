@@ -20,9 +20,7 @@ extern s32 g_arena_intro_script_handle_c __attribute__((sda));
 
 extern s32 g_arena_intro_script_handle_d __attribute__((sda));
 
-
 extern void SetCamera5Mode(s32, s32);
-
 
 extern u32 g_cinematic_phase_flag_l11[1];
 
@@ -31,7 +29,6 @@ extern CameraSystem g_camera_l11;
 extern u8 *g_moby_pool_start_l11[3] __attribute__((sda));
 
 extern u8 *g_moby_group_lists_l11[];
-
 
 /* One class record of the measured class table: six halfwords, then the two flag
    bytes at 0x14 and 0x15.  The record is 26 bytes long. */
@@ -54,7 +51,7 @@ extern u32 g_arena_challenge_table_2_l11 __attribute__((sda));
 /* Checks the state's six counters against the class record and reports whether the
    class may still be used. */
 /* Tells whether the current wave is finished: all fighters of the wave were used and none are left alive. */
-s32 arena_l11_is_wave_complete(Moby *obj) {
+s32 arena_is_wave_complete_l11(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
     s32 index = state->challenge;
     s32 cls = state->wave;
@@ -89,7 +86,6 @@ extern s32 g_moby_group_count_l11 __attribute__((sda));
 extern u8 *D_L11_001B359C_abs[3] __attribute__((sda));
 
 extern s32 arena_is_entity_far_in_direction(u8 *);
-
 
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 
@@ -169,7 +165,6 @@ extern f32 g_arena_fighter_param_max __attribute__((sda));
 extern f32 g_arena_fighter_turn_step __attribute__((sda));
 
 extern f32 g_arena_fighter_velocity_scale __attribute__((sda));
-
 
 extern u8 *arena_get_center_point(u8 *);
 
@@ -264,8 +259,6 @@ s32 arena_place_and_start_fighter(Moby *object, Moby *fighter) {
 extern s32 D_L11_001B35B8_1[] __attribute__((sda));
 extern f32 g_arena_spawn_time_scale __attribute__((sda));
 extern f32 g_arena_spawn_angle_scale __attribute__((sda));
-extern s32 moby_is_state_one_cleared_vars(u8 *);
-extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
 
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
 #define FOR_EACH_ID(p, off) \

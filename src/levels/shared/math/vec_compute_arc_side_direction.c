@@ -1,6 +1,7 @@
 #include "common.h"
 #include "units.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -25,16 +26,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
-extern f32 ref_L00_003E9930_00(s32);
-extern f32 ref_L00_003E9930_01(f32, f32);
-extern f32 ref_L00_003E9930_02(f32);
-extern f32 ref_L00_003E9930_03(f32);
-extern void ref_L00_003E9930_04(void *, void *, void *);
-extern void ref_L00_003E9930_05(void *, void *, void *);
-extern void ref_L00_003E9930_06(void *, void *, void *);
-extern void ref_L00_003E9930_07(void *, void *, void *);
-extern void ref_L00_003E9930_08(void *, void *, f32);
 
 struct Ent {
     s32 x0;
@@ -61,24 +52,24 @@ void vec_compute_arc_side_direction(Moby *moby, s8 *center, s8 *out_direction, f
     struct Ent *entry;
 
     angle = 0.0f;
-    angle_step = (2 * PI) / ref_L00_003E9930_00(11);
+    angle_step = (2 * PI) / IntToFloat(11);
     remaining = 1;
     entry = &frame.e[0];
     do {
-        angle = ref_L00_003E9930_01(angle, angle_step);
+        angle = FastAddRotations(angle, angle_step);
         entry->xc = 0;
-        side_value = ref_L00_003E9930_02(angle) * radius;
+        side_value = FastCos(angle) * radius;
         entry->x0 = 0;
         entry->x4 = side_value;
-        depth_value = ref_L00_003E9930_03(angle);
+        depth_value = FastSin(angle);
         entry->x8 = -depth_value * radius;
-        ref_L00_003E9930_04(entry, entry, moby->rot_rows);
-        ref_L00_003E9930_05(entry, entry, center);
+        matrix_mul_vec3(entry, entry, moby->rot_rows);
+        FastVecAdd(entry, entry, center);
         entry += 1;
         remaining -= 1;
     } while (remaining >= 0);
-    ref_L00_003E9930_06(frame.b0, frame.e, center);
-    ref_L00_003E9930_06(frame.b1, &frame.e[1], center);
-    ref_L00_003E9930_07(out_direction, frame.b0, frame.b1);
-    ref_L00_003E9930_08(out_direction, out_direction, 1.0f);
+    FastVecSub(frame.b0, frame.e, center);
+    FastVecSub(frame.b1, &frame.e[1], center);
+    FastVecCross(out_direction, frame.b0, frame.b1);
+    vec_scale_to_length(out_direction, out_direction, 1.0f);
 }

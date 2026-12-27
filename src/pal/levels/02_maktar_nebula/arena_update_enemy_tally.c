@@ -41,46 +41,46 @@ extern void actor_pick_idle_message_pal(char *, s32, f32, f32);
    weight division: the assembler pads a `div.s` that follows a -g line label by two nops when
    the division is a statement of its own, and by one when the statement shares its source line
    with the two before it, as written here. */
-void arena_update_enemy_tally_pal(Moby *moby) {
-    MaktarNebulaArenaVars *state = moby->pvars;
-    u16 *group_start;
+void arena_update_enemy_tally_pal(Moby *actor) {
+    MaktarNebulaArenaVars *state = actor->pvars;
+    u16 *group_ids;
 
     if (state->crowd_list != 0xFF) {
-        group_start = (u16 *)g_moby_group_lists_l02[state->crowd_list];
-        if (group_start != 0) {
-            u16 *entry_ptr = group_start;
-            Moby *member;
+        group_ids = (u16 *)g_moby_group_lists_l02[state->crowd_list];
+        if (group_ids != 0) {
+            u16 *idCursor = group_ids;
+            Moby *entity;
             s32 count = 0;
             s32 kind;
             f32 sum = 0.0f;
             f32 value;
 
             do {
-                member = (char *)g_moby_pool_start_l02[0] + ((*entry_ptr & 0x7FFF) << 8);
-                if (member != 0 && member->state != MOBY_FREE && member->state != MOBY_DELETED &&
-                    member->state != 1) {
-                    kind = member->oclass;
+                entity = (char *)g_moby_pool_start_l02[0] + ((*idCursor & 0x7FFF) << 8);
+                if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED &&
+                    entity->state != 1) {
+                    kind = entity->oclass;
                     if (kind == 0x9CA || kind == 0xB22 || kind == MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER || kind == MOBY_CLASS_PX6_BLADEBALL) {
-                        value = *(f32 *)(member->pvars + 0x20);
+                        value = *(f32 *)(entity->pvars + 0x20);
                         sum += value;
                         if (value > 0.0f)
                             count++;
                     } else if (kind == MOBY_CLASS_CHAINBLADE || kind == MOBY_CLASS_B2_BRAWLER_LEGS) {
                         count++;
-                        sum += *(f32 *)(member->pvars + 0x20);
+                        sum += *(f32 *)(entity->pvars + 0x20);
                     }
                 }
-            } while ((s16)*entry_ptr++ >= 0);
+            } while ((s16)*idCursor++ >= 0);
             {
-                s32 i;
-                s32 slot;
+                s32 recency;
+                s32 record_index;
                 s32 slot_sum;
                 f32 weight;
-                f32 count_avg;
-                f32 sum_avg;
-                f32 hero_avg;
+                f32 weightedCount;
+                f32 weightedSum;
+                f32 weightedHero;
 
-                actor_pick_idle_message_pal(moby, state->alive_count - count, state->health_sum - sum,
+                actor_pick_idle_message_pal(actor, state->alive_count - count, state->health_sum - sum,
                                   state->round_health - (f32) g_hero.health.hp);
                 if (state->round_health - (f32) g_hero.health.hp > 0.0f)
                     snd_start_in_slot(0x17, 0, 0);
@@ -88,52 +88,52 @@ void arena_update_enemy_tally_pal(Moby *moby) {
                     *(s32 *)((char *)state + ((s16) state->unwrapped_index << 4)) +=
                         state->alive_count - count;
                 if (sum < state->health_sum) {
-                    char *b4 = (char *)state + 4;
-                    f32 *field_ptr = (f32 *)(b4 + ((s16) state->unwrapped_index << 4));
+                    char *health_lost_column = (char *)state + 4;
+                    f32 *total = (f32 *)(health_lost_column + ((s16) state->unwrapped_index << 4));
 
-                    *field_ptr += state->health_sum - sum;
+                    *total += state->health_sum - sum;
                 }
                 if ((f32) g_hero.health.hp < state->round_health) {
-                    char *b8 = (char *)state + 8;
-                    f32 *field_ptr = (f32 *)(b8 + ((s16) state->unwrapped_index << 4));
+                    char *hero_damage_column = (char *)state + 8;
+                    f32 *total = (f32 *)(hero_damage_column + ((s16) state->unwrapped_index << 4));
 
-                    *field_ptr += state->round_health - (f32) g_hero.health.hp;
+                    *total += state->round_health - (f32) g_hero.health.hp;
                 }
                 state->health_sum = sum;
                 state->alive_count = count;
                 state->round_health = (f32) g_hero.health.hp;
-                count_avg = 0.0f;
-                sum_avg = 0.0f;
-                hero_avg = 0.0f;
-                for (i = 4; i > 0; i--) {
-                    char *b4;
-                    char *b8;
+                weightedCount = 0.0f;
+                weightedSum = 0.0f;
+                weightedHero = 0.0f;
+                for (recency = 4; recency > 0; recency--) {
+                    char *health_lost_column;
+                    char *hero_damage_column;
 
-                    slot_sum = state->unwrapped_index + i; slot = slot_sum - slot_sum / 4 * 4; weight = 1.0f / (5.0f - (f32)i);
-                    b4 = (char *)state + 4;
-                    b8 = (char *)state + 8;
-                    sum_avg += weight * *(f32 *)(b4 + (slot << 4));
-                    count_avg += weight * (f32) * (s32 *)((char *)state + (slot << 4));
-                    hero_avg += weight * *(f32 *)(b8 + (slot << 4));
+                    slot_sum = state->unwrapped_index + recency; record_index = slot_sum - slot_sum / 4 * 4; weight = 1.0f / (5.0f - (f32)recency);
+                    health_lost_column = (char *)state + 4;
+                    hero_damage_column = (char *)state + 8;
+                    weightedSum += weight * *(f32 *)(health_lost_column + (record_index << 4));
+                    weightedCount += weight * (f32) * (s32 *)((char *)state + (record_index << 4));
+                    weightedHero += weight * *(f32 *)(hero_damage_column + (record_index << 4));
                 }
                 state->score_now =
-                    g_arena_tally_sum_weight * sum_avg + g_arena_tally_count_weight * count_avg + g_arena_tally_hero_weight * hero_avg;
+                    g_arena_tally_sum_weight * weightedSum + g_arena_tally_count_weight * weightedCount + g_arena_tally_hero_weight * weightedHero;
                 {
                     char *timer = &state->reload_time;
 
                     if (FastDecTimer(timer)) {
-                        char *b4 = (char *)state + 4;
-                        char *b8 = (char *)state + 8;
+                        char *health_lost_column = (char *)state + 4;
+                        char *hero_damage_column = (char *)state + 8;
                         s32 reload = g_arena_tally_reload_time;
+                        s32 next;
                         s32 next_index;
-                        s32 new_index;
 
-                        next_index = (s16)((u16)state->unwrapped_index + 1);
-                        new_index = next_index - next_index / 4 * 4;
-                        state->unwrapped_index = new_index;
-                        *(s32 *)((char *)state + ((s16)new_index << 4)) = 0;
-                        *(s32 *)(b4 + ((s16) state->unwrapped_index << 4)) = 0;
-                        *(s32 *)(b8 + ((s16) state->unwrapped_index << 4)) = 0;
+                        next = (s16)((u16)state->unwrapped_index + 1);
+                        next_index = next - next / 4 * 4;
+                        state->unwrapped_index = next_index;
+                        *(s32 *)((char *)state + ((s16)next_index << 4)) = 0;
+                        *(s32 *)(health_lost_column + ((s16) state->unwrapped_index << 4)) = 0;
+                        *(s32 *)(hero_damage_column + ((s16) state->unwrapped_index << 4)) = 0;
                         state->reload_time = PAL_FRAMES(reload);
                     }
                 }

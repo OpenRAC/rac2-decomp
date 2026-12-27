@@ -3,137 +3,129 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/text.h"
-
+#include "game/camera.h"
 
 extern unsigned char g_option_flag_a __attribute__((sda));
 extern unsigned char g_option_flag_b __attribute__((sda));
 
-
 /* Destroys the prompt bar of the map screen page. (USA v2.00) */
 char *progressive_scan_screen_construct_us2(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
 
-extern void Fe524d931_FUN_0033AE28(char *p);
-extern void Fe524d931_FUN_0033B018(char *p, float x, float y);
-extern int Fe524d931_FUN_002E5E58(int a, int b, int c);
-extern void Fe524d931_FUN_00284E40(void);
-extern short Fe524d931_D_001A6480[];
+extern void prompt_bar_update(char *p);
+extern void prompt_bar_set_position(char *p, float x, float y);
+extern short g_screen_adjust_offsets[];
 
 /* Updates the screen adjust menu: moves the screen offset with the d-pad, clamped, and plays a sound when it changes. (USA v2.00) */
 int progressive_scan_screen_update_us2(UiToggleScreen *object, int mask)
 {
-    UiPromptBar *sub = &object->prompts;
-    short oldx;
-    short oldy;
-    int *v;
+    UiPromptBar *prompt = &object->prompts;
+    short oldX;
+    short oldY;
+    int *anchor;
 
-    Fe524d931_FUN_0033AE28(sub);
-    v = (int *)object->position;
-    Fe524d931_FUN_0033B018(sub, *(float *)v, *(float *)(v + 1));
+    prompt_bar_update(prompt);
+    anchor = (int *)object->position;
+    prompt_bar_set_position(prompt, *(float *)anchor, *(float *)(anchor + 1));
     if ((mask & 0x40) != 0 && object->selected == 0)
-        Fe524d931_FUN_002E5E58(4, 0, 0);
+        snd_play_from_global_bank(4, 0, 0);
     if ((mask & 0xf000) != 0) {
-        short *p = Fe524d931_D_001A6480;
-        oldx = p[180];
-        oldy = p[181];
+        short *p = g_screen_adjust_offsets;
+        oldX = p[180];
+        oldY = p[181];
         if ((mask & 0x1000) != 0) {
             ((unsigned short *)p)[181] = ((unsigned short *)p)[181] - 1;
             if ((short)((unsigned short *)p)[181] < -32)
                 p[181] = -32;
         }
         if ((mask & 0x4000) != 0) {
-            unsigned short *q = (unsigned short *)Fe524d931_D_001A6480;
+            unsigned short *q = (unsigned short *)g_screen_adjust_offsets;
             q[181] = q[181] + 1;
             if ((short)q[181] > 32)
                 ((short *)q)[181] = 32;
         }
         if ((mask & 0x8000) != 0) {
-            unsigned short *q = (unsigned short *)Fe524d931_D_001A6480;
+            unsigned short *q = (unsigned short *)g_screen_adjust_offsets;
             q[180] = q[180] - 1;
             if ((short)q[180] < -40)
                 ((short *)q)[180] = -40;
         }
         if ((mask & 0x2000) != 0) {
-            unsigned short *q = (unsigned short *)Fe524d931_D_001A6480;
+            unsigned short *q = (unsigned short *)g_screen_adjust_offsets;
             q[180] = q[180] + 1;
             if ((short)q[180] > 40)
                 ((short *)q)[180] = 40;
         }
         {
-            short *q = Fe524d931_D_001A6480;
-            if (oldx != q[180] || oldy != q[181])
-                Fe524d931_FUN_002E5E58(4, 0, 0);
+            short *q = g_screen_adjust_offsets;
+            if (oldX != q[180] || oldY != q[181])
+                snd_play_from_global_bank(4, 0, 0);
         }
-        Fe524d931_FUN_00284E40();
+        gfx_reapply_display_layout();
     }
     return (mask >> 6) & 1;
 }
 
-
 /* Destroys the screen adjust menu's prompt bar. (USA v2.00) */
 char *widescreen_screen_construct_us2(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
-
 
 /* Destroys the on/off menu's prompt bar. (USA v2.00) */
 char *camera_screen_construct_us2(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
-
 
 /* Destroys the four option menu's prompt bar. (USA v2.00) */
 char *helpdesk_screen_construct_us2(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
 
-extern void Fc558ca70_FUN_0033AE28(char *p);
-extern void Fc558ca70_FUN_0033B018(char *p, float a, float b);
-extern int Fc558ca70_FUN_002E5E58(int a, int b, int c);
-extern volatile unsigned char Fc558ca70_D_001A7B95 __attribute__((sda));
-extern volatile unsigned char Fc558ca70_D_001A7B94 __attribute__((sda));
+extern void prompt_bar_update(char *p);
+extern void prompt_bar_set_position(char *p, float a, float b);
+extern volatile unsigned char g_toggle_option_a __attribute__((sda));
+extern volatile unsigned char g_subtitles_option __attribute__((sda));
 
 /* Updates the two-toggle menu: up/down changes the selected row and confirm flips that row's option byte. (USA v2.00) */
-int helpdesk_screen_update_us2(UiToggleScreen *object, int buttons)
+int helpdesk_screen_update_us2(UiToggleScreen *object, int flags)
 {
     UiPromptBar *child = &object->prompts;
     float *vec;
     int value;
 
-    Fc558ca70_FUN_0033AE28(child);
+    prompt_bar_update(child);
     vec = object->position;
-    Fc558ca70_FUN_0033B018(child, vec[0], vec[1]);
-    if (buttons & 0x1000) {
-        Fc558ca70_FUN_002E5E58(3, 0, 0);
+    prompt_bar_set_position(child, vec[0], vec[1]);
+    if (flags & 0x1000) {
+        snd_play_from_global_bank(3, 0, 0);
         value = object->selected;
         object->selected = (value + 1) % 2;
-    } else if (buttons & 0x4000) {
-        Fc558ca70_FUN_002E5E58(3, 0, 0);
+    } else if (flags & 0x4000) {
+        snd_play_from_global_bank(3, 0, 0);
         value = object->selected;
         object->selected = (value + 1) % 2;
-    } else if (buttons & 0x40) {
-        Fc558ca70_FUN_002E5E58(4, 0, 0);
+    } else if (flags & 0x40) {
+        snd_play_from_global_bank(4, 0, 0);
         switch (object->selected) {
         case 0:
-            Fc558ca70_D_001A7B95 = Fc558ca70_D_001A7B95 == 0;
+            g_toggle_option_a = g_toggle_option_a == 0;
             break;
         case 1:
-            Fc558ca70_D_001A7B94 = Fc558ca70_D_001A7B94 == 0;
+            g_subtitles_option = g_subtitles_option == 0;
             break;
         }
     }
-    return (buttons >> 6) & 1;
+    return (flags >> 6) & 1;
 }
-
 
 extern int prompt_bar_construct(int);
 
@@ -145,7 +137,6 @@ char *sound_screen_construct_us2(UiSoundScreen *object)
     bar_construct(&object->second_bar);
     return object;
 }
-
 
 typedef struct { int ids[2]; } SolTextPair;
 extern SolTextPair g_sound_screen_text_pair;
@@ -188,39 +179,36 @@ void sound_screen_draw_us2(UiSoundScreen *object)
     text_draw_centered_medium(0x100, 0xE1, color, buffer, -1);
 }
 
-
 /* Destroys the single-toggle menu's prompt bar. (USA v2.00) */
 char *subtitles_screen_construct_us2(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
 
-extern void F5979c03f_FUN_0033AE28 (char *object);
-extern void F5979c03f_FUN_0033B018 (char *object, float x, float y);
-extern int F5979c03f_FUN_002E5E58 (int a, int b, int c);
+extern void prompt_bar_update (char *object);
+extern void prompt_bar_set_position (char *object, float x, float y);
 
 /* Updates the single-toggle menu: confirm flips its option byte. (USA v2.00) */
 int subtitles_screen_update_us2 (UiToggleScreen *object, int flags)
 {
-  unsigned char *flag = &g_option_flag_a;
+  unsigned char *setting = &g_option_flag_a;
   float *vec;
   int discarded;
 
-  F5979c03f_FUN_0033AE28 (&object->prompts);
+  prompt_bar_update (&object->prompts);
   vec = object->position;
-  F5979c03f_FUN_0033B018 (&object->prompts, vec[0], vec[1]);
+  prompt_bar_set_position (&object->prompts, vec[0], vec[1]);
 
   if ((flags & 0x40) && object->selected == 0)
     {
-      discarded = F5979c03f_FUN_002E5E58 (4, 0, 0);
+      discarded = snd_play_from_global_bank (4, 0, 0);
       (void) discarded;
-      *flag = (*flag < 1);
+      *setting = (*setting < 1);
     }
 
   return (flags >> 6) & 1;
 }
-
 
 /* Draws the single-toggle menu's option line. (USA v2.00) */
 void subtitles_screen_draw_us2(UiToggleScreen *object)
@@ -241,22 +229,19 @@ void subtitles_screen_draw_us2(UiToggleScreen *object)
     text_draw_centered_small(0x100, 0xAA, color, buffer, -1);
 }
 
-
 /* Destroys the second single-toggle menu's prompt bar. (USA v2.00) */
 char *controls_screen_construct_us2(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
-
 
 /* Destroys a two-toggle menu's prompt bar. (USA v2.00) */
 char *vibration_screen_construct_us2(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
-
 
 /* Updates a single-toggle menu: confirm flips its option byte. (USA v2.00) */
 int vibration_screen_update_us2 (UiToggleScreen *object, int flags)
@@ -265,13 +250,13 @@ int vibration_screen_update_us2 (UiToggleScreen *object, int flags)
   float *vec;
   int discarded;
 
-  F5979c03f_FUN_0033AE28 (&object->prompts);
+  prompt_bar_update (&object->prompts);
   vec = object->position;
-  F5979c03f_FUN_0033B018 (&object->prompts, vec[0], vec[1]);
+  prompt_bar_set_position (&object->prompts, vec[0], vec[1]);
 
   if ((flags & 0x40) && object->selected == 0)
     {
-      discarded = F5979c03f_FUN_002E5E58 (4, 0, 0);
+      discarded = snd_play_from_global_bank (4, 0, 0);
       (void) discarded;
       *flag = (*flag < 1);
     }
@@ -279,14 +264,12 @@ int vibration_screen_update_us2 (UiToggleScreen *object, int flags)
   return (flags >> 6) & 1;
 }
 
-
 /* Destroys a single-toggle menu's prompt bar. (USA v2.00) */
 char *single_toggle_d_construct_us2(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
-
 
 /* Updates a single-toggle menu: confirm flips its option byte. (USA v2.00) */
 int single_toggle_d_update_us2 (UiToggleScreen *object, int flags)
@@ -295,13 +278,13 @@ int single_toggle_d_update_us2 (UiToggleScreen *object, int flags)
   float *vec;
   int discarded;
 
-  F5979c03f_FUN_0033AE28 (&object->prompts);
+  prompt_bar_update (&object->prompts);
   vec = object->position;
-  F5979c03f_FUN_0033B018 (&object->prompts, vec[0], vec[1]);
+  prompt_bar_set_position (&object->prompts, vec[0], vec[1]);
 
   if ((flags & 0x40) && object->selected == 0)
     {
-      discarded = F5979c03f_FUN_002E5E58 (4, 0, 0);
+      discarded = snd_play_from_global_bank (4, 0, 0);
       (void) discarded;
       *flag = (*flag < 1);
     }
@@ -309,14 +292,12 @@ int single_toggle_d_update_us2 (UiToggleScreen *object, int flags)
   return (flags >> 6) & 1;
 }
 
-
 /* Destroys a single-toggle menu's prompt bar. (USA v2.00) */
 char *single_toggle_e_construct_us2(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     return object;
 }
-
 
 /* Updates a single-toggle menu: confirm flips its option byte. (USA v2.00) */
 int single_toggle_e_update_us2 (UiToggleScreen *object, int flags)
@@ -325,20 +306,19 @@ int single_toggle_e_update_us2 (UiToggleScreen *object, int flags)
   float *vec;
   int discarded;
 
-  F5979c03f_FUN_0033AE28 (&object->prompts);
+  prompt_bar_update (&object->prompts);
   vec = object->position;
-  F5979c03f_FUN_0033B018 (&object->prompts, vec[0], vec[1]);
+  prompt_bar_set_position (&object->prompts, vec[0], vec[1]);
 
   if ((flags & 0x40) && object->selected == 0)
     {
-      discarded = F5979c03f_FUN_002E5E58 (4, 0, 0);
+      discarded = snd_play_from_global_bank (4, 0, 0);
       (void) discarded;
       *flag = (*flag < 1);
     }
 
   return (flags >> 6) & 1;
 }
-
 
 extern int list_menu_get_selected_index_us2(int);
 
@@ -350,7 +330,6 @@ int list_page_get_selected_record_us2(UiListPage *owner)
     return (int)owner->rows + result * 0x14;
 }
 
-
 /* Gives the list widget its records and remembers them. (USA v2.00) */
 void list_page_set_records_us2(UiListPage *owner, float *records)
 {
@@ -358,7 +337,6 @@ void list_page_set_records_us2(UiListPage *owner, float *records)
     option_list_set_rows_us2(&owner->list, records);
     owner->rows = records;
 }
-
 
 extern void prompt_bar_update_us2(char *);
 extern void prompt_bar_set_position(char *, float, float);
@@ -382,7 +360,6 @@ int list_page_update_us2(UiListPage *object, int flags)
     return (flags >> 6) & 1;
 }
 
-
 /* Updates a simple page: places the prompt bar and returns whether confirm is pressed. (USA v2.00) */
 int help_log_screen_update_us2(UiHelpLogScreen *object, int flags)
 {
@@ -394,18 +371,14 @@ int help_log_screen_update_us2(UiHelpLogScreen *object, int flags)
     return (flags >> 6) & 1;
 }
 
-
 void prompt_bar_draw(int);
 
 /* Draws the page's prompt bar. (USA v2.00) */
-void help_log_screen_draw_us2(UiHelpLogScreen *param_1) {
-  prompt_bar_draw(&param_1->prompts);
+void help_log_screen_draw_us2(UiHelpLogScreen *object) {
+  prompt_bar_draw(&object->prompts);
 }
 
 extern void *prompt_bar_construct_us2(void *);
-extern char *cam_init_object_table_c(void *);
-extern char *cam_init_object_table_d(void *);
-extern char *cam_init_object_table_a(void *);
 
 /* Calls twelve sub-object handlers in sequence, each with the object base plus a fixed byte offset (8, 684, 744, 816, 888, 960, 1040, 1112, 1184, 1256, 1328, 1400), then returns the object pointer. */
 char *planet_screen_construct_us2(UiPlanetScreen *object)

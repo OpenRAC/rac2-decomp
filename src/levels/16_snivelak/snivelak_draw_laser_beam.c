@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
@@ -11,8 +12,7 @@
 #include "game/render.h"
 #include "globals/particle_template.h"
 #include "structs/gs_packet.h"
-
-extern void moby_transform_joint_point(struct Moby *moby, int joint_index, void *out);
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LaserBeamVars {
@@ -52,7 +52,6 @@ extern CollisionHit g_collision_hit_l16;
 extern Vec4 g_zero_vector_l16 MACRO_ADDR;
 extern int g_level_frame_count_l16;
 extern float turret_get_horizontal_speed(char *);
-extern void make_hit_descriptor(char *, int, int, ParticleTemplate *, float);
 /* Particle calls consume six/three GPR inputs and five/one FP inputs.
  * Both return their allocated pointer or null; this caller ignores those results. */
 
@@ -67,7 +66,7 @@ void snivelak_draw_laser_beam(Moby *moby)
     float start[4] __attribute__((aligned(16)));
     float end[4] __attribute__((aligned(16)));
     float target[4] __attribute__((aligned(16)));
-    char effect[48] __attribute__((aligned(16)));
+    HitInfo effect __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float sample[4] __attribute__((aligned(16)));
@@ -109,8 +108,8 @@ void snivelak_draw_laser_beam(Moby *moby)
     vec_set_length_xy(end, end, length);
     FastVecAdd(end, end, target);
     damage = &g_zero_vector_l16;
-    make_hit_descriptor(effect, (int)moby, layers, damage, (float)((u8 *)state)[0x36]);
-    if (CollLine(start, end, ignore, moby, effect))
+    make_hit_descriptor(&effect, (int)moby, layers, damage, (float)((u8 *)state)[0x36]);
+    if (CollLine(start, end, ignore, moby, &effect))
         qcopy_nc(end, g_collision_hit_l16.point.f);
     eye = g_camera_l16.pos;
     FastVecSub(camera, eye, start);

@@ -85,7 +85,7 @@ void endako_boss_update_parts(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
     u32 timer;
 
-    gfx_update_color_fade(entity, (u8 *)state + 0x70);
+    gfx_update_color_fade(entity, &state->fade);
     endako_boss_move_along_path(entity);
     endako_boss_ease_view_angle(entity);
     endako_boss_blend_parts(entity);
@@ -274,7 +274,7 @@ void rivet_bot_move_along_path(Moby *entity) {
         }
         state->slot = -1;
     }
-    moby_l01_turn_toward_target(entity, point);
+    moby_turn_toward_target_l01(entity, point);
     state->move.velocity[2] = 0;
 }
 
@@ -284,7 +284,7 @@ void robot_update_timers(Moby *entity) {
     LaserBotVars *state = entity->pvars;
     u32 timer;
 
-    gfx_update_color_fade(entity, (u8 *)state + 0x50);
+    gfx_update_color_fade(entity, &state->fade);
     FastDecTimer(&state->timer_320);
     FastDecTimer(&state->timer_322);
     timer = entity->state_time;

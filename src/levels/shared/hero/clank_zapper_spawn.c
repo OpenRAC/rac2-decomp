@@ -5,7 +5,7 @@
 #include "game/collision.h"
 
 
-typedef struct { char pad[0x10]; f32 f10; char pad14[0xA]; u16 flags; } Link;
+typedef struct { char pad[0x10]; f32 f10; char pad14[0xA]; u16 flags; } ClankZapperLink;
 
 typedef struct {
     f32 dir[3];
@@ -16,14 +16,14 @@ typedef struct {
     s32 f1C;
     u8 pad20[0x10];
     f32 anchor_pos[4];
-} Vars;
+} ClankZapperVars;
 
 
 extern s32 g_clank_zapper_timer __attribute__((sda));
 extern s16 g_strand_timers[3];
 extern s16 g_strand_periods[3];
 extern Moby *CreateMoby(int);
-extern Link *moby_get_target_info(void *);
+extern ClankZapperLink *moby_get_target_info(void *);
 extern void refresh_moby_spatial_bounds(void *);
 
 /* Creates a Clank Zapper at a position, attached to a parent object, with random spin. */
@@ -32,7 +32,7 @@ Moby *clank_zapper_spawn(f32 *pos, int param, f32 *parent, int extra)
     f32 parent_pos[4] __attribute__((aligned(16)));
     f32 offset[4] __attribute__((aligned(16)));
     Moby *moby;
-    Vars *vars;
+    ClankZapperVars *vars;
     TargetInfo *link;
     int i;
 

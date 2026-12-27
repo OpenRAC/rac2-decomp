@@ -17,28 +17,28 @@ extern void lightning_draw_curve_pal(char *a0, char *a1);
    global pseudo, and the shifted alpha no longer ties to its saved register. */
 void effect_draw_slot_sprites_pal(char *owner)
 {
-    unsigned int first_rgb = 0x103080;
-    unsigned int second_rgb = 0xFFFFFF;
+    unsigned int firstRGB = 0x103080;
+    unsigned int secondRGB = 0xFFFFFF;
     OrbitSpark *base = g_spark_slot_records;
     char *p = base->end;
     char *q = base;
     int i;
-    int color;
-    int color2;
-    float angle;
+    int first_color;
+    int second_color;
+    float scroll;
 
     for (i = 29; i >= 0; p += 0xA0, i--, q += 0xA0) {
         if (*(int *)(p + 0x5C) == (int)owner) {
             lightning_draw_curve_pal(owner, q);
             if (*(int *)(p + 0x64) == 0) {
-                color = math_random_int_range(0x50, 0x60);
-                color = (int)(color << 24) | first_rgb;
-                angle = math_random_angle();
-                gfx_draw_billboard_quad(p, 0x31, color, 1, 0.5f, 0.15f, angle);
-                color2 = math_random_int_range(0x50, 0x60);
-                color2 = (int)(color2 << 24) | second_rgb;
-                angle = math_random_angle();
-                gfx_draw_billboard_quad(p, 0x31, color2, 1, 0.3f, 0.151f, angle);
+                first_color = math_random_int_range(0x50, 0x60);
+                first_color = (int)(first_color << 24) | firstRGB;
+                scroll = math_random_angle();
+                gfx_draw_billboard_quad(p, 0x31, first_color, 1, 0.5f, 0.15f, scroll);
+                second_color = math_random_int_range(0x50, 0x60);
+                second_color = (int)(second_color << 24) | secondRGB;
+                scroll = math_random_angle();
+                gfx_draw_billboard_quad(p, 0x31, second_color, 1, 0.3f, 0.151f, scroll);
             }
         }
     }

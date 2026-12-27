@@ -25,13 +25,13 @@
 #include "pvars/path_enemy.h"
 #include "structs/moby.h"
 
-extern s32 *ref_L12_0041A578_00[];
+extern s32 *g_paths[];
 
 /* Finds the next point on the route, after the given one, that is marked as a stopping point. Returns the last point if none is marked. */
 s32 path_find_next_stop_point(Moby *moby, s32 start_index) {
     s32 i  = start_index + 1;
     f32 zero  = 0.0f;
-    s32 **tables  = (s32 **)ref_L12_0041A578_00;
+    s32 **tables  = (s32 **)g_paths;
     s32 byte_offset  = (i << 4) + 0x1C;
     s8 *path;
     s32 count;

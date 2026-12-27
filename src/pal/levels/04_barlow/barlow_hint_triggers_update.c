@@ -25,6 +25,7 @@
 #include "pvars/hint_triggers.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/system.h"
 #include "enums/item_id.h"
 typedef struct { unsigned short count, pad; unsigned int maximum; int levels; } Statistics;
 extern Statistics g_subtitle_history[], g_progress_statistics[], g_statistics_table[];
@@ -40,9 +41,8 @@ extern int g_barlow_vendor_seen_inactive __attribute__((sda));
 
 extern LensFlare g_lens_flare_state_l04;
 extern void lens_flare_reset_light_position(void *);
-extern void sparkle_init_table(void *);
 extern float screen_query_point_value(void *);
-extern void gfx_l04_draw_lens_flare(void);
+extern void gfx_draw_lens_flare_l04(void);
 static __inline__ unsigned int BarlowLevelBit(int level) { return 1 << level; }
 
 static __inline__ unsigned int BarlowHintPlayed(Statistics *hint, int level) { return hint->levels & BarlowLevelBit(level); }
@@ -53,7 +53,7 @@ typedef struct { char pad[0x14]; unsigned char active; } BarlowVendor;
 void barlow_hint_triggers_update_pal(Moby *moby)
 {
     HintTriggersVars *vars=moby->pvars;
-    BarlowVendor *q;
+    BarlowVendor *vendor;
     unsigned int prev_time;
     switch(moby->state) {
     case 0:
@@ -100,9 +100,9 @@ void barlow_hint_triggers_update_pal(Moby *moby)
             }
         }
         if(vars->linked_moby!=-1 && g_item_owned_flags[ITEM_THERMANATOR]) {
-            q=*(BarlowVendor **)(g_moby_pool_start_l04+(vars->linked_moby<<8)+0x68);
+            vendor=*(BarlowVendor **)(g_moby_pool_start_l04+(vars->linked_moby<<8)+0x68);
             if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_20)) {
-                if(!q->active && !g_barlow_vendor_hint_done) {
+                if(!vendor->active && !g_barlow_vendor_hint_done) {
                     if(g_subtitle_history[52].count) {
                         if(PAL_FRAMES(g_frame_counter)-g_subtitle_history[52].maximum>900 || !g_subtitle_history[52].maximum) subtitle_request_voice_line(0x9DD,0x34);
                         else if(g_subtitle_history[52].maximum<PAL_FRAMES(g_frame_counter)) g_subtitle_history[52].maximum=PAL_FRAMES(g_frame_counter);
@@ -114,12 +114,12 @@ void barlow_hint_triggers_update_pal(Moby *moby)
                     return;
                 }
             }
-            if(q->active && g_barlow_vendor_seen_inactive) { g_barlow_vendor_hint_done=1; g_subtitle_history[52].count=65535; }
-            else if(!q->active) g_barlow_vendor_seen_inactive=1;
+            if(vendor->active && g_barlow_vendor_seen_inactive) { g_barlow_vendor_hint_done=1; g_subtitle_history[52].count=65535; }
+            else if(!vendor->active) g_barlow_vendor_seen_inactive=1;
         }
         if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_04) && PAL_FRAMES(g_frame_counter)-g_progress_statistics[9].maximum>90000 && !(BarlowHintPlayed(&g_subtitle_history[12], g_current_map_index))) subtitle_request_voice_line(0x9B5,12);
         break;
     }
     g_lens_flare_state_l04.intensity=screen_query_point_value(moby);
-    gfx_add_draw_callback_first(gfx_l04_draw_lens_flare,moby);
+    gfx_add_draw_callback_first(gfx_draw_lens_flare_l04,moby);
 }

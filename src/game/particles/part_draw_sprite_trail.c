@@ -41,7 +41,7 @@ void part_draw_sprite_trail(void *start, void *step, int count, unsigned int col
 #define OBJECT_SPARK_COUNT 6
 
 /* Linker name of the table of places the sparks start at, from the moby. */
-extern float ref_L00_002E8F80_00[][4];
+extern float g_sprite_trail_offsets[][4];
 
 /* Throws six small sparks off a moby, each with a little random speed. rise is added to their upward speed. */
 void part_spawn_object_sparks(Moby *moby, float rise)
@@ -58,7 +58,7 @@ void part_spawn_object_sparks(Moby *moby, float rise)
         from[3] = 0.4f;
         qcopy(to, from);
         to[3] = 0.6f;
-        qcopy(position, ref_L00_002E8F80_00[i]);
+        qcopy(position, g_sprite_trail_offsets[i]);
         matrix_mul_vec3(position, position, moby->rot_rows);
         FastVecAdd(position, position, moby->position);
         part_spawn_trail(position, from, to, 0x30F0F0F0, 0x14F0F0F0, 4, 4, math_random_int_below(4) + 4, 0x17);

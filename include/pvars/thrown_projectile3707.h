@@ -5,7 +5,7 @@
 
 /*
  * Class 3707.
- * Its update: thrown_l11_projectile_update_2.
+ * Its update: thrown_projectile_update_2_l11.
  */
 typedef struct ThrownProjectile3707Vars {
     /* 0x00 */ u8 pad_00[0x10];

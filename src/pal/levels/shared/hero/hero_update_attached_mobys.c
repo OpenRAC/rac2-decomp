@@ -83,7 +83,7 @@ void hero_update_attached_mobys_pal(void)
     HeroState *state;
     VecQuad *matrix;
     WeaponRow *weapon;
-    int weapon_id, animation;
+    int item_id, animation;
     int i;
 
     hero = (HeroState *)g_hero;
@@ -96,9 +96,9 @@ void hero_update_attached_mobys_pal(void)
         if (*slot) {
             (*slot)->buffer0 = g_item_matrix_buffers_l01 + i * 0xC00;
             (*slot)->buffer1 = g_item_matrix_buffers_l01 + 0x600 + i * 0xC00;
-            weapon_id = hero_slot_item_id(0);
-            if (weapon_id == player->weapon_id) {
-                weapon = (WeaponRow *)&g_weapon_table_l01[g_item_slot_to_record[weapon_id]].is_weapon;
+            item_id = hero_slot_item_id(0);
+            if (item_id == player->weapon_id) {
+                weapon = (WeaponRow *)&g_weapon_table_l01[g_item_slot_to_record[item_id]].is_weapon;
                 animation = weapon->fire_anim_arms;
                 if (player->state == 12)
                     animation = weapon->fire_anim_arms_crouch;

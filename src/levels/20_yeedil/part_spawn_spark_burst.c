@@ -4,15 +4,13 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "structs/particle.h"
-
-extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
-    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
+#include "game/particles.h"
 
 extern Particle *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, int v, char *local, float fd, unsigned int color, int flag);
 extern CameraSystem g_camera_l20;
 
 /* Throws 20 bursts of sparks and smoke out from a point. */
-void part_l20_spawn_spark_burst(float *origin)
+void part_spawn_spark_burst_l20(float *origin)
 {
     float to_camera[4];
     float dir[4];

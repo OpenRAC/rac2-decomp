@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/ui.h"
 #include "structs/movie.h"
+#include "game/movie.h"
 
 extern int DIntr(void);
 extern int SignalSema(int);
@@ -15,7 +16,7 @@ extern int sceMpegAddStrCallback();
 extern void mpeg_vibuf_get_free_regions(int *owner, int *first_address, int *first_count,
                          int *second_address, int *second_count);
 
-extern int voBufIsFull(unsigned char *);
+extern int voBufIsFull(VoBuf *);
 
 extern void EIntr(void);
 
@@ -122,7 +123,6 @@ void mpeg_dec_add_pending_bytes(VideoDec *dec, unsigned char **first, int *first
 /* Sets the video decoder's state to 0. */
 void mpeg_dec_reset_state(u8 *decoder) { *(s32 *)(decoder + 0xa8) = 0; }
 
-extern int mpeg_vibuf_stop_dma(void *);
 extern int mpeg_return_one(void *);
 
 /* Shuts down the video decoder's buffer and then the decoder itself. */
@@ -165,36 +165,36 @@ int mpeg_dec_get_queued_bytes(VideoDec *dec, unsigned char **first, int *first_s
 /* mpeg_dec_send_packet : builds a 16-byte packet (a 4-byte header copied from g_mpeg_packet_header and a
    12-byte body), asks the object for the two memory ranges it holds, and moves them into
    the packet.  The two addresses are turned into 32-bit engine addresses. */
-typedef struct { char tag[4]; } Header;
+typedef struct { char tag[4]; } MpegVibufAlignHeader;
 
-typedef struct { Header header; char body[12]; } Packet;
+typedef struct { MpegVibufAlignHeader header; char body[12]; } MpegDecSendPacket;
 
-extern Header g_mpeg_packet_header;
+extern MpegVibufAlignHeader g_mpeg_packet_header;
 
 extern s32 mpeg_copy_split_buffer(u32 first_address, s32 first_count, u32 second_address,
                          s32 second_count, u32 packet, s32 header_size, s32 unused1,
                          s32 unused2);
 
 /* These wrappers have different targets in the level programs. */
-extern void ref_L00_00351960_00(u8 *, s32 *, s32 *, s32 *, s32 *);
-extern void ref_L00_00351960_01(char *, s32);
+extern void mpeg_dec_get_free_regions_any(u8 *, s32 *, s32 *, s32 *, s32 *);
+extern void mpeg_dec_add_pending_bytes_any(char *, s32);
 
 /* Takes the video data that is ready, sends it for decoding, and marks the decoder as running if idle. */
 s32 mpeg_dec_send_packet(u8 *decoder)
 {
-    Packet packet;
+    MpegDecSendPacket packet;
     s32 first_address, first_count, second_address, second_count;
     s32 result;
 
     packet.header = g_mpeg_packet_header;
-    ref_L00_00351960_00(decoder, &first_address, &first_count, &second_address, &second_count);
+    mpeg_dec_get_free_regions_any(decoder, &first_address, &first_count, &second_address, &second_count);
     if (first_count + second_count < 4) {
         return 0;
     }
     result = mpeg_copy_split_buffer((first_address & 0x0FFFFFFF) | 0x20000000, first_count,
                             (second_address & 0x0FFFFFFF) | 0x20000000, second_count,
                             (u32)&packet, 4, 0, 0);
-    ref_L00_00351960_01(g_movie_player_state[0] + 0xD9048, result);
+    mpeg_dec_add_pending_bytes_any(g_movie_player_state[0] + 0xD9048, result);
     mpeg_vibuf_align_pending_bytes(decoder + 0x48);
     if (*(s32 *)(decoder + 0xA8) == 0) {
         *(s32 *)(decoder + 0xA8) = 2;
@@ -202,9 +202,6 @@ s32 mpeg_dec_send_packet(u8 *decoder)
     return 1;
 }
 
-extern int mpeg_vibuf_reset(void *);
-extern void mpeg_vobuf_reset(u8 *);
-extern int mpeg_dec_run_loop(void *);
 /* Starts the video decoder: resets its buffer, runs the decode loop, and waits until it is told to stop. */
 void mpeg_dec_start(unsigned char *object)
 {
@@ -226,8 +223,6 @@ extern char g_str_mpeg_dec_loop_debug[];
 extern int mpeg_read_indirect_word(void *);
 extern void sceMpegReset(void *);
 extern int mpeg_set_output_buffer(void *, void *, int);
-extern void *mpeg_vobuf_get_next_frame(char *);
-extern void mpeg_build_frame_packet(void *, void *, int, int, int);
 
 /* Main video decode loop: waits for a free output frame, decodes into it, and passes it on until stopped. */
 int mpeg_dec_run_loop(void *decoder)
@@ -281,7 +276,6 @@ int mpeg_dec_callback_add_dma(void)
 }
 
 extern char *g_movie_player_state[] __attribute__((sda));
-extern int mpeg_save_ipu_dma_state(void *);
 
 /* Video decoder callback that saves the DMA and IPU state. */
 int mpeg_dec_callback_save_state(void) {
@@ -290,7 +284,6 @@ int mpeg_dec_callback_save_state(void) {
 }
 
 extern char *g_movie_player_state[] __attribute__((sda));
-extern int mpeg_restore_ipu_dma_state(void *);
 
 /* Video decoder callback that restores the DMA and IPU state. */
 int mpeg_dec_callback_restore_state(void) {
@@ -299,7 +292,6 @@ int mpeg_dec_callback_restore_state(void) {
 }
 
 extern char *g_movie_player_state[] __attribute__((sda));
-extern int VideoBufferTakeTimestamp(void *, void *);
 
 /* Video decoder callback that fetches the timestamp of the frame being decoded. */
 int mpeg_dec_callback_get_timestamp(void *unusedArg, void *reply) {
@@ -344,8 +336,8 @@ void mpeg_vobuf_reset(u8 *pool) {
 }
 
 /* lot13 -- measured bodies with sizes recorded in the catalogue. */
-s32 voBufIsFull(u8 *a0) {
-    return (*(u32 *)(a0 + 0xC) ^ *(u32 *)(a0 + 0x10)) < 1;
+s32 voBufIsFull(VoBuf *a0) {
+    return ((u32)a0->count ^ (u32)a0->size) < 1;
 }
 
 /* Marks the next output frame as filled and moves to the following one. */

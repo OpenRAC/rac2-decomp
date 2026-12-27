@@ -7,7 +7,7 @@
 #include "structs/world_quad.h"
 
 extern int g_effect_packet_state_values[5] __attribute__((sda));
-extern int g_effect_l26_texture_id __attribute__((sda));
+extern int g_effect_texture_id_l26 __attribute__((sda));
 extern unsigned int g_effect_entry_table[2] __attribute__((sda));
 extern float g_effect_quad_uvs[4][2] __attribute__((sda));
 extern float g_effect_quad_uvs_v[] MACRO_ADDR;
@@ -25,7 +25,7 @@ void DrawDoubleLayerQuadMesh(Moby *object) {
     float *private = object->pvars;
     float blend;
     int j;
-    packet.tex0 = GetEffectTextureDescriptor(g_effect_l26_texture_id);
+    packet.tex0 = GetEffectTextureDescriptor(g_effect_texture_id_l26);
     packet.tex1 = 0;
     packet.tex1 |= GS_TEX1_SMOOTH;
     packet.clamp = GS_CLAMP_REPEAT;

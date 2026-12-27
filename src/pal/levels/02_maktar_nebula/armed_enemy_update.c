@@ -32,7 +32,7 @@ void armed_enemy_update_pal(Moby *self) {
     ArmedEnemyVars *state = self->pvars;
     float ang;
     float dir;
-    Impact *part;
+    Impact *found_target;
 
     if (self->state == 0) {
         state->blocks.move = &state->move.radius;
@@ -78,10 +78,10 @@ void armed_enemy_update_pal(Moby *self) {
         }
         if (self->in_view != 0 && self->state >= 3) {
             state->reaction.special_damage = 1.0f;
-            part = moby_get_hit(self, 0x10000, 1);
-            if ((char *)part != 0) {
+            found_target = moby_get_hit(self, 0x10000, 1);
+            if ((char *)found_target != 0) {
                 state->reaction.special_damage = 1.0f;
-                if (armed_enemy_is_holding_in_attack(self, part) != 0) {
+                if (armed_enemy_is_holding_in_attack(self, found_target) != 0) {
                     state->reaction.state = 0x13;
                     moby_apply_damage_to_object_pal(self, &state->reaction.fade.timer, 1);
                     state->reaction.state = 0x14;

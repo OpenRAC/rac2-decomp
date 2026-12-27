@@ -5,7 +5,7 @@
 
 /*
  * Class 2043.
- * Its update: lightning_l16_beam_update.
+ * Its update: lightning_beam_update_l16.
  */
 typedef struct SnivelakLightningBeamVars {
     /* 0x000 */ s32 index;

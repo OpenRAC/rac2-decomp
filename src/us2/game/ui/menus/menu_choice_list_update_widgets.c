@@ -138,6 +138,6 @@ int menu_choice_list_update_widgets_us2(UiChoiceList *m, int pad)
         } while (original != m->selected);
     }
     sprite_set_frame(&m->highlight, (float)m->selected);
-    *((unsigned int *)widget_get_colors(&m->labels[*(int *)((u8 *)m + 0x4ac)])) = 0x70FFFEED;
+    *((unsigned int *)widget_get_colors(&m->labels[m->selected])) = 0x70FFFEED;
     return m->selected;
 }

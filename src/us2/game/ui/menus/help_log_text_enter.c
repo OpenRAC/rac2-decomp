@@ -10,6 +10,15 @@
 #include "structs/disc_table.h"
 #include "globals/subtitle_state.h"
 
+typedef struct {
+    MenuScreen screen;
+    u8 pad_30[8];
+    s32 saved_count; /* 0x38 */
+    u8 pad_3C[0x14];
+    s32 state; /* 0x50: 0 = wait for the disc, 1 = reading, 3 = no read */
+    s32 saved_base; /* 0x54: 0 = nothing was replaced */
+} HelpLogText;
+
 extern DiscTable g_disc_table;
 extern DiscHeldItem g_menu_chunk_table[] MACRO_ADDR;
 extern MenuSystem g_menu_system;
@@ -17,6 +26,7 @@ extern MenuSystem g_menu_system;
 /* Starts the block load: clears the loader's saved values and marks the chunk slots whose key is below the limit. */
 int help_log_text_enter_us2(char *menu)
 {
+    int length;
     int i;
     unsigned int *key;
     unsigned int *flags;
@@ -27,7 +37,7 @@ int help_log_text_enter_us2(char *menu)
     flags = &g_menu_chunk_table[0].model.sector;
     key = &g_menu_chunk_table[0].oclass;
     for (i = 0; i < 5; i++) {
-        if (*key != MOBY_CLASS_RATCHET && *key < g_menu_system.picture_buffer)
+        if (*key != 0 && *key < g_menu_system.picture_buffer)
             *flags |= 2;
         flags += 2;
         key += 2;
@@ -40,15 +50,15 @@ extern int g_subtitle_entries __attribute__((sda));
 extern int g_block_load_object_word;
 
 /* Finishes the loader: stops a running read, then stores the loaded block values. */
-int help_log_text_leave_us2(char *menu)
+int help_log_text_leave_us2(HelpLogText *object)
 {
-    if (g_music_state.read_state != 0 && *(int *)(menu + 0x50) == 3)
+    if (g_music_state.read_state != 0 && object->state == 3)
         load_request_disc_read_break();
     menu_stream_chunk_table_init(1);
     {
-        int value = *(int *)(menu + 0x54);
+        int value = object->saved_base;
         if (value != 0) {
-            g_block_load_object_word = *(int *)(menu + 0x38);
+            g_block_load_object_word = object->saved_count;
             g_subtitle_entries = value;
         }
     }
@@ -150,9 +160,9 @@ int menu_list_draw_us2(char *menu)
 {
     MenuTextRectangle rectangle, initial;
     short *row;
-    int height = 12, texture = 1, line_height, top;
+    int height = 12, texture = 1, lineHeight, top;
     int count, index, selected, enabled, text;
-    int active = *(char **)((char *)g_menu_system.current + 0xE8) == menu;
+    int active = g_menu_system.current->focus == menu;
     char *font = g_font_glyphs_small;
     int spacing;
     unsigned long texture_word;
@@ -161,7 +171,7 @@ int menu_list_draw_us2(char *menu)
     if (*(int *)(menu + 0x30) & 4) { height = 14; font = g_font_glyphs_large; texture = 3; }
     if (*(int *)(menu + 0x30) & 8) { height = 11; font = g_font_glyphs_medium; texture = 2; }
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX);
-    line_height = height + 2;
+    lineHeight = height + 2;
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_OFF);
     SetupGifPaging(0);
     row = *(short **)(menu + 0x34);
@@ -176,7 +186,7 @@ int menu_list_draw_us2(char *menu)
     initial.fields[2] = g_initial_field_value;
     initial.fields[3] = *(int *)(menu + 0x20) - 2;
     initial.fields[5] = top - *(int *)(menu + 0x44);
-    initial.fields[8] = line_height;
+    initial.fields[8] = lineHeight;
     rectangle = initial;
     step = rectangle.fields[8] * 2;
     if (*(int *)(menu + 0x30) & 0x20) step += 6 + spacing;

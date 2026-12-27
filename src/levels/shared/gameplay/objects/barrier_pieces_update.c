@@ -24,14 +24,12 @@ extern s16 g_barrier_tie_class_ids[]; /* 2277c0 */
 extern u8 *g_barrier_tie_records MACRO_ADDR; /* gp+37a4 */
 extern int g_barrier_seen_class_count __attribute__((sda)); /* gp+1a08 */
 extern int g_barrier_seen_classes[]; /* 2557d0 */
-extern u8 ref_L22_003F45D8_11[] __attribute__((sda)); /* 1b1d90 */
+extern u8 g_spherical_world_center[] __attribute__((sda)); /* 1b1d90 */
 extern u8 *g_barrier_moby_array_base; /* 1b211c */
 extern int g_current_map_index;
-extern void euler_rotation_basis(void *,void *);
-extern void refresh_moby_spatial_bounds(void *);
 extern void sway_start(void *),sway_update_decaying(void *),moby_toggle_linked_by_distance(void *);
 extern void part_spray_height(void *), part_emit_column(void *,int);
-extern void ref_L22_003F45D8_13(void *,int);
+extern void return_zero_any(void *,int);
 
 typedef struct {
     VecQuad basis;
@@ -100,11 +98,11 @@ void barrier_pieces_update(Moby *obj) {
                 inst=g_barrier_tie_records+index*32;
                 type=g_barrier_tie_class_ids[*(u8 *)((u8 *)inst + 0x1d)];
                 if(type!=0xca4 && type!=0xca5 && type!=0xca7) {
-                    d=fast_vec_dist(entity+0x30,ref_L22_003F45D8_11);
+                    d=fast_vec_dist(entity+0x30,g_spherical_world_center);
                     if(max<d) max=d;
                 }
             }
-            ctl->piece_count=FloatToInt((max-fast_vec_dist(obj->position,ref_L22_003F45D8_11)+4.5f)*0.25f);
+            ctl->piece_count=FloatToInt((max-fast_vec_dist(obj->position,g_spherical_world_center)+4.5f)*0.25f);
             ctl->height=ctl->piece_count*4.0f;
             qcopy_nc(ctl,obj->rot_rows[2]);
             scale=1.0f;
@@ -285,7 +283,7 @@ void barrier_pieces_update(Moby *obj) {
             part_spray_height(obj);
             part_emit_column(obj,1);
             if(g_current_map_index==LEVEL_DOBBO_ORBIT) SpawnRandomKindAt(obj->position,0);
-            else if(g_current_map_index==LEVEL_DAMOSEL_ORBIT) ref_L22_003F45D8_13(obj->position,0);
+            else if(g_current_map_index==LEVEL_DAMOSEL_ORBIT) return_zero_any(obj->position,0);
             for(i=0;i<ctl->piece_count;i++) if(((ControllerPrefix *)ctl)->children[i]) DeleteMoby(((ControllerPrefix *)ctl)->children[i]);
             for(j=0;j<ctl->piece_count;j++) if(((ControllerPrefix *)ctl)->converted[j]) DeleteMoby(((ControllerPrefix *)ctl)->converted[j]);
             if(ctl->nearest>=0) {

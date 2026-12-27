@@ -13,7 +13,7 @@
 extern CollisionHit g_collision_hit_l00;
 
 extern int g_level_frame_count_l00 MACRO_ADDR;
-extern void ref_L00_002C2DE8_00(void);
+extern void ApplyHeroMotionAndResolveCollisions_any(void);
 extern int hero_test_reach_blend(float *, float, float);
 extern void hero_build_relative_point(float *, float, float, int, float);
 
@@ -23,7 +23,7 @@ void hero_probe_ground_and_ledge(void)
 {
     float first[4], second[4], probe[4];
     if (g_hero.tilt_disabled != 0) return;
-    ref_L00_002C2DE8_00();
+    ApplyHeroMotionAndResolveCollisions_any();
     if (g_level_frame_count_l00 % 3 == 0) {
         g_hero.wall_probe_distance = 4.0f;
         g_hero.wall_is_crate = 0;

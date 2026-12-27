@@ -2,13 +2,12 @@
 #include "game/gameplay.h"
 
 extern void SetupGifPaging(int a);
-extern void level_l00_call_module_handler_7(void);
 
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-int setup_l00_run_three_return_zero_5_pal(void)
+int setup_run_three_return_zero_5_l00_pal(void)
 {
     SetupGifPaging(0);
-    level_l00_call_module_handler_7();
+    ui_draw_small_list_menu_l00();
     DoGifPaging();
     return 0;
 }

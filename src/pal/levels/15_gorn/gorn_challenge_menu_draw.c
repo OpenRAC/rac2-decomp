@@ -21,17 +21,17 @@
    tests have no effect on the result; each do-while(0) group holds real statements. The unit
    builds with -malign-loops=2. */
 
-extern s32 g_screen_width MACRO_ADDR;
+extern s32 g_screen_width;
 extern s32 g_current_game_mode_alt MACRO_ADDR;
-extern u8 g_extras_unlocked_flag MACRO_ADDR;
+extern u8 g_extras_unlocked_flag;
 extern u8 g_language_settings[] __attribute__((sda)); /* the language byte is [4] */
 extern unsigned char g_pal_region_mode;
-extern UiState *g_ui_l15 MACRO_ADDR;
+extern UiState *g_ui_l15;
 extern f32 g_hud_scale_l15;
 extern s32 g_hud_mode_l15 MACRO_ADDR;
 extern f32 g_screen_l15_scale_gp SDATA(D_L15_001B2E84);
 extern s32 g_screen_l15_mode_gp SDATA(D_L15_001B2E80);
-extern s32 g_level_frame_count_l15 MACRO_ADDR;
+extern s32 g_level_frame_count_l15;
 extern s32 g_white_fade_l15 __attribute__((sda));
 extern s32 g_feltzin_selected_entry_l15 __attribute__((sda));
 extern s32 g_feltzin_challenge_data_l15[] MACRO_ADDR;
@@ -113,12 +113,12 @@ static __inline__ s32 sprite_y(void *handle, f32 y, f32 adjustment)
 
 s32 gorn_challenge_menu_draw_pal(void) {
     char buf[128];
-    f32 center, fade, image_y;
+    f32 center, pulse, image_y;
     void *sprite;
     char *text;
     s32 x, y, pulse_phase, header_x;
     
-    u32 blend, color;
+    u32 blink, color;
 
     center = IntToFloat(g_screen_width) * 0.5f;
     if (g_current_game_mode_alt != 0)
@@ -131,15 +131,15 @@ s32 gorn_challenge_menu_draw_pal(void) {
         gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_hud_scale_l15, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
         pulse_phase = g_level_frame_count_l15 % 50;
         if (pulse_phase >= 25)
-            fade = 1.0f - (f32)(pulse_phase - 25) * 0.04f;
+            pulse = 1.0f - (f32)(pulse_phase - 25) * 0.04f;
         else
-            fade = (f32)pulse_phase * 0.04f;
-        blend = FastTweenColor(0x80FFDE8D, 0x60442D00, fade);
-        color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blend;
+            pulse = (f32)pulse_phase * 0.04f;
+        blink = FastTweenColor(0x80FFDE8D, 0x60442D00, pulse);
+        color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blink;
         sprite = image_table_find(g_ui_l15->images, 0x4A);
         image_y = (f32)sprite_y(sprite, 291.0f, 2.0f);
         gfx_draw_scaled_object_two_axes(sprite, color, 259.0f, image_y, 1.0f, 1.0f, 0.0f);
-        color = (g_pad_state.held & PAD_LEFT) ? 0x80007FFF : blend;
+        color = (g_pad_state.held & PAD_LEFT) ? 0x80007FFF : blink;
         sprite = image_table_find(g_ui_l15->images, 0x4B);
         image_y = (f32)sprite_y(sprite, 291.0f, 2.0f);
         gfx_draw_scaled_object_two_axes(sprite, color, 251.0f, image_y, 1.0f, 1.0f, 0.0f);
@@ -170,8 +170,8 @@ s32 gorn_challenge_menu_draw_pal(void) {
             }
             text = GetLocalizedString(0xF13);
             {
-                s32 ty = label_y(text, 131.0f, g_hud_scale_l15, 0.5f, 1);
-                text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, text, strlen(text));
+                s32 row = label_y(text, 131.0f, g_hud_scale_l15, 0.5f, 1);
+                text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0, text, strlen(text));
             }
             index = g_challenge_completed_a_gp[0];
             if (index >= 3)
@@ -180,13 +180,13 @@ s32 gorn_challenge_menu_draw_pal(void) {
             if (g_extras_unlocked_flag != 0)
                 color *= 10;
             if (color != 0) {
-                s32 len, ty;
+                s32 len, row;
                 do {
                     sprintf(buf, GetLocalizedString(0xF04), color);
-                    ty = label_y(buf, 242.0f, g_hud_scale_l15, 0.5f, 1);
+                    row = label_y(buf, 242.0f, g_hud_scale_l15, 0.5f, 1);
                 } while (0);
                 len = strlen(buf);
-                text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, buf, len);
+                text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0ULL, buf, len);
             }
             if (g_language_settings[4] == 5) {
                 text_draw_medium(168, screen_coord(g_hud_mode_l15, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
@@ -208,11 +208,11 @@ s32 gorn_challenge_menu_draw_pal(void) {
                 text_draw_centered_small(x, y, 0x80F0F0F0, text, strlen(text));
                 text = GetLocalizedString(0xF14);
                 {
-                    s32 len, ty, len1, ty1;
-                    ty1 = label_y(text, 131.0f, g_hud_scale_l15, 0.5f, 1);
+                    s32 len, row, len1, row1;
+                    row1 = label_y(text, 131.0f, g_hud_scale_l15, 0.5f, 1);
                     do {
                         len1 = strlen(text);
-                        text_print_wrapped_default(117, ty1, 280, 400, 0x80F0F0F0, text, len1);
+                        text_print_wrapped_default(117, row1, 280, 400, 0x80F0F0F0, text, len1);
                         index = g_feltzin_challenge_data_l15[1];
                         if (index >= 3)
                             index = 2;
@@ -220,10 +220,10 @@ s32 gorn_challenge_menu_draw_pal(void) {
                         if (g_extras_unlocked_flag != 0)
                             color *= 10;
                         sprintf(buf, GetLocalizedString(0xF04), color);
-                        ty = label_y3(buf, 242.0f, g_hud_scale_l15, 0.5f, 1);
+                        row = label_y3(buf, 242.0f, g_hud_scale_l15, 0.5f, 1);
                     } while (0);
                     len = strlen(buf);
-                    text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, buf, len);
+                    text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0, buf, len);
                 }
                 if (g_language_settings[4] == 5) {
                     text_draw_medium(168, screen_coord(g_hud_mode_l15, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
@@ -248,11 +248,11 @@ s32 gorn_challenge_menu_draw_pal(void) {
                 text_draw_centered_small(x, y, 0x80F0F0F0, text, strlen(text));
                 text = GetLocalizedString(0xF15);
                 {
-                    s32 len, ty, len1, ty1;
-                    ty1 = label_y(text, 131.0f, g_hud_scale_l15, 0.5f, 1);
+                    s32 len, row, len1, row1;
+                    row1 = label_y(text, 131.0f, g_hud_scale_l15, 0.5f, 1);
                     do {
                         len1 = strlen(text);
-                        text_print_wrapped_default(117, ty1, 280, 400, 0x80F0F0F0, text, len1);
+                        text_print_wrapped_default(117, row1, 280, 400, 0x80F0F0F0, text, len1);
                         index = g_feltzin_challenge_data_l15[2];
                         if (index >= 3)
                             index = 2;
@@ -260,10 +260,10 @@ s32 gorn_challenge_menu_draw_pal(void) {
                         if (g_extras_unlocked_flag != 0)
                             color *= 10;
                         sprintf(buf, GetLocalizedString(0xF04), color);
-                        ty = label_y3(buf, 242.0f, g_hud_scale_l15, 0.5f, 1);
+                        row = label_y3(buf, 242.0f, g_hud_scale_l15, 0.5f, 1);
                     } while (0);
                     len = strlen(buf);
-                    text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, buf, len);
+                    text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0, buf, len);
                 }
                 if (g_language_settings[4] == 5) {
                     text_draw_medium(168, screen_coord(g_hud_mode_l15, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
@@ -296,11 +296,11 @@ s32 gorn_challenge_menu_draw_pal(void) {
                 }
                 text = GetLocalizedString(0xF16);
                 {
-                    s32 len, ty, len1, ty1;
-                    ty1 = label_y(text, 131.0f, g_hud_scale_l15, 0.5f, 1);
+                    s32 len, row, len1, row1;
+                    row1 = label_y(text, 131.0f, g_hud_scale_l15, 0.5f, 1);
                     do {
                         len1 = strlen(text);
-                        text_print_wrapped_default(117, ty1, 280, 400, 0x80F0F0F0, text, len1);
+                        text_print_wrapped_default(117, row1, 280, 400, 0x80F0F0F0, text, len1);
                         index = g_feltzin_challenge_data_l15[3];
                         if (index >= 3)
                             index = 2;
@@ -308,10 +308,10 @@ s32 gorn_challenge_menu_draw_pal(void) {
                         if (g_extras_unlocked_flag != 0)
                             color *= 10;
                         sprintf(buf, GetLocalizedString(0xF04), color);
-                        ty = label_y3(buf, 242.0f, g_hud_scale_l15, 0.5f, 1);
+                        row = label_y3(buf, 242.0f, g_hud_scale_l15, 0.5f, 1);
                     } while (0);
                     len = strlen(buf);
-                    text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, buf, len);
+                    text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0, buf, len);
                 }
                 if (g_language_settings[4] == 5) {
                     text_draw_medium(168, screen_coord(g_hud_mode_l15, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);

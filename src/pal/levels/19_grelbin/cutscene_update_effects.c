@@ -34,10 +34,10 @@ extern int math_random_int_range(int, int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(char *, char *, char *);
 
-/* cutscene_l19_update_effects_pal, the PAL copy of UpdateCutsceneEffects: the same C, with
+/* cutscene_update_effects_l19_pal, the PAL copy of UpdateCutsceneEffects: the same C, with
  * the 50 Hz timings and rates, the actor 4000 effect left out in level 51 as
  * in USA v2.00, and PAL's callees. */
-void cutscene_l19_update_effects_pal(void)
+void cutscene_update_effects_l19_pal(void)
 {
     Vec4 position, direction, axis;
     Moby *actor;

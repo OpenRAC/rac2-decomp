@@ -7,6 +7,7 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/enemies.h"
 
 /* Built with -frac2-keep-block-order (config/cflags.txt): the shared `return 0`
    block stays behind the projectile arm, as in retail. */
@@ -24,7 +25,6 @@ extern void STUB_printf(void *, int);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 /* Argument layout of RAC1's spawn_explosion, with one more integer. */
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern char *receiver_bot_spawn_streak_projectile(void *, void *, void *, int, int, float, float, float);
 
 /* Fires from joint side + 2. When the sphere test at that point reports contact, it
    spawns an explosion there and sends a hit record to nearby objects; otherwise it

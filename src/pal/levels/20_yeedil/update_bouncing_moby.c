@@ -16,10 +16,10 @@ typedef struct {
     float f30;
     float f34;
     unsigned char pad1[0x48];
-} Rec_42550;
+} BouncingMobyRecord;
 extern float g_yeedil_grab_turn_scale __attribute__((sda));
 extern float g_yeedil_jump_velocity_scale __attribute__((sda));
-extern Rec_42550 *g_cuboids_l20;
+extern BouncingMobyRecord *g_cuboids_l20;
 
 /* Makes the enemy fall and bounce on the ground while it turns toward the hero or its target. Returns 1 when the bouncing has stopped. (PAL) */
 int UpdateBouncingMoby_pal(Moby *moby) {
@@ -28,7 +28,7 @@ int UpdateBouncingMoby_pal(Moby *moby) {
     HeroMotion *hero_pos;
     float value;
     int link_index;
-    Rec_42550 *linked;
+    BouncingMobyRecord *path_point;
 
     ApproachValue(&self->anim_speed, 1.0f, PAL_SPEED(PER_SEC(2)));
 
@@ -54,8 +54,8 @@ int UpdateBouncingMoby_pal(Moby *moby) {
             g_hero.collision_off_frames = 5;
         }
         link_index = vars->path_index;
-        linked = (Rec_42550 *)((link_index << 7) + (unsigned int)g_cuboids_l20);
-        value = fast_arc_tan(linked->f30 - self->position[0], linked->f34 - self->position[1]);
+        path_point = (BouncingMobyRecord *)((link_index << 7) + (unsigned int)g_cuboids_l20);
+        value = fast_arc_tan(path_point->f30 - self->position[0], path_point->f34 - self->position[1]);
         moby_start_effect_from_entry(self, value);
 
     } else {

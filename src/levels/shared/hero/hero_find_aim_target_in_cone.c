@@ -23,7 +23,7 @@ extern Moby *g_target_list_l07[];
 extern CollisionHit g_collision_hit_l07;
 
 /* Target selection: the nearest visible candidate in front of the player within the aim cone. */
-char *hero_l07_find_aim_target_in_cone(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
+char *hero_find_aim_target_in_cone_l07(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
     struct { Vec4 origin,offset,player; char *disabled[128]; Vec4 target,aim,ray,axis; } frame;
     Vec4 *start=&frame.origin;
     HeroFindVars *ctx=obj->pvars;

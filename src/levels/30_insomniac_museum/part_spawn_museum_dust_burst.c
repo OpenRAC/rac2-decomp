@@ -6,9 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-
-extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+#include "game/particles.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern int g_museum_dust_start_a[] SDATA(D_L30_001B1820);

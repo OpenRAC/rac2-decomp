@@ -10,6 +10,8 @@
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
+#include "game/system.h"
+#include "game/enemies.h"
 #include "globals/player_bolts.h"
 typedef union {
     u16 uh[0x150];
@@ -30,13 +32,10 @@ extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern int g_receiver_targeting_frames __attribute__((sda));
 extern float g_receiver_targeting_distance __attribute__((sda));
 extern float g_enemy_smooth_time;
-extern int shooter_init(void *);
-extern void shooter_flag_group(void *,int);
 extern void SetDeathBits_us2(void *,int,int);
-extern void spawner_activate_nearest_enemy(void *);
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 extern void level_store_value_pair_us2(int,int);
-extern s32 hero_l18_set_move_state_us2(int,int);
+extern s32 hero_set_move_state_l18_us2(int,int);
 
 /* Refreshes targeting and combat reactions, including the player capture transition. */
 void receiver_bot_update_targeting_us2(Moby *o) {
@@ -85,7 +84,7 @@ void receiver_bot_update_targeting_us2(Moby *o) {
             object_copy_vector_to_selected((PositionView *)g_camera_l18.pos);
             cam_set_state_rotation((unsigned char *)g_camera_l18.rot);
             if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
-                hero_l18_set_move_state_us2(HERO_STATE_IDLE, 1);
+                hero_set_move_state_l18_us2(HERO_STATE_IDLE, 1);
             g_hero.move_lock_timer = 20;
             s->camera_speed = (vec_distance_xy(o->position,(PositionView *)g_camera_l18.pos)-g_receiver_targeting_distance) / g_receiver_targeting_frames;
             if (g_statistics_table.uh[0x294/2] < 65535)

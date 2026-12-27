@@ -15,10 +15,10 @@ void small_list_menu_set_rows_pal(UiSmallListMenu *owner, float *records)
 
 
 /* Selects an entry of the list menu and moves the list to the menu position (PAL). */
-int small_list_menu_set_selected_pal(UiSmallListMenu *object, int selection)
+int small_list_menu_set_selected_pal(UiSmallListMenu *object, int arg)
 {
     UiOptionList *child = &object->list;
-    option_list_update(child, selection);
+    option_list_update(child, arg);
     option_list_set_position(child, object->position[0], object->position[1]);
     return 0;
 }

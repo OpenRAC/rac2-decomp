@@ -24,10 +24,10 @@ extern u8 g_scene_spark_table[];
 void hrugis_update_scene_effects_pal(void) {
     f32 pos[4] __attribute__((aligned(16)));
     union { f32 matrix[12]; struct { f32 v[4]; f32 d[4]; } vectors; } scratch __attribute__((aligned(16)));
-    u8 *state, *entry;
-    Moby *target_obj;
+    u8 *state, *spark;
+    Moby *boss;
     s32 i;
-    f32 sign;
+    f32 side;
     anim_start_startup_animations();
     for(i=0;i<g_scene_playback_state_l10.count;i++) {
         Moby *object=g_scene_playback_state_l10.objects[i];
@@ -42,27 +42,27 @@ void hrugis_update_scene_effects_pal(void) {
         }
     }
     if(g_current_map_index!=LEVEL_HRUGIS_CLOUD || g_scene_playback_state_l10.selected) return;
-    target_obj=g_scene_playback_state_l10.objects[2];
+    boss=g_scene_playback_state_l10.objects[2];
     if(g_scene_playback_state_l10.frame==0x151) {
-        vec_fast_to_int_helper(target_obj->cur_frame_data+0x10,scratch.matrix);
-        quaternion_to_rotation_basis(scratch.matrix,(f32 *)target_obj->rot_rows);
-        moby_compute_local_point(target_obj,pos,4.0f,3.0f,5.0f);
+        vec_fast_to_int_helper(boss->cur_frame_data+0x10,scratch.matrix);
+        quaternion_to_rotation_basis(scratch.matrix,(f32 *)boss->rot_rows);
+        moby_compute_local_point(boss,pos,4.0f,3.0f,5.0f);
         moby_spawn_large_explosion_pal(pos,1,1.5f,25,20,20,20,45,1,1,1,0);
-        moby_compute_local_point(target_obj,pos,9.0f,4.0f,4.0f);
+        moby_compute_local_point(boss,pos,9.0f,4.0f,4.0f);
         moby_spawn_large_explosion_pal(pos,35,1.0f,50,30,30,30,50,1,1,1,1);
     }
     if(!((u32)(g_scene_playback_state_l10.frame-0x146)<0x65 || g_scene_playback_state_l10.frame>=0x2A1)) return;
     if(math_random_int_below(4)) return;
-    sign=1.0f;
-    if(math_random_int_below(2)) sign=-1.0f;
-    entry=g_scene_spark_table+math_random_int_below(3)*32;
-    moby_compute_local_point(target_obj,pos,*(f32 *)entry,*(f32 *)(entry+4),*(f32 *)(entry+8));
-    moby_compute_local_point(target_obj,scratch.vectors.v,*(f32 *)(entry+0x10),*(f32 *)(entry+0x14),*(f32 *)(entry+0x18));
+    side=1.0f;
+    if(math_random_int_below(2)) side=-1.0f;
+    spark=g_scene_spark_table+math_random_int_below(3)*32;
+    moby_compute_local_point(boss,pos,*(f32 *)spark,*(f32 *)(spark+4),*(f32 *)(spark+8));
+    moby_compute_local_point(boss,scratch.vectors.v,*(f32 *)(spark+0x10),*(f32 *)(spark+0x14),*(f32 *)(spark+0x18));
     scratch.vectors.v[0]+=math_random_signed_float_range(0.5f,1.5f);
     scratch.vectors.v[1]+=math_random_signed_float_range(0.5f,1.5f);
     scratch.vectors.v[2]+=math_random_signed_float_range(0.5f,1.5f);
     FastVecSub(scratch.vectors.d,scratch.vectors.v,pos);
     vec_scale_to_length(scratch.vectors.d,scratch.vectors.d,PAL_SPEED(PER_SEC(70)));
     /* The two packed RGB colours become the effect's start/end colours. */
-    moby_spawn_shot_effect(target_obj,pos,scratch.vectors.d,0x46BE20,0x327814,1,0,1,sign);
+    moby_spawn_shot_effect(boss,pos,scratch.vectors.d,0x46BE20,0x327814,1,0,1,side);
 }

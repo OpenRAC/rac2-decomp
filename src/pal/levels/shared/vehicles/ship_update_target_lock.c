@@ -11,6 +11,7 @@
 #include "game/collision.h"
 /* ship_update_target_lock_pal, the PAL copy of ship_update_target_lock: the same C, with the chosen limit scaled to 50 Hz. */
 #include "structs/moby.h"
+#include "game/vehicles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShipVars {
@@ -20,7 +21,6 @@ typedef struct ShipVars {
     /* 0x1C */ s32 unk_1C;
 } ShipVars;
 
-extern void *ship_find_lock_target(void *,void *,void *);
 extern ShipItem g_ship_items_l05[];
 extern int g_ship_lock_duration_alt __attribute__((sda)),g_ship_lock_duration_normal __attribute__((sda));
 extern float g_ship_lock_angle_limit __attribute__((sda));
@@ -43,16 +43,16 @@ void ship_update_target_lock_pal(Moby *object)
     limit=PAL_FRAMES(g_ship_items_l05[SHIP_ITEM_MISSILE_2].is_active?g_ship_lock_duration_alt:g_ship_lock_duration_normal);
     target=(char *)state->target;
     if(!target) {
-        char *next_target;
+        char *nextTarget;
         object->collision=0;
-        next_target=ship_find_lock_target((char *)state+0x20,0,(void *)state->next_target);
+        nextTarget=ship_find_lock_target((char *)state+0x20,0,(void *)state->next_target);
         object->collision=object->pclass->collision;
-        if(next_target==(char *)state->next_target) {
+        if(nextTarget==(char *)state->next_target) {
             if(++state->unk_1C<=limit) return;
             state->unk_1C=limit;
             goto clamp;
         }
-        *(char * *)&state->next_target=next_target;
+        *(char * *)&state->next_target=nextTarget;
     } else {
         {
             if ((u8)target->state == 0xfe) goto invalid;

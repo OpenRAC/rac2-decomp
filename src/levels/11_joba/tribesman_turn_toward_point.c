@@ -74,7 +74,7 @@ void tribesman_rearm_guard_nodes(Moby *object)
 {
     JobaTribesmanVars *vars = object->pvars;
 
-    gfx_update_color_fade(object, (char *)vars + 0x50);
+    gfx_update_color_fade(object, &vars->fade);
     FastDecTimer(&vars->attack_delay);
     FastDecTimer(&vars->info.hit_timer);
     if (object->state_time <= 0xFFFE)
@@ -132,7 +132,7 @@ int tribesman_tick_linked_clock(Moby *object)
     TribeFighterVars *vars = object->pvars;
     Impact *node = moby_get_hit(vars->child_280, 0x10000, 0);
 
-    if ((char *)node != 0) {
+    if (node != 0) {
         vars->info.health = vars->info.health - node->damage;
         return 1;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
 #include "structs/level_chunks.h"
@@ -19,16 +20,9 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
+#include "game/moby.h"
 
-extern CheckpointState g_level_l19_checkpoint;
-
-extern void BuildObjectAttachmentTransforms(void *, void *, int, int, int, int, int, int);
-extern void DeleteMoby(void *object);
-extern void moby_ride_from_poses(void *info, void *movement, void *old_rotation, void *rotation);
-extern void moby_set_group_enabled(int group_id, int enabled);
-extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
-extern void moby_transform_joint_point(struct Moby *moby, int joint_index, void *out);
-extern void moby_update_attached_transforms(struct Moby *parent, void *entries);
+extern CheckpointState g_level_checkpoint_l19;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawGrelbinBeamEffectVars {
@@ -59,7 +53,7 @@ typedef float V[4] __attribute__((aligned(16)));
 
 extern CollisionHit g_collision_hit_l19;
 extern CameraSystem g_camera_l19;
-extern TexCoord g_beam_l19_quad_uvs[] MACRO_ADDR;
+extern TexCoord g_beam_quad_uvs_l19[] MACRO_ADDR;
 
 /* Draws the glowing beam: glow sprites at the start, a line check to find where it ends, and two bright strips from the start to the end point. */
 void DrawGrelbinBeamEffect(Moby *moby)
@@ -127,8 +121,8 @@ void DrawGrelbinBeamEffect(Moby *moby)
     quad.clamp = GS_CLAMP_REPEAT;
     quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = 0x80804020;
     for (i = 0; i < 4; i++) {
-        quad.uv[i][0] = g_beam_l19_quad_uvs[i].u;
-        quad.uv[i][1] = g_beam_l19_quad_uvs[i].v;
+        quad.uv[i][0] = g_beam_quad_uvs_l19[i].u;
+        quad.uv[i][1] = g_beam_quad_uvs_l19[i].v;
     }
 
     FastVecSub(corner, origin, jitter);
@@ -183,7 +177,6 @@ extern u8 g_moby_group_flags[];
 extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
 extern Vec4 g_zero_vector_l19 MACRO_ADDR;
 extern void gfx_draw_beam_along_heading(void *);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 
 /* Moves the object between two points. State 0 records its home position and builds the far
    point (along the axis at 0xC0, raised by the first state word); state 1 waits for its trigger
@@ -193,14 +186,14 @@ void UpdateGrelbinTriggeredShuttle(Moby *moby)
 {
     GrelbinTriggeredShuttleVars *vars = moby->pvars;
     float offset[4] __attribute__((aligned(16)));
-    char query[0x30] __attribute__((aligned(16)));
+    HitInfo query __attribute__((aligned(16)));
     VoicePoolRow *sound_slot;
 
     switch (moby->state) {
     case 0:
         vec_scale_to_length(offset, moby->rot_rows, vars->unk_04);
         FastVecAdd(vars->target_30, offset, moby->position);
-        vars->target_30[2] += *(float *)vars;
+        vars->target_30[2] += vars->unk_00;
         qcopy(vars->target_20, moby->position);
         vars->sound = -1;
     case 1:
@@ -230,11 +223,11 @@ void UpdateGrelbinTriggeredShuttle(Moby *moby)
     }
     if (moby->state >= 2) {
         gfx_add_draw_callback_first(gfx_draw_beam_along_heading, moby);
-        make_hit_descriptor(query, moby, 1, &g_zero_vector_l19, 4.0f);
-        *(u16 *)(query + 0x1A) = (u16)moby->oclass;
+        make_hit_descriptor(&query, moby, 1, &g_zero_vector_l19, 4.0f);
+        query.source_class = (u16)moby->oclass;
         vec_scale_to_length(offset, moby->rot_rows[2], vars->unk_0C);
         FastVecAdd(offset, moby->position, offset);
-        CollLine(moby->position, offset, 0, moby, query);
+        CollLine(moby->position, offset, 0, moby, &query);
     }
 }
 
@@ -253,7 +246,7 @@ void rotated_rig_update(Moby *moby)
     case 0:
         if (*(long *)rig != -1) {
             { u8 a = 0xFF; moby->update_dist = a; }
-            BuildObjectAttachmentTransforms(moby, (char *)rig + 0x30, 0x32, rig->moby_group, *(s32 *)rig, rig->shrub_group, 7, 0);
+            BuildObjectAttachmentTransforms(moby, (char *)rig + 0x30, 0x32, rig->moby_group, rig->tie_group, rig->shrub_group, 7, 0);
             if (rig->unk_07A == 0) {
                 DeleteMoby(moby);
             } else {
@@ -438,7 +431,7 @@ void EmitGrelbinGlowSprites(Moby *moby)
 }
 
 /* Moves the object down 6 units along a smooth curve once a linked object is done, and signals another object first. */
-void sinking_l19_platform_update(Moby *moby)
+void sinking_platform_update_l19(Moby *moby)
 {
     SinkingPlatformVars *vars = moby->pvars;
     float oldPos[4] __attribute__((aligned(16)));
@@ -460,7 +453,7 @@ void sinking_l19_platform_update(Moby *moby)
         if (other->state == MOBY_FREE) goto alreadyActive;
         if (other->state == MOBY_DELETED) goto alreadyActive;
         id = (u16)other->uid;
-        if (g_level_l19_checkpoint.mobys.gone[(s16)id]) goto alreadyActive;
+        if (g_level_checkpoint_l19.mobys.gone[(s16)id]) goto alreadyActive;
         bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table);
         if (id & 1) {
             if ((bits >> 4) & 7) goto alreadyActive;
@@ -481,7 +474,7 @@ void sinking_l19_platform_update(Moby *moby)
         u16 id;
         other = (u8 *)((vars->unk_7C << 8) + (int)g_moby_pool_start_l19[0]);
         id = (u16)other->uid;
-        if (g_level_l19_checkpoint.mobys.gone[(s16)id]) goto activate;
+        if (g_level_checkpoint_l19.mobys.gone[(s16)id]) goto activate;
         bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table);
         if (id & 1) {
             if ((bits >> 4) & 7) goto activate;

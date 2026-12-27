@@ -8,7 +8,7 @@ struct Moby;
 
 /*
  * Class 2748.
- * Its update: homing_l04_shot_update.
+ * Its update: homing_shot_update_l04.
  */
 typedef struct HomingShot2748Vars {
     /* 0x00 */ f32 velocity[4];

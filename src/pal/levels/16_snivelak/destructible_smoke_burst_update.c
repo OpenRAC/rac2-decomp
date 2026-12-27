@@ -11,7 +11,7 @@
 #include "structs/vector.h"
 extern char *part_spawn_object_following_effect(void *,void *,unsigned int,int,int,int,int,int,float,float);
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,int,int,int,int,int,int);
-extern void part_l00_spawn_spark_burst_pal(void *,void *,float,void *,float,int,int,float,float,float);
+extern void part_spawn_spark_burst_l00_pal(void *,void *,float,void *,float,int,int,float,float,float);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,int,float,float,float,float,int,int,int,int,int);
 extern char g_destructible_smoke_params_c[] SDATA(D_L16_001B1BF0);
 extern char g_destructible_smoke_params_b[] SDATA(D_L16_001B1BE8);
@@ -19,50 +19,50 @@ extern char g_destructible_smoke_params_a[] SDATA(D_L16_001B1BE0);
 extern int g_destructible_smoke_group_bit __attribute__((sda));
 
 /* Runs a destructible object: it smokes, then bursts into sparks and fire when destroyed, then keeps puffing for a while. */
-void destructible_smoke_burst_update_pal(Moby *moby)
+void destructible_smoke_burst_update_pal(Moby *object)
 {
     VecQuad position[1],velocity[1],zero[1];
-    DestructibleSmokeBurstVars *state=moby->pvars;
+    DestructibleSmokeBurstVars *state=object->pvars;
     *(VecQuad *)position=0;
     *(VecQuad *)velocity=0;
     ((float *)position)[0]=13.0f;
     ((float *)position)[2]=15.0f;
     ((float *)velocity)[0]=PAL_SPEED(PER_SEC(10));
     ((float *)velocity)[2]=PAL_SPEED(PER_SEC(7));
-    switch(moby->state) {
+    switch(object->state) {
     case 0:
-        moby_set_state((unsigned char *)moby,1,-1);
+        moby_set_state((unsigned char *)object,1,-1);
         break;
     case 1:
-        FastVecScale(position,position,moby->scale);
-        state->child=(int)part_spawn_object_following_effect(position,moby,0x28202080,-1,1,2,0,0x60,moby->scale*3780000.0f,0.75f);
-        if(moby_get_hit(moby,0x4010000,0)!=0 && state->unk_00==0) moby_set_state((unsigned char *)moby,2,-1);
-        moby->hit_slot=MOBY_NO_HIT;
+        FastVecScale(position,position,object->scale);
+        state->child=(int)part_spawn_object_following_effect(position,object,0x28202080,-1,1,2,0,0x60,object->scale*3780000.0f,0.75f);
+        if(moby_get_hit(object,0x4010000,0)!=0 && state->unk_00==0) moby_set_state((unsigned char *)object,2,-1);
+        object->hit_slot=MOBY_NO_HIT;
         break;
     case 2:
-        part_explode_object_into_pieces_pal(moby,g_destructible_smoke_params_c,g_destructible_smoke_params_b,g_destructible_smoke_params_a,0xffff,0,g_destructible_smoke_group_bit,0,0xffff,0xff,0);
-        part_l00_spawn_spark_burst_pal(moby,position,0.2f,velocity,PAL_SPEED(PER_SEC(7)),40,1,1.0f,5.0f,1.0f);
+        part_explode_object_into_pieces_pal(object,g_destructible_smoke_params_c,g_destructible_smoke_params_b,g_destructible_smoke_params_a,0xffff,0,g_destructible_smoke_group_bit,0,0xffff,0xff,0);
+        part_spawn_spark_burst_l00_pal(object,position,0.2f,velocity,PAL_SPEED(PER_SEC(7)),40,1,1.0f,5.0f,1.0f);
         *(VecQuad *)zero=0;
-        vec_local_offset_to_world(moby,position,13.0f,0.0f,14.0f);
-        SpawnExplosionEffects_pal(moby,zero,position,0.0f,0.0f,10,3,5,0.0f,-1,1.0f,9.0f,0.75f,0.0f,0,0,-1,0,0x810001);
+        vec_local_offset_to_world(object,position,13.0f,0.0f,14.0f);
+        SpawnExplosionEffects_pal(object,zero,position,0.0f,0.0f,10,3,5,0.0f,-1,1.0f,9.0f,0.75f,0.0f,0,0,-1,0,0x810001);
         if(state->child!=0) part_kill((void *)state->child);
-        moby_l00_spawn_child(moby,0x10f2,0);
-        moby->collision=0;
-        moby->in_view=0;
-        moby->flags|=MOBY_HIDDEN;
+        moby_spawn_child_l00(object,0x10f2,0);
+        object->collision=0;
+        object->in_view=0;
+        object->flags|=MOBY_HIDDEN;
         state->burst_delay=83;
-        moby_set_state((unsigned char *)moby,3,-1);
+        moby_set_state((unsigned char *)object,3,-1);
         break;
     case 3:
         if(state->burst_delay>67) {
             FastVecScale(velocity,velocity,0.5f);
-            part_l00_spawn_spark_burst_pal(moby,position,0.0f,velocity,0.060000002f,4,1,1.0f,5.0f,1.0f);
+            part_spawn_spark_burst_l00_pal(object,position,0.0f,velocity,0.060000002f,4,1,1.0f,5.0f,1.0f);
         }
         if(fast_dec_word_timer((int *)&state->burst_delay)!=0) {
             FastVecScale(velocity,velocity,PER_SEC(20));
             ((float *)velocity)[2]*=PER_SEC(20);
-            part_l00_spawn_spark_burst_pal(moby,position,0.0f,velocity,0.060000002f,math_random_int_range(3,6),1,0.5f,15.0f,1.0f);
-            part_l00_spawn_spark_burst_pal(moby,position,0.0f,velocity,0.060000002f,math_random_int_range(3,6),0,0.5f,15.0f,1.0f);
+            part_spawn_spark_burst_l00_pal(object,position,0.0f,velocity,0.060000002f,math_random_int_range(3,6),1,0.5f,15.0f,1.0f);
+            part_spawn_spark_burst_l00_pal(object,position,0.0f,velocity,0.060000002f,math_random_int_range(3,6),0,0.5f,15.0f,1.0f);
             state->burst_delay=PAL_FRAMES(math_random_int_range(30,80));
         }
         break;

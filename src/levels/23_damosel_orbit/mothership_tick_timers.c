@@ -112,7 +112,7 @@ s32 mothership_is_single_rejected_bit(u64 mask) {
 /* Does nothing but call a shared helper and report that it worked. */
 /* rac1-decomp src/game/movie/videodec.c: videoDecSetStream() */
 int mothership_call_helper_return_true(VideoDec *dec, int type, int number, int (*callback)(void *, void *, void *), void *arg) {
-    module_l00_call_handler(dec, type, number, (int)callback, (int)arg);
+    ui_update_help_box_l00(dec, type, number, (int)callback, (int)arg);
     return 1;
 }
 

@@ -18,7 +18,6 @@
 #include "game/moby.h"
 #include "structs/pad.h"
 
-extern void reflect_vector(void *,void *,void *);
 extern Particle *SpawnSpinningSparkParticle(void *,float,float,float,int,void *,float,unsigned int,int);
 extern void cam_flag_entry_for_hero_mode(void),effect_slot_free(int);
 extern void projectile_damage_nearby_on_hit(void *,void *,void *,int);
@@ -81,9 +80,9 @@ void hoverbomb_projectile_update(Moby *moby)
    qcopy(moby->position,g_collision_hit_l00.pushed.f);
    speed=FastVecLength(vars);bounce=speed*0.25f;if(bounce<PER_SEC(2))bounce=PER_SEC(2);
    if(g_collision_hit_l00.moby) {
-     FastVecSub(a,moby->position,(char *)g_collision_hit_l00.moby+0x10);
+     FastVecSub(a,moby->position,g_collision_hit_l00.moby->position);
      t=FastVecDot(view_direction,a);FastVecScale(b,view_direction,t);
-     FastVecAdd(c,(char *)g_collision_hit_l00.moby+0x10,b);
+     FastVecAdd(c,g_collision_hit_l00.moby->position,b);
      FastVecSub(a,moby->position,c);reflect_vector(vars,vars,a);
    } else {
      FastVecScale(a,g_collision_hit_l00.normal.f,0.0009765625f);vec_scale_to_length(a,a,1.0f);

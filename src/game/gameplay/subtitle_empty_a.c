@@ -12,8 +12,6 @@
 #include "structs/usage_stat.h"
 #include "globals/subtitle_state.h"
 #include "globals/subtitle_entry.h"
-#include "globals/hud_elements.h"
-#include "globals/update_record_entry.h"
 #include "globals/voice_line_request.h"
 #include "structs/disc_table.h"
 #include "globals/player_bolts.h"
@@ -28,29 +26,7 @@ void hud_queue_hint_message(int, int);
 
 extern void hud_load_element_from_table(char *, int);
 
-extern UpdateRecordEntry g_hud_elements_l00[13];
-
-typedef struct {
-    char pad0[0x8];
-    int maxValue;
-    int *valuePtr;
-    char pad10[0x38];
-    short unk48;
-    short unk4A;
-    char pad4C[0x4];
-    int unk50;
-    int unk54;
-    int w;
-    int h;
-    int flags;
-    char pad64[0x8];
-    int unk6C;
-    unsigned char cnt[4];
-    int shownValue;
-    int targetValue;
-    int visibleTimer;
-    void *unk80;
-} HudElem;
+extern HudElement g_hud_elements_l00[HUD_ELEMENT_COUNT];
 
 /* Does nothing (empty stub). */
 void subtitle_empty_a(void)
@@ -230,7 +206,7 @@ extern CounterState g_bolt_counter_state __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern int level_has_value_pair(void);
-extern void resident_hud_set_bolt_counter(int);
+extern void ui_set_bolt_counter(int);
 extern void hud_reset_bolt_counter_display(void);
 
 /* Moves the shown bolt count (g_player_bolts is the real one) to the real count: a change opens a
@@ -246,7 +222,7 @@ void UpdateBoltCounter(void)
 
     if (level_has_value_pair())
         return;
-    resident_hud_set_bolt_counter((int)&g_bolt_counter_state.shown);
+    ui_set_bolt_counter((int)&g_bolt_counter_state.shown);
     if (g_current_game_mode[0] == GAME_MODE_VENDOR && g_player_bolts.bolts < g_bolt_counter_state.shown) {
         hud_reset_bolt_counter_display();
     } else {
@@ -453,56 +429,6 @@ void DrawBoltCounterDeltas(void)
     }
 }
 
-/* The HUD arena at D_001B1870, RAC1's HudState at D_0019A4E8 (src/game/hud.c): heap_cur and
- * heap_end are D_001B1880/D_001B1884, the texture tables follow. Its fields are read at an
- * offset from the arena's name: such a macro load has length 2, so reorg leaves it out of slots. */
-typedef struct HudTexCounts {
-    unsigned char pad0[0x14];
-    int mid_ends[8];
-    int ends[16];
-    int loaded[16];
-} HudTexCounts;
-typedef struct HudBank {
-    int unk0;
-    int off4;
-    int off8;
-    int offC;
-    int off10;
-    unsigned char pad14[0x40];
-    int has54;
-    int size58;
-    int has5C;
-    int has60;
-    int has64;
-    unsigned char pad68[0x2C];
-    int unk94;
-    int unk98;
-    int unk9C;
-    int unkA0;
-    int unkA4;
-} HudBank;
-typedef struct HudTexPage {
-    unsigned int source_address;
-    unsigned short gs_block_offset;
-    unsigned char width_log2;
-    unsigned char height_log2;
-} HudTexPage;
-typedef struct HudState {
-    int serial;
-    int unk4;
-    int unk8;
-    int z;
-    int heap_cur;
-    int heap_end;
-    union {
-        HudTexCounts *counts;
-        HudBank *bank;
-    } header;
-    void *anim_defs;
-    void *frame_refs;
-    HudTexPage *image_pages;
-    HudTexPage *palette_pages;
-} HudState;
 extern HudState g_hud_state __attribute__((sda));
 extern void LinkHudBank(int, int);
 extern MenuSystem g_menu_system;
@@ -519,36 +445,36 @@ void LoadStashedHudBanks(int mode)
     {
         int size;
         dest = g_menu_system.background;
-        size = g_hud_state.header.bank->has54;
+        size = g_hud_state.header->bank_size[0];
         offset = g_menu_system.memory;
         if (size) {
-            gfx_upload_records_to_buffer_slot(dest, g_hud_state.header.bank->unk94, 0, g_hud_bank_buffer_size_a/16, 0);
+            gfx_upload_records_to_buffer_slot(dest, g_hud_state.header->bank_packed[0], 0, g_hud_bank_buffer_size_a/16, 0);
             fast_decompress(dest, offset);
             LinkHudBank(0, offset);
             offset += size;
         }
     }
     {
-        int size = g_hud_state.header.bank->has5C;
+        int size = g_hud_state.header->bank_size[2];
         if (size) {
-            gfx_upload_records_to_buffer_slot(dest, g_hud_state.header.bank->unk9C, 0, g_hud_bank_buffer_size_b/16, 0);
+            gfx_upload_records_to_buffer_slot(dest, g_hud_state.header->bank_packed[2], 0, g_hud_bank_buffer_size_b/16, 0);
             fast_decompress(dest, offset);
             LinkHudBank(2, offset);
             offset += size;
         }
     }
     if (mode == 0 || mode == 2) {
-        int size = g_hud_state.header.bank->has60;
+        int size = g_hud_state.header->bank_size[3];
         if (size) {
-            gfx_upload_records_to_buffer_slot(dest, g_hud_state.header.bank->unkA0, 0, g_hud_bank_buffer_size_c/16, 0);
+            gfx_upload_records_to_buffer_slot(dest, g_hud_state.header->bank_packed[3], 0, g_hud_bank_buffer_size_c/16, 0);
             fast_decompress(dest, offset);
             LinkHudBank(3, offset);
             offset += size;
         }
     }
     if (mode == 1 || mode == 2) {
-        if (g_hud_state.header.bank->has64) {
-            gfx_upload_records_to_buffer_slot(dest, g_hud_state.header.bank->unkA4, 0, g_hud_bank_buffer_size_d/16, 0);
+        if (g_hud_state.header->bank_size[4]) {
+            gfx_upload_records_to_buffer_slot(dest, g_hud_state.header->bank_packed[4], 0, g_hud_bank_buffer_size_d/16, 0);
             fast_decompress(dest, offset);
             LinkHudBank(4, offset);
         }
@@ -556,12 +482,11 @@ void LoadStashedHudBanks(int mode)
 }
 
 extern int g_hud_address __attribute__((section(".sdata")));
-extern void gfx_upload_image_to_vram(unsigned int, int, int, int, int, int);
 
 /* Uploads the texture pages of a HUD bank to video memory, linking the first group if it is not loaded yet. */
 void Hud_SendResidentBank(int bank, int base, int immediate)
 {
-    HudTexCounts *counts;
+    HudFileHeader *header;
     int address;
     int bank_offset;
     int first;
@@ -572,27 +497,27 @@ void Hud_SendResidentBank(int bank, int base, int immediate)
     int height_log2;
     int size;
 
-    if (g_hud_state.header.counts->loaded[bank] == 0) {
+    if (g_hud_state.header->bank_address[bank] == 0) {
         LinkHudBank(0, base);
         address = g_hud_address;
     } else {
         address = g_hud_address;
     }
-    counts = g_hud_state.header.counts;
+    header = g_hud_state.header;
     bank_offset = bank << 2;
-    first = bank == 0 ? 0 : counts->ends[bank - 1];
+    first = bank == 0 ? 0 : header->image_ends[bank - 1];
     i = first;
-    end = *(int *)((unsigned char *)g_hud_state.header.counts + bank_offset + 0x34); /* ends[bank] */
+    end = *(int *)((unsigned char *)g_hud_state.header + bank_offset + 0x34); /* image_ends[bank] */
     do {
         for (; i < end; i++) {
             page = address >> 8;
-            width_log2 = g_hud_state.image_pages[i].width_log2;
-            height_log2 = g_hud_state.image_pages[i].height_log2;
+            width_log2 = g_hud_state.images[i].width_log2;
+            height_log2 = g_hud_state.images[i].height_log2;
             size = 1 << (width_log2 + height_log2);
-            gfx_upload_image_to_vram(g_hud_state.image_pages[i].source_address, page, 0x1B, width_log2,
+            gfx_upload_image_to_vram(g_hud_state.images[i].data, page, 0x1B, width_log2,
                           height_log2, immediate);
             address += size * 4;
-            g_hud_state.image_pages[i].gs_block_offset = page;
+            g_hud_state.images[i].gs_block = page;
         }
     } while (0);
 }
@@ -643,23 +568,19 @@ void hud_finish_element_setup(HudElement *e) {
     e->pending = 0;
 }
 
-extern HudElements g_hud_elements[];
+extern HudElement g_hud_elements[];
 
 /* Resets all 13 HUD elements. */
 void hud_reset_elements(void)
 {
-    char *row = (char *)g_hud_elements;
-    int *field = (int *)(row + 0x6c);
-    int i = 0;
-    do {
-        hud_set_slot_contents(i, 0xffff, 0, 0, 0, 0, 1);
-        i++;
-        field[4] = 0;
-        field[0] = -6;
-        hud_finish_element_setup(row);
-        row += 0x90;
-        field = (int *)((char *)field + 0x90);
-    } while (i < 13);
+    int i;
+
+    for (i = 0; i < HUD_ELEMENT_COUNT; i++) {
+        hud_set_slot_contents(i, HUD_NO_ICON, 0, 0, 0, 0, 1);
+        g_hud_elements[i].timer = 0;
+        g_hud_elements[i].slide = HUD_SLIDE_HIDDEN;
+        hud_finish_element_setup(&g_hud_elements[i]);
+    }
 }
 
 /* Starts closing the HUD element that has this key. Returns 1 if it was found. */
@@ -667,7 +588,7 @@ int hud_close_element_by_key(int key)
 {
     int i;
     for (i = 0; i < 13; i++) {
-        if (g_hud_elements[i].key == key)
+        if (g_hud_elements[i].id == key)
             break;
     }
     if (i < 13) {
@@ -679,32 +600,32 @@ int hud_close_element_by_key(int key)
 
 /* findfirstmatchingkey among13records and writefield24 plusfield04 whenword68clear */
 /* Sets the target value of the HUD element that has this key. */
-void set_animation_parameter(int key, unsigned int value)
+void hud_set_element_flags(int key, unsigned int value)
 {
     int i;
     for (i = 0; i < 13; i++) {
-        if (g_hud_elements_l00[i].key == key) break;
+        if (g_hud_elements_l00[i].id == key) break;
     }
     if (i < 13) {
-        g_hud_elements_l00[i].fields[9] = value;
-        if (g_hud_elements_l00[i].busy == 0)
-            g_hud_elements_l00[i].fields[1] = value;
+        g_hud_elements_l00[i].next_flags = value;
+        if (g_hud_elements_l00[i].pending == 0)
+            g_hud_elements_l00[i].flags = value;
     }
 }
 
 /* Shifts a HUD element's draw position so it is centred or lined up the way its flags say. */
-int hud_screen_position(HudElem *rec, int *x, int *y) {
+int hud_screen_position(HudElement *rec, int *x, int *y) {
     int w = rec->w;
     int h = rec->h;
-    int flags = rec->flags;
+    int flags = rec->anchor;
 
-    if ((flags ^ 1) & 1) {
-        if (!(flags & 2)) {
+    if ((flags ^ HUD_ANCHOR_TOP) & HUD_ANCHOR_TOP) {
+        if (!(flags & HUD_ANCHOR_BOTTOM)) {
             *y -= h >> 1;
         }
     }
-    if (!(rec->flags & 4)) {
-        if (rec->flags & 8) {
+    if (!(rec->anchor & HUD_ANCHOR_LEFT)) {
+        if (rec->anchor & HUD_ANCHOR_RIGHT) {
             *x -= w;
         } else {
             *x -= w >> 1;
@@ -717,14 +638,14 @@ extern float g_hud_slide_curve_visible[];
 extern float g_hud_slide_curve_expired[];
 
 /* Slides a HUD element's draw position in or out of view, one animation step at a time. */
-void hud_offset_element_for_slide(HudElem *element, int *x, int *y, int index, int delta)
+void hud_offset_element_for_slide(HudElement *element, int *x, int *y, int index, int delta)
 {
     float scale;
     int flags;
     int dx = 0;
     int dy = 0;
 
-    if (element->visibleTimer != 0)
+    if (element->timer != 0)
         index -= delta;
     else
         index += delta;
@@ -734,15 +655,15 @@ void hud_offset_element_for_slide(HudElem *element, int *x, int *y, int index, i
     if (index > 23)
         index = 23;
 
-    if (element->visibleTimer != 0)
+    if (element->timer != 0)
         scale = g_hud_slide_curve_visible[index];
     else
         scale = g_hud_slide_curve_expired[index];
 
-    flags = element->flags;
+    flags = element->anchor;
     if (flags & 1)
         dy = -FloatToInt(scale * (IntToFloat(element->h) + 52.0f) + 0.5f);
-    else if (flags & 2)
+    else if (flags & HUD_ANCHOR_BOTTOM)
         dy = FloatToInt(scale * (IntToFloat(element->h) + 52.0f) + 0.5f);
     else if (flags & 4)
         dx = -FloatToInt(scale * (IntToFloat(element->w) + 20.0f) + 0.5f);
@@ -752,7 +673,6 @@ void hud_offset_element_for_slide(HudElem *element, int *x, int *y, int index, i
     *x += dx;
     *y += dy;
 }
-
 
 /* Works out the starting number and the size of a HUD number counter. */
 /* rac1-decomp src/overlays/shared/weapon_hud_and_counters.c: init_hud_counter_value_and_size() */
@@ -789,25 +709,25 @@ void hud_init_counter_values(HudElement *e) {
 }
 
 /* Sets up a HUD counter element. */
-void hud_init_counter_element(HudElem *element) { element->visibleTimer = 0xD2; element->unk48 = 0; element->unk4A = 0; hud_init_counter_values(element); }
+void hud_init_counter_element(HudElement *element) { element->timer = 0xD2; element->anim.x_offset = 0; element->anim.y_offset = 0; hud_init_counter_values(element); }
 
 extern s32 hud_pick_anim_frame(void *);
 
 /* Per-frame update of a HUD counter: counts the shown number toward the real value and fades it in and out. */
-void hud_update_counter_element(HudElem *element)
+void hud_update_counter_element(HudElement *element)
 {
-    unsigned char *fadeBytes = element->cnt;
+    unsigned char *fadeBytes = element->fade;
     int delta, limit, step;
-    if (element->valuePtr) {
-        int value = *element->valuePtr;
+    if (element->value) {
+        int value = *element->value;
         if (value < 0) value = 0;
-        element->targetValue = value;
-        if (element->maxValue < value) element->targetValue = element->maxValue;
+        element->target = value;
+        if (element->max < value) element->target = element->max;
     }
-    if (element->shownValue != element->targetValue) {
-        element->visibleTimer = 180;
-        if (element->unk6C >= 24) {
-            delta = __builtin_abs(element->shownValue - element->targetValue);
+    if (element->shown != element->target) {
+        element->timer = 180;
+        if (element->slide >= 24) {
+            delta = __builtin_abs(element->shown - element->target);
             if (delta) {
                 step = FloatToInt(square_root(IntToFloat(delta) * 0.04f) * 5.0f);
                 limit = delta / 5;
@@ -817,18 +737,18 @@ void hud_update_counter_element(HudElem *element)
                 fadeBytes[3] += step;
                 if (fadeBytes[3] >= 3) {
                     step = fadeBytes[3] / 2;
-                    if (element->targetValue < element->shownValue) element->shownValue -= step;
-                    else element->shownValue += step;
+                    if (element->target < element->shown) element->shown -= step;
+                    else element->shown += step;
                     fadeBytes[3] -= step * 2;
                 }
             }
         }
     }
-    if (element->visibleTimer >= 5) {
+    if (element->timer >= 5) {
         if (fadeBytes[0] < 8) fadeBytes[0]++;
         else if (fadeBytes[1] < 8) fadeBytes[1]++;
     } else {
-        if (fadeBytes[1] != 0 || fadeBytes[0] != 0) element->unk6C = 1;
+        if (fadeBytes[1] != 0 || fadeBytes[0] != 0) element->slide = 1;
         {
             int fade = fadeBytes[1];
             if (fade) fadeBytes[1] = fade - 1;
@@ -840,10 +760,10 @@ void hud_update_counter_element(HudElem *element)
     hud_pick_anim_frame((char *)element + 0x40);
 }
 
-extern void resident_msg_box_init_long(int, int);
+extern void ui_show_help_long(int, int);
 
 /* Calls two sound helpers, the second with sound number 13. */
 void hud_play_sound_effect(int arg) {
-    resident_msg_box_init_long(arg, 1);
+    ui_show_help_long(arg, 1);
     ForceClaimNotice(13, 0, 1);
 }

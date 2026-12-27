@@ -32,7 +32,7 @@ void charge_draw_glow_sprites_pal(Moby *object)
     float position[4] __attribute__((aligned(16)));
     ChargeVars *state = object->pvars;
     float fraction, size;
-    int alpha, count, grade_limit, i;
+    int alpha, count, grade, i;
     unsigned int color;
     fraction = IntToFloat(state->alpha);
     fraction /= IntToFloat(75);
@@ -44,8 +44,8 @@ void charge_draw_glow_sprites_pal(Moby *object)
     *(float *)((char *)state + 0x20) = FastAddRotations(state->unk_20, 0.13962635f);
     color = alpha | g_charge_glow_color;
     count = g_item_ammo_counts[g_weapon_slot];
-    grade_limit = object_value_to_grade_pal(object);
-    if (grade_limit < count) count = grade_limit;
+    grade = object_value_to_grade_pal(object);
+    if (grade < count) count = grade;
     for (i = 0; i < count; i++) {
         matrix_mul_vec3(position, g_charge_glow_offset_table[i], object->rot_rows);
         FastVecAdd(position, object->position, position);

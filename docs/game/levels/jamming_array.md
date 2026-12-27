@@ -33,7 +33,7 @@ The code is in [`src/levels/26_jamming_array/`](../../../src/levels/26_jamming_a
 | 2638 | [`chickenbot_state_machine_update`](../../../src/levels/shared/gameplay/objects/chickenbot_state_machine_update.c) | **Megacorp Chickenbot**. Per-frame update of a creature with a state machine. | 55 |
 | 2681 | [`moby_state_update`](../../../src/levels/shared/moby/moby_state_update.c) | This is the update of the moby of class 2681. | 6 |
 | 3062 | [`portal_update`](../../../src/levels/shared/moby/moby_place_by_state.c) | Update for a portal moby. On the first frame it sets up its look and level link; later it sends the hero to the linked level when they step into it. | 1 |
-| 3305 | [`color_l00_fade_update`](../../../src/levels/shared/moby/moby_pulse_axis_scale.c) | Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. | 1 |
+| 3305 | [`color_fade_update_l00`](../../../src/levels/shared/moby/moby_pulse_axis_scale.c) | Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. | 1 |
 | 3412 | [`moby_handler_empty`](../../../src/levels/shared/moby/moby_pulse_axis_scale.c) | Does nothing. | 1 |
 | 3740 | [`spinning_parts_group_update`](../../../src/levels/shared/moby/groups/spinning_parts_group_update.c) | Sets up a linked group of parts once, then turns them a little every frame and advances a shared 0 to 1 timer. | 1 |
 

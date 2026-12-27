@@ -10,12 +10,12 @@ typedef struct {
     int segment;
     float limit;
     char *path;
-} Path;
+} AdvancePathFollowerPath;
 
 /* Moves a moby one frame toward the next point of its path, accelerating unless a fixed speed is
    asked for. After the last point it jumps back to the first. */
 void AdvancePathFollower(Moby *moby, int use_fixed_speed) {
-    Path *pvars = moby->pvars;
+    AdvancePathFollowerPath *pvars = moby->pvars;
     float step[4];
 
     if (pvars->segment == *(int *)pvars->path - 1) {

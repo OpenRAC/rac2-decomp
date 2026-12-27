@@ -41,7 +41,7 @@ extern int g_scene_spawn_param_h[] __attribute__((sda));
 
 extern void todano_refresh_scene_tuning(void);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
-extern unsigned char *part_l00_spawn_spinning(void *, void *, int);
+extern unsigned char *part_spawn_spinning_l00(void *, void *, int);
 
 /* Todano cutscene scene update (runs every frame). It marks and refreshes the scene objects,
    and in mode 5 it sprays effects from the two emitters and runs the current story event. */
@@ -138,7 +138,7 @@ void todano_scene_update_events(void)
             vec_add_random_offset(&pos_b, 0.3f);
             FastVecSub(vel_ptr, &pos_b, &pos_a);
             vec_scale_to_length(vel_ptr, vel_ptr, math_random_float_range(0.0f, 1.0f) * PER_SEC(1));
-            part_l00_spawn_spinning(&pos_b, vel_ptr, 300);
+            part_spawn_spinning_l00(&pos_b, vel_ptr, 300);
         }
         break;
     }

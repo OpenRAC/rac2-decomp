@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/hud.h"
+#include "game/ui.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -23,18 +25,17 @@
  * SOFTWARE.
  */
 
-extern s32 hud_find_entry_index(s32);
-extern s8 *g_hud_element_table;
+extern HudIcon *g_hud_icons[];
 
 /* Fills a HUD element from the table entry that matches the given id. */
-void hud_load_element_from_table(s8 *dest, s32 key) {
+void hud_load_element_from_table(HudElement *element, s32 icon) {
     s32 index;
-    u16 first_word;
+    u16 id;
 
-    index = hud_find_entry_index(key);
-    first_word = *(u16 *)(g_hud_element_table + index * 8);
-    (*(s16 *)((s8 *)dest + 0x40)) = index;
-    (*(s32 *)((s8 *)dest + 0)) = first_word;
-    (*(u8 *)((s8 *)dest + 0x42)) = *(u8 *)(g_hud_element_table + index * 8 + 6);
-    (*(s32 *)((s8 *)dest + 0x44)) = *(u16 *)(g_hud_element_table + index * 8 + 4);
+    index = hud_find_entry_index(icon);
+    id = g_hud_icons[0][index].id;
+    element->anim.icon = index;
+    element->icon = id;
+    element->anim.mode = g_hud_icons[0][index].mode;
+    element->anim.frame = g_hud_icons[0][index].first_frame;
 }

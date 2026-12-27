@@ -49,7 +49,7 @@ void joba_rail_reset(Moby *moby_bytes) {
     u32 model_word;
 
     *(f32 *)(vars + 0x20) = (f32)*(s16 *)(vars + 0x24);
-    model_word = *(u32 *)((u8 *)moby->pclass + 0x10);
+    model_word = moby->pclass->collision;
     moby->flags &= 0xFFFE;
     moby->in_view = 1;
     moby->collision = model_word;

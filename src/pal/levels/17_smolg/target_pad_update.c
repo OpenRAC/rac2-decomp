@@ -16,7 +16,7 @@
 #include "game/audio.h"
 #include "game/camera.h"
 
-extern CheckpointState g_level_l17_checkpoint;
+extern CheckpointState g_level_checkpoint_l17;
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -36,7 +36,7 @@ extern u8 g_moby_nibble_table[];
 
 /* Paths: a count, then 16-byte points from 0x10. */
 
-extern s32 hero_l13_set_move_state_pal(s32, s32);
+extern s32 hero_set_move_state_l13_pal(s32, s32);
 
 /* target_pad_update_pal's state record. */
 typedef struct {
@@ -51,16 +51,16 @@ typedef struct {
    the lit colour and sets the player's status and speed; the first time (group set, id
    not collected, save nibble still zero) it also hands its group to cam_lock_entry,
    counts the id in its save nibble and passes the linked record to moby_set_flag_bit.
-   With the player inside its cuboid in mode 0x82 it calls hero_l13_set_move_state_pal(6, 1). */
+   With the player inside its cuboid in mode 0x82 it calls hero_set_move_state_l13_pal(6, 1). */
 void target_pad_update_pal(Moby *obj)
 {
-    L17PadVars *vars = obj->pvars;
+    L17PadVars *pad_vars = obj->pvars;
     s32 shade, nibble;
     u16 id;
     u8 *counter;
 
-    vars->phase = FastAddRotations(vars->phase, PAL_SPEED(PER_SEC(DEG(360))));
-    shade = FloatToInt(FastSin(vars->phase) * 128.0f);
+    pad_vars->phase = FastAddRotations(pad_vars->phase, PAL_SPEED(PER_SEC(DEG(360))));
+    shade = FloatToInt(FastSin(pad_vars->phase) * 128.0f);
     if (shade > 128)
         shade = 128;
     else if (shade < 32)
@@ -74,15 +74,15 @@ void target_pad_update_pal(Moby *obj)
     case 1:
         flag_set_first_pending(obj);
         if (g_hero.ground_moby == obj) {
-            if (vars->group != -1) {
+            if (pad_vars->group != -1) {
                 id = (u16)obj->uid;
-                if (!g_level_l17_checkpoint.mobys.gone[(s16)id]) {
+                if (!g_level_checkpoint_l17.mobys.gone[(s16)id]) {
                     nibble = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
                     nibble = ((id & 1) ? nibble >> 4 : nibble) & 7;
                     if (!nibble) {
                         u16 slot;
 
-                        cam_lock_entry(vars->group);
+                        cam_lock_entry(pad_vars->group);
                         slot = (u16)obj->uid;
                         if (slot & 1) {
                             counter = g_moby_nibble_table + (((s16)slot >> 1) + (g_current_map_index << 10));
@@ -93,24 +93,24 @@ void target_pad_update_pal(Moby *obj)
                             if ((*counter & 7) != 7)
                                 *counter += 1;
                         }
-                        if (vars->linked != -1)
-                            moby_set_flag_bit(&g_moby_pool_start_l17[vars->linked], 1);
-                        vars->group = -1;
+                        if (pad_vars->linked != -1)
+                            moby_set_flag_bit(&g_moby_pool_start_l17[pad_vars->linked], 1);
+                        pad_vars->group = -1;
                     }
                 }
             }
             ForceClaimNotice(12, 0x1349, 1);
             obj->glow_color = (0x80 << 24) | (shade << 8);
             g_hero.levitator_timer = 2;
-            if (vars->speed != 0)
-                g_hero.levitator_next_power = vars->speed;
+            if (pad_vars->speed != 0)
+                g_hero.levitator_next_power = pad_vars->speed;
         } else
             obj->glow_color = (0x80 << 24) | shade;
         break;
     }
-    if (vars->cuboid >= 0 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid)
+    if (pad_vars->cuboid >= 0 && IsPointInCuboid(g_hero.motion.pos, pad_vars->cuboid)
         && g_hero.state.current == HERO_STATE_LEVITATOR)
-        hero_l13_set_move_state_pal(HERO_STATE_FALL, 1);
+        hero_set_move_state_l13_pal(HERO_STATE_FALL, 1);
 }
 
-/* switch_l17_update's state record. */
+/* switch_update_l17's state record. */

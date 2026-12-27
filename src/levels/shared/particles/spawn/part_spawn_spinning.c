@@ -11,7 +11,7 @@ extern u8 *g_spinning_effect_byte; /* the picture */
 
 /* Spawns a flake of dark smoke that flies off, slows down and sways to the ground. It fades out in the second half
    of its life. */
-Particle *part_l00_spawn_spinning(VecQuad *position, VecQuad *velocity, int life)
+Particle *part_spawn_spinning_l00(VecQuad *position, VecQuad *velocity, int life)
 {
     Particle *particle = part_alloc(PARTICLE_FALLING_SMOKE);
     FallingSmoke *smoke;

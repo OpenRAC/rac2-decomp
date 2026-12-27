@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/particle.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 /*
  * KEPT: the func_ names are linker names that point 8 bytes into the function named beside each entry below
@@ -11,7 +13,6 @@ extern void part_dispatch_update();
 extern void part_update_falling();
 extern void part_update_fading_texture();
 extern void part_update_fading_effect();
-extern void part_update_noop_a();
 extern void part_update_scaling();
 extern void part_update_rising_fade();
 extern void UpdateCollidingEffectParticle();
@@ -25,7 +26,6 @@ extern void part_update_flash();
 extern void part_update_anchored_fade();
 extern void part_update_spark();
 extern void part_update_falling_drop();
-extern void part_update_noop_b();
 extern void part_update_pulsing();
 extern void part_update_streak();
 extern void part_update_spiral_fade();
@@ -92,7 +92,6 @@ extern void part_update_burst_ember();
 extern void part_update_split_spark_low_gravity();
 extern void part_update_spark_emitting();
 extern void part_update_pulsing_2();
-extern void part_update_spin_falling();
 extern void part_update_keyframed();
 extern void part_update_moby_following_emitter();
 extern void part_update_moby_attached();
@@ -102,8 +101,6 @@ extern void part_update_delayed_size_alpha();
 extern void part_update_growing_falling();
 extern void part_update_stretched_streak();
 extern void part_update_slowing_fade_2();
-extern void part_update_fading_drift_alt();
-extern void part_update_size_changing();
 extern void part_update_floating_dust();
 extern void part_update_falling_drift();
 extern void part_update_orbiting();

@@ -19,27 +19,27 @@ void part_spawn_yellow_spark_burst_pal(char *moby, char *base_velocity) {
     float position[4];
     float velocity[4];
     float acceleration[4];
-    int n;
-    int i;
-    float angle;
-    float r;
-    float z;
+    int burst;
+    int spark;
+    float direction;
+    float speed;
+    float upSpeed;
     char *src = moby + 0x10;
 
-    for (n = 0; n < 20; n++) {
+    for (burst = 0; burst < 20; burst++) {
         vec_copy(position, src);
         vec_add_random_offset(position, 0.25f);
         position[2] += 0.25f;
-        angle = math_random_angle();
-        r = math_random_float_range(1.0f, 8.0f);
-        z = math_random_float_range(2.0f, 6.0f);
+        direction = math_random_angle();
+        speed = math_random_float_range(1.0f, 8.0f);
+        upSpeed = math_random_float_range(2.0f, 6.0f);
         FastVecScale(velocity, base_velocity, math_random_float_range(0.0f, 0.0f) * PAL_SPEED(PER_SEC(1)));
-        velocity[0] += FastCos(angle) * PAL_SPEED(PER_SEC(1)) * r;
-        velocity[1] += FastSin(angle) * PAL_SPEED(PER_SEC(1)) * r;
-        velocity[2] += z * PAL_SPEED(PER_SEC(1));
+        velocity[0] += FastCos(direction) * PAL_SPEED(PER_SEC(1)) * speed;
+        velocity[1] += FastSin(direction) * PAL_SPEED(PER_SEC(1)) * speed;
+        velocity[2] += upSpeed * PAL_SPEED(PER_SEC(1));
         vec_copy(acceleration, velocity);
         acceleration[2] -= 0.2f;
-        for (i = 0; i < 10; i++) {
+        for (spark = 0; spark < 10; spark++) {
             float w = 0.125f;
             float v = 1.0f;
             float u = 0.065f;

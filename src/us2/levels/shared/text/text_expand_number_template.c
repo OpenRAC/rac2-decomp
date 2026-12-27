@@ -8,60 +8,60 @@ extern unsigned char g_display_mode_index MACRO_ADDR;
  * separator index 0 becomes the byte g_display_mode_index. */
 void text_expand_number_template_us2(char *out, char *src, int *nums)
 {
-    int values[10];
+    int numbers[10];
     unsigned char digits[32];
-    int i;
-    int *src_nums;
-    int *value_ptr;
-    unsigned char *text_in;
-    char *text_out;
-    int len;
-    int auto_index;
+    int count;
+    int *num_ptr;
+    int *table_ptr;
+    unsigned char *read_ptr;
+    char *write_ptr;
+    int copied;
+    int next_index;
     int value;
 
-    src_nums = nums;
-    i = 0;
+    num_ptr = nums;
+    count = 0;
     strncpy((char *)0x70000000, src, 0xFF);
 
-    value_ptr = values;
+    table_ptr = numbers;
     for (;;) {
-        src_nums += 2;
-        value = src_nums[-2];
+        num_ptr += 2;
+        value = num_ptr[-2];
         if (value == -1)
             break;
-        *value_ptr++ = value;
-        i++;
-        if (i >= 10)
+        *table_ptr++ = value;
+        count++;
+        if (count >= 10)
             break;
     }
 
-    text_in = (unsigned char *)0x70000000;
-    text_out = out;
-    auto_index = 0;
-    while (*text_in != 0) {
-        if (*text_in == '%') {
-            if (text_in[1] == 'd') {
-                value = auto_index++;
-                text_in += 2;
+    read_ptr = (unsigned char *)0x70000000;
+    write_ptr = out;
+    next_index = 0;
+    while (*read_ptr != 0) {
+        if (*read_ptr == '%') {
+            if (read_ptr[1] == 'd') {
+                value = next_index++;
+                read_ptr += 2;
             } else {
-                value = text_in[1] - '0';
-                text_in += 3;
+                value = read_ptr[1] - '0';
+                read_ptr += 3;
             }
-            text_format_number_separators(digits, values[value], g_display_mode_index);
-            len = 0;
+            text_format_number_separators(digits, numbers[value], g_display_mode_index);
+            copied = 0;
             if (*digits != 0) {
-                while (digits[len] != 0 && len < 32) {
-                    *text_out = digits[len];
-                    len++;
-                    text_out++;
+                while (digits[copied] != 0 && copied < 32) {
+                    *write_ptr = digits[copied];
+                    copied++;
+                    write_ptr++;
                 }
             }
-            *text_out = 0;
+            *write_ptr = 0;
         } else {
-            *text_out = *text_in;
-            text_in++;
-            text_out++;
+            *write_ptr = *read_ptr;
+            read_ptr++;
+            write_ptr++;
         }
     }
-    *text_out = 0;
+    *write_ptr = 0;
 }

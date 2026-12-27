@@ -6,6 +6,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/animation.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartEmit2Vars {
@@ -32,7 +33,7 @@ void probe_place_at_height(Moby *obj) {
     if (g_probe_threshold < state->rise) {
         s32 probe = math_lerp_int_fraction(obj->glow_color & 0xFFFFFF, obj->glow_color,
                                   state->rise);
-        gfx_l00_draw_billboard_quad(obj->position, probe,
+        gfx_draw_billboard_quad_l00(obj->position, probe,
                           g_probe_height_min + g_probe_height_range * state->progress,
                           g_probe_height_base);
     }
@@ -69,20 +70,19 @@ void part_emit_fade_burst(Moby *obj) {
     gfx_draw_lens_flare_quad(obj->position, obj->rot_rows, particleCount, 0, intensity, g_fade_burst_flare_size, 0.08f);
 }
 
-extern int g_ribbon_l18_point_count __attribute__((sda));
+extern int g_ribbon_point_count_l18 __attribute__((sda));
 extern float g_ribbon_step __attribute__((sda));
 extern float g_ribbon_first_width_min __attribute__((sda));
 extern float g_ribbon_first_width_max __attribute__((sda));
 extern float g_ribbon_second_width_min __attribute__((sda));
 extern float g_ribbon_second_width_max __attribute__((sda));
-extern int g_ribbon_l18_color_a __attribute__((sda));
-extern int g_ribbon_l18_color_b __attribute__((sda));
+extern int g_ribbon_color_a_l18 __attribute__((sda));
+extern int g_ribbon_color_b_l18 __attribute__((sda));
 extern float g_ribbon_small_flare_size __attribute__((sda));
 extern int g_ribbon_large_sprite_id __attribute__((sda));
 extern int g_ribbon_small_sprite_id __attribute__((sda));
 extern void part_build_jittered_curve(void *, int, void *, float);
 extern void ribbon_draw_along_points(void *, int, int, int, int, float, float);
-extern void part_draw_billboard_sprite(void *, int, float, int, float, int, int);
 
 /* Builds and draws the state's two ribbons (control points at +0 and +0xA0, faded by the
    0x158 level), then emits the paired particle bursts at +0, +0x10, +0xA0 and +0xB0. The
@@ -90,7 +90,7 @@ extern void part_draw_billboard_sprite(void *, int, float, int, float, int, int)
 void ribbon_draw_with_bursts(Moby *object)
 {
     BannerVars *state = object->pvars;
-    int count = g_ribbon_l18_point_count;
+    int count = g_ribbon_point_count_l18;
     typedef struct { float values[4]; } Point __attribute__((aligned(16)));
     Point points[count];
     float step = g_ribbon_step;
@@ -101,12 +101,12 @@ void ribbon_draw_with_bursts(Moby *object)
     first = (1.0f - state->progress) * math_random_float_range(g_ribbon_first_width_min, g_ribbon_first_width_max);
     second = (1.0f - state->progress) * math_random_float_range(g_ribbon_second_width_min, g_ribbon_second_width_max);
     part_build_jittered_curve(points, count, state, step);
-    ribbon_draw_along_points(points, count, life, g_ribbon_l18_color_a, g_ribbon_l18_color_b, first, second);
+    ribbon_draw_along_points(points, count, life, g_ribbon_color_a_l18, g_ribbon_color_b_l18, first, second);
     life = math_random_int_range(48, 128);
     first = (1.0f - state->progress) * math_random_float_range(g_ribbon_first_width_min, g_ribbon_first_width_max);
     second = (1.0f - state->progress) * math_random_float_range(g_ribbon_second_width_min, g_ribbon_second_width_max);
     part_build_jittered_curve(points, count, state->unk_0A0, step);
-    ribbon_draw_along_points(points, count, life, g_ribbon_l18_color_a, g_ribbon_l18_color_b, first, second);
+    ribbon_draw_along_points(points, count, life, g_ribbon_color_a_l18, g_ribbon_color_b_l18, first, second);
     small = g_ribbon_small_flare_size * (1.0f - state->progress);
     large = small * 0.5f;
     part_draw_billboard_sprite(state, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);

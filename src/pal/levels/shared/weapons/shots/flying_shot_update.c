@@ -9,37 +9,35 @@
 #include "game/particles.h"
 #include "game/render.h"
 
-extern void ref_L00_00403D58_00(void (*f)(char *), char *arg);
-extern void smoky_spark_effect_update(char *arg);
 extern void sheep_shot_resolve_hit_pal(char *arg, void *p);
 
 /* Per-frame update of a flying shot: it moves along its velocity until a timer ends, then removes itself. (PAL: 50 Hz timings) */
-void flying_l00_shot_update_pal(Moby *moby)
+void flying_shot_update_l00_pal(Moby *arg)
 {
-    SheepShotVars *vars = moby->pvars;
-    unsigned char state = moby->state;
-    VecQuad old_position;
-    char *position;
+    SheepShotVars *o = arg->pvars;
+    unsigned char state = arg->state;
+    VecQuad tmp;
+    char *p;
 
     switch (state) {
     case 0:
-        moby->state = 1;
+        arg->state = 1;
     case 1:
-        position = moby->position;
-        vec_copy(&old_position, position);
-        FastVecAdd(position, vars, position);
-        vec_transform_or_copy(position, position);
-        part_steer_effect_direction(vars->effect_slot, vars, 0);
-        sheep_shot_resolve_hit_pal(moby, &old_position);
-        if (fast_dec_word_timer((char *)vars + 0x10) != 0)
-            moby->state = 2;
+        p = arg->position;
+        vec_copy(&tmp, p);
+        FastVecAdd(p, o, p);
+        vec_transform_or_copy(p, p);
+        part_steer_effect_direction(o->effect_slot, o, 0);
+        sheep_shot_resolve_hit_pal(arg, &tmp);
+        if (fast_dec_word_timer((char *)o + 0x10) != 0)
+            arg->state = 2;
         break;
     case 2:
-        effect_slot_free(vars->effect_slot);
-        DeleteMoby(moby);
+        effect_slot_free(o->effect_slot);
+        DeleteMoby(arg);
         return;
     default:
         break;
     }
-    ref_L00_00403D58_00(smoky_spark_effect_update, moby);
+    gfx_register_overlay_draw_callback(smoky_spark_effect_update, arg);
 }

@@ -10,9 +10,8 @@ extern char *g_moby_pool_start_l06[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
-extern char g_str_l06_link_debug_a[],g_str_l06_link_debug_b[],g_str_l06_link_debug_c[];
+extern char g_str_link_debug_a_l06[],g_str_link_debug_b_l06[],g_str_link_debug_c_l06[];
 extern void STUB_printf(char *,...);
-extern void moby_hit_inside_rectangle(void *,void *);
 /* Updates moby class 794. It watches up to five linked mobies, and when all are in the right state it changes its target, counts down, then removes itself and the target. */
 void link_watcher_update(Moby *moby) {
     int count=0,i;
@@ -48,15 +47,15 @@ void link_watcher_update(Moby *moby) {
             else if(vars->flags&0x40) qcopy(target->position,moby->position);
             if(vars->flags&0x20) qcopy(moby->rot,target->rot);
             else if(vars->flags&0x80) qcopy(target->rot,moby->rot);
-        } else STUB_printf(g_str_l06_link_debug_a);
+        } else STUB_printf(g_str_link_debug_a_l06);
         for(i=0,link=links;i<5;i++,link+=8) {
             if(*(int *)(link)!=-1){
                 char *base = g_moby_pool_start_l06[0];
                 Moby *other=(*(int *)(link)*256+(s32)base);
                 unsigned short uid=(unsigned short)other->oclass;
                 *(unsigned short *)(link+4)=uid;
-                STUB_printf(g_str_l06_link_debug_b,((char *)moby-base)>>8,i,*(int *)(link),(short)uid);
-            } else STUB_printf(g_str_l06_link_debug_c,((char *)moby-g_moby_pool_start_l06[0])>>8,i);
+                STUB_printf(g_str_link_debug_b_l06,((char *)moby-base)>>8,i,*(int *)(link),(short)uid);
+            } else STUB_printf(g_str_link_debug_c_l06,((char *)moby-g_moby_pool_start_l06[0])>>8,i);
         }
         {
             float size_a=vars->width,size_b=vars->height;

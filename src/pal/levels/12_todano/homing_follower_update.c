@@ -13,44 +13,44 @@ extern float g_homing_follower_free_side_speed __attribute__((sda));
 
 /* Per-state step of a homing object: state 0 starts it, state 1 steers it by the thing it
    follows (or just turns it) and then spins a short delay loop. */
-void homing_follower_update_pal(Moby *moby) {
-    HomingFollowerVars *vars = moby->pvars;
-    float to_target[4];
-    float forward[4];
-    float side_vel[4];
-    float dot;
-    int i;
+void homing_follower_update_pal(Moby *object) {
+    HomingFollowerVars *vars = object->pvars;
+    float targetOffset[4];
+    float sideDir[4];
+    float push[4];
+    float sideSpeed;
+    int spinCount;
 
-    switch (moby->state) {
+    switch (object->state) {
     case 0:
         vars->ride.flags |= 4;
-        moby->parts_left = 3;
-        moby_set_state(moby, 1, -1);
+        object->parts_left = 3;
+        moby_set_state(object, 1, -1);
         break;
     case 1:
         if (vars->parent_index == -1 ||
             moby_is_state_two(&g_homing_follower_check_moby_base[vars->parent_index]) == 0) {
-            vec_scale_to_length(vars->ride.step, moby->rot_rows[1], -(g_homing_follower_free_speed * PAL_SPEED(PER_SEC(1))));
-            moby->anim_speed = g_homing_follower_free_side_speed;
+            vec_scale_to_length(vars->ride.step, object->rot_rows[1], -(g_homing_follower_free_speed * PAL_SPEED(PER_SEC(1))));
+            object->anim_speed = g_homing_follower_free_side_speed;
         } else {
-            moby_transform_point_and_rotation_by_parent(moby, &g_homing_follower_parent_moby_base[vars->parent_index], moby->position,
-                          moby->rot, to_target, forward);
-            to_target[2] = 0.0f;
-            FastVecSub(side_vel, to_target, moby->position);
-            vec_copy(to_target, side_vel);
-            to_target[2] = 0.0f;
-            forward[0] = FastCos(moby->rot[2] + DEG(270));
-            forward[1] = FastSin(moby->rot[2] + DEG(270));
-            forward[2] = 0.0f;
-            dot = FastVecDot(to_target, forward);
-            side_vel[0] = FastCos(moby->rot[2]) * dot * 0.1f;
-            side_vel[1] = FastSin(moby->rot[2]) * dot * 0.1f;
-            side_vel[2] = 0.0f;
-            moby_ride_from_poses(&vars->ride, side_vel, moby->rot, moby->rot);
-            moby->anim_speed = dot * PAL_TO_USA_SPEED(59.999996f);
+            moby_transform_point_and_rotation_by_parent(object, &g_homing_follower_parent_moby_base[vars->parent_index], object->position,
+                          object->rot, targetOffset, sideDir);
+            targetOffset[2] = 0.0f;
+            FastVecSub(push, targetOffset, object->position);
+            vec_copy(targetOffset, push);
+            targetOffset[2] = 0.0f;
+            sideDir[0] = FastCos(object->rot[2] + DEG(270));
+            sideDir[1] = FastSin(object->rot[2] + DEG(270));
+            sideDir[2] = 0.0f;
+            sideSpeed = FastVecDot(targetOffset, sideDir);
+            push[0] = FastCos(object->rot[2]) * sideSpeed * 0.1f;
+            push[1] = FastSin(object->rot[2]) * sideSpeed * 0.1f;
+            push[2] = 0.0f;
+            moby_ride_from_poses(&vars->ride, push, object->rot, object->rot);
+            object->anim_speed = sideSpeed * PAL_TO_USA_SPEED(59.999996f);
         }
-        i = 6;
-        while (--i >= 0)
+        spinCount = 6;
+        while (--spinCount >= 0)
             ;
         break;
     }

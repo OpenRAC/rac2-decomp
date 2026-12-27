@@ -12,9 +12,9 @@ extern int coll_test_point(void *, int, float, void *);
 extern void part_spawn_sparks_around_moby_pal(void *owner, char *offset, void *filter);
 
 /* Checks if the object is hit and starts a 50 frame countdown, while it runs the countdown it keeps the effect going (PAL). */
-void barlow_hit_countdown_update_pal(char *moby_arg)
+void barlow_hit_countdown_update_pal(char *mobyArg)
 {
-    char *moby = moby_arg;
+    char *moby = mobyArg;
     char *position = moby + 0x10;
 
     coll_sweep_from_object(moby, position, 0x10001, 5, 1.0f, 1.0f, 1.0f, 1, 0);

@@ -31,5 +31,5 @@ void boss_draw_joint_glow(Moby *moby, s32 jointIndex) {
     moby_transform_joint_point(moby, jointIndex, &jointMatrix);
     transform_vector(&localOffset, &g_boss_glow_quad_offset, &jointMatrix);
     FastVecAdd(&jointPos, &jointPos, &localOffset);
-    gfx_l00_draw_billboard_quad(&jointPos, vars->glow_color, g_boss_glow_quad_size_b, g_boss_glow_quad_size_a);
+    gfx_draw_billboard_quad_l00(&jointPos, vars->glow_color, g_boss_glow_quad_size_b, g_boss_glow_quad_size_a);
 }

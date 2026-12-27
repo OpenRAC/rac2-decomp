@@ -11,20 +11,20 @@
 void muckdweller_tick_timers_pal(Moby *moby)
 {
     u32 value;
-    MuckdwellerVars *p = moby->pvars;
+    MuckdwellerVars *vars = moby->pvars;
 
-    gfx_update_color_fade(moby, (u8 *)p + 0x100);
+    gfx_update_color_fade(moby, &vars->fade);
     value = moby->state_time;
     if (value <= 0xFFFE) {
         moby->state_time = value + 1;
     }
-    FastDecTimer(&p->timer_3D8);
-    fast_dec_word_timer(&p->timer_404);
-    FastDecTimer((u16 *)&p->timer_3D6);
-    value = p->idle_frames;
+    FastDecTimer(&vars->timer_3D8);
+    fast_dec_word_timer(&vars->timer_404);
+    FastDecTimer(&vars->timer_3D6);
+    value = vars->idle_frames;
     if (value != 0) {
-        p->timer_3D6 = 0x12C;
-        p->idle_frames = 0;
+        vars->timer_3D6 = 0x12C;
+        vars->idle_frames = 0;
     }
-    joint_turn_set_cheat_scale(moby, &p->joint1_turn, 1, 1, 1.8f);
+    joint_turn_set_cheat_scale(moby, &vars->joint1_turn, 1, 1, 1.8f);
 }

@@ -26,9 +26,9 @@ void breakable_item_update_pal(Moby *moby) {
         moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2: {
-        s32 v = 0xFFFF;
+        s32 mask = 0xFFFF;
         part_explode_object_into_pieces(moby, &g_item_piece_spread_range, &g_item_piece_speed_range,
-                          &g_item_piece_offset, 0xFFFF, 0, -1, 0, v, 0xFF, 0);
+                          &g_item_piece_offset, 0xFFFF, 0, -1, 0, mask, 0xFF, 0);
         SpawnExplosion(moby->position, 0, 5, 5, 5, 5, 5, 0,
                       moby->scale * 10.0f, 20.0f, one, 0, one, 0);
         DeleteMoby(moby);

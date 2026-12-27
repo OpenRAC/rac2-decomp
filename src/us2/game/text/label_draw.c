@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 #include "game/render.h"
+#include "game/ui.h"
 
-
-extern int label_get_width(void *);
 extern u64 tex_get_effect_descriptor_us2(int);
 extern void text_draw_scaled_us2(float, float, u64, u8 *, int, float, u64, u8 *);
 extern float text_fit_scale_to_width_us2(u8 *, int, int, float);
@@ -12,47 +11,47 @@ extern float text_fit_scale_to_width_us2(u8 *, int, int, float);
    the mode word gfx_enable_screen_flag/gfx_disable_screen_flag write from +0x54, and with +0x48 set stores the
    fitted scale of text_fit_scale_to_width_us2 and turns it into a vertical offset for the text. */
 /* Draws a text label widget, aligned left, centered or right, with the optional fitted-scale offset (v2.00 copy). */
-void label_draw_us2(UiLabel *widget)
+void label_draw_us2(UiLabel *label)
 {
-    float x;
+    float drawX;
     float y;
     float offset;
-    int width;
+    int textWidth;
     u64 texture;
     int color;
     float *scale;
 
-    if (*(int *)((char *)widget + 0x54) != 0) {
+    if (*(int *)((char *)label + 0x54) != 0) {
         gfx_enable_screen_flag();
     } else {
         gfx_disable_screen_flag();
     }
     offset = 0.0f;
-    if (widget->fits != 0) {
-        *widget->base.scale = text_fit_scale_to_width_us2(widget->text, -1, widget->max_width, widget->full_scale);
-        offset = 3.0f - (*widget->base.scale - widget->full_scale) * 10.0f;
+    if (label->fits != 0) {
+        *label->base.scale = text_fit_scale_to_width_us2(label->text, -1, label->max_width, label->full_scale);
+        offset = 3.0f - (*label->base.scale - label->full_scale) * 10.0f;
     }
-    if (*(float *)widget->base.visible == 0.0f) {
+    if (*(float *)label->base.visible == 0.0f) {
         return;
     }
-    if ((int)widget->text == 0) {
+    if ((int)label->text == 0) {
         return;
     }
-    width = label_get_width(widget);
-    x = *(float *)widget->base.position;
-    switch (widget->alignment) {
+    textWidth = label_get_width(label);
+    drawX = *(float *)label->base.position;
+    switch (label->alignment) {
     case 0:
         break;
     case 1:
-        x = x - (float)(width >> 1);
+        drawX = drawX - (float)(textWidth >> 1);
         break;
     case 2:
-        x = x - (float)width;
+        drawX = drawX - (float)textWidth;
         break;
     }
-    y = *(float *)((char *)widget->base.position + 4) + offset;
-    color = *(int *)widget->base.colors;
-    scale = widget->base.scale;
-    texture = tex_get_effect_descriptor_us2(widget->style);
-    text_draw_scaled_us2(x, y, color, widget->text, width, *scale, texture, widget->font);
+    y = *(float *)((char *)label->base.position + 4) + offset;
+    color = *(int *)label->base.colors;
+    scale = label->base.scale;
+    texture = tex_get_effect_descriptor_us2(label->style);
+    text_draw_scaled_us2(drawX, y, color, label->text, textWidth, *scale, texture, label->font);
 }

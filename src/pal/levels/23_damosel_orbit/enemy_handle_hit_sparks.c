@@ -20,12 +20,12 @@ typedef struct DamoselEnemyHandleVars {
 extern float g_mothership_hit_damage_scale __attribute__((sda));
 extern float g_mothership_hit_damage_floor __attribute__((sda));
 extern Moby *g_mothership_boss_moby __attribute__((sda));
-extern char g_camera_l23_state[];
+extern char g_camera_l23[];
 extern int mothership_is_held(void);
 extern void boss_start_fight_once_pal(void);
 extern void gfx_start_color_fade_pal(char *, char *);
 extern void gfx_update_color_fade_pal(char *, char *);
-extern void part_l23_spawn_hit_sparks_pal(char *);
+extern void part_spawn_hit_sparks_l23_pal(char *);
 extern void mothership_attach_hit_effect(char *);
 extern Moby *cam_moby_create_pal(char *, int, int, int, char *, char *, float *, float, float, int);
 extern void moby_fade_out_update_pal(void);
@@ -37,9 +37,9 @@ extern void moby_fade_out_update_pal(void);
 void enemy_handle_hit_sparks_pal(Moby *moby) {
     DamoselEnemyHandleVars *vars = moby->pvars;
     Impact *hit;
-    int spark_count;
+    int particle_count;
     int i;
-    float vec[3];
+    float velocity[3];
 
     hit = moby_get_hit(moby, 0x30000, 1);
     moby->hit_slot = MOBY_NO_HIT;
@@ -54,7 +54,7 @@ void enemy_handle_hit_sparks_pal(Moby *moby) {
     if (hit != 0) {
         vars->unk_147 = 0xFF;
         gfx_start_color_fade_pal(moby, (char *)vars + 0x140);
-        part_l23_spawn_hit_sparks_pal(hit->source);
+        part_spawn_hit_sparks_l23_pal(hit->source);
         if (vars->damage_ratio <= g_mothership_hit_damage_floor) {
             mothership_attach_hit_effect(hit);
             vars->damage_ratio = g_mothership_hit_damage_floor;
@@ -69,32 +69,32 @@ void enemy_handle_hit_sparks_pal(Moby *moby) {
             float health_ratio;
 
             health_ratio = vars->damage_ratio / g_mothership_hit_damage_scale;
-            spark_count = 10 - (int)(health_ratio * 10.0f);
+            particle_count = 10 - (int)(health_ratio * 10.0f);
             if (vars->damage_ratio <= g_mothership_hit_damage_floor)
-                spark_count = 10;
-            for (i = 0; i < spark_count; i++) {
+                particle_count = 10;
+            for (i = 0; i < particle_count; i++) {
                 int mask = moby->parts_left;
 
                 if ((mask >> i) & 1) {
                     float angle, speed;
-                    Moby *spark;
-                    char *state_block = g_camera_l23_state;
+                    Moby *particle;
+                    char *base = g_camera_l23;
                     float spread = 90.0f;
                     float per_tick = PAL_SPEED(PER_SEC(1));
                     float to_rad = DEG(1);
 
                     moby->parts_left = mask & ~(1 << i);
                     angle = FastAddRotations(math_random_signed_float_range(spread, 120.0f) * to_rad,
-                                          *(float *)(state_block + 0x158));
+                                          *(float *)(base + 0x158));
                     speed = math_random_float_range(2.0f, 4.0f) * per_tick;
-                    vec[0] = FastCos(angle) * speed;
-                    vec[1] = FastSin(angle) * speed;
-                    vec[2] = 0.0f;
-                    vec[2] = math_random_float_range(5.0f, 8.0f) * per_tick;
-                    spark = cam_moby_create_pal(moby, 1, moby->oclass, i, moby->position, moby->rot,
-                                      vec, spread, 15.0f, 0xFF);
-                    if ((char *)spark != 0)
-                        spark->update = moby_fade_out_update_pal;
+                    velocity[0] = FastCos(angle) * speed;
+                    velocity[1] = FastSin(angle) * speed;
+                    velocity[2] = 0.0f;
+                    velocity[2] = math_random_float_range(5.0f, 8.0f) * per_tick;
+                    particle = cam_moby_create_pal(moby, 1, moby->oclass, i, moby->position, moby->rot,
+                                      velocity, spread, 15.0f, 0xFF);
+                    if ((char *)particle != 0)
+                        particle->update = moby_fade_out_update_pal;
                 }
             }
         }

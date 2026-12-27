@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
 
 extern UiState *g_ui;
 extern int g_popup_hidden_menu_key __attribute__((sda));
 extern int g_popup_shown_menu_key __attribute__((sda));
 extern void popup_init_texts_hidden(char *);
-extern void popup_init_texts_shown(char *);
 
 /* Starts one of two menu actions, depending on which of two known keys is passed in. (USA v2.00) */
 int card_prompts_enter_us2(char *key)

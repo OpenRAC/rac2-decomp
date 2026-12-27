@@ -13,17 +13,17 @@ extern void part_spawn_bolt_pickups_pal(u8 *, s32, s32, s32, s32, s32, f32);
 
 /* Spawns bolt pickups scaled by the level's bolt amount; the hero standing close gives mode 3. */
 void part_spawn_scaled_bolts_pal(Moby *object, s32 multiplier, f32 height) {
-    s32 mode = 1;
-    u32 i;
-    s32 v;
+    s32 flags = 1;
+    u32 level;
+    s32 amount;
 
     if (fast_vec_dist(object->position, g_hero.motion.pos) < 7.0f)
-        mode = 3;
-    i = g_current_map_index;
-    if (i > 25)
-        i = LEVEL_WUPASH_NEBULA;
-    v = g_bolt_amount_by_level[i] * multiplier - 1;
-    part_spawn_bolt_pickups_pal(object, v, v, mode, -1, 0, height);
+        flags = 3;
+    level = g_current_map_index;
+    if (level > 25)
+        level = LEVEL_WUPASH_NEBULA;
+    amount = g_bolt_amount_by_level[level] * multiplier - 1;
+    part_spawn_bolt_pickups_pal(object, amount, amount, flags, -1, 0, height);
 }
 
 

@@ -10,6 +10,7 @@
 #include "pvars/trooper.h"
 #include "pvars/trooper.h"
 #include "structs/moby.h"
+#include "game/math.h"
 typedef struct { u8 bytes[16]; } InitBytes;
 typedef struct { float data[12]; } InitBlock;
 extern InitBytes g_guard_init_bytes;
@@ -17,7 +18,6 @@ extern Vec4 g_zero_vector_l12 MACRO_ADDR;
 extern LevelPath *g_paths_l12[];
 extern float g_guard_child_scale __attribute__((sda));
 extern float g_guard_anim_rate_a __attribute__((sda)),g_guard_anim_rate_b __attribute__((sda)),g_guard_anim_rate_c __attribute__((sda)),g_guard_anim_rate_d __attribute__((sda)),g_guard_acceleration __attribute__((sda));
-extern int rand(void);
 extern u8 *part_spawn_flying_fragment_pal(void *,int,void *,void *,int,int,void *,void *,void *,float);
 extern int part_spawn_damage_debris_pal(void *,void *,void *);
 extern void guard_switch_animation_pal(void *,int,int,int);
@@ -68,9 +68,9 @@ void guard_init_state_with_partner_pal(Moby *moby) {
     moby_set_controller_speed_limits(moby,first,second,third,fourth); }
     vars->move.flags|=0x80;vars->move.weave_angle=0;vars->move.max_anim_speed=3.0f;
     vars->move.weave_max_frames=0;vars->move.weave_min_frames=0;vars->move.anim_base_speed=0;
-    if(vars->after_entry_path!=-1)path_l01_compute_segment_lengths(g_paths_l12[vars->after_entry_path]);
-    if(vars->start_path!=-1)path_l01_compute_segment_lengths(g_paths_l12[vars->start_path]);
-    if(vars->fight_path!=-1)path_l01_compute_segment_lengths(g_paths_l12[vars->fight_path]);
+    if(vars->after_entry_path!=-1)path_compute_segment_lengths_l01(g_paths_l12[vars->after_entry_path]);
+    if(vars->start_path!=-1)path_compute_segment_lengths_l01(g_paths_l12[vars->start_path]);
+    if(vars->fight_path!=-1)path_compute_segment_lengths_l01(g_paths_l12[vars->fight_path]);
     torso=CreateMoby(MOBY_CLASS_TROOPER_TORSO);
     if(torso) {
         vars->torso=torso;torso->draw_dist=(u16)moby->draw_dist;torso->update_dist=moby->update_dist;
