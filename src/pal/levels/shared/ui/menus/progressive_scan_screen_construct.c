@@ -35,7 +35,7 @@ char *helpdesk_screen_construct_l00_pal(char *object)
 }
 
 extern volatile unsigned char g_toggle_option_a __attribute__((sda));
-extern volatile unsigned char g_subtitles_option __attribute__((sda));
+extern unsigned char g_subtitles_option __attribute__((sda));
 
 /* Input handler for a two-option toggle page: moves the selection with the d-pad and flips the selected option flag on X. */
 int helpdesk_screen_update_l00_pal(UiToggleScreen *page, int buttons)
@@ -193,7 +193,7 @@ void *list_page_construct_l00_pal(char *object) {
 /* Tears down the prompt bar and the text_b sub-object of the page and returns the page object. */
 void *help_log_screen_construct_l00_pal(char *menu) {
     prompt_bar_construct_pal(menu + 0x8);
-    cam_init_object_table_d(menu + 0x2E0);
+    label_construct_l00(menu + 0x2E0);
     return menu;
 }
 

@@ -32,9 +32,9 @@ void joba_rail_reset(Moby *moby_bytes) {
     moby->in_view = 1;
     moby->collision = model_word;
     vars->info.morph = 1;
-    moby->unk_7F = 0;
+    moby->death_count = 0;
     moby->flags = (moby->flags & ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM)) | 0x1000;
-    *(s32 *)((char *)vars + 0x60) = 0;
+    vars->parts.last_health = 0;
     part_spawn_damage_debris(moby, &vars->parts, &vars->info);
     if (vars->hit_info != 0) {
         vars->hit_info = 0;

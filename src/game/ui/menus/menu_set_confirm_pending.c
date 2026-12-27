@@ -23,7 +23,7 @@ extern int g_item_ammo_counts[];
    a cast on v instead, index and the link swap $a2/$a3 and the second mult moves ahead of the
    store. */
 /* Brings a weapon to its next level, with at least the experience for it and full ammo. */
-void menu_advance_chain_entry(int index)
+void weapon_next_level(int index)
 {
     WeaponRow *s = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[index]].is_weapon;
     short v = s->next_row;

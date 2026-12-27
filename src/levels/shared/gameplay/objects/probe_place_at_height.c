@@ -8,12 +8,6 @@
 #include "game/animation.h"
 #include "game/moby.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct PartEmit2Vars {
-    /* 0x00 */ u8 pad_00[0x158];
-    /* 0x158 */ f32 unk_158;
-} PartEmit2Vars;
-
 /* Small-data controls this level reads through $gp in ordinary flow. */
 
 extern f32 g_probe_threshold __attribute__((sda));
@@ -55,17 +49,17 @@ extern void gfx_draw_lens_flare_quad(void *, void *, s32, s32, f32, f32, f32);
 
 /* Emits a burst of effect particles whose number and size depend on the fade level at +0x158. */
 void part_emit_fade_burst(Moby *obj) {
-    PartEmit2Vars *state;
+    BannerVars *state;
     f32 intensity;
     s32 particleCount;
 
     gfx_set_gs_register_constant();
     state = obj->pvars;
-    intensity = math_lerp_float(g_fade_burst_intensity_start, g_fade_burst_intensity_end[0], state->unk_158);
-    if (state->unk_158 < 0.1f) {
-        particleCount = FloatToInt((f32)g_fade_burst_particle_scale * state->unk_158 * 10.0f);
+    intensity = math_lerp_float(g_fade_burst_intensity_start, g_fade_burst_intensity_end[0], state->progress);
+    if (state->progress < 0.1f) {
+        particleCount = FloatToInt((f32)g_fade_burst_particle_scale * state->progress * 10.0f);
     } else {
-        particleCount = FloatToInt((f32)g_fade_burst_particle_scale * (1.0f - state->unk_158));
+        particleCount = FloatToInt((f32)g_fade_burst_particle_scale * (1.0f - state->progress));
     }
     gfx_draw_lens_flare_quad(obj->position, obj->rot_rows, particleCount, 0, intensity, g_fade_burst_flare_size, 0.08f);
 }

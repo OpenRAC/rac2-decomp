@@ -10,32 +10,32 @@ extern int g_triangle_double_press_flag_clear;
 
 extern int g_triangle_hold_state_clear;
 
-/* Turns a flag on. */
-void level_set_flag_c_true(void)
+/* Makes the black bars at the top and bottom grow. */
+void letterbox_start(void)
 {
     g_letterbox_grow_flag = 1;
 }
 
-/* Turns a flag on. */
-void level_set_flag_d_true(void)
+/* Notes that the triangle button was pressed twice in a row. */
+void triangle_note_double_press(void)
 {
     g_triangle_double_press_flag = 1;
 }
 
-/* Gets a stored flag value. */
-int level_get_flag_d(void)
+/* Tells if the triangle button was pressed twice in a row. */
+int triangle_is_double_pressed(void)
 {
     return g_triangle_double_press_flag_query;
 }
 
-/* Turns a flag off. */
-void level_clear_flag_e(void)
+/* Forgets the double press of the triangle button. */
+void triangle_clear_double_press(void)
 {
     g_triangle_double_press_flag_clear = 0;
 }
 
-/* Turns a flag off. */
-void level_clear_flag_f(void)
+/* Forgets that the triangle button is held. */
+void triangle_clear_hold(void)
 {
     g_triangle_hold_state_clear = 0;
 }

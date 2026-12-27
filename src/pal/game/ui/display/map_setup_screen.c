@@ -11,7 +11,7 @@
 /* map_setup_screen_pal: PAL copy of map_setup_screen (src/game/ui/display/map_setup_screen.c),
  * the map screen setup, with the same flags. */
 extern MapOverlay g_map_overlay_state;
-extern int D_001A7A78_3[] __attribute__((sda));
+extern int D_001A7A78_3[] __attribute__((sda)); /* KEPT: its own link name, not g_skill_points_from_24: in PAL it is another variable */
 typedef struct { int sector, size; } MapFile;
 typedef struct {
     char pad0[0x36C];

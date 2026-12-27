@@ -61,7 +61,7 @@ extern VecQuad g_native_quad_gif_tag SDATA(ref_00300AA8_06);
 /* The DMA packet cursor: the DMA controller reads the packets the cursor advances over,
    so the queue is volatile. */
 extern volatile unsigned int * volatile g_dma_packet_cursor;
-extern volatile unsigned int *nativeQueue SDATA(D_001B22A8);
+extern unsigned int *nativeQueue SDATA(D_001B22A8);
 extern void gfx_begin_packet_chain(void);
 extern void draw_native_quad_vertices(void *, void *, int, int);
 extern void draw_packed_native_quad_vertices(void *, void *, int, u32, int);
@@ -76,7 +76,7 @@ void DrawNativeQuads(char *object, float x, float y, int flags, float frame, flo
     ScratchVertex *scratch;
     u8 *quad;
     /* Packet words the DMA controller reads once the chain is kicked. */
-    volatile u32 *packet, *tagPacket;
+    u32 *packet, *tagPacket;
     volatile NativeCompactU64 *payload;
     NativeCompactU64 *source;
     NativeCompactU64 command;

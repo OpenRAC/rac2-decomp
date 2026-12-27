@@ -1,15 +1,8 @@
 #include "common.h"
+#include "pvars/joba_arena.h"
 #include "structs/moby.h"
 #include "game/text.h"
 #include "game/render.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaMenuDrawVars {
-    /* 0x00 */ u8 pad_00[0x1E0];
-    /* 0x1E0 */ s32 unk_1E0;
-    /* 0x1E4 */ u8 pad_1E4[0x4];
-    /* 0x1E8 */ s16 unk_1E8;
-} JobaMenuDrawVars;
 
 /* joba_menu_draw_header_count_box_pal, the PAL copy of joba_menu_draw_header_count_box: the same C, where the text ids and
  * FontPrintScaled change and the x coordinate g_header_box_title_x becomes a table of six ints indexed by
@@ -62,7 +55,7 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
 void joba_menu_draw_header_count_box_pal(Moby *moby) {
     char boxBuf[0x20];
     char lineBuf[0x70];
-    JobaMenuDrawVars *state;
+    JobaArenaVars *state;
     char *text;
     char *unitText;
     float x, scale, half;
@@ -84,16 +77,16 @@ void joba_menu_draw_header_count_box_pal(Moby *moby) {
     boxH = scaled_coord(g_header_box_a_height, scale, half, one);
     FontSetWindow(boxBuf, boxX, boxY, g_header_box_window_left, g_header_box_window_right, g_header_box_a_window_arg, boxH,
                   g_header_box_window_last_arg, 3);
-    if (state->unk_1E8 == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] < 2) {
+    if (state->selected_challenge == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] < 2) {
         text = (char *)GetLocalizedString(0xebb);
         text_draw_window_large(boxBuf, g_header_box_large_window_color, text, strlen(text));
-    } else if (state->unk_1E8 == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] < 2) {
+    } else if (state->selected_challenge == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] < 2) {
         text = (char *)GetLocalizedString(0xebc);
         text_draw_window_large(boxBuf, g_header_box_large_window_color, text, strlen(text));
     } else {
         text = (char *)GetLocalizedString(0xe87);
         unitText = (char *)GetLocalizedString(0xe83);
-        sprintf(lineBuf, g_str_count_line_format, text, state->unk_1E0, unitText);
+        sprintf(lineBuf, g_str_count_line_format, text, state->score, unitText);
         text_draw_window_large(boxBuf, g_header_box_large_window_color, lineBuf, strlen(lineBuf));
     }
     text = (char *)GetLocalizedString(0xe6c);

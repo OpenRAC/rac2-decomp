@@ -8,25 +8,25 @@
 #include "game/text.h"
 #include "structs/space_mission.h"
 
-extern s32 g_boss_flag_a __attribute__((sda));
-extern s32 g_boss_flag_b __attribute__((sda));
+extern s32 g_hover_turret_destroyed __attribute__((sda));
+extern s32 g_hover_turret_repaired __attribute__((sda));
 
-/* Returns the first boss flag and clears it, so each event is seen only once. */
-s32 hrugis_take_boss_flag_a(void) {
-    s32 value = g_boss_flag_a;
-    g_boss_flag_a = 0;
+/* Tells once that the hover turret was destroyed. */
+s32 hrugis_take_turret_destroyed(void) {
+    s32 value = g_hover_turret_destroyed;
+    g_hover_turret_destroyed = 0;
     return value;
 }
 
-/* Returns the second boss flag and clears it, so each event is seen only once. */
-s32 hrugis_take_boss_flag_b(void) {
-    s32 value = g_boss_flag_b;
-    g_boss_flag_b = 0;
+/* Tells once that the hover turret was repaired. */
+s32 hrugis_take_turret_repaired(void) {
+    s32 value = g_hover_turret_repaired;
+    g_hover_turret_repaired = 0;
     return value;
 }
 
-extern s32 g_boss_flag_a __attribute__((sda));
-extern s32 g_boss_flag_b __attribute__((sda));
+extern s32 g_hover_turret_destroyed __attribute__((sda));
+extern s32 g_hover_turret_repaired __attribute__((sda));
 extern u8 g_group_state_buffer[];
 extern u8 *g_moby_group_lists_l10[];
 extern Moby *g_moby_pool_start_l10;
@@ -40,9 +40,9 @@ void hrugis_init_group_states(Moby *group) {
     u16 *id_ptr;
     Moby *moby;
 
-    g_boss_flag_a = 0;
+    g_hover_turret_destroyed = 0;
     clear_ptr = (s32 *)g_group_state_buffer;
-    g_boss_flag_b = 0;
+    g_hover_turret_repaired = 0;
     clear_ptr = (s32 *)((u8 *)clear_ptr + 0x2FE0);
     for (i = 0x7F; i >= 0; i--) {
         *clear_ptr = 0;

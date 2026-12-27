@@ -80,7 +80,7 @@ extern int g_loader_state_word MACRO_ADDR;
 extern float g_frame_time_scale MACRO_ADDR;
 
 extern int sceGsSyncV(int);
-extern void ResetGsRegistersPr(void), gfx_render_frame_extra_layers(void), gfx_call_frame_helper_zero(void);
+extern void ResetGsRegistersPr(void), gfx_render_frame_extra_layers(void), menu_draw_pause(void);
 extern void level_init_systems(void), InitOnce(void);
 
 /* Returns a pointer to the memory-card state. */
@@ -277,7 +277,7 @@ void RunBootTitleLoop(void)
             if (g_pad_state.held)
                 frames = 0;
             menu_update_pause();
-            gfx_call_frame_helper_zero();
+            menu_draw_pause();
             if (frames >= 1800) {
                 frames = 0;
                 game_mode_end(0, 0);

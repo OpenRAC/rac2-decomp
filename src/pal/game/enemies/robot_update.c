@@ -36,7 +36,7 @@ extern char g_str_robot_debug[];
 extern int group_enemy_init_update_pal(char *);
 extern int moby_step_at_own_position_factor_pal(char *object, float factor);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int moby_dispatch_action_by_kind_pal(char *, char *);
+extern int moby_update_hit_reaction_pal(char *, char *);
 extern void *part_spawn_explosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void part_spawn_masked_debris_pal(char *, int, float *, float, float, float, float, unsigned char);
 extern void SetDeathBits_pal(char *, int, int);
@@ -204,7 +204,7 @@ void robot_update_pal(Moby *self)
         }
         break;
     case ROBOT_IS_HIT: {
-        int flags = moby_dispatch_action_by_kind_pal(self, &vars->reaction);
+        int flags = moby_update_hit_reaction_pal(self, &vars->reaction);
         if ((flags & 1) || (vars->info.health <= 0.0f && vars->falls_away == 0)) {
             Moby *child;
             PlayMobySound(0xD, 0, self);
@@ -244,7 +244,7 @@ void robot_update_pal(Moby *self)
         break;
     }
     case ROBOT_FALLS_AWAY:
-        moby_dispatch_action_by_kind_pal(self, &vars->reaction);
+        moby_update_hit_reaction_pal(self, &vars->reaction);
         if ((self->anim_flags & MOBY_ANIM_ENDED) || self->position[2] < 100.0f) {
             group_destroy_attached_parts(self, vars->blades);
             part_spawn_explosion_with_sparks_pal(self, self->position, 0.5f, 13.0f, -1);

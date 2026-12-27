@@ -49,7 +49,7 @@ extern u32 g_arena_challenge_table_2_l11 __attribute__((sda));
    and counts the class the script's identifier names. */
 /* The group count once more, read bare (`lui`/`lw`) in these walks, under a second name: the
    scalar above is read through $gp. */
-extern s32 D_L11_001B35B8_1[] __attribute__((sda));
+extern s32 g_moby_group_count_l11[] __attribute__((sda));
 extern f32 g_arena_spawn_time_scale __attribute__((sda));
 extern f32 g_arena_spawn_angle_scale __attribute__((sda));
 
@@ -60,7 +60,7 @@ extern f32 g_arena_spawn_angle_scale __attribute__((sda));
     { u16 *q = (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]; \
     if (q == 0) \
         return; \
-    for (p = q; (*(s32 *)((u8 *)state + off) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + off) <= D_L11_001B35B8_1[0] && p != 0 && \
+    for (p = q; (*(s32 *)((u8 *)state + off) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + off) <= g_moby_group_count_l11[0] && p != 0 && \
          ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]); \
          p++)
 #define END_IDS }

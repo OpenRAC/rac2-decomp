@@ -39,8 +39,8 @@
 #define g_tether_score_weight_l10          D_L10_001AF1BC
 #define g_str_zone_debug_format            D_L10_001B0ED0
 #define g_boss_time_limit                  D_L10_001B0F40
-#define g_boss_flag_a                      D_L10_001B0F44
-#define g_boss_flag_b                      D_L10_001B0F48
+#define g_hover_turret_destroyed           D_L10_001B0F44
+#define g_hover_turret_repaired            D_L10_001B0F48
 #define g_child_curve_distance             D_L10_001B0F4C
 #define g_large_tail_particle_first        D_L10_001B0F50
 #define g_large_tail_particle_second       D_L10_001B0F60
@@ -66,9 +66,9 @@
 #define g_feltzin_intro_done_l10           D_L10_001B13E8
 #define g_feltzin_menu_opened_l10          D_L10_001B13EC
 #define g_hud_blink_moby                   D_L10_001B13F0
-#define g_hud_boss_flag_latched            D_L10_001B13F4
-#define g_hud_blink_timer_first            D_L10_001B13F8
-#define g_hud_blink_timer_second           D_L10_001B13FC
+#define g_hover_turret_is_up               D_L10_001B13F4
+#define g_turret_destroyed_text_timer      D_L10_001B13F8
+#define g_turret_repaired_text_timer       D_L10_001B13FC
 #define g_gate_first                       D_L10_001B1400
 #define g_gate_second                      D_L10_001B1404
 #define g_gate_pending_moby                D_L10_001B1408
@@ -196,8 +196,8 @@
 #define hrugis_init_group_states           func_L10_00417440
 #define hrugis_release_group_effects       func_L10_004174C8
 #define hrugis_update_sway_speed           func_L10_004175C8
-#define hrugis_take_boss_flag_a            func_L10_004176A0
-#define hrugis_take_boss_flag_b            func_L10_004176B0
+#define hrugis_take_turret_destroyed       func_L10_004176A0
+#define hrugis_take_turret_repaired        func_L10_004176B0
 #define hrugis_play_carried_flash          func_L10_004176C0
 #define part_spawn_smoke_puff              func_L10_004177E8
 #define part_spawn_dark_smoke_radius       func_L10_00417A38

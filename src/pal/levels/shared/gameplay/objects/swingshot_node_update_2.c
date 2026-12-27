@@ -129,7 +129,7 @@ have:
                 hero_set_move_state_l22_pal(HERO_STATE_FALL, 1);
             } else {
                 hero_set_move_state_l22_pal(HERO_STATE_IDLE, 0);
-                set_hero_animation_pal(shop_get_entry_for_state(0), 0, 12.0f);
+                set_hero_animation_pal(hero_get_idle_anim_l22(0), 0, 12.0f);
             }
             moby->state = 6;
         } else if (dist < fast_vec_dist(data->target->position, g_hero.grapple_target->position)) {
@@ -169,7 +169,7 @@ have:
                     if ((g_pad_state.held & g_hero.items[0].button_mask) == 0) {
                         g_hero.swingshot_released = 1;
                         hero_set_move_state_l22_pal(HERO_STATE_IDLE, 0);
-                        set_hero_animation_pal(shop_get_entry_for_state(0), 0, 12.0f);
+                        set_hero_animation_pal(hero_get_idle_anim_l22(0), 0, 12.0f);
                         moby->state = 6;
                     } else {
                         PlayMobySound(2, 0, moby);
@@ -301,7 +301,7 @@ have:
                 hero_set_move_state_l22_pal(HERO_STATE_FALL, 1);
             } else {
                 hero_set_move_state_l22_pal(HERO_STATE_IDLE, 0);
-                set_hero_animation_pal(shop_get_entry_for_state(0), 0, 12.0f);
+                set_hero_animation_pal(hero_get_idle_anim_l22(0), 0, 12.0f);
             }
             moby->state = 0x13;
         } else {

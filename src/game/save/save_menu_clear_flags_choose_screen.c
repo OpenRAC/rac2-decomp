@@ -108,7 +108,7 @@ void save_menu_choose_screen_after_check(void)
 extern int g_current_game_mode[] __attribute__((sda));
 extern int g_current_game_mode_card_idle __attribute__((sda));
 extern int game_mode_begin(int, int, unsigned int, unsigned int, unsigned char *);
-extern void flag_set_word(void);
+extern void autosave_failed_set(void);
 /* When the memory card is idle, decides if the save menu should show an error screen, start a save, or ask for confirmation. */
 void save_menu_choose_screen_after_card_idle(void)
 {
@@ -127,7 +127,7 @@ void save_menu_choose_screen_after_card_idle(void)
                     game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, MESSAGE_MEMORY_CARD, 0, 0);
                     mode = g_current_game_mode[0];
                 }
-                if (mode == 6) flag_set_word();
+                if (mode == 6) autosave_failed_set();
             } else {
                 *(int *)g_save_menu_flags = (*(int *)g_save_menu_flags & ~SAVE_FLAG_ERROR_SHOWN) | SAVE_FLAG_CARD_REMOVED;
             }

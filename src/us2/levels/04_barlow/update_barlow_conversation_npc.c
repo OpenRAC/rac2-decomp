@@ -94,7 +94,7 @@ void UpdateBarlowConversationNpc_us2(Moby *object) {
         g_weapon_wheel_slot_seven_l04[1] = 0;
         object->in_view = 1;
         object->flags &= ~MOBY_HIDDEN;
-        moby_mark_flag_and_append_to_list(5);
+        level_set_visited(5);
         give_item(0x30);
         snd_play_indexed_us2(5);
         if (object->mission != MISSION_NONE) {

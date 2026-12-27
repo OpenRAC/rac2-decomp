@@ -24,8 +24,8 @@ void hero_switch_mode_and_moby_pal(int mode, int move_state, Moby *new_moby) {
     moby_trail_end(&old_hero->wrench_trail);
     old_hero->moby->ray_collision = -1;
     if (mode != 4 || old_hero->vehicle_mode != mode)
-        hero_set_objects_flag_bit();
-    hero_clear_tracked_slots();
+        hero_hide_mobys();
+    hero_stop_slot_sounds();
     attachment_reset_all();
     {
         Hero *hero_for_mode = &g_hero;

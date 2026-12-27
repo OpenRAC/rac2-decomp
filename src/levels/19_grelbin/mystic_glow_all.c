@@ -263,7 +263,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
                     text_sum_subtitle_lengths();
                     g_player_bolts[0] += QUANTITY * 30000;
                     QUANTITY = 0;
-                    module_call_table_handler(180);
+                    hud_show_bolts_for_l00(180);
                     snd_play_from_class_bank(0, 0, moby, math_random_int_range(13, 17));
                     moby_set_state(moby, TRADER_HAS_PAID, -1);
                 }
@@ -274,7 +274,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
                     text_sum_subtitle_lengths();
                     g_player_bolts[0] += QUANTITY * 3000;
                     QUANTITY = 0;
-                    module_call_table_handler(180);
+                    hud_show_bolts_for_l00(180);
                     moby_set_state(moby, TRADER_HAS_PAID, -1);
                 }
             }

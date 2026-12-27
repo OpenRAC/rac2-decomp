@@ -28,7 +28,7 @@ extern void feltzin_mission_clamp_save_counts(void);
 extern void feltzin_mission_reward_update_pal(char *, int);
 
 /* feltzin_mission_one_update_pal, the PAL copy of feltzin_mission_one_update: the same C, where the 25 frame timer
- * becomes 21 (25 at 50 Hz) and the timer arm also calls moby_mark_flag_and_append_to_list(6). */
+ * becomes 21 (25 at 50 Hz) and the timer arm also calls level_set_visited(6). */
 void feltzin_mission_one_update_pal(Moby *actor)
 {
     Vec4 point;
@@ -108,7 +108,7 @@ void feltzin_mission_one_update_pal(Moby *actor)
     } else if (g_feltzin_no_challenge_flag != 0) {
         if (fast_dec_word_timer(&vars->fifth) != 0) {
             vars->fifth = 21;
-            moby_mark_flag_and_append_to_list(6);
+            level_set_visited(6);
             g_feltzin_challenge_data++;
             feltzin_mission_clamp_save_counts();
             MemcardSave(0, -1);
@@ -117,7 +117,7 @@ void feltzin_mission_one_update_pal(Moby *actor)
             g_feltzin_frame_counter = 0;
             g_feltzin_no_challenge_flag = 0;
             space_set_ship_stopped(1);
-            moby_mark_flag_and_append_to_list(6);
+            level_set_visited(6);
         }
     } else if (fast_dec_word_timer(&vars->fifth) != 0) {
         feltzin_mission_reward_update_pal(actor, 0);

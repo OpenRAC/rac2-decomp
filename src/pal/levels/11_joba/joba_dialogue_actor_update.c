@@ -115,7 +115,7 @@ void joba_dialogue_actor_update_pal(Moby *moby) {
             moby->flags &= ~MOBY_HIDDEN;
             if (!g_has_charge_boots) {
                 give_item(0x36);
-                moby_handle_request_slot_state(0x36);
+                hero_equip_item(0x36);
                 value_set_entry_by_index_pal(0x1232, -1);
                 if (moby->mission != MISSION_NONE) {
                     if (!MISSION_IS_DONE(moby->mission))

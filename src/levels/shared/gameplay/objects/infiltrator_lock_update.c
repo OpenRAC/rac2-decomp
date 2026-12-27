@@ -143,7 +143,7 @@ void infiltrator_lock_update(Moby *obj) {
         FastVecAdd(target,target,g_hero.motion.pos);
         rot[2]=fast_arc_tan(target[0]-pos[0],target[1]-pos[1]);
         rot[1]=-fast_arc_tan(vec_distance_xy(pos,target),target[2]-pos[2]);
-        object_copy_vector_to_selected(pos);cam_set_state_rotation(rot);
+        cam_set_pose_position(pos);cam_set_pose_rotation(rot);
         if ((AdvanceMuseumTimer(obj)>=61)) {
             moby_set_state(obj,INFILTRATOR_LOCK_STARTS_PUZZLE,-1);
             lock_vars->resume=g_music_state.requested_track==-1?g_music_state.primary.track:g_music_state.requested_track;

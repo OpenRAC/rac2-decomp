@@ -26,8 +26,8 @@ char *debris_spawn_piece_l01(Moby *parent,int kind,void *position,void *rotation
     if(piece) {
         float scale=parent->scale / parent->pclass->scale;
         vars=piece->pvars;
-        ((L01DebrisHeader *)piece)->scale=*(float *)(((L01DebrisHeader *)piece)->definition+0x24)*scale;
-        ((L01DebrisHeader *)piece)->flags=1;
+        piece->scale=*(float *)(((L01DebrisHeader *)piece)->definition+0x24)*scale;
+        piece->in_view=1;
         piece->light=(long long)parent->light;
         piece->state=1;
         qcopy(piece->position,position);

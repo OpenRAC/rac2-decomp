@@ -83,7 +83,7 @@ void UpdateCutsceneEffects(void)
         if (actor->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts(actor);
         if (actor && actor->oclass == MOBY_CLASS_TV_SCREENS && actor->pvars)
-            math_store_angle_update_result(actor, (float *)(actor->pvars + 0xc), 0x80aaaad2, 0x80396464, PER_SEC(DEG(210)));
+            moby_pulse_glow(actor, (float *)(actor->pvars + 0xc), 0x80aaaad2, 0x80396464, PER_SEC(DEG(210)));
     }
     if (g_current_map_index == LEVEL_GRELBIN) {
         if (g_scene_playback_state_l19.selected == 4) {

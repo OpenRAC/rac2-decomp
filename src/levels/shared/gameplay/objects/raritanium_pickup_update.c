@@ -26,7 +26,6 @@ extern int g_raritanium_pickup_timer __attribute__((sda));
 extern void SpawnParticlesAndDrawGlowRings(u8 *object);
 
 typedef struct { u8 p[0x8e]; short lock; } VData;
-typedef struct { u8 p[0x31]; u8 held; u8 p2[2]; u16 flags; u8 p3[0x12]; float scale; } OView;
 /* Updates a pickup (moby class 2458, Raritanium): it waits to be grabbed, is pulled towards the
    mining vehicle, then follows the hero while its amount drains, and disappears when used up. */
 void raritanium_pickup_update(Moby *object)
@@ -92,12 +91,12 @@ void raritanium_pickup_update(Moby *object)
         vehicle_vars->lock = 180;
         vars->timer = g_raritanium_pickup_timer;
         qcopy(object->position, g_hero.motion.pos);
-        ((OView *)object)->held = 1;
-        ((OView *)object)->flags = (((OView *)object)->flags & 0xfffe) | 0x800;
+        object->in_view = 1;
+        object->flags = (object->flags & 0xfffe) | 0x800;
         vars->progress = g_raritanium_pickup_start_progress;
         if (object->next_seq != 1)
             anim_start_blended(object, 1, 0, 30);
-        ((OView *)object)->scale = vars->progress * 2.0f;
+        object->anim_speed = vars->progress * 2.0f;
         object->state = RARITANIUM_IS_DRAINED;
         break;
     }

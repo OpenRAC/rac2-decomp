@@ -221,7 +221,7 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
         g_weapon_wheel_slot_six_l09[2] = 0;
         obj->in_view = 1;
         obj->flags &= ~MOBY_HIDDEN;
-        moby_mark_flag_and_append_to_list(10);
+        level_set_visited(10);
         snd_play_indexed_pal(10);
         moby_set_state(obj, 9, -1);
         save_moby_bytes(&obj->state, 1, obj, 1, &g_level_state_mobys_l09);

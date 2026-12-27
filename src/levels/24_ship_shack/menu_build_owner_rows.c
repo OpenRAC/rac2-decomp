@@ -5,7 +5,7 @@
  * The list-pointer word is reloaded on every search step, as in retail.
  */
 
-extern int g_menu_entry_ids[];
+extern int g_visited_level_order[];
 extern LevelMenuText g_menu_source_entries_l24[];
 extern char g_menu_entry_payload[];
 extern MenuPageItem g_menu_init_entries_l24[];
@@ -17,11 +17,11 @@ extern struct { char pad[0x230]; int selected; } g_menu_state_l24;
 int menu_build_owner_rows(char *menu) {
     int i, current_entry;
     int *owner_list;
-    for (i = 0; i < 28 && g_menu_entry_ids[i]; i++) {
+    for (i = 0; i < 28 && g_visited_level_order[i]; i++) {
         g_menu_init_entries_l24[i].action = LIST_OPENS_PAGE;
         g_menu_init_entries_l24[i].page = g_menu_entry_payload;
-        g_menu_init_entries_l24[i].text = g_menu_source_entries_l24[g_menu_entry_ids[i]].name;
-        g_menu_init_entries_l24[i].subtext = g_menu_source_entries_l24[g_menu_entry_ids[i]].subtext;
+        g_menu_init_entries_l24[i].text = g_menu_source_entries_l24[g_visited_level_order[i]].name;
+        g_menu_init_entries_l24[i].subtext = g_menu_source_entries_l24[g_visited_level_order[i]].subtext;
     }
     owner_list = g_owner_entry_list;
     g_menu_init_entries_l24[i].text = 0;

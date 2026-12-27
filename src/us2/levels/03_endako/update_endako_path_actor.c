@@ -81,7 +81,7 @@ void UpdateEndakoPathActor_us2(Moby *entity)
         }
         break;
     case ENDAKO_ACTOR_WAS_HIT:
-        flags = moby_dispatch_action_by_kind(entity, &vars->reaction.fade.timer);
+        flags = moby_update_hit_reaction(entity, &vars->reaction.fade.timer);
         if ((flags & 1) || (entity->next_seq == 8 && moby_anim_passes(entity, 8.0f))) {
             matrix_mul_vec3(spawnPosition, g_rivet_bot_spawn_offset, entity->rot_rows);
             FastVecAdd(spawnPosition, spawnPosition, entity->position);

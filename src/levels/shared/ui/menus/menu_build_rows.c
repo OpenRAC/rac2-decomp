@@ -6,7 +6,7 @@
  * The list-pointer word is reloaded on every search step, as in retail.
  */
 
-extern int g_menu_entry_ids[];
+extern int g_visited_level_order[];
 extern LevelMenuText g_menu_source_entries_l15[];
 extern char g_menu_row_payload_l15[];
 extern MenuPageItem g_menu_row_table_l15[];
@@ -18,11 +18,11 @@ extern MapOverlay g_map_overlay_state_l15;
 int menu_build_rows(char *obj) {
     int i, entry;
     int *list;
-    for (i = 0; i < 28 && g_menu_entry_ids[i]; i++) {
+    for (i = 0; i < 28 && g_visited_level_order[i]; i++) {
         g_menu_row_table_l15[i].action = LIST_OPENS_PAGE;
         g_menu_row_table_l15[i].page = g_menu_row_payload_l15;
-        g_menu_row_table_l15[i].text = g_menu_source_entries_l15[g_menu_entry_ids[i]].name;
-        g_menu_row_table_l15[i].subtext = g_menu_source_entries_l15[g_menu_entry_ids[i]].subtext;
+        g_menu_row_table_l15[i].text = g_menu_source_entries_l15[g_visited_level_order[i]].name;
+        g_menu_row_table_l15[i].subtext = g_menu_source_entries_l15[g_visited_level_order[i]].subtext;
     }
     list = g_map_id_list_l15;
     g_menu_row_table_l15[i].text = 0;

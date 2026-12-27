@@ -44,7 +44,7 @@ void choice_list_init(UiChoiceList *menu, UiPool *data)
         position[0] = 250.0f;
     }
     menu->position[1] = 190.0f;
-    sprite_init((char *)menu + 0x0, g_choice_list_backdrop_desc, data);
+    sprite_init(&menu->back, g_choice_list_backdrop_desc, data);
     sprite_init(&menu->border, g_menu_widget_desc_second, data);
     sprite_init(&menu->frame, g_menu_widget_desc_fourth, data);
     sprite_init(&menu->lines, g_menu_frame_desc, data);
@@ -66,14 +66,14 @@ void choice_list_init(UiChoiceList *menu, UiPool *data)
             row += 72;
         }
     }
-    *(int *)widget_get_colors((u8 *)menu + 0x0) = 0x60442D00;
+    *(int *)widget_get_colors(&menu->back) = 0x60442D00;
     *(int *)widget_get_colors(&menu->border) = 0x55F0C070;
     *(int *)widget_get_colors(&menu->frame) = 0x55F0C070;
     *(int *)widget_get_colors(&menu->lines) = 0x80FFDE8D;
     *(int *)widget_get_colors(&menu->highlight) = 0x70FFFEED;
     *(int *)widget_get_colors(&menu->row_back) = 0x60442D00;
     *(int *)widget_get_colors(&menu->row_frame) = 0x55F0C070;
-    sprite_set_image((char *)menu + 0x0, g_ui[0]->images, 28);
+    sprite_set_image(&menu->back, g_ui[0]->images, 28);
     sprite_set_image(&menu->border, g_ui[0]->images, 29);
     sprite_set_image(&menu->frame, g_ui[0]->images, 30);
     sprite_set_image(&menu->lines, g_ui[0]->images, 31);

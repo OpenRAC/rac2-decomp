@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
+#include "structs/area.h"
 
 extern void anim_start_blended_pal(char *, int, int, int);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
@@ -16,7 +17,7 @@ extern int g_effect_group_counts[] SDATA(g_effect_group_counts);
 extern int g_effect_context_a SDATA(g_effect_context_a);
 extern int g_effect_context_b SDATA(g_effect_context_b);
 extern int g_moby_group_count_l06;
-extern char *g_areas_l06;
+extern AreaList *g_areas_l06;
 extern float g_creature_wander_time_a __attribute__((sda));
 extern char g_str_notak_debug_a[];
 extern char g_str_notak_debug_b[];
@@ -42,7 +43,7 @@ void notak_enemy_update_pal(Moby *moby)
     int hit_result;
 
     if (moby->state == 0) {
-        char *path_record;
+        AreaList *path_areas;
 
         if (g_moby_group_count_l06 < moby->group) {
             STUB_printf(g_str_notak_debug_a);
@@ -77,9 +78,9 @@ void notak_enemy_update_pal(Moby *moby)
         H(0x1E4) = 150;
         F(0x1D4) = 3.0f;
         F(0x1D0) = g_creature_wander_time_a * PAL_SPEED(PER_SEC(1));
-        path_record = g_areas_l06 + I(0x210) * 0x30;
-        if (*(short *)(path_record + 0x30) != 0)
-            I(0x13C) = **(int **)(path_record + 0x3C);
+        path_areas = AREA_LIST_AT(g_areas_l06, I(0x210));
+        if (path_areas->areas[0].path_count != 0)
+            I(0x13C) = path_areas->areas[0].paths[0];
         F(0x328) = math_random_angle();
         if (I(0x214) != 0) {
             moby->collision = 0;

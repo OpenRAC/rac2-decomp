@@ -9,9 +9,9 @@ extern CameraSystem g_camera;
 
 #define CAMERA_ID_POSE 5     /* held at a pose by scripts (PoseCameraState) */
 
-/* Copies the caller's position into the current object's position slot. */
 /* rac1-decomp src/overlays/shared/camera_modes_and_scripts.c: set_camera_rotation() */
-void cam_set_state_rotation(char *rotation) {
+/* Sets where the pose camera looks. */
+void cam_set_pose_rotation(char *rotation) {
     Camera *current = g_camera.current;
     Camera *camera;
     if (current->id != CAMERA_ID_POSE)

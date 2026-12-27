@@ -652,8 +652,8 @@
 #define hero_choose_action                          func_L01_002C2CF0
 #define hero_update_state_transitions_l01           func_L01_002C37C8
 #define hero_solve_fall_collision_time              func_L01_002C81D0
-#define hero_set_moby_flag                          func_L01_002C8990
-#define hero_clear_moby_flag                        func_L01_002C89A8
+#define hero_hide                                   func_L01_002C8990
+#define hero_show                                   func_L01_002C89A8
 #define hero_set_move_state_by_speed                func_L01_002C98B8
 #define gfx_transform_and_draw_entries              func_L01_002E1510
 #define part_spawn_spark_burst_l01                  func_L01_002E1680
@@ -685,7 +685,7 @@
 #define glow_flicker_update                         func_L01_003208D0
 #define cutscene_scale_joint_of_class               func_L01_003209F8
 #define moby_turn_toward_target_l01                 func_L01_00321178
-#define moby_start_effect_from_entry                func_L01_00322288
+#define moby_turn_to_yaw                            func_L01_00322288
 #define script_queue_keyed_request                  func_L01_00323310
 #define text_format_number_separators               func_L01_003242C8
 #define text_expand_number_template                 func_L01_00324410

@@ -58,7 +58,7 @@ typedef struct PathWalkerVars {
     /* 0x280 */ f32 bob_offset;
     /* 0x284 */ f32 wobble_phase;
     /* 0x288 */ f32 wobble_turn;
-    /* 0x28C */ f32 unk_28C;
+    /* 0x28C */ f32 lowest_z;
     /* 0x290 */ f32 turn_speed;
     /* 0x294 */ s32 launch_path;
     /* 0x298 */ s32 path_point;

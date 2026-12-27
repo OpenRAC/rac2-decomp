@@ -15,7 +15,7 @@ enum FlightState {
 };
 
 /*
- * How a ship or another flyer moves in the space levels. moby_get_motion_data gives it:
+ * How a ship or another flyer moves in the space levels. moby_get_flight_motion gives it:
  * it is block 5 of the moby's private data.
  */
 typedef struct FlightMotion {

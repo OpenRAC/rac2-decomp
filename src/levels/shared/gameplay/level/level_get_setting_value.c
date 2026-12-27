@@ -16,8 +16,8 @@
 
 extern int g_slow_frame_state;
 
-/* Returns a stored level setting value. */
-int level_get_setting_value(void)
+/* Returns the slow frame state: 0 means that the game runs at full speed. */
+int level_get_slow_frame_state(void)
 {
     return g_slow_frame_state;
 }
@@ -33,7 +33,7 @@ typedef union {
 typedef struct { Vec4 pos, rot; } Placement;
 
 extern int g_current_map_index_word[] __attribute__((sda));
-extern int g_menu_choice_table[] __attribute__((sda));
+extern int g_chosen_items[] __attribute__((sda));
 extern PlayerStats g_player_stats __attribute__((sda));
 extern unsigned char g_has_heli_pack[] __attribute__((sda));
 extern Moby *g_moby_pool_start_l00[] __attribute__((sda));
@@ -84,8 +84,8 @@ void InitializeHero(void)
     if (g_current_map_index_word[0] == LEVEL_OOZLA || g_current_map_index_word[0] == LEVEL_TABORA)
         (((Moby *)g_hero.moby)->unk_7E) |= 1;
     ((Moby *)g_hero.moby)->lod_dist = 0xFF;
-    if (g_menu_choice_table[0] == 0)
-        g_menu_choice_table[0] = 30;
+    if (g_chosen_items[0] == 0)
+        g_chosen_items[0] = 30;
 
     for (i = 0; i < 40; i++) {
         g_hero_joint_eases[i].attached = 0;
@@ -118,7 +118,7 @@ void InitializeHero(void)
 
 extern int g_current_map_index;
 /* Incomplete sda array: retail clears this word as `lui $at; sw` (compiler-notes.md). */
-extern int g_hero_aim_speed_start[] __attribute__((sda));
+extern int g_chosen_head_item[] __attribute__((sda));
 
 /* Sets the hero's starting aim, speed and camera values when a level begins. */
 void hero_reset_to_idle(void)
@@ -130,7 +130,7 @@ void hero_reset_to_idle(void)
     g_hero.capsule_top_target = 0.8f;
     g_hero.capsule_bottom_target = 0.7f;
     g_hero.vent_updraft = g_current_map_index == LEVEL_JAMMING_ARRAY;
-    g_hero_aim_speed_start[0] = 0;
+    g_chosen_head_item[0] = 0;
     g_hero.state.current = HERO_STATE_IDLE;
     g_hero.anim_frame_rate = 1.0f;
     hero_clear_queued_anim();

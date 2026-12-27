@@ -15,7 +15,6 @@
 #include "structs/gs_packet.h"
 
 extern char *g_moby_pool_start_l16 __attribute__((sda));
-extern char *D_L16_001B2B1C_2;
 
 /* runs the object's start-up state once and marks the four sub-objects it carries as alive */
 void moby_activate_linked(Moby *moby) {
@@ -28,7 +27,7 @@ void moby_activate_linked(Moby *moby) {
     if (moby->state != 1)
         return;
 
-    entry = (vars->linked_index << 8) + D_L16_001B2B1C_2;
+    entry = (vars->linked_index << 8) + g_moby_pool_start_l16;
     if (entry != 0) {
         entryState = *(u8 *)(entry + 0x20);
         if (entryState != 0xFE) {

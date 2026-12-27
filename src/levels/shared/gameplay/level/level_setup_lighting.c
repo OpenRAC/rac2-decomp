@@ -73,5 +73,5 @@ void level_setup_lighting(void *first, void *second, void *third) {
 }
 
 /* Reloaded at each search step in retail. */
-extern int * volatile g_menu_volatile_ptr __attribute__((sda));
+extern int * g_menu_volatile_ptr __attribute__((sda));
 extern MapOverlay g_map_overlay_state_l04;

@@ -28,12 +28,12 @@ void part_spawn_scaled_bolts_pal(Moby *object, s32 multiplier, f32 height) {
 }
 
 
-extern void resident_msg_box_init_localized(void);
+extern void msg_box_show_text_id(void);
 
 /* Resets the particle effects (PAL). */
 void part_reset_effects_pal(void)
 {
-    resident_msg_box_init_localized();
+    msg_box_show_text_id();
 }
 
 extern Moby *cam_moby_create_pal(char *, int, int, int, void *, void *, void *, unsigned char, float, float);

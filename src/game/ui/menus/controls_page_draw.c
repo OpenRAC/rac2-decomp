@@ -45,7 +45,7 @@ extern void SetupGifPaging(long arg0);
 /* External functions declared with exact aliases from task.externals */
 extern void SetupGifPaging(long param_1);
 
-/* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
+/* Draws the controls page of the menu. */
 int controls_page_draw(void)
 {
     SetupGifPaging(0);

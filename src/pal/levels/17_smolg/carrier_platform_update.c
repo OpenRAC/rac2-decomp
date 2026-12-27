@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/carrier_platform.h"
 #include "structs/path.h"
 #include "moby_classes.h"
 #include "structs/voice.h"
@@ -16,14 +17,6 @@
    and sway rates grow by 6/5. The platform height is a local of its own rather than a reuse of
    bob: PAL's longer live ranges would otherwise put it in $f23 instead of $f21. */
 
-typedef struct {
-    float bob_phase, bob_offset, sway_phase, tilt_phase;
-    int platform, passenger, destination, timer, path, flags;
-    float rise_time, fall_time, rise;
-    int motion_state, motion_timer;
-    float base_z, min_rise, max_rise, min_wait, max_wait, spin;
-    int sound, source, stopped, idle_sound;
-} CarrierVars;
 extern Moby *g_moby_pool_start_l17 MACRO_ADDR;
 extern int g_level_frame_count_l17[] __attribute__((sda));
 extern LevelPath *g_paths_l17[];

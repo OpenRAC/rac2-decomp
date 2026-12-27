@@ -15,11 +15,11 @@ extern int map_page_frame_draw();
 
 extern void planet_screen_draw_counters();
 
-extern char *func_L00_0042BAD0_6(u8 *);
+extern char *sprite_construct_l00(u8 *);
 
-extern char *func_L00_0042BFF8_5(u8 *);
+extern char *icon_construct_l00(u8 *);
 
-extern char *func_L00_0042C290_6(u8 *);
+extern char *label_construct_l00(u8 *);
 
 extern unsigned long long option_list_construct(u8 *);
 
@@ -327,13 +327,13 @@ int small_grid_update(UiSmallGrid *self, unsigned int buttons, D001fce0 *table)
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
 /* Sets up the eight parts of a tabbed menu and returns it. */
 u8 *tab_screen_construct(UiTabScreen *self) {
-    func_L00_0042BAD0_6(self);
-    func_L00_0042BAD0_6(&self->frame);
-    func_L00_0042BAD0_6(&self->inner);
-    func_L00_0042BAD0_6(&self->border);
-    func_L00_0042BAD0_6(&self->cursor);
-    func_L00_0042BFF8_5(&self->icon);
-    func_L00_0042C290_6(&self->title);
+    sprite_construct_l00(self);
+    sprite_construct_l00(&self->frame);
+    sprite_construct_l00(&self->inner);
+    sprite_construct_l00(&self->border);
+    sprite_construct_l00(&self->cursor);
+    icon_construct_l00(&self->icon);
+    label_construct_l00(&self->title);
     option_list_construct(&self->list);
     return self;
 }

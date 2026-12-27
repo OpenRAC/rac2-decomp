@@ -29,7 +29,7 @@ extern int *g_map_id_list __attribute__((sda));
 extern int g_current_map_index;
 extern unsigned char g_has_mapper, g_map_unlocked_flags[];
 extern char g_map_occlusion_data[];
-extern int map_find_cache_slot_by_id(int), map_is_entry_available(int), map_choose_slot_to_reuse(void);
+extern int map_find_cache_slot_by_id(int), map_is_on_disc(int), map_choose_slot_to_reuse(void);
 extern int release_menu_stream_buffer(int);
 extern void map_decode_occlusion(int, void *, void *), map_build_mask_bitmap(int, void *, void *);
 extern void flush_pending_texture_uploads(void), map_layout_markers(int, int);
@@ -37,7 +37,7 @@ extern int map_select_first_usable_slot(void), PickNextMap(void);
 
 /* map_page_update_us2, the USA v2.00 copy of map_page_update: the same C, except that both
    map_set_current_and_refresh calls also run when g_current_map_index is zero, and the last test first asks
-   map_is_entry_available about the current level. */
+   map_is_on_disc about the current level. */
 /* Updates the map screen: handles the buttons (close, back, switch map, play the map movie), then loads and draws the chosen map image and streams the next map in. */
 int map_page_update_us2(int unused_arg)
 {
@@ -188,7 +188,7 @@ close_map:
         }
     }
     slot = map_find_cache_slot_by_id(id);
-    if (map_is_entry_available(g_map_overlay_state.level) && g_map_overlay_state.level != g_map_overlay_state.loaded_level && !g_music_state.read_state && slot == -1 && stream_slot == slot)
+    if (map_is_on_disc(g_map_overlay_state.level) && g_map_overlay_state.level != g_map_overlay_state.loaded_level && !g_music_state.read_state && slot == -1 && stream_slot == slot)
         map_choose_slot_to_reuse();
     return 0;
 }

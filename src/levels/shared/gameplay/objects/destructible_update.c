@@ -33,23 +33,23 @@ void destructible_update(Moby *self, char *state)
             vars->knock.speed = PER_SEC(8);
             vars->knock.rise_speed = PER_SEC(7);
             aim.in = *(VecQuad *)attacker->push;
-            vec_resolve_direction((char *)&aim.in, (char *)aim.out, (u8 *)vars + 0x78, (u8 *)vars + 0x7C);
+            vec_resolve_direction((char *)&aim.in, (char *)aim.out, &vars->knock.speed, &vars->knock.rise_speed);
             moby_init_launched_object(self, &vars->knock, 3, 1, 0, aim.out[0]);
             if (1.0f <= hitAmount) {
-                vars->unk_057 = 0x78;
+                vars->fade.color[0] = 0x78;
                 self->state = SPAWNER_IS_HIT;
                 anim_start_blended(self, 2, 0, 0);
             } else {
-                vars->unk_057 = 0x78;
+                vars->fade.color[0] = 0x78;
             }
         } else {
             self->flags &= ~MOBY_IS_TARGET;
-            vars->unk_057 = 0xFA;
+            vars->fade.color[0] = 0xFA;
             self->state = SPAWNER_IS_KNOCKED_AWAY;
             vars->knock.speed = PER_SEC(11);
             vars->knock.rise_speed = PER_SEC(7);
             aim.in = *(VecQuad *)attacker->push;
-            vec_resolve_direction((char *)&aim.in, (char *)(aim.out + 1), (u8 *)vars + 0x78, (u8 *)vars + 0x7C);
+            vec_resolve_direction((char *)&aim.in, (char *)(aim.out + 1), &vars->knock.speed, &vars->knock.rise_speed);
             moby_init_launched_object(self, &vars->knock, 3, 1, 0, aim.out[1]);
             vars->knock.top_anim_time = 5.0f;
             vars->knock.land_anim_time = 10.0f;
@@ -57,8 +57,8 @@ void destructible_update(Moby *self, char *state)
                 anim_start_blended(self, 3, 0, 0);
             SetDeathBits(self, 0, 3);
         }
-        gfx_start_color_fade(self, (u8 *)vars + 0x50);
+        gfx_start_color_fade(self, &vars->fade);
     }
     self->hit_slot = MOBY_NO_HIT;
-    gfx_update_color_fade(self, (u8 *)vars + 0x50);
+    gfx_update_color_fade(self, &vars->fade);
 }

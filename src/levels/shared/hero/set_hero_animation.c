@@ -51,7 +51,7 @@ void set_hero_animation(s32 seq, s32 frame, float speed)
         FlushCache(0);
         qcopy(g_blend_matrices_l00 + id * 16, obj);
         if (obj->seq != 0xFF)
-            obj->unk_A9 = obj->seq;
+            obj->blend_from_seq = obj->seq;
         qcopy(g_blend_matrices_l00 + id * 16, obj->unk_80);
         obj->seq = 0xFF;
         obj->frame = id;

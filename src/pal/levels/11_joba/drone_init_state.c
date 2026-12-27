@@ -63,13 +63,13 @@ void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
 
     value = (float)vars->info.max_health;
     vars->mode = is_arena_mode;
-    vars->unk_1EC = 0;
+    vars->has_aimed = 0;
     vars->info.morph = 1;
     vars->info.health = value;
     if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 8);
     flags = moby->flags;
-    moby->unk_7F = 0;
+    moby->death_count = 0;
     moby->flags = (flags | 0x1000) & 0xFFB9;
     definition = moby->pclass;
     cache = definition->collision;
@@ -111,8 +111,8 @@ void drone_reset_to_idle_pal(Moby *moby)
             snd_stop_voice(voice_index);
     }
     vars->slot = -1;
-    if (vars->unk_1EC == 1) {
-        vars->unk_1EC = 0;
+    if (vars->has_aimed == 1) {
+        vars->has_aimed = 0;
         arena_add_waiting_fighter(moby->parent, moby->oclass);
     }
     if (moby->in_view != 0) {
@@ -125,7 +125,7 @@ void drone_reset_to_idle_pal(Moby *moby)
     moby->flags = (moby->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
     moby->collision = 0;
     moby->in_view = 0;
-    vars->unk_1EC = 0;
+    vars->has_aimed = 0;
     vars->target = 0;
 }
 
@@ -170,7 +170,7 @@ void fighter_update_contacts_pal(Moby *obj)
             hit = moby_get_hit(obj, 0x10000, 1);
             if (hit && (other = hit->source) && !obj->in_view) {
                 if (other->oclass == MOBY_CLASS_JOBA_COMBAT_ACTOR || other->oclass == MOBY_CLASS_BEAM_HAZARD)
-                    *(s32 *)&hit->damage = 0;
+                    hit->damage = 0;
             }
             if (moby_apply_damage_to_object_pal(obj, state->contact, 0) == 5) {
                 state->fE0 = 0;

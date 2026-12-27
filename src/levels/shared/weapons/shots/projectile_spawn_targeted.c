@@ -126,8 +126,8 @@ Moby *projectile_spawn_targeted(Moby *owner, char *pos, Moby *target, char *arg,
         if (target) {
             TargetInfo *target_vars = moby_get_target_info(target);
             if (target_vars) {
-                *(unsigned short *)&target_vars->unk_1E |= 0x80;
-                if (target_vars->unk_0B[0])
+                target_vars->flags |= 0x80;
+                if (target_vars->stops_homing)
                     data->enabled = 0;
             }
         }

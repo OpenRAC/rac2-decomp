@@ -41,7 +41,8 @@ typedef struct SiberiusGroupEntityVars {
     /* 0x242 */ s16 timer_242;
     /* 0x244 */ u8 pad_244[0xC];
     /* 0x250 */ f32 height_offset;
-    /* 0x254 */ u8 pad_254[0xC];
+    /* 0x254 */ f32 length_speeds[2];
+    /* 0x25C */ u8 pad_25C[0x4];
     /* 0x260 */ void *platform;
     /* 0x264 */ s32 slot;
     /* 0x268 */ u8 pad_268[0x18];

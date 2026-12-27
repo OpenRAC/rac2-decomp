@@ -49,7 +49,7 @@ void feltzin_enemy_a_update_pal(Moby *object)
             space_add_enemy_kind(object, 0, 0, 0);
         return;
     }
-    info = (FeltzinEnemyTarget *)moby_get_motion_data(object);
+    info = (FeltzinEnemyTarget *)moby_get_flight_motion(object);
     if (info->is_active == 0)
         return;
     {
@@ -99,7 +99,7 @@ void feltzin_enemy_init_position_pal(Moby *obj)
 
     obj->state = 1;
     obj->flags = obj->flags | MOBY_OWN_MATRIX;
-    moby_get_motion_data(obj)->max_health = 0x14;
+    moby_get_flight_motion(obj)->max_health = 0x14;
     space_enemy_spawn_pal(obj, 1);
     table = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     state->sound_26C = -1;
@@ -123,7 +123,7 @@ void feltzin_enemy_fire_burst_shot_pal(Moby *object)
     FeltzinEnemyAVars *state = object->pvars;
     FlightMotion *info;
 
-    info = moby_get_motion_data(object);
+    info = moby_get_flight_motion(object);
     if (info == 0)
         return;
     if (info->target == 0)
@@ -178,7 +178,7 @@ void feltzin_enemy_b_update_pal(Moby *object)
         }
         return;
     }
-    r = moby_get_motion_data(object);
+    r = moby_get_flight_motion(object);
     if (r->is_active == 0)
         return;
     if (state->left_engine == 0 && state->right_engine == 0) {

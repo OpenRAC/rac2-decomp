@@ -32,7 +32,7 @@ extern void robot_pick_random_walk_target(u8 *, void *);
 extern void flamethrower_robot_save_state_turn(u8 *);
 extern void moby_set_anim_type_three_pal(void *, s32, s32);
 extern void flamethrower_robot_knock_out_pal(u8 *);
-extern s32 arena_get_state_word(char *);
+extern s32 arena_get_wave(char *);
 extern int moby_step_at_own_position_factor_pal(void *, float);
 extern s32 moby_turn_toward_target_and_step_pal(char *, float *, float);
 extern s32 moby_step_controller_pal(void *, void *, float);
@@ -119,7 +119,7 @@ void flamethrower_robot_update_l02_pal(Moby *object)
         break;
     }
     case FLAMETHROWER_ROBOT_WAS_HIT: {
-        s32 flags = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
+        s32 flags = moby_update_hit_reaction(object, &state->reaction.fade.timer);
         if ((object->seq == 16 && math_random_int_below(30) == 0) || (flags & 1)) {
             moby_set_anim_type_three_pal(object, 0, -1);
             flamethrower_robot_knock_out_pal(object);
@@ -139,7 +139,7 @@ void flamethrower_robot_update_l02_pal(Moby *object)
             if (object->next_seq != 10) anim_start_blended_pal(object, 10, 0, 8);
             object->command = 1;
         } else if (object->command == 1) {
-            if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent))) {
+            if (coll_point_inside_record_volume(object->position, arena_get_wave(object->parent))) {
                 moby_set_state(object, FLAMETHROWER_ROBOT_WALKS_ABOUT, FLAMETHROWER_ROBOT_WAITS);
                 state->move.area_path = cam_hook_return_minus_one(object->parent);
             }

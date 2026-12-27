@@ -15,7 +15,7 @@ typedef struct SwayingFloaterVars {
     /* 0x1C */ f32 second_speed;
     /* 0x20 */ f32 drift[4];
     /* 0x30 */ s32 is_still;
-    /* 0x34 */ u8 pad_34[0x4];
+    /* 0x34 */ f32 turn_velocity;
     /* 0x38 */ f32 accel;
     /* 0x3C */ f32 max_speed;
 } SwayingFloaterVars;

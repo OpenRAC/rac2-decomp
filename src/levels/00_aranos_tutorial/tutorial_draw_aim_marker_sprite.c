@@ -96,7 +96,7 @@ void tutorial_draw_aim_marker_sprite(int unused, float *pos, int color, int firs
 /* Tutorial prompts, interaction locks and traversal visibility. */
 extern UsageStat g_subtitle_history[];
 extern unsigned short g_tutorial_flag_third[],g_tutorial_flag_first[],g_tutorial_flag_second[];
-extern int g_player_stats __attribute__((sda)),g_menu_choice_table __attribute__((sda));
+extern int g_player_stats __attribute__((sda)),g_chosen_items __attribute__((sda));
 extern unsigned char *g_moby_list_head_l00 __attribute__((sda));
 extern SubtitleState g_subtitle_state_l00;
 /* Shows tutorial help prompts when the hero reaches the matching trigger area, and locks interaction while a prompt is up. */
@@ -117,11 +117,11 @@ void tutorial_prompt_trigger_update(Moby *object) {
         }
         if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_00) && !g_subtitle_state_l00.state && g_subtitle_state_l00.pending==-1 && !g_subtitle_history[2].count) subtitle_request_voice_line(0x9ab,2);
         if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_04) && !g_subtitle_state_l00.state && g_subtitle_state_l00.pending==-1 && !g_subtitle_history[3].count && !g_subtitle_history[4].count) {
-            if(g_menu_choice_table==30) subtitle_request_voice_line(0x9ac,3);
-            else if(g_menu_choice_table==42) subtitle_request_voice_line(0x9ad,4);
+            if(g_chosen_items==30) subtitle_request_voice_line(0x9ac,3);
+            else if(g_chosen_items==42) subtitle_request_voice_line(0x9ad,4);
         }
         if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_0C) && !g_subtitle_state_l00.state && g_subtitle_state_l00.pending==-1 && !g_subtitle_history[7].count && !g_subtitle_history[8].count && !g_subtitle_history[9].count && moby_count_group_not_in_state(zones->watched_group,-1)) {
-            if(g_menu_choice_table==42) subtitle_request_voice_line(0x9b0,7);
+            if(g_chosen_items==42) subtitle_request_voice_line(0x9b0,7);
             else if(g_tutorial_flag_third[0]) subtitle_request_voice_line(0x9b1,8);
             else subtitle_request_voice_line(0x9b2,9);
         }
@@ -231,7 +231,7 @@ void part_spawn_three_bursts(unsigned char *moby)
         first->draw_range = FloatToInt(4.0f) + 112;
         *(int *)(particle1 + 4) = 2;
         particle1[0xA] = 0xDF;
-        particle1[0xB] = *(unsigned char *)&first->timer;
+        particle1[0xB] = first->timer;
     }
     second = SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, spin, velocity, 630000.0f, 0xDF204080, 0);
     if (second) {
@@ -240,7 +240,7 @@ void part_spawn_three_bursts(unsigned char *moby)
         first->draw_range = FloatToInt(4.0f) + 112;
         *(int *)(particle2 + 4) = 2;
         particle2[0xA] = 0xDF;
-        particle2[0xB] = *(unsigned char *)&first->timer;
+        particle2[0xB] = first->timer;
     }
     third = SpawnSpinningSparkParticle(pos, 0.05f, 1.0f, 0.97f, 16, velocity, 315000.0f, 0xDFFFFFFF, 0);
     if (third) {
@@ -252,7 +252,7 @@ void part_spawn_three_bursts(unsigned char *moby)
         third->spin = math_random_int_below(255);
         *(int *)(particle3 + 4) = 2;
         particle3[0xA] = 0xDF;
-        particle3[0xB] = *(unsigned char *)&first->timer;
+        particle3[0xB] = first->timer;
     }
 }
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/notak_trail_projectile.h"
 #include "structs/hit_info.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
@@ -23,12 +24,6 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/particles.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakProjectileDrawVars {
-    /* 0x00 */ u8 pad_00[0x48];
-    /* 0x48 */ s32 unk_48;
-} NotakProjectileDrawVars;
 
 extern Moby *g_moby_pool_start_l06 MACRO_ADDR;
 extern short g_trail_active_timers[] __attribute__((sda));
@@ -122,7 +117,7 @@ char *chained_segment_spawn(Moby *moby)
             segment_vars = segment->pvars;
             segment->scale = moby->scale;
             segment->light = moby->light;
-            *(char **)&segment_vars->sound = moby;
+            segment_vars->sound = moby;
             segment_vars->linked_moby = vars->linked_moby;
             seg_length = vars->seg_length;
             segment_vars->seg_length = seg_length;
@@ -152,7 +147,7 @@ char *chained_segment_spawn(Moby *moby)
 /* Draws every active ribbon trail of the projectile, then its glowing sprite. */
 void projectile_draw_trails(Moby *moby)
 {
-    NotakProjectileDrawVars *vars = moby->pvars;
+    NotakTrailProjectileVars *vars = moby->pvars;
     char *trail = g_trail_vertex_buffer;
     short *alpha_timers = g_trail_alpha_timers;
     short *active_timers = g_trail_active_timers;
@@ -163,7 +158,7 @@ void projectile_draw_trails(Moby *moby)
             float alpha_float = IntToFloat(*alpha_timers);
             int alpha = FloatToInt(alpha_float);
 
-            DrawNotakRibbonWithHalo(trail + vars->unk_48 * 0x180, alpha, alpha, 0.025f, 0.5f, 0.2f, 4);
+            DrawNotakRibbonWithHalo(trail + vars->trail_slot * 0x180, alpha, alpha, 0.025f, 0.5f, 0.2f, 4);
         }
         trail += 0x40;
         alpha_timers++;
@@ -642,7 +637,7 @@ void linked_trigger_update(Moby *moby)
         if (second_moby->state == MOBY_DELETED) {
             break;
         }
-        cam_lock_entry(vars->camera);
+        cam_start_path(vars->camera);
         moby->state = first_state;
         break;
     }

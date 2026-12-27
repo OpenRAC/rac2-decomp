@@ -29,7 +29,7 @@ typedef struct {
 extern void anim_start_blended_pal(void *, int, int, int);
 extern u8 g_item_slot_to_record[];
 extern PlayerStats g_player_stats __attribute__((sda));
-extern int g_menu_choice_table[] __attribute__((sda));
+extern int g_chosen_items[] __attribute__((sda));
 extern int g_item_ammo_counts[];
 extern int g_play_frame_count_l00[] __attribute__((sda)), g_level_frame_count_l00[] __attribute__((sda));
 extern HeroItemDefinition g_weapon_table_l00[];
@@ -47,7 +47,7 @@ void SpawnHeroItemMobies_pal(void)
         int saved, i;
 
         if (!id) {
-            if (g_player_stats.holds_wrench || (saved = g_menu_choice_table[0]) == 0)
+            if (g_player_stats.holds_wrench || (saved = g_chosen_items[0]) == 0)
                 id = 10;
             else
                 id = saved;
@@ -83,11 +83,11 @@ void SpawnHeroItemMobies_pal(void)
     if (!g_hero.items[3].moby) {
         int id = g_hero.selected_item[3];
         if (!id) {
-            id = g_menu_choice_table[3];
+            id = g_chosen_items[3];
             if (!id || id == 8 || id == 4) {
                 id = g_player_stats.has_thruster_pack ? 3 : 2;
                 if (id)
-                    g_menu_choice_table[3] = id;
+                    g_chosen_items[3] = id;
             }
         }
         g_hero.items[3].item_id = id;
@@ -133,7 +133,7 @@ void SpawnHeroItemMobies_pal(void)
     }
     if (!g_hero.items[2].moby && !disabled) {
         Moby *slotMoby;
-        int id = g_menu_choice_table[2];
+        int id = g_chosen_items[2];
 
         if (!id)
             id = 47;
@@ -169,9 +169,9 @@ void SpawnHeroItemMobies_pal(void)
     }
     if (!g_hero.items[1].moby && !disabled) {
         if (g_level_frame_count_l00[0] < 3)
-            g_hero.items[1].item_id = g_menu_choice_table[1] = g_player_stats.second_item;
+            g_hero.items[1].item_id = g_chosen_items[1] = g_player_stats.second_item;
         else
-            g_hero.items[1].item_id = g_menu_choice_table[1];
+            g_hero.items[1].item_id = g_chosen_items[1];
         if (!g_hero.items[1].item_id)
             g_hero.items[1].item_id = ITEM_GRINDBOOTS_52;
         moby = CreateMoby((&g_weapon_table_l00[g_item_slot_to_record[g_hero.items[1].item_id]])->object);

@@ -67,14 +67,14 @@ s32 hero_get_idle_anim(s32 arg);
 u32 math_return_argument_l00(u32 param_1);
 void hero_play_footstep_effect_pal(void);
 void hero_play_footstep_sound_dust_pal(s32 kind, s32 side, s32 play_sound, s32 duration);
-void hero_clear_tracked_slots(void);
+void hero_stop_slot_sounds(void);
 float AdjustHeroAnimationSpeedForTargetFrame(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
 void part_emit_hero_dust_and_debris_pal(s32 dust, s32 debris, s32 model);
 s32 hero_test_reach_blend(f32 *out, f32 scale, f32 amount);
 s32 hero_find_ledge_grab_pal(s8 *, s8 *, s8 *);
 s32 hero_slot_item_id(s32 index);
 void cancel_hero_item_animation_pal(void);
-void hero_record_play_counters_pal(void);
+void hero_record_death_pal(void);
 s32 moby_is_wrench(u8 *object);
 s32 hero_is_turned_past_angle(f32 x);
 s32 math_is_below_plane_within_depth(f32 value);
@@ -90,7 +90,7 @@ s32 hero_check_fall_transition(void);
 s32 ProcessHeroEquippedItemInput_pal(void);
 s32 hero_try_start_move_from_buffer_pal(s32 arg0, s32 arg1);
 void hero_update_anim_scale_pal(void);
-void hero_clear_target_flags(void);
+void hero_end_fidget(void);
 s32 hero_choose_idle_anim_pal(s32 *selected);
 void hero_choose_next_move_after_landing_l00_pal(void);
 s32 hero_choose_jump_or_roll_move_pal(void);
@@ -108,7 +108,7 @@ void hero_set_dust(s16, u8, u8, u8, f32, f32);
 f32 cam_get_view_space_height(s8 *in);
 void cam_set_view_space_height(void *dst, void *src, f32 k);
 f32 EvaluateQuantizedHeight(f32 *a0, f32 *a1, s32 *out, f32 scale);
-void module_call_table_handler(s32 argument);
+void hud_show_bolts_for_l00(s32 argument);
 void ui_show_meter_l00_pal(s32 argument);
 f32 math_compute_falling_step_offset(f32 *a0, f32 *a1, s32 *a2, f32 factor);
 f32 weapon_compute_shot_launch_speed(f32 *a, f32 *b, f32 *out, f32 d, f32 e);
@@ -173,7 +173,7 @@ void hero_decide_todano_state_pal(void) {
                 }
                 hud_set_slot_contents(0x23, 0, menu_init_panel_layout_pal, weapon_wheel_update_select_pal, weapon_wheel_draw_pal, 0, 0);
                 ui_show_meter_l00_pal(0x12C);
-                module_call_table_handler(0x96);
+                hud_show_bolts_for_l00(0x96);
                 break;
             case HERO_AS_CLANK:
                 hud_set_slot_contents(0x23, 0, weapon_wheel_init_pal, UpdateRadialMenuSelection_pal, DrawRadialSelectorPanel_pal, 0, 0);
@@ -357,7 +357,7 @@ void hero_decide_todano_state_pal(void) {
             break;
         }
         if (g_hero.anim_flags & MOBY_ANIM_ENDED) {
-            hero_clear_target_flags();
+            hero_end_fidget();
             hero_set_move_state_l12_pal(HERO_STATE_IDLE, 1);
         }
         break;
@@ -365,7 +365,7 @@ void hero_decide_todano_state_pal(void) {
         if (g_hero.state_timer < 8) {
             break;
         }
-        hero_clear_target_flags();
+        hero_end_fidget();
         if (g_hero.air_frames != 0) {
             hero_set_move_state_l12_pal(HERO_STATE_FALL, 1);
             break;
@@ -397,7 +397,7 @@ void hero_decide_todano_state_pal(void) {
                 FastDecTimer(&g_hero.death_hold_timer);
                 return;
             }
-            hero_record_play_counters_pal();
+            hero_record_death_pal();
             return;
         }
         break;
@@ -405,7 +405,7 @@ void hero_decide_todano_state_pal(void) {
         if (g_hero.state_timer < 0xB8) {
             break;
         }
-        hero_record_play_counters_pal();
+        hero_record_death_pal();
         return;
     case HERO_STATE_SWIM:
     case HERO_STATE_HYDRO_PACK_DASH:
@@ -935,43 +935,43 @@ void hero_decide_todano_state_pal(void) {
                         hero_set_move_state_l12_pal(HERO_STATE_QUICKSAND_JUMP, 1);
                     }
                     if (g_hero.motion.pos[2] < (g_hero.sink_surface_z - 1.2f)) {
-                        hero_record_play_counters_pal();
+                        hero_record_death_pal();
                         return;
                     }
                     if (g_hero.state_timer < 0x8F) {
                         break;
                     }
-                    hero_record_play_counters_pal();
+                    hero_record_death_pal();
                     return;
                 case HERO_STATE_DEADLY_GROUND_SINK:
                     if (g_hero.motion.pos[2] < (g_hero.sink_surface_z - 1.2f)) {
-                        hero_record_play_counters_pal();
+                        hero_record_death_pal();
                         return;
                     }
                     if (g_hero.state_timer < 0x7E) {
                         break;
                     }
-                    hero_record_play_counters_pal();
+                    hero_record_death_pal();
                     return;
                 case HERO_STATE_BURN_DEATH:
                     if (g_hero.motion.pos[2] < (g_hero.sink_surface_z - 1.2f)) {
-                        hero_record_play_counters_pal();
+                        hero_record_death_pal();
                         return;
                     }
                     if (g_hero.state_timer < 0x54) {
                         break;
                     }
-                    hero_record_play_counters_pal();
+                    hero_record_death_pal();
                     return;
                 case HERO_STATE_CLANK_BURN_DEATH:
                     if (g_hero.motion.pos[2] < (g_hero.sink_surface_z - 0.8f)) {
-                        hero_record_play_counters_pal();
+                        hero_record_death_pal();
                         return;
                     }
                     if (g_hero.state_timer < 0x7E) {
                         break;
                     }
-                    hero_record_play_counters_pal();
+                    hero_record_death_pal();
                     return;
     case HERO_STATE_MAGNET_ATTACK:
         if ((f32)g_hero_state_params_l12[g_hero.attack_record].end_frame < g_hero.anim_frame) {
@@ -1240,7 +1240,7 @@ void hero_decide_todano_state_pal(void) {
     }
     case HERO_STATE_SLIP:
         if (g_hero.state_timer >= 0xFB) {
-            hero_record_play_counters_pal();
+            hero_record_death_pal();
         }
         if (g_hero.on_slip_ground == 0) {
             if (g_hero.air_frames != 0) {
@@ -1332,18 +1332,18 @@ void hero_decide_todano_state_pal(void) {
             if ((g_hero.state.prev_control_mode == HERO_MODE_LEVITATOR) || (g_hero.state.prev2_control_mode == HERO_MODE_LEVITATOR)) {
                 s32 t = g_hero.state_timer;
                 if (((y < 51.0f) && (t >= 0x1A)) || (t >= 0x1A) && (g_hero.wall_hit != 0) && ((g_hero.motion.displacement[2] >= 0.0f) || (g_hero.on_deadly_ground != 0))) {
-                    hero_record_play_counters_pal();
+                    hero_record_death_pal();
                     return;
                 }
             } else if ((y < 89.0f) || ((g_hero.state_timer >= 0x12) && (g_hero.wall_hit != 0) && (g_hero.motion.displacement[2] >= 0.0f))) {
-                hero_record_play_counters_pal();
+                hero_record_death_pal();
                 return;
             }
         }
         if (g_hero.state_timer < 0x65) {
             break;
         }
-        hero_record_play_counters_pal();
+        hero_record_death_pal();
         return;
     case HERO_STATE_LEVITATOR:
     {
@@ -1962,7 +1962,7 @@ void hero_decide_todano_state_pal(void) {
         break;
     case HERO_STATE_CLANK_SLIP:
         if (g_hero.state_timer >= 0xFB) {
-            hero_record_play_counters_pal();
+            hero_record_death_pal();
         }
         if (g_hero.on_slip_ground == 0) {
             if (g_hero.air_frames != 0) {
@@ -2150,11 +2150,11 @@ void hero_decide_todano_state_pal(void) {
     }
 end:
     if (saved_phase != g_hero.state.control_mode) {
-        hero_clear_tracked_slots();
+        hero_stop_slot_sounds();
     }
     previous_state = g_hero.state.prev;
     if (((previous_state == HERO_STATE_FIDGET) && (g_hero.state.current != HERO_STATE_FIDGET_END)) || ((previous_state == HERO_STATE_FIDGET_END) && (g_hero.fidget_moby != 0))) {
-        hero_clear_target_flags();
+        hero_end_fidget();
     }
     if (saved_substate != g_hero.state.step) {
         g_hero.step_frames = 0;

@@ -1,5 +1,5 @@
 #include "names.h"
-/* hero_set_objects_flag_bit in its own unit: the mode word is read through $gp, so the unit needs -G8
+/* hero_hide_mobys in its own unit: the mode word is read through $gp, so the unit needs -G8
    (given by its name). */
 #include "common.h"
 #include "globals/scene_playback_state.h"
@@ -17,14 +17,8 @@ extern HeroMobyDefault g_hero_moby_default;
 extern ScenePlaybackState g_scene_playback_state_l00;
 extern s32 g_current_game_mode_l00;
 
-/* Sets bit 0 of the halfword flags at +0x34 of the hero's main object, of the three objects of
-   each of the seven hero slots (slot 0 is skipped when hero_is_action_allowed says so; in mode 2 a
-   slot is skipped while a listed object has a zero +0xAA, in mode 6 slots 1 and 2 while the
-   guard state is 0 or 3) and of the trailing objects; then clears bits 0x41 of the first slot
-   object when the word at +0x1248 is 10, the mode is 0 and the object's +0x20 byte is set.
-   hero_clear_objects_flag_bit clears bit 0 of the same objects. */
-/* Turns on the same flag bit for the hero and all the objects attached to it, with a few exceptions for some modes. */
-void hero_set_objects_flag_bit(void)
+/* Hides the hero and everything that they carry. */
+void hero_hide_mobys(void)
 {
     Hero *base;
     HeroMobyDefault *guard;

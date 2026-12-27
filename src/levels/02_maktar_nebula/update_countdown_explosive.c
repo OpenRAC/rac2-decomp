@@ -37,15 +37,15 @@ void UpdateCountdownExplosive(Moby *self) {
     switch (self->state) {
     case 0:
         self->update_dist = 0xFF; self->flags |= MOBY_IS_TARGET;
-        state->talk_distance = 2.75f; state->radius = 0.333f;
-        state->unk_70 |= 6; self->state = 1;
+        state->push.hold_distance = 2.75f; state->radius = 0.333f;
+        state->push.flags |= 6; self->state = 1;
         self->position[2] = coll_probe_ground_height_below((self->position), 0, 0.5f) + 0.7f;
-        if (g_collision_hit_l02.moby) state->fuse_time = 14.5f;
-        else state->fuse_time = 10.0f;
+        if (g_collision_hit_l02.moby) state->push.use_distance = 14.5f;
+        else state->push.use_distance = 10.0f;
         qcopy(state->target_position,self->position);
         break;
     case 1:
-        pushable_moby_update(self, (char *)state + 0x50, 0.5f, 0.5f, 0.1f, -1);
+        pushable_moby_update(self, &state->push, 0.5f, 0.5f, 0.1f, -1);
         if (g_actor_stop_flag) { g_actor_stop_flag = 0; moby_set_state(self, 5, -1); break; }
         if (g_hero.lock_moby != self) break;
         g_moby_link_id = 0xFFFF; moby_set_state(self, 2, -1);
@@ -53,7 +53,7 @@ void UpdateCountdownExplosive(Moby *self) {
         break;
     case 2:
         if (moby_enters_state(self)) state->is_lit = 0;
-        pushable_moby_update(self, (char *)state + 0x50, 0.5f, 0.5f, 0.1f, -1);
+        pushable_moby_update(self, &state->push, 0.5f, 0.5f, 0.1f, -1);
         if (state->cuboid_index != -1 && g_hero.lock_moby == self) grab_target_update_highlight(self);
         timer = state->timer;
         if (timer % 60 == 10 || (timer < 120 && timer % 30 == 10)) snd_play_from_class_bank(1, 0, self, 0x1F9);

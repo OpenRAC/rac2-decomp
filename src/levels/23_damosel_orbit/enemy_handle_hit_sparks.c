@@ -8,15 +8,16 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "structs/moby_blocks.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselEnemyHandleVars {
-    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x000 */ u8 pad_000[0x20];
     /* 0x20 */ f32 damage_ratio;
-    /* 0x24 */ u8 pad_24[0x2];
+    /* 0x024 */ u8 pad_024[0x2];
     /* 0x26 */ s16 timer;
-    /* 0x28 */ u8 pad_28[0x11F];
-    /* 0x147 */ u8 unk_147;
+    /* 0x028 */ u8 pad_028[0x118];
+    /* 0x140 */ ColorFade fade;
 } DamoselEnemyHandleVars;
 
 /* enemy_handle_hit_sparks is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
@@ -75,8 +76,8 @@ void enemy_handle_hit_sparks(Moby *moby) {
         }
     }
     if (hit != 0) {
-        vars->unk_147 = 0xFF;
-        gfx_start_color_fade(moby, (char *)vars + 0x140);
+        vars->fade.color[0] = 0xFF;
+        gfx_start_color_fade(moby, &vars->fade);
         part_spawn_hit_sparks_l23(hit->source);
         if (vars->damage_ratio <= g_mothership_hit_damage_floor) {
             mothership_attach_hit_effect(hit);
@@ -122,5 +123,5 @@ void enemy_handle_hit_sparks(Moby *moby) {
             }
         }
     }
-    gfx_update_color_fade(moby, (char *)vars + 0x140);
+    gfx_update_color_fade(moby, &vars->fade);
 }

@@ -32,7 +32,7 @@ void hero_reset_for_area_start(void) {
             oldActor->flags &= ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS);
     }
     g_hero.vehicle_moby = 0;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     {
         Moby *actor = g_hero.own_moby;
         g_hero.moby = actor;

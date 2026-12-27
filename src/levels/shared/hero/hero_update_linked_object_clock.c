@@ -189,8 +189,8 @@ void hero_clear_objects_flag_bit(void)
     }
 }
 
-/* Set bit0 of the primary object's halfword flags and of the optional secondary object's flags */
-void hero_set_pair_flag_bit(void) {
+/* Hides the hero and the Clank on their back. */
+void hero_and_clank_hide(void) {
     Moby *primary = g_hero.moby;
     Moby *secondary;
     primary->flags |= MOBY_HIDDEN;
@@ -198,8 +198,8 @@ void hero_set_pair_flag_bit(void) {
     if (secondary) secondary->flags |= MOBY_HIDDEN;
 }
 
-/* Clear bit0 of the primary object's halfword flags and of the optional secondary object's flags */
-void hero_clear_pair_flag_bit(void) {
+/* Shows the hero and the Clank on their back again. */
+void hero_and_clank_show(void) {
     Moby *primary = g_hero.moby;
     Moby *secondary;
     primary->flags &= ~MOBY_HIDDEN;

@@ -1260,9 +1260,9 @@ void hero_update_state_handler(void) {
                 }
             }
         }
-        cam_set_limits_first(0.017f, 0.3f);
-        cam_set_limits_third(0.025f, 0.3f);
-        cam_set_limits_fourth(0.03f, 0.27f);
+        hero_set_base_joint_limits(0.017f, 0.3f);
+        hero_set_head_base_joint_limits(0.025f, 0.3f);
+        hero_set_head_joint_limits(0.03f, 0.27f);
         lean_angle = steer_roll * 27.0f;
         if (lean_angle > 1.7f) {
             lean_angle = 1.7f;
@@ -1369,7 +1369,7 @@ void hero_update_state_handler(void) {
                     if (bank_angle < -DEG(45)) {
                         bank_angle = -DEG(45);
                     }
-                    cam_set_limits_first(0.03f, 0.2f);
+                    hero_set_base_joint_limits(0.03f, 0.2f);
                     if (g_hero.grind_anim_variant != 0) {
                         (*(f32*)&g_hero_signed_value) = -bank_angle;
                     } else {
@@ -1383,9 +1383,9 @@ void hero_update_state_handler(void) {
             }
             if (item_poses_arm != 0) {
                 camera_blend = 0.3f;
-                cam_set_limits_fourth(0.017f, camera_blend);
-                cam_set_limits_second(0.027f, camera_blend);
-                cam_set_limits_third(0.027f, camera_blend);
+                hero_set_head_joint_limits(0.017f, camera_blend);
+                hero_set_neck_joint_limits(0.027f, camera_blend);
+                hero_set_head_base_joint_limits(0.027f, camera_blend);
                 aim_target = g_hero.grind_look_moby;
                 if (aim_target != 0) {
                     FastVecSub(vec_c, aim_target->position, g_hero.motion.pos);
@@ -1662,7 +1662,7 @@ block_807:
     case HERO_STATE_LEVITATOR:
         snd_update_slot_object(4, g_hero.moby, 0xD);
         gauge_angle = (f32) math_lerp_int(0x2D0, 0xB4, g_hero.levitator_power * 0.02f) * DEG_PER_SEC(1);
-        gauge_popup_show(2, math_update_angle_and_blend(&g_hero.levitator_gauge_angle, 0x60FFFFFF, 0x40FFC0A0, gauge_angle), 0, 1.0f - (g_hero.levitator_power * 0.02f));
+        gauge_popup_show(2, color_pulse(&g_hero.levitator_gauge_angle, 0x60FFFFFF, 0x40FFC0A0, gauge_angle), 0, 1.0f - (g_hero.levitator_power * 0.02f));
         button_held = g_pad_state.held & PAD_CROSS;
         if (g_hero.levitator_power == 0.0f) {
             button_held = 0;

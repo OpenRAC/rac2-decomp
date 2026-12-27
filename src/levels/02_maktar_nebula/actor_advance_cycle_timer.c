@@ -105,8 +105,8 @@ void cutscene_setup_camera(char *moby) {
     vec_clear_128(buf);
     SetCamera5Pose(g_cutscene_camera_pose_start, g_cutscene_camera_pose_end, 1, 0, 0);
     SetCamera5Mode(2, g_cutscene_camera_mode_arg);
-    object_copy_vector_to_selected(g_cutscene_camera_position);
-    cam_set_state_rotation(g_cutscene_camera_rotation_l02);
+    cam_set_pose_position(g_cutscene_camera_position);
+    cam_set_pose_rotation(g_cutscene_camera_rotation_l02);
 }
 
 extern char *g_arena_challenge_table_2[] __attribute__((sda));
@@ -218,13 +218,13 @@ void actor_pick_watched_entity(Moby *moby) {
     }
     if (go == 0)
         return;
-    if (*(s32 *)state->pad_044 == 0xFF)
+    if (state->enemy_group == 0xFF)
         return;
-    idList = (u16 *)g_moby_group_lists_l02[*(s32 *)state->pad_044];
+    idList = (u16 *)g_moby_group_lists_l02[state->enemy_group];
     if (idList == 0)
         return;
-    for (idPtr = idList; (*(s32 *)state->pad_044 & 0xFF) != 0xFF && *(s32 *)state->pad_044 <= g_moby_group_count_l02[0] && idPtr != 0 &&
-                ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == (u16 *)g_moby_group_lists_l02[*(s32 *)state->pad_044]);
+    for (idPtr = idList; (state->enemy_group & 0xFF) != 0xFF && state->enemy_group <= g_moby_group_count_l02[0] && idPtr != 0 &&
+                ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == (u16 *)g_moby_group_lists_l02[state->enemy_group]);
          idPtr++) {
         entity = (char *)g_moby_pool_start_l02[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)
@@ -244,9 +244,9 @@ void actor_pick_watched_entity(Moby *moby) {
         if (*cur != 0)
             return;
     }
-    for (idPtr = (u16 *)g_moby_group_lists_l02[*(s32 *)state->pad_044];
-         (*(s32 *)state->pad_044 & 0xFF) != 0xFF && *(s32 *)state->pad_044 <= g_moby_group_count_l02[0] && idPtr != 0 &&
-         ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == (u16 *)g_moby_group_lists_l02[*(s32 *)state->pad_044]);
+    for (idPtr = (u16 *)g_moby_group_lists_l02[state->enemy_group];
+         (state->enemy_group & 0xFF) != 0xFF && state->enemy_group <= g_moby_group_count_l02[0] && idPtr != 0 &&
+         ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == (u16 *)g_moby_group_lists_l02[state->enemy_group]);
          idPtr++) {
         entity = (char *)g_moby_pool_start_l02[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)
@@ -290,7 +290,7 @@ void scene_start_count_views(Moby *moby, int sceneKind) {
         savedWord = g_hero.pending_item[0];
         arena_start_announcer_message(moby, 7);
         give_item(0x26);
-        moby_handle_request_slot_state(0x26);
+        hero_equip_item(0x26);
         g_hero.pending_item[0] = savedWord;
     } else {
         switch (sceneKind) {

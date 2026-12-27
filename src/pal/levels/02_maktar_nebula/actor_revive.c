@@ -21,10 +21,10 @@ void actor_revive_pal(Moby *actor, int value) {
     actor->collision = actor->pclass->collision;
     state->reaction.phase = 0;
     actor->in_view = 1;
-    actor->unk_7F = 0;
+    actor->death_count = 0;
     actor->flags = (actor->flags | 0x1000) & 0xFFB8;
     {
-        char **slot = (char **)((char *)state + 0x4C0);
+        char **slot = (char **)(&state->target_4C0);
 
         for (i = 1; i >= 0; i--) {
             if (*slot != 0) {

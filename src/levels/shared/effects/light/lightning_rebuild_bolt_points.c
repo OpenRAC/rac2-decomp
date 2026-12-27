@@ -56,7 +56,7 @@ void lightning_rebuild_bolt_points(Moby *object)
     g_lightning_vertical_angle = FastAddRotations(g_lightning_vertical_angle, g_lightning_vertical_angle_rate);
     vec_clear_128(&position);
     state->unk_2C = g_lightning_point_count;
-    FastVecSub(&direction, &state->last_position, &state->pad_00);
+    FastVecSub(&direction, &state->last_position, state->position);
     vec_scale_to_length(&direction, &direction, 1.0f);
     FastVecScale(&step, &direction, scale);
     path = g_paths_l11[state->path];

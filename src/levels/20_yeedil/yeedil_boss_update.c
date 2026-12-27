@@ -138,7 +138,7 @@ void yeedil_boss_update(Moby *self) {
                 anim_start_blended(self, 0x13, 0, 0x14);
             }
             hero_moby = g_hero.moby;
-            moby_start_effect_from_entry(self, fast_arc_tan(hero_moby->position[0] - self->position[0], hero_moby->position[1] - self->position[1]));
+            moby_turn_to_yaw(self, fast_arc_tan(hero_moby->position[0] - self->position[0], hero_moby->position[1] - self->position[1]));
             if (self->anim_flags & MOBY_ANIM_ENDED) {
                 enemy_choose_next_state(self);
             }
@@ -226,7 +226,7 @@ void yeedil_boss_update(Moby *self) {
             }
             if (moby_get_anim_value(self) < 31.0f) {
                 { Moby *prey = pvars->prey;
-                moby_start_effect_from_entry(self, fast_arc_tan((prey->position[0]) - self->position[0], (prey->position[1]) - self->position[1])); }
+                moby_turn_to_yaw(self, fast_arc_tan((prey->position[0]) - self->position[0], (prey->position[1]) - self->position[1])); }
                 if (enemy_is_valid_target(self, pvars->prey) == 0) {
                     moby_set_state(self, YEEDIL_BOSS_STANDS, -1);
                 }
@@ -268,7 +268,7 @@ void yeedil_boss_update(Moby *self) {
                 }
                 pvars->state_delay = 0;
             }
-            moby_start_effect_from_entry(self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
+            moby_turn_to_yaw(self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
             pvars->last_frame = g_level_frame_count_l20[0];
             matrix_mul_vec3(vecs, g_yeedil_boss_local_vec, self->rot_rows);
             FastVecAdd(vecs, vecs, self->position);
@@ -561,7 +561,7 @@ void yeedil_boss_update(Moby *self) {
                 cuboid = &g_cuboids_l20[0][pvars->cuboid];
                 level_capture_checkpoint_state(cuboid->position, cuboid->rotation);
                 g_yeedil_boss_words[0] = 0;
-                hero_record_play_counters();
+                hero_record_death();
             }
             break;
         case YEEDIL_BOSS_WANDERS:

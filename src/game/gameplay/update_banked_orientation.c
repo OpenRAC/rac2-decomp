@@ -15,7 +15,7 @@ extern CameraSystem g_camera NOT_SDA;
 /* Tilts an object to lean into its turns, based on how it is moving. */
 void UpdateBankedOrientation(Moby *owner)
 {
-    FlightMotion *obj = moby_get_motion_data(owner);
+    FlightMotion *obj = moby_get_flight_motion(owner);
     Vec000 old;
     Vec000 temp;
     float sign;
@@ -59,7 +59,7 @@ void UpdateBankedOrientation(Moby *owner)
 /* Measures how fast the object is moving and caps it at the top speed. */
 void follower_limit_speed(unsigned char *owner)
 {
-    FlightMotion *data = moby_get_motion_data(owner);
+    FlightMotion *data = moby_get_flight_motion(owner);
     if (data) {
         char *vector = data->velocity;
         float length = FastVecLength(vector);

@@ -224,7 +224,7 @@ void activation_trigger_update(Moby *moby)
         if (!game_is_either_mode_two()) {
             g_activation_trigger_scene_flags[1] = 0;
             if (vars->unk_06 != -1) {
-                moby_mark_flag_and_append_to_list(vars->unk_06);
+                level_set_visited(vars->unk_06);
                 snd_play_indexed(vars->unk_06);
             }
             moby_set_state(moby, 4, -1);
@@ -264,9 +264,9 @@ void tv_screens_update_l01(Moby *moby)
         if (vars == 0)
             break;
         if (g_current_game_mode_l01 == 2)
-            math_store_angle_update_result(moby, vars + 0xC, (int)0x80AABED2, (int)0x80466464, DEG_PER_SEC(190));
+            moby_pulse_glow(moby, vars + 0xC, (int)0x80AABED2, (int)0x80466464, DEG_PER_SEC(190));
         else
-            math_store_angle_update_result(moby, vars + 0xC, (int)0x8096AAAA, (int)0x80466464, PER_SEC(DEG(130)));
+            moby_pulse_glow(moby, vars + 0xC, (int)0x8096AAAA, (int)0x80466464, PER_SEC(DEG(130)));
         break;
     }
 }

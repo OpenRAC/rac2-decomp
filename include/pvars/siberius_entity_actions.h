@@ -36,7 +36,7 @@ typedef struct SiberiusEntityActionsVars {
     /* 0x204 */ u8 pad_204[0xC];
     /* 0x210 */ AimTarget aim;
     /* 0x230 */ JointTurn joint7_turn;
-    /* 0x2B0 */ s32 unk_2B0;
+    /* 0x2B0 */ s32 area;
     /* 0x2B4 */ f32 unk_2B4;
     /* 0x2B8 */ s32 watched_group;
     /* 0x2BC */ s32 unk_2BC;

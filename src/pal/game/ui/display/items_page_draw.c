@@ -28,7 +28,7 @@ void DoGifPaging(void);
 
 /* External functions declared with exact aliases from task.externals */
 
-/* Draws a menu screen through one helper call between SetupGifPaging and DoGifPaging (PAL). */
+/* Draws the items page of the menu. */
 long long items_page_draw_pal(void)
 {
     SetupGifPaging(0LL);

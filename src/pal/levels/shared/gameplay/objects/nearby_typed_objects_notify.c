@@ -13,8 +13,8 @@
 #include "game/math.h"
 
 
-extern int D_L00_001B19C8_1[] __attribute__((sda));
-extern char *D_L00_001B1EA8_1[] __attribute__((sda));
+extern int g_level_frame_count_l00[] __attribute__((sda));
+extern char *g_moby_list_head_l00[] __attribute__((sda));
 extern float g_nearby_object_notify_range __attribute__((sda));
 
 extern int pickup_start_fly_if_idle_pal(char *a, char *b);
@@ -25,10 +25,10 @@ void nearby_typed_objects_notify_pal(Moby *arg)
 {
     Moby *o;
 
-    if ((D_L00_001B19C8_1[0] & 1) == 0)
+    if ((g_level_frame_count_l00[0] & 1) == 0)
         return;
 
-    for (o = D_L00_001B1EA8_1[0]; o != 0; o = o->next) {
+    for (o = g_moby_list_head_l00[0]; o != 0; o = o->next) {
         unsigned char state = o->state;
 
         if (state == MOBY_FREE)

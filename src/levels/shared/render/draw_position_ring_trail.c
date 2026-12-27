@@ -67,35 +67,35 @@ void DrawPositionRingTrail(Moby *self, float width)
     wideOffset.f[2] = narrowOffset.f[2] * 6.0f;
     gfx_init_sprite_packet_small_any(&core);
 
-    core.uv[0][0] = state->unk_58;
-    core.uv[0][1] = state->unk_5C;
-    core.uv[1][0] = state->unk_58;
-    core.uv[1][1] = state->unk_5C + 1.0f;
-    core.uv[2][0] = state->unk_58 + 1.0f;
-    core.uv[2][1] = state->unk_5C;
-    core.uv[3][0] = state->unk_58 + 1.0f;
-    core.uv[3][1] = state->unk_5C + 1.0f;
+    core.uv[0][0] = state->scroll_u;
+    core.uv[0][1] = state->scroll_v;
+    core.uv[1][0] = state->scroll_u;
+    core.uv[1][1] = state->scroll_v + 1.0f;
+    core.uv[2][0] = state->scroll_u + 1.0f;
+    core.uv[2][1] = state->scroll_v;
+    core.uv[3][0] = state->scroll_u + 1.0f;
+    core.uv[3][1] = state->scroll_v + 1.0f;
 
-    streak.uv[0][0] = state->unk_58;
+    streak.uv[0][0] = state->scroll_u;
     streak.uv[0][1] = 0.0f;
-    streak.uv[1][0] = state->unk_58;
+    streak.uv[1][0] = state->scroll_u;
     streak.uv[1][1] = 1.0f;
-    streak.uv[2][0] = state->unk_58 + 1.0f;
+    streak.uv[2][0] = state->scroll_u + 1.0f;
     streak.uv[2][1] = 0.0f;
-    streak.uv[3][0] = state->unk_58 + 1.0f;
+    streak.uv[3][0] = state->scroll_u + 1.0f;
     streak.uv[3][1] = 1.0f;
 
-    glow.uv[0][0] = state->unk_58;
+    glow.uv[0][0] = state->scroll_u;
     glow.uv[0][1] = 0.0f;
-    glow.uv[1][0] = state->unk_58;
+    glow.uv[1][0] = state->scroll_u;
     glow.uv[1][1] = 1.0f;
-    glow.uv[2][0] = state->unk_58 + 1.0f;
+    glow.uv[2][0] = state->scroll_u + 1.0f;
     glow.uv[2][1] = 0.0f;
-    glow.uv[3][0] = state->unk_58 + 1.0f;
+    glow.uv[3][0] = state->scroll_u + 1.0f;
     glow.uv[3][1] = 1.0f;
 
     /* Basis at the trail's head. */
-    qcopy_nc(&first, &state->pad_00);
+    qcopy_nc(&first, state->position);
     index = state->ring_head;
     qcopy_nc(&second, &g_lava_gun_ring_entries[index].position);
     FastVecSub(basis, &second, &first);

@@ -154,7 +154,7 @@ void PrepareVendorSelectionPreview(void)
         do {
             g_vendor_menu_state.model_pos[0] = -9.0f; g_vendor_menu_state.model_pos[1] = 4.5f; g_vendor_menu_state.model_pos[2] = -1.0f;
             g_vendor_menu_state.model_scale = 3.5f; g_vendor_menu_state.models_ready = 1;
-            g_vendor_menu_state.unk_09C = 0; g_vendor_menu_state.file_wanted = 0; g_vendor_menu_state.change_step = 0;
+            g_vendor_menu_state.is_model_bound = 0; g_vendor_menu_state.file_wanted = 0; g_vendor_menu_state.change_step = 0;
         } while (0);
     } else if (mode == 2) {
         int index = g_vendor_menu_state.selected;
@@ -204,7 +204,7 @@ void PrepareVendorSelectionPreview(void)
             g_vendor_menu_state.model_count++;
         }
         parts[g_vendor_menu_state.model_count++] = 0x10E30000;
-        g_vendor_menu_state.unk_0A4 = 0;
+        g_vendor_menu_state.stick_turn_timer = 0;
         value = g_vendor_menu_state.rows.ship_parts[index].mask;
         if (value == 0xC00 || value == 0x200 || value == 12 || value == 3 || value == 0x40) {
             g_vendor_menu_state.ship_goal_turn[0] = 0.346f; g_vendor_menu_state.ship_goal_turn[1] = 0.3227f; g_vendor_menu_state.ship_goal_turn[2] = -0.7141964f;
@@ -246,7 +246,7 @@ void PrepareVendorSelectionPreview(void)
                 refresh_moby_spatial_bounds(moby);
             }
         }
-        g_vendor_menu_state.models_ready = 1; g_vendor_menu_state.unk_09C = 0; g_vendor_menu_state.file_wanted = 0; g_vendor_menu_state.change_step = 0;
+        g_vendor_menu_state.models_ready = 1; g_vendor_menu_state.is_model_bound = 0; g_vendor_menu_state.file_wanted = 0; g_vendor_menu_state.change_step = 0;
         shop_set_message_text(((char *)GetLocalizedString(g_vendor_menu_state.rows.ship_parts[g_vendor_menu_state.selected].text)));
         armor = ((unsigned)g_vendor_menu_state.ship_look >> 16) & 0x1F;
         if (g_hero_moby_default.audio != armor) LoadDiscTableTexture(armor);
@@ -261,7 +261,7 @@ void PrepareVendorSelectionPreview(void)
             qcopy(g_vendor_menu_state.model_pos, g_shop_preview_position);
             if (g_display_mode_flag) g_vendor_menu_state.model_pos[2] -= 0.55f;
             moby->rotX = 0; moby->rotY = 0; moby->rotZ = 0;
-            g_vendor_menu_state.unk_09C = 0;
+            g_vendor_menu_state.is_model_bound = 0;
             refresh_moby_spatial_bounds(moby);
             g_vendor_menu_state.models_ready = 1; g_vendor_menu_state.file_wanted = 0;
             g_vendor_menu_state.change_step = 0;

@@ -26,10 +26,10 @@ void timed_state_effect_update_pal(Moby *object) {
     switch (object->state) {
     case 0:
         qcopy(state, object->position);
-        if (state->pool_index != -1 && state->unk_14)
-            route_set_node_enabled_flag(state->pool_index, object->position, 0);
+        if (state->route != -1 && state->blocks_route)
+            route_set_node_enabled_flag(state->route, object->position, 0);
         effect_init_moby_state_pal(object);
-        if ((*(unsigned long long *)&state->count & 0x1100000000ULL) == 0x1100000000ULL)
+        if ((*(unsigned long long *)&state->point_count & 0x1100000000ULL) == 0x1100000000ULL)
             moby_recenter_group_vertices(object);
         moby_set_state(object, 1, -1);
         break;
@@ -37,19 +37,19 @@ void timed_state_effect_update_pal(Moby *object) {
         if (moby_enters_state(object))
             qcopy(object->position, state);
         if (fast_dec_word_timer(&state->timer)) {
-            state->timer = state->unk_18;
+            state->timer = state->charge_time;
             moby_set_state(object, 2, -1);
         }
         break;
     case 2:
         if (fast_dec_word_timer(&state->timer)) {
-            state->timer = state->unk_1C;
+            state->timer = state->pulse_time;
             moby_set_state(object, 3, -1);
         }
         break;
     case 3:
         if (fast_dec_word_timer(&state->timer)) {
-            state->timer = state->unk_20;
+            state->timer = state->rest_time;
             moby_set_state(object, 1, -1);
         }
         break;
@@ -65,8 +65,8 @@ void timed_state_effect_update_pal(Moby *object) {
         position.values[2] = 1.0f;
         FastVecAdd(&position, &position, object->position);
         SpawnExplosion_pal(&position,0,0,0,0,0x14,0x2D,1,1.0f,20.0f,1,0,0,0);
-        if (state->pool_index != -1 && state->unk_14)
-            route_set_node_enabled_flag(state->pool_index, object->position, 1);
+        if (state->route != -1 && state->blocks_route)
+            route_set_node_enabled_flag(state->route, object->position, 1);
         g_timed_effect_id = 0xFFFF;
         handle = *(int *)&state->handle;
         if (handle != -1) {

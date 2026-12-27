@@ -44,7 +44,7 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
     if (radius > 0.0f) {
         {
             HitInfo message;
-            part_init_effect_record(&message, owner, flags, damage);
+            hit_info_init(&message, owner, flags, damage);
             message.kind = 2;
             message.strength = 1;
             message.source_class = (u16)owner->oclass;

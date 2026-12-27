@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/carrier_platform.h"
 #include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -6,12 +7,6 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "structs/gs_packet.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DrawIndexedRibbonSegmentsVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-} DrawIndexedRibbonSegmentsVars;
 
 extern int g_blend_field_a __attribute__((sda)), g_blend_field_b __attribute__((sda)), g_blend_field_c __attribute__((sda)), g_blend_field_d __attribute__((sda)), g_blend_field_e __attribute__((sda));
 extern int g_frame_color __attribute__((sda));
@@ -29,7 +24,7 @@ void DrawIndexedRibbonSegments(Moby *obj)
         u64 primitive, texture, flags, blend;
     } frame;
     Vec4 start, current, offset, delta, camera, side, world;
-    DrawIndexedRibbonSegmentsVars *state = obj->pvars;
+    CarrierVars *state = obj->pvars;
     float along, length, amount;
     u64 texture = GetEffectTextureDescriptor(15);
     u64 blend = (u64)g_blend_field_a | ((u64)g_blend_field_b << 2);
@@ -57,7 +52,7 @@ void DrawIndexedRibbonSegments(Moby *obj)
     matrix_mul_vec3(&offset, &offset, obj->rot_rows);
     add_vectors(&world, &offset, obj->position);
     {
-        unsigned int index = state->unk_10;
+        unsigned int index = state->platform;
         unsigned int address = index << 8;
         address += (unsigned int)g_moby_pool_start_l17;
         start.q = *(VecQuad *)(address + 0x10);

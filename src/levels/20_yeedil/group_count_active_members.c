@@ -88,7 +88,7 @@ void falling_debris_update_l20(Moby *moby) {
     state->fall_speed = state->fall_speed - state->gravity;
     FastVecScale(state, state, state->drag);
     coll_sweep_from_object(moby->parent, position, state->damage, 0x10001, 3.0f, 1.0f, 0, 1, 0);
-    if (fast_dec_word_timer((char *)state + 0x1C) != 0) {
+    if (fast_dec_word_timer(&state->frames_left) != 0) {
         DeleteMoby(moby);
     }
 }
@@ -209,7 +209,7 @@ void tumbling_debris_update(Moby *moby) {
     matrix_mul_vec3(&work[1], &work[2], moby->rot_rows);
     FastVecSub(&work[2], work, &work[1]);
     FastVecAdd(moby->position, moby->position, &work[2]);
-    if (fast_dec_word_timer((char *)state + 0x24) != 0) {
+    if (fast_dec_word_timer(&state->timer) != 0) {
         DeleteMoby(moby);
     }
 }
@@ -279,7 +279,7 @@ extern int g_current_map_index MACRO_ADDR;
    holds the address of each. */
 /* Updates a platform that rises when a switch is pressed and plays a sound as it starts moving. */
 void switch_platform_update(Moby *moby) {
-    static void * volatile tab[] = { &&c0, &&c1, &&c2, &&c3, &&c4 };
+    static void * tab[] = { &&c0, &&c1, &&c2, &&c3, &&c4 };
     YeedilSwitchPlatformVars *state;
     unsigned char sel;
 
@@ -338,7 +338,7 @@ extern unsigned char g_saved_mission_flags[];
    holds the address of each. */
 /* Updates a platform that rises when a switch is pressed, like the one above but silent. */
 void switch_platform_quiet_update(Moby *moby) {
-    static void * volatile tab[] = { &&c0, &&c1, &&c2, &&c3, &&c4 };
+    static void * tab[] = { &&c0, &&c1, &&c2, &&c3, &&c4 };
     SwitchPlatformQuietVars *state;
     unsigned char sel;
 

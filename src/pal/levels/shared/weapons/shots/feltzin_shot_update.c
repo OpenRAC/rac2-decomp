@@ -40,7 +40,7 @@ void feltzin_shot_update_pal(Moby *obj)
     int collision, i;
     float length;
     qcopy(&old, obj->position);
-    if (data->target && moby_get_motion_data(data->target)->is_active==1) {
+    if (data->target && moby_get_flight_motion(data->target)->is_active==1) {
         if (data->timer<FloatToInt(1.0f / data->unk_1C)-3) {
             length=FastVecLength(data);
             FastVecSub(data,(data->target)+0x10,obj->position);

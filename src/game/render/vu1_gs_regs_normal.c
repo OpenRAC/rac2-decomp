@@ -7,9 +7,9 @@ extern char g_vu1_preset_b_packet[];
 /* Queues a block of preset graphics data (table 2) for the vector unit. */
 void VU1_gsRegsNormal(void)
 {
-    *(int *)(*(char * volatile *)&g_dma_packet_cursor) = DMA_REF(3);
-    *(char **)(*(char * volatile *)&g_dma_packet_cursor + 4) = g_vu1_preset_b_packet;
-    *(int *)(*(char * volatile *)&g_dma_packet_cursor + 8) = 0;
-    *(int *)(*(char * volatile *)&g_dma_packet_cursor + 12) = VIF_DIRECT(3);
-    g_dma_packet_cursor = *(char * volatile *)&g_dma_packet_cursor + 16;
+    *(int *)(g_dma_packet_cursor) = DMA_REF(3);
+    *(char **)(g_dma_packet_cursor + 4) = g_vu1_preset_b_packet;
+    *(int *)(g_dma_packet_cursor + 8) = 0;
+    *(int *)(g_dma_packet_cursor + 12) = VIF_DIRECT(3);
+    g_dma_packet_cursor = g_dma_packet_cursor + 16;
 }

@@ -25,7 +25,7 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 
-extern s32 moby_get_sub_object_stored_value(s32);
+extern s32 moby_is_flight_active(s32);
 extern s32 g_listed_moby_table_base;
 extern u16 *g_listed_moby_group_lists[];
 
@@ -48,7 +48,7 @@ s32 list_count_objects_matching_value(Moby *object, s32 value) {
     do {
         offset = (*entry & 0x7FFF) << 8;
         if (moby_get_state_value(g_listed_moby_table_base + offset) == value) {
-            flag = moby_get_sub_object_stored_value(g_listed_moby_table_base + offset);
+            flag = moby_is_flight_active(g_listed_moby_table_base + offset);
             next = count + 1;
             count = (flag != 0) ? next : count;
         }

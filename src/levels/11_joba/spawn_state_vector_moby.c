@@ -323,7 +323,7 @@ void enemy_init_state(Moby *object, int mode, int active) {
     cache = definition->collision;
     object->flags = (flags | 0x1000) & 0xFFB9;
     object->collision = cache;
-    object->unk_7F = 0;
+    object->death_count = 0;
     if (state->was_hit != 0) {
         moby_set_state(object, JOBA_FLYER_CHASES, 3);
         object->flags |= 0x100;

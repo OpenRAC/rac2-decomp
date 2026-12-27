@@ -6,13 +6,13 @@
 #include "game/text.h"
 
 
-extern char *func_L00_0042BAD0_3(u8 *);
+extern char *sprite_construct_l00(u8 *);
 
-extern char *func_L00_0042BFF8_2(u8 *);
+extern char *icon_construct_l00(u8 *);
 
-extern char *func_L00_0042C290_3(u8 *);
+extern char *label_construct_l00(u8 *);
 
-extern unsigned long func_L00_004380E0_1(u8 *);
+extern unsigned long item_list_construct_l00(u8 *);
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
@@ -21,14 +21,14 @@ extern int item_list_fill(u8 *owner, const u8 *table);
 
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
 u8 *item_list_screen_construct(UiItemListScreen *menu) {
-    func_L00_0042BAD0_3(menu);
-    func_L00_0042BAD0_3(&menu->inner);
-    func_L00_0042BAD0_3(&menu->frame);
-    func_L00_0042BFF8_2(&menu->icon);
-    func_L00_0042C290_3(&menu->title_label);
-    func_L00_0042C290_3(&menu->text_label);
-    func_L00_0042C290_3(&menu->hint);
-    func_L00_004380E0_1(&menu->list);
+    sprite_construct_l00(menu);
+    sprite_construct_l00(&menu->inner);
+    sprite_construct_l00(&menu->frame);
+    icon_construct_l00(&menu->icon);
+    label_construct_l00(&menu->title_label);
+    label_construct_l00(&menu->text_label);
+    label_construct_l00(&menu->hint);
+    item_list_construct_l00(&menu->list);
     return menu;
 }
 

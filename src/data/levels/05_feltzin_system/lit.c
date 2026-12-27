@@ -1081,53 +1081,53 @@ f32 g_cam_second_b_y DATA_SECTION(D_L05_001B1A38) = {
 
 f32 g_cam_second_b_z DATA_SECTION(D_L05_001B1A3C) = 0;
 
-f32 D_L05_001B1A40 DATA_SECTION(D_L05_001B1A40) = {
+f32 g_ship_climb_stiffness DATA_SECTION(D_L05_001B1A40) = {
 #include "data_inc/D_L05_001B1A40.inc"
 };
 
-f32 D_L05_001B1A44 DATA_SECTION(D_L05_001B1A44) = {
+f32 g_ship_climb_damping DATA_SECTION(D_L05_001B1A44) = {
 #include "data_inc/D_L05_001B1A44.inc"
 };
 
-f32 D_L05_001B1A48 DATA_SECTION(D_L05_001B1A48) = 0;
+f32 g_ship_climb_max_step DATA_SECTION(D_L05_001B1A48) = 0;
 
-f32 D_L05_001B1A4C DATA_SECTION(D_L05_001B1A4C) = {
+f32 g_ship_yaw_stiffness DATA_SECTION(D_L05_001B1A4C) = {
 #include "data_inc/D_L05_001B1A4C.inc"
 };
 
-f32 D_L05_001B1A50 DATA_SECTION(D_L05_001B1A50) = {
+f32 g_ship_yaw_damping DATA_SECTION(D_L05_001B1A50) = {
 #include "data_inc/D_L05_001B1A50.inc"
 };
 
-f32 D_L05_001B1A54 DATA_SECTION(D_L05_001B1A54) = 0;
+f32 g_ship_yaw_max_step DATA_SECTION(D_L05_001B1A54) = 0;
 
-f32 D_L05_001B1A58 DATA_SECTION(D_L05_001B1A58) = {
+f32 g_ship_pitch_stiffness DATA_SECTION(D_L05_001B1A58) = {
 #include "data_inc/D_L05_001B1A58.inc"
 };
 
-f32 D_L05_001B1A5C DATA_SECTION(D_L05_001B1A5C) = {
+f32 g_ship_pitch_damping DATA_SECTION(D_L05_001B1A5C) = {
 #include "data_inc/D_L05_001B1A5C.inc"
 };
 
-f32 D_L05_001B1A64 DATA_SECTION(D_L05_001B1A64) = 0;
+f32 g_ship_pitch_max_step DATA_SECTION(D_L05_001B1A64) = 0;
 
 f32 g_ship_stick_deadzone DATA_SECTION(D_L05_001B1A68) = {
 #include "data_inc/D_L05_001B1A68.inc"
 };
 
-f32 D_L05_001B1A6C DATA_SECTION(D_L05_001B1A6C) = {
+f32 g_ship_yaw_limit DATA_SECTION(D_L05_001B1A6C) = {
 #include "data_inc/D_L05_001B1A6C.inc"
 };
 
-f32 D_L05_001B1A70 DATA_SECTION(D_L05_001B1A70) = {
+f32 g_ship_pitch_limit DATA_SECTION(D_L05_001B1A70) = {
 #include "data_inc/D_L05_001B1A70.inc"
 };
 
-f32 D_L05_001B1A74 DATA_SECTION(D_L05_001B1A74) = {
+f32 g_ship_race_yaw_limit DATA_SECTION(D_L05_001B1A74) = {
 #include "data_inc/D_L05_001B1A74.inc"
 };
 
-f32 D_L05_001B1A78 DATA_SECTION(D_L05_001B1A78) = {
+f32 g_ship_race_pitch_limit DATA_SECTION(D_L05_001B1A78) = {
 #include "data_inc/D_L05_001B1A78.inc"
 };
 
@@ -1143,23 +1143,23 @@ f32 g_ship_moby_scale_factor DATA_SECTION(D_L05_001B1A84) = {
 #include "data_inc/D_L05_001B1A84.inc"
 };
 
-f32 D_L05_001B1A88 DATA_SECTION(D_L05_001B1A88) = {
+f32 g_ship_lean_down_scale DATA_SECTION(D_L05_001B1A88) = {
 #include "data_inc/D_L05_001B1A88.inc"
 };
 
-f32 D_L05_001B1A8C DATA_SECTION(D_L05_001B1A8C) = {
+f32 g_ship_side_offset DATA_SECTION(D_L05_001B1A8C) = {
 #include "data_inc/D_L05_001B1A8C.inc"
 };
 
-f32 D_L05_001B1A90 DATA_SECTION(D_L05_001B1A90) = {
+f32 g_ship_up_offset_scale DATA_SECTION(D_L05_001B1A90) = {
 #include "data_inc/D_L05_001B1A90.inc"
 };
 
-f32 D_L05_001B1A94 DATA_SECTION(D_L05_001B1A94) = {
+f32 g_ship_bank_scale DATA_SECTION(D_L05_001B1A94) = {
 #include "data_inc/D_L05_001B1A94.inc"
 };
 
-f32 D_L05_001B1A98 DATA_SECTION(D_L05_001B1A98) = {
+f32 g_ship_aim_spring_length DATA_SECTION(D_L05_001B1A98) = {
 #include "data_inc/D_L05_001B1A98.inc"
 };
 
@@ -1167,47 +1167,47 @@ f32 g_ship_aim_length DATA_SECTION(D_L05_001B1A9C) = {
 #include "data_inc/D_L05_001B1A9C.inc"
 };
 
-u16 D_L05_001B1AA0 DATA_SECTION(D_L05_001B1AA0) = {
+u16 g_ship_laser_delay DATA_SECTION(D_L05_001B1AA0) = {
 #include "data_inc/D_L05_001B1AA0.inc"
 };
 
-u16 D_L05_001B1AA4 DATA_SECTION(D_L05_001B1AA4) = {
+u16 g_ship_missile_delay DATA_SECTION(D_L05_001B1AA4) = {
 #include "data_inc/D_L05_001B1AA4.inc"
 };
 
-u16 D_L05_001B1AA8 DATA_SECTION(D_L05_001B1AA8) = {
+u16 g_ship_mine_delay DATA_SECTION(D_L05_001B1AA8) = {
 #include "data_inc/D_L05_001B1AA8.inc"
 };
 
-s32 D_L05_001B1AAC DATA_SECTION(D_L05_001B1AAC) = {
+s32 g_ship_torpedo_delay DATA_SECTION(D_L05_001B1AAC) = {
 #include "data_inc/D_L05_001B1AAC.inc"
 };
 
-s32 D_L05_001B1AB0 DATA_SECTION(D_L05_001B1AB0) = {
+s32 g_ship_nuke_delay DATA_SECTION(D_L05_001B1AB0) = {
 #include "data_inc/D_L05_001B1AB0.inc"
 };
 
-f32 D_L05_001B1AB4 DATA_SECTION(D_L05_001B1AB4) = {
+f32 g_ship_aim_distance DATA_SECTION(D_L05_001B1AB4) = {
 #include "data_inc/D_L05_001B1AB4.inc"
 };
 
-f32 D_L05_001B1AB8 DATA_SECTION(D_L05_001B1AB8) = {
+f32 g_ship_aim_side_scale DATA_SECTION(D_L05_001B1AB8) = {
 #include "data_inc/D_L05_001B1AB8.inc"
 };
 
-f32 D_L05_001B1ABC DATA_SECTION(D_L05_001B1ABC) = {
+f32 g_ship_aim_up_scale DATA_SECTION(D_L05_001B1ABC) = {
 #include "data_inc/D_L05_001B1ABC.inc"
 };
 
-f32 D_L05_001B1AC0 DATA_SECTION(D_L05_001B1AC0) = {
+f32 g_ship_speed DATA_SECTION(D_L05_001B1AC0) = {
 #include "data_inc/D_L05_001B1AC0.inc"
 };
 
-f32 D_L05_001B1AC4 DATA_SECTION(D_L05_001B1AC4) = {
+f32 g_ship_boost_speed DATA_SECTION(D_L05_001B1AC4) = {
 #include "data_inc/D_L05_001B1AC4.inc"
 };
 
-f32 D_L05_001B1AC8 DATA_SECTION(D_L05_001B1AC8) = {
+f32 g_ship_race_boost_speed DATA_SECTION(D_L05_001B1AC8) = {
 #include "data_inc/D_L05_001B1AC8.inc"
 };
 
@@ -1215,11 +1215,11 @@ s32 g_ship_crash_recovery_time DATA_SECTION(D_L05_001B1ADC) = {
 #include "data_inc/D_L05_001B1ADC.inc"
 };
 
-s32 D_L05_001B1AE4 DATA_SECTION(D_L05_001B1AE4) = {
+s32 g_ship_hit_delay DATA_SECTION(D_L05_001B1AE4) = {
 #include "data_inc/D_L05_001B1AE4.inc"
 };
 
-s16 D_L05_001B1AE8 DATA_SECTION(D_L05_001B1AE8) = {
+s16 g_ship_roll_frames DATA_SECTION(D_L05_001B1AE8) = {
 #include "data_inc/D_L05_001B1AE8.inc"
 };
 
@@ -1227,17 +1227,17 @@ s16 g_ship_roll_delay_offset DATA_SECTION(D_L05_001B1AEC) = {
 #include "data_inc/D_L05_001B1AEC.inc"
 };
 
-s16 D_L05_001B1AF0 DATA_SECTION(D_L05_001B1AF0) = {
+s16 g_ship_warp_frames DATA_SECTION(D_L05_001B1AF0) = {
 #include "data_inc/D_L05_001B1AF0.inc"
 };
 
-s16 D_L05_001B1AF4 DATA_SECTION(D_L05_001B1AF4) = {
+s16 g_ship_warp_delay DATA_SECTION(D_L05_001B1AF4) = {
 #include "data_inc/D_L05_001B1AF4.inc"
 };
 
 s32 g_ship_enable_flag DATA_SECTION(D_L05_001B1AF8) = 0;
 
-s32 D_L05_001B1AFC DATA_SECTION(D_L05_001B1AFC) = {
+s32 g_ship_boost_voice DATA_SECTION(D_L05_001B1AFC) = {
 #include "data_inc/D_L05_001B1AFC.inc"
 };
 
@@ -1377,7 +1377,7 @@ f32 g_cam_side_high DATA_SECTION(D_L05_001B1BD8) = {
 
 f32 g_cam_side_low DATA_SECTION(D_L05_001B1BDC) = 0;
 
-f32 D_L05_001B1BE0 DATA_SECTION(D_L05_001B1BE0) = {
+f32 g_ship_roll_side_speed DATA_SECTION(D_L05_001B1BE0) = {
 #include "data_inc/D_L05_001B1BE0.inc"
 };
 
@@ -1391,11 +1391,11 @@ f32 g_cam_climb_rate_end_b DATA_SECTION(D_L05_001B1BE8) = {
 
 f32 g_cam_climb_rate_start DATA_SECTION(D_L05_001B1BEC) = 0;
 
-f32 D_L05_001B1BF0 DATA_SECTION(D_L05_001B1BF0) = {
+f32 g_ship_boost_stiffness DATA_SECTION(D_L05_001B1BF0) = {
 #include "data_inc/D_L05_001B1BF0.inc"
 };
 
-f32 D_L05_001B1BF4 DATA_SECTION(D_L05_001B1BF4) = {
+f32 g_ship_speed_stiffness DATA_SECTION(D_L05_001B1BF4) = {
 #include "data_inc/D_L05_001B1BF4.inc"
 };
 

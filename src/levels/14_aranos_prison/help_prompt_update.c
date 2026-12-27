@@ -36,11 +36,17 @@
 #include "globals/billboard_matrix.h"
 #include "structs/hero.h"
 #include "game/collision.h"
+#include "structs/moby_blocks.h"
 
 /* The private data of the object, as far as this file uses it. */
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosActorRestartVars {
-    /* 0x00 */ u8 pad_00[0x776];
+    /* 0x000 */ u8 pad_000[0x50];
+    /* 0x050 */ ColorFade fade;
+    /* 0x060 */ u8 pad_060[0x5A0];
+    /* 0x600 */ JointTurn turn_a;
+    /* 0x680 */ JointTurn turn_b;
+    /* 0x700 */ u8 pad_700[0x76];
     /* 0x776 */ u16 unk_776;
     /* 0x778 */ u16 unk_778;
     /* 0x77A */ u16 unk_77A;
@@ -327,9 +333,9 @@ void actor_restart_anim(Moby *self)
     vars = self->pvars;
     fade_speed = 0.03f;
     fade_limit = 0.3f;
-    gfx_update_color_fade(self, (char *)vars + 0x50);
-    joint_turn_update(self, (char *)vars + 0x680, 1, fade_speed, fade_limit);
-    joint_turn_update(self, (char *)vars + 0x600, 0, fade_speed, fade_limit);
+    gfx_update_color_fade(self, &vars->fade);
+    joint_turn_update(self, &vars->turn_b, 1, fade_speed, fade_limit);
+    joint_turn_update(self, &vars->turn_a, 0, fade_speed, fade_limit);
     if (self->state_time <= 0xFFFE)
         self->state_time = self->state_time + 1;
     vars->unk_776 = 0;
@@ -375,7 +381,7 @@ extern int g_current_game_mode_alt __attribute__((sda));
 extern int g_notice_style_l14 __attribute__((sda));
 extern int g_notice_owner_l14 __attribute__((sda));
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
-extern unsigned char g_help_unlocked_flags[] __attribute__((sda));
+extern unsigned char g_item_unlocked_flags[] __attribute__((sda));
 extern u8 g_lift_scene_flag;
 
 extern void moby_activate_group_entities(void *);
@@ -404,9 +410,9 @@ void lift_scene_update(Moby *moby) {
                                   g_cuboids_l14[state->door_camera].rotation, 0, 1);
                 g_hero.pack_disabled = 0;
                 g_item_owned_flags[ITEM_HELI_PACK] = 1;
-                g_help_unlocked_flags[2] = 1;
+                g_item_unlocked_flags[2] = 1;
                 g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;
-                g_help_unlocked_flags[3] = 1;
+                g_item_unlocked_flags[3] = 1;
             }
             if (MISSION_IS_DONE(state->last_mission)) {
                 moby_activate_group_entities(moby);
@@ -416,9 +422,9 @@ void lift_scene_update(Moby *moby) {
         } else {
             g_hero.pack_disabled = 1;
             g_item_owned_flags[ITEM_HELI_PACK] = 0;
-            g_help_unlocked_flags[2] = 0;
+            g_item_unlocked_flags[2] = 0;
             g_item_owned_flags[ITEM_THRUSTER_PACK] = 0;
-            g_help_unlocked_flags[3] = 0;
+            g_item_unlocked_flags[3] = 0;
             if (MISSION_IS_DONE(state->exit_mission)) {
                 moby_activate_group_entities(moby);
                 moby_set_state(moby, LIFT_SCENE_WAITS_FOR_SWITCH, -1);
@@ -519,9 +525,9 @@ void lift_scene_update(Moby *moby) {
             level_capture_checkpoint_state(g_cuboids_l14[state->door_camera].position,
                           g_cuboids_l14[state->door_camera].rotation);
             g_item_owned_flags[ITEM_HELI_PACK] = 1;
-            g_help_unlocked_flags[2] = 1;
+            g_item_unlocked_flags[2] = 1;
             g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;
-            g_help_unlocked_flags[3] = 1;
+            g_item_unlocked_flags[3] = 1;
             g_hero.pack_disabled = 0;
             moby_set_state(moby, LIFT_SCENE_IS_DONE, -1);
         }
@@ -570,7 +576,6 @@ extern unsigned char *g_moby_group_lists_l14[];
 
 /* The same global as g_moby_pool_start_l14, under a second name: this access is
    $gp-relative, that one absolute. */
-extern unsigned char *D_L14_001B259C_1 __attribute__((sda));
 
 /* Walks the moby id list of this moby's group (the last entry has the top bit set) and sets the
    u16 at pvars +0x316 on every live member of class 4395, probably to alert those guards. */
@@ -587,7 +592,7 @@ void group_marker_alert_guards(Moby *self)
     if (list_bytes == 0)
         return;
     id_cursor = list_bytes;
-    moby_pool = D_L14_001B259C_1;
+    moby_pool = g_moby_pool_start_l14;
     for (;;) {
         member = (char *)(moby_pool + ((*id_cursor & 0x7FFF) << 8));
         if ((signed char)(s8)member->state >= 0) {

@@ -150,7 +150,7 @@ void talking_npc_update_pal(Moby *obj) {
         }
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_six_l09[2] = 0;
-            moby_mark_flag_and_append_to_list(11);
+            level_set_visited(11);
             snd_play_indexed(11);
             if (obj->mission != MISSION_NONE && !(*(u8 *)(g_saved_mission_flags + (obj->mission + (g_current_map_index << 4))) & 0x80)) {
                 mission_set_done(obj->mission);

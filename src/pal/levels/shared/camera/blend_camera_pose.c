@@ -51,6 +51,6 @@ void BlendCameraPose_pal(Moby *object)
     quaternion_nlerp(&local.quaternion,g_cam_blend_start_rotation,g_cam_blend_end_rotation,state->grow);
     quaternion_to_rotation_basis(&local.quaternion,local.rotation);
     mat_get_euler_angles((float *)local.rotation,(float *)&local.angles);
-    object_copy_vector_to_selected(position);
-    cam_set_state_rotation(&local.angles);
+    cam_set_pose_position(position);
+    cam_set_pose_rotation(&local.angles);
 }

@@ -59,11 +59,9 @@ extern void *part_spawn_spinning_debris(void *position, void *velocity, int life
 extern void gfx_draw_camera_facing_sprite_c_any(void *position, float size, int color, int alpha, int texture, float angle,
                                 int unk_kind, float unk_offset);
 
-extern int D_L00_001B2B50_1 __attribute__((sda)); /* g_blast_effect_records, as a number */
-extern int D_L00_001B05DC_1 __attribute__((sda)); /* g_mini_nuke_blast_moby */
-extern int D_L00_001B05DC_2 __attribute__((sda)); /* the same */
-extern char D_L00_001A8F20_1[] __attribute__((sda)); /* g_zero_vector_l00: 0, 0, 0 (assumed) */
-extern Vec4 g_zero_vector_l00 __attribute__((sda));
+extern int g_blast_effect_records __attribute__((sda)); /* g_blast_effect_records, as a number */
+extern int g_mini_nuke_blast_moby __attribute__((sda)); /* g_mini_nuke_blast_moby */
+extern char g_zero_vector_l00[] __attribute__((sda)); /* g_zero_vector_l00: 0, 0, 0 (assumed) */
 extern char *g_blast_owned_piece_pool __attribute__((sda)); /* BlastPiece[BLAST_PIECE_COUNT] */
 extern FadeEntry g_fading_moby_list[];
 extern CameraSystem g_camera_l00;
@@ -123,11 +121,11 @@ void part_spawn_spark_burst_3_l00(float *position, int unused, int has_flash)
 
         size = 2.5f * PARTICLE_SIZE_ONE;
         spin = math_random_int_below(255);
-        flash = part_spawn_cloud(position, D_L00_001A8F20_1, 5, 127, 0x207080, spin, size, 0.0f, 1.0f, 0.0f, 1.0f);
+        flash = part_spawn_cloud(position, g_zero_vector_l00, 5, 127, 0x207080, spin, size, 0.0f, 1.0f, 0.0f, 1.0f);
         if (flash) {
             flash->texture = *g_part_tex_ground_effect_l00;
         }
-        flash = part_spawn_cloud(position, D_L00_001A8F20_1, 5, 127, 0x207080, (spin + 128) & 255, size, 0.0f, 1.0f,
+        flash = part_spawn_cloud(position, g_zero_vector_l00, 5, 127, 0x207080, (spin + 128) & 255, size, 0.0f, 1.0f,
                                 0.0f, 1.0f);
         if (flash) {
             flash->texture = *g_part_tex_ground_effect_l00;
@@ -264,14 +262,14 @@ void part_spawn_line_at_moby(Moby *moby)
 /* Forgets the moby of the blast. */
 void blast_clear_saved_pointer(void)
 {
-    D_L00_001B05DC_2 = 0;
+    g_mini_nuke_blast_moby = 0;
 }
 
 /* Forgets the effect records and the moby of the blast. */
 void blast_clear_state(void)
 {
-    D_L00_001B2B50_1 = 0;
-    D_L00_001B05DC_1 = 0;
+    g_blast_effect_records = 0;
+    g_mini_nuke_blast_moby = 0;
 }
 
 /* Throws out ten pieces of debris: one towards the camera, and nine at 15 to 75 degrees up from the moby, about a third
@@ -327,7 +325,7 @@ void blast_update_effect_records(Moby *moby)
 
     do {
         i--;
-        record = (BlastRecord *)(offset + (int)D_L00_001B2B50_1);
+        record = (BlastRecord *)(offset + (int)g_blast_effect_records);
         if (record->owner == moby) {
             if (fast_dec_word_timer(&record->timer) != 0) {
                 if (record->piece_count == 0) {
@@ -354,7 +352,7 @@ void blast_draw_records(Moby *moby)
     i = BLAST_RECORD_COUNT - 1;
     do {
         i--;
-        record = (BlastRecord *)(offset + (int)D_L00_001B2B50_1);
+        record = (BlastRecord *)(offset + (int)g_blast_effect_records);
         if (record->owner == moby) {
             blast_draw_pieces(record);
         }

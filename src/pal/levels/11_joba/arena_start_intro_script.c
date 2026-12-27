@@ -16,6 +16,6 @@ void arena_start_intro_script_pal(void) {
     vec_clear_128(buffer);
     SetCamera5Pose(&g_arena_intro_script_handle_c, &g_arena_intro_script_handle_d, 1, 0, 0);
     SetCamera5Mode(2, 0x12C);
-    object_copy_vector_to_selected(&g_arena_intro_script_handle_a);
-    cam_set_state_rotation(&g_arena_intro_script_handle_b);
+    cam_set_pose_position(&g_arena_intro_script_handle_a);
+    cam_set_pose_rotation(&g_arena_intro_script_handle_b);
 }

@@ -11,7 +11,7 @@ s32 path_advance_waypoint_index(Moby *self, char *point, s32 route, s16 *index, 
     if (reverse) {
         if (vec_distance_squared_xy(self->position, point) < radius * radius) --*index;
         if (*index < 0) {
-            *index = *(u16 *)&path->count - 1;
+            *index = path->count - 1;
             return 0;
         }
     } else {

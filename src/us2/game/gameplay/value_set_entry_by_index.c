@@ -11,5 +11,5 @@ void value_set_entry_by_index_us2(int string_id, int value)
 
 /* Passes three values on to another routine. */
 void value_forward_three_args_us2(int string_id, int value, int extra) {
-    resident_msg_box_init_localized(string_id, value, extra);
+    msg_box_show_text_id(string_id, value, extra);
 }

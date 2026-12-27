@@ -74,7 +74,7 @@ void shooter_entity_update_pal(Moby *object)
         }
         break;
     case SIBERIUS_SHOOTER_WAS_HIT:
-        hitFlags = moby_dispatch_action_by_kind(object, &vars->reaction.fade.timer);
+        hitFlags = moby_update_hit_reaction(object, &vars->reaction.fade.timer);
         if (hitFlags & 1) {
             entity_spawn_death_effects_b_pal(object);
             DeleteMoby(object);
@@ -143,7 +143,7 @@ void shooter_entity_update_pal(Moby *object)
         }
         moby_move_to_target_temp_limits_pal(object, &g_zero_vector_l07, vars->move.flags | 0x10,
                          vars->idle_heading, -1.0f, -1.0f);
-        moby_start_effect_from_entry(object,
+        moby_turn_to_yaw(object,
             fast_arc_tan(vars->aim.position[0] - object->position[0],
                           vars->aim.position[1] - object->position[1]));
         if (vars->move.blocked_frames >= 26 || object->state_time >= 101) moby_set_state(object, SIBERIUS_SHOOTER_SHOOTS, -1);

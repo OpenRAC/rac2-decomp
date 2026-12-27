@@ -43,12 +43,12 @@
 #include "globals/rail_entry.h"
 #include "structs/level_chunks.h"
 #include "globals/level_reloc_record.h"
-#include "globals/region_group_entry.h"
 #include "structs/level_memory.h"
 #include "globals/level_text_entry.h"
 #include "structs/checkpoint.h"
 #include "game/ui.h"
 #include "game/particles.h"
+#include "structs/area.h"
 
 /* Reads the next value of the file at p. */
 #define TAKE(type, into) \
@@ -114,15 +114,9 @@ typedef struct {
     unsigned short h1E;
 } ShrubInstance;
 
-typedef struct {
-    short h0, h2, h4, h6, h8;
-    char pad0A[2];
-    int iC, i10, i14, i18, i1C;
-    char pad20[0x10];
-} AreaEntry;
 extern LevelRelocRecord g_instance_groups MACRO_ADDR;
 extern int g_area_members_l00 MACRO_ADDR;
-extern RegionGroupEntry *g_areas_l00 MACRO_ADDR;
+extern AreaList *g_areas_l00 MACRO_ADDR;
 extern char *g_clip_volumes MACRO_ADDR;   /* clip volumes, 0x90 bytes each */
 extern int g_clip_volume_count MACRO_ADDR;
 extern Cuboid *g_cuboids_l00 MACRO_ADDR;   /* cuboids */
@@ -1390,58 +1384,58 @@ char *load_level_data_us2(int reload)
         int i;
 
         section = PART(areas);
-        g_areas_l00 = (RegionGroupEntry *)heap;
+        g_areas_l00 = (AreaList *)heap;
         size = *(int *)section;
         heap += size;
         mem_copy_aligned(g_areas_l00, section + 4, size);
-        if (g_areas_l00->unk_004)
-            g_areas_l00->unk_004 += (int)g_areas_l00;
+        if (g_areas_l00->paths)
+            g_areas_l00->paths += (int)g_areas_l00;
         else
-            g_areas_l00->unk_004 = 0;
-        if (g_areas_l00->unk_008)
-            g_areas_l00->unk_008 += (int)g_areas_l00;
+            g_areas_l00->paths = 0;
+        if (g_areas_l00->cuboids)
+            g_areas_l00->cuboids += (int)g_areas_l00;
         else
-            g_areas_l00->unk_008 = 0;
-        if (g_areas_l00->p_c)
-            g_areas_l00->p_c += (int)g_areas_l00;
+            g_areas_l00->cuboids = 0;
+        if (g_areas_l00->spheres)
+            g_areas_l00->spheres += (int)g_areas_l00;
         else
-            g_areas_l00->p_c = 0;
-        if (g_areas_l00->unk_010)
-            g_areas_l00->unk_010 += (int)g_areas_l00;
+            g_areas_l00->spheres = 0;
+        if (g_areas_l00->cylinders)
+            g_areas_l00->cylinders += (int)g_areas_l00;
         else
-            g_areas_l00->unk_010 = 0;
-        if (g_areas_l00->unk_014)
-            g_areas_l00->unk_014 += (int)g_areas_l00;
+            g_areas_l00->cylinders = 0;
+        if (g_areas_l00->negative_cuboids)
+            g_areas_l00->negative_cuboids += (int)g_areas_l00;
         else
-            g_areas_l00->unk_014 = 0;
+            g_areas_l00->negative_cuboids = 0;
         for (i = 0; i < g_areas_l00->count; i++) {
-            AreaEntry *entry;
+            AreaList *entry;
 
-            entry = (AreaEntry *)g_areas_l00 + i;
-            if (entry[1].h0)
-                entry[1].iC += (int)g_areas_l00->unk_004;
+            entry = AREA_LIST_AT(g_areas_l00, i);
+            if (entry->areas[0].path_count)
+                entry->areas[0].paths = (s32 *)((int)entry->areas[0].paths + (int)g_areas_l00->paths);
             else
-                entry[1].iC = 0;
-            entry = (AreaEntry *)g_areas_l00 + i;
-            if (entry[1].h2)
-                entry[1].i10 += (int)g_areas_l00->unk_008;
+                entry->areas[0].paths = 0;
+            entry = AREA_LIST_AT(g_areas_l00, i);
+            if (entry->areas[0].cuboid_count)
+                entry->areas[0].cuboids = (s32 *)((int)entry->areas[0].cuboids + (int)g_areas_l00->cuboids);
             else
-                entry[1].i10 = 0;
-            entry = (AreaEntry *)g_areas_l00 + i;
-            if (entry[1].h4)
-                entry[1].i14 += (int)g_areas_l00->p_c;
+                entry->areas[0].cuboids = 0;
+            entry = AREA_LIST_AT(g_areas_l00, i);
+            if (entry->areas[0].sphere_count)
+                entry->areas[0].spheres = (s32 *)((int)entry->areas[0].spheres + (int)g_areas_l00->spheres);
             else
-                entry[1].i14 = 0;
-            entry = (AreaEntry *)g_areas_l00 + i;
-            if (entry[1].h6)
-                entry[1].i18 += (int)g_areas_l00->unk_010;
+                entry->areas[0].spheres = 0;
+            entry = AREA_LIST_AT(g_areas_l00, i);
+            if (entry->areas[0].cylinder_count)
+                entry->areas[0].cylinders = (s32 *)((int)entry->areas[0].cylinders + (int)g_areas_l00->cylinders);
             else
-                entry[1].i18 = 0;
-            entry = (AreaEntry *)g_areas_l00 + i;
-            if (entry[1].h8)
-                entry[1].i1C += (int)g_areas_l00->unk_014;
+                entry->areas[0].cylinders = 0;
+            entry = AREA_LIST_AT(g_areas_l00, i);
+            if (entry->areas[0].negative_cuboid_count)
+                entry->areas[0].negative_cuboids = (s32 *)((int)entry->areas[0].negative_cuboids + (int)g_areas_l00->negative_cuboids);
             else
-                entry[1].i1C = 0;
+                entry->areas[0].negative_cuboids = 0;
         }
         {
             int bytes;

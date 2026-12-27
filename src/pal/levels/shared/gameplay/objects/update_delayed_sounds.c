@@ -47,7 +47,7 @@ extern CameraSystem g_camera_l00;
 extern void cancel_hero_item_animation_pal(void);
 extern s32 hero_set_move_state_l00_pal(int a0, int a1);
 extern void tracked_moby_set_state_pal(int a0, int a1);
-extern void global_object_start_pal(void *a, int b);
+extern void spider_bot_start_pal(void *a, int b);
 
 /* Reset the hero position and direction, the resident movement state and the related level objects. */
 void hero_reset_position_and_direction_pal(void *position, void *direction, int sound, int refresh)
@@ -91,7 +91,7 @@ void hero_reset_position_and_direction_pal(void *position, void *direction, int 
         qcopy(g_hero.motion.pos, g_hero.ground_point);
 
     tracked_moby_set_state_pal(0, 0);
-    global_object_start_pal(0, 0);
+    spider_bot_start_pal(0, 0);
 
     if (refresh != 0)
         cam_reset_default();

@@ -6,8 +6,6 @@
 #include "pvars/randomized_object.h"
 #include "game/moby.h"
 
-/* Measured object flags are a 16-bit field at +0x34. */
-typedef struct InitObjectFlags { char pad[0x34]; unsigned short flags; } InitObjectFlags;
 extern float g_limit_min_l11 __attribute__((sda));
 extern float g_limit_max_l11 __attribute__((sda));
 extern float g_duration_min_l11 __attribute__((sda));
@@ -47,7 +45,7 @@ void InitializeRandomizedObjectMotion(void *obj, void *velocity, float gravity, 
         spin_rate = -spin_rate;
     pvars->spin_rate = spin_rate;
     moby->hit_slot = MOBY_NO_HIT;
-    ((InitObjectFlags *)moby)->flags &= 0xFEFF;
+    moby->flags &= 0xFEFF;
     limit = g_limit_min_l11 + (g_limit_max_l11 - g_limit_min_l11) * blend;
     duration = g_duration_min_l11 + (g_duration_max_l11 - g_duration_min_l11) * blend;
     pvars->limit = limit;

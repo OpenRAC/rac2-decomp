@@ -103,7 +103,7 @@ void lift_platform_update_pal(Moby *moby)
                 }
             }
         }
-        if (math_fabs(*(float *)(((unsigned char *)moby) + 0x18) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && lift->down == 0 && *(float *)(((unsigned char *)moby) + 0x18) > ((PlayerView *)&g_hero)->position[2]) {
+        if (math_fabs(moby->position[2] - ((PlayerView *)&g_hero)->position[2]) > 3.0f && lift->down == 0 && moby->position[2] > ((PlayerView *)&g_hero)->position[2]) {
             if (lift->active != 1 && !MISSION_IS_DONE(moby->mission)) {
                 moby_uid = *(unsigned short *)(((unsigned char *)moby) + 0xB2);
                 if (g_level_checkpoint_l01.mobys.gone[(short)moby_uid] == 0) {
@@ -123,7 +123,7 @@ play:
             break;
         }
 second:
-        if (math_fabs(*(float *)(((unsigned char *)moby) + 0x18) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && lift->down == 1 && ((PlayerView *)&g_hero)->position[2] > *(float *)(((unsigned char *)moby) + 0x18)) {
+        if (math_fabs(moby->position[2] - ((PlayerView *)&g_hero)->position[2]) > 3.0f && lift->down == 1 && ((PlayerView *)&g_hero)->position[2] > moby->position[2]) {
             if (lift->active != 1 && !MISSION_IS_DONE(moby->mission)) {
                 moby_uid = *(unsigned short *)(((unsigned char *)moby) + 0xB2);
                 if (g_level_checkpoint_l01.mobys.gone[(short)moby_uid] == 0) {
@@ -178,7 +178,7 @@ play2:
                 math_step_value_toward_target((float *)&moby->position[2], (float *)&lift->speed, lift->lowerZ, PAL_ACCEL(PER_SEC_SQ(7)), 0.0024f, 0.120000005f);
                 lift->timer++;
             }
-        } else if (!hero_is_current_selected_id(moby) && *(float *)(((unsigned char *)moby) + 0x18) <= lift->lowerZ) {
+        } else if (!hero_is_current_selected_id(moby) && moby->position[2] <= lift->lowerZ) {
             sound_id = lift->sound;
             lift->down = 1;
             if (sound_id != -1 && SLOT(sound_id)->voice.moby == moby && SLOT(sound_id)->voice.state) {

@@ -223,7 +223,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
                     text_sum_subtitle_lengths();
                     g_player_bolts[0] += g_player_bolts[9] * 30000;
                     g_player_bolts[9] = 0;
-                    module_call_table_handler(180);
+                    hud_show_bolts_for_l00(180);
                     snd_play_from_class_bank(0, 0, moby, math_random_int_range(13, 17));
                     moby_set_state(moby, 9, -1);
                 }
@@ -234,7 +234,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
                     text_sum_subtitle_lengths();
                     g_player_bolts[0] += g_player_bolts[9] * 3000;
                     g_player_bolts[9] = 0;
-                    module_call_table_handler(180);
+                    hud_show_bolts_for_l00(180);
                     moby_set_state(moby, 9, -1);
                 }
             }

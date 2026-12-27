@@ -11,7 +11,7 @@
 /* mission_first_update_us2 and mission_second_update_us2, the v2.00 copies of mission_first_update and
  * mission_second_update: the same C, plus destroying the two path markers gate_course_update_us2 may
  * have left behind (as mission_third_update_us2 does). mission_first_update_us2 also drops the
- * g_feltzin_challenge_data_l10 / mission_store_completion_counts / MemcardSave block and calls moby_mark_flag_and_append_to_list first.
+ * g_feltzin_challenge_data_l10 / mission_store_completion_counts / MemcardSave block and calls level_set_visited first.
  * Their own unit for -G8. */
 #include "pvars/hrugis_finish_mission_reward.h"
 #include "structs/moby.h"
@@ -21,8 +21,8 @@ extern int g_player_view_mode_l10 __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
 extern void cloud_destroy_leftover_objects(void);
 extern void cloud_spawn_objects(int, int);
-extern int g_hud_blink_timer_first __attribute__((sda));
-extern int g_hud_blink_timer_second __attribute__((sda));
+extern int g_turret_destroyed_text_timer __attribute__((sda));
+extern int g_turret_repaired_text_timer __attribute__((sda));
 extern int g_no_first_completion_flag __attribute__((sda));
 extern int g_state_frame_count __attribute__((sda));
 extern Moby *g_moby_pool_start_l10;
@@ -46,8 +46,8 @@ void mission_first_update_us2(Moby *object)
         union { VecQuad q; float f[4]; } start_point, end_point;
         g_player_view_mode_l10 = 0;
         g_mission_initialized = 1;
-        g_hud_blink_timer_first = 0;
-        g_hud_blink_timer_second = 0;
+        g_turret_destroyed_text_timer = 0;
+        g_turret_repaired_text_timer = 0;
         music_Unpause();
         space_reset_enemy_kinds();
         space_set_no_enemies(0);
@@ -78,16 +78,16 @@ void mission_first_update_us2(Moby *object)
         if (g_no_first_completion_flag) {
             if (fast_dec_word_timer(&vars->timer_58)) {
                 vars->timer_58 = 10;
-                moby_mark_flag_and_append_to_list(12);
-                moby_switch(&g_moby_pool_start_l10[vars->unk_2C],1);
+                level_set_visited(12);
+                moby_switch(&g_moby_pool_start_l10[*(int *)&vars->next_moby],1);
                 g_state_frame_count = 0;
                 g_no_first_completion_flag = 0;
                 space_set_ship_stopped(1);
             }
         } else if (fast_dec_word_timer(&vars->timer_58)) {
             hrugis_finish_mission_reward_us2(object,0);
-            g_hud_blink_timer_first = 0;
-            g_hud_blink_timer_second = 0;
+            g_turret_destroyed_text_timer = 0;
+            g_turret_repaired_text_timer = 0;
         }
     }
 }

@@ -8,7 +8,7 @@
 #include "globals/tie_class_entry.h"
 #include "globals/buffer_slot_queue.h"
 
-extern FlightMotion *moby_get_motion_data();
+extern FlightMotion *moby_get_flight_motion();
 
 extern int follower_get_state();
 
@@ -58,7 +58,7 @@ extern ListOverridePair g_object_override_pairs[];
 int follower_has_reached_target(Moby *owner)
 {
     int result = 0;
-    FlightMotion *vars = moby_get_motion_data(owner);
+    FlightMotion *vars = moby_get_flight_motion(owner);
     float threshold = 1.0f;
 
     if (follower_get_state(owner) == 2)

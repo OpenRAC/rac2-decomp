@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/laser_bot.h"
 #include "kill_counts.h"
 #include "structs/hit_info.h"
 #include "structs/collision.h"
@@ -20,17 +21,6 @@
 #include "structs/gs_packet.h"
 
 extern CheckpointState g_level_checkpoint_l03;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DrawBeamQuadsAndRingTrailVars {
-    /* 0x00 */ u8 pad_00[0x330];
-    /* 0x330 */ f32 unk_330;
-    /* 0x334 */ s16 unk_334;
-    /* 0x336 */ s16 span;
-    /* 0x338 */ u8 pad_338[0x4];
-    /* 0x33C */ f32 unk_33C;
-    /* 0x340 */ s32 sound;
-} DrawBeamQuadsAndRingTrailVars;
 
 extern Vec4 g_zero_vector_l03 MACRO_ADDR;
 typedef struct { Vec4 v[4]; int color[4]; float uv[4][2]; u64 r70, tex, r80, r88; } BeamQuad;
@@ -54,11 +44,11 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
     BeamQuad q[2];
     Vec4 cross, delta, side, start, end;
     HitInfo hit __attribute__((aligned(16)));
-    DrawBeamQuadsAndRingTrailVars *state = obj->pvars;
+    LaserBotVars *state = obj->pvars;
     int j, k, n, c, trail, mask;
     float alpha, scale, w;
 
-    g_laser_bot_beam_end[0] = state->unk_33C;
+    g_laser_bot_beam_end[0] = state->speed;
     matrix_mul_vec3(&start, &g_laser_bot_beam_origin, obj->rot_rows);
     FastVecAdd(&start, &start, obj->position);
     matrix_mul_vec3(&end, &g_laser_bot_beam_end, obj->rot_rows);
@@ -111,11 +101,11 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
             c = FastTweenColor(g_laser_beam_color_start, g_laser_beam_color_end, alpha + g_laser_beam_alpha_step);
             q[0].color[2] = q[0].color[3] = c;
             {
-                int span = state->span - 4;
+                int span = state->shots - 4;
 
-                k = (state->unk_334 - span) % 4;
+                k = (state->trail_slot - span) % 4;
             }
-            for (trail = 0; trail < state->span; trail++) {
+            for (trail = 0; trail < state->shots; trail++) {
                 qcopy(q[0].v, (u8 *)state + 0x2A0 + k * 32);
                 qcopy(&verts[1], (u8 *)state + 0x2B0 + k * 32);
                 k = (k + 1) % 4;
@@ -133,10 +123,10 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
             qcopy(&verts[2], &start);
             qcopy(&verts[3], &end);
             draw_world_quad(q, 0, 1);
-            if (state->sound == -1)
-                state->sound = PlayMobySound(5, 4, obj);
-            else if (!snd_is_voice_playing_for_owner(obj, state->sound))
-                state->sound = PlayMobySound(5, 4, obj);
+            if (state->voice_index == -1)
+                state->voice_index = PlayMobySound(5, 4, obj);
+            else if (!snd_is_voice_playing_for_owner(obj, state->voice_index))
+                state->voice_index = PlayMobySound(5, 4, obj);
         }
     }
 }

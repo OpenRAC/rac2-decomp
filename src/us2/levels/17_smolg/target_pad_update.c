@@ -54,7 +54,7 @@ extern s32 hero_set_move_state_l13_us2(s32, s32);
 
 /* target_pad_update_us2's state record. */
 typedef struct {
-    s32 group;                  /* 0x0: handed to cam_lock_entry once, then -1 */
+    s32 group;                  /* 0x0: handed to cam_start_path once, then -1 */
     f32 phase;                  /* 0x4: colour pulse angle */
     s32 cuboid;                 /* 0x8: IsPointInCuboid index, negative for none */
     s32 linked;                 /* 0xC: 0x100-byte record at g_moby_pool_start_l17, -1 for none */
@@ -63,7 +63,7 @@ typedef struct {
 
 /* Pulses the object's colour. While the player block's target is this object it shows
    the lit colour and sets the player's status and speed; the first time (group set, id
-   not collected, save nibble still zero) it also hands its group to cam_lock_entry,
+   not collected, save nibble still zero) it also hands its group to cam_start_path,
    counts the id in its save nibble and passes the linked record to moby_switch.
    With the player inside its cuboid in mode 0x82 it calls hero_set_move_state_l13_us2(6, 1). */
 void target_pad_update_us2(Moby *obj)
@@ -96,7 +96,7 @@ void target_pad_update_us2(Moby *obj)
                     if (!nibble) {
                         u16 slot;
 
-                        cam_lock_entry(pad_vars->group);
+                        cam_start_path(pad_vars->group);
                         slot = (u16)obj->uid;
                         if (slot & 1) {
                             counter = &KILL_COUNT_BYTE(slot);

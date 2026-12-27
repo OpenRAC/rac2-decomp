@@ -6,7 +6,7 @@
 
 /* Incomplete views keep absolute macro accesses; the measured 16-byte template
  * uses small data. The packet cursor is reread between packet-field stores. */
-extern u8 * volatile g_dma_packet_cursor_l01[] __attribute__((sda));
+extern u8 * g_dma_packet_cursor_l01[] __attribute__((sda));
 extern u8 *g_water_packet_headers_gp __asm__("D_L01_001B2CC8") MACRO_ADDR;
 extern u8 g_wave_grid_packet_tail[16] __attribute__((sda));
 extern float g_water_context_a[] __attribute__((sda));

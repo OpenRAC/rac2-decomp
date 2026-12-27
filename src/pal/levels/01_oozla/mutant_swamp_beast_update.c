@@ -349,7 +349,7 @@ void mutant_swamp_beast_update_pal(Moby *object)
             goto phase_done;
 
     case 5:
-            flags=moby_dispatch_action_by_kind(object,(DispatchContext *)&state->reaction.fade.timer);
+            flags=moby_update_hit_reaction(object,(DispatchContext *)&state->reaction.fade.timer);
             if ((flags&1UL)==1UL) moby_set_state(object,0,SWAMP_BEAST_DIES);
             else if ((flags&2UL)==2UL) {
                 object->collision=object->pclass->collision;

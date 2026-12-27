@@ -54,7 +54,7 @@ void UpdateDamoselHeroGroundCollision(void) {
     if (g_hero.state.control_mode == HERO_MODE_FALL) {
         probe_length = g_hero.capsule_radius * 2.9f;
     }
-    if (hero_is_in_special_kind_or_mode()) probe_length = 0.0f;
+    if (hero_is_in_water()) probe_length = 0.0f;
     BuildOffsetVectorPair(&probe_start, &probe_end, probe_mode, probe_length, -48.0f);
     if (CollLine(&probe_start, &probe_end, 2, g_hero.moby, 0) == 0) {
         goto tail;

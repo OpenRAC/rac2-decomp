@@ -90,8 +90,8 @@ void camera_console_update(Moby *obj)
             ui_clear_late_hook(0);
         } else {
             camera_select_remote_view(obj, mat, mat + 0x10);
-            object_copy_vector_to_selected(mat);
-            cam_set_state_rotation(mat + 0x10);
+            cam_set_pose_position(mat);
+            cam_set_pose_rotation(mat + 0x10);
             if (vars->shot_moby != -1
                 && entity_prepare_shot(&g_moby_record_base_gp[vars->shot_moby])) {
                 if (vars->moby_to_flag != -1)

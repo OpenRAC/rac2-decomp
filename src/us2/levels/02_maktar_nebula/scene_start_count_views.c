@@ -29,7 +29,7 @@ void scene_start_count_views_us2(Moby *moby, int sceneKind) {
         savedWord = g_hero.pending_item[0];
         arena_start_announcer_message(moby, 7);
         give_item(0x26);
-        moby_handle_request_slot_state(0x26);
+        hero_equip_item(0x26);
         g_hero.pending_item[0] = savedWord;
     } else {
         switch (sceneKind) {

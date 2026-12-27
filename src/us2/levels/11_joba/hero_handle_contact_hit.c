@@ -59,7 +59,7 @@ int hero_handle_contact_hit_us2(long apply)
     g_hero.damage_source_moby = entry->object;
     if (!apply) return 1;
     special = 0;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     if (entry->direction_flags & 1) {
         direction.q = (VecQuad)entry->direction.q;
         if (entry->direction.f[3] == HIT_PUSH_MARK) special = 1;

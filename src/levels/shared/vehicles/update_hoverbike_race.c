@@ -132,11 +132,11 @@ void UpdateHoverbikeRace(Moby *self)
     case 0:
         pvars->water_voice = -1;
         pvars->water_voice_2 = -1;
-        pvars->crash_effect = -1;
+        pvars->boost_voice = -1;
         pvars->slide_voice = -1;
         pvars->scrape_voice = -1;
         pvars->sound = -1;
-        pvars->unk_334 = -1;
+        pvars->engine_voice = -1;
         g_race_callback_a = race_set_state_flags_a;
         g_race_callback_b = race_set_state_flag_b_any;
         g_race_callback_c = race_set_state_flags_c;
@@ -157,19 +157,19 @@ void UpdateHoverbikeRace(Moby *self)
         } else {
             g_race_voice_busy_flag = 0;
         }
-        *(VecQuad *)pvars->unk_2D0 = Q(self, 0x10);
-        *(VecQuad *)pvars->unk_2E0 = Q(self, 0xF0);
+        *(VecQuad *)pvars->start_position = Q(self, 0x10);
+        *(VecQuad *)pvars->start_rotation = Q(self, 0xF0);
         qzero(pvars->velocity);
         qzero(pvars->last_velocity);
         pvars->anim_id = -1;
-        pvars->unk_494 = -1;
+        pvars->marker_path = -1;
         pvars->unk_660 = 0.01f;
         pvars->unk_664 = 0.02f;
         pvars->unk_668 = 0.03f;
         pvars->unk_66C = 0.04f;
         pvars->anim_frame = 0;
-        pvars->unk_498 = 0;
-        pvars->unk_640 = 0;
+        pvars->marker_segment = 0;
+        pvars->has_boost_trail = 0;
         if (g_current_map_index == LEVEL_BARLOW) {
             pvars->unk_648 = 0x48;
             pvars->unk_644 = 0x4D;
@@ -177,8 +177,8 @@ void UpdateHoverbikeRace(Moby *self)
             pvars->unk_648 = 0x41;
             pvars->unk_644 = 0x42;
         }
-        pvars->unk_768 = 0;
-        pvars->unk_764 = 40;
+        pvars->has_glow = 0;
+        pvars->glow_time = 40;
         random_values = (float *)((u8 *)pvars + 0x370);
         for (k = 0; k < 21; k++) {
             int index = ((int *)pvars->slots_1E4)[k];
@@ -204,10 +204,10 @@ void UpdateHoverbikeRace(Moby *self)
         if (g_current_map_index == LEVEL_JOBA && race_get_course_win_count(0) > 0 && g_item_owned_flags[ITEM_CHARGE_BOOTS] == 0) {
             give_item(0x36);
         } else if (g_current_map_index == LEVEL_BARLOW && race_get_course_win_count(0) > 0) {
-            moby_mark_flag_and_append_to_list(5);
+            level_set_visited(5);
         }
-        if (pvars->in_air == 0) {
-            AttachManipulator(self, 5, (u8 *)pvars + 0x440);
+        if (pvars->handlebar.attached == 0) {
+            AttachManipulator(self, 5, &pvars->handlebar);
         }
         return;
     case 1:
@@ -215,10 +215,10 @@ void UpdateHoverbikeRace(Moby *self)
         if (pvars->finish_moby == -1 || moby_is_switched_on(MOBY(I(pvars, 0x238))) != 0) {
             math_step_angle_offset(self, pvars, 0.02f, 0.00029f);
             ready = 1;
-            F(self, 0x18) = pvars->unk_2D0[2] + FastSin(pvars->angle) * 0.04f;
+            F(self, 0x18) = pvars->start_position[2] + FastSin(pvars->angle) * 0.04f;
             qzero_nc(temp_position);
             temp_position[0] = pvars->angle;
-            mat_build_rotation_from_angles((u8 *)pvars + 0x450, temp_position);
+            mat_build_rotation_from_angles(&pvars->handlebar.quat, temp_position);
             if (pvars->finish_moby != -1) {
                 u8 *m = MOBY(I(pvars, 0x238));
 
@@ -349,7 +349,7 @@ void UpdateHoverbikeRace(Moby *self)
             g_race_state_flags = 1;
             H(self, 0x34) &= ~0x41;
             racer_release_link_state(self, pvars);
-            pvars->unk_320 = -1;
+            pvars->place = -1;
             self->state = 4;
             g_race_end_request = 0;
             return;
@@ -501,7 +501,7 @@ void UpdateHoverbikeRace(Moby *self)
                 Q(temp_position, 0) = Q(NODE(index), 0x30);
                 Q(temp_rotation, 0) = Q(NODE(node_ids->v[I(pvars, 0x270)]), 0x70);
             } else if (pvars->start_moby == -1) {
-                hero_record_play_counters();
+                hero_record_death();
                 return;
             } else {
                 Q(temp_position, 0) = Q(NODE(I(pvars, 0x198)), 0x30);
@@ -517,12 +517,12 @@ void UpdateHoverbikeRace(Moby *self)
             hero_reset_position_and_direction(temp_position, temp_rotation, 0x31, 1);
             g_hero.item_select_blocked = 1;
             g_hero.hide_hero = 1;
-            pvars->unk_49C = -1;
-            pvars->unk_4A0 = -1;
+            pvars->marker_x = -1;
+            pvars->marker_y = -1;
             pvars->steer = -1.0f;
-            pvars->unk_4B0 = 0;
-            pvars->unk_4A8 = 0;
-            pvars->unk_4AC = 0;
+            pvars->marker_turn_speed = 0;
+            pvars->marker_x_speed = 0;
+            pvars->marker_y_speed = 0;
             Q(self, 0x10) = Q(temp_position, 0);
             Q(self, 0xF0) = Q(temp_rotation, 0);
             FindNearestRoutePoint(self, pvars, &pvars->anim_id, &pvars->anim_frame, &pvars->race_distance, g_current_lap);
@@ -561,7 +561,7 @@ void UpdateHoverbikeRace(Moby *self)
                 ahead = along + 5.0f;
             }
             pvars->ahead = ahead;
-            anim_sample_key_track(ahead, F(P(pvars, 0x6D0), 0x1C), pvars->path, (u8 *)pvars + 0x654, (u8 *)pvars + 0x6D4, pvars->route_point);
+            anim_sample_key_track(ahead, F(P(pvars, 0x6D0), 0x1C), pvars->path, &pvars->path_point, &pvars->unk_6D4, pvars->route_point);
             FindNearestRoutePoint(self, pvars, &pvars->anim_id, &pvars->anim_frame, &pvars->race_distance, g_current_lap);
         }
         level_store_value_pair(0, DrawRaceStandingsHud);
@@ -604,7 +604,7 @@ void UpdateHoverbikeRace(Moby *self)
         H(self, 0x34) &= ~0x41;
         level_store_value_pair(0, 0);
         if (pvars->second_moby != -1) {
-            if (pvars->unk_320 == -1 || (g_current_race_index == 0 && race_get_course_win_count(0) == 1)) {
+            if (pvars->place == -1 || (g_current_race_index == 0 && race_get_course_win_count(0) == 1)) {
                 u8 *bike;
 
                 scene_chunk = pvars->scene_chunk_480;

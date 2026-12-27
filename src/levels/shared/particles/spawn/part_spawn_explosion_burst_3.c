@@ -65,7 +65,7 @@ void part_spawn_explosion_burst_l16(Moby *moby, void *unused)
     }
 
     /* Puffs, each with a large faint one that turns the other way. */
-    for (puff_index = 0; puff_index < vars->puff_count; puff_index++) {
+    for (puff_index = 0; puff_index < vars->moon_rocks; puff_index++) {
         float heading, angle, size, speed;
         int life, spin_speed;
 
@@ -97,7 +97,7 @@ void part_spawn_explosion_burst_l16(Moby *moby, void *unused)
         }
     }
 
-    for (puff_index_2 = 0; puff_index_2 < vars->puff_count_2; puff_index_2++) {
+    for (puff_index_2 = 0; puff_index_2 < vars->silvers; puff_index_2++) {
         float heading, angle, size, speed;
         int life, spin_speed;
 
@@ -120,7 +120,7 @@ void part_spawn_explosion_burst_l16(Moby *moby, void *unused)
                                 vars->scale * (PARTICLE_SIZE_ONE / 100.0f), EXPLOSION_GRAVITY, 5);
     }
 
-    for (puff_index_3 = 0; puff_index_3 < vars->puff_count_3; puff_index_3++) {
+    for (puff_index_3 = 0; puff_index_3 < vars->molten_rocks; puff_index_3++) {
         float heading, angle, size, speed;
         int life, spin_speed;
 
@@ -144,7 +144,7 @@ void part_spawn_explosion_burst_l16(Moby *moby, void *unused)
     }
 
     /* Trails that fly off in a cone around the front of the moby. */
-    for (trail_index = 0; trail_index < vars->trail_count; trail_index++) {
+    for (trail_index = 0; trail_index < vars->lines; trail_index++) {
         float roll, turn;
 
         speed = math_random_float_range(15.0f, 20.0f) * vars->scale * PER_SECOND;
@@ -157,7 +157,7 @@ void part_spawn_explosion_burst_l16(Moby *moby, void *unused)
         vec_rotate_by_quaternion(velocity, velocity, rotation);
         part_spawn_trail_2(moby->position, velocity, math_random_int_range(20, 35), EXPLOSION_GRAVITY);
     }
-    if (vars->has_shockwave) {
+    if (vars->has_shell) {
         *(Quad *)velocity = 0;
         velocity[2] = vars->scale * PER_SEC(8);
         *(Quad *)position = *(Quad *)velocity;
@@ -169,7 +169,7 @@ void part_spawn_explosion_burst_l16(Moby *moby, void *unused)
                               g_camera_l16.pos[1] - moby->position[1]);
 
     /* Slow glows, to the side where the camera is. */
-    for (glow_index = 0; glow_index < vars->glow_count; glow_index++) {
+    for (glow_index = 0; glow_index < vars->clouds; glow_index++) {
         float radius, roll, turn;
 
         position[0] = moby->position[0] + math_random_signed_float_range(0.0f, 1.0f) * vars->scale;

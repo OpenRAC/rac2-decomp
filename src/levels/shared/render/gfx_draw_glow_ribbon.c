@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/timed_effect.h"
 #include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "structs/vector.h"
@@ -9,28 +10,6 @@
 #include "vector_math.h"
 #include "game/hero.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct GfxDraw11Vars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ u8 pad_20[0x4];
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x14];
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ u8 pad_40[0x40];
-    /* 0x80 */ s32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ u8 pad_88[0x14];
-    /* 0x9C */ s32 unk_9C;
-    /* 0xA0 */ u8 pad_A0[0xC];
-    /* 0xAC */ f32 width;
-    /* 0xB0 */ f32 unk_B0;
-    /* 0xB4 */ u8 pad_B4[0x18];
-    /* 0xCC */ f32 phase_width;
-    /* 0xD0 */ f32 unk_D0;
-} GfxDraw11Vars;
-
 extern Vec4A g_glow_ribbon_offset;
 extern CameraSystem g_camera_l03;
 
@@ -38,7 +17,7 @@ extern CameraSystem g_camera_l03;
 void gfx_draw_glow_ribbon(Moby *object, Vec4A *points, int count,
                       int colorA, int colorB, int glowA, int glowB,
                       float innerA, float innerB, float outerA, float outerB, float extension) {
-    GfxDraw11Vars *state = object->pvars;
+    TimedEffectVars *state = object->pvars;
     Vec4A view;
     WorldQuad outer, inner;
     Vec4A direction, side, origin, offset;
@@ -48,19 +27,19 @@ void gfx_draw_glow_ribbon(Moby *object, Vec4A *points, int count,
     int startColor, endColor, startGlow, endGlow;
     int i, j;
     float *uv;
-    part_init_effect_record_l03((unsigned char *)&inner, state->unk_9C, 1, colorA);
+    hit_info_init_l03((unsigned char *)&inner, state->core_texture, 1, colorA);
     inner.clamp = GS_CLAMP_REPEAT;
     for (uv = ((float *)inner.uv[0]), j = 3; j >= 0; j--, uv += 2)
-        *uv += state->unk_84;
-    part_init_effect_record_l03((unsigned char *)&outer, state->unk_80, 1, glowA);
+        *uv += state->cycle;
+    hit_info_init_l03((unsigned char *)&outer, state->glow_texture, 1, glowA);
     outer.clamp = GS_CLAMP_REPEAT;
     qcopy(&origin, object->position);
     origin.z += 1.1f;
     if (object->state == 3) {
-        float phaseWidth = state->phase_width;
-        phase = (phaseWidth + phaseWidth + 1.0f) * (1.0f - (float)state->unk_24 / (float)state->unk_1C) - phaseWidth;
-        if (1.0f - phaseWidth < phase && (state->unk_3C & 2)) {
-            vec_scale_to_length(&offset, &g_glow_ribbon_offset, state->unk_D0);
+        float phaseWidth = state->pulse_width;
+        phase = (phaseWidth + phaseWidth + 1.0f) * (1.0f - (float)state->timer / (float)state->pulse_time) - phaseWidth;
+        if (1.0f - phaseWidth < phase && (state->flags & 2)) {
+            vec_scale_to_length(&offset, &g_glow_ribbon_offset, state->side_offset);
             FastVecAdd(object->position, state, &offset);
         }
     }
@@ -71,23 +50,23 @@ void gfx_draw_glow_ribbon(Moby *object, Vec4A *points, int count,
             FastVecSub(&offset, &origin, &points[i]);
             distance = FastVecLength(&offset) * 0.9090909f;
             delta = phase - distance;
-            if (math_fabs(delta) < state->phase_width)
-                startBlend = 1.0f - math_fabs(delta) / state->phase_width;
+            if (math_fabs(delta) < state->pulse_width)
+                startBlend = 1.0f - math_fabs(delta) / state->pulse_width;
             FastVecSub(&offset, &origin, &points[i + 1]);
             distance = FastVecLength(&offset) * 0.9090909f;
             delta = phase - distance;
-            if (math_fabs(delta) < state->phase_width)
-                endBlend = 1.0f - math_fabs(delta) / state->phase_width;
+            if (math_fabs(delta) < state->pulse_width)
+                endBlend = 1.0f - math_fabs(delta) / state->pulse_width;
         } else if (object->state == 2) {
             FastVecSub(&offset, &origin, &points[i]);
             distance = FastVecLength(&offset) * 0.9090909f;
-            if (distance < state->phase_width)
-                startBlend = (1.0f - distance / state->phase_width) *
-                             (1.0f - (float)state->unk_24 / (float)state->unk_18);
+            if (distance < state->pulse_width)
+                startBlend = (1.0f - distance / state->pulse_width) *
+                             (1.0f - (float)state->timer / (float)state->charge_time);
             FastVecSub(&offset, &origin, &points[i + 1]);
             distance = FastVecLength(&offset) * 0.9090909f;
-            if (distance < state->phase_width)
-                endBlend = 1.0f - distance / state->phase_width;
+            if (distance < state->pulse_width)
+                endBlend = 1.0f - distance / state->pulse_width;
         }
         width = 1.0f;
         startColor = FastTweenColor(colorA, colorB, startBlend);
@@ -98,12 +77,12 @@ void gfx_draw_glow_ribbon(Moby *object, Vec4A *points, int count,
         endGlow = FastTweenColor(glowA, glowB, endBlend);
         endInner = math_lerp_float(innerA, innerB, endBlend);
         endOuter = math_lerp_float(outerA, outerB, endBlend);
-        if (state->unk_3C & 4) {
+        if (state->flags & 4) {
             float reach;
             FastVecSub(&direction, &points[i], &origin);
             reach = FastVecLength(&direction);
-            if (reach < state->unk_B0)
-                width = state->width * (1.0f - reach / state->unk_B0) + 1.0f;
+            if (reach < state->swell_reach)
+                width = state->swell * (1.0f - reach / state->swell_reach) + 1.0f;
         }
         FastVecSub(&view, &points[i], g_camera_l03.pos);
         FastVecSub(&direction, &points[i + 1], &points[i]);

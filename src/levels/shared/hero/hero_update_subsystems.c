@@ -24,8 +24,8 @@
 extern unsigned char *g_burst_particle_color_table;
 extern void cancel_hero_item_animation(void);
 extern void UpdateHeroSlotCallbacks(void);
-extern void hero_set_objects_flag_bit(void);
-extern void hero_clear_tracked_slots(void);
+extern void hero_hide_mobys(void);
+extern void hero_stop_slot_sounds(void);
 extern void hero_clear_queued_anim(void);
 extern void light_moby_from_zones(Moby *);
 
@@ -422,8 +422,8 @@ void hero_update_attached_mobys(void)
 extern void cancel_hero_item_animation(void);
 extern void UpdateHeroSlotCallbacks(void);
 extern void moby_trail_end(MobyTrail *trail);
-extern void hero_set_objects_flag_bit(void);
-extern void hero_clear_tracked_slots(void);
+extern void hero_hide_mobys(void);
+extern void hero_stop_slot_sounds(void);
 extern void hero_clear_queued_anim(void);
 extern s32 SetHeroMoveState(int a0, int a1);
 extern void hero_update_blend_channels_l01(void);
@@ -440,8 +440,8 @@ void hero_switch_mode_and_moby(int mode, int move_state, Moby *new_moby) {
     moby_trail_end(&old_hero->wrench_trail);
     old_hero->moby->ray_collision = -1;
     if (mode != 4 || old_hero->vehicle_mode != mode)
-        hero_set_objects_flag_bit();
-    hero_clear_tracked_slots();
+        hero_hide_mobys();
+    hero_stop_slot_sounds();
     attachment_reset_all();
     {
         Hero *hero_for_mode = &g_hero;
@@ -537,13 +537,13 @@ void hero_start_move_state_walk_or_run(unsigned long alternate) {
         func_002BEB90(0, mode);
 }
 
-/* Sets the first flag bit on the hero's moby. */
-void hero_set_moby_flag(void) {
+/* Hides the hero. */
+void hero_hide(void) {
     ((Moby *)g_hero_moby)->flags |= MOBY_HIDDEN;
 }
 
-/* Clears the first flag bit on the hero's moby. */
-void hero_clear_moby_flag(void) {
+/* Shows the hero again. */
+void hero_show(void) {
     ((Moby *)g_hero_moby)->flags &= (u16)~MOBY_HIDDEN;
 }
 
@@ -987,8 +987,8 @@ int moby_turn_toward_target_l01(Moby *moby, Moby *target) {
     return moby_step_controller(moby, target, angle);
 }
 
-/* Starts an effect on a moby using values from its table entry. */
-int moby_start_effect_from_entry(void *moby, float value) {
+/* Turns a moby towards an angle with the limits of its move controller. Returns 0 when it has none. */
+int moby_turn_to_yaw(void *moby, float value) {
     char *entry = moby_get_move_controller(moby);
     if (entry == 0)
         return 0;

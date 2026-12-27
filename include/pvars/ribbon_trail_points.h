@@ -8,7 +8,7 @@
  * Its update: UpdateRibbonTrailPoints.
  */
 typedef struct RibbonTrailPointsVars {
-    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x00 */ f32 position[4];
     /* 0x10 */ f32 last_position[4];
     /* 0x20 */ f32 radius;
     /* 0x24 */ s32 light;

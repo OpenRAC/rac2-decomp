@@ -2,7 +2,7 @@
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/hero.h"
-/* hero_steer_reference_point_pal, the PAL copy of hero_steer_reference_point: the same C, where rename-macro DeflectHeroOffSteepSurface becomes DeflectHeroOffSteepSurface_pal; lit 0.2f becomes 0.28800002f; rename func_00282CC0_3 becomes FastVecAdd; rename func_00282C88_5 becomes vec_clear_128; rename func_00282E20_3 becomes vec_length_xy; rename func_00282CF0_3 becomes FastVecSub; rename func_00283248_5 becomes fast_arc_tan; rename func_00282D30_4 becomes FastVecScale. */
+/* hero_steer_reference_point_pal, the PAL copy of hero_steer_reference_point: the same C, where rename-macro DeflectHeroOffSteepSurface becomes DeflectHeroOffSteepSurface_pal; lit 0.2f becomes 0.28800002f; rename FastVecAdd becomes FastVecAdd; rename vec_clear_128 becomes vec_clear_128; rename vec_length_xy becomes vec_length_xy; rename FastVecSub becomes FastVecSub; rename fast_arc_tan becomes fast_arc_tan; rename FastVecScale becomes FastVecScale. */
 #include "structs/pad.h"
 #include "structs/hero.h"
 #include "structs/vector.h"

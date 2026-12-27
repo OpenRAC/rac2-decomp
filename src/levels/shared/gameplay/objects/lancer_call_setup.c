@@ -38,14 +38,14 @@ extern char g_meter_vtable_b_l00[4] __attribute__((sda));
 extern void object_destroy_with_type(char *);
 
 /* Stores the first shared data pointer in the object and then runs its common setup. */
-void moby_init_with_table_a(char *object)
+void widget_delete_a(char *object)
 {
     *(char **)object = g_meter_vtable_a_l00;
     object_destroy_with_type(object);
 }
 
 /* Stores the second shared data pointer in the object and then runs its common setup. */
-void moby_init_with_table_b(char *object)
+void widget_delete_b(char *object)
 {
     *(char **)object = g_meter_vtable_b_l00;
     object_destroy_with_type(object);
@@ -71,7 +71,7 @@ int cam_is_look_skipped(void)
 }
 
 /* Returns another saved value from this level. */
-int level_get_saved_value_b(void)
+int hud_get_mode(void)
 {
     return g_hud_mode_l00;
 }
@@ -148,7 +148,7 @@ typedef struct {
 } MobyFollowPositionVars;
 
 extern int tracked_moby_get_flag(void *);
-extern int global_object_is_busy(void);
+extern int spider_bot_is_busy(void);
 extern void vec_clear_or_compute(void *, void *);
 
 extern CameraDef *g_camera_defs_l00;
@@ -174,13 +174,13 @@ void moby_update_follow_position(MobyFollowPositionVars *camera)
     float height;
 
     follow = g_camera_defs_l00[camera->idx].info;
-    if (tracked_moby_get_flag(camera) != 0 || global_object_get_flag() != 0) {
+    if (tracked_moby_get_flag(camera) != 0 || spider_bot_get_flag() != 0) {
         qcopy(up, follow->moby->mE0);
     } else {
         vec_clear_or_compute(camera->m30, up);
     }
     camera_position = camera->m30;
-    if (tracked_moby_is_active() != 0 || global_object_is_busy() != 0) {
+    if (tracked_moby_is_active() != 0 || spider_bot_is_busy() != 0) {
         follow->f28 = g_follow_position_param_a;
         follow->f2C = g_follow_position_param_b;
     }

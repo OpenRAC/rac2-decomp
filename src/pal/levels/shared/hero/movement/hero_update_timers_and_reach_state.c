@@ -17,7 +17,7 @@ extern unsigned char g_sound_record_table_tail[];
 extern int g_current_game_mode_l01;
 extern float g_black_fade_l01, g_white_fade_l01;
 extern unsigned char g_hero_reach_flag;
-extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
+extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(void), hero_record_death_pal(void);
 
 /* Corresponds to RAC1 update_hero_timers_and_reach_state in
  * src/overlays/shared/hero_vehicle_and_collision.c. */
@@ -165,5 +165,5 @@ history_done:
             if (g_hero.lock_moby && g_hero.items[0].item_id != ITEM_TRACTOR_BEAM) g_hero.lock_moby = 0;
         }
     }
-    if (g_hero.motion.pos[2]<1) hero_record_play_counters_pal();
+    if (g_hero.motion.pos[2]<1) hero_record_death_pal();
 }

@@ -94,7 +94,7 @@ char *helpdesk_screen_construct_us2(UiToggleScreen *object)
 extern void prompt_bar_update(char *p);
 extern void prompt_bar_set_position(char *p, float a, float b);
 extern volatile unsigned char g_toggle_option_a __attribute__((sda));
-extern volatile unsigned char g_subtitles_option __attribute__((sda));
+extern unsigned char g_subtitles_option __attribute__((sda));
 
 /* Updates the two-toggle menu: up/down changes the selected row and confirm flips that row's option byte. (USA v2.00) */
 int helpdesk_screen_update_us2(UiToggleScreen *object, int flags)
@@ -385,16 +385,16 @@ extern void *prompt_bar_construct_us2(void *);
 char *planet_screen_construct_us2(UiPlanetScreen *object)
 {
     prompt_bar_construct_us2(&object->prompts);
-    cam_init_object_table_c(&object->icon);
-    cam_init_object_table_d(&object->back_hint);
-    cam_init_object_table_d(&object->title);
-    cam_init_object_table_d(&object->info);
-    cam_init_object_table_a(&object->box);
-    cam_init_object_table_d(object->counters);
-    cam_init_object_table_d(&object->counters[1]);
-    cam_init_object_table_d(&object->counters[2]);
-    cam_init_object_table_d(&object->hint);
-    cam_init_object_table_d(&object->value);
-    cam_init_object_table_d(&object->name_label);
+    icon_construct_l00(&object->icon);
+    label_construct_l00(&object->back_hint);
+    label_construct_l00(&object->title);
+    label_construct_l00(&object->info);
+    sprite_construct_l00(&object->box);
+    label_construct_l00(object->counters);
+    label_construct_l00(&object->counters[1]);
+    label_construct_l00(&object->counters[2]);
+    label_construct_l00(&object->hint);
+    label_construct_l00(&object->value);
+    label_construct_l00(&object->name_label);
     return object;
 }

@@ -60,7 +60,7 @@ void UpdateRidePlatform(u8 *object)
     RidePlatformPaths *exitRow;
     table_set_entry_field(object, ride_platform_is_carrying(object));
     pvars->flags_8C |= 1;
-    pvars->info.unk_1E |= 8;
+    pvars->info.flags |= 8;
     /* Probably a debug view: draws a marker on every point of the entry, middle and exit paths,
        one color each. */
     if (g_platform_sound_flag_l17) {

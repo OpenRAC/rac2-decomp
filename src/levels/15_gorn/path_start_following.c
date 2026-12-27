@@ -26,7 +26,7 @@ void path_start_following(Moby *moby)
     char *mat;
 
     rec = moby->pvars;
-    ent = moby_get_motion_data(moby);
+    ent = moby_get_flight_motion(moby);
     rec->unk_26C = 0;
     src = g_paths_alt3[rec->unk_268];
     rec->unk_26C = 1;

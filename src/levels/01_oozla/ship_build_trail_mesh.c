@@ -16,7 +16,7 @@ extern char *g_trail_flag_byte;
 
 typedef struct {
     /* Retail stores and then reloads this pointer before querying the joint. */
-    void *volatile f20;
+    void *f20;
     char pad3[2];
     short f26;
     void *f28;
@@ -82,7 +82,7 @@ void *CreateAttachedType57Effect(Moby *parent, void *owner, int joint_index, flo
         if ((short)joint_index == -1) {
             qcopy(obj->position, parent->position);
         } else {
-            moby_transform_joint_to_world(*(void *volatile *)&obj->data[0], (short)joint_index, buf0);
+            moby_transform_joint_to_world(*(void **)&obj->data[0], (short)joint_index, buf0);
             FastVecSub(buf1, g_camera_l01.pos, buf0);
             vec_scale_to_length(buf1, buf1, 0.4f);
             FastVecAdd(obj->position, buf0, buf1);

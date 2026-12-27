@@ -63,9 +63,9 @@ u8 *pool_alloc_owned_object(Moby *owner, VecQuad *position, float *direction)
         child->next_frame = 1;
         child->anim_time = 0.0f;
         child->anim_speed = 1.0f;
-        child->unk_A9 = 0;
+        child->blend_from_seq = 0;
         child->state_time = 0;
-        child->unk_7F = 0;
+        child->death_count = 0;
         child->rot[0] = 0.0f;
         child->rot[1] = 0.0f;
         child->rot[2] = fast_arc_tan(direction[0], direction[1]);

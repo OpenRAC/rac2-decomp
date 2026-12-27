@@ -47,7 +47,7 @@ void snivelak_room_scene_update(void)
         if (entry->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts(entry);
         if (entry && entry->oclass == MOBY_CLASS_TV_SCREENS && entry->pvars)
-            math_store_angle_update_result(entry, (float *)(entry->pvars + 12), 0x80aaaad2, 0x80396464, PER_SEC(DEG(210)));
+            moby_pulse_glow(entry, (float *)(entry->pvars + 12), 0x80aaaad2, 0x80396464, PER_SEC(DEG(210)));
     }
     if (g_current_map_index[0] == LEVEL_SNIVELAK && g_scene_playback_state_l16.selected == 1) {
         object = g_scene_playback_state_l16.objects[6];

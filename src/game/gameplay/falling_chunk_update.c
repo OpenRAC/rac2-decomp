@@ -34,7 +34,7 @@ void falling_chunk_update(Moby *moby)
         state->lock_mode=0;
         state->player=0;
         if (!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track==-1) {
-            *(char **)&g_music_state.queued_volume=moby;
+            g_music_state.queued_volume=moby;
             g_music_state.queued_secondary_track=0xDB8;
         }
     case 1:

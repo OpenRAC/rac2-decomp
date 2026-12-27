@@ -24,7 +24,7 @@ void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 
-/* Draws the third menu page between the GIF paging calls. */
+/* Draws the help desk page of the menu. */
 unsigned long long helpdesk_page_draw_pal(void)
 {
     SetupGifPaging(0);
@@ -47,7 +47,7 @@ int subtitles_page_update_pal(void) {
     return result;
 }
 
-/* Draws the fourth menu page between the GIF paging calls. */
+/* Draws the subtitles page of the menu. */
 int subtitles_page_draw_pal(void) {
     SetupGifPaging(0);
     ui_draw_subtitles_screen();
@@ -69,7 +69,7 @@ int vibration_page_update_pal(void) {
     return result;
 }
 
-/* Draws the fifth menu page between the GIF paging calls. */
+/* Draws the vibration page of the menu. */
 int vibration_page_draw_pal(void) {
     SetupGifPaging(0);
     ui_draw_vibration_screen();
@@ -91,7 +91,7 @@ int sound_page_update_pal(void) {
     return result;
 }
 
-/* Draws the sixth menu page between the GIF paging calls. */
+/* Draws the sound page of the menu. */
 int sound_page_draw_pal(void) {
     SetupGifPaging(0);
     ui_draw_sound_screen();

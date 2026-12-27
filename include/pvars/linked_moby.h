@@ -14,7 +14,8 @@ typedef struct LinkedMobyVars {
     /* 0x40 */ s32 progress;
     /* 0x44 */ u8 pad_44[0x4];
     /* 0x48 */ s16 count;
-    /* 0x4A */ u8 pad_4A[0x8];
+    /* 0x4A */ s16 unk_4A;
+    /* 0x4C */ u8 pad_4C[0x6];
     /* 0x52 */ s16 is_linked;
     /* 0x54 */ u8 *linked;
     /* 0x58 */ s32 frames;

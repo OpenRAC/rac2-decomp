@@ -110,7 +110,7 @@ int leviathan_update_helper(Moby *moby)
     gfx_update_color_fade(moby,&vars->reaction.fade);
     {
     other_moby=moby_get_hit(moby,0x10000,0);
-    if(!FastDecTimer((u8 *)vars+0x26)) other_moby=0;
+    if(!FastDecTimer(&vars->info.hit_timer)) other_moby=0;
     if(other_moby) {
         float damage=other_moby->scale;
         if(vars->reaction.own_class_damage!=0.f) {

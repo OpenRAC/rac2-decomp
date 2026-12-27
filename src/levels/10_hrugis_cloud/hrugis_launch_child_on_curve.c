@@ -12,7 +12,7 @@
 extern Cuboid *g_spheres_l10 MACRO_ADDR;
 extern SpaceMissionState g_space_mission_state_l10;
 extern f32 g_child_curve_distance NOT_SDA;
-extern s32 g_boss_flag_a __attribute__((sda));
+extern s32 g_hover_turret_destroyed __attribute__((sda));
 
 /* Creates a small flying object next to the nearest of four marked spots and sets up the
    curved path it will follow towards the player. */
@@ -78,7 +78,7 @@ void hrugis_launch_child_on_curve(Moby *moby) {
     FastVecSub(delta, vars->segment_start, vars->segment_end);
     vec_scale_to_length(scaled, delta, 8.0f);
     FastVecAdd(vars->segment_end, scaled, vars->segment_end);
-    vars->unk_2D4 = 0;
+    vars->curve_angle = 0;
     vars->turn_speed = PER_SEC(DEG(40));
-    g_boss_flag_a = 1;
+    g_hover_turret_destroyed = 1;
 }

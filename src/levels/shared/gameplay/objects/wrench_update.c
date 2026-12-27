@@ -260,7 +260,7 @@ void wrench_update(Moby *moby)
             }
             if (coll_sweep_segment_for_hit(g_hero.wrench_handle, g_hero.wrench_tip, g_hero.last_wrench_handle, g_hero.last_wrench_tip,
                                   g_hero.moby, vectors[0], 5) != 0
-                && (char *)g_collision_hit_l00.moby != 0 && record_is_current_flag_set() == 0 && g_hero.wrench_hit_latch == 0
+                && (char *)g_collision_hit_l00.moby != 0 && wrench_hit_is_ignored() == 0 && g_hero.wrench_hit_latch == 0
                 && ((char *)g_collision_hit_l00.moby == 0 || ((Moby *)g_collision_hit_l00.moby)->pclass == 0
                     || ((Moby *)g_collision_hit_l00.moby)->pclass->type != 0x14)) {
                 g_hero.wrench_hit_latch = 1;
@@ -284,7 +284,7 @@ void wrench_update(Moby *moby)
                 && ((Moby *)(u8 *)g_nearby_mobys_l00)->pclass->type == MOBY_TYPE_WATER) {
                 return;
             }
-            if (record_is_current_flag_set() != 0) {
+            if (wrench_hit_is_ignored() != 0) {
                 return;
             }
             if (g_hero.wrench_hit_latch != 0) {

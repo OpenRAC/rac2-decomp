@@ -21,6 +21,7 @@
 #include "pvars/therm_water.h"
 #include "structs/voice.h"
 #include "game/render.h"
+#include "structs/area.h"
 
 extern Moby *g_moby_pool_start_l06 __attribute__((sda));
 
@@ -66,7 +67,7 @@ void actor_alert_group(Moby *moby)
 }
 
 extern int g_moby_group_count_l06;
-extern char *g_areas_l06;
+extern AreaList *g_areas_l06;
 extern float g_creature_wander_time_a __attribute__((sda));
 extern char g_str_notak_debug_a[];
 extern char g_str_notak_debug_b[];
@@ -90,7 +91,7 @@ void notak_enemy_update(Moby *moby)
     int hit_result;
 
     if (moby->state == 0) {
-        char *path_record;
+        AreaList *path_areas;
 
         if (g_moby_group_count_l06 < moby->group) {
             STUB_printf(g_str_notak_debug_a);
@@ -125,9 +126,9 @@ void notak_enemy_update(Moby *moby)
         H(0x1E4) = 180;
         F(0x1D4) = 3.0f;
         F(0x1D0) = g_creature_wander_time_a * PER_SEC(1);
-        path_record = g_areas_l06 + I(0x210) * 0x30;
-        if (*(short *)(path_record + 0x30) != 0)
-            I(0x13C) = **(int **)(path_record + 0x3C);
+        path_areas = AREA_LIST_AT(g_areas_l06, I(0x210));
+        if (path_areas->areas[0].path_count != 0)
+            I(0x13C) = path_areas->areas[0].paths[0];
         F(0x328) = math_random_angle();
         if (I(0x214) != 0) {
             moby->collision = 0;

@@ -93,7 +93,7 @@ void swaying_floater_update_pal(Moby *obj)
             angle = FastAddRotations(fast_arc_tan(hero->motion.pos[0] - obj->position[0],
                                             hero->motion.pos[1] - obj->position[1]),
                               (PI / 2));
-            math_approach_target_with_direction_mode(&obj->rot[2], vars->pad_34, 0, angle, vars->accel,
+            math_approach_target_with_direction_mode(&obj->rot[2], &vars->turn_velocity, 0, angle, vars->accel,
                           vars->accel, vars->max_speed);
             angle = fast_arc_tan(vec_distance_xy(g_hero.motion.pos, obj->position),
                               obj->position[2] - hero->motion.pos[2]) * 0.63661975f;

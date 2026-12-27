@@ -4,7 +4,7 @@
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/render.h"
-extern int g_global_object_data __attribute__((sda));
+extern int g_spider_bot_moby __attribute__((sda));
 extern UiState *g_ui_alt[] __attribute__((sda));
 extern float g_hud_scale_l00[] __attribute__((sda));
 extern int g_global_object_timer[] __attribute__((sda));
@@ -25,7 +25,7 @@ int spider_bot_draw_timer(void)
     char text[64];
     int minutes, seconds, hundredths;
 
-    if (g_global_object_data == 0)
+    if (g_spider_bot_moby == 0)
         return 1;
     gfx_draw_scaled_object_two_axes(image_table_find(((u8 *)g_ui_alt[0] + 0x8710), 0xC1), 0x60442D00, 454.0f, (float)hud_scale_y(380.0f), -0.5f, 1.0f, 0.0f);
     gfx_draw_scaled_object_two_axes(image_table_find(((u8 *)g_ui_alt[0] + 0x8710), 0xC2), 0x55F0C070, 454.0f, (float)hud_scale_y(380.0f), -0.5f, 1.0f, 0.0f);

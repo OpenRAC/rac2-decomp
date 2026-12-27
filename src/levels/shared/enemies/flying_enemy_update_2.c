@@ -22,7 +22,7 @@ extern int coll_process_hit(void *, float, int, void *, int);
 /* Update for moby class 3987, a flying enemy. It attacks, picks a live target and keeps its sound going. */
 void flying_enemy_update_l10(Moby *self) {
     FlyingEnemy3987Vars *state = self->pvars;
-    FlightMotion *motion = moby_get_motion_data(self);
+    FlightMotion *motion = moby_get_flight_motion(self);
     FlightMotion *otherMotion;
     Moby *target;
     Moby *current;
@@ -67,7 +67,7 @@ void flying_enemy_update_l10(Moby *self) {
         moby_check_player_in_view_and_range(self, 0, 176.0f);
         current = motion->target;
         if (current) {
-            otherMotion = moby_get_motion_data(current);
+            otherMotion = moby_get_flight_motion(current);
             if (!otherMotion->is_active) motion->target = 0;
         }
         if (!current || !motion->target) {
@@ -75,7 +75,7 @@ void flying_enemy_update_l10(Moby *self) {
             for (i = 0; i < count; i++) {
                 target = g_nearby_mobys_l10[i];
                 if (target->oclass == MOBY_CLASS_HRUGIS_BEAM) {
-                    otherMotion = moby_get_motion_data(target);
+                    otherMotion = moby_get_flight_motion(target);
                     if (otherMotion->is_active) {
                         motion->target = target;
                         motion->wants_side_offset = 0;

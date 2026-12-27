@@ -50,7 +50,7 @@ void hud_draw_object_markers(void)
         list = nextList;
         do {
             object = &g_moby_pool_start_l05[0][*list&0x7FFF];
-            state = moby_get_motion_data(object);
+            state = moby_get_flight_motion(object);
             if (state->is_active && state->shows_marker) {
                 distance = fast_vec_dist(g_camera_l05.pos,object->position);
                 if (distance <= 128.0f) {

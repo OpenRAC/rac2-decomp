@@ -124,7 +124,7 @@ void shop_draw_purchase_menu_scene_us2(void)
                 g_vendor_menu_state_l00.text = base + 0x2400;
                 FastMemZero16(base + 0x2400, 0x400);
             }
-            g_vendor_menu_state_l00.unk_094 = 0;
+            g_vendor_menu_state_l00.model_alpha = 0;
             g_vendor_menu_state_l00.change_step = 0;
             g_vendor_menu_state_l00.unk_018 = (int)(g_vendor_menu_state_l00.text + 0x400);
             PrepareVendorSelectionPreview_us2();

@@ -32,7 +32,7 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_sweep_from_object(void *, void *, s32, s32, s32, s32, f32, f32, f32);
 extern s32 moby_anim_passes_pal(u8 *, f32);
 extern void part_spawn_growing_puff_pal(char *, char *, int, int, int, float);
-extern void hero_record_play_counters_pal(void);
+extern void hero_record_death_pal(void);
 extern void cutscene_start_scene(void);
 extern void trooper_destroy_parts(char *arg0);
 extern void electric_orb_set_position_mode_pal(char *arg0, char *arg1, int arg2);
@@ -144,7 +144,7 @@ void yeedil_boss_update_pal(Moby *self) {
                 anim_start_blended_pal(self, 0x13, 0, 0x11);
             }
             hero_moby = g_hero.moby;
-            moby_start_effect_from_entry(self, fast_arc_tan(hero_moby->position[0] - self->position[0], hero_moby->position[1] - self->position[1]));
+            moby_turn_to_yaw(self, fast_arc_tan(hero_moby->position[0] - self->position[0], hero_moby->position[1] - self->position[1]));
             if (self->anim_flags & MOBY_ANIM_ENDED) {
                 enemy_choose_next_state_pal(self);
             }
@@ -232,7 +232,7 @@ void yeedil_boss_update_pal(Moby *self) {
             }
             if (moby_get_anim_value(self) < 31.0f) {
                 { Moby *p = vars->prey;
-                moby_start_effect_from_entry(self, fast_arc_tan((p->position[0]) - self->position[0], (p->position[1]) - self->position[1])); }
+                moby_turn_to_yaw(self, fast_arc_tan((p->position[0]) - self->position[0], (p->position[1]) - self->position[1])); }
                 if (enemy_is_valid_target(self, vars->prey) == 0) {
                     moby_set_state(self, YEEDIL_BOSS_STANDS, -1);
                 }
@@ -274,7 +274,7 @@ void yeedil_boss_update_pal(Moby *self) {
                 }
                 vars->state_delay = 0;
             }
-            moby_start_effect_from_entry(self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
+            moby_turn_to_yaw(self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
             vars->last_frame = g_level_frame_count_l20[0];
             matrix_mul_vec3(vecs, g_yeedil_boss_local_vec, self->rot_rows);
             FastVecAdd(vecs, vecs, self->position);
@@ -567,7 +567,7 @@ void yeedil_boss_update_pal(Moby *self) {
                 t = &g_cuboids_l20[0][vars->cuboid];
                 level_capture_checkpoint_state(t->position, t->rotation);
                 g_yeedil_boss_words[0] = 0;
-                hero_record_play_counters_pal();
+                hero_record_death_pal();
             }
             break;
         case YEEDIL_BOSS_WANDERS:

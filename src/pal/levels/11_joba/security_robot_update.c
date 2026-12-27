@@ -126,7 +126,7 @@ void security_robot_update_pal(Moby *self)
         else moby_step_at_own_position_factor_pal(self,angle);
         break;
     case SECURITY_ROBOT_IS_HIT:
-        flags=moby_dispatch_action_by_kind(self,&state->reaction.fade.timer);
+        flags=moby_update_hit_reaction(self,&state->reaction.fade.timer);
         if (state->info.health<=1.0f && state->child) {
             vec_copy(temp, (state->child->position));
             security_robot_destroy_held_item_pal(self,temp);

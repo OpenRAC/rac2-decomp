@@ -61,7 +61,7 @@ void ship_camera_update(Camera *obj)
     g_occl_fallback_mode_l05 = 2;
     if (!(char)g_hero.hide_hero) {
         g_hero.moby->collision = 0;
-        hero_set_objects_flag_bit();
+        hero_hide_mobys();
         g_hero.hide_hero = 1;
     }
     if (!g_ship_enable_flag) {
@@ -128,7 +128,7 @@ void ship_camera_update(Camera *obj)
         qcopy(obj->pos, g_ship_scene_position);
         euler_rotation_basis(obj, g_ship_scene_rotation);
         if (fast_dec_word_timer(&g_ship_transition_timer)) {
-            hero_record_play_counters();
+            hero_record_death();
         } else {
             float reset_speed = PER_SEC(8);
             if (g_current_map_index == LEVEL_YEEDIL) reset_speed = PER_SEC(16);

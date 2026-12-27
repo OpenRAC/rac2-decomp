@@ -59,7 +59,7 @@ void UpdateCutsceneEffects_us2(void)
              * second pass and lands after that pointer, as in retail. */
             int id = 4000;
             if (actor->oclass == id && g_current_map_index != 51 && actor->pvars)
-                math_store_angle_update_result(actor, (float *)(actor->pvars + 0xc), 0x80aaaad2, 0x80396464, PER_SEC(DEG(210)));
+                moby_pulse_glow(actor, (float *)(actor->pvars + 0xc), 0x80aaaad2, 0x80396464, PER_SEC(DEG(210)));
         }
     }
     if (g_current_map_index == LEVEL_GRELBIN) {

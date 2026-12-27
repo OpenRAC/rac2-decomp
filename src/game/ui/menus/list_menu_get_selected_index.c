@@ -10,11 +10,11 @@ extern int option_list_get_selected(unsigned char *);
 void prompt_bar_draw(int);
 
 
-extern char *cam_init_object_table_c(void *);
+extern char *icon_construct_l00(void *);
 
-extern char *cam_init_object_table_d(void *);
+extern char *label_construct_l00(void *);
 
-extern char *cam_init_object_table_a(void *);
+extern char *sprite_construct_l00(void *);
 
 /* Returns the index of the selected entry in the menu list. */
 int list_menu_get_selected_index(int owner)
@@ -86,16 +86,16 @@ void help_log_screen_draw(UiHelpLogScreen *object) {
 char *planet_screen_construct(UiPlanetScreen *object)
 {
     prompt_bar_construct(&object->prompts);
-    cam_init_object_table_c(&object->icon);
-    cam_init_object_table_d(&object->back_hint);
-    cam_init_object_table_d(&object->title);
-    cam_init_object_table_d(&object->info);
-    cam_init_object_table_a(&object->box);
-    cam_init_object_table_d(object->counters);
-    cam_init_object_table_d(&object->counters[1]);
-    cam_init_object_table_d(&object->counters[2]);
-    cam_init_object_table_d(&object->hint);
-    cam_init_object_table_d(&object->value);
-    cam_init_object_table_d(&object->name_label);
+    icon_construct_l00(&object->icon);
+    label_construct_l00(&object->back_hint);
+    label_construct_l00(&object->title);
+    label_construct_l00(&object->info);
+    sprite_construct_l00(&object->box);
+    label_construct_l00(object->counters);
+    label_construct_l00(&object->counters[1]);
+    label_construct_l00(&object->counters[2]);
+    label_construct_l00(&object->hint);
+    label_construct_l00(&object->value);
+    label_construct_l00(&object->name_label);
     return object;
 }

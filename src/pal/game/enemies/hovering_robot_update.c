@@ -30,7 +30,7 @@ extern char g_str_hovering_robot_debug[];
 
 extern int robot_init_check_health_pal(char *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int moby_dispatch_action_by_kind_pal(char *, char *);
+extern int moby_update_hit_reaction_pal(char *, char *);
 extern void *part_spawn_explosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void robot_spawn_death_debris_pal(void *);
 extern void SetDeathBits_pal(char *, int, int);
@@ -146,7 +146,7 @@ void hovering_robot_update_pal(Moby *self)
         }
         break;
     case ROBOT_IS_HIT: {
-        int flags = moby_dispatch_action_by_kind_pal(self, &vars->reaction);
+        int flags = moby_update_hit_reaction_pal(self, &vars->reaction);
         int index = vars->fall_sound;
         if (index != -1) {
             VoicePoolRow *slot = VOICE_ROW(index);

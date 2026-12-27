@@ -7,7 +7,7 @@
 
 /* enemy_walk_to_next_path_point (292 bytes; 09_dobbo, 12_todano, 20_yeedil). The direction word that
  * retail builds in $t0 (-1, or 1 when the frame's index is below its end) is the fifth integer
- * argument of path_step_along_entry, as in func_L09_0033E8B0_1's callers. The frame's index and end
+ * argument of path_step_along_entry, as in path_step_along_entry's callers. The frame's index and end
  * are re-read, not cached, and the -1 the result is compared with is a literal. */
 
 

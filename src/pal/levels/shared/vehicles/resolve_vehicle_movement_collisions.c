@@ -145,7 +145,7 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                         if (*(int *)((u8 *)b + 0x4D8)) dot = 1.5f;
                         FastVecScale(a->knock_direction, a->knock_direction, dot);
                     }
-                    if ((*(short *)((u8 *)b + 0x274) || (*((u8 *)a + 0xA5))) && FastVecDot(&up, &normal) > 0.707f) {
+                    if ((*(short *)((u8 *)b + 0x274) || (*(&a->in_air))) && FastVecDot(&up, &normal) > 0.707f) {
                         a->speed_138 *= 0.65f;
                         a->effect_speed *= 0.65f;
                     }

@@ -30,7 +30,8 @@ typedef struct JobaArenaVars {
     /* 0x09C */ u8 pad_09C[0x14];
     /* 0x0B0 */ f32 row_x[4];
     /* 0x0C0 */ s32 crowd_list;
-    /* 0x0C4 */ u8 pad_0C4[0xC];
+    /* 0x0C4 */ s32 enemy_group;
+    /* 0x0C8 */ u8 pad_0C8[0x8];
     /* 0x0D0 */ s32 ribbon_phase;
     /* 0x0D4 */ f32 ribbon_level;
     /* 0x0D8 */ f32 weights[10];
@@ -49,7 +50,9 @@ typedef struct JobaArenaVars {
     /* 0x168 */ s32 center_cuboid;
     /* 0x16C */ u8 pad_16C[0x4];
     /* 0x170 */ CamOverride *camera_guide;
-    /* 0x174 */ u8 pad_174[0xC];
+    /* 0x174 */ s32 enemy_group_a;
+    /* 0x178 */ s32 enemy_group_b;
+    /* 0x17C */ u8 pad_17C[0x4];
     /* 0x180 */ struct Moby *boss;
     /* 0x184 */ void *watched_enemy;
     /* 0x188 */ s32 challenge_frames;

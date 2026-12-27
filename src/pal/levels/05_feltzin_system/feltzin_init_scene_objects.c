@@ -40,7 +40,7 @@ void feltzin_init_scene_objects_pal(void)
             int effect_class = MOBY_CLASS_TV_SCREENS;
             if (current->oclass == effect_class && g_current_map_index != 0x33) {
                 char *state = current->pvars;
-                if (state) math_store_angle_update_result(current, state + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
+                if (state) moby_pulse_glow(current, state + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
             }
         }
     }

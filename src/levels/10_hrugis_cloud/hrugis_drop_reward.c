@@ -10,7 +10,7 @@ extern ShipItem g_ship_items_l10[];
 /* Spawn counters: [22..27] per kind, [28] the total. */
 extern SpaceMissionState g_space_mission_state_l10;
 extern int g_current_map_index __attribute__((sda));
-extern int g_map_play_counts[];
+extern int g_deaths_by_level[];
 /* The spawners return the new object, or 0. */
 
 /* Drops a reward at the object: one roll in four picks a kind (an unavailable
@@ -68,7 +68,7 @@ void hrugis_drop_reward(char *object, int bonus)
         }
     }
     if (bonus) {
-        chance = g_map_play_counts[g_current_map_index] * 2;
+        chance = g_deaths_by_level[g_current_map_index] * 2;
         if (chance > 11)
             chance = 11;
         if (chance >= math_random_int_below(100)) {

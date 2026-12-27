@@ -51,7 +51,7 @@ void todano_build_trail_slice_meshes_pal(void)
         }
     }
     if ((unsigned int)g_scene_playback_state_l12.selected == 0 && g_scene_playback_state_l12.frame >= 0x79F)
-        *(int *)&g_scene_playback_state_l12.capture = 0;
+        g_scene_playback_state_l12.capture = 0;
     if ((unsigned int)g_scene_playback_state_l12.selected == 1 && g_scene_playback_state_l12.frame < 0x32)
-        *(int *)&g_scene_playback_state_l12.capture = 0;
+        g_scene_playback_state_l12.capture = 0;
 }

@@ -51,15 +51,15 @@ void tumbling_piece_spawn(char *owner, void *target, void *other, char *pos, cha
         record->radius_b[2] = math_random_float_range(3.25f, 4.75f);
         vec_clear_128(record);
         vec_clear_128(record->start_wobble);
-        *(int *)((char *)record + 0xB0) = other;
-        *(int *)((char *)record + 0xB4) = target;
+        record->target = other;
+        record->start_moby = target;
         record->can_hit = flag;
         record->damage = scale;
         record->flight_time = time_a;
         record->time_left = time_a;
         record->linger = time_b;
         record->has_hit = 0;
-        *(int *)((char *)record + 0xCC) = effect_slot;
+        record->shooter = effect_slot;
         break;
     }
 }

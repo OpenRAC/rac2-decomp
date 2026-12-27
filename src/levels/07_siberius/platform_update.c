@@ -27,12 +27,12 @@ void platform_update(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->flags |= MOBY_IS_TARGET;
-        vars->unk_088 = 9.0f;
+        vars->push.use_distance = 9.0f;
         vars->ride.flags |= 1;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        pushable_moby_update(moby, (u8 *)vars + 0x50, g_platform_motion_param, g_platform_height_tolerance, g_platform_motion_param_b, vars->extent);
+        pushable_moby_update(moby, &vars->push, g_platform_motion_param, g_platform_height_tolerance, g_platform_motion_param_b, vars->extent);
         lift_keep_height(moby);
         break;
     }

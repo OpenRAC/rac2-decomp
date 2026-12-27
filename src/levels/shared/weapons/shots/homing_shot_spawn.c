@@ -78,7 +78,7 @@ char *homing_shot_spawn_l00(char *position, Moby *source, Moby *target)
         state->target=target;
         if(target) {
             info=moby_get_target_info(target);
-            if(info) info->unk_1E|=0x80;
+            if(info) info->flags|=0x80;
         }
         state->speed=0.0f;
         state->alpha=1.0f;

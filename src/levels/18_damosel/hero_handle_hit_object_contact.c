@@ -85,7 +85,7 @@ s32 hero_handle_hit_object_contact(s32 apply_push) {
         return 1;
     }
     is_special = 0;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     if (entry->has_push & 1) {
         qcopy(&push_vec, entry->push);
         if (entry->push[3] == HIT_PUSH_MARK) {

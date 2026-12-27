@@ -62,7 +62,7 @@ void DrawShrinkingMobyRings_pal(Moby *moby)
         Hero *hero;
         FastVecSub(g_hero.motion.platform_delta,moby->position,((char *)&g_hero + 0x100)-0x80);
         hero=((char *)&g_hero + 0x100)-0x100;
-        *(int *)((u8 *)hero + 0x108)=0;
+        hero->motion.platform_delta[2]=0;
         vec_clamp_length(g_hero.motion.platform_delta,PAL_SPEED(PER_SEC(1)));
         shrink=vars->ring_radius;
         t=1.15f-shrink; if(t<0)t=0;

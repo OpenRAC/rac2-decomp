@@ -28,7 +28,7 @@
 extern s32 g_screen_offset_x;
 extern s32 g_screen_offset_y;
 extern s32 g_hud_z;
-extern s8 *volatile g_dma_packet_cursor;
+extern s8 *g_dma_packet_cursor;
 
 /* Draws a picture on the screen, turned by an angle around its centre. */
 void DrawRotatedSprite(s32 tex_width, s32 tex_height, s64 texture_word, f32 center_x, f32 center_y, f32 half_height, f32 half_width, f32 angle) {

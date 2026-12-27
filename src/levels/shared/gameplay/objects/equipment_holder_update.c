@@ -165,7 +165,7 @@ void equipment_holder_update(Moby *object)
         vars->fA0 = 0;
         break;
     case 1:
-        if (hero_get_shield_value() < hero_get_shield_limit()) vars->f260 = phase;
+        if (hero_get_shield_charge() < hero_get_shield_limit()) vars->f260 = phase;
         if (vars->f260) {
             if (fast_dec_word_timer((char *)&vars->f264)) vars->f268 = phase;
         }

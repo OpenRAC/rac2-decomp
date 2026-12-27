@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/swaying_effect.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "structs/gs_packet.h"
@@ -14,14 +15,6 @@
 #include "structs/map.h"
 #include "structs/path.h"
 #include "game/gameplay.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GfxDraw5Vars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ u32 unk_58;
-} GfxDraw5Vars;
 
 extern s32 level_find_key_in_pair_table();
 
@@ -112,13 +105,13 @@ void collectable_pickup_update(Moby *moby)
     case 1:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 2.0f &&
             math_fabs(moby->position[2] - g_hero.motion.pos[2]) < 2.0f) {
-            moby_mark_flag_and_append_to_list(vars->visited_flag);
+            level_set_visited(vars->visited_flag);
             moby_set_state(moby, 2, -1);
             moby->flags |= MOBY_OWN_MATRIX;
             vars->timer = 180;
         }
         if (vars->visited_flag == 24 && g_visited_ship_shack) {
-            moby_mark_flag_and_append_to_list(24);
+            level_set_visited(24);
             moby_set_state(moby, 2, -1);
             moby->flags |= MOBY_OWN_MATRIX;
             vars->timer = 180;
@@ -195,7 +188,7 @@ void path_update_attached_point_table(Moby *moby)
 void gfx_draw_double_layer_quad(Moby *moby)
 {
     WorldQuad q;
-    GfxDraw5Vars *vars = moby->pvars;
+    SwayingEffectVars *vars = moby->pvars;
     if (((u8 *)vars)[0x4D]) {
         q.uv[0][0] = 0; q.uv[0][1] = 0; q.uv[1][0] = 0; q.uv[1][1] = 1;
         q.uv[2][0] = 1; q.uv[2][1] = 0; q.uv[3][0] = 1; q.uv[3][1] = 1;
@@ -203,25 +196,25 @@ void gfx_draw_double_layer_quad(Moby *moby)
         q.uv[0][0] = 0; q.uv[0][1] = 0; q.uv[1][0] = 1; q.uv[1][1] = 0;
         q.uv[2][0] = 0; q.uv[2][1] = 1; q.uv[3][0] = 1; q.uv[3][1] = 1;
     }
-    vars->unk_58 &= 0xFFFFFF;
-    vars->unk_58 += (u8)(s8)moby->alpha << 24;
-    q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = vars->unk_58;
+    vars->color &= 0xFFFFFF;
+    vars->color += (u8)(s8)moby->alpha << 24;
+    q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = vars->color;
     q.clamp = GS_CLAMP_REPEAT;
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
     VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
     VU1_addGSregister(GS_REG_TEST, GS_DEPTH_CLOSER);
     gfx_init_quad_packet_state(&q, ((u8 *)vars)[0x4E], 0, 0x80);
-    moby_compute_local_point(moby, q.corners[0], 0, vars->unk_50, -vars->unk_54);
-    moby_compute_local_point(moby, q.corners[1], 0, vars->unk_50, vars->unk_54);
-    moby_compute_local_point(moby, q.corners[2], 0, -vars->unk_50, -vars->unk_54);
-    moby_compute_local_point(moby, q.corners[3], 0, -vars->unk_50, vars->unk_54);
+    moby_compute_local_point(moby, q.corners[0], 0, vars->half_width, -vars->half_height);
+    moby_compute_local_point(moby, q.corners[1], 0, vars->half_width, vars->half_height);
+    moby_compute_local_point(moby, q.corners[2], 0, -vars->half_width, -vars->half_height);
+    moby_compute_local_point(moby, q.corners[3], 0, -vars->half_width, vars->half_height);
     draw_world_quad(&q, 0, 0);
     gfx_init_quad_packet_state(&q, ((u8 *)vars)[0x4F], 0, 0x80);
     VU1_addGSregister(GS_REG_TEST, GS_DEPTH_CLOSER);
-    moby_compute_local_point(moby, q.corners[0], -0.001f, vars->unk_50, -vars->unk_54);
-    moby_compute_local_point(moby, q.corners[1], -0.001f, vars->unk_50, vars->unk_54);
-    moby_compute_local_point(moby, q.corners[2], -0.001f, -vars->unk_50, -vars->unk_54);
-    moby_compute_local_point(moby, q.corners[3], -0.001f, -vars->unk_50, vars->unk_54);
+    moby_compute_local_point(moby, q.corners[0], -0.001f, vars->half_width, -vars->half_height);
+    moby_compute_local_point(moby, q.corners[1], -0.001f, vars->half_width, vars->half_height);
+    moby_compute_local_point(moby, q.corners[2], -0.001f, -vars->half_width, -vars->half_height);
+    moby_compute_local_point(moby, q.corners[3], -0.001f, -vars->half_width, vars->half_height);
     draw_world_quad(&q, 0, 0);
 }
 

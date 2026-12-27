@@ -131,7 +131,7 @@ void three_part_turret_update(Moby *moby)
         }
         break;
     case TURRET_BEHAVIOR_HURT:
-        result = moby_dispatch_action_by_kind(moby, &vars->reaction);
+        result = moby_update_hit_reaction(moby, &vars->reaction);
         if (result & 1) {
             DeleteMoby(vars->rotors[0]);
             DeleteMoby(vars->rotors[1]);

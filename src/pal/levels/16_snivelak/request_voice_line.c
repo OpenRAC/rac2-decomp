@@ -36,7 +36,9 @@ typedef struct CleanUpVars {
 typedef struct SnivelakDebrisPieceVars {
     /* 0x00 */ u8 pad_00[0x8];
     /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x28];
+    /* 0x0C */ u8 pad_0C[0x14];
+    /* 0x20 */ f32 spin[4];
+    /* 0x30 */ s32 frames_left;
     /* 0x34 */ f32 unk_34;
 } SnivelakDebrisPieceVars;
 
@@ -152,7 +154,7 @@ void snivelak_clean_up_boss_and_free_pal(Moby *moby) {
     moby_spin_group_entities(&g_moby_pool_start_l16[0][vars->unk_190], 0.0f);
     part_start_record_effect_by_index_pal(vars->unk_188, vars->unk_18C);
     level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
-    moby_mark_flag_and_append_to_list(0x11);
+    level_set_visited(0x11);
     if (vars->unk_1F0 != 0)
         DeleteMoby((void *)vars->unk_1F0);
     if (vars->unk_238 != 0)
@@ -194,14 +196,14 @@ void debris_piece_update_l16_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         FastVecAdd(moby->position, moby->position, state);
-        if (fast_dec_word_timer((u8 *)state + 0x30) && !moby->in_view)
+        if (fast_dec_word_timer(&state->frames_left) && !moby->in_view)
             DeleteMoby(moby);
         break;
     case SNIVELAK_WALKS:
         FastVecAdd(moby->position, moby->position, state);
         basis = moby->rot_rows;
         state->unk_08 -= state->unk_34;
-        quaternion_to_rotation_basis((u8 *)state + 0x20, spin);
+        quaternion_to_rotation_basis(state->spin, spin);
         multiply_matrix3x3(basis, spin, basis);
         hit = 0;
         if (moby_get_hit(moby, 0x10000, 0))

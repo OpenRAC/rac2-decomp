@@ -31,8 +31,8 @@ extern void UpdateRadialMenuSelection(void);
 extern int DrawRadialSelectorPanel(void);
 extern void cancel_hero_item_animation(void);
 extern void UpdateHeroSlotCallbacks(void);
-extern void hero_set_objects_flag_bit(void);
-extern void hero_clear_tracked_slots(void);
+extern void hero_hide_mobys(void);
+extern void hero_stop_slot_sounds(void);
 extern void hero_clear_queued_anim(void);
 extern s32 hero_set_move_state_l20(s32, s32);
 extern void set_hero_animation(s32, s32, f32);
@@ -53,8 +53,8 @@ void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
     moby_trail_end(&g_hero.wrench_trail);
     ((Moby *)g_hero.moby)->ray_collision = -1;
     if (mode != 4 || g_hero.vehicle_mode != mode)
-        hero_set_objects_flag_bit();
-    hero_clear_tracked_slots();
+        hero_hide_mobys();
+    hero_stop_slot_sounds();
     attachment_reset_all();
     g_hero.vehicle_mode = mode;
     g_hero.vehicle_moby = (s32)vehicle;

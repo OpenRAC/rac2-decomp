@@ -35,15 +35,15 @@ void object_group_pulse_colors(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        if ((*(s32 *)((u8 *)state + 0x0)) >= g_moby_group_count_l03[0] || g_moby_group_lists_l03[(*(s32 *)((u8 *)state + 0x0))] == 0 || (*(s32 *)((u8 *)state + 0x0)) == -1) {
+        if (state->group >= g_moby_group_count_l03[0] || g_moby_group_lists_l03[state->group] == 0 || state->group == -1) {
             DeleteMoby(moby);
         } else {
             state->phase_speed = -PER_SEC(DEG(180));
             state->phase_step = state->phase_step * DEG(1);
             moby->update_dist = 0xFF;
-            for (p = g_moby_group_lists_l03[(*(s32 *)((u8 *)state + 0x0))];
-                 ((*(s32 *)((u8 *)state + 0x0)) & 0xFF) != 0xFF && (*(s32 *)((u8 *)state + 0x0)) <= g_moby_group_count_l03[0] && p != 0 &&
-                 ((p != 0 && (s16)p[-1] >= 0) || p == g_moby_group_lists_l03[(*(s32 *)((u8 *)state + 0x0))]);
+            for (p = g_moby_group_lists_l03[state->group];
+                 (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l03[0] && p != 0 &&
+                 ((p != 0 && (s16)p[-1] >= 0) || p == g_moby_group_lists_l03[state->group]);
                  p++) {
                 member = &g_moby_pool_start_l03[0][*p & 0x7FFF];
                 if (member == 0)
@@ -60,9 +60,9 @@ void object_group_pulse_colors(Moby *moby)
         }
         break;
     case 1:
-        for (p = g_moby_group_lists_l03[(*(s32 *)((u8 *)state + 0x0))];
-             ((*(s32 *)((u8 *)state + 0x0)) & 0xFF) != 0xFF && (*(s32 *)((u8 *)state + 0x0)) <= g_moby_group_count_l03[0] && p != 0 &&
-             ((p != 0 && (s16)p[-1] >= 0) || p == g_moby_group_lists_l03[(*(s32 *)((u8 *)state + 0x0))]);
+        for (p = g_moby_group_lists_l03[state->group];
+             (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l03[0] && p != 0 &&
+             ((p != 0 && (s16)p[-1] >= 0) || p == g_moby_group_lists_l03[state->group]);
              p++) {
             member = &g_moby_pool_start_l03[0][*p & 0x7FFF];
             if (member == 0)

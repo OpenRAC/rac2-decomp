@@ -40,10 +40,8 @@ void level_clear_counter_list_2_l00(void) {
 }
 
 extern int g_notice_owner_l00;
-extern int D_L00_001A8FB4_1 __attribute__((sda));
 extern int g_notice_style_l00;
 extern int g_hit_streak_hud_slot;
-extern int D_L00_001B2084_1 __attribute__((sda));
 
 /* If the value matches the current one, resets that state and releases the resource, returning 1. */
 int level_release_matching_resource(int value) {
@@ -53,9 +51,9 @@ int level_release_matching_resource(int value) {
         return 0;
 
     g_notice_style_l00 = 0;
-    D_L00_001A8FB4_1 = 0;
+    g_notice_owner_l00 = 0;
     ui_clear_message_box_l00();
-    hud_close_element_by_key(D_L00_001B2084_1);
+    hud_close_element_by_key(g_hit_streak_hud_slot);
     g_hit_streak_hud_slot = -1;
     return 1;
 }

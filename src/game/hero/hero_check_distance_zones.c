@@ -31,7 +31,7 @@
 #include "structs/vector.h"
 
 extern struct { s32 w0; s32 w1; s32 w2; } g_hero_moby;
-extern volatile s32 g_current_game_mode;
+extern s32 g_current_game_mode;
 extern LevelPath *g_paths[];
 
 

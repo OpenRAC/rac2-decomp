@@ -121,17 +121,17 @@ void item_vendor_update_pal(Moby *moby)
         if ((&g_weapon_table_l01[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price < g_player_bolts.bolts) {
             moby_set_state(moby, 4, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
-            module_call_table_handler(150);
+            hud_show_bolts_for_l00(150);
             text_print_localized_formatted(0x1300, (&g_weapon_table_l01[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price, -1);
             level_apply_index_for_key(moby);
         }
         break;
     case 4:
         if (g_player_bolts.bolts < (&g_weapon_table_l01[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price) {
-            module_call_table_handler(150);
+            hud_show_bolts_for_l00(150);
             moby_set_state(moby, 3, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
-            module_call_table_handler(150);
+            hud_show_bolts_for_l00(150);
             text_print_localized_formatted(0x12FE, (&g_weapon_table_l01[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price, -1);
             level_apply_index_for_key(moby);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l01, 40)) {
@@ -159,13 +159,13 @@ void item_vendor_update_pal(Moby *moby)
             moby_set_group_command(moby->group, 1);
             if (!g_has_tractor_beam[0]) {
                 g_player_bolts.bolts = g_player_bolts.bolts - (&g_weapon_table_l01[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price;
-                module_call_table_handler(150);
+                hud_show_bolts_for_l00(150);
                 give_item(ITEM_TRACTOR_BEAM);
-                moby_handle_request_slot_state(ITEM_TRACTOR_BEAM);
+                hero_equip_item(ITEM_TRACTOR_BEAM);
                 value_set_entry_by_index_pal(0x1226, -1);
                 subtitle_request_voice_line_pal(0x9BC, 19);
                 if (state->camera != -1)
-                    cam_lock_entry(state->camera);
+                    cam_start_path(state->camera);
                 MemcardSave(0, -1);
                 if (state->child) {
                     DeleteMoby(state->child);

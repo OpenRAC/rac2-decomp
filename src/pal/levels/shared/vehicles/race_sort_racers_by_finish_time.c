@@ -95,7 +95,7 @@ void race_sort_racers_by_finish_time_pal(Moby *player) {
         EnemyHoverbikeVars *racer_vars;
         racer = racers[i];
         if (racer->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
-            vars->unk_320 = i + 1;
+            vars->place = i + 1;
             if (i == racer_count - 1) {
                 vars->next_racer = 0;
             } else {

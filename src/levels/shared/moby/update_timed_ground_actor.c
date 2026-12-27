@@ -39,13 +39,13 @@ extern CameraSystem g_camera_l00 __attribute__((nosda));
 extern UiState *g_ui_l00[] MACRO_ADDR;
 extern int g_current_game_mode_l00 __attribute__((sda));
 extern float g_global_object_timer_rate __attribute__((sda));
-extern char *g_global_object_data __attribute__((sda));
-extern int g_global_object_initial_state __attribute__((sda));
+extern char *g_spider_bot_moby __attribute__((sda));
+extern int g_spider_bot_start_state __attribute__((sda));
 extern float g_ridden_vehicle_probe_lift_l00 __attribute__((sda));
 extern float g_ridden_vehicle_probe_radius_l00 __attribute__((sda));
 extern int g_global_object_timer[] MACRO_ADDR;
 extern int update_timer SDATA(D_L00_001B2C10);
-extern int g_global_object_flag[] MACRO_ADDR;
+extern int g_spider_bot_flag[] MACRO_ADDR;
 extern int update_collision SDATA(D_L00_001B2C14);
 extern int g_vehicle_probe_skip_l00[] MACRO_ADDR;
 extern int update_water SDATA(D_L00_001B2C18);
@@ -88,7 +88,7 @@ void UpdateTimedGroundActor(Moby *obj)
         if (GetCollHitMaterial() == 2) {
             FastVecScale(g_vehicle_gravity_direction_l00, g_collision_hit_l00.normal.i, 0.0009765625f);
             vec_scale_to_length(g_vehicle_gravity_direction_l00, g_vehicle_gravity_direction_l00, -1.0f);
-            g_global_object_flag[0] = 1;
+            g_spider_bot_flag[0] = 1;
         } else {
             update_collision = 0;
         }
@@ -228,7 +228,7 @@ void UpdateTimedGroundActor(Moby *obj)
                 lancer_call_setup_any_2();
                 vars->timer = 0;
             } else
-                vars->timer = g_global_object_initial_state;
+                vars->timer = g_spider_bot_start_state;
             vars->radius_64 = 0;
         }
         break;
@@ -251,7 +251,7 @@ void UpdateTimedGroundActor(Moby *obj)
         manipulator_free(vars->first_light);
         manipulator_free(vars->second_light);
         manipulator_free(vars->third_light);
-        g_global_object_data = 0;
+        g_spider_bot_moby = 0;
         level_store_value_pair(0, 0);
         DeleteMoby(obj);
         return;

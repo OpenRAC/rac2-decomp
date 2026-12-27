@@ -33,7 +33,7 @@ void path_shooter_update(Moby *obj) {
     path_enemy_init_scale(obj);
     switch(obj->behavior) {
     case 1:
-        { int flags=moby_dispatch_action_by_kind(obj,&vars->reaction.fade.timer);
+        { int flags=moby_update_hit_reaction(obj,&vars->reaction.fade.timer);
         if(flags&1) {DeleteMoby(obj);return;}
         if(flags&2) moby_set_state(obj,4,0); }
         break;

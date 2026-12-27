@@ -22,7 +22,7 @@ void UpdateHeroEasingTargetsAndPointEffects_pal(void)
         g_hero_joint_eases[HERO_JOINT_FOOT_1].scale = 0.01f;
         g_hero_joint_eases[HERO_JOINT_FOOT_2].scale = 0.01f;
     }
-    if (hero_is_in_special_kind_or_mode())
+    if (hero_is_in_water())
         return;
     if ((math_fabs(g_hero.foot_height[0]) > 0.015f ||
          math_fabs(g_hero.foot_height[1]) > 0.015f ||

@@ -24,7 +24,7 @@
 extern void DeleteMoby(void *object);
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 extern int moby_check_target_point_from_offset(void *object, void *target);
-extern int moby_dispatch_action_by_kind(void *, void *);
+extern int moby_update_hit_reaction(void *, void *);
 extern float moby_get_anim_value(struct Moby *moby);
 extern Impact *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
 extern float moby_measure_step_angle(void *object, void *input, void *transform);
@@ -32,7 +32,7 @@ extern void moby_set_controller_speed_limits(void *object, float, float y, float
 extern void moby_switch(struct Moby *object, int enable);
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 extern void moby_store_position_in_pvars(struct Moby *moby, void *source);
-extern void object_copy_vector_to_selected(void *vec);
+extern void cam_set_pose_position(void *vec);
 /* space_ship_update_pal, the PAL copy of space_ship_update: the same C, with the PAL
  * callees, the 50 Hz step (g_space_ship_saved_word and g_space_ship_state_default as (x * 5 + 2) / 6), and
  * PAL constants at every cross-jumped call site: orbit_update_pal's argument 4 -> 3
@@ -547,7 +547,7 @@ void space_ship_update_pal(Moby *moby) {
                 vars->attack_kind = 0;
             }
             vars->steer_yaw = vars->steer_speed = 0.0f;
-            action_flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
+            action_flags = moby_update_hit_reaction(moby, &vars->reaction.fade.timer);
             if (action_flags & 1) {
                 vars->has_new_goal = 1;
             } else if (action_flags & 2) {
@@ -692,8 +692,8 @@ void space_ship_update_pal(Moby *moby) {
                     qzero_nc(&scratch[3].q);
                     FastVecCross(&scratch[2].q, &scratch[0].q, &scratch[1].q);
                     mat_get_euler_angles(&workspace.pair.first.matrix, &scratch[4].q);
-                    cam_set_state_rotation(&scratch[4].q);
-                    object_copy_vector_to_selected(&scratch[5].q);
+                    cam_set_pose_rotation(&scratch[4].q);
+                    cam_set_pose_position(&scratch[5].q);
                 } else if (crash_frame < (s32) frames_in_state) {
                     scratch[1].q = (*(VecQuad *)((s8 *)g_space_ship_scratch_vectors));
                     scratch[2].q = (*(VecQuad *)((s8 *)g_space_ship_scratch_vectors + 0x10));
@@ -710,9 +710,9 @@ void space_ship_update_pal(Moby *moby) {
                     FastVecCross(&scratch[1].q, &scratch[0].q, &scratch[2].q);
                     vec_scale_to_length(&scratch[1].q, &scratch[1].q, 1.0f);
                     mat_get_euler_angles(&workspace.pair.first.matrix, &scratch[4].q);
-                    cam_set_state_rotation(&scratch[4].q);
+                    cam_set_pose_rotation(&scratch[4].q);
                     FadeToBlack(1);
-                    part_init_effect_record(&workspace.collision.query, g_hero.moby, 0xB0000, 50.0f);
+                    hit_info_init(&workspace.collision.query, g_hero.moby, 0xB0000, 50.0f);
                     scratch[6].b[8] = 7;
                     scratch[6].b[9] = 1;
 

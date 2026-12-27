@@ -4,9 +4,9 @@
 #include "structs/hero.h"
 #include "game/render.h"
 #include "game/gameplay.h"
-/* Finds the request slot for an index and records the index by the slot state. It starts the
-   request if it is idle. Returns 1 if the slot was handled. */
-int moby_handle_request_slot_state(int index)
+/* Puts an item in the slot that it belongs to (hand, feet, head or back), and loads its class when needed.
+ * Returns 1 when it worked. */
+int hero_equip_item(int index)
 {
     WeaponRow *rows = (WeaponRow *)&g_weapon_table[0].is_weapon;
     unsigned char *key = &g_item_slot_to_record[index];

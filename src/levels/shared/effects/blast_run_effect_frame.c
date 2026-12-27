@@ -21,7 +21,7 @@ void blast_run_effect_frame(Moby *obj)
 
     r = save_is_record_value(obj->oclass, *(int *)((int)obj->pvars + 0x28));
     if (r == 0) {
-        effect_clear_records_and_flag();
+        blast_reset();
         DeleteMoby(obj);
         return;
     }

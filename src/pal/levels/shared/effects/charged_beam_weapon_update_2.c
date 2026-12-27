@@ -187,8 +187,8 @@ update_charge:
     if (moby->in_view)
         gfx_register_overlay_draw_callback(weapon_draw_beam_network_pal, moby);
     state->glow_phase = FastAddRotations(state->glow_phase, state->charge * 0.37699118f);
-    state->glow_sin = FastSin(state->glow_phase * 0.5f);
-    state->glow_cos = FastCos(state->glow_phase * 0.5f);
+    state->barrel.quat.f[0] = FastSin(state->glow_phase * 0.5f);
+    state->barrel.quat.f[3] = FastCos(state->glow_phase * 0.5f);
     }
     }
 }

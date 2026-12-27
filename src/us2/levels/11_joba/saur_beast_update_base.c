@@ -44,7 +44,7 @@ void saur_beast_update_base_us2(Moby *obj) {
   qcopy(d->home,obj->position);
   d->beam_width=1.25f; d->glow_size=d->start_glow_size; d->glow_frames=10;
   d->timer=math_random_int_range(120,700);
-  d->info.weight=3; d->info.unk_09=1; d->hit_damage=d->info.damage; d->beam_damage=d->info.attack_damage[1]; d->info.aim_height=0.75f;
+  d->info.weight=3; d->info.is_living=1; d->hit_damage=d->info.damage; d->beam_damage=d->info.attack_damage[1]; d->info.aim_height=0.75f;
   moby_set_state(obj,SAUR_BEAST_STANDS,SAUR_BEAST_IS_CALM); anim_play_on_self_and_owner(obj,4,1,0,0);
   obj->anim_speed=math_random_float_range(0.5f,1.25f);
   if (d->linked_moby!=-1) moby_set_state(obj,SAUR_BEAST_STARTS_FIGHT,-1);

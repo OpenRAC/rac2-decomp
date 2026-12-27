@@ -58,7 +58,7 @@ extern int g_loader_state_word MACRO_ADDR;
 extern float g_frame_time_scale MACRO_ADDR;
 
 extern int sceGsSyncV(int);
-extern void ResetGsRegistersPr(void), gfx_render_frame_extra_layers_us2(void), gfx_call_frame_helper_zero_us2(void);
+extern void ResetGsRegistersPr(void), gfx_render_frame_extra_layers_us2(void), menu_draw_pause_us2(void);
 extern void UpdateModalState_us2(void);
 extern void level_init_systems(void), InitOnce(void);
 extern void gfx_load_texture_upload_params_us2(int *, int);
@@ -265,7 +265,7 @@ void RunBootTitleLoop_us2(void)
             if (g_pad_state.held)
                 frames = 0;
             menu_update_pause_us2();
-            gfx_call_frame_helper_zero_us2();
+            menu_draw_pause_us2();
             if (frames >= 1800) {
                 frames = 0;
                 game_mode_end(0, 0);

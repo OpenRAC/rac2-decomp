@@ -206,8 +206,8 @@ int DrawSpaceCombatHud(void) {
     if (g_pickup_message_kind != -1 && ship->behavior != 10) {
         switch (g_pickup_message_kind) {
         case 0: ui_show_help_short_l00(GetLocalizedString(TEXT_HEALTH_ACQUIRED), -1); break;
-        case 2: GetLocalizedString(TEXT_GOT_BOMB_AMMO); resident_msg_box_init_localized(TEXT_GOT_BOMB_AMMO, pvars->second_ammo_step, -1); break;
-        case 1: GetLocalizedString(TEXT_GOT_MISSILE_AMMO); resident_msg_box_init_localized(TEXT_GOT_MISSILE_AMMO, g_pickup_message_amount, -1); break;
+        case 2: GetLocalizedString(TEXT_GOT_BOMB_AMMO); msg_box_show_text_id(TEXT_GOT_BOMB_AMMO, pvars->second_ammo_step, -1); break;
+        case 1: GetLocalizedString(TEXT_GOT_MISSILE_AMMO); msg_box_show_text_id(TEXT_GOT_MISSILE_AMMO, g_pickup_message_amount, -1); break;
         }
         g_pickup_message_timer = 0;
         fast_dec_word_timer(&g_pickup_message_timer);

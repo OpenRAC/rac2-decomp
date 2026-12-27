@@ -43,7 +43,7 @@ long setup_run_three_return_zero_l00_pal(void)
   return 0;
 }
 
-extern int D_L00_001A904C_3 __attribute__((sda));
+extern int g_ui_l00 __attribute__((sda));
 
 /* The same guarded callback update with its own setup call and pending-request reader. */
 int input_callback_send_request_l00_pal(void)
@@ -69,8 +69,8 @@ return_value:
         result = 1;
     else {
         ui_update_list_page_l00(flags);
-        if (((int)state->pressed_unmasked & PAD_CROSS) && D_L00_001A904C_3) {
-            char *entry = (char *)list_page_get_selected_record(D_L00_001A904C_3 + 0x3F4A0);
+        if (((int)state->pressed_unmasked & PAD_CROSS) && g_ui_l00) {
+            char *entry = (char *)list_page_get_selected_record(g_ui_l00 + 0x3F4A0);
             struct { short unused; unsigned short id; int value; } request;
 
             request.id = *(unsigned short *)(entry + 8);
@@ -102,10 +102,10 @@ int setup_run_three_return_zero_3_l00_pal(void)
     return 0;
 }
 
-/* When a global flag is set, derives a pointer from that global plus a fixed offset, runs it through one callee and stores the callee result into a field of the argument. */
-int table_store_entry_in_object_pal(int *obj)
+/* Shows the text of the chosen tab in the widget. */
+int widget_show_selected_tab_pal(int *obj)
 {
-    if (D_L00_001A904C_3 != 0)
-        obj[13] = tab_screen_get_selected_value(D_L00_001A904C_3 + 0x3C210);
+    if (g_ui_l00 != 0)
+        obj[13] = tab_screen_get_selected_value(g_ui_l00 + 0x3C210);
     return 0;
 }

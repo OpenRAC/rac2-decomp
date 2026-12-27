@@ -79,9 +79,9 @@ f32 g_boss_time_limit DATA_SECTION(D_L10_001B0F40) = {
 #include "data_inc/D_L10_001B0F40.inc"
 };
 
-s32 g_boss_flag_a DATA_SECTION(D_L10_001B0F44) = 0;
+s32 g_hover_turret_destroyed DATA_SECTION(D_L10_001B0F44) = 0;
 
-s32 g_boss_flag_b DATA_SECTION(D_L10_001B0F48) = 0;
+s32 g_hover_turret_repaired DATA_SECTION(D_L10_001B0F48) = 0;
 
 f32 g_child_curve_distance DATA_SECTION(D_L10_001B0F4C) = {
 #include "data_inc/D_L10_001B0F4C.inc"
@@ -147,13 +147,13 @@ void *g_hud_blink_sprite_third DATA_SECTION(D_L10_001B13E4) = 0;
 
 void *g_hud_blink_moby DATA_SECTION(D_L10_001B13F0) = 0;
 
-s32 g_hud_boss_flag_latched DATA_SECTION(D_L10_001B13F4) = {
+s32 g_hover_turret_is_up DATA_SECTION(D_L10_001B13F4) = {
 #include "data_inc/D_L10_001B13F4.inc"
 };
 
-s32 g_hud_blink_timer_first DATA_SECTION(D_L10_001B13F8) = 0;
+s32 g_turret_destroyed_text_timer DATA_SECTION(D_L10_001B13F8) = 0;
 
-s32 g_hud_blink_timer_second DATA_SECTION(D_L10_001B13FC) = 0;
+s32 g_turret_repaired_text_timer DATA_SECTION(D_L10_001B13FC) = 0;
 
 void *g_gate_first DATA_SECTION(D_L10_001B1400) = 0;
 

@@ -239,9 +239,9 @@ void mutant_firefly_update_pal(Moby *moby)
             break;
         }
         vars->range = 0;
-        if (vars->aim.found == 1 || vars->unk_238 != 0) {
+        if (vars->aim.found == 1 || vars->alert_time != 0) {
             if (math_random_int_below(9) == 0) {
-                vars->unk_238 = PAL_FRAMES(math_random_int_range(0x12C, 0x168));
+                vars->alert_time = PAL_FRAMES(math_random_int_range(0x12C, 0x168));
                 vars->range = vars->aim_range;
                 vars->aim_target = vars->far_record;
                 moby_set_state(moby, FIREFLY_HUNTS, 0);
@@ -286,7 +286,7 @@ void mutant_firefly_update_pal(Moby *moby)
             g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE ||
             g_current_game_mode_l01 == 2 || g_hero.state.current == HERO_STATE_STAND_STILL) {
             vars->aim.found = 0;
-            if (vars->unk_238 == 0) {
+            if (vars->alert_time == 0) {
                 vars->range = 0;
                 moby_set_state(moby, FIREFLY_WANDERS, 0);
             }
@@ -370,7 +370,7 @@ void mutant_firefly_update_pal(Moby *moby)
         if (vars->aim.found == 0 || g_hero.state.current == HERO_STATE_RIDE ||
             g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE ||
             !in_range || g_current_game_mode_l01 == 2 || g_hero.state.current == HERO_STATE_STAND_STILL) {
-            if (vars->unk_238 != 0) {
+            if (vars->alert_time != 0) {
                 moby_release_attack_slot(moby);
                 vars->wing_delay = 0;
                 if (moby->next_seq != 3) {
@@ -403,7 +403,7 @@ void mutant_firefly_update_pal(Moby *moby)
         break;
     case FIREFLY_IS_HIT:
         vars->frames_awake += 1;
-        flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
+        flags = moby_update_hit_reaction(moby, &vars->reaction.fade.timer);
         if (flags & 1) {
             moby_set_state(moby, FIREFLY_DIES, -1);
         } else if ((flags & 2) || vars->frames_awake >= 0x12D) {

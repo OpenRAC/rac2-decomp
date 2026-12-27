@@ -61,7 +61,7 @@ void held_platform_move_by_input_pal(Moby *moby)
         vars->slot=-1;
         vec_clear_128(target_velocity);
     }
-    FastVecSub(b,target_velocity,((u8 *)vars + 0xE0));
+    FastVecSub(b,target_velocity,vars->velocity);
     b[2]=0;
     held_moby=vars->contact;
     if(held_moby) {
@@ -70,8 +70,8 @@ void held_platform_move_by_input_pal(Moby *moby)
     } else {
         vec_clamp_length(b,g_held_platform_clamp_scale*PAL_ACCEL(PER_SEC_SQ(1)));
     }
-    FastVecAdd(((u8 *)vars + 0xE0),((u8 *)vars + 0xE0),b);
-    FastVecAdd(moby->position,moby->position,((u8 *)vars + 0xE0));
+    FastVecAdd(vars->velocity,vars->velocity,b);
+    FastVecAdd(moby->position,moby->position,vars->velocity);
     path_push_point_away(vars->wall_path,moby->position,moby->position,1.25f);
     moby_transform_joint_to_world(moby,2,c);
     qcopy(scratch.m,c);

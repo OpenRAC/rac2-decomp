@@ -68,7 +68,7 @@ void SpawnHealthDrainSparks_pal(char *object)
                     *(float *)(properties + 0x1C) = IntToFloat(4);
                     *(int *)(properties + 4) = 3;
                     properties[0xA] = math_random_int_range(64, 128);
-                    properties[0xB] = (*(char *)((char *)particle + 10));
+                    properties[0xB] = (particle->timer);
                 }
             }
         }

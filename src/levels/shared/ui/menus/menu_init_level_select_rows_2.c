@@ -2,7 +2,7 @@
 #include "structs/map_overlay.h"
 #include "structs/menu_item.h"
 
-extern int g_menu_entry_ids[];
+extern int g_visited_level_order[];
 extern LevelMenuText g_menu_source_entries_l08[];
 extern char g_level_select_callback[];
 extern MenuPageItem g_level_select_rows_l08[];
@@ -14,11 +14,11 @@ extern MapOverlay g_map_overlay_state_l08;
 int menu_init_level_select_rows_l08(char *obj) {
     int i, entry;
     int *list;
-    for (i = 0; i < 28 && g_menu_entry_ids[i]; i++) {
+    for (i = 0; i < 28 && g_visited_level_order[i]; i++) {
         g_level_select_rows_l08[i].action = LIST_OPENS_PAGE;
         g_level_select_rows_l08[i].page = g_level_select_callback;
-        g_level_select_rows_l08[i].text = g_menu_source_entries_l08[g_menu_entry_ids[i]].name;
-        g_level_select_rows_l08[i].subtext = g_menu_source_entries_l08[g_menu_entry_ids[i]].subtext;
+        g_level_select_rows_l08[i].text = g_menu_source_entries_l08[g_visited_level_order[i]].name;
+        g_level_select_rows_l08[i].subtext = g_menu_source_entries_l08[g_visited_level_order[i]].subtext;
     }
     list = g_map_id_list_l08;
     g_level_select_rows_l08[i].text = 0;

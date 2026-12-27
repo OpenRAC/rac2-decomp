@@ -78,7 +78,7 @@ s32 hero_apply_contact_push_l23_us2(s32 apply_push) {
         return 1;
     }
     flag = 0;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     if (e->has_push & 1) {
         qcopy(&vec, e->push);
         if (e->push[3] == HIT_PUSH_MARK) {

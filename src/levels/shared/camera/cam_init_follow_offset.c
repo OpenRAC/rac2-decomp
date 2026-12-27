@@ -40,7 +40,7 @@ typedef struct {
 
 typedef struct {
     s8 pad0[0x70];
-    Entity * volatile entity;
+    Entity * entity;
 } Outer;
 
 extern f32 g_cam_offset_x __attribute__((sda));

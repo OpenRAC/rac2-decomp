@@ -84,7 +84,7 @@ extern void gravity_offset_position(void *, float *, float *, float);
 
 extern void mat_align_to_dir(void *, void *, void *);
 
-extern void resident_msg_box_init_localized(void);
+extern void msg_box_show_text_id(void);
 
 extern unsigned char g_game_flag_table[];
 
@@ -403,23 +403,23 @@ void vec_negate_and_forward(void *dest, void *vec, void *other) {
     mat_align_to_dir(dest, negated, other);
 }
 
-/* stores a wrapped angle back into the caller field and forwards its [0,1] rescaled value (x*0.5+0.5) with two pointer arguments to a second callee */
-int math_update_angle_and_blend(f32 *angle, s32 argA, s32 argB, f32 delta) {
+/* Moves an angle on and mixes two colours by its sine. */
+int color_pulse(f32 *angle, s32 argA, s32 argB, f32 delta) {
     f32 sineValue = FastSin(angle[0]);
     f32 ratio = sineValue * 0.5f + 0.5f;
     angle[0] = FastAddRotations(angle[0], delta);
     FastTweenColor(argA, argB, ratio);
 }
 
-/* Updates an angle and stores the result in an object. */
-void math_store_angle_update_result(Moby *object, f32 *angle, s32 argA, s32 argB, f32 delta) {
-    object->glow_color = math_update_angle_and_blend(angle, argA, argB, delta);
+/* Lets the glow of a moby go back and forth between two colours. */
+void moby_pulse_glow(Moby *object, f32 *angle, s32 argA, s32 argB, f32 delta) {
+    object->glow_color = color_pulse(angle, argA, argB, delta);
 }
 
 /* Calls the engine routine that resets effects. */
 void part_reset_effects(void)
 {
-    resident_msg_box_init_localized();
+    msg_box_show_text_id();
 }
 
 /* SpawnTintedEffects is in spawn_tinted_effects.c: its qcopy needs common.h. */

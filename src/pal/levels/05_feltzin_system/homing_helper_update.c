@@ -9,7 +9,7 @@
 #include "structs/flight_motion.h"
 extern void donor_transform_copy(char *);
 extern void feltzin_helper_clear_slot(void *, int);
-extern int moby_get_sub_object_stored_value(void *);
+extern int moby_is_flight_active(void *);
 extern void object_step_along_direction(char *, int);
 extern void feltzin_helper_check_hit_attach_pal(char *, char *);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
@@ -24,7 +24,7 @@ void homing_helper_update_pal(Moby *object)
     FlightMotion *target;
     char *position;
     HomingHelperVars *sub = object->pvars;
-    target = moby_get_motion_data(sub->target_slot);
+    target = moby_get_flight_motion(sub->target_slot);
     up.q = 0;
     up.f[2] = 1.0f;
     switch (object->state) {
@@ -34,7 +34,7 @@ void homing_helper_update_pal(Moby *object)
         /* fall through */
     case 1:
         donor_transform_copy(object);
-        if (!moby_get_sub_object_stored_value(sub->target_slot)) object->state = 4;
+        if (!moby_is_flight_active(sub->target_slot)) object->state = 4;
         break;
     case 2: {
         char *forward = (char *)object->rot_rows;

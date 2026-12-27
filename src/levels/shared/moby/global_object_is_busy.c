@@ -16,29 +16,29 @@
 #include "game/render.h"
 #include "game/enemies.h"
 
-extern unsigned char *g_global_object_data __attribute__((sda));
+extern unsigned char *g_spider_bot_moby __attribute__((sda));
 
-extern int g_global_object_flag __attribute__((sda));
+extern int g_spider_bot_flag __attribute__((sda));
 
 extern int *g_placement_object_current __attribute__((sda));
 
-/* Tells whether the global object exists and is in one of its three busy states. */
-int global_object_is_busy(char *arg)
+/* Tells if the spider bot is out and in one of its last three states. */
+int spider_bot_is_busy(char *arg)
 {
-    unsigned char *p = g_global_object_data;
+    unsigned char *p = g_spider_bot_moby;
     if (!p) {
         return 0;
     }
     return (unsigned int)(p[32] - 5) < 3;
 }
 
-/* Returns the stored flag value if the global object exists, otherwise zero. */
-int global_object_get_flag(void)
+/* Returns the flag of the spider bot, or 0 without one. */
+int spider_bot_get_flag(void)
 {
-    if (!g_global_object_data) {
+    if (!g_spider_bot_moby) {
         return 0;
     }
-    return g_global_object_flag;
+    return g_spider_bot_flag;
 }
 
 /* Marks the linked object's private data as active. */
@@ -54,9 +54,9 @@ void linked_object_activate_data(char *arg)
 extern void linked_object_activate_data(char *arg);
 
 /* Puts the global object into its start state and stores a countdown value (10 by default). */
-void global_object_start(char *arg, int value)
+void spider_bot_start(char *arg, int value)
 {
-    Moby *p = g_global_object_data;
+    Moby *p = g_spider_bot_moby;
     int *o;
 
     if (!p) {
@@ -72,8 +72,8 @@ void global_object_start(char *arg, int value)
     }
 }
 
-extern int D_L00_001B19C8_1[] __attribute__((sda));
-extern char *D_L00_001B1EA8_1[] __attribute__((sda));
+extern int g_level_frame_count_l00[] __attribute__((sda));
+extern char *g_moby_list_head_l00[] __attribute__((sda));
 extern float g_nearby_object_notify_range __attribute__((sda));
 
 /* walks the object list once the shared flag is set, stopping at either special state and
@@ -82,10 +82,10 @@ void nearby_typed_objects_notify(Moby *arg)
 {
     Moby *o;
 
-    if ((D_L00_001B19C8_1[0] & 1) == 0)
+    if ((g_level_frame_count_l00[0] & 1) == 0)
         return;
 
-    for (o = D_L00_001B1EA8_1[0]; o != 0; o = o->next) {
+    for (o = g_moby_list_head_l00[0]; o != 0; o = o->next) {
         unsigned char state = o->state;
 
         if (state == MOBY_FREE)

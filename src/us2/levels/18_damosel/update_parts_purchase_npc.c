@@ -100,17 +100,17 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
         if ((&g_weapon_table_l18[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price < g_player_bolts) {
             moby_set_state(obj, 5, -1);
         } else if (hero_is_reachable_for_count(obj, 10, 1.0f)) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             text_print_localized_formatted(0x132C, (&g_weapon_table_l18[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price, -1);
             level_apply_index_for_key(obj);
         }
         break;
     case 5:
         if (g_player_bolts < (&g_weapon_table_l18[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             moby_set_state(obj, 4, -1);
         } else if (hero_is_reachable_for_count(obj, 10, 1.0f)) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             text_print_localized_formatted(0x132D, (&g_weapon_table_l18[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price, -1);
             level_apply_index_for_key(obj);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l18, 0x91)) {
@@ -137,11 +137,11 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
                     obj->flags &= ~MOBY_HIDDEN;
                     if (!g_has_hypnomatic) {
                         g_player_bolts -= (&g_weapon_table_l18[g_purchase_level_index])->price;
-                        module_call_table_handler(180);
+                        hud_show_bolts_for_l00(180);
                         if (state->linked_moby != -1)
                             (*((u8 *)(g_moby_pool_start_l18 + state->linked_moby * 256) + 0xBC)) = 1;
                         give_item(55);
-                        moby_handle_request_slot_state(55);
+                        hero_equip_item(55);
                     }
                     moby_set_state(obj, 7, -1);
                     (*(&obj->in_view)) = 0;

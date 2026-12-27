@@ -50,7 +50,7 @@ void racer_update_bike_animation(Moby *moby,HoverbikeRacerVars *vars) {
   target*=-DEG(30);
   if(moby->state!=3 && g_hero.stick_magnitude<0.2f) target=0;
  }
- math_approach_with_velocity(moby->rot,target,&vars->unk_300,scale*0.035f,0.45f,scale*DEG_PER_SEC(95),0);
+ math_approach_with_velocity(moby->rot,target,&vars->pitch_change,scale*0.035f,0.45f,scale*DEG_PER_SEC(95),0);
  obj=&g_moby_pool_start_l04[vars->linked_moby];
  if(obj) {
   obj->scale=obj->pclass->scale*0.25f;
@@ -72,23 +72,23 @@ void racer_update_bike_animation(Moby *moby,HoverbikeRacerVars *vars) {
    if(vars->speed>PER_SEC(20)) obj->anim_speed*=3.0f;
   }
   if(moby->command==5) {
-   *(float *)((u8 *)vars + 0x428)=g_pad_state.analog[LEFT_X]*-0.5f;
-   *(float *)((u8 *)vars + 0x424)=math_fabs(moby->rot[0])*-0.6f-moby->rot[1];
-  } else { *(float *)((u8 *)vars + 0x424)=*(float *)((u8 *)vars + 0x428)=0; }
-  if(vars->unk_3B0 && g_race_time_ticks>=121) {
-   FastVecSub(v,(char *)*(void **)(&vars->unk_3B0)+0x10,moby->position);
+   vars->head_turn.goal[2]=g_pad_state.analog[LEFT_X]*-0.5f;
+   vars->head_turn.goal[1]=math_fabs(moby->rot[0])*-0.6f-moby->rot[1];
+  } else { vars->head_turn.goal[1]=vars->head_turn.goal[2]=0; }
+  if(vars->look_target && g_race_time_ticks>=121) {
+   FastVecSub(v,(char *)*(void **)(&vars->look_target)+0x10,moby->position);
    if(vector_length_sq(v)<9.0f) {
     angle=fast_arc_tan(v[0],v[1]);
     angle=fast_subtract_rotations(moby->rot[2],angle);
     if(math_fabs(angle)<(PI / 2)) {
-     if(vars->unk_3B4<180) { *(int *)((u8 *)vars + 0x424)=0; *(float *)((u8 *)vars + 0x428)=-angle; }
-     vars->unk_3B4++;
+     if(vars->look_time<180) { vars->head_turn.goal[1]=0; vars->head_turn.goal[2]=-angle; }
+     vars->look_time++;
     }
-    if(vars->unk_3B4>=601) vars->unk_3B4=0;
+    if(vars->look_time>=601) vars->look_time=0;
    }
   }
-  if(g_cheats[CHEAT_BIG_HEAD_RATCHET]) *(float *)((u8 *)vars + 0x430)=2.5f; else *(float *)((u8 *)vars + 0x430)=1.0f;
-  joint_turn_update(obj,vars->pad_3C0,0,0.08f,0.5f);
+  if(g_cheats[CHEAT_BIG_HEAD_RATCHET]) vars->head_turn.scale=2.5f; else vars->head_turn.scale=1.0f;
+  joint_turn_update(obj,&vars->head_turn,0,0.08f,0.5f);
   if(!g_race_bike_child_moby) {
    if(g_bike_variant_flag) g_race_bike_child_moby=CreateMoby(0x12df /* moby class 4831 */); else g_race_bike_child_moby=CreateMoby(MOBY_CLASS_PILOTS_HELMET);
    if(g_race_bike_child_moby) {
@@ -112,6 +112,6 @@ void racer_update_bike_animation(Moby *moby,HoverbikeRacerVars *vars) {
    EmitTrailEffects(moby,matrix,vars->velocity,vars->speed+vars->boost_speed);
   }
   vars->vec_6C0[0]=FastAddRotations(vars->vec_6C0[0],(vars->speed+vars->boost_speed*4.0f)*0.2f+0.01f);
-  mat_build_rotation_from_angles(&vars->pad_442[14],vars->vec_6C0);
+  mat_build_rotation_from_angles(&vars->handlebar.quat,vars->vec_6C0);
   racer_spawn_exhaust_effects(moby);
 }

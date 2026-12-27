@@ -100,7 +100,7 @@ void enemy_update_state_machine_pal(Moby *object)
         mothership_project_point_onto_surface(vars->goal,0.0f);
     }
     if (object->behavior==DAMOSEL_WALKER_WAS_HIT) {
-        flags=moby_dispatch_action_by_kind(object,(SDataCallDispatchContext *)&vars->reaction.fade.timer);
+        flags=moby_update_hit_reaction(object,(SDataCallDispatchContext *)&vars->reaction.fade.timer);
         if (vars->sound!=-1) {
             snd_stop_voice(vars->sound); vars->sound=-1;
         }

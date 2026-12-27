@@ -8,7 +8,7 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
-/* ship_camera_update_pal, the PAL copy of ship_camera_update: the same C, where rename ship_read_steering becomes ship_read_steering_pal; rename ship_camera_move becomes ship_camera_move_pal; rename ship_place_moby becomes ship_place_moby_pal; rename hero_record_play_counters becomes hero_record_play_counters_pal; rename ship_warp_to_far_cuboid becomes ship_warp_to_far_cuboid_pal; scale g_ship_crash_recovery_time - 20. */
+/* ship_camera_update_pal, the PAL copy of ship_camera_update: the same C, where rename ship_read_steering becomes ship_read_steering_pal; rename ship_camera_move becomes ship_camera_move_pal; rename ship_place_moby becomes ship_place_moby_pal; rename hero_record_death becomes hero_record_death_pal; rename ship_warp_to_far_cuboid becomes ship_warp_to_far_cuboid_pal; scale g_ship_crash_recovery_time - 20. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/vehicles.h"
@@ -45,7 +45,7 @@ extern char g_ship_rumble_waves_l05[];
 extern void ship_read_steering_pal(void *, void *, void *);
 extern void ship_camera_move_pal(void *);
 extern void ship_place_moby_pal(void *);
-extern void hero_record_play_counters_pal(void);
+extern void hero_record_death_pal(void);
 extern void ship_warp_to_far_cuboid_pal(void *);
 
 /* Dispatches the flight controller and its timed transform transitions. */
@@ -65,7 +65,7 @@ void ship_camera_update_pal(Camera *obj)
     g_occl_fallback_mode_l05 = 2;
     if (!(char)g_hero.hide_hero) {
         g_hero.moby->collision = 0;
-        hero_set_objects_flag_bit();
+        hero_hide_mobys();
         g_hero.hide_hero = 1;
     }
     if (!g_ship_enable_flag) {
@@ -132,7 +132,7 @@ void ship_camera_update_pal(Camera *obj)
         qcopy(obj->pos, g_ship_scene_position);
         euler_rotation_basis(obj, g_ship_scene_rotation);
         if (fast_dec_word_timer(&g_ship_transition_timer)) {
-            hero_record_play_counters_pal();
+            hero_record_death_pal();
         } else {
             float reset_speed = PAL_SPEED(PER_SEC(8));
             if (g_current_map_index == LEVEL_YEEDIL) reset_speed = PAL_SPEED(PER_SEC(16));

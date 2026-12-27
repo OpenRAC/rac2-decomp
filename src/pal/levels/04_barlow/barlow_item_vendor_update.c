@@ -56,7 +56,6 @@ extern int g_level_frame_count_l04, g_current_game_mode_l04;
 extern int g_weapon_wheel_slot_seven_l04[] __attribute__((sda));
 extern RequestQueue g_request_queue_l04;
 
-typedef struct { u8 pad[0x9c]; int x9c; } OtherVars;
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void hero_reset_position_and_direction_pal(void *,void *,int,int);
 extern int subtitle_request_voice_line_pal(int,int);
@@ -84,7 +83,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
             int save;
             other = &g_moby_pool_start_l04[0][vars->unk_124];
             other->state = 2;
-            (((OtherVars *)other->pvars))->x9c = 0;
+            (((Moby *)other->pvars))->ray_collision = 0;
             save = g_current_map_index<<10;
             g_level_state_l04.mobys.gone[other->uid] = 0;
             g_level_checkpoint_l04.mobys.gone[other->uid] = 0;
@@ -160,17 +159,17 @@ void barlow_item_vendor_update_pal(Moby *moby)
     case 3:
         if ((&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price < g_player_bolts[0]) moby_set_state(moby,4,-1);
         else if (hero_is_reachable_for_count(moby,10,2.5f)) {
-            module_call_table_handler(150);
+            hud_show_bolts_for_l00(150);
             text_print_localized_formatted(0x12F2,(&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
             level_apply_index_for_key(moby);
         }
         break;
     case 4:
         if (g_player_bolts[0] < (&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price) {
-            module_call_table_handler(150);
+            hud_show_bolts_for_l00(150);
             moby_set_state(moby,3,-1);
         } else if (hero_is_reachable_for_count(moby,10,2.5f) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
-            module_call_table_handler(150);
+            hud_show_bolts_for_l00(150);
             text_print_localized_formatted(0x12F1,(&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
             level_apply_index_for_key(moby);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
@@ -202,15 +201,15 @@ void barlow_item_vendor_update_pal(Moby *moby)
             if (moby->group != 255) moby_set_group_command(moby->group,1);
             if (!g_has_thermanator) {
                 g_player_bolts[0] = g_player_bolts[0] - (&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price;
-                module_call_table_handler(150);
+                hud_show_bolts_for_l00(150);
                 give_item(39);
-                moby_handle_request_slot_state(39);
+                hero_equip_item(39);
                 value_set_entry_by_index_pal(0x122a,-1);
             }
             if (vars->unk_128 != -1) g_moby_pool_start_l04[0][vars->unk_128].command = 1;
             other = &g_moby_pool_start_l04[0][vars->unk_124];
             other->state = 2;
-            (((OtherVars *)other->pvars))->x9c = 0;
+            (((Moby *)other->pvars))->ray_collision = 0;
             save = g_current_map_index<<10;
             g_level_state_l04.mobys.gone[other->uid] = 0;
             g_level_checkpoint_l04.mobys.gone[other->uid] = 0;

@@ -5,7 +5,7 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-/* hero_record_play_counters_pal, the PAL copy of hero_record_play_counters: the same C. */
+/* hero_record_death_pal, the PAL copy of hero_record_death: the same C. */
 
 extern int g_play_frame_count_l00[] __attribute__((sda)), g_level_frame_count_l00[] __attribute__((sda));
 /* calls three measured no-argument functions in sequence */
@@ -39,23 +39,23 @@ void UpdateHeroSlotCallbacks(void);
 /* dispatch on the second integer argument: each arm runs a pair of sub-calls passing the first argument twice, the second call also forwarding the float argument */
 
 extern int g_current_map_index[] __attribute__((sda));
-extern int g_play_counter_total[] __attribute__((sda));
-extern int g_slot_play_counters[] __attribute__((sda));
-extern int g_map_play_counts[];
+extern int g_deaths[] __attribute__((sda));
+extern int g_deaths_in_mission[] __attribute__((sda));
+extern int g_deaths_by_level[];
 extern unsigned char g_saved_mission_flags[][16];
-extern int g_play_counters[][16];
+extern int g_deaths_by_mission[][16];
 
 /* Bumps the current level's counter and a global total, runs a helper, then for a valid slot at 0x22C6 bumps a
  * per-level per-slot counter (only once the counter at g_level_frame_count_l00 reaches 900, or 1800 in modes 0x74 and 0x79,
  * and while the slot's 0x80 flag is clear) and a 16-entry counter; always bumps the per-slot counter, calls
  * FadeToBlack(0x10) and sets the byte at 0x22C1. */
-void hero_record_play_counters_pal(void)
+void hero_record_death_pal(void)
 {
     int threshold;
     int mode;
 
-    g_map_play_counts[g_current_map_index[0]]++;
-    g_play_counter_total[0]++;
+    g_deaths_by_level[g_current_map_index[0]]++;
+    g_deaths[0]++;
     level_clear_entry_top_bits();
     if (g_hero.last_area_mission != 0xFF) {
         mode = g_hero.state.current;
@@ -67,11 +67,11 @@ void hero_record_play_counters_pal(void)
             int level = g_current_map_index[0];
             int slot = g_hero.last_area_mission;
             if ((g_saved_mission_flags[level][slot] & 0x80) == 0)
-                g_play_counters[level][slot & 0xF]++;
+                g_deaths_by_mission[level][slot & 0xF]++;
         }
-        g_slot_play_counters[g_hero.last_area_mission & 0xF]++;
+        g_deaths_in_mission[g_hero.last_area_mission & 0xF]++;
     }
-    g_slot_play_counters[g_hero.last_area_mission]++;
+    g_deaths_in_mission[g_hero.last_area_mission]++;
     FadeToBlack(0xd);
     g_hero.fall_fade_pending = 1;
 }

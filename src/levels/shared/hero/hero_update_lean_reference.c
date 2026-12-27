@@ -271,7 +271,7 @@ void hero_reset_position_and_direction(void *position, void *direction, int soun
     if (fast_vec_dist(g_hero.motion.pos, g_hero.ground_point) < 1.0f)
         qcopy(g_hero.motion.pos, g_hero.ground_point);
     tracked_moby_set_state(0, 0);
-    global_object_start(0, 0);
+    spider_bot_start(0, 0);
     if (refresh != 0)
         cam_reset_default();
     level_apply_nearest_env_preset(g_hero.moby);

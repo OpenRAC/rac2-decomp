@@ -16,7 +16,6 @@ extern s16 g_effect_sound_handle_b __attribute__((sda));
 extern s32 g_trail_spawn_index __attribute__((sda));
 extern s32 g_effect_link_count[4] __attribute__((sda));
 extern s32 g_effect_link_cursor[4] __attribute__((sda));
-extern s32 D_L23_001B3934_2[4] __attribute__((sda)); /* the same word as g_effect_link_count */
 extern s32 g_trail_effect_cursors[16] __attribute__((sda));
 extern float g_trail_ribbon_dirs[][4];
 extern s32 g_effect_link_active_flags[];
@@ -34,7 +33,7 @@ void effect_controller_init_link_table(Moby *moby) {
     Vec4 start_position;
 
     if (moby->state == 0) {
-        D_L23_001B3934_2[0] = 0;
+        g_effect_link_count[0] = 0;
         g_effect_sound_handle_b = -1;
         g_effect_sound_handle_a = -1;
         g_trail_spawn_index = 0;
@@ -67,7 +66,7 @@ void effect_controller_init_link_table(Moby *moby) {
                         }
                         if (!found) {
                             g_effect_link_table[g_effect_link_count[0]] = j;
-                            D_L23_001B3934_2[0] = g_effect_link_count[0] + 1;
+                            g_effect_link_count[0] = g_effect_link_count[0] + 1;
                         }
                     }
                 }
@@ -76,7 +75,7 @@ void effect_controller_init_link_table(Moby *moby) {
             }
         }
         {
-            s32 count = D_L23_001B3934_2[0];
+            s32 count = g_effect_link_count[0];
 
             for (m = 0; m < 16; m++) {
                 g_trail_effect_cursors[m] = (m * count) / 16;

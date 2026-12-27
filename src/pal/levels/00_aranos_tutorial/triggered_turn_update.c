@@ -41,7 +41,7 @@ void triggered_turn_update_pal(Moby *obj) {
                 obj->state=1;
                 if(!ctx->is_done) return;
                 g_game_flag_table=1;
-                cam_lock_entry(ctx->camera);
+                cam_start_path(ctx->camera);
                 mission_set_done((unsigned char)obj->mission);
                 first.q=*(VecQuad *)g_cuboids_l00[ctx->camera_cuboid].position;
                 second.q=*(VecQuad *)g_cuboids_l00[ctx->camera_cuboid].rotation;

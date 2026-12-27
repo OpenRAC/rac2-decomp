@@ -11,7 +11,7 @@
 typedef float AlignedVec4[4] __attribute__((aligned(16)));
 
 extern s16 g_effect_object_id MACRO_ADDR;
-extern s32 g_menu_choice_table[] MACRO_ADDR;
+extern s32 g_chosen_items[] MACRO_ADDR;
 
 /* Puts the shared preview moby in the place of a moby, as the item that is chosen now. What the class of a weapon needs
    is loaded first, and the hero's entries for it are cleared. */
@@ -49,7 +49,7 @@ Moby *part_spawn_mode_effect_object(Moby *old_moby)
         qcopy(moby->rot, rot);
         if (seq < 0) {
             slot = weapon->slot;
-            g_menu_choice_table[slot] = 0;
+            g_chosen_items[slot] = 0;
             ((Hero *)((char *)&g_hero + slot * 0x50))->items[0].moby = 0;
             ((s32 *)g_hero.selected_item)[slot] = 0;
         }

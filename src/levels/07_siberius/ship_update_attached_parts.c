@@ -37,8 +37,8 @@ void ship_update_attached_parts(Moby *moby)
     moby_init_child_from_parent(child,moby);
     child->flags|=MOBY_HAS_BLOCKS | MOBY_OWN_MATRIX;
     new_part_vars=child->pvars;
-    new_part_vars->blocks.ride=new_part_vars->pad_020;
-    new_part_vars->draw_flags|=2;
+    new_part_vars->blocks.ride=&new_part_vars->ride;
+    new_part_vars->ride.flags|=2;
     euler_rotation_basis(child->rot_rows,child->rot);
    }
    parts->children[i]=child;
@@ -55,7 +55,7 @@ void ship_update_attached_parts(Moby *moby)
    part_vars=child->pvars;
    FastVecSub(delta,child->position,oldpos);
    mat_get_euler_angles(child->rot_rows,child->rot);
-   moby_ride_from_poses(part_vars->pad_020,delta,oldrot,child->rot);
+   moby_ride_from_poses(&part_vars->ride,delta,oldrot,child->rot);
   }
  }
  attachment=vars->attachment;

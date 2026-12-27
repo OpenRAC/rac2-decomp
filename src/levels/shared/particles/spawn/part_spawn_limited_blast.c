@@ -21,9 +21,9 @@ extern CameraSystem g_camera_l05;
 
 /* Makes a blue explosion with the given counts, turned like parent, and shakes the camera when it is close. Returns its
    moby, or 0 when there are five of them already. */
-Moby *part_spawn_limited_blast(float *position, Moby *parent, s32 shake_camera, float scale, s32 puff_count,
-                               s32 puff_count_2, s32 puff_count_3, s32 glow_count, s32 trail_count, s32 has_flash,
-                               s32 has_shockwave, s32 unk_1C, s32 unk_38, s32 texture)
+Moby *part_spawn_limited_blast(float *position, Moby *parent, s32 shake_camera, float scale, s32 moon_rocks,
+                               s32 silvers, s32 molten_rocks, s32 clouds, s32 lines, s32 has_distortion,
+                               s32 has_shell, s32 unk_1C, s32 unk_38, s32 texture)
 {
     VecQuad sphere;
     VecQuad direction;
@@ -55,29 +55,29 @@ Moby *part_spawn_limited_blast(float *position, Moby *parent, s32 shake_camera, 
         moby->update_dist = 255;
         moby->draw_dist = 255;
         moby->state = 0;
-        vars->unk_3C = i;
+        vars->owner_or_slot = i;
         qcopy(moby->position, position);
         moby->position[3] = 1.0f;
         qcopy(moby->rot_rows[0], parent->rot_rows[0]);
         qcopy(moby->rot_rows[1], parent->rot_rows[1]);
         qcopy(moby->rot_rows[2], parent->rot_rows[2]);
         moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
-        vars->puff_count = puff_count;
-        vars->puff_count_2 = puff_count_2;
-        vars->puff_count_3 = puff_count_3;
-        vars->glow_count = glow_count;
+        vars->moon_rocks = moon_rocks;
+        vars->silvers = silvers;
+        vars->molten_rocks = molten_rocks;
+        vars->clouds = clouds;
         vars->scale = scale;
-        vars->trail_count = trail_count;
-        vars->has_shockwave = has_shockwave;
+        vars->lines = lines;
+        vars->has_shell = has_shell;
         vars->texture = texture;
         vars->life = 60;
         vars->timer = 60;
         vars->double_scale = scale + scale;
         vars->quadruple_scale = scale * 4.0f;
-        vars->unk_1C = unk_1C;
-        vars->unk_38 = unk_38;
-        vars->has_flash = has_flash;
-        vars->unk_44 = math_random_signed_float_range(65.0f, 80.0f);
+        vars->has_flash = unk_1C;
+        vars->extra = unk_38;
+        vars->has_distortion = has_distortion;
+        vars->roll_degrees = math_random_signed_float_range(65.0f, 80.0f);
         qcopy(&sphere, moby->position);
         ((float *)&sphere)[3] = scale * 3.0f;
         if (fast_bsphere_check(&sphere, 128.0f) == 1) {
@@ -91,20 +91,20 @@ Moby *part_spawn_limited_blast(float *position, Moby *parent, s32 shake_camera, 
                 camera->shake[0].frames = 40;
                 camera->shake[0].amplitude = 0.075f;
             }
-            if (vars->has_flash != 0) {
+            if (vars->has_distortion != 0) {
                 /* Only within 26 degrees of where the camera looks. */
                 FastVecSub(&direction, moby->position, g_camera_l05.pos);
                 vec_scale_to_length(&direction, &direction, 1.0f);
                 angle = FastArcSin(FastVecDot(&direction, g_camera_l05.matrix[0]));
                 if ((PI / 2) - angle < DEG(26)) {
-                    vars->has_flash = 1;
+                    vars->has_distortion = 1;
                 } else {
-                    vars->has_flash = 0;
+                    vars->has_distortion = 0;
                 }
             }
         } else {
             vars->flash_frames = 0;
-            vars->has_flash = 0;
+            vars->has_distortion = 0;
         }
         part_spawn_blue_explosion(moby);
     }

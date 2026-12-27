@@ -48,7 +48,7 @@ The robots are 25 mobys that are used again and again (`g_mothership_crowd_mobys
 |---|---|---|---|
 | 637 | [`proximity_effect_update`](../../../src/levels/shared/gameplay/objects/mask_is_single_bit_set_and_valid.c) | Per-frame update for moby class 637: when the player is close, it starts an effect on this object. | 1 |
 | 3389 | [`barrier_pieces_update`](../../../src/levels/shared/gameplay/objects/barrier_pieces_update.c) | Per-frame update for moby class 3389: finds the nearby group of level pieces, spawns layered copies of it, swaps pieces for solid objects when they are hit, and cleans up at the end. | 120 |
-| 3966 | [`cam_run_setup_steps`](../../../src/levels/shared/camera/cam_follow_run_frame.c) | Runs the two camera setup steps on the same camera. | 10 |
+| 3966 | [`cam_update_swingshot`](../../../src/levels/shared/camera/cam_follow_run_frame.c) | Runs the two camera setup steps on the same camera. | 10 |
 | 4627 | [`moby_trigger_explosion`](../../../src/levels/shared/gameplay/objects/mask_is_single_bit_set_and_valid.c) | Runs the explosion routine for the object and makes it fully visible. | 196 |
 
 ## Other files

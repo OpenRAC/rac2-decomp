@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
-extern int g_level_saved_value_l05;
+extern int g_level_choice_l05;
 extern void menu_clear_level_choice(void);
 
-/* Returns the saved value and then calls a shared helper. */
-int level_get_saved_value_and_release(void) {
-    int value = g_level_saved_value_l05;
+/* Returns the level that was chosen in the menu and clears it. */
+int menu_take_level_choice(void) {
+    int value = g_level_choice_l05;
     menu_clear_level_choice();
     return value;
 }
@@ -16,7 +16,7 @@ extern int g_level_step_table[1] __attribute__((sda));
 /* Replaces the shared step with its table entry, leaving a negative step alone. */
 int level_lookup_step_table(void)
 {
-    int step = level_get_saved_value_and_release();
+    int step = menu_take_level_choice();
 
     if (step >= 0)
         step = g_level_step_table[step];
@@ -48,7 +48,7 @@ void space_add_enemy_kind(struct Moby *object, int data, int callback, int extra
 }
 
 /* Walk the live object list and return the first one whose id matches. */
-/* Standalone declarations recovered from src/levels/shared/gameplay/level/level_get_saved_value_and_release.c. */
+/* Standalone declarations recovered from src/levels/shared/gameplay/level/menu_take_level_choice.c. */
 extern int g_space_enemy_kind_count __attribute__((sda));
 
 extern int g_space_enemy_kinds[];

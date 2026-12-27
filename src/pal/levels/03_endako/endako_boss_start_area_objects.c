@@ -14,7 +14,7 @@ extern u8 g_has_sheepinator[0x40] __attribute__((sda));
 extern s32 g_moby_group_count_l03[] __attribute__((sda));
 
 /* Raises the two flags, sets the entity up from the state's words 0x58 and 0x5C, runs the two
- * boot steps with 13 (moby_handle_request_slot_state returns a value that the caller drops; declaring it that way
+ * boot steps with 13 (hero_equip_item returns a value that the caller drops; declaring it that way
  * is what fixes the register choice of the table address), then hands every entity of the
  * state's group (word 0x80) to DeleteMoby and ends with MemcardSave(0, -1). */
 void endako_boss_start_area_objects_pal(Moby *entity) {
@@ -26,7 +26,7 @@ void endako_boss_start_area_objects_pal(Moby *entity) {
     g_has_sheepinator[0x04] = 1;
     g_has_sheepinator[0x3C] = 1;
     give_item(13);
-    moby_handle_request_slot_state(13);
+    hero_equip_item(13);
     for (p = (u16 *)g_moby_group_lists_l03[state->group];
          (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l03[0] &&
          p != 0 && ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_moby_group_lists_l03[state->group]);

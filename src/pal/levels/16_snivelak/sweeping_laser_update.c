@@ -25,7 +25,7 @@ extern Vec4 g_zero_vector_l16 MACRO_ADDR;
 extern void DrawBeamQuads(void *);
 extern void make_hit_descriptor(char *,Moby *,int,float,ParticleTemplate *);
 extern void tracked_moby_set_state_pal(int,int);
-extern void global_object_start_pal(char *,int);
+extern void spider_bot_start_pal(char *,int);
 
 /* Swings a laser beam between two points, plays its sound, and hurts whatever the beam touches (PAL: 50 Hz rates). */
 void sweeping_laser_update_pal(Moby *object)
@@ -85,7 +85,7 @@ sound_ready:
         if(vec_distance_xy(&local.closest,target->position)<0.15f) {
             if(target->oclass==MOBY_CLASS_SPIDER_BOT) {
                 if(target->state!=5) tracked_moby_set_state_pal(1,2);
-            } else if(target->state!=5) global_object_start_pal(1,2);
+            } else if(target->state!=5) spider_bot_start_pal(1,2);
         }
     }
 }

@@ -9,8 +9,8 @@
  */
 typedef struct SpinningMarkerVars {
     /* 0x00 */ f32 has_started;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
+    /* 0x04 */ f32 fade_a;
+    /* 0x08 */ f32 fade_b;
     /* 0x0C */ f32 height;
     /* 0x10 */ u8 pad_10[0x10];
     /* 0x20 */ f32 angle;

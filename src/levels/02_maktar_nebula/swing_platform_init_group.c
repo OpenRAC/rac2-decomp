@@ -46,9 +46,9 @@ void swing_platform_init_group(Moby *actor) {
         if (entity->oclass == MOBY_CLASS_SWING_PLATFORM) {
             MaktarNebulaSwingPlatformVars *entityVars = entity->pvars;
 
-            vec_copy(entityVars->unk_30, entity->position);
-            entityVars->unk_30[3] = actor->rot[2];
-            entityVars->unk_28 = &state->value_24;
+            vec_copy(entityVars->home, entity->position);
+            entityVars->home[3] = actor->rot[2];
+            entityVars->swing_frame = &state->value_24;
             if (*(int *)entityVars != 0) {
                 if (first == 0) {
                     *(int *)entityVars = 2;

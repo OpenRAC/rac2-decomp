@@ -31,7 +31,7 @@ void moby_update_list_flags_us2(void) {
         if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts_us2(mob);
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33 && (u32)mob->pvars != 0)
-            math_store_angle_update_result(mob, (u8 *)(u32)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
+            moby_pulse_glow(mob, (u8 *)(u32)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
     if (g_current_map_index == LEVEL_JOBA && g_scene_playback_state.mode == 2)
         gfx_add_draw_callback_first(level_start_progress_cue, 0);

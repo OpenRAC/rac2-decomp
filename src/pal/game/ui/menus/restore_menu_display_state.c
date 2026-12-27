@@ -39,7 +39,7 @@ void restore_menu_display_state_pal(void)
     }
     if (g_menu_system.unk_1F4[0] == 0) {
         snd_ContinueAllSoundsInGroup(0x5D);
-        if (g_menu_system.close_request != MENU_CLOSE_TRAVEL || flag_is_word_set() == 0)
+        if (g_menu_system.close_request != MENU_CLOSE_TRAVEL || level_is_over() == 0)
             music_Unpause();
         snd_Pump();
     }

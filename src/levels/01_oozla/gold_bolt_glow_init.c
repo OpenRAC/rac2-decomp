@@ -40,13 +40,13 @@ void gold_bolt_glow_init(Moby *moby) {
         value_ptr++;
     } while (count >= 0);
 
-    vars->unk_30 = -1.0f;
+    vars->ring_speeds[0] = -1.0f;
     count = 3;
-    vars->unk_34 = -2.25f;
+    vars->ring_speeds[1] = -2.25f;
     slot_ptr = (s32 *)(&vars->effect);
-    vars->unk_38 = 1.25f;
+    vars->ring_speeds[2] = 1.25f;
     brightness = 0xFF;
-    vars->unk_3C = 2.5f;
+    vars->ring_speeds[3] = 2.5f;
 
     do {
         *slot_ptr = brightness;
@@ -55,8 +55,8 @@ void gold_bolt_glow_init(Moby *moby) {
         brightness -= 0x40;
     } while (count >= 0);
 
-    *(volatile f32 *)((u8 *)vars + 0x5C) = 2.5f;
-    *(volatile f32 *)((u8 *)vars + 0x58) = 3.0f;
-    *(volatile f32 *)((u8 *)vars + 0x50) = 2.5f;
-    *(volatile f32 *)((u8 *)vars + 0x54) = 3.0f;
+    *(volatile f32 *)(&vars->ring_sizes[3]) = 2.5f;
+    *(volatile f32 *)(&vars->ring_sizes[2]) = 3.0f;
+    *(volatile f32 *)(&vars->ring_sizes[0]) = 2.5f;
+    *(volatile f32 *)(&vars->ring_sizes[1]) = 3.0f;
 }

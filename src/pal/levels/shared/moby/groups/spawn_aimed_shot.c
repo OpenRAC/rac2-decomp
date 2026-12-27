@@ -75,7 +75,7 @@ char *SpawnAimedShot_pal(VecQuad *origin, Moby *owner, Moby *target)
         if (target) {
             collision = moby_get_target_info(target);
             if (collision)
-                collision->unk_1E |= 0x80;
+                collision->flags |= 0x80;
         }
         vars->unk_40 = 1;
         ownerIndex = ((LancerVars *)owner->pvars)->owner_index;

@@ -89,7 +89,7 @@ void hud_draw_race_banner(Moby *controller)
     }
     if(controller->state!=3) {
         float turn, ratio;
-        turn=vars->unk_28C;
+        turn=vars->view_angle;
         turn*=DEG_PER_SEC(30);
         ratio=FastSin(turn);
         ratio=ratio/FastCos(turn);

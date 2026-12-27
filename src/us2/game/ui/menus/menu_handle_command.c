@@ -71,7 +71,7 @@ s32 menu_handle_command_us2(s32 command) {
         break;
     case 4:
         if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, MESSAGE_OPENS_MENU, 4, 0) == 0) {
-            request_set_setting_b(3);
+            game_mode_set_delay(3);
             g_menu_flags[0] = 1;
             result = 1;
         }

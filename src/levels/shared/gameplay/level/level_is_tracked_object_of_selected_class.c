@@ -70,9 +70,8 @@ unsigned int level_return_zero(void)
     return 0;
 }
 
-/* Reads one global number and returns it. */
-/* returns the resident 32-bit field at core address 0x0018c0b4 */
-u32 level_get_global_word(void) {
+/* Returns the state of the hero. */
+u32 hero_get_state(void) {
     return g_hero.state.current;
 }
 

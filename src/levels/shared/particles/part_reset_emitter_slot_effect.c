@@ -18,7 +18,6 @@
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "pvars/part_spawn_explosion_burst_l16.h"
 #include "pvars/space_pickup_c.h"
 #include "pvars/space_pickup_home_and_reward_a.h"
 #include "game/math.h"
@@ -140,7 +139,7 @@ void moby_init_effect_from_table(Moby *moby)
 
     moby->state = 1;
     moby->flags = moby->flags | MOBY_OWN_MATRIX;
-    moby_get_motion_data(moby)->max_health = 1;
+    moby_get_flight_motion(moby)->max_health = 1;
     space_enemy_spawn(moby, 1);
     area = g_spheres_l05 + g_space_mission_state_l05.arena_sphere;
     vars->timer = 120;
@@ -386,8 +385,8 @@ extern void part_spawn_large_explosion(void *moby, void *up);
 
 /* Makes an explosion that faces the camera, with a flash when it is in view within 128 units. With shake the camera
    shakes within 48 units. Returns the moby, or 0 when there is none left. */
-Moby *part_spawn_shockwave_burst(void *position, int shake, int puff_count, int puff_count_2, int puff_count_3,
-                                 int glow_count, int trail_count, int unused, int has_shockwave, int unk_1C, int unk_38,
+Moby *part_spawn_shockwave_burst(void *position, int shake, int moon_rocks, int silvers, int molten_rocks,
+                                 int clouds, int lines, int unused, int has_shell, int unk_1C, int unk_38,
                                  float scale)
 {
     float to_camera[4], up[4], sphere[4], from_camera[4];
@@ -413,16 +412,16 @@ Moby *part_spawn_shockwave_burst(void *position, int shake, int puff_count, int 
         vars->timer = 60;
         vars->double_scale = scale + scale;
         vars->quadruple_scale = scale * 4.0f;
-        vars->puff_count = puff_count;
-        vars->puff_count_2 = puff_count_2;
-        vars->puff_count_3 = puff_count_3;
-        vars->glow_count = glow_count;
-        vars->trail_count = trail_count;
-        vars->has_shockwave = has_shockwave;
-        vars->unk_1C = unk_1C;
-        vars->unk_38 = unk_38;
+        vars->moon_rocks = moon_rocks;
+        vars->silvers = silvers;
+        vars->molten_rocks = molten_rocks;
+        vars->clouds = clouds;
+        vars->lines = lines;
+        vars->has_shell = has_shell;
+        vars->has_flash = unk_1C;
+        vars->extra = unk_38;
         vars->scale = scale;
-        vars->has_flash = 0;
+        vars->has_distortion = 0;
         qcopy(sphere, moby->position);
         sphere[3] = scale * 3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
@@ -435,20 +434,20 @@ Moby *part_spawn_shockwave_burst(void *position, int shake, int puff_count, int 
                 camera->shake[0].frames = 40;
                 camera->shake[0].amplitude = 0.075f;
             }
-            /* BUG: has_flash was set to 0 just above, so this never runs. */
-            if (vars->has_flash) {
+            /* BUG: has_distortion was set to 0 just above, so this never runs. */
+            if (vars->has_distortion) {
                 FastVecSub(from_camera, moby->position, g_camera_l05.pos);
                 vec_scale_to_length(from_camera, from_camera, 1.0f);
                 /* Whether it is within 26 degrees of the middle of the screen. */
                 if ((PI / 2) - FastArcSin(FastVecDot(from_camera, g_camera_l05.matrix[0])) < DEG(26)) {
-                    vars->has_flash = 1;
+                    vars->has_distortion = 1;
                 } else {
-                    vars->has_flash = 0;
+                    vars->has_distortion = 0;
                 }
             }
         } else {
             vars->flash_frames = 0;
-            vars->has_flash = 0;
+            vars->has_distortion = 0;
         }
         part_spawn_large_explosion(moby, up);
     }
@@ -460,10 +459,10 @@ extern int screen_flash_and_glow_draw_any_2; /* linker name; the function that d
 /* Counts two timers down and draws the effect. When the first one has run out the moby is deleted. */
 void timed_effect_update(Moby *moby)
 {
-    PartL16SpawnExplosionBurstVars *effect = moby->pvars;
+    ExplosionVars *effect = moby->pvars;
 
-    if (FastDecTimer(&effect->unk_00) == 0) {
-        FastDecTimer(&effect->delay);
+    if (FastDecTimer(&effect->life) == 0) {
+        FastDecTimer(&effect->flash_frames);
         gfx_register_overlay_draw_callback(&screen_flash_and_glow_draw_any_2, moby);
     } else {
         DeleteMoby(moby);

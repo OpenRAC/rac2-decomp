@@ -28,7 +28,7 @@
  *   and cases 7, 9 and 12.
  * - Case 12 sets spin = state + 0x2B0 before its loop, as smasher_robot_update does: the address
  *   then enters gcse's expression table before object+0xF0, which orders the PRE copies.
- * - Case 11 preserves moby_dispatch_action_by_kind's unsigned 64-bit return. Its early exit keeps the
+ * - Case 11 preserves moby_update_hit_reaction's unsigned 64-bit return. Its early exit keeps the
  *   low-bit test in control flow; the compound OR spelling adds a 32-bit normalization.
  */
 #include "pvars/joba_turret_enemy.h"
@@ -71,7 +71,7 @@ extern void *part_spawn_cloud_pal(void *, void *, s32, s32, u32, s32, float, flo
 extern int coll_check_move_to_point_pal(u8 *, void *);
 extern float moby_get_anim_value(u8 *);
 extern void *part_spawn_spinning_effect_moby_pal(float, u8 *, void *, void *, s32, s32);
-extern unsigned long moby_dispatch_action_by_kind(u8 *, void *);
+extern unsigned long moby_update_hit_reaction(u8 *, void *);
 extern void moby_set_anim_type_three_pal(u8 *, s32, s32);
 extern void flamethrower_robot_deactivate_pal(u8 *);
 extern void moby_rotate_about_point(float, float, float, u8 *, void *);
@@ -346,7 +346,7 @@ void flamethrower_robot_update_l11_pal(Moby *object)
             moby_set_state(object, FLAMETHROWER_ROBOT_CHASES, -1);
         break;
     case FLAMETHROWER_ROBOT_IS_HIT: {
-        unsigned long flags = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
+        unsigned long flags = moby_update_hit_reaction(object, &state->reaction.fade.timer);
         if (object->seq == 15) {
             if (math_random_int_below(30) && (flags & 1UL) == 0)
                 break;

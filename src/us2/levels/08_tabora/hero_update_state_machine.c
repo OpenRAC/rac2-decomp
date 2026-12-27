@@ -762,9 +762,9 @@ block_198:
         ClipHeroVelocityAgainstWall(0);
         target_roll = g_hero.swim_yaw_rate * FastCos(swing_heading) * -7.0f;
         math_approach_with_velocity(g_hero.motion.rot, target_roll, &g_hero.swim_roll_vel, 0.007f, 0.17f, DEG_PER_SEC(70), 0);
-        cam_set_limits_second(0.009f, 0.22f);
-        cam_set_limits_third(0.04f, 0.2f);
-        cam_set_limits_fourth(0.02f, 0.2f);
+        hero_set_neck_joint_limits(0.009f, 0.22f);
+        hero_set_head_base_joint_limits(0.04f, 0.2f);
+        hero_set_head_joint_limits(0.02f, 0.2f);
         lean_angle = pitch_delta * 47.0f;
         g_hero_joint_eases_l08[HERO_JOINT_NECK].rot_target.f[1] = lean_angle;
         g_hero_joint_eases_l08[HERO_JOINT_NECK].rot_target.f[2] = (f32) (target_roll * 1.5f);
@@ -1768,9 +1768,9 @@ block_224:
                 }
             }
         }
-        cam_set_limits_first(0.017f, 0.3f);
-        cam_set_limits_third(0.025f, 0.3f);
-        cam_set_limits_fourth(0.03f, 0.27f);
+        hero_set_base_joint_limits(0.017f, 0.3f);
+        hero_set_head_base_joint_limits(0.025f, 0.3f);
+        hero_set_head_joint_limits(0.03f, 0.27f);
         lean_from_turn = turn_input * 27.0f;
         if (lean_from_turn > 1.7f) {
             lean_from_turn = 1.7f;
@@ -1784,10 +1784,10 @@ block_224:
         break;
     case HERO_STATE_ICE_RUN:
         hero_steer_reference_point();
-        cam_set_limits_first(0.04f, 0.2f);
-        cam_set_limits_second(0.04f, 0.2f);
-        cam_set_limits_third(0.04f, 0.2f);
-        cam_set_limits_fourth(0.02f, 0.2f);
+        hero_set_base_joint_limits(0.04f, 0.2f);
+        hero_set_neck_joint_limits(0.04f, 0.2f);
+        hero_set_head_base_joint_limits(0.04f, 0.2f);
+        hero_set_head_joint_limits(0.02f, 0.2f);
         anim_s2e = hero_moby->next_seq;
         if (anim_s2e == 0x37) {
             heading_error_limit = 1.4f;
@@ -1902,7 +1902,7 @@ block_224:
     case HERO_STATE_LEVITATOR:
         snd_update_slot_object(4, g_hero.moby, 0xD);
         gauge_angle = (f32) math_lerp_int(0x2D0, 0xB4, g_hero.levitator_power * 0.02f) * DEG_PER_SEC(1);
-        gauge_popup_show(2, math_update_angle_and_blend(&g_hero.levitator_gauge_angle, 0x60FFFFFF, 0x40FFC0A0, gauge_angle), 0, 1.0f - (g_hero.levitator_power * 0.02f));
+        gauge_popup_show(2, color_pulse(&g_hero.levitator_gauge_angle, 0x60FFFFFF, 0x40FFC0A0, gauge_angle), 0, 1.0f - (g_hero.levitator_power * 0.02f));
         button_held = g_pad_state.held & PAD_CROSS;
         if (g_hero.levitator_power == 0.0f) {
             button_held = 0;

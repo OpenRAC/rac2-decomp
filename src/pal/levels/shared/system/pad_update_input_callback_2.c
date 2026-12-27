@@ -79,8 +79,8 @@ done:
     return result;
 }
 
-/* Draws a part of the menu. Returns 0. */
-unsigned long long level_run_setup_return_zero_long_4_l00_pal(void)
+/* Draws the help desk page of the menu. */
+unsigned long long helpdesk_page_draw_l00_pal(void)
 {
     SetupGifPaging(0);
     ui_draw_helpdesk_screen_l00();
@@ -116,8 +116,8 @@ done:
     return result;
 }
 
-/* Draws a part of the menu. Returns 0. */
-int level_run_setup_return_zero_5_l00_pal(void)
+/* Draws the subtitles page of the menu. */
+int subtitles_page_draw_l00_pal(void)
 {
     SetupGifPaging(0);
     ui_draw_subtitles_screen_l00();
@@ -153,8 +153,8 @@ done:
     return result;
 }
 
-/* Draws a part of the menu. Returns 0. */
-int level_run_setup_return_zero_6_l00_pal(void)
+/* Draws the vibration page of the menu. */
+int vibration_page_draw_l00_pal(void)
 {
     SetupGifPaging(0);
     ui_draw_vibration_screen_l00();
@@ -190,8 +190,8 @@ done:
     return result;
 }
 
-/* Draws a part of the menu. Returns 0. */
-int level_run_setup_return_zero_7_l00_pal(void)
+/* Draws the sound page of the menu. */
+int sound_page_draw_l00_pal(void)
 {
     SetupGifPaging(0);
     ui_draw_sound_screen_l00();

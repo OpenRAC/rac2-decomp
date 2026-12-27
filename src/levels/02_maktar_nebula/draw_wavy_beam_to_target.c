@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/maktar_beam_emitter.h"
 #include "structs/cuboid.h"
 #include "units.h"
 #include "structs/moby.h"
@@ -6,14 +7,6 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DrawWavyBeamToTargetVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 phase;
-} DrawWavyBeamToTargetVars;
 
 
 /* The resident tuning shared with part_throw_front_sparks (see flamethrower_robot_update_common.c): the spark spread and
@@ -61,7 +54,7 @@ void DrawWavyBeamToTarget(Moby *moby) {
     Vec4f beam_start __attribute__((aligned(16)));
     Vec4f spark_velocity __attribute__((aligned(16)));
     Vec4f spark_pos __attribute__((aligned(16)));
-    DrawWavyBeamToTargetVars *state;
+    MaktarBeamEmitterVars *state;
     float phase;
     float angle_step;
     float amplitude;
@@ -88,7 +81,7 @@ void DrawWavyBeamToTarget(Moby *moby) {
         FastVecAdd(p, &points[i], &segment_step);
         p->w = widths.f[0];
     }
-    phase = state->phase;
+    phase = state->angle_2;
     angle_step = 1.0f / IntToFloat(13) * PI;
     for (j = 1; j < 13; j++) {
         Vec4f *q = &points[j];
@@ -97,10 +90,10 @@ void DrawWavyBeamToTarget(Moby *moby) {
         q->z += amplitude * t * FastSin((float)j * angle_step);
         phase = FastAddRotations(phase, angle_step + angle_step);
     }
-    color0 = FastTweenColor(beam.rgba[0] & 0xFFFFFF, beam.rgba[0], state->unk_0C);
-    color1 = FastTweenColor(beam.rgba[1] & 0xFFFFFF, beam.rgba[1], state->unk_0C);
+    color0 = FastTweenColor(beam.rgba[0] & 0xFFFFFF, beam.rgba[0], state->power);
+    color1 = FastTweenColor(beam.rgba[1] & 0xFFFFFF, beam.rgba[1], state->power);
     DrawTwoLayerPolylineRibbon(points, layers.b[0], layers.b[1], 13, color0, color1, widths.f[0], widths.f[1],
-                      state->unk_10);
+                      state->fall);
     if (g_current_game_mode_l02 == 0) {
         qzero_nc(&spark_velocity);
         segment = math_random_int_below(12);

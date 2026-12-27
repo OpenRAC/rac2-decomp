@@ -35,7 +35,7 @@ void rotating_piece_update(Moby *object) {
             child->update_dist = object->update_dist;
             {
                 Moby *metadata = data->child;
-                metadata->draw_dist = ((ActorPrefix *)object)->kind;
+                metadata->draw_dist = object->draw_dist;
             }
             {
                 Moby *snapshot = data->child;

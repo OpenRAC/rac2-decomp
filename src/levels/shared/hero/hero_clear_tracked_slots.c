@@ -29,7 +29,7 @@ extern void snd_stop_voice(s32, void *);
 
 
 /* Goes through nine tracked slots. If a slot still points at a live entry it runs a cleanup on it, then marks the slot as empty. */
-void hero_clear_tracked_slots(void) {
+void hero_stop_slot_sounds(void) {
     Hero *ctx = &g_hero;
     SoundVoices *table = &g_sound_state;
     void **owner_ptrs = ((void **)ctx->sound_slot_mobys);

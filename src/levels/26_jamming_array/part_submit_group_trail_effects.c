@@ -19,7 +19,7 @@ extern u16 *g_moby_group_lists_l26[];
    here, a second name sized over 8 bytes with `sda` in this -G8 unit. */
 extern int g_moby_group_count_l26 __attribute__((sda));
 
-extern Moby *D_L26_001B1C1C_1[3] __attribute__((sda));
+extern Moby *g_entity_base[3] __attribute__((sda));
 
 extern char g_trail_ribbon_template[];
 
@@ -40,7 +40,7 @@ void part_submit_group_trail_effects(Moby *object) {
          object->group != 0xFF && object->group <= g_moby_group_count_l26 && groupIds != 0 &&
          ((groupIds != 0 && (short)groupIds[-1] >= 0) || groupIds == g_moby_group_lists_l26[object->group]);
          groupIds++) {
-        entity = &D_L26_001B1C1C_1[0][*groupIds & 0x7FFF];
+        entity = &g_entity_base[0][*groupIds & 0x7FFF];
         if (entity == 0)
             break;
         state = entity->pvars;

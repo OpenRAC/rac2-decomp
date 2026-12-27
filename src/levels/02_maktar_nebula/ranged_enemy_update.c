@@ -78,7 +78,7 @@ void ranged_enemy_update_l02(Moby *self) {
         }
         break;
     case BRUTE_WAS_HIT:
-        flags = moby_dispatch_action_by_kind(self, &state->reaction.fade.timer);
+        flags = moby_update_hit_reaction(self, &state->reaction.fade.timer);
         if (flags & 1) {
             state->attached_moby->flags |= 0x41; state->attached_moby->flags &= 0xEFFF; state->attached_moby->collision = 0;
             SetDeathBits(self, 0, 3); part_queue_moby_for_glow(self, 0, linked_effect_update); return;
@@ -151,7 +151,7 @@ void ranged_enemy_update_l02(Moby *self) {
     case BRUTE_TURNS:
         if (moby_enters_state(self) && self->next_seq != 5) anim_start_blended(self, 5, 0, 10);
         angle = fast_arc_tan(state->aim.position[0] - self->position[0], state->aim.position[1] - self->position[1]);
-        moby_start_effect_from_entry(self, angle); turret_aim_at_hero_l02(self);
+        moby_turn_to_yaw(self, angle); turret_aim_at_hero_l02(self);
         angle = fast_arc_tan(state->aim.position[0] - self->position[0], state->aim.position[1] - self->position[1]);
         if (FastDiffRots(self->rot[2], angle) < DEG(5)) {
             switch (self->behavior) {
@@ -165,7 +165,7 @@ void ranged_enemy_update_l02(Moby *self) {
     case BRUTE_NOTICES:
         if (moby_enters_state(self) && self->next_seq != 2) anim_start_blended(self, 2, 0, 10);
         angle = fast_arc_tan(state->aim.position[0] - self->position[0], state->aim.position[1] - self->position[1]);
-        moby_start_effect_from_entry(self, angle); turret_aim_at_hero_l02(self); if (self->anim_flags & MOBY_ANIM_ENDED) { moby_set_state(self, BRUTE_AIMS, -1); break; }
+        moby_turn_to_yaw(self, angle); turret_aim_at_hero_l02(self); if (self->anim_flags & MOBY_ANIM_ENDED) { moby_set_state(self, BRUTE_AIMS, -1); break; }
         break;
     case BRUTE_AIMS:
         if (moby_enters_state(self) && self->next_seq != 9) anim_start_blended(self, 9, 0, 20);
@@ -207,7 +207,7 @@ void ranged_enemy_update_l02(Moby *self) {
             moby_transform_joint_to_world(state->attached_moby, 0, &work.aim.muzzle);
             FastVecSub(&work.aim.velocity, state->shot_target, &work.aim.muzzle); vec_scale_to_length(&work.aim.velocity, &work.aim.velocity, PER_SEC(14));
             FastVecScale(&work.aim.acceleration, &work.aim.velocity, 0.25f);
-            power = (float)(u8)*(char *)&state->info.damage;
+            power = (float)(u8)state->info.damage;
             if (state->timer_380 >= 2)
                 part_spawn_trail_effect_moby(&work.aim.muzzle, &work.aim.acceleration, &work.aim.velocity, power, power, PER_SEC_SQ(20), 10, 30, 1);
             else
@@ -228,7 +228,7 @@ void ranged_enemy_update_l02(Moby *self) {
     case BRUTE_HITS:
         if (moby_enters_state(self) && self->next_seq != 13) anim_start_blended(self, 13, 0, 10);
         angle = fast_arc_tan(state->aim.position[0] - self->position[0], state->aim.position[1] - self->position[1]);
-        moby_start_effect_from_entry(self, angle); time = moby_get_anim_value(self);
+        moby_turn_to_yaw(self, angle); time = moby_get_anim_value(self);
         if (time >= 11 && time < 12.5f) coll_test_hit_at_bone(self, 3, 0.6f, (float)(u8)*(char *)&state->info.attack_damage[0], 1, 3.0f, 0, 1, 0);
         if (self->anim_flags & MOBY_ANIM_ENDED) { moby_set_state(self, BRUTE_LOADS, -1); break; }
         break;

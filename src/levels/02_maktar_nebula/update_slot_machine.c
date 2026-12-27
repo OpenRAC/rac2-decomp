@@ -33,7 +33,6 @@ extern void part_spawn_slot_machine_debris(void *);
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void slot_machine_roll_result(void *);
-typedef struct { char pad[0xAA]; short classId; } SlotActor;
 /* Updates the slot-machine actor. State 0 sets it up and rolls the three reel rates; 2 counts the
    spin (past the 36th, moving 40 of weight 1's share to weight 5) and waits for its animation; 3
    and 4 hand over to their own updates; 5 destroys it, with a blast and two prizes when the word at
@@ -71,7 +70,7 @@ void UpdateSlotMachine(Moby *actor) {
     case 2:
     if (moby_enters_state(actor)) {
         if (actor->next_seq != 1) anim_start_blended(actor, 1, 0, 1);
-        module_call_table_handler(0xF0);
+        hud_show_bolts_for_l00(0xF0);
         if (g_game_flag_table[PROGRESS_SLOT_MACHINE_PLAYS] < 0x7F) g_game_flag_table[PROGRESS_SLOT_MACHINE_PLAYS]++;
         if (g_game_flag_table[PROGRESS_SLOT_MACHINE_PLAYS] > 0x24 && g_slot_machine_prize_weights[5] < 30) {
             g_slot_machine_prize_weights[5] += 40;
@@ -124,10 +123,10 @@ void UpdateSlotMachine(Moby *actor) {
     actor->flags = (actor->flags & ~MOBY_TAKES_HITS) | MOBY_NO_UPDATE;
     if (state->has_started) {
         moby_compute_local_point(actor, point, 0.0f, 0.0f, 1.5f);
-        part_init_effect_record(&hit, actor, 0x810001, 2.0f);
+        hit_info_init(&hit, actor, 0x810001, 2.0f);
         hit.kind = 2;
         hit.strength = 1;
-        hit.source_class = ((SlotActor *)actor)->classId;
+        hit.source_class = actor->oclass;
         coll_process_hit(point, 4.0f, 16, actor, &hit);
         SpawnExplosion(actor->position, 1.5f, 1, 25, 20, 20, 20, 45, 0, 1, 1, 0, 0, 20.0f);
         if (state->group) {

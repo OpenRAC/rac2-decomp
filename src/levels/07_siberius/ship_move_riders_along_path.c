@@ -84,9 +84,9 @@ void ship_move_riders_along_path(Moby *moby)
   if(g_turret_target_moby_l07) {
    FastVecSub(relative,g_hero.motion.pos,g_turret_target_moby_l07+0x10);
    vec_transform_by_object_or_given(g_turret_target_moby_l07,relative,relative,0);
-   if(relative[2]<-3.0f && g_hero.ground_moby==0) hero_record_play_counters();
+   if(relative[2]<-3.0f && g_hero.ground_moby==0) hero_record_death();
   }
-  if(g_hero.ground_moby==0 && g_hero.ground_distance<1.0f) hero_record_play_counters();
+  if(g_hero.ground_moby==0 && g_hero.ground_distance<1.0f) hero_record_death();
  }
 }
 }

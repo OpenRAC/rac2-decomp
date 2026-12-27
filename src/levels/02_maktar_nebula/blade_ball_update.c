@@ -28,7 +28,7 @@ extern void blade_ball_update_common(u8 *);
 extern s32 coll_sweep_from_object(void *, void *, float, u32, float, float, s32, s32, s32);
 extern void blade_ball_explode(u8 *);
 extern char *arena_get_camera_point(char *);
-extern s32 arena_get_state_word(char *);
+extern s32 arena_get_wave(char *);
 /* The second GPR is a bone index, consumed by moby_transform_joint_to_world. */
 extern s32 coll_test_hit_at_bone(void *, s32, float, float, s32, float, s32, s32, s32);
 extern void *part_spawn_ground_effect(void *, s32, float, float, u32, s32, s32, float *, float, s32);
@@ -89,7 +89,7 @@ void blade_ball_update(Moby *object)
         if (!object->command && (s32)object->state_time > state->alert_delay)
             object->command = 1;
         else if (object->command == 1) {
-            if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent)))
+            if (coll_point_inside_record_volume(object->position, arena_get_wave(object->parent)))
                 moby_set_state(object, BLADE_BALL_WANDERS, 3);
             moby_turn_toward_target_l01(object, arena_get_camera_point(object->parent));
         }

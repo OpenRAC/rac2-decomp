@@ -58,8 +58,8 @@ void hero_update_turn_tilt_speeds(void) {
         } else if (state_a == HERO_STATE_CROUCH) {
             hero->capsule_top_target = PER_SEC(21);
         } else if ((u32)(state_b - 0x11) < 2) {
-            (*(s32 *)((char *)hero + 0x25C)) = 0;
-            (*(s32 *)((char *)hero + 0x258)) = 0;
+            (hero->capsule_bottom_target) = 0;
+            (hero->capsule_top_target) = 0;
         } else {
             if (hero->on_ice_ground != 0 && hero->grounded_frames != 0) {
                 hero->capsule_top_target = 0.8f;

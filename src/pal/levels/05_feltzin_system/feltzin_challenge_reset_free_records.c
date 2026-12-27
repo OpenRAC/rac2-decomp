@@ -47,7 +47,7 @@ void feltzin_challenge_reset_free_records_pal(void)
     p->health = 100;
     p->ship_speed = 8.0f;
     p->enemies = 0;
-    *(int *)((u8 *)p + 0xC) = 0;
+    p->attackers = 0;
     g_feltzin_challenge_active = 0;
     p->wave = 0;
     p->cease_fire = 1;
@@ -90,7 +90,7 @@ void feltzin_challenge_shutdown_pal(void)
     p = &g_space_mission_state_l05;
     g_feltzin_menu_mode = -2;
     p->enemies = 0;
-    *(int *)((u8 *)p + 0xC) = 0;
+    p->attackers = 0;
     g_feltzin_needs_reset = 1;
     p->cease_fire = 1;
     p->health = 100;

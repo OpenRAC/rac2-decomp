@@ -11,7 +11,6 @@
 #include "game/math.h"
 extern void prison_animated_quads_draw_pal(char *);
 extern int g_level_frame_count_l14;
-extern int D_L14_001B20C8_1 __attribute__((sda));
 extern float g_spark_quad_angles[32], g_spark_quad_progress[32];
 /* prison_pulse_effect_update_pal, the PAL copy of UpdatePrisonPulseEffect: the same C, with pulse_frames rescaled
  * to 50 Hz on init and prison_animated_quads_draw_pal as the draw callback. */
@@ -57,7 +56,7 @@ void prison_pulse_effect_update_pal(Moby *moby)
             vars->sound=PlayMobySound(0,4,moby);
         gfx_add_draw_callback_third(prison_animated_quads_draw_pal,moby);
         if(moby_is_switched_on(moby)) {
-            if(D_L14_001B20C8_1<50) vars->base_size=0;
+            if(g_level_frame_count_l14<50) vars->base_size=0;
             moby_set_state(moby,2,-1);
         }
         break;

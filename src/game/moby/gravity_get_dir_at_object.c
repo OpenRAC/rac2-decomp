@@ -17,7 +17,6 @@ extern void joint_turn_update(void *, void *, int, float, float);
 
 extern void gravity_get_up_direction(u8 *input, float *output, u64 mode);
 
-extern int D_L00_001A8FF0_3 __attribute__((sda));
 
 extern int g_hollow_world_l00 __attribute__((sda));
 
@@ -29,7 +28,7 @@ extern void quaternion_to_rotation_basis(void *, void *);
 
 extern void multiply_matrix3x3(void *, void *, void *);
 
-extern int D_L00_001A8FF0_1 __attribute__((sda));
+extern int g_spherical_world_l00 __attribute__((sda));
 
 extern u8 g_spent_platinum_bolts;
 
@@ -49,7 +48,7 @@ void gravity_offset_position(void *position, float *result, float *base, float d
 {
     float gravityDir[4];
 
-    if (D_L00_001A8FF0_3 == 0) {
+    if (g_spherical_world_l00 == 0) {
         result[2] = base[2] - distance;
     } else {
         gravity_get_up_direction(position, gravityDir, 0);
@@ -164,7 +163,7 @@ void msg_box_show_short_text_id(int first, int second)
 
 /* Passes three values on to another routine. */
 void msg_box_show_localized(int first, int second, int third) {
-    resident_msg_box_init_localized(first, second, third);
+    msg_box_show_text_id(first, second, third);
 }
 
 /* Walks selected mask bits, evaluates three stored curve components, optionally transforms the vector, and dispatches one object operation per selected bit. */
@@ -190,7 +189,7 @@ void part_spawn_masked_debris(Moby *moby, int partMask, float *baseVelocity,
         velocity[1] = FastSin(angle) * speed;
         velocity[2] = 0.0f;
         velocity[2] = math_random_float_range(speedMinZ, speedMaxZ) * (1.0f / 60.0f);
-        if (D_L00_001A8FF0_1 != 0)
+        if (g_spherical_world_l00 != 0)
             matrix_mul_vec3(velocity, velocity, moby->rot_rows);
         FastVecAdd(velocity, velocity, baseVelocity);
         randomA = math_random_float_range(90.0f, 270.0f);

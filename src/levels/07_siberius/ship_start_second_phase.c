@@ -46,10 +46,10 @@ void ship_start_second_phase(Moby *moby, s32 group)
     g_music_state.queued_volume = 0;
     math_approach_target_with_braking((s32 *)&vars->fly_height, 400.0f - g_ship_second_phase_pos, 5.0f,
                   g_ship_approach_minutes_param * PER_SEC_SQ(1), g_ship_fade_seconds_param * PER_SEC(1));
-    vars->unk_16B0 = 0;
+    vars->height_offset = 0;
     vars->mode = group;
     vars->engine_scale = 1.0f;
-    vars->unk_16BC = 0;
+    vars->has_bounced = 0;
     hero_reset_position_and_direction(&g_ship_second_phase_hero_rot, &g_ship_second_phase_hero_pos, 0x6F, 1);
     vec_copy(eye_pos, &g_hero.motion);
     eye_pos[2] = eye_pos[2] + 1.0f;

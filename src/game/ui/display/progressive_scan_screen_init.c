@@ -17,7 +17,7 @@ void progressive_scan_screen_init (UiToggleScreen *self, UiPool *arg)
   UiPromptBar *prompt;
   s32 allocation;
   s32 textA, textB;
-  *(s32 *)&self->pool = arg;
+  self->pool = arg;
   if (arg != 0)
     {
       allocation = ui_use_cell (16, pool_alloc_cell (arg, arg));

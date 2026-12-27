@@ -67,7 +67,7 @@ void creature_update_pal(Moby *object) {
         }
         break;
     case FLYING_CREATURE_WAS_HIT:
-        flags = moby_dispatch_action_by_kind(object, &private->reaction.fade.timer);
+        flags = moby_update_hit_reaction(object, &private->reaction.fade.timer);
         if (((flags & 1UL) == 1UL) || private->info.health <= 0.0f) {
             group_destroy_attached_parts(object, private->wobble_270);
             SetDeathBits_pal(object, 0, 3);

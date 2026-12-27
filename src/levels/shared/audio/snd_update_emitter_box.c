@@ -4,7 +4,7 @@
 #include "game/audio.h"
 /* Clamp the listener position to the emitter box and update its sound slot. */
 #include "structs/voice.h"
-extern char D_L00_001B8C80_1[];
+extern char g_camera_l00[];
 extern char (*g_level_sounds_l00)[32] __attribute__((section(".sdata")));
 /* Updates a box-shaped sound emitter: the sound plays from the point of the box nearest the
    listener (the listener's own position when inside), measured in the box's local space where
@@ -17,11 +17,11 @@ void snd_update_emitter_box(char *emitter)
     int *params = *(int **)(emitter + 8);
     int play_flags = 8;
     VoicePoolRow *slot_data;
-    FastVecSub(sound_position, D_L00_001B8C80_1 + 0x140, emitter + 0x40);
+    FastVecSub(sound_position, g_camera_l00 + 0x140, emitter + 0x40);
     sound_position[3] = 0;
     matrix_mul_vec3(local_position, sound_position, emitter + 0x50);
     if (math_fabs(local_position[0]) <= 1.0f && math_fabs(local_position[1]) <= 1.0f && math_fabs(local_position[2]) <= 1.0f) {
-        qcopy(sound_position, D_L00_001B8C80_1 + 0x140);
+        qcopy(sound_position, g_camera_l00 + 0x140);
     } else {
         if (local_position[0] > 1.0f) local_position[0] = 1.0f;
         else if (local_position[0] < -1.0f) local_position[0] = -1.0f;

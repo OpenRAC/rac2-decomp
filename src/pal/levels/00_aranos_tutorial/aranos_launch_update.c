@@ -81,7 +81,7 @@ void aranos_launch_update_pal(LaunchMoby *obj) {
         LevelPath *initialPath;
 
         if (is_challenge_mode())
-            moby_mark_flag_and_append_to_list(0x18);
+            level_set_visited(0x18);
         state_set_flag_one();
         if (launch_ctx->pose != -1)
             hero_reset_position_and_direction_pal(g_cuboids_l00[launch_ctx->pose].position, g_cuboids_l00[launch_ctx->pose].rotation, 0, 1);
@@ -115,7 +115,7 @@ void aranos_launch_update_pal(LaunchMoby *obj) {
             if (launch_ctx->pose != -1)
                 hero_reset_position_and_direction_pal(g_cuboids_l00[launch_ctx->pose].position, g_cuboids_l00[launch_ctx->pose].rotation, 0, 1);
             ship_spawn_parts(launch_ctx->child);
-            cam_lock_entry(launch_ctx->cue);
+            cam_start_path(launch_ctx->cue);
             g_occlusion_mode_l00 = 0;
             g_black_fade_l00 = 1.5f;
             moby_set_state(obj, 2, -1);

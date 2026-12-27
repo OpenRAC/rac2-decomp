@@ -13,11 +13,11 @@ void hero_update_items_and_flags_pal(void)
 {
     int mode = g_hero.state.control_mode;
 
-    if ((unsigned int)(mode - 0x15) < 2 || mode == 0x1F || hero_is_in_special_kind_or_mode() != 0) {
+    if ((unsigned int)(mode - 0x15) < 2 || mode == 0x1F || hero_is_in_water() != 0) {
         g_hero.item_select_blocked = 1;
         g_hero.item_use_locked = 1;
     }
-    if (hero_is_in_special_kind_or_mode() != 0 || g_hero.state.current == HERO_STATE_RIDE || g_hero.state.control_mode == HERO_MODE_LEDGE ||
+    if (hero_is_in_water() != 0 || g_hero.state.current == HERO_STATE_RIDE || g_hero.state.control_mode == HERO_MODE_LEDGE ||
         g_hero.state.current == HERO_STATE_WATER_JUMP || g_hero.state.current == HERO_STATE_LEVITATOR)
         g_hero.hide_wrench = 1;
     else

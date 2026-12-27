@@ -70,7 +70,7 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
         return 1;
     }
     fixed_direction = 0;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     if (entry->has_push & 1) {
         qcopy(&impulse, entry->push);
         if (entry->push[3] == HIT_PUSH_MARK) {

@@ -129,7 +129,7 @@ func_0029CB80	resident_draw_bolt_counter_deltas	if (g_ui != 0) DrawBoltCounterDe
 func_0029CBA8	ui_set_bolt_counter	if (g_ui != 0) hud_set_bolt_counter(g_ui + 0x376C8, value);
 func_0029CBE0	ui_update_quick_select_screen	if (g_ui != 0) return func_0033FB98(g_ui + 0x3A388, value); return 0;
 func_0029CC20	ui_draw_quick_select_screen	if (g_ui != 0) quick_select_screen_draw(g_ui + 0x3A388);
-func_0029CC50	resident_msg_box_init_localized	if (g_ui != 0) msg_box_init_localized(g_ui + 0x36F28, first, second, third);
+func_0029CC50	msg_box_show_text_id	if (g_ui != 0) msg_box_init_localized(g_ui + 0x36F28, first, second, third);
 func_0029CC98	resident_msg_box_init_short_alt	if (g_ui != 0) msg_box_init_short(g_ui + 0x36F28, first, second);
 func_0029CCD8	ui_show_help_long	if (g_ui != 0) msg_box_init_long(g_ui + 0x36F28, first, second);
 func_0029CD18	menu_no_op_b	Empty body
@@ -144,7 +144,7 @@ func_00301F18	bolt_pickup_update_anchor	Keeps a bolt pickup attached to what it 
 func_00309718	weapon_update_dual_beam_targets	Maintains two beam targets, their acquisition delays, ammunition and the light/sound state.
 func_0033FB98	quick_select_screen_update	Updates the eight item rows, their colors and the current menu selection.
 func_00351A38	mpeg_is_decoder_drained	Returns 1 when the video decoder has no queued bytes left and reports no decoded pictures, otherwise 0; probably the test that playback has drained.
-func_L00_0030C710	module_call_table_handler	Calls the handler with the module base plus 36808 and the incoming argument
+func_L00_0030C710	hud_show_bolts_for_l00	Calls the handler with the module base plus 36808 and the incoming argument
 func_L00_0030D1B0	module_call_with_offset	Reads a word from a shared global; when it is non-zero, calls a one-argument helper with that word plus a fixed byte offset.
 func_L00_0030DFE0	menu_draw_module_prompts	Calls a handler in the currently loaded module, if a module is loaded.
 func_L03_0038B408	moby_recenter_group_vertices	Adjusts each vertex of the object's groups relative to a computed centre, then offsets it by the state vector.
@@ -187,14 +187,14 @@ func_L08_0042EF00	door_update_vertical	Updates a door: sets up the drawing data 
 func_L30_00417988	museum_exhibit_update	Walks the hero into place and plays the exhibit effect track
 func_PAL_00288638	cam_apply_stick_roll_pal	Scales stick roll by 0.0003490659f and the camera roll scale
 func_PAL_00299538	mode_is_two_pal	return g_pal_mode_state[0] == 0x2;
-func_PAL_0029D5E8	resident_msg_box_init_localized_pal	if (g_ui != 0) msg_box_init_localized(g_ui + 0x36F28, first, second, third);
+func_PAL_0029D5E8	msg_box_show_text_id_pal	if (g_ui != 0) msg_box_init_localized(g_ui + 0x36F28, first, second, third);
 func_PAL_003388E8	menu_set_word_40_pal	*(s32 *)(a0 + 0x40) = a1;
 func_PAL_00343EC0	list_menu_selected_row_address_pal	int index = small_list_menu_get_selected(object); return *(int *)(object + 0xE8) + index * 20;
 func_PAL_00345618	menu_set_word_360_pal	*(s32 *)(a0 + 0x360) = a1;
 func_PAL_00345620	menu_get_word_360_pal	return *(s32 *)(a0 + 0x360);
 func_PAL_0034F060	menu_set_word_2dc_pal	*(s32 *)(a0 + 0x2dc) = a1;
 func_US2_00299980	mode_is_two_us2	return g_game_mode_words[0] == 0x2;
-func_US2_0029DA88	resident_msg_box_init_localized_us2	if (g_ui != 0) msg_box_init_localized(g_ui + 0x36F28, first, second, third);
+func_US2_0029DA88	msg_box_show_text_id_us2	if (g_ui != 0) msg_box_init_localized(g_ui + 0x36F28, first, second, third);
 func_US2_00337A38	menu_set_word_40_us2	*(s32 *)(a0 + 0x40) = a1;
 func_US2_00342D68	list_menu_selected_row_address_us2	int index = small_list_menu_get_selected(object); return *(int *)(object + 0xE8) + index * 20;
 func_US2_003444C0	menu_set_word_360_us2	*(s32 *)(a0 + 0x360) = a1;
@@ -456,9 +456,9 @@ ref_L00_002F0E20_00	g_popup_text_first	argument 1 of settings_store_four; caller
 ref_L00_002F0E20_01	g_popup_text_second	argument 2 of settings_store_four; callers pass GetLocalizedString results (or 0) here before menu_set_size_limits and request_begin_slot
 ref_L00_002F0E20_02	g_popup_text_third	argument 3 of settings_store_four; callers pass GetLocalizedString results (or 0) here before menu_set_size_limits and request_begin_slot
 ref_L00_002F3458_00	g_modal_timer_start	boot func_00287E60 stores 3 to 0x1A8A60 (g_modal_timer), which update_modal_state counts down to advance the phase
-ref_L00_002F43E0_00	g_flag_word_clear_view	all three accesses are gp-29796 = 0x1A7B8C, the resident g_flag_word
-ref_L00_002F43E8_00	g_flag_word_set_view	all three accesses are gp-29796 = 0x1A7B8C, the resident g_flag_word
-ref_L00_002F43F8_00	g_flag_word_get_view	all three accesses are gp-29796 = 0x1A7B8C, the resident g_flag_word
+ref_L00_002F43E0_00	g_autosave_failed_clear_view	all three accesses are gp-29796 = 0x1A7B8C, the resident g_flag_word
+ref_L00_002F43E8_00	g_autosave_failed_set_view	all three accesses are gp-29796 = 0x1A7B8C, the resident g_flag_word
+ref_L00_002F43F8_00	g_autosave_failed_get_view	all three accesses are gp-29796 = 0x1A7B8C, the resident g_flag_word
 ref_L00_002F46C8_00	g_level_subtitle_state	0x27D848 record passed to the level copy of subtitle_begin_close (0x2F4408), then its state word set to 8 if zero; tutorial code tests the same address as the active prompt
 ref_L00_002F5EF8_00	g_movie_end_callback	function pointer called with g_cutscene_end_callback_arg after a movie, then cleared
 ref_L00_002F5FB8_00	g_movie_play_size	zero means no movie set up; passed as second argument of mpeg_play_movie_2

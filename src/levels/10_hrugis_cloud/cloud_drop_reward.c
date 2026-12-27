@@ -10,7 +10,7 @@
 extern ShipItem g_ship_items_l10[];
 extern SpaceMissionState g_space_mission_state_l10;
 extern int g_current_map_index __attribute__((sda));
-extern int g_map_play_counts[];
+extern int g_deaths_by_level[];
 extern int g_cloud_reward_dropped __attribute__((sda));
 
 /* Select an available reward kind, update the per-kind and total spawn counts,
@@ -69,7 +69,7 @@ void cloud_drop_reward(Moby *object, int bonus)
         }
     }
     if (bonus) {
-        chance = g_map_play_counts[g_current_map_index] * 2;
+        chance = g_deaths_by_level[g_current_map_index] * 2;
         if (chance > 11)
             chance = 11;
         if (chance >= math_random_int_below(100)) {

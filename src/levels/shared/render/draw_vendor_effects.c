@@ -20,7 +20,7 @@
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawVendorEffectsVars {
     /* 0x00 */ u8 pad_00[0x90];
-    /* 0x90 */ f32 unk_90;
+    /* 0x90 */ f32 beam_size;
     /* 0x94 */ s32 unk_94;
 } DrawVendorEffectsVars;
 
@@ -85,17 +85,17 @@ void DrawVendorEffects(Moby *moby)
         matrix_mul_vec3(q2, g_beam_corner_vertices[g_quad_vertex_index_c[k][0]], mtx);
         matrix_mul_vec3(q3, g_beam_corner_vertices[g_quad_vertex_index_d[k][0]], mtx);
 
-        beam_quad.v[0][0] = moby->position[0] + corner_points[0][0] * pvars->unk_90;
-        beam_quad.v[0][1] = moby->position[1] + corner_points[0][1] * pvars->unk_90;
+        beam_quad.v[0][0] = moby->position[0] + corner_points[0][0] * pvars->beam_size;
+        beam_quad.v[0][1] = moby->position[1] + corner_points[0][1] * pvars->beam_size;
         beam_quad.v[0][2] = moby->position[2] + corner_points[0][2] - 1.0f;
-        beam_quad.v[1][0] = moby->position[0] + corner_points[1][0] * pvars->unk_90;
-        beam_quad.v[1][1] = moby->position[1] + corner_points[1][1] * pvars->unk_90;
+        beam_quad.v[1][0] = moby->position[0] + corner_points[1][0] * pvars->beam_size;
+        beam_quad.v[1][1] = moby->position[1] + corner_points[1][1] * pvars->beam_size;
         beam_quad.v[1][2] = moby->position[2] + corner_points[1][2] - 1.0f;
-        beam_quad.v[2][0] = moby->position[0] + corner_points[2][0] * pvars->unk_90;
-        beam_quad.v[2][1] = moby->position[1] + corner_points[2][1] * pvars->unk_90;
+        beam_quad.v[2][0] = moby->position[0] + corner_points[2][0] * pvars->beam_size;
+        beam_quad.v[2][1] = moby->position[1] + corner_points[2][1] * pvars->beam_size;
         beam_quad.v[2][2] = moby->position[2] + corner_points[2][2] - 1.0f;
-        beam_quad.v[3][0] = moby->position[0] + corner_points[3][0] * pvars->unk_90;
-        beam_quad.v[3][1] = moby->position[1] + corner_points[3][1] * pvars->unk_90;
+        beam_quad.v[3][0] = moby->position[0] + corner_points[3][0] * pvars->beam_size;
+        beam_quad.v[3][1] = moby->position[1] + corner_points[3][1] * pvars->beam_size;
         beam_quad.v[3][2] = moby->position[2] + corner_points[3][2] - 1.0f;
 
         vertex0 = g_quad_vertex_index_a[k][0];
@@ -158,20 +158,20 @@ void DrawVendorEffects(Moby *moby)
         Vec4 glow_corners[4], t0 = { .q = 0 }, t1, t2, t3;
         float rz;
 
-        t0.f[0] = negative_phase * (pvars->unk_90 * 1.2f);
-        t0.f[1] = negative_phase * (pvars->unk_90 * 1.2f);
+        t0.f[0] = negative_phase * (pvars->beam_size * 1.2f);
+        t0.f[1] = negative_phase * (pvars->beam_size * 1.2f);
         t0.f[2] = high_z;
         t1.q = 0;
-        t1.f[0] = positive_phase * (pvars->unk_90 * 1.2f);
-        t1.f[1] = negative_phase * (pvars->unk_90 * 1.2f);
+        t1.f[0] = positive_phase * (pvars->beam_size * 1.2f);
+        t1.f[1] = negative_phase * (pvars->beam_size * 1.2f);
         t1.f[2] = low_z;
         t2.q = 0;
-        t2.f[0] = negative_phase * (pvars->unk_90 * 1.2f);
-        t2.f[1] = positive_phase * (pvars->unk_90 * 1.2f);
+        t2.f[0] = negative_phase * (pvars->beam_size * 1.2f);
+        t2.f[1] = positive_phase * (pvars->beam_size * 1.2f);
         t2.f[2] = high_z;
         t3.q = 0;
-        t3.f[0] = positive_phase * (pvars->unk_90 * 1.2f);
-        t3.f[1] = positive_phase * (pvars->unk_90 * 1.2f);
+        t3.f[0] = positive_phase * (pvars->beam_size * 1.2f);
+        t3.f[1] = positive_phase * (pvars->beam_size * 1.2f);
         t3.f[2] = low_z;
         glow_corners[0].q = t0.q;
         glow_corners[1].q = t1.q;

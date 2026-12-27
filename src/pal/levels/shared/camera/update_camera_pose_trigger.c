@@ -164,8 +164,8 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
         } else {
             if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 1;
             hero_set_move_state_l00_pal(0x6F, 1);
-            object_copy_vector_to_selected(&vars->position);
-            cam_set_state_rotation(&vars->rotation);
+            cam_set_pose_position(&vars->position);
+            cam_set_pose_rotation(&vars->rotation);
         }
         break;
     case 3:

@@ -22,7 +22,7 @@ void protopet_init_pal(Moby *object)
     settings->info.look_height = FloatToInt(6.0f);
     configuration = state->configuration;
     settings->reaction.state = 17;
-    settings->info.unk_09 = 1;
+    settings->info.is_living = 1;
     settings->reaction.behavior = 3;
     settings->reaction.radius = 0.49f;
     settings->reaction.height = 0.49f;

@@ -10,7 +10,7 @@
  * Keep the list guard and block order to preserve the target-position copy. */
 
 extern u16 *g_moby_group_lists_l02[];
-extern Moby *D_L02_001B359C_1[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02[] __attribute__((sda));
 extern int g_moby_group_count_l02 __attribute__((sda));
 extern float g_robot_aim_distance_limit __attribute__((sda));
 extern float g_robot_aim_tolerance_degrees __attribute__((sda));
@@ -33,7 +33,7 @@ int robot_turn_toward_target(Moby *self) {
          (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l02 && list_entry != 0 &&
          ((list_entry != 0 && (s16)list_entry[-1] >= 0) || list_entry == g_moby_group_lists_l02[state->group]);
          list_entry++) {
-        target = (char *)&D_L02_001B359C_1[0][*list_entry & 0x7FFF];
+        target = (char *)&g_moby_pool_start_l02[0][*list_entry & 0x7FFF];
         if (target == 0)
             return 0;
         if (moby_get_busy_flag(target) == 0)

@@ -47,7 +47,7 @@ void moby_destroy_effects_with_burst(Moby *moby,int sparks) {
             puff->timer=math_random_int_range(50,80);
             puff_data[0xA]=color>>24;
             *(int *)(puff_data+4)=2;
-            puff_data[0xB]=*(unsigned char *)&puff->timer;
+            puff_data[0xB]=puff->timer;
             if(math_random_int_below(2))puff->blend=0x44;
         }
     }

@@ -1185,39 +1185,39 @@ char g_str_arena_panel_format[12] DATA_SECTION(D_L02_001B1228) = {
 #include "data_inc/D_L02_001B1228.inc"
 };
 
-f32 D_L02_001B1234 DATA_SECTION(D_L02_001B1234) = {
+f32 g_maktar_arena_cam_a_dist DATA_SECTION(D_L02_001B1234) = {
 #include "data_inc/D_L02_001B1234.inc"
 };
 
-f32 D_L02_001B1238 DATA_SECTION(D_L02_001B1238) = {
+f32 g_maktar_arena_cam_a_height DATA_SECTION(D_L02_001B1238) = {
 #include "data_inc/D_L02_001B1238.inc"
 };
 
-f32 D_L02_001B123C DATA_SECTION(D_L02_001B123C) = {
+f32 g_maktar_arena_cam_a_z_ofs DATA_SECTION(D_L02_001B123C) = {
 #include "data_inc/D_L02_001B123C.inc"
 };
 
-f32 D_L02_001B1240 DATA_SECTION(D_L02_001B1240) = {
+f32 g_maktar_arena_cam_b_dist DATA_SECTION(D_L02_001B1240) = {
 #include "data_inc/D_L02_001B1240.inc"
 };
 
-f32 D_L02_001B1244 DATA_SECTION(D_L02_001B1244) = {
+f32 g_maktar_arena_cam_b_height DATA_SECTION(D_L02_001B1244) = {
 #include "data_inc/D_L02_001B1244.inc"
 };
 
-f32 D_L02_001B1248 DATA_SECTION(D_L02_001B1248) = {
+f32 g_maktar_arena_cam_b_z_ofs DATA_SECTION(D_L02_001B1248) = {
 #include "data_inc/D_L02_001B1248.inc"
 };
 
-f32 D_L02_001B124C DATA_SECTION(D_L02_001B124C) = {
+f32 g_maktar_arena_cam_c_dist DATA_SECTION(D_L02_001B124C) = {
 #include "data_inc/D_L02_001B124C.inc"
 };
 
-f32 D_L02_001B1250 DATA_SECTION(D_L02_001B1250) = {
+f32 g_maktar_arena_cam_c_height DATA_SECTION(D_L02_001B1250) = {
 #include "data_inc/D_L02_001B1250.inc"
 };
 
-f32 D_L02_001B1254 DATA_SECTION(D_L02_001B1254) = {
+f32 g_maktar_arena_cam_c_z_ofs DATA_SECTION(D_L02_001B1254) = {
 #include "data_inc/D_L02_001B1254.inc"
 };
 

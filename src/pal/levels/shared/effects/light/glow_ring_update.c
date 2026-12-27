@@ -8,9 +8,9 @@
 #include "game/math.h"
 #include "game/text.h"
 
-/* glow_ring_update_l05_pal, the PAL copy of space_pickup_home_and_reward_c: the same C, where template sibling homing_pickup_slot2_update_pal; rename-macro resident_msg_box_init_localized becomes resident_msg_box_init_localized_pal; rename-macro glow_ring_draw_l05 becomes glow_ring_draw_l05_pal; rename glow_ring_draw_3_l05_pal becomes glow_ring_draw_l05_pal; rename g_glow_ring_follow_moby becomes D_PAL_001B1510. */
+/* glow_ring_update_l05_pal, the PAL copy of space_pickup_home_and_reward_c: the same C, where template sibling homing_pickup_slot2_update_pal; rename-macro msg_box_show_text_id becomes msg_box_show_text_id_pal; rename-macro glow_ring_draw_l05 becomes glow_ring_draw_l05_pal; rename glow_ring_draw_3_l05_pal becomes glow_ring_draw_l05_pal; rename g_glow_ring_follow_moby becomes D_PAL_001B1510. */
 extern int g_current_map_index;
-extern void resident_msg_box_init_localized_pal(int, int, int);
+extern void msg_box_show_text_id_pal(int, int, int);
 extern int g_target_object __attribute__((sda));
 extern void glow_ring_draw_l05_pal(char *);
 
@@ -43,7 +43,7 @@ void glow_ring_update_l05_pal(Moby *object)
         }
         if (scale < 0.5f) {
             ship_item_add_ammo(3, 10);
-            resident_msg_box_init_localized_pal(TEXT_GOT_MINES, 10, -1);
+            msg_box_show_text_id_pal(TEXT_GOT_MINES, 10, -1);
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             DeleteMoby(object);
             return;

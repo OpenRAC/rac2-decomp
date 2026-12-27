@@ -33,7 +33,7 @@ extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern void moby_set_anim_type_three_pal(void *, s32, s32);
 extern void blade_ball_explode_pal(u8 *);
 extern char *arena_get_camera_point(char *);
-extern s32 arena_get_state_word(char *);
+extern s32 arena_get_wave(char *);
 extern int moby_turn_toward_target_l01_pal(char *, char *);
 extern s32 moby_turn_toward_target_and_step_pal(char *, float *, float);
 /* The second GPR is a bone index, consumed by moby_transform_joint_to_world. */
@@ -95,7 +95,7 @@ void blade_ball_update_pal(Moby *object)
         if (!object->command && (s32)object->state_time > state->alert_delay)
             object->command = 1;
         else if (object->command == 1) {
-            if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent)))
+            if (coll_point_inside_record_volume(object->position, arena_get_wave(object->parent)))
                 moby_set_state(object, BLADE_BALL_WANDERS, 3);
             moby_turn_toward_target_l01_pal((char *)object, arena_get_camera_point(object->parent));
         }

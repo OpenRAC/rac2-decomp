@@ -190,7 +190,7 @@ void EmitExplosionParticles(Moby *object, void *radial, void *attachment, float 
                 data->mode = 3;
                 data->growth = IntToFloat(math_random_int_range(1, 10));
                 data->alpha = 64;
-                data->life = *(char *)&particle->timer;
+                data->life = particle->timer;
             }
         }
     }

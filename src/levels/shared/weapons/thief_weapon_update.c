@@ -25,7 +25,7 @@ void thief_weapon_update(Moby *self)
     if (self->state == 1) {
         ApproachValue(vars, 1.0f, vars->phase[1]);
         gfx_add_draw_callback_first(part_emit_colored_burst, self);
-        if (fast_dec_word_timer((char *)vars + 8) != 0) {
+        if (fast_dec_word_timer(&vars->phase[2]) != 0) {
             moby_set_state(self, 0, -1);
         }
     }

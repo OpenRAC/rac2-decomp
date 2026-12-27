@@ -349,10 +349,10 @@ void shared_counter_release(Moby *object)
 {
     TrooperVars *vars = object->pvars;
 
-    if (object->group != 0xFF && vars->unk_2EB != 0) {
+    if (object->group != 0xFF && vars->is_counted != 0) {
         fast_dec_word_timer(vars->shooters);
     }
-    vars->unk_2EB = 0;
+    vars->is_counted = 0;
 }
 
 /* Takes one use of the shared counter if the object does not hold it yet. */
@@ -363,11 +363,11 @@ void shared_counter_acquire(Moby *object)
 
     if (object->group == 0xFF)
         return;
-    if (vars->unk_2EB != 0)
+    if (vars->is_counted != 0)
         return;
     counter = vars->shooters;
     (*(int *)counter)++;
-    vars->unk_2EB = 1;
+    vars->is_counted = 1;
 }
 
 /* Clears a value on the object and on its parent Megacorp Trooper Torso, unless they are already gone. */

@@ -153,8 +153,8 @@ void three_part_turret_init_update_pal(Moby *moby)
     origin = ((unsigned char *)moby->position);
     route = (int *)((char *)vars + 0x248);
     moby_transform_joint_to_world(moby, 3, vars->unk_360);
-    moby_transform_joint_to_world(moby, 4, (char *)vars + 0x370);
-    moby_transform_joint_to_world(moby, 5, (char *)vars + 0x380);
+    moby_transform_joint_to_world(moby, 4, vars->glow_position_a);
+    moby_transform_joint_to_world(moby, 5, vars->glow_position_b);
     moby_transform_joint_point(moby, 6, joint_matrix);
     vec_clear_128(&vars->unk_390);
     vars->unk_398 = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/progress_pickup.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -7,17 +8,6 @@
 #include "game/math.h"
 #include "game/render.h"
 
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DrawPulsingRingEffectVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ f32 color_a;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0x4];
-    /* 0x28 */ u32 color_b;
-    /* 0x2C */ u32 unk_2C;
-} DrawPulsingRingEffectVars;
 
 /* DrawPulsingRingEffect needs -g (its two division pads) besides -G8: config/cflags.txt. */
 
@@ -55,7 +45,7 @@ extern char g_pulsing_ring_glow_vertices[] SDATA(ref_L02_003E2150_11);     /* 00
 void DrawPulsingRingEffect(Moby *obj) {
     RingPacket packets[3];
     float rotate[12], first[16], angles[4], second[16];
-    DrawPulsingRingEffectVars *data = obj->pvars;
+    ProgressPickupVars *data = obj->pvars;
     u32 color;
     int i, j;
 
@@ -65,7 +55,7 @@ void DrawPulsingRingEffect(Moby *obj) {
     first[15] = 1.0f;
     angles[2] = 0.19634955f;
     euler_rotation_basis(rotate, angles);
-    color = PulseColor(data->color_a, g_pulsing_ring_colors[0], g_pulsing_ring_colors[1]);
+    color = PulseColor(data->pulse_phase, g_pulsing_ring_colors[0], g_pulsing_ring_colors[1]);
     FillQuadPacket(packets, 5, color, g_pulsing_ring_base_uvs, g_pulsing_ring_base_vertices, 1);
     FillQuadPacket(&packets[1], 5, color, g_pulsing_ring_base_uvs, g_pulsing_ring_base_vertices + 0x40, 1);
     gfx_transform_and_draw_entries(packets, 2, rotate, 32, first);
@@ -73,11 +63,11 @@ void DrawPulsingRingEffect(Moby *obj) {
     copy_matrix_rotation(second, obj->rot_rows);
     qcopy(second + 12, obj->position);
     second[15] = 1.0f;
-    second[14] += g_pulsing_ring_bob_base_height + g_pulsing_ring_bob_height * FastSin(data->unk_1C);
+    second[14] += g_pulsing_ring_bob_base_height + g_pulsing_ring_bob_height * FastSin(data->bob_phase);
     angles[2] = (2 * PI) / g_pulsing_ring_band_segment_count;
     euler_rotation_basis(rotate, angles);
-    color = PulseColor(data->color_a, data->color_b, data->unk_2C);
-    color = FastTweenColor(color & 0xFFFFFF, color, data->unk_20);
+    color = PulseColor(data->pulse_phase, data->color_a, data->color_b);
+    color = FastTweenColor(color & 0xFFFFFF, color, data->fade);
     FillQuadPacket(packets, g_pulsing_ring_band_texture, color, g_pulsing_ring_band_uvs, g_pulsing_ring_band_vertices, 1);
     gfx_transform_and_draw_entries(packets, 1, rotate, g_pulsing_ring_band_segment_count, second);
 

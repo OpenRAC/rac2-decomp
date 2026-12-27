@@ -33,7 +33,7 @@ extern s32 g_frame_counter_absolute;
 extern float g_hero_float_param __attribute__((sda));
 
 /* 0x1AEFF0 - 0x7660 : the word the retail reads absolutely (plain extern, see
-   the note on D_001A7390_1 above). */
+   the note on g_frame_counter above). */
 extern s32 g_current_map_index;
 
 /* 0x140000 - 0x69A2 : the byte the retail reads absolutely. */

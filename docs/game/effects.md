@@ -26,8 +26,10 @@ fade. They have no type.
 ## Explosions
 
 `SpawnExplosion` makes the moby of an explosion and writes in its variables
-([`ExplosionVars`](../../include/structs/explosion.h)) how many puffs, glows and trails it has, and if it has a shockwave
-and a flash. About 300 files call it. `moby_explode_into_parts` lets the pieces of a model fly apart.
+([`ExplosionVars`](../../include/structs/explosion.h)) how many moon rocks, silvers, molten rocks, clouds and
+lines it has, and if it has a shell and a distortion. These are the developers' own names: the "Make your own effect"
+menu of the Insomniac Museum shows them. About 300 files call it. `moby_explode_into_parts` lets the pieces of a model
+fly apart.
 
 A larger blast is a [`BlastRecord`](../../include/structs/blast_effect.h) with up to 320 pieces.
 

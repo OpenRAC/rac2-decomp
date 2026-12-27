@@ -6,6 +6,9 @@
 /*
  * The own data of the mobys that make an explosion. SpawnExplosion, flare_spawn, part_create_flash
  * and part_spawn_limited_blast fill it in; the part_spawn_*explosion* functions read it.
+ *
+ * The five counts, the distortion and the shell have the developers' own names: they stand in the
+ * "Make your own effect" menu of the Insomniac Museum (UpdateMuseumExplosionTester).
  */
 typedef struct {
     /* 0x00 */ s16 life; /* 60 frames */
@@ -16,18 +19,18 @@ typedef struct {
     /* 0x0C */ f32 quadruple_scale;
     /* 0x10 */ f32 flash_step; /* 1 / flash_frames (assumed) */
     /* 0x14 */ f32 scale;
-    /* 0x18 */ s32 has_flash; /* set to 0 when the camera does not look at it (assumed) */
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 puff_count; /* each with a large faint one behind it */
-    /* 0x24 */ s32 puff_count_2;
-    /* 0x28 */ s32 puff_count_3;
-    /* 0x2C */ s32 glow_count; /* slow puffs that turn towards the camera's side */
-    /* 0x30 */ s32 trail_count;
-    /* 0x34 */ s32 has_shockwave;
-    /* 0x38 */ s32 unk_38; /* part_spawn_explosion_burst_with_drift: whether to make its sound (assumed) */
-    /* 0x3C */ s32 unk_3C; /* the owner, the slot of part_spawn_limited_blast, or: not 0, no shockwave */
-    /* 0x40 */ u8 unk_40[4];
-    /* 0x44 */ f32 unk_44;
+    /* 0x18 */ s32 has_distortion; /* set to 0 when the camera does not look at it (assumed) */
+    /* 0x1C */ s32 has_flash; /* the whole screen */
+    /* 0x20 */ s32 moon_rocks; /* each with a large faint one behind it */
+    /* 0x24 */ s32 silvers;
+    /* 0x28 */ s32 molten_rocks;
+    /* 0x2C */ s32 clouds; /* slow puffs that turn towards the camera's side */
+    /* 0x30 */ s32 lines;
+    /* 0x34 */ s32 has_shell;
+    /* 0x38 */ s32 extra; /* the red burst: a blast. DrawExpandingBillboardEffect: a glow before the camera. In the museum: the colour */
+    /* 0x3C */ s32 owner_or_slot; /* the moby it hangs on, or its slot when their number is limited. Not 0: no shockwave */
+    /* 0x40 */ f32 size; /* larger when the camera is far: slot_effect_update */
+    /* 0x44 */ f32 roll_degrees;
     /* 0x48 */ s32 texture;
 } ExplosionVars;
 

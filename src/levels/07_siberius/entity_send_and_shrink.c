@@ -24,7 +24,7 @@ void entity_send_and_shrink(Moby *entity, char *new_pos, char *home_pos, Moby *p
     qcopy(entity->position, new_pos);
     qcopy(ptr + 0x230, home_pos);
     *(int *)(ptr + 0x260) = (int)platform;
-    entity->unk_7F = 0;
+    entity->death_count = 0;
 
     if (platform != 0) {
         FastVecSub(ptr + 0x220, home_pos, platform->position);

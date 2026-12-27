@@ -67,7 +67,7 @@ s32 hero_apply_hazard_contact_l01_pal(s32 apply_impulse) {
         return 1;
     }
     from_above = 0;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     if (contact_entry->has_push & 1) {
         qcopy(&push_vec, contact_entry->push);
         if (contact_entry->push[3] == HIT_PUSH_MARK) {

@@ -14,10 +14,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-typedef struct DobboAnimation {
-    char pad[0x43];
-    unsigned char animation;
-} DobboAnimation;
 
 typedef struct DobboPath {
     int count;
@@ -102,7 +98,7 @@ void path_guide_update_pal(Moby *obj)
         break;
     }
     }
-    if(((DobboAnimation *)obj)->animation==0) {
+    if(obj->next_seq==0) {
         if(vec_distance_xy(obj->position,g_hero.motion.pos)<8.0f &&
            FastDiffRots(obj->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-obj->position[0],g_hero.motion.body_center[1]-obj->position[1]))<DEG(90)) {
             if(FastVecLength(g_hero.motion.displacement)>0.01f) vars->timer_290=100;

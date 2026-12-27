@@ -282,7 +282,7 @@ void mpeg_resume_after_movie(void)
             return;
         {
             g_movie_end_callback(g_cutscene_end_callback_arg);
-            *(void (*volatile *)(int))&g_movie_end_callback = 0;
+            *(void (**)(int))&g_movie_end_callback = 0;
             g_cutscene_end_callback_arg_any = 0;
         }
     }

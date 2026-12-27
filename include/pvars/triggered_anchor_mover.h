@@ -10,7 +10,7 @@
 typedef struct TriggeredAnchorMoverVars {
     /* 0x000 */ MobyBlocks blocks;
     /* 0x020 */ TargetInfo info;
-    /* 0x050 */ u8 pad_050[0x40];
+    /* 0x050 */ MobyRide ride;
     /* 0x090 */ s32 source0;
     /* 0x094 */ s32 source1;
     /* 0x098 */ s32 active_state;

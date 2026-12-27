@@ -60,7 +60,7 @@ void climbing_enemy_update(Moby *self)
             }
             break;
         case 2:
-            result = moby_dispatch_action_by_kind(self, &vars->reaction.fade.timer);
+            result = moby_update_hit_reaction(self, &vars->reaction.fade.timer);
             if (result & 1) {
                 moby_explode_into_parts(self);
                 DeleteMoby(self);
@@ -112,7 +112,7 @@ void climbing_enemy_update(Moby *self)
             anim_start_blended(self, 8, 0, 20);
         angle = fast_arc_tan(g_hero.motion.pos[0] - self->position[0],
                              g_hero.motion.pos[1] - self->position[1]);
-        moby_start_effect_from_entry(self, angle);
+        moby_turn_to_yaw(self, angle);
         if (FastDiffRots(self->rot[2], angle) < DEG(3))
             moby_set_state(self, CLIMBER_STANDS, -1);
         break;
@@ -146,7 +146,7 @@ void climbing_enemy_update(Moby *self)
         if (anim_time < 19.0f) {
             angle = fast_arc_tan(vars->aim.position[0] - self->position[0],
                                  vars->aim.position[1] - self->position[1]);
-            moby_start_effect_from_entry(self, angle);
+            moby_turn_to_yaw(self, angle);
             vars->has_attacked = 1;
         } else if (anim_time <= 22.0f && vars->has_attacked) {
             coll_sweep_from_object(self, (vars->body_parts) + 0x10, 0.57f, 1, 2.0f, 1.5f, 0, 1, 0);

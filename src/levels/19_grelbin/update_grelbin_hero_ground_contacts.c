@@ -54,7 +54,7 @@ void UpdateGrelbinHeroGroundContacts(void) {
     if (g_hero.state.control_mode == HERO_MODE_FALL) {
         probe_height = g_hero.capsule_radius * 2.9f;
     }
-    if (hero_is_in_special_kind_or_mode()) probe_height = 0.0f;
+    if (hero_is_in_water()) probe_height = 0.0f;
     BuildOffsetVectorPair(&probe_start, &probe_end, probe_count, probe_height, -48.0f);
     if (CollLine(&probe_start, &probe_end, 2, g_hero.moby, 0) == 0) {
         goto tail;

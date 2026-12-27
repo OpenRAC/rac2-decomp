@@ -26,9 +26,9 @@ void tv_l01_screens_update_l01_pal(Moby *moby) {
         }
         if (vars != 0) {
             if (g_current_game_mode_l01 == 2) {
-                math_store_angle_update_result(moby, vars + 0xC, 0x80AABED2, 0x80466464, 0.06632252f);
+                moby_pulse_glow(moby, vars + 0xC, 0x80AABED2, 0x80466464, 0.06632252f);
             } else {
-                math_store_angle_update_result(moby, vars + 0xC, 0x8096AAAA, 0x80466464, 0.04537857f);
+                moby_pulse_glow(moby, vars + 0xC, 0x8096AAAA, 0x80466464, 0.04537857f);
             }
         }
         break;

@@ -91,7 +91,7 @@ void UpdateBoltPurchaseMoby_us2(Moby *obj) {
             }
         }
         if (hero_is_reachable_for_count(obj, 10, 4.f)) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             text_print_localized_formatted(0x1329, g_price_use_high_flag ? g_vendor_price_table_l17.price_high : g_vendor_price_table_l17.price, -1);
             level_apply_index_for_key(obj);
         }
@@ -100,13 +100,13 @@ void UpdateBoltPurchaseMoby_us2(Moby *obj) {
         {
             s32 bolts = g_player_bolts;
             if (g_price_use_high_flag ? bolts < g_vendor_price_table_l17.price_high : bolts < g_vendor_price_table_l17.price) {
-                module_call_table_handler(180);
+                hud_show_bolts_for_l00(180);
                 moby_set_state(obj, 3, -1);
                 break;
             }
         }
         if (hero_is_reachable_for_count(obj, 10, 4.f)) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             text_print_localized_formatted(0x132A, g_price_use_high_flag ? g_vendor_price_table_l17.price_high : g_vendor_price_table_l17.price, -1);
             level_apply_index_for_key(obj);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l17, 0x8a)) {
@@ -132,8 +132,8 @@ void UpdateBoltPurchaseMoby_us2(Moby *obj) {
                     s32 bolts = g_player_bolts;
                     g_player_bolts = bolts - (g_price_use_high_flag ? g_vendor_price_high : g_vendor_price_low);
                 }
-                module_call_table_handler(180);
-                moby_mark_flag_and_append_to_list(0x12);
+                hud_show_bolts_for_l00(180);
+                level_set_visited(0x12);
                 snd_play_indexed_us2(0x12);
                 if (((BoltPurchaseVars *)data)->linked_moby != -1) *(u8 *)(((((BoltPurchaseVars *)data)->linked_moby << 8) + g_moby_pool_start_l17) + 0xbc) = 1;
                 MemcardSave(0, -1);

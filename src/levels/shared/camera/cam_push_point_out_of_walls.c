@@ -5,7 +5,7 @@
 #include "game/collision.h"
 #include "game/camera.h"
 extern CameraSystem g_camera_l00 __attribute__((section(".data")));
-extern char D_L00_001BF220_1[],g_coll_hit_point_l00[];
+extern char g_coll_hit_position_l00[],g_coll_hit_point_l00[];
 extern void *g_cam_collision_mask_alt_l00[] __attribute__((sda));
 extern float g_cam_collision_base_radius __attribute__((sda));
 extern float ProjectPointOntoSegment(void *,void *,void *,void *,float);
@@ -24,7 +24,7 @@ int cam_push_point_out_of_walls(char *obj,void *point,int index,float blend,floa
     threshold=g_cam_collision_base_radius+*(float *)((u8 *)global + 564)**(float *)((u8 *)global + 556)*(*(float *)((u8 *)global + 560)-1.0f);
     vec_clear_128(accumulated);
     qcopy(original,point);
-    qcopy(plane,D_L00_001BF220_1);
+    qcopy(plane,g_coll_hit_position_l00);
     qcopy(hit,g_coll_hit_point_l00);
     origin=base+176;
     FastVecAdd(endpoint,origin,movement);
@@ -38,7 +38,7 @@ int cam_push_point_out_of_walls(char *obj,void *point,int index,float blend,floa
         qcopy(point,hit);
         if(coll_test_point(point,g_cam_collision_mask_alt_l00[0],g_hero.moby,radius)) {
             FastVecSub(difference,original,point);
-            FastVecAdd(plane,D_L00_001BF220_1,difference);
+            FastVecAdd(plane,g_coll_hit_position_l00,difference);
             distance=ProjectPointOntoSegment(closest,plane,origin,endpoint,0.0f);
             limit=fast_vec_dist(origin,closest);
             limit /= *(float *)((u8 *)movement + 44)-*(float *)((u8 *)state + 48);
@@ -49,7 +49,7 @@ int cam_push_point_out_of_walls(char *obj,void *point,int index,float blend,floa
                 qcopy(point,g_coll_hit_point_l00);
                 if(coll_test_point(point,g_cam_collision_mask_alt_l00[0],g_hero.moby,radius)) {
                     FastVecSub(difference,original,point);
-                    FastVecAdd(plane,D_L00_001BF220_1,difference);
+                    FastVecAdd(plane,g_coll_hit_position_l00,difference);
                     distance=ProjectPointOntoSegment(closest,plane,origin,endpoint,0.0f);
                     limit=fast_vec_dist(origin,closest);
                     limit /= *(float *)((u8 *)movement + 44)-*(float *)((u8 *)state + 48);

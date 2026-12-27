@@ -16,7 +16,6 @@ extern void func_PAL_002A0F68(void *);
 #define PRIVATE (*(char **)(actor + 0x68))
 #define ATTACHMENT (*(char **)(PRIVATE + 0x260))
 #define CHILD (D_L02_001B359C + *(int *)(PRIVATE + 0x244) * 0x100)
-typedef struct { char pad[0x34]; unsigned short flags; char pad36[0xC2]; float heading; } ActorFlags;
 
 /* Reinitializes an actor and its child, attaching the three active effect slots. */
 void ReinitializeActorAndChild_pal(char *actor, int use_alt_state) {
@@ -30,7 +29,7 @@ void ReinitializeActorAndChild_pal(char *actor, int use_alt_state) {
     ((Moby *)actor)->flags = (((Moby *)actor)->flags | 0x1000) & 0xFFFD;
     ((Moby *)actor)->collision = health;
     ((Moby *)actor)->ray_collision = 0;
-    ((Moby *)actor)->unk_7F = 0;
+    ((Moby *)actor)->death_count = 0;
     state->info.morph = 1;
     qcopy(((Moby *)actor)->position, g_brawler_target_position);
     *(char **)(PRIVATE + 0x260) = CreateMoby(MOBY_CLASS_ROTATING_BOUNCING_EFFECT);
@@ -48,7 +47,7 @@ void ReinitializeActorAndChild_pal(char *actor, int use_alt_state) {
     moby_transform_joint_point(actor, 0, joint_matrix);
     qcopy(CHILD + 0x10, &joint_matrix[3]);
     ((Moby *)actor)->rot[2] = fast_arc_tan(g_hero.motion.pos[0] - ((Moby *)actor)->position[0], g_hero.motion.pos[1] - ((Moby *)actor)->position[1]);
-    ((ActorFlags *)CHILD)->heading = fast_arc_tan(g_hero.motion.pos[0] - ((Moby *)actor)->position[0], g_hero.motion.pos[1] - ((Moby *)actor)->position[1]);
+    ((Moby *)CHILD)->rot[2] = fast_arc_tan(g_hero.motion.pos[0] - ((Moby *)actor)->position[0], g_hero.motion.pos[1] - ((Moby *)actor)->position[1]);
     func_PAL_002A0F68(CHILD);
     refresh_moby_spatial_bounds(CHILD);
     refresh_moby_spatial_bounds_from_basis(CHILD);

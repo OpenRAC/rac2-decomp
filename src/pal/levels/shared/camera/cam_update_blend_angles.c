@@ -18,12 +18,12 @@ extern CollisionHit g_collision_hit_l00;
 #ifndef RAC2_T_HEROBLOCK_2AB1D8
 #endif
 
-extern short D_L00_001BF220_2[];
+extern short g_coll_hit_position_l00[];
 
 #ifndef RAC2_T_FLOATBLOCK_2AB1D8
 #endif
 
-extern DL000025be101 D_L00_0025BE10_1;
+extern DL000025be101 g_hero_joint_eases;
 
 /* Blends the camera angle pair toward the hero's reach and writes the clamped angles into the level's float block (PAL: 50 Hz timings). */
 void cam_update_blend_angles_pal(void)
@@ -51,10 +51,10 @@ void cam_update_blend_angles_pal(void)
             return;
     }
 
-    D_L00_0025BE10_1.f6_d4 = PAL_ACCEL(0.05f);
-    D_L00_0025BE10_1.f6_d8 = PAL_ACCEL(0.3f);
+    g_hero_joint_eases.f6_d4 = PAL_ACCEL(0.05f);
+    g_hero_joint_eases.f6_d8 = PAL_ACCEL(0.3f);
 
-    surface_distance = fast_vec_dist(((Hero *)g_hero.motion.pos), D_L00_001BF220_2);
+    surface_distance = fast_vec_dist(((Hero *)g_hero.motion.pos), g_coll_hit_position_l00);
     closeness = 1.3f - (surface_distance - g_hero.capsule_radius);
     strength = closeness * 0.9615385f;
     pitch_angle = strength * (-70.0f * DEG(1));
@@ -73,14 +73,14 @@ void cam_update_blend_angles_pal(void)
             yaw_angle = max_yaw;
     }
 
-    D_L00_0025BE10_1.unk_694 = pitch_angle;
-    D_L00_0025BE10_1.unk_690 = yaw_angle;
+    g_hero_joint_eases.unk_694 = pitch_angle;
+    g_hero_joint_eases.unk_690 = yaw_angle;
 
     if (g_hero.item_hands == 2) {
-        D_L00_0025BE10_1.unk_624 = D_L00_0025BE10_1.f6_d4;
-        D_L00_0025BE10_1.unk_628 = D_L00_0025BE10_1.f6_d8;
-        D_L00_0025BE10_1.f5_e4 = pitch_angle;
-        D_L00_0025BE10_1.f5_e0 = yaw_angle;
+        g_hero_joint_eases.unk_624 = g_hero_joint_eases.f6_d4;
+        g_hero_joint_eases.unk_628 = g_hero_joint_eases.f6_d8;
+        g_hero_joint_eases.f5_e4 = pitch_angle;
+        g_hero_joint_eases.f5_e0 = yaw_angle;
     }
 
     g_hero.item_near_wall = 1;

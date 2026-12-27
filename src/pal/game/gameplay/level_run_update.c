@@ -11,12 +11,12 @@ void level_run_update_pal(void) {
         hud_update_help_box(&g_ui[0]->hud);
 }
 
-extern UiState *D_L00_001A904C_6 __attribute__((sda));
+extern UiState *g_ui_l00 __attribute__((sda));
 
 /* Loads a 32-bit global pointer from a fixed data address; if non-null, tail-forwards it (offset by 0x36F28) plus ten incoming arguments to an overlay-local callee. */
 void level_forward_draw_args_pal(int box, int style, int text, int mode, int center, int length, int single, int first, int second, int third)
 {
-    UiState *level_data = D_L00_001A904C_6;
+    UiState *level_data = g_ui_l00;
 
     if (level_data != 0)
         text_draw_framed_box((int *)(&level_data->hud), box, style, text, mode, center, length, single, first, second, third);

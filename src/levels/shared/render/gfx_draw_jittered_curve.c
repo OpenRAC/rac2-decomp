@@ -16,11 +16,11 @@ void gfx_draw_jittered_curve(char *object, EffectEntry *state) {
     float fraction;
     for (i = 0; i < 24; i++) {
         fraction = IntToFloat(i) / IntToFloat(23);
-        start.q = *(VecQuad *)state->unk_000;
-        end.q = *(VecQuad *)&state->unk_000[4];
-        FastVecAdd(&start, &start, &state->unk_000[8]);
-        FastVecAdd(&end, &end, &state->unk_000[12]);
-        math_interpolate_cubic_vector_l00(&points[i], &state->unk_000[8], &state->unk_000[12], &start, &end, fraction);
+        start.q = *(VecQuad *)state->start_bend;
+        end.q = *(VecQuad *)state->end_bend;
+        FastVecAdd(&start, &start, state->start);
+        FastVecAdd(&end, &end, state->point);
+        math_interpolate_cubic_vector_l00(&points[i], state->start, state->point, &start, &end, fraction);
         jitter.f[3] = 0;
         jitter.f[0] = math_random_float_range(-1.0f, 1.0f);
         jitter.f[1] = math_random_float_range(-1.0f, 1.0f);

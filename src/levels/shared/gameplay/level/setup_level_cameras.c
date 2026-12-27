@@ -52,7 +52,7 @@ void SetupLevelCameras(void) {
         follow->hero_coll_moby = 0;
         follow->look_moby = 0;
         follow->coll_bits = 0;
-        *(s32 *)&follow->black_fade_goal = 0;
+        follow->black_fade_goal = 0;
         follow->look_frames = 0;
         follow->yaw_hist[4] = yaw;
         follow->yaw_hist[3] = yaw;
@@ -84,7 +84,7 @@ void SetupLevelCameras(void) {
             id = def->id;
             g_camera_active_flags_l00[i] = 1;
             slot->id = id;
-            slot->type = cam_find_entry_index((short)id);
+            slot->type = cam_find_type_index((short)id);
             i++;
         } while (i < g_camera_def_count);
     }
@@ -95,7 +95,7 @@ void SetupLevelCameras(void) {
 
         blend->phase = CAM_BLEND_NONE;
         look->camera = 0;
-        *(s32 *)&look->strength = 0;
+        look->strength = 0;
         look->target = 0;
         look->apply = 0;
     }

@@ -363,7 +363,7 @@ patrol_heading:
         actor->draw_dist = 255;
         slot_release_by_key(actor);
         vars->hit_frames++;
-        flags = moby_dispatch_action_by_kind(actor, &vars->reaction.fade.timer);
+        flags = moby_update_hit_reaction(actor, &vars->reaction.fade.timer);
         vars->speed_208 = actor->rot[2];
         if (flags & 1) moby_set_state(actor, DUNE_MONSTER_DIES, -1);
         else if ((flags & 2) || (*(s16 *)&vars->hit_frames) >= 96) {

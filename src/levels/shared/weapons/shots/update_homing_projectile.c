@@ -269,7 +269,7 @@ acquired:
         if (fast_vec_dist(work.phase.flight.e, work.phase.flight.d) <= 0.5f) {
             moved = 1;
             qcopy(moby->position, work.phase.flight.e);
-            *(char **)&g_collision_hit_l00.moby = (void *)pvars->target;
+            g_collision_hit_l00.moby = (void *)pvars->target;
         }
     } else if (coll_test_point(moby->position, 0x10, g_hero.moby, 0.2f)) {
         moved = 1;

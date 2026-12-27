@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/progress_pickup.h"
 #include "kill_counts.h"
 #include "units.h"
 #include "game/moby.h"
@@ -33,17 +34,12 @@ extern int g_pickup_color_b_abs[] __asm__("D_L02_001B0788") __attribute__((sda))
 extern int g_level_frame_count_l02[] __attribute__((sda));
 extern void *part_spawn_hero_relative(void *,void *,int,float,int,int,int);
 extern void value_set_entry_by_index_us2(int,int);
-typedef struct {
-    int other, first, second; char pad0[8]; int auxiliary;
-    float angle, angle2, fade; char pad1[4]; int color0, color1, alpha;
-    char pad2[4]; int f38, f3c, count, message0, message1;
-} L02E1A40Data;
 
 /* Runs a collectible that glows, reacts when the player reaches it, shows a message and saves its progress when it is done (USA v2.00). */
 void progress_pickup_update_us2(Moby *obj)
 {
     float pos[4], vel[4];
-    L02E1A40Data *d=obj->pvars;
+    ProgressPickupVars *d=obj->pvars;
     Moby *other;
     unsigned short index;
     unsigned short completedIndex;
@@ -55,19 +51,19 @@ void progress_pickup_update_us2(Moby *obj)
     unsigned char *save;
     switch(obj->state) {
     case 0:
-        d->f38=0; d->f3c=0; d->count=0;
+        d->unk_38=0; d->unk_3C=0; d->count=0;
         index=(unsigned short)obj->uid;
         if(g_level_checkpoint_l02.mobys.gone[(short)index] ||
            ((initialPacked=KILL_COUNT_BYTE_ON(g_current_map_index[0], index)),
             (index&1) ? ((initialPacked>>4)&7) : (initialPacked&7))) {
-            moby_switch((g_moby_pool_start_l02[0]+d->first),1);
-            moby_switch((g_moby_pool_start_l02[0]+d->second),1);
-            if(d->auxiliary!=-1) DeleteMoby(entityPool_gp+d->auxiliary);
+            moby_switch((g_moby_pool_start_l02[0]+d->switch_moby_a),1);
+            moby_switch((g_moby_pool_start_l02[0]+d->switch_moby_b),1);
+            if(d->extra_moby!=-1) DeleteMoby(entityPool_gp+d->extra_moby);
             moby_set_state(obj,5,-1);
         } else moby_set_state(obj,1,-1);
         break;
     case 1:
-        d->angle=FastAddRotations(d->angle,g_pickup_spin_speed*DEG_PER_SEC(1));
+        d->pulse_phase=FastAddRotations(d->pulse_phase,g_pickup_spin_speed*DEG_PER_SEC(1));
         gfx_add_draw_callback_first(DrawPulsingRingEffect,obj);
         if(d->fade!=0.0f) ApproachValue(&d->fade,0.0f,PER_SEC(2));
         if(obj->in_view && !math_random_int_below(5)) {
@@ -92,7 +88,7 @@ void progress_pickup_update_us2(Moby *obj)
                 hero_start_target_state(obj->position,1,obj->rot[2]);
             }
         } else {
-            other=(g_moby_pool_start_l02[0]+d->other);
+            other=(g_moby_pool_start_l02[0]+d->target_moby);
             if(vec_distance_xy(obj->position,other->position)<1.5f && math_fabs(obj->position[2]-other->position[2])<0.5f)
                 moby_set_state(obj,3,-1);
         }
@@ -100,21 +96,21 @@ void progress_pickup_update_us2(Moby *obj)
     case 2:
         if(moby_enters_state(obj)) {
             PlayMobySound(1,0,obj);
-            d->color0=g_pickup_color_a;
-            d->color1=g_pickup_color_a_abs[1];
+            d->color_a=g_pickup_color_a;
+            d->color_b=g_pickup_color_a_abs[1];
             d->fade=0;d->alpha=0;
             value_set_entry_by_index_us2(0x131D,180);
             if(!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track==-1) {
-                message0=d->message0;
+                message0=d->message_a;
                 g_music_state.queued_volume=0;
                 g_music_state.queued_secondary_track=(message0&0x3fff)+2000;
             }
         }
         if(g_hero.ground_moby!=obj) moby_set_state(obj,1,-1);
-        d->angle=FastAddRotations(d->angle,g_pickup_spin_speed*DEG_PER_SEC(1));
-        angle=FastAddRotations(d->angle2,g_pickup_second_spin_speed*DEG_PER_SEC(1));
+        d->pulse_phase=FastAddRotations(d->pulse_phase,g_pickup_spin_speed*DEG_PER_SEC(1));
+        angle=FastAddRotations(d->bob_phase,g_pickup_second_spin_speed*DEG_PER_SEC(1));
         frame=g_level_frame_count_l02[0];
-        d->angle2=angle;
+        d->bob_phase=angle;
         if((frame&1) && d->alpha<255) d->alpha++;
         gfx_add_draw_callback_first(DrawPulsingRingEffect,obj);
         ApproachValue(&d->fade,1,PER_SEC(2));
@@ -122,11 +118,11 @@ void progress_pickup_update_us2(Moby *obj)
     case 3:
         if(moby_enters_state(obj)) {
             (*(int *)((u8 *)d + 0x40))++;
-            d->color0=g_pickup_color_b;
-            d->color1=g_pickup_color_b_abs[1];
+            d->color_a=g_pickup_color_b;
+            d->color_b=g_pickup_color_b_abs[1];
             d->fade=0;d->alpha=0;
             value_set_entry_by_index_us2(0x131E,180);
-            message1=d->message1;
+            message1=d->message_b;
             g_music_state.queued_volume=0;
             g_music_state.queued_secondary_track=(message1&0x3fff)+2000;
         }
@@ -134,14 +130,14 @@ void progress_pickup_update_us2(Moby *obj)
         obj->state_time = ticks + 1;
         if(ticks>180) moby_set_state(obj,4,-1);
         else if(obj->state_time>60) {
-{ Moby *candidate; int i=d->other; candidate=g_moby_pool_start_l02[0]+i; if(g_hero.lock_moby==candidate) g_hero.lock_moby=0; }
-            moby_switch((g_moby_pool_start_l02[0]+d->first),1);
-            moby_switch((g_moby_pool_start_l02[0]+d->second),1);
+{ Moby *candidate; int i=d->target_moby; candidate=g_moby_pool_start_l02[0]+i; if(g_hero.lock_moby==candidate) g_hero.lock_moby=0; }
+            moby_switch((g_moby_pool_start_l02[0]+d->switch_moby_a),1);
+            moby_switch((g_moby_pool_start_l02[0]+d->switch_moby_b),1);
         }
-        d->angle=FastAddRotations(d->angle,g_pickup_spin_speed*DEG_PER_SEC(1));
-        angle=FastAddRotations(d->angle2,g_pickup_second_spin_speed*DEG_PER_SEC(1));
+        d->pulse_phase=FastAddRotations(d->pulse_phase,g_pickup_spin_speed*DEG_PER_SEC(1));
+        angle=FastAddRotations(d->bob_phase,g_pickup_second_spin_speed*DEG_PER_SEC(1));
         frame=g_level_frame_count_l02[0];
-        d->angle2=angle;
+        d->bob_phase=angle;
         if((frame&1) && d->alpha<255) d->alpha++;
         gfx_add_draw_callback_first(DrawPulsingRingEffect,obj);
         ApproachValue(&d->fade,1,PER_SEC(2));

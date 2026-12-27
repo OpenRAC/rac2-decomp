@@ -216,7 +216,7 @@ void UpdateCollidingTrailProjectile(Moby *moby)
                 particle->draw_range = FloatToInt(4.0f) + 0x40;
                 *(int *)(particle_data + 4) = 2;
                 particle_data[0xA] = 0x30;
-                particle_data[0xB] = (*(u8 *)((char *)particle + 0xA));
+                particle_data[0xB] = (particle->timer);
             }
         }
         for (i = 0; i < 3; i++) {
@@ -228,7 +228,7 @@ void UpdateCollidingTrailProjectile(Moby *moby)
                 particle->draw_range = FloatToInt(4.0f) + 0x40;
                 *(int *)(particle_data + 4) = 2;
                 particle_data[0xA] = 0x40;
-                particle_data[0xB] = (*(u8 *)((char *)particle + 0xA));
+                particle_data[0xB] = (particle->timer);
             }
         }
         for (i = 0; i < 2; i++) {
@@ -240,7 +240,7 @@ void UpdateCollidingTrailProjectile(Moby *moby)
                 particle->draw_range = FloatToInt(4.0f) + 0x40;
                 *(int *)(particle_data + 4) = 2;
                 particle_data[0xA] = 0x60;
-                particle_data[0xB] = (*(u8 *)((char *)particle + 0xA));
+                particle_data[0xB] = (particle->timer);
             }
         }
     }

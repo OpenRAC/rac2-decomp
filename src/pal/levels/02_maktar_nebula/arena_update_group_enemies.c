@@ -82,7 +82,7 @@ void arena_update_group_enemies_pal(Moby *actor) {
         }
     }
     if (coll_point_inside_record_volume(g_hero.motion.pos, state->arena_volume) == 0)
-        hero_record_play_counters();
+        hero_record_death();
 }
 
 extern Cuboid *g_cuboids_l02 __attribute__((sda));

@@ -23,7 +23,7 @@ extern char g_str_feltzin_transition_dest[] SDATA(D_L05_001B1370);
 extern void UpdateFeltzinMissionReward_us2(char *, int);
 
 /* feltzin_mission_one_update_us2, the v2.00 copy of feltzin_mission_one_update: the same C, where the timer arm calls
-   moby_mark_flag_and_append_to_list(6) first, not last, and no longer runs feltzin_mission_clamp_save_counts and MemcardSave under
+   level_set_visited(6) first, not last, and no longer runs feltzin_mission_clamp_save_counts and MemcardSave under
    the g_feltzin_challenge_data count. */
 void feltzin_mission_one_update_us2(Moby *actor)
 {
@@ -104,8 +104,8 @@ void feltzin_mission_one_update_us2(Moby *actor)
     } else if (g_feltzin_no_challenge_flag != 0) {
         if (fast_dec_word_timer(&vars->fifth) != 0) {
             vars->fifth = 25;
-            moby_mark_flag_and_append_to_list(6);
-            moby_switch(&g_moby_pool_start_l05[vars->unk_2C], 1);
+            level_set_visited(6);
+            moby_switch(&g_moby_pool_start_l05[*(int *)&vars->next_moby], 1);
             g_feltzin_frame_counter = 0;
             g_feltzin_no_challenge_flag = 0;
             space_set_ship_stopped(1);

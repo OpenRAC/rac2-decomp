@@ -22,7 +22,7 @@
 #include "structs/particle.h"
 
 extern intCollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),moby_enters_state(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
-extern void reflect_vector(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),part_init_effect_record(void *,void *,int,float);
+extern void reflect_vector(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),hit_info_init(void *,void *,int,float);
 extern int coll_process_hit(void *, float, int, void *, void *);
 typedef struct { int unused; int mode; short unused8; u8 alpha, duration; } ParticleAttributes;
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned, int);
@@ -144,7 +144,7 @@ void joba_shot_update(Moby *moby) {
  case 6:
   if(moby_enters_state(moby)) {
    SpawnExplosion(moby->position, g_joba_shot_explosion_size, 1, 10, 10, 2, 20, 60, 1, 1, 1, 0, 0, 0);
-   PlayMobySound(0,0,moby);part_init_effect_record(scratch.damage,moby,0x810001,pvars->damage);
+   PlayMobySound(0,0,moby);hit_info_init(scratch.damage,moby,0x810001,pvars->damage);
    scratch.damage[24]=2;scratch.damage[25]=1;*(u16 *)(scratch.damage+26)=(u16)moby->oclass;
    coll_process_hit(moby->position, g_joba_shot_hit_damage, 16, moby, scratch.damage);
    moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);

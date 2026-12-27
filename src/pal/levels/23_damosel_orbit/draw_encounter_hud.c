@@ -6,7 +6,7 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "globals/hud_counters.h"
-/* L23_DrawEncounterHud_pal, the PAL copy of L23_DrawEncounterHud: the same C, where rename ui_show_help_short_l00 becomes ui_show_help_short_l00_pal; rename resident_msg_box_init_localized becomes resident_msg_box_init_localized_pal; rename level_forward_draw_args becomes level_forward_draw_args_pal; rename ui_draw_help_box_l00 becomes menu_draw_top_panel_pal. */
+/* L23_DrawEncounterHud_pal, the PAL copy of L23_DrawEncounterHud: the same C, where rename ui_show_help_short_l00 becomes ui_show_help_short_l00_pal; rename msg_box_show_text_id becomes msg_box_show_text_id_pal; rename level_forward_draw_args becomes level_forward_draw_args_pal; rename ui_draw_help_box_l00 becomes menu_draw_top_panel_pal. */
 /* Level 23 encounter HUD: three backing sprites, two EAA4 icons, the two ratio bars, the EAA5 icon with its
    counter text and up to two counter icons, a pending prompt message and the optional prompt panel. It is the
    one-sided counterpart of DrawSpaceCombatHud (levels 22 and 23), whose layout and helpers it follows. Its
@@ -70,7 +70,7 @@ extern int g_hud_draw_counter __attribute__((sda));
 
 extern int sprintf(char *, char *, ...);
 extern int ui_show_help_short_l00_pal(int, int);
-extern void resident_msg_box_init_localized_pal(int, int, int);
+extern void msg_box_show_text_id_pal(int, int, int);
 extern void level_forward_draw_args_pal(void *, int, int, int, int, int, int, int, int, int);
 extern void menu_draw_top_panel_pal(void);
 
@@ -196,11 +196,11 @@ int L23_DrawEncounterHud_pal(void) {
             break;
         case 2:
             GetLocalizedString(TEXT_GOT_BOMB_AMMO);
-            resident_msg_box_init_localized_pal(TEXT_GOT_BOMB_AMMO, *(short *)(boss_pvars + 0x2FC), -1);
+            msg_box_show_text_id_pal(TEXT_GOT_BOMB_AMMO, *(short *)(boss_pvars + 0x2FC), -1);
             break;
         case 1:
             GetLocalizedString(TEXT_GOT_MISSILE_AMMO);
-            resident_msg_box_init_localized_pal(TEXT_GOT_MISSILE_AMMO, g_boss_hud_stat_value, -1);
+            msg_box_show_text_id_pal(TEXT_GOT_MISSILE_AMMO, g_boss_hud_stat_value, -1);
             break;
         }
         g_boss_hud_display_timer = 0;

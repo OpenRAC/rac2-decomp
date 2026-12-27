@@ -51,7 +51,7 @@ void level_update_frame_pal(void) {
     hero_decide_state_any();
     if (g_current_game_mode_l03 == GAME_MODE_CUTSCENE || g_current_game_mode_l03 == GAME_MODE_SPACE) {
         if (g_hero.hide_hero != 0)
-            hero_set_objects_flag_bit();
+            hero_hide_mobys();
         else
             hero_clear_objects_flag_bit();
         return;
@@ -76,7 +76,7 @@ void level_update_frame_pal(void) {
     hero_play_voice_line_for_progress_pal();
     hero_update_items_frame();
     if (g_hero.hide_hero != 0 || hero_is_action_allowed() != 0)
-        hero_set_objects_flag_bit();
+        hero_hide_mobys();
     else
         hero_clear_objects_flag_bit();
     gfx_fade_screen_effect();

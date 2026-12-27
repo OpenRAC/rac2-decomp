@@ -84,7 +84,7 @@ s32 hero_apply_contact_push_l19_pal(s32 apply_push) {
         return 1;
     }
     strong_push = 0;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     if (contact->has_push & 1) {
         qcopy(&vec, contact->push);
         if (contact->push[3] == HIT_PUSH_MARK) {

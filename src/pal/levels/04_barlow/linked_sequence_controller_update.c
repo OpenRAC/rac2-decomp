@@ -50,7 +50,7 @@ void linked_sequence_controller_update_pal(Moby *moby)
                 part_b->state = 2;
                 if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) &&
                     !MISSION_IS_DONE(moby->mission)) {
-                    cam_lock_entry(vars->camera);
+                    cam_start_path(vars->camera);
                     moby->state = 2;
                     part_a->state = 3;
                     part_b->state = 3;
@@ -60,7 +60,7 @@ void linked_sequence_controller_update_pal(Moby *moby)
                 Moby *part_b;
 
                 if (!MISSION_IS_DONE(moby->mission)) {
-                    cam_lock_entry(vars->camera);
+                    cam_start_path(vars->camera);
                     moby->state = 4;
                     part_a = &g_moby_pool_start_l04[vars->first_actor];
                     part_b = &g_moby_pool_start_l04[vars->second_actor];
@@ -76,7 +76,7 @@ void linked_sequence_controller_update_pal(Moby *moby)
         } else if (vars->kind == 0 &&
                    IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) &&
                    !MISSION_IS_DONE(moby->mission)) {
-            cam_lock_entry(vars->camera);
+            cam_start_path(vars->camera);
             moby->state = 2;
         }
         break;

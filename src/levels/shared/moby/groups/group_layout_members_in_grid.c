@@ -17,15 +17,15 @@ void group_layout_members_in_grid(Moby *obj)
 
     short entry_word;
     if (g_moby_group_lists_l05[obj->group] == 0) return;
-    parent = moby_get_motion_data(obj);
+    parent = moby_get_flight_motion(obj);
     ordinal = 1;
     choice = rand() % 2;
     entry = g_moby_group_lists_l05[obj->group];
     do {
         off = (*entry & 0x7fff) << 8;
-        child = moby_get_motion_data((u8 *)g_moby_pool_start_l05 + off);
+        child = moby_get_flight_motion((u8 *)g_moby_pool_start_l05 + off);
         if (moby_is_in_use((u8 *)g_moby_pool_start_l05 + off) &&
-            !moby_get_link_value((u8 *)g_moby_pool_start_l05 + off) &&
+            !moby_is_flight_leader((u8 *)g_moby_pool_start_l05 + off) &&
             child->group_id == parent->group_id) {
             float left = -10.5f, right = 10.5f;
             child->formation_place = ordinal++;

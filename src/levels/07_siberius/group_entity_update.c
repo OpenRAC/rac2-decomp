@@ -86,8 +86,8 @@ void group_entity_update(Moby *moby)
         {
             float a=g_group_entity_accel_param*PER_SEC_SQ(1);
             float b=g_group_entity_speed_param*PER_SEC(1);
-            math_step_value_toward_target(lengths,1,vars->pad_254,a,a,b);
-            if(lengths[0]>g_group_entity_length_threshold) math_step_value_toward_target(&lengths[1],1,&vars->pad_254[4],a,a,b);
+            math_step_value_toward_target(lengths,1,vars->length_speeds,a,a,b);
+            if(lengths[0]>g_group_entity_length_threshold) math_step_value_toward_target(&lengths[1],1,&vars->length_speeds[1],a,a,b);
         }
         for(i=0;i<2;i++) vec_scale_to_length((unsigned char *)moby+0xC0+i*16,(unsigned char *)moby+0xC0+i*16,lengths[1]);
         vec_scale_to_length(moby->rot_rows[2],moby->rot_rows[2],lengths[0]);

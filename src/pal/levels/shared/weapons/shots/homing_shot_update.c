@@ -145,7 +145,7 @@ void homing_shot_update_l00_pal(Moby *object)
                 locked = 1;
                 qcopy(g_collision_hit_l00.point.f, aim);
                 g_collision_hit_l00.surface = -1;
-                *(char **)&g_collision_hit_l00.moby = target;
+                g_collision_hit_l00.moby = target;
             }
         }
     } else {

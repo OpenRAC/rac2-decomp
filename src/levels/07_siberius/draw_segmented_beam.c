@@ -1,17 +1,11 @@
 #include "common.h"
+#include "pvars/siberius_beam.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "game/render.h"
 #include "vector_math.h"
 
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DrawSegmentedBeamVars {
-    /* 0x00 */ u8 pad_00[0x24];
-    /* 0x24 */ f32 alpha;
-    /* 0x28 */ f32 unk_28;
-} DrawSegmentedBeamVars;
 
 /* DrawSegmentedBeam (DrawSegmentedBeam) reads its parameters through $gp and
    needs -g, so it has a -G8 -g unit of its own (config/cflags.txt).
@@ -48,7 +42,7 @@ void DrawSegmentedBeam(Moby *moby)
         u8 rest[32];
     } draw;
     f32 current[4], step[4];
-    DrawSegmentedBeamVars *vars = moby->pvars;
+    SiberiusBeamVars *vars = moby->pvars;
     s32 i, color;
     f32 length, count, alpha, rotation, width;
     f32 uvOffset;
@@ -63,7 +57,7 @@ void DrawSegmentedBeam(Moby *moby)
     base[3] = 1;
     gfx_init_quad_packet_state(&draw, g_beam_texture_param, 1, 128);
     uvOffset = 0.0f;
-    color = FastTweenColor(g_beam_core_color_l07 & 0xffffff, g_beam_core_color_l07, vars->alpha);
+    color = FastTweenColor(g_beam_core_color_l07 & 0xffffff, g_beam_core_color_l07, vars->strength);
     {
         s32 i;
 
@@ -86,7 +80,7 @@ void DrawSegmentedBeam(Moby *moby)
         }
     }
     draw_world_quad(&draw, delta, 0);
-    color = FastTweenColor(g_beam_color_pair[0] & 0xffffff, g_beam_color_pair[0], vars->alpha);
+    color = FastTweenColor(g_beam_color_pair[0] & 0xffffff, g_beam_color_pair[0], vars->strength);
     {
         s32 i;
 
@@ -101,14 +95,14 @@ void DrawSegmentedBeam(Moby *moby)
     }
     draw_world_quad(&draw, delta, 0);
     length = FastVecLength(delta) / g_beam_segment_length;
-    rotation = vars->unk_28;
+    rotation = vars->angle;
     if (moby->state == 0) {
         alpha = 1;
-        count = (length * vars->alpha) * 2.0f;
+        count = (length * vars->strength) * 2.0f;
         if (count > length + 1)
             count = length + 1;
     } else {
-        alpha = vars->alpha * vars->alpha;
+        alpha = vars->strength * vars->strength;
         count = length + 1;
     }
     qcopy(current, base);

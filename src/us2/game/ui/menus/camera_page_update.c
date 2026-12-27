@@ -37,7 +37,7 @@ void ui_draw_camera_screen(void);
 extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 
-/* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. (USA v2.00) */
+/* Draws the camera page of the menu. */
 unsigned long long camera_page_draw_us2(void)
 {
     SetupGifPaging(0);
@@ -46,7 +46,7 @@ unsigned long long camera_page_draw_us2(void)
     return 0;
 }
 
-/* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. (USA v2.00) */
+/* Draws the help desk page of the menu. */
 unsigned long long helpdesk_page_draw_us2(void)
 {
     SetupGifPaging(0);
@@ -55,7 +55,7 @@ unsigned long long helpdesk_page_draw_us2(void)
     return 0;
 }
 
-/* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. (USA v2.00) */
+/* Draws the subtitles page of the menu. */
 int subtitles_page_draw_us2(void) {
     SetupGifPaging(0);
     ui_draw_subtitles_screen();

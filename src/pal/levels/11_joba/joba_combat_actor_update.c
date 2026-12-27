@@ -120,7 +120,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
     case 3:
         break;
     case 4:
-        action_flags = moby_dispatch_action_by_kind(fighter, vars->contact);
+        action_flags = moby_update_hit_reaction(fighter, vars->contact);
         if (action_flags & 1) {
             moby_set_anim_type_three_pal(fighter, 0, -1);
             part_queue_moby_for_glow(fighter, 0, fighter_reset_to_idle);

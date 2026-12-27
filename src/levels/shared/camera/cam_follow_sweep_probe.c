@@ -11,7 +11,7 @@
  * type-based alias analysis allows. The bias and minimum distance are read-only tuning
  * values (their loads move freely across the float stores); the increment is not. */
 
-extern char D_L00_001BF220_1[], g_camera_up_vector[];
+extern char g_coll_hit_position_l00[], g_camera_up_vector[];
 extern const float g_cam_collision_base_radius __attribute__((sda));
 extern float g_cam_follow_distance_margin __attribute__((sda));
 extern const float g_cam_follow_min_distance __attribute__((sda));
@@ -42,7 +42,7 @@ int cam_follow_sweep_probe(char *obj)
         if(i>0 && !coll_is_point_in_grid(point) &&
            coll_test_point(point,g_cam_collision_mask_alt_l00[0],g_hero.moby,step) &&
            !cam_is_step_behind_plane(obj,i,point,step)) {
-            qcopy(saved,D_L00_001BF220_1);
+            qcopy(saved,g_coll_hit_position_l00);
             qcopy(previous,point);
             if(cam_push_point_out_of_walls(obj,point,i,total,step)) {
                 result=1;

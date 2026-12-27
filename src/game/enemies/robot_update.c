@@ -192,7 +192,7 @@ void robot_update(Moby *self)
         }
         break;
     case ROBOT_IS_HIT: {
-        int flags = moby_dispatch_action_by_kind(self, &vars->reaction);
+        int flags = moby_update_hit_reaction(self, &vars->reaction);
         if ((flags & 1) || (vars->info.health <= 0.0f && vars->falls_away == 0)) {
             Moby *child;
             PlayMobySound(0xD, 0, self);
@@ -232,7 +232,7 @@ void robot_update(Moby *self)
         break;
     }
     case ROBOT_FALLS_AWAY:
-        moby_dispatch_action_by_kind(self, &vars->reaction);
+        moby_update_hit_reaction(self, &vars->reaction);
         if ((self->anim_flags & MOBY_ANIM_ENDED) || self->position[2] < 100.0f) {
             group_destroy_attached_parts(self, vars->blades);
             part_spawn_explosion_with_sparks(self, self->position, -1, 0.5f, 13.0f);

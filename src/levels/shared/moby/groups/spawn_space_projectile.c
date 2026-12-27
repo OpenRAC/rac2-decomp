@@ -28,7 +28,7 @@ void SpawnSpaceProjectile(Moby *object, int color, int mode, float rate, int eff
             continue;
         p = &base[i];
         p->object = object;
-        state = moby_get_motion_data(object);
+        state = moby_get_flight_motion(object);
         if (joint != -1) {
             if (other)
                 moby_transform_joint_to_world(other, joint, p->target);

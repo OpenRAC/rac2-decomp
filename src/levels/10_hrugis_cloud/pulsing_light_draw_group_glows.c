@@ -28,7 +28,7 @@ void pulsing_light_draw_group_glows(Moby *moby)
         list = first;
         do {
             target = &g_moby_pool_start_l10[0][*list & 0x7FFF];
-            if (moby_get_motion_data(target)->is_active != 0) {
+            if (moby_get_flight_motion(target)->is_active != 0) {
                 vars = target->pvars;
                 FastVecScale(glow_pos, target->rot_rows[0], 0.25f);
                 FastVecAdd(glow_pos, target->position, glow_pos);

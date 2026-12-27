@@ -169,7 +169,7 @@ void expanding_ring_blast_update(Moby *self)
         if (tracked_object_is_open() && fast_vec_dist((Vec4A *)self->position, g_hud_timer_a_state_l12 + 0x10) < vars->radius)
             tracked_moby_set_state(1, 0);
         if (second_tracked_object_is_open() && fast_vec_dist((Vec4A *)self->position, g_second_tracked_object + 0x10) < vars->radius)
-            global_object_start(1, 0);
+            spider_bot_start(1, 0);
         break;
     }
     }

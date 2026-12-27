@@ -185,7 +185,7 @@ b62:
             pvars->reaction.velocity[2] = PER_SEC(1);
             STUB_printf(g_str_snapper_debug_b);
         }
-        hit_flags = moby_dispatch_action_by_kind(self, &pvars->reaction.fade.timer);
+        hit_flags = moby_update_hit_reaction(self, &pvars->reaction.fade.timer);
         if (hit_flags & 1) {
             part_queue_moby_for_glow(self, 0, 0);
             SetDeathBits(self, 0, 3);

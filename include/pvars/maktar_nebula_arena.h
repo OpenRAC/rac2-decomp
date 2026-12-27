@@ -13,7 +13,8 @@ struct Moby;
 typedef struct MaktarNebulaArenaVars {
     /* 0x000 */ u8 pad_000[0x40];
     /* 0x040 */ s32 crowd_list;
-    /* 0x044 */ u8 pad_044[0xC];
+    /* 0x044 */ s32 enemy_group;
+    /* 0x048 */ u8 pad_048[0x8];
     /* 0x050 */ s32 enemies_alive;
     /* 0x054 */ s32 enemies_alive_2;
     /* 0x058 */ s32 killed_count;

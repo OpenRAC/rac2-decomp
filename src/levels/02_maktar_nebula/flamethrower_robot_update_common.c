@@ -168,7 +168,7 @@ void flamethrower_robot_wake(Moby *moby, int alertDelay) {
     vars->info.morph = one;
     moby->in_view = one;
     flags = moby->flags;
-    moby->unk_7F = 0;
+    moby->death_count = 0;
     moby->flags = (flags | 0x1000) & 0xFFB8;
     vars->alert_delay = alertDelay;
     vars->reaction.flags = 0;
@@ -277,7 +277,7 @@ void blade_ball_wake(Moby *moby, int alertDelay) {
         anim_start_blended(moby, 0, 0, 10);
     moby->collision = moby->pclass->collision;
     vars->info.morph = 1;
-    moby->unk_7F = 0;
+    moby->death_count = 0;
     moby->in_view = 1;
     moby->flags = (moby->flags | 0x1000) & 0xFFB8;
     vars->phase = math_random_float_range(0.0f, 90.0f) * DEG(1);
@@ -334,7 +334,7 @@ extern RequestQueue g_request_queue_l02;
    record at +0x68 and calls moby_set_state with 1 otherwise. Kind 1 waits for g_visited_endako and the
    byte g_message_sequence_flags[4] to be clear and IsPointInCuboid to accept the index at +0xC of the
    record, then queues the messages 0x2D, 3 and 0x2E on g_request_queue_l02, sets the byte and calls
-   moby_set_state with 2. Kind 2 runs moby_mark_flag_and_append_to_list and snd_play_indexed with 3 and calls
+   moby_set_state with 2. Kind 2 runs level_set_visited and snd_play_indexed with 3 and calls
    moby_set_state with 3, unless game_is_either_mode_two answers yes. */
 /* Waits for the player to reach a certain point, then plays a short series of messages once. */
 void message_sequence_update(Moby *moby) {
@@ -360,7 +360,7 @@ void message_sequence_update(Moby *moby) {
         break;
     case 2:
         if (game_is_either_mode_two() == 0) {
-            moby_mark_flag_and_append_to_list(3);
+            level_set_visited(3);
             snd_play_indexed(3);
             moby_set_state(moby, 3, -1);
         }
@@ -682,7 +682,7 @@ void stage_controller_update(Moby *moby) {
                 vars->armed = 0;
                 if (target->next_seq != 0) {
                     anim_start_blended(target, 0, 0, 0);
-                    *(int *)&target->anim_speed = 0;
+                    target->anim_speed = 0;
                 }
                 vec_scale_to_length(push, target->rot_rows[1], 2.0f);
                 FastVecAdd(target->position, target->position, push);
@@ -698,7 +698,7 @@ void stage_controller_update(Moby *moby) {
                     vars->armed = 1;
                     if (target->next_seq != 1) {
                         anim_start_blended(target, 1, 7, 0);
-                        *(int *)&target->anim_speed = 0;
+                        target->anim_speed = 0;
                     }
                     vec_scale_to_length(push, target->rot_rows[1], -2.0f);
                     FastVecAdd(target->position, target->position, push);

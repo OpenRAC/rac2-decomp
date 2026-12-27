@@ -18,8 +18,8 @@ void gfx_call_engine_routine(void) {
  gfx_append_draw_list_header();
 }
 
-/* Calls an engine routine with zero. */
-void gfx_call_engine_routine_zero(void) {
+/* Draws the pause menu. */
+void level_draw_pause(void) {
  menu_draw_pause_panels(0);
 }
 
@@ -58,7 +58,7 @@ void gfx_add_draw_callback_first(DrawCallback fn, void *arg) {
 
 /* Runs every callback in the first list with its argument. */
 typedef void (*Callback_r002E6D40)(void *);
-extern volatile int g_world_draw_callback_count_l00 __attribute__((sda));
+extern int g_world_draw_callback_count_l00 __attribute__((sda));
 extern Callback_r002E6D40 g_draw_callbacks_first[];
 extern void *g_draw_callback_args_first[];
 void gfx_run_draw_callbacks_first(void) {
@@ -98,7 +98,7 @@ void gfx_add_draw_callback_second(DrawCallback_r002E6DB8 fn, void *arg) {
 
 /* Runs every callback in the second list with its argument. */
 typedef void (*Callback_r002E6E08)(void *);
-extern volatile int g_early_draw_callback_count_l00 __attribute__((sda));
+extern int g_early_draw_callback_count_l00 __attribute__((sda));
 extern Callback_r002E6E08 g_draw_callbacks_second[];
 extern void *g_draw_callback_args_second[];
 void gfx_run_draw_callbacks_second(void) {
@@ -109,7 +109,7 @@ void gfx_run_draw_callbacks_second(void) {
 
 /* Runs every callback in the fourth list with its argument. */
 typedef void (*Callback_r002E6E80)(void *);
-extern volatile int g_late_draw_callback_count_l00 __attribute__((sda));
+extern int g_late_draw_callback_count_l00 __attribute__((sda));
 extern Callback_r002E6E80 g_draw_callbacks_fourth[];
 extern void *g_draw_callback_args_fourth[];
 void gfx_run_draw_callbacks_fourth(void) {
@@ -149,7 +149,7 @@ void gfx_add_draw_callback_third(DrawCallback_r002E6EF8 fn, void *arg) {
 
 /* Runs every callback in the third list with its argument. */
 typedef void (*Callback_r002E6F48)(void *);
-extern volatile int g_overlay_draw_callback_count_l00 __attribute__((sda));
+extern int g_overlay_draw_callback_count_l00 __attribute__((sda));
 extern Callback_r002E6F48 g_draw_callbacks_third[];
 extern void *g_draw_callback_args_third[];
 void gfx_run_draw_callbacks_third(void) {

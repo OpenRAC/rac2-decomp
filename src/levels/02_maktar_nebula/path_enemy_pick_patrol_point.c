@@ -12,7 +12,7 @@
 
 extern LevelPath *g_paths_l02[];
 extern u16 *g_moby_group_lists_l02[];
-extern Moby *D_L02_001B359C_1[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02[] __attribute__((sda));
 extern int g_moby_group_count_l02 __attribute__((sda));
 
 
@@ -52,7 +52,7 @@ void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
          (u8)group != 0xFF && group <= g_moby_group_count_l02 && idPtr != 0 &&
          ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == g_moby_group_lists_l02[group]);
          idPtr++) {
-        entity = &D_L02_001B359C_1[0][*idPtr & 0x7FFF];
+        entity = &g_moby_pool_start_l02[0][*idPtr & 0x7FFF];
         if (entity == 0)
             return;
         math_closest_point_on_segment(&toPoint, self->position, &state->side_x, entity->position);

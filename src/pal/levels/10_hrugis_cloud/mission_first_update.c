@@ -18,8 +18,8 @@ extern int g_player_view_mode_l10 __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
 extern void cloud_destroy_leftover_objects(void);
 extern void cloud_spawn_objects(int, int);
-extern int g_hud_blink_timer_first __attribute__((sda));
-extern int g_hud_blink_timer_second __attribute__((sda));
+extern int g_turret_destroyed_text_timer __attribute__((sda));
+extern int g_turret_repaired_text_timer __attribute__((sda));
 extern int g_no_first_completion_flag __attribute__((sda));
 extern int g_feltzin_challenge_data_l10 __attribute__((sda));
 extern int g_state_frame_count __attribute__((sda));
@@ -38,7 +38,7 @@ extern void hrugis_reset_mission_state(void *);
 
 /* mission_first_update_pal, the PAL copy of mission_first_update: the same C, where the first call
    also releases the g_gate_first/1404 objects, the timer restarts at 8 instead of 10, and
-   moby_mark_flag_and_append_to_list(12) also runs right after that restart.
+   level_set_visited(12) also runs right after that restart.
    First call: resets the g_mission_initialized block, marks every class-0xF85 moby, spawns 75
    objects and the effect box. Then, until the 0xF85 moby reports done, each timer expiry
    either closes the g_no_first_completion_flag sequence (with g_feltzin_challenge_data_l10 raised around the
@@ -54,8 +54,8 @@ void mission_first_update_pal(Moby *object)
         union { VecQuad q; float f[4]; } av, bv;
         g_player_view_mode_l10 = 0;
         g_mission_initialized = 1;
-        g_hud_blink_timer_first = 0;
-        g_hud_blink_timer_second = 0;
+        g_turret_destroyed_text_timer = 0;
+        g_turret_repaired_text_timer = 0;
         music_Unpause();
         space_reset_enemy_kinds();
         space_set_no_enemies(0);
@@ -86,21 +86,21 @@ void mission_first_update_pal(Moby *object)
         if (g_no_first_completion_flag) {
             if (fast_dec_word_timer(&vars->timer_58)) {
                 vars->timer_58 = 8;
-                moby_mark_flag_and_append_to_list(12);
+                level_set_visited(12);
                 g_feltzin_challenge_data_l10++;
                 mission_store_completion_counts();
                 MemcardSave(0,-1);
                 g_feltzin_challenge_data_l10--;
-                moby_switch(&g_moby_pool_start_l10[*(int *)&vars->unk_2C],1);
+                moby_switch(&g_moby_pool_start_l10[*(int *)&vars->next_moby],1);
                 g_state_frame_count = 0;
                 g_no_first_completion_flag = 0;
                 space_set_ship_stopped(1);
-                moby_mark_flag_and_append_to_list(12);
+                level_set_visited(12);
             }
         } else if (fast_dec_word_timer(&vars->timer_58)) {
             hrugis_finish_mission_reward_pal(object,0);
-            g_hud_blink_timer_first = 0;
-            g_hud_blink_timer_second = 0;
+            g_turret_destroyed_text_timer = 0;
+            g_turret_repaired_text_timer = 0;
         }
     }
 }

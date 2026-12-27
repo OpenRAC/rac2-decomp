@@ -52,7 +52,7 @@ extern int g_loaded_armor, g_current_weapon_channel;
 extern short g_armor;
 extern unsigned int g_ship_parts_shown;
 extern HeroMobyDefault g_hero_moby_default;
-extern int g_arena_state_flag, g_current_map_index, g_menu_choice_table, g_current_item_slot;
+extern int g_arena_state_flag, g_current_map_index, g_chosen_items, g_current_item_slot;
 extern unsigned char g_has_thermanator;
 extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
 extern unsigned char g_level_event_flag_2 NOT_SDA;
@@ -82,7 +82,7 @@ extern void pad_poll_ports_pal(void), update_play_frame_pal(void), draw_play_fra
 extern void update_weapon_upgrade_frame_pal(void), draw_weapon_upgrade_frame_pal(void);
 extern void update_puzzle_frame_pal(void), draw_puzzle_frame_pal(void);
 extern void mpeg_play_movie_pal(void), cutscene_update_frame_pal(void), gfx_render_frame_all_layers_pal(void), DrawLetterboxBars(void);
-extern void menu_update_pause_pal(void), gfx_call_engine_routine_zero_pal(void), UpdateModalState_pal(void), gfx_render_frame_extra_layers_pal(void);
+extern void menu_update_pause_pal(void), level_draw_pause_pal(void), UpdateModalState_pal(void), gfx_render_frame_extra_layers_pal(void);
 extern void update_purchase_menu_and_preview_pal(void), shop_draw_purchase_menu_scene_pal(void), transition_draw_background_pal(void);
 extern int update_playback_scene_pal(void);
 extern void level_call_seq_update_disc_player_pal(void), level_call_text_draw_screen_wipe_pal(void);
@@ -126,7 +126,7 @@ void RunLevelLoop_pal(void)
         if (g_hero_moby_default.audio != output) LoadDiscTableTexture_pal(output);
     }
     if (g_hero_moby_default.format != (g_ship_parts_shown & 3)) load_disc_table_entry_for_draw_pal(g_ship_parts_shown & 3);
-    if (!(&g_weapon_table_l00[g_item_slot_to_record[g_hero.items[0].item_id]])->is_weapon) moby_handle_request_slot_state(10);
+    if (!(&g_weapon_table_l00[g_item_slot_to_record[g_hero.items[0].item_id]])->is_weapon) hero_equip_item(10);
     LoadLevelArchiveResources_pal(1, 0);
     map_setup_screen_pal();
     InitializeHudSlotsAndBuffers();
@@ -159,7 +159,7 @@ void RunLevelLoop_pal(void)
     game_mode_apply_request_pal();
     if (!g_current_game_mode_l00[0]) music_Unpause();
     snd_pump_music_and_disc_read_pal(1);
-    LoadClassIntoFreeCacheSlot((&g_weapon_table_l00[g_item_slot_to_record[g_menu_choice_table]])->moby_class[0]);
+    LoadClassIntoFreeCacheSlot((&g_weapon_table_l00[g_item_slot_to_record[g_chosen_items]])->moby_class[0]);
     snd_pump_music_and_disc_read_pal(1);
     LoadClassIntoFreeCacheSlot((&g_weapon_table_l00[g_item_slot_to_record[g_current_item_slot]])->moby_class[0]);
     snd_pump_music_and_disc_read_pal(1);
@@ -210,7 +210,7 @@ void RunLevelLoop_pal(void)
         case GAME_MODE_MENU:
             pad_poll_ports_pal();
             menu_update_pause_pal();
-            gfx_call_engine_routine_zero_pal();
+            level_draw_pause_pal();
             break;
         case GAME_MODE_MESSAGE:
             pad_poll_ports_pal();

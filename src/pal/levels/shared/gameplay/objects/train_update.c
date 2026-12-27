@@ -109,7 +109,7 @@ extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void hero_record_play_counters_pal(void);
+extern void hero_record_death_pal(void);
 extern void protopet_start_enter_anim(char *, int);
 extern void part_spawn_upward_pal(char *);
 extern void part_spawn_spray_pal(char *);
@@ -146,7 +146,7 @@ void train_update_l19_pal(Moby *moby)
     if (vars->iE0 > 0) {
         fast_dec_word_timer(&vars->iE0);
         if (vars->iE0 < 2) {
-            hero_record_play_counters_pal();
+            hero_record_death_pal();
         }
     }
     switch (moby->state) {

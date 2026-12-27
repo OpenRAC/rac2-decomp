@@ -3,6 +3,7 @@
 
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/moby_blocks.h"
 
 /*
  * The blocks that the private data (Moby.pvars) of many classes share. A moby with MOBY_HAS_BLOCKS
@@ -28,9 +29,11 @@ typedef struct TargetInfo {
     /* 0x04 */ s16 max_health;
     /* 0x06 */ s16 hit_timer; /* while it runs a hit does nothing */
     /* 0x08 */ u8 weight; /* how much hits push it (rac1-decomp's meaning, assumed) */
-    /* 0x09 */ u8 unk_09;
+    /* 0x09 */ u8 is_living; /* 1: it sounds like a body when it is hit, not like a machine (assumed) */
     /* 0x0A */ u8 radius; /* (rac1-decomp's meaning, assumed) */
-    /* 0x0B */ u8 unk_0B[3];
+    /* 0x0B */ u8 stops_homing; /* a shot that is aimed at it flies straight on (assumed) */
+    /* 0x0C */ u8 unk_0C;
+    /* 0x0D */ u8 pushes_camera; /* the camera keeps clear of it (assumed) */
     /* 0x0E */ u8 morph; /* 1: it can be turned into another moby; 2: it has to remove itself now */
     /* 0x0F */ u8 unk_0F;
     /* 0x10 */ f32 aim_height; /* how far above Moby.position to aim */
@@ -39,12 +42,13 @@ typedef struct TargetInfo {
     /* 0x17 */ u8 hit_kind; /* which weapon hit it last, a slot of g_item_slot_to_record */
     /* 0x18 */ Moby *attacker; /* who hit it last */
     /* 0x1C */ s16 attack_time; /* frames since then, 0: none */
-    /* 0x1E */ s16 unk_1E;
+    /* 0x1E */ s16 flags; /* 1: the hero can hold on to its edge; 0x80: a shot flies at it (assumed) */
     /* 0x20 */ u8 unk_20[8];
     /* 0x28 */ u8 look_range; /* the hero looks at it from this close (rac1-decomp's meaning, assumed) */
-    /* 0x29 */ u8 unk_29;
+    /* 0x29 */ u8 look_priority; /* the hero looks at the one with the highest first */
     /* 0x2A */ u8 look_height; /* how far above Moby.position, in eighths (rac1-decomp's meaning, assumed) */
-    /* 0x2B */ u8 unk_2B[2];
+    /* 0x2B */ u8 unk_2B;
+    /* 0x2C */ u8 look_item; /* the icon of this item shows while the hero looks at it, 0: the usual one */
     /* 0x2D */ u8 unk_2D;
     /* 0x2E */ u8 unk_2E[2];
 } TargetInfo;
@@ -288,7 +292,7 @@ typedef struct MobyRide {
 /* A moby that the hero pushes or drags (pushable_moby_update). */
 typedef struct MobyPush {
     /* 0x00 */ f32 velocity[4];
-    /* 0x10 */ u8 unk_10[0x10];
+    /* 0x10 */ f32 position[4]; /* without the bob of the water (assumed) */
     /* 0x20 */ s32 flags; /* 2: no gravity */
     /* 0x24 */ u8 unk_24[0xC];
     /* 0x30 */ s32 cuboid; /* it stays inside, -1: none */

@@ -36,15 +36,15 @@ void path_init_bounds(Moby *actor) {
             i++;
         } while (i < entry->count - 1);
     }
-    FastVecScale(state->unk_020, pointSum, 1.0f / (float)(entry->count - 1));
-    state->unk_020[3] = 0.0f;
+    FastVecScale(state->path_bounds, pointSum, 1.0f / (float)(entry->count - 1));
+    state->path_bounds[3] = 0.0f;
     for (j = 0; j < entry->count; j++) {
-        float distance = fast_vec_dist((char *)&entry->points[j], state->unk_020);
+        float distance = fast_vec_dist((char *)&entry->points[j], state->path_bounds);
 
-        if (state->unk_020[3] < distance)
-            state->unk_020[3] = distance;
+        if (state->path_bounds[3] < distance)
+            state->path_bounds[3] = distance;
     }
-    state->unk_020[3] += state->unk_004;
-    state->unk_03C = FloatToInt(state->unk_008 / entry->points[0].w);
-    state->unk_040 = FloatToInt(state->unk_004 / entry->points[0].w);
+    state->path_bounds[3] += state->near_distance;
+    state->look_ahead_points = FloatToInt(state->look_ahead_distance / entry->points[0].w);
+    state->point_step = FloatToInt(state->near_distance / entry->points[0].w);
 }

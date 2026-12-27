@@ -55,7 +55,7 @@ void UpdateSpaceProjectilePool_pal(void *unused)
         record = (ProjectileEntry *)(base + offset);
         if (!record->object) continue;
         pos = record->position;
-        state = moby_get_motion_data(record->object);
+        state = moby_get_flight_motion(record->object);
         if (g_space_mission_state_l05.cease_fire == 1 || state->is_active == 0 || record->distance >= 350.0f) {
             record->object = 0;
             continue;

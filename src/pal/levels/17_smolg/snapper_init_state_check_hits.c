@@ -51,7 +51,7 @@ void snapper_init_state_check_hits_pal(Moby *moby)
         vars->reaction.small_anim=13;
         c4=4;
         vars->reaction.death_anim=8;
-        vars->info.unk_09=c1;
+        vars->info.is_living=c1;
         vars->reaction.air_anim=c7;
         vars->reaction.tumble_anim=9;
         o2=o1; /* FAKEMATCH: chain copy */

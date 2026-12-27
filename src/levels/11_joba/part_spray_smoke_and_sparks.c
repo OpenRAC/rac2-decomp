@@ -252,11 +252,11 @@ void drone_launcher_update_state(Moby *moby)
         vars->slot = -1;
         vars->info.look_range = FloatToInt(15.0f);
         vars->info.look_height = FloatToInt(12.0f);
-        vars->sway =
-            math_random_float_range(-vars->sway, vars->sway) *
+        vars->turn_speed =
+            math_random_float_range(-vars->turn_speed, vars->turn_speed) *
             DEG(1);
         moby->update_dist = 0x80;
-        vars->unk_1D4 = 1;
+        vars->point_index = 1;
         vars->speed *= PER_SEC(1);
         moby_set_controller_speed_limits(moby, PER_SEC_SQ(100), PER_SEC(100),
                       DEG_PER_SEC(4), PER_SEC(DEG(360)));
@@ -271,7 +271,7 @@ void drone_launcher_update_state(Moby *moby)
         get_moby_color(moby, &vars->color, &vars->color_2, &vars->color_3);
         vars->info.weight = 3;
         vars->info.aim_height = 0;
-        vars->unk_1EC = 0;
+        vars->has_aimed = 0;
         drone_reset_to_idle(moby);
     }
     if (vars->mode == 0 && moby->state != 0xE &&

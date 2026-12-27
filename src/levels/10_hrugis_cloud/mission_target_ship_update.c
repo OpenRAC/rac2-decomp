@@ -42,7 +42,7 @@ void mission_target_ship_update(Moby *moby) {
             space_add_enemy_kind(moby, (s32)snd_stop_moby_effect, 0, 0);
         return;
     }
-    actor = moby_get_motion_data(moby);
+    actor = moby_get_flight_motion(moby);
     if (actor->is_active == 0)
         return;
     moby_update_movement_state(moby);

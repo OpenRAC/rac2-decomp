@@ -7,7 +7,7 @@
 
 #include "pvars/triggered_burst.h"
 #include "structs/moby.h"
-extern Moby *D_L20_001B2F9C_1 __attribute__((sda));
+extern Moby *g_moby_pool_start_l20 __attribute__((sda));
 extern float g_frame_time_scale_l20 __attribute__((sda));
 extern Vec4 g_zero_vector_l20;
 extern char D_L20_001A8F20_1[];
@@ -46,7 +46,7 @@ void triggered_burst_update_l20_pal(char *moby_arg) {
         if (value <= 0) {
             break;
         }
-        value = (int)((char *)&D_L20_001B2F9C_1[value]);
+        value = (int)((char *)&g_moby_pool_start_l20[value]);
         if (value == 0) {
             break;
         }

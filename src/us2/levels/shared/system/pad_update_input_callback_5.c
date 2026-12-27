@@ -79,8 +79,8 @@ done:
     return result;
 }
 
-/* Draws a part of the menu. Returns 0. */
-int level_run_setup_return_zero_7_l00_us2(void)
+/* Draws the sound page of the menu. */
+int sound_page_draw_l00_us2(void)
 {
     SetupGifPaging(0);
     ui_draw_sound_screen_l00();
@@ -88,8 +88,8 @@ int level_run_setup_return_zero_7_l00_us2(void)
     return 0;
 }
 
-/* Draws a part of the menu. Returns 0. */
-int level_run_setup_return_zero_8_l00_us2(void)
+/* Draws the progressive scan page of the menu. */
+int progressive_scan_page_draw_l00_us2(void)
 {
     SetupGifPaging(0);
     ui_draw_progressive_scan_screen_l00();

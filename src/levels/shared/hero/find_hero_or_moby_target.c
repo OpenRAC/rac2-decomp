@@ -61,8 +61,8 @@ int FindHeroOrMobyTarget(Moby *source, SearchOutput *out, int *areas, int count,
     }
     for (j = 1; j <= g_decoy_moby_index_list_l04[0]; j++) {
         m = &g_moby_pool_start_l04[g_decoy_moby_index_list_l04[j]];
-        if (m && (*(short *)((char *)m+0xAA) == MOBY_CLASS_DECOY || *(short *)((char *)m+0xAA) == 0x76C /* moby class 1900 */) && *(unsigned char *)((char *)m+0x20) != 0xFE
-            && *(unsigned char *)((char *)m+0x20) != 0xFD && *(unsigned char *)((char *)m+0x20) == 3) {
+        if (m && (m->oclass == MOBY_CLASS_DECOY || m->oclass == 0x76C /* moby class 1900 */) && m->state != 0xFE
+            && m->state != 0xFD && m->state == 3) {
             valid = 1;
             d = vec_distance_xy(source->position, m->position);
             if (distance <= d) {

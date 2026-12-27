@@ -66,7 +66,7 @@ extern void anim_start_blended_pal(Moby *, int, int, int);
 extern int coll_test_hit_at_bone(Moby *, int, float, float, int, float, int, int, int);
 extern float math_spring_float_to_goal(f32 *, float, void *, float, float, float);
 extern float vec_spring_to_target(f32 *, void *, void *, float, float, float);
-extern int moby_dispatch_action_by_kind_pal(Moby *, void *);
+extern int moby_update_hit_reaction_pal(Moby *, void *);
 extern int moby_turn_toward_target_and_step_pal(Moby *, float *, float);
 extern int moby_step_controller_pal(Moby *, void *, float);
 extern void three_part_turret_init_update_pal(Moby *);
@@ -135,7 +135,7 @@ void three_part_turret_update_pal(Moby *self)
         }
         break;
     case TURRET_BEHAVIOR_HURT:
-        result = moby_dispatch_action_by_kind_pal(self, vars->dispatch);
+        result = moby_update_hit_reaction_pal(self, vars->dispatch);
         if (result & 1) {
             DeleteMoby(vars->parts[0]);
             DeleteMoby(vars->parts[1]);

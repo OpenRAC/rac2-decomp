@@ -64,8 +64,8 @@ int setup_run_three_return_zero_3_l00_us2(void)
     return 0;
 }
 
-/* When a global flag is set, derives a pointer from that global plus a fixed offset, runs it through one callee and stores the callee result into a field of the argument. */
-int table_store_entry_in_object_us2(int *obj)
+/* Shows the text of the chosen tab in the widget. */
+int widget_show_selected_tab_us2(int *obj)
 {
     if (D_L00_001A904C_3 != 0)
         obj[13] = tab_screen_get_selected_value(D_L00_001A904C_3 + 0x3C160);

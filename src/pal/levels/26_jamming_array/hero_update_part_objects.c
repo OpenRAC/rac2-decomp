@@ -57,7 +57,7 @@ void hero_update_part_objects_pal(void) {
         }
         if (((Moby *)object)->oclass == MOBY_CLASS_PLAYER_SHIP) update_equipment_pieces_pal(object);
         if (object && ((Moby *)object)->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index[0] != 51 && ((Moby *)object)->pvars)
-            math_store_angle_update_result(object, (float *)(((Moby *)object)->pvars + 0xC),
+            moby_pulse_glow(object, (float *)(((Moby *)object)->pvars + 0xC),
                               (int)0x80AAAAD2, (int)0x80396464, 0.07330384f);
     }
     if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && g_scene_playback_state_l26.selected == 0 && g_scene_playback_state_l26.frame < 217) {

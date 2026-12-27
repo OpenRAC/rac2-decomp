@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/ribbon_trail.h"
 #include "moby_classes.h"
 #include "pvars/charged_projectile_effects.h"
 #include "pvars/effect.h"
@@ -11,16 +12,6 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "globals/hud_counters.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselTrailDrawVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 outer_color;
-    /* 0x08 */ u8 pad_08[0x8];
-    /* 0x10 */ f32 width;
-    /* 0x14 */ f32 extend;
-    /* 0x18 */ f32 unk_18;
-} DamoselTrailDrawVars;
 
 /* the selected state object, and the two candidate pointers beside it */
 extern Moby *g_mothership_boss_moby __attribute__((sda));
@@ -409,16 +400,16 @@ extern void DrawColoredRibbonWithHalo(void *obj, s32 a, s32 b, float x, float y,
 /* draws the record twice: once plain (or with the override word when byte 0x2B is set), once scaled */
 /* Draws the energy ribbon of a trail object, once normally and once larger as a glow. */
 void trail_draw_ribbon(Moby *moby) {
-    DamoselTrailDrawVars *vars = moby->pvars;
+    RibbonTrailVars *vars = moby->pvars;
 
     if (((u8 *)vars)[0x2A] == 0) {
-        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], vars->width, vars->extend, vars->unk_18, 5, *(s32 *)vars, vars->outer_color);
+        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], vars->core_width, vars->width, vars->extend, 5, *(s32 *)vars, vars->outer_color);
         return;
     }
     if (((u8 *)vars)[0x2B] != 0) {
-        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], vars->width, vars->extend, vars->unk_18, 5, g_trail_ribbon_halo_value, g_trail_ribbon_halo_value);
+        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], vars->core_width, vars->width, vars->extend, 5, g_trail_ribbon_halo_value, g_trail_ribbon_halo_value);
     } else {
-        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], vars->width, vars->extend, vars->unk_18, 5, *(s32 *)vars, vars->outer_color);
+        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], vars->core_width, vars->width, vars->extend, 5, *(s32 *)vars, vars->outer_color);
     }
-    DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28] * g_trail_ribbon_color_scale_a, ((u8 *)vars)[0x29] * g_trail_ribbon_color_scale_b, vars->width * g_trail_ribbon_width_scale_a, vars->extend * g_trail_ribbon_width_scale_b, vars->unk_18 * g_trail_ribbon_width_scale_c, 5, *(s32 *)vars, vars->outer_color);
+    DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28] * g_trail_ribbon_color_scale_a, ((u8 *)vars)[0x29] * g_trail_ribbon_color_scale_b, vars->core_width * g_trail_ribbon_width_scale_a, vars->width * g_trail_ribbon_width_scale_b, vars->extend * g_trail_ribbon_width_scale_c, 5, *(s32 *)vars, vars->outer_color);
 }

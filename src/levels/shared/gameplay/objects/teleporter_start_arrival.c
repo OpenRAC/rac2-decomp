@@ -39,8 +39,8 @@ void teleporter_start_arrival(Moby *moby) {
     vec_clear_128(cam_rot);
     cam_rot[2] = fast_subtract_rotations(vars->base_position[3], DEG(90));
     SetCamera5Pose(cam_pos, cam_rot, 1, 0, 0);
-    object_copy_vector_to_selected(cam_pos);
-    cam_set_state_rotation(cam_rot);
+    cam_set_pose_position(cam_pos);
+    cam_set_pose_rotation(cam_rot);
     qcopy_nc(moby->position, g_hero.motion.pos);
     qcopy_nc(moby->rot, g_hero.motion.rot);
     if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 0);

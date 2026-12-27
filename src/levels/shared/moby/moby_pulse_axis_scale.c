@@ -29,7 +29,6 @@ extern Vec4 g_billboard_corners_l00[4];
 
 /* The 0x50-stride record table both walkers below scan; the retail reaches it through $gp in
    ordinary flow, which the assembler only selects from a bare symbol operand. */
-extern BlastRecord *D_L00_001B2BB4_1 __attribute__((sda));
 
 typedef struct Node16 Node16;
 
@@ -124,8 +123,8 @@ void weapon_draw_aim_effect(Moby *owner)
 
 extern int g_blast_moby __attribute__((sda));
 
-/* Clears an effect flag. */
-void effect_clear_flag(void)
+/* Forgets the blast object. */
+void blast_clear_moby(void)
 {
     g_blast_moby = 0;
 }
@@ -134,8 +133,8 @@ extern int g_blast_moby __attribute__((sda));
 
 extern int g_blast_alloc_base __attribute__((sda));
 
-/* Clears the effect record table pointer and an effect flag. */
-void effect_clear_records_and_flag(void)
+/* Forgets the blast object and its memory. */
+void blast_reset(void)
 {
     g_blast_alloc_base = 0;
     g_blast_moby = 0;
@@ -204,7 +203,7 @@ void effect_update_owner_records(Moby *owner_moby)
     i = 0;
     do {
         i--;
-        rec = (BlastRecord *)(offset + (int)D_L00_001B2BB4_1);
+        rec = (BlastRecord *)(offset + (int)g_blast_alloc_base);
         if (rec->owner == owner_moby) {
             if (fast_dec_word_timer(&rec->timer) != 0 && rec->piece_count == 0)
                 rec->owner = 0;
@@ -225,7 +224,7 @@ void effect_draw_owner_records(Moby *owner_moby)
     i = 0;
     do {
         i--;
-        rec = (BlastRecord *)(offset + (int)D_L00_001B2BB4_1);
+        rec = (BlastRecord *)(offset + (int)g_blast_alloc_base);
         if (rec->owner == owner_moby)
             part_respawn_owner_particles(rec);
         offset += sizeof(BlastRecord);

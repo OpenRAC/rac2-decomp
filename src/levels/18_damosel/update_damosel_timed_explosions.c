@@ -53,7 +53,7 @@ void UpdateDamoselTimedExplosions(void)
         if (object && object->oclass == MOBY_CLASS_TV_SCREENS) {
             state = object->pvars;
             if (state) {
-                math_store_angle_update_result(object, state + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
+                moby_pulse_glow(object, state + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
             }
         }
     }

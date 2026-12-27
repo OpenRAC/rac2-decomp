@@ -32,16 +32,16 @@ void UpdateHeroPitchAndYawEasingTargets(void)
     if (g_hero_state_base.not_locked_on_frames < 20)
         return;
     if (g_hero_state_base.item_anim_active || (int)g_hero_state_base.aim_target) {
-        hero_clear_slot_records();
-        cam_set_limits_fourth(0.03f, 0.2f);
-        cam_set_limits_second(0.03f, 0.2f);
+        hero_reset_idle_look();
+        hero_set_head_joint_limits(0.03f, 0.2f);
+        hero_set_neck_joint_limits(0.03f, 0.2f);
         g_hero_state_base.idle_look_timer = math_random_int_range(90, 120);
         g_hero_state_base.fidget_cooldown = math_random_int_range(90, 120);
         return;
     }
     if (g_hero_state_base.edge_ahead && g_hero_state_base.edge_drop_depth > 1.4f &&
         g_hero_state_base.wall_probe_distance > 1.0f) {
-        cam_set_limits_fourth(0.015f, 0.3f);
+        hero_set_head_joint_limits(0.015f, 0.3f);
         lookAngle = g_hero_state_base.edge_drop_depth * (1.5f * DEG(1)) + DEG(11);
         if (lookAngle > DEG(27))
             lookAngle = DEG(27);
@@ -51,7 +51,7 @@ void UpdateHeroPitchAndYawEasingTargets(void)
                 lookAngle = ratio;
         }
         g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] = lookAngle;
-        cam_set_limits_second(0.008f, 0.3f);
+        hero_set_neck_joint_limits(0.008f, 0.3f);
         g_hero_joint_eases[HERO_JOINT_NECK].rot_target.f[1] = g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] * 0.7f;
         return;
     }
@@ -96,11 +96,11 @@ void UpdateHeroPitchAndYawEasingTargets(void)
         if (g_hero_state_base.idle_look_pitch < 0.0f)
             g_hero_state_base.idle_look_pitch = 0.0f;
     }
-    cam_set_limits_fourth(g_hero_state_base.idle_look_ease_rate, g_hero_state_base.idle_look_damping);
+    hero_set_head_joint_limits(g_hero_state_base.idle_look_ease_rate, g_hero_state_base.idle_look_damping);
     g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] = g_hero_state_base.idle_look_yaw;
     g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] = g_hero_state_base.idle_look_pitch;
     if (applyBlend) {
-        cam_set_limits_second(0.008f, 0.3f);
+        hero_set_neck_joint_limits(0.008f, 0.3f);
         g_hero_joint_eases[HERO_JOINT_NECK].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] * 0.52f;
         g_hero_joint_eases[HERO_JOINT_NECK].rot_target.f[1] = g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] * 0.55f;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/ring_of.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -6,17 +7,11 @@
 #include "game/math.h"
 #include "game/render.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosGfxDrawVars {
-    /* 0x00 */ u8 pad_00[0x200];
-    /* 0x200 */ f32 unk_200;
-} AranosGfxDrawVars;
-
 
 /* Draws two rings of glowing points around the object that scroll slowly. */
 void gfx_draw_scrolling_rings(Moby *obj) {
     struct { Vec4 initial, axis, offset; VecQuad ring[32]; } frame;
-    AranosGfxDrawVars *ctx=obj->pvars;
+    RingOfVars *ctx=obj->pvars;
     char *point=ctx;
     float angle=0.0f, step;
     int n=8;

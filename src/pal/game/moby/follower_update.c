@@ -21,7 +21,7 @@ void follower_update_pal(Moby *owner)
     float move_vec[4], v1[4], frame[4], v3[4], v4[4];
     VecQuad axes[2];
     float v7[4], v8[4], v9[4], probe[4], rotated[4];
-    FlightMotion *vars = moby_get_motion_data(owner);
+    FlightMotion *vars = moby_get_flight_motion(owner);
     Camera *cam;
     char *parent;
     float spin_dir;
@@ -72,7 +72,7 @@ void follower_update_pal(Moby *owner)
                 qcopy(probe, owner->position);
                 probe[3] = 5;
                 if (fast_bsphere_check(probe, 256.0f) == -1) {
-                    moby_release_motion_slot(owner);
+                    space_enemy_end_attack(owner);
                     follower_set_state(owner, 1);
                 }
             }
@@ -83,13 +83,13 @@ void follower_update_pal(Moby *owner)
         qcopy(probe, owner->position);
         probe[3] = 5;
         if (fast_bsphere_check(probe, 256.0f) == -1) {
-            moby_release_motion_slot(owner);
+            space_enemy_end_attack(owner);
             follower_set_state(owner,1);
         }
         break;
     case 4:
         if (!*(char **)(&vars->target)) {
-            moby_release_motion_slot(owner);
+            space_enemy_end_attack(owner);
             follower_set_state(owner, 1);
             break;
         }
@@ -107,7 +107,7 @@ void follower_update_pal(Moby *owner)
         break;
     case 5:
         if (!*(char **)(&vars->target)) {
-            moby_release_motion_slot(owner);
+            space_enemy_end_attack(owner);
             follower_set_state(owner, 1);
             break;
         }
@@ -119,13 +119,13 @@ void follower_update_pal(Moby *owner)
         FastVecAdd(move_vec, *(char **)(&vars->target) + 0x10, move_vec);
         follower_set_push_vector(owner, move_vec);
         if (follower_has_reached_target(owner)) {
-            moby_release_motion_slot(owner);
+            space_enemy_end_attack(owner);
             follower_set_state(owner, 1);
         }
         break;
     case 6:
         if (!*(char **)(&vars->target)) {
-            moby_release_motion_slot(owner);
+            space_enemy_end_attack(owner);
             follower_set_state(owner, 1);
             break;
         }
@@ -139,7 +139,7 @@ void follower_update_pal(Moby *owner)
         FastVecAdd(move_vec, *(char **)(&vars->target) + 0x10, move_vec);
         follower_set_push_vector(owner, move_vec);
         if (follower_has_reached_target(owner)) {
-            moby_release_motion_slot(owner);
+            space_enemy_end_attack(owner);
             follower_set_state(owner, 1);
         }
         break;

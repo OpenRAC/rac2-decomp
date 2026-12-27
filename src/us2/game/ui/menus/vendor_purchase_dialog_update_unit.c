@@ -10,6 +10,6 @@
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
 extern VendorState g_vendor_menu_state;
-extern volatile PadState g_pad_state;
+extern PadState g_pad_state;
 #define ROW (g_vendor_menu_state.rows[g_vendor_menu_state.index])
 #define BUTTONS (g_pad_state.buttons)

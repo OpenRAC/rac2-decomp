@@ -18,12 +18,12 @@ void firefly_update_timers_and_color_pal(Moby *moby)
 
     if (moby->command != 0) {
         moby->command = 0;
-        if (vars->unk_238 < 167) {
-            vars->unk_238 = PAL_FRAMES(math_random_int_range(300, 360));
+        if (vars->alert_time < 167) {
+            vars->alert_time = PAL_FRAMES(math_random_int_range(300, 360));
         }
     }
     if (vars->aim.found != 1) {
-        fast_dec_word_timer(&vars->unk_238);
+        fast_dec_word_timer(&vars->alert_time);
     }
     if (moby->state_time <= 0xFFFD) {
         moby->state_time = moby->state_time + 1;

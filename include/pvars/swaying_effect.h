@@ -24,8 +24,8 @@ typedef struct SwayingEffectVars {
     /* 0x4D */ u8 is_wide;
     /* 0x4E */ u8 pictures;
     /* 0x4F */ u8 unk_4F;
-    /* 0x50 */ f32 size;
-    /* 0x54 */ f32 unk_54;
+    /* 0x50 */ f32 half_width;
+    /* 0x54 */ f32 half_height;
     /* 0x58 */ u32 color;
 } SwayingEffectVars;
 

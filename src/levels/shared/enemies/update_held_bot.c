@@ -313,8 +313,8 @@ void UpdateHeldBot(MobyAE900 *moby)
                 }
             } else if (vars->inWater != 0 || GetCollHitMaterial() != 0) {
                 if (g_collision_hit_l00.moby) {
-                    if (moby_is_in_special_class_range(g_collision_hit_l00.moby) || (((MobyAE900 *)g_collision_hit_l00.moby)->flags & 0x1000)) {
-                        if (((MobyAE900 *)g_collision_hit_l00.moby)->oClass != moby->oClass && (MobyAE900 *)g_collision_hit_l00.moby != g_hero.moby
+                    if (moby_is_in_special_class_range(g_collision_hit_l00.moby) || (g_collision_hit_l00.moby->flags & 0x1000)) {
+                        if (g_collision_hit_l00.moby->oclass != moby->oClass && (MobyAE900 *)g_collision_hit_l00.moby != g_hero.moby
                             && (MobyAE900 *)g_collision_hit_l00.moby != vars->owner) {
                             moby->bBC = 1;
                             if (moby->state != 1) {
@@ -325,8 +325,8 @@ void UpdateHeldBot(MobyAE900 *moby)
                         }
                     }
                 }
-                if ((MobyAE900 *)g_collision_hit_l00.moby && ((MobyAE900 *)g_collision_hit_l00.moby)->oClass == moby->oClass) {
-                    FastVecSub(g_collision_hit_l00.normal.i, &moby->pos, &((MobyAE900 *)g_collision_hit_l00.moby)->pos);
+                if ((MobyAE900 *)g_collision_hit_l00.moby && g_collision_hit_l00.moby->oclass == moby->oClass) {
+                    FastVecSub(g_collision_hit_l00.normal.i, &moby->pos, g_collision_hit_l00.moby->position);
                     if (vars->vel.f[2] < -9.8f * FRAME_AE900) {
                         moby->bBC = 1;
                         qcopy(&moby->pos, g_collision_hit_l00.point.i);
@@ -515,14 +515,14 @@ void UpdateHeldBot(MobyAE900 *moby)
         moby->bA8 = 0xFF;
         if (moby->state & 2) {
             if (!(moby->state & 4)
-                || (vec_distance_xy(&((MobyAE900 *)g_hero.moby)->pos, &moby->pos) < 0.75f
+                || (vec_distance_xy(g_hero.moby->position, &moby->pos) < 0.75f
                     && math_fabs(moby->pos.f[2] - g_hero.motion.pos[2]) < 0.25f && (moby->state & 8))) {
                 moby->bBC = 1;
-            } else if (fast_vec_dist(&((MobyAE900 *)g_hero.moby)->pos, &moby->pos) < 0.75f) {
-                FastVecSub(&t140, &moby->pos, &((MobyAE900 *)g_hero.moby)->pos);
+            } else if (fast_vec_dist(g_hero.moby->position, &moby->pos) < 0.75f) {
+                FastVecSub(&t140, &moby->pos, g_hero.moby->position);
                 t120.q = (VecQuad)t140.q;
                 vec_scale_to_length(&t120, &t120, 0.75f);
-                FastVecAdd(&t140, &((MobyAE900 *)g_hero.moby)->pos, &t120);
+                FastVecAdd(&t140, g_hero.moby->position, &t120);
                 t130.q = (VecQuad)t140.q;
                 moby_move_over_ground(moby, &moby->pos, &t130, 0.4f, 0.25f, 0.25f, 30.0f * DEG_AE900, 0);
             } else {

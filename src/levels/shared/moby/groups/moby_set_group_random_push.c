@@ -23,7 +23,7 @@ void moby_set_group_random_push(void *moby, void *center, float radius)
         do {
             int member_offset = (*entry & 0x7FFF) << 8;
 
-            if (moby_get_motion_data(g_moby_pool_start_l05 + member_offset) != 0) {
+            if (moby_get_flight_motion(g_moby_pool_start_l05 + member_offset) != 0) {
                 float angle_a = math_random_angle();
                 float angle_b = math_random_angle();
 

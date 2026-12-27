@@ -23,8 +23,8 @@ void race_reset_controller_us2(Moby *controller,int hidden)
 {
     float point[4] __attribute__((aligned(16))), rotation[4] __attribute__((aligned(16)));
     char *vars=controller->pvars, *obj;
-    *(VecQuad *)point=F((F(vars,volatile int,0x198)<<7)+(unsigned int)g_cuboids_l04[0],VecQuad,0x30);
-    *(VecQuad *)rotation=F((F(vars,volatile int,0x198)<<7)+(unsigned int)g_cuboids_l04[0],VecQuad,0x70);
+    *(VecQuad *)point=F((F(vars,int,0x198)<<7)+(unsigned int)g_cuboids_l04[0],VecQuad,0x30);
+    *(VecQuad *)rotation=F((F(vars,int,0x198)<<7)+(unsigned int)g_cuboids_l04[0],VecQuad,0x70);
     g_camera_l04.shake[0].frames_max=g_camera_l04.shake[2].frames=*(int *)&g_camera_l04.shake[2].amplitude=g_camera_l04.shake[0].frames=*(int *)&g_camera_l04.shake[0].amplitude=0;
     racer_release_sound_handles(controller,vars);
     racer_reset_state(controller,0);

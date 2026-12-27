@@ -20,18 +20,18 @@ void anim_choose_next(Moby *obj) {
     float health_ratio = ctl->info.health / ctl->info.max_health;
     float seconds = g_hero.vehicle_hud_time * PER_SEC_SQ(3);
     if (g_anim_choose_next_disabled) return;
-    if (g_frame_counter_l22 && !(ctl->unk_4E0 & 0x1000000)) {
-        ctl->unk_4E0 |= 0x1000000;
+    if (g_frame_counter_l22 && !(ctl->anim_slots_used & 0x1000000)) {
+        ctl->anim_slots_used |= 0x1000000;
         anim_start_free_slot_in_range(obj,0,2);
     }
-    if (ctl->has_new_goal && !(ctl->unk_4E0 & 0x800000))
+    if (ctl->has_new_goal && !(ctl->anim_slots_used & 0x800000))
         anim_start_slot(obj,23);
     if (g_hero.vehicle_hud_time == 0)
         anim_start_free_slot_in_range(obj,20,22);
-    if (health_ratio < 0.25f && !(ctl->unk_4E0 & 0x80))
+    if (health_ratio < 0.25f && !(ctl->anim_slots_used & 0x80))
         anim_start_slot(obj,7);
     if (health_ratio > 0.02f && seconds > 0.04f) {
-        if (fast_dec_word_timer(&ctl->unk_4E4) && obj->in_view &&
+        if (fast_dec_word_timer(&ctl->anim_slot_timer) && obj->in_view &&
             vec_dist_squared(obj->position, g_hero.motion.pos) < 1600.0f)
             anim_start_free_slot_in_range(obj,3,6);
         if (g_hero.state.control_mode == HERO_MODE_HURT &&

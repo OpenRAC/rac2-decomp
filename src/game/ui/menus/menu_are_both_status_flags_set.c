@@ -111,7 +111,7 @@ void DeleteMoby(void *object)
 void update_moby_animation_state(Moby *moby)
 {
     if (moby->seq != 255) {
-        u8 *animTable = (u8 *)(*(volatile int *)&moby->pclass + 72);
+        u8 *animTable = (u8 *)(*(int *)&moby->pclass + 72);
 
         moby->cur_frame_data = *(void **)(*(int *)(animTable + (moby->seq << 2)) + (moby->frame << 2) + 28);
         moby->anim_trigger_count = *(u8 *)(*(int *)(animTable + (moby->seq << 2)) + 18);

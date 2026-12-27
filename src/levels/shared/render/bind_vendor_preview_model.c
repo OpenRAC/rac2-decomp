@@ -88,7 +88,7 @@ void BindVendorPreviewModel(void) {
 
     }
     if (g_language_settings[1]) g_vendor_menu_state_l00.model_pos[2] -= 0.55f;
-    g_vendor_menu_state_l00.unk_09C = 1;
+    g_vendor_menu_state_l00.is_model_bound = 1;
     refresh_moby_spatial_bounds(object);
     if (g_vendor_menu_state_l00.buy_step == 0 && g_vendor_menu_state_l00.file_row == g_vendor_menu_state_l00.selected)
     g_vendor_menu_state_l00.change_step = 0;

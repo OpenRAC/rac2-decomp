@@ -124,7 +124,7 @@ int coll_check_object_inside_polygon(Moby *moby)
         if (!path_push_point_away(controller->area_path, position, pushed_position, controller->radius))
             return 1;
     }
-    *(unsigned int *)&controller->inner_flags |= 1;
+    controller->inner_flags |= 1;
     return 0;
 }
 

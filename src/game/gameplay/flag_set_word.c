@@ -3,14 +3,14 @@
 #include "structs.h"
 
    /* current buffer */
-extern int g_flag_word __attribute__((sda));
+extern int g_autosave_failed __attribute__((sda));
 
-/* Sets a flag word. */
-void flag_set_word(void) {
-    g_flag_word = 1;
+/* Notes that the autosave failed, so the message about it is shown. */
+void autosave_failed_set(void) {
+    g_autosave_failed = 1;
 }
 
-/* Returns the flag word. */
-int flag_get_word(void) {
-    return g_flag_word;
+/* Tells if the autosave failed and the message about it is still open. */
+int autosave_failed_get(void) {
+    return g_autosave_failed;
 }

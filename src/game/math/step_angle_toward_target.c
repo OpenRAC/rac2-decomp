@@ -683,12 +683,13 @@ int moby_get_attachment_rotation_angles(char *unused, Moby *platform, char *worl
 }
 
 extern u8 g_map_visited_flags[] __attribute__((sda));
-extern int g_menu_entry_ids[];
+extern int g_visited_level_order[];
 
 /* Sets the byte flag of `index` once and, for indices below 0x15 and index 24, appends it to
    the 28-entry list. The sum over the set flags is never read: flow deletes it after the
    loop pass, which leaves retail's empty ascending loop. */
-void moby_mark_flag_and_append_to_list(int index)
+/* Marks a level as visited and puts it at the end of the list of the galactic map. */
+void level_set_visited(int index)
 {
     int i;
     int j;
@@ -706,9 +707,9 @@ void moby_mark_flag_and_append_to_list(int index)
         return;
     count = 0;
     for (i = 0; i < 28; i++)
-        if (g_menu_entry_ids[i] != 0)
+        if (g_visited_level_order[i] != 0)
             count++;
-    g_menu_entry_ids[count] = index;
+    g_visited_level_order[count] = index;
 }
 
 /* Works out which kind slot an object belongs to from its class, or 255 if none matches. */

@@ -20,17 +20,17 @@ void gold_bolt_glow_init_pal(Moby *moby) {
     }
 
     slot = (s32 *)vars->timers;
-    vars->unk_30 = -1.0f;
-    vars->unk_34 = -2.25f;
-    vars->unk_38 = 1.25f;
-    vars->unk_3C = 2.5f;
+    vars->ring_speeds[0] = -1.0f;
+    vars->ring_speeds[1] = -2.25f;
+    vars->ring_speeds[2] = 1.25f;
+    vars->ring_speeds[3] = 2.5f;
 
     for (count = 0; count < 4; count++) {
         slot[count] = PAL_FRAMES(count * 0x40 + 0x3F);
     }
 
-    vars->unk_50 = 2.5f;
-    vars->unk_54 = 3.0f;
-    vars->unk_5C = 2.5f;
-    vars->unk_58 = 3.0f;
+    vars->ring_sizes[0] = 2.5f;
+    vars->ring_sizes[1] = 3.0f;
+    vars->ring_sizes[3] = 2.5f;
+    vars->ring_sizes[2] = 3.0f;
 }

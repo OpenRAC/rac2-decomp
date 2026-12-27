@@ -139,7 +139,7 @@ void hover_enemy_update(Moby *moby)
     case HOVER_ENEMY_IS_HIT:
         if (moby_enters_state(moby) != 0)
             pvars->info.hit_timer = 0x3C;
-        hit_flags = moby_dispatch_action_by_kind(moby, &pvars->reaction);
+        hit_flags = moby_update_hit_reaction(moby, &pvars->reaction);
         if ((hit_flags & 1) || pvars->info.health <= 0.0f) {
             part_spawn_explosion_with_sparks(moby, moby->position, -1, 1.0f, 13.0f);
             SetDeathBits(moby, 0, 3);

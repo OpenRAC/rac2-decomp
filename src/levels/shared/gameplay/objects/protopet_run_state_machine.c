@@ -510,7 +510,7 @@ void protopet_run_state_machine(Moby *moby)
                 FastVecScale(vars->reaction.velocity, vars->reaction.velocity, 3.0f);
             }
         }
-        flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
+        flags = moby_update_hit_reaction(moby, &vars->reaction.fade.timer);
         if (moby->prev_state == 0xE || moby->prev_state == 0xF) {
             hero_distance = moby_get_anim_value(moby);
             if (moby->seq == 0xB && 16.0f < hero_distance) {

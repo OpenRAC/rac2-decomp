@@ -27,7 +27,7 @@ int game_mode_get_last(void) {
 extern int g_current_game_mode;
 extern int g_previous_game_mode;
 extern int g_requested_game_mode;
-extern int g_requested_setting_b __attribute__((sda));
+extern int g_game_mode_delay __attribute__((sda));
 extern int g_requested_mode_arg_a __attribute__((sda));
 extern int g_requested_mode_arg_b __attribute__((sda));
 extern char *g_requested_mode_done_flag __attribute__((sda));
@@ -50,8 +50,8 @@ void game_mode_apply_request(void)
     g_previous_game_mode = oldMode;
     if (g_requested_game_mode == GAME_MODE_NONE)
         return;
-    if (g_requested_setting_b > 0) {
-        g_requested_setting_b--;
+    if (g_game_mode_delay > 0) {
+        g_game_mode_delay--;
         return;
     }
     if (g_hero.health.hp == 0)

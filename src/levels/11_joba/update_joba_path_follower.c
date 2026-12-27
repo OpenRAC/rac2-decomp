@@ -183,6 +183,6 @@ void UpdateJobaPathFollower(Moby *object) {
         }
     }
     FastVecSub(delta, position, previous);
-    moby_ride_from_poses(state->pad_20, delta, rotation, rotation);
+    moby_ride_from_poses(state->ride.turn, delta, rotation, rotation);
     glow_flicker_update(object, state->pad_74, object->command);
 }

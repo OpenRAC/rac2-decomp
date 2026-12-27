@@ -46,7 +46,7 @@ void glow_pickup_collect_slot4_us2(Moby *object)
         }
         if (distance < 0.5f) {
             ship_item_add_ammo(4, 1);
-            resident_msg_box_init_localized(TEXT_GOT_NUKE_AMMO, 1, -1);
+            msg_box_show_text_id(TEXT_GOT_NUKE_AMMO, 1, -1);
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             DeleteMoby(object);
             return;

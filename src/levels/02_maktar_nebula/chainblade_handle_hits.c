@@ -27,7 +27,7 @@ void chainblade_handle_hits(Moby *self) {
         state->info.look_range = FloatToInt(15.0f);
         state->info.look_height = FloatToInt(24.0f);
         state->reaction.ignores_small = 1;
-        state->info.unk_09 = 1;
+        state->info.is_living = 1;
         state->move.run_anim = 1;
         state->timer = 0;
         state->boss = 0;

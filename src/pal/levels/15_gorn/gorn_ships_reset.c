@@ -50,7 +50,7 @@ void gorn_ships_reset_pal(Moby *self) {
     do {
         id = *cursor & 0x7FFF;
         state = g_moby_pool_start_l15[0][id].pvars;
-        motion = moby_get_motion_data(&g_moby_pool_start_l15[0][id]);
+        motion = moby_get_flight_motion(&g_moby_pool_start_l15[0][id]);
         g_moby_pool_start_l15[0][id].parts_left = 0x3F;
         GornCopyQuad(g_moby_pool_start_l15[0][id].position, state + 0x430);
         set_identity_rotation_rows(((float *)g_moby_pool_start_l15[0][id].rot_rows[0]));

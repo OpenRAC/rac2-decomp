@@ -150,7 +150,7 @@ void SetDeathBits(Moby *moby, int flags, int arg)
     float bolts;
     int dropflags;
     if (moby->uid < 0 || (moby->bolt_source & 0x80)) return;
-    moby->unk_7F++;
+    moby->death_count++;
     multiplier = 1;
     if (moby->pclass && ((MobyClass *)moby->pclass)->type == 5) {
         if (g_player_stats.multiplier) multiplier = g_player_stats.multiplier;
@@ -271,7 +271,7 @@ void anim_start_blended(Moby *object, int animation, int frame, int rate)
             capture_moby_blend_pose(object, slot | 0x300);
             qcopy(&g_blend_matrices[slot], object->unk_80);
             if (object->seq != 0xFF)
-                object->unk_A9 = object->seq;
+                object->blend_from_seq = object->seq;
             object->seq = 0xFF;
             object->frame = slot;
         }

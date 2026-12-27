@@ -35,7 +35,7 @@ int tribesman_update_common(Moby *object) {
         data->blocks.move = ((u8 *)&data->move.radius);
         object->position[2] = coll_probe_ground_height_below(object->position,0,0.5f);
         if (data->is_rider) { object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM; object->collision=0; }
-        if (data->unk_548) {
+        if (data->uses_route) {
             data->collision = path_build_route_nodes(object,data->route,data->route_nodes,16);
             STUB_printf(g_str_tribesman_debug_format,data->collision);
         }
@@ -59,7 +59,7 @@ int tribesman_update_common(Moby *object) {
         data->move.gravity=PER_SEC_SQ(5); data->move.arrive_distance=1.5f;
         moby_set_controller_speed_limits(object,PER_SEC_SQ(6),PER_SEC(3),DEG_PER_SEC(4),PER_SEC(DEG(360)));
         if (data->is_rider) { data->move.max_step_up=0.7f; data->move.max_slope=DEG(75); data->move.max_step_down=0.7f; }
-        data->info.weight=3; data->info.unk_09=1; data->info.aim_height=0.75f; data->touch_damage=data->info.damage; data->info.morph=1;
+        data->info.weight=3; data->info.is_living=1; data->info.aim_height=0.75f; data->touch_damage=data->info.damage; data->info.morph=1;
         if (data->can_attack) {
             moby_set_state(object,BARLOW_TRIBESMAN_SITS,BARLOW_TRIBESMAN_RIDES);
             if (data->partner!=-1) {

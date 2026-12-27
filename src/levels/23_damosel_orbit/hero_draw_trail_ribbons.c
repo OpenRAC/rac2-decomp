@@ -12,7 +12,7 @@
  * qcopy/qzero macros (see config/cflags.txt). */
 
 /* the state object word, read through an absolute access */
-extern u8 *D_L23_001B1484_2;
+extern u8 *g_mothership_boss_moby;
 
 extern float g_mothership_scale_factor;
 
@@ -104,12 +104,12 @@ void hero_draw_trail_ribbons(Moby *moby) {
     s64 alpha_blend;
     s64 texture;
 
-    if (D_L23_001B1484_2 != 0) {
+    if (g_mothership_boss_moby != 0) {
         if (g_effect_sound_handle_a != -1) {
             gfx_free_point_light(g_effect_sound_handle_a);
         }
-        FastVecScale(light_position, D_L23_001B1484_2 + 0xE0, 10.0f);
-        FastVecAdd(light_position, light_position, D_L23_001B1484_2 + 0x10);
+        FastVecScale(light_position, g_mothership_boss_moby + 0xE0, 10.0f);
+        FastVecAdd(light_position, light_position, g_mothership_boss_moby + 0x10);
         f = math_random_float_range(0.0f, g_trail_width_a);
         light_red = g_trail_width_a + f;
         f = math_random_float_range(0.0f, g_trail_width_b);
@@ -136,14 +136,14 @@ void hero_draw_trail_ribbons(Moby *moby) {
         quad.tex0 = texture;
         quad.clamp = GS_CLAMP_REPEAT;
         VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
-        boss = D_L23_001B1484_2;
+        boss = g_mothership_boss_moby;
         qcopy_nc(matrix.rows, boss + 0xC0);
         qcopy_nc(&matrix.rows[1], boss + 0xD0);
         qcopy_nc(&matrix.rows[2], boss + 0xE0);
         qzero_nc(&matrix.rows[3]);
         mp = matrix.rows;
         scale_matrix_rows(mp, mp, g_trail_matrix_param);
-        qcopy(&matrix.rows[3], D_L23_001B1484_2 + 0x10);
+        qcopy(&matrix.rows[3], g_mothership_boss_moby + 0x10);
         ((float *)&matrix.rows[3])[3] = 1.0f;
         basis = (float *)mp;
         qzero_nc(axis);

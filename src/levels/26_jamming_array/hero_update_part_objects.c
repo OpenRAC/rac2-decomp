@@ -55,7 +55,7 @@ extern int g_part_duration_range[] __attribute__((sda));
 extern int g_part_size_range[] __attribute__((sda));
 
 /* Walks the hero's part objects (sets flag 0x800 on id 0xE29, calls ship_update_parts for id 0xD54,
-   passes id 4000 objects with private data to math_store_angle_update_result) and, while g_current_map_index is 26, the
+   passes id 4000 objects with private data to moby_pulse_glow) and, while g_current_map_index is 26, the
    hero mode is 0 and its timer below 260, emits eight particles from part 3's transform with
    ranged colour, kind, duration and size. */
 void hero_update_part_objects(void) {
@@ -84,7 +84,7 @@ void hero_update_part_objects(void) {
         }
         if (((Moby *)object)->oclass == MOBY_CLASS_PLAYER_SHIP) ship_update_parts(object);
         if (object && ((Moby *)object)->oclass == MOBY_CLASS_TV_SCREENS && ((Moby *)object)->pvars)
-            math_store_angle_update_result(object, (float *)(((Moby *)object)->pvars + 0xC),
+            moby_pulse_glow(object, (float *)(((Moby *)object)->pvars + 0xC),
                               (int)0x80AAAAD2, (int)0x80396464, PER_SEC(DEG(210)));
     }
     if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && g_scene_playback_state_l26.selected == 0 && g_scene_playback_state_l26.frame < 260) {

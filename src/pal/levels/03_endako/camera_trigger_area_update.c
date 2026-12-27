@@ -59,10 +59,10 @@ void camera_trigger_area_update_pal(Moby *moby)
         math_approach_target_with_braking(&vars->unk_18, distance, speed, speed, blend);
         vec_scale_to_length(offset, offset, vars->unk_18);
         FastVecAdd((char *)g_camera_l03.pos, offset, g_camera_l03.pos);
-        object_copy_vector_to_selected((char *)g_camera_l03.pos);
+        cam_set_pose_position((char *)g_camera_l03.pos);
         math_approach_target_with_direction_mode((char *)&g_camera_l03.rot[1], &vars->unk_1C, target_angles[1], angle_speed, angle_speed, blend, 0);
         math_approach_target_with_direction_mode((char *)&g_camera_l03.rot[2], &vars->unk_20, target_angles[2], angle_speed, angle_speed, blend, 0);
-        cam_set_state_rotation((char *)g_camera_l03.rot);
+        cam_set_pose_rotation((char *)g_camera_l03.rot);
         if (point_in_path_xy(g_hero.motion.pos, ((unsigned char *)g_paths_l03[vars->index]->points), (u32)g_paths_l03[vars->index]->count) == 0) {
             cam_set_mode_state(1);
             moby_set_state(moby, 1, -1);

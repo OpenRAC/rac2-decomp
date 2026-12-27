@@ -239,8 +239,8 @@ char *SpawnAimedProjectile(Moby *owner, void *position, Moby *target, void *colo
         if (target) {
             hit = moby_get_target_info(target);
             if (hit) {
-                hit->unk_1E |= 0x80;
-                if (hit->unk_0B[0])
+                hit->flags |= 0x80;
+                if (hit->stops_homing)
                     s->homing = 0;
             }
         }

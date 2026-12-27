@@ -8,7 +8,7 @@
  * Its update: object_group_pulse_colors.
  */
 typedef struct EndakoObjectGroupVars {
-    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x00 */ s32 group;
     /* 0x04 */ f32 phase_speed;
     /* 0x08 */ f32 phase_step;
     /* 0x0C */ f32 unk_0C;

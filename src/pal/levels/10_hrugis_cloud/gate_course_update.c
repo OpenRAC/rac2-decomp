@@ -138,7 +138,7 @@ void gate_course_update_pal(GateObject *controller)
         return;
     }
 
-    if (level_get_saved_value_b(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
+    if (hud_get_mode(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         g_gate_search_flag = 1;
         if (fast_dec_word_timer((int *)(st + 0x50))) {
             g_gate_search_flag = 0;

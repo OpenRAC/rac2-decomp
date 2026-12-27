@@ -35,10 +35,6 @@ extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
     } \
 }
 
-typedef struct {
-    u8 pad[0xF0];
-    f32 rx, ry, rz;
-} TodanoRotation;
 
 /* Sets the object's rotation and bob from the level's tuning floats. An object whose packed
    counter is already set is removed; otherwise, once within 1.5 units of the target position,
@@ -49,9 +45,9 @@ void collectible_update_todano(Moby *object) {
     s32 counter_bits;
 
     if (object->state) return;
-    ((TodanoRotation *)object)->rx = g_collectible_tilt_x * DEG(1);
-    ((TodanoRotation *)object)->ry = g_collectible_tilt_y * DEG(1);
-    ((TodanoRotation *)object)->rz = g_todano_spin_degrees * DEG(1);
+    object->rot[0] = g_collectible_tilt_x * DEG(1);
+    object->rot[1] = g_collectible_tilt_y * DEG(1);
+    object->rot[2] = g_todano_spin_degrees * DEG(1);
     moby_bob(object, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * DEG_PER_SEC(1), 0.0f);
     flag_index = (u16)object->uid;
     if (g_level_checkpoint_l12.mobys.gone[(s16)flag_index]) goto kill;
@@ -74,7 +70,7 @@ update:
         msg_box_show_short_text_id(TEXT_YOU_GOT_THE_SHEEPINATOR, 0x1F4);
         give_item(0x10);
         moby_switch(&g_moby_pool_start_l12[state->linked_moby], 1);
-        moby_handle_request_slot_state(0x10);
+        hero_equip_item(0x10);
         INCREMENT_OBJECT_COUNTER((u8 *)object);
         DeleteMoby(object);
     }

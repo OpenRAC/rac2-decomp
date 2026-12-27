@@ -44,7 +44,7 @@ void path_follow_pop_on_touch(Moby *moby) {
         if (vec_length_xy(&offset) < g_pop_touch_radius) {
             vec_set_length_xy(&offset, &offset, g_pop_touch_radius);
             FastVecAdd(pos, &offset, &path_point);
-            qcopy(state->last_position, pos);
+            qcopy(state->push.position, pos);
             path_push_point_away(state->wall_path, pos, pos, 0.5f);
         }
     }

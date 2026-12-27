@@ -6,7 +6,7 @@
 #include "structs/usage_stat.h"
 extern UsageStat g_progress_statistics[];
 extern int g_current_item_slot __attribute__((section(".sdata")));
-extern int g_menu_choice_table __attribute__((section(".sdata")));
+extern int g_chosen_items __attribute__((section(".sdata")));
 extern unsigned int g_frame_counter __attribute__((section(".sdata")));
 extern int g_current_map_index __attribute__((section(".sdata")));
 
@@ -17,7 +17,7 @@ void hero_apply_pending_change_pal(void)
 
     if (g_hero.item_change_pending == 0)
         return;
-    altValue = g_menu_choice_table;
+    altValue = g_chosen_items;
     newValue = g_current_item_slot;
     if (g_hero.items[0].item_id == ITEM_WRENCH)
         newValue = altValue;

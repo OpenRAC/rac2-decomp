@@ -38,7 +38,7 @@ void triggered_move_to_target_update(Moby *moby)
     float ease;
     vec_copy(oldpos, moby->position);
     vec_copy(oldrot, moby->rot);
-    switch ((*((u8 *)(moby)+0x20))) {
+    switch ((*(&moby->state))) {
     case 0:
         if (vars->target_index==-1) {
             moby->flags|=2;
@@ -50,26 +50,26 @@ void triggered_move_to_target_update(Moby *moby)
         vec_copy(vars->start_position, moby->position);
         vec_copy(vars->start_rotation, moby->rot);
         if (g_level_checkpoint_l19.mobys.gone[vars->linked_moby] ||
-            ((*((u8 *)(moby)+0xB0))!=255 && (*((u8 *)(vars)+0x92)) && MISSION_IS_DONE((*((u8 *)(moby)+0xB0)))) ||
+            ((*(&moby->mission))!=255 && (*(&vars->unk_92)) && MISSION_IS_DONE((*(&moby->mission)))) ||
             (vars->cuboid!=-1 && coll_point_inside_region(g_hero.motion.pos,vars->cuboid))) {
             qcopy_nc(moby->position,g_cuboids_l19[vars->target_index].position);
             qcopy_nc(moby->rot,g_cuboids_l19[vars->target_index].rotation);
             moby->flags|=2;
-            if (!(*((u8 *)(vars)+0x91))) { DeleteMoby(moby); return; }
+            if (!(*(&vars->unk_91))) { DeleteMoby(moby); return; }
             moby_set_state(moby,3,-1);
         } else moby_set_state(moby,1,-1);
         break;
     case 1:
-        if (!(*((u8 *)(moby)+0xBC)) && !moby_is_switched_on(moby) && vars->linked_moby!=-1 &&
+        if (!(*(&moby->command)) && !moby_is_switched_on(moby) && vars->linked_moby!=-1 &&
             (*((u8 *)(&g_moby_pool_start_l19[vars->linked_moby])+0x20))!=254 &&
             (*((u8 *)(&g_moby_pool_start_l19[vars->linked_moby])+0x20))!=253 &&
-            !((*((u8 *)(moby)+0xB0))!=255 && (*((u8 *)(vars)+0x92)) && MISSION_IS_DONE((*((u8 *)(moby)+0xB0)))) &&
+            !((*(&moby->mission))!=255 && (*(&vars->unk_92)) && MISSION_IS_DONE((*(&moby->mission)))) &&
             (vars->cuboid==-1 || !coll_point_inside_region(g_hero.motion.pos,vars->cuboid))) goto effects;
         if (vars->linked_moby_2!=-1) (*((u8 *)(&g_moby_pool_start_l19[vars->linked_moby_2])+0xBC))=1;
-        if ((*((u8 *)(vars)+0x93))) mission_set_done((*((u8 *)(moby)+0xB0)));
+        if ((*(&vars->unk_93))) mission_set_done((*(&moby->mission)));
         moby_set_state(moby,2,-1);
     effects:
-        if (!(*((u8 *)(vars)+0x91)) && moby_get_hit(moby,0x40000,0)) {
+        if (!(*(&vars->unk_91)) && moby_get_hit(moby,0x40000,0)) {
             if (vars->linked_moby_2!=-1) (*((u8 *)(&g_moby_pool_start_l19[vars->linked_moby_2])+0xBC))=1;
             FastVecAdd(delta,moby->rot_rows[1],moby->rot_rows[2]);
             vec_scale_to_length(delta,delta,1.0f/12.0f);
@@ -77,13 +77,13 @@ void triggered_move_to_target_update(Moby *moby)
             SpawnExplosionEffects(moby, delta, offset, 0, 0, 10, 3, 16, 4, 2, 9, 1, -1, 15, 1, 1, -1, 0, 0x810001);
             part_spawn_masked_debris(moby, 31, delta, 3, 6, 3, 6, 255);
             moby->flags|=1;
-            (*((u8 *)(moby)+0x31))=0;
+            (*(&moby->in_view))=0;
             moby->collision=0;
             if (moby->oclass==MOBY_CLASS_TRIGGERED_MOVER) PlayMobySound(0,0,moby);
-            if ((*((u8 *)(vars)+0x93))) mission_set_done((*((u8 *)(moby)+0xB0)));
+            if ((*(&vars->unk_93))) mission_set_done((*(&moby->mission)));
             moby_set_state(moby,2,-1);
         }
-        (*((u8 *)(moby)+0xA8))=255;
+        (*(&moby->hit_slot))=255;
         break;
     case 2:
         if (moby_enters_state(moby) && (moby->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET || moby->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET_2)) PlayMobySound(0,0,moby);
@@ -101,11 +101,11 @@ void triggered_move_to_target_update(Moby *moby)
         break;
     case 3:
         if (vars->linked_moby_2!=-1 && (*((u8 *)(&g_moby_pool_start_l19[vars->linked_moby_2])+0xBC))) break;
-        if ((*((u8 *)(vars)+0x90))) { g_camera_l19.in_water=0; hero_detach_from_object(0); }
+        if ((*(&vars->unk_90))) { g_camera_l19.in_water=0; hero_detach_from_object(0); }
         moby->flags|=2;
         break;
     }
-    if ((*((u8 *)(moby)+0x20))<3) {
+    if ((*(&moby->state))<3) {
         FastVecSub(delta,moby->position,oldpos);
         moby_ride_from_poses(&vars->ride,delta,oldrot,moby->rot);
     }

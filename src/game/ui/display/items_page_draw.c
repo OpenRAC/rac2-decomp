@@ -89,7 +89,7 @@ void DoGifPaging(void);
 
 /* External functions declared with exact aliases from task.externals */
 
-/* Draws a menu screen through the shared screen-drawing helper and reports that nothing was chosen. */
+/* Draws the items page of the menu. */
 long long items_page_draw(void)
 {
     SetupGifPaging(0LL);
@@ -241,7 +241,7 @@ int help_log_page_update(void) {
     return 0;
 }
 
-/* Draws a menu screen through the shared screen-drawing helper and reports that nothing was chosen. */
+/* Draws the help log page of the menu. */
 int help_log_page_draw(void) {
     SetupGifPaging(0);
     ui_draw_help_log_screen();

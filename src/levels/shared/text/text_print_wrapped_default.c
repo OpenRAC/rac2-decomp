@@ -150,7 +150,7 @@ void ship_items_set_from_equipment(void)
 
 /* Sets marker_value of an enemy ship. */
 void enemy_ship_set_marker_value(struct Moby *objectId, int value) {
-    FlightMotion *state = moby_get_motion_data(objectId, value);
+    FlightMotion *state = moby_get_flight_motion(objectId, value);
     if (state != 0)
         state->marker_value = value;
 }
@@ -250,18 +250,18 @@ float space_get_ship_speed(void) {
     return g_space_mission_state_l05.ship_speed;
 }
 
-extern FlightMotion *moby_get_motion_data(char *);
+extern FlightMotion *moby_get_flight_motion(char *);
 
-extern void moby_release_motion_slot(char *);
+extern void space_enemy_end_attack(char *);
 
 /* Hand the object over, then clear its action state and step the shared counter. */
 void space_enemy_reset(Moby *moby)
 {
-    char *state = moby_get_motion_data(moby);
+    char *state = moby_get_flight_motion(moby);
 
     if (state == 0)
         return;
-    moby_release_motion_slot(moby);
+    space_enemy_end_attack(moby);
     moby->draw_dist = 0;
     moby->flags = moby->flags | (MOBY_HIDDEN | MOBY_NO_UPDATE);
     moby->update_dist = 0;

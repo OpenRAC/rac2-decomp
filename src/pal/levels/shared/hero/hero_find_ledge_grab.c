@@ -63,7 +63,7 @@ int hero_find_ledge_grab_pal(void *position, void *unused, char *out)
             grabbable=0;
             moby_data=moby_get_target_info(g_collision_hit_l00.moby);
             moby_info=moby_get_ride(g_collision_hit_l00.moby);
-            if(moby_data && (moby_data->unk_1E&1)) grabbable=1;
+            if(moby_data && (moby_data->flags&1)) grabbable=1;
             else if(moby_info) grabbable=moby_info->flags&1;
             if(!grabbable) return 0;
             object=(void *)g_collision_hit_l00.moby;

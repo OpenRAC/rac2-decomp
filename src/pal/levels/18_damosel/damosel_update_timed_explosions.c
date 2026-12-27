@@ -56,7 +56,7 @@ void damosel_update_timed_explosions_pal(void)
             if (object->oclass == type && g_current_map_index != 51) {
                 state = object->pvars;
                 if (state) {
-                    math_store_angle_update_result(object, state + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
+                    moby_pulse_glow(object, state + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
                 }
             }
         }

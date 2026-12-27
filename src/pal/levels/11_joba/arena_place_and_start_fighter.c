@@ -35,7 +35,7 @@ s32 arena_place_and_start_fighter_pal(Moby *object, Moby *fighter) {
     FastVecAdd(fighter->position, fighter->position, arena_get_center_point(object));
     fighter->position[2] = math_random_float_range(g_arena_fighter_param_min, g_arena_fighter_param_max);
     fighter->rot[1] = -DEG(90);
-    *(s32 *)((char *)fighter + 0xF0) = 0;
+    fighter->rot[0] = 0;
     fighter->rot[2] = state->turn_phase;
     euler_rotation_basis(fighter->rot_rows, fighter->rot);
     switch (fighter->oclass) {

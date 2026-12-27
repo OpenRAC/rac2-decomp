@@ -159,8 +159,8 @@ int menu_run_reset_step(void) {
 extern int g_effects_volume[] __attribute__((sda));
 extern int g_menu_settings_values[];
 
-/* Copies one saved value into the settings table. */
-int menu_copy_settings_value(void) {
+/* Copies the effects volume into the menu. */
+int menu_copy_effects_volume(void) {
     g_menu_settings_values[0] = g_effects_volume[0];
     return 0;
 }

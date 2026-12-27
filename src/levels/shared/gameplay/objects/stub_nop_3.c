@@ -496,8 +496,8 @@ int record_is_current_byte_one(void)
 }
 
 
-/* Returns 1 if the current record has bit 2 set in its flags, otherwise 0. */
-int record_is_current_flag_set(void)
+/* Tells if the object that the wrench touched must not count as a hit. */
+int wrench_hit_is_ignored(void)
 {
     unsigned short *record = (unsigned short *)moby_get_target_info((void *)g_collision_hit_l00.moby);
     if (record) {

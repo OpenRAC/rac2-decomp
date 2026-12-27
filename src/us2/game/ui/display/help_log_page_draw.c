@@ -8,7 +8,7 @@ extern void SetupGifPaging(long param_1);
 void SetupGifPaging(long);
 void DoGifPaging(void);
 
-/* Draws a menu screen through a helper between the paging calls. */
+/* Draws the help log page of the menu. */
 int help_log_page_draw_us2(void) {
     SetupGifPaging(0);
     ui_draw_help_log_screen();

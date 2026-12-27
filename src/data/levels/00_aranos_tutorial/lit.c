@@ -3507,7 +3507,7 @@ f32 g_global_object_timer_rate DATA_SECTION(D_L00_001B0C98) = {
 #include "data_inc/D_L00_001B0C98.inc"
 };
 
-s32 g_global_object_initial_state DATA_SECTION(D_L00_001B0CA4) = {
+s32 g_spider_bot_start_state DATA_SECTION(D_L00_001B0CA4) = {
 #include "data_inc/D_L00_001B0CA4.inc"
 };
 

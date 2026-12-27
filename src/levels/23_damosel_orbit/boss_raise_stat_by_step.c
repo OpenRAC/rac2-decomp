@@ -3,13 +3,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern int g_boss_hud_stat_index __attribute__((sda));
+extern int g_boss_hud_stat_index;
 
-extern int D_L23_001B374C_2;
-
-extern int g_boss_hud_stat_value __attribute__((sda));
-
-extern int D_L23_001B3750_2;
+extern int g_boss_hud_stat_value;
 
 extern int g_boss_hud_display_timer;
 
@@ -53,7 +49,7 @@ int boss_raise_stat_by_step(Moby *obj, int unused, int mode, int flag) {
             if (state->boss_hud_stat < *(int *)(entry + 8) + state->stat_step)
                 g_boss_hud_stat_value = state->boss_hud_stat - *(int *)(entry + 8);
             else
-                D_L23_001B3750_2 = state->stat_step;
+                g_boss_hud_stat_value = state->stat_step;
             *(int *)(entry + 8) = *(int *)(entry + 8) + state->stat_step;
             if (state->boss_hud_stat < *(int *)(entry + 8))
                 *(int *)(entry + 8) = state->boss_hud_stat;
@@ -69,7 +65,7 @@ int boss_raise_stat_by_step(Moby *obj, int unused, int mode, int flag) {
                 *(int *)(entry + 0xC) = state->second_stat_max;
             result = 1;
             if (flag)
-                D_L23_001B374C_2 = 2;
+                g_boss_hud_stat_index = 2;
         }
         break;
     }

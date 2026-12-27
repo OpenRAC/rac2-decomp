@@ -78,7 +78,7 @@ void feltzin_target_spawner_init(Moby *moby) {
 
     moby->flags |= MOBY_OWN_MATRIX;
     moby->state = 1;
-    *(s32 *)((u8 *)moby_get_motion_data(moby) + 0x148) = 0xA;
+    *(s32 *)((u8 *)moby_get_flight_motion(moby) + 0x148) = 0xA;
     space_enemy_spawn(moby, 1);
     vars->delay = 0;
     vars->count = 0;

@@ -7,7 +7,7 @@
 extern void prompt_bar_set_position_l00(float x, float y, char *p);
 #include "game/camera.h"
 
-extern volatile unsigned char g_vibration_option __attribute__((sda));
+extern unsigned char g_vibration_option __attribute__((sda));
 
 void* list_page_construct_l00(void* param_1);
 
@@ -95,7 +95,7 @@ void* list_page_construct_l00(void* menu)
 /* Visits both sub-objects, then hands back the same pointer. */
 char *help_log_screen_construct_l00(char *menu) {
     prompt_bar_construct(menu + 0x8);
-    cam_init_object_table_d(menu + 0x2B0);
+    label_construct_l00(menu + 0x2B0);
     return menu;
 }
 
@@ -161,47 +161,47 @@ void item_list_screen_reset_l00(unsigned char *owner)
 /* Calls a fixed chain of sub-object initialisers at 76-byte steps and returns the base pointer. */
 char *item_screen_construct_l00(char *p)
 {
-    cam_init_object_table_a(p);
-    cam_init_object_table_a(p + 76);
-    cam_init_object_table_a(p + 152);
-    cam_init_object_table_a(p + 228);
-    cam_init_object_table_a(p + 304);
-    cam_init_object_table_a(p + 380);
-    cam_init_object_table_d(p + 456);
-    cam_init_object_table_d(p + 528);
-    cam_init_object_table_c(p + 600);
-    cam_init_object_table_d(p + 664);
-    cam_init_object_table_d(p + 736);
-    cam_init_object_table_d(p + 808);
-    cam_init_object_table_d(p + 880);
-    cam_init_object_table_d(p + 952);
+    sprite_construct_l00(p);
+    sprite_construct_l00(p + 76);
+    sprite_construct_l00(p + 152);
+    sprite_construct_l00(p + 228);
+    sprite_construct_l00(p + 304);
+    sprite_construct_l00(p + 380);
+    label_construct_l00(p + 456);
+    label_construct_l00(p + 528);
+    icon_construct_l00(p + 600);
+    label_construct_l00(p + 664);
+    label_construct_l00(p + 736);
+    label_construct_l00(p + 808);
+    label_construct_l00(p + 880);
+    label_construct_l00(p + 952);
     return p;
 }
 
 /* Calls a fixed chain of sub-object initialisers at 76-byte steps and returns the base pointer. */
 char *gadget_screen_construct_l00(char *p)
 {
-    cam_init_object_table_a(p);
-    cam_init_object_table_a(p + 76);
-    cam_init_object_table_a(p + 152);
-    cam_init_object_table_a(p + 228);
-    cam_init_object_table_a(p + 304);
-    cam_init_object_table_a(p + 380);
-    cam_init_object_table_d(p + 456);
-    cam_init_object_table_d(p + 528);
-    cam_init_object_table_c(p + 600);
-    cam_init_object_table_d(p + 664);
-    cam_init_object_table_d(p + 736);
-    cam_init_object_table_d(p + 808);
-    cam_init_object_table_d(p + 880);
-    cam_init_object_table_d(p + 952);
+    sprite_construct_l00(p);
+    sprite_construct_l00(p + 76);
+    sprite_construct_l00(p + 152);
+    sprite_construct_l00(p + 228);
+    sprite_construct_l00(p + 304);
+    sprite_construct_l00(p + 380);
+    label_construct_l00(p + 456);
+    label_construct_l00(p + 528);
+    icon_construct_l00(p + 600);
+    label_construct_l00(p + 664);
+    label_construct_l00(p + 736);
+    label_construct_l00(p + 808);
+    label_construct_l00(p + 880);
+    label_construct_l00(p + 952);
     return p;
 }
 
 /* Store the supplied unsigned 32-bit word at owner byte offset 0xB 8. */
 void option_list_set_marks_selected_l00(Moby *owner, struct Moby *value)
 {
-  *(unsigned int *)&owner->parent = value;
+  owner->parent = value;
   return;
 }
 

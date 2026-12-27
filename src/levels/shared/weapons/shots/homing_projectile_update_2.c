@@ -128,10 +128,10 @@ void homing_projectile_update_l22(Moby *obj)
         ((f32 *)&local.position)[3] = HIT_PUSH_MARK;
         local.collision.hit.kind = 3;
         local.collision.hit.mode = 3;
-        local.collision.hit.objectClass = *(u16 *)((u8 *)obj + 0xaa);
+        local.collision.hit.objectClass = obj->oclass;
         if (!obj->command && CollLine(&local.previous, obj->position, 0, data->owner, &local.position)) {
             if (g_homing_projectile_coll_result.object) {
-                if (g_homing_projectile_coll_result.object != *(void **)((u8 *)obj + 0xb8)) {
+                if (g_homing_projectile_coll_result.object != obj->parent) {
                     obj->command = 2;
                     qcopy(obj->position, &g_homing_projectile_coll_result.position);
                 }

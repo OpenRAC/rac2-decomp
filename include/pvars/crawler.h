@@ -38,7 +38,8 @@ typedef struct CrawlerVars {
     /* 0x24C */ u8 pad_24C[0x4];
     /* 0x250 */ s32 hit;
     /* 0x254 */ s32 mood;
-    /* 0x258 */ u8 pad_258[0x188];
+    /* 0x258 */ u8 pad_258[0x8];
+    /* 0x260 */ JointTurn neck_turns[3];
     /* 0x3E0 */ f32 target_position[4];
     /* 0x3F0 */ f32 point[4];
     /* 0x400 */ s32 moby_index_400;
@@ -64,7 +65,9 @@ typedef struct CrawlerVars {
     /* 0x448 */ s32 chase_frames;
     /* 0x44C */ s32 wander_frames;
     /* 0x450 */ s32 unk_450;
-    /* 0x454 */ u8 pad_454[0x14];
+    /* 0x454 */ u8 pad_454[0xC];
+    /* 0x460 */ f32 pitch_velocity;
+    /* 0x464 */ f32 roll_velocity;
     /* 0x468 */ s32 moby_index_468;
     /* 0x46C */ f32 unk_46C;
     /* 0x470 */ f32 unk_470;

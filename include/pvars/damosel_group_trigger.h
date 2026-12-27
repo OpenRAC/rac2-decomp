@@ -15,7 +15,8 @@ typedef struct DamoselGroupTriggerVars {
     /* 0x080 */ CamOverride *camera; /* while the hero is near the group */
     /* 0x084 */ s32 cuboid_index_84;
     /* 0x088 */ s32 mode;
-    /* 0x08C */ u8 pad_08C[0x14];
+    /* 0x08C */ f32 unk_8C;
+    /* 0x090 */ u8 pad_090[0x10];
     /* 0x0A0 */ s16 group_flags[4];
     /* 0x0A8 */ s16 is_started;
     /* 0x0AA */ s16 random_delay;

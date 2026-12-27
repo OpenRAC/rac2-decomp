@@ -74,7 +74,7 @@ void patrol_shooter_update_us2(Moby *moby)
         }
         break;
     case PATROL_SHOOTER_WAS_HIT:
-        hit_flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
+        hit_flags = moby_update_hit_reaction(moby, &vars->reaction.fade.timer);
         if (hit_flags & 1) {
             SetDeathBits_us2(moby, 0, 3);
             part_queue_moby_for_glow(moby, 0, 0);

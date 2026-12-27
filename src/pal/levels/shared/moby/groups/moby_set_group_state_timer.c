@@ -46,6 +46,6 @@ int moby_run_entry_hook_by_mode_pal(Moby *moby, char *target, int mode) {
     else if (mode == 0)
         result = moby_turn_toward_target_l01(moby, target);
     else
-        result = moby_turn_toward_target_and_step(moby, target, vars->unk_31C);
+        result = moby_turn_toward_target_and_step(moby, target, vars->weave_angle);
     return result;
 }

@@ -9,7 +9,7 @@
  */
 typedef struct MaktarNebulaLiftVars {
     /* 0x000 */ MobyBlocks blocks;
-    /* 0x020 */ u8 pad_020[0x40];
+    /* 0x020 */ MobyRide ride;
     /* 0x060 */ s32 launch_nodes[2];
     /* 0x068 */ s32 cameras[2];
     /* 0x070 */ u8 pad_070[0x8];
@@ -22,7 +22,7 @@ typedef struct MaktarNebulaLiftVars {
     /* 0x0B0 */ f32 sway_phase_x;
     /* 0x0B4 */ f32 sway_phase_y;
     /* 0x0B8 */ f32 sway_phase_rot;
-    /* 0x0BC */ s32 unk_BC;
+    /* 0x0BC */ s32 stop;
     /* 0x0C0 */ u8 pad_0C0[0xC];
     /* 0x0CC */ f32 unk_CC;
     /* 0x0D0 */ u8 pad_0D0[0x30];

@@ -94,10 +94,10 @@ extern float math_step_spring_damper_stored(void *velocity, float current, float
     float limit);
 extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
     float maximum);
-extern void math_store_angle_update_result(struct Moby *object, void *angle, int arg_a, int arg_b, float delta);
+extern void func_L00_00326048(struct Moby *object, void *angle, int arg_a, int arg_b, float delta);
 extern float math_turn_angle_toward_target(void *speed, float angle, float target, float acceleration, float damping,
     float limit);
-extern int math_update_angle_and_blend(void *, int, int, float);
+extern int func_L00_00325FC8(void *, int, int, float);
 extern float math_wrap_angle_full_turn(float);
 extern float math_wrap_angle_to_pi(float);
 extern void matrix_from_basis_rows(void *, void *);

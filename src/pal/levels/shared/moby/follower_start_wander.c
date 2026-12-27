@@ -14,7 +14,7 @@ void follower_start_wander_pal(char *moby)
 {
     FlightMotion *motion;
 
-    motion = moby_get_motion_data(moby);
+    motion = moby_get_flight_motion(moby);
     if (motion == 0)
         return;
     if (motion->target == 0)

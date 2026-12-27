@@ -24,7 +24,7 @@ void sandfly_init_pal(Moby *object)
     float position[4], radius;
     state->info.look_range = FloatToInt(15.0f);
     state->info.look_height = FloatToInt(3.2f);
-    state->info.unk_09 = 1;
+    state->info.is_living = 1;
     if (!g_level_frame_count_l08[0]) **(int * *)&state->group_count=0;
     qcopy(state->goal,object->position);
     vehicle_compute_height_limits((Ent *)object);
@@ -38,7 +38,7 @@ void sandfly_init_pal(Moby *object)
     vec_copy(position, object->position);
     radius=coll_point_depth_in_volumes(position,state->face_box_index_19C,state->edge_box_index_1A4,state->fly_zone,-1);
     if(radius>0) state->update_distance=FloatToInt(radius+2.0f);
-    if(state->unk_1A8!=-1) path_compute_segment_lengths_l01(g_paths_l08[state->unk_1A8]);
+    if(state->path!=-1) path_compute_segment_lengths_l01(g_paths_l08[state->path]);
     state->blocks.reaction=&state->reaction;
     state->reaction.state=9; state->reaction.behavior=-1;
     state->reaction.flags=0; state->reaction.phase=0;

@@ -22,7 +22,7 @@ extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern float math_approach_target_with_direction_mode(float *, float, float, float, float, float *, s32);
 extern void part_spawn_splash_burst_pal(void *,void *);
 extern void hero_reset_position_and_direction_pal(void *,void *,s32,s32);
-extern void hero_record_play_counters_pal(void);
+extern void hero_record_death_pal(void);
 typedef struct {
     char p0[0x48];
     u8 timerA;
@@ -142,7 +142,7 @@ void hero_lift_update_l06_pal(Moby *obj)
             pos[2]=g_hero.water_surface_z;
             part_spawn_splash_burst_pal(obj,pos);
         }
-        if (data->speed<0.0f && obj->position[2]<data->homeZ) hero_record_play_counters_pal();
+        if (data->speed<0.0f && obj->position[2]<data->homeZ) hero_record_death_pal();
         if ((obj->anim_flags&2) && obj->next_seq!=1) anim_start_blended_pal(obj,1,0,8);
         break;
     }

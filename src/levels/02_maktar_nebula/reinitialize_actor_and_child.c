@@ -26,7 +26,7 @@ void ReinitializeActorAndChild(Moby *actor, int use_alt_state) {
     actor->flags = (actor->flags | 0x1000) & 0xFFFD;
     actor->collision = hit_points;
     actor->ray_collision = 0;
-    actor->unk_7F = 0;
+    actor->death_count = 0;
     state->info.morph = 1;
     qcopy(actor->position, g_brawler_target_position);
     *(char **)(PRIVATE + 0x260) = CreateMoby(MOBY_CLASS_ROTATING_BOUNCING_EFFECT);

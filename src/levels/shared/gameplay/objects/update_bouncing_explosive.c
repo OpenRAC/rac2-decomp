@@ -102,7 +102,7 @@ void UpdateBouncingExplosive(Moby *object)
                     properties = particle->data;
                     *(int *)(properties + 4) = 2;
                     *(unsigned char *)(properties + 0xa) = 127;
-                    *(unsigned char *)(properties + 0xb) = *(unsigned char *)&particle->timer;
+                    *(unsigned char *)(properties + 0xb) = particle->timer;
                 }
             }
         }
@@ -177,12 +177,12 @@ void UpdateBouncingExplosive(Moby *object)
             }
             vec_scale_to_length(&state->velocity, &state->velocity, state->velocity[3]);
             vec_add_transformed_or_copy(&state->velocity, &state->velocity, object->position);
-            (*(f32 *)((u8 *)state + 0x2C)) = 1.0f / IntToFloat(state->unk_20);
+            state->fade_step = 1.0f / IntToFloat(state->unk_20);
         }
         break;
     case 2:
         scratch.color = g_bouncing_explosive_color;
-        fade = (float)state->unk_20 * (*(f32 *)((u8 *)state + 0x2C));
+        fade = (float)state->unk_20 * state->fade_step;
         red = FloatToInt((scratch.color.r - 255.0f) * fade + 255.0f);
         green = FloatToInt(scratch.color.g * fade);
         blue = FloatToInt(scratch.color.b * fade);
@@ -206,7 +206,7 @@ void UpdateBouncingExplosive(Moby *object)
         damage = (&g_weapon_table_l00[g_kilonoid_weapon_index])->damage_more[0];
         snd_play_from_class_bank(5, 0, object, 0xb02);
         SpawnExplosionEffects(object, &state->velocity, object->position, 0.0f, 0.0f, 5, 2, 4, 6.0f, 2.0f, 9.0f, 1.0f, 0, 15.0f, 1, 1, -1, 0, 0x810001);
-        part_init_effect_record((char *)&scratch.request, object, 0x810000, damage);
+        hit_info_init((char *)&scratch.request, object, 0x810000, damage);
         scratch.request.kind = 2;
         scratch.request.strength = 1;
         scratch.request.source_class = (u16)object->oclass;

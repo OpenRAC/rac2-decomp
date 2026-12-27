@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/joba_spark_orb.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -7,17 +8,9 @@
 #include "structs/vector.h"
 #include "structs/camera.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaGfxDraw5Vars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 pad_14[0x4];
-    /* 0x18 */ f32 unk_18;
-} JobaGfxDraw5Vars;
-
 /* Emits two coloured passes over each 16-byte entry. */
 void gfx_draw_orbiting_sparks(Moby *moby) {
-    JobaGfxDraw5Vars *vars = moby->pvars;
+    JobaSparkOrbVars *vars = moby->pvars;
     float baseSize = 0.2f;
     float scaledSize;
     unsigned int colorA, colorB;
@@ -26,9 +19,9 @@ void gfx_draw_orbiting_sparks(Moby *moby) {
 
     colorA = 0x106060;
     colorB = 0x808080;
-    colorA |= FloatToInt(vars->unk_18 * 63.0f) << 24;
-    colorB |= FloatToInt(vars->unk_18 * 128.0f) << 24;
-    for (i = 0; i < vars->unk_10; i++) {
+    colorA |= FloatToInt(vars->alpha * 63.0f) << 24;
+    colorB |= FloatToInt(vars->alpha * 128.0f) << 24;
+    for (i = 0; i < vars->spark_count; i++) {
         randomAngle = math_random_angle();
         gfx_draw_billboard_quad((char *)vars + 0x20 + i * 0x10, 0x31, colorA, 1, 0.2f, 0.08f, randomAngle);
         scaledSize = baseSize * 0.4f;

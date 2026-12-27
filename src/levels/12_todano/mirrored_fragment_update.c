@@ -42,7 +42,7 @@ rotate:
             object->rot[1]=FastAddRotations(object->rot[1],data->spin_y);
             object->rot[2]=FastAddRotations(object->rot[2],data->spin_z);
             data->spin_x*=0.999f;data->spin_y*=0.999f;data->spin_z*=0.999f;
-            if(object->position[0]<10 || object->position[0]>1013 || object->position[1]<10 || object->position[1]>1013 || object->position[2]<10 || object->position[2]>1013 || (fast_dec_word_timer((u8 *)data+0x40) && !object->in_view)) {
+            if(object->position[0]<10 || object->position[0]>1013 || object->position[1]<10 || object->position[1]>1013 || object->position[2]<10 || object->position[2]>1013 || (fast_dec_word_timer(&data->frames_left) && !object->in_view)) {
 destroy:
                 DeleteMoby(object);
             }

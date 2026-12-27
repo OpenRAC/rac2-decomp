@@ -146,15 +146,13 @@ extern ScenePlaybackState g_scene_playback_state_l00;
 
 extern DiscTable g_disc_table;
 
-extern UiState *D_L00_001A904C_1 __attribute__((sda));
+extern UiState *g_ui_l00 __attribute__((sda));
 
 extern void hud_show_bolts(int value, int argument);
 
 extern void hud_set_has_fixed_weapon(int value, int argument);
 
 extern void hud_set_fixed_weapon(int value, int argument);
-
-extern UiState *D_L00_001A904C_2 __attribute__((sda));
 
 extern void hud_update_help_box_l00(int);
 
@@ -167,8 +165,6 @@ extern void hud_draw(int);
 extern int tab_screen_update(int a, int b);
 
 extern void hud_set_bolt_counter(int value, int argument);
-
-extern UiState *D_L00_001A904C_7 __attribute__((sda));
 
 extern int msg_box_init_short(int a, int b, int c);
 
@@ -266,8 +262,8 @@ void level_do_nothing_stub(void)
 {
 }
 
-/* Sends the same 64-bit value to two sound or graphics helpers one after the other. */
-void level_send_value_to_two_helpers(unsigned long long argument)
+/* Draws the waiting light parts and lists the next ones. */
+void gfx_flush_and_list_light_parts(unsigned long long argument)
 {
     gfx_flush_light_part_indices(argument);
     light_list_parts(argument);
@@ -793,10 +789,10 @@ void level_do_nothing_stub_c(void)
 {
 }
 
-/* Call the registered handler with a table pointer built from one module base word plus the constant 36808, forwarding the incoming argument; do nothing when the base word is zero. */
-void module_call_table_handler(int argument)
+/* Shows the bolt counter for so many frames. */
+void hud_show_bolts_for_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         hud_show_bolts(&ui->hud.hud, argument);
@@ -805,7 +801,7 @@ void module_call_table_handler(int argument)
 /* Passes both arguments to a handler in the loaded module, if a module is loaded. */
 void ui_show_ammo_l00(int first, int second)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         hud_show_ammo(&ui->hud.hud, first, second);
@@ -814,7 +810,7 @@ void ui_show_ammo_l00(int first, int second)
 /* Call the registered handler with a table pointer built from one module base word plus the constant 36808, forwarding the incoming argument; do nothing when the base word is zero. */
 void ui_set_has_fixed_weapon_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         hud_set_has_fixed_weapon(&ui->hud.hud, argument);
@@ -823,7 +819,7 @@ void ui_set_has_fixed_weapon_l00(int argument)
 /* Call the registered handler with a table pointer built from one module base word plus the constant 36808, forwarding the incoming argument; do nothing when the base word is zero. */
 void ui_set_fixed_weapon_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         hud_set_fixed_weapon(&ui->hud.hud, argument);
@@ -832,16 +828,16 @@ void ui_set_fixed_weapon_l00(int argument)
 /* Passes its argument to a handler in the loaded module, if a module is loaded. */
 void ui_show_meter_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
-        meter_show((char *)ui + 0x37EB0, argument);
+        meter_show(&ui->hud.hud.meter, argument);
 }
 
 /* Reads a word from a shared global; when it is non-zero, calls a one-argument helper with that word plus a fixed byte offset. */
 void ui_update_help_box_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         hud_update_help_box_l00(&ui->hud);
@@ -850,7 +846,7 @@ void ui_update_help_box_l00(void)
 /* Reads a word from a shared global; when it is non-zero, calls a one-argument helper with that word plus a fixed byte offset. */
 void ui_draw_help_box_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         hud_draw_help_box_l00(&ui->hud);
@@ -864,7 +860,7 @@ void level_do_nothing_stub_d(void)
 /* Reads a word from a shared global; when it is non-zero, calls a one-argument helper with that word plus a fixed byte offset. */
 void module_call_with_offset(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         hud_update_subsystems(&ui->hud);
@@ -873,7 +869,7 @@ void module_call_with_offset(void)
 /* Reads a word from a shared global; when it is non-zero, calls a one-argument helper with that word plus a fixed byte offset. */
 void ui_draw_hud_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         hud_draw(&ui->hud);
@@ -890,7 +886,7 @@ void ui_draw_hud_l00(void)
  * fixed byte offset in it. */
 void ui_draw_choice_list_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         choice_list_draw(&ui->choice_list);
@@ -899,7 +895,7 @@ void ui_draw_choice_list_l00(void)
 /* Passes its argument to a handler in the loaded module and returns the result. Returns 0 if no module is loaded. */
 int ui_update_choice_list_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return choice_list_update(&ui->choice_list, argument);
@@ -910,7 +906,7 @@ int ui_update_choice_list_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_weapon_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         weapon_screen_draw(&ui->weapon_screen);
@@ -920,7 +916,7 @@ void ui_draw_weapon_screen_l00(void)
  * fixed byte offset in it. */
 void ui_draw_gadget_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         gadget_screen_draw(&ui->gadget_screen);
@@ -929,7 +925,7 @@ void ui_draw_gadget_screen_l00(void)
 /* Passes its argument to a handler in the loaded module and returns the result. Returns 0 if no module is loaded. */
 int ui_update_weapon_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return weapon_screen_update(&ui->weapon_screen, argument);
@@ -939,7 +935,7 @@ int ui_update_weapon_screen_l00(int argument)
 /* Passes its argument to a handler in the loaded module and returns the result. Returns 0 if no module is loaded. */
 int ui_update_mission_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return mission_screen_place_parts(&ui->mission_screen, argument);
@@ -950,7 +946,7 @@ int ui_update_mission_screen_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_mission_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         mission_screen_draw_parts(&ui->mission_screen);
@@ -959,7 +955,7 @@ void ui_draw_mission_screen_l00(void)
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
 int ui_update_list_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0) {
         return list_screen_layout(&ui->list_screen, argument);
@@ -971,7 +967,7 @@ int ui_update_list_screen_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_list_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         list_screen_draw(&ui->list_screen);
@@ -981,7 +977,7 @@ void ui_draw_list_screen_l00(void)
  * fixed byte offset in it. */
 void ui_draw_map_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         map_screen_draw(&ui->map_screen);
@@ -990,7 +986,7 @@ void ui_draw_map_screen_l00(void)
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
 int ui_update_map_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0) {
         return map_screen_update_layout(&ui->map_screen, argument);
@@ -1002,7 +998,7 @@ int ui_update_map_screen_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_planet_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         planet_screen_draw(&ui->planet_screen);
@@ -1011,7 +1007,7 @@ void ui_draw_planet_screen_l00(void)
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
 int ui_update_planet_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0) {
         return planet_screen_update(&ui->planet_screen, argument);
@@ -1023,7 +1019,7 @@ int ui_update_planet_screen_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_item_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         item_screen_draw(&ui->item_screen);
@@ -1032,7 +1028,7 @@ void ui_draw_item_screen_l00(void)
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
 int ui_update_item_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0) {
         return item_screen_update(&ui->item_screen, argument);
@@ -1044,7 +1040,7 @@ int ui_update_item_screen_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_tab_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         tab_screen_draw(&ui->tab_screen);
@@ -1053,7 +1049,7 @@ void ui_draw_tab_screen_l00(void)
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
 int ui_update_tab_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0) {
         return tab_screen_update(&ui->tab_screen, argument);
@@ -1065,7 +1061,7 @@ int ui_update_tab_screen_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_tab_screen_2_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         tab_screen_draw(&ui->tab_screen);
@@ -1074,7 +1070,7 @@ void ui_draw_tab_screen_2_l00(void)
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
 int ui_update_tab_screen_2_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0) {
         return tab_screen_update(&ui->tab_screen, argument);
@@ -1086,7 +1082,7 @@ int ui_update_tab_screen_2_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_item_list_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         item_list_screen_draw(&ui->item_list_screen);
@@ -1095,7 +1091,7 @@ void ui_draw_item_list_screen_l00(void)
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
 int ui_update_item_list_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0) {
         return item_list_screen_update(&ui->item_list_screen, argument);
@@ -1107,7 +1103,7 @@ int ui_update_item_list_screen_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_help_log_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         help_log_screen_draw_l00(&ui->help_log_screen);
@@ -1116,7 +1112,7 @@ void ui_draw_help_log_screen_l00(void)
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
 int ui_update_help_log_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0) {
         return help_log_screen_update(&ui->help_log_screen, argument);
@@ -1128,7 +1124,7 @@ int ui_update_help_log_screen_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_controls_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         controls_screen_draw(&ui->controls_screen);
@@ -1137,7 +1133,7 @@ void ui_draw_controls_screen_l00(void)
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
 int ui_update_controls_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0) {
         return controls_screen_update_l00(&ui->controls_screen, argument);
@@ -1150,7 +1146,7 @@ int ui_update_controls_screen_l00(int argument)
  * returning the handler's result, otherwise returns 0. */
 int ui_update_camera_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return camera_screen_update(&ui->camera_screen, argument);
@@ -1161,7 +1157,7 @@ int ui_update_camera_screen_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_camera_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         camera_screen_draw(&ui->camera_screen);
@@ -1170,7 +1166,7 @@ void ui_draw_camera_screen_l00(void)
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int ui_update_helpdesk_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return helpdesk_screen_update_l00(&ui->helpdesk_screen, argument);
@@ -1181,7 +1177,7 @@ int ui_update_helpdesk_screen_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_helpdesk_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         helpdesk_screen_draw(&ui->helpdesk_screen);
@@ -1190,7 +1186,7 @@ void ui_draw_helpdesk_screen_l00(void)
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int ui_update_subtitles_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return subtitles_screen_update_l00(&ui->subtitles_screen, argument);
@@ -1201,7 +1197,7 @@ int ui_update_subtitles_screen_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_subtitles_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         subtitles_screen_draw(&ui->subtitles_screen);
@@ -1210,7 +1206,7 @@ void ui_draw_subtitles_screen_l00(void)
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int ui_update_progressive_scan_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return progressive_scan_screen_update(&ui->progressive_scan_screen, argument);
@@ -1221,7 +1217,7 @@ int ui_update_progressive_scan_screen_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_progressive_scan_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         progressive_scan_screen_draw(&ui->progressive_scan_screen);
@@ -1230,7 +1226,7 @@ void ui_draw_progressive_scan_screen_l00(void)
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int ui_update_widescreen_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return widescreen_screen_update(&ui->widescreen_screen, argument);
@@ -1241,7 +1237,7 @@ int ui_update_widescreen_screen_l00(int argument)
  * fixed byte offset in it. */
 void ui_draw_widescreen_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         widescreen_screen_draw(&ui->widescreen_screen);
@@ -1250,7 +1246,7 @@ void ui_draw_widescreen_screen_l00(void)
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int ui_update_list_page_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return list_page_update(&ui->list_page, argument);
@@ -1260,7 +1256,7 @@ int ui_update_list_page_l00(int argument)
 /* Calls a handler in the currently loaded module, if a module is loaded. */
 void ui_draw_list_page_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         list_page_draw(&ui->list_page);
@@ -1269,7 +1265,7 @@ void ui_draw_list_page_l00(void)
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int ui_update_sound_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return sound_screen_update(&ui->sound_screen, argument);
@@ -1279,7 +1275,7 @@ int ui_update_sound_screen_l00(int argument)
 /* Calls a handler in the currently loaded module, if a module is loaded. */
 void ui_draw_sound_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         sound_screen_draw(&ui->sound_screen);
@@ -1288,7 +1284,7 @@ void ui_draw_sound_screen_l00(void)
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int ui_update_vibration_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return vibration_screen_update_l00(&ui->vibration_screen, argument);
@@ -1298,7 +1294,7 @@ int ui_update_vibration_screen_l00(int argument)
 /* Calls a handler in the currently loaded module, if a module is loaded. */
 void ui_draw_vibration_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         vibration_screen_draw(&ui->vibration_screen);
@@ -1307,7 +1303,7 @@ void ui_draw_vibration_screen_l00(void)
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int ui_update_list_menu_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return list_menu_update(&ui->list_menu, argument);
@@ -1317,7 +1313,7 @@ int ui_update_list_menu_l00(int argument)
 /* Calls a handler in the currently loaded module, if a module is loaded. */
 void ui_draw_list_menu_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         list_menu_draw(&ui->list_menu);
@@ -1326,7 +1322,7 @@ void ui_draw_list_menu_l00(void)
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int ui_update_small_list_menu_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return small_list_menu_set_selected(&ui->small_list_menu, argument);
@@ -1336,7 +1332,7 @@ int ui_update_small_list_menu_l00(int argument)
 /* Calls a handler in the currently loaded module, if a module is loaded. */
 void ui_draw_small_list_menu_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         small_list_menu_draw_rows(&ui->small_list_menu);
@@ -1345,7 +1341,7 @@ void ui_draw_small_list_menu_l00(void)
 /* Call the registered handler with a table pointer built from one module base word plus the constant 36808, forwarding the incoming argument; do nothing when the base word is zero. */
 void ui_set_bolt_counter_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         hud_set_bolt_counter(&ui->hud.hud, argument);
@@ -1354,7 +1350,7 @@ void ui_set_bolt_counter_l00(int argument)
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int ui_update_quick_select_screen_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return quick_select_screen_update(&ui->quick_select_screen, argument);
@@ -1364,7 +1360,7 @@ int ui_update_quick_select_screen_l00(int argument)
 /* Calls a handler in the currently loaded module, if a module is loaded. */
 void ui_draw_quick_select_screen_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         quick_select_screen_draw(&ui->quick_select_screen);
@@ -1373,7 +1369,7 @@ void ui_draw_quick_select_screen_l00(void)
 /* Reads a bound global word; when it is zero it returns its first argument, otherwise it calls a helper with that value plus a fixed base offset and both of its arguments. */
 int ui_show_help_short_l00(void *fallback, int extra)
 {
-    UiState *ui = D_L00_001A904C_7;
+    UiState *ui = g_ui_l00;
 
     if (ui == 0) return fallback;
     return msg_box_init_short(&ui->hud, fallback, extra);
@@ -1382,7 +1378,7 @@ int ui_show_help_short_l00(void *fallback, int extra)
 /* Reads a bound global word; when it is zero it returns its first argument, otherwise it calls a helper with that value plus a fixed base offset and both of its arguments. */
 int ui_show_help_long_l00(void *fallback, int extra)
 {
-    UiState *ui = D_L00_001A904C_7;
+    UiState *ui = g_ui_l00;
 
     if (ui == 0) return fallback;
     return msg_box_init_long(&ui->hud, fallback, extra);
@@ -1391,7 +1387,7 @@ int ui_show_help_long_l00(void *fallback, int extra)
 /* Reads a word from a shared global; when it is non-zero, calls a one-argument helper with that word plus a fixed byte offset. */
 void ui_clear_message_box_l00(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         hud_clear_message_box(&ui->hud);
@@ -1405,7 +1401,7 @@ void nop_stub_l00(void)
 /* Calls a handler in the currently loaded module, if a module is loaded. */
 void menu_draw_module_prompts(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         popup_draw(&ui->popup);
@@ -1414,7 +1410,7 @@ void menu_draw_module_prompts(void)
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int ui_update_popup_l00(int argument)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         return popup_update_position(&ui->popup, argument);

@@ -38,7 +38,7 @@ void space_spawn_enemy_group_pal(char *object, int handler)
 
         off = (p[0] & 0x7FFF) << 8;
         base = g_moby_pool_start_l05;
-        if (moby_get_motion_data(base + off) != 0) {
+        if (moby_get_flight_motion(base + off) != 0) {
             base = g_moby_pool_start_l05;
             space_enemy_spawn(base + off, handler);
         }

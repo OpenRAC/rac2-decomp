@@ -121,7 +121,7 @@ void trigger_zone_update_l17_pal(Moby *moby)
             break;
         notify = 0;
         if (p->item != -1) {
-            moby_mark_flag_and_append_to_list(p->item);
+            level_set_visited(p->item);
             if (p->item != 0x18)
                 snd_play_indexed_pal(p->item);
             notify = 1;
@@ -145,7 +145,7 @@ void trigger_zone_update_l17_pal(Moby *moby)
     case 4:
         played = 0;
         if (p->item != -1) {
-            moby_mark_flag_and_append_to_list(p->item);
+            level_set_visited(p->item);
             if (p->item != 0x18)
                 snd_play_indexed_pal(p->item);
             played = 1;

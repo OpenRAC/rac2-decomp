@@ -181,7 +181,7 @@ void flying_l00_enemy_update_l07_pal(Moby *moby)
         }
         break;
     case 5: {
-        int flags = moby_dispatch_action_by_kind(moby, (char *)vars + 0x60);
+        int flags = moby_update_hit_reaction(moby, (char *)vars + 0x60);
         int index = vars->sound;
         if (index != -1) {
             VoicePoolRow *slot = VOICE_ROW(index);

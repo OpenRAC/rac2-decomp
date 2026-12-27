@@ -11,9 +11,9 @@
 #include "game/system.h"
 #include "game/text.h"
 
-extern char *func_L00_0042BCF8_1(void *p);
+extern char *cam_init_object_table_b(void *p);
 
-extern char *func_L00_0042BFF8_7(void *p);
+extern char *icon_construct_l00(void *p);
 
 
 
@@ -63,12 +63,12 @@ unsigned char *hud_parts_construct(UiHudParts *parts)
     int i;
 
     for (i = 25, item = parts; i != -1; i--) {
-        func_L00_0042BCF8_1(item);
+        cam_init_object_table_b(item);
         item += 72;
     }
-    func_L00_0042BCF8_1(&parts->extra_bar);
+    cam_init_object_table_b(&parts->extra_bar);
     hud_construct(&parts->hud);
-    func_L00_0042BFF8_7(&parts->icon);
+    icon_construct_l00(&parts->icon);
     text_panel_shutdown(&parts->help_box);
     text_panel_shutdown(&parts->message_box);
     return parts;
@@ -342,8 +342,8 @@ void menu_attach_slot_packets(char *menu)
     refresh_moby_spatial_bounds(slots_address);
 }
 
-extern volatile int g_screen_offset_x __attribute__((sda));
-extern volatile int g_screen_offset_y __attribute__((sda));
+extern int g_screen_offset_x __attribute__((sda));
+extern int g_screen_offset_y __attribute__((sda));
 extern char g_shadowed_sprite_packet[];
 extern char *g_dma_packet_cursor_l00[] __attribute__((sda));
 /* Draws a menu sprite twice, first shifted for a shadow, then in place. */

@@ -178,7 +178,7 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
         break;
     case 3:
         if (!state->unk_2AC)
-            moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
+            moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                 g_hero.motion.pos[1] - moby->position[1]));
         if (path_follow_points_pal(moby, moby->position, 0.0f, 0.0f)) {
             if (state->unk_298 != -1) {
@@ -215,7 +215,7 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
         snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
         break;
     case 6:
-        moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]));
         if (path_check_entry_for_moby_pal((char *)moby, state->unk_298) &&
             state->unk_29C != -1) moby_set_state(moby, 7, -1);
@@ -248,7 +248,7 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
         }
         break;
     case 7:
-        moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]));
         if (path_check_entry_for_moby_pal((char *)moby, state->unk_29C) &&
             state->unk_298 != -1) moby_set_state(moby, 6, -1);
@@ -290,7 +290,7 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
         if (state->unk_298 != -1) moby_set_state(moby, 6, -1);
         break;
     case 5:
-        moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]));
         pitch_field_5 = &moby->rot[1];
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),

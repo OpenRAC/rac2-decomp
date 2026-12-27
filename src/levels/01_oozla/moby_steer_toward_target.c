@@ -62,7 +62,7 @@ int moby_steer_toward_target_l01(Moby *moby,float turn_acceleration,float turn_d
     flags|=moby_move_and_collide(moby,&pvars->movement,0,0.0f,0.3f,0.0f);
     moby->rot[1]=math_turn_angle_toward_target((float *)(&pvars->pitch_velocity),moby->rot[1],-pitch,
         DEG_PER_SEC(6),DEG_PER_SEC(3),DEG_PER_SEC(3));
-    if(pvars->unk_238>0 && coll_test_point_against_shapes(moby->position,pvars->shape_index,pvars->shape_b,pvars->shape_c,-1)==0) flags|=7;
+    if(pvars->alert_time>0 && coll_test_point_against_shapes(moby->position,pvars->shape_index,pvars->shape_b,pvars->shape_c,-1)==0) flags|=7;
     if(flags&7) MobySpringTurn((struct family_27f9_object *)moby,target_heading,(float *)&pvars->turn_speed,
         turn_acceleration*DEG_PER_SEC_SQ(3),turn_damping*DEG_PER_SEC_SQ(1),turn_max_speed*DEG_PER_SEC(3));
     return flags;

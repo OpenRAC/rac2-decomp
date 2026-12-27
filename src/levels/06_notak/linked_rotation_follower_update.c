@@ -134,7 +134,7 @@ int spawn_record_resolve_links(Moby *moby, Moby4070Vars *vars)
     else
         vars->turn_step = -DEG(20);
     vars->speed_scale = 0;
-    vars->info.unk_09 = 1;
+    vars->info.is_living = 1;
     return 0;
 }
 

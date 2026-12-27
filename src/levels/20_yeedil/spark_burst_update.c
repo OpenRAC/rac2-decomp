@@ -88,7 +88,7 @@ void moby_change_class_from_tables(Moby *moby, int class_id)
             moby->height_max = 0;
             moby->shadow_light = 0;
         }
-        type_data3 = (unsigned char *volatile)moby->pclass;
+        type_data3 = moby->pclass;
         if (type_data3->metal_part_count) {
             moby->metal_dist = 0x18;
         }
@@ -119,7 +119,7 @@ void cutscene_start_scene(void)
 
     level_clear_first_table_entry();
     base = &g_menu_system_l20;
-    *(int *)&base->return_page = &g_page_save_at_end_l20;
+    base->return_page = &g_page_save_at_end_l20;
     base->return_kind = 0xB;
     g_menu_panel_flag_l20 = 1;
     game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 0xB, 0, 0);

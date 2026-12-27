@@ -36,7 +36,7 @@ extern s32 g_menu_action_callback_a;
 extern s32 g_menu_action_callback_b;
 extern s8 g_page_options[];
 extern s32 g_pal_flag_words[];
-extern void request_set_setting_b_pal(s32);
+extern void game_mode_set_delay_pal(s32);
 extern s32 menu_send_request_pal(s32, s8 *);
 
 s32 menu_handle_command_pal(s32 command) {
@@ -71,7 +71,7 @@ s32 menu_handle_command_pal(s32 command) {
         break;
     case 4:
         if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, MESSAGE_OPENS_MENU, 4, 0) == 0) {
-            request_set_setting_b_pal(3);
+            game_mode_set_delay_pal(3);
             g_pal_flag_words[0] = 1;
             result = 1;
         }

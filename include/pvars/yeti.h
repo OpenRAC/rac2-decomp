@@ -42,7 +42,9 @@ typedef struct YetiVars {
     /* 0x228 */ s32 aim_target_2;
     /* 0x22C */ f32 far_range;
     /* 0x230 */ s32 hit_delay;
-    /* 0x234 */ u8 pad_234[0xC];
+    /* 0x234 */ u8 pad_234[0x4];
+    /* 0x238 */ s32 timer_238;
+    /* 0x23C */ u8 pad_23C[0x4];
     /* 0x240 */ s32 unk_240;
     /* 0x244 */ u8 pad_244[0xC];
     /* 0x250 */ s32 unk_250;

@@ -14,9 +14,9 @@ extern Moby *g_active_camera_pointer;
 /* Three floats with 4-byte alignment. */
 #define CAMERA_ID_POSE 5     /* held at a pose by scripts (PoseCameraState) */
 
-/* Copies a vector into the data of the selected object. */
 /* rac1-decomp src/overlays/shared/camera_modes_and_scripts.c: set_camera_position() */
-void object_copy_vector_to_selected(void *position)
+/* Sets where the pose camera stands. */
+void cam_set_pose_position(void *position)
 {
     Camera *current = g_active_camera_pointer;
     Camera *camera;

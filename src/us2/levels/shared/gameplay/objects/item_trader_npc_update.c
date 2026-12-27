@@ -227,7 +227,7 @@ void item_trader_npc_update_us2(Moby *self)
                     g_player_bolts += g_player_stats.crystals * bolt_multiplier;
                     snd_play_from_class_bank(0, 0, self, math_random_int_range(13, 17));
                     g_player_stats.crystals = 0;
-                    module_call_table_handler(180);
+                    hud_show_bolts_for_l00(180);
                     moby_set_state(self, 8, -1);
                 }
             }

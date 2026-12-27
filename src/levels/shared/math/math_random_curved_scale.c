@@ -368,7 +368,7 @@ int moby_check_target_point_from_offset(Moby *object, void *target) {
 }
 
 extern int g_spherical_world_l02 __attribute__((sda));
-extern int moby_start_effect_from_entry(char *a0, float f12);
+extern int moby_turn_to_yaw(char *a0, float f12);
 extern MoveController *moby_get_move_controller(char *a0);
 extern float moby_aim_at_target(char *a0, void *a1, char *a2, void *a3);
 
@@ -380,7 +380,7 @@ int moby_check_move_target_reachable(char *moby, char *offset) {
     float heading_error;
 
     if (g_spherical_world_l02 == 0)
-        return moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)offset, *(float *)(offset + 4)));
+        return moby_turn_to_yaw(moby, fast_arc_tan(*(float *)offset, *(float *)(offset + 4)));
 
     controller = moby_get_move_controller(moby);
     if (controller == 0)
@@ -520,11 +520,11 @@ void coll_probe_ground_ahead(Moby *moby, MoveController *controller) {
     if (CollLine(line_start, line_end, 0, moby, 0)) {
         controller->ground_height = gravity_get_center_distance(g_collision_hit_l02.point.i);
         hit_info = &g_collision_hit_l02;
-        *(int *)((char *)controller + 0x88) = hit_info->moby;
+        controller->ground_moby = hit_info->moby;
         controller->ground_shape = hit_info->surface;
         vec_scale_to_length(controller->ground_normal, g_collision_hit_l02.normal.f, 1.0f);
     } else {
-        *(int *)((char *)controller + 0x90) = 0;
+        controller->ground_height = 0;
         controller->ground_moby = 0;
         controller->ground_shape = 0;
         vec_clear_128(controller->ground_normal);
@@ -1068,7 +1068,7 @@ void nanotech_crate_init(Moby *moby) {
     } else if (classId == MOBY_CLASS_PURPLE_NANOTECH_CRATE) {
         vars->child = moby_spawn_linked_child(moby, 1);
     }
-    moby->unk_7F = 0;
+    moby->death_count = 0;
 }
 
 extern void DeleteMoby(void *e);

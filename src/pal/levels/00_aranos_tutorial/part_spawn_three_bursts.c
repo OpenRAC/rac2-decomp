@@ -32,7 +32,7 @@ void part_spawn_three_bursts_pal(unsigned char *moby)
         first->draw_range = FloatToInt(4.0f) + 112;
         *(int *)(particle1 + 4) = 2;
         particle1[0xA] = 0xDF;
-        particle1[0xB] = *(unsigned char *)&first->timer;
+        particle1[0xB] = first->timer;
     }
     second = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, spin, velocity, 630000.0f, 0xDF204080, 0);
     if (second) {
@@ -41,7 +41,7 @@ void part_spawn_three_bursts_pal(unsigned char *moby)
         first->draw_range = FloatToInt(4.0f) + 112;
         *(int *)(particle2 + 4) = 2;
         particle2[0xA] = 0xDF;
-        particle2[0xB] = *(unsigned char *)&first->timer;
+        particle2[0xB] = first->timer;
     }
     third = part_spawn_spinning_spark_pal(pos, 0.05f, 1.0f, 0.97f, 16, velocity, 315000.0f, 0xDFFFFFFF, 0);
     if (third) {
@@ -53,6 +53,6 @@ void part_spawn_three_bursts_pal(unsigned char *moby)
         third->spin = math_random_int_below(255);
         *(int *)(particle3 + 4) = 2;
         particle3[0xA] = 0xDF;
-        particle3[0xB] = *(unsigned char *)&first->timer;
+        particle3[0xB] = first->timer;
     }
 }

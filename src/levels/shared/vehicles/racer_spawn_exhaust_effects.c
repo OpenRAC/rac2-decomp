@@ -60,8 +60,8 @@ void racer_spawn_exhaust_effects(unsigned char *self)
                 vec_add_random_offset(first, spread);
                 vec_add_random_offset(second, spread);
                 vec_add_random_offset(third, strength * 0.009f + 0.005f);
-                if (strength > 0.0f || g_exhaust_fade_timer > 0 || vars->start_delay > 0) {
-                    if (strength == 0.0f && vars->start_delay == 0) {
+                if (strength > 0.0f || g_exhaust_fade_timer > 0 || vars->pad_boost_time > 0) {
+                    if (strength == 0.0f && vars->pad_boost_time == 0) {
                         fade = (float)g_exhaust_fade_timer * PER_SEC(2);
                         g_exhaust_fade_timer--;
                     } else {
@@ -84,12 +84,12 @@ void racer_spawn_exhaust_effects(unsigned char *self)
                     part_spawn_object_relative_particle(m, second, velocity, effect_params + 0x40, 1);
                     part_spawn_object_relative_particle(m, point, velocity, effect_params + 0x50, 1);
                 } else {
-                    handle = vars->crash_effect;
+                    handle = vars->boost_voice;
                     if (handle != -1) {
                         VoicePoolRow *record = VOICE_ROW(handle);
                         if ((unsigned char *)record->voice.moby == m && record->voice.state) snd_stop_voice(handle);
                     }
-                    vars->crash_effect = -1;
+                    vars->boost_voice = -1;
                     velocity[0] = (math_random_float_range(1.5f, 2.5f) + strength * 1.5f) * PER_SEC(1);
                     velocity[0] = -velocity[0];
                     velocity[0] *= scale;

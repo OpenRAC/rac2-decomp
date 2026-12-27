@@ -31,7 +31,7 @@ void beam_fire_burst_pal(Moby *object)
     char origin[16] __attribute__((aligned(16)));
     char colors[8];
     FeltzinEnemyCVars *state = object->pvars;
-    FlightMotion *target_info = moby_get_motion_data(object);
+    FlightMotion *target_info = moby_get_flight_motion(object);
     int i;
     char *position;
     if (!target_info || !*(char **)(&target_info->target) || state->delay) return;
@@ -76,7 +76,7 @@ void beam_fire_burst_pal(Moby *object)
                     *(float *)(data + 0x1C) = value;
                 }
                 data[0xA] = math_random_int_range(0x40, 0x80);
-                data[0xB] = (*(char *)((char *)particle + 0xA));
+                data[0xB] = (particle->timer);
             }
         }
     }

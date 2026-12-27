@@ -40,7 +40,7 @@ void space_tourist_update_l12_us2(Moby *creature) {
     todano_creature_update(creature);
     if (creature->behavior != 1) {
         if (creature->behavior==3) {
-            hit=moby_dispatch_action_by_kind(creature,&vars->reaction.fade.timer);
+            hit=moby_update_hit_reaction(creature,&vars->reaction.fade.timer);
             if (hit&1) {
                 g_tourist_hit_count++;
                 if (g_tourist_hit_count==50) subtitle_request_voice_line_us2(0xA2D,0x84);
@@ -69,7 +69,7 @@ void space_tourist_update_l12_us2(Moby *creature) {
         ANIM(((u8 *)creature),4,20);
         goto add;
     case TOURIST_WALKS_ALONG_ROUTE: {
-        WaypointPath *path=(WaypointPath *)((u8 *)vars+0x518);
+        WaypointPath *path=(WaypointPath *)(&vars->unk_518);
         matrix_mul_vec3(step,vars->seat_offset,&g_cuboids_l12[path->points[vars->path_point]]);
         FastVecAdd(step,step,g_cuboids_l12[path->points[vars->path_point]].position);
         ComputeRegionRouteHeading(creature->position,step,&angle,vars->route_nodes,vars->route_end,0.0f,vars->target_node,&vars->route_node,&vars->route_next);

@@ -52,5 +52,5 @@ void ship_build_trail_slices(void)
         }
     }
     if (g_scene_playback_state_l01.frame >= 0x5D7)
-        *(s32 *)&g_scene_playback_state_l01.capture = 0;
+        g_scene_playback_state_l01.capture = 0;
 }

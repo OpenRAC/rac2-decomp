@@ -38,14 +38,14 @@ void hoverbike_init_race_course(Moby *obj)
     int j;
 
     racer_reset_state(obj, 0);
-    data->unk_494 = -1;
-    data->unk_498 = 0;
+    data->marker_path = -1;
+    data->marker_segment = 0;
     data->steer = -1;
-    data->unk_49C = -1;
-    data->unk_4A0 = -1;
-    data->unk_4B0 = 0;
-    data->unk_4A8 = 0;
-    data->unk_4AC = 0;
+    data->marker_x = -1;
+    data->marker_y = -1;
+    data->marker_turn_speed = 0;
+    data->marker_x_speed = 0;
+    data->marker_y_speed = 0;
     vec_copy(g_route_frame_origin, obj->position);
     matrix = g_route_frame_delta;
     vec_copy(matrix, obj->rot_rows);

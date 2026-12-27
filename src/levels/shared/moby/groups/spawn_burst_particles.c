@@ -151,7 +151,7 @@ void SpawnBurstParticles(char *object, char *unused)
             *(float *)(particleState + 0x1C) = IntToFloat(math_random_int_range(1, 10));
             *(int *)(particleState + 4) = 3;
             particleState[0xA] = 127;
-            particleState[0xB] = *(char *)&particle->timer;
+            particleState[0xB] = particle->timer;
         }
     }
 }

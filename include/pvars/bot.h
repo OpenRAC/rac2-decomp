@@ -69,7 +69,10 @@ typedef struct BotVars {
     /* 0x378 */ s32 stamp;
     /* 0x37C */ s32 wait_timer;
     /* 0x380 */ s32 dodge_chance; /* one in so many (assumed) */
-    /* 0x384 */ u8 unk_384[0x10];
+    /* 0x384 */ s32 look_time;
+    /* 0x388 */ f32 look_yaw;
+    /* 0x38C */ f32 look_pitch;
+    /* 0x390 */ s32 looks_at_point;
     /* 0x394 */ f32 unk_394;
     /* 0x398 */ f32 fall_gravity;
     /* 0x39C */ f32 tilt_velocity;

@@ -60,7 +60,7 @@ int hero_try_grab_object(int apply)
     }
     if (!apply)
         return 1;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     special = 0;
     if (*(int *)(slot + 0x30) & 1) {
         qcopy(v, slot + 0x10);

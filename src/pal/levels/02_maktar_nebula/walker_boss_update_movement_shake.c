@@ -13,7 +13,7 @@ extern int g_moby_pool_start_l02;
 extern int g_brawler_target_position __attribute__((sda));
 extern CameraSystem g_camera_l02;
 extern int moby_step_at_own_position_factor_pal(char *, float);
-extern int arena_get_state_word(void *);
+extern int arena_get_wave(void *);
 extern float *arena_get_camera_point(void *);
 extern int moby_turn_toward_target_l01_pal(char *, void *);
 extern void turret_spawn_beam_hits(char *);
@@ -43,7 +43,7 @@ void walker_boss_update_movement_shake_pal(Moby *moby) {
         vec_step_toward_target_limited(moby->position, &g_brawler_target_position, PAL_SPEED(PER_SEC(10)));
     break;
     case 1:
-    if (coll_point_inside_record_volume(moby->position, arena_get_state_word(moby->parent)))
+    if (coll_point_inside_record_volume(moby->position, arena_get_wave(moby->parent)))
         moby_turn_toward_target_l01_pal(moby, targetPos);
     else
         moby_turn_toward_target_l01_pal(moby, arena_get_camera_point(moby->parent));
@@ -80,7 +80,7 @@ void walker_boss_update_movement_shake_pal(Moby *moby) {
         if (animFrame < 23.0f)
             break;
     case 4:
-    moby_start_effect_from_entry(moby, fast_arc_tan(vars->move.velocity[0], vars->move.velocity[1]));
+    moby_turn_to_yaw(moby, fast_arc_tan(vars->move.velocity[0], vars->move.velocity[1]));
     vars->move.velocity[2] -= vars->move.gravity;
     FastVecAdd(moby->position, moby->position, vars->move.velocity);
     break;
@@ -105,7 +105,7 @@ void walker_boss_update_movement_shake_pal(Moby *moby) {
         euler_rotation_basis(moby->rot_rows, moby->rot);
         turret_spawn_beam_hits(moby);
         if (distance > 12.0f && moby->state != 10) {
-            if (coll_point_inside_record_volume(moby->position, arena_get_state_word(moby->parent))) {
+            if (coll_point_inside_record_volume(moby->position, arena_get_wave(moby->parent))) {
                 pursuitSpeed = ((vars->info.health / (float)vars->info.max_health) * -2.2f + 3.0f) * PAL_SPEED(PER_SEC(1));
                 ApproachValue(moby->position, targetPos[0], pursuitSpeed);
                 ApproachValue(&moby->position[1], targetPos[1], pursuitSpeed);

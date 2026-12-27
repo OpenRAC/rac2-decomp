@@ -47,7 +47,7 @@ void coll_find_ground_below_object(Moby *self, MoveController *ctl, float factor
     } else {
         ctl->ground_height = 0.0f;
         ctl->ground_moby = 0;
-        *(void * *)&ctl->ground_shape = 0;
+        ctl->ground_shape = 0;
         ctl->ground_material = -1;
         vec_clear_128(ctl->ground_normal);
     }

@@ -101,8 +101,8 @@ void update_hero_item_mobys_pal(int value)
                             if (i == 0)
                                 FilterTransformHistory_pal(moby, (u8 *)(joint * 64 + (int)joint_mtx), 0);
                             first = hero_is_slot_item_wrench(i);
-                            second = hero_is_slot_item_special(i);
-                            third = hero_is_slot_item_one_of_four(i);
+                            second = hero_is_slot_item_helmet(i);
+                            third = hero_is_slot_item_boots(i);
                             if (!first && !second && !third)
                                 func_PAL_002A0F68(moby);
                             refresh_moby_spatial_bounds(moby);

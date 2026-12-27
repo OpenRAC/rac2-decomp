@@ -71,7 +71,7 @@ void tabora_cutscene_update_effects_us2(void) {
             if (moby) {
                 int kind = 0xFA0;
                 if (moby->oclass==kind && g_current_map_index != 0x33 && moby->pvars)
-                    math_store_angle_update_result(moby,(moby->pvars)+12,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
+                    moby_pulse_glow(moby,(moby->pvars)+12,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
             }
         }
     }

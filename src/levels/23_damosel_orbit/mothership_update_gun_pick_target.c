@@ -4,13 +4,14 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/moby_blocks.h"
 
 /* The private data of the object (Moby.pvars), as far as the code uses it. */
 typedef struct MothershipVars {
-    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x000 */ u8 pad_000[0x50];
     /* 0x50 */ f32 unk_50;
     /* 0x54 */ f32 unk_54;
-    /* 0x58 */ u8 pad_58[0x2A8];
+    /* 0x058 */ u8 pad_058[0x2A8];
     /* 0x300 */ f32 damage;
     /* 0x304 */ f32 shot_damage;
     /* 0x308 */ u8 pad_308[0x2C];
@@ -40,13 +41,16 @@ typedef struct MothershipVars {
     /* 0x4A0 */ f32 unk_4A0[4];
     /* 0x4B0 */ u8 pad_4B0[0x1];
     /* 0x4B1 */ u8 unk_4B1;
-    /* 0x4B2 */ u8 pad_4B2[0xC6];
+    /* 0x4B2 */ u8 pad_4B2[0x3E];
+    /* 0x4F0 */ Manipulator joint_a;
+    /* 0x530 */ Manipulator joint_b;
+    /* 0x570 */ u8 pad_570[0x8];
     /* 0x578 */ f32 unk_578;
     /* 0x57C */ u8 pad_57C[0x14];
-    /* 0x590 */ s32 unk_590;
-    /* 0x594 */ s32 unk_594;
+    /* 0x590 */ s32 shots_left;
+    /* 0x594 */ s32 gun_index;
     /* 0x598 */ s32 timer_598;
-    /* 0x59C */ s32 unk_59C;
+    /* 0x59C */ s32 gun_target;
     /* 0x5A0 */ u8 pad_5A0[0xC];
     /* 0x5AC */ s32 unk_5AC;
     /* 0x5B0 */ s32 unk_5B0;
@@ -70,13 +74,13 @@ extern VecQuad g_gun_joint_position __attribute__((sda));
 
 extern char g_gun_aim_offset[16] __attribute__((sda));
 
-extern volatile int g_gun_trail_effect_a;
+extern int g_gun_trail_effect_a;
 
 extern volatile int g_gun_trail_effect_b;
 
-extern volatile int g_enemy_relocate_count;
+extern int g_enemy_relocate_count;
 
-extern volatile int g_selected_moby;
+extern int g_selected_moby;
 
 extern Moby *g_mothership_crowd_mobys[];
 
@@ -103,18 +107,18 @@ void mothership_update_gun_pick_target(Moby *moby) {
     int effectB;
     int visible;
 
-    if (state->unk_59C != 0) {
-        moby_transform_joint_to_world(moby, state->unk_594 + 0x1E, jointPos);
+    if (state->gun_target != 0) {
+        moby_transform_joint_to_world(moby, state->gun_index + 0x1E, jointPos);
         g_gun_joint_position = *(VecQuad *)jointPos;
         FastVecScale(g_gun_aim_offset, moby->rot_rows[2], g_gun_direction_scale);
-        FastVecAdd(g_gun_aim_offset, g_gun_aim_offset, (char *)state->unk_59C + 0x10);
-        moby_transform_joint_point(moby, state->unk_594 + 0x1E, jointMatrix);
+        FastVecAdd(g_gun_aim_offset, g_gun_aim_offset, (char *)state->gun_target + 0x10);
+        moby_transform_joint_point(moby, state->gun_index + 0x1E, jointMatrix);
         FastVecScale(backOffset, (char *)(jointMatrix + 8), -16.0f);
         FastVecAdd(jointPos, jointPos, backOffset);
         fast_dec_word_timer(&state->timer_598);
         if (state->timer_598 == 0) {
-            state->unk_59C = 0;
-            *(int *)((char *)state + 0x594) = (state->unk_594 + 1) % 4;
+            state->gun_target = 0;
+            *(int *)((char *)state + 0x594) = (state->gun_index + 1) % 4;
             effectA = g_gun_trail_effect_a;
             if (effectA != 0) {
                 DeleteMoby(effectA);
@@ -156,6 +160,6 @@ void mothership_update_gun_pick_target(Moby *moby) {
     }
     if (best != 0)
         moby_select_play_anim(best);
-    if (state->unk_590 != 0 && state->timer_598 <= 0)
+    if (state->shots_left != 0 && state->timer_598 <= 0)
         mothership_fire_gun_at_target(moby);
 }

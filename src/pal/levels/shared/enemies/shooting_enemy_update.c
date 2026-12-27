@@ -32,7 +32,7 @@ extern void moby_set_state(void *, int, int);
 extern float moby_turn_toward_position(void *, void *, void *, float, float, float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern int moby_dispatch_action_by_kind(void *, void *);
+extern int moby_update_hit_reaction(void *, void *);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, int, float, float, float);
 extern void path_sample_position(void *, int, void *, void *, int, float);
@@ -135,7 +135,7 @@ void shooting_enemy_update_pal(Moby *moby)
     case HOVER_ENEMY_IS_HIT:
         if (moby_enters_state(moby) != 0)
             vars->info.hit_timer = 0x32;
-        damage_flags = moby_dispatch_action_by_kind(moby, &vars->reaction);
+        damage_flags = moby_update_hit_reaction(moby, &vars->reaction);
         if ((damage_flags & 1) || vars->info.health <= 0.0f) {
             part_spawn_explosion_with_sparks(moby, moby->position, -1, 1.0f, 13.0f);
             SetDeathBits(moby, 0, 3);

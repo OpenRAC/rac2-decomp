@@ -299,7 +299,7 @@ void todano_guard_update(Moby *moby)
         s32 hit;
 
         vars->torso_yaw = moby->rot[2];
-        hit = moby_dispatch_action_by_kind(moby, &vars->reaction);
+        hit = moby_update_hit_reaction(moby, &vars->reaction);
         if (vars->info.health <= 0.0f && (moby->seq == 0xF || moby->next_seq == 0xF))
             moby_set_state(moby, TROOPER_EXPLODES, -1);
         if (hit & 1) {

@@ -43,17 +43,17 @@ void follow_player_update(Moby *object)
         object->scale=object->pclass->scale;
         gravity_get_up_direction((char *)object+0x10,position,0);
         object->flags|=0x100;
-        vec_negate_and_forward(((u8 *)object)+0xC0,position,0);
-        vec_negate_and_forward(((u8 *)object)+0xC0,position,0);
+        vec_negate_and_forward(object->rot_rows[0],position,0);
+        vec_negate_and_forward(object->rot_rows[0],position,0);
         qcopy(state->last_position,((u8 *)object)+0x10);
-        mat_get_euler_angles((float *)(((u8 *)object)+0xC0),(float *)state->rotation);
+        mat_get_euler_angles((float *)(object->rot_rows[0]),(float *)state->rotation);
         target=&g_moby_pool_start_l16[state->linked_moby];
         state->line_kind=0;
         if (!target || target->state==254 || target->state==253) { state->roll=1.0f; moby_set_state(object,4,-1); }
         else { state->roll=0.0f; goto mode1; }
         return;
     case 1:
-        vec_scale_to_length(position,((u8 *)object)+0xE0,g_follow_speed);
+        vec_scale_to_length(position,object->rot_rows[2],g_follow_speed);
         FastVecAdd(((u8 *)object)+0x10,position,state->last_position);
         if (fast_dec_word_timer((int *)&state->hop_delay) && fast_vec_dist(((u8 *)object)+0x10,g_hero.motion.pos)<1.75f) {
             if (!g_hero.items[0].thrown && !g_hero.vehicle_mode) {
@@ -111,7 +111,7 @@ mode1:
         }
         return;
 active:
-            vec_scale_to_length(position,((u8 *)object)+0xE0,g_follow_speed_alt);
+            vec_scale_to_length(position,object->rot_rows[2],g_follow_speed_alt);
             FastVecAdd(((u8 *)object)+0x10,position,state->last_position);
             hero_switch_push_anim_state(object);
             spinning_object_move_along_ground(object);
@@ -130,7 +130,7 @@ active:
             if (math_fabs(state->bounce_speed)>0.0016666668f) state->bounce_speed*=-0.333f;
             else object->flags|=2;
         }
-        vec_scale_to_length(position,((u8 *)object)+0xE0,state->ground);
+        vec_scale_to_length(position,object->rot_rows[2],state->ground);
         FastVecAdd(((u8 *)object)+0x10,position,state->last_position);
         return;
     default:

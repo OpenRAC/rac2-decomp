@@ -13,7 +13,7 @@ void record_update_owned_effects_pal(char *owner)
     int i;
     for (i = 0; i < 24; i++) {
         EffectEntry *record = &g_effect_records[i];
-        float *position = &record->unk_000[12];
+        float *position = record->point;
         if (record->owner == owner) {
             gfx_draw_jittered_curve_pal(owner, (char *)record);
             if (record->active == 0) {

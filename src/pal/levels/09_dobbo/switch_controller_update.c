@@ -16,8 +16,7 @@ extern CheckpointState g_level_checkpoint_l09;
 #include "structs/hero.h"
 #include "game/render.h"
 
-extern char *g_moby_pool_start_l09 __attribute__((sda));
-extern char *D_L09_001B285C_1 MACRO_ADDR;
+extern char *g_moby_pool_start_l09 MACRO_ADDR;
 extern Cuboid *g_cuboids_l09 __attribute__((sda));
 extern s32 g_level_frame_count_l09;
 extern s32 g_current_map_index MACRO_ADDR;
@@ -66,7 +65,7 @@ void switch_controller_update_pal(Moby *obj)
             if ((u8)g_game_flag_table[PROGRESS_BACK_FROM_DOBBO_ORBIT] && data->reward_moby != -1) {
                 char *other;
                 state_set_flag_one();
-                other = D_L09_001B285C_1;
+                other = g_moby_pool_start_l09;
                 other += data->reward_moby << 8;
                 hero_reset_position_and_direction_pal(other+0x10,other+0xF0,0,1);
                 g_game_flag_table[PROGRESS_BACK_FROM_DOBBO_ORBIT] = 0;

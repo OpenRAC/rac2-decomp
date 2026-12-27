@@ -183,7 +183,7 @@ void smasher_robot_update_pal(Moby *object)
         if (object->anim_flags&MOBY_ANIM_ENDED) moby_set_state(object,SMASHER_CHASES,-1);
         break;
     case SMASHER_IS_HIT:
-        result=moby_dispatch_action_by_kind(object,&state->reaction.fade.timer);
+        result=moby_update_hit_reaction(object,&state->reaction.fade.timer);
         if (object->seq==15) {
             if (!math_random_int_below(30) || (result&1)) {
                 if (moby_get_anim_value(object)<15.0f && state->can_turn && !math_random_int_below(2)) moby_set_state(object,SMASHER_IS_THROWN_OUT,-1);

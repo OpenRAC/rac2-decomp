@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-/* part_update_spark_emitting_pal, the PAL copy of part_update_spark_emitting: the same C, where rename part_spawn_water_drop becomes part_spawn_water_drop_pal; wrap g_spark_pull_base + f0 (({e}) * 1.44f); rename func_00282CC0_17 becomes FastVecAdd. */
+/* part_update_spark_emitting_pal, the PAL copy of part_update_spark_emitting: the same C, where rename part_spawn_water_drop becomes part_spawn_water_drop_pal; wrap g_spark_pull_base + f0 (({e}) * 1.44f); rename FastVecAdd becomes FastVecAdd. */
 extern float g_spark_random_range __attribute__((sda));
 extern float g_spark_pull_base __attribute__((sda));
 extern void *part_spawn_water_drop_pal(char *, char *, int, int);

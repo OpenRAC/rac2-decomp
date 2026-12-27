@@ -116,13 +116,13 @@ void arena_choose_next_squad_member(Moby *obj) {
         ok = 1;
     }
     if (ok) {
-        if (*(s32 *)((u8 *)state + 0xC4) == 0xFF)
+        if (state->enemy_group == 0xFF)
             return;
-        listStart = (u16 *)g_moby_group_lists_l11[*(s32 *)((u8 *)state + 0xC4)];
+        listStart = (u16 *)g_moby_group_lists_l11[state->enemy_group];
         if (listStart == 0)
             return;
-        for (cursor = listStart; (*(s32 *)((u8 *)state + 0xC4) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + 0xC4) <= g_moby_group_count_l11 && cursor != 0 &&
-                    ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[*(s32 *)((u8 *)state + 0xC4)]);
+        for (cursor = listStart; (state->enemy_group & 0xFF) != 0xFF && state->enemy_group <= g_moby_group_count_l11 && cursor != 0 &&
+                    ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[state->enemy_group]);
              cursor++) {
             member = &D_L11_001B359C_abs[0][*cursor & 0x7FFF];
             if (member == 0)
@@ -130,16 +130,16 @@ void arena_choose_next_squad_member(Moby *obj) {
             if (arena_is_entity_far_in_direction(member)) {
                 if (moby_has_free_child_slot_state2(member)) {
                     slots = (u8 **)state->enemy_counts;
-                    *(u8 **)((u8 *)slots + (*(s32 *)((u8 *)state + 0x18C) << 2)) = member;
+                    *(u8 **)((u8 *)slots + (state->spawn_slot << 2)) = member;
                     break;
                 }
             }
         }
         slots = (u8 **)state->enemy_counts;
-        if (*(u8 **)((u8 *)slots + (*(s32 *)((u8 *)state + 0x18C) << 2)) == 0) {
-            for (cursor = (u16 *)g_moby_group_lists_l11[*(s32 *)((u8 *)state + 0xC4)];
-                 (*(s32 *)((u8 *)state + 0xC4) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + 0xC4) <= g_moby_group_count_l11 && cursor != 0 &&
-                 ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[*(s32 *)((u8 *)state + 0xC4)]);
+        if (*(u8 **)((u8 *)slots + (state->spawn_slot << 2)) == 0) {
+            for (cursor = (u16 *)g_moby_group_lists_l11[state->enemy_group];
+                 (state->enemy_group & 0xFF) != 0xFF && state->enemy_group <= g_moby_group_count_l11 && cursor != 0 &&
+                 ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[state->enemy_group]);
                  cursor++) {
                 member = &D_L11_001B359C_abs[0][*cursor & 0x7FFF];
                 if (member == 0)
@@ -147,7 +147,7 @@ void arena_choose_next_squad_member(Moby *obj) {
                 if (moby_has_free_child_slot_state2(member)) {
                     if (vec_distance_xy(member->position, g_hero.motion.pos) > 30.0f) {
                         slots = (u8 **)state->enemy_counts;
-                        *(u8 **)((u8 *)slots + (*(s32 *)((u8 *)state + 0x18C) << 2)) = member;
+                        *(u8 **)((u8 *)slots + (state->spawn_slot << 2)) = member;
                         return;
                     }
                 }
@@ -184,8 +184,8 @@ void arena_start_intro_script(void) {
     vec_clear_128(buffer);
     SetCamera5Pose(&g_arena_intro_script_handle_c, &g_arena_intro_script_handle_d, 1, 0, 0);
     SetCamera5Mode(2, 0x168);
-    object_copy_vector_to_selected(&g_arena_intro_script_handle_a);
-    cam_set_state_rotation(&g_arena_intro_script_handle_b);
+    cam_set_pose_position(&g_arena_intro_script_handle_a);
+    cam_set_pose_rotation(&g_arena_intro_script_handle_b);
 }
 
 /* Turns the script's angle around the actor and hands the result to the level's
@@ -203,8 +203,8 @@ void arena_update_intro_script(Moby *obj) {
             moby_set_state(obj, 6, -1);
         }
         SetCamera5Mode(1, 0);
-        object_copy_vector_to_selected(&g_arena_intro_script_handle_a);
-        cam_set_state_rotation(&g_arena_intro_script_handle_b);
+        cam_set_pose_position(&g_arena_intro_script_handle_a);
+        cam_set_pose_rotation(&g_arena_intro_script_handle_b);
     }
 }
 
@@ -225,7 +225,7 @@ s32 arena_place_and_start_fighter(Moby *object, Moby *fighter) {
     FastVecAdd(fighter->position, fighter->position, arena_get_center_point(object));
     fighter->position[2] = math_random_float_range(g_arena_fighter_param_min, g_arena_fighter_param_max);
     fighter->rot[1] = -DEG(90);
-    *(s32 *)((char *)fighter + 0xF0) = 0;
+    fighter->rot[0] = 0;
     fighter->rot[2] = state->turn_phase;
     euler_rotation_basis(fighter->rot_rows, fighter->rot);
     switch (fighter->oclass) {

@@ -10,7 +10,7 @@ extern unsigned int g_pad_raw_input_value;
 
 extern int g_frame_countdown_value __attribute__((sda));
 
-extern int g_requested_setting_b;
+extern int g_game_mode_delay;
 
 /* Tells whether the counter is above zero. */
 int level_is_counter_positive(void)
@@ -33,10 +33,10 @@ void level_decrement_counter_clamped(void)
         g_frame_countdown_value = 0;
 }
 
-/* Stores a value in a global setting. */
-void level_set_global_setting_value(int value)
+/* Waits so many frames before a requested game mode starts. */
+void level_set_game_mode_delay(int value)
 {
-    g_requested_setting_b = value;
+    g_game_mode_delay = value;
 }
 
 extern int g_current_game_mode_l00;

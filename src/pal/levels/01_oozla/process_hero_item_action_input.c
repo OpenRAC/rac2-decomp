@@ -94,7 +94,7 @@ typedef struct InputView {
 } InputView;
 extern unsigned char g_has_charge_boots;
 /* Four per-slot item ids (also read in src/game/particles/part_update_falling_drift.c); 0x001A739C is element 1. */
-extern int g_menu_choice_table[] __attribute__((sda));
+extern int g_chosen_items[] __attribute__((sda));
 extern int g_hero_action_timer __attribute__((sda));
 extern char g_hero_state_params_l01[][44];
 extern WeaponRow g_weapon_table_l01[];
@@ -287,7 +287,7 @@ clearPending:
     }
 
     if (g_hero.state_timer == previous_timer) {
-        if (g_has_charge_boots && g_menu_choice_table[1] == 0x36 &&
+        if (g_has_charge_boots && g_chosen_items[1] == 0x36 &&
             g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON && g_hero.state.current != HERO_STATE_LOOK &&
             !(*(unsigned long *)&g_hero.ledge_ahead_timer & 0xFFFFFFFF00000000UL)) {
             fast_dec_word_timer(&g_hero_action_timer);

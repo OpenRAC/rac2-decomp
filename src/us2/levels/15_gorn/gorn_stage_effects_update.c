@@ -49,7 +49,7 @@ void gorn_stage_effects_update_us2(void)
         }
         if (moby && moby->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
             if (moby->pvars) {
-                math_store_angle_update_result(moby, moby->pvars + 0xC,
+                moby_pulse_glow(moby, moby->pvars + 0xC,
                                  0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
             }
         }

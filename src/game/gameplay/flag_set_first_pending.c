@@ -111,11 +111,11 @@ void request_set_setting_a(int value) {
     g_requested_setting_a = value;
 }
 
-extern int g_requested_setting_b __attribute__((sda));
+extern int g_game_mode_delay __attribute__((sda));
 
-/* Stores a value in a second global setting. */
-void request_set_setting_b(int value) {
-    g_requested_setting_b = value;
+/* Waits so many frames before a requested game mode starts. */
+void game_mode_set_delay(int value) {
+    g_game_mode_delay = value;
 }
 
 extern int g_requested_game_mode __attribute__((sda));

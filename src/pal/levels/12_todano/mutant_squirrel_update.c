@@ -93,7 +93,7 @@ void mutant_squirrel_update_pal(Moby *moby) {
         break;
     case 3: {
         int hit; Moby *target;
-        hit=moby_dispatch_action_by_kind(moby,&vars->reaction.fade.timer);
+        hit=moby_update_hit_reaction(moby,&vars->reaction.fade.timer);
         target=(void *)vars->info.attacker;
         if(target && target->oclass==MOBY_CLASS_EXPANDING_RING_BLAST) {
             FastVecSub(temp,moby->position,target->position);

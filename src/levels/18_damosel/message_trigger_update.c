@@ -120,7 +120,7 @@ void message_trigger_update_l18(Moby *moby)
             break;
         notify = 0;
         if (trigger_vars->item != -1) {
-            moby_mark_flag_and_append_to_list(trigger_vars->item);
+            level_set_visited(trigger_vars->item);
             if (trigger_vars->item != 0x18)
                 snd_play_indexed(trigger_vars->item);
             notify = 1;
@@ -144,7 +144,7 @@ void message_trigger_update_l18(Moby *moby)
     case 4:
         played = 0;
         if (trigger_vars->item != -1) {
-            moby_mark_flag_and_append_to_list(trigger_vars->item);
+            level_set_visited(trigger_vars->item);
             if (trigger_vars->item != 0x18)
                 snd_play_indexed(trigger_vars->item);
             played = 1;

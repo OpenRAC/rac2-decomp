@@ -100,7 +100,7 @@ void UpdatePathFollowerAI_pal(Moby *self) {
         if (slope < -PAL_SPEED(PER_SEC(2))) { if (self->next_seq != 10) anim_start_blended_pal(self, 10, 0, 8); }
         else if (slope > PAL_SPEED(PER_SEC(2))) { if (self->next_seq != 9) anim_start_blended_pal(self, 9, 0, 8); }
         else if (self->next_seq != 7) anim_start_blended_pal(self, 7, 0, 8);
-        moby_start_effect_from_entry(self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
+        moby_turn_to_yaw(self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
         pushable_moby_update_pal(self, state->push_velocity, 0.7f, 0.5f, 0.1f, state->extent);
         path_enemy_refresh_timer_pal(self);
         if (moby_is_switched_on(self)) {
@@ -111,7 +111,7 @@ void UpdatePathFollowerAI_pal(Moby *self) {
         break;
     case 6:
         if (moby_enters_state(self) && self->next_seq != 13) anim_start_blended_pal(self, 13, 0, 8);
-        moby_start_effect_from_entry(self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
+        moby_turn_to_yaw(self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
         path_enemy_refresh_timer_pal(self);
         break;
     case 7:

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/damosel_enemy2.h"
 #include "structs/world_quad.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
@@ -7,15 +8,6 @@
  */
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselGfxDrawVars {
-    /* 0x00 */ u8 pad_00[0x2A0];
-    /* 0x2A0 */ void *unk_2A0;
-    /* 0x2A4 */ u8 pad_2A4[0x114];
-    /* 0x3B8 */ f32 level;
-    /* 0x3BC */ s16 unk_3BC;
-} DamoselGfxDrawVars;
 
 
 extern float g_beam_width __attribute__((sda));
@@ -44,7 +36,7 @@ void gfx_draw_pulsing_beam(Moby *moby) {
     VecQuad end_point;
     VecQuad start_point;
     WorldQuad packet __attribute__((aligned(16)));
-    DamoselGfxDrawVars *vars = moby->pvars;
+    DamoselEnemy2Vars *vars = moby->pvars;
     VecQuad *start_ptr;
     VecQuad *forward_ptr;
     char *moby_pos;
@@ -57,28 +49,28 @@ void gfx_draw_pulsing_beam(Moby *moby) {
     float zero;
     long long gif_bits;
 
-    if (vars->unk_3BC > 0) {
-        level = vars->level + math_random_float_range(g_beam_level_noise_min, g_beam_level_noise_max);
+    if (vars->beam_charges > 0) {
+        level = vars->beam_level + math_random_float_range(g_beam_level_noise_min, g_beam_level_noise_max);
         limit = g_beam_level_limit_alt;
-        vars->level = level;
+        vars->beam_level = level;
         if (limit < level) {
-            vars->level = limit;
-            vars->unk_3BC = -1;
+            vars->beam_level = limit;
+            vars->beam_charges = -1;
         }
     } else {
-        level = vars->level - math_random_float_range(g_beam_level_noise_min, g_beam_level_noise_max);
+        level = vars->beam_level - math_random_float_range(g_beam_level_noise_min, g_beam_level_noise_max);
         limit = (float)g_beam_level_limit;
-        vars->level = level;
+        vars->beam_level = level;
         if (level < limit) {
-            vars->level = limit;
-            vars->unk_3BC = 1;
+            vars->beam_level = limit;
+            vars->beam_charges = 1;
         }
     }
     start_ptr = &start_point;
     width = g_beam_width;
     qcopy(start_ptr, moby->position);
     moby_pos = moby->position;
-    FastVecSub(&end_point, (vars->unk_2A0) + 0x10, moby_pos);
+    FastVecSub(&end_point, vars->target_moby->position, moby_pos);
     FastVecScale(&end_point, &end_point, g_beam_end_scale);
     FastVecAdd(&end_point, &end_point, start_ptr);
     moby_forward = moby->rot_rows[2];
@@ -108,7 +100,7 @@ void gfx_draw_pulsing_beam(Moby *moby) {
     gif_bits |= (long long)g_beam_gif_bits_a << 2;
     gif_bits |= (long long)g_beam_gif_bits_b << 4;
     gif_bits |= (long long)g_beam_gif_bits_c << 6;
-    gif_bits |= (long long)(int)vars->level << 32;
+    gif_bits |= (long long)(int)vars->beam_level << 32;
     packet.uv[0][1] = 0.0f;
     packet.uv[1][1] = 1.0f;
     *(int *)&packet.uv[0][0] = 0;

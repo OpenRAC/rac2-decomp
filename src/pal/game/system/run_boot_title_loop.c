@@ -95,7 +95,7 @@ extern float g_frame_time_scale MACRO_ADDR;
 extern int sceGsSyncV(int);
 extern void ShowSplashImage_pal(int);
 extern void gfx_draw_splash_screen_frame_pal(void *);
-extern void ResetGsRegistersPr(void), gfx_render_frame_extra_layers_pal(void), gfx_call_frame_helper_zero_pal(void);
+extern void ResetGsRegistersPr(void), gfx_render_frame_extra_layers_pal(void), menu_draw_pause_pal(void);
 extern void gfx_append_splash_packet_pal(void), UpdateModalState_pal(void);
 extern void level_init_systems(void), InitOnce_pal(void);
 extern void tex_load_pack_to_vram_pal(int), LoadPackSingleTexture_pal(int), load_disc_table_entry_for_draw_pal(int), LoadDiscTableTexture_pal(int);
@@ -303,7 +303,7 @@ void RunBootTitleLoop_pal(void)
             if (g_pad_state.held)
                 idle = 0;
             menu_update_pause_pal();
-            gfx_call_frame_helper_zero_pal();
+            menu_draw_pause_pal();
             break;
         case GAME_MODE_MESSAGE:
             pad_poll_ports_pal();

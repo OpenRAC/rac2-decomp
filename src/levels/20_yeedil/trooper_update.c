@@ -53,7 +53,7 @@ void trooper_update(Moby *object) {
     }
     mode = object->behavior;
     if (mode == 1) {
-        flags = moby_dispatch_action_by_kind(object, (DispatchContext *)&state->reaction.fade.timer);
+        flags = moby_update_hit_reaction(object, (DispatchContext *)&state->reaction.fade.timer);
         if ((flags & 1UL) == 1UL) {
             position.q = *(VecQuad *)object->position;
             position.f[2] += 0.5f;
@@ -82,7 +82,7 @@ void trooper_update(Moby *object) {
             Moby *aimTarget = (void *)state->aim.moby;
             angle = fast_arc_tan(aimTarget->position[0] - object->position[0],
                                   aimTarget->position[1] - object->position[1]);
-            moby_start_effect_from_entry(object, angle);
+            moby_turn_to_yaw(object, angle);
             if (FastDiffRots(object->rot[2], angle) < DEG(3))
                 moby_set_state(object, 4, -1);
         } else {

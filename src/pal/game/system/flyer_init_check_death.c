@@ -31,7 +31,7 @@ int flyer_init_check_death_pal(Moby *self)
     if (self->state == 0) {
         (s8)self->unk_7E |= 1;
         data->blocks.move = &data->move.radius;
-        data->unk_28C = self->position[2];
+        data->lowest_z = self->position[2];
         self->scale *= 0.75f;
         data->voice = -1;
         data->info.look_range = FloatToInt(10.0f);

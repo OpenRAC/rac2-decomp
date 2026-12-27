@@ -43,7 +43,7 @@ void feltzin_enemy_update_pal(Moby *obj)
         AttachManipulator(obj, 3, &state->joint3_part);
         return;
     }
-    sub = moby_get_motion_data(obj);
+    sub = moby_get_flight_motion(obj);
     if (!sub->is_active)
         return;
     one = 1;
@@ -103,7 +103,7 @@ void moby_spawn_effect_after_guards_pal(Moby *moby)
     SpaceEnemyVars *s1 = moby->pvars;
     FlightMotion *motion;
 
-    motion = moby_get_motion_data(moby);
+    motion = moby_get_flight_motion(moby);
     if (motion == 0)
         return;
     if (motion->target == 0)

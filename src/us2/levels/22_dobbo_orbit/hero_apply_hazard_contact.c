@@ -79,7 +79,7 @@ s32 hero_apply_hazard_contact_l22_us2(s32 apply_push) {
         return 1;
     }
     flag = 0;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     if (entry->has_push & 1) {
         qcopy(&push, entry->push);
         if (entry->push[3] == HIT_PUSH_MARK) {

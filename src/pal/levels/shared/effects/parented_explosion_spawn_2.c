@@ -7,35 +7,27 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
+#include "structs/explosion.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
 extern void part_spawn_explosion_burst_with_drift_pal(char *, char *, char *);
 extern CameraSystem g_camera_l00;
-typedef struct ParentedSpawnState {
-    short life;
-    short timer;
-    short delay;
-    short pad06;
-    float outer, inner, fade, size;
-    int flags, control, kind, red, green, blue, enabled, extra, extra2;
-    char *parent;
-} ParentedSpawnState;
 
 /* Creates an explosion effect (moby class 5020) that can be attached to a parent. It sets up the sizes and timers and shakes the camera when close. (PAL copy used by the shared level code) */
-char *parented_explosion_spawn_l02_pal(float size, char *position, int trigger, int kind, int red, int green,
-                        int blue, int enabled, int flags, int extra, int control, int extra2,
+char *parented_explosion_spawn_l02_pal(float scale, char *position, int shake_camera, int moon_rocks, int silvers, int molten_rocks,
+                        int clouds, int lines, int has_distortion, int has_shell, int control, int extra2,
                         char *parent)
 {
     VecQuad direction[1], up[1], attachment[1], sphere[1], difference[1];
     Moby *object = CreateMoby(MOBY_CLASS_PARENTED_EXPLOSION);
-    ParentedSpawnState *state;
+    ExplosionVars *state;
     Moby *self;
     if (object != 0) {
         self = (Moby *)object;
         object->update_dist = 0xff;
         object->state = 0;
         object->draw_dist = 0xff;
-        state = (ParentedSpawnState *)self->pvars;
+        state = (ExplosionVars *)self->pvars;
         qcopy(object->position, position);
         object->position[3] = 1.0f;
         FastVecSub(direction, g_camera_l00.pos, object->position);
@@ -46,46 +38,46 @@ char *parented_explosion_spawn_l02_pal(float size, char *position, int trigger, 
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
         FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
         self->rot_rows[0][3] = self->rot_rows[1][3] = self->rot_rows[2][3] = 0.0f;
-        state->size = size;
-        state->kind = kind;
-        state->red = red;
-        state->green = green;
-        state->blue = blue;
-        state->enabled = enabled;
-        state->extra = extra;
-        state->extra2 = extra2;
+        state->scale = scale;
+        state->moon_rocks = moon_rocks;
+        state->silvers = silvers;
+        state->molten_rocks = molten_rocks;
+        state->clouds = clouds;
+        state->lines = lines;
+        state->has_shell = has_shell;
+        state->extra = extra2;
         /* Both countdowns start together. */
         state->timer = state->life = 50;
-        state->outer = size + size;
-        state->inner = size*4.0f;
-        state->control = control;
-        state->flags = flags;
-        state->parent = parent;
+        state->double_scale = scale + scale;
+        state->quadruple_scale = scale*4.0f;
+        state->has_flash = control;
+        state->has_distortion = has_distortion;
+        state->owner_or_slot = parent;
         qzero_nc(attachment);
         if (parent)
             moby_transform_point_by_attachment(object, parent, object->position, attachment);
         qcopy(sphere, object->position);
-        ((float *)sphere)[3] = size*3.0f;
+        ((float *)sphere)[3] = scale*3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
-            state->delay = 8;
-            state->fade = 0.125f;
-            if (fast_vec_dist(position, g_camera_l00.pos) < 48.0f && trigger != 0) {
+            state->flash_frames = 8;
+            state->flash_step = 0.125f;
+            if (fast_vec_dist(position, g_camera_l00.pos) < 48.0f && shake_camera != 0) {
                 CameraSystem *manager = (char *)&g_camera_l00;
                 manager->shake[0].frames_max = 0;
                 manager->shake[0].frames = 17;
                 manager->shake[0].amplitude = 0.075f;
             }
-            if (state->flags != 0) {
+            if (state->has_distortion != 0) {
                 FastVecSub(difference, object->position, g_camera_l00.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
                 if (1.5707964f - FastArcSin(FastVecDot(difference, g_camera_l00.matrix[0])) < 0.45378566f)
-                    state->flags = 1;
+                    state->has_distortion = 1;
                 else
-                    state->flags = 0;
+                    state->has_distortion = 0;
             }
         } else {
-            state->delay = 0;
-            state->flags = 0;
+            state->flash_frames = 0;
+            state->has_distortion = 0;
         }
         part_spawn_explosion_burst_with_drift_pal(object, (char *)up, (char *)attachment);
     }

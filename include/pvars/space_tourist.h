@@ -38,7 +38,7 @@ typedef struct SpaceTouristVars {
     /* 0x6C0 */ JointTurn joint1_turn;
     /* 0x740 */ f32 goal[4];
     /* 0x750 */ f32 route_position[4];
-    /* 0x760 */ u8 pad_760[0x10];
+    /* 0x760 */ f32 start_position[4];
     /* 0x770 */ f32 seat_offset[4];
     /* 0x780 */ f32 look_x;
     /* 0x784 */ f32 look_y;

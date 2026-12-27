@@ -30,8 +30,8 @@ void hero_attach_to_object_pal(s32 mode, s32 index, Moby *object)
     moby_trail_end((SmallSlotReset128Owner *)(&g_hero.trail));
     moby_trail_end((SmallSlotReset128Owner *)(&g_hero.wrench_trail));
     g_hero.moby->ray_collision = -1;
-    if (mode != 4 || g_hero.vehicle_mode != HERO_AS_RECEIVER_BOT) hero_set_objects_flag_bit();
-    hero_clear_tracked_slots();
+    if (mode != 4 || g_hero.vehicle_mode != HERO_AS_RECEIVER_BOT) hero_hide_mobys();
+    hero_stop_slot_sounds();
     attachment_reset_all();
     g_hero.vehicle_mode = mode;
     g_hero.vehicle_moby = object;

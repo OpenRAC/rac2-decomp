@@ -6,7 +6,7 @@
 #include "game/camera.h"
 
 extern CameraSystem g_camera_l00;
-extern void cam_run_setup_steps_any(char *); /* cam_run_setup_steps in most levels */
+extern void cam_run_setup_steps_any(char *); /* cam_update_swingshot in most levels */
 extern void ResolveCameraMovementCollisions(char *, float);
 
 /* Updates the swingshot camera. If the hero grabs a different node, it saves the old view and restarts the camera setup. */

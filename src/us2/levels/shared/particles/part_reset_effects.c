@@ -1,10 +1,10 @@
 #include "common.h"
 
 
-extern void resident_msg_box_init_localized(void);
+extern void msg_box_show_text_id(void);
 
 /* Resets the particle effects. */
 void part_reset_effects_us2(void)
 {
-    resident_msg_box_init_localized();
+    msg_box_show_text_id();
 }

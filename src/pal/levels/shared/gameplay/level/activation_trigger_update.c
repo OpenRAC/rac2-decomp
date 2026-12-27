@@ -97,7 +97,7 @@ void activation_trigger_update_pal(Moby *moby)
         if (!game_is_either_mode_two()) {
             g_activation_trigger_scene_flags[1] = 0;
             if (vars->unk_06 != -1) {
-                moby_mark_flag_and_append_to_list(vars->unk_06);
+                level_set_visited(vars->unk_06);
                 snd_play_indexed_pal(vars->unk_06);
             }
             moby_set_state(moby, 4, -1);

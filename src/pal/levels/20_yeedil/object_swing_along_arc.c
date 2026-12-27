@@ -36,7 +36,7 @@ void object_swing_along_arc_pal(Moby *obj) {
     }
     r = FastDiffRots(obj->rot[2], target);
     if (r > DEG(1)) {
-        math_approach_target_with_direction_mode((u8 *)obj + 0xF8, target, PAL_ACCEL(DEG_PER_SEC(3)), PAL_ACCEL(DEG_PER_SEC(3)), PAL_SPEED(PER_SEC(DEG(180))),
+        math_approach_target_with_direction_mode(&obj->rot[2], target, PAL_ACCEL(DEG_PER_SEC(3)), PAL_ACCEL(DEG_PER_SEC(3)), PAL_SPEED(PER_SEC(DEG(180))),
                       &state->turn_velocity, 0);
     } else {
         math_step_value_toward_target(&state->turn_speed, &state->turn_speed_velocity, (float)state->turn_side, turn,

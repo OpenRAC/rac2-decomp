@@ -52,33 +52,33 @@ void UpdateGrelbinTriggeredShuttle_pal(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        vec_scale_to_length(offset, moby->rot_rows, vars->unk_04);
-        FastVecAdd(vars->target_30, offset, moby->position);
-        vars->target_30[2] += vars->unk_00;
-        qcopy(vars->target_20, moby->position);
+        vec_scale_to_length(offset, moby->rot_rows, vars->reach);
+        FastVecAdd(vars->far_place, offset, moby->position);
+        vars->far_place[2] += vars->rise;
+        qcopy(vars->start_place, moby->position);
         vars->sound = -1;
     case 1:
         if ((moby->mission != MISSION_NONE && MISSION_IS_DONE(moby->mission)) ||
-            (vars->unk_1C != -1 &&
-             g_moby_pool_start_l19[0][vars->unk_1C].state != 0))
+            (vars->switch_moby != -1 &&
+             g_moby_pool_start_l19[0][vars->switch_moby].state != 0))
             moby_set_state(moby, 2, -1);
         break;
     case 2:
-        vec_spring_to_target(moby->position, vars->target_30, &vars->pad_10[4], vars->unk_08 * PAL_ACCEL(PER_SEC_SQ(1)),
-                      vars->unk_08 * PAL_ACCEL(PER_SEC_SQ(1)), vars->unk_08 * PAL_SPEED(PER_SEC(1)));
+        vec_spring_to_target(moby->position, vars->far_place, &vars->pad_10[4], vars->speed * PAL_ACCEL(PER_SEC_SQ(1)),
+                      vars->speed * PAL_ACCEL(PER_SEC_SQ(1)), vars->speed * PAL_SPEED(PER_SEC(1)));
         sound_slot = VOICE_ROW(vars->sound);
         if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
-        if (fast_vec_dist(moby->position, vars->target_30) < vars->unk_08 * PAL_SPEED(PER_SEC(1)))
+        if (fast_vec_dist(moby->position, vars->far_place) < vars->speed * PAL_SPEED(PER_SEC(1)))
             moby_set_state(moby, 3, -1);
         break;
     case 3:
         sound_slot = VOICE_ROW(vars->sound);
         if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
-        vec_spring_to_target(moby->position, vars->target_20, &vars->pad_10[4], vars->unk_08 * PAL_ACCEL(PER_SEC_SQ(1)),
-                      vars->unk_08 * PAL_ACCEL(PER_SEC_SQ(1)), vars->unk_08 * PAL_SPEED(PER_SEC(1)));
-        if (fast_vec_dist(moby->position, vars->target_20) < vars->unk_08 * PAL_SPEED(PER_SEC(1)))
+        vec_spring_to_target(moby->position, vars->start_place, &vars->pad_10[4], vars->speed * PAL_ACCEL(PER_SEC_SQ(1)),
+                      vars->speed * PAL_ACCEL(PER_SEC_SQ(1)), vars->speed * PAL_SPEED(PER_SEC(1)));
+        if (fast_vec_dist(moby->position, vars->start_place) < vars->speed * PAL_SPEED(PER_SEC(1)))
             moby_set_state(moby, 2, -1);
         break;
     }
@@ -86,7 +86,7 @@ void UpdateGrelbinTriggeredShuttle_pal(Moby *moby)
         gfx_add_draw_callback_first(gfx_draw_beam_along_heading, moby);
         make_hit_descriptor(&query, moby, 1, &g_zero_vector_l19, 4.0f);
         query.source_class = (u16)moby->oclass;
-        vec_scale_to_length(offset, moby->rot_rows[2], vars->unk_0C);
+        vec_scale_to_length(offset, moby->rot_rows[2], vars->beam_length);
         FastVecAdd(offset, moby->position, offset);
         CollLine(moby->position, offset, 0, moby, &query);
     }

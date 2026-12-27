@@ -44,9 +44,9 @@ void tv_screens_update_l07(Moby *moby) {
     case 1:
         if (vars != 0) {
             if (g_current_game_mode == 2) {
-                math_store_angle_update_result(moby, vars + 0xC, 0x80AABED2, 0x80466464, DEG_PER_SEC(190));
+                moby_pulse_glow(moby, vars + 0xC, 0x80AABED2, 0x80466464, DEG_PER_SEC(190));
             } else {
-                math_store_angle_update_result(moby, vars + 0xC, 0x8096AAAA, 0x80466464, PER_SEC(DEG(130)));
+                moby_pulse_glow(moby, vars + 0xC, 0x8096AAAA, 0x80466464, PER_SEC(DEG(130)));
             }
         }
         break;

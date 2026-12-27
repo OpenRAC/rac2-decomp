@@ -16,7 +16,7 @@
 extern float g_grabber_field_value __attribute__((sda));
 extern float g_grabber_scale_factor __attribute__((sda));
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void hero_record_play_counters_pal(void);
+extern void hero_record_death_pal(void);
 extern s32 SetHeroMoveState_pal(int, int);
 extern void set_hero_animation_pal(int, int, float);
 
@@ -87,9 +87,9 @@ void hero_grabber_update_pal(Moby *moby)
         if (vars->is_pulling && !math_random_int_below(11)) vars->rumble = actuator_play_pattern(5);
         if (vars->frame < 46.0f && frame > 46.0f) {
             if (vars->is_pulling) {
-                if (g_hero.health.hp < 2) hero_record_play_counters_pal();
+                if (g_hero.health.hp < 2) hero_record_death_pal();
                 else {
-                    part_init_effect_record(scratch.query, moby, 1, (float)vars->info.damage);
+                    hit_info_init(scratch.query, moby, 1, (float)vars->info.damage);
                     QueueMobyImpact(g_hero.moby, scratch.query);
                 }
                 g_hero.hide_hero = 0;

@@ -30,8 +30,8 @@ typedef struct TeleporterVars {
     /* 0x28 */ f32 rate_a;
     /* 0x2C */ f32 rate_b;
     /* 0x30 */ s32 reserved30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ s32 unk_38;
+    /* 0x34 */ f32 beam_height;
+    /* 0x38 */ s32 chunk;
     /* 0x3C */ f32 opacity;
     /* 0x40 */ s32 variant;
     /* 0x44 */ u8 pad_44[0xC];

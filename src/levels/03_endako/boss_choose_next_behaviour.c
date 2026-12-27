@@ -217,7 +217,7 @@ void part_fire_blend_particles(Moby *moby) {
         particle->draw_range = FloatToInt(4.0f) + 0x70;
         *(u32 *)(particle_data + 4) = 2;
         particle_data[0xA] = 0xDF;
-        particle_data[0xB] = *(u8 *)&particle->timer;
+        particle_data[0xB] = particle->timer;
     }
     particle2 = SpawnSpinningSparkParticle(spawn_pos, 0.1f, 1.0f, 0.9f, spin, &setup,
                               105000.0f, 0xDF204080, 0);
@@ -228,7 +228,7 @@ void part_fire_blend_particles(Moby *moby) {
         particle->draw_range = FloatToInt(4.0f) + 0x70;
         *(u32 *)(particle2_data + 4) = 2;
         particle2_data[0xA] = 0xDF;
-        particle2_data[0xB] = *(u8 *)&particle->timer;
+        particle2_data[0xB] = particle->timer;
     }
     if (moby->in_view != 0)
         joint_turn_set_cheat_scale(moby, (float *)(&vars->joint5_turn), 5, 1, 2.5f);

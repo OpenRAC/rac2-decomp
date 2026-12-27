@@ -3,7 +3,7 @@
 #include "structs/flight_motion.h"
 
 
-extern FlightMotion *moby_get_motion_data(unsigned char *owner);
+extern FlightMotion *moby_get_flight_motion(unsigned char *owner);
 extern unsigned int follower_get_state(unsigned char *owner);
 extern void follower_clamp_push_vector(char *);
 
@@ -16,7 +16,7 @@ void follower_set_push_vector(unsigned char *owner, VecQuad *src)
     FlightMotion *object;
     unsigned int state;
 
-    object = moby_get_motion_data(owner);
+    object = moby_get_flight_motion(owner);
     if (object == 0)
         return;
     *(VecQuad *)(object->goal) = *src;

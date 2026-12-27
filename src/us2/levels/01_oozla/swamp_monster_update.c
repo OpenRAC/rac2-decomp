@@ -457,7 +457,7 @@ block_112:
         anim_frame = moby_get_anim_value(moby);
         switch (moby->state) {                        /* switch 5; irregular */
         case 1:
-            moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
+            moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
             if ((anim_frame > 44.0f) && (anim_frame < 68.0f)) {
                 grab_anim = moby->seq;
                 joint_base = -1;
@@ -469,7 +469,7 @@ block_112:
                 if (joint_base >= 0) {
                     moby_transform_joint_to_world(moby, joint_base, (scratch + 4));
                     for (joint_step = 1; joint_step < 3; joint_step++) {
-                        part_init_effect_record((scratch + 8), moby, 1, (f32) vars->info.damage);
+                        hit_info_init((scratch + 8), moby, 1, (f32) vars->info.damage);
                         qcopy(scratch, scratch + 4);
                         moby_transform_joint_to_world(moby, joint_base + joint_step, scratch + 4);
                         coll_process_hit(0.5f, (scratch + 4), 0, moby, (scratch + 8));
@@ -482,7 +482,7 @@ block_112:
             }
             break;
         case 2:
-            moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
+            moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
             if (moby_anim_passes_us2((u8 *) moby, 16.0f) != 0) {
                 moby_transform_joint_to_world(moby, 0xA, scratch);
                 FastVecSub((scratch + 4), vars->aim.moby->position, scratch);
@@ -498,7 +498,7 @@ block_112:
             }
             break;
         case 4:
-            moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
+            moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
             if (vars->has_grabbed == 0) {
                 if (anim_frame > 12.0f) {
                     if (anim_frame <= 17.0f) {
@@ -527,9 +527,9 @@ block_149:
             swamp_monster_hold_hero_us2(moby);
             if (moby->anim_flags & MOBY_ANIM_ENDED) {
                 if (g_hero.health.hp < 2) {
-                    hero_record_play_counters();
+                    hero_record_death();
                 } else {
-                    part_init_effect_record(scratch, moby, 1, (f32) vars->info.attack_damage[1]);
+                    hit_info_init(scratch, moby, 1, (f32) vars->info.attack_damage[1]);
                     QueueMobyImpact(g_hero.moby, scratch);
                 }
                 g_hero.hide_hero = 1;
@@ -551,7 +551,7 @@ block_149:
         angle_plus = FastAddRotations(angle_to_arena, DEG(90));
         angle_minus = fast_subtract_rotations(angle_to_arena, DEG(90));
         float_val_20_2 = FastDiffRots(moby->rot[2], angle_plus);
-        moby_start_effect_from_entry(moby, float_val_20_2 < FastDiffRots(moby->rot[2], angle_minus) ? angle_plus : angle_minus);
+        moby_turn_to_yaw(moby, float_val_20_2 < FastDiffRots(moby->rot[2], angle_minus) ? angle_plus : angle_minus);
         if (moby->seq == 0xB) {
             hand_far = 1;
             moby_transform_joint_to_world(moby, 0xE, scratch);
@@ -614,7 +614,7 @@ block_149:
         }
         break;
     case 6:
-        hit_result = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
+        hit_result = moby_update_hit_reaction(moby, &vars->reaction.fade.timer);
         if (hit_result & 1) {
             moby_set_state(moby, 0, SWAMP_MONSTER_DIES);
         } else if (hit_result & 2) {
@@ -710,7 +710,7 @@ block_149:
     }
         water_height = level_get_water_height();
         if ((moby->behavior != 0) && (g_hero.motion.pos[2] < (water_height - 1.8f)) && (g_hero.motion.pos[2] < (moby->position[2] - 1.0f)) && (vec_distance_xy(moby->position, g_hero.motion.pos) < 10.0f)) {
-            hero_record_play_counters();
+            hero_record_death();
         }
         swamp_monster_update_timers(moby);
 }

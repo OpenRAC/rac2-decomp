@@ -25,8 +25,8 @@ void part_start_timed_sequence(Moby *moby)
     SetCamera5Pose(((Vec4 *)g_camera_pose_table)[sequence->chosen].f,
                    ((Vec4 *)g_camera_pose_target_table)[sequence->chosen].f, 1, 0, 0);
     SetCamera5Mode(2, g_camera_mode_table[sequence->chosen]);
-    object_copy_vector_to_selected(((Vec4 *)g_selected_object_vec_table)[sequence->chosen].f);
-    cam_set_state_rotation(((Vec4 *)g_camera_rotation_table)[sequence->chosen].f);
+    cam_set_pose_position(((Vec4 *)g_selected_object_vec_table)[sequence->chosen].f);
+    cam_set_pose_rotation(((Vec4 *)g_camera_rotation_table)[sequence->chosen].f);
     hero_set_move_state_l18(HERO_STATE_WATCHES, 1);
     sequence->is_active = 1;
 }

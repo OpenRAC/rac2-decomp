@@ -12,7 +12,7 @@
 extern MenuSystem g_menu_system;
 typedef struct { char pad[0xEC]; char *children[14]; } CallbackGroup;
 extern CollisionHit g_collision_hit;
-extern int g_menu_choice_table[] __attribute__((sda));
+extern int g_chosen_items[] __attribute__((sda));
 extern HudFileHeader *g_hud_group_size_table;
 extern Moby *g_vram_frame_base __attribute__((sda));
 extern void level_forward_value_b_pal(int);
@@ -35,7 +35,7 @@ void menu_close_and_save_choices_pal(void)
         g_menu_system.current = 0;
     }
     for (j = 0; j < 4; j++) {
-        int old = g_menu_choice_table[j];
+        int old = g_chosen_items[j];
         int selected = g_menu_system.equipped[j];
         if (old != selected)
             g_hero.pending_item[j] = selected ? selected : 0x77;
@@ -48,7 +48,7 @@ void menu_close_and_save_choices_pal(void)
     if (g_hud_group_size_table->bank_address[4])
         hud_unlink_bank_group(4);
     level_forward_value_b_pal(300);
-    level_forward_value(150);
+    hud_show_bolts_for(150);
     g_menu_system.state = MENU_IS_CLOSING;
     g_menu_system.page_frames = 0;
     g_menu_system.timer = 2;

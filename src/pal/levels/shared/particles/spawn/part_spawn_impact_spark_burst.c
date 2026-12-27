@@ -53,7 +53,7 @@ void part_spawn_impact_spark_burst_l00_pal(float *origin)
             *(float *)(extra + 0x1C) = IntToFloat(4);
             *(int *)(extra + 4) = 3;
             *(unsigned char *)(extra + 0xA) = 0x30;
-            *(unsigned char *)(extra + 0xB) = *(unsigned char *)((char *)particle + 0xA);
+            *(unsigned char *)(extra + 0xB) = particle->timer;
         }
         scale = math_random_float_range(1.0f, 2.0f);
         mag = math_random_float_range(0.0f, DEG(80));

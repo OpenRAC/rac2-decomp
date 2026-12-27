@@ -65,7 +65,7 @@ int guard_alt_init_check_pal(Moby *obj) {
             vars->weapon->flags|=0x41; vars->weapon->flags&=0xefff;
             vars->weapon->collision=0; moby_set_state(obj, GUARD_STANDS, GUARD_ABSENT);
         }
-        vars->info.unk_09=1; vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f);
+        vars->info.is_living=1; vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f);
     }
     if (obj->in_view && fast_vec_dist(obj->position,(char *)g_camera_l13.pos)<24.0f) { moby_update_ground_check(obj); obj->shadow_range=22; }
     if ((char *)vars->weapon && vars->weapon->oclass==0xea9) {

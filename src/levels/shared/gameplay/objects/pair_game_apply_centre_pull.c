@@ -24,7 +24,7 @@ extern int g_special_moby_count __attribute__((sda));
 
 extern SavedSpecialMobys *g_saved_special_mobys[];
 
-extern int g_saved_moby_values[];
+extern int g_special_moby_collision[];
 
 /* Adds a pull toward the middle of the play area to a speed, stronger when close to the middle. */
 void pair_game_apply_centre_pull(float x, float y, float unused_step, float *velocity_x, float *velocity_y)
@@ -43,24 +43,24 @@ void helper_set_active_flag(void)
         p->f68->f28 = 1;
 }
 
-/* Puts back the saved values for all the listed objects. */
-void moby_restore_saved_values(void)
+/* Gives the special objects their collision back. */
+void special_mobys_collision_on(void)
 {
     int n = g_special_moby_count;
     int i;
 
     for (i = 0; i < n; i++)
-        g_saved_special_mobys[i]->unk_098 = g_saved_moby_values[i];
+        g_saved_special_mobys[i]->unk_098 = g_special_moby_collision[i];
 }
 
-/* Saves a value from each listed object and then clears it. */
-void moby_save_and_clear_values(void)
+/* Takes the collision away from the special objects and keeps it for later. */
+void special_mobys_collision_off(void)
 {
     int n = g_special_moby_count;
     int i;
 
     for (i = 0; i < n; i++) {
-        g_saved_moby_values[i] = g_saved_special_mobys[i]->unk_098;
+        g_special_moby_collision[i] = g_saved_special_mobys[i]->unk_098;
         g_saved_special_mobys[i]->unk_098 = 0;
     }
 }

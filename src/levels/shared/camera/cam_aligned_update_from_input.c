@@ -7,7 +7,7 @@
 #include "globals/d_l00001b8c801.h"
 
 typedef struct { float f[4]; } __attribute__((aligned(16))) V;
-extern DL00001b8c801 D_L00_001B8C80_1;
+extern DL00001b8c801 g_camera_l00;
 extern CameraDef *g_camera_defs_l00;
 extern int g_effects_volume[] __attribute__((sda));
 extern int g_spherical_world_alt __attribute__((sda));
@@ -40,7 +40,7 @@ void cam_aligned_update_from_input(Camera *camera) {
     state = camera->state_buf;
     cam_build_aim_from_hero(camera);
     vec_scale_to_length(&up, g_hero.moby->rot_rows[2], 1.0f);
-    if (D_L00_001B8C80_1.phase == 0 && g_hero.hide_hero == 0) g_hero.hide_hero = 1;
+    if (g_camera_l00.phase == 0 && g_hero.hide_hero == 0) g_hero.hide_hero = 1;
     stick = -g_pad_state.analog[2];
     if (stick == 0.0f) stick = -g_pad_state.analog[0];
     if (stick == 0.0f) stick = IntToFloat((g_pad_state.held >> 15) & 1);
@@ -56,7 +56,7 @@ void cam_aligned_update_from_input(Camera *camera) {
     if (stick == 0.0f) stick = -g_pad_state.analog[1];
     if (stick == 0.0f) stick = IntToFloat((g_pad_state.held >> 12) & 1);
     if (stick == 0.0f) stick = -IntToFloat((g_pad_state.held >> 14) & 1);
-    if (D_L00_001B8C80_1.phase != 0 && g_hero.state.prev == HERO_STATE_RUN) stick = 0.0f;
+    if (g_camera_l00.phase != 0 && g_hero.state.prev == HERO_STATE_RUN) stick = 0.0f;
     if (params->left) stick = 0.0f;
     if (g_effects_volume[1] == 0) stick = -stick;
     turn = math_fabs(state->pitch_input);

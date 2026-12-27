@@ -94,9 +94,9 @@ typedef struct SpaceShipVars {
     /* 0x468 */ s16 hurt_line_said;
     /* 0x46A */ s16 low_health_line_said;
     /* 0x46C */ u8 pad_46C[0x74];
-    /* 0x4E0 */ s32 unk_4E0;
-    /* 0x4E4 */ s32 unk_4E4;
-    /* 0x4E8 */ s32 unk_4E8;
+    /* 0x4E0 */ s32 anim_slots_used;
+    /* 0x4E4 */ s32 anim_slot_timer;
+    /* 0x4E8 */ s32 anim_slot;
     /* 0x4EC */ s32 needs_levitator;
 } SpaceShipVars;
 

@@ -1,16 +1,10 @@
 #include "common.h"
+#include "pvars/leviathan.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/render.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GrelbinPartEmitVars {
-    /* 0x00 */ u8 pad_00[0x228];
-    /* 0x228 */ f32 unk_228;
-    /* 0x22C */ f32 unk_22C;
-} GrelbinPartEmitVars;
 
 extern int g_beam_glow_alpha __attribute__((sda));
 extern int g_beam_glow_color_l19 __attribute__((sda));
@@ -19,7 +13,7 @@ extern float g_beam_glow_size_l19 __attribute__((sda));
 /* Draws the glowing sprites at the tip of the beam and makes the glow grow a little each call. */
 void part_emit_beam_muzzle_glow(Moby *moby)
 {
- GrelbinPartEmitVars *vars=moby->pvars;
+ LeviathanVars *vars=moby->pvars;
  char mat[0x40] __attribute__((aligned(16)));
  float pos[4] __attribute__((aligned(16)));
  float offset[4] __attribute__((aligned(16)));
@@ -30,19 +24,19 @@ void part_emit_beam_muzzle_glow(Moby *moby)
  vec_scale_to_length(offset,mat,0.25f);
  FastVecAdd(pos,pos,offset);
  pos[2]+=1.0f;
- gfx_draw_billboard_quad(pos, g_beam_glow_alpha, g_beam_glow_color_l19, 1, g_beam_glow_size_l19 * vars->unk_22C, 0.08f, 0.0f);
- gfx_draw_billboard_quad(pos, g_beam_glow_alpha, 0xFF804020, 1, g_beam_glow_size_l19 * vars->unk_22C*1.2f, 0.08f, 0.0f);
- vars->unk_22C+=0.12f;
+ gfx_draw_billboard_quad(pos, g_beam_glow_alpha, g_beam_glow_color_l19, 1, g_beam_glow_size_l19 * vars->dive_progress, 0.08f, 0.0f);
+ gfx_draw_billboard_quad(pos, g_beam_glow_alpha, 0xFF804020, 1, g_beam_glow_size_l19 * vars->dive_progress*1.2f, 0.08f, 0.0f);
+ vars->dive_progress+=0.12f;
  part_spawn_random_direction_effect(random,0.25f,0.45f);
  FastVecAdd(point,random,pos);
- gfx_draw_billboard_quad(pos, 0x31, 0x60804020, 1, vars->unk_228*2.0f, 0.08f, math_random_angle());
- gfx_draw_billboard_quad(pos, 0x31, 0x80808080, 1, vars->unk_228*1.5f, 0.08f, math_random_angle());
+ gfx_draw_billboard_quad(pos, 0x31, 0x60804020, 1, vars->primary_radius*2.0f, 0.08f, math_random_angle());
+ gfx_draw_billboard_quad(pos, 0x31, 0x80808080, 1, vars->primary_radius*1.5f, 0.08f, math_random_angle());
  part_spawn_random_direction_effect(random,0.25f,0.45f);
  FastVecAdd(point,random,pos);
- gfx_draw_billboard_quad(point, 0x31, 0x60804020, 1, vars->unk_228*2.0f, 0.08f, math_random_angle());
- gfx_draw_billboard_quad(point, 0x31, 0x80808080, 1, vars->unk_228*1.5f, 0.08f, math_random_angle());
+ gfx_draw_billboard_quad(point, 0x31, 0x60804020, 1, vars->primary_radius*2.0f, 0.08f, math_random_angle());
+ gfx_draw_billboard_quad(point, 0x31, 0x80808080, 1, vars->primary_radius*1.5f, 0.08f, math_random_angle());
  part_spawn_random_direction_effect(random,0.25f,0.45f);
  FastVecAdd(point,random,pos);
- gfx_draw_billboard_quad(point, 0x31, 0x60804020, 1, vars->unk_228*2.0f, 0.08f, math_random_angle());
- gfx_draw_billboard_quad(point, 0x31, 0x80808080, 1, vars->unk_228*1.5f, 0.08f, math_random_angle());
+ gfx_draw_billboard_quad(point, 0x31, 0x60804020, 1, vars->primary_radius*2.0f, 0.08f, math_random_angle());
+ gfx_draw_billboard_quad(point, 0x31, 0x80808080, 1, vars->primary_radius*1.5f, 0.08f, math_random_angle());
 }

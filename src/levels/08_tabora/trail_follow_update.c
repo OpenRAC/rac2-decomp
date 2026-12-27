@@ -13,7 +13,7 @@ void trail_follow_update(Moby *moby)
     if (moby->state == 0) {
         qcopy(vars->last_position, moby->position);
         vars->ride.flags |= 1;
-        vars->info.unk_1E = 15;
+        vars->info.flags = 15;
         vars->blocks.ride = &vars->ride;
         vars->blocks.info = ((u8 *)&vars->info.health);
         moby->state = 1;

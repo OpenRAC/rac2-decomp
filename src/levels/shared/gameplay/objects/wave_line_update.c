@@ -4,7 +4,7 @@
 #include "moby_classes.h"
 #include "structs/gs_packet.h"
 #include "pvars/effect_with.h"
-#include "pvars/part_spawn_explosion_burst_l16.h"
+#include "structs/explosion.h"
 #include "pvars/parented_explosion.h"
 #include "pvars/spark_records.h"
 #include "pvars/wave_line.h"
@@ -29,24 +29,6 @@ extern Vec4 g_billboard_corners_l00[4];
 
 extern char gfx_draw_fading_stretched_quads[];
 extern CameraSystem g_camera_l00;
-typedef struct SpawnState {
-    short life;
-    short timer;
-    short delay;
-    short pad06;
-    float outer, inner, fade, size;
-    int flags, control, kind, red, green, blue, enabled, extra;
-} SpawnState;
-/* SpawnState with an attachment parent, as parented_explosion_spawn fills it. */
-typedef struct ParentedSpawnState {
-    short life;
-    short timer;
-    short delay;
-    short pad06;
-    float outer, inner, fade, size;
-    int flags, control, kind, red, green, blue, enabled, extra, extra2;
-    char *parent;
-} ParentedSpawnState;
 /* The record spark_effect_spawn fills; spark_records_update reads kind as a mode and parent. */
 typedef struct AttachedSpawnState {
     int life;
@@ -171,20 +153,20 @@ void moby_noop_callback(void)
 }
 
 /* Creates an explosion effect (moby class 5020) that can be attached to a parent. It sets up the sizes and timers and shakes the camera when close. */
-char *parented_explosion_spawn(float size, char *position, int trigger, int kind, int red, int green,
-                        int blue, int enabled, int flags, int extra, int control, int extra2,
+char *parented_explosion_spawn(float scale, char *position, int shake_camera, int moon_rocks, int silvers, int molten_rocks,
+                        int clouds, int lines, int has_distortion, int has_shell, int control, int extra2,
                         char *parent)
 {
     VecQuad direction[1], up[1], attachment[1], sphere[1], difference[1];
     Moby *object = CreateMoby(MOBY_CLASS_PARENTED_EXPLOSION);
-    ParentedSpawnState *state;
+    ExplosionVars *state;
     Moby *self;
     if (object != 0) {
         self = (Moby *)object;
         object->update_dist = 0xff;
         object->state = 0;
         object->draw_dist = 0xff;
-        state = (ParentedSpawnState *)self->pvars;
+        state = (ExplosionVars *)self->pvars;
         qcopy(object->position, position);
         object->position[3] = 1.0f;
         FastVecSub(direction, g_camera_l00.pos, object->position);
@@ -195,46 +177,46 @@ char *parented_explosion_spawn(float size, char *position, int trigger, int kind
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
         FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
         self->rot_rows[0][3] = self->rot_rows[1][3] = self->rot_rows[2][3] = 0.0f;
-        state->size = size;
-        state->kind = kind;
-        state->red = red;
-        state->green = green;
-        state->blue = blue;
-        state->enabled = enabled;
-        state->extra = extra;
-        state->extra2 = extra2;
+        state->scale = scale;
+        state->moon_rocks = moon_rocks;
+        state->silvers = silvers;
+        state->molten_rocks = molten_rocks;
+        state->clouds = clouds;
+        state->lines = lines;
+        state->has_shell = has_shell;
+        state->extra = extra2;
         /* Both countdowns start together. */
         state->timer = state->life = 60;
-        state->outer = size + size;
-        state->inner = size*4.0f;
-        state->control = control;
-        state->flags = flags;
-        state->parent = parent;
+        state->double_scale = scale + scale;
+        state->quadruple_scale = scale*4.0f;
+        state->has_flash = control;
+        state->has_distortion = has_distortion;
+        state->owner_or_slot = parent;
         qzero_nc(attachment);
         if (parent)
             moby_transform_point_by_attachment(object, parent, object->position, attachment);
         qcopy(sphere, object->position);
-        ((float *)sphere)[3] = size*3.0f;
+        ((float *)sphere)[3] = scale*3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
-            state->delay = 10;
-            state->fade = 0.1f;
-            if (fast_vec_dist(position, g_camera_l00.pos) < 48.0f && trigger != 0) {
+            state->flash_frames = 10;
+            state->flash_step = 0.1f;
+            if (fast_vec_dist(position, g_camera_l00.pos) < 48.0f && shake_camera != 0) {
                 CameraSystem *manager = (char *)&g_camera_l00;
                 manager->shake[0].frames_max = 0;
                 manager->shake[0].frames = 20;
                 manager->shake[0].amplitude = 0.075f;
             }
-            if (state->flags != 0) {
+            if (state->has_distortion != 0) {
                 FastVecSub(difference, object->position, g_camera_l00.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
                 if ((PI / 2) - FastArcSin(FastVecDot(difference, g_camera_l00.matrix[0])) < DEG(26))
-                    state->flags = 1;
+                    state->has_distortion = 1;
                 else
-                    state->flags = 0;
+                    state->has_distortion = 0;
             }
         } else {
-            state->delay = 0;
-            state->flags = 0;
+            state->flash_frames = 0;
+            state->has_distortion = 0;
         }
         part_spawn_explosion_burst_with_drift(object, (char *)up, (char *)attachment);
     }
@@ -373,11 +355,11 @@ void gfx_draw_jittered_billboard_quad_l00(Vec4 *position, float size, float offs
 }
 
 /* Creates an explosion effect (moby class 5021). It sets up the sizes and timers and shakes the camera when close. */
-char *explosion_spawn(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
+char *explosion_spawn(float scale, char *position, int shake_camera, int moon_rocks, int silvers, int molten_rocks, int clouds, int lines, int has_distortion, int has_shell, int control)
 {
     VecQuad direction[1], up[1], sphere[1], difference[1];
     Moby *object = CreateMoby(MOBY_CLASS_EXPLOSION_3);
-    SpawnState *state;
+    ExplosionVars *state;
     Moby *self;
     char *camera;
     float angle;
@@ -400,40 +382,40 @@ char *explosion_spawn(float size, char *position, int trigger, int kind, int red
         self->rot_rows[0][3] = self->rot_rows[1][3] = self->rot_rows[2][3] = 0.0f;
         /* Both countdowns start together. */
         state->timer = state->life = 60;
-        state->outer = size + size;
-        state->inner = size*4.0f;
-        state->kind = kind;
-        state->red = red;
-        state->green = green;
-        state->blue = blue;
-        state->enabled = enabled;
-        state->extra = extra;
-        state->control = control;
-        state->flags = flags;
-        state->size = size;
+        state->double_scale = scale + scale;
+        state->quadruple_scale = scale*4.0f;
+        state->moon_rocks = moon_rocks;
+        state->silvers = silvers;
+        state->molten_rocks = molten_rocks;
+        state->clouds = clouds;
+        state->lines = lines;
+        state->has_shell = has_shell;
+        state->has_flash = control;
+        state->has_distortion = has_distortion;
+        state->scale = scale;
         qcopy(sphere, object->position);
-        ((float *)sphere)[3] = size*3.0f;
+        ((float *)sphere)[3] = scale*3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
-            state->delay = 10;
-            state->fade = 0.1f;
-            if (fast_vec_dist(position, camera) < 48.0f && trigger != 0) {
-                char *manager = camera - 0x140;
-                *(int *)(manager + 0x16c) = 0;
-                *(volatile float *)(manager + 0x160) = 0.075f;
-                *(volatile int *)(manager + 0x168) = 40;
+            state->flash_frames = 10;
+            state->flash_step = 0.1f;
+            if (fast_vec_dist(position, camera) < 48.0f && shake_camera != 0) {
+                CameraSystem *manager = (CameraSystem *)(camera - 0x140);
+                manager->shake[0].frames_max = 0;
+                manager->shake[0].frames = 40;
+                manager->shake[0].amplitude = 0.075f;
             }
-            if (state->flags != 0) {
+            if (state->has_distortion != 0) {
                 FastVecSub(difference, object->position, g_camera_l00.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference, g_camera_l00.matrix[0]));
                 if ((PI / 2) - angle < DEG(26))
-                    state->flags = 1;
+                    state->has_distortion = 1;
                 else
-                    state->flags = 0;
+                    state->has_distortion = 0;
             }
         } else {
-            state->delay = 0;
-            state->flags = 0;
+            state->flash_frames = 0;
+            state->has_distortion = 0;
         }
         part_spawn_explosion_burst_2_l00(object, (char *)up);
     }
@@ -443,10 +425,10 @@ char *explosion_spawn(float size, char *position, int trigger, int kind, int red
 /* Releases the object's cached handle pair when free and otherwise re-arms the module's tick callback. */
 void explosion_update(Moby *object)
 {
-    PartL16SpawnExplosionBurstVars *handle = object->pvars;
+    ExplosionVars *handle = object->pvars;
 
     if (FastDecTimer(handle) == 0) {
-        FastDecTimer(&handle->delay);
+        FastDecTimer(&handle->flash_frames);
         func_002E6EF8(screen_flash_and_glow_draw_any, object);
     } else {
         DeleteMoby(object);
@@ -736,11 +718,11 @@ void effect_init_transform_record(WorldQuad *record)
 }
 
 /* Creates a blue explosion effect (moby class 5023). It sets up the sizes and timers and shakes the camera when close. */
-char *blue_explosion_spawn(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
+char *blue_explosion_spawn(float scale, char *position, int shake_camera, int moon_rocks, int silvers, int molten_rocks, int clouds, int lines, int has_distortion, int has_shell, int control)
 {
     VecQuad direction[1], up[1], sphere[1], difference[1];
     Moby *object = CreateMoby(MOBY_CLASS_EXPLOSION_RELEASE_HANDLE);
-    SpawnState *state;
+    ExplosionVars *state;
     Moby *self;
     char *camera;
     float angle;
@@ -763,40 +745,40 @@ char *blue_explosion_spawn(float size, char *position, int trigger, int kind, in
         self->rot_rows[0][3] = self->rot_rows[1][3] = self->rot_rows[2][3] = 0.0f;
         /* Both countdowns start together. */
         state->timer = state->life = 60;
-        state->outer = size + size;
-        state->inner = size*4.0f;
-        state->kind = kind;
-        state->red = red;
-        state->green = green;
-        state->blue = blue;
-        state->enabled = enabled;
-        state->extra = extra;
-        state->control = control;
-        state->flags = flags;
-        state->size = size;
+        state->double_scale = scale + scale;
+        state->quadruple_scale = scale*4.0f;
+        state->moon_rocks = moon_rocks;
+        state->silvers = silvers;
+        state->molten_rocks = molten_rocks;
+        state->clouds = clouds;
+        state->lines = lines;
+        state->has_shell = has_shell;
+        state->has_flash = control;
+        state->has_distortion = has_distortion;
+        state->scale = scale;
         qcopy(sphere, object->position);
-        ((float *)sphere)[3] = size*3.0f;
+        ((float *)sphere)[3] = scale*3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
-            state->delay = 10;
-            state->fade = 0.1f;
-            if (fast_vec_dist(position, camera) < 48.0f && trigger != 0) {
-                char *manager = camera - 0x140;
-                *(int *)(manager + 0x16c) = 0;
-                *(volatile float *)(manager + 0x160) = 0.075f;
-                *(volatile int *)(manager + 0x168) = 40;
+            state->flash_frames = 10;
+            state->flash_step = 0.1f;
+            if (fast_vec_dist(position, camera) < 48.0f && shake_camera != 0) {
+                CameraSystem *manager = (CameraSystem *)(camera - 0x140);
+                manager->shake[0].frames_max = 0;
+                manager->shake[0].frames = 40;
+                manager->shake[0].amplitude = 0.075f;
             }
-            if (state->flags != 0) {
+            if (state->has_distortion != 0) {
                 FastVecSub(difference, object->position, g_camera_l00.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference, g_camera_l00.matrix[0]));
                 if ((PI / 2) - angle < DEG(26))
-                    state->flags = 1;
+                    state->has_distortion = 1;
                 else
-                    state->flags = 0;
+                    state->has_distortion = 0;
             }
         } else {
-            state->delay = 0;
-            state->flags = 0;
+            state->flash_frames = 0;
+            state->has_distortion = 0;
         }
         SpawnBurstParticles(object, (char *)up);
     }

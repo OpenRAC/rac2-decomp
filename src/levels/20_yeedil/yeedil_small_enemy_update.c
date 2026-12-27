@@ -52,7 +52,7 @@ void yeedil_small_enemy_update(Moby *moby) {
         if (moby_enters_behavior(moby)) st->turns_left = math_random_int_below(2);
         break;
     case YEEDIL_SMALL_ENEMY_WAS_HIT:
-        hit = moby_dispatch_action_by_kind(moby, &st->reaction.fade.timer);
+        hit = moby_update_hit_reaction(moby, &st->reaction.fade.timer);
         if (hit & 1) {
             st->unk_280 = 0;
             SetDeathBits(moby, 0, 3);
@@ -104,7 +104,7 @@ void yeedil_small_enemy_update(Moby *moby) {
             st->move.accel = accel;
             moby_turn_toward_target_l01(moby, g_hero.motion.pos);
         } else {
-            moby_start_effect_from_entry(moby, fast_arc_tan(
+            moby_turn_to_yaw(moby, fast_arc_tan(
                 g_hero.motion.pos[0] - moby->position[0],
                 g_hero.motion.pos[1] - moby->position[1]));
         }
@@ -206,7 +206,7 @@ void yeedil_small_enemy_init_damage(Moby *moby) {
         st->move.flags |= 0x200;
         st->info.look_range = FloatToInt(8.0f);
         st->info.look_height = FloatToInt(12.0f);
-        st->info.unk_09 = 1;
+        st->info.is_living = 1;
         if (st->info.max_health == 0) {
             st->info.max_health = 3;
             st->info.health = 3.0f;

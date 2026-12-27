@@ -34,8 +34,8 @@ return_value:
 
 extern void SetupGifPaging(int a);
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-int level_run_setup_return_zero_6_l00_us2(void)
+/* Draws the vibration page of the menu. */
+int vibration_page_draw_l00_us2(void)
 {
     SetupGifPaging(0);
     ui_draw_vibration_screen_l00();

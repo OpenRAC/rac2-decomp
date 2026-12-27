@@ -24,7 +24,7 @@ void moby_update_rise_hold_fall_pal(Moby *object)
     case 0:
         if(work->ticks<=0)work->ticks=20;
         ticks=PAL_FRAMES(work->ticks);
-        (*(int *)((char *)work+4))=0;
+        (work->speed)=0;
         work->ticks=ticks;
         work->max_speed=(work->distance+work->distance)/(float)ticks;
         work->acceleration=work->distance*4/(float)(ticks*ticks);
@@ -58,7 +58,7 @@ void moby_update_rise_hold_fall_pal(Moby *object)
         math_step_value_toward_target((float *)(&work->speed),(float *)(&work->speed_change),0,work->acceleration,work->acceleration,work->max_speed);
         break;
     case 4:
-        if(moby_enters_state(object)){work->frames_left=PAL_FRAMES(work->first_ticks);(*(int *)((char *)work+4))=0;}
+        if(moby_enters_state(object)){work->frames_left=PAL_FRAMES(work->first_ticks);(work->speed)=0;}
         if(fast_dec_word_timer((int *)(&work->frames_left)))moby_set_state(object,1,-1);
         break;
     case 5:break;

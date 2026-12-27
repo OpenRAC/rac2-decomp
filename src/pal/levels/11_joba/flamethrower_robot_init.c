@@ -20,16 +20,16 @@ extern int part_spawn_damage_debris_pal(char *, char *, char *);
 void flamethrower_robot_init_pal(Moby *object, int mode, int active) {
     JobaFlamethrowerRobotVars *state = object->pvars;
 
-    state->unk_2E = 1;
-    state->unk_88 = 0;
+    state->info.morph = 1;
+    state->reaction.flags = 0;
     state->unk_2D2 = 1;
-    state->health = state->unk_24;
+    state->info.health = state->info.max_health;
     state->active = active;
     moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
                   PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
     if (object->next_seq != 2)
         anim_start_blended_pal(object, 2, 0, 0);
-    object->unk_7F = 0;
+    object->death_count = 0;
     object->flags = (object->flags | 0x1000) & 0xFFB9;
     object->collision = object->pclass->collision;
     if (state->active != 0) {
@@ -44,14 +44,14 @@ void flamethrower_robot_init_pal(Moby *object, int mode, int active) {
         object->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
     }
     state->mode = mode;
-    state->unk_6A = 0;
-    state->unk_200 = 0;
-    part_spawn_damage_debris_pal(object, state->thresholds, &state->health);
-    if (state->unk_50 != 0) {
-        state->unk_50 = 0;
-        set_moby_color(object, state->unk_54, state->unk_55,
-                      state->unk_56);
-        state->unk_52 = 1;
+    state->reaction.phase = 0;
+    state->aim.moby = 0;
+    part_spawn_damage_debris_pal(object, state->aim.position, &state->info.health);
+    if (state->reaction.fade.timer != 0) {
+        state->reaction.fade.timer = 0;
+        set_moby_color(object, state->reaction.fade.normal[0], state->reaction.fade.normal[1],
+                      state->reaction.fade.normal[2]);
+        state->reaction.fade.goes_back = 1;
     }
 }
 

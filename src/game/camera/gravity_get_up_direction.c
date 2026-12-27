@@ -6,7 +6,7 @@
 
 extern int g_spherical_world_l00 __attribute__((sda));
 
-extern int D_L00_001A8FF4_1 __attribute__((sda));
+extern int g_hollow_world_l00 __attribute__((sda));
 
 
 /* three-way branch on two 32-bit engine flags: one arm calls a helper, one arm calls a three-argument helper, and the third reads a float from a bound table to pick a +1/-1 scale and issues two helper calls; a final call runs only when the third argument is zero. */
@@ -18,7 +18,7 @@ void gravity_get_up_direction(char *origin, char *outDir, int flag)
 
     if (g_spherical_world_l00 == 0) {
         set_vector_unit_z(outDir);
-    } else if (D_L00_001A8FF4_1 != 0) {
+    } else if (g_hollow_world_l00 != 0) {
         vec_compute_flat_direction_from_point(origin, outDir, 1);
     } else {
         sign = 1.0f;

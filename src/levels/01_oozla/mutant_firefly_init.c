@@ -8,11 +8,11 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/math.h"
-#include "globals/firefly_radius_record.h"
+#include "structs/area.h"
 
 extern LevelPath *g_paths_l01[];
 extern int g_level_frame_count_l01;
-extern FireflyRadiusRecord *g_areas_l01;
+extern AreaList *g_areas_l01;
 extern char g_str_firefly_default[] SDATA(D_L01_001AFE38);
 extern void moby_update_floor_and_ceiling_heights(void *);
 
@@ -21,7 +21,7 @@ void mutant_firefly_init(Moby *moby)
 {
     MutantFireflyVars *vars = moby->pvars;
     float radius_value;
-    FireflyRadiusRecord *record;
+    AreaList *areas;
 
     if (!g_level_frame_count_l01) *(s32 *)vars->group_count = 0;
     qcopy(vars->ground_point, moby->position);
@@ -31,16 +31,16 @@ void mutant_firefly_init(Moby *moby)
     vars->info.look_height = FloatToInt(4.0f);
     vars->update_distance = moby->update_dist;
     if (vars->near_record != -1) {
-        record = g_areas_l01;
-        record += vars->near_record;
-        radius_value = record->radius;
+        areas = g_areas_l01;
+        areas = AREA_LIST_AT(areas, vars->near_record);
+        radius_value = areas->areas[0].bounds[3];
     }
     if (radius_value > 0.0f) moby->update_dist = FloatToInt(radius_value + 2.0f);
     vars->update_distance = vars->full_update_distance = moby->update_dist;
     if (vars->far_record != -1) {
-        record = g_areas_l01;
-        record += vars->far_record;
-        radius_value = record->radius;
+        areas = g_areas_l01;
+        areas = AREA_LIST_AT(areas, vars->far_record);
+        radius_value = areas->areas[0].bounds[3];
     }
     if (radius_value > 0.0f) vars->update_distance = FloatToInt(radius_value + 2.0f);
     if (vars->shape_index != -1) path_compute_segment_lengths_l01(g_paths_l01[vars->shape_index]);

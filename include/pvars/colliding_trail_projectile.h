@@ -18,7 +18,7 @@ typedef struct CollidingTrailProjectileVars {
     /* 0x60 */ s32 timer;
     /* 0x64 */ f32 spin;
     /* 0x68 */ f32 spin_speed;
-    /* 0x6C */ u8 pad_6C[0x4];
+    /* 0x6C */ s32 frames_left;
     /* 0x70 */ s32 save_index;
     /* 0x74 */ s32 save_record;
     /* 0x78 */ s32 effect_slot;

@@ -123,7 +123,7 @@ void shooting_enemy_update(Moby *moby)
     case HOVER_ENEMY_IS_HIT:
         if (moby_enters_state(moby) != 0)
             vars->info.hit_timer = 0x3C;
-        damage_flags = moby_dispatch_action_by_kind(moby, &vars->reaction);
+        damage_flags = moby_update_hit_reaction(moby, &vars->reaction);
         if ((damage_flags & 1) || vars->info.health <= 0.0f) {
             part_spawn_explosion_with_sparks(moby, moby->position, -1, 1.0f, 13.0f);
             SetDeathBits(moby, 0, 3);

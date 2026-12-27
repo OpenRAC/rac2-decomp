@@ -375,7 +375,7 @@ s32 g_weapon_experience[16] DATA_SECTION(D_00139868) = {0};
 
 s32 g_sheepinator_experience DATA_SECTION(D_001398A8) = 0;
 
-s32 g_menu_entry_ids[28] DATA_SECTION(D_00139948) = {0};
+s32 g_visited_level_order[28] DATA_SECTION(D_00139948) = {0};
 
 s32 g_map_fill_max_counts[28] DATA_SECTION(D_001399B8) = {0};
 

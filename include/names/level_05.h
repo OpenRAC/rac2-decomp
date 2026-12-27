@@ -21,7 +21,7 @@
 #define g_hollow_world_l05                   D_L05_001A8FF4
 #define g_ui_l05                             D_L05_001A904C
 #define g_level_counter                      D_L05_001A9CD0
-#define g_level_saved_value_l05              D_L05_001A9CD8
+#define g_level_choice_l05                   D_L05_001A9CD8
 #define g_level_step_table                   D_L05_001A9D48
 #define g_billboard_corners_l05              D_L05_001AA250
 #define g_feltzin_reset_callback             D_L05_001AA6A0
@@ -636,7 +636,7 @@
 #define subtitle_set_offset                  func_L05_0030C930
 #define feltzin_init_scene_objects           func_L05_00314E28
 #define level_lookup_step_table              func_L05_00324DB8
-#define level_get_saved_value_and_release    func_L05_003251A0
+#define menu_take_level_choice               func_L05_003251A0
 #define level_set_counter_plus_one           func_L05_003263F8
 #define moby_start_hit_reaction              func_L05_0033D3A0
 #define part_spawn_fading_particle           func_L05_00352B28
@@ -659,14 +659,14 @@
 #define ship_item_find_active_version        func_L05_0037AA88
 #define ship_item_use_ammo                   func_L05_0037AB18
 #define ship_item_add_ammo                   func_L05_0037AB88
-#define hero_get_shield_value                func_L05_0037AC00
+#define hero_get_shield_charge               func_L05_0037AC00
 #define hero_get_shield_limit                func_L05_0037AC40
 #define hero_apply_damage                    func_L05_0037AC80
 #define space_add_ship_speed                 func_L05_0037ADD8
 #define space_get_ship_speed                 func_L05_0037AE28
 #define space_enemy_reset                    func_L05_0037AE40
 #define space_enemy_spawn                    func_L05_0037AEC0
-#define moby_get_sub_object_stored_value     func_L05_0037AFD0
+#define moby_is_flight_active                func_L05_0037AFD0
 #define space_reset_enemy_group              func_L05_0037AFF8
 #define effect_remove_family_mobys           func_L05_0037B108
 #define space_reset_enemy_kinds              func_L05_0037B210
@@ -678,7 +678,7 @@
 #define space_enemy_can_attack               func_L05_0037B888
 #define moby_check_player_in_view_and_range  func_L05_0037B948
 #define moby_clear_links                     func_L05_0037BB28
-#define moby_get_link_value                  func_L05_0037BB90
+#define moby_is_flight_leader                func_L05_0037BB90
 #define moby_is_in_use                       func_L05_0037BBB8
 #define group_free_members_and_self          func_L05_0037BC08
 #define group_swap_with_free_member          func_L05_0037BD40

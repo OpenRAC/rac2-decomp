@@ -32,11 +32,10 @@ typedef struct YeedilMobySet2Vars {
 /* 0x1AEFF0 + 0x39F0 : this symbol is written through $gp (gas emits the
  * gp-relative form because the store sits in the bc1f delay slot), so the
  * file has to be compiled with -G8 and the symbol marked sda. */
-extern float g_black_fade_l20 __attribute__((sda));
 
 /* 0x1AEFF0 + 0x39F0 again, under a second name: gcc must not see the two
  * stores as one dead store, and gas expands this one to lui $at / swc1. */
-extern float D_L20_001B29E0_1;
+extern float g_black_fade_l20;
 
 /* Scales a speed value by 1.2 and caps a stored scale at 1.0 when it gets higher. */
 void moby_set_scaled_speed_capped(Moby *moby) {
@@ -45,7 +44,7 @@ void moby_set_scaled_speed_capped(Moby *moby) {
 
     g_black_fade_l20 = scaledSpeed;
     if (scaledSpeed > 1.0f) {
-        D_L20_001B29E0_1 = 1.0f;
+        g_black_fade_l20 = 1.0f;
     }
 }
 

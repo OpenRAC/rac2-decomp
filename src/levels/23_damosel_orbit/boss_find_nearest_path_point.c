@@ -12,7 +12,7 @@ extern Moby *g_mothership_boss_moby __attribute__((sda));
 
 extern int *g_path_lists[];
 
-extern int mothership_is_value_not_in_slots(int);
+extern int mothership_is_not_scanned(int);
 
 /* copies the entry nearest to arg1 among the objects the measured slots name into arg0 */
 void boss_find_nearest_path_point(char *outPoint, char *nearPos, int onlyAllowed) {
@@ -22,7 +22,7 @@ void boss_find_nearest_path_point(char *outPoint, char *nearPos, int onlyAllowed
     int i;
 
     for (i = 0; i < 0x2F; i++) {
-        if (onlyAllowed == 0 || mothership_is_value_not_in_slots(i) != 0) {
+        if (onlyAllowed == 0 || mothership_is_not_scanned(i) != 0) {
             int *list = g_path_lists[*(int *)(slots + (i << 2))];
             int j;
 

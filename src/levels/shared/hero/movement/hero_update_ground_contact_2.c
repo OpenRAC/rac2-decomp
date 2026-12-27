@@ -49,7 +49,7 @@ void hero_update_ground_contact_l07(void)
     reach = g_hero.capsule_radius * scale;
     if (g_hero.state.control_mode == HERO_MODE_FALL)
         reach = g_hero.capsule_radius * 2.9f;
-    if (hero_is_in_special_kind_or_mode())
+    if (hero_is_in_water())
         reach = 0.0f;
     BuildOffsetVectorPair(start, end, 1, reach, -48.0f);
     if (CollLine(start, end, 2, g_hero.moby, 0)) {

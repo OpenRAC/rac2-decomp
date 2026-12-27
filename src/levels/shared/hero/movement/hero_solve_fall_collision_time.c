@@ -23,10 +23,10 @@ float hero_solve_fall_collision_time(float time, float acceleration, float heigh
         float half;
         if (height < 0.0f) {
             char *pos = (u8 *)state + 0x80;
-            FastVecScale(end, (u8 *)state + 0xF0, time);
+            FastVecScale(end, state->motion.velocity, time);
             end[2] -= (time * time + time) * (acceleration * 0.5f);
             FastVecAdd(end, end, pos);
-            vec_copy(direction, (u8 *)state + 0x80);
+            vec_copy(direction, state->motion.pos);
             coll_push_vector_from_negative_axes(direction, end);
             qcopy(direction, pos);
             if (CollLine(direction, end, 0x322, 0, 0)) {

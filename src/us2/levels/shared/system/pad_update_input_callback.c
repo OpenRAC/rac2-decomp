@@ -34,8 +34,8 @@ return_value:
 
 extern void SetupGifPaging(long);
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-int level_run_setup_return_zero_4_l00_us2(void)
+/* Draws the controls page of the menu. */
+int controls_page_draw_l00_us2(void)
 {
     SetupGifPaging(0);
     ui_draw_controls_screen_l00();

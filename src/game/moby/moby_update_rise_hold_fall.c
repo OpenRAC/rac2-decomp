@@ -17,7 +17,7 @@ void moby_update_rise_hold_fall(Moby *object)
     case 0:
         if(work->ticks<=0)work->ticks=20;
         ticks=work->ticks;
-        (*(int *)((char *)work+4))=0;
+        (work->speed)=0;
         work->max_speed=(work->distance+work->distance)/(float)ticks;
         work->acceleration=work->distance*4/(float)(ticks*ticks);
         surface_grid_build_control(object);
@@ -46,7 +46,7 @@ void moby_update_rise_hold_fall(Moby *object)
         math_step_value_toward_target((float *)(&work->speed),(float *)(&work->speed_change),0,work->acceleration,work->acceleration,work->max_speed);
         break;
     case 4:
-        if(moby_enters_state(object)){(*(int *)((char *)work+4))=0;work->frames_left=work->first_ticks;}
+        if(moby_enters_state(object)){(work->speed)=0;work->frames_left=work->first_ticks;}
         if(fast_dec_word_timer((int *)(&work->frames_left)))moby_set_state(object,1,-1);
         break;
     case 5:break;

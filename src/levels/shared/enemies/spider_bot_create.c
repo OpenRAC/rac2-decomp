@@ -15,7 +15,7 @@
    level's globals through $gp. */
 
 
-extern char *g_global_object_data __attribute__((sda));
+extern char *g_spider_bot_moby __attribute__((sda));
 extern int g_object_effect_slot;
 
 /* Looks the actor up, resets its two state fields, copies the two 16-byte vectors it was
@@ -47,7 +47,7 @@ char *spider_bot_create(char *position, char *velocity)
         euler_rotation_basis(obj->rot_rows, obj->rot);
 
         *(int *)(rec + 0x5C) = 0x7F000000;
-        g_global_object_data = obj;
+        g_spider_bot_moby = obj;
         iv = slot_alloc_for_object(obj, 0);
         *(int *)(rec + 0x6C) = iv;
         *(int *)(rec + 0x70) = slot_alloc_for_object(obj, 4);

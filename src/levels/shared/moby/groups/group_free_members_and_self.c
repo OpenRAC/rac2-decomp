@@ -29,13 +29,13 @@ void group_free_members_and_self(Moby *obj)
 
     if (g_moby_group_lists_l05[obj->group] == 0)
         return;
-    parent = moby_get_motion_data(obj);
+    parent = moby_get_flight_motion(obj);
     p = g_moby_group_lists_l05[obj->group];
     do {
         off = (*p & 0x7FFF) << 8;
-        child = moby_get_motion_data((char *)((u8 *)g_moby_pool_start_l05 + off));
+        child = moby_get_flight_motion((char *)((u8 *)g_moby_pool_start_l05 + off));
         if (moby_is_in_use((char *)((u8 *)g_moby_pool_start_l05 + off)) != 0
-            && moby_get_link_value((char *)((u8 *)g_moby_pool_start_l05 + off)) == 0
+            && moby_is_flight_leader((char *)((u8 *)g_moby_pool_start_l05 + off)) == 0
             && child->group_id == parent->group_id) {
             moby_clear_links((char *)((u8 *)g_moby_pool_start_l05 + off));
             follower_set_state((char *)((u8 *)g_moby_pool_start_l05 + off), 1);
@@ -63,13 +63,13 @@ void group_swap_with_free_member(Moby *obj)
     addr = 0;
     if (g_moby_group_lists_l05[obj->group] == 0)
         return;
-    parent = moby_get_motion_data(obj);
+    parent = moby_get_flight_motion(obj);
     p = g_moby_group_lists_l05[obj->group];
     do {
         off = (*p & 0x7FFF) << 8;
-        child = moby_get_motion_data((char *)((u8 *)g_moby_pool_start_l05 + off));
+        child = moby_get_flight_motion((char *)((u8 *)g_moby_pool_start_l05 + off));
         if (moby_is_in_use((char *)((u8 *)g_moby_pool_start_l05 + off)) != 0
-            && moby_get_link_value((char *)((u8 *)g_moby_pool_start_l05 + off)) == 0
+            && moby_is_flight_leader((char *)((u8 *)g_moby_pool_start_l05 + off)) == 0
             && child->group_id == parent->group_id
             && child->formation_place == 1) {
             addr = (u8 *)g_moby_pool_start_l05 + off;
@@ -78,7 +78,7 @@ void group_swap_with_free_member(Moby *obj)
         t = *(short *)p;
         p++;
     } while (t >= 0);
-    found = moby_get_motion_data(addr);
+    found = moby_get_flight_motion(addr);
     vec_copy(parent, found);
     vec_clear_128(found);
     found->formation_place = 0;

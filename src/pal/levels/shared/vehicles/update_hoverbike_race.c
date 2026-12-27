@@ -13,7 +13,7 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/ui.h"
-/* update_hoverbike_race_pal, the PAL copy of UpdateHoverbikeRace: the same C, where rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename hero_set_move_state_l04 becomes hero_set_move_state_l04_pal; rename level_load_chunk becomes level_load_chunk_pal; rename level_store_value_pair becomes level_store_value_pair_pal; rename UpdateSoundVoices becomes UpdateSoundVoices_pal; rename race_reset_controller becomes race_reset_controller_pal; rename hoverbike_update_rider_entry_state becomes hoverbike_update_rider_entry_state_pal; rename MobyAnimAdvance becomes func_PAL_002A0F68; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal; rename race_update_player_progress becomes race_update_player_progress_pal; rename hoverbike_update_rail_grind_trick becomes hoverbike_update_rail_grind_trick_pal; rename hero_record_play_counters becomes hero_record_play_counters_pal. */
+/* update_hoverbike_race_pal, the PAL copy of UpdateHoverbikeRace: the same C, where rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename hero_set_move_state_l04 becomes hero_set_move_state_l04_pal; rename level_load_chunk becomes level_load_chunk_pal; rename level_store_value_pair becomes level_store_value_pair_pal; rename UpdateSoundVoices becomes UpdateSoundVoices_pal; rename race_reset_controller becomes race_reset_controller_pal; rename hoverbike_update_rider_entry_state becomes hoverbike_update_rider_entry_state_pal; rename MobyAnimAdvance becomes func_PAL_002A0F68; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal; rename race_update_player_progress becomes race_update_player_progress_pal; rename hoverbike_update_rail_grind_trick becomes hoverbike_update_rail_grind_trick_pal; rename hero_record_death becomes hero_record_death_pal. */
 /* update_hoverbike_race_pal, the hoverbike race controller of Barlow and Joba. Its own -G8 unit,
  * built with -g (config/cflags.txt): the line notes give retail's nop pair before case 2's div.s. */
 #include "structs/voice.h"
@@ -72,7 +72,7 @@ extern char g_camera_l04[];
 extern char g_camera_eye_l04[];
 extern CollisionHit g_collision_hit_l04;
 extern float g_fov_tangent_l04 NOT_SDA;
-extern void hero_record_play_counters_pal(void);
+extern void hero_record_death_pal(void);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern int hero_set_move_state_l04_pal(int, int);
 extern int subtitle_request_voice_line_pal(int, int);
@@ -210,7 +210,7 @@ void update_hoverbike_race_pal(Moby *self)
         if (g_current_map_index == LEVEL_JOBA && race_get_course_win_count(0) > 0 && g_item_owned_flags[ITEM_CHARGE_BOOTS] == 0) {
             give_item(0x36);
         } else if (g_current_map_index == LEVEL_BARLOW && race_get_course_win_count(0) > 0) {
-            moby_mark_flag_and_append_to_list(5);
+            level_set_visited(5);
         }
         if (s[0x441] == 0) {
             AttachManipulator(self, 5, s + 0x440);
@@ -507,7 +507,7 @@ void update_hoverbike_race_pal(Moby *self)
                 Q(temp_position, 0) = Q(NODE(index), 0x30);
                 Q(temp_rotation, 0) = Q(NODE(ids->v[I(s, 0x270)]), 0x70);
             } else if (I(s, 0x198) == -1) {
-                hero_record_play_counters_pal();
+                hero_record_death_pal();
                 return;
             } else {
                 Q(temp_position, 0) = Q(NODE(I(s, 0x198)), 0x30);

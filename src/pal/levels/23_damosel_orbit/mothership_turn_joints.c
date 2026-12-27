@@ -13,12 +13,12 @@ extern float g_joint_turn_speed_b __attribute__((sda));
 void mothership_turn_joints_pal(char *moby, float deltaA, float deltaB) {
     MothershipVars *vars = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
 
-    if (vars->unk_4F1 == 0)
-        AttachManipulator(moby, 0x28, (u8 *)vars + 0x4F0);
-    build_axis_rotation_quaternion((u8 *)vars + 0x500, 0, vars->unk_580);
-    vars->unk_580 = fast_subtract_rotations(vars->unk_580, deltaA * g_joint_turn_speed_a * PAL_SPEED(DEG_PER_SEC(1)));
-    if (vars->unk_531 == 0)
-        AttachManipulator(moby, 0x29, (u8 *)vars + 0x530);
-    build_axis_rotation_quaternion((u8 *)vars + 0x540, 0, vars->unk_584);
-    vars->unk_584 = fast_subtract_rotations(vars->unk_584, deltaB * g_joint_turn_speed_b * PAL_SPEED(DEG_PER_SEC(1)));
+    if (vars->joint_a.attached == 0)
+        AttachManipulator(moby, 0x28, &vars->joint_a);
+    build_axis_rotation_quaternion(&vars->joint_a.quat, 0, vars->joint_angle_a);
+    vars->joint_angle_a = fast_subtract_rotations(vars->joint_angle_a, deltaA * g_joint_turn_speed_a * PAL_SPEED(DEG_PER_SEC(1)));
+    if (vars->joint_b.attached == 0)
+        AttachManipulator(moby, 0x29, &vars->joint_b);
+    build_axis_rotation_quaternion(&vars->joint_b.quat, 0, vars->joint_angle_b);
+    vars->joint_angle_b = fast_subtract_rotations(vars->joint_angle_b, deltaB * g_joint_turn_speed_b * PAL_SPEED(DEG_PER_SEC(1)));
 }

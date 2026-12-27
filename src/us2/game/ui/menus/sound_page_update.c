@@ -24,7 +24,7 @@ void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 
-/* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. (USA v2.00) */
+/* Draws the sound page of the menu. */
 int sound_page_draw_us2(void) {
     SetupGifPaging(0);
     ui_draw_sound_screen();
@@ -54,7 +54,7 @@ int progressive_scan_page_update_us2(void) {
     return result;
 }
 
-/* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. (USA v2.00) */
+/* Draws the progressive scan page of the menu. */
 int progressive_scan_page_draw_us2(void) {
     SetupGifPaging(0);
     ui_draw_progressive_scan_screen();

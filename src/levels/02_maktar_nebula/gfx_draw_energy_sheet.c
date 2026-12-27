@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/maktar_nebula_swing_platform.h"
 #include "structs/cuboid.h"
 #include "units.h"
 #include "structs/world_quad.h"
@@ -20,16 +21,6 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarGfxDrawVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x8];
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-} MaktarGfxDrawVars;
-
 extern int g_energy_sheet_textures[2] __attribute__((sda));
 extern float g_energy_sheet_uv_table[][2] SDATA(D_L02_001B0D68);
 extern float g_energy_sheet_uv_second[][2] __attribute__((sda));
@@ -46,7 +37,7 @@ void gfx_draw_energy_sheet(Moby *actor) {
     BlendWeights calculated __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
     float matrix[16] __attribute__((aligned(16)));
-    MaktarGfxDrawVars *state = actor->pvars;
+    MaktarNebulaSwingPlatformVars *state = actor->pvars;
     int i, slice, count;
     float step;
     unsigned int *tint;
@@ -57,8 +48,8 @@ void gfx_draw_energy_sheet(Moby *actor) {
         int layer;
         for (layer = 0; layer < 2; layer++) gfx_init_quad_packet_state(packet + layer, g_energy_sheet_textures[layer], 0, 0x80);
     }
-    calculated.weights[0] = FastSin(state->unk_14) * 0.5f + 0.5f;
-    calculated.weights[1] = FastSin(FastAddRotations(state->unk_14, PI)) * 0.5f + 0.5f;
+    calculated.weights[0] = FastSin(state->beam_angle) * 0.5f + 0.5f;
+    calculated.weights[1] = FastSin(FastAddRotations(state->beam_angle, PI)) * 0.5f + 0.5f;
     blend = calculated;
     count = FloatToInt(FastVecLength(g_cuboids_l02[state->unk_08].axes[1]));
     *(VecQuad *)normal = 0;
@@ -68,14 +59,14 @@ void gfx_draw_energy_sheet(Moby *actor) {
     for (i = 0, vertex = (char *)&packet; i < 4; vertex += 16, i++) {
         uv[i][0] = g_energy_sheet_uv_table[i][0];
         packet[0].uv[i][1] = g_energy_sheet_uv_second[i][0];
-        packet[1].uv[i][0] = g_energy_sheet_uv_table[i+4][0] + state->unk_18;
+        packet[1].uv[i][0] = g_energy_sheet_uv_table[i+4][0] + state->beam_scroll;
         packet[1].uv[i][1] = g_energy_sheet_uv_second[i+4][0];
         tint = g_energy_sheet_tints;
         packet[0].colors[i] = FastTweenColor(g_energy_sheet_colors, tint[0], blend.weights[0]);
         packet[1].colors[i] = FastTweenColor(tint[1], tint[2], blend.weights[1]);
-        if (state->unk_1C < 1.0f) {
-            packet[0].colors[i] = FastTweenColor(packet[0].colors[i] & mask, packet[0].colors[i], state->unk_1C);
-            packet[1].colors[i] = FastTweenColor(packet[1].colors[i] & mask, packet[1].colors[i], state->unk_1C);
+        if (state->beam_fade < 1.0f) {
+            packet[0].colors[i] = FastTweenColor(packet[0].colors[i] & mask, packet[0].colors[i], state->beam_fade);
+            packet[1].colors[i] = FastTweenColor(packet[1].colors[i] & mask, packet[1].colors[i], state->beam_fade);
         }
         qcopy(vertex, normal);
         if (i >= 2) *(float *)vertex = -1.0f; else *(float *)vertex = 1.0f;

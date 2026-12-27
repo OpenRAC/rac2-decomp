@@ -32,6 +32,6 @@ void dobbo_tick_timers_effects_pal(Moby *obj) {
     if (frames < 0xFFFF) {
         obj->state_time = frames + 1;
     }
-    joint_turn_update(obj, (char *)vars + 0x280, 0, 0.0432f, PAL_ACCEL(0.3f));
-    value_set_and_smooth_pal(obj, (char *)vars + 0x360, 0, 1, 1.5f);
+    joint_turn_update(obj, &vars->head_turn, 0, 0.0432f, PAL_ACCEL(0.3f));
+    value_set_and_smooth_pal(obj, &vars->neck_turn.manip.joint, 0, 1, 1.5f);
 }

@@ -13,8 +13,8 @@ typedef struct MaktarNebulaEnergyGateVars {
     /* 0x14 */ s32 cuboid;
     /* 0x18 */ u8 pad_18[0x4];
     /* 0x1C */ f32 visible;
-    /* 0x20 */ s32 phase;
-    /* 0x24 */ f32 unk_24;
+    /* 0x20 */ f32 fade_20;
+    /* 0x24 */ f32 fade_24;
     /* 0x28 */ f32 open_progress;
     /* 0x2C */ f32 angle;
     /* 0x30 */ f32 beam_1;

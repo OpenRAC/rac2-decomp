@@ -58,7 +58,7 @@ void part_spawn_smoke_and_sparks_pal(float *position, int unused, int is_red)
             *(float *)(puff + 0x1C) = IntToFloat(4);
             *(int *)(puff + 4) = 3;
             *(unsigned char *)(puff + 0xA) = 0x30;
-            *(unsigned char *)(puff + 0xB) = *(unsigned char *)((char *)particle + 0xA);
+            *(unsigned char *)(puff + 0xB) = particle->timer;
         }
         speed = math_random_float_range(1.0f, 2.0f);
         pitch = math_random_float_range(0.0f, DEG(80));

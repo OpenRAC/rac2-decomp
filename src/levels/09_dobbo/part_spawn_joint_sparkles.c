@@ -183,8 +183,8 @@ void dobbo_tick_timers_effects(Moby *obj) {
     if (frames < 0xFFFF) {
         obj->state_time = frames + 1;
     }
-    joint_turn_update(obj, (char *)vars + 0x280, 0, 0.03f, 0.3f);
-    joint_turn_set_cheat_scale(obj, (char *)vars + 0x360, 0, 1, 1.5f);
+    joint_turn_update(obj, &vars->head_turn, 0, 0.03f, 0.3f);
+    joint_turn_set_cheat_scale(obj, &vars->neck_turn, 0, 1, 1.5f);
 }
 
 /* Tells every moby of class 3472 in the object's group to raise its alert flag. */
@@ -529,7 +529,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         g_weapon_wheel_slot_six_l09[2] = 0;
         obj->in_view = 1;
         obj->flags &= ~MOBY_HIDDEN;
-        moby_mark_flag_and_append_to_list(10);
+        level_set_visited(10);
         snd_play_indexed(10);
         moby_set_state(obj, OFFER_NPC_IS_DONE, -1);
         save_moby_bytes(&obj->state, 1, obj, 1, &g_level_state_mobys_l09);
@@ -578,9 +578,9 @@ void door_init_slide_motion(char *obj) {
     angle_a = math_fabs(FastVecDot(rotation, g_camera_l09.matrix[0]));
     angle_b = math_fabs(FastVecDot(self->rot_rows[1], g_camera_l09.matrix[0]));
     if (angle_b < angle_a) {
-        vars->unk_14 = 1;
+        vars->first_half = 1;
     } else {
-        vars->unk_14 = 0;
+        vars->first_half = 0;
     }
 }
 

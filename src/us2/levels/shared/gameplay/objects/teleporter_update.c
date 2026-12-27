@@ -84,7 +84,7 @@ void teleporter_update_l02_us2(Moby *object)
         } else if(state->open_amount<1.0f) {
             math_step_value_toward_target(&state->open_amount,&state->rate_b,1.0f,g_teleporter_orbit_speed*PER_SEC_SQ(1),g_teleporter_orbit_accel*PER_SEC_SQ(1),g_teleporter_orbit_rate_limit*PER_SEC(1));
         } else if(g_notice_owner_l02!=11 || !(state->distance>0.25f)) {
-            if(answer==2) {hero_set_move_state_l00_us2(HERO_STATE_STAND_STILL,1);state->unk_34=1.95f;object->state=TELEPORTER_STARTS;}
+            if(answer==2) {hero_set_move_state_l00_us2(HERO_STATE_STAND_STILL,1);state->beam_height=1.95f;object->state=TELEPORTER_STARTS;}
             else if(answer==0) object->state=TELEPORTER_CLOSES;
         }
         teleporter_update_orbiting_children(object);
@@ -99,13 +99,13 @@ void teleporter_update_l02_us2(Moby *object)
             *(u16 *)(*slot+0x34)&=0xFFBE;*(u16 *)(*slot+0x34)|=0x1000;
             *(int *)(*slot+0x98)=((Moby *)*slot)->pclass->collision;slot++;
         } while(--left>=0);
-        if(state->unk_34!=0.0f) {
+        if(state->beam_height!=0.0f) {
             gfx_add_draw_callback_first((DrawCallback)DrawAnimatedEffectQuads,object);
-            ApproachValue(&state->unk_34,0,PER_SEC(4));
+            ApproachValue(&state->beam_height,0,PER_SEC(4));
             break;
         }
             g_hero.hide_hero=1;
-            if(state->unk_38>=0) {moby_set_state(object,TELEPORTER_FADES_OUT,-1);break;}
+            if(state->chunk>=0) {moby_set_state(object,TELEPORTER_FADES_OUT,-1);break;}
             {
                 actor=&g_moby_pool_start_l02[state->primary];
                 if(state->secondary!=-1 && MISSION_IS_DONE(state->secondary_key)) actor=&g_moby_pool_start_l02[state->secondary];
@@ -113,10 +113,10 @@ void teleporter_update_l02_us2(Moby *object)
                 qcopy(&position,actor->position);position.f[2]+=0.2f;
                 hero_reset_position_and_direction(&position,actor->rot,0,1);
                 actor->state=4;
-                data->unk_34=0;data->rate_a=0;data->rate_b=0;
+                data->beam_height=0;data->rate_a=0;data->rate_b=0;
                 data->distance=1;data->open_amount=1;
                 PlayMobySound(1,0,actor);
-                object->state=TELEPORTER_WAITS;state->distance=0;state->open_amount=0;state->rate_a=0;state->rate_b=0;state->unk_34=1.95f;
+                object->state=TELEPORTER_WAITS;state->distance=0;state->open_amount=0;state->rate_a=0;state->rate_b=0;state->beam_height=1.95f;
                 teleporter_update_orbiting_children(object);
             }
         break;
@@ -130,9 +130,9 @@ void teleporter_update_l02_us2(Moby *object)
             *(u16 *)(*slot+0x34)&=0xFFBE;*(u16 *)(*slot+0x34)|=0x1000;
             *(int *)(*slot+0x98)=((Moby *)*slot)->pclass->collision;slot++;
         } while(--left>=0);
-        if(state->unk_34<1.95f) {
+        if(state->beam_height<1.95f) {
             gfx_add_draw_callback_first((DrawCallback)DrawAnimatedEffectQuads,object);
-            ApproachValue(&state->unk_34,1.95f,PER_SEC(4));
+            ApproachValue(&state->beam_height,1.95f,PER_SEC(4));
         } else {
             if(state->open_amount>0.0f) {
                 math_step_value_toward_target(&state->open_amount,&state->rate_a,0.0f,g_teleporter_orbit_speed*PER_SEC_SQ(1),g_teleporter_orbit_accel*PER_SEC_SQ(1),g_teleporter_orbit_rate_limit*PER_SEC(1));
@@ -149,7 +149,7 @@ void teleporter_update_l02_us2(Moby *object)
         state->opacity+=0.02f;g_hero.hide_hero=1;
         if(state->opacity>=1.2f) {
             hero_start_loader_state(0);object->state=TELEPORTER_CLOSES;
-            state->rate_a=0;state->rate_b=0;state->unk_34=0;state->distance=1;state->open_amount=1;
+            state->rate_a=0;state->rate_b=0;state->beam_height=0;state->distance=1;state->open_amount=1;
             PlayMobySound(1,0,object);
         }
         gfx_add_draw_callback_third((DrawCallback)math_store_clamped_complement,object);
@@ -160,10 +160,10 @@ void teleporter_update_l02_us2(Moby *object)
         state->opacity-=0.02f;g_hero.hide_hero=1;
         if(state->opacity<=-0.2f) {
             actor=&g_moby_pool_start_l02[state->primary];
-            actor->state=6;object->state=TELEPORTER_WAITS;state->unk_34=1.95f;
+            actor->state=6;object->state=TELEPORTER_WAITS;state->beam_height=1.95f;
             state->distance=0;state->open_amount=0;state->rate_a=0;state->rate_b=0;
-            if(state->variant>=0) level_load_chunk(state->unk_38,state->variant);
-            else level_load_chunk(state->unk_38,0);
+            if(state->variant>=0) level_load_chunk(state->chunk,state->variant);
+            else level_load_chunk(state->chunk,0);
             qcopy(&position,actor->position);position.f[2]+=0.2f;
             hero_reset_position_and_direction(&position,actor->rot,0x6F,1);
             teleporter_update_orbiting_children(object);

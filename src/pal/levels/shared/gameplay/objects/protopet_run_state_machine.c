@@ -518,7 +518,7 @@ void protopet_run_state_machine_pal(Moby *object)
                 FastVecScale(vars->reaction.velocity, vars->reaction.velocity, 3.0f);
             }
         }
-        flags = moby_dispatch_action_by_kind(object, &vars->reaction.fade.timer);
+        flags = moby_update_hit_reaction(object, &vars->reaction.fade.timer);
         if (object->prev_state == 0xE || object->prev_state == 0xF) {
             f = moby_get_anim_value(object);
             if (object->seq == 0xB && 16.0f < f) {

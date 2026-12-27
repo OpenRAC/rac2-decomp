@@ -22,7 +22,7 @@ int ship_try_start_encounter(Camera *object)
         return 0;
     hero_set_move_state_l00(HERO_STATE_RIDE, 1);
     g_hero.moby->collision = 0;
-    hero_set_objects_flag_bit();
+    hero_hide_mobys();
     g_hero.hide_hero = 1;
     return 1;
 }

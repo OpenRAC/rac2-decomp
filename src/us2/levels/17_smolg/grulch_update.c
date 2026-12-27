@@ -132,7 +132,7 @@ restore_collision:
     case GRULCH_WAS_HIT:
         if(moby_enters_behavior(object) && object->anim_speed<0.0f) object->anim_speed=1.0f;
         if(object->state!=GRULCH_RIDES) {
-            flags=moby_dispatch_action_by_kind(object,&vars->reaction.fade.timer);
+            flags=moby_update_hit_reaction(object,&vars->reaction.fade.timer);
             if(flags&1) {
                 vars->reaction.flags=0;
                 if(object->bolts) SetDeathBits(object,0,3);

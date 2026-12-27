@@ -141,7 +141,7 @@ extern unsigned char g_collection_progress_flags[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l00;
 extern unsigned short g_subtitle_history __attribute__((section(".data")));
 extern int g_weapon_experience[];
-extern int g_menu_choice_table[] MACRO_ADDR;
+extern int g_chosen_items[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 
 extern int g_frame_counter_sda_l00 __attribute__((sda));
@@ -195,7 +195,7 @@ void hero_update_collection_progress(void)
     count = 4;
     {
         int *progress_table = ((int *)&g_hero.level_experience);
-        math_sum_table_entries_under_limit(progress_table, progress_table - 1, &count);
+        nanotech_from_experience(progress_table, progress_table - 1, &count);
     }
     for (j = 0; j < 10; j++)
         if (g_collection_progress_flags[j])
@@ -235,15 +235,15 @@ void hero_update_collection_progress(void)
             if ((g_weapon_experience[item] >> 5) < entry->xp_next || entry->xp_next <= 0)
                 continue;
             if (item == 31 || item == 9 || item == 45) {
-                gfx_set_screen_pair_run_effect(item, (&g_weapon_table_l00[g_item_slot_to_record[item]])->next_row);
+                weapon_upgrade_begin(item, (&g_weapon_table_l00[g_item_slot_to_record[item]])->next_row);
                 continue;
             }
             if (g_hero.items[0].item_id == item) {
                 if (!g_hero.grounded_frames)
                     continue;
-                if (g_menu_choice_table[entry->slot] != item)
+                if (g_chosen_items[entry->slot] != item)
                     continue;
-                gfx_set_screen_pair_run_effect(item, entry->next_row);
+                weapon_upgrade_begin(item, entry->next_row);
                 continue;
             }
         }
@@ -253,12 +253,12 @@ void hero_update_collection_progress(void)
                 continue;
             if (unlocked(entry, item)) {
                 if (owned(item)) {
-                    menu_advance_chain_entry(item);
+                    weapon_next_level(item);
                     item_show_message(item);
                 }
             }
         } else {
-            menu_advance_chain_entry(item);
+            weapon_next_level(item);
             item_show_message(item);
         }
     }

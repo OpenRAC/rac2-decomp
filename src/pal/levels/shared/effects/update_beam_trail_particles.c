@@ -102,7 +102,7 @@ void UpdateBeamTrailParticles_pal(Moby *object)
                 *(float *)(detail + 0x1C) = 20.0f;
                 *(int *)(detail + 4) = 3;
                 detail[10] = 0x7F;
-                detail[11] = *(char *)&effect->timer;
+                detail[11] = effect->timer;
             }
             state += 16;
             life++;

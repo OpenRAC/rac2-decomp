@@ -8,7 +8,7 @@ void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 
-/* Draws a menu page of the first style between SetupGifPaging and DoGifPaging (PAL). */
+/* Draws the gadgets page of the menu. */
 unsigned long long gadgets_page_draw_pal(void)
 {
   SetupGifPaging(0);

@@ -93,7 +93,7 @@ void UpdateJobaDialogueActor(Moby *moby) {
             moby->flags &= ~MOBY_HIDDEN;
             if (!g_has_charge_boots) {
                 give_item(0x36);
-                moby_handle_request_slot_state(0x36);
+                hero_equip_item(0x36);
                 msg_box_show_short_text_id(TEXT_YOU_GOT_THE_CHARGE_BOOTS, -1);
                 if (moby->mission != MISSION_NONE) {
                     if (!MISSION_IS_DONE(moby->mission))

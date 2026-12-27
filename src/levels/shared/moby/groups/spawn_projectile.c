@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/linked_moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -18,12 +19,6 @@
 #include "game/render.h"
 #include "game/particles.h"
 #include "globals/effect_path_node_entry.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DrawMobyLinkQuadsVars {
-    /* 0x00 */ u8 pad_00[0x4A];
-    /* 0x4A */ s16 unk_4A;
-} DrawMobyLinkQuadsVars;
 
 /* The 16-byte value of SpawnProjectile's vectors, the projectile's own variables and the game's
  * collision result. */
@@ -176,7 +171,7 @@ void seeker_spawn_impact_sparks(void *unused, void *position)
             particle->draw_range=FloatToInt(4.0f)+64;
             *(int *)(payload+4)=2;
             payload[10]=127;
-            payload[11]=*(unsigned char *)(((char *)particle)+0xA);
+            payload[11]=particle->timer;
         }
     }
     { int n=16;
@@ -191,7 +186,7 @@ void seeker_spawn_impact_sparks(void *unused, void *position)
             particle->spin=math_random_int_below(255);
             *(int *)(payload+4)=2;
             payload[10]=127;
-            payload[11]=*(unsigned char *)(((char *)particle)+0xA);
+            payload[11]=particle->timer;
         }
     }
     }
@@ -212,7 +207,7 @@ void DrawMobyLinkQuads(Moby *moby)
 {
     WorldQuad q;
     LinkQuadVector left, right, diff, pos, tmp;
-    DrawMobyLinkQuadsVars *vars = moby->pvars;
+    LinkedMobyVars *vars = moby->pvars;
     Moby *other;
     int n, i;
 

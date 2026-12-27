@@ -69,7 +69,7 @@ void endako_help_voice_update_pal(Moby *entity) {
                 state_set_flag_one();
                 entry = &g_cuboids_l03[0][state->reset_cuboid];
                 hero_reset_position_and_direction_pal(entry->position,entry->rotation,0,1);
-                moby_handle_request_slot_state(13);
+                hero_equip_item(13);
             }
             if (g_player_bolts.has_swingshot) {
                 for(id_list=g_moby_group_lists_l03[state->condition_list];

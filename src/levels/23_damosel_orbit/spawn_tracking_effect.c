@@ -62,7 +62,7 @@ u8 *SpawnTrackingEffect(Moby *src, VecQuad *pos, u8 *target, s32 track_moby, s32
         *(VecQuad *)obj->rot_rows[1] = row1;
         row2 = *(VecQuad *)src->rot_rows[2];
         *(VecQuad *)obj->rot_rows[2] = row2;
-        *(u8 **)&vars->owner = src;
+        vars->owner = src;
         qcopy(obj->position, pos);
         vars->timer = 0x96;
         obj->scale = obj->scale + obj->scale;

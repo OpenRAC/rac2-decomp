@@ -27,10 +27,10 @@ void hoverbike_update_rider_entry_state_pal(Moby *obj, HoverbikeRacerVars *aux) 
     int none;
 
     if (g_race_state_flag_c_2_l04 != 0 && g_race_time_ticks < 10 && (g_pad_state.held & PAD_CROSS)) {
-        aux->start_delay = 200;
-        aux->unk_650 = 200;
-        if (snd_is_voice_playing_for_owner(obj, aux->crash_effect) == 0) {
-            aux->crash_effect = PlayMobySound(15, 4, obj);
+        aux->pad_boost_time = 200;
+        aux->pad_boost_length = 200;
+        if (snd_is_voice_playing_for_owner(obj, aux->boost_voice) == 0) {
+            aux->boost_voice = PlayMobySound(15, 4, obj);
         }
         g_race_state_flag_c_2_l04 = 0;
     }

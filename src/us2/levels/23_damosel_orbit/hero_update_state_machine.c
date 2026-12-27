@@ -126,7 +126,7 @@ extern float g_hero_distance_speed_params[][4] __attribute__((sda));
 extern s32 coll_sweep_from_object(u8 *object, const Vec4A *position, s32 mask, float radius, float strength, float direction_scale, s32 type, s32 kind, s32 last);
 extern void charged_shot_spawn_or_move(u8 *object, const Vec4A *position, s32 alternate);
 extern void vec_add_transformed_point(u8 *object, Vec4A *out, float x, float y, float z);
-extern s32 math_update_angle_and_blend(float *angle, s32 first_color, s32 second_color, float step);
+extern s32 color_pulse(float *angle, s32 first_color, s32 second_color, float step);
 extern s32 Spline_AdvanceByDistance(void *path, Vec4A *out, s32 *index, float *fraction, float step, s32 wrap);
 extern void hero_apply_reference_tilt_rotation(const Vec4A *input, Vec4A output_matrix[4], s32 mode,
                             float first, float second, float third);
@@ -543,7 +543,7 @@ case HERO_STATE_SWIM: case HERO_STATE_SWIM_IDLE: case HERO_STATE_HYDRO_PACK_DASH
         rate=g_hero.swim_yaw_rate*FastCos(angle)*-7.0f;
     }
     math_approach_with_velocity(((void *)&*(u8 *)g_hero.motion.rot), rate, ((void *)&*(u8 *)((char *)&g_hero + 0xA24)), 0.007f, 0.17f, DEG_PER_SEC(70), 0);
-    cam_set_limits_second(0.009f,0.22f);cam_set_limits_third(0.04f,0.2f);cam_set_limits_fourth(0.02f,0.2f);
+    hero_set_neck_joint_limits(0.009f,0.22f);hero_set_head_base_joint_limits(0.04f,0.2f);hero_set_head_joint_limits(0.02f,0.2f);
     g_hero_joint_eases_l23[HERO_JOINT_NECK].rot_target.f[1]=pitch_change*47.0f;g_hero_joint_eases_l23[HERO_JOINT_NECK].rot_target.f[2]=rate*1.5f;g_hero_joint_eases_l23[HERO_JOINT_NECK].rot_target.f[0]=rate*1.4f;
     if (g_hero_joint_eases_l23[HERO_JOINT_NECK].rot_target.f[1]>DEG(50)) g_hero_joint_eases_l23[HERO_JOINT_NECK].rot_target.f[1]=DEG(50);
     else if (g_hero_joint_eases_l23[HERO_JOINT_NECK].rot_target.f[1]< -DEG(50)) g_hero_joint_eases_l23[HERO_JOINT_NECK].rot_target.f[1]=-DEG(50);
@@ -685,7 +685,7 @@ case HERO_STATE_WAIT_FOR_ITEM_RELEASE_THEN_IDLE:
     if (next_animation!=-1 && g_hero.moby->seq!=HERO_ANIM_ITEM_RELEASE)
         set_hero_animation(next_animation,0,(float)blend);
     else if ((g_hero.moby->anim_flags&2) && g_hero.moby->seq==HERO_ANIM_ITEM_RELEASE)
-        set_hero_animation(shop_get_entry_for_state(0),0,5.0f);
+        set_hero_animation(hero_get_idle_anim_l22(0),0,5.0f);
     break;
 }
 
@@ -1375,9 +1375,9 @@ case HERO_STATE_CHARGE_BOOTS:
                              &(*(Vec4A *)g_hero.motion.pos), &workspace.state_7b.impulse, 1.0f);
         }
     }
-    cam_set_limits_first(0.017f, 0.3f);
-    cam_set_limits_third(0.025f, 0.3f);
-    cam_set_limits_fourth(0.03f, 0.27f);
+    hero_set_base_joint_limits(0.017f, 0.3f);
+    hero_set_head_base_joint_limits(0.025f, 0.3f);
+    hero_set_head_joint_limits(0.03f, 0.27f);
     shape = turn * 27.0f;
     if (1.7f < shape) shape = 1.7f;
     else if (shape < -1.7f) shape = -1.7f;
@@ -1389,10 +1389,10 @@ case HERO_STATE_CHARGE_BOOTS:
 
     case HERO_STATE_ICE_RUN:
         hero_steer_reference_point();
-        cam_set_limits_first(0.04f, 0.2f);
-        cam_set_limits_second(0.04f, 0.2f);
-        cam_set_limits_third(0.04f, 0.2f);
-        cam_set_limits_fourth(0.02f, 0.2f);
+        hero_set_base_joint_limits(0.04f, 0.2f);
+        hero_set_neck_joint_limits(0.04f, 0.2f);
+        hero_set_head_base_joint_limits(0.04f, 0.2f);
+        hero_set_head_joint_limits(0.02f, 0.2f);
         if (entry_object->next_seq == 0x37) {
             f32 t = g_hero.motion.yaw_error;
             if (t > 1.4f) t = 1.4f;
@@ -1450,9 +1450,9 @@ case HERO_STATE_CHARGE_BOOTS:
         t = d * 9.0f;
         math_approach_with_velocity(g_hero.motion.rot, t * 0.5f, &g_hero.roll_spring_velocity, 0.007f, 0.17f, DEG_PER_SEC(70), 0);
         math_approach_with_velocity(&g_hero.motion.rot[1], -g_hero.slide_pitch, &g_hero.slide_pitch_vel, 0.035f, 0.3f, DEG_PER_SEC(110), 0);
-        cam_set_limits_second(0.009f, 0.22f);
-        cam_set_limits_third(0.04f, 0.2f);
-        cam_set_limits_fourth(0.02f, 0.2f);
+        hero_set_neck_joint_limits(0.009f, 0.22f);
+        hero_set_head_base_joint_limits(0.04f, 0.2f);
+        hero_set_head_joint_limits(0.02f, 0.2f);
         g_hero_joint_eases_l23[HERO_JOINT_NECK].rot_target.f[2] = t * 2.1f;
         g_hero_joint_eases_l23[HERO_JOINT_NECK].rot_target.f[0] = t * 3.5f;
         break;
@@ -1527,7 +1527,7 @@ case HERO_STATE_GRIND: case HERO_STATE_GRIND_JUMP: case HERO_STATE_GRIND_RAIL_TR
                 heading=fast_subtract_rotations(g_hero.rail_dir_yaw,heading)*0.47f;
                 if (heading>DEG(45)) heading=DEG(45);
                 if (heading< -DEG(45)) heading=-DEG(45);
-                cam_set_limits_first(0.03f,0.2f);
+                hero_set_base_joint_limits(0.03f,0.2f);
                 if (g_hero.grind_anim_variant) g_hero_joint_eases_l23[HERO_JOINT_BASE].rot_target.f[1]=-heading;
                 else g_hero_joint_eases_l23[HERO_JOINT_BASE].rot_target.f[1]=heading;
             }
@@ -1539,9 +1539,9 @@ case HERO_STATE_GRIND: case HERO_STATE_GRIND_JUMP: case HERO_STATE_GRIND_RAIL_TR
         if (type_allows_pose) {
             u8 *pose_hero=&g_hero;
             float pose_scale=0.3f;
-            cam_set_limits_fourth(0.017f,0.3f);
-            cam_set_limits_second(0.027f,pose_scale);
-            cam_set_limits_third(0.027f,pose_scale);
+            hero_set_head_joint_limits(0.017f,0.3f);
+            hero_set_neck_joint_limits(0.027f,pose_scale);
+            hero_set_head_base_joint_limits(0.027f,pose_scale);
             if (g_hero.grind_look_moby) {
                 float angle,side_scale;
                 FastVecSub(&workspace.state_27.u.d.displacement,g_hero.grind_look_moby->position,g_hero.motion.pos);
@@ -1831,7 +1831,7 @@ case HERO_STATE_LEVITATOR:
     float elevation, factor, step;
     snd_update_slot_object(4, g_hero.moby, 13);
     phase = math_lerp_int(720, 180, g_hero.levitator_power * 0.02f);
-    color = math_update_angle_and_blend(&g_hero.levitator_gauge_angle, 0x60ffffff, 0x40ffc0a0,
+    color = color_pulse(&g_hero.levitator_gauge_angle, 0x60ffffff, 0x40ffc0a0,
                              (float)phase * DEG_PER_SEC(1));
     gauge_popup_show(2, color, 0, 1.0f - g_hero.levitator_power * 0.02f);
     held = g_pad_state.held & PAD_CROSS;

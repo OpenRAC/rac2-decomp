@@ -1038,7 +1038,7 @@
 #define arena_pick_nearest_attackers            func_L02_003FBCF8
 #define arena_set_current_boss                  func_L02_003FC020
 #define arena_get_camera_point                  func_L02_003FC098
-#define arena_get_state_word                    func_L02_003FC0B8
+#define arena_get_wave                          func_L02_003FC0B8
 #define arena_take_enemy_quota                  func_L02_003FC0D0
 #define IncrementMaktarTypeCounter              func_L02_003FC1B0
 #define moby_set_anim_type_three                func_L02_003FC248

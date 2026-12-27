@@ -21,23 +21,11 @@
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaSmasherRobotVars {
     /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x8];
-    /* 0x2E */ u8 unk_2E;
-    /* 0x2F */ u8 pad_2F[0x21];
-    /* 0x50 */ s16 unk_50;
-    /* 0x52 */ s16 unk_52;
-    /* 0x54 */ u8 unk_54;
-    /* 0x55 */ u8 unk_55;
-    /* 0x56 */ u8 unk_56;
-    /* 0x57 */ u8 pad_57[0x13];
-    /* 0x6A */ u8 unk_6A;
-    /* 0x6B */ u8 pad_6B[0x1D];
-    /* 0x88 */ s16 unk_88;
-    /* 0x8A */ u8 pad_8A[0x176];
-    /* 0x200 */ s32 unk_200;
-    /* 0x204 */ u8 pad_204[0x2C6];
+    /* 0x20 */ TargetInfo info;
+    /* 0x50 */ HitReaction reaction;
+    /* 0x100 */ u8 pad_100[0xF0];
+    /* 0x1F0 */ AimTarget aim;
+    /* 0x210 */ u8 pad_210[0x2BA];
     /* 0x4CA */ s16 unk_4CA;
     /* 0x4CC */ u8 pad_4CC[0x4];
     /* 0x4D0 */ s16 mode;
@@ -273,7 +261,7 @@ void security_robot_init(Moby *object, int mode, int active) {
                   DEG(0.2f), PER_SEC(DEG(1440)));
     state->reaction.phase = 0;
     state->info.morph = 1;
-    object->unk_7F = 0;
+    object->death_count = 0;
     object->flags = (object->flags | 0x1000) & 0xFFB9;
     object->collision = object->pclass->collision;
     if (state->active != 0) {
@@ -435,13 +423,13 @@ void smasher_robot_init(Moby *object, int mode, int active) {
     int i;
 
     state->unk_4CA = 0;
-    state->unk_88 = 0;
-    state->unk_2E = 1;
-    state->unk_20 = state->unk_24;
+    state->reaction.flags = 0;
+    state->info.morph = 1;
+    state->info.health = state->info.max_health;
     state->active = active;
     moby_set_controller_speed_limits(object, PER_SEC_SQ(16), PER_SEC(8),
                   DEG_PER_SEC(4), PER_SEC(DEG(360)));
-    object->unk_7F = 0;
+    object->death_count = 0;
     object->flags = (object->flags | 0x1000) & 0xFFB9;
     object->collision = object->pclass->collision;
     if (state->active != 0) {
@@ -455,9 +443,9 @@ void smasher_robot_init(Moby *object, int mode, int active) {
         object->in_view = 1;
         object->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
     }
-    state->unk_6A = 0;
+    state->reaction.phase = 0;
     collision = (char *)state + 0x1F0;
-    health = &state->unk_20;
+    health = &state->info.health;
     for (i = 0; i < 2; i++) {
         slot = (char **)((char *)state + 0x4A0 + i * 4);
         if (*slot != 0) {
@@ -467,13 +455,13 @@ void smasher_robot_init(Moby *object, int mode, int active) {
         }
     }
     state->mode = mode;
-    state->unk_200 = 0;
+    state->aim.moby = 0;
     part_spawn_damage_debris(object, collision, health);
-    if (state->unk_50 != 0) {
-        state->unk_50 = 0;
-        set_moby_color(object, state->unk_54, state->unk_55,
-                      state->unk_56);
-        state->unk_52 = 1;
+    if (state->reaction.fade.timer != 0) {
+        state->reaction.fade.timer = 0;
+        set_moby_color(object, state->reaction.fade.normal[0], state->reaction.fade.normal[1],
+                      state->reaction.fade.normal[2]);
+        state->reaction.fade.goes_back = 1;
     }
 }
 
@@ -608,7 +596,7 @@ void flamethrower_robot_init(Moby *object, int mode, int active) {
                   DEG_PER_SEC(4), PER_SEC(DEG(360)));
     if (object->next_seq != 2)
         anim_start_blended(object, 2, 0, 0);
-    object->unk_7F = 0;
+    object->death_count = 0;
     object->flags = (object->flags | 0x1000) & 0xFFB9;
     object->collision = object->pclass->collision;
     if (state->active != 0) {

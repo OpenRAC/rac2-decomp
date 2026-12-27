@@ -338,7 +338,7 @@ void patrol_drone_update_pal(Moby *obj)
                 particle->timer = 50;
                 *(int *)((u8 *)extra + 4) = 2;
                 *(u8 *)((u8 *)extra + 0xA) = 0x60;
-                *(u8 *)((u8 *)extra + 0xB) = *(u8 *)((u8 *)particle + 0xA);
+                *(u8 *)((u8 *)extra + 0xB) = particle->timer;
             }
         }
         moby_rebuild_frame_if_visible(obj);

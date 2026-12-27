@@ -28,8 +28,8 @@ void part_start_timed_sequence_pal(Moby *moby)
     SetCamera5Pose((char *)&g_camera_pose_table + (sequence->chosen << 4),
                 (char *)&g_camera_pose_target_table + (sequence->chosen << 4), 1, 0, 0);
     SetCamera5Mode(2, PAL_FRAMES(*(s32 *)((char *)&g_camera_mode_table + (sequence->chosen << 2))));
-    object_copy_vector_to_selected((char *)&g_selected_object_vec_table + (sequence->chosen << 4));
-    cam_set_state_rotation((char *)&g_camera_rotation_table + (sequence->chosen << 4));
+    cam_set_pose_position((char *)&g_selected_object_vec_table + (sequence->chosen << 4));
+    cam_set_pose_rotation((char *)&g_camera_rotation_table + (sequence->chosen << 4));
     hero_set_move_state_l18_pal(HERO_STATE_STAND_STILL, 1);
     sequence->is_active = 1;
 }

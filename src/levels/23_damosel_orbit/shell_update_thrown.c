@@ -25,7 +25,7 @@ typedef struct ShellVars {
     /* 0x1C */ s32 unk_1C;
 } ShellVars;
 
-extern int mothership_is_value_not_in_slots(int);
+extern int mothership_is_not_scanned(int);
 
 extern const int g_moby_idle_link_count __attribute__((sda));
 
@@ -172,7 +172,7 @@ void moby_reset_idle_clear_links(Moby *moby) {
 
 /* Finds the path point nearest to a probe point 4 units from the moby on its far side from the
    hero. Each closer point found pushes its piece into the moby's history and stores the point
-   number at pvars+0x2B6; only_allowed skips pieces that mothership_is_value_not_in_slots rejects. */
+   number at pvars+0x2B6; only_allowed skips pieces that mothership_is_not_scanned rejects. */
 void SelectNearestPathNode(Moby *moby, int only_allowed) {
     struct {
         VecQuad a;
@@ -193,7 +193,7 @@ void SelectNearestPathNode(Moby *moby, int only_allowed) {
         int *path;
         int k;
 
-        if (only_allowed != 0 && mothership_is_value_not_in_slots(i) == 0)
+        if (only_allowed != 0 && mothership_is_not_scanned(i) == 0)
             continue;
         path = g_path_lists[g_path_piece_table[i]];
         for (k = 0; k < *path; k++) {
@@ -208,7 +208,7 @@ void SelectNearestPathNode(Moby *moby, int only_allowed) {
     }
 }
 
-extern int mothership_is_value_not_in_slots(int);
+extern int mothership_is_not_scanned(int);
 
 /* Lists the numbers of all bits that are set in a 64-bit mask, optionally skipping the ones that are not allowed. Returns how many were found. */
 int math_list_set_bit_indices(int moby, unsigned long long mask, int *out_ids, int only_allowed) {
@@ -218,7 +218,7 @@ int math_list_set_bit_indices(int moby, unsigned long long mask, int *out_ids, i
 
     while (i < 0x40) {
         if (mask & 1) {
-            if (only_allowed == 0 || mothership_is_value_not_in_slots(i) != 0) {
+            if (only_allowed == 0 || mothership_is_not_scanned(i) != 0) {
                 *next_id = i;
                 count++;
                 next_id++;

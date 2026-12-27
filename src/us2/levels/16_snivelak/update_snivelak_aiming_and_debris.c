@@ -148,7 +148,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         break;
     case 3:
         if (!state->third_part_lost)
-            moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
+            moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                 g_hero.motion.pos[1] - moby->position[1]));
         if (path_follow_points(moby, moby->position, 0.0f, 0.0f)) {
             if (state->first_zone != -1) {
@@ -185,7 +185,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         break;
     case 6:
-        moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]));
         if (path_check_entry_for_moby(moby, state->first_zone) &&
             state->second_zone != -1) moby_set_state(moby, SNIVELAK_CRAFT_FLIES_TO_SECOND_ZONE, -1);
@@ -218,7 +218,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         }
         break;
     case 7:
-        moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]));
         if (path_check_entry_for_moby(moby, state->second_zone) &&
             state->first_zone != -1) moby_set_state(moby, SNIVELAK_CRAFT_FLIES_TO_FIRST_ZONE, -1);
@@ -260,7 +260,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         if (state->first_zone != -1) moby_set_state(moby, SNIVELAK_CRAFT_FLIES_TO_FIRST_ZONE, -1);
         break;
     case 5:
-        moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]));
         pitchField5 = &moby->rot[1];
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),

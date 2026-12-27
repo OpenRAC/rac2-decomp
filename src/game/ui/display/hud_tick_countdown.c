@@ -70,7 +70,7 @@ extern HudTexture *g_hud_images;
 /* Looks up the picture number for an icon and frame, or gives zero when it is missing. */
 int GetIconFrame(int key, int index)
 {
-    int number = hud_find_entry_index(key);
+    int number = hud_find_icon_index(key);
     unsigned short *row = (unsigned short *)(number * 8 + (unsigned int)g_hud_icons);
     if (row[0] == 65535)
         return 0;

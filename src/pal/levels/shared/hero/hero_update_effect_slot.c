@@ -160,8 +160,8 @@ void hero_restart_in_mode_pal(int mode, int entryId, void *mobyArg) {
     moby_trail_end(hero + 0x1A30);
     *(int *)(*(int *)(hero + 0x2290) + 0x9C) = -1;
     if (mode != 4 || *(u8 *)(hero + 0x22B4) != mode)
-        hero_set_objects_flag_bit();
-    hero_clear_tracked_slots();
+        hero_hide_mobys();
+    hero_stop_slot_sounds();
     attachment_reset_all();
     {
         char *heroAfter = g_hero;

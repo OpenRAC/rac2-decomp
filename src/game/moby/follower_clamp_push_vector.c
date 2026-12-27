@@ -34,7 +34,7 @@ void follower_clamp_push_vector(Moby *owner)
 
     if (scene_get_state_word() != 0)
         return;
-    object = moby_get_motion_data((unsigned char *)owner);
+    object = moby_get_flight_motion((unsigned char *)owner);
     if (object == 0)
         return;
     pos = object->goal;

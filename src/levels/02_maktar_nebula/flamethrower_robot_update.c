@@ -24,7 +24,7 @@
  * g_hero.motion.pos), qcopy() for the matrix row copy, the g_particle_texture_table_l02
  * palette struct (+0x5C), the tail = part + 0x20 local, separate loop counters,
  * cam_hook_return_minus_one taking one argument, coll_sweep_from_object with its first float before the int,
- * int flags from moby_dispatch_action_by_kind, and an explicit goal = state + 0x2C0 local.
+ * int flags from moby_update_hit_reaction, and an explicit goal = state + 0x2C0 local.
  */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -38,7 +38,7 @@ extern char *arena_get_camera_point(char *);
 extern void robot_pick_random_walk_target(u8 *, void *);
 extern void flamethrower_robot_save_state_turn(u8 *);
 extern void flamethrower_robot_knock_out(u8 *);
-extern s32 arena_get_state_word(char *);
+extern s32 arena_get_wave(char *);
 extern s32 robot_turn_toward_target(u8 *);
 extern s32 coll_sweep_from_object(void *, void *, float, u32, float, float, s32, s32, s32);
 extern void flamethrower_robot_update_hit_effects(u8 *);
@@ -122,7 +122,7 @@ void flamethrower_robot_update_l02(Moby *object)
         break;
     }
     case FLAMETHROWER_ROBOT_WAS_HIT: {
-        s32 flags = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
+        s32 flags = moby_update_hit_reaction(object, &state->reaction.fade.timer);
         if ((object->seq == 16 && math_random_int_below(30) == 0) || (flags & 1)) {
             moby_set_anim_type_three(object, 0, -1);
             flamethrower_robot_knock_out(object);
@@ -142,7 +142,7 @@ void flamethrower_robot_update_l02(Moby *object)
             if (object->next_seq != 10) anim_start_blended(object, 10, 0, 10);
             object->command = 1;
         } else if (object->command == 1) {
-            if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent))) {
+            if (coll_point_inside_record_volume(object->position, arena_get_wave(object->parent))) {
                 moby_set_state(object, FLAMETHROWER_ROBOT_WALKS_ABOUT, FLAMETHROWER_ROBOT_WAITS);
                 state->move.area_path = cam_hook_return_minus_one(object->parent);
             }

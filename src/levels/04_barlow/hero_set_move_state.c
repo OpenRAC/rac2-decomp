@@ -121,7 +121,7 @@ s32 hero_set_move_state_l04(s32 action, s32 animate) {
         if (g_hero.items[0].item_id == ITEM_BLITZ_GUN) cancel_hero_item_animation();
         g_hero.hover_active = 0;
         g_hero.idle_look_timer = math_random_int_range(50, 100);
-        hero_clear_slot_records();
+        hero_reset_idle_look();
         if (g_hero.vehicle_mode) { hero_start_move_state_walk_or_run(0); return 1; }
         vec_copy(g_hero.motion.momentum, g_hero.motion.resolved_velocity);
         if (g_hero.on_ice_ground && vec_length_xy(g_hero.motion.momentum) > PER_SEC_SQ(30)) { hero_set_move_state_l04(HERO_STATE_ICE_RUN, 1); return 0; }
@@ -702,7 +702,7 @@ s32 hero_set_move_state_l04(s32 action, s32 animate) {
             if (animate) {
                 blend_14 = g_hero.state.prev == HERO_STATE_HIGH_JUMP && g_hero.state.prev_timer < 42 ? 17 : 11;
                 set_hero_animation(HERO_ANIM_WRENCH_SLAM, 4, (f32)blend_14);
-                held_moby_14 = hero_get_slot_object(0);
+                held_moby_14 = hero_slot_moby(0);
                 if (moby_is_wrench(held_moby_14)) anim_start_blended(held_moby_14, 10, 4, blend_14 + 2);
             }
             break;
@@ -765,7 +765,7 @@ s32 hero_set_move_state_l04(s32 action, s32 animate) {
             }
             start_frame /= 2;
             set_hero_animation(combo_step + HERO_ANIM_WRENCH_COMBO, start_frame, (f32)blend_13);
-            held_moby_13 = hero_get_slot_object(0);
+            held_moby_13 = hero_slot_moby(0);
             if (moby_is_wrench(held_moby_13)) anim_start_blended(held_moby_13, combo_step + 3, start_frame, blend_13);
         }
         break;
@@ -871,9 +871,9 @@ s32 hero_set_move_state_l04(s32 action, s32 animate) {
     if ((u32)(g_hero.state.control_mode - 13) > 2 && (g_hero.state.current != HERO_STATE_FALL || g_hero.state.prev != HERO_STATE_GRAPPLE_PULL) &&
         g_hero.items[1].item_id == ITEM_GRINDBOOTS && g_hero.saved_item[1]) g_hero.restore_item[1] = ITEM_PLAIN_PACK;
     if (g_hero.state.control_mode == HERO_MODE_DYING) { cancel_hero_item_animation(); g_hero.item_use_locked = 1; }
-    if ((!hero_is_in_special_kind_or_mode() || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE) &&
+    if ((!hero_is_in_water() || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE) &&
         (g_hero.water_surface_z < g_camera_l04.pos[2] || g_hero.state.control_mode == HERO_MODE_IDLE)) g_camera_l04.in_water = 0;
-    if (g_hero.state.control_mode != g_hero.state.prev_control_mode) hero_clear_tracked_slots();
+    if (g_hero.state.control_mode != g_hero.state.prev_control_mode) hero_stop_slot_sounds();
     g_hero.state_timer = 0;
     g_hero.step_frames = 0;
     if (g_hero.state.control_mode != g_hero.state.prev_control_mode) g_hero.control_mode_timer = 0;

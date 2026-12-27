@@ -47,5 +47,5 @@ void ship_build_trail_slices_pal(void)
         }
     }
     if (g_scene_playback_state_l01.frame >= 0x4DE)
-        *(s32 *)&g_scene_playback_state_l01.capture = 0;
+        g_scene_playback_state_l01.capture = 0;
 }

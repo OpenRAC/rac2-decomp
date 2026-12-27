@@ -49,9 +49,9 @@ extern int option_list_get_selected(unsigned char *);
 
 
 
-extern char *D_L00_001A904C_3 __attribute__((sda));
+extern char *g_ui_l00 __attribute__((sda));
 
-extern void func_L00_0042C360_1(char *a, int b);
+extern void label_set_alignment_l00(char *a, int b);
 
 extern void func_003495D8_1(char *o, int n, float a, float b, float c, float d, float e);
 
@@ -337,11 +337,11 @@ void choice_list_set_mode(UiChoiceList *menu, s32 value) { menu->mode = value; }
 /* Loads five menu sprites from the shared sprite data, one for each given value. */
 void choice_list_set_images(UiChoiceList *menu, int *spriteIds)
 {
-    sprite_set_image(&menu->back,       D_L00_001A904C_3 + 0x8710, spriteIds[0]);
-    sprite_set_image(&menu->border, D_L00_001A904C_3 + 0x8710, spriteIds[2]);
-    sprite_set_image(&menu->frame,  D_L00_001A904C_3 + 0x8710, spriteIds[4]);
-    sprite_set_image(&menu->lines, D_L00_001A904C_3 + 0x8710, spriteIds[8]);
-    sprite_set_image(&menu->highlight, D_L00_001A904C_3 + 0x8710, spriteIds[6]);
+    sprite_set_image(&menu->back,       g_ui_l00 + 0x8710, spriteIds[0]);
+    sprite_set_image(&menu->border, g_ui_l00 + 0x8710, spriteIds[2]);
+    sprite_set_image(&menu->frame,  g_ui_l00 + 0x8710, spriteIds[4]);
+    sprite_set_image(&menu->lines, g_ui_l00 + 0x8710, spriteIds[8]);
+    sprite_set_image(&menu->highlight, g_ui_l00 + 0x8710, spriteIds[6]);
 }
 
 /* Stores a value in a slot of a small table in the menu. */
@@ -355,7 +355,7 @@ void choice_list_set_texts(UiChoiceList *menu, int count, int *iconIds)
 
     menu->count = count;
     for (i = 0; i < count; i++)
-        func_L00_0042C360_1(&menu->labels[i], GetLocalizedString(iconIds[i]));
+        label_set_alignment_l00(&menu->labels[i], GetLocalizedString(iconIds[i]));
 }
 
 /* Gives back the object it was given. */

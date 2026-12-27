@@ -167,7 +167,7 @@ no_target:
         g_sheepinator_charge_ratio = 1.0f;
 have_target:
         rate = math_lerp_float(g_sheepinator_beam_rates[0], g_sheepinator_beam_rates[1], g_sheepinator_charge_ratio);
-        gauge_popup_show(1, math_update_angle_and_blend(context->beam, D_L00_001AFFB0_sda, g_sheepinator_beam_angles[1], rate * PAL_SPEED(DEG_PER_SEC(1))), 0, g_sheepinator_charge_ratio);
+        gauge_popup_show(1, color_pulse(context->beam, D_L00_001AFFB0_sda, g_sheepinator_beam_angles[1], rate * PAL_SPEED(DEG_PER_SEC(1))), 0, g_sheepinator_charge_ratio);
         if (context->target && context->remaining <= 0.0f) {
             int target_class = (((Moby *)(context->target))->oclass);
             if (g_current_map_index == LEVEL_TODANO && target_class == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {

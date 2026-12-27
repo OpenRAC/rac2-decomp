@@ -4,25 +4,14 @@
 #include "game/gameplay.h"
 
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaEnemyInitVars {
     /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x8];
-    /* 0x2E */ u8 unk_2E;
-    /* 0x2F */ u8 pad_2F[0x21];
-    /* 0x50 */ s16 unk_50;
-    /* 0x52 */ s16 unk_52;
-    /* 0x54 */ u8 unk_54;
-    /* 0x55 */ u8 unk_55;
-    /* 0x56 */ u8 unk_56;
-    /* 0x57 */ u8 pad_57[0x13];
-    /* 0x6A */ u8 unk_6A;
-    /* 0x6B */ u8 pad_6B[0x1D];
-    /* 0x88 */ s16 unk_88;
-    /* 0x8A */ u8 pad_8A[0x1F8];
+    /* 0x20 */ TargetInfo info;
+    /* 0x50 */ HitReaction reaction;
+    /* 0x100 */ u8 pad_100[0x182];
     /* 0x282 */ s16 unk_282;
     /* 0x284 */ s16 mode;
     /* 0x286 */ s16 active;
@@ -42,8 +31,8 @@ void enemy_init_state_pal(Moby *object, int mode, int active) {
     int cache;
 
     state->unk_282 = 0;
-    state->unk_88 = 0;
-    state->unk_20 = state->unk_24;
+    state->reaction.flags = 0;
+    state->info.health = state->info.max_health;
     state->active = active;
     moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
                   PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(720))));
@@ -52,7 +41,7 @@ void enemy_init_state_pal(Moby *object, int mode, int active) {
     cache = definition->collision;
     object->flags = (flags | 0x1000) & 0xFFB9;
     object->collision = cache;
-    object->unk_7F = 0;
+    object->death_count = 0;
     if (state->active != 0) {
         moby_set_state(object, 7, 3);
         object->flags |= MOBY_OWN_MATRIX;
@@ -64,13 +53,13 @@ void enemy_init_state_pal(Moby *object, int mode, int active) {
         object->in_view = 1;
         object->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
     }
-    state->unk_2E = 1;
+    state->info.morph = 1;
     state->mode = mode;
-    state->unk_6A = 0;
-    if (state->unk_50 != 0) {
-        state->unk_50 = 0;
-        set_moby_color(object, state->unk_54,
-                      state->unk_55, state->unk_56);
-        state->unk_52 = 1;
+    state->reaction.phase = 0;
+    if (state->reaction.fade.timer != 0) {
+        state->reaction.fade.timer = 0;
+        set_moby_color(object, state->reaction.fade.normal[0],
+                      state->reaction.fade.normal[1], state->reaction.fade.normal[2]);
+        state->reaction.fade.goes_back = 1;
     }
 }

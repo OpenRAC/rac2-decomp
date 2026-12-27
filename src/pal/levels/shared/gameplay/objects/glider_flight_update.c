@@ -86,7 +86,7 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 /* Interleaved: each register bank keeps the order of the definition in spawn_spinning_spark_particle.c. */
 extern void *part_spawn_spinning_spark_pal(void *, int, void *, float, float, int, int, float, float);
-extern void hero_record_play_counters_pal(void);
+extern void hero_record_death_pal(void);
 extern void set_hero_animation_pal(int, int, float);
 extern int hero_set_move_state_l08_pal(int, int);
 extern void cam_update_aim_values_pal(void *, void *);
@@ -491,7 +491,7 @@ void glider_flight_update_pal(Moby *obj)
             SpawnExplosionEffects_pal(obj, &g_zero_vector_l08, 0, 0.0f, 0.0f, 0xA, 3, 0x10, 4.0f, 2.0f, 9.0f, 1.0f,
                           -1, 15.0f, 1, 1, -1, 0, 0x810001);
             g_hero.ship_moby = 0;
-            hero_record_play_counters_pal();
+            hero_record_death_pal();
         }
         break;
     }

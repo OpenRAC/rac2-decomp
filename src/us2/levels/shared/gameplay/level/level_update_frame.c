@@ -67,7 +67,7 @@ void level_update_frame_us2(void) {
     hero_decide_state_any();
     if (g_current_game_mode_l03 == GAME_MODE_CUTSCENE || g_current_game_mode_l03 == GAME_MODE_SPACE) {
         if (g_hero.hide_hero != 0)
-            hero_set_objects_flag_bit();
+            hero_hide_mobys();
         else
             hero_clear_objects_flag_bit();
         {
@@ -102,7 +102,7 @@ void level_update_frame_us2(void) {
     {
         Hero *q = &g_hero;
         if (q->hide_hero != 0 || hero_is_action_allowed() != 0)
-            hero_set_objects_flag_bit();
+            hero_hide_mobys();
         else
             hero_clear_objects_flag_bit();
     }

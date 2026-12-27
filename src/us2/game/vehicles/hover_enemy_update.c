@@ -55,7 +55,7 @@ extern void moby_wobble(float, float, char *, char *, float, char *);
 
 /* The state block whose +0x140 holds the position the record is built around. */
 
-extern int moby_dispatch_action_by_kind(char *, char *);
+extern int moby_update_hit_reaction(char *, char *);
 extern void SetDeathBits_us2(void *, int, int);
 extern void DeleteMoby(void *);
 extern LevelPath *g_paths[];
@@ -159,7 +159,7 @@ void hover_enemy_update_us2(Moby *moby)
     case HOVER_ENEMY_IS_HIT:
         if (moby_enters_state(moby) != 0)
             pvars->info.hit_timer = 0x3C;
-        hit_flags = moby_dispatch_action_by_kind(moby, &pvars->reaction);
+        hit_flags = moby_update_hit_reaction(moby, &pvars->reaction);
         if ((hit_flags & 1) || pvars->info.health <= 0.0f) {
             part_spawn_explosion_with_sparks(moby, moby->position, -1, 1.0f, 13.0f);
             SetDeathBits_us2(moby, 0, 3);

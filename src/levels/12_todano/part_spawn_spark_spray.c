@@ -39,7 +39,7 @@ void part_spawn_spark_spray_l12(Moby *object,int positive)
         first->draw_range=FloatToInt(4.0f)+0x70;
         *(int *)(state+4)=2;
         state[0xA]=0xDF;
-        state[0xB]=*(unsigned char *)&first->timer;
+        state[0xB]=first->timer;
     }
     {
         Particle *second=SpawnSpinningSparkParticle(position,0.1f,1.0f,0.9f,rotation,velocity,420000.0f,0xDF204080,0);
@@ -50,7 +50,7 @@ void part_spawn_spark_spray_l12(Moby *object,int positive)
             first->draw_range=FloatToInt(4.0f)+0x70;
             *(int *)(state+4)=2;
             state[0xA]=0xDF;
-            state[0xB]=*(unsigned char *)&first->timer;
+            state[0xB]=first->timer;
         }
     }
     particle=SpawnSpinningSparkParticle(position,0.05f,1.0f,0.97f,16,velocity,210000.0f,0xDFFFFFFF,0);
@@ -62,6 +62,6 @@ void part_spawn_spark_spray_l12(Moby *object,int positive)
         particle->spin=math_random_int_below(255);
         state->mode=2;
         state->alpha=0xDF;
-        state->lifetime=*(unsigned char *)&first->timer;
+        state->lifetime=first->timer;
     }
 }

@@ -375,7 +375,7 @@ void extermibot_update_states(Moby *self)
             vars->cable_frames = 0;
             vars->was_attacked = 1;
         }
-        flags = moby_dispatch_action_by_kind(self, &vars->reaction.fade.timer);
+        flags = moby_update_hit_reaction(self, &vars->reaction.fade.timer);
         frame = moby_get_anim_value(self);
         if (self->state_time >= 0xB5 || (flags & 1)) {
             SetDeathBits(self, 0, 3);

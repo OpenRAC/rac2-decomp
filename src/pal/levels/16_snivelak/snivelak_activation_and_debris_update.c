@@ -92,7 +92,7 @@ void snivelak_activation_and_debris_update_pal(Moby *moby)
         state->unk_238 = PAL_FRAMES(math_random_int_range(580, 600));
         break;
     case 3:
-        flags = moby_dispatch_action_by_kind(moby, (DispatchContext *)((u8 *)state + 0x140));
+        flags = moby_update_hit_reaction(moby, (DispatchContext *)((u8 *)state + 0x140));
         if ((flags & 1UL) == 1UL) {
             for (i = 0; i < 4; i++) {
                 vec_random_direction(velocity, 0.16000001f, 0.24000001f);

@@ -19,7 +19,7 @@
 /* Sets up the beam moby: starts it in state 1, always drawn, and scaled up from its class. */
 void hrugis_beam_init_pal(Moby *moby) {
     HrugisBeamVars *vars = moby->pvars;
-    FlightMotion *hero_info = moby_get_motion_data(moby);
+    FlightMotion *hero_info = moby_get_flight_motion(moby);
 
     hero_info->max_health = 2;
     space_enemy_spawn_pal(moby, 1);

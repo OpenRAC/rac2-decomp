@@ -74,7 +74,7 @@ int hero_check_surface_contact_pal(int update) {
     }
     g_hero.damage_source_moby = surface_entry->source;
     if (!update) return 1;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     is_special = 0;
     if (surface_entry->has_push & 1) {
         qcopy(&delta, surface_entry->push);

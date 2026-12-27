@@ -31,7 +31,7 @@ void space_shot_home_and_trail(Moby *obj)
     int collision, i;
     float length;
     qcopy(&old, obj->position);
-    if ((void *)data->target && moby_get_motion_data(data->target)->is_active==1) {
+    if ((void *)data->target && moby_get_flight_motion(data->target)->is_active==1) {
         if (data->timer<FloatToInt(1.0f / data->step)-4) {
             length=FastVecLength(data);
             FastVecSub(data,data->target->position,obj->position);

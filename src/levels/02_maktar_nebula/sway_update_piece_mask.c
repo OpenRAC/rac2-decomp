@@ -519,7 +519,7 @@ void arena_set_current_boss(Moby *actor, Moby *boss) {
     CameraSystem *shared = &g_camera_l02;
     s16 classId;
     if ((u32)shared->follow.look_moby == (u32)state->boss)
-        *(u32 *)&shared->follow.look_moby = 0;
+        shared->follow.look_moby = 0;
     if (shared->follow.look_moby == 0) {
         *(u32 *)&shared->follow.look_moby = (u32)boss;
         shared->follow.look_frames = 0;
@@ -538,8 +538,8 @@ char *arena_get_camera_point(Moby *actor) {
     return g_cuboids_l02[state->center_cuboid].position;
 }
 
-/* Returns one stored number from the arena controller's data. */
-s32 arena_get_state_word(Moby *actor) {
+/* Returns the number of the wave of the arena. */
+s32 arena_get_wave(Moby *actor) {
     MaktarNebulaArenaVars *state = actor->pvars;
     return state->wave_index;
 }
@@ -765,7 +765,7 @@ void arena_update_group_enemies(Moby *actor) {
         }
     }
     if (coll_point_inside_record_volume(g_hero.motion.pos, state->arena_volume) == 0)
-        hero_record_play_counters();
+        hero_record_death();
 }
 
 extern int arena_get_challenge_save_index(int);

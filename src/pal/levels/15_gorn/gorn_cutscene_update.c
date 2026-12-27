@@ -11,7 +11,7 @@
 /* gorn_cutscene_update_pal, the PAL copy of gorn_cutscene_update: the same C, where the timers scale
    to 50 Hz (30 to 25, 60 to 50, 10 to 8), the first frame also frees the two objects in
    g_gate_first_l15 and g_gate_second_l15, the distance step runs along +0xC0 rather than +0xA0, and
-   the hand-back makes one more moby_mark_flag_and_append_to_list(0x10) call.
+   the hand-back makes one more level_set_visited(0x10) call.
 
    Gorn's cutscene controller. On the first frame it starts the scene and
    wakes every 0x1211 object, then, once the timer runs out, it builds the camera from the
@@ -135,7 +135,7 @@ void gorn_cutscene_update_pal(Moby *self)
         if (fast_dec_word_timer(&vars->timer_6C) == 0)
             return;
         vars->timer_6C = 8;
-        moby_mark_flag_and_append_to_list(0x10);
+        level_set_visited(0x10);
         g_feltzin_challenge_data_l15++;
         snd_clamp_copy_volumes();
         MemcardSave(0, -1);
@@ -144,7 +144,7 @@ void gorn_cutscene_update_pal(Moby *self)
         g_gorn_message_counter = 0;
         g_gorn_cutscene_active_flag = 0;
         space_set_ship_stopped(1);
-        moby_mark_flag_and_append_to_list(0x10);
+        level_set_visited(0x10);
     } else if (fast_dec_word_timer(&vars->timer_6C) != 0) {
         space_reset_enemy_kinds();
         gorn_finish_challenge_stage_pal(self, 0);

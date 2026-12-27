@@ -18,7 +18,7 @@ extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 #include "structs/hero.h"
 typedef struct { VecQuad position,offset; HitInfo request; VecQuad direction; } MarkerWorkspace;
 extern void make_hit_descriptor(char *,Moby *,int,float,DefaultEffectVector *);
-extern void hero_record_play_counters_pal(void);
+extern void hero_record_death_pal(void);
 extern int g_current_map_index;
 extern CollisionHit g_collision_hit_l13 NOT_SDA;
 extern Vec4 g_zero_vector_l13 MACRO_ADDR;
@@ -37,8 +37,8 @@ void targetable_marker_update_pal(Moby *object)
 
         vars->has_started=1.0f;
         vars->angle=math_random_angle();
-        vars->unk_08=0.5f;
-        vars->unk_04=0.0f;
+        vars->fade_b=0.5f;
+        vars->fade_a=0.0f;
         vars->has_started=1.0f;
         for(i=3;i>=0;i--) ((float *)vars)[i+4]=1.0f;
         object->update_dist=0xff;
@@ -55,7 +55,7 @@ active:
         if (coll_test_point(&work.position,0,g_hero.moby,0.5f)!=0 && (char *)g_collision_hit_l13.moby!=0 && (char *)g_collision_hit_l13.moby==object) {
             make_hit_descriptor((char *)&work.request,object,1,100.0f,(DefaultEffectVector *)&g_zero_vector_l13);
             work.request.source_class=(u16)object->oclass;
-            hero_record_play_counters_pal();
+            hero_record_death_pal();
         }
         if (g_hero.ground_moby!=0 && g_hero.ground_moby==object && g_hero.grounded_frames!=0) {
             ((float *)&work.direction)[0]=0.0f;
@@ -65,7 +65,7 @@ active:
             vec_scale_to_length(&work.direction,&work.direction,10.0f);
             make_hit_descriptor((char *)&work.request,object,1,10.0f,(DefaultEffectVector *)&work.direction);
             work.request.source_class=(u16)object->oclass;
-            hero_record_play_counters_pal();
+            hero_record_death_pal();
         }
     }
 common:

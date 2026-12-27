@@ -65,9 +65,9 @@ void electrolyzer_update(Moby *object)
         multiply_matrix3x3(matrix,rotation,matrix);
         quaternion_to_rotation_basis(&cross,rotation);
         multiply_matrix3x3(matrix,rotation,matrix);
-        object_copy_vector_to_selected(&position);
+        cam_set_pose_position(&position);
         mat_get_euler_angles(matrix,angles.f);
-        cam_set_state_rotation(&angles);
+        cam_set_pose_rotation(&angles);
         break;
     }
 }

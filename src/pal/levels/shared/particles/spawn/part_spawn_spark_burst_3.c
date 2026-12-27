@@ -7,7 +7,7 @@
 
 extern unsigned char *g_part_tex_ground_effect_l00; /* a picture */
 extern CameraSystem g_camera_l00;
-extern char D_L00_001A8F20_1[] __attribute__((sda));
+extern char g_zero_vector_l00[] __attribute__((sda));
 extern char *part_spawn_spinning_spark_pal(float *, float, float, int, float *, float, float, unsigned, int);
 extern char *part_spawn_cloud_pal(float *, float *, int, int, unsigned, int, float, float, float, float, float);
 #include "structs/hero.h"
@@ -55,9 +55,9 @@ void part_spawn_spark_burst_3_l00_pal(float *position, int unused, int has_flash
         Particle *last;
         size = 525000.0f;
         spin = math_random_int_below(255);
-        last = part_spawn_cloud_pal(position, (float *)D_L00_001A8F20_1, 4, 127, 0x207080, spin, size, 0.0f, 1.0f, 0.0f, 1.0f);
+        last = part_spawn_cloud_pal(position, (float *)g_zero_vector_l00, 4, 127, 0x207080, spin, size, 0.0f, 1.0f, 0.0f, 1.0f);
         if (last) last->texture = *g_part_tex_ground_effect_l00;
-        last = part_spawn_cloud_pal(position, (float *)D_L00_001A8F20_1, 4, 127, 0x207080, (spin + 128) & 255, size, 0.0f, 1.0f, 0.0f, 1.0f);
+        last = part_spawn_cloud_pal(position, (float *)g_zero_vector_l00, 4, 127, 0x207080, (spin + 128) & 255, size, 0.0f, 1.0f, 0.0f, 1.0f);
         if (last) last->texture = *g_part_tex_ground_effect_l00;
     }
 }

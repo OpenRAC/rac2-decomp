@@ -152,5 +152,5 @@ void UpdateTwoTriggerPathPlatform(Moby *object)
         }
     }
     FastVecSub(&delta, object->position, &old);
-    moby_ride_from_poses(&state->pad_050, &delta, object->rot, object->rot);
+    moby_ride_from_poses(state->ride.turn, &delta, object->rot, object->rot);
 }

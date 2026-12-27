@@ -81,8 +81,8 @@ used:
             if(clear) {
                 hero_set_move_state_l00(HERO_STATE_CRANK,1);
                 SetCamera5Pose(g_camera_l06.pos,g_camera_l06.rot,3,0xB4,0);
-                cam_set_state_rotation(g_cuboids_l06[ctx->cuboid].rotation);
-                object_copy_vector_to_selected(g_cuboids_l06[ctx->cuboid].position);
+                cam_set_pose_rotation(g_cuboids_l06[ctx->cuboid].rotation);
+                cam_set_pose_position(g_cuboids_l06[ctx->cuboid].position);
                 object_set_kind_five_settings(ctx->camera_distance,ctx->camera_height);
                 obj->state=3; ctx->fall_speed=0; ctx->angle=ctx->progress*(2 * PI)*ctx->turns;
             }

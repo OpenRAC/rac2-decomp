@@ -22,7 +22,7 @@ int pickup_start_fly_to_target_pal(Moby *moby, char *target, float side_angle, f
         side_angle = math_random_float_range(-30.0f, 30.0f) * DEG(1);
     if (lift_angle == 0.0f)
         lift_angle = math_random_float_range(0.0f, 30.0f) * DEG(1);
-    velocity = vars->pad_20;
+    velocity = vars->velocity;
     if (moby->state == 3) {
         euler_rotation_basis((char *)&axis, vars->axis);
         vec_scale_to_length(velocity, (char *)&m2, PAL_SPEED(PER_SEC(8)));
@@ -32,7 +32,7 @@ int pickup_start_fly_to_target_pal(Moby *moby, char *target, float side_angle, f
     vars->lift_angle = lift_angle;
     vars->target = target;
     FastVecSub((char *)&to_target, target + 16, moby->position);
-    vars = &vars->pad_20[16];
+    vars = vars->spin;
     FastVecCross((char *)&axis, velocity, (char *)&to_target);
     vec_scale_to_length(vars, (char *)&axis, 1.0f);
     math_build_axis_angle_quat(vars, vars, PAL_SPEED(PER_SEC(DEG(720))));

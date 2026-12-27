@@ -12,7 +12,7 @@ void protopet_launch_shot(Moby *self, void *position, void *impulse) {
     state = self->pvars;
     state->info.morph = 1;
     state->info.health = state->info.max_health;
-    self->unk_7F = 0;
+    self->death_count = 0;
     self->flags = (self->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     self->collision = self->pclass->collision;
     self->in_view = 0;

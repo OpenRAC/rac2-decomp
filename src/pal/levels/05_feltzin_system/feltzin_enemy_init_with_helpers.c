@@ -23,7 +23,7 @@ void feltzin_enemy_init_with_helpers_pal(Moby *obj)
 
     obj->state = 1;
     obj->flags = obj->flags | MOBY_OWN_MATRIX;
-    effect_rec = moby_get_motion_data(obj);
+    effect_rec = moby_get_flight_motion(obj);
     effect_rec->max_health = 5;
     space_enemy_spawn_pal(obj, 1);
     table = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];

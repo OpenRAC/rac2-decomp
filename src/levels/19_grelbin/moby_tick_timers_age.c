@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/leviathan.h"
 #include "missions.h"
 #include "structs/hit_info.h"
 #include "structs/collision.h"
@@ -24,19 +25,6 @@
 #include "game/moby.h"
 
 extern CheckpointState g_level_checkpoint_l19;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DrawGrelbinBeamEffectVars {
-    /* 0x00 */ u8 pad_00[0x228];
-    /* 0x228 */ f32 unk_228;
-    /* 0x22C */ u8 pad_22C[0x8];
-    /* 0x234 */ f32 unk_234;
-    /* 0x238 */ f32 unk_238;
-    /* 0x23C */ u8 pad_23C[0x84];
-    /* 0x2C0 */ f32 unk_2C0[4];
-    /* 0x2D0 */ u8 pad_2D0[0x10];
-    /* 0x2E0 */ f32 unk_2E0[4];
-} DrawGrelbinBeamEffectVars;
 
 /* Ticks two timers in the object's data and counts up its age, stopping at the maximum. */
 void moby_tick_timers_age(Moby *moby)
@@ -69,7 +57,7 @@ void DrawGrelbinBeamEffect(Moby *moby)
     int i, hit, texture, tag, mode;
     int joint_index = 0, sprite = 0x31, layer = 1, mask = 2, flags = 0;
     float inner, outer;
-    DrawGrelbinBeamEffectVars *pvars = moby->pvars;
+    LeviathanVars *pvars = moby->pvars;
 
     moby_transform_joint_point(moby, joint_index, matrix);
     qcopy(origin, matrix[3]);
@@ -81,19 +69,19 @@ void DrawGrelbinBeamEffect(Moby *moby)
 
     part_spawn_random_direction_effect(jitter, inner, outer);
     FastVecAdd(end, jitter, origin);
-    gfx_draw_billboard_quad(origin, sprite, 0x60804020, layer, pvars->unk_228 * 2, 0.08f, math_random_angle());
-    gfx_draw_billboard_quad(origin, sprite, 0x80808080, layer, pvars->unk_228 * 1.5f, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(origin, sprite, 0x60804020, layer, pvars->primary_radius * 2, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(origin, sprite, 0x80808080, layer, pvars->primary_radius * 1.5f, 0.08f, math_random_angle());
     part_spawn_random_direction_effect(jitter, inner, outer);
     FastVecAdd(end, jitter, origin);
-    gfx_draw_billboard_quad(end, sprite, 0x60804020, layer, pvars->unk_228 * 2, 0.08f, math_random_angle());
-    gfx_draw_billboard_quad(end, sprite, 0x80808080, layer, pvars->unk_228 * 1.5f, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(end, sprite, 0x60804020, layer, pvars->primary_radius * 2, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(end, sprite, 0x80808080, layer, pvars->primary_radius * 1.5f, 0.08f, math_random_angle());
     part_spawn_random_direction_effect(jitter, inner, outer);
     FastVecAdd(end, jitter, origin);
-    gfx_draw_billboard_quad(end, sprite, 0x60804020, layer, pvars->unk_228 * 2, 0.08f, math_random_angle());
-    gfx_draw_billboard_quad(end, sprite, 0x80808080, layer, pvars->unk_228 * 1.5f, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(end, sprite, 0x60804020, layer, pvars->primary_radius * 2, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(end, sprite, 0x80808080, layer, pvars->primary_radius * 1.5f, 0.08f, math_random_angle());
 
-    FastVecSub(ray, pvars->unk_2E0, origin);
-    vec_scale_to_length(ray, ray, pvars->unk_238 * 60);
+    FastVecSub(ray, pvars->aim_point, origin);
+    vec_scale_to_length(ray, ray, pvars->pull_speed * 60);
     FastVecAdd(ray, ray, origin);
     hit = CollLine(origin, ray, mask, moby, flags);
     if (hit) {
@@ -111,9 +99,9 @@ void DrawGrelbinBeamEffect(Moby *moby)
     vec_scale_to_length(jitter, jitter, 1);
     vec_scale_to_length(other, other, 1);
     FastVecCross(jitter, jitter, factor);
-    vec_scale_to_length(jitter, jitter, pvars->unk_234 * 2);
+    vec_scale_to_length(jitter, jitter, pvars->second_radius * 2);
     FastVecCross(other, other, factor);
-    vec_scale_to_length(other, other, pvars->unk_234 * 2);
+    vec_scale_to_length(other, other, pvars->second_radius * 2);
 
     texture = 14;
     quad.tex0 = GetEffectTextureDescriptor(texture);
@@ -138,11 +126,11 @@ void DrawGrelbinBeamEffect(Moby *moby)
     vec_copy(quad.corners[3], corner);
     draw_world_quad(&quad, tag, mode);
 
-    vec_scale_to_length(jitter, jitter, pvars->unk_234 * 1.5f);
-    vec_scale_to_length(other, other, pvars->unk_234 * 1.5f);
+    vec_scale_to_length(jitter, jitter, pvars->second_radius * 1.5f);
+    vec_scale_to_length(other, other, pvars->second_radius * 1.5f);
     quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = 0x80806060;
     draw_world_quad(&quad, tag, mode);
-    qcopy(pvars->unk_2C0, impact);
+    qcopy(pvars->mouth_position, impact);
 }
 
 extern u16 *g_moby_group_lists_l19[];
@@ -192,33 +180,33 @@ void UpdateGrelbinTriggeredShuttle(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        vec_scale_to_length(offset, moby->rot_rows, vars->unk_04);
-        FastVecAdd(vars->target_30, offset, moby->position);
-        vars->target_30[2] += vars->unk_00;
-        qcopy(vars->target_20, moby->position);
+        vec_scale_to_length(offset, moby->rot_rows, vars->reach);
+        FastVecAdd(vars->far_place, offset, moby->position);
+        vars->far_place[2] += vars->rise;
+        qcopy(vars->start_place, moby->position);
         vars->sound = -1;
     case 1:
         if ((moby->mission != MISSION_NONE && MISSION_IS_DONE(moby->mission)) ||
-            (vars->unk_1C != -1 &&
-             g_moby_pool_start_l19[0][vars->unk_1C].state != 0))
+            (vars->switch_moby != -1 &&
+             g_moby_pool_start_l19[0][vars->switch_moby].state != 0))
             moby_set_state(moby, 2, -1);
         break;
     case 2:
-        vec_spring_to_target(moby->position, vars->target_30, &vars->pad_10[4], vars->unk_08 * PER_SEC_SQ(1),
-                      vars->unk_08 * PER_SEC_SQ(1), vars->unk_08 * PER_SEC(1));
+        vec_spring_to_target(moby->position, vars->far_place, &vars->pad_10[4], vars->speed * PER_SEC_SQ(1),
+                      vars->speed * PER_SEC_SQ(1), vars->speed * PER_SEC(1));
         sound_slot = VOICE_ROW(vars->sound);
         if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
-        if (fast_vec_dist(moby->position, vars->target_30) < vars->unk_08 * PER_SEC(1))
+        if (fast_vec_dist(moby->position, vars->far_place) < vars->speed * PER_SEC(1))
             moby_set_state(moby, 3, -1);
         break;
     case 3:
         sound_slot = VOICE_ROW(vars->sound);
         if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
-        vec_spring_to_target(moby->position, vars->target_20, &vars->pad_10[4], vars->unk_08 * PER_SEC_SQ(1),
-                      vars->unk_08 * PER_SEC_SQ(1), vars->unk_08 * PER_SEC(1));
-        if (fast_vec_dist(moby->position, vars->target_20) < vars->unk_08 * PER_SEC(1))
+        vec_spring_to_target(moby->position, vars->start_place, &vars->pad_10[4], vars->speed * PER_SEC_SQ(1),
+                      vars->speed * PER_SEC_SQ(1), vars->speed * PER_SEC(1));
+        if (fast_vec_dist(moby->position, vars->start_place) < vars->speed * PER_SEC(1))
             moby_set_state(moby, 2, -1);
         break;
     }
@@ -226,7 +214,7 @@ void UpdateGrelbinTriggeredShuttle(Moby *moby)
         gfx_add_draw_callback_first(gfx_draw_beam_along_heading, moby);
         make_hit_descriptor(&query, moby, 1, &g_zero_vector_l19, 4.0f);
         query.source_class = (u16)moby->oclass;
-        vec_scale_to_length(offset, moby->rot_rows[2], vars->unk_0C);
+        vec_scale_to_length(offset, moby->rot_rows[2], vars->beam_length);
         FastVecAdd(offset, moby->position, offset);
         CollLine(moby->position, offset, 0, moby, &query);
     }
@@ -447,10 +435,10 @@ void sinking_platform_update_l19(Moby *moby)
         Moby *other;
         u16 id;
         vars->ride.flags |= 1;
-        vars->unk_74 = 0;
-        qcopy(vars->unk_60, moby->position);
-        if (vars->unk_7C == -1) goto alreadyActive;
-        other = (u8 *)MOBY_AT(g_moby_pool_start_l19[0], vars->unk_7C);
+        vars->sink_fraction = 0;
+        qcopy(vars->start_position, moby->position);
+        if (vars->trigger_moby == -1) goto alreadyActive;
+        other = (u8 *)MOBY_AT(g_moby_pool_start_l19[0], vars->trigger_moby);
         if (other->state == MOBY_FREE) goto alreadyActive;
         if (other->state == MOBY_DELETED) goto alreadyActive;
         id = (u16)other->uid;
@@ -473,7 +461,7 @@ void sinking_platform_update_l19(Moby *moby)
     case 1: {
         Moby *other;
         u16 id;
-        other = (u8 *)MOBY_AT(g_moby_pool_start_l19[0], vars->unk_7C);
+        other = (u8 *)MOBY_AT(g_moby_pool_start_l19[0], vars->trigger_moby);
         id = (u16)other->uid;
         if (g_level_checkpoint_l19.mobys.gone[(s16)id]) goto activate;
         bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts);
@@ -482,8 +470,8 @@ void sinking_platform_update_l19(Moby *moby)
         } else if (bits & 7) goto activate;
         break;
     activate:
-        if (vars->unk_80 != -1)
-            g_moby_pool_start_l19[0][vars->unk_80].command = 1;
+        if (vars->next_moby != -1)
+            g_moby_pool_start_l19[0][vars->next_moby].command = 1;
         moby_set_state(moby, 2, -1);
         break;
     }
@@ -491,17 +479,17 @@ void sinking_platform_update_l19(Moby *moby)
         if (fast_dec_word_timer(&vars->timer)) moby_set_state(moby, 3, -1);
         break;
     case 3:
-        vars->unk_74 += 1.0f / vars->unk_70;
-        if (vars->unk_74 > 1.0f) vars->unk_74 = 1.0f;
-        ease = (FastCos(vars->unk_74 * PI) + 1.0f) * 0.5f;
+        vars->sink_fraction += 1.0f / vars->sink_frames;
+        if (vars->sink_fraction > 1.0f) vars->sink_fraction = 1.0f;
+        ease = (FastCos(vars->sink_fraction * PI) + 1.0f) * 0.5f;
         qzero_nc(delta);
         delta[2] = -6.0f;
         FastVecScale(delta, delta, ease);
-        FastVecAdd(moby->position, vars->unk_60, delta);
-        if (vars->unk_74 >= 1.0f) moby_set_state(moby, 4, -1);
+        FastVecAdd(moby->position, vars->start_position, delta);
+        if (vars->sink_fraction >= 1.0f) moby_set_state(moby, 4, -1);
         break;
     case 4:
-        if (vars->unk_80 == -1 || g_moby_pool_start_l19[0][vars->unk_80].command == 0)
+        if (vars->next_moby == -1 || g_moby_pool_start_l19[0][vars->next_moby].command == 0)
             moby->flags |= MOBY_NO_UPDATE;
         break;
     }

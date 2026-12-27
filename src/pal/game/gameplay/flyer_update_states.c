@@ -18,7 +18,7 @@
 
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int flyer_init_check_death_pal(char *);
-extern int moby_dispatch_action_by_kind_pal(char *, char *);
+extern int moby_update_hit_reaction_pal(char *, char *);
 extern void *part_spawn_explosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern void SetDeathBits_pal(void *, int, int);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
@@ -53,7 +53,7 @@ void flyer_update_states_pal(Moby *self)
         if (data->sees_target==1 && fast_dec_word_timer(&data->timer_2A4) && data->can_attack) {
             if (data->launch_path==-1) {
                 moby_set_state(self,PATH_WALKER_STARTS_BLADES,PATH_WALKER_FIGHTS);
-                self->position[2]=data->unk_28C;
+                self->position[2]=data->lowest_z;
                 if (self->next_seq!=2) anim_start_blended_pal(self,2,0,4);
             } else moby_set_state(self,PATH_WALKER_FOLLOWS_PATH,PATH_WALKER_FIGHTS);
         } else if (data->was_hit) {
@@ -70,7 +70,7 @@ void flyer_update_states_pal(Moby *self)
             if (data->launch_path!=-1) moby_set_state(self,PATH_WALKER_FOLLOWS_PATH,PATH_WALKER_FIGHTS);
             else {
                 moby_set_state(self,PATH_WALKER_STARTS_BLADES,PATH_WALKER_FIGHTS);
-                self->position[2]=data->unk_28C;
+                self->position[2]=data->lowest_z;
                 if (self->next_seq!=2) anim_start_blended_pal(self,2,0,4);
             }
         }
@@ -86,7 +86,7 @@ void flyer_update_states_pal(Moby *self)
         }
         break;
     case PATH_WALKER_WAS_HIT:
-        flags=moby_dispatch_action_by_kind_pal(self,&data->reaction);
+        flags=moby_update_hit_reaction_pal(self,&data->reaction);
         if (flags&1) {
             n=data->voice;
             if (n!=-1) {
@@ -117,10 +117,10 @@ void flyer_update_states_pal(Moby *self)
         if (self->state_time>=26) {
             if (self->next_seq) anim_start_blended_pal(self,0,0,4);
             moby_set_state(self,PATH_WALKER_HOVERS,-1);
-            self->position[2]=data->unk_28C;
+            self->position[2]=data->lowest_z;
         } else {
             f=FastSin((float)self->state_time*0.14842157f)*0.02f;
-            if (self->position[2]>data->unk_28C) self->position[2]-=f;
+            if (self->position[2]>data->lowest_z) self->position[2]-=f;
             else self->position[2]+=f;
         }
         break;
@@ -128,7 +128,7 @@ void flyer_update_states_pal(Moby *self)
         path=(char *)g_paths[data->launch_path];
         if (data->path_point>=path->count) {
             data->launch_path=-1;
-            data->unk_28C=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
+            data->lowest_z=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,PATH_WALKER_CHASES,-1);
         } else {
             qcopy(target,(char *)&path->points[data->path_point]);
@@ -140,14 +140,14 @@ void flyer_update_states_pal(Moby *self)
                 data->move.speed-=0.0032000002f;
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
-            data->unk_28C=self->position[2];
+            data->lowest_z=self->position[2];
             light_moby_from_zones(self);
         }
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case PATH_WALKER_CHASES:
         savedHeight=self->position[2];
-        moby_turn_toward_target_and_step_pal(self,(u8 *)data+0x230,data->turn_speed);
+        moby_turn_toward_target_and_step_pal(self,data->aim.position,data->turn_speed);
         self->position[2]=savedHeight;
         if (vec_distance_xy(self->position,*(char **)((u8 *)data + 0x240)+0x10)<1.3f) moby_set_state(self,PATH_WALKER_PREPARES,-1);
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
@@ -190,6 +190,6 @@ void flyer_update_states_pal(Moby *self)
         }
         break;
     }
-    if (self->state!=PATH_WALKER_FOLLOWS_PATH && self->behavior==PATH_WALKER_FIGHTS && self->position[2]<data->unk_28C) self->position[2]=data->unk_28C;
+    if (self->state!=PATH_WALKER_FOLLOWS_PATH && self->behavior==PATH_WALKER_FIGHTS && self->position[2]<data->lowest_z) self->position[2]=data->lowest_z;
     flyer_tick_timers_pal(self);
 }

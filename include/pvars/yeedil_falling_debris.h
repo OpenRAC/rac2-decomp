@@ -14,6 +14,7 @@ typedef struct YeedilFallingDebrisVars {
     /* 0x10 */ f32 drag;
     /* 0x14 */ f32 gravity;
     /* 0x18 */ f32 damage;
+    /* 0x1C */ s32 frames_left;
 } YeedilFallingDebrisVars;
 
 #endif /* PVARS_YEEDIL_FALLING_DEBRIS_H */

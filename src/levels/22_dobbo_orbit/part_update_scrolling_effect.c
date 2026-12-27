@@ -1,15 +1,9 @@
 #include "common.h"
+#include "pvars/timed_record.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DobboPartVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ f32 phase;
-    /* 0x18 */ f32 unk_18;
-} DobboPartVars;
 
 
 extern float g_scroll_effect_size __attribute__((sda));
@@ -39,17 +33,17 @@ extern void DrawOrientedQuadsAtPoints(void *, void *, s32, u32, s32, s32, float,
    limit emits three more through the shared emitter with the local direction {0, 0, 0, 1} */
 void part_update_scrolling_effect(Moby *obj) {
     float direction[4];
-    DobboPartVars *vars = obj->pvars;
+    TimedRecordVars *vars = obj->pvars;
     float phase;
     float phase_step;
     float size;
 
     *(VecQuad *)direction = 0;
     direction[3] = 1.0f;
-    phase = vars->phase - 0.1f;
-    vars->phase = phase;
+    phase = vars->unk_14 - 0.1f;
+    vars->unk_14 = phase;
     if (phase <= -8.0f) {
-        vars->phase = phase + 8.0f;
+        vars->unk_14 = phase + 8.0f;
     }
     phase_step = FastVecLength(vars);
     size = g_scroll_effect_size * 0.2f;
@@ -59,10 +53,10 @@ void part_update_scrolling_effect(Moby *obj) {
     gfx_draw_billboard_quad(obj->position, 0x2F, g_scroll_effect_id_c, 1, g_scroll_effect_size * 0.05f, 0.0f, math_random_angle());
     if (vars->unk_18 > 1.0f) {
         DrawOrientedQuadsAtPoints(obj, direction, 1, g_scroll_burst_type_a, g_scroll_burst_count_a, 0x17, g_scroll_effect_size * 0.02f,
-                          g_scroll_effect_size * 0.4f, vars->phase);
+                          g_scroll_effect_size * 0.4f, vars->unk_14);
         DrawOrientedQuadsAtPoints(obj, direction, 1, g_scroll_burst_type_b, g_scroll_burst_count_b, 0x17, g_scroll_effect_size * 0.07f,
-                          g_scroll_effect_size * 0.4f, vars->phase);
+                          g_scroll_effect_size * 0.4f, vars->unk_14);
         DrawOrientedQuadsAtPoints(obj, direction, 1, g_scroll_burst_type_c, g_scroll_burst_count_c, 0x17, g_scroll_effect_size * 0.07f,
-                          g_scroll_effect_size * 0.4f, vars->phase);
+                          g_scroll_effect_size * 0.4f, vars->unk_14);
     }
 }

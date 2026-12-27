@@ -49,7 +49,7 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, HoverbikeRacerVars *s)
         height = s->race_distance - *(float *)(s->leader->pvars + 0x11C);
         if (1.0f < height && height < 15.0f) {
             if (s->has_crashed == 0 && math_fabs(s->steer) < (PI / 2) && s->is_airborne == 0
-                && s->unk_4D8 == 0) {
+                && s->has_shield == 0) {
                 s->route_point[0] = 0.0f;
                 s->unk_754 = 0;
                 s->combo = 0;

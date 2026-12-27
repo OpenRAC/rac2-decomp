@@ -74,7 +74,7 @@ void trigger_list_check_hero(Moby *moby)
             hero_state = (unsigned char *)g_hero.motion.pos - 0x80;
             if (hero_state->vehicle_mode != 0) {
                 FadeToBlack(10);
-                hero_record_play_counters();
+                hero_record_death();
             } else if (hero_state->state.current != HERO_STATE_FATAL_FALL) {
                 stub_empty_8(0x74, 1);
             }
@@ -87,7 +87,7 @@ void trigger_list_check_hero(Moby *moby)
             if (IsPointInCuboid(g_hero.motion.pos, cuboid) == 0)
                 continue;
             FadeToBlack(10);
-            hero_record_play_counters();
+            hero_record_death();
         }
         break;
     }
@@ -115,7 +115,7 @@ void levitator_pad_update_l13(Moby *moby)
         if (moby_enters_state(moby) != 0) {
             cam_lock = pvars->cam_lock;
             if (cam_lock != -1) {
-                cam_lock_entry(cam_lock);
+                cam_start_path(cam_lock);
                 pvars->cam_lock = -1;
             }
         }

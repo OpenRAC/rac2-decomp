@@ -10,7 +10,7 @@
 #include "game/ui.h"
 
 extern void hero_clear_queued_anim(void);
-extern void hero_clear_tracked_slots(void);
+extern void hero_stop_slot_sounds(void);
 extern int hero_set_move_state_l00(int action, int animate);
 extern int weapon_wheel_draw(void *menu);
 extern void weapon_wheel_update_select(void *selector);
@@ -50,7 +50,7 @@ void hero_reset_carried_objects(void) {
             oldActor->flags &= ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS);
     }
     g_hero.vehicle_moby = 0;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     {
         Moby *actor = g_hero.own_moby;
         g_hero.moby = actor;

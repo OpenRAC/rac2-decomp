@@ -63,7 +63,7 @@ extern void LayoutTextBoxLines(struct UiTextBox *box, int unused, int duration, 
 extern void clear_large_picture(int useAlt);
 extern int game_lookup_table_value_by_key(int key);
 extern void gfx_query_display_buffer(void);
-extern void gfx_run_screen_effect_setup(void);
+extern void func_00280600(void);
 extern void gfx_setup_screen_copy_draw_state(int width, int height, int use_saved, float scale);
 extern void gfx_update_display_mode_from_screen_type(void);
 extern float func_L05_0037AE28(void);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "globals/player_stats.h"
 #include "structs/camera.h"
 #include "moby_classes.h"
@@ -23,8 +24,8 @@ extern void cam_set_view_space_height(void *dst, void *src, float k);
 
 extern void cancel_hero_item_animation(void);
 extern void UpdateHeroSlotCallbacks(void);
-extern void hero_set_objects_flag_bit(void);
-extern void hero_clear_tracked_slots(void);
+extern void hero_hide_mobys(void);
+extern void hero_stop_slot_sounds(void);
 extern void hero_update_collision_capsule(void);
 extern void hero_clear_queued_anim(void);
 extern int hero_set_move_state_l00(int, int);
@@ -107,7 +108,7 @@ typedef struct {
 extern HeroItemsCreateState D_00189E20_items;
 extern unsigned char g_item_slot_to_record[];
 extern PlayerStats g_player_stats __attribute__((sda));
-extern int g_menu_choice_table[] __attribute__((sda));
+extern int g_chosen_items[] __attribute__((sda));
 extern int g_item_ammo_counts[];
 extern int g_play_frame_count_l00[] __attribute__((sda)), g_level_frame_count_l00[] __attribute__((sda));
 extern HeroItemEaseEntry g_hero_item_eases[];
@@ -146,7 +147,7 @@ void SpawnHeroItemMobies(void)
         int saved, i;
 
         if (!id) {
-            if (g_player_stats.holds_wrench || (saved = g_menu_choice_table[0]) == 0)
+            if (g_player_stats.holds_wrench || (saved = g_chosen_items[0]) == 0)
                 id = 10;
             else
                 id = saved;
@@ -184,11 +185,11 @@ void SpawnHeroItemMobies(void)
         int id = HERO_ITEMS->selectedItem3;
 
         if (!id) {
-            id = g_menu_choice_table[3];
+            id = g_chosen_items[3];
             if (!id || id == 8 || id == 4) {
                 id = g_player_stats.has_thruster_pack ? 3 : 2;
                 if (id)
-                    g_menu_choice_table[3] = id;
+                    g_chosen_items[3] = id;
             }
         }
         HERO_ITEMS->slots[3].id = id;
@@ -235,7 +236,7 @@ void SpawnHeroItemMobies(void)
     }
     if (!HERO_ITEMS->slots[2].moby && !disabled) {
         Moby *slotMoby;
-        int id = g_menu_choice_table[2];
+        int id = g_chosen_items[2];
 
         if (!id)
             id = 47;
@@ -271,9 +272,9 @@ void SpawnHeroItemMobies(void)
     }
     if (!HERO_ITEMS->slots[1].moby && !disabled) {
         if (g_level_frame_count_l00[0] < 3)
-            HERO_ITEMS->slots[1].id = g_menu_choice_table[1] = g_player_stats.second_item;
+            HERO_ITEMS->slots[1].id = g_chosen_items[1] = g_player_stats.second_item;
         else
-            HERO_ITEMS->slots[1].id = g_menu_choice_table[1];
+            HERO_ITEMS->slots[1].id = g_chosen_items[1];
         if (!HERO_ITEMS->slots[1].id)
             HERO_ITEMS->slots[1].id = 52;
         moby = CreateMoby(ITEM_DEF(HERO_ITEMS->slots[1].id)->object);
@@ -369,9 +370,9 @@ void hero_release_item_slot(int slot, int value)
     {
         Hero *slotBase = g_hero_state_slot_chars + slot * 80;
 
-        *(int *)((u8 *)slotBase + 0x1234) = value;
-        if (*(int *)((u8 *)slotBase + 0x1244) != 3) {
-            *(int *)((u8 *)slotBase + 0x1244) = 3;
+        slotBase->items[0].respawn_frame = value;
+        if (slotBase->items[0].state != 3) {
+            slotBase->items[0].state = 3;
             entry = *(char **)((u8 *)slotBase + 0x1220);
             if (entry != 0) {
                 if (*(unsigned char *)(entry + 0x20) != 254) {
@@ -388,16 +389,16 @@ void hero_release_item_slot(int slot, int value)
         Hero *slotBase = g_hero_state_slot_chars + slot * 80;
 
         entry = *(char **)((u8 *)slotBase + 0x1220);
-        *(int *)((u8 *)slotBase + 0x1244) = 0;
-        *(int *)((u8 *)slotBase + 0x1248) = 0;
+        slotBase->items[0].state = 0;
+        slotBase->items[0].item_id = 0;
         if (entry != 0) {
             DeleteMoby(entry);
-            *(char **)((u8 *)slotBase + 0x1220) = 0;
+            slotBase->items[0].moby = 0;
         }
         entry = *(char **)((u8 *)slotBase + 0x1224);
         if (entry != 0 && slot != 3) {
             DeleteMoby(entry);
-            *(char **)((u8 *)slotBase + 0x1224) = 0;
+            slotBase->items[0].moby2 = 0;
         }
     }
 }
@@ -492,13 +493,13 @@ void SetHeroMode(int mode, int value, char *object)
     hero->force_wrench = 1;
     UpdateHeroSlotCallbacks();
     hero->moby = hero->own_moby;
-    moby_trail_end(((char *)hero + 6368));
-    moby_trail_end(((char *)hero + 6704));
+    moby_trail_end((hero->trail.pos[0]));
+    moby_trail_end((hero->wrench_trail.pos[0]));
     currentMoby = hero->moby;
     *(int *)(currentMoby + 0x9C) = -1;
     if (mode != 4 || (unsigned char)hero->vehicle_mode != mode)
-        hero_set_objects_flag_bit();
-    hero_clear_tracked_slots();
+        hero_hide_mobys();
+    hero_stop_slot_sounds();
     attachment_reset_all();
     {
         Hero *heroAlias = (Hero *)g_hero_state_byte_view;
@@ -571,41 +572,38 @@ void hero_flatten_push_vector(void *vec, int useAlternate, float unusedScale, fl
 }
 
 extern int g_current_map_index[] __attribute__((sda));
-extern int g_play_counter_total[] __attribute__((sda));
-extern int g_slot_play_counters[] __attribute__((sda));
-extern int g_map_play_counts[];
+extern int g_deaths[] __attribute__((sda));
+extern int g_deaths_in_mission[] __attribute__((sda));
+extern int g_deaths_by_level[];
 extern unsigned char g_saved_mission_flags[][16];
-extern int g_play_counters[][16];
+extern int g_deaths_by_mission[][16];
 extern void level_clear_entry_top_bits(void);
 
-/* Bumps the current level's counter and a global total, runs a helper, then for a valid slot at 0x22C6 bumps a
- * per-level per-slot counter (only once the counter at g_level_frame_count_l00 reaches 900, or 1800 in modes 0x74 and 0x79,
- * and while the slot's 0x80 flag is clear) and a 16-entry counter; always bumps the per-slot counter, calls
- * FadeToBlack(0x10) and sets the byte at 0x22C1. */
-/* Adds one to the play counters for the current level and slot, and marks the hero as having visited. */
-void hero_record_play_counters(void)
+/* Counts a death of the hero: in all, for the level and for the mission of the area where it happened.
+ * The last line counts it a second time (docs/game/original_bugs.md). */
+void hero_record_death(void)
 {
     int threshold;
     int mode;
 
-    g_map_play_counts[g_current_map_index[0]]++;
-    g_play_counter_total[0]++;
+    g_deaths_by_level[g_current_map_index[0]]++;
+    g_deaths[0]++;
     level_clear_entry_top_bits();
     if (((Hero *)g_hero_state_byte_view)->last_area_mission != 0xFF) {
         mode = ((Hero *)g_hero_state_byte_view)->state.current;
-        if (mode == 0x74 || mode == 0x79)
-            threshold = 0x708;
+        if (mode == HERO_STATE_FATAL_FALL || mode == HERO_STATE_BURN_DEATH)
+            threshold = 1800;
         else
-            threshold = 0x384;
+            threshold = 900;
         if (g_level_frame_count_l00[0] >= threshold) {
             int level = g_current_map_index[0];
             int slot = ((Hero *)g_hero_state_byte_view)->last_area_mission;
-            if ((g_saved_mission_flags[level][slot] & 0x80) == 0)
-                g_play_counters[level][slot & 0xF]++;
+            if ((g_saved_mission_flags[level][slot] & MISSION_DONE) == 0)
+                g_deaths_by_mission[level][slot & 0xF]++;
         }
-        g_slot_play_counters[((Hero *)g_hero_state_byte_view)->last_area_mission & 0xF]++;
+        g_deaths_in_mission[((Hero *)g_hero_state_byte_view)->last_area_mission & 0xF]++;
     }
-    g_slot_play_counters[((Hero *)g_hero_state_byte_view)->last_area_mission]++;
+    g_deaths_in_mission[((Hero *)g_hero_state_byte_view)->last_area_mission]++;
     FadeToBlack(0x10);
     ((Hero *)g_hero_state_byte_view)->fall_fade_pending = 1;
 }

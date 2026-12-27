@@ -40,8 +40,8 @@ void hero_enter_from_pad_pal(Moby *moby) {
     vec_clear_128(camera_rot);
     camera_rot[2] = fast_subtract_rotations(vars->base_position[3], 1.5707965f);
     SetCamera5Pose(camera_pos, camera_rot, 1, 0, 0);
-    object_copy_vector_to_selected(camera_pos);
-    cam_set_state_rotation(camera_rot);
+    cam_set_pose_position(camera_pos);
+    cam_set_pose_rotation(camera_rot);
     qcopy_nc(moby->position, g_hero.motion.pos);
     qcopy_nc(moby->rot, g_hero.motion.rot);
     if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 0);

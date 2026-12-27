@@ -31,7 +31,7 @@ void hrugis_update_scene_effects(void) {
         if(object->oclass==MOBY_CLASS_PLAYER_SHIP) ship_update_parts(object);
         if(object && object->oclass==MOBY_CLASS_TV_SCREENS) {
             state=object->pvars;
-            if(state) math_store_angle_update_result(object,state+0xC,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
+            if(state) moby_pulse_glow(object,state+0xC,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
         }
     }
     if(g_current_map_index!=LEVEL_HRUGIS_CLOUD || g_scene_playback_state_l10.selected) return;

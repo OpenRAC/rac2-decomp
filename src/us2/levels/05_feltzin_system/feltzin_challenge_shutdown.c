@@ -83,7 +83,7 @@ void feltzin_challenge_shutdown_us2(void)
     p = &g_space_mission_state_l05;
     g_feltzin_menu_mode = -2;
     p->enemies = 0;
-    *(int *)((u8 *)p + 0xC) = 0;
+    p->attackers = 0;
     g_feltzin_needs_reset = 1;
     p->cease_fire = 1;
     p->health = 100;

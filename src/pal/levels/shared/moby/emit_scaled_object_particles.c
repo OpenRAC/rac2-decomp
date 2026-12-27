@@ -59,7 +59,7 @@ void emit_scaled_object_particles_pal(Moby *object)
                 particle->timer = duration;
                 payload->mode = mode;
                 payload->alpha = alpha;
-                payload->alpha_copy = (*(unsigned char *)((char *)particle + 0xA));
+                payload->alpha_copy = (particle->timer);
             }
             i--;
         } while (i >= 0);
@@ -94,7 +94,7 @@ void emit_scaled_object_particles_pal(Moby *object)
                     particle->spin = math_random_int_below(255);
                     payload->mode = mode;
                     payload->alpha = alpha;
-                    payload->alpha_copy = (*(unsigned char *)((char *)particle + 0xA));
+                    payload->alpha_copy = (particle->timer);
                 }
                 j--;
             } while (j >= 0);

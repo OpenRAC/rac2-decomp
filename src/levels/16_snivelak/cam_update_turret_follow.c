@@ -28,6 +28,6 @@ void cam_update_turret_follow(Moby *object)
     FastVecAdd(&local.position,&local.position,&local.target);
     height=object->position[2]+g_turret_cam_height_offset;
     if (((float *)&local.position)[2]<height) ((float *)&local.position)[2]=height;
-    object_copy_vector_to_selected(&local.position);
-    cam_set_state_rotation(&local.angles);
+    cam_set_pose_position(&local.position);
+    cam_set_pose_rotation(&local.angles);
 }

@@ -27,7 +27,7 @@ void warp_ring_trigger_update_pal(Moby *moby)
         if (moby_enters_state(moby) != 0) {
             cam_id = *(int *)vars;
             if (cam_id != -1) {
-                cam_lock_entry(cam_id);
+                cam_start_path(cam_id);
                 *(int *)vars = -1;
             }
         }

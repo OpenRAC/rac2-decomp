@@ -93,8 +93,8 @@ void receiver_bot_update_targeting_pal(Moby *moby) {
             level_store_value_pair_pal(0,0);
             moby_apply_pending_speed_limits_pal(moby);
             SetCamera5Pose((PositionView *)g_camera_l18.pos,(unsigned char *)g_camera_l18.rot,1,0,0);
-            object_copy_vector_to_selected((PositionView *)g_camera_l18.pos);
-            cam_set_state_rotation((unsigned char *)g_camera_l18.rot);
+            cam_set_pose_position((PositionView *)g_camera_l18.pos);
+            cam_set_pose_rotation((unsigned char *)g_camera_l18.rot);
             if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
                 hero_set_move_state_l18_pal(HERO_STATE_IDLE, 1);
             g_hero.move_lock_timer = PAL_FRAMES(20);

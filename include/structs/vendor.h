@@ -118,15 +118,15 @@ typedef struct VendorState {
     /* 0x088 */ s32 models_ready;
     /* 0x08C */ s32 file_wanted; /* the disc still reads */
     /* 0x090 */ s32 change_step; /* 1 or 3: the models leave for the ones of the new row */
-    /* 0x094 */ s32 unk_094;
+    /* 0x094 */ s32 model_alpha;
     /* 0x098 */ f32 model_scale;
-    /* 0x09C */ s32 unk_09C;
+    /* 0x09C */ s32 is_model_bound;
     /* 0x0A0 */ s32 old_held_item; /* the held item file that was loaded before */
-    /* 0x0A4 */ s32 unk_0A4;
+    /* 0x0A4 */ s32 stick_turn_timer;
     /* 0x0A8 */ f32 ship_goal_turn[3]; /* so that the chosen part can be seen */
-    /* 0x0B4 */ f32 unk_0B4;
-    /* 0x0B8 */ f32 unk_0B8;
-    /* 0x0BC */ f32 unk_0BC;
+    /* 0x0B4 */ f32 model_turn_x;
+    /* 0x0B8 */ f32 model_turn_y;
+    /* 0x0BC */ f32 model_turn_z;
     /* 0x0C0 */ f32 model_pos[4]; /* from the camera */
     /* 0x0D0 */ f32 camera_pos[4];
     /* 0x0E0 */ Vec4 camera_rot;

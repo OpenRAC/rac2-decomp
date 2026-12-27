@@ -805,63 +805,63 @@ f32 g_arena_fighter_velocity_scale DATA_SECTION(D_L11_001B15B8) = {
 #include "data_inc/D_L11_001B15B8.inc"
 };
 
-f32 D_L11_001B15BC DATA_SECTION(D_L11_001B15BC) = {
+f32 g_joba_arena_cam_a_dist DATA_SECTION(D_L11_001B15BC) = {
 #include "data_inc/D_L11_001B15BC.inc"
 };
 
-f32 D_L11_001B15C0 DATA_SECTION(D_L11_001B15C0) = {
+f32 g_joba_arena_cam_a_height DATA_SECTION(D_L11_001B15C0) = {
 #include "data_inc/D_L11_001B15C0.inc"
 };
 
-f32 D_L11_001B15C4 DATA_SECTION(D_L11_001B15C4) = {
+f32 g_joba_arena_cam_a_z_ofs DATA_SECTION(D_L11_001B15C4) = {
 #include "data_inc/D_L11_001B15C4.inc"
 };
 
-f32 D_L11_001B15C8 DATA_SECTION(D_L11_001B15C8) = {
+f32 g_joba_arena_cam_b_dist DATA_SECTION(D_L11_001B15C8) = {
 #include "data_inc/D_L11_001B15C8.inc"
 };
 
-f32 D_L11_001B15CC DATA_SECTION(D_L11_001B15CC) = {
+f32 g_joba_arena_cam_b_height DATA_SECTION(D_L11_001B15CC) = {
 #include "data_inc/D_L11_001B15CC.inc"
 };
 
-f32 D_L11_001B15D0 DATA_SECTION(D_L11_001B15D0) = {
+f32 g_joba_arena_cam_b_z_ofs DATA_SECTION(D_L11_001B15D0) = {
 #include "data_inc/D_L11_001B15D0.inc"
 };
 
-f32 D_L11_001B15D4 DATA_SECTION(D_L11_001B15D4) = {
+f32 g_joba_arena_cam_c_dist DATA_SECTION(D_L11_001B15D4) = {
 #include "data_inc/D_L11_001B15D4.inc"
 };
 
-f32 D_L11_001B15D8 DATA_SECTION(D_L11_001B15D8) = {
+f32 g_joba_arena_cam_c_height DATA_SECTION(D_L11_001B15D8) = {
 #include "data_inc/D_L11_001B15D8.inc"
 };
 
-f32 D_L11_001B15DC DATA_SECTION(D_L11_001B15DC) = {
+f32 g_joba_arena_cam_c_z_ofs DATA_SECTION(D_L11_001B15DC) = {
 #include "data_inc/D_L11_001B15DC.inc"
 };
 
-f32 D_L11_001B15E0 DATA_SECTION(D_L11_001B15E0) = {
+f32 g_joba_arena_cam_d_dist DATA_SECTION(D_L11_001B15E0) = {
 #include "data_inc/D_L11_001B15E0.inc"
 };
 
-f32 D_L11_001B15E4 DATA_SECTION(D_L11_001B15E4) = {
+f32 g_joba_arena_cam_d_height DATA_SECTION(D_L11_001B15E4) = {
 #include "data_inc/D_L11_001B15E4.inc"
 };
 
-f32 D_L11_001B15E8 DATA_SECTION(D_L11_001B15E8) = {
+f32 g_joba_arena_cam_d_z_ofs DATA_SECTION(D_L11_001B15E8) = {
 #include "data_inc/D_L11_001B15E8.inc"
 };
 
-f32 D_L11_001B15EC DATA_SECTION(D_L11_001B15EC) = {
+f32 g_joba_arena_cam_e_dist DATA_SECTION(D_L11_001B15EC) = {
 #include "data_inc/D_L11_001B15EC.inc"
 };
 
-f32 D_L11_001B15F0 DATA_SECTION(D_L11_001B15F0) = {
+f32 g_joba_arena_cam_e_height DATA_SECTION(D_L11_001B15F0) = {
 #include "data_inc/D_L11_001B15F0.inc"
 };
 
-f32 D_L11_001B15F4 DATA_SECTION(D_L11_001B15F4) = {
+f32 g_joba_arena_cam_e_z_ofs DATA_SECTION(D_L11_001B15F4) = {
 #include "data_inc/D_L11_001B15F4.inc"
 };
 
@@ -1855,7 +1855,7 @@ Words128 g_glow_render_quads_b[4] DATA_SECTION(D_L11_001B20E0) = {
 #include "data_inc/D_L11_001B20E0.inc"
 };
 
-s32 D_L11_001B22C0 DATA_SECTION(D_L11_001B22C0) = {
+s32 g_spark_puff_color DATA_SECTION(D_L11_001B22C0) = {
 #include "data_inc/D_L11_001B22C0.inc"
 };
 

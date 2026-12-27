@@ -7,13 +7,13 @@
 #include "game/particles.h"
 #include "structs/usage_stat.h"
 
-extern void func_L00_0042E388_1(char *a0);
+extern void func_L00_0042E388_1(char *a0); /* ui_nop_c_l00. KEPT: the main program calls it at one address, which some levels do not share. */
 
-extern void func_L00_0042E138_1(char *a0);
+extern void func_L00_0042E138_1(char *a0); /* ui_nop_b_l00. KEPT: the same */
 
-extern char *func_L00_0042BAD0_10(void *p);
+extern char *sprite_construct_l00(void *p);
 
-extern char *func_L00_0042C290_10(void *p);
+extern char *label_construct_l00(void *p);
 
 /* Returns early when a float field reached through a two-level pointer chain is exactly zero; otherwise dispatches on an integer state (0 or 2 selects one of two callees) and then always calls a third callee with the same object pointer. */
 /* Updates a text panel each frame according to its mode, unless it is hidden. */
@@ -44,14 +44,14 @@ void ui_nop_d(UiTextBox *object)
 /* Sets up the eight text parts of the mission screen and returns the screen. */
 void *mission_screen_construct(UiMissionScreen *screen)
 {
-    func_L00_0042BAD0_10(screen->sprites);
-    func_L00_0042BAD0_10(&screen->sprites[1]);
-    func_L00_0042BAD0_10(&screen->sprites[2]);
-    func_L00_0042BAD0_10(&screen->sprites[3]);
-    func_L00_0042C290_10(screen->labels);
-    func_L00_0042C290_10(&screen->labels[1]);
-    func_L00_0042C290_10(&screen->labels[2]);
-    func_L00_0042C290_10(&screen->labels[3]);
+    sprite_construct_l00(screen->sprites);
+    sprite_construct_l00(&screen->sprites[1]);
+    sprite_construct_l00(&screen->sprites[2]);
+    sprite_construct_l00(&screen->sprites[3]);
+    label_construct_l00(screen->labels);
+    label_construct_l00(&screen->labels[1]);
+    label_construct_l00(&screen->labels[2]);
+    label_construct_l00(&screen->labels[3]);
     return screen;
 }
 

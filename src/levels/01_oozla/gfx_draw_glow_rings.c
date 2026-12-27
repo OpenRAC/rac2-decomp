@@ -33,9 +33,9 @@ void gfx_draw_glow_rings(Moby *moby) {
     vec_scale_to_length(ring_step, ring_pos, 0.1f);
     FastVecAdd(ring_pos, ring_pos, center);
     phase = (float *)vars->phases;
-    speed = (float *)&vars->unk_30;
+    speed = vars->ring_speeds;
     timer = (int *)vars->timers;
-    size = (float *)&vars->unk_50;
+    size = vars->ring_sizes;
     for (i = 0; i < 4; i++) {
         float new_phase = phase[i] + speed[i];
         float timer_fraction;

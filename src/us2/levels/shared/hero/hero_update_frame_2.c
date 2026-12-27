@@ -62,7 +62,7 @@ void hero_update_frame_2_l00_us2(void) {
     hero_update_move_decider_l00_us2();
     if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE || g_current_game_mode_l00 == GAME_MODE_SPACE) {
         if (g_hero.hide_hero != 0)
-            hero_set_objects_flag_bit();
+            hero_hide_mobys();
         else
             hero_clear_objects_flag_bit();
         {
@@ -97,7 +97,7 @@ void hero_update_frame_2_l00_us2(void) {
     {
         Hero *q = &g_hero;
         if (q->hide_hero != 0 || hero_is_action_allowed() != 0)
-            hero_set_objects_flag_bit();
+            hero_hide_mobys();
         else
             hero_clear_objects_flag_bit();
     }

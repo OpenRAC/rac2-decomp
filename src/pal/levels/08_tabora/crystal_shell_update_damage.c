@@ -62,7 +62,7 @@ void crystal_shell_update_damage_pal(Moby *moby) {
     }
     if(!p)return;
     if(moby->in_view)gfx_draw_glowing_spark_rings_pal(moby);
-    health=((char *)&p->info.health);color_fade=p->pad_50;
+    health=((char *)&p->info.health);color_fade=&p->fade;
     hit_record=moby_get_hit(moby,0x230000,0);
     damage=moby_update_aim_target_strength_pal(moby,hit_record);
     if(damage>0) {

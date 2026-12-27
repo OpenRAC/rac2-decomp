@@ -1,25 +1,25 @@
 #include "common.h"
 
-extern int g_flag_word_clear_view;
+extern int g_autosave_failed_clear_view;
 
-extern int g_flag_word_set_view;
+extern int g_autosave_failed_set_view;
 
-extern int g_flag_word_get_view;
+extern int g_autosave_failed_get_view;
 
-/* Turns a flag off. */
-void level_clear_flag_b(void)
+/* Forgets the failed autosave once its message is closed. */
+void level_clear_autosave_failed(void)
 {
-    g_flag_word_clear_view = 0;
+    g_autosave_failed_clear_view = 0;
 }
 
-/* Turns a flag on. */
-void level_set_flag_b_true(void)
+/* Notes that the autosave failed, so the message about it is shown. */
+void level_set_autosave_failed(void)
 {
-    g_flag_word_set_view = 1;
+    g_autosave_failed_set_view = 1;
 }
 
-/* Gets the stored flag value. */
-int level_get_flag_b(void)
+/* Tells if the autosave failed and the message about it is still open. */
+int level_get_autosave_failed(void)
 {
-    return g_flag_word_get_view;
+    return g_autosave_failed_get_view;
 }

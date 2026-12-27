@@ -3,11 +3,11 @@
 #include "pal_units.h"
 #include "vector_math.h"
 
-/* math_split_time_into_parts_pal, the PAL copy of math_split_time_into_parts: the same C, where expr 0.00027777778f becomes 0.00033333333f; lit 5.0f becomes 6.0f; rename func_00283CE0_6 becomes IntToFloat; rename func_00283CF0_9 becomes FloatToInt. */
+/* math_split_time_into_parts_pal, the PAL copy of math_split_time_into_parts: the same C, where expr 0.00027777778f becomes 0.00033333333f; lit 5.0f becomes 6.0f; rename IntToFloat becomes IntToFloat; rename FloatToInt becomes FloatToInt. */
 
 
 /* follower_get_state: owner ABI/declaration review retained. */
-extern FlightMotion *moby_get_motion_data(unsigned char *owner);
+extern FlightMotion *moby_get_flight_motion(unsigned char *owner);
 
 /* scene_get_state_word: owner ABI/declaration review retained. */
 /* Decomposes a float returned by a bound producer into hours, minutes and hundredths written through three pointer arguments, rounding each step with a bound helper and clamping the last field at 99. */
@@ -35,4 +35,4 @@ int math_split_time_into_parts_pal(int value, int *outHours, int *outMinutes, in
     return hundredths;
 }
 
-FlightMotion *moby_get_motion_data(u8 *a0);
+FlightMotion *moby_get_flight_motion(u8 *a0);

@@ -222,7 +222,7 @@ void crawler_update_hits_aim(Moby *object)
         crawler_release_sounds(object);
     }
     if (object->state < CRAWLER_IS_HIT && object->state != CRAWLER_LEAPS) {
-        pitchAngle = (float *)((char *)object + 0xF4);
+        pitchAngle = (float *)(&object->rot[1]);
         rollAngle = object->rot;
         *(VecQuad *)angles = 0;
         angles[2] = object->rot[2];
@@ -618,7 +618,7 @@ extern Moby *g_moby_pool_start_l08[] __attribute__((sda));
 void sandfly_pick_flight_target(Moby *object) {
     SandflyVars *state = (SandflyVars *)object->pvars;
 
-    if (!coll_test_point_against_shapes(&state->offset_x, state->unk_1A8, -1, -1, -1)) {
+    if (!coll_test_point_against_shapes(&state->offset_x, state->path, -1, -1, -1)) {
         if ((rand() & 1) || state->attack_kind == 2 || state->attack_delay) {
             if (state->moby_index_184 == -1 || (rand() & 1)) {
                 qcopy(&state->offset_x, state->goal);
@@ -628,21 +628,21 @@ void sandfly_pick_flight_target(Moby *object) {
                     float y = FastSin(math_random_float_range(-PI, PI)) * 3.0f;
                     int handle = state->moby_index_184;
                     char *entry = g_moby_pool_start_l08[0];
-                    state->unk_168 = 0;
+                    state->fly_height = 0;
                     state->offset_y = y;
                     FastVecAdd(&state->offset_x, &state->offset_x, entry + (handle << 8) + 0x10);
                 }
             }
-            *(float *)&state->unk_168 += 1.7f;
+            *(float *)&state->fly_height += 1.7f;
         } else {
             state->offset_x = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
             {
                 float y = FastSin(math_random_float_range(-PI, PI)) * 1.2f;
-                state->unk_168 = 0;
+                state->fly_height = 0;
                 state->offset_y = y;
                 FastVecAdd(&state->offset_x, &state->offset_x, g_hero.motion.pos);
             }
-            *(float *)&state->unk_168 += 1.7f;
+            *(float *)&state->fly_height += 1.7f;
         }
         if (state->attack_delay && vec_distance_xy(&state->offset_x, g_hero.motion.pos) < 3.0f) {
             float offset = math_random_float_range(3.0f, 5.0f);
@@ -652,7 +652,7 @@ void sandfly_pick_flight_target(Moby *object) {
             value = state->offset_y;
             state->offset_y = (rand() & 1) ? value - offset : value + offset;
         }
-    } else if (state->unk_1A8 == -1) {
+    } else if (state->path == -1) {
         math_closest_point_on_polygon_edge(&state->offset_x, &state->offset_x, g_path_segment_list + 0x10, *(int *)g_path_segment_list);
     }
     if (CollLine(object->position, &state->offset_x, 2, object, 0)) {
@@ -660,7 +660,7 @@ void sandfly_pick_flight_target(Moby *object) {
         vec_scale_to_length(&state->offset_x, &state->offset_x, 2.0f);
         FastVecAdd(&state->offset_x, &state->offset_x, g_collision_hit_l08.point.i);
     }
-    *(float *)&state->unk_168 = coll_probe_ground_height_below(&state->offset_x, 0, 4.0f) + 1.7f;
+    *(float *)&state->fly_height = coll_probe_ground_height_below(&state->offset_x, 0, 4.0f) + 1.7f;
 }
 
 /* the swing angle is folded into the moby's frame and the subobject is ticked */

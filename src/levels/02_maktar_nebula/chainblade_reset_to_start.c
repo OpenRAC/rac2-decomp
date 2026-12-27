@@ -42,7 +42,7 @@ void chainblade_reset_to_start(Moby *self, int hitCooldown) {
     self->flags = self->flags & ~MOBY_HIDDEN;
     self->collision = self->pclass->collision;
     self->flags = (self->flags | MOBY_IS_TARGET) & ~MOBY_NO_UPDATE;
-    self->unk_7F = 0;
+    self->death_count = 0;
     /* The destination is named so that its address is formed first, as in retail: written
        inline, the source's small-data address goes into a register while the right-hand side
        is expanded, before the destination's, and the two address registers swap. */

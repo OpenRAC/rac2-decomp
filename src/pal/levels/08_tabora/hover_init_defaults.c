@@ -24,7 +24,7 @@ void hover_init_defaults_pal(Moby *moby) {
     float floor_height;
     vars->info.look_range = FloatToInt(40.0f);
     vars->info.look_height = FloatToInt(64.0f);
-    vars->info.unk_09 = 1;
+    vars->info.is_living = 1;
     qcopy(vars->spawn_position, moby->position);
     vars->speed_208 = moby->rot[2];
     moby_update_ground_probe(moby);

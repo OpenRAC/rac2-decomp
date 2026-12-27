@@ -38,7 +38,6 @@ extern int g_gorn_course_progress_flag __attribute__((sda));
 extern int g_gorn_course_marker_index __attribute__((sda));
 extern int g_gorn_course_miss_count __attribute__((sda));
 extern int g_gorn_path_waiting_flag __attribute__((sda));
-extern int D_L15_001B3698_1 __attribute__((sda));
 #define init D_L15_001B1534
 #define first D_L15_001B1584
 #define next D_L15_001B1588
@@ -48,7 +47,7 @@ extern int D_L15_001B3698_1 __attribute__((sda));
 #define index g_gorn_course_marker_index
 #define misses g_gorn_course_miss_count
 #define waiting g_gorn_path_waiting_flag
-#define count D_L15_001B3698_1
+#define count g_gorn_course_timer
 
 /* Gorn path challenge: lays out ring markers along a route, scores the hero and camera passing each one, and ends the stage when they run out. */
 void gorn_path_marker_course_update_pal(Moby *moby)
@@ -108,7 +107,7 @@ void gorn_path_marker_course_update_pal(Moby *moby)
         }
     }
     if (!first && !next && !waiting) { gorn_finish_challenge_stage_pal(moby, 3); return; }
-    if (level_get_saved_value_b(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
+    if (hud_get_mode(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         waiting = 1;
         if (fast_dec_word_timer((int *)&vars->timer_64)) { waiting = 0; vars->timer_64 = 200; ResetGornStageCounters(moby); space_reset_enemy_kinds(); }
         else ui_show_help_short_l00_pal(GetLocalizedString(0x10F6), -1);

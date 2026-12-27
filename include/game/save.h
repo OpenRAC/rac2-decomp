@@ -7,7 +7,7 @@
 
 extern int MemcardSave(int request, int level);
 extern void level_forward_draw_args(void *box, int style, int text, int mode, int center, int length, int single, int first, void *second, void *third);
-extern void level_forward_value(int value);
+extern void func_0029B698(int value);
 extern void level_store_value_pair(int, void *);
 extern void mc_update_state(void);
 extern int memcard_GetDataSize(void *records);
@@ -23,7 +23,7 @@ extern void save_load_game_data_reset_menu(void);
 extern int func_L05_0037AA88(int index);
 extern void FillSaveSlotInfo(char *src, int slot, int entry);
 extern int FindSlotTableKey(int id, int *out);
-extern void level_forward_pair(int first, int second);
+extern void func_0029B6D0(int first, int second);
 extern void level_run_update(void);
 extern void mc_show_message_on_problem(void);
 extern void save_build_file_names(void *record);

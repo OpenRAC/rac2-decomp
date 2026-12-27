@@ -30,11 +30,11 @@ void racer_update_engine_sounds(Moby *racer, HoverbikeRacerVars *vars)
         else
             vars->sound = PlayMobySound(0, 5, racer);
     }
-    if (!snd_is_voice_playing_for_owner(racer, vars->unk_334)) {
+    if (!snd_is_voice_playing_for_owner(racer, vars->engine_voice)) {
         if (racer->state == 3)
-            vars->unk_334 = PlayMobySound(21, 5, racer);
+            vars->engine_voice = PlayMobySound(21, 5, racer);
         else
-            vars->unk_334 = PlayMobySound(1, 5, racer);
+            vars->engine_voice = PlayMobySound(1, 5, racer);
     }
     if (snd_is_voice_playing_for_owner(racer, vars->sound)) {
         amount = elapsed * 3.0f;
@@ -45,7 +45,7 @@ void racer_update_engine_sounds(Moby *racer, HoverbikeRacerVars *vars)
         if (amount > 1.0f) amount = 1.0f;
         snd_set_voice_pitch_bend(vars->sound, FloatToInt(amount * 2816.0f));
     }
-    if (snd_is_voice_playing_for_owner(racer, vars->unk_334)) {
+    if (snd_is_voice_playing_for_owner(racer, vars->engine_voice)) {
         float limit;
         /* Same line on purpose: under -g a line note between the load and the
          * division adds a second nop. */
@@ -58,8 +58,8 @@ void racer_update_engine_sounds(Moby *racer, HoverbikeRacerVars *vars)
             amount -= limit;
             amount = (1.0f - amount) * 0.8f + 0.2f;
         }
-        snd_set_slot_field(vars->unk_334, FloatToInt(IntToFloat(1024) * amount));
+        snd_set_slot_field(vars->engine_voice, FloatToInt(IntToFloat(1024) * amount));
         amount = (1.0f - original) * -2816.0f;
-        snd_set_voice_pitch_bend(vars->unk_334, FloatToInt(amount));
+        snd_set_voice_pitch_bend(vars->engine_voice, FloatToInt(amount));
     }
 }

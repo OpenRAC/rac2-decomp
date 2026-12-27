@@ -127,7 +127,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2222 |  | `flashing_update` | 17 | 4 | 0x90 | [flashing.h](../../include/pvars/flashing.h) |
 | 2223 |  | `UpdateBobbingSpinningObject` | 17 | 18 | 0x90 | [bobbing_spinning_object.h](../../include/pvars/bobbing_spinning_object.h) |
 | 2224 |  | `flashing_update` | 17 | 4 | 0x90 | [flashing.h](../../include/pvars/flashing.h) |
-| 2225 |  | `UpdateCarrierPlatform` | 17 | 11 | 0x90 |  |
+| 2225 |  | `UpdateCarrierPlatform` | 17 | 11 | 0x90 | [carrier_platform.h](../../include/pvars/carrier_platform.h) |
 | 2232 |  | `hit_reaction_burst_update` | 6 | 28 | 0x20 |  |
 | 2234 | Barlowian Saur-Beast | `barlow_creature_update` | 4 | 19 | 0x310 | [barlow_creature.h](../../include/pvars/barlow_creature.h) |
 | 2236 |  |  | 4 | 1 |  |  |
@@ -275,11 +275,11 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2650 | Mini-Nuke | `mini_nuke_update_l00`, `mini_nuke_update_l04` | 27 levels | made by code |  | [mini_nuke.h](../../include/pvars/mini_nuke.h) |
 | 2651 | Hoverbomb Gun | `hoverbomb_gun_update` | 27 levels | made by code |  | [hoverbomb_gun.h](../../include/pvars/hoverbomb_gun.h) |
 | 2653 | Sheepinator | `sheepinator_update` | 27 levels | made by code |  | [sheepinator_gun.h](../../include/pvars/sheepinator_gun.h) |
-| 2657 |  | `progress_pickup_update` | 2, 12 | 4 | 0xA0 |  |
+| 2657 |  | `progress_pickup_update` | 2, 12 | 4 | 0xA0 | [progress_pickup.h](../../include/pvars/progress_pickup.h) |
 | 2661 | Megaturret Glove | `megaturret_glove_update` | 27 levels | made by code |  | [megaturret_glove.h](../../include/pvars/megaturret_glove.h) |
 | 2666 |  | `UpdateCuboidTriggeredMoby` | 1 | 1 | 0xC0 |  |
 | 2667 |  | `UpdateCuboidTriggeredMoby` | 1 | 1 | 0xC0 |  |
-| 2668 |  | `moby_init_flags_advance_state` | 22 | 13 | 0x10 |  |
+| 2668 |  | `moby_hide_on_start` | 22 | 13 | 0x10 |  |
 | 2674 |  | `spark_shot_update_l03` | 3, 7 | made by code |  | [spark_shot.h](../../include/pvars/spark_shot.h) |
 | 2676 |  |  | 17 | 2 |  |  |
 | 2679 | Hoverbike Race Bomb * | `hoverbike_bomb_update` | 11 | made by code |  | [hoverbike_bomb.h](../../include/pvars/hoverbike_bomb.h) |
@@ -721,13 +721,13 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3755 |  | `UpdateExplodingTrailProjectile` | 27 levels | made by code |  | [exploding_trail_projectile.h](../../include/pvars/exploding_trail_projectile.h) |
 | 3756 |  | `moby_update_unless_paused` | 7 | 1 | 0xC0 |  |
 | 3757 | Black Sheepinator | `MorphorayUpdate` | 27 levels | made by code |  | [sheepinator.h](../../include/pvars/sheepinator.h) |
-| 3758 |  | `explosion_update` | 13, 14, 16, 30 | made by code |  | [part_spawn_explosion_burst_l16.h](../../include/pvars/part_spawn_explosion_burst_l16.h) |
+| 3758 |  | `explosion_update` | 13, 14, 16, 30 | made by code |  | [explosion.h](../../include/structs/explosion.h) |
 | 3760 | Dark Sheep * | `dark_sheep_update` | 27 levels | made by code |  | [dark_sheep.h](../../include/pvars/dark_sheep.h) |
 | 3761 |  | `gate_trigger_flag_c_update` | 6 | 1 | 0x10 |  |
 | 3771 | Attack-Copter | `UpdateSnivelakAimingAndDebris` | 16 | 7 | 0x2C0 | [snivelak_aiming_and_debris.h](../../include/pvars/snivelak_aiming_and_debris.h) |
 | 3773 |  | `projectile_update_l16` | 16, 30 | made by code |  | [projectile5.h](../../include/pvars/projectile5.h) |
 | 3776 | Receiver Bot v1.0 | `receiver_bot_update` | 18, 19 | 27 | 0x400 |  |
-| 3777 |  | `explosion_update`, `timed_effect_update` | 16, 23, 30 | made by code |  | [part_spawn_explosion_burst_l16.h](../../include/pvars/part_spawn_explosion_burst_l16.h) |
+| 3777 |  | `explosion_update`, `timed_effect_update` | 16, 23, 30 | made by code |  | [explosion.h](../../include/structs/explosion.h) |
 | 3784 | Zodiac | `charging_weapon_update` | 27 levels | made by code |  | [charging_weapon.h](../../include/pvars/charging_weapon.h) |
 | 3788 |  |  | 13 | 17 |  |  |
 | 3789 |  |  | 12 | 9 |  |  |
@@ -802,7 +802,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3960 |  | `moby_noop_l03` | 16 | 1 | 0x160 |  |
 | 3961 |  | `snivelak_update` | 16 | 1 | 0x410 | [snivelak.h](../../include/pvars/snivelak.h) |
 | 3962 |  | `homing_projectile_update_l16` | 16, 30 | made by code |  | [homing_projectile.h](../../include/pvars/homing_projectile.h) |
-| 3966 |  | `cam_run_setup_steps` | 23 | 10 | 0x230 |  |
+| 3966 |  | `cam_update_swingshot` | 23 | 10 | 0x230 |  |
 | 3967 | Mothership Boss Part * | `mothership_boss_part_update` | 23 | 1 | 0x630 | [mothership.h](../../include/pvars/mothership.h) |
 | 3968 |  | `ribbon_update` | 14 | 18 | 0x50 |  |
 | 3969 |  | `homing_helper_update` | 5 | made by code |  | [homing_helper.h](../../include/pvars/homing_helper.h) |
@@ -950,7 +950,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 4450 |  | `sweeping_laser_update` | 16 | 5 | 0x30 | [sweeping_laser.h](../../include/pvars/sweeping_laser.h) |
 | 4452 |  | `UpdatePrisonPulseEffect` | 14 | 1 | 0xD0 |  |
 | 4457 |  | `path_wandering_enemy_update` | 12 | 2 | 0x370 | [todano_path_wandering.h](../../include/pvars/todano_path_wandering.h) |
-| 4458 |  | `explosion_update`, `timed_effect_update` | 5, 6, 10, 15, 25 | made by code |  | [part_spawn_explosion_burst_l16.h](../../include/pvars/part_spawn_explosion_burst_l16.h) |
+| 4458 |  | `explosion_update`, `timed_effect_update` | 5, 6, 10, 15, 25 | made by code |  | [explosion.h](../../include/structs/explosion.h) |
 | 4461 |  | `UpdateBoldanVerticalPlatform` | 13 | 9 | 0xC0 | [boldan_vertical_platform.h](../../include/pvars/boldan_vertical_platform.h) |
 | 4462 |  |  | 13 | 1 |  |  |
 | 4464 |  | `rotating_object_update` | 20 | 3 | 0xA0 | [rotating_object.h](../../include/pvars/rotating_object.h) |
@@ -974,7 +974,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 4495 |  | `homing_shot_update_l22`, `homing_shot_update_l23` | 22, 23 | made by code |  | [dobbo_orbit_homing_shot.h](../../include/pvars/dobbo_orbit_homing_shot.h) |
 | 4496 |  | `UpdateChargedProjectile`, `UpdateChargedProjectileEffects` | 22, 23 | made by code |  | [charged_projectile_effects.h](../../include/pvars/charged_projectile_effects.h) |
 | 4497 |  | `trailing_projectile_update` | 5, 10, 15, 25 | made by code |  | [trailing_projectile.h](../../include/pvars/trailing_projectile.h) |
-| 4499 |  | `expanding_effect_update` | 5, 10, 15, 25 | made by code |  | [expanding_effect.h](../../include/pvars/expanding_effect.h) |
+| 4499 |  | `expanding_effect_update` | 5, 10, 15, 25 | made by code |  | [explosion.h](../../include/structs/explosion.h) |
 | 4501 |  | `wave_line_update` | 27 levels | made by code |  | [wave_line.h](../../include/pvars/wave_line.h) |
 | 4504 |  | `museum_water_update` | 30 | 1 |  |  |
 | 4506 |  |  | 30 | 1 |  |  |
@@ -1009,13 +1009,13 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 4571 |  | `siberius_ship_update` | 7 | 2 | 0x16D0 | [siberius_ship.h](../../include/pvars/siberius_ship.h) |
 | 4572 |  | `siberius_ship_update` | 7 | 2 | 0x16D0 | [siberius_ship.h](../../include/pvars/siberius_ship.h) |
 | 4573 |  | `siberius_ship_update` | 7 | 2 | 0x16D0 | [siberius_ship.h](../../include/pvars/siberius_ship.h) |
-| 4575 |  | `slot_effect_update` | 23 | made by code |  | [slot_effect.h](../../include/pvars/slot_effect.h) |
+| 4575 |  | `slot_effect_update` | 23 | made by code |  | [explosion.h](../../include/structs/explosion.h) |
 | 4576 | Mutant Protopet | `yeedil_boss_update` | 20 | 1 | 0x1A70 | [yeedil_boss.h](../../include/pvars/yeedil_boss.h) |
 | 4577 |  |  | 7 | 3 |  |  |
 | 4578 |  |  | 7 | 3 |  |  |
 | 4579 |  |  | 19 | 36 |  |  |
 | 4580 |  | `UpdateMuseumExplosionTester` | 30 | 1 | 0x40 | [museum_explosion_tester.h](../../include/pvars/museum_explosion_tester.h) |
-| 4581 |  | `screen_flash_update` | 30 | made by code |  | [part_spawn_explosion_burst_l16.h](../../include/pvars/part_spawn_explosion_burst_l16.h) |
+| 4581 |  | `screen_flash_update` | 30 | made by code |  | [explosion.h](../../include/structs/explosion.h) |
 | 4582 |  | `scrolling_stream_update` | 5, 10, 15, 25 | made by code |  | [scrolling_stream.h](../../include/pvars/scrolling_stream.h) |
 | 4583 |  | `object_group_pulse_colors` | 3 | 1 | 0x30 | [endako_object_group.h](../../include/pvars/endako_object_group.h) |
 | 4584 |  | `swinging_arm_update_l20` | 20 | 1 | 0x20 | [swinging_arm.h](../../include/pvars/swinging_arm.h) |
@@ -1133,7 +1133,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 4828 |  | `oozla_intro_sequence_trigger` | 1 | 1 |  |  |
 | 4836 |  |  | 23 | 1 |  |  |
 | 4839 |  | `museum_trigger_update` | 30 | 1 | 0x10 | [museum_trigger.h](../../include/pvars/museum_trigger.h) |
-| 4840 |  | `explosion_update` | 5, 10 | made by code |  | [part_spawn_explosion_burst_l16.h](../../include/pvars/part_spawn_explosion_burst_l16.h) |
+| 4840 |  | `explosion_update` | 5, 10 | made by code |  | [explosion.h](../../include/structs/explosion.h) |
 | 4841 |  |  | 8 | 1 |  |  |
 | 4842 |  | `hit_spark_update` | 3 | 1 | 0x20 |  |
 | 4844 |  | `snowfall_update` | 7 | 1 | 0x70 | [snowfall.h](../../include/pvars/snowfall.h) |
@@ -1201,7 +1201,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 5008 |  |  | 26 | 1 |  |  |
 | 5011 |  |  | 13 | 5 |  |  |
 | 5020 |  | `parented_explosion_update` | 27 levels | made by code |  | [parented_explosion.h](../../include/pvars/parented_explosion.h) |
-| 5021 |  | `explosion_update`, `screen_flash_update` … | 27 levels | made by code |  | [part_spawn_explosion_burst_l16.h](../../include/pvars/part_spawn_explosion_burst_l16.h) |
+| 5021 |  | `explosion_update`, `screen_flash_update` … | 27 levels | made by code |  | [explosion.h](../../include/structs/explosion.h) |
 | 5022 |  | `spark_effect_update_l00` | 27 levels | made by code |  | [spark_records.h](../../include/pvars/spark_records.h) |
 | 5024 |  | `follow_target_update` | 27 levels | made by code |  | [emit_explosion_particles.h](../../include/pvars/emit_explosion_particles.h) |
 | 5050 |  | `effect_with_child_update` | 0, 3, 6, 9, 14, 18 | made by code |  | [effect_with.h](../../include/pvars/effect_with.h) |

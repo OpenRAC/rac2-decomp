@@ -138,7 +138,7 @@ extern int g_player_bolts;
 extern s16 g_crystals;
 extern u8 g_language;
 extern u8 g_item_owned_flags[] MACRO_ADDR;
-extern u8 g_help_unlocked_flags[] MACRO_ADDR;
+extern u8 g_item_unlocked_flags[] MACRO_ADDR;
 
 extern char *strstr(const char *text, const char *part);
 extern int sprintf(char *out, const char *format, ...);
@@ -224,7 +224,7 @@ void cutscene_run_dialogue_node(Moby *moby, DialogState *dialog, int enter)
         met = g_item_owned_flags[step->need_item] != 0;
         break;
     case DIALOG_NEEDS_ITEM_LOCKED:
-        met = (g_item_owned_flags[step->need_item] != 0) && (g_help_unlocked_flags[step->need_item] == 0);
+        met = (g_item_owned_flags[step->need_item] != 0) && (g_item_unlocked_flags[step->need_item] == 0);
         break;
     case DIALOG_NEEDS_SAVED_ITEMS:
         met = count_free_platinum_bolts() >= step->need_item;

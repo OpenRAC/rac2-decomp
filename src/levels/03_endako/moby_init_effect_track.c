@@ -42,7 +42,7 @@ void moby_init_effect_track(Moby *moby)
     Vec4f *p;
     int i;
 
-    part_init_effect_record(&b.st, moby, 0x10000, 2.0f);
+    hit_info_init(&b.st, moby, 0x10000, 2.0f);
     coll_sweep_from_object(moby, aim, 1.25f, 0x10000, 100.0f, 1.0f, 0, 1, 0);
     copy_matrix_rotation(b.v, moby->rot_rows);
     qcopy(&b.q80, aim);

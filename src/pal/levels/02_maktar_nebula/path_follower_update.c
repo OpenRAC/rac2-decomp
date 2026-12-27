@@ -27,8 +27,8 @@ void path_follower_update_l02_pal(Moby *actor) {
             return;
         }
         path_init_bounds(actor);
-        vec_copy(actor->position, state->unk_020);
-        value = FloatToInt(state->unk_020[3] * 1.5f);
+        vec_copy(actor->position, state->path_bounds);
+        value = FloatToInt(state->path_bounds[3] * 1.5f);
         if (value >= 256)
             value = 255;
         actor->update_dist = value;
@@ -43,11 +43,11 @@ void path_follower_update_l02_pal(Moby *actor) {
         }
         return;
     case 2:
-        state->unk_044 = path_update_progress(actor);
+        state->progress = path_update_progress(actor);
         path_update_hero_heading_pal(actor);
         if (0.2f < g_pad_state.analog[0] + g_pad_state.analog[1])
             ApproachValue(&state->unk_034, 0.0f, PAL_SPEED(PER_SEC(20)));
-        if (state->unk_004 + 1.0f < state->unk_044)
+        if (state->near_distance + 1.0f < state->progress)
             moby_set_state(actor, 1, -1);
         return;
     }

@@ -47,9 +47,7 @@ typedef struct EndakoBossVars {
     /* 0x0B8 */ s32 request;
     /* 0x0BC */ u8 pad_0BC[0x10];
     /* 0x0CC */ f32 lean;
-    /* 0x0D0 */ u8 pad_0D0[0x1];
-    /* 0x0D1 */ u8 unk_0D1;
-    /* 0x0D2 */ u8 pad_0D2[0x3E];
+    /* 0x0D0 */ Manipulator rotor;
     /* 0x110 */ JointTurn joint0_turn;
     /* 0x190 */ JointTurn joint1_turn;
     /* 0x210 */ JointTurn child_turn;

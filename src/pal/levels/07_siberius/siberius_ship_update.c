@@ -104,11 +104,11 @@ void siberius_ship_update_pal(Moby *ship)
             break;
         }
         if (g_hero.ground_moby == ship) {
-            if (vars->unk_110 >= 0.5f)
+            if (vars->hatch_angle >= 0.5f)
                 PlayMobySound(1, 0, ship);
-            math_approach_target_with_direction_mode(&vars->unk_110, &vars->unk_118, -1.0f, PAL_ACCEL(DEG_PER_SEC(6)),
+            math_approach_target_with_direction_mode(&vars->hatch_angle, &vars->hatch_velocity, -1.0f, PAL_ACCEL(DEG_PER_SEC(6)),
                           PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(360))), 0);
-            if (vars->unk_110 <= -1.0f) {
+            if (vars->hatch_angle <= -1.0f) {
                 timer_start_countdown(1, 8.0f);
                 if (g_black_fade_l07 >= 1.0f) {
                     saved_pos.q = 0;
@@ -122,7 +122,7 @@ void siberius_ship_update_pal(Moby *ship)
                 }
             }
         } else {
-            math_approach_target_with_direction_mode(&vars->unk_110, &vars->unk_118, 0.5f, PAL_ACCEL(DEG_PER_SEC(6)),
+            math_approach_target_with_direction_mode(&vars->hatch_angle, &vars->hatch_velocity, 0.5f, PAL_ACCEL(DEG_PER_SEC(6)),
                           PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(360))), 0);
         }
         break;
@@ -144,20 +144,20 @@ void siberius_ship_update_pal(Moby *ship)
             ship->position[2] = 213.0f - vars->engine_scale * 3.0f;
         } else if ((fade_state = g_black_fade_l07) == 0.0f) {
             matrix_mul_vec3(&v, g_ship_local_offset_vecs, ((float *)ship->rot_rows[0]));
-            vars->unk_16B4 += ship->rot[0] * PAL_ACCEL(DEG_PER_SEC_SQ(15)) + PAL_ACCEL(DEG_PER_SEC_SQ(15));
-            ship->rot[0] += vars->unk_16B4;
+            vars->roll_speed += ship->rot[0] * PAL_ACCEL(DEG_PER_SEC_SQ(15)) + PAL_ACCEL(DEG_PER_SEC_SQ(15));
+            ship->rot[0] += vars->roll_speed;
             if (ship->rot[0] > (PI / 2)) {
                 ship->rot[0] = (PI / 2);
-                bounce_speed = math_fabs(vars->unk_16B4);
+                bounce_speed = math_fabs(vars->roll_speed);
                 if (bounce_speed < PAL_SPEED(DEG_PER_SEC(2)))
                     timer_start_countdown(1, 12.0f);
                 else
-                    vars->unk_16B4 *= -0.333f;
-                if (!vars->unk_16BC) {
+                    vars->roll_speed *= -0.333f;
+                if (!vars->has_bounced) {
                     g_camera_l07.shake[0].frames_max = 0;
                     g_camera_l07.shake[2].frames = 75;
                     g_camera_l07.shake[2].amplitude = 0.02f;
-                    vars->unk_16BC = 1;
+                    vars->has_bounced = 1;
                 }
             }
             euler_rotation_basis(((float *)ship->rot_rows[0]), ship->rot);
@@ -170,14 +170,14 @@ void siberius_ship_update_pal(Moby *ship)
         }
 
         g_weapon_wheel_slot_seven_l07.f4 = 1;
-        ApproachValue(&vars->unk_16B0, 1.0f, g_ship_roll_approach_rate * PAL_ACCEL(PER_SEC_SQ(1)));
-        offset_x = vars->fly_height + vars->unk_16B0;
+        ApproachValue(&vars->height_offset, 1.0f, g_ship_roll_approach_rate * PAL_ACCEL(PER_SEC_SQ(1)));
+        offset_x = vars->fly_height + vars->height_offset;
         if (offset_x > 0.0f)
             offset_x = 0.0f;
         v.q = *(VecQuad *)g_camera_l07.pos;
         v.f[0] += offset_x;
         v.f[2] += g_ship_velocity_z_param * PAL_SPEED(PER_SEC(1));
-        object_copy_vector_to_selected(&v);
+        cam_set_pose_position(&v);
 
         qzero_nc(&w);
         x.q = *(VecQuad *)ship->position;
@@ -185,7 +185,7 @@ void siberius_ship_update_pal(Moby *ship)
         w.f[2] = fast_arc_tan(ship->position[0] - g_camera_l07.pos[0], ship->position[1] - g_camera_l07.pos[1]);
         w.f[1] = fast_arc_tan(vec_distance_xy(&x, g_camera_l07.pos), g_camera_l07.pos[2] - x.f[2]);
         w.f[0] = g_ship_angular_speed_deg * DEG(1);
-        cam_set_state_rotation(&w);
+        cam_set_pose_rotation(&w);
 
         moby_build_matrix(ship);
 
@@ -194,7 +194,7 @@ void siberius_ship_update_pal(Moby *ship)
             *(float *)((u8 *)vars + 0x15B4 + i * 0x20) = FastAddRotations(*(float *)((u8 *)vars + 0x15B4 + i * 0x20), spin);
 
         FastVecSub(&y, ship->position, &saved_pos);
-        moby_ride_from_poses((u8 *)vars + 0x20, &y, &saved_rot, ship->rot);
+        moby_ride_from_poses(&vars->ride, &y, &saved_rot, ship->rot);
         break;
     }
 }

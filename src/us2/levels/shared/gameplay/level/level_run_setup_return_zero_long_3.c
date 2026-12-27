@@ -51,8 +51,8 @@ extern void SetupGifPaging(long arg);
  * KEPT: a goto to one return, because separate returns compile to other branches.
  */
 
-/* Draws a part of the menu. Returns 0. */
-unsigned long long level_run_setup_return_zero_long_3_l00_us2(void)
+/* Draws the camera page of the menu. */
+unsigned long long camera_page_draw_l00_us2(void)
 {
     SetupGifPaging(0);
     ui_draw_camera_screen_l00();
@@ -88,8 +88,8 @@ done:
     return result;
 }
 
-/* Draws a part of the menu. Returns 0. */
-unsigned long long level_run_setup_return_zero_long_4_l00_us2(void)
+/* Draws the help desk page of the menu. */
+unsigned long long helpdesk_page_draw_l00_us2(void)
 {
     SetupGifPaging(0);
     ui_draw_helpdesk_screen_l00();
@@ -125,8 +125,8 @@ done:
     return result;
 }
 
-/* Draws a part of the menu. Returns 0. */
-int level_run_setup_return_zero_5_l00_us2(void)
+/* Draws the subtitles page of the menu. */
+int subtitles_page_draw_l00_us2(void)
 {
     SetupGifPaging(0);
     ui_draw_subtitles_screen_l00();

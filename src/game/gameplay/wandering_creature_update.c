@@ -20,7 +20,9 @@
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct WanderingCreatureVars {
-    /* 0x00 */ u8 pad_00[0x70];
+    /* 0x00 */ u8 pad_00[0x58];
+    /* 0x58 */ f32 turn_velocity;
+    /* 0x5C */ u8 pad_5C[0x14];
     /* 0x70 */ s32 timer;
 } WanderingCreatureVars;
 
@@ -108,7 +110,7 @@ void wandering_creature_update(Moby *object)
             state->timer=math_random_int_range(400,600);
         }
         angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*DEG(1));
-        MobySpringTurn(object, angle, (char *)state+0x58, DEG_PER_SEC_SQ(30), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
+        MobySpringTurn(object, angle, &state->turn_velocity, DEG_PER_SEC_SQ(30), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
         vec_scale_to_length(temp,object->rot_rows,PER_SEC_SQ(15));
         FastVecAdd(dest,position,temp);
         saved=work.matrix;
@@ -117,14 +119,14 @@ void wandering_creature_update(Moby *object)
             if (coll_test_point(position,1,object,0.5f) && g_collision_hit.moby) qcopy(position,saved);
         } else {
             angle=FastAddRotations(object->rot[2],math_random_float_range(20,135)*DEG(1));
-            MobySpringTurn(object, angle, (char *)state+0x58, DEG_PER_SEC_SQ(10), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
+            MobySpringTurn(object, angle, &state->turn_velocity, DEG_PER_SEC_SQ(10), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
         }
         break;
     case 2:
         position=object->position;
         if (vec_distance_xy(position,g_hero.motion.pos)<2) {
             angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*DEG(1));
-            MobySpringTurn(object, angle, (char *)state+0x58, DEG_PER_SEC_SQ(30), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
+            MobySpringTurn(object, angle, &state->turn_velocity, DEG_PER_SEC_SQ(30), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
             vec_scale_to_length(temp,object->rot_rows,PER_SEC_SQ(15));
             FastVecAdd(dest,position,temp);
             saved=work.matrix;
@@ -133,7 +135,7 @@ void wandering_creature_update(Moby *object)
                 if (coll_test_point(position,1,object,0.5f) && g_collision_hit.moby) qcopy(position,saved);
             } else {
                 angle=FastAddRotations(object->rot[2],math_random_float_range(-90,-10)*DEG(1));
-                MobySpringTurn(object, angle, (char *)state+0x58, 0.000058177648f, DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
+                MobySpringTurn(object, angle, &state->turn_velocity, 0.000058177648f, DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
             }
         } else {
             object->anim_speed=1;

@@ -181,21 +181,21 @@ u8 g_has_gravity_bomb DATA_SECTION(D_001A7B22) = 0;
 
 u8 g_has_megacorp_helmet DATA_SECTION(D_001A7B27) = 0;
 
-u8 g_help_unlocked_flags[6] DATA_SECTION(D_001A7B30) = {0};
+u8 g_item_unlocked_flags[6] DATA_SECTION(D_001A7B30) = {0};
 
-s8 g_start_grant_value DATA_SECTION(D_001A7B36) = 0;
+s8 g_unlocked_commando_suit DATA_SECTION(D_001A7B36) = 0;
 
 u8 g_vendor_item_list[1] DATA_SECTION(D_001A7B68) = {
 #include "data_inc/D_001A7B68.inc"
 };
 
-s8 g_start_grant_value_next DATA_SECTION(D_001A7B69) = {
+s8 g_vendor_item_second DATA_SECTION(D_001A7B69) = {
 #include "data_inc/D_001A7B69.inc"
 };
 
 s8 g_item_list_end[4] DATA_SECTION(D_001A7B88) = {0};
 
-s32 g_flag_word DATA_SECTION(D_001A7B8C) = 0;
+s32 g_autosave_failed DATA_SECTION(D_001A7B8C) = 0;
 
 s32 g_is_pal_video DATA_SECTION(D_001A7B90) = {
 #include "data_inc/D_001A7B90.inc"

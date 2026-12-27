@@ -240,7 +240,7 @@ int PickNextMap(void)
     int entry;
 
     if ((int)map_find_cache_slot_by_id(id) == -1) {
-        if (map_is_entry_available(id) != 0)
+        if (map_is_on_disc(id) != 0)
             return id;
     }
     level = g_map_overlay_state.level;
@@ -264,7 +264,7 @@ int PickNextMap(void)
                     entry = g_map_select_list_entries[offset];
                     if (entry != 0) {
                         id = entry + flag;
-                        if (map_find_cache_slot_by_id(id) == notfound && map_is_entry_available(id) != 0)
+                        if (map_find_cache_slot_by_id(id) == notfound && map_is_on_disc(id) != 0)
                             return id;
                     }
                 }
@@ -368,7 +368,7 @@ void map_set_current_and_refresh(int mapId) {
 }
 
 /* Picks the next free slot of the resident table and reports whether that
-   slot is in use.  The resident flag at D_001A79F0_3 vetoes the slot while
+   slot is in use.  The resident flag at g_current_map_index vetoes the slot while
    the table's counter is still empty.  The counter sits at the table's +0x230
    and the slot's own flag at its +0x24, so both are reached through the one
    base the retail uses (the array's indices 0x8C and 0x9). */
@@ -376,7 +376,7 @@ int map_refresh_ready_flag(void)
 {
     if (g_map_overlay_state.level >= 0x1C)
         g_map_overlay_state.level = 0x1B;
-    if (map_is_entry_available(g_map_overlay_state.level))
+    if (map_is_on_disc(g_map_overlay_state.level))
         g_map_overlay_state.enabled = 1;
     else
         g_map_overlay_state.enabled = 0;

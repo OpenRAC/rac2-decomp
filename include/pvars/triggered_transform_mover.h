@@ -24,8 +24,8 @@ typedef struct TriggeredTransformMoverVars {
     /* 0xAA */ s16 wait_frames;
     /* 0xAC */ f32 amount;
     /* 0xB0 */ s32 timer;
-    /* 0xB4 */ u8 pad_B4[0x4];
-    /* 0xB8 */ s32 unk_B8;
+    /* 0xB4 */ s32 unk_B4;
+    /* 0xB8 */ f32 unk_B8;
     /* 0xBC */ u8 pad_BC[0x4];
 } TriggeredTransformMoverVars;
 

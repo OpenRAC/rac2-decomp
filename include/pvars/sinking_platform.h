@@ -10,12 +10,12 @@
 typedef struct SinkingPlatformVars {
     /* 0x00 */ MobyBlocks blocks;
     /* 0x20 */ MobyRide ride;
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ f32 unk_74;
+    /* 0x60 */ f32 start_position[4];
+    /* 0x70 */ f32 sink_frames;
+    /* 0x74 */ f32 sink_fraction;
     /* 0x78 */ s32 timer;
-    /* 0x7C */ s32 unk_7C;
-    /* 0x80 */ s32 unk_80;
+    /* 0x7C */ s32 trigger_moby;
+    /* 0x80 */ s32 next_moby;
     /* 0x84 */ u8 pad_84[0xC];
 } SinkingPlatformVars;
 

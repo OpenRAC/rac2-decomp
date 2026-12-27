@@ -129,7 +129,7 @@ void train_update_l18(Moby *moby)
     if (vars->hero_hit_timer > 0) {
         fast_dec_word_timer(&vars->hero_hit_timer);
         if (vars->hero_hit_timer < 2) {
-            hero_record_play_counters();
+            hero_record_death();
         }
     }
     switch (moby->state) {

@@ -406,8 +406,8 @@ int update_playback_scene_pal(void)
             angle=fast_subtract_rotations(g_cuboids[0][(&g_hero_moby_default)->camera_end].rotation[2],g_cuboids[0][(&g_hero_moby_default)->camera_start].rotation[2]);
             matrix[6]=angle*(&g_hero_moby_default)->camera_blend;
             matrix[6]=FastAddRotations(g_cuboids[0][(&g_hero_moby_default)->camera_start].rotation[2],matrix[6]);
-            object_copy_vector_to_selected(matrix);
-            cam_set_state_rotation(matrix+4);
+            cam_set_pose_position(matrix);
+            cam_set_pose_rotation(matrix+4);
         }
         if ((&g_hero_moby_default)->curve_index>=0) {
             MobyClass *p;

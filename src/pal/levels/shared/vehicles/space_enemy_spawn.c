@@ -5,7 +5,7 @@
 #include "structs/space_mission.h"
 
 
-extern FlightMotion *moby_get_motion_data(char *object, int flag);
+extern FlightMotion *moby_get_flight_motion(char *object, int flag);
 extern void moby_clear_links(char *object);
 extern void follower_set_state(char *object, int value);
 extern void moby_set_state_value_l05(char *object, int value);
@@ -19,7 +19,7 @@ void space_enemy_spawn_pal(Moby *object, int flag)
     FlightMotion *sub;
     int **slotPtr;
 
-    sub = moby_get_motion_data(object, flag);
+    sub = moby_get_flight_motion(object, flag);
     if (sub == 0)
         return;
 

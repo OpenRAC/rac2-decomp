@@ -3,6 +3,7 @@
    docs/build/compiler-notes.md). The option keys on that mode, and the widened save mode
    carries over to later functions of a unit, so nothing else shares this file. */
 #include "common.h"
+#include "pvars/maktar_nebula_energy_gate.h"
 #include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -10,16 +11,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EnergyGateVars {
-    /* 0x00 */ u8 pad_00[0x1C];
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 fade_20;
-    /* 0x24 */ f32 fade_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-} EnergyGateVars;
 
 typedef struct { Vec4 vertex[4]; } EffectQuad;
 typedef struct { float uv[8]; } EffectUV;
@@ -58,7 +49,7 @@ void energy_gate_draw_effect(Moby *object)
     Vec4 expansion[2];
     Vec4 zero_expansion[2];
     Vec4 matrix[3];
-    EnergyGateVars *state = object->pvars;
+    MaktarNebulaEnergyGateVars *state = object->pvars;
     Vec4 *position = (Vec4 *)object->position;
     u32 primary_color;
     u32 secondary_color;
@@ -88,7 +79,7 @@ void energy_gate_draw_effect(Moby *object)
     vec_transform_by_object_or_given(object, (char *)&direction, (char *)&direction, 0);
     if (direction.f[0] < 0.0f)
         FastVecScale(context, context, -1.0f);
-    phase = FastSin(state->unk_2C) * 0.5f + 0.5f;
+    phase = FastSin(state->angle) * 0.5f + 0.5f;
     primary_color = FastTweenColor(palette.word[0], palette.word[1], phase);
     secondary_color = FastTweenColor(palette.word[2], palette.word[3], phase);
     fade = state->fade_20;
@@ -97,11 +88,11 @@ void energy_gate_draw_effect(Moby *object)
     fade = state->fade_24;
     fade = fade >= 0.2f ? fade : 1.0f - fade * 5.0f;
     wave_color[1] = FastTweenColor(palette.word[3], palette.word[3] & 0xFFFFFF, fade);
-    if (state->unk_1C < 1.0f) {
-        primary_color = FastTweenColor(primary_color & 0xFFFFFF, primary_color, state->unk_1C);
-        secondary_color = FastTweenColor(secondary_color & 0xFFFFFF, secondary_color, state->unk_1C);
-        wave_color[0] = FastTweenColor(wave_color[0] & 0xFFFFFF, wave_color[0], state->unk_1C);
-        wave_color[1] = FastTweenColor(wave_color[1] & 0xFFFFFF, wave_color[1], state->unk_1C);
+    if (state->visible < 1.0f) {
+        primary_color = FastTweenColor(primary_color & 0xFFFFFF, primary_color, state->visible);
+        secondary_color = FastTweenColor(secondary_color & 0xFFFFFF, secondary_color, state->visible);
+        wave_color[0] = FastTweenColor(wave_color[0] & 0xFFFFFF, wave_color[0], state->visible);
+        wave_color[1] = FastTweenColor(wave_color[1] & 0xFFFFFF, wave_color[1], state->visible);
     }
     FillQuadPacket(packets, g_energy_gate_primary_packet_flags, primary_color, primary_uv.uv, primary.vertex, 1);
     FillQuadPacket(packets + 1, g_energy_gate_secondary_packet_flags, secondary_color, secondary_uv.uv, left.vertex, 1);
@@ -111,12 +102,12 @@ void energy_gate_draw_effect(Moby *object)
     FillQuadPacket(packets + 5, g_energy_gate_secondary_packet_flags, wave_color[1], secondary_uv.uv, left.vertex, 1);
     FillQuadPacket(packets + 6, g_energy_gate_secondary_packet_flags, wave_color[1], secondary_uv.uv, right.vertex, 1);
     for (i = 0; i < 4; i++) {
-        packets[1].uv[i][0] += state->unk_28;
-        packets[2].uv[i][0] += state->unk_28;
-        packets[3].uv[i][0] += state->unk_28;
-        packets[4].uv[i][0] += state->unk_28;
-        packets[5].uv[i][0] += state->unk_28;
-        packets[6].uv[i][0] += state->unk_28;
+        packets[1].uv[i][0] += state->open_progress;
+        packets[2].uv[i][0] += state->open_progress;
+        packets[3].uv[i][0] += state->open_progress;
+        packets[4].uv[i][0] += state->open_progress;
+        packets[5].uv[i][0] += state->open_progress;
+        packets[6].uv[i][0] += state->open_progress;
         packets[3].vertex[i].f[2] -= state->fade_20 + state->fade_20;
         packets[4].vertex[i].f[2] += state->fade_20 + state->fade_20;
         packets[5].vertex[i].f[2] -= state->fade_24 + state->fade_24;

@@ -52,7 +52,7 @@ void yeedil_small_enemy_init_damage_us2(Moby *moby) {
         st->move.flags |= 0x200;
         st->info.look_range = FloatToInt(8.0f);
         st->info.look_height = FloatToInt(12.0f);
-        st->info.unk_09 = 1;
+        st->info.is_living = 1;
         if (st->info.max_health == 0) {
             st->info.max_health = 3;
             st->info.health = 3.0f;

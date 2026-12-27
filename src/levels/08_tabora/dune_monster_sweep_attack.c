@@ -10,7 +10,7 @@
 
 extern s32 TransitionTaboraSlot(void *, void *, void *);
 extern CollisionHit g_collision_hit_l08;
-extern volatile float g_ground_probe_height_offset[] __attribute__((sda));
+extern float g_ground_probe_height_offset[] __attribute__((sda));
 
 /* Aims the Desert Dune Monster's sweeping attack at its target and hurts whatever it hits on the way. */
 void dune_monster_sweep_attack(Moby *actor) {

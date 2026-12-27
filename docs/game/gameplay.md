@@ -16,7 +16,7 @@ update and a draw function:
 | `GAME_MODE_PLAY` (0) | `update_play_frame` | `draw_play_frame` |
 | `GAME_MODE_MOVIE` (1) | `mpeg_play_movie` | |
 | `GAME_MODE_CUTSCENE` (2) | `cutscene_update_frame` | `gfx_render_frame_all_layers`, `DrawLetterboxBars` |
-| `GAME_MODE_MENU` (3) | `menu_update_pause` | `gfx_call_engine_routine_zero` |
+| `GAME_MODE_MENU` (3) | `menu_update_pause` | `level_draw_pause` |
 | `GAME_MODE_MESSAGE` (4) | `UpdateModalState` | `gfx_render_frame_extra_layers` |
 | `GAME_MODE_VENDOR` (5) | `UpdatePurchaseMenuAndPreview` | `shop_draw_purchase_menu_scene` |
 | `GAME_MODE_SPACE` (6) | `UpdatePlaybackScene` | `transition_draw_background` |
@@ -70,6 +70,51 @@ A level keeps two copies of a [`CheckpointState`](../../include/structs/checkpoi
 
 A moby that is gone is also counted in `g_moby_kill_counts`, four bits for each uid of each level. That table goes to the
 [memory card](memory_card.md), so a crate stays broken a while also after the hero has left the level.
+
+## Bolts, experience and items
+
+[`SetDeathBits`](../../src/game/moby/moby_mark_table_entry_flagged.c) pays for a broken or beaten moby. `Moby.bolts` is its
+bolts and `Moby.full_bolts` its experience, and both get less each time:
+
+| Kills of this moby before | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 or more |
+|---|---|---|---|---|---|---|---|---|
+| Per cent (`g_bolt_percent_by_kills`, `g_experience_percent_by_kills`) | 100 | 50 | 40 | 30 | 25 | 20 | 15 | 10 |
+
+- The kills are in `g_moby_kill_counts` ([`kill_counts.h`](../../include/kill_counts.h)). When bit 3 of the count is set, a
+  second pair of tables is used: all bolts, and 100, 30, then 10 per cent of the experience.
+- In an arena the reward comes from the challenge, not from the moby.
+- What the player did not get goes into `missed_bolts` and `missed_experience` of
+  [`PlayerStats`](../../include/globals/player_stats.h). Each kill pays one fiftieth of both.
+- The experience counts twice: for Ratchet, whose nanotech grows with it, and for the weapon that made the kill
+  (`g_weapon_experience`). Up to two bosses at a time note the damage of each weapon and share the experience between them
+  (`g_boss_damage_by_item`).
+- A weapon with enough experience (`WeaponRow.xp_next`, times 32) turns into its next form
+  ([`update_hero_held_object`](../../src/levels/shared/hero/update_hero_held_object.c)). A row of `g_weapon_table` is one form,
+  and `g_item_slot_to_record` says which one an item has now.
+
+**Help after many deaths.** [`hero_record_death`](../../src/levels/shared/hero/hero_update_items_frame.c) counts the deaths in
+each mission area (`g_deaths_in_mission`). Some nanotech crates only appear after the hero died a number of times there
+([`swingshot_hook_update.c`](../../src/game/gameplay/swingshot_hook_update.c)).
+
+**Items.** [`give_item`](../../src/game/gameplay/help_unlock_entry.c) sets `g_item_owned_flags`
+([`ItemId`](../../include/enums/item_id.h)), fills the first ammo and puts the item in the quick select. The vendor sells what
+is in `g_vendor_item_list`; `g_vendor_items_by_level` says from which level on an item is there.
+
+**Platinum bolts.** Four for each level in `g_platinum_bolts`, 40 in all. `count_free_platinum_bolts` is what is found without
+what is spent.
+
+**Missions.** Each level has 16, with a byte for each in `g_saved_mission_flags` ([`missions.h`](../../include/missions.h)).
+`Moby.mission` says which one a moby belongs to.
+
+## Challenge mode
+
+[`level_restart_keep_progress`](../../src/game/gameplay/level_restart_keep_progress.c) starts the game again after the last
+boss. The bolts, weapons and their forms, mods, armor, platinum bolts, skill points and cheats stay. The gadgets, crystals and
+moonstones are gone. `challenge_mode_count` goes up, and `is_challenge_mode` reads it.
+
+Only here the kills raise the `multiplier` of the bolts, up to 20
+([`moby_count_kill_or_event`](../../src/game/moby/moby_count_kill_or_event.c)). From `n` to `n + 1` it takes `n / 2` kills,
+rounded up. A hit puts it back to 1 ([`hero_apply_contact_push`](../../src/levels/03_endako/hero_apply_contact_push.c)).
 
 ## Hits
 

@@ -63,7 +63,7 @@ void part_add_moby_glow_trail(Moby *moby) {
 
     part_draw_glow_quad(moby->position, g_moby_glow_trail_texture);
     position = *(VecQuad *)moby->position;
-    DrawTaperedBeam(&position, (char *)state + 0x10, g_moby_glow_trail_texture, 3,
+    DrawTaperedBeam(&position, &state->blocks.reaction, g_moby_glow_trail_texture, 3,
                       *(float *)((char *)state + 0x74), 0.25f);
 }
 
@@ -77,7 +77,7 @@ void moby_advance_frame_counter(Moby *moby) {
     if (frameCount <= 0xFFFE) {
         moby->state_time = frameCount + 1;
     }
-    joint_turn_set_cheat_scale(moby, (char *)state + 0x2B0, 2, 1, g_moby_smooth_value);
+    joint_turn_set_cheat_scale(moby, &state->head_turn, 2, 1, g_moby_smooth_value);
 }
 
 extern float g_shard_speed_min __attribute__((sda));

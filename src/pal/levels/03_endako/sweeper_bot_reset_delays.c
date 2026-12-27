@@ -25,7 +25,7 @@ typedef struct {
  * are then `lui $at ; sb` pairs that stay out of the call's delay slot, as in retail (a
  * separate symbol per byte puts the second store into the slot). */
 /* Raises the two flags, sets the entity up from the state's words 0x58 and 0x5C, runs the two
- * boot steps with 13 (moby_handle_request_slot_state returns a value that the caller drops; declaring it that way
+ * boot steps with 13 (hero_equip_item returns a value that the caller drops; declaring it that way
  * is what fixes the register choice of the table address), then hands every entity of the
  * state's group (word 0x80) to DeleteMoby and ends with MemcardSave(0, -1). */
 /* ticks the entity's sub-states, feeds the 0x95 counter to the engine and

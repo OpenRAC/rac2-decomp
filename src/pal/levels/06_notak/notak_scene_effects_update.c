@@ -49,7 +49,7 @@ void notak_scene_effects_update_pal(void)
             char *state = obj->pvars;
 
             if (state)
-                math_store_angle_update_result(obj, state + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
+                moby_pulse_glow(obj, state + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
         }
     }
 

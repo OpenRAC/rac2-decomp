@@ -123,7 +123,7 @@ extern void DrawHrugisRibbon(void *, int, int, int, float, float, float, int, in
 void lightning_build_strip_from_records(Moby *moby) {
     LightningStripCallCtorVars *vars = moby->pvars;
 
-    if (fast_dec_word_timer((char *)vars + 0x10) == 0) {
+    if (fast_dec_word_timer(&vars->duration) == 0) {
         DrawHrugisRibbon(g_lightning_strip_points_l10, vars->third, vars->texture, 8,
                           vars->height, vars->fade,
                           vars->width, vars->unk_14, vars->unk_18);
@@ -146,7 +146,7 @@ void lightning_object_update_state(void *self)
 {
     Moby *moby = self;
     FlyingEnemy3987Vars *state = moby->pvars;
-    FlightMotion *motion = moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_flight_motion(moby);
 
     if (motion == 0)
         return;

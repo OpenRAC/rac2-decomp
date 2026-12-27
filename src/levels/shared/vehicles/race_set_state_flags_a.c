@@ -48,7 +48,6 @@ void race_set_state_flag_b(void)
    reached under a second name, declared small data.  The store to 0x001A8EE4 is
    written last in the source: cc1 emits the last store of a straight-line run
    first and then the source order, which is the order retail has. */
-extern unsigned int D_L04_001A8ED0_1 __attribute__((sda));
 
 extern unsigned int g_race_state_flag_c_l04;
 
@@ -56,7 +55,7 @@ extern unsigned int g_race_state_flag_c_l04;
 void race_set_state_flags_c(void)
 {
     g_race_state_flag_c_l04 = 1;
-    D_L04_001A8ED0_1 = 2;
+    g_race_state_flags = 2;
     g_race_state_request = 2;
 }
 

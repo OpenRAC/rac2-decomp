@@ -8,7 +8,7 @@
 #include "game/particles.h"
 #include "game/moby.h"
 #include "game/camera.h"
-/* ship_move_riders_along_path_pal, the PAL copy of ship_move_riders_along_path: the same C, where rename ship_update_attached_parts becomes ship_update_attached_parts_pal; rename hero_record_play_counters becomes hero_record_play_counters_pal. */
+/* ship_move_riders_along_path_pal, the PAL copy of ship_move_riders_along_path: the same C, where rename ship_update_attached_parts becomes ship_update_attached_parts_pal; rename hero_record_death becomes hero_record_death_pal. */
 /* ship_move_riders_along_path_pal: the five path riders' update (Siberius). A unit of its own for -G8 and
  * -frac2-frame-pointer-liveness (config/cflags.txt): without the option flow keeps $fp, which
  * holds the rider index here, live after the loop, and reorg annuls the slot of the first
@@ -24,7 +24,7 @@ extern void snow_emitter_update_effect(f32);
 extern void swingshot_nodes_update_attached(void *);
 extern void path_upload_points_to_world(void *,s32);
 extern void ship_update_attached_parts_pal(void *);
-extern void hero_record_play_counters_pal(void);
+extern void hero_record_death_pal(void);
 extern LevelPath *g_paths_l07[];
 extern u8 *g_turret_target_moby_l07 MACRO_ADDR;
 extern u8 g_ship_sound_table[];
@@ -85,9 +85,9 @@ void ship_move_riders_along_path_pal(Moby *moby)
   if(g_turret_target_moby_l07) {
    FastVecSub(relative,g_hero.motion.pos,g_turret_target_moby_l07+0x10);
    vec_transform_by_object_or_given(g_turret_target_moby_l07,relative,relative,0);
-   if(relative[2]<-3.0f && g_hero.ground_moby==0) hero_record_play_counters_pal();
+   if(relative[2]<-3.0f && g_hero.ground_moby==0) hero_record_death_pal();
   }
-  if(g_hero.ground_moby==0 && g_hero.ground_distance<1.0f) hero_record_play_counters_pal();
+  if(g_hero.ground_moby==0 && g_hero.ground_distance<1.0f) hero_record_death_pal();
  }
 }
 }

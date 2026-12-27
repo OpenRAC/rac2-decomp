@@ -83,7 +83,7 @@ void hoverboard_update_rider_physics(Moby *object, HoverbikeRacerVars *st)
             if (st->stuck_frames >= 11) g_hero.motion.move_yaw = FastAddRotations(t, (float)*(s32 *)(&st->stuck_frames) * 0.01f);
         }
         normal_speed_control = 1;
-        if (st->is_drift_ready != 0 && st->unk_4D8 == 0) {
+        if (st->is_drift_ready != 0 && st->has_shield == 0) {
             normal_speed_control = 0;
             ApproachValue(&st->speed, PER_SEC(3), PER_SEC_SQ(11));
         } else {
@@ -94,7 +94,7 @@ void hoverboard_update_rider_physics(Moby *object, HoverbikeRacerVars *st)
                     normal_speed_control = 0;
                     ApproachValue(&st->speed, PER_SEC(11.5f), PER_SEC_SQ(11.5f));
                 }
-                st->start_delay = 0;
+                st->pad_boost_time = 0;
                 FastVecScale(&v70, object->rot_rows, 0.95f);
                 s0 = object->rot_rows[1];
                 FastVecScale(&v80, s0, 0.45f);
@@ -170,7 +170,7 @@ void hoverboard_update_rider_physics(Moby *object, HoverbikeRacerVars *st)
     speed_ratio = st->speed * 3.0f;
     damping = 0.016f;
     if (speed_ratio > 1.0f) speed_ratio = 1.0f;
-    turn_limit = math_lerp_float(DEG_PER_SEC(200), st->unk_338 != 0 ? DEG_PER_SEC(57) : DEG_PER_SEC(75), speed_ratio);
+    turn_limit = math_lerp_float(DEG_PER_SEC(200), st->boost_time != 0 ? DEG_PER_SEC(57) : DEG_PER_SEC(75), speed_ratio);
     damping_factor = (1.0f - speed_ratio) + 1.0f;
     if (damping_factor > 1.9f) damping_factor = 1.9f;
     if (g_race_bike_mode != 0) {
@@ -327,14 +327,14 @@ void hoverboard_update_rider_physics(Moby *object, HoverbikeRacerVars *st)
                 if (object->state != 3) PlayMobySound(2, 0, object);
                 break;
             case 3:
-                if (st->unk_4D8 == 0) st->speed = st->speed * 0.25f;
+                if (st->has_shield == 0) st->speed = st->speed * 0.25f;
                 break;
             }
             hit_point.f[2] = object->position[2] + 0.05f;
             part_spawn_spark_and_smoke_burst(&hit_point, (Vec4 *)st->velocity, hit_kind, object, st->speed);
             break;
         case 2:
-            if (st->unk_4D8 == 0) {
+            if (st->has_shield == 0) {
                 if (object->state != 3) {
                     char *tag;
                     Vec4 *dir;

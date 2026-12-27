@@ -40,7 +40,7 @@ void feltzin_init_scene_objects_us2(void)
             int class_id = 0xFA0;
             if (current->oclass == class_id && g_current_map_index != 0x33) {
                 char *state = current->pvars;
-                if (state) math_store_angle_update_result(current, state + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
+                if (state) moby_pulse_glow(current, state + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
             }
         }
     }

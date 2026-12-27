@@ -11,19 +11,20 @@
 #include "pvars/chain_creature.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/moby_blocks.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RotorReaimVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x8];
-    /* 0x2E */ u8 unk_2E;
-    /* 0x2F */ u8 pad_2F[0x15B];
+    /* 0x000 */ u8 pad_000[0x20];
+    /* 0x20 */ TargetInfo info;
+    /* 0x050 */ u8 pad_050[0x13A];
     /* 0x18A */ u8 unk_18A;
     /* 0x18B */ u8 pad_18B[0x1D];
     /* 0x1A8 */ s16 unk_1A8;
-    /* 0x1AA */ u8 pad_1AA[0x12A];
+    /* 0x1AA */ u8 pad_1AA[0x76];
+    /* 0x220 */ Manipulator joint_a;
+    /* 0x260 */ Manipulator joint_b;
+    /* 0x2A0 */ u8 pad_2A0[0x34];
     /* 0x2D4 */ f32 spin_angle;
     /* 0x2D8 */ u8 pad_2D8[0x4];
     /* 0x2DC */ f32 spin_rate;
@@ -66,15 +67,15 @@ void rotor_reaim_random_spin(Moby *obj)
     float spin_angle;
     float spin_rate;
 
-    state->unk_2E = 3;
-    state->unk_20 = (float)state->unk_24;
+    state->info.morph = 3;
+    state->info.health = (float)state->info.max_health;
     state->unk_1A8 = 0;
     state->unk_18A = 0;
     obj->in_view = 1;
     obj->flags &= ~MOBY_HIDDEN;
     obj->collision = obj->pclass->collision;
     obj->flags = (obj->flags | MOBY_IS_TARGET) & ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
-    obj->unk_7F = 0;
+    obj->death_count = 0;
     if (obj->next_seq != 1)
         anim_start_blended(obj, 1, 0, 0);
     spin_angle = math_random_float_range(10.0f, 30.0f) * DEG(1);
@@ -87,10 +88,10 @@ void rotor_reaim_random_spin(Moby *obj)
         spin_rate = g_rotor_random_spin_rate;
     state->unk_2EE = 0;
     state->spin_rate = spin_rate;
-    FastMemSet((unsigned int *)((char *)state + 0x220), 0, 0x40);
-    AttachManipulator((unsigned char *)obj, 2, (unsigned char *)((char *)state + 0x220));
-    FastMemSet((unsigned int *)((char *)state + 0x260), 0, 0x40);
-    AttachManipulator((unsigned char *)obj, 3, (unsigned char *)((char *)state + 0x260));
+    FastMemSet((unsigned int *)(&state->joint_a), 0, 0x40);
+    AttachManipulator((unsigned char *)obj, 2, (unsigned char *)(&state->joint_a));
+    FastMemSet((unsigned int *)(&state->joint_b), 0, 0x40);
+    AttachManipulator((unsigned char *)obj, 3, (unsigned char *)(&state->joint_b));
 }
 
 extern float g_rotor_aim_motion_speed __attribute__((sda));

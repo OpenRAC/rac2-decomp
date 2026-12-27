@@ -19,12 +19,12 @@
 /* The private data of the object, as far as this file uses it. */
 typedef struct ExtermibotShrinkVars {
     /* 0x00 */ u8 pad_00[0x7C0];
-    /* 0x7C0 */ void *unk_7C0;
-    /* 0x7C4 */ void *unk_7C4;
-    /* 0x7C8 */ void *unk_7C8;
+    /* 0x7C0 */ void *part_a;
+    /* 0x7C4 */ void *part_b;
+    /* 0x7C8 */ void *part_c;
     /* 0x7CC */ u8 pad_7CC[0x1C];
-    /* 0x7E8 */ f32 unk_7E8;
-    /* 0x7EC */ s32 unk_7EC;
+    /* 0x7E8 */ f32 shrink_scale;
+    /* 0x7EC */ s32 shrink_reason;
     /* 0x7F0 */ u8 pad_7F0[0xA];
     /* 0x7FA */ s16 unk_7FA;
 } ExtermibotShrinkVars;
@@ -101,24 +101,24 @@ s32 door_check_open_condition(Moby *moby, u8 *heroPos)
     if (MISSION_IS_DONE(moby->mission))
         return 1;
     for (i = 0; i < 4; i++) {
-        if (state->unk_00[i] == -1)
+        if (state->cuboids[i] == -1)
             continue;
-        if (state->unk_20[i] == 0)
+        if (state->cuboid_opens[i] == 0)
             continue;
-        if (IsPointInCuboid(heroPos, state->unk_00[i]))
+        if (IsPointInCuboid(heroPos, state->cuboids[i]))
             return 1;
     }
     has_group = 0;
     all_clear = 1;
     for (i = 0; i < 4 && all_clear; i++) {
-        if (state->unk_10[i] == -1)
+        if (state->moby_groups[i] == -1)
             continue;
-        if (state->unk_28[i] == 0)
+        if (state->group_opens[i] == 0)
             continue;
         has_group = 1;
-        for (id_entry = g_moby_group_lists_l18[state->unk_10[i]];
-             (state->unk_10[i] & 0xFF) != 0xFF && state->unk_10[i] <= g_moby_group_count_l18[0] &&
-             id_entry != 0 && ((s16)id_entry[-1] >= 0 || id_entry == g_moby_group_lists_l18[state->unk_10[i]]);
+        for (id_entry = g_moby_group_lists_l18[state->moby_groups[i]];
+             (state->moby_groups[i] & 0xFF) != 0xFF && state->moby_groups[i] <= g_moby_group_count_l18[0] &&
+             id_entry != 0 && ((s16)id_entry[-1] >= 0 || id_entry == g_moby_group_lists_l18[state->moby_groups[i]]);
              id_entry++) {
             entity = &g_moby_pool_start_l18[0][*id_entry & 0x7FFF];
             if (entity == 0)
@@ -135,8 +135,8 @@ s32 door_check_open_condition(Moby *moby, u8 *heroPos)
     }
     if (all_clear && has_group) {
         for (i = 0; i < 4; i++) {
-            if (state->unk_28[i] != 0)
-                state->unk_10[i] = -1;
+            if (state->group_opens[i] != 0)
+                state->moby_groups[i] = -1;
         }
     }
     return all_clear && has_group;
@@ -162,24 +162,24 @@ s32 door_check_close_condition(Moby *moby, u8 *heroPos)
     if (MISSION_IS_DONE(moby->mission))
         return 0;
     for (i = 0; i < 4; i++) {
-        if (state->unk_00[i] == -1)
+        if (state->cuboids[i] == -1)
             continue;
-        if (state->unk_20[i] != 0)
+        if (state->cuboid_opens[i] != 0)
             continue;
-        if (IsPointInCuboid(heroPos, state->unk_00[i]))
+        if (IsPointInCuboid(heroPos, state->cuboids[i]))
             return 1;
     }
     has_group = 0;
     all_clear = 1;
     for (i = 0; i < 4 && all_clear; i++) {
-        if (state->unk_10[i] == -1)
+        if (state->moby_groups[i] == -1)
             continue;
-        if (state->unk_28[i] != 0)
+        if (state->group_opens[i] != 0)
             continue;
         has_group = 1;
-        for (id_entry = g_moby_group_lists_l18[state->unk_10[i]];
-             (state->unk_10[i] & 0xFF) != 0xFF && state->unk_10[i] <= g_moby_group_count_l18[0] &&
-             id_entry != 0 && ((s16)id_entry[-1] >= 0 || id_entry == g_moby_group_lists_l18[state->unk_10[i]]);
+        for (id_entry = g_moby_group_lists_l18[state->moby_groups[i]];
+             (state->moby_groups[i] & 0xFF) != 0xFF && state->moby_groups[i] <= g_moby_group_count_l18[0] &&
+             id_entry != 0 && ((s16)id_entry[-1] >= 0 || id_entry == g_moby_group_lists_l18[state->moby_groups[i]]);
              id_entry++) {
             entity = &g_moby_pool_start_l18[0][*id_entry & 0x7FFF];
             if (entity == 0)
@@ -196,8 +196,8 @@ s32 door_check_close_condition(Moby *moby, u8 *heroPos)
     }
     if (all_clear && has_group) {
         for (i = 0; i < 4; i++) {
-            if (state->unk_28[i] != 0)
-                state->unk_10[i] = -1;
+            if (state->group_opens[i] != 0)
+                state->moby_groups[i] = -1;
         }
     }
     return all_clear && has_group;
@@ -424,38 +424,38 @@ void extermibot_shrink_piece_and_parts(Moby *object, int reason) {
     if (object->state == 2)
         return;
     state = object->pvars;
-    state->unk_7EC = reason;
+    state->shrink_reason = reason;
     object->flags = (object->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     object->collision = object->pclass->collision;
     object->flags &= ~MOBY_NO_UPDATE;
-    state->unk_7E8 = 0.5f;
+    state->shrink_scale = 0.5f;
     object->scale = object->pclass->scale * 0.5f;
-    if (state->unk_7C0) {
-        ((Moby *)state->unk_7C0)->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
-        ((Moby *)state->unk_7C0)->flags |= MOBY_IS_TARGET;
-        ((Moby *)state->unk_7C0)->collision = ((Moby *)state->unk_7C0)->pclass->collision;
-        ((Moby *)state->unk_7C0)->collision = 0;
-        ((Moby *)state->unk_7C0)->flags &= ~MOBY_NO_UPDATE;
-        ((Moby *)state->unk_7C0)->scale = ((Moby *)state->unk_7C0)->pclass->scale *
-                                 state->unk_7E8;
+    if (state->part_a) {
+        ((Moby *)state->part_a)->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
+        ((Moby *)state->part_a)->flags |= MOBY_IS_TARGET;
+        ((Moby *)state->part_a)->collision = ((Moby *)state->part_a)->pclass->collision;
+        ((Moby *)state->part_a)->collision = 0;
+        ((Moby *)state->part_a)->flags &= ~MOBY_NO_UPDATE;
+        ((Moby *)state->part_a)->scale = ((Moby *)state->part_a)->pclass->scale *
+                                 state->shrink_scale;
     }
-    if (state->unk_7C4) {
-        ((Moby *)state->unk_7C4)->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
-        ((Moby *)state->unk_7C4)->flags |= MOBY_IS_TARGET;
-        ((Moby *)state->unk_7C4)->collision = ((Moby *)state->unk_7C4)->pclass->collision;
-        ((Moby *)state->unk_7C4)->collision = 0;
-        ((Moby *)state->unk_7C4)->flags &= ~MOBY_NO_UPDATE;
-        ((Moby *)state->unk_7C4)->scale = ((Moby *)state->unk_7C4)->pclass->scale *
-                                 state->unk_7E8;
+    if (state->part_b) {
+        ((Moby *)state->part_b)->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
+        ((Moby *)state->part_b)->flags |= MOBY_IS_TARGET;
+        ((Moby *)state->part_b)->collision = ((Moby *)state->part_b)->pclass->collision;
+        ((Moby *)state->part_b)->collision = 0;
+        ((Moby *)state->part_b)->flags &= ~MOBY_NO_UPDATE;
+        ((Moby *)state->part_b)->scale = ((Moby *)state->part_b)->pclass->scale *
+                                 state->shrink_scale;
     }
-    if (state->unk_7C8) {
-        ((Moby *)state->unk_7C8)->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
-        ((Moby *)state->unk_7C8)->flags |= MOBY_IS_TARGET;
-        ((Moby *)state->unk_7C8)->collision = ((Moby *)state->unk_7C8)->pclass->collision;
-        ((Moby *)state->unk_7C8)->collision = 0;
-        ((Moby *)state->unk_7C8)->flags &= ~MOBY_NO_UPDATE;
-        ((Moby *)state->unk_7C8)->scale = ((Moby *)state->unk_7C8)->pclass->scale *
-                                 state->unk_7E8;
+    if (state->part_c) {
+        ((Moby *)state->part_c)->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
+        ((Moby *)state->part_c)->flags |= MOBY_IS_TARGET;
+        ((Moby *)state->part_c)->collision = ((Moby *)state->part_c)->pclass->collision;
+        ((Moby *)state->part_c)->collision = 0;
+        ((Moby *)state->part_c)->flags &= ~MOBY_NO_UPDATE;
+        ((Moby *)state->part_c)->scale = ((Moby *)state->part_c)->pclass->scale *
+                                 state->shrink_scale;
     }
     moby_set_state(object, 2, 1);
     object->flags &= ~MOBY_IS_TARGET;

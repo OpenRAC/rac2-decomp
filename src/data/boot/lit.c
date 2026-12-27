@@ -769,7 +769,7 @@ ControllerParamVector g_controller_param_vec_f DATA_SECTION(D_001AA0B0) = {
 #include "data_inc/D_001AA0B0.inc"
 };
 
-s32 g_requested_setting_b DATA_SECTION(D_001AA0F4) = 0;
+s32 g_game_mode_delay DATA_SECTION(D_001AA0F4) = 0;
 
 s32 g_requested_mode_arg_a DATA_SECTION(D_001AA0F8) = 0;
 

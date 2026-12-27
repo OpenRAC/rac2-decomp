@@ -65,18 +65,18 @@ f32 math_random_float_range(f32 a0, f32 a1);
 f32 ApproachValue(f32 *value, f32 target, f32 step);
 void vec_clamp_length(f32 *, f32);
 void snd_stop_voice(s32 a0);
-s32 shop_get_entry_for_state(s32 arg);
+s32 hero_get_idle_anim_l22(s32 arg);
 u32 math_return_argument_l00(u32 param_1);
 void hero_play_footstep_effect(void);
 void hero_play_footstep_sound_dust(s32 kind, s32 side, s32 play_sound, s32 duration);
-void hero_clear_tracked_slots(void);
+void hero_stop_slot_sounds(void);
 float AdjustHeroAnimationSpeedForTargetFrame(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
 void part_emit_hero_splash(s32 dust, s32 debris, s32 model);
 s32 hero_test_reach_blend(f32 *out, f32 scale, f32 amount);
 s32 hero_find_ledge_grab(s8 *, s8 *, s8 *);
 s32 hero_slot_item_id(s32 index);
 void cancel_hero_item_animation(void);
-void hero_record_play_counters(void);
+void hero_record_death(void);
 s32 moby_is_wrench(u8 *object);
 s32 hero_is_turned_past_angle(f32 x);
 s32 math_is_below_plane_within_depth(f32 value);
@@ -92,7 +92,7 @@ s32 hero_check_fall_transition(void);
 s32 hero_select_context_action_us2(void);
 s32 hero_try_start_move_from_buffer(s32 arg0, s32 arg1);
 void hero_update_walk_anim_speed(void);
-void hero_clear_target_flags(void);
+void hero_end_fidget(void);
 s32 hero_choose_idle_anim(s32 *selected);
 void hero_choose_next_move_after_landing(void);
 s32 hero_choose_jump_or_roll_move(void);
@@ -111,7 +111,7 @@ void matrix_mul_vec3(f32 *p, s32 flag, f32 x, f32 y, f32 z);
 f32 cam_get_view_space_height(s8 *in);
 void cam_set_view_space_height(void *dst, void *src, f32 k);
 f32 EvaluateQuantizedHeight(f32 *a0, f32 *a1, s32 *out, f32 scale);
-void module_call_table_handler(s32 argument);
+void hud_show_bolts_for_l00(s32 argument);
 void ui_show_meter_l00_us2(s32 argument);
 f32 math_compute_falling_step_offset(f32 *a0, f32 *a1, s32 *a2, f32 factor);
 f32 weapon_compute_shot_launch_speed(f32 *a, f32 *b, f32 *out, f32 d, f32 e);
@@ -190,7 +190,7 @@ void hero_action_state_update_us2(void) {
                 }
                 hud_set_slot_contents(0x23, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw, 0, 0);
                 ui_show_meter_l00_us2(0x168);
-                module_call_table_handler(0xB4);
+                hud_show_bolts_for_l00(0xB4);
                 break;
             case HERO_AS_CLANK:
                 hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection, DrawRadialSelectorPanel, 0, 0);
@@ -247,7 +247,7 @@ void hero_action_state_update_us2(void) {
             }
         }
         anim = math_return_argument_l00(hero_moby->next_seq);
-        if ((anim == shop_get_entry_for_state(0)) && notcrouch) {
+        if ((anim == hero_get_idle_anim_l22(0)) && notcrouch) {
             if (hero_choose_idle_anim(&idle_anim_index) != 0) {
                 HeroIdleFidget *idle;
                 g_hero.fidget_cooldown = 0x78;
@@ -267,10 +267,10 @@ void hero_action_state_update_us2(void) {
             }
             if (keep == 0) {
                 g_hero.item_anim_active = 0;
-                if (shop_get_entry_for_state(0) == HERO_ANIM_IDLE_HURT) {
-                    set_hero_animation(shop_get_entry_for_state(0), 0, 18.0f);
+                if (hero_get_idle_anim_l22(0) == HERO_ANIM_IDLE_HURT) {
+                    set_hero_animation(hero_get_idle_anim_l22(0), 0, 18.0f);
                 } else {
-                    set_hero_animation(shop_get_entry_for_state(0), 0, -2.0f);
+                    set_hero_animation(hero_get_idle_anim_l22(0), 0, -2.0f);
                 }
             }
         }
@@ -378,7 +378,7 @@ void hero_action_state_update_us2(void) {
             break;
         }
         if (g_hero.anim_flags & MOBY_ANIM_ENDED) {
-            hero_clear_target_flags();
+            hero_end_fidget();
             hero_set_move_state_l22_us2(HERO_STATE_IDLE, 1);
         }
         break;
@@ -386,7 +386,7 @@ void hero_action_state_update_us2(void) {
         if (g_hero.state_timer < 9) {
             break;
         }
-        hero_clear_target_flags();
+        hero_end_fidget();
         if (g_hero.air_frames != 0) {
             hero_set_move_state_l22_us2(HERO_STATE_FALL, 1);
             break;
@@ -418,7 +418,7 @@ void hero_action_state_update_us2(void) {
                 FastDecTimer(&g_hero.death_hold_timer);
                 return;
             }
-            hero_record_play_counters();
+            hero_record_death();
             return;
         }
         break;
@@ -426,7 +426,7 @@ void hero_action_state_update_us2(void) {
         if (g_hero.state_timer < 0xDD) {
             break;
         }
-        hero_record_play_counters();
+        hero_record_death();
         return;
     case HERO_STATE_SWIM:
     case HERO_STATE_HYDRO_PACK_DASH:
@@ -501,7 +501,7 @@ void hero_action_state_update_us2(void) {
             }
         }
         if ((g_hero.wading != 0) && (g_hero.water_depth < 0.4f) && (hero_set_move_state_l22_us2(HERO_STATE_IDLE, 0) != 0)) {
-            set_hero_animation(shop_get_entry_for_state(0), 0, 18.0f);
+            set_hero_animation(hero_get_idle_anim_l22(0), 0, 18.0f);
         }
         if ((g_hero.stick_magnitude > 0.2f) && (g_hero.state_timer >= 0xB)) {
             hero_set_move_state_l22_us2(HERO_STATE_WATER_SURFACE_MOVE, 1);
@@ -560,7 +560,7 @@ void hero_action_state_update_us2(void) {
             if (g_pad_state.held & PAD_R1) {
                 set_hero_animation(HERO_ANIM_CROUCH, 0, 8.0f);
             } else {
-                s32 a = shop_get_entry_for_state(1);
+                s32 a = hero_get_idle_anim_l22(1);
                 if (g_hero.moby->next_seq != a) {
                     set_hero_animation(a, 0, 8.0f);
                 }
@@ -584,7 +584,7 @@ void hero_action_state_update_us2(void) {
                 hero_set_move_state_l22_us2(HERO_STATE_CROUCH, 1);
             } else {
                 hero_set_move_state_l22_us2(HERO_STATE_IDLE, 0);
-                anim = shop_get_entry_for_state(1);
+                anim = hero_get_idle_anim_l22(1);
                 if (g_hero.moby->next_seq != anim) {
                     set_hero_animation(anim, 0, 8.0f);
                 }
@@ -725,7 +725,7 @@ void hero_action_state_update_us2(void) {
         }
         if ((g_hero.anim_changing == 0) && (g_hero.anim_frame > 37.0f)) {
             hero_set_move_state_l22_us2(HERO_STATE_IDLE, 0);
-            set_hero_animation(shop_get_entry_for_state(0), 0, 15.0f);
+            set_hero_animation(hero_get_idle_anim_l22(0), 0, 15.0f);
             break;
         }
     tail83:
@@ -791,12 +791,12 @@ void hero_action_state_update_us2(void) {
         if ((g_hero.on_ice_ground != 0) && (g_hero.state.current == HERO_STATE_ICE_RUN)) {
             f32 speed = vec_length_xy(g_hero.motion.displacement);
             s32 anim;
-            if ((g_hero.stick_magnitude < 0.17f) && ((g_hero.moby->next_seq == HERO_ANIM_ICE_RUN) || (((anim = g_hero.moby->next_seq) == shop_get_entry_for_state(0)) && (g_hero.ground_slope > DEG(5)))) && (g_hero.stick_idle_frames >= 9) && (g_hero.anim_changing == 0)) {
+            if ((g_hero.stick_magnitude < 0.17f) && ((g_hero.moby->next_seq == HERO_ANIM_ICE_RUN) || (((anim = g_hero.moby->next_seq) == hero_get_idle_anim_l22(0)) && (g_hero.ground_slope > DEG(5)))) && (g_hero.stick_idle_frames >= 9) && (g_hero.anim_changing == 0)) {
                 set_hero_animation(HERO_ANIM_ICE_STOP, 0, 14.0f);
             } else if ((g_hero.stick_magnitude > 0.3f) && (g_hero.moby->next_seq != HERO_ANIM_ICE_RUN) && (g_hero.anim_changing == 0)) {
                 set_hero_animation(HERO_ANIM_ICE_RUN, 0, 14.0f);
             } else if ((g_hero.moby->next_seq == HERO_ANIM_ICE_STOP) && (g_hero.anim_changing == 0) && (g_hero.stick_magnitude < 0.17f) && (g_hero.ground_slope < DEG(5)) && (speed < 0.028333336f)) {
-                set_hero_animation(shop_get_entry_for_state(0), 0, 20.0f);
+                set_hero_animation(hero_get_idle_anim_l22(0), 0, 20.0f);
             }
         }
         st = g_hero.state.current;
@@ -838,7 +838,7 @@ void hero_action_state_update_us2(void) {
                 if (g_hero.ground_speed > PER_SEC(1.5f)) {
                     g_hero.ground_speed = PER_SEC(1.5f);
                 }
-                anim = shop_get_entry_for_state(1);
+                anim = hero_get_idle_anim_l22(1);
                 if (anim == HERO_ANIM_IDLE_HURT) {
                     set_hero_animation(HERO_ANIM_IDLE_HURT, 0, 15.0f);
                 } else {
@@ -849,7 +849,7 @@ void hero_action_state_update_us2(void) {
             }
         } else if (st == HERO_STATE_ICE_RUN) {
             if ((g_pad_state.no_direction != 0) && (vec_length_xy(g_hero.motion.velocity) < 0.0008333334f) && (g_hero.ground_slope < DEG(5)) && (hero_set_move_state_l22_us2(HERO_STATE_IDLE, 0) != 0)) {
-                set_hero_animation(shop_get_entry_for_state(0), 0, 17.0f);
+                set_hero_animation(hero_get_idle_anim_l22(0), 0, 17.0f);
             }
             if (hero_moby->next_seq == 0x37) {
                 g_hero.anim_speed = (1.0f - g_hero.run_blend) * 2.0f;
@@ -870,7 +870,7 @@ void hero_action_state_update_us2(void) {
             }
         } else if (st == HERO_STATE_WADE) {
             if ((g_pad_state.no_direction != 0) && (vec_length_xy(g_hero.motion.velocity) < 0.05333334f) && (hero_set_move_state_l22_us2(HERO_STATE_IDLE, 0) != 0)) {
-                set_hero_animation(shop_get_entry_for_state(0), 0, 17.0f);
+                set_hero_animation(hero_get_idle_anim_l22(0), 0, 17.0f);
             }
             g_hero.anim_speed = g_hero.motion.full_speed * 35.0f;
             if (g_hero.anim_speed < 0.6f) {
@@ -960,43 +960,43 @@ void hero_action_state_update_us2(void) {
                         hero_set_move_state_l22_us2(HERO_STATE_QUICKSAND_JUMP, 1);
                     }
                     if (g_hero.motion.pos[2] < (g_hero.sink_surface_z - 1.2f)) {
-                        hero_record_play_counters();
+                        hero_record_death();
                         return;
                     }
                     if (g_hero.state_timer < 0xAB) {
                         break;
                     }
-                    hero_record_play_counters();
+                    hero_record_death();
                     return;
                 case HERO_STATE_DEADLY_GROUND_SINK:
                     if (g_hero.motion.pos[2] < (g_hero.sink_surface_z - 1.2f)) {
-                        hero_record_play_counters();
+                        hero_record_death();
                         return;
                     }
                     if (g_hero.state_timer < 0x97) {
                         break;
                     }
-                    hero_record_play_counters();
+                    hero_record_death();
                     return;
                 case HERO_STATE_BURN_DEATH:
                     if (g_hero.motion.pos[2] < (g_hero.sink_surface_z - 1.2f)) {
-                        hero_record_play_counters();
+                        hero_record_death();
                         return;
                     }
                     if (g_hero.state_timer < 0x65) {
                         break;
                     }
-                    hero_record_play_counters();
+                    hero_record_death();
                     return;
                 case HERO_STATE_CLANK_BURN_DEATH:
                     if (g_hero.motion.pos[2] < (g_hero.sink_surface_z - 0.8f)) {
-                        hero_record_play_counters();
+                        hero_record_death();
                         return;
                     }
                     if (g_hero.state_timer < 0x97) {
                         break;
                     }
-                    hero_record_play_counters();
+                    hero_record_death();
                     return;
     case HERO_STATE_MAGNET_ATTACK:
         if ((f32)g_hero_anim_records[g_hero.attack_record].end_frame < g_hero.anim_frame) {
@@ -1014,7 +1014,7 @@ void hero_action_state_update_us2(void) {
             }
             g_hero.sound_slots[2] = -1;
             if (hero_set_move_state_l22_us2(HERO_STATE_IDLE, 0) != 0) {
-                set_hero_animation(shop_get_entry_for_state(0), 0, 17.0f);
+                set_hero_animation(hero_get_idle_anim_l22(0), 0, 17.0f);
                 vec_copy(g_hero.motion.momentum, g_hero.motion.platform_carry);
             }
         }
@@ -1049,13 +1049,13 @@ void hero_action_state_update_us2(void) {
         if (!(g_hero.stick_magnitude > 0.2f) || (g_hero.move_lock_timer != 0)) {
             break;
         }
-        if (shop_get_entry_for_state(0) != 0x51) {
+        if (hero_get_idle_anim_l22(0) != 0x51) {
             if (g_hero.ground_speed == 0.0f) {
                 hero_set_move_state_l22_us2(HERO_STATE_IDLE, 0);
                 break;
             }
         } else if ((g_hero.anim_frame > 10.0f) && (hero_set_move_state_l22_us2(HERO_STATE_IDLE, 0) != 0)) {
-            set_hero_animation(shop_get_entry_for_state(0), 0, 17.0f);
+            set_hero_animation(hero_get_idle_anim_l22(0), 0, 17.0f);
         }
         if (g_hero.stick_magnitude > 0.5f) {
             hero_set_move_state_l22_us2(HERO_STATE_RUN, 1);
@@ -1068,7 +1068,7 @@ void hero_action_state_update_us2(void) {
         }
         if ((g_hero.state_timer >= 0xC) && !(g_pad_state.held & PAD_R1)) {
             hero_set_move_state_l22_us2(HERO_STATE_IDLE, 0);
-            set_hero_animation(shop_get_entry_for_state(0), 0, -2.0f);
+            set_hero_animation(hero_get_idle_anim_l22(0), 0, -2.0f);
             break;
         }
         if ((g_hero.on_slip_ground != 0) && (g_hero.frames_off_ground == 0)) {
@@ -1134,7 +1134,7 @@ void hero_action_state_update_us2(void) {
             }
             if (g_hero.ground_distance < 0.3f) {
                 hero_set_move_state_l22_us2(HERO_STATE_IDLE, 0);
-                set_hero_animation(shop_get_entry_for_state(0), 0, 30.0f);
+                set_hero_animation(hero_get_idle_anim_l22(0), 0, 30.0f);
                 break;
             }
             if (g_hero.moby->next_seq == HERO_ANIM_FALL_LOW) {
@@ -1560,7 +1560,7 @@ void hero_action_state_update_us2(void) {
     }
     case HERO_STATE_SLIP:
         if (g_hero.state_timer >= 0x12D) {
-            hero_record_play_counters();
+            hero_record_death();
         }
         if (g_hero.on_slip_ground == 0) {
             if (g_hero.air_frames != 0) {
@@ -1656,18 +1656,18 @@ void hero_action_state_update_us2(void) {
             if ((g_hero.state.prev_control_mode == HERO_MODE_LEVITATOR) || (g_hero.state.prev2_control_mode == HERO_MODE_LEVITATOR)) {
                 s32 t = g_hero.state_timer;
                 if (((y < 51.0f) && (t >= 0x1F)) || (t >= 0x1F) && (g_hero.wall_hit != 0) && ((g_hero.motion.displacement[2] >= 0.0f) || (g_hero.on_deadly_ground != 0))) {
-                    hero_record_play_counters();
+                    hero_record_death();
                     return;
                 }
             } else if ((y < 89.0f) || ((g_hero.state_timer >= 0x15) && (g_hero.wall_hit != 0) && (g_hero.motion.displacement[2] >= 0.0f))) {
-                hero_record_play_counters();
+                hero_record_death();
                 return;
             }
         }
         if (g_hero.state_timer < 0x79) {
             break;
         }
-        hero_record_play_counters();
+        hero_record_death();
         return;
     case HERO_STATE_LEVITATOR:
     {
@@ -1756,7 +1756,7 @@ void hero_action_state_update_us2(void) {
             hero_set_dust(5, 2, 1, 0, 0.016f, 0.002f);
         } else if (g_hero.air_frames == 0) {
             if (hero_set_move_state_l22_us2(HERO_STATE_IDLE, 0) != 0) {
-                set_hero_animation(shop_get_entry_for_state(0), 0, -2.0f);
+                set_hero_animation(hero_get_idle_anim_l22(0), 0, -2.0f);
                 hero_set_dust(5, 2, 0, 1, 0.016f, 0.002f);
             }
         } else if (hero_set_move_state_l22_us2(HERO_STATE_IDLE, 0) != 0) {
@@ -2059,7 +2059,7 @@ void hero_action_state_update_us2(void) {
             if (g_hero.health.hp <= 0) {
                 hero_set_move_state_l22_us2(HERO_STATE_DYING, 1);
             } else if (hero_set_move_state_l22_us2(HERO_STATE_IDLE, 0) != 0) {
-                set_hero_animation(shop_get_entry_for_state(0), 0, 13.0f);
+                set_hero_animation(hero_get_idle_anim_l22(0), 0, 13.0f);
             }
         }
         break;
@@ -2290,7 +2290,7 @@ void hero_action_state_update_us2(void) {
         break;
     case HERO_STATE_CLANK_SLIP:
         if (g_hero.state_timer >= 0x12D) {
-            hero_record_play_counters();
+            hero_record_death();
         }
         if (g_hero.on_slip_ground == 0) {
             if (g_hero.air_frames != 0) {
@@ -2676,14 +2676,14 @@ void hero_action_state_update_us2(void) {
             if (g_pad_state.held & PAD_R1) {
                 set_hero_animation(HERO_ANIM_CROUCH, 0, 8.0f);
             } else {
-                set_hero_animation(shop_get_entry_for_state(1), 0, 8.0f);
+                set_hero_animation(hero_get_idle_anim_l22(1), 0, 8.0f);
             }
         }
         if (!(g_pad_state.held & PAD_L1)) {
             if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
                 s32 anim;
                 hero_set_move_state_l22_us2(HERO_STATE_IDLE, 0);
-                anim = shop_get_entry_for_state(1);
+                anim = hero_get_idle_anim_l22(1);
                 if (g_hero.moby->next_seq != anim) {
                     set_hero_animation(anim, 0, 8.0f);
                 }
@@ -2716,11 +2716,11 @@ void hero_action_state_update_us2(void) {
     }
 end:
     if (saved_state_229c != g_hero.state.control_mode) {
-        hero_clear_tracked_slots();
+        hero_stop_slot_sounds();
     }
     prev_action = g_hero.state.prev;
     if (((prev_action == HERO_STATE_FIDGET) && (g_hero.state.current != HERO_STATE_FIDGET_END)) || ((prev_action == HERO_STATE_FIDGET_END) && (g_hero.fidget_moby != 0))) {
-        hero_clear_target_flags();
+        hero_end_fidget();
     }
     if (saved_state_2298 != g_hero.state.step) {
         g_hero.step_frames = 0;

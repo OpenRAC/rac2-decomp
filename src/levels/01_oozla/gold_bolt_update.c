@@ -122,8 +122,8 @@ void GoldBoltUpdate(Moby *moby) {
         vec_clear_128(&look2);
         look2.z = fast_subtract_rotations(vars->home[3], DEG(90));
         SetCamera5Pose(&at2, &look2, 1, 0, 0);
-        object_copy_vector_to_selected(&at2);
-        cam_set_state_rotation(&look2);
+        cam_set_pose_position(&at2);
+        cam_set_pose_rotation(&look2);
         qcopy((Vec4A *)moby->position, (Vec4A *)g_hero.motion.pos);
         qcopy((Vec4A *)moby->rot, (Vec4A *)g_hero.motion.rot);
         if (moby->next_seq != 1) {

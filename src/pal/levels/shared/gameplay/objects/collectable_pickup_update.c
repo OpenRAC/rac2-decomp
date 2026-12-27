@@ -27,13 +27,13 @@ void collectable_pickup_update_pal(Moby *moby)
     case 1:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 2.0f &&
             math_fabs(moby->position[2] - g_hero.motion.pos[2]) < 2.0f) {
-            moby_mark_flag_and_append_to_list(vars->visited_flag);
+            level_set_visited(vars->visited_flag);
             moby_set_state(moby, 2, -1);
             moby->flags |= MOBY_OWN_MATRIX;
             vars->timer = 150;
         }
         if (vars->visited_flag == 24 && g_visited_ship_shack) {
-            moby_mark_flag_and_append_to_list(24);
+            level_set_visited(24);
             moby_set_state(moby, 2, -1);
             moby->flags |= MOBY_OWN_MATRIX;
             vars->timer = 150;

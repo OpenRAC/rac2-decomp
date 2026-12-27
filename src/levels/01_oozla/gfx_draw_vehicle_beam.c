@@ -7,7 +7,7 @@
 #include "game/animation.h"
 /* Copies the object's quad at +0x10 into v and runs it through FastVecAdd with t
    (vec_scale_to_length of +0xE0 and the $gp float) and FastVecSub with +0xC0, copies +0xF0
-   into w, then passes v and w to SetCamera5Pose, or to object_copy_vector_to_selected and cam_set_state_rotation
+   into w, then passes v and w to SetCamera5Pose, or to cam_set_pose_position and cam_set_pose_rotation
    when the +0x86 short of g_camera_state_ptr_l01's object is 5. */
 #include "structs/vector.h"
 
@@ -29,7 +29,7 @@ void gfx_draw_vehicle_beam(Moby *object)
     if (g_camera_l01.current->id != 5) {
         SetCamera5Pose(start, end, 0, 0, 0);
     } else {
-        object_copy_vector_to_selected(start);
-        cam_set_state_rotation(end);
+        cam_set_pose_position(start);
+        cam_set_pose_rotation(end);
     }
 }

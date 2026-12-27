@@ -283,7 +283,7 @@ void guard_update_l13_us2(Moby *moby)
     case GUARD_IS_HIT: {
         s32 r;
         Moby *other_moby;
-        r = moby_dispatch_action_by_kind(moby, &st->reaction);
+        r = moby_update_hit_reaction(moby, &st->reaction);
         if (r & 1) {
             SetDeathBits_us2(moby, 0, 3);
             part_queue_moby_for_glow(moby, 0, 0);
@@ -668,7 +668,7 @@ void guard_update_l13_us2(Moby *moby)
                     moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
             } else {
-                hit_moby = *(u8 * *)&g_collision_hit_l13.moby;
+                hit_moby = g_collision_hit_l13.moby;
                 if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby->oclass == MOBY_CLASS_DECAYING_ENEMY
                                  || hit_moby == st->aim.moby)) {
                     if (moby->next_seq != 5) {
@@ -735,7 +735,7 @@ void guard_update_l13_us2(Moby *moby)
                 moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
             }
         } else {
-            hit_moby = *(u8 * *)&g_collision_hit_l13.moby;
+            hit_moby = g_collision_hit_l13.moby;
             if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == st->aim.moby
                              || hit_moby->oclass == MOBY_CLASS_DECAYING_ENEMY || hit_moby->oclass == MOBY_CLASS_EXPLODING_ENEMY
                              || hit_moby->oclass == MOBY_CLASS_CRATE || hit_moby->oclass == 0x10CE
@@ -777,7 +777,7 @@ void guard_update_l13_us2(Moby *moby)
         break;
     }
     case GUARD_SHOOTS_KNEELING:
-        moby_start_effect_from_entry(moby, fast_arc_tan(st->aim.moby->position[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(st->aim.moby->position[0] - moby->position[0],
                                              st->aim.moby->position[1] - moby->position[1]));
         if (st->on_curved_ground != 0) {
             moby_turn_toward_hero(moby);
@@ -825,7 +825,7 @@ void guard_update_l13_us2(Moby *moby)
                     moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
             } else {
-                hit_moby = *(u8 * *)&g_collision_hit_l13.moby;
+                hit_moby = g_collision_hit_l13.moby;
                 if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == st->aim.moby
                                  || hit_moby->oclass == MOBY_CLASS_DECAYING_ENEMY || hit_moby->oclass == MOBY_CLASS_EXPLODING_ENEMY
                                  || hit_moby->oclass == MOBY_CLASS_CRATE || hit_moby->oclass == 0x10CE
@@ -846,7 +846,7 @@ void guard_update_l13_us2(Moby *moby)
         break;
     }
     case GUARD_SHOOTS:
-        moby_start_effect_from_entry(moby, fast_arc_tan(st->aim.moby->position[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(st->aim.moby->position[0] - moby->position[0],
                                              st->aim.moby->position[1] - moby->position[1]));
         if (st->on_curved_ground != 0) {
             moby_turn_toward_hero(moby);
@@ -877,7 +877,7 @@ void guard_update_l13_us2(Moby *moby)
         }
         break;
     case GUARD_SHOOTS_FROM_VEHICLE:
-        moby_start_effect_from_entry(moby, fast_arc_tan(st->aim.moby->position[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(st->aim.moby->position[0] - moby->position[0],
                                              st->aim.moby->position[1] - moby->position[1]));
         if (st->on_curved_ground != 0) {
             moby_turn_toward_hero(moby);

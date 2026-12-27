@@ -26,8 +26,8 @@ void arena_check_hero_at_console(Moby *actor) {
         else if (actor->state == 5)
             moby_set_state(actor, 6, -1);
         SetCamera5Mode(1, 0);
-        object_copy_vector_to_selected(g_cutscene_camera_position);
-        cam_set_state_rotation(g_cutscene_camera_rotation_l02);
+        cam_set_pose_position(g_cutscene_camera_position);
+        cam_set_pose_rotation(g_cutscene_camera_rotation_l02);
     } else if (g_camera_l02.current->id != 5) {
         cutscene_setup_camera(actor);
     }

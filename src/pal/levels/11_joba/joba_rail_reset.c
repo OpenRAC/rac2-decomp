@@ -6,15 +6,12 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaRailResetVars {
     /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x8];
-    /* 0x2E */ u8 unk_2E;
-    /* 0x2F */ u8 pad_2F[0x21];
+    /* 0x20 */ TargetInfo info;
     /* 0x50 */ f32 unk_50[4];
     /* 0x60 */ s32 unk_60;
     /* 0x64 */ u8 pad_64[0xC];
@@ -43,16 +40,16 @@ void joba_rail_reset_pal(Moby *moby_bytes) {
     f32 new_y;
     u32 model_word;
 
-    vars->unk_20 = (f32)vars->unk_24;
+    vars->info.health = (f32)vars->info.max_health;
     model_word = moby->pclass->collision;
     moby->flags &= ~MOBY_HIDDEN;
     moby->in_view = 1;
     moby->collision = model_word;
-    vars->unk_2E = 1;
-    moby->unk_7F = 0;
+    vars->info.morph = 1;
+    moby->death_count = 0;
     moby->flags = (moby->flags & ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM)) | 0x1000;
     vars->unk_60 = 0;
-    part_spawn_damage_debris_pal(moby, vars->unk_50, &vars->unk_20);
+    part_spawn_damage_debris_pal(moby, vars->unk_50, &vars->info.health);
     if (vars->unk_70 != 0) {
         vars->unk_70 = 0;
         set_moby_color(moby, vars->unk_280, vars->unk_284,

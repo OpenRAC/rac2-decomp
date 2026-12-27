@@ -44,7 +44,7 @@ int menu_blend_highlight_color(int start, int first, int second)
     return FastTweenColor(first, second, fraction);
 }
 
-extern volatile int g_menu_panel_active;
+extern int g_menu_panel_active;
 extern UiState *g_ui __attribute__((sda));
 
 /* Prepares a menu page when it opens and clears its two image slots. */

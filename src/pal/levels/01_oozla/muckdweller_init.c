@@ -48,7 +48,7 @@ void muckdweller_init_pal(Moby *obj) {
     vars->info.weight = 0;
     vars->reaction.death_top_time = 6;
     vars->reaction.death_land_time = 10;
-    vars->info.unk_09 = 1;
+    vars->info.is_living = 1;
     vars->info.aim_height = 0.5f;
     vec_copy(vars->home, obj->position);
     vars->timer_3D8 = 0;
@@ -86,12 +86,12 @@ void muckdweller_init_pal(Moby *obj) {
         *(s32 *)vars->group_stage = 0;
         *(s32 *)vars->target_uid = -1;
     }
-    if (!vars->unk_3D0) {
-        if (vars->unk_3D1) {
+    if (!vars->starts_hidden) {
+        if (vars->starts_on_land) {
             if (vars->path_a != -1) vars->aim_target = vars->path_a;
             else if ((idx = vars->path_b) != -1) vars->aim_target = idx;
             else vars->aim_target = vars->path_c;
-            if (vars->unk_3D2) {
+            if (vars->starts_waiting) {
                 moby_set_state(obj, 0, MUCKDWELLER_WAITS);
             } else {
                 moby_set_state(obj, 1, MUCKDWELLER_IS_ON_LAND);

@@ -528,7 +528,7 @@
 #define hero_get_idle_anim_off_ice          func_L03_002AB5C8
 #define level_update_frame                  func_L03_002AD540
 #define hero_place_held_object_in_front     func_L03_002ADC00
-#define hero_copy_value_to_held_object      func_L03_002ADCA0
+#define hero_set_grind_roll                 func_L03_002ADCA0
 #define hero_handle_action_input            func_L03_002B2798
 #define hero_apply_contact_push_l03         func_L03_002B8708
 #define cam_update_hero_targets             func_L03_002B8D10
@@ -562,7 +562,7 @@
 #define gfx_draw_glow_ribbon                func_L03_0038AB30
 #define math_refresh_random_vector_table    func_L03_0038B238
 #define vec_average_list                    func_L03_0038B2E8
-#define part_init_effect_record_l03         func_L03_0038B390
+#define hit_info_init_l03                   func_L03_0038B390
 #define moby_recenter_group_vertices        func_L03_0038B408
 #define effect_init_moby_state              func_L03_0038B4E8
 #define rope_update_strand_points           func_L03_0038B5D8

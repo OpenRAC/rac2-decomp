@@ -7,8 +7,8 @@
 
 extern u8 g_challenge_mode_count;
 
-/* Resident byte, below the level's own region so the same address holds in every program. */
-unsigned char level_get_resident_byte(void)
+/* Returns how often the challenge mode was started. */
+unsigned char level_get_challenge_mode_count(void)
 {
     return g_challenge_mode_count;
 }

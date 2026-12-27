@@ -18,9 +18,7 @@ enum Spawner3098State {
 typedef struct Spawner3098Vars {
     /* 0x000 */ MobyBlocks blocks;
     /* 0x020 */ TargetInfo info;
-    /* 0x050 */ u8 pad_050[0x7];
-    /* 0x057 */ u8 unk_057;
-    /* 0x058 */ u8 pad_058[0x8];
+    /* 0x050 */ ColorFade fade;
     /* 0x060 */ Knockback knock;
     /* 0x0C0 */ f32 target_position[4];
     /* 0x0D0 */ u8 pad_0D0[0x30];

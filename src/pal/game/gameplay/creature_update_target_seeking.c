@@ -87,7 +87,7 @@ void creature_update_target_seeking_pal(Moby *object)
         break;
     case SEEKER_JUMPS:
         target=*(char **)((u8 *)&state->target);
-        choice=fast_arc_tan(*(float *)((u8 *)target + 0x10)-object->position[0],*(float *)((u8 *)target + 0x14)-object->position[1]);
+        choice=fast_arc_tan(target->position[0]-object->position[0],target->position[1]-object->position[1]);
         MobySpringTurn(choice,object,&state->turn_speed,PAL_ACCEL(DEG_PER_SEC_SQ(45)),PAL_ACCEL(DEG_PER_SEC_SQ(90)),PAL_SPEED(DEG(1)));
         vec_scale_to_length(offset,object->rot_rows,0.050000004f);
         FastVecAdd(end,object->position,offset);
@@ -124,7 +124,7 @@ void creature_update_target_seeking_pal(Moby *object)
         *(char **)((u8 *)&state->target)=FindBestTargetByReach(scratch,1.5707965f,999.0f,-1.0f,-1.0f);
         target=*(char **)((u8 *)&state->target);
         if (target) {
-            choice=fast_arc_tan(*(float *)((u8 *)target + 0x10)-object->position[0],*(float *)((u8 *)target + 0x14)-object->position[1]);
+            choice=fast_arc_tan(target->position[0]-object->position[0],target->position[1]-object->position[1]);
             MobySpringTurn(choice,object,&state->turn_speed,PAL_ACCEL(DEG_PER_SEC_SQ(45)),PAL_ACCEL(DEG_PER_SEC_SQ(90)),PAL_SPEED(DEG(1)));
             vec_scale_to_length(offset,object->rot_rows,0.050000004f);
             FastVecAdd(end,position,offset);

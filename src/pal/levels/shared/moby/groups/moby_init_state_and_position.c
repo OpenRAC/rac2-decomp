@@ -22,7 +22,7 @@ void moby_init_state_and_position_pal(Moby *moby)
 
     moby->state = 1;
     moby->flags = moby->flags | MOBY_OWN_MATRIX;
-    moby_get_motion_data(moby)->max_health = 5;
+    moby_get_flight_motion(moby)->max_health = 5;
     space_enemy_spawn_pal(moby, 1);
     spawn_cuboid = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     sub->info.health = 5.0f;

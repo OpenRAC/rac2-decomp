@@ -13,8 +13,8 @@ typedef struct BobbingSpinningObjectVars {
     /* 0x08 */ f32 sway_phase;
     /* 0x0C */ f32 tilt_phase;
     /* 0x10 */ f32 rise;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
+    /* 0x14 */ s32 step;
+    /* 0x18 */ s32 step_time;
     /* 0x1C */ f32 base_z;
     /* 0x20 */ f32 min_rise;
     /* 0x24 */ f32 max_rise;

@@ -62,7 +62,7 @@ void mothership_fire_gun_at_target_pal(Moby *moby) {
     else
         state->timer_598 = PAL_FRAMES(g_gun_state_value_a);
     state->held_object = (int)obj;
-    state->unk_590 = state->unk_590 - 1;
+    state->shots_left = state->shots_left - 1;
     moby_transform_joint_to_world(moby, state->joint_index + 0x1E, jointPos);
     g_gun_joint_position = *(VecQuad *)jointPos;
     moby_transform_joint_point(moby, state->joint_index + 0x1E, jointMatrix);

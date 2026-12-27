@@ -12,7 +12,7 @@ extern u8 *space_spawn_enemy_pal(s32, s32);
 extern Cuboid *g_spheres_l10 MACRO_ADDR;
 extern SpaceMissionState g_space_mission_state_l10;
 extern f32 g_child_curve_distance NOT_SDA;
-extern s32 g_boss_flag_a __attribute__((sda));
+extern s32 g_hover_turret_destroyed __attribute__((sda));
 
 /* Spawns a child on the curve point nearest the boss and sets up the curve points it will follow (PAL copy of hrugis_launch_child_on_curve). */
 void hrugis_launch_child_on_curve_pal(Moby *moby) {
@@ -77,7 +77,7 @@ void hrugis_launch_child_on_curve_pal(Moby *moby) {
     FastVecSub(delta, vars->segment_start, vars->segment_end);
     vec_scale_to_length(scaled, delta, 8.0f);
     FastVecAdd(vars->segment_end, scaled, vars->segment_end);
-    vars->unk_2D4 = 0;
+    vars->curve_angle = 0;
     vars->turn_speed = 0.013962637f;
-    g_boss_flag_a = 1;
+    g_hover_turret_destroyed = 1;
 }

@@ -33,15 +33,13 @@ extern CopyRegion g_screen_copy_regions[];
    helper instead. Every reference reads the global again, and the last store
    addresses it through $gp (a delay-slot form the pinned -G0 profile cannot
    express). */
-extern int *D_L02_001B3D08_1 __attribute__((sda));
+extern int *g_dma_packet_cursor_l02 __attribute__((sda));
 
 extern int g_fs_aa_buffer_table __attribute__((sda));
 
 extern void g_gfx_draw_list_init(void *);
 
 extern volatile int * volatile D_L02_001B3D08_2 __attribute__((sda));
-
-extern volatile int * volatile D_L02_001B3D08_4 __attribute__((sda));
 
 extern char g_dma_packet_source[];
 
@@ -170,8 +168,8 @@ extern void gfx_append_draw_list_header(void);
 extern void gfx_init_view_context(void);
 extern void UpdateViewContext(void);
 
-/* Sends the three screen-effect setup steps one after the other. */
-void gfx_run_screen_effect_setup(void) {
+/* Starts the draw list and sets up the view. */
+void gfx_begin_view(void) {
     gfx_append_draw_list_header();
     gfx_init_view_context();
     UpdateViewContext();
@@ -529,12 +527,12 @@ void gfx_query_display_buffer(void) {
 /* Adds a small header to the draw list, or restarts the display if there is no list. */
 void gfx_append_draw_list_header(void)
 {
-    if (D_L02_001B3D08_1 != 0) {
-        *(int *)D_L02_001B3D08_1 = DMA_REF(9);
-        *(int *)((char *)D_L02_001B3D08_1 + 4) = (g_fs_aa_buffer_table + 48) & 0x0FFFFFFF;
-        *(int *)((char *)D_L02_001B3D08_1 + 8) = 0;
-        *(int *)((char *)D_L02_001B3D08_1 + 0xC) = VIF_DIRECT(9);
-        D_L02_001B3D08_1 = (int *)((char *)D_L02_001B3D08_1 + 0x10);
+    if (g_dma_packet_cursor_l02 != 0) {
+        *(int *)g_dma_packet_cursor_l02 = DMA_REF(9);
+        *(int *)((char *)g_dma_packet_cursor_l02 + 4) = (g_fs_aa_buffer_table + 48) & 0x0FFFFFFF;
+        *(int *)((char *)g_dma_packet_cursor_l02 + 8) = 0;
+        *(int *)((char *)g_dma_packet_cursor_l02 + 0xC) = VIF_DIRECT(9);
+        g_dma_packet_cursor_l02 = (int *)((char *)g_dma_packet_cursor_l02 + 0x10);
     } else {
         g_gfx_draw_list_init((void *)(g_fs_aa_buffer_table + 48));
     }
@@ -555,5 +553,5 @@ void clear_large_picture(int useAlt)
         D_L02_001B3D08_2[1] = (int)g_dma_packet_copy;
     D_L02_001B3D08_2[2] = 0;
     D_L02_001B3D08_2[3] = VIF_DIRECT(21);
-    D_L02_001B3D08_4 = D_L02_001B3D08_2 + 4;
+    g_dma_packet_cursor_l02 = D_L02_001B3D08_2 + 4;
 }

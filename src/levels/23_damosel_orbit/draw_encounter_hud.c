@@ -198,11 +198,11 @@ int L23_DrawEncounterHud(void) {
             break;
         case 2:
             GetLocalizedString(TEXT_GOT_BOMB_AMMO);
-            resident_msg_box_init_localized(TEXT_GOT_BOMB_AMMO, *(short *)(boss_pvars + 0x2FC), -1);
+            msg_box_show_text_id(TEXT_GOT_BOMB_AMMO, *(short *)(boss_pvars + 0x2FC), -1);
             break;
         case 1:
             GetLocalizedString(TEXT_GOT_MISSILE_AMMO);
-            resident_msg_box_init_localized(TEXT_GOT_MISSILE_AMMO, g_boss_hud_stat_value, -1);
+            msg_box_show_text_id(TEXT_GOT_MISSILE_AMMO, g_boss_hud_stat_value, -1);
             break;
         }
         g_boss_hud_display_timer = 0;

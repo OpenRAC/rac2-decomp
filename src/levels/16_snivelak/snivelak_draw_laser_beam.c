@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/snivelak.h"
 #include "structs/hit_info.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
@@ -13,19 +14,6 @@
 #include "globals/particle_template.h"
 #include "structs/gs_packet.h"
 #include "game/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LaserBeamVars {
-    /* 0x00 */ u8 pad_00[0x1F0];
-    /* 0x1F0 */ void *body;
-    /* 0x1F4 */ u8 pad_1F4[0x1C];
-    /* 0x210 */ f32 unk_210[4];
-    /* 0x220 */ u8 pad_220[0x2C];
-    /* 0x24C */ void *unk_24C;
-    /* 0x250 */ f32 length;
-    /* 0x254 */ f32 unk_254;
-    /* 0x258 */ s32 unk_258;
-} LaserBeamVars;
 
 typedef struct {
     float position[4][4];
@@ -70,7 +58,7 @@ void snivelak_draw_laser_beam(Moby *moby)
     float delta[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float sample[4] __attribute__((aligned(16)));
-    LaserBeamVars *state = moby->pvars;
+    SnivelakVars *state = moby->pvars;
     Moby *object;
     int j, k, texture, seed;
     float size, speed;
@@ -97,14 +85,14 @@ void snivelak_draw_laser_beam(Moby *moby)
     moby_transform_joint_point(body, joint, bone);
     muzzle = g_snivelak_muzzle_offset;
     transform_vector(start, muzzle, bone);
-    object = state->unk_24C;
+    object = state->target;
     if (object) {
         qcopy(target, object->position);
         target[2] = turret_get_horizontal_speed((char *)object);
-    } else qcopy(target, state->unk_210);
+    } else qcopy(target, state->last_player);
     FastVecSub(end, moby->position, target);
     end[2] = drop;
-    length = state->length;
+    length = state->aim_time;
     vec_set_length_xy(end, end, length);
     FastVecAdd(end, end, target);
     damage = &g_zero_vector_l16;
@@ -121,7 +109,7 @@ void snivelak_draw_laser_beam(Moby *moby)
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 4; j++) {
                 batch[i].color[j] = FastTweenColor(g_laser_beam_color_table[i] & 0xff000000,
-                    g_laser_beam_color_table[i], state->unk_254);
+                    g_laser_beam_color_table[i], state->aim_blend);
                 batch[i].uv[j][0] = g_laser_beam_uv_table_gp[j][0];
                 batch[i].uv[j][1] = g_laser_beam_uv_table[j][1];
                 pos = batch[i].position[j];
@@ -140,8 +128,8 @@ void snivelak_draw_laser_beam(Moby *moby)
     }
     draw_world_quad(batch, drawFirst, drawCount);
     draw_world_quad(&batch[1], drawFirst, drawCount);
-    if (state->unk_258 != g_level_frame_count_l16) {
-        state->unk_258 = g_level_frame_count_l16;
+    if (state->reserved258 != g_level_frame_count_l16) {
+        state->reserved258 = g_level_frame_count_l16;
         FastVecSub(delta, end, start);
         for (k = 0; k < g_laser_spark_count; k++) {
             texture = math_random_int_range(g_snivelak_beam_texture_range_gp, g_snivelak_beam_texture_range[1]);

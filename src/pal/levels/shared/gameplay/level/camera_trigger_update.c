@@ -93,8 +93,8 @@ void camera_trigger_update_pal(Moby *moby)
             rot[1] = -fast_arc_tan(vec_distance_xy(path->points, pos), pos[2] - path->points[0].z);
             rot[0] = 0;
             SetCamera5Pose(g_camera_l01.pos, g_camera_l01.rot, 3, 100, 0);
-            object_copy_vector_to_selected(path->points);
-            cam_set_state_rotation(rot);
+            cam_set_pose_position(path->points);
+            cam_set_pose_rotation(rot);
             trigger->scene_state = 1;
         } else if (active && trigger->scene_state) {
             LevelPath *path;
@@ -109,8 +109,8 @@ void camera_trigger_update_pal(Moby *moby)
             rot[2] = fast_arc_tan(pos[0] - path->points[0].x, pos[1] - path->points[0].y);
             rot[1] = -fast_arc_tan(vec_distance_xy(path->points, pos), pos[2] - path->points[0].z);
             rot[0] = 0;
-            object_copy_vector_to_selected(path->points);
-            cam_set_state_rotation(rot);
+            cam_set_pose_position(path->points);
+            cam_set_pose_rotation(rot);
         } else if (!active && trigger->scene_state) {
             cam_set_mode_state(1);
             trigger->scene_state = 0;

@@ -45,7 +45,7 @@ void hrugis_beam_update_pal(Moby *moby) {
     case 1:
         forward = moby->rot_rows;
         right = moby->rot_rows[1];
-        moby_get_motion_data(moby)->shows_marker = 0;
+        moby_get_flight_motion(moby)->shows_marker = 0;
         angle = FastAddRotations(vars->angle, 0.013962637f);
         target = &g_moby_pool_start_l10[0][vars->linked_moby];
         vars->angle = angle;

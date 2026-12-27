@@ -355,7 +355,7 @@ void UpdateAimedProjectileLauncher(Moby *moby)
     CalculateAimedLaunchVelocity(velocity, position, target, 1.5f, g_hero.state.current == THROW_STATE ? 11.0f : 10.0f,
                                  PER_SEC(10), THROW_GRAVITY, 0);
     is_ready = 1;
-    vars->unk_24 = coll_trace_projectile_to_impact(position, velocity, vars->pad_00, vars->unk_10,
+    vars->unk_24 = coll_trace_projectile_to_impact(position, velocity, vars->impact, vars->unk_10,
                                                        moby, 0, 0, THROW_GRAVITY);
     if (g_hero.state.current == THROW_STATE) {
         if (!fast_dec_word_timer((s32 *)&g_hero.weapon_cooldown)) {
@@ -424,7 +424,7 @@ void UpdateProjectileLauncher(Moby *moby)
     CalculateAimedLaunchVelocity(velocity, position, 0, 1.5f, g_hero.state.current == THROW_STATE ? 11.0f : 5.0f,
                                  PER_SEC(10), THROW_GRAVITY, 0);
     is_ready = 1;
-    vars->unk_24 = coll_trace_projectile_to_impact(position, velocity, vars->pad_00, vars->unk_10,
+    vars->unk_24 = coll_trace_projectile_to_impact(position, velocity, vars->impact, vars->unk_10,
                                                        moby, 0, 0, THROW_GRAVITY);
     if (g_hero.state.current == THROW_STATE) {
         if (!fast_dec_word_timer((s32 *)&g_hero.weapon_cooldown)) {

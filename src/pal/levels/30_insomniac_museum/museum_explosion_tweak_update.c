@@ -11,18 +11,18 @@
 
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
-extern char g_str_tweak_toggle_label[];
-extern char g_str_tweak_value_label_a[];
-extern char g_str_tweak_value_label_b[];
-extern char g_str_tweak_value_label_c[];
-extern char g_str_tweak_value_label_d[];
-extern char g_str_tweak_value_label_e[];
-extern char g_str_tweak_color_label_a[];
-extern char g_str_tweak_color_label_b[];
-extern char g_str_tweak_color_label_c[];
-extern char g_str_tweak_flag_label_a[];
-extern char g_str_tweak_flag_label_b[];
-extern char g_str_tweak_flag_label_c[];
+extern char g_str_tweak_scale[];
+extern char g_str_tweak_moon_rocks[];
+extern char g_str_tweak_silvers[];
+extern char g_str_tweak_molten_rocks[];
+extern char g_str_tweak_clouds[];
+extern char g_str_tweak_lines[];
+extern char g_str_tweak_red[];
+extern char g_str_tweak_green[];
+extern char g_str_tweak_blue[];
+extern char g_str_tweak_distortion[];
+extern char g_str_tweak_shell[];
+extern char g_str_tweak_shake_camera[];
 /* Spawns an explosion object at a position, aims it at the player, shakes the screen if close, then starts the particle burst (PAL version). */
 char *museum_explosion_spawn_pal(void *, float, int, int, int, int, int, int, int, int, int, int);
 
@@ -47,18 +47,18 @@ void museum_explosion_tweak_update_pal(char *moby) {
     case 2:
         if (moby_enters_state(moby)) {
             *(char **)(state + 0x2C) = museum_tweak_menu_spawn(moby);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 4, g_str_tweak_toggle_label, 1, 0, 1);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 12, g_str_tweak_value_label_a, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 16, g_str_tweak_value_label_b, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 20, g_str_tweak_value_label_c, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 24, g_str_tweak_value_label_d, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 28, g_str_tweak_value_label_e, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 32, g_str_tweak_color_label_a, 0, 0, 255);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 36, g_str_tweak_color_label_b, 0, 0, 255);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 40, g_str_tweak_color_label_c, 0, 0, 255);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 48, g_str_tweak_flag_label_a, 0, 0, 1);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 52, g_str_tweak_flag_label_b, 0, 0, 1);
-            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 8, g_str_tweak_flag_label_c, 0, 0, 1);
+            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 4, g_str_tweak_scale, 1, 0, 1);
+            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 12, g_str_tweak_moon_rocks, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 16, g_str_tweak_silvers, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 20, g_str_tweak_molten_rocks, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 24, g_str_tweak_clouds, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 28, g_str_tweak_lines, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 32, g_str_tweak_red, 0, 0, 255);
+            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 36, g_str_tweak_green, 0, 0, 255);
+            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 40, g_str_tweak_blue, 0, 0, 255);
+            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 48, g_str_tweak_distortion, 0, 0, 1);
+            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 52, g_str_tweak_shell, 0, 0, 1);
+            MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 8, g_str_tweak_shake_camera, 0, 0, 1);
 
         }
         ForceClaimNotice(1, 0, 1);
@@ -78,6 +78,7 @@ void museum_explosion_tweak_update_pal(char *moby) {
 }
 
 #include "structs/moby.h"
+#include "structs/explosion.h"
 extern void EmitMuseumExplosionParticles_pal(void *, void *);
 extern struct Player153 {
     char pad[0x140];
@@ -89,20 +90,14 @@ extern struct Player153 {
     char pad4[0x200];
     float forward[4];
 } D_L30_001B9C80;
-typedef struct {
-    short life, initial_life, duration;
-    short pad;
-    float inner, outer, strength, scale;
-    int sound, flash, a2, a3, a4, a5, a6, a8, color;
-} MuseumExplosionState;
 
-char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int a3, int a4, int a5, int a6, int sound, int a8, int a9, int color) {
+char *museum_explosion_spawn_pal(void *pos, float scale, int shake_camera, int moon_rocks, int silvers, int molten_rocks, int clouds, int lines, int has_distortion, int has_shell, int a9, int color) {
     float direction[4] __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
     float sphere[4] __attribute__((aligned(16)));
     float towardPlayer[4] __attribute__((aligned(16)));
     Moby *moby = CreateMoby(0x11E5 /* moby class 4581 */);
-    MuseumExplosionState *state;
+    ExplosionVars *state;
     if (moby) {
         state = moby->pvars;
         moby->update_dist = 255;
@@ -118,40 +113,40 @@ char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int 
         vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
         FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows);
         moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
-        state->initial_life = state->life = 50;
-        state->inner = scale + scale;
-        state->outer = scale * 4.0f;
-        state->a2 = a2;
-        state->a3 = a3;
-        state->a4 = a4;
-        state->a5 = a5;
-        state->a6 = a6;
-        state->a8 = a8;
-        state->flash = a9;
-        state->sound = sound;
-        state->color = color;
+        state->timer = state->life = 50;
+        state->double_scale = scale + scale;
+        state->quadruple_scale = scale * 4.0f;
+        state->moon_rocks = moon_rocks;
+        state->silvers = silvers;
+        state->molten_rocks = molten_rocks;
+        state->clouds = clouds;
+        state->lines = lines;
+        state->has_shell = has_shell;
+        state->has_flash = a9;
+        state->has_distortion = has_distortion;
+        state->extra = color;
         state->scale = scale;
         qcopy(sphere, moby->position);
         sphere[3] = scale * 3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
-            state->duration = 8;
-            state->strength = 0.125f;
-            if (fast_vec_dist(pos, g_camera_l30.position) < 48.0f && shake) {
+            state->flash_frames = 8;
+            state->flash_step = 0.125f;
+            if (fast_vec_dist(pos, g_camera_l30.position) < 48.0f && shake_camera) {
                 g_camera_l30.shake_timer = 0;
                 g_camera_l30.shake_duration = 33;
                 g_camera_l30.shake_strength = 0.075f;
             }
-            if (state->sound) {
+            if (state->has_distortion) {
                 FastVecSub(towardPlayer, moby->position, g_camera_l30.position);
                 vec_scale_to_length(towardPlayer, towardPlayer, 1.0f);
                 if ((PI / 2) - FastArcSin(FastVecDot(towardPlayer, g_camera_l30.forward)) < DEG(26))
-                    state->sound = 1;
+                    state->has_distortion = 1;
                 else
-                    state->sound = 0;
+                    state->has_distortion = 0;
             }
         } else {
-            state->duration = 0;
-            state->sound = 0;
+            state->flash_frames = 0;
+            state->has_distortion = 0;
         }
         EmitMuseumExplosionParticles_pal(moby, normal);
     }

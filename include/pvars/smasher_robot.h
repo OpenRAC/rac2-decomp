@@ -32,7 +32,10 @@ typedef struct SmasherRobotVars {
     /* 0x230 */ f32 last_target[4];
     /* 0x240 */ u8 pad_240[0x20];
     /* 0x260 */ f32 up[4];
-    /* 0x270 */ u8 pad_270[0x200];
+    /* 0x270 */ f32 trail_positions[4][4];
+    /* 0x2B0 */ u8 pad_2B0[0xC0];
+    /* 0x370 */ f32 trail_rotations[4][4];
+    /* 0x3B0 */ u8 pad_3B0[0xC0];
     /* 0x470 */ f32 goal[4];
     /* 0x480 */ f32 turn_center[4];
     /* 0x490 */ struct Moby *target_moby;
@@ -45,7 +48,7 @@ typedef struct SmasherRobotVars {
     /* 0x4AC */ f32 turn_degrees;
     /* 0x4B0 */ s32 trail_count;
     /* 0x4B4 */ s32 trail_index;
-    /* 0x4B8 */ s32 unk_4B8;
+    /* 0x4B8 */ f32 unk_4B8;
     /* 0x4BC */ s32 group_glow_time;
     /* 0x4C0 */ s32 group;
     /* 0x4C4 */ s32 aim_target;

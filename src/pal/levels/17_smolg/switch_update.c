@@ -52,7 +52,7 @@ extern LevelPath *g_paths_l17[];
 
 /* Pulses the object's colour. While the player block's target is this object it shows
    the lit colour and sets the player's status and speed; the first time (group set, id
-   not collected, save nibble still zero) it also hands its group to cam_lock_entry,
+   not collected, save nibble still zero) it also hands its group to cam_start_path,
    counts the id in its save nibble and passes the linked record to moby_switch.
    With the player inside its cuboid in mode 0x82 it calls hero_set_move_state_l13(6, 1). */
 void target_pad_update(u8 *obj);

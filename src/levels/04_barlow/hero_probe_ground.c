@@ -69,7 +69,7 @@ void Hero_ProbeGround(void)
     if (HERO_MODE_FALL == g_hero.state.control_mode) {
         distance = g_hero.capsule_radius * 2.9f;
     }
-    if (hero_is_in_special_kind_or_mode()) {
+    if (hero_is_in_water()) {
         distance = 0;
     }
     BuildOffsetVectorPair(start, end, 1, distance, -48.0f);

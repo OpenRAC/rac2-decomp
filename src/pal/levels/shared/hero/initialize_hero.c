@@ -25,7 +25,7 @@ typedef union {
 typedef struct { Vec4 pos, rot; } Placement;
 
 extern int g_current_map_index_word[] __attribute__((sda));
-extern int g_menu_choice_table[] __attribute__((sda));
+extern int g_chosen_items[] __attribute__((sda));
 extern PlayerStats g_player_stats __attribute__((sda));
 extern unsigned char g_has_heli_pack[] __attribute__((sda));
 extern Moby *g_moby_pool_start_l00[] __attribute__((sda));
@@ -77,8 +77,8 @@ void InitializeHero_pal(void)
     if (g_current_map_index_word[0] == LEVEL_OOZLA || g_current_map_index_word[0] == LEVEL_TABORA)
         (((Moby *)g_hero.moby)->unk_7E) |= 1;
     ((Moby *)g_hero.moby)->lod_dist = 0xFF;
-    if (g_menu_choice_table[0] == 0)
-        g_menu_choice_table[0] = 30;
+    if (g_chosen_items[0] == 0)
+        g_chosen_items[0] = 30;
 
     for (i = 0; i < 40; i++) {
         g_hero_joint_eases[i].attached = 0;

@@ -83,7 +83,7 @@ void UpdateRaceSelectionMenu(Moby *controller, HoverbikeRacerVars *vars)
     } else if ((int)g_pad_state.pressed_unmasked&PAD_TRIANGLE) {
         snd_play_from_global_bank(4,0,0);done=1;
         racer_release_link_state(controller,vars);
-        vars->unk_320=-1;controller->state=4;
+        vars->place=-1;controller->state=4;
     }
     if (done) {
         snd_ContinueAllSoundsInGroup(0x5d);music_Unpause();snd_Pump();

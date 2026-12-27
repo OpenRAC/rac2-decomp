@@ -29,7 +29,8 @@ typedef struct JobaEnemy3Vars {
     /* 0x100 */ MoveController move;
     /* 0x1F0 */ AimTarget aim;
     /* 0x210 */ f32 rot_rows[4];
-    /* 0x220 */ u8 pad_220[0x30];
+    /* 0x220 */ u8 pad_220[0x20];
+    /* 0x240 */ f32 up[4];
     /* 0x250 */ f32 home[4];
     /* 0x260 */ f32 spin[4];
     /* 0x270 */ struct Moby *target;

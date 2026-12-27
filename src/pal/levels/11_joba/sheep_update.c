@@ -108,7 +108,7 @@ void sheep_update_l11_pal(Moby *moby)
             vars->timer=PAL_FRAMES(math_random_int_range(400,600));
         }
         heading=FastAddRotations(moby->rot[2],math_random_float_range(-30,30)*0.017453294f);
-        MobySpringTurn(heading,moby,(char *)vars+0x58,0.00020943955f,0.00062831864f,0.015707966f);
+        MobySpringTurn(heading,moby,&vars->turn_velocity,0.00020943955f,0.00062831864f,0.015707966f);
         vec_scale_to_length(temp,moby->rot_rows,0.0050000004f);
         FastVecAdd(dest,pos,temp);
         saved_pos=work.matrix;
@@ -117,14 +117,14 @@ void sheep_update_l11_pal(Moby *moby)
             if (coll_test_point(pos,1,moby,0.5f) && g_collision_hit_l00.moby) qcopy(pos,saved_pos);
         } else {
             heading=FastAddRotations(moby->rot[2],math_random_float_range(20,135)*0.017453294f);
-            MobySpringTurn(heading,moby,(char *)vars+0x58,6.9813184e-05f,0.00062831864f,0.015707966f);
+            MobySpringTurn(heading,moby,&vars->turn_velocity,6.9813184e-05f,0.00062831864f,0.015707966f);
         }
         break;
     case 2:
         pos=moby->position;
         if (vec_distance_xy(pos,g_hero.motion.pos)<2) {
             heading=FastAddRotations(moby->rot[2],math_random_float_range(-30,30)*0.017453294f);
-            MobySpringTurn(heading,moby,(char *)vars+0x58,0.00020943955f,0.00062831864f,0.015707966f);
+            MobySpringTurn(heading,moby,&vars->turn_velocity,0.00020943955f,0.00062831864f,0.015707966f);
             vec_scale_to_length(temp,moby->rot_rows,0.0050000004f);
             FastVecAdd(dest,pos,temp);
             saved_pos=work.matrix;
@@ -133,7 +133,7 @@ void sheep_update_l11_pal(Moby *moby)
                 if (coll_test_point(pos,1,moby,0.5f) && g_collision_hit_l00.moby) qcopy(pos,saved_pos);
             } else {
                 heading=FastAddRotations(moby->rot[2],math_random_float_range(-90,-10)*0.017453294f);
-                MobySpringTurn(heading,moby,(char *)vars+0x58,8.377582e-05f,0.00062831864f,0.015707966f);
+                MobySpringTurn(heading,moby,&vars->turn_velocity,8.377582e-05f,0.00062831864f,0.015707966f);
             }
         } else {
             moby->anim_speed=1;

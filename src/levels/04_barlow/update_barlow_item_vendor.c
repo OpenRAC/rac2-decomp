@@ -34,7 +34,6 @@ extern int g_level_frame_count_l04, g_current_game_mode_l04;
 extern int g_weapon_wheel_slot_seven_l04[] __attribute__((sda));
 extern RequestQueue g_request_queue_l04;
 
-typedef struct { u8 pad[0x9c]; int x9c; } OtherVars;
 
 /* Offers the item in slot 0x27 of g_item_slot_to_record for sale: compares the currency with
    its cost, and on purchase plays a cutscene, charges the cost and clears the
@@ -58,7 +57,7 @@ void UpdateBarlowItemVendor(Moby *object)
             int save;
             other = &g_moby_pool_start_l04[0][vars->linked_moby];
             other->state = 2;
-            ((OtherVars *)other->pvars)->x9c = 0;
+            ((Moby *)other->pvars)->ray_collision = 0;
             save = g_current_map_index<<10;
             g_level_state_l04.mobys.gone[other->uid] = 0;
             g_level_checkpoint_l04.mobys.gone[other->uid] = 0;
@@ -134,17 +133,17 @@ void UpdateBarlowItemVendor(Moby *object)
     case 3:
         if ((&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price < g_player_bolts[0]) moby_set_state(object,4,-1);
         else if (hero_is_reachable_for_count(object,10,2.5f)) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_TO_BUY_THE_THERMANATOR,(&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price,-1);
             level_apply_index_for_key(object);
         }
         break;
     case 4:
         if (g_player_bolts[0] < (&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             moby_set_state(object,3,-1);
         } else if (hero_is_reachable_for_count(object,10,2.5f) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             text_print_localized_formatted(TEXT_BUY_THERMANATOR_FOR_BOLTS,(&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price,-1);
             level_apply_index_for_key(object);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
@@ -176,15 +175,15 @@ void UpdateBarlowItemVendor(Moby *object)
             if (object->group != 255) moby_set_group_command(object->group,1);
             if (!g_has_thermanator) {
                 g_player_bolts[0] = g_player_bolts[0] - (&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price;
-                module_call_table_handler(180);
+                hud_show_bolts_for_l00(180);
                 give_item(39);
-                moby_handle_request_slot_state(39);
+                hero_equip_item(39);
                 msg_box_show_short_text_id(TEXT_YOU_GOT_THE_THERMANATOR,-1);
             }
             if (vars->moby_to_switch_on != -1) g_moby_pool_start_l04[0][vars->moby_to_switch_on].command = 1;
             other = &g_moby_pool_start_l04[0][vars->linked_moby];
             other->state = 2;
-            ((OtherVars *)other->pvars)->x9c = 0;
+            ((Moby *)other->pvars)->ray_collision = 0;
             save = g_current_map_index<<10;
             g_level_state_l04.mobys.gone[other->uid] = 0;
             g_level_checkpoint_l04.mobys.gone[other->uid] = 0;

@@ -71,7 +71,7 @@ void part_spawn_blue_explosion(Moby *moby)
         int i;
 
         /* Puffs, each with a large faint one that turns the other way. */
-        for (i = 0; i < vars->puff_count; i++) {
+        for (i = 0; i < vars->moon_rocks; i++) {
             float size;
             int spin_speed, life;
             Particle *effect;
@@ -98,7 +98,7 @@ void part_spawn_blue_explosion(Moby *moby)
     {
         int i;
 
-        for (i = 0; i < vars->puff_count_2; i++) {
+        for (i = 0; i < vars->silvers; i++) {
             float size;
             int spin_speed, life;
 
@@ -117,7 +117,7 @@ void part_spawn_blue_explosion(Moby *moby)
     {
         int i;
 
-        for (i = 0; i < vars->puff_count_3; i++) {
+        for (i = 0; i < vars->molten_rocks; i++) {
             float size;
             int spin_speed, life;
 
@@ -137,7 +137,7 @@ void part_spawn_blue_explosion(Moby *moby)
         int i;
 
         /* Trails that fly off in a cone around the front of the moby. */
-        for (i = 0; i < vars->trail_count; i++) {
+        for (i = 0; i < vars->lines; i++) {
             float speed, roll, turn;
             int life;
 
@@ -153,7 +153,7 @@ void part_spawn_blue_explosion(Moby *moby)
             part_spawn_trail_2(moby->position, velocity, life, EXPLOSION_GRAVITY);
         }
     }
-    if (vars->has_shockwave) {
+    if (vars->has_shell) {
         *(VecQuad *)velocity = 0;
         /* KEPT: not 0.05f, but one step above it. */
         velocity[2] = vars->scale * PER_SEC(3);
@@ -169,7 +169,7 @@ void part_spawn_blue_explosion(Moby *moby)
         angle = fast_arc_tan(g_camera_l05.pos[0] - moby->position[0],
                                   g_camera_l05.pos[1] - moby->position[1]);
         /* Slow glows, to the side where the camera is. */
-        for (i = 0; i < vars->glow_count; i++) {
+        for (i = 0; i < vars->clouds; i++) {
             float radius, roll, turn;
             Particle *effect;
 

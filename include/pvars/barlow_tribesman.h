@@ -83,7 +83,7 @@ typedef struct BarlowTribesmanVars {
     /* 0x298 */ f32 target_effect_size;
     /* 0x29C */ s32 escape_path;
     /* 0x2A0 */ s32 damage_taken;
-    /* 0x2A4 */ s32 unk_2A4;
+    /* 0x2A4 */ s32 leads_attack;
     /* 0x2A8 */ f32 margin;
     /* 0x2AC */ Moby *child_2AC;
     /* 0x2B0 */ s32 timer_2B0;
@@ -94,7 +94,7 @@ typedef struct BarlowTribesmanVars {
     /* 0x340 */ u8 route_nodes[0x200];
     /* 0x540 */ s32 collision;
     /* 0x544 */ s32 route;
-    /* 0x548 */ s32 unk_548;
+    /* 0x548 */ s32 uses_route;
     /* 0x54C */ u8 pad_54C[0x4];
     /* 0x550 */ s32 route_node;
     /* 0x554 */ s32 route_next;

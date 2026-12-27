@@ -65,11 +65,7 @@ extern CollisionHit g_collision_hit_l00;
 /* The same two pointers under two names: the stores of 0 are absolute `lui $at` stores in retail, the others $gp-relative. */
 extern RelocBlock *g_reloc_block_first __attribute__((section(".sdata")));
 
-extern RelocBlock *D_L00_001B1AC0_1 __attribute__((sda));
-
 extern RelocBlock *g_reloc_block_second __attribute__((section(".sdata")));
-
-extern RelocBlock *D_L00_001B1AC4_1 __attribute__((sda));
 
 /* Publishes the three blocks a header's offsets select and relocates the second and third. */
 void level_relocate_header_blocks(u8 *header)
@@ -79,18 +75,18 @@ void level_relocate_header_blocks(u8 *header)
     if (*(int *)(header + 4) != 0) {
         int i;
 
-        D_L00_001B1AC0_1 = (RelocBlock *)(header + *(int *)(header + 4));
-        for (i = 0; i < D_L00_001B1AC0_1->count; i++)
-            D_L00_001B1AC0_1->items[i].ptr = (int)D_L00_001B1AC0_1 + D_L00_001B1AC0_1->items[i].ptr;
+        g_reloc_block_first = (RelocBlock *)(header + *(int *)(header + 4));
+        for (i = 0; i < g_reloc_block_first->count; i++)
+            g_reloc_block_first->items[i].ptr = (int)g_reloc_block_first + g_reloc_block_first->items[i].ptr;
     } else {
         g_reloc_block_first = 0;
     }
     if (*(int *)(header + 8) != 0) {
         int i;
 
-        D_L00_001B1AC4_1 = (RelocBlock *)(header + *(int *)(header + 8));
-        for (i = 0; i < D_L00_001B1AC4_1->count; i++)
-            D_L00_001B1AC4_1->items[i].ptr = (int)D_L00_001B1AC4_1 + D_L00_001B1AC4_1->items[i].ptr;
+        g_reloc_block_second = (RelocBlock *)(header + *(int *)(header + 8));
+        for (i = 0; i < g_reloc_block_second->count; i++)
+            g_reloc_block_second->items[i].ptr = (int)g_reloc_block_second + g_reloc_block_second->items[i].ptr;
     } else {
         g_reloc_block_second = 0;
     }

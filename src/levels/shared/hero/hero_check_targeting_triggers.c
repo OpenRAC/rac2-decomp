@@ -44,7 +44,7 @@ extern int hero_slot_item_id(int index);
 
 extern CollisionHit g_collision_hit_l00;
 
-extern short D_L00_001BF220_2[];
+extern short g_coll_hit_position_l00[];
 
 extern void hero_build_relative_point(f32 *, s32, f32, f32, f32);
 
@@ -277,26 +277,26 @@ extern HeroEase g_hero_joint_eases[HERO_JOINT_FOOT_1];
 
 extern DL000025be101 D_L00_0025BE10_1;
 
-/* Stores two values in the first entry of a small table. */
-void cam_set_limits_first(float first, float second) {
+/* Sets how fast the lowest joint of the hero may turn. */
+void hero_set_base_joint_limits(float first, float second) {
     g_hero_joint_eases[HERO_JOINT_BASE].accel = first;
     g_hero_joint_eases[HERO_JOINT_BASE].max_speed = second;
 }
 
-/* Stores two values in the second entry of a small table. */
-void cam_set_limits_second(float first, float second) {
+/* Sets how fast the neck of the hero may turn. */
+void hero_set_neck_joint_limits(float first, float second) {
     g_hero_joint_eases[HERO_JOINT_NECK].accel = first;
     g_hero_joint_eases[HERO_JOINT_NECK].max_speed = second;
 }
 
-/* Stores two values in the third entry of a small table. */
-void cam_set_limits_third(float first, float second) {
+/* Sets how fast the base of the head of the hero may turn. */
+void hero_set_head_base_joint_limits(float first, float second) {
     g_hero_joint_eases[HERO_JOINT_HEAD_BASE].accel = first;
     g_hero_joint_eases[HERO_JOINT_HEAD_BASE].max_speed = second;
 }
 
-/* Stores two values in the fourth entry of a small table. */
-void cam_set_limits_fourth(float first, float second) {
+/* Sets how fast the head of the hero may turn. */
+void hero_set_head_joint_limits(float first, float second) {
     g_hero_joint_eases[HERO_JOINT_HEAD].accel = first;
     g_hero_joint_eases[HERO_JOINT_HEAD].max_speed = second;
 }
@@ -310,7 +310,7 @@ int hero_test_reach_blend(float *out, float scale, float amount)
     hero_build_relative_offset(buffer + 16, amount, 0.0f, scale, 1);
     if (CollLine(buffer, buffer + 16, 2, 0, 0)) {
         if (out)
-            *out = fast_vec_dist(buffer, D_L00_001BF220_2);
+            *out = fast_vec_dist(buffer, g_coll_hit_position_l00);
         return 1;
     }
     return 0;
@@ -349,7 +349,7 @@ void cam_update_blend_angles(void)
     D_L00_0025BE10_1.f6_d4 = 0.05f;
     D_L00_0025BE10_1.f6_d8 = 0.3f;
 
-    surface_distance = fast_vec_dist(((Hero *)g_hero.motion.pos), D_L00_001BF220_2);
+    surface_distance = fast_vec_dist(((Hero *)g_hero.motion.pos), g_coll_hit_position_l00);
     closeness = 1.3f - (surface_distance - g_hero.capsule_radius);
     strength = closeness * 0.9615385f;
     pitch_angle = strength * (-70.0f * DEG(1));
@@ -381,8 +381,8 @@ void cam_update_blend_angles(void)
     g_hero_state_fields.s24_ec = 1;
 }
 
-/* Clears the hero's saved values for the first slot and four more small records. */
-void hero_clear_slot_records(void)
+/* Clears where the hero looks while standing still. */
+void hero_reset_idle_look(void)
 {
     int i;
 
@@ -403,8 +403,8 @@ void hero_get_overhead_hand_pos(f32 *output) {
  hero_build_relative_point(output, 1, 0.3f, 0.0f, 1.34f);
 }
 
-/* returns indexed resident word 0x1220 when field 0x1244 equals two, otherwise zero */
-u32 hero_get_slot_object(s32 index) {
+/* Returns the moby of the item in a slot of the hero, or 0 when it is not there. */
+u32 hero_slot_moby(s32 index) {
  NativeIndexedFieldsView *p=(NativeIndexedFieldsView *)((char *)&g_hero+index*0x50);
  if(p->field1244==2) return p->field1220;
  return 0;
@@ -424,13 +424,13 @@ s32 hero_is_slot_item_wrench(s32 index) {
  return 0;
 }
 
-/* tests whether the indexed resident status equals 47 */
-s32 hero_is_slot_item_special(s32 index) {
+/* Tells if the item in this slot is the Megacorp helmet. */
+s32 hero_is_slot_item_helmet(s32 index) {
  return hero_slot_item_id(index)==ITEM_MEGACORP_HELMET;
 }
 
-/* the indexed resident status is one of four measured values */
-s32 hero_is_slot_item_one_of_four(s32 index)
+/* Tells if the item in this slot is one of the boots: gravity, grind or charge. */
+s32 hero_is_slot_item_boots(s32 index)
 {
     s32 value = hero_slot_item_id(index);
 
@@ -439,8 +439,8 @@ s32 hero_is_slot_item_one_of_four(s32 index)
     return 0;
 }
 
-/* tests the measured unsigned resident kind and mode alternatives */
-s32 hero_is_in_special_kind_or_mode(void)
+/* Tells whether the hero swims, floats or drowns. */
+s32 hero_is_in_water(void)
 {
 
     if (g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE

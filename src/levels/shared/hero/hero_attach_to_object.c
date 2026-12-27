@@ -28,8 +28,8 @@ void hero_attach_to_object(s32 mode, s32 index, Moby *object)
     moby_trail_end(base->trail.pos[0]);
     moby_trail_end(base->wrench_trail.pos[0]);
     g_hero.moby->ray_collision = -1;
-    if (mode != 4 || base->vehicle_mode != 4) hero_set_objects_flag_bit();
-    hero_clear_tracked_slots();
+    if (mode != 4 || base->vehicle_mode != 4) hero_hide_mobys();
+    hero_stop_slot_sounds();
     attachment_reset_all();
     g_hero.vehicle_mode = mode;
     g_hero.vehicle_moby = object;
@@ -47,7 +47,7 @@ void hero_attach_to_object(s32 mode, s32 index, Moby *object)
     if (mode == 4) {
         vec_copy(g_hero.motion.pos, object->position);
         vec_copy(g_hero.motion.rot, object->rot);
-        g_hero.health.saved_hp = *(u16 *)&g_hero.health.hp;
+        g_hero.health.saved_hp = g_hero.health.hp;
         g_hero.health.hp = 3;
     }
     hero_set_move_state_l18(index, 2);
@@ -88,7 +88,7 @@ void hero_detach_from_object(s32 keep)
     attached = g_hero.vehicle_moby;
     if (attached) attached->flags &= ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS);
     g_hero.vehicle_moby = 0;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     restored = g_hero.own_moby;
     g_hero.moby = restored;
     qcopy(((unsigned char *)restored->position), g_hero.motion.pos);

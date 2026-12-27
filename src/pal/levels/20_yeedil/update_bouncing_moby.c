@@ -51,10 +51,10 @@ int UpdateBouncingMoby_pal(Moby *moby) {
         link_index = vars->path_index;
         path_point = (Cuboid *)((link_index << 7) + (unsigned int)g_cuboids_l20);
         value = fast_arc_tan(path_point->position[0] - self->position[0], path_point->position[1] - self->position[1]);
-        moby_start_effect_from_entry(self, value);
+        moby_turn_to_yaw(self, value);
 
     } else {
-        moby_start_effect_from_entry(self, fast_arc_tan(
+        moby_turn_to_yaw(self, fast_arc_tan(
             g_hero.motion.pos[0] - self->position[0],
             g_hero.motion.pos[1] - self->position[1]));
     }

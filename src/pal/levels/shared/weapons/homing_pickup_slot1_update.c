@@ -9,7 +9,7 @@
 #include "game/text.h"
 
 extern int g_current_map_index;
-extern void resident_msg_box_init_localized_pal(int, int, int);
+extern void msg_box_show_text_id_pal(int, int, int);
 extern Moby *g_glow_ring_target_moby __attribute__((sda));
 extern void glow_ring_draw_pulsing_sprites_2_pal(char *);
 
@@ -42,7 +42,7 @@ void homing_pickup_slot1_update_pal(Moby *object)
         if (distance < 0.5f) {
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             ship_item_add_ammo(1, 10);
-            resident_msg_box_init_localized_pal(TEXT_GOT_SHIP_MISSILE_AMMO, 10, -1);
+            msg_box_show_text_id_pal(TEXT_GOT_SHIP_MISSILE_AMMO, 10, -1);
             DeleteMoby(object);
             return;
         }

@@ -274,16 +274,16 @@ void racer_reset_state(Moby *moby, int keep)
     qzero(vars->stick_input);
     qzero(vars->vec_6C0);
     vec_copy(moby->position, &g_hero.motion);
-    vars->unk_76C = 0;
+    vars->is_wrong_way = 0;
     vars->unk_718 = 0;
     vars->is_airborne = 0;
     vars->is_landing = 0;
     vars->landing_frames = 0;
     vars->landing_pitch = 0;
     vars->fall_speed = 0;
-    vars->start_delay = 0;
+    vars->pad_boost_time = 0;
     vars->boost_speed = 0;
-    vars->unk_300 = 0;
+    vars->pitch_change = 0;
     vars->tilt_change = 0;
     vars->yaw_change = 0;
     vars->speed = 0;
@@ -292,29 +292,29 @@ void racer_reset_state(Moby *moby, int keep)
     vars->stuck_frames = 0;
     vars->drift_frames = 0;
     vars->has_crashed = 0;
-    vars->unk_28C = 90.0f;
+    vars->view_angle = 90.0f;
     racer_release_sound_handles((int)moby, vars);
     linked_racer = &g_moby_pool_start_l04[vars->linked_moby];
     vars->unk_3A8 = 10;
     vars->scrape_voice = -1;
     vars->sound = -1;
-    vars->unk_334 = -1;
+    vars->engine_voice = -1;
     vars->slide_voice = -1;
-    vars->crash_effect = -1;
+    vars->boost_voice = -1;
     vars->scrape_frames = 0;
     vars->scrape_sound = 0;
-    vars->unk_33C = 0;
-    vars->unk_338 = 0;
+    vars->boost_count = 0;
+    vars->boost_time = 0;
     vars->angle = 0;
     vars->unk_390 = 0;
     vars->bomb = 0;
-    vars->unk_3B0 = 0;
+    vars->look_target = 0;
     vars->unk_3AC = 0;
-    vars->unk_3B4 = 0;
-    vars->unk_360 = 0;
-    vars->unk_364 = 0;
+    vars->look_time = 0;
+    vars->weapon = 0;
+    vars->weapon_time = 0;
     vars->unk_368 = 0;
-    vars->unk_4D8 = 0;
+    vars->has_shield = 0;
     vars->unk_4DC = 0;
     if (linked_racer) anim_start_immediate(linked_racer, 0, 0);
     vars->rider_lean_anim = -1;
@@ -434,10 +434,10 @@ void racer_draw_glow_effects(Moby *moby)
 {
     HoverbikeRacerVars *vars = moby->pvars;
 
-    if (vars->unk_4D8 != 0) {
+    if (vars->has_shield != 0) {
         DrawPulsingGlowSphere(moby, -1);
-    } else if (vars->unk_768 != 0) {
-        DrawPulsingGlowSphere(moby, vars->unk_764);
+    } else if (vars->has_glow != 0) {
+        DrawPulsingGlowSphere(moby, vars->glow_time);
     } else if (moby->command != 6) {
         racer_emit_exhaust_particles(moby);
     }
@@ -545,14 +545,14 @@ void racer_release_sound_handles(int moby_address, BatchA_A04_u8 *vars_arg)
     }
     vars->water_voice_2 = -1;
 
-    handle_index = vars->crash_effect;
+    handle_index = vars->boost_voice;
     if (handle_index != -1) {
         record = VOICE_ROW(handle_index);
         if ((int)record->voice.moby == id && record->voice.state != VOICE_FREE) {
             snd_stop_voice(handle_index);
         }
     }
-    vars->crash_effect = -1;
+    vars->boost_voice = -1;
 
     handle_index = vars->slide_voice;
     if (handle_index != -1) {
@@ -581,7 +581,7 @@ void racer_release_sound_handles(int moby_address, BatchA_A04_u8 *vars_arg)
     }
     vars->sound = -1;
 
-    handle_index = vars->unk_334;
+    handle_index = vars->engine_voice;
     if (handle_index != -1) {
         record = VOICE_ROW(handle_index);
         if ((int)record->voice.moby == id && record->voice.state != VOICE_FREE) {
@@ -589,7 +589,7 @@ void racer_release_sound_handles(int moby_address, BatchA_A04_u8 *vars_arg)
         }
     }
     vars->scrape_sound = 0;
-    vars->unk_334 = -1;
+    vars->engine_voice = -1;
     vars->scrape_frames = 0;
 }
 
@@ -623,22 +623,22 @@ void racer_update_boost(Moby *moby)
     green = FloatToInt(wave * 64.0f) + 208;
     blue = FloatToInt(wave * 24.0f) + 60;
     if (green > 255) green = 255;
-    if (vars->start_delay) {
+    if (vars->pad_boost_time) {
         ApproachValue(&vars->boost_speed, 0.16666669f, PER_SEC_SQ(20));
-        ApproachValue(&vars->unk_28C, 97.0f, PER_SEC(34));
-        if (vars->start_delay) fast_dec_word_timer(&vars->start_delay);
+        ApproachValue(&vars->view_angle, 97.0f, PER_SEC(34));
+        if (vars->pad_boost_time) fast_dec_word_timer(&vars->pad_boost_time);
         moby_trail_update(&vars->trail, 1);
         state = &vars->trail;
     } else {
-        if ((moby->state == 3 || (g_pad_state.held & (PAD_R2 | PAD_R1))) && vars->unk_338 < 30 && vars->unk_33C > 0) {
-            vars->unk_338 = 240;
-            --vars->unk_33C;
+        if ((moby->state == 3 || (g_pad_state.held & (PAD_R2 | PAD_R1))) && vars->boost_time < 30 && vars->boost_count > 0) {
+            vars->boost_time = 240;
+            --vars->boost_count;
             if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0x474);
-            if (!snd_is_voice_playing_for_owner(moby, vars->crash_effect)) {
-                if (moby->state != 3) vars->crash_effect = PlayMobySound(15, 4, moby);
+            if (!snd_is_voice_playing_for_owner(moby, vars->boost_voice)) {
+                if (moby->state != 3) vars->boost_voice = PlayMobySound(15, 4, moby);
                 else {
-                    vars->crash_effect = PlayMobySound(24, 5, moby);
-                    snd_set_slot_field(vars->crash_effect, 0x400);
+                    vars->boost_voice = PlayMobySound(24, 5, moby);
+                    snd_set_slot_field(vars->boost_voice, 0x400);
                 }
             }
             if (vars->bomb) {
@@ -646,31 +646,31 @@ void racer_update_boost(Moby *moby)
                 unsigned char *childState = child->pvars;
                 if (vars->boost_speed <= PER_SEC(1)) *(int *)(childState + 0x1c0) = 0;
             }
-            if (!vars->unk_640) {
+            if (!vars->has_boost_trail) {
                 moby_trail_start(moby, &vars->trail);
                 CallL00_00322AC0(&vars->trail, -0.7f, 64, 1);
                 CallL00_00322AC0(&vars->trail, -0.7f, 48, 2);
                 CallL00_00322AC0(&vars->trail, -0.7f, 32, 3);
                 CallL00_00322AC0(&vars->trail, -0.7f, 16, 4);
-                vars->unk_640 = 1;
+                vars->has_boost_trail = 1;
             }
         }
         state = &vars->trail;
-        if (fast_dec_word_timer(&vars->unk_338)) {
+        if (fast_dec_word_timer(&vars->boost_time)) {
             active = 0.0f;
             moby_trail_end(state);
-            vars->unk_640 = 0;
+            vars->has_boost_trail = 0;
         } else {
             active = 1.0f;
             moby_trail_update(state, 1);
         }
         ApproachValue(&vars->boost_speed, active * PER_SEC(6), PER_SEC_SQ(5));
         if (vars->boost_speed < 0.0f) vars->boost_speed = 0.0f;
-        if (active > 0.5f) ApproachValue(&vars->unk_28C, 97.0f, PER_SEC(34));
-        else ApproachValue(&vars->unk_28C, 80.0f, PER_SEC(8.5f));
+        if (active > 0.5f) ApproachValue(&vars->view_angle, 97.0f, PER_SEC(34));
+        else ApproachValue(&vars->view_angle, 80.0f, PER_SEC(8.5f));
     }
     if (moby->state != 3) {
-        float viewAngle = vars->unk_28C;
+        float viewAngle = vars->view_angle;
         viewAngle *= DEG_PER_SEC(30);
         sine = FastSin(viewAngle);
         sine /= FastCos(viewAngle);
@@ -683,8 +683,8 @@ void racer_update_boost(Moby *moby)
             if (pickup_moby->oclass == MOBY_CLASS_ROTATING_EFFECT) {
                 data = pickup_moby->pvars;
                 FastVecSub(delta, pickup_moby->position, moby->position);
-                if (*data == 0 && vars->unk_33C < 3 && vector_length_sq(delta) < 1.0f) {
-                    ++vars->unk_33C;
+                if (*data == 0 && vars->boost_count < 3 && vector_length_sq(delta) < 1.0f) {
+                    ++vars->boost_count;
                     if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0xa99);
                     part_spawn_burst_l04(pickup_moby->position, vars->velocity, 8, 0);
                     *data = 300;
@@ -714,29 +714,29 @@ void racer_update_boost(Moby *moby)
                 transform_vector(delta, delta, rotation);
                 if (!(math_fabs(delta[0]) < 2.8f) || !(math_fabs(delta[1]) < radius) || !(math_fabs(delta[2]) < 1.5f)) goto next;
                 data = boost_moby->pvars;
-                vars->start_delay += *data;
-                if (!snd_is_voice_playing_for_owner(moby, vars->crash_effect)) {
-                    if (moby->state != 3) vars->crash_effect = PlayMobySound(15, 4, moby);
+                vars->pad_boost_time += *data;
+                if (!snd_is_voice_playing_for_owner(moby, vars->boost_voice)) {
+                    if (moby->state != 3) vars->boost_voice = PlayMobySound(15, 4, moby);
                     else {
-                        vars->crash_effect = PlayMobySound(24, 5, moby);
-                        snd_set_slot_field(vars->crash_effect, 0x400);
+                        vars->boost_voice = PlayMobySound(24, 5, moby);
+                        snd_set_slot_field(vars->boost_voice, 0x400);
                     }
                 }
                 if (moby->state != 3) PlayMobySound(12, 0, moby);
-                vars->unk_650 = *data;
+                vars->pad_boost_length = *data;
                 boost_moby->command = 60;
                 if (vars->bomb) {
                     Moby *child = vars->bomb;
                     unsigned char *childState = child->pvars;
                     if (vars->boost_speed <= PER_SEC(1)) *(int *)(childState + 0x1c0) = 0;
                 }
-                if (!vars->unk_640) {
+                if (!vars->has_boost_trail) {
                     moby_trail_start(moby, &vars->trail);
                     CallL00_00322AC0(&vars->trail, -0.7f, 64, 1);
                     CallL00_00322AC0(&vars->trail, -0.7f, 48, 2);
                     CallL00_00322AC0(&vars->trail, -0.7f, 32, 3);
                     CallL00_00322AC0(&vars->trail, -0.7f, 16, 4);
-                    vars->unk_640 = 1;
+                    vars->has_boost_trail = 1;
                 }
 next:
                 GetNextMobyInGroup(&boost_moby, boost_moby, 0, 0);

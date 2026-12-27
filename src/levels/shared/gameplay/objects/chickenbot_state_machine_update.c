@@ -45,14 +45,14 @@ void chickenbot_state_machine_update(Moby *moby)
                 break;
             }
         }
-        if (vars->unk_316) {
+        if (vars->is_alerted) {
             if (math_random_int_below(2))
                 moby_set_state(moby, CHICKENBOT_TURNS_AROUND, CHICKENBOT_IS_ALERT);
             else
                 moby_set_state(moby, CHICKENBOT_LOOKS_AROUND, CHICKENBOT_IS_ALERT);
-            vars->unk_316 = 0;
-            if (vars->unk_310 < 300)
-                vars->unk_310 = math_random_int_range(480, 600);
+            vars->is_alerted = 0;
+            if (vars->alert_time < 300)
+                vars->alert_time = math_random_int_range(480, 600);
         }
         break;
     case CHICKENBOT_IS_ALERT:
@@ -64,7 +64,7 @@ void chickenbot_state_machine_update(Moby *moby)
         }
         if (vars->sees_target == 1) {
             moby_set_state(moby, CHICKENBOT_CHASES, CHICKENBOT_FIGHTS);
-        } else if (vars->unk_310 == 0)
+        } else if (vars->alert_time == 0)
             moby_set_state(moby, CHICKENBOT_STANDS, CHICKENBOT_IS_CALM);
         break;
     case CHICKENBOT_FIGHTS:
@@ -78,12 +78,12 @@ void chickenbot_state_machine_update(Moby *moby)
         }
         if (vars->sees_target != 1 && FastDecTimer(&vars->timer)) {
             moby_set_state(moby, CHICKENBOT_PICKS_NEXT, CHICKENBOT_IS_ALERT);
-            vars->unk_310 = math_random_int_range(580, 600);
+            vars->alert_time = math_random_int_range(580, 600);
         }
         break;
     case CHICKENBOT_WAS_HIT: {
         unsigned int flags;
-        flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
+        flags = moby_update_hit_reaction(moby, &vars->reaction.fade.timer);
         if (flags & 1)
             moby_explode_and_remove_l02(moby);
         else if (flags & 2) {
@@ -91,7 +91,7 @@ void chickenbot_state_machine_update(Moby *moby)
                 moby_set_state(moby, CHICKENBOT_CHASES, CHICKENBOT_FIGHTS);
             else {
                 moby_set_state(moby, CHICKENBOT_PICKS_NEXT, CHICKENBOT_IS_ALERT);
-                vars->unk_310 = math_random_int_range(580, 600);
+                vars->alert_time = math_random_int_range(580, 600);
             }
         }
         break;
@@ -104,12 +104,12 @@ void chickenbot_state_machine_update(Moby *moby)
                 anim_index = !math_random_int_below(4);
                 if (moby->next_seq != anim_index)
                     anim_start_blended(moby, anim_index, 0, 10);
-                vars->unk_312 = math_random_int_range(60, 120);
+                vars->stand_time = math_random_int_range(60, 120);
             }
             if (moby->next_seq == 1) {
                 if (moby->anim_flags & MOBY_ANIM_ENDED)
                     anim_start_blended(moby, 0, 0, 20);
-            } else if (!vars->unk_312 &&
+            } else if (!vars->stand_time &&
                        (!vars->on_planet || FastVecDot(vars->up, g_hero.gravity_dir) > 0.8f))
                 moby_set_state(moby, CHICKENBOT_WANDERS, -1);
         }
@@ -172,11 +172,11 @@ void chickenbot_state_machine_update(Moby *moby)
                 anim_start_blended(moby, 6, 0, 10);
             {
                 float upper = g_chickenbot_wait_max;
-                vars->unk_334 = math_random_float_range(g_chickenbot_wait_min, upper) + 0.5f;
+                vars->wait_distance = math_random_float_range(g_chickenbot_wait_min, upper) + 0.5f;
             }
         }
         if ((moby_run_entry_hook_by_mode(moby, vars->path_pos, 0) & 0x80) ||
-            vec_distance_xy(moby->position, g_hero.motion.pos) > vars->unk_334) {
+            vec_distance_xy(moby->position, g_hero.motion.pos) > vars->wait_distance) {
             if (math_random_int_below(2))
                 moby_set_state(moby, CHICKENBOT_LOOKS_AROUND, -1);
             else
@@ -212,7 +212,7 @@ void chickenbot_state_machine_update(Moby *moby)
         if (moby_enters_state(moby) && moby->next_seq != 6)
             anim_start_blended(moby, 6, 0, 5);
         if (!(moby->state_time & 3))
-            vars->unk_31C = moby_count_group_side_from_object(moby, g_hero.moby, -1) * DEG(5);
+            vars->weave_angle = moby_count_group_side_from_object(moby, g_hero.moby, -1) * DEG(5);
         moby_run_entry_hook_by_mode(moby, vars->aim.position, 1);
         turret_clamp_aim_yaw_pitch(moby);
         if (vars->move.target_distance <= 1.25f)
@@ -220,12 +220,12 @@ void chickenbot_state_machine_update(Moby *moby)
         break;
     case CHICKENBOT_HITS:
         if (moby_enters_state(moby)) {
-            vars->unk_320 = fast_arc_tan(vars->aim.position[0] - moby->position[0],
+            vars->goal_yaw = fast_arc_tan(vars->aim.position[0] - moby->position[0],
                                        vars->aim.position[1] - moby->position[1]);
             if (moby->next_seq != 8)
                 anim_start_blended(moby, 8, 2, 10);
         }
-        moby_start_effect_from_entry(moby, vars->unk_320);
+        moby_turn_to_yaw(moby, vars->goal_yaw);
         if (moby_anim_passes(moby, 13))
             coll_test_hit_at_bone(moby, 1, 0.75f, vars->info.damage, 0x4000001, 1, 0, 1, 0);
         if (moby->anim_flags & MOBY_ANIM_ENDED)

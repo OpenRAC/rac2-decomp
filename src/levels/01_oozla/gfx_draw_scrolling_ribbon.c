@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/triggered_transform_mover.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -19,17 +20,6 @@
  * rerun, after them.
  */
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct OozlaGfxDrawVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ u8 pad_70[0x3C];
-    /* 0xAC */ f32 unk_AC;
-    /* 0xB0 */ u8 pad_B0[0x4];
-    /* 0xB4 */ s32 unk_B4;
-    /* 0xB8 */ f32 unk_B8;
-} OozlaGfxDrawVars;
 
 typedef float Vec[4] __attribute__((aligned(16)));
 extern float g_ribbon_length __attribute__((sda));
@@ -66,7 +56,7 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
     WorldQuad quad;
     Vec origin,step_along,cursor_pos,half_side,edge_offset;
     float whole_scroll;
-    OozlaGfxDrawVars *pvars = moby->pvars;
+    TriggeredTransformMoverVars *pvars = moby->pvars;
     float segment_length, progress_step, progress, texture_v, fade, start_offset, scroll;
     long alpha_blend;
     int color;
@@ -84,7 +74,7 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
     quad.clamp = GS_CLAMP_REPEAT;
     pvars->unk_B8 -= scroll;
     vec_scale_to_length(origin,moby->rot_rows,start_offset);
-    FastVecAdd(origin,origin,pvars->unk_60);
+    FastVecAdd(origin,origin,pvars->start_position);
     vec_scale_to_length(step_along,moby->rot_rows,segment_length);
     vec_scale_to_length(half_side,moby->rot_rows[1],-(g_ribbon_width*0.5f));
     vec_scale_to_length(edge_offset,moby->rot_rows[1],g_ribbon_width*((1.0f-g_ribbon_texture_repeat)*0.5f));
@@ -138,7 +128,7 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
             int rgb = 0xFFFFFF;
             fade=math_ease_out_quad(FastSin(progress*PI))*128.0f;
             quad.colors[0]=quad.colors[1]=quad.colors[2];
-            color=FloatToInt((g_ribbon_alpha_scale*fade)* pvars->unk_AC);
+            color=FloatToInt((g_ribbon_alpha_scale*fade)* pvars->amount);
             quad.colors[2]=quad.colors[3]=(quad.colors[0]&rgb)|(color<<24);
             qcopy(quad.corners[0],quad.corners[2]);
             qcopy(quad.corners[1],quad.corners[3]);

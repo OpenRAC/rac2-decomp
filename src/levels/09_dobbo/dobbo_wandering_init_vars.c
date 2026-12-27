@@ -17,7 +17,7 @@ void dobbo_wandering_init_vars(Moby *obj)
     float size, spin;
     int count;
 
-    qcopy((char *)rec + 0x300, obj->position);
+    qcopy(rec->target, obj->position);
     size = math_random_float_range(1.0f, 1.333f);
     rec->unk_344 = size;
     obj->scale = obj->pclass->scale * size;

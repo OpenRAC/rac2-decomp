@@ -33,11 +33,9 @@ extern int sceGsExecLoadImage(void *, int);
    writes the tag words and two packed 64-bit strip descriptors.  The retail
    loads the cursor with LUI/LO and advances it through $gp, so the unit is
    compiled under the qualified small-data profile (-O2 -G8). */
-extern int *D_L05_001B2C88_5 __attribute__((sda));
+extern int *g_dma_packet_cursor_l05 __attribute__((sda));
 
-extern int D_001A7350_1 __attribute__((sda));
 
-extern int D_001A7354_1 __attribute__((sda));
 
 /* Paired-strip packet emitter, 396 bytes, placed in levels/19_grelbin and
    levels/3_endako.  The body writes a 16-byte GIF header into the
@@ -106,18 +104,18 @@ void gfx_draw_screen_line(int x0, int y0, int x1, int y1, int color, int is_subp
 {
     long long *packet;
 
-    *(int *)(D_L05_001B2C88_5) = DMA_CNT(3);
-    *(int *)((char *)D_L05_001B2C88_5 + 4) = 0;
-    *(int *)((char *)D_L05_001B2C88_5 + 8) = 0;
-    *(int *)((char *)D_L05_001B2C88_5 + 0xC) = VIF_DIRECT(3);
-    packet = (long long *)D_L05_001B2C88_5;
-    D_L05_001B2C88_5 = (int *)((char *)packet + 0x10);
+    *(int *)(g_dma_packet_cursor_l05) = DMA_CNT(3);
+    *(int *)((char *)g_dma_packet_cursor_l05 + 4) = 0;
+    *(int *)((char *)g_dma_packet_cursor_l05 + 8) = 0;
+    *(int *)((char *)g_dma_packet_cursor_l05 + 0xC) = VIF_DIRECT(3);
+    packet = (long long *)g_dma_packet_cursor_l05;
+    g_dma_packet_cursor_l05 = (int *)((char *)packet + 0x10);
     packet[2] = GIF_REGLIST_END(4);
     packet[3] = 17424;
     packet[4] = 65;
     packet[5] = color;
-#define LO_D0 (*(int *)((char *)&D_001A7350_1))
-#define HI_D4 (*(int *)((char *)&D_001A7354_1))
+#define LO_D0 (*(int *)((char *)&g_screen_offset_x))
+#define HI_D4 (*(int *)((char *)&g_screen_offset_y))
 
     if (is_subpixel != 0) {
         packet[6] = (x0 + LO_D0 - 8)
@@ -134,7 +132,7 @@ void gfx_draw_screen_line(int x0, int y0, int x1, int y1, int color, int is_subp
              | ((long long)((y1 << 4) + HI_D4 - 16) << 16)
              | 0xFFFFF000000000LL;
     }
-    D_L05_001B2C88_5 = (int *)((char *)D_L05_001B2C88_5 + 0x30);
+    g_dma_packet_cursor_l05 = (int *)((char *)g_dma_packet_cursor_l05 + 0x30);
 }
 
 /* shared native body of family 5e27257c03e3aebd */

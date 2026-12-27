@@ -40,7 +40,6 @@ extern int g_gorn_course_marker_index __attribute__((sda));
 extern int g_gorn_course_miss_count __attribute__((sda));
 extern int g_gorn_path_waiting_flag __attribute__((sda));
 /* Retail reads this counter absolutely and writes the same address via $gp: g_gorn_course_timer through a second small-data declaration. */
-extern int D_L15_001B3698_1 __attribute__((sda));
 #define init D_L15_001B1534
 #define first D_L15_001B1584
 #define next D_L15_001B1588
@@ -50,7 +49,7 @@ extern int D_L15_001B3698_1 __attribute__((sda));
 #define index g_gorn_course_marker_index
 #define misses g_gorn_course_miss_count
 #define waiting g_gorn_path_waiting_flag
-#define count D_L15_001B3698_1
+#define count g_gorn_course_timer
 /* Runs the Gorn path-marker course: spawns marker rings along a path and scores each one the player or camera reaches. */
 void gorn_path_marker_course_update(Moby *moby)
 {
@@ -109,7 +108,7 @@ void gorn_path_marker_course_update(Moby *moby)
         }
     }
     if (!first && !next && !waiting) { gorn_finish_challenge_stage(moby, 3); return; }
-    if (level_get_saved_value_b(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
+    if (hud_get_mode(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         waiting = 1;
         if (fast_dec_word_timer((int *)&vars->timer_64)) { waiting = 0; vars->timer_64 = 240; ResetGornStageCounters(moby); space_reset_enemy_kinds(); }
         else ui_show_help_short_l00(GetLocalizedString(TEXT_YOU_LOST_THE_RACE), -1);

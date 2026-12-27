@@ -8,8 +8,8 @@
 
 extern DiscTable g_disc_table_bytes;
 
-/* Whether the 28-entry slot table selected by flag 0x100 has a positive value at the low byte's index. */
-int map_is_entry_available(int map_id)
+/* Tells if the disc has data for this map. Ids with 0x100 set look in the second table. */
+int map_is_on_disc(int map_id)
 {
     if ((map_id & 0x100) == 0) {
         map_id = g_disc_table_bytes.full_maps[map_id & 0xFF].size;

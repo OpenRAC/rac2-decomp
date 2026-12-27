@@ -34,6 +34,6 @@ void hero_update_button_hold_timers(void)
             return;
         }
         hero->item_change_pending = 1;
-        level_set_flag_d_true();
+        triangle_note_double_press();
     }
 }

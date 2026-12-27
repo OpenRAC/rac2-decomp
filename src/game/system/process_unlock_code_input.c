@@ -11,7 +11,7 @@ extern int g_menu_sounds_enabled __attribute__((sda));
 extern int g_unlock_code_length __attribute__((sda));
 extern short g_unlock_code_input[] MACRO_ADDR;
 extern u8 g_unlock_code_table[];
-extern u8 g_help_unlocked_flags[] MACRO_ADDR;
+extern u8 g_item_unlocked_flags[] MACRO_ADDR;
 extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern u8 g_game_flag_table[];
 extern u8 g_skill_points[] MACRO_ADDR;
@@ -60,9 +60,9 @@ void process_unlock_code_input(void) {
         index80 = code - 80;
         if (code < 56) {
             g_item_owned_flags[code] = 1;
-            g_help_unlocked_flags[code] = 1;
+            g_item_unlocked_flags[code] = 1;
         } else if ((unsigned)(code - 56) < 18) {
-            moby_mark_flag_and_append_to_list(index55);
+            level_set_visited(index55);
         } else if ((unsigned)index74 < 6) {
             g_game_flag_table[index74] = 1;
         } else if ((unsigned)index80 < 30) {

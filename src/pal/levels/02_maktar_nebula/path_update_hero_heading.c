@@ -52,7 +52,7 @@ void path_update_hero_heading_pal(Moby *actor) {
     i = state->from_index;
     if (i == last)
         i--;
-    j = i + state->unk_03C;
+    j = i + state->look_ahead_points;
     if (j > last)
         j = last;
     {
@@ -66,14 +66,14 @@ void path_update_hero_heading_pal(Moby *actor) {
     hero_angle = FastAddRotations(hero_angle, PI);
     segment_angle = fast_subtract_rotations(segment_angle, hero_angle);
     if (math_fabs(segment_angle) < DEG_PER_SEC(6)) {
-        state->unk_038 = 0.0f;
+        state->heading = 0.0f;
     } else {
         easing = scale * g_path_heading_easing_scale;
-        math_approach_target_with_braking(&state->unk_038, segment_angle, (easing + 0.5f) * PAL_ACCEL(PER_SEC_SQ(1)),
+        math_approach_target_with_braking(&state->heading, segment_angle, (easing + 0.5f) * PAL_ACCEL(PER_SEC_SQ(1)),
                       (easing + 0.5f) * PAL_ACCEL(PER_SEC_SQ(1)), easing * PAL_SPEED(PER_SEC(1)));
     }
     cam_vars->basis[1][3] = 1.0f;
-    cam_vars->basis[1][1] = state->unk_038;
+    cam_vars->basis[1][1] = state->heading;
     if (scale >= 0.9f) {
         set_follow_camera_orbit_clamp_mode(0);
         follow_camera_start_slide();

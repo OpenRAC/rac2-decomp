@@ -64,7 +64,7 @@ void siberius_entity_actions_update_pal(Moby *moby)
             }
             break;
         case SIBERIUS_ENTITY_WAS_HIT:
-            result = moby_dispatch_action_by_kind(moby, &vars->reaction);
+            result = moby_update_hit_reaction(moby, &vars->reaction);
             if (result & 1) {
                 entity_spawn_death_effects_pal(moby);
 cleanup:
@@ -114,7 +114,7 @@ cleanup:
             vars->target[2] = 0;
             FastVecAdd(vars->target, vars->target, vars->target_offset);
         }
-        moby_check_target_point_from_offset(moby, (u8 *)vars + 0x210);
+        moby_check_target_point_from_offset(moby, vars->aim.position);
         angle = fast_arc_tan(vars->target[0]-moby->position[0], vars->target[1]-moby->position[1]);
         result = moby_move_to_target_temp_limits_pal(moby, vars->target, 16, angle, -1, -1);
         if (result == 128 || (vars->move.blocked_frames && moby->state_time > 33) || moby->state_time > 150) moby_set_state(moby, SIBERIUS_ENTITY_STANDS_ALERT, -1);
@@ -122,21 +122,21 @@ cleanup:
     }
     case SIBERIUS_ENTITY_CHASES:
         if (moby_enters_state(moby) && moby->next_seq != 11) anim_start_blended_pal(moby, 11, 0, 17);
-        moby_turn_toward_target_and_step_pal(moby, (u8 *)vars + 0x210, 0);
-        if (vec_distance_xy(moby->position, (u8 *)vars + 0x210) < g_entity_arrive_distance) moby_set_state(moby, SIBERIUS_ENTITY_HITS, -1);
+        moby_turn_toward_target_and_step_pal(moby, vars->aim.position, 0);
+        if (vec_distance_xy(moby->position, vars->aim.position) < g_entity_arrive_distance) moby_set_state(moby, SIBERIUS_ENTITY_HITS, -1);
         break;
     case SIBERIUS_ENTITY_HITS:
         if (moby_enters_state(moby) && moby->next_seq != 12) anim_start_blended_pal(moby, 12, 5, 8);
         anim_time = moby_get_anim_value(moby);
-        if (anim_time < 19) moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)((u8 *)vars + 0x210)-moby->position[0], *(float *)((u8 *)vars + 0x214)-moby->position[1]));
+        if (anim_time < 19) moby_turn_to_yaw(moby, fast_arc_tan(vars->aim.position[0]-moby->position[0], vars->aim.position[1]-moby->position[1]));
         else if (anim_time<=22) {
             coll_sweep_from_object(moby, vars->first_blade+0x10, 1, 0.333f, (float)vars->info.damage, 0, 1.0f, 1, 0);
             coll_sweep_from_object(moby, vars->second_blade+0x10, 1, 0.333f, (float)vars->info.damage, 0, 1.0f, 1, 0);
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
-            anim_time = vec_distance_xy(moby->position, (u8 *)vars + 0x210);
+            anim_time = vec_distance_xy(moby->position, vars->aim.position);
             if (g_entity_arrive_distance+0.5f < anim_time ||
-                FastDiffRots(moby->rot[2], fast_arc_tan(*(float *)((u8 *)vars + 0x210)-moby->position[0], *(float *)((u8 *)vars + 0x214)-moby->position[1])) > 0.3490659f)
+                FastDiffRots(moby->rot[2], fast_arc_tan(vars->aim.position[0]-moby->position[0], vars->aim.position[1]-moby->position[1])) > 0.3490659f)
                 moby_set_state(moby, SIBERIUS_ENTITY_CHASES, -1);
         }
         break;

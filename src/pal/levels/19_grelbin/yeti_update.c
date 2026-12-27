@@ -66,7 +66,7 @@ void yeti_update_pal(Moby *obj)
                 }
             } else {
                 entity=&g_moby_pool_start_l19[data->unk_264];
-                if(!entity || *(u8 *)(((char *)entity)+0x20)==254 || *(u8 *)(((char *)entity)+0x20)==253) {
+                if(!entity || entity->state==254 || entity->state==253) {
                     HIDE(); moby_set_state(obj,YETI_COMES_UP,YETI_FIGHTS); if(obj->next_seq!=0) anim_start_blended_pal(obj,0,0,8); g_active_yeti_count++;
                 }
             }
@@ -94,7 +94,7 @@ void yeti_update_pal(Moby *obj)
         } else { DISABLE_COLLISION(); }
         break;
     case 3:
-        path_result=moby_dispatch_action_by_kind(obj,&data->reaction.fade.timer);
+        path_result=moby_update_hit_reaction(obj,&data->reaction.fade.timer);
         if(path_result&1) {
             SetDeathBits_pal(obj,0,3); part_queue_moby_for_glow(obj,0,0); g_active_yeti_count--;
         } else if(path_result&2) {
@@ -128,7 +128,7 @@ void yeti_update_pal(Moby *obj)
         break;
     case YETI_COMES_UP:
         entity=(char *)data->aim.moby;
-        moby_start_effect_from_entry(obj,fast_arc_tan((entity->position[0])-(obj->position[0]),(entity->position[1])-(obj->position[1])));
+        moby_turn_to_yaw(obj,fast_arc_tan((entity->position[0])-(obj->position[0]),(entity->position[1])-(obj->position[1])));
         if(moby_anim_passes_pal(obj,23.0f)) {
             if(obj->next_seq!=7) anim_start_blended_pal(obj,7,1,2);
             if(math_random_int_below(2)) {if(obj->next_seq!=6) anim_start_blended_pal(obj,6,0,2);}
@@ -138,7 +138,7 @@ void yeti_update_pal(Moby *obj)
         break;
     case YETI_SHAKES_OFF_SNOW:
         entity=(char *)data->aim.moby;
-        moby_start_effect_from_entry(obj,fast_arc_tan((entity->position[0])-(obj->position[0]),(entity->position[1])-(obj->position[1])));
+        moby_turn_to_yaw(obj,fast_arc_tan((entity->position[0])-(obj->position[0]),(entity->position[1])-(obj->position[1])));
         if(obj->anim_flags&2) { if(obj->next_seq!=3) anim_start_blended_pal(obj,3,0,8);moby_set_state(obj,YETI_CHASES,-1); }
         break;
     case YETI_CHASES:

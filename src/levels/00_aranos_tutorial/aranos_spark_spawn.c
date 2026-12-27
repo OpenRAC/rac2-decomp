@@ -150,7 +150,7 @@ typedef struct PartBase Particle;
 /* rac1-decomp src/overlays/shared/alpha_fade_particle_updates.c: update_tumbling_particle() */
 void aranos_spark_update(Particle *part) {
     TumblingData *data = (TumblingData *)part->data;
-    *(char *)&part->spin += data->spin_speed;
+    part->spin += data->spin_speed;
     FastVecAdd(&part->pos, &part->pos, &data->vel);
     part->color = FastTweenColor(data->color_middle, data->color_start,
                                  math_fabs(IntToFloat(part->timer) * data->inv_half_life - 1.0f));
@@ -434,7 +434,7 @@ void path_walker_update(Moby *self)
         if (d->sees_target==1 && fast_dec_word_timer(&d->timer_2A4) && d->can_attack) {
             if (d->launch_path==-1) {
                 moby_set_state(self,PATH_WALKER_STARTS_BLADES,PATH_WALKER_FIGHTS);
-                self->position[2]=d->unk_28C;
+                self->position[2]=d->lowest_z;
                 if (self->next_seq!=2) anim_start_blended(self,2,0,5);
             } else moby_set_state(self,PATH_WALKER_FOLLOWS_PATH,PATH_WALKER_FIGHTS);
         } else if (d->was_hit) {
@@ -451,7 +451,7 @@ void path_walker_update(Moby *self)
             if (d->launch_path!=-1) moby_set_state(self,PATH_WALKER_FOLLOWS_PATH,PATH_WALKER_FIGHTS);
             else {
                 moby_set_state(self,PATH_WALKER_STARTS_BLADES,PATH_WALKER_FIGHTS);
-                self->position[2]=d->unk_28C;
+                self->position[2]=d->lowest_z;
                 if (self->next_seq!=2) anim_start_blended(self,2,0,5);
             }
         }
@@ -467,7 +467,7 @@ void path_walker_update(Moby *self)
         }
         break;
     case PATH_WALKER_WAS_HIT:
-        flags=moby_dispatch_action_by_kind(self,&d->reaction.fade.timer);
+        flags=moby_update_hit_reaction(self,&d->reaction.fade.timer);
         if (flags&1) {
             n=d->voice;
             if (n!=-1) {
@@ -498,10 +498,10 @@ void path_walker_update(Moby *self)
         if (self->state_time>=26) {
             if (self->next_seq) anim_start_blended(self,0,0,5);
             moby_set_state(self,PATH_WALKER_HOVERS,-1);
-            self->position[2]=d->unk_28C;
+            self->position[2]=d->lowest_z;
         } else {
             f=FastSin((float)self->state_time*0.12566361f)*0.02f;
-            if (self->position[2]>d->unk_28C) self->position[2]-=f;
+            if (self->position[2]>d->lowest_z) self->position[2]-=f;
             else self->position[2]+=f;
         }
         break;
@@ -509,7 +509,7 @@ void path_walker_update(Moby *self)
         path=(char *)g_paths_l00[d->launch_path];
         if (d->path_point>=path->count) {
             d->launch_path=-1;
-            d->unk_28C=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
+            d->lowest_z=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,PATH_WALKER_CHASES,-1);
         } else {
             qcopy(target,&path->points[d->path_point]);
@@ -521,7 +521,7 @@ void path_walker_update(Moby *self)
                 d->move.speed-=PER_SEC_SQ(8);
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
-            d->unk_28C=self->position[2];
+            d->lowest_z=self->position[2];
             light_moby_from_zones(self);
         }
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
@@ -571,7 +571,7 @@ void path_walker_update(Moby *self)
         }
         break;
     }
-    if (self->state!=PATH_WALKER_FOLLOWS_PATH && self->behavior==PATH_WALKER_FIGHTS && self->position[2]<d->unk_28C) self->position[2]=d->unk_28C;
+    if (self->state!=PATH_WALKER_FOLLOWS_PATH && self->behavior==PATH_WALKER_FIGHTS && self->position[2]<d->lowest_z) self->position[2]=d->lowest_z;
     flyer_tick_timers(self);
 }
 

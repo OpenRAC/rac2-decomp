@@ -168,10 +168,10 @@ void UpdateModalState_us2(void)
         ++g_modal_state.elapsed;
         if (g_modal_state.elapsed > 30 && g_modal_state.input_delay)
             --g_modal_state.input_delay;
-        if (flag_get_word() || ((g_save_menu_flags & (SAVE_FLAG_SAVED | SAVE_FLAG_AUTO_SAVE_OFF)) && pending_request_get_us2())) {
+        if (autosave_failed_get() || ((g_save_menu_flags & (SAVE_FLAG_SAVED | SAVE_FLAG_AUTO_SAVE_OFF)) && pending_request_get_us2())) {
             if (!(g_pad_state.pressed & PAD_CROSS))
                 break;
-            flag_clear_word();
+            autosave_failed_clear();
             g_save_menu_flags &= ~(SAVE_FLAG_ERROR_SHOWN | SAVE_FLAG_SAVED | SAVE_FLAG_AUTO_SAVE_OFF);
             pending_request_take_us2();
             menu_clear_counter();
@@ -529,7 +529,7 @@ acceptReload:
             }
             menu_start_notice_if_unpaused();
             level_forward_value_b_us2(360);
-            level_forward_value(180);
+            hud_show_bolts_for(180);
             hud_request_letterbox_bars();
             {
                 int remaining = g_modal_counter;
@@ -554,7 +554,7 @@ acceptReload:
             }
             menu_start_notice_if_unpaused();
             level_forward_value_b_us2(360);
-            level_forward_value(180);
+            hud_show_bolts_for(180);
             hud_request_letterbox_bars();
             {
                 int remaining = g_modal_counter;
@@ -588,7 +588,7 @@ acceptReload:
             break;
         }
         game_mode_begin(GAME_MODE_MENU, GAME_MODE_STAYS, phaseDialog->selection, 0, 0);
-        request_set_setting_b(3);
+        game_mode_set_delay(3);
         goto advanceModalPhase;
     case MESSAGE_QUESTION:
         phaseDialog = &g_modal_state;

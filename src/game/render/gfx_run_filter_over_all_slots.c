@@ -43,8 +43,8 @@ extern unsigned short *list_tfrags_in_light(unsigned short *, unsigned short *, 
 /* Qwen draft (branch qwen/autonomy, d969a356), checked by tools/check.py */
 void cam_init_scene_state(void);
 
-/* loops 56 times calling a two-argument helper and, unless the current index is zero, a second one-argument helper with that index. */
-void gfx_run_filter_over_all_slots(char *query)
+/* Puts every item that is sold from this level on into the list of the vendor. */
+void vendor_add_items_of_level(char *query)
 {
     int i;
 

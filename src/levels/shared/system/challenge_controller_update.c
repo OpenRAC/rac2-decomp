@@ -232,8 +232,8 @@ void challenge_controller_update(Moby *object)
             qcopy(&rotation, object->rot);
             rotation.f[2] = FastAddRotations(object->rot[2], DEG(180));
             SetCamera5Pose(g_camera_l02.pos, g_camera_l02.rot, 3, 300, 0);
-            object_copy_vector_to_selected(&position);
-            cam_set_state_rotation(&rotation);
+            cam_set_pose_position(&position);
+            cam_set_pose_rotation(&rotation);
             PlayMobySound(0, 0, object);
             object->update_dist = 0xFF;
             moby_set_state(object, 2, -1);
@@ -271,8 +271,8 @@ void challenge_controller_update(Moby *object)
         g_hero.gadget_hold_timer = 3;
         if (fast_vec_dist(g_camera_l02.pos, &position) <= 0.05f) {
             SetCamera5Pose(g_camera_l02.pos, g_camera_l02.rot, 2, 300, 0);
-            object_copy_vector_to_selected(&target);
-            cam_set_state_rotation(g_camera_l02.rot);
+            cam_set_pose_position(&target);
+            cam_set_pose_rotation(g_camera_l02.rot);
             PlayMobySound(0, 0, object);
             object->update_dist = 0xFF;
             moby_set_state(object, 3, -1);
@@ -296,8 +296,8 @@ void challenge_controller_update(Moby *object)
             transform.row[0].f[2] += 30.0f;
             SetCamera5Pose(&transform, &rotation, 2, 480, 0);
             *(int *)(g_camera_l02.current->state_buf + 0xE0) = 0x1C2;
-            object_copy_vector_to_selected(&target);
-            cam_set_state_rotation(&rotation);
+            cam_set_pose_position(&target);
+            cam_set_pose_rotation(&rotation);
             state->decoration = (u8 *)CreateMoby(0xB12 /* moby class 2834 */);
             if (state->decoration != 0) {
                 state->decoration[0x30] = 0x80;

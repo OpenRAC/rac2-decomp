@@ -65,7 +65,7 @@ extern void gfx_draw_screen_wipe(char *);
 extern int arena_start_announcer_message(char *, int);
 extern void actor_pick_watched_message(char *);
 extern void arena_notify_mobys_challenge_start_pal(void);
-extern void global_object_start_pal(int, int);
+extern void spider_bot_start_pal(int, int);
 extern unsigned char g_arena_choice_enabled __attribute__((section(".data")));
 extern unsigned char g_gravity_bomb_weapon_index __attribute__((section(".data")));
 extern unsigned char g_game_flag_table[] __attribute__((section(".data")));
@@ -325,7 +325,7 @@ void UpdateArenaController_pal(char *actor) {
             arena->owner=0;
             if(arena->wave>=*(short *)((g_arena_challenge_table_2[challenge]))) {
                 if(challenge_u16-7<2 || challenge==13) g_hero.beam_hit=g_saved_hero_flag;
-                tracked_moby_set_state_pal(1,-1); global_object_start_pal(1,-1);
+                tracked_moby_set_state_pal(1,-1); spider_bot_start_pal(1,-1);
                 if(!arena->cls && !g_game_flag_table[arena_get_challenge_save_index(0)]) moby_set_state(actor,11,-1);
                 else moby_set_state(actor,5,-1);
                 arena->result=arena->cls;
@@ -349,7 +349,7 @@ void UpdateArenaController_pal(char *actor) {
             b=GetLocalizedString(0xE86);
             sprintf(buffer,format,a,count,b);
             ui_show_help_short_l00_pal(buffer,-1);
-            moby_set_state(actor,10,-1); tracked_moby_set_state_pal(1,-1); global_object_start_pal(1,-1);
+            moby_set_state(actor,10,-1); tracked_moby_set_state_pal(1,-1); spider_bot_start_pal(1,-1);
             return;
         }
         if(arena->cls==7 && g_hero.items[0].item_id==ITEM_LANCER && g_arena_timer_a<=0) {
@@ -361,7 +361,7 @@ void UpdateArenaController_pal(char *actor) {
             }
             if(out_of_ammo) {
                 ui_show_help_short_l00_pal(GetLocalizedString(0x1B39),-1);
-                moby_set_state(actor,10,-1); tracked_moby_set_state_pal(1,-1); global_object_start_pal(1,-1);
+                moby_set_state(actor,10,-1); tracked_moby_set_state_pal(1,-1); spider_bot_start_pal(1,-1);
                 return;
             }
         } else if(arena->cls==8 && g_hero.items[0].item_id==ITEM_GRAVITY_BOMB && g_arena_timer_b<=0) {
@@ -373,7 +373,7 @@ void UpdateArenaController_pal(char *actor) {
             }
             if(out_of_ammo) {
                 ui_show_help_short_l00_pal(GetLocalizedString(0x1B3A),-1);
-                moby_set_state(actor,10,-1); tracked_moby_set_state_pal(1,-1); global_object_start_pal(1,-1);
+                moby_set_state(actor,10,-1); tracked_moby_set_state_pal(1,-1); spider_bot_start_pal(1,-1);
                 return;
             }
         } else if(arena->cls==12) {
@@ -381,19 +381,19 @@ void UpdateArenaController_pal(char *actor) {
                 { CameraSystem *g=&g_camera_l02; if((char *)g->follow.look_moby==arena->owner) g->follow.look_moby=0; }
                 arena->owner=0;
                 ui_show_help_short_l00_pal(GetLocalizedString(0x1B38),-1);
-                moby_set_state(actor,10,-1); tracked_moby_set_state_pal(1,-1); global_object_start_pal(1,-1);
+                moby_set_state(actor,10,-1); tracked_moby_set_state_pal(1,-1); spider_bot_start_pal(1,-1);
                 return;
             }
             if(arena->frames>=6001) {
                 part_queue_moby_for_glow(arena->owner,0,chainblade_reset_to_idle);
                 { CameraSystem *g=&g_camera_l02; if((char *)g->follow.look_moby==arena->owner) g->follow.look_moby=0; }
                 arena->owner=0;
-                moby_set_state(actor,5,-1); tracked_moby_set_state_pal(1,-1); global_object_start_pal(1,-1);
+                moby_set_state(actor,5,-1); tracked_moby_set_state_pal(1,-1); spider_bot_start_pal(1,-1);
                 return;
             }
         } else if(arena->cls==13 && g_hero.health.hp<g_current_map_index[4]) {
             ui_show_help_short_l00_pal(GetLocalizedString(0x1B38),-1);
-            moby_set_state(actor,10,-1); tracked_moby_set_state_pal(1,-1); global_object_start_pal(1,-1);
+            moby_set_state(actor,10,-1); tracked_moby_set_state_pal(1,-1); spider_bot_start_pal(1,-1);
             return;
         }
         gfx_add_draw_callback_first(DrawMaktarChallengeHud,actor);
@@ -431,9 +431,9 @@ void UpdateArenaController_pal(char *actor) {
             if(!*(unsigned short *)(wave_row + 0x10)) { MusicStreamState *g = &g_music_state; if(*(unsigned char *)&g->primary.track!=arena->music && *(unsigned char *)&g->requested_track!=arena->music) script_queue_keyed_request(arena->music,arena->volume); }
             if(spawned) arena_activate_spawn_slots(actor);
         }
-        if(arena->cls==7) moby_handle_request_slot_state(30);
-        else if(arena->cls==8) moby_handle_request_slot_state(42);
-        else if(arena->cls==13) { moby_handle_request_slot_state(10); g_hero.item_select_blocked=1; }
+        if(arena->cls==7) hero_equip_item(30);
+        else if(arena->cls==8) hero_equip_item(42);
+        else if(arena->cls==13) { hero_equip_item(10); g_hero.item_select_blocked=1; }
         actor_update_helper_offsets_pal(actor); actor_pick_watched_message(actor);
         if(!(g_frame_counter_2[0]&3)) arena_pick_nearest_attackers(actor);
         arena_update_group_enemies_pal(actor); gfx_add_draw_callback_first(DrawRadialQuadEffect_pal,actor);

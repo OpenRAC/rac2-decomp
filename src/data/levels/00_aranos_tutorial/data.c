@@ -15,7 +15,7 @@ u8 g_hero_item_pose_buffer[80] DATA_SECTION(D_L00_0025BDC0) = {
 #include "data_inc/D_L00_0025BDC0.inc"
 };
 
-HeroItemAttach D_L00_0025BE10[40] DATA_SECTION(D_L00_0025BE10) = {
+HeroItemAttach g_hero_joint_eases[40] DATA_SECTION(D_L00_0025BE10) = {
 #include "data_inc/D_L00_0025BE10.inc"
 };
 
@@ -31,19 +31,19 @@ u8 g_hero_action_data_2_l00[96] DATA_SECTION(D_L00_0025DCB0) = {
 #include "data_inc/D_L00_0025DCB0.inc"
 };
 
-Words128 D_L00_0025DD90[7] DATA_SECTION(D_L00_0025DD90) = {
+Words128 g_hero_blink_quaternions[7] DATA_SECTION(D_L00_0025DD90) = {
 #include "data_inc/D_L00_0025DD90.inc"
 };
 
-Words128 D_L00_0025DE00[7] DATA_SECTION(D_L00_0025DE00) = {
+Words128 g_hero_blink_scales[7] DATA_SECTION(D_L00_0025DE00) = {
 #include "data_inc/D_L00_0025DE00.inc"
 };
 
-Words128 D_L00_0025DE70[7] DATA_SECTION(D_L00_0025DE70) = {
+Words128 g_hero_blink_translations[7] DATA_SECTION(D_L00_0025DE70) = {
 #include "data_inc/D_L00_0025DE70.inc"
 };
 
-f32 D_L00_0025DEE0[22] DATA_SECTION(D_L00_0025DEE0) = {
+f32 g_clank_blink_blend_by_frame[22] DATA_SECTION(D_L00_0025DEE0) = {
 #include "data_inc/D_L00_0025DEE0.inc"
 };
 
@@ -55,7 +55,7 @@ WeightTap g_weight_tap_table[21][16][10] DATA_SECTION(D_L00_0025EDE0) = {
 #include "data_inc/D_L00_0025EDE0.inc"
 };
 
-s16 g_glow_object_limit_pairs[156] DATA_SECTION(D_L00_00262260) = {
+s16 g_nanotech_steps[156] DATA_SECTION(D_L00_00262260) = {
 #include "data_inc/D_L00_00262260.inc"
 };
 

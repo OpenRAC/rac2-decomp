@@ -49,7 +49,7 @@ void snivelak_room_scene_update_pal(void)
         if (entry) {
             int id = 4000;
             if (entry->oclass == id && g_current_map_index[0] != 0x33 && entry->pvars)
-                math_store_angle_update_result(entry, (float *)(entry->pvars + 12), 0x80aaaad2, 0x80396464, 0.07330384f);
+                moby_pulse_glow(entry, (float *)(entry->pvars + 12), 0x80aaaad2, 0x80396464, 0.07330384f);
         }
     }
     if (g_current_map_index[0] == LEVEL_SNIVELAK && g_scene_playback_state_l16.selected == 1) {

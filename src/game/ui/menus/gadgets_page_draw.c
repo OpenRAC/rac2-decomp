@@ -49,7 +49,7 @@ extern void SetupGifPaging(long arg0);
 /* External functions declared with exact aliases from task.externals */
 extern void SetupGifPaging(long param_1);
 
-/* Draws one menu page: sets up the draw state, draws the page contents, and finishes. */
+/* Draws the gadgets page of the menu. */
 unsigned long long gadgets_page_draw(void)
 {
   SetupGifPaging(0);
@@ -84,7 +84,7 @@ int quick_select_page_update(void) {
     return result;
 }
 
-/* Draws one menu page in a second style: sets up the draw state, draws the page contents, and finishes. */
+/* Draws the quick select page of the menu. */
 int quick_select_page_draw(void) {
     SetupGifPaging(0);
     ui_draw_quick_select_screen();

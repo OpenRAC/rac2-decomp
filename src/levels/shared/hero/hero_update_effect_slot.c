@@ -168,8 +168,8 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
     moby_trail_end(hero->wrench_trail.pos[0]);
     hero->moby->ray_collision = -1;
     if (mode != 4 || hero->vehicle_mode != mode)
-        hero_set_objects_flag_bit();
-    hero_clear_tracked_slots();
+        hero_hide_mobys();
+    hero_stop_slot_sounds();
     attachment_reset_all();
     {
         Hero *heroAfter = &g_hero;
@@ -199,7 +199,7 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
         heroInit->condition_anim = (u16)entryId;
         switch (mode) {
         case 1:
-            heroInit->health.saved_hp = *(u16 *)&heroInit->health.hp;
+            heroInit->health.saved_hp = heroInit->health.hp;
             heroInit->health.hp = heroInit->health.vehicle_mode_hp;
             if (heroInit->health.vehicle_mode_hp >= 5)
                 heroInit->health.hp = 4;

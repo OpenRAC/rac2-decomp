@@ -3,8 +3,8 @@
 
 extern void SetupGifPaging(int a);
 
-/* Brackets a level module handler call with GIF paging setup and flush, then returns zero. */
-int level_run_setup_return_zero_3_l00_pal(void)
+/* Draws the help log page of the menu. */
+int help_log_page_draw_l00_pal(void)
 {
     SetupGifPaging(0);
     ui_draw_help_log_screen_l00();

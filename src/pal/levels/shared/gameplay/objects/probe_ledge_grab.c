@@ -64,7 +64,7 @@ int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
             grabbable=0;
             model_info=moby_get_target_info(g_collision_hit_l01.moby);
             collision_info=moby_get_ride(g_collision_hit_l01.moby);
-            if(model_info && ((unsigned short)model_info->unk_1E&1)) grabbable=1;
+            if(model_info && ((unsigned short)model_info->flags&1)) grabbable=1;
             else if(collision_info) grabbable=collision_info->flags&1;
             if(!grabbable) return 0;
             object=(void *)g_collision_hit_l01.moby;

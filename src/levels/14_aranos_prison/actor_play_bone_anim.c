@@ -4,7 +4,9 @@
 #include "game/moby.h"
 
 typedef struct AranosActorPlayVars {
-    /* 0x00 */ u8 pad_00[0x740];
+    /* 0x000 */ u8 pad_000[0x700];
+    /* 0x700 */ f32 point[4];
+    /* 0x710 */ u8 pad_710[0x30];
     /* 0x740 */ f32 unk_740;
     /* 0x744 */ f32 unk_744;
     /* 0x748 */ u8 pad_748[0x20];
@@ -46,9 +48,9 @@ void actor_play_bone_anim(Moby *object)
     case 13:
     case 14:
         if (state->unk_77A != 0) {
-            moby_step_controller(object, (char *)state + 0x700, state->unk_768);
+            moby_step_controller(object, state->point, state->unk_768);
         } else {
-            moby_turn_toward_target_and_step(object, (char *)state + 0x700, state->unk_740);
+            moby_turn_toward_target_and_step(object, state->point, state->unk_740);
         }
         break;
     case 15:

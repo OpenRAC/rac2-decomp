@@ -5,9 +5,8 @@
 extern MemoryCardState g_memcard_state_entry_select;
 extern int g_save_menu_screen_entry_select;
 
-/* When mode at data offset 0x15C equals 2 and the signed selection at offset 0x164 is negative, write selection 9, clear the word at offset 0x168 and write absolute state value 15. */
-/* Save menu screen step: when the card is idle, creates the save file. */
-void save_menu_select_entry_b(void)
+/* Asks the memory card code to create a save, when it has nothing to do. */
+void save_menu_create_save(void)
 {
     if (g_memcard_state_entry_select.state == CARD_IDLE &&
         g_memcard_state_entry_select.job < 0) {

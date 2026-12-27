@@ -15,7 +15,7 @@ The code is in [`src/levels/22_dobbo_orbit/`](../../../src/levels/22_dobbo_orbit
 | Class | Update | What it is | Placed |
 |---|---|---|---|
 | 1523 | [`charged_shot_update`](../../../src/levels/22_dobbo_orbit/charged_shot_update.c) | Per-frame update of a charged energy shot. | made by code |
-| 2668 | [`moby_init_flags_advance_state`](../../../src/levels/22_dobbo_orbit/moby_init_flags_advance_state.c) | Sets two flag bits on the object when it first appears, then moves it to state 1. | 13 |
+| 2668 | [`moby_hide_on_start`](../../../src/levels/22_dobbo_orbit/moby_init_flags_advance_state.c) | Sets two flag bits on the object when it first appears, then moves it to state 1. | 13 |
 | 3254 | [`text_show_message_clear_flag`](../../../src/levels/22_dobbo_orbit/projectile_update_bouncing.c) | Shows the message effect for this object and clears one of its flags. | 12 |
 | 3534 | [`text_show_message_sound_clear_flag`](../../../src/levels/22_dobbo_orbit/projectile_update_bouncing.c) | Shows the message effect with sound for this object and clears one of its flags. | 17 |
 | 3805 | [`flying_enemy_update_l22`](../../../src/levels/22_dobbo_orbit/flying_enemy_update.c) | **Attack-Copter**. Per-frame update of a flying enemy. It chases and attacks the hero, dodges, and breaks off with a burst when it hits something. | 25 |

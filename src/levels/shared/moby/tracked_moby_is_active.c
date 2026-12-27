@@ -157,7 +157,7 @@ char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
         length = math_random_float_range(g_projectile_speed_min * (1.0f / 60.0f),
                                      g_projectile_speed_max * (1.0f / 60.0f));
         vec_scale_to_length(velocity, velocity, length * 0.5f);
-        *(int *)((char *)state + 0x6c) = 96;
+        state->frames_left = 96;
         state->timer = 680;
         state->effect_slot = part_alloc_effect_slot_any(object, 1.0f, 1.0f, 1.0f, 0);
     }

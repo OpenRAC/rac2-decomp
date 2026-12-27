@@ -23,7 +23,7 @@ void mothership_tick_timers(Moby *moby) {
         state->shots_fired = state->shots_fired + 1;
 }
 
-extern s32 mothership_is_value_not_in_slots(s32 arg0);
+extern s32 mothership_is_not_scanned(s32 arg0);
 
 /* Collects the set bits of the mask whose index the shared predicate accepts. */
 s32 mothership_collect_masked_path_indices(char *moby, u64 mask, s32 *outIndices, s32 checkPredicate) {
@@ -32,7 +32,7 @@ s32 mothership_collect_masked_path_indices(char *moby, u64 mask, s32 *outIndices
     s32 i;
 
     for (i = 0; i < 0x40; i++) {
-        if ((mask & 1) != 0 && (checkPredicate == 0 || mothership_is_value_not_in_slots(i) != 0)) {
+        if ((mask & 1) != 0 && (checkPredicate == 0 || mothership_is_not_scanned(i) != 0)) {
             *out = i;
             count++;
             out++;
@@ -102,7 +102,7 @@ s32 mothership_is_single_rejected_bit(u64 mask) {
     if (count == 0)
         return 0;
     if (count == 1) {
-        if (mothership_is_value_not_in_slots(found) == 0)
+        if (mothership_is_not_scanned(found) == 0)
             return 1;
     }
     return 0;
@@ -127,8 +127,8 @@ void mothership_relatch_first_measure(Moby *moby, float *newMeasure) {
     }
 }
 
-/* Clears three words of the state at +0x68. */
-void mothership_clear_measure_flags(Moby *moby) {
+/* Clears the speed of the mothership and its change. */
+void mothership_clear_speed(Moby *moby) {
     MothershipVars *state = moby->pvars;
 
     state->speed_change = 0;

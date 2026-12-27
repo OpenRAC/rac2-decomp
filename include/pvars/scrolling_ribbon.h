@@ -16,7 +16,7 @@ typedef struct ScrollingRibbonVars {
     /* 0x6C */ s32 timer;
     /* 0x70 */ f32 blend;
     /* 0x74 */ f32 unk_74;
-    /* 0x78 */ u8 pad_78[0x4];
+    /* 0x78 */ s32 unk_78;
     /* 0x7C */ s32 frames;
     /* 0x80 */ f32 last_position[4];
     /* 0x90 */ s32 light;

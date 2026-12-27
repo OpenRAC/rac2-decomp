@@ -141,7 +141,7 @@ void dobbo_path_enemy_update(Moby *obj)
         }
         break;
     case DOBBO_PATH_ENEMY_IS_HIT:
-        flags = moby_dispatch_action_by_kind(obj, &vars->reaction.fade.timer);
+        flags = moby_update_hit_reaction(obj, &vars->reaction.fade.timer);
         if (flags & 1) {
             STUB_printf(g_str_dobbo_path_debug, vars->sound, obj->uid);
             index = vars->sound;

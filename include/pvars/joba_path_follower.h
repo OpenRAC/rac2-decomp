@@ -10,7 +10,7 @@
  */
 typedef struct JobaPathFollowerVars {
     /* 0x00 */ MobyBlocks blocks;
-    /* 0x20 */ u8 pad_20[0x40];
+    /* 0x20 */ MobyRide ride;
     /* 0x60 */ s32 path;
     /* 0x64 */ s32 point;
     /* 0x68 */ CamOverride *camera;

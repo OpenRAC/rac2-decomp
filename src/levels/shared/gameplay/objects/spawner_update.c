@@ -49,7 +49,7 @@ void spawner_update_l08(Moby *moby)
             }
             moby->state=SPAWNER_WAITS;
         }
-        vars->info.unk_09=1;
+        vars->info.is_living=1;
         break;
     case SPAWNER_WAITS:
         if(!FastDecTimer(&vars->timer)) break;

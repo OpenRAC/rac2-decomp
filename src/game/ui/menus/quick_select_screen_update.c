@@ -33,7 +33,7 @@ int quick_select_screen_update(UiQuickSelectScreen *self, int buttons)
     offset8B8 = g_radial_menu_pos_third[0];
     offset948 = g_radial_menu_pos_fourth[0];
     offset990 = g_radial_menu_pos_fifth[0];
-    widget_set_position((char *)self + 0x0, offset0.x + ((Vec2f *)self->position)->x, offset0.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->back, offset0.x + ((Vec2f *)self->position)->x, offset0.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->inner, offset4C.x + ((Vec2f *)self->position)->x, offset4C.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->frame, offsetE4.x + ((Vec2f *)self->position)->x, offsetE4.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->border, offset130.x + ((Vec2f *)self->position)->x, offset130.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);

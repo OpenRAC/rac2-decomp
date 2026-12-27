@@ -58,7 +58,7 @@ void SetDeathBits_pal(Moby *moby, int flags, int arg)
     float bolts;
     int dropflags;
     if (moby->uid < 0 || (moby->bolt_source & 0x80)) return;
-    moby->unk_7F++;
+    moby->death_count++;
     multiplier = 1;
     if (moby->pclass && ((MobyClass *)moby->pclass)->type == 5) {
         if (g_player_stats.multiplier) multiplier = g_player_stats.multiplier;

@@ -139,7 +139,7 @@ void hovering_robot_update(Moby *self)
         }
         break;
     case ROBOT_IS_HIT: {
-        int flags = moby_dispatch_action_by_kind(self, &vars->reaction);
+        int flags = moby_update_hit_reaction(self, &vars->reaction);
         int index = vars->fall_sound;
         if (index != -1) {
             VoicePoolRow *slot = VOICE_ROW(index);

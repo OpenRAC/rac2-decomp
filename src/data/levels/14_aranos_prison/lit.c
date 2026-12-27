@@ -347,11 +347,11 @@ char g_lift_module_handler_arg[24] DATA_SECTION(D_L14_001B17A0) = {
 #include "data_inc/D_L14_001B17A0.inc"
 };
 
-f32 D_L14_001B17B8 DATA_SECTION(D_L14_001B17B8) = {
+f32 g_searchlight_cam_dist DATA_SECTION(D_L14_001B17B8) = {
 #include "data_inc/D_L14_001B17B8.inc"
 };
 
-f32 D_L14_001B17BC DATA_SECTION(D_L14_001B17BC) = {
+f32 g_searchlight_cam_height DATA_SECTION(D_L14_001B17BC) = {
 #include "data_inc/D_L14_001B17BC.inc"
 };
 

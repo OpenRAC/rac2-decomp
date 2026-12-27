@@ -13,13 +13,14 @@
 #include "game/animation.h"
 #include "game/particles.h"
 #include "globals/shooter_mount_entry.h"
+#include "structs/area.h"
 
 /* The private data of the object, as far as this file uses it. */
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusPathUploadVars {
     /* 0x00 */ u8 pad_00[0xBC];
-    /* 0xBC */ s32 unk_BC;
+    /* 0xBC */ s32 area;
 } SiberiusPathUploadVars;
 
 /* Quadword copies and clears, the spelling that reaches lq/sq. */
@@ -48,7 +49,7 @@ void turret_start_swinging(Moby *moby)
 
     moby_set_state(moby, SIBERIUS_BOSS_STARTS_FIGHT, -1);
     pvars = moby->pvars;
-    moby->unk_7F = 0;
+    moby->death_count = 0;
     pvars->info.health = (f32)pvars->info.max_health;
     side = fast_subtract_rotations(fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                 g_hero.motion.pos[1] - moby->position[1]),
@@ -289,7 +290,7 @@ void path_compute_centers_and_radii(void)
     }
 }
 
-extern u8 *g_areas_l07 MACRO_ADDR;
+extern AreaList *g_areas_l07 MACRO_ADDR;
 extern LevelPath *g_paths_l07[];
 
 /* Turns the stored path points into world positions using the object's own matrix and position, and saves them for its record. */
@@ -299,14 +300,14 @@ void path_upload_points_to_world(Moby *moby, s32 index)
     f32 end_point[4];
     SiberiusPathUploadVars *state = moby->pvars;
     LevelPath *dest;
-    u8 *record;
+    AreaList *areas;
     f32 radius;
     s32 i;
 
-    if (state->unk_BC == -1)
+    if (state->area == -1)
         return;
-    record = g_areas_l07 + state->unk_BC * 0x30;
-    dest = (int *)g_paths_l07[**(s32 **)(record + 0x3C)];
+    areas = AREA_LIST_AT(g_areas_l07, state->area);
+    dest = (int *)g_paths_l07[areas->areas[0].paths[0]];
     dest->count = 0;
     copy_matrix_rotation(matrix, moby->rot_rows);
     qcopy(matrix + 12, moby->position);
@@ -318,11 +319,11 @@ void path_upload_points_to_world(Moby *moby, s32 index)
     qcopy(end_point, &g_path_points[index][dest->count]);
     radius = end_point[3];
     end_point[3] = 1.0f;
-    transform_vector(g_areas_l07 + (state->unk_BC * 0x30 + 0x20), end_point, matrix);
+    transform_vector(&g_areas_l07->areas[state->area], end_point, matrix);
     {
-        u8 *table = g_areas_l07;
-        table += state->unk_BC * 0x30;
-        ((f32 *)table)[11] = radius;
+        AreaList *table = g_areas_l07;
+        table = AREA_LIST_AT(table, state->area);
+        table->areas[0].bounds[3] = radius;
     }
 }
 

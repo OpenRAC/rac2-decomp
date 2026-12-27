@@ -27,7 +27,7 @@ void hero_play_voice_line_for_progress_pal(void)
     if (fast_dec_word_timer((char *)&g_voice_line_cooldown) == 0)
         return;
     count = count_skill_points();
-    selector = level_get_resident_byte();
+    selector = level_get_challenge_mode_count();
     flag = g_visited_ship_shack;
     if (flag != 0 || selector > 0) {
         if (count == 3 || count == 10 || count == 15 || count == 19 || count == 25 || count == 29)

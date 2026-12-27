@@ -123,16 +123,16 @@ void FillSaveSlotInfo(char *src, int slot, int entry)
 extern UiState *g_ui[] __attribute__((sda));
 extern void hud_show_bolts(void *, int);
 
-/* Passes a value on to the level object, if one is loaded. */
-void level_forward_value(int value) {
+/* Shows the bolt counter for so many frames. */
+void hud_show_bolts_for(int value) {
     if (g_ui[0] != 0)
         hud_show_bolts(&g_ui[0]->hud.hud, value);
 }
 
 extern void hud_show_ammo(void *, int, int);
 
-/* Passes two values on to the level object, if one is loaded. */
-void level_forward_pair(int first, int second) {
+/* Shows the ammo counter of a weapon for so many frames. */
+void hud_show_ammo_for(int first, int second) {
     if (g_ui[0] != 0)
         hud_show_ammo(&g_ui[0]->hud.hud, first, second);
 }

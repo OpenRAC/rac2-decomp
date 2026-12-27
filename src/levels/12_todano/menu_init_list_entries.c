@@ -6,7 +6,7 @@
  * 16-byte tail (FUNCTION_ENTRY_OFFSETS); the word at 12:00288180 points there.
  */
 
-extern int g_menu_entry_ids[];
+extern int g_visited_level_order[];
 extern LevelMenuText g_menu_source_entries_l12[];
 extern char g_menu_list_callback[];
 extern MenuPageItem g_menu_list_entries_2_l12[];
@@ -19,11 +19,11 @@ extern MapOverlay g_map_overlay_state_l12;
 int menu_init_list_entries(char *menu) {
     int i, entry;
     int *entry_list;
-    for (i = 0; i < 28 && g_menu_entry_ids[i]; i++) {
+    for (i = 0; i < 28 && g_visited_level_order[i]; i++) {
         g_menu_list_entries_2_l12[i].action = LIST_OPENS_PAGE;
         g_menu_list_entries_2_l12[i].page = g_menu_list_callback;
-        g_menu_list_entries_2_l12[i].text = g_menu_source_entries_l12[g_menu_entry_ids[i]].name;
-        g_menu_list_entries_2_l12[i].subtext = g_menu_source_entries_l12[g_menu_entry_ids[i]].subtext;
+        g_menu_list_entries_2_l12[i].text = g_menu_source_entries_l12[g_visited_level_order[i]].name;
+        g_menu_list_entries_2_l12[i].subtext = g_menu_source_entries_l12[g_visited_level_order[i]].subtext;
     }
     entry_list = g_map_id_list_l12;
     g_menu_list_entries_2_l12[i].text = 0;

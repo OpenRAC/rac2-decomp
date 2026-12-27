@@ -8,14 +8,14 @@
 #include "game/collision.h"
 
 /* follower_get_state: owner ABI/declaration review retained. */
-extern FlightMotion *moby_get_motion_data(unsigned char *owner);
+extern FlightMotion *moby_get_flight_motion(unsigned char *owner);
 
 extern void follower_clamp_push_vector(char *);
 
 /* Sets the follower's state number. */
 void follower_set_state(unsigned char *owner, unsigned int value)
 {
-    FlightMotion *address = moby_get_motion_data(owner);
+    FlightMotion *address = moby_get_flight_motion(owner);
     if (address != 0)
         address->state = value;
 }
@@ -23,13 +23,13 @@ void follower_set_state(unsigned char *owner, unsigned int value)
 /* Returns the follower's state number, or 0 if it has no data. */
 unsigned int follower_get_state(unsigned char *owner)
 {
-    FlightMotion *address = moby_get_motion_data(owner);
+    FlightMotion *address = moby_get_flight_motion(owner);
     if (address == 0)
         return 0;
     return address->state;
 }
 
-extern void moby_release_motion_slot(unsigned char *owner);
+extern void space_enemy_end_attack(unsigned char *owner);
 extern void follower_start_push_from_target(Moby *owner);
 extern SpaceMissionState g_space_mission_state;
 
@@ -41,7 +41,7 @@ void follower_check_hazard_contact(Moby *owner)
 
     if (g_space_mission_state.hazard_count == 0)
         return;
-    if (moby_get_motion_data(owner) == 0)
+    if (moby_get_flight_motion(owner) == 0)
         return;
     state = follower_get_state(owner);
     if (state == 0xB)
@@ -50,7 +50,7 @@ void follower_check_hazard_contact(Moby *owner)
         follower_set_state(owner, 1);
     for (i = 0; i < g_space_mission_state.hazard_count; i++) {
         if (coll_is_point_inside_unit_sphere(owner->position, g_space_mission_state.hazard_spheres[i])) {
-            moby_release_motion_slot(owner);
+            space_enemy_end_attack(owner);
             follower_set_state(owner, 0xD);
             follower_start_push_from_target(owner);
             break;
@@ -68,7 +68,7 @@ void follower_start_random_push(Moby *owner)
     float randX;
     float randY;
 
-    object = moby_get_motion_data(owner);
+    object = moby_get_flight_motion(owner);
     if (object == 0)
         return;
     table = &g_spheres[g_space_mission_state.arena_sphere];
@@ -89,7 +89,7 @@ void follower_start_push_from_target(Moby *owner)
     VecQuad pushVec;
     FlightMotion *vars;
 
-    vars = moby_get_motion_data(owner);
+    vars = moby_get_flight_motion(owner);
     if (vars == 0)
         return;
     vec_scale_to_length(&pushVec, owner->rot_rows, 8.0f);

@@ -17,7 +17,7 @@ extern int g_shop_max_purchase_count __attribute__((sda));
 extern int g_shop_left_hold_timer __attribute__((sda));
 extern int g_shop_right_hold_timer __attribute__((sda));
 extern int g_shop_prev_buttons __attribute__((sda));
-extern volatile PadState g_pad_state;
+extern PadState g_pad_state;
 extern void script_queue_hint_for_event(int);
 extern void PrepareVendorSelectionPreview_us2(void);
 #define ROW (g_vendor_menu_state.rows.items[g_vendor_menu_state.selected])
@@ -55,14 +55,14 @@ void VendorPurchaseDialogUpdate_us2(int *cancel, int *confirm)
         g_vendor_menu_state.buy_step = 2;
     } else if (g_vendor_menu_state.buy_step == 2) {
         if (*confirm == 1) {
-            if (((volatile int)g_pad_state.pressed_unmasked & PAD_LEFT) || (g_shop_left_hold_timer >= 16 && !(g_shop_left_hold_timer & 7)) || g_shop_left_hold_timer >= 48) {
+            if ((g_pad_state.pressed_unmasked & PAD_LEFT) || (g_shop_left_hold_timer >= 16 && !(g_shop_left_hold_timer & 7)) || g_shop_left_hold_timer >= 48) {
                 if (g_shop_max_purchase_count >= 2) {
                     --g_shop_max_purchase_count;
                     if (!(g_shop_left_hold_timer & 3) || g_shop_left_hold_timer < 16)
                         PlayMobySound(1, 17, g_vendor_menu_state.moby);
                 }
             }
-            if (((volatile int)g_pad_state.pressed_unmasked & PAD_RIGHT) || (g_shop_right_hold_timer >= 16 && !(g_shop_right_hold_timer & 7)) || g_shop_right_hold_timer >= 48) {
+            if ((g_pad_state.pressed_unmasked & PAD_RIGHT) || (g_shop_right_hold_timer >= 16 && !(g_shop_right_hold_timer & 7)) || g_shop_right_hold_timer >= 48) {
                 WeaponRow *record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].item]];
                 if (record->round_price) {
                     int max = g_player_bolts / record->round_price;
@@ -76,10 +76,10 @@ void VendorPurchaseDialogUpdate_us2(int *cancel, int *confirm)
                 }
             }
         }
-        if (((volatile int)g_pad_state.pressed_unmasked & PAD_TRIANGLE) && !(g_shop_prev_buttons & 16)) {
+        if ((g_pad_state.pressed_unmasked & PAD_TRIANGLE) && !(g_shop_prev_buttons & 16)) {
             *cancel = 0;
             g_vendor_menu_state.buy_step = 4;
-        } else if (((volatile int)g_pad_state.pressed_unmasked & PAD_CROSS) && !(g_shop_prev_buttons & 64)) {
+        } else if ((g_pad_state.pressed_unmasked & PAD_CROSS) && !(g_shop_prev_buttons & 64)) {
             *cancel = 1;
             g_vendor_menu_state.buy_step = 4;
         }
@@ -138,7 +138,7 @@ void VendorPurchaseDialogUpdate_us2(int *cancel, int *confirm)
                                 g_item_ammo_counts[rows[shop->selected].item] = upgrade_info.max_ammo;
                         }
                     }
-                    if (item != 31 && item != 61) moby_handle_request_slot_state(item);
+                    if (item != 31 && item != 61) hero_equip_item(item);
                     g_vendor_menu_state.bought_item = item;
                     if (ROW.is_upgrade) weapon_upgrade(ROW.item);
                     script_queue_hint_for_event(g_vendor_menu_state.bought_item);
@@ -146,7 +146,7 @@ void VendorPurchaseDialogUpdate_us2(int *cancel, int *confirm)
                     shop_build_vendor_weapon_list(0);
                     if (g_vendor_menu_state.ammo_hud != -1) hud_set_element_flags(g_vendor_menu_state.ammo_hud, 0);
                     g_vendor_menu_state.ammo_hud = -1;
-                    if (ROW.is_ammo == 1) level_forward_pair(ROW.item, 0x112A880);
+                    if (ROW.is_ammo == 1) hud_show_ammo_for(ROW.item, 0x112A880);
                     else if (g_vendor_menu_state.selected > g_vendor_menu_state.row_count - 1) g_vendor_menu_state.selected = g_vendor_menu_state.row_count - 1;
                     shop_set_message_text(GetLocalizedString(0x2C61));
                     PlayMobySound(7, 17, g_vendor_menu_state.moby);

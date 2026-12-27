@@ -58,6 +58,6 @@ void level_init_systems(void)
     gfx_install_dma_handlers();
     level_grant_starting_items();
     if (g_current_map_index != LEVEL_ARANOS_TUTORIAL)
-        moby_mark_flag_and_append_to_list(g_current_map_index % 28);
+        level_set_visited(g_current_map_index % 28);
     g_ship_weapon_menu_depth = 0;
 }

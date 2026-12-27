@@ -29,7 +29,7 @@ int trooper_init_spawned(Moby *obj, char *pos, char *rot)
     obj->collision = obj->pclass->collision;
     moby_set_state(obj, 2, 0);
     anim_start_immediate(obj, 2, 0);
-    obj->unk_7F = 0;
+    obj->death_count = 0;
     obj->anim_speed = 1.0f;
     for (i = 0; i < 12; i++)
         bytes[i] = math_random_int_range(0x40, 0xFE);

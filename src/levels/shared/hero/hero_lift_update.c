@@ -139,7 +139,7 @@ void hero_lift_update(Moby *obj)
             pos[2]=g_hero.water_surface_z;
             part_spawn_splash_burst(obj,pos);
         }
-        if (data->speed<0.0f && obj->position[2]<data->homeZ) hero_record_play_counters();
+        if (data->speed<0.0f && obj->position[2]<data->homeZ) hero_record_death();
         if ((obj->anim_flags&2) && obj->next_seq!=1) anim_start_blended(obj,1,0,10);
         break;
     }

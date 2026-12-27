@@ -20,7 +20,7 @@ extern int sprintf(char *, const char *, ...);
 
 extern volatile unsigned char g_toggle_option_a __attribute__((sda));
 
-extern volatile unsigned char g_subtitles_option __attribute__((sda));
+extern unsigned char g_subtitles_option __attribute__((sda));
 
 
 
@@ -28,9 +28,9 @@ extern volatile unsigned char g_subtitles_option __attribute__((sda));
 
 
 
-extern volatile unsigned char g_vibration_option __attribute__((sda));
+extern unsigned char g_vibration_option __attribute__((sda));
 
-extern volatile unsigned char g_quick_select_pauses __attribute__((sda));
+extern unsigned char g_quick_select_pauses __attribute__((sda));
 
 
 

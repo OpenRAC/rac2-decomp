@@ -59,7 +59,7 @@ void UpdateOozlaHeroGroundContacts(void)
     height = g_hero.capsule_radius * 2.2f;
     if (g_hero.state.control_mode == HERO_MODE_FALL)
         height = g_hero.capsule_radius * 2.9f;
-    if (hero_is_in_special_kind_or_mode())
+    if (hero_is_in_water())
         height = 0.0f;
     BuildOffsetVectorPair(&rayStart, &rayEnd, alongGravity, height, -48.0f);
     if (CollLine(&rayStart, &rayEnd, 2, g_hero.moby, 0) == 0)

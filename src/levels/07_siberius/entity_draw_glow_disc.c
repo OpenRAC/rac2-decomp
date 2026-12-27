@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/siberius_entity_sender.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/gameplay.h"
@@ -6,13 +7,6 @@
 #include "game/render.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusEntityDrawVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 color_a;
-} SiberiusEntityDrawVars;
 
 extern int g_glow_disc_color_pair[] __attribute__((sda));
 extern int g_glow_disc_color_pair_gp[] SDATA(D_L07_001B0A80);
@@ -28,7 +22,7 @@ void entity_draw_glow_disc(Moby *actor)
     float rotation[12] __attribute__((aligned(16)));
     float world[16] __attribute__((aligned(16)));
     float angle[4] __attribute__((aligned(16)));
-    SiberiusEntityDrawVars *state = actor->pvars;
+    SiberiusEntitySenderVars *state = actor->pvars;
     int colour;
     copy_matrix_rotation(world, actor->rot_rows);
     qcopy(world + 12, actor->position);
@@ -36,8 +30,8 @@ void entity_draw_glow_disc(Moby *actor)
     *(VecQuad *)angle = 0;
     angle[2] = 0.19634955f;
     euler_rotation_basis(rotation, angle);
-    colour = PulseColor(state->color_a, g_glow_disc_color_pair_gp[0], g_glow_disc_color_pair[1]);
-    colour = FastTweenColor(colour & 0xffffff, colour, state->unk_18);
+    colour = PulseColor(state->spin, g_glow_disc_color_pair_gp[0], g_glow_disc_color_pair[1]);
+    colour = FastTweenColor(colour & 0xffffff, colour, state->fade);
     FillQuadPacket(packets, 5, colour, g_glow_disc_quad_uvs, g_glow_disc_quad_points[0], 1);
     FillQuadPacket(&packets[1], 5, colour, g_glow_disc_quad_uvs, g_glow_disc_quad_points[4], 1);
     gfx_transform_and_draw_entries(packets, 2, rotation, 32, world);

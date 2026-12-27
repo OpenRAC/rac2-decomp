@@ -55,9 +55,8 @@ void cam_call_type_exit_l00(Camera *camera) {
 extern CameraType level_camera_types[];
 
 /* rac1-decomp src/overlays/shared/camera_001EB508.c: func_L00_001ED5B0 */
-/* Returns the index of the entry with the given key, or of the -1 terminator. */
-/* Looks up a camera entry by its id number and returns its position in the list. */
-int cam_find_entry_index(int key) {
+/* Finds a camera type by its id. Without a match it returns the index of the end mark. */
+int cam_find_type_index(int key) {
     int i = 0;
     while (level_camera_types[i].id != -1 && level_camera_types[i].id != key) {
         i++;

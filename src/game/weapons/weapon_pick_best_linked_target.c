@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "structs/area.h"
 /* weapon_pick_best_linked_target picks one of the candidates g_area_members[index] lists. It returns 0 when index is
  * outside 0..*(int *)g_areas - 1, when g_level_frame_count is below 2 or when the list is empty. Before
  * that last test it writes the short 10 at +0x0A of the 0x30-byte record 0x30 * (index + 1) of the
@@ -13,18 +14,12 @@
  * retail's do. See game_mode_end (game_mode_end.c).
  */
 typedef struct {
-    char pad_00[0x0A];
-    short mark;
-    char pad_0C[0x24];
-} WeaponPickBestRecord;
-
-typedef struct {
     char *target;
     unsigned char count;
     unsigned char value;
 } Pick8;
 
-extern WeaponPickBestRecord *g_areas;
+extern AreaList *g_areas;
 extern Pick8 **g_area_members;
 extern int g_level_frame_count;
 
@@ -35,9 +30,9 @@ char *weapon_pick_best_linked_target(char *self, int index, int *out)
     char *result;
     float best;
 
-    if (index < 0 || !(index < *(int *)g_areas) || g_level_frame_count < 2)
+    if (index < 0 || !(index < g_areas->count) || g_level_frame_count < 2)
         return 0;
-    g_areas[index + 1].mark = 10;
+    g_areas->areas[index].wanted_frames = 10;
     if (g_area_members[index]->count == 0)
         return 0;
     if (g_area_members[index]->count == 1) {

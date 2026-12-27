@@ -33,7 +33,7 @@ int map_update_overlay_pan_zoom(void)
         return 1;
     }
     mapState = &g_map_overlay_state;
-    if (*(int *)((u8 *)mapState + 0x24) == 0)
+    if (mapState->enabled == 0)
         return 0;
     if (mapState->loaded_level < 0)
         return 0;

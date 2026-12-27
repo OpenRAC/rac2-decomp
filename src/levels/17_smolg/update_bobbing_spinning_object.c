@@ -45,7 +45,7 @@ void UpdateBobbingSpinningObject(Moby *moby)
     if (vars->stopped == 1)
         return;
 
-    switch (vars->unk_14) {
+    switch (vars->step) {
     case 0:
         /* First update: pick the rise, the spin and a random point in the cycle. */
         vars->base_z = moby->position[2];
@@ -57,33 +57,33 @@ void UpdateBobbingSpinningObject(Moby *moby)
         vars->sound = -1;
         if (math_random_int_below(2)) {
             moby->position[2] += vars->rise;
-            vars->unk_14 = 3;
+            vars->step = 3;
         } else {
-            vars->unk_14 = 1;
+            vars->step = 1;
         }
-        vars->unk_18 = math_random_int_range(FloatToInt(vars->min_wait * 60.0f),
+        vars->step_time = math_random_int_range(FloatToInt(vars->min_wait * 60.0f),
                                     FloatToInt(vars->max_wait * 60.0f));
-        vars->unk_18 = math_random_int_range(0, vars->unk_18);
+        vars->step_time = math_random_int_range(0, vars->step_time);
         break;
 
     case 1:
         /* Resting low. */
-        if (fast_dec_word_timer(&vars->unk_18)) {
-            vars->unk_18 = FloatToInt(vars->rise_time * 60.0f);
-            vars->unk_14 = 2;
+        if (fast_dec_word_timer(&vars->step_time)) {
+            vars->step_time = FloatToInt(vars->rise_time * 60.0f);
+            vars->step = 2;
         }
         moby->position[2] = vars->base_z;
         break;
 
     case 2:
         /* Rising. */
-        if (fast_dec_word_timer(&vars->unk_18)) {
+        if (fast_dec_word_timer(&vars->step_time)) {
             moby->position[2] = vars->base_z + vars->rise;
-            vars->unk_14 = 3;
-            vars->unk_18 = math_random_int_range(FloatToInt(vars->min_wait * 60.0f),
+            vars->step = 3;
+            vars->step_time = math_random_int_range(FloatToInt(vars->min_wait * 60.0f),
                                         FloatToInt(vars->max_wait * 60.0f));
         } else {
-            ratio = IntToFloat(vars->unk_18) / (vars->rise_time * 60.0f);
+            ratio = IntToFloat(vars->step_time) / (vars->rise_time * 60.0f);
             moby->position[2] = vars->base_z +
                 vars->rise * (FastCos(ratio * DEG(180)) * 0.5f) +
                 vars->rise * 0.5f;
@@ -92,22 +92,22 @@ void UpdateBobbingSpinningObject(Moby *moby)
 
     case 3:
         /* Resting high. */
-        if (fast_dec_word_timer(&vars->unk_18)) {
-            vars->unk_18 = FloatToInt(vars->fall_time * 60.0f);
-            vars->unk_14 = 4;
+        if (fast_dec_word_timer(&vars->step_time)) {
+            vars->step_time = FloatToInt(vars->fall_time * 60.0f);
+            vars->step = 4;
         }
         moby->position[2] = vars->base_z + vars->rise;
         break;
 
     case 4:
         /* Falling. */
-        if (fast_dec_word_timer(&vars->unk_18)) {
+        if (fast_dec_word_timer(&vars->step_time)) {
             moby->position[2] = vars->base_z;
-            vars->unk_14 = 1;
-            vars->unk_18 = math_random_int_range(FloatToInt(vars->min_wait * 60.0f),
+            vars->step = 1;
+            vars->step_time = math_random_int_range(FloatToInt(vars->min_wait * 60.0f),
                                         FloatToInt(vars->max_wait * 60.0f));
         } else {
-            ratio = IntToFloat(vars->unk_18) / (vars->fall_time * 60.0f);
+            ratio = IntToFloat(vars->step_time) / (vars->fall_time * 60.0f);
             moby->position[2] = vars->base_z +
                 vars->rise * (FastCos((1.0f - ratio) * DEG(180)) * 0.5f) +
                 vars->rise * 0.5f;

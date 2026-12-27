@@ -57,7 +57,7 @@ void start_equipped_item_animation_pal(void)
     blendDuration = duration;
     if (blendDuration < 0)
         blendDuration = 9;
-    hero_clear_slot_records();
+    hero_reset_idle_look();
     g_hero.idle_look_timer = math_random_int_range(75, 100);
     if (g_hero.state.control_mode == HERO_MODE_IDLE && g_hero.item_near_wall == 0) {
         g_hero.item_hold_anim = primary;

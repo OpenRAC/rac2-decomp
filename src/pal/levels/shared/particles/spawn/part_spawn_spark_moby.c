@@ -43,11 +43,11 @@ char *part_spawn_spark_moby_pal(Moby *moby, void *position, void *velocity, int 
             if (math_random_int_below(2)) { u8 first = vars->pictures; vars->pictures = vars->unk_4F; vars->unk_4F = first; }
             vars->is_wide = math_random_int_below(2);
             if ((u8)vars->is_wide) {
-                vars->size = math_random_float_range(0.2f, 0.3f);
-                vars->unk_54 = math_random_float_range(0.1f, 0.15f);
+                vars->half_width = math_random_float_range(0.2f, 0.3f);
+                vars->half_height = math_random_float_range(0.1f, 0.15f);
             } else {
-                vars->size = math_random_float_range(0.1f, 0.15f);
-                vars->unk_54 = math_random_float_range(0.2f, 0.3f);
+                vars->half_width = math_random_float_range(0.1f, 0.15f);
+                vars->half_height = math_random_float_range(0.2f, 0.3f);
             }
             red = math_random_int_range(100, 127);
             green = math_random_int_range(100, 127);

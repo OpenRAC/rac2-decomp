@@ -53,20 +53,20 @@ void UpdateTumbleAndFireStates(Moby *object)
             object->rot[1] = 0;
             frames = projectile_compute_flight_time(height,
                 *(float *)((arena_get_center_point(object->parent)) + 8),
-                state->unk_2A0[2], state->unk_2A0[3]);
+                state->throw_velocity[2], state->throw_velocity[3]);
             *(float *)((char *)(state) + 0x2B0) = (math_random_int_below(g_enemy_spin_random_range_l11) + 1) * 6.2831855f / frames;
             *(float *)((char *)(state) + 0x2B4) = (math_random_int_below(g_enemy_spin_random_range_l11) + 1) * 6.2831855f / frames;
-            state->unk_2B8 = (math_random_int_below(g_enemy_spin_random_range_l11) + 1) * (2 * PI) / frames;
+            state->spin_z = (math_random_int_below(g_enemy_spin_random_range_l11) + 1) * (2 * PI) / frames;
         }
         height = object->position[2];
         height -= g_enemy_height_step_l11;
         if (height >= *(float *)((arena_get_center_point(object->parent)) + 8)) {
-            FastVecAdd(pos, pos, state->unk_2A0);
-            state->unk_2A0[2] -= state->unk_2A0[3];
+            FastVecAdd(pos, pos, state->throw_velocity);
+            state->throw_velocity[2] -= state->throw_velocity[3];
             matrix_mul_vec3(before, g_enemy_local_offset_l11, object->rot_rows);
-            object->rot[0] = FastAddRotations(state->unk_2B0, object->rot[0]);
-            object->rot[1] = FastAddRotations(state->unk_2B4, object->rot[1]);
-            object->rot[2] = FastAddRotations(state->unk_2B8, object->rot[2]);
+            object->rot[0] = FastAddRotations(state->spin_x, object->rot[0]);
+            object->rot[1] = FastAddRotations(state->spin_y, object->rot[1]);
+            object->rot[2] = FastAddRotations(state->spin_z, object->rot[2]);
             euler_rotation_basis(object->rot_rows, object->rot);
             matrix_mul_vec3(after, g_enemy_local_offset_l11, object->rot_rows);
             FastVecSub(delta, before, after);
@@ -88,7 +88,7 @@ void UpdateTumbleAndFireStates(Moby *object)
             PlacePointWithPolarJitterFlat(g_enemy_aim_jitter_radius_l11, aim, target, 45, 2);
         }
         object->position[2] -= g_enemy_height_step_l11;
-        moby_turn_toward_target_and_step(object, aim, state->unk_2D4);
+        moby_turn_toward_target_and_step(object, aim, state->turn_speed);
         object->position[2] += g_enemy_height_step_l11;
         if (vec_distance_squared_xy(object->position, aim) < 4.84f && object->in_view) {
             object->anim_speed = 1;
@@ -112,7 +112,7 @@ void UpdateTumbleAndFireStates(Moby *object)
                     object->command = 1;
                     if (object->next_seq != 4)
                         anim_start_blended(object, 4, 0, 7);
-                    object->anim_speed = state->unk_2E4;
+                    object->anim_speed = state->anim_speed;
                     goto attack;
                 }
             }
@@ -148,7 +148,7 @@ attack:
     case 6:
         if (moby_enters_state(object))
             snd_play_from_class_bank(2, 0, object, 0xD4B);
-        result = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
+        result = moby_update_hit_reaction(object, &state->reaction.fade.timer);
         if (result & 2)
             moby_set_state(object, 4, 1);
         if (result & 1) {

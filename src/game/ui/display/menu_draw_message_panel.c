@@ -209,7 +209,7 @@ void menu_draw_message_panel(void)
             text = g_str_message_text;
             id1 = 0;
             id2 = 0;
-            if (flag_get_word()) {
+            if (autosave_failed_get()) {
                 id1 = 0x1137;
                 text = GetLocalizedString(TEXT_SAVE_FAILED_AUTOSAVE_OFF);
             } else {

@@ -14,7 +14,7 @@ extern char *g_moby_pool_start_l15[] __attribute__((sda));
 /* Stores the second argument into the record the lookup returned. */
 void moby_set_record_callback(int id, void *value)
 {
-    FlightMotion *record = moby_get_motion_data(id);
+    FlightMotion *record = moby_get_flight_motion(id);
 
     if ((void *)record != 0) {
         *(void **)&record->has_big_marker = value;
@@ -42,7 +42,7 @@ s32 CountActiveLinkedListObjects(char *list) {
         entry = (char *)(((*cursor & 0x7FFF) << 8) + (u32)objectBase);
         if ((entry->flags & MOBY_HAS_BLOCKS) != 0) {
             vars = entry->pvars;
-            info = moby_get_motion_data(entry);
+            info = moby_get_flight_motion(entry);
             if (*vars != 0 && info->is_active != 0 &&
                 threshold < *(float *)(*vars))
                 count++;

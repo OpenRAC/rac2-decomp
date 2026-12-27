@@ -48,7 +48,7 @@ extern s32 g_level_is_over __attribute__((sda));
 extern s32 g_next_level __attribute__((sda));
 extern s32 g_save_menu_flags;
 extern s32 g_pending_level_id;
-extern void flag_clear_word(void);
+extern void autosave_failed_clear(void);
 
 /* Ends the level and names the next one, -1 for none. Saves the game when asked. */
 void level_leave_for(int newValue, int refresh)
@@ -65,7 +65,7 @@ void level_leave_for(int newValue, int refresh)
         g_save_menu_flags &= ~SAVE_FLAG_SAVED;
     }
     if (refresh != 0) {
-        flag_clear_word();
+        autosave_failed_clear();
         MemcardSave(0, g_pending_level_id);
     }
 }

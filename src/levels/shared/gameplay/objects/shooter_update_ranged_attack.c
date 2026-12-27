@@ -10,15 +10,16 @@
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShooterVars {
-    /* 0x00 */ u8 pad_00[0x90];
+    /* 0x000 */ u8 pad_000[0x90];
     /* 0x90 */ f32 unk_90;
-    /* 0x94 */ u8 pad_94[0x18C];
+    /* 0x094 */ u8 pad_094[0x18C];
     /* 0x220 */ f32 target[4];
     /* 0x230 */ void *unk_230;
     /* 0x234 */ u8 pad_234[0x15E];
     /* 0x392 */ u16 cooldown;
     /* 0x394 */ s16 unk_394;
     /* 0x396 */ u16 delay;
+    /* 0x39D */ u8 timer_39D;
 } ShooterVars;
 
 extern float g_shooter_attack_distance __attribute__((sda));

@@ -53,13 +53,13 @@ void muckdweller_update(Moby *obj)
         muckdweller_init(obj);
         break;
     case MUCKDWELLER_WAITS:
-        if (state->unk_3D0) {
+        if (state->starts_hidden) {
             obj->flags |= MOBY_HIDDEN;
             obj->collision = 0;
             obj->in_view = 0;
         }
         if (state->aim.found == 1 && FastDecTimer(&state->timer_3D4)) {
-            if (state->unk_3D0) {
+            if (state->starts_hidden) {
                 muckdweller_find_farthest_anchor(obj, pos);
                 FastVecSub(delta, pos, obj->position);
                 rate = PER_SEC(2);
@@ -252,7 +252,7 @@ void muckdweller_update(Moby *obj)
         break;
     }
     case MUCKDWELLER_IS_HIT:
-        result = moby_dispatch_action_by_kind(obj, &state->reaction.fade.timer);
+        result = moby_update_hit_reaction(obj, &state->reaction.fade.timer);
         if (result & 1)
             moby_set_state(obj, 0, MUCKDWELLER_DIES);
         else if (result & 2) {

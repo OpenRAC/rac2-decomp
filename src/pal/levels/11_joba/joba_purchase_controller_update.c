@@ -76,17 +76,17 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         if ((&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price < g_player_bolts) {
             moby_set_state(moby, 4, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
-            module_call_table_handler(150);
+            hud_show_bolts_for_l00(150);
             text_print_localized_formatted(0x130E, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key(moby);
         }
         break;
     case 4:
         if (g_player_bolts < (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price) {
-            module_call_table_handler(150);
+            hud_show_bolts_for_l00(150);
             moby_set_state(moby, 3, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
-            module_call_table_handler(150);
+            hud_show_bolts_for_l00(150);
             text_print_localized_formatted(0x130D, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key(moby);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l11, 0x6C)) {
@@ -108,7 +108,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
             if (moby->group != 0xFF) moby_set_group_command(moby->group, 1);
             if (!g_has_levitator) {
                 g_player_bolts = g_player_bolts - (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
-                module_call_table_handler(150);
+                hud_show_bolts_for_l00(150);
                 give_item(8);
             }
             record_index = *(int *)(vars + 0x124);

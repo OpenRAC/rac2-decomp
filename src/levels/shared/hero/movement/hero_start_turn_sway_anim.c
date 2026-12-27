@@ -27,7 +27,7 @@ extern int fast_bsphere_check(void *, float);
 extern int fast_dec_word_timer(void *);
 extern float fast_subtract_rotations(float, float);
 extern void mat_get_euler_angles(void *source, void *angles);
-extern void math_store_angle_update_result(struct Moby *object, void *angle, int arg_a, int arg_b, float delta);
+extern void moby_pulse_glow(struct Moby *object, void *angle, int arg_a, int arg_b, float delta);
 extern void multiply_matrix(void *, void *, void *);
 extern int point_in_path_xy(void *point, void *verts, int count);
 extern void vec_set_length_xy(void *, void *, float);
@@ -64,7 +64,7 @@ extern int g_current_game_mode_alt[] __attribute__((sda));
 extern unsigned char g_multiplier_kills MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
 extern char g_impact_queue_l04[];
-extern void hero_clear_tracked_slots(void);
+extern void hero_stop_slot_sounds(void);
 extern void hero_build_relative_point(void *,int,float,float,float);
 extern s32 hero_set_move_state_l04(int,int);
 extern Impact *moby_get_hit(void *,int,int);
@@ -146,7 +146,7 @@ int hero_check_surface_contact(int update) {
     }
     g_hero.damage_source_moby = surface_entry->source;
     if (!update) return 1;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     is_special = 0;
     if (surface_entry->has_push & 1) {
         qcopy(&delta, surface_entry->push);
@@ -498,7 +498,7 @@ extern MobList g_level_update_mob_list;
 
 /* Walks the list of mobs: the ones of type 0xE29 get the 0x800 flag, the ones of type
    0xD54 are handed to ship_update_parts, and the ones of type 0xFA0 with a 0x68 pointer
-   get that pointer's block (from +0xC) to math_store_angle_update_result. */
+   get that pointer's block (from +0xC) to moby_pulse_glow. */
 void level_update_mob_list_by_type(void) {
     s32 i;
 
@@ -513,7 +513,7 @@ void level_update_mob_list_by_type(void) {
             ship_update_parts(mob);
         }
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && mob->pvars != 0) {
-            math_store_angle_update_result(mob, (void *)((u8 *)(u32)mob->pvars + 0xC), 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
+            moby_pulse_glow(mob, (void *)((u8 *)(u32)mob->pvars + 0xC), 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
         }
     }
 }

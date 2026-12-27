@@ -17,12 +17,12 @@ s32 moby_move_keeping_transform(Moby *object, void *arg)
     float extra[4] __attribute__((aligned(16)));
     s32 r;
 
-    if (state->unk_3E4)
+    if (state->avoids_others)
         muckdweller_mark_nearby_objects(object, matrix, extra);
     qcopy(position, object->position);
     r = moby_turn_toward_target_l01(object, arg);
     moby_follow_attached(object, position);
-    if (state->unk_3E4)
+    if (state->avoids_others)
         muckdweller_clear_marked_objects(matrix, extra);
     return r;
 }

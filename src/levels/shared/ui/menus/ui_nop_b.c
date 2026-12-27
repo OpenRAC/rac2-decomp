@@ -11,7 +11,7 @@ extern void func_L00_00430948_3(char *p, float a, float b);
 
 extern volatile unsigned char g_toggle_option_a __attribute__((sda));
 
-extern volatile unsigned char g_subtitles_option __attribute__((sda));
+extern unsigned char g_subtitles_option __attribute__((sda));
 
 
 extern void func_L00_00430948_1 (char *object, float x, float y);
@@ -20,9 +20,9 @@ extern void func_L00_00430948_1 (char *object, float x, float y);
 extern void func_L00_00430948_2(char *p, float a, float b);
 
 
-extern volatile unsigned char D_001A7BB2_1 __attribute__((sda));
+extern volatile unsigned char g_vibration_option __attribute__((sda));
 
-extern volatile unsigned char g_quick_select_pauses __attribute__((sda));
+extern unsigned char g_quick_select_pauses __attribute__((sda));
 
 /* Does nothing. */
 void ui_nop_b_l00(void)
@@ -183,7 +183,7 @@ int controls_screen_update_l00(char *page, int buttons)
         snd_play_from_global_bank(4, 0, 0);
         switch (*(int *)(page + 0x2A8)) {
         case 0:
-            D_001A7BB2_1 = D_001A7BB2_1 == 0;
+            g_vibration_option = g_vibration_option == 0;
             break;
         case 1:
             g_quick_select_pauses = g_quick_select_pauses == 0;

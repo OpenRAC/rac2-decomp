@@ -49,7 +49,11 @@ typedef struct NotakPathGunnerVars {
     /* 0x270 */ s32 path;
     /* 0x274 */ s32 current_path;
     /* 0x278 */ s32 stuck_frames;
-    /* 0x27C */ u8 pad_27C[0x14];
+    /* 0x27C */ u8 pad_27C[0x4];
+    /* 0x280 */ f32 bob_a;
+    /* 0x284 */ f32 bob_b;
+    /* 0x288 */ f32 wobble_x;
+    /* 0x28C */ f32 wobble_y;
     /* 0x290 */ f32 speed;
     /* 0x294 */ u8 pad_294[0x4];
     /* 0x298 */ f32 normal_speed;

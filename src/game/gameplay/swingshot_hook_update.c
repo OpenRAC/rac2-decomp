@@ -218,7 +218,7 @@ typedef struct {
 } SupportHit;
 typedef struct { int pad[3], state; } SupportPathEntry;
 typedef struct { int count, pad[3]; SupportPathEntry entries[1]; } SupportPath;
-extern int g_slot_play_counters[] MACRO_ADDR;
+extern int g_deaths_in_mission[] MACRO_ADDR;
 extern CollisionHit g_collision_hit;
 extern SupportPath *g_paths[];
 extern int moby_is_in_special_class_range(void *);
@@ -250,7 +250,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
         if (moby->oclass == MOBY_CLASS_CRATE && math_random_int_below(2) != 0 && moby->rotation[0] == 0.0f && moby->rotation[1] == 0.0f) {
             moby->rotation[2] = FastAddRotations(moby->rotation[2], DEG(90));
         }
-        if ((moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) && moby->mission != MISSION_NONE && g_slot_play_counters[moby->mission] < vars->death_count) {
+        if ((moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) && moby->mission != MISSION_NONE && g_deaths_in_mission[moby->mission] < vars->death_count) {
             DeleteMoby(moby);
             return;
         }
@@ -291,7 +291,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
             if (moby->oclass == MOBY_CLASS_CRATE && math_random_int_below(2) != 0 && moby->rotation[0] == 0.0f && moby->rotation[1] == 0.0f) {
                 moby->rotation[2] = FastAddRotations(moby->rotation[2], DEG(90));
             }
-            if ((moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) && moby->mission != MISSION_NONE && g_slot_play_counters[moby->mission] < vars->death_count) {
+            if ((moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) && moby->mission != MISSION_NONE && g_deaths_in_mission[moby->mission] < vars->death_count) {
                 DeleteMoby(moby);
             } else {
                 member_flags = vars->flags;
@@ -434,7 +434,7 @@ void emitter_get_slot_position(Moby *emitter, float *position, int index)
     char offset[16];
     NanotechBallVars *pvars = emitter->pvars;
     char *slot_particle;
-    math_apply_axis_rotation_to_quat(offset, g_nanotech_ball_slot_offsets_l00[index], (char *)pvars + 0x20, pvars->spin);
+    math_apply_axis_rotation_to_quat(offset, g_nanotech_ball_slot_offsets_l00[index], pvars->spin_axis, pvars->spin);
     slot_particle = ((SolEmitterData *)pvars)->entries[index];
     if (slot_particle && emitter->state == 2)
         vec_scale_to_length(offset, offset, *(float *)(slot_particle + 0x28));

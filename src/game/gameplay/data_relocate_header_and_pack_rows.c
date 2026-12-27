@@ -286,7 +286,7 @@ int pickup_start_fly_to_target(Moby *moby, Moby *target, float side_angle, float
         side_angle = math_random_float_range(-30.0f, 30.0f) * DEG(1);
     if (lift_angle == 0.0f)
         lift_angle = math_random_float_range(zero, 30.0f) * DEG(1);
-    velocity = vars->pad_20;
+    velocity = vars->velocity;
     if (moby->state == 3) {
         euler_rotation_basis((char *)&axis, vars->axis);
         vec_scale_to_length(velocity, (char *)&m2, PER_SEC(8));
@@ -297,7 +297,7 @@ int pickup_start_fly_to_target(Moby *moby, Moby *target, float side_angle, float
     vars->target = target;
     FastVecSub((char *)&to_target, target->position, moby->position);
     /* From here on this points at the spin vector in the pvars. */
-    vars = &vars->pad_20[16];
+    vars = vars->spin;
     FastVecCross((char *)&axis, velocity, (char *)&to_target);
     vec_scale_to_length(vars, (char *)&axis, 1.0f);
     math_build_axis_angle_quat(vars, vars, PER_SEC(DEG(720)));
@@ -597,7 +597,7 @@ void gfx_init_effect_packet(WorldQuad *packet)
 void projectile_draw_effects(Moby *owner)
 {
     PickupFlightVars *vars = owner->pvars;
-    if (fast_dec_word_timer(&vars->pad_20[36]) == 0)
+    if (fast_dec_word_timer(&vars->delay) == 0)
         gfx_draw_twin_beam_strips(owner);
     projectile_move_owner_entries(owner);
 }
@@ -785,7 +785,7 @@ void projectile_cleanup_table_2(void) {
 }
 
 /* Draws the thrown object trail effects unless the object is hidden. */
-void projectile_draw_effects_2(Moby *owner) { PickupFlightVars *vars = owner->pvars; if (fast_dec_word_timer(&vars->pad_20[36]) != 0) return; gfx_draw_twin_beam_strips_2(owner); }
+void projectile_draw_effects_2(Moby *owner) { PickupFlightVars *vars = owner->pvars; if (fast_dec_word_timer(&vars->delay) != 0) return; gfx_draw_twin_beam_strips_2(owner); }
 
 /* Fills an effect packet with default corner positions, colours and drawing settings. */
 void gfx_init_effect_packet_2(WorldQuad *packet)

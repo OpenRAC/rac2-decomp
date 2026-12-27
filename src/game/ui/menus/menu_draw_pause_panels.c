@@ -122,7 +122,7 @@ void menu_draw_pause_panels(int mode)
                 gfx_setup_screen_copy_draw_state(lw,lh,0,1.0f);
                 gfx_draw_screen_rect_with_depth(0,0,1<<lw,1<<lh,g_menu_panel_fill_color,0,0);
                 result=panels[i]->draw(panels[i]);
-                gfx_run_screen_effect_setup();
+                gfx_begin_view();
             } else result=panels[i]->draw(panels[i]);
             VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX_FIXED | GS_BLEND_FIXED(128));
             VU1_addGSregister(GS_REG_TEST, 0x43);

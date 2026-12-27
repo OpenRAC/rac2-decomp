@@ -425,9 +425,9 @@ int point_in_path_xy(float *pos, float *points, int n) {
     return inside;
 }
 
-/* Fills in an effect record with two numbers and a scale, then resets it. */
 /* rac1-decomp src/overlays/shared/moby_ground_collision.c: initialize_hit_descriptor() */
-void part_init_effect_record(HitInfo *hit, Moby *source, int flags, float damage) {
+/* Fills in a hit: who sends it, its flags and its damage, without a push. */
+void hit_info_init(HitInfo *hit, Moby *source, int flags, float damage) {
     hit->source = source;
     hit->flags = flags;
     hit->damage = damage;

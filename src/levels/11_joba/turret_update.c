@@ -283,11 +283,11 @@ void TurretUpdate(Moby *moby) {
             vec_build_spherical_offset(&shot, g_turret_shot_radius_l11, moby->rot[2], vars->pitch);
             shot.v[2] += g_turret_shot_height_offset_l11;
             FastVecAdd(&muzzle, &tmp, &shot);
-            object_copy_vector_to_selected(&muzzle);
+            cam_set_pose_position(&muzzle);
             dir.v[0] = 0.0f;
             dir.v[1] = -vars->pitch;
             dir.v[2] = moby->rot[2];
-            cam_set_state_rotation(&dir);
+            cam_set_pose_rotation(&dir);
         }
         hud_add_moby_marker(moby, 1.0f, 0xFF0F0FFF, 0, 0xD, 0.0f, -1, 90.0f, 4);
         break;

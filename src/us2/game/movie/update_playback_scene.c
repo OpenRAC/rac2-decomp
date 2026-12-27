@@ -422,8 +422,8 @@ int UpdatePlaybackScene_us2(void)
             angle=fast_subtract_rotations(g_cuboids[0][state->cameraEnd].rotation[2],g_cuboids[0][state->cameraStart].rotation[2]);
             matrix[6]=angle*state->cameraBlend;
             matrix[6]=FastAddRotations(g_cuboids[0][state->cameraStart].rotation[2],matrix[6]);
-            object_copy_vector_to_selected(matrix);
-            cam_set_state_rotation(matrix+4);
+            cam_set_pose_position(matrix);
+            cam_set_pose_rotation(matrix+4);
         }
         if (state->curveIndex>=0) {
             MobyClass *classData;

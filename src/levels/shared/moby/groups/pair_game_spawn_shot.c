@@ -40,7 +40,7 @@ void *pair_game_spawn_shot(char *owner, void *position, void *velocity, void *pl
         VecQuad *dest = (VecQuad *)record->position;
         VecQuad *src = record->pvars;
 
-        *(int *)&record->parent = owner;
+        record->parent = owner;
         record->update_dist = 0xFF;
         record->command = (unsigned char)player;
         *dest = *(VecQuad *)position;

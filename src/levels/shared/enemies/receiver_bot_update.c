@@ -143,7 +143,7 @@ void receiver_bot_update(Moby *moby) {
         }
         break;
     case RECEIVER_BOT_IS_HIT: {
-        s32 hit_flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
+        s32 hit_flags = moby_update_hit_reaction(moby, &vars->reaction.fade.timer);
 
         if (hit_flags & 1) {
             SetDeathBits(moby, 0, 3);
@@ -310,8 +310,8 @@ void receiver_bot_update(Moby *moby) {
         angles[2] = fast_arc_tan(moby->position[0] - dir_vec[0], moby->position[1] - dir_vec[1]);
         angles[1] = -fast_arc_tan(vec_distance_xy(dir_vec, moby->position), moby->position[2] - dir_vec[2]);
         angles[0] = g_receiver_sway_angle * (FastSin(math_wrap_angle_to_pi(blend * (2 * PI))) * DEG(1));
-        object_copy_vector_to_selected(dir_vec);
-        cam_set_state_rotation(angles);
+        cam_set_pose_position(dir_vec);
+        cam_set_pose_rotation(angles);
         if (moby->behavior == RECEIVER_BOT_IS_CONTROLLED)
             cam_set_mode_state(1);
         break;

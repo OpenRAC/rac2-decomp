@@ -3,7 +3,7 @@
 #include "structs/menu_item.h"
 #include "structs/menu.h"
 
-extern int g_menu_entry_ids[];
+extern int g_visited_level_order[];
 extern LevelMenuText g_menu_source_entries[];
 extern char g_page_planet_missions[];
 extern MenuPageItem g_menu_entry_table[];
@@ -16,11 +16,11 @@ int menu_entries_init_from_table(MenuList *list)
 {
     int i, entry;
     int *levels;
-    for (i = 0; i < 28 && g_menu_entry_ids[i]; i++) {
+    for (i = 0; i < 28 && g_visited_level_order[i]; i++) {
         g_menu_entry_table[i].action = 3;
         g_menu_entry_table[i].page = g_page_planet_missions;
-        g_menu_entry_table[i].text = g_menu_source_entries[g_menu_entry_ids[i]].name;
-        g_menu_entry_table[i].subtext = g_menu_source_entries[g_menu_entry_ids[i]].subtext;
+        g_menu_entry_table[i].text = g_menu_source_entries[g_visited_level_order[i]].name;
+        g_menu_entry_table[i].subtext = g_menu_source_entries[g_visited_level_order[i]].subtext;
     }
     levels = g_map_id_list;
     g_menu_entry_table[i].text = 0;

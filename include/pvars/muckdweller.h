@@ -51,9 +51,9 @@ typedef struct MuckdwellerVars {
     /* 0x3BC */ s32 start_path;
     /* 0x3C0 */ s32 chase_path;
     /* 0x3C4 */ s32 ids[3];
-    /* 0x3D0 */ u8 unk_3D0;
-    /* 0x3D1 */ u8 unk_3D1;
-    /* 0x3D2 */ u8 unk_3D2;
+    /* 0x3D0 */ u8 starts_hidden;
+    /* 0x3D1 */ u8 starts_on_land;
+    /* 0x3D2 */ u8 starts_waiting;
     /* 0x3D3 */ u8 unk_3D3;
     /* 0x3D4 */ s16 timer_3D4;
     /* 0x3D6 */ s16 timer_3D6;
@@ -61,7 +61,7 @@ typedef struct MuckdwellerVars {
     /* 0x3DA */ s16 idle_frames;
     /* 0x3DC */ f32 turn_offset;
     /* 0x3E0 */ u8 pad_3E0[0x4];
-    /* 0x3E4 */ u8 unk_3E4;
+    /* 0x3E4 */ u8 avoids_others;
     /* 0x3E5 */ u8 pad_3E5[0x3];
     /* 0x3E8 */ f32 yaw_velocity;
     /* 0x3EC */ f32 pitch_velocity;

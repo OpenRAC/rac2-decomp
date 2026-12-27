@@ -127,7 +127,7 @@ extern int g_level_data_pointer __attribute__((sda));
 
 /* Writes the object's state byte (7 when arg0 is zero, 5 otherwise), lets the shared
  * updater run, then writes the caller's value in the object's slot - 10 when it is -1. */
-void global_object_start_pal(int is_active, int frames)
+void spider_bot_start_pal(int is_active, int frames)
 {
     Moby *moby = g_level_data_pointer;
     int duration = frames;

@@ -27,7 +27,7 @@ void hero_update_moby_from_hero(void)
     else
         hero_clear_pair_flag_bit_any();
     if (g_hero.vehicle_mode != HERO_AS_RECEIVER_BOT)
-        hero_set_objects_flag_bit();
+        hero_hide_mobys();
     g_hero.moby->hit_slot = 0xFF;
     mobyPtr = g_hero.moby;
     vec_copy(mobyPtr->position, &g_hero.motion);

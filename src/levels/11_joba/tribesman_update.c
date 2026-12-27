@@ -346,7 +346,7 @@ void tribesman_update_l11(Moby *moby)
             moby_step_controller(moby, (((char *)moby->position)),
                           fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
         }
-        action_flags = moby_dispatch_action_by_kind(moby, &pvars->reaction.fade.timer);
+        action_flags = moby_update_hit_reaction(moby, &pvars->reaction.fade.timer);
         if ((action_flags & 1) != 0) {
             --g_active_rider_count;
             SetDeathBits(moby, 0, 3);

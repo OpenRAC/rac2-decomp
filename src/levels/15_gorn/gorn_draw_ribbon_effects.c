@@ -253,7 +253,7 @@ void gorn_ship_init(Moby *moby)
     char *joint17_offset = &state->joint17_matrix[12];
     char *joint19_offset = &state->joint19_matrix[12];
     char *position = moby->position;
-    motion_data = moby_get_motion_data((unsigned char *)moby);
+    motion_data = moby_get_flight_motion((unsigned char *)moby);
     motion_data->max_health = FloatToInt(150.0f);
     space_enemy_spawn(moby, 1);
     state->info.health = 150.0f;
@@ -349,7 +349,7 @@ void gorn_ship_aim_parts(Moby *moby) {
     float matrix1[16], matrix2[16], to_camera[4], projection[4];
     float angle, dot;
     GornShipVars *state = moby->pvars;
-    FlightMotion *motion_data = moby_get_motion_data((unsigned char *)moby);
+    FlightMotion *motion_data = moby_get_flight_motion((unsigned char *)moby);
     *(VecQuad *)forward = 0; *(VecQuad *)up = 0; *(VecQuad *)side = 0;
     *(VecQuad *)axis1 = 0; *(VecQuad *)axis2 = 0;
     forward[0] = 1.0f; up[2] = 1.0f; side[1] = 1.0f;
@@ -451,7 +451,7 @@ void gorn_path_mover_fire_shots(char *moby) {
     int shot_index;
 
     vars = mover->pvars;
-    owner = moby_get_motion_data(moby);
+    owner = moby_get_flight_motion(moby);
     if (owner == 0) {
         return;
     }
@@ -498,7 +498,7 @@ void UpdateGornPathMover(char *object) {
         int index;
 
         DrawPath(mover, state->path, 0x8000FF00, 0x81, 1, 0.75f);
-        owner = moby_get_motion_data(mover);
+        owner = moby_get_flight_motion(mover);
         path = g_paths_l15[state->path];
         if (follower_has_reached_target(mover) != 0) {
             index = state->point_index;
@@ -535,7 +535,7 @@ void UpdateGornPathMover(char *object) {
 void gorn_path_mover_init(char *moby) {
     Moby *mover = moby;
     GornPathMoverVars *vars = mover->pvars;
-    FlightMotion *owner = moby_get_motion_data((unsigned char *)moby);
+    FlightMotion *owner = moby_get_flight_motion((unsigned char *)moby);
 
     owner->max_health = 100;
     space_enemy_spawn(mover, 1);

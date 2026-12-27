@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/blast_shell.h"
 #include "structs/camera.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -6,14 +7,6 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "structs/gs_packet.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BlastVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 scale_x;
-    /* 0x14 */ u8 pad_14[0x8];
-    /* 0x1C */ s32 brightness;
-} BlastVars;
 
 typedef float RippleVector[4] __attribute__((aligned(16)));
 typedef struct {
@@ -62,7 +55,7 @@ void blast_draw_ripple_mesh(Moby *object)
     int i;
     Moby *self = object;
     int index = 0;
-    BlastVars *vars = object->pvars;
+    BlastShellVars *vars = object->pvars;
     tex_index = g_blast_ripple_texture_index;
     tex_reg = GetEffectTextureDescriptor(tex_index);
     quad.gs[1] = tex_reg;
@@ -82,12 +75,12 @@ void blast_draw_ripple_mesh(Moby *object)
     vec_clear_128(matrix[0]);
     vec_clear_128(matrix[1]);
     vec_clear_128(matrix[2]);
-    scale_x = vars->scale_x * 0.0625f + 1.0f;
+    scale_x = vars->scale * 0.0625f + 1.0f;
     matrix[0][0] = scale_x;
-    scale_y = vars->scale_x * 0.0625f + 1.0f;
+    scale_y = vars->scale * 0.0625f + 1.0f;
     matrix[1][1] = scale_y;
     matrix[2][2] = 1.0f;
-    brightness = vars->brightness << 24;
+    brightness = vars->alpha << 24;
     base_colour = g_blast_ripple_base_color;
     colour = base_colour + brightness;
     quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = colour;
@@ -112,11 +105,11 @@ void blast_draw_ripple_mesh(Moby *object)
             clamped = height > 0.0f ? height : 0.0f;
             amount = clamped * (2.0f / 3.0f);
             swell = math_ease_out_quad(amount);
-            ripple = vars->scale_x * 1.5f;
+            ripple = vars->scale * 1.5f;
             swell *= ripple;
             swell *= 0.00825f;
             quad.vertices[i][2] += swell;
-            lift = vars->scale_x * 0.15f;
+            lift = vars->scale * 0.15f;
             quad.vertices[i][2] += lift;
             matrix_mul_vec3(quad.vertices[i], quad.vertices[i], moby->rot_rows);
             px = moby->position[0];

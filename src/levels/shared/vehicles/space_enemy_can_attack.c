@@ -22,7 +22,7 @@
 extern void DeleteMoby(void *object);
 extern unsigned int follower_get_state(void *owner);
 extern int moby_class_id_to_table_index(int class_id);
-extern FlightMotion *moby_get_motion_data(struct Moby *);
+extern FlightMotion *moby_get_flight_motion(struct Moby *);
 
 /* The gate's word at $gp-0x2B14 is a small index into a table of live sub-objects. */
 extern int g_space_attacking_kind_l05 __attribute__((sda));
@@ -44,7 +44,7 @@ extern void SpawnSpaceProjectile(char *, int, int, float, int, float, float, flo
 int space_enemy_can_attack(char *moby_arg)
 {
     Moby *moby = moby_arg;
-    FlightMotion *motion = moby_get_motion_data(moby_arg);
+    FlightMotion *motion = moby_get_flight_motion(moby_arg);
     SpaceMissionState *challenge_state = &g_space_mission_state_l05;
     int can_step = 1;
 
@@ -105,7 +105,7 @@ void moby_spawn_effect_once(Moby *moby)
     SpaceEnemyAndVars *pvars = moby->pvars;
     FlightMotion *motion;
 
-    motion = moby_get_motion_data(moby);
+    motion = moby_get_flight_motion(moby);
     if (motion == 0)
         return;
     if (motion->target == 0)
@@ -208,7 +208,7 @@ void homing_projectile_update_l05(Moby *moby)
         return;
     }
 
-    if (fast_dec_word_timer((char *)pvars + 0x28)) {
+    if (fast_dec_word_timer(&pvars->frames_left)) {
         vec_build_spherical_offset(target_point, 21.0f, math_random_angle(), math_random_angle());
         FastVecAdd(target_point, target_point, moby->position);
         if (CollLine(moby->position, target_point, 0, moby, 0))

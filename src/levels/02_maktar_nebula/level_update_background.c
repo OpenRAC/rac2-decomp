@@ -122,20 +122,20 @@ void armed_enemy_find_partner(Moby *self) {
     float nearestDist;
 
     if (self->state < 4) {
-        state->unk_2F6 = 0;
+        state->partner_state = 0;
         state->partner = 0;
         return;
     }
-    if (state->unk_2F6 == 1) {
+    if (state->partner_state == 1) {
         state->unk_2FA =
             weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->partner = state->aim.moby;
     } else if (arena_take_enemy_quota(self->parent, self->oclass) != MOBY_CLASS_RATCHET) {
-        state->unk_2F6 = 1;
+        state->partner_state = 1;
         state->unk_2FA =
             weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->partner = state->aim.moby;
-    } else if (state->unk_2F6 == 2 && state->partner != 0) {
+    } else if (state->partner_state == 2 && state->partner != 0) {
         ArmedEnemyVars *partnerState;
 
         partner = state->partner;
@@ -143,7 +143,7 @@ void armed_enemy_find_partner(Moby *self) {
         if (partner->state != MOBY_FREE) {
             if (partner->state != MOBY_DELETED) {
                 if (partner->behavior != 0) {
-                    if (partner->behavior != 1 && partnerState->unk_2F6 == 2 &&
+                    if (partner->behavior != 1 && partnerState->partner_state == 2 &&
                         partnerState->partner == self) {
                         state->unk_2FA = 2;
                         partnerState->unk_2FA = 2;
@@ -153,7 +153,7 @@ void armed_enemy_find_partner(Moby *self) {
             }
         }
         state->partner = 0;
-        state->unk_2F6 = 0;
+        state->partner_state = 0;
     } else {
         nearestDist = 1000.0f;
         nearestEntity = 0;
@@ -181,14 +181,14 @@ void armed_enemy_find_partner(Moby *self) {
             ArmedEnemyVars *bestState;
 
             state->partner = nearestEntity;
-            state->unk_2F6 = 2;
+            state->partner_state = 2;
             state->unk_2FA = 2;
             bestState = nearestEntity->pvars;
-            bestState->unk_2F6 = 2;
+            bestState->partner_state = 2;
             bestState->partner = self;
             bestState->unk_2FA = 2;
         } else {
-            state->unk_2F6 = 0;
+            state->partner_state = 0;
         }
     }
 }

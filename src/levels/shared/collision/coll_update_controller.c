@@ -44,7 +44,7 @@ int coll_update_controller(Moby *object, void *target, void *input) {
         data->blocked_frames = 0;
         data->anim_before_turn = 0xFF;
         data->inner_flags &= ~2;
-        *(int *)((char *)data + 0xB4) = 0;
+        data->turn_velocity = 0;
         qzero_nc(data->velocity);
     }
     data->last_frame = g_level_frame_count_l02;

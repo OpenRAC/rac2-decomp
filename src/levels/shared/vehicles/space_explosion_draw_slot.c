@@ -67,7 +67,7 @@ void space_explosion_draw_slot(Moby *moby)
      particle->spin=math_random_int_below(255);
      particle->blend=0x48;
      *(int *)(particle_data+4)=2;*(unsigned char *)(particle_data+0xA)=127;
-     *(unsigned char *)(particle_data+0xB)=*(unsigned char *)&particle->timer;
+     *(unsigned char *)(particle_data+0xB)=particle->timer;
     }
    }
   }

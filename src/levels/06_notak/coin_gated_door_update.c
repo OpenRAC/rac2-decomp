@@ -85,7 +85,7 @@ void coin_gated_door_update(Moby *moby)
             moby_set_state(moby,4,-1); break;
         }
         if(hero_is_reachable_for_count(moby,10,2.5f)) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_FOR_THE_TRANSMISSION,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
             level_apply_index_for_key(moby);
         }
@@ -95,10 +95,10 @@ void coin_gated_door_update(Moby *moby)
         int challenge = g_challenge_mode_flag;
         int coins = g_player_bolts;
         if(challenge ? coins<g_coin_door_costs.challenge : coins<g_coin_door_costs.normal) {
-            module_call_table_handler(180);moby_set_state(moby,3,-1);break;
+            hud_show_bolts_for_l00(180);moby_set_state(moby,3,-1);break;
         }
         if(hero_is_reachable_for_count(moby,10,2.5f)) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             text_print_localized_formatted(TEXT_BUY_TRANSMISSION_FOR_BOLTS,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
             level_apply_index_for_key(moby);
             if(g_pad_state.pressed&PAD_TRIANGLE) {
@@ -116,7 +116,7 @@ void coin_gated_door_update(Moby *moby)
         STUB_printf(g_str_coin_door_message);
         g_coin_door_flag=1;
         if(!g_visited_siberius) {
-            moby_mark_flag_and_append_to_list(7);snd_play_indexed(7);
+            level_set_visited(7);snd_play_indexed(7);
             {
                 int challenge = g_challenge_mode_flag;
                 int coins = g_player_bolts;
@@ -125,7 +125,7 @@ void coin_gated_door_update(Moby *moby)
                 else left=coins-g_coin_door_costs.normal;
                 g_player_bolts=left;
             }
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
         }
         if(vars->linked_moby!=-1) *(unsigned char *)((u8 *)g_moby_pool_start_l06 + ((vars->linked_moby<<8)+0xbc))=1;
         MemcardSave(0,-1);

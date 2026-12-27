@@ -15,7 +15,7 @@
 #include "structs/vector.h"
 #include "enums/item_id.h"
 extern int g_current_map_index __attribute__((sda));
-extern int g_menu_choice_table __attribute__((sda));
+extern int g_chosen_items __attribute__((sda));
 extern HeroIdleFidget g_hero_idle_choice_table[4];
 extern int g_hero_idle_block_flag;
 
@@ -82,7 +82,7 @@ int hero_choose_idle_anim(int *selected)
             sum -= one / (float)(int)(*(float *)((char *)table + choice * size + 0x58) * rate);
             if (sum < draw) break;
         }
-        if (g_menu_choice_table == 30 && g_weapon_table_l00[g_item_slot_to_record[ITEM_LANCER]].level == 0) {
+        if (g_chosen_items == 30 && g_weapon_table_l00[g_item_slot_to_record[ITEM_LANCER]].level == 0) {
             if (*selected == 1) *selected = 0x91;
             else if (*selected == 2) *selected = 0x92;
         }

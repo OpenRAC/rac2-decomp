@@ -4,13 +4,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern int g_pickup_message_kind __attribute__((sda));
+extern int g_pickup_message_kind;
 
-extern int D_L22_001B2AC8_2;
-
-extern int g_pickup_message_amount __attribute__((sda));
-
-extern int D_L22_001B2ACC_2;
+extern int g_pickup_message_amount;
 
 extern int g_pickup_message_timer;
 
@@ -59,7 +55,7 @@ int pickup_apply_to_ship(Moby *obj, void *unused, int mode, int flag) {
                 if (lim < entry->ammo + step)
                     g_pickup_message_amount = lim - entry->ammo;
                 else
-                    D_L22_001B2ACC_2 = step;
+                    g_pickup_message_amount = step;
             }
             entry->ammo = entry->ammo + state->ammo_step;
             if (state->ammo_max < entry->ammo)
@@ -75,7 +71,7 @@ int pickup_apply_to_ship(Moby *obj, void *unused, int mode, int flag) {
                 entry->second_ammo = state->second_ammo_max;
             result = 1;
             if (flag)
-                D_L22_001B2AC8_2 = 2;
+                g_pickup_message_kind = 2;
         }
         break;
     }

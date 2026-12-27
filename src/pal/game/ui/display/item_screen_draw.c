@@ -90,7 +90,7 @@ void gadget_screen_init_pal(UiGadgetScreen *self, UiPool *owner)
     self->enabled = 1;
     self->position[0] = 250.0f;
     self->position[1] = 207.0f;
-    sprite_init((char *)self + 0x0, g_menu_widget_desc_first, owner);
+    sprite_init(&self->back, g_menu_widget_desc_first, owner);
     sprite_init(&self->inner, g_menu_widget_desc_second, owner);
     sprite_init(&self->frame, g_menu_widget_desc_third, owner);
     sprite_init(&self->border, g_menu_widget_desc_fourth, owner);
@@ -103,7 +103,7 @@ void gadget_screen_init_pal(UiGadgetScreen *self, UiPool *owner)
     label_init_pal(&self->group_titles[3], g_selection_menu_widget_defaults_c, owner);
     label_init_pal(&self->title, g_menu_hud_desc_title, owner);
     label_init_pal(&self->name_label, g_menu_hud_label_desc_alt, owner);
-    *widget_get_colors((char *)self + 0x0) = 0x60442d00;
+    *widget_get_colors(&self->back) = 0x60442d00;
     *widget_get_colors(&self->frame) = 0x55f0c070;
     *widget_get_colors(&self->border) = 0x55f0c070;
     *widget_get_colors(&self->panel) = 0x55f0c070;
@@ -114,7 +114,7 @@ void gadget_screen_init_pal(UiGadgetScreen *self, UiPool *owner)
     *widget_get_colors(&self->group_titles[1]) = 0x80f0f0f0;
     *widget_get_colors(&self->group_titles[2]) = 0x80f0f0f0;
     *widget_get_colors(&self->group_titles[3]) = 0x80f0f0f0;
-    sprite_set_image((char *)self + 0x0, g_ui[0]->images, 0x59);
+    sprite_set_image(&self->back, g_ui[0]->images, 0x59);
     sprite_set_image(&self->frame, g_ui[0]->images, 0x5b);
     sprite_set_image(&self->border, g_ui[0]->images, 0x5c);
     sprite_set_image(&self->panel, g_ui[0]->images, 0x5d);

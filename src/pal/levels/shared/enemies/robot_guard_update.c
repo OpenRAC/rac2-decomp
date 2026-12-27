@@ -121,7 +121,7 @@ void robot_guard_update_pal(Moby *moby) {
         int damage;
         float oldAngle = moby->rot[2];
         qcopy(&pos, moby->position);
-        damage = moby_dispatch_action_by_kind(moby, &state->reaction);
+        damage = moby_update_hit_reaction(moby, &state->reaction);
         if (state->move.velocity[2] >= g_robot_guard_time_limit * PAL_SPEED(PER_SEC(1))) {
             STUB_printf(g_str_debug_robot_guard);
             state->move.velocity[2] = 0;

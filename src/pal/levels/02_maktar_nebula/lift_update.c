@@ -133,14 +133,14 @@ void lift_update_l02_pal(Moby *object)
             }
         } else if ((g_level_frame_count_l02[0] & 0x3F) == 0) {
             float current;
-            side = (state->unk_BC + 1) & 1;
+            side = (state->stop + 1) & 1;
             record = &g_cuboids_l02[state->stops[side]];
             distance = vec_distance_xy(g_hero.motion.pos, record->position);
-            record = &g_cuboids_l02[state->stops[state->unk_BC]];
+            record = &g_cuboids_l02[state->stops[state->stop]];
             current = vec_distance_xy(g_hero.motion.pos, record->position);
             if (distance < current) {
                 s32 index;
-                state->unk_BC = side;
+                state->stop = side;
                 index = state->stops[side];
                 qcopy_nc(&state->start_position, g_cuboids_l02[index].position);
                 qcopy_nc(&state->start_rotation, g_cuboids_l02[index].rotation);
@@ -194,8 +194,8 @@ void lift_update_l02_pal(Moby *object)
         StepAngleTowardTarget(aim.f + 1, 0, -target, PAL_SPEED(PER_SEC(DEG(45))));
         target = fast_arc_tan(g_hero.motion.pos[0] - point.f[0], g_hero.motion.pos[1] - point.f[1]);
         StepAngleTowardTarget(aim.f + 2, 0, target, PAL_SPEED(PER_SEC(DEG(90))));
-        object_copy_vector_to_selected(&point);
-        cam_set_state_rotation(&aim);
+        cam_set_pose_position(&point);
+        cam_set_pose_rotation(&aim);
         {
             u16 previous = object->state_time;
             s32 ticks = previous + 1;
@@ -228,21 +228,21 @@ void lift_update_l02_pal(Moby *object)
             state->sound = -1;
             anim_start_immediate((s8 *)object, 2, 0);
             moby_set_state(object, 3, -1);
-            state->unk_BC = (state->unk_BC + 1) & 1;
+            state->stop = (state->stop + 1) & 1;
             {
-                s32 index = state->stops[state->unk_BC];
+                s32 index = state->stops[state->stop];
                 qcopy_nc(&state->start_position, g_cuboids_l02[index].position);
                 qcopy_nc(&state->start_rotation, g_cuboids_l02[index].rotation);
             }
             euler_rotation_basis(object->rot_rows, &state->start_rotation);
-            record = &g_cuboids_l02[state->launch_nodes[state->unk_BC]];
+            record = &g_cuboids_l02[state->launch_nodes[state->stop]];
             FastVecScale(&launch, record, -0.9f);
             FastVecAdd(&launch, &launch, record->position);
             qcopy_nc(&rotation, (record->rotation));
             hero_reset_position_and_direction_pal(&launch, &rotation, 0, 1);
             hero_start_target_state(record->position, 1, record->rotation[2]);
             cam_set_mode_state(0);
-            cam_reset_entry(state->cameras[state->unk_BC]);
+            cam_reset_entry(state->cameras[state->stop]);
             lift_apply_wobble_pal(object);
         }
         break;
@@ -258,5 +258,5 @@ void lift_update_l02_pal(Moby *object)
     if (object->in_view)
         lift_apply_wobble_pal(object);
     FastVecSub(&delta, object->position, &old_position);
-    moby_ride_from_poses(state->pad_020, &delta, &old_rotation, object->rot);
+    moby_ride_from_poses(state->ride.turn, &delta, &old_rotation, object->rot);
 }

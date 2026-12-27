@@ -67,7 +67,7 @@ void swamp_monster_apply_damage_pal(Moby *moby)
                         hit_record->hit_timer = hit_duration;
                         hit_record->health = hit_record->health - damage;
                         hit_record->hit_kind = state->info.hit_kind;
-                        *(s32 *)&hit_record->attacker = state->info.attacker;
+                        hit_record->attacker = state->info.attacker;
                         hit_record->attack_time = state->info.attack_time;
                     }
                     group_member->hit_slot = MOBY_NO_HIT;

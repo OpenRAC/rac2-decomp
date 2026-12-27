@@ -86,8 +86,8 @@ void robot_draw_trails(Moby *object)
         count, state, data->trail_age);
 }
 
-extern volatile int g_robot_glow_flash_param_a __attribute__((sda));
-extern volatile int g_robot_glow_flash_param_b __attribute__((sda));
+extern int g_robot_glow_flash_param_a __attribute__((sda));
+extern int g_robot_glow_flash_param_b __attribute__((sda));
 extern void gfx_draw_camera_facing_flash(char *, char *, float, int, int, int);
 /* Draws three glowing effects on the object. In some states it also draws the beam between its two points. */
 void robot_draw_glow_effects(Moby *object)

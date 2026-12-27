@@ -3,7 +3,7 @@
 #include "structs/ship_flight.h"
 #include "structs/camera.h"
 #include "structs/gs_packet.h"
-#include "pvars/part_spawn_explosion_burst_l16.h"
+#include "structs/explosion.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -37,7 +37,7 @@ char *stream_spawn_piece(char *position, char *rotation, float scale, float phas
     Moby *moby = CreateMoby(0x1226);
 
     if (moby != 0) {
-        PartL16SpawnExplosionBurstVars *vars;
+        ExplosionVars *vars;
 
         moby->update_dist = 0xFF;
         moby->draw_dist = 0x1FF;
@@ -48,7 +48,7 @@ char *stream_spawn_piece(char *position, char *rotation, float scale, float phas
         vars = moby->pvars;
         qcopy(moby->position, position);
         quaternion_to_rotation_basis(rotation, moby->rot_rows);
-        vars->unk_10 = phase;
+        vars->flash_step = phase;
         refresh_moby_spatial_bounds(moby);
     }
     return moby;
@@ -58,10 +58,10 @@ char *stream_spawn_piece(char *position, char *rotation, float scale, float phas
 void screen_flash_update(char *object)
 {
     char *context = object;
-    PartL16SpawnExplosionBurstVars *timers = *(char **)(context + 0x68);
+    ExplosionVars *timers = *(char **)(context + 0x68);
 
     if (FastDecTimer(timers) == 0) {
-        FastDecTimer(&timers->delay);
+        FastDecTimer(&timers->flash_frames);
         gfx_register_overlay_draw_callback(&screen_flash_and_glow_draw_any_3, context);
     } else {
         DeleteMoby(context);

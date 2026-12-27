@@ -137,7 +137,7 @@ void path_wandering_enemy_update_pal(Moby *self)
         if(dot< -PAL_SPEED(PER_SEC(2))) { if(self->next_seq!=10) anim_start_blended_pal(self,10,0,8); }
         else if(dot>PAL_SPEED(PER_SEC(2))) { if(self->next_seq!=9) anim_start_blended_pal(self,9,0,8); }
         else { if(self->next_seq!=7) anim_start_blended_pal(self,7,0,8); }
-        moby_start_effect_from_entry(self,fast_arc_tan(g_hero.motion.pos[0]-self->position[0],g_hero.motion.pos[1]-self->position[1]));
+        moby_turn_to_yaw(self,fast_arc_tan(g_hero.motion.pos[0]-self->position[0],g_hero.motion.pos[1]-self->position[1]));
         if(helper_has_live_object(&g_moby_pool_start_l12[st->linked_moby])) was0=1;
         if(helper_has_live_object(&g_moby_pool_start_l12[st->linked_moby_2])) was1=1;
         if(st->linked_moby!=-1) beam_restore_child_collision(&g_moby_pool_start_l12[st->linked_moby]);
@@ -150,7 +150,7 @@ void path_wandering_enemy_update_pal(Moby *self)
     }
     case FLYING_HOOK_IS_LET_GO:
         if(moby_enters_state(self)) { if(self->next_seq!=10) anim_start_blended_pal(self,10,0,8); }
-        moby_start_effect_from_entry(self,fast_arc_tan(g_hero.motion.pos[0]-self->position[0],g_hero.motion.pos[1]-self->position[1]));
+        moby_turn_to_yaw(self,fast_arc_tan(g_hero.motion.pos[0]-self->position[0],g_hero.motion.pos[1]-self->position[1]));
         spark_timer_restart_sound_pal(self);
         break;
     case FLYING_HOOK_IS_GONE:

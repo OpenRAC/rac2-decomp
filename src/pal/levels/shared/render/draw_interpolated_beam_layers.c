@@ -134,6 +134,6 @@ void DrawInterpolatedBeamLayers_pal(Moby *object)
         part_spawn_sprite_line(pos, direction, count2, width2, height2, extent2, color2);
     }
     UpdateBeamTrailParticles_pal(object);
-    if (hero_get_shield_value())
+    if (hero_get_shield_charge())
         gfx_draw_thruster_glow_pal(object);
 }

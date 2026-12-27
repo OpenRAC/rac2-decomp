@@ -177,7 +177,7 @@ enter_pause:
             moby_set_state(object, DAMOSEL_ROBOT_STANDS_ALERT, -1);
         break;
     case DAMOSEL_ROBOT_IS_HIT:
-        hit=moby_dispatch_action_by_kind(object, &vars->reaction.fade.timer);
+        hit=moby_update_hit_reaction(object, &vars->reaction.fade.timer);
         if ((object->seq==9 && math_random_int_below(30)==0) || (hit&1)) {
                 if (object->prev_state==6) protopet_increment_counter(object->parent);
                 SetDeathBits_pal(object, 0, 3);

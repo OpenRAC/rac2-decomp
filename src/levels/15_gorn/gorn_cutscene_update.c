@@ -123,11 +123,11 @@ void gorn_cutscene_update(Moby *moby)
         snd_clamp_copy_volumes();
         MemcardSave(0, -1);
         g_feltzin_challenge_data_l15--;
-        moby_switch(&g_moby_pool_start_l15[*(int *)&vars->unk_28], 1);
+        moby_switch(&g_moby_pool_start_l15[*(int *)&vars->next_moby], 1);
         g_gorn_message_counter = 0;
         g_gorn_cutscene_active_flag = 0;
         space_set_ship_stopped(1);
-        moby_mark_flag_and_append_to_list(0x10);
+        level_set_visited(0x10);
     } else if (fast_dec_word_timer(&vars->timer_6C) != 0) {
         space_reset_enemy_kinds();
         gorn_finish_challenge_stage(moby, 0);

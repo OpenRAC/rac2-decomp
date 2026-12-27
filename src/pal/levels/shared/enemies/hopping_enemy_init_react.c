@@ -8,9 +8,10 @@
 #include "structs/moby.h"
 #include "game/enemies.h"
 #include "pvars/hopping_enemy.h"
+#include "structs/area.h"
 extern int g_robot_kill_counter[3] __attribute__((sda));
 extern int g_spherical_world_l12 __attribute__((sda));
-extern char *g_areas_l12[3] __attribute__((sda));
+extern AreaList *g_areas_l12[3] __attribute__((sda));
 extern char g_spherical_world_center_l12[16] __attribute__((sda));
 extern CameraSystem g_camera_l12;
 extern float g_hopping_enemy_hop_rate __attribute__((sda));
@@ -36,9 +37,9 @@ void hopping_enemy_init_react_pal(Moby *obj) {
             vars->reaction.min_height=obj->position[2]-1.0f;
         }
         if (vars->area==-1) { DeleteMoby(obj); return; }
-        { char *v=g_areas_l12[0]+vars->area*0x30;
-        if (*(short *)((u8 *)v + 0x30)) {
-            vars->area_path=*(int *)((u8 *)*(char **)((u8 *)v + 0x3C));
+        { AreaList *v=AREA_LIST_AT(g_areas_l12[0], vars->area);
+        if (v->areas[0].path_count) {
+            vars->area_path=v->areas[0].paths[0];
             vars->move.area_path=vars->area_path;
         } else vars->area_path=-1; }
         vars->size=math_random_float_range(1.0f,1.333f);
@@ -48,8 +49,8 @@ void hopping_enemy_init_react_pal(Moby *obj) {
         vars->reaction.state=11; vars->reaction.behavior=3;
         vars->reaction.radius=0.2f; vars->reaction.height=0.2f; vars->reaction.bounce=0.4f;
         if(vars->area!=-1) {
-            char *v=g_areas_l12[0]+(vars->area*0x30+0x20);
-            if(v && *(short *)((u8 *)v + 0x10)>0) vars->reaction.area_path=*(int *)((u8 *)*(char **)((u8 *)v + 0x1C));
+            Area *v=&g_areas_l12[0]->areas[vars->area];
+            if(v && v->path_count>0) vars->reaction.area_path=v->paths[0];
         }
         vars->info.weight=3;
         vars->info.aim_height=0.333f;

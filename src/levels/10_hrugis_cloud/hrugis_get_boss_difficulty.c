@@ -58,7 +58,7 @@ int hrugis_get_boss_difficulty(void) {
 /* Sets up the beam moby: starts it in state 1, always drawn, and scaled up from its class. */
 void hrugis_beam_init(Moby *moby) {
     HrugisBeamVars *vars = moby->pvars;
-    FlightMotion *hero_info = moby_get_motion_data(moby);
+    FlightMotion *hero_info = moby_get_flight_motion(moby);
 
     hero_info->max_health = 2;
     space_enemy_spawn(moby, 1);
@@ -77,21 +77,21 @@ void hrugis_beam_init(Moby *moby) {
 void hrugis_boss_init(Moby *moby) {
     HrugisCloudBossVars *vars = moby->pvars;
 
-    moby_get_motion_data(moby)->max_health = 0x1E;
+    moby_get_flight_motion(moby)->max_health = 0x1E;
     space_enemy_spawn(moby, 1);
     vars->info.health = 30.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
-    vars->unk_2BC = math_random_angle();
-    vars->unk_2B8 = moby->position[2];
+    vars->bob_angle = math_random_angle();
+    vars->home_height = moby->position[2];
     vars->list_2C0 = 0;
     vars->list_2C4 = 0;
     vars->childpos = 0;
     moby->scale = moby->pclass->scale * 6.4f;
     vars->fire_delay = 0x21C;
-    vars->unk_2D0 = 0;
-    vars->unk_2CC = 0;
+    vars->bob_rate = 0;
+    vars->turn_rate = 0;
     moby->parts_left = 0xFF;
 }
 
@@ -101,20 +101,20 @@ void hrugis_update_sway_speed(Moby *moby) {
 
     switch (moby->state) {
     case 1:
-        vars->unk_2CC = vars->unk_2CC + DEG_PER_SEC_SQ(8);
-        vars->unk_2D0 = vars->unk_2D0 + DEG_PER_SEC_SQ(8);
-        if (vars->unk_2CC > PER_SEC(DEG(80)))
-            vars->unk_2CC = PER_SEC(DEG(80));
-        if (vars->unk_2D0 > PER_SEC(DEG(40)))
-            vars->unk_2D0 = PER_SEC(DEG(40));
+        vars->turn_rate = vars->turn_rate + DEG_PER_SEC_SQ(8);
+        vars->bob_rate = vars->bob_rate + DEG_PER_SEC_SQ(8);
+        if (vars->turn_rate > PER_SEC(DEG(80)))
+            vars->turn_rate = PER_SEC(DEG(80));
+        if (vars->bob_rate > PER_SEC(DEG(40)))
+            vars->bob_rate = PER_SEC(DEG(40));
         break;
     case 2:
-        vars->unk_2CC = vars->unk_2CC - 5.8177648e-05f;
-        vars->unk_2D0 = vars->unk_2D0 - 5.8177648e-05f;
-        if (vars->unk_2CC < 0.0f)
-            vars->unk_2CC = 0.0f;
-        if (vars->unk_2D0 < 0.0f)
-            vars->unk_2D0 = 0.0f;
+        vars->turn_rate = vars->turn_rate - 5.8177648e-05f;
+        vars->bob_rate = vars->bob_rate - 5.8177648e-05f;
+        if (vars->turn_rate < 0.0f)
+            vars->turn_rate = 0.0f;
+        if (vars->bob_rate < 0.0f)
+            vars->bob_rate = 0.0f;
         break;
     }
 }
@@ -139,7 +139,7 @@ void hanging_object_update(Moby *moby) {
         return;
     }
     UpdateAttachedObjectTransform(moby);
-    hero_info = (u8 *)moby_get_motion_data(vars->parent);
+    hero_info = (u8 *)moby_get_flight_motion(vars->parent);
     if (hero_info->target != 0)
         hanging_object_aim_joints(moby);
 }
@@ -267,7 +267,7 @@ void hanging_object_aim_joints(u8 *moby) {
     *(VecQuad *)x_axis = 0; *(VecQuad *)y_axis = 0; *(VecQuad *)z_axis = 0;
     *(VecQuad *)quat_a = 0; *(VecQuad *)quat_b = 0;
     x_axis[0]=1.0f; y_axis[2]=1.0f; z_axis[1]=1.0f; quat_a[2]=1.0f; quat_b[1]=1.0f;
-    hero_info = (u8 *)moby_get_motion_data(state->parent);
+    hero_info = (u8 *)moby_get_flight_motion(state->parent);
     if (state->mode) {
         manip_a = ((Moby *)state->parent)->pvars + 0x2F0;
         manip_b = ((Moby *)state->parent)->pvars + 0x330;
@@ -343,7 +343,7 @@ void cloud_puff_update(u8 *moby) {
 /* Sets up the cloud puff: starts it in state 1, always drawn, and gives it a small size. */
 void cloud_puff_init(Moby *moby) {
     u8 *vars = moby->pvars;
-    FlightMotion *hero_info = moby_get_motion_data(moby);
+    FlightMotion *hero_info = moby_get_flight_motion(moby);
 
     hero_info->max_health = 2;
     space_enemy_spawn(moby, 1);
@@ -379,7 +379,7 @@ void hrugis_init_flying_piece(Moby *moby) {
 
     moby->state = 1;
     moby->flags |= MOBY_OWN_MATRIX;
-    moby_get_motion_data(moby)->max_health = 10;
+    moby_get_flight_motion(moby)->max_health = 10;
     space_enemy_spawn(moby, 1);
     spot = &g_spheres_alt[g_space_mission_state_l10.arena_sphere];
     vars->effect_id = -1;
@@ -397,7 +397,7 @@ void hrugis_init_flying_piece(Moby *moby) {
    object is inactive */
 void hrugis_start_timed_effect(u8 *moby) {
     MissionTargetVars *vars = ((Moby *)moby)->pvars;
-    FlightMotion *hero_info = moby_get_motion_data(moby);
+    FlightMotion *hero_info = moby_get_flight_motion(moby);
     if (hero_info == 0) return;
     if (hero_info->target == 0) return;
     if (vars->sound != 0) return;
@@ -464,7 +464,7 @@ void pulsing_light_update_l10(Moby *moby) {
         }
         break;
     case 1:
-        moby_data = moby_get_motion_data(moby);
+        moby_data = moby_get_flight_motion(moby);
         level = g_current_map_index[0];
         moby_data->shows_marker = 0;
         if (level == LEVEL_HRUGIS_CLOUD && level_get_pending_value() == 2) {
@@ -483,7 +483,7 @@ void pulsing_light_update_l10(Moby *moby) {
 /* Sets up the pulsing light: starts it in state 1, always drawn, and scaled from its class. */
 void pulsing_light_init(Moby *moby) {
     u8 *vars = moby->pvars;
-    FlightMotion *hero_info = moby_get_motion_data(moby);
+    FlightMotion *hero_info = moby_get_flight_motion(moby);
 
     hero_info->max_health = 1;
     space_enemy_spawn(moby, 1);

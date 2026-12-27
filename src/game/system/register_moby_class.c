@@ -47,11 +47,6 @@ typedef struct PartList {
     u32 entries[1];      /* 0x48 */
 } PartList;
 
-/* What the render globals point at for the colour a new moby takes. */
-typedef struct ColorSrc {
-    u8 pad00[0x38];
-    u64 color;           /* 0x38 */
-} ColorSrc;
 
 /* A moby: the engine's object. */
 
@@ -155,7 +150,7 @@ void load_relocate_world_object_parts(void)
             if (g_hero.moby == 0) {
                 moby->light = 0x38383800000000ULL;
             } else {
-                moby->light = (((ColorSrc *)g_hero.moby))->color;
+                moby->light = g_hero.moby->light;
             }
             if (((PartList *)moby->pclass)->flag) {
                 moby->metal_dist = 0x18;

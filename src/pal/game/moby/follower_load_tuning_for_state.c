@@ -12,7 +12,7 @@ extern float g_follower_max_scale __attribute__((sda));
 /* Loads the follow speed, pull and range settings that match the follower's current state (PAL: scaled for 50 Hz). */
 void follower_load_tuning_for_state_pal(unsigned char *owner)
 {
-    FlightMotion *object = moby_get_motion_data(owner);
+    FlightMotion *object = moby_get_flight_motion(owner);
     int state;
 
     if (!object)

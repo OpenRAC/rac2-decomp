@@ -39,7 +39,7 @@ extern float g_beam_panel_float_table_gp[] SDATA(D_L12_001B1D10);
 extern u8 g_sweeping_beam_draw_callback[];
 extern void helper_clear_states(u8 *), beam_restore_child_collision(u8 *), helper_push_objects(u8 *);
 extern int tracked_object_is_open(void), second_tracked_object_is_open(void);
-extern void tracked_moby_set_state_pal(int, int), global_object_start_pal(int, int);
+extern void tracked_moby_set_state_pal(int, int), spider_bot_start_pal(int, int);
 
 /* Runs a beam that sweeps through its volume. It hurts the hero and the buddy when they stand in it, and plays a humming sound while the way is clear (PAL: 50 Hz timings). */
 void sweeping_beam_update_pal(Moby *self)
@@ -268,7 +268,7 @@ Destroy:
         if (math_fabs(*(float *)(candidate + 0x18) - g_cuboids_l12[state->index].position[2]) < 2.0f)
             delta[2] = g_cuboids_l12[state->index].position[2];
         if (IsPointInCuboid(delta, state->index))
-            global_object_start_pal(1, -1);
+            spider_bot_start_pal(1, -1);
     }
     gfx_add_draw_callback_first(g_sweeping_beam_draw_callback, self);
     helper_push_objects(self);

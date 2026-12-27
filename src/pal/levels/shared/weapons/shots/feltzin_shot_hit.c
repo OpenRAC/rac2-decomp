@@ -60,7 +60,7 @@ void feltzin_shot_hit_pal(Moby *obj, char *input, float *output)
                 particle->blend = 0x44;
                 *(int *)(particle_data + 4) = 2;
                 particle_data[0xA] = 127;
-                particle_data[0xB] = *(unsigned char *)((char *)particle + 0xA);
+                particle_data[0xB] = particle->timer;
             }
         }
     }

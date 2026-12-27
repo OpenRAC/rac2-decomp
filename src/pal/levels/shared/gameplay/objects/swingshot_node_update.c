@@ -60,7 +60,7 @@ void swingshot_node_update_l03_pal(Moby *object) {
             angle_pointer = &object->rot[2];
             angle = fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
                                   g_hero.motion.pos[1] - object->position[1]);
-            math_approach_target_with_direction_mode(angle_pointer, angle, 0.0025132746f, 0.0025132746f, 0.25132746f, (unsigned char *)state + 0x38, 0);
+            math_approach_target_with_direction_mode(angle_pointer, angle, 0.0025132746f, 0.0025132746f, 0.25132746f, &state->turn_velocity, 0);
             frame = g_level_frame_count_l03[0];
             if ((frame & 1) && object->in_view) {
                 direction = 1.0f;

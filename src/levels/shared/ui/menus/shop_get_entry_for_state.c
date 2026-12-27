@@ -11,7 +11,7 @@ extern WeaponRow g_weapon_table_l22[];
 
 
 /* Picks the shop entry the level's table names for the current progress state. */
-int shop_get_entry_for_state(int check)
+int hero_get_idle_anim_l22(int check)
 {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_CLANK:

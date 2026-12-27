@@ -100,7 +100,7 @@ void leviathan_update_us2(Moby *moby)
             }
         }
         idleTarget=(void *)vars->aim.moby;
-        moby_start_effect_from_entry(moby,fast_arc_tan(idleTarget->position[0]-moby->position[0],idleTarget->position[1]-moby->position[1]));
+        moby_turn_to_yaw(moby,fast_arc_tan(idleTarget->position[0]-moby->position[0],idleTarget->position[1]-moby->position[1]));
         break;
     }
     case LEVIATHAN_IS_ALERT:
@@ -120,7 +120,7 @@ void leviathan_update_us2(Moby *moby)
             vars->has_camera=1;
         }
         attackTarget=(void *)vars->aim.moby;
-        moby_start_effect_from_entry(moby,fast_arc_tan(attackTarget->position[0]-moby->position[0],attackTarget->position[1]-moby->position[1]));
+        moby_turn_to_yaw(moby,fast_arc_tan(attackTarget->position[0]-moby->position[0],attackTarget->position[1]-moby->position[1]));
         if (moby->state!=LEVIATHAN_SPITS) math_step_value_toward_target(&moby->position[2],&vars->rise_velocity,vars->target_z,PER_SEC_SQ(14),PER_SEC_SQ(14),PER_SEC(42));
         if (moby->state!=LEVIATHAN_SPITS && moby->state!=LEVIATHAN_EATS) {
             if (vec_distance_xy(moby->position,g_hero.motion.pos)<12.0f) vars->target_z=vars->surface_z-10.0f;
@@ -137,7 +137,7 @@ void leviathan_update_us2(Moby *moby)
     {
         Moby *dyingTarget;
         dyingTarget=(void *)vars->aim.moby;
-        moby_start_effect_from_entry(moby,fast_arc_tan(dyingTarget->position[0]-moby->position[0],dyingTarget->position[1]-moby->position[1]));
+        moby_turn_to_yaw(moby,fast_arc_tan(dyingTarget->position[0]-moby->position[0],dyingTarget->position[1]-moby->position[1]));
         if (moby->state!=LEVIATHAN_SPITS) math_step_value_toward_target(&moby->position[2],&vars->rise_velocity,vars->target_z,PER_SEC_SQ(1400),PER_SEC_SQ(1400),PER_SEC(42));
         /* fall through */
     }
@@ -300,7 +300,7 @@ void leviathan_update_us2(Moby *moby)
     {
         Moby *finalTarget;
         finalTarget=(void *)vars->aim.moby;
-        if (finalTarget && finalTarget->oclass==MOBY_CLASS_YETI) moby_start_effect_from_entry(vars->aim.moby,fast_arc_tan(moby->position[0]-finalTarget->position[0],moby->position[1]-finalTarget->position[1]));
+        if (finalTarget && finalTarget->oclass==MOBY_CLASS_YETI) moby_turn_to_yaw(vars->aim.moby,fast_arc_tan(moby->position[0]-finalTarget->position[0],moby->position[1]-finalTarget->position[1]));
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
             vars->target_z=vars->surface_z-4.0f;
             if (vars->sees_far!=1 && vars->sees_near!=1) {

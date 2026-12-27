@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/carrier_platform.h"
 #include "structs/path.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -12,14 +13,6 @@
 #include "game/render.h"
 #include "structs/moby.h"
 
-typedef struct {
-    float bobPhase, bobOffset, swayPhase, tiltPhase;
-    int platform, passenger, destination, timer, path, flags;
-    float riseTime, fallTime, rise;
-    int motionState, motionTimer;
-    float baseZ, minRise, maxRise, minWait, maxWait, spin;
-    int sound, source, stopped, idleSound;
-} CarrierVars;
 extern Moby *g_moby_pool_start_l17 MACRO_ADDR;
 extern int g_level_frame_count_l17[] __attribute__((sda));
 extern LevelPath *g_paths_l17[];
@@ -64,7 +57,7 @@ void UpdateCarrierPlatform(Moby *moby)
     color = flash ? 0x80FFFFFF : 0x80404040;
     moby->glow_color = color;
     if (moby->state == 0) {
-        vars->idleSound = -1;
+        vars->idle_sound = -1;
         if (vars->source != -1) {
             qcopy_nc(moby->position,g_moby_pool_start_l17[vars->source].position);
             moby->position[2] += g_carrier_z_step_a;
@@ -79,7 +72,7 @@ void UpdateCarrierPlatform(Moby *moby)
         }
         if (vars->platform != -1)
             g_moby_pool_start_l17[vars->platform].position[2] = moby->position[2] - g_carrier_height_offset_c - g_carrier_height_offset_a;
-        vars->baseZ = moby->position[2];
+        vars->base_z = moby->position[2];
         randomSpin = math_random_float_range(PER_SEC(DEG(15)),PER_SEC(DEG(45)));
         if (math_random_int_below(2)) randomSpin = -randomSpin;
         vars->spin = randomSpin;
@@ -94,54 +87,54 @@ void UpdateCarrierPlatform(Moby *moby)
         return;
     }
     if (vars->platform == -1) {
-        switch (vars->motionState) {
+        switch (vars->motion_state) {
         case 0:
-            vars->baseZ = moby->position[2];
-            vars->rise = math_random_float_range(vars->minRise,vars->maxRise);
-            if (math_random_int_below(2)) { moby->position[2] += vars->rise; vars->motionState=3; }
-            else vars->motionState=1;
-            lo=FloatToInt(vars->minWait*60.0f); hi=FloatToInt(vars->maxWait*60.0f);
-            vars->motionTimer=math_random_int_range(lo,hi);
-            vars->motionTimer=math_random_int_range(0,vars->motionTimer);
+            vars->base_z = moby->position[2];
+            vars->rise = math_random_float_range(vars->min_rise,vars->max_rise);
+            if (math_random_int_below(2)) { moby->position[2] += vars->rise; vars->motion_state=3; }
+            else vars->motion_state=1;
+            lo=FloatToInt(vars->min_wait*60.0f); hi=FloatToInt(vars->max_wait*60.0f);
+            vars->motion_timer=math_random_int_range(lo,hi);
+            vars->motion_timer=math_random_int_range(0,vars->motion_timer);
             break;
         case 1:
-            if (fast_dec_word_timer(&vars->motionTimer)) { vars->motionTimer=FloatToInt(vars->riseTime*60.0f); vars->motionState=2; }
-            moby->position[2]=vars->baseZ; break;
+            if (fast_dec_word_timer(&vars->motion_timer)) { vars->motion_timer=FloatToInt(vars->rise_time*60.0f); vars->motion_state=2; }
+            moby->position[2]=vars->base_z; break;
         case 2:
-            if (fast_dec_word_timer(&vars->motionTimer)) {
-                moby->position[2]=vars->baseZ+vars->rise; vars->motionState=3;
-                lo=FloatToInt(vars->minWait*60.0f); hi=FloatToInt(vars->maxWait*60.0f);
-                vars->motionTimer=math_random_int_range(lo,hi);
+            if (fast_dec_word_timer(&vars->motion_timer)) {
+                moby->position[2]=vars->base_z+vars->rise; vars->motion_state=3;
+                lo=FloatToInt(vars->min_wait*60.0f); hi=FloatToInt(vars->max_wait*60.0f);
+                vars->motion_timer=math_random_int_range(lo,hi);
             } else {
-                ratio=IntToFloat(vars->motionTimer)/(vars->riseTime*60.0f);
+                ratio=IntToFloat(vars->motion_timer)/(vars->rise_time*60.0f);
                 wave=FastCos(ratio*DEG(180));
                 half=0.5f;
-                moby->position[2]=vars->baseZ+vars->rise*(wave*half)+vars->rise*half;
+                moby->position[2]=vars->base_z+vars->rise*(wave*half)+vars->rise*half;
             } break;
         case 3:
-            if (fast_dec_word_timer(&vars->motionTimer)) { vars->motionTimer=FloatToInt(vars->fallTime*60.0f); vars->motionState=4; }
-            moby->position[2]=vars->baseZ+vars->rise; break;
+            if (fast_dec_word_timer(&vars->motion_timer)) { vars->motion_timer=FloatToInt(vars->fall_time*60.0f); vars->motion_state=4; }
+            moby->position[2]=vars->base_z+vars->rise; break;
         case 4:
-            if (fast_dec_word_timer(&vars->motionTimer)) {
-                moby->position[2]=vars->baseZ; vars->motionState=1;
-                lo=FloatToInt(vars->minWait*60.0f); hi=FloatToInt(vars->maxWait*60.0f);
-                vars->motionTimer=math_random_int_range(lo,hi);
+            if (fast_dec_word_timer(&vars->motion_timer)) {
+                moby->position[2]=vars->base_z; vars->motion_state=1;
+                lo=FloatToInt(vars->min_wait*60.0f); hi=FloatToInt(vars->max_wait*60.0f);
+                vars->motion_timer=math_random_int_range(lo,hi);
             } else {
-                ratio=IntToFloat(vars->motionTimer)/(vars->fallTime*60.0f);
+                ratio=IntToFloat(vars->motion_timer)/(vars->fall_time*60.0f);
                 wave=FastCos((1.0f-ratio)*DEG(180));
                 half=0.5f;
-                moby->position[2]=vars->baseZ+vars->rise*(wave*half)+vars->rise*half;
+                moby->position[2]=vars->base_z+vars->rise*(wave*half)+vars->rise*half;
             } break;
         }
-    } else moby->position[2]=vars->baseZ;
-    moby_bob(moby,&vars->bobPhase,&vars->bobOffset,bob,360.0f/g_carrier_bob_period*DEG_PER_SEC(1),moby->position[2]);
-    moby_wobble(moby,&vars->swayPhase,&vars->tiltPhase,g_carrier_sway_amplitude,360.0f/g_carrier_sway_period*DEG_PER_SEC(1),360.0f/g_carrier_tilt_period*DEG_PER_SEC(1));
+    } else moby->position[2]=vars->base_z;
+    moby_bob(moby,&vars->bob_phase,&vars->bob_offset,bob,360.0f/g_carrier_bob_period*DEG_PER_SEC(1),moby->position[2]);
+    moby_wobble(moby,&vars->sway_phase,&vars->tilt_phase,g_carrier_sway_amplitude,360.0f/g_carrier_sway_period*DEG_PER_SEC(1),360.0f/g_carrier_tilt_period*DEG_PER_SEC(1));
     moby->rot[2]=FastAddRotations(moby->rot[2],vars->spin);
     qzero(&offset); offset.f[2]=g_carrier_height_offset_c;
     matrix_mul_vec3(&offset,&offset,moby->rot_rows);
     add_vectors(&target,&offset,moby->position);
-    if ((Moby *)g_sound_state.voices[vars->idleSound].moby != moby || !g_sound_state.voices[vars->idleSound].state)
-        vars->idleSound=PlayMobySound(2,4,moby);
+    if ((Moby *)g_sound_state.voices[vars->idle_sound].moby != moby || !g_sound_state.voices[vars->idle_sound].state)
+        vars->idle_sound=PlayMobySound(2,4,moby);
     if (vars->platform == -1 || g_moby_pool_start_l17[vars->platform].oclass != MOBY_CLASS_COLOR_PULSE) return;
     gfx_add_draw_callback_first(DrawIndexedRibbonSegments,moby);
     if (vars->passenger == -1 || vars->path == -1 || vars->destination == -1) return;

@@ -98,7 +98,7 @@ void path_gunner_update(Moby *moby)
             break;
         case 3:
             ++vars->stuck_frames;
-            hit_flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
+            hit_flags = moby_update_hit_reaction(moby, &vars->reaction.fade.timer);
             if (hit_flags & 1) {
                 moby_set_state(moby, PATH_GUNNER_EXPLODES, -1);
             } else if (hit_flags & 2) {

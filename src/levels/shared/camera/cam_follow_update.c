@@ -269,7 +269,7 @@ void cam_follow_update(CameraMoby *camera_moby)
     int targetIndex;
     for(targetIndex=0;targetIndex<hit_count;targetIndex++) {
         TargetInfo *target_vars=moby_get_target_info(g_nearby_mobys_l00[targetIndex]);
-        if (target_vars && (float)*(unsigned char *)(&target_vars->unk_0B[2])!=0.0f) { state[4]=1;break; }
+        if (target_vars && (float)*(unsigned char *)(&target_vars->pushes_camera)!=0.0f) { state[4]=1;break; }
     }
     }
 }

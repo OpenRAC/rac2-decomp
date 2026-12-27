@@ -25,7 +25,7 @@ char *space_spawn_enemy_pal(int id, int flag)
             entry = (short *)list;
             do {
                 unsigned int offset = (*entry & 0x7FFF) << 8;
-                FlightMotion *v = moby_get_motion_data((u8 *)g_moby_pool_start_l05 + offset);
+                FlightMotion *v = moby_get_flight_motion((u8 *)g_moby_pool_start_l05 + offset);
                 if (v != 0 && v->is_active == 0) {
                     spawned = (u8 *)g_moby_pool_start_l05 + offset;
                     space_enemy_spawn_pal(spawned, flag);

@@ -10,7 +10,7 @@
 typedef struct TriggeredMoverVars {
     /* 0x00 */ s32 first_target;
     /* 0x04 */ s32 second_target;
-    /* 0x08 */ u8 pad_08[0x4];
+    /* 0x08 */ s32 delay;
     /* 0x0C */ void *target;
     /* 0x10 */ f32 start_position[4];
     /* 0x20 */ f32 last_goal;

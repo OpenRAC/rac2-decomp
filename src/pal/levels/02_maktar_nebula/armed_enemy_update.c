@@ -64,7 +64,7 @@ void armed_enemy_update_pal(Moby *self) {
         state->move.arrive_distance = 0.01f;
         state->move.gravity = PAL_ACCEL(PER_SEC_SQ(20));
         state->info.weight = 3;
-        state->info.unk_09 = 1;
+        state->info.is_living = 1;
         state->info.aim_height = 0.75f;
         if (math_random_int_below(2) == 0)
             self->flags |= MOBY_MIRRORED;

@@ -50,7 +50,7 @@ void space_enemy_aim_and_fire(Moby *obj)
         AttachManipulator(obj, 3, &state->joint3_part);
         return;
     }
-    sub = moby_get_motion_data(obj);
+    sub = moby_get_flight_motion(obj);
     if (!sub->is_active)
         return;
     one = 1;

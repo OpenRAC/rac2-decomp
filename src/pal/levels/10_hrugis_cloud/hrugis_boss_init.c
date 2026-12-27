@@ -13,20 +13,20 @@ extern void space_enemy_spawn_pal(u8 *moby, s32 a1);
 void hrugis_boss_init_pal(Moby *moby) {
     HrugisCloudBossVars *vars = moby->pvars;
 
-    moby_get_motion_data(moby)->max_health = 0x1E;
+    moby_get_flight_motion(moby)->max_health = 0x1E;
     space_enemy_spawn_pal(moby, 1);
     vars->info.health = 30.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
-    vars->unk_2BC = math_random_angle();
-    vars->unk_2B8 = moby->position[2];
+    vars->bob_angle = math_random_angle();
+    vars->home_height = moby->position[2];
     vars->list_2C0 = 0;
     vars->list_2C4 = 0;
     vars->childpos = 0;
     moby->scale = moby->pclass->scale * 6.4f;
     vars->fire_delay = 0x21C;
-    vars->unk_2D0 = 0;
-    vars->unk_2CC = 0;
+    vars->bob_rate = 0;
+    vars->turn_rate = 0;
     moby->parts_left = 0xFF;
 }

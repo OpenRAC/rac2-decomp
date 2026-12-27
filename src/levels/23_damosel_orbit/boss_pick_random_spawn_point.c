@@ -15,7 +15,7 @@ extern Moby *g_mothership_boss_moby __attribute__((sda));
 extern int *g_path_lists[];
 
 
-extern int mothership_is_value_not_in_slots(int);
+extern int mothership_is_not_scanned(int);
 
 extern void mothership_project_point_onto_surface(char *, float);
 
@@ -47,7 +47,7 @@ int boss_pick_random_spawn_point(char *outPos, int onlyAllowed, float heightOffs
             continue;
         if (onlyAllowed == 0)
             continue;
-        if (mothership_is_value_not_in_slots(slotIndex) == 0)
+        if (mothership_is_not_scanned(slotIndex) == 0)
             continue;
         break;
     }

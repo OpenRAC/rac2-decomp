@@ -31,8 +31,8 @@ extern void hrugis_launch_child_on_curve(u8 *);
 extern void *CreateEnergyStrip(void *,void *,s32,s32,u32,u32,f32,s32,s32,f32,f32,f32);
 extern Moby *g_moby_pool_start_l10 MACRO_ADDR;
 extern f32 g_boss_time_limit __attribute__((sda));
-extern s32 g_boss_flag_a __attribute__((sda));
-extern s32 g_boss_flag_b __attribute__((sda));
+extern s32 g_hover_turret_destroyed __attribute__((sda));
+extern s32 g_hover_turret_repaired __attribute__((sda));
 extern f32 g_boss_step_rate MACRO_ADDR;
 /* Update of the Hrugis boss moby. It floats and bobs, carries two objects and throws out
    smoke. When it is hit it drops them and sends a child flying along a curve at the player,
@@ -60,14 +60,14 @@ void hrugis_boss_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         moby->update_dist = 0xFF;
-        pvars->unk_2E0 = 1.0f;
+        pvars->curve_fraction = 1.0f;
         if (!state_get_stored_pointer_value())
             return;
         hrugis_boss_init(moby);
         if (pvars->unk_2B4)
             space_add_enemy_kind(moby, hrugis_init_group_states, 0, hrugis_release_group_effects);
-        g_boss_flag_a = 0;
-        g_boss_flag_b = 0;
+        g_hover_turret_destroyed = 0;
+        g_hover_turret_repaired = 0;
         g_boss_step_rate = 1.0f / (g_boss_time_limit * 60.0f);
         break;
     case 1:
@@ -78,16 +78,16 @@ void hrugis_boss_update(Moby *moby) {
         g_boss_time_limit = IntToFloat(hrugis_get_boss_difficulty()) * 2.5f + 30.0f;
         if (g_boss_time_limit > 60.0f)
             g_boss_time_limit = 60.0f;
-        motion_data = moby_get_motion_data(moby);
-        if (pvars->unk_2B0 != -1) {
+        motion_data = moby_get_flight_motion(moby);
+        if (pvars->target_sphere != -1) {
             motion_data->wants_side_offset = 1;
             bank = g_moby_pool_start_l10;
-            *(u8 **)(&motion_data->target) = (unsigned char *)&bank->bsphere[pvars->unk_2B0 * 64];
+            *(u8 **)(&motion_data->target) = (unsigned char *)&bank->bsphere[pvars->target_sphere * 64];
         }
         hrugis_update_sway_speed(moby);
-        moby->rot[2] = FastAddRotations(moby->rot[2], pvars->unk_2CC);
-        pvars->unk_2BC = FastAddRotations(pvars->unk_2BC, pvars->unk_2D0);
-        ((Vec4 *)moby->position)->f[2] = FastSin(pvars->unk_2BC) * 4.0f + pvars->unk_2B8;
+        moby->rot[2] = FastAddRotations(moby->rot[2], pvars->turn_rate);
+        pvars->bob_angle = FastAddRotations(pvars->bob_angle, pvars->bob_rate);
+        ((Vec4 *)moby->position)->f[2] = FastSin(pvars->bob_angle) * 4.0f + pvars->home_height;
         distance = fast_vec_dist(*(u8 **)(&motion_data->target) + 0x10, moby->position);
         qcopy(&probe, moby->position);
         probe.f[3] = moby->bsphere[3] * 0.00097656f;
@@ -120,31 +120,31 @@ void hrugis_boss_update(Moby *moby) {
         DeleteMoby(pvars->list_2C4);
         pvars->list_2C0 = 0;
         pvars->list_2C4 = 0;
-        pvars->unk_2E0 = 0;
+        pvars->curve_fraction = 0;
         moby->state = 2;
         hrugis_launch_child_on_curve(moby);
         break;
     case 2:
         hrugis_update_sway_speed(moby);
-        moby->rot[2] = FastAddRotations(moby->rot[2], pvars->unk_2CC);
-        pvars->unk_2BC = FastAddRotations(pvars->unk_2BC, pvars->unk_2D0);
-        ((Vec4 *)moby->position)->f[2] = FastSin(pvars->unk_2BC) * 4.0f + pvars->unk_2B8;
+        moby->rot[2] = FastAddRotations(moby->rot[2], pvars->turn_rate);
+        pvars->bob_angle = FastAddRotations(pvars->bob_angle, pvars->bob_rate);
+        ((Vec4 *)moby->position)->f[2] = FastSin(pvars->bob_angle) * 4.0f + pvars->home_height;
         if (pvars->childpos) {
-            motion_data = moby_get_motion_data(pvars->childpos);
+            motion_data = moby_get_flight_motion(pvars->childpos);
             if (!motion_data->is_active) {
                 pvars->timer = 600;
                 pvars->childpos = 0;
                 break;
             }
-            pvars->unk_2D4 += pvars->turn_speed;
-            if (pvars->unk_2D4 > PI) {
+            pvars->curve_angle += pvars->turn_speed;
+            if (pvars->curve_angle > PI) {
                 curve_t = g_boss_step_rate;
-                pvars->unk_2D4 = PI;
-                pvars->unk_2E0 += curve_t;
+                pvars->curve_angle = PI;
+                pvars->curve_fraction += curve_t;
             }
             child_pos = pvars->childpos->position;
             qcopy(&oldpos, child_pos);
-            curve_t = (FastCos(pvars->unk_2D4 - PI) + 1.0f) * 0.5f;
+            curve_t = (FastCos(pvars->curve_angle - PI) + 1.0f) * 0.5f;
             math_interpolate_cubic_vector_l00(child_pos, pvars->segment_start, pvars->segment_end, pvars->previous, pvars->point, curve_t);
             FastVecSub(&delta, pvars->childpos->position, &oldpos);
             if (FastVecLength(&delta) >= 0.0001f) {
@@ -174,23 +174,23 @@ void hrugis_boss_update(Moby *moby) {
                 math_interpolate_cubic_vector_l00(&tail_a, pvars->segment_start, pvars->segment_end, pvars->previous, pvars->point, IntToFloat(i) * 0.0625f);
                 math_interpolate_cubic_vector_l00(&tail_b, pvars->segment_start, pvars->segment_end, pvars->previous, pvars->point, IntToFloat(i + 1) * 0.0625f);
             }
-            if (pvars->unk_2E0 >= 1.0f) {
+            if (pvars->curve_fraction >= 1.0f) {
                 pvars->timer = 0;
                 moby->state = 1;
                 space_enemy_reset(pvars->childpos);
-                pvars->unk_2E0 = 1.0f;
+                pvars->curve_fraction = 1.0f;
                 pvars->childpos = 0;
-                motion_data = moby_get_motion_data(moby);
+                motion_data = moby_get_flight_motion(moby);
                 ((Vec4 *)&pvars->info.health)->f[0] = (f32)*(s32 *)(&motion_data->max_health);
-                g_boss_flag_b = 1;
+                g_hover_turret_repaired = 1;
             }
         } else if (fast_dec_word_timer(&pvars->timer)) {
             hrugis_launch_child_on_curve(moby);
         }
-        if (pvars->unk_2E0 <= 0.5f)
-            part_spawn_dark_smoke_radius(moby, 0, math_random_float_range(1.9f, 2.25f) - pvars->unk_2E0);
-        if (pvars->unk_2E0 <= 0.75f)
-            part_spawn_smoke_puff(moby, 0, math_random_float_range(2.0f, 3.0f) - pvars->unk_2E0);
+        if (pvars->curve_fraction <= 0.5f)
+            part_spawn_dark_smoke_radius(moby, 0, math_random_float_range(1.9f, 2.25f) - pvars->curve_fraction);
+        if (pvars->curve_fraction <= 0.75f)
+            part_spawn_smoke_puff(moby, 0, math_random_float_range(2.0f, 3.0f) - pvars->curve_fraction);
         break;
     }
     hrugis_update_sway_speed(moby);

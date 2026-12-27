@@ -134,7 +134,7 @@ void part_spawn_three_sparks(Moby *self)
         spark1->draw_range = FloatToInt(4.0f) + 0x70;
         *(s32 *)(payload + 4) = 2;
         payload[10] = 0xDF;
-        payload[11] = *(u8 *)&spark1->timer;
+        payload[11] = spark1->timer;
         spark1->blend = 0x44;
     }
     math_random_planar_offset(velocity, 0.5f);
@@ -146,7 +146,7 @@ void part_spawn_three_sparks(Moby *self)
         spark2->draw_range = FloatToInt(4.0f) + 0x70;
         *(s32 *)(payload + 4) = 2;
         payload[10] = 0xDF;
-        payload[11] = *(u8 *)&spark2->timer;
+        payload[11] = spark2->timer;
         spark2->blend = 0x48;
     }
     math_random_planar_offset(velocity, PER_SEC(20));
@@ -158,7 +158,7 @@ void part_spawn_three_sparks(Moby *self)
         spark2->draw_range = FloatToInt(4.0f) + 0x70;
         *(s32 *)(payload + 4) = 2;
         payload[10] = 0xDF;
-        payload[11] = *(u8 *)&spark2->timer;
+        payload[11] = spark2->timer;
         spark2->blend = 0x44;
     }
 }

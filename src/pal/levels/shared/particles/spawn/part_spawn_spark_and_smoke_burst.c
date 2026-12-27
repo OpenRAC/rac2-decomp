@@ -40,7 +40,7 @@ void part_spawn_spark_and_smoke_burst_pal(s32 owner, VecQuad *position, s32 skip
         while (piece_index < FloatToInt(intensity * 5.0f)) {
             piece_index += 1;
             piece = part_spawn_spinning_debris_pal(owner, &vectors, math_random_int_range(25, 50), 0, 0);
-            *(f32 *)((u8 *)piece + 0x2C) *= math_random_float_range(0.2f, 0.4f);
+            piece->scale *= math_random_float_range(0.2f, 0.4f);
         }
     }
 }

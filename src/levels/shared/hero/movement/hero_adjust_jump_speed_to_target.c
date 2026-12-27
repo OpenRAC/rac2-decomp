@@ -20,7 +20,7 @@ int hero_adjust_jump_speed_to_target(Moby *object, float lower, float target, fl
         return 0;
     control->last_frame = g_level_frame_count_l07;
     if (!(control->flags & 0x10))
-        moby_start_effect_from_entry(object, fast_arc_tan(control->velocity[0], control->velocity[1]));
+        moby_turn_to_yaw(object, fast_arc_tan(control->velocity[0], control->velocity[1]));
     coll_find_ground_below_object(object, control, 64.0f);
     current = moby_get_anim_value(object);
     if (object->seq == object->next_seq && lower <= current && current <= upper) {

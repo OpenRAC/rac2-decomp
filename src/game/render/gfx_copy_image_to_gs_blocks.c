@@ -31,15 +31,7 @@ extern s32 gfx_wait_paths_idle(s32, s32);
    0x00126288 in between.
 
    The resident write pointer at 0x001B3D08 is read ten times and stored three
-   times.  Two authored views of that one measured cell are needed and are the
-   qualified form here:
-     * the read view is volatile, so every use is a fresh load -- the retail
-       body re-loads the cell before every field store (aliasing through the
-       loaded pointer is not enough to force it: without the qualifier cc1
-       forwards a stored value into the next two reads);
-     * the write view is an ordinary pointer, so the store written before the
-       call is moved into the `jal` delay slot, which is where retail keeps it
-       (a volatile store is left in place).
+   times; retail loads it again before every field store.
    The bare symbols keep the address materialisation a per-site assembler job
    (`lui`+`lw` mid-stream, the single `$gp` form in a delay slot).
 
@@ -53,9 +45,7 @@ extern s32 gfx_wait_paths_idle(s32, s32);
    form inside the `.set nomacro` region cc1 emits for the `jal` delay slot.
    Nothing else about the body changed. */
 
-extern int *volatile D_L02_001B3D08_3 __attribute__((sda));
-
-extern int *D_L02_001B3D08_5 __attribute__((sda));
+extern int *g_dma_packet_cursor_l02 __attribute__((sda));
 
 extern void g_gfx_gs_image_packet_build(int *a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7);
 
@@ -98,27 +88,27 @@ void gfx_upload_image_to_gs_packets(int data, int vram_addr, int size)
     int data_offset = 0;
 
     while (remaining > 0) {
-        *(int *)(D_L02_001B3D08_3) = DMA_CNT(6);
-        *(int *)((char *)D_L02_001B3D08_3 + 4) = 0;
-        *(int *)((char *)D_L02_001B3D08_3 + 8) = 0;
-        *(int *)((char *)D_L02_001B3D08_3 + 0xC) = VIF_DIRECT(6);
+        *(int *)(g_dma_packet_cursor_l02) = DMA_CNT(6);
+        *(int *)((char *)g_dma_packet_cursor_l02 + 4) = 0;
+        *(int *)((char *)g_dma_packet_cursor_l02 + 8) = 0;
+        *(int *)((char *)g_dma_packet_cursor_l02 + 0xC) = VIF_DIRECT(6);
         {
-            int *next = (int *)((char *)D_L02_001B3D08_3 + 0x10);
-            D_L02_001B3D08_5 = next;
+            int *next = (int *)((char *)g_dma_packet_cursor_l02 + 0x10);
+            g_dma_packet_cursor_l02 = next;
             g_gfx_gs_image_packet_build(next, (short)((vram_addr + vram_offset) >> 8), 1, 1, 0, 0, 64, 64);
         }
         vram_offset += 16384;
         remaining -= 16384;
         {
-            int *p = D_L02_001B3D08_3;
+            int *p = g_dma_packet_cursor_l02;
             int off = data + data_offset;
             data_offset += 12288;
-            D_L02_001B3D08_5 = (int *)((char *)p + 0x60);
+            g_dma_packet_cursor_l02 = (int *)((char *)p + 0x60);
             *(int *)((char *)p + 0x60) = DMA_REF(768);
-            *(int *)((char *)D_L02_001B3D08_3 + 4) = off;
-            *(int *)((char *)D_L02_001B3D08_3 + 8) = 0;
-            *(int *)((char *)D_L02_001B3D08_3 + 0xC) = VIF_DIRECT(768);
-            D_L02_001B3D08_5 = (int *)((char *)D_L02_001B3D08_3 + 0x10);
+            *(int *)((char *)g_dma_packet_cursor_l02 + 4) = off;
+            *(int *)((char *)g_dma_packet_cursor_l02 + 8) = 0;
+            *(int *)((char *)g_dma_packet_cursor_l02 + 0xC) = VIF_DIRECT(768);
+            g_dma_packet_cursor_l02 = (int *)((char *)g_dma_packet_cursor_l02 + 0x10);
         }
     }
 }
@@ -153,24 +143,24 @@ long long tex_upload_blocks_return_setup(void *data, int destination, int width,
             int *next;
             int *cursor;
             int source;
-            *(int *)(D_L02_001B3D08_5) = DMA_CNT(6);
-            *(int *)((char *)D_L02_001B3D08_5 + 4) = 0;
-            *(int *)((char *)D_L02_001B3D08_5 + 8) = 0;
-            *(int *)((char *)D_L02_001B3D08_5 + 0xC) = VIF_DIRECT(6);
-            next = D_L02_001B3D08_5 + 4;
-            D_L02_001B3D08_5 = next;
+            *(int *)(g_dma_packet_cursor_l02) = DMA_CNT(6);
+            *(int *)((char *)g_dma_packet_cursor_l02 + 4) = 0;
+            *(int *)((char *)g_dma_packet_cursor_l02 + 8) = 0;
+            *(int *)((char *)g_dma_packet_cursor_l02 + 0xC) = VIF_DIRECT(6);
+            next = g_dma_packet_cursor_l02 + 4;
+            g_dma_packet_cursor_l02 = next;
             remaining -= block;
             g_gfx_gs_image_packet_build(next, (short)((destination + offset) >> 8), buffer_width >> 16,
                        0, 0, 0, image_width >> 16, 32);
-            cursor = D_L02_001B3D08_5;
+            cursor = g_dma_packet_cursor_l02;
             source = data + offset;
             offset += block;
-            D_L02_001B3D08_5 = cursor + 24;
+            g_dma_packet_cursor_l02 = cursor + 24;
             *(int *)((char *)cursor + 0x60) = dma_tag;
-            *(int *)((char *)D_L02_001B3D08_5 + 4) = source;
-            *(int *)((char *)D_L02_001B3D08_5 + 8) = 0;
-            *(int *)((char *)D_L02_001B3D08_5 + 0xC) = vif_tag;
-            D_L02_001B3D08_5 = (int *)((char *)D_L02_001B3D08_5 + 0x10);
+            *(int *)((char *)g_dma_packet_cursor_l02 + 4) = source;
+            *(int *)((char *)g_dma_packet_cursor_l02 + 8) = 0;
+            *(int *)((char *)g_dma_packet_cursor_l02 + 0xC) = vif_tag;
+            g_dma_packet_cursor_l02 = (int *)((char *)g_dma_packet_cursor_l02 + 0x10);
         } while (remaining > 0);
     }
     {
@@ -183,9 +173,7 @@ long long tex_upload_blocks_return_setup(void *data, int destination, int width,
     }
 }
 
-/* The guard reads the cell at 0x001B22C0/0x001B22C4: the read view is volatile (every use is a
-   fresh load), and the write of the initialiser's result is an ordinary store, which is what
-   leaves the first call's `lui` in the `bne` delay slot instead of duplicating it.  Both cells
+/* The guard reads the cells at 0x001B22C0/0x001B22C4.  Both cells
    are reached with retail's one-instruction macro form, so they carry the `sda` attribute. */
 extern int g_vif1_dma_handler_id __attribute__((sda));
 

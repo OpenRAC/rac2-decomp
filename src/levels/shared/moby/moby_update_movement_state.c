@@ -22,7 +22,7 @@ void moby_update_movement_state(Moby *moby)
     float target_point[4], up_offset[4], leader_forward[4], leader_side[4], leader_up[4];
     VecQuad axes[2];
     float basis_rows[4], basis_side[4], basis_up[4], bounds[4], rotated_offset[4];
-    FlightMotion *motion = moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_flight_motion(moby);
     Camera *hero;
     char *leader;
     float direction;
@@ -73,7 +73,7 @@ void moby_update_movement_state(Moby *moby)
                 qcopy(bounds, moby->position);
                 bounds[3] = 5;
                 if (fast_bsphere_check(bounds, 256.0f) == -1) {
-                    moby_release_motion_slot(moby);
+                    space_enemy_end_attack(moby);
                     follower_set_state(moby, 1);
                 }
             }
@@ -83,13 +83,13 @@ void moby_update_movement_state(Moby *moby)
         qcopy(bounds, moby->position);
         bounds[3] = 5;
         if (fast_bsphere_check(bounds, 256.0f) == -1) {
-            moby_release_motion_slot(moby);
+            space_enemy_end_attack(moby);
             follower_set_state(moby, 1);
         }
         break;
     case 4:
         if (!*(char **)(&motion->target)) {
-            moby_release_motion_slot(moby);
+            space_enemy_end_attack(moby);
             follower_set_state(moby, 1);
             break;
         }
@@ -107,7 +107,7 @@ void moby_update_movement_state(Moby *moby)
         break;
     case 5:
         if (!*(char **)(&motion->target)) {
-            moby_release_motion_slot(moby);
+            space_enemy_end_attack(moby);
             follower_set_state(moby, 1);
             break;
         }
@@ -119,13 +119,13 @@ void moby_update_movement_state(Moby *moby)
         FastVecAdd(target_point, *(char **)(&motion->target) + 0x10, target_point);
         follower_set_push_vector(moby, target_point);
         if (follower_has_reached_target(moby)) {
-            moby_release_motion_slot(moby);
+            space_enemy_end_attack(moby);
             follower_set_state(moby, 1);
         }
         break;
     case 6:
         if (!*(char **)(&motion->target)) {
-            moby_release_motion_slot(moby);
+            space_enemy_end_attack(moby);
             follower_set_state(moby, 1);
             break;
         }
@@ -139,7 +139,7 @@ void moby_update_movement_state(Moby *moby)
         FastVecAdd(target_point, *(char **)(&motion->target) + 0x10, target_point);
         follower_set_push_vector(moby, target_point);
         if (follower_has_reached_target(moby)) {
-            moby_release_motion_slot(moby);
+            space_enemy_end_attack(moby);
             follower_set_state(moby, 1);
         }
         break;

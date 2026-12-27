@@ -31,7 +31,7 @@ void beam_update_records_pal(char *obj)
         FlightMotion *state;
         if (record->owner != obj) continue;
         position = (char *)&record->position;
-        state = moby_get_motion_data(obj);
+        state = moby_get_flight_motion(obj);
         if (g_space_mission_state_l05.cease_fire == 1 || state->is_active == 0) {
             record->owner = 0;
             continue;

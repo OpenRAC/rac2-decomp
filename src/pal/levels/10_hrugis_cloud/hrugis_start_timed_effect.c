@@ -14,7 +14,7 @@ extern void SpawnSpaceProjectile(u8 *arg0, u32 flags, s32 a, s32 b, s32 c, s32 d
    object is inactive */
 void hrugis_start_timed_effect_pal(Moby *moby) {
     MissionTargetVars *vars = moby->pvars;
-    FlightMotion *motion = moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_flight_motion(moby);
     if ((unsigned char *)motion == 0) return;
     if ((s32)motion->target == 0) return;
     if (vars->sound != 0) return;

@@ -107,7 +107,7 @@ typedef struct Moby {
     /* 0x78 */ s32 glow_color;
     /* 0x7C */ u16 parts_left; /* a bit for each part that has not broken off (assumed) */
     /* 0x7E */ u8 unk_7E;
-    /* 0x7F */ u8 unk_7F; /* set to 0 for a new child and for an enemy that is put back to its start */
+    /* 0x7F */ u8 death_count; /* SetDeathBits adds one; 0 for a new child and for an enemy that is put back to its start */
     /* 0x80 */ u8 unk_80[0x14];
     /* 0x94 */ u8 prev_state;
     /* 0x95 */ u8 behavior; /* set with the state by moby_set_state */
@@ -117,7 +117,7 @@ typedef struct Moby {
     /* 0xA0 */ u32 free_until; /* of a deleted moby: the frame from which its slot is used again */
     /* 0xA4 */ u8 grid_bounds[4];
     /* 0xA8 */ u8 hit_slot; /* 0xFF: none */
-    /* 0xA9 */ u8 unk_A9;
+    /* 0xA9 */ u8 blend_from_seq; /* the sequence that it leaves (assumed) */
     /* 0xAA */ s16 oclass; /* MOBY_CLASS_* */
     /* 0xAC */ s32 pose_key;
     /* 0xB0 */ u8 mission; /* its place in g_saved_mission_flags, 0xFF: none */

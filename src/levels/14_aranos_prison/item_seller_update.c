@@ -101,7 +101,7 @@ void item_seller_update(Moby *obj) {
             }
         }
         if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_FOR_THE_QWARK_FIGURE, D_L14_001A7C8F ? g_item_price_table_l14.price_high : g_item_price_table_l14.price, -1);
             level_apply_index_for_key(obj);
         }
@@ -110,13 +110,13 @@ void item_seller_update(Moby *obj) {
         {
             s32 bolts = g_player_bolts;
             if (D_L14_001A7C8F ? bolts < g_item_price_table_l14.price_high : bolts < g_item_price_table_l14.price) {
-                module_call_table_handler(180);
+                hud_show_bolts_for_l00(180);
                 moby_set_state(obj, 3, -1);
                 break;
             }
         }
         if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             text_print_localized_formatted(TEXT_BUY_QWARK_FIGURE_FOR_BOLTS, D_L14_001A7C8F ? g_item_price_table_l14.price_high : g_item_price_table_l14.price, -1);
             level_apply_index_for_key(obj);
             if (g_pad_state.pressed & PAD_TRIANGLE) {

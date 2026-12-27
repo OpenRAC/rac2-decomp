@@ -1211,21 +1211,21 @@ f32 g_lock_on_offset_radius DATA_SECTION(D_L08_001B0300) = {
 #include "data_inc/D_L08_001B0300.inc"
 };
 
-f32 D_L08_001B0304 DATA_SECTION(D_L08_001B0304) = {
+f32 g_lock_on_cam_dist_glider DATA_SECTION(D_L08_001B0304) = {
 #include "data_inc/D_L08_001B0304.inc"
 };
 
-f32 D_L08_001B0308 DATA_SECTION(D_L08_001B0308) = {
+f32 g_lock_on_cam_dist DATA_SECTION(D_L08_001B0308) = {
 #include "data_inc/D_L08_001B0308.inc"
 };
 
-f32 D_L08_001B0310 DATA_SECTION(D_L08_001B0310) = {
+f32 g_lock_on_cam_elv DATA_SECTION(D_L08_001B0310) = {
 #include "data_inc/D_L08_001B0310.inc"
 };
 
-f32 D_L08_001B0314 DATA_SECTION(D_L08_001B0314) = 0;
+f32 g_lock_on_cam_z_ofs DATA_SECTION(D_L08_001B0314) = 0;
 
-void *D_L08_001B0318 DATA_SECTION(D_L08_001B0318) = 0;
+void *g_lock_on_cam_override DATA_SECTION(D_L08_001B0318) = 0;
 
 f32 g_hud_bar_threshold_l08 DATA_SECTION(D_L08_001B031C) = {
 #include "data_inc/D_L08_001B031C.inc"

@@ -18,7 +18,7 @@
 #include "game/render.h"
 
 extern void DeleteMoby(void *object);
-extern int moby_dispatch_action_by_kind(void *, void *);
+extern int moby_update_hit_reaction(void *, void *);
 extern float moby_get_anim_value(struct Moby *moby);
 extern void moby_set_controller_speed_limits(void *object, float, float y, float z, float w);
 extern void moby_switch(struct Moby *object, int enable);
@@ -188,7 +188,7 @@ void saur_beast_update_pal(Moby *saur) {
     case SAUR_BEAST_WAS_HIT: {
         s32 action_flags;
 
-        action_flags = moby_dispatch_action_by_kind(saur, &vars->reaction.fade.timer);
+        action_flags = moby_update_hit_reaction(saur, &vars->reaction.fade.timer);
         if (action_flags & 1) {
             g_active_rider_count[0] = g_active_rider_count[0] - 1;
             SetDeathBits_pal(saur, 0, 3);

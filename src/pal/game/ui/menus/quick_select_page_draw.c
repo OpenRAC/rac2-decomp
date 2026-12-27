@@ -7,7 +7,7 @@ void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 
-/* Draws a menu page of the second style between SetupGifPaging and DoGifPaging (PAL). */
+/* Draws the quick select page of the menu. */
 int quick_select_page_draw_pal(void) {
     SetupGifPaging(0);
     ui_draw_quick_select_screen();

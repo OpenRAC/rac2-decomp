@@ -130,7 +130,7 @@ int joba_rider_update_us2(Moby *moby)
                      DEG_PER_SEC(4), PER_SEC(DEG(360)));
         state->touch_damage = (float)state->info.damage;
         state->info.weight = 3;
-        state->info.unk_09 = 1;
+        state->info.is_living = 1;
         state->info.aim_height = 0.75f;
         state->info.morph = 1;
         if (state->can_attack != 0) {

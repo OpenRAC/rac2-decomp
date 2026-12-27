@@ -36,7 +36,7 @@ void UpdateTriggeredAnchorMover(Moby *obj)
         vars->blocked = 0;
         vars->cooldown = 0;
         obj->state = 1;
-        vars->info.unk_1E |= 9;
+        vars->info.flags |= 9;
         if (vars->destination0 != -1)
             vec_copy(obj->position, &g_paths_l17[vars->destination0]->points[0].x);
         else if (vars->destination1 != -1)
@@ -131,5 +131,5 @@ check_clear:
             vars->blocked = 0;
     }
     FastVecSub(&frame.delta, obj->position, &frame.old);
-    moby_ride_from_poses(vars->pad_050, &frame.delta, obj->rot, obj->rot);
+    moby_ride_from_poses(vars->ride.turn, &frame.delta, obj->rot, obj->rot);
 }

@@ -19,7 +19,7 @@
 #define EQUIP_NOTHING 0x77
 
 extern CollisionHit g_collision_hit;
-extern int g_menu_choice_table[] __attribute__((sda)); /* what the hero had before the menu */
+extern int g_chosen_items[] __attribute__((sda)); /* what the hero had before the menu */
 extern HudFileHeader *g_hud_group_size_table;
 extern Moby *g_vram_frame_base __attribute__((sda));
 
@@ -44,7 +44,7 @@ void menu_close_and_save_choices_us2(void)
         g_menu_system.current = 0;
     }
     for (j = 0; j < 4; j++) {
-        int before = g_menu_choice_table[j];
+        int before = g_chosen_items[j];
         int selected = g_menu_system.equipped[j];
 
         if (before != selected) {
@@ -62,7 +62,7 @@ void menu_close_and_save_choices_us2(void)
         hud_unlink_bank_group(4);
     }
     level_forward_value_b_us2(360);
-    level_forward_value(180);
+    hud_show_bolts_for(180);
     g_menu_system.state = MENU_IS_CLOSING;
     g_menu_system.page_frames = 0;
     g_menu_system.timer = 2;

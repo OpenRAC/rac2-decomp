@@ -22,7 +22,7 @@ s32 path_advance(Moby *self, char *point, s32 route, s16 *index, s32 reverse, f3
     if (reverse) {
         if (vec_distance_xy(self->position, point) < radius) --*index;
         if (*index < 0) {
-            *index = *(u16 *)&path->count - 1;
+            *index = path->count - 1;
             return 0;
         }
     } else {

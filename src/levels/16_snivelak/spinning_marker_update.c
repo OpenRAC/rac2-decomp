@@ -36,8 +36,8 @@ void spinning_marker_update(Moby *object)
 
         state->has_started=1.0f;
         state->angle=math_random_angle();
-        state->unk_08=0.5f;
-        state->unk_04=0.0f;
+        state->fade_b=0.5f;
+        state->fade_a=0.0f;
         state->has_started=1.0f;
         for(i=3;i>=0;i--) ((float *)state)[i+4]=1.0f;
         object->update_dist=0xff;
@@ -54,7 +54,7 @@ active:
         if (coll_test_point(&local.position,0,g_hero.moby,0.5f)!=0 && (char *)g_collision_hit_l16.moby!=0 && (char *)g_collision_hit_l16.moby==object) {
             make_hit_descriptor((char *)&local.request,object,1,100.0f,(ParticleTemplate *)&g_zero_vector_l16);
             local.request.source_class=(u16)object->oclass;
-            hero_record_play_counters();
+            hero_record_death();
         }
         if (g_hero.ground_moby!=0 && g_hero.ground_moby==object && g_hero.grounded_frames!=0) {
             ((float *)&local.direction)[0]=0.0f;
@@ -64,7 +64,7 @@ active:
             vec_scale_to_length(&local.direction,&local.direction,10.0f);
             make_hit_descriptor((char *)&local.request,object,1,10.0f,(ParticleTemplate *)&local.direction);
             local.request.source_class=(u16)object->oclass;
-            hero_record_play_counters();
+            hero_record_death();
         }
     }
 common:

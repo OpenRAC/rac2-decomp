@@ -60,7 +60,7 @@ void game_update_frame_us2(void) {
     hero_update_state_transitions_l01_us2();
     if (g_current_game_mode_l01 == 2 || g_current_game_mode_l01 == 6) {
         if (g_hero.hide_hero != 0)
-            hero_set_objects_flag_bit();
+            hero_hide_mobys();
         else
             hero_clear_objects_flag_bit();
         {
@@ -95,7 +95,7 @@ void game_update_frame_us2(void) {
     {
         Hero *q = &g_hero;
         if (q->hide_hero != 0 || hero_is_action_allowed() != 0)
-            hero_set_objects_flag_bit();
+            hero_hide_mobys();
         else
             hero_clear_objects_flag_bit();
     }

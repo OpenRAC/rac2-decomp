@@ -292,7 +292,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         break;
     }
     case CRAWLER_IS_HIT:
-        state->hit_frames++; result=moby_dispatch_action_by_kind(object,&state->reaction.fade.timer);
+        state->hit_frames++; result=moby_update_hit_reaction(object,&state->reaction.fade.timer);
         if(result&1)moby_set_state(object,CRAWLER_DIES,-1);
         else if((result&2) || state->hit_frames>360) {
             state->hit_frames=0;state->reaction.phase=2;qzero_nc(state->move.velocity);state->delay=0;

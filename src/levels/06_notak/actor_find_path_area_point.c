@@ -27,7 +27,7 @@ int actor_find_path_area_point(Moby *moby, char *stateArg)
 
         math_random_planar_offset(probePoint, 7.0f);
         FastVecAdd(probePoint, probePoint, position);
-        *(int *)((char *)vars + 0x5BC) = 0;
+        vars->goal[3] = 0;
         if (point_in_path_xy((float *)probePoint,
                           g_paths_l06[vars->path_230]->points,
                           g_paths_l06[vars->path_230]->count) != 0) {

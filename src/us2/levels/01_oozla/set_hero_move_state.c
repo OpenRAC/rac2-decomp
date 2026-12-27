@@ -104,7 +104,7 @@ s32 SetHeroMoveState_us2(s32 action, s32 animate) {
         if (g_hero.items[0].item_id == ITEM_BLITZ_GUN) cancel_hero_item_animation();
         g_hero.hover_active = 0;
         g_hero.idle_look_timer = math_random_int_range(50, 100);
-        hero_clear_slot_records();
+        hero_reset_idle_look();
         if (g_hero.vehicle_mode) { hero_start_move_state_walk_or_run(0); return 1; }
         vec_copy(g_hero.motion.momentum, g_hero.motion.resolved_velocity);
         if (g_hero.on_slip_ground && g_hero.frames_off_ground == 0) { SetHeroMoveState_us2(0x76, 1); return 0; }
@@ -524,7 +524,7 @@ s32 SetHeroMoveState_us2(s32 action, s32 animate) {
             if (animate) {
                 selected_14 = g_hero.state.prev == HERO_STATE_HIGH_JUMP && g_hero.state.prev_timer < 42 ? 17 : 11;
                 set_hero_animation(HERO_ANIM_WRENCH_SLAM, 4, (f32)selected_14);
-                animation_14 = hero_get_slot_object(0);
+                animation_14 = hero_slot_moby(0);
                 if (moby_is_wrench(animation_14)) anim_start_blended(animation_14, 10, 4, selected_14 + 2);
             }
             break;
@@ -587,7 +587,7 @@ s32 SetHeroMoveState_us2(s32 action, s32 animate) {
             }
             current /= 2;
             set_hero_animation(mode + HERO_ANIM_WRENCH_COMBO, current, (f32)selected_13);
-            animation_13 = hero_get_slot_object(0);
+            animation_13 = hero_slot_moby(0);
             if (moby_is_wrench(animation_13)) anim_start_blended(animation_13, mode + 3, current, selected_13);
         }
         break;
@@ -612,7 +612,7 @@ s32 SetHeroMoveState_us2(s32 action, s32 animate) {
             if (!animate) break;
             still = kind == 0;
             set_hero_animation(kind + HERO_ANIM_WRENCH_COMBO, still, 5.0f);
-            object = hero_get_slot_object(0);
+            object = hero_slot_moby(0);
             if (moby_is_wrench(object)) anim_start_blended(object, kind + 0xC, still, 5);
         }
         break;
@@ -720,9 +720,9 @@ s32 SetHeroMoveState_us2(s32 action, s32 animate) {
     if ((u32)(g_hero.state.control_mode - 13) > 2 && (g_hero.state.current != HERO_STATE_FALL || g_hero.state.prev != HERO_STATE_GRAPPLE_PULL) &&
         g_hero.items[1].item_id == ITEM_GRINDBOOTS && g_hero.saved_item[1]) g_hero.restore_item[1] = ITEM_PLAIN_PACK;
     if (g_hero.state.control_mode == HERO_MODE_DYING) { cancel_hero_item_animation(); g_hero.item_use_locked = 1; }
-    if ((!hero_is_in_special_kind_or_mode() || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE) &&
+    if ((!hero_is_in_water() || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE) &&
         (g_hero.water_surface_z < g_camera_l01.pos[2] || g_hero.state.control_mode == HERO_MODE_IDLE)) g_camera_l01.in_water = 0;
-    if (g_hero.state.control_mode != g_hero.state.prev_control_mode) hero_clear_tracked_slots();
+    if (g_hero.state.control_mode != g_hero.state.prev_control_mode) hero_stop_slot_sounds();
     g_hero.state_timer = 0;
     g_hero.step_frames = 0;
     if (g_hero.state.control_mode != g_hero.state.prev_control_mode) g_hero.control_mode_timer = 0;

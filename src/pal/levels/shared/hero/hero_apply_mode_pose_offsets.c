@@ -35,10 +35,10 @@ void hero_apply_mode_pose_offsets_pal(void)
     }
     mode = g_hero.state.current;
     if (mode == HERO_STATE_RUN) {
-        cam_set_limits_first(0.04f, 0.2f);
-        cam_set_limits_second(0.04f, 0.2f);
-        cam_set_limits_third(0.04f, 0.2f);
-        cam_set_limits_fourth(0.02f, 0.2f);
+        hero_set_base_joint_limits(0.04f, 0.2f);
+        hero_set_neck_joint_limits(0.04f, 0.2f);
+        hero_set_head_base_joint_limits(0.04f, 0.2f);
+        hero_set_head_joint_limits(0.02f, 0.2f);
         if (g_hero.state.step == 1) {
             lean = g_hero.motion.yaw_rate * 17.0f;
             if (lean > 1.4f) lean = 1.4f;
@@ -48,8 +48,8 @@ void hero_apply_mode_pose_offsets_pal(void)
             if (g_hero.run_quick_turn != 0) {
                 if (lean > 1.1f) lean = 1.1f;
                 else if (lean < -1.1f) lean = -1.1f;
-                cam_set_limits_second(PAL_ACCEL(0.055f), PAL_ACCEL(0.3f));
-                cam_set_limits_fourth(PAL_ACCEL(0.07f), PAL_ACCEL(0.3f));
+                hero_set_neck_joint_limits(PAL_ACCEL(0.055f), PAL_ACCEL(0.3f));
+                hero_set_head_joint_limits(PAL_ACCEL(0.07f), PAL_ACCEL(0.3f));
                 if (math_fabs(g_hero.motion.yaw_error) < lean) lean = math_fabs(g_hero.motion.yaw_error);
                 else if (lean < -math_fabs(g_hero.motion.yaw_error)) lean = -math_fabs(g_hero.motion.yaw_error);
             }
@@ -89,10 +89,10 @@ void hero_apply_mode_pose_offsets_pal(void)
             g_hero_joint_eases[HERO_JOINT_TAIL_4].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_TAIL_3].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_TAIL_2].rot_target.f[2] = negative_twist * 0.3f;
         }
     } else if (mode == HERO_STATE_PACK_GLIDE) {
-        cam_set_limits_first(0.008f, 0.08f);
-        cam_set_limits_second(0.015f, 0.08f);
-        cam_set_limits_third(0.015f, 0.08f);
-        cam_set_limits_fourth(0.008f, 0.1f);
+        hero_set_base_joint_limits(0.008f, 0.08f);
+        hero_set_neck_joint_limits(0.015f, 0.08f);
+        hero_set_head_base_joint_limits(0.015f, 0.08f);
+        hero_set_head_joint_limits(0.008f, 0.1f);
         turn_mode_8 = g_hero.motion.yaw_error * 1.6f;
         if (turn_mode_8 > 1.25f) turn_mode_8 = 1.25f;
         else if (turn_mode_8 < -1.25f) turn_mode_8 = -1.25f;
@@ -111,10 +111,10 @@ void hero_apply_mode_pose_offsets_pal(void)
         g_hero_joint_eases[HERO_JOINT_TAIL_1].rot_target.f[2] = -turn_mode_8 * 0.35f;
         g_hero_joint_eases[HERO_JOINT_TAIL_4].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_TAIL_3].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_TAIL_2].rot_target.f[2] = -turn_mode_8 * 0.3f;
     } else if (mode == HERO_STATE_LEVITATOR) {
-        cam_set_limits_first(0.017f, 0.33f);
-        cam_set_limits_second(0.015f, 0.25f);
-        cam_set_limits_third(0.015f, 0.25f);
-        cam_set_limits_fourth(0.008f, 0.25f);
+        hero_set_base_joint_limits(0.017f, 0.33f);
+        hero_set_neck_joint_limits(0.015f, 0.25f);
+        hero_set_head_base_joint_limits(0.015f, 0.25f);
+        hero_set_head_joint_limits(0.008f, 0.25f);
         turn_mode_82 = g_hero.motion.yaw_error * 0.7f;
         if (turn_mode_82 > 1.2f) turn_mode_82 = 1.2f;
         else if (turn_mode_82 < -1.2f) turn_mode_82 = -1.2f;
@@ -167,10 +167,10 @@ void hero_apply_mode_pose_offsets_pal(void)
         g_hero_joint_eases[HERO_JOINT_TAIL_1].rot_target.f[2] = -turn_mode_82 * 0.35f;
         g_hero_joint_eases[HERO_JOINT_TAIL_4].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_TAIL_3].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_TAIL_2].rot_target.f[2] = -turn_mode_82 * 0.3f;
     } else if (g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_JUMP) {
-        cam_set_limits_first(0.04f, 0.2f);
-        cam_set_limits_second(0.04f, 0.2f);
-        cam_set_limits_third(0.04f, 0.2f);
-        cam_set_limits_fourth(0.02f, 0.2f);
+        hero_set_base_joint_limits(0.04f, 0.2f);
+        hero_set_neck_joint_limits(0.04f, 0.2f);
+        hero_set_head_base_joint_limits(0.04f, 0.2f);
+        hero_set_head_joint_limits(0.02f, 0.2f);
         turn_substate = g_hero.motion.yaw_error;
         if (turn_substate > 1.4f) turn_substate = 1.4f;
         else if (turn_substate < -1.4f) turn_substate = -1.4f;

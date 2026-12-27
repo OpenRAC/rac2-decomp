@@ -305,7 +305,6 @@ void tex_load_level_pack(void *level)
 
 typedef struct { int off, size; } UploadPair;
 typedef struct { char p0[0x3e24]; int base; char p1[0x48f0-0x3e28]; UploadPair entries[1]; } UploadTable;
-typedef struct { char p0[0x30]; int index; char p1[4]; long word; } UploadState;
 extern HeroMobyDefault g_hero_moby_default;
 extern int g_packet_buffer_table[];
 extern int g_packet_buffer_index[] __attribute__((sda));
@@ -354,7 +353,7 @@ void LoadDiscTableTexture(int index)
         clut_base = (((long)g_vram_clut_second[0] >> 8) << 37) | 0x400000000L;
         word = tex | clut_base;
         word |= 0x8000000000000000UL;
-        ((UploadState *)&g_hero_moby_default)->word = word;
+        ((Moby *)&g_hero_moby_default)->light = word;
     }
 }
 

@@ -23,7 +23,7 @@ void flying_enemy_hit_and_init(Moby *moby) {
     if (moby->state==0) {
         vars->info.look_range=FloatToInt(15.0f);
         vars->info.look_height=FloatToInt(4.0f);
-        vars->info.unk_09=1;
+        vars->info.is_living=1;
         ((char *)vars->blocks.move)=((char *)&vars->move.radius);
         angle=math_random_float_range(15.0f,40.0f)*DEG(1);
         if(math_random_int_below(2)) angle=-angle;
@@ -51,7 +51,7 @@ void flying_enemy_hit_and_init(Moby *moby) {
         if(hit) {
             Moby *other=hit->source;
             if(other && !moby->in_view &&
-            (other->oclass==MOBY_CLASS_SND_EMITTER || other->oclass==MOBY_CLASS_BEAM_HAZARD)) (*(int *)((char *)hit+0x2C))=0;
+            (other->oclass==MOBY_CLASS_SND_EMITTER || other->oclass==MOBY_CLASS_BEAM_HAZARD)) (hit->damage)=0;
             if(vars->was_hit) {
                 char *velocity=hit->push;
                 FastVecSub(v,(float *)arena_get_center_point(moby->parent),(float *)moby->position);
@@ -72,7 +72,7 @@ void flying_enemy_hit_and_init(Moby *moby) {
             matrix_from_basis_rows(vars->rot_rows,moby->rot_rows);
             gravity_get_up_direction(moby->position,&vars->pad_220[32],0);
             if(!arena_is_point_in_inner_zone(moby->parent,moby->position)) {
-                (*(int *)&vars->info.health)=0;
+                (vars->info.health)=0;
                 moby_set_state(moby,JOBA_FLYER_IS_THROWN_OUT,4);
             }
             if(moby->state!=JOBA_FLYER_IS_THROWN_OUT) {

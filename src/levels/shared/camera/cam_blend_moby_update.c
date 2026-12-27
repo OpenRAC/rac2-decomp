@@ -41,6 +41,6 @@ void cam_blend_moby_update(Moby *object)
         rotation.f[1] = FastAddRotations(fast_subtract_rotations(second.f[1], first.f[1]) * weight, first.f[1]);
         rotation.f[0] = FastAddRotations(fast_subtract_rotations(second.f[0], first.f[0]) * weight, first.f[0]);
     }
-    object_copy_vector_to_selected(&position);
-    cam_set_state_rotation(&rotation);
+    cam_set_pose_position(&position);
+    cam_set_pose_rotation(&rotation);
 }

@@ -208,7 +208,7 @@ void hoverbike_race_update_us2(Moby *moby)
         if (g_current_map_index == LEVEL_JOBA && race_get_course_win_count(0) > 0 && g_item_owned_flags[ITEM_CHARGE_BOOTS] == 0) {
             give_item(0x36);
         } else if (g_current_map_index == LEVEL_BARLOW && race_get_course_win_count(0) > 0) {
-            moby_mark_flag_and_append_to_list(5);
+            level_set_visited(5);
         }
         if (vars[0x441] == 0) {
             AttachManipulator(moby, 5, vars + 0x440);
@@ -507,7 +507,7 @@ void hoverbike_race_update_us2(Moby *moby)
                 Q(temp_position, 0) = Q(NODE(index), 0x30);
                 Q(temp_rotation, 0) = Q(NODE(ids->v[I(vars, 0x270)]), 0x70);
             } else if (I(vars, 0x198) == -1) {
-                hero_record_play_counters();
+                hero_record_death();
                 return;
             } else {
                 Q(temp_position, 0) = Q(NODE(I(vars, 0x198)), 0x30);

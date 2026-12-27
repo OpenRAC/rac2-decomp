@@ -20,7 +20,7 @@ extern BurstColorsA g_burst_colors_a, g_burst_colors_b;
 extern float g_frame_time_scale[] __attribute__((sda)), g_draw_frame_time_ratio[] __attribute__((sda));
 extern CameraSystem g_camera;
 extern BlastEffectA g_blast_effect_a, g_blast_effect_b;
-extern void part_init_effect_record(void *, void *, int, float);
+extern void hit_info_init(void *, void *, int, float);
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern void *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 extern void *part_spawn_spinning_debris(void *, void *, int, int, int);
@@ -46,7 +46,7 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
     if (radius > 0.0f) {
         {
             HitInfo message;
-            part_init_effect_record(&message, owner, flags, damage);
+            hit_info_init(&message, owner, flags, damage);
             message.kind = 2;
             message.strength = 1;
             message.source_class = (u16)owner->oclass;

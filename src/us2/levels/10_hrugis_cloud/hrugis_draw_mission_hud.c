@@ -29,9 +29,9 @@ typedef struct {
 
 extern u8 *g_hud_blink_moby __attribute__((sda));
 extern s32 g_selected_mission_kind __attribute__((sda));
-extern s32 g_hud_boss_flag_latched __attribute__((sda));
-extern s32 g_hud_blink_timer_first __attribute__((sda));
-extern s32 g_hud_blink_timer_second __attribute__((sda));
+extern s32 g_hover_turret_is_up __attribute__((sda));
+extern s32 g_turret_destroyed_text_timer __attribute__((sda));
+extern s32 g_turret_repaired_text_timer __attribute__((sda));
 extern s32 g_hud_panel_third_x __attribute__((sda));
 extern s32 g_hud_panel_second_x __attribute__((sda));
 extern s32 g_hud_panel_first_x __attribute__((sda));
@@ -59,7 +59,7 @@ extern ShipItem g_ship_items_l10[];
 
 extern void DrawFadingHudIconPairs(s32, s32, s32, s32);
 extern s32 sprintf(char *, char *, ...);
-extern s32 hrugis_take_boss_flag_a(void), hrugis_take_boss_flag_b(void);
+extern s32 hrugis_take_turret_destroyed(void), hrugis_take_turret_repaired(void);
 extern int ui_show_help_short_l00_us2(char *, s32);
 extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
 /* (sprite, x, y, color, scale, angle): the EE passes the integer and float arguments in their own
@@ -102,20 +102,20 @@ s32 hrugis_draw_mission_hud_us2(void) {
         sprintf(text, g_str_hud_score_format, label, score);
         text_x = g_hud_panel_third_x - 65;
         text_draw_medium(text_x, hud_scale_y(g_hud_panel_third_y - 8), 0x80808080, text, 128);
-        if (hrugis_take_boss_flag_a() && g_hud_boss_flag_latched) {
-            g_hud_boss_flag_latched = 0;
-            g_hud_blink_timer_first = 180;
+        if (hrugis_take_turret_destroyed() && g_hover_turret_is_up) {
+            g_hover_turret_is_up = 0;
+            g_turret_destroyed_text_timer = 180;
         }
-        if (hrugis_take_boss_flag_b()) {
-            g_hud_boss_flag_latched = 1;
-            g_hud_blink_timer_second = 180;
+        if (hrugis_take_turret_repaired()) {
+            g_hover_turret_is_up = 1;
+            g_turret_repaired_text_timer = 180;
         }
-        if (g_hud_blink_timer_first)
+        if (g_turret_destroyed_text_timer)
             ui_show_help_short_l00_us2(GetLocalizedString(0x306f), -1);
-        if (g_hud_blink_timer_second)
+        if (g_turret_repaired_text_timer)
             ui_show_help_short_l00_us2(GetLocalizedString(0x3070), -1);
-        fast_dec_word_timer(&g_hud_blink_timer_first);
-        fast_dec_word_timer(&g_hud_blink_timer_second);
+        fast_dec_word_timer(&g_turret_destroyed_text_timer);
+        fast_dec_word_timer(&g_turret_repaired_text_timer);
         break;
     case 1: {
         f32 half = 0.5f;

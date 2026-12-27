@@ -33,7 +33,7 @@ int camera_page_update_pal(void)
 extern void SetupGifPaging(long);
 extern void menu_draw_camera_screen_pal(void);
 
-/* Draws the statistics menu page between the GIF paging calls. */
+/* Draws the camera page of the menu. */
 int camera_page_draw_pal(void)
 {
   SetupGifPaging(0);

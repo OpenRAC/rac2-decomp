@@ -75,7 +75,7 @@ void hover_tank_update_pal(Moby *moby)
         if(state->path_index!=-1) path_steer_moby_to_nearest(moby,state->path_index);
         break;
     case HOVER_TANK_IS_HIT:
-        if(moby_dispatch_action_by_kind(moby,&state->reaction.fade.timer)&2) {
+        if(moby_update_hit_reaction(moby,&state->reaction.fade.timer)&2) {
             if(state->info.health<=0) moby_set_state(moby,HOVER_TANK_EXPLODES,-1);
             else {
                 state->unk_37C=0;

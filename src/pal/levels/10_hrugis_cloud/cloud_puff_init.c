@@ -22,7 +22,7 @@ extern void cloud_puff_init_pal(Moby *moby);
 /* Sets up the cloud puff: starts it in state 1, always drawn, and gives it a small size. */
 void cloud_puff_init_pal(Moby *moby) {
     u8 *vars = moby->pvars;
-    FlightMotion *hero_info = moby_get_motion_data(moby);
+    FlightMotion *hero_info = moby_get_flight_motion(moby);
 
     hero_info->max_health = 2;
     space_enemy_spawn_pal(moby, 1);

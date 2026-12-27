@@ -151,10 +151,6 @@ void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int
 
 /* ---- 0x003A3B50: spawn one object of a random kind. ---- */
 
-typedef struct Hero3B50 {
-    unsigned char pad[0x43];
-    unsigned char state;
-} Hero3B50;
 
 /* In .data, so that -G8 keeps the split lui/lw the entry block allocates around. */
 extern int g_pickup_slot_table[3][60];
@@ -171,7 +167,7 @@ void SpawnRandomKindAt(char *pos, int arg) {
     int *row;
 
     kind_count = 3;
-    if (((Hero3B50 *)g_hero.moby)->state == 6 || ((Hero3B50 *)g_pickup_spawn_source_moby)->state == 4) kind_count = 2;
+    if (g_hero.moby->next_seq == 6 || ((Moby *)g_pickup_spawn_source_moby)->next_seq == 4) kind_count = 2;
     switch (math_random_int_below(kind_count)) {
     case 0:
         kind = 1;

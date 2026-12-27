@@ -315,7 +315,7 @@ typedef struct {
 
 extern MenuSystem g_menu_system_l00;
 extern int g_level_reset_value;
-extern int D_L00_001A904C_3 __attribute__((sda)); /* linker name; the address of the module, 0: not loaded (assumed) */
+extern int g_ui_l00 __attribute__((sda)); /* linker name; the address of the module, 0: not loaded (assumed) */
 
 extern void SetupGifPaging(long arg);
 /* KEPT: the same two by other linker names, which are part of the object. */
@@ -342,8 +342,8 @@ int return_zero_2_l00(void)
     return 0;
 }
 
-/* Draws a part of the menu. Returns 0. */
-int level_run_setup_return_zero_l00(void)
+/* Draws the page with the choice list. */
+int choice_list_page_draw_l00(void)
 {
     SetupGifPaging(0);
     ui_draw_choice_list_l00();
@@ -351,8 +351,8 @@ int level_run_setup_return_zero_l00(void)
     return 0;
 }
 
-/* Draws a part of the menu. Returns 0. */
-unsigned long long level_run_setup_return_zero_long_l00(void)
+/* Draws the gadgets page of the menu. */
+unsigned long long gadgets_page_draw_l00(void)
 {
     SetupGifPaging(0);
     ui_draw_gadget_screen_l00();
@@ -372,8 +372,8 @@ int return_zero_4_l00(void)
     return 0;
 }
 
-/* Draws a part of the menu. Returns 0. */
-int level_run_setup_return_zero_2_l00(void)
+/* Draws the quick select page of the menu. */
+int quick_select_page_draw_l00(void)
 {
     SetupGifPaging(0);
     ui_draw_quick_select_screen_l00();
@@ -381,17 +381,17 @@ int level_run_setup_return_zero_2_l00(void)
     return 0;
 }
 
-/* Gives a widget the text of the chosen entry. Returns 0. */
-int level_store_table_entry_in_object_l00(MenuWidget *widget)
+/* Shows the text of the chosen item in the widget. */
+int widget_show_selected_item_l00(MenuWidget *widget)
 {
-    if (D_L00_001A904C_3 != 0) {
-        widget->text = item_screen_get_selected_text(D_L00_001A904C_3 + MENU_GRID);
+    if (g_ui_l00 != 0) {
+        widget->text = item_screen_get_selected_text(g_ui_l00 + MENU_GRID);
     }
     return 0;
 }
 
-/* Draws a part of the menu. Returns 0. */
-long long level_run_setup_return_zero_long_2_l00(void)
+/* Draws the items page of the menu. */
+long long items_page_draw_l00(void)
 {
     SetupGifPaging(0);
     ui_draw_item_screen_l00();
@@ -405,11 +405,11 @@ int return_zero_5_l00(void)
     return 0;
 }
 
-/* Gives a widget the text of the chosen entry. Returns 0. */
-int level_store_table_entry_in_object_2_l00(MenuWidget *widget)
+/* Shows the text of the chosen tab in the widget. */
+int widget_show_selected_tab_l00(MenuWidget *widget)
 {
-    if (D_L00_001A904C_3 != 0) {
-        widget->text = (int)tab_screen_get_selected_value(D_L00_001A904C_3 + MENU_TABS);
+    if (g_ui_l00 != 0) {
+        widget->text = (int)tab_screen_get_selected_value(g_ui_l00 + MENU_TABS);
     }
     return 0;
 }
@@ -445,8 +445,8 @@ int pad_run_input_update_return_zero(void)
     return 0;
 }
 
-/* Draws a part of the menu. Returns 0. */
-int level_run_setup_return_zero_3_l00(void)
+/* Draws the help log page of the menu. */
+int help_log_page_draw_l00(void)
 {
     SetupGifPaging(0);
     ui_draw_help_log_screen_l00();
@@ -507,8 +507,8 @@ done:
         result = 1;
     } else {
         ui_update_tab_screen_l00(pressed);
-        if ((pad->pressed_unmasked & PAD_CROSS) && D_L00_001A904C_3) {
-            MenuEntry *entry = tab_screen_get_selected_entry(D_L00_001A904C_3 + MENU_TABS);
+        if ((pad->pressed_unmasked & PAD_CROSS) && g_ui_l00) {
+            MenuEntry *entry = tab_screen_get_selected_entry(g_ui_l00 + MENU_TABS);
             MenuAction request;
 
             request.id = entry->action;
@@ -519,8 +519,8 @@ done:
     return result;
 }
 
-/* Draws a part of the menu. Returns 0. */
-int level_run_setup_return_zero_4_l00(void)
+/* Draws the controls page of the menu. */
+int controls_page_draw_l00(void)
 {
     SetupGifPaging(0);
     ui_draw_controls_screen_l00();
@@ -528,8 +528,8 @@ int level_run_setup_return_zero_4_l00(void)
     return 0;
 }
 
-/* Draws a part of the menu. Returns 0. */
-unsigned long long level_run_setup_return_zero_long_3_l00(void)
+/* Draws the camera page of the menu. */
+unsigned long long camera_page_draw_l00(void)
 {
     SetupGifPaging(0);
     ui_draw_camera_screen_l00();
@@ -565,8 +565,8 @@ done:
     return result;
 }
 
-/* Draws a part of the menu. Returns 0. */
-unsigned long long level_run_setup_return_zero_long_4_l00(void)
+/* Draws the help desk page of the menu. */
+unsigned long long helpdesk_page_draw_l00(void)
 {
     SetupGifPaging(0);
     ui_draw_helpdesk_screen_l00();
@@ -602,8 +602,8 @@ done:
     return result;
 }
 
-/* Draws a part of the menu. Returns 0. */
-int level_run_setup_return_zero_5_l00(void)
+/* Draws the subtitles page of the menu. */
+int subtitles_page_draw_l00(void)
 {
     SetupGifPaging(0);
     ui_draw_subtitles_screen_l00();
@@ -639,8 +639,8 @@ done:
     return result;
 }
 
-/* Draws a part of the menu. Returns 0. */
-int level_run_setup_return_zero_6_l00(void)
+/* Draws the vibration page of the menu. */
+int vibration_page_draw_l00(void)
 {
     SetupGifPaging(0);
     ui_draw_vibration_screen_l00();
@@ -676,8 +676,8 @@ done:
     return result;
 }
 
-/* Draws a part of the menu. Returns 0. */
-int level_run_setup_return_zero_7_l00(void)
+/* Draws the sound page of the menu. */
+int sound_page_draw_l00(void)
 {
     SetupGifPaging(0);
     ui_draw_sound_screen_l00();
@@ -685,8 +685,8 @@ int level_run_setup_return_zero_7_l00(void)
     return 0;
 }
 
-/* Draws a part of the menu. Returns 0. */
-int level_run_setup_return_zero_8_l00(void)
+/* Draws the progressive scan page of the menu. */
+int progressive_scan_page_draw_l00(void)
 {
     SetupGifPaging(0);
     ui_draw_progressive_scan_screen_l00();
@@ -756,8 +756,8 @@ done:
         result = 1;
     } else {
         ui_update_list_page_l00(pressed);
-        if ((pad->pressed_unmasked & PAD_CROSS) && D_L00_001A904C_3) {
-            MenuEntry *entry = (MenuEntry *)list_page_get_selected_record(D_L00_001A904C_3 + MENU_LIST_PAGE);
+        if ((pad->pressed_unmasked & PAD_CROSS) && g_ui_l00) {
+            MenuEntry *entry = (MenuEntry *)list_page_get_selected_record(g_ui_l00 + MENU_LIST_PAGE);
             MenuAction request;
 
             request.id = entry->action;
@@ -787,10 +787,10 @@ int setup_run_three_return_zero_3_l00(void)
 }
 
 /* Gives a widget the text of the chosen entry. Returns 0. */
-int table_store_entry_in_object(MenuWidget *widget)
+int widget_show_selected_tab(MenuWidget *widget)
 {
-    if (D_L00_001A904C_3 != 0) {
-        widget->text = (int)tab_screen_get_selected_value(D_L00_001A904C_3 + MENU_TABS);
+    if (g_ui_l00 != 0) {
+        widget->text = (int)tab_screen_get_selected_value(g_ui_l00 + MENU_TABS);
     }
     return 0;
 }
@@ -858,8 +858,8 @@ done:
         result = 1;
     } else {
         ui_update_list_menu_l00(pressed);
-        if ((pad->pressed_unmasked & PAD_CROSS) && D_L00_001A904C_3) {
-            MenuEntry *entry = (MenuEntry *)list_menu_get_selected_record(D_L00_001A904C_3 + MENU_LIST);
+        if ((pad->pressed_unmasked & PAD_CROSS) && g_ui_l00) {
+            MenuEntry *entry = (MenuEntry *)list_menu_get_selected_record(g_ui_l00 + MENU_LIST);
             MenuAction request;
 
             request.id = entry->action;

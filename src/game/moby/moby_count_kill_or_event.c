@@ -31,7 +31,7 @@ found_it:
     if (g_player_stats.challenge_mode_count && g_arena_challenge_index == -1 && g_player_stats.multiplier < 20) {
         g_player_stats.multiplier_kills++;
         if (g_player_stats.multiplier_kills * 2 >= g_player_stats.multiplier) {
-            level_forward_value(180);
+            hud_show_bolts_for(180);
             g_player_stats.multiplier_kills = 0;
             g_player_stats.multiplier++;
         }

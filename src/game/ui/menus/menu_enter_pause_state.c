@@ -6,7 +6,7 @@
  * - The screen size and frame-buffer reads are sym+offset reads of sda pairs, g_screen_width[1] and
  *   g_vram_fb_offset[1]: a (const (plus sym off)) address has length 2, so reorg leaves the bnez slot
  *   empty and gas expands the macro to lui/lw, as retail.
- * - The last loop: g_menu_choice_table as an sda incomplete array is one `la` insn, so the src giv has
+ * - The last loop: g_chosen_items as an sda incomplete array is one `la` insn, so the src giv has
  *   no %hi pseudo and dst takes $v1, the counter $a0, src $a1, as retail.
  * - Case 8 is written in its natural order (page, next, a, b, c, upd, init, init(0)). Its five
  *   block-local values (page, c, 0x18 and the two callbacks) get retail's registers with
@@ -55,7 +55,7 @@ extern int D_001B1598_sda __attribute__((sda));
 extern int g_vram_frame_base[] __attribute__((sda));
 extern int g_vram_fb_offset[] __attribute__((sda));   /* the two frame buffers */
 extern ScreenWidth g_screen_width __attribute__((sda));
-extern int g_menu_choice_table[] __attribute__((sda));
+extern int g_chosen_items[] __attribute__((sda));
 extern u8 g_save_at_end_action[16] __attribute__((sda));
 extern u8 g_pause_camera_scale_vec[16] __attribute__((sda));
 extern u8 g_pause_camera_copy_vec[16] __attribute__((sda));
@@ -247,7 +247,7 @@ void menu_enter_pause_state(void)
     }
     select_moby_context(1);
     for (k = 0; k < 4; k++) {
-        g_menu_system.equipped[k] = g_menu_choice_table[k];
-        g_menu_system.equipped_before[k] = g_menu_choice_table[k];
+        g_menu_system.equipped[k] = g_chosen_items[k];
+        g_menu_system.equipped_before[k] = g_chosen_items[k];
     }
 }

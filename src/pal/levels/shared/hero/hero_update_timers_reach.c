@@ -2,7 +2,7 @@
 /* hero_update_timers_reach_pal, the PAL copy of hero_update_timers_reach: the same C, where hero_ease_lean_to_upright
    becomes hero_ease_lean_to_upright_pal; 0.0016666668f becomes 0.002f; hero_set_move_state_l18 becomes
    hero_set_move_state_l18_pal; 120 becomes 100; 0.016666668f becomes 0.020000001f; hero_update_landing_slide
-   becomes hero_update_landing_slide_pal; hero_record_play_counters becomes hero_record_play_counters_pal. */
+   becomes hero_update_landing_slide_pal; hero_record_death becomes hero_record_death_pal. */
 #include "common.h"
 #include "pal_units.h"
 #include "structs/moby.h"
@@ -22,7 +22,7 @@ extern unsigned char g_item_timer_records[];
 extern int g_current_game_mode_l18;
 extern float g_black_fade_l18, g_white_fade_l18;
 extern unsigned char g_skill_points_from_16[] __attribute__((sda));
-extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
+extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(void), hero_record_death_pal(void);
 extern s32 hero_set_move_state_l18_pal(int, int);
 
 /* Corresponds to RAC1 update_hero_timers_and_reach_state in
@@ -180,5 +180,5 @@ history_done:
             if (g_hero.lock_moby && g_hero.items[0].item_id != ITEM_TRACTOR_BEAM) g_hero.lock_moby = 0;
         }
     }
-    if (g_hero.motion.pos[2]<1) hero_record_play_counters_pal();
+    if (g_hero.motion.pos[2]<1) hero_record_death_pal();
 }

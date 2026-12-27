@@ -209,7 +209,7 @@ void menu_draw_message_panel_us2(void)
             text = g_str_message_text;
             id1 = 0;
             id2 = 0;
-            if (flag_get_word() || ((g_save_menu_flags & (SAVE_FLAG_SAVED | SAVE_FLAG_AUTO_SAVE_OFF)) && pending_request_get_us2())) {
+            if (autosave_failed_get() || ((g_save_menu_flags & (SAVE_FLAG_SAVED | SAVE_FLAG_AUTO_SAVE_OFF)) && pending_request_get_us2())) {
                 id1 = 0x31C3;
                 text = GetLocalizedString(0x2C9A);
             } else {

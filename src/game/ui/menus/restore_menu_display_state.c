@@ -39,7 +39,7 @@ void RestoreMenuDisplayState(void)
         FadeToBlack(0x10);
     }
     snd_ContinueAllSoundsInGroup(0x5D);
-    if (g_menu_system.close_request != MENU_CLOSE_TRAVEL || flag_is_word_set() == 0)
+    if (g_menu_system.close_request != MENU_CLOSE_TRAVEL || level_is_over() == 0)
         music_Unpause();
     snd_Pump();
     UpdateSoundVoices();

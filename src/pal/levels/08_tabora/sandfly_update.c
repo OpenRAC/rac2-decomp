@@ -203,7 +203,7 @@ normalize:
         }
         vars->offset_x = FastCos(FastAddRotations(actor->rot[2], angle)) * 2.0f;
         vars->offset_y = FastSin(FastAddRotations(actor->rot[2], angle)) * 2.0f;
-        vars->unk_168 = 0;
+        vars->fly_height = 0;
         FastVecAdd(&vars->offset_x, &vars->offset_x, actor->position);
         phase = math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l08) * 0.025f);
         sandfly_pick_flight_target(actor);
@@ -364,7 +364,7 @@ normalize:
         int result;
         ++vars->stuck_frames;
         if (moby_enters_state(actor)) PlayMobySound(0, 0, actor);
-        result = moby_dispatch_action_by_kind(actor, &vars->reaction.fade.timer);
+        result = moby_update_hit_reaction(actor, &vars->reaction.fade.timer);
         if (result & 1) {
             moby_set_state(actor, SANDFLY_DIES, -1);
         } else if ((result & 2) || vars->stuck_frames > 300) {

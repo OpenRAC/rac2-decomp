@@ -28,7 +28,7 @@ void mob_list_update_flags_pal(void) {
             int class_id = 0xFA0;
 
             if (mob->oclass == class_id && g_current_map_index != 0x33 && (unsigned int)mob->pvars != 0)
-                math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
+                moby_pulse_glow(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
         }
     }
     if (g_current_map_index == LEVEL_DOBBO && g_scene_playback_state.mode == 1)

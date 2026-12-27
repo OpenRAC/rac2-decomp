@@ -170,7 +170,7 @@ void barlow_creature_update_us2(Moby *moby) {
         s32 move_flags;
         s32 home_slot;
 
-        move_flags = moby_dispatch_action_by_kind(moby, &pvars->reaction.fade.timer);
+        move_flags = moby_update_hit_reaction(moby, &pvars->reaction.fade.timer);
         if (move_flags & 1) {
             SetDeathBits_us2(moby, 0, 3);
             part_queue_moby_for_glow(moby, 0, 0);

@@ -40,7 +40,8 @@ typedef struct WanderingVars {
     /* 0x230 */ s32 aim_target;
     /* 0x234 */ s32 path;
     /* 0x238 */ f32 max_distance;
-    /* 0x23C */ u8 pad_23C[0xC4];
+    /* 0x23C */ u8 pad_23C[0x44];
+    /* 0x280 */ JointTurn head_turn;
     /* 0x300 */ f32 target[4];
     /* 0x310 */ f32 step_x;
     /* 0x314 */ f32 step_y;
@@ -59,7 +60,7 @@ typedef struct WanderingVars {
     /* 0x350 */ s32 last_frame;
     /* 0x354 */ u8 pad_354[0x8];
     /* 0x35C */ s32 timer;
-    /* 0x360 */ u8 pad_360[0x80];
+    /* 0x360 */ JointTurn neck_turn;
 } WanderingVars;
 
 typedef char WanderingVarsSizeCheck[(sizeof(WanderingVars) == 0x3E0) ? 1 : -1];

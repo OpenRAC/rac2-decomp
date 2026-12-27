@@ -60,7 +60,7 @@ void update_play_frame_pal(void)
     int blocked;
     int special;
 
-    if (level_get_flag_b() && !game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, 0, 0))
+    if (level_get_autosave_failed() && !game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, 0, 0))
         return;
     if (level_get_return_value_pal() && !g_current_game_mode_l00 && (g_save_menu_flags & (SAVE_FLAG_SAVED | SAVE_FLAG_AUTO_SAVE_OFF))
         && !game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, 0, 0))
@@ -107,7 +107,7 @@ void update_play_frame_pal(void)
                 && (g_hero.items[0].switch_lock != 2 || g_hero.items[0].item_id == ITEM_WRENCH)) {
                 if (blocked && !g_current_game_mode_l00) {
                     if (!game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 1, 0, 0)) {
-                        level_set_global_setting_value(level_get_setting_value() != 0);
+                        level_set_game_mode_delay(level_get_slow_frame_state() != 0);
                         snd_play_from_global_bank(18, 0, 0);
                         return;
                     }
@@ -135,7 +135,7 @@ void update_play_frame_pal(void)
                 return;
             }
             if (!game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 2, 0, 0)) {
-                level_set_global_setting_value(level_get_setting_value() != 0);
+                level_set_game_mode_delay(level_get_slow_frame_state() != 0);
                 if (g_progress_statistics[9].count < 0xFFFF)
                     g_progress_statistics[9].count++;
                 if (g_progress_statistics[9].last_time < PAL_FRAMES(g_frame_counter))
@@ -151,11 +151,11 @@ normal:
     if (g_pad_state.pressed & PAD_L3) {
         if (g_hero.state.current != HERO_STATE_VISIBOMB && g_hero.state.current != HERO_STATE_RIDE) {
             ui_show_meter_l00_pal(PAL_FRAMES(360));
-            module_call_table_handler(PAL_FRAMES(180));
+            hud_show_bolts_for_l00(PAL_FRAMES(180));
         }
     }
     if (g_pickup_request_pending && !game_mode_begin(GAME_MODE_SPACE, GAME_MODE_COMES_BACK, 0, 0, 0)) {
-        level_set_global_setting_value(level_get_setting_value() != 0);
+        level_set_game_mode_delay(level_get_slow_frame_state() != 0);
         g_pickup_request_pending = 0;
     } else {
         game_reset_frame_counters();

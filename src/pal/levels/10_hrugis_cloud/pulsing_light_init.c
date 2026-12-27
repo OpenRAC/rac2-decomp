@@ -31,7 +31,7 @@ extern void pulsing_light_draw_group_glows(u8 *moby);
 /* Sets up the pulsing light: starts it in state 1, always drawn, and scaled from its class. */
 void pulsing_light_init_pal(Moby *moby) {
     u8 *vars = moby->pvars;
-    FlightMotion *hero_info = moby_get_motion_data(moby);
+    FlightMotion *hero_info = moby_get_flight_motion(moby);
 
     hero_info->max_health = 1;
     space_enemy_spawn_pal(moby, 1);

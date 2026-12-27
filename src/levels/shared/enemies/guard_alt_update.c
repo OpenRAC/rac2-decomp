@@ -284,7 +284,7 @@ void guard_alt_update(Moby *guard)
     }
     case GUARD_ALT_WAS_HIT: {
         s32 r;
-        r = moby_dispatch_action_by_kind(guard, &pvars->reaction);
+        r = moby_update_hit_reaction(guard, &pvars->reaction);
         if (r & 1) {
             Moby *attached_moby = pvars->weapon;
             if (attached_moby != 0 && attached_moby->oclass == 0xEA9) {
@@ -483,7 +483,7 @@ void guard_alt_update(Moby *guard)
         break;
     case 6: {
         Moby *other_moby = &g_moby_pool_start_l13[pvars->linked_moby];
-        moby_start_effect_from_entry(guard, fast_arc_tan(other_moby->position[0] - guard->position[0],
+        moby_turn_to_yaw(guard, fast_arc_tan(other_moby->position[0] - guard->position[0],
                                              other_moby->position[1] - guard->position[1]));
         break;
     }
@@ -698,7 +698,7 @@ void guard_alt_update(Moby *guard)
     }
     case GUARD_ALT_SHOOTS: {
         u8 *hit_moby;
-        moby_start_effect_from_entry(guard, fast_arc_tan(pvars->aim.moby->position[0] - guard->position[0],
+        moby_turn_to_yaw(guard, fast_arc_tan(pvars->aim.moby->position[0] - guard->position[0],
                                              pvars->aim.moby->position[1] - guard->position[1]));
         if (pvars->on_curved_ground != 0) {
             moby_turn_toward_hero(guard);
@@ -750,7 +750,7 @@ void guard_alt_update(Moby *guard)
         break;
     }
     case GUARD_ALT_SHOOTS_FROM_VEHICLE:
-        moby_start_effect_from_entry(guard, fast_arc_tan(pvars->aim.moby->position[0] - guard->position[0],
+        moby_turn_to_yaw(guard, fast_arc_tan(pvars->aim.moby->position[0] - guard->position[0],
                                              pvars->aim.moby->position[1] - guard->position[1]));
         if (pvars->on_curved_ground != 0) {
             moby_turn_toward_hero(guard);
@@ -784,7 +784,7 @@ void guard_alt_update(Moby *guard)
         break;
     case GUARD_ALT_SHOOTS_AND_SIDESTEPS: {
         u8 *hit_moby;
-        moby_start_effect_from_entry(guard, fast_arc_tan(pvars->aim.moby->position[0] - guard->position[0],
+        moby_turn_to_yaw(guard, fast_arc_tan(pvars->aim.moby->position[0] - guard->position[0],
                                              pvars->aim.moby->position[1] - guard->position[1]));
         if (pvars->on_curved_ground != 0) {
             moby_turn_toward_hero(guard);
@@ -810,7 +810,7 @@ void guard_alt_update(Moby *guard)
         break;
     }
     case GUARD_ALT_PAUSES:
-        moby_start_effect_from_entry(guard, fast_arc_tan(pvars->aim.moby->position[0] - guard->position[0],
+        moby_turn_to_yaw(guard, fast_arc_tan(pvars->aim.moby->position[0] - guard->position[0],
                                              pvars->aim.moby->position[1] - guard->position[1]));
         if (g_current_map_index[0] != LEVEL_SNIVELAK) {
             if (guard->anim_flags & MOBY_ANIM_ENDED) {

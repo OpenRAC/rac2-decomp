@@ -175,7 +175,7 @@ void EmitMuseumExplosionParticles_pal(Moby *moby) {
             *(int *)(sub+4) = 3;
             *(float *)(sub+0x1C) = IntToFloat((math_random_int_range(1,10) * 5 + 2) / 6);
             sub[0xA] = 64;
-            sub[0xB] = *(char *)&particle->timer;
+            sub[0xB] = particle->timer;
         }
     }
 }

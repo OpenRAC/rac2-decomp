@@ -71,8 +71,8 @@ void ship_run_sequence_events(Moby *moby)
                 }
             } else {
                 part_vars=vars->ship_part->pvars;
-                math_approach_target_with_direction_mode(&part_vars->unk_114, 0.0f, &part_vars->unk_118, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
-                if(part_vars->unk_114<=0) g_ship_sequence_event_states[i]=2;
+                math_approach_target_with_direction_mode(&part_vars->hatch_angle_2, 0.0f, &part_vars->hatch_velocity, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
+                if(part_vars->hatch_angle_2<=0) g_ship_sequence_event_states[i]=2;
             }
             break;
         case 2:
@@ -91,7 +91,7 @@ void ship_run_sequence_events(Moby *moby)
             if(g_ship_sequence_event_states[i]==0) {
                 part_vars=vars->target_F8->pvars;
                 if(moby_count_group_not_in_state(part_vars->groups[0],-1)<3) {
-                    moby_switch(&g_moby_pool_start_l07[0][part_vars->unk_0B8],1);
+                    moby_switch(&g_moby_pool_start_l07[0][part_vars->switch_moby],1);
                     g_ship_sequence_event_states[i]=2;
                 }
             }
@@ -141,8 +141,8 @@ void ship_run_sequence_events(Moby *moby)
         case 5:
             if(g_ship_sequence_event_states[i]!=0) {
                 part_vars=((u8 *)((Moby *)vars->lift_moby)->pvars);
-                math_approach_target_with_direction_mode(&part_vars->unk_110, 0.0f, &part_vars->unk_118, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
-                if(part_vars->unk_110>=0) g_ship_sequence_event_states[i]=2;
+                math_approach_target_with_direction_mode(&part_vars->hatch_angle, 0.0f, &part_vars->hatch_velocity, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
+                if(part_vars->hatch_angle>=0) g_ship_sequence_event_states[i]=2;
             }
             break;
         case 6:
@@ -154,7 +154,7 @@ void ship_run_sequence_events(Moby *moby)
         case 7:
             if(g_ship_sequence_event_states[i]==0) {
                 part_vars=((u8 *)((Moby *)vars->lift_moby)->pvars);
-                if(moby_count_group_not_in_state(part_vars->unk_0A0,-1)==0) {
+                if(moby_count_group_not_in_state(part_vars->guard_group,-1)==0) {
                     part_vars->sound_id=snd_play_from_class_bank(2,4,vars->lift_moby,0x11d9);
                     g_ship_sequence_event_states[i]=2; part_vars->tilt_goal=6.0f;
                 }
@@ -176,8 +176,8 @@ void ship_run_sequence_events(Moby *moby)
                 }
             } else {
                 part_vars=((u8 *)((Moby *)vars->lift_moby)->pvars);
-                math_approach_target_with_direction_mode(&part_vars->unk_114, 0.0f, &part_vars->unk_118, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
-                if(part_vars->unk_114<=0) g_ship_sequence_event_states[i]=2;
+                math_approach_target_with_direction_mode(&part_vars->hatch_angle_2, 0.0f, &part_vars->hatch_velocity, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
+                if(part_vars->hatch_angle_2<=0) g_ship_sequence_event_states[i]=2;
             }
             break;
         case 9:

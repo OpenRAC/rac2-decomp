@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/explosion.h"
 #include "structs/ship_flight.h"
 #include "pvars/hero_ship.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "enums/level.h"
-#include "pvars/expanding_effect.h"
 #include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -92,11 +92,11 @@ int ship_is_after_scene(void)
    slot and drops the live count. */
 void expanding_effect_update(Moby *object)
 {
-    ExpandingEffectVars *state = object->pvars;
+    ExplosionVars *state = object->pvars;
 
     if (!object->state) {
-        g_expanding_effect_scales[state->slot] = 0.01f;
-        g_expanding_effect_alphas[state->slot] = 0x80;
+        g_expanding_effect_scales[state->owner_or_slot] = 0.01f;
+        g_expanding_effect_alphas[state->owner_or_slot] = 0x80;
         object->state = 1;
         if (fast_vec_dist(object->position, g_camera_l05.pos) > 200.0f)
             state->size = 4.0f;
@@ -108,10 +108,10 @@ void expanding_effect_update(Moby *object)
             state->size = 0.5f;
     }
     if (!FastDecTimer(state)) {
-        FastDecTimer(&state->delay);
+        FastDecTimer(&state->flash_frames);
         gfx_add_draw_callback_second(DrawExpandingBillboardEffect, object);
     } else {
-        g_blast_slot_used[state->slot] = 0;
+        g_blast_slot_used[state->owner_or_slot] = 0;
         g_limited_blast_count -= 1.0f;
         DeleteMoby(object);
     }

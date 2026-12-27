@@ -52,7 +52,7 @@ void CollectBolts(Moby *obj) {
     g_player_bolts = g_player_bolts + score;
     if (*(u8 *)(*(u8 * *)&obj->pvars + 0x40) != 0 || (g_bolt_pickup_enabled != 0 && (u32)obj < g_moby_pool_end))
         g_level_bolt_scores[g_current_map_index] += score;
-    level_forward_value(0xB4);
+    hud_show_bolts_for(0xB4);
     vec_random_direction(sparkDir, PER_SEC_SQ(42), PER_SEC(1));
     FastVecScale(sparkPos, sparkDir, 10.0f);
     FastVecAdd(sparkPos, sparkPos, obj->position);

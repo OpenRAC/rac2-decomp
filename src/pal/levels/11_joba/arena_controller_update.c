@@ -548,7 +548,7 @@ void arena_controller_update_pal(u8 *obj) {
                 }
                 moby_set_state(obj, 5, -1);
                 tracked_moby_set_state(1, -1);
-                global_object_start((char *)1, -1);
+                spider_bot_start((char *)1, -1);
                 return;
             }
             if (challenge_a >= 13) {
@@ -573,7 +573,7 @@ void arena_controller_update_pal(u8 *obj) {
                 ui_show_help_short_l00(message, -1);
                 moby_set_state(obj, 11, -1);
                 tracked_moby_set_state(1, -1);
-                global_object_start((char *)1, -1);
+                spider_bot_start((char *)1, -1);
                 return;
             }
         }
@@ -582,7 +582,7 @@ void arena_controller_update_pal(u8 *obj) {
             moby_set_state(obj, 11, -1);
             st->sound = 0;
             tracked_moby_set_state(1, -1);
-            global_object_start((char *)1, -1);
+            spider_bot_start((char *)1, -1);
             return;
         }
         if (st->cls == 8) {
@@ -598,7 +598,7 @@ void arena_controller_update_pal(u8 *obj) {
                 ui_show_help_short_l00(message, -1);
                 moby_set_state(obj, 11, -1);
                 tracked_moby_set_state(1, -1);
-                global_object_start((char *)1, -1);
+                spider_bot_start((char *)1, -1);
                 return;
             }
         }
@@ -607,7 +607,7 @@ void arena_controller_update_pal(u8 *obj) {
             moby_set_state(obj, 11, -1);
             st->sound = 0;
             tracked_moby_set_state(1, -1);
-            global_object_start((char *)1, -1);
+            spider_bot_start((char *)1, -1);
             return;
         }
         current_record = &g_arena_challenge_table_2_l11[st->cls]->records[st->wave];
@@ -662,11 +662,11 @@ void arena_controller_update_pal(u8 *obj) {
             }
         }
         if (st->cls == 7) {
-            moby_handle_request_slot_state(10);
+            hero_equip_item(10);
             g_hero.item_select_blocked = 1;
         }
         if (st->cls == 8) {
-            moby_handle_request_slot_state(30);
+            hero_equip_item(30);
         }
         gfx_add_draw_callback_first(joba_hud_draw_challenge, obj);
         arena_update_camera_guide(obj);
@@ -857,7 +857,7 @@ void arena_controller_update_pal(u8 *obj) {
                     st->mode = 4;
                     OBJ->state_time = 0;
                     tracked_moby_set_state(1, -1);
-                    global_object_start((char *)1, -1);
+                    spider_bot_start((char *)1, -1);
                 }
             }
             st->frames++;
@@ -878,7 +878,7 @@ void arena_controller_update_pal(u8 *obj) {
                     lamp_end->position[2] = 419.766f;
                     moby_set_state(obj, 11, -1);
                     tracked_moby_set_state(1, -1);
-                    global_object_start((char *)1, -1);
+                    spider_bot_start((char *)1, -1);
                     return;
                 }
             }
@@ -925,7 +925,7 @@ void arena_controller_update_pal(u8 *obj) {
                         OBJ->state_time = 0x96;
                     }
                     tracked_moby_set_state(1, -1);
-                    global_object_start((char *)1, -1);
+                    spider_bot_start((char *)1, -1);
                     st->result = st->cls;
                     return;
                 }

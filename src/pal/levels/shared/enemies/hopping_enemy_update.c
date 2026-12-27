@@ -85,7 +85,7 @@ void hopping_enemy_update_pal(Moby *obj) {
         break;
     case HOPPING_ENEMY_IS_HIT:
         vec=*(VecQuad *)obj->position;
-        flags=moby_dispatch_action_by_kind(obj,&vars->reaction);
+        flags=moby_update_hit_reaction(obj,&vars->reaction);
         if (flags&1) hopping_enemy_play_death_blast_pal(obj);
         else if (!coll_point_inside_region(obj->position,vars->area)) {
             qcopy(obj->position,&vec);
@@ -198,7 +198,7 @@ void hopping_enemy_update_pal(Moby *obj) {
             vars->hero_yaw=fast_arc_tan(vars->aim.position[0]-obj->position[0],vars->aim.position[1]-obj->position[1]);
             if (obj->next_seq!=8) anim_start_blended_pal(obj,8,2,8);
         }
-        moby_start_effect_from_entry(obj,vars->hero_yaw);
+        moby_turn_to_yaw(obj,vars->hero_yaw);
         if (moby_anim_passes_pal(obj,13.0f)) coll_test_hit_at_bone(obj,1,0x4000001,0,1,0,0.75f,(float)vars->info.damage,1.0f);
         if (obj->anim_flags&2) moby_set_state(obj,HOPPING_ENEMY_CHASES,-1);
         break;

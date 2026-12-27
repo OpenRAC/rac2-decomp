@@ -16,7 +16,7 @@ extern s32 g_popup_layout_data __attribute__ ((sda));
 void popup_init (UiPopup *popup, UiPool *parent)
 {
   s32 cell;
-  *(s32 *)&popup->pool = parent;
+  popup->pool = parent;
   if (parent != 0)
     {
       cell = ui_use_cell (16, pool_alloc_cell (parent, parent));

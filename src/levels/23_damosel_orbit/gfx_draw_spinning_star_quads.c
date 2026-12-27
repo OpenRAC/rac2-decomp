@@ -12,7 +12,7 @@
  * -frac2-hazard-labels (see config/cflags.txt). */
 
 /* the state object word, read through an absolute access */
-extern u8 *D_L23_001B1484_2;
+extern u8 *g_mothership_boss_moby;
 
 extern float g_mothership_scale_factor;
 
@@ -106,7 +106,7 @@ void gfx_draw_spinning_star_quads(Moby *moby) {
     float *uvy0;
     float *uvx0;
 
-    if (D_L23_001B1484_2 != 0) {
+    if (g_mothership_boss_moby != 0) {
         pvars = moby->pvars;
         g_star_quad_scale = g_mothership_scale_factor * 1.1f;
         pvars->turn = FastAddRotations(pvars->turn, (float)g_spinning_quad_turn_speed * DEG_PER_SEC(1));
@@ -123,7 +123,7 @@ void gfx_draw_spinning_star_quads(Moby *moby) {
         quad.tex0 = texture;
         quad.clamp = GS_CLAMP_REPEAT;
         VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
-        boss = D_L23_001B1484_2;
+        boss = g_mothership_boss_moby;
         qcopy_nc(m, boss + 0xC0);
         qcopy_nc(&m[1], boss + 0xD0);
         qcopy_nc(&m[2], boss + 0xE0);

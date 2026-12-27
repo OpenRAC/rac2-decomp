@@ -4,7 +4,7 @@
 #include "game/particles.h"
 #include "game/system.h"
 #include "game/weapons.h"
-extern unsigned int D_L00_001B26B4_1;
+extern unsigned int g_fade_timer;
 extern int g_fade_level[] __attribute__((sda));
 
 extern int g_turret_target_moby_l00 __attribute__((sda));
@@ -42,7 +42,7 @@ void level_init_object_tables(void)
     effect_clear_four_word_table();
     blast_clear_saved_pointer();
     synthenoid_clear_slots();
-    effect_clear_flag();
+    blast_clear_moby();
     lightning_burst_clear_active_flag();
     state_reset_records();
     state_reset_words();
@@ -58,6 +58,6 @@ void level_init_object_tables(void)
     *(int *)(new_object + 0x98) = 0;
     *(unsigned short *)(new_object + 0x34) |= 2;
     g_fade_level[0] = 0;
-    D_L00_001B26B4_1 = 0;
+    g_fade_timer = 0;
     CollectClass135FObjects();
 }

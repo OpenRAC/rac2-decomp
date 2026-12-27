@@ -39,7 +39,7 @@ char *helpdesk_screen_construct_l00_us2(char *object)
 extern void prompt_bar_update_us2(char *p);
 extern void prompt_bar_set_position_l00(char *p, float a, float b);
 extern volatile unsigned char g_toggle_option_a __attribute__((sda));
-extern volatile unsigned char g_subtitles_option __attribute__((sda));
+extern unsigned char g_subtitles_option __attribute__((sda));
 
 /* makes two float-binding calls, then toggles one of two global flag bytes selected by an object field and returns bit 6 of the flag word */
 int helpdesk_screen_update_l00_us2(UiToggleScreen *page, int buttons)
@@ -109,7 +109,7 @@ char *controls_screen_construct_l00_us2(char *object)
 }
 
 extern volatile unsigned char g_vibration_option __attribute__((sda));
-extern volatile unsigned char g_quick_select_pauses __attribute__((sda));
+extern unsigned char g_quick_select_pauses __attribute__((sda));
 
 /* Updates the option page, handles left/right and cross presses, and toggles one of two option bytes; returns bit 6 of the buttons. */
 int controls_screen_update_l00_us2(char *page, int buttons)
@@ -241,7 +241,7 @@ void *list_page_construct_l00_us2(char *object) {
 /* Destroys the page record and initializes its second sub-object; returns the object pointer. */
 void *menu_init_two_sub_objects_b_us2(char *object) {
     prompt_bar_construct_us2(object + 0x8);
-    cam_init_object_table_d(object + 0x2E0);
+    label_construct_l00(object + 0x2E0);
     return object;
 }
 

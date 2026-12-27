@@ -696,7 +696,7 @@ void arena_update_fighters_inside(Moby *object) {
         }
     }
     if (arena_is_target_outside(object, g_hero.moby, 1))
-        hero_record_play_counters();
+        hero_record_death();
 }
 
 /* arena_reset_encounter is defined in its dedicated source unit. */
@@ -712,26 +712,26 @@ void arena_release_spawn_groups(Moby *object) {
     u16 *first_entry;
     Moby *member;
 
-    if (*(s32 *)((u8 *)&state->pad_174[4]) == 0xFF)
+    if (state->enemy_group_b == 0xFF)
         return;
-    first_entry = (u16 *)g_moby_group_lists_l11[*(s32 *)((u8 *)&state->pad_174[4])];
+    first_entry = (u16 *)g_moby_group_lists_l11[state->enemy_group_b];
     if (first_entry == 0)
         return;
-    for (cursor = first_entry; (*(s32 *)((u8 *)&state->pad_174[4]) & 0xFF) != 0xFF && *(s32 *)((u8 *)&state->pad_174[4]) <= g_moby_group_count_l11[0] && cursor != 0 &&
-                ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[*(s32 *)((u8 *)&state->pad_174[4])]);
+    for (cursor = first_entry; (state->enemy_group_b & 0xFF) != 0xFF && state->enemy_group_b <= g_moby_group_count_l11[0] && cursor != 0 &&
+                ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[state->enemy_group_b]);
          cursor++) {
         member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (member == 0)
             break;
         moby_finish_release_child(member);
     }
-    if (*(s32 *)((u8 *)state->pad_174) == 0xFF)
+    if (state->enemy_group_a == 0xFF)
         return;
-    first_entry = (u16 *)g_moby_group_lists_l11[*(s32 *)((u8 *)state->pad_174)];
+    first_entry = (u16 *)g_moby_group_lists_l11[state->enemy_group_a];
     if (first_entry == 0)
         return;
-    for (cursor = first_entry; (*(s32 *)((u8 *)state->pad_174) & 0xFF) != 0xFF && *(s32 *)((u8 *)state->pad_174) <= g_moby_group_count_l11[0] && cursor != 0 &&
-                ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[*(s32 *)((u8 *)state->pad_174)]);
+    for (cursor = first_entry; (state->enemy_group_a & 0xFF) != 0xFF && state->enemy_group_a <= g_moby_group_count_l11[0] && cursor != 0 &&
+                ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[state->enemy_group_a]);
          cursor++) {
         member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (member == 0)

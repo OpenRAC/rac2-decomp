@@ -24,7 +24,7 @@ extern void actor_pick_approach_point(char *, char *);
 extern void actor_save_state_and_switch(char *);
 extern int moby_turn_toward_nearby_enemy_pal(char *);
 extern char *arena_get_camera_point(char *);
-extern s32 arena_get_state_word(char *);
+extern s32 arena_get_wave(char *);
 extern void moby_set_anim_type_three_pal(char *, int, int);
 extern int moby_turn_toward_target_l01_pal(char *, char *);
 extern void widget_submit_effects(char *);
@@ -111,7 +111,7 @@ void combat_actor_update_pal(Moby *object) {
             moby_turn_toward_target_l01_pal(object, state->target);
         break;
     case COMBAT_ACTOR_WAS_HIT:
-        flags = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
+        flags = moby_update_hit_reaction(object, &state->reaction.fade.timer);
         if ((object->seq == 16 && math_random_int_below(30) == 0) || (flags & 1)) {
             moby_set_anim_type_three_pal(object, 0, -1);
             actor_tear_down_pal(object);
@@ -131,7 +131,7 @@ void combat_actor_update_pal(Moby *object) {
             if (object->next_seq != 11) anim_start_blended_pal(object, 11, 0, 8);
             object->command = 1;
         } else if (object->command == 1) {
-            if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent))) {
+            if (coll_point_inside_record_volume(object->position, arena_get_wave(object->parent))) {
                 moby_set_state(object, 4, COMBAT_ACTOR_WANDERS);
                 state->move.area_path = cam_hook_return_minus_one(object->parent);
             }

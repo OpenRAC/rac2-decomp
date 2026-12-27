@@ -106,7 +106,7 @@ void flying_enemy_update_l22_pal(Moby *enemy) {
             else moby_check_target_point_from_offset(enemy, g_hero.motion.pos);
             break;
         case FLYING_ENEMY_WAS_HIT:
-            flags = moby_dispatch_action_by_kind(enemy, &vars->reaction.fade.timer);
+            flags = moby_update_hit_reaction(enemy, &vars->reaction.fade.timer);
             if ((flags & 1) || collision) {
                 Vec4 *saved_position;
                 snd_start_in_slot(17, 0, 0);

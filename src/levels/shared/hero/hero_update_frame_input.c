@@ -152,7 +152,7 @@ void ClipHeroVelocityAtWall(s32 probe_facing)
     }
     if (steepness >= DEG(50) || material == 8 || material == 12) {
         Hero *hero = &g_hero;
-        *(s32 *)&hero->moby_ahead = g_collision_hit_l18.moby;
+        hero->moby_ahead = g_collision_hit_l18.moby;
         cam_set_view_space_height(g_collision_hit_l18.normal.f, g_collision_hit_l18.normal.f, 0.0f);
         vec_scale_to_length(g_collision_hit_l18.normal.f, g_collision_hit_l18.normal.f, 1.0f);
         dot = FastVecDot(g_collision_hit_l18.normal.f, hero->motion.velocity);
@@ -472,16 +472,16 @@ void protopet_attach_to_target(Moby *moby, Moby *target, s32 flip) {
             (unsigned short)(moby->flags & ~MOBY_NO_UPDATE);
         moby->collision = link_value;
         vars->info.morph = state;
-        moby->unk_7F = 0;
+        moby->death_count = 0;
         vars->info.health = (float)vars->info.max_health;
-        vec_scale_to_length(local, ((u8 *)target) + 0xC0, -0.5f);
-        FastVecAdd(moby->position, ((u8 *)target) + 0x10, local);
+        vec_scale_to_length(local, target->rot_rows[0], -0.5f);
+        FastVecAdd(moby->position, target->position, local);
         if (flip != 0) {
-            vec_scale_to_length(local, ((u8 *)target) + 0xD0, 0.5f);
+            vec_scale_to_length(local, target->rot_rows[1], 0.5f);
         } else {
-            vec_scale_to_length(local, ((u8 *)target) + 0xD0, -0.5f);
+            vec_scale_to_length(local, target->rot_rows[1], -0.5f);
         }
-        FastVecAdd(moby->position, ((u8 *)target) + 0x10, local);
+        FastVecAdd(moby->position, target->position, local);
         moby->rot[2] =
             fast_arc_tan(target->position[0] - moby->position[0],
                           target->position[1] - moby->position[1]);
@@ -551,7 +551,7 @@ void protopet_setup_target_transforms(Moby *self, Moby *anchor, void *link) {
         self->rot[2] = angle;
         euler_rotation_basis(self->rot_rows, self->rot);
         *(void **)((char *)vars + 0x750) = anchor;
-        self->unk_7F = 0;
+        self->death_count = 0;
     }
 }
 
@@ -584,7 +584,7 @@ BatchA_A09_s32 protopet_is_in_state_substate(Moby *moby) {
 void protopet_reset_to_start_anim(Moby *moby) {
     BatchA_A18_s32 pvars = ((BatchA_A18_s32)moby->pvars);
     anim_start_blended(moby, 0, 0, 3);
-    *(BatchA_A18_s32 *)&moby->anim_speed = 0;
+    moby->anim_speed = 0;
     *(unsigned short *)((char *)pvars + 0x98) = 0;
     moby->collision = 0;
     moby->flags =

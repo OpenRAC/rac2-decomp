@@ -40,15 +40,15 @@ void pop_target_update(Moby *moby) {
     case 0:
         state->info.health = 1.0f;
         state->info.max_health = 1;
-        state->unk_70 |= 6;
-        state->unk_84 = g_pop_target_param_a;
-        state->unk_88 = g_pop_target_param_b;
+        state->push.flags |= 6;
+        state->push.hold_distance = g_pop_target_param_a;
+        state->push.use_distance = g_pop_target_param_b;
         moby_reset_to_idle(moby);
         return;
     case 1:
         return;
     case 2:
-        pushable_moby_update(moby, state->pad_50, 0.0f, 0.5f, 0.6f, state->wall_path);
+        pushable_moby_update(moby, state->push.velocity, 0.0f, 0.5f, 0.6f, state->wall_path);
         break;
     }
     if (g_hero.lock_moby == moby) {

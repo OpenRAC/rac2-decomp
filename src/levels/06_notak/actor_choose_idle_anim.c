@@ -451,7 +451,7 @@ void actor_tick_timers_spawn_dust(Moby *moby)
         first->draw_range = FloatToInt(4) + 0x70;
         *(int *)(state + 4) = 2;
         state[0xA] = 0xDF;
-        state[0xB] = *(unsigned char *)&first->timer;
+        state[0xB] = first->timer;
     }
     {
         Particle *second = SpawnSpinningSparkParticle(position, .1f, 1, .9f, count, (char *)velocity, 315000, 0xDF204080, 0);
@@ -462,7 +462,7 @@ void actor_tick_timers_spawn_dust(Moby *moby)
             first->draw_range = FloatToInt(4) + 0x70;
             *(int *)(state + 4) = 2;
             state[0xA] = 0xDF;
-            state[0xB] = *(unsigned char *)&first->timer;
+            state[0xB] = first->timer;
         }
     }
     particle = SpawnSpinningSparkParticle((char *)position, .05f, 1, .97f, 16, (char *)velocity, 157500, 0x8FFFFFFF, 0);
@@ -474,7 +474,7 @@ void actor_tick_timers_spawn_dust(Moby *moby)
         particle->spin = math_random_int_below(255);
         *(int *)(state + 4) = 2;
         state[0xA] = 0x8F;
-        state[0xB] = *(unsigned char *)&first->timer;
+        state[0xB] = first->timer;
     }
 }
 

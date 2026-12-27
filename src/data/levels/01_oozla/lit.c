@@ -87,37 +87,37 @@ u8 g_hero_state_machine_table_l01[1096] DATA_SECTION(D_L01_001ACEE8) = {
 #include "data_inc/D_L01_001ACEE8.inc"
 };
 
-f32 D_L01_001AE3F8 DATA_SECTION(D_L01_001AE3F8) = {0};
+f32 g_tab_screen_first_x DATA_SECTION(D_L01_001AE3F8) = {0};
 
-f32 D_L01_001AE3FC DATA_SECTION(D_L01_001AE3FC) = {0};
+f32 g_tab_screen_first_y DATA_SECTION(D_L01_001AE3FC) = {0};
 
-f32 D_L01_001AE400 DATA_SECTION(D_L01_001AE400) = {0};
+f32 g_tab_screen_second_x DATA_SECTION(D_L01_001AE400) = {0};
 
-f32 D_L01_001AE404 DATA_SECTION(D_L01_001AE404) = {0};
+f32 g_tab_screen_second_y DATA_SECTION(D_L01_001AE404) = {0};
 
-f32 D_L01_001AE408 DATA_SECTION(D_L01_001AE408) = {0};
+f32 g_tab_screen_third_x DATA_SECTION(D_L01_001AE408) = {0};
 
-f32 D_L01_001AE40C DATA_SECTION(D_L01_001AE40C) = {0};
+f32 g_tab_screen_third_y DATA_SECTION(D_L01_001AE40C) = {0};
 
-f32 D_L01_001AE410 DATA_SECTION(D_L01_001AE410) = {0};
+f32 g_tab_screen_fourth_x DATA_SECTION(D_L01_001AE410) = {0};
 
-f32 D_L01_001AE414 DATA_SECTION(D_L01_001AE414) = {0};
+f32 g_tab_screen_fourth_y DATA_SECTION(D_L01_001AE414) = {0};
 
-f32 D_L01_001AE418 DATA_SECTION(D_L01_001AE418) = {0};
+f32 g_tab_screen_fifth_x DATA_SECTION(D_L01_001AE418) = {0};
 
-f32 D_L01_001AE41C DATA_SECTION(D_L01_001AE41C) = {
+f32 g_tab_screen_fifth_y DATA_SECTION(D_L01_001AE41C) = {
 #include "data_inc/D_L01_001AE41C.inc"
 };
 
-f32 D_L01_001AE420 DATA_SECTION(D_L01_001AE420) = {
+f32 g_tab_screen_icon_offset_x DATA_SECTION(D_L01_001AE420) = {
 #include "data_inc/D_L01_001AE420.inc"
 };
 
-f32 D_L01_001AE424 DATA_SECTION(D_L01_001AE424) = {
+f32 g_tab_screen_icon_offset_y DATA_SECTION(D_L01_001AE424) = {
 #include "data_inc/D_L01_001AE424.inc"
 };
 
-f32 D_L01_001AE428 DATA_SECTION(D_L01_001AE428) = {
+f32 g_tab_screen_icon_spacing DATA_SECTION(D_L01_001AE428) = {
 #include "data_inc/D_L01_001AE428.inc"
 };
 
@@ -203,7 +203,7 @@ f32 g_bob_base_height DATA_SECTION(D_L01_001AF510) = {
 #include "data_inc/D_L01_001AF510.inc"
 };
 
-f32 D_L01_001AF514 DATA_SECTION(D_L01_001AF514) = {
+f32 g_bob_amplitude DATA_SECTION(D_L01_001AF514) = {
 #include "data_inc/D_L01_001AF514.inc"
 };
 

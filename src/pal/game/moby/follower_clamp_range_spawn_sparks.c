@@ -27,7 +27,7 @@ void follower_clamp_range_spawn_sparks_pal(Moby *owner)
     Cuboid *tuning;
     float *tuneVec;
 
-    vars = moby_get_motion_data(owner);
+    vars = moby_get_flight_motion(owner);
     if (vars != 0 && !scene_get_state_word() && follower_get_state(owner) != 2) {
         tuning = &g_spheres[0][g_space_mission_state.arena_sphere];
         tuneVec = tuning->position;

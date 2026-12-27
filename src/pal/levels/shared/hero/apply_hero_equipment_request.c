@@ -20,7 +20,7 @@
 #include "game/moby.h"
 /* items[slot], with the slot added to g_hero first: the retail code has both forms. */
 #define ITEM_OF(slot) (((Hero *)((u8 *)&g_hero + (slot) * sizeof(HeroItemSlot)))->items[0])
-extern int g_menu_choice_table[] __attribute__((sda));
+extern int g_chosen_items[] __attribute__((sda));
 extern u8 g_weapon_mods_owned[] __attribute__((sda));
 extern PlayerStats g_player_stats __attribute__((sda));
 extern u8 g_has_sheepinator[] __attribute__((sda));
@@ -75,12 +75,12 @@ void ApplyHeroEquipmentRequest_pal(int slot) {
     }
     if (slot == 0) {
         combo = 0;
-        if (g_hero.items[0].item_id == 10 && g_menu_choice_table[0] && (g_weapon_mods_owned[g_menu_choice_table[0]] & 0x20)) {
+        if (g_hero.items[0].item_id == 10 && g_chosen_items[0] && (g_weapon_mods_owned[g_chosen_items[0]] & 0x20)) {
             if ((g_pad_state.held & (PAD_L2 | PAD_R2)) == 3 && (g_pad_state.pressed & (PAD_L2 | PAD_R2))) combo = 1;
         }
         if (((g_pad_state.pressed & PAD_CIRCLE) || ((g_pad_state.pressed & (PAD_L2 | PAD_L1)) && hero_is_action_allowed()) || combo) &&
             !g_hero.item_select_blocked) {
-            int item = g_menu_choice_table[slot];
+            int item = g_chosen_items[slot];
             if (g_hero.items[0].item_id != item && item) {
                 changed = 1;
                 g_hero.selected_item[slot] = item;
@@ -89,7 +89,7 @@ void ApplyHeroEquipmentRequest_pal(int slot) {
     }
     if (slot == 1) {
         if (g_hero.state.control_mode == HERO_MODE_GRIND && g_has_sheepinator[4]) {
-            if (g_menu_choice_table[1] != 0x14 || !ITEM_OF(slot).item_id) {
+            if (g_chosen_items[1] != 0x14 || !ITEM_OF(slot).item_id) {
                 g_hero.pending_item[1] = 0x14;
                 if (ITEM_OF(slot).item_id)
                     g_hero.saved_item[slot] = ITEM_OF(slot).item_id;
@@ -98,7 +98,7 @@ void ApplyHeroEquipmentRequest_pal(int slot) {
         }
         {
             if (g_hero.on_magnet_ground && g_has_sheepinator[3] &&
-                (g_menu_choice_table[1] != 0x13 || !g_hero.items[slot].item_id)) {
+                (g_chosen_items[1] != 0x13 || !g_hero.items[slot].item_id)) {
                 g_hero.pending_item[1] = 0x13;
                 if (ITEM_OF(slot).item_id)
                     g_hero.saved_item[slot] = ITEM_OF(slot).item_id;
@@ -116,8 +116,8 @@ void ApplyHeroEquipmentRequest_pal(int slot) {
     keepHelmet = 0;
     keepSuit = 0;
     if (slot == 3) {
-        if (hero_is_in_special_kind_or_mode() || g_hero.state.current == HERO_STATE_WATER_JUMP) {
-            if (g_menu_choice_table[3] != 4 && g_hero.items[slot].item_id != 4) {
+        if (hero_is_in_water() || g_hero.state.current == HERO_STATE_WATER_JUMP) {
+            if (g_chosen_items[3] != 4 && g_hero.items[slot].item_id != 4) {
                 g_hero.saved_item[slot] = g_hero.items[slot].item_id;
                 keepHelmet = 1;
                 g_hero.pending_item[slot] = 4;
@@ -126,7 +126,7 @@ void ApplyHeroEquipmentRequest_pal(int slot) {
             g_hero.restore_item[slot] = 1;
         }
         if (g_hero.state.current == HERO_STATE_LEVITATOR) {
-            if (g_menu_choice_table[slot] != 8 && g_hero.items[slot].item_id != 8) {
+            if (g_chosen_items[slot] != 8 && g_hero.items[slot].item_id != 8) {
                 keepSuit = 1;
                 g_hero.saved_item[slot] = g_hero.items[slot].item_id;
                 g_hero.pending_item[slot] = 8;
@@ -135,7 +135,7 @@ void ApplyHeroEquipmentRequest_pal(int slot) {
             g_hero.restore_item[slot] = 1;
         }
         if (g_hero.state.current == HERO_STATE_PACK_GLIDE &&
-            (g_menu_choice_table[slot] == 4 || g_menu_choice_table[slot] == g_hero.state.current)) {
+            (g_chosen_items[slot] == 4 || g_chosen_items[slot] == g_hero.state.current)) {
             if (g_player_stats.has_thruster_pack) g_hero.pending_item[slot] = 3;
             else g_hero.pending_item[slot] = 2;
         }
@@ -145,7 +145,7 @@ void ApplyHeroEquipmentRequest_pal(int slot) {
         g_hero.restore_item[slot] = 0;
         item = g_hero.saved_item[slot];
         if (item && item != g_hero.items[slot].item_id) {
-            { int *tbl = g_menu_choice_table;
+            { int *tbl = g_chosen_items;
             if (item == 0x77) item = 0;
             g_hero.saved_item[slot] = 0;
             g_hero.selected_item[slot] = item;
@@ -178,20 +178,20 @@ void ApplyHeroEquipmentRequest_pal(int slot) {
             }
             if (g_hero.pending_item[slot] == 0x77) {
                 g_hero.selected_item[slot] = 0;
-                g_menu_choice_table[slot] = 0;
+                g_chosen_items[slot] = 0;
             } else {
                 int item;
                 if (slot == 0) {
-                    int item = g_menu_choice_table[0];
+                    int item = g_chosen_items[0];
                     if (item != 0x26 && item != 0x33 && item && g_hero.pending_item[0] != 0x26 &&
                         g_hero.pending_item[0] != 0x33 && g_hero.pending_item[0] != item)
                         g_player_stats.item_slot = item;
                 }
                 item = g_hero.pending_item[slot];
                 g_hero.selected_item[slot] = item;
-                if (!keepHelmet || item != 4) g_menu_choice_table[slot] = item;
+                if (!keepHelmet || item != 4) g_chosen_items[slot] = item;
                 if (!keepSuit || g_hero.selected_item[slot] != 8)
-                    g_menu_choice_table[slot] = g_hero.selected_item[slot];
+                    g_chosen_items[slot] = g_hero.selected_item[slot];
                 if (slot == 0) (&g_weapon_table_l00[g_item_slot_to_record[g_hero.selected_item[0]]])->unk_24 = 0x20;
             }
             changed = 1;
@@ -221,7 +221,7 @@ void ApplyHeroEquipmentRequest_pal(int slot) {
     }
     if (changed) {
         ITEM_OF(slot).ready_frames = 3;
-        hero_clear_slot_records();
+        hero_reset_idle_look();
         g_hero.idle_look_timer = math_random_int_range(0x2a, 0x4B);
         hero_start_timed_state_for_mode_pal(g_hero.selected_item[slot]);
         if (g_hero.item_anim_active) cancel_hero_item_animation_pal();
@@ -248,8 +248,8 @@ void ApplyHeroEquipmentRequest_pal(int slot) {
             anim_start_blended_pal(ITEM_OF(slot).moby2, 2, 0, 2);
         ITEM_OF(slot).state = 3;
     }
-    if (slot == 2 && !g_menu_choice_table[2] && !g_hero.items[2].moby)
+    if (slot == 2 && !g_chosen_items[2] && !g_hero.items[2].moby)
         g_hero.pending_item[2] = 0x2F;
-    if (slot == 1 && !g_menu_choice_table[1] && !g_hero.items[1].moby)
+    if (slot == 1 && !g_chosen_items[1] && !g_hero.items[1].moby)
         g_hero.pending_item[1] = 0x34;
 }

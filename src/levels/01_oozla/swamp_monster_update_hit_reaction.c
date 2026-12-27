@@ -23,7 +23,7 @@ void swamp_monster_update_hit_reaction(Moby *moby)
     SwampMonsterVars *vars = moby->pvars;
     int old_state = moby->state;
 
-    if (moby_apply_damage_to_object(moby, (char *)vars + 0x60, 0) || vars->info.morph == 2) {
+    if (moby_apply_damage_to_object(moby, &vars->reaction, 0) || vars->info.morph == 2) {
         if (vars->info.health <= 0.0f || vars->info.morph == 2) {
             vars->info.health = 0.0f;
             if (vars->info.morph == 2 && !(vars->reaction.flags & 1)) {
@@ -31,7 +31,7 @@ void swamp_monster_update_hit_reaction(Moby *moby)
 
                 /* The cleared local is consumed only by the following call. */
                 qzero_nc(&zero);
-                ApplyObjectReaction(moby, (char *)vars + 0x60, &zero, 4);
+                ApplyObjectReaction(moby, &vars->reaction, &zero, 4);
                 vars->info.morph = 3;
                 moby->behavior = SWAMP_MONSTER_IS_HIT;
                 moby->command = 99;
@@ -39,8 +39,8 @@ void swamp_monster_update_hit_reaction(Moby *moby)
             }
             if (vars->held_link_id != -1) {
                 g_moby_pool_start_l01[vars->held_link_id].command = 1;
-                if (vars->unk_2FC != -1) {
-                    int index = vars->unk_2FC;
+                if (vars->restart_cuboid != -1) {
+                    int index = vars->restart_cuboid;
                     Cuboid *base = g_cuboids_l01;
 
                     /* Copying position leaves the separate transform row intact. */
@@ -53,18 +53,18 @@ void swamp_monster_update_hit_reaction(Moby *moby)
     if (moby->state == 255) {
         moby->state = old_state;
     }
-    weapon_select_aim_target(moby, vars->unk_2F0, 0.0f, 0.0f, 0, 0);
-    if (*(char **)((char *)vars + 0x2e4)) {
+    weapon_select_aim_target(moby, vars->sight_area, 0.0f, 0.0f, 0, 0);
+    if (vars->camera) {
         FastVecSub(*(char **)((char *)vars + 0x2e4) + 0x20,
                      moby->position, g_hero.motion.pos);
         (*(char **)((char *)vars + 0x2e4))[0x1f] = 1;
         *(float *)(*(char **)((char *)vars + 0x2e4) + 0x10) =
             g_swamp_monster_hit_angle * DEG(1);
         if (vars->has_grabbed || (moby->behavior == SWAMP_MONSTER_ATTACKS && moby->state == 2)) {
-            *(float *)*(char **)((char *)vars + 0x2e4) = g_swamp_monster_hit_value_b;
+            *(float *)vars->camera = g_swamp_monster_hit_value_b;
             *(int *)(*(char **)((char *)vars + 0x2e4) + 0x34) = 6;
         } else {
-            *(float *)*(char **)((char *)vars + 0x2e4) = g_swamp_monster_hit_value_a;
+            *(float *)vars->camera = g_swamp_monster_hit_value_a;
             *(int *)(*(char **)((char *)vars + 0x2e4) + 0x34) = 3;
         }
     }

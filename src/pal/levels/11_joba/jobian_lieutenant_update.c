@@ -95,7 +95,7 @@ s32 jobian_lieutenant_update_pal(Moby *object) {
         data->move.arrive_distance = 1.5f;
         moby_set_controller_speed_limits(object, 0.0022f, PAL_SPEED(PER_SEC(2.75f)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         data->info.weight = 3;
-        data->info.unk_09 = 1;
+        data->info.is_living = 1;
         data->info.aim_height = 0.75f;
         data->shot_damage = data->info.damage;
         data->info.morph = 1;

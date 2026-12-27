@@ -19,7 +19,7 @@ enum CrateDropLootState {
 typedef struct CrateDropLootVars {
     /* 0x000 */ MobyBlocks blocks;
     /* 0x020 */ TargetInfo info;
-    /* 0x050 */ u8 pad_050[0x40];
+    /* 0x050 */ MobyRide ride;
     /* 0x090 */ f32 velocity[4];
     /* 0x0A0 */ Moby *above;
     /* 0x0A4 */ Moby *below;

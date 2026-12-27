@@ -39,7 +39,8 @@ typedef struct FlyingCreatureVars {
     /* 0x226 */ s16 was_hit;
     /* 0x228 */ u8 pad_228[0x8];
     /* 0x230 */ f32 plane_out[4];
-    /* 0x240 */ u8 pad_240[0x30];
+    /* 0x240 */ u8 pad_240[0x20];
+    /* 0x260 */ f32 up[4];
     /* 0x270 */ f32 wobble_270[2];
     /* 0x278 */ s16 timer_278;
     /* 0x27A */ u8 pad_27A[0x2];

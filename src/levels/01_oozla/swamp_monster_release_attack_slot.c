@@ -248,7 +248,7 @@ void swamp_monster_apply_damage(Moby *moby)
                         hit_record->hit_timer = hit_duration;
                         hit_record->health = hit_record->health - damage;
                         hit_record->hit_kind = state->info.hit_kind;
-                        *(s32 *)&hit_record->attacker = state->info.attacker;
+                        hit_record->attacker = state->info.attacker;
                         hit_record->attack_time = state->info.attack_time;
                     }
                     group_member->hit_slot = 0xFF;
@@ -342,13 +342,13 @@ void cutscene_trigger_update(Moby *moby)
         g_black_fade_l01 = 0;
         hero_reset_position_and_direction(anchor->position, anchor->rotation, 0x6F, 1);
         give_item(0x24);
-        moby_handle_request_slot_state(0x24);
+        hero_equip_item(0x24);
         msg_box_show_short_text_id(TEXT_YOU_GOT_THE_DYNAMO, -1);
         MemcardSave(0, -1);
         if (*(int *)(vars + 0xC) != -1) {
             vars = *(u8 **)(g_moby_pool_start_l01 + (*(int *)(vars + 0xC) << 8) + 0x68);
             if (!*(int *)(vars + 0x3C)) {
-                cam_lock_entry(*(int *)(vars + 0x38));
+                cam_start_path(*(int *)(vars + 0x38));
                 *(int *)(vars + 0x3C) = 1;
             }
             vars = g_subtitle_history;

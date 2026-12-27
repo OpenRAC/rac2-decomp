@@ -42,7 +42,7 @@ int creature_move_along_ground(Moby *object, char *target)
     qcopy(previous, object->position);
     if (g_level_frame_count_l13 - data->last_frame >= 2 || !data->last_frame) {
         moby_probe_ground(object, data);
-        *(int *)((char *)data + 0xb4) = 0;
+        data->turn_velocity = 0;
         data->inner_flags |= -3;
         ((unsigned char *)data)[0xea] = 255;
         qzero(data->velocity);

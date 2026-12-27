@@ -10,7 +10,7 @@
 #include "structs/flight_motion.h"
 #include "game/vehicles.h"
 
-/* The fields this update uses in the object's own state and in the block moby_get_motion_data returns. */
+/* The fields this update uses in the object's own state and in the block moby_get_flight_motion returns. */
 
 extern void moby_activate_link_list(void);
 extern Moby *g_moby_pool_start_l05 __attribute__((sda));
@@ -23,7 +23,7 @@ void space_enemy_move_and_fire(Moby *moby)
     float scratch[4] __attribute__((aligned(16)));
     float bounds[4] __attribute__((aligned(16)));
     SpaceEnemyAndVars *pvars = moby->pvars;
-    FlightMotion *motion = moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_flight_motion(moby);
     switch (moby->state) {
     case 0:
         moby->update_dist = 255;

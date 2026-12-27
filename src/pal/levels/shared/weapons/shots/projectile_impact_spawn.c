@@ -11,7 +11,6 @@
 #include "game/audio.h"
 #include "game/moby.h"
 
-#include "pvars/expanding_effect.h"
 #include "pvars/projectile4482.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -78,7 +77,7 @@ void projectile_impact_spawn_l05_pal(Moby *object, Projectile4482Vars *state, fl
                 particle->blend = 0x44;
                 *(int *)(data + 4) = 2;
                 data[0xA] = 127;
-                data[0xB] = *(unsigned char *)((char *)particle + 0xA);
+                data[0xB] = particle->timer;
             }
         }
     }
@@ -92,9 +91,9 @@ extern void part_spawn_blue_explosion_pal(void *);
 /* spawns object 0x1193 at pos with parent's orientation, when one of the five slots is free:
    fills its vars from the arguments and, if it is in view, grades it against the reference
    point at g_camera_l05 + 0x140 */
-Moby *part_spawn_limited_blast_pal(float *position, Moby *parent, s32 shake_camera, float scale, s32 puff_count,
-                               s32 puff_count_2, s32 puff_count_3, s32 glow_count, s32 trail_count, s32 has_flash,
-                               s32 has_shockwave, s32 unk_1C, s32 unk_38, s32 texture)
+Moby *part_spawn_limited_blast_pal(float *position, Moby *parent, s32 shake_camera, float scale, s32 moon_rocks,
+                               s32 silvers, s32 molten_rocks, s32 clouds, s32 lines, s32 has_distortion,
+                               s32 has_shell, s32 unk_1C, s32 unk_38, s32 texture)
 {
     VecQuad sphere;
     VecQuad direction;
@@ -126,29 +125,29 @@ Moby *part_spawn_limited_blast_pal(float *position, Moby *parent, s32 shake_came
         moby->update_dist = 255;
         moby->draw_dist = 255;
         moby->state = 0;
-        vars->unk_3C = i;
+        vars->owner_or_slot = i;
         qcopy(moby->position, position);
         moby->position[3] = 1.0f;
         qcopy(moby->rot_rows[0], parent->rot_rows[0]);
         qcopy(moby->rot_rows[1], parent->rot_rows[1]);
         qcopy(moby->rot_rows[2], parent->rot_rows[2]);
         moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
-        vars->puff_count = puff_count;
-        vars->puff_count_2 = puff_count_2;
-        vars->puff_count_3 = puff_count_3;
-        vars->glow_count = glow_count;
+        vars->moon_rocks = moon_rocks;
+        vars->silvers = silvers;
+        vars->molten_rocks = molten_rocks;
+        vars->clouds = clouds;
         vars->scale = scale;
-        vars->trail_count = trail_count;
-        vars->has_shockwave = has_shockwave;
+        vars->lines = lines;
+        vars->has_shell = has_shell;
         vars->texture = texture;
         vars->life = 0x32;
         vars->timer = 0x32;
         vars->double_scale = scale + scale;
         vars->quadruple_scale = scale * 4.0f;
-        vars->unk_1C = unk_1C;
-        vars->unk_38 = unk_38;
-        vars->has_flash = has_flash;
-        vars->unk_44 = math_random_signed_float_range(65.0f, 80.0f);
+        vars->has_flash = unk_1C;
+        vars->extra = unk_38;
+        vars->has_distortion = has_distortion;
+        vars->roll_degrees = math_random_signed_float_range(65.0f, 80.0f);
         qcopy(&sphere, moby->position);
         ((float *)&sphere)[3] = scale * 3.0f;
         if (fast_bsphere_check(&sphere, 128.0f) == 1) {
@@ -162,20 +161,20 @@ Moby *part_spawn_limited_blast_pal(float *position, Moby *parent, s32 shake_came
                 camera->shake[0].frames = 0x21;
                 camera->shake[0].amplitude = 0.075f;
             }
-            if (vars->has_flash != 0) {
+            if (vars->has_distortion != 0) {
                 /* Only within 26 degrees of where the camera looks. */
                 FastVecSub(&direction, moby->position, g_camera_l05.pos);
                 vec_scale_to_length(&direction, &direction, 1.0f);
                 angle = FastArcSin(FastVecDot(&direction, g_camera_l05.matrix[0]));
                 if ((PI / 2) - angle < DEG(26)) {
-                    vars->has_flash = 1;
+                    vars->has_distortion = 1;
                 } else {
-                    vars->has_flash = 0;
+                    vars->has_distortion = 0;
                 }
             }
         } else {
             vars->flash_frames = 0;
-            vars->has_flash = 0;
+            vars->has_distortion = 0;
         }
         part_spawn_blue_explosion_pal(moby);
     }
@@ -184,7 +183,7 @@ Moby *part_spawn_limited_blast_pal(float *position, Moby *parent, s32 shake_came
 
 extern Moby *g_glow_ring_draw_target_moby __attribute__((sda));
 extern int g_current_map_index;
-extern void resident_msg_box_init_localized_pal(int, int, int);
+extern void msg_box_show_text_id_pal(int, int, int);
 extern void glow_ring_draw_2_l05_pal(void *);
 
 /* Turns the object towards the global target and clamps its aim cone; a target within
@@ -218,7 +217,7 @@ void glow_ring_update_2_l05_pal(Moby *object)
         }
         if (distance < 0.5f) {
             ship_item_add_ammo(4, 1);
-            resident_msg_box_init_localized_pal(TEXT_GOT_NUKE_AMMO, 1, -1);
+            msg_box_show_text_id_pal(TEXT_GOT_NUKE_AMMO, 1, -1);
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             DeleteMoby(object);
             return;

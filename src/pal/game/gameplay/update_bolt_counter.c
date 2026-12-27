@@ -85,7 +85,7 @@ void UpdateBoltCounter_pal(void)
         }
     }
     if (index != -1 || g_bolt_counter_state.rows[0].state == 3 || g_bolt_counter_state.rows[1].state == 3)
-        level_forward_value(150);
+        hud_show_bolts_for(150);
     for (index = 0; index < 2; index++) {
         row = &g_bolt_counter_state.rows[index];
         switch (row->state) {

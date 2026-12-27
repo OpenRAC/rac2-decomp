@@ -17,7 +17,7 @@ typedef struct FeltzinChallengeVars {
     /* 0x20 */ s32 path;
     /* 0x24 */ s32 owner;
     /* 0x28 */ s32 target;
-    /* 0x2C */ s32 unk_2C;
+    /* 0x2C */ s32 next_moby;
     /* 0x30 */ u8 pad_30[0x4];
     /* 0x34 */ s32 stage;
     /* 0x38 */ u8 pad_38[0x8];

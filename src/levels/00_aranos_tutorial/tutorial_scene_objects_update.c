@@ -25,7 +25,7 @@ void tutorial_scene_objects_update(void) {
             if (obj && obj->oclass==0xE29 /* moby class 3625 */) obj->flags|=0x800;
             if (obj->oclass==MOBY_CLASS_PLAYER_SHIP) ship_update_parts(obj);
             if (obj && obj->oclass==MOBY_CLASS_TV_SCREENS && obj->pvars) {
-                math_store_angle_update_result(obj,obj->pvars+12,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
+                moby_pulse_glow(obj,obj->pvars+12,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
             }
     }
     if(g_current_map_index[0]==LEVEL_ARANOS_TUTORIAL) {

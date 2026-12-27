@@ -141,10 +141,10 @@ void UpdateObjectPreviewSequence_us2(void)
             g_hero.move_lock_timer = g_preview_frame_count + 5;
             shop_setup_preview_object();
             g_object_preview_state.object = 0;
-            menu_advance_chain_entry(g_object_preview_state.item);
+            weapon_next_level(g_object_preview_state.item);
             item_show_message_us2(g_object_preview_state.item);
             if (g_object_preview_state.spin)
-                moby_handle_request_slot_state(g_object_preview_state.item);
+                hero_equip_item(g_object_preview_state.item);
             g_object_preview_state.state = 7;
         }
         break;

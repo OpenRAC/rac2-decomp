@@ -4,7 +4,7 @@
 /* Initialization-table relative of menu_fill_entries_from_item_list. The measured entry
  * correction leaves the preceding function's tail in assembly. */
 
-extern int g_menu_entry_ids[];
+extern int g_visited_level_order[];
 extern LevelMenuText g_menu_source_entries_l09[];
 extern char g_menu_entry_callback_l09[];
 extern MenuPageItem g_menu_entry_list_2_l09[];
@@ -16,11 +16,11 @@ extern MapOverlay g_map_overlay_state_l09;
 int menu_build_entry_list_l09(char *obj) {
     int i, entry;
     int *list;
-    for (i = 0; i < 28 && g_menu_entry_ids[i]; i++) {
+    for (i = 0; i < 28 && g_visited_level_order[i]; i++) {
         g_menu_entry_list_2_l09[i].action = LIST_OPENS_PAGE;
         g_menu_entry_list_2_l09[i].page = g_menu_entry_callback_l09;
-        g_menu_entry_list_2_l09[i].text = g_menu_source_entries_l09[g_menu_entry_ids[i]].name;
-        g_menu_entry_list_2_l09[i].subtext = g_menu_source_entries_l09[g_menu_entry_ids[i]].subtext;
+        g_menu_entry_list_2_l09[i].text = g_menu_source_entries_l09[g_visited_level_order[i]].name;
+        g_menu_entry_list_2_l09[i].subtext = g_menu_source_entries_l09[g_visited_level_order[i]].subtext;
     }
     list = g_map_id_list_l09;
     g_menu_entry_list_2_l09[i].text = 0;

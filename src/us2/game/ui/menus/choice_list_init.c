@@ -57,7 +57,7 @@ void choice_list_init_us2(UiChoiceList *menu, UiPool *data)
         position[0] = 250.0f;
     }
     position_of(self)[1] = 190.0f;
-    sprite_init((char *)self + 0x0, g_choice_list_backdrop_desc, data);
+    sprite_init(&self->back, g_choice_list_backdrop_desc, data);
     sprite_init(&self->border, g_menu_widget_desc_second, data);
     sprite_init(&self->frame, g_menu_widget_desc_fourth, data);
     sprite_init(&self->lines, g_menu_frame_desc, data);
@@ -80,7 +80,7 @@ void choice_list_init_us2(UiChoiceList *menu, UiPool *data)
             row += 88;
         }
     }
-    *(int *)widget_get_colors((u8 *)self + 0x0) = 0x60442D00;
+    *(int *)widget_get_colors(&self->back) = 0x60442D00;
     *(int *)widget_get_colors(&self->border) = 0x55F0C070;
     *(int *)widget_get_colors(&self->frame) = 0x55F0C070;
     *(int *)widget_get_colors(&self->lines) = 0x80FFDE8D;

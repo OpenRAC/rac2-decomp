@@ -13,7 +13,7 @@
 
 extern int *g_path_lists[];
 
-extern s32 mothership_is_value_not_in_slots(s32 arg0);
+extern s32 mothership_is_not_scanned(s32 arg0);
 
 /* Finds the point, over the 47 listed path pieces, nearest to a probe point 4 units from the
    moby on its far side from the hero. Each closer point found pushes its piece into the history
@@ -41,7 +41,7 @@ void mothership_pick_nearest_path_point(Moby *moby, s32 onlyAllowed) {
         int *path;
         s32 k;
 
-        if (onlyAllowed != 0 && mothership_is_value_not_in_slots(i) == 0)
+        if (onlyAllowed != 0 && mothership_is_not_scanned(i) == 0)
             continue;
         path = g_path_lists[*(int *)(piece_ids + (i << 2))];
         for (k = 0; k < *path; k++) {

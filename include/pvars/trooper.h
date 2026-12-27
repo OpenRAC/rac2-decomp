@@ -78,7 +78,7 @@ typedef struct TrooperVars {
     /* 0x2E6 */ s16 rest_timer; /* frames until it may shoot from afar again */
     /* 0x2E8 */ s16 look_timer;
     /* 0x2EA */ u8 was_woken; /* alert_timer starts again when it is short */
-    /* 0x2EB */ u8 unk_2EB;
+    /* 0x2EB */ u8 is_counted;
     /* 0x2EC */ f32 torso_yaw; /* where the torso turns to */
     /* 0x2F0 */ Moby *arms[2]; /* class 3430 */
     /* 0x2F8 */ Moby *torso;

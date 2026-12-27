@@ -101,7 +101,7 @@ void UpdateNearestTarget(void *owner, void *pos)
 }
 
 /* One resident word, two states, and a 16-byte table entry: hands the entry to
-   math_store_angle_update_result with an alpha of 0x3D7A35E0. */
+   moby_pulse_glow with an alpha of 0x3D7A35E0. */
 /* Updates a Glider Pad (moby class 2440): draws its glow effect once it has its data. */
 void glider_pad_update(Moby *moby)
 {
@@ -109,7 +109,7 @@ void glider_pad_update(Moby *moby)
 
     if (effect_data == 0)
         return;
-    math_store_angle_update_result(moby, effect_data, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
+    moby_pulse_glow(moby, effect_data, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
 }
 
 /* Updates an effect object (moby class 2465): when its target is hit it plays an animation and
@@ -401,7 +401,7 @@ void UpdateItemTraderNpc(Moby *mystic)
                     g_player_bolts += g_player_stats.crystals * pay_multiplier;
                     snd_play_from_class_bank(0, 0, mystic, math_random_int_range(13, 17));
                     g_player_stats.crystals = 0;
-                    module_call_table_handler(180);
+                    hud_show_bolts_for_l00(180);
                     moby_set_state(mystic, MYSTIC_HAS_PAID, -1);
                 }
             }

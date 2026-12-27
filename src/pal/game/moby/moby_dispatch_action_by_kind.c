@@ -15,7 +15,7 @@ extern int moby_update_ground_motion_pal(void *owner, SDataCallDispatchContext *
 extern int moby_update_positional_gravity_motion_pal(void *owner, SDataCallDispatchContext *context);
 
 /* Runs the action of a moby by its kind and switches the action off when the result asks for it (PAL). */
-u64 moby_dispatch_action_by_kind_pal(void *owner, SDataCallDispatchContext *context)
+u64 moby_update_hit_reaction_pal(void *owner, SDataCallDispatchContext *context)
 {
     u64 result = 0;
     if (context->enabled == 1 && context->count != 0)

@@ -47,8 +47,8 @@ extern int level_camera_callbacks[];
 
 /* hero_place_held_object_in_front is in its dedicated zero-vector profile unit. */
 
-/* Copies a value from the hero into the object the hero is holding, when the hero has one. */
-void hero_copy_value_to_held_object(void) {
+/* Tilts the hero to the side while they grind on a rail. */
+void hero_set_grind_roll(void) {
     Hero *hero = (Hero *)(&g_hero);
 
     if (hero->grind_rolls != 0 && hero->rail_switching == 0)
@@ -379,8 +379,8 @@ void part_start_effect_if_active(Particle *part) {
     }
 }
 
-/* Sets up an effect record with the same value in its first four slots and default scales. */
-void part_init_effect_record_l03(unsigned char *effect, int param_a, int param_b, int fill_value) {
+/* Fills in a hit: who sends it, its flags and its damage, without a push. */
+void hit_info_init_l03(unsigned char *effect, int param_a, int param_b, int fill_value) {
     WorldQuad *record = effect;
     int value = fill_value;
 
@@ -389,12 +389,12 @@ void part_init_effect_record_l03(unsigned char *effect, int param_a, int param_b
     record->colors[2] = value;
     record->colors[1] = value;
     record->colors[0] = value;
-    *(int *)((char *)record + 0x50) = 0;
-    *(int *)((char *)record + 0x54) = 0;
-    *(int *)((char *)record + 0x58) = 0;
+    record->uv[0][0] = 0;
+    record->uv[0][1] = 0;
+    record->uv[1][0] = 0;
     record->uv[1][1] = 1.0f;
     record->uv[2][0] = 1.0f;
-    *(int *)((char *)record + 0x64) = 0;
+    record->uv[2][1] = 0;
     record->uv[3][0] = 1.0f;
     record->uv[3][1] = 1.0f;
     record->clamp = GS_CLAMP_EDGE;
@@ -412,10 +412,10 @@ void moby_recenter_group_vertices(Moby *object)
     int i, j;
 
     for (i = 0; i < 4; i++) {
-        vertices = table[state->groups[i]];
+        vertices = table[state->paths[i]];
         if (vertices != 0) {
-            vec_average_list(center, vertices, state->count);
-            for (j = 0; j < state->count; j++) {
+            vec_average_list(center, vertices, state->point_count);
+            for (j = 0; j < state->point_count; j++) {
                 FastVecSub(vertices + j + 1, vertices + j + 1, center);
                 FastVecAdd(vertices + j + 1, vertices + j + 1, state->origin);
             }
@@ -460,40 +460,40 @@ int bot_move_toward_waypoint(Moby *object, void *index, int use_extra) {
 /* Every so often picks a new random head tilt for the bot, or makes it look toward a fixed point. */
 void bot_update_head_tilt(Moby *object) {
     BotVars *state = object->pvars;
-    float tilt_yaw;
     float tilt_pitch;
+    float tilt_yaw;
     int look_at_point;
 
-    if (fast_dec_word_timer(state->unk_384) != 0) {
+    if (fast_dec_word_timer(&state->look_time) != 0) {
         if (object->behavior == BOT_ATTACKS) {
-            *(float *)&state->unk_384[4] = math_random_signed_float_range(5.0f, 60.0f) * 0.017453294f;
-            *(float *)&state->unk_384[8] = math_random_float_range(-20.0f, 0.0f) * 0.017453294f;
-            *(int *)state->unk_384 = math_random_int_range(30, 45);
-            *(int *)&state->unk_384[12] = 0;
+            state->look_yaw = math_random_signed_float_range(5.0f, 60.0f) * 0.017453294f;
+            state->look_pitch = math_random_float_range(-20.0f, 0.0f) * 0.017453294f;
+            state->look_time = math_random_int_range(30, 45);
+            state->looks_at_point = 0;
         } else {
-            *(float *)&state->unk_384[4] = math_random_signed_float_range(5.0f, 20.0f) * 0.017453294f;
-            *(float *)&state->unk_384[8] = math_random_float_range(-15.0f, 5.0f) * 0.017453294f;
+            state->look_yaw = math_random_signed_float_range(5.0f, 20.0f) * 0.017453294f;
+            state->look_pitch = math_random_float_range(-15.0f, 5.0f) * 0.017453294f;
             look_at_point = (math_random_int_below(4) == 0);
-            *(int *)&state->unk_384[12] = look_at_point;
+            state->looks_at_point = look_at_point;
             if (look_at_point) {
-                *(int *)state->unk_384 = math_random_int_range(180, 300);
+                state->look_time = math_random_int_range(180, 300);
             } else {
-                *(int *)state->unk_384 = math_random_int_range(60, 120);
+                state->look_time = math_random_int_range(60, 120);
             }
         }
     }
 
-    if (*(int *)&state->unk_384[12] != 0) {
+    if (state->looks_at_point != 0) {
         moby_aim_body_toward_point(object, g_hero.motion.body_center);
     } else {
-        tilt_yaw = *(float *)&state->unk_384[8];
-        tilt_pitch = *(float *)&state->unk_384[4];
+        tilt_pitch = state->look_pitch;
+        tilt_yaw = state->look_yaw;
         /* This cc1 emits the two pairs of stores in the opposite order to the source, so the
            pair at 0x324 comes first here to land them at 0x2A4 as the retail has them. */
-        state->body_turn.goal[1] = tilt_yaw;
-        state->body_turn.goal[2] = tilt_pitch;
-        state->head_turn.goal[1] = tilt_yaw;
-        state->head_turn.goal[2] = tilt_pitch;
+        state->body_turn.goal[1] = tilt_pitch;
+        state->body_turn.goal[2] = tilt_yaw;
+        state->head_turn.goal[1] = tilt_pitch;
+        state->head_turn.goal[2] = tilt_yaw;
     }
 }
 

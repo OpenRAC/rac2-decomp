@@ -48,7 +48,7 @@ void oozla_intro_scene_update(void)
         if (actor->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts(actor);
         if (actor && actor->oclass == MOBY_CLASS_TV_SCREENS && actor->pvars)
-            math_store_angle_update_result(actor, (float *)(actor->pvars + 0xC),
+            moby_pulse_glow(actor, (float *)(actor->pvars + 0xC),
                              0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
 

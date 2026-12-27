@@ -102,19 +102,19 @@ void drone_update_lock_on(Moby *moby) {
     JobaDroneVars *vars = moby->pvars;
 
     if (moby->state < JOBA_DRONE_PAUSES) {
-        vars->unk_1EC = 0;
+        vars->has_aimed = 0;
         vars->target = 0;
     } else {
-        if (vars->unk_1EC == 1) {
-            vars->unk_1EA = weapon_select_aim_target(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
+        if (vars->has_aimed == 1) {
+            vars->sees_target = weapon_select_aim_target(moby, vars->area, 100.0f, 100.0f, 0, 0);
             vars->target = vars->aim.moby;
         } else {
             if (moby->in_view != 0 && arena_consume_waiting_fighter(moby->parent, moby->oclass) != MOBY_CLASS_RATCHET) {
-                vars->unk_1EC = 1;
-                vars->unk_1EA = weapon_select_aim_target(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
+                vars->has_aimed = 1;
+                vars->sees_target = weapon_select_aim_target(moby, vars->area, 100.0f, 100.0f, 0, 0);
                 vars->target = vars->aim.moby;
             } else {
-                vars->unk_1EC = 0;
+                vars->has_aimed = 0;
                 if (moby->state == JOBA_DRONE_ATTACKS || moby->state == JOBA_DRONE_FLIES_AT_HERO) {
                     if (vars->path != -1)
                         moby_set_state(moby, JOBA_DRONE_FOLLOWS_PATH, JOBA_DRONE_FIGHTS);
@@ -137,13 +137,13 @@ void drone_init_state(Moby *moby, int delay, int mode)
 
     value = (float)vars->info.max_health;
     vars->mode = mode;
-    vars->unk_1EC = 0;
+    vars->has_aimed = 0;
     vars->info.morph = 1;
     vars->info.health = value;
     if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 10);
     flags = moby->flags;
-    moby->unk_7F = 0;
+    moby->death_count = 0;
     moby->flags = (flags | 0x1000) & 0xFFB9;
     definition = moby->pclass;
     cache = definition->collision;
@@ -181,8 +181,8 @@ void drone_reset_to_idle(Moby *moby)
             snd_stop_voice(slot);
     }
     vars->slot = -1;
-    if (vars->unk_1EC == 1) {
-        vars->unk_1EC = 0;
+    if (vars->has_aimed == 1) {
+        vars->has_aimed = 0;
         arena_add_waiting_fighter(moby->parent, moby->oclass);
     }
     if (moby->in_view != 0) {
@@ -195,7 +195,7 @@ void drone_reset_to_idle(Moby *moby)
     moby->flags = (moby->flags & ~MOBY_IS_TARGET) | 0x47;
     moby->collision = 0;
     moby->in_view = 0;
-    vars->unk_1EC = 0;
+    vars->has_aimed = 0;
     vars->target = 0;
 }
 
@@ -226,7 +226,7 @@ void fighter_update_contacts(Moby *obj)
         state->move.gravity = PER_SEC_SQ(20);
         state->info.weight = 3;
         state->info.aim_height = 0.75f;
-        state->info.unk_09 = 1;
+        state->info.is_living = 1;
         fighter_reset_to_idle(obj);
     }
 
@@ -235,7 +235,7 @@ void fighter_update_contacts(Moby *obj)
             hit = moby_get_hit(obj, 0x10000, 1);
             if (hit && (other = hit->source) && !obj->in_view) {
                 if (other->oclass == MOBY_CLASS_JOBA_COMBAT_ACTOR || other->oclass == MOBY_CLASS_BEAM_HAZARD)
-                    *(s32 *)&hit->damage = 0;
+                    hit->damage = 0;
             }
             if (moby_apply_damage_to_object(obj, &state->reaction.fade, 0) == 5) {
                 state->reaction.spin[0] = 0;

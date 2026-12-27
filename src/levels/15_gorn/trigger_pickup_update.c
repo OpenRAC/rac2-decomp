@@ -120,7 +120,7 @@ void trigger_pickup_update(Moby *moby)
             break;
         notify = 0;
         if (vars->item != -1) {
-            moby_mark_flag_and_append_to_list(vars->item);
+            level_set_visited(vars->item);
             if (vars->item != 0x18)
                 snd_play_indexed(vars->item);
             notify = 1;
@@ -144,7 +144,7 @@ void trigger_pickup_update(Moby *moby)
     case 4:
         played = 0;
         if (vars->item != -1) {
-            moby_mark_flag_and_append_to_list(vars->item);
+            level_set_visited(vars->item);
             if (vars->item != 0x18)
                 snd_play_indexed(vars->item);
             played = 1;

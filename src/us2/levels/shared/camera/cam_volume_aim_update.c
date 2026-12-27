@@ -96,8 +96,8 @@ run:
         qcopy(rig_state->target.eased, follow_block);
         qcopy(rig_state, camera_position);
         qcopy(rig_state->collision.eye, camera_position);
-        *(int *)&snap_block->pull_in = 0;
-        *(int *)&reset_block->tilt = 0;
+        snap_block->pull_in = 0;
+        reset_block->tilt = 0;
         reset_block->look_height = follow_block->look_height;
         {
             float zero = reset_block->tilt;

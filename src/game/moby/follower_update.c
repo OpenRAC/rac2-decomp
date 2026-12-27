@@ -17,7 +17,7 @@ extern s64 follower_try_place_at_saved_spot(unsigned char *);
 void follower_update(Moby *owner)
 {
     Vec4 move_vec, extra_vec, frame[3], zero, up, basis[3], test, rotated;
-    FlightMotion *vars = moby_get_motion_data(owner);
+    FlightMotion *vars = moby_get_flight_motion(owner);
     Camera *cam;
     unsigned char *target;
     float spin_dir;
@@ -67,7 +67,7 @@ void follower_update(Moby *owner)
         qcopy(&test,owner->position);
         test.f[3]=5.0f;
         if(fast_bsphere_check(&test,256.0f)==-1) {
-            moby_release_motion_slot(owner);
+            space_enemy_end_attack(owner);
             follower_set_state(owner,1);
         }
         break;
@@ -75,12 +75,12 @@ void follower_update(Moby *owner)
         qcopy(&test,owner->position);
         test.f[3]=5.0f;
         if(fast_bsphere_check(&test,256.0f)==-1) {
-            moby_release_motion_slot(owner);
+            space_enemy_end_attack(owner);
             follower_set_state(owner,1);
         }
         break;
     case 4:
-        if (!*(unsigned char **)(&vars->target)) { moby_release_motion_slot(owner); follower_set_state(owner,1); break; }
+        if (!*(unsigned char **)(&vars->target)) { space_enemy_end_attack(owner); follower_set_state(owner,1); break; }
         vec_scale_to_length(&move_vec,*(unsigned char **)(&vars->target)+0xC0,25.0f);
         if (vars->has_side_offset) {
             matrix_mul_vec3(&rotated,vars->side_offset,*(unsigned char **)(&vars->target)+0xC0);
@@ -94,7 +94,7 @@ void follower_update(Moby *owner)
         }
         break;
     case 5:
-        if (!*(unsigned char **)(&vars->target)) { moby_release_motion_slot(owner); follower_set_state(owner,1); break; }
+        if (!*(unsigned char **)(&vars->target)) { space_enemy_end_attack(owner); follower_set_state(owner,1); break; }
         vec_scale_to_length(&move_vec,*(unsigned char **)(&vars->target)+0xC0,5.0f);
         if (vars->has_side_offset) {
             matrix_mul_vec3(&rotated,vars->side_offset,*(unsigned char **)(&vars->target)+0xC0);
@@ -102,10 +102,10 @@ void follower_update(Moby *owner)
         }
         FastVecAdd(&move_vec,*(unsigned char **)(&vars->target)+0x10,&move_vec);
         follower_set_push_vector(owner,&move_vec);
-        if(follower_has_reached_target(owner)) { moby_release_motion_slot(owner); follower_set_state(owner,1); }
+        if(follower_has_reached_target(owner)) { space_enemy_end_attack(owner); follower_set_state(owner,1); }
         break;
     case 6:
-        if (!*(unsigned char **)(&vars->target)) { moby_release_motion_slot(owner); follower_set_state(owner,1); break; }
+        if (!*(unsigned char **)(&vars->target)) { space_enemy_end_attack(owner); follower_set_state(owner,1); break; }
         vec_scale_to_length(&move_vec,*(unsigned char **)(&vars->target)+0xC0,10.0f);
         vec_scale_to_length(&extra_vec,*(unsigned char **)(&vars->target)+0xE0,0.05f);
         if (vars->has_side_offset) {
@@ -115,7 +115,7 @@ void follower_update(Moby *owner)
         FastVecAdd(&move_vec,&extra_vec,&move_vec);
         FastVecAdd(&move_vec,*(unsigned char **)(&vars->target)+0x10,&move_vec);
         follower_set_push_vector(owner,&move_vec);
-        if(follower_has_reached_target(owner)) { moby_release_motion_slot(owner); follower_set_state(owner,1); }
+        if(follower_has_reached_target(owner)) { space_enemy_end_attack(owner); follower_set_state(owner,1); }
         break;
     case 3:
         target=*(unsigned char **)(&vars->leader);

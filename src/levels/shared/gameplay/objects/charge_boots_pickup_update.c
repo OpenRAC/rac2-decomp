@@ -42,7 +42,7 @@ void charge_boots_pickup_update(Moby *arg)
             if (math_fabs(arg->position[2] - g_hero.motion.pos[2]) < 2.0f) {
                 msg_box_show_short_text_id(TEXT_YOU_GOT_THE_CHARGE_BOOTS, -1);
                 give_item(54);
-                moby_handle_request_slot_state(54);
+                hero_equip_item(54);
                 if (object->message != 0) {
                     DeleteMoby((char *)object->message);
                     DeleteMoby(arg);

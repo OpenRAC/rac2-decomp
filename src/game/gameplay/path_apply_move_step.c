@@ -759,7 +759,7 @@ typedef struct {
     s16 storage_width;
     s16 storage_height;
 } FsAaBuf;
-#define FsAaBuffer (*(FsAaBuf *)&g_screen_adjust_offsets)
+#define FsAaBuffer (g_screen_adjust_offsets)
 
 /* The drawing environment's GS register values, each followed by its register address. */
 typedef struct {

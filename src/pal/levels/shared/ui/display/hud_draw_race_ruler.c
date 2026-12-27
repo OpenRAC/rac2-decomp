@@ -254,7 +254,7 @@ s32 hud_draw_race_ruler_pal(void)
             MusicStreamState *context = &g_music_state;
             if (!(int)context->secondary.handle && context->queued_secondary_track == -1) {
                 context->queued_secondary_track = *(s32 *)(p + 0x760) + 0xBB8;
-                *(u8 * *)&context->queued_volume = player;
+                context->queued_volume = player;
             }
             snd_resume_music_stream();
         }

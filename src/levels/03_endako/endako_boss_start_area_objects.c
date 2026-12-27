@@ -53,7 +53,7 @@ extern s32 g_moby_group_count_l03[] __attribute__((sda));
 
 /* Starts the boss area and wakes every object in the boss's group. */
 /* Raises the two flags, sets the entity up from the state's words 0x58 and 0x5C, runs the two
- * boot steps with 13 (moby_handle_request_slot_state returns a value that the caller drops; declaring it that way
+ * boot steps with 13 (hero_equip_item returns a value that the caller drops; declaring it that way
  * is what fixes the register choice of the table address), then hands every entity of the
  * state's group (word 0x80) to DeleteMoby and ends with MemcardSave(0, -1). */
 void endako_boss_start_area_objects(Moby *entity) {
@@ -65,7 +65,7 @@ void endako_boss_start_area_objects(Moby *entity) {
     g_has_sheepinator[0x04] = 1;
     g_has_sheepinator[0x3C] = 1;
     give_item(13);
-    moby_handle_request_slot_state(13);
+    hero_equip_item(13);
     for (p = (u16 *)g_moby_group_lists_l03[state->group];
          (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l03[0] &&
          p != 0 && ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_moby_group_lists_l03[state->group]);
@@ -123,8 +123,8 @@ void endako_boss_pick_pose(Moby *entity, s32 selector) {
 void endako_boss_blend_parts(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
 
-    if (state->unk_0D1 == 0) AttachManipulator(entity, 7, (u8 *)state + 0xD0);
-    build_axis_rotation_quaternion((u8 *)state + 0xE0, 2, state->rotor_angle);
+    if (state->rotor.attached == 0) AttachManipulator(entity, 7, &state->rotor);
+    build_axis_rotation_quaternion(&state->rotor.quat, 2, state->rotor_angle);
     state->rotor_angle = fast_subtract_rotations(state->rotor_angle, DEG_PER_SEC(1430));
     joint_turn_update(entity, &state->joint0_turn, 0, 0.03f, 0.3f);
     joint_turn_update(entity, &state->joint1_turn, 1, 0.03f, 0.3f);

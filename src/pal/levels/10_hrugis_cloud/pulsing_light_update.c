@@ -38,7 +38,7 @@ void pulsing_light_update_l10_pal(Moby *moby) {
         }
         break;
     case 1:
-        moby_data = moby_get_motion_data(moby);
+        moby_data = moby_get_flight_motion(moby);
         level = g_current_map_index[0];
         moby_data->shows_marker = 0;
         if (level == LEVEL_HRUGIS_CLOUD && level_get_pending_value() == 2) {

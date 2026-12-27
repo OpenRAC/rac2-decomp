@@ -1,21 +1,11 @@
 #include "common.h"
+#include "pvars/patrol_drone.h"
 #include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DobboTargetMarkerVars {
-    /* 0x00 */ u8 pad_00[0x330];
-    /* 0x330 */ f32 unk_330[4];
-    /* 0x340 */ u8 pad_340[0xE2];
-    /* 0x422 */ s16 unk_422;
-    /* 0x424 */ u8 pad_424[0x10];
-    /* 0x434 */ f32 unk_434;
-    /* 0x438 */ f32 radius;
-} DobboTargetMarkerVars;
 
 typedef char PacketExtent[sizeof(WorldQuad) == 0x90 ? 1 : -1];
 extern CameraSystem g_camera_l09;
@@ -28,10 +18,10 @@ void target_marker_draw(Moby *object)
     float position[4];
     WorldQuad packet;
     float direction[4], adjusted[4];
-    DobboTargetMarkerVars *state = object->pvars;
+    PatrolDroneVars *state = object->pvars;
     float distance, radius, remaining;
     int i;
-    qcopy(position, state->unk_330);
+    qcopy(position, state->last_target);
     position[2] += 0.01f;
     position[3] = 1.0f;
     packet.tex0 = GetEffectTextureDescriptor(11);
@@ -67,7 +57,7 @@ void target_marker_draw(Moby *object)
         packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = 0x40507F7F;
     }
     for (i = 0; i < 4; i++) {
-        FastVecScale(packet.corners[i], g_quad_corner_table_alt_gp[i], state->unk_434);
+        FastVecScale(packet.corners[i], g_quad_corner_table_alt_gp[i], state->hit_radius);
         FastVecAdd(packet.corners[i], packet.corners[i], position);
     }
     draw_world_quad(&packet, 0, 0);

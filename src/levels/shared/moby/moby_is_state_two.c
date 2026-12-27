@@ -119,7 +119,7 @@ void moby_rebuild_frame_from_transform(Moby *object) {
     HoveringObjectVars *vars = object->pvars;
     u8 *position = object->position;
 
-    FastVecAdd(vars, position, (u8 *)vars + 0x40);
+    FastVecAdd(vars, position, &vars->is_counted);
     FastVecCross(vars, vars, position);
     vec_scale_to_length(vars, vars, 0.25f);
     vars->tilt_speed_x = math_random_angle();

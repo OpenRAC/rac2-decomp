@@ -18,7 +18,7 @@
 extern f32 ApproachValue(void *value, float target, float step);
 extern void euler_to_matrix(void *, void *);
 extern float fast_subtract_rotations(float, float);
-extern void math_store_angle_update_result(struct Moby *object, void *angle, int arg_a, int arg_b, float delta);
+extern void moby_pulse_glow(struct Moby *object, void *angle, int arg_a, int arg_b, float delta);
 extern void matrix_from_basis_rows(void *, void *);
 extern void vec_set_length_xy(void *, void *, float);
 
@@ -596,10 +596,10 @@ void level_fade_glow_colors(void)
     }
     if (g_hero_state_record.items[4].moby3 != 0) {
         if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE)
-            math_store_angle_update_result(g_hero_state_record.items[4].moby3, &g_hero_state_record.item_glow_angles[2], 0xdcdcdc, 0x323232,
+            moby_pulse_glow(g_hero_state_record.items[4].moby3, &g_hero_state_record.item_glow_angles[2], 0xdcdcdc, 0x323232,
                     PER_SEC(DEG(90)));
         else
-            math_store_angle_update_result(g_hero_state_record.items[4].moby3, &g_hero_state_record.item_glow_angles[2], 0xdcdcdc, 0x323232,
+            moby_pulse_glow(g_hero_state_record.items[4].moby3, &g_hero_state_record.item_glow_angles[2], 0xdcdcdc, 0x323232,
                     DEG_PER_SEC(140));
     }
 }
@@ -637,21 +637,22 @@ void level_spawn_glow_object(char *object) {
     update_hero_item_mobys(object);
 }
 
-extern short g_glow_object_limit_pairs[];
+extern short g_nanotech_steps[];
 
 extern int g_experience_points __attribute__((sda));
 
-/* Walks the halfword pairs of the table at g_glow_object_limit_pairs (a negative first half ends it, and
+/* Walks the halfword pairs of the table at g_nanotech_steps (a negative first half ends it, and
    so do 77 pairs): the first half of each pair is added to a running sum while the sum stays
    within g_experience_points / 32, and each pair that passes adds its second half to *a2 and stores the
    sum to *a0. *a1 gets the final sum. The retail unit returns int without setting it: $v0 is
    live at the exit, which keeps the load of g_experience_points out of the exit branch's delay slot
    (a void function gives that slot to the load, as a $gp access). */
-/* Adds up table entries until the running total passes a limit. Reports the totals through the three pointers. */
-int math_sum_table_entries_under_limit(int *last_sum_out, int *total_out, int *bonus_out) {
+/* Works out the nanotech for the experience of now: how much is added, at how much experience the last step came
+ * and when the next one comes. */
+int nanotech_from_experience(int *last_sum_out, int *total_out, int *bonus_out) {
     int sum = 0;
     int i = 0;
-    short *second = &g_glow_object_limit_pairs[1];
+    short *second = &g_nanotech_steps[1];
     short *first = second - 1;
 
     for (; i < 77 && *first >= 0 && (sum += *first) <= (g_experience_points >> 5);

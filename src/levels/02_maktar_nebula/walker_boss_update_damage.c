@@ -48,8 +48,8 @@ void walker_boss_update_damage(Moby *moby) {
         init_vars->move.arrive_distance = 0.01f;
         init_vars->move.gravity = PER_SEC_SQ(50);
         init_vars->info.aim_height = 11.0f;
-        init_vars->info.unk_09 = 0;
-        *(int *)&init_vars->move.radius = 0;
+        init_vars->info.is_living = 0;
+        init_vars->move.radius = 0;
         owner_moby = (char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + D_L02_001B359C_1[0]);
         owner_moby->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
         vars->delay = 60;

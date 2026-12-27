@@ -54,7 +54,7 @@ void dobbo_init_enemy_vars(Moby *obj) {
     data->move.weave_angle = data->unk_260 * DEG(1);
     data->move.weave_min_frames = 120;
     moby_set_controller_speed_limits(obj, 0.006666667f, PER_SEC(4), PER_SEC(DEG(2880)), PER_SEC(DEG(2880)));
-    qcopy((char *)data+0x1F0, obj->position);
+    qcopy(data->wander.home, obj->position);
     data->wander.height = 1.0f;
     data->wander.home_radius = 5.0f;
     data->wander.hero_radius = 10.0f;

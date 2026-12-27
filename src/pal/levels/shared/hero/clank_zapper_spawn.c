@@ -70,7 +70,7 @@ Moby *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
         if (parent != 0) {
             link = moby_get_target_info(parent);
             if (link != 0)
-                *(u16 *)&link->unk_1E |= 0x80;
+                link->flags |= 0x80;
         }
         moby->rot[0] = math_random_angle();
         moby->rot[1] = math_random_angle();

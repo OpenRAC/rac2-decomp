@@ -32,7 +32,7 @@ void hud_load_element_from_table(HudElement *element, s32 icon) {
     s32 index;
     u16 id;
 
-    index = hud_find_entry_index(icon);
+    index = hud_find_icon_index(icon);
     id = g_hud_icons[0][index].id;
     element->anim.icon = index;
     element->icon = id;

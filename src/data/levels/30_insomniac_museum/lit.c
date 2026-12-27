@@ -1009,51 +1009,51 @@ char g_str_beam_color_blue[8] DATA_SECTION(D_L30_001B1E20) = {
 #include "data_inc/D_L30_001B1E20.inc"
 };
 
-char g_str_tweak_toggle_label[8] DATA_SECTION(D_L30_001B1E28) = {
+char g_str_tweak_scale[8] DATA_SECTION(D_L30_001B1E28) = {
 #include "data_inc/D_L30_001B1E28.inc"
 };
 
-char g_str_tweak_value_label_a[24] DATA_SECTION(D_L30_001B1E30) = {
+char g_str_tweak_moon_rocks[24] DATA_SECTION(D_L30_001B1E30) = {
 #include "data_inc/D_L30_001B1E30.inc"
 };
 
-char g_str_tweak_value_label_b[24] DATA_SECTION(D_L30_001B1E48) = {
+char g_str_tweak_silvers[24] DATA_SECTION(D_L30_001B1E48) = {
 #include "data_inc/D_L30_001B1E48.inc"
 };
 
-char g_str_tweak_value_label_c[24] DATA_SECTION(D_L30_001B1E60) = {
+char g_str_tweak_molten_rocks[24] DATA_SECTION(D_L30_001B1E60) = {
 #include "data_inc/D_L30_001B1E60.inc"
 };
 
-char g_str_tweak_value_label_d[24] DATA_SECTION(D_L30_001B1E78) = {
+char g_str_tweak_clouds[24] DATA_SECTION(D_L30_001B1E78) = {
 #include "data_inc/D_L30_001B1E78.inc"
 };
 
-char g_str_tweak_value_label_e[16] DATA_SECTION(D_L30_001B1E90) = {
+char g_str_tweak_lines[16] DATA_SECTION(D_L30_001B1E90) = {
 #include "data_inc/D_L30_001B1E90.inc"
 };
 
-char g_str_tweak_color_label_a[8] DATA_SECTION(D_L30_001B1EA0) = {
+char g_str_tweak_red[8] DATA_SECTION(D_L30_001B1EA0) = {
 #include "data_inc/D_L30_001B1EA0.inc"
 };
 
-char g_str_tweak_color_label_b[8] DATA_SECTION(D_L30_001B1EA8) = {
+char g_str_tweak_green[8] DATA_SECTION(D_L30_001B1EA8) = {
 #include "data_inc/D_L30_001B1EA8.inc"
 };
 
-char g_str_tweak_color_label_c[8] DATA_SECTION(D_L30_001B1EB0) = {
+char g_str_tweak_blue[8] DATA_SECTION(D_L30_001B1EB0) = {
 #include "data_inc/D_L30_001B1EB0.inc"
 };
 
-char g_str_tweak_flag_label_a[24] DATA_SECTION(D_L30_001B1EB8) = {
+char g_str_tweak_distortion[24] DATA_SECTION(D_L30_001B1EB8) = {
 #include "data_inc/D_L30_001B1EB8.inc"
 };
 
-char g_str_tweak_flag_label_b[16] DATA_SECTION(D_L30_001B1ED0) = {
+char g_str_tweak_shell[16] DATA_SECTION(D_L30_001B1ED0) = {
 #include "data_inc/D_L30_001B1ED0.inc"
 };
 
-char g_str_tweak_flag_label_c[24] DATA_SECTION(D_L30_001B1EE0) = {
+char g_str_tweak_shake_camera[24] DATA_SECTION(D_L30_001B1EE0) = {
 #include "data_inc/D_L30_001B1EE0.inc"
 };
 
@@ -1073,11 +1073,11 @@ f32 g_beam_spin_degrees_l30 DATA_SECTION(D_L30_001B1F04) = {
 #include "data_inc/D_L30_001B1F04.inc"
 };
 
-s32 D_L30_001B1F08 DATA_SECTION(D_L30_001B1F08) = {
+s32 g_sign_sparkle_color_a_l30 DATA_SECTION(D_L30_001B1F08) = {
 #include "data_inc/D_L30_001B1F08.inc"
 };
 
-s32 D_L30_001B1F0C DATA_SECTION(D_L30_001B1F0C) = {
+s32 g_sign_sparkle_color_b_l30 DATA_SECTION(D_L30_001B1F0C) = {
 #include "data_inc/D_L30_001B1F0C.inc"
 };
 
@@ -1295,19 +1295,19 @@ char g_str_track_id_n[16] DATA_SECTION(D_L30_001B20F0) = {
 #include "data_inc/D_L30_001B20F0.inc"
 };
 
-char g_str_effect_pos_x[16] DATA_SECTION(D_L30_001B2110) = {
+char g_str_effect_velocity_x[16] DATA_SECTION(D_L30_001B2110) = {
 #include "data_inc/D_L30_001B2110.inc"
 };
 
-char g_str_effect_pos_y[16] DATA_SECTION(D_L30_001B2120) = {
+char g_str_effect_velocity_y[16] DATA_SECTION(D_L30_001B2120) = {
 #include "data_inc/D_L30_001B2120.inc"
 };
 
-char g_str_effect_pos_z[16] DATA_SECTION(D_L30_001B2130) = {
+char g_str_effect_velocity_z[16] DATA_SECTION(D_L30_001B2130) = {
 #include "data_inc/D_L30_001B2130.inc"
 };
 
-char g_str_effect_scale[16] DATA_SECTION(D_L30_001B2140) = {
+char g_str_effect_lifespan[16] DATA_SECTION(D_L30_001B2140) = {
 #include "data_inc/D_L30_001B2140.inc"
 };
 
@@ -1323,23 +1323,23 @@ char g_str_effect_color_blue[8] DATA_SECTION(D_L30_001B2160) = {
 #include "data_inc/D_L30_001B2160.inc"
 };
 
-char g_str_effect_offset[16] DATA_SECTION(D_L30_001B2168) = {
+char g_str_effect_rotation_speed[16] DATA_SECTION(D_L30_001B2168) = {
 #include "data_inc/D_L30_001B2168.inc"
 };
 
-char g_str_effect_alpha_a[16] DATA_SECTION(D_L30_001B2178) = {
+char g_str_effect_start_alpha[16] DATA_SECTION(D_L30_001B2178) = {
 #include "data_inc/D_L30_001B2178.inc"
 };
 
-char g_str_effect_alpha_b[16] DATA_SECTION(D_L30_001B2188) = {
+char g_str_effect_end_alpha[16] DATA_SECTION(D_L30_001B2188) = {
 #include "data_inc/D_L30_001B2188.inc"
 };
 
-char g_str_effect_size_a[16] DATA_SECTION(D_L30_001B2198) = {
+char g_str_effect_start_scale[16] DATA_SECTION(D_L30_001B2198) = {
 #include "data_inc/D_L30_001B2198.inc"
 };
 
-char g_str_effect_size_b[16] DATA_SECTION(D_L30_001B21A8) = {
+char g_str_effect_end_scale[16] DATA_SECTION(D_L30_001B21A8) = {
 #include "data_inc/D_L30_001B21A8.inc"
 };
 
@@ -1347,19 +1347,19 @@ char g_str_effect_gravity[8] DATA_SECTION(D_L30_001B21B8) = {
 #include "data_inc/D_L30_001B21B8.inc"
 };
 
-char g_str_effect_particle_type[16] DATA_SECTION(D_L30_001B21C0) = {
+char g_str_effect_texture_1[16] DATA_SECTION(D_L30_001B21C0) = {
 #include "data_inc/D_L30_001B21C0.inc"
 };
 
-char g_str_effect_particle_frame[16] DATA_SECTION(D_L30_001B21D0) = {
+char g_str_effect_texture_2[16] DATA_SECTION(D_L30_001B21D0) = {
 #include "data_inc/D_L30_001B21D0.inc"
 };
 
-char g_str_effect_angle_a[16] DATA_SECTION(D_L30_001B21E0) = {
+char g_str_effect_min_spawn_time[16] DATA_SECTION(D_L30_001B21E0) = {
 #include "data_inc/D_L30_001B21E0.inc"
 };
 
-char g_str_effect_angle_b[24] DATA_SECTION(D_L30_001B21F0) = {
+char g_str_effect_max_spawn_time[24] DATA_SECTION(D_L30_001B21F0) = {
 #include "data_inc/D_L30_001B21F0.inc"
 };
 

@@ -10,13 +10,13 @@
 
 extern char *g_movie_player_state_l00[];
 
-/* Loads the resident pointer word, adds 0xD9100, and calls the update helper with it. */
-int load_call_resident_update(void)
+/* Tells if the movie player has enough sound to start. */
+int level_is_movie_audio_primed(void)
 {
     return mpeg_is_audio_primed(g_movie_player_state_l00[0] + 0xD9100);
 }
 
-/* The release twin of load_call_resident_update. */
+/* The release twin of level_is_movie_audio_primed. */
 void load_call_resident_release(void)
 {
     mpeg_update_audio_if_active((int *)(g_movie_player_state_l00[0] + 0xD9100));

@@ -28,9 +28,9 @@ void ResetBoltPointsToLine(Moby *object)
 
     if (g_lightning_rebuild_flag) {
         g_lightning_rebuild_flag = 0;
-        FastVecSub(&delta, &state->last_position, &state->pad_00);
+        FastVecSub(&delta, &state->last_position, state->position);
         vec_scale_to_length(&step, &delta, g_lightning_bolt_length / (float)g_lightning_point_count);
-        qcopy_nc(&g_ribbon_row_table[state->row].core[0], &state->pad_00);
+        qcopy_nc(&g_ribbon_row_table[state->row].core[0], state->position);
         for (i = 1; i < g_lightning_point_count; i++) {
             /* Previous point: the row's points from index -1. */
             prev = &g_ribbon_row_table[state->row].core[-1];

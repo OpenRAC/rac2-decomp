@@ -17,6 +17,7 @@ typedef struct MirroredFragmentVars {
     /* 0x34 */ f32 spin_y;
     /* 0x38 */ f32 spin_z;
     /* 0x3C */ struct Moby *tracked;
+    /* 0x40 */ s32 frames_left;
 } MirroredFragmentVars;
 
 #endif /* PVARS_MIRRORED_FRAGMENT_H */

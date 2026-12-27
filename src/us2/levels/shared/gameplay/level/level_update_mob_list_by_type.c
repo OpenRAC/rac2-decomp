@@ -31,7 +31,7 @@ void level_update_mob_list_by_type_us2(void) {
             s32 type = 0xFA0;
 
             if (mob->oclass == type && g_current_map_index != 0x33 && (u32)mob->pvars != 0) {
-                math_store_angle_update_result(mob, (void *)((u8 *)(u32)mob->pvars + 0xC), 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
+                moby_pulse_glow(mob, (void *)((u8 *)(u32)mob->pvars + 0xC), 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
             }
         }
     }

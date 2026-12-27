@@ -26,7 +26,7 @@ void gorn_path_mover_start_follow_pal(Moby *moby)
     char *push_vec;
 
     vars = moby->pvars;
-    motion = moby_get_motion_data(moby);
+    motion = moby_get_flight_motion(moby);
     vars->unk_26C = 0;
     path_point = g_paths_alt3[vars->unk_268];
     vars->unk_26C = 1;

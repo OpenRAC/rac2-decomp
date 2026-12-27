@@ -24,7 +24,7 @@ void triggered_mover_update_l04(Moby *moby)
         vars->sound=-1;
         break;
     case 1:
-        if (moby_is_switched_on(vars->target) && fast_dec_word_timer((char *)vars+8)) {
+        if (moby_is_switched_on(vars->target) && fast_dec_word_timer(&vars->delay)) {
             moby->state=3;
             vars->target=(char *)&g_moby_pool_start_l04[0][vars->second_target];
         }

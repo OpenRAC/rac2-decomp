@@ -77,7 +77,7 @@ void UpdateInterpolatedParticleEmitter_pal(Moby *moby) {
             beam->sound_slot = PlayMobySound(0, 4, moby);
         if (beam->strength < 1)
             ApproachValue(&beam->strength, 1, 0.080000006f);
-        if (fast_dec_word_timer((char *)beam + 0x28))
+        if (fast_dec_word_timer(&beam->unk_28))
             moby_set_state(moby, 2, -1);
         break;
     case 2:

@@ -253,7 +253,7 @@ void robot_update_l02_pal(Moby *self)
         }
         break;
     case 5: {
-        int flags = moby_dispatch_action_by_kind(self, (char *)vars + 0x60);
+        int flags = moby_update_hit_reaction(self, (char *)vars + 0x60);
         if ((flags & 1) || (vars->unk_20 <= 0.0f && vars->unk_2EC == 0)) {
             Moby *child;
             PlayMobySound(0xD, 0, self);
@@ -293,7 +293,7 @@ void robot_update_l02_pal(Moby *self)
         break;
     }
     case 6:
-        moby_dispatch_action_by_kind(self, (char *)vars + 0x60);
+        moby_update_hit_reaction(self, (char *)vars + 0x60);
         if ((self->anim_flags & MOBY_ANIM_ENDED) || self->position[2] < 100.0f) {
             group_destroy_attached_parts(self, &vars->entries);
             part_spawn_explosion_with_sparks_pal(self, self->position, 0.5f, 13.0f, -1);

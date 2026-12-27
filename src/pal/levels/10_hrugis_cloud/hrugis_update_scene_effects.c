@@ -37,7 +37,7 @@ void hrugis_update_scene_effects_pal(void) {
             s32 type=MOBY_CLASS_TV_SCREENS;
             if(object->oclass==type && g_current_map_index!=0x33) {
                 state=object->pvars;
-                if(state) math_store_angle_update_result(object,state+0xC,0x80AAAAD2,0x80396464,0.07330384f);
+                if(state) moby_pulse_glow(object,state+0xC,0x80AAAAD2,0x80396464,0.07330384f);
             }
         }
     }

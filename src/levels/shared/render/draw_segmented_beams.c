@@ -1,16 +1,11 @@
 #include "common.h"
+#include "pvars/damosel_group_trigger.h"
 #include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DrawSegmentedBeamsVars {
-    /* 0x00 */ u8 pad_00[0x8C];
-    /* 0x8C */ f32 unk_8C;
-} DrawSegmentedBeamsVars;
 
 typedef struct { VecQuad start,next,ray,firstSide,secondSide,step; WorldQuad packet; VecQuad scratch; } BeamWorkspace;
 extern VecQuad g_beam_start_points[11],g_beam_end_points[11];
@@ -37,7 +32,7 @@ static __inline__ void BeamFadeEnds(WorldQuad *packet,unsigned int rgb,const int
 void DrawSegmentedBeams(Moby *object)
 {
     BeamWorkspace local;
-    DrawSegmentedBeamsVars *state=object->pvars;
+    DamoselGroupTriggerVars *state=object->pvars;
     unsigned int faded,rgb,endColor;
     float alpha;
     unsigned int alphaByte,sourceColor;

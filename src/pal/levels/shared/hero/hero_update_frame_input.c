@@ -118,7 +118,7 @@ void ClipHeroVelocityAtWall_pal(s32 probe_facing)
     }
     if (steepness >= DEG(50) || material == 8 || material == 12) {
         Hero *hero = &g_hero;
-        *(s32 *)&hero->moby_ahead = g_collision_hit_l18.moby;
+        hero->moby_ahead = g_collision_hit_l18.moby;
         cam_set_view_space_height(g_collision_hit_l18.normal.f, g_collision_hit_l18.normal.f, 0.0f);
         vec_scale_to_length(g_collision_hit_l18.normal.f, g_collision_hit_l18.normal.f, 1.0f);
         dot = FastVecDot(g_collision_hit_l18.normal.f, hero->motion.velocity);

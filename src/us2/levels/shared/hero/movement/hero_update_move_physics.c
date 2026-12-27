@@ -848,9 +848,9 @@ block_198:
         DeflectHeroOffSteepSurface(0);
         temp_f21_2 = g_hero.swim_yaw_rate * FastCos(temp_f21) * -7.0f;
         math_approach_with_velocity(g_hero.motion.rot, temp_f21_2, &g_hero.swim_roll_vel, 0.007f, 0.17f, DEG_PER_SEC(70), 0);
-        cam_set_limits_second(0.009f, 0.22f);
-        cam_set_limits_third(0.04f, 0.2f);
-        cam_set_limits_fourth(0.02f, 0.2f);
+        hero_set_neck_joint_limits(0.009f, 0.22f);
+        hero_set_head_base_joint_limits(0.04f, 0.2f);
+        hero_set_head_joint_limits(0.02f, 0.2f);
         temp_f2 = temp_f22 * 47.0f;
         g_hero_joint_eases_l20[HERO_JOINT_NECK].rot_target.f[1] = temp_f2;
         g_hero_joint_eases_l20[HERO_JOINT_NECK].rot_target.f[2] = (f32) (temp_f21_2 * 1.5f);
@@ -1872,9 +1872,9 @@ block_224:
                 }
             }
         }
-        cam_set_limits_first(0.017f, 0.3f);
-        cam_set_limits_third(0.025f, 0.3f);
-        cam_set_limits_fourth(0.03f, 0.27f);
+        hero_set_base_joint_limits(0.017f, 0.3f);
+        hero_set_head_base_joint_limits(0.025f, 0.3f);
+        hero_set_head_joint_limits(0.03f, 0.27f);
         var_f2_3 = var_f21_4 * 27.0f;
         if (var_f2_3 > 1.7f) {
             var_f2_3 = 1.7f;
@@ -1888,10 +1888,10 @@ block_224:
         break;
     case HERO_STATE_ICE_RUN:
         hero_steer_reference_point();
-        cam_set_limits_first(0.04f, 0.2f);
-        cam_set_limits_second(0.04f, 0.2f);
-        cam_set_limits_third(0.04f, 0.2f);
-        cam_set_limits_fourth(0.02f, 0.2f);
+        hero_set_base_joint_limits(0.04f, 0.2f);
+        hero_set_neck_joint_limits(0.04f, 0.2f);
+        hero_set_head_base_joint_limits(0.04f, 0.2f);
+        hero_set_head_joint_limits(0.02f, 0.2f);
         temp_v1_25 = temp_fp->next_seq;
         if (temp_v1_25 == 0x37) {
             var_f0_6 = 1.4f;
@@ -1961,9 +1961,9 @@ block_224:
         temp_f20_12 = var_f21_6 * 9.0f;
         math_approach_with_velocity(g_hero.motion.rot, temp_f20_12 * 0.5f, &g_hero.roll_spring_velocity, 0.007f, 0.17f, DEG_PER_SEC(70), 0);
         math_approach_with_velocity(&g_hero.motion.rot[1], -g_hero.slide_pitch, &g_hero.slide_pitch_vel, 0.035f, 0.3f, DEG_PER_SEC(110), 0);
-        cam_set_limits_second(0.009f, 0.22f);
-        cam_set_limits_third(0.04f, 0.2f);
-        cam_set_limits_fourth(0.02f, 0.2f);
+        hero_set_neck_joint_limits(0.009f, 0.22f);
+        hero_set_head_base_joint_limits(0.04f, 0.2f);
+        hero_set_head_joint_limits(0.02f, 0.2f);
         g_hero_joint_eases_l20[HERO_JOINT_NECK].rot_target.f[2] = (f32) (temp_f20_12 * 2.1f);
         g_hero_joint_eases_l20[HERO_JOINT_NECK].rot_target.f[0] = (f32) (temp_f20_12 * 3.5f);
         break;
@@ -2067,7 +2067,7 @@ block_224:
                     if (var_f20_11 < -DEG(45)) {
                         var_f20_11 = -DEG(45);
                     }
-                    cam_set_limits_first(0.03f, 0.2f);
+                    hero_set_base_joint_limits(0.03f, 0.2f);
                     if (g_hero.grind_anim_variant != 0) {
                         (*(f32*)&g_hero_signed_scalar_l20) = -var_f20_11;
                     } else {
@@ -2081,9 +2081,9 @@ block_224:
             }
             if (temp_s7 != 0) {
                 k03 = 0.3f;
-                cam_set_limits_fourth(0.017f, k03);
-                cam_set_limits_second(0.027f, k03);
-                cam_set_limits_third(0.027f, k03);
+                hero_set_head_joint_limits(0.017f, k03);
+                hero_set_neck_joint_limits(0.027f, k03);
+                hero_set_head_base_joint_limits(0.027f, k03);
                 temp_a1_7 = g_hero.grind_look_moby;
                 if (temp_a1_7 != 0) {
                     FastVecSub(v20, temp_a1_7->position, g_hero.motion.pos);
@@ -2423,7 +2423,7 @@ block_807:
     case HERO_STATE_LEVITATOR:
         snd_update_slot_object(4, g_hero.moby, 0xD);
         ang82 = (f32) math_lerp_int(0x2D0, 0xB4, g_hero.levitator_power * 0.02f) * DEG_PER_SEC(1);
-        gauge_popup_show(2, math_update_angle_and_blend(&g_hero.levitator_gauge_angle, 0x60FFFFFF, 0x40FFC0A0, ang82), 0, 1.0f - (g_hero.levitator_power * 0.02f));
+        gauge_popup_show(2, color_pulse(&g_hero.levitator_gauge_angle, 0x60FFFFFF, 0x40FFC0A0, ang82), 0, 1.0f - (g_hero.levitator_power * 0.02f));
         var_a0_12 = g_pad_state.held & PAD_CROSS;
         if (g_hero.levitator_power == 0.0f) {
             var_a0_12 = 0;

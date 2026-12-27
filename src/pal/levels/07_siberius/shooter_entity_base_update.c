@@ -13,6 +13,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/impact.h"
+#include "structs/area.h"
 extern void anim_start_blended_pal(void *,int,int,int);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern int weapon_select_aim_target(void *,int,float,float,int,int);
@@ -22,7 +23,7 @@ extern float g_shooter_turn_rate __attribute__((sda));
 extern int g_shooter_timer_init __attribute__((sda));
 extern int g_shooter_timer_table[] __attribute__((sda));
 extern LevelChunks g_level_chunks_l07 NOT_SDA;
-extern char *g_areas_l07[] __attribute__((sda));
+extern AreaList *g_areas_l07[] __attribute__((sda));
 extern CameraSystem g_camera_l07;
 
 /* Initialize the entity, handle nearby collision targets, and update its animation. */
@@ -62,9 +63,9 @@ int shooter_entity_base_update_pal(Moby *moby)
         }
         moby->position[2]+=0.5f;
         coll_get_ground_distance_below(moby->position,moby,moby->position);
-        if (vars->unk_2B0!=-1) {
-            char *entry=g_areas_l07[0]+vars->unk_2B0*0x30;
-            if (*(short *)(entry+0x30)) vars->move.area_path=**(int **)(entry+0x3C);
+        if (vars->area!=-1) {
+            AreaList *entry = AREA_LIST_AT(g_areas_l07[0], vars->area);
+            if (entry->areas[0].path_count) vars->move.area_path=entry->areas[0].paths[0];
             else vars->move.area_path=-1;
         }
         if (!vars->unk_2BC) {
@@ -105,7 +106,7 @@ int shooter_entity_base_update_pal(Moby *moby)
             group_destroy_attached_parts(moby,&vars->first_blade);
         return 1;
     }
-    vars->is_leader=weapon_select_aim_target(moby,vars->unk_2B0,vars->unk_2B4,0,0,0);
+    vars->is_leader=weapon_select_aim_target(moby,vars->area,vars->unk_2B4,0,0,0);
     if (g_level_chunks_l07.current) FastVecAdd(vars->aim.position,vars->aim.position,g_hero.motion.platform_carry);
     return 0;
 }

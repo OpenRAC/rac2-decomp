@@ -9,6 +9,7 @@
 #include "game/collision.h"
 #include "structs/impact.h"
 #include "pvars/siberius_shooter_entity.h"
+#include "structs/area.h"
 
 /* The private data of the object (Moby.pvars), as far as the code uses it. */
 
@@ -19,7 +20,7 @@ extern float g_shooter_alt_turn_rate __attribute__((sda));
 extern unsigned short g_shooter_alt_timer_init __attribute__((sda));
 extern unsigned short g_shooter_alt_timer_table[] __attribute__((sda));
 extern LevelChunks g_level_chunks_l07 NOT_SDA;
-extern char *g_areas_l07[] __attribute__((sda));
+extern AreaList *g_areas_l07[] __attribute__((sda));
 extern CameraSystem g_camera_l07;
 
 /* Initialize the entity, handle nearby collision targets, and update its animation. */
@@ -53,9 +54,9 @@ void shooter_entity_base_update_b(Moby *moby)
         vars->move.weave_min_frames=g_shooter_alt_timer_init;
         vars->move.weave_max_frames=g_shooter_alt_timer_table[0];
         vars->move.gravity=PER_SEC_SQ(20);
-        if (vars->unk_2B0!=-1) {
-            char *entry=g_areas_l07[0]+vars->unk_2B0*0x30;
-            if (*(short *)(entry+0x30)) vars->move.area_path=**(int **)(entry+0x3C);
+        if (vars->area!=-1) {
+            AreaList *entry = AREA_LIST_AT(g_areas_l07[0], vars->area);
+            if (entry->areas[0].path_count) vars->move.area_path=entry->areas[0].paths[0];
             else vars->move.area_path=-1;
         }
         qcopy(vars->home,moby->position);
@@ -65,9 +66,9 @@ void shooter_entity_base_update_b(Moby *moby)
         }
         moby->position[2]+=0.5f;
         coll_get_ground_distance_below(moby->position,moby,moby->position);
-        if (vars->unk_2B0!=-1) {
-            char *entry=g_areas_l07[0]+vars->unk_2B0*0x30;
-            if (*(short *)(entry+0x30)) vars->move.area_path=**(int **)(entry+0x3C);
+        if (vars->area!=-1) {
+            AreaList *entry = AREA_LIST_AT(g_areas_l07[0], vars->area);
+            if (entry->areas[0].path_count) vars->move.area_path=entry->areas[0].paths[0];
             else vars->move.area_path=-1;
         }
         if (!vars->unk_2BC) {
@@ -98,7 +99,7 @@ void shooter_entity_base_update_b(Moby *moby)
             if (CollLine(from,to,2,moby,0)) moby->hit_slot=MOBY_NO_HIT;
         }
     }
-    if (moby_apply_damage_to_object(moby,(unsigned char *)vars+0x140,0)) {
+    if (moby_apply_damage_to_object(moby,&vars->reaction,0)) {
         entity_set_group_alert_c(moby);
         if (vars->info.health<=0) {
             entity_spawn_death_effects_b(moby);
@@ -106,5 +107,5 @@ void shooter_entity_base_update_b(Moby *moby)
             return;
         }
     }
-    vars->mood=weapon_select_aim_target(moby, vars->unk_2B0, vars->unk_2B4, 0, 0, 0);
+    vars->mood=weapon_select_aim_target(moby, vars->area, vars->unk_2B4, 0, 0, 0);
 }

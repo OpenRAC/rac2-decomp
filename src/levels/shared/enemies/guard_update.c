@@ -284,7 +284,7 @@ void guard_update_l13(Moby *moby)
     case GUARD_IS_HIT: {
         s32 r;
         Moby *other_moby;
-        r = moby_dispatch_action_by_kind(moby, &pvars->reaction);
+        r = moby_update_hit_reaction(moby, &pvars->reaction);
         if (r & 1) {
             SetDeathBits(moby, 0, 3);
             part_queue_moby_for_glow(moby, 0, 0);
@@ -778,7 +778,7 @@ void guard_update_l13(Moby *moby)
         break;
     }
     case GUARD_SHOOTS_KNEELING:
-        moby_start_effect_from_entry(moby, fast_arc_tan(pvars->aim.moby->position[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(pvars->aim.moby->position[0] - moby->position[0],
                                              pvars->aim.moby->position[1] - moby->position[1]));
         if (pvars->on_curved_ground != 0) {
             moby_turn_toward_hero(moby);
@@ -847,7 +847,7 @@ void guard_update_l13(Moby *moby)
         break;
     }
     case GUARD_SHOOTS:
-        moby_start_effect_from_entry(moby, fast_arc_tan(pvars->aim.moby->position[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(pvars->aim.moby->position[0] - moby->position[0],
                                              pvars->aim.moby->position[1] - moby->position[1]));
         if (pvars->on_curved_ground != 0) {
             moby_turn_toward_hero(moby);
@@ -878,7 +878,7 @@ void guard_update_l13(Moby *moby)
         }
         break;
     case GUARD_SHOOTS_FROM_VEHICLE:
-        moby_start_effect_from_entry(moby, fast_arc_tan(pvars->aim.moby->position[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(pvars->aim.moby->position[0] - moby->position[0],
                                              pvars->aim.moby->position[1] - moby->position[1]));
         if (pvars->on_curved_ground != 0) {
             moby_turn_toward_hero(moby);

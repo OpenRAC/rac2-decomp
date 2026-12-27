@@ -39,7 +39,7 @@ void gorn_ship_fire_double_shot_pal(char *object) {
     int burst_index;
 
     vars = moby->pvars;
-    motion = moby_get_motion_data(object);
+    motion = moby_get_flight_motion(object);
     if (motion == 0) {
         return;
     }

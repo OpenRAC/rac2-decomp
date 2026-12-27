@@ -19,11 +19,7 @@ extern char g_str_pool_cell_file[];
 
 extern char g_str_pool_init_message[];
 
-extern char D_L00_001ADDD8_1[];
-
 extern char g_str_pool_alloc_message[];
-
-extern void D_00115E38_1(char *a0, int a1, char *a2);
 
 extern int text_measure_width_first_set(char *, int);
 
@@ -180,7 +176,7 @@ void *pool_alloc_cell(UiPool *pool)
     cellSize = (unsigned int)pool->cell_size;
     if ((unsigned int)pool->capacity < used + cellSize)
     {
-        D_00115E38_1(D_L00_001ADDD8_1, 83, g_str_pool_alloc_message);
+        g_assert_fail(g_str_pool_cell_file, 83, g_str_pool_alloc_message);
         return 0;
     }
     cell = (void *)(pool->memory + used);

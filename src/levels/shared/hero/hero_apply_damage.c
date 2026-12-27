@@ -39,7 +39,7 @@ void hero_apply_damage(float amount)
             state->crashes++;
             state->health = 0;
             if (g_camera_l05.current->id == CAMERA_ID_SHIP) ship_start_crash_recovery(g_camera_l05.current);
-            else hero_record_play_counters();
+            else hero_record_death();
         }
     }
     return;

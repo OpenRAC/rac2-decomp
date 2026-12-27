@@ -6,7 +6,7 @@
  * 16-byte tail (FUNCTION_ENTRY_OFFSETS); the word at 26:00286D80 points there.
  */
 
-extern int g_menu_entry_ids[];
+extern int g_visited_level_order[];
 extern LevelMenuText g_menu_source_entries_l26[];
 extern char g_menu_entry_callback_l26[];
 extern MenuPageItem g_menu_init_entries_l26[];
@@ -19,11 +19,11 @@ extern MapOverlay g_map_overlay_state_l26;
 int menu_fill_entry_table(char *obj) {
     int i, entry;
     int *list;
-    for (i = 0; i < 28 && g_menu_entry_ids[i]; i++) {
+    for (i = 0; i < 28 && g_visited_level_order[i]; i++) {
         g_menu_init_entries_l26[i].action = LIST_OPENS_PAGE;
         g_menu_init_entries_l26[i].page = g_menu_entry_callback_l26;
-        g_menu_init_entries_l26[i].text = g_menu_source_entries_l26[g_menu_entry_ids[i]].name;
-        g_menu_init_entries_l26[i].subtext = g_menu_source_entries_l26[g_menu_entry_ids[i]].subtext;
+        g_menu_init_entries_l26[i].text = g_menu_source_entries_l26[g_visited_level_order[i]].name;
+        g_menu_init_entries_l26[i].subtext = g_menu_source_entries_l26[g_visited_level_order[i]].subtext;
     }
     list = g_map_id_list_l26;
     g_menu_init_entries_l26[i].text = 0;

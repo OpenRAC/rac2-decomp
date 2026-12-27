@@ -65,7 +65,7 @@ void todano_scene_update_events(void)
         if (obj && ((Moby *)obj)->oclass == MOBY_CLASS_TV_SCREENS) {
             char *p = ((Moby *)obj)->pvars;
             if (p) {
-                math_store_angle_update_result(obj, p + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
+                moby_pulse_glow(obj, p + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
             }
         }
     }

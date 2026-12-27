@@ -95,7 +95,7 @@ void space_pickup_home_and_reward_a(Moby *moby)
         }
         if (distance < 0.5f) {
             ship_item_add_ammo(2, 10);
-            resident_msg_box_init_localized(TEXT_GOT_TORPEDO_AMMO, 10, -1);
+            msg_box_show_text_id(TEXT_GOT_TORPEDO_AMMO, 10, -1);
             snd_play_from_class_bank(0xC, 0, moby, 0xFBF);
             DeleteMoby(moby);
             return;
@@ -138,7 +138,7 @@ void space_pickup_home_and_reward_b(Moby *moby)
         if (distance < 0.5f) {
             snd_play_from_class_bank(0xC, 0, moby, 0xFBF);
             ship_item_add_ammo(1, 10);
-            resident_msg_box_init_localized(TEXT_GOT_SHIP_MISSILE_AMMO, 10, -1);
+            msg_box_show_text_id(TEXT_GOT_SHIP_MISSILE_AMMO, 10, -1);
             DeleteMoby(moby);
             return;
         }
@@ -176,7 +176,7 @@ void space_pickup_home_and_reward_c(Moby *moby)
         }
         if (distance < 0.5f) {
             ship_item_add_ammo(3, 10);
-            resident_msg_box_init_localized(TEXT_GOT_MINES, 10, -1);
+            msg_box_show_text_id(TEXT_GOT_MINES, 10, -1);
             snd_play_from_class_bank(0xC, 0, moby, 0xFBF);
             DeleteMoby(moby);
             return;
@@ -218,7 +218,7 @@ void space_pickup_home_and_reward_d(Moby *moby)
         }
         if (distance < 0.5f) {
             ship_item_add_ammo(4, 1);
-            resident_msg_box_init_localized(TEXT_GOT_NUKE_AMMO, 1, -1);
+            msg_box_show_text_id(TEXT_GOT_NUKE_AMMO, 1, -1);
             snd_play_from_class_bank(0xC, 0, moby, 0xFBF);
             DeleteMoby(moby);
             return;

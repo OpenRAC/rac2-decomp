@@ -102,7 +102,7 @@ void bot_update_pal(Moby *object)
         state->move.braking = PAL_ACCEL(0.005f); state->move.arrive_distance = 0.05f;
         break;
     case BOT_DIES:
-        dispatch = moby_dispatch_action_by_kind(object, (DispatchContext *)&state->reaction);
+        dispatch = moby_update_hit_reaction(object, (DispatchContext *)&state->reaction);
         if (dispatch & 1) { DeleteMoby(object); return; }
         if (dispatch & 2) moby_set_state(object, BOT_STANDS, BOT_STAYS);
         break;
@@ -192,7 +192,7 @@ void bot_update_pal(Moby *object)
                 if (object->state == BOT_IS_HIT) { if (object->next_seq != 7) anim_start_blended_pal(object, 7, 0, PAL_FRAMES(20)); }
                 else if (object->next_seq != 3) anim_start_blended_pal(object, 3, 0, PAL_FRAMES(20));
             }
-            moby_start_effect_from_entry(object, fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]));
+            moby_turn_to_yaw(object, fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]));
             if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, BOT_WAITS, -1);
             break;
 
@@ -296,7 +296,7 @@ void bot_update_pal(Moby *object)
                 FastVecAdd(state->goal, state->goal, state->work_place->position);
             }
             heading = fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]);
-            moby_start_effect_from_entry(object, heading);
+            moby_turn_to_yaw(object, heading);
             if (moby_get_anim_value(object) > 11.0f) vec_step_toward_target_limited(object->position, state->goal, PAL_SPEED(PER_SEC(8)));
             if (object->anim_flags & MOBY_ANIM_ENDED) {
                 route_set_node_enabled_flag(state->route, state->work_place->position, 1);
@@ -330,7 +330,7 @@ void bot_update_pal(Moby *object)
             break;
         case BOT_HAMMERS:
             if (moby_enters_state(object) && object->next_seq != 4) anim_start_blended_pal(object, 4, 0, PAL_FRAMES(10));
-            moby_start_effect_from_entry(object, fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]));
+            moby_turn_to_yaw(object, fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]));
             if (object->seq == object->next_seq) {
                 if (moby_get_anim_value(object) >= 10.0f) {
                     moby_transform_joint_to_world(object, 3, (char *)&point);
@@ -352,7 +352,7 @@ void bot_update_pal(Moby *object)
                 if (object->next_seq != 5) anim_start_blended_pal(object, 5, 0, PAL_FRAMES(10));
                 g_timed_effect_id[0] = -1;
             }
-            moby_start_effect_from_entry(object, fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]));
+            moby_turn_to_yaw(object, fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]));
             if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, BOT_FACES_HERO, BOT_FOLLOWS_HERO);
             else if (moby_anim_passes_pal(object, 20.0f)) moby_switch(state->work_place, 1);
             break;

@@ -33,8 +33,8 @@ void SetYeedilHeroVehicleMode_pal(s32 new_mode, s32 move_state, char *attach_obj
     moby_trail_end(&g_hero.wrench_trail);
     g_hero.moby->ray_collision = -1;
     if (mode != 4 || g_hero.vehicle_mode != mode)
-        hero_set_objects_flag_bit();
-    hero_clear_tracked_slots();
+        hero_hide_mobys();
+    hero_stop_slot_sounds();
     attachment_reset_all();
     g_hero.vehicle_mode = mode;
     g_hero.vehicle_moby = vehicle;

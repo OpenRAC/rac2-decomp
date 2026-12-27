@@ -37,7 +37,8 @@ typedef struct YeedilSmallEnemyVars {
     /* 0x280 */ s32 unk_280;
     /* 0x284 */ s32 turns_left;
     /* 0x288 */ f32 turn_speed;
-    /* 0x28C */ u8 pad_28C[0xA4];
+    /* 0x28C */ u8 pad_28C[0x24];
+    /* 0x2B0 */ JointTurn head_turn;
 } YeedilSmallEnemyVars;
 
 typedef char YeedilSmallEnemyVarsSizeCheck[(sizeof(YeedilSmallEnemyVars) == 0x330) ? 1 : -1];

@@ -68,14 +68,14 @@ void cam_swingshot_init_pal(Camera *object)
     if((unsigned int)(g_hero.state.current-0x2B)<2) {
         part->dir[0]=FastCos(g_hero.swing_yaw);
         part->dir[1]=FastSin(g_hero.swing_yaw);
-        *(int *)(((char *)part)+0x38)=0;
+        part->dir[2]=0;
         updated->yaw=g_hero.swing_yaw;
         *(void **)(tracking+8)=(void *)g_hero.swing_target_moby;
     } else {
         unsigned char *direction=vars->follow.dir;
         FastVecSub(direction,g_hero.grapple_target->position,translation);
-        *(int *)(((char *)part)+0x38)=0;
-        *(int *)(((char *)part)+0x3C)=0;
+        part->dir[2]=0;
+        part->dir[3]=0;
         vec_scale_to_length(direction,direction,1.0f);
         updated->yaw=fast_arc_tan(part->dir[0],part->dir[1]);
         *(void **)(tracking+8)=(void *)g_hero.grapple_target;

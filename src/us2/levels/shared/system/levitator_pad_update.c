@@ -29,7 +29,7 @@ void levitator_pad_update_l11_us2(Moby *obj)
         if (moby_enters_state(obj) != 0) {
             word = rig->cam_lock;
             if (word != -1) {
-                cam_lock_entry(word);
+                cam_start_path(word);
                 rig->cam_lock = -1;
             }
         }

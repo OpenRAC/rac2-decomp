@@ -912,9 +912,9 @@ void hero_update_state_machine_l01_pal(void) {
                 }
             }
         }
-        cam_set_limits_first(PAL_ACCEL(0.017f), PAL_ACCEL(0.3f));
-        cam_set_limits_third(PAL_ACCEL(0.025f), PAL_ACCEL(0.3f));
-        cam_set_limits_fourth(PAL_ACCEL(0.03f), PAL_ACCEL(0.27f));
+        hero_set_base_joint_limits(PAL_ACCEL(0.017f), PAL_ACCEL(0.3f));
+        hero_set_head_base_joint_limits(PAL_ACCEL(0.025f), PAL_ACCEL(0.3f));
+        hero_set_head_joint_limits(PAL_ACCEL(0.03f), PAL_ACCEL(0.27f));
         lean = roll_step * 27.0f;
         if (lean > 1.7f) {
             lean = 1.7f;
@@ -962,9 +962,9 @@ void hero_update_state_machine_l01_pal(void) {
         turn_lean = turn_step * 9.0f;
         math_approach_with_velocity(g_hero.motion.rot, turn_lean * 0.5f, &g_hero.roll_spring_velocity, 0.007f, 0.17f, 0.024434613f, 0);
         math_approach_with_velocity(&g_hero.motion.rot[1], -g_hero.slide_pitch, &g_hero.slide_pitch_vel, PAL_ACCEL(0.035f), PAL_ACCEL(0.3f), PAL_SPEED(DEG_PER_SEC(110)), 0);
-        cam_set_limits_second(0.009f, 0.22f);
-        cam_set_limits_third(0.04f, 0.2f);
-        cam_set_limits_fourth(0.02f, 0.2f);
+        hero_set_neck_joint_limits(0.009f, 0.22f);
+        hero_set_head_base_joint_limits(0.04f, 0.2f);
+        hero_set_head_joint_limits(0.02f, 0.2f);
         g_hero_joint_eases_l01[HERO_JOINT_NECK].rot_target.f[2] = (f32) (turn_lean * 2.1f);
         g_hero_joint_eases_l01[HERO_JOINT_NECK].rot_target.f[0] = (f32) (turn_lean * 3.5f);
         break;
@@ -1036,7 +1036,7 @@ void hero_update_state_machine_l01_pal(void) {
     case HERO_STATE_LEVITATOR:
         snd_update_slot_object(4, g_hero.moby, 0xD);
         gauge_angle = (f32) math_lerp_int(0x2D0, 0xB4, g_hero.levitator_power * 0.02f) * PAL_SPEED(DEG_PER_SEC(1));
-        gauge_popup_show(2, math_update_angle_and_blend(&g_hero.levitator_gauge_angle, 0x60FFFFFF, 0x40FFC0A0, gauge_angle), 0, 1.0f - (g_hero.levitator_power * 0.02f));
+        gauge_popup_show(2, color_pulse(&g_hero.levitator_gauge_angle, 0x60FFFFFF, 0x40FFC0A0, gauge_angle), 0, 1.0f - (g_hero.levitator_power * 0.02f));
         button_held = g_pad_state.held & PAD_CROSS;
         if (g_hero.levitator_power == 0.0f) {
             button_held = 0;

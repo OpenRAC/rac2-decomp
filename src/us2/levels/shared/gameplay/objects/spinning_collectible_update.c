@@ -103,7 +103,7 @@ void spinning_collectible_update_us2(Moby *actor)
         }
         if (g_hero.anim_flags & MOBY_ANIM_ENDED)
             set_hero_animation(HERO_ANIM_IDLE, 0, 30.0f);
-        if (actor->seq == 0 && fast_dec_word_timer((u8 *)state + 0x6C) != 0) {
+        if (actor->seq == 0 && fast_dec_word_timer(&state->idle_frames) != 0) {
             g_collectible_spin_timer = 180;
             value_set_entry_by_index_us2(0x1234, -1);
             g_platinum_bolts[state->flag_index + (g_current_map_index << 2)] = 1;

@@ -28,7 +28,7 @@ void blade_ball_wake_pal(Moby *moby, int alertDelay) {
         anim_start_blended(moby, 0, 0, 8);
     moby->collision = moby->pclass->collision;
     vars->info.morph = 1;
-    moby->unk_7F = 0;
+    moby->death_count = 0;
     moby->in_view = 1;
     moby->flags = (moby->flags | MOBY_IS_TARGET) & ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
     vars->phase = math_random_float_range(0.0f, 90.0f) * DEG(1);
@@ -82,7 +82,7 @@ void blade_ball_explode_pal(Moby *moby) {
    record at +0x68 and calls moby_set_state with 1 otherwise. Kind 1 waits for g_visited_endako and the
    byte g_message_sequence_flags[4] to be clear and IsPointInCuboid to accept the index at +0xC of the
    record, then queues the messages 0x2D, 3 and 0x2E on g_request_queue_l02, sets the byte and calls
-   moby_set_state with 2. Kind 2 runs moby_mark_flag_and_append_to_list and snd_play_indexed with 3 and calls
+   moby_set_state with 2. Kind 2 runs level_set_visited and snd_play_indexed with 3 and calls
    moby_set_state with 3, unless game_is_either_mode_two answers yes. */
 void message_sequence_update_pal(Moby *moby) {
     MessageSequenceVars *state = moby->pvars;
@@ -107,7 +107,7 @@ void message_sequence_update_pal(Moby *moby) {
         break;
     case 2:
         if (game_is_either_mode_two() == 0) {
-            moby_mark_flag_and_append_to_list(3);
+            level_set_visited(3);
             snd_play_indexed(3);
             moby_set_state(moby, 3, -1);
         }

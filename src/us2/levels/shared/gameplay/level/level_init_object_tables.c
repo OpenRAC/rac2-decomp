@@ -49,7 +49,7 @@ void level_init_object_tables_us2(void)
     effect_clear_four_word_table();
     blast_clear_saved_pointer();
     synthenoid_clear_slots();
-    effect_clear_flag();
+    blast_clear_moby();
     lightning_burst_clear_active_flag();
     state_reset_records();
     state_reset_words();

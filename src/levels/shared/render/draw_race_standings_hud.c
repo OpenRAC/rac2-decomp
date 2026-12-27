@@ -71,7 +71,7 @@ s32 DrawRaceStandingsHud(void) {
     f32 half;
     s32 one;
     if (g_race_extra_ticks < 10) g_hud_racer_ahead_flag = 0;
-    if (state->unk_320 >= 10) {
+    if (state->place >= 10) {
         if (g_race_extra_ticks < 601) {
             g_hud_top_scroll_pos = 0;
             g_hud_bottom_scroll_pos = 0;
@@ -99,7 +99,7 @@ tick:
     angle = 0.56217057f;
     g_view_params_l04.fov = FastSin(angle) / FastCos(angle);
     UpdateViewContext();
-    flag = state->unk_320;
+    flag = state->place;
     if (flag == 1) {
         lap = race_get_course_win_count(g_current_race_index);
         if (lap > 2) lap = 2;
@@ -130,7 +130,7 @@ tick:
     sprite = image_table_find(g_ui_l04->images, 0x46);
     gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)hud_scale_y(196.0f), 0.92f, g_is_pal_video ? 0.9f : 0.92f, alpha);
     { int x_, row_, len_; sprintf(text, g_str_race_label_format, GetLocalizedString(TEXT_YOU_GOT),
-        GetLocalizedString(g_race_rank_string_ids[state->unk_320 - 1]), GetLocalizedString(TEXT_PLACE));
+        GetLocalizedString(g_race_rank_string_ids[state->place - 1]), GetLocalizedString(TEXT_PLACE));
       x_ = g_screen_width / 2; row_ = hud_label_y((void *)x_, 106.0f); len_ = strlen(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
     { int row_ = hud_scale_y(fbottom); char *str_ = GetLocalizedString(TEXT_EXIT_2F42); text_draw_medium(339, row_, 0x80F0F0F0ULL, str_, -1); }
     y = 138;
@@ -146,7 +146,7 @@ tick:
         y = row * 15 - scroll;
         if (racer->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
             if (y <= 138) { y = 138; g_hud_top_scroll_stopped = 1; }
-            rank = state->unk_320;
+            rank = state->place;
             time = g_race_time_ticks;
             playerSeen = 1;
             racer = state->next_racer;
@@ -156,7 +156,7 @@ tick:
             time = rs->last_route_cuboid;
             racer = rs->shortcut_moby;
             if (rank > 10) continue;
-            if (state->unk_320 < rank) {
+            if (state->place < rank) {
                 s32 projected = g_race_time_ticks + g_race_extra_ticks;
                 if (projected < time) { g_hud_racer_ahead_flag = 0; ahead++; }
                 if (time == projected) PlayMobySound(22, 17, object);
@@ -164,12 +164,12 @@ tick:
         }
         if (y < 128) { if (rank <= 10) row++; continue; }
         if (y > bottom - 10) continue;
-        if (rank == state->unk_320) { color2 = 0x8000C0C0; color1 = 0x8000C0C0; }
+        if (rank == state->place) { color2 = 0x8000C0C0; color1 = 0x8000C0C0; }
         else { color2 = 0x80F0F0F0; color1 = 0xF0F0F0; }
         if (y < 138) {
             color = FastTweenColor(color1, color2, ((f32)y - 128.0f) * fade);
         }
-        else if (state->unk_320 < rank && bottom - y <= 20)
+        else if (state->place < rank && bottom - y <= 20)
         {
             color = FastTweenColor(color1, color2, (f32)(bottom - y - 10) * fade);
         }
@@ -193,8 +193,8 @@ tick:
         text_draw_medium(220, hud_scale_y(fy), (s64)color, text, -1); row++;
         if (row >= 10) break;
     }
-    if (state->unk_320 > 10 && !g_hud_top_scroll_stopped && !playerSeen) {
-        sprintf(text, g_str_race_rank_format, GetLocalizedString(g_race_rank_string_ids[state->unk_320 - 1]), GetLocalizedString(TEXT_PLACE_2F81));
+    if (state->place > 10 && !g_hud_top_scroll_stopped && !playerSeen) {
+        sprintf(text, g_str_race_rank_format, GetLocalizedString(g_race_rank_string_ids[state->place - 1]), GetLocalizedString(TEXT_PLACE_2F81));
         y += 15;
         { int row_ = hud_scale_y((f32)y); text_draw_centered_medium(175, row_, 0x8000C0C0ULL, text, -1); }
         if (g_race_time_ticks / 60 % 60 < 10)
@@ -205,7 +205,7 @@ tick:
     }
     if (object->state != 3) {
         f32 angle;
-        angle = state->unk_28C * DEG_PER_SEC(30);
+        angle = state->view_angle * DEG_PER_SEC(30);
         g_view_params_l04.fov = FastSin(angle) / FastCos(angle);
         UpdateViewContext();
     }

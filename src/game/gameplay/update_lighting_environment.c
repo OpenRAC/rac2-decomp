@@ -1,4 +1,4 @@
-/* The -G16 sibling of gfx_run_filter_over_all_slots.c: UpdateLightingEnvironment reaches its sixteen-byte default
+/* The -G16 sibling of vendor_add_items_of_level.c: UpdateLightingEnvironment reaches its sixteen-byte default
    ambient colour g_ambient_color through $gp, which needs -G16 and -Wa,-G16. */
 #include "common.h"
 #include "structs/camera.h"

@@ -20,7 +20,7 @@ void UpdateHeroTiltPoseTargets_pal(void)
         vector.q = 0;
         vector.f[2] = -1.0f;
         transform_vector(&vector, &vector, g_hero.inv_rot_matrix);
-        cam_set_limits_second(PAL_ACCEL(0.013f), PAL_ACCEL(0.3f));
+        hero_set_neck_joint_limits(PAL_ACCEL(0.013f), PAL_ACCEL(0.3f));
         limit = DEG(21);
         if (g_hero.state.current == HERO_STATE_MAGNET_ATTACK)
             limit = DEG(5);

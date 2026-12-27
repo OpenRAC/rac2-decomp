@@ -29,7 +29,7 @@ void flying_shot_update_l00_pal(Moby *arg)
         vec_transform_or_copy(p, p);
         part_steer_effect_direction(o->effect_slot, o, 0);
         sheep_shot_resolve_hit_pal(arg, &tmp);
-        if (fast_dec_word_timer((char *)o + 0x10) != 0)
+        if (fast_dec_word_timer(&o->frames_left) != 0)
             arg->state = 2;
         break;
     case 2:

@@ -22,7 +22,7 @@ int yeti_init_stats_pal(Moby *moby)
         g_active_yeti_count = 0;
         vars->info.look_range = FloatToInt(15.0f);
         vars->info.look_height = FloatToInt(14.4f);
-        vars->info.unk_09 = 1;
+        vars->info.is_living = 1;
         if (math_random_int_below(2)) moby->flags|=MOBY_MIRRORED;
         moby->scale*=1.45f;
         moby->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);

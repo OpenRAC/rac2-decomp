@@ -58,7 +58,7 @@ typedef struct MutantFireflyVars {
     /* 0x22C */ f32 range;
     /* 0x230 */ s32 wing_delay;
     /* 0x234 */ s32 stuck_frames;
-    /* 0x238 */ s32 unk_238;
+    /* 0x238 */ s32 alert_time;
     /* 0x23C */ s32 call_delay;
     /* 0x240 */ f32 radius;
     /* 0x244 */ f32 turn_speed;
@@ -76,8 +76,8 @@ typedef struct MutantFireflyVars {
     /* 0x274 */ f32 bob_phase;
     /* 0x278 */ s32 bob_delay;
     /* 0x27C */ f32 min_height;
-    /* 0x280 */ s32 unk_280;
-    /* 0x284 */ s32 unk_284;
+    /* 0x280 */ s32 first_group;
+    /* 0x284 */ s32 second_group;
     /* 0x288 */ f32 ground_offset;
     /* 0x28C */ f32 fall_speed;
     /* 0x290 */ void *spark_effect;

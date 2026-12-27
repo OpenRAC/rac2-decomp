@@ -25,7 +25,7 @@ void feltzin_helper_check_hit_attach_pal(Moby *object, char *arg1)
     CollisionHit *base;
     int value;
 
-    r = moby_get_motion_data(sub->target_slot);
+    r = moby_get_flight_motion(sub->target_slot);
     moby_transform_joint_to_world(object, 0, buf);
     FastVecSub(buf2, buf, object->position);
     if (CollLine(arg1, buf, 0, object, 0) == 0)

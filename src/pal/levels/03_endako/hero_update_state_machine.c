@@ -1269,9 +1269,9 @@ void hero_update_state_machine_l03_pal(void) {
                 }
             }
         }
-        cam_set_limits_first(PAL_ACCEL(0.017f), PAL_ACCEL(0.3f));
-        cam_set_limits_third(PAL_ACCEL(0.025f), PAL_ACCEL(0.3f));
-        cam_set_limits_fourth(PAL_ACCEL(0.03f), PAL_ACCEL(0.27f));
+        hero_set_base_joint_limits(PAL_ACCEL(0.017f), PAL_ACCEL(0.3f));
+        hero_set_head_base_joint_limits(PAL_ACCEL(0.025f), PAL_ACCEL(0.3f));
+        hero_set_head_joint_limits(PAL_ACCEL(0.03f), PAL_ACCEL(0.27f));
         steer_lean = steer_turn * 27.0f;
         if (steer_lean > 1.7f) {
             steer_lean = 1.7f;
@@ -1383,7 +1383,7 @@ void hero_update_state_machine_l03_pal(void) {
                     if (curve_lean < -DEG(45)) {
                         curve_lean = -DEG(45);
                     }
-                    cam_set_limits_first(0.03f, 0.2f);
+                    hero_set_base_joint_limits(0.03f, 0.2f);
                     if (g_hero.grind_anim_variant != 0) {
                         (*(f32*)&g_hero_signed_scalar_l03) = -curve_lean;
                     } else {
@@ -1397,9 +1397,9 @@ void hero_update_state_machine_l03_pal(void) {
             }
             if (aims_item != 0) {
                 aim_blend = PAL_ACCEL(0.3f);
-                cam_set_limits_fourth(PAL_ACCEL(0.017f), aim_blend);
-                cam_set_limits_second(0.03888f, aim_blend);
-                cam_set_limits_third(0.03888f, aim_blend);
+                hero_set_head_joint_limits(PAL_ACCEL(0.017f), aim_blend);
+                hero_set_neck_joint_limits(0.03888f, aim_blend);
+                hero_set_head_base_joint_limits(0.03888f, aim_blend);
                 aim_target_moby = g_hero.grind_look_moby;
                 if (aim_target_moby != 0) {
                     FastVecSub(vec20, aim_target_moby->position, g_hero.motion.pos);
@@ -1686,7 +1686,7 @@ block_807:
     case HERO_STATE_LEVITATOR:
         snd_update_slot_object(4, g_hero.moby, 0xD);
         pulse_step = (f32) math_lerp_int(0x2D0, 0xB4, g_hero.levitator_power * 0.02f) * PAL_SPEED(DEG_PER_SEC(1));
-        gauge_popup_show(2, math_update_angle_and_blend(&g_hero.levitator_gauge_angle, 0x60FFFFFF, 0x40FFC0A0, pulse_step), 0, 1.0f - (g_hero.levitator_power * 0.02f));
+        gauge_popup_show(2, color_pulse(&g_hero.levitator_gauge_angle, 0x60FFFFFF, 0x40FFC0A0, pulse_step), 0, 1.0f - (g_hero.levitator_power * 0.02f));
         boost_held = g_pad_state.held & PAD_CROSS;
         if (g_hero.levitator_power == 0.0f) {
             boost_held = 0;

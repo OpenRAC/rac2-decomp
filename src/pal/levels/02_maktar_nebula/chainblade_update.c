@@ -167,7 +167,7 @@ void chainblade_update_pal(Moby *self)
     case CHAINBLADE_IS_HIT:
         qcopy(position,self->position);
         if (state->info.health>0.0f) {
-            events=moby_dispatch_action_by_kind(self,(void *)&state->reaction.fade.timer);
+            events=moby_update_hit_reaction(self,(void *)&state->reaction.fade.timer);
             if ((events&2)==2) if (chainblade_should_take_off_pal(self) || chainblade_is_helper_ready(self)) moby_set_state(self, CHAINBLADE_TAKES_OFF, CHAINBLADE_ON_GROUND); else moby_set_state(self, CHAINBLADE_WALKS, CHAINBLADE_ON_GROUND);
         } else if (frame>95.0f && frame<97.0f) {
             EFFECT->shake[0].amplitude=0.4f; EFFECT->shake[0].frames=21; EFFECT->shake[0].frames_max=0;
@@ -308,7 +308,7 @@ void chainblade_update_pal(Moby *self)
     case CHAINBLADE_IS_HIT_IN_AIR:
         *(VecQuad *)position=*(VecQuad *)state->anchor;
         chainblade_steer_toward_pal(self,(VecQuad *)position,self->rot[2],0.0f);
-        events=moby_dispatch_action_by_kind(self,(void *)&state->reaction.fade.timer);
+        events=moby_update_hit_reaction(self,(void *)&state->reaction.fade.timer);
         if ((events&1)==1) { moby_set_state(self, CHAINBLADE_LANDS, CHAINBLADE_IN_AIR); state->is_blocked=1; break; }
         animFlags=events&2;
         goto modeEleven;

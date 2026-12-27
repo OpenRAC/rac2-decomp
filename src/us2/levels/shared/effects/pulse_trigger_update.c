@@ -28,7 +28,7 @@ void l13_pulse_trigger_update_us2(Moby *moby)
         if (moby_enters_state(moby) != 0) {
             word = *(int *)rig;
             if (word != -1) {
-                cam_lock_entry(word);
+                cam_start_path(word);
                 *(int *)rig = -1;
             }
         }

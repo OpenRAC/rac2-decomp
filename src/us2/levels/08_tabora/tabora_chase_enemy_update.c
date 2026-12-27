@@ -297,7 +297,7 @@ void tabora_chase_enemy_update_us2(Moby *object)
         break;
     }
     case CRAWLER_IS_HIT:
-        (*(int *)((u8 *)state + 0x430))++; result=moby_dispatch_action_by_kind(object,state+0x50);
+        (*(int *)((u8 *)state + 0x430))++; result=moby_update_hit_reaction(object,state+0x50);
         if(result&1)moby_set_state(object,CRAWLER_DIES,-1);
         else if((result&2) || *(int *)((u8 *)state + 0x430)>360) {
             *(int *)((u8 *)state + 0x430)=0;*(u8 *)((u8 *)state + 0x6A)=2;qzero_nc(state+0x1C0);*(int *)((u8 *)state + 0x440)=0;

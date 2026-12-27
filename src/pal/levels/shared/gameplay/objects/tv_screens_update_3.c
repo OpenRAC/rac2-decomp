@@ -10,7 +10,7 @@
 extern s32 g_current_map_index MACRO_ADDR;
 extern s32 g_current_game_mode_l01 __attribute__((sda));
 
-extern void math_store_angle_update_result(s8 *, s8 *, f32, s32, s32);
+extern void moby_pulse_glow(s8 *, s8 *, f32, s32, s32);
 
 /* Updates a TV screens moby: starts it, then keeps its screen effect running (PAL: 50 Hz rates). */
 void tv_l01_screens_update_l12_pal(Moby *moby) {
@@ -29,9 +29,9 @@ void tv_l01_screens_update_l12_pal(Moby *moby) {
         }
         if (vars != 0) {
             if (g_current_game_mode_l01 == 2) {
-                math_store_angle_update_result(moby, vars + 0xC, 0.06632252f, 0x80AABED2, 0x80466464);
+                moby_pulse_glow(moby, vars + 0xC, 0.06632252f, 0x80AABED2, 0x80466464);
             } else {
-                math_store_angle_update_result(moby, vars + 0xC, 0.04537857f, 0x8096AAAA, 0x80466464);
+                moby_pulse_glow(moby, vars + 0xC, 0.04537857f, 0x8096AAAA, 0x80466464);
             }
         }
         break;

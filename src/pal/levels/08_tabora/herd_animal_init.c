@@ -23,13 +23,6 @@ extern int g_current_map_index __attribute__((sda));
 extern char g_moby_kill_counts[];
 
 extern LevelChunks g_level_chunks_l08;
-typedef struct {
-    u8 pad0[0xB0];
-    u8 unk_B0;
-    u8 padB1;
-    u16 unk_B2;
-    u8 tail[0x4C];
-} InitEntry;
 extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern void *g_path_segment_list __attribute__((section(".data")));
 
@@ -138,8 +131,8 @@ void herd_animal_init_pal(Moby *object)
     if (linked_entry != -1) {
         /* Entries are 0x100 bytes; the global holds their base address. */
         linked_entry = &g_moby_pool_start_l08[linked_entry];
-        if (((InitEntry *)linked_entry)->unk_B0 != 255) {
-            linked_flag = ((InitEntry *)linked_entry)->unk_B2;
+        if (((Moby *)linked_entry)->mission != 255) {
+            linked_flag = ((Moby *)linked_entry)->uid;
             if (g_level_checkpoint_l08.mobys.gone[(short)linked_flag] ||
                 ((flag_bits = (u8)KILL_COUNT_BYTE(linked_flag)),
                  (linked_flag & 1) ? (flag_bits >> 4) & 7 : flag_bits & 7)) {

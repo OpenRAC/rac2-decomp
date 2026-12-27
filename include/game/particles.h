@@ -45,7 +45,7 @@ extern void part_emit_hero_splash(int ring_count, int drop_count, int with_moby)
 extern void part_emit_hero_water_drop(int max_head_start, int wait);
 extern void part_emit_sparkle(struct Moby *moby);
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int, int, int, int);
-extern void part_init_effect_record(struct HitInfo *record, struct Moby *value_a, int value_b, float scale);
+extern void func_002A8BD0(struct HitInfo *record, struct Moby *value_a, int value_b, float scale);
 extern void part_init_effect_table(u32 table);
 extern void part_kill(void *);
 extern int part_alloc_effect_slot_l00(int, u16, u16, int, int, int, void *);

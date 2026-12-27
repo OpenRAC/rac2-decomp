@@ -267,7 +267,7 @@ void tribe_fighter_update(Moby *moby) {
         if (vars->info.health > 0.0f)
             moby_step_controller(moby, moby->position, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                            g_hero.motion.pos[1] - moby->position[1]));
-        hit_flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
+        hit_flags = moby_update_hit_reaction(moby, &vars->reaction.fade.timer);
         if (hit_flags & 1) {
             DeleteMoby(vars->child_278);
             g_active_rider_count[0] = g_active_rider_count[0] - 1;

@@ -58,7 +58,7 @@ void todano_creature_update_pal(Moby *moby) {
         vars->move.max_slope = 3.14159f;
         vars->move.flags |= 1;
         moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))));
-        qcopy(vars->pad_760, moby->position);
+        qcopy(vars->start_position, moby->position);
         FastVecSub(vars->seat_offset, moby->position, g_cuboids_l12[0][vars->unk_518].position);
         matrix_mul_vec3(vars->seat_offset, vars->seat_offset, g_cuboids_l12[0][vars->unk_518].inverse[0]);
         vars->move.body_turns[0] = &vars->joint1_turn;

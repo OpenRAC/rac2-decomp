@@ -54,7 +54,7 @@ extern void feltzin_mission_handle_failure(u8 *a0, s32 a1);
    two at a time, each facing along the path. When the player's or the second tracked position's
    dot product with the current gate's forward axis turns positive (and differs from last frame's),
    a pass within 1.25 units of the gate scores, otherwise the miss count rises and the next gate
-   takes over. Twelve misses or level_get_saved_value_b fail the mission; once no gate is left, the
+   takes over. Twelve misses or hud_get_mode fail the mission; once no gate is left, the
    reward is paid through UpdateFeltzinMissionReward. */
 void UpdateFeltzinGateCourse(Moby *actor)
 {
@@ -133,7 +133,7 @@ void UpdateFeltzinGateCourse(Moby *actor)
         UpdateFeltzinMissionReward(actor, 3);
         return;
     }
-    if (level_get_saved_value_b(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
+    if (hud_get_mode(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         g_feltzin_failure_flag = 1;
         feltzin_mission_handle_failure(actor, 3);
         space_reset_enemy_kinds();

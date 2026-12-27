@@ -12,7 +12,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 
-extern char D_L00_001BF220_1[];
+extern char g_coll_hit_position_l00[];
 
 extern float g_follow_cam_lerp_factor_l00 __attribute__((sda));
 
@@ -125,7 +125,7 @@ int cam_is_step_behind_plane(int camera, int index)
         result = 0;
     } else {
         movement_ptr = *(int *)(camera + 0x70) + 352;
-        ((void (*)(char *local, char *data))FastVecSub)(vec, D_L00_001BF220_1);
+        ((void (*)(char *local, char *data))FastVecSub)(vec, g_coll_hit_position_l00);
         result = FastVecDot(vec, movement_ptr) < 0.0f ? 1 : 0;
     }
     return result;

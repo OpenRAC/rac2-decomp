@@ -62,7 +62,7 @@ void tribesman_update_l04_pal(Moby *object)
                 if (state->escape_path != -1) {
                     if (object->next_seq != 12) anim_start_blended_pal(object, 12, 0, 8);
                     moby_set_state(object, BARLOW_TRIBESMAN_FOLLOWS_ESCAPE_PATH, BARLOW_TRIBESMAN_FIGHTS);
-                } else if (state->unk_2A4 == 1) {
+                } else if (state->leads_attack == 1) {
                     if (object->next_seq != 31) anim_start_blended_pal(object, 31, 0, PAL_FRAMES(math_random_int_range(10, 20)));
                     moby_set_state(object, BARLOW_TRIBESMAN_TAUNTS, BARLOW_TRIBESMAN_FIGHTS);
                 } else {
@@ -94,7 +94,7 @@ void tribesman_update_l04_pal(Moby *object)
                 if (state->escape_path != -1) {
                     if (object->next_seq != 12) anim_start_blended_pal(object, 12, 0, 8);
                     moby_set_state(object, BARLOW_TRIBESMAN_FOLLOWS_ESCAPE_PATH, BARLOW_TRIBESMAN_FIGHTS);
-                } else if (state->unk_2A4 == 1) {
+                } else if (state->leads_attack == 1) {
                     if (object->next_seq != 31) anim_start_blended_pal(object, 31, 0, PAL_FRAMES(math_random_int_range(10, 20)));
                     moby_set_state(object, BARLOW_TRIBESMAN_TAUNTS, BARLOW_TRIBESMAN_FIGHTS);
                 } else {
@@ -122,7 +122,7 @@ void tribesman_update_l04_pal(Moby *object)
                 if (d < nearest) { nearest = d; selected = i; }
             }
             path_set_follower_nodes(object, g_paths_l04[state->escape_path], -1, selected);
-        } else if (state->unk_2A4 == 1) {
+        } else if (state->leads_attack == 1) {
             if (object->next_seq != 12) anim_start_blended_pal(object, 12, 0, 8);
             moby_set_state(object, BARLOW_TRIBESMAN_CHASES, BARLOW_TRIBESMAN_FIGHTS);
         } else {
@@ -151,7 +151,7 @@ void tribesman_update_l04_pal(Moby *object)
             angle = fast_arc_tan(state->aim.moby->position[0] - object->position[0], state->aim.moby->position[1] - object->position[1]);
             moby_step_controller_pal(object, position, angle);
         }
-        dispatch = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
+        dispatch = moby_update_hit_reaction(object, &state->reaction.fade.timer);
         if (dispatch & 1) { SetDeathBits_pal(object, 0, 3); part_queue_moby_for_glow(object, 0, 0); return; }
         if (dispatch & 2) {
             state->info.hit_timer = 0;
@@ -176,7 +176,7 @@ void tribesman_update_l04_pal(Moby *object)
     case BARLOW_TRIBESMAN_WARNS:
         if (moby_enters_behavior(object))
             moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
-        if (state->unk_2A4 == 1) {
+        if (state->leads_attack == 1) {
             if (object->next_seq != 12) anim_start_blended_pal(object, 12, 0, 8);
             moby_set_state(object, BARLOW_TRIBESMAN_CHASES, BARLOW_TRIBESMAN_FIGHTS);
         }
@@ -450,7 +450,7 @@ void tribesman_update_l04_pal(Moby *object)
             moby_step_controller_pal(object, object->position, angle);
             break;
         }
-        if (state->unk_548 != 0) {
+        if (state->uses_route != 0) {
             if (enemy_walk_toward_target_pal(object, state->aim.position, object->rot[2], 7.0f, 0.25f, state->margin) &&
                 object->group <= g_moby_group_count_l04 && moby_count_group_not_in_state(object->group, -1) > 1) {
                 u16 *list = g_moby_group_lists_l04[object->group];
@@ -460,7 +460,7 @@ void tribesman_update_l04_pal(Moby *object)
                         firstDistance = vec_distance_xy(object->position, state->aim.moby->position);
                         lastDistance = vec_distance_xy(object->position, state->aim.moby->position);
                         if (firstDistance < lastDistance && *(float *)(other + 0x20) > 0.0f) {
-                            *(int *)(other + 0x2A4) = 1; state->unk_2A4 = 0;
+                            *(int *)(other + 0x2A4) = 1; state->leads_attack = 0;
                             if (object->next_seq != 11) anim_start_blended_pal(object, 11, 0, 8);
                             moby_set_state(object, BARLOW_TRIBESMAN_TAUNTS, BARLOW_TRIBESMAN_WARNS);
                         }
@@ -485,7 +485,7 @@ void tribesman_update_l04_pal(Moby *object)
                 if (object->next_seq != 12) anim_start_blended_pal(object, 12, 0, 8);
                 moby_set_state(object, BARLOW_TRIBESMAN_COMES_CLOSER, BARLOW_TRIBESMAN_WARNS);
             }
-            if (state->unk_2A4 != 0) {
+            if (state->leads_attack != 0) {
                 if (object->next_seq != 12) anim_start_blended_pal(object, 12, 0, 8);
                 moby_set_state(object, BARLOW_TRIBESMAN_CHASES, BARLOW_TRIBESMAN_FIGHTS);
             }
@@ -508,7 +508,7 @@ void tribesman_update_l04_pal(Moby *object)
         }
         break;
     case BARLOW_TRIBESMAN_COMES_CLOSER:
-        if (state->unk_548 != 0) {
+        if (state->uses_route != 0) {
             if (enemy_walk_toward_target_pal(object, state->aim.position, object->rot[2], 7.0f, 0.25f, state->margin)) {
                 if (object->next_seq != 20) anim_start_blended_pal(object, 20, 0, 8);
                 moby_set_state(object, BARLOW_TRIBESMAN_WATCHES, -1);
@@ -553,7 +553,7 @@ void tribesman_update_l04_pal(Moby *object)
         } else {
             state->move.braking = 0.006f;
             if (path_follow_nodes_pal((char *)object, g_paths_l04[state->escape_path])) {
-                if (state->unk_2A4 == 1) {
+                if (state->leads_attack == 1) {
                     if (object->next_seq != 12) anim_start_blended_pal(object, 12, 0, 8);
                     moby_set_state(object, BARLOW_TRIBESMAN_CHASES, BARLOW_TRIBESMAN_FIGHTS);
                 } else {

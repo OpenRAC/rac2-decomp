@@ -46,6 +46,7 @@ tried in a running game. (rac1) means that Ratchet & Clank 1 has the same mistak
 |---|---|
 | The single bolts of a drop are not taken off what remains, so the player gets them twice: at once and as pickups | `part_spawn_bolt_pickups` |
 | The engine sound of the Visibomb: brackets are missing, so the lowest speed is divided before it is taken off (rac1) | `visibomb_missile_update` |
+| A death counts twice for the mission area where it happened, so the nanotech crates that help the player come after half as many deaths as the level asks for. An area without a mission would write behind the table (assumed) | `hero_record_death` |
 | A turret sinks by a part of how high the ground is in the level, not of how high it is above the ground | `three_part_turret_update` |
 | Any place on the far side of the owner counts as near | `UpdateOwnerOrbitingParticle` |
 | A beam jumps in every frame: values below 1 go up by 1, where 0 was probably meant | `UpdateInterpolatedParticleEmitter` |

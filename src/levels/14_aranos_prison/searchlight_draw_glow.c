@@ -198,7 +198,7 @@ void protopet_holder_update(char *moby)
                 child->damage = 1.0f;
         }
     }
-    moby_apply_damage_to_object(self, (u8 *)vars + 0x60, 0);
+    moby_apply_damage_to_object(self, &vars->reaction.state, 0);
     if (vars->info.health <= 0.0f) {
         part_spawn_explosion_with_sparks(self, self->position, -1, 1.0f, 13.0f);
         SetDeathBits(self, 0, 3);

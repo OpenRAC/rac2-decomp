@@ -56,7 +56,7 @@ void oozla_intro_scene_update_pal(void)
         if (actor) {
             int kind = 0xFA0; /* MOBY_CLASS_TV_SCREENS */
             if (actor->oclass == kind && g_current_map_index != 0x33 && actor->pvars)
-                math_store_angle_update_result(actor, (float *)(actor->pvars + 0xC),
+                moby_pulse_glow(actor, (float *)(actor->pvars + 0xC),
                                  0x80AAAAD2, 0x80396464, 0.07330384f);
         }
     }

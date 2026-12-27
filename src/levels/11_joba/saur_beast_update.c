@@ -180,7 +180,7 @@ void saur_beast_update(Moby *saur) {
     case SAUR_BEAST_WAS_HIT: {
         s32 action_flags;
 
-        action_flags = moby_dispatch_action_by_kind(saur, &pvars->reaction.fade.timer);
+        action_flags = moby_update_hit_reaction(saur, &pvars->reaction.fade.timer);
         if (action_flags & 1) {
             g_active_rider_count[0] = g_active_rider_count[0] - 1;
             SetDeathBits(saur, 0, 3);

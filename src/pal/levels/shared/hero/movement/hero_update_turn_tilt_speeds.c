@@ -59,8 +59,8 @@ void hero_update_turn_tilt_speeds_pal(void) {
         } else if (state_a == HERO_STATE_CROUCH) {
             hero->capsule_top_target = PER_SEC(21);
         } else if ((u32)(state_b - 0x11) < 2) {
-            (*(s32 *)((char *)hero + 0x25C)) = 0;
-            (*(s32 *)((char *)hero + 0x258)) = 0;
+            (hero->capsule_bottom_target) = 0;
+            (hero->capsule_top_target) = 0;
         } else {
             if (hero->on_ice_ground != 0 && hero->grounded_frames != 0) {
                 hero->capsule_top_target = 0.8f;
@@ -76,8 +76,8 @@ void hero_update_turn_tilt_speeds_pal(void) {
     if (g_hero.wall_hit == 0 || g_hero.state.prev_control_mode == HERO_MODE_WATER_SURFACE || g_hero.state.prev2_control_mode == 0x12 || (g_hero.vehicle_mode == HERO_AS_RATCHET && g_hero.capsule_bottom < 0.53f) || g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.in_water != 0 || ((probe_value = vec_distance_xy(g_hero.wall_contact_point, &g_hero.motion, hero, state_b)), (g_hero.capsule_radius * 0.5f) < probe_value)) {
         cam_block = &g_hero.capsule_top;
         hero_base = cam_block - 0x250;
-        ApproachValue(cam_block, (*(f32 *)((char *)hero_base + 0x258)), 0.024f);
-        ApproachValue(cam_block + 4, (*(f32 *)((char *)hero_base + 0x25C)), 0.024f);
-        math_spring_float_to_goal(cam_block + 0x14, cam_block + 0x18, (*(f32 *)((char *)hero_base + 0x260)), PAL_ACCEL(0.02f), PAL_ACCEL(0.3f), PAL_SPEED(PER_SEC(4)));
+        ApproachValue(cam_block, (hero_base->capsule_top_target), 0.024f);
+        ApproachValue(cam_block + 4, (hero_base->capsule_bottom_target), 0.024f);
+        math_spring_float_to_goal(cam_block + 0x14, cam_block + 0x18, (hero_base->capsule_radius_target), PAL_ACCEL(0.02f), PAL_ACCEL(0.3f), PAL_SPEED(PER_SEC(4)));
     }
 }

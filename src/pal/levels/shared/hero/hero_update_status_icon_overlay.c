@@ -22,8 +22,8 @@ void hero_update_status_icon_overlay_pal(void)
         data=moby_get_target_info(g_hero.look_target);
         enabled=1;
         id=0x72;
-        if(data->unk_2B[1]) {
-            id=hero_get_item_icon_id((unsigned char)data->unk_2B[1]);
+        if(data->look_item) {
+            id=hero_get_item_icon_id((unsigned char)data->look_item);
             if(g_hero.state.control_mode==HERO_MODE_RUN) opacity=0.7f;
         }
     }

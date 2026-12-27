@@ -69,7 +69,7 @@ void gfx_update_color_pulse_table(Moby *moby) {
    second name sized over 8 bytes with `sda` in this -G8 unit. */
 extern int g_moby_group_count_l09 __attribute__((sda));
 
-extern Moby *D_L09_001B285C_1[3] __attribute__((sda));
+extern Moby *g_moby_pool_start_l09[3] __attribute__((sda));
 
 extern unsigned short *g_moby_group_lists_l09[];
 
@@ -92,7 +92,7 @@ void group_flag_peers(Moby *moby) {
          moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l09 && track_entry != 0 &&
          ((track_entry != 0 && (short)track_entry[-1] >= 0) || track_entry == g_moby_group_lists_l09[moby->group]);
          track_entry++) {
-        peer = &D_L09_001B285C_1[0][*track_entry & 0x7FFF];
+        peer = &g_moby_pool_start_l09[0][*track_entry & 0x7FFF];
         if (peer == 0)
             break;
         peer_state = peer->pvars;

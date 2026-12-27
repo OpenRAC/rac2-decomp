@@ -24,17 +24,17 @@ void part_spawn_spark_effect_pal(char *position, char *matrix, float speed)
             transform_vector(local,offset,rotation);
             FastVecAdd(particle->position,local,position);
         } else FastVecAdd(particle->position,offset,position);
-        *(float *)((char *)particle + 24)-=0.05f;
+        particle->position[2]-=0.05f;
         red=rand()%96; if (!red) red=1;
         green=(rand()%red)%64; if (!green) green=1;
         blue=(rand()%green)%48;
-        *(int *)((char *)particle + 4)=(red+143)|((green+143)<<8)|((blue+111)<<16);
-        *(unsigned char *)((char *)particle + 9)=FloatToInt(4.0f)+64;
-        *(unsigned char *)((char *)particle + 3)=72; *(unsigned char *)((char *)particle + 1)=0; *(unsigned char *)((char *)particle + 8)=0;
-        *(unsigned char *)((char *)particle + 2)=*(unsigned char *)((char *)g_spark_effect_byte + 0);
+        particle->color=(red+143)|((green+143)<<8)|((blue+111)<<16);
+        particle->draw_range=FloatToInt(4.0f)+64;
+        particle->blend=72; particle->shape=0; particle->spin=0;
+        particle->texture=*(unsigned char *)((char *)g_spark_effect_byte + 0);
         *(float *)((char *)glow + 4)=math_random_float_range(0.0f,0.0223456f)+0.00001f;
-        *(float *)((char *)particle + 12)=math_random_float_range(10080.0f,19950.0f);
-        *(float *)((char *)glow + 8)=0.0f; *(short *)((char *)particle + 10)=210; *(float *)((char *)glow + 12)=1.0f;
+        particle->size=math_random_float_range(10080.0f,19950.0f);
+        *(float *)((char *)glow + 8)=0.0f; particle->timer=210; *(float *)((char *)glow + 12)=1.0f;
         qzero_nc(velocity);
         if (matrix) {
             velocity[0]=speed; velocity[2]=-0.0025f;

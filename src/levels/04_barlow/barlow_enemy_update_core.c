@@ -78,7 +78,7 @@ int barlow_enemy_update_core(Moby *moby)
         vars->effect_frames = 10.0f;
         result = math_random_int_range(120, 700);
         vars->info.weight = 3;
-        vars->info.unk_09 = 1;
+        vars->info.is_living = 1;
         vars->info.morph = 1;
         vars->timer_2BC = result;
         vars->bite_damage = vars->info.damage;

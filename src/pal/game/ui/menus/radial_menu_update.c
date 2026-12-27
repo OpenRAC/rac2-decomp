@@ -35,7 +35,7 @@ int radial_menu_update_pal(UiQuickSelectScreen *self, int buttons)
     pos_third = g_radial_menu_pos_third[0];
     pos_fourth = g_radial_menu_pos_fourth[0];
     pos_fifth = g_radial_menu_pos_fifth[0];
-    widget_set_position((char *)self + 0x0, main_offset.x + ((Vec2f *)self->position)->x, main_offset.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->back, main_offset.x + ((Vec2f *)self->position)->x, main_offset.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->inner, second_offset.x + ((Vec2f *)self->position)->x, second_offset.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->frame, third_offset.x + ((Vec2f *)self->position)->x, third_offset.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->border, fourth_offset.x + ((Vec2f *)self->position)->x, fourth_offset.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);

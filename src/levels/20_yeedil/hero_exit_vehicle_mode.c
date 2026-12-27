@@ -56,7 +56,7 @@ void hero_exit_vehicle_mode(s32 keep)
         base->air_frames = 1;
         base->attach_flags &= ~1;
         base->attach_flags &= ~2;
-        *(s32 *)&base->platform_moby = 0;
+        base->platform_moby = 0;
         base->hide_hero = 0;
     }
     attachment_reset_all();
@@ -66,7 +66,7 @@ void hero_exit_vehicle_mode(s32 keep)
     attached = g_hero.vehicle_moby;
     if (attached) attached->flags &= ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS);
     g_hero.vehicle_moby = 0;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     restored = g_hero.own_moby;
     g_hero.moby = restored;
     qcopy(((unsigned char *)restored->position), g_hero.motion.pos);

@@ -57,12 +57,12 @@ void chainblade_release_held_actors_pal(Moby *self) {
         if (actor == 0) {
             continue;
         }
-        *(int *)(((char *)actor) + 0xF0) = 0;
-        *(int *)(((char *)actor) + 0xF4) = 0;
+        actor->rot[0] = 0;
+        actor->rot[1] = 0;
         actor->rot[2] =
             fast_arc_tan(g_hero.motion.pos[0] - actor->position[0],
                           g_hero.motion.pos[1] - actor->position[1]);
-        *(int *)(((char *)actor) + 0xFC) = 0;
+        actor->rot[3] = 0;
         switch (actor->oclass) {
         case MOBY_CLASS_MEGACORP_GLADIATOR:
             armed_enemy_setup(actor, 0);

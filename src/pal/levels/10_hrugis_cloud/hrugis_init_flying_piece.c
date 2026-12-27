@@ -31,7 +31,7 @@ void hrugis_init_flying_piece_pal(Moby *moby) {
 
     moby->state = 1;
     moby->flags |= 0x100;
-    moby_get_motion_data(moby)->max_health = 10;
+    moby_get_flight_motion(moby)->max_health = 10;
     space_enemy_spawn_pal(moby, 1);
     spot = &g_spheres_alt[g_space_mission_state_l10.arena_sphere];
     vars->effect_id = -1;

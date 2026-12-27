@@ -1,3 +1,4 @@
+#include "names.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -32,7 +33,7 @@ extern s32 g_selected_object_vec_table[1] __attribute__((sda)); /* g_selected_ob
 extern s32 g_camera_rotation_table[1] __attribute__((sda)); /* g_camera_rotation_table */
 extern s32 g_timed_sequence_intro_frames[1] __attribute__((sda));
 extern s32 g_timed_sequence_hold_frames[1] __attribute__((sda));
-extern void cam_set_state_rotation(void *rotation); /* cam_set_state_rotation */
+extern void cam_set_pose_rotation(void *rotation); /* cam_set_pose_rotation */
 extern void SetCamera5Mode(s32, s32);
 extern void cam_set_mode_state(s32 state, s16); /* hero_set_move_state_l18 */
 
@@ -61,7 +62,7 @@ void part_update_timed_sequence(Moby *moby)
     if (intro_frames < frame) {
         SetCamera5Mode(1, 0);
     }
-    object_copy_vector_to_selected(((Vec4 *)g_selected_object_vec_table)[sequence->chosen].f);
-    cam_set_state_rotation(((Vec4 *)g_camera_rotation_table)[sequence->chosen].f);
+    cam_set_pose_position(((Vec4 *)g_selected_object_vec_table)[sequence->chosen].f);
+    cam_set_pose_rotation(((Vec4 *)g_camera_rotation_table)[sequence->chosen].f);
     sequence->is_active++;
 }

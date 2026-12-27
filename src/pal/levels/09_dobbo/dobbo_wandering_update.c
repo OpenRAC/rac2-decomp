@@ -83,7 +83,7 @@ void dobbo_wandering_update_pal(Moby *obj)
         }
         break;
     case WANDERING_WAS_HIT:
-        flags=moby_dispatch_action_by_kind(obj,&data->reaction.fade.timer);
+        flags=moby_update_hit_reaction(obj,&data->reaction.fade.timer);
         if (flags&1) dobbo_destroy_with_debris_pal(obj);
         else if (flags&2) {
             if (data->sees_target==1) moby_set_state(obj,WANDERING_CHASES,WANDERING_FIGHTS);
@@ -203,7 +203,7 @@ void dobbo_wandering_update_pal(Moby *obj)
             data->hit_angle=fast_arc_tan(data->aim.position[0]-obj->position[0],data->aim.position[1]-obj->position[1]);
             if (obj->next_seq!=8) anim_start_blended_pal(obj,8,2,8);
         }
-        moby_start_effect_from_entry(obj,data->hit_angle);
+        moby_turn_to_yaw(obj,data->hit_angle);
         if (moby_anim_passes_pal(obj,13.0f)) coll_test_hit_at_bone(obj,1,0x4000001,0,1,0,0.75f,(float)data->info.damage,1.0f);
         if (obj->anim_flags&2) moby_set_state(obj,WANDERING_CHASES,-1);
         break;

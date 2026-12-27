@@ -3,7 +3,7 @@
 #include "structs/flight_motion.h"
 #include "structs/space_mission.h"
 
-extern FlightMotion *moby_get_motion_data(struct Moby *);
+extern FlightMotion *moby_get_flight_motion(struct Moby *);
 extern void space_enemy_spawn(struct Moby *object, int flag);
 extern void space_enemy_reset(struct Moby *moby);
 
@@ -73,7 +73,7 @@ void space_reset_enemy_group(int entry)
 
         off = (p[0] & 0x7FFF) << 8;
         base = g_moby_pool_start_l05;
-        if (moby_get_motion_data(base + off) != 0) {
+        if (moby_get_flight_motion(base + off) != 0) {
             base = g_moby_pool_start_l05;
             space_enemy_reset(base + off);
         }
@@ -110,7 +110,7 @@ void space_spawn_enemy_group(char *object, int handler)
 
         off = (p[0] & 0x7FFF) << 8;
         base = g_moby_pool_start_l05;
-        if (moby_get_motion_data(base + off) != 0) {
+        if (moby_get_flight_motion(base + off) != 0) {
             base = g_moby_pool_start_l05;
             space_enemy_spawn(base + off, handler);
         }
@@ -136,7 +136,7 @@ char *space_spawn_enemy(int id, int flag)
             entry = (short *)list;
             do {
                 unsigned int offset = (*entry & 0x7FFF) << 8;
-                FlightMotion *v = moby_get_motion_data((u8 *)g_moby_pool_start_l05 + offset);
+                FlightMotion *v = moby_get_flight_motion((u8 *)g_moby_pool_start_l05 + offset);
                 if (v != 0 && v->is_active == 0) {
                     spawned = (u8 *)g_moby_pool_start_l05 + offset;
                     space_enemy_spawn(spawned, flag);

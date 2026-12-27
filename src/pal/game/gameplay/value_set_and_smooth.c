@@ -33,10 +33,10 @@ void value_set_entry_by_index_pal(int first, int second)
 
 /* Passes three values on to the first menu panel (PAL). */
 void value_forward_three_args_pal(int first, int second, int third) {
-    resident_msg_box_init_localized(first, second, third);
+    msg_box_show_text_id(first, second, third);
 }
 
-extern int D_L00_001A8FF0_1 __attribute__((sda));
+extern int g_spherical_world_l00 __attribute__((sda));
 extern Moby *cam_moby_create_pal(char *self, int a1, int a2, int a3, char *p4, char *p5,
                     float *buf, int b3, float fa, float fb);
 
@@ -62,7 +62,7 @@ void part_spawn_masked_debris_pal(Moby *moby, int partMask, float *baseVelocity,
         velocity[1] = FastSin(angle) * speed;
         velocity[2] = 0.0f;
         velocity[2] = math_random_float_range(lift_min, lift_max) * (0.020000001f);
-        if (D_L00_001A8FF0_1 != 0)
+        if (g_spherical_world_l00 != 0)
             matrix_mul_vec3(velocity, velocity, moby->rot_rows);
         FastVecAdd(velocity, velocity, baseVelocity);
         randomA = math_random_float_range(90.0f, 270.0f);

@@ -309,7 +309,7 @@ void moby_turn_toward_move_direction(Moby *object) {
     if (turnSize > PER_SEC(1)) {
         turnValue = fast_arc_tan(vars->move.velocity[0], vars->move.velocity[1]);
         turnValue = FastAddRotations(turnValue, PI);
-        moby_start_effect_from_entry(object, turnValue);
+        moby_turn_to_yaw(object, turnValue);
     }
     moby_move_to_target_temp_limits(object, object->position, 0x10, object->rot[2],
                         g_turn_move_speed * PER_SEC(1),

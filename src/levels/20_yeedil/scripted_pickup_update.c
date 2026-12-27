@@ -81,7 +81,7 @@ void scripted_pickup_update(Moby *self) {
             float duration = IntToFloat(120);
             state->step = 1.0f / duration;
         }
-        cam_lock_entry(state->parameter);
+        cam_start_path(state->parameter);
         break;
     }
     case 2:

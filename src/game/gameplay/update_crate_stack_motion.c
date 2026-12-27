@@ -108,7 +108,7 @@ void UpdateCrateStackMotion(Moby *moby)
                 FastVecSub(movement, moby->position, previousPosition);
                 movement[3] = vars->velocity[3];
                 qcopy(vars->velocity, movement);
-                moby_ride_from_poses(vars->pad_050, vars->velocity, previousRotation, moby->rot);
+                moby_ride_from_poses(vars->ride.turn, vars->velocity, previousRotation, moby->rot);
             } else {
                 /* Fall until the line down from the crate hits the ground, or onto the crate
                  * below. */

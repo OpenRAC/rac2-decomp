@@ -1241,9 +1241,9 @@ void hero_update_state_machine_l11_pal(void) {
                 }
             }
         }
-        cam_set_limits_first(PAL_ACCEL(0.017f), PAL_ACCEL(0.3f));
-        cam_set_limits_third(PAL_ACCEL(0.025f), PAL_ACCEL(0.3f));
-        cam_set_limits_fourth(PAL_ACCEL(0.03f), PAL_ACCEL(0.27f));
+        hero_set_base_joint_limits(PAL_ACCEL(0.017f), PAL_ACCEL(0.3f));
+        hero_set_head_base_joint_limits(PAL_ACCEL(0.025f), PAL_ACCEL(0.3f));
+        hero_set_head_joint_limits(PAL_ACCEL(0.03f), PAL_ACCEL(0.27f));
         lean_amount = turn_rate * 27.0f;
         if (lean_amount > 1.7f) {
             lean_amount = 1.7f;
@@ -1399,7 +1399,7 @@ void hero_update_state_machine_l11_pal(void) {
     case HERO_STATE_LEVITATOR:
         snd_update_slot_object(4, g_hero.moby, 0xD);
         gauge_angle = (f32) math_lerp_int(0x2D0, 0xB4, g_hero.levitator_power * 0.02f) * PAL_SPEED(DEG_PER_SEC(1));
-        gauge_popup_show(2, math_update_angle_and_blend(&g_hero.levitator_gauge_angle, 0x60FFFFFF, 0x40FFC0A0, gauge_angle), 0, 1.0f - (g_hero.levitator_power * 0.02f));
+        gauge_popup_show(2, color_pulse(&g_hero.levitator_gauge_angle, 0x60FFFFFF, 0x40FFC0A0, gauge_angle), 0, 1.0f - (g_hero.levitator_power * 0.02f));
         thrust_held = g_pad_state.held & PAD_CROSS;
         if (g_hero.levitator_power == 0.0f) {
             thrust_held = 0;

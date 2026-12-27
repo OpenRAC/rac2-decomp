@@ -21,7 +21,7 @@ void feltzin_enemy_init_position_fast_pal(Moby *obj)
 
     obj->state = 1;
     obj->flags = obj->flags | MOBY_OWN_MATRIX;
-    moby_get_motion_data(obj)->max_health = 5;
+    moby_get_flight_motion(obj)->max_health = 5;
     space_enemy_spawn_pal(obj, 1);
     table = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     state->delay = 0;

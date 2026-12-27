@@ -32,7 +32,7 @@ int coll_resolve_wall_floor(Moby *moby, MoveController *controller)
         CollisionHit *result = &g_collision_hit;
 
         dst = controller->wall_point;
-        *(int *)&controller->wall_moby = result->moby;
+        controller->wall_moby = result->moby;
         qcopy(dst, result->point.i);
         if (result->moby != 0 && result->surface < 0) {
             if (result->pushed.f[2] > center.f[2])

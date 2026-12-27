@@ -109,11 +109,11 @@ void feltzin_mission_one_update(Moby *actor)
             feltzin_mission_clamp_save_counts();
             MemcardSave(0, -1);
             g_feltzin_challenge_data--;
-            moby_switch(&g_moby_pool_start_l05[*(int *)&vars->unk_2C], 1);
+            moby_switch(&g_moby_pool_start_l05[*(int *)&vars->next_moby], 1);
             g_feltzin_frame_counter = 0;
             g_feltzin_no_challenge_flag = 0;
             space_set_ship_stopped(1);
-            moby_mark_flag_and_append_to_list(6);
+            level_set_visited(6);
         }
     } else if (fast_dec_word_timer(&vars->fifth) != 0) {
         UpdateFeltzinMissionReward(actor, 0);

@@ -17,7 +17,6 @@ typedef struct { int duration; int timer; float progress; } PickupState;
 
 typedef struct { u8 p[0x8e]; short lock; } VData;
 
-typedef struct { u8 p[0x31]; u8 held; u8 p2[2]; u16 flags; u8 p3[0x12]; float scale; } OView;
 
 extern CheckpointState g_level_checkpoint_l08;
 /* raritanium_pickup_update_pal, the PAL copy of raritanium_pickup_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename SpawnParticlesAndDrawGlowRings becomes spawn_particles_and_draw_glow_rings_pal; scale g_raritanium_pickup_timer; wrap *(float *)(object->pclass + 0x24) (({e}) * 1.2. */
@@ -96,12 +95,12 @@ void raritanium_pickup_update_pal(Moby *object)
         vehicle_vars->lock = 180;
         vars->timer = PAL_FRAMES(g_raritanium_pickup_timer);
         qcopy(object->position, (VecQuad *)g_hero.motion.pos);
-        ((OView *)object)->held = 1;
-        ((OView *)object)->flags = (((OView *)object)->flags & 0xfffe) | 0x800;
+        object->in_view = 1;
+        object->flags = (object->flags & 0xfffe) | 0x800;
         vars->progress = g_raritanium_pickup_start_progress;
         if (object->next_seq != 1)
             anim_start_blended_pal(object, 1, 0, 30);
-        ((OView *)object)->scale = vars->progress * 2.0f;
+        object->anim_speed = vars->progress * 2.0f;
         object->state = RARITANIUM_IS_DRAINED;
         break;
     }

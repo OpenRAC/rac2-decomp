@@ -69,7 +69,7 @@ void UpdateHeroAutoAimAngles_pal(void)
                     if (score < 0.0f)
                         score = 0.0f;
                 }
-                priority = (unsigned char)info->unk_29;
+                priority = (unsigned char)info->look_priority;
                 if (priority > bestPriority || score < bestScore) {
                     if (bestPriority < priority)
                         bestPriority = priority;
@@ -126,15 +126,15 @@ void UpdateHeroAutoAimAngles_pal(void)
             pitch = 0;
         }
         if (special) {
-            cam_set_limits_third(PAL_ACCEL(0.037f), PAL_ACCEL(0.3f));
+            hero_set_head_base_joint_limits(PAL_ACCEL(0.037f), PAL_ACCEL(0.3f));
             g_hero_joint_eases[HERO_JOINT_HEAD_BASE].rot_target.f[2] = yaw;
-            cam_set_limits_second(PAL_ACCEL(0.037f), PAL_ACCEL(0.3f));
+            hero_set_neck_joint_limits(PAL_ACCEL(0.037f), PAL_ACCEL(0.3f));
             g_hero_joint_eases[HERO_JOINT_NECK].rot_target.f[1] = pitch;
         } else {
-            cam_set_limits_fourth(PAL_ACCEL(0.021f), PAL_ACCEL(0.27f));
+            hero_set_head_joint_limits(PAL_ACCEL(0.021f), PAL_ACCEL(0.27f));
             g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] = pitch;
             g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] = yaw * 0.7f;
-            cam_set_limits_third(PAL_ACCEL(0.014f), PAL_ACCEL(0.3f));
+            hero_set_head_base_joint_limits(PAL_ACCEL(0.014f), PAL_ACCEL(0.3f));
             g_hero_joint_eases[HERO_JOINT_HEAD_BASE].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] * 0.55f;
         }
     }

@@ -145,7 +145,7 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
                         FastVecScale(b->push_velocity, b->push_velocity, 1.15f);
                     } else {
                         dot = 1.0f;
-                        if (b->unk_4D8) dot = 1.5f;
+                        if (b->has_shield) dot = 1.5f;
                         FastVecScale(&a->move.weave_timer, &a->move.weave_timer, dot);
                     }
                     if ((b->is_airborne || (*((u8 *)a + 0xA5))) && FastVecDot(&up, &normal) > 0.707f) {

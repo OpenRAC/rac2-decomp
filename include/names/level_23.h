@@ -645,7 +645,7 @@
 #define SelectMaskedEncounterTarget            func_L23_004190C8
 #define mothership_link_touching_path_ends     func_L23_004196B8
 #define mothership_advance_scan_slot           func_L23_00419970
-#define mothership_is_value_not_in_slots       func_L23_00419CA0
+#define mothership_is_not_scanned              func_L23_00419CA0
 #define mothership_is_single_rejected_bit      func_L23_00419CE0
 #define mothership_update_shield_fade          func_L23_00419D60
 #define UpdateAimTurn                          func_L23_0041A038
@@ -657,7 +657,7 @@
 #define mothership_call_helper_return_true     func_L23_0041B478
 #define mothership_ease_value_to_target        func_L23_0041B498
 #define mothership_relatch_first_measure       func_L23_0041B540
-#define mothership_clear_measure_flags         func_L23_0041B5B0
+#define mothership_clear_speed                 func_L23_0041B5B0
 #define mothership_spring_second_measure       func_L23_0041B5C8
 #define mothership_relatch_second_measure      func_L23_0041B668
 #define boss_turn_gun_toward_target            func_L23_0041B6D8

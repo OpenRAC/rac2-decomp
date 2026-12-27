@@ -64,14 +64,14 @@ s32 hero_get_screen_id(s32 arg);
 u32 math_return_argument_l00(u32 param_1);
 void hero_play_footstep_effect(void);
 void hero_play_footstep_sound_dust(s32 kind, s32 side, s32 play_sound, s32 duration);
-void hero_clear_tracked_slots(void);
+void hero_stop_slot_sounds(void);
 float AdjustHeroAnimationSpeedForTargetFrame(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
 void part_emit_hero_splash(s32 dust, s32 debris, s32 model);
 s32 hero_test_reach_blend(f32 *out, f32 scale, f32 amount);
 s32 ProbeLedgeGrab(s8 *, s8 *, s8 *);
 s32 hero_slot_item_id(s32 index);
 void cancel_hero_item_animation(void);
-void hero_record_play_counters(void);
+void hero_record_death(void);
 s32 moby_is_wrench(u8 *object);
 s32 hero_is_turned_past_angle(f32 x);
 s32 math_is_below_plane_within_depth(f32 value);
@@ -87,7 +87,7 @@ s32 hero_check_ledge_fall(void);
 s32 hero_select_context_action_us2(void);
 s32 hero_try_start_move_from_buffer(s32 arg0, s32 arg1);
 void hero_update_walk_anim_speed(void);
-void hero_clear_target_flags(void);
+void hero_end_fidget(void);
 s32 hero_choose_idle_anim(s32 *selected);
 void hero_choose_next_move_after_landing(void);
 s32 hero_choose_jump_or_roll_move(void);
@@ -106,7 +106,7 @@ void matrix_mul_vec3(f32 *p, s32 flag, f32 x, f32 y, f32 z);
 f32 cam_get_view_space_height(s8 *in);
 void cam_set_view_space_height(void *dst, void *src, f32 k);
 f32 EvaluateQuantizedHeight(f32 *a0, f32 *a1, s32 *out, f32 scale);
-void module_call_table_handler(s32 argument);
+void hud_show_bolts_for_l00(s32 argument);
 void ui_show_meter_l00_us2(s32 argument);
 f32 math_compute_falling_step_offset(f32 *a0, f32 *a1, s32 *a2, f32 factor);
 f32 weapon_compute_shot_launch_speed(f32 *a, f32 *b, f32 *out, f32 d, f32 e);
@@ -177,7 +177,7 @@ void hero_update_state_decider_us2(void) {
                 }
                 hud_set_slot_contents(0x23, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw, 0, 0);
                 ui_show_meter_l00_us2(0x168);
-                module_call_table_handler(0xB4);
+                hud_show_bolts_for_l00(0xB4);
             }
         }
     }
@@ -368,7 +368,7 @@ void hero_update_state_decider_us2(void) {
             break;
         }
         if (g_hero.anim_flags & MOBY_ANIM_ENDED) {
-            hero_clear_target_flags();
+            hero_end_fidget();
             hero_set_move_state_l18_us2(HERO_STATE_IDLE, 1);
         }
         break;
@@ -376,7 +376,7 @@ void hero_update_state_decider_us2(void) {
         if (g_hero.state_timer < 9) {
             break;
         }
-        hero_clear_target_flags();
+        hero_end_fidget();
         if (g_hero.air_frames != 0) {
             hero_set_move_state_l18_us2(HERO_STATE_FALL, 1);
             break;
@@ -408,7 +408,7 @@ void hero_update_state_decider_us2(void) {
                 FastDecTimer(&g_hero.death_hold_timer);
                 return;
             }
-            hero_record_play_counters();
+            hero_record_death();
             return;
         }
         break;
@@ -1446,7 +1446,7 @@ void hero_update_state_decider_us2(void) {
     }
     case HERO_STATE_SLIP:
         if (g_hero.state_timer >= 0x12D) {
-            hero_record_play_counters();
+            hero_record_death();
         }
         if (g_hero.on_slip_ground == 0) {
             if (g_hero.air_frames != 0) {
@@ -1539,18 +1539,18 @@ void hero_update_state_decider_us2(void) {
             if ((g_hero.state.prev_control_mode == HERO_MODE_LEVITATOR) || (g_hero.state.prev2_control_mode == HERO_MODE_LEVITATOR)) {
                 s32 t = g_hero.state_timer;
                 if (((y < 51.0f) && (t >= 0x1F)) || (t >= 0x1F) && (g_hero.wall_hit != 0) && ((g_hero.motion.displacement[2] >= 0.0f) || (g_hero.on_deadly_ground != 0))) {
-                    hero_record_play_counters();
+                    hero_record_death();
                     return;
                 }
             } else if ((y < 89.0f) || ((g_hero.state_timer >= 0x15) && (g_hero.wall_hit != 0) && (g_hero.motion.displacement[2] >= 0.0f))) {
-                hero_record_play_counters();
+                hero_record_death();
                 return;
             }
         }
         if (g_hero.state_timer < 0x79) {
             break;
         }
-        hero_record_play_counters();
+        hero_record_death();
         return;
     case HERO_STATE_LEVITATOR:
     {
@@ -2084,7 +2084,7 @@ void hero_update_state_decider_us2(void) {
         break;
     case HERO_STATE_RECEIVER_BOT_SLIP:
         if (g_hero.state_timer >= 0x12D) {
-            hero_record_play_counters();
+            hero_record_death();
         }
         if (g_hero.on_slip_ground == 0) {
             if (g_hero.air_frames != 0) {
@@ -2173,11 +2173,11 @@ void hero_update_state_decider_us2(void) {
     }
 end:
     if (previous_field_229c != g_hero.state.control_mode) {
-        hero_clear_tracked_slots();
+        hero_stop_slot_sounds();
     }
     previous_state = g_hero.state.prev;
     if (((previous_state == HERO_STATE_FIDGET) && (g_hero.state.current != HERO_STATE_FIDGET_END)) || ((previous_state == HERO_STATE_FIDGET_END) && ((s32)g_hero.fidget_moby != 0))) {
-        hero_clear_target_flags();
+        hero_end_fidget();
     }
     if (previous_phase != g_hero.state.step) {
         g_hero.step_frames = 0;

@@ -161,7 +161,7 @@ int LoadLevelArchiveResources(int load, int resume)
             g_moby_texture_refs_l00[c2] = value;
         }
         qcopy(&g_load_slots, &moby_textures[index->item_texture]);
-        g_load_slots.uh[0x10 / 2] = *(u16 *)&index->item_texture;
+        g_load_slots.uh[0x10 / 2] = index->item_texture;
         tie_textures = (LevelTextureRow *)LIST(tie_textures);
         g_tie_texture_count = index->tie_texture_count;
         for (c3 = 0; c3 < g_tie_texture_count; c3++) {

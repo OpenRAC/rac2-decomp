@@ -6,7 +6,7 @@
 
 
 /* follower_get_state: owner ABI/declaration review retained. */
-extern FlightMotion *moby_get_motion_data(Moby *owner);
+extern FlightMotion *moby_get_flight_motion(Moby *owner);
 
 /* scene_get_state_word: owner ABI/declaration review retained. */
 extern unsigned int g_scene_state_word;
@@ -37,8 +37,8 @@ int math_split_time_into_parts(int value, int *outHours, int *outMinutes, int *o
 }
 
 
-/* Returns the object-specific data pointer of an object, or nothing if it has none. */
-FlightMotion *moby_get_motion_data(Moby *a0) {
+/* Returns the flight record of a space moby, or 0 when it has none. */
+FlightMotion *moby_get_flight_motion(Moby *a0) {
  if((a0->flags&MOBY_HAS_BLOCKS)==0) return 0;
  return (((s32 *)a0->pvars))[5];
 }
@@ -52,10 +52,10 @@ unsigned int scene_get_state_word(void)
 
 extern SpaceMissionState g_space_mission_state;
 
-/* Frees an object's motion slot if it was in use. */
-void moby_release_motion_slot(unsigned char *owner)
+/* Lets another space enemy attack: this one is done. */
+void space_enemy_end_attack(unsigned char *owner)
 {
-    FlightMotion *data = moby_get_motion_data(owner);
+    FlightMotion *data = moby_get_flight_motion(owner);
     if (data != 0 && data->is_attacking == 1) {
         data->is_attacking = 0;
         g_space_mission_state.attackers--;

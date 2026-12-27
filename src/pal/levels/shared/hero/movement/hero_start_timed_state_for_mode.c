@@ -103,13 +103,13 @@ void SetHeroMode_pal(int mode, int value, char *object)
     hero->force_wrench = 1;
     UpdateHeroSlotCallbacks_pal();
     hero->moby = hero->own_moby;
-    moby_trail_end(((char *)hero + 6368));
-    moby_trail_end(((char *)hero + 6704));
+    moby_trail_end((hero->trail.pos[0]));
+    moby_trail_end((hero->wrench_trail.pos[0]));
     currentMoby = hero->moby;
     *(int *)(currentMoby + 0x9C) = -1;
     if (mode != 4 || (unsigned char)hero->vehicle_mode != mode)
-        hero_set_objects_flag_bit();
-    hero_clear_tracked_slots();
+        hero_hide_mobys();
+    hero_stop_slot_sounds();
     attachment_reset_all();
     {
         Hero *heroAlias = (Hero *)g_hero_state_byte_view;

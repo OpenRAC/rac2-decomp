@@ -59,7 +59,7 @@ void warp_trigger_update_us2(Moby *moby)
         }
         if (game_is_either_mode_two() == 0) {
             g_weapon_wheel_slot_seven_l19[1] = 0;
-            moby_mark_flag_and_append_to_list(0x14);
+            level_set_visited(0x14);
             snd_play_indexed_us2(0x14);
             hero_reset_position_and_direction(g_cuboids_l19[0][vars->cuboid_index].position,
                         g_cuboids_l19[0][vars->cuboid_index].rotation, 0, 1);

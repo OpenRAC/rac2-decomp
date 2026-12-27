@@ -6,7 +6,7 @@
 #include "structs/ship_item.h"
 #include "structs/particle.h"
 #include "pvars/homing_projectile4467.h"
-#include "pvars/part_spawn_explosion_burst_l16.h"
+#include "structs/explosion.h"
 #include "pvars/space_enemy.h"
 #include "pvars/space_enemy_and.h"
 #include "pvars/space_pickup_home_and_heal.h"
@@ -37,7 +37,7 @@ extern ParticleColors99268 g_record_particle_colors;
 extern int g_player_view_mode;
 extern CollisionHit g_collision_hit_l05;
 
-extern char *moby_get_motion_data(char *);
+extern char *moby_get_flight_motion(char *);
 
 extern void follower_set_state(char *, int);
 
@@ -67,7 +67,7 @@ void moby_start_movement_state(char *moby)
 {
     FlightMotion *motion;
 
-    motion = moby_get_motion_data(moby);
+    motion = moby_get_flight_motion(moby);
     if (motion == 0)
         return;
     if (motion->target == 0)
@@ -112,7 +112,7 @@ void moby_check_player_in_view_and_range(Moby *moby, int require_on_screen, floa
     float angles[4];
     float matrix[16];
     float bounds[4];
-    FlightMotion *motion = moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_flight_motion(moby);
     float yaw_difference;
     float pitch_difference;
     float view_half_angle;
@@ -161,11 +161,11 @@ typedef struct MobyLinkRecord {
     int f20;
 } MobyLinkRecord;
 
-/* Releases the link record moby_get_motion_data returns for the moby and resets its link fields, so that
+/* Releases the link record moby_get_flight_motion returns for the moby and resets its link fields, so that
    it is free again. */
 void moby_clear_links(char *moby)
 {
-    FlightMotion *links = moby_get_motion_data(moby);
+    FlightMotion *links = moby_get_flight_motion(moby);
 
     if (links == 0)
         return;
@@ -174,13 +174,13 @@ void moby_clear_links(char *moby)
     links->group_id = -1;
     links->is_leader = 0;
     links->member_count = -1;
-    *(int *)&links->leader = 0;
+    links->leader = 0;
 }
 
-/* Returns the object's link value, or zero. */
-int moby_get_link_value(char *moby)
+/* Tells whether a space moby leads its group. */
+int moby_is_flight_leader(char *moby)
 {
-    FlightMotion *motion = moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_flight_motion(moby);
 
     if (motion == 0)
         return 0;
@@ -190,7 +190,7 @@ int moby_get_link_value(char *moby)
 /* Returns 1 if the object is in use, else 0. */
 int moby_is_in_use(char *moby)
 {
-    FlightMotion *motion = moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_flight_motion(moby);
 
     if (motion == 0)
         return 0;
@@ -202,16 +202,16 @@ int moby_is_in_use(char *moby)
 /* Frees an object from its parent and rearranges the remaining group members. */
 void moby_release_from_group(char *moby)
 {
-    FlightMotion *motion = moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_flight_motion(moby);
     Moby *group_moby;
     FlightMotion *group_motion;
 
     if (motion == 0)
         return;
-    if (moby_get_link_value(moby) != 0)
+    if (moby_is_flight_leader(moby) != 0)
         group_swap_with_free_member(moby);
     group_moby = motion->leader;
-    group_motion = moby_get_motion_data(group_moby);
+    group_motion = moby_get_flight_motion(group_moby);
     group_motion->member_count = group_motion->member_count - 1;
     moby_clear_links(moby);
     if (group_motion->member_count < g_group_release_limit)
@@ -223,7 +223,7 @@ void moby_release_from_group(char *moby)
 /* Stores a value on the object. */
 void moby_set_state_value_l05(char *moby, int value)
 {
-    FlightMotion *motion = moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_flight_motion(moby);
 
     if (motion != 0)
         motion->kind = value;
@@ -232,7 +232,7 @@ void moby_set_state_value_l05(char *moby, int value)
 /* Returns the value stored on the object, or zero. */
 int moby_get_state_value(char *moby)
 {
-    FlightMotion *motion = moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_flight_motion(moby);
 
     if (motion == 0)
         return 0;
@@ -300,7 +300,7 @@ void record_update_owned_effects(char *owner)
     int i;
     for (i = 0; i < 24; i++) {
         EffectEntry *record = &g_effect_records[i];
-        float *position = &record->unk_000[12];
+        float *position = record->point;
         if (record->owner == owner) {
             gfx_draw_jittered_curve(owner, record);
             if (record->active == 0) {
@@ -324,39 +324,39 @@ void record_animate_owned(Moby *moby)
         EffectEntry *record = &g_effect_records[i];
         if (record->owner == moby) {
             EffectEntry *p = record;
-            float *end = &p->unk_000[16];
-            float *pos = &p->unk_000[8];
-            p->unk_000[8] += math_random_float_range(-0.1f, 0.1f);
-            p->unk_000[9] += math_random_float_range(-0.1f, 0.1f);
-            p->unk_000[10] += math_random_float_range(-0.1f, 0.1f);
+            float *end = p->end;
+            float *pos = p->start;
+            p->start[0] += math_random_float_range(-0.1f, 0.1f);
+            p->start[1] += math_random_float_range(-0.1f, 0.1f);
+            p->start[2] += math_random_float_range(-0.1f, 0.1f);
             FastVecSub(delta, end, pos);
             qcopy(pos, moby->position);
             FastVecAdd(end, pos, delta);
             if (p->active) {
-                p->unk_000[20] = FastAddRotations(p->unk_000[20], p->unk_000[23] * 100.0f);
-                p->unk_000[21] = FastAddRotations(p->unk_000[21], p->unk_000[24] * 100.0f);
-                p->unk_000[22] = FastAddRotations(p->unk_000[22], p->unk_000[25] * 100.0f);
-                p->unk_000[29] = FastAddRotations(p->unk_000[29], p->unk_000[32] * 100.0f);
-                p->unk_000[30] = FastAddRotations(p->unk_000[30], p->unk_000[33] * 100.0f);
-                p->unk_000[31] = FastAddRotations(p->unk_000[31], p->unk_000[34] * 100.0f);
+                p->start_angle[0] = FastAddRotations(p->start_angle[0], p->start_turn[0] * 100.0f);
+                p->start_angle[1] = FastAddRotations(p->start_angle[1], p->start_turn[1] * 100.0f);
+                p->start_angle[2] = FastAddRotations(p->start_angle[2], p->start_turn[2] * 100.0f);
+                p->end_angle[0] = FastAddRotations(p->end_angle[0], p->end_turn[0] * 100.0f);
+                p->end_angle[1] = FastAddRotations(p->end_angle[1], p->end_turn[1] * 100.0f);
+                p->end_angle[2] = FastAddRotations(p->end_angle[2], p->end_turn[2] * 100.0f);
             } else {
-                p->unk_000[20] = FastAddRotations(p->unk_000[20], p->unk_000[23] * 50.0f);
-                p->unk_000[21] = FastAddRotations(p->unk_000[21], p->unk_000[24] * 50.0f);
-                p->unk_000[22] = FastAddRotations(p->unk_000[22], p->unk_000[25] * 50.0f);
-                p->unk_000[29] = FastAddRotations(p->unk_000[29], p->unk_000[32] * 50.0f);
-                p->unk_000[30] = FastAddRotations(p->unk_000[30], p->unk_000[33] * 50.0f);
-                p->unk_000[31] = FastAddRotations(p->unk_000[31], p->unk_000[34] * 50.0f);
+                p->start_angle[0] = FastAddRotations(p->start_angle[0], p->start_turn[0] * 50.0f);
+                p->start_angle[1] = FastAddRotations(p->start_angle[1], p->start_turn[1] * 50.0f);
+                p->start_angle[2] = FastAddRotations(p->start_angle[2], p->start_turn[2] * 50.0f);
+                p->end_angle[0] = FastAddRotations(p->end_angle[0], p->end_turn[0] * 50.0f);
+                p->end_angle[1] = FastAddRotations(p->end_angle[1], p->end_turn[1] * 50.0f);
+                p->end_angle[2] = FastAddRotations(p->end_angle[2], p->end_turn[2] * 50.0f);
             }
-            p->unk_000[0] = FastCos(p->unk_000[20]) * p->unk_000[26];
-            p->unk_000[1] = FastSin(p->unk_000[21]) * p->unk_000[27];
-            p->unk_000[2] = -FastSin(p->unk_000[22]) * p->unk_000[28];
-            p->unk_000[4] = FastCos(p->unk_000[29]) * p->unk_000[35];
-            p->unk_000[5] = FastSin(p->unk_000[30]) * p->unk_000[36];
-            p->unk_000[6] = -FastSin(p->unk_000[31]) * p->unk_000[37];
+            p->start_bend[0] = FastCos(p->start_angle[0]) * p->start_size[0];
+            p->start_bend[1] = FastSin(p->start_angle[1]) * p->start_size[1];
+            p->start_bend[2] = -FastSin(p->start_angle[2]) * p->start_size[2];
+            p->end_bend[0] = FastCos(p->end_angle[0]) * p->end_size[0];
+            p->end_bend[1] = FastSin(p->end_angle[1]) * p->end_size[1];
+            p->end_bend[2] = -FastSin(p->end_angle[2]) * p->end_size[2];
             if (pvars->is_fast)
-                lerp_vector(&p->unk_000[12], &p->unk_000[8], &p->unk_000[16], 0.55f);
+                lerp_vector(p->point, p->start, p->end, 0.55f);
             else
-                lerp_vector(&p->unk_000[12], &p->unk_000[8], &p->unk_000[16], 0.4f);
+                lerp_vector(p->point, p->start, p->end, 0.4f);
             if (fast_dec_word_timer(&p->active)) {
                 if (p->dying == 0) p->dying = 1;
                 if (fast_dec_word_timer(&p->timer)) p->owner = 0;
@@ -371,54 +371,54 @@ void EmitScaledParticleBurst(Moby *moby)
     float pos[4];
     float vel[4];
     ParticleColors99268 colors;
-    PartL16SpawnExplosionBurstVars *pvars = moby->pvars;
+    ExplosionVars *pvars = moby->pvars;
     int i, j, k, sign;
     float hero_yaw;
     char *particle_data;
     Particle *particle;
 
-    for (i = 0; i < pvars->ring_count; i++) {
+    for (i = 0; i < pvars->moon_rocks; i++) {
         int type, lifetime;
         float scale;
 
         type = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         lifetime = math_random_int_range(30, 50);
-        pos[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * pvars->spread;
-        pos[1] = moby->position[1] + math_random_signed_float_range(0.0f, 0.1f) * pvars->spread;
-        pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.1f) * pvars->spread;
-        scale = math_random_float_range(0.6f, 1.0f) * pvars->spread;
+        pos[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * pvars->scale;
+        pos[1] = moby->position[1] + math_random_signed_float_range(0.0f, 0.1f) * pvars->scale;
+        pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.1f) * pvars->scale;
+        scale = math_random_float_range(0.6f, 1.0f) * pvars->scale;
         part_spawn_random_direction_effect(vel, 0.06f, 0.1f);
         part_spawn_fading_particle(pos, vel, lifetime, 0x102FFF, type, 255, 0, 1, scale * 210000.0f, scale * 105000.0f, PER_SEC_SQ(7));
     }
 
-    for (j = 0; j < pvars->ring_size; j++) {
+    for (j = 0; j < pvars->silvers; j++) {
         int type, lifetime;
         float scale;
 
         type = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         lifetime = math_random_int_range(30, 50);
-        pos[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * pvars->spread;
-        pos[1] = moby->position[1] + math_random_signed_float_range(0.0f, 0.1f) * pvars->spread;
-        pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.1f) * pvars->spread;
-        scale = math_random_float_range(0.75f, 1.5f) * pvars->spread;
+        pos[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * pvars->scale;
+        pos[1] = moby->position[1] + math_random_signed_float_range(0.0f, 0.1f) * pvars->scale;
+        pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.1f) * pvars->scale;
+        scale = math_random_float_range(0.75f, 1.5f) * pvars->scale;
         part_spawn_random_direction_effect(vel, 0.5f, 0.8f);
-        part_spawn_fading_particle(pos, vel, lifetime, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, pvars->spread * 2100.0f, 0.004055556f);
+        part_spawn_fading_particle(pos, vel, lifetime, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, pvars->scale * 2100.0f, 0.004055556f);
     }
 
     hero_yaw = fast_arc_tan(g_camera_l05.pos[0] - moby->position[0], g_camera_l05.pos[1] - moby->position[1]);
     sign = 1;
-    for (k = 0; (float)k < (float)pvars->c2c * 3.0f + (float)(pvars->is_bright * 10); k++) {
+    for (k = 0; (float)k < (float)pvars->clouds * 3.0f + (float)(pvars->owner_or_slot * 10); k++) {
         float scale, elevation, yaw_offset;
 
-        pos[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.5f) * pvars->spread;
+        pos[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.5f) * pvars->scale;
         sign = -sign;
-        pos[1] = moby->position[1] + math_random_signed_float_range(0.0f, 0.5f) * pvars->spread;
-        pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.5f) * pvars->spread;
-        scale = math_random_float_range(PER_SEC(1), PER_SEC(1.5f)) * pvars->spread;
+        pos[1] = moby->position[1] + math_random_signed_float_range(0.0f, 0.5f) * pvars->scale;
+        pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.5f) * pvars->scale;
+        scale = math_random_float_range(PER_SEC(1), PER_SEC(1.5f)) * pvars->scale;
         elevation = math_random_signed_float_range(0.0f, DEG(80));
         yaw_offset = math_random_signed_float_range(0.0f, DEG(90));
         vec_build_spherical_offset(vel, scale, FastAddRotations(hero_yaw, yaw_offset), elevation);
-        particle = SpawnSpinningSparkParticle(pos, 0.0f, 1.0f, 1.01f, sign, vel, pvars->spread * 31500.002f, pvars->is_bright ? 0xD10572 : 0x5A182, 0);
+        particle = SpawnSpinningSparkParticle(pos, 0.0f, 1.0f, 1.01f, sign, vel, pvars->scale * 31500.002f, pvars->owner_or_slot ? 0xD10572 : 0x5A182, 0);
         colors = g_record_particle_colors;
         if (particle) {
             particle_data = particle->data;
@@ -426,7 +426,7 @@ void EmitScaledParticleBurst(Moby *moby)
                 int index = rand() % 2;
                 particle->blend = colors.v[index];
             }
-            if (pvars->is_bright)
+            if (pvars->owner_or_slot)
                 particle->timer = math_random_int_range(120, 150);
             else
                 particle->timer = math_random_int_range(90, 120);
@@ -434,7 +434,7 @@ void EmitScaledParticleBurst(Moby *moby)
             *(int *)(particle_data + 4) = 3;
             *(float *)(particle_data + 0x1C) = IntToFloat(math_random_int_range(1, 10));
             particle_data[0xA] = math_random_int_range(64, 128);
-            particle_data[0xB] = (*(char *)((char *)particle + 0xA));
+            particle_data[0xB] = (particle->timer);
             if (math_random_int_below(4) != 0)
                 particle->texture = g_particle_texture_table_l05[34][0];
             else
@@ -499,7 +499,7 @@ void moby_init_reach_and_position(Moby *moby)
 
     moby->state = 1;
     moby->flags = moby->flags | MOBY_OWN_MATRIX;
-    *(int *)(moby_get_motion_data(moby) + 0x148) = 1;
+    *(int *)(moby_get_flight_motion(moby) + 0x148) = 1;
     space_enemy_spawn(moby, 1);
     spawn_cuboid = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     pvars->loop_sound = -1;
@@ -605,7 +605,7 @@ void moby_init_state_and_position(Moby *moby)
 
     moby->state = 1;
     moby->flags = moby->flags | MOBY_OWN_MATRIX;
-    *(int *)(moby_get_motion_data(moby) + 0x148) = 5;
+    *(int *)(moby_get_flight_motion(moby) + 0x148) = 5;
     space_enemy_spawn(moby, 1);
     spawn_cuboid = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     pvars->info.health = 5.0f;
@@ -628,7 +628,7 @@ void moby_spawn_effect_after_guards(Moby *moby)
     SpaceEnemyVars *pvars = moby->pvars;
     FlightMotion *motion;
 
-    motion = moby_get_motion_data(moby);
+    motion = moby_get_flight_motion(moby);
     if (motion == 0)
         return;
     if (motion->target == 0)

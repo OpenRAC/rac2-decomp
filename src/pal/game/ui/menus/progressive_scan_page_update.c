@@ -22,7 +22,7 @@ int progressive_scan_page_update_pal(void) {
 extern void SetupGifPaging(long);
 extern void menu_draw_progressive_scan_screen_pal(void);
 
-/* Draws a menu page between the start and end of screen drawing (PAL). */
+/* Draws the progressive scan page of the menu. */
 int progressive_scan_page_draw_pal(void)
 {
   SetupGifPaging(0);

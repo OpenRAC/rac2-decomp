@@ -111,7 +111,7 @@ void gate_course_update_us2(Moby *self)
         }
     }
     if (!g_gate_first && !g_gate_second && !g_gate_search_flag) { hrugis_finish_mission_reward_us2(self, 3); return; }
-    if (level_get_saved_value_b(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
+    if (hud_get_mode(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         g_gate_search_flag = 1;
         if (fast_dec_word_timer(&state->timer)) { g_gate_search_flag = 0; state->timer = 240; hrugis_reset_mission_state(self); space_reset_enemy_kinds(); }
         else { pad_set_raw_input_value(10); ui_show_help_short_l00_us2(GetLocalizedString(0x3074), -1); }

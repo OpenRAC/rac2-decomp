@@ -194,7 +194,7 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
                 data->mode = 3;
                 data->growth = IntToFloat(PAL_FRAMES(math_random_int_range(1, 10)));
                 data->alpha = 64;
-                data->life = *(char *)&particle->timer;
+                data->life = particle->timer;
             }
         }
     }

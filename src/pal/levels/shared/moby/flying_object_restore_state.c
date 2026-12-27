@@ -10,7 +10,7 @@ extern void follower_start_random_push_pal(unsigned char *);
 /* Restores the flying object's state and its linked motion record. */
 void flying_object_restore_state_pal(Moby *self) {
     FlyingEnemy3987Vars *state = self->pvars;
-    FlightMotion *motion = moby_get_motion_data(self);
+    FlightMotion *motion = moby_get_flight_motion(self);
     motion->max_health = 10;
     space_enemy_spawn_pal((char *)self, 1);
     state->info.health = 10.0f;

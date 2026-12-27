@@ -32,7 +32,7 @@ int yeedil_boss_update_grab(Moby *obj) {
     if (FastDiffRots(obj->rot[2], angle) < (PI / 2)) {
         angle = fast_arc_tan(g_hero.motion.pos[0] - obj->position[0],
                               g_hero.motion.pos[1] - obj->position[1]);
-        moby_start_effect_from_entry(obj, angle);
+        moby_turn_to_yaw(obj, angle);
     }
     g_hero.moby->collision = 0;
     basis = ((char *)state->move.velocity);

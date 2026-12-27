@@ -14,7 +14,7 @@ typedef struct {
 } ColorPair;
 
 extern s32 g_moby_group_count_l09;
-extern Moby *D_L09_001B285C_1;
+extern Moby *g_moby_pool_start_l09;
 extern u16 *g_moby_group_lists_l09[];
 extern ColorPair g_dobbo_tint_colors[2];
 extern s32 g_level_frame_count_l09;
@@ -45,7 +45,7 @@ void dobbo_update_pulsing_tint_pal(Moby *moby) {
              moby->group != 0xFF && moby->group <= g_moby_group_count_l09 && id_ptr != 0 &&
              ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_moby_group_lists_l09[moby->group]);
              id_ptr++) {
-            entity = &D_L09_001B285C_1[*id_ptr & 0x7FFF];
+            entity = &g_moby_pool_start_l09[*id_ptr & 0x7FFF];
             if (entity == 0)
                 break;
             if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_DOBBO_WANDERING) {

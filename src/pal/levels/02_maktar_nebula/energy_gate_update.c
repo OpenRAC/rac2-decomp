@@ -49,8 +49,8 @@ void energy_gate_update_pal(Moby *object)
         }
         state->visible = 1.0f;
         state->angle = math_random_angle();
-        state->phase = 0;
-        state->unk_24 = 0.5f;
+        state->fade_20 = 0;
+        state->fade_24 = 0.5f;
         {
         float visible = vec_distance_xy((unsigned char *)g_camera_l02.pos, object->position) > 66.0f ? 0.0f : 1.0f;
         state->visible = visible;
@@ -119,7 +119,7 @@ void energy_gate_update_pal(Moby *object)
                 state->open_progress -= 1.0f;
             {
             s32 i;
-            phase = &state->phase;
+            phase = &state->fade_20;
             i = 1;
             do {
                 *phase += 0.013320001f;

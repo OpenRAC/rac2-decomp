@@ -61,7 +61,7 @@ void charged_beam_weapon_update(Moby *moby)
             anim_start_blended(moby, 1, 0, 0);
         state->charge = 0;
         state->glow_phase = 0;
-        AttachManipulator(moby, 0, (u8 *)state + 0x20);
+        AttachManipulator(moby, 0, &state->barrel);
         handle = AcquireEntitySlot(moby, 0, query);
         state->handle = handle;
         state->ammo_moby = level_get_slot_body(moby->oclass, handle);
@@ -186,8 +186,8 @@ updateCharge:
     if (moby->in_view)
         gfx_register_overlay_draw_callback(weapon_draw_beam_network, moby);
     state->glow_phase = FastAddRotations(state->glow_phase, state->charge * DEG(18));
-    state->glow_sin = FastSin(state->glow_phase * 0.5f);
-    state->glow_cos = FastCos(state->glow_phase * 0.5f);
+    state->barrel.quat.f[0] = FastSin(state->glow_phase * 0.5f);
+    state->barrel.quat.f[3] = FastCos(state->glow_phase * 0.5f);
     }
     }
 }

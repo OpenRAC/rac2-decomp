@@ -358,7 +358,7 @@ void path_update_hero_heading(Moby *actor) {
     i = state->from_index;
     if (i == last)
         i--;
-    j = i + state->unk_03C;
+    j = i + state->look_ahead_points;
     if (j > last)
         j = last;
     {
@@ -372,14 +372,14 @@ void path_update_hero_heading(Moby *actor) {
     hero_angle = FastAddRotations(hero_angle, PI);
     segment_angle = fast_subtract_rotations(segment_angle, hero_angle);
     if (math_fabs(segment_angle) < DEG_PER_SEC(6)) {
-        state->unk_038 = 0.0f;
+        state->heading = 0.0f;
     } else {
         easing = scale * g_path_heading_easing_scale;
-        math_approach_target_with_braking(&state->unk_038, segment_angle, (easing + 0.5f) * PER_SEC_SQ(1),
+        math_approach_target_with_braking(&state->heading, segment_angle, (easing + 0.5f) * PER_SEC_SQ(1),
                       (easing + 0.5f) * PER_SEC_SQ(1), easing * PER_SEC(1));
     }
     cam_vars->basis[1][3] = 1.0f;
-    cam_vars->basis[1][1] = state->unk_038;
+    cam_vars->basis[1][1] = state->heading;
     if (scale >= 0.9f) {
         set_follow_camera_orbit_clamp_mode(0);
         follow_camera_start_slide();
@@ -397,10 +397,10 @@ int path_is_hero_near_point(Moby *actor) {
     VecQuad buf;
     int i;
 
-    if (state->unk_020[3] < fast_vec_dist(g_hero.motion.pos, state->unk_020))
+    if (state->path_bounds[3] < fast_vec_dist(g_hero.motion.pos, state->path_bounds))
         return 0;
-    for (i = 0; i < entry->count; i += state->unk_040) {
-        if (fast_vec_dist(g_hero.motion.pos, &entry->points[i]) < state->unk_020[3]) {
+    for (i = 0; i < entry->count; i += state->point_step) {
+        if (fast_vec_dist(g_hero.motion.pos, &entry->points[i]) < state->path_bounds[3]) {
             buf = *(VecQuad *)&g_hero.motion;
             state->from_index = vec_find_nearest_point_index(&buf, entry);
             return 1;
@@ -580,10 +580,10 @@ void actor_revive(Moby *actor, int value) {
     actor->collision = actor->pclass->collision;
     state->reaction.phase = 0;
     actor->in_view = 1;
-    actor->unk_7F = 0;
+    actor->death_count = 0;
     actor->flags = (actor->flags | 0x1000) & 0xFFB8;
     {
-        char **slot = (char **)((char *)state + 0x4C0);
+        char **slot = (char **)(&state->target_4C0);
 
         for (i = 1; i >= 0; i--) {
             if (*slot != 0) {

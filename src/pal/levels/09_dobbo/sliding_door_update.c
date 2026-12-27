@@ -50,18 +50,18 @@ void sliding_door_update_l09_pal(Moby *obj) {
             door_init_slide_motion(obj);
             data->sound = PlayMobySound(0,4,obj);
         }
-        next = (data->unk_14+1)&1;
+        next = (data->first_half+1)&1;
         speed = g_door_slide_speed * PAL_ACCEL(PER_SEC_SQ(1));
         accel = g_door_slide_accel * PAL_ACCEL(PER_SEC_SQ(1));
-        if (((DobboDoorMotion *)data)->value[data->unk_14] < 1.0f)
-            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[data->unk_14],(float *)&data->unk_08+data->unk_14,1.0f,speed,accel,1.0f);
-        if (((DobboDoorMotion *)data)->value[data->unk_14] > 0.6f)
+        if (((DobboDoorMotion *)data)->value[data->first_half] < 1.0f)
+            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[data->first_half],(float *)&data->unk_08+data->first_half,1.0f,speed,accel,1.0f);
+        if (((DobboDoorMotion *)data)->value[data->first_half] > 0.6f)
             math_step_value_toward_target(&((DobboDoorMotion *)data)->value[next],(float *)&data->unk_08+next,1.0f,speed,accel,1.0f);
         dobbo_update_spin_direction(obj);
         if (((DobboDoorMotion *)data)->value[next] >= 1.0f) moby_set_state(obj,3,-1);
         break;
     case 3:
-        if (moby_enters_state(obj)) data->unk_18 = 200;
+        if (moby_enters_state(obj)) data->open_time = 200;
         {
             int t;
 
@@ -74,15 +74,15 @@ void sliding_door_update_l09_pal(Moby *obj) {
         dobbo_update_spin_direction(obj);
         break;
     case 4:
-        next4 = (data->unk_14+1)&1;
+        next4 = (data->first_half+1)&1;
         speed4 = g_door_slide_speed * PAL_ACCEL(PER_SEC_SQ(1));
         accel4 = g_door_slide_accel * PAL_ACCEL(PER_SEC_SQ(1));
         if (((DobboDoorMotion *)data)->value[next4] > 0.2f)
-            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[next4],(float *)&data->unk_08+data->unk_14,0.2f,speed4,accel4,1.0f);
+            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[next4],(float *)&data->unk_08+data->first_half,0.2f,speed4,accel4,1.0f);
         if (((DobboDoorMotion *)data)->value[next4] < 0.6f)
-            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[data->unk_14],(float *)&data->unk_08+next4,0.2f,speed4,accel4,1.0f);
+            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[data->first_half],(float *)&data->unk_08+next4,0.2f,speed4,accel4,1.0f);
         dobbo_update_spin_direction(obj);
-        if (((DobboDoorMotion *)data)->value[data->unk_14] <= 0.2f) {
+        if (((DobboDoorMotion *)data)->value[data->first_half] <= 0.2f) {
             obj->command = 0;
             obj->collision = 0;
             obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/blast_shell.h"
 #include "moby_classes.h"
 #include "structs/moby_blocks.h"
 #include "vector_math.h"
@@ -22,21 +23,19 @@ extern TargetInfo *moby_get_target_info(struct Moby *moby);
 typedef float Vec4BF0[4] __attribute__((aligned(16)));
 extern WeaponRow g_weapon_table_l00[] __attribute__((nosda));
 extern CameraSystem g_camera_l00;
-extern char *g_blast_alloc_base __attribute__((sda));
 extern char *g_blast_pool_2_l00;
 extern int *g_blast_ripple_particles_2_l00[] MACRO_ADDR;
 extern float g_blast_scroll_u __attribute__((sda));
 extern float g_blast_scroll_v __attribute__((sda));
-extern char *D_L00_001B2BB4_1 MACRO_ADDR;
+extern char *g_blast_alloc_base MACRO_ADDR;
 extern char *g_nearby_mobys_l00[];
 extern void part_spawn_trail_record(void *,int,void *,void *,float);
 extern void blast_spawn_burst_particles_pal(void *,void *);
 extern int coll_process_hit(void *,int,void *,int,float);
 extern void make_hit_descriptor(float,void *,void *,int,void *);
 extern int StartAttachedEffect_pal(void *,int,Moby *);
-extern void effect_clear_records_and_flag(void);
+extern void blast_reset(void);
 extern void effect_update_owner_records(void *);
-typedef struct { char pad[0x10]; float phase; int timer; float rate; int alpha, unused, count, handle; } State4BF0;
 /* Updates the blast effect: it grows and spreads a burst of particles, hurts nearby enemies as it grows, fades out, and removes itself when done (PAL: 50 Hz). */
 void blast_update_l00_pal(Moby *object)
 {
@@ -44,22 +43,22 @@ void blast_update_l00_pal(Moby *object)
     struct { Vec4BF0 point; char pad[8]; unsigned char type, flags; short id; int unused; int active; } hit;
     int allocation;
     int *timer;
-    State4BF0 *data = object->pvars;
+    BlastShellVars *data = object->pvars;
     float scale;
-    if (object->state && !save_is_record_value(object->oclass,data->handle)) goto destroy;
+    if (object->state && !save_is_record_value(object->oclass,data->entity_slot)) goto destroy;
     vec_transform_or_copy(object->position,object->position);
     switch (object->state) {
     case 0: {
         int i;
         char *mem;
         object->state=1;
-        data->phase=0;
+        data->scale=0;
         data->timer=17;
-        data->rate=0.8000001f;
+        data->growth=0.8000001f;
         data->alpha=127;
-        data->count=111;
-        data->handle=AcquireEntitySlot(object,0,&allocation);
-        mem=level_get_slot_body(object->oclass,data->handle);
+        data->flash=111;
+        data->entity_slot=AcquireEntitySlot(object,0,&allocation);
+        mem=level_get_slot_body(object->oclass,data->entity_slot);
         g_blast_alloc_base=mem;
         g_blast_pool_2_l00=(char *)mem_align_up_sixteen((mem+0x50));
         g_blast_ripple_particles_2_l00[0]=(int *)mem_align_up_sixteen((g_blast_pool_2_l00+0xA000));
@@ -67,7 +66,7 @@ void blast_update_l00_pal(Moby *object)
         do { g_blast_ripple_particles_2_l00[0][i]=0; i++; } while(i<144);
         { char *p = g_blast_pool_2_l00+319*128+124;
         for(i=319;i>=0;i--,p-=128) *(int *)p=0; }
-        *(int *)(D_L00_001B2BB4_1+0x30)=0;
+        *(int *)(g_blast_alloc_base+0x30)=0;
         qcopy(center,object->position);
         center[2]+=1.0f;
         part_spawn_trail_record(object,17,object->position,data,0.20000002f);
@@ -83,9 +82,9 @@ void blast_update_l00_pal(Moby *object)
     case 1: {
         int count;
         int i;
-        data->count-=5;
-        if(data->count<0) data->count=0;
-        data->phase+=data->rate;
+        data->flash-=5;
+        if(data->flash<0) data->flash=0;
+        data->scale+=data->growth;
         timer=&data->timer;
         scale=1.0f-IntToFloat(*timer)/IntToFloat(17);
         scale*=6.0f;
@@ -111,7 +110,7 @@ void blast_update_l00_pal(Moby *object)
         break;
     }
     case 2:
-        data->phase+=data->rate;
+        data->scale+=data->growth;
         scale=IntToFloat(data->timer)*0.025f;
         if(fast_dec_word_timer(&data->timer)) {
             if(data->alpha) --data->alpha;
@@ -119,10 +118,10 @@ void blast_update_l00_pal(Moby *object)
         } else data->alpha=FloatToInt(IntToFloat(127)*scale);
         break;
     case 6:
-        data->phase+=data->rate;
-        if(!*(int *)(D_L00_001B2BB4_1+0x38)) {
+        data->scale+=data->growth;
+        if(!*(int *)(g_blast_alloc_base+0x38)) {
 destroy:
-            effect_clear_records_and_flag();
+            blast_reset();
             DeleteMoby(object); return;
         }
         break;

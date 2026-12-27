@@ -271,7 +271,7 @@ Destroy:
         if (math_fabs(*(float *)(candidate + 0x18) - g_cuboids_l12[state->index].position[2]) < 2.0f)
             delta[2] = g_cuboids_l12[state->index].position[2];
         if (IsPointInCuboid(delta, state->index))
-            global_object_start(1, -1);
+            spider_bot_start(1, -1);
     }
     gfx_add_draw_callback_first(g_sweeping_beam_draw_callback, self);
     helper_push_objects(self);

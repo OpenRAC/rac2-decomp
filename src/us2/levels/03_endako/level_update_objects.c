@@ -39,7 +39,7 @@ void level_update_objects_us2(void)
         if (object != 0 && object->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
             u8 *vars = object->pvars;
             if (vars != 0)
-                math_store_angle_update_result(object, vars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
+                moby_pulse_glow(object, vars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
         }
     }
     if (g_current_map_index != LEVEL_ENDAKO)

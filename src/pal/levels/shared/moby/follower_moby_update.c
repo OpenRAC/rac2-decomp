@@ -31,7 +31,7 @@ void follower_moby_update_pal(Moby *obj)
     float a[4] __attribute__((aligned(16)));
     float b[4] __attribute__((aligned(16)));
     ObjVars *vars = obj->pvars;
-    FlightMotion *common = moby_get_motion_data(obj);
+    FlightMotion *common = moby_get_flight_motion(obj);
     switch (obj->state) {
     case 0:
         obj->update_dist = 255;

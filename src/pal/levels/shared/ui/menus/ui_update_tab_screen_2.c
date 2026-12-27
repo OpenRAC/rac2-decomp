@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 
-extern UiState *D_L00_001A904C_1 __attribute__((sda));
-extern UiState *D_L00_001A904C_2 __attribute__((sda));
+extern UiState *g_ui_l00 __attribute__((sda));
 extern void item_list_screen_draw(int);
 extern int tab_screen_update_pal(int, int);
 extern int item_list_screen_update_pal(int, int);
@@ -11,7 +10,7 @@ extern int item_list_screen_update_pal(int, int);
  * becomes 0x3C210 and the callee is PAL's own. */
 int ui_update_tab_screen_2_l00_pal(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0) {
         return tab_screen_update_pal(&ui->tab_screen, argument);
@@ -23,7 +22,7 @@ int ui_update_tab_screen_2_l00_pal(int argument)
  * fixed byte offset in it. */
 void ui_draw_item_list_screen_l00_pal(void)
 {
-    UiState *ui = D_L00_001A904C_2;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0)
         item_list_screen_draw(&ui->item_list_screen);
@@ -33,7 +32,7 @@ void ui_draw_item_list_screen_l00_pal(void)
  * becomes 0x3C530 and the callee is PAL's own. */
 int ui_update_item_list_screen_l00_pal(int argument)
 {
-    UiState *ui = D_L00_001A904C_1;
+    UiState *ui = g_ui_l00;
 
     if (ui != 0) {
         return item_list_screen_update_pal(&ui->item_list_screen, argument);

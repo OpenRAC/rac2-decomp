@@ -199,7 +199,7 @@ extern void cutscene_draw_intro_overlays(void *);
 
 /* Walks the level's list of mobs (the same walk as level_update_mob_list_by_type): the ones of type 0xE29 get
    the 0x800 flag, the ones of type 0xD54 are handed to ship_update_parts and the ones of type 0xFA0
-   that hold a 0x68 pointer give that pointer's block (from +0xC) to math_store_angle_update_result; the 0xD54
+   that hold a 0x68 pointer give that pointer's block (from +0xC) to moby_pulse_glow; the 0xD54
    test reads the type without the null check, as retail does. When the game state is 2 and the
    list's word at +0x30 is 2 as well, it then queues cutscene_draw_intro_overlays. */
 /* Goes through every moby in the level and flags, updates or sets up the special ones, then queues the intro overlay. */
@@ -215,7 +215,7 @@ void level_update_moby_list_effects(void) {
         if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts(mob);
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && mob->pvars != 0)
-            math_store_angle_update_result(mob, (u8 *)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
+            moby_pulse_glow(mob, (u8 *)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
     if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_scene_playback_state_l02.selected == 2)
         gfx_add_draw_callback_first(cutscene_draw_intro_overlays, 0);
@@ -525,7 +525,7 @@ void armed_enemy_release_held_object(Moby *self, VecQuad *pos) {
 void armed_enemy_setup(Moby *self, int delay) {
     ArmedEnemyVars *state = self->pvars;
 
-    state->unk_2F6 = 0;
+    state->partner_state = 0;
     state->info.health = (float)state->info.max_health;
     moby_set_controller_speed_limits(PER_SEC_SQ(20), PER_SEC(6.2f), DEG(0.2f),
                 PER_SEC(DEG(1440)));
@@ -535,7 +535,7 @@ void armed_enemy_setup(Moby *self, int delay) {
     self->collision = self->pclass->collision;
     state->reaction.phase = 0;
     state->info.morph = 1;
-    self->unk_7F = 0;
+    self->death_count = 0;
     self->in_view = 1;
     self->flags = (self->flags | MOBY_IS_TARGET) & ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
     armed_enemy_spawn_held_object(self);

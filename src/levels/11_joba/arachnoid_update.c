@@ -76,7 +76,7 @@ void joba_enemy_init(u8 *moby_arg) {
     get_moby_color(moby, &vars->child_280, &vars->escape_path, &vars->area);
     vars->info.weight = 3;
     vars->info.aim_height = 1.5f;
-    vars->info.unk_09 = 1;
+    vars->info.is_living = 1;
     moby->flags |= MOBY_OWN_MATRIX;
     joba_enemy_reset(moby);
     vars->damage_taken = -1;

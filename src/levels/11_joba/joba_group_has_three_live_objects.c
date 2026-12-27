@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/smasher_robot.h"
 #include "pvars/security_robot.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -14,14 +15,6 @@
 #include "structs/impact.h"
 #include "pvars/joba_arena.h"
 #include "game/particles.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SceneEffectVars {
-    /* 0x00 */ u8 pad_00[0x4B0];
-    /* 0x4B0 */ s32 unk_4B0;
-    /* 0x4B4 */ s32 unk_4B4;
-    /* 0x4B8 */ f32 unk_4B8;
-} SceneEffectVars;
 
 /* Bodies of security_robot_finish_frame.c whose globals the compiler reaches through $gp (-G8). */
 
@@ -84,10 +77,10 @@ extern s32 g_scene_effect_param_b;
    own 0x1B1C50/0x1B1C54 state to the scene manager */
 void joba_submit_scene_effect_params(Moby *moby)
 {
-    SceneEffectVars *vars = moby->pvars;
+    SmasherRobotVars *vars = moby->pvars;
 
-    part_draw_trail_ribbon(&g_scene_effect_param_bytes, 4, (char *)vars + 0x270, (char *)vars + 0x370,
-                vars->unk_4B4, vars->unk_4B0,
+    part_draw_trail_ribbon(&g_scene_effect_param_bytes, 4, vars->trail_positions[0], vars->trail_rotations[0],
+                vars->trail_index, vars->trail_count,
                 g_scene_effect_param_a, g_scene_effect_param_b,
                 vars->unk_4B8);
 }
@@ -176,7 +169,7 @@ void turret_enemy_update(Moby *object)
         state->move.arrive_distance = 0.01f;
         state->move.gravity = PER_SEC_SQ(20);
         state->info.weight = 3;
-        state->info.unk_09 = 1;
+        state->info.is_living = 1;
         state->info.aim_height = 0.75f;
         state->fire_timer = 0;
         if (!math_random_int_below(2))

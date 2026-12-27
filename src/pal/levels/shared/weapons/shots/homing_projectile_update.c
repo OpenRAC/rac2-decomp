@@ -70,7 +70,7 @@ void homing_projectile_update_l05_pal(Moby *moby)
         return;
     }
 
-    if (fast_dec_word_timer((char *)pvars + 0x28)) {
+    if (fast_dec_word_timer(&pvars->frames_left)) {
         vec_build_spherical_offset(target_point, 21.0f, math_random_angle(), math_random_angle());
         FastVecAdd(target_point, target_point, moby->position);
         if (CollLine(moby->position, target_point, 0, moby, 0))

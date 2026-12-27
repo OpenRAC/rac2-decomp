@@ -433,7 +433,7 @@ void ui_draw_quick_select_screen(void) {
 }
 
 /* Passes three values to the first menu panel, if the menu system exists. */
-void resident_msg_box_init_localized(int first, int second, int third) { if (g_ui != 0) msg_box_init_localized(&g_ui->hud, first, second, third); }
+void msg_box_show_text_id(int first, int second, int third) { if (g_ui != 0) msg_box_init_localized(&g_ui->hud, first, second, third); }
 
 extern void msg_box_init_short(void *, int, int);
 
@@ -518,7 +518,7 @@ ASM_FUNC("asm/game", fast_decompress_spr_dma_wait);
 
 extern unsigned char g_map_visited_flags[];
 extern unsigned char g_item_owned_flags[];
-extern unsigned char g_help_unlocked_flags[];
+extern unsigned char g_item_unlocked_flags[];
 extern unsigned char g_game_flag_table[];
 extern unsigned int g_scene_played_bits[];
 extern unsigned char g_platinum_bolts[];
@@ -539,7 +539,7 @@ int progress_condition_met(short kind, int arg)
     case 2:
             return g_item_owned_flags[arg] != 0;
     case 3:
-            return g_help_unlocked_flags[arg] != 0;
+            return g_item_unlocked_flags[arg] != 0;
     case 4:
             if (arg < 0x72)
                 return g_map_marker_table[arg].fourth != 0;

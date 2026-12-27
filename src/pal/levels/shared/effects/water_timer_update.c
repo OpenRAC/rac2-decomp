@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 
-extern u32 D_L04_001B2E84_1 MACRO_ADDR;
+extern u32 g_running_total MACRO_ADDR;
 extern int g_particle_life_step MACRO_ADDR;
 extern int g_particle_delay_reload MACRO_ADDR;
 extern float g_particle_fade_scale MACRO_ADDR;
@@ -17,7 +17,7 @@ void water_timer_update_pal(u8 *moby)
     switch (moby[0x20]) {
     case 0:
         frames = 0x32;
-        D_L04_001B2E84_1 = 0;
+        g_running_total = 0;
         moby[0x20] = 1;
         moby[0x30] = 0xFF;
         g_particle_life_step = frames;

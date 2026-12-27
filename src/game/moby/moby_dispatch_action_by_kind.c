@@ -21,8 +21,9 @@ extern int moby_update_ground_motion(void *owner, SDataCallDispatchContext *cont
 
 extern int moby_update_positional_gravity_motion(void *owner, SDataCallDispatchContext *context);
 
-/* Runs the stored action for an object depending on its kind, and switches the action off when it reports it is done. */
-u64 moby_dispatch_action_by_kind(void *owner, SDataCallDispatchContext *context)
+/* Moves a moby that was hit: it flies, bounces and burns until it comes to rest. Returns the bits of the ground
+ * step. */
+u64 moby_update_hit_reaction(void *owner, SDataCallDispatchContext *context)
 {
     u64 result = 0;
     if (context->enabled == 1 && context->count != 0)

@@ -24,7 +24,7 @@ void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 
-/* Draws a menu page between the GIF paging calls. */
+/* Draws the controls page of the menu. */
 int controls_page_draw_pal(void)
 {
     SetupGifPaging(0);

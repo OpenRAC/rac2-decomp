@@ -7,7 +7,7 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 
-extern volatile int g_menu_panel_active;
+extern int g_menu_panel_active;
 extern UiState *g_ui __attribute__((sda));
 
 /* Prepares a menu page when it opens and clears its two image slots. */

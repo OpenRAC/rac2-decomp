@@ -82,7 +82,7 @@ extern void UpdateRadialMenuSelection();
 extern int DrawRadialSelectorPanel();
 extern void resident_notice_timers_update(void);
 extern void level_forward_value_b_pal(int);
-extern void request_set_setting_b_pal(int);
+extern void game_mode_set_delay_pal(int);
 
 /* Run the active modal dialog, camera return, or display-confirmation phase. */
 void UpdateModalState_pal(void)
@@ -174,10 +174,10 @@ void UpdateModalState_pal(void)
         ++g_modal_state.elapsed;
         if (g_modal_state.elapsed > PAL_FRAMES(30) && g_modal_state.input_delay)
             --g_modal_state.input_delay;
-        if (flag_get_word() || ((g_save_menu_flags & (SAVE_FLAG_SAVED | SAVE_FLAG_AUTO_SAVE_OFF)) && menu_get_pending_value_pal())) {
+        if (autosave_failed_get() || ((g_save_menu_flags & (SAVE_FLAG_SAVED | SAVE_FLAG_AUTO_SAVE_OFF)) && menu_get_pending_value_pal())) {
             if (!(g_pad_state.pressed & PAD_CROSS))
                 break;
-            flag_clear_word();
+            autosave_failed_clear();
             g_save_menu_flags &= ~(SAVE_FLAG_ERROR_SHOWN | SAVE_FLAG_SAVED | SAVE_FLAG_AUTO_SAVE_OFF);
             menu_take_pending_value_pal();
             menu_clear_counter();
@@ -535,7 +535,7 @@ accept_reload:
             }
             resident_notice_timers_update();
             level_forward_value_b_pal(300);
-            level_forward_value(150);
+            hud_show_bolts_for(150);
             hud_request_letterbox_bars();
             {
                 int remaining = g_modal_counter;
@@ -560,7 +560,7 @@ accept_reload:
             }
             resident_notice_timers_update();
             level_forward_value_b_pal(300);
-            level_forward_value(150);
+            hud_show_bolts_for(150);
             hud_request_letterbox_bars();
             {
                 int remaining = g_modal_counter;
@@ -594,7 +594,7 @@ accept_reload:
             break;
         }
         game_mode_begin(GAME_MODE_MENU, GAME_MODE_STAYS, phaseDialog->selection, 0, 0);
-        request_set_setting_b_pal(3);
+        game_mode_set_delay_pal(3);
         goto advance_modal_phase;
     case MESSAGE_QUESTION:
         phaseDialog = &g_modal_state;

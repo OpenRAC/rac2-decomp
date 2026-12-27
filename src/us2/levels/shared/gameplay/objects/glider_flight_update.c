@@ -480,7 +480,7 @@ void glider_flight_update_us2(Moby *obj)
             SpawnExplosionEffects(obj, &g_zero_vector_l08, 0, 0.0f, 0.0f, 0xA, 3, 0x10, 4.0f, 2.0f, 9.0f, 1.0f,
                           -1, 15.0f, 1, 1, -1, 0, 0x810001);
             g_hero.ship_moby = 0;
-            hero_record_play_counters();
+            hero_record_death();
         }
         break;
     }

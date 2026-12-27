@@ -120,7 +120,7 @@ void requirement_trigger_update(Moby *moby)
             break;
         notify = 0;
         if (trigger->item != -1) {
-            moby_mark_flag_and_append_to_list(trigger->item);
+            level_set_visited(trigger->item);
             if (trigger->item != 0x18)
                 snd_play_indexed(trigger->item);
             notify = 1;
@@ -144,7 +144,7 @@ void requirement_trigger_update(Moby *moby)
     case 4:
         played = 0;
         if (trigger->item != -1) {
-            moby_mark_flag_and_append_to_list(trigger->item);
+            level_set_visited(trigger->item);
             if (trigger->item != 0x18)
                 snd_play_indexed(trigger->item);
             played = 1;

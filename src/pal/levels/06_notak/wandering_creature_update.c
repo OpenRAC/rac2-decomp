@@ -75,7 +75,7 @@ void wandering_creature_update_l06_pal(Moby *obj)
         }
         break;
     case NOTAK_CREATURE_WAS_HIT:
-        flags = moby_dispatch_action_by_kind(obj,&vars->reaction.fade.timer);
+        flags = moby_update_hit_reaction(obj,&vars->reaction.fade.timer);
         if (flags & 1) moby_explode_and_remove_l06_pal(obj);
         else if (flags & 2) {
             if (vars->mood == 1) {
@@ -138,7 +138,7 @@ void wandering_creature_update_l06_pal(Moby *obj)
             vars->hit_angle = fast_arc_tan(vars->aim.position[0]-obj->position[0],vars->aim.position[1]-obj->position[1]);
             if (obj->next_seq!=8) anim_start_blended_pal(obj,8,3,5);
         }
-        moby_start_effect_from_entry(obj,vars->hit_angle);
+        moby_turn_to_yaw(obj,vars->hit_angle);
         if (moby_anim_passes_pal(obj,13.0f)) coll_test_hit_at_bone(obj,1,0x4000001,0,1,0,0.75f,(float)vars->info.damage,1.0f);
         if (obj->anim_flags&MOBY_ANIM_ENDED) moby_set_state(obj,NOTAK_CREATURE_CHASES,-1);
         break;

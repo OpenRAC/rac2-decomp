@@ -40,7 +40,7 @@ extern unsigned short g_target_lock_delay __attribute__((sda));
 extern float g_target_lock_range MACRO_ADDR, g_target_lock_cone MACRO_ADDR;
 extern float g_target_lock_aim_acceleration __attribute__((sda));
 extern float g_target_lock_aim_damping __attribute__((sda));
-extern void moby_collect_special_into_table(void),moby_save_and_clear_values(void),moby_restore_saved_values(void);
+extern void moby_collect_special_into_table(void),special_mobys_collision_off(void),special_mobys_collision_on(void);
 extern unsigned char *SelectCurrentOrPreferredTarget(void *,void *,float,float,float,float,float,void *);
 extern void hud_add_moby_marker(void *,float,unsigned int,void *,int,float,int,float,int);
 
@@ -65,7 +65,7 @@ void target_lock_on_update(Moby *object,AimState *state)
         state->mode=1;
         moby_collect_special_into_table();
     }
-    moby_save_and_clear_values();
+    special_mobys_collision_off();
     range=g_target_lock_range; cone=g_target_lock_cone;
     g_target_lock_range=35.0f;
     if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
@@ -185,5 +185,5 @@ void target_lock_on_update(Moby *object,AimState *state)
             state->held=0;
         }
     }
-    moby_restore_saved_values();
+    special_mobys_collision_on();
 }

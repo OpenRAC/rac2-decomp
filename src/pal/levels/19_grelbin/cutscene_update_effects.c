@@ -57,7 +57,7 @@ void cutscene_update_effects_l19_pal(void)
              * second pass and lands after that pointer, as in retail. */
             int id = MOBY_CLASS_TV_SCREENS;
             if (actor->oclass == id && g_current_map_index != 51 && actor->pvars)
-                math_store_angle_update_result(actor, (float *)(actor->pvars + 0xc), 0x80aaaad2, 0x80396464, 0.07330384f);
+                moby_pulse_glow(actor, (float *)(actor->pvars + 0xc), 0x80aaaad2, 0x80396464, 0.07330384f);
         }
     }
     if (g_current_map_index == LEVEL_GRELBIN) {

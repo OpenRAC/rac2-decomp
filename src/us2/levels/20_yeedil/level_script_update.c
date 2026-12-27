@@ -59,7 +59,7 @@ void level_script_update_us2(void *incoming)
                  * this constant out in its first pass, ahead of the object pointer. */
                 int wanted = MOBY_CLASS_TV_SCREENS;
                 if (object->oclass == wanted && g_current_map_index != 0x33 && object->pvars)
-                    math_store_angle_update_result(object,(float *)(object->pvars+0xC),
+                    moby_pulse_glow(object,(float *)(object->pvars+0xC),
                                       0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
             }
         }

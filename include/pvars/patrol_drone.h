@@ -77,7 +77,7 @@ typedef struct PatrolDroneVars {
     /* 0x42C */ s32 drone_flags;
     /* 0x430 */ f32 path_side;
     /* 0x434 */ f32 hit_radius;
-    /* 0x438 */ u8 pad_438[0x4];
+    /* 0x438 */ f32 radius;
     /* 0x43C */ f32 start_distance;
     /* 0x440 */ u8 is_first_frame;
     /* 0x441 */ u8 is_diving;

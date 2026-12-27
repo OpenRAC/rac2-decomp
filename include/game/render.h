@@ -292,7 +292,7 @@ extern void gfx_remove_dma_handlers(void);
 extern void gfx_render_frame_all_layers(void);
 extern void gfx_render_object_preview_to_texture(void);
 extern void gfx_run_early_draw_callbacks(void);
-extern void gfx_run_filter_over_all_slots(char *query);
+extern void func_00290A40(char *query);
 extern void gfx_run_final_draw_callbacks(void);
 extern void gfx_run_late_draw_callbacks(void);
 extern void gfx_run_overlay_draw_callbacks(void);

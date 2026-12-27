@@ -343,7 +343,7 @@
 #define g_str_trigger_debug_l22                      D_L22_002A6DB0
 #define g_ship_model_marker                          D_L22_003A6858
 #define level_init_player_params                     func_L22_002A8B98
-#define shop_get_entry_for_state                     func_L22_002A8CE0
+#define hero_get_idle_anim_l22                       func_L22_002A8CE0
 #define companion_update_carry_anim                  func_L22_002AA480
 #define hero_update_effect_slot                      func_L22_002AA678
 #define hero_update                                  func_L22_002AAA30
@@ -426,7 +426,7 @@
 #define spark_emit_random                            func_L22_003C9B60
 #define spark_lane_draw                              func_L22_003C9D48
 #define weapon_find_best_aim_target_l22              func_L22_003CCA50
-#define moby_init_flags_advance_state                func_L22_003D0840
+#define moby_hide_on_start                           func_L22_003D0840
 #define moby_explode                                 func_L22_003D4320
 #define moby_trigger_explosion                       func_L22_003D4428
 #define text_show_message_at_moby                    func_L22_003E87B8

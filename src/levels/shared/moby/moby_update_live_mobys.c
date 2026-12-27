@@ -8,7 +8,6 @@
 
 extern Moby *g_target_list_l00 __attribute__((nosda));
 extern char *g_moby_list_head_l00;
-extern char *D_L00_001B1EA8_1 __attribute__((sda));
 extern Moby *g_moby_pool_start_l00;
 
 /* Updates every live object in the table each frame. */
@@ -26,7 +25,7 @@ void moby_update_live_mobys(void)
             if (last != 0)
                 *(char **)(last + 0x28) = scan;
             else
-                D_L00_001B1EA8_1 = scan;
+                g_moby_list_head_l00 = scan;
             last = scan;
         }
     }

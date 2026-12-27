@@ -116,7 +116,7 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
         g_weapon_wheel_slot_seven_l04[1] = 0;
         moby->in_view = 1;
         moby->flags &= ~MOBY_HIDDEN;
-        moby_mark_flag_and_append_to_list(5);
+        level_set_visited(5);
         give_item(0x30);
         snd_play_indexed_pal(5);
         if (moby->mission != MISSION_NONE) {

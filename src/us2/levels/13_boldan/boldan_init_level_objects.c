@@ -26,7 +26,7 @@ void boldan_init_level_objects_us2(void) {
             int wanted = 0xFA0;
 
             if (mob->oclass == wanted && g_current_map_index != 0x33 && (unsigned int)mob->pvars != 0)
-                math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
+                moby_pulse_glow(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
         }
     }
     if (g_current_map_index == LEVEL_BOLDAN) {

@@ -25,6 +25,7 @@
 #include "structs/camera.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "structs/area.h"
 
 extern void DeleteMoby(void *object);
 extern void SetDeathBits(struct Moby *moby, int flags, int);
@@ -462,7 +463,7 @@ void moby_set_group_state_timer(unsigned char *owner) {
 }
 
 extern int g_current_map_index[] __attribute__((sda));
-extern char *g_areas_l02 __attribute__((sda));
+extern AreaList *g_areas_l02 __attribute__((sda));
 extern char g_spherical_world_center_l02[] __attribute__((sda));
 extern void chickenbot_alert_group(void *);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
@@ -470,7 +471,7 @@ extern int weapon_select_aim_target(void *, int, float, float, int, int);
 /* Sets up an enemy when it first appears, with its speed, size and turn limits. Then it checks hits and plays its starting animation. */
 void enemy_init(Moby *obj) {
     ChickenbotVars *vars = obj->pvars;
-    char *entry;
+    AreaList *entry;
     int hit;
     if (obj->state == 0) {
         if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY) {
@@ -488,9 +489,9 @@ void enemy_init(Moby *obj) {
             DeleteMoby(obj);
             return;
         }
-        entry = g_areas_l02 + vars->aim_target * 0x30;
-        if (*(short *)(entry + 0x30)) {
-            vars->move.area_path = vars->path = **(int **)(entry + 0x3c);
+        entry = AREA_LIST_AT(g_areas_l02, vars->aim_target);
+        if (entry->areas[0].path_count) {
+            vars->move.area_path = vars->path = entry->areas[0].paths[0];
         } else vars->path = -1;
         vars->body_scale = math_random_float_range(1.0f, 1.333f);
         obj->scale = obj->pclass->scale * vars->body_scale;
@@ -556,7 +557,7 @@ int moby_run_entry_hook_by_mode(Moby *moby, char *target, int mode) {
     else if (mode == 0)
         result = moby_turn_toward_target_l01(moby, target);
     else
-        result = moby_turn_toward_target_and_step(moby, target, vars->unk_31C);
+        result = moby_turn_toward_target_and_step(moby, target, vars->weave_angle);
     return result;
 }
 
@@ -690,9 +691,9 @@ void chickenbot_update_group_pulse_color(Moby *owner) {
     phase = FastAddRotations(vars->angle, PER_SEC(DEG(720)));
     vars->angle = phase;
     phase = FastSin(phase);
-    vars->unk_32C = phase * 0.5f + 0.5f;
-    owner->glow_color = FastTweenColor(color_pair.a, color_pair.b, vars->unk_32C);
-    if (vars->unk_330 != g_level_frame_count_l02) {
+    vars->glow_pulse = phase * 0.5f + 0.5f;
+    owner->glow_color = FastTweenColor(color_pair.a, color_pair.b, vars->glow_pulse);
+    if (vars->pulse_frame != g_level_frame_count_l02) {
         for (cursor = g_moby_group_lists_l02[owner->group];
              owner->group != MOBY_NO_GROUP && owner->group <= g_moby_group_count_l02 && cursor != 0 &&
              ((cursor != 0 && (short)cursor[-1] >= 0) || cursor == (unsigned short *)g_moby_group_lists_l02[owner->group]);

@@ -35,8 +35,8 @@ void lift_keep_height_pal(Moby *moby)
             if (step > max_step) step = 0.20000002f;
             else if (step < -max_step) step = -max_step;
             moby->position[1] += step;
-            state->unk_054 = 0.0f;
-            state->phase += step;
+            state->push.velocity[1] = 0.0f;
+            state->push.position[1] += step;
         }
     }
     if (lift->position[2] > 199.7f) {
@@ -47,8 +47,8 @@ void lift_keep_height_pal(Moby *moby)
             if (step > max_step) step = 0.20000002f;
             else if (step < -max_step) step = -max_step;
             moby->position[1] += step;
-            state->unk_054 = 0.0f;
-            state->phase += step;
+            state->push.velocity[1] = 0.0f;
+            state->push.position[1] += step;
         }
     }
     if (lift->position[2] > 202.0f && lift->position[2] < 204.0f && g_hero.ground_moby == lift) {
@@ -63,7 +63,7 @@ void lift_keep_height_pal(Moby *moby)
     }
     if (IsPointInCuboid(moby->position, state->cuboid_index)) {
         moby->position[2] = lift->position[2] + g_lift_height_offset;
-        state->base_z = moby->position[2];
-        state->unk_058 = 0.0f;
+        state->push.position[2] = moby->position[2];
+        state->push.velocity[2] = 0.0f;
     }
 }

@@ -76,17 +76,17 @@ void UpdateJobaPurchaseController(Moby *object) {
         if ((&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price < g_player_bolts) {
             moby_set_state(object, 4, -1);
         } else if (hero_is_reachable_for_count(object, 10, 2.5f)) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_FOR_THE_LEVITATOR, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key(object);
         }
         break;
     case 4:
         if (g_player_bolts < (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             moby_set_state(object, 3, -1);
         } else if (hero_is_reachable_for_count(object, 10, 2.5f)) {
-            module_call_table_handler(180);
+            hud_show_bolts_for_l00(180);
             text_print_localized_formatted(TEXT_BUY_LEVITATOR_FOR_BOLTS, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key(object);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l11, 0x6C)) {
@@ -108,7 +108,7 @@ void UpdateJobaPurchaseController(Moby *object) {
             if (object->group != MOBY_NO_GROUP) moby_set_group_command(object->group, 1);
             if (!g_has_levitator) {
                 g_player_bolts = g_player_bolts - (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
-                module_call_table_handler(180);
+                hud_show_bolts_for_l00(180);
                 give_item(8);
             }
             index = vars->linked_moby;

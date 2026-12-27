@@ -83,9 +83,9 @@ void hero_grabber_update(Moby *moby)
         if (vars->is_pulling && !math_random_int_below(11)) vars->rumble = actuator_play_pattern(5);
         if (vars->frame < 46.0f && frame > 46.0f) {
             if (vars->is_pulling) {
-                if (g_hero.health.hp < 2) hero_record_play_counters();
+                if (g_hero.health.hp < 2) hero_record_death();
                 else {
-                    part_init_effect_record(scratch.query, moby, 1, (float)vars->info.damage);
+                    hit_info_init(scratch.query, moby, 1, (float)vars->info.damage);
                     QueueMobyImpact(g_hero.moby, scratch.query);
                 }
                 g_hero.hide_hero = 0;

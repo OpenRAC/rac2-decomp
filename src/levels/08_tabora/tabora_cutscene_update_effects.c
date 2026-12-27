@@ -62,7 +62,7 @@ void tabora_cutscene_update_effects(void) {
             if (moby && moby->oclass==0xE29 /* moby class 3625 */) moby->flags |= 0x800;
             if (moby->oclass==MOBY_CLASS_PLAYER_SHIP) ship_update_parts(moby);
             if (moby && moby->oclass==MOBY_CLASS_TV_SCREENS && moby->pvars)
-            math_store_angle_update_result(moby,(moby->pvars)+12,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
+            moby_pulse_glow(moby,(moby->pvars)+12,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
         }
     }
     if (g_current_map_index != LEVEL_TABORA) return;

@@ -93,8 +93,8 @@ run:
         qcopy(state->target.eased, follow);
         qcopy(state, camera_position);
         qcopy(state->collision.eye, camera_position);
-        *(int *)&snap->pull_in = 0;
-        *(int *)((char *)reset + 0x14) = 0;
+        snap->pull_in = 0;
+        reset->tilt = 0;
         reset->look_height = follow->look_height;
         {
             float zero = reset->tilt;

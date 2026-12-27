@@ -95,7 +95,8 @@ typedef struct ThreePartTurretVars {
     /* 0x2A0 */ u8 pad_2A0[0xB0];
     /* 0x350 */ Vec4 home;
     /* 0x360 */ f32 unk_360[4];
-    /* 0x370 */ u8 pad_370[0x20];
+    /* 0x370 */ f32 glow_position_a[4];
+    /* 0x380 */ f32 glow_position_b[4];
     /* 0x390 */ f32 unk_390;
     /* 0x394 */ u8 pad_394[0x4];
     /* 0x398 */ s32 unk_398;

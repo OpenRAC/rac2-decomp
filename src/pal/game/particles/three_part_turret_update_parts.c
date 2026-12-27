@@ -72,8 +72,8 @@ void three_part_turret_update_parts_pal(Moby *object)
         vars->sound = -1;
     }
     gfx_update_color_fade_pal(object, (char *)vars + 0x50);
-    FastDecTimer((char *)vars + 0x240);
-    FastDecTimer((char *)vars + 0x242);
+    FastDecTimer(&vars->unk_240);
+    FastDecTimer(&vars->unk_242);
     if (object->state_time < 0xFFFF)
         object->state_time += 1;
 }

@@ -42,7 +42,7 @@ void trigger_list_check_hero_pal(Moby *moby)
             hero_state = (unsigned char *)g_hero.motion.pos - 0x80;
             if (hero_state->vehicle_mode != 0) {
                 FadeToBlack(8);
-                hero_record_play_counters();
+                hero_record_death();
             } else if (hero_state->state.current != HERO_STATE_FATAL_FALL) {
                 hero_set_move_state_l00_pal(0x74, 1);
             }
@@ -54,7 +54,7 @@ void trigger_list_check_hero_pal(Moby *moby)
             if (IsPointInCuboid(g_hero.motion.pos, cuboid) == 0)
                 continue;
             FadeToBlack(8);
-            hero_record_play_counters();
+            hero_record_death();
         }
         break;
     }

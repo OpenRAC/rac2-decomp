@@ -27,8 +27,8 @@ extern int g_player_view_mode_l10 __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
 extern void cloud_destroy_leftover_objects(void);
 extern void cloud_spawn_objects(int, int);
-extern int g_hud_blink_timer_first __attribute__((sda));
-extern int g_hud_blink_timer_second __attribute__((sda));
+extern int g_turret_destroyed_text_timer __attribute__((sda));
+extern int g_turret_repaired_text_timer __attribute__((sda));
 extern int g_no_first_completion_flag __attribute__((sda));
 extern int g_feltzin_challenge_data_l10 __attribute__((sda));
 extern int g_state_frame_count __attribute__((sda));
@@ -59,8 +59,8 @@ void mission_first_update(Moby *object)
         union { VecQuad q; float f[4]; } av, bv;
         g_player_view_mode_l10 = 0;
         g_mission_initialized = 1;
-        g_hud_blink_timer_first = 0;
-        g_hud_blink_timer_second = 0;
+        g_turret_destroyed_text_timer = 0;
+        g_turret_repaired_text_timer = 0;
         music_Unpause();
         space_reset_enemy_kinds();
         space_set_no_enemies(0);
@@ -87,16 +87,16 @@ void mission_first_update(Moby *object)
                 mission_store_completion_counts();
                 MemcardSave(0,-1);
                 g_feltzin_challenge_data_l10--;
-                moby_switch(&g_moby_pool_start_l10[*(int *)&vars->unk_2C],1);
+                moby_switch(&g_moby_pool_start_l10[*(int *)&vars->next_moby],1);
                 g_state_frame_count = 0;
                 g_no_first_completion_flag = 0;
                 space_set_ship_stopped(1);
-                moby_mark_flag_and_append_to_list(12);
+                level_set_visited(12);
             }
         } else if (fast_dec_word_timer(&vars->timer_58)) {
             hrugis_finish_mission_reward(object,0);
-            g_hud_blink_timer_first = 0;
-            g_hud_blink_timer_second = 0;
+            g_turret_destroyed_text_timer = 0;
+            g_turret_repaired_text_timer = 0;
         }
     }
 }

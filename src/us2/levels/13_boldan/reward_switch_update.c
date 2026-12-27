@@ -121,7 +121,7 @@ void reward_switch_update_us2(Moby *moby)
             break;
         notify = 0;
         if (vars->item != -1) {
-            moby_mark_flag_and_append_to_list(vars->item);
+            level_set_visited(vars->item);
             if (vars->item != 0x18)
                 snd_play_indexed_us2(vars->item);
             notify = 1;
@@ -145,7 +145,7 @@ void reward_switch_update_us2(Moby *moby)
     case 4:
         played = 0;
         if (vars->item != -1) {
-            moby_mark_flag_and_append_to_list(vars->item);
+            level_set_visited(vars->item);
             if (vars->item != 0x18)
                 snd_play_indexed_us2(vars->item);
             played = 1;

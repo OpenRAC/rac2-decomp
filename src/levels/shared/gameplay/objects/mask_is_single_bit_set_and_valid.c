@@ -85,13 +85,13 @@ void anim_start_slot(Moby *moby, int slot) {
     int bit;
     if ((int)animState->pvars != 0) return;
     if ((int)animState->pclass != -1) return;
-    if (slot == vars->unk_4E8) return;
+    if (slot == vars->anim_slot) return;
     bit = 1 << slot;
     { u8 *entry = (u8 *)vars + slot * 4; *(int *)&animState->pclass = (*(int *)(entry + 0x480) & 0x3fff) + 2000; }
     animState->next = 0;
-    vars->unk_4E8 = slot;
-    vars->unk_4E4 = 1800;
-    vars->unk_4E0 |= bit;
+    vars->anim_slot = slot;
+    vars->anim_slot_timer = 1800;
+    vars->anim_slots_used |= bit;
 }
 
 /* Arm one animation slot in the range [a1, a2]: a random slot of the range is
@@ -113,7 +113,7 @@ void anim_start_free_slot_in_range(Moby *moby, int first, int last) {
     offset = math_random_int_below(count);
     for (i = 0; i < count; i++) {
         int slot = first + offset;
-        if (((ctl->unk_4E0 >> slot) ^ 1) & 1) {
+        if (((ctl->anim_slots_used >> slot) ^ 1) & 1) {
             anim_start_slot(moby, slot);
             return;
         }
@@ -121,11 +121,11 @@ void anim_start_free_slot_in_range(Moby *moby, int first, int last) {
     }
     i = 0;
     if (count > 0) {
-        int mask = ctl->unk_4E0;
+        int mask = ctl->anim_slots_used;
         for (; i < count; i++) {
             mask &= ~(1 << (first + i));
         }
-        ctl->unk_4E0 = mask;
+        ctl->anim_slots_used = mask;
     }
     anim_start_slot(moby, first + offset);
 }

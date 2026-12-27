@@ -5,11 +5,11 @@
 #include "structs/vector.h"
 
 
-extern int g_requested_setting_b __attribute__((sda));
+extern int g_game_mode_delay __attribute__((sda));
 
-/* Stores a value in a second global setting. */
-void request_set_setting_b_pal(int value) {
-    g_requested_setting_b = value;
+/* Waits so many frames before a requested game mode starts. */
+void game_mode_set_delay_pal(int value) {
+    g_game_mode_delay = value;
 }
 
 

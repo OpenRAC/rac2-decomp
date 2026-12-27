@@ -302,7 +302,7 @@ void guard_update_l13_pal(Moby *moby)
     case GUARD_IS_HIT: {
         s32 r;
         Moby *other_moby;
-        r = moby_dispatch_action_by_kind(moby, &vars->reaction);
+        r = moby_update_hit_reaction(moby, &vars->reaction);
         if (r & 1) {
             SetDeathBits_pal(moby, 0, 3);
             part_queue_moby_for_glow(moby, 0, 0);
@@ -687,7 +687,7 @@ void guard_update_l13_pal(Moby *moby)
                     moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
             } else {
-                hit_moby = *(u8 * *)&g_collision_hit_l13.moby;
+                hit_moby = g_collision_hit_l13.moby;
                 if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby->oclass == MOBY_CLASS_DECAYING_ENEMY
                                  || hit_moby == vars->aim.moby)) {
                     if (moby->next_seq != 5) {
@@ -754,7 +754,7 @@ void guard_update_l13_pal(Moby *moby)
                 moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
             }
         } else {
-            hit_moby = *(u8 * *)&g_collision_hit_l13.moby;
+            hit_moby = g_collision_hit_l13.moby;
             if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == vars->aim.moby
                              || hit_moby->oclass == MOBY_CLASS_DECAYING_ENEMY || hit_moby->oclass == MOBY_CLASS_EXPLODING_ENEMY
                              || hit_moby->oclass == MOBY_CLASS_CRATE || hit_moby->oclass == 0x10CE
@@ -796,7 +796,7 @@ void guard_update_l13_pal(Moby *moby)
         break;
     }
     case GUARD_SHOOTS_KNEELING:
-        moby_start_effect_from_entry(moby, fast_arc_tan(vars->aim.moby->position[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(vars->aim.moby->position[0] - moby->position[0],
                                              vars->aim.moby->position[1] - moby->position[1]));
         if (vars->on_curved_ground != 0) {
             moby_turn_toward_hero_pal(moby);
@@ -844,7 +844,7 @@ void guard_update_l13_pal(Moby *moby)
                     moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
             } else {
-                hit_moby = *(u8 * *)&g_collision_hit_l13.moby;
+                hit_moby = g_collision_hit_l13.moby;
                 if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == vars->aim.moby
                                  || hit_moby->oclass == MOBY_CLASS_DECAYING_ENEMY || hit_moby->oclass == MOBY_CLASS_EXPLODING_ENEMY
                                  || hit_moby->oclass == MOBY_CLASS_CRATE || hit_moby->oclass == 0x10CE
@@ -865,7 +865,7 @@ void guard_update_l13_pal(Moby *moby)
         break;
     }
     case GUARD_SHOOTS:
-        moby_start_effect_from_entry(moby, fast_arc_tan(vars->aim.moby->position[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(vars->aim.moby->position[0] - moby->position[0],
                                              vars->aim.moby->position[1] - moby->position[1]));
         if (vars->on_curved_ground != 0) {
             moby_turn_toward_hero_pal(moby);
@@ -896,7 +896,7 @@ void guard_update_l13_pal(Moby *moby)
         }
         break;
     case GUARD_SHOOTS_FROM_VEHICLE:
-        moby_start_effect_from_entry(moby, fast_arc_tan(vars->aim.moby->position[0] - moby->position[0],
+        moby_turn_to_yaw(moby, fast_arc_tan(vars->aim.moby->position[0] - moby->position[0],
                                              vars->aim.moby->position[1] - moby->position[1]));
         if (vars->on_curved_ground != 0) {
             moby_turn_toward_hero_pal(moby);
@@ -1000,7 +1000,7 @@ int guard_init_check_pal(Moby *obj) {
             obj->collision=0; obj->flags=(obj->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
             moby_set_state(obj, GUARD_STANDS, GUARD_ABSENT);
         }
-        vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f); vars->info.unk_09=1;
+        vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f); vars->info.is_living=1;
     }
     if (obj->in_view && fast_vec_dist(obj->position,g_camera_l13.pos)<24.0f) { moby_update_ground_check(obj); obj->shadow_range=22; }
     if (moby_apply_damage_to_object_pal(obj,&vars->reaction.fade.timer,0)) guard_alert_nearby((u8 *)obj);

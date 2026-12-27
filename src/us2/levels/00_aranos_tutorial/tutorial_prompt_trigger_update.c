@@ -19,7 +19,7 @@
 
 extern UsageStat g_subtitle_history[];
 extern unsigned short g_tutorial_flag_third[],g_tutorial_flag_first[],g_tutorial_flag_second[];
-extern int g_player_stats __attribute__((sda)),g_menu_choice_table __attribute__((sda));
+extern int g_player_stats __attribute__((sda)),g_chosen_items __attribute__((sda));
 extern unsigned char *g_moby_list_head_l00 __attribute__((sda));
 extern SubtitleState g_subtitle_state_l00;
 
@@ -41,11 +41,11 @@ void tutorial_prompt_trigger_update_us2(Moby *object) {
         }
         if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_00) && !g_subtitle_state_l00.state && g_subtitle_state_l00.pending==-1 && !g_subtitle_history[2].count) subtitle_request_voice_line(0x9ab,2);
         if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_04) && !g_subtitle_state_l00.state && g_subtitle_state_l00.pending==-1 && !g_subtitle_history[3].count && !g_subtitle_history[4].count) {
-            if(g_menu_choice_table==30) subtitle_request_voice_line(0x9ac,3);
-            else if(g_menu_choice_table==42) subtitle_request_voice_line(0x9ad,4);
+            if(g_chosen_items==30) subtitle_request_voice_line(0x9ac,3);
+            else if(g_chosen_items==42) subtitle_request_voice_line(0x9ad,4);
         }
         if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_0C) && !g_subtitle_state_l00.state && g_subtitle_state_l00.pending==-1 && !g_subtitle_history[7].count && !g_subtitle_history[8].count && !g_subtitle_history[9].count && moby_count_group_not_in_state(zones->watched_group,-1)) {
-            if(g_menu_choice_table==42) subtitle_request_voice_line(0x9b0,7);
+            if(g_chosen_items==42) subtitle_request_voice_line(0x9b0,7);
             else if(g_tutorial_flag_third[0]) subtitle_request_voice_line(0x9b1,8);
             else subtitle_request_voice_line(0x9b2,9);
         }

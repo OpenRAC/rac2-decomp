@@ -43,7 +43,7 @@ void gorn_ship_init_pal(Moby *moby)
     char *joint17_offset = &state->joint17_matrix[12];
     char *joint19_offset = &state->joint19_matrix[12];
     char *position = moby->position;
-    motion_data = moby_get_motion_data((unsigned char *)moby);
+    motion_data = moby_get_flight_motion((unsigned char *)moby);
     motion_data->max_health = FloatToInt(150.0f);
     space_enemy_spawn_pal(moby, 1);
     state->info.health = 150.0f;

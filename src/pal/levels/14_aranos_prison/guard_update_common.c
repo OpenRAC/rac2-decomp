@@ -9,6 +9,7 @@
 
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/area.h"
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_apply_damage_to_object_pal(char *object, char *state, int special);
 extern void group_marker_alert_guards(unsigned char *);
@@ -16,7 +17,7 @@ extern int weapon_select_aim_target(char *self, int index, void *point, int forc
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_spherical_world_l14;
 extern float g_guard_frame_scale __attribute__((sda));
-extern char *g_areas_l14[] __attribute__((sda));
+extern AreaList *g_areas_l14[] __attribute__((sda));
 extern char g_spherical_world_center_l14[] __attribute__((sda));
 extern CameraSystem g_camera_l14;
 
@@ -44,9 +45,9 @@ void guard_update_common_pal(Moby *self)
             return;
         }
         {
-            char *entry = g_areas_l14[0] + vars->entry * 0x30;
-            if (*(short *)((u8 *)entry + 0x30) != 0) {
-                vars->move.area_path = vars->path = **(int **)(entry + 0x3C);
+            AreaList *entry = AREA_LIST_AT(g_areas_l14[0], vars->entry);
+            if (entry->areas[0].path_count != 0) {
+                vars->move.area_path = vars->path = entry->areas[0].paths[0];
             } else {
                 vars->path = -1;
             }

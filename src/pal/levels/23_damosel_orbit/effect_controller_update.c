@@ -8,7 +8,7 @@
 /* The private data of the object, as far as this file uses it. */
 
 /* the same word read through an absolute access */
-extern u8 *D_L23_001B1484_2;
+extern u8 *g_mothership_boss_moby;
 
 extern s16 g_effect_sound_handle_a __attribute__((sda));
 
@@ -42,7 +42,7 @@ void effect_controller_update_pal(Moby *moby) {
     EffectVars *payload = moby->pvars;
 
     effect_controller_init_link_table(moby);
-    if (D_L23_001B1484_2 != 0) {
+    if (g_mothership_boss_moby != 0) {
         if (mothership_is_held() != 0) {
             gfx_add_draw_callback_first(gfx_draw_spinning_star_quads, moby);
         } else if (mothership_is_blast_timer_running() != 0) {

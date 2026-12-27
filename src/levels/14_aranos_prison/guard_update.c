@@ -73,7 +73,7 @@ void guard_update_l14(Moby *moby) {
         }
         break;
     case PRISON_GUARD_WAS_HIT:
-        flags=moby_dispatch_action_by_kind(moby,&vars->reaction);
+        flags=moby_update_hit_reaction(moby,&vars->reaction);
         if (flags&1) moby_explode_and_remove_l02(moby);
         else if (flags&2) {
             if (vars->sees_target==1) moby_set_state(moby,PRISON_GUARD_CHASES,PRISON_GUARD_FIGHTS);
@@ -183,7 +183,7 @@ void guard_update_l14(Moby *moby) {
             vars->attack_angle=fast_arc_tan(vars->aim.position[0]-moby->position[0],vars->aim.position[1]-moby->position[1]);
             if (moby->next_seq!=8) anim_start_blended(moby,8,2,10);
         }
-        moby_start_effect_from_entry(moby,vars->attack_angle);
+        moby_turn_to_yaw(moby,vars->attack_angle);
         if (moby_anim_passes(moby,13.0f)) {
             Moby *target=vars->aim.moby;
             int play=1;

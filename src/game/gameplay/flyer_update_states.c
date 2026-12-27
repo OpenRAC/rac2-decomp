@@ -138,7 +138,7 @@ typedef struct {
 
 extern CameraSystem g_camera;
 
-extern int moby_dispatch_action_by_kind(char *, char *);
+extern int moby_update_hit_reaction(char *, char *);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern void SetDeathBits(void *, int, int);
 extern void DeleteMoby(void *);
@@ -172,7 +172,7 @@ void flyer_update_states(Moby *self)
         if (vars->sees_target==1 && fast_dec_word_timer(&vars->timer_2A4) && vars->can_attack) {
             if (vars->launch_path==-1) {
                 moby_set_state(self,PATH_WALKER_STARTS_BLADES,PATH_WALKER_FIGHTS);
-                self->position[2]=vars->unk_28C;
+                self->position[2]=vars->lowest_z;
                 if (self->next_seq!=2) anim_start_blended(self,2,0,5);
             } else moby_set_state(self,PATH_WALKER_FOLLOWS_PATH,PATH_WALKER_FIGHTS);
         } else if (vars->was_hit) {
@@ -189,7 +189,7 @@ void flyer_update_states(Moby *self)
             if (vars->launch_path!=-1) moby_set_state(self,PATH_WALKER_FOLLOWS_PATH,PATH_WALKER_FIGHTS);
             else {
                 moby_set_state(self,PATH_WALKER_STARTS_BLADES,PATH_WALKER_FIGHTS);
-                self->position[2]=vars->unk_28C;
+                self->position[2]=vars->lowest_z;
                 if (self->next_seq!=2) anim_start_blended(self,2,0,5);
             }
         }
@@ -205,7 +205,7 @@ void flyer_update_states(Moby *self)
         }
         break;
     case PATH_WALKER_WAS_HIT:
-        flags=moby_dispatch_action_by_kind(self,&vars->reaction);
+        flags=moby_update_hit_reaction(self,&vars->reaction);
         if (flags&1) {
             n=vars->voice;
             if (n!=-1) {
@@ -236,10 +236,10 @@ void flyer_update_states(Moby *self)
         if (self->state_time>=26) {
             if (self->next_seq) anim_start_blended(self,0,0,5);
             moby_set_state(self,PATH_WALKER_HOVERS,-1);
-            self->position[2]=vars->unk_28C;
+            self->position[2]=vars->lowest_z;
         } else {
             f=FastSin((float)self->state_time*0.12566361f)*0.02f;
-            if (self->position[2]>vars->unk_28C) self->position[2]-=f;
+            if (self->position[2]>vars->lowest_z) self->position[2]-=f;
             else self->position[2]+=f;
         }
         break;
@@ -247,7 +247,7 @@ void flyer_update_states(Moby *self)
         path=(char *)g_paths[vars->launch_path];
         if (vars->path_point>=path->count) {
             vars->launch_path=-1;
-            vars->unk_28C=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
+            vars->lowest_z=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,PATH_WALKER_CHASES,-1);
         } else {
             qcopy(target,&path->points[vars->path_point]);
@@ -259,7 +259,7 @@ void flyer_update_states(Moby *self)
                 vars->move.speed-=PER_SEC_SQ(8);
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
-            vars->unk_28C=self->position[2];
+            vars->lowest_z=self->position[2];
             light_moby_from_zones(self);
         }
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
@@ -309,7 +309,7 @@ void flyer_update_states(Moby *self)
         }
         break;
     }
-    if (self->state!=PATH_WALKER_FOLLOWS_PATH && self->behavior==PATH_WALKER_FIGHTS && self->position[2]<vars->unk_28C) self->position[2]=vars->unk_28C;
+    if (self->state!=PATH_WALKER_FOLLOWS_PATH && self->behavior==PATH_WALKER_FIGHTS && self->position[2]<vars->lowest_z) self->position[2]=vars->lowest_z;
     flyer_tick_timers(self);
 }
 
@@ -347,7 +347,7 @@ void hover_enemy_init(Moby *self)
     d->info.weight=3;
     d->reaction.state=17;
     d->reaction.behavior=HOVER_ENEMY_IS_HIT;
-    d->reaction.area_path=*(s32 *)&d->unk_220[80];
+    d->reaction.area_path=d->area_path;
     d->reaction.air_anim=13;
     d->reaction.big_hit=0.3f;
     d->reaction.small_hit=0.05f;
@@ -358,7 +358,7 @@ void hover_enemy_init(Moby *self)
     d->reaction.height=0.5f;
     d->reaction.bounce=0.4f;
     d->reaction.speed=PER_SEC(6);
-    if ((float)*(s32 *)&d->unk_2E4[4]>0.0f) d->reaction.min_height=(float)*(s32 *)&d->unk_2E4[4];
+    if ((float)d->min_height>0.0f) d->reaction.min_height=(float)d->min_height;
     d->move.gravity=0.0f;
     d->move.max_slope=DEG(720);
     d->move.radius=0.8f;
@@ -368,28 +368,28 @@ void hover_enemy_init(Moby *self)
     d->move.walk_angle=DEG(30);
     d->move.flags|=5;
     moby_set_controller_speed_limits(self,0.0033333334f,PER_SEC(6),DEG_PER_SEC(4),PER_SEC(DEG(360)));
-    qcopy(d->unk_220,self->position);
-    *(f32 *)&d->unk_220[16]=1.0f;
-    *(f32 *)&d->unk_220[28]=3.0f;
-    *(f32 *)&d->unk_220[32]=10.0f;
-    *(s32 *)&d->unk_2D4[4]=math_random_int_range(120,700);
-    *(f32 *)d->unk_294*=0.017453294f;
-    d->unk_220[48]=176;
-    d->unk_220[49]=128;
-    d->unk_220[50]=64;
+    qcopy(d->home,self->position);
+    d->unk_230=1.0f;
+    d->unk_23C=3.0f;
+    d->unk_240=10.0f;
+    d->sound_delay=math_random_int_range(120,700);
+    d->turn_angle*=0.017453294f;
+    d->light_r=176;
+    d->light_g=128;
+    d->light_b=64;
     d->hover_sound=1;
-    *(f32 *)&d->unk_2B0[12]=0.0f;
+    d->unk_2BC=0.0f;
     d->air_frames=0;
-    qcopy(d->unk_340,self->position);
+    qcopy(d->last_position,self->position);
     d->height_velocity=0.0f;
     d->claw_hits=0;
-    *(s32 *)d->unk_2CC=0;
+    d->unk_2CC=0;
     d->launched=0;
-    moby_transform_joint_to_world(self,0,&d->unk_2E4[12]);
-    qcopy(d->joint_0,&d->unk_2E4[12]);
-    *(f32 *)&d->unk_2E4[20]+=20.0f;
-    if (CollLine(d->joint_0,&d->unk_2E4[12],0,self,0))
-        *(f32 *)&d->unk_2E4[20]=g_collision_hit.point.f[2];
+    moby_transform_joint_to_world(self,0,d->ground_ray);
+    qcopy(d->joint_0,d->ground_ray);
+    d->ground_ray[2]+=20.0f;
+    if (CollLine(d->joint_0,d->ground_ray,0,self,0))
+        d->ground_ray[2]=g_collision_hit.point.f[2];
     d->move.flags|=4;
     self->flags|=0x100;
     d->move.max_slope=DEG(720);
@@ -417,7 +417,7 @@ void hover_enemy_tick_timers(Moby *object)
     FastDecTimer(data->attack_delay);
     if (object->state_time < 65535)
         object->state_time++;
-    joint_turn_set_cheat_scale(object, data->unk_380, 5, 1, 2.0f);
+    joint_turn_set_cheat_scale(object, &data->head_turn, 5, 1, 2.0f);
 }
 
 /* Draws the glow effects of the hovering enemy. */
@@ -553,9 +553,9 @@ void three_part_turret_draw_effects(Moby *self)
     if (mode == 4 || mode == 5 || (unsigned char)(s8)self->behavior == 2 || mode == 10)
         gfx_draw_beam_quad_between_points(self);
 
-    gfx_draw_facing_glow_flare(self, (char *)data + 0x370, 0x41DE, 0x10000000, 0x20000000, 0.125f);
-    gfx_draw_facing_glow_flare(self, (char *)data + 0x380, 0x00800000, 0x10000000, 0x30000000, 0.125f);
-    gfx_draw_facing_glow_flare(self, (char *)data + 0x390, 0x00800000, 0x10000000, 0x30000000, 0.125f);
+    gfx_draw_facing_glow_flare(self, data->glow_position_a, 0x41DE, 0x10000000, 0x20000000, 0.125f);
+    gfx_draw_facing_glow_flare(self, data->glow_position_b, 0x00800000, 0x10000000, 0x30000000, 0.125f);
+    gfx_draw_facing_glow_flare(self, &data->unk_390, 0x00800000, 0x10000000, 0x30000000, 0.125f);
 
     gfx_draw_facing_glow_two_textures(self, data->target_270->position, 0.075f, 0x204080, 0x204080);
     gfx_draw_facing_glow_two_textures(self, data->target_274->position, 0.075f, 0x204080, 0x204080);

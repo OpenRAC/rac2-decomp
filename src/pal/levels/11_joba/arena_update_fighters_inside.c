@@ -87,7 +87,7 @@ void arena_update_fighters_inside_pal(Moby *object) {
         }
     }
     if (arena_is_target_outside(object, g_hero.moby, 1))
-        hero_record_play_counters();
+        hero_record_death();
 }
 
 

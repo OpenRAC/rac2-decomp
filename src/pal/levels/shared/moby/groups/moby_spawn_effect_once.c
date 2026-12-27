@@ -18,7 +18,7 @@ void moby_spawn_effect_once_pal(Moby *moby)
     SpaceEnemyAndVars *s1 = moby->pvars;
     FlightMotion *motion;
 
-    motion = moby_get_motion_data(moby);
+    motion = moby_get_flight_motion(moby);
     if (motion == 0)
         return;
     if (motion->target == 0)

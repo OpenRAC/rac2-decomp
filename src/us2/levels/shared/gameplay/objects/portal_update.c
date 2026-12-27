@@ -85,7 +85,7 @@ void portal_update_us2(Moby *obj) {
                 req_launch_queued(&g_request_queue_l02);
                 cutscene_set_end_callback(moby_call_helper_two_one, obj);
                 g_hero.vent_updraft = 0;
-                moby_mark_flag_and_append_to_list(4);
+                level_set_visited(4);
                 moby_set_state(obj, 3, -1);
             }
         }

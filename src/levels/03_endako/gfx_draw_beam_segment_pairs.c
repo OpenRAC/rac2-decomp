@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/timed_effect.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -25,37 +26,12 @@
  */
 #include "structs/moby.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct EndakoGfxDrawVars {
-    /* 0x00 */ u8 pad_00[0x38];
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ u8 pad_3C[0x4];
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ s32 unk_48;
-    /* 0x4C */ s32 unk_4C;
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ s32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ f32 unk_74;
-    /* 0x78 */ f32 unk_78;
-    /* 0x7C */ f32 unk_7C;
-    /* 0x80 */ u8 pad_80[0x5C];
-    /* 0xDC */ s32 unk_DC;
-} EndakoGfxDrawVars;
-
 extern void gfx_draw_glow_ribbon(s8 *, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern s8 g_beam_strand_points[];
 
 /* Draws four pairs of beam or ray segments for an object, one pair per step, using values from its private data. */
 void gfx_draw_beam_segment_pairs(Moby *moby) {
-    EndakoGfxDrawVars *vars;
+    TimedEffectVars *vars;
     s32 i;
     s32 table_low;
     s32 table_high;
@@ -65,8 +41,8 @@ void gfx_draw_beam_segment_pairs(Moby *moby) {
     vars = moby->pvars;
     table_high = table_low + 0x400;
     do {
-        gfx_draw_glow_ribbon(moby, ((vars->unk_DC + i) << 8) + table_low, vars->unk_38, vars->unk_40, vars->unk_60, vars->unk_44, vars->unk_64, vars->unk_50, vars->unk_70, vars->unk_54, vars->unk_74, 0.9f);
-        gfx_draw_glow_ribbon(moby, ((vars->unk_DC + i) << 8) + table_high, vars->unk_38, vars->unk_48, vars->unk_68, vars->unk_4C, vars->unk_6C, vars->unk_58, vars->unk_78, vars->unk_5C, vars->unk_7C, 0.1f);
+        gfx_draw_glow_ribbon(moby, ((vars->first_ribbon + i) << 8) + table_low, vars->point_count, vars->look.core_color, vars->pulse_look.core_color, vars->look.glow_color, vars->pulse_look.glow_color, vars->look.core_width, vars->pulse_look.core_width, vars->look.glow_width, vars->pulse_look.glow_width, 0.9f);
+        gfx_draw_glow_ribbon(moby, ((vars->first_ribbon + i) << 8) + table_high, vars->point_count, vars->look.sway_core_color, vars->pulse_look.sway_core_color, vars->look.sway_glow_color, vars->pulse_look.sway_glow_color, vars->look.sway_core_width, vars->pulse_look.sway_core_width, vars->look.sway_glow_width, vars->pulse_look.sway_glow_width, 0.1f);
         i += 1;
     } while (i < 4);
 }

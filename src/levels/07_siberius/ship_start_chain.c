@@ -51,11 +51,11 @@ void ship_start_chain(Moby *moby)
     slow = inv * PER_SEC_SQ(1) * g_ship_chain_slow_scale;
     state->fly_height = 0;
     state->ship_part = moby;
-    state->draw_flags |= 2;
+    state->ride.flags |= 2;
     state->unk_0E0 = 0;
-    state->unk_1A4 = slow;
-    state->unk_1A0 = fast;
-    vec_copy(state->start_rotation, moby->rot);
+    state->chain_speed_slow = slow;
+    state->chain_speed_fast = fast;
+    vec_copy(state->ride.last_rot, moby->rot);
     ship_build_joint_pointers(moby);
     moby->flags |= MOBY_HIDDEN;
     moby->in_view = 0;
@@ -75,9 +75,9 @@ void ship_start_chain(Moby *moby)
                     member->scale = member->pclass->scale * scale;
                     member_vars = member->pvars;
                     member->flags |= MOBY_NO_UPDATE | MOBY_HAS_BLOCKS;
-                    member_vars->blocks.ride = member_vars->pad_020;
-                    member_vars->draw_flags = 2;
-                    vec_copy(member_vars->start_rotation, member->rot);
+                    member_vars->blocks.ride = &member_vars->ride;
+                    member_vars->ride.flags = 2;
+                    vec_copy(member_vars->ride.last_rot, member->rot);
                     ((SiberiusChain *)state)->times[i] =
                         ((SiberiusChain *)state)->times[i - 1] + g_ship_chain_time_offsets[i];
                     ((SiberiusChain *)state)->ents[i] = member;

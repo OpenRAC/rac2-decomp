@@ -105,7 +105,7 @@ void UpdateJobaCombatActor(Moby *actor)
     case 3:
         break;
     case 4:
-        flags = moby_dispatch_action_by_kind(actor, &data->reaction.fade);
+        flags = moby_update_hit_reaction(actor, &data->reaction.fade);
         if (flags & 1) {
             moby_set_anim_type_three(actor, 0, -1);
             part_queue_moby_for_glow(actor, 0, fighter_reset_to_idle);

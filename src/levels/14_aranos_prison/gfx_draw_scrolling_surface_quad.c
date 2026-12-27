@@ -33,7 +33,7 @@ void gfx_draw_scrolling_surface_quad(void *argument)
     case 1:
     case 2:
         texture=math_random_int_range(0,1);
-        part_init_effect_record_l03((unsigned char *)&packet,*(vars->noise_textures + texture),2,(int)0x80808080);
+        hit_info_init_l03((unsigned char *)&packet,*(vars->noise_textures + texture),2,(int)0x80808080);
         packet.uv[0][0]=math_random_float_range(0.0f,1.0f-vars->texture_part);
         packet.uv[0][1]=math_random_float_range(0.0f,1.0f-vars->texture_part);
         packet.uv[1][0]=packet.uv[0][0];
@@ -45,7 +45,7 @@ void gfx_draw_scrolling_surface_quad(void *argument)
         break;
     case 3:
         texture=(vars->delay/ vars->texture_frames)%3;
-        part_init_effect_record_l03((unsigned char *)&packet,*(vars->textures + texture),2,(int)0x80808080);
+        hit_info_init_l03((unsigned char *)&packet,*(vars->textures + texture),2,(int)0x80808080);
         break;
     }
     VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);

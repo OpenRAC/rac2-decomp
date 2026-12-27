@@ -158,7 +158,7 @@ void guard_creature_update(Moby *creature) {
         creature->pclass->type=5;
         creature->flags|=MOBY_IS_TARGET;
         vars->info.look_range=FloatToInt(15.0f);vars->info.look_height=FloatToInt(6.0f);
-        vars->info.unk_09=1;
+        vars->info.is_living=1;
         vars->reaction.state=8; vars->reaction.behavior=3; vars->reaction.small_anim=11; vars->reaction.big_anim=11;
         vars->reaction.death_anim=13; vars->reaction.tumble_anim=14;
         vars->reaction.speed=1.0f/6.0f; vars->reaction.rise_speed=1.0f/12.0f;

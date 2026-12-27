@@ -46,7 +46,7 @@ extern void moby_turn_toward_target(char *);
 extern void *part_spawn_spinning_effect_moby_pal(char *, void *, void *, int, int, float);
 extern void moby_wobble(float, float, char *, char *, float, char *);
 extern LevelPath *g_paths[];
-extern int moby_dispatch_action_by_kind_pal(char *, char *);
+extern int moby_update_hit_reaction_pal(char *, char *);
 
 /* hover_enemy_update_pal, the PAL copy of hover_enemy_update: the same C, with the 50 Hz values and scales. */
 void hover_enemy_update_pal(Moby *obj)
@@ -139,7 +139,7 @@ void hover_enemy_update_pal(Moby *obj)
     case HOVER_ENEMY_IS_HIT:
         if (moby_enters_state(obj) != 0)
             pv->info.hit_timer = 0x32;
-        hit_flags = moby_dispatch_action_by_kind_pal(obj, &pv->reaction);
+        hit_flags = moby_update_hit_reaction_pal(obj, &pv->reaction);
         if ((hit_flags & 1) || pv->info.health <= 0.0f) {
             part_spawn_explosion_with_sparks_pal(obj, obj->position, -1, 1.0f, 13.0f);
             SetDeathBits_pal(obj, 0, 3);
@@ -442,7 +442,7 @@ void hover_enemy_init_pal(Moby *self)
     d->info.weight=3;
     d->reaction.state=17;
     d->reaction.behavior=4;
-    d->reaction.area_path=*(s32 *)&d->unk_220[80];
+    d->reaction.area_path=d->area_path;
     d->reaction.air_anim=13;
     d->reaction.big_hit=0.3f;
     d->reaction.small_hit=0.05f;
@@ -453,7 +453,7 @@ void hover_enemy_init_pal(Moby *self)
     d->reaction.height=0.5f;
     d->reaction.bounce=0.4f;
     d->reaction.speed=0.120000005f;
-    if ((float)*(s32 *)&d->unk_2E4[4]>0.0f) d->reaction.min_height=(float)*(s32 *)&d->unk_2E4[4];
+    if ((float)d->min_height>0.0f) d->reaction.min_height=(float)d->min_height;
     d->move.gravity=0.0f;
     d->move.max_slope=DEG(720);
     d->move.radius=0.8f;
@@ -463,28 +463,28 @@ void hover_enemy_init_pal(Moby *self)
     d->move.walk_angle=DEG(30);
     d->move.flags|=5;
     moby_set_controller_speed_limits(self,PAL_ACCEL(0.0033333334f),0.120000005f,PAL_ACCEL(DEG_PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(360))));
-    qcopy(d->unk_220,self->position);
-    *(f32 *)&d->unk_220[16]=1.0f;
-    *(f32 *)&d->unk_220[28]=3.0f;
-    *(f32 *)&d->unk_220[32]=10.0f;
-    *(s32 *)&d->unk_2D4[4]=math_random_int_range(100,583);
-    *(f32 *)d->unk_294*=0.017453294f;
-    d->unk_220[48]=176;
-    d->unk_220[49]=128;
-    d->unk_220[50]=64;
+    qcopy(d->home,self->position);
+    d->unk_230=1.0f;
+    d->unk_23C=3.0f;
+    d->unk_240=10.0f;
+    d->sound_delay=math_random_int_range(100,583);
+    d->turn_angle*=0.017453294f;
+    d->light_r=176;
+    d->light_g=128;
+    d->light_b=64;
     d->hover_sound=1;
-    *(f32 *)&d->unk_2B0[12]=0.0f;
+    d->unk_2BC=0.0f;
     d->air_frames=0;
-    qcopy(d->unk_340,self->position);
+    qcopy(d->last_position,self->position);
     d->height_velocity=0.0f;
     d->claw_hits=0;
-    *(s32 *)d->unk_2CC=0;
+    d->unk_2CC=0;
     d->launched=0;
-    moby_transform_joint_to_world(self,0,&d->unk_2E4[12]);
-    qcopy(d->joint_0,&d->unk_2E4[12]);
-    *(f32 *)&d->unk_2E4[20]+=20.0f;
-    if (CollLine(d->joint_0,&d->unk_2E4[12],0,self,0))
-        *(f32 *)&d->unk_2E4[20]=g_collision_hit.point.f[2];
+    moby_transform_joint_to_world(self,0,d->ground_ray);
+    qcopy(d->joint_0,d->ground_ray);
+    d->ground_ray[2]+=20.0f;
+    if (CollLine(d->joint_0,d->ground_ray,0,self,0))
+        d->ground_ray[2]=g_collision_hit.point.f[2];
     d->move.flags|=4;
     self->flags|=MOBY_OWN_MATRIX;
     d->move.max_slope=DEG(720);

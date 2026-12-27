@@ -10,7 +10,8 @@
 typedef struct CrystalShellVars {
     /* 0x00 */ MobyBlocks blocks;
     /* 0x20 */ TargetInfo info;
-    /* 0x50 */ u8 pad_50[0x20];
+    /* 0x50 */ ColorFade fade;
+    /* 0x60 */ u8 pad_60[0x10];
 } CrystalShellVars;
 
 typedef char CrystalShellVarsSizeCheck[(sizeof(CrystalShellVars) == 0x70) ? 1 : -1];

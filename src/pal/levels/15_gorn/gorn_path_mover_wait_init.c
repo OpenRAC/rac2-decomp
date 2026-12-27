@@ -57,7 +57,7 @@ void gorn_path_mover_update_pal(char *object) {
         int index;
 
         DrawPath(mover, state->path, 0x8000FF00, 0x81, 0.75f, 1);
-        owner = moby_get_motion_data(mover);
+        owner = moby_get_flight_motion(mover);
         path = g_paths_l15[state->path];
         if (follower_has_reached_target(mover) != 0) {
             index = state->point_index;
@@ -96,7 +96,7 @@ extern void space_enemy_spawn_pal(char *object, int flag);
 void gorn_path_mover_init_pal(char *moby) {
     Moby *mover = moby;
     GornPathMoverVars *vars = mover->pvars;
-    FlightMotion *owner = moby_get_motion_data((unsigned char *)moby);
+    FlightMotion *owner = moby_get_flight_motion((unsigned char *)moby);
 
     owner->max_health = 100;
     space_enemy_spawn_pal(mover, 1);

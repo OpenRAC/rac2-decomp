@@ -4,7 +4,7 @@
 #include "moby_classes.h"
 #include "structs/gs_packet.h"
 #include "structs/particle.h"
-#include "pvars/part_spawn_explosion_burst_l16.h"
+#include "structs/explosion.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -30,37 +30,37 @@ extern int g_tweak_item_ranges[][2];
 extern void museum_tweak_menu_draw(char *);
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
-extern char g_str_tweak_toggle_label[];
-extern char g_str_tweak_value_label_a[];
-extern char g_str_tweak_value_label_b[];
-extern char g_str_tweak_value_label_c[];
-extern char g_str_tweak_value_label_d[];
-extern char g_str_tweak_value_label_e[];
-extern char g_str_tweak_color_label_a[];
-extern char g_str_tweak_color_label_b[];
-extern char g_str_tweak_color_label_c[];
-extern char g_str_tweak_flag_label_a[];
-extern char g_str_tweak_flag_label_b[];
-extern char g_str_tweak_flag_label_c[];
+extern char g_str_tweak_scale[];
+extern char g_str_tweak_moon_rocks[];
+extern char g_str_tweak_silvers[];
+extern char g_str_tweak_molten_rocks[];
+extern char g_str_tweak_clouds[];
+extern char g_str_tweak_lines[];
+extern char g_str_tweak_red[];
+extern char g_str_tweak_green[];
+extern char g_str_tweak_blue[];
+extern char g_str_tweak_distortion[];
+extern char g_str_tweak_shell[];
+extern char g_str_tweak_shake_camera[];
 char *museum_explosion_spawn(void *, float, int, int, int, int, int, int, int, int, int, int);
 extern unsigned char *g_particle_texture_table_l30[];
-extern char g_str_effect_pos_x[];
-extern char g_str_effect_pos_y[];
-extern char g_str_effect_pos_z[];
-extern char g_str_effect_scale[];
+extern char g_str_effect_velocity_x[];
+extern char g_str_effect_velocity_y[];
+extern char g_str_effect_velocity_z[];
+extern char g_str_effect_lifespan[];
 extern char g_str_effect_color_red[];
 extern char g_str_effect_color_green[];
 extern char g_str_effect_color_blue[];
-extern char g_str_effect_offset[];
-extern char g_str_effect_alpha_a[];
-extern char g_str_effect_alpha_b[];
-extern char g_str_effect_size_a[];
-extern char g_str_effect_size_b[];
+extern char g_str_effect_rotation_speed[];
+extern char g_str_effect_start_alpha[];
+extern char g_str_effect_end_alpha[];
+extern char g_str_effect_start_scale[];
+extern char g_str_effect_end_scale[];
 extern char g_str_effect_gravity[];
-extern char g_str_effect_particle_type[];
-extern char g_str_effect_particle_frame[];
-extern char g_str_effect_angle_a[];
-extern char g_str_effect_angle_b[];
+extern char g_str_effect_texture_1[];
+extern char g_str_effect_texture_2[];
+extern char g_str_effect_min_spawn_time[];
+extern char g_str_effect_max_spawn_time[];
 typedef struct { char pad[0x4c]; short minimum, maximum; } MuseumParticleBounds;
 
 extern DisplayBuffers g_screen_adjust_offsets;
@@ -86,11 +86,11 @@ void museum_tweak_menu_update(Moby *moby) {
         return;
     }
     if (g_pad_state.pressed & PAD_DOWN) {
-        math_step_int_toward_target(vars, vars->unk_04 - 1, 1);
-        if (vars->unk_08 < vars->unk_00 - 15) vars->unk_08++;
+        math_step_int_toward_target(vars, vars->row_count - 1, 1);
+        if (vars->first_row < vars->selected_row - 15) vars->first_row++;
     } else if (g_pad_state.pressed & PAD_UP) {
         math_step_int_toward_target(vars, 0, 1);
-        if (vars->unk_00 < vars->unk_08) vars->unk_08--;
+        if (vars->selected_row < vars->first_row) vars->first_row--;
     } else if (g_pad_state.held & PAD_RIGHT) {
         step = (g_pad_state.held & (PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)) ? 5 : 1;
     } else if (g_pad_state.held & PAD_LEFT) {
@@ -98,36 +98,36 @@ void museum_tweak_menu_update(Moby *moby) {
     }
     if (step && moby->state_time >= 5) {
         moby->state_time = 0;
-        switch (g_tweak_item_types[vars->unk_00]) {
+        switch (g_tweak_item_types[vars->selected_row]) {
         case 0: {
-            int value = *(int *)g_tweak_item_ptrs[vars->unk_00];
+            int value = *(int *)g_tweak_item_ptrs[vars->selected_row];
             value += step;
-            if (value > g_tweak_item_ranges[vars->unk_00][1]) value = g_tweak_item_ranges[vars->unk_00][1];
-            else if (value < g_tweak_item_ranges[vars->unk_00][0]) value = g_tweak_item_ranges[vars->unk_00][0];
-            *(int *)g_tweak_item_ptrs[vars->unk_00] = value;
+            if (value > g_tweak_item_ranges[vars->selected_row][1]) value = g_tweak_item_ranges[vars->selected_row][1];
+            else if (value < g_tweak_item_ranges[vars->selected_row][0]) value = g_tweak_item_ranges[vars->selected_row][0];
+            *(int *)g_tweak_item_ptrs[vars->selected_row] = value;
             break;
         }
         case 1: {
-            float value = *(float *)g_tweak_item_ptrs[vars->unk_00] + step * 0.01f;
-            if (value > g_tweak_item_ranges[vars->unk_00][1]) value = g_tweak_item_ranges[vars->unk_00][1];
-            else if (value < g_tweak_item_ranges[vars->unk_00][0]) value = g_tweak_item_ranges[vars->unk_00][0];
-            *(float *)g_tweak_item_ptrs[vars->unk_00] = value;
+            float value = *(float *)g_tweak_item_ptrs[vars->selected_row] + step * 0.01f;
+            if (value > g_tweak_item_ranges[vars->selected_row][1]) value = g_tweak_item_ranges[vars->selected_row][1];
+            else if (value < g_tweak_item_ranges[vars->selected_row][0]) value = g_tweak_item_ranges[vars->selected_row][0];
+            *(float *)g_tweak_item_ptrs[vars->selected_row] = value;
             break;
         }
         case 2: {
-            unsigned char value = *(unsigned char *)g_tweak_item_ptrs[vars->unk_00];
+            unsigned char value = *(unsigned char *)g_tweak_item_ptrs[vars->selected_row];
             value += step;
-            if (value > g_tweak_item_ranges[vars->unk_00][1]) value = g_tweak_item_ranges[vars->unk_00][1];
-            else if (value < g_tweak_item_ranges[vars->unk_00][0]) value = g_tweak_item_ranges[vars->unk_00][0];
-            *(unsigned char *)g_tweak_item_ptrs[vars->unk_00] = value;
+            if (value > g_tweak_item_ranges[vars->selected_row][1]) value = g_tweak_item_ranges[vars->selected_row][1];
+            else if (value < g_tweak_item_ranges[vars->selected_row][0]) value = g_tweak_item_ranges[vars->selected_row][0];
+            *(unsigned char *)g_tweak_item_ptrs[vars->selected_row] = value;
             break;
         }
         case 3: {
-            short value = *(short *)g_tweak_item_ptrs[vars->unk_00];
+            short value = *(short *)g_tweak_item_ptrs[vars->selected_row];
             value += step;
-            if (value > g_tweak_item_ranges[vars->unk_00][1]) value = g_tweak_item_ranges[vars->unk_00][1];
-            else if (value < g_tweak_item_ranges[vars->unk_00][0]) value = g_tweak_item_ranges[vars->unk_00][0];
-            *(short *)g_tweak_item_ptrs[vars->unk_00] = value;
+            if (value > g_tweak_item_ranges[vars->selected_row][1]) value = g_tweak_item_ranges[vars->selected_row][1];
+            else if (value < g_tweak_item_ranges[vars->selected_row][0]) value = g_tweak_item_ranges[vars->selected_row][0];
+            *(short *)g_tweak_item_ptrs[vars->selected_row] = value;
             break;
         }
         }
@@ -155,23 +155,23 @@ void UpdateMuseumExplosionTester(Moby *moby) {
         break;
     case 2:
         if (moby_enters_state(moby)) {
-            *(char **)(&vars->child_2C) = museum_tweak_menu_spawn(moby);
-            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_04, g_str_tweak_toggle_label, 1, 0, 1);
-            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_0C, g_str_tweak_value_label_a, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_10, g_str_tweak_value_label_b, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_14, g_str_tweak_value_label_c, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_18, g_str_tweak_value_label_d, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_1C, g_str_tweak_value_label_e, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_20, g_str_tweak_color_label_a, 0, 0, 255);
-            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_24, g_str_tweak_color_label_b, 0, 0, 255);
-            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_28, g_str_tweak_color_label_c, 0, 0, 255);
-            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->sound, g_str_tweak_flag_label_a, 0, 0, 1);
-            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_34, g_str_tweak_flag_label_b, 0, 0, 1);
-            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->shake, g_str_tweak_flag_label_c, 0, 0, 1);
+            *(char **)(&vars->menu) = museum_tweak_menu_spawn(moby);
+            MuseumTweakMenuAddItem(*(void **)(&vars->menu), &vars->scale, g_str_tweak_scale, 1, 0, 1);
+            MuseumTweakMenuAddItem(*(void **)(&vars->menu), &vars->moon_rocks, g_str_tweak_moon_rocks, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(&vars->menu), &vars->silvers, g_str_tweak_silvers, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(&vars->menu), &vars->molten_rocks, g_str_tweak_molten_rocks, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(&vars->menu), &vars->clouds, g_str_tweak_clouds, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(&vars->menu), &vars->lines, g_str_tweak_lines, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(&vars->menu), &vars->red, g_str_tweak_red, 0, 0, 255);
+            MuseumTweakMenuAddItem(*(void **)(&vars->menu), &vars->green, g_str_tweak_green, 0, 0, 255);
+            MuseumTweakMenuAddItem(*(void **)(&vars->menu), &vars->blue, g_str_tweak_blue, 0, 0, 255);
+            MuseumTweakMenuAddItem(*(void **)(&vars->menu), &vars->has_distortion, g_str_tweak_distortion, 0, 0, 1);
+            MuseumTweakMenuAddItem(*(void **)(&vars->menu), &vars->has_shell, g_str_tweak_shell, 0, 0, 1);
+            MuseumTweakMenuAddItem(*(void **)(&vars->menu), &vars->shake_camera, g_str_tweak_shake_camera, 0, 0, 1);
 
         }
         ForceClaimNotice(1, 0, 1);
-        menu = *(char **)(&vars->child_2C);
+        menu = *(char **)(&vars->menu);
         if (!menu || menu->oclass != MOBY_CLASS_MUSEUM_TWEAK_MENU || menu->state == MOBY_FREE || menu->state == MOBY_DELETED) {
             moby_set_state(moby, 1, -1);
         }
@@ -180,8 +180,8 @@ void UpdateMuseumExplosionTester(Moby *moby) {
     if (moby->position[3] >= 45.0f) {
         int color;
         moby->position[3] = 0;
-        color = (vars->unk_28 << 16) | (vars->unk_24 << 8) | vars->unk_20;
-        vars->child_00 = museum_explosion_spawn(moby->position, vars->unk_04, vars->shake, vars->unk_0C, vars->unk_10, vars->unk_14, vars->unk_18, vars->unk_1C, vars->sound, vars->unk_34, vars->unk_38, color);
+        color = (vars->blue << 16) | (vars->green << 8) | vars->red;
+        vars->explosion = museum_explosion_spawn(moby->position, vars->scale, vars->shake_camera, vars->moon_rocks, vars->silvers, vars->molten_rocks, vars->clouds, vars->lines, vars->has_distortion, vars->has_shell, vars->unk_38, color);
     }
     moby->position[3] += 1.0f;
 }
@@ -210,7 +210,7 @@ void UpdateMuseumParticleTester(Moby *moby) {
         if (bounds->maximum < 0) bounds->maximum = 0;
         if (bounds->minimum > bounds->maximum) bounds->minimum = bounds->maximum;
         else if (bounds->minimum < 0) bounds->minimum = 0;
-        vars->unk_0C = math_random_int_range(bounds->minimum, bounds->maximum);
+        vars->spawn_timer = math_random_int_range(bounds->minimum, bounds->maximum);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -222,23 +222,23 @@ void UpdateMuseumParticleTester(Moby *moby) {
     case 2:
         if (moby_enters_state(moby)) {
             vars->child = museum_tweak_menu_spawn(moby);
-            MuseumTweakMenuAddItem(vars->child, &vars->velocity_x, g_str_effect_pos_x, 1, -1000, 1000);
-            MuseumTweakMenuAddItem(vars->child, &vars->velocity_y, g_str_effect_pos_y, 1, -1000, 1000);
-            MuseumTweakMenuAddItem(vars->child, &vars->velocity_z, g_str_effect_pos_z, 1, -1000, 1000);
-            MuseumTweakMenuAddItem(vars->child, &vars->start_size, g_str_effect_scale, 0, 1, 1000);
-            MuseumTweakMenuAddItem(vars->child, &vars->unk_14, g_str_effect_color_red, 0, 0, 255);
-            MuseumTweakMenuAddItem(vars->child, &vars->unk_18, g_str_effect_color_green, 0, 0, 255);
-            MuseumTweakMenuAddItem(vars->child, &vars->unk_1C, g_str_effect_color_blue, 0, 0, 255);
-            MuseumTweakMenuAddItem(vars->child, &vars->unk_20, g_str_effect_offset, 0, -1000, 1000);
-            MuseumTweakMenuAddItem(vars->child, &vars->life, g_str_effect_alpha_a, 0, 0, 127);
-            MuseumTweakMenuAddItem(vars->child, &vars->color, g_str_effect_alpha_b, 0, 0, 127);
-            MuseumTweakMenuAddItem(vars->child, &vars->unk_2C, g_str_effect_size_a, 1, 0, 1000);
-            MuseumTweakMenuAddItem(vars->child, &vars->unk_30, g_str_effect_size_b, 1, 0, 1000);
-            MuseumTweakMenuAddItem(vars->child, &vars->end_alpha, g_str_effect_gravity, 1, -1000, 1000);
-            MuseumTweakMenuAddItem(vars->child, &vars->unk_40, g_str_effect_particle_type, 0, 0, 103);
-            MuseumTweakMenuAddItem(vars->child, &vars->unk_44, g_str_effect_particle_frame, 0, 0, 20);
-            MuseumTweakMenuAddItem(vars->child, vars->pad_4C, g_str_effect_angle_a, 3, 0, 1000);
-            MuseumTweakMenuAddItem(vars->child, &vars->pad_4C[2], g_str_effect_angle_b, 3, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->velocity_x, g_str_effect_velocity_x, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->velocity_y, g_str_effect_velocity_y, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->velocity_z, g_str_effect_velocity_z, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->lifespan, g_str_effect_lifespan, 0, 1, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->red, g_str_effect_color_red, 0, 0, 255);
+            MuseumTweakMenuAddItem(vars->child, &vars->green, g_str_effect_color_green, 0, 0, 255);
+            MuseumTweakMenuAddItem(vars->child, &vars->blue, g_str_effect_color_blue, 0, 0, 255);
+            MuseumTweakMenuAddItem(vars->child, &vars->rotation_speed, g_str_effect_rotation_speed, 0, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->start_alpha, g_str_effect_start_alpha, 0, 0, 127);
+            MuseumTweakMenuAddItem(vars->child, &vars->end_alpha, g_str_effect_end_alpha, 0, 0, 127);
+            MuseumTweakMenuAddItem(vars->child, &vars->start_scale, g_str_effect_start_scale, 1, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->end_scale, g_str_effect_end_scale, 1, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->gravity, g_str_effect_gravity, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->texture_set, g_str_effect_texture_1, 0, 0, 103);
+            MuseumTweakMenuAddItem(vars->child, &vars->texture_index, g_str_effect_texture_2, 0, 0, 20);
+            MuseumTweakMenuAddItem(vars->child, &vars->min_spawn_time, g_str_effect_min_spawn_time, 3, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->max_spawn_time, g_str_effect_max_spawn_time, 3, 0, 1000);
         }
         ForceClaimNotice(1, 0, 1);
         if (vars->child == 0
@@ -250,18 +250,18 @@ void UpdateMuseumParticleTester(Moby *moby) {
         break;
     }
 
-    if (vars->unk_0C-- == 0.0f) {
+    if (vars->spawn_timer-- == 0.0f) {
         if (bounds->minimum > bounds->maximum) bounds->minimum = bounds->maximum;
         else if (bounds->minimum < 0) bounds->minimum = 0;
-        vars->unk_0C = math_random_int_range(bounds->minimum, bounds->maximum);
-        particle = part_spawn_gravity_fade(moby->position, vars, vars->start_size,
-                                 (vars->unk_1C << 16) | (vars->unk_18 << 8) | vars->unk_14,
-                                 vars->unk_20, vars->life, vars->color,
-                                 vars->unk_2C * 210000.0f, vars->unk_30 * 210000.0f,
-                                 vars->end_alpha, vars->position_w);
+        vars->spawn_timer = math_random_int_range(bounds->minimum, bounds->maximum);
+        particle = part_spawn_gravity_fade(moby->position, vars, vars->lifespan,
+                                 (vars->blue << 16) | (vars->green << 8) | vars->red,
+                                 vars->rotation_speed, vars->start_alpha, vars->end_alpha,
+                                 vars->start_scale * 210000.0f, vars->end_scale * 210000.0f,
+                                 vars->gravity, vars->position_w);
         if (particle) {
             particle->draw_range = 0xFF;
-            particle->texture = g_particle_texture_table_l30[vars->unk_40][vars->unk_44];
+            particle->texture = g_particle_texture_table_l30[vars->texture_set][vars->texture_index];
         }
     }
 }
@@ -288,10 +288,10 @@ void museum_draw_countdown_effect(Moby *moby) {
 
 /* Runs the next step once the first check passes, otherwise removes this object. */
 void museum_run_follow_up_step(Moby *moby) {
-    PartL16SpawnExplosionBurstVars *vars = moby->pvars;
+    ExplosionVars *vars = moby->pvars;
 
     if (FastDecTimer(vars) == 0) {
-        FastDecTimer(&vars->delay);
+        FastDecTimer(&vars->flash_frames);
         gfx_queue_draw_callback(screen_flash_and_glow_draw, moby);
     } else {
         DeleteMoby(moby);

@@ -20,7 +20,6 @@ typedef struct {
     int unknown28, timer, light, fade;
     short segment;
 } BeamState;
-typedef struct { char pad[0x10]; Vec4 pos; } BeamChainPointsObject;
 typedef struct { char pad[0x10]; float height; } ThingInfo;
 
 extern int g_current_map_index;
@@ -83,7 +82,7 @@ void beam_update_chain_points_pal(Moby *actor)
         info = 0;
         if (g_current_game_mode_l00 != GAME_MODE_CUTSCENE)
             info = moby_get_target_info(target);
-        qcopy(&goal, &((BeamChainPointsObject *)beam->target)->pos);
+        qcopy(&goal, ((Moby *)beam->target)->position);
         if ((ThingInfo *)info != 0)
             goal.f[2] += info->aim_height;
         else

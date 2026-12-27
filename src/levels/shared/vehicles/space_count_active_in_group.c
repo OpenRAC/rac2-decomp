@@ -16,7 +16,7 @@ int space_count_active_in_group(Moby *object) {
     if (head == 0) return 0;
     entry = (unsigned short *)head;
     do {
-        state = moby_get_motion_data(&g_moby_pool_start_l05[*entry & 0x7FFF]);
+        state = moby_get_flight_motion(&g_moby_pool_start_l05[*entry & 0x7FFF]);
         if (state) {
             next = count + 1;
             count = state->is_active != 1 ? count : next;

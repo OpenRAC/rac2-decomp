@@ -12,7 +12,7 @@ typedef struct GornControllerVars {
     /* 0x04 */ u8 pad_04[0x1C];
     /* 0x20 */ s32 linked_moby;
     /* 0x24 */ s32 moby;
-    /* 0x28 */ s32 unk_28;
+    /* 0x28 */ s32 next_moby;
     /* 0x2C */ u8 pad_2C[0x4];
     /* 0x30 */ s32 path;
     /* 0x34 */ s32 unk_34;

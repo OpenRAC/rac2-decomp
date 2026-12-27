@@ -155,7 +155,7 @@ void trooper_legs_update(Moby *moby)
     case TROOPER_IS_HIT: {
         int action_flags;
         pvars->torso_yaw = moby->rot[2];
-        action_flags = moby_dispatch_action_by_kind(moby, &pvars->reaction);
+        action_flags = moby_update_hit_reaction(moby, &pvars->reaction);
         if (pvars->info.health <= 0.0f
             && (moby->seq == 0xF || moby->next_seq == 0xF
                 || (pvars->path != -1 && pvars->path == pvars->entry_path)))

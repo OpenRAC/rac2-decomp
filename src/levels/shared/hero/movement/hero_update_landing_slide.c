@@ -234,8 +234,8 @@ int hero_try_start_move_from_buffer(int slot, int allowFallback)
 
 /* hero_update_walk_anim_speed is built in its dedicated unit. */
 
-/* On a byte-addressable root base: if the word at +6228 is set, calls a helper with it and clears it, then clears bits 0 and 6 of the 16-bit field at +52 of each object pointed to by the base words at +4880 and +4884. */
-void hero_clear_target_flags(void)
+/* Takes away the moby of an idle animation and shows the back pack again. */
+void hero_end_fidget(void)
 {
     Moby *heldHandle;
     Moby *firstTarget;

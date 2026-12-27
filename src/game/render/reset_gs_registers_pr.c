@@ -145,8 +145,8 @@ void gfx_render_frame_extra_layers(void)
     menu_draw_message_panel();
 }
 
-/* Calls a frame helper with zero. */
-void gfx_call_frame_helper_zero(void)
+/* Draws the pause menu. */
+void menu_draw_pause(void)
 {
   menu_draw_pause_panels(0);
   return;

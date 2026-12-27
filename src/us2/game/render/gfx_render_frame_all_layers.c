@@ -28,8 +28,8 @@ void gfx_render_frame_extra_layers_us2(void)
     menu_draw_message_panel();
 }
 
-/* Draws the pause panels with argument 0. */
-void gfx_call_frame_helper_zero_us2(void)
+/* Draws the pause menu. */
+void menu_draw_pause_us2(void)
 {
   menu_draw_pause_panels(0);
   return;

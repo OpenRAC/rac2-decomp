@@ -33,7 +33,7 @@ void moby_init_spawned_effect_pal(Moby *object)
 
     object->state = 1;
     object->flags = object->flags | MOBY_OWN_MATRIX;
-    moby_get_motion_data(object)->max_health = 1;
+    moby_get_flight_motion(object)->max_health = 1;
     space_enemy_spawn_pal(object, 1);
     table = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     sub->unk_1C8 = 0x64;

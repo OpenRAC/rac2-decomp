@@ -16,7 +16,7 @@ extern char g_str_shop_label_format[], g_str_shop_ammo_format[], g_str_shop_ammo
 extern char g_str_shop_no_ammo_format[];
 extern short g_weapons_page_items[][5];
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
-extern unsigned char g_help_unlocked_flags[] MACRO_ADDR;
+extern unsigned char g_item_unlocked_flags[] MACRO_ADDR;
 extern int g_item_ammo_counts[];
 extern int g_selected_item_material __attribute__((sda));
 
@@ -73,7 +73,7 @@ int weapon_screen_update(UiWeaponScreen *menu, int buttons)
     color = widget_get_colors(&menu->cursor);
     *color = color_ping_pong(0x60442D00, 0x70FFFEED, 20, 0, 0);
 
-    widget_set_position((char *)menu + 0x0, pos0[0] + ((float *)menu->position)[0], pos0[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position(&menu->back, pos0[0] + ((float *)menu->position)[0], pos0[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
     widget_set_position(&menu->inner, pos4C[0] + ((float *)menu->position)[0], pos4C[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
     widget_set_position(&menu->border, pos130[0] + ((float *)menu->position)[0], pos130[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
     widget_set_position(&menu->frame, pos98[0] + ((float *)menu->position)[0], pos98[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
@@ -90,7 +90,7 @@ int weapon_screen_update(UiWeaponScreen *menu, int buttons)
         initialRecord = (WeaponRow *)&g_weapon_table[item].is_weapon;
         if (initialRecord->level) {
             g_item_owned_flags[entry] = 1;
-            g_help_unlocked_flags[entry] = 1;
+            g_item_unlocked_flags[entry] = 1;
         }
         if (g_item_owned_flags[entry]) {
             text = menu->ammo_text;

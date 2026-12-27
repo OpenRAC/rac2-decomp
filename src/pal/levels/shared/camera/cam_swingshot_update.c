@@ -8,7 +8,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
-extern DL00001b8c801 D_L00_001B8C80_1;
+extern DL00001b8c801 g_camera_l00;
 extern float math_step_spring_damper_stored(float, float, char *, float, float, float);
 extern f32 ApproachValue(char *,float,float);
 extern int FastDecTimer(char *);
@@ -41,9 +41,9 @@ void cam_swingshot_update_pal(char *moby)
   aim_dot/=g_hero.swing_rest_length;
   height=aim_dot+3.65f; dist=aim_dot+aim_dot;
  } else {height=4.64f;dist=2.0f;}
- ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0xA0,height,PAL_SPEED(PER_SEC(8)));
- ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0xB0,dist,PAL_SPEED(PER_SEC(4)));
- ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0x8C,dist-0.5f,PAL_SPEED(PER_SEC(8)));
+ ApproachValue(*(char **)(g_camera_l00.follow+0x70)+0xA0,height,PAL_SPEED(PER_SEC(8)));
+ ApproachValue(*(char **)(g_camera_l00.follow+0x70)+0xB0,dist,PAL_SPEED(PER_SEC(4)));
+ ApproachValue(*(char **)(g_camera_l00.follow+0x70)+0x8C,dist-0.5f,PAL_SPEED(PER_SEC(8)));
  if(g_hero.state.current==HERO_STATE_GRAPPLE_SWING) {
   if((g_current_map_index!=LEVEL_ARANOS_PRISON && g_current_map_index!=LEVEL_SIBERIUS && g_current_map_index!=LEVEL_DOBBO) || (g_hero.swing_target_moby && g_hero.swing_target_moby->group==255)) {
    *(float *)angle=math_step_spring_damper_stored(*(float *)angle,g_hero.motion.rot[2],angle+4,0.00125f,0.175f,0.0f);

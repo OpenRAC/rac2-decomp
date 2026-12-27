@@ -18,8 +18,8 @@ extern CameraSystem g_camera_l16;
 
 /* Makes a green explosion with the given counts, turned towards the camera, and shakes the camera when it is close.
    Returns its moby, or 0. */
-Moby *part_create_flash(float size, void *position, int shake_camera, int puff_count, int puff_count_2,
-                        int puff_count_3, int glow_count, int trail_count, int has_flash, int has_shockwave,
+Moby *part_create_flash(float size, void *position, int shake_camera, int moon_rocks, int silvers,
+                        int molten_rocks, int clouds, int lines, int has_distortion, int has_shell,
                         int unk_1C)
 {
     VecQuad direction[1], view[1], sphere[1], difference[1];
@@ -47,14 +47,14 @@ Moby *part_create_flash(float size, void *position, int shake_camera, int puff_c
         vars->timer = vars->life = 60;
         vars->double_scale = size + size;
         vars->quadruple_scale = size * 4.0f;
-        vars->puff_count = puff_count;
-        vars->puff_count_2 = puff_count_2;
-        vars->puff_count_3 = puff_count_3;
-        vars->glow_count = glow_count;
-        vars->trail_count = trail_count;
-        vars->has_shockwave = has_shockwave;
-        vars->unk_1C = unk_1C;
-        vars->has_flash = has_flash;
+        vars->moon_rocks = moon_rocks;
+        vars->silvers = silvers;
+        vars->molten_rocks = molten_rocks;
+        vars->clouds = clouds;
+        vars->lines = lines;
+        vars->has_shell = has_shell;
+        vars->has_flash = unk_1C;
+        vars->has_distortion = has_distortion;
         vars->scale = size;
         qcopy(sphere, moby->position);
         ((float *)sphere)[3] = size * 3.0f;
@@ -69,21 +69,21 @@ Moby *part_create_flash(float size, void *position, int shake_camera, int puff_c
                 *(volatile float *)&manager->shake[0].amplitude = 0.075f;
                 *(volatile int *)&manager->shake[0].frames = 40;
             }
-            if (vars->has_flash != 0) {
+            if (vars->has_distortion != 0) {
                 /* Only within 26 degrees of where the camera looks. */
                 FastVecSub(difference, moby->position, g_camera_l16.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference,
                                                           g_camera_l16.matrix[0]));
                 if ((PI / 2) - angle < DEG(26)) {
-                    vars->has_flash = 1;
+                    vars->has_distortion = 1;
                 } else {
-                    vars->has_flash = 0;
+                    vars->has_distortion = 0;
                 }
             }
         } else {
             vars->flash_frames = 0;
-            vars->has_flash = 0;
+            vars->has_distortion = 0;
         }
         part_spawn_explosion_burst_l16(moby, view);
     }

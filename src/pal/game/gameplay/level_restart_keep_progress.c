@@ -56,7 +56,7 @@ extern int g_quick_select_items[] MACRO_ADDR;
 extern unsigned char g_subtitles_option[] MACRO_ADDR;
 extern unsigned char g_has_sheepinator MACRO_ADDR;
 
-/* Resets the game for a fresh run but keeps the collected items, weapon records and unlocks. Then it can start saving into a slot. */
+/* Starts the challenge mode: a new game that keeps the weapons, their levels, the armor, the skill points and the cheats. The gadgets must be found again. Saves into the chosen slot. */
 void level_restart_keep_progress_pal(int selected)
 {
     struct {
@@ -91,21 +91,21 @@ void level_restart_keep_progress_pal(int selected)
     }
     for (i = 0; i < 32; i++) saved32[i] = g_skill_points[i];
     for (i = 0; i < 12; i++) saved12[i] = g_cheats[i];
-    saved.flags[51] = 0;
-    saved.flags[36] = 0;
-    saved.flags[20] = 0;
-    saved.flags[13] = 0;
-    saved.flags[38] = 0;
-    saved.flags[39] = 0;
-    saved.flags[46] = 0;
-    saved.flags[48] = 0;
-    saved.flags[55] = 0;
-    saved.flags[21] = 0;
-    saved.flags[2] = 0;
-    saved.flags[3] = 0;
-    saved.flags[4] = 0;
-    saved.flags[19] = 0;
-    saved.flags[8] = 0;
+    saved.flags[ITEM_INFILTRATOR] = 0;
+    saved.flags[ITEM_DYNAMO] = 0;
+    saved.flags[ITEM_GRINDBOOTS] = 0;
+    saved.flags[ITEM_SWINGSHOT] = 0;
+    saved.flags[ITEM_ELECTROLYZER] = 0;
+    saved.flags[ITEM_THERMANATOR] = 0;
+    saved.flags[ITEM_TRACTOR_BEAM] = 0;
+    saved.flags[ITEM_BIKER_HELMET] = 0;
+    saved.flags[ITEM_HYPNOMATIC] = 0;
+    saved.flags[ITEM_GLIDER] = 0;
+    saved.flags[ITEM_HELI_PACK] = 0;
+    saved.flags[ITEM_THRUSTER_PACK] = 0;
+    saved.flags[ITEM_HYDRO_PACK] = 0;
+    saved.flags[ITEM_GRAVITY_BOOTS] = 0;
+    saved.flags[ITEM_LEVITATOR] = 0;
     mem_copy_aligned(savedBlock, g_platinum_bolts, 112);
     block = g_game_flag_table;
     control = block[0x90];
@@ -118,8 +118,8 @@ void level_restart_keep_progress_pal(int selected)
     for (i = 0; i < 56; i++) g_weapon_mods_owned[i] = saved56[i];
     { int m; for (m = 7; m >= 0; m--) g_quick_select_items[m] = 0; }
     g_player_bolts = savedState;
-    g_quick_select_items[0] = 30;
-    g_quick_select_items[1] = 42;
+    g_quick_select_items[0] = ITEM_LANCER;
+    g_quick_select_items[1] = ITEM_GRAVITY_BOMB;
     g_player_bolts.crystals = 0;
     g_player_bolts.moonstones = 0;
     g_player_bolts.missed_experience = 0;
@@ -142,17 +142,17 @@ void level_restart_keep_progress_pal(int selected)
     for (i = 0; i < 12; i++) g_cheats[i] = saved12[i];
     g_subtitles_option[1] = 0;
     g_subtitles_option[0] = 0;
-    weapon_set_level(10, 3);
+    weapon_set_level(ITEM_WRENCH, 3);
     if (g_has_sheepinator) {
         if (g_weapon_table[g_item_slot_to_record[ITEM_SHEEPINATOR]].level == 0)
-            weapon_set_level(16, 2);
+            weapon_set_level(ITEM_SHEEPINATOR, 2);
         else
-            weapon_set_level(16, 3);
+            weapon_set_level(ITEM_SHEEPINATOR, 3);
         if (g_weapon_table[g_item_slot_to_record[ITEM_SHEEPINATOR]].level == 0) {
-            weapon_copy_row_of_level(&first, 16, 2);
-            weapon_copy_row_of_level(&second, 16, 0);
+            weapon_copy_row_of_level(&first, ITEM_SHEEPINATOR, 2);
+            weapon_copy_row_of_level(&second, ITEM_SHEEPINATOR, 0);
             words = g_weapon_experience;
-            words[16] = (float)first.f.value * (float)words[16] / (float)second.f.value;
+            words[ITEM_SHEEPINATOR] = (float)first.f.value * (float)words[ITEM_SHEEPINATOR] / (float)second.f.value;
         }
     }
     g_hero.pack_disabled = 1;

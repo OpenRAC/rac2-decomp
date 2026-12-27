@@ -29,7 +29,7 @@ void flamethrower_robot_wake_pal(Moby *moby, int alertDelay) {
     vars->info.morph = one;
     moby->in_view = one;
     flags = moby->flags;
-    moby->unk_7F = 0;
+    moby->death_count = 0;
     moby->flags = (flags | 0x1000) & 0xFFB8;
     vars->alert_delay = alertDelay;
     vars->reaction.flags = 0;

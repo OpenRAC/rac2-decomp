@@ -47,7 +47,7 @@ void moby_pick_random_home_target(char *moby)
 
     vars->goal[0] = FastCos(math_random_float_range(-PI, PI)) * (float)vars->full_update_distance;
     vars->goal[1] = FastSin(math_random_float_range(-PI, PI)) * (float)vars->full_update_distance;
-    *(int *)((char *)vars + 0x1E8) = 0;
+    vars->goal[2] = 0;
     FastVecAdd(target_pos, target_pos, vars->ground_point);
     vars->goal[2] = vars->goal[2] + 1.7f;
     if (vars->call_delay != 0) {
@@ -93,11 +93,11 @@ void moby_trigger_linked_groups(Moby *moby)
     if (moby->group != 0xFF) {
         moby_set_group_command(moby->group, 1);
     }
-    if (vars->unk_280 != -1) {
-        moby_set_group_command(vars->unk_280, 1);
+    if (vars->first_group != -1) {
+        moby_set_group_command(vars->first_group, 1);
     }
-    if (vars->unk_284 != -1) {
-        moby_set_group_command(vars->unk_280, 1);
+    if (vars->second_group != -1) {
+        moby_set_group_command(vars->first_group, 1);
     }
     moby->command = 1;
 }
@@ -139,7 +139,7 @@ void moby_choose_wander_destination(void *object)
         } else {
             vars->goal[0] = FastCos(math_random_float_range(-PI, PI)) * 1.2f;
             vars->goal[1] = FastSin(math_random_float_range(-PI, PI)) * 1.2f;
-            *(int *)((char *)vars + 0x1E8) = 0;
+            vars->goal[2] = 0;
             FastVecAdd(vars->goal, vars->goal, g_hero.motion.pos);
             vars->goal[2] += 1.7f;
             math_closest_point_on_polygon_edge(vars->goal, vars->goal, (char *)g_paths_l01[index]->points, g_paths_l01[index]->count);
@@ -184,12 +184,12 @@ void firefly_update_timers_and_color(Moby *moby)
 
     if (moby->command != 0) {
         moby->command = 0;
-        if (vars->unk_238 < 200) {
-            vars->unk_238 = math_random_int_range(300, 360);
+        if (vars->alert_time < 200) {
+            vars->alert_time = math_random_int_range(300, 360);
         }
     }
     if (vars->aim.found != 1) {
-        fast_dec_word_timer(&vars->unk_238);
+        fast_dec_word_timer(&vars->alert_time);
     }
     if (moby->state_time <= 0xFFFD) {
         moby->state_time = moby->state_time + 1;

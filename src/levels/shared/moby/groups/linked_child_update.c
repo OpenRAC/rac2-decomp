@@ -29,7 +29,7 @@ int linked_child_update(Moby *obj) {
     if (!(unsigned char)obj->state) {
         data->info.look_range=FloatToInt(15.0f);
         data->info.look_height=FloatToInt(19.2f);
-        data->info.unk_09=1;
+        data->info.is_living=1;
         if (data->path==-1 || data->unk_31C==-1) return 1;
         {
             qcopy(data->target,obj->position); qcopy(&data->goal_x,obj->position);

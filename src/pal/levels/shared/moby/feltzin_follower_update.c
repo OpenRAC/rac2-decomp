@@ -52,7 +52,7 @@ void feltzin_follower_update_pal(Moby *actor)
         g_route_flag_l05 = 0;
         return;
     }
-    movement = moby_get_motion_data(actor);
+    movement = moby_get_flight_motion(actor);
     if (movement->is_active == 0)
         return;
     path = g_paths_l05[g_gate_path_index_l05];

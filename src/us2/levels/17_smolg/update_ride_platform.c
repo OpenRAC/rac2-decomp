@@ -58,7 +58,7 @@ void UpdateRidePlatform_us2(u8 *object)
     RidePlatformPaths *exitRow;
     table_set_entry_field(object, ride_platform_is_carrying(object));
     data->flags_8C |= 1;
-    data->info.unk_1E |= 8;
+    data->info.flags |= 8;
     if (g_platform_sound_flag_l17) {
         int i;
         for (i = 0; i < g_paths_l17[data->entry_paths[0]]->count; i++)

@@ -15,20 +15,18 @@ extern void prompt_bar_set_extras_enabled(int *p, int flag);
 
 extern void prompt_bar_draw(int *p);
 
-extern char *func_L00_0042BAD0_1(char *object);
+extern char *sprite_construct_l00(char *object);
 
-extern char *func_L00_0042C290_1(char *object);
-
-
+extern char *label_construct_l00(char *object);
 
 
 
 
-extern char *func_L00_0042BAD0_5(void *);
 
-extern char *func_L00_0042BFF8_4(void *);
 
-extern char *func_L00_0042C290_5(void *);
+
+extern char *icon_construct_l00(void *);
+
 
 extern int prompt_bar_construct(int);
 
@@ -52,19 +50,19 @@ void popup_draw(UiPopup *obj)
 /* Cleans up every picture and text piece of the list screen and gives the screen back. */
 char *list_screen_construct(UiListScreen *object)
 {
-    func_L00_0042BAD0_1(object->sprites);
-    func_L00_0042BAD0_1(&object->sprites[1]);
-    func_L00_0042BAD0_1(&object->sprites[2]);
-    func_L00_0042BAD0_1(&object->sprites[3]);
-    func_L00_0042C290_1(object->labels);
-    func_L00_0042C290_1(&object->labels[1]);
-    func_L00_0042C290_1(&object->labels[2]);
-    func_L00_0042C290_1(&object->labels[3]);
-    func_L00_0042C290_1(&object->labels[4]);
-    func_L00_0042C290_1(&object->labels[5]);
-    func_L00_0042C290_1(&object->labels[6]);
-    func_L00_0042C290_1(&object->labels[7]);
-    func_L00_0042C290_1(&object->labels[8]);
+    sprite_construct_l00(object->sprites);
+    sprite_construct_l00(&object->sprites[1]);
+    sprite_construct_l00(&object->sprites[2]);
+    sprite_construct_l00(&object->sprites[3]);
+    label_construct_l00(object->labels);
+    label_construct_l00(&object->labels[1]);
+    label_construct_l00(&object->labels[2]);
+    label_construct_l00(&object->labels[3]);
+    label_construct_l00(&object->labels[4]);
+    label_construct_l00(&object->labels[5]);
+    label_construct_l00(&object->labels[6]);
+    label_construct_l00(&object->labels[7]);
+    label_construct_l00(&object->labels[8]);
     return object;
 }
 
@@ -173,11 +171,11 @@ void *circle_menu_construct(UiCircleMenu *screen)
     char *piece = (char *)screen->sprites;
 
     for (i = 3; i != -1; i--) {
-        func_L00_0042BAD0_5(piece);
+        sprite_construct_l00(piece);
         piece += 76;
     }
-    func_L00_0042BFF8_4(&screen->icon);
-    func_L00_0042C290_5(&screen->label);
+    icon_construct_l00(&screen->icon);
+    label_construct_l00(&screen->label);
     return screen;
 }
 

@@ -122,7 +122,7 @@ void trigger_zone_update_l00_pal(Moby *moby)
             break;
         changed = 0;
         if (vars->item != -1) {
-            moby_mark_flag_and_append_to_list(vars->item);
+            level_set_visited(vars->item);
             if (vars->item != 0x18)
                 snd_play_indexed_pal(vars->item);
             changed = 1;
@@ -146,7 +146,7 @@ void trigger_zone_update_l00_pal(Moby *moby)
     case 4:
         changed_on_exit = 0;
         if (vars->item != -1) {
-            moby_mark_flag_and_append_to_list(vars->item);
+            level_set_visited(vars->item);
             if (vars->item != 0x18)
                 snd_play_indexed_pal(vars->item);
             changed_on_exit = 1;

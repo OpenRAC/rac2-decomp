@@ -9,7 +9,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-/* Its first two callees differ by level (ref_ names); hero_is_in_special_kind_or_mode is C in
+/* Its first two callees differ by level (ref_ names); hero_is_in_water is C in
    hero_check_targeting_triggers.c with the same 27 places. */
 
 /* Copies the hero position and facing onto the hero object each frame. When it is on the ground it updates the two foot contact points. */
@@ -42,7 +42,7 @@ void update_hero_moby(void)
     foot_height = g_hero.capsule_radius + 0.05f;
     if (g_hero.state.control_mode == HERO_MODE_JUMP)
         foot_height += 0.15f;
-    if (hero_is_in_special_kind_or_mode() != 0)
+    if (hero_is_in_water() != 0)
         foot_height = g_hero.capsule_bottom;
     qcopy(foot_pos, (VecQuad *)g_hero.motion.pos);
     hero_apply_mode_transform_reversed(foot_pos, foot_pos, foot_height);

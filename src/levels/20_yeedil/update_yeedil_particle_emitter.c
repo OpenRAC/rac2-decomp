@@ -137,7 +137,7 @@ void level_script_update(void *incoming)
             if (object->oclass == MOBY_CLASS_PLAYER_SHIP)
                 ship_update_parts(object);
             if (object && object->oclass == MOBY_CLASS_TV_SCREENS && object->pvars)
-                math_store_angle_update_result(object,(float *)((object->pvars)+0xC),
+                moby_pulse_glow(object,(float *)((object->pvars)+0xC),
                                   0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
         }
     }

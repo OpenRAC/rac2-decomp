@@ -58,7 +58,7 @@ void laser_bot_update(Moby *entity) {
         }
         break;
     case LASER_BOT_WAS_HIT:
-        flags = moby_dispatch_action_by_kind(entity,&state->reaction.fade.timer);
+        flags = moby_update_hit_reaction(entity,&state->reaction.fade.timer);
         if (moby_enters_state(entity)) {
             if (state->voice_index != -1) {
                 snd_stop_voice(state->voice_index);
@@ -172,7 +172,7 @@ void laser_bot_update(Moby *entity) {
             coll_sweep_from_object(entity, entity->position, 0.5f, 0x10001, 2.0f, 1.0f, 0, 1, 0);
             { Cuboid *transform=&g_cuboids_l03[state->home_cuboid];
             moby_fuse_linked_objects(entity,transform->position,transform->rotation,0,0); }
-            entity->unk_7F=0;
+            entity->death_count=0;
         }
         entity->collision=0;
         entity->flags=(entity->flags|0x41)&0xEFFF;

@@ -1,19 +1,10 @@
 #include "common.h"
+#include "pvars/spark_burst2.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "game/math.h"
 #include "game/render.h"
 #include "vector_math.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SparkBurstVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ f32 unk_30[4];
-    /* 0x40 */ u8 pad_40[0xC];
-    /* 0x4C */ f32 unk_4C;
-} SparkBurstVars;
 
 extern int g_spark_glow_color_a_start __attribute__((sda));
 extern int g_spark_glow_color_a_end[] NOT_SDA;
@@ -28,15 +19,15 @@ extern int g_spark_glow_color_d_end[] NOT_SDA;
 void spark_burst_draw_glows(Moby *object)
 {
     float a[4], b[4], position[4];
-    SparkBurstVars *state = object->pvars;
-    float factor = FastSin(state->unk_4C * PI);
+    SparkBurst2Vars *state = object->pvars;
+    float factor = FastSin(state->grow * PI);
     unsigned int color;
     float angle, fraction;
     FastVecAdd(a, state, state->unk_10);
     lerp_vector(a, state, a, factor);
-    FastVecAdd(b, state->unk_20, state->unk_30);
-    lerp_vector(b, state->unk_20, b, factor);
-    lerp_vector(position, a, b, state->unk_4C);
+    FastVecAdd(b, state->explosion_position, state->unk_30);
+    lerp_vector(b, state->explosion_position, b, factor);
+    lerp_vector(position, a, b, state->grow);
     fraction = math_random_float_range(0.0f, 1.0f);
     color = FastTweenColor(g_spark_glow_color_a_start, g_spark_glow_color_a_end[0], fraction);
     angle = math_random_angle();

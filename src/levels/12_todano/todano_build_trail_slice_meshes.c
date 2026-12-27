@@ -61,9 +61,9 @@ void todano_build_trail_slice_meshes(void)
         }
     }
     if ((unsigned int)g_scene_playback_state_l12.selected == 0 && g_scene_playback_state_l12.frame >= 0x925)
-        *(int *)&g_scene_playback_state_l12.capture = 0;
+        g_scene_playback_state_l12.capture = 0;
     if ((unsigned int)g_scene_playback_state_l12.selected == 1 && g_scene_playback_state_l12.frame < 0x3C)
-        *(int *)&g_scene_playback_state_l12.capture = 0;
+        g_scene_playback_state_l12.capture = 0;
 }
 
 extern Moby *g_homing_follower_check_moby_base __attribute__((sda));

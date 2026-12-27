@@ -167,7 +167,7 @@ void burst_particles_spawn_pal(char *object, char *unused)
             *(float *)(particleState + 0x1C) = IntToFloat(((s32)(math_random_int_range(1, 10)) * 5 + 2) / 6);
             *(int *)(particleState + 4) = 3;
             particleState[0xA] = 127;
-            particleState[0xB] = *(char *)&particle->timer;
+            particleState[0xB] = particle->timer;
         }
     }
 }

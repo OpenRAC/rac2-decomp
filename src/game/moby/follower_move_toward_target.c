@@ -15,7 +15,7 @@ extern float g_follower_height_scale __attribute__((sda));
 /* Moves a follower toward its target and keeps it at a good height, with a speed limit. */
 void follower_move_toward_target(Moby *owner)
 {
-    FlightMotion *vars = moby_get_motion_data(owner);
+    FlightMotion *vars = moby_get_flight_motion(owner);
     char *vel;
     char *pull;
     char *pos;

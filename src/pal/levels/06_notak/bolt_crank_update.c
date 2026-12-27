@@ -81,8 +81,8 @@ used:
             if(clear) {
                 hero_set_move_state_l00_pal(HERO_STATE_CRANK,1);
                 SetCamera5Pose(g_camera_l06.pos,g_camera_l06.rot,3,0x96,0);
-                cam_set_state_rotation(g_cuboids_l06[*(int *)((u8 *)ctx + 0x20)].rotation);
-                object_copy_vector_to_selected(g_cuboids_l06[*(int *)((u8 *)ctx + 0x20)].position);
+                cam_set_pose_rotation(g_cuboids_l06[*(int *)((u8 *)ctx + 0x20)].rotation);
+                cam_set_pose_position(g_cuboids_l06[*(int *)((u8 *)ctx + 0x20)].position);
                 object_set_kind_five_settings(*(float *)((u8 *)ctx + 0x28),*(float *)((u8 *)ctx + 0x2C));
                 obj->state=3; *(int *)((u8 *)ctx + 0x24)=0; *(float *)((u8 *)ctx + 0x18)=*(float *)(ctx)*6.2831855f**(float *)((u8 *)ctx + 0x30);
             }

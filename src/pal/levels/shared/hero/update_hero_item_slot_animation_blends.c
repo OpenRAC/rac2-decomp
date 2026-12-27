@@ -81,16 +81,16 @@ void update_hero_item_slot_animation_blends_pal(void)
   {
   Hero *hero=((Hero *)&g_hero);
   SlotAED68 *slot=((SlotAED68 **)g_hero.hand_anim_slot)[i]; if(!slot) continue;
-  moby_blending=((PlayerAED68 *)hero->moby)->modes[0]!=((PlayerAED68 *)hero->moby)->modes[1];
+  moby_blending=hero->moby->seq!=hero->moby->next_seq;
   if((int)hero->held_item_anim_blend[0] && !hero->item_anim_fade)
    ApproachValue(&slot->opacity,0.0f,0.18f);
   else if(!slot->destroy) ApproachValue(&slot->opacity,1.0f,0.3f);
   transition.v=0;
   if(moby_blending && g_hero.anim_changing &&
-     math_return_argument_l00(slot->modes[1])!=math_return_argument_l00((((PlayerAED68 *)g_hero.moby))->modes[1]))
+     math_return_argument_l00(slot->modes[1])!=math_return_argument_l00(g_hero.moby->next_seq))
    transition.v=slot->modes[0]!=slot->modes[1];
   slot->transition=transition.v;
-  needs_aim_adjustment=hero_get_item_aim_adjustment(((PlayerAED68 *)state->moby)->modes[1],&amount);
+  needs_aim_adjustment=hero_get_item_aim_adjustment(state->moby->next_seq,&amount);
   if(needs_aim_adjustment || slot->active) {
    if(amount!=0.0f) {
     g_hero_joint_eases.f6d4=PAL_ACCEL(0.05f); g_hero_joint_eases.f6d8=PAL_ACCEL(0.3f);
@@ -104,7 +104,7 @@ void update_hero_item_slot_animation_blends_pal(void)
    }
    if(!needs_aim_adjustment) {
     if(!slot->fading) {
-     slot->modes[1]=hero_get_value_or_default(state->moby,((PlayerAED68 *)state->moby)->modes[1]);
+     slot->modes[1]=hero_get_value_or_default(state->moby,state->moby->next_seq);
      slot->ids[1]=0; slot->fading=1; slot->progress=0; slot->scale=0;
     } else {
      slot->progress+=PAL_SPEED(0.1f); if(slot->progress>1.0f) slot->progress=1.0f;
@@ -128,12 +128,12 @@ void update_hero_item_slot_animation_blends_pal(void)
     if(slot->progress>=1.0f) { slot->modes[0]=slot->modes[1]; slot->ids[0]=slot->ids[1]; slot->transition=0; }
    } else {
     if(!moby_blending) {
-     slot->ids[0]=((PlayerAED68 *)state->moby)->ids[0];
-     slot->ids[1]=((PlayerAED68 *)state->moby)->ids[1];
-     slot->progress=((PlayerAED68 *)state->moby)->progress;
+     slot->ids[0]=state->moby->frame;
+     slot->ids[1]=state->moby->next_frame;
+     slot->progress=state->moby->anim_time;
     } else {
-     slot->ids[1]=((PlayerAED68 *)state->moby)->ids[1];
-     slot->progress=((PlayerAED68 *)state->moby)->progress;
+     slot->ids[1]=state->moby->next_frame;
+     slot->progress=state->moby->anim_time;
     }
    }
    { int buffer_index;

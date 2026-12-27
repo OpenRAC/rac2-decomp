@@ -22,7 +22,6 @@ extern char *g_cuboids_l13 __attribute__((sda));
 extern CameraSystem g_camera_l13;
 /* The two spark colours as read by the second loop's unused pick. */
 extern const int D_L13_001B16C0_1[], D_L13_001B16C4_1[];
-typedef struct { char pad0[0x10]; float position[4]; } MobyHead;
 /* Builds one lightning beam: a random jagged 32-point path with four side branches, then spawns trail particles along it. */
 void lightning_beam_build_pal(Moby *moby) {
     D_02C80 *beam = moby->pvars;
@@ -35,7 +34,7 @@ void lightning_beam_build_pal(Moby *moby) {
     int duration;
     int i = 0, j = 0, k = 0, branch = 0;
 
-    ((MobyHead *)moby)->position[3] = 1.0f;
+    moby->position[3] = 1.0f;
     duration = math_random_int_range(PAL_FRAMES(g_lightning_beam_low_value), PAL_FRAMES(g_lightning_beam_high_value));
     beam->s12=(short)duration;
     beam->r620=(short)duration;

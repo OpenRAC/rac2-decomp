@@ -47,7 +47,7 @@ void hero_reset_for_restart(void)
     if (g_hero.vehicle_moby != 0)
         g_hero.vehicle_moby->flags &= 0xFFF9;
     g_hero.vehicle_moby = 0;
-    hero_clear_tracked_slots();
+    hero_stop_slot_sounds();
     moby = g_hero.own_moby;
     from = &g_hero.motion;
     g_hero.moby = moby;

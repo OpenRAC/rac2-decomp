@@ -54,7 +54,7 @@ void hero_update_frame_2_l00(void) {
     hero_find_ledge_candidate();
     hero_decide_state_l00();
     if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE || g_current_game_mode_l00 == GAME_MODE_SPACE) {
-        if (g_hero.hide_hero) hero_set_objects_flag_bit();
+        if (g_hero.hide_hero) hero_hide_mobys();
         else hero_clear_objects_flag_bit();
         return;
     }
@@ -76,7 +76,7 @@ void hero_update_frame_2_l00(void) {
     hero_update_lock_on_weapon_fire();
     hero_play_voice_line_for_progress();
     hero_update_items_frame();
-    if (g_hero.hide_hero || hero_is_action_allowed()) hero_set_objects_flag_bit();
+    if (g_hero.hide_hero || hero_is_action_allowed()) hero_hide_mobys();
     else hero_clear_objects_flag_bit();
     gfx_fade_screen_effect();
     ApplyHeroAxisScales();

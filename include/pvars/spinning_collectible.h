@@ -17,6 +17,7 @@ typedef struct SpinningCollectibleVars {
     /* 0x60 */ f32 spin_z;
     /* 0x64 */ f32 spin_y;
     /* 0x68 */ f32 spin_x;
+    /* 0x6C */ s32 idle_frames;
 } SpinningCollectibleVars;
 
 #endif /* PVARS_SPINNING_COLLECTIBLE_H */

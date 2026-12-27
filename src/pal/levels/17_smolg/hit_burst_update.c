@@ -57,7 +57,7 @@ void follower_update_l17_pal(Moby *obj)
         obj->state = 1;
     }
     state->ride.flags |= 4;
-    state->info.unk_1E |= 8;
+    state->info.flags |= 8;
     velocity[0] = FastCos(obj->rot[2]) * (0.080000006f);
     velocity[1] = FastSin(obj->rot[2]) * (0.080000006f);
     velocity[2] = 0;

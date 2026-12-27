@@ -102,7 +102,7 @@ void gadgetron_hound_update_us2(Moby *object)
         break;
     case 3:
         if(object->state!=HOUND_RIDES) {
-        flags=moby_dispatch_action_by_kind(object,&vars->reaction.fade.timer);
+        flags=moby_update_hit_reaction(object,&vars->reaction.fade.timer);
         if(flags&1) { vars->reaction.flags=0; SetDeathBits_us2(object,0,3); part_queue_moby_for_glow(object,0,0); return; }
         if(flags&2) {
             if(vars->aim.found==1) {

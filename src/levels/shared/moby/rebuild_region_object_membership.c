@@ -4,8 +4,9 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "structs/area.h"
 
-extern unsigned char *g_areas_l00[] __attribute__((sda));
+extern AreaList *g_areas_l00[] __attribute__((sda));
 /* Only the two entry words and the byte count are needed by the reset. */
 typedef struct {
     int firstEntry;
@@ -25,12 +26,12 @@ void RebuildRegionObjectMembership(void) {
     int region, index;
     Moby *object;
     /* Match the integer table-address arithmetic in AppendIndexedObjectRecord. */
-    for (region = 0; region < *(int *)g_areas_l00[0]; ++region) {
+    for (region = 0; region < g_areas_l00[0]->count; ++region) {
         RegionMembers **members = (RegionMembers **)(region * 4 + (unsigned int)g_area_members_l00[0]);
         (*members)->firstEntry = 0;
         (*members)->secondEntry = 0;
         (*members)->count = 0;
-        if (FastDecTimer((short *)(region * 0x30 + (unsigned int)g_areas_l00[0] + 0x3A))) continue;
+        if (FastDecTimer(&g_areas_l00[0]->areas[region].wanted_frames)) continue;
         if (coll_point_inside_region(g_hero.motion.pos, region))
             AppendIndexedObjectRecord(g_hero.moby, region, 1);
         for (index = 1; index <= g_decoy_moby_index_list_l00[0]; ++index) {

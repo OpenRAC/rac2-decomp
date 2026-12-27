@@ -43,7 +43,7 @@ Moby *clank_zapper_spawn(f32 *pos, struct Moby *param, f32 *parent, int extra)
         moby->flags = MOBY_OWN_MATRIX;
         moby->draw_dist = 0xFF;
         moby->in_view = 1;
-        *(s32 *)&moby->parent = param;
+        moby->parent = param;
         moby->state = 0;
         qcopy(vars->anchor_pos, parent + 4);
         vars->anchor_pos[2] += moby_get_target_info(parent)->f10;
@@ -64,7 +64,7 @@ Moby *clank_zapper_spawn(f32 *pos, struct Moby *param, f32 *parent, int extra)
         if (parent != 0) {
             link = moby_get_target_info(parent);
             if (link != 0)
-                *(u16 *)&link->unk_1E |= 0x80;
+                link->flags |= 0x80;
         }
         moby->rot[0] = math_random_angle();
         moby->rot[1] = math_random_angle();

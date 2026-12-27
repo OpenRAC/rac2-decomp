@@ -73,7 +73,7 @@ void UpdateSnivelakActivationAndDebris_us2(Moby *moby)
         state->call_delay = math_random_int_range(580, 600);
         break;
     case 3:
-        flags = moby_dispatch_action_by_kind(moby, (DispatchContext *)&state->reaction.fade.timer);
+        flags = moby_update_hit_reaction(moby, (DispatchContext *)&state->reaction.fade.timer);
         if ((flags & 1UL) == 1UL) {
             for (i = 0; i < 4; i++) {
                 vec_random_direction(velocity, PER_SEC(8), PER_SEC(12));

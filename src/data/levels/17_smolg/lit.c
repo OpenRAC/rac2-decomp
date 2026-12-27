@@ -121,13 +121,13 @@ f32 g_lift_speed DATA_SECTION(D_L17_001B0220) = {
 #include "data_inc/D_L17_001B0220.inc"
 };
 
-f32 D_L17_001B0228 DATA_SECTION(D_L17_001B0228) = {
+f32 g_lift_cam_dist DATA_SECTION(D_L17_001B0228) = {
 #include "data_inc/D_L17_001B0228.inc"
 };
 
-f32 D_L17_001B022C DATA_SECTION(D_L17_001B022C) = 0;
+f32 g_lift_cam_height DATA_SECTION(D_L17_001B022C) = 0;
 
-f32 D_L17_001B0234 DATA_SECTION(D_L17_001B0234) = {
+f32 g_lift_cam_elv DATA_SECTION(D_L17_001B0234) = {
 #include "data_inc/D_L17_001B0234.inc"
 };
 

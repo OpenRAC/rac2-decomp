@@ -10,7 +10,7 @@
  * unchanging (const) read allows. */
 
 extern CameraSystem g_camera_l00;
-extern char D_L00_001BF220_1[];
+extern char g_coll_hit_position_l00[];
 extern CollisionHit g_collision_hit_l00;
 extern const float g_cam_collision_base_radius __attribute__((sda));
 extern int coll_find_nearby_shape_points(void *, float);
@@ -49,7 +49,7 @@ void *cam_follow_probe_collision(char *object)
         else
             found_second = 1;
         if (*(short *)(controller + 0x38) != 0) {
-            FastVecSub(&direction, D_L00_001BF220_1, &probe_point);
+            FastVecSub(&direction, g_coll_hit_position_l00, &probe_point);
             vec_scale_to_length(&direction, &direction, 1.0f);
             dot = FastVecDot(camera_object + 0x30, &direction);
             if (dot > 0.75f)

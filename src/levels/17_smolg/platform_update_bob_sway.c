@@ -88,6 +88,6 @@ void flashing_update(Moby *moby)
     moby->glow_color = color;
     vars = (s32)moby->pvars;
     vars->unk_8C |= 1;
-    vars->info.unk_1E |= 8;
+    vars->info.flags |= 8;
     moby->update_dist = 0;
 }

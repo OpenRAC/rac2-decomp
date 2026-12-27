@@ -17,7 +17,11 @@
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct WidgetVars {
-    /* 0x00 */ u8 pad_00[0x4D0];
+    /* 0x000 */ u8 pad_000[0x2A0];
+    /* 0x2A0 */ f32 trail_positions[4][4];
+    /* 0x2E0 */ u8 pad_2E0[0xC0];
+    /* 0x3A0 */ f32 trail_rotations[4][4];
+    /* 0x3E0 */ u8 pad_3E0[0xF0];
     /* 0x4D0 */ s32 unk_4D0;
     /* 0x4D4 */ s32 unk_4D4;
     /* 0x4D8 */ f32 unk_4D8;
@@ -39,7 +43,7 @@ extern int g_widget_effect_arg_b;
 void widget_submit_effects(Moby *moby) {
     WidgetVars *vars = moby->pvars;
 
-    part_draw_trail_ribbon(g_widget_effect_params, 4, (char *)vars + 0x2A0, (char *)vars + 0x3A0,
+    part_draw_trail_ribbon(g_widget_effect_params, 4, vars->trail_positions[0], vars->trail_rotations[0],
                 vars->unk_4D4, vars->unk_4D0, g_widget_effect_arg_a,
                 g_widget_effect_arg_b, vars->unk_4D8);
 }

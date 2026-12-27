@@ -68,7 +68,7 @@ update:
         value_set_entry_by_index_us2(0x1246, 0x1F4);
         give_item(0x10);
         moby_switch(&g_moby_pool_start_l12[state->linked_moby], 1);
-        moby_handle_request_slot_state(0x10);
+        hero_equip_item(0x10);
         INCREMENT_OBJECT_COUNTER(((u8 *)object));
         DeleteMoby(object);
     }

@@ -8,7 +8,9 @@
  * Its update: flying_shot_update_l00.
  */
 typedef struct SheepShotVars {
-    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 frames_left;
+    /* 0x14 */ u8 pad_14[0x8];
     /* 0x1C */ s32 effect_slot;
     /* 0x20 */ void *owner;
 } SheepShotVars;

@@ -9,7 +9,7 @@ typedef struct Table2 { char pad[52]; int slots[4]; } Table2;
 extern DiscTable g_disc_table;
 extern Table2 g_load_slots;
 
-extern int g_menu_choice_table __attribute__((sda));
+extern int g_chosen_items __attribute__((sda));
 extern int g_current_item_slot __attribute__((sda));
 
 /* Loads the given item into a cache slot that the hero is not using right now. */
@@ -24,7 +24,7 @@ void LoadClassIntoFreeCacheSlot(int value)
     i = 0;
     {
         int primary_index = g_hero.selected_item[0];
-        int second_index = g_menu_choice_table;
+        int second_index = g_chosen_items;
         WeaponRow *rec = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[primary_index]].is_weapon;
         WeaponRow *rec2 = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[second_index]].is_weapon;
 

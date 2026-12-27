@@ -23,7 +23,7 @@ extern int func_00282978_9(char *p);
 
 extern void func_002B9180_13(char *self);
 
-extern int func_00283CF0_6(float f);
+extern int FloatToInt(float f);
 
 typedef struct { unsigned int f0, f4, f8, f12, f16, f20; } PartKeyframedRecord;
 
@@ -81,7 +81,7 @@ extern int coll_process_hit(float, void *, int, int, int);
 /* decrements a signed short counter and, at zero, rotates a 24-bit identifier beside it and reloads the counter; calls a helper when the identifier's top byte is clear */
 /* Pulls toward a target, blends colour by distance, then advances through
  * three timed movement/fade phases. */
-extern int func_00283CF0_6(float f);
+extern int FloatToInt(float f);
 extern int func_00282978_9(char *p);
 extern void func_002B9180_13(char *self);
 

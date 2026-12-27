@@ -12,7 +12,7 @@ extern ShipItem g_ship_items_l05[];
 /* Spawn counters: [22..27] per kind, [28] the total. */
 extern SpaceMissionState g_space_mission_state_l05;
 extern int g_current_map_index __attribute__((sda));
-extern int g_map_play_counts[];
+extern int g_deaths_by_level[];
 /* The spawners return the new object, or 0. */
 extern void moby_spawn_and_count(char *);
 
@@ -72,7 +72,7 @@ void space_drop_random_bonus(char *object, int bonus)
         }
     }
     if (bonus) {
-        chance = g_map_play_counts[g_current_map_index] * 2;
+        chance = g_deaths_by_level[g_current_map_index] * 2;
         if (chance > 22)
             chance = 22;
         if (chance >= math_random_int_below(100)) {

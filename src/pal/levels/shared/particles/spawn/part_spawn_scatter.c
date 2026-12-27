@@ -47,6 +47,6 @@ void part_spawn_scatter_pal(Moby *moby, int joint, int position_arg, float radiu
         *(float *)(data + 0x1C) = IntToFloat(((int)((math_random_int_range(1, 10))) * 5 + 2) / 6);
         *(int *)(data + 4) = 3;
         data[0xA] = 0x7F;
-        data[0xB] = (*(unsigned char *)((char *)particle + 0xA));
+        data[0xB] = (particle->timer);
     }
 }

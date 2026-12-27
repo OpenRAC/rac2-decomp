@@ -12,5 +12,5 @@ void choice_list_set_texts_pal(UiChoiceList *menu, int count, int *iconIds)
 
     menu->count = count;
     for (i = 0; i < count; i++)
-        func_L00_0042C360_1(&menu->labels[i], GetLocalizedString(iconIds[i]));
+        label_set_alignment_l00(&menu->labels[i], GetLocalizedString(iconIds[i]));
 }

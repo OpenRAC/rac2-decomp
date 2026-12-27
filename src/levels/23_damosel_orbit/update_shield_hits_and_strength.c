@@ -68,7 +68,7 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
                     boss_start_fight_once();
             }
             if (hit != 0) {
-                *(unsigned char *)((char *)vars + 0x147) = 0xFF;
+                vars->reaction.fade.color[0] = 0xFF;
                 gfx_start_color_fade(moby, &vars->reaction);
                 if (moby->parts_left != 0) {
                     for (i = 0; i < 4; i++) {

@@ -60,7 +60,7 @@ void CrateUpdate(Moby *moby)
         }
     }
     if (vars->above == 0) {
-        *(unsigned short *)&coll->unk_1E |= 1;
+        coll->flags |= 1;
     }
     hit = moby_get_hit(moby, 0x5830001, 0);
     touched = 0;

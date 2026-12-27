@@ -24,7 +24,7 @@ void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 
-/* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. (USA v2.00) */
+/* Draws the vibration page of the menu. */
 int vibration_page_draw_us2(void) {
     SetupGifPaging(0);
     ui_draw_vibration_screen();

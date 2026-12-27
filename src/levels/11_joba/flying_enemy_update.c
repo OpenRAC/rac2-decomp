@@ -185,7 +185,7 @@ void flying_enemy_update_l11(Moby *moby)
         }
         break;
     case JOBA_FLYER_IS_HIT:
-        action_flags=moby_dispatch_action_by_kind(moby,&pvars->reaction.fade.timer);
+        action_flags=moby_update_hit_reaction(moby,&pvars->reaction.fade.timer);
         if (moby->seq==8) {
             if (!math_random_int_below(30) || (action_flags&1)) {
                 if (moby_get_anim_value(moby)<10.0f && pvars->was_hit && !math_random_int_below(2)) moby_set_state(moby,JOBA_FLYER_IS_THROWN_OUT,-1);

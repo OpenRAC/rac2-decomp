@@ -10,7 +10,7 @@
 /* gorn_cutscene_update_us2, the v2.00 copy of gorn_cutscene_update: the same C, where the first pass
    also stops the owner's sound and clears its slot id, then deletes g_gate_first_l15 and
    g_gate_second_l15 when their field 0x34 is set. The last stage drops the g_feltzin_challenge_data_l15 count,
-   snd_clamp_copy_volumes and MemcardSave, and calls moby_mark_flag_and_append_to_list first instead of last. */
+   snd_clamp_copy_volumes and MemcardSave, and calls level_set_visited first instead of last. */
 
 #include "moby_classes.h"
 #include "pvars/gorn_controller.h"
@@ -129,8 +129,8 @@ void gorn_cutscene_update_us2(Moby *moby)
         if (fast_dec_word_timer(&vars->timer_6C) == 0)
             return;
         vars->timer_6C = 10;
-        moby_mark_flag_and_append_to_list(0x10);
-        moby_switch(&g_moby_pool_start_l15[vars->unk_28], 1);
+        level_set_visited(0x10);
+        moby_switch(&g_moby_pool_start_l15[*(int *)&vars->next_moby], 1);
         g_gorn_message_counter = 0;
         g_gorn_cutscene_active_flag = 0;
         space_set_ship_stopped(1);

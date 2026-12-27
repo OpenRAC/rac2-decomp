@@ -2,6 +2,7 @@
 #define PVARS_CHARGED_BEAM_WEAPON_H
 
 #include "common.h"
+#include "structs/moby_blocks.h"
 
 /*
  * Class 1482 (MOBY_CLASS_PLASMA_STORM).
@@ -13,10 +14,8 @@ typedef struct ChargedBeamWeaponVars {
     /* 0x08 */ void *ammo_moby;
     /* 0x0C */ f32 charge;
     /* 0x10 */ f32 glow_phase;
-    /* 0x14 */ u8 pad_14[0x1C];
-    /* 0x30 */ f32 glow_sin;
-    /* 0x34 */ u8 pad_34[0x8];
-    /* 0x3C */ f32 glow_cos;
+    /* 0x14 */ u8 pad_14[0xC];
+    /* 0x20 */ Manipulator barrel;
 } ChargedBeamWeaponVars;
 
 #endif /* PVARS_CHARGED_BEAM_WEAPON_H */

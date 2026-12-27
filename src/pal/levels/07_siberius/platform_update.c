@@ -29,7 +29,7 @@ void platform_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->flags |= MOBY_IS_TARGET;
-        vars->unk_088 = 9.0f;
+        vars->push.use_distance = 9.0f;
         vars->ride.flags |= 1;
         moby_set_state(moby, 1, -1);
         break;

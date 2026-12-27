@@ -23,9 +23,9 @@ void enemy_release_effect_record(Moby *self) {
 
         armed_enemy_release_held_object(self, &pos);
     }
-    if (state->unk_2F6 == 1)
+    if (state->partner_state == 1)
         IncrementMaktarTypeCounter(self->parent, 0x9CA);
-    state->unk_2F6 = 0;
+    state->partner_state = 0;
     state->partner = 0;
     if (state->joint3_part.attached != 0) {
         state->joint3_part.scale_on = 0;

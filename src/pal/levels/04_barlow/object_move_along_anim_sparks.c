@@ -65,7 +65,7 @@ void object_move_along_anim_sparks_pal(Moby *moby, float *targetPos)
             *(float *)(particleData + 0x1c) = IntToFloat(4);
             *(int *)(particleData + 4) = 3;
             particleData[0xa] = 0x20;
-            particleData[0xb] = (*(char *)((char *)particle + 0xa));
+            particleData[0xb] = (particle->timer);
         }
     }
 }

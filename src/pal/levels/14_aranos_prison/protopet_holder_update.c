@@ -58,7 +58,7 @@ void protopet_holder_update_pal(char *moby)
                 child->damage = 1.0f;
         }
     }
-    moby_apply_damage_to_object(self, (u8 *)vars + 0x60, 0);
+    moby_apply_damage_to_object(self, &vars->reaction.state, 0);
     if (vars->info.health <= 0.0f) {
         part_spawn_explosion_with_sparks(self, self->position, -1, 1.0f, 13.0f);
         SetDeathBits(self, 0, 3);
@@ -226,7 +226,7 @@ void prison_actor_state_update_pal(Moby *moby)
             moby_set_state(moby, PRISON_GUARD_STANDS, PRISON_GUARD_IS_ALERT);
         break;
     case PRISON_GUARD_NOTICES:
-        flags = moby_dispatch_action_by_kind(moby, (char *)vars + 0x60);
+        flags = moby_update_hit_reaction(moby, (char *)vars + 0x60);
         if ((moby->seq == 0x12 && math_random_int_below(30) == 0) || ((flags & 1UL) == 1UL)) {
             SetDeathBits(moby, 0, 3);
             DeleteMoby(moby);

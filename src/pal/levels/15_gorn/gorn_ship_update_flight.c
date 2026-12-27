@@ -46,7 +46,7 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
     int i, j, next_index, damage_level, sound;
     *(VecQuad *)up = 0;
     up[2] = 1.0f;
-    owner = (GornOwner *)moby_get_motion_data(object);
+    owner = (GornOwner *)moby_get_flight_motion(object);
     owner->wants_side_offset = 1;
     owner->target = &g_moby_pool_start_l15[vars->linked_moby];
     if (fast_dec_word_timer(&vars->timer_444)) {
@@ -57,7 +57,7 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
             FastVecAdd(point, point, object->position);
             shot = space_spawn_enemy_pal(MOBY_CLASS_SPACE_ENEMY, 1);
             if (shot) {
-                shot_vars = moby_get_motion_data(shot);
+                shot_vars = moby_get_flight_motion(shot);
                 qcopy_nc(shot->position, point);
                 vec_scale_to_length(shot->rot_rows, object->rot_rows[1], vars->gun_side ? -1.0f : 1.0f);
                 qcopy_nc(shot_vars->velocity, shot->rot_rows);

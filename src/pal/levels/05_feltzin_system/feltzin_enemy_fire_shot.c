@@ -16,7 +16,7 @@ void feltzin_enemy_fire_shot_pal(Moby *object)
     FeltzinEnemyBVars *state = object->pvars;
     FlightMotion *info;
 
-    info = moby_get_motion_data(object);
+    info = moby_get_flight_motion(object);
     if ((char *)info == 0)
         return;
     if ((int)info->target == 0)

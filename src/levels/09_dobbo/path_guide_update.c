@@ -14,10 +14,6 @@
 #include "game/render.h"
 #include "globals/sound_effect_entry.h"
 
-typedef struct DobboAnimation {
-    char pad[0x43];
-    unsigned char animation;
-} DobboAnimation;
 extern void part_spawn_death_sparks(char *);
 
 typedef struct DobboPath {
@@ -52,17 +48,17 @@ void path_guide_update(Moby *obj)
             glider=g_hero.ship_moby;
             if(glider && glider->oclass==MOBY_CLASS_GLIDER && glider->state!=0xfe && glider->state!=0xfd) {
                 obj->update_dist=0xff; obj->draw_dist=0x3ff; vars->distance=0;
-                if(((DobboAnimation *)obj)->animation!=4) anim_start_blended(obj,4,0,10);
+                if(obj->next_seq!=4) anim_start_blended(obj,4,0,10);
                 moby_set_state(obj,1,-1);
             }
         }
     case 3:
-        if(((DobboAnimation *)obj)->animation==0 && fast_dec_word_timer(&vars->timer_298)) {
+        if(obj->next_seq==0 && fast_dec_word_timer(&vars->timer_298)) {
                 vars->timer_298=FloatToInt(math_random_float_range(1200.0f,2400.0f));
                 { int state=(rand()&1)+1;
-                  if(((DobboAnimation *)obj)->animation!=state) anim_start_blended(obj,state,0,10); }
+                  if(obj->next_seq!=state) anim_start_blended(obj,state,0,10); }
         } else if(obj->anim_flags&MOBY_ANIM_ENDED) {
-            if(((DobboAnimation *)obj)->animation!=0) anim_start_blended(obj,0,0,10);
+            if(obj->next_seq!=0) anim_start_blended(obj,0,0,10);
         }
         angle=fast_arc_tan(g_hero.motion.pos[0]-obj->position[0],g_hero.motion.pos[1]-obj->position[1]);
         obj->rot[2]=FastAddRotations(obj->rot[2],fast_subtract_rotations(angle,obj->rot[2])*0.01f);
@@ -70,11 +66,11 @@ void path_guide_update(Moby *obj)
     case 1: {
         DobboPath *path;
         SoundEffectEntry *effect;
-        if(((DobboAnimation *)obj)->animation==4 && fast_dec_word_timer(&vars->timer_298)) {
+        if(obj->next_seq==4 && fast_dec_word_timer(&vars->timer_298)) {
                 vars->timer_298=FloatToInt(math_random_float_range(1200.0f,2400.0f));
-                if(((DobboAnimation *)obj)->animation!=2) anim_start_blended(obj,2,0,10);
+                if(obj->next_seq!=2) anim_start_blended(obj,2,0,10);
         } else if(obj->anim_flags&MOBY_ANIM_ENDED) {
-            if(((DobboAnimation *)obj)->animation!=4) anim_start_blended(obj,4,0,10);
+            if(obj->next_seq!=4) anim_start_blended(obj,4,0,10);
         }
         path=vars->path;
         path_sample_position(path,1,obj->position,obj->rot,0,vars->distance);
@@ -99,7 +95,7 @@ void path_guide_update(Moby *obj)
         break;
     }
     }
-    if(((DobboAnimation *)obj)->animation==0) {
+    if(obj->next_seq==0) {
         if(vec_distance_xy(obj->position,g_hero.motion.pos)<8.0f &&
            FastDiffRots(obj->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-obj->position[0],g_hero.motion.body_center[1]-obj->position[1]))<DEG(90)) {
             if(FastVecLength(g_hero.motion.displacement)>0.01f) vars->timer_290=120;

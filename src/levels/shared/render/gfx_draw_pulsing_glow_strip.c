@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/spinning_marker.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
@@ -7,16 +8,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GfxDraw4Vars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 fade_a;
-    /* 0x08 */ f32 fade_b;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ u8 pad_10[0x10];
-    /* 0x20 */ f32 unk_20;
-} GfxDraw4Vars;
 
 /* gfx_draw_pulsing_glow_strip (-G64, split addresses, -g, -fno-cse-skip-blocks).
    The color table g_glow_strip_color_table and texture pair g_glow_strip_texture_pair are read
@@ -53,7 +44,7 @@ void gfx_draw_pulsing_glow_strip(Moby *object) {
     Vec4 subtract_offsets[2];
     Vec4 offsets[2];
     float rotation_matrix[12];
-    GfxDraw4Vars *private = object->pvars;
+    SpinningMarkerVars *private = object->pvars;
     unsigned int main_color;
     unsigned int trim_color;
     float one;
@@ -71,7 +62,7 @@ void gfx_draw_pulsing_glow_strip(Moby *object) {
     FastVecSub(&direction, g_camera_l13.pos, object->position);
     vec_transform_by_object_or_given(object, (char *)&direction, (char *)&direction, 0);
     if (direction.f[0] < 0.0f) FastVecScale(transform, transform, -1.0f);
-    amount = FastSin(private->unk_20) * 0.5f + 0.5f;
+    amount = FastSin(private->angle) * 0.5f + 0.5f;
     main_color = FastTweenColor(g_glow_strip_color_table, D_L13_001B1A90_1[1], amount);
     trim_color = FastTweenColor(D_L13_001B1A90_1[2], D_L13_001B1A90_1[3], amount);
     fade_a = private->fade_a;
@@ -94,12 +85,12 @@ void gfx_draw_pulsing_glow_strip(Moby *object) {
     FillQuadPacket(packet + 5, D_L13_001B1A40_1[1], edge[1], g_glow_strip_trim_uv_table, g_glow_strip_trim_vertex_table_a, 1);
     FillQuadPacket(packet + 6, D_L13_001B1A40_1[1], edge[1], g_glow_strip_trim_uv_table, g_glow_strip_trim_vertex_table_b, 1);
     for (corner = 0; corner < 4; corner++) {
-        packet[1].uv[corner][0] += private->unk_0C;
-        packet[2].uv[corner][0] -= private->unk_0C;
-        packet[3].uv[corner][0] += private->unk_0C;
-        packet[4].uv[corner][0] -= private->unk_0C;
-        packet[5].uv[corner][0] += private->unk_0C;
-        packet[6].uv[corner][0] -= private->unk_0C;
+        packet[1].uv[corner][0] += private->height;
+        packet[2].uv[corner][0] -= private->height;
+        packet[3].uv[corner][0] += private->height;
+        packet[4].uv[corner][0] -= private->height;
+        packet[5].uv[corner][0] += private->height;
+        packet[6].uv[corner][0] -= private->height;
         packet[3].vertex[corner].f[2] -= private->fade_a * g_glow_strip_edge_scale;
         packet[4].vertex[corner].f[2] += private->fade_a * g_glow_strip_edge_scale;
         packet[5].vertex[corner].f[2] -= private->fade_b * g_glow_strip_edge_scale;

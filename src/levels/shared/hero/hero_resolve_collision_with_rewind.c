@@ -3,7 +3,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern int func_L00_002B55F0_1(int);
+extern int hero_push_out_of_collisions(int);
 
 
 /* Keeps trying to fix the hero collision, stepping the hero back along its recent positions each time, up to 16 tries. */
@@ -15,7 +15,7 @@ void hero_resolve_collision_with_rewind(void)
 
     i = 0;
     do {
-        if (func_L00_002B55F0_1(i) == 1)
+        if (hero_push_out_of_collisions(i) == 1)
             break;
         if (g_hero.pos_history_count >= 2) {
             g_hero.pos_history_count = g_hero.pos_history_count - 1;

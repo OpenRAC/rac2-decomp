@@ -14,7 +14,7 @@ void lightning_object_update_state_pal(void *self)
 {
     Moby *moby = self;
     FlyingEnemy3987Vars *vars = moby->pvars;
-    FlightMotion *motion = moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_flight_motion(moby);
 
     if (motion == 0)
         return;

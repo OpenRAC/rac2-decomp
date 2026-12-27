@@ -161,7 +161,7 @@ void museum_exhibit_update(Moby *moby) {
         FastVecAdd(look_at,look_at,g_hero.motion.pos);
         camera_rot[2]=fast_arc_tan(look_at[0]-camera_pos[0],look_at[1]-camera_pos[1]);
         camera_rot[1]=-fast_arc_tan(vec_distance_xy(camera_pos,look_at),look_at[2]-camera_pos[2]);
-        object_copy_vector_to_selected(camera_pos);cam_set_state_rotation(camera_rot);
+        cam_set_pose_position(camera_pos);cam_set_pose_rotation(camera_rot);
         if ((AdvanceMuseumTimer(moby)>=61)) moby_set_state(moby,INFILTRATOR_LOCK_STARTS_PUZZLE,-1);
         break;
     case INFILTRATOR_LOCK_STARTS_PUZZLE: {

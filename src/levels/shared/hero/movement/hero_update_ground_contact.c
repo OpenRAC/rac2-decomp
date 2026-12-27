@@ -54,7 +54,7 @@ void hero_update_ground_contact_l00(void) {
     if (g_hero.state.control_mode == HERO_MODE_FALL) {
         probe_depth = g_hero.capsule_radius * 2.9f;
     }
-    if (hero_is_in_special_kind_or_mode()) probe_depth = 0.0f;
+    if (hero_is_in_water()) probe_depth = 0.0f;
     BuildOffsetVectorPair(&ray_start, &ray_end, probe_mode, probe_depth, -48.0f);
     if (CollLine(&ray_start, &ray_end, 2, g_hero.moby, 0) == 0) {
         goto tail;

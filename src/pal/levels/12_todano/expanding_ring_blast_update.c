@@ -48,7 +48,7 @@ extern void make_hit_descriptor(void *, void *, s32, f32, void *);
 extern s32 second_tracked_object_is_open(void);
 extern void *part_spawn_hero_relative(void *, void *, s32, f32, u8, u8, s32);
 extern char *part_spawn_flying_fragment_pal(void *, s32, void *, void *, s32, s32, void *, void *, void *, f32);
-extern void global_object_start_pal(s32, s32);
+extern void spider_bot_start_pal(s32, s32);
 
 /* Raises the object, emits particles, and expands a damaging ring before reset. */
 void expanding_ring_blast_update_pal(Moby *self)
@@ -171,7 +171,7 @@ void expanding_ring_blast_update_pal(Moby *self)
         if (tracked_object_is_open() && fast_vec_dist((Vec4A *)self->position, g_hud_timer_a_state_l12 + 0x10) < vars->radius)
             tracked_moby_set_state_pal(1, 0);
         if (second_tracked_object_is_open() && fast_vec_dist((Vec4A *)self->position, g_second_tracked_object + 0x10) < vars->radius)
-            global_object_start_pal(1, 0);
+            spider_bot_start_pal(1, 0);
         break;
     }
     }

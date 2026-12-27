@@ -494,9 +494,8 @@ void cam_mode_noop_c(void)
 {
 }
 
-/* runs a fixed pair of callees on the same object handle */
-/* Runs the two camera setup steps on the same camera. */
-void cam_run_setup_steps(char *camera)
+/* Updates the swingshot camera and aims it at the hero. */
+void cam_update_swingshot(char *camera)
 {
     cam_swingshot_update_any(camera);
     cam_aim_at_hero_any(camera);
@@ -529,7 +528,7 @@ extern char *level_camera_defs MACRO_ADDR;
 /* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay_vendor_002e3de8.c, FUN_L10_002f5a50. */
 /* Marks the camera entry as locked. */
 /* rac1-decomp src/overlays/shared/rocket_and_path_camera.c: start_path_camera() */
-void cam_lock_entry(int index) {
+void cam_start_path(int index) {
     PathCameraInfo *info;
     info = (PathCameraInfo *)((CameraDef *)level_camera_defs)[index].info;
     info->started = 1;
@@ -775,9 +774,8 @@ void snd_update_reverb_box(char *moby) {
     }
 }
 
-/* refreshes the object, installs the block at +0x30 and returns the object. */
-/* Sets up the camera object with the first camera data table. */
-char *cam_init_object_table_a(UiSprite *object)
+/* Sets up a sprite widget. */
+char *sprite_construct_l00(UiSprite *object)
 {
     widget_construct(object);
     object->base.vtable = g_object_derived_table_a_l00;
@@ -792,16 +790,16 @@ char *cam_init_object_table_b(char *object)
     return object;
 }
 
-/* Sets up the camera object with the third camera data table. */
-char *cam_init_object_table_c(UiIcon *object)
+/* Sets up an icon widget. */
+char *icon_construct_l00(UiIcon *object)
 {
     widget_construct(object);
     object->base.vtable = g_object_derived_table_c_l00;
     return object;
 }
 
-/* Sets up the camera object with the fourth camera data table. */
-char *cam_init_object_table_d(UiLabel *object)
+/* Sets up a text widget. */
+char *label_construct_l00(UiLabel *object)
 {
     widget_construct(object);
     object->base.vtable = g_hud_widget_table_l00;

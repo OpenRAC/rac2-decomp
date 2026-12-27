@@ -137,7 +137,7 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
                 g_reset_sequence_stage = 0;
                 if (!g_has_mapper[0] && g_game_flag_table[PROGRESS_MOTHERSHIP_REWARD]) {
                     give_item(5);
-                    moby_handle_request_slot_state(5);
+                    hero_equip_item(5);
                     value_set_entry_by_index_us2(0x129F, -1);
                 }
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);

@@ -53,7 +53,7 @@ void SpawnLayeredParticleBurst(void *owner, void *position)
             *(float *)(tail + 0x1C) = IntToFloat(5);
             *(int *)(tail + 4) = 3;
             *(unsigned char *)(tail + 0xA) = 0x30;
-            *(unsigned char *)(tail + 0xB) = *(unsigned char *)&particle->timer;
+            *(unsigned char *)(tail + 0xB) = particle->timer;
         }
         jitter[0] = origin[0] + math_random_signed_float_range(0.0f, 0.6f);
         jitter[1] = origin[1] + math_random_signed_float_range(0.0f, 0.6f);

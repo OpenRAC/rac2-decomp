@@ -55,7 +55,7 @@ void feltzin_enemy_c_update_pal(Moby *object)
         }
         return;
     }
-    r = moby_get_motion_data(object);
+    r = moby_get_flight_motion(object);
     if (r->is_active == 0)
         return;
     {

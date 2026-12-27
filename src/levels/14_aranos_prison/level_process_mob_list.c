@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/timed_effect.h"
 #include "structs/moby_blocks.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -33,31 +34,6 @@
 #include "game/render.h"
 #include "structs/mob_list.h"
 #include "structs/collision.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosPartSetupVars {
-    /* 0x00 */ u8 pad_00[0x38];
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ u8 pad_3C[0x4];
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ s32 unk_48;
-    /* 0x4C */ s32 unk_4C;
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ s32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ f32 unk_74;
-    /* 0x78 */ f32 unk_78;
-    /* 0x7C */ f32 unk_7C;
-    /* 0x80 */ u8 pad_80[0x5C];
-    /* 0xDC */ s32 unk_DC;
-} AranosPartSetupVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosPrisonDebrisVars {
@@ -119,7 +95,7 @@ void level_process_mob_list(void) {
         if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
             ship_update_parts(mob);
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && mob->pvars != 0)
-            math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
+            moby_pulse_glow(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
     if (g_current_map_index == LEVEL_ARANOS_PRISON && g_mob_list_l14.mode == 0) {
         moby_copy_group_word_to_members();
@@ -140,22 +116,22 @@ void moby_record_ride(char *moby, char *offset, char *extra) {
 
 /* Sets up four pairs of entries from two tables, using the settings stored in the object. */
 void part_setup_effect_entry_pairs(Moby *moby) {
-    AranosPartSetupVars *vars = moby->pvars;
+    TimedEffectVars *vars = moby->pvars;
     char *table_a = g_rope_strand_points_l14;
     char *table_b = table_a + 0x400;
     int i;
 
     for (i = 0; i < 4; i++) {
-        gfx_draw_glow_ribbon(moby, (char *)(((vars->unk_DC + i) << 8) + (unsigned int)table_a),
-                    vars->unk_38, vars->unk_40,
-                    vars->unk_60, vars->unk_44, vars->unk_64,
-                    vars->unk_50, vars->unk_70, vars->unk_54,
-                    vars->unk_74, 0.9f);
-        gfx_draw_glow_ribbon(moby, (char *)(((vars->unk_DC + i) << 8) + (unsigned int)table_b),
-                    vars->unk_38, vars->unk_48,
-                    vars->unk_68, vars->unk_4C, vars->unk_6C,
-                    vars->unk_58, vars->unk_78, vars->unk_5C,
-                    vars->unk_7C, 0.1f);
+        gfx_draw_glow_ribbon(moby, (char *)(((vars->first_ribbon + i) << 8) + (unsigned int)table_a),
+                    vars->point_count, vars->look.core_color,
+                    vars->pulse_look.core_color, vars->look.glow_color, vars->pulse_look.glow_color,
+                    vars->look.core_width, vars->pulse_look.core_width, vars->look.glow_width,
+                    vars->pulse_look.glow_width, 0.9f);
+        gfx_draw_glow_ribbon(moby, (char *)(((vars->first_ribbon + i) << 8) + (unsigned int)table_b),
+                    vars->point_count, vars->look.sway_core_color,
+                    vars->pulse_look.sway_core_color, vars->look.sway_glow_color, vars->pulse_look.sway_glow_color,
+                    vars->look.sway_core_width, vars->pulse_look.sway_core_width, vars->look.sway_glow_width,
+                    vars->pulse_look.sway_glow_width, 0.1f);
     }
 }
 

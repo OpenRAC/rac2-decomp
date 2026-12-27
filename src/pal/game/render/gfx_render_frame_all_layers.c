@@ -26,7 +26,7 @@ void gfx_render_frame_extra_layers_pal(void)
     menu_draw_message_panel();
 }
 
-void gfx_call_frame_helper_zero_pal(void)
+void menu_draw_pause_pal(void)
 {
   menu_draw_pause_panels(0);
   return;

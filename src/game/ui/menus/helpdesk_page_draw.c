@@ -44,7 +44,7 @@ extern void SetupGifPaging(long arg0);
 /* External functions declared with exact aliases from task.externals */
 extern void SetupGifPaging(long param_1);
 
-/* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
+/* Draws the help desk page of the menu. */
 unsigned long long helpdesk_page_draw(void)
 {
     SetupGifPaging(0);
@@ -67,7 +67,7 @@ int subtitles_page_update(void) {
     return result;
 }
 
-/* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
+/* Draws the subtitles page of the menu. */
 int subtitles_page_draw(void) {
     SetupGifPaging(0);
     ui_draw_subtitles_screen();
@@ -89,7 +89,7 @@ int vibration_page_update(void) {
     return result;
 }
 
-/* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
+/* Draws the vibration page of the menu. */
 int vibration_page_draw(void) {
     SetupGifPaging(0);
     ui_draw_vibration_screen();
@@ -111,7 +111,7 @@ int sound_page_update(void) {
     return result;
 }
 
-/* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
+/* Draws the sound page of the menu. */
 int sound_page_draw(void) {
     SetupGifPaging(0);
     ui_draw_sound_screen();
@@ -141,7 +141,7 @@ int progressive_scan_page_update(void) {
     return result;
 }
 
-/* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
+/* Draws the progressive scan page of the menu. */
 int progressive_scan_page_draw(void) {
     SetupGifPaging(0);
     ui_draw_progressive_scan_screen();

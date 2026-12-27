@@ -110,7 +110,7 @@ void gorn_path_course_update_us2(Moby *moby)
         }
     }
     if (!g_gate_first_l15 && !g_gate_second_l15 && !g_gorn_path_waiting_flag) { gorn_finish_challenge_stage_us2(moby, 3); return; }
-    if (level_get_saved_value_b(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
+    if (hud_get_mode(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         g_gorn_path_waiting_flag = 1;
         if (fast_dec_word_timer(&vars->timer)) { g_gorn_path_waiting_flag = 0; vars->timer = 240; ResetGornStageCounters(moby); space_reset_enemy_kinds(); }
         else { pad_set_raw_input_value(10); ui_show_help_short_l00_us2(GetLocalizedString(0x3074), -1); }

@@ -167,7 +167,7 @@ start_path:
             if (moby->next_seq!=7) anim_start_blended(moby,7,0,20);
             vars->move_goal[2]+=1.0f;
             vars->turn_side=600;
-            if (vars->info.health==0.0f && !moby->unk_7F) SetDeathBits_us2(moby,10,3);
+            if (vars->info.health==0.0f && !moby->death_count) SetDeathBits_us2(moby,10,3);
         }
         boss_move_toward_target(moby,-1.0f);
         if (vars->info.health<=0.0f) {
@@ -200,7 +200,7 @@ start_path:
         if (((moby->flags^1)&1) && g_current_game_mode_l07==GAME_MODE_CUTSCENE) boss_reset_with_children(moby);
         coll_sweep_from_object(moby, g_cuboids_l07[0][vars->mount_index].position, 0x10000, 50.0f, 100.0f, 0.0f, 0, 1, 0);
         if (!game_is_either_mode_two() && g_current_game_mode_l07!=GAME_MODE_CUTSCENE && g_current_game_mode_l07!=GAME_MODE_MOVIE && g_hero.state.control_mode!=HERO_MODE_DYING) {
-            moby_mark_flag_and_append_to_list(8);
+            level_set_visited(8);
             level_leave_for(8,1);
         }
         break;

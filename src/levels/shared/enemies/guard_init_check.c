@@ -93,7 +93,7 @@ int guard_init_check(Moby *obj) {
             obj->collision=0; obj->flags=(obj->flags|0x41)&0xefff;
             moby_set_state(obj, GUARD_STANDS, GUARD_ABSENT);
         }
-        vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f); vars->info.unk_09=1;
+        vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f); vars->info.is_living=1;
     }
     if (obj->in_view && fast_vec_dist(obj->position,g_camera_eye_l13)<24.0f) { moby_update_ground_check(obj); obj->shadow_range=22; }
     if (moby_apply_damage_to_object(obj,&vars->reaction,0)) guard_alert_nearby((u8 *)obj);
@@ -477,7 +477,7 @@ int guard_alt_init_check(Moby *obj) {
             vars->weapon->flags|=0x41; vars->weapon->flags&=0xefff;
             vars->weapon->collision=0; moby_set_state(obj, GUARD_STANDS, GUARD_ABSENT);
         }
-        vars->info.unk_09=1; vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f);
+        vars->info.is_living=1; vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f);
     }
     if (obj->in_view && fast_vec_dist(obj->position,g_camera_eye_l13)<24.0f) { moby_update_ground_check(obj); obj->shadow_range=22; }
     if (vars->weapon && vars->weapon->oclass==0xea9) {

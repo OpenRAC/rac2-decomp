@@ -84,10 +84,10 @@ void OpenVendorMenu_pal(Moby *moby)
             g_vendor_menu_state.mode = 1;
         } else if ((int)open_arg == 2) {
             g_vendor_menu_state.mode = 2;
-            g_vendor_menu_state.unk_0BC = -(PI / 2);
-            g_vendor_menu_state.unk_0B4 = 0;
-            g_vendor_menu_state.unk_0B8 = 0;
-            g_vendor_menu_state.unk_0A4 = 0;
+            g_vendor_menu_state.model_turn_z = -(PI / 2);
+            g_vendor_menu_state.model_turn_x = 0;
+            g_vendor_menu_state.model_turn_y = 0;
+            g_vendor_menu_state.stick_turn_timer = 0;
         } else {
             g_vendor_menu_state.mode = 3;
         }
@@ -152,9 +152,9 @@ void OpenVendorMenu_pal(Moby *moby)
     g_vendor_menu_state.selected = count / 2;
     g_vendor_menu_state.row_scroll = (visible - count / 2) * 40;
     weapon_menu_reset();
-    if (g_vendor_menu_state.mode != 2) level_forward_value(0xE4E1C0);
+    if (g_vendor_menu_state.mode != 2) hud_show_bolts_for(0xE4E1C0);
     if (g_vendor_menu_state.mode == 0 && g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].is_ammo == 1 && g_hero.items[0].item_id != ITEM_WRENCH)
-        level_forward_pair(g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].item, 0xE4E1C0);
+        hud_show_ammo_for(g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].item, 0xE4E1C0);
     g_vendor_menu_state.step = 0;
     g_vendor_menu_state.screen_copy = g_level_memory.draw_lists[1] + 0x60000;
     g_vendor_menu_state.file = g_vendor_menu_state.screen_copy + g_screen_width.w * g_screen_width.h * 4;
@@ -181,8 +181,8 @@ void OpenVendorMenu_pal(Moby *moby)
         SetCamera5Pose(g_vendor_menu_state.camera_pos, g_vendor_menu_state.camera_rot.f, 1, 0, 0);
         qcopy(temp_vec, g_vendor_menu_state.camera_pos);
         if (g_vendor_menu_state.mode == 2) temp_vec[1] += 5.0f;
-        object_copy_vector_to_selected(temp_vec);
-        cam_set_state_rotation(g_vendor_menu_state.camera_rot.f);
+        cam_set_pose_position(temp_vec);
+        cam_set_pose_rotation(g_vendor_menu_state.camera_rot.f);
         cam_update_state_pal();
     }
     matrix_mul_vec3(g_preview_camera_matrix + 0x10, g_shop_moby_offset_c, g_vendor_menu_state.moby->rot_rows[0]);

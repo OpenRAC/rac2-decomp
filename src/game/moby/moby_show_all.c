@@ -54,11 +54,11 @@ void moby_show_all(void)
 /* Adds a shadow drawing step to the packet list and starts it. */
 void gfx_shadow_submit_packet(int pass, int tableIndex, int recordIndex)
 {
-    *(int *)(*(char *volatile *)&g_dma_packet_cursor + 0x0) = DMA_REF(3);
-    *(int *)(*(char *volatile *)&g_dma_packet_cursor + 0x4) = (int)(g_shadow_packet_records + recordIndex * 0x30);
-    *(int *)(*(char *volatile *)&g_dma_packet_cursor + 0x8) = 0x13000000;
-    *(int *)(*(char *volatile *)&g_dma_packet_cursor + 0xC) = VIF_DIRECT(3);
-    g_dma_packet_cursor = *(char *volatile *)&g_dma_packet_cursor + 0x10;
+    *(int *)(g_dma_packet_cursor + 0x0) = DMA_REF(3);
+    *(int *)(g_dma_packet_cursor + 0x4) = (int)(g_shadow_packet_records + recordIndex * 0x30);
+    *(int *)(g_dma_packet_cursor + 0x8) = 0x13000000;
+    *(int *)(g_dma_packet_cursor + 0xC) = VIF_DIRECT(3);
+    g_dma_packet_cursor = g_dma_packet_cursor + 0x10;
     shadow_draw_pass(pass, g_shadow_pass_table[tableIndex]);
 }
 
@@ -91,29 +91,29 @@ extern void STUB_printf(const char *, ...);
 /* Links the two graphics packet lists together, checks how big the frame got, warns if it is too large and keeps the biggest size seen. */
 void gfx_link_display_lists_track_size(void)
 {
-    char *other = *(char *volatile *)&g_dma_list_tail;
-    char *saved = *(char *volatile *)&g_dma_packet_cursor;
+    char *other = g_dma_list_tail;
+    char *saved = g_dma_packet_cursor;
     char *next;
     int size;
     g_dma_packet_cursor = saved + 16;
     *(unsigned int *)other = 0x20000000;
-    *(int *)(*(char *volatile *)&g_dma_list_tail + 4) = (int)*(char *volatile *)&g_dma_packet_cursor;
-    *(int *)(*(char *volatile *)&g_dma_list_tail + 8) = 0;
-    *(int *)(*(char *volatile *)&g_dma_list_tail + 12) = 0;
+    *(int *)(g_dma_list_tail + 4) = (int)g_dma_packet_cursor;
+    *(int *)(g_dma_list_tail + 8) = 0;
+    *(int *)(g_dma_list_tail + 12) = 0;
     size = BuildShrubTextureDma(g_vram_cursor);
     gfx_append_vu1_preset_a();
     if (size > 0x400000)
         STUB_printf(g_str_display_list_size);
     if (g_dma_list_max_size < size)
         g_dma_list_max_size = size;
-    *(unsigned int *)(*(char *volatile *)&g_dma_packet_cursor) = 0x20000000;
-    next = *(char *volatile *)&g_dma_list_tail + 16;
-    *(int *)(*(char *volatile *)&g_dma_packet_cursor + 4) = (int)next;
-    *(int *)(*(char *volatile *)&g_dma_packet_cursor + 8) = 0;
-    *(int *)(*(char *volatile *)&g_dma_packet_cursor + 12) = 0;
-    *(char *volatile *)&g_dma_packet_cursor = *(char *volatile *)&g_dma_packet_cursor + 16;
+    *(unsigned int *)(g_dma_packet_cursor) = 0x20000000;
+    next = g_dma_list_tail + 16;
+    *(int *)(g_dma_packet_cursor + 4) = (int)next;
+    *(int *)(g_dma_packet_cursor + 8) = 0;
+    *(int *)(g_dma_packet_cursor + 12) = 0;
+    g_dma_packet_cursor = g_dma_packet_cursor + 16;
     *(unsigned int *)saved = 0x20000000;
-    *(int *)(saved + 4) = (int)*(char *volatile *)&g_dma_packet_cursor;
+    *(int *)(saved + 4) = (int)g_dma_packet_cursor;
     *(int *)(saved + 8) = 0;
     *(int *)(saved + 0xC) = 0;
 }

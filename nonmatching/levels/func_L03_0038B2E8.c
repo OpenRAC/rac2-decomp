@@ -1,8 +1,8 @@
-/* Near miss from src/levels/shared/hero/hero_copy_value_to_held_object.c: the build refuses this body at its
+/* Near miss from src/levels/shared/hero/hero_set_grind_roll.c: the build refuses this body at its
    place — instruction at +0x8 differs. Kept as a starting point;
    not linked, not counted. */
 
-/* Standalone declarations recovered from src/levels/shared/hero/hero_copy_value_to_held_object.c. */
+/* Standalone declarations recovered from src/levels/shared/hero/hero_set_grind_roll.c. */
 typedef int TI128 __attribute__((mode(TI)));
 
 extern TI128 D_001A8F20;

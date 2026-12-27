@@ -44,7 +44,7 @@ void UpdateGornStageEffects(void)
         }
         if (obj && obj->oclass == MOBY_CLASS_TV_SCREENS) {
             if (obj->pvars) {
-                math_store_angle_update_result(obj, obj->pvars + 0xC,
+                moby_pulse_glow(obj, obj->pvars + 0xC,
                                  0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
             }
         }

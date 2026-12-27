@@ -219,7 +219,7 @@ Moby *SpawnChildMoby(Moby *parent, Vec4 *position)
             info->unk_20 = 0;
             info->health = (float)info->max_health;
         }
-        child->unk_7F = 0;
+        child->death_count = 0;
     } else {
         STUB_printf(g_spawn_child_failed_format, parent->uid, g_level_frame_count[0]);
     }
